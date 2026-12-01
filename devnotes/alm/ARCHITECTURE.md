@@ -298,6 +298,23 @@ def live_cohorts(t):         # cohorts with any instrument unmatured at t; matur
     funding trial on that path and can be prepared ahead.
   * *Decision-determined* cohorts (the strategy chooses which instruments to create, e.g. a
     bespoke hedge or a tenor picked by the optimiser) belong to the run that made the decision.
+* **Candidates are not the cohort.** At a decision date the optimiser may be offered many more
+  candidates than it buys. Candidates are evaluated for what the decision needs at that date
+  only (price, risk, cashflow ladder, constraint attributes); **only the selected subset is
+  appended as the cohort**, and the rest is discarded with its working data:
+
+  ```python
+  def candidates(d):       # CandidateSet: a prepared book of everything on offer at d (may be large)
+  def candidate_value(d):  # value per unit at d            } decision inputs only:
+  def candidate_risk(d):   # risk per unit at d             } no receipts matrix, no later dates
+  def selection(d):        # strategy/optimiser output: indices into candidates(d) and units bought
+  def cohort(d):           return assetlib.take(candidates(d), selection(d).rows)   # persisted
+  ```
+
+  A cohort built this way is decision-determined, so it belongs to the run that chose it. A plain
+  LP already returns a sparse purchase (at most as many non-zero candidates as binding
+  constraints); explicit cardinality, lot sizes or minimum tickets need a mixed-integer step or a
+  round-and-repair rule (C8).
 * Derivative overlays, new loans entering an ABS pool and reinvestment purchases are all cohort
   creations; none needs a pre-enumerated catalog.
 * Cost to watch: work must scale with **live** rows, not with everything ever created; the

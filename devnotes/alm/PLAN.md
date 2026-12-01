@@ -78,7 +78,7 @@ point (W3), because the pilot needs it.
 | H9 | Full nesting for W5 exceeds any acceptable budget even at measured best-case unit costs | X-COST | C17: proxy track starts in wave 2 |
 | H10 | The skeleton meets W1 scaled down with accounting identities exact and the time split published | X-SKEL | M1 gate |
 | H11 | Scalar loan Cells through collect are within 3x of vector Cells for 10,000 heterogeneous loans | X-ABS | C6 |
-| H12 | The annual LP (assembly + solve) fits in 2 s of the W1 budget at 10,000 candidates | X-OPT | C8 |
+| H12 | The annual decision (evaluate a candidate pool of 10,000, assemble, solve, select a subset of <= 100) fits in 2 s of the W1 budget per run, and unselected candidates leave nothing retained | X-OPT | C8 |
 | H13 | Legs + packages reproduce QuantLib IRS / FX forward / XCCY values to 1e-10 per unit, with CSA discounting | X-DERIV | C9, C15 |
 | H14 | A proxy fitted on <= 5% of points reproduces nested BEL at held-out points within 0.5% | X-PROXY | C17 |
 
@@ -93,7 +93,7 @@ point (W3), because the pilot needs it.
 | C5 | Recursion state | retain and release with scope; checkpoints; window | X-SKEL | M0 |
 | C6 | Loans | scalar via collect; vector Cells | X-ABS | M5 |
 | C7 | Evolving universe — **required by the owner**: instruments are created over time and mature. The choice is only how | run-time cohorts per creation date; pre-enumerated candidates where terms are path-determined; reinvestment buckets | X-SKEL (cohorts created at run time, dead-row cost), X-OPT | M1/M4 |
-| C8 | Rebalancing | LP on units; QP; rules | X-OPT | M4 |
+| C8 | Rebalancing. The optimiser is offered more candidates than it buys; only the selected subset becomes the new cohort | LP on units (sparse by construction); MILP or round-and-repair for cardinality, lot sizes, minimum tickets; QP; rules | X-OPT (candidate pool 10x-100x the purchases; cost of evaluating unselected candidates) | M4 |
 | C9 | Derivatives | legs + packages; dedicated books | X-DERIV | M3 |
 | C10 | Collateral | cash VM per netting set; none | X-DERIV | M4 |
 | C11 | Scenario dimension | ItemSpace + parallel collect; array axis | X-COST, X-SKEL | M1 |

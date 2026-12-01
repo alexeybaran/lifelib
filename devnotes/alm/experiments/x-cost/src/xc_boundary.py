@@ -25,10 +25,6 @@ def f_mv(x: cython.double[::1], out: cython.double[::1]) -> cython.int:
 @cython.cclass
 class Rec:
     """A record with typed attributes and a ccall method."""
-    a = cython.declare(cython.double, visibility='public')
-    b = cython.declare(cython.double, visibility='public')
-    n = cython.declare(cython.int, visibility='public')
-
     def __init__(self, a: cython.double, b: cython.double, n: cython.int):
         self.a = a
         self.b = b
