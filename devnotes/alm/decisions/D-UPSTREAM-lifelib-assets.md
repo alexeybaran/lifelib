@@ -39,7 +39,7 @@ around it that the ALM needs.** Concretely (option B of the report):
 | BondPortfolio builds and passes its mode-parity tests on the owner's baseline, where it is also fastest and uses least memory | 16 passed, 1 skipped | agent; not re-run |
 | Upstream scope: fixed and zero-coupon bonds; no floaters, swaps, FX, multi-currency, portfolio actions or liabilities planned | — | upstream `docs/plan.md` |
 
-Orchestrator re-run: `quiet-run bash rerun.sh kernel`, 10,000 bonds x 13 dates x 1 scenario,
+Orchestrator re-runs: first under load (figures in the table), then alone on the idle machine (load 1.2-1.5): 130,000 of 130,000 bit-equal; model 19.3 / 15.4 / 12.4 / 10.6 µs for released / branch / branch+keys / baseline; kernel 0.59-0.69 µs; ratios 28x / 26x / 18x / 17x. First run: `quiet-run bash rerun.sh kernel`, 10,000 bonds x 13 dates x 1 scenario,
 CPython 3.13, pinned to one core, machine load 2.2-3.1 (other agents still running, so absolute
 times are a little high; the bit-equality and the ratios are the result).
 

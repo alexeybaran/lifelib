@@ -1,1 +1,1 @@
-{"runtime": "compiled", "ns_per_call_min_of_7": {"bound Cell c.trial_residual": 79.2, "lambda p: c.Trial[p].residual()": 292.0, "Output(c.Trial, \"residual\")": 382.5, "lambda p: c.trial_residual(p)": 103.4}}
+{"runtime": "compiled", "ns_per_call_min_of_7": {"bound Cell c.trial_residual": 41.1, "lambda p: c.Trial[p].residual()": 137.9, "Output(c.Trial, \"residual\")": 224.0, "lambda p: c.trial_residual(p)": 54.1}}

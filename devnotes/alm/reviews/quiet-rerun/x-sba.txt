@@ -1,0 +1,19 @@
+### x-sba  start 22:31:00 load 1.50 1.39 1.98
+load at start: 1.50 1.39 1.98
+| measure | value |
+|---|---|
+| trial ms (min/median), live | 33.0 / 38.3 |
+| trial ms (min/median), export | 14.7 / 19.6 |
+| trial ms (min/median), compiled | 14.4 / 18.0 |
+| 9-path solve cert live: total s, trials, prep share | 15.05, 207, 18% |
+| 9-path solve hom live: total s, trials, prep share | 4.90, 67, 52% |
+| 9-path solve cert export: total s, trials, prep share | 8.73, 207, 28% |
+| 9-path solve hom export: total s, trials, prep share | 3.40, 67, 77% |
+| 9-path solve cert compiled: total s, trials, prep share | 9.61, 207, 29% |
+| 9-path solve hom compiled: total s, trials, prep share | 3.53, 67, 78% |
+| peak RSS MB, 9 paths x 40 trials, collect | 879 |
+| peak RSS MB, 9 paths x 40 trials, collect+del | 347 |
+| oracle: feasible at b*, infeasible at b*(1-1e-6), max diff | 9/9, 9/9, 8.1e-15 |
+| lots path 6: fine-grid switches, feasible above-bisect misses | 12, 35 |
+| lockstep 3.14t solve s, 1 / 4 workers (speedup) | 6.99 / 2.58 (2.71x) |
+### x-sba  end 22:32:41 rc=0 load 1.73 1.46 1.94

@@ -1,0 +1,153 @@
+# M0 decisions — what wave 1 settled
+
+**Status:** proposed by the orchestrator, 2026-12-01, for the owner's confirmation.
+Every number below is from the orchestrator's own re-run of each experiment's `rerun.sh`,
+one experiment at a time on the idle machine (4 cores, load 0.5-2.0; raw output in
+[`../reviews/quiet-rerun/`](../reviews/quiet-rerun/)), unless marked *(agent)*. Reports:
+`../experiments/<id>/REPORT.md`. Regulatory facts: [`../research/R1-bermuda-ebs-requirements.md`](../research/R1-bermuda-ebs-requirements.md).
+
+## Hypotheses
+
+| H | Result | Number that decides it |
+|---|---|---|
+| H1 scalar per-instrument Cells are cheap enough for pass 1 | **Rejected** on one thread | W1 pass 1: kernel 0.34 s; tuned scalar Cells 1.15 s; plain scalar Cells 2.88 s (budget 1 s). Tuned scalar on 4 workers: 0.50 s |
+| H2 instrument-major pass 1 beats per-month array Cells | **Holds** for the kernel and tuned scalar Cells | per-month arrays 2.86 s, 565 MB; kernel 177 MB; plain scalar 1,226 MB |
+| H3 Python boundary < 5% of an inner trial | **Holds at target size, fails for small books** | a typed call would save ~335 ns per array call; inner month 29.8 µs at 5,000 instruments (3.4%) and 7.4 µs at 1,000 (14%) |
+| H4 compiling the portfolio Cell layer gains < 1.3x | **Holds** | Cell layer 1.06-1.14x; whole recursion ~1.0x; kernels are 80-93% of it |
+| H5 fixed-priority strategy: monotone, bisection exact | **Holds** | one switch on 9/9 paths; independent replay confirms feasible at b*, infeasible at b*(1-1e-6); 23 trials per path |
+| H6 homogeneous strategy solved in <= 3 trials | **Rejected** | 67 trials for 9 paths with Brent = 7.4 per path; 5-6 from a warm bracket *(agent)* |
+| H7 plain collect bounds memory to one path + one trial | **Rejected without driver deletes** | 879 MB with plain collect; 347 MB when each path is deleted after its answer is copied |
+| H8 collect scales >= 2.5x on 4 workers | **Holds** | dv01 2.96x; asset pass 1 3.3x; lockstep funding solve 2.71x |
+| H9 full nesting of future EBS is infeasible at best-case costs | **Rejected as stated** | cost model *(agent, extrapolation)*: 17 h on 4 workers with capital at 2.6x and risk margin by proxy; 8.9 h with liabilities reused; 254 h if capital is recomputed each future year; proxy on 5% of points 0.5-1.3 h |
+| H10 skeleton meets W1 scaled down, identities exact | **Holds for assets + portfolio** | identities <= 5e-16 of balance, replay exact; assets + portfolio extrapolate to ~3.3 s of 5 s *(agent's fit)* |
+| H15 one solver interface serves funding and premium calibration | **Holds for the core**, with three additions from the premium case | status-returning results, an affine fast path, group residuals |
+
+## Decisions
+
+**D1 (C1) Pass-1 representation: batch kernels for standard instrument families.** Scalar
+per-instrument Cells through collect are 3.4-8.4x slower on one thread and need a workaround
+for every way the universe grows (a collect domain cannot depend on the cohort; each dead or
+padding item costs 4-5 µs against ~4 ns per dead row in the kernel). They stay the candidate
+for loans and ABS, where per-item logic and inspection matter (X-ABS decides), written in the
+"tuned" style and run on workers.
+
+**D2 (C2) Kernel form: immutable prepared books (arrays) plus stateless typed functions**, in
+Python-authored Cython. Confirmed twice: the X-UNIT kernel, and a 474-line kernel that
+reproduces fumitoh's BondPortfolio NPV bit for bit on 130,000 of 130,000 valuations.
+
+**D3 (C3) Kernel reach: Python calls from compiled Cells now; typed `cimport` deferred.** It
+would save 3% of an inner trial at target size. Reopen for books under ~2,000 instruments or
+if kernels are called per instrument. Two cheaper targets were found instead: (i) allocating
+and retaining a new array per month costs more than the boundary (inner month 8.7 µs native,
+21.7 µs with a retained array per month); (ii) the compiled Cell layer of the inner trial is
+*slower* than the exported one at 5,000 instruments (29.8 vs 20.7 µs per month) — unexplained,
+to be investigated in P-FIX.
+
+**D4 (C4) Scope lifetimes: build a small platform feature (P-SCOPE).** Plain collect plus
+explicit deletes meets the W3 memory budget, but only with driver code outside the model, and
+deleting a path also deletes the answers that depend on it. Four experiments hit the same
+limits independently:
+
+| Limit | Hit by |
+|---|---|
+| no `collect` on a Space inside an ItemSpace; a private item cannot be passed to a cached call | X-SBA, X-PREM, X-SKEL |
+| a collect domain cannot depend on the other arguments; an empty domain raises | X-SBA, X-PREM, X-SKEL, X-UNIT |
+| no release of one cached collect result; exports have no clear and no invalidation | X-SBA, X-PREM, X-UNIT |
+| the declaration is not copied or inherited | X-SKEL, X-UNIT |
+| clearing one value clears every dependent (a matured cohort cannot be released) | X-SKEL |
+
+Target semantics (to be designed in P-SCOPE, smallest first): a result computed for a private
+item is owned by that item and released with it ("frame-scoped nested results"); `collect`
+over a domain given as an argument, possibly empty; per-key release.
+
+**D5 (C5) Recursion state: retain within the run, release with its scope.** Units held as a
+mapping cohort -> vector works and is cheap. Dead cohorts are kept (18.8 MB per run at 5,000
+opening bonds) until P-SCOPE allows release. No window eviction.
+
+**D7 (C7) Evolving universe: cohorts created at run time, owned by the run.** 5,402 rows
+created and matured over a 495-month run; time per month tracks live rows; a 135-candidate pool
+costs ~2 ms per decision with ~10 selected and leaves nothing cached. Correction to the draft:
+decision-determined cohorts belong to `Portfolio[s]`, not `Assets[s]`; candidates are evaluated
+by one uncached Cell returning `(book, values, risk)`.
+
+**D11 (C11) Scenario dimension: ItemSpace per scenario with parallel collect.** Scaling on
+4 cores is 2.7-3.3x across three different workloads.
+
+**D13 (C13) Solver: a generic library, no modelx construct.** One core, reconciled from both
+use cases:
+
+```python
+root(f, lo, hi, *, xtol, rtol=0, ftol=None, maxiter=100) -> Result      # Brent; never raises
+least_feasible(pred, lo, hi, *, xtol, rtol=0) -> Result                 # bisection, monotone predicate
+root_affine(f, x0, x1, *, check=True) -> Result                         # 2 evaluations + 1 check
+Result: x, fx, lo, hi, evaluations, status   # converged | jump | no_sign_change | max_iter | affine_check_failed
+```
+
+* `f` is any callable; a lambda inside a cached Cell compiles (it is not demoted), and the
+  call shape costs 40-225 ns against >= 100 µs per residual.
+* Results carry a status and never raise inside `collect`: with product rules, 4.1% of 1,000
+  premium points have **no** premium meeting the target (the residual jumps), and a
+  tolerance-only solver reports them as converged.
+* Funding: Brent on *deflated minimum liquidity* (near-linear) needs ~7 trials cold; bisection
+  on the predicate needs 23 and is the safe fallback. Lot sizes break monotonicity (misses up
+  to 1e-4); the rebalance-to-allocation rule required by the rules stayed monotone on every
+  grid tested, without proof.
+* Premium: target NPV at a hurdle rate, not IRR (IRR converged on 25 of 300 points: the profit
+  signature changes sign more than once). A per-policy solve inside a collect item is cached,
+  parallel and released, at 1.9x the cost of a script loop; it scales poorly on workers
+  (1.2x) for a reason not yet found.
+
+**D17 (C17) Future EBS: not decided; narrowed.** Asset kernels are not the constraint.
+Feasibility turns on (i) how the risk margin's projected capital is obtained — a proxy is
+explicitly permitted by the rules, (ii) reuse of liability projections across funding trials
+and stresses, (iii) the size of the liability book. Needs the owner's acceptable run time and
+X-PROXY.
+
+**D18 (C18) SBA inner strategy: fixed-priority or pro-rata with the mandatory rebalance
+overlay; no lot sizes inside the solve.** Requirements kept per path (the capital calculation
+needs base and worst separately). Test frequency is a parameter (annual is the regulatory
+minimum; monthly raised the worst path by 0.1-0.2% on synthetic data).
+
+**D-UPSTREAM**: see [`D-UPSTREAM-lifelib-assets.md`](D-UPSTREAM-lifelib-assets.md). Quiet
+re-run: 130,000 / 130,000 bit-equal; model 10.6 µs vs kernel 0.61 µs per valuation on the
+owner's baseline (17x), 19.3 vs 0.69 µs on released modelx-cython (28x).
+
+## Corrections to the plan's numbers
+
+* **Liabilities dominate the outer projection, and the two wave-1 estimates differ because
+  they count different things.** Measured: 61.8 s for 1,050 policies valued at 42 annual
+  closes on 13 curves (base + 12 key rates), i.e. 0.059 s per policy, so ~590 s for 10,000
+  policies on one thread, ~200 s on 4 workers. The cost model's 38-46 s counts the base curve
+  only. Key-rate sensitivities of liabilities at every decision date are therefore the largest
+  single cost of W1 and W4 (100 scenarios: ~5.5 h on 4 workers), and the first target for
+  reduction (fewer key rates, discount-only sensitivities where cashflows do not react,
+  model-point compression).
+* dv01 here: 7.5 s on one worker, 2.5 s on four (0.39 µs per policy-month).
+* Kernel on a fully active book of 10,000 bonds: 2.7 ms per valuation and 25 ms for 14 shocks
+  with per-flow interpolation; 0.46 ms and 2.4 ms with a per-month discount table (valid when
+  flows fall on whole months). W2 (<= 25 ms) is met only by the table form or a one-pass shock kernel.
+* Nine-path funding solve, 5,000 bonds, 600 months: 3.5 s (Brent) / 9.6 s (bisection)
+  compiled, 347 MB with deletes: W3's asset side is met. With real liabilities W3 is
+  dominated by them.
+* Multi-worker parity: sums differ by up to 1.3e-7 relative on a DV01 entry that is a
+  difference of two large values. The protocol tolerance should be stated on the summed
+  quantity (liability PV), not on differences.
+* "Value and risk at decision dates only" does not hold when the funding rule sells in other
+  months: valuation at any month is a first-class need.
+
+## Platform defects found (each has a reproducer in the named experiment)
+
+| # | Defect | Where |
+|---|---|---|
+| 1 | Export rewrites a keyword argument named like a Reference (`f(x, rtol=rtol)` -> `self.rtol=self.rtol`): the package fails to import | x-sba `probe_export.py`, x-prem `probe_baseline.py` |
+| 2 | Export binds `space[(x,)]` to the tuple; live modelx unpacks it | x-prem |
+| 3 | A 2-D array Cell read from another Space is typed as a memoryview; passing a row to NumPy then fails in the compiled model | x-sba |
+| 4 | A Space the compiler's sample never evaluates compiles without its parameter attributes | x-unit `repro_untraced_space.py` |
+| 5 | `math.expm1` is not compiled natively (`exp(a) - 1` loses 1.7e-10) | x-unit |
+| 6 | Reassigning a collect domain leaves stale dependents in exported and compiled models | x-unit `repro_domain_reassign.py` |
+| 7 | Reading native collect outputs from Python builds a view per field per record (+1 GB, ~1 s at W1) | x-unit |
+| 8 | Dense compiled caches are allocated inside every item (dv01's `Market.rate`: 1.8 GB over ~1,000 items) | x-skel |
+| 9 | `copy()` drops the collect declaration; derived Spaces do not inherit it | x-skel, x-unit |
+| 10 | Export crash on a collect output function without retrievable source | x-unit |
+| 11 | Compiled inner-trial Cell layer slower than exported at 5,000 instruments | x-cost |
+| 12 | An uncached Cell cannot share a result within one evaluation (candidate pool built 3x) | x-skel |

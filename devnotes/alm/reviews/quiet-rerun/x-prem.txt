@@ -1,0 +1,35 @@
+### x-prem  start 22:35:30 load 1.04 1.25 1.77
+call overhead (compiled, ns/call): {'bound Cell c.trial_residual': 41.1, 'lambda p: c.Trial[p].residual()': 137.9, 'Output(c.Trial, "residual")': 224.0, 'lambda p: c.trial_residual(p)': 54.1}
+FAILED {"load_s": 0.27881051099939214}
+runtime  shape        var tgt     n  w  min ms/pt  med ms/pt  evals  max statuses / extra / load
+compiled item           1   0   500  1      0.823      0.889   8.27   42 converged:480,jump:20   load=1.0
+compiled ref            1   0   500  1      0.855      0.931   8.27   42 converged:480,jump:20   load=1.0
+compiled calib          1   0   500  1      1.594      1.882   8.27   42 converged:480,jump:20   load=1.0
+compiled calibk         1   0   500  1      0.811      0.997   8.27   42 converged:480,jump:20   load=1.0
+compiled calib_item     1   0   500  1      1.108      1.141   8.27   42 converged:480,jump:20   load=1.0
+compiled calib_lambda   1   0   500  1      1.330      1.549   8.27   42 converged:480,jump:20   load=1.0
+compiled calib_object   1   0   500  1      1.555      1.690   8.27   42 converged:480,jump:20   load=1.0
+compiled calibc         1   0    30  1     17.523     19.424   6.97   10 converged:30   load=1.0
+compiled calib          0   0   500  1      0.668      0.760   3.99    4 converged:500   load=1.0
+compiled affine         0   0   500  1      0.513      0.521   3.00    3 converged:500   load=1.0
+compiled calib          1   2   300  1      1.405      1.457   7.32   36 converged:296,jump:4   load=1.0
+compiled calib          1   1   300  1      3.619      4.381  17.62   59 no_sign_change:163,jump:112,converged:25   load=1.0
+compiled lockstep       1   0   200  1      5.189      5.755   9.70   53 converged:193,jump:7 53  load=1.0
+compiled cells          1   0   500  1      1.261      1.372   8.56   12 converged:18 12  load=1.0
+compiled cells_seq      1   0   500  1      0.679      0.789   7.39    9 converged:18 3746  load=1.0
+compiled book           0   0   500  1      0.403      0.422   4.00    4 converged:1   load=1.0
+compiled book_affine    0   0   500  1      0.295      0.312   3.00    3 converged:1   load=1.0
+export   item           1   0    40  1     29.656     32.027   6.95   10 converged:40   load=1.0
+export   calib          1   0    40  1     26.858     30.118   6.95   10 converged:40   load=1.0
+export   calibk         1   0    40  1     26.686     28.772   6.95   10 converged:40   load=1.0
+compiled item           1   0   200  1      2.092      2.092   8.12   38 converged:193,jump:7  rss 73->586MB load=1.0
+compiled calib          1   0  1000  1      1.700      1.700   8.25   42 converged:959,jump:41  rss 73->77MB load=1.0
+compiled calib          1   0  1000  1      1.054      1.170   8.25   42 converged:959,jump:41   load=1.0
+compiled calib          1   0  1000  2      0.953      0.989   8.25   42 converged:959,jump:41   load=1.1
+compiled calib          1   0  1000  4      0.816      0.952   8.25   42 converged:959,jump:41   load=1.3
+compiled book           0   0  1000  1      0.435      0.448   4.00    4 converged:1   load=1.3
+compiled calibc         1   0    60  1     19.468     19.840   7.10   11 converged:60   load=1.3
+compiled book           0   0  1000  4      0.080      0.113   3.00    3 converged:1   load=1.5
+compiled calibc         1   0    60  4      5.475      5.658   7.10   11 converged:60   load=1.5
+compiled calibk         1   0   300  1      0.970      0.995   8.07   38 converged:290,jump:10   load=1.5
+### x-prem  end 22:37:53 rc=0 load 1.51 1.27 1.70

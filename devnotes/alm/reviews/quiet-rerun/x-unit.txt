@@ -1,0 +1,30 @@
+### x-unit  start 22:26:44 load 0.48 1.22 2.15
+measurement                                                 wall min  wall med   CPU min  peakMB  load
+a compiled N=10000 total w=1 py313                            0.3432    0.3665    0.3420     177   0.5   30.7 ns/flow-date
+b compiled N=10000 total w=1 py313                            2.8792    3.0312    2.8506    1226   0.5   255.5 ns/flow-date
+brows compiled N=10000 total w=1 py313                        1.1472    1.4761    1.1440     265   0.7   102.6 ns/flow-date
+c compiled N=10000 total w=1 py313                            2.8629    2.9730    2.8210     565   0.7   252.9 ns/flow-date
+b compiled N=10000 collect w=1 py313                          1.5710    1.8556    1.5676     149   0.8   140.5 ns/flow-date
+brows compiled N=10000 collect w=1 py313                      1.1922    1.3158    1.1776     161   0.9   105.6 ns/flow-date
+b compiled N=10000 collect w=1 py314t                         1.7774    1.8492    1.7726     163   0.9   158.9 ns/flow-date
+b compiled N=10000 collect w=4 py314t                         0.5026    0.5144    1.9985     165   0.9   45.1 ns/flow-date
+brows compiled N=10000 collect w=1 py314t                     1.3205    1.5388    1.3034     172   0.9   116.8 ns/flow-date
+brows compiled N=10000 collect w=4 py314t                     0.4015    0.4235    1.5763     185   0.9   36.0 ns/flow-date
+brows compiled N=10000 total w=4 py314t                       0.4957    0.5123    1.6920     284   1.2   44.4 ns/flow-date
+a compiled N=10000 total w=1 py313 [mem]                      0.4114              0.4089     166   1.4   retained 129 MB
+brows compiled N=10000 total w=1 py313 [mem]                  1.3727              1.3683     258   1.4   retained 216 MB
+c compiled N=10000 total w=1 py313 [mem]                      3.8903              3.8660     565   1.4   retained 527 MB
+a 1 valuation d=25 live=5100 dead=0 (all rows)                0.0054    0.0055    0.0054           1.4
+a 1 valuation d=25 live=5100 dead=45900 (all rows)            0.0061    0.0063    0.0060           1.4
+a one_table (7566 rows, 26 blocks)                            0.0056    0.0059    0.0056           1.4
+a per_cohort (7566 rows, 26 blocks)                           0.0052    0.0052    0.0052           1.4
+a R_one_table (7566 rows, 26 blocks)                          0.0075    0.0091    0.0075           1.4
+a R_per_cohort_50 (7566 rows, 26 blocks)                      0.0058    0.0068    0.0058           1.4
+b 1 valuation d=25 live=5100 dead=0 (all rows)                0.0554    0.0556    0.0554           1.3
+b 1 valuation d=25 live=5100 dead=45900 (all rows)            0.2385    0.2792    0.2384           1.3
+b 1 valuation d=25 live=5100 dead=45900 (live rows (driver))    0.0554    0.0578    0.0554           1.3
+b one_table (7566 rows, 26 blocks)                            0.0540    0.0646    0.0540           1.3
+b per_cohort (7566 rows, 26 blocks)                           0.0553    0.0576    0.0553           1.3
+c one_table (7566 rows, 26 blocks)                            0.0677    0.0706    0.0677           1.3
+c per_cohort (7566 rows, 26 blocks)                           0.0508    0.0521    0.0508           1.3
+### x-unit  end 22:29:18 rc=0 load 1.32 1.22 2.00

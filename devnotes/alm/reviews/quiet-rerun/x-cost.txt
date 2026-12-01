@@ -1,0 +1,33 @@
+### x-cost  start 22:29:18 load 1.32 1.22 2.00
+load at start: 1.32 1.22 2.00 1/116 10362
+load at end: 1.50 1.39 1.98 1/120 11178
+# X-COST headline numbers from /home/user/lifelib/devnotes/alm/experiments/x-cost/results/rerun
+dv01 3.14t | collect w=1 | n=3 | wall s min 7.46 med 7.50 | ms/policy 7.143 | us/policy-val 183.2 | us/policy-month 0.391 | RSS 165 MB | load 1.3-1.9 | DV01 tot 129960.616141
+dv01 3.14t | collect w=2 | n=3 | wall s min 4.30 med 4.31 | ms/policy 4.105 | us/policy-val 105.3 | us/policy-month 0.225 | RSS 170 MB | load 1.5-1.9 | DV01 tot 129960.616127
+dv01 3.14t | collect w=4 | n=3 | wall s min 2.52 med 2.53 | ms/policy 2.410 | us/policy-val 61.8 | us/policy-month 0.132 | RSS 173 MB | load 1.5-2.0 | DV01 tot 129960.616138
+dv01 3.14t | direct w=1 | n=1 | wall s min 8.60 med 8.60 | ms/policy 8.190 | us/policy-val 210.0 | us/policy-month 0.449 | RSS 253 MB | load 2.0-2.0 | DV01 tot 129960.616141
+dv01 3.14t | direct w=4 | n=1 | wall s min 3.22 med 3.22 | ms/policy 3.067 | us/policy-val 78.6 | us/policy-month 0.168 | RSS 358 MB | load 1.8-1.8 | DV01 tot 129960.616141
+dv01 3.14t | collect 1->2 per-round ratios | 1.73@1.5 1.73@1.7 1.75@1.9 | median 1.73 max 1.75
+dv01 3.14t | collect 1->4 per-round ratios | 2.96@1.5 2.71@1.8 2.97@2.0 | median 2.96 max 2.97
+dv01 3.14t | direct 1->4 per-round ratios | 2.67@1.8 | median 2.67 max 2.67
+dv01 3.14t | collect speed-up 1->2 | 1.74x
+dv01 3.14t | collect speed-up 1->4 | 2.96x
+dv01 3.14t | direct speed-up 1->4 | 2.67x
+dv01 3.13 | collect w=1 | n=1 | wall s min 7.65 med 7.65 | ms/policy 7.286 | us/policy-val 186.8 | us/policy-month 0.399 | RSS 141 MB | load 1.9-1.9 | DV01 tot 129960.616141
+dv01 3.13 | direct w=1 | n=1 | wall s min 8.33 med 8.33 | ms/policy 7.933 | us/policy-val 203.4 | us/policy-month 0.435 | RSS 201 MB | load 2.0-2.0 | DV01 tot 129960.616141
+dv01 parity | max rel diff of all 72 DV01/CS01 entries vs first run | 3.13/collect/w1:0.0e+00 3.13/direct/w1:0.0e+00 3.14t/collect/w1:0.0e+00 3.14t/collect/w2:1.3e-07 3.14t/collect/w4:8.2e-08 3.14t/direct/w1:0.0e+00 3.14t/direct/w4:0.0e+00
+boundary ft | cimport_caller | base=0.6/0.5 dd=2.8/2.8 mv=9.6/9.4 mv_obj=248.9/244.7 meth=3.4/3.3 attr=0.6/0.6 make=16.6/15.9 | load 1.8
+boundary ft | compiled_cell | base=1.0/0.6 dd=50.7/49.4 mv=344.2/336.1 meth=40.4/37.4 attr=22.4/22.3 make=86.1/72.1 dd_f=40.7/40.3 mv_f=318.1/312.4 meth_f=30.0/29.5 attr_f=22.9/22.7 make_f=77.3/76.4 | load 1.8
+boundary ft | exported_python | base=42.5/41.1 dd=52.3/45.1 mv=345.0/335.2 meth=54.0/52.6 attr=37.0/35.6 make=90.1/84.9 dd_f=67.8/64.8 mv_f=283.2/278.2 meth_f=49.9/49.7 attr_f=54.0/45.1 make_f=101.7/95.9 | load 1.8
+boundary ft | saved by cimport (compiled - cimport, median ns) | dd=47.9 mv=334.6 meth=37.0 attr=21.8 make=69.6 | dd_f=37.9 mv_f=308.6 meth_f=26.6 attr_f=22.3 make_f=60.7
+kernel ft | N=5000 flows=157296 | values: 1.289 ms (8.19 ns/flow, err 5.7e-16) risk: 12.209 ms (77.62 ns/flow, err 6.5e-16) values_tab: 0.214 ms (1.36 ns/flow, err 5.7e-16) risk_tab: 1.108 ms (7.04 ns/flow, err 6.5e-16)
+kernel ft | N=5000 cell_compiled | values: 1.313 ms risk: 12.725 ms values_tab: 0.198 ms risk_tab: 1.501 ms
+kernel ft | N=5000 cell_exported | values: 1.436 ms risk: 12.707 ms values_tab: 0.233 ms risk_tab: 1.375 ms
+kernel ft | N=10000 flows=314673 | values: 2.733 ms (8.69 ns/flow, err 6.5e-16) risk: 25.176 ms (80.01 ns/flow, err 8.1e-16) values_tab: 0.457 ms (1.45 ns/flow, err 6.5e-16) risk_tab: 2.435 ms (7.74 ns/flow, err 8.1e-16)
+kernel ft | N=10000 cell_compiled | values: 2.728 ms risk: 26.351 ms values_tab: 0.535 ms risk_tab: 3.166 ms
+kernel ft | N=10000 cell_exported | values: 3.091 ms risk: 26.062 ms values_tab: 0.432 ms risk_tab: 2.849 ms
+collect ft | compiled | us/item 1:7.989 10:1.136 100:0.496 1000:0.490 10000:0.455 100000:0.450 | fit fixed 7.27 us + 0.451 us/item | individual fit 7.10 + 0.461 | trial 1-elem 7.03 us/call
+collect ft | exported | us/item 1:13.163 10:4.618 100:4.001 1000:3.892 10000:3.929 100000:3.948 | fit fixed 9.13 us + 3.887 us/item | individual fit 10.46 + 5.851 | trial 1-elem 6.19 us/call
+inner ft | N=1000 months=600 | native: 1.30 us/month (0.78 ms/trial) native_alloc: 2.07 us/month (1.24 ms/trial) compiled: 7.42 us/month (4.45 ms/trial) exported: 6.67 us/month (4.00 ms/trial) | value_matrix 0.020 s (4.97 ns/flow) | parity 0.0e+00 | load 1.5
+inner ft | N=5000 months=600 | native: 8.67 us/month (5.20 ms/trial) native_alloc: 21.74 us/month (13.04 ms/trial) compiled: 29.75 us/month (17.85 ms/trial) exported: 20.70 us/month (12.42 ms/trial) | value_matrix 0.135 s (6.74 ns/flow) | parity 0.0e+00 | load 1.5
+### x-cost  end 22:31:00 rc=0 load 1.50 1.39 1.98

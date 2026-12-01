@@ -42,3 +42,25 @@ Traceback (most recent call last):
   File "TermPricing_nomx_cy/_mx_classes.py", line 17823, in TermPricing_nomx_cy._mx_classes._mx_collect_preflight
     raise _mx_collect_ref_error(name, workers, path, ref)
 ValueError: collect of CalibK with 2 workers: the Reference PricingK is a Space without a lock; export it in locked_spaces or use one worker
+Exception in thread Thread-1 (body):
+Traceback (most recent call last):
+  File "/root/.local/share/uv/python/cpython-3.14.6+freethreaded-linux-x86_64-gnu/lib/python3.14t/threading.py", line 1082, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/root/.local/share/uv/python/cpython-3.14.6+freethreaded-linux-x86_64-gnu/lib/python3.14t/threading.py", line 1024, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/lifelib/devnotes/alm/experiments/x-prem/bench.py", line 270, in body
+    res, extra = run_shape(m, a.shape, a.variant, a.target, pts, a.retain)
+                 ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/lifelib/devnotes/alm/experiments/x-prem/bench.py", line 139, in run_shape
+    out = space.collect()
+  File "TermPricing_nomx_cy/_mx_classes.py", line 10029, in TermPricing_nomx_cy._mx_classes._c_CalibK._mx_collect_run
+  File "TermPricing_nomx_cy/_mx_sys.py", line 201, in TermPricing_nomx_cy._mx_sys.collect_from_space
+  File "TermPricing_nomx_cy/_mx_classes.py", line 10095, in TermPricing_nomx_cy._mx_classes._c_CalibK._mx_collect_hook
+    return _mx_collect_evaluate(self, _mx_coords, lambda _mx_spare, _mx_c: _mx_outputs(_mx_spare, _mx_c),
+  File "TermPricing_nomx_cy/_mx_classes.py", line 17909, in TermPricing_nomx_cy._mx_classes._mx_collect_evaluate
+    checks = _mx_collect_preflight(space, members, workers, dynamic_refs)
+  File "TermPricing_nomx_cy/_mx_classes.py", line 17823, in TermPricing_nomx_cy._mx_classes._mx_collect_preflight
+    raise _mx_collect_ref_error(name, workers, path, ref)
+ValueError: collect of CalibK with 2 workers: the Reference PricingK is a Space without a lock; export it in locked_spaces or use one worker

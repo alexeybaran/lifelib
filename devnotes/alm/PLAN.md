@@ -1,6 +1,6 @@
 # lifelib ALM — research and delivery plan
 
-**Status:** draft v0.2, 2026-12-01 — revised after the independent review
+**Status:** v0.3, 2026-12-01 — wave 1 complete and reviewed (see [`decisions/D-M0-wave1.md`](decisions/D-M0-wave1.md)); revised after the independent review
 ([`reviews/CRITIQUE-v0.1.md`](reviews/CRITIQUE-v0.1.md)). Companion: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## 1. How this plan works
@@ -199,3 +199,39 @@ modelx-cython branch, and `lifelib-dev/lifelib-economic` for scenarios. **X-UPST
 it on this machine, compares it like for like with a batch kernel on its own prepared cash
 flows, checks it against our use cases, and recommends where to align and where to deviate.
 Decision record `D-UPSTREAM` is due with M0; the default is to align unless evidence says otherwise.
+
+## 9. Wave 1 outcome and wave 2 (added 2026-12-01)
+
+Wave 1 is complete: six experiments and R1, each re-run by the orchestrator alone on the idle
+machine. Results, decisions and the platform defect list are in
+[`decisions/D-M0-wave1.md`](decisions/D-M0-wave1.md) and
+[`decisions/D-UPSTREAM-lifelib-assets.md`](decisions/D-UPSTREAM-lifelib-assets.md).
+M0's gate is met except for the owner's confirmation of the decisions and of the budgets.
+
+Lessons for how the work is run: experiments that report timings must not share a machine
+(wave 1 ran at load 8 on 4 cores until a lock was added); every experiment ships a `rerun.sh`
+and the orchestrator's quiet re-run is the number of record.
+
+### Wave 2 work packages
+
+| ID | Package | Why now (evidence) | Timing-sensitive |
+|---|---|---|---|
+| **P-FIX** | Fix the small platform defects 1-6 and 9-10 of D-M0 in modelx / modelx-cython, each with a regression test; investigate 11 | each blocked or silently corrupted an experiment; two were hit twice | no |
+| **P-SCOPE** | Design note, then prototype: results owned by a private collect item and released with it; collect over a domain passed as an argument (possibly empty); per-key release; declaration copied and inherited | D4: four experiments hit the same limits | no (design), yes (overhead) |
+| **X-MKT** | `scenariolib` schema and a vector `MarketContext`; G2++ adapter; prescribed SBA paths from the curve at a date; key-rate, spread and FX shocks; multi-curve roles | X-SKEL: building curves from scalar Cells is the largest asset-side cost (~1/3 of W1); R1: path construction | partly |
+| **X-LIAB** | Cut the cost of liability sensitivities at decision dates (key-rate count, discount-only where flows do not react, compression, reuse across trials and stresses) | D-M0: ~590 s per scenario for 10,000 policies; 85% of nested workloads | yes |
+| **X-DERIV** | Floaters, swap and FX legs as legs + packages on BondPortfolio-style prepared flows; CSA discounting; fixings; collateral account; QuantLib / pureql oracle | H13; D-UPSTREAM alignment | partly |
+| **X-PROXY** | Proxy for BEL / capital at future points on a pilot of nested points | D17 | yes |
+| **X-ABS**, **X-OPT** | as planned (wave 3 unless capacity allows) | H11, H12 | yes |
+
+Order: P-FIX and P-SCOPE (design) first, in parallel, since nothing in them depends on
+timings; X-MKT next because X-DERIV and X-PROXY build on it; X-LIAB in parallel with X-MKT.
+Timing-sensitive packages run one at a time on this machine or in separate sessions.
+
+### Questions for the owner
+
+1. Budgets in §2, and the acceptable run time for future EBS (the cost model used 24 h on 4 workers as a placeholder).
+2. Confirm D-UPSTREAM (align on contracts, conventions and tests; deviate on the valuation engine) and whether to open the conversation with fumitoh now.
+3. Separate cloud sessions for timing-heavy experiments, or one at a time here.
+4. How many key rates the liability side really needs at each decision date (13 curves is the largest single cost).
+5. R1's eight open regulatory questions (R1 §11), in particular whether proportional scaling of the portfolio is an accepted way to assign opening assets.

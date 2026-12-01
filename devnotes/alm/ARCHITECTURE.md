@@ -1,6 +1,6 @@
 # lifelib ALM — target architecture
 
-**Status:** draft v0.2, 2026-12-01 — revised after the independent review
+**Status:** v0.3, 2026-12-01 — wave-1 findings applied (decisions in [`decisions/D-M0-wave1.md`](decisions/D-M0-wave1.md), upstream alignment in [`decisions/D-UPSTREAM-lifelib-assets.md`](decisions/D-UPSTREAM-lifelib-assets.md)); revised after the independent review
 ([`reviews/CRITIQUE-v0.1.md`](reviews/CRITIQUE-v0.1.md), response in
 [`reviews/RESPONSE-v0.1.md`](reviews/RESPONSE-v0.1.md)). Companion: [`PLAN.md`](PLAN.md).
 
@@ -45,6 +45,28 @@ Other facts the design must respect:
 
 The earlier handover package is **scratch evidence that defines the use case**. Its numbers
 predate compiled `collect`, were measured on run-off books, and are re-established before use.
+
+## 1a. What wave 1 changed (read with the decision records)
+
+* **Pass 1 is a batch kernel** for standard families (0.34 s against 1.15-2.88 s for scalar
+  Cells at W1 size); scalar Cells through collect remain the candidate for loans.
+* **Fixed-income contracts, conventions and prepared-flow layout follow fumitoh's
+  `lifelib-assets`**; our kernels value its flow arrays (bit-exact, 17-28x faster).
+* **Decision-determined cohorts belong to the run** (`Portfolio[s]`), not to `Assets[s]`;
+  candidates are evaluated by one uncached Cell returning `(book, values, risk)`.
+* **Valuation at any month is a first-class need** (funding sales happen outside decision
+  dates), so §3's "V at decision dates" is a default, not a restriction.
+* **The market must be a vector context**: curves built from scalar Cells were the largest
+  asset-side cost in the skeleton.
+* **Solver**: `root` / `least_feasible` / `root_affine` returning a status (never raising);
+  funding solves use Brent on deflated minimum liquidity with bisection on the no-borrowing
+  predicate as fallback.
+* **Bermuda rules (R1)**: nine paths are forward-implied curves plus prescribed shifts; sales
+  must also keep the allocation within duration limits; default and downgrade costs apply to
+  sale proceeds as well as receipts; requirements are kept per path; assets backing
+  liabilities are in the same currency or hedged; the capital calculation needs stressed BELs.
+* **Liabilities, not assets, dominate** every workload measured.
+* **Typed `cimport` of kernels is deferred**; nested scopes (P-SCOPE) are justified.
 
 ## 2. Use cases and objectives
 
