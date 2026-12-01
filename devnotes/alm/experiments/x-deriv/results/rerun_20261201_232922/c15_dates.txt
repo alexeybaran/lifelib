@@ -1,0 +1,9 @@
+FRN 5y USD3M+120bp, z 80bp           exact  1.0299157099 month-end  1.0278084436 diff -2.11e-03
+IRS 10y payer, single-curve          exact  0.0233441967 month-end  0.0231535092 diff -1.91e-04
+IRS 10y receiver, dual-curve         exact -0.0317497177 month-end -0.0315492326 diff  2.00e-04
+IRS 7y payer, dual, pay lag 2        exact  0.0324451344 month-end  0.0319893897 diff -4.56e-04
+IRS 5y EUR receiver, dual (ESTR)     exact -0.0160499630 month-end -0.0155683447 diff  4.82e-04
+FX fwd 2y EURUSD, no basis           exact  0.0120649229 month-end  0.0125785438 diff  5.14e-04
+FX fwd 2y EURUSD, with basis         exact  0.0143661870 month-end  0.0149397010 diff  5.74e-04
+FX swap 6m/2y EURUSD, basis          exact  0.0075716642 month-end  0.0076070048 diff  3.53e-05
+XCCY 7y EUR3M-15bp vs USD3M          exact  0.0003857567 month-end  0.0002348845 diff -1.51e-04

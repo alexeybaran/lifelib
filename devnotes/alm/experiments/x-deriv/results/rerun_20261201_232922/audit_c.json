@@ -1,0 +1,64 @@
+{
+ "_logdf": {
+  "c_lines": 70,
+  "pyapi_main": {},
+  "pyapi_error_path": {},
+  "libm": []
+ },
+ "_df": {
+  "c_lines": 46,
+  "pyapi_main": {},
+  "pyapi_error_path": {},
+  "libm": [
+   "exp"
+  ]
+ },
+ "_sparse": {
+  "c_lines": 272,
+  "pyapi_main": {},
+  "pyapi_error_path": {},
+  "libm": []
+ },
+ "_deltas": {
+  "c_lines": 237,
+  "pyapi_main": {},
+  "pyapi_error_path": {},
+  "libm": []
+ },
+ "leg_value_risk": {
+  "c_lines": 518,
+  "pyapi_main": {},
+  "pyapi_error_path": {},
+  "libm": [
+   "exp",
+   "expm1"
+  ]
+ },
+ "leg_value_risk_v1": {
+  "c_lines": 375,
+  "pyapi_main": {},
+  "pyapi_error_path": {},
+  "libm": [
+   "exp",
+   "expm1",
+   "isnan"
+  ]
+ },
+ "leg_receipts": {
+  "c_lines": 133,
+  "pyapi_main": {},
+  "pyapi_error_path": {},
+  "libm": [
+   "isnan"
+  ]
+ },
+ "pkg_value_risk": {
+  "c_lines": 223,
+  "pyapi_main": {},
+  "pyapi_error_path": {},
+  "libm": [
+   "exp",
+   "expm1"
+  ]
+ }
+}

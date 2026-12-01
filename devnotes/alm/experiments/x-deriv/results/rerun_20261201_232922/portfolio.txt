@@ -1,0 +1,14 @@
+== no_buffer: 72 months, model run 0.13 s (path + instrument prep 1.75 s)
+   identities (max abs, balance ~127): cash 1.3e-15, value 2.4e-14, parts 4.3e-14, collateral 8.9e-16
+   replay: cash 5.2e-17, units 0.0e+00, collateral 0.0e+00 -> ok
+   stress month 30: margin call 5.448 (by netting set [-3.858, 9.305]), USD liquidity before sales -4.174, forced sales 4.230 units: {'USD FRN 5y': 2.798198171552499, 'EUR bond 7y + EUR IRS + XCCY (synthetic USD FRN)': 1.431843148859317}
+   buffer floor at last decision 0.000; stressed-VM estimate 9.581; buffer needed in the stress month 4.174
+   opening packages mature in month: {'USD bond 3y': 35, 'USD bond 10y': 72, 'USD bond 20y': 72, 'USD FRN 5y': 59, 'EUR bond 7y + EUR IRS + XCCY (synthetic USD FRN)': 72, 'USD bond 4y + payer IRS (asset swap)': 47}
+   FX delta (1% EUR) before/after stress: -0.0027 / -0.0021; conversions 45, costs 0.124, months with sales 45, min USD cash -0.0016
+== buffer: 72 months, model run 0.07 s (path + instrument prep 1.75 s)
+   identities (max abs, balance ~127): cash 1.8e-15, value 2.8e-14, parts 4.3e-14, collateral 8.9e-16
+   replay: cash 6.3e-17, units 0.0e+00, collateral 0.0e+00 -> ok
+   stress month 30: margin call 5.917 (by netting set [-3.894, 9.81]), USD liquidity before sales 2.984, forced sales 0.000 units: {}
+   buffer floor at last decision 9.798; stressed-VM estimate 9.798; buffer needed in the stress month 0.000
+   opening packages mature in month: {'USD bond 3y': 35, 'USD bond 10y': 72, 'USD bond 20y': 72, 'USD FRN 5y': 59, 'EUR bond 7y + EUR IRS + XCCY (synthetic USD FRN)': 72, 'USD bond 4y + payer IRS (asset swap)': 47}
+   FX delta (1% EUR) before/after stress: -0.0026 / -0.0021; conversions 27, costs 0.097, months with sales 15, min USD cash -0.0000
