@@ -1,0 +1,44 @@
+
+== IborCoupon par coupons, kernel=python
+date instrument                                         kernel             QuantLib |diff|/unit  rel gross fixed
+t0   FRN 5y USD3M+120bp, z 80bp              1.029915709917245    1.029915709917245   0.00e+00   0.00e+00 1
+t0   IRS 10y payer, single-curve             0.023344196739189    0.023344196739189   0.00e+00   0.00e+00 1
+t0   IRS 10y receiver, dual-curve           -0.031749717685811   -0.031749717685811   0.00e+00   0.00e+00 1
+t0   IRS 7y payer, dual, pay lag 2           0.032445134403480    0.032445134403480   0.00e+00   0.00e+00 1
+t0   IRS 5y EUR receiver, dual (ESTR)       -0.014793649317947   -0.014793649317947   0.00e+00   0.00e+00 1
+t0   FX fwd 2y EURUSD, no basis              0.012064922884908    0.012064922884908   5.20e-17   2.54e-17 0
+t0   FX fwd 2y EURUSD, with basis            0.014366187001666    0.014366187001666   8.50e-17   4.15e-17 0
+t0   FX swap 6m/2y EURUSD, basis             0.007571664164372    0.007571664164372   7.63e-17   1.02e-15 0
+t0   XCCY 7y EUR3M-15bp vs USD3M             0.000385756696350    0.000385756696350   0.00e+00   0.00e+00 2
+t1   FRN 5y USD3M+120bp, z 80bp              1.034114322455269    1.034114322455269   0.00e+00   0.00e+00 2
+t1   IRS 10y payer, single-curve             0.040851170927593    0.040851170927593   0.00e+00   0.00e+00 2
+t1   IRS 10y receiver, dual-curve           -0.048767205724855   -0.048767205724855   0.00e+00   0.00e+00 2
+t1   IRS 7y payer, dual, pay lag 2           0.041028845612843    0.041028845612843   0.00e+00   0.00e+00 2
+t1   IRS 5y EUR receiver, dual (ESTR)       -0.002203625493690   -0.002203625493690   0.00e+00   0.00e+00 2
+t1   FX fwd 2y EURUSD, no basis             -0.004002600797245   -0.004002600797245   6.94e-18   3.25e-18 0
+t1   FX fwd 2y EURUSD, with basis           -0.003422287929589   -0.003422287929589   7.46e-17   3.49e-17 0
+t1   FX swap 6m/2y EURUSD, basis             0.025698872465383    0.025698872465383   1.25e-16   5.78e-17 0
+t1   XCCY 7y EUR3M-15bp vs USD3M            -0.003209093742832   -0.003209093742832   0.00e+00   0.00e+00 4
+worst |diff| per unit: 1.25e-16
+
+== IborCoupon indexed coupons, kernel=python
+date instrument                                         kernel             QuantLib |diff|/unit  rel gross fixed
+t0   FRN 5y USD3M+120bp, z 80bp              1.029918939093916    1.029918939093916   0.00e+00   0.00e+00 1
+t0   IRS 10y payer, single-curve             0.023348953353952    0.023348953353952   0.00e+00   0.00e+00 1
+t0   IRS 10y receiver, dual-curve           -0.031754523449161   -0.031754523449161   0.00e+00   0.00e+00 1
+t0   IRS 7y payer, dual, pay lag 2           0.032448413640472    0.032448413640472   0.00e+00   0.00e+00 1
+t0   IRS 5y EUR receiver, dual (ESTR)       -0.014798418358123   -0.014798418358123   0.00e+00   0.00e+00 1
+t0   FX fwd 2y EURUSD, no basis              0.012064922884908    0.012064922884908   5.20e-17   2.54e-17 0
+t0   FX fwd 2y EURUSD, with basis            0.014366187001666    0.014366187001666   8.50e-17   4.15e-17 0
+t0   FX swap 6m/2y EURUSD, basis             0.007571664164372    0.007571664164372   7.63e-17   1.02e-15 0
+t0   XCCY 7y EUR3M-15bp vs USD3M             0.000387385694664    0.000387385694664   0.00e+00   0.00e+00 2
+t1   FRN 5y USD3M+120bp, z 80bp              1.034120520488182    1.034120520488182   0.00e+00   0.00e+00 2
+t1   IRS 10y payer, single-curve             0.040858376315490    0.040858376315490   0.00e+00   0.00e+00 2
+t1   IRS 10y receiver, dual-curve           -0.048774456693920   -0.048774456693920   0.00e+00   0.00e+00 2
+t1   IRS 7y payer, dual, pay lag 2           0.041035127850358    0.041035127850358   0.00e+00   0.00e+00 2
+t1   IRS 5y EUR receiver, dual (ESTR)       -0.002208971135385   -0.002208971135385   0.00e+00   0.00e+00 2
+t1   FX fwd 2y EURUSD, no basis             -0.004002600797245   -0.004002600797245   6.94e-18   3.25e-18 0
+t1   FX fwd 2y EURUSD, with basis           -0.003422287929589   -0.003422287929589   7.46e-17   3.49e-17 0
+t1   FX swap 6m/2y EURUSD, basis             0.025698872465383    0.025698872465383   1.25e-16   5.78e-17 0
+t1   XCCY 7y EUR3M-15bp vs USD3M            -0.003210105624794   -0.003210105624794   0.00e+00   0.00e+00 4
+worst |diff| per unit: 1.25e-16

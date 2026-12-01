@@ -1,0 +1,21 @@
+kernel=compiled
+t0  FRN 5y USD3M+120bp, z 80bp           shocks= 6 worst |diff|/unit  9.07e-16  worst rel to delta  2.50e-07
+t0  IRS 10y payer, single-curve          shocks= 5 worst |diff|/unit  6.08e-16  worst rel to delta  2.05e-09
+t0  IRS 10y receiver, dual-curve         shocks= 5 worst |diff|/unit  5.73e-16  worst rel to delta  5.25e-10
+t0  IRS 7y payer, dual, pay lag 2        shocks= 5 worst |diff|/unit  5.66e-16  worst rel to delta  5.95e-11
+t0  IRS 5y EUR receiver, dual (ESTR)     shocks= 5 worst |diff|/unit  6.58e-16  worst rel to delta  3.46e-10
+t0  FX fwd 2y EURUSD, no basis           shocks= 8 worst |diff|/unit  2.41e-16  worst rel to delta  1.45e-10
+t0  FX fwd 2y EURUSD, with basis         shocks=12 worst |diff|/unit  2.43e-16  worst rel to delta  3.96e-11
+t0  FX swap 6m/2y EURUSD, basis          shocks=12 worst |diff|/unit  2.41e-16  worst rel to delta  2.89e-10
+t0  XCCY 7y EUR3M-15bp vs USD3M          shocks=12 worst |diff|/unit  6.39e-16  worst rel to delta  6.43e-10
+t1  FRN 5y USD3M+120bp, z 80bp           shocks= 6 worst |diff|/unit  4.87e-16  worst rel to delta  1.79e-10
+t1  IRS 10y payer, single-curve          shocks= 5 worst |diff|/unit  2.78e-16  worst rel to delta  3.53e-10
+t1  IRS 10y receiver, dual-curve         shocks= 5 worst |diff|/unit  4.13e-16  worst rel to delta  5.96e-11
+t1  IRS 7y payer, dual, pay lag 2        shocks= 5 worst |diff|/unit  2.22e-16  worst rel to delta  2.82e-11
+t1  IRS 5y EUR receiver, dual (ESTR)     shocks= 5 worst |diff|/unit  6.01e-16  worst rel to delta  2.90e-12
+t1  FX fwd 2y EURUSD, no basis           shocks=11 worst |diff|/unit  2.65e-16  worst rel to delta  3.26e-12
+t1  FX fwd 2y EURUSD, with basis         shocks=12 worst |diff|/unit  2.65e-16  worst rel to delta  3.26e-12
+t1  FX swap 6m/2y EURUSD, basis          shocks=12 worst |diff|/unit  3.00e-16  worst rel to delta  3.61e-12
+t1  XCCY 7y EUR3M-15bp vs USD3M          shocks=10 worst |diff|/unit  7.21e-16  worst rel to delta  8.88e-09
+XCCY par basis t0: kernel -0.001554925950282 QuantLib fairRecSpread -0.001554925950282 diff 1.52e-18
+no-look-ahead: max |value/risk change| with later fixings added = 0.0e+00

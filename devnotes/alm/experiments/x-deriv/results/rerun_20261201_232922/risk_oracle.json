@@ -1,0 +1,2026 @@
+{
+ "kernel": "compiled",
+ "rows": [
+  {
+   "date": "t0",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "KR2y.USD",
+   "kernel": -2.9113285172569468e-05,
+   "ql": -2.9113285172188696e-05,
+   "abs_diff": 3.8077180297690916e-16,
+   "rel_delta": 1.307897067352098e-11
+  },
+  {
+   "date": "t0",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "KR5y.USD",
+   "kernel": -4.276901116835987e-06,
+   "ql": -4.276901115929377e-06,
+   "abs_diff": 9.066098566323788e-16,
+   "rel_delta": 2.1197821321042425e-10
+  },
+  {
+   "date": "t0",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "KR10y.USD",
+   "kernel": -1.9534623242191182e-09,
+   "ql": -1.9534618367345047e-09,
+   "abs_diff": 4.874846135620317e-16,
+   "rel_delta": 2.495490848067619e-07
+  },
+  {
+   "date": "t0",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "KR20y.USD",
+   "kernel": 0.0,
+   "ql": 2.220446049250313e-16,
+   "abs_diff": 2.220446049250313e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "KR30y.USD",
+   "kernel": 0.0,
+   "ql": 2.220446049250313e-16,
+   "abs_diff": 2.220446049250313e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "KR2y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "KR5y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "KR10y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "KR20y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "KR30y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "basis",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "spread",
+   "kernel": -0.00045314151044920233,
+   "ql": -0.00045314151044917317,
+   "abs_diff": 2.916503843986007e-17,
+   "rel_delta": 6.436187761953311e-14
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "KR2y.USD",
+   "kernel": -1.8306064118837827e-07,
+   "ql": -1.8306064081263784e-07,
+   "abs_diff": 3.757404272702186e-16,
+   "rel_delta": 2.0525462251319667e-09
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "KR5y.USD",
+   "kernel": 7.45160883436369e-05,
+   "ql": 7.451608834424528e-05,
+   "abs_diff": 6.083729440359287e-16,
+   "rel_delta": 8.164316693938646e-12
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "KR10y.USD",
+   "kernel": 0.0006998689592640425,
+   "ql": 0.000699868959264105,
+   "abs_diff": 6.245004513516506e-17,
+   "rel_delta": 8.923105434027214e-14
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "KR20y.USD",
+   "kernel": 7.080702747867262e-07,
+   "ql": 7.080702750794643e-07,
+   "abs_diff": 2.927380805819936e-16,
+   "rel_delta": 4.134308286690055e-10
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "KR30y.USD",
+   "kernel": 0.0,
+   "ql": 2.7755575615628914e-16,
+   "abs_diff": 2.7755575615628914e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "KR2y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "KR5y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "KR10y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "KR20y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "KR30y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "basis",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "spread",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "KR2y.USD",
+   "kernel": 2.2179979267372703e-06,
+   "ql": 2.217997926212689e-06,
+   "abs_diff": 5.245810567617443e-16,
+   "rel_delta": 2.3651106728376666e-10
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "KR5y.USD",
+   "kernel": -6.898264501535155e-05,
+   "ql": -6.898264501592477e-05,
+   "abs_diff": 5.732176885930862e-16,
+   "rel_delta": 8.30959277454145e-12
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "KR10y.USD",
+   "kernel": -0.0007138500628250367,
+   "ql": -0.0007138500628251498,
+   "abs_diff": 1.1319070680748666e-16,
+   "rel_delta": 1.5856369944063668e-13
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "KR20y.USD",
+   "kernel": -7.278611422528831e-07,
+   "ql": -7.278611426353443e-07,
+   "abs_diff": 3.8246121019020786e-16,
+   "rel_delta": 5.254590302834994e-10
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "KR30y.USD",
+   "kernel": 0.0,
+   "ql": -3.885780586188048e-16,
+   "abs_diff": 3.885780586188048e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "KR2y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "KR5y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "KR10y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "KR20y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "KR30y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "basis",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "spread",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "KR2y.USD",
+   "kernel": -3.2075160541178327e-06,
+   "ql": -3.2075160539268843e-06,
+   "abs_diff": 1.9094833136543143e-16,
+   "rel_delta": 5.953152787237277e-11
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "KR5y.USD",
+   "kernel": 0.00036350520070478924,
+   "ql": 0.0003635052007053552,
+   "abs_diff": 5.659535340374333e-16,
+   "rel_delta": 1.5569338016051544e-12
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "KR10y.USD",
+   "kernel": 0.0002209098267424683,
+   "ql": 0.00022090982674255466,
+   "abs_diff": 8.635670303847043e-17,
+   "rel_delta": 3.9091381452717974e-13
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "KR20y.USD",
+   "kernel": 0.0,
+   "ql": 5.551115123125783e-17,
+   "abs_diff": 5.551115123125783e-17,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "KR30y.USD",
+   "kernel": 0.0,
+   "ql": 5.551115123125783e-17,
+   "abs_diff": 5.551115123125783e-17,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "KR2y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "KR5y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "KR10y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "KR20y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "KR30y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "basis",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "spread",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "KR2y.USD",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "KR5y.USD",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "KR10y.USD",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "KR20y.USD",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "KR30y.USD",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "KR2y.EUR",
+   "kernel": 1.0355098546987968e-05,
+   "ql": 1.0355098546660502e-05,
+   "abs_diff": 3.2746632554030153e-16,
+   "rel_delta": 3.162368026385502e-11
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "KR5y.EUR",
+   "kernel": -0.00045457126784826686,
+   "ql": -0.00045457126784892443,
+   "abs_diff": 6.575686176124584e-16,
+   "rel_delta": 1.4465688091641544e-12
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "KR10y.EUR",
+   "kernel": -7.354309303159264e-07,
+   "ql": -7.35430930570713e-07,
+   "abs_diff": 2.547865576220279e-16,
+   "rel_delta": 3.464452568296347e-10
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "KR20y.EUR",
+   "kernel": 0.0,
+   "ql": -2.220446049250313e-16,
+   "abs_diff": 2.220446049250313e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "KR30y.EUR",
+   "kernel": 0.0,
+   "ql": -2.220446049250313e-16,
+   "abs_diff": 2.220446049250313e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "basis",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "spread",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "KR2y.USD",
+   "kernel": 0.0002031311099707173,
+   "ql": 0.000203131109970894,
+   "abs_diff": 1.7669784906082509e-16,
+   "rel_delta": 8.698709374755229e-13
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "KR5y.USD",
+   "kernel": 7.468933837411928e-07,
+   "ql": 7.468933837361663e-07,
+   "abs_diff": 5.026505267243832e-18,
+   "rel_delta": 6.729883242638821e-12
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "KR10y.USD",
+   "kernel": 0.0,
+   "ql": 2.411265631607762e-16,
+   "abs_diff": 2.411265631607762e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "KR20y.USD",
+   "kernel": 0.0,
+   "ql": 2.411265631607762e-16,
+   "abs_diff": 2.411265631607762e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "KR30y.USD",
+   "kernel": 0.0,
+   "ql": 2.411265631607762e-16,
+   "abs_diff": 2.411265631607762e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "KR2y.EUR",
+   "kernel": -0.0002055483240008506,
+   "ql": -0.0002055483240010099,
+   "abs_diff": 1.5929640419243274e-16,
+   "rel_delta": 7.749827441631199e-13
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "KR5y.EUR",
+   "kernel": -7.557562349526578e-07,
+   "ql": -7.557562350622715e-07,
+   "abs_diff": 1.0961368667123175e-16,
+   "rel_delta": 1.450384152797628e-10
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "KR10y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "KR20y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "KR30y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "basis",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "spread",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "FX.EUR",
+   "kernel": 0.010288044419268855,
+   "ql": 0.010288044419268848,
+   "abs_diff": 6.938893903907228e-18,
+   "rel_delta": 6.74461891990972e-16
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "KR2y.USD",
+   "kernel": 0.00020312984900442343,
+   "ql": 0.00020312984900460254,
+   "abs_diff": 1.7911019889460533e-16,
+   "rel_delta": 8.817522376563526e-13
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "KR5y.USD",
+   "kernel": 7.468933837411928e-07,
+   "ql": 7.46893383737901e-07,
+   "abs_diff": 3.2917817912670247e-18,
+   "rel_delta": 4.407298100289737e-12
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "KR10y.USD",
+   "kernel": 0.0,
+   "ql": 2.42861286636753e-16,
+   "abs_diff": 2.42861286636753e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "KR20y.USD",
+   "kernel": 0.0,
+   "ql": 2.42861286636753e-16,
+   "abs_diff": 2.42861286636753e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "KR30y.USD",
+   "kernel": 0.0,
+   "ql": 2.42861286636753e-16,
+   "abs_diff": 2.42861286636753e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "KR2y.EUR",
+   "kernel": -0.00020600810135309146,
+   "ql": -0.0002060081013530706,
+   "abs_diff": 2.0843786766033823e-17,
+   "rel_delta": 1.0117945182316074e-13
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "KR5y.EUR",
+   "kernel": -7.574467357258222e-07,
+   "ql": -7.574467356958464e-07,
+   "abs_diff": 2.997575484950084e-17,
+   "rel_delta": 3.957473633042052e-11
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "KR10y.EUR",
+   "kernel": 0.0,
+   "ql": 1.214306433183765e-16,
+   "abs_diff": 1.214306433183765e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "KR20y.EUR",
+   "kernel": 0.0,
+   "ql": 1.214306433183765e-16,
+   "abs_diff": 1.214306433183765e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "KR30y.EUR",
+   "kernel": 0.0,
+   "ql": 1.214306433183765e-16,
+   "abs_diff": 1.214306433183765e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "basis",
+   "kernel": -0.00020676539675596847,
+   "ql": -0.00020676539675592784,
+   "abs_diff": 4.063047641389428e-17,
+   "rel_delta": 1.9650520373027277e-13
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "spread",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "FX.EUR",
+   "kernel": 0.01031105706043643,
+   "ql": 0.010311057060436427,
+   "abs_diff": 3.469446951953614e-18,
+   "rel_delta": 3.3647830010231423e-16
+  },
+  {
+   "date": "t0",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "KR2y.USD",
+   "kernel": -0.00015424135608549605,
+   "ql": -0.0001542413560854123,
+   "abs_diff": 8.375461782450522e-17,
+   "rel_delta": 5.430101235502978e-13
+  },
+  {
+   "date": "t0",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "KR5y.USD",
+   "kernel": -7.624395808688376e-07,
+   "ql": -7.624395806484288e-07,
+   "abs_diff": 2.2040877254564644e-16,
+   "rel_delta": 2.890835918541851e-10
+  },
+  {
+   "date": "t0",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "KR10y.USD",
+   "kernel": 0.0,
+   "ql": 2.411265631607762e-16,
+   "abs_diff": 2.411265631607762e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "KR20y.USD",
+   "kernel": 0.0,
+   "ql": 2.411265631607762e-16,
+   "abs_diff": 2.411265631607762e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "KR30y.USD",
+   "kernel": 0.0,
+   "ql": 2.411265631607762e-16,
+   "abs_diff": 2.411265631607762e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "KR2y.EUR",
+   "kernel": 0.0001528409246971259,
+   "ql": 0.00015284092469724456,
+   "abs_diff": 1.1866592777853846e-16,
+   "rel_delta": 7.764015299802605e-13
+  },
+  {
+   "date": "t0",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "KR5y.EUR",
+   "kernel": 7.574467357258222e-07,
+   "ql": 7.574467359361056e-07,
+   "abs_diff": 2.1028344657328694e-16,
+   "rel_delta": 2.7762143078404576e-10
+  },
+  {
+   "date": "t0",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "KR10y.EUR",
+   "kernel": 0.0,
+   "ql": 1.196959198423997e-16,
+   "abs_diff": 1.196959198423997e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "KR20y.EUR",
+   "kernel": 0.0,
+   "ql": 1.196959198423997e-16,
+   "abs_diff": 1.196959198423997e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "KR30y.EUR",
+   "kernel": 0.0,
+   "ql": 1.196959198423997e-16,
+   "abs_diff": 1.196959198423997e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "basis",
+   "kernel": 0.0001535982201000029,
+   "ql": 0.00015359822010010266,
+   "abs_diff": 9.974659986866641e-17,
+   "rel_delta": 6.493994513976777e-13
+  },
+  {
+   "date": "t0",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "spread",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "FX.EUR",
+   "kernel": 0.00041076650108451575,
+   "ql": 0.00041076650108448284,
+   "abs_diff": 3.290553593493506e-17,
+   "rel_delta": 8.010764229327293e-14
+  },
+  {
+   "date": "t0",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "KR2y.USD",
+   "kernel": 2.8493291451602537e-05,
+   "ql": 2.849329145165891e-05,
+   "abs_diff": 5.63717367056682e-17,
+   "rel_delta": 1.9784213698619987e-12
+  },
+  {
+   "date": "t0",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "KR5y.USD",
+   "kernel": 3.736781826006719e-06,
+   "ql": 3.7367818256396623e-06,
+   "abs_diff": 3.6705664549496753e-16,
+   "rel_delta": 9.822801079164817e-11
+  },
+  {
+   "date": "t0",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "KR10y.USD",
+   "kernel": 5.306795120317901e-07,
+   "ql": 5.30679512226323e-07,
+   "abs_diff": 1.9453297479821163e-16,
+   "rel_delta": 3.6657336549907664e-10
+  },
+  {
+   "date": "t0",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "KR20y.USD",
+   "kernel": 0.0,
+   "ql": 2.255140518769849e-16,
+   "abs_diff": 2.255140518769849e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "KR30y.USD",
+   "kernel": 0.0,
+   "ql": 2.255140518769849e-16,
+   "abs_diff": 2.255140518769849e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "KR2y.EUR",
+   "kernel": -2.8461933085828937e-05,
+   "ql": -2.8461933085380253e-05,
+   "abs_diff": 4.486835165559699e-16,
+   "rel_delta": 1.5764337412009466e-11
+  },
+  {
+   "date": "t0",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "KR5y.EUR",
+   "kernel": -4.100324814918314e-06,
+   "ql": -4.100324814529377e-06,
+   "abs_diff": 3.889372005884406e-16,
+   "rel_delta": 9.48552171306657e-11
+  },
+  {
+   "date": "t0",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "KR10y.EUR",
+   "kernel": -9.946429278169319e-07,
+   "ql": -9.946429271774637e-07,
+   "abs_diff": 6.394681588043445e-16,
+   "rel_delta": 6.429122867429297e-10
+  },
+  {
+   "date": "t0",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "KR20y.EUR",
+   "kernel": 0.0,
+   "ql": 3.642919299551295e-16,
+   "abs_diff": 3.642919299551295e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "KR30y.EUR",
+   "kernel": 0.0,
+   "ql": 3.642919299551295e-16,
+   "abs_diff": 3.642919299551295e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "basis",
+   "kernel": -0.0007045373230833365,
+   "ql": -0.0007045373230830758,
+   "abs_diff": 2.607506224827638e-16,
+   "rel_delta": 3.701019292231553e-13
+  },
+  {
+   "date": "t0",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "spread",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t0",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "FX.EUR",
+   "kernel": 0.00018834866317401271,
+   "ql": 0.0001883486631740136,
+   "abs_diff": 8.944667923005412e-19,
+   "rel_delta": 4.748994642314777e-15
+  },
+  {
+   "date": "t1",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "KR2y.USD",
+   "kernel": -2.9006207582017886e-05,
+   "ql": -2.9006207582504828e-05,
+   "abs_diff": 4.869423007175522e-16,
+   "rel_delta": 1.6787520372406516e-11
+  },
+  {
+   "date": "t1",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "KR5y.USD",
+   "kernel": -1.359725532147746e-06,
+   "ql": -1.3597255323904989e-06,
+   "abs_diff": 2.4275286641950444e-16,
+   "rel_delta": 1.7853078480678877e-10
+  },
+  {
+   "date": "t1",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "KR10y.USD",
+   "kernel": 0.0,
+   "ql": -2.220446049250313e-16,
+   "abs_diff": 2.220446049250313e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "KR20y.USD",
+   "kernel": 0.0,
+   "ql": -2.220446049250313e-16,
+   "abs_diff": 2.220446049250313e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "KR30y.USD",
+   "kernel": 0.0,
+   "ql": -2.220446049250313e-16,
+   "abs_diff": 2.220446049250313e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "KR2y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "KR5y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "KR10y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "KR20y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "KR30y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "basis",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "shock": "spread",
+   "kernel": -0.00034795394762832815,
+   "ql": -0.0003479539476283211,
+   "abs_diff": 7.047314121155779e-18,
+   "rel_delta": 2.02535828927672e-14
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "KR2y.USD",
+   "kernel": -4.0767904315767585e-07,
+   "ql": -4.076790433016342e-07,
+   "abs_diff": 1.4395833158355187e-16,
+   "rel_delta": 3.531168303812952e-10
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "KR5y.USD",
+   "kernel": 0.0002116375249254694,
+   "ql": 0.00021163752492564525,
+   "abs_diff": 1.7585759237714882e-16,
+   "rel_delta": 8.309376725083748e-13
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "KR10y.USD",
+   "kernel": 0.00046613018523154867,
+   "ql": 0.0004661301852313393,
+   "abs_diff": 2.093594395069509e-16,
+   "rel_delta": 4.4914370735945005e-13
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "KR20y.USD",
+   "kernel": 0.0,
+   "ql": -2.7755575615628914e-16,
+   "abs_diff": 2.7755575615628914e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "KR30y.USD",
+   "kernel": 0.0,
+   "ql": -2.7755575615628914e-16,
+   "abs_diff": 2.7755575615628914e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "KR2y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "KR5y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "KR10y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "KR20y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "KR30y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "basis",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y payer, single-curve",
+   "shock": "spread",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "KR2y.USD",
+   "kernel": 2.4257634937627406e-06,
+   "ql": 2.425763493907329e-06,
+   "abs_diff": 1.4458852409630907e-16,
+   "rel_delta": 5.960536732433519e-11
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "KR5y.USD",
+   "kernel": -0.00020998699039597048,
+   "ql": -0.00020998699039620483,
+   "abs_diff": 2.343502995827418e-16,
+   "rel_delta": 1.1160229457099608e-12
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "KR10y.USD",
+   "kernel": -0.00047465589649034153,
+   "ql": -0.00047465589648992834,
+   "abs_diff": 4.1318944793422574e-16,
+   "rel_delta": 8.705031391999007e-13
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "KR20y.USD",
+   "kernel": 0.0,
+   "ql": 2.220446049250313e-16,
+   "abs_diff": 2.220446049250313e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "KR30y.USD",
+   "kernel": 0.0,
+   "ql": 2.220446049250313e-16,
+   "abs_diff": 2.220446049250313e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "KR2y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "KR5y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "KR10y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "KR20y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "KR30y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "basis",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "shock": "spread",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "KR2y.USD",
+   "kernel": -3.0001142679857647e-06,
+   "ql": -3.000114268070231e-06,
+   "abs_diff": 8.446612550019883e-17,
+   "rel_delta": 2.8154302787450203e-11
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "KR5y.USD",
+   "kernel": 0.0004119828525393649,
+   "ql": 0.00041198285253954414,
+   "abs_diff": 1.7921861911185388e-16,
+   "rel_delta": 4.3501475366538855e-13
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "KR10y.USD",
+   "kernel": 7.076814743924066e-05,
+   "ql": 7.076814743908755e-05,
+   "abs_diff": 1.5311645180926536e-16,
+   "rel_delta": 2.1636351572020123e-12
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "KR20y.USD",
+   "kernel": 0.0,
+   "ql": -2.220446049250313e-16,
+   "abs_diff": 2.220446049250313e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "KR30y.USD",
+   "kernel": 0.0,
+   "ql": -2.220446049250313e-16,
+   "abs_diff": 2.220446049250313e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "KR2y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "KR5y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "KR10y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "KR20y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "KR30y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "basis",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 7y payer, dual, pay lag 2",
+   "shock": "spread",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "KR2y.USD",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "KR5y.USD",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "KR10y.USD",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "KR20y.USD",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "KR30y.USD",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "KR2y.EUR",
+   "kernel": -0.00013023858143512752,
+   "ql": -0.00013023858143486333,
+   "abs_diff": 2.641929643804053e-16,
+   "rel_delta": 2.028530727759324e-12
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "KR5y.EUR",
+   "kernel": -0.00020762106521577303,
+   "ql": -0.00020762106521517165,
+   "abs_diff": 6.013798400233972e-16,
+   "rel_delta": 2.8965261275398372e-12
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "KR10y.EUR",
+   "kernel": 0.0,
+   "ql": -1.3877787807814457e-17,
+   "abs_diff": 1.3877787807814457e-17,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "KR20y.EUR",
+   "kernel": 0.0,
+   "ql": -1.3877787807814457e-17,
+   "abs_diff": 1.3877787807814457e-17,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "KR30y.EUR",
+   "kernel": 0.0,
+   "ql": -1.3877787807814457e-17,
+   "abs_diff": 1.3877787807814457e-17,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "basis",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "IRS 5y EUR receiver, dual (ESTR)",
+   "shock": "spread",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "KR2y.USD",
+   "kernel": 8.122036971140241e-05,
+   "ql": 8.122036971166743e-05,
+   "abs_diff": 2.650196685369255e-16,
+   "rel_delta": 3.2629704774522222e-12
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "KR5y.USD",
+   "kernel": 0.0,
+   "ql": -8.673617379884035e-19,
+   "abs_diff": 8.673617379884035e-19,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "KR10y.USD",
+   "kernel": 0.0,
+   "ql": -8.673617379884035e-19,
+   "abs_diff": 8.673617379884035e-19,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "KR20y.USD",
+   "kernel": 0.0,
+   "ql": -8.673617379884035e-19,
+   "abs_diff": 8.673617379884035e-19,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "KR30y.USD",
+   "kernel": 0.0,
+   "ql": -8.673617379884035e-19,
+   "abs_diff": 8.673617379884035e-19,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "KR2y.EUR",
+   "kernel": -8.091447351570906e-05,
+   "ql": -8.091447351564213e-05,
+   "abs_diff": 6.692237909666776e-17,
+   "rel_delta": 8.270755056415283e-13
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "KR5y.EUR",
+   "kernel": 0.0,
+   "ql": -1.205632815803881e-16,
+   "abs_diff": 1.205632815803881e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "KR10y.EUR",
+   "kernel": 0.0,
+   "ql": -1.205632815803881e-16,
+   "abs_diff": 1.205632815803881e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "KR20y.EUR",
+   "kernel": 0.0,
+   "ql": -1.205632815803881e-16,
+   "abs_diff": 1.205632815803881e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "KR30y.EUR",
+   "kernel": 0.0,
+   "ql": -1.205632815803881e-16,
+   "abs_diff": 1.205632815803881e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "basis",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "spread",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, no basis",
+   "shock": "FX.EUR",
+   "kernel": 0.010662420040746072,
+   "ql": 0.010662420040746131,
+   "abs_diff": 5.898059818321144e-17,
+   "rel_delta": 5.531633340069026e-15
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "KR2y.USD",
+   "kernel": 8.122005173183602e-05,
+   "ql": 8.122005173210071e-05,
+   "abs_diff": 2.6469440788517984e-16,
+   "rel_delta": 3.2589785679804523e-12
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "KR5y.USD",
+   "kernel": 0.0,
+   "ql": -4.336808689942018e-19,
+   "abs_diff": 4.336808689942018e-19,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "KR10y.USD",
+   "kernel": 0.0,
+   "ql": -4.336808689942018e-19,
+   "abs_diff": 4.336808689942018e-19,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "KR20y.USD",
+   "kernel": 0.0,
+   "ql": -4.336808689942018e-19,
+   "abs_diff": 4.336808689942018e-19,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "KR30y.USD",
+   "kernel": 0.0,
+   "ql": -4.336808689942018e-19,
+   "abs_diff": 4.336808689942018e-19,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "KR2y.EUR",
+   "kernel": -8.095851202664877e-05,
+   "ql": -8.095851202644718e-05,
+   "abs_diff": 2.0159384144652348e-16,
+   "rel_delta": 2.490088273616833e-12
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "KR5y.EUR",
+   "kernel": 0.0,
+   "ql": 1.205632815803881e-16,
+   "abs_diff": 1.205632815803881e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "KR10y.EUR",
+   "kernel": 0.0,
+   "ql": 1.205632815803881e-16,
+   "abs_diff": 1.205632815803881e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "KR20y.EUR",
+   "kernel": 0.0,
+   "ql": 1.205632815803881e-16,
+   "abs_diff": 1.205632815803881e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "KR30y.EUR",
+   "kernel": 0.0,
+   "ql": 1.205632815803881e-16,
+   "abs_diff": 1.205632815803881e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "basis",
+   "kernel": -8.095851202664877e-05,
+   "ql": -8.095851202644718e-05,
+   "abs_diff": 2.0159384144652348e-16,
+   "rel_delta": 2.490088273616833e-12
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "spread",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX fwd 2y EURUSD, with basis",
+   "shock": "FX.EUR",
+   "kernel": 0.01066822316942264,
+   "ql": 0.010668223169422699,
+   "abs_diff": 5.898059818321144e-17,
+   "rel_delta": 5.5286243310190445e-15
+  },
+  {
+   "date": "t1",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "KR2y.USD",
+   "kernel": -8.292277215730483e-05,
+   "ql": -8.292277215760438e-05,
+   "abs_diff": 2.995515077305888e-16,
+   "rel_delta": 3.6124155034428456e-12
+  },
+  {
+   "date": "t1",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "KR5y.USD",
+   "kernel": 0.0,
+   "ql": -2.393918396847994e-16,
+   "abs_diff": 2.393918396847994e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "KR10y.USD",
+   "kernel": 0.0,
+   "ql": -2.393918396847994e-16,
+   "abs_diff": 2.393918396847994e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "KR20y.USD",
+   "kernel": 0.0,
+   "ql": -2.393918396847994e-16,
+   "abs_diff": 2.393918396847994e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "KR30y.USD",
+   "kernel": 0.0,
+   "ql": -2.393918396847994e-16,
+   "abs_diff": 2.393918396847994e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "KR2y.EUR",
+   "kernel": 8.095851202664877e-05,
+   "ql": 8.095851202644805e-05,
+   "abs_diff": 2.0072647970853508e-16,
+   "rel_delta": 2.4793746165067914e-12
+  },
+  {
+   "date": "t1",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "KR5y.EUR",
+   "kernel": 0.0,
+   "ql": -1.214306433183765e-16,
+   "abs_diff": 1.214306433183765e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "KR10y.EUR",
+   "kernel": 0.0,
+   "ql": -1.214306433183765e-16,
+   "abs_diff": 1.214306433183765e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "KR20y.EUR",
+   "kernel": 0.0,
+   "ql": -1.214306433183765e-16,
+   "abs_diff": 1.214306433183765e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "KR30y.EUR",
+   "kernel": 0.0,
+   "ql": -1.214306433183765e-16,
+   "abs_diff": 1.214306433183765e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "basis",
+   "kernel": 8.095851202664877e-05,
+   "ql": 8.095851202644805e-05,
+   "abs_diff": 2.0072647970853508e-16,
+   "rel_delta": 2.4793746165067914e-12
+  },
+  {
+   "date": "t1",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "spread",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "FX swap 6m/2y EURUSD, basis",
+   "shock": "FX.EUR",
+   "kernel": -0.01066822316942264,
+   "ql": -0.010668223169422762,
+   "abs_diff": 1.214306433183765e-16,
+   "rel_delta": 1.1382461857980319e-14
+  },
+  {
+   "date": "t1",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "KR2y.USD",
+   "kernel": 2.8744122337869765e-05,
+   "ql": 2.874412233810908e-05,
+   "abs_diff": 2.39313912653652e-16,
+   "rel_delta": 8.325664281506644e-12
+  },
+  {
+   "date": "t1",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "KR5y.USD",
+   "kernel": 2.3221419420522645e-06,
+   "ql": 2.3221419420682565e-06,
+   "abs_diff": 1.599198204416119e-17,
+   "rel_delta": 6.886737522133402e-12
+  },
+  {
+   "date": "t1",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "KR10y.USD",
+   "kernel": 5.263514333174663e-08,
+   "ql": 5.263514379905132e-08,
+   "abs_diff": 4.673046888684085e-16,
+   "rel_delta": 8.878187749471506e-09
+  },
+  {
+   "date": "t1",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "KR20y.USD",
+   "kernel": 0.0,
+   "ql": 4.440892098500626e-16,
+   "abs_diff": 4.440892098500626e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "KR30y.USD",
+   "kernel": 0.0,
+   "ql": 4.440892098500626e-16,
+   "abs_diff": 4.440892098500626e-16,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "KR2y.EUR",
+   "kernel": -2.87686706597067e-05,
+   "ql": -2.8768670659706785e-05,
+   "abs_diff": 8.470329472543003e-20,
+   "rel_delta": 2.944289492112853e-15
+  },
+  {
+   "date": "t1",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "KR5y.EUR",
+   "kernel": -2.4766029848586766e-06,
+   "ql": -2.4766029855793903e-06,
+   "abs_diff": 7.207136532808456e-16,
+   "rel_delta": 2.9100895762355625e-10
+  },
+  {
+   "date": "t1",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "KR10y.EUR",
+   "kernel": -3.6555933161210927e-07,
+   "ql": -3.6555933169424293e-07,
+   "abs_diff": 8.21336614612565e-17,
+   "rel_delta": 2.2467942777057549e-10
+  },
+  {
+   "date": "t1",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "KR20y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "KR30y.EUR",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "basis",
+   "kernel": -0.0005906343391527795,
+   "ql": -0.0005906343391528512,
+   "abs_diff": 7.177418381854039e-17,
+   "rel_delta": 1.215205061078676e-13
+  },
+  {
+   "date": "t1",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "spread",
+   "kernel": 0.0,
+   "ql": 0.0,
+   "abs_diff": 0.0,
+   "rel_delta": 0.0
+  },
+  {
+   "date": "t1",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "shock": "FX.EUR",
+   "kernel": 0.011059790843877851,
+   "ql": 0.01105979084387787,
+   "abs_diff": 1.9081958235744878e-17,
+   "rel_delta": 1.7253453076201405e-15
+  }
+ ],
+ "par_basis": {
+  "kernel": -0.001554925950281938,
+  "ql": -0.0015549259502819364
+ },
+ "no_look_ahead": 0.0
+}

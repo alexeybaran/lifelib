@@ -1,0 +1,5 @@
+W2 w2_8cols: 10000 instruments, 274391 live flows, base+7 shocks: min 15.44 ms, median 15.88 ms (warm-up 16.59 ms); leg kernel alone 15.05 ms
+W2 full_14cols: 10000 instruments, 274391 live flows, base+13 shocks: min 16.24 ms, median 17.19 ms (warm-up 17.96 ms); leg kernel alone 15.59 ms
+value only: 3.51 ms
+peak RSS 163 MB
+load (0.52001953125, 0.2490234375, 0.22265625) -> (0.52001953125, 0.2490234375, 0.22265625)

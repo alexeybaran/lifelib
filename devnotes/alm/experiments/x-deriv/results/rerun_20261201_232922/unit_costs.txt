@@ -1,0 +1,9 @@
+BOND   n=2000 live flows=  35378  value  17.9 (v1  24.3)  risk W2  42.3 (v1  57.3)  risk full  41.6  snapshot  41.4 ns/flow; prep 5.93 ms/instr
+       X-UNIT fixed kernel: value 10.7, risk 14 29.4 ns/flow
+FRN    n=2000 live flows=  32758  value  17.9 (v1  55.8)  risk W2  76.9 (v1 128.5)  risk full  83.1  snapshot  78.8 ns/flow; prep 4.36 ms/instr
+IRS    n=2000 live flows= 136829  value  10.3 (v1  46.6)  risk W2  57.4 (v1 106.1)  risk full  63.9  snapshot  60.2 ns/flow; prep 15.22 ms/instr
+       dedicated IRS kernel: value 7.8, risk 5 52.5 ns/flow (leg kernel risk 5: 56.8); max diff 1.0e-15 / 9.9e-18
+FXFWD  n=2000 live flows=   4000  value  21.9 (v1  34.9)  risk W2  43.7 (v1  67.5)  risk full  48.8  snapshot  70.9 ns/flow; prep 0.02 ms/instr
+XCCY   n=2000 live flows=  66187  value  12.2 (v1  54.5)  risk W2  62.3 (v1 126.4)  risk full  68.5  snapshot  64.6 ns/flow; prep 8.74 ms/instr
+peak RSS 151 MB
+load (0.52001953125, 0.2490234375, 0.22265625) -> (0.52001953125, 0.2490234375, 0.22265625)

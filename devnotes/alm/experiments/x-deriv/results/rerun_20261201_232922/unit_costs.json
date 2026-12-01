@@ -1,0 +1,344 @@
+{
+ "kernel": "compiled",
+ "load": [
+  0.52001953125,
+  0.2490234375,
+  0.22265625
+ ],
+ "python": "3.13.18",
+ "unit": {
+  "BOND": {
+   "instruments": 2000,
+   "legs": 2000,
+   "flows": 41178,
+   "live_flows": 35378,
+   "prep": {
+    "schedules": 11.730355659999987,
+    "n_schedules": 2000,
+    "legs": 2000,
+    "dates_computed": 0,
+    "arrays": 0.05829166399985297,
+    "total": 11.852520172999903,
+    "instruments": 2000
+   },
+   "value": {
+    "warmup": 0.001264493,
+    "min": 0.000633092,
+    "median": 0.0006964580000000001,
+    "reps": 9,
+    "ns_per_live_flow": 17.89507603595455
+   },
+   "value_v1": {
+    "warmup": 0.000984672,
+    "min": 0.0008587320000000001,
+    "median": 0.0008832050000000001,
+    "reps": 9,
+    "ns_per_live_flow": 24.27305104867432
+   },
+   "risk_w2": {
+    "warmup": 0.0014913580000000001,
+    "min": 0.001495573,
+    "median": 0.001701709,
+    "reps": 9,
+    "ns_per_live_flow": 42.27409689637628
+   },
+   "risk_w2_v1": {
+    "warmup": 0.002837797,
+    "min": 0.0020275840000000002,
+    "median": 0.002097119,
+    "reps": 9,
+    "ns_per_live_flow": 57.31200180903387
+   },
+   "risk_full": {
+    "warmup": 0.0016666710000000002,
+    "min": 0.0014725180000000001,
+    "median": 0.00152511,
+    "reps": 9,
+    "ns_per_live_flow": 41.622420713437734
+   },
+   "snapshot_w2": {
+    "warmup": 0.0015795170000000001,
+    "min": 0.001465956,
+    "median": 0.0014824880000000001,
+    "reps": 9,
+    "ns_per_live_flow": 41.43693821018712
+   },
+   "xunit_fixed_kernel": {
+    "value": {
+     "warmup": 0.000445774,
+     "min": 0.00037954700000000004,
+     "median": 0.00039425500000000004,
+     "reps": 9,
+     "ns_per_live_flow": 10.72833399287693
+    },
+    "risk14": {
+     "warmup": 0.0011407300000000002,
+     "min": 0.001039594,
+     "median": 0.001043216,
+     "reps": 9,
+     "ns_per_live_flow": 29.38532421278761
+    },
+    "flows": 35378
+   }
+  },
+  "FRN": {
+   "instruments": 2000,
+   "legs": 2000,
+   "flows": 44925,
+   "live_flows": 32758,
+   "prep": {
+    "schedules": 8.307068127999855,
+    "n_schedules": 2000,
+    "legs": 2000,
+    "dates_computed": 10734,
+    "arrays": 0.06991511499995795,
+    "total": 8.723062318000075,
+    "instruments": 2000
+   },
+   "value": {
+    "warmup": 0.000787983,
+    "min": 0.000584916,
+    "median": 0.000616501,
+    "reps": 9,
+    "ns_per_live_flow": 17.855668844251785
+   },
+   "value_v1": {
+    "warmup": 0.001839764,
+    "min": 0.0018287280000000002,
+    "median": 0.001866753,
+    "reps": 9,
+    "ns_per_live_flow": 55.825386165211555
+   },
+   "risk_w2": {
+    "warmup": 0.002603546,
+    "min": 0.00252029,
+    "median": 0.002580811,
+    "reps": 9,
+    "ns_per_live_flow": 76.93662616765371
+   },
+   "risk_w2_v1": {
+    "warmup": 0.004317263,
+    "min": 0.00420814,
+    "median": 0.004263960000000001,
+    "reps": 9,
+    "ns_per_live_flow": 128.46144453263324
+   },
+   "risk_full": {
+    "warmup": 0.0029887710000000003,
+    "min": 0.002721916,
+    "median": 0.0027740440000000002,
+    "reps": 9,
+    "ns_per_live_flow": 83.09164173636974
+   },
+   "snapshot_w2": {
+    "warmup": 0.002709223,
+    "min": 0.002581828,
+    "median": 0.00263224,
+    "reps": 9,
+    "ns_per_live_flow": 78.81519018255084
+   }
+  },
+  "IRS": {
+   "instruments": 2000,
+   "legs": 4000,
+   "flows": 158642,
+   "live_flows": 136829,
+   "prep": {
+    "schedules": 29.457768321000003,
+    "n_schedules": 4000,
+    "legs": 4000,
+    "dates_computed": 25656,
+    "arrays": 0.248741353000014,
+    "total": 30.434844485999974,
+    "instruments": 2000
+   },
+   "value": {
+    "warmup": 0.0016918240000000002,
+    "min": 0.0014062030000000002,
+    "median": 0.001484632,
+    "reps": 9,
+    "ns_per_live_flow": 10.277083074494444
+   },
+   "value_v1": {
+    "warmup": 0.0066978030000000004,
+    "min": 0.006381091,
+    "median": 0.008160495,
+    "reps": 9,
+    "ns_per_live_flow": 46.63551586286533
+   },
+   "risk_w2": {
+    "warmup": 0.014469448000000001,
+    "min": 0.007859745000000001,
+    "median": 0.008277518000000001,
+    "reps": 9,
+    "ns_per_live_flow": 57.442099262583234
+   },
+   "risk_w2_v1": {
+    "warmup": 0.015364701000000001,
+    "min": 0.014522579,
+    "median": 0.014659545000000001,
+    "reps": 9,
+    "ns_per_live_flow": 106.1367034766022
+   },
+   "risk_full": {
+    "warmup": 0.00942486,
+    "min": 0.008737869,
+    "median": 0.009020464,
+    "reps": 9,
+    "ns_per_live_flow": 63.8597738783445
+   },
+   "snapshot_w2": {
+    "warmup": 0.008252571,
+    "min": 0.008238908,
+    "median": 0.00842556,
+    "reps": 9,
+    "ns_per_live_flow": 60.21317118447112
+   },
+   "dedicated_irs": {
+    "value": {
+     "warmup": 0.001615747,
+     "min": 0.001063502,
+     "median": 0.001091582,
+     "reps": 9,
+     "ns_per_live_flow": 7.772489749979902
+    },
+    "risk5": {
+     "warmup": 0.007620537,
+     "min": 0.007185733000000001,
+     "median": 0.007433653,
+     "reps": 9,
+     "ns_per_live_flow": 52.516155201017334
+    },
+    "max_abs_diff_value": 1.0269562977782698e-15,
+    "max_abs_diff_risk": 9.86623976961809e-18
+   },
+   "risk5_leg_kernel": {
+    "warmup": 0.008119787,
+    "min": 0.007776197,
+    "median": 0.007950999,
+    "reps": 9,
+    "ns_per_live_flow": 56.831497708819036
+   }
+  },
+  "FXFWD": {
+   "instruments": 2000,
+   "legs": 4000,
+   "flows": 4000,
+   "live_flows": 4000,
+   "prep": {
+    "schedules": 0.00023425900008078315,
+    "n_schedules": 0,
+    "legs": 4000,
+    "dates_computed": 0,
+    "arrays": 0.01512741300007292,
+    "total": 0.0314988310001354,
+    "instruments": 2000
+   },
+   "value": {
+    "warmup": 0.000230289,
+    "min": 8.757800000000001e-05,
+    "median": 9.097800000000001e-05,
+    "reps": 9,
+    "ns_per_live_flow": 21.8945
+   },
+   "value_v1": {
+    "warmup": 0.000152774,
+    "min": 0.000139683,
+    "median": 0.000145343,
+    "reps": 9,
+    "ns_per_live_flow": 34.920750000000005
+   },
+   "risk_w2": {
+    "warmup": 0.000214173,
+    "min": 0.000174847,
+    "median": 0.000178245,
+    "reps": 9,
+    "ns_per_live_flow": 43.71175
+   },
+   "risk_w2_v1": {
+    "warmup": 0.000289512,
+    "min": 0.000269891,
+    "median": 0.00028955100000000003,
+    "reps": 9,
+    "ns_per_live_flow": 67.47275
+   },
+   "risk_full": {
+    "warmup": 0.000235946,
+    "min": 0.00019538900000000002,
+    "median": 0.000203348,
+    "reps": 9,
+    "ns_per_live_flow": 48.84725000000001
+   },
+   "snapshot_w2": {
+    "warmup": 0.000336683,
+    "min": 0.00028366400000000004,
+    "median": 0.000289798,
+    "reps": 9,
+    "ns_per_live_flow": 70.91600000000001
+   }
+  },
+  "XCCY": {
+   "instruments": 2000,
+   "legs": 4000,
+   "flows": 93847,
+   "live_flows": 66187,
+   "prep": {
+    "schedules": 16.51019142999985,
+    "n_schedules": 4000,
+    "legs": 4000,
+    "dates_computed": 22197,
+    "arrays": 0.16346280800007662,
+    "total": 17.48490093999999,
+    "instruments": 2000
+   },
+   "value": {
+    "warmup": 0.0010298240000000001,
+    "min": 0.0008060400000000001,
+    "median": 0.000829725,
+    "reps": 9,
+    "ns_per_live_flow": 12.178222309516975
+   },
+   "value_v1": {
+    "warmup": 0.0036238370000000004,
+    "min": 0.00360404,
+    "median": 0.0036402830000000002,
+    "reps": 9,
+    "ns_per_live_flow": 54.4523849094233
+   },
+   "risk_w2": {
+    "warmup": 0.004320551000000001,
+    "min": 0.0041260310000000005,
+    "median": 0.004194214,
+    "reps": 9,
+    "ns_per_live_flow": 62.338994062278104
+   },
+   "risk_w2_v1": {
+    "warmup": 0.010074816,
+    "min": 0.008368945000000001,
+    "median": 0.008660250000000001,
+    "reps": 9,
+    "ns_per_live_flow": 126.4439391421276
+   },
+   "risk_full": {
+    "warmup": 0.0050460670000000004,
+    "min": 0.0045355230000000005,
+    "median": 0.004717273,
+    "reps": 9,
+    "ns_per_live_flow": 68.52588876969799
+   },
+   "snapshot_w2": {
+    "warmup": 0.004507114,
+    "min": 0.004274677,
+    "median": 0.004336838,
+    "reps": 9,
+    "ns_per_live_flow": 64.5848429449892
+   }
+  }
+ },
+ "load_after": [
+  0.52001953125,
+  0.2490234375,
+  0.22265625
+ ],
+ "peak_rss_mb": 151.140625
+}

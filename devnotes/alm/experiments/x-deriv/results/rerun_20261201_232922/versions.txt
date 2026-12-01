@@ -1,0 +1,1 @@
+python 3.13.18 QuantLib 1.44 Cython 3.3.2 numpy 2.5.5

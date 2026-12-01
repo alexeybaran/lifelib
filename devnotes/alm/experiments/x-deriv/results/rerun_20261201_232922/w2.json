@@ -1,0 +1,93 @@
+{
+ "kernel": "compiled",
+ "load": [
+  0.52001953125,
+  0.2490234375,
+  0.22265625
+ ],
+ "python": "3.13.18",
+ "w2": {
+  "instruments": 10000,
+  "legs": 14028,
+  "flows": 335050,
+  "live_flows": 274391,
+  "families": {
+   "FRN": 2024,
+   "XCCY": 1039,
+   "BOND": 3948,
+   "FXFWD": 983,
+   "IRS": 2006
+  },
+  "prep": {
+   "schedules": 73.10498959000006,
+   "n_schedules": 12062,
+   "legs": 14028,
+   "dates_computed": 35699,
+   "arrays": 0.48270253300006516,
+   "total": 74.99878175699996,
+   "instruments": 10000
+  },
+  "w2_8cols": {
+   "warmup": 0.016589276,
+   "min": 0.015439148000000001,
+   "median": 0.015880569,
+   "reps": 9,
+   "columns": [
+    "base",
+    "KR2y",
+    "KR5y",
+    "KR10y",
+    "KR20y",
+    "KR30y",
+    "spread",
+    "FX.EUR"
+   ],
+   "leg_kernel_only": {
+    "warmup": 0.016052068000000003,
+    "min": 0.015045697,
+    "median": 0.015598794000000001,
+    "reps": 9
+   }
+  },
+  "full_14cols": {
+   "warmup": 0.017955349000000002,
+   "min": 0.016239115000000002,
+   "median": 0.017189965,
+   "reps": 9,
+   "columns": [
+    "base",
+    "KR2y.USD",
+    "KR5y.USD",
+    "KR10y.USD",
+    "KR20y.USD",
+    "KR30y.USD",
+    "KR2y.EUR",
+    "KR5y.EUR",
+    "KR10y.EUR",
+    "KR20y.EUR",
+    "KR30y.EUR",
+    "basis",
+    "spread",
+    "FX.EUR"
+   ],
+   "leg_kernel_only": {
+    "warmup": 0.016863456000000002,
+    "min": 0.015590089000000001,
+    "median": 0.015655814,
+    "reps": 9
+   }
+  },
+  "value_only": {
+   "warmup": 0.004062671,
+   "min": 0.003511792,
+   "median": 0.0036502670000000004,
+   "reps": 9
+  }
+ },
+ "load_after": [
+  0.52001953125,
+  0.2490234375,
+  0.22265625
+ ],
+ "peak_rss_mb": 163.296875
+}
