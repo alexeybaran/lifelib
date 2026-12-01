@@ -1,6 +1,6 @@
 # Proposal for discussion: aligning the ALM asset layer with lifelib-assets
 
-*Draft for fumitoh, prepared 2026-12-01. Evidence and scripts:
+*Working input, **not to be sent**: the owner has decided that the whole architecture will be proposed to fumitoh after the research is finished, structured around asset, derivative, cash and portfolio interactions (see `PLAN.md` §10). Prepared 2026-12-01. Evidence and scripts:
 `devnotes/alm/experiments/x-upstream/` and `devnotes/alm/decisions/D-UPSTREAM-lifelib-assets.md`
 on branch `claude/lifelib-asset-alm-library-s3l80l` of `alexeybaran/lifelib`.*
 

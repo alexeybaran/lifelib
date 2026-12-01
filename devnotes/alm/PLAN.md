@@ -242,3 +242,21 @@ Alignment with lifelib-assets is required and the discussion with fumitoh starts
 may work in separate cloud sessions; five key-rate shocks; proportional scaling for SBA opening
 assets. Recorded in `decisions/D-M0-wave1.md`. Budgets (§2) and the acceptable future-EBS run
 time are still open.
+
+## 10. The end product is a proposal for fumitoh (owner's direction, 2026-12-01)
+
+* The **whole architecture** is what will be proposed to fumitoh, after the research work is
+  finished; the owner and the orchestrator will write the proposal together then.
+* The proposal is structured around **asset, derivative, cash and portfolio interactions**:
+  instruments and their unit economics, the market they are valued on, cash and collateral
+  accounts, portfolio state, actions and the evolving universe, and how liabilities connect.
+* **Bermuda EBS (BEL, risk margin, capital) is a use case that the architecture must serve,
+  not the organising principle** of the proposal. Regulatory material stays in its own layer
+  and its own documents.
+* `upstream/DISCUSSION-lifelib-assets.md` is an input to that proposal. **Nothing is sent to
+  fumitoh until the proposal is written and the owner approves it.**
+
+Consequences for the remaining work: every experiment report separates what is generic to the
+asset / derivative / cash / portfolio core from what is specific to a regulatory use; the
+architecture document is reorganised at the end so that the core stands on its own, with the
+solver, scopes and the regulatory layer as consumers of it.
