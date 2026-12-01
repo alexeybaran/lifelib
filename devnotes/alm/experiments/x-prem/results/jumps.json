@@ -1,0 +1,42 @@
+{
+ "n": 41,
+ "margin_gap_min": 0.002793757522110002,
+ "margin_gap_median": 0.042102015325652276,
+ "margin_gap_max": 0.0693907483475926,
+ "evaluations_median": 34,
+ "examples": [
+  {
+   "point": 83,
+   "premium": 1.1025000000837852,
+   "evaluations": 38,
+   "margin_below": 0.008235605441881693,
+   "margin_above": 0.05783544759670911,
+   "J_below": 4.000003245166819,
+   "J_above": 3.9999967542946098,
+   "shock_below": 0.8,
+   "shock_above": 0.55
+  },
+  {
+   "point": 86,
+   "premium": 3.5814659995883016,
+   "evaluations": 37,
+   "margin_below": 0.049386463242130106,
+   "margin_above": 0.06806434715916194,
+   "J_below": 4.000001078185243,
+   "J_above": 3.999998922702746,
+   "shock_below": 0.8,
+   "shock_above": 0.55
+  },
+  {
+   "point": 104,
+   "premium": 1.364991999932478,
+   "evaluations": 30,
+   "margin_below": 0.0494183446330647,
+   "margin_above": 0.0522121021551747,
+   "J_below": 8.00000572493145,
+   "J_above": 7.99999427584981,
+   "shock_below": 0.9,
+   "shock_above": 0.85
+  }
+ ]
+}

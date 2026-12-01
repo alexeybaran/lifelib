@@ -60,7 +60,7 @@ def main():
                                            for w in (1, 2, 4) if f'collect:{w}' in c} if base else {'1': 1.0}
     units['scaling_direct_by_workers'] = {str(w): c['direct:1']['median_s'] / c[f'direct:{w}']['median_s']
                                           for w in (1, 2, 4) if f'direct:{w}' in c} if 'direct:1' in c else {}
-    units['dv01_peak_rss_mb'] = max(v['peak_rss_mb_max'] for t in tabs.values() for v in t.values())
+    units['dv01_peak_rss_mb'] = max(t['collect:1']['peak_rss_mb_max'] for t in tabs.values() if 'collect:1' in t)
     k = jl('kernel_ft.json') or jl('kernel_313.json')
     b10 = k['books']['10000']
     med = lambda name: b10[name]['ns_per_flow']['median']
@@ -84,7 +84,6 @@ def main():
     units['_sources'] = src
     (R / 'unit_costs.json').write_text(json.dumps(units, indent=1))
     print(json.dumps(units, indent=1))
-    print(json.dumps(tabs, indent=1))
 
 
 if __name__ == '__main__':

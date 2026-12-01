@@ -1,83 +1,88 @@
-"""Run the reported X-UNIT measurements, each configuration as ONE short `quiet-run` invocation
-(machine-wide lock; load at start recorded). Resumable.
+"""Run the reported X-UNIT timings under the machine-wide lock, several fresh-process
+configurations per lock hold (each hold planned under ~2.5 minutes). Resumable.
 
-usage: python run_locked.py PLAN [OUT.jsonl]     PLAN: core | rt | ft | mem | cohort | all
+usage: python run_locked.py [OUT.jsonl]
 """
 import json
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 QUIET = '/home/user/alm_build/quiet-run'
 PY = '/home/user/.venv-alm/bin/python'
 FT = '/home/user/.venv-alm-ft/bin/python'
-W = ('R', 'V', 'K', 'total')
 
 
-def plan(name):
-    c = []      # (python, pinned, script, args)
-    if name in ('core', 'all'):
-        for rep in ('a', 'b', 'brows', 'c'):
-            for w in W + (('collect',) if rep in ('b', 'brows') else ()):
-                c.append((PY, True, 'bench.py', [rep, 'compiled', '10000', w]))
-        for n in ('100', '5000', '20000'):
-            for rep in ('a', 'b', 'brows', 'c'):
-                c.append((PY, True, 'bench.py', [rep, 'compiled', n, 'total']))
-        for rep in ('b', 'brows'):
-            c.append((PY, True, 'bench.py', [rep, 'compiled', '20000', 'collect']))
-    if name in ('rt', 'all'):
-        for rep in ('a', 'c'):
-            for rt in ('export', 'live'):
-                for n in ('100', '10000'):
-                    c.append((PY, True, 'bench.py', [rep, rt, n, 'total']))
-        for rep in ('b', 'brows'):
-            for rt in ('export', 'live'):
-                c.append((PY, True, 'bench.py', [rep, rt, '100', 'total']))
-            c.append((PY, True, 'bench.py', [rep, 'export', '1000', 'total', '--repeats', '3']))
-        c.append((PY, True, 'bench.py', ['b', 'live', '1000', 'total', '--repeats', '1']))
-    if name in ('ft', 'all'):
-        for rep in ('b', 'brows'):
-            for wk in ('1', '4'):
-                for w in ('collect', 'total'):
-                    c.append((FT, wk == '1', 'bench.py', [rep, 'compiled', '10000', w, '--workers', wk]))
-            for wk in ('1', '4'):
-                c.append((FT, wk == '1', 'bench.py', [rep, 'compiled', '20000', 'collect', '--workers', wk]))
-    if name in ('mem', 'all'):
-        for n in ('100', '10000', '20000'):
-            for rep in ('a', 'b', 'brows', 'c'):
-                c.append((PY, True, 'bench.py', [rep, 'compiled', n, 'total', '--mem']))
-        for rep in ('a', 'c'):
-            c.append((PY, True, 'bench.py', [rep, 'live', '10000', 'total', '--mem']))
-    if name in ('cohort', 'all'):
-        for rep in ('a', 'c'):
-            c.append((PY, True, 'bench_cohort.py', [rep, '--part', 'dead']))
-            c.append((PY, True, 'bench_cohort.py', [rep, '--part', 'cohorts']))
-        for ratios in ('0,1', '3', '9'):
-            c.append((PY, True, 'bench_cohort.py', ['b', '--part', 'dead', '--ratios', ratios]))
-        c.append((PY, True, 'bench_cohort.py', ['b', '--part', 'cohorts']))
-    return c
+def b(rep, rt, n, what, *extra, py=PY, pin=True):
+    return [py, pin, 'bench.py', [rep, rt, str(n), what, *extra]]
 
+
+def co(rep, *extra):
+    return [PY, True, 'bench_cohort.py', [rep, *extra]]
+
+
+CHUNKS = [
+    [b('a', 'compiled', 10000, w) for w in ('R', 'V', 'K', 'total')]
+    + [b('a', 'compiled', n, 'total') for n in (100, 5000, 20000)],
+    [b('b', 'compiled', 10000, w) for w in ('collect', 'total')],
+    [b('b', 'compiled', 10000, w) for w in ('R', 'V', 'K')],
+    [b('brows', 'compiled', 10000, w) for w in ('collect', 'total', 'R', 'V', 'K')],
+    [b('c', 'compiled', 10000, w) for w in ('R', 'V', 'K')],
+    [b('c', 'compiled', 10000, 'total')],
+    [b(r, 'compiled', n, 'total') for n in (100, 5000) for r in ('b', 'brows', 'c')],
+    [b('brows', 'compiled', 20000, 'total'), b('b', 'compiled', 20000, 'collect')],
+    [b('c', 'compiled', 20000, 'total')],
+    [b('a', rt, n, 'total') for rt in ('export', 'live') for n in (100, 10000)]
+    + [b(r, 'export', 100, 'total') for r in ('b', 'brows')],
+    [b(r, 'live', 100, 'total') for r in ('b', 'brows')],
+    [b('c', rt, 10000, 'total') for rt in ('export', 'live')],
+    [b(r, 'export', 1000, 'total', '--repeats', '3') for r in ('b', 'brows')],
+    [b(r, 'compiled', 10000, 'collect', '--workers', w, py=FT, pin=(w == '1'))
+     for r in ('b', 'brows') for w in ('1', '4')],
+    [b(r, 'compiled', 10000, 'total', '--workers', w, py=FT, pin=(w == '1'))
+     for r in ('brows',) for w in ('1', '4')] + [b('b', 'compiled', 10000, 'total', '--workers', '4', py=FT, pin=False)],
+    [b(r, 'compiled', 20000, 'collect', '--workers', '4', py=FT, pin=False) for r in ('b', 'brows')],
+    [co('a', '--part', 'dead'), co('a', '--part', 'cohorts')],
+    [co('c', '--part', 'dead')],
+    [co('c', '--part', 'cohorts')],
+    [co('b', '--part', 'dead', '--ratios', '0,1')],
+    [co('b', '--part', 'dead', '--ratios', '3')],
+    [co('b', '--part', 'dead', '--ratios', '9')],
+    [co('b', '--part', 'cohorts')],
+    # memory: one fresh process per configuration (RSS; the timing in it is a single run)
+    [b(r, 'compiled', n, 'total', '--mem') for n in (100, 10000) for r in ('a', 'b', 'brows', 'c')],
+    [b(r, 'compiled', 20000, 'total', '--mem') for r in ('a', 'b', 'brows', 'c')],
+    [b(r, 'live', 10000, 'total', '--mem') for r in ('a', 'c')] + [b(r, 'live', 100, 'total', '--mem') for r in ('b', 'brows')],
+]
 
 if __name__ == '__main__':
-    out = Path(sys.argv[2] if len(sys.argv) > 2 else HERE / 'results' / 'locked.jsonl')
+    out = Path(sys.argv[1] if len(sys.argv) > 1 else HERE / 'results' / 'locked.jsonl')
     done = set()
     if out.exists():
-        done = {json.loads(l)['_key'] for l in out.read_text().splitlines() if l.strip()}
-    for py, pin, script, args in plan(sys.argv[1]):
-        key = json.dumps([py, script, args])
-        if key in done:
+        done = {json.loads(l)['_key'] for l in out.read_text().splitlines()
+                if l.strip() and 'error' not in json.loads(l)}
+    for chunk in CHUNKS:
+        todo = [c for c in chunk if json.dumps([c[0], c[2], c[3]]) not in done]
+        if not todo:
             continue
-        cmd = [QUIET] + (['taskset', '-c', '0'] if pin else []) + [py, str(HERE / script)] + args
-        r = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True, timeout=3600)
-        lines = [l for l in r.stdout.splitlines() if l.startswith('{')]
-        rec = json.loads(lines[-1]) if (lines and not r.returncode) else {
-            'error': r.stderr[-3000:], 'returncode': r.returncode}
+        with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
+            json.dump(todo, f)
+        r = subprocess.run([QUIET, PY, str(HERE / 'chunk.py'), f.name], cwd=HERE,
+                           capture_output=True, text=True)
         m = re.search(r'\[quiet-run\] loadavg at start: ([\d.]+) ([\d.]+) ([\d.]+)', r.stderr)
-        rec['lock_load_at_start'] = [float(x) for x in m.groups()] if m else None
-        rec.update({'_key': key, '_pinned': pin, '_script': script, '_locked': True})
-        with open(out, 'a') as f:
-            f.write(json.dumps(rec) + '\n')
-        print(script, args, rec.get('cpu_min_s', rec.get('min_s', rec.get('seconds'))),
-              rec.get('lock_load_at_start'), rec.get('error', '')[-300:], flush=True)
+        lock_load = [float(x) for x in m.groups()] if m else None
+        for line in r.stdout.splitlines():
+            if not line.startswith('{'):
+                continue
+            rec = json.loads(line)
+            rec['lock_load_at_start'] = lock_load
+            rec['_locked'] = True
+            with open(out, 'a') as fo:
+                fo.write(json.dumps(rec) + '\n')
+            print(rec['_key'][-70:], rec.get('cpu_min_s', rec.get('min_s')), lock_load,
+                  rec.get('error', '')[-300:], flush=True)
+        if r.returncode:
+            print('chunk failed', r.returncode, r.stderr[-1000:], flush=True)

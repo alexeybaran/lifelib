@@ -1,0 +1,15 @@
+[quiet-run] loadavg at start: 4.78 6.05 7.48
+[quiet-run] loadavg at start: 3.20 5.34 7.13
+[quiet-run] loadavg at start: 2.65 4.45 6.57
+[quiet-run] loadavg at start: 2.59 4.05 6.27
+[quiet-run] loadavg at start: 2.12 3.32 5.69
+[quiet-run] loadavg at start: 2.90 3.20 5.36
+[quiet-run] loadavg at start: 3.02 3.15 5.12
+[quiet-run] loadavg at start: 3.62 3.30 5.07
+[quiet-run] loadavg at start: 3.97 3.50 4.97
+[quiet-run] loadavg at start: 3.60 3.49 4.88
+[quiet-run] loadavg at start: 2.24 2.93 4.44
+[quiet-run] loadavg at start: 2.16 2.68 4.17
+[quiet-run] loadavg at start: 2.13 2.38 3.75
+[quiet-run] loadavg at start: 2.56 2.49 3.68
+[quiet-run] loadavg at start: 1.83 2.41 3.44

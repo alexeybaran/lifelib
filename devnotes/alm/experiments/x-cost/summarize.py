@@ -78,6 +78,6 @@ for v in ('ft', '313'):
         if i:
             row(f'inner {v}', f'N={n} months={i["months"]}',
                 ' '.join(f'{rt}: {i[rt]["us_per_month"]["median"]:.2f} us/month ({i[rt]["ms_per_trial"]["median"]:.2f} ms/trial)'
-                         for rt in ('native', 'compiled', 'exported')),
+                         for rt in ('native', 'native_alloc', 'compiled', 'exported') if rt in i),
                 f'value_matrix {i["value_matrix_s"]:.3f} s ({i["value_matrix_ns_per_active_flow"]:.2f} ns/flow)',
                 f'parity {i["compiled"]["max_rel_diff_vs_native"]:.1e}', f'load {i["env"]["loadavg_start"][0]:.1f}')

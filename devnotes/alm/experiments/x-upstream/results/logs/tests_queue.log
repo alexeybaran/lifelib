@@ -1,0 +1,9 @@
+== compiled-rel 21:35:04 7.84 8.36 8.84
+== compiled-bp 21:38:02 6.14 7.68 8.52
+== compiled-bpboth 21:40:03 5.55 6.89 8.12
+== compiled-base 21:41:24 5.77 6.62 7.92
+== modes-default-baseline-modelx 21:42:51 5.88 6.46 7.75
+71 passed, 18 deselected in 68.59s (0:01:08)
+== oracle-rel 21:44:01 5.53 6.29 7.60
+64 passed, 919 deselected in 228.61s (0:03:48)
+QDONE

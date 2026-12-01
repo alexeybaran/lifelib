@@ -30,6 +30,12 @@ for b in bs:
     t = time.perf_counter(); native[b] = xb.trial_native(Rm, Vm, b, LIAB0, M); ts.append(time.perf_counter() - t)
 res['native'] = {'ms_per_trial': summary(ts[1:], 1e3), 'us_per_month': summary(ts[1:], 1e6 / M),
                  'warmup_ms': ts[0] * 1e3}
+if hasattr(xb, 'trial_native_alloc'):
+    ts = []
+    for b in bs:
+        t = time.perf_counter(); v = xb.trial_native_alloc(Rm, Vm, b, LIAB0, M); ts.append(time.perf_counter() - t)
+        assert v == native[b]
+    res['native_alloc'] = {'ms_per_trial': summary(ts[1:], 1e3), 'us_per_month': summary(ts[1:], 1e6 / M)}
 for pkg in ('xcost_nomx_cy', 'xcost_nomx'):
     mod = __import__(pkg)
     m = type(mod.mx_model)()

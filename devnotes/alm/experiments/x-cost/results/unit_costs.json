@@ -1,0 +1,44 @@
+{
+ "us_per_policy_month": {
+  "best": 0.38769397743756717,
+  "worst": 0.4855306137357419
+ },
+ "scaling_collect_by_workers": {
+  "1": 1.0,
+  "2": 1.7589285714285712,
+  "4": 2.3244837758112094
+ },
+ "scaling_direct_by_workers": {
+  "1": 1.0,
+  "2": 1.7859884836852207,
+  "4": 1.2677111716621254
+ },
+ "dv01_peak_rss_mb": 164.84765625,
+ "ns_per_flow_value": {
+  "best": 1.2869582062179483,
+  "worst": 8.87938908236029
+ },
+ "ns_per_flow_risk14": {
+  "best": 6.623088097430652,
+  "worst": 84.0356719498329
+ },
+ "ns_per_flow_value_matrix": {
+  "best": 6.327281716386115,
+  "worst": 8.87938908236029
+ },
+ "trial_month_us_fixed": {
+  "best": 0.0,
+  "worst": 1.6246995827865867
+ },
+ "trial_month_us_per_1000": {
+  "best": 1.5157849998104211,
+  "worst": 6.17010875013572
+ },
+ "collect_us_per_item": 0.4179865730202715,
+ "collect_us_fixed_per_call": 5.286374648143756,
+ "_sources": {
+  "us_per_policy_month": "dv01 single-worker runs, best=min over routes/runtimes, worst=max median",
+  "ns_per_flow": "kernel_ft.json books[10000]: best=month-table kernel, worst=per-flow interpolation",
+  "trial_month": "inner_ft_{1000,5000}.json: best=native C loop, worst=compiled Cells via Python calls"
+ }
+}

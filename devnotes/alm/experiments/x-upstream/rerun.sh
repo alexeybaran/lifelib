@@ -3,7 +3,7 @@
 # Usage: rerun.sh [kernel|run|all]   (default all; about 8-10 min on a quiet machine)
 #   kernel : BondPortfolio Valuation.npv(b) (4 compiled builds) vs the batch kernel, same process,
 #            10,000 bonds x 13 dates x 1 scenario (130,000 bond-points), bit-exactness checked on all.
-#   run    : run.py (upstream driver) output level 1 on 10,000 x 13 x 1 and level 2 on 1,000 x 13 x 1,
+#   run    : run.py (ROUNDS=n, default 2) (upstream driver) output level 1 on 10,000 x 13 x 1 and level 2 on 1,000 x 13 x 1,
 #            4 compiled builds + export, interleaved, pinned to core 0.
 # Artifacts: /home/user/alm_build/x-upstream/{build-rel,build-bp,build-bp-both,build-base,kernel_build,inputs}
 # Each section is short enough to be wrapped in /home/user/alm_build/quiet-run.
@@ -29,7 +29,7 @@ if [ "$SEC" = kernel ] || [ "$SEC" = all ]; then
 fi
 
 if [ "$SEC" = run ] || [ "$SEC" = all ]; then
-  for round in 1 2; do
+  for round in $(seq 1 ${ROUNDS:-2}); do
     for b in $BUILDS; do
       IFS=: read lab py build <<< "$b"
       for cfg in "l1 b10000_s2_t13 1" "l2 b1000_s2_t13 2 --solver-errors nan"; do

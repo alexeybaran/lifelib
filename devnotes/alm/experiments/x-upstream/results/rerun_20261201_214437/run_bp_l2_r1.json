@@ -1,0 +1,79 @@
+{
+ "mode": "compiled",
+ "inputs": "/home/user/alm_build/x-upstream/inputs/b1000_s2_t13",
+ "out": "/home/user/alm_build/x-upstream/out/rerun_bp_l2",
+ "python": "3.13.18",
+ "platform": "Linux-6.18.44-fc-v1045-x86_64-with-glibc2.39",
+ "paths": [
+  "/home/user/alm_build/x-upstream/out/rerun_bp_l2/cashflows.csv",
+  "/home/user/alm_build/x-upstream/out/rerun_bp_l2/period_cashflows.csv",
+  "/home/user/alm_build/x-upstream/out/rerun_bp_l2/valuation_totals.csv",
+  "/home/user/alm_build/x-upstream/out/rerun_bp_l2/valuation_scen1.csv"
+ ],
+ "output_level": 2,
+ "solver_error_policy": 1,
+ "needed_sizes": {
+  "MAX_BONDS": 1000,
+  "MAX_FLOWS": 41878,
+  "MAX_T": 13,
+  "MAX_SCEN": 2,
+  "MAX_SCHED": 365,
+  "MAX_SETTLE_DAYS": 3,
+  "CAL_MAX": 4,
+  "MAX_NODES": 15,
+  "MAX_KD": 16591,
+  "MAX_SERIAL": 64544
+ },
+ "build_sizes": {
+  "MAX_SERIAL": 109574,
+  "MAX_BONDS": 12000,
+  "MAX_FLOWS": 480000,
+  "MAX_KD": 40000,
+  "MAX_NODES": 64,
+  "MAX_T": 1201,
+  "CAL_MAX": 4,
+  "MAX_SETTLE_DAYS": 7,
+  "MAX_SCHED": 1200,
+  "MAX_SCEN": 1000
+ },
+ "counts": {
+  "bonds": 1000,
+  "flows": 41878,
+  "scenarios": 2,
+  "times": 13,
+  "items": 13,
+  "bond_points": 13000
+ },
+ "bond_items_freed": 1000,
+ "valuation": {
+  "items": 13,
+  "seconds": 2.925271029000214,
+  "seconds_per_item": 0.22502084838463185,
+  "us_per_bond_point": 208.3293831539357,
+  "us_per_bond_point_incl_writing": 225.02084838463188
+ },
+ "stages": {
+  "load": 0.04734969999935856,
+  "inputs, Legs, limits": 0.18826850499954162,
+  "free Bond items": 0.023550140999759606,
+  "cash-flow outputs": 0.2788121619996673,
+  "curve pre-flight": 0.02914002499983326,
+  "valuation": 2.7082819810011642,
+  "valuation output writing": 0.21698904799904994
+ },
+ "rss_after_stage": {
+  "load": 146313216,
+  "inputs, Legs, limits": 185389056,
+  "free Bond items": 181207040,
+  "cash-flow outputs": 190656512,
+  "curve pre-flight": 208527360,
+  "valuation": 209776640,
+  "valuation output writing": 209776640
+ },
+ "total_seconds": 3.5136468410000816,
+ "memory": {
+  "peak": 212738048,
+  "current": 209776640,
+  "source": "getrusage"
+ }
+}

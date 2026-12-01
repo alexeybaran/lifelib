@@ -1,0 +1,36 @@
+== unit
+188 passed, 13 deselected in 90.83s (0:01:30)
+== lint
+64 passed in 2.84s
+== cashflows
+98 passed, 5 deselected, 4 warnings in 168.33s (0:02:48)
+== pv
+        head = f"{len(self.failures)} of {self.checks} check(s) failed"
+E       AssertionError: golden demo: 9 of 9 check(s) failed
+FAILED tests/pv/test_pv_t0.py::test_pureql_still_reproduces_golden[demo] - as...
+FAILED tests/pv/test_pv_t0.py::test_model_matches_golden[demo] - AssertionErr...
+2 failed, 129 passed, 5 deselected in 226.22s (0:03:46)
+== future
+        head = f"{len(self.failures)} of {self.checks} check(s) failed"
+E       AssertionError: golden headline 2020: 3 of 3 check(s) failed
+FAILED tests/future/test_future_goldens.py::test_pureql_still_reproduces_golden
+FAILED tests/future/test_future_goldens.py::test_model_matches_golden - Asser...
+2 failed, 115 passed, 56 deselected, 4 warnings in 365.06s (0:06:05)
+== analytics
+        head = f"{len(self.failures)} of {self.checks} check(s) failed"
+E       AssertionError: live pureql vs analytics_demo.json [roundtrip]: 1 of 1 check(s) failed
+        head = f"{len(self.failures)} of {self.checks} check(s) failed"
+E       AssertionError: live pureql vs analytics_coverage.json [roundtrip]: 2 of 2 check(s) failed
+        head = f"{len(self.failures)} of {self.checks} check(s) failed"
+E       AssertionError: model vs analytics_demo.json [roundtrip]: 1 of 1 check(s) failed
+        head = f"{len(self.failures)} of {self.checks} check(s) failed"
+E       AssertionError: model vs analytics_coverage.json [roundtrip]: 2 of 2 check(s) failed
+FAILED tests/analytics/test_analytics_future.py::test_pureql_still_reproduces_golden[demo-roundtrip]
+FAILED tests/analytics/test_analytics_future.py::test_pureql_still_reproduces_golden[coverage-roundtrip]
+FAILED tests/analytics/test_analytics_future.py::test_model_matches_golden[demo-roundtrip]
+FAILED tests/analytics/test_analytics_future.py::test_model_matches_golden[coverage-roundtrip]
+4 failed, 242 passed, 29 deselected in 218.13s (0:03:38)
+== modes
+7 passed, 18 deselected in 58.37s
+== perf
+ALLDONE

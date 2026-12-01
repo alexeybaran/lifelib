@@ -1,0 +1,39 @@
+{
+ "measured": {
+  "T": 495,
+  "decisions": 41,
+  "curves": 988,
+  "market_s": 0.8957080800000767,
+  "sec_per_curve": 0.0009065871255061505,
+  "f_sale_months": 0.5154185022026432,
+  "quiet_fit_us": [
+   -31.436,
+   0.014,
+   4.31
+  ],
+  "sale_fit_us": [
+   -681.209,
+   0.599,
+   51.465
+  ],
+  "decision_fit_us": [
+   7143.513,
+   3.187,
+   -171.244
+  ],
+  "recursion_s": 0.742537072000232,
+  "liab_s_per_policy": 0.05835161407714189,
+  "peak_rss_mb": 485.58203125,
+  "rss_market_mb": 164.8828125
+ },
+ "W1": {
+  "market_monthly_curves_s": 1.0888111377328868,
+  "market_decision_curves_only_s": 0.5892816315789978,
+  "recursion_s": 2.17768409429747,
+  "recursion_if_no_monthly_sales_s": 0.8645859884789407,
+  "assets_portfolio_s": 3.2664952320303566,
+  "liabilities_s_one_thread": 583.5161407714189,
+  "market_rss_mb": 200.42941074139677,
+  "receipts_blocks_mb": 28.8
+ }
+}

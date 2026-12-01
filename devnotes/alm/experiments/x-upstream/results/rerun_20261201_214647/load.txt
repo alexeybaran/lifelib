@@ -1,0 +1,2 @@
+loadavg at start: 3.31 4.92 6.85
+loadavg at end: 2.61 4.48 6.59

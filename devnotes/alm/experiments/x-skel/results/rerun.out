@@ -1,0 +1,50 @@
+[quiet-run] loadavg at start: 2.61 4.48 6.59
+{"market": 0.841, "rss_after_market": 281.316, "liab_actual": 0.028, "rss_after_liab_actual": 285.027, "liab_val": 1.205, "rss_after_liab_val": 418.43, "opening": 0.002, "recursion": 0.162, "rss_after_recursion": 425.105, "wall": 2.238, "rec_ue_kernels": 0.118, "rec_strategy_kernels": 0.015, "rec_cell_layer": 0.029}
+identities {'cash': 3.572352774047317e-17, 'units': 0.0, 'value': 2.7441953407482957e-16, 'parts': 4.0431377721333383e-16} replay True peak MB 431 closing mv 285772.1219676911
+[quiet-run] loadavg at start: 2.75 4.45 6.56
+{"market": 0.896, "rss_after_market": 281.699, "liab_actual": 0.032, "rss_after_liab_actual": 285.363, "liab_val": 1.428, "rss_after_liab_val": 418.766, "opening": 0.021, "recursion": 0.743, "rss_after_recursion": 485.754, "wall": 3.119, "rec_ue_kernels": 0.662, "rec_strategy_kernels": 0.026, "rec_cell_layer": 0.055}
+identities {'cash': 1.7844636834989927e-16, 'units': 0.0, 'value': 3.465417619822952e-16, 'parts': 3.150848241690178e-16} replay True peak MB 556 closing mv 289477.0228141253
+[quiet-run] loadavg at start: 2.21 3.63 5.96
+{"market": 1.869, "rss_after_market": 1938.562, "liab_actual": 0.044, "rss_after_liab_actual": 1959.395, "liab_val": 1.226, "rss_after_liab_val": 2135.234, "opening": 0.001, "recursion": 0.175, "rss_after_recursion": 2141.84, "wall": 3.316, "rec_ue_kernels": 0.124, "rec_strategy_kernels": 0.017, "rec_cell_layer": 0.034}
+identities {'cash': 3.572352774047317e-17, 'units': 0.0, 'value': 2.7441953407482957e-16, 'parts': 4.0431377721333383e-16} replay True peak MB 2146 closing mv 285772.1219676911
+[quiet-run] loadavg at start: 2.10 3.28 5.65
+{"market": 0.816, "rss_after_market": 281.766, "liab_actual": 1.053, "rss_after_liab_actual": 288.98, "liab_val": 60.216, "rss_after_liab_val": 334.266, "opening": 0.024, "recursion": 0.718, "rss_after_recursion": 421.293, "wall": 62.829, "rec_ue_kernels": 0.653, "rec_strategy_kernels": 0.022, "rec_cell_layer": 0.044}
+identities {'cash': 7.37760385154718e-17, 'units': 0.0, 'value': 2.6826655435798836e-16, 'parts': 5.031883685490657e-16} replay None peak MB 431 closing mv 47219792.882041916
+[lock] acquired after 100 s, load (2.8466796875, 3.1337890625, 5.1962890625)
+bench exported n_open=200: recursion first 0.176 s; repeats cell layer min 0.0321 med 0.0348 s, kernels med 0.1397 s; load (2.8466796875, 3.1337890625, 5.1962890625)
+[lock] acquired after 34 s, load (3.09423828125, 3.162109375, 5.1171875)
+bench compiled n_open=200: recursion first 0.174 s; repeats cell layer min 0.0246 med 0.0297 s, kernels med 0.1436 s; load (3.09423828125, 3.162109375, 5.1171875)
+[lock] acquired after 86 s, load (3.8359375, 3.40673828125, 5.0087890625)
+bench exported n_open=5000: recursion first 0.737 s; repeats cell layer min 0.0466 med 0.0494 s, kernels med 0.6674 s; load (3.8359375, 3.40673828125, 5.0087890625)
+[lock] acquired after 53 s, load (3.89794921875, 3.52197265625, 4.9375)
+bench compiled n_open=5000: recursion first 0.773 s; repeats cell layer min 0.0432 med 0.0457 s, kernels med 0.6498 s; load (3.89794921875, 3.52197265625, 4.9375)
+[quiet-run] loadavg at start: 2.47 3.06 4.55
+[lock] acquired after 0 s, load (2.46826171875, 3.0625, 4.55029296875)
+liabsubset exported: actual 0.43 s, 3 closes x 13 curves 6.95 s; load (2.46826171875, 3.0625, 4.55029296875)
+[quiet-run] loadavg at start: 2.40 2.82 4.31
+[lock] acquired after 0 s, load (2.40087890625, 2.8232421875, 4.3076171875)
+liabsubset compiled: actual 0.10 s, 3 closes x 13 curves 0.21 s; load (2.40087890625, 2.8232421875, 4.3076171875)
+[quiet-run] loadavg at start: 2.03 2.48 3.95
+{"market": 1.84, "rss_after_market": 311.367, "liab_actual": 0.284, "rss_after_liab_actual": 315.586, "liab_val": 49.018, "rss_after_liab_val": 461.016, "opening": 0.001, "recursion": 0.184, "rss_after_recursion": 470.152, "wall": 51.328, "rec_ue_kernels": 0.129, "rec_strategy_kernels": 0.017, "rec_cell_layer": 0.038}
+identities {'cash': 3.57235277404732e-17, 'units': 0.0, 'value': 2.5579853650661616e-16, 'parts': 4.086987107088899e-16} replay True peak MB 493 closing mv 285772.12196775485
+== full runs (seconds; pool = candidate pool build+value+risk; coh = held-cohort unit economics; cells = recursion Cell layer)
+compiledA_shipped_b200             pol=   14 wall=    3.32 mkt=  1.87 act=  0.04 val=    1.23 pool=0.074 coh=0.050 strat=0.017 cells=0.034 rec= 0.17 acct=1.00 peakMB=  2142 mktMB= 1820 id=4.0e-16/0e+00 replay=True (1.4e-15) load=2.2 closeMV=285772.122
+compiledB_shipped_b200             pol=   14 wall=    2.24 mkt=  0.84 act=  0.03 val=    1.21 pool=0.072 coh=0.046 strat=0.015 cells=0.029 rec= 0.16 acct=1.00 peakMB=   425 mktMB=  165 id=4.0e-16/0e+00 replay=True (1.4e-15) load=2.6 closeMV=285772.122
+compiledB_shipped_b5000            pol=   14 wall=    3.12 mkt=  0.90 act=  0.03 val=    1.43 pool=0.085 coh=0.581 strat=0.026 cells=0.055 rec= 0.74 acct=1.00 peakMB=   486 mktMB=  165 id=3.5e-16/0e+00 replay=True (1.5e-15) load=2.8 closeMV=289477.0228
+compiledB_twins1050_b5000          pol= 1050 wall=   62.83 mkt=  0.82 act=  1.05 val=   60.22 pool=0.082 coh=0.579 strat=0.022 cells=0.044 rec= 0.72 acct=1.00 peakMB=   425 mktMB=  165 id=5.0e-16/0e+00 replay=None (nan) load=2.1 closeMV=47219792.88
+exported_shipped_b200              pol=   14 wall=   51.33 mkt=  1.84 act=  0.28 val=   49.02 pool=0.079 coh=0.051 strat=0.017 cells=0.038 rec= 0.18 acct=1.00 peakMB=   470 mktMB=  199 id=4.1e-16/0e+00 replay=True (5.2e-16) load=2.0 closeMV=285772.122
+
+== H4: recursion + strategy, exported vs compiled (7 repeats, locked, core 0)
+bonds=  200 exported: cells med 0.0348 (min 0.0321) kernels med 0.140 recursion med 0.176 | compiled: cells med 0.0297 (min 0.0246) kernels med 0.144 recursion med 0.173 | ratio cells 1.17x recursion 1.02x | load 2.8/3.1 | mv rel diff 0.0e+00
+bonds= 5000 exported: cells med 0.0494 (min 0.0466) kernels med 0.667 recursion med 0.717 | compiled: cells med 0.0457 (min 0.0432) kernels med 0.650 recursion med 0.695 | ratio cells 1.08x recursion 1.03x | load 3.8/3.9 | mv rel diff 0.0e+00
+
+== liabilities, closes -1/11/23 x 13 curves: exported actual 0.43 val 6.95 | compiled actual 0.10 val 0.21 | ratio val 33.5x | max rel diff 0.0e+00 | load 2.5/2.4
+
+== per month, compiled, 5,000 opening bonds: live rows held entering the month vs us
+rows     0-  200: months 142  quiet       43  sale      263  decision     2783
+rows   200- 1000: months  56  quiet       57  sale      688  decision     5518
+rows  1000- 2500: months 112  quiet       54  sale     1492  decision    13737
+rows  2500- 4000: months 109  quiet       39  sale     1642  decision    15278
+rows  4000- 5001: months  76  quiet       15  sale     1718  decision    18587
+created rows by the end 5402, live at the end 81, max live cohorts 21; dead cohorts 20 holding 18.8 MB (books + receipts blocks)
+kernel timers (s, calls): {'opening_book': (0.0162, 1), 'receipts': (0.005, 40), 'values': (0.2486, 1499), 'candidates': (0.0756, 123), 'pool_values': (0.0026, 41), 'pool_risk': (0.0068, 41), 'risk': (0.3253, 533), 'select': (0.0106, 41), 'take': (0.0023, 41), 'priority_sale': (0.0157, 1459)}

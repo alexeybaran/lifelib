@@ -26,7 +26,9 @@ PARAMS = {
     'scenarios': 100, 'workers': 4,
     # EBS nesting
     'valuation_points': 30, 'paths': 9, 'trials_best': 2, 'trials_worst': 40,
-    'inner_months': 480,                                        # inner run length at a future point
+    'inner_months': 480,                                        # inner run length at t0 (PLAN: ~480)
+    'w5_runoff_shrinks': 1,       # 1: at annual point v the inner run and the liabilities have 12 v fewer
+                                  #    months (closed liability book); 0: every point runs inner_months (PLAN)
     'inner_active_instruments': 5_000,
     'liab_shocks_per_decision_date': 0,                         # extra liability revaluations per date (W1)
     # proxy
@@ -83,17 +85,28 @@ def liab_projection(p, units, case, n_proj_per_policy, months):
     return p['policies'] * n_proj_per_policy * months * u(units, 'us_per_policy_month', case) * 1e-6
 
 
+def runoff_active_fraction(months, lo=12, hi=360):
+    """Average over months 0..months-1 of the share of a run-off book's flows still to come, for
+    remaining terms uniform on lo..hi months and evenly spaced coupons (the X-COST sample book)."""
+    terms = range(lo, hi + 1)
+    mean_t = sum(terms) / len(terms)
+    acc = 0.0
+    for m in range(int(months)):
+        acc += sum(max(0, t - m) for t in terms) / len(terms) / mean_t
+    return acc / max(1, int(months))
+
+
 def path_pass1(p, units, case, months):
-    """Per regulatory path: monthly unit values along the path (value matrix) for the inner trials."""
+    """Per regulatory path: monthly unit values along the path (value matrix) for the inner trials;
+    the inner book runs off (no reinvestment), so each month values only the flows still to come."""
     flows = p['inner_active_instruments'] * p['flows_per_instrument']
-    # each month values the flows still alive: on average half of a run-off book
-    return months * flows * 0.5 * u(units, 'ns_per_flow_value_matrix', case) * 1e-9
+    return months * flows * runoff_active_fraction(months) * u(units, 'ns_per_flow_value_matrix', case) * 1e-9
 
 
 def bel_point(p, units, case, trials, reuse_liab, months):
     """One BEL at one point: paths x (path pass 1 + liabilities + trials x inner run)."""
     trial = portfolio_months(p, units, case, p['inner_active_instruments'], months)
-    liab = liab_projection(p, units, case, 1, months)
+    liab = liab_projection(p, units, case, 1, min(months, p['policy_remaining_months']))
     per_path = path_pass1(p, units, case, months) + trials * trial + (liab if reuse_liab else trials * liab)
     return p['paths'] * per_path
 
@@ -145,6 +158,9 @@ def run(p, units):
         w2 = flows * u(units, 'ns_per_flow_risk14', case) * 1e-9
         rows.append(('W2', case, 'risk snapshot (base+14 shocks), 1 thread', w2, p['budget_W2_ms'] / 1e3))
         # W3 (t0): BEL alone, x capital multiplier, and + RM recomputed annually
+        w3a = p['paths'] * (path_pass1(p, units, case, p['months']) + trials *
+                            portfolio_months(p, units, case, p['inner_active_instruments'], p['months']))
+        rows.append(('W3', case, f'assets only (path pass 1 + {trials} trials/path), 1 thread', w3a, None))
         for label, reuse in (('(a) full nesting', False), ('(b) liabilities reused across trials', True)):
             w3 = bel_point(p, units, case, trials, reuse, p['months'])
             rows.append(('W3', case, f'{label}, trials/path={trials}, BEL only, 1 thread', w3, p['budget_W3_s']))
@@ -163,16 +179,22 @@ def run(p, units):
         # W5: scenarios x points; each point BEL (x capital multiplier) (+ RM recomputed)
         pts = p['scenarios'] * p['valuation_points']
         B = p['budget_W5_hours_on_workers'] * 3600
+        vpts = range(int(p['valuation_points']))
+        mv = [max(12, p['inner_months'] - 12 * v) if p['w5_runoff_shrinks'] else p['inner_months'] for v in vpts]
+
+        def avg_point(fn):
+            return sum(fn(m) for m in mv) / len(mv)
         for label, reuse in (('(a) full nesting', False), ('(b) liabilities reused', True)):
-            per_pt = bel_point(p, units, case, trials, reuse, p['inner_months'])
+            per_pt = avg_point(lambda m: bel_point(p, units, case, trials, reuse, m))
+            rows.append(('W5', case, f'{label}, BEL only, 1 thread', pts * per_pt, None))
             rows.append(('W5', case, f'{label}, BEL only, {p["workers"]} workers', scaled(pts * per_pt, p, units), B))
             for mult in (p['bscr_multiplier_low'], p['bscr_multiplier_high']):
                 rows.append(('W5', case, f'{label}, BEL+BSCR x{mult}, RM proxy, {p["workers"]} workers',
                              scaled(pts * per_pt * mult, p, units), B))
-                rm = rm_recompute(p, units, case, trials, reuse, p['inner_months'], mult)
+                rm = avg_point(lambda m: rm_recompute(p, units, case, trials, reuse, m, mult))
                 rows.append(('W5', case, f'{label}, BEL+BSCR x{mult}, RM recomputed yearly, {p["workers"]} workers',
                              scaled(pts * (per_pt * mult + rm), p, units), B))
-        per_pt = bel_point(p, units, case, trials, True, p['inner_months'])
+        per_pt = avg_point(lambda m: bel_point(p, units, case, trials, True, m))
         n_pilot = math.ceil(pts * p['proxy_fraction'])
         for mult in (1.0, p['bscr_multiplier_low'], p['bscr_multiplier_high']):
             prox = n_pilot * per_pt * mult

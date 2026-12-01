@@ -1,0 +1,206 @@
+{
+ "3.14t": {
+  "collect:1": {
+   "runs": 2,
+   "policies": 1050,
+   "min_s": 7.79,
+   "median_s": 7.88,
+   "max_s": 7.97,
+   "ms_per_policy_median": 7.504761904761905,
+   "ms_per_policy_min": 7.419047619047619,
+   "us_per_policy_valuation_median": 192.42979242979243,
+   "us_per_policy_month_median": 0.4111747701491291,
+   "us_per_policy_month_min": 0.40647861160681675,
+   "peak_rss_mb_max": 164.84765625,
+   "load1_range": [
+    2.30908203125,
+    2.91796875
+   ],
+   "dv01_total_range": [
+    129960.61614055187,
+    129960.61614055187
+   ],
+   "cs01_total_range": [
+    157856.97087213397,
+    157856.97087213397
+   ]
+  },
+  "collect:2": {
+   "runs": 2,
+   "policies": 1050,
+   "min_s": 4.28,
+   "median_s": 4.48,
+   "max_s": 4.68,
+   "ms_per_policy_median": 4.266666666666667,
+   "ms_per_policy_min": 4.076190476190476,
+   "us_per_policy_valuation_median": 109.40170940170941,
+   "us_per_policy_month_median": 0.2337643363284389,
+   "us_per_policy_month_min": 0.2233284284566336,
+   "peak_rss_mb_max": 170.23046875,
+   "load1_range": [
+    2.2841796875,
+    2.84423828125
+   ],
+   "dv01_total_range": [
+    129960.61612707004,
+    129960.61612788029
+   ],
+   "cs01_total_range": [
+    157856.9708680734,
+    157856.9708686918
+   ]
+  },
+  "collect:4": {
+   "runs": 2,
+   "policies": 1050,
+   "min_s": 3.39,
+   "median_s": 3.39,
+   "max_s": 3.39,
+   "ms_per_policy_median": 3.2285714285714286,
+   "ms_per_policy_min": 3.2285714285714286,
+   "us_per_policy_valuation_median": 82.78388278388277,
+   "us_per_policy_month_median": 0.17688863842709995,
+   "us_per_policy_month_min": 0.17688863842709995,
+   "peak_rss_mb_max": 173.40234375,
+   "load1_range": [
+    2.421875,
+    2.7763671875
+   ],
+   "dv01_total_range": [
+    129960.616134502,
+    129960.61613528989
+   ],
+   "cs01_total_range": [
+    157856.97087343782,
+    157856.9708743766
+   ]
+  },
+  "direct:1": {
+   "runs": 2,
+   "policies": 1050,
+   "min_s": 9.05,
+   "median_s": 9.305,
+   "max_s": 9.56,
+   "ms_per_policy_median": 8.861904761904762,
+   "ms_per_policy_min": 8.619047619047619,
+   "us_per_policy_valuation_median": 227.22832722832723,
+   "us_per_policy_month_median": 0.4855306137357419,
+   "us_per_policy_month_min": 0.4722248311991901,
+   "peak_rss_mb_max": 252.90625,
+   "load1_range": [
+    2.39794921875,
+    3.0849609375
+   ],
+   "dv01_total_range": [
+    129960.61614055187,
+    129960.61614055187
+   ],
+   "cs01_total_range": [
+    157856.97087213397,
+    157856.97087213397
+   ]
+  },
+  "direct:2": {
+   "runs": 1,
+   "policies": 1050,
+   "min_s": 5.21,
+   "median_s": 5.21,
+   "max_s": 5.21,
+   "ms_per_policy_median": 4.961904761904762,
+   "ms_per_policy_min": 4.961904761904762,
+   "us_per_policy_valuation_median": 127.22832722832722,
+   "us_per_policy_month_median": 0.2718554000605282,
+   "us_per_policy_month_min": 0.2718554000605282,
+   "peak_rss_mb_max": 298.53515625,
+   "load1_range": [
+    2.111328125,
+    2.111328125
+   ],
+   "dv01_total_range": [
+    129960.61614055187,
+    129960.61614055187
+   ],
+   "cs01_total_range": [
+    157856.97087213397,
+    157856.97087213397
+   ]
+  },
+  "direct:4": {
+   "runs": 1,
+   "policies": 1050,
+   "min_s": 7.34,
+   "median_s": 7.34,
+   "max_s": 7.34,
+   "ms_per_policy_median": 6.9904761904761905,
+   "ms_per_policy_min": 6.9904761904761905,
+   "us_per_policy_valuation_median": 179.24297924297926,
+   "us_per_policy_month_median": 0.3829978188952548,
+   "us_per_policy_month_min": 0.3829978188952548,
+   "peak_rss_mb_max": 1013.7890625,
+   "load1_range": [
+    2.17431640625,
+    2.17431640625
+   ],
+   "dv01_total_range": [
+    129960.61614055187,
+    129960.61614055187
+   ],
+   "cs01_total_range": [
+    157856.97087213397,
+    157856.97087213397
+   ]
+  }
+ },
+ "3.13": {
+  "collect:1": {
+   "runs": 2,
+   "policies": 1050,
+   "min_s": 7.43,
+   "median_s": 7.91,
+   "max_s": 8.39,
+   "ms_per_policy_median": 7.533333333333333,
+   "ms_per_policy_min": 7.076190476190476,
+   "us_per_policy_valuation_median": 193.16239316239316,
+   "us_per_policy_month_median": 0.4127401563298999,
+   "us_per_policy_month_min": 0.38769397743756717,
+   "peak_rss_mb_max": 140.78515625,
+   "load1_range": [
+    2.02978515625,
+    3.97412109375
+   ],
+   "dv01_total_range": [
+    129960.61614055187,
+    129960.61614055187
+   ],
+   "cs01_total_range": [
+    157856.97087213397,
+    157856.97087213397
+   ]
+  },
+  "direct:1": {
+   "runs": 2,
+   "policies": 1050,
+   "min_s": 8.52,
+   "median_s": 8.719999999999999,
+   "max_s": 8.92,
+   "ms_per_policy_median": 8.304761904761904,
+   "ms_per_policy_min": 8.114285714285714,
+   "us_per_policy_valuation_median": 212.9426129426129,
+   "us_per_policy_month_median": 0.45500558321071133,
+   "us_per_policy_month_min": 0.4445696753389061,
+   "peak_rss_mb_max": 200.74609375,
+   "load1_range": [
+    2.03564453125,
+    3.9716796875
+   ],
+   "dv01_total_range": [
+    129960.61614055187,
+    129960.61614055187
+   ],
+   "cs01_total_range": [
+    157856.97087213397,
+    157856.97087213397
+   ]
+  }
+ }
+}

@@ -1,0 +1,19 @@
+/home/user/alm_build/x-upstream/logs/build_base.log:WARNING:modelx_cython.transformer:Dates.year: window 109575 (traced d in [0, 109575)) = 109,575 entries exceeds max_dense_entries 65,536; its values
+/home/user/alm_build/x-upstream/logs/build_base.log:WARNING:modelx_cython.transformer:Dates.day_of_year: window 109575 (traced d in [0, 109575)) = 109,575 entries exceeds max_dense_entries 65,536; its
+/home/user/alm_build/x-upstream/logs/build_base.log:WARNING:modelx_cython.transformer:Dates.month: window 109575 (traced d in [0, 109575)) = 109,575 entries exceeds max_dense_entries 65,536; its value
+/home/user/alm_build/x-upstream/logs/build_base.log:WARNING:modelx_cython.transformer:Dates.day_of_month: window 109575 (traced d in [0, 109575)) = 109,575 entries exceeds max_dense_entries 65,536; it
+/home/user/alm_build/x-upstream/logs/build_base.log:WARNING:modelx_cython.transformer:Dates.weekday: window 109575 (traced d in [0, 109575)) = 109,575 entries exceeds max_dense_entries 65,536; its val
+/home/user/alm_build/x-upstream/logs/build_base.log:WARNING:modelx_cython.transformer:Dates.end_of_month: window 109575 (traced d in [0, 109575)) = 109,575 entries exceeds max_dense_entries 65,536; it
+/home/user/alm_build/x-upstream/logs/build_base.log:WARNING:modelx_cython.transformer:Dates.is_end_of_month: window 109575 (traced d in [0, 109575)) = 109,575 entries exceeds max_dense_entries 65,536;
+/home/user/alm_build/x-upstream/logs/build_base.log:WARNING:modelx_cython.transformer:Dates.target_bd: window 109575 (traced d in [0, 109575)) = 109,575 entries exceeds max_dense_entries 65,536; its v
+/home/user/alm_build/x-upstream/logs/build_base.log:WARNING:modelx_cython.transformer:Dates.us_settlement_bd: window 109575 (traced d in [0, 109575)) = 109,575 entries exceeds max_dense_entries 65,536
+/home/user/alm_build/x-upstream/logs/build_base.log:WARNING:modelx_cython.transformer:Dates.us_govbond_bd: window 109575 (traced d in [0, 109575)) = 109,575 entries exceeds max_dense_entries 65,536; i
+/home/user/alm_build/x-upstream/logs/build_base.log:WARNING:modelx_cython.transformer:Dates.is_business_day: window 4 x 109575 (traced cal in [0, 4), d in [0, 109575)) = 438,300 entries exceeds max_de
+/home/user/alm_build/x-upstream/logs/build_base.log:WARNING:modelx_cython.transformer:Dates.is_business_day (cal, d): hash store: rectangle cal [0, 4) declared x d [0, 109575) declared = 438,300 entri
+/home/user/alm_build/x-upstream/logs/build_base.log:WARNING:modelx_cython.transformer:Valuation.zdisc: window 480000 (traced p in [0, 480000)) = 480,000 entries exceeds max_dense_entries 65,536; its v
+/home/user/alm_build/x-upstream/logs/build_base.log:WARNING:modelx_cython.transformer:Valuation.ystep: window 480000 (traced p in [0, 480000)) = 480,000 entries exceeds max_dense_entries 65,536; its v
+/home/user/alm_build/x-upstream/logs/build_base.log:pxd audit: OK
+/home/user/alm_build/x-upstream/logs/build_bp.log:pxd audit: OK
+/home/user/alm_build/x-upstream/logs/build_bp_both.log:pxd audit: OK
+/home/user/alm_build/x-upstream/logs/build_rel.log:pxd audit note: the modelx-cython in use leaves all 52 uncached Cells untyped (docs/mx2cy-issues.md #1); the uncached-Cells audit is skipped
+/home/user/alm_build/x-upstream/logs/build_rel.log:pxd audit: OK

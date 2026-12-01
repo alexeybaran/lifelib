@@ -22,6 +22,8 @@ groupA() {  # compiled, per-point roots: where the unknown lives and call shapes
     one compiled $B $s --n 500 --repeats 7 >> $O
   done
   one compiled $B calibc --n 30 --repeats 7 >> $O
+  # call overhead of each residual shape on a cache hit (ns per call)
+  PYTHONPATH=. timeout 300 taskset -c 0 $PY overhead.py compiled $B > results/rerun_overhead.json 2>>results/rerun.err
 }
 groupB() {  # compiled: affine shortcut, targets, lockstep, rating cells, book (cases 1-3)
   O=results/rerun_B.jsonl; : > $O
@@ -50,14 +52,20 @@ groupD() {  # free-threaded 3.14t, collect workers, unpinned
   done
   for w in 1 4; do
     ft book --variant 0 --n 1000 --repeats 5 --workers $w >> $O
-    ft calibk --n 300 --repeats 3 --workers $w >> $O
+    ft calibc --n 60 --repeats 3 --workers $w >> $O
   done
+  ft calibk --n 300 --repeats 3 --workers 1 >> $O
+  ft calibk --n 50 --workers 2 >> $O      # expected to fail: PricingK is not a locked Space
 }
 
 table() {
   $PY - <<'EOF'
 import json, glob
 rows = []
+try:
+    print('call overhead (compiled, ns/call):', json.load(open('results/rerun_overhead.json'))['ns_per_call_min_of_7'])
+except Exception as e:
+    print('no overhead result', e)
 for f in sorted(glob.glob('results/rerun_[ABCD].jsonl')):
     for l in open(f):
         d = json.loads(l)

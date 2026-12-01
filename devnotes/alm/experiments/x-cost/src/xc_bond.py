@@ -294,6 +294,38 @@ def trial_native(R: cython.double[:, ::1], V: cython.double[:, ::1], b: cython.d
     return mn
 
 
+@cython.ccall
+def trial_native_alloc(R: cython.double[:, ::1], V: cython.double[:, ::1], b: cython.double,
+                       liab0: cython.double, months: cython.Py_ssize_t) -> cython.double:
+    """trial_native, but with a fresh qty array every month, all retained (as the qty(u, b) Cells do)."""
+    n: cython.Py_ssize_t = R.shape[1]
+    keep = [np.full(n, b)]
+    q: cython.double[::1] = keep[0]
+    q2: cython.double[::1]
+    u: cython.Py_ssize_t
+    cash: cython.double = 0.0
+    pre: cython.double
+    rec: cython.double
+    mv: cython.double
+    f: cython.double
+    mn: cython.double = 0.0
+    for u in range(months):
+        rec = row_dot(q, R, u)
+        mv = row_dot(q, V, u)
+        pre = (cash * (1.0 + 0.03 / 12.0) if u > 0 else 0.0) + rec - liab0 * (1.0 + 0.001 * u)
+        f = 0.0
+        if pre < 0.0 and mv > 0.0:
+            f = min(1.0, -pre / mv)
+        a = np.empty(n)
+        keep.append(a)
+        q2 = a
+        scale_into(q, f, q2)
+        cash = pre + f * mv
+        mn = min(mn, pre)
+        q = q2
+    return mn
+
+
 # ---- sample data (plain Python; used by the model, the benchmarks and the oracle) ----
 
 GRID = [0.25, 0.5, 0.75] + [float(y) for y in range(1, 26)] + [27.0, 30.0]

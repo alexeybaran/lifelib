@@ -1,0 +1,3 @@
+live      A->B->A returns the first result object: False;  Book.outputs(2) rows before/after Bond.ids := 50 ids: 100/50
+export    A->B->A returns the first result object: True;  Book.outputs(2) rows before/after Bond.ids := 50 ids: 100/100
+compiled  A->B->A returns the first result object: True;  Book.outputs(2) rows before/after Bond.ids := 50 ids: 100/100

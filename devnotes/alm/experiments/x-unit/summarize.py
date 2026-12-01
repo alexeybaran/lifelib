@@ -61,26 +61,38 @@ def mem_table(rows):
               f"{r['rss_before_mb']:.0f} | {r['retained_mb']:.0f} | {r['load_before'][0]:.1f} |")
 
 
-if __name__ == '__main__':
-    main = [r for r in load('bench_313.jsonl') if not r.get('_key', '').endswith('--mem"]]')]
-    timing_table([r for r in main if 'error' not in r and '--mem' not in r['_key']] +
-                 [r for r in main if 'error' in r], 'Timings, CPython 3.13, taskset -c 0')
-    timing_table(load('bench_ft.jsonl'), 'Timings, free-threaded 3.14t')
-    timing_table(load('bench_headline.jsonl'), 'Headline re-runs')
-    mem_table(load('mem_313.jsonl'))
-    for name in ('cohort_a_313.json', 'cohort_b_313.json', 'cohort_c_313.json'):
-        p = RES / name
-        if p.exists():
-            r = json.loads(p.read_text())
-            print(f"\n### Evolving universe, rep {r['rep']} (N={r['n_book']}, date {r['date']}, "
-                  f"live rows {r['live_rows']}, load {r['load_before'][0]:.1f})\n")
-            print('| case | live | dead | total rows | wall min ms | wall median ms | CPU min ms |')
-            print('|---|---:|---:|---:|---:|---:|---:|')
+def cohort_tables(recs):
+    by = {}
+    for r in recs:
+        by.setdefault(r['rep'], []).append(r)
+    for rep, rs in sorted(by.items()):
+        r0 = rs[0]
+        print(f"\n### Evolving universe, rep {rep} (N={r0['n_book']}, date {r0['date']}, live rows {r0['live_rows']})\n")
+        print('| case | live | dead | total rows | wall min ms | wall median ms | CPU min ms | lock load |')
+        print('|---|---:|---:|---:|---:|---:|---:|---:|')
+        for r in rs:
+            ll = (r.get('lock_load_at_start') or [float('nan')])[0]
             for d in r['dead_rows']:
-                print(f"| dead rows, domain {d['domain']} | {d['live']} | {d['dead']} | {d['total']} | "
-                      f"{d['min_s']*1e3:.1f} | {d['median_s']*1e3:.1f} | {d.get('cpu_min_s', float('nan'))*1e3:.1f} |")
+                print(f"| one valuation, domain {d['domain']} | {d['live']} | {d['dead']} | {d['total']} | "
+                      f"{d['min_s']*1e3:.1f} | {d['median_s']*1e3:.1f} | {d['cpu_min_s']*1e3:.1f} | {ll:.1f} |")
             co = r['cohorts']
             for k in ('one_table', 'per_cohort', 'R_one_table', 'R_per_cohort_50'):
                 if k in co:
-                    print(f"| {k} ({co['rows_created']} rows created, {co['blocks']} blocks) | | | | "
-                          f"{co[k]['min_s']*1e3:.1f} | {co[k]['median_s']*1e3:.1f} | {co[k].get('cpu_min_s', float('nan'))*1e3:.1f} |")
+                    print(f"| {k} ({co['rows_created']} rows created by date, {co['blocks']} blocks) | | | | "
+                          f"{co[k]['min_s']*1e3:.1f} | {co[k]['median_s']*1e3:.1f} | {co[k]['cpu_min_s']*1e3:.1f} | {ll:.1f} |")
+
+
+if __name__ == '__main__':
+    import sys
+    recs = load(sys.argv[1] if len(sys.argv) > 1 else 'locked.jsonl')
+    ok = [r for r in recs if 'error' not in r]
+    for r in recs:
+        if 'error' in r:
+            print('ERROR', r['_key'], r['error'][-300:])
+    bench = [r for r in ok if r['_script'] == 'bench.py']
+    for r in bench:
+        r['load_before'] = r.get('lock_load_at_start') or r['load_before']
+    timing_table([r for r in bench if 'times' in r and r['python'] == '313'], 'Timings, CPython 3.13 (locked)')
+    timing_table([r for r in bench if 'times' in r and r['python'] == '314t'], 'Timings, free-threaded 3.14t (locked)')
+    mem_table([r for r in bench if 'seconds' in r])
+    cohort_tables([r for r in ok if r['_script'] == 'bench_cohort.py'])

@@ -1,0 +1,2 @@
+{"market": 28.178, "rss_after_market": 2474.52, "liab_actual": 2.069, "rss_after_liab_actual": 2482.602, "liab_val": 585.368, "rss_after_liab_val": 4656.762, "opening": 0.008, "recursion": 15.533, "rss_after_recursion": 4684.395, "wall": 631.156, "rec_ue_kernels": 0.365, "rec_strategy_kernels": 0.045, "rec_cell_layer": 15.123}
+identities {'cash': 3.57235277404732e-17, 'units': 0.0, 'value': 2.5579853650661616e-16, 'parts': 4.086987107088899e-16} replay True peak MB 4724 closing mv 285772.12196775485
