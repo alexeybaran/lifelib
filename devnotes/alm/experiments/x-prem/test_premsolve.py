@@ -50,3 +50,8 @@ def test_irr():
     cf = [-100.0] + [0.0] * 11 + [110.0]
     r = ps.irr(cf)
     assert abs(r.x - 0.10) < 1e-10
+def test_irr_bracketed():
+    import premsolve as ps
+    assert ps.irr_bracketed(lambda r: -1.0 - r, -0.5, 1.0)[2] == 'below_range'
+    t = ps.irr_bracketed(lambda r: 0.1 - r, -0.5, 1.0)
+    assert t[2] == 'converged' and abs(t[0] - 0.1) < 1e-12

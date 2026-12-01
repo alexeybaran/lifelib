@@ -14,7 +14,7 @@ def borrow_growth():
 
 
 def unit_economics():
-    return kern.unit_economics(P, data.book(), short_rate())
+    return kern.unit_economics(P, data.book(), k)
 
 
 def unit_receipts():
@@ -23,6 +23,10 @@ def unit_receipts():
 
 def unit_values():
     return unit_economics()[1]
+
+
+def unit_pvtau():
+    return unit_economics()[2]
 
 
 def liab():

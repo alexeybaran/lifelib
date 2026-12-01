@@ -221,6 +221,44 @@ def cmd_grid(a, m, strat, params):
     return out
 
 
+# --------------------------------------------------------------------------- warm start
+
+def cmd_warm(a, m, strat, params):
+    """Trials to a certified 1e-6 bracket when a prior estimate within +-1% is known (e.g. a
+    neighbouring valuation point): Brent on min_dliq over [0.98, 1.02] x estimate, and secant
+    from two trials at 1.01 / 1.02 x estimate followed by Brent on the remaining bracket."""
+    ref = {p['k']: p['x'] for p in json.load(open(a.ref))['result']['paths']}
+    out = {'paths': []}
+    for k in a.paths:
+        prep_path(m, k)
+        x_true = ref[k]
+        f = lambda b: m.Trial.collect(k, b, strat).sum.min_dliq
+        rec = {'k': k, 'x_ref': x_true}
+        for off in (0.99, 1.01):
+            est = off * x_true
+            r = solverlib.root(f, 0.98 * est, 1.02 * est, rtol=a.rtol)
+            rec['brent_est%.2f' % off] = {'nfev': r.nfev, 'x': r.x,
+                                          'rel_vs_ref': (r.x - x_true) / x_true}
+        # secant from the feasible side, then a bracketed finish
+        est = 1.01 * x_true
+        b1, b2 = 1.02 * est, 1.01 * est
+        f1, f2 = f(b1), f(b2)
+        xs = b2 - f2 * (b2 - b1) / (f2 - f1)
+        n = 2
+        lo = xs * (1.0 - 1e-4)
+        flo = f(lo)
+        n += 1
+        if flo < 0:
+            r = solverlib.root(f, lo, b2, rtol=a.rtol, f_lo=flo, f_hi=f2)
+            n += r.nfev
+            rec['secant_then_brent'] = {'nfev': n, 'x': r.x, 'rel_vs_ref': (r.x - x_true) / x_true,
+                                        'secant_rel_err': (xs - x_true) / x_true}
+        else:
+            rec['secant_then_brent'] = {'nfev': n, 'note': 'lo feasible', 'secant_rel_err': (xs - x_true) / x_true}
+        out['paths'].append(rec)
+    return out
+
+
 # --------------------------------------------------------------------------- memory
 
 def cmd_memory(a, m, strat, params):
@@ -287,7 +325,8 @@ def cmd_memory(a, m, strat, params):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=('solve', 'trialtime', 'grid', 'memory'))
+    ap.add_argument('cmd', choices=('solve', 'trialtime', 'grid', 'memory', 'warm'))
+    ap.add_argument('--ref')
     ap.add_argument('--runtime', default='live')
     ap.add_argument('--case', default='cert_kink')
     ap.add_argument('--n-bonds', type=int, default=5000)

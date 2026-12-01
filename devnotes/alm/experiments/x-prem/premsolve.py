@@ -277,6 +277,22 @@ def root_item(space, key, output, lo, hi, *, release=True, **kw):
     return root(f, lo, hi, **kw)
 
 
+def irr_bracketed(npv, lo, hi, *, xtol=1e-12):
+    """IRR as the root of ``npv(r)`` on [lo, hi], saturated outside it, as a tuple.
+
+    If npv < 0 at both ends (no rate in range earns the cash flows back, e.g. every cash flow
+    is negative), the IRR is reported as ``lo`` with status ``below_range``; if npv > 0 at both
+    ends, ``hi`` with ``above_range``.  A residual ``irr - hurdle`` built on it is then defined
+    on the whole premium bracket, which a root solver needs.
+    """
+    flo, fhi = float(npv(lo)), float(npv(hi))
+    if flo < 0 and fhi < 0:
+        return (lo, flo, 'below_range', 2, lo, hi)
+    if flo > 0 and fhi > 0:
+        return (hi, fhi, 'above_range', 2, lo, hi)
+    return root(npv, lo, hi, xtol=xtol, flo=flo, fhi=fhi).as_tuple()
+
+
 def irr(cf, *, lo=-0.99, hi=10.0, periods_per_year=12, xtol=1e-12):
     """Annual effective IRR of cash flows cf[0..n-1] at t = k / periods_per_year (Brent).
 

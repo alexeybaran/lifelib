@@ -10,7 +10,7 @@ def base_rate():
 
 def v0():
     """Book unit values at t0 on the base curve: the measure of funding b."""
-    return kern.values_at0(P, book(), base_rate())
+    return kern.values_at0(P, book())
 
 
 def order():

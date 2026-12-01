@@ -17,6 +17,12 @@ WHATS = ('R', 'V', 'K', 'total')
 
 def plan(name):
     cfg = []
+    if name == 'ac313':
+        for n in (100, 5000, 10000, 20000):
+            for rep in ('a', 'c'):
+                for rt in ('compiled', 'export', 'live'):
+                    for w in WHATS:
+                        cfg.append((PY313, True, [rep, rt, str(n), w]))
     if name == 'main313':
         for n in (100, 5000, 10000, 20000):
             for rep in ('a', 'c'):
@@ -48,6 +54,14 @@ def plan(name):
                         cfg.append((PYFT, wk == '1', [rep, 'compiled', str(n), w, '--workers', wk]))
             for rep in ('a', 'c'):
                 cfg.append((PYFT, True, [rep, 'compiled', str(n), 'total']))
+    elif name == 'headline':
+        for n in (10000, 20000):
+            for rep in ('a', 'b', 'brows', 'c'):
+                for w in WHATS + (('collect',) if rep in ('b', 'brows') else ()):
+                    cfg.append((PY313, True, [rep, 'compiled', str(n), w]))
+        for rep in ('a', 'c'):
+            cfg.append((PY313, True, [rep, 'export', '10000', 'total']))
+            cfg.append((PY313, True, [rep, 'live', '10000', 'total']))
     elif name == 'kernelpy':
         for rep in ('a',):
             for n in ('100', '1000'):

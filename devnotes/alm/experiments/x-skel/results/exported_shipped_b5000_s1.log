@@ -1,0 +1,2 @@
+{"market": 5.755, "liab_actual": 0.955, "liab_val": 134.848, "opening": 0.055, "recursion": 1.694, "wall": 143.308, "rec_ue_kernels": 1.449, "rec_strategy_kernels": 0.108, "rec_cell_layer": 0.137}
+identities {'cash': 1.784463683498995e-16, 'units': 0.0, 'value': 2.6171911043253037e-16, 'parts': 3.9257866564879555e-16} replay True peak MB 557 closing mv 289477.022814158

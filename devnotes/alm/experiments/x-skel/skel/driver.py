@@ -81,10 +81,12 @@ def run(model, s, kern, collect_workers=None):
         for j in range(J):
             A.curve(v + 1, j)
     split['market'] = time.perf_counter() - t0
+    split['rss_after_market'] = rss_mb()
 
     t0 = time.perf_counter()
     L.actual_sums()
     split['liab_actual'] = time.perf_counter() - t0
+    split['rss_after_liab_actual'] = rss_mb()
 
     t0 = time.perf_counter()
     for v in closes:
@@ -92,6 +94,7 @@ def run(model, s, kern, collect_workers=None):
         for j in range(J):
             L.value(v, j)
     split['liab_val'] = time.perf_counter() - t0
+    split['rss_after_liab_val'] = rss_mb()
 
     t0 = time.perf_counter()
     A.opening_book()
@@ -100,6 +103,7 @@ def run(model, s, kern, collect_workers=None):
 
     rec = recursion(model, s, kern, per_month=True)
     split['recursion'] = rec['wall']
+    split['rss_after_recursion'] = rss_mb()
     split['wall'] = time.perf_counter() - wall0
     split['rec_ue_kernels'] = rec['ue_kernels']
     split['rec_strategy_kernels'] = rec['strategy_kernels']
@@ -143,7 +147,8 @@ def outputs(model, s):
         res['months'][t] = {
             'cash': P.cash(t), 'receipts': P.receipts(t), 'payment': P.liab.payment(t),
             'mv': mv, 'live_rows': P.live_rows(t), 'live_cohorts': len(P.qty(t)),
-            'created_rows': P.created_rows(t), 'shortfall': P.shortfall(t)}
+            'created_rows': P.created_rows(t), 'shortfall': P.shortfall(t),
+            'traded': len(P.trades(t)['dq'])}
     res['identities_rel'] = worst
     res['identity_seconds'] = time.perf_counter() - t0
     dec = {}
@@ -217,7 +222,7 @@ def _space_objects(model):
         out.append((name, sp))
         items = getattr(sp, '_mx_itemspaces', None) or {}
         for key, it in list(items.items()):
-            out.append((name + repr(key), it))
+            out.append((name + '[' + repr(key) + ']', it))
     return out
 
 
@@ -226,7 +231,7 @@ def inventory_exported(model):
     exported or compiled model, by walking its ``_v_`` dict caches."""
     by_space, by_cell = {}, {}
     for name, sp in _space_objects(model):
-        base = name.split('(')[0]
+        base = name.split('[')[0]
         rec = by_space.setdefault(base, {'items': 0, 'entries': 0, 'bytes': 0})
         if name != base:
             rec['items'] += 1

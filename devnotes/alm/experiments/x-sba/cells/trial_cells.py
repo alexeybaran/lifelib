@@ -45,12 +45,13 @@ def liq_pre(u):
 
 def trades(u):
     return kern.trade(P, strat, qty(u - 1), cash_before_trades(u), path.unit_values()[u], u,
-                      data.order())
+                      data.order(), path.unit_pvtau())
 
 
 def min_liq():
-    m = liq_pre(1)
-    for u in range(2, T + 1):
+    """Min over test months (every ``step`` months) of the liquidation value before trades."""
+    m = liq_pre(step)
+    for u in range(2 * step, T + 1, step):
         x = liq_pre(u)
         if x < m:
             m = x
@@ -61,8 +62,8 @@ def min_dliq():
     """Liquidation value before trades deflated to t0 at the path rate, min over months:
     the same sign as min_liq month by month, but no compounding of borrowed cash."""
     d = path.deflator()
-    m = liq_pre(1) * d[1]
-    for u in range(2, T + 1):
+    m = liq_pre(step) * d[step]
+    for u in range(2 * step, T + 1, step):
         x = liq_pre(u) * d[u]
         if x < m:
             m = x
@@ -70,8 +71,8 @@ def min_dliq():
 
 
 def min_cash():
-    m = cash(1)
-    for u in range(2, T + 1):
+    m = cash(step)
+    for u in range(2 * step, T + 1, step):
         x = cash(u)
         if x < m:
             m = x
@@ -80,7 +81,7 @@ def min_cash():
 
 def borrow_months():
     n = 0
-    for u in range(1, T + 1):
+    for u in range(step, T + 1, step):
         if cash(u) < 0.0:
             n += 1
     return n

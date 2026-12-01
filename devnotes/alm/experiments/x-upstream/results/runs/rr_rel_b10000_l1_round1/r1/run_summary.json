@@ -1,0 +1,80 @@
+{
+ "mode": "compiled",
+ "inputs": "/home/user/alm_build/x-upstream/inputs/b10000_s2_t13",
+ "out": "/home/user/alm_build/x-upstream/out/rr_rel_b10000_l1_round1",
+ "python": "3.13.18",
+ "platform": "Linux-6.18.44-fc-v1045-x86_64-with-glibc2.39",
+ "paths": [
+  "/home/user/alm_build/x-upstream/out/rr_rel_b10000_l1_round1/cashflows.csv",
+  "/home/user/alm_build/x-upstream/out/rr_rel_b10000_l1_round1/period_cashflows.csv",
+  "/home/user/alm_build/x-upstream/out/rr_rel_b10000_l1_round1/valuation_totals.csv",
+  "/home/user/alm_build/x-upstream/out/rr_rel_b10000_l1_round1/valuation_scen1.csv",
+  "/home/user/alm_build/x-upstream/out/rr_rel_b10000_l1_round1/valuation_scen2.csv"
+ ],
+ "output_level": 1,
+ "solver_error_policy": 0,
+ "needed_sizes": {
+  "MAX_BONDS": 10000,
+  "MAX_FLOWS": 408290,
+  "MAX_T": 13,
+  "MAX_SCEN": 2,
+  "MAX_SCHED": 371,
+  "MAX_SETTLE_DAYS": 3,
+  "CAL_MAX": 4,
+  "MAX_NODES": 15,
+  "MAX_KD": 16708,
+  "MAX_SERIAL": 64544
+ },
+ "build_sizes": {
+  "MAX_SERIAL": 109574,
+  "MAX_BONDS": 12000,
+  "MAX_FLOWS": 480000,
+  "MAX_KD": 40000,
+  "MAX_NODES": 64,
+  "MAX_T": 1201,
+  "CAL_MAX": 4,
+  "MAX_SETTLE_DAYS": 7,
+  "MAX_SCHED": 1200,
+  "MAX_SCEN": 1000
+ },
+ "counts": {
+  "bonds": 10000,
+  "flows": 408290,
+  "scenarios": 2,
+  "times": 13,
+  "items": 26,
+  "bond_points": 260000
+ },
+ "bond_items_freed": 10000,
+ "valuation": {
+  "items": 26,
+  "seconds": 30.80314212599933,
+  "seconds_per_item": 1.1847362356153588,
+  "us_per_bond_point": 97.34354901153822,
+  "us_per_bond_point_incl_writing": 118.47362356153587
+ },
+ "stages": {
+  "load": 0.12618671099971834,
+  "inputs, Legs, limits": 6.0545722450006,
+  "free Bond items": 0.6488851109997995,
+  "cash-flow outputs": 11.586180286999479,
+  "curve pre-flight": 0.19985340800030826,
+  "valuation": 25.30932274299994,
+  "valuation output writing": 5.493819382999391
+ },
+ "rss_after_stage": {
+  "load": 145813504,
+  "inputs, Legs, limits": 401686528,
+  "free Bond items": 253558784,
+  "cash-flow outputs": 444813312,
+  "curve pre-flight": 467005440,
+  "valuation": 467206144,
+  "valuation output writing": 467206144
+ },
+ "total_seconds": 49.67048097499992,
+ "memory": {
+  "peak": 490868736,
+  "current": 467206144,
+  "source": "getrusage"
+ }
+}

@@ -84,6 +84,23 @@ def count_items(m):
     return out
 
 
+KINDS = ('Trial', 'PricingR', 'PricingS', 'PricingV', 'PricingK', 'Calib', 'CalibK', 'CalibC',
+         'ItemSpace', 'CollectResult')
+
+
+def count_objects():
+    """Objects alive after gc, by class name (compiled/exported Space classes are _c_<Space>;
+    live modelx ItemSpaces are ItemSpace/ItemSpaceImpl)."""
+    out = {}
+    for o in gc.get_objects():
+        n = type(o).__name__
+        if n.startswith('_c_'):
+            n = n[3:]
+        if n in KINDS or n == 'ItemSpaceImpl':
+            out[n] = out.get(n, 0) + 1
+    return out
+
+
 def collect_cache_sizes(m):
     out = {}
     for n in ('PricingS', 'PricingV', 'PricingK', 'Calib', 'CalibK', 'CalibC'):
@@ -257,6 +274,7 @@ def main():
             out['rss_mb_before_gc'] = rss_mb()
             gc.collect()
             rss_after.append(rss_mb())
+            out['live_objects'] = count_objects()
             if rep < a.repeats - 1 and a.runtime != 'live':
                 del m
                 gc.collect()

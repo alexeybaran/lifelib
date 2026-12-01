@@ -1,0 +1,5 @@
+mx2cy returncode 0
+export   Unseen[1].x() = 2.0
+compiled Seen[1].x()   = 2.0
+compiled Unseen[1].x() raised AttributeError 'untraced_cy._mx_classes._c_Unseen' object has no attribute 'i' and no __dict__ for setting new attributes
+ 

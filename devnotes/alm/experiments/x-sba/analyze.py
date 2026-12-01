@@ -151,7 +151,37 @@ def oracle():
             sum(r['infeasible_below'] for r in rows), len(rows), max(diffs) if diffs else float('nan')))
 
 
+def requirements():
+    print('\n### Per-path requirements b* (bisection, rtol 1e-6, export; units 1e9)\n')
+    import sbadata
+    names = [x[0] for x in sbadata.SHIFTS]
+    print('| case | book | ' + ' | '.join(names) + ' | base | worst (path) |')
+    print('|---|---|' + '---|' * len(names) + '---|---|')
+    sol = {}
+    for f in sorted(glob.glob(os.path.join(R, 'solves', 'solve_export_*.json'))):
+        d = load(f)
+        case, nb = d['meta']['case'], d['meta']['n_bonds']
+        xs = {p['k']: p['x'] for p in d['result']['paths']}
+        sol[(case, nb)] = xs
+        worst = max(xs, key=xs.get)
+        print('| %s | %d | %s | %.6f | %.6f (%s) |' % (
+            case, nb, ' | '.join('%.6f' % (xs[k] / 1e9) for k in sorted(xs)), xs[0] / 1e9,
+            xs[worst] / 1e9, names[worst]))
+    print('\nMonthly vs annual trade/test step (relative change of b*, annual - monthly):\n')
+    print('| strategy | book | per path (a..i) | worst-path change |')
+    print('|---|---|---|---|')
+    for mon, ann in (('cert_kink', 'cert_kink_annual'), ('hom', 'hom_annual')):
+        for nb in (500, 5000):
+            if (mon, nb) in sol and (ann, nb) in sol:
+                a, b = sol[(mon, nb)], sol[(ann, nb)]
+                rel = ['%+.2e' % ((b[k] - a[k]) / a[k]) for k in sorted(a)]
+                print('| %s | %d | %s | %+.2e |' % (mon, nb, ' '.join(rel),
+                                                    (max(b.values()) - max(a.values())) / max(a.values())))
+    SUMMARY['requirements'] = {'%s_%d' % k: v for k, v in sol.items()}
+
+
 if __name__ == '__main__':
+    requirements()
     grids()
     memory()
     timing()

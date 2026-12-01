@@ -1,15 +1,17 @@
 """Independent replay of a selected funding with plain-Python loops (no NumPy in the replay).
 
-Written separately from sbakernels / the modelx Cells: it rebuilds the short-rate path from
-the path specification, the expected receipts bond by bond, the unit values by a BACKWARD
-recursion (the model uses a reverse cumulative sum), the bucket par coupons, the liabilities
-and the strategy month by month.  Shared with the model: the contract data (sbadata.book, as
-plain lists) and the parameter dict.
+Written separately from sbakernels and the modelx Cells.  It rebuilds, from the path
+specification (sbadata.SHIFTS, its anchors and time profiles) and the parameter dict:
+the forward-implied spot curves plus shifts as a discount table DF[u][m], each instrument's
+contractual flows, D&D survival, the reinvestment par coupons, liabilities, and replays the
+strategy month by month.  Sale values are computed per held instrument by summing its own
+remaining flows (the model uses one matrix product over all instruments).  Shared with the
+model: the contract data (sbadata.book, as lists) and the parameter dict.
 
-    python oracle.py --solve-json results/solve_live_cert_kink_5000.json
+    python oracle.py --solve-json results/solve_..json [--out results/oracle_...json]
 
-For each path in the JSON it replays b* (the answer) and b* (1 - rtol), and reports the
-minimum cash after trades, the months with negative cash, and min_liq against the model.
+For each path it replays b* and b*(1 - rtol): no negative cash at test months at b*, some at
+b*(1 - rtol), and min_liq against the model's value at b*.
 """
 import argparse
 import json
@@ -19,112 +21,130 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import sbadata  # noqa: E402  (contract data and parameter defaults only)
+import sbadata  # noqa: E402  (contract data, shift table and parameter defaults only)
 
 
-def shape(kind, tau, G):
-    x = min(tau / G, 1.0)
-    if kind == 'level':
+def interp_anchor(anchors, tau):
+    a1, a10, a30 = anchors
+    if tau <= 1.0:
+        return a1
+    if tau <= 10.0:
+        return a1 + (a10 - a1) * (tau - 1.0) / 9.0
+    if tau <= 30.0:
+        return a10 + (a30 - a10) * (tau - 10.0) / 20.0
+    return a30
+
+
+def profile(kind, years, G):
+    x = min(years / G, 1.0)
+    if kind == 'ramp':
         return x
-    if kind == 'hump':
-        return 2.0 * x if x <= 0.5 else 2.0 * (1.0 - x)
-    if kind == 'twist':
-        return 2.0 * x - 1.0
-    if kind == 'swing':
-        return 2.0 * x if x <= 0.5 else 1.0 - 4.0 * (x - 0.5)
-    raise ValueError(kind)
+    return 2.0 * x if x <= 0.5 else 2.0 * (1.0 - x)   # hump
 
 
-def rates(p, k, horizon):
-    _, amp, kind = sbadata.SHIFTS[k]
-    out = []
-    for u in range(horizon + 1):
-        tau = max(u - 0.5, 0.5) / 12.0
-        f0 = p['f_short'] + (p['f_long'] - p['f_short']) * (1.0 - math.exp(-tau / p['f_lambda']))
-        out.append(max(f0 + amp * shape(kind, tau, p['grade_years']), p['rate_floor']))
-    return out
+def neg_log_p0(p, m):
+    t = m / 12.0
+    a, b, lam = p['f_short'], p['f_long'], p['f_lambda']
+    # integral of a + (b - a)(1 - exp(-s/lam)) ds from 0 to t
+    return b * t - (b - a) * lam * (1.0 - math.exp(-t / lam))
 
 
 class PathData:
     def __init__(self, p, k, bk):
-        T, TB = p['T'], p['reinv_term']
-        H = T + TB
+        T = p['T']
+        terms = list(p['reinv_terms'])
+        H = T + max(terms)
         n = p['n_bonds']
-        r = rates(p, k, T)
-        r = r + [r[T]] * TB
-        self.r = r
-        # flows[i] = {month: expected receipt per unit}
-        flows = []
-        spreads = []
+        _, kind, anchors = sbadata.SHIFTS[k]
+        L0 = [neg_log_p0(p, m) for m in range(H + 1)]
+        G = p['grade_years']
+        self.DF = []
+        for u in range(T + 1):
+            prof = profile(kind, u / 12.0, G)
+            row = [0.0] * (H + 1)
+            for m in range(u + 1, H + 1):
+                ty = (m - u) / 12.0
+                row[m] = math.exp(-(L0[m] - L0[u]) - prof * interp_anchor(anchors, ty) * ty)
+            self.DF.append(row)
+        self.r = [0.0] * (T + 1)
+        for u in range(1, T + 1):
+            self.r[u] = -12.0 * math.log(self.DF[u - 1][u])
+        self.r[0] = self.r[1]
+        self.flows, self.spr, self.dc, self.start, self.mat = [], [], [], [], []
         for i in range(n):
             M, c, s = int(bk['maturity'][i]), float(bk['coupon'][i]), float(bk['spread'][i])
-            dc = p['default_cost_ratio'] * s
             f = {}
             mm = M
             while mm > 0:
-                f[mm] = f.get(mm, 0.0) + c / 2.0
+                f[mm] = c / 2.0
                 mm -= 6
             f[M] += 1.0
-            flows.append({m: a * math.exp(-dc * m / 12.0) for m, a in f.items()})
-            spreads.append(s)
+            self.flows.append(sorted(f.items()))
+            self.spr.append(s)
+            self.dc.append(p['default_cost_ratio'] * s)
+            self.start.append(0)
+            self.mat.append(M)
         sb = p['reinv_spread']
-        dcb = p['default_cost_ratio'] * sb
-        for m in range(1, T + 1):
-            # par coupon: price = sum (c/2) h_j df_j + h_n df_n = 1
-            ann = 0.0
-            months = list(range(m + 6, m + TB + 1, 6))
-            # discount factors from m, month by month
-            df, cum = {}, 0.0
-            for mm in range(m + 1, m + TB + 1):
-                cum += (r[mm] + sb) / 12.0
-                df[mm] = math.exp(-cum)
-            for mm in months:
-                ann += math.exp(-dcb * (mm - m) / 12.0) * df[mm]
-            last = math.exp(-dcb * TB / 12.0) * df[m + TB]
-            c2 = (1.0 - last) / ann
-            f = {mm: c2 * math.exp(-dcb * (mm - m) / 12.0) for mm in months}
-            f[m + TB] += math.exp(-dcb * TB / 12.0)
-            flows.append(f)
-            spreads.append(sb)
-        self.flows = flows
-        N = len(flows)
-        # receipts by month: list of (i, amount)
-        self.rec = [[] for _ in range(T + 1)]
-        for i, f in enumerate(flows):
-            for mm, a in f.items():
-                if mm <= T:
-                    self.rec[mm].append((i, a))
-        # values by backward recursion V[u] = exp(-(r[u+1] + s)/12) (V[u+1] + R[u+1])
-        self.V = [None] * (T + 1)
-        Vn = [0.0] * N
-        for u in range(H - 1, -1, -1):
-            Vu = [0.0] * N
-            for i in range(N):
-                a = flows[i].get(u + 1, 0.0)
-                Vu[i] = math.exp(-(r[u + 1] + spreads[i]) / 12.0) * (Vn[i] + a)
-            if u <= T:
-                self.V[u] = Vu
-            Vn = Vu
-        # liabilities
-        r0 = rates(p, 0, T)
+        for TB in terms:
+            for m in range(1, T + 1):
+                den, last = 0.0, 0.0
+                for mm in range(m + 6, m + TB + 1, 6):
+                    last = self.DF[m][mm] * math.exp(-sb * (mm - m) / 12.0)
+                    den += last
+                c2 = (1.0 - last) / den
+                f = [(mm, c2) for mm in range(m + 6, m + TB + 1, 6)]
+                f[-1] = (m + TB, c2 + 1.0)
+                self.flows.append(f)
+                self.spr.append(sb)
+                self.dc.append(p['default_cost_ratio'] * sb)
+                self.start.append(m)
+                self.mat.append(m + TB)
+        self.N = len(self.flows)
+        r0 = base_rates(p)
         scale = sbadata.liab_scale(p)
         shp = sbadata.liab_shape(T)
-        self.liab = [0.0] + [scale * float(shp[u]) * (1.0 + p['liab_beta'] * (r[u] - r0[u]))
+        self.liab = [0.0] + [scale * float(shp[u]) * (1.0 + p['liab_beta'] * (self.r[u] - r0[u]))
                              for u in range(1, T + 1)]
-        # sale priority: maturity month, stable
-        mats = [int(x) for x in bk['maturity']] + [m + TB for m in range(1, T + 1)]
-        self.order = sorted(range(N), key=lambda i: (mats[i], i))
+        self.order = sorted(range(self.N), key=lambda i: (self.mat[i], i))
+
+    def surv(self, i, m):
+        return math.exp(-self.dc[i] * max(m - self.start[i], 0) / 12.0)
+
+    def receipt(self, i, u):
+        for m, a in self.flows[i]:
+            if m == u:
+                return a * self.surv(i, u)
+        return 0.0
+
+    def value(self, i, u, weight_tau=False):
+        if u < self.start[i]:
+            return 0.0
+        tot = 0.0
+        s = self.spr[i]
+        row = self.DF[u]
+        for m, a in self.flows[i]:
+            if m > u:
+                x = a * row[m] * math.exp(-s * (m - u) / 12.0)
+                tot += x * (m - u) / 12.0 if weight_tau else x
+        return tot * self.surv(i, u)
 
 
-def values0_base(p, bk):
-    return PathData(p, 0, bk).V[0][:p['n_bonds']]
+def base_rates(p):
+    T = p['T']
+    L0 = [neg_log_p0(p, m) for m in range(T + 1)]
+    r = [0.0] + [12.0 * (L0[u] - L0[u - 1]) for u in range(1, T + 1)]
+    r[0] = r[1]
+    return r
 
 
-def replay(p, strat, b, pdata, bk, v0):
-    """Run the strategy; returns dict(min_cash, neg_months, min_liq)."""
+def replay(p, strat, b, P, bk, v0):
     T, n, c = p['T'], p['n_bonds'], p['cost']
-    N = len(pdata.flows)
-    q = [0.0] * N
+    step, terms = p['step'], list(p['reinv_terms'])
+
+    def col_of(j, m):
+        return n + j * T + (m - 1)
+
+    q = {}
     qa = [float(x) for x in bk['q_avail']]
     lot = p['lot'] if strat == 2 else 0.0
     if strat == 1:
@@ -143,33 +163,31 @@ def replay(p, strat, b, pdata, bk, v0):
                 q[i] = rem / v0[i]
                 break
         if lot > 0:
-            q = [math.floor(x / lot) * lot for x in q]
-        cash = b - sum(q[i] * v0[i] for i in range(n))
+            q = {i: math.floor(x / lot) * lot for i, x in q.items()}
+        cash = b - sum(x * v0[i] for i, x in q.items())
     min_cash, neg, min_liq = math.inf, 0, math.inf
     for u in range(1, T + 1):
-        g = math.exp((pdata.r[u] + (0.0 if cash >= 0 else p['borrow_spread'])) / 12.0)
-        rec = 0.0
-        for i, a in pdata.rec[u]:
-            rec += q[i] * a
-        pre = cash * g + rec - pdata.liab[u]
-        Vu = pdata.V[u]
-        mv = 0.0
-        for i in range(N):
-            if q[i]:
-                mv += q[i] * Vu[i]
+        g = math.exp((P.r[u] + (0.0 if cash >= 0 else p['borrow_spread'])) / 12.0)
+        rec = sum(x * P.receipt(i, u) for i, x in q.items() if x)
+        pre = cash * g + rec - P.liab[u]
+        if not ((u % step == 0) or u == T):
+            cash = pre                                # carried to the next test month
+            continue
+        V = {i: P.value(i, u) for i, x in q.items() if x}
+        mv = sum(x * V[i] for i, x in q.items() if x)
         min_liq = min(min_liq, pre + (1.0 - c) * mv)
         if strat == 1:
             if pre < 0:
                 if -pre >= (1.0 - c) * mv:
                     cash = pre + (1.0 - c) * mv
-                    q = [0.0] * N
+                    q = {}
                 else:
                     keep = 1.0 + pre / ((1.0 - c) * mv)
-                    q = [x * keep for x in q]
+                    q = {i: x * keep for i, x in q.items()}
                     cash = 0.0
             elif pre > 0:
-                col = n + u - 1
-                q[col] += pre / ((1.0 + c) * Vu[col])
+                col = col_of(p['reinv_default'], u)
+                q[col] = q.get(col, 0.0) + pre / ((1.0 + c) * P.value(col, u))
                 cash = 0.0
             else:
                 cash = pre
@@ -178,32 +196,46 @@ def replay(p, strat, b, pdata, bk, v0):
             if pre < target:
                 need = target - pre
                 got = 0.0
-                for i in pdata.order:
-                    if q[i] <= 0.0 or Vu[i] <= 0.0:
+                for i in P.order:
+                    x = q.get(i, 0.0)
+                    if x <= 0.0 or V.get(i, 0.0) <= 0.0:
                         continue
-                    h = q[i] * Vu[i] * (1.0 - c)
+                    h = x * V[i] * (1.0 - c)
                     if got + h < need:
                         got += h
                         q[i] = 0.0
                     else:
-                        units = (need - got) / ((1.0 - c) * Vu[i])
+                        units = (need - got) / ((1.0 - c) * V[i])
                         if lot > 0:
-                            units = min(q[i], math.ceil(units / lot) * lot)
-                        q[i] = max(0.0, q[i] - units)
-                        got += units * (1.0 - c) * Vu[i]
+                            units = min(x, math.ceil(units / lot) * lot)
+                        q[i] = max(0.0, x - units)
+                        got += units * (1.0 - c) * V[i]
                         break
                 cash = pre + got if (lot > 0 or got < need) else target
             elif pre > target + p['band']:
-                col = n + u - 1
-                units = (pre - target) / ((1.0 + c) * Vu[col])
+                col = col_of(p['reinv_default'], u)
+                units = (pre - target) / ((1.0 + c) * P.value(col, u))
                 if lot > 0:
                     units = math.floor(units / lot) * lot
-                    cash = pre - units * (1.0 + c) * Vu[col]
+                    cash = pre - units * (1.0 + c) * P.value(col, u)
                 else:
                     cash = target
-                q[col] += units
+                q[col] = q.get(col, 0.0) + units
             else:
                 cash = pre
+        if p['rebal_band'] > 0 and u % p['rebal_every'] == 0:
+            mv = sum(x * P.value(i, u) for i, x in q.items() if x)
+            if mv > 0:
+                dp = sum(x * P.value(i, u, True) for i, x in q.items() if x) / mv
+                tgt = p['dur_target']
+                if abs(dp - tgt) > p['rebal_band']:
+                    kap = (1.0 - c) / (1.0 + c)
+                    col = col_of(len(terms) - 1 if dp < tgt else 0, u)
+                    db = P.value(col, u, True) / P.value(col, u)
+                    sold = (tgt - dp) * mv / (kap * (db - tgt) + (tgt - dp))
+                    sold = min(max(sold, 0.0), mv)
+                    q = {i: x * (1.0 - sold / mv) for i, x in q.items()}
+                    q[col] = q.get(col, 0.0) + kap * sold / P.value(col, u)
         min_cash = min(min_cash, cash)
         if cash < 0.0:
             neg += 1
@@ -213,31 +245,32 @@ def replay(p, strat, b, pdata, bk, v0):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--solve-json', required=True)
+    ap.add_argument('--rtol', type=float, default=1e-6)
     ap.add_argument('--out')
     a = ap.parse_args()
     d = json.load(open(a.solve_json))
     meta = d['meta']
     p = dict(sbadata.PARAMS, **meta['params'])
     strat = meta['strategy']
-    rtol = 1e-6
     raw = sbadata.book(p)
     bk = {key: list(v) for key, v in raw.items()}
-    v0 = values0_base(p, bk)
     rows = []
     for rec in d['result']['paths']:
         k, x = rec['k'], rec['x']
-        pdata = PathData(p, k, bk)
-        at = replay(p, strat, x, pdata, bk, v0)
-        below = replay(p, strat, x * (1.0 - rtol), pdata, bk, v0)
+        P = PathData(p, k, bk)
+        # t0 values: every shift is zero at year 0, so path k's t0 curve is the base curve
+        v0 = [P.value(i, 0) for i in range(p['n_bonds'])]
+        at = replay(p, strat, x, P, bk, v0)
+        below = replay(p, strat, x * (1.0 - a.rtol), P, bk, v0)
         ml = rec.get('x_min_liq')
         rows.append({'k': k, 'b': x, 'at_b': at, 'at_b_minus_tol': below,
                      'feasible_at_b': at['neg_months'] == 0,
                      'infeasible_below': below['neg_months'] > 0,
                      'model_min_liq_at_b': ml,
-                     'min_liq_abs_diff': None if ml is None else abs(ml - at['min_liq']),
                      'min_liq_diff_rel_to_b': None if ml is None else abs(ml - at['min_liq']) / x})
         print(k, x, at, below, flush=True)
-    out = {'source': a.solve_json, 'strategy': strat, 'rows': rows,
+    out = {'source': a.solve_json, 'case': meta['case'], 'n_bonds': meta['n_bonds'],
+           'strategy': strat, 'rows': rows,
            'all_ok': all(r['feasible_at_b'] and r['infeasible_below'] for r in rows)}
     s = json.dumps(out, indent=1, default=float)
     if a.out:

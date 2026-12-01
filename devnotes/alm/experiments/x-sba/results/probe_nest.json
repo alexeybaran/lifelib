@@ -1,0 +1,104 @@
+{
+ "E1 one-element domain, driver": {
+  "ok": true,
+  "answers": {
+   "0": [
+    100.0,
+    22
+   ],
+   "1": [
+    200.001,
+    22
+   ],
+   "2": [
+    300.0,
+    22
+   ]
+  },
+  "collect_results_cached": 66,
+  "Path_items": 3,
+  "Trial_items": 0,
+  "big_arrays_alive": 3,
+  "after_del_Path0": {
+   "collect_results_cached": 44,
+   "Path_items": 2,
+   "big_arrays_alive": 2
+  },
+  "after_Trial.clear_items": {
+   "collect_results_cached": 0
+  }
+ },
+ "E1b solve in a Cell of Path[k]": {
+  "ok": true,
+  "answers": [
+   100.0,
+   200.001,
+   300.0
+  ],
+  "collect_results_cached": 66,
+  "Path_items": 3,
+  "big_arrays_alive": 3,
+  "after_del_Path1": {
+   "collect_results_cached": 44,
+   "Res.req cached keys": [
+    0,
+    2
+   ],
+   "big_arrays_alive": 2
+  }
+ },
+ "E2 collect over k, b tuple": {
+  "ok": true,
+  "answers": [
+   100.0,
+   200.001,
+   300.0
+  ],
+  "collect_calls": 20,
+  "collect_results_cached": 20,
+  "Path_items": 3,
+  "big_arrays_alive": 0
+ },
+ "Path[k].Trial.collect": {
+  "ok": false,
+  "type(Path[1].Trial)": "DynamicSpace",
+  "Path[1].Trial[150.0, 0].min_cash()": -50.0,
+  "error": "AttributeError: Attribute 'collect' is not in space <DynamicSpace Child.Path[1].Trial>"
+ },
+ "private Path item as Trial arg": {
+  "ok": false,
+  "error": "FormulaError: Error raised during formula execution | RuntimeError: A cached external formula cannot take a temporary Collect ItemSpace argument | "
+ },
+ "Handle object as collect arg": {
+  "ok": true,
+  "answers": [
+   100.0,
+   200.001,
+   300.0
+  ],
+  "Trial4_collect_results": 66,
+  "big_arrays_alive (handles retained by Trial4 cache keys)": 3,
+  "after Trial4.clear_items": {
+   "Trial4_collect_results": 0,
+   "PathC_collect_results": 0,
+   "big_arrays_alive": 0
+  }
+ },
+ "empty domain": {
+  "ok": false,
+  "error": "FormulaError: Error raised during formula execution | ValueError: the collect domain is empty | "
+ },
+ "domain with argument": {
+  "ok": false,
+  "error": "ValueError: the collect declaration of Dom.S is stale: the domain Cells loans takes arguments; call set_collect again, or set_collect(None) to remove it"
+ },
+ "per-key clear of a collect result": {
+  "ok": false,
+  "candidate methods present": [
+   "clear_at"
+  ],
+  "Trial.clear_at(0, 10.0)": "TypeError: missing a required argument: 'dummy'",
+  "results still cached": 2,
+  "only way": "Trial.clear_items() / clear_all() drops every result of Trial"
+ }
+}

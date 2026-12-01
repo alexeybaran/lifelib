@@ -180,13 +180,13 @@ def sign_changes():
 @cell
 def irr_result():
     """The inner root: IRR of net_cf, as premsolve.RootResult.as_tuple()."""
-    return solver.root(npv_at, irr_lo, irr_hi, xtol=1e-12).as_tuple()
+    return solver.irr_bracketed(npv_at, irr_lo, irr_hi)
 
 
 @cell
 def irr():
     r = irr_result()
-    return r[0] if r[2] == 'converged' else math.nan
+    return r[0] if r[2] in ('converged', 'below_range', 'above_range') else math.nan
 
 
 @cell
@@ -338,8 +338,7 @@ def build_model(name='TermPricing', points_file=POINTS_FILE):
         calibc.new_cells(n, add_cells_param(s, cnames))
     calibc.new_cells('prem_rate', 'lambda p: p')
     # a bound Cell no longer fits the solver once every Cell takes p: close over p instead
-    calibc.irr_result.formula = ('lambda p: solver.root(lambda r: npv_at(r, p), irr_lo, irr_hi, '
-                                 'xtol=1e-12).as_tuple()')
+    calibc.irr_result.formula = 'lambda p: solver.irr_bracketed(lambda r: npv_at(r, p), irr_lo, irr_hi)'
     for n, v in {**refs, **BASE_REFS}.items():
         setattr(calibc, n, v)
     add_calib_cells(calibc, lambda p: residual(p))

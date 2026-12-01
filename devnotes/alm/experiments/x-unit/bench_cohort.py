@@ -111,16 +111,20 @@ def measure(c, mode, rows=None, what='valuation'):
         prepare(m, c)
         gc.collect()
         t = time.perf_counter()
+        c0 = time.process_time()
         if what == 'valuation':
             valuation(m, c, mode, rows)
         elif mode == 'table':
             m.Assets.R()
         else:
             [m.Assets.cohort_R(co) for co in range(B.NDATES)]
-        return time.perf_counter() - t
+        return time.perf_counter() - t, time.process_time() - c0
     warm = once()
-    ts = [once() for _ in range(args.repeats)]
-    return {'warmup_s': warm, 'min_s': min(ts), 'median_s': statistics.median(ts), 'times': ts}
+    runs = [once() for _ in range(args.repeats)]
+    ts = [r[0] for r in runs]
+    cs = [r[1] for r in runs]
+    return {'warmup_s': warm[0], 'min_s': min(ts), 'median_s': statistics.median(ts), 'times': ts,
+            'cpu_min_s': min(cs), 'cpu_median_s': statistics.median(cs)}
 
 
 book = B.make_contracts(args.n)

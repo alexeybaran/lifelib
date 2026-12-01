@@ -98,8 +98,10 @@ if args.mem:
     gc.collect()
     rss0 = env.rss_mb()
     t = time.perf_counter()
+    c0 = time.process_time()
     res = run(m)
     out['seconds'] = time.perf_counter() - t
+    out['cpu_seconds'] = time.process_time() - c0
     gc.collect()
     out['rss_before_mb'] = rss0
     out['rss_after_mb'] = env.rss_mb()
@@ -111,15 +113,20 @@ else:
     run(m)
     out['warmup_s'] = time.perf_counter() - t
     del m
-    times = []
+    times, cpu = [], []
     for _ in range(args.repeats):
         m = fresh()
         gc.collect()
         t = time.perf_counter()
+        c0 = time.process_time()
         run(m)
+        cpu.append(time.process_time() - c0)
         times.append(time.perf_counter() - t)
         del m
     out['times'] = times
+    out['cpu_times'] = cpu
+    out['cpu_min_s'] = min(cpu)
+    out['cpu_median_s'] = statistics.median(cpu)
     out['min_s'] = min(times)
     out['median_s'] = statistics.median(times)
     out['peak_rss_mb'] = env.peak_rss_mb()

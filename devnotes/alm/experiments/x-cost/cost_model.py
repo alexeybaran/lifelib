@@ -31,9 +31,15 @@ PARAMS = {
     'liab_shocks_per_decision_date': 0,                         # extra liability revaluations per date (W1)
     # proxy
     'proxy_fraction': 0.05, 'proxy_fit_hours': 0.1,             # PLACEHOLDER: fitting cost not measured
-    # regulatory multipliers -- PLACEHOLDERS, not derived from R1
-    'bscr_stressed_bels': 10,      # number of stressed BELs per point (BSCR): BEL cost x (1 + this)
-    'rm_multiplier': 1.0,          # extra cost factor for projected capital in the risk margin
+    # regulatory parameters from R1 (research/R1-bermuda-ebs-requirements.md, section 10):
+    # 9 prescribed paths [verified]; stressed SBA reruns for the BSCR = 2.6x (with base-scenario
+    # simplifications, 23 path-solves) to 7x (63 path-solves) the base BEL per point, INCLUDING
+    # the base BEL [R1 estimate, tagged I]. RM = 6% CoC on ModECR_t projected annually to run-off;
+    # proxies for ModECR_t are permitted [verified S6 266-270].
+    'bscr_multiplier_low': 2.6, 'bscr_multiplier_high': 7.0,
+    # RM case (b) 'recompute': at each future year y of the run-off from a point, ModECR_y is a
+    # nested capital calculation = bscr_multiplier x a BEL on the remaining months (12 y less).
+    # Case (a) 'proxy': ModECR_y from a driver, no nested runs (cost 0 here).
     # budgets
     'budget_W1_s': 5.0, 'budget_W2_ms': 25.0, 'budget_W3_s': 10.0, 'budget_W4_min': 15.0,
     'budget_W5_hours_on_workers': 24.0,                         # PLACEHOLDER "acceptable" for H9
@@ -92,6 +98,12 @@ def bel_point(p, units, case, trials, reuse_liab, months):
     return p['paths'] * per_path
 
 
+def rm_recompute(p, units, case, trials, reuse, months, mult):
+    """RM case (b): a nested capital calculation (mult x BEL) at each future year of the run-off."""
+    return sum(mult * bel_point(p, units, case, trials, reuse, months - 12 * y)
+               for y in range(1, int(months // 12)))
+
+
 def mem_bytes(p, units, n, months, kind):
     if kind == 'W1':
         R = p['catalog_instruments'] * months * 8
@@ -132,10 +144,15 @@ def run(p, units):
         flows = p['catalog_instruments'] * p['flows_per_instrument']
         w2 = flows * u(units, 'ns_per_flow_risk14', case) * 1e-9
         rows.append(('W2', case, 'risk snapshot (base+14 shocks), 1 thread', w2, p['budget_W2_ms'] / 1e3))
-        # W3
+        # W3 (t0): BEL alone, x capital multiplier, and + RM recomputed annually
         for label, reuse in (('(a) full nesting', False), ('(b) liabilities reused across trials', True)):
             w3 = bel_point(p, units, case, trials, reuse, p['months'])
-            rows.append(('W3', case, f'{label}, trials/path={trials}, 1 thread', w3, p['budget_W3_s']))
+            rows.append(('W3', case, f'{label}, trials/path={trials}, BEL only, 1 thread', w3, p['budget_W3_s']))
+            for mult in (p['bscr_multiplier_low'], p['bscr_multiplier_high']):
+                rows.append(('W3', case, f'{label}, BEL+BSCR x{mult}, RM proxy, 1 thread', w3 * mult, None))
+                rm = rm_recompute(p, units, case, trials, reuse, p['months'], mult)
+                rows.append(('W3', case, f'{label}, BEL+BSCR x{mult}, RM recomputed yearly, 1 thread',
+                             w3 * mult + rm, None))
         rows.append(('W3', case, 'peak memory GB (est.)',
                      mem_bytes(p, units, p['inner_active_instruments'], p['months'], 'trial') / 2**30, 1.0))
         # W4
@@ -143,21 +160,25 @@ def run(p, units):
         rows.append(('W4', case, f"{p['scenarios']} scen, 1 thread", w4, None))
         rows.append(('W4', case, f"{p['scenarios']} scen, {p['workers']} workers (measured scaling)",
                      scaled(w4, p, units), p['budget_W4_min'] * 60))
-        # W5
+        # W5: scenarios x points; each point BEL (x capital multiplier) (+ RM recomputed)
         pts = p['scenarios'] * p['valuation_points']
-        reg = (1 + p['bscr_stressed_bels']) * p['rm_multiplier']
+        B = p['budget_W5_hours_on_workers'] * 3600
         for label, reuse in (('(a) full nesting', False), ('(b) liabilities reused', True)):
             per_pt = bel_point(p, units, case, trials, reuse, p['inner_months'])
-            tot = pts * per_pt
-            rows.append(('W5', case, f'{label}, BEL only, 1 thread', tot, None))
-            rows.append(('W5', case, f"{label}, BEL x (1+{p['bscr_stressed_bels']} stresses) x RM {p['rm_multiplier']}, "
-                         f"{p['workers']} workers", scaled(tot * reg, p, units),
-                         p['budget_W5_hours_on_workers'] * 3600))
+            rows.append(('W5', case, f'{label}, BEL only, {p["workers"]} workers', scaled(pts * per_pt, p, units), B))
+            for mult in (p['bscr_multiplier_low'], p['bscr_multiplier_high']):
+                rows.append(('W5', case, f'{label}, BEL+BSCR x{mult}, RM proxy, {p["workers"]} workers',
+                             scaled(pts * per_pt * mult, p, units), B))
+                rm = rm_recompute(p, units, case, trials, reuse, p['inner_months'], mult)
+                rows.append(('W5', case, f'{label}, BEL+BSCR x{mult}, RM recomputed yearly, {p["workers"]} workers',
+                             scaled(pts * (per_pt * mult + rm), p, units), B))
         per_pt = bel_point(p, units, case, trials, True, p['inner_months'])
-        prox = math.ceil(pts * p['proxy_fraction']) * per_pt * reg
-        rows.append(('W5', case, f"(c) proxy on {p['proxy_fraction']:.0%} of points (+ fit placeholder), "
-                     f"{p['workers']} workers", scaled(prox, p, units) + p['proxy_fit_hours'] * 3600,
-                     p['budget_W5_hours_on_workers'] * 3600))
+        n_pilot = math.ceil(pts * p['proxy_fraction'])
+        for mult in (1.0, p['bscr_multiplier_low'], p['bscr_multiplier_high']):
+            prox = n_pilot * per_pt * mult
+            rows.append(('W5', case, f"(c) proxy fitted on {p['proxy_fraction']:.0%} = {n_pilot} points, liab reused, "
+                         f"x{mult}, RM proxy, {p['workers']} workers (+fit placeholder)",
+                         scaled(prox, p, units) + p['proxy_fit_hours'] * 3600, B))
     return rows
 
 

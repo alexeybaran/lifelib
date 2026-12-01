@@ -1,0 +1,80 @@
+{
+ "mode": "compiled",
+ "inputs": "/home/user/alm_build/x-upstream/inputs/b10000_s2_t13",
+ "out": "/home/user/alm_build/x-upstream/out/base_c_b10000_l1",
+ "python": "3.13.18",
+ "platform": "Linux-6.18.44-fc-v1045-x86_64-with-glibc2.39",
+ "paths": [
+  "/home/user/alm_build/x-upstream/out/base_c_b10000_l1/cashflows.csv",
+  "/home/user/alm_build/x-upstream/out/base_c_b10000_l1/period_cashflows.csv",
+  "/home/user/alm_build/x-upstream/out/base_c_b10000_l1/valuation_totals.csv",
+  "/home/user/alm_build/x-upstream/out/base_c_b10000_l1/valuation_scen1.csv",
+  "/home/user/alm_build/x-upstream/out/base_c_b10000_l1/valuation_scen2.csv"
+ ],
+ "output_level": 1,
+ "solver_error_policy": 0,
+ "needed_sizes": {
+  "MAX_BONDS": 10000,
+  "MAX_FLOWS": 408290,
+  "MAX_T": 13,
+  "MAX_SCEN": 2,
+  "MAX_SCHED": 371,
+  "MAX_SETTLE_DAYS": 3,
+  "CAL_MAX": 4,
+  "MAX_NODES": 15,
+  "MAX_KD": 16708,
+  "MAX_SERIAL": 64544
+ },
+ "build_sizes": {
+  "MAX_SERIAL": 109574,
+  "MAX_BONDS": 12000,
+  "MAX_FLOWS": 480000,
+  "MAX_KD": 40000,
+  "MAX_NODES": 64,
+  "MAX_T": 1201,
+  "CAL_MAX": 4,
+  "MAX_SETTLE_DAYS": 7,
+  "MAX_SCHED": 1200,
+  "MAX_SCEN": 1000
+ },
+ "counts": {
+  "bonds": 10000,
+  "flows": 408290,
+  "scenarios": 2,
+  "times": 13,
+  "items": 26,
+  "bond_points": 260000
+ },
+ "bond_items_freed": 10000,
+ "valuation": {
+  "items": 26,
+  "seconds": 16.216566368999338,
+  "seconds_per_item": 0.6237140911153591,
+  "us_per_bond_point": 45.63440629230032,
+  "us_per_bond_point_incl_writing": 62.37140911153591
+ },
+ "stages": {
+  "load": 0.033815599999797996,
+  "inputs, Legs, limits": 4.847222831000181,
+  "free Bond items": 0.18755546500051423,
+  "cash-flow outputs": 7.167503362000389,
+  "curve pre-flight": 0.008219910000661912,
+  "valuation": 11.864945635998083,
+  "valuation output writing": 4.351620733001255
+ },
+ "rss_after_stage": {
+  "load": 76550144,
+  "inputs, Legs, limits": 464359424,
+  "free Bond items": 299487232,
+  "cash-flow outputs": 430551040,
+  "curve pre-flight": 430747648,
+  "valuation": 462934016,
+  "valuation output writing": 462934016
+ },
+ "total_seconds": 28.63387651500034,
+ "memory": {
+  "peak": 503046144,
+  "current": 462934016,
+  "source": "getrusage"
+ }
+}

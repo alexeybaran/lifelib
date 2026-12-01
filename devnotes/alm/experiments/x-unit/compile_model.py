@@ -51,6 +51,7 @@ from model import mx_model
 book, val = mx_model.Book, mx_model.Val
 for part in (0, 1, 2, 3):
     book.outputs(part)
+    book.outputs_rows(part)
 rows = val.rows
 for e in (0, 10, 25, 49):
     val.collect(e)

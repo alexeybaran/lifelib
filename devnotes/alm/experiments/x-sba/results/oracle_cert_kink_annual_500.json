@@ -1,0 +1,171 @@
+{
+ "source": "results/solves/solve_export_cert_kink_annual_500.json",
+ "case": "cert_kink_annual",
+ "n_bonds": 500,
+ "strategy": 0,
+ "rows": [
+  {
+   "k": 0,
+   "b": 3269636021.174682,
+   "at_b": {
+    "min_cash": 27271.797459881753,
+    "neg_months": 0,
+    "min_liq": 27271.797459881753
+   },
+   "at_b_minus_tol": {
+    "min_cash": -30941.95629292354,
+    "neg_months": 1,
+    "min_liq": -30941.95629292354
+   },
+   "feasible_at_b": true,
+   "infeasible_below": true,
+   "model_min_liq_at_b": 27271.7974535916,
+   "min_liq_diff_rel_to_b": 1.9238082245904174e-15
+  },
+  {
+   "k": 1,
+   "b": 3134822698.9609175,
+   "at_b": {
+    "min_cash": 25371.471810461488,
+    "neg_months": 0,
+    "min_liq": 25371.471810461488
+   },
+   "at_b_minus_tol": {
+    "min_cash": -4165.936563684139,
+    "neg_months": 1,
+    "min_liq": -4165.936563684139
+   },
+   "feasible_at_b": true,
+   "infeasible_below": true,
+   "model_min_liq_at_b": 25371.471811534837,
+   "min_liq_diff_rel_to_b": 3.423955261010826e-16
+  },
+  {
+   "k": 2,
+   "b": 3392987783.280223,
+   "at_b": {
+    "min_cash": 43717.22722491808,
+    "neg_months": 0,
+    "min_liq": 43717.22722491808
+   },
+   "at_b_minus_tol": {
+    "min_cash": -57887.01719560474,
+    "neg_months": 1,
+    "min_liq": -57887.01719560474
+   },
+   "feasible_at_b": true,
+   "infeasible_below": true,
+   "model_min_liq_at_b": 43717.227220032364,
+   "min_liq_diff_rel_to_b": 1.4399457170191923e-15
+  },
+  {
+   "k": 3,
+   "b": 3219206884.1608086,
+   "at_b": {
+    "min_cash": 23984.785395523533,
+    "neg_months": 0,
+    "min_liq": 23984.785395523533
+   },
+   "at_b_minus_tol": {
+    "min_cash": -26493.466717703268,
+    "neg_months": 1,
+    "min_liq": -26493.466717703268
+   },
+   "feasible_at_b": true,
+   "infeasible_below": true,
+   "model_min_liq_at_b": 23984.785386499017,
+   "min_liq_diff_rel_to_b": 2.8033351296639393e-15
+  },
+  {
+   "k": 4,
+   "b": 3320906968.189909,
+   "at_b": {
+    "min_cash": 44182.12318784371,
+    "neg_months": 0,
+    "min_liq": 44182.12318784371
+   },
+   "at_b_minus_tol": {
+    "min_cash": -18942.290210090578,
+    "neg_months": 1,
+    "min_liq": -18942.290210090578
+   },
+   "feasible_at_b": true,
+   "infeasible_below": true,
+   "model_min_liq_at_b": 44182.12316605076,
+   "min_liq_diff_rel_to_b": 6.562348314707727e-15
+  },
+  {
+   "k": 5,
+   "b": 3136658713.2402163,
+   "at_b": {
+    "min_cash": 11705.42156487098,
+    "neg_months": 0,
+    "min_liq": 11705.42156487098
+   },
+   "at_b_minus_tol": {
+    "min_cash": -22546.864105063025,
+    "neg_months": 1,
+    "min_liq": -22546.864105063025
+   },
+   "feasible_at_b": true,
+   "infeasible_below": true,
+   "model_min_liq_at_b": 11705.421566296369,
+   "min_liq_diff_rel_to_b": 4.544291651598083e-16
+  },
+  {
+   "k": 6,
+   "b": 3391736785.401331,
+   "at_b": {
+    "min_cash": 21417.635561043397,
+    "neg_months": 0,
+    "min_liq": 21417.635561043397
+   },
+   "at_b_minus_tol": {
+    "min_cash": -71078.63841092773,
+    "neg_months": 1,
+    "min_liq": -71078.63841092773
+   },
+   "feasible_at_b": true,
+   "infeasible_below": true,
+   "model_min_liq_at_b": 21417.635558083653,
+   "min_liq_diff_rel_to_b": 8.726335000013204e-16
+  },
+  {
+   "k": 7,
+   "b": 3225291292.9827967,
+   "at_b": {
+    "min_cash": 5644.937350091524,
+    "neg_months": 0,
+    "min_liq": 5644.937350091524
+   },
+   "at_b_minus_tol": {
+    "min_cash": -34708.674461419694,
+    "neg_months": 1,
+    "min_liq": -34708.674461419694
+   },
+   "feasible_at_b": true,
+   "infeasible_below": true,
+   "model_min_liq_at_b": 5644.937343106605,
+   "min_liq_diff_rel_to_b": 2.1656708418284705e-15
+  },
+  {
+   "k": 8,
+   "b": 3312063404.066769,
+   "at_b": {
+    "min_cash": 22899.942669198383,
+    "neg_months": 0,
+    "min_liq": 22899.942669198383
+   },
+   "at_b_minus_tol": {
+    "min_cash": -61813.8906189627,
+    "neg_months": 1,
+    "min_liq": -61813.8906189627
+   },
+   "feasible_at_b": true,
+   "infeasible_below": true,
+   "model_min_liq_at_b": 22899.942650359124,
+   "min_liq_diff_rel_to_b": 5.6880730838295935e-15
+  }
+ ],
+ "all_ok": true
+}

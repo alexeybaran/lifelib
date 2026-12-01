@@ -27,6 +27,12 @@ CASES = {
     'hom': (1, {'cost': 0.002, 'buffer': 1.0e7}),
     'hom0': (1, {'cost': 0.0, 'spr_min': 0.0, 'spr_max': 0.0, 'reinv_spread': 0.0,
                  'default_cost_ratio': 0.0}),
+    # R1 S3: sales required to keep the allocation within duration limits (annual check)
+    'hom_rebal': (1, {'cost': 0.002, 'buffer': 1.0e7, 'rebal_band': 1.0}),
+    'cert_rebal': (0, {'cost': 0.002, 'buffer': 1.0e7, 'rebal_band': 1.0}),
+    # R1 G5: annual trade/test step instead of monthly
+    'cert_kink_annual': (0, {'cost': 0.002, 'buffer': 1.0e7, 'step': 12}),
+    'hom_annual': (1, {'cost': 0.002, 'buffer': 1.0e7, 'step': 12}),
 }
 MODULES = ('sbakernels.py', 'sbadata.py', 'solverlib.py')
 
@@ -40,8 +46,11 @@ def case_params(case, n_bonds):
 
 
 def tag_of(params, variants):
-    blob = json.dumps([sorted(params.items()), list(variants)], default=str).encode()
-    return 'xsba_' + hashlib.sha1(blob).hexdigest()[:8]
+    """Build tag: parameters, variants and the model sources (a code change is a new build)."""
+    h = hashlib.sha1(json.dumps([sorted(params.items()), list(variants)], default=str).encode())
+    for f in sorted(HERE.glob('cells/*.py')) + [HERE / 'sbamodel.py'] + [HERE / m for m in MODULES]:
+        h.update(f.read_bytes())
+    return 'xsba_' + h.hexdigest()[:8]
 
 
 def export(params, variants=('E2', 'H')):
@@ -67,17 +76,20 @@ SAMPLE = '''
 import sys
 sys.setrecursionlimit(20_000)
 from {pkg} import mx_model as m
-for k in (0, 1):
-    p = m.Path[k]
-    pv = p.pv_liab()
-    for strat in (0, 1, 2):
-        for f in (0.0, 0.8, 0.9, 1.0, 1.5):
-            s = m.Trial.collect(k, f * pv, strat).sum
-            s.min_liq, s.min_dliq, s.min_cash, s.borrow_months, s.end_value
-    t = m.Trial[k, 0.95 * pv, 0, 0]
-    t.min_liq(), t.min_dliq(), t.min_cash(), t.borrow_months(), t.end_value()
-    p.solve(0, 0)
-    p.solve(1, 2)
+# Kept small: the type tracer holds on to traced values, and the shared machine is short of
+# memory (a 2-path, 34-trial sample was OOM-killed at 2.4 GB).
+m.Path.solve_rtol = 0.05
+k = 2
+p = m.Path[k]
+pv = p.pv_liab()
+for strat in (0, 1, 2):
+    for f in (0.0, 1.0):
+        s = m.Trial.collect(k, f * pv, strat).sum
+        s.min_liq, s.min_dliq, s.min_cash, s.borrow_months, s.end_value
+t = m.Trial[k, 0.95 * pv, 0, 0]
+t.min_liq(), t.min_dliq(), t.min_cash(), t.borrow_months(), t.end_value()
+p.solve(0, 0)
+p.solve(1, 2)
 '''
 
 

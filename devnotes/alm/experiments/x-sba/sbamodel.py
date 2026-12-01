@@ -59,10 +59,14 @@ class PathHandle:
     Exposes the same names as the Path Cells that Trial reads, so the Trial Cells run
     unchanged on it.
     """
-    __slots__ = ('_R', '_V', '_liab', '_g', '_gb', '_d', '__weakref__')
+    __slots__ = ('_R', '_V', '_PVt', '_liab', '_g', '_gb', '_d', '__weakref__')
 
-    def __init__(self, R, V, liab, g, gb, d):
-        self._R, self._V, self._liab, self._g, self._gb, self._d = R, V, liab, g, gb, d
+    def __init__(self, R, V, PVt, liab, g, gb, d):
+        self._R, self._V, self._PVt = R, V, PVt
+        self._liab, self._g, self._gb, self._d = liab, g, gb, d
+
+    def unit_pvtau(self):
+        return self._PVt
 
     def unit_receipts(self):
         return self._R
@@ -92,7 +96,8 @@ def _trialh_point(h, b, strat, dummy):
 
 
 def _pathh_handle():
-    return PathHandle(unit_receipts(), unit_values(), liab(), cash_growth(), borrow_growth(),
+    return PathHandle(unit_receipts(), unit_values(), unit_pvtau(), liab(), cash_growth(),
+                      borrow_growth(),
                       deflator())
 
 
@@ -123,8 +128,10 @@ def build_model(params=None, name='XSBA', variants=('E2', 'H'), rtol=1e-6):
     import modelx as mx
     P = dict(sbadata.PARAMS, **(params or {}))
     m = mx.new_model(name)
-    common = {'P': P, 'T': P['T'], 'cost': P['cost'], 'np': np, 'kern': kern,
-              'sbadata': sbadata}
+    if P['T'] % P['step']:
+        raise ValueError('T must be a multiple of step')
+    common = {'P': P, 'T': P['T'], 'cost': P['cost'], 'step': P['step'], 'np': np,
+              'kern': kern, 'sbadata': sbadata}
     data = m.new_space_from_module(data_cells, name='Data', refs=common)
     path = m.new_space_from_module(path_cells, name='Path', formula=_path_point,
                                    refs={**common, 'data': data, 'solverlib': solverlib,

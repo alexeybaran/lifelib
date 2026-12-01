@@ -1,6 +1,8 @@
 """Export the X-SKEL model and compile it with modelx-cython (adapted from dv01_sec/compiled.py).
 
     python build.py DIR            # export to DIR/model, trace sample.py, compile DIR/model_cy
+    python build.py DIR --rate-hash   # same, Market.rate in the hash store instead of a
+                                      # 361 x 1,202 dense array per Market item
 
 The export is built on the shipped book, horizon 495 months, n_open 200 (n_open is a
 reference reassigned at load).  Locked spaces as dv01_sec: ESG, Market, Data, Actual.
@@ -66,7 +68,7 @@ P.cohort_size(0); P.opening_target()
 '''
 
 
-def spec():
+def spec(rate_hash=False):
     sec = ast.literal_eval((PRODUCT / 'spec_sec.py').read_text())
     sizes = sec['spaces']['Projection']['cells_param_size']
     months = 497
@@ -76,7 +78,7 @@ def spec():
         'Market': {'cells_param_size': {
             'maturity_month': 1801, 'tenor_month': 1801, 'n': 362,
             ('tenor_month', 'forward_month'): (361, 1202)},
-            'cells': {'rate': {'max_dense_entries': 361 * 1202}}},
+            'cells': {'rate': {'max_dense_entries': 1 if rate_hash else 361 * 1202}}},
         'Actual': {'cells_param_size': dict(sizes)},
         'Valuation': {'cells_param_size': {**sizes, 'k': (-1, sizes['t']),
                                            'month': (-1, 601)}},
@@ -90,7 +92,7 @@ def spec():
     }}
 
 
-def build(folder):
+def build(folder, rate_hash=False):
     folder = Path(folder).resolve()
     folder.mkdir(parents=True, exist_ok=True)
     start = time.perf_counter()
@@ -106,7 +108,7 @@ def build(folder):
     finally:
         model.close()
     export_s = time.perf_counter() - start
-    (folder / 'spec.py').write_text(repr(spec()) + '\n')
+    (folder / 'spec.py').write_text(repr(spec(rate_hash)) + '\n')
     (folder / 'sample.py').write_text(SAMPLE)
     t0 = time.perf_counter()
     with open(folder / 'compile.log', 'w') as stream:
@@ -120,4 +122,4 @@ def build(folder):
 
 
 if __name__ == '__main__':
-    sys.exit(build(sys.argv[1]))
+    sys.exit(build(sys.argv[1], rate_hash='--rate-hash' in sys.argv))

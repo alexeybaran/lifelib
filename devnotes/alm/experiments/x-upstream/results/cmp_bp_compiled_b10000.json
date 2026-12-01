@@ -1,0 +1,69 @@
+{
+ "label": "bp-compiled-10k",
+ "mode": "compiled",
+ "build": "/home/user/alm_build/x-upstream/build-bp",
+ "inputs": "/home/user/alm_build/x-upstream/inputs/b10000_s2_t13",
+ "bonds": 10000,
+ "flows": 408290,
+ "items": 26,
+ "bond_points": 260000,
+ "live_bond_points": 224052,
+ "live_flow_points": 8279790,
+ "setup_s": 8.256682566000563,
+ "agreement": {
+  "equal": 260000,
+  "different": 0,
+  "max_rel": 0.0,
+  "max_ulp": 0,
+  "examples": [],
+  "model_npv_sum": 20434645981.51154
+ },
+ "model_npv_us_per_bp": {
+  "min": 41.18383364999108,
+  "median": 44.082503223080494
+ },
+ "model_del_gc_us_per_bp": {
+  "min": 0.02976282692613425,
+  "median": 0.060621376930542356
+ },
+ "kernel_us_per_bp": {
+  "min": 1.8721684846171298,
+  "median": 2.153299765383893
+ },
+ "kernel_loop_only_us_per_bp": {
+  "min": 1.8724460500029987,
+  "median": 2.2380291730769386
+ },
+ "kernel_ns_per_live_flow": {
+  "min": 58.79810635303306
+ },
+ "kernel_mode1_spread_memo_us_per_bp": {
+  "min": 0.9435457461572346,
+  "median": 1.141347203845446
+ },
+ "kernel_mode2_cont_spread_us_per_bp": {
+  "min": 0.5641572730767691,
+  "median": 0.691896399999118
+ },
+ "agreement_other_modes": {
+  "1": {
+   "equal": 260000,
+   "of": 260000,
+   "max_rel": 0.0,
+   "max_abs": 0.0
+  },
+  "2": {
+   "equal": 178391,
+   "of": 260000,
+   "max_rel": 0.569277301416371,
+   "max_abs": 397851.1269114595
+  }
+ },
+ "repeats": 5,
+ "loadavg": [
+  10.40185546875,
+  10.90673828125,
+  9.560546875
+ ],
+ "python": "3.13.18"
+}
