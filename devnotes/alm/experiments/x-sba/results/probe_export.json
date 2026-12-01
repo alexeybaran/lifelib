@@ -1,0 +1,17 @@
+{
+ "keyword_named_like_reference": {
+  "live": 3.0,
+  "exported_line": [
+   "return self.kwkern.scale(2.0, self.rtol=self.rtol)"
+  ],
+  "error": "SyntaxError: expression cannot contain assignment, perhaps you meant \"==\"?"
+ },
+ "memoryview_row_to_external": {
+  "live": 30.0,
+  "mx2cy_exit": 0,
+  "compiled": "TypeError: only integer scalar arrays can be converted to a scalar index",
+  "compiled_signature": [
+   "def _f_mat(self) -> _mx_cy.const[_mx_cy.double][:, :]:"
+  ]
+ }
+}

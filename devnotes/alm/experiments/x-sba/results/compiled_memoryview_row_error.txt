@@ -1,0 +1,8 @@
+  File "xsba_31006772_cy/_mx_classes.py", line 644, in xsba_31006772_cy._mx_classes._c_Trial._f_trades
+    return self.kern.trade(self.P, self.strat, self.qty(u - 1), (_mx_cache_entry_12(self, u) if type(self) is _c_Trial else _mx_cy.cast(_mx_cy.double, self.cash_before_trades(u))), self.path.unit_values()[u], u,
+  File "/home/user/lifelib/devnotes/alm/experiments/x-sba/sbakernels.py", line 183, in trade
+    h = q[order] * v_u[order] * (1.0 - c)
+                   ~~~^^^^^^^
+  File "carray.to_py", line 445, in View.MemoryView.memoryview.__getitem__
+  File "carray.to_py", line 424, in View.MemoryView.memoryview.get_item_pointer
+TypeError: only integer scalar arrays can be converted to a scalar index

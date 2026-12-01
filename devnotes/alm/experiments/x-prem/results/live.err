@@ -1,0 +1,35 @@
+Exception in thread Thread-1 (body):
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/threading.py", line 1044, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/usr/local/lib/python3.13/threading.py", line 995, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/lifelib/devnotes/alm/experiments/x-prem/bench.py", line 253, in body
+    res, extra = run_shape(m, a.shape, a.variant, a.target, pts, a.retain)
+                 ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/lifelib/devnotes/alm/experiments/x-prem/bench.py", line 131, in run_shape
+    t = getattr(m.Calib[i], cell)()
+  File "/home/user/modelx/modelx/core/cells.py", line 295, in __call__
+    return self._impl.get_value(args, kwargs)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/user/modelx/modelx/core/cells.py", line 998, in get_value
+    return self.system.executor.eval_node(node)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/user/modelx/modelx/core/execution/executor.py", line 69, in eval_node
+    value = self._start_exec(node)
+  File "/home/user/modelx/modelx/core/execution/executor.py", line 145, in _start_exec
+    raise err
+modelx.core.errors.FormulaError: Error raised during formula execution
+TypeError: 'Namespace' object does not support item deletion
+
+Formula traceback:
+0: TermPricing.Calib[0].solve_item(), line 3
+
+Formula source:
+def solve_item():
+    """Solver-owned evaluation: root_item evaluates Trial[x].residual() and deletes Trial[x]."""
+    return solver.root_item(Trial, (), 'residual', bracket_lo(), bracket_hi(), xtol=root_xtol,
+                            ftol=root_ftol, maxiter=root_maxiter).as_tuple()
+

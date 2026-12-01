@@ -246,7 +246,7 @@ def created_rows(t):
     """Rows of every cohort created up to month t."""
     n = 0
     for d in range(0, (t + 1) // 12 + 1):
-        if d == 0 or len(selection(d)['units']):
+        if d == 0 or (12 * d - 1 in closes and len(selection(d)['units'])):
             n += cohort_size(d)
     return n
 

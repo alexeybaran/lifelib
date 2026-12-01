@@ -1,0 +1,8 @@
+P_dictcomp   native accumulation: True   outputs: return {'individual': {'r': {m: f(m) for m in ms}}}
+P_cond_mod   native accumulation: True   outputs: return {'individual': {'r': {m: f(m) for m in ms} if part % 2 == 0 else {}}}
+P_cond_or    native accumulation: False   outputs: return {'individual': {'r': {m: f(m) for m in ms} if part == 0 or part == 2 else {}}}
+P_cond_in    native accumulation: False   outputs: return {'individual': {'r': {m: f(m) for m in ms} if part in (0, 2) else {}}}
+P_arg_call   native accumulation: False   outputs: return {'individual': {'v': f(e)}}
+P_zero_arg   native accumulation: True   outputs: return {'individual': {'v': g()}}
+P_two_arg    native accumulation: False   outputs: return {'individual': {'k': {q: h(q, 1) for q in ms}}}
+P_array      native accumulation: False   outputs: return {'individual': {'a': arr()}}

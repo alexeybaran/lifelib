@@ -1,0 +1,20 @@
+compiled: 1000 bonds, 41878 flows, 2 scenario(s) x 13 date(s); valuing 26 item(s)
+wrote /home/user/alm_build/x-upstream/out/rel_c_b1000_l2/cashflows.csv
+wrote /home/user/alm_build/x-upstream/out/rel_c_b1000_l2/period_cashflows.csv
+wrote /home/user/alm_build/x-upstream/out/rel_c_b1000_l2/valuation_totals.csv
+wrote /home/user/alm_build/x-upstream/out/rel_c_b1000_l2/valuation_scen1.csv
+wrote /home/user/alm_build/x-upstream/out/rel_c_b1000_l2/valuation_scen2.csv
+wrote /home/user/alm_build/x-upstream/out/rel_c_b1000_l2/run_summary.json
+  stage                             seconds   RSS after
+  load                                 0.08   139.4 MB
+  inputs, Legs, limits                 0.54   175.4 MB
+  free Bond items                      0.07   168.5 MB
+  cash-flow outputs                    0.67   181.5 MB
+  curve pre-flight                     0.10   198.6 MB
+  valuation                           17.35   199.8 MB
+  valuation output writing             0.91   199.8 MB
+  total                               19.78
+valuation: 26 item(s) x 1000 bonds = 26,000 bond-points; 0.703 s per item; 667.4 us per bond-point (702.5 with output writing)
+peak RSS: 202.6 MB (getrusage)
+done in 19.8s (compiled)
+exit=0

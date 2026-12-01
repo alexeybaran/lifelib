@@ -32,12 +32,13 @@ import data_cells, path_cells, trial_cells   # noqa: E402
 
 
 def _trial_outputs():
-    return {'sum': {'min_liq': min_liq(), 'min_cash': min_cash(),
+    return {'sum': {'min_liq': min_liq(), 'min_dliq': min_dliq(), 'min_cash': min_cash(),
                     'borrow_months': borrow_months(), 'end_value': end_value()}}
 
 
 def _trial2_outputs():
-    return {'individual': {'min_liq': min_liq(), 'min_cash': min_cash()}}
+    return {'individual': {'min_liq': min_liq(), 'min_dliq': min_dliq(),
+                           'min_cash': min_cash()}}
 
 
 def _path_point(k):
@@ -58,10 +59,10 @@ class PathHandle:
     Exposes the same names as the Path Cells that Trial reads, so the Trial Cells run
     unchanged on it.
     """
-    __slots__ = ('_R', '_V', '_liab', '_g', '_gb', '__weakref__')
+    __slots__ = ('_R', '_V', '_liab', '_g', '_gb', '_d', '__weakref__')
 
-    def __init__(self, R, V, liab, g, gb):
-        self._R, self._V, self._liab, self._g, self._gb = R, V, liab, g, gb
+    def __init__(self, R, V, liab, g, gb, d):
+        self._R, self._V, self._liab, self._g, self._gb, self._d = R, V, liab, g, gb, d
 
     def unit_receipts(self):
         return self._R
@@ -78,6 +79,9 @@ class PathHandle:
     def borrow_growth(self):
         return self._gb
 
+    def deflator(self):
+        return self._d
+
 
 def _pathh_point(k, strat, dummy):
     return None
@@ -88,17 +92,31 @@ def _trialh_point(h, b, strat, dummy):
 
 
 def _pathh_handle():
-    return PathHandle(unit_receipts(), unit_values(), liab(), cash_growth(), borrow_growth())
+    return PathHandle(unit_receipts(), unit_values(), liab(), cash_growth(), borrow_growth(),
+                      deflator())
 
 
 def _pathh_requirement():
     return solverlib.least_feasible(
         lambda bb: TrialH.collect(handle(), bb, strat).sum.min_liq >= 0.0, 0.0, hi(),
-        rtol=rtol).x
+        rtol=solve_rtol).x
+
+
+def _pathh_sweep():
+    total = 0.0
+    for f in sweep_fracs:
+        total += TrialH.collect(handle(), f * pv_liab(), strat).sum.min_liq
+    return total
+
+
+def _pathh_value():
+    if sweep_fracs:
+        return sweep()
+    return requirement()
 
 
 def _pathh_outputs():
-    return {'sum': {'requirement': requirement()}}
+    return {'sum': {'value': value()}}
 
 
 def build_model(params=None, name='XSBA', variants=('E2', 'H'), rtol=1e-6):
@@ -110,7 +128,7 @@ def build_model(params=None, name='XSBA', variants=('E2', 'H'), rtol=1e-6):
     data = m.new_space_from_module(data_cells, name='Data', refs=common)
     path = m.new_space_from_module(path_cells, name='Path', formula=_path_point,
                                    refs={**common, 'data': data, 'solverlib': solverlib,
-                                         'rtol': rtol})
+                                         'solve_rtol': rtol})
     trial = m.new_space_from_module(trial_cells, name='Trial', formula=_trial_point,
                                     refs={**common, 'data': data, 'Path': path, 'path': None})
     trial.set_collect(over={'dummy': trial.one}, outputs=_trial_outputs)
@@ -128,21 +146,33 @@ def build_model(params=None, name='XSBA', variants=('E2', 'H'), rtol=1e-6):
         th.set_collect(over={'dummy': th.one}, outputs=_trial_outputs)
         ph = m.new_space_from_module(path_cells, name='PathH', formula=_pathh_point,
                                      refs={**common, 'data': data, 'solverlib': solverlib,
-                                           'rtol': rtol, 'TrialH': th,
-                                           'PathHandle': PathHandle})
+                                           'solve_rtol': rtol, 'TrialH': th,
+                                           'PathHandle': PathHandle, 'sweep_fracs': ()})
         del ph.solve
         ph.new_cells('one', lambda: (0,))
         ph.new_cells('handle', _pathh_handle)
         ph.new_cells('requirement', _pathh_requirement)
+        ph.new_cells('sweep', _pathh_sweep)
+        ph.new_cells('value', _pathh_value)
         ph.set_collect(over={'dummy': ph.one}, outputs=_pathh_outputs)
     return m
 
 
+SPACES = ('Data', 'Path', 'Trial', 'Trial2', 'PathH', 'TrialH')
+
+
 def tracked_space_counts(m):
-    """Retained objects: ItemSpaces and collect results per Space."""
+    """Retained objects: ItemSpaces and collect results per Space (live or exported)."""
     out = {}
-    for name, sp in m.spaces.items():
-        runner = sp._impl.collect_runner if hasattr(sp, '_impl') else None
-        out[name] = {'items': len(sp.itemspaces),
-                     'collect_results': len(runner.data) if runner is not None else None}
+    for name in SPACES:
+        sp = getattr(m, name, None)
+        if sp is None:
+            continue
+        if hasattr(sp, '_impl'):                       # live modelx
+            runner = sp._impl.collect_runner
+            out[name] = {'items': len(sp.itemspaces),
+                         'collect_results': len(runner.data) if runner is not None else None}
+        else:                                          # exported / compiled
+            out[name] = {'items': len(getattr(sp, '_mx_itemspaces', {}) or {}),
+                         'collect_results': len(getattr(sp, '_mx_collect_cache', {}) or {})}
     return out

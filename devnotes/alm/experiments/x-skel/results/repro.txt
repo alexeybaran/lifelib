@@ -1,0 +1,20 @@
+
+== 1 collect domain depending on another argument
+   -> FormulaError: Error raised during formula execution
+       NameError: name 'd' is not defined
+
+== 2 collect on a Space inside an ItemSpace
+   -> AttributeError: Attribute 'collect' is not in space <DynamicSpace R2.Run[1].Cohort>
+
+== 3 collect declaration not copied
+   -> AttributeError: Attribute 'collect' is not in space <UserSpace R3.B>
+
+== 4 releasing a dead cohort block clears its dependents
+   -> cash entries before 25, after clearing the dead block 1
+
+== 5 uncached candidate Cell
+   -> pool entries 0, selection entries 1
+
+== 7 empty collect domain
+   -> FormulaError: Error raised during formula execution
+       ValueError: the collect domain is empty

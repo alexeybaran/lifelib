@@ -96,9 +96,7 @@ def build():
     calib.new_cells('points', lambda: tuple(range(5)))
     trial = calib.new_space('Trial', bases=base, formula=lambda prem: None)
     trial.new_cells('prem_rate', lambda: prem)
-    calib.new_cells('premium_lambda',
-                    lambda: solver.root(lambda p: Trial[p].residual(), 1.0, 50.0,
-                                        xtol=1e-10).x)
+    calib.new_cells('premium_lambda', "lambda: solver.root(lambda p: Trial[p].residual(), 1.0, 50.0, xtol=1e-10).x")
     calib.set_collect(over={'idx': calib.points},
                       outputs=lambda: {'individual': {'premium': premium_lambda()}})
 
@@ -120,8 +118,7 @@ def build():
         return s
     calibc.new_cells('residual', residual_p)
     calibc.new_cells('premium_bound', lambda: solver.root(residual, 1.0, 50.0, xtol=1e-10).x)
-    calibc.new_cells('premium_lambda',
-                     lambda: solver.root(lambda p: residual(p), 1.0, 50.0, xtol=1e-10).x)
+    calibc.new_cells('premium_lambda', "lambda: solver.root(lambda p: residual(p), 1.0, 50.0, xtol=1e-10).x")
     calibc.set_collect(over={'idx': calibc.points},
                        outputs=lambda: {'individual': {'premium': premium_bound()}})
 
@@ -133,9 +130,7 @@ def build():
     book.new_cells('book_residual',
                    lambda s: Proj.collect(s).sum.pv_cf - target * Proj.collect(s).sum.pv_prem)
     book.new_cells('scale', lambda: solver.root(book_residual, 1.0, 50.0, xtol=1e-10).x)
-    book.new_cells('scale_lambda', lambda: solver.root(
-        lambda s: Proj.collect(s).sum.pv_cf - target * Proj.collect(s).sum.pv_prem,
-        1.0, 50.0, xtol=1e-10).x)
+    book.new_cells('scale_lambda', "lambda: solver.root(lambda s: Proj.collect(s).sum.pv_cf - target * Proj.collect(s).sum.pv_prem, 1.0, 50.0, xtol=1e-10).x")
     return m
 
 

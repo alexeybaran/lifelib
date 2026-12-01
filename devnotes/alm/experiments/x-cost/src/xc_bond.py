@@ -285,7 +285,7 @@ def trial_native(R: cython.double[:, ::1], V: cython.double[:, ::1], b: cython.d
         mv = row_dot(q, V, u)
         pre = (cash * (1.0 + 0.03 / 12.0) if u > 0 else 0.0) + rec - liab0 * (1.0 + 0.001 * u)
         f = 0.0
-        if pre < 0.0:
+        if pre < 0.0 and mv > 0.0:
             f = min(1.0, -pre / mv)
         scale_into(q, f, q2)
         cash = pre + f * mv

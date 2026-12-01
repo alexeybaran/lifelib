@@ -1,0 +1,132 @@
+==== s += self.bx.f_dd(1e-9 * i, 1.0)   (C line 85866)
+    __pyx_t_5 = __pyx_v_self->bx;
+    __Pyx_INCREF(__pyx_t_5);
+    __pyx_t_6 = PyFloat_FromDouble((1e-9 * __pyx_v_i)); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 2484, __pyx_L1_error)
+    __pyx_t_7 = 0;
+    {
+      PyObject *__pyx_callargs[3] = {__pyx_t_5, __pyx_t_6, __pyx_mstate_global->__pyx_float_1_0};
+      __pyx_t_4 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_f_dd, __pyx_callargs+__pyx_t_7, (3-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+      __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
+      __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+      if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 2484, __pyx_L1_error)
+    }
+    __pyx_t_6 = __Pyx_PyNumber_InPlaceAdd_object_object(__pyx_v_s, __pyx_t_4); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 2484, __pyx_L1_error)
+    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+    __Pyx_DECREF_SET(__pyx_v_s, __pyx_t_6);
+    __pyx_t_6 = 0;
+  }
+
+==== s += float(self.bx.f_dd(1e-9 * i, 1.0))   (C line 86522)
+    __pyx_t_5 = __pyx_v_self->bx;
+    __Pyx_INCREF(__pyx_t_5);
+    __pyx_t_6 = PyFloat_FromDouble((1e-9 * __pyx_v_i)); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 2529, __pyx_L1_error)
+    __pyx_t_7 = 0;
+    {
+      PyObject *__pyx_callargs[3] = {__pyx_t_5, __pyx_t_6, __pyx_mstate_global->__pyx_float_1_0};
+      __pyx_t_4 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_f_dd, __pyx_callargs+__pyx_t_7, (3-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+      __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
+      __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+      if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 2529, __pyx_L1_error)
+    }
+    __pyx_t_8 = __Pyx_PyObject_AsDouble(__pyx_t_4); if (unlikely(__PYX_CHECK_FLOAT_EXCEPTION(__pyx_t_8, ((double)((double)-1))) && PyErr_Occurred())) __PYX_ERR(0, 2529, __pyx_L1_error)
+    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+    __pyx_v_s = (__pyx_v_s + __pyx_t_8);
+  }
+
+==== s += self.bx.f_mv(x, o)   (C line 86023)
+    __pyx_t_2 = __pyx_v_self->bx;
+    __Pyx_INCREF(__pyx_t_2);
+    __pyx_t_6 = 0;
+    {
+      PyObject *__pyx_callargs[3] = {__pyx_t_2, __pyx_v_x, __pyx_v_o};
+      __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_f_mv, __pyx_callargs+__pyx_t_6, (3-__pyx_t_6) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+      __Pyx_XDECREF(__pyx_t_2); __pyx_t_2 = 0;
+      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 2494, __pyx_L1_error)
+    }
+    __pyx_t_2 = __Pyx_PyNumber_InPlaceAdd_object_object(__pyx_v_s, __pyx_t_1); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 2494, __pyx_L1_error)
+    __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+    __Pyx_DECREF_SET(__pyx_v_s, __pyx_t_2);
+    __pyx_t_2 = 0;
+  }
+
+==== s += float(r.value(1e-9 * i))   (C line 86809)
+    __pyx_t_2 = __pyx_v_r;
+    __Pyx_INCREF(__pyx_t_2);
+    __pyx_t_6 = PyFloat_FromDouble((1e-9 * __pyx_v_i)); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 2548, __pyx_L1_error)
+    __pyx_t_7 = 0;
+    {
+      PyObject *__pyx_callargs[2] = {__pyx_t_2, __pyx_t_6};
+      __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_value, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+      __Pyx_XDECREF(__pyx_t_2); __pyx_t_2 = 0;
+      __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 2548, __pyx_L1_error)
+    }
+    __pyx_t_8 = __Pyx_PyObject_AsDouble(__pyx_t_1); if (unlikely(__PYX_CHECK_FLOAT_EXCEPTION(__pyx_t_8, ((double)((double)-1))) && PyErr_Occurred())) __PYX_ERR(0, 2548, __pyx_L1_error)
+    __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+    __pyx_v_s = (__pyx_v_s + __pyx_t_8);
+  }
+
+==== s += float(r.a)   (C line 86942)
+    __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_r, __pyx_mstate_global->__pyx_n_u_a); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 2557, __pyx_L1_error)
+    __pyx_t_6 = __Pyx_PyObject_AsDouble(__pyx_t_1); if (unlikely(__PYX_CHECK_FLOAT_EXCEPTION(__pyx_t_6, ((double)((double)-1))) && PyErr_Occurred())) __PYX_ERR(0, 2557, __pyx_L1_error)
+    __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+    __pyx_v_s = (__pyx_v_s + __pyx_t_6);
+  }
+
+==== r = self.bx.make_rec(1e-9 * i, 1.0, 3)   (C line 86396)
+    __pyx_t_5 = __pyx_v_self->bx;
+    __Pyx_INCREF(__pyx_t_5);
+    __pyx_t_6 = PyFloat_FromDouble((1e-9 * __pyx_v_i)); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 2520, __pyx_L1_error)
+    __pyx_t_7 = 0;
+    {
+      PyObject *__pyx_callargs[4] = {__pyx_t_5, __pyx_t_6, __pyx_mstate_global->__pyx_float_1_0, __pyx_mstate_global->__pyx_int_3};
+      __pyx_t_4 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_make_rec, __pyx_callargs+__pyx_t_7, (4-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+      __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
+      __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+      if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 2520, __pyx_L1_error)
+    }
+    __Pyx_XDECREF_SET(__pyx_v_r, __pyx_t_4);
+    __pyx_t_4 = 0;
+
+==== self.bk.scale_into(self.qty(u - 1, b)   (C line 42422)
+  __pyx_t_4 = __pyx_v_self->bk;
+  __Pyx_INCREF(__pyx_t_4);
+  __pyx_t_5 = ((struct __pyx_vtabstruct_13xcost_nomx_cy_11_mx_classes__c_Inner *)__pyx_v_self->__pyx_vtab)->qty(__pyx_v_self, (__pyx_v_u - 1), __pyx_v_b, 0); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 698, __pyx_L1_error)
+  __pyx_t_1 = (((PyObject *)Py_TYPE(((PyObject *)__pyx_v_self))) == ((PyObject *)__pyx_mstate_global->__pyx_ptype_13xcost_nomx_cy_11_mx_classes__c_Inner));
+  if (__pyx_t_1) {
+    __pyx_t_7 = __pyx_f_13xcost_nomx_cy_11_mx_classes__mx_cache_entry_24(__pyx_v_self, __pyx_v_u, __pyx_v_b); if (unlikely(__pyx_t_7 == ((double)-1.0) && PyErr_Occurred())) __PYX_ERR(0, 698, __pyx_L1_error)
+    __pyx_t_8 = PyFloat_FromDouble(__pyx_t_7); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 698, __pyx_L1_error)
+    __pyx_t_3 = __pyx_t_8;
+    __pyx_t_8 = 0;
+  } else {
+    __pyx_t_7 = ((struct __pyx_vtabstruct_13xcost_nomx_cy_11_mx_classes__c_Inner *)__pyx_v_self->__pyx_vtab)->sale_frac(__pyx_v_self, __pyx_v_u, __pyx_v_b, 0); if (unlikely(PyErr_Occurred())) __PYX_ERR(0, 698, __pyx_L1_error)
+    __pyx_t_8 = PyFloat_FromDouble(((double)__pyx_t_7)); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 698, __pyx_L1_error)
+    __pyx_t_3 = __pyx_t_8;
+    __pyx_t_8 = 0;
+  }
+  __pyx_t_6 = 0;
+  {
+    PyObject *__pyx_callargs[4] = {__pyx_t_4, __pyx_t_5, __pyx_t_3, __pyx_v_q};
+    __pyx_t_2 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_scale_into, __pyx_callargs+__pyx_t_6, (4-__pyx_t_6) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
+    __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+    __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
+    if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 698, __pyx_L1_error)
+  }
+  __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+
+######## hand-written cimport caller (xc_caller.c, 3.14t build)
+==== s += f_dd(1e-9 \* i, 1.0) (C line 18258)
+    __pyx_t_4 = __pyx_f_11xc_boundary_f_dd((1e-9 * __pyx_v_i), 1.0, 0); if (unlikely(PyErr_Occurred())) __PYX_ERR(0, 23, __pyx_L1_error)
+    __pyx_v_s = (__pyx_v_s + __pyx_t_4);
+==== s += f_mv(x, o) (C line 18474)
+    __pyx_t_4 = __pyx_f_11xc_boundary_f_mv(__pyx_v_x, __pyx_v_o, 0); if (unlikely(PyErr_Occurred())) __PYX_ERR(0, 32, __pyx_L1_error)
+    __pyx_v_s = (__pyx_v_s + __pyx_t_4);
+==== s += r.value(1e-9 \* i) (C line 18974)
+    __pyx_t_4 = ((struct __pyx_vtabstruct_11xc_boundary_Rec *)__pyx_v_r->__pyx_vtab)->value(__pyx_v_r, (1e-9 * __pyx_v_i), 0); if (unlikely(PyErr_Occurred())) __PYX_ERR(0, 51, __pyx_L1_error)
+    __pyx_v_s = (__pyx_v_s + __pyx_t_4);
+==== s += r.a  (C line 19208)
+    __pyx_v_s = (__pyx_v_s + __pyx_v_r->a);
+  }
+static double (*__pyx_f_11xc_boundary_f_dd)(double, double, int __pyx_skip_dispatch); /*proto*/
+    void (**const __pyx_import_pointers[])(void) = {(void (**)(void))&__pyx_f_11xc_boundary_f_dd, (void (**)(void))&__pyx_f_11xc_boundary_f_mv, (void (**)(void))&__pyx_f_11xc_boundary_make_rec, (void (**)(void)) NULL};

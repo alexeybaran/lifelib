@@ -196,7 +196,8 @@ def cash_pre(u, b):
 
 def sale_frac(u, b):
     pre = cash_pre(u, b)
-    return min(1.0, -pre / mv_pre(u, b)) if pre < 0.0 else 0.0
+    mv = mv_pre(u, b)
+    return min(1.0, -pre / mv) if (pre < 0.0 and mv > 0.0) else 0.0
 
 
 def qty(u, b):

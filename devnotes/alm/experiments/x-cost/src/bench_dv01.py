@@ -17,6 +17,8 @@ ap.add_argument('--configs', required=True)
 ap.add_argument('--repeats', type=int, default=7)
 ap.add_argument('--pin', default=None, help='taskset CPU list for every run')
 ap.add_argument('--policies', type=int, default=1050)
+ap.add_argument('--quiet-load', type=float, default=None, help='wait until the 1-min load is below this')
+ap.add_argument('--max-wait', type=float, default=300.0)
 a = ap.parse_args()
 
 if not (BOOK / 'model_point_table_sec.csv').exists():
@@ -35,6 +37,10 @@ for rnd in range(a.repeats):
             cmd.append('--collect')
         if a.pin is not None:
             cmd = ['taskset', '-c', a.pin] + cmd
+        waited = 0.0
+        if a.quiet_load is not None:
+            while os.getloadavg()[0] > a.quiet_load and waited < a.max_wait:
+                time.sleep(5); waited += 5
         load0 = os.getloadavg()
         t0 = time.perf_counter()
         p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -50,10 +56,10 @@ for rnd in range(a.repeats):
         rec = {'route': route, 'workers': workers, 'round': rnd, 'seconds': r['seconds'],
                'policies': r['policies'], 'gil': r['gil'], 'dv01_total': r['dv01_total'],
                'cs01_total': r['cs01_total'], 'process_wall_s': wall,
-               'peak_rss_mb': ru.ru_maxrss / 1024, 'load_before': load0, 'load_after': os.getloadavg(),
+               'peak_rss_mb': ru.ru_maxrss / 1024, 'cpu_s': ru.ru_utime + ru.ru_stime, 'waited_s': waited, 'load_before': load0, 'load_after': os.getloadavg(),
                'dv01': r['dv01'], 'cs01': r['cs01']}
         runs.append(rec)
         print(route, workers, rnd, r['seconds'], 'gil', r['gil'], 'rss %.0f MB' % rec['peak_rss_mb'],
-              'load %.2f' % load0[0], flush=True)
+              'load %.2f' % load0[0], 'cpu %.1f' % rec['cpu_s'], 'waited %d' % waited, flush=True)
         Path(a.out).write_text(json.dumps({'python': sys.version, 'build': a.build, 'pin': a.pin,
                                            'runs': runs}, indent=1))

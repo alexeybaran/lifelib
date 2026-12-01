@@ -166,9 +166,11 @@ def trade(p, strat, q_prev, pre, v_u, u, order):
             mvh = (1.0 - c) * float(q @ v_u)
             if mvh <= 0.0:
                 return track(q), 0.0
-            f = min(1.0, -pre / mvh)
-            q *= (1.0 - f)
-            return track(q), f * mvh
+            if -pre >= mvh:                          # not enough: sell all, borrow the rest
+                q[:] = 0.0
+                return track(q), mvh
+            q *= (1.0 + pre / mvh)
+            return track(q), -pre                    # cash restored to exactly zero
         if pre > 0.0:
             col = n + u - 1
             q[col] += pre / ((1.0 + c) * v_u[col])
@@ -193,13 +195,17 @@ def trade(p, strat, q_prev, pre, v_u, u, order):
         q[i] -= units
         if q[i] < 0.0:
             q[i] = 0.0
-        return track(q), float((cum[j - 1] if j else 0.0) + units * (1.0 - c) * v_u[i])
+        if lot > 0:
+            return track(q), float((cum[j - 1] if j else 0.0) + units * (1.0 - c) * v_u[i])
+        return track(q), float(need)                 # cash restored to exactly the target
     if pre > target + p['band']:
         a = pre - target
         col = n + u - 1
         units = a / ((1.0 + c) * v_u[col])
         if lot > 0:
             units = np.floor(units / lot) * lot
+            q[col] += units
+            return track(q), -units * (1.0 + c) * v_u[col]
         q[col] += units
-        return track(q), -units * (1.0 + c) * v_u[col]
+        return track(q), -a                          # cash left at exactly the target
     return track(q), 0.0

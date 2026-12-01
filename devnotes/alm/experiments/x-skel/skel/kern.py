@@ -158,8 +158,7 @@ def _flows_after(book, a):
     return lo, k, w, starts
 
 
-@_timed('values')
-def values(book, a, df):
+def _values(book, a, df):
     """Value per unit at as-of month a on curve df (df[k] = P(a, a+k)); zeros for matured
     rows.  Work is proportional to the live rows' flows."""
     out = np.zeros(book['n'])
@@ -169,8 +168,7 @@ def values(book, a, df):
     return out
 
 
-@_timed('risk')
-def risk(book, a, df, dfs):
+def _risk(book, a, df, dfs):
     """Key-rate risk per unit [n, J]: value(shock j) - value(base), dfs[j, k] the shocked
     curves; one pass over the live flows."""
     out = np.zeros((book['n'], dfs.shape[0]))
@@ -179,6 +177,12 @@ def risk(book, a, df, dfs):
         out[lo:] = np.add.reduceat(w[None, :] * (dfs[:, k] - df[k][None, :]), starts,
                                    axis=1).T
     return out
+
+
+values = _timed('values')(_values)            # held cohorts
+risk = _timed('risk')(_risk)
+pool_values = _timed('pool_values')(_values)  # candidate pool at its decision date only
+pool_risk = _timed('pool_risk')(_risk)
 
 
 # --------------------------------------------------------------------------- strategy helpers

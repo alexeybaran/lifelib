@@ -1,0 +1,163 @@
+{
+ "meta": {
+  "cmd": "memory",
+  "runtime": "live",
+  "case": "cert_kink",
+  "strategy": 0,
+  "params": {
+   "cost": 0.002,
+   "buffer": 10000000.0,
+   "n_bonds": 5000
+  },
+  "n_bonds": 5000,
+  "n_instruments": 5600,
+  "months": 600,
+  "python": "3.13.18",
+  "load_s": 0.6038792429999376,
+  "loadavg_start": [
+   15.50732421875,
+   10.9638671875,
+   6.1787109375
+  ],
+  "argv": [
+   "memory",
+   "--runtime",
+   "live",
+   "--case",
+   "cert_kink",
+   "--n-bonds",
+   "5000",
+   "--mode",
+   "handle",
+   "--trials",
+   "5",
+   "--out",
+   "results/memory/live_5000_handle_5.json"
+  ],
+  "affinity": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "loadavg_end": [
+   15.6572265625,
+   11.146484375,
+   6.2900390625
+  ],
+  "peak_rss": 747491328
+ },
+ "result": {
+  "mode": "handle",
+  "trials_per_path": 5,
+  "rss_after_load": 51093504,
+  "per_path": [
+   {
+    "k": 0,
+    "rss": 212561920,
+    "alive": [
+     2,
+     53849600
+    ]
+   },
+   {
+    "k": 1,
+    "rss": 331128832,
+    "alive": [
+     4,
+     107699200
+    ]
+   },
+   {
+    "k": 2,
+    "rss": 390598656,
+    "alive": [
+     6,
+     161548800
+    ]
+   },
+   {
+    "k": 3,
+    "rss": 450129920,
+    "alive": [
+     8,
+     215398400
+    ]
+   },
+   {
+    "k": 4,
+    "rss": 509612032,
+    "alive": [
+     10,
+     269248000
+    ]
+   },
+   {
+    "k": 5,
+    "rss": 569069568,
+    "alive": [
+     12,
+     323097600
+    ]
+   },
+   {
+    "k": 6,
+    "rss": 628543488,
+    "alive": [
+     14,
+     376947200
+    ]
+   },
+   {
+    "k": 7,
+    "rss": 688017408,
+    "alive": [
+     16,
+     430796800
+    ]
+   },
+   {
+    "k": 8,
+    "rss": 747503616,
+    "alive": [
+     18,
+     484646400
+    ]
+   }
+  ],
+  "aborted": null,
+  "run_s": 9.7230489020003,
+  "rss_end": 747503616,
+  "peak_rss": 747491328,
+  "alive_end": [
+   18,
+   484646400
+  ],
+  "retained": {
+   "Data": {
+    "items": 0,
+    "collect_results": null
+   },
+   "Path": {
+    "items": 0,
+    "collect_results": null
+   },
+   "Trial": {
+    "items": 0,
+    "collect_results": 0
+   },
+   "Trial2": {
+    "items": 0,
+    "collect_results": 0
+   },
+   "PathH": {
+    "items": 0,
+    "collect_results": 1
+   },
+   "TrialH": {
+    "items": 0,
+    "collect_results": 45
+   }
+  }
+ }
+}

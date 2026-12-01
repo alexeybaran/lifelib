@@ -45,10 +45,10 @@ def candidates(d):
 def candidate_value(d):
     """Uncached. Value per unit of every candidate at its decision date (no receipts block)."""
     a = 12 * d
-    return kern.values(candidates(d), a, curve(a, -1))
+    return kern.pool_values(candidates(d), a, curve(a, -1))
 
 
 def candidate_risk(d):
     """Uncached. Key-rate risk per unit [m, J] of every candidate at its decision date."""
     a = 12 * d
-    return kern.risk(candidates(d), a, curve(a, -1), curves(a))
+    return kern.pool_risk(candidates(d), a, curve(a, -1), curves(a))

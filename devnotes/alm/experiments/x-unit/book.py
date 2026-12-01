@@ -165,3 +165,24 @@ def prepare(c):
 def market():
     return {'curve': make_curve(), 'knots': knots(), 'keys': keys(), 'val_time': val_times(),
             'dec_months': np.array(DEC_MONTHS, np.int64)}
+
+
+def counts(c):
+    """Workload sizes: flows in R (months 0..599), alive (instrument, date) pairs, flow-date
+    visits (remaining flows summed over alive pairs), active instruments by month."""
+    bk = prepare(c)
+    fm = bk['f_month']
+    flows_R = int(((fm >= 0) & (fm < MONTHS)).sum())
+    alive = alive_at_dates(c)
+    visits = 0
+    rp = bk['row_ptr']
+    for M in DEC_MONTHS:
+        ok = (c['issue'] <= M) & (c['issue'] + c['term'] >= M)
+        rows = np.nonzero(ok)[0]
+        k0 = np.maximum(0, -((c['issue'][rows] - M) // 6) - 1)
+        visits += int((c['term'][rows] // 6 - k0).sum())
+    act = active_by_month(c)
+    return {'n': len(c['issue']), 'nnz_prepared': int(rp[-1]), 'flows_R': flows_R,
+            'alive_pairs': int(alive.sum()), 'flow_date_visits': visits,
+            'active_min': int(act.min()), 'active_max': int(act.max()),
+            'alive_at_dates_min': int(alive.min()), 'alive_at_dates_max': int(alive.max())}

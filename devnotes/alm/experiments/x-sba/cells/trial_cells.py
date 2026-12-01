@@ -57,6 +57,18 @@ def min_liq():
     return m
 
 
+def min_dliq():
+    """Liquidation value before trades deflated to t0 at the path rate, min over months:
+    the same sign as min_liq month by month, but no compounding of borrowed cash."""
+    d = path.deflator()
+    m = liq_pre(1) * d[1]
+    for u in range(2, T + 1):
+        x = liq_pre(u) * d[u]
+        if x < m:
+            m = x
+    return m
+
+
 def min_cash():
     m = cash(1)
     for u in range(2, T + 1):

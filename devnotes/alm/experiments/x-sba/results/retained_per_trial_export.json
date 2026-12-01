@@ -1,0 +1,10 @@
+{
+ "runtime": "export",
+ "n_bonds": 500,
+ "traced_bytes": {
+  "10": 65505,
+  "200": 253970
+ },
+ "bytes_per_iterate": 991.921052631579,
+ "graph": {}
+}

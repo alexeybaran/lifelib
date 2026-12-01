@@ -1,0 +1,21 @@
+{
+ "runtime": "live",
+ "n_bonds": 500,
+ "traced_bytes": {
+  "10": 52651,
+  "200": 919823
+ },
+ "bytes_per_iterate": 4564.063157894737,
+ "graph": {
+  "10": {
+   "tracegraph_nodes": 25,
+   "tracegraph_edges": 118,
+   "refgraph_edges": 60
+  },
+  "200": {
+   "tracegraph_nodes": 215,
+   "tracegraph_edges": 2056,
+   "refgraph_edges": 1200
+  }
+ }
+}
