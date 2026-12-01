@@ -1,0 +1,68 @@
+parameters: {"catalog_instruments": 10000, "active_instruments": 5000, "flows_per_instrument": 31.5, "months": 600, "decision_dates": 50, "risk_shocks": 14, "policies": 10000, "policy_remaining_months": 468, "scenarios": 100, "workers": 4, "valuation_points": 30, "paths": 9, "trials_best": 2, "trials_worst": 40, "inner_months": 480, "w5_runoff_shrinks": 0, "inner_active_instruments": 5000, "liab_shocks_per_decision_date": 0, "proxy_fraction": 0.05, "proxy_fit_hours": 0.1, "bscr_multiplier_low": 2.6, "bscr_multiplier_high": 7.0, "budget_W1_s": 5.0, "budget_W2_ms": 25.0, "budget_W3_s": 10.0, "budget_W4_min": 15.0, "budget_W5_hours_on_workers": 24.0, "lp_seconds_per_decision": 0.0}
+W   case  what                                                                               estimate  vs budget
+W1  best  assets+portfolio, 1 thread                                                         66.84 ms  within
+W1  best  liabilities, 1 thread                                                              38.10 s   
+W1  best  peak memory GB (est.)                                                               0.31 GB   <= 1 GB
+W2  best  risk snapshot (base+14 shocks), 1 thread                                            2.09 ms  within
+W3  best  assets only (path pass 1 + 2 trials/path), 1 thread                                 1.17 s   
+W3  best  (a) full nesting, trials/path=2, BEL only, 1 thread                                33.82 s   OVER x3.4
+W3  best  (a) full nesting, BEL+BSCR x2.6, RM proxy, 1 thread                                87.94 s   
+W3  best  (a) full nesting, BEL+BSCR x2.6, RM recomputed yearly, 1 thread                    45.98 min  
+W3  best  (a) full nesting, BEL+BSCR x7.0, RM proxy, 1 thread                                 3.95 min  
+W3  best  (a) full nesting, BEL+BSCR x7.0, RM recomputed yearly, 1 thread                     2.06 h   
+W3  best  (b) liabilities reused across trials, trials/path=2, BEL only, 1 thread            17.49 s   OVER x1.7
+W3  best  (b) liabilities reused across trials, BEL+BSCR x2.6, RM proxy, 1 thread            45.49 s   
+W3  best  (b) liabilities reused across trials, BEL+BSCR x2.6, RM recomputed yearly, 1 thread     24.04 min  
+W3  best  (b) liabilities reused across trials, BEL+BSCR x7.0, RM proxy, 1 thread             2.04 min  
+W3  best  (b) liabilities reused across trials, BEL+BSCR x7.0, RM recomputed yearly, 1 thread     64.73 min  
+W3  best  peak memory GB (est.)                                                               0.23 GB   <= 1 GB
+W4  best  100 scen, 1 thread                                                                 63.62 min  
+W4  best  100 scen, 4 workers (measured scaling)                                             22.27 min  OVER x1.5
+W5  best  (a) full nesting, BEL only, 1 thread                                               28.17 h   
+W5  best  (a) full nesting, BEL only, 4 workers                                               9.86 h   within
+W5  best  (a) full nesting, BEL+BSCR x2.6, RM proxy, 4 workers                               25.64 h   OVER x1.1
+W5  best  (a) full nesting, BEL+BSCR x2.6, RM recomputed yearly, 4 workers                  548.30 h   OVER x22.8
+W5  best  (a) full nesting, BEL+BSCR x7.0, RM proxy, 4 workers                               69.04 h   OVER x2.9
+W5  best  (a) full nesting, BEL+BSCR x7.0, RM recomputed yearly, 4 workers                 1476.20 h   OVER x61.5
+W5  best  (b) liabilities reused, BEL only, 1 thread                                         14.57 h   
+W5  best  (b) liabilities reused, BEL only, 4 workers                                         5.10 h   within
+W5  best  (b) liabilities reused, BEL+BSCR x2.6, RM proxy, 4 workers                         13.26 h   within
+W5  best  (b) liabilities reused, BEL+BSCR x2.6, RM recomputed yearly, 4 workers            288.21 h   OVER x12.0
+W5  best  (b) liabilities reused, BEL+BSCR x7.0, RM proxy, 4 workers                         35.69 h   OVER x1.5
+W5  best  (b) liabilities reused, BEL+BSCR x7.0, RM recomputed yearly, 4 workers            775.94 h   OVER x32.3
+W5  best  (c) proxy fitted on 5% = 150 points, liab reused, x1.0, RM proxy, 4 workers (+fit placeholder)     21.30 min  within
+W5  best  (c) proxy fitted on 5% = 150 points, liab reused, x2.6, RM proxy, 4 workers (+fit placeholder)     45.77 min  within
+W5  best  (c) proxy fitted on 5% = 150 points, liab reused, x7.0, RM proxy, 4 workers (+fit placeholder)    113.07 min  within
+W1  worst assets+portfolio, 1 thread                                                        751.19 ms  within
+W1  worst liabilities, 1 thread                                                              46.41 s   
+W1  worst peak memory GB (est.)                                                               0.31 GB   <= 1 GB
+W2  worst risk snapshot (base+14 shocks), 1 thread                                           26.47 ms  OVER x1.1
+W3  worst assets only (path pass 1 + 40 trials/path), 1 thread                                8.53 s   
+W3  worst (a) full nesting, trials/path=40, BEL only, 1 thread                               13.40 min  OVER x80.4
+W3  worst (a) full nesting, BEL+BSCR x2.6, RM proxy, 1 thread                                34.85 min  
+W3  worst (a) full nesting, BEL+BSCR x2.6, RM recomputed yearly, 1 thread                    17.99 h   
+W3  worst (a) full nesting, BEL+BSCR x7.0, RM proxy, 1 thread                                93.82 min  
+W3  worst (a) full nesting, BEL+BSCR x7.0, RM recomputed yearly, 1 thread                    48.43 h   
+W3  worst (b) liabilities reused across trials, trials/path=40, BEL only, 1 thread           28.43 s   OVER x2.8
+W3  worst (b) liabilities reused across trials, BEL+BSCR x2.6, RM proxy, 1 thread            73.91 s   
+W3  worst (b) liabilities reused across trials, BEL+BSCR x2.6, RM recomputed yearly, 1 thread     37.30 min  
+W3  worst (b) liabilities reused across trials, BEL+BSCR x7.0, RM proxy, 1 thread             3.32 min  
+W3  worst (b) liabilities reused across trials, BEL+BSCR x7.0, RM recomputed yearly, 1 thread    100.43 min  
+W3  worst peak memory GB (est.)                                                               0.23 GB   <= 1 GB
+W4  worst 100 scen, 1 thread                                                                 78.60 min  
+W4  worst 100 scen, 4 workers (measured scaling)                                             27.52 min  OVER x1.8
+W5  worst (a) full nesting, BEL only, 1 thread                                              668.95 h   
+W5  worst (a) full nesting, BEL only, 4 workers                                             234.17 h   OVER x9.8
+W5  worst (a) full nesting, BEL+BSCR x2.6, RM proxy, 4 workers                              608.85 h   OVER x25.4
+W5  worst (a) full nesting, BEL+BSCR x2.6, RM recomputed yearly, 4 workers                12797.54 h   OVER x533.2
+W5  worst (a) full nesting, BEL+BSCR x7.0, RM proxy, 4 workers                             1639.21 h   OVER x68.3
+W5  worst (a) full nesting, BEL+BSCR x7.0, RM recomputed yearly, 4 workers                34454.92 h   OVER x1,435.6
+W5  worst (b) liabilities reused, BEL only, 1 thread                                         22.52 h   
+W5  worst (b) liabilities reused, BEL only, 4 workers                                         7.88 h   within
+W5  worst (b) liabilities reused, BEL+BSCR x2.6, RM proxy, 4 workers                         20.50 h   within
+W5  worst (b) liabilities reused, BEL+BSCR x2.6, RM recomputed yearly, 4 workers            442.08 h   OVER x18.4
+W5  worst (b) liabilities reused, BEL+BSCR x7.0, RM proxy, 4 workers                         55.18 h   OVER x2.3
+W5  worst (b) liabilities reused, BEL+BSCR x7.0, RM recomputed yearly, 4 workers           1190.21 h   OVER x49.6
+W5  worst (c) proxy fitted on 5% = 150 points, liab reused, x1.0, RM proxy, 4 workers (+fit placeholder)     29.65 min  within
+W5  worst (c) proxy fitted on 5% = 150 points, liab reused, x2.6, RM proxy, 4 workers (+fit placeholder)     67.49 min  within
+W5  worst (c) proxy fitted on 5% = 150 points, liab reused, x7.0, RM proxy, 4 workers (+fit placeholder)      2.86 h   within

@@ -1,0 +1,471 @@
+{
+ "_c_Bond.alive": {
+  "c_function": "_mx_dense_formula_0",
+  "c_lines": 65,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->issue_month": 1,
+   "__pyx_vtab)->maturity_month": 1
+  }
+ },
+ "_c_Bond.coupon_amt": {
+  "c_function": "_mx_dense_formula_1",
+  "c_lines": 24,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->coupon": 1
+  }
+ },
+ "_c_Bond.day": {
+  "c_function": "_mx_dense_formula_2",
+  "c_lines": 22,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->day": 1
+  }
+ },
+ "_c_Bond.first_flow": {
+  "c_function": "_mx_dense_formula_3",
+  "c_lines": 60,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->issue_month": 1
+  }
+ },
+ "_c_Bond.flow_amount": {
+  "c_function": "_mx_dense_formula_4",
+  "c_lines": 90,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->n_flows": 1,
+   "__pyx_vtab)->coupon_amt": 2
+  }
+ },
+ "_c_Bond.flow_month": {
+  "c_function": "_mx_dense_formula_5",
+  "c_lines": 40,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->issue_month": 1
+  }
+ },
+ "_c_Bond.flow_time": {
+  "c_function": "_mx_dense_formula_6",
+  "c_lines": 132,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->flow_month": 1,
+   "__pyx_vtab)->day": 1
+  }
+ },
+ "_c_Bond.issue_month": {
+  "c_function": "_mx_dense_formula_7",
+  "c_lines": 22,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->issue": 1
+  }
+ },
+ "_c_Bond.maturity_month": {
+  "c_function": "_mx_dense_formula_8",
+  "c_lines": 57,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->issue_month": 1,
+   "__pyx_vtab)->n_flows": 1
+  }
+ },
+ "_c_Bond.n_flows": {
+  "c_function": "_mx_dense_formula_9",
+  "c_lines": 22,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->nflows": 1
+  }
+ },
+ "_c_Bond.pv": {
+  "c_function": "_mx_dense_formula_10",
+  "c_lines": 125,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->tau": 1,
+   "__pyx_vtab)->seg": 1,
+   "__pyx_vtab)->knot": 2,
+   "__pyx_vtab)->lnp": 2,
+   "__pyx_vtab)->flow_amount": 1,
+   "__pyx_vtab)->zspread": 1,
+   "_mx_math_exp": 1
+  }
+ },
+ "_c_Bond.receipt": {
+  "c_function": "_mx_dense_formula_11",
+  "c_lines": 124,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->issue_month": 1,
+   "__pyx_vtab)->n_flows": 1,
+   "__pyx_vtab)->flow_amount": 1
+  }
+ },
+ "_c_Bond.risk": {
+  "c_function": "_mx_dense_formula_12",
+  "c_lines": 300,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->alive": 1,
+   "__pyx_vtab)->n_flows": 1,
+   "__pyx_vtab)->first_flow": 1,
+   "__pyx_vtab)->tau": 1,
+   "__pyx_vtab)->key": 3,
+   "__pyx_vtab)->pv": 1
+  }
+ },
+ "_c_Bond.risk_q": {
+  "c_function": "_mx_dense_formula_13",
+  "c_lines": 31,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->risk": 1
+  }
+ },
+ "_c_Bond.tau": {
+  "c_function": "_mx_dense_formula_14",
+  "c_lines": 46,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->flow_time": 1,
+   "__pyx_vtab)->val_time": 1
+  }
+ },
+ "_c_Bond.value": {
+  "c_function": "_mx_dense_formula_15",
+  "c_lines": 127,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->alive": 1,
+   "__pyx_vtab)->n_flows": 1,
+   "__pyx_vtab)->first_flow": 1,
+   "__pyx_vtab)->pv": 1
+  }
+ },
+ "_c_Bond.zspread": {
+  "c_function": "_mx_dense_formula_16",
+  "c_lines": 22,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->zspread": 1
+  }
+ },
+ "_c_Val.alive": {
+  "c_function": "_mx_dense_formula_17",
+  "c_lines": 65,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->issue_month": 1,
+   "__pyx_vtab)->maturity_month": 1
+  }
+ },
+ "_c_Val.coupon_amt": {
+  "c_function": "_mx_dense_formula_18",
+  "c_lines": 24,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->coupon": 1
+  }
+ },
+ "_c_Val.day": {
+  "c_function": "_mx_dense_formula_19",
+  "c_lines": 22,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->day": 1
+  }
+ },
+ "_c_Val.first_flow": {
+  "c_function": "_mx_dense_formula_20",
+  "c_lines": 60,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->issue_month": 1
+  }
+ },
+ "_c_Val.flow_amount": {
+  "c_function": "_mx_dense_formula_21",
+  "c_lines": 90,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->n_flows": 1,
+   "__pyx_vtab)->coupon_amt": 2
+  }
+ },
+ "_c_Val.flow_month": {
+  "c_function": "_mx_dense_formula_22",
+  "c_lines": 40,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->issue_month": 1
+  }
+ },
+ "_c_Val.flow_time": {
+  "c_function": "_mx_dense_formula_23",
+  "c_lines": 132,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->flow_month": 1,
+   "__pyx_vtab)->day": 1
+  }
+ },
+ "_c_Val.issue_month": {
+  "c_function": "_mx_dense_formula_24",
+  "c_lines": 22,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->issue": 1
+  }
+ },
+ "_c_Val.maturity_month": {
+  "c_function": "_mx_dense_formula_25",
+  "c_lines": 57,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->issue_month": 1,
+   "__pyx_vtab)->n_flows": 1
+  }
+ },
+ "_c_Val.n_flows": {
+  "c_function": "_mx_dense_formula_26",
+  "c_lines": 22,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->nflows": 1
+  }
+ },
+ "_c_Val.pv": {
+  "c_function": "_mx_dense_formula_27",
+  "c_lines": 125,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->tau": 1,
+   "__pyx_vtab)->seg": 1,
+   "__pyx_vtab)->knot": 2,
+   "__pyx_vtab)->lnp": 2,
+   "__pyx_vtab)->flow_amount": 1,
+   "__pyx_vtab)->zspread": 1,
+   "_mx_math_exp": 1
+  }
+ },
+ "_c_Val.risk": {
+  "c_function": "_mx_dense_formula_28",
+  "c_lines": 300,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->alive": 1,
+   "__pyx_vtab)->n_flows": 1,
+   "__pyx_vtab)->first_flow": 1,
+   "__pyx_vtab)->tau": 1,
+   "__pyx_vtab)->key": 3,
+   "__pyx_vtab)->pv": 1
+  }
+ },
+ "_c_Val.tau": {
+  "c_function": "_mx_dense_formula_29",
+  "c_lines": 46,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->flow_time": 1,
+   "__pyx_vtab)->val_time": 1
+  }
+ },
+ "_c_Val.value": {
+  "c_function": "_mx_dense_formula_30",
+  "c_lines": 127,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->alive": 1,
+   "__pyx_vtab)->n_flows": 1,
+   "__pyx_vtab)->first_flow": 1,
+   "__pyx_vtab)->pv": 1
+  }
+ },
+ "_c_Val.zspread": {
+  "c_function": "_mx_dense_formula_31",
+  "c_lines": 22,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->zspread": 1
+  }
+ },
+ "_c_Val.value_e": {
+  "c_function": "_mx_dense_formula_32",
+  "c_lines": 31,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->value": 1
+  }
+ },
+ "_c_Val.risk_e": {
+  "c_function": "_mx_dense_formula_33",
+  "c_lines": 31,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->risk": 1
+  }
+ },
+ "_c_BondRows.alive": {
+  "c_function": "_mx_dense_formula_34",
+  "c_lines": 65,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->issue_month": 1,
+   "__pyx_vtab)->maturity_month": 1
+  }
+ },
+ "_c_BondRows.coupon_amt": {
+  "c_function": "_mx_dense_formula_35",
+  "c_lines": 24,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->coupon": 1
+  }
+ },
+ "_c_BondRows.day": {
+  "c_function": "_mx_dense_formula_36",
+  "c_lines": 22,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->day": 1
+  }
+ },
+ "_c_BondRows.first_flow": {
+  "c_function": "_mx_dense_formula_37",
+  "c_lines": 60,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->issue_month": 1
+  }
+ },
+ "_c_BondRows.flow_amount": {
+  "c_function": "_mx_dense_formula_38",
+  "c_lines": 90,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->n_flows": 1,
+   "__pyx_vtab)->coupon_amt": 2
+  }
+ },
+ "_c_BondRows.flow_month": {
+  "c_function": "_mx_dense_formula_39",
+  "c_lines": 40,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->issue_month": 1
+  }
+ },
+ "_c_BondRows.flow_time": {
+  "c_function": "_mx_dense_formula_40",
+  "c_lines": 132,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->flow_month": 1,
+   "__pyx_vtab)->day": 1
+  }
+ },
+ "_c_BondRows.issue_month": {
+  "c_function": "_mx_dense_formula_41",
+  "c_lines": 22,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->issue": 1
+  }
+ },
+ "_c_BondRows.maturity_month": {
+  "c_function": "_mx_dense_formula_42",
+  "c_lines": 57,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->issue_month": 1,
+   "__pyx_vtab)->n_flows": 1
+  }
+ },
+ "_c_BondRows.n_flows": {
+  "c_function": "_mx_dense_formula_43",
+  "c_lines": 22,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->nflows": 1
+  }
+ },
+ "_c_BondRows.pv": {
+  "c_function": "_mx_dense_formula_44",
+  "c_lines": 125,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->tau": 1,
+   "__pyx_vtab)->seg": 1,
+   "__pyx_vtab)->knot": 2,
+   "__pyx_vtab)->lnp": 2,
+   "__pyx_vtab)->flow_amount": 1,
+   "__pyx_vtab)->zspread": 1,
+   "_mx_math_exp": 1
+  }
+ },
+ "_c_BondRows.receipt": {
+  "c_function": "_mx_dense_formula_45",
+  "c_lines": 124,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->issue_month": 1,
+   "__pyx_vtab)->n_flows": 1,
+   "__pyx_vtab)->flow_amount": 1
+  }
+ },
+ "_c_BondRows.risk": {
+  "c_function": "_mx_dense_formula_46",
+  "c_lines": 372,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->alive": 1,
+   "__pyx_vtab)->first_flow": 1,
+   "__pyx_vtab)->n_flows": 1,
+   "__pyx_vtab)->tau": 3,
+   "__pyx_vtab)->pv": 2,
+   "__pyx_vtab)->key": 3
+  }
+ },
+ "_c_BondRows.risk_q": {
+  "c_function": "_mx_dense_formula_47",
+  "c_lines": 31,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->risk": 1
+  }
+ },
+ "_c_BondRows.tau": {
+  "c_function": "_mx_dense_formula_48",
+  "c_lines": 46,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->flow_time": 1,
+   "__pyx_vtab)->val_time": 1
+  }
+ },
+ "_c_BondRows.value": {
+  "c_function": "_mx_dense_formula_49",
+  "c_lines": 127,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->alive": 1,
+   "__pyx_vtab)->n_flows": 1,
+   "__pyx_vtab)->first_flow": 1,
+   "__pyx_vtab)->pv": 1
+  }
+ },
+ "_c_BondRows.zspread": {
+  "c_function": "_mx_dense_formula_50",
+  "c_lines": 22,
+  "python_api_calls": {},
+  "native_calls": {
+   "__pyx_vtab)->zspread": 1
+  }
+ }
+}

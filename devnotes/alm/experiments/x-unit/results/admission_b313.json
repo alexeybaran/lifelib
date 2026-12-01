@@ -1,0 +1,3111 @@
+{
+  "model_cy._mx_classes._c_Data._f_coupon": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": null,
+    "return_type": "double",
+    "arguments": {
+      "i": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        65536
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        65536
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "i": "Data"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          65536
+        ]
+      ],
+      "entries": 65536,
+      "bytes": 786432
+    },
+    "slow_paths": [],
+    "reasons": [
+      "exported shared-Space lock retained"
+    ]
+  },
+  "model_cy._mx_classes._c_Data._f_day": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": null,
+    "return_type": "long long",
+    "arguments": {
+      "i": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        65536
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        65536
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "i": "Data"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          65536
+        ]
+      ],
+      "entries": 65536,
+      "bytes": 786432
+    },
+    "slow_paths": [],
+    "reasons": [
+      "exported shared-Space lock retained"
+    ]
+  },
+  "model_cy._mx_classes._c_Data._f_issue": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": null,
+    "return_type": "long long",
+    "arguments": {
+      "i": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        65536
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        65536
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "i": "Data"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          65536
+        ]
+      ],
+      "entries": 65536,
+      "bytes": 786432
+    },
+    "slow_paths": [],
+    "reasons": [
+      "exported shared-Space lock retained"
+    ]
+  },
+  "model_cy._mx_classes._c_Data._f_nflows": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": null,
+    "return_type": "long long",
+    "arguments": {
+      "i": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        65536
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        65536
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "i": "Data"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          65536
+        ]
+      ],
+      "entries": 65536,
+      "bytes": 786432
+    },
+    "slow_paths": [],
+    "reasons": [
+      "exported shared-Space lock retained"
+    ]
+  },
+  "model_cy._mx_classes._c_Data._f_zspread": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": null,
+    "return_type": "double",
+    "arguments": {
+      "i": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        65536
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        65536
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "i": "Data"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          65536
+        ]
+      ],
+      "entries": 65536,
+      "bytes": 786432
+    },
+    "slow_paths": [],
+    "reasons": [
+      "exported shared-Space lock retained"
+    ]
+  },
+  "model_cy._mx_classes._c_Market._f_key": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": null,
+    "return_type": "double",
+    "arguments": {
+      "j": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        31
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        31
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "j": "Market"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          31
+        ]
+      ],
+      "entries": 31,
+      "bytes": 372
+    },
+    "slow_paths": [],
+    "reasons": [
+      "exported shared-Space lock retained"
+    ]
+  },
+  "model_cy._mx_classes._c_Market._f_knot": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": null,
+    "return_type": "double",
+    "arguments": {
+      "j": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        31
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        31
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "j": "Market"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          31
+        ]
+      ],
+      "entries": 31,
+      "bytes": 372
+    },
+    "slow_paths": [],
+    "reasons": [
+      "exported shared-Space lock retained"
+    ]
+  },
+  "model_cy._mx_classes._c_Market._f_knot_month": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": null,
+    "return_type": "long long",
+    "arguments": {
+      "j": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        31
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        31
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "j": "Market"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          31
+        ]
+      ],
+      "entries": 31,
+      "bytes": 372
+    },
+    "slow_paths": [],
+    "reasons": [
+      "exported shared-Space lock retained"
+    ]
+  },
+  "model_cy._mx_classes._c_Market._f_lnp": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": null,
+    "return_type": "double",
+    "arguments": {
+      "t": "long long",
+      "j": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        600
+      ],
+      [
+        0,
+        31
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        600
+      ],
+      [
+        0,
+        31
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "t": "Market",
+      "j": "Market"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0,
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "store_reason": "dense: t [0, 600) declared x j [0, 31) declared = 18,600 entries, within max_dense_entries 65,536",
+      "window": [
+        [
+          0,
+          600
+        ],
+        [
+          0,
+          31
+        ]
+      ],
+      "entries": 18600,
+      "bytes": 223200
+    },
+    "slow_paths": [],
+    "reasons": [
+      "exported shared-Space lock retained"
+    ]
+  },
+  "model_cy._mx_classes._c_Market._f_seg": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": null,
+    "return_type": "long long",
+    "arguments": {
+      "mm": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        1000
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        1000
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "mm": "Market"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          1000
+        ]
+      ],
+      "entries": 1000,
+      "bytes": 12000
+    },
+    "slow_paths": [],
+    "reasons": [
+      "exported shared-Space lock retained"
+    ]
+  },
+  "model_cy._mx_classes._c_Market._f_val_time": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": null,
+    "return_type": "double",
+    "arguments": {
+      "d": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        50
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        50
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "d": "Market"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          50
+        ]
+      ],
+      "entries": 50,
+      "bytes": 600
+    },
+    "slow_paths": [],
+    "reasons": [
+      "exported shared-Space lock retained"
+    ]
+  },
+  "model_cy._mx_classes._c_Bond._f_alive": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_0",
+    "return_type": "bint",
+    "arguments": {
+      "d": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        50
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        50
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "d": "Bond"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          50
+        ]
+      ],
+      "entries": 50,
+      "bytes": 600
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Bond._f_coupon_amt": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_1",
+    "return_type": "double",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Bond._f_day": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_2",
+    "return_type": "long long",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Bond._f_first_flow": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_3",
+    "return_type": "long long",
+    "arguments": {
+      "d": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        50
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        50
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "d": "Bond"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          50
+        ]
+      ],
+      "entries": 50,
+      "bytes": 600
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Bond._f_flow_amount": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_4",
+    "return_type": "double",
+    "arguments": {
+      "k": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        100
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        100
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "k": "Bond"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          100
+        ]
+      ],
+      "entries": 100,
+      "bytes": 1200
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Bond._f_flow_month": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_5",
+    "return_type": "long long",
+    "arguments": {
+      "k": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        100
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        100
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "k": "Bond"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          100
+        ]
+      ],
+      "entries": 100,
+      "bytes": 1200
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Bond._f_flow_time": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_6",
+    "return_type": "double",
+    "arguments": {
+      "k": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        100
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        100
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "k": "Bond"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          100
+        ]
+      ],
+      "entries": 100,
+      "bytes": 1200
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Bond._f_issue_month": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_7",
+    "return_type": "long long",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Bond._f_maturity_month": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_8",
+    "return_type": "long long",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Bond._f_n_flows": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_9",
+    "return_type": "long long",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Bond._f_pv": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_10",
+    "return_type": "double",
+    "arguments": {
+      "d": "long long",
+      "k": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        50
+      ],
+      [
+        0,
+        100
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        50
+      ],
+      [
+        0,
+        100
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "d": "Bond",
+      "k": "Bond"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0,
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "store_reason": "dense: d [0, 50) declared x k [0, 100) declared = 5,000 entries, within max_dense_entries 65,536",
+      "window": [
+        [
+          0,
+          50
+        ],
+        [
+          0,
+          100
+        ]
+      ],
+      "entries": 5000,
+      "bytes": 60000
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Bond._f_receipt": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_11",
+    "return_type": "double",
+    "arguments": {
+      "m": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        600
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        600
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "m": "Bond"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          600
+        ]
+      ],
+      "entries": 600,
+      "bytes": 7200
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Bond._f_risk": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_12",
+    "return_type": "double",
+    "arguments": {
+      "d": "long long",
+      "j": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        50
+      ],
+      [
+        0,
+        14
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        50
+      ],
+      [
+        0,
+        14
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "d": "Bond",
+      "j": "Bond"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0,
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "store_reason": "dense: d [0, 50) declared x j [0, 14) declared = 700 entries, within max_dense_entries 65,536",
+      "window": [
+        [
+          0,
+          50
+        ],
+        [
+          0,
+          14
+        ]
+      ],
+      "entries": 700,
+      "bytes": 8400
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Bond._f_risk_q": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_13",
+    "return_type": "double",
+    "arguments": {
+      "q": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        700
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        700
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "q": "Bond"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          700
+        ]
+      ],
+      "entries": 700,
+      "bytes": 8400
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Bond._f_tau": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_14",
+    "return_type": "double",
+    "arguments": {
+      "d": "long long",
+      "k": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        50
+      ],
+      [
+        0,
+        100
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        50
+      ],
+      [
+        0,
+        100
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "d": "Bond",
+      "k": "Bond"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0,
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "store_reason": "dense: d [0, 50) declared x k [0, 100) declared = 5,000 entries, within max_dense_entries 65,536",
+      "window": [
+        [
+          0,
+          50
+        ],
+        [
+          0,
+          100
+        ]
+      ],
+      "entries": 5000,
+      "bytes": 60000
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Bond._f_value": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_15",
+    "return_type": "double",
+    "arguments": {
+      "d": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        50
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        50
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "d": "Bond"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          50
+        ]
+      ],
+      "entries": 50,
+      "bytes": 600
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Bond._f_zspread": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_16",
+    "return_type": "double",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Bond._f_collect_outputs": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_17",
+    "return_type": "object",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Val._f_alive": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_18",
+    "return_type": "bint",
+    "arguments": {
+      "d": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        50
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        50
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "d": "Val"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          50
+        ]
+      ],
+      "entries": 50,
+      "bytes": 600
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Val._f_coupon_amt": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_19",
+    "return_type": "double",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Val._f_day": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_20",
+    "return_type": "long long",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Val._f_first_flow": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_21",
+    "return_type": "long long",
+    "arguments": {
+      "d": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        50
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        50
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "d": "Val"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          50
+        ]
+      ],
+      "entries": 50,
+      "bytes": 600
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Val._f_flow_amount": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_22",
+    "return_type": "double",
+    "arguments": {
+      "k": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        100
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        100
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "k": "Val"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          100
+        ]
+      ],
+      "entries": 100,
+      "bytes": 1200
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Val._f_flow_month": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_23",
+    "return_type": "long long",
+    "arguments": {
+      "k": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        100
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        100
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "k": "Val"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          100
+        ]
+      ],
+      "entries": 100,
+      "bytes": 1200
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Val._f_flow_time": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_24",
+    "return_type": "double",
+    "arguments": {
+      "k": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        100
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        100
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "k": "Val"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          100
+        ]
+      ],
+      "entries": 100,
+      "bytes": 1200
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Val._f_issue_month": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_25",
+    "return_type": "long long",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Val._f_maturity_month": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_26",
+    "return_type": "long long",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Val._f_n_flows": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_27",
+    "return_type": "long long",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Val._f_pv": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_28",
+    "return_type": "double",
+    "arguments": {
+      "d": "long long",
+      "k": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        50
+      ],
+      [
+        0,
+        100
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        50
+      ],
+      [
+        0,
+        100
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "d": "Val",
+      "k": "Val"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0,
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "store_reason": "dense: d [0, 50) declared x k [0, 100) declared = 5,000 entries, within max_dense_entries 65,536",
+      "window": [
+        [
+          0,
+          50
+        ],
+        [
+          0,
+          100
+        ]
+      ],
+      "entries": 5000,
+      "bytes": 60000
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Val._f_receipt": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": null,
+    "return_type": "object",
+    "arguments": {
+      "m": "object"
+    },
+    "cache": "dictionary",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dictionary",
+      "hash_reason": "formula not observed by the sample"
+    },
+    "slow_paths": [
+      {
+        "kind": "hash-cache",
+        "detail": "dictionary cache",
+        "per_step": true
+      },
+      {
+        "kind": "object-return",
+        "detail": "returns a Python object on every call (boxed at the cell boundary)",
+        "per_step": true
+      }
+    ],
+    "reasons": [
+      "formula not observed by the sample"
+    ]
+  },
+  "model_cy._mx_classes._c_Val._f_risk": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_29",
+    "return_type": "double",
+    "arguments": {
+      "d": "long long",
+      "j": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        50
+      ],
+      [
+        0,
+        14
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        50
+      ],
+      [
+        0,
+        14
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "d": "Val",
+      "j": "Val"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0,
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "store_reason": "dense: d [0, 50) declared x j [0, 14) declared = 700 entries, within max_dense_entries 65,536",
+      "window": [
+        [
+          0,
+          50
+        ],
+        [
+          0,
+          14
+        ]
+      ],
+      "entries": 700,
+      "bytes": 8400
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Val._f_risk_q": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": null,
+    "return_type": "object",
+    "arguments": {
+      "q": "object"
+    },
+    "cache": "dictionary",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dictionary",
+      "hash_reason": "formula not observed by the sample"
+    },
+    "slow_paths": [
+      {
+        "kind": "hash-cache",
+        "detail": "dictionary cache",
+        "per_step": true
+      },
+      {
+        "kind": "object-return",
+        "detail": "returns a Python object on every call (boxed at the cell boundary)",
+        "per_step": true
+      }
+    ],
+    "reasons": [
+      "formula not observed by the sample"
+    ]
+  },
+  "model_cy._mx_classes._c_Val._f_tau": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_30",
+    "return_type": "double",
+    "arguments": {
+      "d": "long long",
+      "k": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        50
+      ],
+      [
+        0,
+        100
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        50
+      ],
+      [
+        0,
+        100
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "d": "Val",
+      "k": "Val"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0,
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "store_reason": "dense: d [0, 50) declared x k [0, 100) declared = 5,000 entries, within max_dense_entries 65,536",
+      "window": [
+        [
+          0,
+          50
+        ],
+        [
+          0,
+          100
+        ]
+      ],
+      "entries": 5000,
+      "bytes": 60000
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Val._f_value": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_31",
+    "return_type": "double",
+    "arguments": {
+      "d": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        50
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        50
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "d": "Val"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          50
+        ]
+      ],
+      "entries": 50,
+      "bytes": 600
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Val._f_zspread": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_32",
+    "return_type": "double",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Val._f_collect_outputs": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_33",
+    "return_type": "object",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Val._f_value_e": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_34",
+    "return_type": "double",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Val._f_risk_e": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_35",
+    "return_type": "double",
+    "arguments": {
+      "j": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        14
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        14
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "j": "Val"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          14
+        ]
+      ],
+      "entries": 14,
+      "bytes": 168
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_alive": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_36",
+    "return_type": "bint",
+    "arguments": {
+      "d": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        50
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        50
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          50
+        ]
+      ],
+      "entries": 50,
+      "bytes": 600
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_coupon_amt": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_37",
+    "return_type": "double",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_day": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_38",
+    "return_type": "long long",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_first_flow": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_39",
+    "return_type": "long long",
+    "arguments": {
+      "d": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        50
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        50
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          50
+        ]
+      ],
+      "entries": 50,
+      "bytes": 600
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_flow_amount": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_40",
+    "return_type": "double",
+    "arguments": {
+      "k": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        100
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        100
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          100
+        ]
+      ],
+      "entries": 100,
+      "bytes": 1200
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_flow_month": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_41",
+    "return_type": "long long",
+    "arguments": {
+      "k": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        100
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        100
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          100
+        ]
+      ],
+      "entries": 100,
+      "bytes": 1200
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_flow_time": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_42",
+    "return_type": "double",
+    "arguments": {
+      "k": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        100
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        100
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          100
+        ]
+      ],
+      "entries": 100,
+      "bytes": 1200
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_issue_month": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_43",
+    "return_type": "long long",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_maturity_month": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_44",
+    "return_type": "long long",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_n_flows": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_45",
+    "return_type": "long long",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_pv": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_46",
+    "return_type": "double",
+    "arguments": {
+      "d": "long long",
+      "k": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        50
+      ],
+      [
+        0,
+        100
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        50
+      ],
+      [
+        0,
+        100
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0,
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "store_reason": "dense: d [0, 50) sampled x k [0, 100) sampled = 5,000 entries, within max_dense_entries 65,536",
+      "window": [
+        [
+          0,
+          50
+        ],
+        [
+          0,
+          100
+        ]
+      ],
+      "entries": 5000,
+      "bytes": 60000
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_receipt": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_47",
+    "return_type": "double",
+    "arguments": {
+      "m": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        600
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        600
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          600
+        ]
+      ],
+      "entries": 600,
+      "bytes": 7200
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_risk": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_48",
+    "return_type": "double",
+    "arguments": {
+      "d": "long long",
+      "j": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        50
+      ],
+      [
+        0,
+        14
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        50
+      ],
+      [
+        0,
+        14
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0,
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "store_reason": "dense: d [0, 50) sampled x j [0, 14) sampled = 700 entries, within max_dense_entries 65,536",
+      "window": [
+        [
+          0,
+          50
+        ],
+        [
+          0,
+          14
+        ]
+      ],
+      "entries": 700,
+      "bytes": 8400
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_risk_q": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_49",
+    "return_type": "double",
+    "arguments": {
+      "q": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        700
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        700
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          700
+        ]
+      ],
+      "entries": 700,
+      "bytes": 8400
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_tau": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_50",
+    "return_type": "double",
+    "arguments": {
+      "d": "long long",
+      "k": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        50
+      ],
+      [
+        0,
+        100
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        50
+      ],
+      [
+        0,
+        100
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0,
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "store_reason": "dense: d [0, 50) sampled x k [0, 100) sampled = 5,000 entries, within max_dense_entries 65,536",
+      "window": [
+        [
+          0,
+          50
+        ],
+        [
+          0,
+          100
+        ]
+      ],
+      "entries": 5000,
+      "bytes": 60000
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_value": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_51",
+    "return_type": "double",
+    "arguments": {
+      "d": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        50
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        50
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          50
+        ]
+      ],
+      "entries": 50,
+      "bytes": 600
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_zspread": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_52",
+    "return_type": "double",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_collect_outputs": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_53",
+    "return_type": "object",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_k_row": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_54",
+    "return_type": "object",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_r_row": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_55",
+    "return_type": "object",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_BondRows._f_v_row": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_56",
+    "return_type": "object",
+    "arguments": {},
+    "cache": "scalar",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {},
+    "declared_sizes": {},
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "scalar"
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Book._f_outputs": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": null,
+    "return_type": "object",
+    "arguments": {
+      "part": "long long"
+    },
+    "cache": "dictionary",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {
+      "part": [
+        0,
+        4
+      ]
+    },
+    "declared_sizes": {
+      "part": "Book"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dictionary",
+      "hash_reason": "return or parameter types are not native numbers"
+    },
+    "slow_paths": [
+      {
+        "kind": "hash-cache",
+        "detail": "dictionary cache: the arguments are not all sampled C integers in a bounded range",
+        "per_step": true
+      },
+      {
+        "kind": "object-return",
+        "detail": "returns a Python object on every call (boxed at the cell boundary)",
+        "per_step": true
+      }
+    ],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "model_cy._mx_classes._c_Book._f_outputs_rows": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": null,
+    "return_type": "object",
+    "arguments": {
+      "part": "long long"
+    },
+    "cache": "dictionary",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {
+      "part": [
+        0,
+        4
+      ]
+    },
+    "declared_sizes": {
+      "part": "Book"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dictionary",
+      "hash_reason": "return or parameter types are not native numbers"
+    },
+    "slow_paths": [
+      {
+        "kind": "hash-cache",
+        "detail": "dictionary cache: the arguments are not all sampled C integers in a bounded range",
+        "per_step": true
+      },
+      {
+        "kind": "object-return",
+        "detail": "returns a Python object on every call (boxed at the cell boundary)",
+        "per_step": true
+      }
+    ],
+    "reasons": [
+      "original Cython representation"
+    ]
+  }
+}

@@ -36,6 +36,18 @@ def dv01(name, label):
             f'RSS {max(r["peak_rss_mb"] for r in rs):.0f} MB',
             f'load {min(r["load_before"][0] for r in rs):.1f}-{max(r["load_before"][0] for r in rs):.1f}',
             f'DV01 tot {rs[0]["dv01_total"]:.6f}')
+    # paired ratios: runs of one locked invocation (same 'round' block), 1 worker vs w workers
+    for route in ('collect', 'direct'):
+        for w in (2, 4):
+            pairs = []
+            ones = sorted((r['round'], r) for r in d['runs'] if 'failed' not in r and r['route'] == route and r['workers'] == 1)
+            ws = sorted((r['round'], r) for r in d['runs'] if 'failed' not in r and r['route'] == route and r['workers'] == w)
+            for (ra, a), (rb, b) in zip(ones, ws):
+                pairs.append((a['seconds'] / b['seconds'], b['load_before'][0]))
+            if pairs:
+                rat = [x for x, _ in pairs]
+                row(f'dv01 {label}', f'{route} 1->{w} per-round ratios', ' '.join(f'{x:.2f}@{l:.1f}' for x, l in pairs),
+                    f'median {statistics.median(rat):.2f} max {max(rat):.2f}')
     for route in ('collect', 'direct'):
         if (route, 1) in out:
             for w in (2, 4):
@@ -46,6 +58,18 @@ def dv01(name, label):
 
 print('# X-COST headline numbers from', D)
 dv01('dv01_ft.json', '3.14t'); dv01('dv01_313.json', '3.13')
+_runs = [(lab, r) for lab, n in (('3.14t', 'dv01_ft.json'), ('3.13', 'dv01_313.json')) if j(n)
+         for r in j(n)['runs'] if 'failed' not in r]
+if _runs:
+    ref = _runs[0][1]
+    def _rel(a, b):
+        fa = [x for row_ in a['dv01'] + a['cs01'] for x in row_]; fb = [x for row_ in b['dv01'] + b['cs01'] for x in row_]
+        return max(abs(x - y) / max(abs(y), 1e-300) for x, y in zip(fa, fb))
+    worst = {}
+    for lab, r in _runs:
+        k = (lab, r['route'], r['workers'])
+        worst[k] = max(worst.get(k, 0.0), _rel(r, ref))
+    row('dv01 parity', 'max rel diff of all 72 DV01/CS01 entries vs first run', ' '.join(f'{a}/{b}/w{c}:{v:.1e}' for (a, b, c), v in sorted(worst.items())))
 for v in ('ft', '313'):
     b = j(f'boundary_{v}.json')
     if b:

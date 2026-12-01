@@ -1,0 +1,46 @@
+# X-COST headline numbers from /home/user/lifelib/devnotes/alm/experiments/x-cost/results
+dv01 3.14t | collect w=1 | n=7 | wall s min 7.44 med 7.97 | ms/policy 7.590 | us/policy-val 194.6 | us/policy-month 0.416 | RSS 165 MB | load 1.4-2.9 | DV01 tot 129960.616141
+dv01 3.14t | collect w=2 | n=7 | wall s min 4.28 med 4.61 | ms/policy 4.390 | us/policy-val 112.6 | us/policy-month 0.241 | RSS 171 MB | load 1.4-2.8 | DV01 tot 129960.616128
+dv01 3.14t | collect w=4 | n=7 | wall s min 2.69 med 2.79 | ms/policy 2.657 | us/policy-val 68.1 | us/policy-month 0.146 | RSS 173 MB | load 1.4-2.8 | DV01 tot 129960.616135
+dv01 3.14t | direct w=1 | n=7 | wall s min 8.62 med 9.05 | ms/policy 8.619 | us/policy-val 221.0 | us/policy-month 0.472 | RSS 253 MB | load 1.5-3.1 | DV01 tot 129960.616141
+dv01 3.14t | direct w=2 | n=7 | wall s min 5.21 med 5.51 | ms/policy 5.248 | us/policy-val 134.6 | us/policy-month 0.288 | RSS 323 MB | load 1.6-2.7 | DV01 tot 129960.616141
+dv01 3.14t | direct w=4 | n=7 | wall s min 3.06 med 3.30 | ms/policy 3.143 | us/policy-val 80.6 | us/policy-month 0.172 | RSS 1014 MB | load 1.6-2.8 | DV01 tot 129960.616141
+dv01 3.14t | collect 1->2 per-round ratios | 1.66@2.3 1.86@2.8 1.73@2.4 1.68@1.4 1.80@1.6 1.85@1.4 1.63@1.5 | median 1.73 max 1.86
+dv01 3.14t | collect 1->4 per-round ratios | 2.30@2.4 2.35@2.8 1.93@2.5 2.88@1.4 3.13@1.6 3.07@1.5 2.67@1.6 | median 2.67 max 3.13
+dv01 3.14t | direct 1->2 per-round ratios | 1.83@2.1 1.59@2.7 1.61@1.7 1.53@2.1 1.63@1.6 1.60@1.6 1.68@1.7 | median 1.61 max 1.83
+dv01 3.14t | direct 1->4 per-round ratios | 1.30@2.2 1.22@2.8 2.58@1.7 2.74@2.1 2.92@1.6 2.68@1.6 2.78@1.7 | median 2.68 max 2.92
+dv01 3.14t | collect speed-up 1->2 | 1.73x
+dv01 3.14t | collect speed-up 1->4 | 2.86x
+dv01 3.14t | direct speed-up 1->2 | 1.64x
+dv01 3.14t | direct speed-up 1->4 | 2.74x
+dv01 3.13 | collect w=1 | n=7 | wall s min 7.43 med 8.08 | ms/policy 7.695 | us/policy-val 197.3 | us/policy-month 0.422 | RSS 141 MB | load 1.7-4.0 | DV01 tot 129960.616141
+dv01 3.13 | direct w=1 | n=7 | wall s min 8.52 med 8.81 | ms/policy 8.390 | us/policy-val 215.1 | us/policy-month 0.460 | RSS 201 MB | load 1.8-4.0 | DV01 tot 129960.616141
+dv01 parity | max rel diff of all 72 DV01/CS01 entries vs first run | 3.13/collect/w1:0.0e+00 3.13/direct/w1:0.0e+00 3.14t/collect/w1:0.0e+00 3.14t/collect/w2:1.3e-07 3.14t/collect/w4:1.0e-07 3.14t/direct/w1:0.0e+00 3.14t/direct/w2:0.0e+00 3.14t/direct/w4:0.0e+00
+boundary ft | cimport_caller | base=0.6/0.6 dd=7.0/2.9 mv=23.2/18.3 mv_obj=344.4/220.4 meth=3.3/3.2 attr=0.7/0.6 make=20.7/20.1 | load 6.0
+boundary ft | compiled_cell | base=0.7/0.7 dd=62.2/52.4 mv=385.0/358.1 meth=38.4/32.3 attr=39.0/31.4 make=114.9/86.4 dd_f=74.0/43.8 mv_f=364.2/323.6 meth_f=31.7/26.4 attr_f=22.8/22.4 make_f=95.8/80.3 | load 6.0
+boundary ft | exported_python | base=48.2/47.5 dd=48.4/45.2 mv=348.0/313.7 meth=50.6/49.3 attr=29.9/29.5 make=88.2/75.7 dd_f=71.2/65.9 mv_f=465.2/373.7 meth_f=75.3/52.3 attr_f=39.3/38.5 make_f=107.9/86.5 | load 6.0
+boundary ft | saved by cimport (compiled - cimport, median ns) | dd=55.1 mv=361.9 meth=35.1 attr=38.3 make=94.2 | dd_f=66.9 mv_f=341.1 meth_f=28.4 attr_f=22.2 make_f=75.1
+kernel ft | N=5000 flows=157296 | values: 1.352 ms (8.60 ns/flow, err 5.7e-16) risk: 13.621 ms (86.59 ns/flow, err 6.5e-16) values_tab: 0.203 ms (1.29 ns/flow, err 5.7e-16) risk_tab: 1.028 ms (6.54 ns/flow, err 6.5e-16)
+kernel ft | N=5000 cell_compiled | values: 1.363 ms risk: 13.432 ms values_tab: 0.189 ms risk_tab: 1.264 ms
+kernel ft | N=5000 cell_exported | values: 1.362 ms risk: 13.295 ms values_tab: 0.201 ms risk_tab: 1.284 ms
+kernel ft | N=10000 flows=314673 | values: 2.794 ms (8.88 ns/flow, err 6.5e-16) risk: 26.444 ms (84.04 ns/flow, err 8.1e-16) values_tab: 0.405 ms (1.29 ns/flow, err 6.5e-16) risk_tab: 2.084 ms (6.62 ns/flow, err 8.1e-16)
+kernel ft | N=10000 cell_compiled | values: 2.666 ms risk: 26.049 ms values_tab: 0.422 ms risk_tab: 2.556 ms
+kernel ft | N=10000 cell_exported | values: 2.757 ms risk: 26.208 ms values_tab: 0.463 ms risk_tab: 2.651 ms
+collect ft | compiled | us/item 1:5.490 10:1.009 100:0.495 1000:0.427 10000:0.434 100000:0.381 | fit fixed 5.29 us + 0.418 us/item | individual fit 4.61 + 0.387 | trial 1-elem 4.96 us/call
+collect ft | exported | us/item 1:10.308 10:4.900 100:4.289 1000:4.041 10000:4.094 100000:4.303 | fit fixed 6.18 us + 4.176 us/item | individual fit 9.52 + 5.105 | trial 1-elem 6.59 us/call
+inner ft | N=1000 months=600 | native: 1.43 us/month (0.86 ms/trial) native_alloc: 2.04 us/month (1.22 ms/trial) compiled: 7.79 us/month (4.68 ms/trial) exported: 8.92 us/month (5.35 ms/trial) | value_matrix 0.025 s (6.18 ns/flow) | parity 0.0e+00 | load 2.9
+inner ft | N=5000 months=600 | native: 7.49 us/month (4.49 ms/trial) native_alloc: 22.96 us/month (13.78 ms/trial) compiled: 32.48 us/month (19.49 ms/trial) exported: 25.73 us/month (15.44 ms/trial) | value_matrix 0.127 s (6.33 ns/flow) | parity 0.0e+00 | load 2.1
+boundary 313 | cimport_caller | base=0.6/0.6 dd=3.2/3.1 mv=9.9/9.8 mv_obj=204.0/202.3 meth=3.0/2.9 attr=0.6/0.6 make=14.1/13.9 | load 2.3
+boundary 313 | compiled_cell | base=0.6/0.6 dd=37.7/37.1 mv=280.3/259.4 meth=29.0/28.6 attr=18.5/18.3 make=60.0/50.5 dd_f=28.0/27.5 mv_f=257.1/233.4 meth_f=23.2/19.0 attr_f=11.1/10.6 make_f=52.3/47.4 | load 2.3
+boundary 313 | exported_python | base=38.3/36.4 dd=45.0/40.9 mv=243.4/229.8 meth=46.8/45.2 attr=27.6/25.2 make=78.7/77.4 dd_f=48.5/46.4 mv_f=299.3/273.7 meth_f=53.5/51.2 attr_f=34.3/33.3 make_f=90.1/87.3 | load 2.3
+boundary 313 | saved by cimport (compiled - cimport, median ns) | dd=34.5 mv=270.4 meth=26.0 attr=17.8 make=45.9 | dd_f=24.9 mv_f=247.2 meth_f=20.3 attr_f=10.5 make_f=38.2
+kernel 313 | N=5000 flows=157296 | values: 1.783 ms (11.34 ns/flow, err 5.7e-16) risk: 13.495 ms (85.79 ns/flow, err 6.5e-16) values_tab: 0.251 ms (1.59 ns/flow, err 5.7e-16) risk_tab: 1.361 ms (8.65 ns/flow, err 6.5e-16)
+kernel 313 | N=5000 cell_compiled | values: 1.977 ms risk: 13.377 ms values_tab: 0.197 ms risk_tab: 1.266 ms
+kernel 313 | N=5000 cell_exported | values: 1.367 ms risk: 13.176 ms values_tab: 0.179 ms risk_tab: 1.255 ms
+kernel 313 | N=10000 flows=314673 | values: 2.692 ms (8.56 ns/flow, err 6.5e-16) risk: 25.732 ms (81.78 ns/flow, err 8.1e-16) values_tab: 0.404 ms (1.28 ns/flow, err 6.5e-16) risk_tab: 2.147 ms (6.82 ns/flow, err 8.1e-16)
+kernel 313 | N=10000 cell_compiled | values: 2.765 ms risk: 26.174 ms values_tab: 0.430 ms risk_tab: 2.607 ms
+kernel 313 | N=10000 cell_exported | values: 2.724 ms risk: 26.284 ms values_tab: 0.424 ms risk_tab: 2.589 ms
+collect 313 | compiled | us/item 1:7.840 10:0.884 100:0.339 1000:0.306 10000:0.457 100000:0.263 | fit fixed 6.74 us + 0.296 us/item | individual fit 4.26 + 0.279 | trial 1-elem 5.56 us/call
+collect 313 | exported | us/item 1:9.519 10:4.763 100:4.079 1000:3.850 10000:4.084 100000:4.023 | fit fixed 5.57 us + 4.019 us/item | individual fit 7.05 + 5.200 | trial 1-elem 7.95 us/call
+inner 313 | N=1000 months=600 | native: 1.64 us/month (0.99 ms/trial) compiled: 8.55 us/month (5.13 ms/trial) exported: 9.56 us/month (5.74 ms/trial) | value_matrix 0.029 s (7.30 ns/flow) | parity 0.0e+00 | load 3.8
+inner 313 | N=5000 months=600 | native: 7.43 us/month (4.46 ms/trial) compiled: 30.91 us/month (18.55 ms/trial) exported: 20.68 us/month (12.41 ms/trial) | value_matrix 0.129 s (6.41 ns/flow) | parity 0.0e+00 | load 3.1

@@ -1,0 +1,496 @@
+{
+ "params": {
+  "catalog_instruments": 10000,
+  "active_instruments": 5000,
+  "flows_per_instrument": 31.5,
+  "months": 600,
+  "decision_dates": 50,
+  "risk_shocks": 14,
+  "policies": 10000,
+  "policy_remaining_months": 468,
+  "scenarios": 100,
+  "workers": 4,
+  "valuation_points": 30,
+  "paths": 9,
+  "trials_best": 2,
+  "trials_worst": 40,
+  "inner_months": 480,
+  "w5_runoff_shrinks": 1,
+  "inner_active_instruments": 5000,
+  "liab_shocks_per_decision_date": 0,
+  "proxy_fraction": 0.05,
+  "proxy_fit_hours": 0.1,
+  "bscr_multiplier_low": 2.6,
+  "bscr_multiplier_high": 7.0,
+  "budget_W1_s": 5.0,
+  "budget_W2_ms": 25.0,
+  "budget_W3_s": 10.0,
+  "budget_W4_min": 15.0,
+  "budget_W5_hours_on_workers": 24.0,
+  "lp_seconds_per_decision": 0.0
+ },
+ "rows": [
+  [
+   "W1",
+   "best",
+   "assets+portfolio, 1 thread",
+   0.06683896964066399,
+   5.0
+  ],
+  [
+   "W1",
+   "best",
+   "liabilities, 1 thread",
+   38.1025641025641,
+   null
+  ],
+  [
+   "W1",
+   "best",
+   "peak memory GB (est.)",
+   0.3065297603607178,
+   1.0
+  ],
+  [
+   "W2",
+   "best",
+   "risk snapshot (base+14 shocks), 1 thread",
+   0.0020862727506906556,
+   0.025
+  ],
+  [
+   "W3",
+   "best",
+   "assets only (path pass 1 + 2 trials/path), 1 thread",
+   1.1651631313858295,
+   null
+  ],
+  [
+   "W3",
+   "best",
+   "(a) full nesting, trials/path=2, BEL only, 1 thread",
+   33.82450379072648,
+   10.0
+  ],
+  [
+   "W3",
+   "best",
+   "(a) full nesting, BEL+BSCR x2.6, RM proxy, 1 thread",
+   87.94370985588886,
+   null
+  ],
+  [
+   "W3",
+   "best",
+   "(a) full nesting, BEL+BSCR x2.6, RM recomputed yearly, 1 thread",
+   2758.80116581689,
+   null
+  ],
+  [
+   "W3",
+   "best",
+   "(a) full nesting, BEL+BSCR x7.0, RM proxy, 1 thread",
+   236.77152653508537,
+   null
+  ],
+  [
+   "W3",
+   "best",
+   "(a) full nesting, BEL+BSCR x7.0, RM recomputed yearly, 1 thread",
+   7427.541600276241,
+   null
+  ],
+  [
+   "W3",
+   "best",
+   "(b) liabilities reused across trials, trials/path=2, BEL only, 1 thread",
+   17.494833461056157,
+   10.0
+  ],
+  [
+   "W3",
+   "best",
+   "(b) liabilities reused across trials, BEL+BSCR x2.6, RM proxy, 1 thread",
+   45.48656699874601,
+   null
+  ],
+  [
+   "W3",
+   "best",
+   "(b) liabilities reused across trials, BEL+BSCR x2.6, RM recomputed yearly, 1 thread",
+   1442.6297372454612,
+   null
+  ],
+  [
+   "W3",
+   "best",
+   "(b) liabilities reused across trials, BEL+BSCR x7.0, RM proxy, 1 thread",
+   122.4638342273931,
+   null
+  ],
+  [
+   "W3",
+   "best",
+   "(b) liabilities reused across trials, BEL+BSCR x7.0, RM recomputed yearly, 1 thread",
+   3884.00313873778,
+   null
+  ],
+  [
+   "W3",
+   "best",
+   "peak memory GB (est.)",
+   0.22829866409301758,
+   1.0
+  ],
+  [
+   "W4",
+   "best",
+   "100 scen, 1 thread",
+   3816.9403072204764,
+   null
+  ],
+  [
+   "W4",
+   "best",
+   "100 scen, 4 workers (measured scaling)",
+   1336.1685642591128,
+   900.0
+  ],
+  [
+   "W5",
+   "best",
+   "(a) full nesting, BEL only, 1 thread",
+   67207.8610120346,
+   null
+  ],
+  [
+   "W5",
+   "best",
+   "(a) full nesting, BEL only, 4 workers",
+   23526.96765665954,
+   86400.0
+  ],
+  [
+   "W5",
+   "best",
+   "(a) full nesting, BEL+BSCR x2.6, RM proxy, 4 workers",
+   61170.1159073148,
+   86400.0
+  ],
+  [
+   "W5",
+   "best",
+   "(a) full nesting, BEL+BSCR x2.6, RM recomputed yearly, 4 workers",
+   914916.8495832024,
+   86400.0
+  ],
+  [
+   "W5",
+   "best",
+   "(a) full nesting, BEL+BSCR x7.0, RM proxy, 4 workers",
+   164688.77359661678,
+   86400.0
+  ],
+  [
+   "W5",
+   "best",
+   "(a) full nesting, BEL+BSCR x7.0, RM recomputed yearly, 4 workers",
+   2463237.6719547757,
+   86400.0
+  ],
+  [
+   "W5",
+   "best",
+   "(b) liabilities reused, BEL only, 1 thread",
+   35218.45554570607,
+   null
+  ],
+  [
+   "W5",
+   "best",
+   "(b) liabilities reused, BEL only, 4 workers",
+   12328.668879864485,
+   86400.0
+  ],
+  [
+   "W5",
+   "best",
+   "(b) liabilities reused, BEL+BSCR x2.6, RM proxy, 4 workers",
+   32054.53908764766,
+   86400.0
+  ],
+  [
+   "W5",
+   "best",
+   "(b) liabilities reused, BEL+BSCR x2.6, RM recomputed yearly, 4 workers",
+   485843.18543054187,
+   86400.0
+  ],
+  [
+   "W5",
+   "best",
+   "(b) liabilities reused, BEL+BSCR x7.0, RM proxy, 4 workers",
+   86300.68215905139,
+   86400.0
+  ],
+  [
+   "W5",
+   "best",
+   "(b) liabilities reused, BEL+BSCR x7.0, RM recomputed yearly, 4 workers",
+   1308039.3453899203,
+   86400.0
+  ],
+  [
+   "W5",
+   "best",
+   "(c) proxy fitted on 5% = 150 points, liab reused, x1.0, RM proxy, 4 workers (+fit placeholder)",
+   976.4334439932242,
+   86400.0
+  ],
+  [
+   "W5",
+   "best",
+   "(c) proxy fitted on 5% = 150 points, liab reused, x2.6, RM proxy, 4 workers (+fit placeholder)",
+   1962.726954382383,
+   86400.0
+  ],
+  [
+   "W5",
+   "best",
+   "(c) proxy fitted on 5% = 150 points, liab reused, x7.0, RM proxy, 4 workers (+fit placeholder)",
+   4675.03410795257,
+   86400.0
+  ],
+  [
+   "W1",
+   "worst",
+   "assets+portfolio, 1 thread",
+   0.7511912516286006,
+   5.0
+  ],
+  [
+   "W1",
+   "worst",
+   "liabilities, 1 thread",
+   46.4102564102564,
+   null
+  ],
+  [
+   "W1",
+   "worst",
+   "peak memory GB (est.)",
+   0.3065297603607178,
+   1.0
+  ],
+  [
+   "W2",
+   "worst",
+   "risk snapshot (base+14 shocks), 1 thread",
+   0.026471236664197366,
+   0.025
+  ],
+  [
+   "W3",
+   "worst",
+   "assets only (path pass 1 + 40 trials/path), 1 thread",
+   8.53491639545162,
+   null
+  ],
+  [
+   "W3",
+   "worst",
+   "(a) full nesting, trials/path=40, BEL only, 1 thread",
+   804.1393119998471,
+   10.0
+  ],
+  [
+   "W3",
+   "worst",
+   "(a) full nesting, BEL+BSCR x2.6, RM proxy, 1 thread",
+   2090.7622111996025,
+   null
+  ],
+  [
+   "W3",
+   "worst",
+   "(a) full nesting, BEL+BSCR x2.6, RM recomputed yearly, 1 thread",
+   64760.63526646535,
+   null
+  ],
+  [
+   "W3",
+   "worst",
+   "(a) full nesting, BEL+BSCR x7.0, RM proxy, 1 thread",
+   5628.975183998929,
+   null
+  ],
+  [
+   "W3",
+   "worst",
+   "(a) full nesting, BEL+BSCR x7.0, RM recomputed yearly, 1 thread",
+   174355.55648663748,
+   null
+  ],
+  [
+   "W3",
+   "worst",
+   "(b) liabilities reused across trials, trials/path=40, BEL only, 1 thread",
+   28.42502628556151,
+   10.0
+  ],
+  [
+   "W3",
+   "worst",
+   "(b) liabilities reused across trials, BEL+BSCR x2.6, RM proxy, 1 thread",
+   73.90506834245993,
+   null
+  ],
+  [
+   "W3",
+   "worst",
+   "(b) liabilities reused across trials, BEL+BSCR x2.6, RM recomputed yearly, 1 thread",
+   2238.0638378939325,
+   null
+  ],
+  [
+   "W3",
+   "worst",
+   "(b) liabilities reused across trials, BEL+BSCR x7.0, RM proxy, 1 thread",
+   198.9751839989306,
+   null
+  ],
+  [
+   "W3",
+   "worst",
+   "(b) liabilities reused across trials, BEL+BSCR x7.0, RM recomputed yearly, 1 thread",
+   6025.55648663751,
+   null
+  ],
+  [
+   "W3",
+   "worst",
+   "peak memory GB (est.)",
+   0.22829866409301758,
+   1.0
+  ],
+  [
+   "W4",
+   "worst",
+   "100 scen, 1 thread",
+   4716.1447661884995,
+   null
+  ],
+  [
+   "W4",
+   "worst",
+   "100 scen, 4 workers (measured scaling)",
+   1650.9465367209427,
+   900.0
+  ],
+  [
+   "W5",
+   "worst",
+   "(a) full nesting, BEL only, 1 thread",
+   1573656.7685273022,
+   null
+  ],
+  [
+   "W5",
+   "worst",
+   "(a) full nesting, BEL only, 4 workers",
+   550878.5927466968,
+   86400.0
+  ],
+  [
+   "W5",
+   "worst",
+   "(a) full nesting, BEL+BSCR x2.6, RM proxy, 4 workers",
+   1432284.3411414116,
+   86400.0
+  ],
+  [
+   "W5",
+   "worst",
+   "(a) full nesting, BEL+BSCR x2.6, RM recomputed yearly, 4 workers",
+   21126161.0168516,
+   86400.0
+  ],
+  [
+   "W5",
+   "worst",
+   "(a) full nesting, BEL+BSCR x7.0, RM proxy, 4 workers",
+   3856150.149226877,
+   86400.0
+  ],
+  [
+   "W5",
+   "worst",
+   "(a) full nesting, BEL+BSCR x7.0, RM recomputed yearly, 4 workers",
+   56878125.81460047,
+   86400.0
+  ],
+  [
+   "W5",
+   "worst",
+   "(b) liabilities reused, BEL only, 1 thread",
+   54052.372922906674,
+   null
+  ],
+  [
+   "W5",
+   "worst",
+   "(b) liabilities reused, BEL only, 4 workers",
+   18921.72151253571,
+   86400.0
+  ],
+  [
+   "W5",
+   "worst",
+   "(b) liabilities reused, BEL+BSCR x2.6, RM proxy, 4 workers",
+   49196.47593259285,
+   86400.0
+  ],
+  [
+   "W5",
+   "worst",
+   "(b) liabilities reused, BEL+BSCR x2.6, RM recomputed yearly, 4 workers",
+   743718.249330543,
+   86400.0
+  ],
+  [
+   "W5",
+   "worst",
+   "(b) liabilities reused, BEL+BSCR x7.0, RM proxy, 4 workers",
+   132452.05058774998,
+   86400.0
+  ],
+  [
+   "W5",
+   "worst",
+   "(b) liabilities reused, BEL+BSCR x7.0, RM recomputed yearly, 4 workers",
+   2002318.3635822313,
+   86400.0
+  ],
+  [
+   "W5",
+   "worst",
+   "(c) proxy fitted on 5% = 150 points, liab reused, x1.0, RM proxy, 4 workers (+fit placeholder)",
+   1306.0860756267857,
+   86400.0
+  ],
+  [
+   "W5",
+   "worst",
+   "(c) proxy fitted on 5% = 150 points, liab reused, x2.6, RM proxy, 4 workers (+fit placeholder)",
+   2819.823796629643,
+   86400.0
+  ],
+  [
+   "W5",
+   "worst",
+   "(c) proxy fitted on 5% = 150 points, liab reused, x7.0, RM proxy, 4 workers (+fit placeholder)",
+   6982.6025293875,
+   86400.0
+  ]
+ ]
+}

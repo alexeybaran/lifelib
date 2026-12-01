@@ -1,0 +1,9 @@
+INFO:modelx_cython.usage:return type of model_cy._mx_classes._c_Arr._f_flow_k falls back to object: model_cy._mx_classes:193 used as Comparison; model_cy._mx_classes:199 used as BinaryOperation
+INFO:modelx_cython.usage:return type of model_cy._mx_classes._c_Arr._f_flow_pos falls back to object: model_cy._mx_classes:175 used as Assign; model_cy._mx_classes:188 used as Assign; model_cy._mx_classes:198 used as Assign
+INFO:modelx_cython.usage:return type of model_cy._mx_classes._c_Arr._f_flow_pv falls back to object: model_cy._mx_classes:232 used as BinaryOperation; model_cy._mx_classes:239 used as Arg
+INFO:modelx_cython.usage:return type of model_cy._mx_classes._c_Arr._f_flow_tau falls back to object: model_cy._mx_classes:189 used as Assign; model_cy._mx_classes:227 used as Assign
+INFO:modelx_cython.usage:return type of model_cy._mx_classes._c_Arr._f_live falls back to object: model_cy._mx_classes:170 used as Assign; model_cy._mx_classes:180 used as Assign; model_cy._mx_classes:187 used as Assign
+INFO:modelx_cython.usage:return type of model_cy._mx_classes._c_Arr._f_maturity falls back to object: model_cy._mx_classes:207 used as Comparison
+INFO:modelx_cython.usage:return type of model_cy._mx_classes._c_Arr._f_receipts falls back to object: model_cy._mx_classes:129 used as Assign
+INFO:modelx_cython.usage:return type of model_cy._mx_classes._c_Arr._f_risk falls back to object: model_cy._mx_classes:122 used as Assign; model_cy._mx_classes:244 used as ListComp
+INFO:modelx_cython.usage:return type of model_cy._mx_classes._c_Arr._f_value falls back to object: model_cy._mx_classes:136 used as Assign; model_cy._mx_classes:244 used as Element
