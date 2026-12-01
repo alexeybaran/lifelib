@@ -92,7 +92,7 @@ point (W3), because the pilot needs it.
 | C4 | Scope lifetimes | collect + clears; scopes on items; fold; process per scenario | X-SBA, X-SKEL | M0 |
 | C5 | Recursion state | retain and release with scope; checkpoints; window | X-SKEL | M0 |
 | C6 | Loans | scalar via collect; vector Cells | X-ABS | M5 |
-| C7 | Evolving universe | per-path catalog with candidates; append; reinvestment buckets | X-SKEL, X-OPT | M1/M4 |
+| C7 | Evolving universe — **required by the owner**: instruments are created over time and mature. The choice is only how | run-time cohorts per creation date; pre-enumerated candidates where terms are path-determined; reinvestment buckets | X-SKEL (cohorts created at run time, dead-row cost), X-OPT | M1/M4 |
 | C8 | Rebalancing | LP on units; QP; rules | X-OPT | M4 |
 | C9 | Derivatives | legs + packages; dedicated books | X-DERIV | M3 |
 | C10 | Collateral | cash VM per netting set; none | X-DERIV | M4 |

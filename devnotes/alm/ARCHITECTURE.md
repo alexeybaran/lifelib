@@ -258,12 +258,50 @@ kernels; a `package` id ties legs (and the hedged asset) into one tradable unit.
 
 ```python
 # Space Assets[s]
-def catalog():           return assetlib.build_catalog(Data.contracts(), candidates())
-def candidates():        # instruments issuable at each decision date on path s, priced at par there
-def unit_receipts():     # R[i, month]   -> ndarray, built once per path
-def unit_value(d):       # V[:, d]       -> ndarray at decision date index d (or any month asked for)
-def unit_risk(d):        # K[:, d, :]    -> ndarray at decision date index d
+def cohort(d):           # instruments created at date d (see 4.2a); d = 0 is the opening book
+def unit_receipts(d):    # R block of cohort d -> ndarray, built once when the cohort is created
+def unit_value(d, e):    # V of cohort d at date e
+def unit_risk(d, e):     # K of cohort d at date e
 ```
+
+### 4.2a Evolving instrument universe (a requirement, not an option)
+
+New instruments are created over time and old ones mature. The universe is therefore an
+**append-only sequence of cohorts**, one per creation date, and never a fixed table:
+
+```python
+# Space Assets[s]
+def cohort(d):
+    """Instruments created at decision date d: an immutable prepared book.
+    d = 0 is the opening book. Terms are fixed at creation and never change afterwards."""
+    if d == 0:
+        return assetlib.prepare(Data.opening_contracts())
+    return assetlib.prepare(new_contracts(d))        # terms from the market at d (par coupon,
+                                                     # spread, tenor, currency) and, if the
+                                                     # strategy chooses them, from its decision at d
+
+def cohort_receipts(d):      # R block of cohort d: [rows of d, months from issue to last maturity]
+def cohort_value(d, e):      # V block: value per unit of cohort d at date e >= d
+def cohort_risk(d, e):       # K block
+def live_cohorts(t):         # cohorts with any instrument unmatured at t; matured cohorts drop out
+```
+
+* **Ids are stable**: `(cohort, row)`. Matured rows stop contributing; a cohort whose rows have
+  all matured is dropped from `live_cohorts` and its blocks can be released.
+* **Portfolio state is per cohort**: `qty(t)` is a mapping cohort -> units vector over that
+  cohort's rows (or one vector with a cohort offset index); `trades(t)` may address rows of the
+  cohort created at `t`. There is no circularity: cohort `d` depends on the market at `d` and on
+  the strategy's decision at `d`, which depends on the state at `d - 1`.
+* **Two kinds of creation**, with different sharing:
+  * *Path-determined* cohorts (terms depend only on the market on the path: "a par bond of each
+    listed tenor at every decision date") are quantity-independent, so they are shared by every
+    funding trial on that path and can be prepared ahead.
+  * *Decision-determined* cohorts (the strategy chooses which instruments to create, e.g. a
+    bespoke hedge or a tenor picked by the optimiser) belong to the run that made the decision.
+* Derivative overlays, new loans entering an ABS pool and reinvestment purchases are all cohort
+  creations; none needs a pre-enumerated catalog.
+* Cost to watch: work must scale with **live** rows, not with everything ever created; the
+  experiments report active counts by month and the cost of dead rows (X-UNIT, X-SKEL).
 
 ### 4.3 Loans and ABS
 
@@ -416,7 +454,7 @@ objects built by live code. Packaging (C12) is therefore a wheel with a pure-Pyt
 | C4 | Scope lifetimes | measure plain collect + explicit clears first | scopes on items; fold; process per scenario |
 | C5 | Recursion state | retain in run, release with scope | checkpoints; window eviction |
 | C6 | Loans | scalar per loan via collect | vector Cells; by pool size |
-| C7 | Evolving universe | per-path catalog including candidates | run-time append; generic reinvestment buckets |
+| C7 | Evolving universe (required: instruments are created over time and mature) | append-only cohorts created at run time, per creation date | pre-enumerated per-path candidates (only for path-determined terms); generic reinvestment buckets |
 | C8 | Rebalancing | LP on tradable units (outer), rules (inner) | QP; rules only |
 | C9 | Derivatives | legs + packages | dedicated swap/FX books |
 | C10 | Collateral | cash VM per netting set at step | none |
