@@ -1,0 +1,2 @@
+{"market": 6.843, "liab_actual": 0.961, "liab_val": 171.675, "opening": 0.011, "recursion": 0.614, "wall": 180.105, "rec_ue_kernels": 0.438, "rec_strategy_kernels": 0.073, "rec_cell_layer": 0.102}
+identities {'cash': 3.57235277404732e-17, 'units': 0.0, 'value': 2.5579853650661616e-16, 'parts': 4.086987107088899e-16} replay True peak MB 462 closing mv 285772.12196775485
