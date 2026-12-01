@@ -189,3 +189,13 @@ W5 method (C17). Second chain: scenario data model -> legs and packages -> colla
 | Future EBS infeasible | proxy track from wave 2; W3 fast at one point for the pilot |
 | Shared 4-core machine distorts timings | protocol; orchestrator re-runs headline numbers alone |
 | Retention needs a new modelx invariant | prefer scope release over eviction; decide from measured RSS |
+
+## 8. Upstream asset library (added 2026-12-01)
+
+fumitoh has started `lifelib-dev/lifelib-assets` (`BondPortfolio`: fixed-rate and zero-coupon
+bonds, QuantLib-faithful conventions, every formula a Cell, bit-exact against a pure-Python
+QuantLib port; its own figure is ~21 µs per bond valuation compiled) with a companion
+modelx-cython branch, and `lifelib-dev/lifelib-economic` for scenarios. **X-UPSTREAM** measures
+it on this machine, compares it like for like with a batch kernel on its own prepared cash
+flows, checks it against our use cases, and recommends where to align and where to deviate.
+Decision record `D-UPSTREAM` is due with M0; the default is to align unless evidence says otherwise.

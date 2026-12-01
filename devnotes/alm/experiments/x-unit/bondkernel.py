@@ -10,8 +10,6 @@ if cython.compiled:
 else:
     from math import exp, expm1
 
-NKEY = 12
-BP = 1e-4
 
 
 @cython.boundscheck(False)
@@ -67,6 +65,8 @@ def value_risk(row_ptr: cython.longlong[::1], f_month: cython.int[::1], f_time: 
     nseg: cython.Py_ssize_t = x.shape[0] - 2
     acc = cython.declare(cython.double[14])
     visited: cython.Py_ssize_t = 0
+    BP: cython.double = 1e-4          # typed locals: module globals would be Python objects
+    NKEY: cython.Py_ssize_t = 12
     for d in range(d0, d1):
         M = dec_month[d]
         T = val_time[d]
