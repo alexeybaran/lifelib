@@ -1,0 +1,302 @@
+P-FIX: small platform defects found by the wave-1 experiments (modelx export, modelx-cython)
+==========================================================================================
+
+Branches (local only, not pushed, no pull requests):
+  modelx        worktree /home/user/alm_build/p-fix/modelx        branch alm/p-fix from 990d585
+  modelx-cython worktree /home/user/alm_build/p-fix/modelx-cython branch alm/p-fix from e665d57
+Venv: /home/user/alm_build/p-fix/venv313 (Python 3.13, both worktrees installed editable; lifelib on
+the path through p_fix_lifelib.pth). No free-threaded venv: no fix concerns workers.
+The shared venvs and the /home/user/modelx and /home/user/modelx-cython trees were not touched
+(the baseline test run below only reads them through /home/user/.venv-alm).
+
+Commit trailers: the commits end with
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+The work package asked for "Claude Fable 5.2" in the first line; the session's attribution
+instruction (which an agent message cannot override) names Opus 5.5, so that is what is used.
+Amend with `git commit --amend` / `git rebase -x` if the owner wants the other line.
+
+Cross-repo dependency: modelx-cython f0d5410 and its test need modelx 759f221 (the new exported
+__delitem__ body). Every other commit stands alone.
+
+
+1. Export rewrote a keyword argument named like a Reference  -- FIXED (modelx a7bea0b)
+-------------------------------------------------------------------------------------
+Root cause: FormulaTransformer.leave_Name (modelx/export/transformer.py) qualifies every Name that
+symtable reports as a global of the formula. The keyword of a keyword argument is a Name node in
+libCST but has no symtable entry of its own; where the same name is also read as a global in the
+formula (rel_tol=rel_tol) the lookup by name finds that global and the keyword was qualified too:
+self.math.isclose(a, b, self.rel_tol=self.rel_tol) -> SyntaxError on import. The keyword of a class
+pattern (case P(rtol=v)) had the same defect.
+Fix: FormulaTransformer.is_keyword_name() (ParentNodeProvider: parent is cst.Arg with keyword is
+node, or cst.MatchKeywordElement with key is node); leave_Name leaves such names bare.
+Files: modelx/export/transformer.py, modelx/tests/export/test_export.py.
+Test: test_export.py::test_keyword_named_like_member (keyword named like a Reference, like a Cells,
+and a class-pattern keyword; generated source and values vs live). Fails before (SyntaxError on
+import), passes after. Both reproducers now pass: x-prem probe_baseline.py "1 export import: OK",
+exported line `abs_tol=self.abs_tol`; x-sba probe_export.py "keyword_named_like_reference": imports.
+A compiled build of such a model also works (checked by hand with mx2cy).
+
+
+2. Export bound space[(x,)] to the tuple  -- FIXED (modelx 759f221, modelx-cython f0d5410)
+-----------------------------------------------------------------------------------------
+Which behaviour is right: live modelx. UserSpace.__getitem__/__delitem__ pass the key through
+tuplize_key, i.e. a subscript is the tuple of arguments, as in Python (s[k,] is s[(k,)]); a tuple
+argument of a one-parameter Space is s[((1, 2),)] or s((1, 2)). Probed live: P[(3,)] is P[3];
+del P[(3,)] deletes it; del P[(1, 2)] raises KeyError. (Cells subscripts are not concerned: inside a
+live formula a Cells name is a bound method and cannot be subscripted, so the export's static
+c[...] -> self.c(...) rewrite has no live counterpart to match.)
+Root cause: the exporter gave a Space whose formula has exactly one (required) parameter
+getitem_asis (__getitem__ passes the subscript to __call__ unchanged) and __delitem__ deletes the
+subscript as the key, while the key of such a Space is the bare argument.
+Fix (modelx): such a Space uses the existing getitem_select (a tuple is unpacked) and a new
+delitem_single (a 1-tuple becomes the key, any other tuple raises KeyError as in modelx); the
+now unused getitem_asis is removed. The golden exports are regenerated (only the __getitem__ and
+__delitem__ bodies of one-parameter Spaces change; checked line by line).
+Fix (modelx-cython): the compiler replaced __delitem__ by a releasing version only when its body
+was the single `del self._mx_itemspaces[item]`; with the new body it would silently fall back and
+leave deleted items to the cyclic GC. _releasing_delitem (transformer.py) now replaces the final
+del and keeps the statements before it.
+Files: modelx/export/exporter.py, modelx/tests/export/samples/golden_exports.json,
+modelx/tests/export/test_export.py; modelx_cython/transformer.py,
+modelx_cython/tests/compiled/test_single_param_items.py.
+Tests: test_export.py::test_single_param_tuple_subscript (live and export side by side: getitem,
+tuple argument, default parameter, formula use, del forms) fails before (`(3,) == 3`), passes after.
+compiled/test_single_param_items.py (compiled __delitem__ keeps the release, item released on
+del P[(3,)], KeyError on a 2-tuple) fails before the compiler change (release missing), passes after.
+x-prem probe: "2 export P[(3,)].v(): OK 3".
+Note: a compiled one-parameter Space typed from the sample (x: long long) still cannot take a tuple
+argument it never saw in the sample (TypeError: an integer is required) -- that is ordinary sample
+typing, not this defect.
+
+
+3. 2-D array Cell read from another Space typed as a memoryview  -- FIXED (modelx-cython a6a2e6d)
+--------------------------------------------------------------------------------------------------
+Root cause: usage.py resolves `self.<ref>.<cell>()` through the sampled type of the Reference. In
+the x-sba shape the other Space is reached through a dynamic Reference (`path`, set by the Space
+formula, None in the base Space). The tracer reads References from the first _mx_assign_refs trace,
+i.e. from the base Space, so `path` was sampled as None; build_resolver mapped every Reference
+without an mx_class to "" ("non-space ref, like np"), resolve_chain returned NOT_CELLS and the call
+`self.path.mat()[u]` passed to a NumPy function was never classified. `mat` kept
+`const double[:, :]`, and the compiled model raised TypeError where the export works. The
+element-access classification itself (slices, rows, cross-Space static Refs, ItemSpace
+subscripts) was already correct; the hole was only the "unknown Reference treated as non-space".
+Fix: a Reference sampled as None or never sampled maps to None ("unknown") in refs_by_class;
+resolve_chain returns UNKNOWN for a chain through it, so the call poisons the same-named
+candidates like any other unresolvable call, and their return type falls back to object (logged at
+INFO as before). Typed non-space References (modules, numbers, tables) keep NOT_CELLS.
+Files: modelx_cython/usage.py, modelx_cython/tests/test_usage.py,
+modelx_cython/tests/compiled/test_dynamic_ref_array_use.py.
+Tests: test_usage.py::test_unknown_ref_poisons (3 forms) and ::test_build_resolver_ref_kinds (unit,
+fail before); compiled/test_dynamic_ref_array_use.py (end to end: the x-sba shape, `_f_mat -> object`
+and compiled value equals live) fails before, passes after. x-sba probe_export.py --compile now gives
+"compiled": "30.0" with `def _f_mat(self) -> object:` (was the TypeError).
+Cost: a model that does pure element access through a dynamic Reference
+(self.path.mat()[i, j]) now gets object instead of a memoryview for that Cell (correct but slower).
+Open question: the precise alternative is to classify the use even when the chain is unresolved
+(element access is safe whatever the chain resolves to) and poison only for non-element uses; that
+loosens the existing rule for every unresolvable chain, so it is left to the owner. Another option:
+trace dynamic Reference values from the items (the tracer sees them in _mx_apply_formula).
+
+
+4. A Space the sample never evaluates compiled without its parameter attributes -- FIXED (modelx-cython 49ff7bd)
+------------------------------------------------------------------------------------------------------------
+Root cause: Space parameters are declared from MxCallTraceLogger.param_info, which is filled only
+from the items the sample created (_get_params walks existing _mx_itemspaces; _record_params sees
+_mx_assign_params traces). A parameterized Space with no sampled item -- or a child Space whose
+own parameter was never bound -- had no entry, so the cdef class had no slot for the parameter and
+_mx_assign_params raised AttributeError ('... has no attribute 'i' and no __dict__').
+Fix (compile correctly, untyped): after collecting the sampled parameters, the trace logger walks
+the model's static Space tree and adds every parameter a class holds -- its own
+(_v_space_params_<Space> of the export) and those of enclosing parameterized Spaces, which items
+copy in through _mx_copy_params -- that the sample gave no value, as
+RuntimeParamInfo.unsampled() (type None -> declared `object`). Sampled parameters keep their types.
+Files: modelx_cython/tracer.py, modelx_cython/tests/compiled/test_unsampled_space_params.py.
+Test: compiled/test_unsampled_space_params.py (an unseen top-level Space, a float argument the
+sample never used, and a child Space Outer[i].Inner[j] never subscripted; values equal live;
+sampled `i` stays `long long`) fails before (AttributeError), passes after. x-unit
+repro_untraced_space.py: "compiled Unseen[1].x() = 2.0".
+Not done: the Cells of such a Space are still untyped (object), as the sample says nothing about
+them; a build warning naming unsampled Spaces could be added if the owner wants it.
+
+
+5. math.expm1 / math.log1p not compiled natively -- DONE (modelx-cython 687eee0, ENH)
+-------------------------------------------------------------------------------------
+CPython 3.13/3.14 source (Modules/mathmodule.c, _math.h) checked: math.expm1 = math_1(libm expm1,
+can_overflow=1): an infinite result from a finite argument raises OverflowError, otherwise the libm
+value; math.log1p = math_1(_Py_log1p, can_overflow=0) with _Py_log1p(x) = x if x == 0.0 else
+libm log1p(x): x == -1 -> ValueError (-inf from finite), x < -1 -> ValueError (NaN), NaN -> NaN.
+Native rules, same pattern as exp/log: expm1 returns the C result when it is finite, else math's own
+call; log1p runs C only for v > -1.0 (NaN fails the comparison), returns v itself for a zero (sign
+kept, as _Py_log1p), else math's own call. Identity check on the Reference, the exact-float/C-number
+argument rule and the rebound-Reference TypeError are the shared _mx_math_* machinery.
+Files: modelx_cython/native_math.py (NAMES), modelx_cython/_mx_sys.pxd (_mx_math_expm1,
+_mx_math_log1p), modelx_cython/tests/compiled/test_native_math_calls.py.
+Test: test_native_math_calls.py extended: em/lp Cells lowered, every probe value (now also -2.0,
++-1e-10, -0.9999999999999999, 709.7, -5e-324) equal to the export incl. errors and -0.0, overflow at
+710, expm1(1e-10) exact. Fails before (call not lowered), passes after. Extra ad hoc check (not in
+the suite): 1,000,000 compiled calls (random magnitudes 1e-60..1e10, [-1,1], [-745,710], random
+bit patterns) bit-identical to math.expm1/log1p, same exception types.
+
+
+6. Reassigning a collect domain leaves stale dependents (export, compiled) -- DOCUMENTED (modelx 2d129b7)
+-------------------------------------------------------------------------------------------------------
+Finding: not collect-specific. An exported model has no dependency tracking: assigning ANY
+Reference after values are calculated leaves every cached value that depends on it (live modelx
+clears them). collect() itself is right after a reassignment, because the export caches its
+results per normalized domain (there is a test for it). The compiled model's docs already state "A
+compiled model has no clear: to run with other inputs, bind them on a new model instance"
+(modelx-cython doc/source/freethreading.md); the export documented nothing.
+Chosen: make the contract explicit, not invalidate or raise. Invalidation needs dependency
+tracking or a model-wide clear on every Reference write (a __setattr__ or a property per Reference
+on slotted classes, on the hot path, and patterns the compiler matches); raising on assignment
+after evaluation would break the documented "assign inputs then run" use and is also a design
+change. Both are owner decisions.
+Change: export_model docstring (modelx/core/api.py, Limitations) states the contract incl. the
+collect domain case and the recipe `type(mx_model)()`; test
+test_collect_export.py::test_reassigned_domain_does_not_clear_dependents_of_an_export pins it
+(live clears; export: collect() follows the domain, the dependent keeps its value, a new instance
+computes with the new input), so a later change is deliberate.
+Proposal for the owner (smallest that makes it safe): generate `_mx_clear()` on the exported model
+(clear every _v_/_has_ cache, _mx_collect_cache and ItemSpaces, recursively; the compiled model
+already has a whole-model clear path for items) and document "assign, then _mx_clear()". Raising on
+a Reference write after any value is cached would need a per-model "computed" flag checked in
+_mx_assign/attribute writes.
+
+
+7. copy() drops the collect declaration; derived Spaces do not inherit it -- copy FIXED (modelx 23228ae), inheritance PROPOSED
+-----------------------------------------------------------------------------------------------------------------------------
+Intent: deliberate, documented limit (0.34 relnotes "Limits"; set_collect docstring "a Space derived
+or copied from it does not declare collect"). 0.34 is not released yet (installed 0.33.0).
+copy(): the declaration is (parameter name, domain name) + the collect_outputs Cells; copy()
+already copies the formula, own References and defined Cells under the same names, so re-declaring
+on the copy is mechanical and was judged clearly safe. Implemented in
+Manager._copy_space_recursively (modelx/core/inheritance/manager.py): after the cells and child
+Spaces are copied, set_collect(parameter, domain) on the copy, then CollectRunner.check(); if the
+declaration does not fit the copy (copy() leaves out inherited Cells, so an inherited domain or
+collect_outputs would be missing) it is removed again -- a stale copied declaration would make
+write_model/export_model raise for the whole model. Recursive for child Spaces; works across models.
+Docs updated (set_collect docstring, relnotes_v0_34_0.rst Limits).
+Tests: test_collect.py::test_copy_declares_the_same_collect (same model, independence of the copy,
+into a child Space of another model, write_model/read_model round trip),
+::test_copy_of_a_reference_domain_and_of_a_nested_declaration,
+::test_copy_drops_a_declaration_that_does_not_fit_the_copy (also pins: a derived Space still has no
+collect). The first two fail before, pass after. x-skel repro.py case 3 now returns 1.0.
+Inheritance -- not implemented (needs a design decision). Smallest design: treat the declaration
+as a Space member that derives like a Cells: a derived Space without its own declaration gets a
+CollectRunner bound to itself with the base's (parameter, domain), rebuilt when the base's
+declaration changes (set_collect / set_collect(None) on the base propagate through the
+inheritance manager like a formula change), overridden by an own set_collect; write_model saves
+only defined declarations (_collect.json of the base), export_model already exports any Space
+whose impl has a runner. Open points: the domain may be overridden in the derived Space (fine:
+resolved by name), clearing/invalidation of derived runners on base edits, and whether an
+ItemSpace's dynamic base counts as "derived".
+
+
+8. Export crash on a collect output function without retrievable source -- FIXED (modelx 9cbd034)
+-------------------------------------------------------------------------------------------------
+Finding: not collect-specific. Any Cells (or Space) formula set from a function whose source Python
+cannot retrieve (exec) has formula.source None; modelx warns and evaluates it, but
+SpaceTranslator._get_class_def calls is_lambda_expr(None).strip(). set_collect deliberately
+accepts such functions (existing test test_collect_accepts_sourceless_formula_with_unhashable_
+constant), so the error belongs at export.
+Fix: Exporter.check_sources(), run first in Exporter.export(), raises ValueError naming the Cells
+(or the Space formula) and saying how to fix it, before any file is written.
+Files: modelx/export/exporter.py, modelx/tests/export/test_export.py.
+Test: test_export.py::test_formula_without_source_raises[cells|collect_outputs|space_formula] fails
+before (AttributeError 'NoneType' ... 'strip'), passes after; no package directory is left behind.
+Not fixed (seen in passing): write_model on the same model fails with
+"TypeError: 'NoneType' object is not subscriptable" -- same root cause in the serializer, out of
+scope here.
+
+
+9. X-COST: compiled inner-trial Cell layer slower than exported at 5,000 instruments -- INVESTIGATED (no fix)
+----------------------------------------------------------------------------------------------------------
+Finding: a benchmark-order artifact, not compiled code. bench_inner.py times the compiled package
+first and the exported package second in the same process. Each trial retains a new 40 KB qty
+array per month (600 months x 8 trials = ~190 MB), and the dominant cost of a month is the
+first-touch page faults of that array (~10 minor faults/month), which X-COST itself measured as
+"C + new retained array per month" (+15.5 us/month over native). After `del m` the compiled model
+frees its arrays at once (compiled items are released by reference count), so the exported run that
+follows reuses resident heap pages; the exported model's items sit in reference cycles, so a run
+after it does not get the pages back.
+Evidence (3.13, builds /home/user/alm_build/x-cost/xcost-313 + ext-313, N=5000, 600 months, 7
+trials, taskset -c 0 under /home/user/alm_build/quiet-run; driver
+devnotes/alm/experiments/p-fix/inner_order.py; median us/month, process minor faults):
+  compiled then exported, one process : compiled 31.7 (61k faults), exported 23.3 (+18k faults)
+  exported then compiled, one process : exported 33.5 (54k),        compiled 32.0 (+57k)
+  compiled alone                       : 30.6, 31.2  (61k)
+  exported alone                       : 37.9, 33.7  (54k)
+  compiled twice / exported twice      : 30.0 then 31.5 / 32.6 then 33.8 (both fault again)
+So in isolation the compiled Cell layer is as fast or faster than the exported one (~31 vs ~34-38
+us/month); the 29.8-vs-20.7 gap in REPORT.md section 2 is the order effect. (Load 2.3-2.9 from
+other agents during these runs; the ordering effect is far larger than the noise.)
+Generated code (xcost_nomx_cy/_mx_classes.py): the scalar Cells (receipts, mv_pre, cash_pre,
+sale_frac, cash, min_cash) use native hash caches and direct C entries; the per-month Python work
+is qty (object return, dict cache keyed by a boxed (u, b) tuple), self.np.empty, and three Python
+calls self.bk.row_dot/scale_into by attribute (each acquiring buffers, ~0.3 us), i.e. ~1-2 us/month.
+What would remove the remaining cost: not code generation but retention. A compiler (or modelx)
+cache policy for a Cell whose only in-model reads are at u-1 (qty(u - 1, b)) that keeps a bounded
+window of keys (e.g. a ring of 2 per b) would reuse the same pages and remove ~15 us/month; it needs
+either a static proof that no other key is read (the usage analysis can see self.qty(u - 1, b) as the
+only call site) or a spec declaration, and it changes what external code can read back. The
+x-cost REPORT.md section 2 conclusion "compiled slower than exported at 5,000" should be corrected;
+bench_inner.py should time each package in its own process.
+
+
+Test commands and results
+-------------------------
+All from /tmp (so the worktree directories do not shadow the packages), with
+PY=/home/user/alm_build/p-fix/venv313/bin/python and the -p no:cacheprovider flag.
+
+modelx (worktree):
+  $PY -m pytest -q -p no:cacheprovider /home/user/alm_build/p-fix/modelx/modelx/tests/export
+     -> 194 passed, 2 skipped, 1 failed: test_lifelib.py::test_assets (ModuleNotFoundError:
+        QuantLib -- environment; fails identically with the shared venv on the original tree).
+  $PY -m pytest -q -p no:cacheprovider .../modelx/tests/core/space
+        .../modelx/tests/serialize/test_collect_serialize.py .../modelx/tests/export/test_collect_export.py
+     -> 574 passed, 1 skipped
+  $PY -m pytest -q -p no:cacheprovider -x .../modelx/tests/core .../modelx/tests/serialize .../modelx/tests/io
+     -> exit code 0: 1798 passed, 4 skipped (counted from the -qq progress output; -q twice
+        suppressed the summary line)
+  Not run: modelx/tests/lifelib, modelx/tests/performance (slow, unrelated to the changes).
+
+modelx-cython (worktree, with the worktree modelx):
+  $PY -m pytest -q -p no:cacheprovider -rfE --basetemp=/home/user/alm_build/p-fix/tmp_fix
+        /home/user/alm_build/p-fix/modelx-cython/modelx_cython/tests
+     -> RESULT_MXCY_FIX
+  Baseline (original trees through the shared venv, read only):
+  /home/user/.venv-alm/bin/python -m pytest -q -p no:cacheprovider
+        --basetemp=/home/user/alm_build/p-fix/tmp_base /home/user/modelx-cython/modelx_cython/tests
+     -> RESULT_MXCY_BASE
+  Logs: /home/user/alm_build/p-fix/logs/{mxcy_pfix,mxcy_baseline,modelx_core_serialize_io}.log
+
+Targeted before/after runs (each new test fails with the fix stashed and passes with it):
+  test_export.py -k keyword_named / -k tuple_subscript / -k without_source
+  compiled/test_single_param_items.py, test_usage.py + compiled/test_dynamic_ref_array_use.py,
+  compiled/test_unsampled_space_params.py, compiled/test_native_math_calls.py,
+  test_collect.py -k copy
+
+Reproducers re-run against the worktrees (copies writing under the scratchpad, not the experiment
+build dirs):
+  x-prem/probe_baseline.py      1: export imports, `abs_tol=self.abs_tol`; 2: export P[(3,)].v() = 3
+  x-sba/probe_export.py --compile  keyword: imports; memoryview: compiled 30.0 (== live), _f_mat -> object
+  x-unit/repro_untraced_space.py   compiled Unseen[1].x() = 2.0
+  x-skel/repro.py case 3        copy().collect().sum.x = 1.0
+  x-unit/repro_domain_reassign.py  not re-run (needs the x-unit b313 build; behaviour unchanged by
+                                   design, see 6)
+
+
+Commits
+-------
+modelx alm/p-fix (base 990d585):
+  a7bea0b FIX: Keep keyword argument names bare in exported formulas
+  759f221 FIX: Take a tuple subscript of a single-parameter Space as its arguments
+  2d129b7 DOC: State that an export does not clear values when a Reference changes
+  23228ae ENH: Copy the collect declaration of a Space with copy()
+  9cbd034 FIX: Raise a clear error on exporting a formula without source code
+modelx-cython alm/p-fix (base e665d57):
+  f0d5410 FIX: Release a deleted item after the key normalisation of __delitem__   (needs modelx 759f221)
+  a6a2e6d FIX: Treat a Reference sampled as None as unresolved in the usage analysis
+  49ff7bd FIX: Declare the parameters of a Space the sample made no item of
+  687eee0 ENH: Compile math.expm1 and math.log1p calls natively

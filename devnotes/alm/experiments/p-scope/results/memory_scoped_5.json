@@ -1,0 +1,104 @@
+{
+ "meta": {
+  "argv": [
+   "memory",
+   "--mode",
+   "scoped",
+   "--trials",
+   "5",
+   "--out",
+   "results/memory_scoped_5.json"
+  ],
+  "python": "3.13.18",
+  "modelx": "/home/user/alm_build/p-scope/modelx/modelx",
+  "loadavg": [
+   2.17041015625,
+   2.046875,
+   1.65380859375
+  ],
+  "affinity": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "loadavg_end": [
+   2.17041015625,
+   2.046875,
+   1.65380859375
+  ]
+ },
+ "result": {
+  "mode": "scoped",
+  "trials_per_path": 5,
+  "rss_after_load": 51773440,
+  "answers": {
+   "0": {
+    "value": 10648901413.603222,
+    "nfev": 5
+   },
+   "1": {
+    "value": 16751380652.706245,
+    "nfev": 5
+   },
+   "2": {
+    "value": -6413400693.827017,
+    "nfev": 5
+   },
+   "3": {
+    "value": 13593598369.046507,
+    "nfev": 5
+   },
+   "4": {
+    "value": 5220521758.040243,
+    "nfev": 5
+   },
+   "5": {
+    "value": 16653985619.46658,
+    "nfev": 5
+   },
+   "6": {
+    "value": -5589573675.497929,
+    "nfev": 5
+   },
+   "7": {
+    "value": 12934680601.619043,
+    "nfev": 5
+   },
+   "8": {
+    "value": 6617297864.090115,
+    "nfev": 5
+   }
+  },
+  "run_s": 5.790186109001297,
+  "rss_end": 72671232,
+  "peak_rss": 350683136,
+  "alive_end": [
+   0,
+   0
+  ],
+  "retained": {
+   "Path": {
+    "items": 0,
+    "collect_results": null,
+    "cells_values": 0
+   },
+   "Trial": {
+    "items": 0,
+    "collect_results": 0,
+    "cells_values": 0
+   },
+   "PathS": {
+    "items": 0,
+    "collect_results": 1,
+    "cells_values": 1
+   },
+   "TrialS": {
+    "items": 0,
+    "collect_results": 0,
+    "cells_values": 1
+   },
+   "graph_nodes": 7
+  }
+ }
+}

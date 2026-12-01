@@ -71,8 +71,7 @@ def _paths_outputs():
     if sweep_fracs:
         return {'individual': {'value': sweep(), 'nfev': len(sweep_fracs)}}
     r = solve()
-    return {'individual': {'x': r.x, 'lo': r.lo, 'nfev': r.nfev,
-                           'at_x': TrialS.collect(_space, r.x, strat).sum.min_liq}}
+    return {'individual': {'x': r.x, 'lo': r.lo, 'nfev': r.nfev}}
 
 
 def build_model(params=None, rtol=1e-6):

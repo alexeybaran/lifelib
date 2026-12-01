@@ -1,0 +1,66 @@
+{
+ "meta": {
+  "argv": [
+   "memory",
+   "--mode",
+   "e1+del",
+   "--trials",
+   "5",
+   "--out",
+   "results/memory_e1+del_5.json"
+  ],
+  "python": "3.13.18",
+  "modelx": "/home/user/alm_build/p-scope/modelx/modelx",
+  "loadavg": [
+   3.01953125,
+   2.2412109375,
+   1.72412109375
+  ],
+  "affinity": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "loadavg_end": [
+   3.01953125,
+   2.2412109375,
+   1.72412109375
+  ]
+ },
+ "result": {
+  "mode": "e1+del",
+  "trials_per_path": 5,
+  "rss_after_load": 50192384,
+  "run_s": 5.976710629000081,
+  "rss_end": 129302528,
+  "peak_rss": 350765056,
+  "alive_end": [
+   0,
+   0
+  ],
+  "retained": {
+   "Path": {
+    "items": 0,
+    "collect_results": null,
+    "cells_values": 0
+   },
+   "Trial": {
+    "items": 0,
+    "collect_results": 0,
+    "cells_values": 1
+   },
+   "PathS": {
+    "items": 0,
+    "collect_results": 0,
+    "cells_values": 0
+   },
+   "TrialS": {
+    "items": 0,
+    "collect_results": 0,
+    "cells_values": 0
+   },
+   "graph_nodes": 5
+  }
+ }
+}

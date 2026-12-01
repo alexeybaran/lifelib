@@ -1,0 +1,476 @@
+P-SCOPE -- declared lifetimes for nested, repeated calculations in modelx
+=========================================================================
+
+Status: 2026-12-01. Design note plus a prototype in live modelx and in exports.
+Prototype: branch alm/p-scope of modelx, worktree /home/user/alm_build/p-scope/modelx
+(local commits only). Demonstration: this directory (run_demo.sh, results/).
+
+RECOMMENDATION IN THREE SENTENCES
+  A cached call made from inside a private collect item, whose arguments contain that item
+  (or any object the item owns), is a "scoped call": it is evaluated and cached in the item,
+  never in the callee, its external dependencies are recorded on the durable collect result
+  that the item works for, and it is released with the item. Together with a collect domain
+  that may depend on the other arguments (or be one of them) and may be empty, this is enough
+  for the funding solve, premium calibration with group residuals, and the per-scenario
+  release of shared Spaces, with no driver code and no change for models that work today.
+  The two other gaps (releasing data inside a long recursion, and declarations that copy or
+  inherit) are small separate items specified below; the compiler needs the changes in
+  section 8 before it may compile a model that uses scoped calls.
+
+
+1. THE PROBLEM IN MODELX TERMS
+------------------------------
+
+1.1 Who owns a cached value today
+
+  * Durable caches. A Cells value lives in CellsImpl.data[key]; a collect result in
+    CollectRunner.data[key]; an ItemSpace in ItemSpaceParent.param_spaces[key]. It lives until
+    it is invalidated. The key is the argument tuple; anything in the key is retained with it.
+  * Private values. collect() evaluates each coordinate in a private ItemSpace tree that belongs
+    to a _CollectFrame. Values of that tree are cached in the tree's Cells (no graph nodes are
+    made for them) and are dropped when the frame is released after the item's outputs are
+    copied. The collect result is the only durable node; every external dependency observed
+    inside the frame (Cells nodes, References, the dynbases of the item tree) is recorded on
+    it. This is already "release without invalidate", done structurally: the private region
+    is contracted into the collect node.
+  * The boundary rule protects that contraction: a private object may be read only while the
+    nearest durable cached node on the call stack is the frame's collect node; a durable cached
+    call may not take a private object as an argument (it would keep it alive and depend on it).
+
+1.2 Dependency edges and why clearing cascades
+
+  TraceGraph has an edge from each cached node to every cached node that read it; ReferenceGraph
+  from each Reference to the nodes that read it. modelx has one removal operation, clear, and it
+  means "this value may be wrong": clear_with_descs removes the node and every descendant. modelx
+  cannot tell a memory release from an input change, so a release by clear is an invalidation
+  and cascades: `del Path[k]` removes the path's answer with its data (X-SBA, gap 5);
+  `cohort_receipts.clear_at(0)` cleared 11,668 Portfolio entries (X-SKEL).
+
+1.3 What "release without invalidate" means, and when it is sound
+
+  Dropping a cached value V is unobservable when both hold:
+    (a) any later read of V recomputes an equal value -- modelx already assumes formulas are
+        deterministic functions of the model state, and nothing V depends on has changed;
+    (b) any later change to what V depends on still reaches every value computed from V
+        (V's dependents are either released too, or the edges through V are kept, e.g. by
+        moving them onto a node that stays).
+  Two easy cases satisfy (b) without graph surgery:
+    * V's dependents are all in the same private region and released with it, and the
+      region's external edges sit on the region's durable result (what collect does);
+    * V lives inside a frame: no input can change while a formula is being evaluated, so for
+      the frame's lifetime every value in it is final; dropping one early only costs a
+      recomputation if it is read again.
+  Observable differences that remain even when (a) and (b) hold: object identity (a recomputed
+  array is equal, not the same object), the time a re-read costs, and memory not reclaimed if a
+  surviving value holds a reference to the dropped one. A "final/detached" dependent in this
+  note means a value that keeps no reference into V (collect outputs are deep-copied data, so a
+  collect result is always detached from its items).
+
+1.4 The gap, in one sentence (ARCHITECTURE.md section 5)
+
+  Each nest level (path, trial, scenario, cohort) needs "everything computed for this key, in
+  any Space, is released when the key's answer is taken", and the only declared lifetime modelx
+  has is the private collect item -- which cannot be passed to another Space's cached call.
+
+
+2. CANDIDATE DESIGNS
+--------------------
+
+Each candidate: semantics, API, cost, failure modes.
+
+(i) SCOPED CALLS ("frame-scoped nested results")  -- recommended, prototyped
+
+  Semantics. Inside a collect frame chain, a call of a cached object (Cells, collect, and, as
+  specified in 5.3, ItemSpace creation) whose key contains an object owned by a frame of the
+  current chain is a scoped node. Its owner is the innermost such frame. It is
+    - evaluated with the owner as the current frame (so it may read the owner's objects and
+      those of the owner's enclosing frames, and nothing deeper);
+    - cached in owner.scoped[node], not in obj.data / runner.data / param_spaces;
+    - never added to TraceGraph or ReferenceGraph; its external dependencies (cached nodes,
+      References, and the Space it belongs to, as a "base") are recorded on the chain's durable
+      collect node, exactly like a private item's;
+    - released when the owner frame is released (after the owner item's outputs are copied).
+  A scoped collect (X.collect(_space, ...)) runs its items in frames that share the enclosing
+  frame's durable caller, so its items may read the enclosing item (the path data), and
+  everything they observe externally invalidates the enclosing durable result.
+  Calls with durable arguments are unchanged: Other.collect(i) from a private item is still a
+  durable node and still may not read a private item.
+
+  API. None new. Pass the item: `Trial.collect(_space, b, strat)` with
+  `Trial.formula = lambda path, b, strat, dummy: None`. The same formula called from a Direct
+  item (`Path[k].solve()` in a notebook) caches durably, keyed by that Direct item, so the
+  trials stay inspectable there; called from a collect item it is scoped.
+
+  Cost. Live: one getattr per external call made inside a frame (is the callee private to a
+  frame outside the chain?), the existing key scan for cached calls with arguments (already done
+  to raise the error this replaces), and a frame switch when an item reads an object of an
+  enclosing frame that is not cached yet. Measured per trial: no measurable overhead (section 7).
+  Lines: about 150 in core, 40 in the export runtime.
+
+  Failure modes.
+    - A scoped node reaching an object of an inner frame by a side channel (a mutable
+      Reference) raises "cannot read a temporary Collect ItemSpace of an inner or released
+      scope". Tested.
+    - Re-reading a scoped result after its owner is released recomputes it in a new owner;
+      a private object that escaped its frame (stored in a mutable Reference) raises if used.
+    - Two different objects of one item (`_space` and `_space.Child`) are two keys: two cache
+      entries for the same computation. Convention: pass `_space`.
+    - Memory is bounded by what one owner computes. A frame that makes thousands of distinct
+      scoped calls keeps them all until it ends (by design: that is the declared lifetime).
+    - A compiled model built without section 8 silently caches scoped calls durably and, with
+      item reuse, can return a previous coordinate's result. Hard requirement on the compiler.
+
+(ii) COLLECT ON SPACES INSIDE ITEMSPACES ("bound-child collect")
+
+  Semantics. A child Space Path.Trial declares collect; each ItemSpace Path[k] gets a dynamic
+  child Path[k].Trial with its own runner and result cache. Results live in the dynamic child:
+  in a private Path item they die with it; in a Direct Path[k] they live as long as Path[k].
+  API. `Path[k].Trial.collect(b, strat)`, `Trial.collect(b, strat)` from a Path formula.
+  Cost. Live: a runner per dynamic child, declaration resolution through _dynbase, items of a
+  dynamic parent; inside a private Path item the existing frame machinery already treats the
+  runner as private, so the live change is moderate. Export: `collect` is now defined on
+  static Spaces only (`if self._mx_roots: raise AttributeError`); per-item caches and item
+  construction under an ItemSpace are new generated code. Compiler: the hook takes over item
+  construction per class; a child-class hook would run inside items (nested worker pools).
+  Failure modes. The nest must be a Space tree: Trial inherits Path's namespace (k, strat are
+  visible, the ARCHITECTURE warning about inherited parameter names applies); it does not help
+  when the inner calculation is a separate model (liabilities, another product) or when the
+  same inner Space is shared by several owners (B's group residual, D's Market). `del Path[k]`
+  on a Direct item still cascades.
+  Verdict. Same lifetime as (i) for A, less general, more generated code. (i) covers it.
+
+(iii) EXPLICIT SCOPE OBJECT OR CONTEXT
+
+  (iii-a) `Space.evaluate(*args)` (X-PREM P1): evaluate one private item at full arguments,
+  return its outputs, cache nothing. A private object may be passed because nothing is cached.
+  Its dependencies must still be recorded on the enclosing durable node, which is the same
+  machinery as (i). What it lacks: a result cannot be shared (solve() and at_x() both need trial
+  x: computed twice; X-SKEL defect 12 is this problem). (i) is (iii-a) plus a cache with the
+  right lifetime; evaluate can be offered later as sugar for a one-coordinate scoped collect.
+
+  (iii-b) `with model.scope(): ...` / a collect option `scope='extent'`: every cache entry
+  created during the dynamic extent of an item, in any Space, belongs to the item. No model
+  rewrite: Market[s, v] keyed by plain ints is released per scenario.
+  Failure modes. Over-capture: shared data first computed inside some item (Data.book(), a
+  calendar) is released and recomputed in every item; whether a value is durable depends on
+  evaluation order (computed before the first item or not). Unsound unless durable cached
+  formulas are forbidden from reading extent-owned entries (the boundary rule extended to
+  every new entry) -- then a durable Cell that happens to be first computed inside an item
+  raises. A driver-side `with` block is outside the model (D4 asks for in-model lifetimes) and
+  has no export equivalent (exports do not track creation).
+  A restricted form is worth keeping as the fallback for use case D: the collect declaration
+  names the Spaces whose entries are item-owned (`set_collect(..., owns=('Market',))`): new
+  entries of those Spaces created during an item are private to it. Not recommended now
+  because (i) expresses D by passing the owner (section 4.D) without order dependence.
+
+(iv) ORDERED FOLD WITH CARRIED STATE
+
+  `Space.fold(over=months, init=..., step=...)`: items visited in order, each receives the
+  previous item's carried state, only the state and declared outputs survive.
+  Serves window retention in recursions (keep only month t-1). Does not serve a solver loop
+  (the sequence of b is not known in advance), argument-dependent groups, or shared-Space
+  release. D5 already decided against window eviction. Out of scope.
+
+(v) DETACH-THEN-RELEASE OF FINISHED VALUES ("sealing")
+
+  `cells.release(*args)`, `space.collect.release(*args)`: drop a durable value without
+  invalidating its dependents. To keep 1.3(b) the node is not deleted but hollowed: its value
+  goes, its graph node and in/out edges stay (or a region is contracted into one tombstone node
+  carrying all external in-edges and out-edges). A later change to a precedent still clears the
+  dependents through the hollow node; a later read recomputes and re-caches.
+  Serves: per-key release of durable collect results (X-PREM P2), a matured cohort in a durable
+  Portfolio[s] (use case C) without wiping cash(t).
+  Cost. Live: hollow nodes in TraceGraph (inspection, _check_sanity and precedents() must accept
+  nodes without values); release during formula evaluation must be refused or deferred. Export:
+  a dict pop -- exports have no invalidation, so it is trivially sound there. Compiled: a
+  generated per-Cells release entry (dense caches: clear the slot's flag).
+  Failure modes. Imperative (someone must call it at the right time); frees nothing if a
+  surviving value references the released one; identity of a re-read value changes.
+  Within a frame, the same operation needs no graph work at all (1.3, second case): private
+  values have no graph nodes and no input can change during evaluation. That in-frame release
+  is the small follow-up recommended for C (section 5.1).
+
+Smaller items (independent of the choice above)
+
+  * Domain as an argument. A domain Cells may take parameters, named after other parameters
+    of the Space formula; or the domain may be another parameter itself (`over={'i': 'live'}`
+    and `collect(live_ids)`). Prototyped, live and export. Dependencies: the domain Cells node
+    at those arguments is recorded like any other; with a private argument it is scoped.
+  * Empty domain. Returns `individual == {}` and a `sum` whose every field reads 0 (Python's
+    sum of nothing). Prototyped. The compiled hook is skipped for an empty domain.
+  * Per-key release / uncached collect. Under (i) the iterates that motivated it (X-PREM P2,
+    X-SBA gap 3) are scoped and never accumulate. A durable per-key release is (v); not built.
+  * Declaration copied and inherited (defect 9). Specified in 5.4; not built.
+
+
+3. WHY (i)
+----------
+
+  * It is the existing collect invariant extended by one rule, not a new kind of lifetime: a
+    value is private iff it is computed from a private object. The owner is determined by the
+    arguments, so it is local, order-independent and visible in the code.
+  * It does what the experiments asked for with no new API, in the shape X-SBA sketched and
+    X-PREM's in-item solve already uses (premium solved inside the collect item).
+  * Results are bit-equal to the durable expression (demo: 9 paths, identical x and trial
+    counts), so the semantics can be checked against the existing E1 model at any time.
+  * The export needs only a registry of private roots; the compiler needs only to register its
+    roots and reset them on reuse.
+
+  What would make me choose another:
+    - If lifelib models must be reused unchanged as inner calculations keyed by plain values
+      (dv01's Market[as_of, scen, shock], Valuation.collect(v, s, shock)) and passing the owner
+      is unacceptable: then (iii-b) restricted to declared Spaces.
+    - If interactive inspection of every trial of a finished run is a requirement: then (ii)
+      with Direct items, or (i) run from Direct items (which already gives durable trials).
+    - If the compiler cannot type an object-valued Space parameter or cannot register roots at
+      acceptable cost in its worker loop: then (ii), whose nesting is structural and visible to
+      the compiler's class analysis.
+    - If durable caches outside any collect must shed memory (a durable Portfolio[s] with many
+      matured cohorts): (v) with hollow nodes, in addition to (i).
+
+
+4. THE USE CASES UNDER (i)
+--------------------------
+
+A. Funding solve (prototyped; run in the demo on X-SBA's model)
+
+    # Space PathS[k, strat], collected over k
+    def paths():            return tuple(range(9))
+    def unit_economics():   return kern.unit_economics(P, data.book(), k)    # ~70 MB, per path
+    def solve():
+        return solverlib.least_feasible(
+            lambda bb: TrialS.collect(_space, bb, strat).sum.min_liq >= 0.0,
+            0.0, hi(), rtol=solve_rtol)
+    PathS.set_collect(over={'k': 'paths'},
+                      outputs=lambda: {'individual': {'x': solve().x, 'nfev': solve().nfev}})
+
+    # Space TrialS[path, b, strat, dummy], collected over dummy (one coordinate)
+    #   Cells unchanged from X-SBA's Trial: receipts(u) = qty(u - 1) @ path.unit_receipts()[u] ...
+    TrialS.set_collect(over={'dummy': 'one'}, outputs=_trial_outputs)
+
+    # Space BEL (durable)
+    def bel(strat):         return max(r.x for r in PathS.collect(strat).individual.values())
+
+  Retained afterwards: one PathS result (9 answers), the two domain Cells values, 7 graph nodes.
+  Every trial item is released when its outputs are read; every trial result when its path
+  item is released; every path's 70 MB when its answer is copied. A change to any Trial or
+  PathS formula, to a Reference they read or to Data clears `bel`.
+
+B. Premium calibration with group residuals (prototyped as a test:
+   test_collect_scope.py::test_premium_groups_solved_in_scope)
+
+    # Space Calib[c], collected over the rating cells c
+    def premium():
+        return solver.root(lambda x: Group.collect(_space, x).sum.resid, lo(), hi(), xtol=1e-9)
+    Calib.set_collect(over={'c': 'cells'}, outputs=lambda: {'individual': {'x': premium()}})
+
+    # Space Group[owner, i, x]: one pricing projection of member i at premium rate x
+    def members(owner):     return points_of_cell(owner.c)          # depends on the argument
+    def resid():            return pv_profit() - margin * pv_premium()
+    Group.set_collect(over={'i': 'members'}, outputs=lambda: {'sum': {'resid': resid()}})
+
+  Per-point calibration (thousands of points, one root each) is the same with Calib collected
+  over the point id and `Pricing.collect(_space, x)` over a one-element domain. Iterates never
+  accumulate: they live in the point's (or cell's) item. Status-returning results (D13) are
+  outputs like any other.
+
+C. Evolving universe
+
+    # Space Run[s], collected over scenarios; cohorts belong to the run (D7)
+    def cohort(d):            return take(candidates(d), selection(d))
+    def cohort_value(d, e):   return CohortVal.collect(_space, d, e).sum.value     # scoped
+    def live(t):              return tuple(d for d in decisions_to(t) if not matured(d, t))
+
+    # Space CohortVal[run, d, e, i]: per-row Cells (loans, ABS) collected over live rows
+    def rows(run, d, e):      return run.live_rows(d, e)          # shrinks; possibly empty
+    CohortVal.set_collect(over={'i': 'rows'}, outputs=lambda: {'sum': {'value': value()}})
+
+  Domains that depend on the cohort and on the date, and empty ones, are prototyped. Release
+  of a matured cohort's data: with (i) alone it is kept until the run's item ends (D5: 18.8 MB
+  per run, acceptable). If that must shrink, use the in-frame release of 5.1:
+  `cohort_receipts.release(d)` inside the run is sound because the run's values have no graph
+  and cannot be invalidated while the run is evaluated; `cash(t)` is untouched. A durable
+  Portfolio[s] (not a collect item) needs (v).
+
+D. Scenario loop with nested valuations
+
+    # Space Run[s], collected over s
+    def market(v, shock):     return Mkt.context(_space, v, shock)               # scoped Cells
+    def liab_value(v, shock): return Valuation.collect(_space, v, shock).sum.pv  # scoped collect
+    # Space Mkt (static, no parameters)
+    def context(run, v, shock): return marketlib.make_context(v, Scen.set_(), run.s, shock_def(shock))
+    # Space Valuation[run, v, shock, idx]: items read run.market(v, shock)
+
+  Everything computed for scenario s in Mkt and Valuation is owned by Run's item and released
+  when its outputs are copied. Two other expressions need nothing new at all: Market and
+  Liabilities as child Spaces of Run (child Spaces of a private item are private today); or
+  Market[run, v, shock] as an ItemSpace keyed by the run (scoped ItemSpaces, 5.3, not built).
+  The cost of this design for D is that lifelib's dv01 Market[as_of, scen, shock] must take the
+  owner instead of the scenario number (a rewrite of its Space formula, not of its Cells, if
+  the Cells read `scen` from the owner through a Reference set by the Space formula).
+
+E. Runtimes
+
+  Live: prototyped, all of the above. Export: scoped collect calls, domain arguments, empty
+  domains prototyped and tested (live and export give identical answers; nothing retained).
+  Export of scoped Cells and scoped ItemSpaces: specified in 6. Compiled: specified in 8.
+  Workers: scoped calls run serially in the worker that owns the item (section 6.3).
+
+
+5. PRECISE SEMANTICS, INVARIANTS, AND WHAT CHANGES
+--------------------------------------------------
+
+5.1 Rules (as implemented in live modelx)
+
+  R1 Ownership. A private object (an Impl whose Space has a _collect_frame) is owned by that
+     frame. A key is owned by the innermost frame of the current chain that owns an object in
+     it (tuples and frozensets are searched; Cells bound methods and Namespaces count).
+  R2 Scoped node. A cached call whose key is owned and whose object is not private is scoped
+     in the key's owner. It is looked up in owner.scoped, else evaluated with the owner as the
+     current frame, then stored there. Cells (on_eval_scoped) and collect runners implement it;
+     ItemSpace creation with an owned key still raises (5.3).
+  R3 Reachability. An object owned by a frame outside the current chain (an inner frame, or a
+     released one) cannot be read or passed: RuntimeError.
+  R4 Boundary (unchanged, extended to chains). A private or scoped node may be evaluated only
+     while the nearest durable cached node on the call stack is the chain's durable caller.
+     A durable nested collect has its own caller, so its items cannot read the enclosing item.
+  R5 Dependencies. Every external cached node read, every external Reference read, the dynbase
+     of every private item tree, and the Space of every scoped Cells or collect, anywhere in
+     the chain, is recorded on the chain's durable caller (shared nodes/refs/bases sets).
+  R6 Release. A frame releases its scoped values, then its private Spaces. Frames of a scoped
+     collect are released per coordinate, like any collect frame.
+  R7 Declarations. Redeclaring or removing a Space's collect clears every durable collect
+     result whose bases contain that Space (they may have run it in scope).
+  R8 Errors. An error inside a scoped evaluation stores nothing; frames are released by their
+     finally blocks. When an error is caught inside a frame, rolled-back nodes of that frame,
+     of frames inside it, and scoped nodes owned by it are discarded from the rollback list.
+  Proposed, not built:
+  R9 In-frame release. `cells.release(*args)` on a private Cells or a scoped call drops the
+     value (no graph involved); refused on durable values (that is (v)).
+
+5.2 Invariants preserved
+
+  I1 No durable cache (Cells data, collect results, param_spaces, dynamic_cache) holds a key
+     containing a private object, and no TraceGraph/ReferenceGraph node or edge refers to a
+     private object or a scoped node.
+  I2 A durable value never depends on a private or scoped value (boundary rule).
+  I3 A durable collect result is invalidated by every change that could change it: everything
+     observed anywhere in its chain is on it (R5); the bases cover formula and member edits of
+     every Space run in scope.
+  I4 A scoped value never outlives any private object it can reach (innermost owner, R3).
+  I5 Results equal those of the same calculation with durable caches (determinism). Checked:
+     9-path solve bit-equal answers and trial counts; tests compare with hand-written loops.
+  Checked by _check_sanity after every scope test, and by the existing 1,405 core tests.
+
+5.3 Scoped ItemSpaces (specified)
+
+  `Market[_space, v, shock]` from a private item should create a private ItemSpace owned by the
+  key's owner frame, cached in owner.scoped. Pitfall found while prototyping: private trees
+  share frame.dynamic_cache keyed by dynamic_key, and a static parent's item has dynamic_key
+  (argvalues,): two scoped items of different Spaces with equal arguments and a child Space of
+  the same name would swap interfaces. Key the frame's dynamic cache by (parent, dynamic_key)
+  before enabling this.
+
+5.4 Declarations copied and inherited (specified)
+
+  copy(): copy (parameter, domain name) when the copy has the domain and collect_outputs.
+  Derived Spaces: a Space without its own declaration uses the nearest base's declaration;
+  its runner and result cache are its own; set_collect on a base invalidates subs without
+  their own declaration; write_model writes own declarations only; the exporter emits collect
+  methods for every class that has a declaration, own or inherited; the compiler's hook follows.
+
+5.5 Observable changes for existing models
+
+  Nothing changes for a model that runs today, except error cases becoming results:
+    - a cached call taking a private item (or a tuple/frozenset holding one) used to raise
+      "A cached external formula cannot take a temporary Collect ItemSpace argument"; it is
+      now a scoped call. (Three existing tests asserted that error; they now assert the result.)
+    - an empty domain used to raise ValueError; it now gives an empty result.
+    - set_collect used to reject a domain Cells with parameters and a parameter name; both are
+      accepted when the parameters are other parameters of the Space formula.
+    - a private object of an inner or released frame read through a side channel used to be
+      treated as a durable object (unsound); it now raises.
+    - after an error caught inside nested frames, rolled-back nodes of released inner frames
+      are no longer kept for the next traceback.
+  Performance for models that do not use scoped calls: see section 7 (one keyword argument and
+  one list check added to the call stack's push/pop).
+
+
+6. EXPORT
+---------
+
+6.1 Built (modelx/export/_mx_sys.py, _mx_collect.py, exporter.py)
+
+  * A registry `_SCOPES: id(root) -> (root, serial, scope dict)`. Each private collect root is
+    registered when built (serial and parallel paths) and removed, its scope cleared, by
+    release_collect_item.
+  * collect_from_space: if an argument (searched through tuples) is a member of a registered
+    root (via its _mx_roots), the innermost such root's scope dict is used as the cache instead
+    of the Space's _mx_collect_cache; the parallel path is not used for such a call.
+  * Generated domain expression: `self.members(c)` for a domain Cells with parameters, the
+    bare parameter for a parameter domain. Empty coordinates skip the compiled hook.
+
+6.2 Specified, not built
+
+  * Scoped Cells in exports: a cached Cells called with a member of a registered root is cached
+    in the Cells' own dict today (retained, and with item reuse, stale). The generated cache
+    lookup should route to the root's scope when `_mx_sys._SCOPES` is non-empty and an argument
+    is a BaseSpace (one global read in the common case).
+  * Scoped ItemSpaces in exports (`_mx_itemspaces` keyed by a root member): same routing.
+
+6.3 Workers and locks
+
+  Live modelx evaluates on one executor thread; nothing to lock. In exports and compiled models
+  a scoped call is evaluated serially in the thread that owns the root; its cache is the root's
+  scope (thread-confined), so it needs no lock. The registry is a dict with distinct keys per
+  root (atomic operations; free-threaded CPython locks dicts internally). locked_spaces is
+  unchanged: a Space read durably by worker items must still be locked. Advice for authors:
+  give a scoped callee a domain that is a Reference or a parameter (a domain Cells of a static
+  Space is a durable cache that worker threads would fill).
+
+
+7. MEASUREMENTS (results/, run_demo.sh; live modelx, X-SBA cert_kink, 5,000 bonds, 9 paths)
+------------------------------------------------------------------------------------------
+
+<<MEASUREMENTS>>
+
+
+8. WHAT THE COMPILER (modelx-cython) MUST DO -- specification only
+------------------------------------------------------------------
+
+  C1 Register private roots. Every root the collect hook builds or reuses must be registered
+     with `_mx_sys.enter_collect_scope(root)` before its outputs are read, and released (scope
+     cleared, entry removed) when the hook releases or resets it (_mx_release_collect_tree,
+     _mx_reset_root_*). With item reuse (reset_root) the same object serves the next
+     coordinate: without the reset, a scoped call keyed by that root returns the previous
+     coordinate's result. Until C1 exists the compiler must refuse a model whose Space formula
+     parameter receives a Space object (detectable in the trace sample), or disable reuse.
+  C2 Object-typed Space parameters. A parameter that receives an item is `object`; the
+     generated item constructor assigns it like any object parameter. No native typing loss
+     for the inner Cells (they read path.unit_receipts() as today's dynamic Reference does).
+  C3 The hook may receive an empty `coords`; the runtime now skips the hook then.
+  C4 Domain expression. The compiler parses `_mx_collect_run`; it must accept
+     `self.<cells>(<params>)` and a bare parameter as the domain argument.
+  C5 Workers. A scoped nested collect runs inside a worker: the runtime does not start a pool
+     for it (`_collect_once` is skipped). The preflight lock rule is unchanged. Scoped Cells in
+     compiled caches need the same routing as 6.2 (dense caches cannot hold an object key, so
+     a Cells called with an object argument already uses a dict cache).
+  C6 Registry access from Cython: `scope_of` reads `_mx_roots` of BaseSpace objects; the
+     attribute must be readable from Python code in the compiled _mx_sys (public/readonly).
+
+
+9. EXPLICITLY OUT OF SCOPE
+--------------------------
+
+  * Window eviction / carried-state folds (D5).
+  * Durable per-key release with hollow nodes ((v)), and in-frame release (R9): specified.
+  * Scoped ItemSpaces (5.3), scoped Cells in exports (6.2), the compiler (8), declaration
+    copy/inheritance (5.4): specified.
+  * Parallelism inside a scoped call (e.g. the trials of one path on several workers).
+  * Any finance semantics in modelx: none were added.
+
+
+10. WHAT I DID NOT BUILD, AND WHAT I AM UNSURE OF
+-------------------------------------------------
+
+<<UNSURE>>
