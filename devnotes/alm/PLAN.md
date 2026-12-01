@@ -1,165 +1,180 @@
 # lifelib ALM — research and delivery plan
 
-**Status:** draft v0.1 (pre-critique), 2026-12-01. Companion: [`ARCHITECTURE.md`](ARCHITECTURE.md).
+**Status:** draft v0.2, 2026-12-01 — revised after the independent review
+([`reviews/CRITIQUE-v0.1.md`](reviews/CRITIQUE-v0.1.md)). Companion: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## 1. How this plan works
 
-* Every architectural choice (C1..C16) is settled by a **decision record** in
-  `devnotes/alm/decisions/Dnn-*.md`: options, evidence, decision, what would reopen it.
-* Evidence comes from **experiments** (`devnotes/alm/experiments/Xnn-*/`, each with code, raw
-  results JSON and a `REPORT.md`) and **research notes** (`devnotes/alm/research/Rnn-*.md`).
-* Each experiment states hypotheses with a numeric pass/fail threshold *before* it runs.
-* The orchestrator reviews every report independently (re-runs the headline benchmark alone on a
-  quiet machine, reads the generated code for any "native" claim, checks parity against an
-  independent oracle) and sends it back if a claim is not supported.
+* A choice (C1..C18) is closed by a **decision record** `decisions/Dnn-*.md`: options, evidence,
+  decision, and what would reopen it.
+* Evidence comes from **experiments** (`experiments/<id>/` with code, raw results and
+  `REPORT.md`) and **research notes** (`research/<id>.md`).
+* **Baseline first.** Wave 1 runs on the unmodified branches. A platform change (modelx,
+  modelx-cython) is built only for a gap that a wave-1 experiment measured.
+* The orchestrator reviews each report independently: re-runs the headline number alone on a
+  quiet machine, reads generated code behind any "native" claim, checks parity against an
+  independent oracle, and returns the work if a claim is not supported.
 
 ### Experiment protocol
 
-1. Baseline branches as in `ARCHITECTURE.md` §1; shared venv `/home/user/.venv-alm`
-   (CPython 3.13, Cython 3.3). An experiment that changes modelx or modelx-cython works in its
-   own git worktree and its own venv so that others keep a stable toolchain.
-2. Timings: fresh process, warm-up excluded and reported separately, minimum and median of at
-   least 7 repeats, pinned to one core (`taskset -c`), machine load noted. Never report only a
-   ratio: always absolute times and the workload size (instruments, active instruments, flows,
-   months, calls).
-3. Memory: peak RSS of a fresh process and retained objects after the run.
-4. Parity: live vs exported vs compiled to 1e-10 relative unless stated; kernels against an
-   independent oracle (closed form, QuantLib, or a naive Python loop written separately).
-5. A "native" claim needs a generated-C audit (no `PyObject_Call*`, `PyNumber_*`,
-   `__Pyx_PyObject_GetAttr*` in the hot function) attached to the report.
-6. Report what failed and what was not run.
+1. Two shared environments, read-only for experiments: `/home/user/.venv-alm` (CPython 3.13,
+   GIL) and `/home/user/.venv-alm-ft` (free-threaded CPython 3.14.6, GIL off). Cython 3.3.
+   The machine has 4 cores and 15 GB. An experiment that edits modelx or modelx-cython uses its
+   own worktree and venv.
+2. Single-thread timings: fresh process, warm-up reported separately, min and median of >= 7
+   repeats, `taskset -c 0`. Multi-worker timings: 3.14t, unpinned, 1/2/4 workers, same repeats.
+   Other agents share the machine: record `uptime` load with each number.
+3. Always absolute times with the workload size: instruments, **active** instruments by month,
+   flows, months, calls. Books are **sustained** (reinvested) unless the run-off case is the subject.
+4. Memory: peak RSS of a fresh process, and objects retained after the run.
+5. Parity: same-binary runtimes bit-equal; across runtimes 1e-12 relative for single-thread
+   sums; multi-worker sums 1e-7 relative (summation order). Kernels against an independent
+   oracle (closed form, QuantLib, or a separately written naive loop).
+6. "Native" needs a generated-C audit of the hot function.
+7. Report what failed and what was not run.
 
-## 2. Target workloads and budgets (proposed; to be confirmed with the owner)
+## 2. Target workloads and budgets (proposed; owner to confirm)
 
-| ID | Workload | Size | Budget (compiled, 1 worker unless stated) |
+| ID | Workload | Size | Budget |
 |---|---|---|---|
-| W1 | Outer projection, one scenario | 10,000 catalog instruments (5,000 initially active, sustained by reinvestment), 600 months, annual rebalance, 10,000 liability policies | <= 5 s excluding liability collects; <= 1 GB |
-| W2 | Risk snapshot at one `(s, t)` | 10,000 instruments x (base + 12 key rates + spread + FX) | <= 20 ms |
-| W3 | BEL at t0 (SBA) | 9 paths x funding solve, 5,000 instruments, 600 months | <= 10 s; <= 1 GB |
-| W4 | Stochastic outer run | 100 scenarios x 600 months, W1 size | <= 10 min on 8 workers; <= 4 GB |
-| W5 | Future EBS | BEL + RM at 30 annual points on 100 scenarios | feasibility to be established (see §2.1) |
-| W6 | ABS | 10,000 loans, 360 months, 2-5 tranches, valued at 30 annual points | <= 1 s per valuation point |
+| W1 | Outer projection, one scenario | 10,000 catalog instruments, ~5,000 active throughout, 600 months, annual decisions, value/risk at decision dates only, 10,000 policies | assets + portfolio <= 5 s on one thread; liabilities reported separately; <= 1 GB |
+| W2 | Risk snapshot at one date | 10,000 instruments x (base + 12 key rates + spread + FX) | <= 25 ms |
+| W3 | BEL at t0 (SBA) | 9 paths x funding solve, 5,000 active instruments, 600 months | <= 10 s; <= 1 GB |
+| W4 | Stochastic outer run | 100 scenarios, W1 size | <= 15 min on 4 workers; <= 4 GB |
+| W5 | Future EBS | BEL + RM + BSCR at 30 annual points on 100 scenarios | method and budget set by X-COST |
+| W6 | ABS | 10,000 loans, 360 months, 2-5 tranches, 30 valuation dates | <= 1 s per valuation date |
 
-### 2.1 Scale arithmetic that shapes the architecture
+### 2.1 Scale: what is known, and what is not
 
-* **Asset side of W5.** 100 scenarios x 30 points x 9 paths x ~8 trials x ~480 months
-  ~= 1.0e8 inner portfolio-months. At 0.1 ms per inner month (the order the prior prototypes
-  reported for 5,000 bonds) that is ~3 h on one worker. Sharing unit economics across trials
-  and a solver that needs 3-4 trials instead of 20 are therefore first-order, not refinements.
-* **Liability side of W5.** With one-way coupling, liabilities are funding-independent: one book
-  projection per `(s, t, k)` = 27,000 book projections. The DV01 baseline measures 0.24 ms per
-  policy valuation (40,950 valuations in 9.85 s), so 1,050 policies cost ~1.9 h and 10,000
-  policies ~18 h on one worker. **The nested liability valuation, not the asset kernel, is the
-  likely bottleneck of future EBS**; W5 needs grouping, path reuse or a proxy, and this must be
-  decided before M6.
-* **Memory.** Units held `qty[N]` for N = 10,000 over 600 months is 48 MB per retained run;
-  unit values with 14 shocks is 1.1 MB per month. Retaining either per trial per path per point
-  is impossible; retaining one window is trivial. Lifetimes (§3.1 of the architecture) are a
-  correctness requirement of the design.
+Brute-force W5 is `100 scenarios x 30 points x 9 paths x trials x ~480 months`:
+
+| Quantity | Optimistic | Pessimistic | Source |
+|---|---|---|---|
+| inner month, 5,000 active bonds | 0.1 ms | 0.9 ms | prior prototypes (run-off vs scaled to an active book); **to be measured** |
+| trials per path | 2 (homogeneous strategy) | 40 (bisection, prior V6) | to be measured in X-SBA |
+| asset side, one thread | ~0.7 h | ~130 h | product of the above |
+| liability valuation per policy | 0.15 ms | 0.24 ms | dv01 baseline, depends on remaining months; **to be re-measured here** |
+| liability side, 27,000 book projections, 1,050 / 10,000 policies | 1.2 h / 11 h | 1.9 h / 18 h | product |
+| BSCR at each point, projected capital in the risk margin | x (1 + number of stressed BELs) | — | R1 |
+
+Conclusion: **future EBS by full nesting is out of reach on both sides** unless trials per path
+fall to ~2 *and* liabilities are reused or compressed; BSCR stresses multiply whatever remains.
+A proxy for BEL/RM/BSCR at `(s, v)`, fitted on a pilot of fully nested points, is therefore a
+primary option (C17), and the nested machinery must at least be fast and bounded at **one**
+point (W3), because the pilot needs it.
 
 ## 3. Hypotheses
 
-| ID | Hypothesis | Tested by | Threshold |
+| ID | Hypothesis | Experiment | Decision it drives / threshold |
 |---|---|---|---|
-| H1 | For standard instruments, one array-valued Cell per family calling a batch kernel beats scalar per-instrument Cells through compiled `collect` | X2 | >= 10x at 5,000 instruments per valuation; if < 3x, prefer scalar Cells for transparency |
-| H2 | Python-authored Cython kernels match handwritten C++ | X2 (re-check of prior probe) | within 15% |
-| H3 | Calling kernels through Python from compiled Cells costs a material share of an inner month | X1 | if boundary cost < 5% of a W3 trial, the typed external interface is deferred |
-| H4 | A typed external interface can be added to modelx-cython generically (no finance semantics) and keeps live/export/compiled parity | X1 | generated-C audit clean; parity 0 ulp |
-| H5 | Nested disposable scopes bound peak memory to one trial plus shared scenario data, at < 5% time overhead per scope | X3 | measured on a 4-level toy nest |
-| H6 | Window retention or a fold removes the need for explicit clears in time recursions | X3 | retained objects independent of horizon |
-| H7 | A generic secant-bracket solver needs <= 5 trials per funding solve on realistic residuals and never returns the infeasible side | X4 | measured on linear, kinked and non-monotone residuals |
-| H8 | Premium calibration works on the baseline today through `collect(args)` | X4 | live/export/compiled parity |
-| H9 | Compiling the Cell layer of the portfolio recursion gives a material gain over export once kernels are native | X5 | report the ratio; if < 1.3x, compiled Cells are optional for the asset side |
-| H10 | The end-to-end skeleton (market, bonds, portfolio, MYGA liabilities, KRD rebalance) meets W1 scaled down, with the time split measured | X5 | profile sums to wall time within 10% |
-| H11 | Scalar loan Cells through collect are within 3x of vector Cells for 10,000 heterogeneous loans and faster for <= 100 cohorts | X7 | absolute times |
-| H12 | LP assembly from preallocated arrays plus stateless HiGHS keeps the optimiser under 20% of W1 | X8 | measured |
-| H13 | Derivative and multi-currency kernels match QuantLib to 1e-10 per unit, including CSA discounting and basis | X6 | parity table |
-| H14 | SBA BEL on a mixed portfolio can share >= 80% of work across funding trials | X9 | trial time vs cold time |
-| H15 | Future EBS (W5) is feasible only with liability reuse/grouping | X10 | measured extrapolation |
+| H1 | Per-instrument scalar Cells through compiled collect cost little enough to be the pass-1 representation for standard assets | X-UNIT | C1: adopt for a family if pass 1 for W1 is <= 1 s on one thread (20% of the W1 budget); otherwise batch kernel |
+| H2 | The instrument-major pass 1 + matrix-driven portfolio beats per-month array Cells in time and peak RSS | X-UNIT, X-SKEL | C1/C5: both measured at W1 size |
+| H3 | The Python boundary between compiled Cells and kernels is < 5% of a W3 inner trial | X-COST | C3: if true, the typed external interface is deferred |
+| H4 | Compiling the portfolio Cell layer changes inner-trial time by < 1.3x versus export when kernels are native | X-SKEL | whether the asset-side Cell layer needs typed records/arrays at all |
+| H5 | For a certified strategy, feasibility is monotone in funding and bisection returns a `b` within `tol` of the least feasible grid point on linear, kinked and lot-size cases | X-SBA | C13, C18 |
+| H6 | For a positively homogeneous strategy the requirement is found in <= 3 trials | X-SBA | C18; W3 and W5 budgets |
+| H7 | With plain collect, one-element-domain trials and explicit clears, peak RSS of a W3-shaped run is bounded by shared path data + one trial, independent of the number of trials | X-SBA | C4: if false, scopes on items are built (P-SCOPE) |
+| H8 | On this machine, compiled collect scales >= 2.5x from 1 to 4 workers on 3.14t for dv01 and for an asset pass 1 | X-COST | C11; W4 |
+| H9 | Full nesting for W5 exceeds any acceptable budget even at measured best-case unit costs | X-COST | C17: proxy track starts in wave 2 |
+| H10 | The skeleton meets W1 scaled down with accounting identities exact and the time split published | X-SKEL | M1 gate |
+| H11 | Scalar loan Cells through collect are within 3x of vector Cells for 10,000 heterogeneous loans | X-ABS | C6 |
+| H12 | The annual LP (assembly + solve) fits in 2 s of the W1 budget at 10,000 candidates | X-OPT | C8 |
+| H13 | Legs + packages reproduce QuantLib IRS / FX forward / XCCY values to 1e-10 per unit, with CSA discounting | X-DERIV | C9, C15 |
+| H14 | A proxy fitted on <= 5% of points reproduces nested BEL at held-out points within 0.5% | X-PROXY | C17 |
 
-## 4. Choices, alternatives and how each is decided
+## 4. Choices, alternatives and deciding evidence
 
-| # | Choice | Alternatives | Decided by | Decision due |
+| # | Choice | Alternatives | Decided by | Due |
 |---|---|---|---|---|
-| C1 | Asset Cell granularity | (a) array per family; (b) scalar per instrument via collect; (c) hybrid by family | X2 | M0 |
-| C2 | Kernel form | (a) typed records + functions; (b) engine `cdef class` with methods; (c) C++ | X1, X2 | M0 |
-| C3 | Kernel reach from compiled Cells | (a) cimport via spec; (b) Python calls; (c) native sources copied into the model | X1 | M0 |
-| C4 | Nested lifetimes | (a) `evaluate` scopes; (b) fold; (c) explicit clears; (d) external driver | X3 | M0 |
-| C5 | Recursion state retention | (a) window; (b) fold carry; (c) whole-run retained then released with the trial | X3 | M0 |
-| C6 | Loan representation | (a) scalar via collect; (b) vector Cells; (c) rule by pool size | X7 | M5 |
-| C7 | Evolving universe | (a) per-scenario catalog with candidates; (b) run-time append; (c) generic reinvestment buckets | X5, X8 | M1/M4 |
-| C8 | Rebalancing | (a) LP on tradable units; (b) QP; (c) rules | X8 | M4 |
-| C9 | Hedge linkage | (a) packages + overlays; (b) free rows | X6, X8 | M4 |
-| C10 | Collateral | (a) cash VM per netting set; (b) none | X6 | M4 |
-| C11 | Scenario dimension | (a) ItemSpace + parallel collect; (b) arrays over scenarios | X5 | M1 |
-| C12 | Packaging | (a) separate wheels; (b) native sources; (c) both | X1 | M2 |
-| C13 | Solver | (a) generic function; (b) modelx construct; (c) external loop | X4 | M2 |
-| C14 | Liability coupling | (a) one-way; (b) two-way | X9, R1 | M6 |
-| C15 | Dates | (a) exact dates, monthly steps; (b) integer months | X6 | M3 |
-| C16 | Accounting basis | (a) market value; (b) + amortised cost | R1 | M6 |
+| C1 | Pass-1 representation | batch kernel; scalar Cells via collect; per-month array Cells; by family | X-UNIT | M0 |
+| C2 | Kernel form | typed records + functions; engine objects | X-UNIT, X-COST | M0 |
+| C3 | Kernel reach | Python calls; typed cimport | X-COST | M0 |
+| C4 | Scope lifetimes | collect + clears; scopes on items; fold; process per scenario | X-SBA, X-SKEL | M0 |
+| C5 | Recursion state | retain and release with scope; checkpoints; window | X-SKEL | M0 |
+| C6 | Loans | scalar via collect; vector Cells | X-ABS | M5 |
+| C7 | Evolving universe | per-path catalog with candidates; append; reinvestment buckets | X-SKEL, X-OPT | M1/M4 |
+| C8 | Rebalancing | LP on units; QP; rules | X-OPT | M4 |
+| C9 | Derivatives | legs + packages; dedicated books | X-DERIV | M3 |
+| C10 | Collateral | cash VM per netting set; none | X-DERIV | M4 |
+| C11 | Scenario dimension | ItemSpace + parallel collect; array axis | X-COST, X-SKEL | M1 |
+| C12 | Packaging | wheel + templates; sources per model | P-EXT or D-note | M2 |
+| C13 | Solver | generic function; modelx construct | X-SBA | M0 |
+| C14 | Liability coupling | one-way; two-way | R1, X-SBA | M6a |
+| C15 | Dates | exact dates + monthly steps; integer months | X-DERIV | M3 |
+| C16 | Accounting basis | market value; + amortised cost | R1 | M6a |
+| C17 | Future EBS | proxy on nested pilot; full nesting | X-COST, X-PROXY | M0 / M6c |
+| C18 | SBA inner strategy | certified; homogeneous; general | R1, X-SBA | M6a |
 
-## 5. Experiments and research
+## 5. Work packages
 
-### Wave 1 — foundations (gate M0)
+### Wave 1 — evidence on the unmodified baseline (gate M0)
 
-* **X1 Typed external interface.** On modelx-cython `pr/collect-10`: measure the cost of a
-  compiled Cell calling an external Cython module today (Python call, `object` record, attribute
-  reads, memoryview hand-off); design and prototype a generic spec-driven `cimport` path for
-  module functions, extension-type References and extension-type Cell returns; compare with the
-  `native_sources` route; live/export/compiled parity. Output: D2, D3 inputs, a patch and tests.
-* **X2 Asset granularity and kernel form.** Fixed-rate bonds at 100 / 5,000 / 20,000 with
-  realistic schedules: (a) batch kernel from an array Cell, (b) scalar `Bond[idx]` Space through
-  compiled `collect` at 1 and 4 workers, (c) NumPy-in-Cell; values, monthly receipts, 14-shock
-  risk; live/export/compiled; C++ comparator for the kernel. Output: D1.
-* **X3 Scopes and retention.** In modelx `pr/collect-5`: characterise what `collect` cannot do
-  for the nest outer `(s,t)` > path `k` > trial `b` > month `u`; prototype the smallest
-  generalisation (nested/bound-child evaluate, inheritance of the declaration, shared parent
-  values) and a retention mechanism for recursions (window vs fold); measure retained objects,
-  RSS and overhead; export parity. Output: D4, D5 and a patch with tests.
-* **R1 Bermuda EBS requirements.** From primary BMA sources where reachable: SBA mechanics
-  (scenarios, eligible assets, reinvestment/disinvestment, default and downgrade costs,
-  transaction costs, lapse/expense treatment), standard approach alternative, risk margin (cost
-  of capital, which risks, projection of the BSCR), BSCR structure relevant to assets
-  (fixed-income, currency, concentration, interest-rate/liquidity), and what each requires of
-  the calculation graph. Every statement tagged *verified with source* or *unverified*.
+* **X-COST — calibration and cost model.** Re-measure dv01 (direct, collect, 1/2/4 workers) on
+  this machine under 3.13 and 3.14t. Micro-benchmarks: µs per policy-month, per bond flow in a
+  batch kernel on an active book, per collect item, per Python call from a compiled Cell into a
+  Cython extension (function, method, record attribute, memoryview hand-off). A parametric cost
+  model (a script, not prose) for W1-W5 with regulatory multipliers left as parameters. H3, H8, H9.
+* **X-UNIT — pass-1 representation.** Fixed-rate bonds, sustained book, 100 / 5,000 / 20,000
+  instruments, 600 months: receipts matrix, values and 14-shock risk at 50 dates, computed by
+  (a) batch kernel (Python-authored Cython), (b) scalar `Bond[i]` Space through compiled
+  collect, (c) per-month array Cells; live / exported / compiled; 1 and 4 workers; RSS. H1, H2.
+* **X-SBA — t0 funding slice and solver.** On the baseline: prescribed paths, a simple bond
+  book, synthetic liability flows, an inner portfolio run-off as a disposable collect item, the
+  no-borrowing predicate, certified and homogeneous strategies, `solverlib`; trials per path,
+  time per trial, retained objects and RSS; plus premium calibration on an existing lifelib
+  SEC model through `collect(args)`. H5, H6, H7.
+* **X-SKEL — walking skeleton.** One model on the baseline: `Scenarios` (deterministic + one
+  G2++ path), `Market`, `Assets` (fixed bonds, simplest pass 1), `Portfolio` recursion with
+  identity Cells, `Liabilities` adapted from `dv01_sec`, annual key-rate rule rebalance with
+  reinvestment candidates. Live / exported / compiled, W1 scaled, time split, RSS. H4, H10.
+* **R1 — Bermuda EBS requirements** from primary sources: SBA mechanics, eligible assets,
+  reinvestment and disinvestment, default/downgrade and transaction costs, lapse and expense
+  treatment, fungibility, the standard approach, risk margin, BSCR modules that touch assets,
+  recent changes; each statement tagged *verified (source, paragraph)* or *unverified*; and
+  what each rule requires of the calculation graph.
 
-### Wave 2 — vertical slice and solver (gate M1/M2)
+### Wave 2 — conditional on wave 1
 
-* **X4 Solver.** Generic root finder; residual through `collect(args)` today and through scopes
-  after X3; toy funding problems (linear, kinked, lot-size non-monotone) and premium calibration
-  on an existing lifelib SEC model.
-* **X5 Walking skeleton.** One model: `Scenarios` (deterministic + one G2++ path), `Market`,
-  `Assets` (fixed bonds), `Portfolio` recursion, `Liabilities` from `dv01_sec`, annual KRD
-  rebalance by rule with reinvestment candidates. Live/export/compiled; time split; W1 scaled.
-* **X6 Derivative and multi-currency kernels.** FRN, IRS, FX forward, FX/XCCY swap with CSA
-  discounting, fixings, basis; QuantLib oracle; signed receipts by currency; collateral account.
+* **P-SCOPE** (if H7 fails or C6 needs it): collect/evaluate on Spaces inside items, domains
+  that depend on arguments, inherited declarations, scope-owned shared caches; modelx + compiler.
+* **P-EXT** (if H3 fails): generic typed external interface in modelx-cython.
+* **X-DERIV**: floaters, swap and FX legs, packages, CSA discounting, fixings; QuantLib oracle;
+  collateral account. H13.
+* **X-PROXY** (if H9 holds): proxy BEL at `(s, v)` on a pilot of nested points. H14.
+* **X-SCEN**: `ScenarioSet` schema, G2++ adapter, basis and spread treatment, conditional and
+  prescribed derived sets, credit cost inputs.
 
-### Wave 3 — management actions, ABS, Bermuda
+### Wave 3
 
-* **X7 Loans/ABS**: scalar vs vector, waterfall Cells, conditional valuation, `FlowBook` hand-off.
-* **X8 Mandate optimiser**: LP assembly, tradable units and packages, sustained active book.
-* **X9 SBA BEL on mixed assets** at t0 with the solver; sharing across trials.
-* **X10 Future EBS feasibility**: nested BEL/RM at `(s, t)`; liability reuse strategies.
+* **X-ABS** loans and waterfall (H11); **X-OPT** mandate optimiser on tradable units, sustained
+  book (H12); **X-BEL** SBA on a mixed portfolio with real liabilities; **X-RM** risk margin and
+  BSCR method; **X-EBS** future points with the method chosen in C17.
 
 ## 6. Milestones
 
-| Milestone | Outcome | Exit gate |
+| Milestone | Outcome | Exit gate (measurable) |
 |---|---|---|
-| **M0 Foundations decided** | D1-D5 recorded; R1 written; architecture v1.0 | every H1-H6 has a measured answer; orchestrator has reproduced each headline number |
-| **M1 Walking skeleton** | single-currency bonds + MYGA liabilities + annual KRD rebalance on one model, three runtimes | parity; W1 (scaled) time split published; H9, H10 answered |
-| **M2 Platform ready** | scopes, retention, solver, typed external interface as reviewable branches with tests and docs | modelx and modelx-cython test suites green; no finance semantics in either; upstream PR drafts ready for the owner |
-| **M3 Instruments and market v1** | FRN, IRS, FX forward, FX/XCCY swap; multi-currency accounts; shocks; ESG adapter | H13; no look-ahead test; W2 |
-| **M4 Management actions** | mandate optimiser, packages, overlays, cash VM collateral, sustained book | H12; replay test of every trade plan; W1 full size |
+| **M0 Evidence on the baseline** | D-records for C1-C5, C13, C17; R1; architecture v1.0 | H1-H9 each have a measured answer reproduced by the orchestrator; R1 lists every rule the design uses with its tag |
+| **M1 Walking skeleton hardened** | bonds + MYGA liabilities + annual rule rebalance, three runtimes | identities exact to 1e-9 of balance; trade replay test; W1 at full size within budget or the overrun explained by a measured split; RSS within budget |
+| **M2 Platform (only measured gaps)** | at most P-SCOPE and P-EXT, each a separate branch with tests and docs | upstream test suites green; no finance semantics; API reviewed by the owner before merge |
+| **M3 Market, scenarios, instruments v1** | scenariolib schema + adapters; floaters; swap/FX legs; multi-currency accounts; shocks | H13; no-look-ahead test; W2 |
+| **M4 Management actions** | mandate optimiser, packages, overlays, cash VM collateral | H12; replay of every plan; W1 with LP |
 | **M5 ABS** | loan Cells, waterfall, conditional valuation, in-portfolio | H11; W6 |
-| **M6 Bermuda EBS** | SBA BEL on mixed assets at t0, risk margin, BSCR; then future points | R1 statements used are *verified*; W3; W5 feasibility answered |
+| **M6a BEL at t0** | SBA on mixed assets with real liabilities | every rule used is *verified* in R1; W3 |
+| **M6b Risk margin and BSCR** | method note + implementation at t0 | reconciles to a hand calculation on a toy book |
+| **M6c Future points** | chosen method (proxy or nesting) on W5 | H14 or measured nested budget |
 | **M7 Library release** | lifelib `alm` library, docs, tests, premium-calibration example | lifelib conventions; CI green |
+
+Critical path: R1 -> SBA predicate and strategy class (C18) -> X-SBA -> scope mechanism (C4) ->
+W5 method (C17). Second chain: scenario data model -> legs and packages -> collateral.
 
 ## 7. Risks
 
 | Risk | Mitigation |
 |---|---|
-| Platform patches diverge from what upstream accepts | keep each extension generic, small, separately tested; owner reviews API before M2 |
-| Benchmarks on run-off books flatter the kernels | W1 requires a sustained active book; report active counts |
-| Regulatory method wrong in detail | R1 before M6; "verified/unverified" tags; no regulatory claim in docs without a source |
-| Liability nesting dominates W5 | measure in X10 before designing RM/BSCR at future points |
-| Shared 4-core machine distorts timings | protocol §1; orchestrator re-runs headline numbers alone |
+| Platform patches diverge from what upstream accepts | build only measured gaps; small, generic, separately tested; owner reviews the API |
+| Run-off benchmarks flatter kernels | sustained books; active counts reported |
+| Regulatory method wrong in detail | R1 before M6a; tags; no regulatory claim without a source |
+| Future EBS infeasible | proxy track from wave 2; W3 fast at one point for the pilot |
+| Shared 4-core machine distorts timings | protocol; orchestrator re-runs headline numbers alone |
+| Retention needs a new modelx invariant | prefer scope release over eviction; decide from measured RSS |

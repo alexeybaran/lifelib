@@ -1,91 +1,152 @@
 # lifelib ALM — target architecture
 
-**Status:** draft v0.1 (pre-critique), 2026-12-01. Companion: [`PLAN.md`](PLAN.md).
-Everything here is a *proposal to be tested*; each choice names the experiment in `PLAN.md`
-that confirms or overturns it. Code blocks are sketches unless a path to working code is given.
+**Status:** draft v0.2, 2026-12-01 — revised after the independent review
+([`reviews/CRITIQUE-v0.1.md`](reviews/CRITIQUE-v0.1.md), response in
+[`reviews/RESPONSE-v0.1.md`](reviews/RESPONSE-v0.1.md)). Companion: [`PLAN.md`](PLAN.md).
 
-## 1. Baseline this builds on
+Everything here is a **proposal to be tested**. Each choice names the experiment in `PLAN.md`
+that confirms or overturns it. Code blocks are sketches; where a sketch does not run on today's
+branches the text says what is missing.
 
-| Repo | Branch (base of `claude/lifelib-asset-alm-library-s3l80l`) | What it gives us |
+## 1. Baseline
+
+| Repo | Base of `claude/lifelib-asset-alm-library-s3l80l` | What it gives us |
 |---|---|---|
-| modelx | `pr/collect-5` | `Space.set_collect(over=, outputs=)` / `Space.collect(*other_args)`: evaluate a parameterised Space at every coordinate of a domain in temporary ItemSpaces, keep only declared outputs (`individual`, `sum`), cache the result, export it, and expose a compiler hook. Export of dynamic Space References. `locked_spaces`. |
-| modelx-cython | `pr/collect-10` | Compiled `collect()` with worker threads (free-threaded CPython), dense/hash numeric caches, native cache hits, real-valued `**`, native `math` calls, `native_sources` (a `.pyx/.pxd` pair copied into the compiled model package and cimported). |
-| lifelib | `pr/sec-dv01-collect-6` | `*_US_SEC` scalar in-force compiled product models; `dv01_sec`: `Market[as_of_month, scen_id, shock]`, `Actual[idx, scen_id]`, `Valuation[valuation_month, idx, scen_id, shock]`, `Outer`; 1,050 policies x 39 valuations in 9.8 s (1 worker) / 3.1 s (4 workers). |
+| modelx | `pr/collect-5` | `Space.set_collect(over=, outputs=)` / `Space.collect(*other_args)`; export of dynamic Space References; `locked_spaces` |
+| modelx-cython | `pr/collect-10` | compiled `collect()` with worker threads on free-threaded CPython; dense/hash numeric caches; native cache hits; native `math`; `native_sources` |
+| lifelib | `pr/sec-dv01-collect-6` | `*_US_SEC` scalar in-force compiled product models; `dv01_sec` (`Market`, `Actual`, `Valuation`, `Outer`) |
 
-Known gaps in the baseline that this design depends on (all verified against the branches):
+What `collect` does and does not do today (each point checked by probe or test):
 
-* `collect` collects over **one** parameter of a **static** Space; an ItemSpace has no `collect`
-  (no nested / bound-child collect), the declaration is not inherited or copied, and an empty
-  domain raises.
-* No cache retention control other than `clear_*` and collect's release of whole items.
-* No solver.
-* A Reference to an object whose class lives outside the model package is typed `object` by
+* It evaluates a parameterised **static** Space at every coordinate of one parameter, in private
+  temporary ItemSpaces, keeps declared `individual`/`sum` outputs and caches the result by
+  `(domain, other args)`. A formula may call another static Space's `collect` (dv01 does).
+* It releases **only the private items**. Anything a private item reads from a shared static
+  Space (`Market[...]`, another `collect` result) stays cached there.
+* Not available: `collect` on a Space inside an ItemSpace; a domain that depends on the other
+  arguments ("loans of pool p"); inheritance or copying of the declaration; an empty domain.
+* Every distinct argument tuple is cached durably (40 solver iterates leave 40 results).
+* Compiled: item reuse is lost for Spaces with child Spaces or dynamic References, and
+  `_model`/`_parent`/`_space` reads fail with more than one worker.
+
+Other facts the design must respect:
+
+* **Clearing a modelx value clears its dependents.** A "keep only the last month" retention
+  cannot be built on `clear`; it would need eviction without invalidation, a new invariant.
+* Array-valued Cells are cached in Python dicts in compiled models (dense native storage is for
+  numeric scalars with integer keys).
+* A Reference to an object whose class is outside the model package is `object` to
   modelx-cython: calls into an external Cython library from a compiled Cell are Python calls.
-  There is no spec key for external types or cimports (`native_sources` is internal).
-* Exported/compiled models are immutable snapshots of inputs.
+* Exported and compiled models accept input assignment on a fresh instance; there is no
+  invalidation afterwards.
+* A derived Space inherits Cells but not the Space formula and not the collect declaration. In
+  exports, relative References inside ItemSpaces are not supported: an item gets its
+  collaborators through the `refs` returned by its Space formula.
 
-The earlier handover package (`lifelib_ALM_handover`, M0..E4, V1..V8) is treated as **scratch
-evidence that defines the use case**, not as code to port. Its measurements predate compiled
-`collect` and must be re-established on this baseline before they are relied on.
+The earlier handover package is **scratch evidence that defines the use case**. Its numbers
+predate compiled `collect`, were measured on run-off books, and are re-established before use.
 
 ## 2. Use cases and objectives
 
-### 2.1 Use cases
-
-| ID | Use case | Shape of the calculation |
+| ID | Use case | Shape |
 |---|---|---|
-| UC1 | **Outer ALM projection.** Assets, liabilities, cash, FX and collateral month by month on each economic scenario; management actions at a set frequency (annual by default). | `scenario s` x `month t`, recursion on portfolio state |
-| UC2 | **Valuation and risk snapshot** at any `(s, t)`: market value by family and currency, key-rate DV01, CS01, FX delta, liquidity ladder, of assets *and* liabilities. | `(s, t)` x `shock` |
-| UC3 | **Rebalancing against liabilities** (the DV01 example extended to a real asset side): match liability KRDs / cashflows subject to a mandate; reinvest; hedge with overlays. | optimiser or rules at rebalance dates |
-| UC4 | **Bermuda EBS at t0**: BEL by the scenario-based approach (SBA), risk margin, BSCR. | `reg scenario k` x `funding trial b` x `month u` |
-| UC5 | **Bermuda EBS at future points** `(s, t)` inside UC1. | UC4 nested in UC1 |
-| UC6 | **ABS with loan-level modelling in modelx Cells**, held in the same portfolio as standard assets. | loans x months, waterfall, conditional valuation |
-| UC7 | **Derivatives**: IRS, FX forwards, FX/XCCY swaps; hedges of single assets and of the portfolio; collateral. | signed cashflows, netting sets |
-| UC8 | **Premium calibration to a profitability target** (no assets). | solver over a pricing projection |
-| UC9 | **Inspection**: any intermediate value readable interactively in live modelx; the same model exported and compiled with identical numbers. | — |
+| UC1 | Outer ALM projection: assets, liabilities, cash, FX, collateral by month; management actions at a set frequency | scenario `s` x month `t` |
+| UC2 | Valuation and risk snapshot at a date: value by family and currency, key-rate DV01, CS01, FX delta, liquidity ladder, for assets and liabilities | `(s, date)` x shock |
+| UC3 | Rebalancing against liabilities subject to a mandate; reinvestment; hedge overlays | decision dates |
+| UC4 | Bermuda EBS at t0: BEL (scenario-based approach), risk margin, BSCR | path `k` x funding trial `b` x month `u` |
+| UC5 | Bermuda EBS at future points inside UC1 | UC4 nested in UC1, or a proxy of it |
+| UC6 | ABS with loan-level modelling in modelx Cells, in the same portfolio | loans x months, waterfall |
+| UC7 | Derivatives: IRS, FX forwards, FX/XCCY swaps; asset-level and portfolio-level hedges; collateral | signed legs, netting sets |
+| UC8 | Premium calibration to a profitability target | solver over a pricing projection |
+| UC9 | Inspection in live modelx; identical numbers exported and compiled | — |
+| UC10 | Reporting: analysis of change, liquidity stress, regulatory stress returns | later; must not be precluded |
 
-### 2.2 Objectives, in priority order
+Objectives in priority order: (1) correct and explicit financial semantics; (2) one composable
+modelx model; (3) native speed on representative, **sustained** books; (4) memory bounded by
+declared lifetimes; (5) extensible universe without a universal mutable instrument hierarchy;
+(6) small generic platform surface; (7) reproducible evidence for every decision.
 
-1. **Correct, explicit financial semantics**: no look-ahead, signed cashflows, FX and collateral
-   cash accounted once, independent replay of any selected funding/trade.
-2. **One composable modelx model**: accounting, policy, waterfall and recursion are Cells; the
-   same component Spaces serve outer, inner, actual and conditional calculations by wiring.
-3. **Native speed on representative size** (targets in `PLAN.md` §2, to be confirmed).
-4. **Bounded memory by construction**: every level of nesting has a declared lifetime.
-5. **Extensible instrument universe** without a universal mutable instrument hierarchy.
-6. **Small surface**: generic modelx / modelx-cython features only, no ALM runtime, no finance
-   semantics in the compiler.
-7. **Reproducible evidence** for every architectural decision.
+### 2.1 Conventions (fixed now, because they are cheap to fix and expensive to get wrong)
 
-## 3. Building blocks
+* **Signs.** Cash received by the company is positive. An asset value is positive when it is an
+  asset; a liability value is positive when it is an obligation. A sensitivity is always
+  `value(shocked) - value(base)`, for assets and liabilities alike. A gap is `assets - liabilities`.
+* **Names.** `s` outer scenario; `t` outer month (a Cell argument); `v` a valuation month (a
+  Space parameter); `k` a prescribed regulatory path; `b` a funding amount; `u` an inner month
+  (a Cell argument); `i` an instrument id; `c` a currency. **A Space parameter is never named
+  `t` or `u`**: formulas inherited into a nested Space would silently bind the Cell argument
+  over the enclosing parameter.
+* **No look-ahead.** A value at month `t` may read fixings up to `t` and the curve observed at
+  `t`; a conditional valuation from `(s, v)` never reads the outer path after `v`.
+
+## 3. The central structure: unit economics, then the portfolio
+
+Receipts, prices and risk **per unit held** do not depend on how much is held. That splits the
+asset side into two passes with a narrow contract between them:
+
+```mermaid
+flowchart LR
+  subgraph P1["Pass 1 - unit economics (instrument-major, quantity-independent)"]
+    K[assetlib batch kernels: bonds, floaters, swap and FX legs]
+    L[loan Cells -> waterfall Cells: ABS tranches]
+    X[any other Cell-modelled asset]
+  end
+  UE[["UnitEconomics on a path:
+  R[i, month]  receipts per unit, by currency of i
+  V[i, date]   value per unit at decision dates
+  K[i, date, shock]  risk per unit at decision dates"]]
+  subgraph P2["Pass 2 - portfolio (time-major, Cells)"]
+    PF["Portfolio recursion: qty, cash, collateral, trades"]
+  end
+  K --> UE
+  L --> UE
+  X --> UE
+  UE --> PF
+```
+
+* **This is the answer to "how do Cell-modelled assets join library-modelled assets":** every
+  asset source delivers rows of the same three matrices. The portfolio never knows the source.
+* The matrices are the unit of sharing: funding trials on one regulatory path reuse one
+  `UnitEconomics`; scenarios and shocks get their own.
+* Sizes for N = 10,000 instruments, 600 months: `R` 48 MB; `V` at 50 annual dates 4 MB; `K` with
+  14 shocks 56 MB. Monthly `K` (672 MB) is never built.
+* How pass 1 is computed is an open choice (C1): (a) batch kernel per family; (b) scalar
+  per-instrument Cells through compiled `collect`, as dv01 does for policies; (c) per-month
+  array Cells. All three fill the same matrices, so the choice can differ by family.
+
+## 4. Building blocks
 
 ```mermaid
 flowchart TD
   subgraph Platform
-    MX[modelx: collect, scopes, retention, export]
-    MC[modelx-cython: typed external interface, native collect]
-    SOL[solverlib: bracketed root / secant]
+    MX[modelx: collect; proposed: scopes on items, argument-dependent domains, scope-owned caches]
+    MC[modelx-cython: native collect; proposed if measured: typed external interface]
+    SOL[solverlib: generic bracketed solve]
   end
-  subgraph Packages["Kernel packages (Python-authored Cython, pure-Python fallback)"]
+  subgraph Packages["Packages: stateless, no caches, Python-authored Cython with Python fallback"]
+    SCL[scenariolib: ScenarioSet schema, generators and adapters, prescribed paths]
     MKL[marketlib: CurveSet, MarketContext, shocks, fixings]
-    ASL[assetlib: contracts -> prepared books -> value / receipts / risk]
+    CRL[creditlib: ratings, default and downgrade cost, migration]
+    ASL[assetlib: contracts -> prepared books -> unit receipts / values / risk]
     PFL[portfoliolib: reductions, trade application, funding sizing]
     OPL[optlib: mandate -> LP -> TradePlan]
   end
-  subgraph Model["One modelx model (lifelib template library `alm`)"]
-    SC[Scenarios s: ESG adapter / prescribed paths]
-    MK["Market[s, t, shock]"]
-    AS["Assets[s]: catalog, unit receipts, unit values, unit risk"]
-    LN["Loans / ABS[s]: loan Cells, waterfall Cells"]
-    LB["Liabilities[s]: lifelib SEC model through collect"]
-    PF["Portfolio[s](t): accounting recursion"]
+  subgraph Model["One modelx model (lifelib template library alm)"]
+    SC["Scenarios: paths s, conditional views, prescribed paths k"]
+    MK["Market[s, v, shock]"]
+    AS["Assets: catalog, candidates, UnitEconomics"]
+    LN["LoanPool / ABS: loan Cells, waterfall Cells"]
+    LB["Liabilities: lifelib SEC model through collect"]
+    PF["Portfolio(t): accounting recursion"]
     ST[Strategy / Mandate]
-    RG["Regulatory: BEL[s,t] > RegScenario[k] > Trial[b]; RiskMargin; BSCR"]
-    RS[Results]
+    RG["Regulatory: BEL, RiskMargin, BSCR modules, fungible blocks"]
+    RS[Results / reports]
   end
-  SC --> MK --> AS
+  SCL -.-> SC --> MK
   MKL -.-> MK
+  MK --> AS
   ASL -.-> AS
+  CRL -.-> AS
   LN --> AS
   MK --> LB
   AS --> PF
@@ -95,354 +156,275 @@ flowchart TD
   OPL -.-> ST
   PF --> RG
   LB --> RG
+  CRL -.-> RG
   SOL -.-> RG
   PF --> RS
   RG --> RS
 ```
 
-Solid arrows are modelx dependencies (References / Cell calls). Dotted arrows are calls into
-packages. The rule for the split:
-
 > **Cells own relationships, state transitions, policy and anything with balance-sheet meaning.
 > Packages own instrument mathematics and array algorithms, are stateless, and hold no cache.**
 
-### 3.1 Lifetimes (the memory contract)
+### 4.1 scenariolib and marketlib (the "separate market library")
 
-| Level | Key | Owns | Released when |
-|---|---|---|---|
-| Root | — | contracts, prepared books, calendars, tenor grid, ESG parameters | model closed |
-| Scenario | `s` | curve tables, FX, fixings, liability actual history, issued-candidate terms | scenario collected |
-| Month | `(s, t)` | market context, unit receipts, portfolio state `t` | window of the recursion moves past it |
-| Valuation point | `(s, t)` | BEL point, shocked contexts, unit values/risk | point collected |
-| Regulatory scenario | `k` | funding-independent unit economics along path `k` | scenario `k` solved |
-| Funding trial | `b` | one inner portfolio run-off | residual read |
-| Inner month | `u` | inner accounting state | window moves |
-| Policy / loan | `idx` | one contract's projection | outputs copied (collect) |
-
-Every row below "Scenario" must be a **disposable scope**: evaluate, copy declared outputs,
-release. Today only the last row can be expressed (collect over one parameter of a static
-Space). §6 proposes the generalisation.
-
-## 4. Component designs
-
-### 4.1 marketlib and the `Market` Space
-
-A market observed at one `(scenario, month, shock)` is an immutable record of arrays on a shared
-tenor grid. Curve identity is separate from currency: a curve id names a *role*.
-
-| Curve role | Example id | Used for |
-|---|---|---|
-| `disc[ccy, csa]` | `USD.OIS`, `EUR.USDcsa` | discounting; the second form carries the cross-currency basis |
-| `proj[index]` | `USD.SOFR3M`, `EUR.EURIBOR6M` | floating fixings/forwards |
-| `spread[bucket, ccy]` | `A.CORP.USD` | additive zero spread over `disc` for credit assets |
-| `fx[ccy]` | `EURUSD` | spot to the reporting currency |
+`scenariolib` defines the standard **scenario data model**; `marketlib` turns one node of it
+into a market that kernels can price on.
 
 ```python
-# marketlib/context.py -- Cython pure-Python mode: runs uncompiled in live modelx
-import cython
+# scenariolib/schema.py -- a ScenarioSet is plain arrays plus labels; no behaviour
+class ScenarioSet:
+    months: int[:]                       # month index of each time node
+    grid: double[:]                      # tenor grid in years, shared by all curves
+    curve_roles: tuple[str, ...]         # 'USD.OIS', 'EUR.OIS', 'EUR.USDcsa', 'USD.SOFR3M', 'A.CORP.USD', ...
+    zero: double[:, :, :, :]             # [scenario, time, curve, tenor] continuously compounded zero rates
+    fx: double[:, :, :]                  # [scenario, time, ccy] reporting units per unit of ccy
+    cash_rate: double[:, :, :]           # [scenario, time, ccy]
+    # optional: rating migration / default intensity factors per [scenario, time, bucket]
+```
 
+| Curve role | Example | Used for |
+|---|---|---|
+| `disc[ccy, csa]` | `USD.OIS`, `EUR.USDcsa` | discounting; the second form carries the cross-currency basis |
+| `proj[index]` | `USD.SOFR3M` | floating fixings and forwards |
+| `spread[bucket, ccy]` | `A.CORP.USD` | zero spread over `disc` for credit assets |
+
+Sources of a `ScenarioSet`: an ESG adapter (lifelib's G2++ first; one curve per currency plus
+deterministic or modelled basis and spreads), a file, a deterministic curve, and **derived
+sets**: the conditional view from `(s, v)` (forwards implied by the curve observed there) and
+the prescribed regulatory paths `k` built from that curve.
+
+```python
+# marketlib/context.py -- Cython pure-Python mode; public entry points are ccall (callable from Python)
 @cython.final
 @cython.cclass
 class MarketContext:
-    """Immutable market observed after month `as_of` on one path and one shock."""
-    as_of: cython.int                    # month index; calendar maps to a date
-    grid: cython.double[::1]             # tenor grid, years, shared by every curve
-    logdf: cython.double[:, ::1]         # [curve_id, grid] = -ln P(as_of, as_of + tau)
-    fx: cython.double[::1]               # [ccy] reporting units per unit of ccy
-    cash_rate: cython.double[::1]        # [ccy] rate earned on cash over the next month
-    fixings: "FixingHistory"             # append-only, cutoff = as_of (no look-ahead)
+    """Immutable market observed after month `as_of` on one path with one shock applied."""
+    as_of: cython.int
+    grid: cython.double[::1]
+    logdf: cython.double[:, ::1]         # [curve, grid] = -ln P(as_of, as_of + tau)
+    fx: cython.double[::1]
+    cash_rate: cython.double[::1]
+    fixings: "FixingHistory"             # append-only, cutoff = as_of
 
-    @cython.cfunc
-    @cython.nogil
-    @cython.exceptval(check=False)
-    def df(self, curve: cython.int, tau: cython.double) -> cython.double:
-        """Discount factor by log-linear interpolation on the grid."""
-        ...
-
-def shocked(ctx: MarketContext, shock: "Shock") -> MarketContext:
-    """A new context with one named shock applied (key rate, spread, FX, basis)."""
+    @cython.ccall
+    def df(self, curve: cython.int, tau: cython.double) -> cython.double: ...
 ```
 
 ```python
-# Space Market[s, t, shock=-1]           (generalises dv01_sec Market[as_of_month, scen_id, shock])
+# Space Market[s, v, shock=-1]          (generalises dv01_sec Market[as_of_month, scen_id, shock])
 def context():
-    base = Scenarios.curve_table(s, t)             # ndarray [curve, grid], scenario-owned
-    return marketlib.make_context(
-        t, Data.grid(), marketlib.apply_shock(base, Data.shock_def(shock)),
-        Scenarios.fx(s, t), Scenarios.cash_rate(s, t), Scenarios.fixings(s, t))
+    return marketlib.make_context(v, Scenarios.set_(), s, shock_def(shock))
 ```
-
-`Scenarios` is the only place that knows where paths come from: an ESG adapter (the G2++ of
-`economic/CashValue_ME_G2PP` first), prescribed regulatory paths, or a deterministic curve.
-A **conditional** market (the view from `(s, t)` forward, used by inner valuations) is a
-different `Scenarios` binding, never a slice of the outer path's future.
 
 ### 4.2 assetlib and the `Assets` Space
 
-Contracts are immutable rows with stable ids. Each family is packed **once** into a prepared
-book: a CSR-like event table per unit of notional. No per-instrument Python object exists in a
-hot path.
+Contracts are immutable rows with stable ids. Each family is packed once into a prepared book:
+a CSR-like event table per unit of notional. No per-instrument Python object is in a hot path.
 
 ```python
-# assetlib/books.py
 @cython.final
 @cython.cclass
-class FixedBook:                              # one per family; FloatBook, SwapBook, FxBook, FlowBook
+class FixedBook:
     n: cython.Py_ssize_t
-    ccy: cython.int[::1]                      # [n]
-    disc_curve: cython.int[::1]               # [n]
-    spread_curve: cython.int[::1]             # [n]  (-1: none)
-    spread: cython.double[::1]                # [n]  instrument z-spread over the bucket curve
-    issue_month: cython.int[::1]              # [n]  active iff issue_month <= t < maturity_month
-    maturity_month: cython.int[::1]
-    row_ptr: cython.Py_ssize_t[::1]           # [n+1] CSR
-    flow_month: cython.int[::1]               # [nnz] month the flow is received in
-    flow_tau: cython.double[::1]              # [nnz] exact year fraction from month 0
-    flow_amt: cython.double[::1]              # [nnz] per unit notional, signed
-
-# assetlib/kernels.py
-@cython.ccall
-def unit_values(book: FixedBook, ctx: MarketContext, out: cython.double[::1]) -> cython.void:
-    """out[i] = PV at ctx.as_of of the remaining flows of row i, local currency, per unit."""
+    ccy: cython.int[::1]; disc_curve: cython.int[::1]; spread_curve: cython.int[::1]
+    spread: cython.double[::1]; rating: cython.int[::1]
+    issue_month: cython.int[::1]; maturity_month: cython.int[::1]
+    row_ptr: cython.Py_ssize_t[::1]                  # [n+1]
+    flow_month: cython.int[::1]; flow_tau: cython.double[::1]; flow_amt: cython.double[::1]   # [nnz]
 
 @cython.ccall
-def unit_receipts(book: FixedBook, month: cython.int, out: cython.double[::1]) -> cython.void:
-    """out[i] = cash received in `month` per unit (fixed flows: a CSR slice, prepared once)."""
+def receipts(book: FixedBook, out: cython.double[:, ::1]) -> cython.void:
+    """out[i, m] = cash per unit of row i received in month m (pass 1, once per path)."""
 
 @cython.ccall
-def unit_risk(book: FixedBook, ctx: MarketContext, shocks: "ShockSet",
-              out: cython.double[:, ::1]) -> cython.void:
-    """out[i, k] = PV change of row i under shock k (key rate, spread, FX), in one pass."""
+def values(book: FixedBook, ctx: MarketContext, out: cython.double[::1]) -> cython.void:
+    """out[i] = value per unit at ctx.as_of, local currency."""
+
+@cython.ccall
+def risk(book: FixedBook, ctx: MarketContext, shocks: "ShockSet", out: cython.double[:, ::1]) -> cython.void:
+    """out[i, j] = value(shock j) - value(base), one pass over the flows."""
 ```
 
-Family engines share **result contracts** (`unit_values`, `unit_receipts`, `unit_risk`,
-`liquidity_buckets`), not a base class:
+Families share result contracts, not a base class. **Derivatives are legs** (C9): an IRS is a
+fixed leg and a floating leg with opposite signs; an FX forward is two zero-coupon flows in two
+currencies; an XCCY swap is two floating legs plus notional exchanges. Legs reuse the bond
+kernels; a `package` id ties legs (and the hedged asset) into one tradable unit.
 
-| Family | Book | Notes |
+| Book | Covers | Path dependence of receipts |
 |---|---|---|
-| Fixed-rate bond (any ccy) | `FixedBook` | flows prepared once |
-| Floating-rate bond | `FloatBook` | reset: observed fixing if `reset_month <= as_of`, else forward from `proj` curve |
-| Interest-rate swap | `SwapBook` | two legs, signed; discount on the CSA curve |
-| FX forward / FX swap / XCCY swap | `FxBook` | two currency legs; each leg on its own `disc[ccy, csa]` |
-| Supplied cashflows (ABS tranche, anything modelled in Cells) | `FlowBook` | flows come from a Cell, possibly per `(s, t)` |
-| Cash | — | handled by the portfolio accounts |
+| `FixedBook` | fixed bonds, fixed swap legs, FX forward flows | none: prepared once |
+| `FloatBook` | floaters, floating swap legs | fixings on the path: observed if reset <= as_of, else forward |
+| `FlowBook` | ABS tranches, anything modelled in Cells | supplied by the model |
 
 ```python
-# Space Assets[s]                         (catalog of scenario s = initial + everything issuable)
-def catalog():            # immutable; family books + global id <-> (family, row) map
-    return assetlib.build_catalog(Data.contracts(), candidate_terms())
-
-def candidate_terms():    # terms of instruments issuable at each rebalance date on path s,
-    ...                   # priced at par on Market[s, t]; fixed once issued
-
-def unit_receipts(t):     # ndarray[N]; local currency per unit, month t
-def unit_value(t, shock=-1):   # ndarray[N]; uses Market[s, t, shock].context()
-def unit_krd(t):          # ndarray[N, K]
+# Space Assets[s]
+def catalog():           return assetlib.build_catalog(Data.contracts(), candidates())
+def candidates():        # instruments issuable at each decision date on path s, priced at par there
+def unit_receipts():     # R[i, month]   -> ndarray, built once per path
+def unit_value(d):       # V[:, d]       -> ndarray at decision date index d (or any month asked for)
+def unit_risk(d):        # K[:, d, :]    -> ndarray at decision date index d
 ```
-
-The array-valued Cells above are **not retained** beyond their consumers (§6.2).
 
 ### 4.3 Loans and ABS
 
 ```python
-# Space LoanPool[pool]  -- scalar SEC-style Cells per loan (or exact cohort), collected
-def balance(u):      return balance(u - 1) - sched_principal(u) - prepay(u) - default(u) if u else balance0
-def interest(u):     return balance(u - 1) * rate(u) / 12
-def prepay(u):       return (balance(u - 1) - sched_principal(u)) * smm(u)
-# ... collect over loan idx -> pool cashflow vectors (sum) per month
+# Space LoanPool[pool, loan]  -- scalar Cells per loan or exact cohort, collected over `loan`
+def balance(u):     return balance0() if u == 0 else balance(u-1) - sched_principal(u) - prepay(u) - default(u)
+def interest(u):    return balance(u-1) * rate(u) / 12
+def prepay(u):      return (balance(u-1) - sched_principal(u)) * smm(u)
 
-# Space ABS[deal].Waterfall -- scalar Cells per month and tranche
-def tranche_interest(u, j): ...
-def tranche_principal(u, j): ...
+# Space ABS[deal].Waterfall  -- scalar Cells per month and tranche
+def tranche_cash(u, j): return tranche_interest(u, j) + tranche_principal(u, j)
 
-# hand-off to the standard portfolio: one FlowBook row per held tranche
-def tranche_flows(j):  return [tranche_interest(u, j) + tranche_principal(u, j) for u in months()]
+# hand-off: Assets.catalog() holds one FlowBook row per held tranche; its receipts row is tranche_cash
 ```
 
-Whether loan Cells are scalar-per-loan through `collect` or vector Cells over loans is an open
-choice (`PLAN.md` C6). Conditional valuation of a tranche at `(s, t)` re-runs the same Cells in a
-disposable scope under the conditional market.
+Needs from the platform: a collect domain that depends on `pool` (not available today). The
+alternative is vector Cells over loans (C6). Conditional valuation of a tranche at `(s, v)`
+re-runs the same Cells under the conditional market in a disposable scope.
 
 ### 4.4 Liabilities
 
-A liability component is any lifelib model wrapped to this contract:
+A liability component is a lifelib model that declares these outputs (dv01_sec's `Actual` and
+`Valuation` declare only part of them today; the adapter work is in X-SKEL):
 
 ```python
-# Space Liabilities[s]                   (adapter over dv01_sec Actual / Valuation)
-def payment(t):            return -Actual.collect(s).sum.net_cf[t]          # funding-independent
-def pv(t, shock=-1):       return -Valuation.collect(t - 1, s, shock).sum.pv
-def krd(t, k):             return pv(t) - pv(t, k)
-def cashflows(t):          return Valuation.collect(t - 1, s, -1).sum.cf    # expected, from close t
+# Space Liabilities[s]
+def payment(t):            # net cash paid to policyholders and for expenses in month t (positive = paid)
+def value(v, shock=-1):    # liability value at close v on Market[s, v, shock] (positive = obligation)
+def sensitivity(v, j):     return value(v, j) - value(v)
+def expected_flows(v):     # month-by-month expected payments from close v, conditional market
 ```
 
-One-way coupling first: liabilities read the market, not the portfolio. Two-way coupling
-(crediting from portfolio yield) is kept possible by letting a trial own a liability binding
-(`Liabilities[s, trial]`), and is deliberately out of the first milestones.
+One-way coupling first (liabilities read the market, not the portfolio). Two-way coupling
+(crediting from portfolio yield) is not precluded: a trial may own a liability binding.
 
 ### 4.5 Portfolio
 
-State = units held per catalog id, cash per currency, collateral per netting set. The recursion
-and every accounting identity are Cells; array algorithms are in `portfoliolib`.
-
 ```python
-# Space Portfolio[s]            -- the same formulas are reused by BEL Trial[b] through inheritance
-def qty(t):                            # ndarray[N] units at end of month t
-    return opening_qty() if t < 0 else portfoliolib.apply(qty(t - 1), trades(t))
+# Space Portfolio[s]    -- refs come from the Space formula:
+#   lambda s: {'refs': {'ue': Assets[s], 'liab': Liabilities[s], 'strategy': Strategy, ...}}
+def qty(t):                        # ndarray[N] units at the end of month t
+    return opening_qty() if t < 0 else portfoliolib.apply(qty(t-1), trades(t))
 
-def receipts(t, c):                    # scalar per currency
-    return portfoliolib.dot_by_ccy(qty(t - 1), assets.unit_receipts(t), assets.catalog().ccy, c)
+def receipts(t):                   # ndarray[C], one O(N) pass for all currencies
+    return portfoliolib.receipts_by_ccy(qty(t-1), ue.unit_receipts(), t, ue.catalog().ccy)
 
-def collateral_call(t, c):             # variation margin paid (+) this month, CSA currency c
-    return sum(vm_balance(t, g) - vm_balance(t - 1, g) for g in netting_sets(c))
+def collateral_call(t):            # ndarray[C]; variation margin paid in month t per CSA currency
+def cash_before_trades(t):         # ndarray[C]
+    return cash(t-1) * (1.0 + mkt_cash_rate(t-1) / 12.0) + receipts(t) - liab_payment(t) - collateral_call(t)
 
-def cash_before_funding(t, c):
-    return (cash(t - 1, c) * (1.0 + market(t - 1).cash_rate[c] / 12.0)
-            + receipts(t, c) - liabilities.payment(t, c) - collateral_call(t, c))
+def trades(t):                     # immutable TradePlan: dq[N], cash_delta[C], fx legs, costs
+    return strategy_rebalance(t) if is_decision_month(t) else strategy_fund(t)
 
-def trades(t):                         # immutable TradePlan: dq[N], cash_delta[C], fx legs, costs
-    return strategy.rebalance(t) if strategy.is_rebalance(t) else strategy.fund(t)
-
-def cash(t, c):
-    return cash0(c) if t < 0 else cash_before_funding(t, c) + trades(t).cash_delta[c]
-
-def unpaid(t, c):       return max(0.0, -cash(t, c))                 # never hidden
-def market_value(t):    return portfoliolib.value(qty(t), assets.unit_value(t), market(t).fx, ...)
-def krd_gap(t, k):      return portfoliolib.krd(qty(t), assets.unit_krd(t), k) - liabilities.krd(t, k)
+def cash(t):                       return cash0() if t < 0 else cash_before_trades(t) + trades(t).cash_delta
+def shortfall(t):                  return float(np.maximum(0.0, -cash(t)).sum())      # never hidden
+def market_value(d):               # at decision/report dates
+def risk_gap(d, j):                return asset_risk(d, j) - liab.sensitivity(month_of(d), j)
 ```
 
-Order inside a month is fixed and visible: accrue cash -> receipts -> collateral -> liability
-payments -> funding/rebalance trades -> closing state -> valuation. Trades execute at the
-month's market; a trade never reads a value that depends on itself.
+Month order is fixed and visible: accrue cash, receipts, collateral, liability payments, trades,
+closing state. Accounting identities (cash conservation by currency, units conservation,
+value = sum of parts) are test Cells, and any `TradePlan` can be replayed independently.
 
-### 4.6 Strategy, mandate and derivatives
+State retention: `qty(t)` for one run is N x T doubles (48 MB at W1 size). The lead option is
+to **retain within the run and release with its scope** (scenario or trial), which needs no new
+cache invariant; window eviction is considered only if measured peak memory requires it (C5).
 
-```python
-# Space Strategy                         -- default rules; a user overrides Cells
-def is_rebalance(t):  return t % rebalance_months == 0
-def fund(t):          return portfoliolib.size_funding(funding_actions(), shortfall(t), ...)
-def rebalance(t):
-    return optlib.solve(mandate(t),                      # objectives + named constraints
-                        tradable_units(t),               # what can be bought/sold as a unit
-                        portfolio.qty(t - 1), assets.unit_value(t), assets.unit_krd(t),
-                        liabilities.krd_vector(t), costs())
-```
+### 4.6 Strategy, mandate, hedges, collateral
 
-* **Decision variable = units of a tradable unit**, not market-value weight (a swap at par has
-  zero value). A *tradable unit* is one instrument, or a **package** with fixed ratios (bond +
-  its asset swap, foreign bond + its FX hedge): this is how asset-level hedges stay attached
-  through sale and maturity. Portfolio-level hedges are ordinary catalog candidates (par swaps
-  issued at the rebalance date) sized by the mandate from the KRD gap.
-* Positions carry `hedge_set` (package id or 0) and `netting_set` (CSA id or 0).
-* **Collateral v1**: cash variation margin per netting set, settled at the model step, in the
-  CSA currency, earning the CSA cash rate; the liquidity mandate reserves a stressed VM buffer.
-  Initial margin, non-cash collateral and close-out are out of scope until a use case needs them.
-* Outer management may use the optimiser; **inner regulatory projections use a predefined
-  rule strategy** (no LP inside SBA).
+* Decision variable = **units of a tradable unit**: an instrument, or a package with fixed
+  ratios (bond + asset swap legs, foreign bond + FX hedge). Asset-level hedges are packages;
+  portfolio-level hedges are candidate par-swap packages sized by the mandate from the risk gap.
+* Outer management: `optlib.solve(mandate, units, state, V, K, liability sensitivities, costs)`
+  (LP). Inner regulatory projections: a predefined rule strategy.
+* Collateral v1: cash variation margin per netting set at the model step, in the CSA currency,
+  earning the CSA cash rate; the liquidity mandate reserves a stressed VM buffer.
+* Positions carry `package` and `netting_set` columns.
 
-### 4.7 Regulatory layer (Bermuda EBS)
+### 4.7 Regulatory layer (Bermuda EBS) — all rule statements are *unverified* until R1
 
 ```python
-# Space BEL[s, t]                               -- disposable valuation point
-def bel():
-    return max(RegScenario.evaluate(k).required_assets for k in Data.sba_scenarios())
+# Space BEL[s, v]                         -- valuation point; v, not t
+def bel():              return max(path_requirement(k) for k in sba_paths())   # within one fungible block
 
-# Space BEL[s, t].RegScenario[k]                -- shared across funding trials
-def unit_economics():      # unit receipts and sale prices along prescribed path k: funding-independent
-def liability_flows():     # liabilities.cashflows on path k: funding-independent (one-way coupling)
-def residual(b):           return Trial.evaluate(b).terminal_surplus     # disposable
-def required_assets():     return solverlib.root(residual, lower(), upper(), xtol=tol(),
-                                                 check=lambda b: Trial.evaluate(b).all_paid)
+# Space BEL[s, v].Path[k]                 -- shared by every funding trial on path k
+def unit_economics():   # R, monthly V along prescribed path k, default/downgrade cost applied once
+def liability_flows():  # expected payments on path k (funding-independent under one-way coupling)
+def min_cash(b):        return Trial[b].min_cash()            # disposable trial
+def requirement():
+    # feasible(b) <=> no borrowing in any month. Monotone in b for a "certified" strategy
+    # (fixed-priority sales, proportional costs, funding-independent buffers) -> bisection is safe.
+    # If the strategy is also positively homogeneous in b, two trials determine the root.
+    return solverlib.least_feasible(lambda b: min_cash(b) >= 0.0, lower(), upper(), xtol=tol())
 
-# Space BEL[s, t].RegScenario[k].Trial[b]       -- inherits Portfolio; opening = b x portfolio mix
-def terminal_surplus():    return total_value(horizon())
-def all_paid():            return max_unpaid() == 0.0
-
-# Space RiskMargin[s, t]
-def risk_margin():         return coc() * sum(bscr_nonhedgeable(u) * df(u) for u in years())
+# Space BEL[s, v].Path[k].Trial[b]        -- inherits Portfolio; opening = b x opening mix
+def min_cash():         return min(float(cash(u).min()) for u in months())
 ```
 
-The SBA facts used above (nine paths, minimum funding, predetermined strategy) come from the
-prior design notes and **must be verified against BMA text** (`PLAN.md` R1) before M6.
+Also in this layer: `RiskMargin` (cost of capital on projected capital requirements), `BSCR`
+modules that read the portfolio and BEL, and **fungible blocks** (the max over paths is taken
+within a block). Whether BEL/RM/BSCR at future points are computed by nesting or by a proxy
+fitted to a pilot of nested points is choice C17, decided from the cost model (X-COST).
 
 ### 4.8 Solver
 
 ```python
-# solverlib/root.py -- generic, no insurance semantics
-def root(f, lo, hi, *, xtol, check=None, method="secant-bracket", max_iter=60) -> float:
-    """Bracketed root of scalar f. Never assumes monotonicity: verifies the returned side with
-    `check`, falls back to bisection when a secant step leaves the bracket."""
+# solverlib -- generic, no insurance semantics, plain Python callables
+def least_feasible(pred, lo, hi, *, xtol) -> float     # bisection on a monotone predicate
+def root(f, lo, hi, *, xtol, method="secant-bracket")  # scalar root; falls back to bisection
 ```
 
-Premium calibration is the same pattern: `Pricing.collect(premium).sum.pv_profit -
-margin * Pricing.collect(premium).sum.pv_premium`, which works on the baseline today because
-`collect` takes the non-collected parameters as arguments.
+Premium calibration: `root(lambda p: Pricing.collect(p).sum.pv_profit - margin * Pricing.collect(p).sum.pv_premium, ...)`.
 
-## 5. How the three runtimes reach the kernels
+## 5. Lifetimes (what must be true, and what the platform can deliver today)
+
+| Level | Owns | Needed lifetime | Today |
+|---|---|---|---|
+| Root | contracts, books, calendars, scenario set | model | ok |
+| Scenario `s` | `UnitEconomics`, liability actual history, outer portfolio state | until `s` is reported | static-Space caches persist; released only by explicit clear |
+| Valuation point `(s, v)` | shocked contexts, BEL point | until read | same |
+| Path `k` | path unit economics, liability flows | until its requirement is solved | same; ItemSpace children cannot `collect` |
+| Trial `b` | one inner run | until `min_cash` is read | disposable only as a collect item of a static Space; iterates cached durably |
+| Policy / loan | one contract's projection | until outputs are copied | **ok** (collect) |
+
+The gap is the same in every "Today" cell: a way to say **"everything computed under this key,
+in any Space, is released when the key's scope ends"**. Candidate mechanisms (C4): (a) scopes
+on ItemSpaces plus scope-owned shared caches; (b) an ordered fold with carried state and
+checkpoints; (c) explicit clears by key from a driver; (d) one process per scenario. X-SBA and
+X-SKEL measure what (c) and plain `collect` already achieve before anything is built.
+
+## 6. Runtimes and kernels
 
 | Runtime | Cell layer | Kernel call |
 |---|---|---|
-| Live modelx | interpreted formulas | Python call into the package (compiled wheel, or the same source uncompiled) |
-| Exported (`nomx`) | plain Python classes | same |
-| Compiled (modelx-cython) | `cdef class` Spaces | **target:** `cimport` of the package's `.pxd`, C-level call, typed record fields; today: Python call on an `object` Reference |
+| Live modelx | interpreted | Python call into the package wheel (or its uncompiled source) |
+| Exported | plain Python classes | same |
+| Compiled | `cdef class` Spaces; array and record Cells are `object` | Python call today; typed `cimport` only if X-COST shows the boundary matters |
 
-Proposed spec extension (experiment X1 decides the final shape):
+Kernel types that cross the boundary must come from **one** installed distribution: a copy
+compiled into a model package (`native_sources`) is a different type and cannot be mixed with
+objects built by live code. Packaging (C12) is therefore a wheel with a pure-Python fallback.
 
-```python
-{"external_modules": {"assetlib.kernels": {"pxd": True}, "marketlib.context": {"pxd": True}},
- "spaces": {"Assets": {"refs": {"assetlib": {"module": "assetlib.kernels"}},
-                       "cells": {"catalog": {"return_type": "assetlib.books.Catalog"}}}}}
-```
+## 7. Architectural choices (analysis and experiments in `PLAN.md` §4)
 
-Packaging alternatives: (a) a separate distribution with binary wheels and a pure-Python
-fallback; (b) kernels shipped as sources and compiled into each model package through the
-`native_sources` mechanism; (c) both. Decision C12.
-
-## 6. Platform extensions (modelx, modelx-cython)
-
-### 6.1 Disposable scopes: generalising `collect`
-
-```python
-space.set_scope(outputs=lambda: {"required_assets": required_assets()})   # no domain
-space.evaluate(*args)          # build the item, copy outputs, release; cached by args
-```
-
-Needed properties: usable **inside** an ItemSpace and inside another scope/collect item (nested);
-declaration inherited and copied with the Space; parent-scope values (shared unit economics)
-readable from the child without being copied or released; failure cleanup; export and compiled
-parity; worker threads at one chosen level.
-
-### 6.2 Retention policies for recursions
-
-```python
-portfolio.qty.set_retention(window=1)       # keep only the last coordinate along the first axis
-assets.unit_value.set_retention(consumers=True)   # release when every reader in the step has read
-```
-
-Alternative to both: an ordered **fold** (`space.fold(over=months, carry=state, outputs=...)`)
-with early stop. X3 compares them.
-
-### 6.3 Compiler
-
-Typed external interface (§5); typed record fields on Cell returns; identity-safe tracing of
-copied formulas; array Cells that stay typed when passed whole to a typed external function.
-
-## 7. Architectural choices (summary; analysis in `PLAN.md` §4)
-
-| # | Choice | Leading option | Main alternative |
+| # | Choice | Lead candidate | Alternatives |
 |---|---|---|---|
-| C1 | Cell granularity for standard assets | array per family | scalar per instrument through `collect` |
-| C2 | Kernel form | typed immutable records + stateless typed functions | engine objects with methods; handwritten C++ |
-| C3 | Reaching kernels from compiled Cells | cimport via spec | Python calls only |
-| C4 | Nested lifetimes | disposable scopes (`evaluate`) | fold; explicit clears; external driver |
-| C5 | Recursion state | Cells with window retention | fold carry; mutable state object |
-| C6 | Loans | scalar per loan/cohort via collect | vector Cells |
-| C7 | Evolving universe | per-scenario catalog incl. issuable candidates | append at run time |
+| C1 | Pass 1 representation | batch kernel per family | scalar per-instrument Cells via collect; per-month array Cells; by family |
+| C2 | Kernel form | typed immutable records + stateless functions | engine objects with methods |
+| C3 | Kernel reach from compiled Cells | Python calls | typed cimport via spec |
+| C4 | Scope lifetimes | measure plain collect + explicit clears first | scopes on items; fold; process per scenario |
+| C5 | Recursion state | retain in run, release with scope | checkpoints; window eviction |
+| C6 | Loans | scalar per loan via collect | vector Cells; by pool size |
+| C7 | Evolving universe | per-path catalog including candidates | run-time append; generic reinvestment buckets |
 | C8 | Rebalancing | LP on tradable units (outer), rules (inner) | QP; rules only |
-| C9 | Derivative hedge linkage | packages + overlay candidates | free-standing rows only |
-| C10 | Collateral | cash VM per netting set at step frequency | none; daily approximation |
-| C11 | Scenario dimension | ItemSpace per scenario, parallel collect | arrays over scenarios |
-| C12 | Packaging | separate kernel distribution + lifelib templates | native sources per model |
-| C13 | Solver | generic function over an explicit residual | modelx construct; external loop |
-| C14 | Liability coupling | one-way first | two-way from the start |
-| C15 | Dates | exact dates in contracts, monthly steps | integer months only |
-| C16 | Accounting basis | market value first, book-value columns reserved | amortised cost from the start |
+| C9 | Derivatives | legs + packages | dedicated swap/FX books |
+| C10 | Collateral | cash VM per netting set at step | none |
+| C11 | Scenario dimension | ItemSpace per scenario, parallel collect | array axis in kernels (also for SBA paths) |
+| C12 | Packaging | kernel wheel + lifelib templates | sources compiled per model |
+| C13 | Solver | generic function on an explicit predicate/residual | modelx construct |
+| C14 | Liability coupling | one-way | two-way |
+| C15 | Dates | exact dates in contracts, monthly steps | integer months |
+| C16 | Accounting basis | market value; book-value columns reserved | amortised cost now |
+| C17 | Future EBS | proxy fitted on nested pilot points | full nesting |
+| C18 | SBA inner strategy | certified monotone; test homogeneous | general strategy with safeguarded solver |
