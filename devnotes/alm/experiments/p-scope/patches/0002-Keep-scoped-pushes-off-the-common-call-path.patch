@@ -1,0 +1,139 @@
+From 67b31efbb992244e24a2350d2a8ca87c3e165ae0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 23:14:21 +0000
+Subject: [PATCH 2/4] Keep scoped pushes off the common call path
+
+A scoped node is pushed by its own CallStack method and evaluated by its
+own executor method, so calls outside a collect frame do the same work as
+before. The scoped mark is checked on pop only inside a frame.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/core/execution/executor.py | 70 ++++++++++++++++++++++---------
+ 1 file changed, 51 insertions(+), 19 deletions(-)
+
+diff --git a/modelx/core/execution/executor.py b/modelx/core/execution/executor.py
+index c35bd62..be3fe5d 100644
+--- a/modelx/core/execution/executor.py
++++ b/modelx/core/execution/executor.py
+@@ -96,13 +96,30 @@ class NonThreadedExecutor:
+         previous = self.collect_frame
+         self.collect_frame = owner
+         try:
+-            return self._eval_formula(node, owner if scoped else None)
++            if scoped:
++                return self._eval_scoped_formula(node, owner)
++            return self._eval_formula(node)
+         finally:
+             self.collect_frame = previous
+ 
+-    def _eval_formula(self, node: TraceNode, scope=None):
++    def _eval_scoped_formula(self, node, owner):
++        callstack = self.callstack
++        callstack.append_scoped(node)
++        try:
++            pred = callstack.idxstack[-1]
++            if pred >= 0 and callstack[pred] == owner.caller:
++                owner.record_formula_refs(node[OBJ])
++            value = node[OBJ].on_eval_scoped(node[KEY], owner)
++        except:
++            callstack.rollback()
++            raise
++        else:
++            callstack.pop()
++        return value
++
++    def _eval_formula(self, node: TraceNode):
+ 
+-        self.callstack.append(node, scope is not None)
++        self.callstack.append(node)
+         obj, key = node[OBJ], node[KEY]
+ 
+         try:
+@@ -111,10 +128,7 @@ class NonThreadedExecutor:
+                 pred = self.callstack.idxstack[-1]
+                 if pred >= 0 and self.callstack[pred] == frame.caller:
+                     frame.record_formula_refs(obj)
+-            if scope is None:
+-                value = obj.on_eval_formula(key)
+-            else:
+-                value = obj.on_eval_scoped(key, scope)
++            value = obj.on_eval_formula(key)
+ 
+         except:
+             self.callstack.rollback()
+@@ -308,7 +322,18 @@ class CallStack(deque):
+     def is_empty(self):
+         return len(self) == 0
+ 
+-    def append(self, item, scoped=False):
++    def append_scoped(self, item):
++        """Push a scoped node: private to its owner frame, like a private item's node."""
++        stacklen = len(self)
++        if stacklen > self.maxdepth:
++            raise DeepReferenceError(
++                "Formula chain exceeded the %s limit" % self.maxdepth)
++        self.scoped_marks.append(stacklen)
++        self.idxstack.append(self.idxstack[-1] if stacklen else -1)
++        deque.append(self, item)
++        self.counter += 1
++
++    def append(self, item):
+ 
+         stacklen = len(self)
+         if stacklen > self.maxdepth:
+@@ -316,10 +341,7 @@ class CallStack(deque):
+                 "Formula chain exceeded the %s limit" % self.maxdepth)
+ 
+         frame = self.executor.collect_frame
+-        if scoped:
+-            self.scoped_marks.append(stacklen)
+-            self.idxstack.append(self.idxstack[-1] if stacklen else -1)
+-        elif item[OBJ].is_cached and (frame is None or not frame.owns(item[OBJ])):
++        if item[OBJ].is_cached and (frame is None or not frame.owns(item[OBJ])):
+             self.idxstack.append(stacklen)
+         elif stacklen:
+             self.idxstack.append(self.idxstack[-1])
+@@ -337,11 +359,14 @@ class CallStack(deque):
+ 
+         graph = self.executor.tracegraph
+         frame = self.executor.collect_frame
+-        private = frame is not None and frame.owns(obj)
+-        marks = self.scoped_marks
+-        if marks and marks[-1] == len(self):
+-            marks.pop()
+-            private = True
++        if frame is None:
++            private = False
++        else:
++            private = frame.owns(obj)
++            marks = self.scoped_marks
++            if marks and marks[-1] == len(self):
++                marks.pop()
++                private = True
+         boundary = False
+         if private:
+             boundary = True
+@@ -436,9 +461,16 @@ class TraceableCallStack(CallStack):
+         CallStack.__init__(self, executor, maxdepth)
+         self.tracestack = deque(maxlen=maxlen)
+ 
+-    def append(self, item, scoped=False):
++    def append_scoped(self, item):
++
++        CallStack.append_scoped(self, item)
++        self.tracestack.append(
++            ("ENTER", len(self) - 1, _trace_time(), item)
++        )
++
++    def append(self, item):
+ 
+-        CallStack.append(self, item, scoped)
++        CallStack.append(self, item)
+         self.tracestack.append(
+             ("ENTER", len(self) - 1, _trace_time(), item)
+         )
+-- 
+2.43.0
+

@@ -1,0 +1,1243 @@
+From 4fece3588c4fc0bdc22318b733f56f0af4bfb04e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 23:03:35 +0000
+Subject: [PATCH 1/4] Scope nested collect results to the private item that
+ owns them
+
+A cached call made from a temporary Collect ItemSpace whose arguments hold
+an object of that item (a scoped node) used to raise. It is now evaluated
+in the owner's frame, cached in the frame and released with the item; its
+external dependencies are recorded on the enclosing durable collect node.
+A collect called this way shares the enclosing frame's caller, so its
+items may read the enclosing item, and a scoped node cannot read an inner
+item. Redeclaring a callee clears the results that ran it in scope.
+
+A collect domain may now be a Cells taking other parameters of the Space
+formula, or another parameter itself, and may be empty (its sum outputs
+read 0). Exports cache a call taking a private root in that root and
+release it with the root.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/core/cells.py                          |  10 +
+ modelx/core/collect.py                        | 163 +++++--
+ modelx/core/execution/executor.py             |  63 ++-
+ modelx/core/space.py                          |  33 +-
+ modelx/export/_mx_collect.py                  |  27 +-
+ modelx/export/_mx_sys.py                      |  46 +-
+ modelx/export/exporter.py                     |   9 +-
+ modelx/tests/core/space/test_collect.py       |  13 +-
+ modelx/tests/core/space/test_collect_scope.py | 396 ++++++++++++++++++
+ .../tests/export/test_collect_scope_export.py |  58 +++
+ 10 files changed, 749 insertions(+), 69 deletions(-)
+ create mode 100644 modelx/tests/core/space/test_collect_scope.py
+ create mode 100644 modelx/tests/export/test_collect_scope_export.py
+
+diff --git a/modelx/core/cells.py b/modelx/core/cells.py
+index 9239b1e..0f7073a 100644
+--- a/modelx/core/cells.py
++++ b/modelx/core/cells.py
+@@ -993,6 +993,16 @@ class CellsImpl(*_cells_impl_base):
+         else:
+             return self.altfunc(*key)
+ 
++    def on_eval_scoped(self, key, owner):
++        """Evaluate a call whose arguments hold an object of the frame
++        ``owner``; the executor caches the value in ``owner``."""
++        parent = self.parent
++        owner.bases.add((parent._dynbase if parent.is_dynamic() else parent).idstr)
++        value = self.altfunc(*key)
++        if value is None and not self.get_property("allow_none"):
++            raise NoneReturnedError(get_node_repr((self, key, None)))
++        return value
++
+     def get_value(self, args, kwargs=None):
+         node = get_node(self, args, kwargs)
+         return self.system.executor.eval_node(node)
+diff --git a/modelx/core/collect.py b/modelx/core/collect.py
+index eab9e47..f67a600 100644
+--- a/modelx/core/collect.py
++++ b/modelx/core/collect.py
+@@ -85,6 +85,28 @@ def parse_declaration(space, over, outputs):
+     return parameter, domain, formula
+ 
+ 
++def check_domain(space, parameter, domain):
++    """Raise unless ``domain`` names a domain of ``space`` collected over ``parameter``.
++
++    The domain is a Cells of the Space whose parameters are parameters of
++    the Space formula other than ``parameter``, a Reference of the Space,
++    or another parameter of the Space formula.
++    """
++    others = [p for p in space.formula.signature.parameters if p != parameter]
++    cells = space.cells.get(domain)
++    if cells is not None:
++        extra = [p for p in cells.formula.parameters if p not in others]
++        if extra:
++            raise ValueError(
++                "the domain Cells %s takes %s, which %s no other parameter of "
++                "the Space formula" % (domain, ', '.join(extra),
++                                       'is' if len(extra) == 1 else 'are'))
++    elif domain not in space.own_refs and domain not in others:
++        raise ValueError(
++            "the domain %s is no Cells, Reference or other parameter of the Space"
++            % domain)
++
++
+ class _RunnerFormula:
+     """What the trace functions read from an object's ``formula``."""
+ 
+@@ -121,17 +143,37 @@ class CollectNode(NodeFactory):
+         return self._baseattrs
+ 
+ 
++def frame_of(obj):
++    """The collect frame that owns ``obj``, an Impl, or None."""
++    space = obj if hasattr(obj, 'param_spaces') else getattr(obj, 'parent', None)
++    return getattr(space, '_collect_frame', None)
++
++
+ class _CollectFrame:
+-    """Private item tree and the external dependencies it observes."""
++    """Private item tree and the external dependencies it observes.
++
++    ``caller``, ``nodes``, ``refs`` and ``bases`` belong to the durable
++    collect node that the frame works for. A scoped collect (one whose
++    arguments contain an object owned by an enclosing frame) works for the
++    same durable node, so its frames share these with the enclosing frame.
+ 
+-    def __init__(self, caller, nodes, refs, enclosing, names_by_code):
++    ``scoped`` caches the calls of cached formulas whose arguments contain
++    an object of this frame (a scoped node, see
++    :meth:`~modelx.core.execution.executor.NonThreadedExecutor.eval_node`).
++    They are released with the frame.
++    """
++
++    def __init__(self, caller, nodes, refs, enclosing, names_by_code, bases=None):
+         self.caller = caller
+         self.nodes = nodes
+         self.refs = refs
++        self.bases = set() if bases is None else bases
+         self.enclosing = enclosing
++        self.depth = 0 if enclosing is None else enclosing.depth + 1
+         self.names_by_code = names_by_code
+         self.dynamic_cache = {}
+         self.spaces = {}    # private Space -> matching Direct Space, if any
++        self.scoped = {}    # scoped node -> value
+         self._visited = set()
+ 
+     def owns(self, obj):
+@@ -144,23 +186,56 @@ class _CollectFrame:
+                 return frame
+             frame = frame.enclosing
+ 
+-    def owns_cache_key(self, key):
++    def in_chain(self, frame):
++        current = self
++        while current is not None:
++            if current is frame:
++                return True
++            current = current.enclosing
++        return False
++
++    def check_reachable(self, obj):
++        """Raise if ``obj`` belongs to a frame outside this frame's chain."""
++        owner = frame_of(obj)
++        if owner is not None and not self.in_chain(owner):
++            raise RuntimeError(
++                'A formula cannot read a temporary Collect ItemSpace of an inner '
++                'or released scope')
++
++    def key_owner(self, key):
++        """The innermost frame of this chain owning an object in ``key``.
++
++        Returns None if ``key`` holds no private object. Raises if it holds
++        a private object of a frame outside this chain.
++        """
+         pending = list(key)
+         seen = set()
++        owner = None
+         while pending:
+             value = pending.pop()
++            impl = None
+             if isinstance(value, (Interface, BaseNamespace)):
+-                if self.owner_of(value._impl) is not None:
+-                    return True
++                impl = value._impl
+             elif isinstance(value, MethodType) and isinstance(value.__self__, CellsImpl):
+-                if self.owner_of(value.__self__) is not None:
+-                    return True
++                impl = value.__self__
+             elif type(value) is tuple or type(value) is frozenset:
+                 identity = id(value)
+                 if identity not in seen:
+                     seen.add(identity)
+                     pending.extend(value)
+-        return False
++            if impl is not None:
++                frame = frame_of(impl)
++                if frame is not None:
++                    if not self.in_chain(frame):
++                        raise RuntimeError(
++                            'A formula cannot take a temporary Collect ItemSpace '
++                            'of an inner or released scope')
++                    if owner is None or frame.depth > owner.depth:
++                        owner = frame
++        return owner
++
++    def owns_cache_key(self, key):
++        return self.key_owner(key) is not None
+ 
+     def direct_item(self, parent, key):
+         direct = self.spaces.get(parent)
+@@ -192,7 +267,7 @@ class _CollectFrame:
+                 if isinstance(ref, ReferenceImpl) and self.owner_of(ref) is None:
+                     self.refs.add(ref)
+ 
+-    def new_item(self, space, key):
++    def new_item(self, space, key, scoped=False):
+         from modelx.core.dynamic import ItemSpaceImpl
+ 
+         self.record_formula_refs(space)
+@@ -200,17 +275,29 @@ class _CollectFrame:
+         return ItemSpaceImpl(
+             parent=space, base=base, name=None, refs=refs,
+             arguments=node_get_args(key_to_node(space, key)), cache=None,
+-            frame=self, direct=space.param_spaces.get(key))
++            frame=self, direct=None if scoped else space.param_spaces.get(key))
+ 
+     def discard_private_rollbacks(self, rolledback, start):
+         retained = []
+         for _ in range(len(rolledback) - start):
+             node = rolledback.pop()
+-            if not self.owns(node[OBJ]):
++            if not self._is_released_with(node):
+                 retained.append(node)
+         rolledback.extend(reversed(retained))
+ 
++    def _is_released_with(self, node):
++        """Whether ``node`` refers to this frame or a frame inside it."""
++        outer = self.enclosing
++        owner = frame_of(node[OBJ])
++        if owner is not None and (outer is None or not outer.in_chain(owner)):
++            return True
++        try:
++            return len(node) > 1 and self.key_owner(node[KEY]) is self
++        except RuntimeError:     # a key of an inner frame
++            return True
++
+     def release(self):
++        self.scoped.clear()
+         for space in reversed(self.spaces):
+             space._release_collect_space()
+         self.spaces.clear()
+@@ -267,21 +354,18 @@ class CollectRunner(NodeFactoryImpl):
+             outputs = space.cells.get(OUTPUTS)
+             if outputs is None or outputs.formula.parameters:
+                 raise ValueError("the Space has no zero-argument %s Cells" % OUTPUTS)
+-            cells = space.cells.get(self.domain)
+-            if cells is not None:
+-                if cells.formula.parameters:
+-                    raise ValueError("the domain Cells %s takes arguments" % self.domain)
+-            elif self.domain not in space.own_refs:
+-                raise ValueError(
+-                    "the domain %s is no Cells or Reference of the Space" % self.domain)
++            check_domain(space, self.parameter, self.domain)
+         except (TypeError, ValueError) as exc:
+             raise type(exc)(prefix + "is stale: " + str(exc) + fix) from None
+ 
+-    def domain_value(self):
++    def domain_value(self, values):
++        """The domain at the arguments ``values`` (a dict by parameter name)."""
+         space = self.space
+         cells = space.cells.get(self.domain)
+         if cells is not None:
+-            return cells.interface()
++            return cells.interface(*(values[p] for p in cells.formula.parameters))
++        if self.domain in values:
++            return values[self.domain]
+         ref = space.system.executor.add_reference(space.own_refs[self.domain])
+         return ref.interface
+ 
+@@ -322,26 +406,46 @@ class CollectRunner(NodeFactoryImpl):
+         return self.space.system.executor.eval_node(node)
+ 
+     def on_eval_formula(self, key):
+-        space = self.space
+         caller = (self, key)
++        nodes, refs, bases = set(), set(), set()
++        result = self._evaluate(key, caller, nodes, refs, bases, None)
++        for node in nodes - {caller}:
++            self.model.tracegraph.add_edge(node, caller)
++        for ref in refs:
++            self.model.refgraph.add_edge(ref, caller)
++        self.bases.update(bases)
++        self.data[key] = result
++        return result
++
++    def on_eval_scoped(self, key, owner):
++        """Evaluate a call whose arguments hold an object of ``owner``.
++
++        Its items work for ``owner``'s durable caller: the external
++        dependencies they observe are that caller's. The executor caches
++        the result in ``owner``, not in this runner.
++        """
++        owner.bases.add(self.space.idstr)
++        return self._evaluate(key, owner.caller, owner.nodes, owner.refs, owner.bases, owner)
++
++    def _evaluate(self, key, caller, nodes, refs, bases, owner):
++        space = self.space
+         executor = space.system.executor
+         signature = space.formula.signature
+         values = dict(zip(self.formula.parameters, key))
+         accumulator = Accumulator()
+-        nodes, refs, bases = set(), set(), set()
+         names_by_code = {}
+         rolledback = executor.rolledback
+-        for coordinate in normalize_domain(self.domain_value()):
++        for coordinate in normalize_domain(self.domain_value(values)):
+             values[self.parameter] = coordinate
+             bound = BoundArguments(
+                 signature, OrderedDict((name, values[name]) for name in signature.parameters))
+             item_key = get_node(space, bound.args, bound.kwargs)[KEY]
+             previous_frame = executor.collect_frame
+-            frame = _CollectFrame(caller, nodes, refs, previous_frame, names_by_code)
++            frame = _CollectFrame(caller, nodes, refs, previous_frame, names_by_code, bases)
+             executor.collect_frame = frame
+             rollback_start = len(rolledback)
+             try:
+-                item = frame.new_item(space, item_key)
++                item = frame.new_item(space, item_key, scoped=owner is not None)
+                 outputs = prepare_output(item.cells[OUTPUTS].interface(), _LIVE_TYPES)
+                 accumulator.add(coordinate, outputs)
+                 bases.update(sp._dynbase.idstr for sp in frame.spaces)
+@@ -351,11 +455,4 @@ class CollectRunner(NodeFactoryImpl):
+             finally:
+                 executor.collect_frame = previous_frame
+                 frame.release()
+-        result = accumulator.result()
+-        for node in nodes - {caller}:
+-            self.model.tracegraph.add_edge(node, caller)
+-        for ref in refs:
+-            self.model.refgraph.add_edge(ref, caller)
+-        self.bases.update(bases)
+-        self.data[key] = result
+-        return result
++        return accumulator.result()
+diff --git a/modelx/core/execution/executor.py b/modelx/core/execution/executor.py
+index 4897dfd..c35bd62 100644
+--- a/modelx/core/execution/executor.py
++++ b/modelx/core/execution/executor.py
+@@ -44,10 +44,26 @@ class NonThreadedExecutor:
+                     if source is not None:
+                         owner.nodes.add((source, key))
+                         return source.data[key]
+-                return self._eval_formula(node)
+-            if obj.is_cached and key and frame.owns_cache_key(key):
+-                raise RuntimeError(
+-                    'A cached external formula cannot take a temporary Collect ItemSpace argument')
++                if owner is frame:
++                    return self._eval_formula(node)
++                return self._eval_in(node, owner, False)
++            frame.check_reachable(obj)
++            if obj.is_cached and key:
++                owner = frame.key_owner(key)
++                if owner is not None:
++                    # A scoped node: a cached call whose arguments hold an
++                    # object of ``owner``. Its value lives and dies with owner.
++                    if not hasattr(obj, 'on_eval_scoped'):
++                        raise RuntimeError(
++                            'A cached external formula cannot take a temporary '
++                            'Collect ItemSpace argument')
++                    self._check_collect_boundary(owner)
++                    scoped = owner.scoped
++                    if node in scoped:
++                        return scoped[node]
++                    value = self._eval_in(node, owner, True)
++                    scoped[node] = value
++                    return value
+ 
+         if obj.is_cached and obj.has_node(key):
+             value = obj.data[key]
+@@ -75,9 +91,18 @@ class NonThreadedExecutor:
+         if pred < 0 or self.callstack[pred] != owner.caller:
+             raise RuntimeError('A cached external formula cannot read a temporary Collect ItemSpace')
+ 
+-    def _eval_formula(self, node: TraceNode):
++    def _eval_in(self, node, owner, scoped):
++        """Evaluate ``node`` in the frame ``owner`` of the current chain."""
++        previous = self.collect_frame
++        self.collect_frame = owner
++        try:
++            return self._eval_formula(node, owner if scoped else None)
++        finally:
++            self.collect_frame = previous
++
++    def _eval_formula(self, node: TraceNode, scope=None):
+ 
+-        self.callstack.append(node)
++        self.callstack.append(node, scope is not None)
+         obj, key = node[OBJ], node[KEY]
+ 
+         try:
+@@ -86,7 +111,10 @@ class NonThreadedExecutor:
+                 pred = self.callstack.idxstack[-1]
+                 if pred >= 0 and self.callstack[pred] == frame.caller:
+                     frame.record_formula_refs(obj)
+-            value = obj.on_eval_formula(key)
++            if scope is None:
++                value = obj.on_eval_formula(key)
++            else:
++                value = obj.on_eval_scoped(key, scope)
+ 
+         except:
+             self.callstack.rollback()
+@@ -271,6 +299,7 @@ class CallStack(deque):
+             self.maxdepth = self.default_maxdepth
+ 
+         self.counter = 0
++        self.scoped_marks = []     # indexes of scoped nodes on the stack
+         deque.__init__(self)
+ 
+     def last(self):     # Not used anymore
+@@ -279,7 +308,7 @@ class CallStack(deque):
+     def is_empty(self):
+         return len(self) == 0
+ 
+-    def append(self, item):
++    def append(self, item, scoped=False):
+ 
+         stacklen = len(self)
+         if stacklen > self.maxdepth:
+@@ -287,7 +316,10 @@ class CallStack(deque):
+                 "Formula chain exceeded the %s limit" % self.maxdepth)
+ 
+         frame = self.executor.collect_frame
+-        if item[OBJ].is_cached and (frame is None or not frame.owns(item[OBJ])):
++        if scoped:
++            self.scoped_marks.append(stacklen)
++            self.idxstack.append(self.idxstack[-1] if stacklen else -1)
++        elif item[OBJ].is_cached and (frame is None or not frame.owns(item[OBJ])):
+             self.idxstack.append(stacklen)
+         elif stacklen:
+             self.idxstack.append(self.idxstack[-1])
+@@ -306,6 +338,10 @@ class CallStack(deque):
+         graph = self.executor.tracegraph
+         frame = self.executor.collect_frame
+         private = frame is not None and frame.owns(obj)
++        marks = self.scoped_marks
++        if marks and marks[-1] == len(self):
++            marks.pop()
++            private = True
+         boundary = False
+         if private:
+             boundary = True
+@@ -335,7 +371,7 @@ class CallStack(deque):
+             if self.refstack[-1][0] == self.counter:
+                 _, ref = self.refstack.pop()
+                 if boundary:
+-                    if not frame.owns(ref):
++                    if frame.owner_of(ref) is None:
+                         frame.refs.add(ref)
+                 else:
+                     self.executor.refgraph.add_edge(ref, node)
+@@ -347,6 +383,9 @@ class CallStack(deque):
+     def rollback(self):
+         node = deque.pop(self)
+         self.idxstack.pop()
++        marks = self.scoped_marks
++        if marks and marks[-1] == len(self):
++            marks.pop()
+         self.executor.rolledback.append(node)
+         self.counter -= 1
+         obj = node[OBJ]
+@@ -397,9 +436,9 @@ class TraceableCallStack(CallStack):
+         CallStack.__init__(self, executor, maxdepth)
+         self.tracestack = deque(maxlen=maxlen)
+ 
+-    def append(self, item):
++    def append(self, item, scoped=False):
+ 
+-        CallStack.append(self, item)
++        CallStack.append(self, item, scoped)
+         self.tracestack.append(
+             ("ENTER", len(self) - 1, _trace_time(), item)
+         )
+diff --git a/modelx/core/space.py b/modelx/core/space.py
+index f91ec88..3c70dec 100644
+--- a/modelx/core/space.py
++++ b/modelx/core/space.py
+@@ -822,12 +822,25 @@ class UserSpace(BaseSpace, EditableParent):
+         Cells value and invalidated by changes to its inputs, domain,
+         external dependencies, or Space and Cells formulas.
+ 
++        **Scoped calls.** A formula of a temporary ItemSpace may pass that
++        ItemSpace (``_space``, or any of its members) to a cached call of
++        another Space, typically ``Other.collect(_space, x)``. Such a call
++        is cached in the temporary ItemSpace, not in ``Other``, and is
++        released with it; its dependencies become those of the enclosing
++        ``collect()`` result. Repeated nested calculations, such as the
++        trials of a solver inside each item, therefore leave nothing behind
++        but the enclosing result.
++
+         Args:
+             over (dict): One parameter of the Space formula mapped to the
+-                domain: a zero-argument Cells of this Space, or the name
+-                of a zero-argument Cells or of a Reference of this Space.
+-                The domain's value must be a non-empty sequence of
+-                distinct, hashable coordinates. :obj:`None` removes the
++                domain: a Cells of this Space, or the name of a Cells, of a
++                Reference or of another parameter of this Space. A domain
++                Cells may take parameters, named after other parameters of
++                the Space formula, whose values are the arguments of
++                ``collect()``. The domain's value must be a sequence of
++                distinct, hashable coordinates. An empty domain gives a
++                result with no ``individual`` outputs and every ``sum``
++                output 0. :obj:`None` removes the
+                 declaration and keeps the ``collect_outputs`` Cells.
+             outputs (function, optional): A Python function for the
+                 ``collect_outputs`` Cells, which this method creates or replaces. It takes
+@@ -845,7 +858,7 @@ class UserSpace(BaseSpace, EditableParent):
+ 
+         .. versionadded:: 0.34.0
+         """
+-        from modelx.core.collect import OUTPUTS, parse_declaration
++        from modelx.core.collect import OUTPUTS, parse_declaration, check_domain
+         impl = self._impl
+         if over is None:
+             if outputs is not None:
+@@ -853,10 +866,7 @@ class UserSpace(BaseSpace, EditableParent):
+             impl.del_collect()
+             return
+         parameter, domain, formula = parse_declaration(impl, over, outputs)
+-        if domain not in impl.cells and domain not in impl.own_refs:
+-            raise ValueError(
+-                "the collect domain %r is no Cells or Reference of %s"
+-                % (domain, impl.name))
++        check_domain(impl, parameter, domain)
+         if formula is None:
+             if OUTPUTS not in impl.cells:
+                 raise TypeError("set_collect needs outputs: %s has no %s"
+@@ -2412,6 +2422,11 @@ class UserSpaceImpl(*_user_space_impl_base):
+             self.collect_runner.clear()
+             self.collect_runner = None
+             self.model.collect_spaces.discard(self)
++            # Results that ran this declaration in scope, for another collect
++            idstr = self.idstr
++            for space in list(self.model.collect_spaces):
++                if idstr in space.collect_runner.bases:
++                    space.collect_runner.clear()
+ 
+     def del_all_itemspaces(self):
+         if self in self.model.collect_spaces:
+diff --git a/modelx/export/_mx_collect.py b/modelx/export/_mx_collect.py
+index 35368aa..52c09b6 100644
+--- a/modelx/export/_mx_collect.py
++++ b/modelx/export/_mx_collect.py
+@@ -9,7 +9,11 @@ from threading import Lock, RLock, local
+ 
+ 
+ def normalize_domain(value):
+-    """Return the collect domain as a tuple of its coordinates."""
++    """Return the collect domain as a tuple of its coordinates.
++
++    The domain may be empty: its result has no ``individual`` outputs and
++    every ``sum`` output is 0, as Python's ``sum`` of nothing.
++    """
+     if (not hasattr(value, '__len__') or not hasattr(value, '__iter__')
+             or isinstance(value, (str, bytes, set, frozenset, dict))
+             or iter(value) is value):
+@@ -17,8 +21,6 @@ def normalize_domain(value):
+             "the collect domain must be a finite, ordered sequence, not %s"
+             % type(value).__name__)
+     domain = tuple(value)
+-    if not domain:
+-        raise ValueError("the collect domain is empty")
+     try:
+         unique = set(domain)
+     except TypeError as exc:
+@@ -37,6 +39,17 @@ class CollectedSeries(dict):
+         return self[(key,) + rest if rest else key]
+ 
+ 
++class _Zeros(dict):
++    """The ``sum`` fields of an empty domain: every name reads 0."""
++
++    __slots__ = ()
++
++    def __missing__(self, name):
++        if name.startswith('__'):
++            raise KeyError(name)
++        return 0
++
++
+ class CollectResult:
+     """The value of ``collect()``.
+ 
+@@ -49,6 +62,9 @@ class CollectResult:
+     __slots__ = ('__storage',)
+ 
+     def __init__(self, fields):
++        if type(fields) is _Zeros:
++            self.__storage = _Zeros()
++            return
+         self.__storage = {
+             name: CollectedSeries(value) if type(value) is dict else value
+             for name, value in fields.items()}
+@@ -212,6 +228,8 @@ class Accumulator:
+                 self._sum = _add(self._sum, outputs['sum'], ('sum',))
+ 
+     def result(self):
++        if self._modes is None:     # an empty domain
++            return CollectResult({'individual': {}, 'sum': CollectResult(_Zeros())})
+         fields = {}
+         if 'individual' in self._modes:
+             fields['individual'] = self._individual
+@@ -335,7 +353,7 @@ def _collect_once(space, coords, item, cache, key, workers):
+ 
+ 
+ def _evaluate_collect(space, coords, item, workers, model_lock, parallel, flight):
+-    from ._mx_sys import BaseMxObject, release_collect_item
++    from ._mx_sys import BaseMxObject, enter_collect_scope, release_collect_item
+ 
+     guard_factory = model_lock is not None and (
+         getattr(space, '_mx_lock', None) is model_lock
+@@ -347,6 +365,7 @@ def _evaluate_collect(space, coords, item, workers, model_lock, parallel, flight
+                 root = item(coordinate)
+         else:
+             root = item(coordinate)
++        enter_collect_scope(root)
+         try:
+             if parallel and model_lock is not None:
+                 private_lock = None
+diff --git a/modelx/export/_mx_sys.py b/modelx/export/_mx_sys.py
+index 6f16177..34fafe3 100644
+--- a/modelx/export/_mx_sys.py
++++ b/modelx/export/_mx_sys.py
+@@ -1,5 +1,6 @@
+ import sys
+ import collections
++import itertools
+ import pickle
+ from importlib import import_module
+ import pathlib
+@@ -126,8 +127,42 @@ COLLECT_HOOK_VERSIONS = (1,)
+ _SAME_DOMAIN = object()
+ 
+ 
++# Private collect roots being evaluated: id(root) -> (root, serial, scope).
++# ``scope`` caches the collect() calls whose arguments hold a member of the
++# root's tree; it is dropped when the root is released. A root is used by
++# one thread only, so its scope needs no lock.
++_SCOPES = {}
++_SCOPE_SERIAL = itertools.count()
++
++
++def enter_collect_scope(root):
++    """Register a private collect root, so that calls taking it are scoped."""
++    _SCOPES[id(root)] = (root, next(_SCOPE_SERIAL), {})
++
++
++def scope_of(args):
++    """The scope dict of the innermost private root in ``args``, or None."""
++    best = None
++    pending = list(args)
++    while pending:
++        value = pending.pop()
++        if isinstance(value, BaseSpace):
++            for root in reversed(value._mx_roots or (value,)):
++                entry = _SCOPES.get(id(root))
++                if entry is not None and entry[0] is root:
++                    if best is None or entry[1] > best[1]:
++                        best = entry
++                    break
++        elif type(value) is tuple or type(value) is frozenset:
++            pending.extend(value)
++    return None if best is None else best[2]
++
++
+ def release_collect_item(item):
+     """Break the links that keep a private ItemSpace tree alive."""
++    entry = _SCOPES.pop(id(item), None)
++    if entry is not None:
++        entry[2].clear()
+     pending = [item]
+     owned = set()
+     candidates = []
+@@ -175,6 +210,11 @@ def collect_from_space(space, domain, item, args, cache):
+     """
+     from ._mx_collect import Accumulator, CollectResult, normalize_domain, prepare_output
+ 
++    scope = scope_of(args) if _SCOPES else None
++    if scope is not None:
++        # A call taking a member of a private root: cached in that root
++        # and released with it, never in the Space's durable cache.
++        cache = scope.setdefault(id(cache), {})
+     same = (_SAME_DOMAIN, args)
+     if type(domain) is tuple:
+         held = cache.get(same)
+@@ -189,7 +229,7 @@ def collect_from_space(space, domain, item, args, cache):
+         return result
+ 
+     cls = type(space)
+-    hook = getattr(cls, '_mx_collect_hook', None)
++    hook = getattr(cls, '_mx_collect_hook', None) if coords else None
+     if hook is not None:
+         version = getattr(cls, '_mx_collect_hook_version', None)
+         if type(version) is not int or version not in COLLECT_HOOK_VERSIONS:
+@@ -208,7 +248,8 @@ def collect_from_space(space, domain, item, args, cache):
+         workers = getattr(space._model, '_mx_collect_workers', 1)
+         if type(workers) is not int or workers < 1:
+             raise ValueError('_mx_collect_workers must be a positive int, not %r' % (workers,))
+-        if workers > 1 and not getattr(sys, '_is_gil_enabled', lambda: True)():
++        if (workers > 1 and scope is None
++                and not getattr(sys, '_is_gil_enabled', lambda: True)()):
+             from ._mx_collect import _collect_once
+             result = _collect_once(space, coords, item, cache, key, workers)
+ 
+@@ -216,6 +257,7 @@ def collect_from_space(space, domain, item, args, cache):
+         accumulator = Accumulator()
+         for coordinate in coords:
+             root = item(coordinate)
++            enter_collect_scope(root)
+             try:
+                 outputs = prepare_output(root.collect_outputs(), (BaseMxObject,))
+             finally:
+diff --git a/modelx/export/exporter.py b/modelx/export/exporter.py
+index f3b1384..dce0065 100644
+--- a/modelx/export/exporter.py
++++ b/modelx/export/exporter.py
+@@ -1204,8 +1204,13 @@ class SpaceTranslator(ParentTranslator):
+                           if p.name != runner.parameter]
+                 other_args = ', '.join(p.name for p in others) + (
+                     ',' if len(others) == 1 else '')
+-                domain = ('self.%s()' if runner.domain in space.cells
+-                          else 'self.%s') % runner.domain
++                if runner.domain in space.cells:
++                    domain = 'self.%s(%s)' % (runner.domain, ', '.join(
++                        space.cells[runner.domain].parameters))
++                elif runner.domain in space.formula.signature.parameters:
++                    domain = runner.domain      # another parameter of the Space
++                else:
++                    domain = 'self.%s' % runner.domain
+                 itemspace_methods += self.collect_methods.format(
+                     params=attrs.param_str,
+                     args=attrs.arg_str,
+diff --git a/modelx/tests/core/space/test_collect.py b/modelx/tests/core/space/test_collect.py
+index accd781..46d7d11 100644
+--- a/modelx/tests/core/space/test_collect.py
++++ b/modelx/tests/core/space/test_collect.py
+@@ -279,20 +279,20 @@ def test_cached_external_calls_cannot_read_a_private_item(model, warm_private, n
+     assert not Q.itemspaces
+ 
+ 
+-def test_cached_external_calls_cannot_store_private_item_keys(model):
++def test_cached_external_calls_with_private_item_keys_are_scoped(model):
++    # Cached in the private item and released with it (test_collect_scope.py)
+     P = model.P
+     Q = model.new_space('Q')
+     P.Q = Q
+     Q.new_cells('read', lambda item: item.cf(0))
+     P.collect_outputs.formula = lambda: {'sum': {'value': Q.read(_space)}}
+-    with pytest.raises(FormulaError, match='cached external formula cannot take a temporary Collect ItemSpace'):
+-        P.collect()
++    assert P.collect().sum.value == pytest.approx(sum(P[i].cf(0) for i in P.ids()))
+     assert len(Q.read) == 0
+     assert Q.read(P[1]) == P[1].cf(0)
+ 
+ 
+ @pytest.mark.parametrize('use_frozenset', [False, True])
+-def test_cached_external_calls_cannot_store_nested_private_item_keys(model, use_frozenset):
++def test_cached_external_calls_with_nested_private_item_keys_are_scoped(model, use_frozenset):
+     P = model.P
+     Q = model.new_space('Q')
+     P.Q = Q
+@@ -303,8 +303,7 @@ def test_cached_external_calls_cannot_store_nested_private_item_keys(model, use_
+     else:
+         P.collect_outputs.formula = lambda: {'sum': {'value': Q.read(((private_value,),))}}
+ 
+-    with pytest.raises(FormulaError, match='cached external formula cannot take a temporary Collect ItemSpace'):
+-        P.collect()
++    assert P.collect().sum.value == 14
+     assert len(Q.read) == 0
+ 
+     P.collect_outputs.formula = lambda: {'sum': {'value': Q.read(frozenset((('shared',),)))}}
+@@ -528,7 +527,7 @@ def test_a_stale_declaration_raises_until_set_again(model):
+ 
+ 
+ @pytest.mark.parametrize("domain, error", [
+-    ((), ValueError), ((1, 1), ValueError), (({},), TypeError),
++    ((1, 1), ValueError), (({},), TypeError),
+     ({1, 2}, TypeError), ('ab', TypeError), (iter([1]), TypeError)])
+ def test_invalid_domains(model, domain, error):
+     P = model.P
+diff --git a/modelx/tests/core/space/test_collect_scope.py b/modelx/tests/core/space/test_collect_scope.py
+new file mode 100644
+index 0000000..0c171d2
+--- /dev/null
++++ b/modelx/tests/core/space/test_collect_scope.py
+@@ -0,0 +1,396 @@
++"""Scoped collect: results owned by a private collect item.
++
++A cached call whose arguments hold an object of a private collect item (a
++*scoped node*) is cached in that item, not in the callee, and released with
++the item. See ``_CollectFrame`` and ``NonThreadedExecutor.eval_node``.
++"""
++import gc
++import weakref
++
++import numpy as np
++import pytest
++
++import modelx as mx
++from modelx.core.errors import FormulaError
++
++N = 20_000
++
++
++class Tracker:
++    """Weak references to the arrays and items that formulas create."""
++
++    def __init__(self):
++        self.refs = []
++        self.peak = 0
++
++    def track(self, obj):
++        self.refs.append(weakref.ref(obj))
++        self.peak = max(self.peak, self.count())
++        return obj
++
++    def count(self):
++        return sum(r() is not None for r in self.refs)
++
++    def alive(self):
++        gc.collect()
++        return self.count()
++
++
++class Solver:
++    """A solver library passed to the model as a class Reference."""
++
++    @staticmethod
++    def least_feasible(pred, lo, hi, xtol):
++        """Bisection on a monotone predicate; returns (x, evaluations)."""
++        n = 0
++        while hi - lo > xtol:
++            mid = 0.5 * (lo + hi)
++            n += 1
++            if pred(mid):
++                hi = mid
++            else:
++                lo = mid
++        return hi, n
++
++
++least_feasible = Solver.least_feasible
++
++
++def _cash(u):
++    if u == 0:
++        return start() - factor * path.need()
++    return cash(u - 1) + scratch()[u] * path.data()[u]
++
++
++def _cash2(u):
++    if u == 0:
++        return start() - 2 * path.need()
++    return cash(u - 1) + scratch()[u] * path.data()[u]
++
++
++def _shifted_outputs():
++    return {'sum': {'min_cash': min_cash() - 50.0}}
++
++
++def build():
++    """Path k > Trial b > month u, the nest of a funding solve."""
++    m = mx.new_model()
++    tracker = Tracker()
++    Path = m.new_space('Path', formula=lambda k, strat=0: None)
++    Path.np, Path.N, Path.tracker, Path.Solver = np, N, tracker, Solver
++    Path.new_cells('paths', lambda: (0, 1, 2))
++    Path.new_cells('data', lambda: tracker.track(np.full(N, 1.0 + k)))
++    Path.new_cells('need', lambda: 100.0 * (1 + k))
++
++    Trial = m.new_space('Trial', formula=lambda path, b, strat, dummy: None)
++    Trial.tracker, Trial.np, Trial.N, Trial.factor = tracker, np, N, 1.0
++    Trial.calls = calls = []
++    Trial.new_cells('one', lambda: (0,))
++    Trial.new_cells('scratch', lambda: tracker.track(np.zeros(N)))   # one per trial
++    Trial.new_cells('start', lambda: (calls.append(b), b)[1])
++    Trial.new_cells('cash', _cash)
++    Trial.new_cells('min_cash', lambda: min(cash(u) for u in range(12)))
++    Trial.set_collect(over={'dummy': 'one'},
++                      outputs=lambda: {'sum': {'min_cash': min_cash()}})
++    Path.Trial = Trial
++    Path.new_cells('solve', lambda: Solver.least_feasible(
++        lambda x: Trial.collect(_space, x, strat).sum.min_cash >= 0.0, 0.0, 1000.0, 1e-3))
++    Path.new_cells('requirement', lambda: solve()[0])
++    Path.new_cells('evaluations', lambda: solve()[1])
++    Path.set_collect(over={'k': 'paths'}, outputs=lambda: {
++        'individual': {'req': requirement(), 'n': evaluations()},
++        'sum': {'n': evaluations()}})
++    Res = m.new_space('Res')
++    Res.Path = Path
++    Res.new_cells('worst', lambda: max(r.req for r in Path.collect().individual.values()))
++    return m, tracker
++
++
++@pytest.fixture
++def nest():
++    m, tracker = build()
++    yield m, tracker
++    m._impl._check_sanity()
++    m.close()
++
++
++def expected(k):
++    return least_feasible(lambda x: x - 100.0 * (1 + k) >= 0.0, 0.0, 1000.0, 1e-3)
++
++
++def test_scoped_collect_equals_the_loop_and_keeps_only_the_answers(nest):
++    m, tracker = nest
++    worst = m.Res.worst()
++    result = m.Path.collect()
++    for k in range(3):
++        assert (result.individual[k].req, result.individual[k].n) == expected(k)
++    assert worst == max(expected(k)[0] for k in range(3))
++    # Only the durable answers are kept: no trial result, no item, no array
++    assert not m.Trial._impl.collect_runner.data
++    assert not m.Trial.itemspaces and not m.Path.itemspaces
++    assert len(m.Path._impl.collect_runner.data) == 1
++    assert tracker.alive() == 0
++    # One path's data and one trial item at a time
++    assert tracker.peak <= 2
++    assert m.Res.worst.precedents()[0]._get_repr().startswith(m.Path.fullname + '.collect(')
++
++
++def test_a_scoped_call_is_cached_in_its_item(nest):
++    m, _ = nest
++    Path, Trial = m.Path, m.Trial
++    Path.new_cells('twice', lambda: sum(Trial.collect(_space, 500.0, strat).sum.min_cash
++                                        for _ in range(2)))
++    Path.collect_outputs.formula = lambda: {'sum': {'twice': twice()}}
++    Trial.calls.clear()
++    assert m.Path.collect().sum.twice == sum(2 * (500.0 - 100.0 * (1 + k)) for k in range(3))
++    assert Trial.calls == [500.0] * 3
++    assert not Trial._impl.collect_runner.data
++
++
++def test_scoped_cells_take_a_private_item():
++    m = mx.new_model()
++    P = m.new_space('P', formula=lambda i: None, refs={'ids': (1, 2, 3)})
++    Q = m.new_space('Q')
++    P.Q = Q
++    Q.calls = calls = []
++    P.new_cells('cf', lambda t: i * t)
++    Q.new_cells('pv', lambda item, n: calls.append(n) or (
++        item.cf(n) + (pv(item, n - 1) if n else 0)))
++    P.set_collect(over={'i': 'ids'}, outputs=lambda: {
++        'sum': {'v': Q.pv(_space, 3) + Q.pv(_space, 3)},
++        'individual': {'w': Q.pv(_space, 2)}})
++    r = P.collect()
++    assert r.sum.v == 2 * sum(i * (3 + 2 + 1) for i in (1, 2, 3))
++    assert r.individual[2].w == 2 * (2 + 1)
++    assert calls == [3, 2, 1, 0] * 3       # recursion, each node once per item
++    assert len(Q.pv) == 0
++    assert not P.itemspaces
++    # A Direct item argument is durable, as before
++    assert Q.pv(P[1], 1) == 1
++    assert len(Q.pv) == 2
++    m._impl._check_sanity()
++    m.close()
++
++
++@pytest.mark.parametrize('edit', [
++    lambda m: setattr(m.Trial.cash, 'formula', _cash2),
++    lambda m: setattr(m.Path.need, 'formula', "lambda: 200.0 * (1 + k)"),
++    lambda m: setattr(m.Trial, 'factor', 3.0),
++    lambda m: m.Trial.set_collect(over={'dummy': 'one'}, outputs=_shifted_outputs),
++])
++def test_scoped_results_follow_edits_of_the_callee(nest, edit):
++    m, _ = nest
++    before = m.Res.worst()
++    edit(m)
++    after = m.Res.worst()
++    assert after != before
++    m2, _ = build()
++    edit(m2)
++    assert after == m2.Res.worst()
++    m2.close()
++
++
++def test_a_durable_input_read_in_scope_clears_the_caller():
++    m = mx.new_model()
++    Data = m.new_space('Data')
++    Data.new_cells('level', lambda t: 1.0)
++    P = m.new_space('P', formula=lambda i: None, refs={'ids': (1, 2)})
++    Q = m.new_space('Q', formula=lambda owner, j: None, refs={'Data': Data})
++    Q.new_cells('one', lambda: (0,))
++    Q.new_cells('v', lambda: owner.x() * Data.level(0))
++    Q.set_collect(over={'j': 'one'}, outputs=lambda: {'sum': {'v': v()}})
++    P.Q = Q
++    P.new_cells('x', lambda: float(i))
++    P.set_collect(over={'i': 'ids'}, outputs=lambda: {'sum': {'v': Q.collect(_space).sum.v}})
++    assert P.collect().sum.v == 3.0
++    Data.level[0] = 10.0
++    assert P.collect().sum.v == 30.0
++    Data.level.clear_at(0)
++    assert P.collect().sum.v == 3.0
++    Q.doms = (0, 1)
++    assert P.collect().sum.v == 3.0
++    Q.set_collect(over={'j': 'doms'})     # a new declaration of the callee
++    assert P.collect().sum.v == 6.0
++    m._impl._check_sanity()
++    m.close()
++
++
++def test_an_error_in_scope_leaves_nothing(nest):
++    m, tracker = nest
++    Trial = m.Trial
++    rolledback = m._impl.system.executor.rolledback
++    start = len(rolledback)
++    Trial.min_cash.formula = lambda: 1 / (b > 600) and min(cash(u) for u in range(12))
++    with pytest.raises(FormulaError, match='ZeroDivisionError'):
++        m.Path.collect()
++    assert not Trial.itemspaces and not m.Path.itemspaces
++    assert not Trial._impl.collect_runner.data and not m.Path._impl.collect_runner.data
++    while len(rolledback) > start:     # what the traceback keeps until the next error
++        rolledback.pop()
++    assert tracker.alive() == 0
++    Trial.min_cash.formula = lambda: min(cash(u) for u in range(12))
++    assert m.Path.collect().individual[0].req == expected(0)[0]
++
++
++def test_a_caught_error_in_scope_releases_its_nodes(nest):
++    m, tracker = nest
++    Trial = m.Trial
++    rolledback = m._impl.system.executor.rolledback
++    start = tuple(rolledback)
++    Trial.min_cash.formula = lambda: 1 / (b > 600) and min(cash(u) for u in range(12))
++
++    def solve():
++        def careful(x):
++            try:
++                return Trial.collect(_space, x, strat).sum.min_cash >= 0.0
++            except ZeroDivisionError:
++                return False
++        return Solver.least_feasible(careful, 0.0, 1000.0, 1e-3)
++
++    m.Path.solve.formula = solve
++    r = m.Path.collect()
++    assert r.individual[0].req == pytest.approx(600.0, abs=1e-3)
++    assert tuple(rolledback) == start
++    assert tracker.alive() == 0
++
++
++def test_three_levels_and_shared_inner_data():
++    """Valuation v > Path k > Trial b: the Path collect is scoped in V's item."""
++    m, tracker = build()
++    Path, Trial = m.Path, m.Trial
++    V = m.new_space('V', formula=lambda v: None, refs={'points': (1, 2)})
++    V.Path = Path
++    V.tracker = tracker
++    V.np, V.N = np, N
++    V.new_cells('curve', lambda: tracker.track(np.full(N, float(v))))
++    Path.formula = lambda val, k: None
++    Path.need.formula = lambda: 100.0 * (1 + k) * val.curve()[0]
++    Path.solve.formula = lambda: Solver.least_feasible(
++        lambda x: Trial.collect(_space, x, 0).sum.min_cash >= 0.0, 0.0, 1000.0, 1e-3)
++    V.new_cells('bel', lambda: max(r.req for r in Path.collect(_space).individual.values()))
++    V.set_collect(over={'v': 'points'}, outputs=lambda: {'individual': {'bel': bel()}})
++    r = V.collect()
++    assert r.individual[1].bel == expected(2)[0]
++    assert r.individual[2].bel == pytest.approx(600.0, abs=1e-3)
++    assert not Path._impl.collect_runner.data and not Trial._impl.collect_runner.data
++    assert tracker.alive() == 0
++    assert tracker.peak <= 3        # one curve, one path's data, one trial
++    V.curve.formula = lambda: tracker.track(np.full(N, 0.5 * v))
++    assert V.collect().individual[2].bel == expected(2)[0]
++    m._impl._check_sanity()
++    m.close()
++
++
++def test_a_scoped_node_cannot_read_an_inner_item():
++    """A node scoped in Path's item lives longer than a Trial item."""
++    m, _ = build()
++    Path, Trial = m.Path, m.Trial
++    Q = m.new_space('Q')
++    Q.bridge = Trial.bridge = Path.bridge = bridge = {}
++    Q.new_cells('peek', lambda path: bridge['trial']())
++    Path.Q = Q
++    Trial.Q = Q
++    Trial.min_cash.formula = lambda: (bridge.__setitem__('trial', start)
++                                      or Q.peek(path) and min(cash(u) for u in range(12)))
++    with pytest.raises(FormulaError, match='inner or released scope'):
++        m.Path.collect()
++    assert not Trial.itemspaces and len(Q.peek) == 0
++    m.close()
++
++
++def test_a_durable_collect_still_cannot_read_a_private_item(nest):
++    m, _ = nest
++    Path, Trial = m.Path, m.Trial
++    Trial.formula = lambda b, strat, dummy: {'refs': {'path': bridge['path']}}
++    Trial.bridge = Path.bridge = bridge = {}
++    Path.solve.formula = lambda: (bridge.__setitem__('path', _space) or Solver.least_feasible(
++        lambda x: Trial.collect(x, strat).sum.min_cash >= 0.0, 0.0, 1000.0, 1e-3))
++    with pytest.raises(FormulaError, match='cannot read a temporary Collect ItemSpace'):
++        m.Path.collect()
++
++
++# --------------------------------------------------------------------------
++# Domains that depend on the arguments, and empty domains
++
++@pytest.fixture
++def groups():
++    m = mx.new_model()
++    Book = m.new_space('Book', formula=lambda i: None,
++                       refs={'cells_of': {1: 'a', 2: 'b', 3: 'a', 4: 'c', 5: 'a'}})
++    Book.new_cells('premium', lambda x: x * i)
++    Group = m.new_space('Group', formula=lambda c, i, x: None,
++                        refs={'cells_of': Book.cells_of, 'Book': Book})
++    Group.new_cells('members', lambda c: tuple(j for j, g in cells_of.items() if g == c))
++    Group.new_cells('resid', lambda: Book[i].premium(x) - 10.0)
++    Group.set_collect(over={'i': 'members'}, outputs=lambda: {
++        'sum': {'resid': resid()}, 'individual': {'p': Book[i].premium(x)}})
++    yield m
++    m._impl._check_sanity()
++    m.close()
++
++
++def test_domain_cells_take_other_parameters(groups):
++    Group = groups.Group
++    r = Group.collect('a', 2.0)
++    assert list(r.individual) == [1, 3, 5]
++    assert r.sum.resid == 2.0 * 9 - 30.0
++    assert list(Group.collect('c', 1.0).individual) == [4]
++    Group.cells_of = {1: 'c'}
++    assert list(Group.collect('c', 1.0).individual) == [1]
++
++
++def test_an_empty_domain_sums_to_zero(groups):
++    r = groups.Group.collect('none', 2.0)
++    assert r.individual == {}
++    assert r.sum.resid == 0
++    assert r.sum.anything == 0
++    with pytest.raises(AttributeError):
++        r.sum.__wrapped__
++    assert not groups.Group.itemspaces
++
++
++def test_domain_can_be_another_parameter():
++    m = mx.new_model()
++    P = m.new_space('P', formula=lambda i, live: None)
++    P.new_cells('v', lambda: i * 2)
++    P.set_collect(over={'i': 'live'}, outputs=lambda: {'sum': {'v': v()}})
++    assert P.collect((1, 2, 3)).sum.v == 12
++    assert P.collect(()).sum.v == 0
++    with pytest.raises(FormulaError, match='duplicate'):
++        P.collect((1, 1))
++    m.close()
++
++
++def test_domain_parameters_are_checked():
++    m = mx.new_model()
++    P = m.new_space('P', formula=lambda i, c: None)
++    P.new_cells('dom', lambda d: (d,))
++    P.new_cells('dom_c', lambda c: (c,))
++    out = lambda: {'sum': {'i': i}}
++    with pytest.raises(ValueError, match='takes d'):
++        P.set_collect(over={'i': 'dom'}, outputs=out)
++    with pytest.raises(ValueError, match='no Cells, Reference or other parameter'):
++        P.set_collect(over={'i': 'i'}, outputs=out)
++    P.set_collect(over={'i': 'dom_c'}, outputs=out)
++    assert P.collect(5).sum.i == 5
++    P.formula = lambda i, d: None
++    with pytest.raises(ValueError, match='stale'):
++        P.collect(5)
++    m.close()
++
++
++def test_premium_groups_solved_in_scope(groups):
++    """Use case B: one root per rating cell over a group residual."""
++    m = groups
++    Cell = m.new_space('Cell', formula=lambda c: None, refs={
++        'Group': m.Group, 'Solver': Solver, 'cells': ('a', 'b', 'c')})
++    m.Group.formula = lambda owner, i, x: None
++    m.Group.members.formula = lambda owner: tuple(j for j, g in cells_of.items() if g == owner.c)
++    Cell.new_cells('premium', lambda: Solver.least_feasible(
++        lambda x: Group.collect(_space, x).sum.resid >= 0.0, 0.0, 100.0, 1e-9)[0])
++    Cell.set_collect(over={'c': 'cells'}, outputs=lambda: {'individual': {'x': premium()}})
++    r = Cell.collect()
++    assert r.individual['a'].x == pytest.approx(30.0 / 9, abs=1e-8)
++    assert r.individual['c'].x == pytest.approx(2.5, abs=1e-8)
++    assert not m.Group._impl.collect_runner.data
++    assert not m.Group.itemspaces and not Cell.itemspaces
+diff --git a/modelx/tests/export/test_collect_scope_export.py b/modelx/tests/export/test_collect_scope_export.py
+new file mode 100644
+index 0000000..d85ab8f
+--- /dev/null
++++ b/modelx/tests/export/test_collect_scope_export.py
+@@ -0,0 +1,58 @@
++"""Scoped collect in exported models (see core/space/test_collect_scope.py)."""
++import importlib
++import itertools
++
++import pytest
++
++from modelx.tests.core.space.test_collect_scope import build, expected
++
++_counter = itertools.count()
++
++
++def export(model, tmp_path, monkeypatch, **kwargs):
++    package = 'collect_scope_export_%d' % next(_counter)
++    model.export(tmp_path / package, **kwargs)
++    monkeypatch.syspath_prepend(str(tmp_path))
++    return package, importlib.import_module(package).mx_model
++
++
++@pytest.mark.parametrize('use_slots', [True, False])
++def test_exported_scoped_collect_equals_live_and_keeps_only_the_answers(
++        tmp_path, monkeypatch, use_slots):
++    m, _ = build()
++    package, e = export(m, tmp_path, monkeypatch, use_slots=use_slots)
++    sys_module = importlib.import_module(package + '._mx_sys')
++    tracker = e.Path.tracker
++    assert e.Res.worst() == m.Res.worst()
++    result = e.Path.collect()
++    for k in range(3):
++        assert (result.individual[k].req, result.individual[k].n) == expected(k)
++        assert result.individual[k].req == m.Path.collect().individual[k].req
++    assert not e.Trial._mx_collect_cache
++    assert not e.Path._mx_itemspaces and not e.Trial._mx_itemspaces
++    assert not sys_module._SCOPES
++    assert tracker.alive() == 0
++    assert tracker.peak <= 2
++    m.close()
++
++
++def test_exported_domain_arguments_and_empty_domain(tmp_path, monkeypatch):
++    import modelx as mx
++    m = mx.new_model()
++    G = m.new_space('G', formula=lambda c, i, live: None,
++                    refs={'groups': {1: 'a', 2: 'b', 3: 'a'}})
++    G.new_cells('members', lambda c: tuple(j for j, g in groups.items() if g == c))
++    G.new_cells('v', lambda: i * 10)
++    G.set_collect(over={'i': 'members'}, outputs=lambda: {'sum': {'v': v()}})
++    L = m.new_space('L', formula=lambda i, live: None)
++    L.new_cells('v', lambda: i * 2)
++    L.set_collect(over={'i': 'live'}, outputs=lambda: {'sum': {'v': v()}})
++    _, e = export(m, tmp_path, monkeypatch)
++    for space in (G, e.G):
++        assert space.collect('a', 0).sum.v == 40
++        assert space.collect('z', 0).sum.v == 0
++        assert space.collect('z', 0).individual == {}
++    for space in (L, e.L):
++        assert space.collect((1, 4)).sum.v == 10
++        assert space.collect(()).sum.v == 0
++    m.close()
+-- 
+2.43.0
+

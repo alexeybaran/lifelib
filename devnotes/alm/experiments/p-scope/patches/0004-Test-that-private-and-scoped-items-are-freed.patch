@@ -1,0 +1,38 @@
+From 0ea98cf54bf8232fda3b89286c0832af361583db Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 23:15:17 +0000
+Subject: [PATCH 4/4] Test that private and scoped items are freed
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/tests/core/space/test_collect_scope.py | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/modelx/tests/core/space/test_collect_scope.py b/modelx/tests/core/space/test_collect_scope.py
+index 0c171d2..02717a8 100644
+--- a/modelx/tests/core/space/test_collect_scope.py
++++ b/modelx/tests/core/space/test_collect_scope.py
+@@ -135,6 +135,19 @@ def test_scoped_collect_equals_the_loop_and_keeps_only_the_answers(nest):
+     assert m.Res.worst.precedents()[0]._get_repr().startswith(m.Path.fullname + '.collect(')
+ 
+ 
++def test_private_and_scoped_objects_are_freed(nest):
++    m, _ = nest
++    items = Tracker()
++    m.Trial.items = m.Path.items = items
++    m.Trial.start.formula = lambda: (calls.append(b), items.track(_space._impl), b)[2]
++    m.Path.requirement.formula = lambda: (items.track(_space._impl), solve()[0])[1]
++    m.Path.collect()
++    assert len(items.refs) == 3 + 3 * 20
++    # Every Path and Trial item is freed. Item skeletons are reference cycles left to the
++    # cycle collector; their values (the arrays) are dropped at release (see tracker.peak).
++    assert items.alive() == 0
++
++
+ def test_a_scoped_call_is_cached_in_its_item(nest):
+     m, _ = nest
+     Path, Trial = m.Path, m.Trial
+-- 
+2.43.0
+

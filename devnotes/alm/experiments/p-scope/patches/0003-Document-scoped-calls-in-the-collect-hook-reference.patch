@@ -1,0 +1,52 @@
+From 2eebdac1cd49508b3fec8a4d2649921e87f0fd92 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 23:14:36 +0000
+Subject: [PATCH 3/4] Document scoped calls in the collect hook reference
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ doc/source/reference/collect_hook.rst | 23 +++++++++++++++++++++--
+ 1 file changed, 21 insertions(+), 2 deletions(-)
+
+diff --git a/doc/source/reference/collect_hook.rst b/doc/source/reference/collect_hook.rst
+index 550a880..c373408 100644
+--- a/doc/source/reference/collect_hook.rst
++++ b/doc/source/reference/collect_hook.rst
+@@ -102,8 +102,9 @@ What modelx guarantees
+ 
+ * ``collect()`` calls the hook only when its cache has no result for
+   ``(coords, args)``, after it has evaluated the domain and checked that
+-  it is a non-empty sequence of distinct, hashable coordinates. A domain
+-  that fails the check raises before the hook is called.
++  it is a sequence of distinct, hashable coordinates. A domain
++  that fails the check raises before the hook is called. An empty domain
++  does not call the hook.
+ * It calls the hook at most once per such call, on the thread that
+   called ``collect()``. The hook controls worker use on this path. Calls from several
+   threads at once can call the hook at once; the first result stored
+@@ -130,3 +131,21 @@ When the hook is absent or unknown
+ 
+ A later version of the hook gets a new number; a runtime that can call it
+ lists that number in ``COLLECT_HOOK_VERSIONS``.
++
++Scoped calls
++------------
++
++A formula of a private item may pass the item, or a member of its tree, to
++another Space's ``collect()``. The exported runtime then caches that result
++in the item, not in the Space, and drops it when the item is released. It
++recognises a private item by a registry: ``_mx_sys.enter_collect_scope(root)``
++registers a root and ``_mx_sys.release_collect_item(root)`` removes it and
++drops its results. The runtime registers the roots that it builds itself.
++
++A hook that builds its own roots must register each root before reading
++its outputs and release it (or clear its registration) before the root is
++reused for another coordinate. A hook that does not, sees a scoped call
++cached in the Space's durable cache, keyed by the root; with item reuse a
++later coordinate could read an earlier coordinate's result. This
++requirement is not checked by version 1 of the hook (prototype; see the
++P-SCOPE design note).
+-- 
+2.43.0
+

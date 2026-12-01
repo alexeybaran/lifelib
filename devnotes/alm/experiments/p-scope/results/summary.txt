@@ -1,0 +1,31 @@
+Memory (live modelx, 5,000 bonds, 9 paths; fresh process per row)
+run                                 peak MB   end MB   arrays   array MB  retained (items/results/cached values)
+wave 1 live collect_5                   880      744       27        613  {'Path': (9, None), 'Trial': (0, 45)}
+wave 1 export collect_5                 858      721       27        613  {'Path': (9, 0), 'Trial': (0, 90)}
+wave 1 live collect+del_5               351      130        0          0  {'Path': (0, None), 'Trial': (0, 0)}
+wave 1 export collect+del_5             341       64        0          0  {'Path': (0, 0), 'Trial': (0, 90)}
+wave 1 live collect_40                  897      762       27        613  {'Path': (9, None), 'Trial': (0, 360)}
+wave 1 export collect_40                879      744       27        613  {'Path': (9, 0), 'Trial': (0, 720)}
+wave 1 live collect+del_40              357      132        0          0  {'Path': (0, None), 'Trial': (0, 0)}
+wave 1 export collect+del_40            347       92        0          0  {'Path': (0, 0), 'Trial': (0, 720)}
+p-scope e1+del_40                       363      142        0          0  {'Path': (0, None, 0), 'Trial': (0, 0, 1), 'PathS': (0, 0, 0), 'TrialS': (0, 0, 0)} graph=5
+p-scope e1+del_5                        351      129        0          0  {'Path': (0, None, 0), 'Trial': (0, 0, 1), 'PathS': (0, 0, 0), 'TrialS': (0, 0, 0)} graph=5
+p-scope e1_40                           896      762       27        613  {'Path': (9, None, 0), 'Trial': (0, 360, 1), 'PathS': (0, 0, 0), 'TrialS': (0, 0, 0)} graph=473
+p-scope e1_5                            881      744       27        613  {'Path': (9, None, 0), 'Trial': (0, 45, 1), 'PathS': (0, 0, 0), 'TrialS': (0, 0, 0)} graph=158
+p-scope scoped-solve_bisect             358       78        0          0  {'Path': (0, None, 0), 'Trial': (0, 0, 0), 'PathS': (0, 1, 1), 'TrialS': (0, 0, 1)} graph=7
+p-scope scoped_40                       363      108        0          0  {'Path': (0, None, 0), 'Trial': (0, 0, 0), 'PathS': (0, 1, 1), 'TrialS': (0, 0, 1)} graph=7
+p-scope scoped_5                        351       73        0          0  {'Path': (0, None, 0), 'Trial': (0, 0, 0), 'PathS': (0, 1, 1), 'TrialS': (0, 0, 1)} graph=7
+
+Whole solve (bisection, 9 paths), seconds; taskset -c 0 under quiet-run
+e1+del                 min 16.67 median 17.14  trials 207  load 3.3 / 3.3 / 3.2  peak 322 MB
+e1+del_baseline        min 15.52 median 16.70  trials 207  load 3.5 / 3.2 / 3.1  peak 321 MB
+scoped                 min 16.27 median 16.28  trials 207  load 3.3 / 3.4 / 3.2  peak 321 MB
+answers bit-equal across styles: True
+
+Per trial on path 0 (30 trials per style, interleaved): E1 min 36.5 ms median 46.8 ms; scoped min 35.0 ms median 41.4 ms
+
+Models that do not use scoped calls (bench_core.py, min of 7 per process, 5 processes)
+  prototype  cells    min 0.2035 s median 0.2225 s
+  prototype  collect  min 0.4359 s median 0.4509 s
+  baseline   cells    min 0.2009 s median 0.2190 s
+  baseline   collect  min 0.4083 s median 0.4490 s
