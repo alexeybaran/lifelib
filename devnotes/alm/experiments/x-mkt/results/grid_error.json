@@ -1,0 +1,65 @@
+{
+ "standard_30/linear_zero": {
+  "nodes": 30,
+  "bytes_per_path_curve": 144240,
+  "max_rel_df": 0.007566504125434262,
+  "max_zero_bp": 11.844658077285871,
+  "max_fwd12_bp": 30.296850069848613,
+  "max_fwd60_bp": 15.590356519830095,
+  "mean_fwd60_bp": 1.3045351754026488
+ },
+ "standard_30/loglinear_df": {
+  "nodes": 30,
+  "bytes_per_path_curve": 144240,
+  "max_rel_df": 0.005439478729803276,
+  "max_zero_bp": 9.395250833675636,
+  "max_fwd12_bp": 39.09070268854009,
+  "max_fwd60_bp": 10.87910903518896,
+  "mean_fwd60_bp": 0.8441734974952111
+ },
+ "dense_short/linear_zero": {
+  "nodes": 107,
+  "bytes_per_path_curve": 514456,
+  "max_rel_df": 0.0015479066902911434,
+  "max_zero_bp": 0.3892130724765083,
+  "max_fwd12_bp": 14.06448451409359,
+  "max_fwd60_bp": 3.2087162632810085,
+  "mean_fwd60_bp": 0.08336887042139508
+ },
+ "dense_short/loglinear_df": {
+  "nodes": 107,
+  "bytes_per_path_curve": 514456,
+  "max_rel_df": 0.0009778063829870925,
+  "max_zero_bp": 0.2952137494706765,
+  "max_fwd12_bp": 8.027674043986632,
+  "max_fwd60_bp": 1.60553351502557,
+  "mean_fwd60_bp": 0.045718587617468796
+ },
+ "annual_104/linear_zero": {
+  "nodes": 104,
+  "bytes_per_path_curve": 500032,
+  "max_rel_df": 0.0017305875346843617,
+  "max_zero_bp": 11.844658077285871,
+  "max_fwd12_bp": 17.796218776608974,
+  "max_fwd60_bp": 3.3561436248708,
+  "mean_fwd60_bp": 0.042072991570155545
+ },
+ "annual_104/loglinear_df": {
+  "nodes": 104,
+  "bytes_per_path_curve": 500032,
+  "max_rel_df": 0.001338768502026864,
+  "max_zero_bp": 11.050108442873116,
+  "max_fwd12_bp": 13.626937328217181,
+  "max_fwd60_bp": 3.305892077651862,
+  "mean_fwd60_bp": 0.023443581351590987
+ },
+ "monthly_1201/linear_zero": {
+  "nodes": 1201,
+  "bytes_per_path_curve": 5774408,
+  "max_rel_df": 4.440892098500627e-16,
+  "max_zero_bp": 1.3036446921965705e-11,
+  "max_fwd12_bp": 6.661338147750939e-12,
+  "max_fwd60_bp": 2.220446049250313e-12,
+  "mean_fwd60_bp": 1.6744947929164903e-13
+ }
+}

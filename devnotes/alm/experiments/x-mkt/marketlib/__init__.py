@@ -59,16 +59,17 @@ def make_context(info: SetInfo, path, as_of: int, shock: Shock | None = None,
     i = int(np.searchsorted(months, as_of))
     if i >= len(months) or months[i] != as_of:
         raise KeyError(f'month {as_of} is not a time node of the path')
-    z0 = path.zero[i]
-    z, fx = shocks.apply(shock, info, z0, path.fx[i])
-    z = np.ascontiguousarray(z, dtype=np.float64)
-    if z is z0 or np.shares_memory(z, path.zero):
-        z = z.copy()
+    if shock is None or shock.kind == 'none':
+        z = np.array(path.zero[i], dtype=np.float64)          # always a private copy
+        fx = np.array(path.fx[i], dtype=np.float64)
+    else:
+        z, fx = shocks.apply(shock, info, path.zero[i], path.fx[i])
     hist = path.zero[:i + 1]
     if not hist.flags.c_contiguous:
         hist = np.ascontiguousarray(hist)
+    hm = months[:i + 1]
+    if hm.dtype != np.int32 or not hm.flags.c_contiguous:
+        hm = np.ascontiguousarray(hm, dtype=np.int32)
     return MarketContext(int(as_of), info.grid, z, info.interp, info.kind, info.base,
-                         info.scomp, info.sfreq, np.array(fx, dtype=np.float64),
-                         np.array(path.cash[i], dtype=np.float64), info.disc_of,
-                         hist, np.ascontiguousarray(months[:i + 1], dtype=np.int32),
-                         int(n_table), info.fixings, info, shock)
+                         info.scomp, info.sfreq, fx, np.array(path.cash[i], dtype=np.float64),
+                         info.disc_of, hist, hm, int(n_table), info.fixings, info, shock)

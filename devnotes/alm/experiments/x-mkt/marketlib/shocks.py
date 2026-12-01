@@ -99,12 +99,16 @@ def _apply(shock, info, z, fx):
         for c in _rate_roles(info, shock):
             z[c] = _bump(z[c], np.ones_like(grid), shock.size, shock.compounding)
     elif k == 'keyrate':
-        missing = [t for t in shock.keys if not np.any(np.isclose(grid, t, rtol=0, atol=1e-12))]
-        if missing:
-            raise ValueError(f'key tenors {missing} are not grid nodes')
-        w = keyrate_weight(grid, shock.keys, shock.key)
+        cache = info.__dict__.setdefault('_weights', {})
+        w = cache.get((shock.keys, shock.key))
+        if w is None:
+            missing = [t for t in shock.keys
+                       if not np.any(np.isclose(grid, t, rtol=0, atol=1e-12))]
+            if missing:
+                raise ValueError(f'key tenors {missing} are not grid nodes')
+            w = cache[(shock.keys, shock.key)] = keyrate_weight(grid, shock.keys, shock.key)
         for c in _rate_roles(info, shock):
-            z[c] = _bump(z[c], w, shock.size, shock.compounding)
+            z[c] = _bump(z[c], w, shock.size, shock.compounding)     # weights cached per set
     elif k == 'spread':
         for c, r in enumerate(info.roles):
             if r.kind == 'spread' and (shock.bucket is None or r.bucket == shock.bucket) and (

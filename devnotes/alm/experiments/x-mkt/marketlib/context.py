@@ -138,18 +138,23 @@ class MarketContext:
         self.info = info
         self.shock = shock
         n = self.n_nodes
-        lnp = np.empty((self.n_curves, n))
-        slope = np.zeros((self.n_curves, n))
+        lnp_a = np.empty((self.n_curves, n))
+        slope_a = np.zeros((self.n_curves, n))
+        lnp: cython.double[:, ::1] = lnp_a
+        slope: cython.double[:, ::1] = slope_a
+        zv: cython.double[:, ::1] = self.zero
+        gv: cython.double[::1] = self.grid
+        kv: cython.int[::1] = self.kind
         for c in range(self.n_curves):
             for g in range(n):
-                lnp[c, g] = -zero[c, g] * grid[g]
+                lnp[c, g] = -zv[c, g] * gv[g]
             for g in range(n - 1):
-                if interp == 0 or kind[c] == _SPREAD:
-                    slope[c, g] = (zero[c, g + 1] - zero[c, g]) / (grid[g + 1] - grid[g])
+                if interp == 0 or kv[c] == _SPREAD:
+                    slope[c, g] = (zv[c, g + 1] - zv[c, g]) / (gv[g + 1] - gv[g])
                 else:
-                    slope[c, g] = (lnp[c, g + 1] - lnp[c, g]) / (grid[g + 1] - grid[g])
-        self.lnp = lnp
-        self.slope = slope
+                    slope[c, g] = (lnp[c, g + 1] - lnp[c, g]) / (gv[g + 1] - gv[g])
+        self.lnp = lnp_a
+        self.slope = slope_a
         self.n_table = n_table
         self._table = np.empty((self.n_curves, max(n_table, 1)))
         self._has_table = np.zeros(self.n_curves, dtype=np.int8)
