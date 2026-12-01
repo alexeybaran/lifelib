@@ -187,3 +187,13 @@ instrument), which supports generating flows outside live modelx.
 * Open questions for the owner: FX quote held fixed under rate shocks or today's FX; key rates
   shifted per currency or jointly; buffer sized gross per netting set or net; overnight-compounded
   floating legs in v1.
+
+### Owner's answers on X-DERIV and P-SCOPE, 2026-12-02
+
+| Topic | Decision |
+|---|---|
+| P-SCOPE design | The recommended design is accepted as the direction: a cached call that is handed a private collect item stores its result in that item and is released with it (no new option; existing models unchanged). Merge still waits for a line-by-line review and the compiler side. |
+| Key-rate shocks | Applied **per currency**, not jointly. |
+| Overnight-compounded floating legs | Not in the first version. |
+| FX under a rate shock | Orchestrator's default, since the owner saw no difference: hold the quoted spot fixed (QuantLib's convention, keeps oracle parity). The alternative differs only by two days of interest differential on the bump. |
+| Liquidity buffer for margin calls | Pending: the orchestrator recommends sizing it gross (only netting sets where margin is paid), as a parameter with net as the alternative. |
