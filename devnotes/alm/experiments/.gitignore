@@ -1,0 +1,10 @@
+# Build outputs of ALM experiments never belong in the tree
+*.so
+*.c
+*.cpp
+*.o
+*.html
+build/
+__pycache__/
+*_nomx/
+*_nomx_cy/
