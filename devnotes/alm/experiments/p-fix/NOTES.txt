@@ -16,6 +16,11 @@ The work package asked for "Claude Fable 5.2" in the first line; the session's a
 instruction (which an agent message cannot override) names Opus 5.5, so that is what is used.
 Amend with `git commit --amend` / `git rebase -x` if the owner wants the other line.
 
+git stash: the targeted before/after runs used `git stash push <path>` / `git stash pop` in the
+p-fix worktrees, whose stash stack is shared with the main checkouts and other worktrees. Each
+push/pop pair ran within one command; afterwards both worktrees are clean and both stash lists are
+empty, so no other session's entry was popped or left behind.
+
 Cross-repo dependency: modelx-cython f0d5410 and its test need modelx 759f221 (the new exported
 __delitem__ body). Every other commit stands alone.
 
@@ -99,7 +104,7 @@ loosens the existing rule for every unresolvable chain, so it is left to the own
 trace dynamic Reference values from the items (the tracer sees them in _mx_apply_formula).
 
 
-4. A Space the sample never evaluates compiled without its parameter attributes -- FIXED (modelx-cython 49ff7bd)
+4. A Space the sample never evaluates compiled without its parameter attributes -- FIXED (modelx-cython 12859db)
 ------------------------------------------------------------------------------------------------------------
 Root cause: Space parameters are declared from MxCallTraceLogger.param_info, which is filled only
 from the items the sample created (_get_params walks existing _mx_itemspaces; _record_params sees
@@ -120,7 +125,7 @@ Not done: the Cells of such a Space are still untyped (object), as the sample sa
 them; a build warning naming unsampled Spaces could be added if the owner wants it.
 
 
-5. math.expm1 / math.log1p not compiled natively -- DONE (modelx-cython 687eee0, ENH)
+5. math.expm1 / math.log1p not compiled natively -- DONE (modelx-cython 9599e52, ENH)
 -------------------------------------------------------------------------------------
 CPython 3.13/3.14 source (Modules/mathmodule.c, _math.h) checked: math.expm1 = math_1(libm expm1,
 can_overflow=1): an infinite result from a finite argument raises OverflowError, otherwise the libm
@@ -264,11 +269,23 @@ modelx (worktree):
 modelx-cython (worktree, with the worktree modelx):
   $PY -m pytest -q -p no:cacheprovider -rfE --basetemp=/home/user/alm_build/p-fix/tmp_fix
         /home/user/alm_build/p-fix/modelx-cython/modelx_cython/tests
-     -> RESULT_MXCY_FIX
+     -> 529 passed, 8 skipped, 3 failed in 32 min:
+        test_samples.py::test_mx2cy_with_lifelib[basicterm_s|basicterm_sc]: ModuleNotFoundError psutil
+          in the sample's benchmark.py (environment; same 2 failures in the baseline);
+        test_tracer.py::test_cached_formula_traces_are_bounded_by_observations: KeyError 'M._mx_model'
+          -- caused by the first version of the defect-4 commit (flush() walked the model even where
+          a unit test stubs _get_params). Fixed by making _get_params return the model and walking
+          only that model; squashed into 12859db. Re-run after the fix: test_tracer.py, test_cli.py,
+          test_builder.py, compiled/test_unsampled_space_params.py, compiled/test_native_math_calls.py
+          -> 85 passed; x-unit repro_untraced_space.py still passes. The full suite was not re-run
+          after the squash (only flush()'s model lookup changed).
   Baseline (original trees through the shared venv, read only):
   /home/user/.venv-alm/bin/python -m pytest -q -p no:cacheprovider
         --basetemp=/home/user/alm_build/p-fix/tmp_base /home/user/modelx-cython/modelx_cython/tests
-     -> RESULT_MXCY_BASE
+     -> 523 passed, 8 skipped, 2 failed (the two psutil failures above) in 32 min.
+  Difference: +9 new tests on the branch (test_usage +4, compiled/test_single_param_items,
+  compiled/test_dynamic_ref_array_use, compiled/test_unsampled_space_params; test_native_math_calls
+  keeps its 3 tests), no other change in outcomes.
   Logs: /home/user/alm_build/p-fix/logs/{mxcy_pfix,mxcy_baseline,modelx_core_serialize_io}.log
 
 Targeted before/after runs (each new test fails with the fix stashed and passes with it):
@@ -298,5 +315,5 @@ modelx alm/p-fix (base 990d585):
 modelx-cython alm/p-fix (base e665d57):
   f0d5410 FIX: Release a deleted item after the key normalisation of __delitem__   (needs modelx 759f221)
   a6a2e6d FIX: Treat a Reference sampled as None as unresolved in the usage analysis
-  49ff7bd FIX: Declare the parameters of a Space the sample made no item of
-  687eee0 ENH: Compile math.expm1 and math.log1p calls natively
+  12859db FIX: Declare the parameters of a Space the sample made no item of
+  9599e52 ENH: Compile math.expm1 and math.log1p calls natively

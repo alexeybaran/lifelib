@@ -1,0 +1,108 @@
+From 9cbd03426a2a0a313b34c68cb531db0e7c1875ef Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 23:06:33 +0000
+Subject: [PATCH 5/5] FIX: Raise a clear error on exporting a formula without
+ source code
+
+A formula set from a function whose source Python cannot retrieve, such
+as one defined by exec(), has no source. modelx evaluates it and
+set_collect accepts it as the collect outputs, but the exporter
+translates source code and failed deep inside the translation with
+AttributeError: 'NoneType' object has no attribute 'strip'. The export
+now checks every Cells formula and Space formula first and raises a
+ValueError naming the object and what to do, before it writes any file.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/export/exporter.py          | 27 ++++++++++++++++++++++
+ modelx/tests/export/test_export.py | 37 ++++++++++++++++++++++++++++++
+ 2 files changed, 64 insertions(+)
+
+diff --git a/modelx/export/exporter.py b/modelx/export/exporter.py
+index 878e5dc..208c499 100644
+--- a/modelx/export/exporter.py
++++ b/modelx/export/exporter.py
+@@ -325,7 +325,34 @@ class Exporter:
+             for child in parent.spaces.values():
+                 que.append(child)
+ 
++    def check_sources(self):
++        """Raise if the source code of a formula cannot be exported.
++
++        The exporter translates the source of each formula. A function
++        whose source cannot be retrieved, such as one defined by
++        ``exec()``, gives a formula without source, which modelx itself
++        can still evaluate.
++        """
++        for space in self.gen_parents():
++            if space is self.model:
++                continue
++            formulas = [('the Cells ' + cells.fullname, cells.formula)
++                        for cells in space.cells.values()]
++            if space.formula is not None:
++                formulas.append(('the formula of the Space ' + space.fullname,
++                                 space.formula))
++            for what, formula in formulas:
++                if formula.source is None:
++                    raise ValueError(
++                        "%s cannot be exported: the source code of its "
++                        "formula could not be retrieved when it was set, as "
++                        "for a function defined by exec(). Set the formula "
++                        "again from a function whose source Python can "
++                        "retrieve, such as one defined in a module file."
++                        % what)
++
+     def export(self):
++        self.check_sources()
+         collect_spaces = self.model._impl.collect_spaces
+         for space in collect_spaces:
+             space.collect_runner.check()
+diff --git a/modelx/tests/export/test_export.py b/modelx/tests/export/test_export.py
+index 8f26b17..f6fb81a 100644
+--- a/modelx/tests/export/test_export.py
++++ b/modelx/tests/export/test_export.py
+@@ -795,3 +795,40 @@ def test_single_param_tuple_subscript(tmp_path):
+     finally:
+         sys.path.pop(0)
+         m.close()
++
++
++@pytest.mark.filterwarnings("ignore:Cannot retrieve source code")
++@pytest.mark.parametrize("target", ['cells', 'collect_outputs', 'space_formula'])
++def test_formula_without_source_raises(tmp_path, target):
++    """A formula whose source code could not be retrieved stops the export
++
++    modelx evaluates a function defined by ``exec()``, but the exporter
++    translates source code, and used to fail with an AttributeError from
++    deep inside the translation.
++    """
++    ns = {}
++    exec("def f(i):\n    return None\n"
++         "def g():\n    return 2.0\n"
++         "def outs():\n    return {'sum': {'v': v()}}\n", ns)
++    m = mx.new_model()
++    try:
++        p = m.new_space('P', formula=ns['f'] if target == 'space_formula'
++                        else (lambda i: None))
++        p.keys = (1, 2)
++        p.new_cells('v', lambda: i * 1.0)
++        if target == 'cells':
++            p.new_cells('g', ns['g'])
++            assert p.g() == 2.0
++            what = 'the Cells %s.P.g' % m.name
++        elif target == 'collect_outputs':
++            p.set_collect(over={'i': 'keys'}, outputs=ns['outs'])
++            assert p.collect().sum.v == 3.0
++            what = 'the Cells %s.P.collect_outputs' % m.name
++        else:
++            assert p[1].v() == 1.0
++            what = 'the formula of the Space %s.P' % m.name
++        with pytest.raises(ValueError, match='^' + what + ' cannot be exported'):
++            m.export(tmp_path / 'NoSource_nomx')
++        assert not (tmp_path / 'NoSource_nomx').exists()
++    finally:
++        m.close()
+-- 
+2.43.0
+

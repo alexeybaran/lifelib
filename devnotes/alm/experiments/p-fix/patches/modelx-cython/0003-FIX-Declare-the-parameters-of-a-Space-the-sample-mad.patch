@@ -1,0 +1,173 @@
+From 12859db9bc37ba4963e2c9833cd4a85b356de9c4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 22:59:16 +0000
+Subject: [PATCH 3/4] FIX: Declare the parameters of a Space the sample made no
+ item of
+
+The parameters of a Space class were declared from the items the sample
+created. A parameterized Space that the sample never subscripted, or a
+child Space whose own parameter the sample never bound, compiled without
+them, and creating its item after the build raised AttributeError
+because the compiled class has no __dict__.
+
+The trace logger now walks the model's Spaces after the sampled
+parameters are collected and adds, from the parameter names of the
+export, each parameter that a class holds (its own and those of the
+enclosing parameterized Spaces) but the sample gave no value, as
+unsampled. Such a parameter is declared object. Sampled parameters are
+typed as before.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ .../compiled/test_unsampled_space_params.py   | 46 ++++++++++++++++
+ modelx_cython/tracer.py                       | 54 ++++++++++++++++---
+ 2 files changed, 94 insertions(+), 6 deletions(-)
+ create mode 100644 modelx_cython/tests/compiled/test_unsampled_space_params.py
+
+diff --git a/modelx_cython/tests/compiled/test_unsampled_space_params.py b/modelx_cython/tests/compiled/test_unsampled_space_params.py
+new file mode 100644
+index 0000000..a9338c9
+--- /dev/null
++++ b/modelx_cython/tests/compiled/test_unsampled_space_params.py
+@@ -0,0 +1,46 @@
++"""The parameters of a Space the sample made no item of are declared untyped.
++
++Parameters were declared only from the items the sample created, so the compiled class of a Space that
++the sample never subscripted had no attribute for them, and creating its item after the build raised
++AttributeError ('... has no attribute 'i' and no __dict__ for setting new attributes').
++"""
++import json
++import subprocess
++import sys
++import textwrap
++
++import modelx as mx
++
++PROBE = textwrap.dedent('''\
++    import json
++    from exported_cy import mx_model as m
++    print(json.dumps([m.Seen[1].x(), m.Unseen[1].x(), m.Unseen[2.5].x(),
++                      m.Outer[1].y(), m.Outer[1].Inner[2].z(), m.Outer[3].Inner[4].z()]))
++    ''')
++
++
++def test_parameters_of_unsampled_spaces(tmp_path):
++    model = mx.new_model('Unsampled')
++    try:
++        for name in ('Seen', 'Unseen'):
++            s = model.new_space(name, formula=lambda i: None)
++            s.new_cells('x', 'lambda: 2.0 * i')
++        outer = model.new_space('Outer', formula=lambda i: None)
++        outer.new_cells('y', 'lambda: 3.0 * i')
++        inner = outer.new_space('Inner', formula=lambda j: None)
++        inner.new_cells('z', 'lambda: 10.0 * i + j')
++        m = model
++        live = [m.Seen[1].x(), m.Unseen[1].x(), m.Unseen[2.5].x(),
++                m.Outer[1].y(), m.Outer[1].Inner[2].z(), m.Outer[3].Inner[4].z()]
++        model.export(tmp_path / 'exported')
++    finally:
++        model.close()
++    (tmp_path / 'sample.py').write_text('from exported import mx_model as m\nm.Seen[1].x(); m.Outer[1].y()\n',
++                                        encoding='utf-8')
++    subprocess.run([sys.executable, '-m', 'modelx_cython', 'exported', '--sample', 'sample.py', '--no-spec'],
++                   cwd=tmp_path, check=True, capture_output=True)
++    pxd = (tmp_path / 'exported_cy' / '_mx_classes.pxd').read_text(encoding='utf-8')
++    assert 'cdef public long long i' in pxd     # sampled: typed as before
++    out = json.loads(subprocess.run([sys.executable, '-c', PROBE], cwd=tmp_path, check=True,
++                                    capture_output=True, text=True).stdout)
++    assert out == live
+diff --git a/modelx_cython/tracer.py b/modelx_cython/tracer.py
+index c56e9fe..2e374bc 100644
+--- a/modelx_cython/tracer.py
++++ b/modelx_cython/tracer.py
+@@ -491,7 +491,15 @@ class RuntimeRefInfo(RuntimeValueInfo):
+ 
+ class RuntimeParamInfo(RuntimeValueInfo):
+     """Runtime type information for an itemspace parameter value."""
+-    pass
++
++    @classmethod
++    def unsampled(cls):
++        """A parameter the sample gave no value: its ``type_`` is ``None``, so it is declared ``object``."""
++        info = cls.__new__(cls)
++        info.type_ = None
++        info.mx_class = ''
++        info.is_math = False
++        return info
+ 
+ 
+ 
+@@ -977,13 +985,15 @@ class MxCallTraceLogger(CallTraceLogger):
+         self._traces.clear()
+         self._kept.clear()
+         self._cached.clear()
+-        self._get_params()
++        model = self._get_params()
+         # Collection receivers are absent from the retained ItemSpace tree.
+         for cls, assigned in self._assigned_params.items():
+             params = self.param_info.setdefault(cls, {})
+             for name, info in assigned.items():
+                 params.setdefault(name, info)
+         self._assigned_params.clear()
++        if model is not None:
++            self._add_unsampled_params(model)
+ 
+         if self.new_name:
+             self._update_model_name()
+@@ -1017,16 +1027,48 @@ class MxCallTraceLogger(CallTraceLogger):
+                     v.mx_class = replace_first_name(v.mx_class, self.new_name)
+             self.param_info[replace_first_name(key, self.new_name)] = params
+ 
+-    def _get_params(self):
+-        """Find the model instance in the ``_mx_model`` module and walk
+-        each of its top-level spaces to collect itemspace parameters."""
++    def _get_model(self):
++        """The model instance in the ``_mx_model`` module."""
+         module = sys.modules[self.module + "." + MX_MODEL_MOD]
+         base_cls = getattr(sys.modules[self.module + "." + MX_SYS_MOD], BASE_MODEL)
+         model_cls = next(v for v in module.__dict__.values() if isinstance(v, type) and issubclass(v, base_cls))
+-        model = next(v for v in module.__dict__.values() if isinstance(v, model_cls))
++        return next(v for v in module.__dict__.values() if isinstance(v, model_cls))
+ 
++    def _get_params(self):
++        """Find the model instance in the ``_mx_model`` module, walk
++        each of its top-level spaces to collect itemspace parameters, and
++        return the model."""
++        model = self._get_model()
+         for space in model._mx_spaces.values():
+             self._walk_space(space, {})
++        return model
++
++    def _add_unsampled_params(self, model):
++        """Add the parameters the sample gave no value as unsampled.
++
++        The class of a Space holds its own parameters and, in the items of
++        an enclosing parameterized Space, the parameters of that Space too
++        (``_mx_copy_params``). A parameter is known from the items the
++        sample created; for a Space the sample made no item of, it is
++        missing, and the compiled class would have no attribute to assign it
++        to when an item is created after the build. It is declared
++        ``object`` instead, from the parameter names of the export.
++        """
++        def walk(space, names):
++            cls = type(space)
++            if hasattr(space, "__call__"):
++                names = names + tuple(getattr(
++                    sys.modules[cls.__module__], SPACE_PARAMS + "_" + cls.__name__[len(SPACE_PREF):]))
++            if names:
++                params = self.param_info.setdefault(cls.__module__ + "." + cls.__name__, {})
++                for name in names:
++                    if name not in params:
++                        params[name] = RuntimeParamInfo.unsampled()
++            for child in space._mx_spaces.values():
++                walk(child, names)
++
++        for space in model._mx_spaces.values():
++            walk(space, ())
+ 
+     def _walk_space(self, top_space, params):
+         """Recursively record itemspace parameter values as
+-- 
+2.43.0
+

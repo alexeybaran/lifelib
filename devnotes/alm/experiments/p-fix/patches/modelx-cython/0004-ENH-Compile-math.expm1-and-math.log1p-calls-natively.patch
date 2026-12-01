@@ -1,0 +1,142 @@
+From 9599e5225850d0974add8082b7f2ac461fac071f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 23:01:20 +0000
+Subject: [PATCH 4/4] ENH: Compile math.expm1 and math.log1p calls natively
+
+A Reference holding the standard math module had only its erf, exp,
+isinf, log and sqrt calls lowered to the C library. A model that wants
+exp(x) - 1 or log(1 + x) without the cancellation near zero had to keep
+the Python call or write its own series. expm1 and log1p are lowered
+under the same guarantees as the others: the C function runs only while
+the Reference is the math module and the argument is a C number or an
+exact float, and only where CPython's math gives the C library's result
+(expm1: a finite result; log1p: an argument above -1, with a zero
+returned as is, as math.log1p does). Overflow, the domain errors at and
+below -1, infinities and NaN take math's own call.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx_cython/_mx_sys.pxd                     | 19 ++++++++++++++++++
+ modelx_cython/native_math.py                  |  2 +-
+ .../tests/compiled/test_native_math_calls.py  | 20 +++++++++++++------
+ 3 files changed, 34 insertions(+), 7 deletions(-)
+
+diff --git a/modelx_cython/_mx_sys.pxd b/modelx_cython/_mx_sys.pxd
+index eb1a132..eb0bdfc 100644
+--- a/modelx_cython/_mx_sys.pxd
++++ b/modelx_cython/_mx_sys.pxd
+@@ -365,6 +365,7 @@ cdef extern from *:
+     """
+     void *_mx_stdlib_math
+ from libc.math cimport erf as _mx_c_erf, exp as _mx_c_exp, log as _mx_c_log, sqrt as _mx_c_sqrt
++from libc.math cimport expm1 as _mx_c_expm1, log1p as _mx_c_log1p
+ from libc.math cimport isinf as _mx_c_isinf
+ from cpython.float cimport PyFloat_CheckExact, PyFloat_AS_DOUBLE
+ from cpython.ref cimport Py_INCREF
+@@ -420,6 +421,24 @@ cdef inline double _mx_math_exp(void *module, object space, str ref, _mx_math_ar
+     return _mx_math_value(getattr(space, ref).exp(x), 'exp', path)
+ 
+ 
++cdef inline double _mx_math_expm1(void *module, object space, str ref, _mx_math_arg x, str path) except? -1.0:
++    cdef double v, result
++    if module == _mx_stdlib_math and _mx_math_real(x, &v):
++        result = _mx_c_expm1(v)
++        if _mx_c_isfinite(result):  # overflow raises, inf and NaN: math's own call
++            return result
++    return _mx_math_value(getattr(space, ref).expm1(x), 'expm1', path)
++
++
++cdef inline double _mx_math_log1p(void *module, object space, str ref, _mx_math_arg x, str path) except? -1.0:
++    cdef double v
++    if module == _mx_stdlib_math and _mx_math_real(x, &v) and v > -1.0:
++        if v == 0.0:
++            return v            # as math.log1p: the sign of a zero argument is kept on every platform
++        return _mx_c_log1p(v)   # v <= -1 raises and NaN returns NaN in math's own call
++    return _mx_math_value(getattr(space, ref).log1p(x), 'log1p', path)
++
++
+ cdef inline double _mx_math_sqrt(void *module, object space, str ref, _mx_math_arg x, str path) except? -1.0:
+     cdef double v
+     if module == _mx_stdlib_math and _mx_math_real(x, &v) and v >= 0.0:
+diff --git a/modelx_cython/native_math.py b/modelx_cython/native_math.py
+index eee2a70..87ac25e 100644
+--- a/modelx_cython/native_math.py
++++ b/modelx_cython/native_math.py
+@@ -15,7 +15,7 @@ import libcst as cst
+ from .consts import CY_MOD, MX_SELF, MX_SYS_MOD
+ from .scopes import OPAQUE_SCOPES
+ 
+-NAMES = ('erf', 'exp', 'isinf', 'log', 'sqrt')
++NAMES = ('erf', 'exp', 'expm1', 'isinf', 'log', 'log1p', 'sqrt')
+ 
+ 
+ class _MathCalls(cst.CSTTransformer):
+diff --git a/modelx_cython/tests/compiled/test_native_math_calls.py b/modelx_cython/tests/compiled/test_native_math_calls.py
+index fefbfd6..a496ebc 100644
+--- a/modelx_cython/tests/compiled/test_native_math_calls.py
++++ b/modelx_cython/tests/compiled/test_native_math_calls.py
+@@ -1,7 +1,7 @@
+ """Calls of the math module through a Reference compile to the C library behind an identity check.
+ 
+-A Reference that held the standard math module in the sample has its log, exp, sqrt, erf and isinf
+-calls on C numbers lowered (native_math.py). Values, domain errors, overflow, infinities and NaN equal
++A Reference that held the standard math module in the sample has its log, log1p, exp, expm1, sqrt,
++erf and isinf calls on C numbers lowered (native_math.py). Values, domain errors, overflow, infinities and NaN equal
+ live; a Reference rebound to another module after compilation calls that module's member; a user
+ module held by a Reference named ``math`` is never lowered.
+ """
+@@ -17,6 +17,7 @@ import pytest
+ CELLS = {
+     "lg": "lambda x: math.log(x)", "ex": "lambda x: math.exp(x)", "sq": "lambda x: math.sqrt(x)",
+     "ef": "lambda x: math.erf(x)", "ii": "lambda x: math.isinf(x)",
++    "em": "lambda x: math.expm1(x)", "lp": "lambda x: math.log1p(x)",
+     "big": "lambda: math.log(huge)",          # an int beyond 64 bits: math's own exact method
+     "bs": "def bs(x):\n    d = math.log(x / 2.0) + 0.5 * math.sqrt(x)\n"
+           "    return 0.5 * (1.0 + math.erf(float(d) / math.sqrt(2.0))) * math.exp(-x)\n",
+@@ -33,8 +34,9 @@ PROBE = textwrap.dedent('''\
+             return [type(error).__name__, str(error)]
+     m = importlib.import_module(sys.argv[1]).mx_model
+     out = []
+-    for name in ("lg", "ex", "sq", "ef", "ii"):
+-        for x in (2.0, 0.0, -1.0, -0.0, inf, -inf, nan, 710.0, -800.0, 5e-324, 3):
++    for name in ("lg", "ex", "sq", "ef", "ii", "em", "lp"):
++        for x in (2.0, 0.0, -1.0, -0.0, inf, -inf, nan, 710.0, -800.0, 5e-324, 3,
++                  -2.0, 1e-10, -1e-10, -0.9999999999999999, 709.7, -5e-324):
+             out.append([name, repr(x), outcome(lambda: getattr(type(m)().S, name)(x))])
+     out.append(["bs", outcome(lambda: type(m)().S.bs(1.5))])
+     out.append(["big", outcome(lambda: type(m)().S.big())])
+@@ -71,7 +73,8 @@ def built(tmp_path_factory):
+     env = dict(os.environ, PYTHONPATH=str(work))
+     subprocess.run([sys.executable, "-c", script], cwd=work, env=env, check=True)
+     (work / "sample.py").write_text("from exported import mx_model as m\nfor x in (0.5, 1.5, 2.0):\n"
+-                                    "    m.S.lg(x); m.S.ex(x); m.S.sq(x); m.S.ef(x); m.S.ii(x); m.S.bs(x); m.U.lg(x)\nm.S.big()\n")
++                                    "    m.S.lg(x); m.S.ex(x); m.S.sq(x); m.S.ef(x); m.S.ii(x); m.S.em(x); m.S.lp(x)\n"
++                                    "    m.S.bs(x); m.U.lg(x)\nm.S.big()\n")
+     (work / "spec.py").write_text("{}")
+     run = subprocess.run([sys.executable, "-m", "modelx_cython", "exported", "--sample", "sample.py",
+                           "--spec", "spec.py"], cwd=work, env=env, capture_output=True, text=True, timeout=900)
+@@ -88,7 +91,7 @@ def built(tmp_path_factory):
+ def test_calls_are_lowered_only_for_the_standard_math_module(built):
+     work, _ = built
+     source = (work / "exported_cy" / "_mx_classes.py").read_text(encoding="utf-8")
+-    for name in ("log", "exp", "sqrt", "erf", "isinf"):
++    for name in ("log", "exp", "sqrt", "erf", "isinf", "expm1", "log1p"):
+         # the Reference passes as a borrowed pointer (no reference count of the shared module per call)
+         assert f"_mx_sys._mx_math_{name}(_mx_cy.cast(_mx_cy.p_void, self.math), self, 'math', x, 'S." in source, name
+     assert "_mx_sys._mx_math_log(_mx_cy.cast(_mx_cy.p_void, self.math), self, 'math', self.huge, 'S.big')" in source
+@@ -106,6 +109,11 @@ def test_values_and_errors_equal_live(built):
+     assert [case for case in compiled if case[0] == "lg" and case[1] == "0.0"] == [
+         ["lg", "0.0", ["ValueError", wording]]]
+     assert ["ex", "710.0", ["OverflowError", "math range error"]] in compiled
++    assert ["em", "710.0", ["OverflowError", "math range error"]] in compiled
++    assert ["em", "1e-10", ["value", repr(math.expm1(1e-10))]] in compiled   # not exp(x) - 1
++    assert ["lp", "-0.0", ["value", "-0.0"]] in compiled
++    assert [case[2][0] for case in compiled if case[0] == "lp" and case[1] in ("-1.0", "-2.0")] == [
++        "ValueError", "ValueError"]
+     assert ["big", ["value", repr(math.log(10 ** 400))]] in compiled
+     assert compiled[-4:-1] == [["user module named math", ["value", "42.0"]], ["back to math", ["value", "0.6931471805599453"]],
+                                ["usermath", ["value", "42.0"]]]
+-- 
+2.43.0
+

@@ -1,0 +1,128 @@
+From f0d5410c604bbbd045c6b2786d7bbdbd155493c2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 22:52:57 +0000
+Subject: [PATCH 1/4] FIX: Release a deleted item after the key normalisation
+ of __delitem__
+
+The exported __delitem__ of a single-parameter Space now turns a 1-tuple
+subscript into the key before its del self._mx_itemspaces[item], as
+modelx does. The release of the removed item matched only a body made of
+that del alone, so such a Space fell back to the plain del and its
+deleted items waited for the cyclic GC. The release now replaces the
+final del and keeps the statements before it as exported.
+
+Needs the modelx export that unpacks a tuple subscript of a
+single-parameter Space (modelx alm/p-fix).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ .../tests/compiled/test_single_param_items.py | 58 +++++++++++++++++++
+ modelx_cython/transformer.py                  | 13 +++--
+ 2 files changed, 66 insertions(+), 5 deletions(-)
+ create mode 100644 modelx_cython/tests/compiled/test_single_param_items.py
+
+diff --git a/modelx_cython/tests/compiled/test_single_param_items.py b/modelx_cython/tests/compiled/test_single_param_items.py
+new file mode 100644
+index 0000000..1671ae0
+--- /dev/null
++++ b/modelx_cython/tests/compiled/test_single_param_items.py
+@@ -0,0 +1,58 @@
++"""A single-parameter Space takes a tuple subscript as its arguments and releases deleted items.
++
++As in modelx, ``P[(k,)]`` is ``P[k]`` and ``del P[(k,)]`` deletes it. The exported ``__delitem__`` of a
++single-parameter Space first turns a 1-tuple subscript into the key, then ends with the
++``del self._mx_itemspaces[item]`` that the compiler replaces by the release of the removed item.
++"""
++import itertools
++import json
++import subprocess
++import sys
++import textwrap
++
++import modelx as mx
++
++PROBE = textwrap.dedent('''\
++    import json
++    from exported_cy import mx_model as m
++    P = m.P
++    out = {'values': [P[(3,)].v(), P[3].v()],
++           'same': P[(3,)] is P[3]}
++    item = P[3]
++    out['held'] = item._mx_roots == [item]
++    del P[(3,)]
++    out['released'] = item._mx_roots == []
++    out['recreated'] = P[3] is not item and P[3].v() == 3
++    try:
++        del P[(1, 2)]
++        out['wrong_length'] = 'deleted'
++    except KeyError:
++        out['wrong_length'] = 'KeyError'
++    print(json.dumps(out))
++    ''')
++
++
++def test_single_parameter_tuple_subscript(tmp_path):
++    model = mx.new_model('SingleParam')
++    try:
++        p = model.new_space('P', formula=lambda x: None)
++        p.new_cells('v', 'lambda: x')
++        live = [p[(3,)].v(), p[3].v()]
++        model.export(tmp_path / 'exported')
++    finally:
++        model.close()
++    (tmp_path / 'sample.py').write_text('from exported import mx_model as m\nm.P[3].v(); m.P[4].v()\n',
++                                        encoding='utf-8')
++    subprocess.run([sys.executable, '-m', 'modelx_cython', 'exported', '--sample', 'sample.py', '--no-spec'],
++                   cwd=tmp_path, check=True, capture_output=True)
++    source = (tmp_path / 'exported_cy' / '_mx_classes.py').read_text(encoding='utf-8')
++    lines = source[source.index('    def __delitem__'):].splitlines()
++    delitem = '\n'.join([lines[0]] + [ln for ln in itertools.takewhile(
++        lambda ln: ln.startswith(' ' * 8), lines[1:])])
++    assert '_mx_release_item_' in delitem, delitem
++    assert 'item = item[0]' in delitem, delitem
++    out = json.loads(subprocess.run([sys.executable, '-c', PROBE], cwd=tmp_path, check=True,
++                                    capture_output=True, text=True).stdout)
++    assert out['values'] == live
++    assert out['same'] and out['held'] and out['released'] and out['recreated']
++    assert out['wrong_length'] == 'KeyError'
+diff --git a/modelx_cython/transformer.py b/modelx_cython/transformer.py
+index 9f619fa..551c038 100644
+--- a/modelx_cython/transformer.py
++++ b/modelx_cython/transformer.py
+@@ -1475,24 +1475,27 @@ class ModuleTransformer(m.MatcherDecoratableTransformer, ParentScopeAddin):
+ def _releasing_delitem(node, cls_name):
+     """Deleting an item also breaks the item's references to itself.
+ 
+-    The exported ``__delitem__`` is ``del self._mx_itemspaces[item]``. An item holds itself in
++    The exported ``__delitem__`` ends with ``del self._mx_itemspaces[item]``. An item holds itself in
+     ``_space`` and ``_mx_roots``, so without this it is freed only by the cyclic GC. The removed item,
+     when it is a compiled item without child Spaces or items of its own, is cleared
+     (``_mx_cells``, ``_mx_roots``, ``_space``) by ``item_roots.release_item``, which the
+     whole-model clear shares; it is then freed by its reference count.
+-    Any other body is left as exported. The KeyError for a missing key is unchanged (``dict.pop``).
++    The statements before it (a single-parameter Space turns a 1-tuple subscript into its key) are
++    kept as exported. Any other body is left as exported. The KeyError for a missing key is unchanged
++    (``dict.pop``).
+     """
+     body = node.body.body
+     params = node.params.params
+-    if len(body) != 1 or len(params) != 2 or not isinstance(body[0], cst.SimpleStatementLine):
++    if not body or len(params) != 2 or not isinstance(body[-1], cst.SimpleStatementLine):
+         return node
+-    stmt = body[0].body[0] if len(body[0].body) == 1 else None
++    stmt = body[-1].body[0] if len(body[-1].body) == 1 else None
+     key = params[1].name.value
+     expected = cst.parse_statement(f"del {MX_SELF}._mx_itemspaces[{key}]\n").body[0]
+     if stmt is None or not stmt.deep_equals(expected):
+         return node
+     source = f"{item_roots.release_item(cls_name)}({MX_SELF}._mx_itemspaces.pop({key}))\n"
+-    return node.with_changes(body=node.body.with_changes(body=cst.parse_module(source).body))
++    return node.with_changes(body=node.body.with_changes(
++        body=tuple(body[:-1]) + tuple(cst.parse_module(source).body)))
+ 
+ 
+ from modelx_cython import item_roots
+-- 
+2.43.0
+

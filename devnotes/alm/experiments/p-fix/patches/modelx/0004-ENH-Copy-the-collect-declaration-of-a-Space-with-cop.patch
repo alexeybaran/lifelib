@@ -1,0 +1,153 @@
+From 23228ae7cbe32db27f0577e95ac4f4b2298b4247 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 23:04:25 +0000
+Subject: [PATCH 4/5] ENH: Copy the collect declaration of a Space with copy()
+
+copy() left the collect declaration of the source behind, so a copy of
+a Space that declares collect() had collect_outputs and its domain but
+no collect, and extending a copy meant declaring it again. The
+declaration names the collected parameter and the domain, which the copy
+has under the same names, so copy() now declares the same collect on the
+copy, recursively for its child Spaces. It is copied only where it fits:
+copy() leaves out the Cells a Space inherits, and a declaration over such
+a domain or collect_outputs would make the copy stale (collect(),
+write_model and export_model would raise), so it is not copied then, as
+before. A derived Space still does not declare collect; the docstring of
+set_collect and the 0.34 release notes say so.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ doc/source/releases/relnotes_v0_34_0.rst |  6 ++-
+ modelx/core/inheritance/manager.py       | 12 +++++
+ modelx/core/space.py                     |  6 ++-
+ modelx/tests/core/space/test_collect.py  | 61 ++++++++++++++++++++++++
+ 4 files changed, 81 insertions(+), 4 deletions(-)
+
+diff --git a/doc/source/releases/relnotes_v0_34_0.rst b/doc/source/releases/relnotes_v0_34_0.rst
+index 50e6aaa..4dcb62d 100644
+--- a/doc/source/releases/relnotes_v0_34_0.rst
++++ b/doc/source/releases/relnotes_v0_34_0.rst
+@@ -55,8 +55,10 @@ Enhancements
+   non-empty sequence of distinct, hashable values (an empty domain raises
+   :obj:`ValueError`, where a loop would give no total); a ``sum`` value
+   cannot be a str, a list or a tuple; the declaration is not inherited by
+-  derived Spaces nor copied by :meth:`~modelx.core.space.UserSpace.copy`;
+-  only the current serializer version saves it. When the Space formula
++  derived Spaces, and :meth:`~modelx.core.space.UserSpace.copy` copies it
++  only when the copy has the domain and ``collect_outputs`` (a Cells the
++  source inherits is not copied); only the current serializer version
++  saves it. When the Space formula
+   loses the parameter, or the domain or ``collect_outputs`` is deleted,
+   ``collect()``, :func:`~modelx.write_model` and
+   :func:`~modelx.export_model` raise an error until
+diff --git a/modelx/core/inheritance/manager.py b/modelx/core/inheritance/manager.py
+index f5afc72..fdc6d66 100644
+--- a/modelx/core/inheritance/manager.py
++++ b/modelx/core/inheritance/manager.py
+@@ -338,4 +338,16 @@ class SpaceManager:
+             self._copy_space_recursively(
+                 space, child, child.name, defined_only)
+ 
++        runner = source.collect_runner
++        if runner is not None:
++            # The declaration names its domain and parameter, which the copy
++            # has under the same names. It is copied only where it fits the
++            # copy: a domain or collect_outputs that the copy lacks, as an
++            # inherited Cells that copy() leaves out, would make it stale.
++            space.set_collect(runner.parameter, runner.domain)
++            try:
++                space.collect_runner.check()
++            except (TypeError, ValueError):
++                space.del_collect()
++
+         return space
+diff --git a/modelx/core/space.py b/modelx/core/space.py
+index f91ec88..dc850c0 100644
+--- a/modelx/core/space.py
++++ b/modelx/core/space.py
+@@ -835,8 +835,10 @@ class UserSpace(BaseSpace, EditableParent):
+                 section, a ``'sum'`` section or both, each a dict of names
+                 to values. Omit it to keep an existing ``collect_outputs``.
+ 
+-        The declaration belongs to this Space: a Space derived or copied
+-        from it does not declare collect. :func:`~modelx.write_model`
++        The declaration belongs to this Space: a Space derived from it
++        does not declare collect. A copy made by :meth:`copy` declares the
++        same collect when the copy has the domain and ``collect_outputs``,
++        and does not declare collect otherwise. :func:`~modelx.write_model`
+         saves the declaration, and :func:`~modelx.export_model` exports
+         ``collect()``. If the Space formula loses the parameter, or the
+         domain or ``collect_outputs`` is deleted, ``collect()``, writing
+diff --git a/modelx/tests/core/space/test_collect.py b/modelx/tests/core/space/test_collect.py
+index accd781..68ce753 100644
+--- a/modelx/tests/core/space/test_collect.py
++++ b/modelx/tests/core/space/test_collect.py
+@@ -615,3 +615,64 @@ def test_edits_of_a_model_without_collect_never_read_a_declaration(monkeypatch):
+     m.z = 3
+     assert not reads
+     m.close()
++
++
++def test_copy_declares_the_same_collect(model, tmp_path):
++    P = model.P
++    expected = P.collect()
++    Q = P.copy(model, 'Q')
++    assert Q._impl.collect_runner is not P._impl.collect_runner
++    assert model._impl.collect_spaces == {P._impl, Q._impl}
++    assert_same(Q.collect(), loop(Q))
++    assert Q.collect().sum.pv == expected.sum.pv
++    Q.rate = 0.05                                       # the copy is independent of its source
++    assert Q.collect().sum.pv != P.collect().sum.pv
++    assert P.collect() is expected
++
++    other = mx.new_model()
++    try:
++        parent = other.new_space('Parent')
++        R = P.copy(parent)                              # into a Space of another model
++        assert other._impl.collect_spaces == {R._impl}
++        assert R.collect().sum.pv == expected.sum.pv
++        mx.write_model(other, tmp_path / 'other')
++    finally:
++        other.close()
++    read = mx.read_model(tmp_path / 'other')
++    try:
++        assert read.Parent.P.collect().sum.pv == expected.sum.pv
++    finally:
++        read.close()
++
++
++def test_copy_of_a_reference_domain_and_of_a_nested_declaration():
++    m = mx.new_model()
++    try:
++        A = m.new_space('A')
++        B = A.new_space('B', formula=lambda k: None, refs={'keys': (1, 2, 3)})
++        B.set_collect(over={'k': 'keys'}, outputs=lambda: {'sum': {'v': k * 2.0}})
++        C = A.copy(m, 'C')                              # the declaration of a child Space
++        assert C.B.collect().sum.v == 12.0
++        C.B.keys = (1, 2)
++        assert C.B.collect().sum.v == 6.0 and A.B.collect().sum.v == 12.0
++    finally:
++        m.close()
++
++
++def test_copy_drops_a_declaration_that_does_not_fit_the_copy():
++    """copy() leaves out the Cells a Space inherits, so a declaration over one is not copied."""
++    m = mx.new_model()
++    try:
++        Base = m.new_space('Base')
++        Base.new_cells('ids', lambda: (1, 2))
++        P = m.new_space('P', formula=lambda i: None, bases=Base)
++        P.set_collect(over={'i': 'ids'}, outputs=lambda: {'sum': {'v': i * 1.0}})
++        assert P.collect().sum.v == 3.0
++        Q = P.copy(m, 'Q')
++        assert 'ids' not in Q.cells
++        assert not hasattr(Q, 'collect')
++        assert m._impl.collect_spaces == {P._impl}
++        D = m.new_space('D', bases=P)                   # a derived Space does not declare collect
++        assert not hasattr(D, 'collect')
++    finally:
++        m.close()
+-- 
+2.43.0
+
