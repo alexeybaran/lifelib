@@ -151,3 +151,12 @@ owner's baseline (17x), 19.3 vs 0.69 µs on released modelx-cython (28x).
 | 10 | Export crash on a collect output function without retrievable source | x-unit |
 | 11 | Compiled inner-trial Cell layer slower than exported at 5,000 instruments | x-cost |
 | 12 | An uncached Cell cannot share a result within one evaluation (candidate pool built 3x) | x-skel |
+
+## Owner's decisions, 2026-12-01
+
+| Topic | Decision |
+|---|---|
+| Upstream alignment | **Required.** Open a well-argued discussion with fumitoh now (draft: [`../upstream/DISCUSSION-lifelib-assets.md`](../upstream/DISCUSSION-lifelib-assets.md)). |
+| Where experiments run | Timing-sensitive experiments may run in separate cloud sessions. |
+| Key-rate shocks | **Five** shocks, not twelve (tenors assumed 2, 5, 10, 20 and 30 years until the owner says otherwise). Liability sensitivities at a decision date therefore need 6 curves instead of 13: about 590 s -> about 270 s per scenario for 10,000 policies on one thread, before any other reduction. |
+| SBA opening assets | Proportional scaling of the portfolio is accepted for now. |

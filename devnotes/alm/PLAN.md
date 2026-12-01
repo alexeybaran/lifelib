@@ -38,7 +38,7 @@
 | ID | Workload | Size | Budget |
 |---|---|---|---|
 | W1 | Outer projection, one scenario | 10,000 catalog instruments, ~5,000 active throughout, 600 months, annual decisions, value/risk at decision dates only, 10,000 policies | assets + portfolio <= 5 s on one thread; liabilities reported separately; <= 1 GB |
-| W2 | Risk snapshot at one date | 10,000 instruments x (base + 12 key rates + spread + FX) | <= 25 ms |
+| W2 | Risk snapshot at one date | 10,000 instruments x (base + 5 key rates + spread + FX) | <= 25 ms |
 | W3 | BEL at t0 (SBA) | 9 paths x funding solve, 5,000 active instruments, 600 months | <= 10 s; <= 1 GB |
 | W4 | Stochastic outer run | 100 scenarios, W1 size | <= 15 min on 4 workers; <= 4 GB |
 | W5 | Future EBS | BEL + RM + BSCR at 30 annual points on 100 scenarios | method and budget set by X-COST |
@@ -235,3 +235,10 @@ Timing-sensitive packages run one at a time on this machine or in separate sessi
 3. Separate cloud sessions for timing-heavy experiments, or one at a time here.
 4. How many key rates the liability side really needs at each decision date (13 curves is the largest single cost).
 5. R1's eight open regulatory questions (R1 §11), in particular whether proportional scaling of the portfolio is an accepted way to assign opening assets.
+
+### Owner's answers, 2026-12-01
+
+Alignment with lifelib-assets is required and the discussion with fumitoh starts now; agents
+may work in separate cloud sessions; five key-rate shocks; proportional scaling for SBA opening
+assets. Recorded in `decisions/D-M0-wave1.md`. Budgets (§2) and the acceptable future-EBS run
+time are still open.
