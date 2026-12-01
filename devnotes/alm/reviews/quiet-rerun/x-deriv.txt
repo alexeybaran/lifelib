@@ -1,0 +1,53 @@
+ 23:32:49 up  3:31,  0 user,  load average: 1.05, 1.22, 1.73
+python 3.13.18 QuantLib 1.44 Cython 3.3.2 numpy 2.5.5
+_logdf {'c_lines': 70, 'pyapi_main': {}, 'pyapi_error_path': {}, 'libm': []}
+_df {'c_lines': 46, 'pyapi_main': {}, 'pyapi_error_path': {}, 'libm': ['exp']}
+_sparse {'c_lines': 272, 'pyapi_main': {}, 'pyapi_error_path': {}, 'libm': []}
+_deltas {'c_lines': 237, 'pyapi_main': {}, 'pyapi_error_path': {}, 'libm': []}
+leg_value_risk {'c_lines': 518, 'pyapi_main': {}, 'pyapi_error_path': {}, 'libm': ['exp', 'expm1']}
+leg_value_risk_v1 {'c_lines': 375, 'pyapi_main': {}, 'pyapi_error_path': {}, 'libm': ['exp', 'expm1', 'isnan']}
+leg_receipts {'c_lines': 133, 'pyapi_main': {}, 'pyapi_error_path': {}, 'libm': ['isnan']}
+pkg_value_risk {'c_lines': 223, 'pyapi_main': {}, 'pyapi_error_path': {}, 'libm': ['exp', 'expm1']}
+== tests (H13 oracle, risk, no look-ahead, compiled == pure Python, receipts)
+.....                                                                    [100%]
+5 passed in 4.55s
+worst |diff| per unit: 1.25e-16
+worst |diff| per unit: 1.25e-16
+worst |diff| per unit: 1.25e-16
+worst |diff| per unit: 1.25e-16
+t1  XCCY 7y EUR3M-15bp vs USD3M          shocks=10 worst |diff|/unit  7.21e-16  worst rel to delta  8.88e-09
+XCCY par basis t0: kernel -0.001554925950282 QuantLib fairRecSpread -0.001554925950282 diff 1.52e-18
+no-look-ahead: max |value/risk change| with later fixings added = 0.0e+00
+== unit costs (2,000 instruments per family)
+BOND   n=2000 live flows=  35378  value  14.3 (v1  19.1)  risk W2  32.0 (v1  44.5)  risk full  33.8  snapshot  34.2 ns/flow; prep 4.51 ms/instr
+       X-UNIT fixed kernel: value 8.5, risk 14 21.7 ns/flow
+FRN    n=2000 live flows=  32758  value  15.0 (v1  51.6)  risk W2  64.2 (v1 108.4)  risk full  61.8  snapshot  62.4 ns/flow; prep 3.41 ms/instr
+IRS    n=2000 live flows= 136829  value   7.4 (v1  32.9)  risk W2  46.8 (v1  83.9)  risk full  46.3  snapshot  45.7 ns/flow; prep 11.86 ms/instr
+       dedicated IRS kernel: value 6.8, risk 5 42.1 ns/flow (leg kernel risk 5: 46.0); max diff 1.0e-15 / 9.9e-18
+FXFWD  n=2000 live flows=   4000  value  18.1 (v1  27.5)  risk W2  35.7 (v1  53.1)  risk full  39.9  snapshot  58.2 ns/flow; prep 0.01 ms/instr
+XCCY   n=2000 live flows=  66187  value  10.9 (v1  45.5)  risk W2  51.4 (v1  98.0)  risk full  55.2  snapshot  52.7 ns/flow; prep 6.84 ms/instr
+peak RSS 1095 MB
+load (1.42333984375, 1.29541015625, 1.73876953125) -> (1.771484375, 1.416015625, 1.7548828125)
+== W2 risk snapshot (10,000 mixed instruments)
+W2 w2_8cols: 10000 instruments, 274391 live flows, base+7 shocks: min 12.12 ms, median 12.27 ms (warm-up 12.54 ms); leg kernel alone 11.76 ms
+W2 full_14cols: 10000 instruments, 274391 live flows, base+13 shocks: min 12.62 ms, median 12.77 ms (warm-up 13.24 ms); leg kernel alone 12.08 ms
+value only: 2.82 ms
+peak RSS 2316 MB
+load (1.80712890625, 1.435546875, 1.7578125) -> (1.93115234375, 1.541015625, 1.775390625)
+== portfolio: packages, netting sets, cash VM, stress month, identities, replay
+== no_buffer: 72 months, model run 0.12 s (path + instrument prep 1.45 s)
+   identities (max abs, balance ~127): cash 1.3e-15, value 2.4e-14, parts 4.3e-14, collateral 8.9e-16
+   replay: cash 5.2e-17, units 0.0e+00, collateral 0.0e+00 -> ok
+   stress month 30: margin call 5.448 (by netting set [-3.858, 9.305]), USD liquidity before sales -4.174, forced sales 4.230 units: {'USD FRN 5y': 2.798198171552499, 'EUR bond 7y + EUR IRS + XCCY (synthetic USD FRN)': 1.431843148859317}
+   buffer floor at last decision 0.000; stressed-VM estimate 9.581; buffer needed in the stress month 4.174
+   opening packages mature in month: {'USD bond 3y': 35, 'USD bond 10y': 72, 'USD bond 20y': 72, 'USD FRN 5y': 59, 'EUR bond 7y + EUR IRS + XCCY (synthetic USD FRN)': 72, 'USD bond 4y + payer IRS (asset swap)': 47}
+   FX delta (1% EUR) before/after stress: -0.0027 / -0.0021; conversions 45, costs 0.124, months with sales 45, min USD cash -0.0016
+== buffer: 72 months, model run 0.06 s (path + instrument prep 1.45 s)
+   identities (max abs, balance ~127): cash 1.8e-15, value 2.8e-14, parts 4.3e-14, collateral 8.9e-16
+   replay: cash 6.3e-17, units 0.0e+00, collateral 0.0e+00 -> ok
+   stress month 30: margin call 5.917 (by netting set [-3.894, 9.81]), USD liquidity before sales 2.984, forced sales 0.000 units: {}
+   buffer floor at last decision 9.798; stressed-VM estimate 9.798; buffer needed in the stress month 0.000
+   opening packages mature in month: {'USD bond 3y': 35, 'USD bond 10y': 72, 'USD bond 20y': 72, 'USD FRN 5y': 59, 'EUR bond 7y + EUR IRS + XCCY (synthetic USD FRN)': 72, 'USD bond 4y + payer IRS (asset swap)': 47}
+   FX delta (1% EUR) before/after stress: -0.0026 / -0.0021; conversions 27, costs 0.097, months with sales 15, min USD cash -0.0000
+ 23:35:43 up  3:34,  0 user,  load average: 1.95, 1.57, 1.78
+results in results/rerun_20261201_233249
