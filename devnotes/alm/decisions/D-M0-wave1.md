@@ -197,3 +197,5 @@ instrument), which supports generating flows outside live modelx.
 | Overnight-compounded floating legs | Not in the first version. |
 | FX under a rate shock | Orchestrator's default, since the owner saw no difference: hold the quoted spot fixed (QuantLib's convention, keeps oracle parity). The alternative differs only by two days of interest differential on the bump. |
 | Liquidity buffer for margin calls | **Net across netting sets** (owner's decision, 2026-12-02): margin received under one agreement is assumed available to pay margin under another. Kept as a parameter so gross can be tested. |
+
+Owner's requirement, 2026-12-02: it must eventually be possible to track different CSAs and non-cash margining. The reserved structure is in `ARCHITECTURE.md` §4.6.

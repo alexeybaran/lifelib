@@ -418,6 +418,21 @@ cache invariant; window eviction is considered only if measured peak memory requ
 * Collateral v1: cash variation margin per netting set at the model step, in the CSA currency,
   earning the CSA cash rate; the liquidity mandate reserves a stressed VM buffer.
 * Positions carry `package` and `netting_set` columns.
+* **Collateral must grow into separate CSAs and non-cash margining (owner's requirement,
+  2026-12-02).** Version 1 is cash variation margin, netted across agreements for the
+  liquidity buffer, but the design keeps the following from the start so that nothing has to
+  be restructured later:
+  * a **CSA table** keyed by `netting_set`: currency, cash rate, threshold, minimum transfer
+    amount, eligible collateral classes and haircuts, settlement lag, whether received
+    collateral may be reused. Version 1 reads only currency and rate;
+  * the **collateral balance of a netting set is a small position vector**, not one number:
+    cash by currency plus units of posted or received instruments. Version 1 fills only cash;
+  * **holdings carry an encumbered quantity** per instrument: posted units stay in the
+    portfolio's value but cannot be sold or posted twice, and funding rules read free units;
+  * margin calls are computed **per netting set** and only then aggregated, so the buffer
+    rule (net today) is a policy Cell that can be changed to gross or per-agreement;
+  * choosing *what* to post (cheapest-to-deliver, haircut cost) is a strategy decision of the
+    same kind as a funding sale and uses the same trade-plan mechanism.
 
 ### 4.7 Regulatory layer (Bermuda EBS) — all rule statements are *unverified* until R1
 
