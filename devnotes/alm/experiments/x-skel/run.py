@@ -80,6 +80,13 @@ def main(argv):
     p.add_argument('--repeats', type=int, default=0)
     p.add_argument('--no-replay', action='store_true')
     p.add_argument('--json')
+    p.add_argument('--mode', choices=('full', 'bench', 'liabsubset'), default='full',
+                   help='full: the whole run; bench: setup (market, liabilities) then only the '
+                        'recursion, repeated; liabsubset: liabilities at closes -1, 11, 23 only')
+    p.add_argument('--lock', action='store_true',
+                   help='take the machine-wide bench lock in-process for the timed section only')
+    p.add_argument('--dump-liab', help='write payments and liability values to this pickle')
+    p.add_argument('--inject-liab', help='exported only: fill Liabilities caches from a pickle')
     a = p.parse_args(argv)
     sys.setrecursionlimit(20_000)
     import threading
@@ -117,6 +124,8 @@ def _body(a, result):
     result['policies'] = len(model.Actual.point_indices())
     result['rss_after_load_mb'] = driver.rss_mb()
 
+    if a.mode != 'full':
+        return _bench(a, model, result)
     split, months = driver.run(model, a.s, kern)
     result['split'] = split
     result['month_seconds'] = months
@@ -148,6 +157,8 @@ def _body(a, result):
         result['release_probe'] = driver.release_probe(model, a.s, a.runtime == 'live')
     except Exception as e:  # noqa: BLE001
         result['release_probe'] = {'error': repr(e)}
+    if a.dump_liab:
+        dump_liab(model, a.s, a.dump_liab)
     result['peak_rss_end_mb'] = driver.peak_rss_mb()
     result['load_end'] = os.getloadavg()
     if a.json:
@@ -157,6 +168,120 @@ def _body(a, result):
                       if k != 'kernel_timers'}))
     print('identities', out['identities_rel'], 'replay', result.get('replay', {}).get('ok'),
           'peak MB', round(result['peak_rss_end_mb']), 'closing mv', out['closing_mv'])
+    return result
+
+
+LOCKFILE = '/home/user/alm_build/bench.lock'
+
+
+class Lock:
+    """The machine-wide bench lock (the same flock /home/user/alm_build/quiet-run takes)."""
+    def __init__(self, on):
+        self.on = on
+
+    def __enter__(self):
+        import fcntl
+        self.t_wait = time.perf_counter()
+        if self.on:
+            self.f = open(LOCKFILE, 'a')
+            fcntl.flock(self.f, fcntl.LOCK_EX)
+        self.t_wait = time.perf_counter() - self.t_wait
+        self.load = os.getloadavg()
+        print(f'[lock] acquired after {self.t_wait:.0f} s, load {self.load}', file=sys.stderr,
+              flush=True)
+        return self
+
+    def __exit__(self, *exc):
+        if self.on:
+            import fcntl
+            fcntl.flock(self.f, fcntl.LOCK_UN)
+            self.f.close()
+
+
+def dump_liab(model, s, path):
+    import pickle
+    L = model.Liabilities[s]
+    T = int(model.Portfolio.horizon)
+    J = len(model.Strategy.key_months())
+    data = {'payment': {t: L.payment(t) for t in range(T)},
+            'value': {(v, j): L.value(v, j) for v in model.Portfolio.closes
+                      for j in range(-1, J)}}
+    Path(path).write_bytes(pickle.dumps(data))
+
+
+def inject_liab(model, s, path):
+    """Exported model only: put the dumped values into Liabilities[s]'s dict caches, so a
+    recursion benchmark does not have to recompute the liabilities first."""
+    import pickle
+    data = pickle.loads(Path(path).read_bytes())
+    L = model.Liabilities[s]
+    L._v_payment.update(data['payment'])
+    L._v_value.update(data['value'])
+
+
+def _bench(a, model, result):
+    s = a.s
+    T = int(model.Portfolio.horizon)
+    closes = tuple(model.Portfolio.closes)
+    J = len(model.Strategy.key_months())
+    if a.mode == 'liabsubset':
+        sub = closes[:3]
+        with Lock(a.lock) as lk:
+            t0 = time.perf_counter()
+            model.Liabilities[s].actual_sums()
+            t1 = time.perf_counter()
+            for v in sub:
+                for j in range(-1, J):
+                    model.Liabilities[s].value(v, j)
+            t2 = time.perf_counter()
+        result.update({'lock_load': lk.load, 'liab_actual': t1 - t0, 'liab_val_subset': t2 - t1,
+                       'subset_closes': sub,
+                       'values': {f'{v},{j}': model.Liabilities[s].value(v, j)
+                                  for v in sub for j in range(-1, J)}})
+    else:
+        t0 = time.perf_counter()
+        if a.inject_liab:
+            inject_liab(model, s, a.inject_liab)
+        P = model.Portfolio[s]
+        A = model.Assets[s]
+        for t in range(T):
+            P.acc(t)
+        for x in range(0, T + 1):
+            A.curve(x, -1)
+        for v in closes:
+            for j in range(J):
+                A.curve(v + 1, j)
+        L = model.Liabilities[s]
+        for t in range(T):
+            L.payment(t)
+        for v in closes:
+            for j in range(-1, J):
+                L.value(v, j)
+        A.opening_book(); A.opening_receipts()
+        result['setup_seconds'] = time.perf_counter() - t0
+        with Lock(a.lock) as lk:
+            kern.reset_timers()
+            first = driver.recursion(model, s, kern, per_month=True)
+            first['timers'] = {k: list(v) for k, v in kern.TIMERS.items()}
+            reps = driver.rerun_recursion(model, s, kern, a.repeats or 7)
+        result.update({'lock_load': lk.load, 'first': first, 'repeats': reps,
+                       'closing_mv': model.Portfolio[s].market_value(T - 1),
+                       'closing_cash': model.Portfolio[s].cash(T - 1),
+                       'live_rows': [model.Portfolio[s].live_rows(t) for t in range(T)],
+                       'traded': [len(model.Portfolio[s].trades(t)['dq']) for t in range(T)]})
+    result['peak_rss_mb'] = driver.peak_rss_mb()
+    if a.json:
+        Path(a.json).write_text(json.dumps(result, default=float, indent=1) + '\n')
+    if a.mode == 'bench':
+        import statistics
+        cl = [r['cell_layer'] for r in result['repeats']]
+        kk = [r['ue_kernels'] + r['strategy_kernels'] for r in result['repeats']]
+        print(f"bench {a.runtime} n_open={a.n_open}: recursion first {result['first']['wall']:.3f} s; "
+              f"repeats cell layer min {min(cl):.4f} med {statistics.median(cl):.4f} s, "
+              f"kernels med {statistics.median(kk):.4f} s; load {result['lock_load']}")
+    else:
+        print(f"liabsubset {a.runtime}: actual {result['liab_actual']:.2f} s, "
+              f"3 closes x {J + 1} curves {result['liab_val_subset']:.2f} s; load {result['lock_load']}")
     return result
 
 

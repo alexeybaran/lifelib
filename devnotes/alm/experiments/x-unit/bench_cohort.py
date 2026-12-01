@@ -28,6 +28,8 @@ p.add_argument('rep')
 p.add_argument('--repeats', type=int, default=7)
 p.add_argument('--n', type=int, default=10000)
 p.add_argument('--date', type=int, default=25)
+p.add_argument('--part', default='all', help='dead | cohorts | all')
+p.add_argument('--ratios', default='0,1,3,9', help='dead/live ratios for --part dead')
 args = p.parse_args()
 env.use_kernel(True)
 import book as B  # noqa: E402
@@ -131,9 +133,9 @@ book = B.make_contracts(args.n)
 alive = (book['issue'] <= M) & (book['issue'] + book['term'] >= M)
 live = B.subset(book, np.nonzero(alive)[0])
 L = len(live['issue'])
-res = {'rep': args.rep, 'python': env.TAG, 'n_book': args.n, 'date': e, 'live_rows': L,
+res = {'part': args.part, 'ratios': args.ratios, 'rep': args.rep, 'python': env.TAG, 'n_book': args.n, 'date': e, 'live_rows': L,
        'load_before': env.load(), 'dead_rows': [], 'cohorts': {}}
-for ratio in (0, 1, 3, 9):
+for ratio in ([int(x) for x in args.ratios.split(',')] if args.part in ('dead', 'all') else []):
     D = ratio * L
     c = concat(live, dead_bonds(D)) if D else live
     r = measure(c, 'table')
@@ -150,9 +152,10 @@ for ratio in (0, 1, 3, 9):
 created = B.subset(book, np.nonzero(book['cohort'] <= e)[0])
 res['cohorts']['rows_created'] = len(created['issue'])
 res['cohorts']['blocks'] = e + 1
-res['cohorts']['one_table'] = measure(created, 'table')
-res['cohorts']['per_cohort'] = measure(created, 'cohorts')
-if args.rep == 'a':
+if args.part in ('cohorts', 'all'):
+    res['cohorts']['one_table'] = measure(created, 'table')
+    res['cohorts']['per_cohort'] = measure(created, 'cohorts')
+if args.rep == 'a' and args.part in ('cohorts', 'all'):
     res['cohorts']['R_one_table'] = measure(book, 'table', what='R')
     res['cohorts']['R_per_cohort_50'] = measure(book, 'cohorts', what='R')
 res['load_after'] = env.load()

@@ -1,0 +1,98 @@
+{
+ "meta": {
+  "cmd": "memory",
+  "runtime": "export",
+  "case": "cert_kink",
+  "strategy": 0,
+  "params": {
+   "cost": 0.002,
+   "buffer": 10000000.0,
+   "n_bonds": 5000
+  },
+  "n_bonds": 5000,
+  "n_instruments": 5600,
+  "months": 600,
+  "python": "3.13.18",
+  "load_s": 0.006471284999861382,
+  "loadavg_start": [
+   5.68017578125,
+   6.64697265625,
+   7.95068359375
+  ],
+  "argv": [
+   "memory",
+   "--runtime",
+   "export",
+   "--case",
+   "cert_kink",
+   "--n-bonds",
+   "5000",
+   "--mode",
+   "lockstep",
+   "--trials",
+   "5",
+   "--out",
+   "results/memory/export_5000_lockstep_5.json"
+  ],
+  "affinity": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "loadavg_end": [
+   5.5751953125,
+   6.59228515625,
+   7.91845703125
+  ],
+  "peak_rss": 858431488
+ },
+ "result": {
+  "mode": "lockstep",
+  "trials_per_path": 5,
+  "rss_after_load": 33591296,
+  "per_path": [
+   {
+    "rss": 749408256,
+    "alive": [
+     27,
+     613468800
+    ]
+   }
+  ],
+  "aborted": null,
+  "run_s": 9.521859949999453,
+  "rss_end": 749408256,
+  "peak_rss": 858431488,
+  "alive_end": [
+   27,
+   613468800
+  ],
+  "retained": {
+   "Data": {
+    "items": 0,
+    "collect_results": 0
+   },
+   "Path": {
+    "items": 9,
+    "collect_results": 0
+   },
+   "Trial": {
+    "items": 0,
+    "collect_results": 0
+   },
+   "Trial2": {
+    "items": 0,
+    "collect_results": 10
+   },
+   "PathH": {
+    "items": 0,
+    "collect_results": 0
+   },
+   "TrialH": {
+    "items": 0,
+    "collect_results": 0
+   }
+  }
+ }
+}

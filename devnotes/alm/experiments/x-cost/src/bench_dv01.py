@@ -19,6 +19,7 @@ ap.add_argument('--pin', default=None, help='taskset CPU list for every run')
 ap.add_argument('--policies', type=int, default=1050)
 ap.add_argument('--quiet-load', type=float, default=None, help='wait until the 1-min load is below this')
 ap.add_argument('--max-wait', type=float, default=300.0)
+ap.add_argument('--append', action='store_true', help='add rounds to an existing OUT file')
 a = ap.parse_args()
 
 if not (BOOK / 'model_point_table_sec.csv').exists():
@@ -28,8 +29,9 @@ if not (BOOK / 'model_point_table_sec.csv').exists():
     run_dv01_sec.write_book(BOOK, a.policies)
 
 configs = [(c.split(':')[0], int(c.split(':')[1])) for c in a.configs.split(',')]
-runs = []
-for rnd in range(a.repeats):
+runs = json.loads(Path(a.out).read_text())['runs'] if a.append and Path(a.out).exists() else []
+first = 1 + max([r['round'] for r in runs], default=-1)
+for rnd in range(first, first + a.repeats):
     for route, workers in configs:
         cmd = [sys.executable, str(RUNNER), '--run', a.build, '--workers', str(workers),
                '--paths', '1', '--years', '2', '--input', str(BOOK)]
