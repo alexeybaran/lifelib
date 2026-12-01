@@ -15,3 +15,6 @@ for rep in range(2):
     m.TrivialInd.collect(rep)
 for b in range(3):
     m.Trial.collect(b + 0.5)
+I = m.Inner
+for b in (0.5, 1.0, 2.0):
+    I.min_cash(b)

@@ -168,6 +168,56 @@ def y():
     return x() * 2.0
 
 
+# ---- Inner: one SBA-like inner trial per b, months u = 0..months-1, Cells over (u, b) ----
+
+def R():
+    return bk.receipts_matrix(bk.sample_book(n_inst, seed), months)
+
+
+def V():
+    return bk.value_matrix(bk.sample_book(n_inst, seed), bk.sample_curve(), months)
+
+
+def liab(u):
+    return liab0 * (1.0 + 0.001 * u)
+
+
+def receipts(u, b):
+    return bk.row_dot(qty(u - 1, b), R(), u)
+
+
+def mv_pre(u, b):
+    return bk.row_dot(qty(u - 1, b), V(), u)
+
+
+def cash_pre(u, b):
+    return (cash(u - 1, b) * (1.0 + 0.03 / 12.0) if u > 0 else 0.0) + receipts(u, b) - liab(u)
+
+
+def sale_frac(u, b):
+    pre = cash_pre(u, b)
+    return min(1.0, -pre / mv_pre(u, b)) if pre < 0.0 else 0.0
+
+
+def qty(u, b):
+    if u < 0:
+        return np.full(n_inst, b)
+    q = np.empty(n_inst)
+    bk.scale_into(qty(u - 1, b), sale_frac(u, b), q)
+    return q
+
+
+def cash(u, b):
+    return cash_pre(u, b) + sale_frac(u, b) * mv_pre(u, b)
+
+
+def min_cash(b):
+    m = 0.0
+    for u in range(months):
+        m = min(m, cash_pre(u, b))
+    return m
+
+
 def build(path):
     import xc_boundary, xc_bond
     m = mx.new_model('XCost')
@@ -188,6 +238,16 @@ def build(path):
     k.seed = 1
     for f in (book, curve, values, risk, values_tab, risk_tab):
         k.new_cells(formula=f)
+
+    inn = m.new_space('Inner')
+    inn.bk = xc_bond
+    inn.np = np
+    inn.n_inst = 200
+    inn.months = 24
+    inn.seed = 1
+    inn.liab0 = 0.004 * 200
+    for f in (R, V, liab, receipts, mv_pre, cash_pre, sale_frac, qty, cash, min_cash):
+        inn.new_cells(formula=f)
 
     t = m.new_space('Trivial', formula=lambda pid, rep: None)
     t.n_items = 10

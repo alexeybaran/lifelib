@@ -215,6 +215,85 @@ def risk_tab(book: FixedBook, c: Curve, as_of: cython.int, out: cython.double[:,
     return cnt
 
 
+# ---- portfolio-step kernels for the inner-trial probe (task 2 / H3) ----
+
+@cython.ccall
+def receipts_matrix(book: FixedBook, months: cython.Py_ssize_t):
+    """R[m, i] = cash per unit of row i paid in month m (0 <= m < months), dense, month-major."""
+    R = np.zeros((months, book.n))
+    rv: cython.double[:, ::1] = R
+    i: cython.Py_ssize_t
+    p: cython.Py_ssize_t
+    m: cython.Py_ssize_t
+    for i in range(book.n):
+        for p in range(book.row_ptr[i], book.row_ptr[i + 1]):
+            m = book.flow_month[p]
+            if 0 <= m < months:
+                rv[m, i] += book.flow_amt[p]
+    return R
+
+
+@cython.ccall
+def value_matrix(book: FixedBook, c: Curve, months: cython.Py_ssize_t):
+    """V[m, i] = value per unit of row i after month m's flows, at every month (values_tab)."""
+    V = np.zeros((months, book.n))
+    m: cython.Py_ssize_t
+    for m in range(months):
+        values_tab(book, c, m, V[m])
+    return V
+
+
+@cython.ccall
+def row_dot(q: cython.double[::1], M: cython.double[:, ::1], row: cython.Py_ssize_t) -> cython.double:
+    """sum_i q[i] * M[row, i]"""
+    i: cython.Py_ssize_t
+    s: cython.double = 0.0
+    for i in range(q.shape[0]):
+        s += q[i] * M[row, i]
+    return s
+
+
+@cython.ccall
+def scale_into(q: cython.double[::1], f: cython.double, out: cython.double[::1]) -> cython.int:
+    """out = q * (1 - f): a pro-rata sale of fraction f."""
+    i: cython.Py_ssize_t
+    g: cython.double = 1.0 - f
+    for i in range(q.shape[0]):
+        out[i] = q[i] * g
+    return 0
+
+
+@cython.ccall
+def trial_native(R: cython.double[:, ::1], V: cython.double[:, ::1], b: cython.double,
+                 liab0: cython.double, months: cython.Py_ssize_t) -> cython.double:
+    """The inner trial of Cells Inner.* written as one C loop: min over months of cash before sales."""
+    n: cython.Py_ssize_t = R.shape[1]
+    qa = np.full(n, b)
+    qb = np.empty(n)
+    q: cython.double[::1] = qa
+    q2: cython.double[::1] = qb
+    tmp: cython.double[::1]
+    u: cython.Py_ssize_t
+    cash: cython.double = 0.0
+    pre: cython.double
+    rec: cython.double
+    mv: cython.double
+    f: cython.double
+    mn: cython.double = 0.0
+    for u in range(months):
+        rec = row_dot(q, R, u)
+        mv = row_dot(q, V, u)
+        pre = (cash * (1.0 + 0.03 / 12.0) if u > 0 else 0.0) + rec - liab0 * (1.0 + 0.001 * u)
+        f = 0.0
+        if pre < 0.0:
+            f = min(1.0, -pre / mv)
+        scale_into(q, f, q2)
+        cash = pre + f * mv
+        mn = min(mn, pre)
+        tmp = q; q = q2; q2 = tmp
+    return mn
+
+
 # ---- sample data (plain Python; used by the model, the benchmarks and the oracle) ----
 
 GRID = [0.25, 0.5, 0.75] + [float(y) for y in range(1, 26)] + [27.0, 30.0]
