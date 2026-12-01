@@ -4,6 +4,7 @@ from xcost_nomx import mx_model as m
 B = m.Boundary
 for rep in range(2):
     B.loop_base(rep); B.loop_dd(rep); B.loop_mv(rep); B.loop_meth(rep); B.loop_attr(rep); B.loop_make(rep)
+    B.loop_dd_f(rep); B.loop_mv_f(rep); B.loop_meth_f(rep); B.loop_attr_f(rep); B.loop_make_f(rep)
 for i in range(100):
     B.cell_dd(i); B.cell_base(i)
 K = m.Kernel

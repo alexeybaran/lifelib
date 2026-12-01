@@ -58,6 +58,47 @@ def loop_make(rep):
     return s
 
 
+# the same calls with the result coerced by float(): the accumulator can stay a C double
+def loop_dd_f(rep):
+    s = 0.0
+    for i in range(n_calls):
+        s += float(bx.f_dd(1e-9 * i, 1.0))
+    return s
+
+
+def loop_mv_f(rep):
+    x = xarr()
+    o = oarr()
+    s = 0.0
+    for i in range(n_calls):
+        s += float(bx.f_mv(x, o))
+    return s
+
+
+def loop_meth_f(rep):
+    r = rec()
+    s = 0.0
+    for i in range(n_calls):
+        s += float(r.value(1e-9 * i))
+    return s
+
+
+def loop_attr_f(rep):
+    r = rec()
+    s = 0.0
+    for i in range(n_calls):
+        s += float(r.a)
+    return s
+
+
+def loop_make_f(rep):
+    s = 0.0
+    for i in range(n_calls):
+        r = bx.make_rec(1e-9 * i, 1.0, 3)
+        s += float(r.a)
+    return s
+
+
 def xarr():
     return np.ones(vec_len)
 
@@ -135,7 +176,8 @@ def build(path):
     b.np = np
     b.n_calls = 1000
     b.vec_len = 16
-    for f in (loop_base, loop_dd, loop_mv, loop_meth, loop_attr, loop_make, xarr, oarr, rec,
+    for f in (loop_base, loop_dd, loop_mv, loop_meth, loop_attr, loop_make, loop_dd_f, loop_mv_f,
+              loop_meth_f, loop_attr_f, loop_make_f, xarr, oarr, rec,
               cell_dd, cell_base):
         b.new_cells(formula=f)
 

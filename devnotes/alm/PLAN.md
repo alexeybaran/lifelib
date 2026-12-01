@@ -82,6 +82,8 @@ point (W3), because the pilot needs it.
 | H13 | Legs + packages reproduce QuantLib IRS / FX forward / XCCY values to 1e-10 per unit, with CSA discounting | X-DERIV | C9, C15 |
 | H14 | A proxy fitted on <= 5% of points reproduces nested BEL at held-out points within 0.5% | X-PROXY | C17 |
 
+| H15 | One solver interface serves both the funding case (few expensive roots, residual = a portfolio run-off) and premium calibration (thousands of cheap roots per model point, group and book-level residuals), runs live / exported / compiled, and releases its iterates | X-SBA, X-PREM | C13: if the cases pull apart, two entry points over one core |
+
 ## 4. Choices, alternatives and deciding evidence
 
 | # | Choice | Alternatives | Decided by | Due |
@@ -98,7 +100,7 @@ point (W3), because the pilot needs it.
 | C10 | Collateral | cash VM per netting set; none | X-DERIV | M4 |
 | C11 | Scenario dimension | ItemSpace + parallel collect; array axis | X-COST, X-SKEL | M1 |
 | C12 | Packaging | wheel + templates; sources per model | P-EXT or D-note | M2 |
-| C13 | Solver | generic function; modelx construct | X-SBA | M0 |
+| C13 | Solver | generic function; modelx construct | X-SBA and X-PREM, reconciled | M0 |
 | C14 | Liability coupling | one-way; two-way | R1, X-SBA | M6a |
 | C15 | Dates | exact dates + monthly steps; integer months | X-DERIV | M3 |
 | C16 | Accounting basis | market value; + amortised cost | R1 | M6a |
@@ -123,6 +125,15 @@ point (W3), because the pilot needs it.
   no-borrowing predicate, certified and homogeneous strategies, `solverlib`; trials per path,
   time per trial, retained objects and RSS; plus premium calibration on an existing lifelib
   SEC model through `collect(args)`. H5, H6, H7.
+* **X-PREM — solver interface checked on premium calibration** (requested by the owner as a
+  separate check, so the interface is not shaped only by the funding case). On a real lifelib
+  premium-paying model: one root per model point (thousands of cheap, independent roots, affine
+  and non-affine, margin and IRR targets), one root per rating cell (residual summed over a
+  group), one book-level root; where the unknown lives (Space parameter, input Reference, Cells
+  parameter, affine shortcut) and what each leaves cached; which call shapes survive
+  compilation (a Cell containing a lambda is not compiled natively); whether a per-point solve
+  can sit inside a collect item. H15. The solver interface (C13) is decided only after X-SBA and
+  X-PREM are reconciled.
 * **X-SKEL — walking skeleton.** One model on the baseline: `Scenarios` (deterministic + one
   G2++ path), `Market`, `Assets` (fixed bonds, simplest pass 1), `Portfolio` recursion with
   identity Cells, `Liabilities` adapted from `dv01_sec`, annual key-rate rule rebalance with
