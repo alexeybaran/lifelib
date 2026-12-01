@@ -160,3 +160,30 @@ owner's baseline (17x), 19.3 vs 0.69 µs on released modelx-cython (28x).
 | Where experiments run | Timing-sensitive experiments may run in separate cloud sessions. |
 | Key-rate shocks | **Five** shocks, not twelve (tenors assumed 2, 5, 10, 20 and 30 years until the owner says otherwise). Liability sensitivities at a decision date therefore need 6 curves instead of 13: about 590 s -> about 270 s per scenario for 10,000 policies on one thread, before any other reduction. |
 | SBA opening assets | Proportional scaling of the portfolio is accepted for now. |
+
+## Wave 2 decisions (added as packages are reviewed)
+
+### X-DERIV — derivatives, hedges, collateral (reviewed 2026-12-01)
+
+Orchestrator re-run here (`../reviews/quiet-rerun/x-deriv.txt`, load 1.1-1.9): 5 tests pass;
+worst difference from QuantLib 1.25e-16 per unit on values and 7.2e-16 on risk; cross-currency
+par basis equal to 1.5e-18; no-look-ahead exact; risk snapshot for 10,000 mixed instruments
+(274,391 live flows) 12.1 ms for base + 7 shocks and 12.6 ms for base + 13 (the session
+reported 15.4 / 16.2 ms on its machine); portfolio identities <= 4.3e-14 on a balance of ~127;
+replay exact. One discrepancy: the benchmark process peaked at 2.3 GB here, against 163 MB
+reported — book preparation through live BondPortfolio is memory-hungry and slow (3-12 ms per
+instrument), which supports generating flows outside live modelx.
+
+* **D9 (C9) Derivatives are packages of legs.** One leg kernel covers fixed bonds, floaters,
+  swaps, FX forwards and cross-currency swaps; a dedicated swap kernel is only 8-24% faster.
+* **D10 (C10) Collateral v1: cash variation margin per netting set at the model step**, with the
+  liquidity buffer sized on a stressed margin estimate (shown to avoid forced sales in the
+  +150bp stress month). Not covered: intra-month peaks, thresholds, initial margin, non-cash
+  collateral, settlement lag.
+* **D15 (C15) Contracts keep exact dates**; month indices are used only for receipts.
+* H13 holds. W2 is met for mixed instruments.
+* New platform gaps: assigning another model's input inside a formula is refused and the
+  refusal surfaces as a `TypeError`; instruments cannot be created in BondPortfolio from a Cell.
+* Open questions for the owner: FX quote held fixed under rate shocks or today's FX; key rates
+  shifted per currency or jointly; buffer sized gross per netting set or net; overnight-compounded
+  floating legs in v1.
