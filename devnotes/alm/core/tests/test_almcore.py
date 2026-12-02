@@ -362,29 +362,40 @@ def test_compiled_kernels_in_use():
 
 
 def test_net_outflow_buffer_rules():
-    """Owner (2026-12-02, corrected): buffer = max(0, net expected cash outflow over the window,
-    derivative settlements included) + max(0, stressed margin call).  0 when receipts exceed and
-    nothing is stressed; a hand ladder; 'peak' >= 0 and >= the total when outflows come first;
-    the stressed call alone (cash-flow surplus, not offset); both parts adding."""
+    """Owner (2026-12-02, second refinement): net_s(h) = cumulative expected cash flow (the
+    derivatives' settlements included) + (MTM_s(v + h) - MTM(v)); buffer = max(0, -min_s
+    net_s(H)) ('total') or over every h ('peak').  (i) no derivatives: max(0, net outflow);
+    (ii) a cash-flow surplus larger than the stressed margin loss: 0; (iv) today's MTM level
+    does not matter; (v) 'peak' >= 'total'.  (iii) and (vi) are model tests."""
     from almcore.portfoliolib import buffers as bf
     H = 12
-    liab = np.full(H, 100.0)
-    # receipts (bonds and swap settlements) exceed payments, no stress: 0
-    assert bf.combined(bf.cashflow_part(liab, np.full(H, 120.0)), 0.0) == 0.0
-    # a hand-computed ladder: payments 100 a month; bond receipts 60 a month and 300 at month 6;
-    # a swap pays a net 5 a month (a receipt of -5)
-    rec = np.full(H, 60.0) - 5.0
-    rec[5] += 300.0
-    cf = bf.cashflow_part(liab, rec)
-    assert cf == pytest.approx(12 * 45.0 - 300.0)
-    assert bf.combined(cf, 0.0) == pytest.approx(240.0)
-    # outflows first, receipts last: the peak is the cumulative outflow before the receipt
-    late = np.zeros(H)
-    late[-1] = 1500.0
-    tot, peak = bf.cashflow_part(liab, late), bf.cashflow_part(liab, late, 'peak')
-    assert tot == pytest.approx(-300.0) and peak == pytest.approx(1100.0) and peak >= max(tot, 0)
-    # the stressed call alone: a cash-flow surplus does not offset it (unless a setting says so)
-    assert bf.combined(-300.0, 250.0) == pytest.approx(250.0)
-    assert bf.combined(-300.0, 250.0, offset=True) == 0.0
-    # both add
-    assert bf.combined(240.0, 250.0) == pytest.approx(490.0)
+    pts = np.arange(1, H + 1)
+    cf = np.full(H, -40.0)                    # receipts 60 - payments 100 a month
+    cf[5] += 300.0
+    # (i) no derivatives
+    assert bf.buffer_from(cf, pts) == pytest.approx(12 * 40.0 - 300.0)
+    assert bf.buffer_from(np.full(H, 5.0), pts) == 0.0
+    # (ii) offsetting: surplus 600 over the window, stressed margin loss 250 -> 0
+    surplus = np.full(H, 50.0)
+    mtm0 = np.array([100.0, -20.0])
+    fut = np.zeros((3, H, 2))                 # [none, stress_up, stress_down] x months x sets
+    fut[:, :, 0], fut[:, :, 1] = 100.0, -20.0
+    fut[2, :, 0] = 100.0 - 250.0 * pts / H    # a stress losing 250 by the horizon
+    assert bf.buffer_from(surplus, pts, fut, mtm0) == 0.0
+    # with the cash-flow ladder above, the stressed loss adds: 180 + 250
+    assert bf.buffer_from(cf, pts, fut, mtm0) == pytest.approx(180.0 + 250.0)
+    # (iv) today's MTM level does not matter: shift MTM today and at every point alike
+    assert bf.buffer_from(cf, pts, fut + 1e6, mtm0 + 1e6) == pytest.approx(180.0 + 250.0)
+    # (v) peak >= total; outflows first: peak is the cumulative outflow before the receipt
+    late = np.full(H, -100.0)
+    late[-1] += 1500.0
+    assert bf.buffer_from(late, pts) == 0.0
+    assert bf.buffer_from(late, pts, mode='peak') == pytest.approx(1100.0)
+    # gross: one set's received margin does not offset another's payments
+    fut2 = fut.copy()
+    fut2[2, :, 1] = -20.0 + 250.0 * pts / H   # the other set gains what the first loses
+    assert bf.buffer_from(cf, pts, fut2, mtm0, 'net') == pytest.approx(180.0)
+    assert bf.buffer_from(cf, pts, fut2, mtm0, 'gross') == pytest.approx(430.0)
+    # horizon points: the same at H
+    p4 = np.array([1, 3, 6, 12])
+    assert bf.buffer_from(cf, p4, fut[:, p4 - 1], mtm0) == pytest.approx(430.0)

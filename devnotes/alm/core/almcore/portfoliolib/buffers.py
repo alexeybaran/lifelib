@@ -1,42 +1,60 @@
-"""The cash buffer (owner, 2026-12-02, as corrected):
+"""The cash buffer (owner, 2026-12-02, second refinement):
 
-    buffer(v) = max(0, net expected cash outflow over the next H months, as of node v)
-              + max(0, the margin call under the named combined stresses at v)
+    "Assume offsetting of cashflow and margin movements.  Note that VM as of decision date is
+     already settled, the focus is on how it changes over time and under stress."
 
-* **Net expected cash outflow**: liability payments expected in each month of the window less
-  the receipts expected from the held book -- every leg, the derivatives' own settlements
-  included (net swap coupons, FX forward settlements: receipts > 0, payments < 0) -- all as of
-  the node (no look-ahead).  ``'total'`` (default): the window's sum; ``'peak'``: the largest
-  cumulative net outflow reached within the window.
-* **Stressed margin**: the existing mechanism (``portfoliolib.buffer``: the worst named stress
-  revalued per netting set, net or gross; or the linear estimate x a multiplier).
-* The two parts are floored separately: a cash-flow surplus does not offset the stressed call
-  unless ``offset=True``.
+As of node v, for the months h = 1 .. H of the window, on the forward view at v:
+
+* ``CF(h)``  expected receipts of the held book (every leg: the derivatives' own settlements
+  included) less expected liability payments in month v + h (expected, unshocked: the stress
+  acts on margin only in v1);
+* ``dVM_s(h) = MTM_s(v + h) - MTM(v)`` per netting set: the variation margin received (+) or
+  paid (-) between v and v + h, ``MTM_s(v + h)`` the derivatives' value at the end of month
+  v + h on the forward view (roll-down and settlements leaving the MTM) revalued under stress s
+  (s = 'none' included, so the expected drift alone is covered); today's margin is settled, so
+  only the change counts;
+* ``net_s(h) = sum_{j <= h} CF(j) + agg(dVM_s(h))`` -- cash flows and margin offset;
+  ``agg`` across netting sets: 'net' (sum, default) or 'gross' (received margin of one set does
+  not offset another's payments: sum of the negative parts).
+
+``buffer = max(0, -min_s net_s(H))`` ('total', default) or ``max(0, -min_{s, h} net_s(h))``
+('peak').  With horizon points (a setting) ``h`` runs over the points only.
 """
 from __future__ import annotations
 
 import numpy as np
 
 
-def net_outflows(liab, receipts):
-    """Net expected outflow per month of the window (> 0: cash leaves)."""
-    return np.asarray(liab, float) - np.asarray(receipts, float)
+def margin_change(mtm_future, mtm0, netting='net'):
+    """``agg(MTM_s(v + h) - MTM(v))``: [S, P] from ``mtm_future`` [S, P, NS] and ``mtm0`` [NS]
+    ('net': summed over netting sets; 'gross': the negative parts only)."""
+    d = np.asarray(mtm_future, float) - np.asarray(mtm0, float)[None, None, :]
+    if netting == 'net':
+        return d.sum(axis=2)
+    if netting == 'gross':
+        return np.minimum(d, 0.0).sum(axis=2)
+    raise ValueError(f"netting must be 'net' or 'gross', not {netting!r}")
 
 
-def cashflow_part(liab, receipts, mode='total'):
-    """The cash-flow part, before flooring: the window's total net outflow ('total') or the
-    largest cumulative net outflow within it ('peak', >= 0)."""
-    o = net_outflows(liab, receipts)
+def net_paths(cf, points, dvm):
+    """``net_s(h)`` [S, P]: the cumulative expected cash flow at each point plus the margin
+    change under each stress (``cf`` [H] monthly; ``points`` months 1..H; ``dvm`` [S, P])."""
+    cum = np.cumsum(np.asarray(cf, float))
+    at = cum[np.asarray(points, int) - 1]
+    return at[None, :] + np.asarray(dvm, float)
+
+
+def buffer_from(cf, points, mtm_future=None, mtm0=None, netting='net', mode='total'):
+    """The buffer: ``max(0, -min_s net_s(H))`` ('total') or over every point ('peak').  Without
+    derivatives (``mtm_future`` None) it is ``max(0, net expected outflow)``."""
+    points = np.asarray(points, int)
+    if mtm_future is None:
+        dvm = np.zeros((1, len(points)))
+    else:
+        dvm = margin_change(mtm_future, mtm0, netting)
+    n = net_paths(cf, points, dvm)
     if mode == 'total':
-        return float(o.sum())
+        return float(max(0.0, -n[:, -1].min()))
     if mode == 'peak':
-        return float(max(0.0, np.cumsum(o).max())) if len(o) else 0.0
+        return float(max(0.0, -n.min()))
     raise ValueError(f"buffer window mode must be 'total' or 'peak', not {mode!r}")
-
-
-def combined(cashflow, stressed_call, offset=False):
-    """``max(0, cash-flow part) + max(0, stressed call)``; with ``offset`` a cash-flow surplus
-    reduces the stressed call: ``max(0, cash-flow part + stressed call)``."""
-    if offset:
-        return float(max(0.0, cashflow + max(0.0, stressed_call)))
-    return float(max(0.0, cashflow) + max(0.0, stressed_call))
