@@ -538,3 +538,13 @@ instantaneous named stress at v]). One floor only, on the bracket. Sent to CORE-
 
 Owner, 2026-12-02: the sales **turnover cap does not apply to monthly reinvestment** of
 received cash (kept as a setting). Agreed as proposed.
+
+Owner, 2026-12-02: **"Use pulp syntax unless it has performance implications"** for the
+mandate optimiser. The `A` placeholder and the other own constructs give way to PuLP's names
+and idioms (`LpProblem`, `LpVariable.dicts`, `prob +=`, `lpSum`, `lpDot`, `value`, `.pi`);
+extensions only where the literal PuLP form is an element-by-element loop that costs time,
+each justified by a measurement; the engine (blocks, pricing, warm sessions, named duals) is
+kept. Work package **X-OPT5** (session_019ikg7LnsaVMBkGK4qMvaxQ, branch
+`claude/alm-xopt5-s3l80l`, directory `experiments/x-opt5/`); acceptance: total decision time
+within 5% of the current surface, bit-equal plans, the same source text running under real
+PuLP wherever the syntax is common. The core adopts the result after milestone A.
