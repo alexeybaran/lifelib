@@ -399,3 +399,23 @@ stress revaluation; should books carry labels checked against the scenario set.
 Platform gaps: a Cell named `info` is shadowed; modelx-cython's sample runner fails with a
 bare AssertionError if the sample changes `sys.path[0]`; compiled parameter ranges come from
 the trace unless the spec declares them; per-month valuations cannot be released.
+
+**X-INT addendum (modularity for other regulatory frameworks), merged 2026-12-02.** The nine
+Bermuda paths and their conventions were inside the core scenario library; they now live in a
+separate `frameworks/bermuda_sba.py` on a generic "shifted set" mechanism, and nothing in
+`almcore` imports the framework (orchestrator's check: 10 tests pass compiled and in pure
+Python; no Bermuda symbol in `almcore`). `INTERFACES.md` §8 maps the five framework-neutral
+calls of `ARCHITECTURE.md` §4.6a onto the code:
+
+| Call | Status in the integrated code |
+|---|---|
+| Build a scenario set from the market at a node | offered (conditional, shifted, stressed, shocked); not a stochastic set re-simulated from a node, nor relative shocks |
+| Joint projection from a given opening portfolio under a given strategy | **partly**: read-backs exist, but the opening portfolio and the strategy are References, not arguments, and a run always starts at node 0 |
+| Revalue at a node under a shock | assets: any shock; liabilities: only shocks in a fixed list, on one curve |
+| Solve for a scalar | solver exists; over a projection it is blocked by the previous point |
+| Aggregate across paths, shocks, blocks | **not offered** |
+
+Generic mechanisms still missing: haircuts on receipts and sale proceeds; eligibility and
+limit constraints; a discount-curve adjustment for liabilities; book-value columns. These,
+and making a projection startable from any node with the opening portfolio and strategy as
+arguments, are the work needed before any regulatory layer is rebuilt on the core.
