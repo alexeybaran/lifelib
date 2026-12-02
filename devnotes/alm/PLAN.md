@@ -281,3 +281,14 @@ and portfolio interactions:
 After wave 3: compiler support for scoped calls (if the review passes); X-PROXY and the
 regulatory layer on top of the integrated core; then the architecture document is reorganised
 around the core and the proposal for fumitoh is written with the owner.
+
+### Owner's direction on regulatory frameworks, 2026-12-02
+
+EBS stays the primary example, but it is one framework among several (VM-22, Solvency II —
+lifelib has an older `solvency2` library). Other frameworks will be separate model builds; one
+model need not support all of them. Requirement: the asset, derivative and portfolio components
+are modular so that such builds are assembled from them. Recorded in `ARCHITECTURE.md` §4.6a
+(framework-neutral interface between the core and a regulatory layer). Added work: X-INT
+reports its interfaces in framework-neutral terms; a later research note (R2) sets out what
+VM-22 and Solvency II would need from that interface, as a test of its neutrality, before any
+second framework is built.

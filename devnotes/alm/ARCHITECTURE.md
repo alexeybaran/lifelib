@@ -434,6 +434,43 @@ cache invariant; window eviction is considered only if measured peak memory requ
   * choosing *what* to post (cheapest-to-deliver, haircut cost) is a strategy decision of the
     same kind as a funding sale and uses the same trade-plan mechanism.
 
+### 4.6a Regulatory frameworks are separate builds on a modular core (owner's requirement, 2026-12-02)
+
+Bermuda EBS is the primary worked example, but it is one framework among several: VM-22 and
+Solvency II are the next examples (lifelib already has an older `solvency2` library). **No
+single model has to support every framework.** What is required is that the market, asset,
+derivative and portfolio components are modular enough that a model for another framework is
+*assembled from the same components* with a different regulatory layer on top.
+
+Rules that follow:
+
+* **Nothing regulatory lives in the core.** Prescribed scenarios, eligibility and limit
+  rules, default and downgrade cost tables, discount-curve adjustments, capital factors and
+  aggregation are data and Cells of a framework layer. The core offers the mechanisms they
+  plug into: derived scenario sets, haircuts on receipts and sale proceeds, strategy rules,
+  constraints, shocks.
+* **A framework layer consumes the core through a small, framework-neutral interface**:
+  1. build a scenario set (prescribed paths, stochastic set, or instantaneous shocks) from the
+     market observed at a valuation node;
+  2. run a joint asset-liability projection on a path from a given opening portfolio under a
+     given strategy, and read back cash, shortfalls, values and state by month;
+  3. revalue assets and liabilities at a node under a shock;
+  4. solve for a scalar (funding amount, premium, spread) over (2) or (3);
+  5. aggregate results across paths, shocks and blocks.
+* **A framework is a separate model build**: its own Spaces for reserve or technical
+  provisions, capital and risk margin, its own scenario and rule data, sharing the component
+  libraries and the core Spaces by reference or inheritance.
+
+| What differs by framework | Bermuda EBS (primary example) | Others — to be researched before any is built |
+|---|---|---|
+| Scenarios | nine prescribed rate paths | stochastic and prescribed sets; instantaneous module shocks |
+| Quantity solved or measured | least assets that fund liabilities without borrowing | accumulated deficiencies and tail measures; market-consistent values |
+| Asset-side rules | eligible assets, default and downgrade costs, sale and reinvestment rules | reinvestment guardrails, spread assumptions, curve adjustments |
+| Capital | factor and shock modules, risk margin by cost of capital | framework-specific |
+
+The right-hand column is deliberately generic: VM-22 and Solvency II rules have not been
+researched in this programme, and no statement about them should be relied on until they are.
+
 ### 4.7 Regulatory layer (Bermuda EBS) — all rule statements are *unverified* until R1
 
 ```python
