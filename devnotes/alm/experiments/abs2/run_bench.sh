@@ -11,6 +11,11 @@ LIB="fused tables chunked grouped"
 CELLS="cells reference"
 one() { echo "$(date +%T) $*" >&2; "$@" >> $OUT || echo "{\"failed\": \"$*\"}" >> $OUT; }
 echo "== $(uptime)" >&2
+# the library alone (no modelx): 1 thread pinned; 4 threads unpinned, 3.13 (GIL released) and 3.14t
+taskset -c 0 $PY313 kbench.py 10000 --threads 1 >> results/kbench.jsonl
+$PY313 kbench.py 10000 --threads 4 >> results/kbench.jsonl
+$PY314 kbench.py 10000 --threads 1 >> results/kbench.jsonl
+$PY314 kbench.py 10000 --threads 4 >> results/kbench.jsonl
 # one thread
 for n in 100 1000 10000; do
   for v in $LIB $CELLS; do

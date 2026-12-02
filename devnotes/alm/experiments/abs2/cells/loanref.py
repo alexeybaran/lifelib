@@ -206,6 +206,20 @@ def o_st(q):
     return dlag(v + 1 + k - 3, 0)
 
 
+def rows_out(x):
+    """[7, nw] flows of view x by month: ni, sp, up, rc, bl, ls, df (what collect sums: one
+    array per loan, added as arrays)."""
+    return np.array([[o_ni(w, x) for w in range(nw)], [o_sp(w, x) for w in range(nw)],
+                     [o_up(w, x) for w in range(nw)], [o_rc(w, x) for w in range(nw)],
+                     [o_bl(w, x) for w in range(nw)], [o_ls(w, x) for w in range(nw)],
+                     [o_df(w, x) for w in range(nw)]])
+
+
+def st_out():
+    """[ndates * nst] the loan's states at the valuation dates (view 0)."""
+    return np.array([o_st(q) for q in range(nq)])
+
+
 def smm_row(x):
     """SMM of view x by month (0 outside v0+1 .. maturity), as the library's rate table."""
     out = np.zeros(nw)

@@ -1,0 +1,5 @@
+mx2cy exit 0
+top-level, dict of 361   2000 items: 0.011 s (5.3 us per item)
+top-level, array         2000 items: 0.038 s (19.2 us per item)
+nested,    dict of 361   2000 items: 0.246 s (123.1 us per item)
+nested,    array         2000 items: 0.127 s (63.7 us per item)

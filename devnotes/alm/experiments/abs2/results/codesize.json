@@ -11,23 +11,23 @@
  "library_total": 693,
  "cells": {
   "behaviour.py": 30,
-  "buy.py": 11,
+  "buy.py": 7,
   "buyloan.py": 45,
   "data.py": 79,
-  "date.py": 166,
-  "datebuy.py": 7,
+  "date.py": 161,
+  "datebuy.py": 2,
   "datebuyloan.py": 48,
   "dateloan.py": 34,
   "deal.py": 4,
-  "loanref.py": 159,
+  "loanref.py": 166,
   "mkt.py": 4,
-  "path.py": 148,
+  "path.py": 145,
   "pathloan.py": 38,
   "view.py": 23,
   "waterfall.py": 217,
-  "model.py (builder)": 116
+  "model.py (builder)": 103
  },
- "cells_total": 1129,
+ "cells_total": 1106,
  "waterfall": 217,
  "prepayment_lines": {
   "(i) fused": {

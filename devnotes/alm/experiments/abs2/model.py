@@ -52,26 +52,13 @@ CHOICES = dict(prepay_model=0, default_model=0, method=0, reference=0, chunk=256
 
 def _path_loan_outputs():
     if part == 0:
-        return {'sum': {'ni': {w: o_ni(w, 0) for w in range(nw)},
-                        'sp': {w: o_sp(w, 0) for w in range(nw)},
-                        'up': {w: o_up(w, 0) for w in range(nw)},
-                        'rc': {w: o_rc(w, 0) for w in range(nw)},
-                        'bl': {w: o_bl(w, 0) for w in range(nw)},
-                        'ls': {w: o_ls(w, 0) for w in range(nw)},
-                        'df': {w: o_df(w, 0) for w in range(nw)}},
-                'individual': {'st': {q: o_st(q) for q in range(nq)}}}
+        return {'sum': {'rows': rows_out(0)}, 'individual': {'st': st_out()}}
     return {'individual': {'smm': smm_row(0), 'mdr': mdr_row(), 'cum': cum_at()}}
 
 
 def _date_loan_outputs():
     if part == 0:
-        return {'sum': {'ni': {x * nw + w: o_ni(w, x) for x in range(nv) for w in range(v0(), nw)},
-                        'sp': {x * nw + w: o_sp(w, x) for x in range(nv) for w in range(v0(), nw)},
-                        'up': {x * nw + w: o_up(w, x) for x in range(nv) for w in range(v0(), nw)},
-                        'rc': {x * nw + w: o_rc(w, x) for x in range(nv) for w in range(v0(), nw)},
-                        'bl': {x * nw + w: o_bl(w, x) for x in range(nv) for w in range(v0(), nw)},
-                        'ls': {x * nw + w: o_ls(w, x) for x in range(nv) for w in range(v0(), nw)},
-                        'df': {x * nw + w: o_df(w, x) for x in range(nv) for w in range(v0(), nw)}}}
+        return {'sum': {'rows': np.stack([rows_out(x) for x in range(nv)])}}
     return {'individual': {'smm': np.stack([smm_row(x) for x in range(nv)]), 'mdr': mdr_row()}}
 
 

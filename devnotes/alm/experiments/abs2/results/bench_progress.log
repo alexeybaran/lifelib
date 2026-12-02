@@ -1,0 +1,112 @@
+==  16:59:32 up  2:00,  0 user,  load average: 0.45, 0.69, 1.27
+17:00:51 taskset -c 0 /root/alm_build/venv313/bin/python bench.py fused 100 path --repeats 7
+17:00:52 taskset -c 0 /root/alm_build/venv313/bin/python bench.py fused 100 date --repeats 7
+17:00:52 taskset -c 0 /root/alm_build/venv313/bin/python bench.py tables 100 path --repeats 7
+17:00:52 taskset -c 0 /root/alm_build/venv313/bin/python bench.py tables 100 date --repeats 7
+17:00:53 taskset -c 0 /root/alm_build/venv313/bin/python bench.py chunked 100 path --repeats 7
+17:00:53 taskset -c 0 /root/alm_build/venv313/bin/python bench.py chunked 100 date --repeats 7
+17:00:53 taskset -c 0 /root/alm_build/venv313/bin/python bench.py grouped 100 path --repeats 7
+17:00:53 taskset -c 0 /root/alm_build/venv313/bin/python bench.py grouped 100 date --repeats 7
+17:00:54 taskset -c 0 /root/alm_build/venv313/bin/python bench.py cells 100 path --repeats 7
+17:00:54 taskset -c 0 /root/alm_build/venv313/bin/python bench.py cells 100 date --repeats 7
+17:00:55 taskset -c 0 /root/alm_build/venv313/bin/python bench.py reference 100 path --repeats 7
+17:00:55 taskset -c 0 /root/alm_build/venv313/bin/python bench.py reference 100 date --repeats 7
+17:00:57 taskset -c 0 /root/alm_build/venv313/bin/python bench.py fused 1000 path --repeats 7
+17:00:57 taskset -c 0 /root/alm_build/venv313/bin/python bench.py fused 1000 date --repeats 7
+17:00:58 taskset -c 0 /root/alm_build/venv313/bin/python bench.py tables 1000 path --repeats 7
+17:00:59 taskset -c 0 /root/alm_build/venv313/bin/python bench.py tables 1000 date --repeats 7
+17:01:00 taskset -c 0 /root/alm_build/venv313/bin/python bench.py chunked 1000 path --repeats 7
+17:01:00 taskset -c 0 /root/alm_build/venv313/bin/python bench.py chunked 1000 date --repeats 7
+17:01:01 taskset -c 0 /root/alm_build/venv313/bin/python bench.py grouped 1000 path --repeats 7
+17:01:02 taskset -c 0 /root/alm_build/venv313/bin/python bench.py grouped 1000 date --repeats 7
+17:01:03 taskset -c 0 /root/alm_build/venv313/bin/python bench.py cells 1000 path --repeats 7
+17:01:04 taskset -c 0 /root/alm_build/venv313/bin/python bench.py cells 1000 date --repeats 7
+17:01:07 taskset -c 0 /root/alm_build/venv313/bin/python bench.py reference 1000 path --repeats 7
+17:01:09 taskset -c 0 /root/alm_build/venv313/bin/python bench.py reference 1000 date --repeats 7
+17:01:18 taskset -c 0 /root/alm_build/venv313/bin/python bench.py fused 10000 path --repeats 7
+17:01:20 taskset -c 0 /root/alm_build/venv313/bin/python bench.py fused 10000 date --repeats 7
+17:01:27 taskset -c 0 /root/alm_build/venv313/bin/python bench.py tables 10000 path --repeats 7
+17:01:30 taskset -c 0 /root/alm_build/venv313/bin/python bench.py tables 10000 date --repeats 7
+17:01:38 taskset -c 0 /root/alm_build/venv313/bin/python bench.py chunked 10000 path --repeats 7
+17:01:39 taskset -c 0 /root/alm_build/venv313/bin/python bench.py chunked 10000 date --repeats 7
+17:01:47 taskset -c 0 /root/alm_build/venv313/bin/python bench.py grouped 10000 path --repeats 7
+17:01:48 taskset -c 0 /root/alm_build/venv313/bin/python bench.py grouped 10000 date --repeats 7
+17:01:53 taskset -c 0 /root/alm_build/venv313/bin/python bench.py cells 10000 path --repeats 7
+17:01:59 taskset -c 0 /root/alm_build/venv313/bin/python bench.py cells 10000 date --repeats 7
+17:02:23 taskset -c 0 /root/alm_build/venv313/bin/python bench.py reference 10000 path --repeats 7
+17:02:43 taskset -c 0 /root/alm_build/venv313/bin/python bench.py reference 10000 date --repeats 7
+17:04:17 taskset -c 0 /root/alm_build/venv313/bin/python bench.py fused 100 dates --repeats 7
+17:04:19 taskset -c 0 /root/alm_build/venv313/bin/python bench.py tables 100 dates --repeats 7
+17:04:20 taskset -c 0 /root/alm_build/venv313/bin/python bench.py chunked 100 dates --repeats 7
+17:04:21 taskset -c 0 /root/alm_build/venv313/bin/python bench.py grouped 100 dates --repeats 7
+17:04:22 taskset -c 0 /root/alm_build/venv313/bin/python bench.py cells 100 dates --repeats 7
+17:04:25 taskset -c 0 /root/alm_build/venv313/bin/python bench.py reference 100 dates --repeats 7
+17:04:38 taskset -c 0 /root/alm_build/venv313/bin/python bench.py fused 1000 dates --repeats 7
+17:04:47 taskset -c 0 /root/alm_build/venv313/bin/python bench.py tables 1000 dates --repeats 7
+17:04:56 taskset -c 0 /root/alm_build/venv313/bin/python bench.py chunked 1000 dates --repeats 7
+17:05:05 taskset -c 0 /root/alm_build/venv313/bin/python bench.py grouped 1000 dates --repeats 7
+17:05:13 taskset -c 0 /root/alm_build/venv313/bin/python bench.py cells 1000 dates --repeats 7
+17:05:37 taskset -c 0 /root/alm_build/venv313/bin/python bench.py reference 1000 dates --repeats 7
+17:07:37 taskset -c 0 /root/alm_build/venv313/bin/python bench.py fused 10000 dates --repeats 3
+17:08:22 taskset -c 0 /root/alm_build/venv313/bin/python bench.py tables 10000 dates --repeats 3
+17:09:12 taskset -c 0 /root/alm_build/venv313/bin/python bench.py chunked 10000 dates --repeats 3
+17:09:58 taskset -c 0 /root/alm_build/venv313/bin/python bench.py grouped 10000 dates --repeats 3
+17:10:21 taskset -c 0 /root/alm_build/venv313/bin/python bench.py cells 10000 dates --repeats 1
+17:11:27 taskset -c 0 /root/alm_build/venv313/bin/python bench.py reference 10000 dates --repeats 1
+17:16:12 /root/alm_build/venv314t/bin/python bench.py fused 10000 path --threads 1 --repeats 7
+17:16:15 /root/alm_build/venv314t/bin/python bench.py fused 10000 date --threads 1 --repeats 7
+17:16:22 /root/alm_build/venv314t/bin/python bench.py fused 10000 dates --threads 1 --repeats 3
+17:17:05 /root/alm_build/venv314t/bin/python bench.py fused 10000 path --threads 4 --repeats 7
+17:17:06 /root/alm_build/venv314t/bin/python bench.py fused 10000 date --threads 4 --repeats 7
+17:17:09 /root/alm_build/venv314t/bin/python bench.py fused 10000 dates --threads 4 --repeats 3
+17:17:21 /root/alm_build/venv314t/bin/python bench.py tables 10000 path --threads 1 --repeats 7
+17:17:23 /root/alm_build/venv314t/bin/python bench.py tables 10000 date --threads 1 --repeats 7
+17:17:31 /root/alm_build/venv314t/bin/python bench.py tables 10000 dates --threads 1 --repeats 3
+17:18:12 /root/alm_build/venv314t/bin/python bench.py tables 10000 path --threads 4 --repeats 7
+17:18:14 /root/alm_build/venv314t/bin/python bench.py tables 10000 date --threads 4 --repeats 7
+17:18:20 /root/alm_build/venv314t/bin/python bench.py tables 10000 dates --threads 4 --repeats 3
+17:18:51 /root/alm_build/venv314t/bin/python bench.py chunked 10000 path --threads 1 --repeats 7
+17:18:53 /root/alm_build/venv314t/bin/python bench.py chunked 10000 date --threads 1 --repeats 7
+17:19:01 /root/alm_build/venv314t/bin/python bench.py chunked 10000 dates --threads 1 --repeats 3
+17:19:43 /root/alm_build/venv314t/bin/python bench.py chunked 10000 path --threads 4 --repeats 7
+17:19:44 /root/alm_build/venv314t/bin/python bench.py chunked 10000 date --threads 4 --repeats 7
+17:19:46 /root/alm_build/venv314t/bin/python bench.py chunked 10000 dates --threads 4 --repeats 3
+17:19:59 /root/alm_build/venv314t/bin/python bench.py grouped 10000 path --threads 1 --repeats 7
+17:20:00 /root/alm_build/venv314t/bin/python bench.py grouped 10000 date --threads 1 --repeats 7
+17:20:05 /root/alm_build/venv314t/bin/python bench.py grouped 10000 dates --threads 1 --repeats 3
+17:20:29 /root/alm_build/venv314t/bin/python bench.py grouped 10000 path --threads 4 --repeats 7
+17:20:30 /root/alm_build/venv314t/bin/python bench.py grouped 10000 date --threads 4 --repeats 7
+17:20:32 /root/alm_build/venv314t/bin/python bench.py grouped 10000 dates --threads 4 --repeats 3
+17:20:43 /root/alm_build/venv314t/bin/python bench.py cells 10000 path --workers 1 --repeats 3
+17:20:47 /root/alm_build/venv314t/bin/python bench.py cells 10000 date --workers 1 --repeats 3
+17:21:01 /root/alm_build/venv314t/bin/python bench.py cells 10000 path --workers 4 --repeats 3
+17:21:05 /root/alm_build/venv314t/bin/python bench.py cells 10000 date --workers 4 --repeats 3
+17:21:17 /root/alm_build/venv314t/bin/python bench.py reference 10000 path --workers 1 --repeats 3
+17:21:28 /root/alm_build/venv314t/bin/python bench.py reference 10000 date --workers 1 --repeats 3
+17:22:25 /root/alm_build/venv314t/bin/python bench.py reference 10000 path --workers 4 --repeats 3
+17:22:31 /root/alm_build/venv314t/bin/python bench.py reference 10000 date --workers 4 --repeats 3
+17:23:25 taskset -c 0 /root/alm_build/venv313/bin/python bench.py fused 10000 path --revolve 24 --repeats 3
+17:23:26 taskset -c 0 /root/alm_build/venv313/bin/python bench.py fused 10000 date --date 1 --revolve 24 --repeats 3
+17:23:31 taskset -c 0 /root/alm_build/venv313/bin/python bench.py tables 10000 path --revolve 24 --repeats 3
+17:23:32 taskset -c 0 /root/alm_build/venv313/bin/python bench.py tables 10000 date --date 1 --revolve 24 --repeats 3
+17:23:37 taskset -c 0 /root/alm_build/venv313/bin/python bench.py reference 10000 path --revolve 24 --repeats 3
+17:23:46 taskset -c 0 /root/alm_build/venv313/bin/python bench.py reference 10000 date --date 1 --revolve 24 --repeats 3
+17:25:13 /root/alm_build/venv313/bin/python bench.py fused 10000 path --mem
+17:25:13 /root/alm_build/venv313/bin/python bench.py fused 10000 date --mem
+17:25:14 /root/alm_build/venv313/bin/python bench.py fused 10000 dates --mem
+17:25:25 /root/alm_build/venv313/bin/python bench.py tables 10000 path --mem
+17:25:25 /root/alm_build/venv313/bin/python bench.py tables 10000 date --mem
+17:25:27 /root/alm_build/venv313/bin/python bench.py tables 10000 dates --mem
+17:25:37 /root/alm_build/venv313/bin/python bench.py chunked 10000 path --mem
+17:25:37 /root/alm_build/venv313/bin/python bench.py chunked 10000 date --mem
+17:25:38 /root/alm_build/venv313/bin/python bench.py chunked 10000 dates --mem
+17:25:48 /root/alm_build/venv313/bin/python bench.py grouped 10000 path --mem
+17:25:48 /root/alm_build/venv313/bin/python bench.py grouped 10000 date --mem
+17:25:49 /root/alm_build/venv313/bin/python bench.py grouped 10000 dates --mem
+17:25:54 /root/alm_build/venv313/bin/python bench.py cells 10000 path --mem
+17:25:55 /root/alm_build/venv313/bin/python bench.py cells 10000 date --mem
+17:25:59 /root/alm_build/venv313/bin/python bench.py cells 10000 dates --mem
+17:26:30 /root/alm_build/venv313/bin/python bench.py reference 10000 path --mem
+17:26:32 /root/alm_build/venv313/bin/python bench.py reference 10000 date --mem
+17:26:42 /root/alm_build/venv313/bin/python bench.py reference 10000 dates --mem
+==  17:29:01 up  2:29,  0 user,  load average: 1.01, 1.14, 1.16

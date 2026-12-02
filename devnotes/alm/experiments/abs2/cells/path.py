@@ -121,11 +121,8 @@ def run():
 def ref_run():
     """The same from the scalar per-loan reference Cells: Loan.collect(0) over every loan."""
     res = Loan.collect(0)
-    rows = np.zeros((7, nw))
-    for k, nm in enumerate(api.ROWS):
-        rows[k] = np.fromiter(getattr(res.sum, nm).values(), np.float64, nw)
-    S = np.stack([np.fromiter(res.individual[i].st.values(), np.float64)
-                  for i in Data.ids()]).reshape(Data.n(), len(vdates), nst)
+    rows = np.array(res.sum.rows)
+    S = np.stack([res.individual[i].st for i in Data.ids()]).reshape(Data.n(), len(vdates), nst)
     est = np.ascontiguousarray(np.concatenate([S[:, :, :2], S[:, :, 3:]], axis=2))
     return rows, est, np.ascontiguousarray(S[:, :, 2])
 

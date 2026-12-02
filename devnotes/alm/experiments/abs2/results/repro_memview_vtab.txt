@@ -1,0 +1,4 @@
+ABS-2 without the workaround: mx2cy exit 1 ; first C errors:
+model_cy/_m_Path/_m_Date/_mx_classes.c:3351:3: error: unknown type name ‘__Pyx_memviewslice’
+model_cy/_m_Path/_m_Date/_mx_classes.c:4851:3: error: expected specifier-qualifier-list before ‘__Pyx_memviewslice’
+error: Command '['cc', '-pthread', '-fno-strict-overflow', '-Wsign-compare', '-Wunreachable-code', '-DNDEBUG', '-g', '-O3', '-Wall', '-O3', '-fstack-protector', '-fstack-clash-protection', '-U_FORTIFY_SOURCE', '-D_FORTIFY_SOURCE=2', '-fno-omit-frame-pointer', '-mno-omit-leaf-frame-pointer', '-fPIC', '-fPIC', '-I/root/alm_build/venv313/include', '-I/usr/local/include/python3.13', '-c', 'model_cy/_m_Path/_m_Date/_mx_classes.c', '-o', 'build/temp.linux-x86_64-cpython-313/model_cy/_m_Path/_m_Date/_mx_classes.o', '-ffp-contract=off']' returned non-zero exit status 1.

@@ -119,12 +119,7 @@ def run():
 
 def ref_run():
     """The same from the reference Cells: Loan.collect(0) over the live loans."""
-    r = Loan.collect(0).sum
-    out = np.zeros((nv * nw, 7))
-    for k, nm in enumerate(rows_names):
-        keys = np.fromiter(getattr(r, nm).keys(), np.int64)
-        out[keys, k] = np.fromiter(getattr(r, nm).values(), np.float64, len(keys))
-    return np.ascontiguousarray(out.reshape(nv, nw, 7).transpose(0, 2, 1))
+    return np.array(Loan.collect(0).sum.rows)
 
 
 # ------------------------------------------------------------------ revolving purchases

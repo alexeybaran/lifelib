@@ -1,17 +1,20 @@
 """Reproducer (modelx-cython): a memoryview return type in a parent item Space's vtable breaks the
 C of its child Space's module.
 
-Path[s] has a Cells ``prows()`` returning a 2-D float array that its child Deal reads
-element-wise, so mx2cy types it ``const double[:, :]`` (usage analysis). Path[s].Date[d].View[x]
-(a grandchild module, _m_Path._m_Date) cimports Path's class; its generated C declares the
-cimported vtable of _c_Path with a ``__Pyx_memviewslice`` member before that type is defined
-("unknown type name '__Pyx_memviewslice'"); every vtable member after it is then missing ("has no
-member named ..."). Workaround in ABS-2: ``return_type: object`` for such Cells (build.py
-SPEC) and a Cells in the reading Space that copies the array once.
+In ABS-2, Path[s] has a zero-argument Cells ``wf_rows()`` returning a 2-D float array that
+its child Deal reads element-wise, so mx2cy types it ``const double[:, :]`` and caches it in a
+memoryview field ``_v_wf_rows`` of the _c_Path object struct. The grandchild module
+_m_Path._m_Date (View, Loan, Buy) cimports _c_Path's struct, and its C declares that field
+before ``__Pyx_memviewslice`` is defined: "unknown type name '__Pyx_memviewslice'" (C line 3351
+of the struct _c_Path), and every struct / vtable member after it is then missing ("has no
+member named 'live'"). Workaround in ABS-2: ``return_type: object`` for Date.wf_rows (build.py
+SPEC) plus a Cells View.rows() copying it, so that the grandchild module uses a memoryview of
+its own and defines the type.
 
-The small model below does NOT reproduce it (it compiles); the ABS-2 model does:
-``--abs2`` builds ABS-2 as it was before the workaround (View.p reads ``D.wf_rows(x)[k, w]``
-directly; no return_type override) and prints the first C errors (about 10 minutes).
+The small model in build() below compiles (it does NOT reproduce the failure, with or without
+--workaround); ``--abs2`` builds ABS-2 as it was before the workaround (View.p reads
+``D.wf_rows(x)[k, w]``; no return_type override) and prints the first C errors (about 10
+minutes; output kept in results/repro_memview_vtab.txt).
 
 usage: python repro_memview_vtab.py [--workaround | --abs2]   (builds in BUILD/repro_memview)
 """
@@ -37,10 +40,9 @@ def build():
     d = p.new_space('Date', formula=lambda d: None)
     d.np = np
     d.new_cells('v', lambda: 12 * d)
-    d.new_cells('rows', lambda x: np.ones((5, 10)) * (x + v()))
     w = d.new_space('View', formula=lambda x: None)
-    w.D = d
-    w.new_cells('p', lambda w, k: float(D.rows(x)[k, w]))
+    w.D, w.P = d, p
+    w.new_cells('p', lambda w, k: P.x0() + w + k)          # scalars only: no memoryview here
     w.new_cells('tot', lambda: sum(p(i, 1) for i in range(10)) + D.v())
     b = d.new_space('Buy', formula=lambda c: None)       # a child with a child of its own
     bl = b.new_space('Loan', formula=lambda t: None)
@@ -88,7 +90,8 @@ if __name__ == '__main__':
     print('live:', m.Path[1].Date[2].View[3].tot())
     m.export(out / 'model')
     (out / 'sample.py').write_text(SAMPLE)
-    spec = {}
+    # as the usage analysis types ABS-2's Path.wf_rows (here forced, the toy is too small)
+    spec = {'spaces': {'Path': {'cells': {'prows': {'return_type': 'memoryview'}}}}}
     if '--workaround' in sys.argv:
         spec = {'spaces': {'Path': {'cells': {'prows': {'return_type': 'object'}}}}}
     (out / 'spec.py').write_text(repr(spec))
