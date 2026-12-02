@@ -1,0 +1,135 @@
+################ A1_released_cells_enter_durable_graph.py (HEAD)
+result {1: 42.0, 2: 42.0}
+private/released nodes in durable trace graph: [(Model1.Path[1].Trial[1.0].const(), ()), (Model1.Path[2].Trial[1.0].const(), ())]
+  succ: [(<modelx.core.collect.CollectRunner object at 0x7f3b895b77d0>, ())] data: {(): 21.0}
+  succ: [(<modelx.core.collect.CollectRunner object at 0x7f3b895b77d0>, ())] data: {(): 21.0}
+sanity ok
+after edit {1: 2.0, 2: 2.0}
+################ A2_released_items_retained_until_item_ends.py (HEAD)
+released Trial items still alive at the end of the outer item: 200.0
+after collect: 0
+################ A2b_bytes_retained_per_released_item.py (HEAD)
+bytes retained per released trial (20 Cells, values freed): 3209
+same with _visited pruned on release (sketch of the fix): 10
+################ A3_export_del_with_default_parameter.py (HEAD)
+live   1.0
+export raises KeyError 1.0
+################ A4_export_use_after_release_vs_live.py (HEAD)
+reread after del           live   OK 6.0  private_roots_left=0
+reread after del           export OK 6.0  private_roots_left=0
+cells holds item           live   RAISES FormulaError Error raised during formula execution
+cells holds item           export OK 6.0  private_roots_left=0
+bound method after del     live   RAISES FormulaError Error raised during formula execution
+bound method after del     export OK 3.0  private_roots_left=0
+del item being calculated  live   RAISES FormulaError Error raised during formula execution
+del item being calculated  export OK 6.0  private_roots_left=0
+private runner as arg      live   OK 10.0  private_roots_left=0
+private runner as arg      export RAISES RuntimeError A cached external formula cannot take a temporary Collect ItemSpace argument
+################ A5_export_driver_del_breaks_cached_item.py (HEAD)
+before del: 6.0
+after del, cached R.get() raises AttributeError 'NoneType' object has no attribute '_mx_is_in'
+################ B1_relative_ref_values_change.py (HEAD)
+via_ref        Path[1].Trial[0]: 10                                        Path[1].Trial: 10
+via_input      Path[1].Trial[0]: 7                                         Path[1].Trial: 7
+via_cells_ref  Path[1].Trial[0]: 10                                        Path[1].Trial: 10
+via_other      Path[1].Trial[0]: 3                                         Path[1].Trial: 3
+neighbour      Path[1].Trial[0]: 20                                        Path[1].Trial: 20
+sibling_trial  Path[1].Trial[0]: 10                                        Path[1].Trial: raises FormulaError
+################ B2_base_override_takes_wrong_binding.py (HEAD)
+Path[1].Alt.who()       = Other 1
+Path[1].Trial[0].who()  = Path 1   P -> Model1.Path[1]
+export raises ValueError Cannot export Space formula for Model1.Path.Trial: return None or a dict whose 'refs' maps statically named References
+################ B3_preexisting_prefix_name_collision.py (HEAD)
+via_other Path[1].Trial 101
+via_other Path[1].Trial[0] raises FormulaError lambda: O.c()
+via_t2 Path[1].Trial 101
+via_t2 Path[1].Trial[0] raises FormulaError lambda: T2.c()
+################ C1_three_levels_mid_space_formula_stale.py (HEAD)
+before edit  V[1].Path[2].Trial.collect(1.0) = 5.0
+after edit   V[1].Path[2].Trial.collect(1.0) = 5.0   fresh model = 13.0   -> STALE
+V[1].Path.collect() raises ValueError (N7 guard)
+################ C3_private_runner_as_cached_argument.py (HEAD)
+--- delete a Direct nested item whose input private items read
+with input (106.0, 103.0) after del (8.0, 5.0) fresh (8.0, 5.0) OK
+--- rename the child Space, then edit it
+after rename+edit (26.0, 14.0)
+--- the private runner as an argument of a durable Cells
+collect 10.0
+durable R.g keys: [(<bound method CollectRunner.invoke of <modelx.core.collect.BoundCollectRunner object at 0x7fbe5a8156d0>>,), (<bound method CollectRunner.invoke of <modelx.core.collect.BoundCollectRunner object at 0x7fbe5a7dd650>>,)]
+private BoundCollectRunner alive: 2
+################ C4_traceback_line_numbers.py (HEAD)
+== Direct T1[0].v() [expect v line 4, w line 5]
+0: Model1.T1[0].v(), line 4
+1: Model1.T1[0].w(), line 5
+== T1.collect() [expect outputs 3, v 4, w 5]
+0: Model1.T1.collect(), line 3
+1: Model1.T1[0].collect_outputs(), line 4
+2: Model1.T1[0].v(), line 5
+3: Model1.T1[0].w()
+== Path.collect() nested [expect outputs 2, solve 3, inner outputs 3, v 4, w 5]
+0: Model1.Path.collect(), line 2
+1: Model1.Path[1].collect_outputs(), line 3
+2: Model1.Path[1].solve(), line 3
+3: Model1.Path[1].Trial.collect(b=1.0), line 4
+4: Model1.Path[1].Trial[1.0, 0].collect_outputs(), line 5
+5: Model1.Path[1].Trial[1.0, 0].v()
+6: Model1.Path[1].Trial[1.0, 0].w()
+################ C5_preexisting_stale_direct_child.py (HEAD)
+before 2.0
+after edit V[1].Path[2].u() = 2.0  (fresh model gives 6.0)
+################ A5_export_driver_del_breaks_cached_item.py (BASE 9cbd034)
+before del: 6.0
+after del, cached R.get() still used: 8.0
+################ B1_relative_ref_values_change.py (BASE 9cbd034)
+via_ref        Path[1].Trial[0]: 1                                         Path[1].Trial: 10
+via_input      Path[1].Trial[0]: 5                                         Path[1].Trial: 7
+via_cells_ref  Path[1].Trial[0]: 1                                         Path[1].Trial: 10
+via_other      Path[1].Trial[0]: 3                                         Path[1].Trial: 3
+neighbour      Path[1].Trial[0]: 20                                        Path[1].Trial: 20
+sibling_trial  Path[1].Trial[0]: 1                                         Path[1].Trial: raises FormulaError
+################ B2_base_override_takes_wrong_binding.py (BASE 9cbd034)
+Path[1].Alt.who()       = Other 1
+Path[1].Trial[0].who() raises FormulaError NameError: name 'k' is not defined
+export raises ValueError Cannot export Space formula for Model1.Path.Trial: return None or a dict whose 'refs' maps statically named References
+################ B3_preexisting_prefix_name_collision.py (BASE 9cbd034)
+via_other Path[1].Trial 101
+via_other Path[1].Trial[0] raises FormulaError lambda: O.c()
+via_t2 Path[1].Trial 101
+via_t2 Path[1].Trial[0] raises FormulaError lambda: T2.c()
+################ C4_traceback_line_numbers.py (BASE 9cbd034)
+== Direct T1[0].v() [expect v line 4, w line 5]
+0: Model1.T1[0].v(), line 4
+1: Model1.T1[0].w(), line 5
+== T1.collect() [expect outputs 3, v 4, w 5]
+0: Model1.T1.collect(), line 3
+1: Model1.T1[0].collect_outputs(), line 4
+2: Model1.T1[0].v(), line 5
+3: Model1.T1[0].w()
+== Path.collect() nested [expect outputs 2, solve 3, inner outputs 3, v 4, w 5]
+0: Model1.Path.collect(), line 2
+1: Model1.Path[1].collect_outputs(), line 3
+2: Model1.Path[1].solve()
+################ C5_preexisting_stale_direct_child.py (BASE 9cbd034)
+before 2.0
+after edit V[1].Path[2].u() = 2.0  (fresh model gives 6.0)
+################ E1 on free-threaded 3.14t
+reread after del           live   OK 6.0  private_roots_left=0
+reread after del           export RAISES KeyError 1.0
+cells holds item           live   RAISES FormulaError Error raised during formula execution
+cells holds item           export RAISES KeyError 1.0
+bound method after del     live   RAISES FormulaError Error raised during formula execution
+bound method after del     export RAISES KeyError 1.0
+del item being calculated  live   RAISES FormulaError Error raised during formula execution
+del item being calculated  export OK 6.0  private_roots_left=0
+private runner as arg      live   OK 10.0  private_roots_left=0
+private runner as arg      export RAISES RuntimeError A cached external formula cannot take a temporary Collect ItemSpace argument
+direct nested on 4 workers locked=None rep 0: 566.3996800000001 (live 566.3996800000001) EQUAL
+direct nested on 4 workers locked=None rep 1: 566.3996800000001 (live 566.3996800000001) EQUAL
+direct nested on 4 workers locked=None rep 2: 566.3996800000002 (live 566.3996800000001) DIFF
+direct nested on 4 workers locked=None rep 3: 566.3996800000001 (live 566.3996800000001) EQUAL
+direct nested on 4 workers locked=None rep 4: 566.3996800000001 (live 566.3996800000001) EQUAL
+direct nested on 4 workers locked=['Path'] rep 0: 566.3996800000001 (live 566.3996800000001) EQUAL
+direct nested on 4 workers locked=['Path'] rep 1: 566.3996800000001 (live 566.3996800000001) EQUAL
+direct nested on 4 workers locked=['Path'] rep 2: 566.3996800000001 (live 566.3996800000001) EQUAL
+direct nested on 4 workers locked=['Path'] rep 3: 566.3996800000001 (live 566.3996800000001) EQUAL
+direct nested on 4 workers locked=['Path'] rep 4: 566.3996800000001 (live 566.3996800000001) EQUAL

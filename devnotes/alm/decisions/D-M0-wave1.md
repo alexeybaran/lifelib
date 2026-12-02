@@ -472,3 +472,25 @@ decisions roughly halves a decision (plans equal to 1e-11, not bit-equal).
   pools exact pricing or pre-screening; allow warm-started plans that are equal to 1e-11 but
   not bit-equal; the rule's rebalancing turns over 11-15% a year pro rata — acceptable or
   priority order; the carry objective still uses the whole turnover allowance.
+
+### Child-item release and nested collect — independent review (2026-12-02): merge after fixes
+
+Prototype: `../experiments/p-child/` (9 commits, three separable parts). Review:
+`../reviews/REVIEW-p-child.txt`, reproducers `../reviews/p-child-repro/`. The reviewer re-ran
+the suites (base 1,841 passed, head 1,969; no common test changes status), the memory
+demonstrations (bit-equal to the first funding experiment; ~322-337 MB), and confirmed the
+overhead (+2-3% on collect-heavy microbenchmarks, nothing measurable elsewhere).
+
+| Part | Verdict | Main findings |
+|---|---|---|
+| A. Release of a child item from a temporary item's formula | merge after fixes | live side sound; **export regression reproduced by the orchestrator**: deleting a durable item now breaks a cached Cells that returned it; `del` with a default parameter raises in exports; a released item's Cells can still be called in live; released items linger until the outer item ends (~3 KB each) |
+| B. Relative Reference to the parent resolves to the item | merge after one fix; right meaning; no lifelib model or existing test changes | binding looked up by name can pick the wrong base |
+| C. Nested collect | merge after fixes into a development branch; not ready for upstream | **stale result reproduced by the orchestrator**: at three levels, editing the middle Space's formula leaves 5.0 where a fresh model gives 13.0; a temporary item's collect can leak into a durable cache in live; traceback line numbers shift per level |
+
+Fixes are assigned. Open questions for the owner from the review: (1) should editing a Space
+formula clear the durable items built from it (the root cause behind the stale result), at
+the cost that existing models lose stale durable children, or keep per-feature checks;
+(2) may exports keep accepting `del` of a durable item, which live refuses; (3) is the
+parent-reference fix wanted before nested collect; (4) parallel collect adds results in
+completion order, so sums can differ in the last bit between runs — acceptable for
+reporting, or should results be added in coordinate order.

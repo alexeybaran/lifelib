@@ -1,0 +1,311 @@
+REVIEW -- P-CHILD prototype (modelx branch alm/p-child, 9 commits on 9cbd034, head 189d731)
+=====================================================================================
+Reviewer: independent review (did not write the change). Date: 2026-12-02.
+Reproducers: reviews/p-child-repro/ (run_all.sh; its output is run_all.out.txt).
+Probes and raw runs: /home/user/alm_build/p-child-review/ (probes/, xl/out/, bench.jsonl, *.xml).
+Nothing in the worktree was modified; nothing was committed.
+
+
+VERDICTS
+--------
+Part A (release; commits 1-4)        MERGE AFTER FIXES. The live rule is sound in what it
+    can delete and when; the defects are at the edges: a released Cells can still be called
+    and then enters the durable graph (F4), released items stay reachable until the outer item
+    ends (F6), and the export half goes further than live -- it releases DURABLE Direct items
+    too, which breaks exported models that hold them (F3, a regression against base export and
+    against live), and its __delitem__ does not bind default parameters (F7). Must fix F3, F4,
+    F7 before merging; F6 before relying on it for long trial loops.
+Part B (relative Reference; commit 5) MERGE AFTER ONE FIX, no flag. The new meaning is the right
+    one (base live was inconsistent with itself -- Path[k].Trial vs Path[k].Trial[b] -- and with
+    the export), and no lifelib model or modelx test changes. But the lookup is by NAME in the
+    copied Space, so an item whose Space formula returns {'base': Alt} silently takes Trial's
+    binding for Alt's Reference (F2, wrong value where base raised). Fix F2, and add the
+    behaviour change to the release notes (they currently say nothing about part B).
+Part C (nested collect; commits 6-9)  MERGE AFTER FIXES into a development branch; not ready to
+    propose upstream. Two levels hold up under an independent matrix (no stale result found).
+    At three levels a Space-formula edit of the MIDDLE Space leaves a durable
+    V[1].Path[2].Trial.collect(b) silently stale (F1; the N7 guard checks only the bound Space's
+    own formula). A private BoundCollectRunner's bound method escapes into a durable cache key in
+    live (F5; the export refuses it). Tracebacks of nested failures attribute line numbers to the
+    wrong formulas (F9, pre-existing shift amplified per level). Must fix F1 and F5; F9 should be
+    fixed before users see nested tracebacks.
+
+No behaviour change for existing models other than those listed: confirmed test by test
+(base 1,841 passed / 6 skipped; head 1,969 / 7; no common test changed status) and in the
+lifelib nested models. Memory demonstrations reproduce, answers bit-equal to X-SBA E1.
+
+
+FINDINGS, RANKED BY SEVERITY
+----------------------------
+F1  [MEDIUM, part C -- silent stale result] Three levels: editing the Space formula of the middle
+    Space leaves the durable inner result stale.
+    Scenario: V[d] / V.Path[k] (declares collect) / V.Path.Trial[b, j] (declares collect). Compute
+    V[1].Path[2].Trial.collect(1.0). Then V.Path.formula = new formula (per-item Reference pw 1 -> 3).
+    Expected: the fresh-model value 13.0, or the N7 ValueError. Actual: 5.0 (cached, never
+    cleared), while V[1].Path.collect() on the same Direct V[1] raises the N7 error.
+    Repro: p-child-repro/C1_three_levels_mid_space_formula_stale.py; the 3-level matrix
+    C2_three_level_invalidation_matrix.py (25 edits x 5 targets; .out.txt) shows this as the only
+    silent difference (also: V[1].Path[2].solve2() -- the Direct solver path -- is stale, but that
+    is the pre-existing staleness of Direct children, C5_preexisting_stale_direct_child.py).
+    Cause: invalidate_collect(V.Path) matches runner.bases / declaration idstrs ("V.Path.Trial")
+    and their MROs, not ancestors; BoundCollectRunner.check compares only space.formula with the
+    declaration's. The root cause (a Direct child of a Direct item keeps the old Space formula)
+    is pre-existing, but this branch adds a new cached result on top of it and DESIGN I3/N7 claim
+    the opposite.
+    Fix: in BoundCollectRunner.check walk space.parent up to the static root and raise N7 for any
+    DynamicSpace whose formula is not its _dynbase's (cheap; a few attribute reads per call); and
+    make invalidate_collect clear bound runners whose space has the edited Space as an ANCESTOR's
+    dynbase. Add the three-level matrix to the tests.
+
+F2  [MEDIUM, part B -- silent wrong value where base raised] The copied binding is looked up by
+    name, not by target.
+    Scenario: Path[k] with children Other and Alt (Alt.P = Path.Other, relative) and Trial
+    (Trial.P = Path) whose Space formula returns {'base': Alt}. In Path[1].Trial[0] (dynbase Alt)
+    the formula who() = P.who() should read Path[1].Other. Actual (head): P -> Path[1],
+    "Path 1". Base: NameError (static Path.Other). Export: refuses such Space formulas.
+    Repro: p-child-repro/B2_base_override_takes_wrong_binding.py.
+    Fix: resolve a relative Reference outside the item's tree against the enclosing ItemSpace
+    chain by its TARGET (walk counterpart.rootspace / the parent chain; if the target idstr lies
+    in an enclosing item's dynbase tree, map it into that item), instead of
+    counterpart._dynbase_refs.get(name). This also makes the result independent of the copied
+    Space's own Reference names.
+
+F3  [MEDIUM, part A export -- regression] Every exported __delitem__ of a model that declares
+    collect now RELEASES the item, durable Direct items included.
+    Scenario: R.get = lambda: Path[2] (cached). Driver: e.R.get().Trial[3.0].v(); del e.Path[2];
+    e.R.get().Trial[4.0].v(). Base export: 8.0. Live: 8.0 (the graph clears R.get). Head export:
+    AttributeError "'NoneType' object has no attribute '_mx_is_in'".
+    Repro: p-child-repro/A5_export_driver_del_breaks_cached_item.py (HEAD and BASE).
+    The same change makes an export formula able to release a durable item that live refuses
+    to delete (TypeError), and to release the item that is being calculated (F8).
+    Fix: release only items of a private tree -- e.g. `if _mx_sys._PRIVATE_ROOTS and
+    _mx_sys._is_private(self): release(...) else: del ...` -- and keep plain `del` for durable
+    Spaces. That keeps the measured benefit (private trials are freed by reference counting)
+    and the export's agreement with live for durable items.
+
+F4  [MEDIUM-LOW, part A -- invariant I1 broken, leak] A Cells of a released item stays callable
+    and is then treated as a DURABLE Cells.
+    Scenario: in Path[k] (private): f = Trial[1.0].const; f(); del Trial[1.0]; f(). The second
+    call evaluates the released CellsImpl: owner_of() no longer finds it (its parent was popped
+    from frame.spaces), so CallStack.pop adds (Path[k].Trial[1.0].const, ()) to the durable trace
+    graph with an edge to the Path.collect node, and stores the value in it. After collect the
+    trace graph holds two nodes of released private Cells (with data); _check_sanity() passes.
+    Formulas that read any name raise NameError instead (cleared namespace), so the value is not
+    wrong; the invariant and the memory are.
+    Repro: p-child-repro/A1_released_cells_enter_durable_graph.py.
+    Fix: mark released impls (a flag set in _release_collect_space, or a frame_of() that is not
+    None while owner_of() is None) and raise RuntimeError("... was released") in eval_node and
+    add_reference for them. Extend assert_no_private_state to use frame_of (it does) after a
+    test that calls a held bound method after del.
+
+F5  [MEDIUM-LOW, part C -- escape, live/export divergence] Trial.collect of a private item can
+    be passed to a durable cached Cells.
+    Scenario: in private Path[k]: R.g(Trial.collect) with R.g = lambda fn: 1.0. Live: accepted;
+    R.g's durable cache keys hold <bound method invoke of BoundCollectRunner> of released private
+    Spaces (2 private runners alive after collect). Export: RuntimeError "cannot take a temporary
+    Collect ItemSpace argument" (check_private_args unwraps MethodType).
+    Repro: p-child-repro/C3_private_runner_as_cached_argument.py (third part).
+    Cause: _CollectFrame.owns_cache_key unwraps bound methods only when __self__ is a CellsImpl.
+    Fix: unwrap any MethodType and test owner_of(__self__) (a BoundCollectRunner's parent is its
+    space, so owner_of already works on it). If R.g CALLS fn, live raises at the boundary, so no
+    stale value was found -- only retention and divergence.
+
+F6  [LOW-MEDIUM, part A -- release is incomplete] Released items stay alive until the outer
+    item ends.
+    Scenario: one Path item runs 200 trials, each `Trial[b].resid(); del Trial[b]`. All 200
+    released ItemSpaceImpls (and their CellsImpls) are still alive at the end of the loop
+    (frame._visited holds every evaluated CellsImpl, which holds its parent). Values are freed
+    (data.clear()), so the X-SBA rows are unaffected, but ~3.2 KB per released trial remain with
+    20 Cells (10 bytes with _visited pruned) -- linear in trials x Cells per outer item, so a
+    long solve or a cohort loop inside one item grows without bound.
+    Repro: p-child-repro/A2_released_items_retained_until_item_ends.py, A2b_bytes_retained_*.py.
+    Fix: in _CollectFrame.release_item drop the tree's members (cells whose parent is in the
+    released tree) from _visited, or key _visited by id with a weak reference.
+
+F7  [LOW-MEDIUM, part A export -- the portable spelling is not portable] `del Trial[b]` for a
+    Space formula with a default parameter (lambda b, scen=0) works in live (the key is bound
+    with defaults: (1.0, 0)) and raises KeyError 1.0 in the export (delitem_asis deletes the raw
+    subscript; __getitem__ binds defaults through __call__). DESIGN 1.1 gives "one model source
+    runs in all three runtimes" as the reason for the spelling.
+    Repro: p-child-repro/A3_export_del_with_default_parameter.py (also visible in E1 on 3.14t).
+    Fix: generate __delitem__ that normalises the key exactly as __call__ does (bind defaults,
+    single-parameter unwrap), and test it with a default parameter.
+
+F8  [LOW, part A -- live/export divergence] The export lets a formula use a released item and
+    delete the item being calculated; live raises.
+    Scenario (export, no defaults): a cached private Cells returning Trial[1.0, 0], re-used after
+    del -> export 6.0, live AttributeError; a bound method kept across del -> export 3.0, live
+    NameError; Trial[2.0, 0].selfdel() deleting its own item -> export completes, live
+    RuntimeError "cannot be deleted while it is being calculated".
+    Repro: p-child-repro/A4_export_use_after_release_vs_live.py.
+    The values happened to be right here (the released object's own caches and non-owned
+    References survive release); with an owned Reference or a child Space they become
+    AttributeErrors on None. Document it as undefined behaviour, or have release_collect_item
+    leave a tombstone that raises on attribute access in debug builds.
+
+F9  [LOW, part C amplifies a pre-existing defect -- misleading diagnostics] Formula traceback
+    line numbers shift by one formula per collect level.
+    Base already shifts by one in a plain collect (T1.collect() reports collect_outputs' line,
+    collect_outputs reports v's, v reports w's, w none). Nested: Path[1].collect_outputs shows
+    solve's line, Trial.collect shows v's line 4, the inner collect_outputs shows w's line 5, and
+    v and w show none. A user reading "Trial[1.0, 0].collect_outputs(), line 5" is sent to the
+    wrong line. (P-SCOPE checklist item "lost traceback lines".)
+    Repro: p-child-repro/C4_traceback_line_numbers.py (HEAD and BASE).
+    Cause: ErrorStack pairs every on_eval_formula frame with the next user frame; the collect
+    runner's on_eval_formula has none. Fix: skip collect.py frames (append the node with line 0
+    without consuming a user frame), or match frames to nodes by code object.
+
+F10 [LOW, pre-existing, copied by part B] Prefix test without a separator.
+    _is_outside_root (new) and wrap_impl (old) test root == impl[:len(root)], so a sibling
+    "Path.Trial2" counts as inside "Path.Trial"; wrap_impl then maps it to get_impl_from_name('')
+    -> None and the WHOLE item namespace fails ("'NoneType' object has no attribute
+    'interface'"), even for unrelated names. Same on base. Repro: B3_preexisting_prefix_*.py.
+    Fix: impl == root or impl.startswith(root + '.') in both places.
+
+F11 [INFO] Further observations, no defect:
+    * Part B does change values silently where the static Space was readable: P.rate() reading a
+      per-item Reference 1 -> 10, an input on the Direct item 5 -> 7, a Reference to a Cells of
+      Path 1 -> 10, P.Trial[b+1] (static Path.Trial vs Path[1].Trial) (B1_relative_ref_values_
+      change.py). Each new value equals what Path[1].Trial (the DynamicSpace) and the export give.
+    * Re-reading after del is a new object: _space._name changes ('__Space1' -> '__Space2'),
+      identity and id() differ; formulas with random or identity-ordered iteration differ.
+      Deterministic formulas recompute bit-identically (all 24 rerun X-SBA rows, 46 author rows).
+    * Export workers: a Direct Path[2].Trial.collect(1.0) on the main thread with 4 workers on
+      3.14t gives the live value in 5/5 runs with locked_spaces=['Path'] and in 4/5 without
+      (the 5th differs in the last bit: the parallel Accumulator adds in completion order -- a
+      pre-existing property of parallel collect, so DESIGN I5 "bit for bit" holds for serial runs
+      only).
+    * Deleting a Direct nested item that supplied an input clears both Path.collect() and the
+      durable Path[2].Trial.collect(); renaming the child Space then editing it is handled.
+
+
+ANSWERS TO THE QUESTIONS
+------------------------
+Q1 Part A soundness.
+  (a) Outside the temporary item: no. del_private_item requires the Space to be in the owning
+      frame's spaces and that frame to be the current frame or enclose it; durable Spaces
+      (static, Direct, `_space._parent`) raise TypeError. From an inner nested item one may
+      delete an item of an ENCLOSING private item -- still inside the temporary tree; correct.
+  (b) Durable item: not in live (TypeError; boundary check refuses it from a durable cached
+      formula). In the export: yes -- any __delitem__ releases (F3, F8).
+  (c) Dangling references: a Cells value holding the item -> AttributeError "'resid' not found";
+      a dynamic Reference (Other[b] with refs {'T': P.Trial[b]}) -> AttributeError; a closure
+      defined in the released item -> NameError; a held bound Cells -> evaluates the released
+      Cells as durable (F4). No silent wrong value found in live. Export: silently keeps
+      working on the released object in the cases tried (F8).
+  (d) Mid-evaluation: the call-stack walk catches recursion, re-entrancy and a callback deleting
+      its own trial (RuntimeError) in live; the Space-formula node of an item being built is
+      handled (the key is not yet in param_spaces -> KeyError). The export has no check (F8).
+  (e) Bit-identical re-read: yes for deterministic formulas; not for formulas reading names,
+      identity, randomness (F11). Export: same values.
+  Compiled: modelx-cython's _releasing_delitem no longer matches the exported body (it expects
+      `del self._mx_itemspaces[item]`), so compiled __delitem__ keeps the Python
+      _mx_sys.release_collect_item call (checked in the author's build). The compiled hook's item
+      reuse applies only to Spaces without child Spaces, so `del Child[key]` never reaches a
+      reused root; _PRIVATE_ROOTS stores ids only (no refcount effect on the reuse test). No
+      double free or read of a cleared item found. Re-ran compiled L2+del and L5 (Brent, 67
+      trials) from the author's existing builds: 322 / 321 MB, x bit-equal. Not rebuilt.
+
+Q2 Part B risk. Every behaviour that changes: a relative Reference to an object inside the
+  parent item's tree but outside the item's own tree, read in Path[k].Child[...] where the static
+  object was readable (F11). modelx tests: only the new test file exercises it. lifelib: the three
+  models with a parameterised child of a parameterised parent (nestedlife, ifrs17sim
+  OuterProj/InnerProj[/PV], solvency2 SCR_life/Projection) give identical Reference bindings
+  and values on base and head (B4_lifelib_nested_refs_dump.py); modelx/tests/lifelib and
+  export/test_lifelib: 18 passed, 1 failed on BOTH (test_compare_statements_agains_asttokens,
+  unrelated). Recommendation: merge (no flag) after F2 and F10, with a "Behaviour change" entry
+  in relnotes_v0_34_0 naming the old static meaning.
+
+Q3 Part C soundness. Independent matrix: 25 edits x 5 targets at three levels (V.collect with
+  private V[d].Path.collect and Trial.collect inside, a durable Cells depending on it, durable
+  V[1].Path[2].Trial.collect, durable V[1].Path.collect, and a brentq solver over
+  Trial.collect(b)): child/inherited/grandchild Cells formulas, child/middle/outer Space
+  formulas, both outputs formulas, both domains, durable Cells formula and input, another
+  ItemSpace's Cells and Space formula, other Reference, global, a Reference replaced by another
+  Space, middle/outer Cells, redeclaration, new / changed / cleared input on a Direct nested
+  item. Result: everything matches a fresh model except F1 (and the N7 raise). The N7 case
+  reproduces (ValueError until `del Path[2]`); I judge raising acceptable only if it covers the
+  whole ancestor chain (F1) -- today Path[2].Trial[b] read directly stays silently stale while
+  collect raises. Same arguments from two outer items: separate runners per DynamicSpace;
+  individual results differ per outer item in the matrix. Empty domain raises (author's test).
+  Escape: F5 (live). Export workers / locked_spaces: F11; new tests pass on 3.14t (125).
+  Compiled today: nested collect runs in the Python loop of collect_from_space around compiled
+  items (hook skipped when _mx_roots) -- verified by output and the author's builds.
+  Hook version 2 must guarantee, beyond the author's H1-H4: (H5) any item reuse resets
+  _mx_collect_cache of every Space in the reused tree, or inner results of one coordinate are
+  returned for the next (the stale-result class; impossible today only because reuse is limited
+  to Spaces without children); (H6) the compiled release of a `del`-ed item clears the same
+  things as release_collect_item (aliases, caches) or the compiler recognises the new export
+  __delitem__; (H7) a deterministic accumulation order when inner pools exist, or a documented
+  tolerance; (H8) the hook registers or checks private roots (H3) also for compiled cached Cells,
+  whose generated guard the compiler currently drops.
+
+Q4 Existing models. Full core/export/serialize suites on 9cbd034 (git archive) and head, same venv
+  (CPython 3.13): base 1,841 passed / 6 skipped, head 1,969 / 7; per-test comparison of the JUnit
+  files: no common test changes status; 133 new test ids (130 pass, 3 skip). Snapshots d15cdde
+  (A) and a695d49 (A+B) pass the collect/item tests (234 / 238 passed). Micro-benchmarks
+  (quiet-run, core 1, 3 processes each, load 0.8-1.6 on 4 cores; noise about +-4%):
+  head/base by median -- first-time Cells calls +5.5% (min +1.2%; noise, unchanged path), cache
+  hits -0.8%, Direct ItemSpace creation with a child -1.6%, collect with child items +0.0%,
+  plain collect +0.1% / +2.0% (two workloads), collect_hits +1.9%. Consistent with the author's
+  +3% on collect-heavy loops; nothing measurable outside collect.
+
+Q5 Demonstrations (my rerun; HEAD worktree; xl/out/table.txt): peak RSS MB, Brent / bisection:
+  L2 kept live 420 / 862, export 422 / 842; L2 + del live 337 / 338, export 320 / 306;
+  L5 nested live 335 / 342, export 350 / 325; no gc per trial: L2+del live 337 / 322, export
+  327 / 322; L5 live 335 / 342, export 319 / 325. Base 9cbd034 export L2+del without gc: 958 /
+  1,142 (author 933 / 1,136); with gc per trial 321 / 322. So the claim holds: the unmodified
+  export needed the collector, and the fix removes the need. All 24 rows: x bit-equal and nfev
+  equal to X-SBA E1. Not rerun: 40-trial sweep rows, three-level V3/V5 rows, X-PREM.
+
+Q6 Design.
+  Spelling: `del Child[key]` is acceptable -- it is the one form all three runtimes parse, it
+  names one item, and live refuses it where it would need graph work. Its cost is that `del`
+  means "delete and invalidate" on durable Spaces in live but "release" in exports (F3); keep
+  the export's release limited to private trees and the meaning is the same everywhere. An
+  explicit method (Child.release(key)) would be clearer but adds API to interfaces and
+  namespaces and still needs the same checks; automatic release-on-last-read needs a last-reader
+  analysis and is not safer than nested collect, which already scopes inner results.
+  DESIGN vs code: I1 ("no durable cache ... refers to a private object") is contradicted by F4
+  and F5; I3/N7 do not hold at three levels (F1); relnotes omit part B; "Direct
+  Path[k].Trial.collect on workers ... not tested" -- tested here, works; section 1.2 "packages
+  without collect are generated byte for byte as before" -- consistent with the code
+  (private_guard and the delitem change are gated on collect_spaces); the demonstrations were run
+  on frozen copies (65a4bfa, a5884dc/frozen-head without commit 9), not on 189d731 -- my rerun on
+  189d731 agrees.
+  Before proposing upstream I would require: F1-F7 fixed with tests; the three-level matrix and a
+  held-reference test in the suite; a decision on Direct-child staleness (the root cause of N7
+  and F1) rather than per-feature guards; hook version 2 specified (H1-H8) or nested collect
+  documented as Python-loop-only in compiled models; tracebacks fixed (F9); pickling of models
+  holding durable bound results tested.
+
+
+WHAT I RAN
+----------
+  * git diff 9cbd034..HEAD read in full (core, export, docs, tests).
+  * Suites: core + export + serialize, base (git archive 9cbd034, PYTHONPATH) and head, JUnit
+    compared per test (base.xml / head.xml in p-child-review/). modelx/tests/lifelib +
+    export/test_lifelib on both. Collect tests on snapshots d15cdde and a695d49. New tests on
+    free-threaded 3.14t (venv-ft).
+  * Probes / reproducers listed above (HEAD; base where meaningful), on 3.13 and 3.14t.
+  * Memory rows rerun from a copy of xlevels/ into my own build dirs (24 rows) + 2 compiled rows
+    from the author's existing compiled builds.
+  * Micro-benchmarks bench_rev.py + the author's r08 / r08b under quiet-run (bench.jsonl).
+
+NOT RUN
+  * A compiled build from scratch, compiled workers, the 40-trial sweep and V3/V5 three-level
+    memory rows, X-PREM, demo (c).
+  * Pickle / write_model round trip of a model holding durable bound results.
+  * Edits made from inside formulas; Space doc / set_property edits.
+
+
+OPEN QUESTIONS FOR THE OWNER
+----------------------------
+  1. Should a Space-formula edit clear the Direct items whose trees contain the Space (fixing the
+     root of N7 and F1 for all features), accepting that existing models lose stale Direct
+     children? Or keep per-feature raise guards (then extend them to ancestors)?
+  2. In exports, should `del` of a durable item stay a plain dict delete (F3 fix) -- i.e. is the
+     export allowed to differ from live by accepting `del` in Direct items, as today?
+  3. Is part B wanted before nested collect, given that with F2 fixed it is a pure consistency fix?
+  4. Is "parallel collect sums may differ in the last bit between runs" acceptable for ALM
+     reporting, or should the parallel Accumulator add in coordinate order?
