@@ -157,7 +157,10 @@ of B: 0.57 M instructions a projection (1.41x against 1.165x).
 - Runtime fallback: none. Checked by wrapping every pandas indexing entry (`.loc`, `.at`, `.iloc`, `DataFrame[]`,
   `Series[]`, `Index.asof`, `get_loc`, `in` on Index and MultiIndex) after a warm pass and running the loop again:
   E 0 calls, I 0, option A 0. Positive control: the build with his full sample makes 112,937 pandas calls in 14
-  projections.
+  projections. The counter cannot see pandas functions the compiler's runtime binds at
+  import (it selects a sub-table with a captured `DataFrame.xs`), so the measured region was also checked for
+  interpreter work: E, I and option A spend 686 instructions a projection in the interpreter, the harness loop itself;
+  `c^` unchanged spends 19.8 k.
 
 ## Compiler's report for arm 1 (E; I identical but for the constants)
 
