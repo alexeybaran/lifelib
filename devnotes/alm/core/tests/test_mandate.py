@@ -210,6 +210,23 @@ def test_rule_buy_names_and_rest_tenor():
         one.buy_units @ inp.cand.v[one.buy_rows], rel=1e-6)
 
 
+def test_lp_buy_names_and_cash_drag():
+    """Question 1: ``buy_names`` binds the LP too (no purchase above 1 / buy_names of the
+    decision's purchases), and ``cash_drag`` makes it reinvest cash nothing else rewards
+    buying with (no carry in the objective)."""
+    inp = inputs(C=1, cash=np.array([3.0e5]))
+    md = mandate(kr_tol_rel=1.0e6, allow_derivatives=False, carry_weight=0.0, turnover_max=1.0)
+    idle = lp_decide(md, inp)
+    drag = lp_decide(replace(md, params=replace(md.params, cash_drag=0.005)), inp)
+    spread = lp_decide(replace(md, params=replace(md.params, cash_drag=0.005, buy_names=8)), inp)
+    val = lambda p: p.buy_units * inp.cand.v[p.buy_rows]
+    liq = lambda p: p.diagnostics['liquidity_after'] - p.diagnostics['floor']
+    assert liq(drag) < 0.1 * liq(idle) and val(drag).sum() > val(idle).sum() + 2.0e5
+    assert len(drag.buy_rows) < 8 <= len(spread.buy_rows)
+    assert val(spread).max() <= val(spread).sum() / 8 * (1 + 1e-9)
+    assert val(spread).sum() == pytest.approx(val(drag).sum(), rel=1e-6)
+
+
 def test_presolve_retry_then_relaxation():
     """Addition: when HiGHS ends undecided ('Unknown') the LP is re-solved with presolve; a
     model still infeasible is explained by elastic relaxation (rows named)."""

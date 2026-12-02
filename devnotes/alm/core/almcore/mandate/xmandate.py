@@ -380,10 +380,21 @@ def r_notional(m, D, p, V):
                      relax=p.relax_weight('notional'))
 
 
+def r_names(m, D, p, V):
+    """CORE-1: ``buy_names`` (the rule's diversification setting) for the LP too -- no
+    purchase may exceed 1 / buy_names of the decision's purchases (so they spread over at
+    least ``buy_names`` candidates)."""
+    if p.buy_names <= 1 or not D.cand.n:
+        return
+    tot = (A.absinv * V.buy).sum()
+    m.subject_to('names', A.absinv * V.buy - tot.expand(D.cand, key='ccy', weight=1.0 / p.buy_names)
+                 <= 0.0, relax=p.relax_weight('names'))
+
+
 STANDARD_RULES = (('cash', r_cash), ('key rates', r_keyrates), ('ladder', r_ladder),
                   ('cash floor', r_cash_floor), ('limits', r_limits),
                   ('fx exposure', r_fx_exposure), ('turnover', r_turnover),
-                  ('notional', r_notional))
+                  ('notional', r_notional), ('names', r_names))
 
 
 def standard_objective(m, D, p, V):

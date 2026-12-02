@@ -110,7 +110,7 @@ funding_sale(q, enc, books, vals, need, cost, 'priority'|'pro_rata', haircuts) -
 Position(books=((cid, book|'supplier'), ...), units, cash=((ccy, amt),), collateral=((ns, amt),),
          encumbered=(...))
 Scaled(ratio=1.05, amount=0.0, cash=0.0); FromRun(s, r, t)
-MergePolicy(at_decisions=False, threshold=0); StrategySpec(kind='rule'|'mandate'|'none', params)
+MergePolicy(at_decisions=False, threshold=0); StrategySpec(kind='rule'|'mandate'|'none'|registered, params)
 RunSpec(v0, opening, strategy, horizon, decision_every=12, valuation='all'|'selective',
         report_months, merge, haircuts=None, label)
 TradePlan(as_of, status, method, buy_rows, buy_units, ..., sell_cohort, sell_row, sell_units,
@@ -122,67 +122,113 @@ projection none): a share of the scheduled receipts of the matched packages' cas
 received; a share of the value of cash legs sold is not received. The largest matching rule
 applies; `max_months_held` makes a rule depend on the time since purchase (`pk_origin`).
 
-## 4. The strategy interface (one call, two implementations)
+## 4. The strategy interface (one call; the mandate layer behind it)
 
 ```python
 from almcore.portfoliolib import strategy as pfs, decision as dec
-s = pfs.make(StrategySpec('rule' | 'mandate' | 'none', params), defaults)
-plan = s.decide(inputs: dec.DecisionInputs) -> TradePlan          # at a decision
+s = pfs.make(StrategySpec('rule' | 'mandate' | 'none' | <registered>, params), defaults, registry)
+plan = s.decide(inputs: dec.DecisionInputs, trial=0, k=0) -> TradePlan   # at a decision
 plan = s.fund(q, enc, books, vals, need, haircuts, as_of, C, rep) -> TradePlan   # other months
 ```
 
-`DecisionInputs(as_of, held, cand, cash[C], fx[C], liab_value_ccy[C], liab_kr[C*J],
-liab_lad[C, B], floor, buffer, buffer_mode, stresses, currencies, keys, settings)`. `held` and
-`cand` are unit tables (`dec.unit_table(att, uv, ctx, Settings, ...)`, stacked with
-`dec.stack`): `cohort, row, q, free, ccy, issuer, rating, sector, kind, deriv, netting, last,
-tenor, v, vcash, vccy[n, C], kr / krd [n, C*J], lad [n, C, B], carry, vd, notional, cost, live,
-dvd [n, S] (derivative value change under each named stress, by revaluation), haircut,
-eligible, lot, min`.
+**Decision inputs.** `DecisionInputs(as_of, held, cand, cash[C], fx[C], liab_value_ccy[C],
+liab_kr[C*J], liab_lad[C, B], floor, buffer, buffer_mode, stresses, currencies, keys,
+settings, reporting)`. `held` and `cand` are unit tables (`dec.unit_table(att, uv, ctx,
+Settings, ...)`, stacked with `dec.stack`): `cohort, row, origin_cohort, origin_row, q, free,
+ccy, issuer, rating, sector, kind, deriv, netting, last, tenor, v, vcash, vccy[n, C], kr / krd
+[n, C*J], lad [n, C, B], carry, vd, notional, cost, live, dvd [n, S]` (derivative value change
+under each named stress, by revaluation)`, haircut, eligible, lot, min`. Attribute codes come
+from `Settings.codes` (`Codes`: ratings, sectors, fixed issuers -- the model's
+`Universe.codes`; the core assumes no issuer names). `reporting` is the reporting currency's
+index (fx = 1); nothing assumes it is 0 or that there are two currencies.
 
-* `RuleStrategy` → `almcore.mandate.rule_decide(mandate, inputs, sale_mode, rebalance)`:
-  rebalancing sales to limits and key-rate bands; shortfall sales by fixed priority or pro rata;
-  purchases by key-rate ladder (spread over `buy_names` names; remainder window `rest_tenor`);
-  FX hedge of foreign assets with the forward; par-swap overlay within the margin room.
-* `MandateStrategy` → `almcore.mandate.lp_decide(mandate, inputs, pricing)`: LP on units of
-  tradable units, **grouped (pro rata) sells by default, `sell_granularity='unit'` per unit**.
-* **Which decisions use the optimiser** (owner, 2026-12-02) is a policy of the strategy:
-  `optimiser_at` = 'every' (kind 'mandate'), 'never' (kind 'rule') or 'first' (the optimiser at
-  the first decision of a run, the rule after it; kind 'select' or any kind with the parameter).
-  `Strategy.decide_any(inputs, first)` is the call the model makes (`Decision.plan`, with
-  `Run.first_decision(dm)`); both implementations return the same `TradePlan`.
-  **Reproducibility** of the optimiser: `reproducibility` = 'fast' (column pricing; plans equal
-  to ~1e-8; default) or 'exact' (a cold full LP: bit-equal on any rerun). Decisions are
-  stateless, so no basis is carried from one decision to the next (warm start across decisions
-  is the mandate layer's option, `xmandate.decide(..., warm=)`, not used by the core yet).
-* The **mandate layer boundary**: the core calls only `lp_decide` and `rule_decide`, both
-  `(mandate, DecisionInputs) -> TradePlan`. `almcore.mandate` (X-OPT2's algebra layer, LP,
-  round-and-repair, rule) can be replaced by any library implementing those two on the same
-  inputs; `dec.to_mandate_objects(inputs)` is the only adapter into the layer's own shapes.
-* Eligibility (`eligible` = ((attribute, allowed names), ...)) masks candidates for both
-  implementations; limits are `mandate.Limit` rows (keys and exemptions may be names) read by
-  both (the LP as constraints, the rule as rebalancing caps and purchase headroom).
-* Determinism: the held units of a decision are in the order of their stable origin ids
-  (`stack(..., canonical=True)`), issuer codes are assigned in sorted-name order and the
-  candidates' tie-break hashes names, so a plan does not depend on how cohorts are blocked
-  (merging) or on the order in which books were met. The LP retries with presolve when HiGHS
-  leaves the status undecided and explains an infeasible mandate by elastic relaxation, naming
-  the rows it relaxed (`plan.diagnostics['relaxation']`).
+**The floor contract** (finding 6). `cash` is cash by currency **after the month's margin call
+on the held positions** (the model supplies it). `floor` is the minimum liquidity after the
+plan (every currency's cash at `fx`, reporting), **excluding** the margin buffer; the model's
+is `min_cash + cash_floor_ratio x liability value` (`Decision.floor()`). The buffer comes on
+top: with named-stress columns (`stresses`, `dvd`) it is endogenous -- the stressed margin of
+the **post-plan** positions, net or gross by netting set (`buffer_mode`); without them it is
+the fixed `buffer` (the model's `Run.buffer`, e.g. the linear estimate x multiplier). Both the
+rule and the LP leave liquidity >= floor + buffer when the free units allow it, selling as
+needed (the LP: rows `mincash`, `vm.s{k}` / `vm.g{k}`, `vm.fixed`; the rule: cash targets,
+repeated shortfall sales, then other currencies' cash instruments converted; its FX hedge and
+swap overlay are capped by the cash above the floor). When they cannot, they sell every free
+unit that raises cash (the rule: cash instruments of every currency; the LP: its least
+relaxation) and report the gap in `plan.diagnostics['floor_gap']` (with `liquidity_after`,
+`buffer_after`; `dec.liquidity_after(inputs, plan)` checks any plan). No strategy applies
+another cash floor: X-OPT's `min_cash_share`, `vm_buffer` and `vm_stress_bp` are no longer
+strategy parameters (the linear setting reaches the plan as the fixed buffer).
+
+**Implementations.** Kinds 'mandate' and 'rule' are one strategy over the mandate layer
+(`almcore.mandate.Decisions`, X-OPT4's `InnerLoop` on `DecisionInputs`); kind 'none' holds.
+
+* the **rule** (`rules.decide`): rebalancing sales to limits and key-rate bands; shortfall
+  sales by fixed priority or pro rata; purchases by key-rate ladder (spread over `buy_names`
+  names; remainder window `rest_tenor`); FX hedge of each foreign currency with the forward
+  selected by its legs (long / short that currency against the reporting currency); par-swap
+  overlay within the margin room;
+* the **optimiser** (`xmandate.Decider`): LP on units of tradable units, grouped (pro rata)
+  sells by default, `sell_granularity='unit'` per unit; `cash_drag` (strategy parameter, model
+  default 0.005) charges liquidity kept after the plan, so the LP reinvests above floor +
+  buffer instead of holding cash (W1, question 1); `buy_names` > 1 binds the LP as it does the
+  rule (no purchase above 1 / buy_names of the decision's purchases).
+
+**Selection policy** (owner, 2026-12-02; X-OPT4's interface). Parameter `use_optimiser`: a
+preset -- 'optimiser' (default of kind 'mandate'), 'rule' (default of kind 'rule'),
+'first_of_trial' -- or a predicate `(trial, k, as_of) -> bool` (importable, so that an export
+can pickle it). The model supplies `trial = Run.trial_id()` (`r`; in a Space made by
+`build.derive_run` its item key, e.g. `b` of `Trial[b]`, overridable there like `run_spec`) and
+`k = Run.decision_index(t)` (0 for the run's first decision); `Decision.plan` calls
+`R.strategy().decide(inputs(), trial=R.trial_id(), k=R.decision_index(dm))`. Parameter
+`reproducibility` is passed to the optimiser: 'fast' (default; the run's decisions update one
+model in place, warm from the previous basis and active columns: plans equal the cold ones to
+~1e-8 and repeat bit for bit for the same sequence) or 'exact' (every decision solved cold:
+bit-equal to the one-shot `lp_decide` on any rerun). One `Decisions` lives on the run's
+strategy object (`Run.strategy()`), so warm state never crosses runs or trials.
+
+**Registry** (finding 8). `make(spec, defaults, registry=None)` looks the kind up in
+`registry` (a `pfs.Registry`: the core's kinds plus a framework's, `{kind: class}`), default
+the core's `IMPLEMENTATIONS`, which is never changed. The model holds one registry
+(`build_model(strategies={...})` -> `Strategy.registry`, a Strategy-space Reference) and the
+runs make their strategy through it (it is their `pfs` Reference, so `Run.strategy()` is
+unchanged). Why not a module global: two models, or two frameworks, can register different
+kinds side by side; an exported model pickles its registry with it (classes by import path);
+nothing a framework does leaks into the core or into another model. Example:
+`frameworks/bermuda_sba.STRATEGIES` registers 'llsba' (the rule, sale mode from the LLSBA code).
+
+* The **mandate layer boundary**: the core calls `Decisions(mandate, use_optimiser,
+  reproducibility=, pricing=, sale_mode=, rebalance=).decide(inputs, trial=, k=)`, and the
+  one-shot `lp_decide` / `rule_decide`, all `DecisionInputs -> TradePlan`; a library
+  implementing these on the same inputs can replace `almcore.mandate` (X-OPT4's `almopt` with
+  CORE-1's additions: per-stress margin rows, the floor contract, the sale haircut, origin
+  ids, presolve retry, `buy_names` / `rest_tenor`, `cash_drag`). `dec.to_mandate_objects` is
+  the only adapter into the layer's shapes.
+* Eligibility (`eligible` = ((attribute, allowed names), ...)) masks candidates for both;
+  limits are `mandate.Limit` rows (keys and exemptions may be names, coded with the decision's
+  `Codes`) read by both (the LP as constraints, the rule as rebalancing caps and headroom).
+* Determinism: held units are in the order of their stable origin ids (`stack(...,
+  canonical=True)`) and identified by them in the LP (`Index(id=)`, the sells' tie-break);
+  issuer codes are assigned fixed issuers first, then sorted names; the candidates' tie-break
+  hashes names. A plan therefore does not depend on how cohorts are blocked (merging) or on
+  the order books were met. The LP retries with presolve when HiGHS leaves the status
+  undecided and explains an infeasible mandate by elastic relaxation, naming the rows
+  (`plan.diagnostics['relaxation']`).
 * Hedges: asset-level hedges are packages (bond + asset swap; EUR bond + cross-currency swap);
-  portfolio-level hedges are candidate par swaps (payer and receiver, key tenors, both
-  currencies); FX hedging with one-year forwards (buy and sell).
+  portfolio-level hedges are candidate par swaps (payer and receiver, key tenors, each
+  currency); FX hedging with one-year forwards (buy and sell).
 
 ## 5. The model (levels)
 
 | Level | Space | Key Cells / References |
 |---|---|---|
 | static | `Scenarios` | `g2_set`, `det_set`, `stress_set`, `set_info`, `source(s)`, `path(s)`, `fixings(s)`, `shock_index(label)`, `context_for(s, v, shock)`, `liab_curve`; Refs `shock_list` (risk columns then named stresses), `views`, `spread_view`, `liab_disc_role`, `liab_rate_role` |
-| static | `Universe` | Refs `opening_book`, `opening_weights`, `templates`, `csas`, `par_rates`, `flow_candidates`; Cell `template(t)` |
-| static | `Strategy`, `Runs`, `Compression` | `Strategy.defaults`; `Runs.specs` {r: RunSpec}, `Runs.state(s, r, t)`; compression (§7) |
+| static | `Universe` | Refs `opening_book`, `opening_weights`, `templates`, `csas`, `par_rates`, `flow_candidates`, `codes` (decision attribute codes, fixed issuers); Cell `template(t)` |
+| static | `Strategy`, `Runs`, `Compression` | `Strategy.defaults`, `Strategy.registry` (strategy kinds, §4); `Runs.specs` {r: RunSpec}, `Runs.state(s, r, t)`; compression (§7) |
 | per path | `Market[s, v, shock]` | `context()`, `price(m)` (liability discount role), `rate(tenor, fwd)` |
 | per path | `Liabilities[s]` | `payment(t)`, `value(v, shock)`, `sensitivity(v, j)`, `sensitivities(v)`, `expected_flows(v)`, `compression_error()` |
 | per path | `Supplier[s]` | `flowbook(i)`, `opening_rows()`, `candidates(dm)` |
 | per path | `Path[s]` | `ctx(t)`, `ctx_shock(t, j)`, `acc(t)`, `fxv(t)`, `risk_plan()`, `opening_book()`, `opening_R()`, `opening_val(t)`, `opening_dval(t)`, `opening_risk(t)`, `liab_payment(t)`, `liab_value(v)`, `liab_kr(v)`, `liab_ladder(v, edges)` |
-| per run | `Path[s].Run[r]` | input `run_spec()`; see §6 |
+| per run | `Path[s].Run[r]` | input `run_spec()`; `trial_id()`, `decision_index(t)` (the selection policy's `trial`, `k`); see §6 |
 | per decision | `Path[s].Run[r].Decision[dm]` | `pool()`, `pool_values()`, `pool_risk()`, `pool_dvd()`, `flow_pool()`, `held()`, `cands()`, `inputs()`, `plan()`, `new_cohort()`, `new_units()`, `buffer()`, `floor()`, `gap_pre()`, `gap_post()` |
 | across paths | `Path.collect()` | declared outputs (`agg_runs`, `agg_months`, `agg_closes`): per path, per run cash / shortfall / value by month, min cash, liability value; summed shortfall |
 
@@ -250,6 +296,7 @@ Generic mechanisms a framework plugs data into:
 | shocks (`Shock`, compounding attribute, `RiskPlan`), named combined stresses | built | `marketlib.shocks`, `universe.shock_list / stresses` |
 | haircuts on receipts and on sale proceeds (by attribute, by time since purchase) | built | `portfoliolib.haircuts`, `RunSpec.haircuts`, `Run.haircut_rates` |
 | eligibility and limit constraints for both strategies | built | strategy params `eligible`, `limits` |
+| a framework's own strategy kinds; selection policy predicates | built | `build_model(strategies=)` -> `Strategy.registry`; `use_optimiser` (§4) |
 | discount-curve role for liabilities | built (per build, not per call) | `liab_disc_role` |
 | book-value columns | reserved: `pk_cost` (price paid) carried on cohorts; no amortised-cost accounting | `LegBook.pk_cost` |
 | separate CSAs, thresholds, MTA, non-cash collateral | structure reserved (`CSA` fields, `CollateralUnits`, encumbered units); v1 is cash VM | `portfoliolib.csa` |
@@ -271,9 +318,12 @@ Generic mechanisms a framework plugs data into:
 
 ## 10. Where the code still assumes something specific
 
-* One reporting currency; monthly steps; flows bucketed by calendar month; cash variation
+* The model: one reporting currency (the strategies take its index and any number of
+  currencies); monthly steps; flows bucketed by calendar month; cash variation
   margin only (fully collateralised at the step); liabilities one-way coupled and in the
   reporting currency; market-value accounting (book value reserved).
-* The funding rule's floor between decisions is `min_cash` plus the held margin buffer; the
+* The floor at a decision is `min_cash` + `cash_floor_ratio` x liability value, plus the
+  buffer (§4); between decisions the funding rule's floor is `min_cash` plus the held margin
+  buffer (`cash_floor_ratio` applies at decisions only); the
   only liquidity test is "no negative cash" (`shortfall`).
 * Shocks a liability valuation can use are fixed at build time (`shock_list`).

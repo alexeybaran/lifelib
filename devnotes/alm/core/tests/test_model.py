@@ -295,6 +295,46 @@ def test_cash_floor_ratio_changes_the_plan(m, base, high):
         assert float((inp.cash + a.cash_delta) @ inp.fx) < inp.floor
 
 
+def _idle(inp, pl, ladder_buffer=0.10):
+    """Liquidity after the plan above what the mandate needs: floor + post-plan buffer, and
+    the cash the liquidity ladder still needs (1.1 x outflows less the receipts of the
+    post-plan positions within the bucket), reporting."""
+    from almcore.portfoliolib import decision as dec
+    chk = dec.liquidity_after(inp, pl)
+    hq, cq = dec.post_units(inp, pl)
+    lad = hq @ inp.held.lad[:, :, 0] + cq @ inp.cand.lad[:, :, 0]
+    ladder = float(np.maximum((1 + ladder_buffer) * inp.liab_lad[:, 0] - lad, 0.0) @ inp.fx)
+    return chk['liquidity'] - max(chk['required'], ladder)
+
+
+def test_lp_reinvests_idle_cash(m):
+    """Question 1: the mandate charges liquidity kept after the plan (``cash_drag``, default
+    0.005), so the LP reinvests what floor, buffer and ladder do not need even when nothing
+    else rewards buying (``carry_weight`` 0, where trading costs alone would leave the cash
+    idle): with the turnover limit out of the way the idle cash after the LP's plan is nil at
+    both decisions of the T = 36 run, and is not without the term.  In the run itself
+    (turnover 25% binding) the LP never leaves more idle cash than it found."""
+    from almcore.portfoliolib import StrategySpec, strategy as pfs
+    R = m.Path[0].Run[1]
+    assert R.strategy().params['cash_drag'] == 0.005
+    for t in (11, 23):
+        inp = R.Decision[t].inputs()
+        base = float(inp.held.q @ inp.held.v + inp.cash @ inp.fx)
+        idle = {}
+        for drag in (0.0, 0.005):
+            s = pfs.make(StrategySpec('mandate', (('cash_drag', drag), ('turnover_max', 10.0),
+                                                  ('carry_weight', 0.0))),
+                         m.Strategy.defaults)
+            idle[drag] = _idle(inp, s.decide(inp))
+        assert abs(idle[0.005]) <= 1e-6 * base
+        assert idle[0.0] > 0.02 * base
+        from types import SimpleNamespace
+        z, zi = np.zeros(0), np.zeros(0, np.int64)
+        nothing = SimpleNamespace(cash_delta=np.zeros(len(inp.fx)), sell_units=z, sell_dq=z,
+                                  sell_cohort=zi, sell_row=zi, buy_rows=zi, buy_units=z)
+        assert _idle(inp, R.plan(t)) <= _idle(inp, nothing) + 1e-6 * base
+
+
 def test_strategy_registered_by_a_framework(m):
     """Finding 8: a framework registers its own strategy kind with the model
     (``build_model(strategies=...)`` -> ``Strategy.registry``, the runs' ``pfs``) without
