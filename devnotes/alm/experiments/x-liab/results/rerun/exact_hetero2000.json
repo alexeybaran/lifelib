@@ -1,0 +1,28 @@
+{
+ "build": "/home/user/alm_build/x-liab/b313k2",
+ "book": "/home/user/alm_build/x-liab/books/hetero2000",
+ "s": 1,
+ "closes": [
+  -1,
+  11,
+  59,
+  119,
+  239,
+  359
+ ],
+ "policies": 100,
+ "shocks": 31,
+ "results": {
+  "restart=True": {
+   "values": 22800,
+   "not_bit_equal": 0,
+   "worst_rel": 0.0
+  },
+  "restart=False": {
+   "values": 22800,
+   "not_bit_equal": 0,
+   "worst_rel": 0.0
+  }
+ },
+ "seconds": 17.67740511894226
+}

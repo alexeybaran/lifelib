@@ -1,0 +1,5 @@
+DV01 total 1213.007886 (published 1213.007886)  CS01 total 1532.723324 (published 1532.723324)  761s
+restart=True: 924 values, 0 not bit-equal
+restart=False: 924 values, 0 not bit-equal
+first mismatches {}
+exit 0
