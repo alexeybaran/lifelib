@@ -101,6 +101,14 @@ m.Path.agg_runs, m.Path.agg_months, m.Path.agg_closes = (TB + 9,), (0, 6, 11), (
 m.Path.path_ids = (0,)
 m.Path.collect()
 m.Path[0].collect_outputs()           # (the collect's own items are released with it)
+# the product model's items are released by its collects: one direct item of each, so that
+# the coverage report lists the product Cells no core output calls
+i0 = m.Compression.sample_points[0]
+L0 = P0.Liabilities
+L0.Actual[i0].collect_outputs()
+L0.Valuation[11, i0, -1].collect_outputs()
+m.CalibActual[i0, 0].collect_outputs()
+m.CalibValuation[-1, i0, 0, -1].collect_outputs()
 cov = cmp.check_coverage(m)
 json.dump(cov, open('trace_coverage.json', 'w'), indent=1)
 if cov['core_unvisited']:
