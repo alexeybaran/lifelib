@@ -7,8 +7,8 @@ import numpy as np
 from .lp import label_of
 
 
-def _fmt(v):
-    return f'{v:+.6g}'
+def _fmt(v, digits=6):
+    return f'{v:+.{digits}g}'
 
 
 def _bounds(lo, hi):
@@ -84,26 +84,26 @@ def to_lp(m):
     cname = [_lpname(lp.col_name(j)) for j in range(lp.ncol)]
     cost = lp.cost + lp.tb
     out = ['\\ almopt model ' + m.name, 'Minimize', ' obj: ' + ' '.join(
-        f'{_fmt(cost[j])} {cname[j]}' for j in np.nonzero(cost)[0]) or ' obj: 0', 'Subject To']
+        f'{_fmt(cost[j], 17)} {cname[j]}' for j in np.nonzero(cost)[0]) or ' obj: 0', 'Subject To']
     A = _row_major(lp)
     for i in range(lp.nrow):
         cols, vals = A[i]
-        body = ' '.join(f'{_fmt(v)} {cname[c]}' for c, v in zip(cols, vals)) or '0 ' + cname[0]
+        body = ' '.join(f'{_fmt(v, 17)} {cname[c]}' for c, v in zip(cols, vals)) or '0 ' + cname[0]
         nm = _lpname(lp.row_name(i))
         lo, hi = lp.row_lo[i], lp.row_hi[i]
         if lo == hi:
-            out.append(f' {nm}: {body} = {hi:.12g}')
+            out.append(f' {nm}: {body} = {hi:.17g}')
         elif np.isneginf(lo):
-            out.append(f' {nm}: {body} <= {hi:.12g}')
+            out.append(f' {nm}: {body} <= {hi:.17g}')
         elif np.isposinf(hi):
-            out.append(f' {nm}: {body} >= {lo:.12g}')
+            out.append(f' {nm}: {body} >= {lo:.17g}')
         else:
-            out += [f' {nm}.lo: {body} >= {lo:.12g}', f' {nm}.hi: {body} <= {hi:.12g}']
+            out += [f' {nm}.lo: {body} >= {lo:.17g}', f' {nm}.hi: {body} <= {hi:.17g}']
     out.append('Bounds')
     for j in range(lp.ncol):
         lb, ub = lp.col_lb[j], lp.col_ub[j]
-        lbs = '-inf' if np.isneginf(lb) else f'{lb:.12g}'
-        ubs = '+inf' if np.isposinf(ub) else f'{ub:.12g}'
+        lbs = '-inf' if np.isneginf(lb) else f'{lb:.17g}'
+        ubs = '+inf' if np.isposinf(ub) else f'{ub:.17g}'
         out.append(f' {lbs} <= {cname[j]} <= {ubs}')
     out.append('End')
     return '\n'.join(out)

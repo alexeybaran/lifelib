@@ -126,12 +126,15 @@ def price_round(lp, blocks, masks, cost, y, tol):
 
 
 def column_generation(m, blocks, *, options=None, max_rounds=30, tol=1e-9, time_limit=60.0,
-                      basis=None, timings=None, warm=None):
+                      basis=None, timings=None, warm=None, carry=None):
     """Exact LP by pricing.  ``blocks``: {Block: dict(k0, score, always, add)}.
+    ``carry``: callable(masks) adding an earlier decision's active columns (by identity) and
+    returning callable(lp, cols) -> starting basis (Session).
     Returns (LP, HighsResult over all columns, info)."""
     T = timings if timings is not None else {}
     t0 = time.perf_counter()
     masks = start_masks(m, blocks, warm)
+    basis_fn = carry(masks) if carry is not None else None
     lp = compile_model(m, active=masks)
     T['compile'] = time.perf_counter() - t0
     t1 = time.perf_counter()
@@ -144,6 +147,8 @@ def column_generation(m, blocks, *, options=None, max_rounds=30, tol=1e-9, time_
         if lp.ncol != warm['ncol'] or lp.nrow != warm['nrow']:
             raise ValueError('warm start from a model of another shape')
         cols, basis = warm['cols'], warm['basis']
+    elif basis_fn is not None:
+        basis = basis_fn(lp, cols)
     r = highs_run(cost[cols], lp.col_lb[cols], lp.col_ub[cols], lp.row_lo, lp.row_hi,
                   select_cols(lp, cols), options=options, keep=True, time_limit=time_limit,
                   basis=basis)
@@ -171,7 +176,7 @@ def column_generation(m, blocks, *, options=None, max_rounds=30, tol=1e-9, time_
     T['solve'] = time.perf_counter() - t1
     return lp, out, dict(rounds=len(rounds), active=int(len(cols)), price_time=t_price,
                          detail=rounds, warm=dict(cols=cols, basis=h.getBasis(),
-                                                  ncol=lp.ncol, nrow=lp.nrow))
+                                                  ncol=lp.ncol, nrow=lp.nrow, lp=lp))
 
 
 def _expand(h, lp, cols, rounds):

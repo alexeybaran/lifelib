@@ -108,6 +108,22 @@ def term_triplets(t, R, act):
 
 # ============================================================================ assembly
 
+def column_major_order(rows, cols, nrow, ncol):
+    """Stable permutation sorting triplets by (column, row): two counting sorts (O(E), C)."""
+    E = len(rows)
+    try:
+        from scipy.sparse import _sparsetools as st
+    except ImportError:                                      # pragma: no cover
+        return np.argsort(cols * max(nrow, 1) + rows, kind='stable')
+    idx = np.arange(E, dtype=np.float64)
+    p1, j1, x1 = np.empty(nrow + 1, np.int64), np.empty(E, np.int64), np.empty(E)
+    st.coo_tocsr(nrow, ncol, E, rows, cols, idx, p1, j1, x1)           # by row
+    o1 = x1.astype(np.int64)
+    p2, j2, x2 = np.empty(ncol + 1, np.int64), np.empty(E, np.int64), np.empty(E)
+    st.coo_tocsr(ncol, nrow, E, cols[o1], rows[o1], x1, p2, j2, x2)    # then by column
+    return x2.astype(np.int64)
+
+
 class Structure:
     """The CSC pattern of a triplet list: reused when a later compile has the same triplets
     (same rows and columns in the same order) -- the values are then one bincount."""
@@ -115,19 +131,16 @@ class Structure:
 
     def __init__(self, rows, cols, shape):
         nrow, ncol = shape
-        key = cols * max(nrow, 1) + rows
-        order = np.argsort(key, kind='stable')
-        ks = key[order]
-        first = np.ones(len(ks), bool)
-        first[1:] = ks[1:] != ks[:-1]
-        slot = np.cumsum(first) - 1
-        pos = np.empty(len(ks), np.int64)
-        pos[order] = slot
-        uk = ks[first]
+        order = column_major_order(rows, cols, nrow, ncol)
+        r, c = rows[order], cols[order]
+        first = np.ones(len(r), bool)
+        first[1:] = (r[1:] != r[:-1]) | (c[1:] != c[:-1])
+        pos = np.empty(len(r), np.int64)
+        pos[order] = np.cumsum(first) - 1
         self.rows, self.cols, self.pos, self.shape = rows, cols, pos, shape
-        self.indices = (uk % max(nrow, 1)).astype(np.int32)
+        self.indices = r[first].astype(np.int32)
         self.indptr = np.zeros(ncol + 1, np.int64)
-        np.cumsum(np.bincount(uk // max(nrow, 1), minlength=ncol), out=self.indptr[1:])
+        np.cumsum(np.bincount(c[first], minlength=ncol), out=self.indptr[1:])
 
     def matches(self, rows, cols, shape):
         return (shape == self.shape and len(rows) == len(self.rows)

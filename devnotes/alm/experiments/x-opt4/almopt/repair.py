@@ -76,9 +76,12 @@ def round_and_repair(m, lp, *, options=None, time_limit=60.0, timings=None, max_
     lb, ub = lp.col_lb.copy(), lp.col_ub.copy()
     res, tries = _repair_support(lp, decl, lb, ub, r0, options, time_limit, max_tries)
     diag['repair_tries'] = tries
-    status = 'optimal' if res.status == 'Optimal' else res.status
-    if res.status == 'Optimal' and any(d.lot is not None for d in decl):
+    if res.status != 'Optimal':                    # no support of the declared size holds
+        res, status = _relaxed(m, lp, lb, ub, options, diag)
+    elif any(d.lot is not None for d in decl):
         res, status = _lots(m, lp, decl, lb, ub, res, options, time_limit, diag)
+    else:
+        status = 'optimal'
     return _done(m, lp, res, status, diag, T, t0)
 
 
@@ -102,6 +105,11 @@ def _lots(m, lp, decl, lb, ub, res, options, time_limit, diag):
     diag['lot_resolve'] = r2.status
     if r2.status == 'Optimal':
         return r2, 'optimal'
+    return _relaxed(m, lp, lb, ub, options, diag)
+
+
+def _relaxed(m, lp, lb, ub, options, diag):
+    """The least weighted relaxation with the repaired column bounds, by named row."""
     saved = (lp.col_lb, lp.col_ub)
     lp.col_lb, lp.col_ub = lb, ub
     try:

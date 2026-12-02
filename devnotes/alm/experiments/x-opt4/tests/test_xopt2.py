@@ -40,7 +40,7 @@ def test_layer_equals_xopt_assembler(xinst, gran):
     old = optlib.default_mandate(carry_weight=0.2,
                                  sell_granularity={'group': 'bucket', 'unit': 'unit'}[gran])
     p0 = optlib.solve(old, st, ca, lt, mk)
-    p1 = xm.decide(xm.default_mandate(sell_granularity=gran), st, ca, lt, mk)
+    p1 = xm.decide(xm.default_mandate(sell_granularity=gran, tiebreak_sells=False), st, ca, lt, mk)
     off = -0.2 * float(st.q @ st.ev.carry)                # x-opt leaves out the held carry
     assert p1.status == p0.status == 'optimal'
     assert abs((p1.objective - off) - p0.objective) < 1e-9

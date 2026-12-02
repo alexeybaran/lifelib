@@ -135,9 +135,11 @@ def test_alignment_and_stacking():
     m = Model()
     a = m.const('issuer', {3: 1.0, 5: 2.0})
     b = m.const('issuer', {5: 10.0, 7: 1.0})
-    e = a + b
+    with pytest.raises(ValueError):          # X-OPT4: data with different labels is an error
+        a + b
+    e = a.sel([5]) + b.sel([5])
     p = e._one()
-    assert p.codes.tolist() == [3, 5, 7] and p.const.tolist() == [1.0, 12.0, 1.0]
+    assert p.codes.tolist() == [5] and p.const.tolist() == [12.0]
     ix1 = Index('x', 3, attrs=dict(issuer=np.array([3, 3, 9]), w=np.ones(3)))
     ix2 = Index('y', 2, attrs=dict(issuer=np.array([9, 4]), w=np.array([2.0, 3.0])))
     x = m.var('x', ix1)

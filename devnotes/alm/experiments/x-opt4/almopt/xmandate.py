@@ -73,6 +73,7 @@ class Params:
     carry_weight: float = 0.2
     tiebreak: str = 'perturb'
     tiebreak_eps: float = 1e-6
+    tiebreak_sells: bool = True        # X-OPT4: also sells and FX (unique optimum)
     max_new_names: int = 0
     lots: bool = False
     min_ticket: bool = False
@@ -130,8 +131,11 @@ def decision_data(p, state, cands, liab, mkt):
     bi = np.nonzero(offer)[0]
     at = unit_attrs(cands.ev, ca, None if len(bi) == len(offer) else bi)
     at.update(row=bi, price=at['vcash'] + at['cost'] / fx[at['ccy']], hash=cands.tiehash[bi],
-              lot=ca['lot'][bi].astype(float), min=ca['min'][bi].astype(float))
-    cand = Index('cand', len(bi), attrs=at, cols=common_cols, label=lambda r: f'cand {bi[r]}')
+              lot=ca['lot'][bi].astype(float), min=ca['min'][bi].astype(float),
+              asof=np.full(len(bi), int(mkt.as_of)))
+    cand = Index('cand', len(bi), attrs=at, cols=common_cols, label=lambda r: f'cand {bi[r]}',
+                 id=('asof', 'row'))                  # a pool row is the same bond only
+                                                      # within one decision date
 
     # ------------------------------------------------------------------ held units, sells
     N = len(state.q)
@@ -145,22 +149,23 @@ def decision_data(p, state, cands, liab, mkt):
     if p.sell_granularity == 'group':
         band = np.maximum(state.attrs['last'] - mkt.as_of, 0) // 24
         key = (at['ccy'] * 100 + np.maximum(at['rating'], 0)) * 1000 + band
-        key = np.where(at['deriv'], -1 - np.arange(N), key)
+        key = np.where(at['deriv'], DERIV0 + np.arange(N), key)      # derivatives: one each
         u, g = np.unique(key[sellable], return_inverse=True)
         grp = np.full(N, -1, np.int64)
         grp[sellable] = g
         at['grp'] = grp
         gkey = u
         sells = Index('groups', len(u), attrs=dict(grp=np.arange(len(u)), gkey=u), key='grp',
-                      names=dict(grp=lambda i: _group_label(gkey[i])))
+                      names=dict(grp=lambda i: _group_label(gkey[i])), id='gkey')
     else:
         sidx = np.full(N, -1, np.int64)
         s = np.nonzero(sellable)[0]
         sidx[s] = np.arange(len(s))
         at['sidx'] = sidx
-        sells = Index('sellable', len(s), attrs=dict(sidx=np.arange(len(s)), free=at['free'][s]),
-                      key='sidx', names=dict(sidx=lambda i: f'c{state.cohort[s[i]]}r{state.row[s[i]]}'))
-    held = Index('held', N, attrs=at, cols=common_cols,
+        sells = Index('sellable', len(s), attrs=dict(sidx=np.arange(len(s)), free=at['free'][s],
+                      cohort=state.cohort[s], row=state.row[s]), key='sidx', id=('cohort', 'row'),
+                      names=dict(sidx=lambda i: f'c{state.cohort[s[i]]}r{state.row[s[i]]}'))
+    held = Index('held', N, attrs=at, cols=common_cols, id=('cohort', 'row'),
                  label=lambda r: f'c{state.cohort[r]}r{state.row[r]}')
     # ------------------------------------------------------------------ fx conversions
     pairs = [(i, j) for i in range(C) for j in range(C) if i != j] if p.fx_conversion else []
@@ -181,9 +186,21 @@ def decision_data(p, state, cands, liab, mkt):
                            as_of=int(mkt.as_of), state=state, cands=cands, mkt=mkt)
 
 
+def _hash01(codes):
+    """Deterministic hash in [0, 1) of integer identities."""
+    h = (np.asarray(codes, np.int64).astype(np.uint64) + np.uint64(0x9E3779B97F4A7C15))
+    h = (h ^ (h >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
+    h = (h ^ (h >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
+    h ^= h >> np.uint64(31)
+    return (h >> np.uint64(11)).astype(np.float64) / float(1 << 53)
+
+
+DERIV0 = 500000                      # group codes of derivatives (each its own group)
+
+
 def _group_label(k):
-    if k < 0:
-        return f'deriv{-1 - k}'
+    if k >= DERIV0:
+        return f'deriv{k - DERIV0}'
     c, rest = divmod(int(k), 100000)
     r, band = divmod(rest, 1000)
     return f'{CCY[c]},r{r},{2 * band}-{2 * band + 2}y'
@@ -295,6 +312,11 @@ def standard_objective(m, D, p, V):
                carry=-p.carry_weight * (A.carry * V.post).sum())
     if p.tiebreak == 'perturb':
         m.tiebreak(V.buy, p.tiebreak_eps * (1.0 + D.cand['hash']))
+        if p.tiebreak_sells:                     # order-free perturbation of sells and FX too
+            s = D.sells
+            sid = s.ids if s.ids is not None else s.codes
+            m.tiebreak(V.sell, p.tiebreak_eps * (1.0 + _hash01(sid)))
+            m.tiebreak(V.fx, p.tiebreak_eps * (1.0 + _hash01(D.fxp['from'] * 64 + D.fxp['to'])))
     if p.max_new_names or p.lots or p.min_ticket:
         m.discrete(V.buy, lot=D.cand['lot'] if p.lots else None,
                   min_ticket=D.cand['min'] if p.min_ticket else None,
@@ -365,6 +387,38 @@ def decide(mandate, state, cands, liab, mkt, *, method='lp', pricing=0, options=
     if keep:
         plan.diagnostics['_model'] = (m, V, D, sol)
     return plan
+
+
+class Decider:
+    """Repeated decisions with one mandate, updated in place (``almopt.Session``): the same
+    contract as ``decide`` (state, pool, liabilities, market in; TradePlan out).
+    ``mode``: 'cold' | 'reuse' | 'warm' (see almopt.session); ``pricing``: k0 or 0."""
+
+    def __init__(self, mandate, *, mode='warm', pricing=0, options=None, time_limit=60.0):
+        from .session import Session
+        self.mandate, self.pricing = mandate, pricing
+        self._V = None
+        self.session = Session(self._build, mode=mode, options=options, time_limit=time_limit)
+
+    def _build(self, D):
+        m, self._V = self.mandate.build(D)
+        return m
+
+    def decide(self, state, cands, liab, mkt, *, changing=None, timings=None, keep=False):
+        T = timings if timings is not None else {}
+        p = self.mandate.params
+        t0 = time.perf_counter()
+        D = decision_data(p, state, cands, liab, mkt)
+        T['data'] = time.perf_counter() - t0
+        spec = (lambda m: pricing_spec(D, p, self.pricing)) if self.pricing else None
+        sol = self.session.solve(D, pricing=spec, changing=changing, timings=T)
+        t3 = time.perf_counter()
+        plan = to_tradeplan(sol, sol.m, self._V, D, p)
+        T['extract'] = time.perf_counter() - t3
+        plan.diagnostics['timings'] = dict(T)
+        if keep:
+            plan.diagnostics['_model'] = (sol.m, self._V, D, sol)
+        return plan
 
 
 def to_tradeplan(sol, m, V, D, p, tol=1e-9):

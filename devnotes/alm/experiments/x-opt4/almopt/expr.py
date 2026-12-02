@@ -20,8 +20,9 @@ Label rules (never positional, never a silent zero for data):
    spaces never stack (``issuer`` + ``sector`` is an error).
 """
 import numpy as np
+import scipy.sparse as sp
 
-from .errors import LabelError, ShapeError, NonLinearError
+from .errors import LabelError, ShapeError, NonLinearError, MandateError
 from .index import SCALAR, pack
 
 INF = np.inf
@@ -140,7 +141,7 @@ def part_index(part, m):
     ix = m.spaces.get(part.space) if m is not None else None
     if ix is None:
         raise LabelError(f'rows of space {part.space!r} have no index to take attributes from '
-                         f'(register one with m.index(...) or pass the Index to m.const)')
+                         f'(register an Index keyed by it: m.register(index))')
     pos = ix.positions(part.codes)
     if np.any(pos < 0):
         bad = part.codes[pos < 0][:5]
@@ -265,12 +266,9 @@ class Term:
         if self.kind == 'map' and self.a is None:
             return Term(self.blk, 'dense', (X * self.b[:, None]).T)
         r, c, v = self.triplets(R)
-        if k * n <= 4 * len(v) * k + 64:             # one bincount over (key, column)
-            idx = (np.arange(k, dtype=np.int64)[None, :] * n + c[:, None]).ravel()
-            D = np.bincount(idx, (X[r] * v[:, None]).ravel(), minlength=k * n)
-            return Term(self.blk, 'dense', D.reshape(k, n))
-        rr = np.repeat(np.arange(k, dtype=np.int64)[None, :], len(r), 0).ravel()
-        return Term(self.blk, 'coo', rr, np.repeat(c, k), (X[r] * v[:, None]).ravel())
+        W = sp.csr_matrix((v, (r, c)), shape=(R, n))        # duplicates summed
+        D = np.asarray((W.T @ X).T)                          # [k x n], C speed
+        return Term(self.blk, 'dense', np.ascontiguousarray(D))
 
     def take(self, s, T, w=None):
         """New rows t = old rows s[t] (s < 0: empty), optionally scaled by w[t]."""
@@ -436,33 +434,35 @@ def _labels(m, p, codes, k=6):
     return s + ['...'] if len(codes) > k else s
 
 
-def combine(p, q, m):
-    """Two parts of the same space -> one (rules 1 and 2 of the module docstring)."""
-    if p.codes is q.codes or (p.R == q.R and np.array_equal(p.codes, q.codes)):
-        same_ix = p.ix is q.ix and ((p.pos is None and q.pos is None) or
-                                    (p.pos is not None and q.pos is not None and
-                                     np.array_equal(p.pos, q.pos)))
-        return Part(p.space, p.kind, p.codes, p.ix if same_ix else None,
-                    p.pos if same_ix else None, p.terms + q.terms, p.const + q.const)
-    if not p.terms and p.default is not None:
-        p = p.with_labels(q.codes)
-    if not q.terms and q.default is not None:
-        q = q.with_labels(p.codes)
-    if p.R == q.R and np.array_equal(p.codes, q.codes):
-        return combine(p, q, m)
-    pd, qd = not p.terms, not q.terms
-    if pd and qd:
+def _same_rows(p, q):
+    return p.codes is q.codes or (p.R == q.R and np.array_equal(p.codes, q.codes))
+
+
+def _concat(p, q):
+    """Two parts with the same labels in the same order."""
+    same_ix = p.ix is q.ix and ((p.pos is None and q.pos is None) or
+                                (p.pos is not None and q.pos is not None and
+                                 np.array_equal(p.pos, q.pos)))
+    return Part(p.space, p.kind, p.codes, p.ix if same_ix else None,
+                p.pos if same_ix else None, p.terms + q.terms, p.const + q.const)
+
+
+def _check_cover(p, q, m):
+    """Rule 2: data must cover the labels of the expression with variables it meets."""
+    if not p.terms and not q.terms:
         raise LabelError(f'data with different labels in space {p.space!r}: '
                          f'{_labels(m, p, np.setdiff1d(p.codes, q.codes))} only on the left, '
                          f'{_labels(m, q, np.setdiff1d(q.codes, p.codes))} only on the right; '
                          f'a missing value is not a zero -- select the labels you mean')
     for d, v in ((p, q), (q, p)):
-        if not d.terms and v.terms:
-            miss = np.setdiff1d(v.codes, d.codes)
-            if len(miss):
-                raise LabelError(f'data in space {p.space!r} has no value for '
-                                 f'{_labels(m, v, miss)}, which the expression has; give a value '
-                                 f'for every label or select the rows (.sel / .where) first')
+        miss = np.setdiff1d(v.codes, d.codes) if not d.terms and v.terms else ()
+        if len(miss):
+            raise LabelError(f'data in space {p.space!r} has no value for '
+                             f'{_labels(m, v, miss)}, which the expression has; give a value '
+                             f'for every label or select the rows (.sel / .where) first')
+
+
+def _union(p, q):
     u = np.union1d(p.codes, q.codes)
     out_terms, const = [], np.zeros(len(u))
     for z in (p, q):
@@ -470,6 +470,20 @@ def combine(p, q, m):
         out_terms += [t.reindex(rmap, len(u), z.R) for t in z.terms]
         const[rmap] += z.const
     return Part(p.space, p.kind, u, None, None, out_terms, const)
+
+
+def combine(p, q, m):
+    """Two parts of the same space -> one (rules 1 and 2 of the module docstring)."""
+    if _same_rows(p, q):
+        return _concat(p, q)
+    if not p.terms and p.default is not None:
+        p = p.with_labels(q.codes)
+    if not q.terms and q.default is not None:
+        q = q.with_labels(p.codes)
+    if _same_rows(p, q):
+        return _concat(p, q)
+    _check_cover(p, q, m)
+    return _union(p, q)
 
 
 # ============================================================================ expressions
@@ -480,12 +494,23 @@ def _num(x):
 
 class Expr:
     """A vector of linear expressions, possibly over several instrument spaces (parts)."""
-    __slots__ = ('m', 'parts', 'var')
+    __slots__ = ('m', 'parts', 'var', '_memo')
     __array_ufunc__ = None                      # let ndarray @ Expr reach __rmatmul__
-    __hash__ = None
+    __hash__ = object.__hash__                  # by identity (a block as a dict key)
 
     def __init__(self, m, parts, var=None):
         self.m, self.parts, self.var = m, parts, var    # parts: dict space -> Part
+        self._memo = None                       # results of attribute products and sums
+
+    def _cached(self, key, fn):
+        """Expressions are immutable and an index's attributes do not change while a model
+        is built, so ``A.inv * post`` written in four rules is computed once."""
+        if self._memo is None:
+            self._memo = {}
+        hit = self._memo.get(key)
+        if hit is None:
+            hit = self._memo[key] = fn()
+        return hit
 
     # ---------------------------------------------------------------- introspection
     def __repr__(self):
@@ -553,13 +578,16 @@ class Expr:
     # ---------------------------------------------------------------- addition
     def __add__(self, other):
         other = self._coerce(other)
+        if other.m is not self.m and other.m is not None and self.m is not None:
+            raise MandateError(f'adding expressions of two models ({self.m.name!r}, '
+                               f'{other.m.name!r})')
         a, b = self.parts, other.parts
-        if set(a) == {SCALAR} and len(b) == 1 and SCALAR not in b:
-            q = next(iter(b.values()))
-            return Expr(self.m, {q.space: combine(a[SCALAR].broadcast_to(q), q, self.m)})
-        if set(b) == {SCALAR} and len(a) == 1 and SCALAR not in a:
-            p = next(iter(a.values()))
-            return Expr(self.m, {p.space: combine(p, b[SCALAR].broadcast_to(p), self.m)})
+        if set(a) == {SCALAR} and SCALAR not in b:          # a number or a total: broadcast
+            return Expr(self.m, {k: combine(a[SCALAR].broadcast_to(q), q, self.m)
+                                 for k, q in b.items()})
+        if set(b) == {SCALAR} and SCALAR not in a:
+            return Expr(self.m, {k: combine(p, b[SCALAR].broadcast_to(p), self.m)
+                                 for k, p in a.items()})
         out = dict(a)
         for k, q in b.items():
             out[k] = combine(out[k], q, self.m) if k in out else q
@@ -587,7 +615,8 @@ class Expr:
         if _num(w):
             return Expr(self.m, {k: p.scale(float(w)) for k, p in self.parts.items()})
         if isinstance(w, Attr):
-            return Expr(self.m, {k: p.scale(self._attr_vec(w, p)) for k, p in self.parts.items()})
+            return self._cached(('*', w.desc), lambda: Expr(
+                self.m, {k: p.scale(self._attr_vec(w, p)) for k, p in self.parts.items()}))
         if isinstance(w, Expr):
             return self._mul_expr(w)
         arr = np.asarray(w, float)
@@ -634,6 +663,11 @@ class Expr:
     # ---------------------------------------------------------------- products
     def _dot(self, X):
         """X @ self with X an Attr ([rows x k] per part) or an array [k x rows]."""
+        if isinstance(X, Attr):
+            return self._cached(('@', X.desc), lambda: self._dot1(X))
+        return self._dot1(X)
+
+    def _dot1(self, X):
         out = None
         for p in self.parts.values():
             if isinstance(X, Attr):
@@ -664,6 +698,10 @@ class Expr:
         """Total of all rows (one row), or grouped by label: ``by='issuer'``,
         ``by=('ccy', 'rating')``, ``by={'ccy': 'from'}`` (group on attribute 'from' into the
         label space 'ccy').  Rows whose code is negative are in no group."""
+        key = ('sum', by if not isinstance(by, dict) else tuple(sorted(by.items())))
+        return self._cached(key, lambda: self._sum(by))
+
+    def _sum(self, by):
         out = None
         for p in self.parts.values():
             q = p.total() if by is None else self._group(p, by)
