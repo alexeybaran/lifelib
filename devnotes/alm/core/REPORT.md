@@ -6,7 +6,7 @@ free-threaded 3.14t, Cython 3.3.2, QuantLib 1.44 (oracle), modelx / modelx-cytho
 owner's `claude/lifelib-asset-alm-library-s3l80l`. Builds outside the repository
 (`~/alm_build/core1`, `ALM_BUILD`). Interfaces: [`INTERFACES.md`](INTERFACES.md); build and
 run: [`README.md`](README.md); `rerun.sh --full` reproduces the tests, parity and the numbers
-below (RERUN_TIME); raw measurements in `results/final/`.
+below (21 min, `--full`); raw measurements in `results/final/`.
 
 ## What was built
 
@@ -19,10 +19,7 @@ interface and registry, the SAA and monthly reinvestment); `almcore/mandate` = X
 
 `model/`: one modelx model by levels — static `Scenarios`, `Universe`, `Strategy`, `Runs`,
 `Compression`; **per path `Path[s]` and everything below it**: `Market[v, shock]`,
-`Liabilities` (dv01_sec MYGA through collect, its Spaces as children), `Supplier`, the runs
-`Run[r]` (input `run_spec()`) and their decisions `Decision[dm]` (released after use);
-aggregation by `Path.collect()`. Export / compile drivers (a designed trace sample), an
-independent replay, `bench/`.
+`Liabilities`, `Supplier`, `Run[r]` and `Decision[dm]`; aggregation by `Path.collect()`.
 
 ## Review of 30e0f88: response
 
@@ -140,61 +137,65 @@ swaps), 1,006 candidates at 49 annual decisions, 1,000 MYGA policies at 50 annua
 
 | Run | Total before | Total after | Run phase after | Live median / created after | Cohorts max |
 |---|---|---|---|---|---|
-| 0 rule, all | 11.26 / 12.78 | 10.36 / 10.64 | 8.30 (decisions 0.36) | 4,816 / 9,000 | 31 |
-| 1 rule, selective | 9.10 / 10.02 | 8.88 / 9.30 | 6.96 | 4,816 / 9,000 | 31 |
-| 2 LP | 10.68 | 40.25 | 37.97 (LP 32.9) | 599 / 9,935 (before 159 / 2,162) | 23 |
-| 3 rule, merged at decisions | 15.47 | 14.82 | 12.80 | 4,816 / 9,000 | 1 |
-| 4 LP + monthly reinvestment, merged > 12 | — | 25.78 | 23.50 (LP 17.1, reinvestment 0.01 + pool pricing ~0.3) | 726 / 9,876 | 12 |
+| 0 rule, all (7 repeats) | 11.26 / 12.78 | 10.50 / 10.58 | 8.51 (decisions 0.34) | 4,935 / 9,200 | 31 |
+| 1 rule, selective | 9.10 / 10.02 | 8.91 | 6.96 | 4,935 / 9,200 | 31 |
+| 2 LP | 10.68 | 52.28 | 50.12 (LP 42.3) | 1,291 / 10,175 (before 159 / 2,162) | 31 |
+| 3 rule, merged at decisions | 15.47 | 14.86 | 12.93 | 4,935 / 9,200 | 1 |
+| 4 LP + monthly reinvestment, merged > 12 | — | 40.64 | 38.55 (LP 25.6, buffer ladders ~5) | 1,280 / 9,990 | 12 |
 
-Exported run 0: 63.5 → 60.5 s (liabilities 50.5). The LP's cost is the agent-ported
-`buy_names` binding (200 names a decision); its live count stays low because it closes whole
-sell groups when the ladder forces sales and buys the best-carry tenors (question 1).
-Reinvestment (run 4 against run 2): 94 reinvestment months, cash share at decisions mean 3.5% →
-2.5% (median 0.6% → 0.5%), live count 599 → 726, cohorts capped at 12; the time falls because
-less is left for the LP to place. Identities hold to 6e-11 (cash) and 2e-9 (value) on 1.26e6 in
-every W1 run.
+The LP's cost is the ported `buy_names` binding (200 names a decision); its live count stays
+low because it closes whole sell groups when the ladder forces sales and buys best-carry tenors
+(question 1). Reinvestment (run 4 against run 2): 108 reinvestment months, cohorts capped at 12,
+the LP's time −40% (less left for it to place); cash after decisions median 1.7% → 2.0% of
+assets (the target), mean 10.6% → 10.1%. **The buffer** (run 0, at decisions): median 2.0% of
+assets (the operating cash), mean 5.4%; the cash-flow / stress part is positive at 9 of 49
+decisions (late, when liability outflows exceed the shrinking book's receipts; up to 69%).
+Recomputing it every month (run 4) costs ~5 s of 38.6 (the held book's ladders, 9 ms a month,
+and a stressed revaluation of the derivative legs): monthly refresh kept. Identities hold to
+3e-11 (cash) and 2e-9 (value) on 1.26e6 in every W1 run.
 
 **Compilation** (owner: a small representative trace sample; ranges declared):
 
 | Model | Trace sample | Trace | Trace + compile | Peak RSS | Generated C | Undeclared ranges |
 |---|---|---|---|---|---|---|
 | T = 36, before | every month of 4 runs | — | 1,018-1,037 s | 3.0 GB | 1.24 M lines | not checked |
-| T = 36, after | designed (13 trace runs, 6 policies) | 197 s | 715 s | 1.7 GB | 0.87 M | none |
+| T = 36, after | designed (13 trace runs, 6 policies) | 192 s | 689 s | 1.7 GB | 0.94 M | none |
 | W1, before | 72 months of runs 0, 1, 3 (600 killed at ~6 GB) | — | 1,051 s | ~6 GB | 1.17 M | `d` missed (run 3 failed) |
-| W1, after | designed | 321 s | 839 s | 4.2 GB | 0.93 M | none |
+| W1, after | designed | 318 s | 813 s | 4.2 GB | 0.94 M | none |
 
 The sample (`model/compile.py`, coverage argument in its docstring) runs registered trace runs
 (ids 900-912, 37 months, small books) on the base, stress and forward paths, the supplier,
 the liabilities on one representative policy per stratum and an aggregation; `check_coverage`
 fails the trace if a core Cell was not visited (the product model's unvisited Cells are listed:
 41 of 177 Actual, 52 of 172 Valuation); `check_declared` fails the compile if a numeric
-argument's range was inferred (it caught Supplier `n`, `Runs.state`, `Run.saa`'s `dm`).
+argument's range was inferred (it caught Supplier `n`, `Runs.state`, `Run.saa`'s `dm`,
+`asset_value`'s `u`).
 **Full-horizon W1 parity: exported vs compiled bit-equal on every month of runs 0-4 and every
 liability value and key rate**; asking for month T + 10 raises
 `IndexError: Path.Run.cash: argument index out of range. Expected t in [-1, 601)` (the
 platform raises clearly; no reproducer needed). T = 36: live == exported bit-equal; exported
 vs compiled bit-equal except liability key rates (5.2e-13) and the LP run on path 1
-(4.5e-17).
+(9e-17).
 
 What resisted a small sample: the toy supplier's expectations at every monthly node over 600
-months (first W1 attempt: 512 s trace, 7.1 GB) — W1 builds it with yearly nodes, its work is
-bounded by the deal's life; the product model projects every valuation over the full horizon
-whatever the sample — 6 policies, fewer closes and paths, a two-month aggregation; collect
-releases its items, hiding coverage — the sample reads one direct item of each; the
-compression branch exists only with the calibration pair — built only with compression.
+months (first W1 attempt: 512 s trace, 7.1 GB) — W1 builds it with yearly nodes; the product
+model projects every valuation over the full horizon — 6 policies, fewer closes and paths;
+collect releases its items, hiding coverage — one direct item of each is read; the compression
+branch needs the calibration pair — built only with compression.
 **Where the C comes from** (W1 before): the product model's four Spaces 59% (Actual /
 Valuation 28%, their calibration copies 30%), `Path` 19%, `Data` 7%, `ESG` 5%. Cut by layout:
 the calibration pair only with compression (−30% of the product's code); further, the product
 Cells no core output calls could be left out at build (about a quarter of it).
 
 **Memory per path** (finding 3; exported, T = 240, 2,000 units): peak RSS collecting 4 paths
-688 MB, 16 paths 696 MB.
+794 MB, 16 paths 802 MB (flat; 30e0f88 kept every path's markets and liabilities).
 
-PARALLEL_COHORTS
+**Scenarios in parallel** (3.14t, GIL off, exported W1-size model, annuity liabilities, 4
+paths, identical checksums): 1 worker 34.2 s, 4 workers 11.8 s (2.90×; 2.45× before).
+**Cohorts** (240 monthly decisions, identical end values): no merging 19.1 s (240 cohorts),
+at every decision 16.2 s, above 12 **8.3 s**, above 48 10.2 s: merging above 12 is the default.
 
-Unchanged since the first report (same code paths): decisions (rule 0.105 s at 1,006
-candidates, 0.41 s at 10,024; LP 0.135 / 0.55 s); liabilities (1,000 policies: 137 s full,
-13.5 s + 51 s one-off at 10× compression, error 0.51% value, 0.88% key rates).
+Not re-measured (unchanged code): decisions and liability compression (first report).
 
 ## Platform gaps (reproducers in `repro/`)
 

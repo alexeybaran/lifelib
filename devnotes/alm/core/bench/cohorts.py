@@ -21,7 +21,7 @@ from model import export, prepare_books as pb, universe as U  # noqa: E402
 T = 240
 RULE = StrategySpec('rule', (('buy_names', 6), ('rest_tenor', (120, 361)), ('rebalance', False),
                              ('kr_tol_rel', 1.0e6), ('sale_mode', 'pro_rata'), ('turnover_max', 1.0)))
-SPECS = {0: RunSpec(horizon=T, decision_every=1, strategy=RULE, label='no merging'),
+SPECS = {0: RunSpec(horizon=T, decision_every=1, strategy=RULE, merge=MergePolicy(), label='no merging'),
          1: RunSpec(horizon=T, decision_every=1, strategy=RULE, merge=MergePolicy(at_decisions=True),
                     label='merge every decision'),
          2: RunSpec(horizon=T, decision_every=1, strategy=RULE, merge=MergePolicy(threshold=12),

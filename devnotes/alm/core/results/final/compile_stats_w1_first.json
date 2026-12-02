@@ -1,0 +1,18 @@
+{
+ "export_s": 7.921593148999818,
+ "trace_compile_s": 1009.7595364560002,
+ "trace_s": 512.3,
+ "total_s": 1020.5694140340001,
+ "peak_rss_mb": 7077.65625,
+ "exit": 0,
+ "undeclared": [
+  [
+   "_c_Run._f_assets_at",
+   "dm"
+  ],
+  [
+   "_c_Run._f_saa",
+   "dm"
+  ]
+ ]
+}
