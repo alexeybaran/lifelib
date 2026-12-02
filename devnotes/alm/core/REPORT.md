@@ -161,6 +161,13 @@ position with a CSA table by name; the buffer is revalued under named stresses a
 decisions; haircuts are run data (`RunSpec.haircuts`); decisions see held units in the order of
 their stable origin ids, so merging cohorts cannot change a plan.
 
+**For X-OPT4** (almopt kept as it is, behind `lp_decide` / `rule_decide`): five additions were
+needed inside `almcore/mandate`, each small and marked in the code: margin rows per named
+stress (`vm.s{k}`, `policy_buffer`) instead of one linear VM row; the sale haircut in proceeds;
+`buy_names` / `rest_tenor` in the rule (to sustain W1's book); a presolve retry, then an
+elastic relaxation, when HiGHS ends 'Unknown'; tie hashes on issuer names and origin ids (so
+merging and code assignment cannot change a plan).
+
 ## Platform gaps (reproducers in `repro/`)
 
 | Gap | Effect here | Reproducer / workaround |
