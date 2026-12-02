@@ -1,0 +1,7 @@
+built /root/alm_build/x-opt4/kernel/almopt_kernel.cpython-313-x86_64-linux-gnu.so
+built /root/alm_build/x-opt4/kernel314t/almopt_kernel.cpython-314t-x86_64-linux-gnu.so
+== tests (with coverage of the layer)
+== one decision (new layer and X-OPT2's), 5,000 / 1,000 and 10,000 / 10,000
+== sequences of 50 decisions (5,000 / 1,000)
+== workers on free-threaded 3.14t (8 decisions)
+summary: results/rerun_20261202_173225/summary.md

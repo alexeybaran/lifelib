@@ -649,3 +649,33 @@ adopted; work package X-OPT4 improves the layer's user-facing API (eight worked 
 fewer concepts, strict labels, readable reports) and its speed for repeated calls
 (build once and update in place, basis reuse, concurrency), keeping the boundary to the core
 (mandate in, trade plan and named constraint report out).
+
+### X-OPT4 — mandate API and inner-loop speed (first review 2026-12-02: returned for one fix)
+
+Orchestrator's re-run on the idle machine (`../reviews/quiet-rerun/x-opt4.txt`): 166 of 167
+tests pass before the kernel is built (the remaining one needs the build).
+
+Reproduced: the selling rule 2.7 ms per decision at 5,000 held / 1,000 candidates; sequences of
+50 decisions at 5,000 / 1,000: cold 13-15 ms, update in place 11.4 ms, plans within 3e-10 of
+cold and bit-equal from run to run; 10,000 / 10,000 with pricing 41 ms (X-OPT2's layer 39 ms);
+four free-threaded workers 3.96x at 5,000 / 1,000 and 1.47x at 10,000 / 10,000.
+
+**Not reproduced**: the session reported the new layer as fast as X-OPT2's on one cold decision
+at 5,000 / 1,000 (13.8 against 17.1 ms). Here it is slower: 20.4 ms against 14.0 ms, in every
+phase including the solve (7.0 against 4.8 ms). Returned to the session to explain and remove,
+with a benchmark guard against regressions relative to X-OPT2.
+
+Session's API work (not yet reviewed in detail): labels are always matched, never positions,
+with an error naming a missing label — which also fixed a silent bug in X-OPT2's layer;
+bands, absolute values, max/min, piecewise-linear costs with a convexity check; tiers of
+goals; filters by attribute; a text dump of the model; typed errors; eight cookbook mandates
+each tested against a dense LP or closed form; concepts to learn 36 -> 22 for the cookbook
+(30 for the whole surface); maximum complexity 29 -> 16; coverage of the layer 96%.
+Session's inner-loop cost for one nine-path solve with 4,500 decisions on one core: optimiser
+46 s at 5,000 / 1,000 and 136 s at 10,000 / 10,000 with pricing; rule 11 s and 27 s.
+
+Open questions for the owner: accept plans equal to 1e-8 (update in place) and pricing's
+occasional alternative optimum (objective within 1e-5) in inner loops, or require bit-equality
+at ~1.6x the cost at 10,000 / 10,000; inner loop on the optimiser, on the rule, or on the rule
+with the optimiser only at the first decision of each trial; whether to build the parametric
+fast path (session's estimate: 30-40% on same-structure sequences).
