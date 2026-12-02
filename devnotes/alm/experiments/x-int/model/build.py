@@ -54,8 +54,8 @@ COL = {'par_usd': 10, 'par_eur': 11, 'fx_eur': 15}
 CAND = {'bonds': U.C_BOND, 'eurpkg': U.C_EURPKG, 'usd_swaps': U.C_USDSWAP,
         'eur_swaps': U.C_EURSWAP, 'fxfwd': U.C_FXFWD, 'fallback_bond': 2}
 STRESS = mkl.Shock('composite', label='stress', parts=(
-    mkl.Shock('parallel', 0.015, ccy='USD'), mkl.Shock('parallel', 0.010, ccy='EUR'),
-    mkl.Shock('fx', -0.08, ccy='EUR'), mkl.Shock('spread', 0.005)))
+    mkl.Shock('parallel', -0.015, ccy='USD'), mkl.Shock('parallel', -0.010, ccy='EUR'),
+    mkl.Shock('fx', 0.08, ccy='EUR'), mkl.Shock('spread', 0.005)))
 
 STRATEGY = dict(
     opening_ratio=1.05,        # opening assets = 105% of the liability value at close -1
@@ -64,6 +64,7 @@ STRATEGY = dict(
     reinvest=0.99, eur_alloc=0.05, budget_weight=3.0,
     hedge_ratio=1.0, fx_hedge_ratio=1.0,
     stress_bp=150.0, stress_bp_eur=100.0, buffer_mult=1.0, buffer_mode='net',
+    buffer_include_overlay=True,
     sweep=True)
 
 SCENARIO_PARAMS = dict(

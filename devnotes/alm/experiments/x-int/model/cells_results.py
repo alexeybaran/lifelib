@@ -27,7 +27,8 @@ def decision_row(t):
     p = pfo
     r = p.rebalance(t)
     return {'t': t, 'liab_value': float(lia.value(t, -1)), 'floor': float(r['floor']),
-            'buffer': float(r['buffer']), 'stressed_dmtm': [float(x) for x in p.stressed_dmtm(t)],
+            'buffer': float(r['buffer']), 'stressed_dmtm_up': [float(x) for x in p.stressed_dmtm(t, 1)],
+            'stressed_dmtm_down': [float(x) for x in p.stressed_dmtm(t, -1)],
             'budget': float(r['budget']), 'sold_for_floor': float(r['sale']['raised']),
             'gap_pre': [float(x) for x in r['gap_pre']], 'gap_post': [float(x) for x in r['gap_post']],
             'fx_delta_pre': float(r['fx_delta_pre']), 'n_offered': int(r['n_offered']),

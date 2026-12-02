@@ -234,23 +234,54 @@ def shortfall(t):
 
 # ------------------------------------------------------------------------------ Strategy rules (policy)
 
-def stressed_dmtm(t):
+def stressed_dmtm(t, sign):
     """Change of derivative MTM per netting set under the mandate's stress (parallel
-    +stress_bp in USD and +stress_bp_eur in EUR), linear from the per-bp risk columns, on the
-    positions held before the decision."""
+    sign x stress_bp in USD and sign x stress_bp_eur in EUR), linear from the per-bp risk
+    columns, on the positions held before the decision."""
     q = qty(t - 1)
     out = np.zeros(NS)
     for d in q:
         k = rval(d, t).pkd
-        out = out + pf.risk_by_netting(cohort(d), q[d], k[:, COL['par_usd']], NS) * Strategy.stress_bp
-        out = out + pf.risk_by_netting(cohort(d), q[d], k[:, COL['par_eur']], NS) * Strategy.stress_bp_eur
+        out = out + pf.risk_by_netting(cohort(d), q[d], k[:, COL['par_usd']], NS) * (sign * Strategy.stress_bp)
+        out = out + pf.risk_by_netting(cohort(d), q[d], k[:, COL['par_eur']], NS) * (sign * Strategy.stress_bp_eur)
+    if Strategy.buffer_include_overlay:
+        out = out + overlay_dmtm(t) * sign
+    return out
+
+
+def gap_before(t):
+    """Key-rate gap on the positions held before the decision (no sales)."""
+    q = qty(t - 1)
+    g = np.zeros(10)
+    for d in q:
+        g = g + q[d] @ rval(d, t).pk[:, 0:10]
+    g[0:5] = g[0:5] - liab.sensitivities(t)
+    return g
+
+
+def overlay_dmtm(t):
+    """Stressed MTM change (up move) of the swap overlay this decision is expected to add,
+    sized on the gap before the decision (the buffer must cover the hedge it pays for).
+    Evaluates the candidate pool a second time: an uncached Cell cannot share its result."""
+    cb, cu = ue.candidate_eval(t)
+    K = cu.pk
+    g = gap_before(t)
+    us, eu = CAND['usd_swaps'], CAND['eur_swaps']
+    x_us = np.linalg.solve(K[us, 0:5].T, -Strategy.hedge_ratio * g[0:5])
+    x_eu = np.linalg.solve(K[eu, 5:10].T, -Strategy.hedge_ratio * g[5:10])
+    out = np.zeros(NS)
+    for rows, x in ((us, x_us), (eu, x_eu)):
+        k = cu.pkd[rows]
+        dm = x @ (k[:, COL['par_usd']] * Strategy.stress_bp + k[:, COL['par_eur']] * Strategy.stress_bp_eur)
+        out = out + np.bincount(cb.pk_netting[rows], weights=np.full(len(x), dm / len(x)), minlength=NS)
     return out
 
 
 def buffer(t):
-    """Liquidity buffer for margin calls: net across netting sets (owner's decision), or
-    gross (setting)."""
-    return Strategy.buffer_mult * pf.buffer(stressed_dmtm(t), Strategy.buffer_mode)
+    """Liquidity buffer for margin calls: the worse of the up and down stress, netted across
+    netting sets (owner's decision) or gross (setting)."""
+    return Strategy.buffer_mult * max(pf.buffer(stressed_dmtm(t, 1), Strategy.buffer_mode),
+                                      pf.buffer(stressed_dmtm(t, -1), Strategy.buffer_mode))
 
 
 def floor(t):

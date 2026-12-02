@@ -188,3 +188,62 @@ def template_books(T, lab=None):
 
 def opening_book(lab=None):
     return books.prepare(opening_contracts(), lab or labels())
+
+
+# ------------------------------------------------------------------------------ W1 scale
+
+FAMILY_MIX = (('gov', 0.30), ('A', 0.20), ('BBB', 0.15), ('FRN', 0.10), ('ASW', 0.08),
+              ('EURHEDGED', 0.07), ('IRS_USD', 0.06), ('IRS_EUR', 0.04))
+
+
+def scaled_contracts(n, seed=20261202):
+    """A synthetic opening book of ``n`` tradable units in the family mix above: remaining
+    terms 1-30 years in whole months, issue dates from a small set (so schedules repeat in
+    the cache), coupons and spreads drawn per unit.  Coupons are set after preparation with
+    ``books.reprice`` (schedules are generated at a placeholder rate)."""
+    rng = np.random.default_rng(seed)
+    names = [f for f, _ in FAMILY_MIX]
+    p = np.array([w for _, w in FAMILY_MIX])
+    fam = rng.choice(len(names), size=n, p=p / p.sum())
+    issue = [serial(2020, 1, 15), serial(2022, 7, 15), serial(2024, 10, 15)]
+    out, rates = [], []
+    for i in range(n):
+        f = names[fam[i]]
+        eff = issue[int(rng.integers(0, 3))]
+        rem = int(rng.integers(12, 361))                       # remaining months at t0
+        age = (BASE - eff) // 30
+        months = rem + age
+        y, mo = divmod(months, 12)
+        c = float(rng.uniform(0.025, 0.06))
+        zs = float(rng.uniform(0.0, 0.01))
+        if f in ('gov', 'A', 'BBB'):
+            role = {'gov': 'USD.OIS', 'A': 'A.CORP.USD', 'BBB': 'BBB.CORP.USD'}[f]
+            out.append(bond('USD', role, eff, y, 0.04, zs if f == 'gov' else 0.0, months=mo,
+                            rank=4 if f == 'gov' else 6))
+        elif f == 'FRN':
+            out.append(frn(issue[2], max(1, rem // 12), float(rng.uniform(0.005, 0.015)), zs))
+            c = None
+        elif f == 'ASW':
+            pk = asset_swap(issue[2], max(1, rem // 12), 0.04, zs)
+            out.append(pk)
+        elif f == 'EURHEDGED':
+            out.append(hedged_eur_bond(serial(2025, 1, 3), max(1, rem // 12), 0.04, zs, 1.08))
+        elif f == 'IRS_USD':
+            out.append(irs('USD', issue[2], max(1, rem // 12), 0.04, bool(rng.integers(0, 2)), 1))
+        else:
+            out.append(irs('EUR', serial(2025, 1, 3), max(1, rem // 12), 0.03, bool(rng.integers(0, 2)), 1))
+        rates.append(c)
+    return out, rates
+
+
+def scaled_book(n, seed=20261202, lab=None, chunk=500):
+    """Prepare the scaled book in chunks (BondPortfolio is called once per chunk) and set the
+    drawn coupons."""
+    cons, rates = scaled_contracts(n, seed)
+    lab = lab or labels()
+    parts = []
+    for i in range(0, n, chunk):
+        b = books.prepare(cons[i:i + chunk], lab)
+        sched.save_cache()
+        parts.append(books.reprice(b, rates[i:i + chunk]))
+    return books.concat(parts)
