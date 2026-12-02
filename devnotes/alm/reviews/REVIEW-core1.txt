@@ -1,0 +1,55 @@
+CORE-1 independent adversarial review (commit 30e0f88), 2026-12-02. Reviewer: separate agent;
+orchestrator's verification notes in [brackets]. Check scripts were run under the quiet-run lock.
+
+1. BLOCKER (confirmed by run). A margin call in a decision month is ignored and nothing funds it.
+   cells_decision.py:231 gives the strategy cash_pre(dm) (before variation margin); cells_run.py
+   plan(t) returns only the decision plan in a decision month, the funding rule runs only in other
+   months. Hedged position, strategy 'none', no buffer, stress jump at close 11 (decision month):
+   call -1,187,406, no sale, shortfall 1,118,005. Same jump at close 12: 764,085 units sold,
+   shortfall 0. test_margin_call_met_from_buffer uses month 30 (never a decision month).
+   [Verified by reading plan(t) and funding_need: accepted.]
+2. MAJOR (confirmed by run). Opening collateral booked without its cash. Scaled opening sets cash 0
+   and coll None -> coll(v0-1) = opening derivative MTM held as a liability with no cash. Toy book:
+   target 154,414.82, value(-1) 153,936.27, difference = derivative MTM 478.55. Biases Trial[b].
+   [Verified by reading opening() and coll(): accepted.]
+3. MAJOR (confirmed by run). Memory grows with every path: Path.collect releases only Path[s];
+   after 8 paths 208 Market items, 8 Liabilities items and Scenarios.path / fixings / source
+   entries remain.
+4. MAJOR. Identities and replay weaker than claimed: id_collateral is a tautology (coll defined as
+   mtm/fx); id_cash adds back the model's own conv, cost and vm; replay takes acc, fxv, liability
+   payments, leg values, plans, haircut rates and mtm_post from the model, so collateral in the
+   replay is circular. No check that units >= 0, sold <= free, or of the opening state. Finding 2
+   passes every identity and the replay.
+5. MAJOR (latent, from reading). CSA in a non-reporting currency: the foreign-currency sweep runs
+   before VM, VM is then added per currency, shortfall sums negative balances by currency -> false
+   shortfall and double fx cost. Never shows today: every CSA is USD. [Verified by reading.]
+6. MAJOR (confirmed by grep). Decision floor input is dead: DecisionInputs.floor read by neither
+   strategy; cash_floor_ratio has no effect; decisions and funding months use different floors.
+7. MAJOR (latent). Supplied rows (FlowBook) can leak the future: expected_ladder uses realised
+   path receipts after the node; supplier V discounts realised receipts. Harmless with the toy
+   constant-CPR supplier; a path-dependent ABS would leak.
+8. MINOR/MAJOR. Rule tied to two currencies and template row order (rules.py:299-302; IndexError
+   or wrong-direction hedge if order changes); 'UST','BUND' defaults and BMA citations inside
+   almcore; strategy.IMPLEMENTATIONS a closed module global.
+9. MINOR. Tests: test_trial_space_overrides_spec never builds a derived Space; an assert ends in
+   `or True` (test_model.py:73); STRESS_UP_ID case always skipped; collateral vector test checks
+   shape + tautology; compression test accepts up to 100% error; REPORT says merged/unmerged
+   bit-identical, test allows 1e-9 x balance; fixture tag ignores almcore/*.py.
+10. MINOR. FromRun.t != v0-1 accepted silently; a registered view id inside 1..n_g2 or 9001
+    silently replaces that path; funding_sale ignores sweep cost on foreign proceeds; dead and
+    wrong helpers months_held / cohort_month.
+11. MINOR. Conventions: liability Spaces keep scen_id / valuation_month; `v` is a node in
+    Market[s, v] and RunSpec.v0 but a close (node-1) in Liabilities.value(v), Path.liab_value(v);
+    dm and r are not §2.1 names; plan.cost positive when paid.
+12. MINOR. Performance/fragility: haircut masks rebuilt every month per cohort with Python loops;
+    first/last_decision O(t) per month; caches kept for merged-away cohorts; supplier flowbook
+    O(N^2); module globals in books.prepare (not thread-safe); sched_cache.pkl unversioned; one
+    global ~/alm_build/core1/pkg whose links point to the last worktree built.
+13. Platform gaps: derived Space does not inherit child Spaces (real modelx limitation); spec for
+    an unknown nested Space ignored silently (real modelx-cython validation gap); GIL note is a
+    build issue.
+Found sound: QuantLib oracle independent; no-look-ahead test on fixings and curves real; node-date
+flows excluded from value and counted in receipts consistently; plan FX costs applied once;
+key-rate scaling same for assets and liabilities; haircut sale accounting; funding_sale respects
+encumbrance; del Decision[t] only in temporary items; almcore never imports model/; merge rowmap
+and encumbrance carry-over; net and gross buffer arithmetic.
