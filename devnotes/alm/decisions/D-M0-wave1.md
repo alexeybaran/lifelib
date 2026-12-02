@@ -579,3 +579,13 @@ Kernel alone on four threads: 0.20 s for the six views.
   and credit models and their calibration; should the residual tranche be valued.
 
 Owner, 2026-12-02: the 1 s per valuation-date budget for ABS (workload W6) is dropped; like the optimiser, the aim is the best achievable time. Prepayment and credit parameters are inputs to the projection, not constants of a kernel.
+
+### Owner's decisions, 2026-12-02 (modelx prototype, ABS, optimiser)
+
+| Topic | Decision |
+|---|---|
+| modelx prototype | Integrate release of a child item (`del Trial[b]`) and nested collect. The parent-reference fix sits between them on the branch and does what the owner expected (inside `Path[3].Trial[b]`, a reference to `Path` means `Path[3]`), so the whole reviewed branch (22 commits) is merged into the modelx working branch at `cf0da32`. It includes the behaviour change that editing a Space formula clears the durable items built on it. |
+| Shocks inside the item | Standard for kernels only (1.5x there, no gain for scalar Cells). |
+| ABS behavioural models | Prepayment and credit rates are inputs to the projection; the kernel must not contain the behavioural formulas (X-ABS built them in — to be reworked). |
+| Residual tranche | Ignored: the ABS model is an illustrative prototype. |
+| Candidate pools | There will not be 100,000 candidates; even 10,000 is likely too many. Design point is about 1,000 or fewer (measured: 18.5 ms per decision at 5,000 held / 1,000 candidates). Pre-screening is not needed. |

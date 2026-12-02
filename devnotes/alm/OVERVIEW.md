@@ -33,10 +33,10 @@ flowchart LR
   end
   subgraph mx["one modelx model"]
     SC[Scenarios] --> MK["Market[s, v, shock]"]
-    MK --> AS["Assets[s]<br/>opening books, candidate pools"]
+    MK --> AS["Assets[s]<br/>opening books and candidate pools:<br/>bonds, floaters, swaps, FX forwards, currency swaps<br/>plus rows supplied by Cell-modelled assets"]
     MK --> LB["Liabilities[s]<br/>lifelib product model via collect"]
-    CM["Cell-modelled assets<br/>loans + waterfall (ABS)"] --> PF
-    AS --> PF["Portfolio[s]<br/>qty, cash, collateral, trades by month"]
+    CM["Cell-modelled assets<br/>loans + waterfall (ABS)"] --> AS
+    AS --> PF["Portfolio[s]<br/>units held, cash by currency,<br/>collateral by agreement, trades by month"]
     LB --> PF
     ST[Strategy / Mandate] --> PF
     PF --> RS[Results]
