@@ -97,6 +97,20 @@ def project(part):
     return rows[0], est, bst
 
 
+def loan_rows(i):
+    """Inspection, not read by the projection: [8, nw] rows of cut-off loan i on the path,
+    rows_names + note rate (ni, sp, up, rc, bl, ls, df, rate), by the chosen model; through
+    the same kernels as the pool (api.loan_rows_*), on demand."""
+    T = tape(0)
+    st = api.fresh_state(T, lag)
+    if B.standard() == 1:
+        return api.loan_rows_fused(T, [i], 0, st, mr_row()[None, :], ix_row()[None, :],
+                                   B.prepay_coef(), B.default_coef(), B.severity_coef(), lag)[0]
+    smm, gp, offp, mdr, gd, offd, sev, _ = tables(0)
+    return api.loan_rows_tables(T, [i], 0, st, ix_row()[None, :], smm, mdr, sev, lag, gp, offp,
+                                gd, offd)[0]
+
+
 def run():
     """The cut-off pool on the path: (rows [7, nw], est, bst)."""
     r, est, bst = project(0)

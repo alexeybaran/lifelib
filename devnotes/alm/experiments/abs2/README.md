@@ -62,6 +62,8 @@ flowchart TB
   default rates); a floating loan's annuity factor runs by recurrence between resets with
   annual anchors (engine and fused alike). Pool rows are `[view, cohort, month, item]` inside the
   kernels and `[view, cohort, item, month]` from `api`.
+* `api.loan_rows_fused / loan_rows_tables` (inspection, opt-in): `[m, 8, nw]` rows of chosen
+  loans in one view, with the note rate; separate entry points, the pool runs are untouched.
 * `build_lib.py` compiles the three modules as **one unit** (`_kernel`, re-exported under the
   module names) so the shared helpers inline; `--modules` builds them separately.
 * `api` — chunking (results do not depend on the number of threads), threads (the kernels
@@ -93,7 +95,15 @@ m = MD.build_model(PL.make_pool(1000))
 fb = m.Book.book(1)                 # FlowBook of the four tranches on path 1: R, V, K
 m.Path[1].Date[5].View[0].pv(2, 0.0)  # inspect: value of M at month 60, base view
 m.Path[1].Rates[7].smm(30, 0)        # inspect: loan 7's prepayment rate in month 30 (Cells)
+m.Path[1].loan_rows(7)               # inspect: loan 7 on the path, [8, 361] (api.LOAN_ROWS)
+m.Path[1].Date[5].loan_rows(7, 2)    #   and from its state at month 60 in view 2 (zero if dead)
 ```
+
+`loan_rows` gives net interest, scheduled and unscheduled principal, recoveries, balance,
+losses, defaults and the note rate by month, by the chosen model. It is computed on demand
+through the same kernels for that loan only (`api.loan_rows_fused` / `loan_rows_tables`: the
+chosen loans, by position or mask, each its own cohort, one view; the note rate by
+`engine.rate_path`); the pool projection is unchanged.
 
 **1. Change a prepayment parameter.** The coefficients are inputs:
 

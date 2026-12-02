@@ -47,6 +47,12 @@ most of them the fused loop's prefix reuse. **Defaults (Q4):** the standard defa
 market input (hazard by FICO, LTV × age curve × post-IO payment shock by age); it shares only the
 annual-to-monthly conversion with prepayment. Two tests pin it.
 
+**Per-loan rows (owner, opt-in).** `Path.loan_rows(i)`, `Date.loan_rows(i, x)`: one loan's
+balance, note rate, principal, interest, defaults, recoveries, losses by month, by the chosen
+model, through the same kernels for the chosen loans only (`api.loan_rows_*`). Pool path:
+one process, alternating against `aeed603`'s kernel, path −0.7%, date −6.6% / +2.1%
+(fused / tables; noise), bit for bit (`results/loan_rows_zero_cost.jsonl`). Oracle: ≤ 9.6e-15 (tests; every parity run).
+
 ## Parity
 
 `results/parity.jsonl` (5 variants × live / export / compiled 3.13 / 3.14t × 1 and 4 workers,
@@ -150,7 +156,5 @@ placeholders.
 
 ## What the decisions may lose
 
-* No clicking into one loan's flows inside the model; it is a library call on one loan or the
-  oracle (an opt-in per-loan output would restore it).
 * The oracle shares the specification, not code, with the kernel; the first version's scalar
   Cells agreed with both to 2.2e-13.

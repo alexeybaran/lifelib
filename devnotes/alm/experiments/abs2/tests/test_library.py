@@ -100,3 +100,49 @@ def test_default_rates_do_not_react_to_the_market(case):
                         np.ascontiguousarray(views[:, 1]), CP, CD, CS, P.LAG)
     assert a[1].shape[1] == 1 and np.array_equal(a[1], b[1])      # default: one shared row
     assert not np.array_equal(a[0][:, 0], b[0][:, 1])             # prepayment does react
+
+
+def _oracle_loan(L, i, v0, state, mr, idx, beh, k=0):
+    """[8, nw] of the oracle: its rows and the note rate from its states."""
+    rr, states = O.loan_rows(L, i, v0, state, mr, idx, beh, P.LAG, k, want_states=True)
+    rate = [O.state_of(states, w)[1] if w >= v0 else 0.0 for w in range(P.NW)]
+    return np.array([rr[r] for r in O.ROWS] + [rate])
+
+
+def test_loan_rows_against_the_oracle(case):
+    """Per-loan rows (opt-in) on the path and in each view of a date: every row of every chosen
+    loan against the oracle; tables equal fused bit for bit; all loans add up to the pool."""
+    pool, lnp, mr1, idx1 = case
+    n = len(pool['bal0'])
+    loans, beh = O.loans_of(pool), O.Standard()
+    st = api.fresh_state(pool, P.LAG)
+    assert api.LOAN_ROWS[:7] == O.ROWS and api.LOAN_ROWS[7] == 'rate'
+    sel = [0, 3, 7, 13]
+    a = api.loan_rows_fused(pool, sel, 0, st, mr1, idx1, CP, CD, CS, P.LAG)
+    mask = np.zeros(n, bool)
+    mask[sel] = True
+    assert np.array_equal(a, api.loan_rows_fused(pool, mask, 0, st, mr1, idx1, CP, CD, CS, P.LAG))
+    smm, mdr, sev, _ = api.rate_tables(pool, 0, st, mr1, idx1, CP, CD, CS, P.LAG)
+    assert np.array_equal(a, api.loan_rows_tables(pool, sel, 0, st, idx1, smm, mdr, sev, P.LAG))
+    ostates = {}
+    for m, i in enumerate(sel):
+        e = _oracle_loan(loans[i], i, 0, (pool['bal0'][i], pool['cpn0'][i], 0.0, [0.0] * P.LAG),
+                         mr1[0], idx1[0], beh)
+        assert rel(a[m], e) < 3e-13
+        ostates[i] = O.loan_rows(loans[i], i, 0, (pool['bal0'][i], pool['cpn0'][i], 0.0,
+                                                  [0.0] * P.LAG), mr1[0], idx1[0], beh)[1]
+    whole = api.loan_rows_fused(pool, np.arange(n), 0, st, mr1, idx1, CP, CD, CS, P.LAG)
+    pool_rows = api.project_fused(pool, 0, st, mr1, idx1, CP, CD, CS, P.LAG)[0][0, 0]
+    assert rel(whole[:, :7].sum(axis=0), pool_rows) < 1e-14
+    # a date: the loans restart from the states the path run saved, in each of the six views
+    q, v = P.VDATES.index(60), 60
+    f = api.project_fused(pool, 0, st, mr1, idx1, CP, CD, CS, P.LAG, save_v=P.VDATES)
+    stv = api.state_at(f[1], f[2], q)
+    views = M.date_views(lnp, v)
+    mrv, idxv = np.ascontiguousarray(views[:, 0]), np.ascontiguousarray(views[:, 1])
+    for k in range(6):
+        b = api.loan_rows_fused(pool, sel, v, stv, mrv, idxv, CP, CD, CS, P.LAG, view=k)
+        for m, i in enumerate(sel):
+            e = _oracle_loan(loans[i], i, v, O.state_of(ostates[i], v), views[k, 0], views[k, 1],
+                             beh, k)
+            assert rel(b[m], e) < 3e-13
