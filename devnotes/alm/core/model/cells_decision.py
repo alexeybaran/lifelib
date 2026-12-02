@@ -130,8 +130,9 @@ def inputs():
 
 def plan():
     """The strategy's TradePlan (one interface: the rule or the mandate optimiser, chosen per
-    decision by the strategy's ``optimiser_at`` policy)."""
-    return R.strategy().decide_any(inputs(), first=R.first_decision(dm))
+    decision by the strategy's policy ``use_optimiser(trial, k, as_of)`` with the run's id and
+    the decision's index within the run)."""
+    return R.strategy().decide(inputs(), trial=R.trial_id(), k=R.decision_index(dm))
 
 
 def bought():

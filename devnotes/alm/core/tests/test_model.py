@@ -325,13 +325,26 @@ def test_projection_on_prescribed_paths(m):
 
 
 def test_optimiser_selection_policy(m):
-    """Owner, 2026-12-02: the optimiser at every decision (run 1), the rule at every decision
-    (run 0), or the optimiser at the first decision and the rule after it (run 17); all return
-    a TradePlan.  Reproducibility 'exact' (run 18: a cold full LP) and 'fast' (run 1: column
-    pricing) give the same plans to ~1e-8."""
-    assert [m.Path[0].Run[17].plan(t).method for t in (11, 23)] == ['lp', 'rule']
-    assert [m.Path[0].Run[1].plan(t).method for t in (11, 23)] == ['lp', 'lp']
-    assert [m.Path[0].Run[0].plan(t).method for t in (11, 23)] == ['rule', 'rule']
-    a, b = m.Path[0].Run[1].plan(11), m.Path[0].Run[18].plan(11)
-    assert np.array_equal(a.buy_rows, b.buy_rows)
-    assert np.allclose(a.buy_units, b.buy_units, rtol=1e-8, atol=1e-6)
+    """Owner, 2026-12-02, through X-OPT4's predicate interface: ``use_optimiser`` is a preset
+    -- 'optimiser' (run 1, kind 'mandate'), 'rule' (run 0, kind 'rule'), 'first_of_trial'
+    (run 17) -- or a predicate (trial, k, as_of) -> bool (run 19: the rule first, the optimiser
+    after); the model supplies ``trial`` (the run id) and ``k`` (the decision's index).  Every
+    decision returns a TradePlan.  Reproducibility 'exact' (run 18: every decision solved cold)
+    and 'fast' (run 1: the second decision warm from the first) give the same plans to ~1e-8."""
+    methods = lambda r: [m.Path[0].Run[r].plan(t).method for t in (11, 23)]
+    assert methods(17) == ['lp', 'rule'] and methods(19) == ['rule', 'lp']
+    assert methods(1) == ['lp', 'lp'] and methods(0) == ['rule', 'rule']
+    R = m.Path[0].Run[19]
+    assert (R.trial_id(), R.decision_index(11), R.decision_index(23)) == (19, 0, 1)
+    assert R.decision(23)['plan'].diagnostics['k'] == 1
+    for t in (11, 23):
+        a, b = m.Path[0].Run[1].plan(t), m.Path[0].Run[18].plan(t)
+        assert np.array_equal(a.buy_rows, b.buy_rows)
+        assert np.allclose(a.buy_units, b.buy_units, rtol=1e-8, atol=1e-6)
+    s = m.Path[0].Run[1].strategy()
+    assert s.decisions().loop.decider.mode == 'warm'
+    assert m.Path[0].Run[18].strategy().decisions().loop.decider.mode == 'cold'
+    from almcore.portfoliolib import StrategySpec, strategy as pfs
+    for bad in (('use_optimiser', 'sometimes'), ('reproducibility', 'quick')):
+        with pytest.raises(ValueError):
+            pfs.make(StrategySpec('mandate', (bad,)), m.Strategy.defaults).decisions()

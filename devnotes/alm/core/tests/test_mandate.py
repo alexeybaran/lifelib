@@ -247,3 +247,33 @@ def test_plan_independent_of_cohort_blocking(gran):
     key = lambda p, i: sorted((str(i.cand.issuer_name[r]), int(i.cand.tenor[r]), int(i.cand.kind[r]),
                                round(float(u), 6)) for r, u in zip(p.buy_rows, p.buy_units))
     assert key(pc, c) == key(pd, d)
+
+
+# ------------------------------------------------------------------ 2. one selection policy
+
+def test_decisions_policy_and_reproducibility():
+    """X-OPT4's inner loop behind the core boundary: ``use_optimiser`` is a preset or a
+    predicate (trial, k, as_of); 'exact' solves every decision cold (bit-equal to the one-shot
+    optimiser), 'fast' warm from the previous decision (equal to ~1e-8)."""
+    from almcore.mandate import Decisions
+    seq = [inputs(cash=np.array([c, 0.0])) for c in (2.0e4, 6.0e4, -4.0e4)]
+    md = mandate()
+    got = {}
+    for name in ('optimiser', 'rule', 'first_of_trial', lambda trial, k, as_of: trial == 1):
+        d = Decisions(md, name, reproducibility='exact')
+        got[str(name)[:8]] = [d.decide(x, trial=tr, k=k).method
+                              for tr in (0, 1) for k, x in enumerate(seq)]
+    assert got['optimise'] == ['lp'] * 6 and got['rule'] == ['rule'] * 6
+    assert got['first_of'] == ['lp', 'rule', 'rule'] * 2
+    assert got['<functio'] == ['rule'] * 3 + ['lp'] * 3
+    exact, fast = Decisions(md, reproducibility='exact'), Decisions(md, reproducibility='fast')
+    assert fast.loop.decider.mode == 'warm' and exact.loop.decider.mode == 'cold'
+    for k, x in enumerate(seq):
+        a, b = exact.decide(x, k=k), fast.decide(x, k=k)
+        assert xmandate.plan_digest(a) == xmandate.plan_digest(lp_decide(md, x))
+        assert abs(a.objective - b.objective) <= 1e-8 * abs(a.objective)
+        assert np.allclose(a.sell_units.sum(), b.sell_units.sum(), atol=1e-6)
+    with pytest.raises(ValueError):
+        Decisions(md, 'sometimes')
+    with pytest.raises(ValueError):
+        Decisions(md, reproducibility='quick')

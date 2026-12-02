@@ -32,6 +32,12 @@ HC = Haircuts((HaircutRule('receipts', 'rating', 'BBB', 0.10),
                HaircutRule('sales', 'rating', 'BBB', 0.05)))
 
 
+def lp_after_first(trial, k, as_of):
+    """A selection policy (a predicate, importable so that the export can pickle it): the
+    rule at a run's first decision, the optimiser after it."""
+    return k >= 1
+
+
 def position():
     """An explicit opening position: the opening book (units, 30% of the government bonds
     encumbered), a supplied flow book (two ABS tranches), cash in both currencies."""
@@ -63,8 +69,10 @@ SPECS = {
     12: RunSpec(horizon=T, strategy=StrategySpec('rule', (('sale_mode', 'pro_rata'),)), label='pro rata'),
     13: RunSpec(horizon=T, haircuts=HC, label='haircuts'),
     14: RunSpec(horizon=T, v0=12, opening=FromRun(0, 0, 11), label='forward view from node 12'),
-    17: RunSpec(horizon=T, strategy=StrategySpec('select', (('optimiser_at', 'first'),)),
+    17: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('use_optimiser', 'first_of_trial'),)),
                 label='optimiser at the first decision, rule after'),
+    19: RunSpec(horizon=T, strategy=StrategySpec('rule', (('use_optimiser', lp_after_first),)),
+                label='rule at the first decision, optimiser after (a predicate)'),
     18: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('reproducibility', 'exact'),)),
                 label='mandate, exact reproducibility'),
     16: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('eligible', (('sector', ('SPV', 'DERIV')),)),)),

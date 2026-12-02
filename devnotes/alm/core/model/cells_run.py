@@ -409,6 +409,18 @@ def first_decision(t):
     return all(not is_decision(u) for u in range(v0(), t))
 
 
+def decision_index(t):
+    """Index of the decision at close t within the run (0 for the first): the ``k`` of the
+    strategy's selection policy ``use_optimiser(trial, k, as_of)``."""
+    return sum(1 for u in range(v0(), t) if is_decision(u))
+
+
+def trial_id():
+    """The run's id for the selection policy (its ``trial``): ``r`` in ``Path[s].Run[r]``; a
+    Space derived by ``build.derive_run`` (``Trial[b]``) returns its own item key."""
+    return r
+
+
 def last_decision(t):
     """The latest decision month at or before t (-1: none since the opening)."""
     for u in range(t, v0() - 1, -1):

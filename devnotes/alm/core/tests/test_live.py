@@ -81,6 +81,17 @@ def test_trial_space_derived_from_run(m):
     assert t.decision(11)['plan'].method == 'rule'
     t2 = m.Path[0].Trial[3.0e6]
     assert t2.value(T - 1) > t.value(T - 1)
+    # the selection policy sees the trial's key as ``trial`` (Cell trial_id, set by derive_run)
+    assert (t.trial_id(), t2.trial_id(), m.Path[0].Run[0].trial_id()) == (2.0e6, 3.0e6, 0)
+    if 'Trial2' not in m.Path.spaces:
+        pol = (('use_optimiser', lambda trial, k, as_of: trial > 2.5e6),)
+        build.derive_run(m, 'Trial2', lambda b: None,
+                         lambda: RunSpec(horizon=T_, opening=Scaled(amount=b),
+                                         strategy=StrategySpec('rule', pol_)),
+                         refs=dict(RunSpec=RunSpec, Scaled=Scaled, StrategySpec=StrategySpec,
+                                   T_=T, pol_=pol))
+    assert [m.Path[0].Trial2[b].decision(11)['plan'].method for b in (2.0e6, 3.0e6)] == \
+        ['rule', 'lp']
 
 
 def test_compression_option():

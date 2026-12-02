@@ -415,17 +415,24 @@ def _runs_state(s, r, t):
     return Path[s].Run[r].position(t)
 
 
-def derive_run(model, name, formula, run_spec, refs=None):
+def derive_run(model, name, formula, run_spec, refs=None, trial_id=None):
     """A framework's run Space: a child of ``Path`` derived from ``Run`` whose input Cell
     ``run_spec`` is replaced (e.g. a funding trial ``Trial[b]`` opening at value b).  The
     relative References to the enclosing items are set on the derived Space and its
-    ``Decision`` child."""
+    ``Decision`` child.  ``trial_id`` replaces the Cell of that name (the ``trial`` the
+    strategy's selection policy sees); by default it returns the derived Space's item key
+    (``b``), as ``Run.trial_id`` returns ``r``."""
+    import inspect
     path = model.Path
     sp = path.new_space(name, bases=path.Run, formula=formula)
     for k, v in (refs or {}).items():
         setattr(sp, k, v)
     sp.P = path
     sp.cells['run_spec'].formula = run_spec
+    if trial_id is None:
+        key = tuple(inspect.signature(formula).parameters)
+        trial_id = f'lambda: {key[0] if len(key) == 1 else "(" + ", ".join(key) + ")"}'
+    sp.cells['trial_id'].formula = trial_id
     dsp = sp.spaces['Decision'] if 'Decision' in sp.spaces else \
         sp.new_space('Decision', bases=path.Run.Decision, formula=_decision_key)
     dsp.P = path
