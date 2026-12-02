@@ -498,11 +498,6 @@ def decision(t):
     return out
 
 
-def first_decision(t):
-    """Whether the decision at close t is the run's first."""
-    return decision_index(t) == 0
-
-
 def decision_index(t):
     """Index of the decision at close t within the run (0 for the first): the ``k`` of the
     strategy's selection policy ``use_optimiser(trial, k, as_of)``."""

@@ -77,6 +77,10 @@ def compression_error():
 # ---- Compression (static) ------------------------------------------------------------------
 
 def full_indices():
+    """The policies of the book (``sample_points``: a compilation trace's representative subset,
+    () in every model run -- see ``model.compile``)."""
+    if sample_points:
+        return tuple(sample_points)
     return tuple(range(len(Data.point_id())))
 
 
@@ -87,10 +91,10 @@ def calib_flows():
     ids = full_indices()
     n = max((len(r[i].cf) for i in ids), default=0)
     out = np.zeros((len(ids), n))
-    for i in ids:
+    for row, i in enumerate(ids):
         cf = r[i].cf
         for k in cf:
-            out[i, k] = cf[k]
+            out[row, k] = cf[k]
     return out
 
 
@@ -102,15 +106,17 @@ def selection():
         return ids, np.ones(n)
     k = max(1, int(round(n / ratio)))
     cf0 = calib_flows()
-    size = np.asarray(Data.premium(), float) * np.asarray(Data.policy_count(), float)
+    size = (np.asarray(Data.premium(), float) * np.asarray(Data.policy_count(), float))[ids]
     years = -(-cf0.shape[1] // 12)
     feats = np.zeros((n, years))
     for y in range(years):
         feats[:, y] = cf0[:, 12 * y:12 * y + 12].sum(1)
     if strata:
-        arch = np.asarray(Data.is_rollover()).astype(int) * 2 + np.asarray(Data.is_annual_redeclare()).astype(int)
+        arch = (np.asarray(Data.is_rollover()).astype(int) * 2
+                + np.asarray(Data.is_annual_redeclare()).astype(int))[ids]
         key = np.array([f'{a}/{g}/{"future" if d < 0 else "inforce"}' for a, g, d in
-                        zip(arch, Data.guar_period(), Data.duration_mth())])
+                        zip(arch, np.asarray(Data.guar_period())[ids],
+                            np.asarray(Data.duration_mth())[ids])])
     else:
         key = np.zeros(n, dtype=object)
     reps, w = [], []

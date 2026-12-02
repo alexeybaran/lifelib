@@ -105,7 +105,7 @@ def receipts_table(i, n, shock):
     """Receipts [tranche, month] of a deal issued at close i, as of node n (months
     0..horizon-1; n = REAL(): the realised receipts)."""
     out = np.zeros((2, horizon))
-    for m in range(i + 1, horizon):
+    for m in range(i + 1, min(horizon, i + supplier['term'] + 1)):    # the deal's life
         for j in (0, 1):
             out[j, m] = tranche_cash(i, n, shock, m, j)
     return out
@@ -118,7 +118,7 @@ def value_at(i, node, shock):
     c = Market[node, shock].context()
     k = disc_role()
     out = np.zeros(2)
-    for m in range(max(node, i + 1), horizon):
+    for m in range(max(node, i + 1), min(horizon, i + supplier['term'] + 1)):
         out += R[:, m] * c.df_month(k, m + 1 - node)
     return out
 
@@ -129,8 +129,10 @@ def flowbook(i):
     N = n_nodes
     V = np.full((2, N), np.nan)
     E = np.full((2, N, horizon), np.nan)
-    for node in range(i + 1, N):
+    end = min(N, i + supplier['term'] + 2)          # nodes after the deal's last flow: 0
+    for node in range(i + 1, end):
         V[:, node] = value_at(i, node, -1)
+    V[:, end:] = 0.0
     for node in risk_nodes:
         if i < node < N:
             E[:, node, :] = receipts_table(i, node, -1)

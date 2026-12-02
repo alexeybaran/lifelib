@@ -44,5 +44,5 @@ if __name__ == '__main__':
     if len(sys.argv) > 2 and sys.argv[2] == 'compile':
         # trace 72 months (decisions at 11..71, funding sales, merges): the full 600-month trace
         # held ~6 GB and was killed for memory while gcc ran
-        sys.exit(cmp.compile_model(folder, T, runs=(0, 1, 3), sample_months=72, **kw()))
+        sys.exit(cmp.compile_model(folder, T, **kw()))
     print('export s', export.export(folder, T, **kw()))

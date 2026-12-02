@@ -66,7 +66,7 @@ def diff(a, b):
 if __name__ == '__main__':
     folder = Path(sys.argv[2]).expanduser()
     if sys.argv[1] == 'build':
-        sys.exit(cmp.compile_model(folder, T, runs=RUNS, **kw()))
+        sys.exit(cmp.compile_model(folder, T, **kw()))
     live = build.build_model(model_name='PARLIVE', horizon=T, **kw())
     out = {'live': collect(live)}
     for pkg in ('core_model', 'core_model_cy'):

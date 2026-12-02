@@ -75,7 +75,9 @@ SCENARIO_PARAMS = dict(
     grid_months=600, n_table=1801, memo_days=11700, stress_month=30,
     liab_disc_role='USD.OIS', liab_rate_role='USD.OIS')
 
+# node_every: the supplier hands E and K at the nodes of decisions every that many months
 SUPPLIER = dict(term=180, loan_rate=0.055, cpr=0.08, cpr_beta=0.0, senior=0.8, coupons=(0.045, 0.07),
+                node_every=1,
                 disc='A.CORP.USD',
                 risk_labels=tuple(f'kr{k}y.USD' for k in (2, 5, 10, 20, 30)) + ('par.USD',),
                 offer_months=())
@@ -341,7 +343,7 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
     scen.Scenarios = scen
     _add(scen, cells_market, ('dom_factors', 'for_factors', 'g2_set', 'det_set', 'stress_set',
                               'set_info', 'source', 'path', 'fixings', 'shock_def',
-                              'shock_index', 'context_for', 'node_date', 'liab_curve',
+                              'shock_index', 'context_for', 'liab_curve',
                               'liab_rate_curve'))
     # the calibration pair's market (path 0 at t0, and Liabilities.compression_error)
     calib_market = model.new_space('CalibMarket', formula=_key_none)
@@ -351,7 +353,7 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
 
     comp = model.new_space('Compression')
     for k, v in dict(Data=data, np=np, kmeans2=scipy.cluster.vq.kmeans2, ratio=float(compression),
-                     strata=True, seed=1).items():
+                     strata=True, seed=1, sample_points=()).items():
         setattr(comp, k, v)
     _add(comp, cells_liabilities, ('full_indices', 'calib_flows', 'selection', 'points',
                                    'weights', 'weight'))
@@ -412,7 +414,8 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
     for k, v in dict(Market=market, Scenarios=scen, assetlib=assetlib, np=np, horizon=T,
                      n_nodes=n_nodes, conv=U.conventions(),
                      supplier=dict(SUPPLIER, **(supplier or {})),
-                     risk_nodes=tuple(c + 1 for c in U.decision_months(T, 1))).items():
+                     risk_nodes=tuple(c + 1 for c in U.decision_months(
+                         T, dict(SUPPLIER, **(supplier or {})).get('node_every', 1)))).items():
         setattr(sup, k, v)
     _add(sup, cells_supplier)
 
