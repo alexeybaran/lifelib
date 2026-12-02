@@ -1,0 +1,3 @@
+{"what": "fused path", "old": "aeed603", "old_s": 0.14870341999994707, "new_s": 0.1476903590000802, "change_pct": -0.6812627442376429, "repeats": 11, "bit_equal": true, "load": 0.9833984375}
+{"what": "fused date", "old": "aeed603", "old_s": 0.44296409799972025, "new_s": 0.41377828499935276, "change_pct": -6.588753610543385, "repeats": 11, "bit_equal": true, "load": 0.9833984375}
+{"what": "tables date", "old": "aeed603", "old_s": 0.48651663700002246, "new_s": 0.4964910280004915, "change_pct": 2.0501644223255067, "repeats": 11, "bit_equal": true, "load": 0.9833984375}
