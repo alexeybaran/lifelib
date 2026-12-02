@@ -5,7 +5,7 @@
 the owner's `claude/lifelib-asset-alm-library-s3l80l` (modelx `cf0da32`: release of a child
 item, parent reference, nested collect). Builds outside the repository (`~/alm_build/core1`).
 Interfaces as built: [`INTERFACES.md`](INTERFACES.md); how to build and run: [`README.md`](README.md);
-`rerun.sh` reproduces the tests and the headline numbers from built artifacts.
+`rerun.sh` reproduces the tests, runtime parity and the headline numbers from built artifacts (10 min). Raw measurements: `results/final/`.
 
 ## What was built
 

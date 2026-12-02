@@ -1,0 +1,9 @@
+{"pkg": "core_model", "workers": 1, "paths": 4, "seconds": 38.61390596400088, "gil": false, "peak_rss_mb": 3435.21875, "checksum": 5249183.989807653, "shortfall_t_last": 0.0}
+{"pkg": "core_model", "workers": 1, "paths": 4, "seconds": 38.87503556399861, "gil": false, "peak_rss_mb": 3406.8984375, "checksum": 5249183.989807653, "shortfall_t_last": 0.0}
+{"pkg": "core_model", "workers": 1, "paths": 4, "seconds": 39.960414253000636, "gil": false, "peak_rss_mb": 3478.19921875, "checksum": 5249183.989807653, "shortfall_t_last": 0.0}
+{"pkg": "core_model", "workers": 2, "paths": 4, "seconds": 24.260119262000444, "gil": false, "peak_rss_mb": 3811.48046875, "checksum": 5249183.989807653, "shortfall_t_last": 0.0}
+{"pkg": "core_model", "workers": 2, "paths": 4, "seconds": 24.220812164001472, "gil": false, "peak_rss_mb": 3788.65625, "checksum": 5249183.989807653, "shortfall_t_last": 0.0}
+{"pkg": "core_model", "workers": 2, "paths": 4, "seconds": 24.644810785999653, "gil": false, "peak_rss_mb": 3775.06640625, "checksum": 5249183.989807653, "shortfall_t_last": 0.0}
+{"pkg": "core_model", "workers": 4, "paths": 4, "seconds": 17.184243171999697, "gil": false, "peak_rss_mb": 4541.48046875, "checksum": 5249183.989807653, "shortfall_t_last": 0.0}
+{"pkg": "core_model", "workers": 4, "paths": 4, "seconds": 16.32279545900019, "gil": false, "peak_rss_mb": 4577.4140625, "checksum": 5249183.989807653, "shortfall_t_last": 0.0}
+{"pkg": "core_model", "workers": 4, "paths": 4, "seconds": 15.88416037999923, "gil": false, "peak_rss_mb": 4585.37109375, "checksum": 5249183.989807653, "shortfall_t_last": 0.0}

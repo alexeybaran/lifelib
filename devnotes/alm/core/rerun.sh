@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CORE-1: tests and headline numbers from built artifacts (target < 15 minutes, 4-core machine).
+# CORE-1: tests and headline numbers from built artifacts (10 min measured, 4-core machine).
 #
 # Builds (outside the repository, ~/alm_build/core1), made once (README "Build"):
 #   python build_ext.py                                   # kernels, 3.13 (~1 min)
@@ -31,7 +31,8 @@ $PY -m pytest -q tests/test_live.py 2>&1 | tail -1
 echo "== live == exported == compiled (T = 36; 3 paths x 4 runs)"
 if [ -d "$B/parity/core_model_cy" ]; then
   $PY bench/parity.py check "$B/parity" > "$OUT/parity.json" 2>/dev/null
-  $PY -c "import json; d=json.load(open('$OUT/parity.json')); print('worst rel', d['worst_rel'], 'bit-equal', d['bit_equal'])"
+  # (HiGHS prints a banner on stdout: the JSON starts at the first '{')
+  $PY -c "import json; t=open('$OUT/parity.json').read(); d=json.loads(t[t.index('{'):]); print('worst rel', d['worst_rel'], 'bit-equal', d['bit_equal'])"
 fi
 
 echo "== W1: 600 months, 5,000-unit sustained book, ~1,000 candidates x 49 decisions (one core)"
