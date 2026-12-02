@@ -62,7 +62,11 @@ def expected_flows(c):
 def compression_error():
     """Error of the compressed book against full precision at close -1 on this path: value
     (relative) and the five key-rate sensitivities (relative to the parallel sum), plus the
-    representative count.  Full precision: zeros."""
+    representative count.  Full precision (no calibration pair is built): zeros."""
+    if CalibValuation is None:
+        n = len(Compression.full_indices())
+        return {'points': n, 'policies': n, 'value_full': float(value(-1, -1)),
+                'value': float(value(-1, -1)), 'value_rel_err': 0.0, 'kr_err_over_parallel': 0.0}
     full = [CalibValuation.collect(-1, s, j).sum.pv for j in (-1,) + tuple(kr_cols)]
     comp = [value(-1, j) for j in (-1,) + tuple(kr_cols)]
     fs = np.array(full[1:]) - full[0]

@@ -71,7 +71,9 @@ from model import compile as cmp, views
 
 TB, H = cmp.TRACE_BASE, cmp.TRACE_H
 m.Compression.sample_points = cmp.trace_points(m.Compression.Data)
-m.Compression.ratio = 2.0
+CAL = m.Compression.CalibValuation is not None       # the calibration pair is built
+if CAL:
+    m.Compression.ratio = 2.0                         # the compression branch
 STRESS, FWD = {stress_id}, views.forward_id(0, 12)
 plan = {{0: (0, 1, 2, 3, 4, 9), STRESS: (5, 6, 7), FWD: (8,)}}
 for s, ks in plan.items():
@@ -107,9 +109,12 @@ i0 = m.Compression.sample_points[0]
 L0 = P0.Liabilities
 L0.Actual[i0].collect_outputs()
 L0.Valuation[11, i0, -1].collect_outputs()
-m.CalibActual[i0, 0].collect_outputs()
-m.CalibValuation[-1, i0, 0, -1].collect_outputs()
-cov = cmp.check_coverage(m)
+if CAL:
+    m.CalibActual[i0, 0].collect_outputs()
+    m.CalibValuation[-1, i0, 0, -1].collect_outputs()
+cov = cmp.check_coverage(m, calibrate=CAL)
+import time
+open('trace_done.txt', 'w').write(repr(time.time()))
 json.dump(cov, open('trace_coverage.json', 'w'), indent=1)
 if cov['core_unvisited']:
     raise SystemExit('trace sample: Cells of the core never visited: ' + repr(cov['core_unvisited']))
@@ -185,7 +190,10 @@ CORE_SPACES = ('Scenarios', 'Universe', 'Strategy', 'Runs', 'Compression', 'Path
                'Decision', 'Market', 'Liabilities', 'Supplier')
 
 
-def check_coverage(model):
+CALIB_ONLY = ('Compression.calib_flows', 'Compression.weights')   # unreachable without compression
+
+
+def check_coverage(model, calibrate=True):
     """Cells visited by the sample, by Space class: every Cell of a core Space must have a
     value in some item (scalar flag or a non-empty cache); the product model's unvisited Cells
     are listed.  Returns {'core_unvisited': [...], 'product_unvisited': {...}, 'spaces': n}."""
@@ -216,6 +224,8 @@ def check_coverage(model):
             core += [f'{cls}.{n}' for n in un]
         elif un:
             prod[cls] = un
+    if not calibrate:            # by design: the compression branch needs the calibration pair
+        core = [c for c in core if c not in CALIB_ONLY]
     return {'core_unvisited': core, 'product_unvisited': prod, 'spaces': sorted(classes)}
 
 
@@ -234,7 +244,7 @@ def check_declared(pkg_dir):
     return bad
 
 
-def spec(T, n_shocks):
+def spec(T, n_shocks, calibrate=False):
     sec = ast.literal_eval((build.PRODUCT / 'spec_sec.py').read_text())
     sizes = sec['spaces']['Projection']['cells_param_size']
     big = 2147483647
@@ -245,9 +255,10 @@ def spec(T, n_shocks):
               'cells': {'rate': {'max_dense_entries': 1}}}
     return {'spaces': {
         'ESG': {'cells_param_size': {**dict.fromkeys(('i', 'j', 'm', 'k'), 1801)}},
-        'CalibMarket': market,
-        'CalibActual': prod_a,
-        'CalibValuation': prod_v,
+        # (the calibration pair is declared only when it is built: a spec entry for a Space
+        # that does not exist is ignored silently by the compiler, see repro/)
+        **({'CalibMarket': market, 'CalibActual': prod_a, 'CalibValuation': prod_v}
+           if calibrate else {}),
         'Scenarios': {'cells_param_size': {'s': big, 'shock': (-1, n_shocks), 'v': (0, T + 2),
                                            'm': (0, T + 2)}},
         # nested Spaces are declared inside their parent's 'spaces': everything per path is
@@ -263,8 +274,10 @@ def spec(T, n_shocks):
                                      'spaces': {'Actual': prod_a, 'Valuation': prod_v}},
                      'Supplier': {'cells_param_size': {'i': (-1, T + 1), 'm': (-1, T + 2),
                                                        'j': (0, 2), 'node': (0, T + 2),
+                                                       'n': (0, T + 3),     # as-of node; REAL
                                                        'shock': (-1, n_shocks), 'dm': (0, T + 1)}}}},
         'Universe': {'cells_param_size': {'t': (-1, T + 1)}},
+        'Runs': {'cells_param_size': {'s': big, 'r': big, 't': (-1, T + 1)}},
         'Compression': {'cells_param_size': {'idx': 100001}},     # policies: any book size
     }}
 
@@ -286,9 +299,11 @@ def compile_model(folder, T, python=None, **kw):
     ex = export.export(folder, T, specs=specs, **kw)
     root = str(HERE.parent)
     n_shocks = build.N_RISK + 2
-    (folder / 'spec.py').write_text(repr(spec(T, n_shocks)) + '\n')
+    (folder / 'spec.py').write_text(repr(spec(T, n_shocks, float(kw.get('compression', 0)) > 1)) + '\n')
     (folder / 'sample.py').write_text(SAMPLE.format(root=root, stress_id=build.STRESS_ID))
     t1 = time.perf_counter()
+    start = time.time()
+    (folder / 'trace_done.txt').unlink(missing_ok=True)
     with open(folder / 'compile.log', 'w') as stream:
         done = subprocess.run([python or sys.executable, '-c', _ENTRY.format(root=root), export.PKG,
                                '--sample', 'sample.py', '--spec', 'spec.py',
@@ -296,7 +311,7 @@ def compile_model(folder, T, python=None, **kw):
                               cwd=folder, stdout=stream, stderr=subprocess.STDOUT)
     t2 = time.perf_counter()
     rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024.0
-    trace_s = _trace_seconds(folder / 'compile.log')
+    trace_s = _trace_seconds(folder, start)
     bad = check_declared(folder / (export.PKG + '_cy')) if done.returncode == 0 else None
     out = dict(export_s=ex, trace_compile_s=t2 - t1, trace_s=trace_s, total_s=t2 - t0,
                peak_rss_mb=rss, exit=done.returncode, undeclared=bad)
@@ -306,10 +321,11 @@ def compile_model(folder, T, python=None, **kw):
     return done.returncode if not bad else 3
 
 
-def _trace_seconds(log):
-    """Seconds from the start of the log to the first line after the sample (the compiler's
-    translation), if the log carries timestamps; else None."""
-    return None
+def _trace_seconds(folder, start):
+    """Seconds of the traced sample: from the start of the compile process to the sample's
+    own end stamp (``trace_done.txt``)."""
+    f = Path(folder) / 'trace_done.txt'
+    return round(float(f.read_text()) - start, 1) if f.exists() else None
 
 
 def dry_run(folder, T, **kw):

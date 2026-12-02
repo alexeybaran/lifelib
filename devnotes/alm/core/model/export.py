@@ -22,7 +22,7 @@ def export(folder, T, package=PKG, **kw):
     try:
         if (folder / package).exists():
             shutil.rmtree(folder / package)
-        m.export(folder / package, locked_spaces=LOCKED)
+        m.export(folder / package, locked_spaces=[n for n in LOCKED if n in m.spaces])
     finally:
         m.close()
     return time.perf_counter() - t0

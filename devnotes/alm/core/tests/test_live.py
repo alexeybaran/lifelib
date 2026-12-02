@@ -100,8 +100,8 @@ def test_collect_releases_everything_per_path():
         grown = {k: after.get(k, 0) - before.get(k, 0) for k in after
                  if after.get(k, 0) > before.get(k, 0)}
         assert not grown, grown
-        for name in ('path', 'fixings', 'context_for'):
-            assert len(sc.cells[name]) == 0, name
+        for name in ('path', 'fixings', 'context_for'):   # built only with compression
+            assert name not in sc.cells or len(sc.cells[name]) == 0, name
     finally:
         model.close()
 

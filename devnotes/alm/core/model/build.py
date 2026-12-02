@@ -342,14 +342,20 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
         setattr(scen, k, v)
     scen.Scenarios = scen
     _add(scen, cells_market, ('dom_factors', 'for_factors', 'g2_set', 'det_set', 'stress_set',
-                              'set_info', 'source', 'path', 'fixings', 'shock_def',
-                              'shock_index', 'context_for', 'liab_curve',
-                              'liab_rate_curve'))
-    # the calibration pair's market (path 0 at t0, and Liabilities.compression_error)
-    calib_market = model.new_space('CalibMarket', formula=_key_none)
-    calib_market.Scenarios = scen
-    _add(calib_market, cells_market, ('price', 'rate'))
-    calib_market.new_cells('context', cells_market.calib_context)
+                              'set_info', 'source', 'shock_def', 'shock_index', 'liab_curve',
+                              'liab_rate_curve')
+         + (('path', 'fixings', 'context_for') if float(compression) > 1 else ()))
+    # the calibration pair (a full-precision copy of the product model on its own market,
+    # path 0 at t0) exists only when compression is on: it doubles the product model's
+    # generated code, so a full-precision build (the default) leaves it out
+    calibrate = float(compression) > 1
+    if calibrate:
+        calib_market = model.new_space('CalibMarket', formula=_key_none)
+        calib_market.Scenarios = scen
+        _add(calib_market, cells_market, ('price', 'rate'))
+        calib_market.new_cells('context', cells_market.calib_context)
+    else:
+        calib_market = None
 
     comp = model.new_space('Compression')
     for k, v in dict(Data=data, np=np, kmeans2=scipy.cluster.vq.kmeans2, ratio=float(compression),
@@ -361,8 +367,10 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
     common = {**sec_refs, 'data': data, 'ESG': esg, 'Market': calib_market, 'np': np,
               'Compression': comp, '_sec': sec_formulas}
     common_refs = {k: v for k, v in common.items() if k != '_sec'}
-    cal_a, cal_v = _liability_pair(model, 'Calib', {**common_refs, '_sec': sec_formulas},
-                                   (-1,), T, full=True)
+    cal_v = None
+    if calibrate:
+        cal_a, cal_v = _liability_pair(model, 'Calib', {**common_refs, '_sec': sec_formulas},
+                                       (-1,), T, full=True)
     comp.CalibValuation = cal_v
 
     # per path: Path[s] and its children (Market, Liabilities, Supplier); a collect over s
