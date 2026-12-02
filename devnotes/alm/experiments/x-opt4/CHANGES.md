@@ -88,6 +88,25 @@ Code that imports layer internals must follow the moves in §A.
 * **Repeated decisions.** `Session(build, mode='cold' | 'reuse' | 'warm', carry='same' |
   'label')` with `.solve(data, pricing=, changing=, expect=)`. Compile with a cached pattern:
   `compile_model(m, cache=lp.structure)`. Column pricing takes a `carry=` hook.
+* **Parametric path** (new modules `lin.py`, `param.py`): `ParamSession(build, declare,
+  check_every=, strict=)`. To support it:
+  * `Model` builds in recording mode while the session records (variables then carry the
+    term kind `'lin'`);
+  * `Index` returns tracked values for declared attributes during recording;
+  * constants and coefficients may be `Lin` values; the ordinary path is unchanged (the speed
+    guard checks this).
+* **`xmandate.Decider(mandate, reproducibility='exact' | 'fast', mode=, declare=,
+  check_every=)`**:
+  * new `mode='param'`; `DECLARE_TRIALS` and `DECLARE_SHOCKS` added;
+  * the Decider attaches the variables to the model (`m.V`), and the plan reads them from the
+    solved model.
+* **Inner-loop policy** (new module `policy.py`): `InnerLoop(mandate, use_optimiser, ...)`;
+  presets `OPTIMISER`, `RULE`, `FIRST_OF_TRIAL`.
+* **Lazy identity.** `Index(id=...)` packs its identities and checks them for uniqueness on
+  first use (`ix.ids`), not at construction.
+* **Speed guard.** `tests/test_speed_guard.py` fails when a cold decision with the new layer is
+  more than 10% slower than with X-OPT2's, measured back to back, or when the parametric path
+  is not faster than update in place.
 * **Kernel build.** `build_kernel.py` compiles with `freethreading_compatible=True`. Before,
   importing the compiled kernel switched the GIL back on under free-threaded 3.14.
 
@@ -99,4 +118,4 @@ Code that imports layer internals must follow the moves in §A.
 | coverage of the algebra (`expr.py`) | 79% | 95% |
 | coverage of round-and-repair (`repair.py`) | 68% | 97% |
 | coverage of the layer overall | 88% (X-OPT3) | 96% (index 97, model 98, lp 97, solve 97, pricing 97, session 94, text 96) |
-| tests | 23 | 171 (property tests of the algebra against dense NumPy on 60 random models; dense-LP equality on 20; every error message; eight cookbook references; sessions; PuLP side-by-side; a speed guard against X-OPT2) |
+| tests | 23 | 179 (property tests of the algebra against dense NumPy on 60 random models; dense-LP equality on 20; every error message; eight cookbook references; sessions; PuLP side-by-side; a speed guard against X-OPT2; parametric path and policies) |

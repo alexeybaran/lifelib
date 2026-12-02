@@ -11,6 +11,10 @@ import numpy as np
 from .errors import LabelError, ShapeError, NonLinearError, MandateError
 from .expr import Expr, Part, Term, Block, Attr, Constraint, INF, ROWS, KEYED, ONE, _num
 from .index import Index, SCALAR, pack, unpack
+from .lin import Lin, asf, bcast
+
+
+_RECORDING = False
 
 
 class ConGroup:
@@ -58,6 +62,7 @@ class Model:
         self.notes = []                         # dropped constant rows etc.
         self._auto = 0
         self._lp = None
+        self.recording = _RECORDING             # set by almopt.param while it records
 
     # ---------------------------------------------------------------- index sets, labels
     def register(self, ix):
@@ -160,9 +165,13 @@ class Model:
         self.register(ix)
         b = Block(name, ix, lb, ub)
         self.blocks[name] = b
+        if self.recording:                         # parametric path: triplets, no aggregation
+            r = np.arange(ix.n, dtype=np.int64)
+            t = Term(b, 'lin', r, r, np.ones(ix.n))
+        else:
+            t = Term(b, 'map', None, np.ones(ix.n))
         e = Expr(self, {ix.space: Part(ix.space, KEYED if ix.keyed else ROWS, ix.codes, ix,
-                                       None, [Term(b, 'map', None, np.ones(ix.n))],
-                                       np.zeros(ix.n))}, var=b)
+                                       None, [t], np.zeros(ix.n))}, var=b)
         b.expr = e
         self._lp = None
         return e
@@ -191,11 +200,11 @@ class Model:
             elif isinstance(values, Attr):
                 values = values.resolve(Part(where.space, ROWS, where.codes, where, None, [],
                                              None), self)
-            v = np.asarray(values, float)
+            v = asf(values)
             if v.ndim and v.shape != (where.n,):
                 raise ShapeError(f'm.const({where.name!r}, ...): values of shape {v.shape} for '
                                  f'{where.n} rows')
-            v = np.broadcast_to(v, (where.n,)).copy()
+            v = bcast(v, where.n)
             return Expr(self, {where.space: Part(where.space, KEYED if where.keyed else ROWS,
                                                  where.codes, where, None, [], v)})
         if isinstance(values, dict):
@@ -217,8 +226,12 @@ class Model:
             return np.full(p.R, default)
         if _num(x):
             return np.full(p.R, float(x))
+        if isinstance(x, Lin):
+            if x.size not in (1, p.R) or (x.size == p.R and not p.ordered):
+                raise LabelError(f'{what}: a declared array must be a number or match ordered rows')
+            return bcast(x, p.R)
         if isinstance(x, Attr):
-            return np.broadcast_to(np.asarray(x.resolve(p, self), float), (p.R,)).copy()
+            return bcast(asf(x.resolve(p, self)), p.R)
         if isinstance(x, Expr):
             q = x.one(what)
             if q.terms:

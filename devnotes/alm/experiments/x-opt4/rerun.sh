@@ -33,6 +33,10 @@ echo "== sequences of 50 decisions (5,000 / 1,000)"
 for q in trials proj; do for m in cold:0 warm:0; do f bench_seq.py $q 5000 1000 ${m%:*} ${m#*:} 5; done; done
 f bench_seq.py shock 10000 10000 cold 300 3
 f bench_seq.py shock 10000 10000 warm 300 3
+echo "== parametric path (funding trials) and inner-loop policies (5,000 / 1,000, 3 trials)"
+f bench_seq.py trials 5000 1000 param 0 5
+for pol in optimiser rule first_of_trial; do f bench_policy.py 5000 1000 $pol fast 3; done
+f bench_policy.py 5000 1000 optimiser exact 3
 echo "== workers on free-threaded 3.14t (8 decisions)"
 ALMOPT_KERNEL=$HOME/alm_build/x-opt4/kernel314t taskset -c 0-3 $PYT -W ignore bench_threads.py 5000 1000 decide 8 3 > /dev/null 2>&1 || echo FAILED threads
 ALMOPT_KERNEL=$HOME/alm_build/x-opt4/kernel314t taskset -c 0-3 $PYT -W ignore bench_threads.py 10000 10000 decide 8 3 > /dev/null 2>&1 || echo FAILED threads

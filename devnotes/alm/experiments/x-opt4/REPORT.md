@@ -50,7 +50,7 @@ each: `.sel(...)`, `default=`. Error messages: `MANDATE-API.md` §3.
 | layer code (lines, radon SLOC) | 1,237 | 2,192 (including report, text, session and errors) |
 | largest cyclomatic complexity | 29 (`compile_model`), 24 (`round_and_repair`), 21 | 16 (`Expr.__add__`, `Model.encode`) |
 | coverage: algebra (`expr.py`) / round-and-repair / layer | 79% / 68% / 88% | 95% / 97% / 96% |
-| tests | 23 | 171: property tests vs dense NumPy (60 random models), dense-LP equality (20), every error, 8 cookbook references, sessions, PuLP (same optimum), modelx, speed guard |
+| tests | 23 | 179: property tests vs dense NumPy (60 random models), dense-LP equality (20), every error, 8 cookbook references, sessions, PuLP (same optimum), modelx, speed guard, parametric path and policies |
 
 ### A4. Mandate as data plus Cells
 
@@ -78,31 +78,41 @@ process, alternating, min of repeats** — now a test (`tests/test_speed_guard.p
 | 10,000 / 10,000, pricing 300 | 28.4 | 29.3 | 1.03 |
 | selling rule, 5k / 10k | | 2.5 / 5.9 | |
 
-Alternating fresh processes (`bench/bench_ab.py`, min of mins) agree: 1.03, 1.01, 0.97. Per
-phase in one process (5k/1k): data 1.2 / 1.2, build 3.9 / 3.9, compile 1.84 / 1.81, extract
-0.20 / 0.20 ms (X-OPT4 / X-OPT2); hand-off 0.3 ms, HiGHS 3.7 ms on the same 81 iterations.
-Identity checks (`Index(id=)`) are now lazy — paid once a Session needs them. The layer is
-60–70% of a decision; building ≈40 numpy operations (~0.1 ms each) dominates. Round-and-repair
-(30 names, lots, tickets): 20 vs 20 ms (5k/1k).
+Alternating fresh processes (`bench/bench_ab.py`, min of mins): 1.03, 1.01, 0.97. Per phase
+(5k/1k, X-OPT4 / X-OPT2): data 1.2 / 1.2, build 3.9 / 3.9, compile 1.84 / 1.81, extract 0.20 /
+0.20 ms; HiGHS 3.7 ms on the same 81 iterations. Identity checks (`Index(id=)`) are now lazy.
+Round-and-repair (30 names, lots, tickets): 20 vs 20 ms.
 
-### B2. Update in place (`Session`, `xmandate.Decider`)
+### B2. Update in place and the parametric path (`Decider(mode=...)`)
 
-Every call re-runs the algebra on the new arrays — **no coefficient, bound or rhs is cached**, so
-CVXPY's stale-parameter hazard cannot occur. Kept: the CSC pattern (assembly becomes one
-`bincount`), the HiGHS instance, the basis, the pricing column set; cost- or bound-only changes
-are *hot*. `changing={...}` optionally asserts which inputs may change.
+**Update in place** (`warm`) re-runs the algebra on the new arrays and keeps structure (CSC
+pattern, HiGHS instance, basis, pricing columns): nothing data-dependent is cached. **The
+parametric path** (`param`, owner's request) builds the model once in recording mode: every
+declared input (`DECLARE_TRIALS`: held `q, free, absq`, cash, base; `DECLARE_SHOCKS`: unit
+values and exposures, targets, bands, ladder needs) carries a sparse Jacobian through the algebra
+(`almopt/lin.py`), so the compiled LP records how each coefficient, cost, bound and rhs depends
+on them. A call computes `LP0 + J (θ − θ0)` and re-solves warm — no building, no compiling.
+Guards: the recording is checked against a full build; every call compares structure and all
+undeclared inputs (a difference solves cold; `strict=True` raises); raw access to a declared
+attribute yields the tracked value; `check_every=N` rebuilds and compares. Bilinear
+declarations raise a named error, then rebuild. Recording costs 115–125 ms (5k/1k) and
+370–500 ms (10k/10k), so it pays after about 15 updates.
 
 **Sequences.** ms per decision, decisions 2–50, median of 7 runs. Plans are compared with the
 cold full LP.
 
-| sequence | size | cold | reuse | warm | pricing cold | pricing warm |
-|---|---|---:|---:|---:|---:|---:|
-| shock: same book and pool, all numbers ±2% | 5k / 1k | 16.7 | 14.5 | **13.7** | 13.6 | 12.3 |
-| | 10k / 10k | 77.4 | 75.9 | **49.7** | 35.6 | 35.5 |
-| trials: one date, 10 funding amounts | 5k / 1k | 13.2 | 14.3 | **11.7** | 12.8 | **10.4** |
-| | 10k / 10k | 80.7 | 79.5 | **46.4** | 37.1 | **26.9** |
-| projection: 49 annual decisions, new pool each year | 5k / 1k | 10.3 | 10.0 | 10.9 (falls back to cold) | 13.3 | 13.2 |
-| | 10k / 10k | 78.0 | 71.2 | 73.8 | **30.3** | 35.8 |
+| sequence | size | cold | reuse | warm | **param** | pricing cold | pricing warm |
+|---|---|---:|---:|---:|---:|---:|---:|
+| shock: same book and pool, all numbers ±2% | 5k / 1k | 16.7 | 14.5 | 13.7 | **8.9** | 13.6 | 12.3 |
+| | 10k / 10k | 77.4 | 75.9 | 49.7 | 50.4 | **35.6** | 35.5 |
+| trials: one date, 10 funding amounts | 5k / 1k | 13.2 | 14.3 | 11.7 | **6.9** | 12.8 | 10.4 |
+| | 10k / 10k | 80.7 | 79.5 | 46.4 | 30.1 | 37.1 | **26.9** |
+| projection: 49 annual decisions, new pool each year | 5k / 1k | 10.3 | 10.0 | 10.9 (cold) | – | 13.3 | 13.2 |
+| | 10k / 10k | 78.0 | 71.2 | 73.8 | – | **30.3** | 35.8 |
+
+Parametric plans equal cold to ≤ 7e-9 units (objective ≤ 2e-13), repeat bit for bit, and every
+`check_every` rebuild comparison passed. At 10k/10k shocks it gains nothing (1.3 M-entry
+Jacobian; the solve dominates).
 
 Projection: X-OPT2's 600-month run (held units 5,000 → ~150).
 
@@ -110,12 +120,15 @@ Projection: X-OPT2's 600-month run (held units 5,000 → ~150).
 |---|---|---|
 | cold | bit-equal to one-shot `decide` (49/49, 50/50) | bit-equal |
 | reuse | bit-equal to cold | bit-equal |
-| warm | ≤ 7e-9 units, objective ≤ 2e-13 rel. | bit-equal |
+| warm, param | ≤ 7e-9 units, objective ≤ 2e-13 rel. | bit-equal |
 | pricing | perturbed optimum to 1.5e-8; in 1–2 of 50 decisions another optimum within the tie-break's size (≤ 550 units, objective ≤ 1e-5 rel.) | bit-equal |
 
-A new tie-break on sells and FX (`tiebreak_sells`) removed warm/cold differences of up to 1
-unit. **The bit-reproducible mode is cold (or reuse): it costs 0–15% at 5k/1k and 1.6–1.7× at
-10k/10k against warm.** **Pool changes:** held units keep identity (`id=('cohort','row')`), new
+**Exact or fast is an explicit setting** (`Decider(reproducibility='exact'|'fast')`; owner's
+request). Fast is not bit-equal because a different starting basis and pivot path reach the same
+optimum with different rounding; where the optimum is not unique within the tie-break, another
+optimal vertex (a new tie-break on sells and FX, `tiebreak_sells`, removed such differences of
+up to 1 unit). **Cost of exactness per decision: 1.9× (5k/1k, trials and shocks), 2.7× (10k/10k
+trials), 1.6× (10k/10k shocks); per nine-path solve 54 vs 43 s and 333 vs 193 s (B5).** **Pool changes:** held units keep identity (`id=('cohort','row')`), new
 pool columns do not, and the pattern changes; carrying the basis by label then cost more
 iterations than it saved (96 vs 88), so warm solves cold (`carry='label'` overrides). Across
 years only the machinery is reused; across trials or scenarios at one date, everything is.
@@ -145,49 +158,48 @@ thread count per process at the first instance.
    `freethreading_compatible`; fixed). X-OPT3 did not load it, so it is not their cause.
 2. **Not a highspy lock, the GC or the GIL:** HiGHS alone scales 3–4×; pure-Python, numpy or
    other HiGHS threads beside it do not slow it; disabling the GC changes nothing.
-3. **The layer's array work in the same process slows HiGHS:** 49 → 81 ms per solve with three
-   build threads, but 45 → 40 ms with three build *processes* (`results/raw/diag_concurrency.txt`);
-   in a threaded decision every phase is ~2× slower, decision data 4×. Likely cause:
-   per-address-space memory management (mmap/munmap of 0.1–2 MB temporaries: mmap lock, TLB
-   shootdowns). Allocator settings (glibc thresholds, jemalloc) and numpy's huge-page switch
-   change single cases, not the end-to-end speed-up.
-4. **Processes are no better at 10k/10k here:** forked workers pay copy-on-write (3–4×, an
-   artifact); spawned ones reach 1.2× — the decision is memory-bound on this VM.
+3. **The layer's array work in the same process slows HiGHS:** 49 → 81 ms per solve beside three
+   build threads, 45 → 40 ms beside three build *processes* (`results/raw/diag_concurrency.txt`).
+   Likely per-address-space memory management (mmap/munmap of 0.1–2 MB temporaries); allocator
+   and huge-page settings did not fix it end to end.
+4. **Processes are no better at 10k/10k here** (spawned: 1.2×; forked: copy-on-write artifact).
 
 **Best way:** at 5k/1k, 4 threads on 3.14t, each with its own warm `Decider` (≈2.6×); at
 10k/10k, column pricing before more workers; one worker per path.
 
-### B5. What the optimiser costs in the inner loop
+### B5. Inner-loop policies
 
-Per decision (ms), from the sequences and the rule benchmark. A funding trial is 50
-decisions; a nine-path solve is 9 × 10 trials × 50 = 4,500 decisions.
+`InnerLoop(mandate, use_optimiser, reproducibility=...)` (`almopt/policy.py`): a predicate
+`(trial, k, as_of) -> bool` chooses the optimiser or the selling rule per decision; presets
+`OPTIMISER`, `RULE`, `FIRST_OF_TRIAL`; every decision returns the same TradePlan. Measured on the
+49 recorded projection decisions as one trial, 10 trials (opening amount 0.9–1.1), nine-path =
+9 × 10 trials = 4,410 decisions, one core (fast: one parametric Decider per decision index, so
+the k-th decision of trial t updates from trial t−1; recording included):
 
-| | per decision 5k/1k | trial | 9-path solve, 1 core | per decision 10k/10k | trial | 9-path solve, 1 core |
-|---|---:|---:|---:|---:|---:|---:|
-| selling rule | 2.5 | 0.12 s | 11 s | 5.9 | 0.30 s | 27 s |
-| optimiser, along the projection (cold) | 10.3 | 0.52 s | 46 s | 30.3 (pricing) | 1.5 s | 136 s |
-| optimiser, trials at one date (warm) | 10.4–11.7 | 0.55 s | 50 s | 26.9 (pricing) | 1.3 s | 121 s |
+| nine-path solve, s | 5k / 1k exact | 5k / 1k fast | 10k / 10k exact | 10k / 10k fast |
+|---|---:|---:|---:|---:|
+| optimiser at every decision | 54 | 43 | 333 | 193 |
+| selling rule at every decision | 12 | 12 | 28 | 27 |
+| optimiser at the first decision of each trial | 11 | 13 | 37 | 34 |
 
-On 4 cores divide by ≈2.6 at 5k/1k (≈20 s optimiser vs 4 s rule per nine-path solve). The
-600-month portfolio run (5k/1k): 2.2 s one-shot, 2.05 s warm Decider, 0.81 s rule; identities
-and the independent replay hold in all three.
+The replays keep held units identical across trials (favourable to reuse); live trials that
+diverge are solved cold. On 4 cores divide by ≈2.6 at 5k/1k. The 600-month portfolio run (5k/1k): 2.2 s one-shot,
+2.05 s warm, 0.81 s rule; identities and replay hold.
 
 ### B6. Recommended modes
 
-* **Outer decisions:** `decide(...)`, cold and bit-reproducible. Use the full LP up to about
-  2,000 candidates and pricing (k0 = 300) above.
-* **Inner loops, within a date** (funding trials, scenarios of one outer decision):
-  `Decider(mode='warm')`, with pricing at 10k candidates. This gives 1.4–1.7× over cold at
-  10k/10k; plans agree with cold to 1e-8 and are reproducible for a fixed sequence.
-* **Inner loops, along a path:** cold (warm falls back automatically). The rule remains 4–5×
-  cheaper.
-* **Many paths:** threads on 3.14t at ≤ 1,000 candidates; at 10,000, pricing first.
+* **Outer decisions:** `decide(...)`, exact; full LP up to ~2,000 candidates, pricing above.
+* **Funding trials or scenario shocks at one date:** `Decider(reproducibility='fast',
+  declare=DECLARE_TRIALS | DECLARE_SHOCKS)` at ≤ 1,000 candidates (1.9× over exact); at
+  10,000 candidates trials with `param` and shocks with pricing (`mode='warm', pricing=300`).
+* **Along a path:** exact (fast falls back to cold as the structure changes yearly).
+* **Policy:** `FIRST_OF_TRIAL` costs about the rule (11–13 s / 34–37 s per nine-path solve);
+  the optimiser everywhere costs 43 s / 193 s in fast mode.
 
 ## Not done
 
-* The parametric fast path: recomputing coefficients from declared inputs without re-running
-  the algebra. Estimated to save the build (5–10 ms) on same-structure sequences, at the cost
-  of a provenance tape through every operation.
+* The parametric path with column pricing, and a cheaper recording (aggregating while
+  recording); held units that differ across live trials (structure changes) are solved cold.
 * A conclusive kernel-level trace of the thread interference (no `perf` on this VM).
 * Pricing that is bit-equal to the full LP.
 * Variable bounds in `between`.
@@ -196,14 +208,10 @@ and the independent replay hold in all three.
 
 ## Open questions for the owner
 
-1. Are plans that are equal to 1e-8 (warm) and objective-equal with a different
-   alternative optimum (pricing, ~1e-5) acceptable in inner loops? Or must every mode be
-   bit-equal to cold, which costs 1.6× at 10k/10k?
-2. The new sells/FX tie-break makes warm and cold agree. It changes X-OPT2's plans by up to the
+1. The new sells/FX tie-break makes warm and cold agree. It changes X-OPT2's plans by up to the
    tie-break's size. Should it be the default?
-3. The rule is 4–5× cheaper than the optimiser along a path, and the optimiser is affordable
-   (about 50 s single-core for a nine-path solve at 5k/1k). Should the inner loop use the
-   optimiser, the rule, or the rule with the optimiser only at the first decision of each
-   trial?
-4. Should we build the parametric path (est. −30–40% at 5k/1k on same-structure sequences),
-   given that the remaining time is mostly HiGHS at 10k?
+2. Recording pays after ~15 updates; with 10 funding trials per date it is marginal at 10k/10k.
+   Fewer trials per date (bisection) would favour update in place; more scenarios favour `param`.
+   Which pattern will the funding search use?
+3. Pricing's occasional alternative optimum (≤ 1e-5 relative in objective) — acceptable in the
+   fast mode?
