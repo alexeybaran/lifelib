@@ -76,6 +76,7 @@ def spec(T, n_shocks):
                                           'node': (0, T + 2), 'shock': (-1, n_shocks),
                                           'dm': (0, T + 1)}},
         'Universe': {'cells_param_size': {'t': (-1, T + 1)}},
+        'Compression': {'cells_param_size': {'idx': 100001}},     # policies: any book size
     }}
 
 
