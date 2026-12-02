@@ -4,8 +4,8 @@ import sys
 from collections import defaultdict
 
 NAMES = {'fused': '(i) fused', 'tables': '(ii) tables per loan', 'chunked': '(ii-c) tables per chunk',
-         'grouped': '(iii) buckets', 'cells': '(iv) rates from Cells',
-         'reference': '(v) reference Cells', 'user_age': 'user rates by age'}
+         'grouped': '(iii) buckets [removed]', 'cells': '(iv) rates from Cells',
+         'reference': '(v) reference Cells [removed]', 'user_age': 'user rates by age'}
 ORDER = list(NAMES)
 
 

@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 PY313=${PY313:-$HOME/alm_build/venv313/bin/python}
 PY314=${PY314:-$HOME/alm_build/venv314t/bin/python}
 OUT=${OUT:-results/parity.jsonl}
-VARS=${VARS:-"fused tables chunked grouped cells reference user_age"}
+VARS=${VARS:-"fused tables chunked cells user_age"}
 TMP=$(mktemp -d)
 jobs_=()
 for v in $VARS; do

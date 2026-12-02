@@ -1,8 +1,5 @@
-"""Path[s].Loan[i, part]: loan i of the cut-off pool on the path (derived from LoanRef).
-
-Collected over every loan: part 0 gives the pool rows (sum) and each loan's state at the
-valuation dates (individual); part 1 gives its rate inputs (smm, mdr rows; burnout at the dates).
-"""
+"""Path[s].Rates[i]: the rates of loan i of the cut-off pool on the path (derived from Rates),
+collected over every loan into the engine's tables (smm, mdr rows; burnout at the dates)."""
 
 
 def kind():
@@ -48,9 +45,6 @@ def fico():
 def ltv():
     return Data.ltv(i)
 
-
-def sfee():
-    return Data.sfee(i)
 
 
 def v0():

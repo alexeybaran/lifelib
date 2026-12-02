@@ -7,8 +7,8 @@ cd "$(dirname "$0")"
 PY313=${PY313:-$HOME/alm_build/venv313/bin/python}
 PY314=${PY314:-$HOME/alm_build/venv314t/bin/python}
 OUT=${OUT:-results/bench.jsonl}
-LIB="fused tables chunked grouped"
-CELLS="cells reference"
+LIB="fused tables chunked"
+CELLS="cells"
 one() { echo "$(date +%T) $*" >&2; "$@" >> $OUT || echo "{\"failed\": \"$*\"}" >> $OUT; }
 echo "== $(uptime)" >&2
 # the library alone (no modelx): 1 thread pinned; 4 threads unpinned, 3.13 (GIL released) and 3.14t
@@ -43,7 +43,7 @@ for v in $CELLS; do
   done
 done
 # revolving pool (24 purchase months buying 2-50 of 50 templates)
-for v in fused tables reference; do
+for v in fused tables cells; do
   one taskset -c 0 $PY313 bench.py $v 10000 path --revolve 24 --repeats 3
   one taskset -c 0 $PY313 bench.py $v 10000 date --date 1 --revolve 24 --repeats 3
 done

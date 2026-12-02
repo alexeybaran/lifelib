@@ -2,7 +2,7 @@
 
 The date owns its six market views (x = 0 base, 1..5 key rates; the discount-spread bump
 reuses the base flows), the projection of the loans live at the date in those views (one
-library call, loans -> views -> months, or the reference Cells), the waterfall of each view
+library call, loans -> views -> months), the waterfall of each view
 (child View[x], released once valued) and the tranche values and risks vk().
 It reads from the path only what is known at the close v: the loans' and purchases' states at
 v (P.state(d), P.nstate(d)), the deal's state at v (P.Deal) and ln P(v, .) (no look-ahead).
@@ -66,24 +66,14 @@ def tables():
     """Rate inputs for the live loans in the six views: (smm, gp, offp, mdr, gd, offd, sev)."""
     T = tape()
     n = len(T['bal0'])
-    grouped = B.method == 3
     gp = offp = gd = offd = None
-    if grouped:
-        rep_p, gp_all, rep_d, gd_all = Data.groups()
-        G = P.gstate(d)
-        smm_g, mdr_g, _ = api.grouped_tables(rep_p, rep_d, v(), G[:, 0], G[:, 1], mr_v(), ix_v(),
-                                             B.prepay_coef(), B.default_coef(), lag)
-    if B.prepay_model == 0 and grouped:
-        smm, gp = smm_g, gp_all[live_arr()]
-    elif B.prepay_model == 0:
+    if B.prepay_model == 0:
         smm = api.prepay_table(T, v(), start(), mr_v(), ix_v(), B.prepay_coef(), lag)[0]
     elif B.prepay_model == 1:
         smm, gp, offp = B.by_age(0), np.zeros(n, dtype=np.int64), T['age0']
     else:
         smm = cells_rates()[0]
-    if B.default_model == 0 and grouped:
-        mdr, gd = mdr_g, gd_all[live_arr()]
-    elif B.default_model == 0:
+    if B.default_model == 0:
         mdr = api.default_table(T, v(), B.default_coef(), nw)
     elif B.default_model == 1:
         mdr, gd, offd = B.by_age(1), np.zeros(n, dtype=np.int64), T['age0']
@@ -93,8 +83,8 @@ def tables():
 
 
 def cells_rates():
-    """Rate tables of the live loans from the per-loan Cells: smm [n, nv, nw], mdr [n, nw]."""
-    R = Loan.collect(1).individual
+    """Rate tables of the live loans from the per-loan rate Cells: smm [n, nv, nw], mdr [n, nw]."""
+    R = Rates.collect().individual
     items = [R[i] for i in live()]
     return np.stack([r.smm for r in items]), np.stack([r.mdr for r in items])
 
@@ -103,10 +93,8 @@ def run():
     """[nv, 7, nw] rows of the live cut-off loans in each view."""
     if len(live()) == 0:
         return np.zeros((nv, 7, nw))
-    if B.reference == 1:
-        return ref_run()
     kw = dict(chunk=B.chunk, threads=B.threads)
-    if B.standard() == 1 and B.method < 3:
+    if B.standard() == 1:
         f = (api.project_fused, api.project_split, api.project_chunked)[B.method]
         rows = f(tape(), v(), start(), mr_v(), ix_v(), B.prepay_coef(), B.default_coef(),
                  B.severity_coef(), lag, **kw)[0]
@@ -115,11 +103,6 @@ def run():
     rows = api.project_tables(tape(), v(), start(), ix_v(), smm, mdr, sev, lag, gp, offp, gd,
                               offd, **kw)[0]
     return rows[:, 0]
-
-
-def ref_run():
-    """The same from the reference Cells: Loan.collect(0) over the live loans."""
-    return np.array(Loan.collect(0).sum.rows)
 
 
 # ------------------------------------------------------------------ revolving purchases
@@ -148,14 +131,12 @@ def new_start(x):
 def new_run(x):
     """[revolve, 7, nw] rows per unit bought in each month, in view x."""
     R = Data.nrev()
-    if B.reference == 1:
-        return np.stack([Buy[c].unit()[x] for c in range(1, R + 1)])
     T, st0 = new_tape(x), new_start(x)
     mr1, ix1 = views()[x:x + 1, 0], views()[x:x + 1, 1]
     kw = dict(start=Data.starts(), coh=Data.starts() - 1, ncoh=R, chunk=B.chunk,
               threads=B.threads)
     if B.standard() == 1:
-        f = (api.project_fused, api.project_split, api.project_chunked)[B.method if B.method < 3 else 1]
+        f = (api.project_fused, api.project_split, api.project_chunked)[B.method]
         return f(T, v(), st0, mr1, ix1, B.prepay_coef(), B.default_coef(), B.severity_coef(),
                  lag, **kw)[0][0]
     n = len(T['bal0'])
@@ -181,7 +162,7 @@ def new_run(x):
 def new_cells_rates():
     items = []
     for c in range(1, Data.nrev() + 1):
-        R = Buy[c].Loan.collect(1).individual
+        R = Buy[c].Rates.collect().individual
         items += [R[t] for t in Data.bought(c)]
     return np.stack([r.smm for r in items]), np.stack([r.mdr for r in items])
 

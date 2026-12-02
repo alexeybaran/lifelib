@@ -1,7 +1,7 @@
 """Parity of one variant in one runtime with the independent oracle; prints one JSON line.
 
 usage: python parity.py VARIANT RUNTIME [WORKERS]
-  VARIANT  fused | tables | chunked | grouped | cells | reference | user_age
+  VARIANT  fused | tables | chunked | cells | user_age
   RUNTIME  live | export | compiled
 Static pool (16 loans) at three default levels (x1, x15, x60) and x15 with a 3% clean-up call
 (the reserve release needs notes below the reserve target before the call): every waterfall
@@ -9,7 +9,6 @@ branch, see coverage in the output) and a revolving pool (12 loans, 18 purchase 
 templates; a valuation date inside the revolving period). Compared: pool rows on the path
 (7 rows), tranche cash on the path, pool rows of the base and two key-rate views at two or
 three dates, and the FlowBook's V and K (value, five key rates, spread) at those dates.
-'grouped' approximates the rates by bucket: its error is reported, not required to be small.
 """
 import json
 import sys
@@ -19,9 +18,10 @@ import numpy as np
 import runtime
 
 VARIANTS = {'fused': {}, 'tables': {'method': 1}, 'chunked': {'method': 2},
-            'grouped': {'method': 3}, 'cells': {'prepay_model': 2, 'default_model': 2},
-            'reference': {'reference': 1}, 'user_age': {'prepay_model': 1, 'default_model': 1}}
+            'cells': {'prepay_model': 2, 'default_model': 2},
+            'user_age': {'prepay_model': 1, 'default_model': 1}}
 
+sys.path.insert(1, str(runtime.env.HERE / 'tests'))   # the independent oracle lives with the tests
 import market as M      # noqa: E402
 import model as MD      # noqa: E402
 import oracle as O      # noqa: E402
@@ -132,7 +132,7 @@ def main(variant, rt, workers=1):
     out['revolving'] = e
     worst = max(worst, max(e.values()))
     out['max'] = worst
-    out['pass'] = worst < 1e-12 if variant != 'grouped' else None
+    out['pass'] = worst < 1e-12
     if cov:
         out['coverage'] = cov
     return out

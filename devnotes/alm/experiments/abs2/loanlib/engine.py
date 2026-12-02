@@ -5,26 +5,30 @@ default rate (MDR) of every loan and month are INPUTS, read from rate tables
 
     smm[gp[i], ks, w + offp[i]]      mdr[gd[i], kd, w + offd[i]]
 
-where ``gp``/``gd`` map a loan to a table row (its own row, a behavioural bucket, or one row
+where ``gp``/``gd`` map a loan to a table row (its own row, a group of loans, or one row
 shared by all loans) and ``offp``/``offd`` shift the column (0: the table is by calendar month
 w; age0[i]: by the loan's age at the end of month w). The second axis is the market view k, or
 has length 1 when the rates do not depend on the view (they are then shared by all views).
-Tables are row-major by loan (or bucket) so that a block of loans is a contiguous slice.
+Tables are row-major by loan (or group) so that a block of loans is a contiguous slice.
 Loss severity ``sev[i]`` and the recovery lag ``lag`` are inputs as well.
 
 ``amortise`` runs loans -> views -> months: loan i from its state at its start close v0s[i]
 (balance, note rate, defaults of the last ``lag`` months) to month nw-1 under each of the
 nv market views (idx[k] is the index that floating loans reset to), adds the flows into
-``rows[k, coh[i], :, w]`` (ROWS below) and, for view 0, writes the loan's state at every close
-in ``save_v`` into ``est[i, q, :]`` = (balance, rate, defaults of months v-lag+1 .. v).
+``rows[k, coh[i], w, :]`` (ROWS below; a month's seven sums in one cache line) and, for view 0,
+writes the loan's state at every close in ``save_v`` into ``est[i, q, :]`` = (balance, rate, defaults of months v-lag+1 .. v).
 
 Contract mechanics per month w (a_prev = age0 + w - 1 is the age at the start of the month):
   rate   fixed: cpn0; floating: at a_prev % rfreq == 0 reset to clip(idx[w-1] + margin, floor,
          cap), else unchanged
   alive  balance > 0 and a_prev < term
   d = b * MDR; perf = b - d; sched = perf * frac; prep = (perf - sched) * SMM; b' = perf - sched - prep
-  frac   0 while a_prev + 1 <= io (interest only); 1 in the last payment; else r / ((1+r)^n - 1),
-         r = rate / 12, n = term - a_prev (1/n if r == 0)
+  frac   0 while a_prev + 1 <= io (interest only); 1 in the last payment; else r / E,
+         E = (1+r)^n - 1, r = rate / 12, n = term - a_prev (1/n if r == 0). E = expm1(n log1p(r))
+         for a fixed loan (once per loan and month, shared by the views); for a floating loan the
+         same expression when the rate changes and in months w = 1 mod 12, else the recurrence
+         E(n-1) = (E(n) - r) / (1 + r) (exact in real arithmetic; within 1e-15 in floating point:
+         the oracle evaluates (1+r)^n directly)
   net interest = perf * rate / 12 - perf * sfee / 12
   recovery(w) = d(w - lag) * (1 - sev), loss(w) = d(w - lag) * sev; none after month nw-1
 A loan's last month is max(v0 + lag, maturity + lag) capped at nw-1; states saved after it are 0.
@@ -144,9 +148,16 @@ def amortise(kind: cython.longlong[::1], cpn0: cython.double[::1], margin: cytho
     prep: cython.double
     dl: cython.double
     frac: cython.double
+    rm: cython.double
+    E: cython.double
+    r_e: cython.double
+    slot: cython.Py_ssize_t
+    wend: cython.longlong
     dbuf: cython.double[24]
+    fbuf: cython.double[512]
     if not cython.compiled:
         dbuf = [0.0] * MAXLAG
+        fbuf = [0.0] * 512
     with cython.nogil:
         for i in range(n):
             v0 = v0s[i]
@@ -159,14 +170,25 @@ def amortise(kind: cython.longlong[::1], cpn0: cython.double[::1], margin: cytho
                     dead = 0
             if dead == 1 and ns == 0:
                 continue                      # nothing left to pay or recover
+            if kind[i] == 0:                  # a fixed loan's schedule: the same in every view
+                wend = term[i] - age0[i]
+                if wend > nw - 1:
+                    wend = nw - 1
+                w = v0 + 1
+                while w <= wend:
+                    fbuf[w] = sched_frac(cpn0[i], term[i] - (age0[i] + w - 1), age0[i] + w, io[i])
+                    w += 1
             for k in range(nv):
                 ks = k if nsv > 1 else 0
                 kd = k if ndv > 1 else 0
                 b = bal0[i]
                 rate = rate0[i]
+                r_e = -1.0
+                E = 0.0
                 for j in range(lag):
                     dbuf[(v0 + 1 + j) % lag] = pend0[i, j]
-                rows[k, c, BL, v0] += b
+                slot = (v0 + 1) % lag             # dbuf[slot]: the default of month w - lag
+                rows[k, c, v0, BL] += b
                 q = 0
                 if k == 0:
                     while q < ns and save_v[q] < v0:
@@ -184,23 +206,42 @@ def amortise(kind: cython.longlong[::1], cpn0: cython.double[::1], margin: cytho
                                      a_prev, idx[k, w - 1], rate)
                     d = 0.0
                     if b > 0.0 and a_prev < term[i]:
-                        frac = sched_frac(rate, term[i] - a_prev, a_prev + 1, io[i])
+                        if kind[i] == 0:
+                            frac = fbuf[w]
+                        elif a_prev + 1 <= io[i]:
+                            frac = 0.0
+                        elif term[i] - a_prev == 1:
+                            frac = 1.0
+                        else:
+                            rm = rate / 12.0
+                            if rm == 0.0:
+                                frac = 1.0 / (term[i] - a_prev)
+                            else:
+                                if rate != r_e or (w - 1) % 12 == 0:
+                                    E = expm1((term[i] - a_prev) * log1p(rm))
+                                    r_e = rate
+                                else:
+                                    E = (E - rm) / (1.0 + rm)
+                                frac = rm / E
                         d = b * mdr[gd[i], kd, w + offd[i]]
                         perf = b - d
                         sched = perf * frac
                         prep = (perf - sched) * smm[gp[i], ks, w + offp[i]]
                         b = perf - sched - prep
-                        rows[k, c, NI, w] += perf * rate / 12.0 - perf * sfee[i] / 12.0
-                        rows[k, c, SP, w] += sched
-                        rows[k, c, UP, w] += prep
-                        rows[k, c, DF, w] += d
+                        rows[k, c, w, NI] += perf * rate / 12.0 - perf * sfee[i] / 12.0
+                        rows[k, c, w, SP] += sched
+                        rows[k, c, w, UP] += prep
+                        rows[k, c, w, DF] += d
                     else:
                         b = 0.0
-                    dl = dbuf[w % lag]           # the default of month w - lag
-                    dbuf[w % lag] = d
-                    rows[k, c, RC, w] += dl * (1.0 - sv)
-                    rows[k, c, LS, w] += dl * sv
-                    rows[k, c, BL, w] += b
+                    dl = dbuf[slot]                  # the default of month w - lag
+                    dbuf[slot] = d
+                    slot += 1
+                    if slot == lag:
+                        slot = 0
+                    rows[k, c, w, RC] += dl * (1.0 - sv)
+                    rows[k, c, w, LS] += dl * sv
+                    rows[k, c, w, BL] += b
                     if q < ns and save_v[q] == w:
                         est[i, q, 0] = b
                         est[i, q, 1] = rate

@@ -4,11 +4,11 @@ the rate inputs they produce for the loan projection.
 Inputs (References): the standard model's coefficients (turnover ... cdr_cap ... sev_max, as
 in params.PREPAY / DEFAULT / SEVERITY), the recovery ``lag``, and the choices
   prepay_model   0 standard library formula; 1 user CPR by age (Cells user_cpr); 2 user rates per
-                 loan and month from Cells (Loan[i, 1].smm: the Cells, not the library)
-  default_model  0 standard; 1 user CDR by age (Cells user_cdr); 2 user rates per loan from Cells
+                 loan and month from Cells (Rates[i].smm: the Cells, not the library)
+  default_model  0 standard (does not depend on the market); 1 user CDR by age (Cells user_cdr);
+                 2 user rates per loan from Cells (Rates[i].mdr)
   method         how the standard formulas reach the engine: 0 fused (inside the loan loop),
-                 1 rate tables per loan, 2 the same filled per chunk, 3 behavioural buckets
-  reference      1: project with the scalar per-loan reference Cells instead of the library
+                 1 rate tables per loan, 2 the same filled per chunk of loans
   chunk, threads the library's chunk size and threads
 """
 

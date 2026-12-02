@@ -5,8 +5,8 @@ the loans' states at the valuation dates (the hand-off), the revolving purchases
 rows, the deal's waterfall on the path (child Deal) and the receipts. Each valuation date is a
 child item Date[d], collected over the dates before the clean-up call (book()).
 
-How the loans are projected follows Behaviour (method, prepay_model, default_model,
-reference); every way gives the same rows (to 1e-13) when the models are the same.
+How the loans are projected follows Behaviour (method, prepay_model, default_model); every way
+gives the same rows (bit for bit with one chunk) when the models are the same.
 """
 
 
@@ -38,25 +38,14 @@ def tape(part):
     return Data.tape() if part == 0 else new_tape()
 
 
-def gtables():
-    """Rate tables by behavioural bucket on the path (method 3): (smm, mdr, bucket burnout)."""
-    rep_p, gp, rep_d, gd = Data.groups()
-    return api.grouped_tables(rep_p, rep_d, 0, rep_p['cpn0'], np.zeros(len(rep_p['bal0'])),
-                              mr_row()[None, :], ix_row()[None, :], B.prepay_coef(),
-                              B.default_coef(), lag, vdates)
-
-
 def tables(part):
     """Rate inputs of the engine for tape(part) by the chosen models:
     (smm, gp, offp, mdr, gd, offd, sev, bst)."""
     T = tape(part)
     n = len(T['bal0'])
     start = None if part == 0 else Data.starts()
-    grouped = B.method == 3 and part == 0
     gp = offp = gd = offd = None
-    if B.prepay_model == 0 and grouped:
-        smm, bst, gp = gtables()[0], gtables()[2], Data.groups()[1]
-    elif B.prepay_model == 0:
+    if B.prepay_model == 0:
         smm, bst = api.prepay_table(T, 0, api.fresh_state(T, lag), mr_row()[None, :],
                                     ix_row()[None, :], B.prepay_coef(), lag, vdates, start)
     elif B.prepay_model == 1:
@@ -64,9 +53,7 @@ def tables(part):
         bst = np.zeros((n, len(vdates)))
     else:
         smm, bst = cells_rates(part)[0][:, None, :], cells_rates(part)[2]
-    if B.default_model == 0 and grouped:
-        mdr, gd = gtables()[1], Data.groups()[3]
-    elif B.default_model == 0:
+    if B.default_model == 0:
         mdr = api.default_table(T, 0, B.default_coef(), nw, start)
     elif B.default_model == 1:
         mdr, gd, offd = B.by_age(1), np.zeros(n, dtype=np.int64), T['age0']
@@ -76,15 +63,15 @@ def tables(part):
 
 
 def cells_rates(part):
-    """Rate tables computed by the per-loan Cells (Loan[i, 1] / Buy[c].Loan[t, 1]): smm [n, nw],
+    """Rate tables computed by the per-loan rate Cells (Rates[i] / Buy[c].Rates[t]): smm [n, nw],
     mdr [n, nw], burnout states [n, ndates]."""
     if part == 0:
-        R = Loan.collect(1).individual
+        R = Rates.collect().individual
         items = [R[i] for i in Data.ids()]
     else:
         items = []
         for c in range(1, Data.nrev() + 1):
-            R = Buy[c].Loan.collect(1).individual
+            R = Buy[c].Rates.collect().individual
             items += [R[t] for t in Data.bought(c)]
     return (np.stack([r.smm for r in items]), np.stack([r.mdr for r in items]),
             np.stack([r.cum for r in items]))
@@ -100,8 +87,8 @@ def project(part):
     else:
         kw = dict(save_v=vdates, start=Data.starts(), coh=Data.starts() - 1, ncoh=Data.nrev(),
                   chunk=B.chunk, threads=B.threads)
-    if B.standard() == 1 and (B.method < 3 or part == 1):
-        f = (api.project_fused, api.project_split, api.project_chunked)[B.method if B.method < 3 else 1]
+    if B.standard() == 1:
+        f = (api.project_fused, api.project_split, api.project_chunked)[B.method]
         rows, est, bst = f(T, 0, st, mr1, ix1, B.prepay_coef(), B.default_coef(),
                            B.severity_coef(), lag, **kw)
         return rows[0], est, bst
@@ -112,19 +99,8 @@ def project(part):
 
 def run():
     """The cut-off pool on the path: (rows [7, nw], est, bst)."""
-    if B.reference == 1:
-        return ref_run()
     r, est, bst = project(0)
     return r[0], est, bst
-
-
-def ref_run():
-    """The same from the scalar per-loan reference Cells: Loan.collect(0) over every loan."""
-    res = Loan.collect(0)
-    rows = np.array(res.sum.rows)
-    S = np.stack([res.individual[i].st for i in Data.ids()]).reshape(Data.n(), len(vdates), nst)
-    est = np.ascontiguousarray(np.concatenate([S[:, :, :2], S[:, :, 3:]], axis=2))
-    return rows, est, np.ascontiguousarray(S[:, :, 2])
 
 
 def new_tape():
@@ -138,12 +114,6 @@ def new_tape():
 
 def new_run():
     """Unit cohorts of the revolving pool: (rows [revolve, 7, nw], est, bst) per purchase."""
-    if B.reference == 1:
-        rows = np.stack([Buy[c].unit() for c in range(1, Data.nrev() + 1)])
-        S = [Buy[c].states() for c in range(1, Data.nrev() + 1)]
-        S = np.concatenate(S).reshape(-1, len(vdates), nst)
-        est = np.ascontiguousarray(np.concatenate([S[:, :, :2], S[:, :, 3:]], axis=2))
-        return rows, est, np.ascontiguousarray(S[:, :, 2])
     return project(1)
 
 
@@ -187,15 +157,6 @@ def state(d):
     est, bst = run()[1], run()[2]
     cum = bst[:, d:d + 1] if bst.shape[0] == est.shape[0] else np.zeros((est.shape[0], 1))
     return np.ascontiguousarray(np.concatenate([est[:, d, :2], cum, est[:, d, 2:]], axis=1))
-
-
-def gstate(d):
-    """Behavioural buckets at date d (method 3): [Gp, 2] note rate of the live members, burnout."""
-    rep_p, gp, rep_d, gd = Data.groups()
-    est, bst = run()[1], run()[2]
-    G = len(rep_p['bal0'])
-    rate = api.bucket_rate(gp, G, est[:, d, 0], est[:, d, 1])
-    return np.ascontiguousarray(np.stack([rate, bst[:, d]], axis=1))
 
 
 def nstate(d):

@@ -2,7 +2,7 @@
 
 usage: python bench.py VARIANT N WHAT [--rt compiled] [--repeats 7] [--threads 1] [--workers 1]
                        [--date 5] [--mem] [--revolve 0]
-  VARIANT  fused (i) | tables (ii) | chunked (ii-c) | grouped (iii) | cells (iv) | reference (v)
+  VARIANT  fused (i) | tables (ii) | chunked (ii-c) | cells (iv: rates from Cells)
            | user_age (rates by age from Cells)
   WHAT     path   loans on the path: Path[1].rows() (pool rows, states at the 30 dates)
            pathwf the same + the waterfall on the path (receipts)
@@ -69,8 +69,6 @@ def prepare(m):
         p.state(d)
         if args.revolve:
             p.nstate(d)
-        if args.variant == 'grouped':
-            p.gstate(d)
         p.live_dates()
         p.Deal.bal(v, 0)
 

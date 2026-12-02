@@ -1,0 +1,38 @@
+==  17:50:31 up  2:51,  0 user,  load average: 1.97, 1.61, 1.48
+== tests (library + live model)
+15 passed in 90.17s (0:01:30)
+== parity with the oracle, compiled (static: 4 scenarios; revolving)
+fused     compiled 3.13  max rel err 2.7e-13  pass True
+tables    compiled 3.13  max rel err 2.7e-13  pass True
+grouped   compiled 3.13  max rel err 2.9e-13  pass None
+cells     compiled 3.13  max rel err 2.7e-13  pass True
+reference compiled 3.13  max rel err 2.2e-13  pass True
+fused     compiled 3.14t 4 threads  max rel err 2.7e-13  pass True
+== timings, 10,000 loans, 360 months, compiled, one thread (core 0), 3 repeats
+One thread (3.13, core 0); wall min / median, s
+
+| variant | loans | path | date (6 views + spread) | 30 dates | ns / loan-month (path, date) |
+|---|---:|---:|---:|---:|---:|
+| (i) fused | 10000 | 0.176 / 0.180 | 0.695 / 0.773 | 10.5 / 10.6 | 66, 56 |
+| (ii) tables per loan | 10000 | 0.179 / 0.197 | 0.673 / 0.708 | — | 67, 54 |
+| (ii-c) tables per chunk | 10000 | 0.170 / 0.170 | 0.614 / 0.616 | — | 64, 50 |
+| (iii) buckets | 10000 | 0.104 / 0.105 | 0.337 / 0.341 | — | 39, 27 |
+| (iv) rates from Cells | 10000 | 0.719 / 0.866 | 1.877 / 2.122 | — | 270, 152 |
+| (v) reference Cells | 10000 | 2.178 / 2.184 | 9.165 / 9.243 | — | 819, 742 |
+
+Revolving pool (24 purchase months), one thread
+
+| variant | loans | path | date (6 views + spread) | 30 dates | ns / loan-month (path, date) |
+|---|---:|---:|---:|---:|---:|
+
+Threads / workers
+
+| variant (3.14t, 10,000 loans) | path 1 / 4 | date 1 / 4 | 30 dates 1 / 4 |
+|---|---:|---:|---:|
+| (i) fused | — / — | — / 0.184 | — / — |
+
+Memory
+
+| variant (10,000 loans, one run) | path peak RSS | date peak RSS | 30 dates peak / after |
+|---|---:|---:|---:|
+==  17:54:58 up  2:55,  0 user,  load average: 1.01, 1.24, 1.35

@@ -13,6 +13,7 @@ if compiled:
     tag = '314t' if sysconfig.get_config_var('Py_GIL_DISABLED') else '313'
     sys.path.insert(0, str(Path.home() / 'alm_build' / 'abs2' / f'lib{tag}'))
 sys.path.insert(1, str(HERE))
+sys.path.insert(2, str(HERE / 'tests'))
 
 import numpy as np                      # noqa: E402
 import market as M                      # noqa: E402
