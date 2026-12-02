@@ -389,47 +389,28 @@ def decide(mandate, state, cands, liab, mkt, *, method='lp', pricing=0, options=
     return plan
 
 
-# Declared inputs for the parametric path (Decider(mode='param')), for the two sequences with
-# unchanged structure: funding trials at one date (the opening amount scales the book and cash)
-# and shocks of one decision (prices, exposures, targets move; same book and pool).
-_UNIT = ('v', 'vcash', 'inv', 'absinv', 'cost', 'carry', 'kr', 'lad', 'vccy', 'dvd')
-DECLARE_TRIALS = {'held': ('q', 'free', 'absq'), 'ccys': ('cash0',), '': ('base',)}
-DECLARE_SHOCKS = {'cand': _UNIT + ('price',), 'held': _UNIT + ('proceeds',),
-                  'krk': ('target', 'band'), 'lad': ('need',), 'ccys': ('cash0', 'liab_v'),
-                  '': ('base', 'L_kr', 'liab_lad')}
-
-
 class Decider:
     """Repeated decisions with one mandate: the same contract as ``decide`` (state, pool,
     liabilities, market in; TradePlan out), with an explicit reproducibility setting.
 
     ``reproducibility='exact'``: every decision is a cold one-shot solve, bit-equal to
-    ``decide`` (mode 'cold').  ``'fast'``: the fastest mode that applies -- the parametric
-    path when ``declare`` is given (``DECLARE_TRIALS``, ``DECLARE_SHOCKS`` or your own),
-    otherwise update in place from the previous basis ('warm'); plans equal the cold plan to
-    ~1e-8 (another basis and pivot path reach the same optimum with different rounding; where
+    ``decide`` (mode 'cold').  ``'fast'`` (the default): the model is updated in place and
+    re-solved from the previous basis (mode 'warm', ``almopt.Session``), with column pricing
+    when ``pricing`` = k0 > 0.  Fast plans equal the cold plan to ~1e-8, not bit for bit: another
+    starting basis and pivot path reach the same optimum with different rounding (and, where
     the optimum is not unique within the tie-break, possibly another optimal vertex).
-    ``mode`` overrides: 'cold' | 'reuse' | 'warm' | 'param'.  ``pricing``: k0 (not with
-    'param')."""
+    ``mode`` overrides the setting: 'cold' | 'reuse' | 'warm'."""
 
-    def __init__(self, mandate, *, reproducibility=None, mode=None, pricing=0, declare=None,
-                 check_every=0, options=None, time_limit=60.0):
+    def __init__(self, mandate, *, reproducibility='fast', mode=None, pricing=0, options=None,
+                 time_limit=60.0):
         from .session import Session
-        from .param import ParamSession
-        if mode is None:
-            if reproducibility not in (None, 'exact', 'fast'):
-                raise ValueError("reproducibility must be 'exact' or 'fast'")
-            mode = 'cold' if reproducibility == 'exact' else ('param' if declare else 'warm')
-        self.mandate, self.pricing, self.mode = mandate, pricing, mode
-        if mode == 'param':
-            if not declare:
-                raise ValueError("mode 'param' needs declare= (e.g. DECLARE_TRIALS)")
-            self.session = ParamSession(self._build, declare, check_every=check_every,
-                                        options=options, time_limit=time_limit)
-            self.pricing = 0
-        else:
-            self.session = Session(self._build, mode=mode, options=options,
-                                   time_limit=time_limit)
+        if reproducibility not in ('exact', 'fast'):
+            raise ValueError(f"reproducibility must be 'exact' or 'fast', not {reproducibility!r}")
+        self.reproducibility = reproducibility
+        self.mode = mode or ('cold' if reproducibility == 'exact' else 'warm')
+        self.mandate, self.pricing = mandate, pricing
+        self.session = Session(self._build, mode=self.mode, options=options,
+                               time_limit=time_limit)
 
     def _build(self, D):
         m, m.V = self.mandate.build(D)
@@ -441,11 +422,8 @@ class Decider:
         t0 = time.perf_counter()
         D = decision_data(p, state, cands, liab, mkt)
         T['data'] = time.perf_counter() - t0
-        if self.mode == 'param':
-            sol = self.session.solve(D, timings=T)
-        else:
-            spec = (lambda m: pricing_spec(D, p, self.pricing)) if self.pricing else None
-            sol = self.session.solve(D, pricing=spec, changing=changing, timings=T)
+        spec = (lambda m: pricing_spec(D, p, self.pricing)) if self.pricing else None
+        sol = self.session.solve(D, pricing=spec, changing=changing, timings=T)
         t3 = time.perf_counter()
         plan = to_tradeplan(sol, sol.m, sol.m.V, D, p)
         T['extract'] = time.perf_counter() - t3

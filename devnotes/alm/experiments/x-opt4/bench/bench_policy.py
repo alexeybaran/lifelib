@@ -4,7 +4,8 @@ b in [0.9, 1.1] (book and cash scaled), as a funding search would run them.  Eac
 (optimiser everywhere, rule everywhere, optimiser at the first decision of each trial) in each
 reproducibility setting (exact, fast); fresh process per configuration.  The nine-path cost is
 9 x the measured trials.
-Usage: bench_policy.py N M POLICY REPRO [trials]"""
+Fast = update in place from the previous basis (with column pricing when K0 > 0).
+Usage: bench_policy.py N M POLICY REPRO [trials] [K0]"""
 import os
 import pickle
 import sys
@@ -19,6 +20,7 @@ from almopt.policy import InnerLoop
 
 N, M, POLICY, REPRO = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3], sys.argv[4]
 TRIALS = int(sys.argv[5]) if len(sys.argv) > 5 else 10
+K0 = int(sys.argv[6]) if len(sys.argv) > 6 else 0
 with open(os.path.expanduser(f'~/alm_build/x-opt4/seq_{N}_{M}.pkl'), 'rb') as f:
     rec = pickle.load(f)['decisions']
 md = xm.default_mandate()
@@ -30,9 +32,7 @@ def scaled(d, b):
     return replace(st, q=st.q * b, free=st.free * b, cash=st.cash * b), d['cands'], d['liab'], d['mkt']
 
 
-kw = dict(reproducibility=REPRO)
-if REPRO == 'fast':
-    kw['declare'] = xm.DECLARE_TRIALS
+kw = dict(reproducibility=REPRO, pricing=K0)
 # fast: one Decider per decision index -- the k-th decision of trial t updates from the k-th
 # decision of trial t-1 (same date, same pool: the funding-trial pattern)
 loops = {}
@@ -49,7 +49,7 @@ for trial, b in enumerate(bs):
         methods[p.method] = methods.get(p.method, 0) + 1
     per_trial.append(time.perf_counter() - ts)
 total = time.perf_counter() - t0
-emit('policy.jsonl', dict(N=N, M=M, policy=POLICY, reproducibility=REPRO, trials=TRIALS,
+emit('policy.jsonl', dict(N=N, M=M, policy=POLICY, reproducibility=REPRO, k0=K0, trials=TRIALS,
                           decisions_per_trial=len(rec), methods=methods,
                           trial_s=dict(first=per_trial[0], median=float(np.median(per_trial)),
                                        mean=float(np.mean(per_trial))),

@@ -47,10 +47,10 @@ each: `.sel(...)`, `default=`. Error messages: `MANDATE-API.md` §3.
 |---|---|---|
 | names to learn | ≈36 (X-OPT3's count) | 22 used by the eight cookbook mandates; 30 for the whole surface (inner loops included) |
 | forms covered | grouped sums, soft bands, exposures | plus abs, bands, max/min, piecewise, tiers, where, between, shift, names, text dump, report |
-| layer code (lines, radon SLOC) | 1,237 | 2,192 (including report, text, session and errors) |
+| layer code (lines, radon SLOC) | 1,237 | 2,290 (including report, text, session, policy and errors) |
 | largest cyclomatic complexity | 29 (`compile_model`), 24 (`round_and_repair`), 21 | 16 (`Expr.__add__`, `Model.encode`) |
 | coverage: algebra (`expr.py`) / round-and-repair / layer | 79% / 68% / 88% | 95% / 97% / 96% |
-| tests | 23 | 179: property tests vs dense NumPy (60 random models), dense-LP equality (20), every error, 8 cookbook references, sessions, PuLP (same optimum), modelx, speed guard, parametric path and policies |
+| tests | 23 | 174: property tests vs dense NumPy (60 random models), dense-LP equality (20), every error, 8 cookbook references, sessions, PuLP (same optimum), modelx, speed guard, exact/fast and policies |
 
 ### A4. Mandate as data plus Cells
 
@@ -83,36 +83,22 @@ Alternating fresh processes (`bench/bench_ab.py`, min of mins): 1.03, 1.01, 0.97
 0.20 ms; HiGHS 3.7 ms on the same 81 iterations. Identity checks (`Index(id=)`) are now lazy.
 Round-and-repair (30 names, lots, tickets): 20 vs 20 ms.
 
-### B2. Update in place and the parametric path (`Decider(mode=...)`)
+### B2. Update in place (`Decider(mode=...)`)
 
 **Update in place** (`warm`) re-runs the algebra on the new arrays and keeps structure (CSC
-pattern, HiGHS instance, basis, pricing columns): nothing data-dependent is cached. **The
-parametric path** (`param`, owner's request) builds the model once in recording mode: every
-declared input (`DECLARE_TRIALS`: held `q, free, absq`, cash, base; `DECLARE_SHOCKS`: unit
-values and exposures, targets, bands, ladder needs) carries a sparse Jacobian through the algebra
-(`almopt/lin.py`), so the compiled LP records how each coefficient, cost, bound and rhs depends
-on them. A call computes `LP0 + J (θ − θ0)` and re-solves warm — no building, no compiling.
-Guards: the recording is checked against a full build; every call compares structure and all
-undeclared inputs (a difference solves cold; `strict=True` raises); raw access to a declared
-attribute yields the tracked value; `check_every=N` rebuilds and compares. Bilinear
-declarations raise a named error, then rebuild. Recording costs 115–125 ms (5k/1k) and
-370–500 ms (10k/10k), so it pays after about 15 updates.
+pattern, HiGHS instance, basis, pricing columns): nothing data-dependent is cached.
 
 **Sequences.** ms per decision, decisions 2–50, median of 7 runs. Plans are compared with the
 cold full LP.
 
-| sequence | size | cold | reuse | warm | **param** | pricing cold | pricing warm |
-|---|---|---:|---:|---:|---:|---:|---:|
-| shock: same book and pool, all numbers ±2% | 5k / 1k | 16.7 | 14.5 | 13.7 | **8.9** | 13.6 | 12.3 |
-| | 10k / 10k | 77.4 | 75.9 | 49.7 | 50.4 | **35.6** | 35.5 |
-| trials: one date, 10 funding amounts | 5k / 1k | 13.2 | 14.3 | 11.7 | **6.9** | 12.8 | 10.4 |
-| | 10k / 10k | 80.7 | 79.5 | 46.4 | 30.1 | 37.1 | **26.9** |
-| projection: 49 annual decisions, new pool each year | 5k / 1k | 10.3 | 10.0 | 10.9 (cold) | – | 13.3 | 13.2 |
-| | 10k / 10k | 78.0 | 71.2 | 73.8 | – | **30.3** | 35.8 |
-
-Parametric plans equal cold to ≤ 7e-9 units (objective ≤ 2e-13), repeat bit for bit, and every
-`check_every` rebuild comparison passed. At 10k/10k shocks it gains nothing (1.3 M-entry
-Jacobian; the solve dominates).
+| sequence | size | cold | reuse | warm | pricing cold | pricing warm |
+|---|---|---:|---:|---:|---:|---:|
+| shock: same book and pool, all numbers ±2% | 5k / 1k | 16.7 | 14.5 | **13.7** | 13.6 | 12.3 |
+| | 10k / 10k | 77.4 | 75.9 | 49.7 | **35.6** | 35.5 |
+| trials: one date, 10 funding amounts | 5k / 1k | 13.2 | 14.3 | **11.7** | 12.8 | 10.4 |
+| | 10k / 10k | 80.7 | 79.5 | 46.4 | 37.1 | **26.9** |
+| projection: 49 annual decisions, new pool each year | 5k / 1k | 10.3 | 10.0 | 10.9 (cold) | 13.3 | 13.2 |
+| | 10k / 10k | 78.0 | 71.2 | 73.8 | **30.3** | 35.8 |
 
 Projection: X-OPT2's 600-month run (held units 5,000 → ~150).
 
@@ -120,7 +106,7 @@ Projection: X-OPT2's 600-month run (held units 5,000 → ~150).
 |---|---|---|
 | cold | bit-equal to one-shot `decide` (49/49, 50/50) | bit-equal |
 | reuse | bit-equal to cold | bit-equal |
-| warm, param | ≤ 7e-9 units, objective ≤ 2e-13 rel. | bit-equal |
+| warm | ≤ 7e-9 units, objective ≤ 2e-13 rel. | bit-equal |
 | pricing | perturbed optimum to 1.5e-8; in 1–2 of 50 decisions another optimum within the tie-break's size (≤ 550 units, objective ≤ 1e-5 rel.) | bit-equal |
 
 **Exact or fast is an explicit setting** (`Decider(reproducibility='exact'|'fast')`; owner's

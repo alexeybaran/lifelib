@@ -58,7 +58,7 @@ def unpack(code, nfields):
 class Index:
     """A labelled index set: ``n`` rows, attribute arrays, a label space and decoders."""
     __slots__ = ('name', 'n', 'attrs', 'cols', 'names', 'key', 'space', 'codes', '_sorted',
-                 'label', '_groups', '_id', '_ids', '_rec')
+                 'label', '_groups', '_id', '_ids')
 
     def __init__(self, name, n=None, *, attrs=None, key=None, cols=None, names=None,
                  label=None, id=None):
@@ -78,7 +78,6 @@ class Index:
             raise LabelError(f'index {name!r}: id attribute(s) {missing} not in its attributes '
                              f'{sorted(self.attrs)}')
         self._ids = None
-        self._rec = None                         # {attr: Lin} while a parametric model records
 
     @property
     def ids(self):
@@ -131,8 +130,6 @@ class Index:
             self.codes = self._codes_of(self.key, 'key')
 
     def __getitem__(self, attr):
-        if self._rec is not None and attr in self._rec:
-            return self._rec[attr]
         try:
             return self.attrs[attr]
         except KeyError:

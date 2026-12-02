@@ -129,38 +129,21 @@ cached, so no input can go stale. `changing={'held.q', ...}` optionally asserts 
 may change. `xmandate.Decider(mandate, mode='warm')` is the same behind the TradePlan
 boundary. Modes, timings and what each reproduces: `REPORT.md` §B.
 
-**Exact or fast** is an explicit setting: `Decider(mandate, reproducibility='exact')` solves
-every decision cold, bit-equal to the one-shot `decide`. `reproducibility='fast'` uses the
-parametric path when `declare=` is given, otherwise update in place. Fast plans equal the cold
-plan to about 1e-8, and repeat bit for bit for the same sequence. They are not bit-equal to
-cold because a different starting basis and pivot path reach the same optimum with different
-rounding; where the optimum is not unique within the tie-break, they may reach another optimal
-vertex.
-
-**The parametric path** (`ParamSession(build, declare)`, or `Decider(mode='param',
-declare=...)`) compiles the model once and then only updates numbers.
+**Exact or fast** is an explicit setting:
 
 ```python
-d = xmandate.Decider(mandate, reproducibility='fast', declare=xmandate.DECLARE_TRIALS)
-# DECLARE_TRIALS = {'held': ('q', 'free', 'absq'), 'ccys': ('cash0',), '': ('base',)}
+d = xmandate.Decider(mandate, reproducibility='fast')    # the default; or 'exact'
+plan = d.decide(state, cands, liab, mkt)                  # a TradePlan, as from decide()
 ```
 
-* `declare` names the inputs that may change: attributes of the data's indexes
-  (`'held': (...)`) and numeric fields of the data object (`'': ('base',)`).
-* **Recording.** On the first call the model is built in recording mode, and each declared
-  input carries its sparse Jacobian through the algebra. Later calls write
-  `LP0 + J (θ − θ0)` into HiGHS and re-solve from the previous basis.
-* **Guards against stale data:**
-  * the recording is compared with a full build;
-  * every call compares the structure and every *undeclared* input with the recording;
-  * reading a declared attribute directly (`D.held['q']`) returns the tracked value, never a
-    frozen copy;
-  * `check_every=N` rebuilds in full and compares (a debug setting).
-* **When it cannot apply.** A structure or undeclared change is solved cold, and the model is
-  recorded again once the new structure repeats; `strict=True` raises instead. A product of
-  two declared inputs is not linear: `NonLinearError` names it, and the session then rebuilds
-  every call.
-* **Cost.** Recording costs a few cold solves, so the path pays after about 15 updates.
+* `'exact'` solves every decision cold, bit-equal to the one-shot `decide`.
+* `'fast'` updates the model in place and re-solves from the previous basis (`mode='warm'`),
+  with column pricing when `pricing=k0` is given. Fast plans equal the cold plan to about
+  1e-8 and repeat bit for bit for the same sequence.
+* Fast is not bit-equal to cold because a different starting basis and pivot path reach the
+  same optimum with different rounding. Where the optimum is not unique within the tie-break,
+  fast may reach another optimal vertex.
+* What exactness costs per decision: `REPORT.md` §B2.
 
 **Which decisions use the optimiser** (`almopt.policy`):
 
@@ -239,7 +222,7 @@ Error messages name the expression, label or row:
 | `m.check(plan)` → `Check` | `ok violations by_group() objective parts` |
 | `m.show(name)`, `m.to_lp()`, `m.notes` | text of the model |
 | `Session(build, mode=, carry=)`, `.solve(data, pricing=, changing=, expect=)` | repeated decisions |
-| `ParamSession(build, declare, check_every=, strict=)`; `Decider(mandate, reproducibility='exact' \| 'fast', mode=, declare=)` | parametric path; exact or fast |
+| `Decider(mandate, reproducibility='exact' \| 'fast', mode=, pricing=)`, `.decide(state, cands, liab, mkt)` | repeated decisions behind the TradePlan boundary; exact or fast |
 | `InnerLoop(mandate, use_optimiser, ...)`, `OPTIMISER`, `RULE`, `FIRST_OF_TRIAL` | which decisions use the optimiser |
 | `MandateError`, `LabelError`, `ShapeError`, `NonLinearError`, `StructureChanged` | errors |
 

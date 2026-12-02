@@ -7,8 +7,7 @@ Usage: bench_seq.py SEQ N M MODE K0 [reps]
        shock  : 50 decisions on one book and pool, every per-unit number, price, target and
                 cash shocked by ~2% (same structure: the favourable case for reuse)
        trials : one date, 10 funding trials x 5: held units and cash scaled by b in [0.9, 1.1]
-  MODE cold | reuse | warm (almopt.session) | param (almopt.param: DECLARE_SHOCKS for shock,
-       DECLARE_TRIALS otherwise); K0 = 0 full LP, > 0 column pricing
+  MODE cold | reuse | warm (almopt.session); K0 = 0 full LP, > 0 column pricing
 Fresh process per configuration; ``reps`` repeats of the whole sequence (a fresh Decider
 each, so the first decision is always cold); min and median of the mean time of decisions
 2..50; the first decision separately."""
@@ -72,11 +71,7 @@ t_ref = time.perf_counter() - t0
 
 
 def run_once():
-    if MODE == 'param':
-        dec = xm.Decider(md, mode='param', declare=xm.DECLARE_SHOCKS if SEQ == 'shock' else
-                         xm.DECLARE_TRIALS)
-    else:
-        dec = xm.Decider(md, mode=MODE, pricing=K0)
+    dec = xm.Decider(md, mode=MODE, pricing=K0)
     ts, plans, hows = [], [], []
     for d in seq:
         T = {}

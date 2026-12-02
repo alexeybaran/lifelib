@@ -51,33 +51,3 @@ def test_new_layer_not_slower_than_xopt2(N, M, k0, reps):
     assert ratio <= 1.10, (ratio, np.round(1e3 * np.array(ts['new']), 1),
                            np.round(1e3 * np.array(ts['xopt2']), 1))
 
-
-@pytest.mark.parametrize('N,M', [(5000, 1000), (10000, 10000)])
-def test_parametric_path_is_faster_than_update_in_place(N, M):
-    """Funding trials at one date: after recording, the parametric update (no expression
-    building, no compilation) must beat update in place, and give the cold optimum."""
-    from dataclasses import replace
-    from almopt import decision as dc, xmandate as xn
-    inst = dc.Instance(N, M)
-    lt, mk = inst.target(), inst.mkt()
-    ca = dc.evaluate_pool(inst.prepare(), inst.path, 0, inst.edges)
-    st = inst.state()
-    md = xn.default_mandate()
-    seq = [replace(st, q=st.q * b, free=st.free * b, cash=st.cash * b)
-           for b in np.tile(np.linspace(0.9, 1.1, 10), 2)]
-    for attempt in range(3):
-        ts = {}
-        for mode in ('warm', 'param'):
-            d = xn.Decider(md, mode=mode, declare=xn.DECLARE_TRIALS if mode == 'param' else None)
-            out = []
-            for s2 in seq:
-                t = time.perf_counter()
-                p = d.decide(s2, ca, lt, mk)
-                out.append(time.perf_counter() - t)
-            ts[mode] = float(np.median(out[2:]))
-            ref = xn.decide(md, seq[-1], ca, lt, mk)
-            assert abs(p.objective - ref.objective) <= 1e-9 * abs(ref.objective)
-        print(f'{N}/{M} trials: warm {1e3 * ts["warm"]:.1f} ms, parametric {1e3 * ts["param"]:.1f} ms')
-        if ts['param'] <= 0.9 * ts['warm']:
-            break
-    assert ts['param'] <= 0.9 * ts['warm'], ts

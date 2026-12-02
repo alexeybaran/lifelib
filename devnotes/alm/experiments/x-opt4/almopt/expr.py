@@ -24,7 +24,6 @@ import scipy.sparse as sp
 
 from .errors import LabelError, ShapeError, NonLinearError, MandateError
 from .index import SCALAR, pack
-from .lin import Lin, asf, segsum, gather0, scatter, matT, val, concat
 
 INF = np.inf
 
@@ -56,7 +55,7 @@ class Attr:
             g = (lambda p, m, s=self, o=other: f(o.resolve(p, m), s.resolve(p, m))) if reverse \
                 else (lambda p, m, s=self, o=other: f(s.resolve(p, m), o.resolve(p, m)))
             od = other.desc
-        elif isinstance(other, (int, float, np.integer, np.floating, str, bool, Lin)):
+        elif isinstance(other, (int, float, np.integer, np.floating, str, bool)):
             if isinstance(other, str):
                 return self._cmp_name(other, f, sym)
             g = (lambda p, m, s=self: f(other, s.resolve(p, m))) if reverse \
@@ -157,7 +156,7 @@ def part_attr(part, name, m):
     if name not in ix.attrs:
         raise LabelError(f'A.{name}: index {ix.name!r} has no attribute {name!r} (it has '
                          f'{sorted(ix.attrs)}); every part of the expression needs it')
-    arr = ix[name] if ix._rec is not None else ix.attrs[name]      # Lin when declared
+    arr = ix.attrs[name]
     return arr if pos is None else arr[pos]
 
 
@@ -212,9 +211,6 @@ class Term:
 
     def scale(self, w):
         """Row r times w[r] (an array of the part's rows) or times a number."""
-        if self.kind == 'lin':
-            return Term(self.blk, 'lin', self.a, self.b,
-                        self.c * (w if np.ndim(w) == 0 else w[self.a]))
         scalar = np.ndim(w) == 0
         if self.kind == 'map':
             return Term(self.blk, 'map', self.a, self.b * w)
@@ -223,8 +219,6 @@ class Term:
         return Term(self.blk, 'dense', self.a * (w if scalar else w[:, None]))
 
     def triplets(self, R):
-        if self.kind == 'lin':
-            return self.a, self.b, self.c
         if self.kind == 'map':
             col = self.cols(R)
             ok = self.b != 0.0
@@ -240,10 +234,6 @@ class Term:
     def regroup(self, rm, G, R):
         """Rows r -> rm[r] (-1 dropped) among G new rows."""
         n = self.blk.n
-        if self.kind == 'lin':
-            r = rm[self.a]
-            ok = np.nonzero(r >= 0)[0]
-            return Term(self.blk, 'lin', r[ok], self.b[ok], self.c[ok])
         if self.kind == 'dense':
             ok = rm >= 0
             D = np.zeros((G, n))
@@ -260,8 +250,6 @@ class Term:
 
     def total(self, R):
         n = self.blk.n
-        if self.kind == 'lin':
-            return Term(self.blk, 'lin', np.zeros(len(self.a), np.int64), self.b, self.c)
         if self.kind == 'dense':
             return Term(self.blk, 'dense', self.a.sum(0)[None, :])
         if self.kind == 'map' and self.a is None:
@@ -273,11 +261,6 @@ class Term:
         """Rows -> k rows: new[j] = sum_r X[r, j] row[r]."""
         n = self.blk.n
         k = X.shape[1]
-        if self.kind == 'lin':
-            E = len(self.a)
-            e = np.repeat(np.arange(E), k)
-            j = np.tile(np.arange(k, dtype=np.int64), E)
-            return Term(self.blk, 'lin', j, self.b[e], self.c[e] * X[self.a[e], j])
         if self.kind == 'dense':
             return Term(self.blk, 'dense', X.T @ self.a)
         if self.kind == 'map' and self.a is None:
@@ -290,8 +273,6 @@ class Term:
     def take(self, s, T, w=None):
         """New rows t = old rows s[t] (s < 0: empty), optionally scaled by w[t]."""
         ok = s >= 0
-        if self.kind == 'lin':
-            return self._take_coo(s, ok, w, kind='lin')
         s0 = np.maximum(s, 0)
         if self.kind == 'map':
             col = np.where(ok, s if self.a is None else self.a[s0], -1).astype(np.int64)
@@ -302,7 +283,7 @@ class Term:
             return Term(self.blk, 'dense', D if w is None else D * w[:, None])
         return self._take_coo(s, ok, w)
 
-    def _take_coo(self, s, ok, w, kind='coo'):
+    def _take_coo(self, s, ok, w):
         R = int(self.a.max()) + 1 if len(self.a) else 0
         order = np.argsort(self.a, kind='stable')
         cnt = np.bincount(self.a, minlength=R)
@@ -312,13 +293,11 @@ class Term:
         rows = np.repeat(tt, k)
         off = np.arange(k.sum()) - np.repeat(np.cumsum(k) - k, k)
         src = order[np.repeat(st[s[tt]], k) + off]
-        v = self.c[src] if w is None else self.c[src] * w[rows]
-        return Term(self.blk, kind, rows, self.b[src], v)
+        v = self.c[src] * (1.0 if w is None else w[rows])
+        return Term(self.blk, 'coo', rows, self.b[src], v)
 
     def reindex(self, rmap, Rn, R):
         """Rows r -> rmap[r] (injective) in a part of Rn rows."""
-        if self.kind == 'lin':
-            return Term(self.blk, 'lin', rmap[self.a], self.b, self.c)
         if self.kind == 'dense':
             D = np.zeros((Rn, self.blk.n))
             D[rmap] = self.a
@@ -331,12 +310,6 @@ class Term:
 
     def rows(self, idx, R):
         """Keep rows ``idx`` (in that order)."""
-        if self.kind == 'lin':
-            rm = np.full(R, -1, np.int64)
-            rm[idx] = np.arange(len(idx))
-            r = rm[self.a]
-            ok = np.nonzero(r >= 0)[0]
-            return Term(self.blk, 'lin', r[ok], self.b[ok], self.c[ok])
         if self.kind == 'dense':
             return Term(self.blk, 'dense', self.a[idx])
         if self.kind == 'map':
@@ -356,8 +329,8 @@ class Term:
             v = np.zeros(R)
             v[ok] = self.b[ok] * x[self.a[ok]]
             return v
-        if self.kind in ('coo', 'lin'):
-            return np.bincount(self.a, val(self.c) * x[self.b], minlength=R)
+        if self.kind == 'coo':
+            return np.bincount(self.a, self.c * x[self.b], minlength=R)
         return self.a @ x
 
 
@@ -397,22 +370,13 @@ class Part:
     def with_labels(self, codes):
         """Data with a default, extended to cover ``codes`` (the default fills them)."""
         u = np.union1d(self.codes, codes)
-        pos = np.searchsorted(u, self.codes)
-        if isinstance(self.default, Lin) or isinstance(self.const, Lin):
-            idx = np.full(len(u), len(self.const), np.int64)      # the default's slot
-            idx[pos] = np.arange(len(self.const))
-            d = self.default.reshape(1) if isinstance(self.default, Lin) else \
-                np.array([self.default], float)
-            v = concat([self.const, d])[idx]
-        else:
-            v = np.full(len(u), self.default)
-            v[pos] = self.const
+        v = np.full(len(u), self.default)
+        v[np.searchsorted(u, self.codes)] = self.const
         return Part(self.space, self.kind, u, None, None, [], v, self.default)
 
     def total(self):
         return Part(SCALAR, ONE, np.zeros(1, np.int64), None, None,
-                    [t.total(self.R) for t in self.terms], self.const.sum().reshape(1)
-                    if isinstance(self.const, Lin) else np.array([self.const.sum()]))
+                    [t.total(self.R) for t in self.terms], np.array([self.const.sum()]))
 
     def rows(self, idx):
         pos = None
@@ -427,16 +391,16 @@ class Part:
         G = len(u)
         terms = [t.regroup(rm, G, self.R) for t in self.terms]
         return Part(space, kind, u, None, None, terms,
-                    segsum(rm[ok], self.const[ok], G))
+                    np.bincount(rm[ok], self.const[ok], minlength=G))
 
     def broadcast_to(self, target):
         """A one-row part repeated over the rows of ``target``."""
         s = np.zeros(target.R, np.int64)
         return target.like([t.take(s, target.R) for t in self.terms],
-                           self.const[np.zeros(target.R, np.int64)])
+                           np.full(target.R, self.const[0]))
 
     def values(self, x):
-        v = np.array(val(self.const), float)
+        v = self.const.astype(float).copy()
         for t in self.terms:
             v += t.values(x[t.blk.start:t.blk.start + t.blk.n], self.R)
         return v
@@ -500,11 +464,11 @@ def _check_cover(p, q, m):
 
 def _union(p, q):
     u = np.union1d(p.codes, q.codes)
-    out_terms, const = [], 0.0
+    out_terms, const = [], np.zeros(len(u))
     for z in (p, q):
         rmap = np.searchsorted(u, z.codes)
         out_terms += [t.reindex(rmap, len(u), z.R) for t in z.terms]
-        const = const + scatter(len(u), rmap, z.const)
+        const[rmap] += z.const
     return Part(p.space, p.kind, u, None, None, out_terms, const)
 
 
@@ -583,8 +547,8 @@ class Expr:
 
     # ---------------------------------------------------------------- coercion
     def _scalar(self, v):
-        c = v.reshape(1) if isinstance(v, Lin) else np.array([float(v)])
-        return Expr(self.m, {SCALAR: Part(SCALAR, ONE, np.zeros(1, np.int64), None, None, [], c)})
+        return Expr(self.m, {SCALAR: Part(SCALAR, ONE, np.zeros(1, np.int64), None, None, [],
+                                          np.array([float(v)]))})
 
     def _array(self, arr, what):
         p = self.one(what)
@@ -600,11 +564,8 @@ class Expr:
     def _coerce(self, other):
         if isinstance(other, Expr):
             return other
-        if _num(other) or (isinstance(other, Lin) and other.size == 1):
+        if _num(other):
             return self._scalar(other)
-        if isinstance(other, Lin):
-            p = self._array(other.v, 'adding a declared array')
-            return Expr(self.m, {p.space: p.like([], other)})
         if isinstance(other, Attr):
             raise TypeError(f'{other!r} on its own is not an expression: multiply an expression '
                             f'by it, or use m.const(index, {other!r}) for the data')
@@ -658,11 +619,6 @@ class Expr:
                 self.m, {k: p.scale(self._attr_vec(w, p)) for k, p in self.parts.items()}))
         if isinstance(w, Expr):
             return self._mul_expr(w)
-        if isinstance(w, Lin):
-            if w.size == 1:
-                return Expr(self.m, {k: p.scale(w.reshape(())) for k, p in self.parts.items()})
-            p = self._array(w.v, 'scaling by a declared array')
-            return Expr(self.m, {p.space: p.scale(w)})
         arr = np.asarray(w, float)
         if arr.ndim == 0:
             return self * float(arr)
@@ -670,7 +626,7 @@ class Expr:
         return Expr(self.m, {p.space: p.scale(arr)})
 
     def _attr_vec(self, w, p):
-        arr = asf(w.resolve(p, self.m))
+        arr = np.asarray(w.resolve(p, self.m), float)
         if arr.ndim != 1:
             raise ShapeError(f'{w!r} is a matrix attribute ({arr.shape}); use {w!r} @ expr')
         return arr
@@ -683,7 +639,7 @@ class Expr:
             return w._mul_expr(self)
         q = w.one('a data factor')
         if q.space == SCALAR:
-            return self * (q.const[0] if isinstance(q.const, Lin) else float(q.const[0]))
+            return self * float(q.const[0])
         out = {}
         for k, p in self.parts.items():
             if k != q.space:
@@ -715,7 +671,7 @@ class Expr:
         out = None
         for p in self.parts.values():
             if isinstance(X, Attr):
-                M = asf(X.resolve(p, self.m))
+                M = np.asarray(X.resolve(p, self.m), float)
                 M = M.reshape(M.shape[0], -1)
                 cix = p.ix.cols.get(X.name) if p.ix is not None else None
                 name = X.name
@@ -730,7 +686,7 @@ class Expr:
                 if self.m is not None:
                     self.m.register(cix)
             q = Part(space, kind, codes, cix, None, [t.dot(M, p.R) for t in p.terms],
-                     matT(M, p.const))
+                     M.T @ p.const)
             e = Expr(self.m, {space: q})
             out = e if out is None else out + e
         return out
@@ -827,12 +783,12 @@ class Expr:
         w = None
         if weight is not None:
             if isinstance(weight, Attr):
-                w = asf(weight.resolve(Part(ix.space, ROWS, ix.codes, ix, None, [], None),
-                                       self.m))
+                w = np.asarray(weight.resolve(Part(ix.space, ROWS, ix.codes, ix, None, [],
+                                                   None), self.m), float)
             else:
                 w = np.broadcast_to(np.asarray(weight, float), (ix.n,))
         ok = s >= 0
-        const = gather0(p.const, s)
+        const = np.where(ok, p.const[np.maximum(s, 0)], 0.0)
         if w is not None:
             const = const * w
         q = Part(ix.space, KEYED if ix.keyed else ROWS, ix.codes, ix, None,
@@ -850,7 +806,7 @@ class Expr:
                              f'(a grouped sum); shift an expression over an Index')
         s = np.arange(p.R, dtype=np.int64) - int(k)
         s[(s < 0) | (s >= p.R)] = -1
-        const = gather0(p.const, s)
+        const = np.where(s >= 0, p.const[np.maximum(s, 0)], 0.0)
         return Expr(self.m, {p.space: p.like([t.take(s, p.R) for t in p.terms], const)})
 
     # ---------------------------------------------------------------- non-linear helpers

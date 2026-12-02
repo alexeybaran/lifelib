@@ -1,7 +1,6 @@
 """almopt.policy -- which decisions of an inner loop use the optimiser.
 
-    loop = InnerLoop(mandate, use_optimiser=FIRST_OF_TRIAL, reproducibility='fast',
-                     declare=xmandate.DECLARE_TRIALS)
+    loop = InnerLoop(mandate, use_optimiser=FIRST_OF_TRIAL, reproducibility='fast')
     for trial, b in enumerate(funding_amounts):
         for k, (state, cands, liab, mkt) in enumerate(projection(b)):
             plan = loop.decide(state, cands, liab, mkt, trial=trial, k=k)   # a TradePlan
@@ -38,8 +37,8 @@ PRESETS = {'optimiser': OPTIMISER, 'rule': RULE, 'first_of_trial': FIRST_OF_TRIA
 
 class InnerLoop:
     """Decisions of an inner loop, each by the optimiser or the rule as the policy says.
-    The optimiser side is a ``xmandate.Decider`` (``reproducibility``, ``declare``, ``mode``,
-    ``pricing`` passed through); the rule side is ``rules.decide`` with ``sale_mode``."""
+    The optimiser side is a ``xmandate.Decider`` (``reproducibility``, ``mode``, ``pricing``
+    passed through); the rule side is ``rules.decide`` with ``sale_mode``."""
 
     def __init__(self, mandate, use_optimiser=OPTIMISER, *, sale_mode='priority', **decider):
         if isinstance(use_optimiser, str):
