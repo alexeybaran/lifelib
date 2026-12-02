@@ -36,7 +36,8 @@ sys.path[:] = _saved + [p for p in sys.path if p not in _saved]
 from core_model import mx_model as m
 T = {T}
 s = 0
-P, L = m.Path[s], m.Liabilities[s]
+P = m.Path[s]
+L = P.Liabilities
 M = {sample_months}           # months traced (types are what the trace is for; sizes come from the spec)
 closes = [t for t in range(-1, min(T, M) - 1) if (t + 1) % 12 == 0]
 for v in closes:
@@ -57,26 +58,31 @@ def spec(T, n_shocks):
     sec = ast.literal_eval((build.PRODUCT / 'spec_sec.py').read_text())
     sizes = sec['spaces']['Projection']['cells_param_size']
     big = 2147483647
+    prod_a = {'cells_param_size': dict(sizes)}
+    prod_v = {'cells_param_size': {**sizes, 'k': (-1, sizes['t']), 'month': (-1, 601)}}
+    market = {'cells_param_size': {'v': (0, T + 2), 'shock': (-1, n_shocks), 'maturity_month': 1801,
+                                   'tenor_month': 1801, 'forward_month': 1801},
+              'cells': {'rate': {'max_dense_entries': 1}}}
     return {'spaces': {
         'ESG': {'cells_param_size': {**dict.fromkeys(('i', 'j', 'm', 'k'), 1801)}},
-        'Market': {'cells_param_size': {'maturity_month': 1801, 'tenor_month': 1801,
-                                        'forward_month': 1801},
-                   'cells': {'rate': {'max_dense_entries': 1}}},
-        'Actual': {'cells_param_size': dict(sizes)},
-        'Valuation': {'cells_param_size': {**sizes, 'k': (-1, sizes['t']), 'month': (-1, 601)}},
-        'CalibActual': {'cells_param_size': dict(sizes)},
-        'CalibValuation': {'cells_param_size': {**sizes, 'k': (-1, sizes['t']), 'month': (-1, 601)}},
+        'CalibMarket': market,
+        'CalibActual': prod_a,
+        'CalibValuation': prod_v,
         'Scenarios': {'cells_param_size': {'s': big, 'shock': (-1, n_shocks), 'v': (0, T + 2),
                                            'm': (0, T + 2)}},
-        'Liabilities': {'cells_param_size': {'t': (-1, T + 1), 'v': (-1, T + 1),
-                                             'shock': (-1, n_shocks), 'j': (0, n_shocks)}},
-        # a nested Space is declared inside its parent's 'spaces' (Path -> Run)
+        # nested Spaces are declared inside their parent's 'spaces': everything per path is
+        # a child of Path (released with the path item)
         'Path': {'cells_param_size': {'t': (-1, T + 1), 'j': (-1, n_shocks), 'v': (-1, T + 1)},
-                 'spaces': {'Run': {'cells_param_size': {'t': (-1, T + 1), 'd': big,
-                                                         'sign': (-1, 2)}}}},
-        'Supplier': {'cells_param_size': {'i': (-1, T + 1), 'm': (-1, T + 2), 'j': (0, 2),
-                                          'node': (0, T + 2), 'shock': (-1, n_shocks),
-                                          'dm': (0, T + 1)}},
+                 'spaces': {
+                     'Run': {'cells_param_size': {'t': (-1, T + 1), 'd': big, 'sign': (-1, 2)}},
+                     'Market': market,
+                     'Liabilities': {'cells_param_size': {'t': (-1, T + 1), 'v': (-1, T + 1),
+                                                          'shock': (-1, n_shocks),
+                                                          'j': (0, n_shocks)},
+                                     'spaces': {'Actual': prod_a, 'Valuation': prod_v}},
+                     'Supplier': {'cells_param_size': {'i': (-1, T + 1), 'm': (-1, T + 2),
+                                                       'j': (0, 2), 'node': (0, T + 2),
+                                                       'shock': (-1, n_shocks), 'dm': (0, T + 1)}}}},
         'Universe': {'cells_param_size': {'t': (-1, T + 1)}},
         'Compression': {'cells_param_size': {'idx': 100001}},     # policies: any book size
     }}

@@ -34,7 +34,7 @@ def pool_risk():
 def flow_pool():
     """Rows a Cell-modelled asset offers as candidates at dm (a FlowBook, attached), or 0
     (a Cell does not return None)."""
-    fb = Supplier[s].candidates(dm) if Universe.flow_candidates else 0
+    fb = P.Supplier.candidates(dm) if Universe.flow_candidates else 0
     if not fb:
         return 0
     return assetlib.attach(fb, Scenarios.set_info(), Universe.csas, label='flow candidates')

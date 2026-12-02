@@ -3,18 +3,20 @@
 Levels (owner's modelling guidance: each calculation at the level whose lifetime matches it):
 
     static     Scenarios (sets, path registry, labels), Universe (books, templates, CSA table,
-               haircuts), Strategy (default parameters), Runs (run specs), Compression
-    per path   Market[s, v, shock] (contexts, read by assets and liabilities)
-               Liabilities[s] (lifelib product model through collect: Actual, Valuation)
-               Supplier[s] (a Cell-modelled asset handing rows to the portfolio)
-               Path[s] (what every run on path s shares: opening book unit economics, ...)
+               haircuts), Strategy (default parameters), Runs (run specs), Compression and
+               its calibration pair (CalibActual, CalibValuation on CalibMarket[s, v, shock])
+    per path   Path[s] (what every run on path s shares: its scenario path and fixings, opening
+               book unit economics, ...) and its children, released with it:
+               Path[s].Market[v, shock] (contexts, read by assets and liabilities)
+               Path[s].Liabilities (lifelib product model through collect: Actual, Valuation)
+               Path[s].Supplier (a Cell-modelled asset handing rows to the portfolio)
     per run    Path[s].Run[r] (one projection; its inputs are ``run_spec()``)
     per step   Path[s].Run[r].Decision[dm] (pool, pool values and risk, inputs, plan;
                released after use)
     across     Path.collect(...) over path ids (declared outputs; workers when compiled)
 
 The liability Spaces (Data, ESG, Actual, Valuation) are built as dv01_sec builds them; only
-their two ``market`` Cells are changed, to read ``Market[s, v, shock]``.  ``CalibActual`` /
+their two ``market`` Cells are changed, to read the path's ``Market[v, shock]``.  ``CalibActual`` /
 ``CalibValuation`` are the same Spaces over every policy: the full-precision reference of the
 model-point compression option.
 """
@@ -156,6 +158,26 @@ def _valuation_market():
     return Market[scen_id, valuation_month + 1, shock]
 
 
+def _path_actual_point(idx):
+    return None
+
+
+def _path_valuation_point(valuation_month, idx, shock=-1):
+    return {'refs': {'act': ActualSrc.collect().individual[idx]}}
+
+
+def _path_actual_market(t):
+    return Market[t, -1]
+
+
+def _path_valuation_market():
+    return Market[valuation_month + 1, shock]
+
+
+def _key_vshock(v, shock=-1):
+    return None
+
+
 def _point_indices():
     return Compression.points()
 
@@ -239,20 +261,24 @@ def _add(space, module, names=None):
         space.new_cells(n, getattr(module, n))
 
 
-def _liability_pair(model, prefix, common, closes, T, full):
-    actual_space = model.new_space_from_module(actual, name=prefix + 'Actual', formula=_actual_point,
+def _liability_pair(parent, prefix, common, closes, T, full, per_path=False):
+    """The product model's Actual / Valuation Spaces under ``parent``: the model (the
+    calibration pair, keyed by ``scen_id``) or a path's ``Liabilities`` (keyed without it:
+    the path is the enclosing item, and the pair is released with it)."""
+    fa, fv = (_path_actual_point, _path_valuation_point) if per_path else (_actual_point, _valuation_point)
+    actual_space = parent.new_space_from_module(actual, name=prefix + 'Actual', formula=fa,
         refs={**common, 'projection_months': tuple(range(T)),
               'opening_months': tuple(c + 1 for c in closes)})
-    valuation_space = model.new_space_from_module(valuation, name=prefix + 'Valuation',
-        formula=_valuation_point, refs={**common, 'ActualSrc': actual_space, 'act': None,
-                                        'collect_history': True})
+    valuation_space = parent.new_space_from_module(valuation, name=prefix + 'Valuation',
+        formula=fv, refs={**common, 'ActualSrc': actual_space, 'act': None,
+                          'collect_history': True})
     for space in (actual_space, valuation_space):
         space.new_cells_from_module(contract)
     valuation_space.new_cells('point_indices', actual_space.cells['point_indices'].formula.source)
     _install(actual_space, common['_sec'])
     _install(valuation_space, common['_sec'])
-    actual_space.cells['market'].formula = _actual_market
-    valuation_space.cells['market'].formula = _valuation_market
+    actual_space.cells['market'].formula = _path_actual_market if per_path else _actual_market
+    valuation_space.cells['market'].formula = _path_valuation_market if per_path else _valuation_market
     for space in (actual_space, valuation_space):
         space.cells['point_indices'].formula = _full_indices if full else _point_indices
         space.new_cells('point_weight', _one if full else _point_weight)
@@ -310,9 +336,11 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
                               'set_info', 'source', 'path', 'fixings', 'shock_def',
                               'shock_index', 'context_for', 'node_date', 'liab_curve',
                               'liab_rate_curve'))
-    market = model.new_space('Market', formula=_key_none)
-    market.Scenarios = scen
-    _add(market, cells_market, ('context', 'price', 'rate'))
+    # the calibration pair's market (path 0 at t0, and Liabilities.compression_error)
+    calib_market = model.new_space('CalibMarket', formula=_key_none)
+    calib_market.Scenarios = scen
+    _add(calib_market, cells_market, ('price', 'rate'))
+    calib_market.new_cells('context', cells_market.calib_context)
 
     comp = model.new_space('Compression')
     for k, v in dict(Data=data, np=np, kmeans2=scipy.cluster.vq.kmeans2, ratio=float(compression),
@@ -321,25 +349,33 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
     _add(comp, cells_liabilities, ('full_indices', 'calib_flows', 'selection', 'points',
                                    'weights', 'weight'))
 
-    common = {**sec_refs, 'data': data, 'ESG': esg, 'Market': market, 'np': np,
+    common = {**sec_refs, 'data': data, 'ESG': esg, 'Market': calib_market, 'np': np,
               'Compression': comp, '_sec': sec_formulas}
     common_refs = {k: v for k, v in common.items() if k != '_sec'}
-    actual_space, valuation_space = _liability_pair(model, '', {**common_refs, '_sec': sec_formulas},
-                                                    closes, T, full=False)
     cal_a, cal_v = _liability_pair(model, 'Calib', {**common_refs, '_sec': sec_formulas},
                                    (-1,), T, full=True)
     comp.CalibValuation = cal_v
 
-    liab = model.new_space('Liabilities', formula=lambda s: None)
-    for k, v in dict(Actual=actual_space, Valuation=valuation_space, CalibValuation=cal_v,
-                     Compression=comp, horizon=T, np=np, kr_cols=KR_USD, closes=closes).items():
+    # per path: Path[s] and its children (Market, Liabilities, Supplier); a collect over s
+    # releases each path item with everything below it (review finding 3)
+    path = model.new_space('Path', formula=_path_key)
+    market = path.new_space('Market', formula=_key_vshock)
+    for k, v in dict(Scenarios=scen, mkl=mkl, n_table=sp['n_table'], P=path).items():
+        setattr(market, k, v)
+    _add(market, cells_market, ('context', 'price', 'rate'))
+
+    liab = path.new_space('Liabilities')
+    for k, v in dict(CalibValuation=cal_v, Compression=comp, horizon=T, np=np, kr_cols=KR_USD,
+                     closes=closes, Market=market, Scenarios=scen).items():
         setattr(liab, k, v)
+    if liabilities == 'product':
+        _liability_pair(liab, '', {**common_refs, 'Market': market, '_sec': sec_formulas},
+                        closes, T, full=False, per_path=True)
     if liabilities == 'product':
         _add(liab, cells_liabilities, ('actual_sums', 'payment', 'value', 'sensitivity',
                                        'sensitivities', 'expected_flows', 'compression_error'))
     elif liabilities == 'annuity':
         liab.annuity = dict(dict(amount=9000.0, decay=0.002, term=T + 1), **(annuity or {}))
-        liab.Market, liab.Scenarios = market, scen
         _add(liab, cells_liabilities, ('ann_payment', 'sensitivity', 'sensitivities'))
         liab.new_cells('payment', cells_liabilities.ann_payment)
         liab.new_cells('value', cells_liabilities.ann_value)
@@ -361,7 +397,7 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
     strat = model.new_space('Strategy')
     strat.defaults = dict(STRATEGY, **(strategy or {}))
 
-    sup = model.new_space('Supplier', formula=lambda s: None)
+    sup = path.new_space('Supplier')
     for k, v in dict(Market=market, Scenarios=scen, assetlib=assetlib, np=np, horizon=T,
                      n_nodes=n_nodes, conv=U.conventions(),
                      supplier=dict(SUPPLIER, **(supplier or {})),
@@ -373,12 +409,15 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
     runs.specs = dict(specs or default_specs(T))
     runs.new_cells('state', _runs_state)
 
-    base = dict(Scenarios=scen, Market=market, Liabilities=liab, Universe=uni, Strategy=strat,
-                Supplier=sup, Runs=runs, assetlib=assetlib, pf=portfoliolib, pfs=stratmod,
+    base = dict(Scenarios=scen, Universe=uni, Strategy=strat,
+                Runs=runs, assetlib=assetlib, pf=portfoliolib, pfs=stratmod,
                 dec=decmod, mh=helpers, np=np, horizon=T, n_nodes=n_nodes, C=len(U.CCYS),
                 REP=0, NS=U.CSAS.n, J=5, n_risk=N_RISK, kr_cols=KR_COLS, closes=closes)
-    path = model.new_space('Path', formula=_path_key)
     for k, v in base.items():
+        setattr(path, k, v)
+    for k, v in dict(mkl=mkl, derived=derived, views=dict(views_ or {}),
+                     forward_base=views.FORWARD_BASE, spread_view=sp['spread_view'],
+                     base_date=U.BASE).items():
         setattr(path, k, v)
     _add(path, cells_path)
     run = path.new_space('Run', formula=_run_key)

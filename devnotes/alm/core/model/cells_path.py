@@ -1,10 +1,12 @@
 """Cells of ``Path[s]``: what every run on path ``s`` shares (ARCHITECTURE 4.2, levels).
 
-The path's market contexts at every close, its fixing table, the liabilities on it (through
-``Liabilities[s]``), the opening book attached to the set's labels and its path-determined unit
+The path's scenario path and fixing table, its market contexts (child ``Market[v, shock]``),
+the liabilities on it (child ``Liabilities``), the supplier of Cell-modelled rows (child
+``Supplier``), the opening book attached to the set's labels and its path-determined unit
 economics (receipts, values, derivative values, risk).  Runs on the path (the outer
 projection, funding trials, stressed reruns) are items of the child Space ``Run`` and read
-these Cells through their parent; a collect over ``s`` releases a path item with its runs.
+these Cells through their parent.  Everything per path lives in the path item: a collect over
+``s`` releases it with all of it (review finding 3).
 """
 
 
@@ -12,22 +14,42 @@ def set_info():
     return Scenarios.set_info()
 
 
+def scen_source():
+    """(ScenarioSet, index) of this path: a registered view or a forward view is built here
+    (released with the path item); the model's own sets are shared (``Scenarios.source``)."""
+    if s in views:
+        return views[s](Scenarios)
+    if s >= forward_base:
+        s0, v = divmod(s - forward_base, 1000)
+        base, i = Scenarios.source(s0)
+        return (derived.conditional(base, i, v, n_nodes - 1 - v, spread_view), 0)
+    return Scenarios.source(s)
+
+
+def scen_path():
+    st, i = scen_source()
+    return st.path(i)
+
+
 def fixings():
-    return Scenarios.fixings(s)
+    """The path's fixing table, every day from 400 days before the base date to the last node
+    (rows: the set's indices, the order books are attached to)."""
+    i = Scenarios.set_info()
+    return mkl.fixings.build(i, scen_path(), None, base_date - 400, i.node_date(n_nodes - 1) + 5)
 
 
 def ctx(t):
     """Base context of the close of month t (node t + 1)."""
-    return Market[s, t + 1, -1].context()
+    return Market[t + 1, -1].context()
 
 
 def ctx_shock(t, j):
-    return Market[s, t + 1, j].context()
+    return Market[t + 1, j].context()
 
 
 def acc(t):
     """Cash accumulation over month t per currency (cash rate observed at node t)."""
-    return np.exp(np.asarray(Market[s, t, -1].context().cash) / 12.0)
+    return np.exp(np.asarray(Market[t, -1].context().cash) / 12.0)
 
 
 def fxv(t):
@@ -82,24 +104,24 @@ def dval_of(book, t):
 
 def liab_payment(t):
     out = np.zeros(C)
-    out[REP] = Liabilities[s].payment(t)
+    out[REP] = Liabilities.payment(t)
     return out
 
 
 def liab_value(v):
-    return Liabilities[s].value(v, -1)
+    return Liabilities.value(v, -1)
 
 
 def liab_kr(v):
     """Liability key-rate sensitivities at close v as [C*J] (reporting currency only)."""
     out = np.zeros(C * J)
-    out[REP * J:(REP + 1) * J] = Liabilities[s].sensitivities(v)
+    out[REP * J:(REP + 1) * J] = Liabilities.sensitivities(v)
     return out
 
 
 def liab_ladder(v, edges):
     """Cumulative expected liability outflows after close v by ladder bucket, [C, B]."""
-    f = Liabilities[s].expected_flows(v)
+    f = Liabilities.expected_flows(v)
     B = len(edges)
     out = np.zeros((C, B))
     cum = np.concatenate([[0.0], np.cumsum(f)])

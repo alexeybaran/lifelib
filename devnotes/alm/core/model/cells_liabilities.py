@@ -1,9 +1,9 @@
-"""Cells of ``Liabilities[s]``: the adapter over the lifelib product model (dv01_sec MYGA)
+"""Cells of ``Path[s].Liabilities``: the adapter over the lifelib product model (dv01_sec MYGA)
 evaluated through collect (ARCHITECTURE 4.4), and of the static Space ``Compression``.
 
 One-way coupled: the liabilities read ``Market`` (the same contexts the assets read), never the
 portfolio.  Signs (2.1): payment > 0 is cash paid; value > 0 is an obligation; sensitivity =
-value(shocked) - value(base).  ``v`` is a close; the value is on Market[s, v + 1, j].  Shock
+value(shocked) - value(base).  ``v`` is a close; the value is on the path's Market[v + 1, j].  Shock
 ``j`` is an index of the market library's one shock list (``Scenarios.shock_list``), so the
 liability key rates are the assets' (continuous, five tenors, per currency).
 
@@ -12,14 +12,14 @@ Model-point compression (owner's decision: embedded as an option, full precision
 policy's expected net cash flows from t0 (annual buckets) within strata (renewal
 architecture x guarantee period x issued / not issued), the representative nearest each
 centroid scaled by the cluster's size (premium x count) -- X-LIAB's method.  The error against
-full precision is reported by ``Liabilities[s].compression_error()``.
+full precision is reported by ``Path[s].Liabilities.compression_error()``.
 """
 
 
-# ---- Liabilities[s] -----------------------------------------------------------------------
+# ---- Path[s].Liabilities -----------------------------------------------------------------------
 
 def actual_sums():
-    return Actual.collect(s).sum
+    return Actual.collect().sum
 
 
 def payment(t):
@@ -34,7 +34,7 @@ def value(v, shock):
         raise ValueError(f'liabilities are valued at the closes {closes} only (the opening '
                          f'states of the product model are kept there): add {v} to the '
                          'closes of the build')
-    return Valuation.collect(v, s, shock).sum.pv
+    return Valuation.collect(v, shock).sum.pv
 
 
 def sensitivity(v, j):
@@ -51,7 +51,7 @@ def sensitivities(v):
 
 def expected_flows(v):
     """Expected net payments after close v by month offset (base market at v)."""
-    cf = Valuation.collect(v, s, -1).sum.cf
+    cf = Valuation.collect(v, -1).sum.cf
     out = np.zeros(len(cf))
     for k in cf:
         out[k] = -cf[k]
@@ -153,7 +153,7 @@ def ann_payment(t):
 
 
 def ann_value(v, shock):
-    c = Market[s, v + 1, shock].context()
+    c = Market[v + 1, shock].context()
     k = Scenarios.liab_curve()
     return float(sum(ann_payment(t) * c.df_month(k, t - v) for t in range(v + 1, annuity['term'])))
 

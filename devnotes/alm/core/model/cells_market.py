@@ -1,10 +1,13 @@
-"""Cells of the static Space ``Scenarios`` and of ``Market[s, v, shock=-1]``.
+"""Cells of the static Space ``Scenarios`` and of ``Path[s].Market[v, shock=-1]``.
 
 Scenarios holds the scenario sets as Cells (built from the model's own ESG factors, so the
 liabilities and the assets read one generator), the registry of paths (``path(s)``) and the
-set labels.  ``Market[s, v, shock]`` (ARCHITECTURE 2.1 names) is the market observed at node
-``v`` of path ``s`` under shock ``shock`` (an index of ``shock_list``; -1: none): one context
-read by assets and liabilities alike.
+set labels.  ``Path[s].Market[v, shock]`` (ARCHITECTURE 2.1 names: path s, node v, shock) is
+the market observed at node ``v`` of path ``s`` under shock ``shock`` (an index of
+``shock_list``; -1: none): one context read by assets and liabilities alike, built from the
+path item's own scenario path and fixings and released with it.  ``Scenarios.path`` /
+``fixings`` / ``context_for`` serve only the compression calibration (``CalibMarket``) and
+reads of another path's set (a forward view's base).
 
 Path ids ``s``: 0 = the deterministic forward path; 1..N = G2++ paths (ESG ids); ``stress_id``
 = path 0 with an instantaneous, persistent stress from ``stress_month``; ids in ``views``
@@ -121,10 +124,17 @@ def liab_rate_curve():
     return set_info().role_index[liab_rate_role]
 
 
-# ---- Market[s, v, shock] -----------------------------------------------------------------
+# ---- Path[s].Market[v, shock] -------------------------------------------------------------
 
 def context():
-    """The market observed at node v on path s with shock ``shock``."""
+    """The market observed at node v on this path (``P``: the enclosing Path[s]) with shock
+    ``shock``."""
+    return mkl.make_context(Scenarios.set_info(), P.scen_path(), v, Scenarios.shock_def(shock),
+                            n_table, P.fixings())
+
+
+def calib_context():
+    """CalibMarket[s, v, shock]: the calibration pair's market."""
     return Scenarios.context_for(s, v, shock)
 
 

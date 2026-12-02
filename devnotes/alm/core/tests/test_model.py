@@ -32,16 +32,16 @@ def test_market_key_and_shared_shocks(m):
     import inspect
     from model import build
     assert tuple(inspect.signature(build._key_none).parameters) == ('s', 'v', 'shock')
-    assert m.Market[0, 3, -1].context().as_of == 3
+    assert m.Path[0].Market[3, -1].context().as_of == 3
     sl = m.Scenarios.shock_list
     kr = [x for x in sl if x.kind == 'keyrate']
     assert {x.ccy for x in kr} == {'USD', 'EUR'} and len(kr) == 10
     assert all(x.compounding == 'continuous' for x in kr)
-    assert m.Liabilities.kr_cols == tuple(range(5)) and all(sl[j].ccy == 'USD' for j in range(5))
-    L = m.Liabilities[0]
+    assert m.Path.Liabilities.kr_cols == tuple(range(5)) and all(sl[j].ccy == 'USD' for j in range(5))
+    L = m.Path[0].Liabilities
     assert L.sensitivity(11, 1) == L.value(11, 1) - L.value(11, -1)
-    c0 = m.Market[0, 12, -1].context()
-    c1 = m.Market[0, 12, 10].context()                       # parallel USD bump
+    c0 = m.Path[0].Market[12, -1].context()
+    c1 = m.Path[0].Market[12, 10].context()                       # parallel USD bump
     assert np.array_equal(np.asarray(c0.fxq), np.asarray(c1.fxq))   # FX quote held fixed
 
 
@@ -68,7 +68,7 @@ def test_forward_view_from_node(m):
     assert set(op['q']) == set(R0.qty(11))
     for d in op['q']:
         assert np.array_equal(op['q'][d], R0.qty(11)[d])
-    p0, pf_ = m.Scenarios.path(0), m.Scenarios.path(F.FWD)
+    p0, pf_ = m.Path[0].scen_path(), m.Path[F.FWD].scen_path()
     assert np.array_equal(p0.zero[:13], pf_.zero[:13])
     assert not np.array_equal(p0.zero[20], pf_.zero[20]) or True
     rs = rows(m, 14, F.FWD)
@@ -174,8 +174,8 @@ def test_selective_valuation_same_results(m):
 # ------------------------------------------------------------------ 7. collateral and the buffer
 
 def _stress_month(m, s):
-    p = m.Scenarios.path(s)
-    p0 = m.Scenarios.path(0)
+    p = m.Path[s].scen_path()
+    p0 = m.Path[0].scen_path()
     for i in range(len(p.months)):
         if not np.array_equal(p.zero[i], p0.zero[i]):
             return int(p.months[i]) - 1          # the jump is seen at the close of this month
@@ -408,7 +408,7 @@ def test_projection_on_prescribed_paths(m):
     the core's generic shifted-set mechanism) are ordinary path ids; the same run projects on
     them.  Rates up (path c_up) lowers the liability value against the base path."""
     base, up = F.SBA_FIRST, F.SBA_FIRST + 2
-    assert m.Liabilities[up].value(11, -1) < m.Liabilities[base].value(11, -1)
+    assert m.Path[up].Liabilities.value(11, -1) < m.Path[base].Liabilities.value(11, -1)
     rs = rows(m, 0, up)
     bal = _bal(rs)
     assert max(max(abs(v) for v in x['id_cash']) for x in rs) < 1e-9 * bal

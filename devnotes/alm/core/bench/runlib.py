@@ -58,15 +58,16 @@ def rss_mb():
 
 def run_phased(m, s, r, T, liab_closes=None, decision_every=12):
     """market -> liabilities -> opening book unit economics -> the run -> read-backs."""
-    P, L = m.Path[s], m.Liabilities[s]
+    P = m.Path[s]
+    L = P.Liabilities
     R = P.Run[r]
     ph = {}
     mem = {'start': rss_mb()}
     t0 = time.perf_counter()
-    m.Scenarios.path(s)
+    m.Path[s].scen_path()
     P.fixings()
     for a in range(T + 1):
-        m.Market[s, a, -1].context()
+        m.Path[s].Market[a, -1].context()
     ph['market'] = time.perf_counter() - t0
     mem['market'] = rss_mb()
     t0 = time.perf_counter()

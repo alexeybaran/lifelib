@@ -1,4 +1,4 @@
-"""Cells of ``Supplier[s]``: a toy Cell-modelled asset that hands rows to the portfolio.
+"""Cells of ``Path[s].Supplier``: a toy Cell-modelled asset that hands rows to the portfolio.
 
 A small amortising loan pool (level-payment loans, a constant prepayment rate given as an
 input) funds two sequential tranches (senior / junior, fixed coupons).  The cash flows are
@@ -79,7 +79,7 @@ def value_at(i, node, shock):
     """Value per unit of each tranche at ``node`` under ``shock``: remaining flows (months >=
     node) discounted on the tranche's role, flows of month m paid at node m + 1."""
     R = receipts_table(i)
-    c = Market[s, node, shock].context()
+    c = Market[node, shock].context()
     k = Scenarios.set_info().role_index[supplier['disc']]
     out = np.zeros(2)
     for m in range(max(node, i + 1), horizon):

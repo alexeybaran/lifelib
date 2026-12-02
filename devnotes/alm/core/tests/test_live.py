@@ -66,6 +66,46 @@ def test_collect_aggregates_and_releases(m):
                                         for s in (0, 9001) for r in (0, 2)))
 
 
+def _items_by_space():
+    """Live ItemSpace objects counted by the name of the Space they are items of."""
+    from modelx.core.space import ItemSpaceImpl
+    gc.collect()
+    out = {}
+    for o in gc.get_objects():
+        if isinstance(o, ItemSpaceImpl):
+            try:
+                nm = o._dynbase.name if getattr(o, '_dynbase', None) is not None else o.name
+            except Exception:
+                continue
+            out[nm] = out.get(nm, 0) + 1
+    return out
+
+
+def test_collect_releases_everything_per_path():
+    """Review finding 3: everything per path (scenario path, fixings, market contexts,
+    liabilities with the product model's items, supplier, runs, decisions) lives below the
+    path item, so collecting N paths leaves nothing per path behind: no new items of any
+    Space and no per-path entries in the static Spaces' Cells.  On 30e0f88 Market[s, ...],
+    Liabilities[s] and Scenarios.path / fixings / context_for entries remained."""
+    model = build.build_model(model_name='CORE1mem', horizon=T, specs={0: RunSpec(horizon=T)},
+                              templates=U.template_books(T, n_issuers=1), agg_runs=(0,),
+                              agg_months=(0, 11, 23), n_g2=6)
+    try:
+        sc = model.Scenarios
+        model.Path.path_ids = (1, 2, 3, 4, 5, 6)
+        before = _items_by_space()
+        res = model.Path.collect()
+        assert sorted(res.individual) == [1, 2, 3, 4, 5, 6]
+        after = _items_by_space()
+        grown = {k: after.get(k, 0) - before.get(k, 0) for k in after
+                 if after.get(k, 0) > before.get(k, 0)}
+        assert not grown, grown
+        for name in ('path', 'fixings', 'context_for'):
+            assert len(sc.cells[name]) == 0, name
+    finally:
+        model.close()
+
+
 def test_trial_space_derived_from_run(m):
     """A framework's funding trial: a Space derived from Run whose only change is the input
     Cell ``run_spec`` (opening value b); everything else, the Decision child included, is the
@@ -91,7 +131,7 @@ def test_compression_option():
                               templates=U.template_books(12, n_issuers=1),
                               specs={0: RunSpec(horizon=12)})
     try:
-        L = model.Liabilities[0]
+        L = model.Path[0].Liabilities
         e = L.compression_error()
         assert e['policies'] == 14 and 7 <= e['points'] <= 8      # >= 1 point per stratum
         assert 0.0 <= e['value_rel_err'] < 1.0 and np.isfinite(e['kr_err_over_parallel'])
@@ -104,7 +144,7 @@ def test_compression_option():
                              templates=U.template_books(12, n_issuers=1),
                              specs={0: RunSpec(horizon=12)})
     try:
-        e = full.Liabilities[0].compression_error()
+        e = full.Path[0].Liabilities.compression_error()
         assert e['points'] == e['policies'] == 14 and e['value_rel_err'] == 0.0
     finally:
         full.close()

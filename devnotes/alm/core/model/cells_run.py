@@ -106,7 +106,7 @@ def opening():
         if isinstance(b, str):            # rows supplied by a Cell-modelled asset on this path
             if b != 'supplier':
                 raise ValueError(f'unknown book source {b!r}')
-            b = Supplier[s].opening_rows()
+            b = P.Supplier.opening_rows()
         books[cid] = assetlib.attach(b.with_origin(cid) if b.pk_origin[0, 0] < 0 else b,
                                      info, Universe.csas, label=f'opening cohort {cid}')
         q[cid] = np.asarray(o.units[i], float)

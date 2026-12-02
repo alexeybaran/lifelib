@@ -62,7 +62,7 @@ def run(folder, pkg, ratio, T):
     m = export.load(folder, pkg)
     if ratio > 1:
         m.Compression.ratio = float(ratio)
-    L = m.Liabilities[0]
+    L = m.Path[0].Liabilities
     t0 = time.perf_counter()
     pts = len(m.Compression.points())
     t_sel = time.perf_counter() - t0

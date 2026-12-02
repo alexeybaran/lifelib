@@ -44,8 +44,8 @@ def collect(m):
                 cash=np.array([x['cash'] for x in rows]), value=np.array([x['value'] for x in rows]),
                 coll=np.array([x['coll'] for x in rows]),
                 units=np.array([sum(float(u.sum()) for u in R.qty(t).values()) for t in range(T)]),
-                liab=np.array([m.Liabilities[s].value(v, -1) for v in range(-1, T - 1, 6)]),
-                kr=np.array([m.Liabilities[s].sensitivities(v) for v in range(-1, T - 1, 6)]))
+                liab=np.array([m.Path[s].Liabilities.value(v, -1) for v in range(-1, T - 1, 6)]),
+                kr=np.array([m.Path[s].Liabilities.sensitivities(v) for v in range(-1, T - 1, 6)]))
     return out
 
 

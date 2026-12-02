@@ -7,9 +7,8 @@ from pathlib import Path
 
 from . import build
 
-LOCKED = ['ESG', 'Market', 'Data', 'Actual', 'Scenarios', 'CalibActual', 'Valuation',
-          'CalibValuation', 'Liabilities', 'Compression', 'Universe', 'Strategy', 'Runs',
-          'Supplier']
+LOCKED = ['ESG', 'CalibMarket', 'Data', 'Scenarios', 'CalibActual', 'CalibValuation',
+          'Compression', 'Universe', 'Strategy', 'Runs']   # per-path Spaces are below Path
 PKG = 'core_model'
 
 
