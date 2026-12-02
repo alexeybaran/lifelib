@@ -36,7 +36,7 @@ Python kernels.
 ## Test
 
 ```bash
-python -m pytest -q tests                  # library 24, mandate 18, model 61, live 7 (110)
+python -m pytest -q tests                  # 110 tests: library, mandate, model (exported T = 36), live
 ALMCORE_PURE=1 python -m pytest -q tests/test_almcore.py
 bash rerun.sh                              # tests + headline numbers from built artifacts
 ```
