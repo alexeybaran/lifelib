@@ -2,7 +2,7 @@
 # Peak RSS and retention, 5,000 bonds, 9 paths, one fresh process per row, monitor on.
 # Usage: run_memory.sh RUNTIME [LAYOUTS...]
 cd "$(dirname "$0")"
-PY=${PY:-/home/user/.venv-alm/bin/python}
+PY=${PY:-/home/user/alm_build/p-child/venv/bin/python}
 rt=$1; shift
 LAYOUTS=${@:-L2 L1 L3 L4}
 mkdir -p results/memory

@@ -1,4 +1,4 @@
-"""Export and compile the X-LEVELS models into /home/user/alm_build/x-levels (never into the repo).
+"""Export and compile the X-LEVELS models into /home/user/alm_build/p-child/xlevels (never into the repo).
 
     python xlbuild.py export  --layouts L2 --case cert_kink --n-bonds 5000
     python xlbuild.py compile --layouts L2 --case cert_kink --n-bonds 5000 [--python FT]
@@ -16,7 +16,7 @@ import sys
 import time
 
 HERE = pathlib.Path(__file__).resolve().parent
-BUILD = pathlib.Path('/home/user/alm_build/x-levels')
+BUILD = pathlib.Path('/home/user/alm_build/p-child/xlevels')
 sys.path.insert(0, str(HERE))
 
 import sbadata  # noqa: E402

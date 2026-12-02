@@ -2,7 +2,7 @@
 # Timings (no monitor), pinned to core 0, run under /home/user/alm_build/quiet-run by the caller:
 #   /home/user/alm_build/quiet-run ./run_timing.sh
 cd "$(dirname "$0")"
-PY=/home/user/.venv-alm/bin/python
+PY=${PY:-/home/user/alm_build/p-child/venv/bin/python}
 O=results/timing
 mkdir -p $O
 echo "load at start: $(cut -d' ' -f1-3 /proc/loadavg)" | tee $O/load.txt

@@ -1,7 +1,7 @@
 #!/bin/bash
 # EMULATION rows: L2 with each finished trial released from the path formula (xlmon.release_child).
 cd "$(dirname "$0")"
-PY=${PY:-/home/user/.venv-alm/bin/python}
+PY=${PY:-/home/user/alm_build/p-child/venv/bin/python}
 mkdir -p results/memory
 for rt in ${@:-live export}; do
   for spec in "cert_kink 0" "hom 2" "cert_kink 3"; do

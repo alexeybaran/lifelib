@@ -2,7 +2,7 @@
 # Reproduce X-LEVELS (about 40 min; builds go to /home/user/alm_build/x-levels).
 set -u
 cd "$(dirname "$0")"
-PY=/home/user/.venv-alm/bin/python; FT=/home/user/.venv-alm-ft/bin/python
+PY=${PY:-/home/user/alm_build/p-child/venv/bin/python}; FT=/home/user/.venv-alm-ft/bin/python
 $PY xlbuild.py compile --layouts L2                       # 3.13 compiled L2
 $FT xlbuild.py compile --layouts L2 --locked Data         # 3.14t compiled L2 (workers)
 ./run_memory.sh live; ./run_memory.sh export; ./run_memory.sh compiled L2

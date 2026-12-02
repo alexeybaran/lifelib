@@ -10,7 +10,7 @@ import os
 import time
 
 ON = False
-GC = True           # gc.collect() before each sample (live modelx frees items through cycles)
+GC = os.environ.get('XL_GC', '1') == '1'          # gc.collect() before each sample (live modelx frees items through cycles)
 LOG = []
 T0 = [time.perf_counter()]
 EVENTS = []
@@ -56,21 +56,10 @@ def note(tag):
 
 
 def release_child(space, b):
-    """EMULATION (private API) of 'release a finished child item from the parent's formula':
-    drop the item ``space[b]`` of a child Space of a temporary collect item, without touching
-    anything else.  Live: unregister the private item and release its Cells; export/compiled:
-    drop it from the item dict.  Returns 0.0."""
-    impl = getattr(space, '_impl', None)
-    if impl is not None and hasattr(impl, 'param_spaces'):          # live modelx
-        key = (b,)
-        item = impl.param_spaces.pop(key)
-        impl._named_itemspaces.pop(item.name, None)
-        impl.dynamic_cache.pop(impl.dynamic_key + (key,), None)
-        frame = item._collect_frame
-        item._release_collect_space()
-        frame.spaces.pop(item, None)
-    else:                                    # export / compiled: the public deletion works there
-        del space[b]
+    """Release the finished child item ``space[b]`` of a temporary collect item from the
+    parent's formula: the real ``del space[b]`` in every runtime (P-CHILD rerun; X-LEVELS
+    emulated it in live modelx through private attributes).  Returns 0.0."""
+    del space[b]
     return 0.0
 
 
