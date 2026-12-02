@@ -220,3 +220,36 @@ one" was a benchmark-order artefact (the exported run reused memory pages freed 
 compiled run in the same process). In separate processes: compiled ~31 µs per month, exported
 34-38. The remaining cost is the new array retained each month; a bounded cache window for a
 Cell read only at `u-1` would remove it.
+
+### X-MKT — scenario schema and market context (reviewed 2026-12-02)
+
+Orchestrator's check here: the 22 tests pass uncompiled and with the compiled extension
+(QuantLib parity, BondPortfolio parity, covered interest parity, the BMA scenario template,
+no-look-ahead, shock identities). Timings below are the session's, measured alone on its
+machine; not re-run here (the four compiled model variants take ~13 minutes each to build).
+
+* **Built**: `scenariolib.ScenarioSet` (continuous Act/365F zero rates per curve role —
+  discount per (currency, collateral currency) so the cross-currency basis lives in a curve;
+  projection; spread per bucket — plus FX, cash rates, fixings), lazy per scenario, with
+  derived sets that copy nothing (conditional view from a node, shocked set, the nine
+  prescribed paths); G2++ adapters for one and two currencies; an adapter to BondPortfolio's
+  curve inputs; `marketlib.MarketContext` in Cython pure-Python mode; shocks (five key rates,
+  parallel, spread, FX, basis); dv01_sec's `Market` rebuilt over the context **without
+  changing the liability formulas** (liability PV and DV01s agree to 2e-16).
+* **Speed and memory** (session's figures): a 361-month market curve in compiled modelx 0.64 ms
+  from scalar Cells vs 0.24 ms from the context, 4.5 µs from a table; memory per Market item
+  129-403 KB vs 73 KB; risk snapshot of 10,000 bonds over 11 contexts 12.2 ms.
+* **Finding that changes the design**: a 30-node tenor grid is too coarse for lifelib's G2++
+  curve (up to 12 bp in zero rates, 30 bp in one-year forwards, 1e-4 of liability PV). A
+  107-node grid, dense at the short end, is within 0.3 bp; the monthly grid is exact and can be
+  generated lazily per path (33-78 ms) with nothing stored.
+* **Correction to X-SBA**: the BMA template fixes the three twist scenarios X-SBA had as
+  placeholders; two labels were swapped and one sign flipped. The set of shifts was the same,
+  so maxima over the nine paths are unaffected.
+* Not done: workers on free-threaded Python, a full outer run on the context market, time
+  interpolation for sparse sets, credit migration inputs, floating legs in its kernel.
+* Open questions for the owner: tenor-grid policy (monthly generated lazily for model-generated
+  sets, short-dense for stored sets?); key-rate bumps in continuous or annual compounding
+  (dv01_sec uses annual); whether spreads are held flat in conditional views. Unverified
+  regulatory points: tenors below one year take the one-year shift; shifts apply to all
+  currencies at once.
