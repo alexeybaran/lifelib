@@ -146,6 +146,7 @@ python parity.py VARIANT {live,export,compiled} [WORKERS]   # one parity line
 | `params.py`, `pool.py`, `market.py` | defaults, tapes, market paths and views (market from X-ABS) |
 | `flowbook.py` | X-ABS's FlowBook contract (R, V, K), unchanged |
 | `runtime.py`, `env.py`, `build.py`, `build_lib.py` | loading and building |
-| `parity.py`, `bench.py`, `grouping_error.py`, `codesize.py`, `summarize.py` | measurement |
+| `parity.py`, `bench.py`, `kbench.py`, `grouping_error.py`, `codesize.py`, `summarize.py`, `scripts/check_lib.py` | measurement (parity with the oracle; model and library-alone timings; bucket error; line counts) |
 | `repro_*.py` | platform findings |
-| `results/` | raw JSON lines and text |
+| `results/` | raw JSON lines (`parity`, `bench`, `kbench`, `grouping_error`, `rerun`), `bench_tables.md`, `codesize.json`, reproducer outputs |
+| `REPORT.md` | findings, costs, platform gaps, open questions |
