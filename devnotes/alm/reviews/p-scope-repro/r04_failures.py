@@ -66,7 +66,7 @@ def _out():
 GOOD = sum(i + 2.0 * i for i in (1, 2, 3))
 
 
-def scenario(label, setup, call=lambda m: m.P.collect().sum.v):
+def scenario(label, setup, call=lambda m: m.P.collect().sum.v, good=GOOD):
     m = build()
     setup(m)
     try:
@@ -79,7 +79,7 @@ def scenario(label, setup, call=lambda m: m.P.collect().sum.v):
     m.Q.mode = m.T.mode = 'ok'
     after = m.P.collect().sum.v
     ok = (st['stack'] == st['idx'] == st['refstack'] == 0 and not st['marks']
-          and st['frame'] is None and after == GOOD)
+          and st['frame'] is None and after == good)
     print('%-5s %-34s -> %s\n      state %s; next collect %r' % (
         'OK' if ok else 'BAD', label, outcome, st, after))
     try:
@@ -96,6 +96,6 @@ scenario('exception in scoped domain', lambda m: setattr(m.T, 'mode', 'dom'))
 scenario('live object in scoped outputs', lambda m: setattr(m.T, 'mode', 'output'))
 scenario('scoped call re-enters owner collect', lambda m: setattr(m.Q, 'mode', 'reenter'))
 scenario('deep scoped recursion n=3000', lambda m: m.P.value.__setattr__(
-    'formula', lambda: Q.rec(_space, 3000) + T.collect(_space, 2.0).sum.v))
+    'formula', lambda: Q.rec(_space, 3000) + T.collect(_space, 2.0).sum.v), good=18018.0)
 scenario('deep scoped recursion n=60000', lambda m: m.P.value.__setattr__(
-    'formula', lambda: Q.rec(_space, 60000) + T.collect(_space, 2.0).sum.v))
+    'formula', lambda: Q.rec(_space, 60000) + T.collect(_space, 2.0).sum.v), good=360018.0)
