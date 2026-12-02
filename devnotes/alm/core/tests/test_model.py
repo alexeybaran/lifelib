@@ -367,37 +367,37 @@ def test_reinvestment_merged_equals_unmerged(m):
     assert max(len(R31.qty(t)) for t in range(T)) <= 4 < max(len(R32.qty(t)) for t in range(T))
 
 
-def test_forward_buffer_swap_settlements_offset_by_margin(m):
-    """Owner's buffer, test (iii): the payer swap alone (run 33).  Its expected settlements over
-    the 12 months are paid and returned through the margin on its MTM: unstressed, cash flows
-    plus margin change net to the carry on the MTM (its forward value grows at the discount
-    rate), not to the settlements.  The stresses then move the margin by the stressed MTM
-    change; the buffer is the worst."""
+def test_buffer_ignores_derivative_settlements(m):
+    """Owner's buffer, test (iii): the payer swap alone (run 33).  Its settlements within the 12
+    months do not enter the buffer: the cash-flow part is the liability payments alone (no
+    assets), and the buffer is that net outflow offset by the worst instantaneous stressed
+    change of the swap's value; the operating cash is 0 (the positions' value is the swap's,
+    < 0)."""
     R = m.Path[0].Run[33]
     f = m.Path[0].fxv
     for t in (11, 23):
         q = R.qty(t - 1)
-        settle = sum(float(np.einsum('p,pch,c->h', q[d], R.expected_receipts(d, t), f(t))[-1])
-                     for d in q)
-        fm, m0 = R.forward_mtm(t, False), R.mtm(t, False)
-        net_base = settle + float(fm[0].sum() - m0.sum())
-        assert abs(net_base) < 0.5 * abs(settle)               # margin returns most of it
-        assert abs(net_base) <= 0.04 * abs(float(m0.sum()))    # the rest is carry (< 4% a year)
+        lad = {d: R.expected_receipts(d, t) for d in q}
+        assert all(np.allclose(x, 0.0, atol=1e-9) for x in lad.values())   # no asset legs
         cf = R.buffer_cf(t, False)
-        worst = min(float(cf.sum()) + float(x) for x in fm.sum(axis=1) - m0.sum())
-        assert R.buffer(t) == pytest.approx(max(0.0, -worst), rel=1e-12)
-        assert R.cash_floor(t) == 0.0                          # assets: the swap's MTM (< 0)
+        c = R.floor_close(t)
+        fl = m.Path[0].Liabilities.expected_flows(c)
+        liab = np.array([fl[k] if 0 <= k < len(fl) else 0.0 for k in range(t - c, t - c + 12)])
+        assert np.allclose(cf, -liab * f(t)[R.REP], rtol=1e-12)
+        worst = min(0.0, float(R.stress_dmtm(t).sum(axis=1).min()))
+        assert R.buffer(t) == pytest.approx(max(0.0, -(float(cf.sum()) + worst)), rel=1e-12)
+        assert R.cash_floor(t) == 0.0
 
 
-def test_forward_buffer_no_lookahead(m):
-    """Owner's buffer, test (vi): it is computed on the forward view from the node -- paths 0
-    and 9001 share the history up to the jump (month 29), so the buffers at the decisions of 11
-    and 23 are bit-identical although the window of 23 spans the jump."""
-    for r in (0, 33):
+def test_buffer_no_lookahead(m):
+    """Owner's buffer, test (iv): paths 0 and 9001 share the history up to the jump (month 29),
+    so the buffers at the decisions of 11 and 23 are bit-identical although the window of 23
+    spans the jump (expectations as of the node; the stress at the node)."""
+    for r in (0, 29, 33):
         for t in (11, 23):
             assert m.Path[0].Run[r].buffer(t) == m.Path[9001].Run[r].buffer(t)
-            assert np.array_equal(m.Path[0].Run[r].forward_mtm(t, False),
-                                  m.Path[9001].Run[r].forward_mtm(t, False))
+            assert np.array_equal(m.Path[0].Run[r].buffer_cf(t, False),
+                                  m.Path[9001].Run[r].buffer_cf(t, False))
 
 
 def test_buffer_policies(m):
@@ -480,7 +480,7 @@ def test_liability_discount_role_setting(m):
 def _after_plan(D, pl):
     """Liquidity after a decision's plan (cash by currency at fx) and its buffer: the stressed
     buffer of the post-plan positions (worst named stress, net), computed here, when the inputs
-    carry stress columns; the inputs' fixed buffer otherwise (the default 'forward' buffer)."""
+    carry stress columns; the inputs' fixed buffer otherwise (the default 'cashflow' buffer)."""
     inp = D.inputs()
     liq = float((inp.cash + pl.cash_delta) @ inp.fx)
     h, c = inp.held, inp.cand

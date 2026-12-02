@@ -54,10 +54,10 @@ STRATEGY = dict(
     # funding and policy (portfolio)
     min_cash=0.0, operating_cash=0.02, bond_cost=0.001, fx_cost=0.0003, swap_cost_bp_yr=0.2,
     sale_mode='priority', sweep=True,
-    # the buffer above the operating cash (owner, 2026-12-02): cash flows and margin movements
-    # offsetting over buffer_months, the derivatives forecast at the horizon on the forward
-    # view, stressed ('forward'); 'stress' / 'linear' the instantaneous call alone; 'none'
-    buffer_method='forward', buffer_months=12, target_margin='monthly',
+    # the buffer above the operating cash (owner, 2026-12-02): the asset / liability cash flows
+    # of buffer_months offset by the worst instantaneous stressed change of the derivatives'
+    # value ('cashflow'); 'stress' / 'linear' the instantaneous call alone; 'none'
+    buffer_method='cashflow', buffer_months=12, buffer_margin='stress',
     buffer_mode='net', buffer_mult=1.0, stress_bp=150.0,
     buffer_at_open=True, buffer_use='cash',
     # between decisions: 'fund' (the funding rule only) or 'reinvest' (also invest liquidity
@@ -456,7 +456,6 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
     run = path.new_space('Run', formula=_run_key)
     for k, v in base.items():
         setattr(run, k, v)
-    run.mkl = mkl
     run.P = path                      # relative: in Path[s].Run[r] it is Path[s]
     _add(run, cells_run)
     dsp = run.new_space('Decision', formula=_decision_key)

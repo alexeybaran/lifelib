@@ -466,19 +466,14 @@ def cash_target(t):
 
 
 def target_buffer(t):
-    """The buffer in the reinvestment target at close t, on the positions held before the
-    month's trades.  'forward': the window's cash flows recomputed every month and the margin
-    change every month (``target_margin='monthly'``, default) or the latest decision's held
-    ('decision').  Other methods: the buffer held since the latest decision."""
-    if param('buffer_method') != 'forward':
+    """The buffer in the reinvestment target at close t (owner: the buffer is the target cash,
+    on a rolling window), recomputed every month on the positions held before the month's
+    trades: the window's cash flows and the stressed change of the derivatives' value at the
+    month (the derivative legs revalued under the named stresses).  Methods other than
+    'cashflow': the buffer held since the latest decision."""
+    if param('buffer_method') != 'cashflow':
         return held_buffer(t)
-    if param('target_margin') == 'monthly':
-        return buffer_on(t, False)
-    d = last_decision(t)
-    if d < 0:
-        return pf.buffers.bracket(buffer_cf(t, False))
-    return pf.buffers.bracket(buffer_cf(t, False), forward_mtm(d, True), mtm(d, True),
-                              param('buffer_mode'))
+    return buffer_on(t, False)
 
 
 def reinvest_pool(t):
@@ -693,20 +688,21 @@ def buffer_on(t, after):
     """The buffer above the cash floor at close t, on the positions held before
     (``after=False``) or after the month's trades.  ``buffer_method`` (owner, 2026-12-02):
 
-    * ``'forward'`` (default): ``max(0, -min_s [sum of the window's expected cash flows
-      (``buffer_cf``) + agg(MTM_s(t + 1 + H) - MTM(t + 1))])`` -- cash flows and margin
-      movements offset; the derivatives' value at the horizon on the forward view under each
-      named stress and unstressed (``forward_mtm``); today's margin is settled, only the change
-      counts; ``buffer_mode`` 'net' / 'gross' across netting sets.  The owner's whole buffer is
-      this plus the operating cash (the cash floor, ``cash_floor``);
-    * ``'stress'`` / ``'linear'``: the instantaneous stressed margin call (the earlier
-      default; linear x ``buffer_mult``); ``'none'``."""
+    * ``'cashflow'`` (default): ``max(0, -[sum of the window's expected asset / liability
+      cash flows (``buffer_cf``) + min(0, worst change of the derivatives' value under an
+      instantaneous named stress at t)])`` -- the cash flows and the stressed value change
+      offset before the single floor; ``buffer_mode`` 'net' / 'gross' across netting sets;
+      ``buffer_margin`` 'stress' (the named stresses revalued, default), 'linear' (the parallel
+      estimate x ``buffer_mult``) or 'none'.  The owner's whole buffer is this plus the
+      operating cash (the cash floor, ``cash_floor``);
+    * ``'stress'`` / ``'linear'``: the instantaneous stressed margin call alone (the earlier
+      default); ``'none'``."""
     method = param('buffer_method')
     mode = param('buffer_mode')
     if method == 'none':
         return 0.0
-    if method == 'forward':
-        return pf.buffers.bracket(buffer_cf(t, after), forward_mtm(t, after), mtm(t, after), mode)
+    if method == 'cashflow':
+        return pf.buffers.bracket(buffer_cf(t, after), stressed_change(t, after), mode)
     if method == 'stress':
         return pf.buffer(stress_dmtm(t, after), mode)
     if method == 'linear':
@@ -715,19 +711,39 @@ def buffer_on(t, after):
     raise ValueError(f'unknown buffer method {method!r}')
 
 
+def stressed_change(t, after):
+    """[S, NS]: the change of the derivatives' value per netting set under each named stress
+    at close t (``buffer_margin='stress'``: ``stress_dmtm``) or the parallel estimate x
+    ``buffer_mult`` both ways ('linear'); none: no rows."""
+    how = param('buffer_margin')
+    if how == 'stress':
+        return stress_dmtm(t, after)
+    if how == 'linear':
+        return param('buffer_mult') * np.vstack([linear_dmtm(t, 1, after), linear_dmtm(t, -1, after)])
+    if how == 'none':
+        return np.zeros((0, NS))
+    raise ValueError(f'unknown buffer_margin {how!r}')
+
+
 def expected_receipts(d, t):
-    """Receipts expected from each package of cohort d in each month after close t, by
-    currency: [npkg, C, H] cumulative (every leg -- derivative settlements included --
-    floating coupons forward-projected, supplied rows' expectations as of the node)."""
+    """Receipts expected from the assets of cohort d -- its non-derivative legs -- in each
+    month after close t, by currency: [npkg, C, H] cumulative (floating coupons
+    forward-projected, supplied rows' expectations as of the node).  Derivative settlements
+    are not included (owner)."""
     H = param('buffer_months')
-    return dec.expected_ladder(cohort(d), ctx(t), np.arange(1, H + 1), C)
+    edges = np.arange(1, H + 1)
+    lad = dec.expected_ladder(cohort(d), ctx(t), edges, C)
+    dv = deriv_cohort(d)
+    if not isinstance(dv, int):
+        lad = lad - dec.expected_ladder(dv, ctx(t), edges, C)
+    return lad
 
 
 def buffer_cf(t, after):
     """Expected cash flow of each month of the window after close t (reporting; receipts > 0):
-    the positions' expected receipts (derivative settlements included) less the liability
-    payments expected at the latest valuation close <= t, shifted to the window.  Unshocked:
-    the stress acts on margin only (v1)."""
+    the assets' expected receipts less the liability payments expected at the latest valuation
+    close <= t, shifted to the window.  Unshocked: the stress acts on the derivatives' value
+    only."""
     H = param('buffer_months')
     q = qty(t) if after else qty(t - 1)
     f = P.fxv(t)
@@ -750,27 +766,6 @@ def deriv_cohort(d):
     if dv is None or dv.nleg == 0:
         return 0
     return assetlib.attach(dv, Scenarios.set_info(), Universe.csas, label=f'derivatives {d}')
-
-
-def forward_mtm(t, after):
-    """[S, NS]: the derivatives' MTM per netting set at the horizon (node t + 1 + H) on the
-    forward view from the close t (``P.forward_view``), unstressed (row 0) and under each named
-    stress (``stresses``): one valuation of the derivative legs per stress."""
-    q = qty(t) if after else qty(t - 1)
-    js = (-1,) + tuple(Scenarios.shock_index(n) for n in param('stresses'))
-    dv = {d: deriv_cohort(d) for d in q}
-    dv = {d: b for d, b in dv.items() if not isinstance(b, int)}
-    out = np.zeros((len(js), NS))
-    if not dv:
-        return out + mtm(t, after)[None, :]
-    fpath, fix = P.forward_view(t)
-    info = Scenarios.set_info()
-    node = min(t + 1 + param('buffer_months'), n_nodes - 1)
-    for a, j in enumerate(js):
-        c = mkl.make_context(info, fpath, node, Scenarios.shock_def(j), Scenarios.n_table, fix)
-        for d, b in dv.items():
-            out[a] = out[a] + pf.mtm_by_netting(cohort(d), q[d], assetlib.values(b, c).pv, NS)
-    return out
 
 
 def asset_value(u, after):

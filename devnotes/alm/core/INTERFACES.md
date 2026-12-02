@@ -272,26 +272,25 @@ below), `merge_ids(t)`, `haircut_rates(d, t, on)`,
 `valued(t)`. Identities: `id_opening`, `id_cash` (bookkeeping recomposition), `id_units`,
 `id_value`; the independent check is `model/replay.py` (it recomputes margin and collateral).
 
-**The cash buffer** (owner, 2026-12-02; `buffer_method='forward'`, the default):
-`operating cash + max(0, -min_s [Σ_{h=1..H} CF(h) + agg(MTM_s(v + H) − MTM(v))])`, as of node
-v. `CF(h)`: the expected cash flow of month v + h -- the held book's expected receipts, the
-derivatives' own settlements included (net swap coupons, FX forward settlements), less the
-liability payments expected at the latest valuation close shifted to the window (`buffer_cf`);
-unshocked: **the stress acts on margin only** (shocking floating receipts consistently is a
-later refinement). `MTM_s(v + H) − MTM(v)`: the variation margin received (+) or paid (−) by the
-horizon -- the derivatives' value at v + H on the forward view from v (`Path.forward_view`:
-history to the node, forward-implied after it), unstressed and under each named stress
-(`forward_mtm`: one valuation of the derivative legs per stress); today's margin is settled, so
-only the change counts. Cash flows and margin movements offset inside the bracket; `agg` is
-'net' across netting sets (default) or 'gross' (`buffer_mode`); H = `buffer_months` = 12.
+**The cash buffer** (owner, 2026-12-02; `buffer_method='cashflow'`, the default):
+`operating cash + max(0, -[Σ_{h=1..H} CF(h) + min(0, min_s agg(MTM_s(v) − MTM(v)))])`, as of
+node v. `CF(h)`: the expected cash flow of month v + h -- the assets' expected receipts (the
+held book's non-derivative legs; floating coupons forward-projected; supplied rows'
+expectations as of the node) less the liability payments expected at the latest valuation
+close, shifted to the window (`buffer_cf`); derivative settlements are not included.
+`MTM_s(v) − MTM(v)`: the change of the derivatives' value per netting set under an
+instantaneous named stress at v (`stress_dmtm`; `buffer_margin='linear'`: the parallel
+estimate × `buffer_mult`); the worst stress counts, as a loss only. Cash flows and the stressed
+change offset inside the bracket; `agg` is 'net' across netting sets (default) or 'gross'
+(`buffer_mode`); H = `buffer_months` = 12. Unshocked cash flows: **the stress acts on the
+derivatives' value only**.
 **Operating cash** = `operating_cash` (2%) × the market value of the positions, cash excluded
 (`asset_base`: at a decision the positions held at its close; between decisions the value
 after the latest decision, held, so the selective valuation values nothing more); it replaces
 `cash_floor_ratio` (× liability value) and `reinvest_cash_share` (× assets), and is the cash
 floor (`cash_floor`, with the absolute `min_cash`). The bracket is `Run.buffer` (the decision's
 `DecisionInputs.buffer`: the cash a decision leaves is floor + buffer) and, recomputed every
-month on the positions held (`target_margin='monthly'`, default; 'decision' holds the
-decision's margin part), the reinvestment target's buffer. Settings: `buffer_method='stress'`
+month on the positions held (both parts), the reinvestment target's buffer. Settings: `buffer_method='stress'`
 (the instantaneous call under the named stresses, net / gross; the LP then reads the stress
 columns), `'linear'` (× `buffer_mult`), `'none'`.
 
