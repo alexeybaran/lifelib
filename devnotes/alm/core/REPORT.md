@@ -60,7 +60,93 @@ at t0); per-call liability discount roles (one role per build); amortised-cost a
 (only the price-paid column is kept); compiled free-threaded workers (measured on the exported
 model, see below); the funding solve itself (FW-1).
 
-MEASUREMENTS_PLACEHOLDER
+## Measurements
+
+One core (`taskset -c 0`) unless workers are stated; min / median over the repeats shown; raw
+JSON lines in `~/alm_build/core1/final`, reproduced by `bench/measure_all.sh` (headlines by
+`rerun.sh`). **W1**: 600 months, opening book of 5,000 units (2,500 issuers' bonds, IRS, FX
+forwards, USD and EUR), a pool of 1,006 candidates at each of 49 annual decisions; live
+instruments 4,248-5,203 (median 4,667), 8,800 created, 13,800 in all; rule strategy (below,
+question 1); liabilities 1,000 MYGA policies valued at 50 annual closes with five key rates.
+
+**W1 by component and runtime** (seconds; *run* is the projection, decisions included;
+*package* the share of *run* spent in almcore calls, the rest is the Cell layer):
+
+| Runtime | Run variant | Repeats | Market | Liabilities | Run (package) | Total | Peak RSS |
+|---|---|---|---|---|---|---|---|
+| compiled | 0 rule, valuation 'all' | 7 | 0.65 / 0.74 | 1.98 / 2.38 | 8.33 / 9.42 (8.1) | **11.26 / 12.78** | 1.54 GB |
+| compiled | 1 rule, valuation 'selective' | 7 | 0.65 / 0.74 | 1.88 / 2.08 | 6.16 / 6.81 (5.7) | 9.10 / 10.02 | 1.37 GB |
+| compiled | 2 mandate (LP) | 3 | 0.65 / 0.66 | 2.02 / 2.06 | 7.06 / 7.27 (6.2) | 10.10 / 10.68 | 1.29 GB |
+| compiled | 3 rule, merged at decisions | 3 | W1MERGED_CMP |
+| exported | 0 'all' | 3 | 0.62 / 0.72 | 52.1 / 53.5 | 8.43 / 9.03 | 61.6 / 63.5 | 1.51 GB |
+| exported | 1 'selective' | 3 | 0.62 / 0.62 | 51.8 / 52.3 | 6.49 / 6.86 | 60.2 / 60.3 | 1.35 GB |
+| exported | 3 merged at decisions | 3 | 0.61 / 0.80 | 48.4 / 49.3 | 12.47 / 12.53 | 61.9 / 62.8 | 3.67 GB |
+| live | 0, 120 months (live liabilities 143 s) | 1 | 0.29 | 143.1 | 2.86 | 146.4 | 0.92 GB |
+
+Run phase by package, compiled run 0 (median): values 2.51, decision unit tables 2.45,
+reprice 1.19, value_risk 0.75, receipts 0.31, rule_decide 0.30, VM by netting set 0.16 s. The Cell layer costs ~1.2 s of the run; compiling the model mainly removes the
+liability cost (53 s → 2 s); the run itself is the same in exported and compiled form because
+its Cells are few and call almcore. Identities hold to 1.1e-11 (cash) and 9.8e-10 (value) on a
+balance of 1.27e6 in every W1 run. The LP variant (run 2) buys few rows, so its live count falls
+to a median of 159 (2,162 created): not comparable at size (question 1).
+
+**Valuation modes** (item 6): 'selective' (derivatives every month, the full book at decisions
+and read-backs) gives the same cash, units and decisions as 'all' (`test_selective_valuation_same_results`)
+and saves 28% of the run (9.42 → 6.81 s); the remaining time is decisions. **Recommendation:
+'selective' as the default when monthly asset values are not reported.**
+
+**Decisions** (5,000 held; one decision; median of 3; compiled kernels):
+
+| Strategy | Candidates | Total | of which pool (par pricing) | plan | Bought / sold rows |
+|---|---|---|---|---|---|
+| rule | 1,006 | 0.105 s | 0.023 | 0.004 | 0 / 4,120 (funding) |
+| rule | 10,024 | 0.406 s | 0.233 | 0.008 | 0 / 4,120 |
+| LP (mandate) | 1,006 | 0.135 s | 0.022 | 0.039 | 9 / 810 |
+| LP (mandate) | 10,024 | 0.546 s | 0.290 | 0.106 | 9 / 810 |
+
+**Cohorts and merging** (item 5; 240 monthly decisions, small book, annuity liabilities;
+3 repeats; value at the end identical, 55,014.014070, in every policy):
+
+| Policy | Run (s) | Cohorts max / end | Peak RSS |
+|---|---|---|---|
+| no merging | 7.71-8.36 | 66 / 66 | 1.23 GB |
+| merge at every decision | 6.25-6.86 | 1 / 1 | 1.64 GB |
+| merge above 12 cohorts | **4.88-5.26** | 12 / 6 | 1.21 GB |
+| merge above 48 cohorts | 7.15-7.53 | 48 / 18 | 1.21 GB |
+| merge above 120 cohorts | 7.57-8.24 (never merges) | 66 / 66 | 1.23 GB |
+
+Merging pays from about a dozen live cohorts: below that the per-cohort Cells are cheap, above it
+the fold costs less than carrying the cohorts. With W1's annual decisions (31 cohorts at most)
+merging at every decision costs time (run 9.0 → 12.5 s exported) and memory (take / merge of the
+5,000-row book each year). **Recommendation: `MergePolicy(threshold=12)`; off by default is
+also defensible.** Results are bit-identical with and without merging (`test_merging_same_results`).
+
+**Liabilities** (item 11; 1,000 policies, 50 closes, base and five key rates, compiled product
+model; 3 repeats):
+
+| Setting | Points | Valuation | Calibration + selection | Total | Error at close −1 |
+|---|---|---|---|---|---|
+| full precision (default) | 1,000 | 131.7-143.3 s | 0.03 s | 134.1-145.8 s | — |
+| compression 10× | 100 | 12.8-14.2 s | 50.2-51.7 s (one-off) | 63.8-65.1 s | value 0.51%, key rates 0.88% of parallel |
+
+The W1 run above uses the same product model with its own (smaller) close set: 1.98 s.
+
+**Scenarios in parallel** (item 4; free-threaded 3.14t, GIL off, exported W1-size model with
+annuity liabilities, 4 G2++ paths through `Path.collect()`; checksums identical):
+
+| Workers | Time (3 repeats) | Speed-up | Peak RSS |
+|---|---|---|---|
+| 1 | 38.6-40.0 s | 1.00× | 3.4 GB |
+| 2 | 24.2-24.6 s | 1.63× | 3.8 GB |
+| 4 | 15.9-17.2 s | 2.45× | 4.6 GB |
+
+**Runtime parity** (item 13; T = 36, 3 paths × 4 runs): live == exported bit-equal on cash,
+value, collateral, units, liability values and key rates; exported vs compiled bit-equal except
+liability key-rate sensitivities (worst relative 5.2e-13, the compiled product model's
+summation order). Stress path 9001: a margin call is met from the held buffer with no forced
+sale; without the buffer the same call forces sales (`test_margin_call_met_from_buffer`).
+
+**Build times**: kernels 1 min; W1 export 12 s; W1 compile COMPILE_W1; T = 36 parity compile 17 min.
 
 ## What changed in the interfaces relative to X-INT, and why
 
@@ -82,6 +168,7 @@ their stable origin ids, so merging cohorts cannot change a plan.
 | A Space derived (`bases=`) from a child Space does not get the base's child Spaces, and a relative Reference set on the base resolves to the static parent Space in the derived Space's items | a framework's `Trial` derived from `Run` had no `Decision` and read the static `Path` | `repro/repro_derived_child.py`; `build.derive_run` creates the child and sets the References |
 | A Cell cannot return None | optional results return 0 (`flow_pool`, `new_cohort`) | known |
 | modelx-cython tracing holds every traced value | the W1 trace (600 months, 5,000 units) peaked at ~6 GB; compiling took COMPILE_W1 | sample the full horizon only when needed |
+| modelx-cython accepts a spec entry for a Space that does not exist at that level (a nested Space declared at the top) without a warning | `Run`'s `d` (merge ids) was sized from the 72-month trace; compiled W1 run 3 failed with "argument index out of range" | `repro/repro_spec_unknown_space.py`; `compile.spec` nests `Run` under `Path` |
 | (build note) a Cython kernel without `freethreading_compatible=True` re-enables the GIL on 3.14t, silently serialising workers | first parallel run was serial | `repro/repro_freethreading_gil.py`; `build_ext.py` sets the directive |
 | (harness) a script that puts the source tree first on `sys.path` after `almcore_path` imports the Python kernels silently | early live timings were pure Python (correct, ~100x slower) | `almcore_path.setup()` re-asserts the compiled copy; `test_compiled_kernels_in_use` |
 | (solver) HiGHS dual simplex without presolve ends 'Unknown' on an infeasible mandate | the LP raised | `lp.solve_model` retries with presolve, then explains by elastic relaxation (row named) |

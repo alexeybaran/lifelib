@@ -70,8 +70,10 @@ def spec(T, n_shocks):
                                            'm': (0, T + 2)}},
         'Liabilities': {'cells_param_size': {'t': (-1, T + 1), 'v': (-1, T + 1),
                                              'shock': (-1, n_shocks), 'j': (0, n_shocks)}},
-        'Path': {'cells_param_size': {'t': (-1, T + 1), 'j': (-1, n_shocks), 'v': (-1, T + 1)}},
-        'Run': {'cells_param_size': {'t': (-1, T + 1), 'd': big, 'sign': (-1, 2)}},
+        # a nested Space is declared inside its parent's 'spaces' (Path -> Run)
+        'Path': {'cells_param_size': {'t': (-1, T + 1), 'j': (-1, n_shocks), 'v': (-1, T + 1)},
+                 'spaces': {'Run': {'cells_param_size': {'t': (-1, T + 1), 'd': big,
+                                                         'sign': (-1, 2)}}}},
         'Supplier': {'cells_param_size': {'i': (-1, T + 1), 'm': (-1, T + 2), 'j': (0, 2),
                                           'node': (0, T + 2), 'shock': (-1, n_shocks),
                                           'dm': (0, T + 1)}},

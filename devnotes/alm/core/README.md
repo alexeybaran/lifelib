@@ -36,7 +36,7 @@ Python kernels.
 ## Test
 
 ```bash
-python -m pytest -q tests                  # library (19), model (28), live (3)
+python -m pytest -q tests                  # library (20), model (31; 1 skip), live (3)
 ALMCORE_PURE=1 python -m pytest -q tests/test_almcore.py
 bash rerun.sh                              # tests + headline numbers from built artifacts
 ```
