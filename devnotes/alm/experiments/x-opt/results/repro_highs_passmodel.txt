@@ -1,0 +1,2 @@
+empty integrality: HighsStatus.kError Empty
+num_col zeros:     HighsStatus.kOk Optimal [1.0, 0.0]

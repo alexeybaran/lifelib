@@ -1,0 +1,13 @@
+# HiGHS option sweep on one decision LP (N=5,000 held, M=10,000 pool, C=2, B=12; 15,093 cols, 244 rows), min of 3 runs, presolve on unless stated; scratch script t6.py (pool generator before the distinct-terms fix). Columns: passModel s, run s, (simplex iterations, objective, status).
+{} pass 0.0032 run 0.1997 (157, 0.0914859921054916, <HighsModelStatus.kOptimal: 7>)
+{'presolve': 'off'} pass 0.0030 run 0.0969 (171, 0.09148599210549131, <HighsModelStatus.kOptimal: 7>)
+{'simplex_strategy': 1} pass 0.0030 run 0.2009 (157, 0.0914859921054916, <HighsModelStatus.kOptimal: 7>)
+{'simplex_strategy': 4} pass 0.0034 run 0.5177 (1138, 0.09148599210549146, <HighsModelStatus.kOptimal: 7>)
+{'presolve': 'off', 'simplex_strategy': 4} pass 0.0029 run 0.2528 (706, 0.09148599210549022, <HighsModelStatus.kOptimal: 7>)
+{'simplex_scale_strategy': 0} pass 0.0035 run 0.2767 (653, 0.09148599210549178, <HighsModelStatus.kOptimal: 7>)
+{'presolve': 'off', 'simplex_scale_strategy': 0} pass 0.0030 run 0.1772 (533, 0.0914859921054914, <HighsModelStatus.kOptimal: 7>)
+{'solver': 'ipm'} pass 0.0033 run 0.7538 (0, 0.0914859921054916, <HighsModelStatus.kOptimal: 7>)
+{'solver': 'ipm', 'run_crossover': 'off'} pass 0.0030 run 0.7372 (0, 0.09148599210635867, <HighsModelStatus.kOptimal: 7>)
+{'solver': 'pdlp'} pass 0.0031 run 101.7845 (0, 0.09148590229273802, <HighsModelStatus.kOptimal: 7>)
+
+[exited with code 0]

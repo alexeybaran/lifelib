@@ -1,0 +1,8 @@
+.............                                                            [100%]
+=============================== warnings summary ===============================
+devnotes/alm/experiments/x-opt/tests/test_xopt.py::test_portfolio_identities_replay_retention[rule]
+  /root/alm_build/x-opt/modelx/modelx/core/formula.py:289: UserWarning: Cannot retrieve source code for function '<lambda>'. <lambda>.source set to None.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+13 passed, 1 warning in 13.10s
