@@ -1,0 +1,73 @@
+From 189d731a9ffd0238f934a3bafbe2cf8f7a9e461d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 02:39:13 +0000
+Subject: [PATCH 9/9] PERF: Analyze the formulas of a nested collect once per
+ durable collect
+
+collect() analyzes the global names of each formula its items run once
+per call, to record the References they read. A collect of a private
+item made a new table on every call, so a path that calls
+Trial.collect(b) for each trial analyzed the same Trial formulas again
+for every trial: 350 us per trial against 113 us for the same trial as
+a child item, in a model whose trial is twelve Cells calls. The nested
+collect now shares the table of the item it runs in, so each formula is
+analyzed once per durable collect(): 160 us per trial.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/core/collect.py                         |  3 ++-
+ modelx/tests/core/space/test_collect_nested.py | 14 ++++++++++++++
+ 2 files changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/modelx/core/collect.py b/modelx/core/collect.py
+index 894e663..d1ca77f 100644
+--- a/modelx/core/collect.py
++++ b/modelx/core/collect.py
+@@ -410,16 +410,17 @@ class CollectRunner(NodeFactoryImpl):
+         if owner is None:
+             caller = (self, key)
+             nodes, refs, bases = set(), set(), set()
++            names_by_code = {}
+             direct_parent = space
+         else:
+             # The collect of a private item: its items work for the durable
+             # node that the item works for, and are released with the item.
+             caller, nodes, refs, bases = owner.caller, owner.nodes, owner.refs, owner.bases
++            names_by_code = owner.names_by_code     # formulas analyzed once per run
+             direct_parent = owner.spaces.get(space)
+         signature = space.formula.signature
+         values = dict(zip(self.formula.parameters, key))
+         accumulator = Accumulator()
+-        names_by_code = {}
+         rolledback = executor.rolledback
+         for coordinate in normalize_domain(self.domain_value()):
+             values[self.parameter] = coordinate
+diff --git a/modelx/tests/core/space/test_collect_nested.py b/modelx/tests/core/space/test_collect_nested.py
+index 7bc7f25..48a74db 100644
+--- a/modelx/tests/core/space/test_collect_nested.py
++++ b/modelx/tests/core/space/test_collect_nested.py
+@@ -182,6 +182,20 @@ def test_inner_items_results_and_outer_items_are_released(model):
+     assert not model.Path.Trial.itemspaces
+ 
+ 
++def test_inner_formulas_are_analyzed_once_per_outer_collect(model, monkeypatch):
++    from modelx.core.binding.boundfunc import AlteredFunction
++    codes = []
++    original = AlteredFunction._extract_globals
++
++    def extract(function, code):
++        codes.append(code)
++        return original(function, code)
++
++    monkeypatch.setattr(AlteredFunction, '_extract_globals', extract)
++    model.Path.collect()
++    assert len(codes) == len(set(codes))
++
++
+ def test_durable_result_records_the_inner_dependencies(model):
+     model.Path.collect()
+     runner = model.Path._impl.collect_runner
+-- 
+2.43.0
+

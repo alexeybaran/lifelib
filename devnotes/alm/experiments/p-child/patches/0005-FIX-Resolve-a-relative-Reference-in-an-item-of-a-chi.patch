@@ -1,0 +1,158 @@
+From a695d4943b82edfd0055348cea1fd70b45522009 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 02:32:15 +0000
+Subject: [PATCH 5/9] FIX: Resolve a relative Reference in an item of a child
+ of an item
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+In Path[k].Trial a relative Reference P to Path names Path[k], but in its
+ItemSpaces Path[k].Trial[b] it named the static Space Path, because an
+ItemSpace maps relative References within its own tree only. A formula
+reading P.ue() there raised NameError on k (or ValueError for refmode
+'relative'), or read the static Space where it did not fail. An exported
+model copies the binding of Path[k].Trial, so the two disagreed
+(X-LEVELS §4b), and the only form that was right in both, reading
+_space._parent._parent, makes the compiler refuse workers.
+
+A relative Reference outside the item's tree now takes the binding it
+has in the Space that the item copies, Path[k].Trial, as the export
+does, for the item and for its child Spaces. References into the item's
+own tree and items of static Spaces are unchanged. This changes values
+only where a formula of such an item read the static Space through the
+Reference without failing.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/core/dynamic.py                        | 27 +++++++-
+ .../test_relative_refs_in_nested_items.py     | 64 +++++++++++++++++++
+ 2 files changed, 88 insertions(+), 3 deletions(-)
+ create mode 100644 modelx/tests/core/space/test_relative_refs_in_nested_items.py
+
+diff --git a/modelx/core/dynamic.py b/modelx/core/dynamic.py
+index a7f3660..07a51a0 100644
+--- a/modelx/core/dynamic.py
++++ b/modelx/core/dynamic.py
+@@ -135,15 +135,36 @@ class DynamicSpaceImpl(BaseSpaceImpl):
+                 self._dynbase_refs,
+                 self.model._global_refs)
+ 
+-    def _init_dynbaserefs(self):
++    def _init_dynbaserefs(self, counterpart=None):
+         # Populate _dynbase_refs creating relative reference within
+         # the dynamic space tree.
+         # Called from ItemSpaceParent.__init__ at last.
++        # ``counterpart`` is the Space in the parent's tree that this one
++        # copies, for an ItemSpace of a child Space in an ItemSpace. A
++        # relative Reference outside this tree takes the binding it has
++        # there, so that P names the enclosing ItemSpace Path[k] in
++        # Path[k].Trial[b] as in Path[k].Trial, as exported models do.
+         for name, ref in self._dynbase.own_refs.items():
++            if counterpart is not None and self._is_outside_root(ref):
++                value = counterpart._dynbase_refs.get(name)
++                if value is not None:
++                    self._dynbase_refs[name] = value
++                    continue
+             self._dynbase_refs[name] = self.wrap_impl(ref)
+ 
+         for space in self.named_spaces.values():
+-            space._init_dynbaserefs()
++            space._init_dynbaserefs(
++                counterpart.named_spaces.get(space.name)
++                if counterpart is not None else None)
++
++    def _is_outside_root(self, value):
++        interface = value.interface
++        if (isinstance(interface, Interface) and interface._is_valid()
++                and value.is_relative):
++            impl = interface._impl.idstr
++            root = self.rootspace._dynbase.idstr
++            return not (root == impl or root == impl[:len(root)])
++        return False
+ 
+     def wrap_impl(self, value):
+ 
+@@ -318,7 +339,7 @@ class ItemSpaceImpl(DynamicSpaceImpl):
+         )
+         self._bind_args(self.arguments)
+         self._init_child_spaces(self)
+-        self._init_dynbaserefs()
++        self._init_dynbaserefs(parent if parent.is_dynamic() else None)
+         self.tree_dynbases = tuple(self._iter_tree_dynbases(self))
+ 
+     def _init_root(self, parent):
+diff --git a/modelx/tests/core/space/test_relative_refs_in_nested_items.py b/modelx/tests/core/space/test_relative_refs_in_nested_items.py
+new file mode 100644
+index 0000000..99fb0ee
+--- /dev/null
++++ b/modelx/tests/core/space/test_relative_refs_in_nested_items.py
+@@ -0,0 +1,64 @@
++"""A relative Reference in an ItemSpace of a child Space in an ItemSpace."""
++import importlib
++import itertools
++
++import pytest
++
++import modelx as mx
++
++_counter = itertools.count()
++
++
++def build(refmode='auto'):
++    m = mx.new_model('RelNested')
++    Path = m.new_space('Path', formula="lambda k: {'refs': {'w': 2.0}}",
++                       refs={'w': 1.0, 'ks': (1, 2)})
++    Path.new_cells('ue', 'lambda: 10.0 * k * w')
++    Trial = Path.new_space('Trial', formula='lambda b: None')
++    Trial.set_ref('P', Path, refmode=refmode)
++    Trial.new_cells('x', 'lambda: P.ue() * b')
++    Trial.new_cells('w_seen', 'lambda: P.w')
++    Sub = Trial.new_space('Sub')
++    Sub.set_ref('P', Path, refmode=refmode)
++    Sub.new_cells('y', 'lambda: P.ue() + 1')
++    Path.new_cells('solve', 'lambda: Trial[1.0].x() + Trial[2.0].Sub.y()')
++    Path.new_cells('one', 'lambda: (0,)')
++    return m
++
++
++@pytest.mark.parametrize('refmode', ['auto', 'relative'])
++def test_a_relative_reference_names_the_enclosing_itemspace(refmode):
++    m = build(refmode)
++    Path = m.Path
++    assert Path[2].Trial.P is Path[2]          # as before
++    assert Path[2].Trial[1.0].x() == 40.0       # was static Path: NameError on k
++    assert Path[2].Trial[1.0].w_seen() == 2.0
++    assert Path[2].Trial[3.0].Sub.y() == 41.0
++    m.close()
++
++
++def test_the_same_values_in_collect_and_in_an_export(tmp_path, monkeypatch):
++    m = build()
++    m.Path.set_collect(over={'k': 'ks'}, outputs=lambda: {'individual': {'s': solve()}})
++    live = {k: v.s for k, v in m.Path.collect().individual.items()}
++    assert live == {k: 20.0 * k + 20.0 * k + 1 for k in (1, 2)}
++    package = 'rel_nested_%d' % next(_counter)
++    m.export(tmp_path / package)
++    monkeypatch.syspath_prepend(str(tmp_path))
++    e = importlib.import_module(package).mx_model
++    assert {k: v.s for k, v in e.Path.collect().individual.items()} == live
++    assert e.Path[2].Trial[1.0].x() == m.Path[2].Trial[1.0].x()
++    m.close()
++
++
++def test_a_reference_into_the_items_own_tree_is_unchanged():
++    m = mx.new_model()
++    Path = m.new_space('Path', formula='lambda k: None')
++    Trial = Path.new_space('Trial', formula='lambda b: None')
++    Sub = Trial.new_space('Sub')
++    Sub.new_cells('z', 'lambda: b * 3')
++    Trial.S = Sub
++    Trial.new_cells('x', 'lambda: S.z()')
++    assert Path[1].Trial[2].x() == 6
++    assert Path[1].Trial[2].S is Path[1].Trial[2].Sub
++    m.close()
+-- 
+2.43.0
+

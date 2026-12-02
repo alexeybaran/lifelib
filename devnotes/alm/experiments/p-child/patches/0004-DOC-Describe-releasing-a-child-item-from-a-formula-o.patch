@@ -1,0 +1,75 @@
+From d15cdde035e7d697dcfd5e5b2e539fed709b650f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 02:35:38 +0000
+Subject: [PATCH 4/9] DOC: Describe releasing a child item from a formula of a
+ collect item
+
+The set_collect docstring and the 0.34 release notes say that a formula
+of a temporary collect item can delete an item of its child Space with
+del Child[key], what reading it again does, and why that releases
+nothing a result depends on; and that an export refuses a temporary item
+as a cached argument and releases a deleted item at once.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ doc/source/reference/collect_hook.rst    | 4 ++++
+ doc/source/releases/relnotes_v0_34_0.rst | 8 ++++++++
+ modelx/core/space.py                     | 7 +++++++
+ 3 files changed, 19 insertions(+)
+
+diff --git a/doc/source/reference/collect_hook.rst b/doc/source/reference/collect_hook.rst
+index 550a880..492e671 100644
+--- a/doc/source/reference/collect_hook.rst
++++ b/doc/source/reference/collect_hook.rst
+@@ -113,6 +113,10 @@ What modelx guarantees
+   and that result is stored. Nothing is stored when the hook raises.
+ * An ItemSpace has no ``collect``: reading it raises
+   :obj:`AttributeError`, as in live modelx.
++* While ``collect()`` evaluates its private items, a cached call of a
++  Space outside them that takes one of them, or one of their Cells, as
++  an argument raises :obj:`RuntimeError`, as in live modelx. Items built
++  by a hook are not recorded, so the check does not cover them.
+ 
+ When the hook is absent or unknown
+ ----------------------------------
+diff --git a/doc/source/releases/relnotes_v0_34_0.rst b/doc/source/releases/relnotes_v0_34_0.rst
+index 4dcb62d..cfeff27 100644
+--- a/doc/source/releases/relnotes_v0_34_0.rst
++++ b/doc/source/releases/relnotes_v0_34_0.rst
+@@ -51,6 +51,14 @@ Enhancements
+   model has ``collect()`` too, and a compiler can take over its
+   evaluation through the hook described in :ref:`collect-hook`.
+ 
++  A formula of a temporary item can release an item of a child Space
++  of that item with ``del Child[key]``: for example, a path's solve
++  deletes each trial ``Trial[b]`` once its result is read, and keeps one
++  trial at a time. Reading ``Child[key]`` again makes it again. A formula
++  still cannot delete the items of other Spaces. A cached formula outside
++  the temporary item cannot take it as an argument; an exported model
++  raises the same error, and releases a deleted item at once.
++
+   Limits: one parameter is collected over; the domain must be a
+   non-empty sequence of distinct, hashable values (an empty domain raises
+   :obj:`ValueError`, where a loop would give no total); a ``sum`` value
+diff --git a/modelx/core/space.py b/modelx/core/space.py
+index c7d239c..c3dfdf4 100644
+--- a/modelx/core/space.py
++++ b/modelx/core/space.py
+@@ -822,6 +822,13 @@ class UserSpace(BaseSpace, EditableParent):
+         Cells value and invalidated by changes to its inputs, domain,
+         external dependencies, or Space and Cells formulas.
+ 
++        A formula of the temporary ItemSpace can release an item of one of
++        its child Spaces before the ItemSpace ends, with
++        ``del Child[key]``: its values are dropped, and reading
++        ``Child[key]`` again calculates it again. This releases nothing
++        the result depends on, because every value of the temporary
++        ItemSpace is final while it is calculated.
++
+         Args:
+             over (dict): One parameter of the Space formula mapped to the
+                 domain: a zero-argument Cells of this Space, or the name
+-- 
+2.43.0
+

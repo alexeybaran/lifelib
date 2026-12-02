@@ -1,0 +1,239 @@
+From 65a4bfa04d678f7ca98e9da87ae4fc4562c433f7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 02:23:05 +0000
+Subject: [PATCH 3/9] FIX: Refuse a temporary collect item as a cached argument
+ in exports
+
+In modelx a cached formula outside a private collect item cannot take
+the item as an argument: the cache would keep the item alive and could
+return a value that depends on a released item. An exported model
+accepted it, so Other.collect(_space, b) or Other.f(_space) silently kept
+every private item as a cache key (X-LEVELS, probe_nest4). The runtime
+now records the private items that collect() is evaluating, and on a
+cache miss collect() and, in models that declare collect, the generated
+cached Cells and ItemSpace constructors raise the same RuntimeError as
+modelx when an argument, or a tuple in it, is a private item or a Cells
+of one and the callee is not in a private item. Nothing is stored. The
+check costs one global read on a miss and nothing on a hit; models
+without collect are exported as before. Items built by a compiled hook
+are not recorded, so the check does not cover them.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/export/_mx_collect.py                  |  3 +-
+ modelx/export/_mx_sys.py                      | 39 +++++++++++++++++++
+ modelx/export/exporter.py                     | 21 +++++++---
+ .../export/test_collect_release_export.py     | 27 ++++++++++++-
+ 4 files changed, 83 insertions(+), 7 deletions(-)
+
+diff --git a/modelx/export/_mx_collect.py b/modelx/export/_mx_collect.py
+index 35368aa..a1e229a 100644
+--- a/modelx/export/_mx_collect.py
++++ b/modelx/export/_mx_collect.py
+@@ -335,7 +335,7 @@ def _collect_once(space, coords, item, cache, key, workers):
+ 
+ 
+ def _evaluate_collect(space, coords, item, workers, model_lock, parallel, flight):
+-    from ._mx_sys import BaseMxObject, release_collect_item
++    from ._mx_sys import BaseMxObject, release_collect_item, _PRIVATE_ROOTS
+ 
+     guard_factory = model_lock is not None and (
+         getattr(space, '_mx_lock', None) is model_lock
+@@ -348,6 +348,7 @@ def _evaluate_collect(space, coords, item, workers, model_lock, parallel, flight
+         else:
+             root = item(coordinate)
+         try:
++            _PRIVATE_ROOTS.add(id(root))
+             if parallel and model_lock is not None:
+                 private_lock = None
+                 # References can still point to public Spaces. Only members
+diff --git a/modelx/export/_mx_sys.py b/modelx/export/_mx_sys.py
+index 6f16177..90291d5 100644
+--- a/modelx/export/_mx_sys.py
++++ b/modelx/export/_mx_sys.py
+@@ -126,8 +126,44 @@ COLLECT_HOOK_VERSIONS = (1,)
+ _SAME_DOMAIN = object()
+ 
+ 
++# id() of the private ItemSpaces that collect() is evaluating
++_PRIVATE_ROOTS = set()
++
++
++def _is_private(space):
++    roots = space._mx_roots
++    for root in roots:
++        if id(root) in _PRIVATE_ROOTS:
++            return True
++    return False
++
++
++def check_private_args(callee, args):
++    """Refuse a private collect item as an argument of a public cached call.
++
++    As in modelx: the cache would keep the item alive, and the value could
++    depend on it after it is released. Called on a cache miss only, while
++    collect() evaluates private items.
++    """
++    pending = list(args)
++    while pending:
++        value = pending.pop()
++        kind = type(value)
++        if kind is tuple or kind is frozenset:
++            pending.extend(value)
++            continue
++        if isinstance(value, MethodType):
++            value = value.__self__
++        if isinstance(value, BaseSpace) and _is_private(value):
++            if not (isinstance(callee, BaseSpace) and _is_private(callee)):
++                raise RuntimeError(
++                    'A cached external formula cannot take a temporary '
++                    'Collect ItemSpace argument')
++
++
+ def release_collect_item(item):
+     """Break the links that keep a private ItemSpace tree alive."""
++    _PRIVATE_ROOTS.discard(id(item))
+     pending = [item]
+     owned = set()
+     candidates = []
+@@ -188,6 +224,8 @@ def collect_from_space(space, domain, item, args, cache):
+             cache[same] = (domain, result)
+         return result
+ 
++    if _PRIVATE_ROOTS:
++        check_private_args(space, args)
+     cls = type(space)
+     hook = getattr(cls, '_mx_collect_hook', None)
+     if hook is not None:
+@@ -217,6 +255,7 @@ def collect_from_space(space, domain, item, args, cache):
+         for coordinate in coords:
+             root = item(coordinate)
+             try:
++                _PRIVATE_ROOTS.add(id(root))
+                 outputs = prepare_output(root.collect_outputs(), (BaseMxObject,))
+             finally:
+                 release_collect_item(root)
+diff --git a/modelx/export/exporter.py b/modelx/export/exporter.py
+index dd25cbf..7756fb1 100644
+--- a/modelx/export/exporter.py
++++ b/modelx/export/exporter.py
+@@ -813,7 +813,7 @@ class SpaceTranslator(ParentTranslator):
+         if {idx_args} in self._v_{name}:
+             return self._v_{name}[{idx_args}]
+         else:
+-            val = self._f_{name}({args})
++            {guard}val = self._f_{name}({args})
+             self._v_{name}[{idx_args}] = val
+             return val
+ 
+@@ -843,7 +843,7 @@ class SpaceTranslator(ParentTranslator):
+         with self._mx_lock:
+             if {idx_args} in self._v_{name}:
+                 return self._v_{name}[{idx_args}]
+-            val = self._f_{name}({args})
++            {guard}val = self._f_{name}({args})
+             self._v_{name}[{idx_args}] = val
+             return val
+ 
+@@ -862,7 +862,7 @@ class SpaceTranslator(ParentTranslator):
+         if _mx_key in self._mx_itemspaces:
+             return self._mx_itemspaces[_mx_key]
+         else:
+-            _mx_base = self
++            {guard}_mx_base = self
+             _mx_root = _mx_base.__class__(self)
+             for _mx_s, _mx_b in zip(_mx_root._mx_walk(), _mx_base._mx_walk()):
+                 _mx_s._mx_copy_refs(_mx_b, _mx_base)
+@@ -899,7 +899,7 @@ class SpaceTranslator(ParentTranslator):
+             _mx_root = self._mx_itemspaces.get(_mx_key)
+             if _mx_root is not None:
+                 return _mx_root
+-            _mx_base = self
++            {guard}_mx_base = self
+             _mx_root = _mx_base.__class__(self)
+             for _mx_s, _mx_b in zip(_mx_root._mx_walk(), _mx_base._mx_walk()):
+                 _mx_s._mx_copy_refs(_mx_b, _mx_base)
+@@ -986,6 +986,15 @@ class SpaceTranslator(ParentTranslator):
+         del self._mx_itemspaces[item]
+     """)
+ 
++    @staticmethod
++    def private_guard(space, args):
++        """On a cache miss, refuse a temporary Collect ItemSpace argument,
++        as modelx does. Only models that declare collect have one."""
++        if not space._impl.model.collect_spaces or not args:
++            return ''
++        return ('_mx_sys._PRIVATE_ROOTS and _mx_sys.check_private_args(self, (%s,))\n'
++                % args) + ' ' * 8
++
+     def __init__(self, parent: BaseParent, io_manager: DataManager,
+                  use_slots: bool = True, locked_spaces=frozenset(), inputs=None):
+         super().__init__(parent, io_manager)
+@@ -1141,7 +1150,8 @@ class SpaceTranslator(ParentTranslator):
+                     name=func.name,
+                     params=func.param_str,
+                     args=func.arg_str,
+-                    idx_args=func.key_str
++                    idx_args=func.key_str,
++                    guard=self.private_guard(space, func.arg_str)
+                 ))
+             else:
+                 value_attr = "_v_" + func.name
+@@ -1190,6 +1200,7 @@ class SpaceTranslator(ParentTranslator):
+             itemspace_methods = (
+                 self.itemspace_methods_locked if locked
+                 else self.itemspace_methods).format(
++                guard=self.private_guard(space, attrs.arg_str),
+                 args=attrs.arg_str,
+                 params=attrs.param_str,
+                 idx_args=attrs.key_str,
+diff --git a/modelx/tests/export/test_collect_release_export.py b/modelx/tests/export/test_collect_release_export.py
+index 79fd651..a064abe 100644
+--- a/modelx/tests/export/test_collect_release_export.py
++++ b/modelx/tests/export/test_collect_release_export.py
+@@ -1,4 +1,4 @@
+-"""Exported models: releasing deleted items."""
++"""Exported models: releasing items and refusing private items as arguments."""
+ import gc
+ import importlib
+ import itertools
+@@ -7,6 +7,7 @@ import weakref
+ import pytest
+ 
+ import modelx as mx
++from modelx.export import _mx_sys
+ 
+ _counter = itertools.count()
+ _alive = []
+@@ -106,3 +107,27 @@ def test_a_deleted_item_is_released_without_the_cycle_collector(model, tmp_path,
+     assert trial.resid() == 19.0
+     del e.Path[2]
+     assert item._parent is None and not item._mx_spaces and not item._mx_itemspaces
++
++
++@pytest.mark.parametrize('cells', ['pass_to_collect', 'pass_to_cells', 'pass_to_itemspace'])
++def test_a_private_item_cannot_be_a_cached_argument(model, tmp_path, monkeypatch, cells):
++    model.Path.collect_outputs.formula = 'lambda: {"individual": {"s": %s()}}' % cells
++    with pytest.raises(mx.core.errors.FormulaError,
++                       match='cannot take a temporary Collect ItemSpace argument'):
++        model.Path.collect()
++    e = export(model, tmp_path, monkeypatch)
++    with pytest.raises(RuntimeError,
++                       match='cannot take a temporary Collect ItemSpace argument'):
++        e.Path.collect()
++    assert not e.Q._mx_collect_cache and not e.R._v_f and not e.O._mx_itemspaces
++    assert not _mx_sys._PRIVATE_ROOTS
++    # Direct items are accepted as before
++    assert e.R.f(e.Path[2]) == 20.0
++
++
++def test_a_private_item_can_be_an_argument_of_its_own_cells(model, tmp_path, monkeypatch):
++    model.Path.collect_outputs.formula = 'lambda: {"individual": {"s": pass_to_own_cells()}}'
++    live = {k: v.s for k, v in model.Path.collect().individual.items()}
++    e = export(model, tmp_path, monkeypatch)
++    assert {k: v.s for k, v in e.Path.collect().individual.items()} == live
++    assert not _mx_sys._PRIVATE_ROOTS
+-- 
+2.43.0
+
