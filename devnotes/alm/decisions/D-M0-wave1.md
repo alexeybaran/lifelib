@@ -330,3 +330,28 @@ Platform changes now pursued, smallest first (prototype in progress, `../experim
 
 Modelling guidance that follows: put each calculation at the level whose lifetime matches its
 usefulness, make the short-lived level a child of the longer-lived one, and collect the outer level.
+
+### X-OPT — mandate optimiser and portfolio actions (reviewed 2026-12-02)
+
+Orchestrator's check here (`../reviews/quiet-rerun/x-opt.txt`; machine load 2-5 from other
+agents, so timings are rough): 13 tests pass; per decision at 5,000 held and 10,000
+candidates 174 ms (session: 171), 100 ms with grouped sells and column pricing (104), 63 ms at
+1,000 candidates (44-61); simplex 85 ms against 945 ms for interior point; mixed-integer found
+no feasible point in ~46 s without an incumbent; rule 4 ms with six named rows violated; LP
+purchases 16-19 candidates of the pool. The 600-month portfolio rows did not print in the
+re-run, so the identity and replay figures are the session's only.
+
+* **D8 (C8).** Outer management: an LP on units of tradable units, stateless per decision,
+  HiGHS dual simplex without presolve, deterministic perturbation tie-break. Lots, minimum
+  tickets and name limits: round-and-repair on the LP solution (<= 0.08 bp of assets,
+  session's figure). Inner regulatory projections: rules checked against the same named
+  constraints. Mixed-integer and quadratic solves are not recommended.
+* **C7 holds at 10,000 candidates**: nothing from unselected candidates survives a decision.
+* **H12 (2 s per run for ~50 decisions): met at about 1,000 candidates, not at 10,000**
+  (5-9 s). About half the decision time is outside the solver (pool generation in Python and
+  assembly); a compiled pool kernel is the next step.
+* Explainability: results are bit-reproducible, but a 1% change in liability key rates moves
+  20-30% of the LP's purchases (rules: 2%).
+* Open questions for the owner: decision-time budget at 1,000 and 10,000 candidates; sells per
+  held unit or pro rata by group; buy-only inner rule or one that also sells; carry objective
+  (one-year carry makes the LP turn over ~10% of the book a year).
