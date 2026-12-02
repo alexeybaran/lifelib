@@ -1,0 +1,1 @@
+{"legacy": {"7": ["buy{'cand': 0}", "buy{'cand': 1}", "sold{'held': 0}", "sold{'held': 1}"], "9": ["buy{'cand': 2}", "sold{'held': 2}"]}, "v1": "raised ValueError: Coordinate mismatch on shared dimension 'issuer': left=[7, 9], right=[9, 11]. Resolve with `.sel(...)` / `.reindex(...)` to align before combining, wi"}

@@ -1,0 +1,68 @@
+== venv313
+3.13.18 
+  numpy 2.5.5
+  scipy 1.18.1
+  highspy 1.16.0
+  highsbox 1.15.1
+  pulp 4.3.1
+  linopy 0.10.1
+  xarray 2026.9.0
+  pandas 3.1.2
+  pyoptinterface 0.6.1
+  cvxpy 1.9.4
+  ortools 9.15.6755
+  pyomo 6.11.0
+  mip 2.0.2
+  pyscipopt 6.3.0
+  Cython 3.3.2
+== venv314t
+3.14.6 GIL-disabled build
+  numpy 2.5.5
+  scipy 1.18.1
+  highspy 1.16.0
+  highsbox 1.15.1
+  pulp 4.3.1
+  linopy 0.3.9
+  xarray 2026.9.0
+  pandas 3.1.2
+  pyoptinterface not installed
+  cvxpy not installed
+  ortools 9.15.6755
+  pyomo 6.11.0
+  mip 2.0.2
+  pyscipopt 6.3.0
+  Cython 3.3.2
+== venv314t-pulp
+3.14.6 GIL-disabled build
+  numpy 2.5.5
+  scipy 1.18.1
+  highspy 1.16.0
+  highsbox not installed
+  pulp 4.3.1
+  linopy not installed
+  xarray not installed
+  pandas not installed
+  pyoptinterface not installed
+  cvxpy not installed
+  ortools not installed
+  pyomo not installed
+  mip not installed
+  pyscipopt not installed
+  Cython 3.3.2
+== 3.14t binary-only install failures
+== linopy
+== pyoptinterface
+      free-threading compatible ABI tag and you require pyoptinterface, we can
+      conclude that your requirements are unsatisfiable.
+
+hint: You require free-threaded CPython 3.14 (`cp314t`), but we only found wheels for `pyoptinterface` (v0.6.1) with the following Python ABI tags: `abi3`, `cp39`, `cp310`, `cp311`== cvxpy
+hint: Wheels are required for `cvxcanon` because building from source is disabled for all packages (i.e., with `--no-build`)
+hint: You require free-threaded CPython 3.14 (`cp314t`), but we only found wheels for `cvxpy` (v1.1.22) with the following Python ABI tags: `cp36m`, `cp37m`, `cp38`, `cp39`, `cp310`
+hint: You require free-threaded CPython 3.14 (`cp314t`), but we only found wheels for `clarabel` (v0.5.1) with the following Python ABI tag: `abi3`
+hint: Wheels are required for `clarabel` because building from source is disabled for all packages (i.e., with `--no-build`)== ortools
+== pyomo
+== mip
+== pyscipopt
+== highsbox
+== psutil
+linopy (latest): building polars from source (Rust) abandoned after 15 min; binary-only resolves to linopy 0.3.9, which fails to import with xarray 2026.9
