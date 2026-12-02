@@ -126,8 +126,10 @@ def expected_ladder(att, ctx, edges, C):
     if b.npkg == 0:
         return out
     if b.kind == 'flows':
+        # the supplier's expectation as of the node, never the realised path (no look-ahead)
+        from ..assetlib.flowbook import expected
         m0 = int(ctx.as_of)
-        R = b.R
+        R = expected(b, m0)
         for k, e in enumerate(edges):
             hi = min(m0 + int(e), R.shape[1])
             s = R[:, m0:hi].sum(axis=1) if hi > m0 else np.zeros(b.npkg)

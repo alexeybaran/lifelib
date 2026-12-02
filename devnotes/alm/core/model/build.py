@@ -75,7 +75,7 @@ SCENARIO_PARAMS = dict(
     grid_months=600, n_table=1801, memo_days=11700, stress_month=30,
     liab_disc_role='USD.OIS', liab_rate_role='USD.OIS')
 
-SUPPLIER = dict(term=180, loan_rate=0.055, cpr=0.08, senior=0.8, coupons=(0.045, 0.07),
+SUPPLIER = dict(term=180, loan_rate=0.055, cpr=0.08, cpr_beta=0.0, senior=0.8, coupons=(0.045, 0.07),
                 disc='A.CORP.USD',
                 risk_labels=tuple(f'kr{k}y.USD' for k in (2, 5, 10, 20, 30)) + ('par.USD',),
                 offer_months=())

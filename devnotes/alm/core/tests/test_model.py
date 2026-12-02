@@ -387,6 +387,27 @@ def test_no_lookahead_on_stress_path(m):
     assert not np.array_equal(a.cash(t + 1), b.cash(t + 1))
 
 
+@pytest.mark.parametrize('r', [15, 16])
+def test_no_lookahead_on_supplied_rows(m, r):
+    """Review finding 7: rows of a path-dependent supplier (prepayment depends on the realised
+    rate, ``cpr_beta`` = 4) hand over expected receipts and values as of each node; a decision
+    never reads realised receipts ahead.  Paths 0 and 9001 share the history up to the jump:
+    every month closing before it is bit-identical for a run holding supplied rows (15) and
+    one buying them (16), and so is everything the supplier hands over at those nodes -- while
+    its realised receipts after the jump differ (the dependence is real)."""
+    t = _stress_month(m, 9001)
+    a, b = m.Path[0].Run[r], m.Path[9001].Run[r]
+    for u in range(t):
+        assert np.array_equal(a.cash(u), b.cash(u))
+        assert a.value(u) == b.value(u)
+    fa, fb = m.Path[0].Supplier.flowbook(-1), m.Path[9001].Supplier.flowbook(-1)
+    for node in range(1, t + 1):
+        assert np.array_equal(fa.V[:, node], fb.V[:, node])
+        if not np.isnan(fa.E[:, node, node:]).any():
+            assert np.array_equal(fa.E[:, node], fb.E[:, node])
+    assert not np.array_equal(fa.R[:, t + 1:], fb.R[:, t + 1:])
+
+
 def test_flow_candidates_bought(m):
     """Item 12: rows of the Cell-modelled supplier offered as candidates are bought like any
     candidate (run 16: only the supplied tranches and derivatives are eligible); they become a

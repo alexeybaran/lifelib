@@ -4,7 +4,12 @@ A row is one tradable unit (an ABS tranche per unit of original face, a loan poo
 asset whose cash flows a model computes rather than a contract schedule).  The supplier hands
 the portfolio the three unit-economics tables on one path:
 
-* ``R[row, month]``  receipts per unit in model month ``month`` (local currency of the row);
+* ``R[row, month]``  realised receipts per unit in model month ``month`` on the path (local
+  currency of the row): read only month by month, as they are received;
+* ``E[row, node, month]`` expected receipts per unit in month ``month`` >= ``node`` as of node
+  ``node`` (the supplier's projection on the market observed at the node: no look-ahead);
+  NaN where not supplied.  Read by decisions at the node (liquidity ladder).  Required at
+  every node a decision reads the row (a missing one raises);
 * ``V[row, node]``   value per unit at time node ``node`` (local currency), the supplier's
   conditional valuation at that node (no look-ahead); NaN where not supplied;
 * ``K[row, node, j]`` value(shock j) - value(base) per unit at ``node`` for the shocks named
@@ -25,13 +30,17 @@ from .attach import Attached, LabelError, _lookup
 
 class FlowBook:
     kind = 'flows'
+    E = None                      # (books pickled before the expected-receipts column)
 
-    def __init__(self, contracts, ccy, R, V, conv, K=None, k_labels=(), source=''):
+    def __init__(self, contracts, ccy, R, V, conv, K=None, k_labels=(), source='', E=None):
         n = len(contracts)
         self.contracts = tuple(contracts)
         self.ccy_names = tuple(ccy)
         self.R = np.ascontiguousarray(R, dtype=float).reshape(n, -1)
         self.V = np.ascontiguousarray(V, dtype=float).reshape(n, -1)
+        self.E = None if E is None else np.ascontiguousarray(E, dtype=float)
+        if self.E is not None and self.E.shape[:1] != (n,):
+            raise ValueError(f'E must be [rows, nodes, months], got {self.E.shape}')
         self.K = None if K is None else np.ascontiguousarray(K, dtype=float)
         self.k_labels = tuple(k_labels)
         self.conv = conv
@@ -117,6 +126,7 @@ def _copy(b, rows=None, origin=None, cost=None):
     out.ccy_names = tuple(b.ccy_names[r] for r in rows)
     out.R, out.V = b.R[rows], b.V[rows]
     out.K = None if b.K is None else b.K[rows]
+    out.E = None if getattr(b, 'E', None) is None else b.E[rows]
     out.k_labels, out.conv, out.source = b.k_labels, b.conv, b.source
     out._init(origin=b.pk_origin[rows] if origin is None else origin,
               cost=b.pk_cost[rows] if cost is None else cost)
@@ -137,6 +147,12 @@ def concat(books):
     out.R = np.concatenate([np.pad(b.R, ((0, 0), (0, T - b.R.shape[1]))) for b in books])
     out.V = np.concatenate([np.pad(b.V, ((0, 0), (0, N - b.V.shape[1])), constant_values=np.nan)
                             for b in books])
+    if all(getattr(b, 'E', None) is not None for b in books):
+        M = max(b.E.shape[2] for b in books)
+        out.E = np.concatenate([np.pad(b.E, ((0, 0), (0, N - b.E.shape[1]), (0, M - b.E.shape[2])),
+                                       constant_values=np.nan) for b in books])
+    else:
+        out.E = None
     labs = books[0].k_labels
     if all(b.K is not None and b.k_labels == labs for b in books):
         out.K = np.concatenate([np.pad(b.K, ((0, 0), (0, N - b.K.shape[1]), (0, 0)),
@@ -219,4 +235,17 @@ def receipts(att, fix, m0, nm):
     lo, hi = max(m0, 0), min(m0 + nm, b.R.shape[1])
     if hi > lo:
         out[:, lo - m0:hi - m0] = b.R[:, lo:hi]
+    return out
+
+
+def expected(book, node):
+    """Expected receipts per unit as of ``node`` [rows, months] (months before the node: 0).
+    A row without expectations at the node raises: realised receipts are never read ahead."""
+    E = getattr(book, 'E', None)
+    if E is None or node >= E.shape[1] or np.isnan(E[:, node, node:]).any():
+        raise ValueError(f'{book.source or "flow book"}: no expected receipts supplied at node '
+                         f'{node} (the FlowBook contract: E[row, node, month] at every node a '
+                         'decision reads the row)')
+    out = np.nan_to_num(E[:, node, :])
+    out[:, :node] = 0.0
     return out

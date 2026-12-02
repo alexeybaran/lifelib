@@ -150,6 +150,7 @@ def get():
     if not (stamp.exists() and stamp.read_text() == _tag() and (folder / pkg).exists()):
         export.export(folder, T, package=pkg, specs=specs(), views_=views_(),
                       templates=U.template_books(T, every=6), closes=range(-1, T, 6),
-                      supplier=dict(offer_months=(11, 23)), flow_candidates=True)
+                      supplier=dict(offer_months=(11, 23), cpr_beta=4.0),
+                      flow_candidates=True)
         stamp.write_text(_tag())
     return export.load(folder, pkg)
