@@ -857,3 +857,10 @@ not depend on the view, and the opt-in per-loan output (pushed as 7e0ba53, await
 parity and timing report). Assessment recorded for the owner: keep two kernels (stateless
 legs for bonds and derivatives; the stateful loan loop), share the market context and shocks,
 and value tranche flows with the leg kernel.
+
+ABS-2 per-loan output merged at efc28d1 (2026-12-02). Checked by diff: purely additive
+(`engine.rate_path`, `api.loan_rows_fused / loan_rows_tables`, `Path.loan_rows(i)`,
+`Date.loan_rows(i, x)`, tests); `fused.py` and the `amortise` loop are unchanged, so the pool
+path cannot have slowed. Session's figures (not yet re-run here; to be re-run with the next
+kernel change): 20 tests pass, per-loan rows equal the oracle to 9.6e-15 across 25 parity
+runs.
