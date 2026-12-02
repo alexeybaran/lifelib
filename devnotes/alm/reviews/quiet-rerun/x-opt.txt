@@ -39,3 +39,7 @@
 {"N": 5000, "M": 1000, "method": "qp", "deterministic_in_process": true, "digest": "73bdb2273d771c690e0f", "n_buy": 40, "perturbations": {"liab_kr_1e-4": {"jacc
 == portfolio runs
 {"N": 5000, "M": 1000, "method": "lp", "gran": "unit", "pricing": 0, "build": 0.12726178299999447, "wall": 2.973158149000028, "decisions": 50, "decision_split":
+{"N": 5000, "M": 10000, "method": "lp", "gran": "bucket", "pricing": 300, "build": 0.11542064700006449, "wall": 5.8274327499998435, "decisions": 50, "decision_s
+UserWarning: Cannot retrieve source code for function '<lambda>'. <lambda>.source set to None.
+{"N": 5000, "M": 1000, "method": "rule", "gran": "unit", "pricing": 0, "build": 0.1130933190001997, "wall": 1.9221848810002484, "decisions": 50, "decision_split
+summary: results/rerun_20261202_021047/summary.md
