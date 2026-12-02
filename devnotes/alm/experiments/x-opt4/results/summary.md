@@ -67,31 +67,29 @@
 | proj | 10,000 / 10,000 | warm | full | 76.3 | **73.8** [63.7] | cold 49 | 0.0e+00 | 0.0e+00 | 49/49 | True | 1101 |
 | proj | 10,000 / 10,000 | cold | pricing | 29.1 | **30.3** [27.8] | cold 49 | 5.3e+02 | 1.1e-05 | 0/49 | True | 829 |
 | proj | 10,000 / 10,000 | warm | pricing | 36.7 | **35.8** [32.4] | by_label 48, cold 1 | 5.3e+02 | 1.1e-05 | 0/49 | True | 822 |
-| shock | 5,000 / 1,000 | param | full | 125.2 | **8.9** [7.5] | record 1, update 49 | 6.7e-09 | 7.2e-14 | 1/50 | True | 530 |
-| trials | 5,000 / 1,000 | param | full | 114.0 | **6.9** [5.4] | record 1, update 49 | 3.3e-10 | 2.2e-15 | 0/50 | True | 415 |
-| shock | 10,000 / 10,000 | param | full | 496.3 | **50.4** [42.3] | record 1, update 49 | 3.6e-10 | 2.6e-15 | 1/50 | True | 1624 |
-| trials | 10,000 / 10,000 | param | full | 369.7 | **30.1** [28.1] | record 1, update 49 | 2.7e-09 | 1.9e-13 | 0/50 | True | 985 |
 
 Held units and pool size along the projection (every 8th decision): 
 5,000 / 1,000: held [4933, 2754, 1558, 850, 441, 135, 142], pool [1000, 1000, 1000, 1000, 1000, 1000, 1000]  
 10,000 / 10,000: held [9799, 5431, 3086, 1602, 701, 186, 158], pool [10000, 10000, 10000, 10000, 10000, 10000, 10000]  
 
-## Inner-loop policies (one trial = the 49 recorded projection decisions; 10 trials with the opening amount scaled 0.9..1.1; nine-path = 9 x the 10 trials, one core)
+## Inner-loop policies (one trial = the 49 recorded projection decisions; 10 trials with the opening amount scaled 0.9..1.1; nine-path = 9 x the 10 trials, one core; fast = update in place)
 
 | N / M | policy | reproducibility | LP / rule decisions | first trial s | later trial s (median) | nine-path s |
 |---|---|---|---|---:|---:|---:|
-| 5,000 / 1,000 | optimiser | exact | 490 / 0 | 0.61 | 0.56 | **54** |
-| 5,000 / 1,000 | optimiser | fast | 490 / 0 | 2.73 | 0.21 | **43** |
-| 5,000 / 1,000 | rule | exact | 0 / 490 | 0.12 | 0.14 | **12** |
-| 5,000 / 1,000 | rule | fast | 0 / 490 | 0.14 | 0.14 | **12** |
-| 5,000 / 1,000 | first_of_trial | exact | 10 / 480 | 0.16 | 0.12 | **11** |
-| 5,000 / 1,000 | first_of_trial | fast | 10 / 480 | 0.23 | 0.12 | **13** |
-| 10,000 / 10,000 | optimiser | exact | 490 / 0 | 3.72 | 3.66 | **333** |
-| 10,000 / 10,000 | optimiser | fast | 490 / 0 | 10.72 | 1.21 | **193** |
-| 10,000 / 10,000 | rule | exact | 0 / 490 | 0.35 | 0.31 | **28** |
-| 10,000 / 10,000 | rule | fast | 0 / 490 | 0.28 | 0.32 | **27** |
-| 10,000 / 10,000 | first_of_trial | exact | 10 / 480 | 0.50 | 0.39 | **37** |
-| 10,000 / 10,000 | first_of_trial | fast | 10 / 480 | 0.78 | 0.34 | **34** |
+| 5,000 / 1,000 | optimiser | exact | 490 / 0 | 0.50 | 0.49 | **45** |
+| 5,000 / 1,000 | optimiser | fast | 490 / 0 | 0.57 | 0.41 | **39** |
+| 5,000 / 1,000 | rule | exact | 0 / 490 | 0.10 | 0.09 | **8** |
+| 5,000 / 1,000 | rule | fast | 0 / 490 | 0.09 | 0.09 | **8** |
+| 5,000 / 1,000 | first_of_trial | exact | 10 / 480 | 0.14 | 0.16 | **13** |
+| 5,000 / 1,000 | first_of_trial | fast | 10 / 480 | 0.12 | 0.16 | **14** |
+| 10,000 / 10,000 | optimiser | exact | 490 / 0 | 4.96 | 3.84 | **351** |
+| 10,000 / 10,000 | optimiser | fast | 490 / 0 | 3.70 | 1.75 | **177** |
+| 10,000 / 10,000 | optimiser | fast (pricing k0=300) | 490 / 0 | 1.57 | 1.16 | **111** |
+| 10,000 / 10,000 | rule | exact | 0 / 490 | 0.28 | 0.27 | **25** |
+| 10,000 / 10,000 | rule | fast | 0 / 490 | 0.27 | 0.33 | **29** |
+| 10,000 / 10,000 | first_of_trial | exact | 10 / 480 | 0.42 | 0.40 | **37** |
+| 10,000 / 10,000 | first_of_trial | fast | 10 / 480 | 0.39 | 0.35 | **32** |
+| 10,000 / 10,000 | first_of_trial | fast (pricing k0=300) | 10 / 480 | 0.35 | 0.33 | **30** |
 
 ## HiGHS options on the compiled LP (ms, median of 7; warm = basis of a neighbouring decision)
 
