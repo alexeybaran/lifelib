@@ -710,3 +710,15 @@ call recorded above.)
 
 Owner, 2026-12-02 (ABS): keep the behavioural interface simple for now — rates supplied to the
 engine are enough; no balance-dependent behaviours (curtailments, delinquency transitions).
+
+Owner, 2026-12-02 (ABS-2 questions):
+- Q1: the prototype keeps the **exact** loan-level calculation only; no bucketed
+  approximation at this stage.
+- Q3: keep **only the kernel implementation**; the reference Cells that mirror it are removed
+  (the kernel is tested against an independent oracle instead).
+- Q4: the standard default (credit) model does **not react to rates**, for simplicity of the
+  prototype.
+
+The X-OPT4 session built the parametric fast path before the instruction to drop it reached
+it (commit 74b00fc). It has been asked to remove it from `almopt` and park that commit on
+`claude/alm-x-opt4-param-s3l80l`; nothing from 74b00fc is merged.
