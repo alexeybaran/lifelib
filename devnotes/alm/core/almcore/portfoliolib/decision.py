@@ -1,0 +1,328 @@
+"""Decision inputs: what a strategy sees at a decision date, as labelled arrays (no modelx).
+
+A decision is stateless: it reads the held units (by cohort and row), the candidate pool, the
+liability target, cash and the market, and returns a ``TradePlan``.  This module turns
+attached books and their unit values / risk at the decision date into one **unit table** per
+side (held, candidates) with the columns every strategy implementation reads:
+
+* identity: ``cohort``, ``row`` (held: the stable cohort id and package row; candidates: the
+  pool row), ``q`` and ``free`` units (held);
+* attributes (integer codes, from the contracts' **names** via ``Codes``): ``ccy``,
+  ``issuer``, ``rating``, ``sector``, ``kind`` (0 cash instrument, 1 swap, 2 cross-currency
+  swap, 3 FX forward), ``deriv``, ``netting``, ``last`` (month of the last payment),
+  ``tenor`` (months to maturity at the decision);
+* economics per unit: ``v`` value (reporting), ``vcash`` cash-instrument part (settlement
+  currency), ``vccy`` [n, C] value by leg currency (reporting), ``kr`` / ``krd`` [n, C*J]
+  key-rate risk per bp per currency and key (all / derivative legs; reporting), ``lad``
+  [n, C, B] cumulative expected receipts by ladder bucket (local), ``carry`` (spread carry
+  per year, reporting), ``vd`` derivative value, ``notional`` (reporting), ``cost`` per unit
+  traded (reporting), ``live``, ``dvd`` [n, S] change of the derivative value under each
+  named stress (revaluation, reporting), ``haircut`` on sale proceeds, ``eligible``.
+
+The arrays are framework-neutral; ``almcore.mandate`` reads them (both the rule and the LP),
+and another optimisation library can read the same object.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from types import SimpleNamespace
+
+import numpy as np
+
+KIND_CASH, KIND_SWAP, KIND_XCCY, KIND_FXFWD = 0, 1, 2, 3
+
+
+@dataclass(frozen=True)
+class Codes:
+    """Attribute names -> integer codes of a decision (the mandate's limits refer to codes).
+    ``ratings`` / ``sectors``: ordered names (code = position); issuers are coded in the order
+    ``issuers`` then first seen; ``exempt_issuers``: names exempt from issuer limits."""
+    ratings: tuple = ('GOV', 'AAA', 'AA', 'A', 'BBB', 'BB', 'B', 'NR')
+    sectors: tuple = ('GOV', 'CORP', 'FIN', 'SPV', 'DERIV')
+    issuers: tuple = ('UST', 'BUND')
+
+    def code(self, kind, name, table=None):
+        tab = getattr(self, kind) if table is None else table
+        if name is None:
+            return -1
+        if name in tab:
+            return tab.index(name)
+        raise KeyError(f'{kind[:-1]} {name!r} has no code (known: {tab})')
+
+
+class IssuerCodes:
+    def __init__(self, codes: Codes):
+        self.t = {n: i for i, n in enumerate(codes.issuers)}
+
+    def __call__(self, name):
+        if name is None:
+            return -1
+        if name not in self.t:
+            self.t[name] = len(self.t)
+        return self.t[name]
+
+
+def _kind(c):
+    t = c.get('kind_code')
+    if t is not None:
+        return int(t)
+    fam = c.get('family', c['type'])
+    if c['type'] == 'IRS':
+        return KIND_SWAP
+    if c['type'] == 'XCCY':
+        return KIND_XCCY
+    if c['type'] == 'FXFWD' or fam == 'FXFWD':
+        return KIND_FXFWD
+    return KIND_CASH
+
+
+@dataclass
+class Settings:
+    """Per-decision settings of the unit tables (strategy parameters, not regulatory)."""
+    kr_cols: np.ndarray                 # [C*J] plan column of (currency c, key j)
+    J: int = 5
+    edges: np.ndarray = field(default_factory=lambda: np.arange(12, 121, 12))
+    bond_cost: float = 0.001
+    swap_cost_bp_yr: float = 0.2
+    fx_cost: float = 0.0003
+    codes: Codes = Codes()
+
+
+def expected_ladder(att, ctx, edges, C):
+    """Cumulative expected receipts per package by bucket (months from the context date,
+    ``edges``), by currency, local: [npkg, C, B].  Fixed amounts as scheduled; floating
+    coupons fixed on or before the date from the fixing table, later ones forward-projected on
+    the context's projection curve (no look-ahead)."""
+    from ..scenariolib import curves
+    b = att.book
+    B = len(edges)
+    out = np.zeros((b.npkg, C, B))
+    if b.npkg == 0:
+        return out
+    if b.kind == 'flows':
+        m0 = int(ctx.as_of)
+        R = b.R
+        for k, e in enumerate(edges):
+            hi = min(m0 + int(e), R.shape[1])
+            s = R[:, m0:hi].sum(axis=1) if hi > m0 else np.zeros(b.npkg)
+            out[np.arange(b.npkg), att.lg_ccy, k] = s
+        return out
+    a = b.a
+    kb = att.kbook
+    date = int(ctx.date)
+    nf = np.diff(a['cf_lo'])
+    leg = np.repeat(np.arange(b.nleg), nf)
+    live = a['cf_date'] > date
+    q = np.nonzero(live)[0]
+    if not len(q):
+        return out
+    leg = leg[q]
+    amt = a['cf_amount'][q].copy()
+    fl = a['cf_kind'][q] == 1
+    if fl.any():
+        fq = q[fl]
+        lf = leg[fl]
+        fixd = a['cf_fixing_date'][fq]
+        F = np.empty(len(fq))
+        known = fixd <= date
+        if known.any():
+            ix = att.sa['lg_index'][lf[known]]
+            off = fixd[known] - ctx.fix_base
+            fix = np.asarray(ctx.fix)
+            ok = (off >= 0) & (off < fix.shape[1])
+            vals = np.where(ok, fix[ix, np.clip(off, 0, fix.shape[1] - 1)], np.nan)
+            F[known] = np.nan_to_num(vals)
+        fut = ~known
+        if fut.any():
+            proj = att.sa['lg_proj'][lf[fut]]
+            t1 = (a['cf_index_start'][fq[fut]] - date) / 365.0
+            t2 = (a['cf_index_end'][fq[fut]] - date) / 365.0
+            zr = np.asarray(ctx.zero)
+            grid = np.asarray(ctx.grid)
+            interp = 'linear_zero' if ctx.interp == 0 else 'loglinear_df'
+            Ff = np.empty(fut.sum())
+            for c in np.unique(proj):
+                m = proj == c
+                l1 = curves.lnp(grid, zr[c], np.maximum(t1[m], 0.0), interp)
+                l2 = curves.lnp(grid, zr[c], t2[m], interp)
+                Ff[m] = np.expm1(l1 - l2) / a['cf_index_tau'][fq[fut]][m]
+            F[fut] = Ff
+        amt[fl] = ((a['cf_gearing'][fq] * F + a['cf_spread'][fq]) * a['cf_accrual_period'][fq]
+                   * a['cf_nominal'][fq])
+    mo = (a['cf_month'][q] - int(ctx.as_of) + 1)            # months from the node
+    bk = np.searchsorted(np.asarray(edges), mo, side='left')
+    ok = bk < B
+    lad_leg = np.bincount(leg[ok] * B + bk[ok], amt[ok], minlength=b.nleg * B).reshape(b.nleg, B)
+    lad_leg = np.cumsum(lad_leg, axis=1)
+    ccy = att.lg_ccy
+    for p in range(b.npkg):
+        for e in range(b.pk_lo[p], b.pk_lo[p + 1]):
+            l = b.pk_leg[e]
+            out[p, ccy[l]] += b.pk_ratio[e] * lad_leg[l]
+    return out
+
+
+def unit_table(att, uv, ctx, st: Settings, *, issuers=None, t=0, q=None, free=None,
+               cohort=-1, dvd=None, haircut=None, eligible=None, months=None):
+    """One unit table (SimpleNamespace of arrays) for the packages of ``att`` valued at
+    ``ctx`` with ``uv`` (UnitValues with risk on the plan's columns)."""
+    b = att.book
+    n = b.npkg
+    C = len(ctx.info.currencies)
+    J = st.J
+    issuers = issuers or IssuerCodes(st.codes)
+    fx = np.array([ctx.fx_today(k) for k in range(C)])
+    con = b.contracts
+    ns = SimpleNamespace()
+    ns.n = n
+    ns.cohort = np.full(n, int(cohort), dtype=np.int64)
+    ns.row = np.arange(n, dtype=np.int64)
+    ns.q = np.zeros(n) if q is None else np.asarray(q, float)
+    ns.free = (np.abs(ns.q) if free is None else np.asarray(free, float))
+    ns.ccy = np.asarray(att.pk_ccy, dtype=np.int64)
+    ns.issuer = np.array([issuers(c.get('issuer')) for c in con], dtype=np.int64)
+    ns.rating = np.array([st.codes.code('ratings', c.get('rating')) for c in con], dtype=np.int64)
+    ns.sector = np.array([st.codes.code('sectors', c.get('sector')) for c in con], dtype=np.int64)
+    ns.kind = np.array([_kind(c) for c in con], dtype=np.int64)
+    ns.deriv = np.asarray(b.pk_has_deriv, dtype=bool) & (ns.kind != KIND_CASH)
+    ns.netting = np.asarray(att.pk_netting, dtype=np.int64)
+    from ..scenariolib.schema import month_of_date
+    last = np.array([month_of_date(ctx.info.base_date, int(d)) for d in b.pk_last_pay],
+                    dtype=np.int64) if n else np.zeros(0, np.int64)
+    ns.last = last
+    ns.tenor = np.maximum(last - int(ctx.as_of) + 1, 0)
+    ns.v = np.asarray(uv.pv, float)
+    # cash-instrument part in the settlement (package) currency
+    ns.vcash = np.asarray(uv.pvc, float) / fx[ns.ccy] if n else np.zeros(0)
+    lv = np.asarray(uv.lv, float)
+    vccy = np.zeros((n, C))
+    for p in range(n):
+        for e in range(b.pk_lo[p], b.pk_lo[p + 1]):
+            l = b.pk_leg[e]
+            k = att.lg_ccy[l]
+            vccy[p, k] += b.pk_ratio[e] * lv[l] * fx[k]
+    ns.vccy = vccy
+    ns.kr = np.asarray(uv.pk, float)[:, st.kr_cols] if n else np.zeros((0, C * J))
+    ns.krd = np.asarray(uv.pkd, float)[:, st.kr_cols] if n else np.zeros((0, C * J))
+    ns.lad = expected_ladder(att, ctx, st.edges, C)
+    ns.vd = np.asarray(uv.pvd, float)
+    # notional of derivative legs (reporting) and carry of cash legs
+    notional = np.zeros(n)
+    carry = np.zeros(n)
+    if b.kind == 'legs':
+        a = b.a
+        kb = att.kbook
+        for p in range(n):
+            for e in range(b.pk_lo[p], b.pk_lo[p + 1]):
+                l = b.pk_leg[e]
+                k = att.lg_ccy[l]
+                if b.lg_deriv[l]:
+                    sl = slice(a['cf_lo'][l], a['cf_lo'][l + 1])
+                    nom = np.abs(a['cf_nominal'][sl]).max() if a['cf_lo'][l + 1] > a['cf_lo'][l] else 0.0
+                    notional[p] = max(notional[p], abs(b.pk_ratio[e]) * nom * fx[k])
+                else:
+                    c = int(att.sa['lg_disc'][l])
+                    sp = a['lg_zs'][l]
+                    if ctx.kind[c] == 2:
+                        sp += ctx.zero_rate(c, min(max(ns.tenor[p] / 12.0, 0.25), 10.0))
+                    carry[p] += b.pk_ratio[e] * lv[l] * fx[k] * sp
+    ns.notional = notional
+    ns.carry = carry
+    years = ns.tenor / 12.0
+    ns.cost = (st.bond_cost * np.abs(np.asarray(uv.pvc, float))
+               + np.where(ns.kind == KIND_FXFWD, st.fx_cost,
+                          st.swap_cost_bp_yr * 1e-4 * years) * notional)
+    ns.live = (b.pk_last_pay > int(ctx.date)) if n else np.zeros(0, bool)
+    S = 0 if dvd is None else np.asarray(dvd).shape[1]
+    ns.dvd = np.zeros((n, S)) if dvd is None else np.asarray(dvd, float)
+    ns.haircut = np.zeros(n) if haircut is None else np.broadcast_to(np.asarray(haircut, float), (n,)).copy()
+    ns.eligible = np.ones(n, bool) if eligible is None else np.asarray(eligible, bool)
+    ns.lot = np.zeros(n)
+    ns.min = np.zeros(n)
+    ns.months = months
+    return ns
+
+
+def stack(tables):
+    """Rows of several unit tables (the cohorts held) as one table."""
+    tables = [x for x in tables if x.n]
+    if not tables:
+        return None
+    out = SimpleNamespace(n=sum(x.n for x in tables))
+    for k, v in vars(tables[0]).items():
+        if k in ('n', 'months'):
+            continue
+        out.__dict__[k] = np.concatenate([getattr(x, k) for x in tables])
+    return out
+
+
+@dataclass(eq=False)
+class DecisionInputs:
+    """Everything a strategy reads at one decision (framework-neutral)."""
+    as_of: int                           # model month of the decision (its close)
+    held: object                         # unit table of the held units (or None)
+    cand: object                         # unit table of the candidate pool
+    cash: np.ndarray                     # [C] local, before trades
+    fx: np.ndarray                       # [C] value today of one unit, reporting
+    liab_value_ccy: np.ndarray           # [C] reporting
+    liab_kr: np.ndarray                  # [C*J] reporting per bp
+    liab_lad: np.ndarray                 # [C, B] cumulative expected outflows, local
+    floor: float = 0.0                   # liquidity floor (reporting) set by the portfolio
+    buffer: float = 0.0                  # its margin-buffer part (policy Cell)
+    buffer_mode: str = 'net'
+    stresses: tuple = ()                 # names of the stresses in ``dvd`` columns
+    currencies: tuple = ()
+    keys: tuple = ('2y', '5y', '10y', '20y', '30y')
+    settings: object = None
+
+
+def to_mandate_objects(inp: DecisionInputs):
+    """The decision inputs in the shapes ``almcore.mandate`` reads (Holdings, Candidates,
+    LiabTarget, DecisionMarket of the X-OPT2 layer), by duck typing."""
+    from ..mandate.state import Holdings, LiabTarget, DecisionMarket
+    h, c = inp.held, inp.cand
+    C = len(inp.fx)
+
+    def ev(x):
+        return SimpleNamespace(v=x.v, vcash=x.vcash, vccy=x.vccy, kr=x.kr, krd=x.krd, lad=x.lad,
+                               carry=x.carry, vd=x.vd, notional=x.notional, cost=x.cost,
+                               live=x.live, dvd=x.dvd, haircut=x.haircut)
+
+    def attrs(x):
+        return dict(issuer=x.issuer, rating=x.rating, sector=x.sector, ccy=x.ccy,
+                    deriv=x.deriv, netting=x.netting, kind=x.kind, last=x.last)
+    if h is None:
+        B = c.lad.shape[2]
+        z = np.zeros(0)
+        zi = np.zeros(0, np.int64)
+        h = SimpleNamespace(n=0, cohort=zi, row=zi, q=z, free=z, v=z, vcash=z,
+                            vccy=np.zeros((0, C)), kr=np.zeros((0, c.kr.shape[1])),
+                            krd=np.zeros((0, c.kr.shape[1])), lad=np.zeros((0, C, B)), carry=z,
+                            vd=z, notional=z, cost=z, live=np.zeros(0, bool),
+                            dvd=np.zeros((0, c.dvd.shape[1])), haircut=z, issuer=zi, rating=zi,
+                            sector=zi, ccy=zi, deriv=np.zeros(0, bool), netting=zi, kind=zi,
+                            last=zi)
+    state = Holdings(cohort=h.cohort, row=h.row, q=h.q, free=h.free, ev=ev(h), attrs=attrs(h),
+                     cash=np.asarray(inp.cash, float))
+    cand_attrs = attrs(c)
+    cand_attrs.update(lot=c.lot, min=c.min)
+    cev = ev(c)
+    cev.live = c.live & c.eligible
+    cands = SimpleNamespace(book=SimpleNamespace(u_tenor=c.tenor), ev=cev, attrs=cand_attrs,
+                            tiehash=_tiehash(c))
+    liab = LiabTarget(value_ccy=np.asarray(inp.liab_value_ccy, float),
+                      kr=np.asarray(inp.liab_kr, float), lad=np.asarray(inp.liab_lad, float))
+    mkt = DecisionMarket(as_of=int(inp.as_of), fx=np.asarray(inp.fx, float))
+    return state, cands, liab, mkt
+
+
+def _tiehash(c):
+    """Deterministic hash in [0, 1) of each candidate's terms (not its position)."""
+    cols = [c.issuer, c.kind, c.ccy, c.tenor, c.netting, np.round(c.v * 1e6).astype(np.int64),
+            np.round(c.carry * 1e9).astype(np.int64)]
+    hv = np.zeros(c.n, dtype=np.uint64)
+    for x in cols:
+        x = np.asarray(x).astype(np.int64).view(np.uint64)
+        hv = (hv ^ x) * np.uint64(1099511628211)
+        hv ^= hv >> np.uint64(29)
+    return (hv >> np.uint64(11)).astype(np.float64) / float(1 << 53)

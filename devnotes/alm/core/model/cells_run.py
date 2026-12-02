@@ -1,0 +1,575 @@
+"""Cells of ``Path[s].Run[r]``: one projection (ARCHITECTURE 4.5, 4.6; levels).
+
+**Inputs.**  ``run_spec()`` returns the run's ``RunSpec`` (opening node ``v0``, opening
+position, strategy, horizon, decision frequency, valuation mode, merging policy).  Its default
+formula looks the spec up in ``Runs.specs[r]``; a derived Space (a framework's funding trial)
+overrides ``run_spec`` -- nothing else in the run is a fixed Reference.
+
+References: ``P`` = the enclosing ``Path[s]`` item (relative), ``Decision`` (child Space),
+``Scenarios``, ``Universe``, ``Strategy`` (defaults), ``Runs`` (registry and cross-path reads),
+``assetlib``, ``pf`` (portfoliolib), ``pfs`` (portfoliolib.strategy), ``mh`` (helpers), ``np``,
+``C``, ``REP``, ``NS``.
+
+Month t (t = v0 .. last), in this order (fixed and visible):
+  1. cash accrues at each currency's cash rate observed at node t; collateral at its CSA rate;
+  2. leg receipts arrive in their currencies (less the haircut on receipts); 3. the liability
+  payment is made; 4. trades at values as of the close (node t + 1): decision months run the
+  strategy (``decision(t)``: a TradePlan from the child ``Decision[t]``), other months the
+  funding rule if liquidity after the margin call is below the floor; foreign cash is swept
+  to the reporting currency (policy); 5. variation margin resets each netting set's
+  collateral to its post-trade derivative MTM; 6. cohorts are merged if the policy says so.
+State after month t: ``qty(t)`` {cohort: units}, ``enc(t)`` encumbered units, ``cash(t)``
+[C], ``coll(t)`` [NS, C] collateral held (cash by currency).  The opening state is month
+``v0 - 1``.
+"""
+
+
+# ------------------------------------------------------------------------------ inputs
+
+def run_spec():
+    """INPUT: this run's RunSpec (override in a derived Space, or register in Runs.specs)."""
+    return Runs.specs[r]
+
+
+def v0():
+    return run_spec().v0
+
+
+def last():
+    """Last month of the run."""
+    return min(run_spec().horizon, horizon) - 1
+
+
+def strategy():
+    return pfs.make(run_spec().strategy, Strategy.defaults)
+
+
+def param(name):
+    return strategy().params[name]
+
+
+def is_decision(t):
+    return run_spec().is_decision(t)
+
+
+def ctx(t):
+    return P.ctx(t)
+
+
+def csa_ccy():
+    return Universe.csas.ccy(Scenarios.set_info().currencies)
+
+
+def csa_rate_ccy():
+    return Universe.csas.rate_ccy(Scenarios.set_info().currencies)
+
+
+# ------------------------------------------------------------------------------ opening
+
+def opening():
+    """The opening position: {'books': {cohort: attached book}, 'q', 'enc', 'cash' [C],
+    'coll' [NS, C] or None (fully collateralised at the opening MTM)}."""
+    o = run_spec().opening
+    info = Scenarios.set_info()
+    t0 = v0() - 1
+    if isinstance(o, mh.Scaled):
+        b = P.opening_book()
+        w = Universe.opening_weights
+        v = P.opening_val(t0).pv
+        target = o.amount if o.amount > 0 else o.ratio * P.liab_value(t0)
+        cash = np.zeros(C)
+        cash[REP] = o.cash
+        return {'books': {0: b}, 'q': {0: w * (target / float(w @ v))}, 'enc': {},
+                'cash': cash, 'coll': None, 'shared': True}
+    if isinstance(o, mh.FromRun):
+        src = Runs.state(o.s, o.r, o.t)
+        books = {d: assetlib.attach(b, info, Universe.csas, label=f'cohort {d}')
+                 for d, b in src['books'].items()}
+        return {'books': books, 'q': dict(src['q']), 'enc': dict(src['enc']),
+                'cash': np.array(src['cash']), 'coll': np.array(src['coll']), 'shared': False}
+    books, q, enc = {}, {}, {}
+    for i, (cid, b) in enumerate(o.books):
+        if v0() < cid < mh.FLOW_BASE or cid >= mh.FLOW_BASE:
+            raise ValueError(f'opening cohort id {cid} collides with ids of cohorts the run '
+                             f'creates (use ids <= v0 = {v0()})')
+        books[cid] = assetlib.attach(b.with_origin(cid) if b.pk_origin[0, 0] < 0 else b,
+                                     info, Universe.csas, label=f'opening cohort {cid}')
+        q[cid] = np.asarray(o.units[i], float)
+        if o.encumbered:
+            enc[cid] = np.asarray(o.encumbered[i], float)
+    coll = (mh.coll_vector(o.collateral, Universe.csas, C, csa_ccy()) if o.collateral else None)
+    return {'books': books, 'q': q, 'enc': enc,
+            'cash': mh.ccy_vector(o.cash, info.currencies), 'coll': coll, 'shared': False}
+
+
+# ------------------------------------------------------------------------------ cohorts
+
+def cohort(d):
+    """Attached book of cohort d: opening cohorts, purchases at a decision (id t + 1 for the
+    leg pool, FLOW_BASE + t + 1 for supplied rows), merged cohorts (MERGE_BASE + t + 1)."""
+    op = opening()['books']
+    if d in op:
+        return op[d]
+    if d >= pf.MERGE_BASE:
+        return merged(d)['book']
+    if d >= mh.FLOW_BASE:
+        return decision(d - mh.FLOW_BASE - 1)['flow_book']
+    return decision(d - 1)['book']
+
+
+def shared(d):
+    """Cohort d is the path's opening book (its unit economics are shared by every run on
+    the path)."""
+    return d == 0 and opening()['shared']
+
+
+def cohort_R(d):
+    if shared(d):
+        return P.opening_R()
+    return assetlib.receipts(cohort(d), P.fixings(), 0, horizon)
+
+
+def val(d, t):
+    """Unit values of cohort d at the close of month t."""
+    if shared(d):
+        return P.opening_val(t)
+    return assetlib.values(cohort(d), ctx(t))
+
+
+def dval(d, t):
+    """Derivative-part value per unit of cohort d at close t (every month: margin).  Mode
+    'all': from the full valuation; 'selective': derivative legs only."""
+    if run_spec().valuation == 'all':
+        return val(d, t).pvd
+    if shared(d):
+        return P.opening_dval(t)
+    return mh.dval(cohort(d), Scenarios.set_info(), Universe.csas, ctx(t))
+
+
+def rval(d, t):
+    """Unit values and risk of cohort d at close t (decisions)."""
+    if shared(d):
+        return P.opening_risk(t)
+    return assetlib.value_risk(cohort(d), ctx(t), P.risk_plan(),
+                               shocked=lambda j: P.ctx_shock(t, j))
+
+
+def books(t):
+    """Attached books of the cohorts held after month t."""
+    return {d: cohort(d) for d in qty(t)}
+
+
+def vals(t):
+    """Unit values at close t of the cohorts held after month t - 1."""
+    return {d: val(d, t) for d in qty(t - 1)}
+
+
+# ------------------------------------------------------------------------------ state
+
+def qty_pre(t):
+    """Units after the trades of month t (matured packages dropped), before merging."""
+    tr = trades(t)
+    bk = {d: cohort(d) for d in set(qty(t - 1)) | set(tr['dq'])}
+    return pf.apply(qty(t - 1), tr['dq'], bk, ctx(t).date)
+
+
+def merge_ids(t):
+    """Cohorts folded into one at the end of month t (policy ``run_spec().merge``): at
+    decisions, or when more than ``threshold`` cohorts are live.  Leg books only."""
+    m = run_spec().merge
+    if not m.on:
+        return ()
+    q = qty_pre(t)
+    keep = {d for d in q if cohort(d).kind != 'legs'}
+    if m.at_decisions and is_decision(t):
+        return tuple(pf.merge_candidates(q, 0, keep))
+    if m.threshold > 0:
+        return tuple(pf.merge_candidates(q, m.threshold, keep))
+    return ()
+
+
+def merged(d):
+    """The merged cohort d = MERGE_BASE + t + 1: book (attached), rowmap [(part, row)] and the
+    parts' ids; every package keeps its stable origin id."""
+    t = d - pf.MERGE_BASE - 1
+    q = qty_pre(t)
+    ids = merge_ids(t)
+    parts = [(cohort(i), np.nonzero(q[i])[0]) for i in ids]
+    (book, rowmap), = assetlib.merge(parts)
+    att = assetlib.attach(book, Scenarios.set_info(), Universe.csas, label=f'merged cohort {d}')
+    return {'book': att, 'rowmap': rowmap, 'ids': ids}
+
+
+def qty(t):
+    """Units held after month t by cohort."""
+    if t == v0() - 1:
+        return opening()['q']
+    q = qty_pre(t)
+    ids = merge_ids(t)
+    if not ids:
+        return q
+    M = pf.MERGE_BASE + t + 1
+    rm = merged(M)['rowmap']
+    out = {d: u for d, u in q.items() if d not in ids}
+    out[M] = np.array([q[ids[i]][row] for i, row in rm])
+    return out
+
+
+def enc(t):
+    """Encumbered units per cohort (posted or pledged; not sellable): the opening ones, kept
+    while held (v1 posts none during the run)."""
+    if t == v0() - 1:
+        e = opening()['enc']
+        return {d: np.minimum(e[d], np.maximum(opening()['q'][d], 0.0)) for d in e}
+    prev = enc(t - 1)
+    if not prev:
+        return {}
+    q = qty(t)
+    ids = merge_ids(t)
+    out = {d: np.minimum(prev[d], np.maximum(q[d], 0.0)) for d in prev if d in q}
+    if ids and any(i in prev for i in ids):
+        M = pf.MERGE_BASE + t + 1
+        rm = merged(M)['rowmap']
+        out[M] = np.minimum(np.array([prev[ids[i]][row] if ids[i] in prev else 0.0
+                                      for i, row in rm]), np.maximum(q[M], 0.0))
+    return {d: e for d, e in out.items() if np.any(e > 0)}
+
+
+# ------------------------------------------------------------------------------ cash
+
+def haircut_rates(d, t, on):
+    """Haircut rate per package of cohort d in month t on 'receipts' or 'sales' (0.0: none)."""
+    hc = Universe.haircuts
+    if not hc.any(on):
+        return 0.0
+    b = cohort(d)
+    return hc.rates(b, on, mh.months_held(b, t))
+
+
+def receipts_detail(t):
+    """(received by currency, haircut on receipts by currency) in month t."""
+    q = qty(t - 1)
+    tot = np.zeros(C)
+    lost = np.zeros(C)
+    for d in q:
+        a, l = pf.receipts_ccy(cohort(d), cohort_R(d), q[d], t, C,
+                               haircut_rates(d, t, 'receipts'))
+        tot = tot + a
+        lost = lost + l
+    return tot, lost
+
+
+def receipts(t):
+    return receipts_detail(t)[0]
+
+
+def cash_pre(t):
+    return cash(t - 1) * P.acc(t) + receipts(t) - P.liab_payment(t)
+
+
+def coll_pre(t):
+    """Collateral [NS, C] after interest at each CSA's rate, before the margin call."""
+    return coll(t - 1) * P.acc(t)[csa_rate_ccy()][:, None]
+
+
+def mtm(t, after):
+    """Derivative MTM per netting set at close t of the positions held before (after=False)
+    or after (True) the month's trades (reporting currency)."""
+    q = qty(t) if after else qty(t - 1)
+    out = np.zeros(NS)
+    for d in q:
+        out = out + pf.mtm_by_netting(cohort(d), q[d], dval(d, t), NS)
+    return out
+
+
+def coll(t):
+    """Collateral held per netting set as cash by currency [NS, C] (> 0: held from the
+    counterparty).  v1: cash variation margin, fully collateralised at the model step."""
+    f = P.fxv(t)[csa_ccy()]
+    if t == v0() - 1 and opening()['coll'] is not None:
+        return opening()['coll']
+    return pf.coll_matrix(mtm(t, True) / f, csa_ccy(), C)
+
+
+def vm(t):
+    """Variation margin received in month t per netting set and currency (< 0: paid)."""
+    return coll(t) - coll_pre(t)
+
+
+def call_pre(t):
+    """Margin call on unchanged positions per netting set (received > 0), reporting."""
+    return mtm(t, False) - coll_pre(t) @ P.fxv(t)
+
+
+def liquidity_pre(t):
+    """Reporting-currency liquidity before trades: reporting cash, foreign cash at the sweep
+    rate, net margin call."""
+    c = cash_pre(t)
+    f = P.fxv(t)
+    fc = Strategy.defaults['fx_cost']
+    tot = c[REP]
+    for k in range(C):
+        if k != REP:
+            x = c[k] * f[k]
+            tot += x * (1.0 - fc) if x > 0 else x * (1.0 + fc)
+    return float(tot + call_pre(t).sum())
+
+
+def plan(t):
+    """The TradePlan of month t: the strategy's decision, or the funding rule."""
+    if is_decision(t):
+        return decision(t)['plan']
+    need = param('min_cash') - liquidity_pre(t)
+    if need <= 0:
+        return pf.empty_plan(t, C, status='none', method='none')
+    return strategy().fund(qty(t - 1), enc(t - 1), books(t - 1), vals(t), need,
+                           {d: haircut_rates(d, t, 'sales') for d in qty(t - 1)
+                            if np.any(haircut_rates(d, t, 'sales'))}, t, C, REP)
+
+
+def trades(t):
+    """The month's trades applied: dq by cohort (sales and the new cohorts), trade cash by
+    currency (legs at value, sale proceeds less haircut), FX conversions, costs, sweep."""
+    pl = plan(t)
+    q0 = qty(t - 1)
+    dq = {}
+    for c_, r_, x in zip(pl.sell_cohort, pl.sell_row, pl.sell_dq):
+        c_ = int(c_)
+        dq.setdefault(c_, np.zeros(cohort(c_).npkg))[int(r_)] += x
+    if is_decision(t):
+        dec = decision(t)
+        if dec['book']:
+            dq[t + 1] = dec['units']
+        if dec['flow_book']:
+            dq[mh.FLOW_BASE + t + 1] = dec['flow_units']
+    tc = np.zeros(C)
+    hl = np.zeros(C)
+    for d in dq:
+        cash_, lost = pf.trade_cash(cohort(d), dq[d], val(d, t), C,
+                                    haircut_rates(d, t, 'sales') if d in q0 else 0.0)
+        tc = tc + cash_
+        hl = hl + lost
+    cost = np.asarray(pl.cost, float)
+    tc = tc - cost
+    conv = np.zeros(C)
+    fxc = 0.0
+    fv = P.fxv(t)
+    for f_, to_, a_, rt in zip(pl.fx_from, pl.fx_to, pl.fx_amount, pl.fx_rate):
+        conv[int(f_)] -= a_
+        conv[int(to_)] += a_ * rt * (1.0 - pl.fx_cost_rate)
+        fxc += a_ * rt * pl.fx_cost_rate * fv[int(to_)]
+    if Strategy.defaults['sweep']:
+        pre = cash_pre(t) + tc + conv
+        f = P.fxv(t)
+        for k in range(C):
+            if k != REP and pre[k] != 0.0:
+                ck, c1 = pf.fx_convert(pre[k], k, REP, f[k], Strategy.defaults['fx_cost'], C)
+                conv = conv + ck
+                fxc += c1
+    return {'dq': dq, 'trade_cash': tc, 'haircut': hl, 'conv': conv, 'cost': cost,
+            'cost_rep': float(cost @ P.fxv(t)) + fxc, 'cash': tc + conv, 'plan': pl}
+
+
+def cash(t):
+    """Cash by currency after month t."""
+    if t == v0() - 1:
+        return opening()['cash']
+    return cash_pre(t) + trades(t)['cash'] + vm(t).sum(axis=0)
+
+
+def shortfall(t):
+    """Borrowing needed at the end of month t (never hidden), reporting currency."""
+    return float(np.maximum(0.0, -cash(t)) @ P.fxv(t))
+
+
+# ------------------------------------------------------------------------------ decisions
+
+def decision(t):
+    """The decision at close t, read from the child ``Decision[t]`` and then released (in a
+    run evaluated through collect; a run inspected directly keeps it)."""
+    D = Decision[t]
+    pl = D.plan()
+    out = {'plan': pl, 'book': D.new_cohort(), 'units': D.new_units(),
+           'flow_book': D.new_flow_cohort(), 'flow_units': D.new_flow_units(),
+           'buffer': D.buffer(), 'floor': D.floor(), 'n_offered': D.n_offered(),
+           'gap_pre': D.gap_pre(), 'gap_post': D.gap_post()}
+    try:
+        del Decision[t]
+    except TypeError:          # a Direct item (inspection): kept
+        pass
+    return out
+
+
+def stress_dmtm(t):
+    """[S, NS]: change of the derivative MTM per netting set under each named stress
+    (revaluation: rates, FX and spreads together), positions held before the decision."""
+    q = qty(t - 1)
+    js = [Scenarios.shock_index(n) for n in param('stresses')]
+    out = np.zeros((len(js), NS))
+    for k, j in enumerate(js):
+        for d in q:
+            base = dval(d, t)
+            st = mh.dval(cohort(d), Scenarios.set_info(), Universe.csas, P.ctx_shock(t, j))
+            out[k] = out[k] + pf.mtm_by_netting(cohort(d), q[d], st - base, NS)
+    return out
+
+
+def linear_dmtm(t, sign):
+    """[NS]: the linear estimate -- parallel risk columns times ``stress_bp`` -- on the
+    positions held before the decision (setting)."""
+    q = qty(t - 1)
+    out = np.zeros(NS)
+    cols = [Scenarios.shock_index(f'par.{c}') for c in Scenarios.set_info().currencies]
+    for d in q:
+        k = rval(d, t).pkd
+        for j in cols:
+            out = out + pf.mtm_by_netting(cohort(d), q[d], k[:, j], NS) * (sign * param('stress_bp'))
+    return out
+
+
+def buffer(t):
+    """Liquidity buffer for margin calls (policy Cell): the worst named stress revalued
+    (default) or the linear estimate times a multiplier (setting), netted across agreements
+    (default) or gross (setting)."""
+    method = param('buffer_method')
+    mode = param('buffer_mode')
+    if method == 'none':
+        return 0.0
+    if method == 'stress':
+        return pf.buffer(stress_dmtm(t), mode)
+    if method == 'linear':
+        return param('buffer_mult') * max(pf.buffer(linear_dmtm(t, 1), mode),
+                                          pf.buffer(linear_dmtm(t, -1), mode))
+    raise ValueError(f'unknown buffer method {method!r}')
+
+
+def floor(t):
+    return buffer(t) + param('cash_floor_ratio') * P.liab_value(t)
+
+
+# ------------------------------------------------------------------------------ read-backs
+
+def valued(t):
+    """Cash instruments are valued at close t: always in mode 'all'; in 'selective' only in
+    months with sales, at decisions and at report months."""
+    if run_spec().valuation == 'all' or is_decision(t) or t in run_spec().report_months:
+        return True
+    if t == v0() - 1:
+        return True
+    return len(plan(t).sell_units) > 0
+
+
+def mv(t):
+    """Market value of positions after month t: total, cash-instrument, derivative."""
+    q = qty(t)
+    tot = np.zeros(3)
+    for d in q:
+        v = val(d, t)
+        tot = tot + np.array([q[d] @ v.pv, q[d] @ v.pvc, q[d] @ v.pvd])
+    return tot
+
+
+def value(t):
+    """Total value after month t: cash + positions - collateral held (reporting); NaN in a
+    month the selective mode does not value."""
+    if not valued(t):
+        return float('nan')
+    f = P.fxv(t)
+    return float(cash(t) @ f + mv(t)[0] - (coll(t) @ f).sum())
+
+
+def value_pre(t):
+    q = qty(t - 1)
+    f = P.fxv(t)
+    tot = float(cash_pre(t) @ f - (coll_pre(t) @ f).sum())
+    for d in q:
+        tot += float(q[d] @ val(d, t).pv)
+    return tot
+
+
+def position(t):
+    """The state after month t as a plain dict (books unattached, units, encumbered, cash,
+    collateral): what a run started from this one reads (``FromRun``)."""
+    return {'books': {d: cohort(d).book for d in qty(t)}, 'q': dict(qty(t)),
+            'enc': dict(enc(t)), 'cash': np.array(cash(t)), 'coll': np.array(coll(t))}
+
+
+def live_packages(t):
+    return int(sum(int((u != 0).sum()) for u in qty(t).values()))
+
+
+def live_flows(t):
+    date = ctx(t).date
+    return int(sum(cohort(d).live_flows(date) for d in qty(t)))
+
+
+# ------------------------------------------------------------------------------ identities
+
+def id_cash(t):
+    """Cash conservation by currency with collateral, recomposed from receipts, payments,
+    leg values of trades, haircuts, costs, conversions and the change of collateral."""
+    tr = trades(t)
+    tc = np.zeros(C)
+    for d in tr['dq']:
+        b = cohort(d)
+        tc = tc - pf.by_ccy(b, b.leg_units(tr['dq'][d]) * val(d, t).lv, C)
+    dcoll = (coll(t) - coll(t - 1) * P.acc(t)[csa_rate_ccy()][:, None]).sum(axis=0)
+    expect = (cash(t - 1) * P.acc(t) + receipts(t) - P.liab_payment(t) + tc - tr['haircut']
+              - tr['cost'] + tr['conv'] + dcoll)
+    return cash(t) - expect
+
+
+def id_units(t):
+    """Units conservation: qty(t) = qty(t-1) + dq except packages matured by the close; merged
+    cohorts hold exactly the units of their parts."""
+    q0, q1, dq = qty(t - 1), qty_pre(t), trades(t)['dq']
+    date = ctx(t).date
+    err = 0.0
+    for d in set(q0) | set(q1) | set(dq):
+        b = cohort(d)
+        u = np.zeros(b.npkg)
+        if d in q0:
+            u = u + q0[d]
+        if d in dq:
+            u = u + dq[d]
+        u[b.pk_last_pay <= date] = 0.0
+        got = q1[d] if d in q1 else np.zeros(b.npkg)
+        err = max(err, float(np.abs(got - u).max()) if b.npkg else 0.0)
+    ids = merge_ids(t)
+    if ids:
+        M = pf.MERGE_BASE + t + 1
+        tot_parts = sum(float(q1[i].sum()) for i in ids)
+        err = max(err, abs(float(qty(t)[M].sum()) - tot_parts))
+    return err
+
+
+def id_value(t):
+    """Trades, conversions and margin move value only by their costs and the haircut on sale
+    proceeds (NaN where not valued)."""
+    if not valued(t):
+        return float('nan')
+    tr = trades(t)
+    f = P.fxv(t)
+    return value(t) - value_pre(t) + tr['cost_rep'] + float(tr['haircut'] @ f)
+
+
+def id_collateral(t):
+    """Fully collateralised at the step: collateral held = derivative MTM."""
+    return float((coll(t) @ P.fxv(t)).sum() - mtm(t, True).sum())
+
+
+def month_row(t):
+    """One month of read-backs (reporting currency unless stated)."""
+    c = cash(t)
+    tr = trades(t)
+    pl = tr['plan']
+    return {'t': t, 'cash': [float(x) for x in c], 'shortfall': shortfall(t), 'value': value(t),
+            'receipts': [float(x) for x in receipts(t)],
+            'liab_payment': float(P.liab_payment(t)[REP]),
+            'vm': [float(x) for x in vm(t).sum(axis=1)],
+            'coll': [float(x) for x in coll(t).sum(axis=1)], 'liquidity_pre': liquidity_pre(t),
+            'units_sold': float(np.sum(pl.sell_units)), 'cost': tr['cost_rep'],
+            'haircut': float(tr['haircut'] @ P.fxv(t)), 'decision': bool(is_decision(t)),
+            'live_packages': live_packages(t), 'cohorts': len(qty(t)),
+            'id_cash': [float(x) for x in id_cash(t)], 'id_units': id_units(t),
+            'id_value': id_value(t), 'id_coll': id_collateral(t)}
