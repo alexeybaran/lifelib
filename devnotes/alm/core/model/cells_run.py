@@ -768,11 +768,11 @@ def deriv_cohort(d):
     return assetlib.attach(dv, Scenarios.set_info(), Universe.csas, label=f'derivatives {d}')
 
 
-def asset_value(u, after):
-    """Market value of the positions at close u (reporting, cash excluded): held before the
+def asset_value(t, after):
+    """Market value of the positions at close t (reporting, cash excluded): held before the
     month's trades (``after=False``) or after them."""
-    q = qty(u) if after else qty(u - 1)
-    return float(sum(float(q[d] @ val(d, u).pv) for d in q))
+    q = qty(t) if after else qty(t - 1)
+    return float(sum(float(q[d] @ val(d, t).pv) for d in q))
 
 
 def asset_base(t):
