@@ -1,4 +1,4 @@
-"""Tables from results/bench_v1.jsonl (reps b, c; its rep-a rows predate the final builds) or another file, e.g. results/bench_a.jsonl.
+"""Tables from results/bench_v1.jsonl (reps b, c; its rep-a rows predate the final builds) or another file, e.g. results/bench_a.jsonl."""
 import json
 import sys
 from pathlib import Path
