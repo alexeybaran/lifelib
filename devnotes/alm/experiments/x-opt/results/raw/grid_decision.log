@@ -1,0 +1,39 @@
+{"N": 1000, "M": 100, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.0034111959998881503, "median": 0.003653181999879962, "n": 7}, "sol
+{"N": 1000, "M": 1000, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.004650080999908823, "median": 0.005064050999862957, "n": 7}, "sol
+{"N": 1000, "M": 10000, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.015805505999878733, "median": 0.01627479599983417, "n": 7}, "sol
+{"N": 5000, "M": 100, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.009559331999980714, "median": 0.009891815999935716, "n": 7}, "solv
+{"N": 5000, "M": 1000, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.010548835999998118, "median": 0.010836406999942483, "n": 7}, "sol
+{"N": 5000, "M": 10000, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.023048460999916642, "median": 0.0246023999998215, "n": 7}, "solv
+{"N": 10000, "M": 100, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.018390639000017472, "median": 0.019895994999842515, "n": 7}, "sol
+{"N": 10000, "M": 1000, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.019071045999908165, "median": 0.01978541900007258, "n": 7}, "sol
+{"N": 10000, "M": 10000, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.03196987499995885, "median": 0.03522447800014561, "n": 7}, "sol
+{"N": 1000, "M": 100, "C": 2, "B": 24, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.0032952799999748095, "median": 0.0033246569998937048, "n": 7}, "so
+{"N": 1000, "M": 1000, "C": 2, "B": 24, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.004409727999927782, "median": 0.004825537999977314, "n": 7}, "sol
+{"N": 1000, "M": 10000, "C": 2, "B": 24, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.014404954999918118, "median": 0.015875959000140938, "n": 7}, "so
+{"N": 5000, "M": 100, "C": 2, "B": 24, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.010630275000039546, "median": 0.015327184999932797, "n": 7}, "solv
+{"N": 5000, "M": 1000, "C": 2, "B": 24, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.01072762400008287, "median": 0.011565441999891846, "n": 7}, "solv
+{"N": 5000, "M": 10000, "C": 2, "B": 24, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.02271870399999898, "median": 0.023345169000094756, "n": 7}, "sol
+{"N": 10000, "M": 100, "C": 2, "B": 24, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.018886314999690512, "median": 0.020144593000168243, "n": 7}, "sol
+{"N": 10000, "M": 1000, "C": 2, "B": 24, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.02017402400042556, "median": 0.020552066000163904, "n": 7}, "sol
+{"N": 10000, "M": 10000, "C": 2, "B": 24, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.03200303499988877, "median": 0.03597392599976956, "n": 7}, "sol
+{"N": 1000, "M": 100, "C": 1, "B": 12, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.0028279369998926995, "median": 0.002883900000142603, "n": 7}, "sol
+{"N": 1000, "M": 1000, "C": 1, "B": 12, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.0036564590000125463, "median": 0.0038341890003721346, "n": 7}, "s
+{"N": 1000, "M": 10000, "C": 1, "B": 12, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.011488652000025468, "median": 0.012298869999995077, "n": 7}, "so
+{"N": 5000, "M": 100, "C": 1, "B": 12, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.007158226000228751, "median": 0.007877933999679954, "n": 7}, "solv
+{"N": 5000, "M": 1000, "C": 1, "B": 12, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.008223365000048943, "median": 0.009204284000134066, "n": 7}, "sol
+{"N": 5000, "M": 10000, "C": 1, "B": 12, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.018329795000227023, "median": 0.01914842799988037, "n": 7}, "sol
+{"N": 10000, "M": 100, "C": 1, "B": 12, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.014253386000291357, "median": 0.014723722999860911, "n": 7}, "sol
+{"N": 10000, "M": 1000, "C": 1, "B": 12, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.01450812599978235, "median": 0.01613423500020872, "n": 7}, "solv
+{"N": 10000, "M": 10000, "C": 1, "B": 12, "reps": 7, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.024698899000213714, "median": 0.027725327000098332, "n": 7}, "s
+{"N": 1000, "M": 1000, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 300, "gran": "unit", "phases": {"assemble": {"min": 0.005137609000030352, "median": 0.005220729000029678, "n": 7}, "s
+{"N": 1000, "M": 1000, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 300, "gran": "bucket", "phases": {"assemble": {"min": 0.00456280299977152, "median": 0.004994206999981543, "n": 7}, "
+{"N": 1000, "M": 10000, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 300, "gran": "unit", "phases": {"assemble": {"min": 0.015351171000020258, "median": 0.01597037100009402, "n": 7}, "s
+{"N": 1000, "M": 10000, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 300, "gran": "bucket", "phases": {"assemble": {"min": 0.015509638000366976, "median": 0.016418097000041598, "n": 7},
+{"N": 5000, "M": 1000, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 300, "gran": "unit", "phases": {"assemble": {"min": 0.010591344000204117, "median": 0.010979167000186862, "n": 7}, "s
+{"N": 5000, "M": 1000, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 300, "gran": "bucket", "phases": {"assemble": {"min": 0.010824765000052139, "median": 0.011391269000341708, "n": 7}, 
+{"N": 5000, "M": 10000, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 300, "gran": "unit", "phases": {"assemble": {"min": 0.023300626000036573, "median": 0.02422093599989239, "n": 7}, "s
+{"N": 5000, "M": 10000, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 300, "gran": "bucket", "phases": {"assemble": {"min": 0.024017646000174864, "median": 0.024628891999782354, "n": 7},
+{"N": 10000, "M": 1000, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 300, "gran": "unit", "phases": {"assemble": {"min": 0.019720613000117737, "median": 0.020052505999956338, "n": 7}, "
+{"N": 10000, "M": 1000, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 300, "gran": "bucket", "phases": {"assemble": {"min": 0.020378559000164387, "median": 0.0210134979997747, "n": 7}, "
+{"N": 10000, "M": 10000, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 300, "gran": "unit", "phases": {"assemble": {"min": 0.03149415100006081, "median": 0.03440457199985758, "n": 7}, "s
+{"N": 10000, "M": 10000, "C": 2, "B": 12, "reps": 7, "solver": "simplex", "pricing": 300, "gran": "bucket", "phases": {"assemble": {"min": 0.03242454800010819, "median": 0.037568560000181606, "n": 7},
