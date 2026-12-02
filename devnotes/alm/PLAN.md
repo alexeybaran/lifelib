@@ -484,3 +484,12 @@ last:     G (documentation, proposal with the owner)
    workers; no fixed budget, the split is reported.
 5. Tabulated prepayment option: explanation requested; open (orchestrator's recommendation:
    leave it out — sharing between loans already removes most of what it would save).
+
+Owner, 2026-12-02 (later): item 3 — **buffer policy B**: the buffer set at a decision is
+ordinary cash between decisions (margin calls and liability payments) and is rebuilt at the
+next decision; the reserved-for-margin and no-buffer variants stay as settings. New
+requirement for milestone A: **simple monthly reinvestment with a target cash allocation,
+using the SAA from the optimisation step** — the optimiser decision stores the post-trade
+allocation by bucket and the cash target; in other months cash above target is invested in
+SAA proportions from a small monthly candidate pool, cash below the floor is raised by the
+funding rule. Assigned to CORE-1. Item 5 (tabulated prepayment): not answered; left out.
