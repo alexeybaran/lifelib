@@ -447,44 +447,92 @@
     3.16943359375,
     3.18896484375
    ]
+  },
+  "hostB-lib313-hetero2000 | --mode pershock --shocks S12 | w1": {
+   "sweep_min_s": 133.0836662900001,
+   "sweep_median_s": 139.245288309,
+   "per_valuation_us_min": 121.87148927655687,
+   "peak_rss_mb_max": 3228.64453125,
+   "valuations": 1092000,
+   "curves": 13,
+   "policies": 2000,
+   "closes": 42,
+   "repeats": 3,
+   "loadavg_1min": [
+    1.04296875,
+    1.001953125,
+    1.0
+   ]
+  },
+  "hostB-lib313-hetero2000 | --mode pershock --shocks S5 | w1": {
+   "sweep_min_s": 58.95997133199944,
+   "sweep_median_s": 60.532430289999866,
+   "per_valuation_us_min": 116.9840701031735,
+   "peak_rss_mb_max": 1596.25390625,
+   "valuations": 504000,
+   "curves": 6,
+   "policies": 2000,
+   "closes": 42,
+   "repeats": 3,
+   "loadavg_1min": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "hostB-lib313-hetero2000 | --mode pershock --shocks BASE | w1": {
+   "sweep_min_s": 9.652180058999875,
+   "sweep_median_s": 9.66851466800017,
+   "per_valuation_us_min": 114.90690546428424,
+   "peak_rss_mb_max": 429.875,
+   "valuations": 84000,
+   "curves": 1,
+   "policies": 2000,
+   "closes": 42,
+   "repeats": 3,
+   "loadavg_1min": [
+    1.0,
+    1.0,
+    1.0
+   ]
   }
  },
  "closes_42_to_50_scale": 1.0215690253292407,
  "scaling_4w": 0.6285776371787593,
  "scaling_2w": 0.7414987835192149,
  "projection_10000_policies_50_dates_one_thread_s": {
-  "13 curves (12 keys)": 800.7781854795824,
-  "6 curves (5 keys)": 397.30298854812736,
-  "1 curve (base only: discount-only sensitivities)": 67.24668134348893
+  "13 curves (12 keys)": 679.7707562955867,
+  "6 curves (5 keys)": 301.1584022353532,
+  "1 curve (base only: discount-only sensitivities)": 49.30184087587417
  },
  "combinations": {
   "A baseline: 12 keys, seriatim, 3.13, 1 thread": {
-   "seconds_10000_policies_50_dates": 800.7781854795824,
+   "seconds_10000_policies_50_dates": 679.7707562955867,
    "speedup_vs_baseline": 1.0
   },
   "B 5 keys": {
-   "seconds_10000_policies_50_dates": 397.30298854812736,
-   "speedup_vs_baseline": 2.015535267947223
+   "seconds_10000_policies_50_dates": 301.1584022353532,
+   "speedup_vs_baseline": 2.257186753714912
   },
-  "C 5 keys, caches sized to the book": {
+  "B2 5 keys, caches sized to the book": {
    "seconds_10000_policies_50_dates": 309.6008239976757,
-   "speedup_vs_baseline": 2.586485963246642
+   "speedup_vs_baseline": 2.195636134032673
   },
-  "D 5 keys, dense Market.rate, 3.14t, 1 thread": {
+  "C 5 keys, dense Market.rate, 3.14t, 1 thread": {
    "seconds_10000_policies_50_dates": 232.65200391499053,
-   "speedup_vs_baseline": 3.441956965787328
+   "speedup_vs_baseline": 2.9218349502975713
   },
-  "E 5 keys, dense Market.rate, 3.14t, 4 workers": {
+  "D 5 keys, dense Market.rate, 3.14t, 4 workers": {
    "seconds_10000_policies_50_dates": 135.277486932259,
-   "speedup_vs_baseline": 5.919522927570179
+   "speedup_vs_baseline": 5.0250102342305185
   },
-  "F = C + 10x compression (1,000 points), 1 thread": {
+  "E = B + 10x compression (1,000 points), 3.13, 1 thread": {
    "seconds_10000_policies_50_dates": 32.19666965282911,
-   "speedup_vs_baseline": 24.871460126597857
+   "speedup_vs_baseline": 21.113076713381613
   },
-  "G = E + 10x compression, 4 workers": {
+  "F = D + 10x compression, 4 workers": {
    "seconds_10000_policies_50_dates": 18.551892798901605,
-   "speedup_vs_baseline": 43.164230957985794
+   "speedup_vs_baseline": 36.64158496732116
   }
  }
 }

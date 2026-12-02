@@ -29,7 +29,7 @@ def main():
     extra = sum(np.maximum(0, last - 12 * k).sum() for k in range(1, 9))
     scale50 = (rem.sum() + extra) / rem.sum()
     out['closes_42_to_50_scale'] = float(scale50)
-    key = 'lib313-hetero2000 | --mode pershock --shocks {} | w1'
+    key = 'hostB-lib313-hetero2000 | --mode pershock --shocks {} | w1'
     proj = {}
     for name, cfg in (('13 curves (12 keys)', 'S12'), ('6 curves (5 keys)', 'S5'),
                       ('1 curve (base only: discount-only sensitivities)', 'BASE')):
@@ -42,14 +42,14 @@ def main():
         out['scaling_4w'] = t[k1]['sweep_min_s'] / t[k4]['sweep_min_s']
         out['scaling_2w'] = t[k1]['sweep_min_s'] / t['lib314t-hetero2000 | --mode pershock --shocks S5 | w2']['sweep_min_s']
     out['projection_10000_policies_50_dates_one_thread_s'] = proj
-    rows = [  # (label, timing key, policies the timed book stands for)
-        ('A baseline: 12 keys, seriatim, 3.13, 1 thread', 'lib313-hetero2000 | --mode pershock --shocks S12 | w1', 2000),
-        ('B 5 keys', 'lib313-hetero2000 | --mode pershock --shocks S5 | w1', 2000),
-        ('C 5 keys, caches sized to the book', 'tight313-hetero2000 | --mode pershock --shocks S5 | w1', 2000),
-        ('D 5 keys, dense Market.rate, 3.14t, 1 thread', 'denserate314t-hetero2000 | --mode pershock --shocks S5 | w1', 2000),
-        ('E 5 keys, dense Market.rate, 3.14t, 4 workers', 'denserate314t-hetero2000 | --mode pershock --shocks S5 | w4', 2000),
-        ('F = C + 10x compression (1,000 points), 1 thread', 'tight313-compressed10000k1000 | --mode pershock --shocks S5 | w1', 10000),
-        ('G = E + 10x compression, 4 workers', 'denserate314t-compressed10000k1000 | --mode pershock --shocks S5 | w4', 10000),
+    rows = [  # (label, timing key, policies the timed book stands for); all on host B
+        ('A baseline: 12 keys, seriatim, 3.13, 1 thread', 'hostB-lib313-hetero2000 | --mode pershock --shocks S12 | w1', 2000),
+        ('B 5 keys', 'hostB-lib313-hetero2000 | --mode pershock --shocks S5 | w1', 2000),
+        ('B2 5 keys, caches sized to the book', 'tight313-hetero2000 | --mode pershock --shocks S5 | w1', 2000),
+        ('C 5 keys, dense Market.rate, 3.14t, 1 thread', 'denserate314t-hetero2000 | --mode pershock --shocks S5 | w1', 2000),
+        ('D 5 keys, dense Market.rate, 3.14t, 4 workers', 'denserate314t-hetero2000 | --mode pershock --shocks S5 | w4', 2000),
+        ('E = B + 10x compression (1,000 points), 3.13, 1 thread', 'tight313-compressed10000k1000 | --mode pershock --shocks S5 | w1', 10000),
+        ('F = D + 10x compression, 4 workers', 'denserate314t-compressed10000k1000 | --mode pershock --shocks S5 | w4', 10000),
     ]
     comb = {}
     for label, k, n in rows:

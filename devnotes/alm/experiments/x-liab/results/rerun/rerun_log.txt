@@ -1,0 +1,35 @@
+restart=True: 22800 values, 0 not bit-equal (worst rel 0.00e+00)
+restart=False: 22800 values, 0 not bit-equal (worst rel 0.00e+00)
+     S12 r1 w1 1050 pol x 42 closes x 13 curves: sweep 55.08 s, actual 0.72 s, 96.1 us/valuation, RSS 220 MB
+      S5 r1 w1 1050 pol x 42 closes x 6 curves: sweep 25.70 s, actual 0.63 s, 97.1 us/valuation, RSS 180 MB
+    BASE r1 w1 1050 pol x 42 closes x 1 curves: sweep 4.08 s, actual 0.64 s, 92.4 us/valuation, RSS 152 MB
+  group0 r1 w1 1050 pol x 42 closes x 6 curves: sweep 34.72 s, actual 0.63 s, 131.2 us/valuation, RSS 184 MB
+      S5 r1 w1 2000 pol x 42 closes x 6 curves: sweep 64.50 s, actual 1.34 s, 128.0 us/valuation, RSS 1595 MB
+      S5 r1 w1 999 pol x 42 closes x 6 curves: sweep 33.96 s, actual 0.83 s, 134.9 us/valuation, RSS 1416 MB
+      S5 r1 w1 2000 pol x 6 closes x 6 curves: sweep 17.77 s, actual 1.70 s, 246.8 us/valuation, RSS 580 MB
+      S5 r1 w1 2000 pol x 42 closes x 6 curves: sweep 47.82 s, actual 2.53 s, 94.9 us/valuation, RSS 1859 MB
+      S5 r1 w4 2000 pol x 6 closes x 6 curves: sweep 32.62 s, actual 1.89 s, 453.0 us/valuation, RSS 613 MB
+      S5 r1 w4 2000 pol x 42 closes x 6 curves: sweep 29.63 s, actual 2.20 s, 58.8 us/valuation, RSS 1877 MB
+      S5 r1 w4 999 pol x 42 closes x 6 curves: sweep 20.38 s, actual 2.25 s, 81.0 us/valuation, RSS 1868 MB
+/home/user/lifelib/devnotes/alm/experiments/x-liab/analyze.py:88: RuntimeWarning: divide by zero encountered in divide
+  's5_vs_implied_from_12_by_key_close_-1': (s5[0] / s5_from12[0]).round(4).tolist(),
+exactness: {'restart=True': '0 of 22800 differ', 'restart=False': '0 of 22800 differ'}
+hetero_denserate_S5_w1 2000 pol x 42 closes x 6 curves, w1: 47.82 s (94.9 us/valuation)
+hetero_denserate_S5_w4 2000 pol x 42 closes x 6 curves, w4: 29.63 s (58.8 us/valuation)
+hetero_hashrate_6closes_w1 2000 pol x 6 closes x 6 curves, w1: 17.77 s (246.8 us/valuation)
+hetero_hashrate_6closes_w4 2000 pol x 6 closes x 6 curves, w4: 32.62 s (453.0 us/valuation)
+hetero_tight_S5        2000 pol x 42 closes x 6 curves, w1: 64.50 s (128.0 us/valuation)
+twins_k_g0_r1          1050 pol x 42 closes x 6 curves, w1: 34.72 s (131.2 us/valuation)
+twins_shocksBASE       1050 pol x 42 closes x 1 curves, w1: 4.08 s (92.4 us/valuation)
+twins_shocksS12        1050 pol x 42 closes x 13 curves, w1: 55.08 s (96.1 us/valuation)
+twins_shocksS5         1050 pol x 42 closes x 6 curves, w1: 25.70 s (97.1 us/valuation)
+t0 parallel: full -85451, discount-only -115449
+estimator discount_only        worst key error / |parallel|: max 4.688, median 1.6810
+estimator parallel_allocated   worst key error / |parallel|: max 1.959, median 0.5657
+estimator bump_10bp_scaled     worst key error / |parallel|: max 0.028, median 0.0031
+estimator two_sided            worst key error / |parallel|: max 0.005, median 0.0003
+5 vs 12 keys, G2++ P&L explain RMS error: t0 0.037, median 0.108, max 0.309
+compression 10,000 -> 201: value err <= 0.024 of t0 value, sens err <= 0.100 of |parallel| (3 paths)
+compression 10,000 -> 500: value err <= 0.017 of t0 value, sens err <= 0.131 of |parallel| (3 paths)
+compression 10,000 -> 999: value err <= 0.013 of t0 value, sens err <= 0.089 of |parallel| (3 paths)
+rerun exit 0 in 424 s

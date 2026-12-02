@@ -1,24 +1,27 @@
 # X-LIAB report — the cost of liability values and key-rate sensitivities at decision dates
 
 **Status:** agent's report, 2026-12-02; alone on 4 cores (load ≤ 1.1). Timings: minimum of 7
-fresh processes (3 where marked), `taskset -c 0` for one thread; medians in `results/`.
-`rerun.sh` reproduces the headlines in ~10 minutes.
+fresh processes (3 where marked), `taskset -c 0` for one thread; medians in `results/`. **Two
+hosts:** the container moved after a restart; host B (`results/host_B_lscpu.txt`, Xeon 2.3 GHz)
+is ~1.3x faster than host A. Every comparison below is within one host. `rerun.sh` reproduces
+the headlines in ~7 minutes.
 
 ## Bottom line
 
-* **Exact and cheap: five keys (2.0–2.2x).** The behavioural part of a key-rate sensitivity is
+* **Exact and cheap: five keys (2.2–2.3x).** The behavioural part of a key-rate sensitivity is
   large in every segment of the book, so discount-only sensitivities and cheap estimators fail:
   every curve needs its own re-projection.
-* **Exact spec gains: 1.3x** from caches sized to the book; workers scale only with a dense
-  `Market.rate` (hash-store caches serialize free-threaded workers).
-* **Valuing all shocks in one item (shock as a Cell argument, exact restart at the first
-  reacting month) is bit-exact but 9–31% slower** than one item per curve on this platform.
+* **Exact platform gains:** a dense `Market.rate` (1.29x on one thread) is also what lets
+  free-threaded workers scale (hash-store caches serialize them; 4 workers were slower than
+  one). Sizing caches to the book gained 0–4%.
+* **All shocks in one item (shock as a Cell argument, exact restart) is bit-exact but 9–31%
+  slower** than one item per curve.
 * **An order of magnitude needs compression.** 10,000 heterogeneous policies → 1,000 points:
   values within 1.3% of the t0 book value, 5-key sensitivities within 9% of the parallel
   sensitivity at the worst close (median ≤ 2.5%), on the calibration path and two held-out paths.
-* **Recommended (5 keys + sized caches + 10x compression): 25x on one thread, 43x on four**
-  against the 12-key seriatim baseline: **32 s / 19 s** instead of 801 s for 10,000 policies ×
-  50 dates × 6 curves.
+* **Recommended (5 keys + dense `Market.rate` + 10x compression): 21x on one thread, 37x on
+  four** against the 12-key seriatim baseline: **32 s / 19 s** instead of 680 s for 10,000
+  policies × 50 dates × 6 curves (host B).
 
 ## Set-up
 
@@ -32,24 +35,22 @@ shipped book reproduce dv01-sec.md exactly (live); `ValuationK` = `Valuation` bi
 924 live and 22,800 compiled values; single-thread results bit-equal across 3.13, 3.14t and all
 builds; 4-worker sums within 2.7e-15.
 
-Books: X-SKEL's twins (7 points × 150) and a generated heterogeneous book (`book.py`: twins'
-conventions, age 40–80, sex, premium, GP 3/5/7/10, declared rate, GMIR, 15% not yet issued,
-70% in force up to 119 months), 2,000 and 10,000 policies. 42 annual closes; G2++ path 1,
-paths 2–3 for validation.
+Books: X-SKEL's twins (7 points × 150) and generated heterogeneous books (`book.py`) of 2,000
+and 10,000 policies. 42 annual closes; G2++ path 1, paths 2–3 for validation.
 
 ## 1. Baseline and five keys (3.13, one thread, collect, 42 closes)
 
-| Book | Curves | Valuations | Min s (median) | µs/valuation | Peak RSS |
+| Book (host) | Curves | Valuations | Min s (median) | µs/valuation | Peak RSS |
 |---|---:|---:|---:|---:|---:|
-| twins 1,050 | 13 (12 keys) | 573,300 | 77.2 (78.4) | 135 | 219 MB |
-| twins 1,050 | 6 (5 keys) | 264,600 | 35.5 (36.1) | 134 | 180 MB |
-| twins 1,050 | 1 (base) | 44,100 | 5.95 (6.09) | 135 | 152 MB |
-| hetero 2,000 | 13 (3) | 1,092,000 | 156.8 (158.6) | 144 | 3.2 GB |
-| hetero 2,000 | 6 | 504,000 | 77.8 (79.0) | 154 | 1.6 GB |
-| hetero 2,000 | 1 | 84,000 | 13.2 (13.5) | 157 | 0.4 GB |
+| twins 1,050 (A) | 13 (12 keys) | 573,300 | 77.2 (78.4) | 135 | 219 MB |
+| twins 1,050 (A) | 6 (5 keys) | 264,600 | 35.5 (36.1) | 134 | 180 MB |
+| twins 1,050 (A) | 1 (base) | 44,100 | 5.95 (6.09) | 135 | 152 MB |
+| hetero 2,000 (B) (3) | 13 | 1,092,000 | 133.1 (139.3) | 122 | 3.2 GB |
+| hetero 2,000 (B) (3) | 6 | 504,000 | 59.0 (60.5) | 117 | 1.6 GB |
+| hetero 2,000 (B) (3) | 1 | 84,000 | 9.65 (9.67) | 115 | 0.4 GB |
 
-X-SKEL reported 61.8 s for the twins/13-curve run on its machine. Peak RSS is the shared
-`Market` caches (per close and curve, kept for the run).
+On host B the twins runs take 55.1 / 25.7 / 4.1 s (`rerun.sh`); X-SKEL reported 61.8 s for
+13 curves. Peak RSS is the shared `Market` caches (per close and curve, kept for the run).
 
 **Do 5 keys span 12?** The 5-key vector equals the 12-key vector aggregated onto the 5-key
 shapes (ratio 1.000/1.000/1.003 at 24/60/120 months; 0.79 at 240, beyond which the 12-key curve
@@ -86,20 +87,19 @@ One-sided 1 bp is accurate; a larger bump is harmless.
 
 ## 3. Reuse across curves and dates
 
-| 6 curves, one thread | per-curve items | `ValuationK`, no restart | `ValuationK`, restart |
+| 6 curves, one thread, host A | per-curve items | `ValuationK`, no restart | `ValuationK`, restart |
 |---|---:|---:|---:|
 | twins, library spec | 35.5 s | 45.7 s | 41.4 s |
 | twins, caches sized to the book (t = 760) (3) | 34.1 s | — | 37.0 s |
 | hetero 2,000, library spec (3 for no restart) | 77.8 s | 101.6 s | 112.1 s |
-| hetero 2,000, sized caches (3) | **60.6 s** | — | — |
 
-Why in-item loses: compiled items hold fixed C arrays for every cached Cell, sized by the spec
-(1,322 months, × 6 shocks) and zeroed at creation — 1.45 MB per `Valuation` item, 6.7 MB per
-`ValuationK` item, ~33 µs/MB — and the working set leaves L2: an in-item curve costs ~250 µs at
-t0 against ~210 µs for a whole separate item. On the heterogeneous book the `react_month` scan
-costs more than restart saves. Market-independent Cells are ~27% of a base projection, the
-ceiling for sharing across curves; across closes nothing is shareable (each close has its own
-curve and opening state). The opening hand-off (`Actual.collect`) is ~2.5% of a sweep.
+Sized caches on hetero (host B): 60.6 s vs 59.0 s library spec — no gain. Why in-item loses:
+compiled items hold fixed C arrays for every cached Cell, sized by the spec (1,322 months, × 6
+shocks) and zeroed at creation — 1.45 MB per `Valuation` item, 6.7 MB per `ValuationK` item —
+and an in-item curve costs ~250 µs at t0 against ~210 µs for a whole separate item (larger
+working set; sizing the caches narrows the gap from 1.17x to 1.09x). On hetero the `react_month` scan costs more than
+restart saves. Market-independent Cells (~27% of a projection) bound sharing across curves;
+across closes nothing is shareable. The opening hand-off (`Actual.collect`) is ~2.5% of a sweep.
 
 ## 4. Model-point compression (`analyze.py: compress`)
 
@@ -115,10 +115,10 @@ t0 expected cash flows by year, within architecture × GP × issued/not; errors 
 | 10,000 → 200 (50x) | 1 / 2 / 3 | 0.024 | 0.045 | 0.076 / 0.100 / 0.074 (≤ 0.033) |
 
 \* closes holding ≥ 10% of the peak book value (14 of 42; the book runs off fast). † cash flows per unit of size (best variant for the small book); the 10,000 rows use absolute cash flows.
-Clustering on t0 values, or without strata, is worse later (mass lapses at GP ends make
-trajectories timing-dependent). The compiled 1,000-point book matches the offline sum to 3.5e-15.
+Clustering on t0 values, or without strata, is worse later (mass lapses at GP ends). The
+compiled 1,000-point book matches the offline sum to 3.5e-15.
 
-## 5. Parallelism (3.14t, 5 keys, hetero 2,000)
+## 5. Parallelism (3.14t, 5 keys, hetero 2,000, host B; 3.13 one thread: 59.0 s)
 
 | Route | 1 worker | 2 | 4 | 4-worker scaling |
 |---|---:|---:|---:|---:|
@@ -130,19 +130,18 @@ Dense `Market.rate` costs ~3.5 MB per Market item (1.9 GB peak).
 
 ## 6. Recommended combination, projected to 10,000 policies × 50 dates × 6 curves
 
-42-close times scaled by policies and remaining months to 50 closes (×1.022):
+Host B; 42-close times scaled by policies and remaining months to 50 closes (×1.022):
 
 | Configuration | Seconds | vs baseline |
 |---|---:|---:|
-| A baseline: 12 keys, seriatim, 3.13, one thread | 801 | 1x |
-| B 5 keys | 397 | 2.0x |
-| C 5 keys, caches sized to the book | 310 | 2.6x |
-| D 5 keys, dense `Market.rate`, 3.14t, one thread | 233 | 3.4x |
-| E as D, 4 workers | 135 | 5.9x |
-| **F = C + 10x compression, one thread** (measured on 1,000 points, 3) | **32** | **25x** |
-| **G = E + 10x compression, 4 workers** (3) | **19** | **43x** |
+| A baseline: 12 keys, seriatim, 3.13, one thread | 680 | 1x |
+| B 5 keys | 301 | 2.3x |
+| C 5 keys, dense `Market.rate`, 3.14t, one thread | 233 | 2.9x |
+| D as C, 4 workers | 135 | 5.0x |
+| **E = B + 10x compression, one thread** (measured on the 1,000 points, 3) | **32** | **21x** |
+| **F = D + 10x compression, 4 workers** (3) | **19** | **37x** |
 
-Error budget of F/G: values ≤ 1.3% of the t0 book value (≤ 3.3% of the current value);
+Error budget of E/F: values ≤ 1.3% of the t0 book value (≤ 3.3% of the current value);
 5-key sensitivities ≤ 9% of the parallel sensitivity at the worst close (median ≤ 2.5%); plus
 the 5-key hedging residual (11% RMS of annual P&L, median). Everything else is exact.
 
@@ -164,7 +163,7 @@ the 11-scalar state after close `v` (the restart checkpoint); `react_month(v, cu
    slower than 1; dense `Market.rate`: 1.72x). Reproducer: `run_timing.py` on `b314k2` vs
    `b314k2d`, `--workers 1/4` (`results/scaling_probe_*`). Unblock: a concurrent hash store.
 2. **Dense caches are fixed arrays inside every item**, sized by declaration, zeroed at
-   creation (X-SKEL #8): 1.3x lost here. Unblock: per-item or lazily allocated caches.
+   creation (X-SKEL #8): 0–4% here, more for in-item shocks. Unblock: per-item or lazy caches.
 3. A Cell returning an item keyed by an argument (`market(j)`) is cached in a dict (worked
    around: one zero-argument Cell per shock).
 4. Caches over 65,536 entries silently go to the hash store (first `ValuationK` build 6x slower).
@@ -177,6 +176,7 @@ the 11-scalar state after close `v` (the restart checkpoint); `react_month(v, cu
 * Not run: truncated shocked horizon; tangent behavioural corrections (no Cell derivatives);
   historical curve moves; compression under SBA paths; `ValuationK` on workers; dense
   `Market.rate` with sized caches in one build; live/exported runtimes.
-* Uncertain: 77 s vs X-SKEL's 61.8 s (machine or generalised `Market`); compression errors
-  depend on the book and rest on 3 paths; three-repeat rows. The container restarted three
-  times; interrupted runs were repeated, not merged.
+* Uncertain: host A's CPU was not recorded; the twins baseline (77 s on A, 55 s on B) vs
+  X-SKEL's 61.8 s is not comparable across machines; compression errors depend on the book and
+  rest on 3 paths; three-repeat rows. The container restarted three times; interrupted runs
+  were repeated, not merged.
