@@ -357,3 +357,44 @@ def test_floor_unreachable_sells_free_units_and_reports_gap(name):
     liq, buf = _liquidity(inp, plan)
     assert plan.diagnostics['floor_gap'] == pytest.approx(inp.floor + buf - liq, rel=1e-9)
     assert plan.diagnostics['floor_gap'] > 3.0e6
+
+
+# ------------------------------------------------------------------ 4. neutrality
+
+@pytest.mark.parametrize('name', ['rule', 'lp'])
+def test_fx_hedge_three_currencies_permuted_reporting(name):
+    """Finding 8: three currencies, the reporting currency at index 1, the pool's forwards in
+    reverse template order.  Currency 0 is over-held (no liabilities in it), currency 2
+    under-held: the rule sells currency 0 forward and buys currency 2 forward -- each chosen by
+    its legs' value by currency, against the reporting currency -- and both strategies bring
+    every foreign exposure within the limit."""
+    C, rep = 3, 1
+    fx = np.array([1.1, 1.0, 0.9])
+    cand = pool(fx, C, 2, rep=rep)
+    fwd = [u for u in cand if u['kind'] == dec.KIND_FXFWD][::-1]
+    cand = [u for u in cand if u['kind'] != dec.KIND_FXFWD] + fwd
+    w = shares(C, rep)                      # currency 0 bonds pay back within the ladder year,
+    held = [unit('bond', c, fx, C, 2, issuer=f'GOV{c}', rating='GOV', tenor=12 if c == 0 else t)
+            for c in range(C) for t in (24, 120, 360)]           # so selling it forward fits
+    q = [3.0e5 * w[c] / fx[c] for c in range(C) for _ in range(3)]
+    inp = inputs(C=C, rep=rep, fx=fx, cand=cand, cash=np.array([0.0, 3.0e5, 0.0]), held=held,
+                 q=q, reporting=rep)
+    inp.liab_value_ccy = np.array([0.0, 0.85e6, 0.3e6])
+    md = mandate(turnover_max=1.0, fx_exposure_max=0.02)
+    plan = _decide(name, md, inp)
+    assert plan.status in ('rule', 'optimal')
+    hq, cq = dec.post_units(inp, plan)
+    cash = inp.cash + plan.cash_delta
+    base = float(inp.held.q @ inp.held.v + inp.cash @ inp.fx)
+    for f in (0, 2):
+        e = hq @ inp.held.vccy[:, f] + cq @ inp.cand.vccy[:, f] + cash[f] * inp.fx[f] \
+            - inp.liab_value_ccy[f]
+        assert abs(e) <= 0.02 * base * (1 + 1e-6), (f, e)
+    if name == 'rule':
+        sides = {}
+        for r in plan.buy_rows[inp.cand.kind[plan.buy_rows] == dec.KIND_FXFWD]:
+            v = inp.cand.vccy[r]
+            f = 0 if v[0] else 2
+            sides[f] = float(np.sign(v[f]))
+            assert np.sign(v[rep]) == -sides[f]           # against the reporting currency
+        assert sides == {0: -1.0, 2: 1.0}

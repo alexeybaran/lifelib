@@ -36,10 +36,10 @@ KIND_CASH, KIND_SWAP, KIND_XCCY, KIND_FXFWD = 0, 1, 2, 3
 class Codes:
     """Attribute names -> integer codes of a decision (the mandate's limits refer to codes).
     ``ratings`` / ``sectors``: ordered names (code = position); issuers are coded in the order
-    ``issuers`` then first seen; ``exempt_issuers``: names exempt from issuer limits."""
+    ``issuers`` then the other names sorted (the model sets them; nothing is assumed here)."""
     ratings: tuple = ('GOV', 'AAA', 'AA', 'A', 'BBB', 'BB', 'B', 'NR')
     sectors: tuple = ('GOV', 'CORP', 'FIN', 'SPV', 'DERIV')
-    issuers: tuple = ('UST', 'BUND')
+    issuers: tuple = ()               # fixed issuers first (the model's: universe.FIXED_ISSUERS)
 
     def code(self, kind, name, table=None):
         tab = getattr(self, kind) if table is None else table

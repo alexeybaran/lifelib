@@ -59,7 +59,7 @@ def pool_dvd():
 def settings():
     return dict(kr_cols=np.asarray(kr_cols), J=5, edges=np.asarray(R.param('ladder_edges')),
                 bond_cost=R.param('bond_cost'), swap_cost_bp_yr=R.param('swap_cost_bp_yr'),
-                fx_cost=R.param('fx_cost'))
+                fx_cost=R.param('fx_cost'), codes=Universe.codes)
 
 
 def held():
@@ -84,7 +84,7 @@ def held():
 
 
 def issuer_codes():
-    return dec.IssuerCodes(dec.Codes())
+    return dec.IssuerCodes(Universe.codes)
 
 
 def cands():

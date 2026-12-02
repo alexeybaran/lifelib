@@ -77,6 +77,8 @@ SPECS = {
                 label='rule, floor 90% of the liability value'),
     21: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('cash_floor_ratio', 0.90),)),
                 label='mandate, floor 90% of the liability value'),
+    22: RunSpec(horizon=T, strategy=StrategySpec('llsba', (('llsba_code', 'P'),)),
+                label="a framework's strategy kind (registered): the rule, LLSBA code P"),
     18: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('reproducibility', 'exact'),)),
                 label='mandate, exact reproducibility'),
     16: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('eligible', (('sector', ('SPV', 'DERIV')),)),)),
@@ -136,6 +138,7 @@ def specs():
 def _tag():
     h = hashlib.sha1()
     for f in (sorted((ROOT / 'model').glob('*.py')) + sorted((ROOT / 'almcore').rglob('*.py'))
+              + sorted((ROOT / 'frameworks').glob('*.py'))
               + [HERE / 'model_fixture.py']):
         h.update(f.read_bytes())
     return h.hexdigest()[:10]
@@ -145,9 +148,11 @@ def get():
     folder = almcore_path.ROOT / 'test36'
     stamp = folder / 'tag.txt'
     pkg = 'core_test_model'
+    from frameworks import bermuda_sba
     if not (stamp.exists() and stamp.read_text() == _tag() and (folder / pkg).exists()):
         export.export(folder, T, package=pkg, specs=specs(), views_=views_(),
                       templates=U.template_books(T, every=6), closes=range(-1, T, 6),
-                      supplier=dict(offer_months=(11, 23)), flow_candidates=True)
+                      supplier=dict(offer_months=(11, 23)), flow_candidates=True,
+                      strategies=bermuda_sba.STRATEGIES)
         stamp.write_text(_tag())
     return export.load(folder, pkg)

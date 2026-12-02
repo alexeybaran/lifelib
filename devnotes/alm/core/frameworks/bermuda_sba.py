@@ -11,6 +11,7 @@ in calendar time and in tenor between anchors; the 30y shift beyond 30y; the 1y 
 """
 import numpy as np
 
+from almcore.portfoliolib.strategy import RuleStrategy
 from almcore.scenariolib import shifted
 
 SBA_ANCHORS = (1.0, 10.0, 30.0)
@@ -57,3 +58,29 @@ def register(views, first_id, base_id, v, horizon):
     from model import views as V
     return V.shifted_views(views, first_id, base_id, v, horizon, shift, len(SBA_SCENARIOS),
                            compounding='annual')
+
+
+# ------------------------------------------------------------------ the inner strategy
+
+# BMA rules para 28(34): the predetermined strategy of an SBA projection sells (a) to meet a
+# cash shortfall and (b) where required to keep the allocation within its limits -- the core's
+# rule (``almcore.mandate.rules``: shortfall sales, rebalancing sales).  The LLSBA template's
+# sale-order codes name the core's sale modes: "1" a fixed priority, "P" pro rata.
+LLSBA_SALE_CODES = {'1': 'priority', 'P': 'pro_rata'}
+
+
+class LLSBAStrategy(RuleStrategy):
+    """Kind 'llsba': the core's rule, its sale mode given by the LLSBA code (parameter
+    ``llsba_code``, '1' or 'P')."""
+    kind = 'llsba'
+
+    def __init__(self, params=None):
+        params = dict(params or {})
+        code = params.pop('llsba_code', '1')
+        if code not in LLSBA_SALE_CODES:
+            raise ValueError(f'LLSBA sale code must be one of {tuple(LLSBA_SALE_CODES)}')
+        params['sale_mode'] = LLSBA_SALE_CODES[code]
+        super().__init__(params)
+
+
+STRATEGIES = {'llsba': LLSBAStrategy}     # build_model(strategies=STRATEGIES)

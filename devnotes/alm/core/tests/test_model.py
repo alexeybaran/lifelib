@@ -295,6 +295,26 @@ def test_cash_floor_ratio_changes_the_plan(m, base, high):
         assert float((inp.cash + a.cash_delta) @ inp.fx) < inp.floor
 
 
+def test_strategy_registered_by_a_framework(m):
+    """Finding 8: a framework registers its own strategy kind with the model
+    (``build_model(strategies=...)`` -> ``Strategy.registry``, the runs' ``pfs``) without
+    changing a module global.  Run 22 uses the Bermuda layer's kind 'llsba' (the core's rule,
+    sale mode from the LLSBA code 'P'): its plans are those of the pro-rata rule (run 12)."""
+    from almcore.portfoliolib import StrategySpec, strategy as pfs
+    from frameworks import bermuda_sba
+    assert 'llsba' in m.Strategy.registry.kinds and 'llsba' not in pfs.IMPLEMENTATIONS
+    R22, R12 = m.Path[0].Run[22], m.Path[0].Run[12]
+    assert isinstance(R22.strategy(), bermuda_sba.LLSBAStrategy)
+    assert R22.strategy().params['sale_mode'] == 'pro_rata'
+    for t in (11, 23):
+        a, b = R22.plan(t), R12.plan(t)
+        assert np.array_equal(a.sell_row, b.sell_row) and np.allclose(a.sell_units, b.sell_units)
+    with pytest.raises(ValueError):
+        pfs.make(StrategySpec('llsba'), m.Strategy.defaults)        # not a core kind
+    reg = pfs.Registry({'other': bermuda_sba.LLSBAStrategy})
+    assert set(reg.kinds) == set(pfs.IMPLEMENTATIONS) | {'other'}
+
+
 def test_strategy_interface_plans(m):
     """One interface: rule and mandate both return a TradePlan at decisions; the funding rule
     returns one in other months; per-unit sells and pro-rata funding are settings."""
@@ -379,9 +399,9 @@ def test_optimiser_selection_policy(m):
         assert np.array_equal(a.buy_rows, b.buy_rows)
         assert np.allclose(a.buy_units, b.buy_units, rtol=1e-8, atol=1e-6)
     s = m.Path[0].Run[1].strategy()
-    assert s.decisions().loop.decider.mode == 'warm'
-    assert m.Path[0].Run[18].strategy().decisions().loop.decider.mode == 'cold'
+    assert s.decisions(m.Universe.codes).loop.decider.mode == "warm"
+    assert m.Path[0].Run[18].strategy().decisions(m.Universe.codes).loop.decider.mode == "cold"
     from almcore.portfoliolib import StrategySpec, strategy as pfs
     for bad in (('use_optimiser', 'sometimes'), ('reproducibility', 'quick')):
         with pytest.raises(ValueError):
-            pfs.make(StrategySpec('mandate', (bad,)), m.Strategy.defaults).decisions()
+            pfs.make(StrategySpec("mandate", (bad,)), m.Strategy.defaults).decisions(m.Universe.codes)

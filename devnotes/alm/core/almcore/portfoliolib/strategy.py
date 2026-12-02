@@ -144,14 +144,33 @@ class NoTrades(Strategy):
 IMPLEMENTATIONS = {'rule': RuleStrategy, 'mandate': MandateStrategy, 'none': NoTrades}
 
 
-def make(spec, defaults=None):
-    """A strategy object from a ``StrategySpec`` and the model's default parameters."""
+class Registry:
+    """Strategy kinds by name: the core's (``IMPLEMENTATIONS``) plus those a framework
+    registers, {kind: class (params) -> Strategy}.  A model holds one (``Strategy.registry``)
+    and makes every run's strategy through it; nothing global is changed, so two models (or
+    two frameworks) can register different kinds side by side."""
+
+    def __init__(self, kinds=None):
+        self.kinds = dict(IMPLEMENTATIONS)
+        self.kinds.update(dict(kinds or {}))
+
+    def make(self, spec, defaults=None):
+        return make(spec, defaults, registry=self)
+
+    def __repr__(self):
+        return f'Registry({sorted(self.kinds)})'
+
+
+def make(spec, defaults=None, registry=None):
+    """A strategy object from a ``StrategySpec`` and the model's default parameters;
+    ``registry``: a ``Registry`` (or {kind: class}) of the kinds known, default the core's."""
     params = dict(defaults or {})
     params.update(dict(spec.params))
+    kinds = IMPLEMENTATIONS if registry is None else getattr(registry, 'kinds', registry)
     try:
-        cls = IMPLEMENTATIONS[spec.kind]
+        cls = kinds[spec.kind]
     except KeyError:
-        raise ValueError(f'unknown strategy {spec.kind!r} (known: {tuple(IMPLEMENTATIONS)})') from None
+        raise ValueError(f'unknown strategy {spec.kind!r} (known: {tuple(kinds)})') from None
     return cls(params)
 
 

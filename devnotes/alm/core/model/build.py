@@ -273,6 +273,7 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
                 templates=None, spot_days=None, input_dir=None, strategy=None, scen_params=None,
                 specs=None, supplier=None, flow_candidates=False, n_issuers=8,
                 compression=0.0, agg_runs=(0,), agg_months=None, views_=None, n_g2=None,
+                strategies=None,
                 stress_shock=None, closes=None, liabilities='product', annuity=None):
     """The core model.  ``horizon``: months of the model (T); the runs' specs (``specs``,
     default: ``default_specs``) choose their own opening node and horizon <= T.  Books and
@@ -354,12 +355,16 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
                                       else np.asarray(opening_weights, float)),
                      templates=templates if templates is not None else U.template_books(T, n_issuers=n_issuers),
                      csas=U.CSAS, par_rates=U.par_rates,
+                     codes=decmod.Codes(issuers=U.FIXED_ISSUERS),
                      flow_candidates=bool(flow_candidates), conv=U.conventions()).items():
         setattr(uni, k, v)
     uni.new_cells('template', _template)
 
     strat = model.new_space('Strategy')
     strat.defaults = dict(STRATEGY, **(strategy or {}))
+    # strategy kinds: the core's plus a framework's own (no module global is changed); the
+    # runs make their strategy through this object (Reference ``pfs`` of Run and Decision)
+    strat.registry = stratmod.Registry(strategies)
 
     sup = model.new_space('Supplier', formula=lambda s: None)
     for k, v in dict(Market=market, Scenarios=scen, assetlib=assetlib, np=np, horizon=T,
@@ -374,7 +379,7 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
     runs.new_cells('state', _runs_state)
 
     base = dict(Scenarios=scen, Market=market, Liabilities=liab, Universe=uni, Strategy=strat,
-                Supplier=sup, Runs=runs, assetlib=assetlib, pf=portfoliolib, pfs=stratmod,
+                Supplier=sup, Runs=runs, assetlib=assetlib, pf=portfoliolib, pfs=strat.registry,
                 dec=decmod, mh=helpers, np=np, horizon=T, n_nodes=n_nodes, C=len(U.CCYS),
                 REP=0, NS=U.CSAS.n, J=5, n_risk=N_RISK, kr_cols=KR_COLS)
     path = model.new_space('Path', formula=_path_key)

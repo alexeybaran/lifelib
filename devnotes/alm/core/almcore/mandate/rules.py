@@ -151,6 +151,13 @@ class _Margin:
         else:
             self.lin = float(h['q'] @ h['dvd'])
 
+    def copy(self):
+        out = _Margin.__new__(_Margin)
+        out.__dict__.update(self.__dict__)
+        if self.S:
+            out.m = self.m.copy()
+        return out
+
     def add(self, ix, idx, dq):
         if not len(idx):
             return
@@ -318,6 +325,39 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
     target = targets()
     if p.allow_derivatives:                      # reserve the stressed VM of a swap overlay
         target[rep] += p.vm_stress_bp * float(np.abs(D.L_kr - B.kr).sum()) / KR_SCALE / fx[rep]
+    live = np.asarray(cands.ev.live, bool)[c['row']]
+    lim = p.fx_exposure_max * base
+    fwd = np.nonzero((c['kind'] == 3) & live)[0]
+
+    def ladder_cap(i):
+        """Most units of i that keep cash + receipts >= the ladder need in every bucket."""
+        room = (np.repeat(B.cash, nb) + B.lad - need.ravel())
+        li = c['lad'][i]
+        neg = li < -1e-15
+        return float(np.min(np.maximum(room[neg], 0.0) / -li[neg])) if neg.any() else np.inf
+
+    def hedges():
+        """[(forward, units)] for each foreign currency whose exposure exceeds its limit."""
+        out = []
+        for f in range(C):
+            if f == rep or not len(fwd):
+                continue
+            e = B.vccy[f] + B.cash[f] * fx[f] - D.ccys['liab_v'][f]
+            i = _forward(c, fwd, f, rep, -np.sign(e)) if abs(e) > lim else None
+            if i is not None:
+                out.append((i, min((abs(e) - 0.5 * lim) / max(abs(c['vccy'][i, f]), 1e-12),
+                                   ladder_cap(i))))
+        return out
+    # reserve the margin buffer and fees of the FX hedge (step 5) before buying
+    # and the cash its settlement takes from the ladder, by currency
+    tmp, fees = B.margin.copy(), 0.0
+    for i, u in hedges():
+        tmp.add(c, np.array([i]), np.array([u]))
+        fees += u * c['cost'][i]
+        target += u * np.maximum(-c['lad'][i].reshape(C, nb), 0.0).max(1)
+    extra = tmp.buffer() - B.margin.buffer() + fees
+    if extra > 0:
+        target[rep] += extra / fx[rep]
     budget = np.maximum(B.cash - target, 0.0)
     if p.fx_conversion and C > 1:
         lv = D.ccys['liab_v']
@@ -329,7 +369,6 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                     B.convert(o, a_, amt)
                     budget[o] -= amt
                     budget[a_] += amt * fx[o] / fx[a_] * (1 - p.fx_cost)
-    live = np.asarray(cands.ev.live, bool)[c['row']]
     bonds = np.nonzero((c['kind'] == 0) & live)[0]
     spread = np.where(np.abs(c['v']) > 0, c['carry'] / np.maximum(np.abs(c['v']), 1e-12), 0.0)
     tenor = D.cands.book.u_tenor[c['row']]
@@ -341,13 +380,6 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
             k = int(c[attr][i])
             out = min(out, _cap(lims, attr, k, base) - B.inv[attr].get(k, 0.0))
         return max(out, 0.0)
-
-    def ladder_cap(i):
-        """Most units of i that keep cash + receipts >= the ladder need in every bucket."""
-        room = (np.repeat(B.cash, nb) + B.lad - need.ravel())
-        li = c['lad'][i]
-        neg = li < -1e-15
-        return float(np.min(np.maximum(room[neg], 0.0) / -li[neg])) if neg.any() else np.inf
 
     def size(i, u):
         price = c['price'][i]
@@ -390,20 +422,8 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
         """Cash above the floor (and the ladder) for the margin buffer, reporting."""
         return max(B.cash[rep] - targets(vm=False)[rep], 0.0) * fx[rep]
     # ------------------------------------------------------------------ 5. FX hedge, swaps
-    lim = p.fx_exposure_max * base
-    fwd = np.nonzero((c['kind'] == 3) & live)[0]
-    for f in range(C):
-        if f == rep or not len(fwd):
-            continue
-        e = B.vccy[f] + B.cash[f] * fx[f] - D.ccys['liab_v'][f]
-        if abs(e) <= lim:
-            continue
-        i = _forward(c, fwd, f, rep, -np.sign(e))
-        if i is None:
-            continue
-        per = abs(c['vccy'][i, f])
-        u = min((abs(e) - 0.5 * lim) / max(per, 1e-12), ladder_cap(i),
-                B.margin.cap(c, i, room(), c['cost'][i]))
+    for i, u in hedges():
+        u = min(u, B.margin.cap(c, i, room(), c['cost'][i]))
         if u > 1e-9:
             B.buy(i, u)
     if p.allow_derivatives:
