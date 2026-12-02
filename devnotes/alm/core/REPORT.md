@@ -64,8 +64,9 @@ model, see below); the funding solve itself (FW-1).
 
 One core (`taskset -c 0`) unless workers are stated; min / median over the repeats shown; raw
 JSON lines in `~/alm_build/core1/final`, reproduced by `bench/measure_all.sh` (headlines by
-`rerun.sh`). **W1**: 600 months, opening book of 5,000 units (2,500 issuers' bonds, IRS, FX
-forwards, USD and EUR), a pool of 1,006 candidates at each of 49 annual decisions; live
+`rerun.sh`). **W1**: 600 months, opening book of 5,000 units (government and AA-BBB
+corporate bonds of 60 issuers per rating, FRNs, asset swaps, EUR bonds hedged by FX forwards, USD and
+EUR swaps; remaining terms 1-30 years), a pool of 1,006 candidates at each of 49 annual decisions; live
 instruments 4,248-5,203 (median 4,667), 8,800 created, 13,800 in all; rule strategy (below,
 question 1); liabilities 1,000 MYGA policies valued at 50 annual closes with five key rates.
 
