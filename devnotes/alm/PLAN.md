@@ -292,3 +292,25 @@ are modular so that such builds are assembled from them. Recorded in `ARCHITECTU
 reports its interfaces in framework-neutral terms; a later research note (R2) sets out what
 VM-22 and Solvency II would need from that interface, as a test of its neutrality, before any
 second framework is built.
+
+## 12. Milestone "Core v1" (started 2026-12-02)
+
+All experiments of waves 1-4 are reviewed and merged; the reviewed modelx changes (release of
+a child item, parent reference, nested collect) are merged into the modelx working branch.
+The next milestone turns the integrated prototype (`experiments/x-int`) into a coherent core
+that implements every decision in `decisions/D-M0-wave1.md` and can carry a regulatory layer.
+
+Staging location: `devnotes/alm/core/` (`almcore/` packages, `model/`, `tests/`,
+`INTERFACES.md`). It moves to its final place when the proposal to fumitoh is agreed.
+
+| Work package | Content | Where |
+|---|---|---|
+| **CORE-1** | A projection is a parameterised Space started from any node with the opening portfolio and the strategy passed in; runs aggregate across scenarios through collect; names on books resolved when a book is attached to a scenario set; margin buffer from named combined stresses; spread grading as the default forward view; `Market[s, v, shock]`; both valuation modes (everything monthly, or selective); haircuts on receipts and sale proceeds and eligibility / limit hooks as generic mechanisms; cohort merging; the decision as a child Space with cached pool, value and risk, released after use; liability compression as an option; strategy returns a trade plan through one interface (rule and optimiser behind it); compiled; W1 at full size | separate session |
+| **ABS-2** | Loan library: a generic amortisation engine taking prepayment and default rates as inputs, the standard behavioural formulas kept in the library with coefficients passed in, user-supplied rates as the alternative; waterfall, triggers, state hand-off and valuation in Cells; tranches as rows of `Assets`; shocks inside the kernel loop; no residual tranche | separate session |
+| **X-OPT3** | Optimisation-layer alternatives and the cost of an own layer, up to 10,000 candidates | separate session (running) |
+| **FW-1** (after CORE-1) | The Bermuda funding solve rebuilt as a framework layer on the core through the five framework-neutral calls, with child Spaces and release of finished trials | after CORE-1 |
+
+Exit gate: every decision in the decision record is implemented or explicitly deferred with a
+reason; identities, replay, oracle parity and live == exported == compiled hold; the five
+framework-neutral calls are offered by the core; W1 measured at full size with the time split;
+the orchestrator has re-run the tests and headline numbers.
