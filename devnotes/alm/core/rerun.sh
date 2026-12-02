@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
-# CORE-1: tests and headline numbers from built artifacts (10 min measured, 4-core machine).
+# CORE-1: tests and headline numbers from built artifacts (4-core machine; timed in REPORT).
 #
 # Builds (outside the repository, ~/alm_build/core1), made once (README "Build"):
 #   python build_ext.py                                   # kernels, 3.13 (~1 min)
 #   ~/.venv-alm-ft/bin/python build_ext.py ~/alm_build/core1/pkg314t   # kernels, 3.14t
-#   python bench/w1_build.py ~/alm_build/core1/w1exp      # W1 export (T = 600)
-#   python bench/w1_build.py ~/alm_build/core1/w1cmp compile          # W1 compiled (~17 min)
-#   python bench/parity.py build ~/alm_build/core1/parity             # parity model (~15 min)
-#   python bench/cohorts.py build ~/alm_build/core1/cohorts           # many small cohorts
+#   python bench/w1_build.py ~/alm_build/core1/w1cmp compile  # W1 export + compile (designed
+#                                                             # trace sample; compile_stats.json)
+#   python bench/parity.py build ~/alm_build/core1/parity     # T = 36 parity model, compiled
+#   python bench/cohorts.py build ~/alm_build/core1/cohorts   # many small cohorts
 #   python bench/parallel.py build ~/alm_build/core1/par 600 5000     # scenarios in parallel
-# usage: bash rerun.sh [--full]   (--full: W1 compiled 7 repeats and the cohorts table)
+#   python bench/parallel.py build ~/alm_build/core1/par240 240 2000  # memory: 4 vs 16 paths
+# usage: bash rerun.sh [--full]   (--full: W1 compiled 7 repeats, runs 2-4, the full-horizon
+#        W1 parity, the cohorts table)
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 B=~/alm_build/core1
@@ -41,7 +43,24 @@ for i in $(seq "$N"); do
   taskset -c 0 $PY bench/w1.py "$B/w1cmp" core_model_cy 0 2>/dev/null | grep '^{' >> "$OUT/w1_compiled.jsonl"
 done
 taskset -c 0 $PY bench/w1.py "$B/w1cmp" core_model_cy 1 2>/dev/null | grep '^{' >> "$OUT/w1_compiled_selective.jsonl"
+if [ "${1:-}" = "--full" ]; then
+  for r in 2 3 4; do      # LP; rule merged at decisions; LP + monthly reinvestment (merged > 12)
+    taskset -c 0 $PY bench/w1.py "$B/w1cmp" core_model_cy $r 2>/dev/null | grep '^{' >> "$OUT/w1_compiled_r$r.jsonl"
+  done
+fi
 $PY bench/summarize.py w1 "$OUT"/w1_compiled*.jsonl
+echo "== compile (designed trace sample): W1 and the T = 36 parity model"
+cat "$B/w1cmp/compile_stats.json" "$B/parity/compile_stats.json" 2>/dev/null | tr -d '\n '; echo
+if [ "${1:-}" = "--full" ]; then
+  echo "== W1 exported vs compiled, full horizon (600 months), runs 0-4; beyond a declared range"
+  $PY bench/w1_parity.py "$B/w1cmp" 2>/dev/null > "$OUT/w1_parity.json"
+  $PY -c "import json; t=open('$OUT/w1_parity.json').read(); d=json.loads(t[t.index('{'):]); print('worst rel', d['worst_rel'], 'not bit-equal', d['not_bit_equal'], 'beyond:', d['beyond_declared_range'])"
+fi
+echo "== memory per path (review finding 3): peak RSS collecting 4 vs 16 paths (T = 240, 2,000 units)"
+for n in 4 16; do
+  taskset -c 0 $PY bench/parallel.py run "$B/par240" core_model 1 $n 2>/dev/null | grep '^{' >> "$OUT/mem_paths.jsonl"
+done
+$PY -c "import json; [print(d['paths'], 'paths:', round(d['peak_rss_mb']), 'MB,', round(d['seconds'], 1), 's') for d in map(json.loads, open('$OUT/mem_paths.jsonl'))]"
 
 echo "== scenarios in parallel (exported, 3.14t, annuity liabilities): 1 / 4 workers, 4 paths"
 for w in 1 4; do

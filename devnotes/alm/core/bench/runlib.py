@@ -42,8 +42,9 @@ def instrument():
     _wrap(mf, 'build', 'marketlib.fixings')
     for n in ('apply', 'funding_sale', 'receipts_ccy', 'trade_cash', 'mtm_by_netting'):
         _wrap(pl, n, 'portfoliolib.' + n)
-    _wrap(md, 'lp_decide', 'mandate.lp_decide')
-    _wrap(md, 'rule_decide', 'mandate.rule_decide')
+    import almcore.portfoliolib.strategy as ps
+    _wrap(md.Decisions, 'decide', 'mandate.decide')        # every decision (LP or rule)
+    _wrap(ps.Strategy, 'reinvest', 'strategy.reinvest')    # monthly reinvestment plans
     _wrap(dec, 'unit_table', 'decision.unit_table')
 
 
