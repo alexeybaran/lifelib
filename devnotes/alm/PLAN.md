@@ -471,3 +471,16 @@ last:     G (documentation, proposal with the owner)
 4. End-to-end run size and target time (proposed: W1 size, 10% ABS, nine paths, four
    workers; no fixed budget, report the split).
 5. Whether the tabulated prepayment option (about 2e-7 error, further ~1.5x) is wanted.
+
+### 13.8 Owner's decisions on §13.7 (2026-12-02)
+
+1. **No capital at future points in the prototype** (simplicity). FW-2 is dropped from
+   milestone D; the regulatory layer is BEL by funding solve over the nine paths, plus
+   premium calibration. X-PROXY stays out.
+2. **Second framework: a small Solvency II example** (best estimate plus interest-rate
+   stress) in milestone F.
+3. Buffer policy between decisions: explanation requested; open.
+4. **End-to-end run agreed**: reference size, 10% of assets in ABS, nine paths, four
+   workers; no fixed budget, the split is reported.
+5. Tabulated prepayment option: explanation requested; open (orchestrator's recommendation:
+   leave it out — sharing between loans already removes most of what it would save).
