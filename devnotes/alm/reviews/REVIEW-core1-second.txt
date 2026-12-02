@@ -1,0 +1,224 @@
+CORE-1 second adversarial review (commit 28867b9; first review at 30e0f88), 2026-12-02.
+Code: /home/user/alm_build/review-core1-adv/devnotes/alm/core (paths below are relative to it).
+Environment: HOME=/home/user/alm_build/rev2home, kernels built with build_ext.py, exported T = 36
+test model (tests/model_fixture.py). No modelx-cython compile was run (see section 3).
+Reproduction scripts: /home/user/alm_build/rev2-scratch/*.py (common.py loads the exported model).
+
+Baseline: `pytest -q tests` (compiled kernels) 110 passed in 288 s; `ALMCORE_PURE=1 pytest
+tests/test_almcore.py tests/test_mandate.py` 41 passed, 1 skipped (the compiled-kernel check).
+
+======================================================================================
+(1) THE 13 EARLIER FINDINGS
+======================================================================================
+ #  verdict     evidence
+ 1  fixed       Decision.inputs() passes cash=R.cash_call(dm) (cells_decision.py inputs; cash_call =
+                cash_pre + vm_pre, cells_run.py:362), and plan(t) runs the funding rule after the
+                decision plan when liquidity_after_decision < cash_floor (cells_run.py:427-436).
+                The code path is the same for every kind (rule, mandate LP, use_optimiser
+                selections, 'none', between='reinvest'); test_margin_call_in_a_decision_month_
+                is_funded[5,20,21] passes. Not re-run on 30e0f88.
+ 2  fixed       opening_cash adds the collateral's cash (cells_run.py:135-140); id_opening and the
+                replay's open_abs check it; test_opening_net_value_is_stated passes.
+ 3  fixed       test_collect_releases_everything_per_path passes (live, 101 s). RSS figures not
+                re-measured.
+ 4  fixed       model/replay.py imports only numpy and recomputes receipts, trade cash, haircuts,
+    (weak       derivative MTM per netting set, VM, collateral, sweep and merges from the trade
+     spots)     log; it takes dq, leg values, liability payments, haircut rates and FX from the
+                model (stated in its docstring). Residual weakness: it compares only the closing
+                state, and test_replay_exact runs on path 0 only (no stress-path run with large
+                calls is replayed).
+ 5  fixed       sweep() runs after vm() (cells_run.py:551-574); test_foreign_currency_csa_swept_
+                after_margin passes. See new minor N7 on the stressed change of a foreign CSA.
+ 6  partly /    The single cash floor is fixed (cash_floor, cells_run.py:788). The other half --
+    regressed   "both strategies honour floor + POST-plan buffer" -- no longer holds under the
+                new default buffer_method='cashflow': see new major N1 (reproduced, plans leave
+                up to 44,920 less than floor + post-plan buffer and report floor_gap = 0).
+ 7  fixed       FlowBook E[row, node, month] as of the node (cells_supplier.py; flowbook.expected
+                raises when E is missing); window alignment checked independently (below).
+                Residual: monthly buffer needs E at every node (N8).
+ 8  fixed       No BMA/LLSBA/UST/BUND in almcore (grep); FIXED_ISSUERS and the UST/BUND
+                exemption are model/universe data (model/universe.py:28, build.py:74); strategy
+                Registry is per model. Cosmetic leftover: mandate/state.py CCY=('USD','EUR',...)
+                is used for sell-group labels (xmandate._group_label) and as a fallback currency
+                list.
+ 9  fixed, but  The listed items are gone, BUT a new vacuous assertion was added:
+    new one     tests/test_model.py:294 `assert ... > 0 if hasattr(B, 'liab_payment') else True`.
+                hasattr(Path[0].Run[27], 'liab_payment') is False (repro_hasattr.py prints
+                False): the assertion is always `assert True`.
+10  fixed       FromRun / view-id checks (test_fromrun_node_and_view_ids_checked passes);
+                funding_sale nets the sweep cost on foreign proceeds (portfoliolib/__init__.py
+                funding_sale, `lq - pvc * fx_cost`); months_held/born consistent.
+11  partly      As the authors say (dm, r, plan.cost sign left; v/c renamed).
+12  fixed as    RunSpec.decisions_before / last_decision / is_decision closed forms checked by
+    claimed     hand for v0 = 0 and v0 = 12, annual and 6-monthly (spec.py:96-117): correct.
+                Thread-safety of books.prepare and the sched cache version not exercised beyond
+                the tests.
+13  cannot tell Platform gaps not re-run (the reproducers need builds I did not run).
+
+Independent checks that came out clean (not findings):
+* Buffer window alignment (repro_window.py, dbg_window.py): on path 0 the model's expected asset
+  receipts of the window after close t equal the realised receipts of months t+1..t+12 of the
+  units held (cash legs only) to <= 8.4 in ~2.4e4 at t = 5 and <= 0.6 later (floating coupons
+  projected vs fixed); the liability part equals the actual liability payments of t+1..t+12 to
+  1.5e-11. Neither end is off by one. Within 12 months of the horizon the window keeps asset
+  receipts and the product model's expected payments after the horizon (consistent; the run
+  never pays them -- conservative).
+* No look-ahead in the window: expectations from ctx(t) (node t+1), fixings only <= the date,
+  liabilities at floor_close(t) <= t, FlowBook E at node t+1; test_buffer_no_lookahead is real.
+* Bracket arithmetic (portfoliolib/buffers.py): single floor, derivative gains count 0,
+  net/gross, derivative legs removed from receipts via deriv_view (same packages, same ratios).
+* exact vs fast (repro_exact_fast.py): runs 1 and 18 on paths 0, 9003, 9004 give the same buy
+  rows, buys to 2e-8, sells to 4e-9, identical FX, cash at 35 to 1e-9.
+* LP constraints really bind (repro_binding.py): at decisions 11/23 of runs 1 and 30 the issuer
+  (3%), rating (BBB 25%) and turnover rows are in sol.binding and the post-trade book is at
+  exactly 3% / 25%.
+* Policy B as coded: cash is ordinary between decisions (funding_need = floor - liquidity after
+  the call); no double counting between the floor (mincash row: cash - buf >= floor) and the
+  buffer (vm.fixed: buf >= buffer).
+
+======================================================================================
+(2) NEW FINDINGS (ordered by severity)
+======================================================================================
+
+N1. MAJOR (CONFIRMED). Under the default buffer_method='cashflow' the decision no longer holds
+    the buffer of the POST-trade book; derivative purchases are unconstrained by any stress.
+    Where: model/cells_decision.py stresses() returns () unless buffer_method == 'stress', so
+    DecisionInputs carries no stress columns and buffer=R.buffer(dm) = buffer_on(dm, after=False)
+    (positions held BEFORE the decision). Then: the LP gets only `vm.fixed: buf >= D.buffer`
+    (mandate/xmandate.py r_cash_floor, `elif D.floor is not None`); the rule's _Margin.buffer()
+    returns the fixed number and _Margin.cap() for derivatives returns (room - D.buffer)/fee,
+    i.e. FX hedges and swap overlays are sized by fees only (mandate/rules.py:172-187);
+    portfoliolib/decision.stressed_buffer returns inp.buffer, so _finish's `buffer_after` and
+    `floor_gap` are computed with the pre-trade number and cannot detect it. At 30e0f88 the
+    default was buffer_method='stress' (git show 30e0f88:.../build.py line 55), which put the
+    per-stress rows on V.post; the change of default silently removed that.
+    Evidence (repro_prepost.py, exported T = 36):
+      s=9003 r=30 t=23 lp: 19 buys (10 with derivative legs); worst stressed change pre -45,478,
+        post -84,853; buffer used 140,079, buffer of the post-trade book 184,998;
+        floor 25,163; liquidity after 165,241 -> 44,920 short of floor + post buffer;
+        plan.diagnostics floor_gap = 0.0.
+      s=9003 r=1 t=23: short 8,938; s=0 r=30 t=23: short 18,672 (worst stress -30,854 -> -67,866).
+    Consequence: the decision buys derivatives whose instantaneous stressed loss (here up to
+    ~39k, ~20% of the bracket) is not reserved, and reports no gap. With between='fund' nothing
+    restores it before the next decision; with between='reinvest' the next month's target picks
+    it up but only by not reinvesting. REPORT's "both strategies honour floor + post-plan buffer,
+    gap reported" (finding 6 row) is false for the default. The cash-flow part has the same
+    pre/post issue (r=29 t=23: 103,513 used vs 120,535 for the post-trade book, because sales
+    reduce the window's receipts).
+    Fix direction: in 'cashflow' mode pass the stress columns (pool_dvd/held dvd) and the
+    window cash flows per unit (the ladder already in the unit tables) so the bracket is a
+    function of post-trade units in both strategies, or at least recompute and report the gap
+    with buffer_after(t).
+
+N2. MAJOR (CONFIRMED). Monthly reinvestment puts each SAA bucket into one fixed issuer and
+    bypasses every mandate limit and the turnover cap; a single corporate issuer reaches 46% of
+    assets.
+    Where: model/cells_run.py reinvest_pool / reinvest (479-524); portfoliolib/saa.py
+    representatives() and reinvest_plan(mode='representative') pick the median-tenor eligible
+    row of each bucket -- deterministic, so the same issuer every month; skipped buckets are
+    renormalised into the offered ones; no limit, turnover or key-rate check (REPORT: "limits
+    are enforced at decisions only").
+    Evidence (repro_reinvest.py, path 0):
+      run 29 (rule + reinvest): month 12 reinvests 874,325 (asset base 615,295 => 142% of the
+        positions in one month; mandate turnover_max = 25%) into 3 rows: UST, UST, A003; 27.5%
+        of the SAA weight was in buckets the pool does not offer and was redistributed.
+        After month 22 issuer A003 = 46.5% of assets (mandate issuer limit 3%); still 8.4%
+        after month 34.
+      run 30 (LP + reinvest): A003 = 19.7% of assets after month 22; the LP at 23 then hits its
+        turnover row selling it back down (binding 'turnover' in sol.binding).
+    Consequence: between decisions the portfolio carries concentrations 6-15x the mandate's
+    limits (credit risk the decision rule forbids), and the next decision spends its turnover
+    budget and bond_cost undoing them (buy at reinvestment cost, sell at decision cost). The
+    REPORT reports the drift (~0.22) but not the issuer concentration or the turnover breach.
+    Spreading over pro_rata rows or several representatives, and capping each bucket by
+    issuer headroom, would avoid it; at minimum report it.
+    (Contributing observation, not a separate finding: the default rule at decision 11 of run 0
+    sells 360k by rebalancing, buys nothing and ends with 883,501 cash against 615,295 of
+    positions and 1.10e6 of liabilities; at 23 it holds 1.03e6 cash against 209,508 of
+    positions (dbg_rule11.py). The operating-cash floor, 2% of the shrinking positions, falls
+    to 4,190. That idle cash is what reinvestment then dumps into one issuer.)
+
+N3. MAJOR (performance; CONFIRMED). The LP's ported buy_names constraint is built dense:
+    O(n_cand^2) non-zeros. This explains run 2's 10.7 s -> 52 s; it is a formulation defect, not
+    an inherent cost.
+    Where: almcore/mandate/xmandate.py r_names (~line 384): `A.absinv * V.buy -
+    tot.expand(D.cand, key='ccy', weight=1/buy_names) <= 0` with tot a scalar sum over all
+    candidates; Expr.expand of a SCALAR (expr.py:768-798, `s = zeros`) copies the whole sum into
+    every one of the n_cand rows.
+    Evidence (repro_names_dense.py, synthetic decisions from tests/test_mandate.py):
+      n_cand=156   buy_names 1: nnz 772      | 50: nnz 25,108    (one 'names' row per candidate)
+      n_cand=588   buy_names 1: nnz 2,716    | 50: nnz 348,460   solve 0.005 s -> 0.081 s
+      n_cand=1452  buy_names 1: nnz 6,604    | 50: nnz 2,114,908 solve 0.007 s -> 0.442 s
+    W1 offers 1,006 candidates at each of 49 decisions with buy_names = 200 -> ~1e6 non-zeros a
+    decision. One auxiliary variable T = total purchases (one equality row) makes the rows
+    absinv_i*buy_i - T/k <= 0 two non-zeros each (n + n_cand non-zeros). Also 'names' has no
+    entry in Params.relax, so it is the cheapest row to relax (weight 1 against 100 for limits)
+    if the relaxation path is ever taken.
+
+N4. MINOR (CONFIRMED). New vacuous test assertion: tests/test_model.py:294 (see finding 9 row).
+    The intended check (a liability outflow happened in the month the buffer covered) is never
+    made.
+
+N5. MINOR (argued). The operating-cash base is not assets(v) between decisions: cash_floor(t)
+    uses asset_base(t) = the positions' value after the LATEST decision (cells_run.py:778-794),
+    held for up to 11 months, and includes the derivatives' MTM (pv, not pvc). The rolling
+    reinvestment target (cash_target = cash_floor + bracket) therefore mixes a stale base with a
+    fresh bracket. Documented as a choice in REPORT, but the spec (c) says assets(v). With a
+    negative swap MTM the base can go to 0 (run 33: floor 0).
+
+N6. MINOR (CONFIRMED by reading the tests). Several new tests restate the code instead of
+    checking it: test_buffer_ignores_derivative_settlements rebuilds the liability window with
+    the same expression as buffer_cf; test_monthly_reinvestment_in_the_saa checks the bucket
+    proportions after the same renormalisation the code applies; test_optimiser_selection_policy
+    compares buys only (I checked sells/FX separately: equal). None of the default-mode buffer
+    tests looks at the post-trade book (which is how N1 escaped).
+
+N7. MINOR (SUSPECTED, argued). Stressed change for a CSA in a foreign currency (CPTY3, EUR):
+    stress_dmtm (cells_run.py:647-659) takes MTM_rep,stressed - MTM_rep,base, which includes the
+    FX translation of the existing MTM, MTM_EUR x (fx_s - fx). The cash call is in EUR,
+    dMTM_EUR, costing dMTM_EUR x fx_s; the swept cash does not hold the EUR collateral, so the
+    translation term is not a cash flow. With the named stresses moving EUR by 8%, the
+    buffer misstates a EUR CSA's call by 8% of that set's MTM. Small in the test universe.
+
+N8. MINOR (argued). Monthly reinvestment + supplied FlowBook rows + a supplier built with sparse
+    as-of nodes (W1 uses yearly ones) raises: target_buffer -> buffer_cf -> expected_ladder ->
+    flowbook.expected(b, node) raises ValueError when E is missing at a non-decision node
+    (flowbook.py:252-262). It fails loudly (not silently), and compile.trace_specs avoids it on
+    purpose (comment at the 'plain' position), but nothing in RunSpec or attach checks the
+    combination up front.
+
+N9. MINOR (argued). Reinvested foreign-currency packages (the hedged EUR bonds) are paid from
+    EUR cash that goes negative before the month-end sweep; the sweep's FX cost is not in the
+    amount sized (reinvest_plan nets only bond_cost), so cash lands slightly below target (the
+    test allows rel 1e-4). With the setting sweep=False the EUR balance stays negative and is
+    reported as a shortfall while the reporting liquidity says the floor is met.
+
+======================================================================================
+(3) REPORT CLAIMS NOT REPRODUCED / NOT CHECKED
+======================================================================================
+* "Each fix has a test that fails on 30e0f88": not checked (no 30e0f88 worktree built). I
+  checked instead that each fix is in the general code path, not test-specific.
+* All compiled-model claims (not run, per instructions): W1 timings (runs 0-4 incl. LP 52.3 s,
+  LP time -40% with reinvestment, buffer ladders ~5 s), compile/trace times and RSS, "no
+  undeclared ranges", full-horizon W1 exported-vs-compiled bit-equality, T = 36 compiled parity,
+  the IndexError above the declared range. Whether an index inside a declared range but outside
+  the traced sample computes correctly in the compiled model: UNVERIFIED (needs a compile).
+* W1 buffer statistics (median 2.0%, mean 5.4%, positive at 9 of 49 decisions) and cash after
+  decisions 1.7% -> 2.0%: not checked (W1 not run).
+* Memory per path (794 vs 802 MB) and the parallel 2.90x: not re-measured (the live release
+  test passes).
+* "Identities hold to 3e-11 (cash) and 2e-9 (value) in every W1 run": T = 36 only (tests pass).
+* The cause attributed to run 2's slowdown ("the ported buy_names binding") is right in
+  substance, but it is the dense formulation (N3), not the constraint as such.
+
+======================================================================================
+(4) NOT LOOKED AT
+======================================================================================
+* mandate/ modelling layer internals beyond r_names and r_cash_floor: lp.py, session.py warm
+  start/basis carry-over correctness, repair.py lot rounding (lots off by default), pricing.py
+  column-pricing optimality.
+* frameworks/bermuda_sba.py content; bench/ scripts; rerun.sh.
+* Liability product adapter beyond expected_flows / payment timing; compression.
+* Free-threaded 3.14t runs; thread-safety beyond the existing test.
+* Haircut rules in combination with reinvestment cohorts (months_held of reinvested cohorts was
+  read, not exercised).
