@@ -435,4 +435,5 @@ arguments, are the work needed before any regulatory layer is rebuilt on the cor
 |---|---|
 | Market key order and names | The DV01 example was only a vehicle for developing `collect`; it need not be followed. The architecture's convention applies (`Market[s, v, shock]`, names of `ARCHITECTURE.md` §2.1). |
 | When instruments are valued | Both modes are supported: value everything every month, or selective valuation (derivative legs monthly for margin, cash instruments only in months with sales and at decision and report dates). |
-| Margin buffer sizing; labels on books | Explained to the owner with a recommendation; pending. |
+| Margin buffer sizing | **Revaluation under combined stresses is the default** (owner, 2026-12-02): a few named stress scenarios moving rates, FX and spreads together are inputs of the mandate; the derivatives are revalued under each and the worst change in value sets the buffer. The linear estimate times a multiplier stays as a setting. |
+| Curve and other labels on prepared books | **Books store names, resolved when the book is attached to a scenario set** (owner, 2026-12-02): each name (curve role, currency, index, spread bucket, netting set) is looked up once and turned into the integer the kernels use; a missing name raises. New cohorts are checked when created. |
