@@ -265,13 +265,22 @@ purchases `FLOW_BASE + t + 1`, merged cohorts `MERGE_BASE + t + 1`.
 
 Policies (Cells, replaceable): `buffer(t)` / `buffer_after(t)` (named stresses revalued,
 default; `buffer_method='linear'` × `buffer_mult`; `buffer_mode` 'net' default or 'gross'),
-`held_buffer(t)`, `cash_floor(t)` (**the one cash floor**: `max(min_cash, cash_floor_ratio ×`
+`held_buffer(t)` (the buffer sized at the latest decision), `cash_floor(t)` (**the one cash floor**: `max(min_cash, cash_floor_ratio ×`
 liability value at the latest close)`, the decision's `DecisionInputs.floor`, the level the
-funding rule restores after a decision and keeps in other months), `funding_need(t)` (liability
-flows must leave the held buffer intact; a margin call may draw on it; never below the cash
-floor), `floor(t)` (cash floor + buffer), `merge_ids(t)`, `haircut_rates(d, t, on)`,
+funding rule restores after a decision and keeps in other months), `funding_need(t)` (per `buffer_use`,
+below), `merge_ids(t)`, `haircut_rates(d, t, on)`,
 `valued(t)`. Identities: `id_opening`, `id_cash` (bookkeeping recomposition), `id_units`,
 `id_value`; the independent check is `model/replay.py` (it recomputes margin and collateral).
+
+**Buffer between decisions** (owner, 2026-12-02; strategy parameter `buffer_use`): `'cash'`
+(default, option B) -- the buffer sized at a decision is ordinary cash afterwards, usable for
+margin calls and liability payments alike; between decisions there is one liquidity measure
+and one floor, and the funding rule sells only when liquidity after the month's flows and
+margin call is below the cash floor; the buffer is **rebuilt at the next decision** (the
+strategy leaves liquidity >= floor + the post-trade buffer, as far as free units allow; the
+gap is reported in `plan.diagnostics['floor_gap']`). `'margin'` -- the buffer is reserved for
+margin calls (liability flows must leave it intact; the funding rule restores it in any
+month). No buffer: `buffer_method='none'`.
 
 Month t, in order: accrual; receipts (less haircuts); the liability payment; the margin call
 on the held positions (`vm_pre`, `cash_call`: what the decision sees); trades — a decision's

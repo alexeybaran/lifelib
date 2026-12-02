@@ -56,10 +56,14 @@ SPECS = {
     3: RunSpec(horizon=T, decision_every=6, merge=MergePolicy(at_decisions=True), label='merge'),
     4: RunSpec(horizon=T, decision_every=6, label='no merge, decisions every 6 months'),
     5: RunSpec(horizon=T, strategy=StrategySpec('none', NO_BUF), label='hold, no buffer'),
-    6: RunSpec(horizon=T, strategy=StrategySpec('none'), label='hold, stress buffer (net)'),
-    7: RunSpec(horizon=T, strategy=StrategySpec('none', (('buffer_mode', 'gross'),)), label='hold, gross'),
-    8: RunSpec(horizon=T, strategy=StrategySpec('none', (('buffer_method', 'linear'),
-                                                          ('buffer_mult', 1.5))), label='hold, linear x1.5'),
+    # 6-8: the buffer reserved for margin calls between decisions (setting buffer_use='margin')
+    6: RunSpec(horizon=T, strategy=StrategySpec('none', (('buffer_use', 'margin'),)),
+               label='hold, stress buffer (net), reserved'),
+    7: RunSpec(horizon=T, strategy=StrategySpec('none', (('buffer_mode', 'gross'), ('buffer_use', 'margin'))),
+               label='hold, gross, reserved'),
+    8: RunSpec(horizon=T, strategy=StrategySpec('none', (('buffer_method', 'linear'), ('buffer_mult', 1.5),
+                                                          ('buffer_use', 'margin'))),
+               label='hold, linear x1.5, reserved'),
     9: RunSpec(horizon=T, strategy=StrategySpec('rule', (('eligible', (('rating', ('GOV', 'AA', 'A')),)),)),
                label='rule, no BBB'),
     10: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('eligible', (('rating', ('GOV', 'AA', 'A')),)),)),
@@ -94,6 +98,8 @@ SPECS = {
 STRESS_UP_ID = 9002
 STRESS_DEC_ID = 9003          # the down stress seen at the close of decision month 23
 STRESS_DEC_MONTH = 24
+STRESS_MID_ID = 9004          # the down stress between the decisions of 11 and 23
+STRESS_MID_MONTH = 16
 
 
 SBA_FIRST = 2000
@@ -106,7 +112,8 @@ def views_():
     import functools
     from frameworks import bermuda_sba
     v = {STRESS_UP_ID: functools.partial(_stressed_up),
-         STRESS_DEC_ID: functools.partial(_stressed_at_decision)}
+         STRESS_DEC_ID: functools.partial(_stressed_at_decision),
+         STRESS_MID_ID: functools.partial(_stressed_mid)}
     bermuda_sba.register(v, SBA_FIRST, 0, 0, T)
     return v
 
@@ -114,6 +121,11 @@ def views_():
 def _stressed_at_decision(sc):
     from almcore.scenariolib import derived
     return derived.stressed(sc.det_set(), U.STRESS_PATH, STRESS_DEC_MONTH), 0
+
+
+def _stressed_mid(sc):
+    from almcore.scenariolib import derived
+    return derived.stressed(sc.det_set(), U.STRESS_PATH, STRESS_MID_MONTH), 0
 
 
 def _stressed_up(sc):
@@ -139,6 +151,11 @@ def specs():
         out[r] = RunSpec(horizon=T, opening=hp, strategy=SPECS[r].strategy, label=SPECS[r].label)
     # the hedged position under the rule and the mandate without a margin buffer: a margin
     # call in a decision month must be funded (review finding 1)
+    # buffer use between decisions (owner: option B 'cash' the default; 'margin' reserved)
+    out[27] = RunSpec(horizon=T, opening=hp, strategy=StrategySpec('rule', (('buffer_use', 'cash'),)),
+                      label='hedged, rule, stress buffer used as cash (B)')
+    out[28] = RunSpec(horizon=T, opening=hp, strategy=StrategySpec('rule', (('buffer_use', 'margin'),)),
+                      label='hedged, rule, stress buffer reserved for margin')
     out[20] = RunSpec(horizon=T, opening=hp, strategy=StrategySpec('rule', NO_BUF),
                       label='hedged, rule, no buffer')
     out[21] = RunSpec(horizon=T, opening=hp, strategy=StrategySpec('mandate', NO_BUF),

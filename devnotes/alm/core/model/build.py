@@ -55,7 +55,7 @@ STRATEGY = dict(
     min_cash=0.0, cash_floor_ratio=0.01, bond_cost=0.001, fx_cost=0.0003, swap_cost_bp_yr=0.2,
     sale_mode='priority', sweep=True,
     buffer_method='stress', buffer_mode='net', buffer_mult=1.0, stress_bp=150.0,
-    buffer_at_open=True,
+    buffer_at_open=True, buffer_use='cash',
     stresses=('stress_up', 'stress_down'),
     eligible=(), ladder_edges=(12,),
     # the mandate (rule and LP read the same parameters)

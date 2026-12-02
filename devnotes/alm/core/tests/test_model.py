@@ -276,6 +276,48 @@ def test_one_cash_floor_every_month(m, r):
             assert R.Decision[t].inputs().floor == fl
 
 
+def test_buffer_used_as_cash_between_decisions(m):
+    """Owner (2026-12-02), buffer option B (default ``buffer_use='cash'``): the stress buffer
+    sized at a decision is ordinary cash until the next decision rebuilds it -- one liquidity
+    measure, one floor.  Hedged position, rule, stress buffer: run 27 (B) against run 28 (the
+    buffer reserved for margin calls, setting ``'margin'``)."""
+    f0 = m.Path[0].fxv
+    B, Rv = m.Path[0].Run[27], m.Path[0].Run[28]
+    sold = lambda R, t: float(np.sum(R.plan(t).sell_units)) > 0
+    # (a) a liability outflow the buffer covers causes no sale under B; the reserved setting
+    # sells to keep the buffer intact
+    months = [t for t in range(B.v0(), B.last() + 1) if not B.is_decision(t)
+              and sold(Rv, t) and not sold(B, t)]
+    assert months, 'no month where the reserved buffer forced a sale'
+    for t in months:
+        assert B.liquidity_pre(t) >= B.cash_floor(t)
+        assert float(B.liab_payment(t) @ f0(t)) > 0 if hasattr(B, 'liab_payment') else True
+    # (b) on the stress path the jump's margin call is met from the buffer cash (no sale);
+    # a later call in the same period, the buffer spent, forces a sale
+    S = m.Path[9001].Run[27]
+    tj = _stress_month(m, 9001)
+    assert float(S.call_pre(tj).sum()) < 0 and not sold(S, tj)
+    later = [u for u in range(tj + 1, S.last() + 1) if not S.is_decision(u)
+             and float(S.call_pre(u).sum()) < 0 and sold(S, u)]
+    assert later and all(S.liquidity_pre(u) < S.cash_floor(u) for u in later)
+    # (c) the next decision rebuilds it, as far as the free units allow: a jump between the
+    # decisions of 11 and 23 spends the buffer; the decision of 23 sells to restore floor +
+    # buffer, and reports the gap when every free unit is sold (this toy book cannot cover
+    # the stressed swap's buffer)
+    M = m.Path[F.STRESS_MID_ID].Run[27]
+    fm = m.Path[F.STRESS_MID_ID].fxv
+    t = 23
+    need = M.cash_floor(t) + M.buffer_after(t)
+    pl = M.plan(t)
+    assert M.liquidity_pre(t) < need and float(np.sum(pl.sell_units)) > 0
+    after = float(M.cash(t) @ fm(t))
+    assert after > M.liquidity_pre(t)
+    free = sum(float(np.sum(np.maximum(u, 0.0) * (M.val(d, t).pvc > 0)))
+               for d, u in M.qty(t).items())
+    assert after >= need * (1 - 1e-6) or (pl.diagnostics['floor_gap'] > 0 and free <= 1e-9)
+    assert pl.diagnostics['floor_gap'] == pytest.approx(need - after, rel=1e-6)
+
+
 def test_buffer_policies(m):
     """Net (default) <= gross; the linear estimate times a multiplier is a setting."""
     t = 11

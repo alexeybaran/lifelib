@@ -525,12 +525,24 @@ def held_buffer(t):
 
 
 def funding_need(t):
-    """Liquidity the funding rule raises in a month without a decision: liability payments
-    and receipts must leave the held margin buffer intact (cash floor + buffer, before the
-    month's margin call), and the margin call itself may draw on the buffer but never leaves
-    liquidity below the cash floor."""
+    """Liquidity the funding rule raises in a month without a decision.  Buffer use between
+    decisions (strategy parameter ``buffer_use``; owner, 2026-12-02):
+
+    * ``'cash'`` (default, option B): the buffer sized at a decision is ordinary cash until
+      the next decision rebuilds it -- one liquidity measure, one floor: sell only when
+      liquidity after the month's flows and margin call is below the cash floor;
+    * ``'margin'``: the buffer is reserved for margin calls -- liability payments and receipts
+      must leave the held buffer intact (cash floor + buffer, before the call); the call
+      itself may draw on it but never leaves liquidity below the cash floor.
+
+    No buffer at all is ``buffer_method='none'``."""
     fl = cash_floor(t)
-    return max(fl + held_buffer(t) - liquidity_before_call(t), fl - liquidity_pre(t))
+    use = param('buffer_use')
+    if use == 'cash':
+        return fl - liquidity_pre(t)
+    if use == 'margin':
+        return max(fl + held_buffer(t) - liquidity_before_call(t), fl - liquidity_pre(t))
+    raise ValueError(f"buffer_use must be 'cash' or 'margin', not {use!r}")
 
 
 def stress_dmtm(t, after=False):
