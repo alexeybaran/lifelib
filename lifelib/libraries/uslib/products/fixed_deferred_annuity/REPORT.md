@@ -19,6 +19,7 @@ committed points of `model_point_table_sec.csv` in table order, 15 passes = 210 
 | 2 | his `c` (`MYGA_US_SEC`) | extended `59e8036` | 2,338,308 | 1.000 | 1 | 144.0 | 122.4 | 57 | 116 | 11.2 | 379 |
 | 3 | his `c` | Fast SEC `eb7fcc4` | 2,338,466 | 1 | 1.000 | 148.6 | 123.8 | 37 | 91 | (same text) | (same text) |
 | 4 | his `c` | upstream `d22426f` | 10,270,358 | 4.392 | 4.392 | 1,384.5 | 625.9 | 20 | 71 | (same text) | (same text) |
+| **1E2** | E + the owner's decisions of 2 Dec: schedule and sex as members, key levels at load (`MYGA_US_SECR_E2`) | extended `59e8036` | **2,579,181** | **1.103** | 1.103 | 153.3 | 102.2 | 65.2 | 93.7 | – | – |
 | diag. 1E-A | 1E with the schedule label a member, converted at load (option A, **not shipped**) | extended `59e8036` | 2,723,349 | 1.165 | 1.165 | 158.7 | 108.0 | 66.1 | 88.5 | – | – |
 | diag. 1E-S | 1E built with his full sample (second instance), **not shipped** | extended `59e8036` | 506,183,463 (14 proj.) | 216 | 216 | – | – | 64.1 | 85.8 | – | – |
 
@@ -64,6 +65,71 @@ listed, so each step's figure is its cost given the steps before it):
 So 82% of the distance from his readable text to native is the label arguments, which the standard's R2 removes with
 a token swap in 25 cells; with G1 and G3 (27 cells and one new cell) the readable text is at 1.54x, and at 1.41x as
 shipped.
+
+## E2: the owner's decisions of 2 December (schedule and sex as members)
+
+`MYGA_US_SECR_E2` (new folder; E and I unchanged) is E plus: (1) the surrender charge schedule a member, option A;
+(2) every per-policy label from a closed set that keys a table a member, by R2 "key levels at load". Labels that key a
+table, per step, in this text: `sex` (`mort_rate`, closed: M, F — converted), the schedule (`surr_charge_rate`,
+derived per step, closed: initial, renewal, none — converted), `wd_schedule_id` (`wd_scheduled_pp`) and `scenario_id`
+(`scenario_table`, per policy) — identifiers, **not** closed sets, left as text. No other label keys a table (the
+`mva_family`, `mva_cap_rule`, `renewal_architecture`, `free_wd_rule`, `mgsv_wd_convention` labels feed the `is_*`
+flags; `policy_id`, `tax_status` key nothing).
+
+Every line touched (generated from E by a script that asserts each replaced line occurs once; the classes in `enums_secr_e2.py`, E's four plus `Schedule` and `Sex`;
+sample `sample_secr_e2.py`, E's with the model name):
+
+| space | cell | line | rule |
+|---|---|---|---|
+| Data | `surr_charge_scales` | key level `[Schedule[name] for name in rows["schedule"]]` | R2 key level at load |
+| Data | `mort_rates` | key level `[Sex[name] for name in rows["sex"]]` | R2 key level at load |
+| Data | `model_point_table` | `sexes = pd.Series([Sex[name] for name in table["sex"]], index=table.index, dtype=object)` (the check that looks the point's sex up in the mortality table's keys) | R2 label column (standard's spelling) |
+| Data | References | `Schedule`, `Sex` | R2 |
+| Projection | `surr_charge_id` | three returns `Schedule.initial` / `none` / `renewal` | R2 |
+| Projection | `surr_charge_rate` | `schedule == Schedule.none` | R2 |
+| Projection | `sex` | `return Sex[model_point()["sex"]]` (the adjusted S's spelling) | R2 |
+| Projection | `mort_rate` | `key = (age(t), sex())` | R2 (converted once, in the accessor) |
+| Projection | References | `Schedule`, `Sex` | R2 |
+
+Data: 3 cells, 3 lines (+2 References), every check and message otherwise verbatim. Projection: 4 cells, 6 lines
+(+2 References). Live values: equal to `c^` (620,535 values, max difference 0) but for `surr_charge_id`, which returns
+the member of the same name (6,048 values), and `sex()`, which returns `Sex.M` where `c^` returns `'M'`.
+
+New or changed refusals, each tested on a broken copy of the inputs against `c^`:
+
+| input | `c^` | E2 |
+|---|---|---|
+| a point's `sex` not in the mortality table (`X`) | `ValueError: ... mort_table.csv must give a rate at the point's sex ...` naming the points | `KeyError: 'X'` (changed) |
+| a point's `sex` blank | the same `ValueError` | `KeyError: nan` (changed) |
+| a schedule other than initial/renewal/none in `surr_charge_table.csv` | projects (row never read) | `KeyError: 'bonus'` at load (new) |
+| a sex other than M/F in `mort_table.csv` | projects | `KeyError: 'U'` at load (new) |
+
+Measured (same book, region, cell and method):
+
+| step | Ir / projection | removed | vs arm 3 |
+|---|---:|---:|---:|
+| E as shipped | 3,290,548 | | 1.407 |
+| + schedule a member (= option A, measured again in this folder: 2,723,434 against 2,723,349) | 2,723,434 | 567,114 | 1.165 |
+| + sex a member = **E2** | 2,579,181 | 144,253 | **1.103** |
+
+E2: values compiled = live on all 210 projections, compiled reports 70 of 70 equal to live `c^`, 0 pandas calls and
+no interpreter work in the measured pass beyond the harness loop; loop 153.3 µs (arm 3: 148.6), peak 102.2 MiB;
+translate 65 s, build 94 s.
+
+What is left of the residual, +240.7 k a projection (E2 against arm 3), by site (self cost per function; the split
+between sites is approximate where a lookup function serves several reads):
+
+| site | Ir / projection | what |
+|---|---:|---|
+| `wd_scheduled_pp`: the text identifier `wd_schedule_id` as a key part every step (dict lookups `_Py_dict_lookup` 66 k, `code_obj` 20 k, `PyDict_GetItem*` 21 k, row field reads 12 k, the cell +29 k) | ~148 k | an identifier, not a closed set: left as text by decision; his `c` numbers the programmes per point in `Data` |
+| integer key encoding in the prepared tables (`code_ll`: `mort_rate`, `surr_charge_rate`, `surr_charge_age_cap_at`, `mva_factor_at`, `wd_scheduled_pp`) | ~50 k | inside syntax: a keyed read against his direct array index |
+| `mort_rate` cell against his `mort_rate` + `mort_rate_at` | ~+23 k | inside syntax, the same |
+| `scenario_rate`: `asof` 43 k, against his `scenario_last_mth` and a shorter cell | ~+3 k net | asof roughly equals his clamp and array read |
+| powers (`pow`, memoised power) | +14 k | code shape |
+| other cells and cache entries | −49 k | code shape (his `mva_term_years`, `pols_annuitization` etc. have no counterpart) |
+
+So of the 1.103x, about two thirds is one identifier read per step; with it numbered per point the remainder is the
+keyed-read mechanism itself (compiler gaps 1, 3, 6).
 
 ## What is in this branch
 
@@ -454,3 +520,33 @@ Generated functions are named by the cell they implement (`formula:` the body, `
 | 38,023 | 1.4% | `formula:av_pp` |
 | 34,224 | 1.3% | `formula:lapse_rate` |
 | 31,112 | 1.1% | `formula:credit_rate` |
+
+**Arm 1E2 — MYGA_US_SECR_E2, extended compiler** — total 541,627,945 Ir, 2,579,181 per projection (210 projections)
+
+| Ir/projection | share | function (generated names mapped to cells) |
+|---:|---:|---|
+| 420,278 | 16.3% | `libc:memset` |
+| 172,362 | 6.7% | `cache:claims` |
+| 119,411 | 4.6% | `formula:pols_decr` |
+| 106,458 | 4.1% | `formula:pols_if_at` |
+| 106,201 | 4.1% | `formula:net_cf` |
+| 94,587 | 3.7% | `formula:scenario_rate` |
+| 92,478 | 3.6% | `cache:pols_if_at` |
+| 83,059 | 3.2% | `formula:surr_charge_rate` |
+| 74,098 | 2.9% | `formula:claim_pp` |
+| 67,141 | 2.6% | `e_pow.c:__ieee754_pow_fma` |
+| 65,969 | 2.6% | `???:_Py_dict_lookup_threadsafe` |
+| 51,128 | 2.0% | `formula:mva_rate` |
+| 49,964 | 1.9% | `_mx_helper_1909a844e2a2_13PreparedTable_code_ll` |
+| 48,793 | 1.9% | `formula:wd_mva_pp` |
+| 47,628 | 1.8% | `formula:wd_scheduled_pp` |
+| 47,284 | 1.8% | `formula:mort_rate` |
+| 47,192 | 1.8% | `formula:mva_term` |
+| 46,834 | 1.8% | `formula:mgsv_pp` |
+| 42,785 | 1.7% | `_mx_helper_1909a844e2a2_asof_at` |
+| 40,384 | 1.6% | `formula:lapse_dyn_market` |
+| 38,379 | 1.5% | `formula:av_pp_at` |
+| 38,023 | 1.5% | `formula:av_pp` |
+| 34,224 | 1.3% | `formula:lapse_rate` |
+| 31,112 | 1.2% | `formula:credit_rate` |
+| 29,893 | 1.2% | `_mx_classes.c:mx_sys__mx_memo_pow.constprop.0` |
