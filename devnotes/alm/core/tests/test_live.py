@@ -134,7 +134,8 @@ def test_compression_option():
         L = model.Path[0].Liabilities
         e = L.compression_error()
         assert e['policies'] == 14 and 7 <= e['points'] <= 8      # >= 1 point per stratum
-        assert 0.0 <= e['value_rel_err'] < 1.0 and np.isfinite(e['kr_err_over_parallel'])
+        # measured 0.97% (value) and 3.6% (key rates over the parallel sum): ~3x margin
+        assert 0.0 < e['value_rel_err'] < 0.03 and 0.0 < e['kr_err_over_parallel'] < 0.10
         w = model.Compression.weights()
         assert len(w) == e['points'] and all(x > 0 for x in w.values())
         assert np.isfinite(L.payment(3))

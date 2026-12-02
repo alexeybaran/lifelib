@@ -70,7 +70,12 @@ def test_forward_view_from_node(m):
         assert np.array_equal(op['q'][d], R0.qty(11)[d])
     p0, pf_ = m.Path[0].scen_path(), m.Path[F.FWD].scen_path()
     assert np.array_equal(p0.zero[:13], pf_.zero[:13])
-    assert not np.array_equal(p0.zero[20], pf_.zero[20]) or True
+    # on a stochastic path the forward view keeps the history and replaces the future by the
+    # forward-implied one (path 0 is itself forward-implied, so it cannot show the difference)
+    from model import views
+    p1, f1 = m.Path[1].scen_path(), m.Path[views.forward_id(1, 12)].scen_path()
+    assert np.array_equal(p1.zero[:13], f1.zero[:13])
+    assert not np.allclose(p1.zero[20], f1.zero[20], rtol=0, atol=1e-6)
     rs = rows(m, 14, F.FWD)
     assert len(rs) == T - 12 and all(abs(x['shortfall']) < 1e-6 * _bal(rs) for x in rs)
 
@@ -99,18 +104,14 @@ def test_explicit_position_and_supplier_rows(m):
     assert np.all(R.enc(T - 1).get(0, enc0) <= enc0 + 1e-12)
 
 
-def test_trial_space_overrides_spec(m):
-    """A framework's funding trial is the same Run with another spec (Scaled amount b): the
-    opening value equals b and everything else is computed as for any run."""
-    from almcore.portfoliolib import RunSpec, Scaled
-    R = m.Path[0].Run[0]
-    sp = R.run_spec()
-    b = 1.0e6
-    spec = RunSpec(horizon=sp.horizon, opening=Scaled(amount=b))
-    w = m.Universe.opening_weights
-    q = R.opening()['q'][0] * (b / (R.opening()['q'][0] @ m.Path[0].opening_val(-1).pv))
-    assert abs(q @ m.Path[0].opening_val(-1).pv - b) < 1e-6
-    assert spec.opening.amount == b
+def test_scaled_amount_opening(m):
+    """A funding trial's opening (run 22: Scaled amount b = 2e6, part of it in cash): the net
+    opening value is b exactly and the run is computed as any other.  The derived trial Space
+    itself is built in tests/test_live.py (an exported model cannot derive Spaces)."""
+    R = m.Path[0].Run[22]
+    assert R.value(-1) == pytest.approx(2.0e6, rel=1e-12)
+    assert float(R.opening_cash()[R.REP]) >= 1.0e5               # stated cash + collateral cash
+    assert R.shortfall(T - 1) >= 0.0 and np.isfinite(R.value(T - 1))
 
 
 # ------------------------------------------------------------------ 4. aggregation
@@ -145,9 +146,10 @@ def test_merging_same_results(m):
     collateral equal the unmerged run (4) month by month; ids stay stable."""
     a, b = rows(m, 3), rows(m, 4)
     bal = _bal(b)
+    # equal to the summation order of merged cohorts (2.3e-10 on ~1e6), not bit for bit
     for x, y in zip(a, b):
-        assert np.allclose(x['cash'], y['cash'], rtol=0, atol=1e-9 * bal)
-        assert abs(x['value'] - y['value']) <= 1e-9 * bal
+        assert np.allclose(x['cash'], y['cash'], rtol=0, atol=1e-14 * bal)
+        assert abs(x['value'] - y['value']) <= 1e-14 * bal
         assert x['units_sold'] == pytest.approx(y['units_sold'], abs=1e-6)
     R3 = m.Path[0].Run[3]
     assert any(d >= R3.pf.MERGE_BASE for d in R3.qty(T - 1))
@@ -182,7 +184,7 @@ def _stress_month(m, s):
     raise AssertionError
 
 
-@pytest.mark.parametrize('s', [9001, F.STRESS_UP_ID])
+@pytest.mark.parametrize('s', [9001])
 def test_margin_call_met_from_buffer(m, s):
     """On a stress path the net margin call is met from the buffer (sales in the stress month
     are smaller by the call), and forces sales without it.  Runs 5 (no buffer) and 6 (buffer
@@ -190,8 +192,7 @@ def test_margin_call_met_from_buffer(m, s):
     t = _stress_month(m, s)
     Rn, Rb = m.Path[s].Run[5], m.Path[s].Run[6]
     call = float(Rb.call_pre(t).sum())
-    if call >= 0:
-        pytest.skip('the stress on this path is a margin receipt for the held book')
+    assert call < 0                       # a call (the down stress on the payer swap)
     # the buffer held since the last decision covers the call (the stress is a named one)
     assert Rb.held_buffer(t) >= -call * 0.999
     # with the buffer the call is paid from cash: liquidity after it stays >= 0, no sale for it
@@ -250,6 +251,29 @@ def test_foreign_currency_csa_swept_after_margin(m, r):
         x = pre[eur] * m.Path[0].fxv(t)[eur]
         assert R.sweep(t)[1] == pytest.approx(abs(x) * R.param('fx_cost'), rel=1e-12, abs=1e-12)
     assert moved > 0                                    # the EUR CSA did see margin
+
+
+@pytest.mark.parametrize('r', [0, 1, 12, 23])
+def test_one_cash_floor_every_month(m, r):
+    """Review finding 6 (model side): one cash floor -- ``max(min_cash, cash_floor_ratio x
+    liability value at the latest close)`` -- is the decision's ``DecisionInputs.floor``, the
+    level the funding rule restores after a decision and the level funding months keep: at
+    the end of every month the reporting liquidity is at or above it, unless every free unit
+    is sold (run 23: a floor of 100% of the liability value, binding by design).  On
+    30e0f88 funding months kept only ``min_cash`` (0) and decisions read another floor."""
+    R = m.Path[0].Run[r]
+    f = m.Path[0].fxv
+    for t in range(R.v0(), R.last() + 1):
+        fl = R.cash_floor(t)
+        assert fl == max(R.param('min_cash'),
+                         R.param('cash_floor_ratio') * m.Path[0].liab_value(R.floor_close(t)))
+        lq = float(R.cash(t) @ f(t))
+        if lq < fl * (1 - 1e-9) - 1e-6:          # only when nothing free is left to sell
+            free = sum(float(np.sum((np.maximum(u, 0.0) - R.enc(t).get(d, 0.0))
+                                    * (R.val(d, t).pvc > 0))) for d, u in R.qty(t).items())
+            assert free <= 1e-9, (t, lq, fl, free)
+        if R.is_decision(t):
+            assert R.Decision[t].inputs().floor == fl
 
 
 def test_buffer_policies(m):

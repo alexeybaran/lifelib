@@ -70,6 +70,10 @@ SPECS = {
     16: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('eligible', (('sector', ('SPV', 'DERIV')),)),)),
                 label='mandate, only supplied tranches eligible'),
     15: RunSpec(horizon=T, opening='position', label='explicit position'),
+    22: RunSpec(horizon=T, opening=Scaled(amount=2.0e6, cash=1.0e5), label='funding trial b = 2e6'),
+    23: RunSpec(horizon=T, strategy=StrategySpec('none', (('cash_floor_ratio', 1.00),
+                                                          ('buffer_method', 'none'))),
+                label='hold, a binding cash floor (100% of the liability value; a test device)'),
 }
 
 
