@@ -1,0 +1,107 @@
+{
+ "runtime": "live",
+ "results": {
+  "scope": {
+   "ok": true,
+   "x": 10236761361.391157,
+   "arrays_alive_after_each_trial": [
+    603,
+    1203,
+    1803,
+    2403,
+    3003
+   ],
+   "arrays_alive_after": 0
+  },
+  "del": {
+   "ok": false,
+   "error": "FormulaError: Error raised during formula execution\nTypeError: 'Namespace' object does not support item deletion\n\nFormula traceback:\n0: XLEVP.Path.collect(strat=0, method=1), line 2\n1: XLEVP.Path[0, 0, 1].collect_outputs(), line 1\n2: XLEVP.Path[0, 0, 1].solve(), line 6\n3: XLEVP.Path[0, 0, 1].solve_del()\n\nFormula source:\ndef solve_del():\n    out = []\n    for fr in sweep_fracs:\n        bb = fr * pv_liab()\n        out.append(Trial[bb].min_liq())\n        del Trial[bb]\n        xlmon.note('trial')\n    return (sum(out), 0.0, len(out))\n",
+   "arrays_alive_after_each_trial": [],
+   "arrays_alive_after": 0
+  },
+  "clear_at": {
+   "ok": false,
+   "error": "FormulaError: Error raised during formula execution\nAttributeError: 'clear_at' not found\n\nFormula traceback:\n0: XLEVP.Path.collect(strat=0, method=2), line 2\n1: XLEVP.Path[0, 0, 2].collect_outputs(), line 1\n2: XLEVP.Path[0, 0, 2].solve(), line 6\n3: XLEVP.Path[0, 0, 2].solve_clear_at()\n\nFormula source:\ndef solve_clear_at():\n    out = []\n    for fr in sweep_fracs:\n        bb = fr * pv_liab()\n        out.append(Trial[bb].min_liq())\n        Trial.clear_at(bb)\n        xlmon.note('trial')\n    return (sum(out), 0.0, len(out))\n",
+   "arrays_alive_after_each_trial": [],
+   "arrays_alive_after": 0
+  },
+  "clear_items": {
+   "ok": false,
+   "error": "FormulaError: Error raised during formula execution\nAttributeError: 'clear_items' not found\n\nFormula traceback:\n0: XLEVP.Path.collect(strat=0, method=3), line 2\n1: XLEVP.Path[0, 0, 3].collect_outputs(), line 1\n2: XLEVP.Path[0, 0, 3].solve(), line 6\n3: XLEVP.Path[0, 0, 3].solve_clear_items()\n\nFormula source:\ndef solve_clear_items():\n    out = []\n    for fr in sweep_fracs:\n        bb = fr * pv_liab()\n        out.append(Trial[bb].min_liq())\n        Trial.clear_items()\n        xlmon.note('trial')\n    return (sum(out), 0.0, len(out))\n",
+   "arrays_alive_after_each_trial": [],
+   "arrays_alive_after": 0
+  },
+  "del_itemspaces": {
+   "ok": false,
+   "error": "FormulaError: Error raised during formula execution\nAttributeError: 'del_itemspaces' not found\n\nFormula traceback:\n0: XLEVP.Path.collect(strat=0, method=4), line 2\n1: XLEVP.Path[0, 0, 4].collect_outputs(), line 1\n2: XLEVP.Path[0, 0, 4].solve(), line 6\n3: XLEVP.Path[0, 0, 4].solve_del_itemspaces()\n\nFormula source:\ndef solve_del_itemspaces():\n    out = []\n    for fr in sweep_fracs:\n        bb = fr * pv_liab()\n        out.append(Trial[bb].min_liq())\n        Trial.del_itemspaces()\n        xlmon.note('trial')\n    return (sum(out), 0.0, len(out))\n",
+   "arrays_alive_after_each_trial": [],
+   "arrays_alive_after": 0
+  },
+  "uncached_cell": {
+   "ok": true,
+   "x": 10236761361.391157,
+   "arrays_alive_after_each_trial": [
+    603,
+    1203,
+    1803,
+    2403,
+    3003
+   ],
+   "arrays_alive_after": 0
+  },
+  "parent_del": {
+   "ok": false,
+   "error": "FormulaError: Error raised during formula execution\nTypeError: 'Namespace' object does not support item deletion\n\nFormula traceback:\n0: XLEVP.Path.collect(strat=0, method=6), line 2\n1: XLEVP.Path[0, 0, 6].collect_outputs(), line 1\n2: XLEVP.Path[0, 0, 6].solve(), line 6\n3: XLEVP.Path[0, 0, 6].solve_parent_del()\n\nFormula source:\ndef solve_parent_del():\n    out = []\n    for fr in sweep_fracs:\n        bb = fr * pv_liab()\n        out.append(Trial[bb].min_liq())\n        del _space.Trial[bb]\n        xlmon.note('trial')\n    return (sum(out), 0.0, len(out))\n",
+   "arrays_alive_after_each_trial": [],
+   "arrays_alive_after": 0
+  },
+  "emulated_release": {
+   "ok": true,
+   "x": 10236761361.391157,
+   "arrays_alive_after_each_trial": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "arrays_alive_after": 0
+  },
+  "cells_scope": {
+   "ok": true,
+   "x": 10236761361.391157,
+   "arrays_alive_after_each_trial": [
+    603,
+    1203,
+    1803,
+    2403,
+    3003
+   ],
+   "arrays_alive_after": 0
+  },
+  "cells_clear": {
+   "ok": false,
+   "error": "FormulaError: Error raised during formula execution\nAttributeError: 'function' object has no attribute 'clear'\n\nFormula traceback:\n0: XLEVP.PathC.collect(strat=0, method=1), line 2\n1: XLEVP.PathC[0, 0, 1].collect_outputs(), line 1\n2: XLEVP.PathC[0, 0, 1].solve(), line 6\n3: XLEVP.PathC[0, 0, 1].solve_cells_clear()\n\nFormula source:\ndef solve_cells_clear():\n    out = []\n    for fr in sweep_fracs:\n        bb = fr * pv_liab()\n        out.append(min_liq(bb))\n        qty.clear(); cash.clear(); trades.clear()\n        xlmon.note('trial')\n    return (sum(out), 0.0, len(out))\n",
+   "arrays_alive_after_each_trial": [],
+   "arrays_alive_after": 0
+  },
+  "cells_clear_at": {
+   "ok": false,
+   "error": "FormulaError: Error raised during formula execution\nAttributeError: 'function' object has no attribute 'clear_at'\n\nFormula traceback:\n0: XLEVP.PathC.collect(strat=0, method=2), line 2\n1: XLEVP.PathC[0, 0, 2].collect_outputs(), line 1\n2: XLEVP.PathC[0, 0, 2].solve(), line 6\n3: XLEVP.PathC[0, 0, 2].solve_cells_clear_at()\n\nFormula source:\ndef solve_cells_clear_at():\n    out = []\n    for fr in sweep_fracs:\n        bb = fr * pv_liab()\n        out.append(min_liq(bb))\n        qty.clear_at(bb, 600)\n        xlmon.note('trial')\n    return (sum(out), 0.0, len(out))\n",
+   "arrays_alive_after_each_trial": [],
+   "arrays_alive_after": 0
+  },
+  "uncached_cells": {
+   "ok": true,
+   "x": 10236761361.391157,
+   "arrays_alive_after_each_trial": [
+    603,
+    1203,
+    1803,
+    2403,
+    3003
+   ],
+   "arrays_alive_after": 0
+  }
+ }
+}

@@ -1,0 +1,194 @@
+{
+ "runtime": "live",
+ "results": {
+  "child_set_collect": "ok",
+  "same_key": {
+   "ok": true,
+   "x": {
+    "0": 10236761361.391157,
+    "1": 16656767780.179962
+   },
+   "arrays_alive_after_each_trial": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "arrays_alive_after": 6,
+   "items_and_collect_results_after": {
+    "PathS": [
+     2,
+     1
+    ],
+    "PathD": [
+     0,
+     null
+    ],
+    "PathO": [
+     0,
+     0
+    ],
+    "PathK": [
+     0,
+     0
+    ],
+    "PathP": [
+     0,
+     0
+    ],
+    "TrialS": [
+     0,
+     10
+    ],
+    "TrialD": [
+     0,
+     0
+    ],
+    "TrialP": [
+     0,
+     0
+    ]
+   }
+  },
+  "other_key": {
+   "ok": true,
+   "x": {
+    "0": 10236761361.391157,
+    "1": 16656767780.179962
+   },
+   "arrays_alive_after_each_trial": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "arrays_alive_after": 6,
+   "items_and_collect_results_after": {
+    "PathS": [
+     2,
+     1
+    ],
+    "PathD": [
+     2,
+     null
+    ],
+    "PathO": [
+     0,
+     1
+    ],
+    "PathK": [
+     0,
+     0
+    ],
+    "PathP": [
+     0,
+     0
+    ],
+    "TrialS": [
+     0,
+     10
+    ],
+    "TrialD": [
+     0,
+     10
+    ],
+    "TrialP": [
+     0,
+     0
+    ]
+   }
+  },
+  "child": {
+   "ok": false,
+   "error": "FormulaError: Error raised during formula execution\nAttributeError: 'collect' not found\n\nFormula traceback:\n0: XLEV4.PathK.collect(strat=0, method=3), line 2\n1: XLEV4.PathK[0, 0, 3].collect_outputs(), line 5\n2: XLEV4.PathK[0, 0, 3].solve()\n\nFormula source:\ndef solve():\n    chk = float(unit_values()[1].sum())      # the private item needs the path data too\n    out = []\n    for fr in sweep_fracs:\n        out.append(Trial.collect(fr * pv_liab()).sum.min_liq)\n        xlmon.note('trial')\n    return (sum(out) + 0.0 * chk, 0.0, len(out))\n",
+   "arrays_alive_after_each_trial": [],
+   "arrays_alive_after": 0,
+   "items_and_collect_results_after": {
+    "PathS": [
+     2,
+     1
+    ],
+    "PathD": [
+     2,
+     null
+    ],
+    "PathO": [
+     0,
+     1
+    ],
+    "PathK": [
+     0,
+     0
+    ],
+    "PathP": [
+     0,
+     0
+    ],
+    "TrialS": [
+     0,
+     10
+    ],
+    "TrialD": [
+     0,
+     10
+    ],
+    "TrialP": [
+     0,
+     0
+    ]
+   }
+  },
+  "pass_item": {
+   "ok": false,
+   "error": "FormulaError: Error raised during formula execution\nRuntimeError: A cached external formula cannot take a temporary Collect ItemSpace argument\n\nFormula traceback:\n0: XLEV4.PathP.collect(strat=0, method=3), line 2\n1: XLEV4.PathP[0, 0, 3].collect_outputs(), line 5\n2: XLEV4.PathP[0, 0, 3].solve()\n\nFormula source:\ndef solve():\n    chk = float(unit_values()[1].sum())      # the private item needs the path data too\n    out = []\n    for fr in sweep_fracs:\n        out.append(TrialP.collect(_space, fr * pv_liab(), strat).sum.min_liq)\n        xlmon.note('trial')\n    return (sum(out) + 0.0 * chk, 0.0, len(out))\n",
+   "arrays_alive_after_each_trial": [],
+   "arrays_alive_after": 0,
+   "items_and_collect_results_after": {
+    "PathS": [
+     2,
+     1
+    ],
+    "PathD": [
+     2,
+     null
+    ],
+    "PathO": [
+     0,
+     1
+    ],
+    "PathK": [
+     0,
+     0
+    ],
+    "PathP": [
+     0,
+     0
+    ],
+    "TrialS": [
+     0,
+     10
+    ],
+    "TrialD": [
+     0,
+     10
+    ],
+    "TrialP": [
+     0,
+     0
+    ]
+   }
+  }
+ }
+}

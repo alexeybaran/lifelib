@@ -1,0 +1,13 @@
+{
+ "live": "ERR FormulaError: Error raised during formula execution\nNameError: name 'k' is not defined\n\nFormula traceback:\n0: XLEVP2S.Path.collect(strat=0, method=0), line 2\n1: XLEVP2S.Path[0, 0, 0].collect_outputs(), line 3\n2: XLEVP2S.Path[0, 0, 0].solve(), line 3\n3: XLEVP2S.Path[0, 0, 0].Trial[5497281169.440747].min_liq(), line 3\n4: XLEVP2S.Path[0, 0, 0].Trial[5497281169.440747].liq_pre(u=1), line 4\n5: XLEVP2S.Path[0, 0, 0].Trial[5497281169.440747].cash_before_trades(u=1), line 2\n6: XLEVP2S.Path.cash_growth(), line 2\n7: XLEVP2S.Path.short_rate()\n\nFormula source:\ndef short_rate():\n    return sbadata.short_ra",
+ "export": {
+  "0": [
+   3277355773.030534,
+   23
+  ],
+  "1": [
+   3144754770.023587,
+   23
+  ]
+ }
+}

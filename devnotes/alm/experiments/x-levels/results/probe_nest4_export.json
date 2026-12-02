@@ -1,0 +1,208 @@
+{
+ "runtime": "export",
+ "results": {
+  "child_set_collect": "ok",
+  "same_key": {
+   "ok": true,
+   "x": {
+    "0": 10236761361.391157,
+    "1": 16656767780.179962
+   },
+   "arrays_alive_after_each_trial": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "arrays_alive_after": 6,
+   "items_and_collect_results_after": {
+    "PathS": [
+     2,
+     2
+    ],
+    "PathD": [
+     0,
+     0
+    ],
+    "PathO": [
+     0,
+     0
+    ],
+    "PathK": [
+     0,
+     0
+    ],
+    "PathP": [
+     0,
+     0
+    ],
+    "TrialS": [
+     0,
+     20
+    ],
+    "TrialD": [
+     0,
+     0
+    ],
+    "TrialP": [
+     0,
+     0
+    ]
+   }
+  },
+  "other_key": {
+   "ok": true,
+   "x": {
+    "0": 10236761361.391157,
+    "1": 16656767780.179962
+   },
+   "arrays_alive_after_each_trial": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "arrays_alive_after": 6,
+   "items_and_collect_results_after": {
+    "PathS": [
+     2,
+     2
+    ],
+    "PathD": [
+     2,
+     0
+    ],
+    "PathO": [
+     0,
+     2
+    ],
+    "PathK": [
+     0,
+     0
+    ],
+    "PathP": [
+     0,
+     0
+    ],
+    "TrialS": [
+     0,
+     20
+    ],
+    "TrialD": [
+     0,
+     20
+    ],
+    "TrialP": [
+     0,
+     0
+    ]
+   }
+  },
+  "child": {
+   "ok": false,
+   "error": "AttributeError: Attribute 'collect' is not in an ItemSpace of Trial",
+   "arrays_alive_after_each_trial": [],
+   "arrays_alive_after": 0,
+   "items_and_collect_results_after": {
+    "PathS": [
+     2,
+     2
+    ],
+    "PathD": [
+     2,
+     0
+    ],
+    "PathO": [
+     0,
+     2
+    ],
+    "PathK": [
+     0,
+     0
+    ],
+    "PathP": [
+     0,
+     0
+    ],
+    "TrialS": [
+     0,
+     20
+    ],
+    "TrialD": [
+     0,
+     20
+    ],
+    "TrialP": [
+     0,
+     0
+    ]
+   }
+  },
+  "pass_item": {
+   "ok": true,
+   "x": {
+    "0": 10236761361.391157,
+    "1": 16656767780.179962
+   },
+   "arrays_alive_after_each_trial": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "arrays_alive_after": 6,
+   "items_and_collect_results_after": {
+    "PathS": [
+     2,
+     2
+    ],
+    "PathD": [
+     2,
+     0
+    ],
+    "PathO": [
+     0,
+     2
+    ],
+    "PathK": [
+     0,
+     0
+    ],
+    "PathP": [
+     0,
+     2
+    ],
+    "TrialS": [
+     0,
+     20
+    ],
+    "TrialD": [
+     0,
+     20
+    ],
+    "TrialP": [
+     0,
+     20
+    ]
+   }
+  }
+ }
+}

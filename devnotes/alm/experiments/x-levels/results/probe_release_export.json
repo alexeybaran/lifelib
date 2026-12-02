@@ -1,0 +1,110 @@
+{
+ "runtime": "export",
+ "results": {
+  "scope": {
+   "ok": true,
+   "x": 10236761361.391157,
+   "arrays_alive_after_each_trial": [
+    603,
+    1203,
+    1803,
+    2403,
+    3003
+   ],
+   "arrays_alive_after": 0
+  },
+  "del": {
+   "ok": true,
+   "x": 10236761361.391157,
+   "arrays_alive_after_each_trial": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "arrays_alive_after": 0
+  },
+  "clear_at": {
+   "ok": false,
+   "error": "AttributeError: '_c_Trial' object has no attribute 'clear_at'",
+   "arrays_alive_after_each_trial": [],
+   "arrays_alive_after": 0
+  },
+  "clear_items": {
+   "ok": false,
+   "error": "AttributeError: '_c_Trial' object has no attribute 'clear_items'",
+   "arrays_alive_after_each_trial": [],
+   "arrays_alive_after": 0
+  },
+  "del_itemspaces": {
+   "ok": false,
+   "error": "AttributeError: '_c_Trial' object has no attribute 'del_itemspaces'",
+   "arrays_alive_after_each_trial": [],
+   "arrays_alive_after": 0
+  },
+  "uncached_cell": {
+   "ok": true,
+   "x": 10236761361.391157,
+   "arrays_alive_after_each_trial": [
+    603,
+    1203,
+    1803,
+    2403,
+    3003
+   ],
+   "arrays_alive_after": 0
+  },
+  "parent_del": {
+   "ok": true,
+   "x": 10236761361.391157,
+   "arrays_alive_after_each_trial": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "arrays_alive_after": 0
+  },
+  "emulated_release": {
+   "ok": true,
+   "x": 10236761361.391157,
+   "arrays_alive_after_each_trial": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "arrays_alive_after": 0
+  },
+  "cells_scope": {
+   "ok": true,
+   "x": 10236761361.391157,
+   "arrays_alive_after_each_trial": [
+    603,
+    1203,
+    1803,
+    2403,
+    3003
+   ],
+   "arrays_alive_after": 0
+  },
+  "cells_clear": {
+   "ok": false,
+   "error": "AttributeError: 'function' object has no attribute 'clear'",
+   "arrays_alive_after_each_trial": [],
+   "arrays_alive_after": 0
+  },
+  "cells_clear_at": {
+   "ok": false,
+   "error": "AttributeError: 'function' object has no attribute 'clear_at'",
+   "arrays_alive_after_each_trial": [],
+   "arrays_alive_after": 0
+  },
+  "uncached_cells": {
+   "skipped": "is_cached is a live-model setting"
+  }
+ }
+}

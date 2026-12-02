@@ -1,0 +1,42 @@
+{
+ "after_solve": {
+  "collect_results": 1,
+  "arrays": [
+   0,
+   0
+  ],
+  "graph_nodes": 5
+ },
+ "min_liq_at_answer": 27549.880960626062,
+ "cash_1_12_24": [
+  9999999.999999998,
+  10000000.0,
+  10000000.0
+ ],
+ "after_open_trial": {
+  "collect_results": 1,
+  "arrays": [
+   603,
+   34095200
+  ],
+  "Path_items": 1,
+  "Trial_items_in_Path0": 1,
+  "graph_nodes": 4216
+ },
+ "after_del_trial": {
+  "collect_results": 1,
+  "arrays": [
+   3,
+   23055200
+  ]
+ },
+ "after_del_path_item": {
+  "collect_results": 1,
+  "arrays": [
+   0,
+   0
+  ],
+  "Path_items": 0
+ },
+ "collect_reread_s": 4.977100002179213e-05
+}

@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/user/lifelib/devnotes/alm/experiments/x-levels/ft_parallel.py", line 115, in <module>
+    build() if a.cmd == 'build' else run(a)
+                                     ~~~^^^
+  File "/home/user/lifelib/devnotes/alm/experiments/x-levels/ft_parallel.py", line 93, in run
+    res = m.Path.collect(strat, a.method).individual
+          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "xlevp2pp_cy/_mx_classes.py", line 542, in xlevp2pp_cy._mx_classes._c_Path._mx_collect_run
+  File "xlevp2pp_cy/_mx_sys.py", line 201, in xlevp2pp_cy._mx_sys.collect_from_space
+  File "xlevp2pp_cy/_mx_classes.py", line 610, in xlevp2pp_cy._mx_classes._c_Path._mx_collect_hook
+    return _mx_collect_evaluate(self, _mx_coords, lambda _mx_spare, _mx_c: _mx_outputs(_mx_spare, _mx_c, strat, method),
+  File "xlevp2pp_cy/_mx_classes.py", line 963, in xlevp2pp_cy._mx_classes._mx_collect_evaluate
+    checks = _mx_collect_preflight(space, members, workers, dynamic_refs)
+  File "xlevp2pp_cy/_mx_classes.py", line 871, in xlevp2pp_cy._mx_classes._mx_collect_preflight
+    raise ValueError(f'collect of {name} with {workers} workers: a formula of {source} reads _model, '
+ValueError: collect of Path with 4 workers: a formula of Path.Trial reads _model, _parent or _space, which the workers could fill at once; use one worker
