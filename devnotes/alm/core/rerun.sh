@@ -24,7 +24,7 @@ uptime | tee "$OUT/uptime_start.txt"
 [ -d "$B/pkg/almcore" ] || $PY build_ext.py > "$OUT/build_ext.log" 2>&1
 
 echo "== library tests: compiled kernels, then pure Python"
-$PY -m pytest -q tests/test_almcore.py 2>&1 | tail -1
+$PY -m pytest -q tests/test_almcore.py tests/test_mandate.py 2>&1 | tail -1
 ALMCORE_PURE=1 $PY -m pytest -q tests/test_almcore.py 2>&1 | tail -1
 echo "== model tests (exported test model, T = 36) and live-modelx tests"
 $PY -m pytest -q tests/test_model.py 2>&1 | tail -1
