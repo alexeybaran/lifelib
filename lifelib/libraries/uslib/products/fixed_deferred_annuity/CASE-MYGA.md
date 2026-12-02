@@ -1,17 +1,30 @@
-# MYGA in-force model: the released low-level text and the same model in higher-level syntax
+# MYGA in force: the released low-level model and the same model in higher-level syntax
 
-This page compares two texts of one model, the in-force U.S. multi-year guaranteed annuity model of lifelib's
-`fixed_deferred_annuity` product:
+`MYGA_US_SEC` is fast because it was rewritten for the compiler: every policy attribute is copied into a `Data`
+vector read by row position, and every lookup table is rebuilt in `Data` as a padded NumPy array with its extents
+and bounds. Its notes record why: compiled as it stood before that step, the model ran at about the speed of its
+export (314 ms a point against 341), because the typed cells still called pandas.
 
-- the **released model**, `MYGA_US_SEC` (lifelib-products commit `d9788b0`), written in low-level syntax so that it
-  compiles to fast code: per-policy attributes copied into `Data` vectors read by row position, and every lookup table
-  rebuilt in `Data` as a padded NumPy array with its extents and bounds;
-- the **higher-level version**, `MYGA_US_SECH` (the folder beside this page), the same model with that syntax raised: the projection
-  keyed by `point_id`, attributes read from the policy's row with `model_point()["x"]`, and tables read with `.loc`,
-  `in index` and `index.asof` where they are used.
+**The proposal:** a compiler that makes those pandas reads fast, so the rewrite is not needed. This page shows the
+result on this one model. The **higher-level version** is the released model with only that syntax raised:
 
-Nothing else differs. The two give bit-identical values. Both were compiled with the same compiler build and measured
-on the same book; the higher-level version retires 1.8% more instructions per projection.
+- the projection is keyed by `point_id`, and an attribute is read from the policy's row, `model_point()["x"]`;
+- a table is read where it is used, with `.loc`, `in index` and `index.asof`.
+
+Everything else is the released model, unchanged: its integer codes for labels, its numbering of identifiers, its
+formulas and its checks of the inputs.
+
+| | Released model | Higher-level version |
+|---|---:|---:|
+| `Data` | 706 code lines, 75 cells | **506 code lines, 27 cells** |
+| `Projection` | 798 code lines, 160 cells | 791 code lines, 161 cells |
+| Values | — | identical, bit for bit |
+| Instructions per projection, compiled | 2,338,466 | 2,380,976 (**+1.8%**) |
+| Loop time per projection, compiled | 149.8 µs | 137.5 µs: no measurable difference (section 3) |
+| Peak memory | 123.8 MiB | 102.7 MiB |
+
+Measured on a cloud machine on the model's 14 committed policies; wall time at one and four workers on a reference
+machine, and larger books, are still to be measured (section 6).
 
 ## 1. Three cells side by side
 
@@ -24,14 +37,16 @@ Released model, 5 code lines:
 ```python
 # Projection.premium_pp
 def premium_pp():
-    return float(data.premium()[idx])
+    return float(data.premium()[idx])                                # noqa: F821
 # Data.premium
 def premium():
     values = model_point_numbers()["premium"]
     return values.to_numpy(dtype="float64")
 ```
 
-Higher-level version, 2 code lines:
+Higher-level version, 2 code lines. Both versions read the row through `Projection.model_point` (2 code lines:
+`.iloc[idx]` in the released model, `.loc[point_id]` in the higher-level version); in the higher-level version the row
+comes from `Data.model_points` (8 code lines, below), shared by every cell that reads the row.
 
 ```python
 # Projection.premium_pp
@@ -51,24 +66,24 @@ def wd_scheduled_pp(t):
     if not is_active(t):
         return 0.0
     m = duration_mth(t)
-    if m > data.wd_last_mth():
+    if m > data.wd_last_mth():                                       # noqa: F821
         return 0.0
-    return float(data.wd_amount_array()[wd_schedule_number(), m])
+    return float(data.wd_amount_array()[wd_schedule_number(), m])    # noqa: F821
 # Projection.wd_schedule_number
 def wd_schedule_number():
-    return int(data.wd_schedule_number()[idx])
+    return int(data.wd_schedule_number()[idx])                       # noqa: F821
 # Data.wd_schedule_count
 def wd_schedule_count():
     return int(wd_schedules().index.get_level_values("wd_schedule_id").nunique())
 # Data.wd_last_mth
 def wd_last_mth():
     months = wd_schedules().index.get_level_values("t")
-    return min(max(int(months.max()), 0), read_last_mth)
+    return min(max(int(months.max()), 0), read_last_mth)             # noqa: F821
 # Data.wd_amount_array
 def wd_amount_array():
     last = wd_last_mth()
-    out = np.zeros((wd_schedule_count() + 1, last + 1))
-    out[0, :] = np.nan
+    out = np.zeros((wd_schedule_count() + 1, last + 1))              # noqa: F821
+    out[0, :] = np.nan                                               # noqa: F821
     s = 0
     for _, rows in wd_schedules().groupby(level="wd_schedule_id"):
         s += 1
@@ -80,14 +95,14 @@ def wd_amount_array():
     return out
 ```
 
-Higher-level version, 13 code lines:
+Higher-level version, 14 code lines (13 below, and the line of `Data.model_points` that puts the policy's number in its row):
 
 ```python
 # Projection.wd_scheduled_pp
 def wd_scheduled_pp(t):
     if not is_active(t):
         return 0.0
-    table = data.wd_schedules_by_number()
+    table = data.wd_schedules_by_number()                            # noqa: F821
     key = (wd_schedule_number(), duration_mth(t))
     return float(table.loc[key, "wd_amount"]) if key in table.index else 0.0
 # Projection.wd_schedule_number
@@ -111,16 +126,16 @@ Released model, 32 code lines:
 # Projection.mort_rate_at
 def mort_rate_at(a):
     s = mort_schedule()
-    if a < data.mort_age_firsts()[s] or a > data.mort_age_lasts()[s]:
+    if a < data.mort_age_firsts()[s] or a > data.mort_age_lasts()[s]:  # noqa: F821
         raise ValueError(f"point_id {point_id()}: the mortality table gives no rate at "
                          f"attained age {a}")
-    return float(data.mort_table_array()[s, a])
+    return float(data.mort_table_array()[s, a])                      # noqa: F821
 # Data.mort_schedule_count
 def mort_schedule_count():
     return int(mort_rates().index.get_level_values("sex").nunique())
 # Data.mort_age_firsts
 def mort_age_firsts():
-    out = np.zeros(mort_schedule_count() + 1, dtype="int64")
+    out = np.zeros(mort_schedule_count() + 1, dtype="int64")         # noqa: F821
     s = 0
     for _, rows in mort_rates().groupby(level="sex"):
         s += 1
@@ -128,7 +143,7 @@ def mort_age_firsts():
     return out
 # Data.mort_age_lasts
 def mort_age_lasts():
-    out = np.zeros(mort_schedule_count() + 1, dtype="int64")
+    out = np.zeros(mort_schedule_count() + 1, dtype="int64")         # noqa: F821
     s = 0
     for _, rows in mort_rates().groupby(level="sex"):
         s += 1
@@ -138,7 +153,7 @@ def mort_age_lasts():
 def mort_table_array():
     rates = mort_rates()
     last = int(rates.index.get_level_values("age").max())
-    out = np.full((mort_schedule_count() + 1, last + 1), np.nan)
+    out = np.full((mort_schedule_count() + 1, last + 1), np.nan)     # noqa: F821
     s = 0
     for _, rows in rates.groupby(level="sex"):
         s += 1
@@ -147,12 +162,12 @@ def mort_table_array():
     return out
 ```
 
-Higher-level version, 7 code lines:
+Higher-level version, 8 code lines (7 below, and the line of `Data.model_points` that puts the policy's number in its row):
 
 ```python
 # Projection.mort_rate_at
 def mort_rate_at(a):
-    return float(data.mort_rates_by_number().loc[(a, mort_schedule()), "mort_rate"])
+    return float(data.mort_rates_by_number().loc[(a, mort_schedule()), "mort_rate"])  # noqa: F821
 # Data.mort_rates_by_number
 def mort_rates_by_number():
     number = {}
@@ -175,6 +190,9 @@ def model_points():
     return table
 ```
 
+The first two lines run the released model's own input checks when the table is loaded (every numeric column holds
+numbers; every point label is a whole number); their results are not used here.
+
 ## 2. How much simpler
 
 Code lines are lines that are not blank, not comments and not inside a docstring; a cell is a top-level function of a
@@ -184,6 +202,13 @@ space.
 |---|---|---|
 | released model | 706 code lines, 75 cells | 798 code lines, 160 cells |
 | higher-level version | **506 code lines (−200), 27 cells** (22 identical to the released model, 5 new) | **791 code lines (−7), 161 cells** (110 identical, 49 changed, 2 new, 1 removed) |
+
+`Projection` is almost the same size because the formulas are the released model's: the saving is in `Data`, which
+no longer holds a second copy of the inputs. What changes in `Projection` is what a line says: 37 attribute cells read
+the policy's row by column name instead of a `Data` vector by position, and each table read names the table and the
+key instead of an array and an offset. In all, 50 `Projection` cells read the policy's row (10 in the released model),
+8 read a table by key (the row itself and seven lookups) and `proj_len` checks that a key is in a table; no cell reads
+a `Data` vector or array by position (48 in the released model).
 
 By construct:
 
@@ -217,22 +242,22 @@ Each re-keyed table is the released model's numbering lines followed by one line
 
 | text | compiler | instructions per projection | ratio | loop time per projection | peak memory | trace / build |
 |---|---|---:|---:|---:|---:|---:|
-| released model | SEC pull request compiler, `eb7fcc4` | 2,338,466 | 1 | 142 µs | 123.8 MiB | 37 s / 91 s |
-| released model | extended compiler, `59e8036` | 2,338,308 | 1.000 | 152 µs | 122.4 MiB | 57 s / 116 s |
-| higher-level version | extended compiler, `59e8036` | **2,380,976** | **1.018** | 138 µs | 102.7 MiB | 65 s / 101 s |
+| released model | compiler with the open fast-SEC change | 2,338,466 | 1 | 149.8 µs (142.3–156.0) | 123.8 MiB | 37 s / 91 s |
+| released model | proposed compiler | 2,338,308 | 1.000 | 152.1 µs (147.1–207.7) | 122.4 MiB | 57 s / 116 s |
+| higher-level version | proposed compiler | **2,380,976** | **1.018** | 137.5 µs (132.9–246.4) | 102.7 MiB | 65 s / 101 s |
 
-These are cloud diagnostics, not acceptance timings. Pins: modelx-cython fork `alexeybaran/modelx-cython` commit
-`59e8036531bc870cb4cc61c45a66ac11df06ccd8` with modelx fork commit `f83a55a0ca3b7f15896184234f2b8fd06a1da215`; the SEC
-pull request compiler `eb7fcc41fcf07e94938d06e9433dc0bc42b3e4df` with modelx `fec516d`. Machine: a 4-core Intel Xeon
-at 2.30 GHz cloud container, 16 GB, free-threaded CPython 3.14.6 with the GIL off, Cython 3.3.1, pandas 3.1.1, numpy
-2.5.4, every C file compiled at `-O3`.
+Loop time is the median of seven rounds, with the range in brackets. The three ranges overlap: there is no measurable
+difference in loop time between the three. The instruction counts are the comparison to read.
+
+These are single-machine cloud diagnostics; pins and machine are in the appendix.
 
 Method: the compiler types each cell from a sample run, which projects the 14 committed policies and calls their
 reports, their two checks and the cells only a reader asks for. Measured: the 14 committed policies of `model_point_table_sec.csv`, in table order, projected 15 times (210 projections);
 each projection creates the policy's item, reads one cell that sums `net_cf(t)` over the policy's frame, and deletes
 the item. Instructions are counted with callgrind only inside that loop, on a second pass after a warm one; repeated
-counts of one build agree within 0.001%. Loop time is the best of five timed passes in one session; it varied by up to about 10%
-between sessions, so only the instruction counts should be compared closely. Peak memory is the process's maximum
+counts of one build agree within 0.001%. Loop time was measured in one session, the three builds alternating for
+seven rounds; each round starts a fresh process per build, runs a warm pass and then times one pass of the 210
+projections, and every timed pass gave modelx's values. Peak memory is the process's maximum
 resident size over one pass. Trace and build are the compiler's two steps.
 
 Checks: the higher-level version gives the released model's values bit for bit in modelx (626,259 values: every cell
@@ -278,6 +303,19 @@ Reading attributes from the row instead of `Data` vectors saves 45,000.
 - **Re-keying spelling.** Keying a lookup table by the numbers uses one `.rename(index=number, level=...)` line per
   table; the spelling is open to review.
 - **Trace time.** The higher-level version takes longer to trace (65 s against 57 s for the released model on the same
-  compiler, 37 s on the SEC pull request compiler); build times are similar.
+  compiler, 37 s on the compiler with the fast-SEC change); build times are similar.
 - **Scope.** One model, the 14 committed policies; books beyond them were not tested. The released model declares no
   collect route, so only the per-policy route was measured. Wall times are single-machine cloud diagnostics.
+- **Not yet measured.** Wall time at one and four workers and peak memory on a reference machine; a book larger
+  than the 14 committed policies.
+
+## Appendix: reproduction
+
+Released model: lifelib-products commit `d9788b0`. Higher-level version: the folder `MYGA_US_SECH` beside this page.
+Compilers: modelx-cython fork `alexeybaran/modelx-cython` commit
+`59e8036531bc870cb4cc61c45a66ac11df06ccd8` with modelx fork commit `f83a55a0ca3b7f15896184234f2b8fd06a1da215`; the compiler with the
+fast-SEC change `eb7fcc41fcf07e94938d06e9433dc0bc42b3e4df` with modelx `fec516d`. Machine: a 4-core Intel Xeon
+at 2.30 GHz cloud container, 16 GB, free-threaded CPython 3.14.6 with the GIL off, Cython 3.3.1, pandas 3.1.1, numpy
+2.5.4, every C file compiled at `-O3`.
+
+

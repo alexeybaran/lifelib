@@ -258,6 +258,19 @@ no per-step pandas read and no dictionary cache on the projection path (the thre
 native-numeric keys there too). Runtime pandas calls in the measured pass: 0; interpreter work: the harness loop only.
 Collect route: the SEC export declares no collect, so none.
 
+**B2. Loop time, one session, builds alternating** (replaces the loop times of table B for comparison). Seven rounds;
+in each round every build runs in a fresh process: a warm pass, then one timed pass of the 210 projections (14
+committed points x 15). Every timed pass equal to live (0 mismatches). µs per projection:
+
+| text | compiler | median | range (7 rounds) |
+|---|---|---:|---:|
+| `c` (arm 3) | Fast SEC `eb7fcc4` | 149.8 | 142.3-156.0 |
+| `c` (arm 2) | extended `59e8036` | 152.1 | 147.1-207.7 |
+| **SECH** | extended `59e8036` | 137.5 | 132.9-246.4 |
+| `c` (arm 4) | upstream `d22426f` | 1,442.2 | 1,241.4-1,508.7 |
+
+The ranges of the first three overlap: no measurable difference in loop time among them.
+
 **C. Ladder** (same sample throughout; `c` with that sample: 2,339,391):
 
 | step | Ir / projection | effect | Data lines | Projection lines |
