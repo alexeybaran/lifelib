@@ -318,6 +318,55 @@ def test_buffer_used_as_cash_between_decisions(m):
     assert pl.diagnostics['floor_gap'] == pytest.approx(need - after, rel=1e-6)
 
 
+@pytest.mark.parametrize('r', [29, 30])
+def test_monthly_reinvestment_in_the_saa(m, r):
+    """Owner (2026-12-02): monthly reinvestment with a target cash allocation, in the SAA of
+    the latest decision (runs 29: rule annually, 30: LP annually; ``between='reinvest'``).
+    Every month without a decision: liquidity above the target is invested, so cash returns to
+    the target; purchases split in the SAA proportions (over the buckets the month's pool
+    offers); the drift from the SAA is reported; nothing before the first decision."""
+    R = m.Path[0].Run[r]
+    f = m.Path[0].fxv
+    first = next(t for t in range(R.v0(), R.last() + 1) if R.is_decision(t))
+    n = 0
+    for t in range(R.v0(), R.last() + 1):
+        if R.is_decision(t):
+            continue
+        pl = R.plan(t)
+        if t < first:
+            assert pl.method != 'reinvest'
+            continue
+        tgt = R.cash_target(t)
+        tol = max(R.param('reinvest_min_ticket'), R.param('reinvest_tol') * tgt)
+        if pl.method == 'reinvest' and len(pl.buy_rows):
+            n += 1
+            # back at the target, but for the margin on the bought packages' own derivative
+            # legs (FX-hedged bonds) and the sweep's FX cost
+            own_vm = float((R.vm(t) - R.vm_pre(t)).sum(axis=0) @ f(t))
+            assert float(R.cash(t) @ f(t)) == pytest.approx(tgt + own_vm, rel=1e-4)
+            saa = R.saa(R.last_decision(t))
+            got = {k: v for k, v in pl.diagnostics['by_bucket'].items()}
+            sw = {('|'.join(map(str, k))): w for k, w in saa.items() if '|'.join(map(str, k)) in got}
+            tot_g, tot_w = sum(got.values()), sum(sw.values())
+            for k in got:
+                assert got[k] / tot_g == pytest.approx(sw[k] / tot_w, rel=1e-9)
+        elif pl.method != 'fund':
+            assert R.liquidity_pre(t) <= tgt + tol + 1e-6        # nothing left to invest
+        assert 0.0 <= R.saa_drift(t) <= 1.0
+    assert n >= 2
+
+
+def test_reinvestment_merged_equals_unmerged(m):
+    """Monthly cohorts with merging above 3 (run 31; 12 is the W1 setting, never reached in 36
+    months) give the results of the unmerged run (32) to the summation order."""
+    a, b = rows(m, 31), rows(m, 32)
+    bal = _bal(b)
+    for x, y in zip(a, b):
+        assert np.allclose(x['cash'], y['cash'], rtol=0, atol=1e-12 * bal)
+    R31, R32 = m.Path[0].Run[31], m.Path[0].Run[32]
+    assert max(len(R31.qty(t)) for t in range(T)) <= 4 < max(len(R32.qty(t)) for t in range(T))
+
+
 def test_buffer_policies(m):
     """Net (default) <= gross; the linear estimate times a multiplier is a setting."""
     t = 11
@@ -505,7 +554,7 @@ def test_strategy_interface_plans(m):
 
 # ------------------------------------------------------------------ 13. verification
 
-@pytest.mark.parametrize('r', [0, 1, 3, 13, 15])
+@pytest.mark.parametrize('r', [0, 1, 3, 13, 15, 29, 30, 31])
 def test_identities(m, r):
     rs = rows(m, r)
     bal = _bal(rs)
@@ -532,7 +581,7 @@ def test_opening_net_value_is_stated(m, r):
     assert float(o['cash'] @ m.Path[0].fxv(R.v0() - 1)) + mv == pytest.approx(st, rel=1e-12)
 
 
-@pytest.mark.parametrize('r', [0, 1, 3, 5, 13, 14, 15, 21])
+@pytest.mark.parametrize('r', [0, 1, 3, 5, 13, 14, 15, 21, 29, 30, 31])
 def test_replay_exact(m, r):
     from model import replay
     out = replay.replay(replay.trade_log(m.Path[0].Run[r]))

@@ -66,6 +66,18 @@ class Strategy:
             kw['limits'] = tuple(_coded(l, codes) for l in kw['limits'])
         return Mandate(params=Params(**kw))
 
+    def reinvest(self, as_of, amount, saa, keys, price, cash_price, ccy, eligible, C, rep,
+                 last_pay=None):
+        """Monthly reinvestment (owner, 2026-12-02): ``amount`` of liquidity above the cash
+        target bought in the SAA proportions from the month's small pool (``portfoliolib.saa``).
+        Parameters ``reinvest_mode`` ('representative' | 'pro_rata'), ``bond_cost``.  A TradePlan
+        with ``method='reinvest'``."""
+        from .saa import reinvest_plan
+        return reinvest_plan(as_of, amount, saa, keys, price, cash_price, ccy, eligible,
+                             self.params.get('bond_cost', 0.001), C, rep,
+                             mode=self.params.get('reinvest_mode', 'representative'),
+                             last_pay=last_pay)
+
     def fund(self, q, enc, books, vals, need, haircuts, as_of, C, rep):
         """Sales to raise ``need`` (reporting) between decisions: a TradePlan."""
         from . import funding_sale

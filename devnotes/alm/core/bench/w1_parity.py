@@ -15,7 +15,7 @@ import numpy as np  # noqa: E402
 
 from model import export  # noqa: E402
 
-RUNS = (0, 1, 2, 3)
+RUNS = (0, 1, 2, 3, 4)
 
 
 def collect(m):

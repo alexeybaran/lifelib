@@ -282,6 +282,27 @@ gap is reported in `plan.diagnostics['floor_gap']`). `'margin'` -- the buffer is
 margin calls (liability flows must leave it intact; the funding rule restores it in any
 month). No buffer: `buffer_method='none'`.
 
+**Monthly reinvestment in the SAA** (owner, 2026-12-02; `between='reinvest'`, default
+`'fund'` = no reinvestment, results unchanged). At every decision the run stores the **SAA**
+`Run.saa(dm)`: the post-trade allocation of the cash-instrument value by bucket (buckets: a
+declared grouping, `saa_attrs` = currency × asset class (family) × tenor bucket (`saa_edges`,
+remaining months) by default; cash excluded; a derivative-only package has no weight). In a
+month without a decision, liquidity after the month's flows and margin call above
+`Run.cash_target(t)` = cash floor + the buffer set at the latest decision (option B: part of
+the cash until the next decision) + `reinvest_cash_share` × the assets at that decision --
+beyond `reinvest_tol` × target and `reinvest_min_ticket` -- is invested that month in the SAA
+proportions: per bucket the representative candidate (the eligible row of median remaining
+term; `reinvest_mode='pro_rata'` spreads over `reinvest_pool_per_bucket` rows), from a small
+pool (`Run.reinvest_pool(t)`: the representatives of the latest decision's template, repriced
+to par on the month's market -- not the decision's full pool), proportional cost `bond_cost`;
+derivatives are not bought (`reinvest_derivatives`). A bucket the pool does not offer is
+skipped and the others renormalised (reported in the plan's diagnostics). Below the floor:
+the funding rule, unchanged. `Strategy.reinvest(...)` returns a `TradePlan` with
+`method='reinvest'`; the purchases are cohort `t + 1`. `Run.saa_drift(t)` reports the drift
+from the SAA (a read-back: it values the book). It runs in the months between decisions; at a
+decision the selection policy (`use_optimiser`) still chooses between the LP and the rule
+(wiring reinvestment in as the predicate's non-optimiser action at a decision is not done).
+
 Month t, in order: accrual; receipts (less haircuts); the liability payment; the margin call
 on the held positions (`vm_pre`, `cash_call`: what the decision sees); trades — a decision's
 plan, then the funding rule if liquidity after it and the margin is below the cash floor

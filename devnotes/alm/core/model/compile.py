@@ -44,9 +44,11 @@ every branch once on small data:
   selection policy (LP at the first decision, the rule after it; exact reproducibility); 903
   cohorts merged at decisions, selective valuation; 904 merging
   above a threshold; 905-907 a hedged position (payer swap) on the stress path (a margin call)
-  held with no buffer (funding sales), a stress buffer (net) and the linear buffer (gross);
+  held with no buffer (funding sales), a stress buffer reserved for margin (net) and the
+  linear buffer (gross, used as cash);
   908 a forward view from node 12 (FromRun of 900); 909 the Scaled opening (the shared opening
-  book's unit economics on the path, one decision);
+  book's unit economics on the path, one decision); 910 the LP with monthly reinvestment in the
+  SAA; 911 pro-rata reinvestment with monthly cohorts merged;
 * months: every month of those runs: the opening, non-decision months, decision months
   (11, 23, 35), maturities, new cohorts, merges, margin calls with and without a buffer,
   funding sales, a decision-month funding top-up;
@@ -75,7 +77,7 @@ CAL = m.Compression.CalibValuation is not None       # the calibration pair is b
 if CAL:
     m.Compression.ratio = 2.0                         # the compression branch
 STRESS, FWD = {stress_id}, views.forward_id(0, 12)
-plan = {{0: (0, 1, 2, 3, 4, 9), STRESS: (5, 6, 7), FWD: (8,)}}
+plan = {{0: (0, 1, 2, 3, 4, 9, 10, 11), STRESS: (5, 6, 7), FWD: (8,)}}
 for s, ks in plan.items():
     P = P_ = m.Path[s]
     for k in ks:
@@ -89,7 +91,7 @@ for s, ks in plan.items():
                 D = R.Decision[t]
                 D.plan(); D.gap_pre(); D.gap_post(); D.n_offered(); D.new_flow_cohort()
                 D.new_cohort(); D.new_units(); D.new_flow_units(); D.pool_values()
-        R.position(R.last()); R.id_opening(); R.live_flows(R.last())
+        R.position(R.last()); R.id_opening(); R.live_flows(R.last()); R.saa_drift(R.last())
     L = P.Liabilities
     for c in m.Path.closes:
         if c < H:
@@ -175,14 +177,22 @@ def trace_specs(T, opening_book, opening_weights, n_rows=3):
                        label='trace: merge above 2'),
         k + 5: RunSpec(horizon=H, opening=hedged, strategy=StrategySpec('none', nb),
                        label='trace: hedged, no buffer'),
-        k + 6: RunSpec(horizon=H, opening=hedged, strategy=StrategySpec('none'),
-                       label='trace: hedged, stress buffer'),
+        k + 6: RunSpec(horizon=H, opening=hedged,
+                       strategy=StrategySpec('none', (('buffer_use', 'margin'),)),
+                       label='trace: hedged, stress buffer reserved for margin'),
         k + 7: RunSpec(horizon=H, opening=hedged, label='trace: hedged, linear gross',
                        strategy=StrategySpec('none', (('buffer_method', 'linear'),
                                                       ('buffer_mode', 'gross')))),
         k + 8: RunSpec(horizon=H, v0=12, opening=FromRun(0, k, 11), label='trace: forward view'),
         k + 9: RunSpec(horizon=min(13, T), opening=Scaled(), valuation='selective',
                        label='trace: Scaled opening, selective valuation'),
+        k + 10: RunSpec(horizon=H, opening=pos, label='trace: LP, monthly reinvestment',
+                        strategy=StrategySpec('mandate', (('between', 'reinvest'),))),
+        k + 11: RunSpec(horizon=H, opening=pos, merge=MergePolicy(threshold=2),
+                        label='trace: rule, reinvestment pro rata, merged',
+                        strategy=StrategySpec('rule', (('between', 'reinvest'),
+                                                       ('reinvest_mode', 'pro_rata'),
+                                                       ('reinvest_pool_per_bucket', 3)))),
     }
 
 

@@ -30,7 +30,10 @@ def specs():
                        label='W1 rule, selective'),
             2: RunSpec(horizon=T, strategy=StrategySpec('mandate', W1), label='W1 mandate'),
             3: RunSpec(horizon=T, strategy=StrategySpec('rule', W1),
-                       merge=MergePolicy(at_decisions=True), label='W1 rule, merged')}
+                       merge=MergePolicy(at_decisions=True), label='W1 rule, merged'),
+            # owner (2026-12-02): the LP annually, reinvestment in its SAA monthly
+            4: RunSpec(horizon=T, strategy=StrategySpec('mandate', W1 + (('between', 'reinvest'),)),
+                       merge=MergePolicy(threshold=12), label='W1 LP annually + monthly reinvestment')}
 
 
 def kw():

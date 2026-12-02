@@ -56,6 +56,11 @@ STRATEGY = dict(
     sale_mode='priority', sweep=True,
     buffer_method='stress', buffer_mode='net', buffer_mult=1.0, stress_bp=150.0,
     buffer_at_open=True, buffer_use='cash',
+    # between decisions: 'fund' (the funding rule only) or 'reinvest' (also invest liquidity
+    # above the cash target monthly in the latest decision's SAA; owner, 2026-12-02)
+    between='fund', reinvest_mode='representative', reinvest_cash_share=0.0, reinvest_tol=0.01,
+    reinvest_min_ticket=1000.0, reinvest_pool_per_bucket=1, reinvest_derivatives=False,
+    saa_attrs=('ccy', 'family', 'tenor'), saa_edges=(36, 120),
     stresses=('stress_up', 'stress_down'),
     eligible=(), ladder_edges=(12,),
     # the mandate (rule and LP read the same parameters)

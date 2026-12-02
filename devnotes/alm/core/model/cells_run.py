@@ -159,6 +159,8 @@ def cohort(d):
         return merged(d)['book']
     if d >= mh.FLOW_BASE:
         return decision(d - mh.FLOW_BASE - 1)['flow_book']
+    if not is_decision(d - 1):
+        return reinvest(d - 1)['book']          # bought by the monthly reinvestment
     return decision(d - 1)['book']
 
 
@@ -375,8 +377,11 @@ def liquidity_before_call(t):
 
 
 def new_cohorts(t):
-    """{cohort id: units} bought by the decision at close t (none in other months)."""
+    """{cohort id: units} bought at close t: by the decision, or by the monthly reinvestment
+    in another month."""
     if not is_decision(t):
+        if param('between') == 'reinvest' and len(plan(t).buy_rows):
+            return {t + 1: reinvest(t)['units']}
         return {}
     dec = decision(t)
     out = {}
@@ -431,9 +436,101 @@ def plan(t):
         return mh.with_funding(dp, fp) if len(fp.sell_units) else dp
     need = funding_need(t)
     if need <= 0:
+        if param('between') == 'reinvest':
+            return reinvest(t)['plan']
         return pf.empty_plan(t, C, status='none', method='none')
     return strategy().fund(qty(t - 1), enc(t - 1), books(t - 1), vals(t), need,
                            sale_haircuts(t), t, C, REP)
+
+
+# ------------------------------------------------------------------------------ SAA, reinvestment
+
+def bucket_keys(d, t):
+    """SAA bucket of each package of cohort d at close t (``saa_attrs``, ``saa_edges``)."""
+    return pf.saa.bucket_keys(cohort(d), ctx(t).date, tuple(param('saa_edges')),
+                              tuple(param('saa_attrs')))
+
+
+def saa(dm):
+    """The SAA stored at the decision of close dm: the post-trade allocation of the
+    cash-instrument value by bucket (weights; cash excluded).  Read by the months up to the
+    next decision (no look-ahead)."""
+    q = qty(dm)
+    return pf.saa.weights([(bucket_keys(d, dm), val(d, dm).pvc, q[d]) for d in q])
+
+
+def assets_at(dm):
+    """Cash-instrument value of the positions after the decision of close dm (reporting)."""
+    q = qty(dm)
+    return float(sum(float(np.maximum(q[d], 0.0) @ np.maximum(val(d, dm).pvc, 0.0)) for d in q))
+
+
+def cash_target(t):
+    """Target liquidity of a reinvestment month: the cash floor, the buffer set at the latest
+    decision (option B: part of the cash until the next decision rebuilds it) and
+    ``reinvest_cash_share`` x the assets at that decision."""
+    d = last_decision(t)
+    extra = param('reinvest_cash_share') * assets_at(d) if d >= 0 else 0.0
+    return cash_floor(t) + held_buffer(t) + extra
+
+
+def reinvest_pool(t):
+    """The month's small pool: per SAA bucket the representative row(s) of the latest
+    decision's candidate template (``reinvest_pool_per_bucket``; derivative-only packages
+    only with ``reinvest_derivatives``), repriced to par on this month's market -- not the
+    decision's full pool."""
+    tpl = Universe.template(last_decision(t))
+    keys = pf.saa.bucket_keys(tpl, ctx(t).date, tuple(param('saa_edges')), tuple(param('saa_attrs')))
+    ok = mh.eligible(tpl, param('eligible'))
+    if not param('reinvest_derivatives'):
+        ok &= np.array([not tpl.lg_deriv[tpl.pk_leg[tpl.pk_lo[p]:tpl.pk_lo[p + 1]]].all()
+                        for p in range(tpl.npkg)], dtype=bool)
+    rows = pf.saa.representatives(keys, tpl.pk_last_pay, ok, param('reinvest_pool_per_bucket'))
+    if not len(rows):
+        return 0
+    return mh.par_pool(assetlib.take(tpl, rows), ctx(t), Scenarios.set_info(), Universe.csas,
+                       Universe.par_rates)
+
+
+def reinvest(t):
+    """Monthly reinvestment in a month without a decision (strategy parameter
+    ``between='reinvest'``): liquidity above ``cash_target`` (beyond ``reinvest_tol`` x the
+    target and ``reinvest_min_ticket``) is bought in the SAA proportions of the latest
+    decision from ``reinvest_pool``.  {'plan', 'book' (the new cohort t + 1, or 0), 'units'}."""
+    empty = {'plan': pf.empty_plan(t, C, status='none', method='none'), 'book': 0,
+             'units': np.zeros(0)}
+    d = last_decision(t)
+    if d < 0:
+        return empty
+    tgt = cash_target(t)
+    excess = liquidity_pre(t) - tgt
+    if excess <= max(param('reinvest_min_ticket'), param('reinvest_tol') * tgt):
+        return empty
+    pool = reinvest_pool(t)
+    if isinstance(pool, int):
+        return empty
+    v = assetlib.values(pool, ctx(t))
+    f = P.fxv(t)
+    keys = pf.saa.bucket_keys(pool, ctx(t).date, tuple(param('saa_edges')), tuple(param('saa_attrs')))
+    pl = strategy().reinvest(t, excess, saa(d), keys, v.pv, v.pv / f[pool.pk_ccy],
+                             pool.pk_ccy, np.ones(pool.npkg, dtype=bool), C, REP,
+                             last_pay=pool.book.pk_last_pay)
+    if not len(pl.buy_rows):
+        return dict(empty, plan=pl)
+    b = assetlib.take(pool, pl.buy_rows).with_origin(t + 1).with_cost(v.pv[pl.buy_rows])
+    att = assetlib.attach(b, Scenarios.set_info(), Universe.csas, label=f'reinvested {t + 1}')
+    return {'plan': pl, 'book': att, 'units': np.asarray(pl.buy_units, float)}
+
+
+def saa_drift(t):
+    """Drift of the allocation after month t from the latest decision's SAA (half the L1
+    distance of the bucket weights; a read-back: it values the book)."""
+    d = last_decision(t)
+    if d < 0:
+        return 0.0
+    q = qty(t)
+    cur = pf.saa.weights([(bucket_keys(d_, t), val(d_, t).pvc, q[d_]) for d_ in q])
+    return pf.saa.drift(saa(d), cur)
 
 
 def trades(t):
