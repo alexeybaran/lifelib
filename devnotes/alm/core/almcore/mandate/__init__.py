@@ -42,9 +42,19 @@ __all__ = ['Decisions', 'lp_decide', 'rule_decide', 'Mandate', 'Params', 'Limit'
 
 def _objects(inputs):
     from ..portfoliolib.decision import to_mandate_objects
-    state, cands, liab, mkt = to_mandate_objects(inputs)
-    liab.policy_buffer = float(inputs.buffer)
-    return state, cands, liab, mkt
+    return to_mandate_objects(inputs)
+
+
+def _finish(plan, inputs):
+    """The floor contract checked on the plan: ``diagnostics['floor_gap']`` > 0 when the plan
+    leaves less than floor + buffer (the free units could not raise more), with the liquidity
+    and the post-plan buffer."""
+    from ..portfoliolib.decision import liquidity_after
+    chk = liquidity_after(inputs, plan)
+    gap = chk['gap'] if chk['gap'] > 1e-9 * max(1.0, chk['required']) else 0.0
+    plan.diagnostics.update(floor=float(inputs.floor), buffer_after=chk['buffer'],
+                            liquidity_after=chk['liquidity'], floor_gap=gap)
+    return plan
 
 
 def _checked(plan, mandate, objs, inputs, pricing, options=None, timings=None):
@@ -66,14 +76,15 @@ def lp_decide(mandate, inputs, *, pricing=300, method='lp', options=None, timing
     objs = _objects(inputs)
     plan = xmandate.decide(mandate, *objs, method=method, pricing=pricing, options=options,
                            timings=timings)
-    return _checked(plan, mandate, objs, inputs, pricing, options, timings)
+    return _finish(_checked(plan, mandate, objs, inputs, pricing, options, timings), inputs)
 
 
 def rule_decide(mandate, inputs, *, sale_mode='priority', rebalance=True):
     """The rule that sells: shortfall sales by priority or pro rata, rebalancing sales to the
     mandate's limits and key-rate bands, ladder purchases, FX hedge, swap overlay."""
     from . import rules
-    return rules.decide(mandate, *_objects(inputs), sale_mode=sale_mode, rebalance=rebalance)
+    return _finish(rules.decide(mandate, *_objects(inputs), sale_mode=sale_mode,
+                                rebalance=rebalance), inputs)
 
 
 class Decisions:
@@ -107,4 +118,4 @@ class Decisions:
         if plan.method != 'rule':
             plan = _checked(plan, self.mandate, objs, inputs, self.pricing)
         plan.diagnostics.update(trial=trial, k=k)
-        return plan
+        return _finish(plan, inputs)

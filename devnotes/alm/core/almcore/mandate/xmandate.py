@@ -165,7 +165,7 @@ def decision_data(p, state, cands, liab, mkt):
               # CORE-1: the sale haircut is not received
               proceeds=sgn * at['vcash'] * (1.0 - _haircut(hev, N)) - at['cost'] / fx[at['ccy']],
               cohort=state.cohort, row=state.row, last=state.attrs['last'],
-              origin_cohort=oc, origin_row=orow)
+              origin_cohort=oc, origin_row=orow, hc=_haircut(hev, N))
     if p.sell_granularity == 'group':
         band = np.maximum(state.attrs['last'] - mkt.as_of, 0) // 24
         key = (at['ccy'] * 100 + np.maximum(at['rating'], 0)) * 1000 + band
@@ -213,7 +213,6 @@ def decision_data(p, state, cands, liab, mkt):
                            buffer_mode=getattr(liab, 'buffer_mode', 'net'),
                            nets=Index('nets', nets, attrs=dict(netting=np.arange(nets)),
                                       key='netting'), currencies=cnames,
-                           policy_buffer=float(getattr(liab, 'policy_buffer', 0.0)),
                            liab_lad=(1.0 + p.ladder_buffer) * np.asarray(liab.lad)[:, :nb],
                            as_of=int(mkt.as_of), state=state, cands=cands, mkt=mkt)
 
@@ -311,20 +310,35 @@ def r_ladder(m, D, p, V):
 
 
 def r_cash_floor(m, D, p, V):
-    m.subject_to('mincash', (A.fx * V.cash).sum() - V.buf.sum() >= p.min_cash_share * D.base,
+    """Liquidity after the plan (every currency, reporting) >= floor + margin buffer.
+    CORE-1: the floor is the decision's (``D.floor``, which excludes the buffer) when given,
+    else X-OPT's ``min_cash_share`` of assets.  The buffer is the worst named stress revalued
+    on the post-trade positions -- net across netting sets (rows ``vm.s{k}``) or gross
+    (per-netting-set calls ``call{k}``, rows ``vm.n{k}`` and ``vm.g{k}``) -- when the inputs
+    carry stress columns, else the fixed buffer of the inputs (``vm.fixed``); X-OPT's linear
+    estimate (``vm.up`` / ``vm.down``) only when neither is given."""
+    floor = p.min_cash_share * D.base if D.floor is None else D.floor
+    m.subject_to('mincash', (A.fx * V.cash).sum() - V.buf.sum() >= floor,
                  relax=p.relax_weight('mincash'))
     if D.S:
-        # CORE-1: named combined stresses (owner's default): every stress revalues the
-        # derivatives; the buffer covers the worst net margin call on the post-trade positions
         for k in range(D.S):
-            stressed = (getattr(A, f'dvd{k}') * V.post).sum()
-            m.subject_to(f'vm.s{k}', V.buf.sum() + stressed >= 0.0, relax=p.relax_weight('vm'))
+            dv = getattr(A, f'dvd{k}')
+            if D.buffer_mode == 'gross':
+                g = m.var(f'call{k}', D.nets)                 # call per netting set, >= 0
+                m.subject_to(f'vm.n{k}', g + (dv * V.post).sum(by='netting') >= 0.0,
+                             relax=p.relax_weight('vm'))
+                m.subject_to(f'vm.g{k}', V.buf.sum() - g.sum() >= 0.0,
+                             relax=p.relax_weight('vm'))
+            else:
+                m.subject_to(f'vm.s{k}', V.buf.sum() + (dv * V.post).sum() >= 0.0,
+                             relax=p.relax_weight('vm'))
+    elif D.floor is not None:
+        if D.buffer > 0:
+            m.subject_to('vm.fixed', V.buf.sum() >= D.buffer, relax=p.relax_weight('vm'))
     else:
         stressed = (A.dvd * V.post).sum()              # VM change under the stress, net
         m.subject_to('vm.up', V.buf.sum() + stressed >= 0.0, relax=p.relax_weight('vm'))
         m.subject_to('vm.down', V.buf.sum() - stressed >= 0.0, relax=p.relax_weight('vm'))
-    if D.policy_buffer > 0:                        # CORE-1: the portfolio's buffer policy
-        m.subject_to('vm.policy', V.buf.sum() >= D.policy_buffer, relax=p.relax_weight('vm'))
 
 
 def limit_rule(lim):
@@ -524,7 +538,7 @@ def to_tradeplan(sol, m, V, D, p, tol=1e-9):
     np.add.at(cost, bc, bu * cand['cost'][nzb] / fx[bc])
     np.add.at(cost, sc, su * held['cost'][nzs] / fx[sc])
     np.add.at(cash, bc, -bu * cand['vcash'][nzb])
-    np.add.at(cash, sc, -sdq * held['vcash'][nzs])
+    np.add.at(cash, sc, -sdq * held['vcash'][nzs] * (1.0 - held['hc'][nzs]))   # CORE-1
     fxs = np.nonzero(xf > tol)[0]
     ff, ft = D.fxp['from'][fxs], D.fxp['to'][fxs]
     fa = xf[fxs]

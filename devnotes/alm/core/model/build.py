@@ -57,9 +57,9 @@ STRATEGY = dict(
     stresses=('stress_up', 'stress_down'),
     eligible=(), ladder_edges=(12,),
     # the mandate (rule and LP read the same parameters)
-    kr_tol_rel=0.05, kr_tol_abs=50.0, min_cash_share=0.005, ladder_buckets=1,
+    kr_tol_rel=0.05, kr_tol_abs=50.0, ladder_buckets=1,
     ladder_buffer=0.10, turnover_max=0.25, fx_exposure_max=0.02, deriv_notional_max=1.0,
-    sell_granularity='group', carry_weight=0.2, vm_stress_bp=150.0,
+    sell_granularity='group', carry_weight=0.2,
     limits=(Limit('issuer', 'issuer', max_share=0.03, exempt=('UST', 'BUND')),
             Limit('rating', 'rating', per_key=(('BBB', 0.0, 0.25), ('A', 0.0, 0.50))),
             Limit('ccy', 'ccy', per_key=((0, 0.40, 1.0),))),

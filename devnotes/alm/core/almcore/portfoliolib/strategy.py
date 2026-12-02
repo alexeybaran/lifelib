@@ -30,12 +30,15 @@ import numpy as np
 
 from .tradeplan import TradePlan, empty_plan
 
+# The mandate's parameters a strategy passes through.  Not among them (the floor contract,
+# ``decision.DecisionInputs``): X-OPT's ``min_cash_share`` (the floor is the inputs'),
+# ``vm_buffer`` (the buffer mode is the inputs') and ``vm_stress_bp`` (the buffer is the
+# inputs': named stresses revalued, or the model's fixed buffer -- linear x multiplier).
 MANDATE_KEYS = ('kr_match', 'kr_tol_rel', 'kr_tol_abs', 'kr_penalty', 'ladder_buffer',
-                'ladder_buckets', 'ladder_by_ccy', 'min_cash_share', 'vm_stress_bp',
-                'vm_buffer', 'limits', 'fx_exposure_max', 'deriv_notional_max', 'turnover_max',
-                'allow_sales', 'sell_granularity', 'allow_derivatives', 'fx_conversion',
-                'fx_cost', 'cost_weight', 'carry_weight', 'tiebreak', 'tiebreak_eps',
-                'buy_names', 'rest_tenor')
+                'ladder_buckets', 'ladder_by_ccy', 'limits', 'fx_exposure_max',
+                'deriv_notional_max', 'turnover_max', 'allow_sales', 'sell_granularity',
+                'allow_derivatives', 'fx_conversion', 'fx_cost', 'cost_weight', 'carry_weight',
+                'tiebreak', 'tiebreak_eps', 'buy_names', 'rest_tenor', 'cash_drag')
 
 REPRODUCIBILITY = ('exact', 'fast')     # passed to the optimiser (xmandate.Decider)
 
@@ -58,14 +61,7 @@ class Strategy:
         from .decision import Codes
         codes = codes or Codes()
         kw = {k: v for k, v in self.params.items() if k in MANDATE_KEYS}
-        # the margin buffer setting decides what the mandate's VM rows read: named stresses
-        # (the decision inputs carry their columns), the linear estimate times the multiplier,
-        # or nothing
-        method = self.params.get('buffer_method', 'stress')
-        if method == 'linear':
-            kw['vm_stress_bp'] = self.params.get('stress_bp', 150.0) * self.params.get('buffer_mult', 1.0)
-        elif method in ('none', 'stress'):
-            kw['vm_stress_bp'] = 0.0
+        kw['vm_stress_bp'] = 0.0          # the buffer is the decision inputs' (floor contract)
         if 'limits' in kw:
             kw['limits'] = tuple(_coded(l, codes) for l in kw['limits'])
         return Mandate(params=Params(**kw))

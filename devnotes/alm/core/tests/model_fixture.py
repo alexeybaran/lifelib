@@ -26,7 +26,7 @@ FWD = views.forward_id(0, 12)
 RULE = StrategySpec('rule')
 LP = StrategySpec('mandate')
 NO_BUF = (('buffer_method', 'none'),)
-LEAN = (('ladder_buffer', -1.0), ('min_cash_share', 0.0), ('cash_floor_ratio', 0.0))
+LEAN = (('ladder_buffer', -1.0), ('cash_floor_ratio', 0.0))
 HC = Haircuts((HaircutRule('receipts', 'rating', 'BBB', 0.10),
                HaircutRule('sales', '*', '*', 0.02, max_months_held=12),
                HaircutRule('sales', 'rating', 'BBB', 0.05)))
@@ -73,6 +73,10 @@ SPECS = {
                 label='optimiser at the first decision, rule after'),
     19: RunSpec(horizon=T, strategy=StrategySpec('rule', (('use_optimiser', lp_after_first),)),
                 label='rule at the first decision, optimiser after (a predicate)'),
+    20: RunSpec(horizon=T, strategy=StrategySpec('rule', (('cash_floor_ratio', 0.90),)),
+                label='rule, floor 90% of the liability value'),
+    21: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('cash_floor_ratio', 0.90),)),
+                label='mandate, floor 90% of the liability value'),
     18: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('reproducibility', 'exact'),)),
                 label='mandate, exact reproducibility'),
     16: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('eligible', (('sector', ('SPV', 'DERIV')),)),)),

@@ -107,11 +107,17 @@ def n_offered():
 
 
 def buffer():
+    """The margin buffer of the positions held before the decision (policy Cell).  The
+    strategy uses it as the fixed buffer only when the inputs carry no stress columns
+    (``buffer_method`` 'linear'); with named stresses it sizes the buffer on the post-plan
+    positions itself."""
     return R.buffer(dm)
 
 
 def floor():
-    return R.floor(dm)
+    """The decision's liquidity floor, excluding the margin buffer (the floor contract,
+    ``DecisionInputs``): ``min_cash`` + ``cash_floor_ratio`` x the liability value."""
+    return R.param('min_cash') + R.param('cash_floor_ratio') * P.liab_value(dm)
 
 
 def inputs():
@@ -124,7 +130,7 @@ def inputs():
         liab_value_ccy=lv, liab_kr=P.liab_kr(dm), liab_lad=P.liab_ladder(dm, tuple(int(e) for e in edges)),
         floor=floor(), buffer=buffer(), buffer_mode=R.param('buffer_mode'),
         stresses=tuple(Scenarios.shock_list[j].name() for j in stresses()),
-        currencies=Scenarios.set_info().currencies,
+        currencies=Scenarios.set_info().currencies, reporting=REP,
         settings=dec.Settings(**settings()))
 
 

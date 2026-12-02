@@ -258,6 +258,43 @@ def test_liability_discount_role_setting(m):
 
 # ------------------------------------------------------------------ 10. strategy
 
+def _after_plan(D, pl):
+    """Liquidity after a decision's plan (cash by currency at fx) and the stressed buffer of
+    the post-plan positions (worst named stress, net) -- computed here."""
+    inp = D.inputs()
+    liq = float((inp.cash + pl.cash_delta) @ inp.fx)
+    h, c = inp.held, inp.cand
+    q = h.q.copy()
+    pos = {(int(a), int(b)): i for i, (a, b) in enumerate(zip(h.cohort, h.row))}
+    for a, b, d in zip(pl.sell_cohort, pl.sell_row, pl.sell_dq):
+        q[pos[(int(a), int(b))]] += d
+    u = np.zeros(c.n)
+    np.add.at(u, np.searchsorted(c.row, pl.buy_rows), pl.buy_units)
+    buf = max(0.0, max(-(q @ h.dvd[:, k] + u @ c.dvd[:, k]) for k in range(h.dvd.shape[1])))
+    return inp, liq, buf
+
+
+@pytest.mark.parametrize('base,high', [(0, 20), (1, 21)])
+def test_cash_floor_ratio_changes_the_plan(m, base, high):
+    """Finding 6: ``cash_floor_ratio`` sets the decision's floor (min_cash + ratio x liability
+    value, excluding the buffer), and both strategies honour it.  At 90% (runs 20 rule, 21
+    mandate; the T = 36 book is cash-rich) the floor binds at the decision -- cash is below it
+    -- and the plan differs from the 1% default (runs 0, 1): it leaves liquidity >= floor +
+    the post-plan buffer, which the default plan does not."""
+    for t in (11, 23):
+        a, b = m.Path[0].Run[base].plan(t), m.Path[0].Run[high].plan(t)
+        assert not (np.array_equal(a.buy_rows, b.buy_rows) and np.allclose(a.buy_units, b.buy_units)
+                    and np.isclose(a.sell_units.sum(), b.sell_units.sum()))
+        R = m.Path[0].Run[high]
+        inp, liq, buf = _after_plan(R.Decision[t], b)
+        assert inp.floor == pytest.approx(0.90 * R.P.liab_value(t))
+        if t == 11:                                                  # binding at the decision
+            assert float(inp.cash @ inp.fx) < inp.floor
+        assert liq >= inp.floor + buf - 1e-6 * inp.floor
+        assert b.diagnostics['floor_gap'] == 0.0
+        assert float((inp.cash + a.cash_delta) @ inp.fx) < inp.floor
+
+
 def test_strategy_interface_plans(m):
     """One interface: rule and mandate both return a TradePlan at decisions; the funding rule
     returns one in other months; per-unit sells and pro-rata funding are settings."""

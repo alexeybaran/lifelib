@@ -97,25 +97,32 @@ def pool(fx, C, S, rep=0, n_iss=4, ratings=('GOV', 'AA', 'A', 'BBB'), fwd=True, 
     return out
 
 
+def shares(C, rep):
+    """Liability (and opening book) share of each currency: 70% reporting, the rest equal."""
+    w = np.full(C, 0.3 / max(C - 1, 1))
+    w[rep] = 0.7 if C > 1 else 1.0
+    return w
+
+
 def inputs(*, C=2, S=2, rep=0, fx=None, cash=None, held=None, q=None, cand=None, floor=0.0,
-           buffer=0.0, liab=1.0e6, cohort=None, origin=None, mode='net', **kw):
+           buffer=0.0, liab=1.0e6, cohort=None, origin=None, mode='net', swap=5.0e4, **kw):
+    """A decision with liabilities of ``liab`` (reporting value; 70% in the reporting
+    currency ``rep``), a book of government bonds in every currency, a corporate bond and a
+    receiver swap in the reporting currency; the pool of ``pool``."""
     fx = np.array([1.0, 1.1, 0.9][:C]) if fx is None else np.asarray(fx, float)
-    if fx[rep] != 1.0:
-        fx = fx / fx[rep]
+    fx = fx / fx[rep]
+    w = shares(C, rep)
     if held is None:
         held = [unit('bond', c, fx, C, S, issuer=f'GOV{c}', rating='GOV', tenor=t)
                 for c in range(C) for t in (24, 120, 360)]
         held += [unit('bond', rep, fx, C, S, issuer=f'A{rep}00', rating='A', tenor=60),
                  unit('swap', rep, fx, C, S, tenor=120, netting=1)]
-        q = [1.0e5] * (len(held) - 1) + [2.0e5]
+        q = [3.0e5 * w[c] / fx[c] for c in range(C) for _ in range(3)] + [1.0e5, swap]
     H = table(held, q, cohort, origin)
     Cd = table(cand if cand is not None else pool(fx, C, S, rep))
-    lv = np.zeros(C)
-    lv[rep] = liab
-    lkr = np.zeros(C * J)
-    lkr[rep * J:(rep + 1) * J] = -liab * 1e-4 * np.array([0.5, 1.5, 3.0, 2.5, 1.0])
-    lad = np.zeros((C, 1))
-    lad[rep, 0] = 0.08 * liab
+    lv = liab * w
+    lkr = (-lv[:, None] * 1e-4 * np.array([0.5, 1.5, 3.0, 2.5, 1.0])[None, :]).ravel()
+    lad = (0.08 * lv / fx)[:, None]
     cash = np.full(C, 2.0e4) if cash is None else np.asarray(cash, float)
     return dec.DecisionInputs(as_of=11, held=H, cand=Cd, cash=cash, fx=fx, liab_value_ccy=lv,
                               liab_kr=lkr, liab_lad=lad, floor=floor, buffer=buffer,
@@ -142,21 +149,27 @@ def sold_by_origin(plan, inp):
 
 # ------------------------------------------------------------------ 1. CORE-1 additions
 
-def test_named_stress_rows_on_post_trade_positions():
-    """Addition: one margin row per named stress (``vm.s{k}``) on the post-trade positions,
-    in place of X-OPT's linear estimate (rows ``vm.up`` / ``vm.down``)."""
-    inp = inputs()
+def _solved(inp, md=None):
     st, ca, li, mk = dec.to_mandate_objects(inp)
-    plan = xmandate.decide(mandate(), st, ca, li, mk, keep=True)
-    m, V, D, sol = plan.diagnostics['_model']
-    assert {'vm.s0', 'vm.s1'} <= set(m.cons) and not {'vm.up', 'vm.down'} & set(m.cons)
-    post = sol.eval(V.post)
-    held, cand = post['held'], post['cand']
-    calls = [-(held @ D.held[f'dvd{k}'] + cand @ D.cand[f'dvd{k}']) for k in range(2)]
-    assert sol[V.buf][0] >= max(max(calls), 0.0) - 1e-6
-    st2, ca2, li2, mk2 = dec.to_mandate_objects(inputs(S=0))
-    plan2 = xmandate.decide(mandate(), st2, ca2, li2, mk2, keep=True)
-    assert {'vm.up', 'vm.down'} <= set(plan2.diagnostics['_model'][0].cons)
+    plan = xmandate.decide(md or mandate(), st, ca, li, mk, keep=True)
+    return plan, plan.diagnostics['_model']
+
+
+def test_named_stress_rows_on_post_trade_positions():
+    """Addition: margin rows per named stress on the post-trade positions -- net (``vm.s{k}``)
+    or gross by netting set (``vm.g{k}``) -- in place of X-OPT's linear estimate (``vm.up`` /
+    ``vm.down``); without stress columns, the fixed buffer of the inputs (``vm.fixed``)."""
+    for mode, rows in (('net', {'vm.s0', 'vm.s1'}), ('gross', {'vm.g0', 'vm.g1'})):
+        inp = inputs(mode=mode, swap=2.0e5)
+        plan, (m, V, D, sol) = _solved(inp)
+        assert plan.status == 'optimal' and rows <= set(m.cons)
+        assert not {'vm.up', 'vm.down', 'vm.fixed'} & set(m.cons)
+        hq, cq = dec.post_units(inp, plan)
+        assert sol[V.buf][0] == pytest.approx(dec.stressed_buffer(inp, hq, cq), rel=1e-6)
+        assert sol[V.buf][0] > 1e3
+    plan, (m, V, D, sol) = _solved(inputs(S=0, buffer=5.0e3))
+    assert 'vm.fixed' in m.cons and not {'vm.up', 'vm.down', 'vm.s0'} & set(m.cons)
+    assert sol[V.buf][0] == pytest.approx(5.0e3)
 
 
 def test_sale_haircut_in_proceeds():
@@ -186,7 +199,7 @@ def test_sale_haircut_in_proceeds():
 def test_rule_buy_names_and_rest_tenor():
     """Addition: the rule spreads each purchase over ``buy_names`` names and buys the
     remainder in the tenor window ``rest_tenor``."""
-    inp = inputs(cash=np.array([3.0e5, 0.0]))
+    inp = inputs(C=1, cash=np.array([3.0e5]))
     md = mandate(kr_tol_rel=1.0e6, allow_derivatives=False)
     one = rule_decide(md, inp, rebalance=False)
     many = rule_decide(replace(md, params=replace(md.params, buy_names=6, rest_tenor=(230, 361))),
@@ -277,3 +290,70 @@ def test_decisions_policy_and_reproducibility():
         Decisions(md, 'sometimes')
     with pytest.raises(ValueError):
         Decisions(md, reproducibility='quick')
+
+
+# ------------------------------------------------------------------ 3. one floor
+
+def _liquidity(inp, plan):
+    """Liquidity after the plan (cash by currency at fx) and the margin buffer of the
+    post-plan positions (worst named stress, net or gross by netting set; the fixed buffer
+    without stress columns) -- computed here from the plan and the inputs."""
+    liq = float((inp.cash + plan.cash_delta) @ inp.fx)
+    h, c = inp.held, inp.cand
+    if not h.dvd.shape[1]:
+        return liq, float(inp.buffer)
+    q = h.q.copy()
+    pos = {(int(a), int(b)): i for i, (a, b) in enumerate(zip(h.cohort, h.row))}
+    for a, b, d in zip(plan.sell_cohort, plan.sell_row, plan.sell_dq):
+        q[pos[(int(a), int(b))]] += d
+    u = np.zeros(c.n)
+    np.add.at(u, plan.buy_rows, plan.buy_units)
+    calls = []
+    for k in range(h.dvd.shape[1]):
+        by = {}
+        for x, n in ((h, q), (c, u)):
+            for ns in set(x.netting[x.netting >= 0].tolist()):
+                m = x.netting == ns
+                by[ns] = by.get(ns, 0.0) + float(n[m] @ x.dvd[m, k])
+        calls.append(max(0.0, -sum(by.values())) if inp.buffer_mode == 'net'
+                     else sum(max(0.0, -v) for v in by.values()))
+    return liq, max(calls)
+
+
+def _decide(name, md, inp):
+    return rule_decide(md, inp, rebalance=False) if name == 'rule' else lp_decide(md, inp)
+
+
+@pytest.mark.parametrize('mode', ['net', 'gross', 'fixed'])
+@pytest.mark.parametrize('name', ['rule', 'lp'])
+def test_floor_binding_both_strategies(name, mode):
+    """The floor contract: cash at the decision is below the floor; the plan leaves liquidity
+    >= floor + the buffer of the post-plan positions (net or gross by netting set under the
+    named stresses; the fixed buffer without stress columns), selling as needed -- and a plan
+    without the floor would have left less."""
+    kw = dict(S=0, buffer=3.0e4) if mode == 'fixed' else dict(mode=mode)
+    md = mandate(turnover_max=1.0)
+    inp = inputs(cash=np.array([-5.0e4, 0.0]), floor=2.0e5, swap=2.0e5, **kw)
+    assert float(inp.cash @ inp.fx) < inp.floor
+    plan = _decide(name, md, inp)
+    liq, buf = _liquidity(inp, plan)
+    assert liq >= inp.floor + buf - 1e-6 * inp.floor
+    assert plan.diagnostics['floor_gap'] == 0.0
+    free = _decide(name, md, inputs(cash=np.array([-5.0e4, 0.0]), floor=0.0, swap=2.0e5, **kw))
+    assert _liquidity(inp, free)[0] < inp.floor
+
+
+@pytest.mark.parametrize('name', ['rule', 'lp'])
+def test_floor_unreachable_sells_free_units_and_reports_gap(name):
+    """When the free units cannot meet floor + buffer, every free cash instrument is sold
+    (every currency) and the remaining gap is reported in ``diagnostics['floor_gap']``."""
+    inp = inputs(cash=np.array([-5.0e4, 0.0]), floor=5.0e6)
+    plan = _decide(name, mandate(turnover_max=1.0), inp)
+    h = inp.held
+    sold = np.zeros(h.n)
+    np.add.at(sold, plan.sell_row, plan.sell_units)          # one cohort: row = position
+    cash_inst = (h.kind == 0) & (h.q > 0)
+    assert np.allclose(sold[cash_inst], h.free[cash_inst], rtol=1e-9)
+    liq, buf = _liquidity(inp, plan)
+    assert plan.diagnostics['floor_gap'] == pytest.approx(inp.floor + buf - liq, rel=1e-9)
+    assert plan.diagnostics['floor_gap'] > 3.0e6

@@ -1,34 +1,44 @@
 """The inner (rule-based) strategy: predetermined, deterministic, and it sells.
 
-What an inner regulatory projection may use: no optimisation, fixed priorities, the same named
-rows as the outer LP to check against.  In this order (all amounts from the decision data of
-the mandate, ``xmandate.decision_data``, per held unit):
+What an inner projection may use: no optimisation, fixed priorities, the same named rows as the
+outer LP to check against.  In this order (all amounts from the decision data of the mandate,
+``xmandate.decision_data``, per held unit):
 
 1. **Cash targets** per currency: the constrained ladder buckets' shortfall with the buffer;
-   the reporting cash floor and a stressed variation-margin reserve in the reporting currency.
-2. **Rebalancing sales** (R1 ¶28(34)(b): sell where required to keep the allocation within its
-   limits): group limits (issuer, rating, sector, currency upper limits) -- the excess of each
-   group is sold pro rata across its sellable positions; key-rate bands -- where the assets'
-   key-rate risk at (currency, key) exceeds the liabilities' by more than the band, the
-   holdings whose remaining maturity is nearest that key are sold pro rata until the gap is
-   back at half the band (keys from the longest).
-3. **Shortfall sales** (¶28(34)(a)): a currency below its cash target after FX from other
-   currencies' surplus sells cash instruments of that currency, either by a **fixed priority**
+   on top, in the reporting currency, whatever the **floor contract** still needs: liquidity
+   after the plan (every currency at fx) >= the decision's floor + the margin buffer of the
+   post-trade positions (the worst named stress revalued, net or gross by netting set; the
+   fixed buffer of the inputs without stress columns).  No other cash floor.
+2. **Rebalancing sales** (sell where required to keep the allocation within its limits): group
+   limits (issuer, rating, sector, currency upper limits) -- the excess of each group is sold
+   pro rata across its sellable positions; key-rate bands -- where the assets' key-rate risk at
+   (currency, key) exceeds the liabilities' by more than the band, the holdings whose remaining
+   maturity is nearest that key are sold pro rata until the gap is back at half the band (keys
+   from the longest).
+3. **Shortfall sales**: a currency below its cash target after FX from other currencies'
+   surplus sells cash instruments of that currency, either by a **fixed priority**
    (``sale_mode='priority'``: government first, then by rating, then shortest remaining
-   maturity; LLSBA code "1") or **pro rata** (``'pro_rata'``: every sellable position in
-   proportion; code "P").  Unsellable holdings (``held['sellable']`` False) are never sold.
+   maturity) or **pro rata** (``'pro_rata'``: every sellable position in proportion); a
+   shortfall left then sells other currencies' cash instruments (same order) and converts the
+   proceeds.  Unsellable holdings (``held['sellable']`` False) are never sold; derivatives are
+   not closed.  What a framework calls these modes is framework data (``frameworks/``).
 4. **Purchases by ladder**: the budget per currency (cash above target, split by liability
    currency shares with explicit FX) buys, for each key from the longest whose asset risk falls
    short of the liabilities' by more than the band, the eligible bond nearest the key tenor by
    a fixed preference (highest spread, then issuer, then terms hash), sized to close the gap
-   within issuer/rating headroom, budget and turnover; any remainder buys 3-7y bonds by the
-   same preference.
-5. **FX hedge** with the 1y forward when the FX exposure exceeds its limit; **swap overlay**
-   (par swaps at the key tenors) for key-rate gaps the budget could not close, within the
-   notional limit.
+   within issuer/rating headroom, budget and turnover, spread over ``buy_names`` names; any
+   remainder buys bonds in the tenor window ``rest_tenor`` by the same preference.
+5. **FX hedge** of each foreign currency whose exposure exceeds its limit, with the one-year
+   forward selected by its legs (the forward whose value by currency is long / short that
+   currency against the reporting currency, as the exposure needs); **swap overlay** (par swaps
+   at the key tenors) for key-rate gaps the budget could not close, within the notional limit.
+   Both are capped so that the margin buffer of the post-trade positions stays within the cash
+   above the floor.
 
-Every step is a closed-form sizing; ordering ties are broken by the terms hash, so the plan
-does not depend on the order of the pool or the book.
+Every step is a closed-form sizing; ordering ties are broken by the terms hash (candidates) and
+the stable origin ids (held units), so the plan does not depend on the order of the pool or the
+blocking of the book.  Nothing assumes the reporting currency's index or the number of
+currencies (``D.rep``, ``D.C``).
 """
 from dataclasses import replace
 
@@ -65,6 +75,7 @@ class _Book:
             ok = k >= 0
             s = np.bincount(k[ok], hinv[ok])
             self.inv[lim.attr] = {int(i): float(s[i]) for i in np.nonzero(s)[0]}
+        self.margin = _Margin(D, p)
 
     # ------------------------------------------------------------------ trades
     def sell(self, idx, units):
@@ -81,6 +92,7 @@ class _Book:
         self.kr += dq @ h['kr'][idx]
         self.lad += dq @ h['lad'][idx]
         self.vccy += dq @ h['vccy'][idx]
+        self.margin.add(h, idx, dq)
         c = h['ccy'][idx]
         self.cash += np.bincount(c, units * h['proceeds'][idx], minlength=D.C)
         self.cost += np.bincount(c, units * h['cost'][idx] / self.fx[c], minlength=D.C)
@@ -103,6 +115,7 @@ class _Book:
         self.kr += u * c_['kr'][i]
         self.lad += u * c_['lad'][i]
         self.vccy += u * c_['vccy'][i]
+        self.margin.add(c_, np.array([i]), np.array([u]))
         self.turnover_left -= abs(u * c_['inv'][i])
         for lim in self.p.limits:
             k = int(c_[lim.attr][i])
@@ -115,6 +128,70 @@ class _Book:
         self.cash[o] -= amt
         self.cash[c] += amt * self.fx[o] / self.fx[c] * (1 - self.p.fx_cost)
         self.fxconv.append((o, c, amt))
+
+    def liquidity(self):
+        return float(self.cash @ self.fx)
+
+
+class _Margin:
+    """The margin buffer of the running post-trade positions: per named stress and netting
+    set, the change of the derivatives' value ([S, NS]); reduced net or gross as the inputs
+    say.  Without stress columns: the fixed buffer of the inputs (or, outside the core, X-OPT's
+    linear estimate, both directions)."""
+
+    def __init__(self, D, p):
+        self.D, self.S = D, D.S
+        self.mode = D.buffer_mode
+        h = D.held
+        if self.S:
+            self.cols = [f'dvd{k}' for k in range(self.S)]
+            self.NS = max(D.nets.n, 1)
+            self.m = np.zeros((self.S, self.NS))
+            self.add(h, np.arange(h.n), h['q'])
+        else:
+            self.lin = float(h['q'] @ h['dvd'])
+
+    def add(self, ix, idx, dq):
+        if not len(idx):
+            return
+        if not self.S:
+            self.lin += float(dq @ ix['dvd'][idx])
+            return
+        ns = ix['netting'][idx]
+        ok = ns >= 0
+        for k, col in enumerate(self.cols):
+            self.m[k] += np.bincount(ns[ok], dq[ok] * ix[col][idx][ok], minlength=self.NS)
+
+    def buffer(self):
+        if self.S:
+            if self.mode == 'gross':
+                return float(np.maximum(0.0, -self.m).sum(axis=1).max())
+            return float(max(0.0, (-self.m.sum(axis=1)).max()))
+        if self.D.floor is not None:
+            return self.D.buffer
+        return abs(self.lin)
+
+    def cap(self, c, i, room, fee=0.0):
+        """Most units of candidate ``i`` (a derivative) that keep buffer + fees within
+        ``room`` (cash above the floor, reporting)."""
+        if not self.S:
+            if self.D.floor is not None:
+                return (room - self.D.buffer) / fee if fee > 0 else np.inf
+            d0, s0 = float(c['dvd'][i]), self.lin                   # |S + u dv| <= room
+            return ((room - s0) / d0 if d0 > 0 else (-room - s0) / d0) if d0 != 0 else np.inf
+        dv = np.array([c[col][i] for col in self.cols])
+        n = int(c['netting'][i])
+        out = room / fee if fee > 0 else np.inf
+        for k in range(self.S):
+            if self.mode == 'gross' and n >= 0:
+                other = float(np.maximum(0.0, -np.delete(self.m[k], n)).sum())
+                base, avail = self.m[k, n], room - other
+            else:
+                base, avail = self.m[k].sum(), room
+            slope = fee - dv[k]                       # d(call + fees) / du, call = -(base + u dv)
+            if slope > 0:
+                out = min(out, (avail + base) / slope)
+        return max(out, 0.0)
 
 
 def _limits(p):
@@ -133,6 +210,29 @@ def _cap(limits, attr, key, base):
     return per.get(key, (0.0, mx))[1] * base
 
 
+def _sell_for(B, idx, amount, sale_mode, hash_h):
+    """Sell held units ``idx`` (one currency) to raise ``amount`` (local) by the sale mode."""
+    h = B.D.held
+    left = h['free'][idx] - B.sold[idx]
+    pr = h['proceeds'][idx]
+    if sale_mode == 'pro_rata':
+        tot = float(left @ pr)
+        if tot > 0:
+            B.sell(idx, min(1.0, amount * 1.0001 / tot) * left)
+        return
+    gov = (h['sector'][idx] != 0).astype(int)
+    order = np.lexsort((hash_h[idx], h['last'][idx], h['rating'][idx], gov))
+    idx, left, pr = idx[order], left[order], pr[order]
+    cum = np.cumsum(left * pr)
+    kcut = int(np.searchsorted(cum, amount * 1.0001))
+    units = left.copy()
+    units[kcut + 1:] = 0.0
+    if kcut < len(idx):
+        prev = cum[kcut - 1] if kcut > 0 else 0.0
+        units[kcut] = max(amount * 1.0001 - prev, 0.0) / max(pr[kcut], 1e-12)
+    B.sell(idx, units)
+
+
 def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=True, D=None):
     """The rule decision -> TradePlan (method 'rule').  ``D`` may be passed (decision data of a
     per-unit mandate) to share it with a checker."""
@@ -141,30 +241,22 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
         D = decision_data(replace(p, sell_granularity='unit'), state, cands, liab, mkt)
     h, c = D.held, D.cand
     B = _Book(D, p)
-    C, J, nb, fx, base = D.C, D.J, D.nb, D.fx, D.base
+    C, J, nb, fx, base, rep = D.C, D.J, D.nb, D.fx, D.base, D.rep
     lims = _limits(p)
     band = p.kr_tol_rel * np.abs(D.L_kr) + p.kr_tol_abs
     cashinst = ~h['deriv'] & (h['kind'] == 0) & (h['q'] > 0) & h['sellable']
     hash_h = _held_hash(h)
+    floor = p.min_cash_share * base if D.floor is None else D.floor
     # ------------------------------------------------------------------ 1. cash targets
     need = D.liab_lad.reshape(C, nb)
 
-    S_n = D.S
-    dcols = [f'dvd{k}' for k in range(S_n)] if S_n else ['dvd']
-
-    def stressed_vm():                     # signed, net across netting sets, per stress
-        post = h['q'] - h['sgn'] * B.sold
-        return np.array([float(post @ h[k]) + sum(u * c[k][i] for i, u in B.buys.items())
-                         for k in dcols])
-
-    def vm_need():
-        s_ = stressed_vm()
-        need_ = float(np.maximum(0.0, -s_).max()) if S_n else float(np.abs(s_).max())
-        return max(need_, D.policy_buffer)
-
     def targets(vm=True):
+        """Cash per currency: the ladder's shortfall; then, in the reporting currency, what
+        floor + buffer of the post-trade positions still needs on the total."""
         t = np.maximum(need - B.lad.reshape(C, nb), 0.0).max(1) * 1.001
-        t[0] += (p.min_cash_share * base + (vm_need() if vm else 0.0)) / fx[0]
+        short = (floor + (B.margin.buffer() if vm else 0.0)) * 1.0001 - float(t @ fx)
+        if short > 0:
+            t[rep] += short / fx[rep]
         return t
     # ------------------------------------------------------------------ 2. rebalancing sales
     if rebalance:
@@ -197,36 +289,35 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
     # ------------------------------------------------------------------ 3. shortfall sales
     target = targets()                     # after rebalancing (sales change the ladder)
     trace = [('after rebalancing', B.cash.copy(), target.copy())]
-    if p.fx_conversion and C > 1:
-        _fx_fill(B, target, C)
-    for cc in range(C):
-        short = target[cc] - B.cash[cc]
-        if short <= 0:
-            continue
-        idx = np.nonzero(cashinst & (h['ccy'] == cc))[0]
-        left = h['free'][idx] - B.sold[idx]
-        pr = h['proceeds'][idx]
-        if sale_mode == 'pro_rata':
-            tot = float(left @ pr)
-            if tot > 0:
-                B.sell(idx, min(1.0, short * 1.0001 / tot) * left)
-        else:
-            gov = (h['sector'][idx] != 0).astype(int)
-            order = np.lexsort((hash_h[idx], h['last'][idx], h['rating'][idx], gov))
-            idx, left, pr = idx[order], left[order], pr[order]
-            cum = np.cumsum(left * pr)
-            kcut = int(np.searchsorted(cum, short * 1.0001))
-            units = left.copy()
-            units[kcut + 1:] = 0.0
-            if kcut < len(idx):
-                prev = cum[kcut - 1] if kcut > 0 else 0.0
-                units[kcut] = max(short * 1.0001 - prev, 0.0) / max(pr[kcut], 1e-12)
-            B.sell(idx, units)
+    order = [rep] + [x for x in range(C) if x != rep]
+    for _ in range(4):                     # sales lower receipts, so the ladder may need more
+        if np.all(B.cash >= target - 1e-9 * max(1.0, float(np.abs(target).max()))):
+            break
+        if p.fx_conversion and C > 1:
+            _fx_fill(B, target, C)
+        for cc in range(C):
+            short = target[cc] - B.cash[cc]
+            if short > 0:
+                _sell_for(B, np.nonzero(cashinst & (h['ccy'] == cc))[0], short, sale_mode,
+                          hash_h)
+        if p.fx_conversion and C > 1:      # a shortfall left: other currencies' assets
+            for cc in order:
+                for o in order:
+                    short = target[cc] - B.cash[cc]
+                    if o == cc or short <= 1e-9:
+                        continue
+                    spare = max(B.cash[o] - target[o], 0.0)
+                    want = short * fx[cc] / fx[o] / (1 - p.fx_cost)
+                    if want > spare:
+                        _sell_for(B, np.nonzero(cashinst & (h['ccy'] == o))[0], want - spare,
+                                  sale_mode, hash_h)
+                    B.convert(o, cc, min(want, max(B.cash[o] - target[o], 0.0)))
+        target = targets()
     # ------------------------------------------------------------------ 4. purchases by ladder
     trace.append(('after shortfall sales', B.cash.copy(), target.copy()))
     target = targets()
     if p.allow_derivatives:                      # reserve the stressed VM of a swap overlay
-        target[0] += p.vm_stress_bp * float(np.abs(D.L_kr - B.kr).sum()) / KR_SCALE / fx[0]
+        target[rep] += p.vm_stress_bp * float(np.abs(D.L_kr - B.kr).sum()) / KR_SCALE / fx[rep]
     budget = np.maximum(B.cash - target, 0.0)
     if p.fx_conversion and C > 1:
         lv = D.ccys['liab_v']
@@ -238,7 +329,8 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                     B.convert(o, a_, amt)
                     budget[o] -= amt
                     budget[a_] += amt * fx[o] / fx[a_] * (1 - p.fx_cost)
-    bonds = np.nonzero((c['kind'] == 0) & np.asarray(cands.ev.live, bool)[c['row']])[0]
+    live = np.asarray(cands.ev.live, bool)[c['row']]
+    bonds = np.nonzero((c['kind'] == 0) & live)[0]
     spread = np.where(np.abs(c['v']) > 0, c['carry'] / np.maximum(np.abs(c['v']), 1e-12), 0.0)
     tenor = D.cands.book.u_tenor[c['row']]
     pref = lambda ix: ix[np.lexsort((c['hash'][ix], c['issuer'][ix], -spread[ix]))]
@@ -293,23 +385,32 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                 B.buy(i, u)
                 n_left = max(n_left - 1, 1)
     trace.append(('after purchases', B.cash.copy(), target.copy()))
+
+    def room():
+        """Cash above the floor (and the ladder) for the margin buffer, reporting."""
+        return max(B.cash[rep] - targets(vm=False)[rep], 0.0) * fx[rep]
     # ------------------------------------------------------------------ 5. FX hedge, swaps
-    if C > 1:
-        fwd = np.nonzero((c['kind'] == 3) & np.asarray(cands.ev.live, bool)[c['row']])[0]
-        e = B.vccy[1] + B.cash[1] * fx[1] - D.ccys['liab_v'][1]
-        lim = p.fx_exposure_max * base
-        if abs(e) > lim and len(fwd):
-            i = int(fwd[0] if e < 0 else fwd[1])
-            u = min((abs(e) - 0.5 * lim) / max(abs(c['vccy'][i, 1]), 1e-12), ladder_cap(i))
-            if u > 1e-9:
-                B.buy(i, u)
+    lim = p.fx_exposure_max * base
+    fwd = np.nonzero((c['kind'] == 3) & live)[0]
+    for f in range(C):
+        if f == rep or not len(fwd):
+            continue
+        e = B.vccy[f] + B.cash[f] * fx[f] - D.ccys['liab_v'][f]
+        if abs(e) <= lim:
+            continue
+        i = _forward(c, fwd, f, rep, -np.sign(e))
+        if i is None:
+            continue
+        per = abs(c['vccy'][i, f])
+        u = min((abs(e) - 0.5 * lim) / max(per, 1e-12), ladder_cap(i),
+                B.margin.cap(c, i, room(), c['cost'][i]))
+        if u > 1e-9:
+            B.buy(i, u)
     if p.allow_derivatives:
         notional_left = p.deriv_notional_max * base - float(h['absq'] @ h['notional']) \
             - sum(abs(u) * c['notional'][i] for i, u in B.buys.items()) \
             + float(B.sold @ h['notional'])
-        room = max(B.cash[0] - targets(vm=False)[0], 0.0) * fx[0]  # cash for the margin buffer
-        S = stressed_vm()
-        sw = np.nonzero((c['kind'] == 1) & np.asarray(cands.ev.live, bool)[c['row']])[0]
+        sw = np.nonzero((c['kind'] == 1) & live)[0]
         for cc in range(C):
             for j in range(J - 1, -1, -1):
                 col = cc * J + j
@@ -321,25 +422,30 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                 if not len(cand):
                     continue
                 i = int(cand[np.lexsort((c['hash'][cand], c['netting'][cand]))[0]])
-                dv = np.array([c[k][i] for k in dcols])             # keep the call <= room
-                if S_n:
-                    neg = dv < 0
-                    vm_cap = float(np.min((room + S[neg]) / -dv[neg])) if neg.any() else np.inf
-                else:
-                    d0, s0 = dv[0], S[0]
-                    vm_cap = ((room - s0) / d0 if d0 > 0 else (-room - s0) / d0) if d0 != 0 else np.inf
                 u = min(gap / c['kr'][i, col], notional_left / max(c['notional'][i], 1e-12),
-                        max(vm_cap, 0.0), ladder_cap(i))
+                        B.margin.cap(c, i, room(), c['cost'][i]), ladder_cap(i))
                 if u > 1e-9:
                     fee = u * c['cost'][i] / fx[cc]
-                    if B.cash[cc] < fee and cc != 0:                # pay the fee in its currency
-                        B.convert(0, cc, (fee - B.cash[cc]) * fx[cc] / fx[0] / (1 - p.fx_cost))
+                    if B.cash[cc] < fee and cc != rep:              # pay the fee in its currency
+                        B.convert(rep, cc, (fee - B.cash[cc]) * fx[cc] / fx[rep] / (1 - p.fx_cost))
                     B.buy(i, u)
                     notional_left -= u * c['notional'][i]
-                    S = S + u * dv
     trace.append(('after overlay', B.cash.copy(), target.copy()))
     B.trace = trace
     return _plan(B, D, p, state, mkt, sale_mode)
+
+
+def _forward(c, fwd, f, rep, side):
+    """The forward (by its legs' value by currency) that is long (``side`` > 0) or short
+    currency ``f`` against the reporting currency and nothing else; ties by the terms hash."""
+    v = c['vccy'][fwd]
+    others = np.delete(v, [f, rep], axis=1) if v.shape[1] > 2 else np.zeros((len(fwd), 0))
+    ok = (np.sign(v[:, f]) == side) & (np.sign(v[:, rep]) == -side) & \
+        (np.abs(others).sum(axis=1) <= 1e-12 * np.abs(v[:, f]))
+    if not ok.any():
+        return None
+    cand = fwd[ok]
+    return int(cand[np.lexsort((c['hash'][cand],))][0])
 
 
 def _fx_fill(B, target, C):
