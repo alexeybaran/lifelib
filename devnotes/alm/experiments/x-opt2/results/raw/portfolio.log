@@ -1,0 +1,8 @@
+{"N": 1000, "M": 1000, "method": "lp", "gran": "group", "pricing": 300, "sale_mode": "priority", "build": 0.10523555300005683, "wall": 1.9764411090000067, "deci
+{"N": 5000, "M": 1000, "method": "lp", "gran": "group", "pricing": 300, "sale_mode": "priority", "build": 0.1353769409997767, "wall": 3.0983854790001715, "decis
+{"N": 5000, "M": 10000, "method": "lp", "gran": "group", "pricing": 300, "sale_mode": "priority", "build": 0.14621184999987236, "wall": 4.08002766699974, "decis
+{"N": 10000, "M": 10000, "method": "lp", "gran": "group", "pricing": 300, "sale_mode": "priority", "build": 0.16524441399997158, "wall": 5.099226121000356, "dec
+{"N": 5000, "M": 10000, "method": "lp", "gran": "unit", "pricing": 0, "sale_mode": "priority", "build": 0.15168516900030227, "wall": 6.230294818999937, "decisio
+{"N": 5000, "M": 10000, "method": "rule", "gran": "group", "pricing": 0, "sale_mode": "priority", "build": 0.1314209759998448, "wall": 1.6322343720003119, "deci
+{"N": 5000, "M": 10000, "method": "rule", "gran": "group", "pricing": 0, "sale_mode": "pro_rata", "build": 0.12889987100015787, "wall": 1.6860773779999363, "dec
+{"N": 10000, "M": 100000, "method": "lp", "gran": "group", "pricing": 300, "sale_mode": "priority", "build": 0.17253530099969794, "wall": 13.929280127999846, "d

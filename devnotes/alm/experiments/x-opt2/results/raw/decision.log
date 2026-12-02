@@ -1,0 +1,31 @@
+{"N": 1000, "M": 1000, "k0": 0, "gran": "group", "options": "default", "reps": 7, "compiled": true, "prepare_s": 0.0013617640001939435, "phases": {"data": {"min
+{"N": 1000, "M": 1000, "k0": 0, "gran": "unit", "options": "default", "reps": 7, "compiled": true, "prepare_s": 0.0014443430000028457, "phases": {"data": {"min"
+{"N": 1000, "M": 1000, "k0": 300, "gran": "group", "options": "default", "reps": 7, "compiled": true, "prepare_s": 0.001524085999790259, "phases": {"data": {"mi
+{"N": 1000, "M": 1000, "k0": 300, "gran": "unit", "options": "default", "reps": 7, "compiled": true, "prepare_s": 0.0013190230001782766, "phases": {"data": {"mi
+{"N": 5000, "M": 1000, "k0": 0, "gran": "group", "options": "default", "reps": 7, "compiled": true, "prepare_s": 0.00162118899993402, "phases": {"data": {"min":
+{"N": 5000, "M": 1000, "k0": 0, "gran": "unit", "options": "default", "reps": 7, "compiled": true, "prepare_s": 0.0013281779999942955, "phases": {"data": {"min"
+{"N": 5000, "M": 1000, "k0": 300, "gran": "group", "options": "default", "reps": 7, "compiled": true, "prepare_s": 0.0014526879999721132, "phases": {"data": {"m
+{"N": 5000, "M": 1000, "k0": 300, "gran": "unit", "options": "default", "reps": 7, "compiled": true, "prepare_s": 0.0015135829999053385, "phases": {"data": {"mi
+{"N": 5000, "M": 10000, "k0": 0, "gran": "group", "options": "default", "reps": 7, "compiled": true, "prepare_s": 0.003462461000026451, "phases": {"data": {"min
+{"N": 5000, "M": 10000, "k0": 0, "gran": "unit", "options": "default", "reps": 7, "compiled": true, "prepare_s": 0.003108204999989539, "phases": {"data": {"min"
+{"N": 5000, "M": 10000, "k0": 300, "gran": "group", "options": "default", "reps": 7, "compiled": true, "prepare_s": 0.0031130089998896437, "phases": {"data": {"
+{"N": 5000, "M": 10000, "k0": 300, "gran": "unit", "options": "default", "reps": 7, "compiled": true, "prepare_s": 0.0028788839999833726, "phases": {"data": {"m
+{"N": 10000, "M": 10000, "k0": 0, "gran": "group", "options": "default", "reps": 7, "compiled": true, "prepare_s": 0.0032309569999142695, "phases": {"data": {"m
+{"N": 10000, "M": 10000, "k0": 0, "gran": "unit", "options": "default", "reps": 7, "compiled": true, "prepare_s": 0.00303460999998606, "phases": {"data": {"min"
+{"N": 10000, "M": 10000, "k0": 300, "gran": "group", "options": "default", "reps": 7, "compiled": true, "prepare_s": 0.0032353629999306577, "phases": {"data": {
+{"N": 10000, "M": 10000, "k0": 300, "gran": "unit", "options": "default", "reps": 7, "compiled": true, "prepare_s": 0.0030748020001283294, "phases": {"data": {"
+{"N": 10000, "M": 100000, "k0": 0, "gran": "group", "options": "default", "reps": 7, "compiled": true, "prepare_s": 0.03870839999990494, "phases": {"data": {"mi
+{"N": 10000, "M": 100000, "k0": 0, "gran": "unit", "options": "default", "reps": 7, "compiled": true, "prepare_s": 0.04080976500017641, "phases": {"data": {"min
+{"N": 10000, "M": 100000, "k0": 300, "gran": "group", "options": "default", "reps": 7, "compiled": true, "prepare_s": 0.03738856999984819, "phases": {"data": {"
+{"N": 10000, "M": 100000, "k0": 300, "gran": "unit", "options": "default", "reps": 7, "compiled": true, "prepare_s": 0.03748476400005529, "phases": {"data": {"m
+{"N": 10000, "M": 10000, "k0": 300, "gran": "group", "options": "primal", "reps": 7, "compiled": true, "prepare_s": 0.0031297539999286528, "phases": {"data": {"
+{"N": 10000, "M": 10000, "k0": 0, "gran": "unit", "options": "primal", "reps": 7, "compiled": true, "prepare_s": 0.003147421999983635, "phases": {"data": {"min"
+{"N": 10000, "M": 10000, "k0": 300, "gran": "group", "options": "devex", "reps": 7, "compiled": true, "prepare_s": 0.003384719000223413, "phases": {"data": {"mi
+{"N": 10000, "M": 10000, "k0": 0, "gran": "unit", "options": "devex", "reps": 7, "compiled": true, "prepare_s": 0.0029578769999716314, "phases": {"data": {"min"
+{"N": 10000, "M": 10000, "k0": 300, "gran": "group", "options": "dantzig", "reps": 7, "compiled": true, "prepare_s": 0.003124374999970314, "phases": {"data": {"
+{"N": 10000, "M": 10000, "k0": 0, "gran": "unit", "options": "dantzig", "reps": 7, "compiled": true, "prepare_s": 0.0030732430000171007, "phases": {"data": {"mi
+{"N": 10000, "M": 10000, "k0": 300, "gran": "group", "options": "presolve", "reps": 7, "compiled": true, "prepare_s": 0.0031686970000919246, "phases": {"data": 
+{"N": 10000, "M": 10000, "k0": 0, "gran": "unit", "options": "presolve", "reps": 7, "compiled": true, "prepare_s": 0.0031683879999491182, "phases": {"data": {"m
+{"N": 10000, "M": 10000, "k0": 300, "gran": "group", "options": "ipm", "reps": 7, "compiled": true, "prepare_s": 0.003473208000059458, "phases": {"data": {"min"
+{"N": 10000, "M": 10000, "k0": 0, "gran": "unit", "options": "ipm", "reps": 7, "compiled": true, "prepare_s": 0.003308642000092732, "phases": {"data": {"min": 0
+{"N": 10000, "M": 100000, "k0": 300, "gran": "group", "options": "devex", "reps": 7, "compiled": true, "prepare_s": 0.03826918599997953, "phases": {"data": {"mi
