@@ -1,0 +1,31 @@
+{
+ "n_loans": 100,
+ "Loan.collect results cached (path + 180 conditional views)": 103,
+ "Loan ItemSpaces alive (collect items released)": 0,
+ "WF ItemSpaces (1 path + 180 views)": 181,
+ "WF cached values, all items": 983705,
+ "Hist entries": {
+  "res": 1,
+  "st": 13922,
+  "vec": 100
+ },
+ "Pool entries": {
+  "rows": 103,
+  "orig": 103,
+  "sums": 103
+ },
+ "Mkt entries": {
+  "idx": 22524,
+  "ldf": 10608,
+  "mr": 27185,
+  "table": 1
+ },
+ "Data entries": 1024,
+ "Val entries": {
+  "date_vk": 30,
+  "flowbook": 1,
+  "receipt": 1444,
+  "risk": 720,
+  "value": 120
+ }
+}

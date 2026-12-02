@@ -1,0 +1,60 @@
+start 2026-12-02T02:26:04+00:00  02:26:04 up  1:24,  0 user,  load average: 1.05, 1.70, 1.76
+Traceback (most recent call last):
+  File "/home/user/lifelib/devnotes/alm/experiments/x-abs/bench.py", line 129, in <module>
+    chk = run(m)
+  File "/home/user/lifelib/devnotes/alm/experiments/x-abs/bench.py", line 100, in run
+    fb = m.Val.flowbook(s)
+  File "model_cy/_mx_classes.py", line 2256, in model_cy._mx_classes._c_Val.flowbook
+  File "model_cy/_mx_classes.py", line 2265, in model_cy._mx_classes._c_Val.flowbook
+    val = self._f_flowbook(s)
+  File "model_cy/_mx_classes.py", line 2225, in model_cy._mx_classes._c_Val._f_flowbook
+    VK = self.np.stack([self.date_vk(s, d) for d in range(len(self.vdate_arr))], axis=1)   # [n_tr, dates, 7]
+  File "model_cy/_mx_classes.py", line 2252, in model_cy._mx_classes._c_Val.date_vk
+    val = self._f_date_vk(s, d)
+  File "model_cy/_mx_classes.py", line 2216, in model_cy._mx_classes._c_Val._f_date_vk
+    out[j, 0] = (_mx_cache_entry_55(self, s, d, j, 0) if type(self) is _c_Val else _mx_cy.cast(_mx_cy.double, self.value(s, d, j)))
+  File "model_cy/_mx_classes.py", line 3036, in model_cy._mx_classes._mx_cache_entry_55
+    val = _mx_dense_formula_53(self, s, d, j, True)
+  File "model_cy/_mx_classes.py", line 3602, in model_cy._mx_classes._mx_dense_formula_53
+    return self.WF[self.Views.of(s, d, -1)].pv(j, 0.0)
+  File "model_cy/_mx_classes.py", line 1883, in model_cy._mx_classes._c_WF.pv
+    @_mx_cy.ccall
+  File "model_cy/_mx_classes.py", line 1894, in model_cy._mx_classes._c_WF.pv
+    _mx_cache_result: _mx_cy.double = self._f_pv(j, bump)
+  File "model_cy/_mx_classes.py", line 1485, in model_cy._mx_classes._c_WF._f_pv
+    return _mx_dense_formula_38(self, j, bump, type(self) is _c_WF)
+  File "model_cy/_mx_classes.py", line 3476, in model_cy._mx_classes._mx_dense_formula_38
+    c = (_mx_cache_entry_20(self, w, j) if _mx_exact_receiver else _mx_cy.cast(_mx_cy.double, self.cash(w, j)))
+  File "model_cy/_mx_classes.py", line 2609, in model_cy._mx_classes._mx_cache_entry_20
+    val = _mx_dense_formula_18(self, w, j, True)
+  File "model_cy/_mx_classes.py", line 3270, in model_cy._mx_classes._mx_dense_formula_18
+    return _mx_cache_entry_31(self, w, j, 3) + _mx_cache_entry_38(self, w, j, 3)
+  File "model_cy/_mx_classes.py", line 2738, in model_cy._mx_classes._mx_cache_entry_31
+    val = _mx_dense_formula_29(self, w, j, True)
+  File "model_cy/_mx_classes.py", line 3374, in model_cy._mx_classes._mx_dense_formula_29
+    return _mx_cache_entry_35(self, w, j, 3) + _mx_cache_entry_25(self, w, j, 3)
+  File "model_cy/_mx_classes.py", line 2792, in model_cy._mx_classes._mx_cache_entry_35
+    val = _mx_dense_formula_33(self, w, j, True)
+  File "model_cy/_mx_classes.py", line 3403, in model_cy._mx_classes._mx_dense_formula_33
+    a = (_mx_cache_entry_16(self, w, j, 3) if _mx_exact_receiver else _mx_cy.cast(_mx_cy.double, self.avail(w, j)))
+  File "model_cy/_mx_classes.py", line 2555, in model_cy._mx_classes._mx_cache_entry_16
+    val = _mx_dense_formula_14(self, w, j, True)
+  File "model_cy/_mx_classes.py", line 3234, in model_cy._mx_classes._mx_dense_formula_14
+    return _mx_cache_entry_34(self, w, 0, 1) - (self._v_fees[w] if self._has_fees[w] else _mx_cache_entry_29_inbounds(self, w, True))
+  File "model_cy/_mx_classes.py", line 2777, in model_cy._mx_classes._mx_cache_entry_34
+    val = _mx_dense_formula_32(self, w, k, True)
+  File "model_cy/_mx_classes.py", line 3397, in model_cy._mx_classes._mx_dense_formula_32
+    return float(self.Pool.rows(self.view)[k, w])
+  File "model_cy/_mx_classes.py", line 793, in model_cy._mx_classes._c_Pool.rows
+    val = self._f_rows(view)
+  File "model_cy/_mx_classes.py", line 752, in model_cy._mx_classes._c_Pool._f_rows
+    r = self.np.array(self.orig(view), dtype=self.np.float64)
+  File "model_cy/_mx_classes.py", line 806, in model_cy._mx_classes._c_Pool.orig
+    val = self._f_orig(view)
+  File "model_cy/_mx_classes.py", line 763, in model_cy._mx_classes._c_Pool._f_orig
+    return self.Kern.run_date(view // self.vpp, self.Views.date(view))[self.Views.shock(view) + 1]
+  File "model_cy/_mx_classes.py", line 1103, in model_cy._mx_classes._c_Kern.run_date
+    raise IndexError("Kern.run_date: argument index out of range. Expected s in [0, 8), d in [0, 6). Sample the required indices or set 'cells_param_size' in the spec.")
+IndexError: Kern.run_date: argument index out of range. Expected s in [0, 8), d in [0, 6). Sample the required indices or set 'cells_param_size' in the spec.
+FAILED: c compiled 10000 dates --repeats 3 --nested 1
+end 2026-12-02T03:16:40+00:00  03:16:40 up  2:15,  0 user,  load average: 1.15, 2.04, 2.22
