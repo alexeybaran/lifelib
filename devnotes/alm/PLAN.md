@@ -260,3 +260,24 @@ Consequences for the remaining work: every experiment report separates what is g
 asset / derivative / cash / portfolio core from what is specific to a regulatory use; the
 architecture document is reorganised at the end so that the core stands on its own, with the
 solver, scopes and the regulatory layer as consumers of it.
+
+## 11. Wave 3 (started 2026-12-02)
+
+Wave 2 so far: P-FIX merged; X-DERIV and X-MKT reviewed and merged; P-SCOPE designed and
+prototyped (direction accepted by the owner, independent code review in progress, compiler
+side not built); X-LIAB still running. Decisions and the owner's answers are in
+`decisions/D-M0-wave1.md`.
+
+Wave 3 follows the owner's direction (§10) that the proposal is about asset, derivative, cash
+and portfolio interactions:
+
+| ID | Package | Where | Purpose |
+|---|---|---|---|
+| **X-INT** | Integrate market, leg kernels, cohorts, packages, collateral, portfolio and liabilities into one package set and one model | separate session | find what does not fit together; produce the block interfaces as built — the evidence that the proposal works as one thing |
+| **X-OPT** | Mandate optimiser and portfolio actions on tradable units, with candidate pools larger than purchases | separate session | C7, C8, H12 |
+| **X-ABS** | Loans and waterfall in Cells; an ABS tranche joining the standard asset machinery | separate session | C6, H11, W6; the generic interface for any Cell-modelled asset |
+| **R-SCOPE** | Independent adversarial review of the P-SCOPE prototype, including the compiler hazard | this session | merge gate for P-SCOPE |
+
+After wave 3: compiler support for scoped calls (if the review passes); X-PROXY and the
+regulatory layer on top of the integrated core; then the architecture document is reorganised
+around the core and the proposal for fumitoh is written with the owner.
