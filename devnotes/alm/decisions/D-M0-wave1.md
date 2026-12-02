@@ -707,3 +707,6 @@ solve to about 1e-8) is agreed for inner loops, with the exact mode kept as a se
 parametric fast path for unchanged structure is **not** to be built at this stage: too
 specific an optimisation for an illustrative model. (This reverses the orchestrator's earlier
 call recorded above.)
+
+Owner, 2026-12-02 (ABS): keep the behavioural interface simple for now — rates supplied to the
+engine are enough; no balance-dependent behaviours (curtailments, delinquency transitions).
