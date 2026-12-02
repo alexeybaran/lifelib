@@ -1,0 +1,10 @@
+almopt/expr.py          588     30    95%
+almopt/index.py         112      3    97%
+almopt/lp.py            278      9    97%
+almopt/model.py         326      8    98%
+almopt/pricing.py       152      5    97%
+almopt/repair.py         89      3    97%
+almopt/session.py       196     12    94%
+almopt/solve.py         227      7    97%
+almopt/text.py          113      5    96%
+171 passed, 3 skipped in 5.21s

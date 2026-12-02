@@ -390,18 +390,30 @@ def decide(mandate, state, cands, liab, mkt, *, method='lp', pricing=0, options=
 
 
 class Decider:
-    """Repeated decisions with one mandate, updated in place (``almopt.Session``): the same
-    contract as ``decide`` (state, pool, liabilities, market in; TradePlan out).
-    ``mode``: 'cold' | 'reuse' | 'warm' (see almopt.session); ``pricing``: k0 or 0."""
+    """Repeated decisions with one mandate: the same contract as ``decide`` (state, pool,
+    liabilities, market in; TradePlan out), with an explicit reproducibility setting.
 
-    def __init__(self, mandate, *, mode='warm', pricing=0, options=None, time_limit=60.0):
+    ``reproducibility='exact'``: every decision is a cold one-shot solve, bit-equal to
+    ``decide`` (mode 'cold').  ``'fast'`` (the default): the model is updated in place and
+    re-solved from the previous basis (mode 'warm', ``almopt.Session``), with column pricing
+    when ``pricing`` = k0 > 0.  Fast plans equal the cold plan to ~1e-8, not bit for bit: another
+    starting basis and pivot path reach the same optimum with different rounding (and, where
+    the optimum is not unique within the tie-break, possibly another optimal vertex).
+    ``mode`` overrides the setting: 'cold' | 'reuse' | 'warm'."""
+
+    def __init__(self, mandate, *, reproducibility='fast', mode=None, pricing=0, options=None,
+                 time_limit=60.0):
         from .session import Session
+        if reproducibility not in ('exact', 'fast'):
+            raise ValueError(f"reproducibility must be 'exact' or 'fast', not {reproducibility!r}")
+        self.reproducibility = reproducibility
+        self.mode = mode or ('cold' if reproducibility == 'exact' else 'warm')
         self.mandate, self.pricing = mandate, pricing
-        self._V = None
-        self.session = Session(self._build, mode=mode, options=options, time_limit=time_limit)
+        self.session = Session(self._build, mode=self.mode, options=options,
+                               time_limit=time_limit)
 
     def _build(self, D):
-        m, self._V = self.mandate.build(D)
+        m, m.V = self.mandate.build(D)
         return m
 
     def decide(self, state, cands, liab, mkt, *, changing=None, timings=None, keep=False):
@@ -413,11 +425,11 @@ class Decider:
         spec = (lambda m: pricing_spec(D, p, self.pricing)) if self.pricing else None
         sol = self.session.solve(D, pricing=spec, changing=changing, timings=T)
         t3 = time.perf_counter()
-        plan = to_tradeplan(sol, sol.m, self._V, D, p)
+        plan = to_tradeplan(sol, sol.m, sol.m.V, D, p)
         T['extract'] = time.perf_counter() - t3
         plan.diagnostics['timings'] = dict(T)
         if keep:
-            plan.diagnostics['_model'] = (sol.m, self._V, D, sol)
+            plan.diagnostics['_model'] = (sol.m, sol.m.V, D, sol)
         return plan
 
 

@@ -129,6 +129,32 @@ cached, so no input can go stale. `changing={'held.q', ...}` optionally asserts 
 may change. `xmandate.Decider(mandate, mode='warm')` is the same behind the TradePlan
 boundary. Modes, timings and what each reproduces: `REPORT.md` §B.
 
+**Exact or fast** is an explicit setting:
+
+```python
+d = xmandate.Decider(mandate, reproducibility='fast')    # the default; or 'exact'
+plan = d.decide(state, cands, liab, mkt)                  # a TradePlan, as from decide()
+```
+
+* `'exact'` solves every decision cold, bit-equal to the one-shot `decide`.
+* `'fast'` updates the model in place and re-solves from the previous basis (`mode='warm'`),
+  with column pricing when `pricing=k0` is given. Fast plans equal the cold plan to about
+  1e-8 and repeat bit for bit for the same sequence.
+* Fast is not bit-equal to cold because a different starting basis and pivot path reach the
+  same optimum with different rounding. Where the optimum is not unique within the tie-break,
+  fast may reach another optimal vertex.
+* What exactness costs per decision: `REPORT.md` §B2.
+
+**Which decisions use the optimiser** (`almopt.policy`):
+
+```python
+loop = InnerLoop(mandate, FIRST_OF_TRIAL, reproducibility='fast')   # or OPTIMISER, RULE
+plan = loop.decide(state, cands, liab, mkt, trial=t, k=k)           # always a TradePlan
+```
+
+The policy is a predicate `(trial, k, as_of) -> bool`; any other works, e.g.
+`lambda t, k, a: a % 60 == 0`.
+
 ## 3. Labels are matched, never positions
 
 Two decisions shape the whole surface.
@@ -196,6 +222,8 @@ Error messages name the expression, label or row:
 | `m.check(plan)` → `Check` | `ok violations by_group() objective parts` |
 | `m.show(name)`, `m.to_lp()`, `m.notes` | text of the model |
 | `Session(build, mode=, carry=)`, `.solve(data, pricing=, changing=, expect=)` | repeated decisions |
+| `Decider(mandate, reproducibility='exact' \| 'fast', mode=, pricing=)`, `.decide(state, cands, liab, mkt)` | repeated decisions behind the TradePlan boundary; exact or fast |
+| `InnerLoop(mandate, use_optimiser, ...)`, `OPTIMISER`, `RULE`, `FIRST_OF_TRIAL` | which decisions use the optimiser |
 | `MandateError`, `LabelError`, `ShapeError`, `NonLinearError`, `StructureChanged` | errors |
 
 The eight cookbook mandates use 22 of these names. All 30 rows of the table cover them plus
