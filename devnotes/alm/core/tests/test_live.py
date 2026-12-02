@@ -149,3 +149,23 @@ def test_compression_option():
         assert e['points'] == e['policies'] == 14 and e['value_rel_err'] == 0.0
     finally:
         full.close()
+
+
+def test_fromrun_node_and_view_ids_checked():
+    """Review finding 10: a run opening at node v0 from another run's state after a month other
+    than v0 - 1 raises (it was accepted silently); a registered view id that collides with the
+    model's own path ids raises (it replaced that path silently)."""
+    from almcore.portfoliolib import FromRun
+    with pytest.raises(ValueError, match='collides'):
+        build.build_model(model_name='CORE1v', horizon=12, views_={5: lambda sc: None},
+                          templates=U.template_books(12, n_issuers=1),
+                          specs={0: RunSpec(horizon=12)})
+    model = build.build_model(model_name='CORE1f', horizon=12,
+                              templates=U.template_books(12, n_issuers=1),
+                              specs={0: RunSpec(horizon=12),
+                                     1: RunSpec(horizon=12, v0=6, opening=FromRun(0, 0, 3))})
+    try:
+        with pytest.raises(Exception, match='v0 - 1'):          # (modelx wraps it)
+            model.Path[0].Run[1].cash(6)
+    finally:
+        model.close()

@@ -72,11 +72,12 @@ def spec(T, n_shocks):
                                            'm': (0, T + 2)}},
         # nested Spaces are declared inside their parent's 'spaces': everything per path is
         # a child of Path (released with the path item)
-        'Path': {'cells_param_size': {'t': (-1, T + 1), 'j': (-1, n_shocks), 'v': (-1, T + 1)},
+        'Path': {'cells_param_size': {'t': (-1, T + 1), 'j': (-1, n_shocks), 'v': (-1, T + 1),
+                                      'c': (-1, T + 1)},
                  'spaces': {
                      'Run': {'cells_param_size': {'t': (-1, T + 1), 'd': big, 'sign': (-1, 2)}},
                      'Market': market,
-                     'Liabilities': {'cells_param_size': {'t': (-1, T + 1), 'v': (-1, T + 1),
+                     'Liabilities': {'cells_param_size': {'t': (-1, T + 1), 'c': (-1, T + 1),
                                                           'shock': (-1, n_shocks),
                                                           'j': (0, n_shocks)},
                                      'spaces': {'Actual': prod_a, 'Valuation': prod_v}},

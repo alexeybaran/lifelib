@@ -108,20 +108,20 @@ def liab_payment(t):
     return out
 
 
-def liab_value(v):
-    return Liabilities.value(v, -1)
+def liab_value(c):
+    return Liabilities.value(c, -1)
 
 
-def liab_kr(v):
-    """Liability key-rate sensitivities at close v as [C*J] (reporting currency only)."""
+def liab_kr(c):
+    """Liability key-rate sensitivities at close c as [C*J] (reporting currency only)."""
     out = np.zeros(C * J)
-    out[REP * J:(REP + 1) * J] = Liabilities.sensitivities(v)
+    out[REP * J:(REP + 1) * J] = Liabilities.sensitivities(c)
     return out
 
 
-def liab_ladder(v, edges):
-    """Cumulative expected liability outflows after close v by ladder bucket, [C, B]."""
-    f = Liabilities.expected_flows(v)
+def liab_ladder(c, edges):
+    """Cumulative expected liability outflows after close c by ladder bucket, [C, B]."""
+    f = Liabilities.expected_flows(c)
     B = len(edges)
     out = np.zeros((C, B))
     cum = np.concatenate([[0.0], np.cumsum(f)])

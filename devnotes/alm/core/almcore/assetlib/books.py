@@ -103,8 +103,10 @@ def _spec(c, tenor, dc, rate=0.0, cal=None):
                 dc=dc, payment_convention=c.get("bdc", "ModifiedFollowing"), rate=rate)
 
 
-_LB = None      # the Conventions of the book being prepared (set by prepare)
+_LB = None      # the Conventions of the book being prepared (set by prepare, under _PREP)
 _NM = None      # its local name tables
+import threading as _threading  # noqa: E402
+_PREP = _threading.RLock()      # prepare() is serialised: _LB / _NM and the schedule cache
 
 
 def _leg(ccy, disc, flows, index=None, zs=0.0, deriv=True):
@@ -391,6 +393,12 @@ def _sub_legs(book, legs):
 
 
 def prepare(contracts, conv, memo=None):
+    """Thread-safe wrapper of ``_prepare`` (one book prepared at a time)."""
+    with _PREP:
+        return _prepare(contracts, conv, memo)
+
+
+def _prepare(contracts, conv, memo=None):
     """Contracts (dicts) -> one LegBook, with one BondPortfolio call for every schedule.
     ``conv``: ``Conventions`` (index definitions, base date); names in the contracts (currency,
     curve roles, index, netting set) are kept as names."""

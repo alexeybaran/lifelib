@@ -24,11 +24,15 @@ _DIR = None
 CACHE_FILE = os.environ.get("ALMCORE_SCHED_CACHE",
                             os.path.join(os.path.expanduser(os.environ.get("ALM_BUILD", "~/alm_build/core1")),
                                          "sched_cache.pkl"))
+# the cache is versioned by this module's source: a schedule generator change invalidates it
+with open(__file__.replace(".pyc", ".py"), "rb") as _f:
+    VERSION = __import__("hashlib").sha1(_f.read()).hexdigest()[:12]
 CACHE = {}
 if os.path.exists(CACHE_FILE):
     try:
         with open(CACHE_FILE, "rb") as _f:
-            CACHE = pickle.load(_f)
+            _d = pickle.load(_f)
+        CACHE = _d["data"] if isinstance(_d, dict) and _d.get("version") == VERSION else {}
     except Exception:          # a stale or partial cache is rebuilt
         CACHE = {}
 STATS = {"bp_calls": 0, "bp_schedules": 0}
@@ -38,7 +42,7 @@ def save_cache():
     os.makedirs(os.path.dirname(CACHE_FILE), exist_ok=True)
     tmp = CACHE_FILE + ".tmp"
     with open(tmp, "wb") as f:
-        pickle.dump(CACHE, f)
+        pickle.dump({"version": VERSION, "data": CACHE}, f)
     os.replace(tmp, CACHE_FILE)
 
 BONDS_COLS = ("bond_key,bond_type,face_amount,settlement_days,calendar,issue_date,redemption,"

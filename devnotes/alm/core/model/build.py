@@ -322,6 +322,12 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
     if -1 not in closes:
         closes = (-1,) + closes
     shocks = U.shock_list() + U.stresses()
+    n_g2_ = int(n_g2 if n_g2 is not None else 0)
+    for vid in (views_ or {}):
+        if vid == 0 or vid == STRESS_ID or vid >= views.FORWARD_BASE or 1 <= vid <= max(n_g2_, 1000):
+            raise ValueError(f'view id {vid} collides with the model\'s own path ids (0, 1..n_g2 '
+                             f'(G2++, ids up to 1000 reserved), {STRESS_ID}, forward views >= '
+                             f'{views.FORWARD_BASE})')
 
     scen = model.new_space('Scenarios')
     for k, v in dict(ESG=esg, np=np, g2pp=g2pp, schema=schema, derived=derived, mkl=mkl,

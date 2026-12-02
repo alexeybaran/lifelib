@@ -3,7 +3,8 @@ evaluated through collect (ARCHITECTURE 4.4), and of the static Space ``Compress
 
 One-way coupled: the liabilities read ``Market`` (the same contexts the assets read), never the
 portfolio.  Signs (2.1): payment > 0 is cash paid; value > 0 is an obligation; sensitivity =
-value(shocked) - value(base).  ``v`` is a close; the value is on the path's Market[v + 1, j].  Shock
+value(shocked) - value(base).  ``c`` is a close (month c; node c + 1): the value is on the
+path's Market[c + 1, j] (a node ``v`` is a market argument, a close ``c`` a liability one).  Shock
 ``j`` is an index of the market library's one shock list (``Scenarios.shock_list``), so the
 liability key rates are the assets' (continuous, five tenors, per currency).
 
@@ -29,29 +30,29 @@ def payment(t):
     return 0.0
 
 
-def value(v, shock):
-    if v not in closes:
+def value(c, shock):
+    if c not in closes:
         raise ValueError(f'liabilities are valued at the closes {closes} only (the opening '
-                         f'states of the product model are kept there): add {v} to the '
+                         f'states of the product model are kept there): add {c} to the '
                          'closes of the build')
-    return Valuation.collect(v, shock).sum.pv
+    return Valuation.collect(c, shock).sum.pv
 
 
-def sensitivity(v, j):
-    return value(v, j) - value(v, -1)
+def sensitivity(c, j):
+    return value(c, j) - value(c, -1)
 
 
-def sensitivities(v):
-    """Key-rate sensitivities at close v, as a vector over the reporting currency's keys."""
+def sensitivities(c):
+    """Key-rate sensitivities at close c, as a vector over the reporting currency's keys."""
     out = np.zeros(len(kr_cols))
     for i, j in enumerate(kr_cols):
-        out[i] = sensitivity(v, j)
+        out[i] = sensitivity(c, j)
     return out
 
 
-def expected_flows(v):
-    """Expected net payments after close v by month offset (base market at v)."""
-    cf = Valuation.collect(v, -1).sum.cf
+def expected_flows(c):
+    """Expected net payments after close c by month offset (base market at c)."""
+    cf = Valuation.collect(c, -1).sum.cf
     out = np.zeros(len(cf))
     for k in cf:
         out[k] = -cf[k]
@@ -152,11 +153,11 @@ def ann_payment(t):
     return 0.0
 
 
-def ann_value(v, shock):
-    c = Market[v + 1, shock].context()
+def ann_value(c, shock):
+    mk = Market[c + 1, shock].context()
     k = Scenarios.liab_curve()
-    return float(sum(ann_payment(t) * c.df_month(k, t - v) for t in range(v + 1, annuity['term'])))
+    return float(sum(ann_payment(t) * mk.df_month(k, t - c) for t in range(c + 1, annuity['term'])))
 
 
-def ann_expected_flows(v):
-    return np.array([ann_payment(t) for t in range(v + 1, annuity['term'])])
+def ann_expected_flows(c):
+    return np.array([ann_payment(t) for t in range(c + 1, annuity['term'])])

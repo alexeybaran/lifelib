@@ -92,6 +92,9 @@ def opening():
                 'cash': cash, 'coll': None, 'shared': True, 'coll_cash': True,
                 'stated': float(target)}
     if isinstance(o, mh.FromRun):
+        if o.t != t0:
+            raise ValueError(f'FromRun(s={o.s}, r={o.r}, t={o.t}): a run opening at node v0 = '
+                             f'{v0()} starts from the state after month v0 - 1 = {t0}')
         src = Runs.state(o.s, o.r, o.t)
         books = {d: assetlib.attach(b, info, Universe.csas, label=f'cohort {d}')
                  for d, b in src['books'].items()}
@@ -285,7 +288,12 @@ def haircut_rates(d, t, on):
     if hc is None or not hc.any(on):
         return 0.0
     b = cohort(d)
-    return hc.rates(b, on, mh.months_held(b, t))
+    return hc.apply(haircut_masks(d, on), b.npkg, mh.months_held(b, t))
+
+
+def haircut_masks(d, on):
+    """The haircut rules' attribute masks for cohort d (computed once per cohort)."""
+    return run_spec().haircuts.masks(cohort(d), on)
 
 
 def receipts_detail(t):

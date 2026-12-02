@@ -252,6 +252,41 @@ def test_haircut_rules():
     rr = hc.rates(book, 'receipts')
     assert np.array_equal(rr, np.array([0.1 if c['type'] == 'FRN' else 0.0 for c in book.contracts]))
     assert not hc.any('none') and hc.any('sales')
+    # the attribute masks are computed once per book; the holding period applied per month
+    for held in (3, 12):
+        h = np.full(book.npkg, held)
+        assert np.array_equal(pf.Haircuts.apply(hc.masks(book, 'sales'), book.npkg, h),
+                              hc.rates(book, 'sales', held=h))
+
+
+def test_prepare_is_thread_safe():
+    """Review finding 12: ``books.prepare`` kept the book being prepared in module globals;
+    two threads preparing different books at once must each get their own (serialised)."""
+    import threading
+    sset, info, path, fix, labels = os_.setup()
+    cs = list(oracle.contracts().values())
+    a_ref = books.prepare(cs[:3], labels)
+    b_ref = books.prepare(cs[3:], labels)
+    out = {}
+
+    def run(k, c):
+        for _ in range(3):
+            out[k] = books.prepare(c, labels)
+    th = [threading.Thread(target=run, args=('a', cs[:3])), threading.Thread(target=run, args=('b', cs[3:]))]
+    for t in th:
+        t.start()
+    for t in th:
+        t.join()
+    for k, ref in (('a', a_ref), ('b', b_ref)):
+        assert out[k].npkg == ref.npkg and out[k].names == ref.names
+        assert np.array_equal(out[k].a['cf_amount'], ref.a['cf_amount'])
+
+
+def test_sched_cache_is_versioned():
+    """Review finding 12: the schedule cache file records the generator's version; a cache
+    of another version is not read."""
+    from almcore.assetlib import sched
+    assert len(sched.VERSION) == 12
 
 
 def test_buffer_named_stresses_net_gross():

@@ -32,22 +32,6 @@ MERGE_BASE = 1_000_000          # cohort ids >= MERGE_BASE are merged cohorts
 
 # ------------------------------------------------------------------------------ cohorts
 
-def cohort_month(cid):
-    """Model month in which cohort ``cid`` was created (opening and pre-run cohorts: -1)."""
-    c = int(cid)
-    if c >= MERGE_BASE:
-        return c - MERGE_BASE - 1
-    return c - 1 if c > 0 else -1
-
-
-def months_held(book, t):
-    """Months each package of ``book`` has been held at month ``t`` (by its origin cohort;
-    a large number for packages held before the run)."""
-    org = np.asarray(book.pk_origin[:, 0])
-    born = np.where(org > 0, np.where(org >= MERGE_BASE, org - MERGE_BASE - 1, org - 1), -10**6)
-    return t - born
-
-
 # ------------------------------------------------------------------------------ reductions
 
 def by_ccy(book, leg_amounts, C):

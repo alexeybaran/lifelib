@@ -30,8 +30,12 @@ def dval(book, info, csas, ctx):
 
 
 def months_held(book, t):
-    org = np.asarray(book.pk_origin[:, 0])
-    return np.array([t - born(c) if c > 0 else 10**6 for c in org], dtype=np.int64)
+    """Months each package has been held at month t (by its stable origin cohort; packages
+    held before the run: a large number)."""
+    org = np.asarray(book.pk_origin[:, 0], dtype=np.int64)
+    born_ = np.where(org >= MERGE_BASE, org - MERGE_BASE - 1,
+                     np.where(org >= FLOW_BASE, org - FLOW_BASE - 1, org - 1))
+    return np.where(org > 0, t - born_, 10**6).astype(np.int64)
 
 
 def ccy_vector(pairs, currencies):

@@ -36,6 +36,34 @@ class Haircuts:
     def any(self, on):
         return any(r.on == on and r.rate != 0.0 for r in self.rules)
 
+    def masks(self, book, on):
+        """((rate, mask, max_months_held), ...) of the rules for ``on``: the attribute part,
+        computed once per book (the holding-period part is applied by ``apply``)."""
+        out = []
+        for r in self.rules:
+            if r.on != on or r.rate == 0.0:
+                continue
+            if r.value == '*':
+                m = np.ones(book.npkg, dtype=bool)
+            elif r.attr == 'family':
+                m = np.array([f == r.value for f in book.pk_family], dtype=bool)
+            else:
+                m = np.array([c.get(r.attr) == r.value for c in book.contracts], dtype=bool)
+            out.append((r.rate, m, r.max_months_held))
+        return tuple(out)
+
+    @staticmethod
+    def apply(masks, npkg, held=None):
+        """Rates per package from ``masks`` and the months held."""
+        out = np.zeros(npkg)
+        for rate, m, mx in masks:
+            if mx >= 0:
+                if held is None:
+                    raise ValueError('a haircut rule with a holding period needs months held')
+                m = m & (np.asarray(held) <= mx)
+            out = np.where(m, np.maximum(out, rate), out)
+        return out
+
     def rates(self, book, on, held=None):
         """Rate per package of ``book`` for ``on`` ('receipts' | 'sales'); ``held``: months
         held per package (for rules with a holding period)."""
