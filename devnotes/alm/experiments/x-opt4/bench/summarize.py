@@ -108,16 +108,16 @@ def policies():
     rows = load('policy.jsonl')
     if not rows:
         return
-    print('## Inner-loop policies (one trial = the 49 recorded projection decisions; 10 trials '
-          'with the opening amount scaled 0.9..1.1; nine-path = 9 x the 10 trials, one core; fast = '
-          'update in place)\n')
-    print('| N / M | policy | reproducibility | LP / rule decisions | first trial s | later trial '
-          's (median) | nine-path s |')
-    print('|---|---|---|---|---:|---:|---:|')
+    print('## Inner-loop policies (one trial = the 49 recorded projection decisions; the opening '
+          'amount scaled over 0.9..1.1 across the trials; nine-path = 9 x the trials measured, one '
+          'core; fast = update in place)\n')
+    print('| N / M | policy | reproducibility | trials | LP / rule decisions | first trial s | later '
+          'trial s (median) | nine-path s (9 x trials) |')
+    print('|---|---|---|---:|---|---:|---:|---:|')
     for r in rows:
         mt = r['methods']
         rep = r['reproducibility'] + (f" (pricing k0={r['k0']})" if r.get('k0') else '')
-        print(f"| {r['N']:,} / {r['M']:,} | {r['policy']} | {rep} | "
+        print(f"| {r['N']:,} / {r['M']:,} | {r['policy']} | {rep} | {r['trials']} | "
               f"{mt.get('lp', 0)} / {mt.get('rule', 0)} | {r['trial_s']['first']:.2f} | "
               f"{r['trial_s']['median']:.2f} | **{r['nine_path_s']:.0f}** |")
     print()

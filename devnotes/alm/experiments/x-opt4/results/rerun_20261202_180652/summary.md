@@ -31,14 +31,14 @@
 Held units and pool size along the projection (every 8th decision): 
 5,000 / 1,000: held [4933, 2754, 1558, 850, 441, 135, 142], pool [1000, 1000, 1000, 1000, 1000, 1000, 1000]  
 
-## Inner-loop policies (one trial = the 49 recorded projection decisions; 10 trials with the opening amount scaled 0.9..1.1; nine-path = 9 x the 10 trials, one core; fast = update in place)
+## Inner-loop policies (one trial = the 49 recorded projection decisions; the opening amount scaled over 0.9..1.1 across the trials; nine-path = 9 x the trials measured, one core; fast = update in place)
 
-| N / M | policy | reproducibility | LP / rule decisions | first trial s | later trial s (median) | nine-path s |
-|---|---|---|---|---:|---:|---:|
-| 5,000 / 1,000 | optimiser | fast | 147 / 0 | 0.61 | 0.49 | **14** |
-| 5,000 / 1,000 | rule | fast | 0 / 147 | 0.11 | 0.11 | **3** |
-| 5,000 / 1,000 | first_of_trial | fast | 3 / 144 | 0.16 | 0.14 | **4** |
-| 5,000 / 1,000 | optimiser | exact | 147 / 0 | 0.66 | 0.64 | **17** |
+| N / M | policy | reproducibility | trials | LP / rule decisions | first trial s | later trial s (median) | nine-path s (9 x trials) |
+|---|---|---|---:|---|---:|---:|---:|
+| 5,000 / 1,000 | optimiser | fast | 3 | 147 / 0 | 0.61 | 0.49 | **14** |
+| 5,000 / 1,000 | rule | fast | 3 | 0 / 147 | 0.11 | 0.11 | **3** |
+| 5,000 / 1,000 | first_of_trial | fast | 3 | 3 / 144 | 0.16 | 0.14 | **4** |
+| 5,000 / 1,000 | optimiser | exact | 3 | 147 / 0 | 0.66 | 0.64 | **17** |
 
 ## HiGHS options on the compiled LP (ms, median of 7; warm = basis of a neighbouring decision)
 
