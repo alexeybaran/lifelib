@@ -500,3 +500,8 @@ of the node; horizon a parameter). It replaces the stress-based sizing as the de
 as a setting / add-on) and is the target cash allocation of the monthly reinvestment rule,
 recomputed on a rolling window (orchestrator's reading; a 'peak cumulative outflow' variant
 is a setting). Assigned to CORE-1.
+
+Owner's correction, 2026-12-02: the derivatives-margin part of the buffer is the **shocked**
+impact (the margin call under the named stresses), not the expected margin. Buffer = net
+expected liability payments less asset receipts over 12 months (derivative settlements
+included as cash flows), floored at zero, **plus** the stressed margin call. Sent to CORE-1.
