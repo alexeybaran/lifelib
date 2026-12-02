@@ -13,6 +13,7 @@ the fused and the split paths, which share the chunking, agree bit for bit.
 Entry points (all return rows [nv, ncoh, 7, nw]; with ``save_v``, states at those closes):
   project_fused   standard formulas inside the loan loop (fused.project_std); no tables
   rate_tables     the standard formulas as tables: smm [n, nv, nw], mdr [n, 1, nw], sev [n]
+                  (prepay_table, default_table: one of them)
   project_tables  the generic engine on given tables (per loan, per bucket, by age, ...)
   project_split   rate_tables + project_tables, tables for all loans materialised
   project_chunked the same, tables filled per chunk (memory: chunk x views x months)
@@ -125,10 +126,9 @@ def project_fused(tape, v0, state, mr, idx, cp, cd, cs, lag, save_v=(), start=No
     return _reduce(rows_c), est, bst
 
 
-def rate_tables(tape, v0, state, mr, idx, cp, cd, cs, lag, save_v=(), start=None, r0=0, r1=None,
-                out=None):
-    """Standard-formula rate tables of loans r0..r1: smm [m, nv, nw], mdr [m, 1, nw], sev [m],
-    and the burnout state at save_v, bst [m, ns]. ``out`` = (smm, mdr) buffers to fill (zeroed)."""
+def prepay_table(tape, v0, state, mr, idx, cp, lag, save_v=(), start=None, r0=0, r1=None,
+                 out=None):
+    """SMM by the standard formula for loans r0..r1: smm [m, nv, nw]; burnout state bst [m, ns]."""
     T = tape_arrays(tape)
     n = len(T['bal0'])
     r1 = n if r1 is None else r1
@@ -136,16 +136,34 @@ def rate_tables(tape, v0, state, mr, idx, cp, cd, cs, lag, save_v=(), start=None
     nv, nw = idx.shape
     v0s = _starts(n, v0, start)[r0:r1]
     sv = _c(save_v, np.int64)
-    if out is None:
-        smm, mdr = np.zeros((m, nv, nw)), np.zeros((m, 1, nw))
-    else:
-        smm, mdr = out
+    smm = np.zeros((m, nv, nw)) if out is None else out
     bst = np.zeros((m, len(sv)))
-    sev = np.zeros(m)
-    behaviour.fill_prepay(*(_t(T, k, r0, r1) for k in TERMS[:8]), v0s, state['rate'][r0:r1],
-                          state['cum'][r0:r1], _c(mr), _c(idx), _c(cp), lag, smm, sv, bst)
+    behaviour.fill_prepay(*(_t(T, k, r0, r1) for k in TERMS[:8]), v0s, _c(state['rate'][r0:r1]),
+                          _c(state['cum'][r0:r1]), _c(mr), _c(idx), _c(cp), lag, smm, sv, bst)
+    return smm, bst
+
+
+def default_table(tape, v0, cd, nw, start=None, r0=0, r1=None):
+    """MDR by the standard formula for loans r0..r1: mdr [m, 1, nw] (view-independent)."""
+    T = tape_arrays(tape)
+    n = len(T['bal0'])
+    r1 = n if r1 is None else r1
+    v0s = _starts(n, v0, start)[r0:r1]
+    mdr = np.zeros((r1 - r0, 1, nw))
     behaviour.fill_default(T['fico'][r0:r1], T['ltv'][r0:r1], T['io'][r0:r1], T['term'][r0:r1],
                            T['age0'][r0:r1], v0s, _c(cd), mdr[:, 0])
+    return mdr
+
+
+def rate_tables(tape, v0, state, mr, idx, cp, cd, cs, lag, save_v=(), start=None, r0=0, r1=None):
+    """Standard-formula rate tables of loans r0..r1: smm [m, nv, nw], mdr [m, 1, nw], sev [m],
+    and the burnout state at save_v, bst [m, ns]."""
+    nw = idx.shape[1]
+    smm, bst = prepay_table(tape, v0, state, mr, idx, cp, lag, save_v, start, r0, r1)
+    mdr = default_table(tape, v0, cd, nw, start, r0, r1)
+    T = tape_arrays(tape)
+    r1 = len(T['bal0']) if r1 is None else r1
+    sev = np.zeros(r1 - r0)
     behaviour.fill_severity(T['ltv'][r0:r1], _c(cs), sev)
     return smm, mdr, sev, bst
 
