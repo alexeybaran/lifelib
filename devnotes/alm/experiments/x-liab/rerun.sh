@@ -1,5 +1,6 @@
 #!/bin/sh
-# X-LIAB: reproduce the headline numbers of REPORT.md from built artifacts (~10 min, quiet machine).
+# X-LIAB: reproduce the headline numbers of REPORT.md from built artifacts (~10 min, quiet machine;
+# compare with REPORT.md's host-B numbers, see results/HOSTS.md).
 #
 # Built artifacts (/home/user/alm_build/x-liab, not in the repository):
 #   b313k2   CPython 3.13 build, library cache spec (t = 1,322)   python build.py DIR            (~10 min)
@@ -32,11 +33,12 @@ if [ "$1" = "--full" ]; then
 fi
 # 1. exactness: in-item shocks (restart on and off) bit for bit against per-shock items (~30 s)
 $P13 exact_check.py --build $X/b313k2 --book $X/books/hetero2000 --closes=-1,11,59,119,239,359 --step 20 --json $O/exact_hetero2000.json
-# 2. timings, one fresh process each (~7 min); single thread pinned to core 0
+# 2. timings, one fresh process each (~9 min); single thread pinned to core 0
 for c in "--shocks S12" "--shocks S5" "--shocks BASE"; do
   $T $P13 run_timing.py --build $X/b313k2 --book $X/books/twins1050 --mode pershock $c --json $O/twins_$(echo $c | tr -d ' -').json
 done
 $T $P13 run_timing.py --build $X/b313k2 --book $X/books/twins1050 --mode k --group 0 --restart 1 --json $O/twins_k_g0_r1.json
+$T $P13 run_timing.py --build $X/b313k2 --book $X/books/hetero2000 --mode pershock --shocks S12 --json $O/hetero_lib_S12.json
 $T $P13 run_timing.py --build $X/b313k2t --book $X/books/hetero2000 --mode pershock --shocks S5 --json $O/hetero_tight_S5.json
 $T $P13 run_timing.py --build $X/b313k2t --book $X/books/compressed10000_k1000 --mode pershock --shocks S5 --json $O/compressed_tight_S5.json
 #    free-threaded 3.14t: hash-store Market.rate (b314k2) does not scale; dense (b314k2d) does
