@@ -152,6 +152,12 @@ eligible, lot, min`.
 * Eligibility (`eligible` = ((attribute, allowed names), ...)) masks candidates for both
   implementations; limits are `mandate.Limit` rows (keys and exemptions may be names) read by
   both (the LP as constraints, the rule as rebalancing caps and purchase headroom).
+* Determinism: the held units of a decision are in the order of their stable origin ids
+  (`stack(..., canonical=True)`), issuer codes are assigned in sorted-name order and the
+  candidates' tie-break hashes names, so a plan does not depend on how cohorts are blocked
+  (merging) or on the order in which books were met. The LP retries with presolve when HiGHS
+  leaves the status undecided and explains an infeasible mandate by elastic relaxation, naming
+  the rows it relaxed (`plan.diagnostics['relaxation']`).
 * Hedges: asset-level hedges are packages (bond + asset swap; EUR bond + cross-currency swap);
   portfolio-level hedges are candidate par swaps (payer and receiver, key tenors, both
   currencies); FX hedging with one-year forwards (buy and sell).
