@@ -493,3 +493,10 @@ using the SAA from the optimisation step** — the optimiser decision stores the
 allocation by bucket and the cash target; in other months cash above target is invested in
 SAA proportions from a small monthly candidate pool, cash below the floor is raised by the
 funding rule. Assigned to CORE-1. Item 5 (tabulated prepayment): not answered; left out.
+
+Owner, 2026-12-02 (later still): **the cash buffer is sized as the net expected asset and
+liability cash flows plus derivatives margin over the following 12 months** (expectations as
+of the node; horizon a parameter). It replaces the stress-based sizing as the default (kept
+as a setting / add-on) and is the target cash allocation of the monthly reinvestment rule,
+recomputed on a rolling window (orchestrator's reading; a 'peak cumulative outflow' variant
+is a setting). Assigned to CORE-1.
