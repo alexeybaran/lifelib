@@ -813,3 +813,12 @@ cohorts; buffer policy held for the owner.
 
 Platform item: generated C of ~0.9M lines for the T = 36 parity model (15-17 min compile,
 several GB of compiler memory) — compile size, not only run time, needs attention upstream.
+
+Owner, 2026-12-02 (compilation): tracing is to be done on a **carefully selected sample,
+representative and small**; **range extension is defined as part of compilation** (declared
+bounds in the spec, not inferred from what the sample visited). Consequences assigned to
+CORE-1: a designed sample with a coverage check (no Cell or Space untraced), ranges as
+explicit compile parameters, a clear error when a run leaves a declared range, parity of the
+small-sample build on the full horizon. Compiler items to follow up in modelx-cython: range
+declaration and out-of-range behaviour as first-class features; an error for a spec entry
+naming an unknown Space; generated-code size.
