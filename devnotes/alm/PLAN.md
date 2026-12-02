@@ -293,7 +293,7 @@ reports its interfaces in framework-neutral terms; a later research note (R2) se
 VM-22 and Solvency II would need from that interface, as a test of its neutrality, before any
 second framework is built.
 
-## 12. Milestone "Core v1" (started 2026-12-02)
+## 12. Milestone "Core v1" (started 2026-12-02; sequencing superseded by §13)
 
 All experiments of waves 1-4 are reviewed and merged; the reviewed modelx changes (release of
 a child item, parent reference, nested collect) are merged into the modelx working branch.
@@ -314,3 +314,160 @@ Exit gate: every decision in the decision record is implemented or explicitly de
 reason; identities, replay, oracle parity and live == exported == compiled hold; the five
 framework-neutral calls are offered by the core; W1 measured at full size with the time split;
 the orchestrator has re-run the tests and headline numbers.
+
+## 13. Revised plan to a complete prototype (2026-12-02, supersedes the sequencing in §12)
+
+### 13.1 What "complete prototype" means
+
+One modelx model, compiled, in which the building blocks interact and are checked:
+
+1. market scenarios and contexts (rates per currency, FX, basis, spreads; shocks);
+2. assets and derivatives as legs (fixed and floating bonds, IRS, FX forwards and swaps,
+   cross-currency swaps), valued and risk-measured by the leg kernel;
+3. ABS with loan-level modelling, entering the portfolio as tranche rows;
+4. cash, collateral and the portfolio recursion with an evolving universe of cohorts;
+5. strategies behind one interface: the rule, the optimiser (mandate), or a mix per decision;
+6. liabilities from a lifelib product model, with key-rate sensitivities;
+7. one regulatory layer built outside the core (Bermuda EBS: BEL by funding solve over the
+   nine paths, then risk margin and capital at future points) and premium calibration with
+   the solver;
+8. documentation, a worked end-to-end example, and the proposal for fumitoh organised around
+   asset, derivative, cash and portfolio interactions.
+
+### 13.2 Where we are
+
+| Block | State | Evidence |
+|---|---|---|
+| Market, scenarios, shocks | built, reviewed, merged | X-MKT, X-INT; QuantLib parity |
+| Leg kernel (bonds, floaters, derivatives) | built, reviewed, merged | X-DERIV; 4.5 ns per flow-view measured against loans |
+| Optimiser layer `almopt`, three inner-loop strategies, exact / fast | built, reviewed, merged | X-OPT4 |
+| Solver (`root`, `least_feasible`, affine), premium calibration check | built, reviewed, merged | X-PREM, solverlib |
+| modelx: child release, nested collect, parent reference | built, independently reviewed, merged on the working branch | p-child |
+| ABS loan kernel, waterfall, per-loan output | merged; exact optimisations merged; sharing between loans reported, not yet re-run; project-once in progress | ABS-2 |
+| Core v1 (portfolio, collateral, cohorts, strategies, liabilities, aggregation) | built; **not accepted**: review found accounting errors that the identities and replay passed | `reviews/REVIEW-core1.txt` |
+| ABS on the core's market context; tranche valuation by the leg kernel | not started | — |
+| Regulatory layer on the core (funding solve; risk margin and capital at future points) | not started (earlier prototypes X-SBA, X-LEVELS are scratch) | — |
+| Compiler: declared ranges, spec validation, generated-code size, compiled workers | partly known gaps, not started | CORE-1 repro scripts |
+| Second framework, documentation, proposal | not started | — |
+
+### 13.3 Lessons that change how the rest is run
+
+* **Identities and a replay that share inputs with the model do not catch accounting
+  errors.** From now on every work package that touches accounting is merged only after (a) an
+  independent adversarial review by a separate agent, (b) the orchestrator's re-run, and
+  (c) each fix shown by a test that fails on the previous commit.
+* **Estimates are not measurements.** Comparisons across components are measured like for
+  like in one process before they are reported as fact (the bond / loan estimate was off 5x).
+* **Trace on a designed small sample; ranges declared at compilation** (owner's direction).
+  Compile time and compiler memory are part of every exit gate.
+* **One large compile at a time on the review machine**; child sessions build on their own
+  machines.
+* A session that receives a late scope change may already have built the old scope: scope
+  changes are sent with priority and acknowledged before work continues.
+
+### 13.4 Milestones
+
+Each milestone has a hypothesis that can fail, the work packages, and an exit gate. A and B
+run now; C and D start when A is accepted; E needs C and D; F and G close.
+
+**A. Core v1 accepted** (in progress, CORE-1 session)
+* Hypothesis: the level layout `Path → Run → Decision` with released children carries the
+  corrected accounting without loss of speed (W1 compiled stays within 10% of 11.3 s).
+* Work: review findings 1-9 fixed with failing-before tests; the replay recomputes margin
+  and collateral from leg values; one cash-floor definition; per-path state released with
+  the path; supplied rows carry expected receipts as of each node; the rule made
+  currency-neutral; X-OPT4's `almopt` adopted as the only mandate package; designed trace
+  sample and declared ranges.
+* Gate: second adversarial review finds no blocker or major; orchestrator re-run including
+  live == exported == compiled on the full horizon from the small-sample build; memory flat
+  in the number of paths; trace and compile time reported.
+
+**B. ABS kernel closed out** (in progress, ABS-2 session)
+* Hypothesis: with exact sharing between loans and project-once for view-independent flows,
+  a valuation date for 10,000 loans costs ≤ 0.2 s on one thread and stays bit-equal.
+* Work: sharing (reported: 0.42 → 0.15 s), project-once, final report.
+* Gate: orchestrator rebuild and re-run; oracle parity; unrounded-coupon pool not slower.
+
+**C. ABS on the core** (ABS-3, new session, after A; depends on B)
+* Hypothesis: ABS tranches can be held, bought as candidates, valued and hedged in the core
+  through the supplied-rows contract alone, with no ABS-specific code in the portfolio.
+* Work: the ABS model reads the core's market context and shocks (its own rate model is
+  dropped); tranche flows valued by the leg kernel; expected receipts and value as of each
+  node (no look-ahead with rate-dependent prepayment); tranches as opening holdings and as
+  candidates for both strategies; a swap hedging a tranche shows offsetting key-rate risk;
+  reserved route for balance-linked swaps documented, not built.
+* Gate: no-look-ahead test on a path-dependent pool; identities and independent replay with
+  ABS in the book; W1 with 10% of assets in ABS, time split reported.
+
+**D. Regulatory layer 1 and premium calibration** (after A; two packages)
+* FW-1, funding solve: BEL as the largest required opening assets over the nine prescribed
+  paths, each solved separately with `least_feasible`, trials as released child Spaces, the
+  three inner-loop strategies selectable. Hypothesis: nine paths at W1 size solve in under
+  two minutes on four workers with the rule in the inner loop, and the result is independent
+  of the trial order (no state leaks between trials). Built only through the five
+  framework-neutral calls; nothing Bermuda-specific enters the core.
+* FW-2, future points: BEL, risk margin and capital at future nodes. Hypothesis to test
+  first, cheaply: a nested funding solve at each future node is affordable for annual nodes
+  on the outer path once trials reuse path-level market and liability caches; if not, a
+  proxy (X-PROXY) is specified. The owner decides between them on the measured cost.
+* PREM-1: premium calibration on the core with `root` (pricing target as a function of the
+  premium), the case checked separately in X-PREM.
+* Gate: the BEL of a book with known answer (cash-flow-matched, no reinvestment risk) is
+  reproduced; monotonicity and status reporting of the solver exercised; adversarial review.
+
+**E. Platform items the prototype needs** (PLAT-1, modelx-cython and modelx; starts when
+CORE-1 delivers its reproducers; parallel to C and D)
+* Declared ranges with a clear error when a run leaves them; an error for a spec entry
+  naming an unknown Space; generated-code size and compile memory (0.9M lines for a small
+  model); compiled models on free-threaded workers (today parallel runs use the exported
+  model); helper inlining across modules (ABS found ~10%); derived Spaces inheriting child
+  Spaces (removes the `derive_run` workaround).
+* Hypothesis: W1 compiles from a small sample in under five minutes and under 4 GB, and
+  compiled workers scale at least as well as exported ones (2.4x on four).
+* Gate: reproducers pass; modelx and modelx-cython test suites pass; independent review.
+  These become upstream pull requests only when the owner asks.
+
+**F. Neutrality check and end-to-end run** (after C, D, E)
+* A second framework as a thin layer on the same five calls, with no change to the core:
+  research note R2 on what VM-22 and Solvency II need from them, then one small
+  implemented example (proposed: Solvency II best estimate plus interest-rate stress SCR).
+* End-to-end reference run: liabilities, bonds, derivatives and ABS; rule and optimiser;
+  nine-path BEL; future-point capital; scenarios on workers. Time and memory table by block.
+* Final independent review of the whole prototype.
+
+**G. Documentation and the proposal** (with the owner)
+* Architecture rewritten around asset, derivative, cash and portfolio interactions (the
+  framework material becomes an example); user guide with the worked example; where each
+  part would live in lifelib; what is proposed to align with lifelib-assets and where and
+  why it deviates. Nothing is sent to fumitoh until the owner approves the text.
+
+### 13.5 Order and dependencies
+
+```
+now:      A (core fixes) ───────────────┐          B (ABS kernel) ──┐
+then:     D (FW-1 → FW-2, PREM-1) ◄─────┤   C (ABS on core) ◄───────┤   E (platform) starts on A's reproducers
+then:     F (second framework, end-to-end run, final review) ◄── C, D, E
+last:     G (documentation, proposal with the owner)
+```
+
+### 13.6 Risks
+
+| Risk | Mitigation |
+|---|---|
+| Further accounting errors surface late | adversarial review and independent replay at every gate; books with known answers in D |
+| Compile size and time grow with the model | E; small trace sample; model layout reviewed for generated size |
+| Liabilities dominate run time at scale | compression option exists; liability closes on demand is a later item |
+| Future-point capital too expensive nested | measured first in FW-2; proxy as the fallback |
+| Thread scaling stays near 2.4x on four | compiled workers in E; per-path state owned by the path (A) |
+| Review throughput (one review machine, hour-long rebuilds) | one rebuild per session report where possible; sessions build on their own machines |
+
+### 13.7 Decisions needed from the owner
+
+1. Is capital at future points (FW-2) inside the prototype, or is BEL by funding solve plus a
+   measured cost of the nested approach enough for the proposal?
+2. Second framework example in F: Solvency II (proposed), VM-22, or a research note only.
+3. Buffer policy between decisions (margin calls may draw on the stress buffer, liability
+   payments may not): confirm or change.
+4. End-to-end run size and target time (proposed: W1 size, 10% ABS, nine paths, four
+   workers; no fixed budget, report the split).
+5. Whether the tabulated prepayment option (about 2e-7 error, further ~1.5x) is wanted.
