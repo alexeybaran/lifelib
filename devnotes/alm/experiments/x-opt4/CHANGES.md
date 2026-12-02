@@ -99,4 +99,4 @@ Code that imports layer internals must follow the moves in §A.
 | coverage of the algebra (`expr.py`) | 79% | 95% |
 | coverage of round-and-repair (`repair.py`) | 68% | 97% |
 | coverage of the layer overall | 88% (X-OPT3) | 96% (index 97, model 98, lp 97, solve 97, pricing 97, session 94, text 96) |
-| tests | 23 | 168 (property tests of the algebra against dense NumPy on 60 random models; dense-LP equality on 20; every error message; eight cookbook references; sessions; PuLP side-by-side) |
+| tests | 23 | 167 (property tests of the algebra against dense NumPy on 60 random models; dense-LP equality on 20; every error message; eight cookbook references; sessions; PuLP side-by-side) |
