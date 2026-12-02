@@ -63,7 +63,7 @@ print(R.decision(23)['plan'].buy_rows)        # what the strategy bought at the 
 F = m.Path[views.forward_id(0, 12)].Run[2]    # a run on the forward view from node 12
 print(F.cash(T - 1), F.shortfall(T - 1))
 
-L = m.Liabilities[0]
+L = m.Path[0].Liabilities
 print(L.value(23, -1), L.sensitivities(23))   # liability value and five key rates (USD)
 
 m.Path.path_ids = (0, 9001)                   # aggregate over paths (declared outputs)
