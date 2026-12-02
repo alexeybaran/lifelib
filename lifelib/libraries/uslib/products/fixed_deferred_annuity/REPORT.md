@@ -169,6 +169,8 @@ fast today is the maintainer's: integer constants as References in the space (va
 but for a label that keys a table (schedule, sex) it needs a text -> integer mapping at load, a spelling in neither his
 text nor the standard.
 
+The test text is committed as `MYGA_US_SECR_E2M/` (E2 with its six classes in `MYGA_US_SECR_E2M/enums.py`, a model module; sample `sample_secr_e2m.py`, spec `spec_secr.py`). With the modelx export and compiler pinned in this page it reads and runs live; its export cannot be imported (above).
+
 **Recommendation.** Keep the classes as a model module (ModuleIO): it is the container modelx already has, it travels
 with the model, and it is visible and editable in the model folder. Two changes outside the model text make it usable,
 both owner decisions and not made here: (1) modelx's export runtime gains a ModuleIO/ModuleData loader (the
