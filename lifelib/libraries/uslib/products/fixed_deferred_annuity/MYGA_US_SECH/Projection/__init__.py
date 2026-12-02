@@ -659,7 +659,7 @@ that call them, :func:`mva_pp`, :func:`wd_mva_pp` and :func:`mva_rate`.
 
 from modelx.serialize.jsonvalues import *
 
-_formula = lambda idx: None
+_formula = lambda point_id: None
 
 _bases = []
 
@@ -677,16 +677,7 @@ def model_point():
     cell (the Space docstring's *Reporting cells*), which no projection cell reads. Each
     reads its own ``Data`` vector instead.
     """
-    return data.model_point_table().loc[point_id()]             # noqa: F821
-
-
-def point_id():
-    """The label of the selected model point, its ``point_id``, from ``Data.point_id``.
-
-    ``Projection`` is indexed by position, ``idx``, as ``basiclife.BasicTerm_SC`` is; the
-    label is what a reader finds in the table, so every refusal names it.
-    """
-    return int(data.point_id()[idx])                                 # noqa: F821
+    return data.model_points().loc[point_id]                         # noqa: F821
 
 
 def policy_id():
@@ -1183,7 +1174,7 @@ def scenario_number():
     whose scenario the table lacks, so the number is 1 or more. :func:`scenario_rate`
     reads the arrays at it.
     """
-    return int(data.scenario_number()[idx])                          # noqa: F821
+    return int(model_point()["scenario_number"])
 
 
 def wd_schedule_number():
@@ -1193,7 +1184,7 @@ def wd_schedule_number():
     *withdrawal_table.csv*; ``Data`` refuses a programme the table lacks, so the number is
     1 or more. :func:`wd_scheduled_pp` reads the array at it.
     """
-    return int(data.wd_schedule_number()[idx])                       # noqa: F821
+    return int(model_point()["wd_schedule_number"])
 
 
 def mort_schedule():
@@ -1203,7 +1194,7 @@ def mort_schedule():
     *mort_table.csv*; ``Data`` refuses a sex the table lacks, so the number is 1 or more.
     :func:`mort_rate_at` reads the array at it, and :func:`proj_len` its last age.
     """
-    return int(data.mort_schedule()[idx])                            # noqa: F821
+    return int(model_point()["mort_schedule"])
 
 
 def policy_term():
@@ -1256,19 +1247,19 @@ def proj_len():
       first month past the table. The shipped table runs to 120.
     """
     if age_at_entry() < issue_age_min:                               # noqa: F821
-        raise ValueError(f"point_id {point_id()}: issue age {age_at_entry()} is below "
+        raise ValueError(f"point_id {point_id}: issue age {age_at_entry()} is below "
                          f"issue_age_min, {issue_age_min}")           # noqa: F821
     if age_at_entry() > issue_age_max:                               # noqa: F821
-        raise ValueError(f"point_id {point_id()}: issue age {age_at_entry()} is above "
+        raise ValueError(f"point_id {point_id}: issue age {age_at_entry()} is above "
                          f"issue_age_max, {issue_age_max}")           # noqa: F821
     n = maturity_mth() - duration_mth_init()
     if n <= 0:
         raise ValueError(
-            f"point_id {point_id()}: duration_mth {duration_mth_init()} "
+            f"point_id {point_id}: duration_mth {duration_mth_init()} "
             f"is at or past maturity, policy month {maturity_mth()}")
     if (maturity_age - 1, mort_schedule()) not in data.mort_rates_by_number().index:    # noqa: F821
         raise ValueError(
-            f"point_id {point_id()}: the mortality table gives no rate at attained age "
+            f"point_id {point_id}: the mortality table gives no rate at attained age "
             f"{maturity_age - 1}, the last before the deemed maturity")  # noqa: F821
     return n
 
@@ -2998,7 +2989,7 @@ def result_av():
 
 data = ("Interface", ("..", "Data"), "auto")
 
-idx = 0
+point_id = 1
 
 issue_age_min = 0
 

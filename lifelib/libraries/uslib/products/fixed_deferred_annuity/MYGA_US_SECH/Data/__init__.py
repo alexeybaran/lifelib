@@ -565,6 +565,19 @@ def model_point_table():
     return table
 
 
+def model_points():
+    """The model point table as the projection reads it: :func:`model_point_table`, checked, with the numbers
+    :func:`scenario_number`, :func:`wd_schedule_number` and :func:`mort_schedule` give each point as columns. The
+    numeric columns' and the point labels' checks, :func:`model_point_numbers` and :func:`point_id`, run here, at load."""
+    model_point_numbers()
+    point_id()
+    table = model_point_table().copy()
+    table["scenario_number"] = scenario_number()
+    table["wd_schedule_number"] = wd_schedule_number()
+    table["mort_schedule"] = mort_schedule()
+    return table
+
+
 def mort_table():
     """Annual mortality by attained age and sex, read from *mort_table.csv*."""
     return pd.read_csv(                                              # noqa: F821
@@ -978,6 +991,52 @@ def point_id():
         raise ValueError(f"{model_point_file}: point_id must be below 2**53 in size; "
                          f"{bad} is not")                            # noqa: F821
     return labels.to_numpy(dtype="int64")
+
+
+def model_point_numbers():
+    """The model point table's numeric columns, each value read by ``float()``, checked.
+
+    ``MYGA_US_S`` reads each of these columns as ``float(model_point()[column])`` at the
+    first month a projection asks for it, so this reads every value so, element by
+    element, once: the eight columns of the contract the projection reads as numbers,
+    ``premium``, ``declared_rate_initial``, ``gmir``, ``mgsv_rate``,
+    ``mgsv_annual_charge``, ``free_wd_rate``, ``mva_ref_yield_at_issue`` and
+    ``premium_tax_rate``, and the ten of the opening state, which
+    :func:`model_point_table` has checked already. A value ``float()`` reads is read as it
+    reads it: a blank, which pandas reads as NaN, whitespace alone included, is NaN and
+    projects NaN, as there; an infinity is one; ``1_000`` is 1000.0. A value ``float()``
+    cannot read, text, is refused, naming the column and every point it is on, where
+    ``MYGA_US_S`` raises ``ValueError`` at the first month that reads it. No range is
+    imposed on the eight: ``MYGA_US_S`` imposes none. The vectors of the eighteen,
+    :func:`premium` to :func:`mva_ref_yield_locked_init`, read this, so a projection meets
+    the refusal at its first read of any of them.
+    """
+    name = model_point_file                                          # noqa: F821
+    table = model_point_table()
+    columns = ("premium", "declared_rate_initial", "gmir", "mgsv_rate",
+               "mgsv_annual_charge", "free_wd_rate", "mva_ref_yield_at_issue",
+               "premium_tax_rate", "av_pp_init", "mgsv_pp_init",
+               "prem_accum_gmir_pp_init", "interest_credited_pp_init",
+               "interest_credited_pp_prev_anniv_init", "free_wd_allow_init",
+               "free_wd_remain_init", "tax_basis_pp_init", "credit_rate_init",
+               "mva_ref_yield_locked_init")
+    numbers = {}
+    for column in columns:
+        if column not in table.columns:
+            raise ValueError(f"{name} has no {column} column")
+        values = table[column].tolist()
+        read = np.zeros(len(values))                                 # noqa: F821
+        bad = []
+        for i in range(len(values)):
+            try:
+                read[i] = float(values[i])
+            except (TypeError, ValueError):
+                bad.append(table.index[i])
+        if bad:
+            raise ValueError(f"{name}: {column} must be a number; it is not at "
+                             f"point_id {bad}")
+        numbers[column] = read
+    return pd.DataFrame(numbers, index=table.index)                  # noqa: F821
 
 
 def scenario_number():
