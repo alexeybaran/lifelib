@@ -526,3 +526,12 @@ buffer(v) = 2% × assets(v) + max(0, −[12 months of expected **asset** receipt
 **liability** payments + the change in derivative value under an **instantaneous stress at
 the reporting date**, worst named stress]). Derivative cash flows are not used; no forward
 derivative valuation. Sent to CORE-1.
+
+Owner's confirmations on the buffer, 2026-12-02 (amend the final definition above):
+(i) the **2% operating cash is of the overall portfolio including cash** (total portfolio
+value at v, not the positions' market value excluding cash); (ii) **derivative gains under
+the stress contribute positively** — they offset a cash-flow shortfall; the stressed change
+is not floored at zero. Hence
+buffer(v) = 2% × portfolio(v) + max(0, −[12 months of expected asset receipts less liability
+payments + the worst (most negative, possibly positive) change in derivative value under an
+instantaneous named stress at v]). One floor only, on the bracket. Sent to CORE-1.
