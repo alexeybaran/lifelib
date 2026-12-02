@@ -428,3 +428,11 @@ arguments, are the work needed before any regulatory layer is rebuilt on the cor
 | Sell granularity | Both supported; **grouped (pro rata) is the default**, per held unit is an option. |
 | Inner rule | Need not be buy-only. Consistent with R1: the rules require sales to cover shortfalls and to keep the allocation within duration limits, so the predetermined inner rule must be able to sell. |
 | Configuring the mandate | There must be an easy, PuLP-like way to write constraints and the objective as algebra over named decision variables. Constraint: variables must be blocks over labelled index sets (arrays), not one object per variable, so that 10,000-candidate pools stay fast. Follow-up experiment X-OPT2 builds this layer and compares it with PuLP and linopy. |
+
+### Owner's answers on the integrated core, 2026-12-02
+
+| Topic | Decision |
+|---|---|
+| Market key order and names | The DV01 example was only a vehicle for developing `collect`; it need not be followed. The architecture's convention applies (`Market[s, v, shock]`, names of `ARCHITECTURE.md` §2.1). |
+| When instruments are valued | Both modes are supported: value everything every month, or selective valuation (derivative legs monthly for margin, cash instruments only in months with sales and at decision and report dates). |
+| Margin buffer sizing; labels on books | Explained to the owner with a recommendation; pending. |
