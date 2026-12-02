@@ -230,19 +230,30 @@ def same_wf(x):
     return True
 
 
+def cash0(j):
+    """The base view's cash of tranche j by month (a list), re-discounted by the other views."""
+    base = View[0]
+    return [base.cash(w, j) for w in range(nw)]
+
+
+def lnd(x):
+    """ln P(v, w) of view x by month (a list)."""
+    return [float(a) for a in views()[x, 2]]
+
+
 def pv_x(x, j, bump):
     """Value of tranche j in view x from the base view's cash (when same_wf(x)): Waterfall.pv
     with view x's discount factors, the same operations in the same order."""
     v0 = v()
-    base = View[0]
-    lnd = views()[x, 2]
+    c0 = cash0(j)
+    ld = lnd(x)
     s = T.tr_dspread[j] + bump
     total = 0.0
     w = v0 + 1
     while w <= nw - 1:
-        c = base.cash(w, j)
+        c = c0[w]
         if c != 0.0:
-            total = total + c * math.exp(float(lnd[w]) - s * (w - v0) / 12.0)
+            total = total + c * math.exp(ld[w] - s * (w - v0) / 12.0)
         w = w + 1
     return total / (T.tr_share[j] * Data.pool_bal0())
 
