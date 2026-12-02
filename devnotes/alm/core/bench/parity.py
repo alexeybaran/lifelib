@@ -1,0 +1,77 @@
+"""live == exported == compiled: the same runs in the three runtimes, month rows compared.
+usage: python bench/parity.py build DIR   (export + compile, ~15 min)
+       python bench/parity.py check DIR   (live, exported, compiled; prints the differences)"""
+import json
+import math
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+import almcore_path  # noqa: E402,F401
+
+import numpy as np  # noqa: E402
+
+from almcore.portfoliolib import RunSpec, StrategySpec, MergePolicy, Haircuts, HaircutRule  # noqa: E402
+from model import build, compile as cmp, export, universe as U  # noqa: E402
+
+T = 36
+RUNS = (0, 1, 2, 3)
+PATHS = (0, 9001, 1)
+
+
+def specs():
+    hc = Haircuts((HaircutRule('receipts', 'rating', 'BBB', 0.10),))
+    return {0: RunSpec(horizon=T, label='rule'),
+            1: RunSpec(horizon=T, strategy=StrategySpec('mandate'), label='mandate'),
+            2: RunSpec(horizon=T, valuation='selective', haircuts=hc, label='selective + haircuts'),
+            3: RunSpec(horizon=T, decision_every=6, merge=MergePolicy(at_decisions=True),
+                       label='merged, 6-monthly')}
+
+
+def kw():
+    return dict(specs=specs(), templates=U.template_books(T, every=6), closes=range(-1, T, 6))
+
+
+def collect(m):
+    out = {}
+    for s in PATHS:
+        for r in RUNS:
+            R = m.Path[s].Run[r]
+            rows = [R.month_row(t) for t in range(T)]
+            out[f'{s}/{r}'] = dict(
+                cash=np.array([x['cash'] for x in rows]), value=np.array([x['value'] for x in rows]),
+                coll=np.array([x['coll'] for x in rows]),
+                units=np.array([sum(float(u.sum()) for u in R.qty(t).values()) for t in range(T)]),
+                liab=np.array([m.Liabilities[s].value(v, -1) for v in range(-1, T - 1, 6)]),
+                kr=np.array([m.Liabilities[s].sensitivities(v) for v in range(-1, T - 1, 6)]))
+    return out
+
+
+def diff(a, b):
+    res = {}
+    for k in a:
+        d = {}
+        for f in a[k]:
+            x, y = a[k][f], b[k][f]
+            ok = ~(np.isnan(x) | np.isnan(y))
+            scale = max(np.abs(x[ok]).max(), 1e-300) if ok.any() else 1.0
+            d[f] = dict(equal=bool(np.array_equal(x[ok], y[ok])),
+                        rel=float(np.abs(x[ok] - y[ok]).max() / scale) if ok.any() else 0.0)
+        res[k] = d
+    return res
+
+
+if __name__ == '__main__':
+    folder = Path(sys.argv[2]).expanduser()
+    if sys.argv[1] == 'build':
+        sys.exit(cmp.compile_model(folder, T, runs=RUNS, **kw()))
+    live = build.build_model(model_name='PARLIVE', horizon=T, **kw())
+    out = {'live': collect(live)}
+    for pkg in ('core_model', 'core_model_cy'):
+        out[pkg] = collect(export.load(folder, pkg))
+    rep = {'live_vs_export': diff(out['live'], out['core_model']),
+           'export_vs_compiled': diff(out['core_model'], out['core_model_cy'])}
+    worst = {k: max(f['rel'] for d in v.values() for f in d.values()) for k, v in rep.items()}
+    alleq = {k: all(f['equal'] for d in v.values() for f in d.values()) for k, v in rep.items()}
+    print(json.dumps(dict(worst_rel=worst, bit_equal=alleq, detail=rep), indent=1))

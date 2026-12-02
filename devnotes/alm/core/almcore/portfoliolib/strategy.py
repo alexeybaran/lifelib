@@ -26,7 +26,7 @@ MANDATE_KEYS = ('kr_match', 'kr_tol_rel', 'kr_tol_abs', 'kr_penalty', 'ladder_bu
                 'ladder_buckets', 'ladder_by_ccy', 'min_cash_share', 'vm_stress_bp',
                 'vm_buffer', 'limits', 'fx_exposure_max', 'deriv_notional_max', 'turnover_max',
                 'allow_sales', 'sell_granularity', 'allow_derivatives', 'fx_conversion',
-                'fx_cost', 'cost_weight', 'carry_weight', 'tiebreak', 'tiebreak_eps', 'buy_names')
+                'fx_cost', 'cost_weight', 'carry_weight', 'tiebreak', 'tiebreak_eps', 'buy_names', 'rest_tenor')
 
 
 class Strategy:

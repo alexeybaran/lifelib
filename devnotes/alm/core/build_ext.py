@@ -23,7 +23,8 @@ exts = [Extension(m[:-3].replace('/', '.'), [m], extra_compile_args=['-O3'])
         for m in mods]
 setup(name='almcore_kernels', ext_modules=cythonize(exts, language_level=3,
       compiler_directives=dict(boundscheck=False, wraparound=False, cdivision=True,
-                               initializedcheck=False), annotate=False),
+                               initializedcheck=False, freethreading_compatible=True),
+      annotate=False),
       include_dirs=[numpy.get_include()], script_args=['build_ext', '--inplace'])
 '''
 

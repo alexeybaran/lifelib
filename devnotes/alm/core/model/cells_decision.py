@@ -80,7 +80,7 @@ def held():
         tabs.append(dec.unit_table(b, R.rval(d, dm), ctx(), st, issuers=issuer_codes(), t=dm,
                                    q=q[d], free=np.where(q[d] < 0, np.abs(q[d]), free),
                                    cohort=d, dvd=dvd, haircut=hc))
-    return dec.stack(tabs)
+    return dec.stack(tabs, canonical=True)
 
 
 def issuer_codes():

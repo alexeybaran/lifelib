@@ -1,0 +1,44 @@
+"""Export (and optionally compile) the W1 model: T = 600, 5,000-unit opening book, ~1,000
+candidates per annual decision, two currencies.  usage: python bench/w1_build.py DIR [compile]"""
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+import almcore_path  # noqa: E402,F401
+
+import numpy as np  # noqa: E402
+
+from almcore.mandate import Limit  # noqa: E402
+from almcore.portfoliolib import RunSpec, StrategySpec, MergePolicy  # noqa: E402
+from model import compile as cmp, export, prepare_books as pb  # noqa: E402
+
+T = 600
+N_OPEN = 5000
+N_ISSUERS = 36
+W1 = (('sale_mode', 'pro_rata'), ('buy_names', 200), ('rest_tenor', (230, 361)), ('rebalance', False), ('kr_tol_rel', 1.0e6),
+      ('turnover_max', 0.5),
+      ('limits', (Limit('issuer', 'issuer', max_share=0.02, exempt=('UST', 'BUND')),
+                  Limit('rating', 'rating', per_key=(('BBB', 0.0, 0.30), ('A', 0.0, 0.50))))))
+
+
+def specs():
+    return {0: RunSpec(horizon=T, strategy=StrategySpec('rule', W1), label='W1 rule, all'),
+            1: RunSpec(horizon=T, strategy=StrategySpec('rule', W1), valuation='selective',
+                       label='W1 rule, selective'),
+            2: RunSpec(horizon=T, strategy=StrategySpec('mandate', W1), label='W1 mandate'),
+            3: RunSpec(horizon=T, strategy=StrategySpec('rule', W1),
+                       merge=MergePolicy(at_decisions=True), label='W1 rule, merged')}
+
+
+def kw():
+    book = pb.get_book(N_OPEN)
+    return dict(opening_book=book, opening_weights=np.ones(book.npkg),
+                templates=pb.get_templates(T, N_ISSUERS), specs=specs())
+
+
+if __name__ == '__main__':
+    folder = sys.argv[1]
+    if len(sys.argv) > 2 and sys.argv[2] == 'compile':
+        sys.exit(cmp.compile_model(folder, T, runs=(0,), **kw()))
+    print('export s', export.export(folder, T, **kw()))

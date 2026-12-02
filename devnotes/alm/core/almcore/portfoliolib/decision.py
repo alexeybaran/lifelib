@@ -51,15 +51,41 @@ class Codes:
 
 
 class IssuerCodes:
-    def __init__(self, codes: Codes):
-        self.t = {n: i for i, n in enumerate(codes.issuers)}
+    """Kept for compatibility: issuer codes are assigned per decision by ``code_issuers``."""
 
-    def __call__(self, name):
-        if name is None:
-            return -1
-        if name not in self.t:
-            self.t[name] = len(self.t)
-        return self.t[name]
+    def __init__(self, codes: Codes):
+        self.codes = codes
+
+
+def code_issuers(tables, codes: Codes):
+    """Dense issuer codes over the unit tables of one decision: the fixed issuers of ``Codes``
+    first (0, 1, ...), then every other name in sorted order -- independent of the order in
+    which books were met, so a plan does not depend on evaluation order."""
+    tables = [x for x in tables if x is not None]
+    names = np.concatenate([x.issuer_name for x in tables]) if tables else np.zeros(0, object)
+    fixed = {n: i for i, n in enumerate(codes.issuers)}
+    other = sorted({n for n in names if n is not None and n not in fixed})
+    table = dict(fixed)
+    table.update({n: len(fixed) + i for i, n in enumerate(other)})
+    for x in tables:
+        x.issuer = np.array([table.get(n, -1) if n is not None else -1 for n in x.issuer_name],
+                            dtype=np.int64)
+    return table
+
+
+def attr_codes(book, st, issuers):
+    """Attribute codes of a book's packages (cached on the book per Codes); issuers as names."""
+    cache = book.__dict__.setdefault('_codes', {})
+    key = st.codes
+    hit = cache.get(key)
+    if hit is None:
+        con = book.contracts
+        hit = cache[key] = dict(
+            issuer=np.array([c.get('issuer') for c in con], dtype=object),
+            rating=np.array([st.codes.code('ratings', c.get('rating')) for c in con], dtype=np.int64),
+            sector=np.array([st.codes.code('sectors', c.get('sector')) for c in con], dtype=np.int64),
+            kind=np.array([_kind(c) for c in con], dtype=np.int64))
+    return hit
 
 
 def _kind(c):
@@ -155,10 +181,8 @@ def expected_ladder(att, ctx, edges, C):
     lad_leg = np.bincount(leg[ok] * B + bk[ok], amt[ok], minlength=b.nleg * B).reshape(b.nleg, B)
     lad_leg = np.cumsum(lad_leg, axis=1)
     ccy = att.lg_ccy
-    for p in range(b.npkg):
-        for e in range(b.pk_lo[p], b.pk_lo[p + 1]):
-            l = b.pk_leg[e]
-            out[p, ccy[l]] += b.pk_ratio[e] * lad_leg[l]
+    pe = np.repeat(np.arange(b.npkg), np.diff(b.pk_lo))
+    np.add.at(out, (pe, ccy[b.pk_leg]), b.pk_ratio[:, None] * lad_leg[b.pk_leg])
     return out
 
 
@@ -177,18 +201,19 @@ def unit_table(att, uv, ctx, st: Settings, *, issuers=None, t=0, q=None, free=No
     ns.n = n
     ns.cohort = np.full(n, int(cohort), dtype=np.int64)
     ns.row = np.arange(n, dtype=np.int64)
+    org = np.asarray(b.pk_origin)
+    ns.origin_cohort = org[:, 0].astype(np.int64) if n else np.zeros(0, np.int64)
+    ns.origin_row = org[:, 1].astype(np.int64) if n else np.zeros(0, np.int64)
     ns.q = np.zeros(n) if q is None else np.asarray(q, float)
     ns.free = (np.abs(ns.q) if free is None else np.asarray(free, float))
     ns.ccy = np.asarray(att.pk_ccy, dtype=np.int64)
-    ns.issuer = np.array([issuers(c.get('issuer')) for c in con], dtype=np.int64)
-    ns.rating = np.array([st.codes.code('ratings', c.get('rating')) for c in con], dtype=np.int64)
-    ns.sector = np.array([st.codes.code('sectors', c.get('sector')) for c in con], dtype=np.int64)
-    ns.kind = np.array([_kind(c) for c in con], dtype=np.int64)
+    ac = attr_codes(b, st, issuers)
+    ns.issuer_name = ac['issuer']
+    ns.issuer = np.full(n, -1, dtype=np.int64)          # set per decision (code_issuers)
+    ns.rating, ns.sector, ns.kind = ac['rating'], ac['sector'], ac['kind']
     ns.deriv = np.asarray(b.pk_has_deriv, dtype=bool) & (ns.kind != KIND_CASH)
     ns.netting = np.asarray(att.pk_netting, dtype=np.int64)
-    from ..scenariolib.schema import month_of_date
-    last = np.array([month_of_date(ctx.info.base_date, int(d)) for d in b.pk_last_pay],
-                    dtype=np.int64) if n else np.zeros(0, np.int64)
+    last = np.asarray(b.pk_last_month) if n else np.zeros(0, np.int64)
     ns.last = last
     ns.tenor = np.maximum(last - int(ctx.as_of) + 1, 0)
     ns.v = np.asarray(uv.pv, float)
@@ -196,11 +221,10 @@ def unit_table(att, uv, ctx, st: Settings, *, issuers=None, t=0, q=None, free=No
     ns.vcash = np.asarray(uv.pvc, float) / fx[ns.ccy] if n else np.zeros(0)
     lv = np.asarray(uv.lv, float)
     vccy = np.zeros((n, C))
-    for p in range(n):
-        for e in range(b.pk_lo[p], b.pk_lo[p + 1]):
-            l = b.pk_leg[e]
-            k = att.lg_ccy[l]
-            vccy[p, k] += b.pk_ratio[e] * lv[l] * fx[k]
+    pe = np.repeat(np.arange(n), np.diff(b.pk_lo))
+    le = np.asarray(b.pk_leg)
+    ke = np.asarray(att.lg_ccy)[le]
+    np.add.at(vccy, (pe, ke), b.pk_ratio * lv[le] * fx[ke])
     ns.vccy = vccy
     ns.kr = np.asarray(uv.pk, float)[:, st.kr_cols] if n else np.zeros((0, C * J))
     ns.krd = np.asarray(uv.pkd, float)[:, st.kr_cols] if n else np.zeros((0, C * J))
@@ -209,23 +233,27 @@ def unit_table(att, uv, ctx, st: Settings, *, issuers=None, t=0, q=None, free=No
     # notional of derivative legs (reporting) and carry of cash legs
     notional = np.zeros(n)
     carry = np.zeros(n)
-    if b.kind == 'legs':
+    if b.kind == 'legs' and n:
         a = b.a
-        kb = att.kbook
-        for p in range(n):
-            for e in range(b.pk_lo[p], b.pk_lo[p + 1]):
-                l = b.pk_leg[e]
-                k = att.lg_ccy[l]
-                if b.lg_deriv[l]:
-                    sl = slice(a['cf_lo'][l], a['cf_lo'][l + 1])
-                    nom = np.abs(a['cf_nominal'][sl]).max() if a['cf_lo'][l + 1] > a['cf_lo'][l] else 0.0
-                    notional[p] = max(notional[p], abs(b.pk_ratio[e]) * nom * fx[k])
-                else:
-                    c = int(att.sa['lg_disc'][l])
-                    sp = a['lg_zs'][l]
-                    if ctx.kind[c] == 2:
-                        sp += ctx.zero_rate(c, min(max(ns.tenor[p] / 12.0, 0.25), 10.0))
-                    carry[p] += b.pk_ratio[e] * lv[l] * fx[k] * sp
+        nf = np.diff(a['cf_lo'])
+        leg_nom = np.zeros(b.nleg)
+        np.maximum.at(leg_nom, np.repeat(np.arange(b.nleg), nf), np.abs(a['cf_nominal']))
+        der = np.asarray(b.lg_deriv)[le]
+        np.maximum.at(notional, pe[der], np.abs(b.pk_ratio[der]) * leg_nom[le[der]] * fx[ke[der]])
+        cash = ~der
+        disc = np.asarray(att.sa['lg_disc'])[le[cash]]
+        ten = np.minimum(np.maximum(ns.tenor[pe[cash]] / 12.0, 0.25), 10.0)
+        kind = np.asarray(ctx.kind)
+        sp = np.asarray(a['lg_zs'])[le[cash]].copy()
+        isspr = kind[disc] == 2
+        if isspr.any():
+            memo = {}
+            for i in np.nonzero(isspr)[0]:
+                key = (int(disc[i]), float(ten[i]))
+                if key not in memo:
+                    memo[key] = ctx.zero_rate(key[0], key[1])
+                sp[i] += memo[key]
+        np.add.at(carry, pe[cash], b.pk_ratio[cash] * lv[le[cash]] * fx[ke[cash]] * sp)
     ns.notional = notional
     ns.carry = carry
     years = ns.tenor / 12.0
@@ -243,8 +271,10 @@ def unit_table(att, uv, ctx, st: Settings, *, issuers=None, t=0, q=None, free=No
     return ns
 
 
-def stack(tables):
-    """Rows of several unit tables (the cohorts held) as one table."""
+def stack(tables, canonical=False):
+    """Rows of several unit tables (the cohorts held) as one table.  ``canonical``: rows in
+    the order of their stable origin ids, so that the decision (and every sum it forms) does
+    not depend on how the held units are blocked into cohorts (merging)."""
     tables = [x for x in tables if x.n]
     if not tables:
         return None
@@ -253,6 +283,11 @@ def stack(tables):
         if k in ('n', 'months'):
             continue
         out.__dict__[k] = np.concatenate([getattr(x, k) for x in tables])
+    if canonical:
+        o = np.lexsort((out.origin_row, out.origin_cohort))
+        for k, v in list(out.__dict__.items()):
+            if k != 'n' and isinstance(v, np.ndarray) and len(v) == out.n:
+                out.__dict__[k] = v[o]
     return out
 
 
@@ -275,6 +310,10 @@ class DecisionInputs:
     keys: tuple = ('2y', '5y', '10y', '20y', '30y')
     settings: object = None
 
+    def __post_init__(self):
+        code_issuers([self.held, self.cand], self.settings.codes if self.settings is not None
+                     else Codes())
+
 
 def to_mandate_objects(inp: DecisionInputs):
     """The decision inputs in the shapes ``almcore.mandate`` reads (Holdings, Candidates,
@@ -290,7 +329,9 @@ def to_mandate_objects(inp: DecisionInputs):
 
     def attrs(x):
         return dict(issuer=x.issuer, rating=x.rating, sector=x.sector, ccy=x.ccy,
-                    deriv=x.deriv, netting=x.netting, kind=x.kind, last=x.last)
+                    deriv=x.deriv, netting=x.netting, kind=x.kind, last=x.last,
+                    origin_cohort=getattr(x, 'origin_cohort', x.cohort),
+                    origin_row=getattr(x, 'origin_row', x.row))
     if h is None:
         B = c.lad.shape[2]
         z = np.zeros(0)

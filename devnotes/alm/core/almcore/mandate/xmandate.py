@@ -74,6 +74,7 @@ class Params:
     tiebreak: str = 'perturb'
     tiebreak_eps: float = 1e-6
     buy_names: int = 1                 # rule: spread each purchase over this many names (CORE-1)
+    rest_tenor: tuple = (36, 84)       # rule: tenor window (months) of the remainder purchases
     max_new_names: int = 0
     lots: bool = False
     min_ticket: bool = False
@@ -143,7 +144,9 @@ def decision_data(p, state, cands, liab, mkt):
     at.update(q=state.q.astype(float), absq=np.abs(state.q), sgn=sgn,
               free=np.asarray(state.free, float), sellable=sellable,
               proceeds=sgn * at['vcash'] * (1.0 - _haircut(hev, N)) - at['cost'] / fx[at['ccy']],
-              cohort=state.cohort, row=state.row, last=state.attrs['last'])
+              cohort=state.cohort, row=state.row, last=state.attrs['last'],
+              origin_cohort=state.attrs.get('origin_cohort', state.cohort),
+              origin_row=state.attrs.get('origin_row', state.row))
     if p.sell_granularity == 'group':
         band = np.maximum(state.attrs['last'] - mkt.as_of, 0) // 24
         key = (at['ccy'] * 100 + np.maximum(at['rating'], 0)) * 1000 + band

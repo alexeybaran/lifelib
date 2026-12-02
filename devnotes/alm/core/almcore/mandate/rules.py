@@ -230,7 +230,7 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
     budget = np.maximum(B.cash - target, 0.0)
     if p.fx_conversion and C > 1:
         lv = D.ccys['liab_v']
-        want = lv / lv.sum() * float(budget @ fx) / fx
+        want = (lv / lv.sum() * float(budget @ fx) / fx) if lv.sum() > 0 else budget.copy()
         for a_ in range(C):
             for o in range(C):
                 if o != a_ and budget[a_] < want[a_] and budget[o] > want[o]:
@@ -281,7 +281,8 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                 if u > 1e-9:
                     B.buy(i, u)
                     n_left = max(n_left - 1, 1)
-        rest = pref(cb[(tenor[cb] >= 36) & (tenor[cb] <= 84)])
+        lo_t, hi_t = getattr(p, 'rest_tenor', (36, 84))
+        rest = pref(cb[(tenor[cb] >= lo_t) & (tenor[cb] <= hi_t)])
         n_left = min(k_names, len(rest))
         for i in rest:
             if B.cash[cc] - target[cc] <= 1e-6 or B.turnover_left <= 0:
@@ -354,7 +355,11 @@ def _fx_fill(B, target, C):
 
 
 def _held_hash(h):
-    hv = (h['cohort'].astype(np.uint64) * np.uint64(1000003)) ^ h['row'].astype(np.uint64)
+    """Tie-break of held units by their stable origin id (cohort and row where created), so
+    that merging cohorts does not change the plan."""
+    oc = h['origin_cohort'] if 'origin_cohort' in h.attrs else h['cohort']
+    orow = h['origin_row'] if 'origin_row' in h.attrs else h['row']
+    hv = (oc.astype(np.uint64) * np.uint64(1000003)) ^ orow.astype(np.uint64)
     hv = (hv * np.uint64(1099511628211)) ^ (hv >> np.uint64(17))
     return hv
 

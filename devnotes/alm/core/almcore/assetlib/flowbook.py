@@ -70,6 +70,8 @@ class FlowBook:
     def __getstate__(self):
         d = dict(self.__dict__)
         d.pop('_att', None)
+        d.pop('_last_month', None)
+        d.pop('_codes', None)
         return d
 
     def __setstate__(self, d):
@@ -79,6 +81,14 @@ class FlowBook:
     @property
     def nflows(self):
         return int(np.count_nonzero(self.R))
+
+    @property
+    def pk_last_month(self):
+        x = self.__dict__.get('_last_month')
+        if x is None:
+            x = self.__dict__['_last_month'] = np.array(
+                [self.conv.month(d) for d in self.pk_last_pay], dtype=np.int64)
+        return x
 
     def leg_units(self, q):
         return np.asarray(q, dtype=float)

@@ -265,7 +265,7 @@ def test_funding_sale_respects_encumbrance_and_modes():
     """Items 7, 10: funding sales never sell encumbered units; priority vs pro rata;
     haircut on sale proceeds reduces what a sale raises."""
     from types import SimpleNamespace as NS
-    b = NS(npkg=3, pk_liq_rank=np.array([1, 2, 3]))
+    b = NS(npkg=3, pk_liq_rank=np.array([1, 2, 3]), pk_origin=np.array([[0, 0], [0, 1], [0, 2]]))
     vals = {0: NS(pvc=np.array([1.0, 1.0, 1.0]))}
     q = {0: np.array([10.0, 10.0, 10.0])}
     enc = {0: np.array([10.0, 4.0, 0.0])}

@@ -139,3 +139,24 @@ def weights():
 
 def weight(idx):
     return weights()[idx] if ratio > 1 else 1.0
+
+
+# ---- Liabilities[s], annuity option ---------------------------------------------------------
+# A level annuity in run-off, valued on the same market contexts (``liabilities='annuity'`` in
+# build_model): the core's interface without the product model, for measurements that isolate
+# the asset / portfolio core and for tests.  Same signs and Cells as the adapter above.
+
+def ann_payment(t):
+    if 0 <= t < annuity['term']:
+        return annuity['amount'] * (1.0 - annuity['decay']) ** t
+    return 0.0
+
+
+def ann_value(v, shock):
+    c = Market[s, v + 1, shock].context()
+    k = Scenarios.liab_curve()
+    return float(sum(ann_payment(t) * c.df_month(k, t - v) for t in range(v + 1, annuity['term'])))
+
+
+def ann_expected_flows(v):
+    return np.array([ann_payment(t) for t in range(v + 1, annuity['term'])])

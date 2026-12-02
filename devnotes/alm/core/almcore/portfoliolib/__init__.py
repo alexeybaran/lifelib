@@ -166,16 +166,19 @@ def funding_sale(q, enc, books, vals, need, cost, mode='priority', haircuts=None
         h = haircuts[d] if haircuts is not None and d in haircuts else np.zeros(b.npkg)
         pvc = vals[d].pvc
         lq = pvc * (1.0 - cost - h)
+        org = b.pk_origin
         for p in np.nonzero((free > 1e-15) & (pvc > 0) & (lq > 0))[0]:
-            rows.append((int(b.pk_liq_rank[p]), d, int(p), float(free[p]), float(lq[p]),
-                         float(pvc[p]), float(h[p])))
+            # ordered by the package's stable origin id, so merging cohorts changes nothing
+            rows.append((int(b.pk_liq_rank[p]), (int(org[p, 0]), int(org[p, 1])), d, int(p),
+                         float(free[p]), float(lq[p]), float(pvc[p]), float(h[p])))
     dq, raised, c, hl = {}, 0.0, 0.0, 0.0
     if need <= 0 or not rows:
         return dq, raised, c, hl
+    rows.sort(key=lambda r: (r[0], r[1]))
     if mode == 'pro_rata':
-        tot = sum(f * l for _, _, _, f, l, _, _ in rows)
+        tot = sum(f * l for _, _, _, _, f, l, _, _ in rows)
         frac = min(1.0, need / tot) if tot > 0 else 0.0
-        for _, d, p, f, l, v, h in rows:
+        for _, _, d, p, f, l, v, h in rows:
             x = f * frac
             dq.setdefault(d, np.zeros(books[d].npkg))[p] -= x
             raised += x * l
@@ -184,8 +187,7 @@ def funding_sale(q, enc, books, vals, need, cost, mode='priority', haircuts=None
         return dq, raised, c, hl
     if mode != 'priority':
         raise ValueError(f'unknown sale mode {mode!r}')
-    rows.sort(key=lambda r: (r[0], r[1], r[2]))
-    for _, d, p, f, l, v, h in rows:
+    for _, _, d, p, f, l, v, h in rows:
         if raised >= need:
             break
         x = min(f, (need - raised) / l)

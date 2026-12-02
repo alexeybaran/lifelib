@@ -273,13 +273,13 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
                 templates=None, spot_days=None, input_dir=None, strategy=None, scen_params=None,
                 specs=None, supplier=None, flow_candidates=False, n_issuers=8,
                 compression=0.0, agg_runs=(0,), agg_months=None, views_=None, n_g2=None,
-                stress_shock=None, closes=None):
+                stress_shock=None, closes=None, liabilities='product', annuity=None):
     """The core model.  ``horizon``: months of the model (T); the runs' specs (``specs``,
     default: ``default_specs``) choose their own opening node and horizon <= T.  Books and
     templates are prepared outside the model (``universe``) and passed in as References."""
     import modelx as mx
     T = int(horizon)
-    n_nodes = T + 2
+    n_nodes = T + 1                   # nodes 0..T: the close of month T - 1 is node T
     sp = dict(SCENARIO_PARAMS, **(scen_params or {}))
     model = mx.new_model(model_name)
     try:
@@ -334,8 +334,18 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
     for k, v in dict(Actual=actual_space, Valuation=valuation_space, CalibValuation=cal_v,
                      Compression=comp, horizon=T, np=np, kr_cols=KR_USD, closes=closes).items():
         setattr(liab, k, v)
-    _add(liab, cells_liabilities, ('actual_sums', 'payment', 'value', 'sensitivity',
-                                   'sensitivities', 'expected_flows', 'compression_error'))
+    if liabilities == 'product':
+        _add(liab, cells_liabilities, ('actual_sums', 'payment', 'value', 'sensitivity',
+                                       'sensitivities', 'expected_flows', 'compression_error'))
+    elif liabilities == 'annuity':
+        liab.annuity = dict(dict(amount=9000.0, decay=0.002, term=T + 1), **(annuity or {}))
+        liab.Market, liab.Scenarios = market, scen
+        _add(liab, cells_liabilities, ('ann_payment', 'sensitivity', 'sensitivities'))
+        liab.new_cells('payment', cells_liabilities.ann_payment)
+        liab.new_cells('value', cells_liabilities.ann_value)
+        liab.new_cells('expected_flows', cells_liabilities.ann_expected_flows)
+    else:
+        raise ValueError(f'unknown liabilities option {liabilities!r}')
 
     uni = model.new_space('Universe')
     ob = opening_book if opening_book is not None else U.opening_book()

@@ -1,0 +1,264 @@
+# CORE-1 — block interfaces as built
+
+Every signature below is code in `almcore/` and `model/` of this directory. "Cell" means a
+modelx Cell; everything else is a plain Python / Cython function. Conventions are
+ARCHITECTURE §2.1: cash received > 0; asset value > 0; liability value > 0 for an obligation;
+sensitivity = value(shocked) − value(base); gap = assets − liabilities. Names: `s` path id,
+`v` valuation node / close, `t` month (Cell argument), `r` run id, `dm` decision month (a
+Space parameter is never `t` or `u`).
+
+## 0. Calendar
+
+| Concept | Definition | Where |
+|---|---|---|
+| node `m` | last day of calendar month `m` after `base_date` (2024-12-31) | `scenariolib.node_date` |
+| model month `t` | the period from node `t` to node `t + 1`; its close is node `t + 1` | portfolio, liabilities |
+| `cf_month` of a flow | `u` with `node u < date ≤ node u + 1` | assetlib |
+| decision at close `t` | trades at node `t + 1` | `RunSpec.is_decision(t)` |
+
+## 1. scenariolib → marketlib (market data and derived sets)
+
+```python
+ScenarioSet(base_date, months, grid, roles: tuple[CurveRole], currencies, reporting_ccy, n_scen,
+            source: s -> ScenarioPath, interp, extrap, fixings, credit_labels, meta)
+monthly_grid(n)            # model-generated sets: every month, generated per path on demand
+short_dense_grid()         # stored / imported sets: 107 nodes (monthly to 2y, ... annual to 50y)
+derived.conditional(base, s, v, H, spread_view) / shifted(...) / shocked(...) / stressed(...)
+SpreadView(mode='auto'|'graded'|'flat'|'forward'|'scenario', long_term, grade_months)
+```
+
+`SpreadView('auto')` (the model's default): the scenario's own spread paths when the set
+supplies them (`meta['spread_paths']`), otherwise graded linearly to `long_term[bucket]` over
+`grade_months`; flat and forward-implied are settings (owner's decision). Levels and grading
+period are inputs (`build_model(scen_params=dict(spread_view=...))`).
+
+```python
+SetInfo(sset, spot_days, memo_days, fx=None, indices=(IndexDef, ...))
+info.key   # (role names, currencies, index names, base date, reporting): what books attach to
+make_context(info, path, as_of, shock, n_table, fix) -> MarketContext
+Shock(kind, size, key, keys=(2,5,10,20,30), ccy, roles, bucket, compounding='continuous'|'annual',
+      parts, label)        # key rates per currency; compounding is an attribute of the shock
+```
+
+`MarketContext` members are those of X-INT (INTERFACES §2 there): `df`, `df_month`, `df_day`,
+`df_spread`, `fxq` (quoted spot, **held fixed under rate shocks**), `fx_today`, `fixing_at`
+(no look-ahead), curve attributes.
+
+## 2. assetlib: contracts → books (names) → attached books → unit economics
+
+```python
+conv = Conventions(indices, base_date)          # what preparing a book needs: no set labels
+book = prepare(contracts, conv) -> LegBook      # BondPortfolio schedules (cached)
+att  = attach(book, info, csa=None, label='') -> Attached   # names -> set codes, once; cached
+take(book, rows) / concat(books) / reprice(book, rates[, spreads]) / merge([(book, rows), ...])
+book.with_origin(cohort) / book.with_cost(price) / book.deriv_view() / book.pk_last_month
+values(att, ctx) -> UnitValues(lv, pv, pvc, pvd)
+value_risk(att, ctx, RiskPlan(shocks, info), shocked=lambda j: ctx_j) -> UnitValues(+ lk, pk, pkd)
+receipts(att, fix, m0, nm) -> R[leg, month]
+```
+
+**Names on books (owner's decision).** A `LegBook` stores codes into its *own* name tables
+`book.names[kind]` (`ccy`, `curve`, `index`, `netting`); contracts carry `netting_set`,
+`issuer`, `rating`, `sector` as names. `attach` looks each name up in `info` (currencies, curve
+roles, the set's index order) and in the CSA table, checks that a discount curve is in the
+leg's currency and a projection curve is a `proj` role, and raises `LabelError` naming the book,
+the kind and the name when one is missing. The attachment is cached per (set labels, CSA table)
+on the book, so a book attached to a derived set with the same labels costs nothing; an
+`Attached` used on a context with other labels raises. Valuation without a CSA table resolves
+everything except netting sets (`pk_netting is None`; portfolio functions then refuse).
+Cohorts created during a run are attached when created (`Decision.new_cohort`, `Run.merged`),
+so a candidate pool with an unknown name fails at the decision that creates it.
+
+`LegBook` package columns added in CORE-1: `pk_origin [npkg, 2]` = (cohort, row) where the
+package was created (a stable id kept by `take`, `concat`, `merge`), `pk_cost` = price paid
+per unit (reserved book-value column, NaN unknown), `pk_last_month`.
+
+### Rows supplied by a Cell-modelled asset (`FlowBook`) — the hand-off contract
+
+```python
+FlowBook(contracts, ccy_names, R[row, month], V[row, node], conv, K=None[row, node, j],
+         k_labels=(shock labels of K's columns), source='')
+```
+
+* `R`: receipts per unit in model month `month`, local currency of the row; `V`: value per
+  unit at node `node` (the supplier's conditional value at that node, no look-ahead; NaN where
+  not supplied); `K`: value(shock) − value(base) per unit for the shocks named in `k_labels`
+  (needed only at nodes where the portfolio asks for risk: decisions).
+* Through `attach` / `values` / `value_risk` / `receipts` a FlowBook behaves as a book of
+  one-leg packages, ratio 1, no netting set: the portfolio never knows the source. FX columns
+  are computed from the row's value; rate shocks of another currency are zero; any other plan
+  column the supplier does not provide raises.
+* A FlowBook enters a run as **opening holdings** (`Position(books=((cid, 'supplier'), ...))`,
+  resolved to `Supplier[s].opening_rows()` on the path) or as **candidates**
+  (`Supplier[s].candidates(dm)` when `Universe.flow_candidates`; bought rows become cohort
+  `FLOW_BASE + dm + 1`). The toy supplier is `model/cells_supplier.py` (loan pool, two
+  sequential tranches in Cells). The rebuilt ABS model (experiments/abs2) hands over the same
+  object.
+
+## 3. portfoliolib (stateless) and the run specification
+
+```python
+CSA(name, ccy, rate_ccy='', threshold, mta, eligible, haircuts, settlement_lag_days, reuse)
+CSATable(rows).names / .key / .ccy(currencies) / .rate_ccy(currencies)
+CollateralUnits(units)                    # reserved: posted / received instrument units
+coll_matrix(by_ns, csa_ccy, C) -> [NS, C]; buffer(stressed_dmtm[S, NS] or [NS], 'net'|'gross')
+HaircutRule(on='receipts'|'sales', attr, value|'*', rate, max_months_held=-1); Haircuts(rules)
+receipts_ccy(att, R, q, m, C, haircut) -> (received[C], lost[C])
+trade_cash(att, dq, uv, C, haircut) -> (cash[C], lost[C])
+mtm_by_netting(att, q, pvd, NS); apply(prev, dq, books, date); merge_candidates(q, threshold, keep)
+funding_sale(q, enc, books, vals, need, cost, 'priority'|'pro_rata', haircuts) -> dq, raised, cost, lost
+Position(books=((cid, book|'supplier'), ...), units, cash=((ccy, amt),), collateral=((ns, amt),),
+         encumbered=(...))
+Scaled(ratio=1.05, amount=0.0, cash=0.0); FromRun(s, r, t)
+MergePolicy(at_decisions=False, threshold=0); StrategySpec(kind='rule'|'mandate'|'none', params)
+RunSpec(v0, opening, strategy, horizon, decision_every=12, valuation='all'|'selective',
+        report_months, merge, haircuts=None, label)
+TradePlan(as_of, status, method, buy_rows, buy_units, ..., sell_cohort, sell_row, sell_units,
+          sell_dq, ..., fx_from, fx_to, fx_amount, fx_rate, fx_cost_rate, cost[C], cash_delta[C])
+```
+
+Haircuts are run data (a regulatory projection applies default and downgrade costs; the outer
+projection none): a share of the scheduled receipts of the matched packages' cash legs is not
+received; a share of the value of cash legs sold is not received. The largest matching rule
+applies; `max_months_held` makes a rule depend on the time since purchase (`pk_origin`).
+
+## 4. The strategy interface (one call, two implementations)
+
+```python
+from almcore.portfoliolib import strategy as pfs, decision as dec
+s = pfs.make(StrategySpec('rule' | 'mandate' | 'none', params), defaults)
+plan = s.decide(inputs: dec.DecisionInputs) -> TradePlan          # at a decision
+plan = s.fund(q, enc, books, vals, need, haircuts, as_of, C, rep) -> TradePlan   # other months
+```
+
+`DecisionInputs(as_of, held, cand, cash[C], fx[C], liab_value_ccy[C], liab_kr[C*J],
+liab_lad[C, B], floor, buffer, buffer_mode, stresses, currencies, keys, settings)`. `held` and
+`cand` are unit tables (`dec.unit_table(att, uv, ctx, Settings, ...)`, stacked with
+`dec.stack`): `cohort, row, q, free, ccy, issuer, rating, sector, kind, deriv, netting, last,
+tenor, v, vcash, vccy[n, C], kr / krd [n, C*J], lad [n, C, B], carry, vd, notional, cost, live,
+dvd [n, S] (derivative value change under each named stress, by revaluation), haircut,
+eligible, lot, min`.
+
+* `RuleStrategy` → `almcore.mandate.rule_decide(mandate, inputs, sale_mode, rebalance)`:
+  rebalancing sales to limits and key-rate bands; shortfall sales by fixed priority or pro rata;
+  purchases by key-rate ladder (spread over `buy_names` names; remainder window `rest_tenor`);
+  FX hedge of foreign assets with the forward; par-swap overlay within the margin room.
+* `MandateStrategy` → `almcore.mandate.lp_decide(mandate, inputs, pricing)`: LP on units of
+  tradable units, **grouped (pro rata) sells by default, `sell_granularity='unit'` per unit**.
+* The **mandate layer boundary**: the core calls only `lp_decide` and `rule_decide`, both
+  `(mandate, DecisionInputs) -> TradePlan`. `almcore.mandate` (X-OPT2's algebra layer, LP,
+  round-and-repair, rule) can be replaced by any library implementing those two on the same
+  inputs; `dec.to_mandate_objects(inputs)` is the only adapter into the layer's own shapes.
+* Eligibility (`eligible` = ((attribute, allowed names), ...)) masks candidates for both
+  implementations; limits are `mandate.Limit` rows (keys and exemptions may be names) read by
+  both (the LP as constraints, the rule as rebalancing caps and purchase headroom).
+* Hedges: asset-level hedges are packages (bond + asset swap; EUR bond + cross-currency swap);
+  portfolio-level hedges are candidate par swaps (payer and receiver, key tenors, both
+  currencies); FX hedging with one-year forwards (buy and sell).
+
+## 5. The model (levels)
+
+| Level | Space | Key Cells / References |
+|---|---|---|
+| static | `Scenarios` | `g2_set`, `det_set`, `stress_set`, `set_info`, `source(s)`, `path(s)`, `fixings(s)`, `shock_index(label)`, `context_for(s, v, shock)`, `liab_curve`; Refs `shock_list` (risk columns then named stresses), `views`, `spread_view`, `liab_disc_role`, `liab_rate_role` |
+| static | `Universe` | Refs `opening_book`, `opening_weights`, `templates`, `csas`, `par_rates`, `flow_candidates`; Cell `template(t)` |
+| static | `Strategy`, `Runs`, `Compression` | `Strategy.defaults`; `Runs.specs` {r: RunSpec}, `Runs.state(s, r, t)`; compression (§7) |
+| per path | `Market[s, v, shock]` | `context()`, `price(m)` (liability discount role), `rate(tenor, fwd)` |
+| per path | `Liabilities[s]` | `payment(t)`, `value(v, shock)`, `sensitivity(v, j)`, `sensitivities(v)`, `expected_flows(v)`, `compression_error()` |
+| per path | `Supplier[s]` | `flowbook(i)`, `opening_rows()`, `candidates(dm)` |
+| per path | `Path[s]` | `ctx(t)`, `ctx_shock(t, j)`, `acc(t)`, `fxv(t)`, `risk_plan()`, `opening_book()`, `opening_R()`, `opening_val(t)`, `opening_dval(t)`, `opening_risk(t)`, `liab_payment(t)`, `liab_value(v)`, `liab_kr(v)`, `liab_ladder(v, edges)` |
+| per run | `Path[s].Run[r]` | input `run_spec()`; see §6 |
+| per decision | `Path[s].Run[r].Decision[dm]` | `pool()`, `pool_values()`, `pool_risk()`, `pool_dvd()`, `flow_pool()`, `held()`, `cands()`, `inputs()`, `plan()`, `new_cohort()`, `new_units()`, `buffer()`, `floor()`, `gap_pre()`, `gap_post()` |
+| across paths | `Path.collect()` | declared outputs (`agg_runs`, `agg_months`, `agg_closes`): per path, per run cash / shortfall / value by month, min cash, liability value; summed shortfall |
+
+## 6. A projection that can start anywhere (`Path[s].Run[r]`)
+
+Inputs: `run_spec()` → `RunSpec` (default: `Runs.specs[r]`; a derived Space overrides the Cell:
+`build.derive_run(model, 'Trial', lambda b: None, lambda: RunSpec(..., opening=Scaled(amount=b)))`).
+The opening position is `Scaled` (the model's opening book at a ratio of the liability value or
+at an amount), an explicit `Position`, or `FromRun(s, r, t)` (the closing state of another run:
+the forward view from a node). The path is any id `Scenarios.source` knows: the outer paths,
+`views.forward_id(s, v)` (forward view from node v of path s, generated on demand),
+registered sets (`views.register`, `views.shifted_views` for a framework's prescribed paths),
+the stressed path.
+
+Read-backs by month: `cash(t)` [C], `shortfall(t)`, `value(t)` (NaN in a month the selective
+mode does not value), `mv(t)`, `qty(t)`, `enc(t)`, `coll(t)` [NS, C], `vm(t)`, `trades(t)`,
+`plan(t)`, `position(t)` (books, units, encumbered, cash, collateral), `month_row(t)`.
+State: `qty(t)` {cohort: units}; cohort ids: opening ids ≤ v0, purchases `t + 1`, flow-book
+purchases `FLOW_BASE + t + 1`, merged cohorts `MERGE_BASE + t + 1`.
+
+Policies (Cells, replaceable): `buffer(t)` / `buffer_after(t)` (named stresses revalued,
+default; `buffer_method='linear'` × `buffer_mult`; `buffer_mode` 'net' default or 'gross'),
+`held_buffer(t)`, `funding_need(t)` (liability flows must leave the held buffer intact; a
+margin call may draw on it; never below `min_cash`), `floor(t)`, `merge_ids(t)`,
+`haircut_rates(d, t, on)`, `valued(t)`. Identities: `id_cash`, `id_units`, `id_value`,
+`id_collateral`. Valuation modes: `RunSpec.valuation='all'` values every cohort every month;
+`'selective'` values derivative legs monthly (`dval`, through `book.deriv_view()`) and cash
+instruments only in sale months, at decisions and at `report_months`.
+
+## 7. Liabilities
+
+`Liabilities[s]` is the adapter over dv01_sec's MYGA model through collect (unchanged
+formulas; only its two `market` Cells read `Market[scen_id, t, shock]`); shocks are indices of
+the market library's one list (`Scenarios.shock_list`, USD key rates 0..4, continuous). The
+discount curve is a named role (`build_model(scen_params=dict(liab_disc_role=...))`, default
+`USD.OIS`, resolved once; a missing role raises); a framework's adjusted curve is a role of its
+scenario set. Valuation closes are a build input (`closes`); a value asked at another close
+raises.
+
+Compression (option, off by default): `build_model(compression=ratio)`. `Compression.selection()`
+= k-means on each policy's expected net cash flows from t0 (annual buckets; `calib_flows()`,
+one full-precision projection per policy on `CalibActual` / `CalibValuation`) within strata
+(renewal architecture × guarantee period × issued / not), representative nearest the centre
+scaled by the cluster's premium × count. `Liabilities[s].compression_error()` reports value and
+key-rate errors against full precision at close −1.
+
+`build_model(liabilities='annuity')` replaces the adapter by a run-off annuity valued on the
+same contexts (same Cells): used to measure the asset / portfolio core in isolation.
+
+## 8. What a framework layer calls (ARCHITECTURE §4.6a)
+
+| # | Call | Offered by | Status |
+|---|---|---|---|
+| 1 | Build a scenario set from the market at a node | `views.forward_id(s, v)` (forward view, spreads per `SpreadView`, generated on demand); `views.shifted_views(views, first_id, base_id, v, H, shift, n)` and `views.register(views, s, fn)` for prescribed / any derived sets; `scenariolib.conditional / shifted / stressed / shocked`; instantaneous shocks as `Shock` lists in `Scenarios.shock_list` | **Offered** for deterministic, prescribed, stressed and shocked sets. **Not:** a stochastic set re-simulated from (s, v); relative rate shocks |
+| 2 | Run a joint projection on a path from a given opening portfolio under a given strategy; read back cash, shortfalls, values and state by month | `Path[s].Run[r]` with `run_spec()` (`RunSpec`: `v0`, `Position` / `Scaled` / `FromRun`, `StrategySpec`, horizon, haircuts); `build.derive_run` for a framework's own run Space (e.g. `Trial[b]`); read-backs `cash`, `shortfall`, `value`, `position`, `month_row` | **Offered** |
+| 3 | Revalue assets and liabilities at a node under a shock | assets: `assetlib.values / value_risk(att, Market[s, v, j].context(), plan)` for any `Shock`; liabilities: `Liabilities[s].value(v, j)` for any shock in `Scenarios.shock_list` on the named discount role | **Offered**; liabilities only for shocks registered in the list at build time |
+| 4 | Solve for a scalar over (2) or (3) | `solverlib.root / least_feasible / root_affine` over e.g. `lambda b: Path[s].Trial[b].min cash`; release of finished trials with `del Trial[b]` in a collect item | **Offered** (FW-1 builds the funding solve on it) |
+| 5 | Aggregate across paths, shocks and blocks | `Path.collect()` with declared outputs (individual by path, sums); `almcore.aggregate.reduce(individual, name, 'mean'/'max'/'min'/'sum'/('quantile', q)/callable, blocks=)`; workers when `_mx_collect_workers` > 1 on free-threaded Python | **Offered** (no regulatory reductions in the core) |
+
+Generic mechanisms a framework plugs data into:
+
+| Mechanism | Status | Where |
+|---|---|---|
+| derived scenario sets, spread views, path registry | built | `scenariolib.derived`, `model/views.py` |
+| shocks (`Shock`, compounding attribute, `RiskPlan`), named combined stresses | built | `marketlib.shocks`, `universe.shock_list / stresses` |
+| haircuts on receipts and on sale proceeds (by attribute, by time since purchase) | built | `portfoliolib.haircuts`, `RunSpec.haircuts`, `Run.haircut_rates` |
+| eligibility and limit constraints for both strategies | built | strategy params `eligible`, `limits` |
+| discount-curve role for liabilities | built (per build, not per call) | `liab_disc_role` |
+| book-value columns | reserved: `pk_cost` (price paid) carried on cohorts; no amortised-cost accounting | `LegBook.pk_cost` |
+| separate CSAs, thresholds, MTA, non-cash collateral | structure reserved (`CSA` fields, `CollateralUnits`, encumbered units); v1 is cash VM | `portfoliolib.csa` |
+
+## 9. What changed relative to X-INT, and why
+
+| X-INT | CORE-1 | Why |
+|---|---|---|
+| `Market[as_of_month, scen_id, shock]` (dv01 key order) | `Market[s, v, shock]` | owner: ARCHITECTURE §2.1 names; dv01 was a vehicle |
+| `Labels` with integer codes tied to the set's role order | names on books; `attach` resolves once, checks, raises | owner's decision; X-INT finding 6 |
+| `Portfolio[scen_id]` with References to the opening book and `Strategy` | `Path[s].Run[r]` with input `run_spec()`; opening position, node and strategy are data | item 3: any node, any portfolio, any strategy; framework trials derive from it |
+| uncached `candidate_eval(t)` returning a tuple (pool evaluated 2-3 times) | child Space `Decision[dm]` with cached `pool`, `pool_values`, `pool_risk`; released after use | owner's decision; platform defect 12 |
+| NNLS rule inside the model | strategy interface returning a `TradePlan`; rule and LP from X-OPT2 behind it | item 10; one interface |
+| every cohort valued every month | `valuation='all'` or `'selective'` | owner's decision |
+| linear rates-only buffer × multiplier | named combined stresses revalued (default), linear × multiplier as setting; net default, gross setting; buffer held between decisions | owner's decision; X-INT found the linear estimate a third short |
+| collateral `[NS]` in USD | `[NS, C]` cash position by currency; CSA table by name | owner's requirement (separate CSAs, non-cash later) |
+| no haircuts, eligibility, aggregation | built (§8) | ARCHITECTURE §4.6a |
+| liabilities on curve 0 | named discount role; compression option; annuity option | items 9, 11 |
+
+## 10. Where the code still assumes something specific
+
+* One reporting currency; monthly steps; flows bucketed by calendar month; cash variation
+  margin only (fully collateralised at the step); liabilities one-way coupled and in the
+  reporting currency; market-value accounting (book value reserved).
+* The funding rule's floor between decisions is `min_cash` plus the held margin buffer; the
+  only liquidity test is "no negative cash" (`shortfall`).
+* Shocks a liability valuation can use are fixed at build time (`shock_list`).

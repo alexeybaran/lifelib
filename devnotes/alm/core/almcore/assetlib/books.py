@@ -316,6 +316,15 @@ class LegBook:
     kind = 'legs'
 
     @property
+    def pk_last_month(self):
+        """Model month of each package's last payment (cached)."""
+        x = self.__dict__.get('_last_month')
+        if x is None:
+            x = self.__dict__['_last_month'] = np.array(
+                [self.conv.month(d) for d in self.pk_last_pay], dtype=np.int64)
+        return x
+
+    @property
     def nflows(self):
         return int(self.a["cf_lo"][-1])
 
@@ -499,20 +508,32 @@ def reprice(book, rates, spreads=None):
     amount = rate x accrual x signed nominal; ``spreads[p]`` (optional) replaces the cash
     legs' z-spread.  Array work only, so a Cell can set par rates at a decision date on
     schedules prepared before the run."""
-    a = {k: v.copy() for k, v in book.a.items()}
+    a = dict(book.a)
+    a["cf_amount"] = book.a["cf_amount"].copy()
     con = [dict(c) for c in book.contracts]
-    for p, r in enumerate(rates):
-        for e in range(book.pk_lo[p], book.pk_lo[p + 1]):
-            l = book.pk_leg[e]
-            if spreads is not None and spreads[p] is not None and not book.lg_deriv[l]:
-                a["lg_zs"][l] = float(spreads[p])
-            if r is None:
+    npk = np.diff(book.pk_lo)
+    pkg_of_e = np.repeat(np.arange(book.npkg), npk)
+    has = np.array([r is not None for r in rates], dtype=bool)
+    rv = np.array([0.0 if r is None else float(r) for r in rates])
+    # rate of each leg (the package's), NaN where unchanged
+    leg_r = np.full(book.nleg, np.nan)
+    sel = has[pkg_of_e]
+    leg_r[book.pk_leg[sel]] = rv[pkg_of_e[sel]]
+    nf = np.diff(a["cf_lo"])
+    r_flow = np.repeat(leg_r, nf)
+    cpn = (a["cf_kind"] == FIXED) & (a["cf_accrual_period"] != 0.0) & ~np.isnan(r_flow)
+    a["cf_amount"][cpn] = r_flow[cpn] * a["cf_accrual_period"][cpn] * a["cf_nominal"][cpn]
+    if spreads is not None:
+        a["lg_zs"] = book.a["lg_zs"].copy()
+        for p, z in enumerate(spreads):
+            if z is None:
                 continue
-            sl = slice(a["cf_lo"][l], a["cf_lo"][l + 1])
-            cpn = (a["cf_kind"][sl] == FIXED) & (a["cf_accrual_period"][sl] != 0.0)
-            a["cf_amount"][sl][cpn] = float(r) * a["cf_accrual_period"][sl][cpn] * a["cf_nominal"][sl][cpn]
-        if r is not None:
-            con[p]["coupon" if con[p]["type"] == "BOND" else "fixed_rate"] = float(r)
+            for e in range(book.pk_lo[p], book.pk_lo[p + 1]):
+                l = book.pk_leg[e]
+                if not book.lg_deriv[l]:
+                    a["lg_zs"][l] = float(z)
+    for p in np.nonzero(has)[0]:
+        con[p]["coupon" if con[p]["type"] == "BOND" else "fixed_rate"] = float(rv[p])
     b = LegBook.__new__(LegBook)
     b._from_arrays(con, book.conv, book.names, a, book.lg_deriv, book.pk_lo, book.pk_leg,
                    book.pk_ratio, origin=book.pk_origin, cost=book.pk_cost)

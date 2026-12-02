@@ -48,3 +48,12 @@ def paths(base, s, v, horizon, **kw):
     spread_view of ``shifted``)."""
     return shifted(base, s, v, horizon, shift, len(SBA_SCENARIOS), compounding='annual',
                    names=[n for n, _, _ in SBA_SCENARIOS], **kw)
+
+
+def register(views, first_id, base_id, v, horizon):
+    """Register the nine SBA paths from (path ``base_id``, node ``v``) as path ids
+    first_id .. first_id + 8 of a core model (``build_model(views_=views)``): the framework
+    supplies data; the core's generic shifted-set mechanism generates the paths."""
+    from model import views as V
+    return V.shifted_views(views, first_id, base_id, v, horizon, shift, len(SBA_SCENARIOS),
+                           compounding='annual')
