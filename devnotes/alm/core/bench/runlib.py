@@ -46,6 +46,9 @@ def instrument():
     _wrap(md.Decisions, 'decide', 'mandate.decide')        # every decision (LP or rule)
     _wrap(ps.Strategy, 'reinvest', 'strategy.reinvest')    # monthly reinvestment plans
     _wrap(dec, 'unit_table', 'decision.unit_table')
+    _wrap(dec, 'expected_ladder', 'decision.expected_ladder')   # (the buffer's cash flows too)
+    import almcore.portfoliolib.buffers as bf
+    _wrap(bf, 'bracket', 'buffers.bracket')
 
 
 def peak_rss_mb():
