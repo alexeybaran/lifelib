@@ -887,3 +887,18 @@ Milestone B is closed. Remaining for ABS: integration on the core's market conte
 tranche valuation by the leg kernel (milestone C; the session measured 1.0-2.5 µs per
 tranche-view on the leg kernel against 4-5 µs in Cells, values within 2.5e-6 from the
 interpolation convention).
+
+## CORE-1 second review (28867b9), 2026-12-02 — not merged, corrections requested
+
+Second independent adversarial review: `reviews/REVIEW-core1-second.txt`, reproductions in
+`reviews/core1-second-repro/`. Earlier findings: 1, 2, 3, 4, 5, 7, 8, 10, 12 fixed; 6 partly;
+9 replaced by one new vacuous test; 11 partly; 13 platform. Checked and correct: 12-month
+window and no look-ahead, exact == fast plans, limits binding, no framework leakage.
+New: **N1** the default cash-flow buffer is sized on the pre-trade book and derivative
+purchases are unconstrained by stress (liquidity 44,920 short with `floor_gap` 0 in the
+reproduction); **N2** monthly reinvestment concentrates each bucket in one issuer (46.5%
+against a 3% limit) and ignores limits; **N3** the LP slowdown 10.7 → 52 s is a dense
+`buy_names` formulation (confirmed by the orchestrator in `xmandate.r_names`), not a real
+cost; minors N4–N9. Sent to the session with the owner's two buffer amendments (2% of total
+portfolio including cash; derivative gains offset). Orchestrator's rebuild and re-run of
+28867b9 in progress (compiled claims unverified by the reviewer).
