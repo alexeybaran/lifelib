@@ -542,3 +542,38 @@ changes; only values that were already stale are affected. This is a behaviour c
 modelx and is listed as such in the branch's release notes; it needs the owner's agreement.
 
 Not merged into the modelx working branch: awaiting the owner's decision on which parts to take.
+
+### X-ABS — loans and ABS in Cells (reviewed 2026-12-02)
+
+Orchestrator's full rebuild and re-run on the idle machine (`../reviews/quiet-rerun/x-abs.txt`,
+load ~1): 13 tests pass; parity with the independent oracle 1.6e-13 for all three
+representations compiled, and on four workers.
+
+| 10,000 loans, compiled, one thread unless stated | scalar Cells via collect | vector Cells | batch kernel |
+|---|---:|---:|---:|
+| one 360-month path | 0.91 s, 88 MB | 0.33 s, 347 MB | 0.19 s, 75 MB |
+| valuation at one date, base + 5 key rates + spread, 4 tranches | 3.66 s (1.43 s on 4 workers) | 1.89 s | 1.08 s; 0.73 s with shocks nested in the loan loop |
+| 30 annual valuation dates | 22.9 s on 4 workers | — | 9.0 s |
+
+Kernel alone on four threads: 0.20 s for the six views.
+
+* **D6 (C6).** Loan mechanics in a batch kernel called from Cells; waterfall, triggers, state
+  hand-off and valuation in scalar Cells; scalar per-loan Cells through collect kept as the
+  parity-tested, inspectable reference model (and usable directly for pools up to a few
+  thousand loans). Vector Cells are not recommended: slower than the kernel, 4-5x its memory,
+  less inspectable than scalar Cells.
+* **H11 holds narrowly**: scalar Cells are 2.7x vector Cells at 10,000 loans.
+* **W6** (<= 1 s per valuation date): met by the kernel with nested shocks on one thread
+  (0.73 s), not by Cells on one thread.
+* **Interface for any Cell-modelled asset** (session): receipts along a path; state at a path
+  and date as one array; expected flows from that state under a market view; value under
+  discount-only bumps; a hand-off giving the same receipts / value / risk tables as standard assets.
+* Platform: on free-threaded Python a hit in the native hash cache takes a lock and
+  serialises workers (found independently by X-LIAB); caches the spec does not size are sized
+  from the sample and raise at full size; a compiled Cell returning a 2-D array hands Python
+  a memoryview.
+* Not built: delinquency states, a house-price path, curtailments, seasonality, early
+  amortisation; the prepayment and credit models are simplified placeholders.
+* Open questions for the owner: is the 1 s budget for one thread or for the worker pool;
+  should Cell-modelled assets standardise on shocks inside the item; who owns the prepayment
+  and credit models and their calibration; should the residual tranche be valued.
