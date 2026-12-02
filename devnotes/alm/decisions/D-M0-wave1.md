@@ -638,3 +638,14 @@ to 10,000 candidates. Mixed-integer solves remain unusable; round-and-repair sta
 Open for the owner: whether best decision time and free-threaded worker threads are firm
 requirements (they decide own layer against CVXPY); whether the minimal layer's stricter
 behaviour (labels must match, else an error) is acceptable.
+
+### Owner's decision on the optimisation layer, 2026-12-02
+
+**Keep the full own layer (`almopt`).** Execution time is critical, because faster decisions
+allow the optimiser to be used inside inner-loop runs; about 1,000 lines of code is not a
+concern; a flexible and intuitive way of defining the objective function and the constraints
+is key. Consequences: column pricing and warm start stay; the minimal layer and CVXPY are not
+adopted; work package X-OPT4 improves the layer's user-facing API (eight worked mandates,
+fewer concepts, strict labels, readable reports) and its speed for repeated calls
+(build once and update in place, basis reuse, concurrency), keeping the boundary to the core
+(mandate in, trade plan and named constraint report out).
