@@ -589,3 +589,13 @@ Owner, 2026-12-02: the 1 s per valuation-date budget for ABS (workload W6) is dr
 | ABS behavioural models | Prepayment and credit rates are inputs to the projection; the kernel must not contain the behavioural formulas (X-ABS built them in — to be reworked). |
 | Residual tranche | Ignored: the ABS model is an illustrative prototype. |
 | Candidate pools | There will not be 100,000 candidates; even 10,000 is likely too many. Design point is about 1,000 or fewer (measured: 18.5 ms per decision at 5,000 held / 1,000 candidates). Pre-screening is not needed. |
+
+### Owner's decisions, 2026-12-02 (continued)
+
+| Topic | Decision |
+|---|---|
+| Parent reference | Agreed: inside `Path[3].Trial[b]` a reference to `Path` means `Path[3]`. All three parts of the modelx prototype are therefore accepted and merged. |
+| Liability compression | Embedded in the model as an option (full precision remains available). |
+| ABS split | Agreed as recommended: a generic amortisation kernel plus standard behavioural-model formulas kept in the library with their coefficients passed in as inputs (orchestrator's reading of "keep formulas built in, with only coefficients passed" together with "agree with the recommended approach": to be confirmed); waterfall, triggers, state hand-off and valuation in Cells; the residual tranche ignored. |
+| Optimiser | Assume up to 10,000 candidates. Investigate alternatives to an own modelling layer and assess the cost of owning one: experiment X-OPT3. The mandate-layer choice is open until it reports. |
+| Cohorts | Open question from the owner: why cohorts are not merged over the projection. Answer recorded in the conversation: at annual decisions there are at most ~50 small books and the kernel's cost does not depend on the number of blocks; merging (compaction) is the right policy when instruments are created monthly, and is to be added and measured. |
