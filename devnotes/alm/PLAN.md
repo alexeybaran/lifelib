@@ -513,3 +513,10 @@ liability payments (derivative settlements included) + (stressed derivative valu
 horizon on the forward view − value today)]), worst over the named stresses and the
 unstressed case; 'peak within the window' as a setting. One net number, floored once. Sent
 to CORE-1 (replaces the two earlier formulations).
+
+Owner's simplification, 2026-12-02: the derivative value is forecast **at month 12 only** (no
+interim grid; the 'peak' variant is dropped), and a constant **operating cash of 2%** (of
+asset value; parameter) is added. Final definition sent to CORE-1:
+buffer(v) = 2% × assets(v) + max(0, −min over {unstressed, named stresses} of
+[Σ 12 months of expected receipts less liability payments + stressed derivative value at
+month 12 − derivative value today]).
