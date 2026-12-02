@@ -222,3 +222,38 @@ def test_loan_rows_inspection(pool, kw):
             e = _oracle_loan(loans[i], i, v, sv, cmr, cidx, beh, x)[0]
             assert rel(D.loan_rows(i, x), e) < 3e-13
     m.close()
+
+
+def test_project_once_discount_many():
+    """All loans fixed with rates by age and fixed tranche coupons: the date projects the loans
+    once, the key-rate views re-discount the base view's tranche cash (no waterfall re-run);
+    values and key-rate risks equal the oracle's (which runs every view). With floating
+    tranches the views still run their own waterfalls."""
+    pool = PL.make_pool(12, seed=6)
+    pool['kind'][:] = 0
+    m = build(pool, prepay_model=1, default_model=1)
+    m.Terms.tr_float = (0, 0, 0, 0)
+    B = m.Behaviour
+    beh = O.ByAge(cpr=[B.user_cpr(a) for a in range(P.NAGE)],
+                  cdr=[B.user_cdr(a) for a in range(P.NAGE)])
+    fb = m.Book.book(1)
+    d = P.VDATES.index(60)
+    D = m.Path[1].Date[d]
+    assert all(D.same_wf(x) for x in range(1, P.N_VIEWS))
+    for x in (1, 3):                 # re-discounting = the view's own waterfall, bit for bit
+        for j in range(4):
+            assert D.pv_x(x, j, 0.0) == D.View[x].pv(j, 0.0)
+    saved = P.TR_FLOAT
+    try:
+        P.TR_FLOAT = (0, 0, 0, 0)
+        ref = O.run(pool, M.curves(1), beh, dates=(60,), shocks=range(-1, P.N_KR))
+    finally:
+        P.TR_FLOAT = saved
+    base = ref['cond'][(60, -1)]['values']
+    assert rel(fb.V[:, d], base) < 1e-12
+    for k in range(P.N_KR):
+        e = np.subtract(ref['cond'][(60, k)]['values'], base)
+        assert np.abs(fb.K[:, d, k] - e).max() / max(abs(x) for x in base) < 1e-12
+    m.Terms.tr_float = (1, 1, 0, 0)
+    assert not any(m.Path[1].Date[d].same_wf(x) for x in range(1, P.N_VIEWS))
+    m.close()

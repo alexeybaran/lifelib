@@ -146,3 +146,109 @@ def test_loan_rows_against_the_oracle(case):
             e = _oracle_loan(loans[i], i, v, O.state_of(ostates[i], v), views[k, 0], views[k, 1],
                              beh, k)
             assert rel(b[m], e) < 3e-13
+
+
+@pytest.mark.parametrize('rounded', [True, False])
+def test_shared_prepayment_keys_bit_for_bit(rounded):
+    """Prepayment rates filled once per exact key and read by the generic engine give the
+    per-loan fused result bit for bit: path with saved states, a date's six views from them,
+    and purchases with start months and cohorts (unrounded coupons: fewer shared keys)."""
+    pool = PL.make_pool(400, seed=8, rounded=rounded)
+    lnp = M.curves(2)
+    mr, idx, _ = M.view(lnp, -1)
+    mr1, idx1 = mr[None, :].copy(), idx[None, :].copy()
+    st = api.fresh_state(pool, P.LAG)
+    a = api.project_fused(pool, 0, st, mr1, idx1, CP, CD, CS, P.LAG, save_v=P.VDATES, chunk=64,
+                          share=False)
+    b = api.project_fused(pool, 0, st, mr1, idx1, CP, CD, CS, P.LAG, save_v=P.VDATES, chunk=64,
+                          share=True, threads=3)
+    for x, y in zip(a, b):
+        assert np.array_equal(x, y)
+    views = M.date_views(lnp, 60)
+    mrv, idxv = np.ascontiguousarray(views[:, 0]), np.ascontiguousarray(views[:, 1])
+    q = P.VDATES.index(60)
+    live = np.nonzero(a[1][:, q, 0] > 0)[0]
+    sub, stv = api.take(pool, live), api.state_at(a[1], a[2], q, live)
+    g, rep = api.prepay_keys(sub, np.full(len(live), 60), stv, CP[1])
+    assert len(rep) < len(live) / 4 if rounded else len(rep) > len(live) / 2
+    x = api.project_fused(sub, 60, stv, mrv, idxv, CP, CD, CS, P.LAG, share=False)[0]
+    y = api.project_fused(sub, 60, stv, mrv, idxv, CP, CD, CS, P.LAG, share=True)[0]
+    assert np.array_equal(x, y)
+    starts = np.random.default_rng(3).integers(1, 25, len(pool['bal0']))
+    kw = dict(save_v=P.VDATES, start=starts, coh=starts - 1, ncoh=24, chunk=50)
+    tpl = dict(pool, age0=np.zeros_like(pool['age0']))
+    st0 = api.fresh_state(tpl, P.LAG)
+    c = api.project_fused(tpl, 0, st0, mr1, idx1, CP, CD, CS, P.LAG, share=False, **kw)
+    d = api.project_fused(tpl, 0, st0, mr1, idx1, CP, CD, CS, P.LAG, share=True, **kw)
+    for x, y in zip(c, d):
+        assert np.array_equal(x, y)
+
+
+def _six_views(pool, lnp, v=60, cp=CP):
+    mr, idx, _ = M.view(lnp, -1)
+    st = api.fresh_state(pool, P.LAG)
+    f = api.project_fused(pool, 0, st, mr[None].copy(), idx[None].copy(), cp, CD, CS, P.LAG,
+                          save_v=P.VDATES, share=False)
+    q = P.VDATES.index(v)
+    live = np.nonzero(f[1][:, q, 0] > 0)[0]
+    views = M.date_views(lnp, v)
+    return (api.take(pool, live), api.state_at(f[1], f[2], q, live),
+            np.ascontiguousarray(views[:, 0]), np.ascontiguousarray(views[:, 1]))
+
+
+def test_project_once_rate_independent_loans():
+    """Fixed loans whose rate tables have no view axis (user CPR / CDR by age) are projected once
+    and added to every view: bit for bit the per-view projection (the same tables repeated over
+    the views); floating loans of the same pool still run per view."""
+    pool = PL.make_pool(300, seed=9)
+    lnp = M.curves(2)
+    sub, stv, mrv, idxv = _six_views(pool, lnp)
+    n = len(sub['bal0'])
+    smm = np.array([[[1 - (1 - 0.08 * min(1.0, a / 24.0)) ** (1 / 12) for a in range(P.NAGE)]]])
+    mdr = np.array([[[1 - (1 - 0.004 * min(1.0, a / 36.0)) ** (1 / 12) for a in range(P.NAGE)]]])
+    zero, sev = np.zeros(n, np.int64), api.severity(sub, CS)
+    once = api.project_tables(sub, 60, stv, idxv, smm, mdr, sev, P.LAG, zero, sub['age0'], zero,
+                              sub['age0'], save_v=(60, 72), chunk=40)
+    per = api.project_tables(sub, 60, stv, idxv, np.repeat(smm, 6, axis=1),
+                             np.repeat(mdr, 6, axis=1), sev, P.LAG, zero, sub['age0'], zero,
+                             sub['age0'], save_v=(60, 72), chunk=40)
+    for a, b in zip(once, per):
+        assert np.array_equal(a, b)
+    fixed = sub['kind'] == 0
+    assert 0 < fixed.sum() < n
+    r = once[0][:, 0]
+    assert not np.array_equal(r[1], r[0])           # the floating loans differ by view
+    only = api.take(sub, np.nonzero(fixed)[0])
+    s2 = {k: np.asarray(v)[fixed] for k, v in stv.items()}
+    z2 = np.zeros(len(only['bal0']), np.int64)
+    r2 = api.project_tables(only, 60, s2, idxv, smm, mdr, api.severity(only, CS), P.LAG, z2,
+                            only['age0'], z2, only['age0'])[0][:, 0]
+    assert all(np.array_equal(r2[k], r2[0]) for k in range(6))
+
+
+def test_project_once_refinancing_off():
+    """The standard model with the refinancing term off: fixed loans have no rate input; fused
+    (per loan and shared keys) and the tables give the per-view projection bit for bit and
+    equal the oracle."""
+    cp = CP.copy()
+    cp[P.PREPAY_ORDER.index('refi_max')] = 0.0
+    pool = PL.make_pool(200, seed=10)
+    lnp = M.curves(4)
+    sub, stv, mrv, idxv = _six_views(pool, lnp, cp=cp)
+    n = len(sub['bal0'])
+    full = np.zeros((n, 6, P.NW))                # per-view tables, filled the long way
+    T = api.tape_arrays(sub)
+    from loanlib import behaviour
+    behaviour.fill_prepay(*(T[k] for k in api.TERMS[:8]), np.full(n, 60, np.int64), stv['rate'],
+                          stv['cum'], mrv, idxv, cp, P.LAG, full, np.zeros(0, np.int64),
+                          np.zeros((n, 0)))
+    mdr = api.default_table(sub, 60, CD, P.NW)
+    per = api.project_tables(sub, 60, stv, idxv, full, mdr, api.severity(sub, CS), P.LAG)[0]
+    for share in (False, True):
+        a = api.project_fused(sub, 60, stv, mrv, idxv, cp, CD, CS, P.LAG, share=share)[0]
+        assert np.array_equal(a, per)
+    assert np.array_equal(api.project_split(sub, 60, stv, mrv, idxv, cp, CD, CS, P.LAG)[0], per)
+    ref = O.run(pool, lnp, O.Standard(prepay={'refi_max': 0.0}), dates=(60,), shocks=range(-1, 5))
+    for k in range(6):
+        e = ref['cond'][(60, k - 1)]['rows']
+        assert max(rel(per[k, 0, j], e[r]) for j, r in enumerate(O.ROWS)) < 1e-12

@@ -20,3 +20,8 @@ cpdef void fill_default(double[::1] fico, double[::1] ltv, long long[::1] io,
                         long long[::1] term, long long[::1] age0, long long[::1] v0s,
                         double[::1] cd, double[:, ::1] out)
 cpdef void fill_severity(double[::1] ltv, double[::1] cs, double[::1] out)
+cpdef void cum_path(long long[::1] kind, double[::1] cpn0, double[::1] margin,
+                    long long[::1] rfreq, double[::1] floor_, double[::1] cap,
+                    long long[::1] term, long long[::1] age0, long long[::1] v0s,
+                    double[::1] rate0, double[::1] cum0, double[::1] mr, double[::1] idx,
+                    double[:, ::1] out)

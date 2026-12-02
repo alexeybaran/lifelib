@@ -145,6 +145,8 @@ def project_std(kind: cython.longlong[::1], cpn0: cython.double[::1], margin: cy
                 w += 1
             for kk in range(1, nv):
                 lk[kk] = same[kk] if same[kk] < last else last
+                if kind[i] == 0 and refi_max == 0.0:    # no rate input: every view is view 0
+                    lk[kk] = last
             for k in range(nv):
                 b = bal0[i]
                 rate = rate0[i]
