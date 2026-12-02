@@ -1,13 +1,24 @@
 """Independent trade replay in plain Python (no modelx, no kernel, no NumPy reductions of the
 model's): rebuild every month's cash by currency, units by cohort (sales, purchases, maturities,
-merges) and collateral from the trade log, the books' flow arrays and the path's fixing table,
-and compare with the model's closing state.
+merges), encumbrance and collateral from the trade log, the books' flow arrays and the path's
+fixing table, and compare with the model's closing state.
 
-Inputs taken from the model (checked elsewhere): leg values at trade dates and the derivative
-MTM per netting set after the trades (kernel values, checked against QuantLib), the strategy's
-plans (what was traded), the haircut rates and the policy settings.  Everything else --
-receipts from the flows and fixings, haircuts on them, trade cash from units and leg values,
-costs, conversions, the sweep, variation margin, interest, maturities, merges -- is recomputed.
+**Taken from the model** (each checked elsewhere): the market per month (accrual factors, FX
+values, the date); liability payments (the product model); leg values per unit at each close
+(kernel values, checked against QuantLib); the plans (what was traded: unit changes, costs, FX
+conversions) and the cohorts merged; haircut rates and policy settings; the opening position as
+the spec states it (units, free cash, collateral if stated, encumbrance, stated net value).
+
+**Recomputed here**: receipts from the flows and fixings and their haircuts; trade cash from
+units and leg values; the sweep; interest; maturities; merges; the derivative MTM per netting
+set from units, package ratios and derivative leg values; variation margin and collateral
+(fully collateralised, cash in each CSA's currency); the opening collateral and its cash.
+
+**Checks** (``replay`` result): closing cash, units and collateral against the model's; the
+net opening value against the stated one, and the model's opening cash and collateral against
+those rebuilt from the spec (``open_abs``); no short holding of a package with a
+cash-instrument leg (``short_min``); no sale of more than the free (unencumbered) units
+(``oversold_max``).
 """
 import numpy as np
 
@@ -33,7 +44,7 @@ def trade_log(R, s_info=None):
         if bk.kind == 'flows':
             log['books'][d] = dict(kind='flows', R=np.asarray(bk.R).tolist(),
                                    ccy=[int(x) for x in b.lg_ccy],
-                                   last_pay=[int(x) for x in bk.pk_last_pay])
+                                   last_pay=[int(x) for x in bk.pk_last_pay], deriv=[False] * bk.npkg)
             return
         a = bk.a
         log['books'][d] = dict(
@@ -46,14 +57,25 @@ def trade_log(R, s_info=None):
             lg_ccy=[int(x) for x in b.lg_ccy], lg_index=[int(x) for x in b.sa['lg_index']],
             lg_deriv=[bool(x) for x in bk.lg_deriv],
             pk_lo=[int(x) for x in bk.pk_lo], pk_leg=[int(x) for x in bk.pk_leg],
-            pk_ratio=[float(x) for x in bk.pk_ratio], last_pay=[int(x) for x in bk.pk_last_pay])
+            pk_ratio=[float(x) for x in bk.pk_ratio], last_pay=[int(x) for x in bk.pk_last_pay],
+            netting=([int(x) for x in b.pk_netting] if b.pk_netting is not None
+                     else [-1] * bk.npkg))
 
     q0 = R.qty(v0 - 1)
     for d in q0:
         add_book(d)
-    log['opening'] = dict(q={d: [float(x) for x in u] for d, u in q0.items()},
-                          cash=[float(x) for x in R.cash(v0 - 1)],
-                          coll=np.asarray(R.coll(v0 - 1)).tolist())
+    o = R.opening()
+    t0 = v0 - 1
+    log['opening'] = dict(
+        q={d: [float(x) for x in u] for d, u in q0.items()},
+        enc={d: [float(x) for x in u] for d, u in o['enc'].items()},
+        lv={d: [float(x) for x in R.val(d, t0).lv] for d in q0},
+        fxv=[float(x) for x in R.P.fxv(t0)],
+        # as stated by the spec (FromRun: the carried state)
+        cash=[float(x) for x in (o['cash'] if o['coll_cash'] else R.cash(t0))],
+        coll=(np.asarray(o['coll']).tolist() if o['coll'] is not None else None),
+        coll_cash=bool(o['coll_cash']), stated=o['stated'],
+        model_cash=[float(x) for x in R.cash(t0)], model_coll=np.asarray(R.coll(t0)).tolist())
     for t in range(v0, last + 1):
         tr = R.trades(t)
         pl = tr['plan']
@@ -75,12 +97,12 @@ def trade_log(R, s_info=None):
             acc=[float(x) for x in R.P.acc(t)], fxv=[float(x) for x in R.P.fxv(t)],
             liab=[float(x) for x in R.P.liab_payment(t)], date=int(R.ctx(t).date),
             dq={d: [float(x) for x in u] for d, u in tr['dq'].items()},
-            lv={d: [float(x) for x in R.val(d, t).lv] for d in tr['dq']},
+            lv={d: [float(x) for x in R.val(d, t).lv] for d in set(tr['dq']) | set(R.qty(t - 1))},
             hrec=hrec, hsale=hsale, cost=[float(x) for x in pl.cost],
             plan_fx=[[int(f), int(to), float(a), float(r_), float(pl.fx_cost_rate)]
                      for f, to, a, r_ in zip(pl.fx_from, pl.fx_to, pl.fx_amount, pl.fx_rate)],
             sweep=bool(R.Strategy.defaults['sweep']), fx_cost=float(R.Strategy.defaults['fx_cost']),
-            mtm_post=[float(x) for x in R.mtm(t, True)], merge=mrg)
+            merge=mrg)
     log['closing'] = dict(q={d: [float(x) for x in u] for d, u in R.qty(last).items()},
                           cash=[float(x) for x in R.cash(last)],
                           coll=np.asarray(R.coll(last)).tolist())
@@ -147,14 +169,80 @@ def _trade_cash(b, dq, lv, h, C):
     return out
 
 
+def _mtm(books, qty, lv, fxv, NS):
+    """Derivative MTM per netting set (reporting): units x package ratio x derivative leg
+    value x FX, summed by the package's netting set."""
+    out = [0.0] * NS
+    for d, q in qty.items():
+        b = books[d]
+        if b['kind'] == 'flows':
+            continue
+        for p in range(len(b['pk_lo']) - 1):
+            if q[p] == 0.0:
+                continue
+            for e in range(b['pk_lo'][p], b['pk_lo'][p + 1]):
+                l = b['pk_leg'][e]
+                if b['lg_deriv'][l]:
+                    out[b['netting'][p]] += q[p] * b['pk_ratio'][e] * lv[d][l] * fxv[b['lg_ccy'][l]]
+    return out
+
+
+def _value(books, qty, lv, fxv):
+    """Value of the positions (reporting), every leg."""
+    tot = 0.0
+    for d, q in qty.items():
+        b = books[d]
+        if b['kind'] == 'flows':
+            tot += sum(q[p] * lv[d][p] * fxv[b['ccy'][p]] for p in range(len(q)))
+            continue
+        for p in range(len(b['pk_lo']) - 1):
+            for e in range(b['pk_lo'][p], b['pk_lo'][p + 1]):
+                l = b['pk_leg'][e]
+                tot += q[p] * b['pk_ratio'][e] * lv[d][l] * fxv[b['lg_ccy'][l]]
+    return tot
+
+
+def _has_cash_leg(b, p):
+    if b['kind'] == 'flows':
+        return True
+    return any(not b['lg_deriv'][b['pk_leg'][e]] for e in range(b['pk_lo'][p], b['pk_lo'][p + 1]))
+
+
+def _collateral(log, mtm, fxv):
+    """Fully collateralised: each netting set's MTM held as cash in its CSA currency."""
+    C, NS = log['C'], log['NS']
+    out = [[0.0] * C for _ in range(NS)]
+    for n in range(NS):
+        c = log['csa_ccy'][n]
+        out[n][c] = mtm[n] / fxv[c]
+    return out
+
+
 def replay(log):
     C, REP, NS = log['C'], log['REP'], log['NS']
     books = log['books']
     fix = log['fix_table']
     fb = log['fix_base']
-    cash = list(log['opening']['cash'])
-    coll = [list(r) for r in log['opening']['coll']]
-    qty = {d: list(u) for d, u in log['opening']['q'].items()}
+    op = log['opening']
+    qty = {d: list(u) for d, u in op['q'].items()}
+    enc = {d: list(u) for d, u in op['enc'].items()}
+    f0 = op['fxv']
+    # the opening: collateral as stated or the recomputed MTM; its cash added to free cash
+    coll = op['coll'] if op['coll'] is not None else _collateral(log, _mtm(books, qty, op['lv'], f0, NS), f0)
+    coll = [list(r) for r in coll]
+    cash = list(op['cash'])
+    if op['coll_cash']:
+        for n in range(NS):
+            for k in range(C):
+                cash[k] += coll[n][k]
+    net0 = (_value(books, qty, op['lv'], f0) + sum(cash[k] * f0[k] for k in range(C))
+            - sum(coll[n][k] * f0[k] for n in range(NS) for k in range(C)))
+    open_abs = abs(net0 - op['stated']) if op['stated'] is not None else 0.0
+    # the model's opening state against the one rebuilt from the spec
+    open_abs = max(open_abs, max(abs(cash[k] - op['model_cash'][k]) * f0[k] for k in range(C)),
+                   max(abs(coll[n][k] - op['model_coll'][n][k]) * f0[k]
+                       for n in range(NS) for k in range(C)))
+    short_min, oversold = 0.0, 0.0
     for t in range(log['v0'], log['last'] + 1):
         m = log['months'][t]
         acc = m['acc']
@@ -171,6 +259,12 @@ def replay(log):
             for k in range(C):
                 new[k] += tc[k]
             q = qty.get(d, [0.0] * len(dq))
+            e = enc.get(d, [0.0] * len(dq))
+            for p in range(len(dq)):
+                if q[p] > 0 and dq[p] < 0:          # a sale: at most the free units
+                    oversold = max(oversold, -dq[p] - (q[p] - e[p]))
+                elif q[p] < 0 and dq[p] > 0:        # a close of a short derivative position
+                    oversold = max(oversold, dq[p] + q[p])
             qty[d] = [q[p] + dq[p] for p in range(len(dq))]
         for k in range(C):
             new[k] -= m['cost'][k]
@@ -183,31 +277,41 @@ def replay(log):
                     x = new[k] * m['fxv'][k]
                     new[REP] += x - abs(x) * m['fx_cost']
                     new[k] = 0.0
-        # variation margin: collateral reset to the post-trade MTM in each CSA's currency
-        for n in range(NS):
-            c = log['csa_ccy'][n]
-            rc = log['csa_rate_ccy'][n]
-            bal = m['mtm_post'][n] / m['fxv'][c]
-            for k in range(C):
-                pre = coll[n][k] * acc[rc]
-                nv = bal if k == c else 0.0
-                new[k] += nv - pre
-                coll[n][k] = nv
-        cash = new
         date = m['date']
         for d in list(qty):
             lp = books[d]['last_pay']
             q = [0.0 if lp[p] <= date else qty[d][p] for p in range(len(lp))]
             if any(x != 0.0 for x in q):
                 qty[d] = q
+                for p in range(len(q)):
+                    if q[p] < 0 and _has_cash_leg(books[d], p):
+                        short_min = min(short_min, q[p])
             else:
                 del qty[d]
+        for d in list(enc):
+            if d not in qty:
+                del enc[d]
+            else:
+                enc[d] = [min(enc[d][p], max(qty[d][p], 0.0)) for p in range(len(enc[d]))]
+        # variation margin: collateral reset to the recomputed post-trade MTM in each CSA's
+        # currency, interest on the old balance at the CSA's rate
+        mtm = _mtm(books, qty, m['lv'], m['fxv'], NS)
+        target = _collateral(log, mtm, m['fxv'])
+        for n in range(NS):
+            rc = log['csa_rate_ccy'][n]
+            for k in range(C):
+                new[k] += target[n][k] - coll[n][k] * acc[rc]
+        coll = target
+        cash = new
         if m['merge']:
             mg = m['merge']
             ids = mg['ids']
             qty[mg['M']] = [qty[ids[i]][r] for i, r in mg['rowmap']]
+            if any(i in enc for i in ids):
+                enc[mg['M']] = [enc[ids[i]][r] if ids[i] in enc else 0.0 for i, r in mg['rowmap']]
             for d in ids:
                 qty.pop(d, None)
+                enc.pop(d, None)
     c = log['closing']
     bal = max(1.0, max(abs(x) for x in c['cash']))
     d_cash = max(abs(cash[k] - c['cash'][k]) for k in range(C))
@@ -221,4 +325,6 @@ def replay(log):
         d_units = max(d_units, max(abs(a[p] - b[p]) for p in range(n)) if n else 0.0)
     d_coll = max(abs(coll[n][k] - c['coll'][n][k]) for n in range(NS) for k in range(C))
     return dict(cash_abs=d_cash, cash_rel=d_cash / bal, units_abs=d_units, coll_abs=d_coll,
-                cohorts=sorted(qty), closing_cash=c['cash'])
+                coll_rel=d_coll / bal, open_abs=open_abs, open_rel=open_abs / bal,
+                short_min=short_min, oversold_max=oversold, cohorts=sorted(qty),
+                closing_cash=c['cash'])

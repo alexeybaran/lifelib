@@ -67,8 +67,17 @@ def csa_rate_ccy():
 # ------------------------------------------------------------------------------ opening
 
 def opening():
-    """The opening position: {'books': {cohort: attached book}, 'q', 'enc', 'cash' [C],
-    'coll' [NS, C] or None (fully collateralised at the opening MTM)}."""
+    """The opening position: {'books': {cohort: attached book}, 'q', 'enc', 'cash' [C] free
+    cash (excluding collateral), 'coll' [NS, C] or None (fully collateralised at the opening
+    MTM), 'coll_cash': whether the collateral's cash is still to be added to 'cash', 'stated':
+    the net opening value the spec states (reporting; None: a carried state)}.
+
+    Definition (review finding 2): the net opening value -- positions + cash - collateral
+    owed -- equals the stated amount.  Collateral held is cash received for which the
+    collateral is owed back: it adds equally to cash and to collateral owed, so it never
+    changes the net value.  ``Scaled``: positions are scaled to ``amount - cash`` (``amount``
+    or ``ratio`` x the liability value), ``cash`` held in the reporting currency.
+    ``Position``: its ``cash`` is free cash; net = positions + free cash."""
     o = run_spec().opening
     info = Scenarios.set_info()
     t0 = v0() - 1
@@ -79,14 +88,16 @@ def opening():
         target = o.amount if o.amount > 0 else o.ratio * P.liab_value(t0)
         cash = np.zeros(C)
         cash[REP] = o.cash
-        return {'books': {0: b}, 'q': {0: w * (target / float(w @ v))}, 'enc': {},
-                'cash': cash, 'coll': None, 'shared': True}
+        return {'books': {0: b}, 'q': {0: w * ((target - o.cash) / float(w @ v))}, 'enc': {},
+                'cash': cash, 'coll': None, 'shared': True, 'coll_cash': True,
+                'stated': float(target)}
     if isinstance(o, mh.FromRun):
         src = Runs.state(o.s, o.r, o.t)
         books = {d: assetlib.attach(b, info, Universe.csas, label=f'cohort {d}')
                  for d, b in src['books'].items()}
         return {'books': books, 'q': dict(src['q']), 'enc': dict(src['enc']),
-                'cash': np.array(src['cash']), 'coll': np.array(src['coll']), 'shared': False}
+                'cash': np.array(src['cash']), 'coll': np.array(src['coll']), 'shared': False,
+                'coll_cash': False, 'stated': None}
     books, q, enc = {}, {}, {}
     for i, (cid, b) in enumerate(o.books):
         if v0() < cid < mh.FLOW_BASE or cid >= mh.FLOW_BASE:
@@ -102,8 +113,35 @@ def opening():
         if o.encumbered:
             enc[cid] = np.asarray(o.encumbered[i], float)
     coll = (mh.coll_vector(o.collateral, Universe.csas, C, csa_ccy()) if o.collateral else None)
-    return {'books': books, 'q': q, 'enc': enc,
-            'cash': mh.ccy_vector(o.cash, info.currencies), 'coll': coll, 'shared': False}
+    cash = mh.ccy_vector(o.cash, info.currencies)
+    f = P.fxv(t0)
+    stated = float(cash @ f) + sum(float(q[d] @ assetlib.values(books[d], ctx(t0)).pv)
+                                   for d in books)
+    return {'books': books, 'q': q, 'enc': enc, 'cash': cash, 'coll': coll, 'shared': False,
+            'coll_cash': True, 'stated': stated}
+
+
+def opening_coll():
+    """Collateral [NS, C] at the opening: as stated, else the opening derivative MTM."""
+    o = opening()
+    if o['coll'] is not None:
+        return o['coll']
+    return pf.coll_matrix(mtm(v0() - 1, True) / P.fxv(v0() - 1)[csa_ccy()], csa_ccy(), C)
+
+
+def opening_cash():
+    """Cash [C] at the opening: free cash plus the cash held as collateral (unless carried)."""
+    o = opening()
+    if o['coll_cash']:
+        return o['cash'] + opening_coll().sum(axis=0)
+    return o['cash']
+
+
+def id_opening():
+    """Net opening value (positions + cash - collateral owed) minus the value the spec
+    states (0 for a carried state, FromRun)."""
+    st = opening()['stated']
+    return 0.0 if st is None else value(v0() - 1) - st
 
 
 # ------------------------------------------------------------------------------ cohorts
@@ -289,10 +327,9 @@ def mtm(t, after):
 def coll(t):
     """Collateral held per netting set as cash by currency [NS, C] (> 0: held from the
     counterparty).  v1: cash variation margin, fully collateralised at the model step."""
-    f = P.fxv(t)[csa_ccy()]
-    if t == v0() - 1 and opening()['coll'] is not None:
-        return opening()['coll']
-    return pf.coll_matrix(mtm(t, True) / f, csa_ccy(), C)
+    if t == v0() - 1:
+        return opening_coll()
+    return pf.coll_matrix(mtm(t, True) / P.fxv(t)[csa_ccy()], csa_ccy(), C)
 
 
 def vm(t):
@@ -410,7 +447,7 @@ def trades(t):
 def cash(t):
     """Cash by currency after month t."""
     if t == v0() - 1:
-        return opening()['cash']
+        return opening_cash()
     return cash_pre(t) + trades(t)['cash'] + vm(t).sum(axis=0)
 
 
@@ -600,8 +637,10 @@ def live_flows(t):
 # ------------------------------------------------------------------------------ identities
 
 def id_cash(t):
-    """Cash conservation by currency with collateral, recomposed from receipts, payments,
-    leg values of trades, haircuts, costs, conversions and the change of collateral."""
+    """Bookkeeping recomposition (not an independent check: it adds back the run's own
+    conversions, costs and change of collateral): cash by currency from receipts, payments,
+    leg values of trades, haircuts, costs, conversions and the change of collateral.  The
+    independent check is ``model/replay.py``, which recomputes margin and collateral."""
     tr = trades(t)
     tc = np.zeros(C)
     for d in tr['dq']:
@@ -647,11 +686,6 @@ def id_value(t):
     return value(t) - value_pre(t) + tr['cost_rep'] + float(tr['haircut'] @ f)
 
 
-def id_collateral(t):
-    """Fully collateralised at the step: collateral held = derivative MTM."""
-    return float((coll(t) @ P.fxv(t)).sum() - mtm(t, True).sum())
-
-
 def month_row(t):
     """One month of read-backs (reporting currency unless stated)."""
     c = cash(t)
@@ -666,4 +700,4 @@ def month_row(t):
             'haircut': float(tr['haircut'] @ P.fxv(t)), 'decision': bool(is_decision(t)),
             'live_packages': live_packages(t), 'cohorts': len(qty(t)),
             'id_cash': [float(x) for x in id_cash(t)], 'id_units': id_units(t),
-            'id_value': id_value(t), 'id_coll': id_collateral(t)}
+            'id_value': id_value(t)}

@@ -239,10 +239,30 @@ def test_buffer_policies(m):
 
 
 def test_collateral_position_vector(m):
+    """Collateral is held per netting set in its CSA's currency, equal to the derivative MTM
+    of that netting set recomputed here from the books (units x package ratio x derivative leg
+    value x FX), not from the model's MTM Cells."""
     R = m.Path[0].Run[0]
-    c = R.coll(12)
-    assert c.shape == (m.Path.NS, 2)
-    assert abs(R.id_collateral(12)) < 1e-9
+    t = 12
+    c = R.coll(t)
+    f = m.Path[0].fxv(t)
+    ccy = R.csa_ccy()
+    mtm = np.zeros(m.Path.NS)
+    for d, q in R.qty(t).items():
+        b = R.cohort(d)
+        bk = b.book
+        if bk.kind != 'legs':
+            continue
+        lv = R.val(d, t).lv
+        for p in np.nonzero(q)[0]:
+            for e in range(bk.pk_lo[p], bk.pk_lo[p + 1]):
+                l = bk.pk_leg[e]
+                if bk.lg_deriv[l]:
+                    mtm[b.pk_netting[p]] += q[p] * bk.pk_ratio[e] * lv[l] * f[b.lg_ccy[l]]
+    assert np.count_nonzero(mtm) >= 2
+    for n in range(m.Path.NS):
+        assert c[n, ccy[n]] * f[ccy[n]] == pytest.approx(mtm[n], rel=1e-12, abs=1e-6)
+        assert np.all(np.delete(c[n], ccy[n]) == 0.0)
 
 
 # ------------------------------------------------------------------ 9. generic mechanisms
@@ -301,15 +321,35 @@ def test_identities(m, r):
     bal = _bal(rs)
     assert max(max(abs(v) for v in x['id_cash']) for x in rs) < 1e-9 * bal
     assert max(abs(x['id_value']) for x in rs if not math.isnan(x['id_value'])) < 1e-9 * bal
-    assert max(abs(x['id_coll']) for x in rs) < 1e-9 * bal
     assert max(x['id_units'] for x in rs) < 1e-9
+    assert abs(m.Path[0].Run[r].id_opening()) < 1e-9 * bal
 
 
-@pytest.mark.parametrize('r', [0, 1, 3, 13, 15])
+@pytest.mark.parametrize('r', [0, 5, 15])
+def test_opening_net_value_is_stated(m, r):
+    """Review finding 2: the net opening value (positions + cash - collateral owed) equals the
+    stated amount -- the collateral's cash is held with it.  Run 0 (Scaled: ratio x liability
+    value), 5 (explicit Position with a payer swap, collateral not stated), 15 (Position with
+    supplied rows, encumbrance, two currencies).  On 30e0f88 Scaled opened at target - MTM."""
+    R = m.Path[0].Run[r]
+    st = R.opening()['stated']
+    assert abs(R.value(R.v0() - 1) - st) < 1e-9 * abs(st)
+    if r == 0:
+        assert st == pytest.approx(1.05 * m.Path[0].liab_value(-1), rel=1e-12)
+    # collateral held is matched by its cash: positions + free cash = net value
+    o = R.opening()
+    mv = R.mv(R.v0() - 1)[0]
+    assert float(o['cash'] @ m.Path[0].fxv(R.v0() - 1)) + mv == pytest.approx(st, rel=1e-12)
+
+
+@pytest.mark.parametrize('r', [0, 1, 3, 5, 13, 14, 15, 21])
 def test_replay_exact(m, r):
     from model import replay
     out = replay.replay(replay.trade_log(m.Path[0].Run[r]))
-    assert out['cash_rel'] < 1e-12 and out['units_abs'] < 1e-9 and out['coll_abs'] < 1e-9
+    assert out['cash_rel'] < 1e-12 and out['units_abs'] < 1e-9 and out['coll_rel'] < 1e-12
+    # the opening as stated, no short cash instrument, no sale beyond the free units
+    assert out['open_rel'] < 1e-12
+    assert out['short_min'] >= -1e-9 and out['oversold_max'] <= 1e-9
 
 
 def test_no_lookahead_on_stress_path(m):

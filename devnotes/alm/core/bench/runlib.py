@@ -104,7 +104,6 @@ def summary(rows):
     return dict(months=len(rows), balance=bal,
                 id_cash_max=max(max(abs(v) for v in x['id_cash']) for x in rows),
                 id_value_max=max(abs(x['id_value']) for x in rows if x['id_value'] == x['id_value']),
-                id_coll_max=max(abs(x['id_coll']) for x in rows),
                 shortfall_months=sum(1 for x in rows if x['shortfall'] > 1e-9 * bal),
                 sale_months=sum(1 for x in rows if x['units_sold'] > 0),
                 live_min=min(x['live_packages'] for x in rows),
