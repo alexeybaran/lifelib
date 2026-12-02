@@ -1,0 +1,32 @@
+== tests
+.............................                                            [100%]
+29 passed in 22.54s
+== one decision
+{"lib": "almopt_m", "N": 5000, "M": 1000, "reps": 3, "build": {"min": 0.0072585049999815965, "median": 0.007561500999997
+{"lib": "almopt_m:pricing", "N": 5000, "M": 1000, "reps": 3, "build": {"min": 0.0062545480000153475, "median": 0.0066523
+{"lib": "mini_m", "N": 5000, "M": 1000, "reps": 3, "build": {"min": 0.015780368000008593, "median": 0.01617062699997973,
+{"lib": "highs_lowlevel_m", "N": 5000, "M": 1000, "reps": 3, "build": {"min": 0.015327870000021449, "median": 0.01568346
+{"lib": "poi_m", "N": 5000, "M": 1000, "reps": 3, "build": {"min": 0.026158261999995602, "median": 0.02929794299998889, 
+{"lib": "cvxpy_m", "N": 5000, "M": 1000, "reps": 3, "build": {"min": 0.018023640000023988, "median": 0.01984877699999288
+{"lib": "linopy_m:tuned", "N": 5000, "M": 1000, "reps": 3, "build": {"min": 0.5134934049999913, "median": 0.537331443999
+{"lib": "pulp_m", "N": 5000, "M": 1000, "reps": 3, "build": {"min": 0.6493818770000246, "median": 0.696794116999996, "n"
+{"lib": "almopt_m", "N": 10000, "M": 10000, "reps": 3, "build": {"min": 0.014104324999976825, "median": 0.01472078000000
+{"lib": "almopt_m:pricing", "N": 10000, "M": 10000, "reps": 3, "build": {"min": 0.010237207999978182, "median": 0.010513
+{"lib": "mini_m", "N": 10000, "M": 10000, "reps": 3, "build": {"min": 0.0358641509999984, "median": 0.04266071600000032,
+{"lib": "highs_lowlevel_m", "N": 10000, "M": 10000, "reps": 3, "build": {"min": 0.051599993000024824, "median": 0.055935
+{"lib": "poi_m", "N": 10000, "M": 10000, "reps": 3, "build": {"min": 0.0936177450000173, "median": 0.09527905900000633, 
+{"lib": "cvxpy_m", "N": 10000, "M": 10000, "reps": 3, "build": {"min": 0.03769733600000791, "median": 0.0536727090000113
+{"lib": "linopy_m:tuned", "N": 10000, "M": 10000, "reps": 3, "build": {"min": 0.5677091549999886, "median": 0.6316268410
+{"lib": "pulp_m", "N": 10000, "M": 10000, "reps": 3, "build": {"min": 1.6263654349999968, "median": 1.682854013999986, "
+== sequences (20 decisions, data changing)
+{"lib": "almopt_m:warm", "N": 10000, "M": 10000, "ndec": 20, "first": 0.0387567850000039, "later": {"min": 0.01936763499
+{"lib": "mini_m", "N": 10000, "M": 10000, "ndec": 20, "first": 0.08869008600001393, "later": {"min": 0.0846917370000142,
+{"lib": "poi_m:update", "N": 10000, "M": 10000, "ndec": 20, "first": 0.26637764000000175, "later": {"min": 0.36114184000
+{"lib": "highs_lowlevel_m:warm", "N": 10000, "M": 10000, "ndec": 20, "first": 0.09079172299999527, "later": {"min": 0.06
+{"lib": "cvxpy_m:dpp", "N": 5000, "M": 1000, "ndec": 20, "first": 2.089677959000028, "later": {"min": 0.0257314500000234
+== threads (3.14t)
+{"lib": "mini_m", "N": 10000, "M": 10000, "threads": 4, "ndec": 8, "serial": {"min": 0.9045688340000311, "median": 0.957
+{"lib": "highs_lowlevel_m", "N": 10000, "M": 10000, "threads": 4, "ndec": 8, "serial": {"min": 0.8303230999999869, "medi
+== linopy alignment, tolerances
+{"legacy": {"7": ["buy{'cand': 0}", "buy{'cand': 1}", "sold{'held': 0}", "sold{'held': 1}"], "9": ["buy{'cand': 2}", "sold{'held': 2}"]}, "v1": "raised ValueError: Coordinate mismatch on shared dimension 'issuer': left=[7, 9], right=[9, 11]. Resolve with `.sel(...)` / `.reindex(...)` to align before combining, wi"}
+summary: results/rerun_20261202_160551/summary.md

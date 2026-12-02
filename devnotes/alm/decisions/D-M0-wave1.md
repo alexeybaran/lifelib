@@ -601,3 +601,40 @@ Owner, 2026-12-02: the 1 s per valuation-date budget for ABS (workload W6) is dr
 | Cohorts | Open question from the owner: why cohorts are not merged over the projection. Answer recorded in the conversation: at annual decisions there are at most ~50 small books and the kernel's cost does not depend on the number of blocks; merging (compaction) is the right policy when instruments are created monthly, and is to be added and measured. |
 
 Check after merging the modelx prototype (2026-12-02): the modelx-cython test suite run against the merged modelx working branch (`cf0da32`), lifelib sample tests left out: 530 passed, 6 skipped, 4 deselected, 7 warnings in 1755.85s (0:29:15).
+
+### X-OPT3 — optimisation-layer alternatives and the cost of an own layer (reviewed 2026-12-02)
+
+Orchestrator's re-run on the idle machine (`../reviews/quiet-rerun/x-opt3.txt`): 29 tests pass
+(after installing the HiGHS binary package PyOptInterface needs); every candidate reaches the
+same optimum (<= 3e-15) with 26-29 named duals and bit-equal repeats.
+
+| One decision, median ms (build + hand-off + solve) | 5,000 held / 1,000 candidates | 10,000 / 10,000 |
+|---|---:|---:|
+| own layer as built (`almopt`, 1,237 lines) | 20 | 109 (37 with column pricing) |
+| arrays straight into HiGHS (no layer) | 22 | 147 |
+| **minimal own layer (248 lines of code)** | 33 | 137 |
+| PyOptInterface (rows passed as arrays) | 48 | 154 |
+| CVXPY | 66 | 344 |
+| linopy, tuned | 632 | 857 |
+| PuLP | 728 | 1,906 |
+
+Sequences with changing data: CVXPY's parametrised form costs 2.1 s on the first decision
+then 33 ms (5,000 / 1,000); `almopt` with basis reuse 24 ms at 10,000 / 10,000; the minimal
+layer 95 ms. Worker threads on free-threaded Python (4 threads, 10,000 / 10,000): 1.4-1.6x
+only. Session's findings not re-run: OR-tools 62 | 348 ms, Pyomo 141 | 1,087 ms;
+PyOptInterface, CVXPY and linopy do not install on free-threaded 3.14; OR-tools re-enables the
+GIL; hazards — linopy's default alignment silently mis-assigns groups (fixed by a setting),
+OR-tools' model builder over HiGHS returned a wrong dual, a PyOptInterface call turned
+one-sided rows into equalities, CVXPY's parametrised models go stale silently if a changing
+number is not declared a parameter.
+
+Session's recommendation and decision rule: if best decision time and free-threaded workers
+are both requirements, keep an own layer but the **minimal one (248 lines: named blocks,
+named duals, infeasibility explanation, plan checker, round-and-repair)** in place of the
+1,237-line `almopt`, adding column pricing (133 lines) only if pools above ~5,000 become
+routine; if either requirement is dropped, **CVXPY with ~65 lines of glue** is good enough up
+to 10,000 candidates. Mixed-integer solves remain unusable; round-and-repair stays.
+
+Open for the owner: whether best decision time and free-threaded worker threads are firm
+requirements (they decide own layer against CVXPY); whether the minimal layer's stricter
+behaviour (labels must match, else an error) is acceptable.
