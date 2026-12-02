@@ -403,3 +403,21 @@ def _template(t):
 def _runs_state(s, r, t):
     """The state of run r on path s after month t (read by a run that opens from it)."""
     return Path[s].Run[r].position(t)
+
+
+def derive_run(model, name, formula, run_spec, refs=None):
+    """A framework's run Space: a child of ``Path`` derived from ``Run`` whose input Cell
+    ``run_spec`` is replaced (e.g. a funding trial ``Trial[b]`` opening at value b).  The
+    relative References to the enclosing items are set on the derived Space and its
+    ``Decision`` child."""
+    path = model.Path
+    sp = path.new_space(name, bases=path.Run, formula=formula)
+    for k, v in (refs or {}).items():
+        setattr(sp, k, v)
+    sp.P = path
+    sp.cells['run_spec'].formula = run_spec
+    dsp = sp.spaces['Decision'] if 'Decision' in sp.spaces else \
+        sp.new_space('Decision', bases=path.Run.Decision, formula=_decision_key)
+    dsp.P = path
+    dsp.R = sp
+    return sp

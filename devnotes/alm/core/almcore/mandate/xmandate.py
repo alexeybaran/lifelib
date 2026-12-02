@@ -73,6 +73,7 @@ class Params:
     carry_weight: float = 0.2
     tiebreak: str = 'perturb'
     tiebreak_eps: float = 1e-6
+    buy_names: int = 1                 # rule: spread each purchase over this many names (CORE-1)
     max_new_names: int = 0
     lots: bool = False
     min_ticket: bool = False

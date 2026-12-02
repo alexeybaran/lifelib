@@ -263,27 +263,34 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
         inv = max(c['inv'][i], 1e-12)
         return min(u, (B.cash[cc] - target[cc]) / price, headroom(i) / inv, B.turnover_left / inv)
 
+    k_names = max(1, int(getattr(p, 'buy_names', 1)))
     for cc in range(C):
         cb = bonds[c['ccy'][bonds] == cc]
         for j in range(J - 1, -1, -1):
             col = cc * J + j
             near = pref(cb[np.abs(tenor[cb] - KEY_MONTHS[j]) <= 12])
+            near = near[c['kr'][near, col] < 0]
+            n_left = min(k_names, len(near))
             for i in near:
                 gap = D.L_kr[col] - B.kr[col]                   # < 0: need more asset risk
                 if gap > -band[col] or B.cash[cc] - target[cc] <= 1e-9 or B.turnover_left <= 0:
                     break
                 per = c['kr'][i, col]
-                if per >= 0:
-                    continue
-                u = size(i, gap / per)
+                # spread the purchase over ``buy_names`` names (diversification setting)
+                u = size(i, gap / per / max(n_left, 1))
                 if u > 1e-9:
                     B.buy(i, u)
-        for i in pref(cb[(tenor[cb] >= 36) & (tenor[cb] <= 84)]):
+                    n_left = max(n_left - 1, 1)
+        rest = pref(cb[(tenor[cb] >= 36) & (tenor[cb] <= 84)])
+        n_left = min(k_names, len(rest))
+        for i in rest:
             if B.cash[cc] - target[cc] <= 1e-6 or B.turnover_left <= 0:
                 break
-            u = size(i, np.inf)
+            u = size(i, (B.cash[cc] - target[cc]) / c['price'][i] / max(n_left, 1)
+                     if k_names > 1 else np.inf)
             if u > 1e-9:
                 B.buy(i, u)
+                n_left = max(n_left - 1, 1)
     trace.append(('after purchases', B.cash.copy(), target.copy()))
     # ------------------------------------------------------------------ 5. FX hedge, swaps
     if C > 1:
