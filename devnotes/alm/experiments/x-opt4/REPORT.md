@@ -50,7 +50,7 @@ each: `.sel(...)`, `default=`. Error messages: `MANDATE-API.md` §3.
 | layer code (lines, radon SLOC) | 1,237 | 2,192 (including report, text, session and errors) |
 | largest cyclomatic complexity | 29 (`compile_model`), 24 (`round_and_repair`), 21 | 16 (`Expr.__add__`, `Model.encode`) |
 | coverage: algebra (`expr.py`) / round-and-repair / layer | 79% / 68% / 88% | 95% / 97% / 96% |
-| tests | 23 | 167: property tests vs dense NumPy (60 random models), dense-LP equality (20), every error, 8 cookbook references, sessions, PuLP (same optimum), modelx |
+| tests | 23 | 171: property tests vs dense NumPy (60 random models), dense-LP equality (20), every error, 8 cookbook references, sessions, PuLP (same optimum), modelx, speed guard |
 
 ### A4. Mandate as data plus Cells
 
@@ -60,28 +60,30 @@ assignment, never a copy; the same Space checks a rule's plan by named row.
 
 ## Part B — speed for inner loops
 
-### B1. One decision (ms, median; full tables in `results/summary.md`)
+### B1. One decision: the new layer against X-OPT2's
 
-| 5,000 held / 1,000 cand. | data | build | compile | hand-off | HiGHS | extract | **total** |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| X-OPT2 full LP | 1.2 | 6.8 | 2.1 | (in solve) | 4.6 | 0.5 | **17.1** (min 12.0) |
-| X-OPT4 full LP | 1.7 | 5.4 | 1.8 | 0.3 | 3.8 | 0.6 | **13.8** (min 12.6) |
-| X-OPT4 selling rule | | | | | | | **2.5** |
+Both layers build the **identical LP** (5k/1k: 244 rows, 1,253 columns, 24,258 non-zeros, 81
+iterations; 10k/10k: 250 × 10,253, 175,239 non-zeros, 112 vs 108 iterations; objective equal).
+**Fresh processes cannot rank them on this VM:** the same configuration measures 11–22 ms per
+process, the slow/fast state lasting a whole process and drifting over minutes (X-OPT2's
+layer at 5k/1k, five processes: 18.7, 22.1, 17.4, 11.2, 17.6 ms). That explains a reviewer's
+20.4 vs 14.0 ms and my earlier 13.8 vs 17.1 alike. The fair comparison is **back to back in one
+process, alternating, min of repeats** — now a test (`tests/test_speed_guard.py`, fails above
+1.10):
 
-| 10,000 held / 10,000 cand. | data | build | compile | hand-off | HiGHS | extract | **total** |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| X-OPT2 full LP / pricing 300 | 2.9 / 5.4 | 8.7 / 16.3 | 11.0 / 3.6 | – | 40.3 / 19.1 | 0.9 / 1.2 | **66.9 / 54.7** |
-| X-OPT4 full LP / pricing 300 | 3.4 / 4.0 | 9.5 / 11.0 | 9.5 / 2.4 | 1.9 / – | 40.6 / 11.7 | 1.6 / 0.8 | **67.4 / 35.2** |
-| X-OPT4 selling rule | | | | | | | **5.9** |
+| ms, min (back to back, one process) | X-OPT2 | X-OPT4 | ratio |
+|---|---:|---:|---:|
+| 5,000 / 1,000, full LP | 11.1 | 11.5 | 1.03 |
+| 10,000 / 10,000, full LP | 61.4 | 62.6 | 1.02 |
+| 10,000 / 10,000, pricing 300 | 28.4 | 29.3 | 1.03 |
+| selling rule, 5k / 10k | | 2.5 / 5.9 | |
 
-| Round-and-repair (30 names, lots, tickets) | 5,000 / 1,000 | 10,000 / 10,000 |
-|---|---:|---:|
-| X-OPT2 | 19.5 | 94 |
-| X-OPT4 | 20.3 | 139 |
-
-Cold decisions are **at par with X-OPT2**; subexpression caching and a sparse exposure product pay
-for the checks. The layer is 60–70% of a decision at the design point; hand-off (0.3 ms) and
-extraction (0.6 ms) are small; building ≈40 numpy operations (~0.1 ms each) dominates.
+Alternating fresh processes (`bench/bench_ab.py`, min of mins) agree: 1.03, 1.01, 0.97. Per
+phase in one process (5k/1k): data 1.2 / 1.2, build 3.9 / 3.9, compile 1.84 / 1.81, extract
+0.20 / 0.20 ms (X-OPT4 / X-OPT2); hand-off 0.3 ms, HiGHS 3.7 ms on the same 81 iterations.
+Identity checks (`Index(id=)`) are now lazy — paid once a Session needs them. The layer is
+60–70% of a decision; building ≈40 numpy operations (~0.1 ms each) dominates. Round-and-repair
+(30 names, lots, tickets): 20 vs 20 ms (5k/1k).
 
 ### B2. Update in place (`Session`, `xmandate.Decider`)
 

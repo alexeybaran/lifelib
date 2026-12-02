@@ -61,7 +61,7 @@ Code that imports layer internals must follow the moves in §A.
 | `limit_rule` read private codes (`e._one().codes`) and passed arrays | `e.between(m.const(attr, per_key, default=min) * base, ...)` | public surface only; same rows |
 | `fxexp` with arrays `lo=lv - lim` | `e.between(A.liab_v - lim, A.liab_v + lim)` | labels checked |
 | `m.declare(...)` | `m.discrete(...)` (`declare` kept as an alias) | says what it does |
-| — | `held` `Index(id=('cohort', 'row'))`, `cand` `id=('asof', 'row')`, sells `id=` | a basis or an active column set is carried between decisions by identity |
+| — | `held` `Index(id=('cohort', 'row'))` (packed and checked lazily, on first use), `cand` `id=('asof', 'row')`, sells `id=` | a basis or an active column set is carried between decisions by identity |
 | — | `Decider(mandate, mode='warm', pricing=k0).decide(state, cands, liab, mkt)` | the update-in-place mode behind the same boundary |
 
 ## D. New surface
@@ -99,4 +99,4 @@ Code that imports layer internals must follow the moves in §A.
 | coverage of the algebra (`expr.py`) | 79% | 95% |
 | coverage of round-and-repair (`repair.py`) | 68% | 97% |
 | coverage of the layer overall | 88% (X-OPT3) | 96% (index 97, model 98, lp 97, solve 97, pricing 97, session 94, text 96) |
-| tests | 23 | 167 (property tests of the algebra against dense NumPy on 60 random models; dense-LP equality on 20; every error message; eight cookbook references; sessions; PuLP side-by-side) |
+| tests | 23 | 171 (property tests of the algebra against dense NumPy on 60 random models; dense-LP equality on 20; every error message; eight cookbook references; sessions; PuLP side-by-side; a speed guard against X-OPT2) |
