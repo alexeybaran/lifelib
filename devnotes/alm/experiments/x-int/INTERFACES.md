@@ -27,7 +27,7 @@ ScenarioPath(months[T], zero[T, C, G] (continuous; spread roles: spread), fx[T, 
 meta['fx']           'today' (generators: value today of one unit) | 'quote' (quote for spot)
 meta['spread_paths'] True when the set supplies spread paths
 g2pp.two_currency(dom, for, grid, TwoCcyParams, months, base_date)   # 7 roles, below
-derived.conditional(base, s, v, H, spread_view) / prescribed(...) / shocked(base, shock)
+derived.conditional(base, s, v, H, spread_view) / shifted(base, s, v, H, shift, n_paths, ...) / shocked(base, shock)
 derived.stressed(base, shock, from_month) / forward_path(base, H, spread_view)
 SpreadView(mode='auto'|'graded'|'flat'|'forward'|'scenario', long_term=((bucket, level),..), grade_months)
 ```
@@ -135,13 +135,45 @@ use (`Scenarios.shock_list`, columns 0-4 = USD key rates, continuous).
 `Market[as_of_month, scen_id, shock=-1]` (dv01_sec's key order): `context()`, `price(m)`,
 `rate(tenor, forward)`.
 
-## 8. What a regulatory consumer calls (funding solve over prescribed paths)
+## 8. What a framework layer calls (framework-neutral; ARCHITECTURE §4.6a)
 
-```python
-paths = scenariolib.prescribed(base, s, v, H, spread_view=...)   # nine SBA paths, one set
-ctx_k = make_context(info_k, paths.path(k), u, None, n_table, fixings.build(...))
-R     = receipts(book, fix_k, 0, H); V = values(book, ctx_k(u)) for the sale months
-trial = <a Portfolio-like run on path k with opening units b x mix>     # not built here
-res   = solverlib.root(lambda b: min_cash(b), lo, hi, xtol=...)       # Result(status, ...)
-      or solverlib.least_feasible(lambda b: min_cash(b) >= 0, lo, hi, xtol=...)
-```
+A regulatory framework (Bermuda EBS, later VM-22 or Solvency II) is a separate model build
+on these components. It consumes the core through five calls. The table says where the
+integrated code offers each and where it does not.
+
+| # | Call | Offered by | Status |
+|---|---|---|---|
+| 1 | **Build a scenario set from the market at a node** | `scenariolib.conditional(base, s, v, H, spread_view)` (forward-implied view); `shifted(base, s, v, H, shift, n_paths, compounding, roles, fx)` (prescribed paths: the framework supplies `shift` and names, e.g. `frameworks/bermuda_sba.py`); `stressed(base, shock, from_month)`; `shocked(base, shock)`; instantaneous shocks as `marketlib.Shock` lists | **Offered** for deterministic and prescribed sets and shocks. **Not offered:** a stochastic set re-simulated from (s, v) (G2++ adapters start at t0 only); relative (multiplicative) rate shocks and shocks defined on other quantities than zero rates (a new `Shock.kind`, context route only). |
+| 2 | **Run a joint asset-liability projection on a path from a given opening portfolio under a given strategy; read cash, shortfalls, values, state by month** | `Portfolio[scen_id]`: `cash(t)`, `shortfall(t)`, `value(t)`, `mv(t)`, `qty(t)`, `enc(t)`, `coll(t)`, `vm(t)`, `trades(t)`; `Results[scen_id].month_row(t)`; `Liabilities[scen_id].payment(t)` | **Partly.** The path must be a `scen_id` that `Scenarios.path` dispatches to (a framework's set is wired in by adding ids); the opening portfolio and the strategy are References (`Assets.opening_book`, `opening_weights`, `Strategy.*`), not arguments, so a second opening portfolio or strategy needs a fresh exported/compiled instance (or clearing in live modelx). The run always starts at node 0 (no projection starting at node v from the outer run's state). A run parameterised by opening amount `b` (a trial) needs P-SCOPE. |
+| 3 | **Revalue assets and liabilities at a node under a shock** | assets: `assetlib.values` / `value_risk(book, Market[v + 1, s, j].context(), plan)` for any `Shock` list (`RiskPlan` routes analytic vs context); liabilities: `Liabilities[s].value(v, j)`, `sensitivity(v, j)` | **Offered** for assets with any shock. Liabilities only for shocks in `Scenarios.shock_list` (the shock is an index of `Market`'s key), on the curve role `Market.price` / `rate` read (`USD.OIS`, index 0). |
+| 4 | **Solve for a scalar over (2) or (3)** | `solverlib.root` / `least_feasible` / `root_affine` → `Result(x, fx, lo, hi, evaluations, status)`, never raising | **Offered** over (3) (e.g. a spread or a premium on revaluations). Over (2) it needs repeated runs with a different opening portfolio, which (2) does not offer yet. |
+| 5 | **Aggregate across paths, shocks and blocks** | `Results[s]` per path; `portfoliolib.buffer(..., 'net' / 'gross')` across netting sets | **Not offered** as a construct: no Space over paths or shocks (a `collect` over `scen_id` would do it), no notion of a block (fungible unit), no max/quantile/expectation reductions. |
+
+Generic mechanisms a framework plugs data into, and their status:
+
+| Mechanism | Status |
+|---|---|
+| derived scenario sets (`conditional`, `shifted`, `stressed`, `shocked`), spread views | built |
+| shocks (`Shock`, `RiskPlan`), compounding as an attribute | built |
+| strategy rules (replaceable `Portfolio` Cells, `Strategy` parameters) | built |
+| haircuts on receipts and on sale proceeds (default / downgrade costs) | **not built**: needs a per-package haircut column read by `receipts_ccy` and `priority_sale` |
+| eligibility and limit constraints on purchases and holdings | **not built**: candidates are offered unconstrained; NNLS has no constraint rows except the budget |
+| discount-curve adjustments for liabilities | **not built**: liabilities read curve 0; an adjusted role in the set plus a role argument to `Market.price` would carry it |
+| book-value / statutory accounting columns | **not built** (market value only, C16) |
+
+## 9. Where the integrated code assumes something specific to one framework
+
+* **Removed from the core in X-INT:** the nine Bermuda SBA paths and their conventions
+  (shift on the annually compounded spot rate, ramp/hump profiles, 1/10/30y anchors, the 1y
+  shift below 1y, all currencies at once) were in `scenariolib.derived.prescribed`; they are
+  now `frameworks/bermuda_sba.py` on the generic `shifted`.
+* **Still framework-flavoured, in the model (not the packages):**
+  * the liabilities are valued on `USD.OIS` with no curve adjustment (dv01_sec's
+    `Market.price` reads curve index 0);
+  * the five key rates 2/5/10/20/30y (owner's choice for EBS; a different framework needs a
+    different `Scenarios.shock_list`, which changes the liability `Market` key range);
+  * "shortfall = any negative cash" (no borrowing) is the projection's only liquidity test;
+  * the liquidity buffer is a mandate rule (two-sided parallel stress), not a regulatory one.
+* **Core assumptions a framework could need changed:** market-value accounting only; one
+  reporting currency; monthly steps with flows bucketed by calendar month; cash variation
+  margin only; liabilities one-way coupled.

@@ -1,0 +1,50 @@
+"""Bermuda EBS scenario-based approach: the nine prescribed interest-rate paths, as framework
+data plugged into the core's generic ``scenariolib.shifted`` (moved out of the core in X-INT).
+
+BMA rules para 28(7)(a)-(i), checked against the BMA template (S5, 6 May 2026) ReadMe and
+sheets Scen_1..Scen_8 (X-MKT): (name, time profile, shifts at anchor tenors 1y / 10y / 30y).
+'ramp': linear from 0 at year 0 to full at year 10, constant after; 'hump': linear to full at
+year 5, back to 0 at year 10.  Shifts are added to the annually compounded spot rate, linear
+in calendar time and in tenor between anchors; the 30y shift beyond 30y; the 1y shift below
+1y [unverified: the template has no tenor below 1y].  Every currency is shifted at once
+(owner's decision for EBS); spreads are not shifted.
+"""
+import numpy as np
+
+from almcore.scenariolib import shifted
+
+SBA_ANCHORS = (1.0, 10.0, 30.0)
+SBA_SCENARIOS = (
+    ('a_base', 'ramp', (0.0, 0.0, 0.0)),
+    ('b_down', 'ramp', (-0.015, -0.015, -0.015)),
+    ('c_up', 'ramp', (0.015, 0.015, 0.015)),
+    ('d_down_up', 'hump', (-0.015, -0.015, -0.015)),
+    ('e_up_down', 'hump', (0.015, 0.015, 0.015)),
+    ('f_down_pos_twist', 'ramp', (-0.015, -0.010, -0.005)),
+    ('g_down_neg_twist', 'ramp', (-0.005, -0.010, -0.015)),
+    ('h_up_pos_twist', 'ramp', (0.005, 0.010, 0.015)),
+    ('i_up_neg_twist', 'ramp', (0.015, 0.010, 0.005)),
+)
+SBA_GRADE_YEARS = 10.0
+
+
+def time_profile(kind, years, grade=SBA_GRADE_YEARS):
+    x = np.minimum(np.asarray(years, dtype=float) / grade, 1.0)
+    if kind == 'ramp':
+        return x
+    if kind == 'hump':
+        return np.where(x <= 0.5, 2.0 * x, 2.0 * (1.0 - x))
+    raise ValueError(kind)
+
+
+def shift(k, years, tau_years):
+    """Additive shift to the annually compounded spot rate of path k, [months, tenors]."""
+    _, kind, anchors = SBA_SCENARIOS[k]
+    return time_profile(kind, years)[:, None] * np.interp(tau_years, SBA_ANCHORS, anchors)[None, :]
+
+
+def paths(base, s, v, horizon, **kw):
+    """The nine SBA paths from the market observed at node v of path s (kw: roles, fx,
+    spread_view of ``shifted``)."""
+    return shifted(base, s, v, horizon, shift, len(SBA_SCENARIOS), compounding='annual',
+                   names=[n for n, _, _ in SBA_SCENARIOS], **kw)

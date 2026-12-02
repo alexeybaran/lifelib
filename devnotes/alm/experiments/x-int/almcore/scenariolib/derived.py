@@ -4,8 +4,9 @@
   history = path s up to v; future nodes v+1..v+horizon carry the curves implied by the
   curve observed at v (forward-implied), FX forwards and forward cash rates.  One path.
 * ``shocked(base, shock)``: every node of every path with ``shock`` applied.
-* ``prescribed(base, s, v, horizon)``: the nine Bermuda SBA interest-rate paths built from
-  the curve observed at (s, v) (R1 section 2; BMA rules para 28(7)-(8); BMA template S5).
+* ``shifted(base, s, v, horizon, shift, n_paths)``: deterministic paths from the curve
+  observed at (s, v), each with a prescribed shift (the mechanism; the shifts of a
+  regulatory framework are framework data, e.g. ``frameworks/bermuda_sba.py``).
 
 A derived path is computed when it is read (``ScenarioSet.path``); the only data copied is
 the observed history before ``v`` (C x G doubles per month, once per derived path), which a
@@ -19,48 +20,6 @@ import numpy as np
 
 from . import curves
 from .schema import ScenarioPath, ScenarioSet
-
-# --- The nine SBA scenarios ---------------------------------------------------------------
-# BMA rules para 28(7)(a)-(i), checked against the BMA template (S5, 6 May 2026) ReadMe and
-# sheets Scen_1..Scen_8: (name, time profile, shifts at anchor tenors 1y / 10y / 30y).
-# 'ramp': linear from 0 at year 0 to full at year 10, constant after.
-# 'hump': linear to full at year 5, back to 0 at year 10, 0 after.
-SBA_ANCHORS = (1.0, 10.0, 30.0)
-SBA_SCENARIOS = (
-    ('a_base', 'ramp', (0.0, 0.0, 0.0)),
-    ('b_down', 'ramp', (-0.015, -0.015, -0.015)),
-    ('c_up', 'ramp', (0.015, 0.015, 0.015)),
-    ('d_down_up', 'hump', (-0.015, -0.015, -0.015)),
-    ('e_up_down', 'hump', (0.015, 0.015, 0.015)),
-    ('f_down_pos_twist', 'ramp', (-0.015, -0.010, -0.005)),
-    ('g_down_neg_twist', 'ramp', (-0.005, -0.010, -0.015)),
-    ('h_up_pos_twist', 'ramp', (0.005, 0.010, 0.015)),
-    ('i_up_neg_twist', 'ramp', (0.015, 0.010, 0.005)),
-)
-SBA_GRADE_YEARS = 10.0
-
-
-def sba_time_profile(kind, years, grade=SBA_GRADE_YEARS):
-    x = np.minimum(np.asarray(years, dtype=float) / grade, 1.0)
-    if kind == 'ramp':
-        return x
-    if kind == 'hump':
-        return np.where(x <= 0.5, 2.0 * x, 2.0 * (1.0 - x))
-    raise ValueError(kind)
-
-
-def sba_tenor_shift(anchors, tau_years):
-    """Linear between anchors; the 30y shift beyond 30y [V: template note 3]; the 1y shift
-    below 1y [U: the template has no tenor below 1y]."""
-    return np.interp(tau_years, SBA_ANCHORS, anchors)
-
-
-def sba_shift(k, years, tau_years):
-    """Additive shift to the annually compounded spot rate, path k, [years, tau]."""
-    _, kind, anchors = SBA_SCENARIOS[k]
-    return (sba_time_profile(kind, years)[:, None]
-            * sba_tenor_shift(anchors, tau_years)[None, :])
-
 
 # --- helpers ------------------------------------------------------------------------------
 
@@ -180,30 +139,37 @@ def conditional(base: ScenarioSet, s: int, v: int, horizon: int,
                                meta={**base.meta, 'derived': 'conditional', 's': s, 'v': v})
 
 
-def prescribed(base: ScenarioSet, s: int, v: int, horizon: int, *, roles=None,
-               fx='forward', spread_view=None) -> ScenarioSet:
-    """The nine SBA paths from the curve observed at (s, v), k = 0..8 (a..i).
+def shifted(base: ScenarioSet, s: int, v: int, horizon: int, shift, n_paths: int, *,
+            compounding='annual', roles=None, fx='forward', spread_view=None,
+            names=None) -> ScenarioSet:
+    """A set of ``n_paths`` deterministic paths derived from the curve observed at (s, v):
+    future curves forward-implied from it, then path k shifted by ``shift(k, years, tau)``
+    -> [months, tenors] (``years`` = calendar time of each future node from v, ``tau`` = the
+    tenor grid), added to the zero rate quoted in ``compounding`` ('annual' or 'continuous').
 
-    Future spot curves are forward-implied from the curve at v (para 28(8)(a)-(b)); the
-    shift of path k is added to the **annually compounded** spot rate (the template's
-    convention), linear in calendar time (monthly here: template note 5) and in tenor between
-    the 1/10/30y anchors.  ``roles``: names of the curves shifted (default: every disc and proj
-    curve: the shifts apply to every currency at once [U: R1 open question 3]).  Spread roles
-    are not shifted.  ``fx``: 'forward' (FX forwards implied by the unshifted curves) or
-    'flat' (held at the observed spot) [U: R1 open question 3]."""
-    shifted = [c for c, r in enumerate(base.roles)
-               if (r.name in roles if roles is not None else r.kind in ('disc', 'proj'))]
+    Generic mechanism for prescribed paths: a framework layer supplies ``shift`` and the
+    path names (e.g. ``frameworks/bermuda_sba.py``).  ``roles``: names of the curves shifted
+    (default every disc and proj curve, every currency); spread roles follow ``spread_view``;
+    ``fx``: 'forward' (forwards of the unshifted curves) or 'flat' (held at the observed
+    spot)."""
+    sel = [c for c, r in enumerate(base.roles)
+           if (r.name in roles if roles is not None else r.kind in ('disc', 'proj'))]
     grid = base.grid
     years = np.arange(1, horizon + 1) / 12.0
 
-    def shift(k, fz):
-        d = sba_shift(k, years, grid)             # [u, G]
+    def apply(k, fz):
+        d = np.asarray(shift(k, years, grid), dtype=float)     # [u, G]
         out = fz.copy()
-        for c in shifted:
-            out[:, c, :] = np.log1p(np.expm1(fz[:, c, :]) + d)
+        for c in sel:
+            if compounding == 'annual':
+                out[:, c, :] = np.log1p(np.expm1(fz[:, c, :]) + d)
+            elif compounding == 'continuous':
+                out[:, c, :] = fz[:, c, :] + d
+            else:
+                raise ValueError(compounding)
         return out
 
-    src = _ConditionalSource(base, s, v, horizon, shift, view=spread_view)
+    src = _ConditionalSource(base, s, v, horizon, apply, view=spread_view)
     if fx == 'flat':
         inner = src
 
@@ -216,9 +182,9 @@ def prescribed(base: ScenarioSet, s: int, v: int, horizon: int, *, roles=None,
     i = int(np.searchsorted(p.months, v))
     months = np.concatenate([p.months[:i + 1], v + np.arange(1, horizon + 1)])
     return dataclasses.replace(
-        base, months=months, n_scen=len(SBA_SCENARIOS), source=src,
-        meta={**base.meta, 'derived': 'prescribed', 's': s, 'v': v,
-              'paths': [n for n, _, _ in SBA_SCENARIOS]})
+        base, months=months, n_scen=int(n_paths), source=src,
+        meta={**base.meta, 'derived': 'shifted', 's': s, 'v': v,
+              'paths': list(names) if names is not None else list(range(n_paths))})
 
 
 def shocked(base: ScenarioSet, shock) -> ScenarioSet:
