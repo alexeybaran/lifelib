@@ -1,0 +1,4 @@
+N=5000 M=10000 live vs export: closing cash bit-equal True, units bit-equal True, all 50 plans bit-equal True
+N=5000 M=10000 live vs compiled: closing cash bit-equal True, units bit-equal True, all 50 plans bit-equal True
+N=1000 M=1000 live vs export: closing cash bit-equal True, units bit-equal True, all 50 plans bit-equal True
+N=1000 M=1000 live vs compiled: closing cash bit-equal True, units bit-equal True, all 50 plans bit-equal True
