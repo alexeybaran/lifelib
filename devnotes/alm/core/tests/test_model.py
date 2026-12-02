@@ -294,3 +294,19 @@ def test_no_lookahead_on_stress_path(m):
         assert np.array_equal(a.cash(u), b.cash(u))
         assert a.value(u) == b.value(u)
     assert not np.array_equal(a.cash(t + 1), b.cash(t + 1))
+
+
+def test_flow_candidates_bought(m):
+    """Item 12: rows of the Cell-modelled supplier offered as candidates are bought like any
+    candidate (run 16: only the supplied tranches and derivatives are eligible); they become a
+    flow cohort whose receipts reach cash, and the replay still closes."""
+    from model import replay
+    R = m.Path[0].Run[16]
+    got = [t for t in (11, 23) if R.decision(t)['flow_book']]
+    assert got
+    t = got[0]
+    d = R.mh.FLOW_BASE + t + 1
+    assert R.cohort(d).book.kind == 'flows' and d in R.qty(t)
+    assert any(R.receipts_detail(u)[0][0] != 0 for u in range(t + 1, T))
+    out = replay.replay(replay.trade_log(R))
+    assert out['cash_rel'] < 1e-12 and out['units_abs'] < 1e-9

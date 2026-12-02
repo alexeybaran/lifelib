@@ -61,6 +61,8 @@ SPECS = {
     12: RunSpec(horizon=T, strategy=StrategySpec('rule', (('sale_mode', 'pro_rata'),)), label='pro rata'),
     13: RunSpec(horizon=T, haircuts=HC, label='haircuts'),
     14: RunSpec(horizon=T, v0=12, opening=FromRun(0, 0, 11), label='forward view from node 12'),
+    16: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('eligible', (('sector', ('SPV', 'DERIV')),)),)),
+                label='mandate, only supplied tranches eligible'),
     15: RunSpec(horizon=T, opening='position', label='explicit position'),
 }
 

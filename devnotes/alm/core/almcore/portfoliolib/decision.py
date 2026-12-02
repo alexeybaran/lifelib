@@ -359,7 +359,10 @@ def to_mandate_objects(inp: DecisionInputs):
 
 def _tiehash(c):
     """Deterministic hash in [0, 1) of each candidate's terms (not its position)."""
-    cols = [c.issuer, c.kind, c.ccy, c.tenor, c.netting, np.round(c.v * 1e6).astype(np.int64),
+    import zlib
+    iss = np.array([zlib.crc32(str(n).encode()) for n in c.issuer_name], dtype=np.int64) \
+        if hasattr(c, 'issuer_name') else c.issuer
+    cols = [iss, c.kind, c.ccy, c.tenor, c.netting, np.round(c.v * 1e6).astype(np.int64),
             np.round(c.carry * 1e9).astype(np.int64)]
     hv = np.zeros(c.n, dtype=np.uint64)
     for x in cols:
