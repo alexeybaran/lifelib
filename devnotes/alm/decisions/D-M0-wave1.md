@@ -437,3 +437,38 @@ arguments, are the work needed before any regulatory layer is rebuilt on the cor
 | When instruments are valued | Both modes are supported: value everything every month, or selective valuation (derivative legs monthly for margin, cash instruments only in months with sales and at decision and report dates). |
 | Margin buffer sizing | **Revaluation under combined stresses is the default** (owner, 2026-12-02): a few named stress scenarios moving rates, FX and spreads together are inputs of the mandate; the derivatives are revalued under each and the worst change in value sets the buffer. The linear estimate times a multiplier stays as a setting. |
 | Curve and other labels on prepared books | **Books store names, resolved when the book is attached to a scenario set** (owner, 2026-12-02): each name (curve role, currency, index, spread bucket, netting set) is looked up once and turned into the integer the kernels use; a missing name raises. New cohorts are checked when created. |
+
+### X-OPT2 — mandate modelling layer, best decision time, a rule that sells (reviewed 2026-12-02)
+
+Orchestrator's re-run here (`../reviews/quiet-rerun/x-opt2.txt`, load ~2.4): 23 tests pass
+once the kernel is built; live, exported and compiled portfolio runs give bit-equal cash,
+units and all 50 plans.
+
+| Same mandate, 5,000 held, 10,000 candidates (median ms) | build | solve call | total | peak RSS |
+|---|---:|---:|---:|---:|
+| own layer (`almopt`) | 13.6 | 53.9 | 67.5 | 105 MB |
+| highspy modelling interface | 847 | 69 | 915 | 111 MB |
+| linopy | 511 | 339 | 850 | 289 MB |
+| PuLP | 886 | 226 | 1,106 | 143 MB |
+
+All four agree on the objective to 1e-13. Decision time with the compiled term kernel, grouped
+sells and column pricing: 18.5 ms at 5,000 held / 1,000 candidates; 54 ms at 10,000 / 10,000
+(152 ms with per-unit sells); 212 ms at 100,000 candidates, or 52 ms after pre-screening to
+the best 20 per bucket at a loss of 0.0007 bp of liabilities. Basis reuse across similar
+decisions roughly halves a decision (plans equal to 1e-11, not bit-equal).
+
+* **Mandate API: the own layer is recommended** (session) — PuLP-style algebra over named
+  blocks of variables on labelled index sets, constraints and duals reported by business
+  labels; 60x faster to build than PuLP at this size, dependencies numpy, scipy and highspy
+  only. A hazard was found in linopy: its default alignment matched two issuer groupings by
+  position, silently putting one issuer into another's limit. API description:
+  `../experiments/x-opt2/MANDATE-API.md`.
+* **Rule that sells** (session's figures, not re-measured): 6.5 ms against 41 ms for the LP;
+  leaves 1.6% of the liability key-rate exposure open (buy-only: 8%); two named constraints
+  violated (buy-only: seven). Haircuts on sale proceeds are not built.
+* Portfolio, 600 months, live (session): 4.1 s at 5,000 / 10,000; 13.8 s with a 100,000
+  pool. The monthly recursion outside decisions is now the larger half.
+* Open questions for the owner: adopt the layer as the mandate API; for 100,000-candidate
+  pools exact pricing or pre-screening; allow warm-started plans that are equal to 1e-11 but
+  not bit-equal; the rule's rebalancing turns over 11-15% a year pro rata — acceptable or
+  priority order; the carry objective still uses the whole turnover allowance.
