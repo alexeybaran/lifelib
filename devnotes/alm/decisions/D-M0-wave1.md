@@ -355,3 +355,47 @@ re-run, so the identity and replay figures are the session's only.
 * Open questions for the owner: decision-time budget at 1,000 and 10,000 candidates; sells per
   held unit or pro rata by group; buy-only inner rule or one that also sells; carry objective
   (one-year carry makes the LP turn over ~10% of the book a year).
+
+### X-INT — the integrated core (reviewed 2026-12-02)
+
+Orchestrator's check here: the 9 tests pass in pure-Python mode and against the compiled
+kernels (QuantLib parity of 12 instruments, risk, FX quote fixed under rate shocks, annual
+shocks routed through contexts, take / concat / reprice round trip). Timings and the
+three-runtime parity are the session's, measured alone on its machine; not re-run here (two
+compiled models at ~15 minutes each).
+
+**Built**: `almcore/` (scenariolib, marketlib, assetlib, portfoliolib, solverlib; ~3,400 lines,
+one set of conventions) and one two-currency modelx model (Scenarios, Market, Assets,
+Liabilities from dv01_sec, Portfolio, Results) with bonds on three credit roles, floaters, an
+asset swap, a foreign bond with a cross-currency swap, a foreign bond with an FX forward,
+swaps in both currencies, two CSAs; deterministic, G2++ and stress paths. Block interfaces as
+built: `../experiments/x-int/INTERFACES.md`.
+
+**Session's figures**: QuantLib parity <= 2.2e-16 per unit; identities <= 1.1e-15 of balance;
+replay exact; live == exported == compiled bit-equal on deterministic and stress paths;
+risk snapshot of 10,000 mixed units (513,000 live flows) 23.6 ms; assets + portfolio for 360
+months and 29 decisions 2.5-3.3 s; peak RSS 790-935 MB; a 120-month run 129 s live, 11.6 s
+exported, 0.76 s compiled. Not reached: a sustained 5,000-active book over 600 months, 10,000
+policies, workers.
+
+**What did not fit together** (the purpose of the exercise) — each now resolved in `almcore`
+and to be carried into the architecture:
+
+| Conflict | Resolution in the integrated code |
+|---|---|
+| Two markets: the derivatives experiment used log-linear curves on a day grid with its own fixings and FX quote; the market library used linear zero rates, no dates, FX "today" | one context that carries the node date, spot date, quote held fixed under rate shocks, a fixing view |
+| Two shock mechanisms (shocked contexts vs analytic deltas in the kernel) agree only for continuous bumps on grid nodes | a risk plan routes each shock; annually compounded shocks must go through contexts |
+| Two notions of spread (instrument z-spread vs bucket curve) and two time bases (months/12 vs Act/365 days), no dates in the scenario schema | dates added to the schema; one definition of each |
+| An index defined three times; books' integer curve labels silently tied to the scenario set's role order | one index definition; labels still unchecked (open question) |
+| Receipts are per leg but value and risk per package: the architecture's single instrument index does not hold | two indices, leg and package |
+| "Value at decision dates only" is impossible with variation margin: every derivative is valued every month, which is 70-80% of asset time | to decide: value only derivative legs monthly |
+| Strategy cannot be a separate Space: its rules are Portfolio Cells | strategy = parameters plus overridable Portfolio Cells |
+| A linear, rates-only margin buffer under-sizes a stress call by a third (the stress also moves FX and spreads) | buffer multiplier now; composite-stress revaluation as the alternative |
+| Market key order and names differ between dv01 and the architecture | open question |
+
+Open questions for the owner: keep dv01's Market key order and names; value only derivative
+legs monthly and cash instruments in sale months; linear buffer times a multiplier or full
+stress revaluation; should books carry labels checked against the scenario set.
+Platform gaps: a Cell named `info` is shadowed; modelx-cython's sample runner fails with a
+bare AssertionError if the sample changes `sys.path[0]`; compiled parameter ranges come from
+the trace unless the spec declares them; per-month valuations cannot be released.
