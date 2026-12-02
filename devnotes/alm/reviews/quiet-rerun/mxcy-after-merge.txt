@@ -1,2 +1,39 @@
 ........................................................................ [ 13%]
-..........................................
+.................................................s...................... [ 26%]
+........................................................................ [ 40%]
+........................................................................ [ 53%]
+........................................................................ [ 67%]
+........................................................sss...s.s....... [ 80%]
+........................................................................ [ 94%]
+................................                                         [100%]
+=============================== warnings summary ===============================
+modelx_cython/tests/test_annuallife.py::test_mx2cy_with_annuallife[tradlife_a-TradLife_A-True]
+  /home/user/modelx/modelx/core/system.py:207: UserWarning: Existing model 'TradLife_A' renamed to 'TradLife_A_BAK1'
+    warnings.warn(
+
+modelx_cython/tests/test_samples.py::test_translate_is_same_for_both_export_styles[ref_space-RefSpace]
+  /home/user/modelx/modelx/core/system.py:207: UserWarning: Existing model 'RefSpace' renamed to 'RefSpace_BAK2'
+    warnings.warn(
+
+modelx_cython/tests/test_samples.py::test_no_spec[False-mx2cy-no_spec-NoSpec]
+  /home/user/modelx/modelx/core/system.py:207: UserWarning: Existing model 'NoSpec' renamed to 'NoSpec_BAK3'
+    warnings.warn(
+
+modelx_cython/tests/test_samples.py::test_various_types[no_sample.py-assert_cy_no_sample.py-various_types-VariousTypes]
+  /home/user/modelx/modelx/core/system.py:207: UserWarning: Existing model 'VariousTypes' renamed to 'VariousTypes_BAK4'
+    warnings.warn(
+
+modelx_cython/tests/test_samples.py::test_array_size[spec1-array_size-ArraySize]
+  /home/user/modelx/modelx/core/system.py:207: UserWarning: Existing model 'ArraySize' renamed to 'ArraySize_BAK5'
+    warnings.warn(
+
+modelx_cython/tests/test_samples.py::test_array_size[spec2-array_size-ArraySize]
+  /home/user/modelx/modelx/core/system.py:207: UserWarning: Existing model 'ArraySize' renamed to 'ArraySize_BAK6'
+    warnings.warn(
+
+modelx_cython/tests/test_samples.py::test_size_spec_change[spec_new.py-size_spec_change-SizeSpecChange]
+  /home/user/modelx/modelx/core/system.py:207: UserWarning: Existing model 'SizeSpecChange' renamed to 'SizeSpecChange_BAK7'
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+530 passed, 6 skipped, 4 deselected, 7 warnings in 1755.85s (0:29:15)
