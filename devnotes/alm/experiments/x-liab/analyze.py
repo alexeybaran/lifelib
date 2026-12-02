@@ -194,17 +194,11 @@ def estimators(pv, full, disc, beh):
     return out
 
 
-def compress(main, others, book, cf0, ks, features, seed=1, strata=False):
-    """K-means on t0 data (the lifelib cluster library's method: k-means, representative =
-    the policy nearest each centroid, scaled by the cluster's size); errors on every close and
-    path.  ``features``: 'cf_shape' = expected net cash flows from t0 in annual buckets aligned
-    with the closes, per unit of size (premium x count); 'cf_abs' = the same, not divided by
-    size; 't0_values' = base value and 5-key and parallel sensitivities at t0, scaled."""
-    pv = main['pv']
+def select_reps(pv, book, cf0, k, features, strata=False, seed=1):
+    """Representatives and weights (the lifelib cluster library's method: k-means; the policy
+    nearest each centroid; scaled by the cluster's size = premium x count)."""
     n = pv.shape[0]
     size = (book['premium'] * book['policy_count']).to_numpy()
-    if features.endswith('+strata'):
-        features, strata = features[:-7], True
     years = -(-cf0.shape[1] // 12)
     cfy = np.zeros((n, years))
     for y in range(years):
@@ -222,23 +216,36 @@ def compress(main, others, book, cf0, ks, features, seed=1, strata=False):
                + '/' + np.where(book['duration_mth'] < 0, 'future', 'inforce')).to_numpy()
     else:
         key = np.zeros(n, dtype=object)
+    reps, w = [], []
+    groups = [np.flatnonzero(key == g) for g in np.unique(key)]
+    alloc = [max(1, int(round(k * len(g) / n))) for g in groups]
+    for g, kg in zip(groups, alloc):
+        kg = min(kg, len(g))
+        cent, lab = kmeans2(feats[g], kg, minit='++', seed=seed)
+        for c in range(kg):
+            mem = g[lab == c]
+            if not len(mem):
+                continue
+            dd = ((feats[mem] - cent[c]) ** 2).sum(1)
+            r = mem[dd.argmin()]
+            reps.append(r)
+            w.append(size[mem].sum() / size[r])
+    return np.array(reps), np.array(w)
+
+
+def compress(main, others, book, cf0, ks, features, seed=1, strata=False):
+    """Errors of the compressed book on every close and path (features: 'cf_shape' = expected
+    net cash flows from t0 in annual buckets aligned with the closes, per unit of size;
+    'cf_abs' = the same, not divided; 't0_values' = base value, 5-key and parallel
+    sensitivities at t0; '+strata' = k-means within renewal architecture x guarantee period x
+    issued/not issued)."""
+    if features.endswith('+strata'):
+        features, strata = features[:-7], True
+    pv = main['pv']
+    n = pv.shape[0]
     res = {}
     for k in ks:
-        reps, w = [], []
-        groups = [np.flatnonzero(key == g) for g in np.unique(key)]
-        alloc = [max(1, int(round(k * len(g) / n))) for g in groups]
-        for g, kg in zip(groups, alloc):
-            kg = min(kg, len(g))
-            cent, lab = kmeans2(feats[g], kg, minit='++', seed=seed)
-            for c in range(kg):
-                mem = g[lab == c]
-                if not len(mem):
-                    continue
-                d = ((feats[mem] - cent[c]) ** 2).sum(1)
-                r = mem[d.argmin()]
-                reps.append(r)
-                w.append(size[mem].sum() / size[r])
-        reps, w = np.array(reps), np.array(w)
+        reps, w = select_reps(pv, book, cf0, k, features, strata, seed)
         rows = {}
         for name, data in [('calibration path', main)] + others:
             P = data['pv']
@@ -271,6 +278,7 @@ def main():
     p.add_argument('--json', required=True); p.add_argument('--cf0', required=True)
     p.add_argument('--compress-only', action='store_true')
     p.add_argument('--ks', default='10,20,50,100,200,400')
+    p.add_argument('--features', default='cf_shape,cf_abs,t0_values,cf_shape+strata,cf_abs+strata')
     a = p.parse_args()
     d = np.load(a.main)
     book = pd.read_csv(Path(a.book) / 'model_point_table_sec.csv').iloc[d['ids']].reset_index(drop=True)
@@ -281,12 +289,12 @@ def main():
         out['span_5_vs_12'] = span(full.sum(0), json.loads(Path(a.moves).read_text()))
         out['decomposition'] = dec
         out['estimators'] = estimators(pv, full, disc, beh)
-    others = [(f'path {int(np.load(f)["s"])}', np.load(f)) for f in a.other]
+    others = [(f'path {int(np.load(f)["s"])}', {'pv': np.load(f)['pv']}) for f in a.other]
+    d = {'pv': pv, 's': d['s'], 'ids': d['ids']}
     cf0 = np.load(a.cf0)[d['ids']]
     ks = tuple(int(k) for k in a.ks.split(','))
     out['compression'] = {f: compress(d, others, book, cf0, ks, f)
-                          for f in ('cf_shape', 'cf_abs', 't0_values', 'cf_shape+strata',
-                                    'cf_abs+strata')}
+                          for f in a.features.split(',')}
     Path(a.json).write_text(json.dumps(out, indent=1, default=float))
     print(json.dumps(out, indent=1, default=float)[:6000])
 
