@@ -404,6 +404,11 @@ def decision(t):
     return out
 
 
+def first_decision(t):
+    """Whether the decision at close t is the run's first."""
+    return all(not is_decision(u) for u in range(v0(), t))
+
+
 def last_decision(t):
     """The latest decision month at or before t (-1: none since the opening)."""
     for u in range(t, v0() - 1, -1):

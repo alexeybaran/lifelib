@@ -29,11 +29,47 @@ MANDATE_KEYS = ('kr_match', 'kr_tol_rel', 'kr_tol_abs', 'kr_penalty', 'ladder_bu
                 'fx_cost', 'cost_weight', 'carry_weight', 'tiebreak', 'tiebreak_eps', 'buy_names', 'rest_tenor')
 
 
+OPTIMISER_AT = ('every', 'never', 'first')      # which decisions use the optimiser
+REPRODUCIBILITY = {'exact': 0, 'fast': 300}    # exact: a cold full LP (bit-equal on rerun);
+                                               # fast: column pricing (equal to ~1e-8)
+
+
 class Strategy:
     kind = 'none'
 
     def __init__(self, params=None):
         self.params = dict(params or {})
+
+    def optimiser_at(self):
+        """Policy: 'every' decision uses the optimiser, 'never' (the rule at every decision), or
+        'first' (the optimiser at the first decision of a run, the rule after it).  Parameter
+        ``optimiser_at``; default from the kind ('mandate' -> every, 'rule' -> never)."""
+        v = self.params.get('optimiser_at', {'mandate': 'every'}.get(self.kind, 'never'))
+        if v not in OPTIMISER_AT:
+            raise ValueError(f'optimiser_at must be one of {OPTIMISER_AT}, not {v!r}')
+        return v
+
+    def uses_optimiser(self, first):
+        """Whether a decision uses the optimiser (``first``: it is the run's first decision)."""
+        at = self.optimiser_at()
+        return at == 'every' or (at == 'first' and first)
+
+    def decide_any(self, inputs, first=False):
+        """The one decision call: the optimiser or the rule as the policy says; both return a
+        TradePlan.  Reproducibility of the optimiser: parameter ``reproducibility``."""
+        if self.kind == 'none':
+            return self.decide(inputs)
+        if self.uses_optimiser(first):
+            from ..mandate import lp_decide
+            mode = self.params.get('reproducibility', 'fast')
+            if mode not in REPRODUCIBILITY:
+                raise ValueError(f'reproducibility must be one of {tuple(REPRODUCIBILITY)}')
+            pricing = self.params.get('pricing', 300) if mode == 'fast' else 0
+            return lp_decide(self.mandate(), inputs, pricing=pricing)
+        from ..mandate import rule_decide
+        return rule_decide(self.mandate(), inputs,
+                           sale_mode=self.params.get('sale_mode', 'priority'),
+                           rebalance=self.params.get('rebalance', True))
 
     def mandate(self, codes=None):
         """The mandate (X-OPT2 Params) from the strategy parameters.  Limits may name their
@@ -109,7 +145,17 @@ class NoTrades(Strategy):
         return super().fund(*a, **k)
 
 
-IMPLEMENTATIONS = {'rule': RuleStrategy, 'mandate': MandateStrategy, 'none': NoTrades}
+class SelectingStrategy(Strategy):
+    """The rule and the optimiser behind one interface, the policy ``optimiser_at`` choosing
+    per decision (owner, 2026-12-02: every / never / first decision of a run)."""
+    kind = 'select'
+
+    def decide(self, inputs):
+        return self.decide_any(inputs, first=False)
+
+
+IMPLEMENTATIONS = {'rule': RuleStrategy, 'mandate': MandateStrategy, 'none': NoTrades,
+                   'select': SelectingStrategy}
 
 
 def make(spec, defaults=None):

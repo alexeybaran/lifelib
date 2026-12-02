@@ -322,3 +322,16 @@ def test_projection_on_prescribed_paths(m):
     bal = _bal(rs)
     assert max(max(abs(v) for v in x['id_cash']) for x in rs) < 1e-9 * bal
     assert not np.array_equal(m.Path[up].Run[0].cash(T - 1), m.Path[base].Run[0].cash(T - 1))
+
+
+def test_optimiser_selection_policy(m):
+    """Owner, 2026-12-02: the optimiser at every decision (run 1), the rule at every decision
+    (run 0), or the optimiser at the first decision and the rule after it (run 17); all return
+    a TradePlan.  Reproducibility 'exact' (run 18: a cold full LP) and 'fast' (run 1: column
+    pricing) give the same plans to ~1e-8."""
+    assert [m.Path[0].Run[17].plan(t).method for t in (11, 23)] == ['lp', 'rule']
+    assert [m.Path[0].Run[1].plan(t).method for t in (11, 23)] == ['lp', 'lp']
+    assert [m.Path[0].Run[0].plan(t).method for t in (11, 23)] == ['rule', 'rule']
+    a, b = m.Path[0].Run[1].plan(11), m.Path[0].Run[18].plan(11)
+    assert np.array_equal(a.buy_rows, b.buy_rows)
+    assert np.allclose(a.buy_units, b.buy_units, rtol=1e-8, atol=1e-6)

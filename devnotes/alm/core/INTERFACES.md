@@ -145,6 +145,15 @@ eligible, lot, min`.
   FX hedge of foreign assets with the forward; par-swap overlay within the margin room.
 * `MandateStrategy` → `almcore.mandate.lp_decide(mandate, inputs, pricing)`: LP on units of
   tradable units, **grouped (pro rata) sells by default, `sell_granularity='unit'` per unit**.
+* **Which decisions use the optimiser** (owner, 2026-12-02) is a policy of the strategy:
+  `optimiser_at` = 'every' (kind 'mandate'), 'never' (kind 'rule') or 'first' (the optimiser at
+  the first decision of a run, the rule after it; kind 'select' or any kind with the parameter).
+  `Strategy.decide_any(inputs, first)` is the call the model makes (`Decision.plan`, with
+  `Run.first_decision(dm)`); both implementations return the same `TradePlan`.
+  **Reproducibility** of the optimiser: `reproducibility` = 'fast' (column pricing; plans equal
+  to ~1e-8; default) or 'exact' (a cold full LP: bit-equal on any rerun). Decisions are
+  stateless, so no basis is carried from one decision to the next (warm start across decisions
+  is the mandate layer's option, `xmandate.decide(..., warm=)`, not used by the core yet).
 * The **mandate layer boundary**: the core calls only `lp_decide` and `rule_decide`, both
   `(mandate, DecisionInputs) -> TradePlan`. `almcore.mandate` (X-OPT2's algebra layer, LP,
   round-and-repair, rule) can be replaced by any library implementing those two on the same

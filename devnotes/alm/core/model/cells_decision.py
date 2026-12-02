@@ -129,8 +129,9 @@ def inputs():
 
 
 def plan():
-    """The strategy's TradePlan (one interface: the rule or the mandate optimiser)."""
-    return R.strategy().decide(inputs())
+    """The strategy's TradePlan (one interface: the rule or the mandate optimiser, chosen per
+    decision by the strategy's ``optimiser_at`` policy)."""
+    return R.strategy().decide_any(inputs(), first=R.first_decision(dm))
 
 
 def bought():
