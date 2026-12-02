@@ -125,19 +125,24 @@ def column_major_order(rows, cols, nrow, ncol):
 
 
 class Structure:
-    """The CSC pattern of a triplet list: reused when a later compile has the same triplets
-    (same rows and columns in the same order) -- the values are then one bincount."""
-    __slots__ = ('rows', 'cols', 'pos', 'indptr', 'indices', 'shape')
+    """The CSC pattern of a triplet list, reused when a later compile has the same triplets
+    (same rows and columns in the same order): the values are then one bincount.  The
+    permutation is computed lazily, on the first reuse, so a pattern seen once costs nothing."""
+    __slots__ = ('rows', 'cols', 'shape', 'pos', 'indptr', 'indices')
 
     def __init__(self, rows, cols, shape):
-        nrow, ncol = shape
-        order = column_major_order(rows, cols, nrow, ncol)
-        r, c = rows[order], cols[order]
+        self.rows, self.cols, self.shape = rows, cols, shape
+        self.pos = None
+
+    def _ensure(self):
+        nrow, ncol = self.shape
+        order = column_major_order(self.rows, self.cols, nrow, ncol)
+        r, c = self.rows[order], self.cols[order]
         first = np.ones(len(r), bool)
         first[1:] = (r[1:] != r[:-1]) | (c[1:] != c[:-1])
         pos = np.empty(len(r), np.int64)
         pos[order] = np.cumsum(first) - 1
-        self.rows, self.cols, self.pos, self.shape = rows, cols, pos, shape
+        self.pos = pos
         self.indices = r[first].astype(np.int32)
         self.indptr = np.zeros(ncol + 1, np.int64)
         np.cumsum(np.bincount(c[first], minlength=ncol), out=self.indptr[1:])
@@ -147,6 +152,8 @@ class Structure:
                 and np.array_equal(rows, self.rows) and np.array_equal(cols, self.cols))
 
     def values(self, vals):
+        if self.pos is None:
+            self._ensure()
         return np.bincount(self.pos, vals, minlength=len(self.indices))
 
 
@@ -235,10 +242,12 @@ def _objective(m, lp):
     lp.cost, lp.tb = cost, tb
 
 
-def compile_model(m, active=None, cache=None):
+def compile_model(m, active=None, cache=None, keep_structure=False):
     """``active``: {Block: bool mask} -- only those columns of the block get coefficients
     (column pricing adds the others later from the terms).  ``cache``: an earlier
-    ``Structure`` to reuse when the triplet pattern is unchanged."""
+    ``Structure`` to reuse when the triplet pattern is unchanged; ``keep_structure``: build
+    one for the next call (update mode).  Otherwise scipy's counting sort assembles the CSC
+    (cheaper for a one-off compile)."""
     t0 = time.perf_counter()
     lp = LP(m)
     acts = {} if active is None else {b.name: (np.asarray(mk, bool), np.nonzero(mk)[0])
@@ -247,9 +256,16 @@ def compile_model(m, active=None, cache=None):
     rows, cols, vals = _rows(m, lp, acts)
     shape = (lp.nrow, lp.ncol)
     lp.reused = cache is not None and cache.matches(rows, cols, shape)
-    st = cache if lp.reused else Structure(rows, cols, shape)
-    lp.structure = st
-    lp.A_indptr, lp.A_indices, lp.A_data = st.indptr, st.indices, st.values(vals)
+    if lp.reused:
+        lp.structure = cache
+        lp.A_data = cache.values(vals)
+        lp.A_indptr, lp.A_indices = cache.indptr, cache.indices
+    else:
+        import scipy.sparse as sp
+        A = sp.csc_matrix((vals, (rows, cols)), shape=shape)
+        A.sum_duplicates()
+        lp.structure = Structure(rows, cols, shape) if keep_structure else None
+        lp.A_indptr, lp.A_indices, lp.A_data = A.indptr, A.indices.astype(np.int32), A.data
     lp.active = acts
     _objective(m, lp)
     check_epigraphs(m, lp)

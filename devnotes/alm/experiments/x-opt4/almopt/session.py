@@ -179,7 +179,7 @@ class Session:
             return self._priced(m, pricing(m) if callable(pricing) else pricing, T, t1)
         prev = self.lp
         cache = prev.structure if (prev is not None and self.mode != 'cold') else None
-        lp = compile_model(m, cache=cache)
+        lp = compile_model(m, cache=cache, keep_structure=self.mode != 'cold')
         m._lp = lp
         t2 = time.perf_counter()
         T['compile'] = t2 - t1

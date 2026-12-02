@@ -176,7 +176,7 @@ def column_generation(m, blocks, *, options=None, max_rounds=30, tol=1e-9, time_
     T['solve'] = time.perf_counter() - t1
     return lp, out, dict(rounds=len(rounds), active=int(len(cols)), price_time=t_price,
                          detail=rounds, warm=dict(cols=cols, basis=h.getBasis(),
-                                                  ncol=lp.ncol, nrow=lp.nrow, lp=lp))
+                                                  ncol=lp.ncol, nrow=lp.nrow))
 
 
 def _expand(h, lp, cols, rounds):
