@@ -172,6 +172,38 @@ def test_named_stress_rows_on_post_trade_positions():
     assert sol[V.buf][0] == pytest.approx(5.0e3)
 
 
+def test_cashflow_bracket_on_post_trade_book():
+    """Second review N1: with the cash-flow bracket (``window`` and per-unit ``wcf``) both the
+    rule and the LP leave liquidity >= floor + the bracket of the book they END with:
+    ``max(0, -(window + sum wcf q + min_k agg_k(dvd_k q)))``, computed here from the post-trade
+    units; the LP's buffer variable equals it, and the reported gap is 0.  Sales that give up
+    window receipts raise the buffer (the rule sizes them on proceeds less wcf)."""
+    for mode in ('net', 'gross'):
+        for name, decide in (('rule', rule_decide), ('lp', lp_decide)):
+            inp = inputs(mode=mode, swap=2.0e5, floor=2.0e4, window=-1.5e5,
+                         cash=np.array([1.0e4, 0.0]))
+            for t in (inp.held, inp.cand):
+                t.wcf = np.where(t.deriv, 0.0, 0.05 * t.vcash * inp.fx[t.ccy])
+            md = mandate(kr_tol_rel=1e6, turnover_max=1.0)
+            pl = decide(md, inp)
+            hq, cq = dec.post_units(inp, pl)
+            cf = inp.window + hq @ inp.held.wcf + cq @ inp.cand.wcf
+            d = []
+            for k in range(2):
+                by = {}
+                for x, u in ((inp.held, hq), (inp.cand, cq)):
+                    for n_, v in zip(x.netting, u * x.dvd[:, k]):
+                        if n_ >= 0:
+                            by[n_] = by.get(n_, 0.0) + v
+                d.append(sum(by.values()) if mode == 'net' else sum(min(v, 0.0) for v in by.values()))
+            buf = max(0.0, -(cf + min(d)))
+            liq = float((inp.cash + pl.cash_delta) @ inp.fx)
+            assert buf > 1.0e4, (mode, name)
+            assert liq >= inp.floor + buf - 1e-6 * (inp.floor + buf), (mode, name, liq, buf)
+            assert pl.diagnostics['buffer_after'] == pytest.approx(buf, rel=1e-9)
+            assert pl.diagnostics['floor_gap'] == 0.0
+
+
 def test_sale_haircut_in_proceeds():
     """Addition: the share of sale proceeds lost to the haircut is not received -- in the
     rule's sales and in the LP's cash row."""
@@ -225,6 +257,27 @@ def test_lp_buy_names_and_cash_drag():
     assert len(drag.buy_rows) < 8 <= len(spread.buy_rows)
     assert val(spread).max() <= val(spread).sum() / 8 * (1 + 1e-9)
     assert val(spread).sum() == pytest.approx(val(drag).sum(), rel=1e-6)
+
+
+def test_lp_buy_names_is_sparse():
+    """Second review N3: ``buy_names`` adds three non-zeros per candidate (one auxiliary
+    purchase total), not the whole total in every row -- on 28867b9 1,452 candidates at
+    buy_names 50 made 2.1M non-zeros (fails there).  Same plans as the dense rows: buy rows
+    equal in 12 synthetic cases, objectives equal to 1e-12 (one degenerate tie moves units),
+    W1 run 2 compared in REPORT; the cap binds."""
+    fx = np.array([1.0, 1.1])
+    inp = inputs(C=2, cash=np.array([3.0e5, 0.0]), cand=pool(fx, 2, 2, n_iss=40))
+    nnz = {}
+    for bn in (1, 50):
+        md = mandate(kr_tol_rel=1e6, allow_derivatives=False, turnover_max=1.0, buy_names=bn)
+        D = xmandate.decision_data(md.params, *dec.to_mandate_objects(inp))
+        m, V = md.build(D)
+        nnz[bn] = m.compile().nnz
+    assert D.cand.n == 1452
+    assert nnz[50] == nnz[1] + 3 * D.cand.n + 1        # 2 per row + 1 in the total row
+    p = lp_decide(md, inp, pricing=0)
+    v = p.buy_units * inp.cand.v[p.buy_rows]
+    assert len(p.buy_rows) >= 50 and v.max() <= v.sum() / 50 * (1 + 1e-9)
 
 
 def test_presolve_retry_then_relaxation():

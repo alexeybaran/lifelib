@@ -426,13 +426,26 @@ def plan(t):
     the holdings left (``mh.with_funding``).  Other months: the funding rule if needed."""
     if is_decision(t):
         dp = decision(t)['plan']
-        need = cash_floor(t) - liquidity_after_decision(t)
-        if need <= 0:
+        # the decision's requirement (second review N1): floor + the buffer of the book the
+        # decision ends with (the strategy's post-plan number; the pre-trade one if absent)
+        post = float(dp.diagnostics.get('buffer_after', decision(t)['buffer']))
+        need = cash_floor(t) + post - liquidity_after_decision(t)
+        # a strategy that meets floor + buffer exactly reads up to ~fx_cost x foreign cash
+        # lower here (liquidity at the sweep rate): repair real gaps, not that difference
+        if need <= max(1.0, 1e-5 * (cash_floor(t) + post)):
             return dp
         q = held_after_decision(t)
         q = {d: u for d, u in q.items() if d in qty(t - 1)}
         fp = strategy().fund(q, enc(t - 1), books(t - 1), vals(t), need, sale_haircuts(t),
                              t, C, REP)
+        # the sales give up window receipts (bracket): the post-trade buffer rises by them
+        extra = 0.0
+        if param('buffer_method') == 'cashflow':
+            for c, r, dq in zip(fp.sell_cohort, fp.sell_row, fp.sell_dq):
+                extra -= float(dq) * float(window_receipts(int(c), t)[int(r)])
+        if extra > 0:
+            fp = strategy().fund(q, enc(t - 1), books(t - 1), vals(t), need + extra,
+                                 sale_haircuts(t), t, C, REP)
         return mh.with_funding(dp, fp) if len(fp.sell_units) else dp
     need = funding_need(t)
     if need <= 0:
@@ -753,10 +766,24 @@ def buffer_cf(t, after):
     for d in q:
         cum = cum + np.einsum('p,pch,c->h', q[d], expected_receipts(d, t), f)
     rec = np.diff(np.concatenate([[0.0], cum]))
+    return rec - liab_window(t)
+
+
+def liab_window(t):
+    """[H]: the liability payments expected in each month of the buffer's window after close
+    t (reporting): the product model's expected flows at the latest valuation close <= t,
+    shifted to the window."""
+    H = param('buffer_months')
     c = floor_close(t)
     fl = P.Liabilities.expected_flows(c)
     liab = np.array([fl[k] if 0 <= k < len(fl) else 0.0 for k in range(t - c, t - c + H)])
-    return rec - liab * f[REP]
+    return liab * P.fxv(t)[REP]
+
+
+def window_receipts(d, t):
+    """[npkg]: each unit of cohort d's expected receipts over the whole buffer window after
+    close t (reporting; non-derivative legs) -- the decision's per-unit ``wcf``."""
+    return expected_receipts(d, t)[:, :, -1] @ P.fxv(t)
 
 
 def deriv_cohort(d):

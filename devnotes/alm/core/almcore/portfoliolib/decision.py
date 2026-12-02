@@ -189,9 +189,11 @@ def expected_ladder(att, ctx, edges, C):
 
 
 def unit_table(att, uv, ctx, st: Settings, *, issuers=None, t=0, q=None, free=None,
-               cohort=-1, dvd=None, haircut=None, eligible=None, months=None):
+               cohort=-1, dvd=None, haircut=None, eligible=None, months=None, wcf=None):
     """One unit table (SimpleNamespace of arrays) for the packages of ``att`` valued at
-    ``ctx`` with ``uv`` (UnitValues with risk on the plan's columns)."""
+    ``ctx`` with ``uv`` (UnitValues with risk on the plan's columns).  ``dvd`` [n, S]: change
+    of each unit's derivative value under each named stress; ``wcf`` [n]: each unit's expected
+    cash flow in the buffer's window (reporting; the cash-flow bracket, ``DecisionInputs.window``)."""
     b = att.book
     n = b.npkg
     C = len(ctx.info.currencies)
@@ -265,6 +267,7 @@ def unit_table(att, uv, ctx, st: Settings, *, issuers=None, t=0, q=None, free=No
     ns.live = (b.pk_last_pay > int(ctx.date)) if n else np.zeros(0, bool)
     S = 0 if dvd is None else np.asarray(dvd).shape[1]
     ns.dvd = np.zeros((n, S)) if dvd is None else np.asarray(dvd, float)
+    ns.wcf = np.zeros(n) if wcf is None else np.asarray(wcf, float)
     ns.haircut = np.zeros(n) if haircut is None else np.broadcast_to(np.asarray(haircut, float), (n,)).copy()
     ns.eligible = np.ones(n, bool) if eligible is None else np.asarray(eligible, bool)
     ns.lot = np.zeros(n)
@@ -299,10 +302,20 @@ class DecisionInputs:
 
     **The floor contract.**  ``cash`` is cash by currency after the month's margin call on
     the held positions.  ``floor`` is the minimum liquidity after the plan (reporting
-    currency, every currency's cash at ``fx``), **excluding** the margin buffer.  The buffer
-    comes on top: with named-stress columns (``stresses``, ``dvd`` [n, S]) it is the stressed
-    margin of the post-plan positions under ``buffer_mode`` ('net' | 'gross', by netting set);
-    without them it is the fixed ``buffer``.  Every strategy leaves liquidity >= floor + buffer
+    currency, every currency's cash at ``fx``), **excluding** the buffer.  The buffer comes on
+    top and is always that of the **post-plan** positions (``post_buffer``):
+
+    * with ``window`` (the cash-flow bracket; CORE-1 owner's buffer):
+      ``max(0, -[window + sum_u wcf_u q_u + min_s agg_s(sum_u dvd_us q_u)])`` -- ``window``
+      the constant part of the window's cash flows (minus the liability payments), ``wcf``
+      each unit's expected cash flow in the window, ``dvd`` [n, S] each unit's change of
+      derivative value under each stress (``stresses``; none: no stress term), ``agg`` net or
+      gross by netting set (``buffer_mode``); a gain offsets unless ``cap_gains``;
+    * without ``window``, with stress columns: the stressed margin alone,
+      ``max(0, -min_s agg_s)``;
+    * with neither: the fixed ``buffer`` (outside the core).
+
+    Every strategy leaves liquidity >= floor + buffer
     after the plan when the free units allow it, selling as needed; when they cannot, it sells
     every free unit that raises cash and reports the remaining gap in
     ``plan.diagnostics['floor_gap']`` (``liquidity_after``).  No strategy applies another
@@ -316,8 +329,11 @@ class DecisionInputs:
     liab_kr: np.ndarray                  # [C*J] reporting per bp
     liab_lad: np.ndarray                 # [C, B] cumulative expected outflows, local
     floor: float = 0.0                   # minimum liquidity after the plan, excluding the buffer
-    buffer: float = 0.0                  # margin buffer when there are no stress columns
+    buffer: float = 0.0                  # fixed buffer: no stress columns and no window
     buffer_mode: str = 'net'             # 'net' | 'gross' (stressed buffer by netting set)
+    window: object = None                # cash-flow bracket: constant part of the window's
+                                         # cash flows (reporting; None: no bracket)
+    cap_gains: bool = False              # bracket: a stressed gain counts as 0
     stresses: tuple = ()                 # names of the stresses in ``dvd`` columns
     currencies: tuple = ()
     keys: tuple = ('2y', '5y', '10y', '20y', '30y')
@@ -339,7 +355,8 @@ def to_mandate_objects(inp: DecisionInputs):
     def ev(x):
         return SimpleNamespace(v=x.v, vcash=x.vcash, vccy=x.vccy, kr=x.kr, krd=x.krd, lad=x.lad,
                                carry=x.carry, vd=x.vd, notional=x.notional, cost=x.cost,
-                               live=x.live, dvd=x.dvd, haircut=x.haircut)
+                               live=x.live, dvd=x.dvd, haircut=x.haircut,
+                               wcf=getattr(x, 'wcf', np.zeros(len(x.v))))
 
     def attrs(x):
         return dict(issuer=x.issuer, rating=x.rating, sector=x.sector, ccy=x.ccy,
@@ -354,7 +371,8 @@ def to_mandate_objects(inp: DecisionInputs):
                             vccy=np.zeros((0, C)), kr=np.zeros((0, c.kr.shape[1])),
                             krd=np.zeros((0, c.kr.shape[1])), lad=np.zeros((0, C, B)), carry=z,
                             vd=z, notional=z, cost=z, live=np.zeros(0, bool),
-                            dvd=np.zeros((0, c.dvd.shape[1])), haircut=z, issuer=zi, rating=zi,
+                            dvd=np.zeros((0, c.dvd.shape[1])), haircut=z, wcf=z, issuer=zi,
+                            rating=zi,
                             sector=zi, ccy=zi, deriv=np.zeros(0, bool), netting=zi, kind=zi,
                             last=zi)
     state = Holdings(cohort=h.cohort, row=h.row, q=h.q, free=h.free, ev=ev(h), attrs=attrs(h),
@@ -369,6 +387,8 @@ def to_mandate_objects(inp: DecisionInputs):
                       kr=np.asarray(inp.liab_kr, float), lad=np.asarray(inp.liab_lad, float))
     # the floor contract: floor (excluding the buffer), fixed buffer, its mode
     liab.floor, liab.buffer, liab.buffer_mode = float(inp.floor), float(inp.buffer), inp.buffer_mode
+    liab.window = None if inp.window is None else float(inp.window)
+    liab.cap_gains = bool(inp.cap_gains)
     mkt = DecisionMarket(as_of=int(inp.as_of), fx=np.asarray(inp.fx, float))
     mkt.reporting, mkt.currencies = int(inp.reporting), tuple(inp.currencies)
     return state, cands, liab, mkt
@@ -389,22 +409,32 @@ def post_units(inp: DecisionInputs, plan):
     return q, b
 
 
-def stressed_buffer(inp: DecisionInputs, q_held, q_cand):
-    """The margin buffer of positions (units of the held and candidate tables) under the
-    decision's named stresses: [S, netting] margin changes, reduced by ``buffer_mode``.  The
-    fixed ``inp.buffer`` when the inputs carry no stress columns."""
-    from . import csa
+def post_buffer(inp: DecisionInputs, q_held, q_cand):
+    """The buffer of positions (units of the held and candidate tables) as the floor contract
+    defines it (``DecisionInputs``): the cash-flow bracket with ``window``, else the stressed
+    margin under the named stresses ([S, netting] changes reduced by ``buffer_mode``), else
+    the fixed ``inp.buffer``."""
+    from . import csa, buffers
     tabs = [(x, u) for x, u in ((inp.held, q_held), (inp.cand, q_cand)) if x is not None and x.n]
     S = tabs[0][0].dvd.shape[1] if tabs else 0
-    if not S:
+    d = None
+    if S:
+        NS = max(int(np.max(x.netting, initial=-1)) for x, _ in tabs) + 1
+        d = np.zeros((S, max(NS, 1)))
+        for x, u in tabs:
+            ok = x.netting >= 0
+            for k in range(S):
+                d[k] += np.bincount(x.netting[ok], u[ok] * x.dvd[ok, k], minlength=d.shape[1])
+    if inp.window is not None:
+        cf = float(inp.window) + sum(float(np.asarray(u, float) @ getattr(x, 'wcf', np.zeros(x.n)))
+                                     for x, u in tabs)
+        return buffers.bracket([cf], d, inp.buffer_mode, inp.cap_gains)
+    if d is None:
         return float(inp.buffer)
-    NS = max(int(np.max(x.netting, initial=-1)) for x, _ in tabs) + 1
-    d = np.zeros((S, max(NS, 1)))
-    for x, u in tabs:
-        ok = x.netting >= 0
-        for k in range(S):
-            d[k] += np.bincount(x.netting[ok], u[ok] * x.dvd[ok, k], minlength=d.shape[1])
     return csa.buffer(d, inp.buffer_mode)
+
+
+stressed_buffer = post_buffer            # the earlier name
 
 
 def liquidity_after(inp: DecisionInputs, plan):
@@ -413,7 +443,7 @@ def liquidity_after(inp: DecisionInputs, plan):
     plan leaves less than floor + buffer)."""
     fx = np.asarray(inp.fx, float)
     liq = float((np.asarray(inp.cash, float) + np.asarray(plan.cash_delta, float)) @ fx)
-    buf = stressed_buffer(inp, *post_units(inp, plan))
+    buf = post_buffer(inp, *post_units(inp, plan))
     need = float(inp.floor) + buf
     return dict(liquidity=liq, buffer=buf, required=need, gap=max(0.0, need - liq))
 

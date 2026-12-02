@@ -40,20 +40,75 @@ def flow_pool():
     return assetlib.attach(fb, Scenarios.set_info(), Universe.csas, label='flow candidates')
 
 
+def margin_kind():
+    """How the derivatives' stressed change enters the decision's buffer (second review N1:
+    always on the post-trade book): 'stress' -- the named stresses revalued (``buffer_method``
+    'stress', or 'cashflow' with ``buffer_margin='stress'``, the default); 'linear' -- the
+    parallel estimate both ways x ``buffer_mult`` ('linear', or 'cashflow' with
+    ``buffer_margin='linear'``); 'none'."""
+    m = R.param('buffer_method')
+    if m in ('stress', 'linear'):
+        return m
+    if m == 'cashflow':
+        return R.param('buffer_margin')
+    return 'none'
+
+
 def stresses():
-    """Shock columns of the named stresses the buffer is sized on (none unless the buffer
-    method is 'stress')."""
-    if R.param('buffer_method') != 'stress':
+    """Shock columns of the named stresses the buffer is sized on (margin kind 'stress')."""
+    if margin_kind() != 'stress':
         return ()
     return tuple(Scenarios.shock_index(n) for n in R.param('stresses'))
 
 
+def stress_names():
+    """Names of the decision's stress columns (``DecisionInputs.stresses``)."""
+    if margin_kind() == 'linear':
+        return ('linear.up', 'linear.down')
+    return tuple(Scenarios.shock_list[j].name() for j in stresses())
+
+
+def linear_dvd(pkd):
+    """[n, 2]: the linear estimate per unit -- the parallel risk columns x ``stress_bp`` x
+    ``buffer_mult``, up and down (``Run.linear_dmtm`` per unit)."""
+    cols = [Scenarios.shock_index(f'par.{c}') for c in Scenarios.set_info().currencies]
+    s = R.param('buffer_mult') * R.param('stress_bp') * np.asarray(pkd)[:, cols].sum(axis=1)
+    return np.column_stack([s, -s])
+
+
+def n_stress_cols():
+    k = margin_kind()
+    return len(stresses()) if k == 'stress' else (2 if k == 'linear' else 0)
+
+
 def pool_dvd():
-    """[n, S]: change of each candidate's derivative value under each named stress."""
+    """[n, S]: change of each candidate's derivative value under each stress column."""
+    if margin_kind() == 'linear':
+        return linear_dvd(pool_risk().pkd)
     base = mh.dval(pool(), Scenarios.set_info(), Universe.csas, ctx())
     return np.column_stack([mh.dval(pool(), Scenarios.set_info(), Universe.csas,
                                     P.ctx_shock(dm, j)) - base for j in stresses()]) \
         if stresses() else np.zeros((pool().npkg, 0))
+
+
+def bracket():
+    """The buffer is the cash-flow bracket (``buffer_method='cashflow'``, the default)."""
+    return R.param('buffer_method') == 'cashflow'
+
+
+def pool_window():
+    """[n]: each candidate's expected receipts over the buffer window (reporting,
+    non-derivative legs; as ``Run.window_receipts`` for a held cohort)."""
+    H = R.param('buffer_months')
+    pb = pool()
+    edges = np.arange(1, H + 1)
+    lad = dec.expected_ladder(pb, ctx(), edges, C)
+    if np.any(pb.book.pk_has_deriv):
+        dv = pb.deriv_view()
+        if dv is not None and dv.nleg:
+            att = assetlib.attach(dv, Scenarios.set_info(), Universe.csas, label='pool derivatives')
+            lad = lad - dec.expected_ladder(att, ctx(), edges, C)
+    return lad[:, :, -1] @ P.fxv(dm)
 
 
 def settings():
@@ -69,17 +124,23 @@ def held():
     q = R.qty(dm - 1)
     en = R.enc(dm - 1)
     js = stresses()
+    lin = margin_kind() == 'linear'
     tabs = []
     for d in sorted(q):
         b = R.cohort(d)
         base = R.dval(d, dm)
-        dvd = np.column_stack([mh.dval(b, Scenarios.set_info(), Universe.csas, P.ctx_shock(dm, j)) - base
-                               for j in js]) if js else np.zeros((b.npkg, 0))
+        if lin:
+            dvd = linear_dvd(R.rval(d, dm).pkd)
+        else:
+            dvd = np.column_stack([mh.dval(b, Scenarios.set_info(), Universe.csas,
+                                           P.ctx_shock(dm, j)) - base
+                                   for j in js]) if js else np.zeros((b.npkg, 0))
         free = np.maximum(q[d], 0.0) - (en[d] if d in en else 0.0)
         hc = R.haircut_rates(d, dm, 'sales')
         tabs.append(dec.unit_table(b, R.rval(d, dm), ctx(), st, issuers=issuer_codes(), t=dm,
                                    q=q[d], free=np.where(q[d] < 0, np.abs(q[d]), free),
-                                   cohort=d, dvd=dvd, haircut=hc))
+                                   cohort=d, dvd=dvd, haircut=hc,
+                                   wcf=R.window_receipts(d, dm) if bracket() else None))
     return dec.stack(tabs, canonical=True)
 
 
@@ -91,13 +152,17 @@ def cands():
     st = dec.Settings(**settings())
     pb = pool()
     t1 = dec.unit_table(pb, pool_risk(), ctx(), st, issuers=issuer_codes(), t=dm,
-                        dvd=pool_dvd(), eligible=mh.eligible(pb, R.param('eligible')))
+                        dvd=pool_dvd(), eligible=mh.eligible(pb, R.param('eligible')),
+                        wcf=pool_window() if bracket() else None)
     fp = flow_pool()
     if not fp:
         return t1
+    H = R.param('buffer_months')
+    fw = (dec.expected_ladder(fp, ctx(), np.arange(1, H + 1), C)[:, :, -1] @ P.fxv(dm)
+          if bracket() else None)
     t2 = dec.unit_table(fp, assetlib.value_risk(fp, ctx(), P.risk_plan()), ctx(), st,
-                        issuers=issuer_codes(), t=dm, dvd=np.zeros((fp.npkg, len(stresses()))),
-                        eligible=mh.eligible(fp, R.param('eligible')))
+                        issuers=issuer_codes(), t=dm, dvd=np.zeros((fp.npkg, n_stress_cols())),
+                        eligible=mh.eligible(fp, R.param('eligible')), wcf=fw)
     t2.row = t2.row + pb.npkg
     return dec.stack([t1, t2])
 
@@ -107,10 +172,11 @@ def n_offered():
 
 
 def buffer():
-    """The margin buffer of the positions held before the decision (policy Cell).  The
-    strategy uses it as the fixed buffer only when the inputs carry no stress columns
-    (``buffer_method`` 'linear'); with named stresses it sizes the buffer on the post-plan
-    positions itself."""
+    """The buffer of the positions held before the decision (policy Cell; reported).  The
+    strategy sizes the buffer on the POST-plan positions itself (second review N1): the
+    cash-flow bracket from ``window`` and the per-unit ``wcf`` / stress columns, or the
+    stressed margin from the stress columns; this number is the inputs' fixed ``buffer``,
+    used only when neither is given (``buffer_method='none'``: 0)."""
     return R.buffer(dm)
 
 
@@ -129,7 +195,9 @@ def inputs():
         as_of=dm, held=held(), cand=cands(), cash=R.cash_call(dm), fx=P.fxv(dm),
         liab_value_ccy=lv, liab_kr=P.liab_kr(dm), liab_lad=P.liab_ladder(dm, tuple(int(e) for e in edges)),
         floor=floor(), buffer=buffer(), buffer_mode=R.param('buffer_mode'),
-        stresses=tuple(Scenarios.shock_list[j].name() for j in stresses()),
+        stresses=stress_names(),
+        window=-float(R.liab_window(dm).sum()) if bracket() else None,
+        cap_gains=bool(R.param('buffer_cap_gains')),
         currencies=Scenarios.set_info().currencies, reporting=REP,
         settings=dec.Settings(**settings()))
 

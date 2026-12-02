@@ -134,15 +134,20 @@ class _Book:
 
 
 class _Margin:
-    """The margin buffer of the running post-trade positions: per named stress and netting
-    set, the change of the derivatives' value ([S, NS]); reduced net or gross as the inputs
-    say.  Without stress columns: the fixed buffer of the inputs (or, outside the core, X-OPT's
-    linear estimate, both directions)."""
+    """The buffer of the running post-trade positions: per named stress and netting set, the
+    change of the derivatives' value ([S, NS]); reduced net or gross as the inputs say.  With
+    the cash-flow bracket (``D.window``; second review N1) also the window's cash flow of the
+    running positions, ``cf = window + sum wcf q``, and the buffer is
+    ``max(0, -(cf + min_k agg_k))``.  Without stress columns or window: the fixed buffer of the
+    inputs (or, outside the core, X-OPT's linear estimate, both directions)."""
 
     def __init__(self, D, p):
         self.D, self.S = D, D.S
         self.mode = D.buffer_mode
+        self.win = getattr(D, 'window', None)
+        self.capg = bool(getattr(D, 'cap_gains', False))
         h = D.held
+        self.cf = 0.0 if self.win is None else float(self.win)    # + the held units (add)
         if self.S:
             self.cols = [f'dvd{k}' for k in range(self.S)]
             self.NS = max(D.nets.n, 1)
@@ -150,6 +155,8 @@ class _Margin:
             self.add(h, np.arange(h.n), h['q'])
         else:
             self.lin = float(h['q'] @ h['dvd'])
+            if self.win is not None:
+                self.cf += float(h['q'] @ h['wcf'])
 
     def copy(self):
         out = _Margin.__new__(_Margin)
@@ -161,6 +168,8 @@ class _Margin:
     def add(self, ix, idx, dq):
         if not len(idx):
             return
+        if self.win is not None:
+            self.cf += float(dq @ ix['wcf'][idx])
         if not self.S:
             self.lin += float(dq @ ix['dvd'][idx])
             return
@@ -169,18 +178,51 @@ class _Margin:
         for k, col in enumerate(self.cols):
             self.m[k] += np.bincount(ns[ok], dq[ok] * ix[col][idx][ok], minlength=self.NS)
 
+    def _agg(self):
+        """[S]: the change of the derivatives' value under each stress, net or gross."""
+        if self.mode == 'gross':
+            return np.minimum(self.m, 0.0).sum(axis=1)
+        return self.m.sum(axis=1)
+
     def buffer(self):
+        if self.win is not None:
+            worst = float(self._agg().min()) if self.S else 0.0
+            if self.capg:
+                worst = min(0.0, worst)
+            return float(max(0.0, -(self.cf + worst)))
         if self.S:
-            if self.mode == 'gross':
-                return float(np.maximum(0.0, -self.m).sum(axis=1).max())
-            return float(max(0.0, (-self.m.sum(axis=1)).max()))
+            return float(max(0.0, -self._agg().min()))
         if self.D.floor is not None:
             return self.D.buffer
         return abs(self.lin)
 
     def cap(self, c, i, room, fee=0.0):
         """Most units of candidate ``i`` (a derivative) that keep buffer + fees within
-        ``room`` (cash above the floor, reporting)."""
+        ``room`` (cash above the floor, reporting).  The buffer is ``max(0, -(cf + worst))``,
+        so each stress (and, with the bracket, the cash flows alone when gains are capped or
+        there are no stresses) gives one linear bound: ``u (fee - w - dv_k) <= room + cf +
+        base_k`` with ``w`` the unit's window cash flow."""
+        if self.win is not None:
+            w = float(c['wcf'][i])
+            out = room / fee if fee > 0 else np.inf
+            bounds = []
+            if not self.S or self.capg:
+                bounds.append((fee - w, room + self.cf))
+            if self.S:
+                dv = np.array([c[col][i] for col in self.cols])
+                n = int(c['netting'][i])
+                for k in range(self.S):
+                    if self.mode == 'gross' and n >= 0:
+                        other = float(np.minimum(np.delete(self.m[k], n), 0.0).sum())
+                        bounds.append((fee - w - dv[k], room + self.cf + other + self.m[k, n]))
+                        # a gross set's gain counts 0: the bound without the set's own change
+                        bounds.append((fee - w, room + self.cf + other))
+                    else:
+                        bounds.append((fee - w - dv[k], room + self.cf + self.m[k].sum()))
+            for slope, avail in bounds:
+                if slope > 0:
+                    out = min(out, avail / slope)
+            return max(out, 0.0)
         if not self.S:
             if self.D.floor is not None:
                 return (room - self.D.buffer) / fee if fee > 0 else np.inf
@@ -218,10 +260,18 @@ def _cap(limits, attr, key, base):
 
 
 def _sell_for(B, idx, amount, sale_mode, hash_h):
-    """Sell held units ``idx`` (one currency) to raise ``amount`` (local) by the sale mode."""
+    """Sell held units ``idx`` (one currency) to raise ``amount`` (local) by the sale mode.
+    With the cash-flow bracket (second review N1) a unit's relief is its proceeds less the
+    window cash flow it gives up (the buffer rises by it): a bond paying out within the window
+    raises cash and the buffer alike, so it is not sold for the floor + buffer, and the
+    amount sold is sized on the relief."""
     h = B.D.held
     left = h['free'][idx] - B.sold[idx]
     pr = h['proceeds'][idx]
+    if B.margin.win is not None:
+        rel = pr - h['wcf'][idx] / B.fx[h['ccy'][idx]]
+        ok = rel > 1e-9 * np.maximum(np.abs(pr), 1e-12)
+        idx, left, pr = idx[ok], left[ok], rel[ok]
     if sale_mode == 'pro_rata':
         tot = float(left @ pr)
         if tot > 0:

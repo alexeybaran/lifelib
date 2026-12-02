@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 import model_fixture as F
+from almcore.portfoliolib import decision as dec  # noqa: E402
 
 T = F.T
 
@@ -439,6 +440,36 @@ def test_operating_cash_on_total_portfolio(m):
     assert held > 0
 
 
+@pytest.mark.parametrize('s', [0, F.STRESS_DEC_ID])
+def test_decision_holds_the_post_trade_buffer(m, s):
+    """Second review N1: under the default buffer (the cash-flow bracket) a decision leaves
+    liquidity >= floor + the buffer of the book it ENDS with -- the model's own revaluation of
+    the post-trade cohorts (``buffer_after``: their window receipts and stressed changes), not
+    the strategy's linear sum -- or reports the gap; and the strategy's post-trade buffer
+    (``diagnostics['buffer_after']``, from the per-unit columns) equals the model's.  The
+    per-unit columns reproduce the model's pre-trade buffer.  On 28867b9 path 9003 run 30
+    (LP + reinvestment, 10 derivative purchases) left 44,920 below floor + post-trade buffer
+    and reported floor_gap = 0."""
+    P = m.Path[s]
+    for r in (0, 1, 29, 30):
+        R = P.Run[r]
+        for t in (11, 23):
+            pl = R.plan(t)
+            D = R.Decision[t]
+            inp = D.inputs()
+            assert inp.window is not None and len(inp.stresses) == 2
+            hq = inp.held.q if inp.held is not None else np.zeros(0)
+            assert dec.post_buffer(inp, hq, np.zeros(inp.cand.n)) == pytest.approx(
+                R.buffer(t), rel=1e-9, abs=1e-6)
+            post = R.buffer_after(t)
+            liq = float(R.cash(t) @ P.fxv(t))
+            need = R.cash_floor(t) + post
+            gap = pl.diagnostics.get('floor_gap', 0.0)
+            assert liq >= need - gap - 1e-6 * need - 1.0, (s, r, t, liq, need, gap)
+            if '+fund' not in pl.method and pl.method != 'none':
+                assert pl.diagnostics['buffer_after'] == pytest.approx(post, rel=1e-9, abs=1e-6)
+
+
 def test_buffer_no_lookahead(m):
     """Owner's buffer, test (iv): paths 0 and 9001 share the history up to the jump (month 29),
     so the buffers at the decisions of 11 and 23 are bit-identical although the window of 23
@@ -528,9 +559,10 @@ def test_liability_discount_role_setting(m):
 # ------------------------------------------------------------------ 10. strategy
 
 def _after_plan(D, pl):
-    """Liquidity after a decision's plan (cash by currency at fx) and its buffer: the stressed
-    buffer of the post-plan positions (worst named stress, net), computed here, when the inputs
-    carry stress columns; the inputs' fixed buffer otherwise (the default 'cashflow' buffer)."""
+    """Liquidity after a decision's plan (cash by currency at fx) and its buffer, computed
+    here on the post-plan positions: the cash-flow bracket (default; window + per-unit window
+    cash flows + the worst named stress, net), the stressed buffer alone without a window, the
+    inputs' fixed buffer without either."""
     inp = D.inputs()
     liq = float((inp.cash + pl.cash_delta) @ inp.fx)
     h, c = inp.held, inp.cand
@@ -540,17 +572,21 @@ def _after_plan(D, pl):
         q[pos[(int(a), int(b))]] += d
     u = np.zeros(c.n)
     np.add.at(u, np.searchsorted(c.row, pl.buy_rows), pl.buy_units)
-    if h.dvd.shape[1] == 0:          # no stress columns: the fixed buffer of the inputs
+    S = h.dvd.shape[1]
+    worst = min((q @ h.dvd[:, k] + u @ c.dvd[:, k] for k in range(S)), default=0.0)   # net
+    if inp.window is not None:       # the cash-flow bracket of the post-plan book
+        cf = inp.window + q @ h.wcf + u @ c.wcf
+        return inp, liq, max(0.0, -(cf + worst))
+    if S == 0:                       # no stress columns: the fixed buffer of the inputs
         return inp, liq, float(inp.buffer)
-    buf = max(0.0, max(-(q @ h.dvd[:, k] + u @ c.dvd[:, k]) for k in range(h.dvd.shape[1])))
-    return inp, liq, buf
+    return inp, liq, max(0.0, -worst)
 
 
 @pytest.mark.parametrize('base,high', [(0, 24), (1, 25)])
 def test_operating_cash_changes_the_plan(m, base, high):
     """Finding 6: ``operating_cash`` sets the decision's floor (max(min_cash, share x the
     total portfolio, cash included; excluding the buffer), and both strategies honour it.  At
-    80% (runs 24 rule, 25 mandate; the T = 36 book is cash-rich; 90% of a total that includes
+    70% (runs 24 rule, 25 mandate; the T = 36 book is cash-rich; 80-90% of a total that includes
     the cash plus the buffer would exceed the portfolio at 23) the floor binds: the plans differ
     from the 2% default (runs 0, 1) and leave liquidity >= floor + the buffer, and the funding
     month before the decision kept its own floor (one floor, its base that month's total)."""
@@ -560,10 +596,10 @@ def test_operating_cash_changes_the_plan(m, base, high):
                     and np.isclose(a.sell_units.sum(), b.sell_units.sum()))
         R = m.Path[0].Run[high]
         inp, liq, buf = _after_plan(R.Decision[t], b)
-        assert inp.floor == pytest.approx(0.80 * R.value_pre(t))
+        assert inp.floor == pytest.approx(0.70 * R.value_pre(t))
         f = m.Path[0].fxv
         assert float(R.cash(t - 1) @ f(t - 1)) >= R.cash_floor(t - 1) * (1 - 1e-9)
-        assert liq >= inp.floor + buf - 1e-6 * inp.floor
+        assert liq >= inp.floor + buf - 1e-5 * (inp.floor + buf) - 1.0   # the funding tolerance
         assert b.diagnostics['floor_gap'] == 0.0
         ia = m.Path[0].Run[base].Decision[t].inputs()      # the default run (2%), its own floor
         assert ia.floor == pytest.approx(0.02 * m.Path[0].Run[base].value_pre(t))

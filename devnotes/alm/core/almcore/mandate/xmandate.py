@@ -135,6 +135,8 @@ def decision_data(p, state, cands, liab, mkt):
                     carry=take(ev.carry), notional=take(ev.notional), kr=take(ev.kr) * KR_SCALE,
                     lad=(take(ev.lad) if nb == B else take(ev.lad)[:, :, :nb]).reshape(n, C * nb),
                     vccy=take(ev.vccy), dvd=p.vm_stress_bp * take(ev.krd).sum(1),
+                    wcf=take(np.asarray(getattr(ev, 'wcf', None) if getattr(ev, 'wcf', None)
+                                        is not None else np.zeros(len(ev.v)), float)),
                     **_stress_cols(ev, take))
 
     # ------------------------------------------------------------------ candidates
@@ -211,6 +213,10 @@ def decision_data(p, state, cands, liab, mkt):
                            floor=None if floor is None else float(floor),
                            buffer=float(getattr(liab, 'buffer', 0.0)),
                            buffer_mode=getattr(liab, 'buffer_mode', 'net'),
+                           # CORE-1 (second review N1): the cash-flow bracket of the post-trade
+                           # book -- the window's constant cash flow; None: no bracket
+                           window=getattr(liab, 'window', None),
+                           cap_gains=bool(getattr(liab, 'cap_gains', False)),
                            nets=Index('nets', nets, attrs=dict(netting=np.arange(nets)),
                                       key='netting'), currencies=cnames,
                            liab_lad=(1.0 + p.ladder_buffer) * np.asarray(liab.lad)[:, :nb],
@@ -316,10 +322,34 @@ def r_cash_floor(m, D, p, V):
     on the post-trade positions -- net across netting sets (rows ``vm.s{k}``) or gross
     (per-netting-set calls ``call{k}``, rows ``vm.n{k}`` and ``vm.g{k}``) -- when the inputs
     carry stress columns, else the fixed buffer of the inputs (``vm.fixed``); X-OPT's linear
-    estimate (``vm.up`` / ``vm.down``) only when neither is given."""
+    estimate (``vm.up`` / ``vm.down``) only when neither is given.
+
+    With the cash-flow bracket (``D.window``; second review N1) the buffer is that of the
+    POST-trade book, linear in the units: ``buf >= -(window + wcf . post + agg_k(dvd_k . post))``
+    for each named stress k (net: the sum over netting sets; gross: minus the calls
+    ``call{k}`` per netting set), and ``buf >= -(window + wcf . post)`` without stresses or
+    with ``cap_gains``; ``buf >= 0`` (the variable's bound).  The operating cash (the floor) is
+    the decision's number: 2% of the total portfolio, which trades change only by their
+    costs."""
     floor = p.min_cash_share * D.base if D.floor is None else D.floor
     m.subject_to('mincash', (A.fx * V.cash).sum() - V.buf.sum() >= floor,
                  relax=p.relax_weight('mincash'))
+    if D.window is not None:
+        cf = (A.wcf * V.post).sum()
+        for k in range(D.S):
+            dv = getattr(A, f'dvd{k}')
+            if D.buffer_mode == 'gross':
+                g = m.var(f'call{k}', D.nets)
+                m.subject_to(f'vm.n{k}', g + (dv * V.post).sum(by='netting') >= 0.0,
+                             relax=p.relax_weight('vm'))
+                m.subject_to(f'vm.b{k}', V.buf.sum() + cf - g.sum() >= -D.window,
+                             relax=p.relax_weight('vm'))
+            else:
+                m.subject_to(f'vm.b{k}', V.buf.sum() + cf + (dv * V.post).sum() >= -D.window,
+                             relax=p.relax_weight('vm'))
+        if not D.S or D.cap_gains:
+            m.subject_to('vm.cf', V.buf.sum() + cf >= -D.window, relax=p.relax_weight('vm'))
+        return
     if D.S:
         for k in range(D.S):
             dv = getattr(A, f'dvd{k}')
@@ -383,11 +413,19 @@ def r_notional(m, D, p, V):
 def r_names(m, D, p, V):
     """CORE-1: ``buy_names`` (the rule's diversification setting) for the LP too -- no
     purchase may exceed 1 / buy_names of the decision's purchases (so they spread over at
-    least ``buy_names`` candidates)."""
+    least ``buy_names`` candidates).
+
+    The purchase total is one auxiliary variable ``buytot`` (row ``names.tot``: buytot = the
+    sum of purchases), so each candidate's row is ``absinv_i buy_i - buytot / buy_names <= 0``
+    with two non-zeros (CORE-1 second review, N3: the total written into every row made the
+    rows O(n_cand^2) dense)."""
     if p.buy_names <= 1 or not D.cand.n:
         return
-    tot = (A.absinv * V.buy).sum()
-    m.subject_to('names', A.absinv * V.buy - tot.expand(D.cand, key='ccy', weight=1.0 / p.buy_names)
+    tot = m.var('buytot', Index('buytotal', 1, label=('all',)))
+    m.subject_to('names.tot', tot.sum() - (A.absinv * V.buy).sum() == 0.0,
+                 relax=p.relax_weight('names'))
+    m.subject_to('names', A.absinv * V.buy - tot.sum().expand(D.cand, key='ccy',
+                                                                weight=1.0 / p.buy_names)
                  <= 0.0, relax=p.relax_weight('names'))
 
 
