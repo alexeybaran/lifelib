@@ -797,6 +797,18 @@ class Expr:
             self.m.register(ix)
         return Expr(self.m, {ix.space: q})
 
+    def shift(self, k=1):
+        """Row t takes row t - k (rows in an index's own order: years, buckets); the first k
+        rows are 0.  A lag for multi-period ladders: cash kept in year t-1 arrives in year t."""
+        p = self.one('shift')
+        if not p.ordered:
+            raise LabelError(f'shift: the rows of space {p.space!r} have no order of their own '
+                             f'(a grouped sum); shift an expression over an Index')
+        s = np.arange(p.R, dtype=np.int64) - int(k)
+        s[(s < 0) | (s >= p.R)] = -1
+        const = np.where(s >= 0, p.const[np.maximum(s, 0)], 0.0)
+        return Expr(self.m, {p.space: p.like([t.take(s, p.R) for t in p.terms], const)})
+
     # ---------------------------------------------------------------- non-linear helpers
     def max(self, name=None):
         """The largest row (a scalar): an epigraph variable t >= every row.  Convex: may only

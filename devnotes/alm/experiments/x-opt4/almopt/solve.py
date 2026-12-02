@@ -69,9 +69,14 @@ class Solution:
                     activity=self.res.row_act[s:e], lo=self.lp.row_lo[s:e],
                     hi=self.lp.row_hi[s:e], dual=self.m.sense * self.res.row_dual[s:e])
 
-    def binding(self, top=12, tol=1e-9):
-        """[(name[label], dual, activity, lo, hi)] by |dual|, largest first."""
-        d = self.res.row_dual
+    def binding(self, top=12, tol=1e-9, helpers=False):
+        """[(name[label], dual, activity, lo, hi)] by |dual|, largest first.  The rows that
+        define abs/max/pwl helpers are left out unless ``helpers=True``."""
+        d = self.res.row_dual.copy()
+        if not helpers:
+            for g in self.lp.groups:
+                if getattr(g, 'epi', None) is not None:
+                    d[g.start:g.start + g.R] = 0.0
         idx = np.argsort(-np.abs(d), kind='stable')[:top]
         return [(self.lp.row_name(int(i)), float(self.m.sense * d[i]),
                  float(self.res.row_act[i]), float(self.lp.row_lo[i]),
@@ -144,7 +149,9 @@ def solve_model(m, *, method='lp', pricing=None, options=None, time_limit=60.0, 
     else:
         res = lp_run(lp, options=options, time_limit=time_limit, basis=basis, keep=keep)
     T['solve'] = time.perf_counter() - t1
-    diag.update(iters=res.iters, highs_time=res.time)
+    diag.update(iters=res.iters, highs_time=res.time,
+                pass_time=getattr(res, 'pass_time', 0.0) or 0.0,
+                fill_time=getattr(res, 'fill_time', 0.0) or 0.0)
     status, res = outcome(m, lp, res, diag, options, explain)
     sol = Solution(m, lp, res, status, method, diag)
     sol.timings = T

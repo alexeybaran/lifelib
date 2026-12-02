@@ -124,7 +124,7 @@ def report(sol, top=10):
          f' ({"min" if m.sense > 0 else "max"})']
     for k, v in sol.parts.items():
         L.append(f'  {k:<24s} {v:14.6g}')
-    b = sol.binding(top)
+    b = sol.binding(top) if sol.status in ('optimal', 'checked') else []
     if b:
         L.append(f'binding rows (of {sol.n_binding}), by |shadow price| '
                  f'= change of the objective per unit of the bound:')

@@ -16,7 +16,7 @@ from Cython.Build import cythonize
 setup(name='almopt_kernel', ext_modules=cythonize(
       [Extension('almopt_kernel', ['almopt_kernel.py'], extra_compile_args=['-O3'])],
       language_level=3, compiler_directives=dict(boundscheck=False, wraparound=False,
-      cdivision=True, initializedcheck=False)), script_args=['build_ext', '--inplace'])
+      cdivision=True, initializedcheck=False, freethreading_compatible=True)), script_args=['build_ext', '--inplace'])
 '''
 
 if __name__ == '__main__':

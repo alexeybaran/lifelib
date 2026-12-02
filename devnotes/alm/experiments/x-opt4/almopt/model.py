@@ -398,18 +398,31 @@ class Model:
         g = self.subject_to(gname, e >= 0.0)
         g.epi = t.var
 
-    def pwl(self, e, x, y, name=None):
-        """A convex piecewise-linear function of each row of ``e`` through the points
-        (x[i], y[i]) (slopes must not decrease), extended linearly beyond the ends: the
-        epigraph max_i(y_i + s_i (e - x_i)).  May only be minimised or bounded above."""
-        x, y = np.asarray(x, float), np.asarray(y, float)
-        if len(x) < 2 or len(x) != len(y) or np.any(np.diff(x) <= 0):
-            raise ShapeError('pwl: x must increase and have the length of y (>= 2 points)')
-        s = np.diff(y) / np.diff(x)
-        if np.any(np.diff(s) < -1e-12):
-            raise NonLinearError(f'pwl: slopes {s.tolist()} decrease -- the function is not '
-                                 f'convex, so minimising it needs integers')
-        pieces = [s[i] * e + float(y[i] - s[i] * x[i]) for i in range(len(s))]
+    def pwl(self, e, x, y=None, *, slopes=None, at0=0.0, name=None):
+        """A convex piecewise-linear function of each row of ``e``, as an epigraph variable
+        (may only be minimised or bounded above).  Either through the points (x[i], y[i]),
+        extended linearly beyond the ends, or with breakpoints ``x`` and one slope per segment
+        (``slopes`` has len(x) + 1 entries, each a number or an array over the rows: a cost per
+        bond), value ``at0`` at 0.  Slopes must not decrease (else NonLinearError)."""
+        x = np.asarray(x, float)
+        if slopes is None:
+            y = np.asarray(y, float)
+            if len(x) < 2 or len(x) != len(y) or np.any(np.diff(x) <= 0):
+                raise ShapeError('pwl: x must increase and have the length of y (>= 2 points)')
+            s = list(np.diff(y) / np.diff(x))
+            c = [float(y[i] - s[i] * x[i]) for i in range(len(s))]
+        else:
+            if len(slopes) != len(x) + 1 or np.any(np.diff(x) <= 0):
+                raise ShapeError('pwl: give len(breakpoints) + 1 slopes; breakpoints increase')
+            s = [np.asarray(v, float) for v in slopes]
+            c = [np.asarray(at0, float)]
+            for k in range(1, len(s)):
+                c.append(c[-1] + (s[k - 1] - s[k]) * x[k - 1])
+        for k in range(1, len(s)):
+            if np.any(np.asarray(s[k]) < np.asarray(s[k - 1]) - 1e-12):
+                raise NonLinearError(f'pwl: slopes decrease from segment {k} to {k + 1} -- the '
+                                     f'function is not convex, so minimising it needs integers')
+        pieces = [e * sk + ck for sk, ck in zip(s, c)]
         return self.maximum(*pieces, name=name or self._auto_name('pwl'), origin='pwl')
 
     # ---------------------------------------------------------------- compile, solve

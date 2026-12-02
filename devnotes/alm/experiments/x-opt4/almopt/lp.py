@@ -293,7 +293,7 @@ def check_epigraphs(m, lp, tol=0.0):
 
 class HighsResult:
     __slots__ = ('status', 'x', 'row_act', 'row_dual', 'col_dual', 'obj', 'iters', 'time',
-                 'highs', 'basis')
+                 'highs', 'basis', 'pass_time', 'fill_time')
 
 
 def new_highs(options=None):
@@ -322,7 +322,10 @@ def run(h, shape, keep=False):
     r = HighsResult()
     r.time = time.perf_counter() - t0
     r.status = h.modelStatusToString(h.getModelStatus())
+    t1 = time.perf_counter()
     fill(r, h, shape)
+    r.fill_time = time.perf_counter() - t1
+    r.pass_time = 0.0
     r.highs = h if keep else None
     r.basis = h.getBasis() if keep else None
     return r
@@ -335,10 +338,14 @@ def highs_run(cost, lb, ub, rlo, rhi, A, *, options=None, keep=False, basis=None
     h = h or new_highs(options)
     h.setOptionValue('time_limit', float(time_limit))
     indptr, indices, data = (A.indptr, A.indices, A.data) if hasattr(A, 'indptr') else A
+    t0 = time.perf_counter()
     pass_model(h, cost, lb, ub, rlo, rhi, indptr, indices, data)
     if basis is not None:
         h.setBasis(basis)
-    return run(h, (len(rlo), len(cost)), keep)
+    t_pass = time.perf_counter() - t0
+    r = run(h, (len(rlo), len(cost)), keep)
+    r.pass_time = t_pass
+    return r
 
 
 def fill(r, h, shape):
