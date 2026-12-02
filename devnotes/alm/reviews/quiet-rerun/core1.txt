@@ -1,0 +1,43 @@
+== build kernels
+built /root/alm_build/core1/pkg/almcore/assetlib/legkern.cpython-313-x86_64-linux-gnu.so
+built /root/alm_build/core1/pkg314t/almcore/assetlib/legkern.cpython-314t-x86_64-linux-gnu.so
+== exports/compiles
+Wed Dec  2 18:24:07 UTC 2026
+w1exp rc=0
+cohorts rc=0
+par rc=0
+parity rc=1
+w1cmp rc=0
+Wed Dec  2 18:41:22 UTC 2026
+ 18:41:22 up 52 min,  0 user,  load average: 1.31, 1.79, 1.68
+== rerun --full
+ 18:41:22 up 52 min,  0 user,  load average: 1.31, 1.79, 1.68
+== library tests: compiled kernels, then pure Python
+20 passed in 2.70s
+19 passed, 1 skipped in 1.52s
+== model tests (exported test model, T = 36) and live-modelx tests
+30 passed, 1 skipped in 60.30s (0:01:00)
+3 passed in 104.34s (0:01:44)
+== live == exported == compiled (T = 36; 3 paths x 4 runs)
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json; t=open('/root/alm_build/core1/rerun_20261202_184122/parity.json').read(); d=json.loads(t[t.index('{'):]); print('worst rel', d['worst_rel'], 'bit-equal', d['bit_equal'])
+                                                                                                          ~~~~~~~^^^^^
+ValueError: substring not found
+== W1: 600 months, 5,000-unit sustained book, ~1,000 candidates x 49 decisions (one core)
+core_model_cy run 0 (7 repeats): market 0.60/0.63, liabilities 1.87/1.97, opening_R 0.05/0.06, run 7.54/8.34, report 0.20/0.22, total 10.30/11.34 s (min/median)
+   run phase by package (median s): assetlib.values 2.24, decision.unit_table 2.15, assetlib.reprice 1.05, assetlib.value_risk 0.68, portfoliolib.receipts_ccy 0.26, mandate.rule_decide 0.26, portfoliolib.mtm_by_netting 0.14, portfoliolib.apply 0.11
+   live 4248-5203 (median 4667), created 8800, offered/decision 1006, decisions 49, cohorts max 31, peak RSS 1544 MB, id_cash 1.1e-11 id_value 9.8e-10 on 1.27e+06
+core_model_cy run 1 (1 repeats): market 0.61/0.61, liabilities 1.78/1.78, opening_R 0.05/0.05, run 6.07/6.07, report 0.35/0.35, total 8.86/8.86 s (min/median)
+   run phase by package (median s): decision.unit_table 1.95, assetlib.reprice 0.96, assetlib.value_risk 0.65, assetlib.values 0.56, mandate.rule_decide 0.25, portfoliolib.receipts_ccy 0.24, portfoliolib.mtm_by_netting 0.10, assetlib.take 0.09
+   live 4248-5203 (median 4667), created 8800, offered/decision 1006, decisions 49, cohorts max 31, peak RSS 1363 MB, id_cash 1.1e-11 id_value 9.8e-10 on 1.26e+06
+== scenarios in parallel (exported, 3.14t, annuity liabilities): 1 / 4 workers, 4 paths
+core_model: 4 paths, 1 workers: 37.50 s, speed-up 1.00x, GIL False, peak RSS 3436 MB, checksum 5.249184e+06
+core_model: 4 paths, 4 workers: 15.58 s, speed-up 2.41x, GIL False, peak RSS 4593 MB, checksum 5.249184e+06
+== many small cohorts: monthly decisions, 240 months (merge off / every decision / >12 / >48)
+no merging                   run 7.27 s, cohorts max 66, end 66, live end 631, value end 55014.014070, peak RSS 1226 MB
+merge every decision         run 6.36 s, cohorts max 1, end 1, live end 631, value end 55014.014070, peak RSS 1640 MB
+merge above 12 cohorts       run 5.19 s, cohorts max 12, end 6, live end 631, value end 55014.014070, peak RSS 1215 MB
+merge above 48 cohorts       run 6.74 s, cohorts max 48, end 18, live end 631, value end 55014.014070, peak RSS 1204 MB
+ 18:53:21 up  1:04,  0 user,  load average: 1.52, 1.25, 1.36
+raw output: /root/alm_build/core1/rerun_20261202_184122

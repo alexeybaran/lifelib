@@ -776,3 +776,40 @@ per-loan output** (balance and flows by month for chosen loans, one view), off b
 free when off, exposed as an inspection Cell. Also asked: use a like-for-like comparison with
 a bond portfolio of similar tenor to make sure the ABS kernel is efficient (assigned to the
 ABS-2 session: measured comparison, cost attribution, exact optimisations, stated floor).
+
+## CORE-1 (core v1) — orchestrator's review, 2026-12-02: not merged, corrections requested
+
+Commit 30e0f88 on `claude/alm-core1-s3l80l`. Rebuilt from source here and re-run
+(`reviews/quiet-rerun/core1.txt`); independent adversarial review in
+`reviews/REVIEW-core1.txt`.
+
+Re-run: library tests 20 passed (19 + 1 skip as pure Python); model tests 30 passed, 1
+skipped; live tests 3 passed. W1 compiled, one core, min / median of 7: total 10.3 / 11.3 s
+(session 11.3 / 12.8), run 7.5 / 8.3, liabilities 1.9 / 2.0, market 0.6; 'selective'
+valuation 8.9 s total, run 6.1 (one repeat). Four paths on 3.14t: 37.5 s on one worker,
+15.6 s on four (2.41x), same checksum, peak 4.6 GB. Cohorts: no merging 7.3 s, every decision
+6.4, above 12 cohorts 5.2, above 48 6.7; end value identical. The session's timing claims are
+confirmed. **Runtime parity (live == exported == compiled) was not re-run**: the parity
+compile was killed for memory here because I ran it alongside the W1 compile (the generated
+`_mx_classes.c` is ~917,000 lines); to be re-run alone on the corrected commit.
+
+The review found accounting errors that every identity and the replay pass, so the core is
+not accepted yet. Verified by me against the code: (1) a margin call in a decision month is
+not funded (blocker); (2) a scaled opening holds the derivative MTM as collateral without the
+cash, so net opening value is target − MTM; (5) with a CSA in a non-reporting currency the
+sweep runs before variation margin, giving a false shortfall. Confirmed by the reviewer's
+runs: (3) per-path Market / Liabilities / Scenarios items are never released; (6) the
+decision floor input is read by neither strategy. Also: (4) the collateral identity is a
+tautology and the replay reads margin from the model; (7) supplied FlowBook rows use realised
+receipts after the node; (8) the rule assumes two currencies and template order, and a few
+Bermuda-specific defaults sit in `almcore`; (9) several vacuous tests.
+
+Sent back to the session with each must-fix requiring a test that fails on 30e0f88, and with
+the instruction to adopt X-OPT4's `almopt` (merged) as the core's mandate package in place of
+its own selection policy. Working answers given to its questions pending the owner: W1 on the
+rule plus a second reference run on the optimiser with a mandate that sustains the book;
+liability closes declared at build for now; defaults 'selective' valuation and merge above 12
+cohorts; buffer policy held for the owner.
+
+Platform item: generated C of ~0.9M lines for the T = 36 parity model (15-17 min compile,
+several GB of compiler memory) — compile size, not only run time, needs attention upstream.
