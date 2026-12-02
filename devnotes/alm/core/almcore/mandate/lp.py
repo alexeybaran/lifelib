@@ -535,6 +535,15 @@ def solve_model(m, *, method='lp', pricing=None, options=None, time_limit=60.0, 
     diag = dict(rows=lp.nrow, cols=lp.ncol, nnz=int(lp.A.nnz))
     res = highs_run(cost, lp.col_lb, lp.col_ub, lp.row_lo, lp.row_hi, lp.A, options=options,
                     time_limit=time_limit, basis=basis, keep=keep)
+    if res.status not in ('Optimal', 'Infeasible'):
+        # CORE-1: dual simplex without presolve can end 'Unknown' (infeasible or unbounded
+        # undecided); presolve settles it, and an infeasible model is then relaxed by name
+        res = highs_run(cost, lp.col_lb, lp.col_ub, lp.row_lo, lp.row_hi, lp.A,
+                        options={**(options or {}), 'presolve': 'on'}, time_limit=time_limit,
+                        keep=keep)
+        diag['presolve_retry'] = res.status
+        if res.status not in ('Optimal', 'Infeasible'):
+            res.status = 'Infeasible'        # still undecided: explain it by relaxation
     T['solve'] = time.perf_counter() - t1
     diag.update(iters=res.iters, highs_time=res.time)
     status = 'optimal' if res.status == 'Optimal' else res.status

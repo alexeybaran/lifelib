@@ -10,8 +10,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-sys.path.insert(0, str(ROOT))
-import almcore_path  # noqa: E402,F401
+if str(ROOT) not in sys.path:
+    sys.path.append(str(ROOT))
+import almcore_path  # noqa: E402
+almcore_path.setup()
 
 import numpy as np  # noqa: E402
 

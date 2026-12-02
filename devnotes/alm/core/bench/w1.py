@@ -9,7 +9,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
-import almcore_path  # noqa: E402,F401
+import almcore_path  # noqa: E402
+almcore_path.setup()
 
 import runlib as RL  # noqa: E402
 from model import export  # noqa: E402

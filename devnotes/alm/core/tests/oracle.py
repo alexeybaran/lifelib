@@ -11,8 +11,11 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parent), str(HERE)]
-import almcore_path  # noqa: E402,F401
+for _p in (str(HERE.parent), str(HERE)):
+    if _p not in sys.path:
+        sys.path.append(_p)
+import almcore_path  # noqa: E402
+almcore_path.setup()
 
 import numpy as np  # noqa: E402
 import QuantLib as ql  # noqa: E402

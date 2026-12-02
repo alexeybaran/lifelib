@@ -292,3 +292,16 @@ def test_short_dense_grid_and_spread_auto():
     sp = dataclasses.replace(sset, meta={**sset.meta, 'spread_paths': True})
     scen = scl.conditional(sp, 0, 12, 12, scl.SpreadView('auto', lt, 12)).path(0)
     assert np.array_equal(scen.zero[13:25, c], sset.path(0).zero[13:25, c])
+
+
+
+def test_compiled_kernels_in_use():
+    """The compiled kernels are the ones imported unless ALMCORE_PURE=1 (a script that puts the
+    source tree first must not silently fall back to the Python kernels)."""
+    import os
+    import almcore_path
+    import almcore.assetlib.legkern as lk
+    import almcore.marketlib.context as mc
+    if os.environ.get('ALMCORE_PURE') == '1' or not (almcore_path.BUILD / 'almcore').is_dir():
+        pytest.skip('pure-Python run')
+    assert lk.__file__.endswith('.so') and mc.__file__.endswith('.so')

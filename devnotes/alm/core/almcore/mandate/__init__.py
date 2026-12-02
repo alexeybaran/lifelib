@@ -34,6 +34,11 @@ def lp_decide(mandate, inputs, *, pricing=300, method='lp', options=None, timing
     state, cands, liab, mkt = _objects(inputs)
     plan = xmandate.decide(mandate, state, cands, liab, mkt, method=method, pricing=pricing,
                            options=options, timings=timings)
+    if plan.status.startswith('failed') and pricing:
+        # column pricing can stall on a degenerate restricted problem: solve the full LP
+        plan = xmandate.decide(mandate, state, cands, liab, mkt, method=method, pricing=0,
+                               options=options, timings=timings)
+        plan.diagnostics['retried_without_pricing'] = True
     if plan.status.startswith('failed'):
         raise RuntimeError(f'mandate optimiser failed at month {inputs.as_of}: {plan.status}')
     return plan

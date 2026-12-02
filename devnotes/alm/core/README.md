@@ -26,8 +26,12 @@ uv pip install -e ~/src/modelx -e ~/src/modelx-cython -e <this lifelib checkout>
 python build_ext.py                        # kernels -> ~/alm_build/core1/pkg (1 min)
 ```
 
-`almcore_path` puts the compiled copy first (`ALMCORE_PURE=1` runs everything as Python; the
-pure-Python modules of the copy are links to this tree, only the two kernels are compiled).
+`almcore_path` puts the compiled copy first and keeps it first (`almcore_path.setup()` after
+any `sys.path` change; `ALMCORE_PURE=1` runs everything as Python). The pure-Python modules of
+the copy are links to this tree and only the two kernels are compiled, so editing a module
+needs no rebuild; adding a module does (`python build_ext.py`).
+`tests/test_almcore.py::test_compiled_kernels_in_use` fails if a script silently imports the
+Python kernels.
 
 ## Test
 
