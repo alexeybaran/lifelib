@@ -505,3 +505,11 @@ Owner's correction, 2026-12-02: the derivatives-margin part of the buffer is the
 impact (the margin call under the named stresses), not the expected margin. Buffer = net
 expected liability payments less asset receipts over 12 months (derivative settlements
 included as cash flows), floored at zero, **plus** the stressed margin call. Sent to CORE-1.
+
+Owner's refinement, 2026-12-02: **cash flows and margin movements offset**, and the margin
+already settled at the decision date does not count — only **how the margin changes over
+time and under stress**. Buffer(v) = max(0, −[Σ over 12 months of expected receipts less
+liability payments (derivative settlements included) + (stressed derivative value at the
+horizon on the forward view − value today)]), worst over the named stresses and the
+unstressed case; 'peak within the window' as a setting. One net number, floored once. Sent
+to CORE-1 (replaces the two earlier formulations).
