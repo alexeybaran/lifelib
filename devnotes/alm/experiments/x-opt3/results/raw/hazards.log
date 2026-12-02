@@ -1,0 +1,18 @@
+Running HiGHS 1.16.0 (git hash: f3f113d): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+linopy alignment: {"legacy": {"7": ["buy{'cand': 0}", "buy{'cand': 1}", "sold{'held': 0}", "sold{'held': 1}"], "9": ["buy{'cand': 2}", "sold{'held': 2}"]}, "v1": "raised ValueError: Coordinate mismatch on shared dimension 'issuer': left=[7, 9], right=[9, 11]. Resolve with `.sel(...)` / `.reindex(...)` to align before combining, wi"}
+tolerances: {"HiGHS primal_feasibility_tolerance": 1e-07, "HiGHS dual_feasibility_tolerance": 1e-07, "HiGHS small_matrix_value": 1e-09, "HiGHS large_matrix_value": 1000000000000000.0, "HiGHS presolve": "choose", "HiGHS simplex_strategy": 1, "GLOP primal_feasibility_tolerance": 1e-08, "GLOP dual_feasibility_tolerance": 1e-08, "GLOP use_preprocessing": true, "PDLP eps_optimal_relative (default)": "see proto (1e-6 relative)"}
+highs_lowlevel_m {"dual_name": "kr[EUR,10y]", "dual": 6.413065418093124e-05, "status": "Infeasible", "extract": "returned: obj=4.76e+07, 80 non-zero buys, 105 duals"}
+scipy_m {"dual_name": "kr[EUR,10y]", "dual": 6.41306541809311e-05, "status": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is Infeasible)", "extract": "raised TypeError: 'NoneType' object is not iterable"}
+almopt_m {"dual_name": "kr[EUR,10y]", "dual": 6.413065418093127e-05, "status": "relaxed", "extract": "returned: obj=15.6, 19 non-zero buys, 51 duals", "explanation": [["ladder[USD,b10]", "lower", 455012.20745446533], ["ladder[USD,b9]", "lower", 416070.47042929055], ["ladder[USD,b8]", "lower", 375719.09026073525]]}
+mini_m {"dual_name": "kr[EUR,10y]", "dual": 6.413065418093127e-05, "status": "Infeasible", "extract": "returned: obj=4.76e+07, 80 non-zero buys, 105 duals", "explanation": [["cash[EUR]", "upper", 543477.1584601118], ["fxexp[EUR]", "upper", 139602.22453378874], ["ladder[EUR,b10]", "lower", 26671.767742962635]]}
+highspy_m {"dual_name": "kr[EUR,10y]", "dual": 6.413065418092705e-05, "status": "Infeasible", "extract": "returned: obj=4.76e+07, 80 non-zero buys, 105 duals"}
+pulp_m {"dual_name": "kr_EUR,10y_", "dual": 6.413065418093098e-05, "status": "-1", "extract": "returned: obj=5.564e+06, 83 non-zero buys, 103 duals"}
+linopy_m:tuned {"dual_name": "kr[EUR,10y]", "dual": 6.41306541809312e-05, "status": "infeasible", "extract": "raised AttributeError: Underlying model not optimized."}
+poi_m {"dual_name": "kr[EUR,10y]", "dual": 6.413065418093098e-05, "status": "TerminationStatusCode.INFEASIBLE", "extract": "raised RuntimeError: No solution available"}
+cvxpy_m {"dual_name": "kr[EUR,10y]", "dual": -6.413065418093106e-05, "status": "infeasible", "extract": "returned: obj=inf, -1 non-zero buys, 108 duals"}
+ortools_mb_m {"dual_name": "kr[EUR,10y]", "dual": 2870.745038978125, "status": "SolveStatus.INFEASIBLE", "extract": "raised TypeError: boolean value of NA is ambiguous"}
+ortools_mb_m:glop {"dual_name": "kr[EUR,10y]", "dual": 6.413065418093116e-05, "status": "SolveStatus.INFEASIBLE", "extract": "raised TypeError: boolean value of NA is ambiguous"}
+mathopt_m {"dual_name": "kr[EUR,10y]", "dual": 6.41306541809312e-05, "status": "TerminationReason.IMPRECISE", "extract": "raised ValueError: No primal feasible solution available."}
+pyomo_m {"dual_name": "kr[EUR,10y]", "dual": 6.413065418093128e-05, "status": "raised NoOptimalSolutionError: Solver did not find the optimal solution. Set opt.config.raise_exception_on_nonoptimal_result=False to bypass this error."}
+mip_m {"dual_name": "kr[EUR,10y]", "dual": 6.41306541809312e-05, "status": "OptimizationStatus.INFEASIBLE", "extract": "returned: obj=None, 0 non-zero buys, 0 duals"}

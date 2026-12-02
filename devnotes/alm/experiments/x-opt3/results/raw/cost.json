@@ -1,0 +1,471 @@
+{
+ "modules": {
+  "__init__.py": {
+   "lines": 11,
+   "code": 2,
+   "cats": {
+    "a": 2
+   },
+   "cc": {
+    "n": 0,
+    "mean": 0.0,
+    "max": 0,
+    "over10": []
+   },
+   "coverage": "100%"
+  },
+  "decision.py": {
+   "lines": 98,
+   "code": 69,
+   "cats": {
+    "e": 69
+   },
+   "cc": {
+    "n": 14,
+    "mean": 1.9285714285714286,
+    "max": 12,
+    "over10": [
+     [
+      "holdings",
+      12
+     ]
+    ]
+   },
+   "coverage": "98%"
+  },
+  "expr.py": {
+   "lines": 840,
+   "code": 635,
+   "cats": {
+    "a": 635
+   },
+   "cc": {
+    "n": 144,
+    "mean": 3.361111111111111,
+    "max": 18,
+    "over10": [
+     [
+      "Expr.sum",
+      18
+     ],
+     [
+      "sum",
+      18
+     ],
+     [
+      "_align",
+      14
+     ],
+     [
+      "Expr._dot",
+      12
+     ],
+     [
+      "_dot",
+      12
+     ],
+     [
+      "Model.decode",
+      12
+     ],
+     [
+      "decode",
+      12
+     ],
+     [
+      "Expr.__mul__",
+      11
+     ],
+     [
+      "Expr._filter",
+      11
+     ],
+     [
+      "__mul__",
+      11
+     ],
+     [
+      "_filter",
+      11
+     ]
+    ]
+   },
+   "coverage": "79%"
+  },
+  "fastev.py": {
+   "lines": 107,
+   "code": 79,
+   "cats": {
+    "k": 79
+   },
+   "cc": {
+    "n": 11,
+    "mean": 1.1818181818181819,
+    "max": 2,
+    "over10": []
+   },
+   "coverage": "96%"
+  },
+  "kernel.py": {
+   "lines": 214,
+   "code": 179,
+   "cats": {
+    "k": 179
+   },
+   "cc": {
+    "n": 4,
+    "mean": 10.25,
+    "max": 16,
+    "over10": [
+     [
+      "legs_terms",
+      16
+     ],
+     [
+      "legs_flows",
+      14
+     ]
+    ]
+   },
+   "coverage": "93%"
+  },
+  "lp.py": {
+   "lines": 629,
+   "code": 518,
+   "cats": {
+    "b": 202,
+    "a": 156,
+    "p": 133,
+    "d": 27
+   },
+   "cc": {
+    "n": 52,
+    "mean": 4.076923076923077,
+    "max": 29,
+    "over10": [
+     [
+      "compile_model",
+      29
+     ],
+     [
+      "column_generation",
+      21
+     ],
+     [
+      "highs_run",
+      12
+     ],
+     [
+      "solve_model",
+      12
+     ]
+    ]
+   },
+   "coverage": "91%"
+  },
+  "pool.py": {
+   "lines": 246,
+   "code": 207,
+   "cats": {
+    "k": 207
+   },
+   "cc": {
+    "n": 8,
+    "mean": 2.875,
+    "max": 9,
+    "over10": []
+   },
+   "coverage": "99%"
+  },
+  "repair.py": {
+   "lines": 94,
+   "code": 82,
+   "cats": {
+    "c": 82
+   },
+   "cc": {
+    "n": 1,
+    "mean": 24.0,
+    "max": 24,
+    "over10": [
+     [
+      "round_and_repair",
+      24
+     ]
+    ]
+   },
+   "coverage": "68%"
+  },
+  "rules.py": {
+   "lines": 404,
+   "code": 324,
+   "cats": {
+    "d": 324
+   },
+   "cc": {
+    "n": 16,
+    "mean": 7.0,
+    "max": 56,
+    "over10": [
+     [
+      "decide",
+      56
+     ]
+    ]
+   },
+   "coverage": "87%"
+  },
+  "state.py": {
+   "lines": 66,
+   "code": 47,
+   "cats": {
+    "e": 47
+   },
+   "cc": {
+    "n": 6,
+    "mean": 1.1666666666666667,
+    "max": 2,
+    "over10": []
+   },
+   "coverage": "100%"
+  },
+  "tradeplan.py": {
+   "lines": 71,
+   "code": 48,
+   "cats": {
+    "e": 48
+   },
+   "cc": {
+    "n": 5,
+    "mean": 1.4,
+    "max": 2,
+    "over10": []
+   },
+   "coverage": "79%"
+  },
+  "xmandate.py": {
+   "lines": 435,
+   "code": 345,
+   "cats": {
+    "e": 345
+   },
+   "cc": {
+    "n": 30,
+    "mean": 3.1,
+    "max": 15,
+    "over10": [
+     [
+      "decision_data",
+      15
+     ]
+    ]
+   },
+   "coverage": "94%"
+  }
+ },
+ "categories": {
+  "(a) algebra and matrix assembly": 793,
+  "(a') column pricing over the terms": 133,
+  "(b) solver interface, reporting, infeasibility": 202,
+  "(c) round-and-repair": 82,
+  "(d) rules and plan checker": 351,
+  "(e) mandate-specific (any option needs it)": 509,
+  "decision kernel (pool evaluation; not part of the layer)": 465
+ },
+ "mini": {},
+ "glue": {
+  "minlayer/mini.py": {
+   "code": 248,
+   "cc": {
+    "n": 59,
+    "mean": 3.5762711864406778,
+    "max": 14,
+    "over10": [
+     [
+      "Model.compile",
+      14
+     ],
+     [
+      "compile",
+      14
+     ]
+    ]
+   }
+  },
+  "cands/almopt_m.py": {
+   "code": 53,
+   "cc": {
+    "n": 7,
+    "mean": 1.7142857142857142,
+    "max": 3,
+    "over10": []
+   }
+  },
+  "cands/cvxpy_m.py": {
+   "code": 117,
+   "cc": {
+    "n": 8,
+    "mean": 4.0,
+    "max": 13,
+    "over10": [
+     [
+      "build",
+      13
+     ]
+    ]
+   }
+  },
+  "cands/highs_lowlevel_m.py": {
+   "code": 54,
+   "cc": {
+    "n": 7,
+    "mean": 1.7142857142857142,
+    "max": 4,
+    "over10": []
+   }
+  },
+  "cands/highspy_m.py": {
+   "code": 82,
+   "cc": {
+    "n": 3,
+    "mean": 4.333333333333333,
+    "max": 8,
+    "over10": []
+   }
+  },
+  "cands/linopy_m.py": {
+   "code": 124,
+   "cc": {
+    "n": 5,
+    "mean": 3.8,
+    "max": 7,
+    "over10": []
+   }
+  },
+  "cands/mathopt_m.py": {
+   "code": 84,
+   "cc": {
+    "n": 7,
+    "mean": 4.428571428571429,
+    "max": 12,
+    "over10": [
+     [
+      "build",
+      12
+     ]
+    ]
+   }
+  },
+  "cands/matrices.py": {
+   "code": 101,
+   "cc": {
+    "n": 1,
+    "mean": 18.0,
+    "max": 18,
+    "over10": [
+     [
+      "lp_arrays",
+      18
+     ]
+    ]
+   }
+  },
+  "cands/mini_m.py": {
+   "code": 64,
+   "cc": {
+    "n": 4,
+    "mean": 2.25,
+    "max": 6,
+    "over10": []
+   }
+  },
+  "cands/mip_m.py": {
+   "code": 55,
+   "cc": {
+    "n": 5,
+    "mean": 3.8,
+    "max": 12,
+    "over10": [
+     [
+      "build",
+      12
+     ]
+    ]
+   }
+  },
+  "cands/ortools_mb_m.py": {
+   "code": 59,
+   "cc": {
+    "n": 5,
+    "mean": 4.2,
+    "max": 12,
+    "over10": [
+     [
+      "build",
+      12
+     ]
+    ]
+   }
+  },
+  "cands/poi_m.py": {
+   "code": 94,
+   "cc": {
+    "n": 6,
+    "mean": 6.0,
+    "max": 20,
+    "over10": [
+     [
+      "build",
+      20
+     ]
+    ]
+   }
+  },
+  "cands/pulp_m.py": {
+   "code": 82,
+   "cc": {
+    "n": 4,
+    "mean": 8.75,
+    "max": 25,
+    "over10": [
+     [
+      "build",
+      25
+     ]
+    ]
+   }
+  },
+  "cands/pyomo_m.py": {
+   "code": 108,
+   "cc": {
+    "n": 8,
+    "mean": 3.25,
+    "max": 5,
+    "over10": []
+   }
+  },
+  "cands/rowwise.py": {
+   "code": 58,
+   "cc": {
+    "n": 1,
+    "mean": 12.0,
+    "max": 12,
+    "over10": [
+     [
+      "rows",
+      12
+     ]
+    ]
+   }
+  },
+  "cands/scipy_m.py": {
+   "code": 45,
+   "cc": {
+    "n": 5,
+    "mean": 2.6,
+    "max": 7,
+    "over10": []
+   }
+  }
+ }
+}

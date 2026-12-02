@@ -1,0 +1,54 @@
+{"lib": "highs_lowlevel_m", "N": 5000, "M": 1000, "threads": 4, "ndec": 8, "serial": {"min": 0.17497425200008365, "median": 0.18446271600032
+{"lib": "mini_m", "N": 5000, "M": 1000, "threads": 4, "ndec": 8, "serial": {"min": 0.18655263100026787, "median": 0.2064947469998515, "n": 3
+{"lib": "almopt_m", "N": 5000, "M": 1000, "threads": 4, "ndec": 8, "serial": {"min": 0.11399431200015897, "median": 0.11477506700020967, "n"
+{"lib": "poi_m", "N": 5000, "M": 1000, "threads": 4, "ndec": 8, "serial": {"min": 0.25316596100037714, "median": 0.25724338899999566, "n": 3
+{"lib": "cvxpy_m", "N": 5000, "M": 1000, "threads": 4, "ndec": 8, "serial": {"min": 0.5409469870000976, "median": 0.5680138560001069, "n": 3
+{"lib": "pulp_m", "N": 5000, "M": 1000, "threads": 4, "ndec": 8, "serial": {"min": 4.382160843999827, "median": 4.494941945999926, "n": 3}, 
+{"lib": "highs_lowlevel_m", "N": 5000, "M": 1000, "threads": 4, "ndec": 8, "serial": {"min": 0.1852653409996492, "median": 0.186492722999901
+{"lib": "mini_m", "N": 5000, "M": 1000, "threads": 4, "ndec": 8, "serial": {"min": 0.19587275100002444, "median": 0.21198993699999846, "n": 
+{"lib": "almopt_m", "N": 5000, "M": 1000, "threads": 4, "ndec": 8, "serial": {"min": 0.11745990400004303, "median": 0.13216817100010303, "n"
+{"lib": "mip_m", "N": 5000, "M": 1000, "threads": 4, "ndec": 8, "serial": {"min": 0.47856220999983634, "median": 0.5343692159999591, "n": 3}
+{"lib": "mip_m:highs", "N": 5000, "M": 1000, "threads": 4, "ndec": 8, "serial": {"min": 0.4419308519995866, "median": 0.46319127900005697, "
+{"lib": "ortools_mb_m", "N": 5000, "M": 1000, "threads": 4, "ndec": 8, "serial": {"min": 0.5356592540001657, "median": 0.5436112050001611, "
+{"lib": "pulp_m", "N": 5000, "M": 1000, "threads": 4, "ndec": 8, "serial": {"min": 4.786829350000062, "median": 5.728147746999639, "n": 3}, 
+{"lib": "highs_lowlevel_m", "N": 10000, "M": 10000, "threads": 4, "ndec": 8, "serial": {"min": 0.8450327049999942, "median": 0.8962863640003
+{"lib": "mini_m", "N": 10000, "M": 10000, "threads": 4, "ndec": 8, "serial": {"min": 0.7820792370002891, "median": 0.8110926819999804, "n": 
+{"lib": "almopt_m", "N": 10000, "M": 10000, "threads": 4, "ndec": 8, "serial": {"min": 0.614077124999767, "median": 0.683210329999838, "n": 
+{"lib": "poi_m", "N": 10000, "M": 10000, "threads": 4, "ndec": 8, "serial": {"min": 1.2609462589998657, "median": 1.2636478419999548, "n": 3
+{"lib": "cvxpy_m", "N": 10000, "M": 10000, "threads": 4, "ndec": 8, "serial": {"min": 1.9719405689997984, "median": 2.0096443870002076, "n":
+{"lib": "pulp_m", "N": 10000, "M": 10000, "threads": 4, "ndec": 8, "serial": {"min": 14.47685305799996, "median": 14.625911175000056, "n": 3
+{"lib": "highs_lowlevel_m", "N": 10000, "M": 10000, "threads": 4, "ndec": 8, "serial": {"min": 0.8107036349997543, "median": 0.8539514080002
+{"lib": "mini_m", "N": 10000, "M": 10000, "threads": 4, "ndec": 8, "serial": {"min": 0.7453214810002464, "median": 0.7946122569996987, "n": 
+{"lib": "almopt_m", "N": 10000, "M": 10000, "threads": 4, "ndec": 8, "serial": {"min": 0.6710457709996263, "median": 0.6973152450000271, "n"
+{"lib": "mip_m", "N": 10000, "M": 10000, "threads": 4, "ndec": 8, "serial": {"min": 2.7767686660004074, "median": 2.903515157000129, "n": 3}
+{"lib": "mip_m:highs", "N": 10000, "M": 10000, "threads": 4, "ndec": 8, "serial": {"min": 2.593478965000031, "median": 2.7360575450002216, "
+{"lib": "ortools_mb_m", "N": 10000, "M": 10000, "threads": 4, "ndec": 8, "serial": {"min": 2.993062094999914, "median": 3.1904154170001675, 
+{"lib": "pulp_m", "N": 10000, "M": 10000, "threads": 4, "ndec": 8, "serial": {"min": 13.852518151000368, "median": 14.950421018999805, "n": 
+{"solver": "HiGHS dual simplex, no presolve (default)", "N": 5000, "M": 1000, "solve": {"min": 0.0062379569999393425, "median": 0.0068916370
+{"solver": "HiGHS dual simplex, presolve", "N": 5000, "M": 1000, "solve": {"min": 0.022245099999963713, "median": 0.022393651000129466, "n":
+{"solver": "HiGHS primal simplex", "N": 5000, "M": 1000, "solve": {"min": 0.018891898000219953, "median": 0.019373945000097592, "n": 5}, "ob
+{"solver": "HiGHS IPM + crossover", "N": 5000, "M": 1000, "solve": {"min": 0.06284444599987182, "median": 0.06324887100026899, "n": 5}, "obj
+{"solver": "HiGHS PDLP", "N": 5000, "M": 1000, "solve": {"min": 3.912957569000355, "median": 4.222085474000323, "n": 5}, "objective": 0.5732
+{"solver": "OR-tools GLOP (no preprocessing)", "N": 5000, "M": 1000, "solve": {"min": 0.013676215000032244, "median": 0.015577995999592531, 
+{"solver": "OR-tools GLOP", "N": 5000, "M": 1000, "solve": {"min": 0.017255838999972184, "median": 0.017656878999787295, "n": 5}, "objective
+{"solver": "OR-tools PDLP", "N": 5000, "M": 1000, "solve": {"min": 0.28808553299995765, "median": 0.30275376999998116, "n": 5}, "objective":
+{"solver": "SCIP (SoPlex) as LP", "N": 5000, "M": 1000, "solve": {"min": 0.06364083799962827, "median": 0.08046581500002503, "n": 5}, "objec
+{"solver": "MIP HiGHS (K=15, lots, min tickets)", "N": 5000, "M": 1000, "solve": {"min": 60.00194665300023, "median": 60.00194665300023, "n"
+{"solver": "MIP SCIP (K=15)", "N": 5000, "M": 1000, "solve": {"min": 31.31292153000004, "median": 31.31292153000004, "n": 1}, "objective": 0
+{"solver": "round-and-repair around the LP (K=15)", "N": 5000, "M": 1000, "solve": {"min": 0.016979635000097915, "median": 0.018272510999850
+{"solver": "HiGHS dual simplex, no presolve (default)", "N": 10000, "M": 10000, "solve": {"min": 0.05273108100027457, "median": 0.0563725169
+{"solver": "HiGHS dual simplex, presolve", "N": 10000, "M": 10000, "solve": {"min": 0.12212347600006979, "median": 0.138617234999856, "n": 5
+{"solver": "HiGHS primal simplex", "N": 10000, "M": 10000, "solve": {"min": 0.04737719700005982, "median": 0.04832943300016268, "n": 5}, "ob
+{"solver": "HiGHS IPM + crossover", "N": 10000, "M": 10000, "solve": {"min": 0.6357746910002788, "median": 0.6569445899999664, "n": 5}, "obj
+{"solver": "HiGHS PDLP", "N": 10000, "M": 10000, "solve": {"min": 26.608519931000046, "median": 27.002934634999747, "n": 5}, "objective": -0
+{"solver": "OR-tools GLOP (no preprocessing)", "N": 10000, "M": 10000, "solve": {"min": 0.06550525800003015, "median": 0.07183212200015987, 
+{"solver": "OR-tools GLOP", "N": 10000, "M": 10000, "solve": {"min": 0.08038451599986729, "median": 0.08407489799992618, "n": 5}, "objective
+{"solver": "OR-tools PDLP", "N": 10000, "M": 10000, "solve": {"min": 2.26306017800016, "median": 2.366424838000057, "n": 5}, "objective": -0
+{"solver": "SCIP (SoPlex) as LP", "N": 10000, "M": 10000, "solve": {"min": 0.5359326520001559, "median": 0.5699916510002367, "n": 5}, "objec
+{"solver": "MIP HiGHS (K=15, lots, min tickets)", "N": 10000, "M": 10000, "solve": {"min": 62.15044253699989, "median": 62.15044253699989, "
+{"solver": "MIP SCIP (K=15)", "N": 10000, "M": 10000, "solve": {"min": 60.01586187699968, "median": 60.01586187699968, "n": 1}, "objective":
+{"solver": "round-and-repair around the LP (K=15)", "N": 10000, "M": 10000, "solve": {"min": 0.09489073999975517, "median": 0.10051268100005
+{"lib": "cvxpy_m:dpp", "N": 5000, "M": 1000, "ndec": 50, "first": 1.267423011000119, "later": {"min": 0.02231561700000384, "median": 0.025485471000138205, "n": 
+{"lib": "poi_m:update", "N": 5000, "M": 1000, "ndec": 50, "first": 0.03620585399994525, "later": {"min": 0.0531337679999524, "median": 0.058581256000252324, "n"
+{"lib": "cvxpy_m:dpp", "N": 10000, "M": 10000, "ndec": 50, "first": 8.937374734000059, "later": {"min": 0.1297360540002046, "median": 0.14352685299991208, "n": 
+{"lib": "poi_m:update", "N": 10000, "M": 10000, "ndec": 50, "first": 0.1673446149998199, "later": {"min": 0.33179331800010914, "median": 0.36884000600002764, "n

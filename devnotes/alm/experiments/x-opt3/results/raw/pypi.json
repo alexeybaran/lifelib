@@ -1,0 +1,189 @@
+{
+ "pyoptinterface": {
+  "latest": "0.6.1",
+  "released": "2026-03-27",
+  "n24": 6,
+  "licence": "Mozilla Public License 2.0 (MPL 2.0)",
+  "wheels": [
+   "310",
+   "311",
+   "312",
+   "313",
+   "314"
+  ],
+  "installed_mb": 8.139466285705566
+ },
+ "cvxpy": {
+  "latest": "1.9.4",
+  "released": "2026-11-28",
+  "n24": 21,
+  "licence": "Apache-2.0",
+  "wheels": [
+   "311",
+   "312",
+   "313",
+   "314",
+   "314t"
+  ],
+  "installed_mb": 16.14625072479248
+ },
+ "ortools": {
+  "latest": "9.15.6755",
+  "released": "2026-11-25",
+  "n24": 4,
+  "licence": "Apache 2.0",
+  "wheels": [
+   "310",
+   "311",
+   "312",
+   "313",
+   "314",
+   "314t"
+  ],
+  "installed_mb": 78.20342922210693
+ },
+ "pyomo": {
+  "latest": "6.11.0",
+  "released": "2026-11-19",
+  "n24": 9,
+  "licence": "BSD-3-Clause",
+  "wheels": [
+   "310",
+   "311",
+   "312",
+   "313",
+   "314",
+   "314t"
+  ],
+  "installed_mb": 21.094825744628906
+ },
+ "mip": {
+  "latest": "2.0.2",
+  "released": "2026-11-09",
+  "n24": 10,
+  "licence": "Eclipse Public License - v 2.0",
+  "wheels": [
+   "310",
+   "311",
+   "312",
+   "313",
+   "314",
+   "314t"
+  ],
+  "installed_mb": 0.3891162872314453
+ },
+ "linopy": {
+  "latest": "0.10.1",
+  "released": "2026-10-21",
+  "n24": 25,
+  "licence": "MIT License",
+  "wheels": [
+   "310",
+   "311",
+   "312",
+   "313",
+   "314",
+   "314t"
+  ],
+  "installed_mb": 1.0374698638916016
+ },
+ "pulp": {
+  "latest": "4.3.1",
+  "released": "2026-11-19",
+  "n24": 16,
+  "licence": "MIT",
+  "wheels": [
+   "312",
+   "313",
+   "314",
+   "314t"
+  ],
+  "installed_mb": 2.3016271591186523
+ },
+ "highspy": {
+  "latest": "1.16.0",
+  "released": "2026-11-11",
+  "n24": 10,
+  "licence": "MIT",
+  "wheels": [
+   "310",
+   "311",
+   "312",
+   "313",
+   "314",
+   "314t"
+  ],
+  "installed_mb": 7.6725921630859375
+ },
+ "scipy": {
+  "latest": "1.18.1",
+  "released": "2026-08-21",
+  "n24": 12,
+  "licence": "Copyright (c) 2001-2002 Enthou",
+  "wheels": [
+   "312",
+   "313",
+   "314",
+   "314t"
+  ],
+  "installed_mb": 106.68191623687744
+ },
+ "highsbox": {
+  "latest": "1.15.1",
+  "released": "2026-10-20",
+  "n24": 7,
+  "licence": "MIT",
+  "wheels": [
+   "310",
+   "311",
+   "312",
+   "313",
+   "314",
+   "314t"
+  ],
+  "installed_mb": 23.15455722808838
+ },
+ "pyscipopt": {
+  "latest": "6.3.0",
+  "released": "2026-10-11",
+  "n24": 12,
+  "licence": "MIT",
+  "wheels": [
+   "310",
+   "311",
+   "312",
+   "313",
+   "314",
+   "314t"
+  ],
+  "installed_mb": 63.761112213134766
+ },
+ "xarray": {
+  "latest": "2026.9.0",
+  "released": "2026-09-29",
+  "n24": 22,
+  "licence": "Apache-2.0",
+  "wheels": [
+   "310",
+   "311",
+   "312",
+   "313",
+   "314",
+   "314t"
+  ],
+  "installed_mb": 6.710757255554199
+ },
+ "numpy": {
+  "latest": "2.5.5",
+  "released": "2026-11-15",
+  "n24": 26,
+  "licence": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+  "wheels": [
+   "312",
+   "313",
+   "314",
+   "314t"
+  ],
+  "installed_mb": 50.32099533081055
+ }
+}
