@@ -744,3 +744,29 @@ library with coefficients passed, user rates as inputs) costs nothing measurable
 are per chunk. Following the owner's decisions above, the session has been asked to remove
 the bucket option and the reference Cells and to make the standard default model
 rate-independent; that follow-up is reviewed separately.
+
+## X-OPT4 follow-up (inner-loop strategies, exact / fast) — orchestrator's review, 2026-12-02
+
+Merged at 05a746d. The parametric fast path was removed from the layer by the session
+(8765f9e); `expr.py`, `model.py`, `index.py` are identical to 970e2d5 (checked by diff: only
+`xmandate.py` and the new `policy.py` differ). The parametric work stays reachable as commit
+74b00fc in the history; no separate branch was pushed.
+
+What remains: `Decider(reproducibility='exact'|'fast')` (exact = cold, bit-equal to
+`decide()`; fast = update in place from the previous basis, pricing available) and
+`InnerLoop(mandate, use_optimiser)` with presets OPTIMISER, RULE, FIRST_OF_TRIAL or any
+predicate `(trial, k, as_of) -> bool`; every decision returns a TradePlan.
+
+Re-run here (`reviews/quiet-rerun/x-opt4-followup.md`, idle machine): 171 passed, 3 skipped;
+speed guard against X-OPT2's layer 1.01 / 1.06 / 1.05 (one first attempt at 1.106, re-measured
+by the guard); warm plans equal cold to 3.3e-10 units. Policies at 5,000 / 1,000, per trial of
+49 decisions: optimiser 0.54 s fast, 0.70 s exact; rule 0.14 s; first-of-trial 0.15 s — i.e.
+about 50 / 63 / 13 / 14 s for a nine-path solve of 10 trials on one core (session: 39 / 44.5 /
+8.4 / 13-14.5 s on its machine). The rerun summary's "nine-path" column covers 3 trials, not
+10; the label is misleading and the figures above are rescaled. The 10,000 / 10,000 policy
+rows (session: 351 exact, 177 fast, 111 fast with pricing; rule 25-29; first-of-trial 30-37 s)
+were not re-run here.
+
+`tiebreak_sells` is on by default since 1238a7b (my note that it was off was wrong); left as
+is pending the owner. CORE-1 built its own selection policy and reproducibility setting; one
+of the two is to be kept when CORE-1 is merged.
