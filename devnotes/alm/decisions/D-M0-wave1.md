@@ -701,3 +701,9 @@ redesigned layer is 2-9% slower than the previous one on a cold decision, not 45
 Protocol lesson: for timings of 10-30 ms, separate fresh processes cannot rank two variants on
 these machines; compare back to back in one process, alternating, and take the minimum. The
 guard test fails above 1.10; one of the three runs here was at 1.09, so the margin is thin.
+
+Owner, 2026-12-02: the fast optimiser mode (warm start and pricing; plans equal to a cold
+solve to about 1e-8) is agreed for inner loops, with the exact mode kept as a setting. The
+parametric fast path for unchanged structure is **not** to be built at this stage: too
+specific an optimisation for an illustrative model. (This reverses the orchestrator's earlier
+call recorded above.)
