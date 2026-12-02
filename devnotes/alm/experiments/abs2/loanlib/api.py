@@ -282,15 +282,21 @@ def prepay_table(tape, v0, state, mr, idx, cp, lag, save_v=(), start=None, r0=0,
     return smm, bst
 
 
-def default_table(tape, v0, cd, nw, start=None, r0=0, r1=None):
-    """MDR by the standard formula for loans r0..r1: mdr [m, 1, nw] (view-independent)."""
+def default_table(tape, v0, cd, nw, start=None, r0=0, r1=None, threads=1, chunk=256):
+    """MDR by the standard formula for loans r0..r1: mdr [m, 1, nw] (view-independent), filled
+    by chunks of loans on `threads` threads (each loan's row on its own: the same values)."""
     T = tape_arrays(tape)
     n = len(T['bal0'])
     r1 = n if r1 is None else r1
-    v0s = _starts(n, v0, start)[r0:r1]
+    v0s = _starts(n, v0, start)
     mdr = np.zeros((r1 - r0, 1, nw))
-    behaviour.fill_default(T['fico'][r0:r1], T['ltv'][r0:r1], T['io'][r0:r1], T['term'][r0:r1],
-                           T['age0'][r0:r1], v0s, _c(cd), mdr[:, 0])
+    cd = _c(cd)
+
+    def fill(_, a, b):
+        behaviour.fill_default(T['fico'][r0 + a:r0 + b], T['ltv'][r0 + a:r0 + b],
+                               T['io'][r0 + a:r0 + b], T['term'][r0 + a:r0 + b],
+                               T['age0'][r0 + a:r0 + b], v0s[r0 + a:r0 + b], cd, mdr[a:b, 0])
+    _for_chunks(r1 - r0, chunk, threads, fill)
     return mdr
 
 
@@ -320,6 +326,7 @@ def project_tables(tape, v0, state, idx, smm, mdr, sev, lag, gp=None, offp=None,
     rows_c, sv, est, _ = _outputs(n, nv, ncoh, nw, len(chunks(n, chunk)), save_v, lag)
     idx, sev = _c(idx), _c(sev)
     zero = np.zeros(n, dtype=np.int64)
+    ftab, fg = frac_shared(T)
     offp = zero if offp is None else _c(offp, np.int64)
     offd = zero if offd is None else _c(offd, np.int64)
 
@@ -330,7 +337,7 @@ def project_tables(tape, v0, state, idx, smm, mdr, sev, lag, gp=None, offp=None,
         engine.amortise(*(_t(T, k, r0, r1) for k in TERMS), v0s[r0:r1], cc[r0:r1],
                         state['bal'][r0:r1], state['rate'][r0:r1], state['pend'][r0:r1],
                         sp, gpc, offp[r0:r1], sd, gdc, offd[r0:r1], sev[r0:r1], lag, idx,
-                        rows_c[ci], sv, est[r0:r1], _NOF, _NOG)
+                        rows_c[ci], sv, est[r0:r1], ftab, fg[r0:r1])
     _for_chunks(n, chunk, threads, run)
     return _reduce(rows_c), est
 
@@ -357,6 +364,7 @@ def project_chunked(tape, v0, state, mr, idx, cp, cd, cs, lag, save_v=(), start=
     v0s, cc = _starts(n, v0, start), _coh(n, coh)
     rows_c, sv, est, bst = _outputs(n, nv, ncoh, nw, len(chunks(n, chunk)), save_v, lag)
     idx = _c(idx)
+    ftab, fg = frac_shared(T)
 
     def run(ci, r0, r1):
         smm, mdr, sev, b = rate_tables(T, v0, state, mr, idx, cp, cd, cs, lag, save_v, start,
@@ -367,7 +375,7 @@ def project_chunked(tape, v0, state, mr, idx, cp, cd, cs, lag, save_v=(), start=
         engine.amortise(*(_t(T, k, r0, r1) for k in TERMS), v0s[r0:r1], cc[r0:r1],
                         state['bal'][r0:r1], state['rate'][r0:r1], state['pend'][r0:r1],
                         smm, loc, zero, mdr, loc, zero, sev, lag, idx, rows_c[ci], sv,
-                        est[r0:r1], _NOF, _NOG)
+                        est[r0:r1], ftab, fg[r0:r1])
     _for_chunks(n, chunk, threads, run)
     return _reduce(rows_c), est, bst
 

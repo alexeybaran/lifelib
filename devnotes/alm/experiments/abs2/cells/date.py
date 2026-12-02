@@ -74,7 +74,7 @@ def tables():
     else:
         smm = cells_rates()[0]
     if B.default_model == 0:
-        mdr = api.default_table(T, v(), B.default_coef(), nw)
+        mdr = api.default_table(T, v(), B.default_coef(), nw, threads=B.threads)
     elif B.default_model == 1:
         mdr, gd, offd = B.by_age(1), np.zeros(n, dtype=np.int64), T['age0']
     else:
@@ -164,7 +164,8 @@ def new_run(x):
     else:
         smm = new_cells_rates()[0][:, x:x + 1, :]
     if B.default_model == 0:
-        mdr = api.default_table(T, v(), B.default_coef(), nw, Data.starts())
+        mdr = api.default_table(T, v(), B.default_coef(), nw, Data.starts(),
+                                threads=B.threads)
     elif B.default_model == 1:
         mdr, gd, offd = B.by_age(1), np.zeros(n, dtype=np.int64), T['age0']
     else:
