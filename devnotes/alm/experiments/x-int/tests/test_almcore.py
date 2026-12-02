@@ -116,3 +116,21 @@ def test_take_concat_reprice_roundtrip():
     import pickle
     b2 = pickle.loads(pickle.dumps(book))
     assert np.array_equal(risk.values(b2, ctx).pv, pv)
+
+
+def test_framework_layer_plugs_into_shifted_paths():
+    """A framework's prescribed paths are data on the core's generic mechanism; the core
+    imports nothing regulatory."""
+    import almcore.scenariolib.derived as d
+    from frameworks import bermuda_sba as sba
+    assert not hasattr(d, 'SBA_SCENARIOS')
+    sset = os_.make_set(24)
+    ps = sba.paths(sset, 0, 12, 120)
+    assert ps.n_scen == 9 and ps.meta['paths'][2] == 'c_up'
+    base, up = ps.path(0), ps.path(2)
+    c = sset.role_index('USD.OIS')
+    i = 12 + 120                                 # 10 years after v: the full shift
+    r0, r1 = np.expm1(base.zero[i, c]), np.expm1(up.zero[i, c])
+    g = np.searchsorted(sset.grid, 10.0)
+    assert abs((r1[g] - r0[g]) - 0.015) < 1e-12
+    assert np.array_equal(base.zero[:13], up.zero[:13])      # history unchanged

@@ -118,22 +118,27 @@ rates-only estimate under-sizes the call by a third (the stress also moves FX an
 13. Schedules are prepared before the run (a Cell cannot drive BondPortfolio); par rates are
     set in the run by an affine reprice.
 
-## Generic core vs policy
+## Generic core vs policy vs framework
+
+Regulatory content is kept out of the core (ARCHITECTURE §4.6a): the nine Bermuda SBA paths
+moved from `scenariolib` to `frameworks/bermuda_sba.py` on a generic `shifted` set.
+INTERFACES §8-9 map the five framework-neutral calls to the code (offered / missing:
+projection with an opening portfolio as an argument, aggregation, haircuts, eligibility) and
+list what is still framework-flavoured.
+
 
 Generic: `almcore`; `Portfolio`'s accounting Cells; `Market`, `Assets`, the `Liabilities`
-adapter. Policy (user-replaceable): `Strategy` parameters and the rule Cells `buffer`,
-`floor`, `rebalance`, `fund` priority (`liq_rank`), FX sweep; scenario choices (spread view,
-stress). **New instrument family**: a `_legs` builder in `assetlib/books.py` (3-17 lines per
+adapter. Policy: `Strategy` parameters and the rule Cells `buffer`, `floor`, `rebalance`,
+sale priority, FX sweep. **New instrument family**: a `_legs` builder in `assetlib/books.py` (3-17 lines per
 family in X-DERIV; no kernel code). **New currency**: roles and an `IndexDef` in the set,
 a CSA row; the strategy's column map. **New strategy rule**: replace `rebalance(t)` (it must
 return `book`, `units`, `sale`, `cost`).
 
 ## Platform gaps (reproducers)
 
-* A Cell named `info` is shadowed by `Space.info` for outside callers (X-MKT; hit again):
-  `model/cells_market.py` renamed it `set_info`.
-* modelx-cython's sample runner pops `sys.path[0]` and asserts it is its own; a sample that
-  prepends a path fails with a bare `AssertionError` (`model/compile.py` works around it).
+* A Cell named `info` is shadowed by `Space.info` for outside callers (again; renamed).
+* modelx-cython's sample runner asserts `sys.path[0]` is its own: a sample that prepends a
+  path fails with a bare `AssertionError` (worked around in `model/compile.py`).
 * Compiled Space parameters are sized from the trace: an un-sampled `scen_id` raises at run
   time unless the spec declares it (`results/spec120.py`).
 * No release of per-month valuations (P-SCOPE); no cache inventory in compiled models.

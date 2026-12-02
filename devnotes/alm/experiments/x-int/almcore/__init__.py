@@ -3,7 +3,9 @@
 Packages (stateless, no caches; kernels in Cython pure-Python mode with a Python fallback):
 
 * ``scenariolib``  ScenarioSet schema, G2++ adapters, derived sets (conditional views,
-  prescribed paths, stressed paths, the deterministic forward path).
+  shifted paths for prescribed scenarios, stressed paths, the deterministic forward path).
+  Nothing regulatory: prescribed shifts, eligibility, haircut tables and capital factors
+  are framework-layer data (``frameworks/``) plugged into these mechanisms.
 * ``marketlib``    MarketContext (one path node + one shock), shocks, fixing tables.
 * ``assetlib``     contracts -> prepared leg books (packages of legs) -> unit economics
   (receipts R, values V, risk K) via one leg kernel.
