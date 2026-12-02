@@ -148,10 +148,16 @@ def basis_by_label(old_lp, old_basis, lp, old_cols=None, cols=None):
 class Session:
     """Repeated solves of a mandate on changing data (see the module docstring)."""
 
-    def __init__(self, build, *, mode='warm', options=None, time_limit=60.0, explain=True):
+    def __init__(self, build, *, mode='warm', options=None, time_limit=60.0, explain=True,
+                 carry='same'):
+        """``carry``: 'same' -- a full LP reuses the basis only when its structure is
+        unchanged (measured: carrying it by label across a new pool costs more iterations
+        than it saves); 'label' -- also carry it by label when the structure changed."""
         if mode not in ('cold', 'reuse', 'warm'):
             raise ValueError(f'mode must be cold, reuse or warm, not {mode!r}')
-        self.build, self.mode, self.options = build, mode, options
+        if carry not in ('same', 'label'):
+            raise ValueError(f'carry must be same or label, not {carry!r}')
+        self.build, self.mode, self.options, self.carry = build, mode, options, carry
         self.time_limit, self.explain = time_limit, explain
         self.lp = self.h = self.basis = self._snap = self._cg = None
         self.calls = 0
@@ -249,7 +255,8 @@ class Session:
     def _run(self, lp, prev):
         shape = (lp.nrow, lp.ncol)
         cost = lp.cost + lp.tb
-        if self.mode != 'warm' or prev is None or self.h is None:
+        if self.mode != 'warm' or prev is None or self.h is None or (
+                not lp.reused and self.carry == 'same'):
             h = new_highs(self.options)
             h.setOptionValue('time_limit', float(self.time_limit))
             pass_model(h, cost, lp.col_lb, lp.col_ub, lp.row_lo, lp.row_hi, lp.A_indptr,

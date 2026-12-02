@@ -269,8 +269,9 @@ def test_session_modes_reproduce_cold():
     seq.append((bonds(40, seed=5), 120, 10))                   # new numbers, same pattern?
     seq.append((bonds(35, seed=6), 120, 10))                   # another structure
     ref = [toy_build(d).solve() for d in seq]
-    for mode in ('cold', 'reuse', 'warm'):
-        s = Session(toy_build, mode=mode)
+    for mode, carry in (('cold', 'same'), ('reuse', 'same'), ('warm', 'same'),
+                        ('warm', 'label')):
+        s = Session(toy_build, mode=mode, carry=carry)
         sols = [s.solve(d) for d in seq]
         for a, b in zip(sols, ref):
             assert abs(a.objective - b.objective) < 1e-9
@@ -279,7 +280,7 @@ def test_session_modes_reproduce_cold():
             else:
                 assert np.allclose(a.x, b.x, atol=1e-7)
         if mode == 'warm':
-            assert s.stats['hot'] >= 4 and s.stats['by_label'] >= 1
+            assert s.stats['hot'] >= 4 and (s.stats['by_label'] >= 1) == (carry == 'label')
     s = Session(toy_build, mode='warm')
     s.solve(seq[0], changing={'bond.price'})
     s.solve(seq[1], changing={'bond'})
@@ -291,6 +292,8 @@ def test_session_modes_reproduce_cold():
         ss.solve(seq[7], expect='same')
     with pytest.raises(ValueError):
         Session(toy_build, mode='hot')
+    with pytest.raises(ValueError):
+        Session(toy_build, carry='all')
 
 
 def test_session_pricing_matches_full():
