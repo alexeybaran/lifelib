@@ -687,3 +687,17 @@ available as an explicit setting (exact: bit-equal to a cold solve; fast: equal 
 1e-8). The parametric fast path for sequences with unchanged structure is to be built, with a
 guard against undeclared changes (orchestrator's call, on the owner's "time is critical";
 explained to the owner, who may still object).
+
+**X-OPT4 follow-up (2026-12-02): the regression was measurement noise, on both sides.** The
+session showed that both layers build the identical LP (244 rows, 1,253 columns, 24,258
+non-zeros, 81 iterations at 5,000 / 1,000) and that one configuration measures 11-22 ms
+depending on the process on these machines, so neither its "13.8 against 17.1" nor the
+orchestrator's "20.4 against 14.0" stands. Orchestrator's check with the new back-to-back
+speed guard (both layers alternating in one process, minimum of repeats), three runs: new /
+previous = 1.02, 1.09, 1.04 at 5,000 / 1,000 (13.3-13.8 ms against 12.6-13.2 ms); 1.03-1.07 at
+10,000 / 10,000 (79-81 against 75-77 ms); 1.02-1.04 with pricing (35-36 ms). So the
+redesigned layer is 2-9% slower than the previous one on a cold decision, not 45%.
+
+Protocol lesson: for timings of 10-30 ms, separate fresh processes cannot rank two variants on
+these machines; compare back to back in one process, alternating, and take the minimum. The
+guard test fails above 1.10; one of the three runs here was at 1.09, so the margin is thin.
