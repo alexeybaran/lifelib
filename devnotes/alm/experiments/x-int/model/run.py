@@ -72,12 +72,14 @@ def run(m, s, T, n_keys=5):
     P, A, L, S = m.Portfolio[s], m.Assets[s], m.Liabilities[s], m.Scenarios
     closes = [t for t in range(-1, T - 1) if (t + 1) % 12 == 0]
     ph = {}
+    mem = {'start': rss_mb()}
     t0 = time.perf_counter()
     S.path(s)
     S.fixings(s)
     for a in range(T + 1):
         m.Market[a, s, -1].context()
     ph['market'] = time.perf_counter() - t0
+    mem['market'] = rss_mb()
     t0 = time.perf_counter()
     L.actual_sums()
     for v in closes:
@@ -85,11 +87,13 @@ def run(m, s, T, n_keys=5):
         for j in range(n_keys):
             L.value(v, j)
     ph['liab'] = time.perf_counter() - t0
+    mem['liab'] = rss_mb()
     t0 = time.perf_counter()
     A.opening_R()
     for t in range(-1, T):
         A.opening_val(t)
     ph['assets0'] = time.perf_counter() - t0
+    mem['assets0'] = rss_mb()
     pk0 = sum(TIMED.values())
     t0 = time.perf_counter()
     for t in range(T):
@@ -97,6 +101,7 @@ def run(m, s, T, n_keys=5):
         P.coll(t)
     ph['run'] = time.perf_counter() - t0
     ph['run_packages'] = sum(TIMED.values()) - pk0
+    mem['run'] = rss_mb()
     t0 = time.perf_counter()
     R = m.Results[s]
     rows = [R.month_row(t) for t in range(T)]
@@ -104,6 +109,7 @@ def run(m, s, T, n_keys=5):
     fam = R.by_family(T - 1)
     ph['report'] = time.perf_counter() - t0
     ph['total'] = sum(v for k, v in ph.items() if k != 'run_packages')
+    ph['_rss_mb'] = mem
     out = dict(rows=rows, decisions=drows, by_family=fam,
                cash=np.array([P.cash(t) for t in range(-1, T)]),
                coll=np.array([P.coll(t) for t in range(-1, T)]),

@@ -1,0 +1,282 @@
+{
+ "files": [
+  "/root/alm_build/x-int/parity/live120.pkl",
+  "/root/alm_build/x-int/parity/export120.pkl",
+  "/root/alm_build/x-int/parity/compiled120.pkl"
+ ],
+ "/root/alm_build/x-int/parity/live120.pkl vs /root/alm_build/x-int/parity/export120.pkl": {
+  "0": {
+   "cash": 0.0,
+   "coll": 0.0,
+   "value": 0.0,
+   "liab_value": 0.0,
+   "liab_sens": 0.0,
+   "liab_pay": 0.0,
+   "qty_last": 0.0,
+   "same_cohorts": true,
+   "same_selections": true
+  },
+  "9001": {
+   "cash": 0.0,
+   "coll": 0.0,
+   "value": 0.0,
+   "liab_value": 0.0,
+   "liab_sens": 0.0,
+   "liab_pay": 0.0,
+   "qty_last": 0.0,
+   "same_cohorts": true,
+   "same_selections": true
+  },
+  "1": {
+   "cash": 0.0,
+   "coll": 0.0,
+   "value": 0.0,
+   "liab_value": 0.0,
+   "liab_sens": 0.0,
+   "liab_pay": 0.0,
+   "qty_last": 0.0,
+   "same_cohorts": true,
+   "same_selections": true
+  }
+ },
+ "/root/alm_build/x-int/parity/live120.pkl vs /root/alm_build/x-int/parity/compiled120.pkl": {
+  "0": {
+   "cash": 0.0,
+   "coll": 0.0,
+   "value": 0.0,
+   "liab_value": 0.0,
+   "liab_sens": 0.0,
+   "liab_pay": 0.0,
+   "qty_last": 0.0,
+   "same_cohorts": true,
+   "same_selections": true
+  },
+  "9001": {
+   "cash": 0.0,
+   "coll": 0.0,
+   "value": 0.0,
+   "liab_value": 0.0,
+   "liab_sens": 0.0,
+   "liab_pay": 0.0,
+   "qty_last": 0.0,
+   "same_cohorts": true,
+   "same_selections": true
+  },
+  "1": {
+   "cash": 2.2959852075903966e-13,
+   "coll": 2.2510654826896123e-13,
+   "value": 1.7447401366753374e-14,
+   "liab_value": 9.383288048730413e-17,
+   "liab_sens": 4.196042565265131e-13,
+   "liab_pay": 1.8744301073927358e-17,
+   "qty_last": 4.030874357100814e-12,
+   "same_cohorts": true,
+   "same_selections": true
+  }
+ },
+ "no_lookahead": [
+  {
+   "identical_through_month": 28,
+   "identical": true,
+   "first_month_that_differs": 29
+  },
+  {
+   "identical_through_month": 28,
+   "identical": true,
+   "first_month_that_differs": 29
+  },
+  {
+   "identical_through_month": 28,
+   "identical": true,
+   "first_month_that_differs": 29
+  }
+ ],
+ "identities_and_replay": {
+  "/root/alm_build/x-int/parity/live120.pkl": {
+   "0": {
+    "months": 120,
+    "balance": 1256094.996914066,
+    "id_cash_max": 3.2741809263825417e-11,
+    "id_value_max": 3.750404431457355e-10,
+    "id_parts_max": 9.313225746154785e-10,
+    "id_coll_max": 3.637978807091713e-12,
+    "id_units_max": 0.0,
+    "shortfall_months": 0,
+    "max_shortfall": 5.9117155615240335e-12,
+    "sale_months": 33,
+    "max_live_packages": 87,
+    "max_live_flows": 5739,
+    "max_cohorts": 10,
+    "final_value": 155930.0772751259,
+    "replay_cash_abs": 3.2741809263825417e-10,
+    "replay_cash_rel": 1.202289064832422e-14,
+    "replay_units_abs": 0.0,
+    "replay_coll_abs": 0.0
+   },
+   "9001": {
+    "months": 120,
+    "balance": 1256094.996914066,
+    "id_cash_max": 3.2741809263825417e-11,
+    "id_value_max": 3.4331426590483716e-10,
+    "id_parts_max": 9.313225746154785e-10,
+    "id_coll_max": 2.1827872842550278e-11,
+    "id_units_max": 0.0,
+    "shortfall_months": 0,
+    "max_shortfall": 2.091837814077735e-11,
+    "sale_months": 36,
+    "max_live_packages": 90,
+    "max_live_flows": 5898,
+    "max_cohorts": 10,
+    "final_value": 153513.61386571606,
+    "replay_cash_abs": 1.0550138540565968e-10,
+    "replay_cash_rel": 3.86426217505786e-15,
+    "replay_units_abs": 0.0,
+    "replay_coll_abs": 0.0
+   },
+   "1": {
+    "months": 120,
+    "balance": 1289433.3356670788,
+    "id_cash_max": 2.546585164964199e-11,
+    "id_value_max": 3.1069610773037937e-10,
+    "id_parts_max": 1.3969838619232178e-09,
+    "id_coll_max": 2.1827872842550278e-11,
+    "id_units_max": 0.0,
+    "shortfall_months": 0,
+    "max_shortfall": 4.547473508864641e-12,
+    "sale_months": 28,
+    "max_live_packages": 90,
+    "max_live_flows": 5896,
+    "max_cohorts": 10,
+    "final_value": 191734.8776101443,
+    "replay_cash_abs": 1.8189894035458565e-11,
+    "replay_cash_rel": 6.54890629719147e-16,
+    "replay_units_abs": 0.0,
+    "replay_coll_abs": 0.0
+   }
+  },
+  "/root/alm_build/x-int/parity/export120.pkl": {
+   "0": {
+    "months": 120,
+    "balance": 1256094.996914066,
+    "id_cash_max": 3.2741809263825417e-11,
+    "id_value_max": 3.750404431457355e-10,
+    "id_parts_max": 9.313225746154785e-10,
+    "id_coll_max": 3.637978807091713e-12,
+    "id_units_max": 0.0,
+    "shortfall_months": 0,
+    "max_shortfall": 5.9117155615240335e-12,
+    "sale_months": 33,
+    "max_live_packages": 87,
+    "max_live_flows": 5739,
+    "max_cohorts": 10,
+    "final_value": 155930.0772751259,
+    "replay_cash_abs": 3.2741809263825417e-10,
+    "replay_cash_rel": 1.202289064832422e-14,
+    "replay_units_abs": 0.0,
+    "replay_coll_abs": 0.0
+   },
+   "9001": {
+    "months": 120,
+    "balance": 1256094.996914066,
+    "id_cash_max": 3.2741809263825417e-11,
+    "id_value_max": 3.4331426590483716e-10,
+    "id_parts_max": 9.313225746154785e-10,
+    "id_coll_max": 2.1827872842550278e-11,
+    "id_units_max": 0.0,
+    "shortfall_months": 0,
+    "max_shortfall": 2.091837814077735e-11,
+    "sale_months": 36,
+    "max_live_packages": 90,
+    "max_live_flows": 5898,
+    "max_cohorts": 10,
+    "final_value": 153513.61386571606,
+    "replay_cash_abs": 1.0550138540565968e-10,
+    "replay_cash_rel": 3.86426217505786e-15,
+    "replay_units_abs": 0.0,
+    "replay_coll_abs": 0.0
+   },
+   "1": {
+    "months": 120,
+    "balance": 1289433.3356670788,
+    "id_cash_max": 2.546585164964199e-11,
+    "id_value_max": 3.1069610773037937e-10,
+    "id_parts_max": 1.3969838619232178e-09,
+    "id_coll_max": 2.1827872842550278e-11,
+    "id_units_max": 0.0,
+    "shortfall_months": 0,
+    "max_shortfall": 4.547473508864641e-12,
+    "sale_months": 28,
+    "max_live_packages": 90,
+    "max_live_flows": 5896,
+    "max_cohorts": 10,
+    "final_value": 191734.8776101443,
+    "replay_cash_abs": 1.8189894035458565e-11,
+    "replay_cash_rel": 6.54890629719147e-16,
+    "replay_units_abs": 0.0,
+    "replay_coll_abs": 0.0
+   }
+  },
+  "/root/alm_build/x-int/parity/compiled120.pkl": {
+   "0": {
+    "months": 120,
+    "balance": 1256094.996914066,
+    "id_cash_max": 3.2741809263825417e-11,
+    "id_value_max": 3.750404431457355e-10,
+    "id_parts_max": 9.313225746154785e-10,
+    "id_coll_max": 3.637978807091713e-12,
+    "id_units_max": 0.0,
+    "shortfall_months": 0,
+    "max_shortfall": 5.9117155615240335e-12,
+    "sale_months": 33,
+    "max_live_packages": 87,
+    "max_live_flows": 5739,
+    "max_cohorts": 10,
+    "final_value": 155930.0772751259,
+    "replay_cash_abs": 3.2741809263825417e-10,
+    "replay_cash_rel": 1.202289064832422e-14,
+    "replay_units_abs": 0.0,
+    "replay_coll_abs": 0.0
+   },
+   "9001": {
+    "months": 120,
+    "balance": 1256094.996914066,
+    "id_cash_max": 3.2741809263825417e-11,
+    "id_value_max": 3.4331426590483716e-10,
+    "id_parts_max": 9.313225746154785e-10,
+    "id_coll_max": 2.1827872842550278e-11,
+    "id_units_max": 0.0,
+    "shortfall_months": 0,
+    "max_shortfall": 2.091837814077735e-11,
+    "sale_months": 36,
+    "max_live_packages": 90,
+    "max_live_flows": 5898,
+    "max_cohorts": 10,
+    "final_value": 153513.61386571606,
+    "replay_cash_abs": 1.0550138540565968e-10,
+    "replay_cash_rel": 3.86426217505786e-15,
+    "replay_units_abs": 0.0,
+    "replay_coll_abs": 0.0
+   },
+   "1": {
+    "months": 120,
+    "balance": 1289433.3356670788,
+    "id_cash_max": 2.546585164964199e-11,
+    "id_value_max": 3.1069610773037937e-10,
+    "id_parts_max": 1.3969838619232178e-09,
+    "id_coll_max": 2.1827872842550278e-11,
+    "id_units_max": 0.0,
+    "shortfall_months": 0,
+    "max_shortfall": 1.7280399333685637e-11,
+    "sale_months": 28,
+    "max_live_packages": 90,
+    "max_live_flows": 5896,
+    "max_cohorts": 10,
+    "final_value": 191734.87761016522,
+    "replay_cash_abs": 1.4551915228366852e-11,
+    "replay_cash_rel": 5.239125037753357e-16,
+    "replay_units_abs": 0.0,
+    "replay_coll_abs": 0.0
+   }
+  }
+ }
+}

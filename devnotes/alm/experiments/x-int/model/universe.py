@@ -196,7 +196,7 @@ FAMILY_MIX = (('gov', 0.30), ('A', 0.20), ('BBB', 0.15), ('FRN', 0.10), ('ASW', 
               ('EURHEDGED', 0.07), ('IRS_USD', 0.06), ('IRS_EUR', 0.04))
 
 
-def scaled_contracts(n, seed=20261202):
+def scaled_contracts(n, seed=20261202, terms=(12, 361)):
     """A synthetic opening book of ``n`` tradable units in the family mix above: remaining
     terms 1-30 years in whole months, issue dates from a small set (so schedules repeat in
     the cache), coupons and spreads drawn per unit.  Coupons are set after preparation with
@@ -210,7 +210,7 @@ def scaled_contracts(n, seed=20261202):
     for i in range(n):
         f = names[fam[i]]
         eff = issue[int(rng.integers(0, 3))]
-        rem = int(rng.integers(12, 361))                       # remaining months at t0
+        rem = int(rng.integers(terms[0], terms[1]))             # remaining months at t0
         age = (BASE - eff) // 30
         months = rem + age
         y, mo = divmod(months, 12)
@@ -236,10 +236,11 @@ def scaled_contracts(n, seed=20261202):
     return out, rates
 
 
-def scaled_book(n, seed=20261202, lab=None, chunk=500):
+def scaled_book(n, seed=20261202, lab=None, chunk=500, rem=(12, 361)):
     """Prepare the scaled book in chunks (BondPortfolio is called once per chunk) and set the
-    drawn coupons."""
-    cons, rates = scaled_contracts(n, seed)
+    drawn coupons.  ``rem=(361, 481)`` gives a book that stays live for the whole 30-year run
+    (the sustained proxy: no unit matures inside the horizon)."""
+    cons, rates = scaled_contracts(n, seed, rem)  # rem = range of remaining terms
     lab = lab or labels()
     parts = []
     for i in range(0, n, chunk):

@@ -67,6 +67,8 @@ def spec(T):
         'Actual': {'cells_param_size': dict(sizes)},
         'Valuation': {'cells_param_size': {**sizes, 'k': (-1, sizes['t']),
                                            'month': (-1, 601)}},
+        'Scenarios': {'cells_param_size': {'scen_id': 2147483647, 'shock': (-1, 16),
+                                           'as_of_month': (0, T + 2), 'm': (0, T + 2)}},
         'Liabilities': {'cells_param_size': {'t': (-1, T + 1), 'v': (-1, T + 1),
                                              'shock': (-1, 16), 'j': 16}},
         'Portfolio': {'cells_param_size': {'t': (-1, T + 1), 'd': (0, T // 12 + 2)}},
