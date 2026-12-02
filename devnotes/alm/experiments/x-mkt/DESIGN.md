@@ -114,7 +114,7 @@ input), and the adapter writes it back as `Continuous`/`Actual365Fixed`.
 | zero | S·T·C·G·8 | 865 MB (432 MB float32) |
 | fx + cash (2 ccy) | 2·S·T·K·8 | 19 MB |
 | one path | T·(C·G + 2K)·8 | 0.87 MB |
-| one context | C·G·3·8 + tables (C·n_table·8, lazily, per curve used) | see REPORT §2 |
+| one context | C·G·3·8 + tables (C·n_table·8, filled per curve used) | 13 KB (30 nodes) or 47 KB (1,201 nodes, 1 curve) + 4-10 KB table, measured |
 
 * Layout is **scenario-major** (`[s, t, c, g]`): one path is one contiguous slice, so a
   worker processing scenario s touches only its block.
@@ -202,6 +202,10 @@ def context():                         return Scenarios.context_for(as_of_month,
 def price(maturity_month):             return context().df_month(0, maturity_month - as_of_month)
 def rate(tenor_month, forward_month):  return context().annual_rate_months(0, tenor_month, forward_month)
 ```
+
+Naming caveat: in live modelx a Cell named `info` is shadowed for callers outside the model by
+the `Space.info` property (formulas still see the Cell; export and compiled expose it); the
+Cells should be renamed (`set_info`) in a library version.
 
 **The liability formulas need no change**: `Actual`, `Valuation`, `contract` and `Outer` call
 `Market(...).price` and `.rate` with the same arguments and get the same numbers (monthly grid).

@@ -90,6 +90,9 @@ def fresh_table():
 R['ctx_plus_table_valuation'] = timeit(fresh_table)
 R['npv_interp'] = timeit(lambda: assetkern.npv_months_interp(ctx, row_ptr, fm, fa, curve, outv))
 v_interp = outv.copy()
+c_disc = np.full(N, curves[0], np.int32)
+R['npv_interp_disc_only'] = timeit(lambda: assetkern.npv_months_interp(ctx, row_ptr, fm, fa, c_disc, outv))
+R['npv_table_disc_only'] = timeit(lambda: assetkern.npv_months(ctx, row_ptr, fm, fa, c_disc, outv))
 zero_spread = np.zeros(N)
 has = np.zeros(N, np.int8)
 c_base = np.full(N, curves[0], np.int32)
@@ -111,6 +114,8 @@ R.update(n_bonds=N, n_flows=nflows, n_shocks=len(shocks), shocks=[s.name() for s
          table_vs_interp_max_rel=float(np.max(np.abs(v_table / v_interp - 1))),
          ns_per_flow_table=R['npv_table'][0] / nflows * 1e9,
          ns_per_flow_interp=R['npv_interp'][0] / nflows * 1e9,
+         ns_per_flow_interp_disc_only=R['npv_interp_disc_only'][0] / nflows * 1e9,
+         ns_per_flow_table_disc_only=R['npv_table_disc_only'][0] / nflows * 1e9,
          ns_per_flow_dates_spread=R['npv_dates_spread'][0] / nflows * 1e9,
          dv01_sum_parallel=float((vals[6] - vals[0]).sum()),
          dv01_sum_keyrates=float((vals[1:6] - vals[0]).sum()),

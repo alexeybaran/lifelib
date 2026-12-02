@@ -30,7 +30,7 @@ for r in m:
 print('## Market: 480 items (as_of 0..238 step 2 x shock -1/0/5/11), path 1, 361-month curves\n')
 print('min / median over fresh processes; times per item unless stated\n')
 print('| runtime | variant | n | load s | setup s | curve via 361 price() ms | curve via table ms | '
-      'context alone µs | MB per item (curves) | KB per context alone | liab s | peak RSS MB |')
+      'context alone µs | MB per item (curves) | KB per context alone + its 1,801-month table | liab s | peak RSS MB |')
 print('|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|')
 order = {'compiled': 0, 'export': 1, 'live': 2}
 for (rt, v), rs in sorted(groups.items(), key=lambda x: (order[x[0][0]], x[0][1])):
@@ -40,7 +40,7 @@ for (rt, v), rs in sorted(groups.items(), key=lambda x: (order[x[0][0]], x[0][1]
           f"{mm([r.get('table') and r['table'] / n for r in rs], 1e3)} | "
           f"{mm([r.get('context_direct') and r['context_direct'] / n for r in rs], 1e6)} | "
           f"{mm([r['curve_bytes_per_item'] for r in rs], 1e-6)} | "
-          f"{mm([r.get('context_bytes_per_item') for r in rs], 1e-3)} | "
+          f"{mm([r.get('context_bytes_per_item_no_table') for r in rs], 1e-3)} + {mm([r.get('table_bytes_per_item') for r in rs], 1e-3)} | "
           f"{mm([r.get('liab') for r in rs])} | {mm([r['peak_rss'] for r in rs], 1e-6, '{:.0f}')} |")
 print('\n### Liability values (Outer.base_liability_pv(11, 1), dv01(11, 1, k) k = 0, 5, 11)\n')
 ref = None
@@ -70,8 +70,11 @@ if k:
     print('| measure | ms | ns per flow |')
     print('|---|---:|---:|')
     for key in ('ctx_build', 'npv_table', 'ctx_plus_table_valuation', 'npv_interp',
-                'npv_dates_spread', 'risk_11_contexts'):
-        xs = [r[key][0] for r in k]
+                'npv_table_disc_only', 'npv_interp_disc_only', 'npv_dates_spread',
+                'risk_11_contexts'):
+        xs = [r[key][0] for r in k if key in r]
+        if not xs:
+            continue
         per = f"{mm([x / r0['n_flows'] for x in xs], 1e9)}" if key.startswith('npv') else ''
         print(f'| {key} | {mm(xs, 1e3)} | {per} |')
     print(f"\ntable vs per-flow interpolation, max relative difference: {r0['table_vs_interp_max_rel']:.1e}; "

@@ -11,5 +11,6 @@ from model import mx_model  # noqa: E402
 
 for a, k in ((0, -1), (12, 3), (24, -1)):
     mx_model.Market[a, 1, k].df_curve(361)
-    if 'df_table' in mx_model.Market.cells:
-        mx_model.Market[a, 1, k].df_table(361)
+    item = mx_model.Market[a, 1, k]
+    if hasattr(item, 'df_table'):          # the context Market only
+        item.df_table(361)

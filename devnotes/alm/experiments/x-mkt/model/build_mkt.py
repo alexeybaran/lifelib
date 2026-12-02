@@ -110,7 +110,33 @@ def five_keys():
     return tuple(int(round(12 * t)) for t in mkl.KEY_TENORS)
 
 
-def build_model(market='context', grid='monthly', keys='dv01', model_name=None):
+def asset_values(as_of_month, scen_id, shock):
+    """Value per unit of every bond of the demo book on Market[as_of_month, scen_id, shock]:
+    the asset kernel reads the same context object the liability Cells read."""
+    out = np.empty(len(row_ptr) - 1)
+    assetkern.npv_months(Market[as_of_month, scen_id, shock].context(), row_ptr, flow_month,
+                         flow_amt, curve, out)
+    return out
+
+
+def demo_book(n=200, seed=3):
+    """Fixed-rate bonds per unit of face: semiannual coupons, maturities 1..30 years."""
+    rng = np.random.default_rng(seed)
+    mat = rng.integers(12, 361, n)
+    cpn = rng.uniform(0.02, 0.06, n)
+    rp, fm, fa = [0], [], []
+    for b in range(n):
+        ms = np.arange(mat[b], 0, -6)[::-1]
+        a = np.full(len(ms), cpn[b] / 2)
+        a[-1] += 1.0
+        fm.extend(ms.tolist())
+        fa.extend(a.tolist())
+        rp.append(len(fm))
+    return (np.array(rp, np.int64), np.array(fm, np.int32), np.array(fa),
+            np.zeros(n, np.int32))
+
+
+def build_model(market='context', grid='monthly', keys='dv01', model_name=None, assets=False):
     sys.path.insert(0, str(LIFELIB))
     from lifelib.libraries.uslib.products.fixed_deferred_annuity.dv01_sec import model as dv01
     name = model_name or f'MKT_{market}_{grid}_{keys}'
@@ -143,4 +169,12 @@ def build_model(market='context', grid='monthly', keys='dv01', model_name=None):
     for f in (context, price, rate, df_curve, df_table):
         mk.new_cells(f.__name__, f)
     mk.Scenarios = scen
+    if assets:
+        import assetkern
+        sp = m.new_space('Assets')
+        sp.Market = mk
+        sp.np = np
+        sp.assetkern = assetkern
+        sp.row_ptr, sp.flow_month, sp.flow_amt, sp.curve = demo_book()
+        sp.new_cells('values', asset_values)
     return m

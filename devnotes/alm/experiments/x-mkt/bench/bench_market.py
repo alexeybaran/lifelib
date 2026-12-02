@@ -103,22 +103,28 @@ if not variant.startswith('scalar'):
     T['table'] = time.perf_counter() - t0
     T['chk_table'] = chk2
     # a context alone, outside modelx: build + one 361-point table
-    info = m.Scenarios.info()
-    p = m.Scenarios.path(1)
-    sh = m.Scenarios.shock_def(5)
+    # live modelx: Space.info is a property, so the Cell named 'info' is reached via .cells
+    # (formulas see the Cell; exported and compiled models expose it as an attribute)
+    cell = (lambda n: m.Scenarios.cells[n]) if runtime == 'live' else (
+        lambda n: getattr(m.Scenarios, n))
+    info = cell('info')()
+    p = cell('path')(1)
+    sh = cell('shock_def')(5)
     t0 = time.perf_counter()
     for a, k in items:
         ctx = marketlib.make_context(info, p, a, sh if k >= 0 else None, 361)
         ctx.df_table(0)
     T['context_direct'] = time.perf_counter() - t0
-    ctxs = [marketlib.make_context(info, p, a, sh if k >= 0 else None, 1801) for a, k in items]
+    gc.collect()
+    r0 = rss()
+    ctxs = [marketlib.make_context(info, p, a, sh if k >= 0 else None, 1801)
+            for a, k in items * 10]
+    T['context_bytes_per_item_no_table'] = (rss() - r0) / len(ctxs)
+    r0 = rss()
     for c in ctxs:
         c.df_table(0)
-    gc.collect()
-    r1 = rss()
+    T['table_bytes_per_item'] = (rss() - r0) / len(ctxs)
     del ctxs
-    gc.collect()
-    T['context_bytes_per_item'] = (r1 - rss()) / len(items)
 
 if liab:
     t0 = time.perf_counter()

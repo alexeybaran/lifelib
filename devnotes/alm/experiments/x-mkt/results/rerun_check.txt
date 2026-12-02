@@ -1,0 +1,82 @@
+== load: 0.91 0.96 1.03 1/115 4247
+== 1. tests, uncompiled and compiled
+22 passed in 25.46s
+22 passed in 25.46s
+== 2. generated-C audit of the hot functions
+__pyx_f_9assetkern_npv_months: 117 C lines; Python API calls (error paths excluded): none
+__pyx_f_9assetkern_npv_months_interp: 117 C lines; Python API calls (error paths excluded): none
+__pyx_f_9assetkern_npv_dates: 148 C lines; Python API calls (error paths excluded): none
+__pyx_f_9marketlib_7context_13MarketContext_df: 35 C lines; Python API calls (error paths excluded): none
+__pyx_f_9marketlib_7context_13MarketContext_df_month: 52 C lines; Python API calls (error paths excluded): none
+__pyx_f_9marketlib_7context_13MarketContext__lnp_plain: 157 C lines; Python API calls (error paths excluded): none
+__pyx_f_9marketlib_7context_13MarketContext_df_spread: 122 C lines; Python API calls (error paths excluded): none
+__pyx_f_9marketlib_7context_13MarketContext__fill_table: 31 C lines; Python API calls (error paths excluded): none
+__pyx_f_9marketlib_7context_locate: 95 C lines; Python API calls (error paths excluded): none
+== 3. BondPortfolio oracle (live modelx) vs assetkern on the same contexts
+{"context_module": "/root/alm_build/x-mkt/ext/marketlib/context.cpython-313-x86_64-linux-gnu.so", "exact_curve": true, "flat_spreads": true, "compared": 90, "max_rel_diff": 0.0, "bit_equal": 90}
+== 4. asset kernel (compiled, 10,000 bonds; 3 fresh processes, taskset -c 0)
+== 5. scenario sets (1,000 x 601 x 6 x 30)
+== 6. Market variants of dv01_sec (3 fresh processes each, taskset -c 0)
+== load: 0.98 0.97 1.02 1/114 4308
+## Market: 480 items (as_of 0..238 step 2 x shock -1/0/5/11), path 1, 361-month curves
+
+min / median over fresh processes; times per item unless stated
+
+| runtime | variant | n | load s | setup s | curve via 361 price() ms | curve via table ms | context alone µs | MB per item (curves) | KB per context alone + its 1,801-month table | liab s | peak RSS MB |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| compiled | context | 3 | 0.328 / 0.334 | 0.0944 / 0.0962 | 0.237 / 0.253 | 0.00469 / 0.00478 | 31.3 / 32 | 0.073 / 0.073 | 47 / 47 + 4.31 / 4.31 | 0.0542 / 0.0543 | 446 / 446 |
+| compiled | context_std | 3 | 0.332 / 0.338 | 0.0508 / 0.052 | 0.174 / 0.176 | 0.00461 / 0.00488 | 21.2 / 21.9 | 0.0678 / 0.0679 | 13.3 / 13.3 + 9.87 / 9.89 | 0.0563 / 0.059 | 292 / 292 |
+| compiled | scalarA | 3 | 0.331 / 0.345 | 0.0406 / 0.041 | 0.687 / 0.726 | - | - | 0.403 / 0.403 | - + - | 0.0675 / 0.0705 | 393 / 393 |
+| compiled | scalarB | 3 | 0.348 / 0.353 | 0.0396 / 0.0407 | 0.667 / 0.671 | - | - | 0.129 / 0.131 | - + - | 0.0718 / 0.0721 | 260 / 261 |
+| export | context | 1 | 0.337 / 0.337 | 0.108 / 0.108 | 0.278 / 0.278 | 0.00461 / 0.00461 | 31.9 / 31.9 | 0.0554 / 0.0554 | 46.9 / 46.9 + 4.37 / 4.37 | - | 440 / 440 |
+| export | scalarB | 1 | 0.508 / 0.508 | 0.0415 / 0.0415 | 1.16 / 1.16 | - | - | 0.112 / 0.112 | - + - | - | 175 / 175 |
+
+### Liability values (Outer.base_liability_pv(11, 1), dv01(11, 1, k) k = 0, 5, 11)
+
+* compiled context: [1121588.1421258526, 12.833560524741188, 20.25414515682496, -0.25546311819925904] (repeats identical: True)
+* compiled context_std: [1121476.2893486687, 12.793016488431022, 20.25247549614869, -0.25665307347662747] (repeats identical: True)
+* compiled scalarA: [1121588.1421258524, 12.833560524974018, 20.254145157057792, -0.2554631179664284] (repeats identical: True)
+* compiled scalarB: [1121588.1421258524, 12.833560524974018, 20.254145157057792, -0.2554631179664284] (repeats identical: True)
+
+Relative difference to compiled scalarB (PV; DV01 entries relative to PV):
+
+* compiled context: 2.08e-16, 2.08e-16, 2.08e-16, 2.08e-16
+* compiled context_std: 9.97e-05, 3.61e-08, 1.49e-09, 1.06e-09
+* compiled scalarA: 0.00e+00, 0.00e+00, 0.00e+00, 0.00e+00
+* compiled scalarB: 0.00e+00, 0.00e+00, 0.00e+00, 0.00e+00
+
+## Asset kernel on MarketContext (compiled): 10000 bonds, 314138 flows, 11 contexts in the risk set
+
+min / median of the in-process minimum over fresh processes
+
+| measure | ms | ns per flow |
+|---|---:|---:|
+| ctx_build | 0.00895 / 0.00906 |  |
+| npv_table | 0.919 / 0.965 | 2.92 / 3.07 |
+| ctx_plus_table_valuation | 1.1 / 1.1 |  |
+| npv_interp | 27.7 / 27.8 | 88 / 88.4 |
+| npv_table_disc_only | 0.971 / 0.994 | 3.09 / 3.16 |
+| npv_interp_disc_only | 4.89 / 5.19 | 15.6 / 16.5 |
+| npv_dates_spread | 34.9 / 36.2 | 111 / 115 |
+| risk_11_contexts | 12.4 / 12.6 |  |
+
+table vs per-flow interpolation, max relative difference: 0.0e+00; sum of five key-rate DV01s / parallel DV01 - 1: 2.7e-04
+
+## Scenario sets
+
+* n_scen: 1000
+* path_1ccy_standard_30: 1.15 ms (min) / 1.29 ms (median)
+* path_2ccy_standard_30: 2.58 ms (min) / 2.72 ms (median)
+* path_2ccy_standard_30_bytes: 865440
+* path_1ccy_monthly_1201: 31.5 ms (min) / 32.6 ms (median)
+* path_2ccy_monthly_1201: 82.9 ms (min) / 84.9 ms (median)
+* path_2ccy_monthly_1201_bytes: 34646448
+* dense_bytes_formula: 884672000
+* write_seconds: 3.6606159039993145
+* file_bytes: 884686395
+* mmap_path_read: 0.0368 ms (min) / 0.0381 ms (median)
+* mmap_equals_generated: True
+* make_context_mmap: 0.0203 ms (min) / 0.0219 ms (median)
+* make_context_mmap_keyrate: 0.0322 ms (min) / 0.0349 ms (median)
+* marketlib: /root/alm_build/x-mkt/ext/marketlib/context.cpython-313-x86_64-linux-gnu.so
+* load_avg: 0.97265625
