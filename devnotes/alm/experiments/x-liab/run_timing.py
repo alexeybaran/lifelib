@@ -25,7 +25,7 @@ SETS = {'S12': S12, 'S5': S5, 'BASE': (), 'PAR': (PAR,)}
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--build', required=True); p.add_argument('--book', required=True)
-    p.add_argument('--mode', choices=('pershock', 'k'), required=True)
+    p.add_argument('--mode', choices=('pershock', 'k', 'pooled'), required=True)
     p.add_argument('--shocks', default='S5'); p.add_argument('--group', type=int, default=0)
     p.add_argument('--restart', type=int, default=1); p.add_argument('--s', type=int, default=1)
     p.add_argument('--workers', type=int, default=1); p.add_argument('--closes', type=int, default=len(CLOSES))
@@ -52,6 +52,38 @@ def main():
                 row.append(V.collect(v, a.s, sh).sum.pv)
             sums[v] = row
         items = n_pol * len(closes) * (1 + len(shocks))
+    elif a.mode == 'pooled':
+        # dv01_sec's pooled_report: one task per policy values it at every close on every curve
+        # (Direct route, items deleted once read), tasks on a thread pool, summed in policy order
+        from concurrent.futures import ThreadPoolExecutor, wait
+        V = m.Valuation
+        shocks = (-1,) + SETS[a.shocks]
+        ids = list(V.point_indices())
+
+        def policy(i):
+            out = []
+            for v in closes:
+                row = []
+                for sh in shocks:
+                    row.append(V[v, i, a.s, sh].liability_pv())
+                    del V[v, i, a.s, sh]
+                out.append(row)
+            return out
+        if a.workers == 1:
+            res = [policy(i) for i in ids]
+        else:
+            with ThreadPoolExecutor(max_workers=a.workers) as pool:
+                fs = [pool.submit(policy, i) for i in ids]
+                wait(fs)
+                res = [f.result() for f in fs]
+        for ci, v in enumerate(closes):
+            row = [0.0] * len(shocks)
+            for r in res:
+                for k in range(len(shocks)):
+                    row[k] += r[ci][k]
+            sums[v] = row
+        shocks = shocks[1:]
+        items = n_pol * len(closes) * (1 + len(shocks))
     else:
         VK = m.ValuationK
         VK.restart = bool(a.restart)
@@ -61,7 +93,7 @@ def main():
             sums[v] = [r.pv[-1]] + [r.pv[j] for j in range(len(shocks))]
         items = n_pol * len(closes)
     t_sweep = time.perf_counter() - t1
-    out = {'mode': a.mode, 'shocks': a.shocks if a.mode == 'pershock' else f'group{a.group}',
+    out = {'mode': a.mode, 'shocks': a.shocks if a.mode != 'k' else f'group{a.group}',
            'restart': a.restart, 'shock_ids': list(shocks), 'book': a.book, 'policies': n_pol,
            'closes': len(closes), 'curves': 1 + len(shocks), 's': a.s, 'workers': a.workers,
            'items': items, 'valuations': n_pol * len(closes) * (1 + len(shocks)),

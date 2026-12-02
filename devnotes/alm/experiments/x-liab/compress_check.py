@@ -19,11 +19,12 @@ p = argparse.ArgumentParser()
 for x in ('--build', '--book', '--npz', '--cf0', '--json'):
     p.add_argument(x)
 p.add_argument('--k', type=int, default=200); p.add_argument('--closes', type=int, default=6)
+p.add_argument('--features', default='cf_abs')
 p.add_argument('--out-book', default='/home/user/alm_build/x-liab/books/compressed')
 a = p.parse_args()
-d = np.load(a.npz)
+d = dict(np.load(a.npz))
 book = pd.read_csv(Path(a.book) / 'model_point_table_sec.csv').iloc[d['ids']].reset_index(drop=True)
-reps, w = select_reps(d['pv'], book, np.load(a.cf0)[d['ids']], a.k, 'cf_shape', strata=True)
+reps, w = select_reps(d['pv'], book, np.load(a.cf0)[d['ids']], a.k, a.features, strata=True)
 cb = book.iloc[reps].copy()
 cb['policy_count'] = cb['policy_count'] * w
 cb['point_id'] = range(1, len(cb) + 1)
@@ -39,7 +40,7 @@ for ci, v in enumerate(CLOSES[:a.closes]):
         col = BASE if sid == -1 else sid
         offline = float((d['pv'][reps, ci, col] * w).sum())
         rows.append(abs(model - offline) / abs(offline))
-out = {'representatives': int(len(reps)), 'policies': int(len(book)), 'closes': a.closes,
+out = {'features': a.features + '+strata', 'book_out': a.out_book, 'representatives': int(len(reps)), 'policies': int(len(book)), 'closes': a.closes,
        'max_rel_diff_model_vs_offline': max(rows)}
 print(out)
 Path(a.json).write_text(json.dumps(out, indent=1))

@@ -1,6 +1,6 @@
 """Export the X-LIAB model and compile it with modelx-cython (adapted from X-SKEL's build.py).
 
-    python build.py DIR [--t N]  # export DIR/model, trace DIR/sample.py, compile DIR/model_cy
+    python build.py DIR [--t N] [--dense-rate]  # export DIR/model, trace DIR/sample.py, compile DIR/model_cy
 
 Built on the shipped book; a book is chosen at load time (``load(dir, book_dir)``).  Locked
 Spaces as dv01_sec: ESG, Market, Data, Actual.  ``Market.rate`` and ``Market.rate_differs``
@@ -70,7 +70,7 @@ for i in ids:                 # Direct route on Actual (book restatement)
 '''
 
 
-def spec(t_size=1322):
+def spec(t_size=1322, dense_rate=False):
     sec = ast.literal_eval((PRODUCT / 'spec_sec.py').read_text())
     sizes = sec['spaces']['Projection']['cells_param_size']
     proj = {'t': t_size, 'timing': 8, 'kind': 8, 'name': 8, 'y': 102, 'a': 101}
@@ -81,7 +81,7 @@ def spec(t_size=1322):
         'Market': {'cells_param_size': {
             'maturity_month': 1801, 'tenor_month': 1801,
             ('tenor_month', 'forward_month'): (361, 1202)},
-            'cells': {'rate': {'max_dense_entries': 1},
+            'cells': {'rate': {'max_dense_entries': 361 * 1202 if dense_rate else 1},
                       'rate_differs': {'max_dense_entries': 1}}},
         'Actual': {'cells_param_size': {**sizes, 't': t_size}},
         'Valuation': {'cells_param_size': {**sizes, 't': t_size, 'k': (-1, t_size + 1),
@@ -96,7 +96,7 @@ def spec(t_size=1322):
     }}
 
 
-def build(folder, t_size=1322):
+def build(folder, t_size=1322, dense_rate=False):
     folder = Path(folder).resolve()
     folder.mkdir(parents=True, exist_ok=True)
     start = time.perf_counter()
@@ -107,7 +107,7 @@ def build(folder, t_size=1322):
     finally:
         model.close()
     export_s = time.perf_counter() - start
-    (folder / 'spec.py').write_text(repr(spec(t_size)) + '\n')
+    (folder / 'spec.py').write_text(repr(spec(t_size, dense_rate)) + '\n')
     (folder / 'sample.py').write_text(SAMPLE)
     t0 = time.perf_counter()
     with open(folder / 'compile.log', 'w') as stream:
@@ -140,5 +140,6 @@ def load(folder, input_dir=None):
 if __name__ == '__main__':
     # --t N: size the month caches for this experiment's books only (N > longest frame + 1),
     # instead of MYGA_US_SEC's 1,322 (issue age 0 + 120 months' future issue)
+    # --dense-rate: Market.rate as a dense 361 x 1,202 array per Market item (dv01_sec's spec)
     sys.exit(build(sys.argv[1], int(sys.argv[sys.argv.index('--t') + 1]) if '--t' in sys.argv
-                   else 1322))
+                   else 1322, '--dense-rate' in sys.argv))

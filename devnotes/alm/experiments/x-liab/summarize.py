@@ -42,6 +42,24 @@ def main():
         out['scaling_4w'] = t[k1]['sweep_min_s'] / t[k4]['sweep_min_s']
         out['scaling_2w'] = t[k1]['sweep_min_s'] / t['lib314t-hetero2000 | --mode pershock --shocks S5 | w2']['sweep_min_s']
     out['projection_10000_policies_50_dates_one_thread_s'] = proj
+    rows = [  # (label, timing key, policies the timed book stands for)
+        ('A baseline: 12 keys, seriatim, 3.13, 1 thread', 'lib313-hetero2000 | --mode pershock --shocks S12 | w1', 2000),
+        ('B 5 keys', 'lib313-hetero2000 | --mode pershock --shocks S5 | w1', 2000),
+        ('C 5 keys, caches sized to the book', 'tight313-hetero2000 | --mode pershock --shocks S5 | w1', 2000),
+        ('D 5 keys, dense Market.rate, 3.14t, 1 thread', 'denserate314t-hetero2000 | --mode pershock --shocks S5 | w1', 2000),
+        ('E 5 keys, dense Market.rate, 3.14t, 4 workers', 'denserate314t-hetero2000 | --mode pershock --shocks S5 | w4', 2000),
+        ('F = C + 10x compression (1,000 points), 1 thread', 'tight313-compressed10000k1000 | --mode pershock --shocks S5 | w1', 10000),
+        ('G = E + 10x compression, 4 workers', 'denserate314t-compressed10000k1000 | --mode pershock --shocks S5 | w4', 10000),
+    ]
+    comb = {}
+    for label, k, n in rows:
+        if k in t:
+            sec = t[k]['sweep_min_s'] * (10_000 / n) * scale50
+            comb[label] = {'seconds_10000_policies_50_dates': sec}
+    base = comb.get(rows[0][0], {}).get('seconds_10000_policies_50_dates')
+    for v in comb.values():
+        v['speedup_vs_baseline'] = base / v['seconds_10000_policies_50_dates'] if base else None
+    out['combinations'] = comb
     print(json.dumps({k: v for k, v in out.items() if k != 'timing'}, indent=1))
     (R / 'summary.json').write_text(json.dumps(out, indent=1))
 

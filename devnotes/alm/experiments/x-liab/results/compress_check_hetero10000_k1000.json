@@ -1,0 +1,8 @@
+{
+ "features": "cf_abs+strata",
+ "book_out": "/home/user/alm_build/x-liab/books/compressed10000_k1000",
+ "representatives": 999,
+ "policies": 10000,
+ "closes": 6,
+ "max_rel_diff_model_vs_offline": 3.4824324464229907e-15
+}
