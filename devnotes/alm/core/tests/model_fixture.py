@@ -26,7 +26,7 @@ FWD = views.forward_id(0, 12)
 RULE = StrategySpec('rule')
 LP = StrategySpec('mandate')
 NO_BUF = (('buffer_method', 'none'),)
-LEAN = (('ladder_buffer', -1.0), ('cash_floor_ratio', 0.0))
+LEAN = (('ladder_buffer', -1.0), ('operating_cash', 0.0))
 HC = Haircuts((HaircutRule('receipts', 'rating', 'BBB', 0.10),
                HaircutRule('sales', '*', '*', 0.02, max_months_held=12),
                HaircutRule('sales', 'rating', 'BBB', 0.05)))
@@ -57,9 +57,11 @@ SPECS = {
     4: RunSpec(horizon=T, decision_every=6, label='no merge, decisions every 6 months'),
     5: RunSpec(horizon=T, strategy=StrategySpec('none', NO_BUF), label='hold, no buffer'),
     # 6-8: the buffer reserved for margin calls between decisions (setting buffer_use='margin')
-    6: RunSpec(horizon=T, strategy=StrategySpec('none', (('buffer_use', 'margin'),)),
+    6: RunSpec(horizon=T, strategy=StrategySpec('none', (('buffer_use', 'margin'),
+                                                          ('buffer_method', 'stress'))),
                label='hold, stress buffer (net), reserved'),
-    7: RunSpec(horizon=T, strategy=StrategySpec('none', (('buffer_mode', 'gross'), ('buffer_use', 'margin'))),
+    7: RunSpec(horizon=T, strategy=StrategySpec('none', (('buffer_mode', 'gross'), ('buffer_use', 'margin'),
+                                                          ('buffer_method', 'stress'))),
                label='hold, gross, reserved'),
     8: RunSpec(horizon=T, strategy=StrategySpec('none', (('buffer_method', 'linear'), ('buffer_mult', 1.5),
                                                           ('buffer_use', 'margin'))),
@@ -77,9 +79,9 @@ SPECS = {
                 label='optimiser at the first decision, rule after'),
     19: RunSpec(horizon=T, strategy=StrategySpec('rule', (('use_optimiser', lp_after_first),)),
                 label='rule at the first decision, optimiser after (a predicate)'),
-    24: RunSpec(horizon=T, strategy=StrategySpec('rule', (('cash_floor_ratio', 0.90),)),
+    24: RunSpec(horizon=T, strategy=StrategySpec('rule', (('operating_cash', 0.90),)),
                 label='rule, floor 90% of the liability value'),
-    25: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('cash_floor_ratio', 0.90),)),
+    25: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('operating_cash', 0.90),)),
                 label='mandate, floor 90% of the liability value'),
     26: RunSpec(horizon=T, strategy=StrategySpec('llsba', (('llsba_code', 'P'),)),
                 label="a framework's strategy kind (registered): the rule, LLSBA code P"),
@@ -102,9 +104,9 @@ SPECS = {
                                                           ('reinvest_pool_per_bucket', 3))),
                 label='reinvestment pro rata, not merged'),
     22: RunSpec(horizon=T, opening=Scaled(amount=2.0e6, cash=1.0e5), label='funding trial b = 2e6'),
-    23: RunSpec(horizon=T, strategy=StrategySpec('none', (('cash_floor_ratio', 1.00),
+    23: RunSpec(horizon=T, strategy=StrategySpec('none', (('operating_cash', 1.00),
                                                           ('buffer_method', 'none'))),
-                label='hold, a binding cash floor (100% of the liability value; a test device)'),
+                label='hold, a binding cash floor (operating cash 100% of the assets; a test device)'),
 }
 
 
@@ -165,10 +167,16 @@ def specs():
     # the hedged position under the rule and the mandate without a margin buffer: a margin
     # call in a decision month must be funded (review finding 1)
     # buffer use between decisions (owner: option B 'cash' the default; 'margin' reserved)
-    out[27] = RunSpec(horizon=T, opening=hp, strategy=StrategySpec('rule', (('buffer_use', 'cash'),)),
+    out[27] = RunSpec(horizon=T, opening=hp, strategy=StrategySpec('rule', (('buffer_use', 'cash'),
+                                                                        ('buffer_method', 'stress'))),
                       label='hedged, rule, stress buffer used as cash (B)')
-    out[28] = RunSpec(horizon=T, opening=hp, strategy=StrategySpec('rule', (('buffer_use', 'margin'),)),
+    out[28] = RunSpec(horizon=T, opening=hp, strategy=StrategySpec('rule', (('buffer_use', 'margin'),
+                                                                        ('buffer_method', 'stress'))),
                       label='hedged, rule, stress buffer reserved for margin')
+    # the payer swap alone, the default (forward) buffer: settlements against margin (test iii)
+    out[33] = RunSpec(horizon=T, opening=Position(books=((-3, hp.books[1][1]),),
+                                                  units=(hp.units[1],)),
+                      strategy=StrategySpec('none'), label='the payer swap alone, forward buffer')
     out[20] = RunSpec(horizon=T, opening=hp, strategy=StrategySpec('rule', NO_BUF),
                       label='hedged, rule, no buffer')
     out[21] = RunSpec(horizon=T, opening=hp, strategy=StrategySpec('mandate', NO_BUF),

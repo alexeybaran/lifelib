@@ -255,18 +255,18 @@ def test_foreign_currency_csa_swept_after_margin(m, r):
 
 @pytest.mark.parametrize('r', [0, 1, 12, 23])
 def test_one_cash_floor_every_month(m, r):
-    """Review finding 6 (model side): one cash floor -- ``max(min_cash, cash_floor_ratio x
-    liability value at the latest close)`` -- is the decision's ``DecisionInputs.floor``, the
+    """Review finding 6 (model side): one cash floor -- the operating cash ``max(min_cash,
+    operating_cash x asset_base(t))`` (owner, 2026-12-02) -- is the decision's
+    ``DecisionInputs.floor``, the
     level the funding rule restores after a decision and the level funding months keep: at
     the end of every month the reporting liquidity is at or above it, unless every free unit
-    is sold (run 23: a floor of 100% of the liability value, binding by design).  On
+    is sold (run 23: an operating cash of 100% of the assets, binding by design).  On
     30e0f88 funding months kept only ``min_cash`` (0) and decisions read another floor."""
     R = m.Path[0].Run[r]
     f = m.Path[0].fxv
     for t in range(R.v0(), R.last() + 1):
         fl = R.cash_floor(t)
-        assert fl == max(R.param('min_cash'),
-                         R.param('cash_floor_ratio') * m.Path[0].liab_value(R.floor_close(t)))
+        assert fl == max(R.param('min_cash'), R.param('operating_cash') * R.asset_base(t))
         lq = float(R.cash(t) @ f(t))
         if lq < fl * (1 - 1e-9) - 1e-6:          # only when nothing free is left to sell
             free = sum(float(np.sum((np.maximum(u, 0.0) - R.enc(t).get(d, 0.0))
@@ -367,6 +367,39 @@ def test_reinvestment_merged_equals_unmerged(m):
     assert max(len(R31.qty(t)) for t in range(T)) <= 4 < max(len(R32.qty(t)) for t in range(T))
 
 
+def test_forward_buffer_swap_settlements_offset_by_margin(m):
+    """Owner's buffer, test (iii): the payer swap alone (run 33).  Its expected settlements over
+    the 12 months are paid and returned through the margin on its MTM: unstressed, cash flows
+    plus margin change net to the carry on the MTM (its forward value grows at the discount
+    rate), not to the settlements.  The stresses then move the margin by the stressed MTM
+    change; the buffer is the worst."""
+    R = m.Path[0].Run[33]
+    f = m.Path[0].fxv
+    for t in (11, 23):
+        q = R.qty(t - 1)
+        settle = sum(float(np.einsum('p,pch,c->h', q[d], R.expected_receipts(d, t), f(t))[-1])
+                     for d in q)
+        fm, m0 = R.forward_mtm(t, False), R.mtm(t, False)
+        net_base = settle + float(fm[0].sum() - m0.sum())
+        assert abs(net_base) < 0.5 * abs(settle)               # margin returns most of it
+        assert abs(net_base) <= 0.04 * abs(float(m0.sum()))    # the rest is carry (< 4% a year)
+        cf = R.buffer_cf(t, False)
+        worst = min(float(cf.sum()) + float(x) for x in fm.sum(axis=1) - m0.sum())
+        assert R.buffer(t) == pytest.approx(max(0.0, -worst), rel=1e-12)
+        assert R.cash_floor(t) == 0.0                          # assets: the swap's MTM (< 0)
+
+
+def test_forward_buffer_no_lookahead(m):
+    """Owner's buffer, test (vi): it is computed on the forward view from the node -- paths 0
+    and 9001 share the history up to the jump (month 29), so the buffers at the decisions of 11
+    and 23 are bit-identical although the window of 23 spans the jump."""
+    for r in (0, 33):
+        for t in (11, 23):
+            assert m.Path[0].Run[r].buffer(t) == m.Path[9001].Run[r].buffer(t)
+            assert np.array_equal(m.Path[0].Run[r].forward_mtm(t, False),
+                                  m.Path[9001].Run[r].forward_mtm(t, False))
+
+
 def test_buffer_policies(m):
     """Net (default) <= gross; the linear estimate times a multiplier is a setting."""
     t = 11
@@ -445,8 +478,9 @@ def test_liability_discount_role_setting(m):
 # ------------------------------------------------------------------ 10. strategy
 
 def _after_plan(D, pl):
-    """Liquidity after a decision's plan (cash by currency at fx) and the stressed buffer of
-    the post-plan positions (worst named stress, net) -- computed here."""
+    """Liquidity after a decision's plan (cash by currency at fx) and its buffer: the stressed
+    buffer of the post-plan positions (worst named stress, net), computed here, when the inputs
+    carry stress columns; the inputs' fixed buffer otherwise (the default 'forward' buffer)."""
     inp = D.inputs()
     liq = float((inp.cash + pl.cash_delta) @ inp.fx)
     h, c = inp.held, inp.cand
@@ -456,31 +490,34 @@ def _after_plan(D, pl):
         q[pos[(int(a), int(b))]] += d
     u = np.zeros(c.n)
     np.add.at(u, np.searchsorted(c.row, pl.buy_rows), pl.buy_units)
+    if h.dvd.shape[1] == 0:          # no stress columns: the fixed buffer of the inputs
+        return inp, liq, float(inp.buffer)
     buf = max(0.0, max(-(q @ h.dvd[:, k] + u @ c.dvd[:, k]) for k in range(h.dvd.shape[1])))
     return inp, liq, buf
 
 
 @pytest.mark.parametrize('base,high', [(0, 24), (1, 25)])
-def test_cash_floor_ratio_changes_the_plan(m, base, high):
-    """Finding 6: ``cash_floor_ratio`` sets the decision's floor (min_cash + ratio x liability
-    value, excluding the buffer), and both strategies honour it.  At 90% (runs 24 rule, 25
+def test_operating_cash_changes_the_plan(m, base, high):
+    """Finding 6: ``operating_cash`` sets the decision's floor (max(min_cash, share x the
+    assets), excluding the buffer), and both strategies honour it.  At 90% (runs 24 rule, 25
     mandate; the T = 36 book is cash-rich) the floor binds: the funding months before the first
     decision sell to keep it (one floor), and the plans differ from the 1% default (runs 0, 1):
-    they leave liquidity >= floor + the post-plan buffer, which the default plan does not."""
+    they leave liquidity >= floor + the buffer; the default run's floor is 2% of its assets."""
     for t in (11, 23):
         a, b = m.Path[0].Run[base].plan(t), m.Path[0].Run[high].plan(t)
         assert not (np.array_equal(a.buy_rows, b.buy_rows) and np.allclose(a.buy_units, b.buy_units)
                     and np.isclose(a.sell_units.sum(), b.sell_units.sum()))
         R = m.Path[0].Run[high]
         inp, liq, buf = _after_plan(R.Decision[t], b)
-        assert inp.floor == pytest.approx(0.90 * R.P.liab_value(t))
+        assert inp.floor == pytest.approx(0.90 * R.asset_base(t))
         if t == 11:     # one floor: the funding months before the decision already kept it
             assert any(len(R.plan(u).sell_units) for u in range(R.v0(), t))
             assert float(inp.cash @ inp.fx) >= inp.floor * (1 - 1e-9)
         assert liq >= inp.floor + buf - 1e-6 * inp.floor
         assert b.diagnostics['floor_gap'] == 0.0
-        ia = m.Path[0].Run[base].Decision[t].inputs()      # the default run, its own inputs
-        assert float((ia.cash + a.cash_delta) @ ia.fx) < inp.floor
+        ia = m.Path[0].Run[base].Decision[t].inputs()      # the default run (2%), its own floor
+        assert ia.floor == pytest.approx(0.02 * m.Path[0].Run[base].asset_base(t))
+        assert ia.floor < inp.floor
 
 
 def _idle(inp, pl, ladder_buffer=0.10):

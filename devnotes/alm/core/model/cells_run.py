@@ -459,19 +459,26 @@ def saa(dm):
     return pf.saa.weights([(bucket_keys(d, dm), val(d, dm).pvc, q[d]) for d in q])
 
 
-def assets_at(dm):
-    """Cash-instrument value of the positions after the decision of close dm (reporting)."""
-    q = qty(dm)
-    return float(sum(float(np.maximum(q[d], 0.0) @ np.maximum(val(d, dm).pvc, 0.0)) for d in q))
-
-
 def cash_target(t):
-    """Target liquidity of a reinvestment month: the cash floor, the buffer set at the latest
-    decision (option B: part of the cash until the next decision rebuilds it) and
-    ``reinvest_cash_share`` x the assets at that decision."""
+    """Target liquidity of a reinvestment month (owner: the buffer is the target cash): the
+    operating cash (``cash_floor``) plus the buffer on a rolling window (``target_buffer``)."""
+    return cash_floor(t) + target_buffer(t)
+
+
+def target_buffer(t):
+    """The buffer in the reinvestment target at close t, on the positions held before the
+    month's trades.  'forward': the window's cash flows recomputed every month and the margin
+    change every month (``target_margin='monthly'``, default) or the latest decision's held
+    ('decision').  Other methods: the buffer held since the latest decision."""
+    if param('buffer_method') != 'forward':
+        return held_buffer(t)
+    if param('target_margin') == 'monthly':
+        return buffer_on(t, False)
     d = last_decision(t)
-    extra = param('reinvest_cash_share') * assets_at(d) if d >= 0 else 0.0
-    return cash_floor(t) + held_buffer(t) + extra
+    if d < 0:
+        return pf.buffers.bracket(buffer_cf(t, False))
+    return pf.buffers.bracket(buffer_cf(t, False), forward_mtm(d, True), mtm(d, True),
+                              param('buffer_mode'))
 
 
 def reinvest_pool(t):
@@ -683,10 +690,23 @@ def buffer_after(t):
 
 
 def buffer_on(t, after):
+    """The buffer above the cash floor at close t, on the positions held before
+    (``after=False``) or after the month's trades.  ``buffer_method`` (owner, 2026-12-02):
+
+    * ``'forward'`` (default): ``max(0, -min_s [sum of the window's expected cash flows
+      (``buffer_cf``) + agg(MTM_s(t + 1 + H) - MTM(t + 1))])`` -- cash flows and margin
+      movements offset; the derivatives' value at the horizon on the forward view under each
+      named stress and unstressed (``forward_mtm``); today's margin is settled, only the change
+      counts; ``buffer_mode`` 'net' / 'gross' across netting sets.  The owner's whole buffer is
+      this plus the operating cash (the cash floor, ``cash_floor``);
+    * ``'stress'`` / ``'linear'``: the instantaneous stressed margin call (the earlier
+      default; linear x ``buffer_mult``); ``'none'``."""
     method = param('buffer_method')
     mode = param('buffer_mode')
     if method == 'none':
         return 0.0
+    if method == 'forward':
+        return pf.buffers.bracket(buffer_cf(t, after), forward_mtm(t, after), mtm(t, after), mode)
     if method == 'stress':
         return pf.buffer(stress_dmtm(t, after), mode)
     if method == 'linear':
@@ -695,12 +715,88 @@ def buffer_on(t, after):
     raise ValueError(f'unknown buffer method {method!r}')
 
 
+def expected_receipts(d, t):
+    """Receipts expected from each package of cohort d in each month after close t, by
+    currency: [npkg, C, H] cumulative (every leg -- derivative settlements included --
+    floating coupons forward-projected, supplied rows' expectations as of the node)."""
+    H = param('buffer_months')
+    return dec.expected_ladder(cohort(d), ctx(t), np.arange(1, H + 1), C)
+
+
+def buffer_cf(t, after):
+    """Expected cash flow of each month of the window after close t (reporting; receipts > 0):
+    the positions' expected receipts (derivative settlements included) less the liability
+    payments expected at the latest valuation close <= t, shifted to the window.  Unshocked:
+    the stress acts on margin only (v1)."""
+    H = param('buffer_months')
+    q = qty(t) if after else qty(t - 1)
+    f = P.fxv(t)
+    cum = np.zeros(H)
+    for d in q:
+        cum = cum + np.einsum('p,pch,c->h', q[d], expected_receipts(d, t), f)
+    rec = np.diff(np.concatenate([[0.0], cum]))
+    c = floor_close(t)
+    fl = P.Liabilities.expected_flows(c)
+    liab = np.array([fl[k] if 0 <= k < len(fl) else 0.0 for k in range(t - c, t - c + H)])
+    return rec - liab * f[REP]
+
+
+def deriv_cohort(d):
+    """Cohort d's derivative legs as an attached book (0: none)."""
+    b = cohort(d)
+    if b.kind != 'legs' or not np.any(b.book.pk_has_deriv):
+        return 0
+    dv = b.deriv_view()
+    if dv is None or dv.nleg == 0:
+        return 0
+    return assetlib.attach(dv, Scenarios.set_info(), Universe.csas, label=f'derivatives {d}')
+
+
+def forward_mtm(t, after):
+    """[S, NS]: the derivatives' MTM per netting set at the horizon (node t + 1 + H) on the
+    forward view from the close t (``P.forward_view``), unstressed (row 0) and under each named
+    stress (``stresses``): one valuation of the derivative legs per stress."""
+    q = qty(t) if after else qty(t - 1)
+    js = (-1,) + tuple(Scenarios.shock_index(n) for n in param('stresses'))
+    dv = {d: deriv_cohort(d) for d in q}
+    dv = {d: b for d, b in dv.items() if not isinstance(b, int)}
+    out = np.zeros((len(js), NS))
+    if not dv:
+        return out + mtm(t, after)[None, :]
+    fpath, fix = P.forward_view(t)
+    info = Scenarios.set_info()
+    node = min(t + 1 + param('buffer_months'), n_nodes - 1)
+    for a, j in enumerate(js):
+        c = mkl.make_context(info, fpath, node, Scenarios.shock_def(j), Scenarios.n_table, fix)
+        for d, b in dv.items():
+            out[a] = out[a] + pf.mtm_by_netting(cohort(d), q[d], assetlib.values(b, c).pv, NS)
+    return out
+
+
+def asset_value(u, after):
+    """Market value of the positions at close u (reporting, cash excluded): held before the
+    month's trades (``after=False``) or after them."""
+    q = qty(u) if after else qty(u - 1)
+    return float(sum(float(q[d] @ val(d, u).pv) for d in q))
+
+
+def asset_base(t):
+    """The operating cash's base at close t: the positions' market value at the decision (held
+    before its trades); between decisions the value after the latest decision (held, so the
+    selective valuation values nothing more); before the first decision the opening value."""
+    if is_decision(t):
+        return asset_value(t, False)
+    d = last_decision(t)
+    return asset_value(d, True) if d >= 0 else asset_value(v0() - 1, True)
+
+
 def cash_floor(t):
     """THE cash floor (reporting currency, excluding the margin buffer), one definition for
     decisions (``DecisionInputs.floor``), the funding rule after a decision and funding
-    months: ``max(min_cash, cash_floor_ratio x liability value)``, the liability value at the
-    latest valuation close at or before t (decisions are closes)."""
-    return max(param('min_cash'), param('cash_floor_ratio') * P.liab_value(floor_close(t)))
+    months: the operating cash, ``max(min_cash, operating_cash x asset_base(t))`` (owner,
+    2026-12-02: 2% of the assets by default; it replaces the earlier ``cash_floor_ratio`` x
+    liability value and ``reinvest_cash_share`` x assets)."""
+    return max(param('min_cash'), param('operating_cash') * asset_base(t))
 
 
 def floor_close(t):

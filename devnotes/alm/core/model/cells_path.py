@@ -128,3 +128,17 @@ def liab_ladder(c, edges):
     for b, e in enumerate(edges):
         out[REP, b] = cum[min(int(e), len(f))]
     return out
+
+
+def forward_view(t):
+    """(path, fixing table) of the forward view from the close of month t (node t + 1) over the
+    cash buffer's window: history up to the node, forward-implied after it (no look-ahead)."""
+    n = t + 1
+    H = Strategy.defaults['buffer_months']
+    base, i = scen_source()
+    fset = derived.conditional(base, i, n, max(1, min(H, n_nodes - 1 - n)), spread_view)
+    fpath = fset.path(0)
+    info = Scenarios.set_info()
+    fix = mkl.fixings.build(info, fpath, None, base_date - 400,
+                            info.node_date(min(n + H, n_nodes - 1)) + 5)
+    return fpath, fix
