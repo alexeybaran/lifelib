@@ -1,0 +1,45 @@
+run                                trials  peakMB   endMB  loadMB  maxArrMB  endArrMB   time_s  retained / inspect
+compiled_L2rel_cert_kink_m0           207     309      79      33        65         0    13.56  {"Path":{"items":0,"collect_results":2}}
+compiled_L2rel_cert_kink_m3           360     324      84      33        65         0    13.17  {"Path":{"items":0,"collect_results":2}}
+compiled_L2rel_hom_m2                  67     330     170      33        65         0     5.10  {"Path":{"items":0,"collect_results":2}}
+export_L2_cert_kink_m0                207     872     872      64       781         0    14.90  {"Path":{"items":0,"collect_results":2}} | inspect: +1MB, arrays 0->13803, 1.11s
+export_L2_cert_kink_m3                360    1386    1386      32      1310         0    15.33  {"Path":{"items":0,"collect_results":2}} | inspect: +34MB, arrays 0->24603, 0.88s
+export_L2_hom_m2                       67     404     362      32       345         0     3.14  {"Path":{"items":0,"collect_results":2}} | inspect: +0MB, arrays 0->4203, 0.22s
+export_L2rel_cert_kink_m0             207     322      73      32        65         0    12.25  {"Path":{"items":0,"collect_results":2}}
+export_L2rel_cert_kink_m3             360     323      68      32        65         0    14.11  {"Path":{"items":0,"collect_results":2}}
+export_L2rel_hom_m2                    67     321     168      32        65         0     3.85  {"Path":{"items":0,"collect_results":2}}
+live_L2_cert_kink_m0                  207     862     863      50       781         0    17.60  {"Path":{"items":0,"collect_results":1,"cells_values":0},"graph_nodes":5} | inspect: +104MB, arrays 0->13803, 2.23s
+live_L2_cert_kink_m3                  360    1409    1409      49      1310         0    24.12  {"Path":{"items":0,"collect_results":1,"cells_values":0},"graph_nodes":5} | inspect: +207MB, arrays 0->24603, 2.76s
+live_L2_hom_m2                         67     422     379      49       345         0     5.41  {"Path":{"items":0,"collect_results":1,"cells_values":0},"graph_nodes":5} | inspect: +25MB, arrays 0->4203, 0.56s
+live_L2rel_cert_kink_m0               207     338      89      49        65         0    17.18  {"Path":{"items":0,"collect_results":1,"cells_values":0},"graph_nodes":5}
+live_L2rel_cert_kink_m3               360     339      85      49        65         0    24.06  {"Path":{"items":0,"collect_results":1,"cells_values":0},"graph_nodes":5}
+live_L2rel_hom_m2                      67     337      94      49        65         0     5.84  {"Path":{"items":0,"collect_results":1,"cells_values":0},"graph_nodes":5}
+export_V3rel_cert_kink_m0_d01           0     322      85      32        65         0    28.16  {"Val":{"items":0,"collect_results":2}}
+export_V3rel_hom_m2_d01                 0     351     198      64        65         0    10.09  {"Val":{"items":0,"collect_results":2}}
+live_V3rel_cert_kink_m0_d01             0     341      98      50        65         0    38.02  {"Val":{"items":0,"collect_results":1,"cells_values":0},"graph_nodes":5}
+live_V3rel_hom_m2_d01                   0     337      83      50        65         0    10.53  {"Val":{"items":0,"collect_results":1,"cells_values":0},"graph_nodes":5}
+export_L2rel_cert_kink_m0             207     322      73      32        65         0    10.46  {"Path":{"items":0,"collect_results":2}}
+export_L2rel_cert_kink_m3             360     323      68      32        65         0    11.30  {"Path":{"items":0,"collect_results":2}}
+export_L2rel_hom_m2                    67     327     170      32        65         0     3.59  {"Path":{"items":0,"collect_results":2}}
+export_L5_cert_kink_m0                207     325      76      32        65         0    10.93  {"PathK":{"items":0,"collect_results":2}}
+export_L5_cert_kink_m3                360     330      88      32        65         0    11.11  {"PathK":{"items":0,"collect_results":2}}
+export_L5_hom_m2                       67     319      67      32        65         0     3.56  {"PathK":{"items":0,"collect_results":2}}
+live_L2rel_cert_kink_m0               207     340      93      49        65         0    14.88  {"Path":{"items":0,"collect_results":1,"cells_values":0},"graph_nodes":5}
+live_L2rel_cert_kink_m3               360     344      94      49        65         0    17.75  {"Path":{"items":0,"collect_results":1,"cells_values":0},"graph_nodes":5}
+live_L2rel_hom_m2                      67     337     185      49        65         0     4.87  {"Path":{"items":0,"collect_results":1,"cells_values":0},"graph_nodes":5}
+live_L5_cert_kink_m0                  207     341      87      50        65         0    15.30  {"PathK":{"items":0,"collect_results":1,"cells_values":0},"graph_nodes":5}
+live_L5_cert_kink_m3                  360     346     104      50        65         0    19.54  {"PathK":{"items":0,"collect_results":1,"cells_values":0},"graph_nodes":5}
+live_L5_hom_m2                         67     335      85      50        65         0     4.74  {"PathK":{"items":0,"collect_results":1,"cells_values":0},"graph_nodes":5}
+compiled_L5_cert_kink_m0              207     327      79      33        65         0    13.21  {"PathK":{"items":0,"collect_results":2}}
+compiled_L5_cert_kink_m3              360     325      84      33        65         0    14.26  {"PathK":{"items":0,"collect_results":2}}
+compiled_L5_hom_m2                     67     321      68      33        65         0     4.99  {"PathK":{"items":0,"collect_results":2}}
+export_L5_cert_kink_m0                207     356      94      65        65         0    15.20  {"PathK":{"items":0,"collect_results":2}}
+export_L5_cert_kink_m3                360     323      83      32        65         0    14.94  {"PathK":{"items":0,"collect_results":2}}
+export_L5_hom_m2                       67     319      67      32        65         0     4.01  {"PathK":{"items":0,"collect_results":2}}
+export_V5_cert_kink_m0_d01              0     338     159      32        65         0    27.77  {"ValK":{"items":0,"collect_results":2}}
+export_V5_hom_m2_d01                    0     353     103      65        65         0    10.30  {"ValK":{"items":0,"collect_results":2}}
+live_L5_cert_kink_m0                  207     341      75      50        65         0    18.38  {"PathK":{"items":0,"collect_results":1,"cells_values":0},"graph_nodes":5}
+live_L5_cert_kink_m3                  360     347     195      50        65         0    24.80  {"PathK":{"items":0,"collect_results":1,"cells_values":0},"graph_nodes":5}
+live_L5_hom_m2                         67     336      80      50        65         0     5.26  {"PathK":{"items":0,"collect_results":1,"cells_values":0},"graph_nodes":5}
+live_V5_cert_kink_m0_d01                0     354     175      50        65         0    41.83  {"ValK":{"items":0,"collect_results":1,"cells_values":0},"graph_nodes":5}
+live_V5_hom_m2_d01                      0     338      84      51        65         0    10.47  {"ValK":{"items":0,"collect_results":1,"cells_values":0},"graph_nodes":5}

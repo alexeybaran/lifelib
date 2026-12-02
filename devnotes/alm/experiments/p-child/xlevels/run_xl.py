@@ -84,12 +84,12 @@ def cmd_solve(a, m, strat):
             if a.emulate_release:
                 emulate_release(m, k)
                 xlmon.note('released')
-    elif a.layout == 'V3':
-        res = m.Val.collect(strat, a.method).individual
+    elif a.layout in ('V3', 'V5'):
+        res = (m.Val if a.layout == 'V3' else m.ValK).collect(strat, a.method).individual
         for v, r in sorted(res.items()):
             paths.append({'v': v, 'worst': r.worst, 'reqs': list(r.reqs)})
     else:
-        space = {'L2': 'Path', 'L3': 'PathC', 'L4': 'PathN'}[a.layout]
+        space = {'L2': 'Path', 'L3': 'PathC', 'L4': 'PathN', 'L5': 'PathK'}[a.layout]
         res = getattr(m, space).collect(strat, a.method).individual
         for k, r in sorted(res.items()):
             paths.append({'k': k, 'x': r.x, 'lo': r.lo, 'nfev': r.nfev})
@@ -166,7 +166,7 @@ def main():
     a = ap.parse_args()
     strat, params = xlbuild.case_params(a.case, a.n_bonds)
     layouts = {'L1': ('L1',), 'L2': ('L2',), 'L3': ('L3',), 'L4': ('L1', 'L4'),
-               'V3': ('V3',)}[a.layout]
+               'V3': ('V3',), 'L5': ('L5',), 'V5': ('V5',)}[a.layout]
     kw = xlbuild.model_kw(params, layouts, sweep=a.sweep,
                           dates=tuple(int(x) for x in a.dates.split(',')))
     if a.monitor:

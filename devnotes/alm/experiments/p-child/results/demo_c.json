@@ -1,0 +1,21 @@
+{
+ "group_seconds": 0.1194514909998361,
+ "group_cells": {
+  "a": 0.01684210530947894,
+  "b": 0.014736842131242156,
+  "c": 0.022105263196863234
+ },
+ "group_equal_hand_loop": true,
+ "group_retained_graph_nodes": 2,
+ "group_invalidated_by_base_edit": true,
+ "cohort_seconds": 0.013635635999889928,
+ "cohort_values": {
+  "1": 3035.1904000000004,
+  "2": 3070.7632000000003,
+  "3": 3106.7208
+ },
+ "cohort_equal_hand_loop": true,
+ "cohort_blocks_made": 30,
+ "cohort_blocks_alive_after": 0,
+ "empty_domain": "ValueError: the collect domain is empty"
+}

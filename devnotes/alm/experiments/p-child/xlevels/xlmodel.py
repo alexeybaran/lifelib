@@ -104,6 +104,30 @@ def _l4_solve():
     return (r.x, r.lo, r.nfev)
 
 
+def _l5_solve():
+    """P-CHILD: Trial is a child Space of the path item and declares collect (one coordinate)."""
+    if method == 0:
+        r = solverlib.least_feasible(
+            xlmon.wrap(lambda bb: Trial.collect(bb).sum.min_liq >= 0.0), 0.0, hi(), rtol=solve_rtol)
+    elif method == 1:
+        r = solverlib.root(xlmon.wrap(lambda bb: Trial.collect(bb).sum.min_liq), 0.0, hi(),
+                           rtol=solve_rtol)
+    elif method == 2:
+        r = solverlib.root(xlmon.wrap(lambda bb: Trial.collect(bb).sum.min_dliq), 0.0, hi(),
+                           rtol=solve_rtol)
+    else:
+        f = xlmon.wrap(lambda bb: Trial.collect(bb).sum.min_liq)
+        total = 0.0
+        for fr in sweep_fracs:
+            total += f(fr * pv_liab())
+        return (total, 0.0, len(sweep_fracs))
+    return (r.x, r.lo, r.nfev)
+
+
+def _v5_reqs():
+    return tuple(r.x for r in Path.collect().individual.values())
+
+
 def _l1_solve(strat, method):
     """E1b: the solve as a Cell of the durable PathD[k]; each trial one TrialD.collect."""
     if method == 0:
@@ -201,6 +225,45 @@ def build_model(params=None, name='XLEV', layouts=('L2',), rtol=1e-6, paths=None
         pn.new_cells('solve', _l4_solve)
         pn.set_collect(over={'k': 'path_ids'}, outputs=_path_outputs)
 
+    if 'L5' in layouts:
+        # P-CHILD: L2 with collect at both levels; nothing released by hand
+        pk = m.new_space_from_module(path_cells, name='PathK',
+                                     formula=lambda k, strat, method: None, refs=prefs)
+        pk.new_cells('solve', _l5_solve)
+        tk = pk.new_space('Trial', formula=lambda b, dummy: {'refs': {'path': pspace}})
+        _add_trial_cells(tk, trial_cells)
+        tk.pspace = pk
+        tk.path = None
+        tk.one = (0,)
+        for n, x in {**common, 'data': data}.items():
+            setattr(tk, n, x)
+        tk.set_collect(over={'dummy': 'one'}, outputs=_trial_outputs)
+        pk.set_collect(over={'k': 'path_ids'}, outputs=_path_outputs)
+
+    if 'V5' in layouts:
+        # P-CHILD: three levels, collect at each: Val over dates, Val.Path over k, Trial per trial
+        val = m.new_space('ValK', formula=lambda v, strat, method: None)
+        val.dates = tuple(dates)
+        val.new_cells('reqs', _v5_reqs)
+        vp = val.new_space('Path', formula=lambda k: None)
+        for n, f in __import__('inspect').getmembers(path_cells, __import__('inspect').isfunction):
+            if f.__module__ == path_cells.__name__:
+                vp.new_cells(n, f)
+        for n, x in {**prefs, 'date_step': date_step}.items():
+            setattr(vp, n, x)
+        vp.liab.formula = _val_path_liab
+        vp.new_cells('solve', _l5_solve)
+        vp.set_collect(over={'k': 'path_ids'}, outputs=_path_outputs)
+        vt = vp.new_space('Trial', formula=lambda b, dummy: {'refs': {'path': pspace}})
+        _add_trial_cells(vt, trial_cells)
+        vt.pspace = vp
+        vt.path = None
+        vt.one = (0,)
+        for n, x in {**common, 'data': data}.items():
+            setattr(vt, n, x)
+        vt.set_collect(over={'dummy': 'one'}, outputs=_trial_outputs)
+        val.set_collect(over={'v': 'dates'}, outputs=_val_outputs)
+
     if 'V3' in layouts:
         val = m.new_space('Val', formula=lambda v, strat, method: None)
         val.dates = tuple(dates)
@@ -225,7 +288,7 @@ def build_model(params=None, name='XLEV', layouts=('L2',), rtol=1e-6, paths=None
     return m
 
 
-SPACES = ('Data', 'Path', 'PathC', 'PathD', 'TrialD', 'PathN', 'Val')
+SPACES = ('Data', 'Path', 'PathC', 'PathD', 'TrialD', 'PathN', 'Val', 'PathK', 'ValK')
 
 
 def retained(m):

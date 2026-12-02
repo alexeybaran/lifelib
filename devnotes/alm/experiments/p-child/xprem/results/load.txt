@@ -1,0 +1,2 @@
+load at start: 1.96 1.75 1.86
+load at end: 3.34 2.25 2.03

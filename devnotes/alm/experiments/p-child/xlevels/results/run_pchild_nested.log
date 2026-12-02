@@ -1,0 +1,24 @@
+load at start: 0.93 1.53 1.84
+wrote results/nested/live_L5_cert_kink_m0.json
+wrote results/nogc/live_L5_cert_kink_m0.json
+wrote results/nested/live_L5_hom_m2.json
+wrote results/nogc/live_L5_hom_m2.json
+wrote results/nested/live_L5_cert_kink_m3.json
+wrote results/nogc/live_L5_cert_kink_m3.json
+wrote results/nested/live_V5_hom_m2_d01.json
+wrote results/nested/live_V5_cert_kink_m0_d01.json
+wrote results/nested/export_L5_cert_kink_m0.json
+wrote results/nogc/export_L5_cert_kink_m0.json
+wrote results/nested/export_L5_hom_m2.json
+wrote results/nogc/export_L5_hom_m2.json
+wrote results/nested/export_L5_cert_kink_m3.json
+wrote results/nogc/export_L5_cert_kink_m3.json
+wrote results/nested/export_V5_hom_m2_d01.json
+wrote results/nested/export_V5_cert_kink_m0_d01.json
+wrote results/nested/compiled_L5_cert_kink_m0.json
+wrote results/memory/compiled_L2rel_cert_kink_m0.json
+wrote results/nested/compiled_L5_hom_m2.json
+wrote results/memory/compiled_L2rel_hom_m2.json
+wrote results/nested/compiled_L5_cert_kink_m3.json
+wrote results/memory/compiled_L2rel_cert_kink_m3.json
+load at end: 2.88 2.22 2.03

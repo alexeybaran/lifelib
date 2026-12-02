@@ -16,7 +16,8 @@ import sys
 import time
 
 HERE = pathlib.Path(__file__).resolve().parent
-BUILD = pathlib.Path('/home/user/alm_build/p-child/xlevels')
+import os
+BUILD = pathlib.Path(os.environ.get('XL_BUILD', '/home/user/alm_build/p-child/xlevels'))
 sys.path.insert(0, str(HERE))
 
 import sbadata  # noqa: E402
@@ -78,6 +79,13 @@ p = m.Path[2, 1, 0]
 t = p.Trial[0.95 * p.pv_liab()]
 t.min_liq(), t.min_dliq(), t.min_cash(), t.borrow_months(), t.end_value()
 ''',
+    'L5': '''
+m.PathK.solve_rtol = 0.3
+m.PathK.path_ids = (2,)
+m.PathK.collect(0, 2)
+p = m.PathK[2, 1, 0]
+p.Trial.collect(0.95 * p.pv_liab())
+''',
     'V3': '''
 m.Val.Path.solve_rtol = 0.3
 m.Val.path_ids = (2,)
@@ -103,6 +111,8 @@ def compile_(kw, python=sys.executable, locked=()):
     spaces = {}
     if 'L2' in kw['layouts']:
         spaces['Path'] = pathspec
+    if 'L5' in kw['layouts']:
+        spaces['PathK'] = pathspec
     if 'V3' in kw['layouts']:
         spaces['Val'] = {'spaces': {'Path': pathspec}}
     (folder / 'spec.py').write_text(repr({'cells_param_size': {'u': T + 1},

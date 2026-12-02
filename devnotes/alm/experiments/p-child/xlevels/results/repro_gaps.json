@@ -1,0 +1,54 @@
+{
+ "live G1 del Trial[b] in a temporary item": {
+  "ok": true,
+  "value": "-24.0",
+  "alive_after_each_trial": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "live G2 Trial.collect in a temporary item": {
+  "ok": false,
+  "error": "FormulaError: Error raised during formula execution\nAttributeError: 'collect' not found\n\nFormula traceback:\n0: Gaps.Path.collect(), line 1\n1: Gaps.Path[0].collect_outputs(), line 1\n2: Gaps.Path[0].out(), line 1\n3: Gaps.Path[0].g2()\n\nFormula source:\nlambda: Trial.collect(5.0).sum.r"
+ },
+ "live G3 del PathD[k] also clears the answer": {
+  "ok": true,
+  "value": "{'answer': 10.0, 'alive_before_del': 1, 'alive_after_del': 0, 'Res.req cached keys after del PathD[0]': []}",
+  "alive_after_each_trial": []
+ },
+ "live G4 per-key release of a collect result": {
+  "ok": true,
+  "value": "{'has_clear_at_on_collect': False, 'public_per_key_release': ['collect_outputs']}",
+  "alive_after_each_trial": []
+ },
+ "export G1 del Trial[b] in a temporary item": {
+  "ok": true,
+  "value": "-24.0",
+  "alive_after_each_trial": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "export G2 Trial.collect in a temporary item (direct item)": {
+  "ok": false,
+  "error": "AttributeError: '_c_Trial' object has no attribute 'collect'"
+ },
+ "export G3 del PathD[k] also clears the answer": {
+  "ok": true,
+  "value": "{'answer': 10.0, 'alive_before_del': 1, 'alive_after_del': 0, 'Res.req cached keys after del PathD[0]': 'export: no dependency tracking; Res.req keeps its value (stale if inputs change)'}",
+  "alive_after_each_trial": []
+ },
+ "export G4 per-key release of a collect result": {
+  "ok": true,
+  "value": "{'export_collect_cache_is_private_dict': 'dict'}",
+  "alive_after_each_trial": []
+ }
+}
