@@ -1,0 +1,30 @@
+results/timing
+  compiled_L2_cert_kink_m0             n=3  min  10.02  median  10.35 s   peak RSS   828 MB
+  compiled_L2_hom_m2                   n=3  min   3.03  median   3.05 s   peak RSS   400 MB
+  compiled_L2rel_cert_kink_m0          n=3  min   9.37  median   9.60 s   peak RSS   290 MB
+  compiled_L2rel_hom_m2                n=3  min   3.00  median   3.11 s   peak RSS   289 MB
+  export_L1_cert_kink_m0               n=3  min   9.63  median   9.77 s   peak RSS   849 MB
+  export_L1_hom_m2                     n=3  min   2.92  median   3.26 s   peak RSS   818 MB
+  export_L2_cert_kink_m0               n=3  min   9.95  median  10.05 s   peak RSS   830 MB
+  export_L2_hom_m2                     n=3  min   3.38  median   3.69 s   peak RSS   388 MB
+  export_L2rel_cert_kink_m0            n=3  min  10.10  median  10.19 s   peak RSS  1024 MB
+  export_L2rel_hom_m2                  n=3  min   3.46  median   3.47 s   peak RSS  1260 MB
+  live_L1_cert_kink_m0                 n=3  min  15.00  median  15.33 s   peak RSS   837 MB
+  live_L1_hom_m2                       n=3  min   4.73  median   4.92 s   peak RSS   834 MB
+  live_L2_cert_kink_m0                 n=3  min  14.23  median  14.57 s   peak RSS   851 MB
+  live_L2_hom_m2                       n=3  min   5.21  median   5.27 s   peak RSS   406 MB
+  live_L2rel_cert_kink_m0              n=3  min  14.48  median  14.58 s   peak RSS   305 MB
+  live_L2rel_hom_m2                    n=3  min   4.51  median   4.73 s   peak RSS   304 MB
+results/workers
+  ft_L2_w1_cert_kink_m0                n=2  min   9.90  median  10.28 s   peak RSS   836 MB
+  ft_L2_w1_hom_m2                      n=2  min   3.82  median   4.12 s   peak RSS   396 MB
+  ft_L2_w2_cert_kink_m0                n=2  min  10.20  median  10.51 s   peak RSS   836 MB
+  ft_L2_w2_hom_m2                      n=2  min   4.32  median   4.37 s   peak RSS   396 MB
+  ft_L2_w4_cert_kink_m0                n=2  min  10.66  median  10.73 s   peak RSS   836 MB
+  ft_L2_w4_hom_m2                      n=2  min   3.86  median   4.08 s   peak RSS   396 MB
+  ft_L2rel_w1_cert_kink_m0             n=2  min  10.07  median  10.11 s   peak RSS   325 MB
+  ft_L2rel_w1_hom_m2                   n=2  min   3.16  median   3.54 s   peak RSS   325 MB
+  ft_L2rel_w2_cert_kink_m0             n=2  min  10.05  median  10.33 s   peak RSS   325 MB
+  ft_L2rel_w2_hom_m2                   n=2  min   3.71  median   3.82 s   peak RSS   325 MB
+  ft_L2rel_w4_cert_kink_m0             n=2  min  10.12  median  10.30 s   peak RSS   325 MB
+  ft_L2rel_w4_hom_m2                   n=2  min   3.72  median   3.83 s   peak RSS   325 MB

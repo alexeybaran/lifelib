@@ -1,0 +1,35 @@
+From 22660668091f5fbaf3e8a33a3d5707cfeb79cbe4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 02:08:43 +0000
+Subject: [PATCH 14/15] Search the same argument types for scoped calls in
+ exports as in live
+
+Exports searched tuple subclasses for a private root while live modelx
+searches exact tuples and frozensets only, so a namedtuple around _space
+gave a scoped call in the export and a durable one live. Use exact types in
+both until the known limit (review F8) is lifted in both.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/export/_mx_sys.py | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/modelx/export/_mx_sys.py b/modelx/export/_mx_sys.py
+index e32938e..4fc6fa3 100644
+--- a/modelx/export/_mx_sys.py
++++ b/modelx/export/_mx_sys.py
+@@ -163,7 +163,9 @@ def scope_of(args):
+                     if best is None or entry[1] > best[1]:
+                         best = entry
+                     break
+-        elif isinstance(value, (tuple, frozenset)):
++        elif type(value) is tuple or type(value) is frozenset:
++            # exact types, as live modelx's key_owner (see the known limit
++            # on wrapped items in UserSpace.set_collect)
+             pending.extend(value)
+     return None if best is None else best[2]
+ 
+-- 
+2.43.0
+

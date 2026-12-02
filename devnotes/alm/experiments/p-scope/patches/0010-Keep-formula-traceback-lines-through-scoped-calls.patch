@@ -1,0 +1,98 @@
+From 9cb75eab4922e017577d86279282ab6605d89137 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 01:50:14 +0000
+Subject: [PATCH 10/15] Keep formula traceback lines through scoped calls
+
+ErrorStack paired a formula frame with its rolled-back node only after a
+frame named on_eval_formula; a scoped Cells runs through on_eval_scoped, so
+the lines were lost or shifted (review F5, reproducer r02). It now pairs
+after either. A namespace prints as <temporary Model.P[1]> or <Model.P[1]>
+instead of "Namespace object at 0x...".
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/core/execution/executor.py             |  3 +-
+ modelx/core/space.py                          |  8 +++++
+ modelx/tests/core/space/test_collect_scope.py | 35 +++++++++++++++++++
+ 3 files changed, 45 insertions(+), 1 deletion(-)
+
+diff --git a/modelx/core/execution/executor.py b/modelx/core/execution/executor.py
+index be3fe5d..94d76b1 100644
+--- a/modelx/core/execution/executor.py
++++ b/modelx/core/execution/executor.py
+@@ -507,7 +507,8 @@ class ErrorStack(deque):
+         mxdir = os.path.dirname(modelx.__file__)
+ 
+         for frame in tbexc.stack:
+-            if mxdir in frame.filename and frame.name == "on_eval_formula":
++            if mxdir in frame.filename and frame.name in (
++                    "on_eval_formula", "on_eval_scoped"):
+                 self.on_eval_flag = True
+             elif not mxdir in frame.filename and self.on_eval_flag:
+                 node = rolledback.pop()
+diff --git a/modelx/core/space.py b/modelx/core/space.py
+index 7d5a0b5..eb21014 100644
+--- a/modelx/core/space.py
++++ b/modelx/core/space.py
+@@ -2053,6 +2053,14 @@ class Namespace(BaseNamespace):
+     def __contains__(self, item):
+         return item in self._impl.ns_dict
+ 
++    def __repr__(self):
++        # Readable in formula tracebacks, where a scoped call's key holds
++        # the namespace of a temporary Collect ItemSpace (_space).
++        impl = self._impl
++        private = getattr(impl, '_collect_frame', None) is not None
++        return '<%s%s>' % ('temporary ' if private else '',
++                           impl.get_repr(fullname=True, add_params=True))
++
+     def __call__(self, *args, **kwargs):
+         return self._impl.get_itemspace(args, kwargs).namespace
+ 
+diff --git a/modelx/tests/core/space/test_collect_scope.py b/modelx/tests/core/space/test_collect_scope.py
+index 3f633d6..95154a8 100644
+--- a/modelx/tests/core/space/test_collect_scope.py
++++ b/modelx/tests/core/space/test_collect_scope.py
+@@ -520,3 +520,38 @@ def test_collect_empty_is_written_and_read(tmp_path):
+     assert m2.P.collect(()).sum.v == 0
+     assert m2.P.collect((1, 2)).sum.v == 6
+     m2.close()
++
++
++# Review F5, reproducer r02: tracebacks through scoped calls keep their lines
++
++def _q_outer(item, n):
++    y = n + 1
++    return inner(item, n) + y
++
++
++def _q_inner(item, n):
++    x = n
++    return 1 / (x - x)
++
++
++def _traceback(scoped):
++    m = mx.new_model()
++    P = m.new_space('P', formula=lambda i: None, refs={'ids': (1,)})
++    Q = m.new_space('Q')
++    P.Q = Q
++    Q.new_cells('outer', _q_outer)
++    Q.new_cells('inner', _q_inner)
++    P.new_cells('value', 'lambda: Q.outer(_space, 3)' if scoped else 'lambda: Q.outer(i, 3)')
++    P.set_collect(over={'i': 'ids'}, outputs=lambda: {'sum': {'v': value()}})
++    with pytest.raises(FormulaError) as info:
++        P.collect()
++    lines = [line for _, line in mx.get_traceback()]
++    m.close()
++    return str(info.value), lines
++
++
++def test_a_traceback_through_scoped_calls_keeps_its_lines():
++    durable_msg, durable = _traceback(False)
++    scoped_msg, scoped = _traceback(True)
++    assert scoped == durable and 3 in scoped
++    assert 'Q.outer(item=<temporary ' in scoped_msg and ', line 3' in scoped_msg
+-- 
+2.43.0
+

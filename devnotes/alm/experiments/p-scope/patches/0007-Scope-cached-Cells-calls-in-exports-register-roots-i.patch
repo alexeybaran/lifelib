@@ -1,0 +1,285 @@
+From efeea55913b6b0af2e871537200107b844cc397d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 01:36:49 +0000
+Subject: [PATCH 07/15] Scope cached Cells calls in exports; register roots
+ inside try; lock roots
+
+An exported cached Cells called with a member of a private collect root
+(use case B's domain Cells Group.members(owner), or Q.level(_space)) was
+cached in the Cells' durable dict and kept the root alive. On a cache miss
+with private roots registered, the generated method now caches the value
+in the innermost root's scope. scope_of also recognises a Cells of an item
+(_space.need) and tuple subclasses. The root is registered inside the try
+that releases it, and a scoped collect builds roots under the model lock
+when the Space is locked or applies a Space formula, as the parallel path
+does. Tests derive from the review's reproducer r06.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/export/_mx_collect.py                  |   2 +-
+ modelx/export/_mx_sys.py                      |  35 +++++-
+ modelx/export/exporter.py                     |  22 +++-
+ .../tests/export/test_collect_scope_export.py | 111 ++++++++++++++++++
+ 4 files changed, 163 insertions(+), 7 deletions(-)
+
+diff --git a/modelx/export/_mx_collect.py b/modelx/export/_mx_collect.py
+index 52c09b6..74cbfca 100644
+--- a/modelx/export/_mx_collect.py
++++ b/modelx/export/_mx_collect.py
+@@ -365,8 +365,8 @@ def _evaluate_collect(space, coords, item, workers, model_lock, parallel, flight
+                 root = item(coordinate)
+         else:
+             root = item(coordinate)
+-        enter_collect_scope(root)
+         try:
++            enter_collect_scope(root)
+             if parallel and model_lock is not None:
+                 private_lock = None
+                 # References can still point to public Spaces. Only members
+diff --git a/modelx/export/_mx_sys.py b/modelx/export/_mx_sys.py
+index 34fafe3..f5e9657 100644
+--- a/modelx/export/_mx_sys.py
++++ b/modelx/export/_mx_sys.py
+@@ -146,6 +146,8 @@ def scope_of(args):
+     pending = list(args)
+     while pending:
+         value = pending.pop()
++        if isinstance(value, MethodType):       # a Cells of an item: _space.need
++            value = value.__self__
+         if isinstance(value, BaseSpace):
+             for root in reversed(value._mx_roots or (value,)):
+                 entry = _SCOPES.get(id(root))
+@@ -153,11 +155,25 @@ def scope_of(args):
+                     if best is None or entry[1] > best[1]:
+                         best = entry
+                     break
+-        elif type(value) is tuple or type(value) is frozenset:
++        elif isinstance(value, (tuple, frozenset)):
+             pending.extend(value)
+     return None if best is None else best[2]
+ 
+ 
++def scoped_cells_value(scope, space, name, key, formula, args):
++    """The value of a cached Cells call taking a member of a private root.
++
++    Cached in the root's scope, not in the Cells' durable dict, and dropped
++    with the root, as in live modelx.
++    """
++    cache_key = (id(space), name, key)
++    try:
++        return scope[cache_key]
++    except KeyError:
++        value = scope[cache_key] = formula(*args)
++        return value
++
++
+ def release_collect_item(item):
+     """Break the links that keep a private ItemSpace tree alive."""
+     entry = _SCOPES.pop(id(item), None)
+@@ -255,10 +271,23 @@ def collect_from_space(space, domain, item, args, cache):
+ 
+     if result is None:
+         accumulator = Accumulator()
++        guard = None
++        if scope is not None:
++            # A scoped collect can run inside a worker of an enclosing collect:
++            # build its roots under the model lock, as _evaluate_collect does.
++            model_lock = getattr(space._model, '_mx_lock', None)
++            if model_lock is not None and (
++                    getattr(space, '_mx_lock', None) is model_lock
++                    or hasattr(type(space), '_mx_apply_formula')):
++                guard = model_lock
+         for coordinate in coords:
+-            root = item(coordinate)
+-            enter_collect_scope(root)
++            if guard is not None:
++                with guard:
++                    root = item(coordinate)
++            else:
++                root = item(coordinate)
+             try:
++                enter_collect_scope(root)
+                 outputs = prepare_output(root.collect_outputs(), (BaseMxObject,))
+             finally:
+                 release_collect_item(root)
+diff --git a/modelx/export/exporter.py b/modelx/export/exporter.py
+index dce0065..df089de 100644
+--- a/modelx/export/exporter.py
++++ b/modelx/export/exporter.py
+@@ -781,12 +781,22 @@ class SpaceTranslator(ParentTranslator):
+ 
+     """)
+ 
++    # A miss with a private collect root in the arguments is a scoped call:
++    # cached in the root, not in _v_ (see _mx_sys.scoped_cells_value).
++    scoped_miss = textwrap.dedent("""\
++            if _mx_sys._SCOPES:
++                _mx_scope = _mx_sys.scope_of(({args},))
++                if _mx_scope is not None:
++                    return _mx_sys.scoped_cells_value(
++                        _mx_scope, self, {name!r}, {idx_args}, self._f_{name}, ({args},))
++    """)
++
+     cache_method = textwrap.dedent("""\
+     def {name}(self, {params}):
+         if {idx_args} in self._v_{name}:
+             return self._v_{name}[{idx_args}]
+         else:
+-            val = self._f_{name}({args})
++    {scoped_miss}        val = self._f_{name}({args})
+             self._v_{name}[{idx_args}] = val
+             return val
+ 
+@@ -813,7 +823,7 @@ class SpaceTranslator(ParentTranslator):
+     def {name}(self, {params}):
+         if {idx_args} in self._v_{name}:
+             return self._v_{name}[{idx_args}]
+-        with self._mx_lock:
++    {scoped_miss}    with self._mx_lock:
+             if {idx_args} in self._v_{name}:
+                 return self._v_{name}[{idx_args}]
+             val = self._f_{name}({args})
+@@ -1101,13 +1111,19 @@ class SpaceTranslator(ParentTranslator):
+                 slot_names.append(value_attr)
+                 cache_vars.append(
+                     "self." + value_attr + " = {}")
++                scoped_miss = ''
++                if space._impl.model.collect_spaces:
++                    scoped_miss = textwrap.indent(self.scoped_miss.format(
++                        name=func.name, args=func.arg_str, idx_args=func.key_str),
++                        '    ' if locked else '        ')
+                 cache_methods.append((
+                     self.cache_method_locked if locked
+                     else self.cache_method).format(
+                     name=func.name,
+                     params=func.param_str,
+                     args=func.arg_str,
+-                    idx_args=func.key_str
++                    idx_args=func.key_str,
++                    scoped_miss=scoped_miss,
+                 ))
+             else:
+                 value_attr = "_v_" + func.name
+diff --git a/modelx/tests/export/test_collect_scope_export.py b/modelx/tests/export/test_collect_scope_export.py
+index d85ab8f..dd0d823 100644
+--- a/modelx/tests/export/test_collect_scope_export.py
++++ b/modelx/tests/export/test_collect_scope_export.py
+@@ -56,3 +56,114 @@ def test_exported_domain_arguments_and_empty_domain(tmp_path, monkeypatch):
+         assert space.collect((1, 4)).sum.v == 10
+         assert space.collect(()).sum.v == 0
+     m.close()
++
++
++# --------------------------------------------------------------------------
++# Review F2 / F10 (reproducer r06): scoped Cells and Cells-keyed collects in exports
++
++class Solver:
++    @staticmethod
++    def least_feasible(pred, lo, hi, xtol):
++        while hi - lo > xtol:
++            mid = 0.5 * (lo + hi)
++            if pred(mid):
++                hi = mid
++            else:
++                lo = mid
++        return hi
++
++
++def _premium():
++    return Solver.least_feasible(
++        lambda x: Group.collect(_space, x).sum.resid >= 0.0, 0.0, 100.0, 1e-6)
++
++
++def _members(owner):
++    return tuple(j for j, g in cells_of.items() if g == owner.c)
++
++
++def _probe():
++    return Trial.collect(_space.need, 50.0).sum.gap
++
++
++def build_b():
++    import modelx as mx
++    m = mx.new_model('ExportScopeB')
++    Book = m.new_space('Book', formula=lambda i: None,
++                       refs={'cells_of': {1: 'a', 2: 'b', 3: 'a', 4: 'c', 5: 'a'}})
++    Book.new_cells('premium', lambda x: x * i)
++    Group = m.new_space('Group', formula=lambda owner, i, x: None,
++                        refs={'cells_of': Book.cells_of, 'Book': Book})
++    Group.new_cells('members', _members)
++    Group.new_cells('resid', lambda: Book[i].premium(x) - 10.0)
++    Group.set_collect(over={'i': 'members'}, outputs=lambda: {'sum': {'resid': resid()}})
++    Cell = m.new_space('Cell', formula=lambda c: None, refs={
++        'Group': Group, 'Solver': Solver, 'cells': ('a', 'b', 'c')})
++    Cell.new_cells('premium', _premium)
++    Cell.set_collect(over={'c': 'cells'}, outputs=lambda: {'individual': {'x': premium()}})
++    Q = m.new_space('Q')
++    Q.new_cells('level', lambda path: 10.0 * path.k)
++    Trial = m.new_space('Trial', formula=lambda need, x, one: None, refs={'ones': (0,)})
++    Trial.new_cells('gap', lambda: x - need())
++    Trial.set_collect(over={'one': 'ones'}, outputs=lambda: {'sum': {'gap': gap()}})
++    Path = m.new_space('Path', formula=lambda k: None,
++                       refs={'Q': Q, 'Trial': Trial, 'ks': (1, 2, 3)})
++    Path.new_cells('need', lambda: 100.0 * k)
++    Path.new_cells('lvl', lambda: Q.level(_space))
++    Path.new_cells('probe', _probe)
++    Path.set_collect(over={'k': 'ks'},
++                     outputs=lambda: {'individual': {'lvl': lvl(), 'probe': probe()}})
++    return m
++
++
++@pytest.mark.parametrize('locked', [(), ('Q', 'Group', 'Trial')])
++def test_exported_scoped_cells_keep_nothing(tmp_path, monkeypatch, locked):
++    import gc
++    m = build_b()
++    live_b = {c: r.x for c, r in m.Cell.collect().individual.items()}
++    live_p = {k: (r.lvl, r.probe) for k, r in m.Path.collect().individual.items()}
++    assert len(m.Group.members) == 0 and len(m.Q.level) == 0
++    package, e = export(m, tmp_path, monkeypatch, locked_spaces=list(locked))
++    sys_module = importlib.import_module(package + '._mx_sys')
++    assert {c: r.x for c, r in e.Cell.collect().individual.items()} == live_b
++    assert {k: (r.lvl, r.probe) for k, r in e.Path.collect().individual.items()} == live_p
++    assert not e.Group._v_members and not e.Q._v_level
++    assert not e.Trial._mx_collect_cache and not e.Group._mx_collect_cache
++    assert not sys_module._SCOPES
++    gc.collect()
++    alive = [o for o in gc.get_objects()
++             if type(o).__name__ in ('_c_Cell', '_c_Path')
++             and str(getattr(type(o), '__module__', '')).startswith(package)]
++    assert len(alive) == 2      # the two static Spaces
++    # A Direct item argument stays durable
++    assert e.Q.level(e.Path[2]) == 20.0
++    assert len(e.Q._v_level) == 1
++    m.close()
++
++
++def test_exported_scoped_collect_builds_locked_roots_under_the_lock(tmp_path, monkeypatch):
++    m = build_b()
++    package, e = export(m, tmp_path, monkeypatch, locked_spaces=['Trial'])
++    cls = type(e.Trial)
++    original = cls._mx_collect_item
++    held = []
++
++    def item(self, *args):
++        held.append(self._model._mx_lock._is_owned())
++        return original(self, *args)
++
++    monkeypatch.setattr(cls, '_mx_collect_item', item)
++    e.Path.collect()
++    assert held and all(held)
++    m.close()
++
++
++def test_exported_registry_is_empty_after_an_error(tmp_path, monkeypatch):
++    m = build_b()
++    m.Trial.gap.formula = lambda: 1 / 0
++    package, e = export(m, tmp_path, monkeypatch)
++    sys_module = importlib.import_module(package + '._mx_sys')
++    with pytest.raises(ZeroDivisionError):
++        e.Path.collect()
++    assert not sys_module._SCOPES
++    m.close()
+-- 
+2.43.0
+

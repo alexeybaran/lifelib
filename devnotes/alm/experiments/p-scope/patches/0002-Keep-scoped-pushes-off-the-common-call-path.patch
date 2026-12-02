@@ -1,7 +1,7 @@
 From 67b31efbb992244e24a2350d2a8ca87c3e165ae0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 1 Dec 2026 23:14:21 +0000
-Subject: [PATCH 2/4] Keep scoped pushes off the common call path
+Subject: [PATCH 02/15] Keep scoped pushes off the common call path
 
 A scoped node is pushed by its own CallStack method and evaluated by its
 own executor method, so calls outside a collect frame do the same work as

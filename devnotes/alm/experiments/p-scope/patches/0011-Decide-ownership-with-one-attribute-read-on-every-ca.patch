@@ -1,0 +1,271 @@
+From e533fbaa0de5e995a9b46e0b959c309440633213 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 02:04:53 +0000
+Subject: [PATCH 11/15] Decide ownership with one attribute read on every call
+ made in a frame
+
+Each external call from a collect item walked the frame chain (owner_of)
+and then looked up the callee's frame again (check_reachable), about
+135 ns per call (review F6, reproducers r08/r08b). Spaces and Cells now
+carry _collect_frame (a class attribute None for static ones, a slot set
+from the parent for dynamic Cells), so the executor, the call stack and
+Reference reads decide ownership with one getattr and walk the chain only
+for an object of another frame. key_owner returns at once for keys of
+plain values. owner_of and check_reachable are removed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/core/cells.py                          | 10 ++++-
+ modelx/core/collect.py                        | 41 ++++++++++---------
+ modelx/core/dynamic.py                        |  3 +-
+ modelx/core/execution/executor.py             | 23 +++++++----
+ modelx/core/space.py                          |  2 +
+ modelx/tests/core/space/test_collect_scope.py | 22 ++++++++++
+ 6 files changed, 71 insertions(+), 30 deletions(-)
+
+diff --git a/modelx/core/cells.py b/modelx/core/cells.py
+index c30fda4..6c0d6ef 100644
+--- a/modelx/core/cells.py
++++ b/modelx/core/cells.py
+@@ -1153,6 +1153,8 @@ class UserCellsImpl(CellsImpl):
+ 
+     __slots__ = ()
+ 
++    _collect_frame = None       # never private (see DynamicCellsImpl)
++
+     # Property ID
+     PROP_FORMULA = 1 << 0    # 0001
+     PROP_CACHE = 1 << 1      # 0002
+@@ -1257,7 +1259,13 @@ class DynamicCellsImpl(CellsImpl):
+ 
+     interface_cls = DynamicCells
+ 
+-    __slots__ = ()
++    # The collect frame of the parent Space, or None: one attribute read
++    # tells the executor whether a call is private (see collect.frame_of).
++    __slots__ = ('_collect_frame',)
++
++    def __init__(self, *, space, **kwargs):
++        self._collect_frame = getattr(space, '_collect_frame', None)
++        CellsImpl.__init__(self, space=space, **kwargs)
+ 
+ 
+ def shareable_parameters(cells):
+diff --git a/modelx/core/collect.py b/modelx/core/collect.py
+index 0087795..58bdf93 100644
+--- a/modelx/core/collect.py
++++ b/modelx/core/collect.py
+@@ -221,9 +221,18 @@ class CollectNode(NodeFactory):
+ 
+ 
+ def frame_of(obj):
+-    """The collect frame that owns ``obj``, an Impl, or None."""
+-    space = obj if hasattr(obj, 'param_spaces') else getattr(obj, 'parent', None)
+-    return getattr(space, '_collect_frame', None)
++    """The collect frame that owns ``obj``, an Impl, or None.
++
++    Spaces and Cells carry ``_collect_frame`` (a class attribute None for
++    static ones), so this is one attribute read on the executor's path.
++    """
++    frame = getattr(obj, '_collect_frame', None)
++    if frame is None and isinstance(obj, ReferenceImpl):
++        frame = getattr(obj.parent, '_collect_frame', None)
++    return frame
++
++
++_PLAIN = frozenset((int, float, str, bool, type(None), bytes, complex))
+ 
+ 
+ class _CollectFrame:
+@@ -254,14 +263,7 @@ class _CollectFrame:
+         self._visited = set()
+ 
+     def owns(self, obj):
+-        return obj in self.spaces or getattr(obj, 'parent', None) in self.spaces
+-
+-    def owner_of(self, obj):
+-        frame = self
+-        while frame is not None:
+-            if frame.owns(obj):
+-                return frame
+-            frame = frame.enclosing
++        return frame_of(obj) is self
+ 
+     def in_chain(self, frame):
+         current = self
+@@ -271,20 +273,17 @@ class _CollectFrame:
+             current = current.enclosing
+         return False
+ 
+-    def check_reachable(self, obj):
+-        """Raise if ``obj`` belongs to a frame outside this frame's chain."""
+-        owner = frame_of(obj)
+-        if owner is not None and not self.in_chain(owner):
+-            raise RuntimeError(
+-                'A formula cannot read a temporary Collect ItemSpace of an inner '
+-                'or released scope')
+-
+     def key_owner(self, key):
+         """The innermost frame of this chain owning an object in ``key``.
+ 
+         Returns None if ``key`` holds no private object. Raises if it holds
+         a private object of a frame outside this chain.
+         """
++        for value in key:
++            if type(value) not in _PLAIN:
++                break
++        else:
++            return None         # the common key: plain values only
+         pending = list(key)
+         seen = set()
+         owner = None
+@@ -341,7 +340,8 @@ class _CollectFrame:
+             # The names are common to each copy of the formula. Their
+             # Reference bindings still come from this item's namespace.
+             for ref in obj._get_referents(global_names=names)['refs'].values():
+-                if isinstance(ref, ReferenceImpl) and self.owner_of(ref) is None:
++                if (isinstance(ref, ReferenceImpl)
++                        and getattr(ref.parent, '_collect_frame', None) is None):
+                     self.refs.add(ref)
+ 
+     def new_item(self, space, key, scoped=False):
+@@ -390,6 +390,7 @@ class CollectRunner(NodeFactoryImpl):
+                  'interface', '_formula_of', '_formula')
+ 
+     is_cached = True
++    _collect_frame = None
+ 
+     def __init__(self, space, parameter, domain):
+         self.space = space
+diff --git a/modelx/core/dynamic.py b/modelx/core/dynamic.py
+index 04518cd..bb407e4 100644
+--- a/modelx/core/dynamic.py
++++ b/modelx/core/dynamic.py
+@@ -83,8 +83,7 @@ class DynamicSpaceImpl(BaseSpaceImpl):
+         self._dynbase = base
+         if frame is None:
+             base._dynamic_subs.append(self)
+-        else:
+-            self._collect_frame = frame
++        self._collect_frame = frame     # read on every call made in a frame
+         self._init_root(parent)
+         if cache:
+             cache._impl = self
+diff --git a/modelx/core/execution/executor.py b/modelx/core/execution/executor.py
+index 94d76b1..fbc19da 100644
+--- a/modelx/core/execution/executor.py
++++ b/modelx/core/execution/executor.py
+@@ -34,8 +34,13 @@ class NonThreadedExecutor:
+         frame = self.collect_frame
+ 
+         if frame is not None:
+-            owner = frame.owner_of(obj)
++            # One attribute read: the frame that owns obj, if any
++            owner = getattr(obj, '_collect_frame', None)
+             if owner is not None:
++                if owner is not frame and not frame.in_chain(owner):
++                    raise RuntimeError(
++                        'A formula cannot read a temporary Collect ItemSpace of an inner '
++                        'or released scope')
+                 self._check_collect_boundary(owner)
+                 if obj.is_cached:
+                     if obj.has_node(key):
+@@ -47,7 +52,6 @@ class NonThreadedExecutor:
+                 if owner is frame:
+                     return self._eval_formula(node)
+                 return self._eval_in(node, owner, False)
+-            frame.check_reachable(obj)
+             if obj.is_cached and key:
+                 owner = frame.key_owner(key)
+                 if owner is not None:
+@@ -195,8 +199,12 @@ class NonThreadedExecutor:
+         if self.is_executing:
+             frame = self.collect_frame
+             if frame is not None:
+-                owner = frame.owner_of(ref)
++                owner = getattr(ref.parent, '_collect_frame', None)
+                 if owner is not None:
++                    if owner is not frame and not frame.in_chain(owner):
++                        raise RuntimeError(
++                            'A formula cannot read a temporary Collect ItemSpace of an '
++                            'inner or released scope')
+                     self._check_collect_boundary(owner)
+             self.refstack.append((self.callstack.counter - 1, ref))
+         return ref
+@@ -340,8 +348,9 @@ class CallStack(deque):
+             raise DeepReferenceError(
+                 "Formula chain exceeded the %s limit" % self.maxdepth)
+ 
+-        frame = self.executor.collect_frame
+-        if item[OBJ].is_cached and (frame is None or not frame.owns(item[OBJ])):
++        obj = item[OBJ]
++        if obj.is_cached and (self.executor.collect_frame is None
++                              or getattr(obj, '_collect_frame', None) is None):
+             self.idxstack.append(stacklen)
+         elif stacklen:
+             self.idxstack.append(self.idxstack[-1])
+@@ -362,7 +371,7 @@ class CallStack(deque):
+         if frame is None:
+             private = False
+         else:
+-            private = frame.owns(obj)
++            private = getattr(obj, '_collect_frame', None) is frame
+             marks = self.scoped_marks
+             if marks and marks[-1] == len(self):
+                 marks.pop()
+@@ -396,7 +405,7 @@ class CallStack(deque):
+             if self.refstack[-1][0] == self.counter:
+                 _, ref = self.refstack.pop()
+                 if boundary:
+-                    if frame.owner_of(ref) is None:
++                    if getattr(ref.parent, '_collect_frame', None) is None:
+                         frame.refs.add(ref)
+                 else:
+                     self.executor.refgraph.add_edge(ref, node)
+diff --git a/modelx/core/space.py b/modelx/core/space.py
+index eb21014..b98cfcd 100644
+--- a/modelx/core/space.py
++++ b/modelx/core/space.py
+@@ -2405,6 +2405,8 @@ class UserSpaceImpl(*_user_space_impl_base):
+ 
+     interface_cls = UserSpace
+ 
++    _collect_frame = None       # never private
++
+     __slots__ = (
+         "cellsnamer",
+         "source",
+diff --git a/modelx/tests/core/space/test_collect_scope.py b/modelx/tests/core/space/test_collect_scope.py
+index 95154a8..58e6af0 100644
+--- a/modelx/tests/core/space/test_collect_scope.py
++++ b/modelx/tests/core/space/test_collect_scope.py
+@@ -555,3 +555,25 @@ def test_a_traceback_through_scoped_calls_keeps_its_lines():
+     scoped_msg, scoped = _traceback(True)
+     assert scoped == durable and 3 in scoped
+     assert 'Q.outer(item=<temporary ' in scoped_msg and ', line 3' in scoped_msg
++
++
++def test_external_calls_from_an_item_take_one_ownership_read(monkeypatch):
++    """Review F6 (reproducer r08b): no frame-chain walk or key scan per external call."""
++    from modelx.core import collect as collect_module
++    m = mx.new_model()
++    d = m.new_space('Data')
++    d.new_cells('rate', lambda t: 0.01 * t)
++    p = m.new_space('P', formula=lambda i: None, refs={'Data': d, 'ids': tuple(range(20))})
++    p.new_cells('tot', lambda: sum(Data.rate(t % 5) for t in range(30)))
++    p.set_collect(over={'i': 'ids'}, outputs=lambda: {'sum': {'tot': tot()}})
++    calls = []
++    for name in ('owns', 'in_chain'):
++        original = getattr(collect_module._CollectFrame, name)
++        monkeypatch.setattr(collect_module._CollectFrame, name,
++                            lambda self, *a, _o=original, _n=name: calls.append(_n) or _o(self, *a))
++    original_frame_of = collect_module.frame_of
++    monkeypatch.setattr(collect_module, 'frame_of',
++                        lambda obj: calls.append('frame_of') or original_frame_of(obj))
++    assert p.collect().sum.tot == pytest.approx(20 * sum(0.01 * (t % 5) for t in range(30)))
++    assert calls == []
++    m.close()
+-- 
+2.43.0
+

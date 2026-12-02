@@ -284,3 +284,49 @@ that the implicit trigger is the right design.
 | F8 (pre-existing) wrapping the item in a namedtuple, closure or partial makes the call durable | known limit | to be documented |
 
 The prototype stays unmerged until these are fixed and re-verified.
+
+### D4 revised — lifetimes come from allocating calculations to the right level (2026-12-02)
+
+The owner's challenge ("reusable parts should be allocated to the right levels; why redesign
+caching?") was tested on **unmodified** modelx in `../experiments/x-levels/` and is right.
+
+* Layout: path-independent data in a static Space; everything the trials share in `Path`,
+  collected over the path; the monthly recursion in `Trial[b]`, an ordinary **child Space of
+  `Path`**. No clean-up code. Answers bit-identical to the first funding experiment in live,
+  exported and compiled; nothing retained after the solve.
+* Orchestrator's re-measurement (exported, Brent solve, 5,000 bonds, 9 paths): child layout
+  peak 392 MiB with no path items left; sibling layout (Trial reading `Path[k]` by key) peak
+  824 MiB with all 9 path items and 134 trial results left. Agent's full table:
+
+  | Layout | 7 / 23 / 40 trials per path, peak MB (live) |
+  |---|---|
+  | child Space, today | 409 / 862 / 1409 |
+  | child Space, each trial released when read | 336 / 338 / 339 (emulated in live; real in export and compiled: ~322) |
+  | sibling Spaces | 840 / 849 / 849 |
+
+* **The one real gap**: in live modelx a formula of the temporary `Path` item cannot release a
+  finished `Trial[b]` item (`del Trial[b]` raises `TypeError: 'Namespace' object does not
+  support item deletion`), so all trials of a path stay alive until the path ends. Exports
+  and compiled models can already do it.
+* Collect at both levels, as it stands: `Trial.collect(k, b)` from a sibling Space reads
+  `Path[k]` by key, which creates a second, durable path item (data duplicated and retained);
+  `collect` is not available on a child of a temporary item; passing the temporary item as an
+  argument is refused in live and silently accepted in exports (a defect).
+
+**Decision.** The "scoped calls" design (results cached in the item that is passed as an
+argument) is **withdrawn**: it is not needed for the funding solve or for nesting it under
+valuation dates. Its prototype and review are kept for reference
+(`../experiments/p-scope/`, `../reviews/REVIEW-p-scope.txt`); work on it has stopped.
+Platform changes now pursued, smallest first (prototype in progress, `../experiments/p-child/`):
+
+1. live modelx: let a formula of a temporary item release an item of its own child Space;
+2. exports: break the deleted item's reference cycles; refuse a temporary item as an argument;
+3. parallel paths in compiled models: a relative Reference to the parent resolves differently
+   in live and in exports, and the compiler goes serial silently in one case;
+4. `collect` on a child of a temporary item (nested collect) — needed for parallel trials and
+   for sums inside a level, not for the basic solve;
+5. a release control for durable sibling Spaces (designed, not built) — only if a use case
+   needs shared inner Spaces that cannot be children.
+
+Modelling guidance that follows: put each calculation at the level whose lifetime matches its
+usefulness, make the short-lived level a child of the longer-lived one, and collect the outer level.

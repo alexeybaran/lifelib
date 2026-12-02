@@ -1,0 +1,43 @@
+From a0174ef83e2f2636fb9956fa67638b0717120b49 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 02:08:23 +0000
+Subject: [PATCH 13/15] Document what makes a call scoped, and the wrappers
+ that hide an item
+
+A namedtuple or other tuple subclass, a closure or a functools.partial
+around _space is not searched, so such a call is cached durably and keeps
+the item alive (review F8, pre-existing; reproducer r05). Documented as a
+known limit; not changed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/core/space.py | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/modelx/core/space.py b/modelx/core/space.py
+index b98cfcd..289166d 100644
+--- a/modelx/core/space.py
++++ b/modelx/core/space.py
+@@ -829,7 +829,17 @@ class UserSpace(BaseSpace, EditableParent):
+         released with it; its dependencies become those of the enclosing
+         ``collect()`` result. Repeated nested calculations, such as the
+         trials of a solver inside each item, therefore leave nothing behind
+-        but the enclosing result.
++        but the enclosing result. The same formula run from a Direct
++        ItemSpace caches its calls durably, keyed by that ItemSpace.
++
++        A call is recognised as scoped when an argument is the temporary
++        ItemSpace, a member of it (a child Space, a Cells), or a tuple or
++        frozenset holding one. Pass ``_space`` itself: an ItemSpace hidden
++        inside another object (a namedtuple or other tuple subclass, a
++        closure, a :func:`functools.partial`) is not found, so the call is
++        cached durably and keeps the temporary ItemSpace alive. Its value
++        is still correct, because reading the ItemSpace through such an
++        object outside its ``collect()`` raises.
+ 
+         Args:
+             over (dict): One parameter of the Space formula mapped to the
+-- 
+2.43.0
+

@@ -1,0 +1,186 @@
+From eb9d9259cafd8e4dc47d114cb9be9c597ba7b3da Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 01:30:39 +0000
+Subject: [PATCH 06/15] Keep a scoped Cells' own assignment scoped; check I1 in
+ _check_sanity
+
+A scoped Cells formula that assigned its own value (me[item, n] = v) was
+stored in the callee's durable data under a private key, because the scoped
+node was on top of the call stack. It is now stored in the owner frame.
+Model._check_sanity checks that no Cells data, collect result, ItemSpace
+key or graph node holds a private object, and that no frame is left
+active. Tests derive from the review's reproducer r11.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/core/cells.py                          | 10 +++-
+ modelx/core/collect.py                        | 58 +++++++++++++++++++
+ modelx/core/model.py                          |  3 +
+ modelx/tests/core/space/test_collect_scope.py | 49 ++++++++++++++++
+ 4 files changed, 118 insertions(+), 2 deletions(-)
+
+diff --git a/modelx/core/cells.py b/modelx/core/cells.py
+index 0f7073a..c30fda4 100644
+--- a/modelx/core/cells.py
++++ b/modelx/core/cells.py
+@@ -1044,8 +1044,14 @@ class CellsImpl(*_cells_impl_base):
+         node = key_to_node(self, key)
+ 
+         if self.system.callstack:
+-            if node == self.system.callstack[-1]:
+-                self._store_value(key, value)
++            callstack = self.system.callstack
++            if node == callstack[-1]:
++                marks = callstack.scoped_marks
++                if marks and marks[-1] == len(callstack) - 1:
++                    # A scoped node: its value belongs to the owner frame
++                    self.system.executor.collect_frame.scoped[node] = value
++                else:
++                    self._store_value(key, value)
+             else:
+                 raise KeyError("Assignment in cells other than %s" % key)
+         else:
+diff --git a/modelx/core/collect.py b/modelx/core/collect.py
+index 3547798..04e691c 100644
+--- a/modelx/core/collect.py
++++ b/modelx/core/collect.py
+@@ -102,6 +102,64 @@ def clear_scoped_results(model, idstr):
+             runner.clear()
+ 
+ 
++def holds_private(value):
++    """Whether ``value`` (a key, or a node) holds an object owned by a collect frame."""
++    pending = [value]
++    seen = set()
++    while pending:
++        value = pending.pop()
++        impl = None
++        if isinstance(value, (Interface, BaseNamespace)):
++            impl = value._impl
++        elif isinstance(value, Impl):
++            impl = value
++        elif isinstance(value, MethodType) and isinstance(value.__self__, CellsImpl):
++            impl = value.__self__
++        elif isinstance(value, (tuple, frozenset)):
++            if id(value) not in seen:
++                seen.add(id(value))
++                pending.extend(value)
++        if impl is not None and frame_of(impl) is not None:
++            return True
++    return False
++
++
++def check_scope_invariants(model):
++    """Assert the invariants of scoped calls that hold between evaluations.
++
++    I1: no durable cache (Cells data, collect results, ItemSpaces) has a key
++    holding a private object, and no trace-graph or reference-graph node
++    refers to a private object or a scoped node. Also: no frame is active.
++    """
++    executor = model.system.executor
++    if executor.is_executing:
++        return
++    assert executor.collect_frame is None, 'a collect frame is still active'
++    assert not executor.callstack.scoped_marks, 'scoped marks left on the call stack'
++
++    def spaces(parent):
++        for space in parent.spaces.values() if parent is model else (
++                list(parent.named_spaces.values()) + list(parent.param_spaces.values())):
++            yield space
++            yield from spaces(space)
++
++    for space in spaces(model):
++        assert frame_of(space) is None, 'a private Space is reachable from %s' % model.name
++        for key in space.param_spaces:
++            assert not holds_private(key), 'ItemSpace key %r holds a private object' % (key,)
++        for cells in space.cells.values():
++            for key in cells.data:
++                assert not holds_private(key), '%s data key %r holds a private object' % (
++                    cells.get_repr(fullname=True, add_params=False), key)
++        runner = getattr(space, 'collect_runner', None)
++        if runner is not None:
++            for key in runner.data:
++                assert not holds_private(key), 'collect result key %r holds a private object' % (key,)
++    for graph in (model.tracegraph, model.refgraph):
++        for node in graph.nodes:
++            assert not holds_private(node), 'graph node %r holds a private object' % (node,)
++
++
+ def check_domain(space, parameter, domain):
+     """Raise unless ``domain`` names a domain of ``space`` collected over ``parameter``.
+ 
+diff --git a/modelx/core/model.py b/modelx/core/model.py
+index 0f95eba..dd9a357 100644
+--- a/modelx/core/model.py
++++ b/modelx/core/model.py
+@@ -1282,6 +1282,9 @@ class ModelImpl(*_model_impl_base):
+ 
+         self.valreg._check_sanity()
+         self.spmgr._check_sanity()
++        if self.collect_spaces:
++            from modelx.core.collect import check_scope_invariants
++            check_scope_invariants(self)
+ 
+     @property
+     def refmgr(self):
+diff --git a/modelx/tests/core/space/test_collect_scope.py b/modelx/tests/core/space/test_collect_scope.py
+index 02717a8..71ed6df 100644
+--- a/modelx/tests/core/space/test_collect_scope.py
++++ b/modelx/tests/core/space/test_collect_scope.py
+@@ -407,3 +407,52 @@ def test_premium_groups_solved_in_scope(groups):
+     assert r.individual['c'].x == pytest.approx(2.5, abs=1e-8)
+     assert not m.Group._impl.collect_runner.data
+     assert not m.Group.itemspaces and not Cell.itemspaces
++
++
++# --------------------------------------------------------------------------
++# I1: no durable cache holds a private key (review F7, reproducer r11)
++
++def _self_assigning(item, n):
++    me[item, n] = 2.0 * n
++    return 2.0 * n
++
++
++def test_a_scoped_cells_assigning_its_own_value_stays_scoped():
++    m = mx.new_model()
++    P = m.new_space('P', formula=lambda i: None, refs={'ids': (1, 2)})
++    Q = m.new_space('Q')
++    P.Q = Q
++    Q.new_cells('g', _self_assigning)
++    Q.me = Q.g
++    P.new_cells('value', lambda: Q.g(_space, 3))
++    P.set_collect(over={'i': 'ids'}, outputs=lambda: {'sum': {'v': value()}})
++    assert P.collect().sum.v == 12.0
++    assert len(Q.g) == 0
++    m._impl._check_sanity()
++    assert Q.g(P[1], 2) == 4.0          # a Direct item: durable, as before
++    assert len(Q.g) == 1
++    m.close()
++
++
++@pytest.mark.parametrize('where', ['cells', 'graph', 'runner'])
++def test_check_sanity_detects_a_private_key_in_a_durable_cache(where):
++    m = mx.new_model()
++    P = m.new_space('P', formula=lambda i: None, refs={'ids': (1,)})
++    Q = m.new_space('Q')
++    P.Q = Q
++    P.bridge = bridge = []
++    Q.new_cells('g', lambda x: 1.0)
++    P.new_cells('value', lambda: bridge.append(_space) or Q.g(_space))
++    P.set_collect(over={'i': 'ids'}, outputs=lambda: {'sum': {'v': value()}})
++    P.collect()
++    m._impl._check_sanity()
++    key = (bridge[0],)
++    if where == 'cells':
++        Q.g._impl.data[key] = 1.0
++    elif where == 'graph':
++        m._impl.tracegraph.add_node((Q.g._impl, key))
++    else:
++        P._impl.collect_runner.data[key] = None
++    with pytest.raises(AssertionError, match='private'):
++        m._impl._check_sanity()
++    m.close()
+-- 
+2.43.0
+

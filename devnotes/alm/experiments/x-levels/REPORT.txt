@@ -1,0 +1,482 @@
+X-LEVELS -- the nested funding solve with calculations allocated to Space levels, on UNMODIFIED modelx
+======================================================================================================
+
+Status: 2026-12-02. Unmodified baseline: modelx and modelx-cython editable from /home/user/modelx and
+/home/user/modelx-cython; /home/user/.venv-alm (CPython 3.13) and /home/user/.venv-alm-ft (3.14t, GIL
+off). No scoped-calls patch. Nothing in modelx, modelx-cython, x-sba or the venvs was changed.
+Code and raw JSON: this directory. Builds: /home/user/alm_build/x-levels/. Nothing committed.
+
+
+ANSWER
+------
+Yes. With path-independent data in a static root Space, everything the trials share in `Path`
+(collected over k), and the monthly recursion in `Trial`, a child Space of `Path`, the solve runs today
+in live, exported and compiled models, with no driver code and no deletes. The answers are bit-identical
+to X-SBA E1 and nothing is retained after the solve. One thing is still missing, and it is not a
+caching redesign. In live modelx, a formula of the temporary path item cannot release a finished
+`Trial[b]` item; the export and the compiled model already can (`del Trial[b]`). So peak memory today is
+one path plus ALL of that path's trials: 0.4 GB with Brent, 0.85 GB with bisection, 1.4 GB with 40
+trials. With the release (emulated in live, real in export/compiled) it is one path plus one trial,
+0.32-0.34 GB. That equals X-SBA's driver-delete figure (347 MB) and the scoped-calls prototype (358-363
+MB). On this evidence the scoped-calls design is not needed for this workload.
+
+
+1. WHAT WAS BUILT
+-----------------
+xlmodel.py builds any subset of five layouts from X-SBA's Cells (cells/: data_cells.py unchanged,
+path_cells.py = X-SBA's minus `solve`, trial_cells.py unchanged, trialc_cells.py generated from
+trial_cells.py with b as a Cells argument). X-SBA's kernels, data and solver are copied unchanged
+(sbakernels.py, sbadata.py, solverlib.py).
+
+  Data            static root Space: book, base curve, t0 unit values, sale order. Computed once and
+                  shared by every path and layout.
+  L2 (the owner's layout)
+                  Path[k, strat, method], collected over k: `Path.collect(strat, method)`.
+                  Cells: short_rate, growth factors, unit_economics (R, V, PVtau: 65 MB per path),
+                  liab, deflator, pv_liab, hi, solve().
+                  solve() runs solverlib over `Trial[bb].min_liq()` / `.min_dliq()`.
+                  Child Space Path.Trial[b], formula `lambda b: {'refs': {'path': pspace}}`, where
+                  pspace is a relative Reference to Path that resolves to the enclosing Path item.
+                  `strat` is the parent's parameter, visible in the child. The child needs its own
+                  References (P, T, kern, data...): a child Space sees the parent's parameters, not
+                  its References.
+                  Outputs: individual x, lo, nfev per path.
+  L1 (sibling, X-SBA E1/E1b)
+                  durable PathD[k] (same path Cells), with the Cell solve(strat, method) calling
+                  TrialD.collect(k, b, strat). TrialD[k, b, strat, dummy] is collected over a
+                  one-element domain and reads PathD[k] by key.
+  L3              PathC[k, strat, method], collected over k. The recursion is Cells of the path item
+                  itself, with b as a Cells argument: cash(b, u), qty(b, u).
+  L4 (nested collect, sibling form)
+                  PathN[k, strat, method], collected over k, whose solve() calls
+                  TrialD.collect(k, b, strat). The child form and the passed-item form are in
+                  probe_nest4.py.
+  V3 (three levels)
+                  Val[v, strat, method], collected over valuation dates v.
+                  Child Val.Path[k] is iterated over k by a formula (`reqs()`; no collect inside
+                  items). Its child is Trial[b].
+                  Date v scales the liabilities by (1 + 0.02 v), so v = 0 is the L2 problem.
+
+Drivers and probes:
+  run_xl.py           solve, memory monitor and inspection
+  xlbuild.py          export and compile
+  probe_release.py    task 3
+  probe_nest4.py      L4
+  probe_inspect.py    task 4d
+  probe_l2p.py, ft_parallel.py   task 4b
+  repro_gaps.py       minimal reproducers
+Scripts: run_memory.sh, run_release.sh, run_v3.sh, run_v3rel.sh, run_timing.sh, run_workers.sh,
+run_ft_parallel.sh. Tables: table.py -> results/memory_table.txt, timing_table.py,
+check_answers.py -> results/answers_check.txt.
+
+Instrumentation. xlmon.wrap, passed to the model as a module Reference, samples RSS and the kernel
+arrays still alive after every trial, from INSIDE the path's solve, in all three runtimes. Arrays are
+tracked by weak reference (sbakernels.track, as in X-SBA). One trial's monthly state is 600 qty
+vectors of 6,800 doubles = 31.1 MiB. One path's data is 3 arrays = 65 MiB.
+
+Correctness. Every run in results/memory, results/v3, results/workers and results/ft_parallel was
+compared with X-SBA E1 (check_answers.py): 50 + 24 + 24 files.
+  cert_kink bisection, 5,000 bonds: x bit-equal on 9/9 paths, 23 trials each.
+  hom Brent on min_dliq: x bit-equal, 7/8/7... trials, 67 in all.
+  Forced 40-trial sweeps: equal across layouts and runtimes.
+  V3 at v = 0: equal to L2.
+The arithmetic is unchanged, so bit-equality was expected and holds.
+
+
+2. MEMORY AND TIME, 5,000 BONDS, 9 PATHS
+----------------------------------------
+Each row is one fresh process, monitor on (gc after each trial). Peak RSS is in MB. The three columns
+are: Brent (hom, method 2, 67 trials, 7.4 per path) / bisection (cert_kink, method 0, 23 per path) /
+forced 40 per path (cert_kink sweep). Raw data: results/memory_table.txt.
+
+                                         live             export           compiled
+  L1 sibling, durable PathD (E1b)        840/849/849      853/863/842      -- (X-SBA compiled E1 exists)
+  L2 child Space                         409/862/1409     392/871/1385     417/839/1380
+  L3 Cells argument                      410/864/1414     394/879/1399     --
+  L4 nested collect (sibling)            840/846/859      827/863/842      --
+  L2 + release each finished trial*      336/338/339      320/323/322      322/324/324
+  L1 + release-control (EMULATION)**     335/341/347      319/325/323      --
+  X-SBA, for comparison (40 trials): plain collect 897 live / 879 export; collect + del Path[k]
+  357 / 347; scoped-calls prototype 363 (40 trials), 358 (bisection solve).
+
+   * live: EMULATION through private attributes (xlmon.release_child). export and compiled:
+     the user-level formula `del Trial[bb]`, which works there today.
+  ** EMULATION: after each path's answer, the stored values of PathD[k]'s Cells and the TrialD
+     results of k are dropped without touching dependents or the graph (run_xl.emulate_release).
+
+What is alive after the solve
+  L2 / L3: no items and no arrays. Live keeps 1 collect result and 5 graph nodes. The export keeps
+    2 collect-cache entries (X-SBA defect 7).
+  L1 / L4: 9 durable path items with 27 arrays (585 MB), plus one TrialD result per trial (67 / 207
+    / 360 live; twice that in the export). X-SBA measured about 5 KB per trial live and 1 KB
+    exported.
+  L4 also keeps its PathN collect result.
+
+Peak as a function of trials per path (L2, L3)
+  The tracked arrays grow by exactly 600 per trial (31.1 MiB). RSS grows per trial by:
+    live      31.7 MiB (L2), 31.9 MiB (L3)
+    export    31.6 MiB (L2), 31.9 MiB (L3)
+    compiled  31.4 MiB (L2)
+  Each Trial[b] item, with its whole 600-month state, stays alive until the path's temporary item is
+  released. Then everything goes: arrays alive drop to 0 between paths.
+  So peak ~= base (50-130 MB) + 65 MB + 31.5 MB x (trials per path); see results/memory/*_m3.json.
+  Within the item only one path is alive at a time, so the number of paths does not matter.
+  L1 is the mirror image: peak ~= base + 9 x 65 MB + 1 trial, independent of the trial count.
+
+Time [L]
+  Runs were under /home/user/alm_build/quiet-run, pinned with taskset -c 0, 3 fresh processes each.
+  Load at start 3.26, at end 2.97, on 4 cores; another agent's jobs were running. Read the ratios.
+  Seconds for the full 9-path solve, min / median (results/timing):
+
+                                 live            export          compiled
+    L2 bisection (207 trials)    14.23 / 14.57   9.95 / 10.05    10.02 / 10.35
+    L2 Brent (67 trials)         5.21 / 5.27     3.38 / 3.69     3.03 / 3.05
+    L1 bisection                 15.00 / 15.33   9.63 / 9.77     --
+    L1 Brent                     4.73 / 4.92     2.92 / 3.26     --
+    L2 + release, bisection      14.48 / 14.58   10.10 / 10.19   9.37 / 9.60
+    L2 + release, Brent          4.51 / 4.73     3.46 / 3.47     3.00 / 3.11
+
+  The layouts cost the same within noise: the kernels dominate, as in X-SBA. Releasing costs
+  nothing; compiled it is slightly faster (fewer page faults).
+  Caveat: export + `del Trial[b]` without a per-trial gc peaked at 1.0-1.3 GB in the timing runs,
+  against 323 MB in the memory runs. The export's __delitem__ only removes the item from the dict.
+  The item's reference cycles (_space, _parent) then wait for Python's cycle collector. The
+  compiled __delitem__ calls _mx_release_item and peaked at 289 MB. This is an export defect (see
+  §6).
+
+Compiler (mx2cy), L2
+  Builds in 39 s (3.13) and 41 s (3.14t).
+  The first sample (4 collects at rtol 0.05) made the type tracer reach 10 GB on 3.14t and was
+  OOM-killed (-9) on 3.13. The sample in xlbuild.SAMPLES is now one collect at rtol 0.3 on one path,
+  plus one direct trial.
+  INFO output: 10 lines. Nine say "falls back to object" for array-valued Cells: Data.base_rate,
+  order, v0; Path.borrow_growth, cash_growth, deflator, liab, short_rate, unit_pvtau. The tenth is
+  Trial.qty "used as BinaryOperation" -> object.
+  _mx_admission.json:
+    Every Cell is a cython cfunction.
+    Trial cash, liq_pre, mv_pre, receipts, cash_before_trades: dense double caches.
+    Trial min_*, end_value, borrow_months: native scalars.
+    qty, trades: object with dictionary caches (slow_paths hash-cache, object-return).
+    Path.solve: a cfunction returning object; its lambdas were compiled as closures.
+  Nothing was refused.
+  The Path collect hook is generated without item reuse: the fast path requires
+  `not self._mx_spaces`, and Path has a child Space. That costs nothing here, since a path item is
+  rebuilt once per path.
+  On 3.14t: "INFO ... _c_Data is locked".
+
+
+3. WITHIN ONE PATH: WHAT IS RETAINED, AND CAN A PATH FORMULA RELEASE A TRIAL?
+-----------------------------------------------------------------------------
+Retention. Every Trial[b] item made by the path's solve stays alive, with its 600-month state, until
+the path's temporary item is released after its outputs are copied. Measured live, export and
+compiled: arrays alive after trial j = 3 + 600 j.
+
+One trial is about 31.5 MiB in every runtime. It is dominated by the 600 qty vectors; the scalar
+caches add 0.3-0.8 MiB. Peak memory as a function of trials per path is given in §2.
+
+Release attempts from a formula of the temporary Path item. Probe: probe_release.py on 500 bonds,
+path 0, 5 trials. Results: results/probe_release_{live,export,compiled}.json. "arrays" is the number
+of arrays alive after each trial; 3 means only the path's data.
+
+  attempt                         live                                       export     compiled
+  ------------------------------  -----------------------------------------  ---------  ---------
+  let it go out of scope          ok, kept (603..3003)                       kept       kept
+  del Trial[bb]                   TypeError: 'Namespace' object does not     WORKS (3)  WORKS (3)
+                                  support item deletion
+  del _space.Trial[bb]            same TypeError                             WORKS      WORKS
+  Trial.clear_at(bb)              AttributeError: 'clear_at' not found       AttributeError
+  Trial.clear_items()             AttributeError: 'clear_items' not found    AttributeError
+  Trial.del_itemspaces()          AttributeError                             AttributeError
+  uncached Cells tv(bb) that      ok, kept: the items are in Trial's param_spaces, whatever
+    reads Trial[bb].min_liq()       caches tv
+  b as a Cells argument (L3),     AttributeError: 'function' object has no attribute 'clear'
+    qty.clear() / clear_at          (exported: same; compiled: 'cython_function_or_method' ...)
+  qty made uncached (L3)          ok, kept: trades(b, u) still caches the arrays. Making the
+                                    recursion's state Cells uncached makes it exponential (a run
+                                    with cash/trades uncached did not finish in minutes).
+  private API (EMULATION):        Trial._impl.clear_itemspace_at((b,)) -> NetworkXError: node not
+                                    in the digraph. _del_itemspace -> ValueError: list.remove(x).
+                                    xlmon.release_child (pop param_spaces, dynamic_cache,
+                                    frame.spaces; _release_collect_space) -> works (3).
+
+So on unmodified LIVE modelx there is no formulation, inside one temporary item, in which trials are
+released one by one. In the export and the compiled model the plain `del Trial[b]` already does it.
+A model written that way therefore runs exported and compiled but raises in live modelx.
+
+The two ways that do release trial state one by one today are both outside the "one temporary item"
+shape:
+  * a sibling collect per trial (L1, L4), which keeps the path data durable;
+  * a trial loop written as an uncached Python loop (not Cells), which gives up modelx Cells for the
+    recursion.
+
+
+4. WHAT THE CHILD-SPACE STRUCTURE DOES AND DOES NOT GIVE
+-------------------------------------------------------
+(a) collect on Trial, a child of a temporary item: not available.
+    live, inside the formula: AttributeError: 'collect' not found.
+    live, from the driver (X-SBA): "Attribute 'collect' is not in space <DynamicSpace ...>".
+    export / compiled: "AttributeError: Attribute 'collect' is not in an ItemSpace of Trial".
+    set_collect on the static child Path.Trial is accepted, but it cannot be used from the item.
+    So a trial cannot sum over a domain with collect, and the trials of one path cannot run on
+    worker threads. Python loops over child items work (that is what L2 does).
+
+(b) Paths in parallel: compiled, 3.14t, Data locked, Path.collect on 1/2/4 workers.
+    As built (Trial formula returns refs), the runs were SERIAL. Results in results/workers:
+      hom: 3.82 / 4.32 / 3.86 s; cert: 9.90 / 10.20 / 10.66 s.
+      Peak is unchanged (836 MB).
+      No error, answers bit-equal.
+    Cause (modelx_cython/collect.py member_specs): a child Space class with `_mx_apply_formula`
+    (a Space formula that binds References per item) sets child_bindings_known=False.
+    _mx_collect_evaluate then runs synchronously and says nothing.
+
+    Two other ways for Trial to reach its path:
+      `pspace.unit_values()` directly, with the Trial formula returning None (ft_parallel.py):
+        runs in PARALLEL compiled, bit-equal (results/ft_parallel):
+          bisection 11.68 -> 7.02 (2 workers) -> 4.61 s (4 workers, min; median 6.31);
+          Brent 4.66 -> 2.40 / 2.58 s.
+        Peak scales with workers: 836 / 1626 / 3164 MB; with trial release 325 / 617 / 1088 MB.
+        But in LIVE modelx the same form is wrong: the relative Reference in an item of a child of
+        an item resolves to the STATIC Path. "NameError: name 'k' is not defined" in
+        Path.short_rate (probe_l2p.py). The export resolves it to the enclosing item, so live and
+        export disagree.
+      `_space._parent._parent.unit_values()`: right in live and export (probe_l2p.py), but
+        compiled with 4 workers: "ValueError: collect of Path with 4 workers: a formula of
+        Path.Trial reads _model, _parent or _space, which the workers could fill at once; use one
+        worker". With 1 worker it runs, about 2.5x slower: 10.1 s Brent.
+    So there is no single formulation that is right in live and parallel when compiled. The
+    `_parent` failure noted in the baseline is real, and the refs form silently goes serial.
+
+(c) Three levels: Val[v] collected over dates, with child Path[k] iterated by a formula, with child
+    Trial[b]. It WORKS in live and export, bit-equal at v = 0 (results/v3). The compiled sample
+    was not run.
+    Inside one date's item, all 9 Path items and all their trials stay alive:
+      peak 2.74-2.78 GB (Brent, 7.4 trials per path; 1 or 2 dates, the same);
+      ~7.1 GB estimated for bisection; ~11.9 GB for 40 trials.
+    Everything is released between dates.
+    With both releases emulated (Path[k] after its answer, Trial[b] after its residual):
+      live 337 MB (Brent) / 341 MB (bisection), 2 dates;
+      export 459 / 430 MB.
+    So the same one missing operation also closes the three-level case.
+
+(d) Inspection after the solve (probe_inspect.py; inspect step in run_xl.py).
+    `Path[k, strat, method].Trial[b]` opens directly, as durable items. min_liq at the answer and
+    cash(u) are readable.
+    One opened trial retains the path data plus that trial: 603 arrays, 96 MiB. It took 0.26 s
+    compiled and 0.5-0.85 s live, including the path data.
+    `del Path[k, ...].Trial[b]` and `del Path[k, ...]` work from the driver and do NOT touch the
+    durable collect result: it stays cached; a re-read took 50 us.
+    Calling `Path[k, ...].solve()` again re-runs the whole solve in the durable item and keeps
+    every trial: 4,203 arrays (7 trials) for Brent, 13,803 for bisection.
+
+
+5. THE OWNER'S LAYOUTS SIDE BY SIDE (what the user writes, what is retained, what is missing)
+---------------------------------------------------------------------------------------------
+L1  Sibling Spaces. Trial[k, b] / TrialD.collect(k, b, strat) reads the durable Path[k].
+    Writes: the solve in a durable Cell (E1b) or the driver; nothing else.
+    Answers: correct, bit-equal, durable and invalidating.
+    During: 1 trial (collect) or all trials (direct items: 31.5 MB each, kept).
+    After: all 9 path items, 585 MB. For 30 dates: 270 path items, 17.6 GB.
+    Missing:
+      (i) releasing Path[k]'s cached data WITHOUT invalidating the answers computed from it.
+          `del PathD[k]` frees it but also clears PathD[k].solve and Res.req(k) (repro_gaps.py
+          G3).
+      (ii) each distinct trial result stays cached: ~5 KB live / 1 KB exported per trial. There
+          is no per-key release (G4); clear_items() drops all.
+    Nothing else is missing for L1.
+
+L2  Trial a child Space of Path; Path collected over k.
+    Writes: as above. No deletes. Answers in one durable collect result.
+    During: one path + all of that path's trials. After: nothing.
+    Missing: releasing a finished child item from the parent's formula, live only (G1).
+    Secondary: parallel paths need a reach-the-parent form that is valid in live (§4b).
+
+L3  b as a Cells argument inside the path item. Same retention as L2. Clearing Cells from a formula
+    is not possible (the names are plain functions there), so L2 is the better shape.
+
+L4  Collect at both levels (owner's addition).
+    Sibling form, Trial.collect(k, b, ...) inside a private Path item: it runs. Each trial's
+    recursion IS released as soon as its residual is read. But Trial reads `Path[k]` BY KEY, which
+    creates a second, DURABLE item: the private item's data is not used.
+      Same Space (TrialS reads PathS[k, strat, method]): during path k, 6 path arrays are alive
+      (private + durable copies, 2 x 65 MB), and the 2 durable PathS items stay afterwards
+      (probe_nest4 same_key).
+      Separate durable PathD: the same retention as L1 (840-863 MB, 9 PathD items).
+    Child form: `Trial.collect(b)` inside the item -> AttributeError: 'collect' not found (live);
+      "Attribute 'collect' is not in an ItemSpace of Trial" (export).
+    Passing the private item, `TrialP.collect(_space, b, strat)`:
+      live: RuntimeError: A cached external formula cannot take a temporary Collect ItemSpace
+        argument.
+      EXPORT: it RUNS silently. Each path's private item stays alive as a key of TrialP's collect
+        cache (6 arrays retained after 2 paths): an export defect (§6). With compiled item reuse it
+        could also return stale results.
+    So nested collect does not work today when the inner collect needs the outer item's data.
+    The smallest change that would make it work, on the owner's allocation-by-level principle, is
+    "allow collect on a child Space of a temporary item, results cached in that (private) child
+    and released with it". This is P-SCOPE's candidate (ii). It needs:
+      live: a collect runner per dynamic child;
+      export: generated collect methods on item children (today `collect` raises if _mx_roots);
+      compiled: a collect hook inside items, i.e. nested worker pools.
+    That is clearly larger than G1. It buys two things G1 does not: trials of one path on worker
+    threads, and collect-style domain sums inside a trial. For MEMORY it is not needed: G1 (plain
+    `del Trial[b]`) gives the same one-trial peak.
+
+
+6. RESIDUAL GAPS, COSTS AND THE SMALLEST CHANGE FOR EACH
+-------------------------------------------------------
+Costs are at this workload (9 paths, 5,000 bonds) and for a nested workload of 30 valuation dates.
+Time cost of every gap is ~0. Releasing is not slower; the kernels dominate. These gaps are about
+memory, and for G5 about parallel time.
+
+G1  Live modelx cannot release a child item of a temporary collect item from that item's formula.
+    Reproducer: repro_gaps.py G1, `del Trial[bb]` in a Path collect item: TypeError in live; works
+    in export.
+    Cost today with L2:
+      +75 MB (Brent), +520 MB (bisection), +1,060 MB (40 trials) per run over the released form.
+    Three levels, per date (paths within a date are retained too):
+      2.7 GB (Brent, measured), ~7.1 GB (bisection), ~11.9 GB (40 trials);
+      released form 0.34 GB (measured).
+    30 dates do not add memory (released per date), but every date pays that peak.
+    Smallest change: "allow `del Child[key]` on a child Space of a private (collect) item from a
+      formula of that item".
+      In live: give the Namespace a __delitem__ that, only when the Space is private (has a
+      _collect_frame), pops the item from param_spaces, the frame's dynamic_cache and frame.spaces
+      and calls _release_collect_space. It is about what xlmon.release_child does with private
+      attributes.
+      Durable Spaces keep today's error.
+    Sound without graph work: private values have no graph nodes, and no input can change while
+      the frame evaluates. A later read of Trial[b] recomputes it in the same frame. The frame's
+      external dependencies are already recorded on the durable collect node.
+    Size: tens of lines in live; nothing in export or compiled, which already do it. Plus the
+      export defect below.
+    Optional sugar: a solver helper that deletes the item after reading the residual (X-PREM's
+      root_item), or a child-Space flag "release items when read by the parent".
+
+G1e Export: `del Trial[b]` only drops the dict entry; the item's cycles wait for the cycle collector.
+    Peak 1.0-1.3 GB instead of 0.32 GB without a per-trial gc.collect().
+    Fix: call _mx_sys.release_collect_item (or the compiled _mx_release_item) in the generated
+    __delitem__.
+    Also an export defect: a private collect item passed as an argument is accepted and retained
+    as a cache key (probe_nest4 pass_item). It should raise like live modelx.
+
+G2  L1 only: a durable item's cached data cannot be released without invalidating its dependents.
+    Per-key release of durable collect results is also missing.
+    Reproducers: repro_gaps.py G3, G4.
+    Cost: L1 retains 9 x 65 = 585 MB here, +500 MB over the released form. For 30 dates of L1
+      (PathD[v, k]): 270 x 65 MB = 17.6 GB, which is infeasible. Trial results are about 1 MB per
+      date, negligible.
+    Smallest change: the release-control below. Emulated: 319-347 MB.
+
+G3  collect is not available on a child Space of a temporary item (§4a, §5 L4).
+    Cost: not memory (G1 covers it). It costs parallelism inside one path, and collect-style sums
+    inside a trial.
+    Change: collect on child Spaces of items (P-SCOPE (ii)); larger than G1, as estimated in §5 L4.
+
+G5  Compiled parallel paths with a child Space. Both forms that are right in live run serially
+    (refs-binding Trial formula, silently) or are refused with workers (`_parent`). The parallel
+    form (direct relative Reference) is wrong in live.
+    Cost: 4 workers gave 11.7 -> 4.6-6.3 s (bisection) and 4.7 -> 2.4-3.1 s (Brent) compiled.
+      For 30 dates: about 30 x 5-7 s of extra wall time.
+    Smallest change, either of:
+      (a) live: resolve a relative Reference inside an item of a child of an item to the enclosing
+          item, as the export already does. This fixes a live/export divergence.
+      (b) modelx-cython: accept per-item `refs` whose values are members of the private tree (the
+          enclosing item), so child_bindings_known stays True; or allow `_parent` reads that stay
+          inside the private tree.
+    None of these touches caching.
+
+
+7. CACHE-RETENTION CONTROL FOR L1 (designed, not implemented)
+-------------------------------------------------------------
+Goal: keep where values are cached exactly as today, and allow the stored values of a durable item
+(or Cells, or collect result) to be dropped while what was computed from them stays valid.
+
+API (smallest useful set):
+  * `Cells.release(*args)`: drop one stored value; with no args, all of them.
+  * `ItemSpace.release()`: drop the stored values of every Cells in the item and in its
+    child/item tree. The item object and its References stay.
+  * `Space.collect.release(*args)`: drop one durable collect result.
+  Optional: a declared policy, `Space.set_retention('release_when_read', by=...)`. Not recommended
+  first: "when dependents are computed" is not decidable in general.
+
+Semantics:
+  R1 The value is removed from the cache (CellsImpl.data / CollectRunner.data). The TraceGraph
+     node stays as a HOLLOW node, keeping its in-edges (precedents -> node) and out-edges
+     (node -> dependents). Same for ReferenceGraph edges.
+  R2 Dependents stay cached and valid (they are final values; collect outputs are deep copies).
+  R3 A later read of a hollow node recomputes it. modelx already assumes formulas are deterministic
+     in the model state, and nothing it depends on has changed, or it would have been cleared.
+     Recomputation re-adds the same edges, which is idempotent.
+  R4 A later change to anything the hollow node depends on clears its dependents through the kept
+     edges, exactly as today. clear_with_descs needs the edges, not the value.
+  R5 Allowed from the driver at any time. Allowed from a formula for nodes that are not on the call
+     stack: for L1, `bel()` may call `PathD[k].release()` after reading PathD[k].solve(...).
+     Refused for a node being evaluated.
+  R6 Releasing a hollow node is a no-op. Clearing it behaves as today.
+
+Graph work: none beyond not deleting the node. Consumers of TraceGraph must accept a node without a
+value: precedents/succs inspection shows it "not cached", _check_sanity must not require data, and
+node.value / has_node must distinguish "hollow" from "absent".
+
+Export (no dependency tracking): release = `_has_X = False; _v_X = None`, or a dict pop for
+parameterised Cells and for the collect cache. Trivially sound there: exports never invalidate.
+Compiled: a generated per-Cells `_mx_release_<name>(*args)` (dense caches: clear the slot's flag;
+dict caches: pop), and an item-level release that reuses the generated _mx_reset_root_* code.
+
+Size and risk:
+  Live: about 100-150 lines (cells.py, collect.py, itemspaces/space, inspection), plus tests.
+  Export: about 30 generated lines. Compiler: about 50.
+  Risk: medium. It adds a new graph invariant ("a node without a value") that every TraceGraph
+  consumer must respect.
+  It needs explicit calls at the right time (driver or the last reader), and it frees nothing if a
+  surviving value still references the released one.
+  It leaves L1's tiny per-trial results and its empty item objects alive, unless collect.release is
+  also used.
+  Emulated effect: 319-347 MB peak with answers kept, identical to L2 with G1.
+
+Comparison:
+                         where cached    platform size                         risk    needs driver/  peak (measured)
+                                                                                       explicit call
+  no change, L2          as today        0                                     none    no             0.4 / 0.85 / 1.4 GB
+  L2 + G1 (in-item del)  as today        tens of lines, live only (+ export    low     `del Trial[b]` 0.32-0.34 GB
+                                         __delitem__ fix)                              in solve()
+  L1 + release-control   as today        ~150 live + ~30 export + ~50 compiler medium  yes            0.32-0.35 GB (emulation)
+  scoped calls (P-SCOPE) moves results   ~200 core + 80 export; compiler C1-C6 medium  no             0.36 GB (prototype)
+                         into the frame  unbuilt (required before compiling)
+
+
+8. CONCLUSION
+-------------
+Works today, with no platform change. Each calculation allocated to its level gives a correct,
+in-model, driver-free solve in live, export and compiled models; nothing is retained afterwards.
+  Data: static, once.
+  Path: collected over k; everything trials share.
+  Trial: child of Path; the recursion.
+  Three levels: Val collected over dates, with Path and Trial children.
+Peak memory is one path plus all of that path's trials (0.4 GB Brent, 0.85 GB bisection, per run;
+2.7 GB per date with three levels). Inspection of one path and trial after the solve works.
+
+Residual gaps, smallest first:
+  G1  live `del Child[key]` inside a temporary item. Export and compiled already do it.
+      With it, peak = 1 path + 1 trial = 0.32-0.34 GB for two and three levels.
+  G1e export __delitem__ should break cycles; export should refuse a private item passed as an
+      argument.
+  G5  a reach-the-parent form valid in live AND parallel when compiled: live relative-Reference
+      resolution, or compiler preflight.
+  G3  collect on a child of a temporary item: only for trial-level parallelism and in-trial sums.
+  G2  release-control: only if the sibling layout L1 must be kept.
+
+The scoped-calls design moves where results are cached. It solves G1 and G2 for the sibling layout,
+and the compiler work it requires (C1-C6) is not built. For this workload, allocation by level plus
+G1 reaches the same peak with a far smaller change, and no change to where values are cached. On this
+evidence the scoped-calls design is unnecessary for the funding solve and for its nesting in
+valuation dates.
+It would remain useful only where an inner Space cannot be made a child, because the same inner
+Space instance must serve several owners at once: P-SCOPE's shared-Market case D. That was not
+tested here.
+
+Not run / uncertain:
+  * Live and export were measured; compiled only for L2. L1 compiled numbers are X-SBA's.
+  * V3 was not compiled. The bisection and 40-trial V3 peaks (7.1 / 11.9 GB) are computed from the
+    per-trial and per-path sizes, not run.
+  * The G1/G2 emulations use private attributes. Release in export and compiled is the real `del`.
+  * The parallel timings had load 2-4.4 from other agents' jobs.

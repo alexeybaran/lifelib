@@ -1,0 +1,115 @@
+From 32e630f9cef453d00ea76acd40dc0fec69787ead Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 02:08:12 +0000
+Subject: [PATCH 12/15] Hash a domain passed as a parameter once per collect
+
+A domain passed as a parameter is also an argument of every item, so each
+item key hashed the whole tuple: collect over 64,000 coordinates took 19 s
+against 4.5 s with a Reference domain (review F9, reproducer r12). The
+runner now passes the domain to the items as a tuple subclass that caches
+its hash (equal to the tuple's); the cost is linear. collect() with an
+unhashable domain (a list) now says to pass a tuple.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/core/collect.py                        | 29 +++++++++++++++++
+ modelx/tests/core/space/test_collect_scope.py | 31 +++++++++++++++++++
+ 2 files changed, 60 insertions(+)
+
+diff --git a/modelx/core/collect.py b/modelx/core/collect.py
+index 58bdf93..5cafbfe 100644
+--- a/modelx/core/collect.py
++++ b/modelx/core/collect.py
+@@ -87,6 +87,24 @@ def parse_declaration(space, over, outputs):
+     return parameter, domain, formula
+ 
+ 
++class _HashOnceTuple(tuple):
++    """A tuple that computes its hash once (equal to the tuple's hash).
++
++    A domain passed as a parameter is in the key of every item; hashing it
++    again for each item made a collect over N coordinates O(N**2).
++    """
++
++    def __hash__(self):
++        try:
++            return self._hash
++        except AttributeError:
++            self._hash = value = tuple.__hash__(self)
++            return value
++
++    def __reduce__(self):
++        return tuple, (tuple(self),)
++
++
+ def clear_scoped_results(model, idstr):
+     """Clear the collect results that ran the Space ``idstr``, or a Space in it, in scope.
+ 
+@@ -486,6 +504,14 @@ class CollectRunner(NodeFactoryImpl):
+     def call(self, args, kwargs):
+         self.check()
+         node = get_node(self, args, kwargs)
++        if self.domain in self.formula.parameters:
++            value = dict(zip(self.formula.parameters, node[KEY]))[self.domain]
++            try:
++                hash(value)
++            except TypeError:
++                raise TypeError(
++                    "the domain %s of %s.collect() must be hashable; pass a tuple, not %s"
++                    % (self.domain, self.space.name, type(value).__name__)) from None
+         return self.space.system.executor.eval_node(node)
+ 
+     def on_eval_formula(self, key):
+@@ -519,6 +545,9 @@ class CollectRunner(NodeFactoryImpl):
+         names_by_code = {}
+         rolledback = executor.rolledback
+         coords = normalize_domain(self.domain_value(values), EMPTY in space.cells)
++        if self.domain in values and type(values[self.domain]) is tuple:
++            # The domain is also an argument of every item: hash it once.
++            values[self.domain] = _HashOnceTuple(values[self.domain])
+         if not coords:
+             return empty_result(space.cells[EMPTY].interface(), _LIVE_TYPES)
+         for coordinate in coords:
+diff --git a/modelx/tests/core/space/test_collect_scope.py b/modelx/tests/core/space/test_collect_scope.py
+index 58e6af0..e6cdf36 100644
+--- a/modelx/tests/core/space/test_collect_scope.py
++++ b/modelx/tests/core/space/test_collect_scope.py
+@@ -577,3 +577,34 @@ def test_external_calls_from_an_item_take_one_ownership_read(monkeypatch):
+     assert p.collect().sum.tot == pytest.approx(20 * sum(0.01 * (t % 5) for t in range(30)))
+     assert calls == []
+     m.close()
++
++
++class _Coordinate:
++    """A coordinate that counts how often it is hashed."""
++    hashes = 0
++
++    def __init__(self, n):
++        self.n = n
++
++    def __hash__(self):
++        _Coordinate.hashes += 1
++        return hash(self.n)
++
++    def __eq__(self, other):
++        return isinstance(other, _Coordinate) and other.n == self.n
++
++
++def test_a_parameter_domain_is_hashed_a_bounded_number_of_times():
++    """Review F9 (reproducer r12): the domain is in every item's key."""
++    m = mx.new_model()
++    P = m.new_space('P', formula=lambda i, live: None)
++    P.new_cells('v', lambda: i.n)
++    P.set_collect(over={'i': 'live'}, outputs=lambda: {'sum': {'v': v()}})
++    n = 200
++    domain = tuple(_Coordinate(k) for k in range(n))
++    _Coordinate.hashes = 0
++    assert P.collect(domain).sum.v == n * (n - 1) // 2
++    assert _Coordinate.hashes < 20 * n          # was about n * n
++    with pytest.raises(TypeError, match='pass a tuple, not list'):
++        P.collect([1, 2])
++    m.close()
+-- 
+2.43.0
+

@@ -1,2 +1,41 @@
 [quiet-run] loadavg at start: 4.59 3.84 3.15
 == tests
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+13 passed, 1 warning in 13.63s
+== decision phases
+{"N": 1000, "M": 1000, "C": 2, "B": 12, "reps": 5, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.004908407999892006, "medi
+{"N": 5000, "M": 1000, "C": 2, "B": 12, "reps": 5, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.010631555999907505, "medi
+{"N": 5000, "M": 10000, "C": 2, "B": 12, "reps": 5, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.021626199000138513, "med
+{"N": 10000, "M": 10000, "C": 2, "B": 12, "reps": 5, "solver": "simplex", "pricing": 0, "gran": "unit", "phases": {"assemble": {"min": 0.03234008999993421, "med
+{"N": 5000, "M": 10000, "C": 2, "B": 12, "reps": 5, "solver": "simplex", "pricing": 300, "gran": "bucket", "phases": {"assemble": {"min": 0.021488245999989886, 
+{"N": 10000, "M": 10000, "C": 2, "B": 12, "reps": 5, "solver": "simplex", "pricing": 300, "gran": "bucket", "phases": {"assemble": {"min": 0.0324185749998378, "
+== comparisons
+{"N": 5000, "M": 10000, "base": 10800.00000000002, "section": "solvers", "variant": "simplex", "wall": {"min": 0.1076310729999932, "median": 0.11078367300001446
+{"N": 5000, "M": 10000, "base": 10800.00000000002, "section": "solvers", "variant": "simplex+presolve", "wall": {"min": 0.22368733799999063, "median": 0.2287517
+{"N": 5000, "M": 10000, "base": 10800.00000000002, "section": "solvers", "variant": "ipm", "wall": {"min": 0.9110048860000006, "median": 0.9501612110000224, "n"
+{"N": 5000, "M": 10000, "base": 10800.00000000002, "section": "solvers", "variant": "ipm-nocross", "wall": {"min": 0.8990393470000981, "median": 0.9188220209998
+{"N": 5000, "M": 10000, "base": 10800.00000000002, "section": "solvers", "variant": "simplex+pricing300", "wall": {"min": 0.08653838000009273, "median": 0.08911
+{"N": 5000, "M": 10000, "base": 10800.00000000002, "section": "solvers", "variant": "bucket+pricing300", "wall": {"min": 0.03989844400007314, "median": 0.041105
+{"N": 5000, "M": 10000, "base": 10800.00000000002, "section": "warm", "variant": "kr-rhs-0.2%", "warm": {"min": 0.0063958000000639, "median": 0.0070241024999404
+{"N": 5000, "M": 10000, "base": 10800.00000000002, "section": "rules", "variant": "lp", "wall": {"min": 0.10609283499979938, "median": 0.10912844299991775, "n":
+{"N": 5000, "M": 10000, "base": 10800.00000000002, "section": "rules", "variant": "rule", "wall": {"min": 0.0038881689999925584, "median": 0.0040066509998268884
+{"N": 5000, "M": 10000, "base": 10800.00000000002, "section": "decompose", "variant": "single-fund", "components": 1, "largest_cols": 15093, "rows": 244, "cols"
+{"N": 5000, "M": 10000, "base": 10800.00000000002, "section": "decompose", "variant": "no-fx-conversion", "components": 1, "largest_cols": 15091, "load": 3.8149
+{"N": 5000, "M": 10000, "base": 10800.00000000002, "section": "decompose", "variant": "2-funds", "cols": 25158, "rows": 488, "whole": {"min": 0.1299371710001651
+{"N": 5000, "M": 10000, "base": 10800.00000000002, "section": "decompose", "variant": "4-funds", "cols": 45348, "rows": 976, "whole": {"min": 0.2678832159999729
+{"N": 5000, "M": 10000, "base": 10800.00000000002, "section": "decompose", "variant": "8-funds", "cols": 85660, "rows": 1952, "whole": {"min": 0.493528153999932
+{"N": 5000, "M": 1000, "base": 10800.00000000002, "section": "select", "variant": "lp", "K": 0, "objective": 0.47299329676488633, "n_buy": 19, "min_units": 3.33
+{"N": 5000, "M": 1000, "base": 10800.00000000002, "section": "select", "variant": "round", "K": 20, "status": "optimal", "objective": 0.4747276105408587, "loss_
+{"N": 5000, "M": 1000, "base": 10800.00000000002, "section": "select", "variant": "milp-prefilter300", "K": 20, "status": "failed:no_solution", "objective": 0.0
+{"N": 5000, "M": 1000, "base": 10800.00000000002, "section": "select", "variant": "milp+incumbent", "K": 20, "status": "Time limit reached", "objective": 0.4731
+{"N": 5000, "M": 1000, "base": 10800.00000000002, "section": "select", "variant": "milp", "K": 20, "status": "failed:no_solution", "objective": 0.0, "loss_bp": 
+{"N": 5000, "M": 1000, "method": "lp-none", "deterministic_in_process": true, "digest": "c479b2a0db69b922f748", "n_buy": 21, "perturbations": {"liab_kr_1e-4": {
+{"N": 5000, "M": 1000, "method": "lp-perturb", "deterministic_in_process": true, "digest": "bd09c05baaa439b70a21", "n_buy": 19, "perturbations": {"liab_kr_1e-4"
+{"N": 5000, "M": 1000, "method": "lp-lex", "deterministic_in_process": true, "digest": "d4ffb878b276d8fd82fd", "n_buy": 19, "perturbations": {"liab_kr_1e-4": {"
+{"N": 5000, "M": 1000, "method": "lp-pricing", "deterministic_in_process": true, "digest": "b88d9a8a251a0f4011b9", "n_buy": 19, "perturbations": {"liab_kr_1e-4"
+{"N": 5000, "M": 1000, "method": "round-K20", "deterministic_in_process": true, "digest": "80b81f9e000b5195c2a4", "n_buy": 18, "perturbations": {"liab_kr_1e-4":
+{"N": 5000, "M": 1000, "method": "rule", "deterministic_in_process": true, "digest": "61c873383e4d706098ed", "n_buy": 6, "perturbations": {"liab_kr_1e-4": {"jac
+{"N": 5000, "M": 1000, "method": "qp", "deterministic_in_process": true, "digest": "73bdb2273d771c690e0f", "n_buy": 40, "perturbations": {"liab_kr_1e-4": {"jacc
+== portfolio runs
+{"N": 5000, "M": 1000, "method": "lp", "gran": "unit", "pricing": 0, "build": 0.12726178299999447, "wall": 2.973158149000028, "decisions": 50, "decision_split":

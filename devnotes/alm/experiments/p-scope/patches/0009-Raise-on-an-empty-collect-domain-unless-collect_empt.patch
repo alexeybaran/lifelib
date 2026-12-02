@@ -1,0 +1,444 @@
+From 2e480edef6d5b20f0ab0d4296f273f235ac96174 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 01:47:34 +0000
+Subject: [PATCH 09/15] Raise on an empty collect domain unless collect_empty
+ declares its outputs
+
+An empty domain gave a result whose sum fields all read 0: the wrong
+shape for array and nested sums, a typo read as 0, and sections the
+outputs did not declare (review F4, reproducer r03). An empty domain now
+raises by default again. set_collect(..., empty=f) creates a collect_empty
+Cells returning what collect_outputs would return for no items; the result
+then has exactly its sections, an empty individual dict and its sum values,
+in live modelx and in exports. Deleting collect_empty forbids empty domains.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/core/collect.py                        | 12 ++-
+ modelx/core/space.py                          | 39 +++++++--
+ modelx/export/_mx_collect.py                  | 49 +++++++-----
+ modelx/export/_mx_sys.py                      | 13 ++-
+ modelx/tests/core/space/test_collect.py       |  2 +-
+ modelx/tests/core/space/test_collect_scope.py | 80 +++++++++++++++++--
+ .../tests/export/test_collect_scope_export.py | 17 ++--
+ 7 files changed, 166 insertions(+), 46 deletions(-)
+
+diff --git a/modelx/core/collect.py b/modelx/core/collect.py
+index 04e691c..0087795 100644
+--- a/modelx/core/collect.py
++++ b/modelx/core/collect.py
+@@ -37,9 +37,11 @@ from modelx.core.execution.trace import get_node, key_to_node, node_get_args, KE
+ from modelx.core.formula import Formula
+ from modelx.core.node import NodeFactory, NodeFactoryImpl
+ from modelx.core.reference import ReferenceImpl, ReferenceProxy
+-from modelx.export._mx_collect import Accumulator, normalize_domain, prepare_output
++from modelx.export._mx_collect import (
++    Accumulator, empty_result, normalize_domain, prepare_output)
+ 
+ OUTPUTS = 'collect_outputs'
++EMPTY = 'collect_empty'     # optional: the outputs of an empty domain
+ _LIVE_TYPES = (Interface, Impl, BaseNamespace, ReferenceProxy)
+ _VARIADIC = (Parameter.VAR_POSITIONAL, Parameter.VAR_KEYWORD)
+ 
+@@ -429,6 +431,9 @@ class CollectRunner(NodeFactoryImpl):
+             outputs = space.cells.get(OUTPUTS)
+             if outputs is None or outputs.formula.parameters:
+                 raise ValueError("the Space has no zero-argument %s Cells" % OUTPUTS)
++            empty = space.cells.get(EMPTY)
++            if empty is not None and empty.formula.parameters:
++                raise ValueError("the %s Cells takes arguments" % EMPTY)
+             check_domain(space, self.parameter, self.domain)
+         except (TypeError, ValueError) as exc:
+             raise type(exc)(prefix + "is stale: " + str(exc) + fix) from None
+@@ -512,7 +517,10 @@ class CollectRunner(NodeFactoryImpl):
+         accumulator = Accumulator()
+         names_by_code = {}
+         rolledback = executor.rolledback
+-        for coordinate in normalize_domain(self.domain_value(values)):
++        coords = normalize_domain(self.domain_value(values), EMPTY in space.cells)
++        if not coords:
++            return empty_result(space.cells[EMPTY].interface(), _LIVE_TYPES)
++        for coordinate in coords:
+             values[self.parameter] = coordinate
+             bound = BoundArguments(
+                 signature, OrderedDict((name, values[name]) for name in signature.parameters))
+diff --git a/modelx/core/space.py b/modelx/core/space.py
+index eba3517..7d5a0b5 100644
+--- a/modelx/core/space.py
++++ b/modelx/core/space.py
+@@ -778,7 +778,7 @@ class UserSpace(BaseSpace, EditableParent):
+     # ----------------------------------------------------------------------
+     # collect
+ 
+-    def set_collect(self, over, outputs=None):
++    def set_collect(self, over, outputs=None, empty=None):
+         """Declare how ``collect()`` evaluates this Space, or remove it.
+ 
+         ``collect()`` evaluates the Space for each coordinate of a domain,
+@@ -838,15 +838,30 @@ class UserSpace(BaseSpace, EditableParent):
+                 Cells may take parameters, named after other parameters of
+                 the Space formula, whose values are the arguments of
+                 ``collect()``. The domain's value must be a sequence of
+-                distinct, hashable coordinates. An empty domain gives a
+-                result with no ``individual`` outputs and every ``sum``
+-                output 0. :obj:`None` removes the
+-                declaration and keeps the ``collect_outputs`` Cells.
++                distinct, hashable coordinates, non-empty unless ``empty``
++                is declared. :obj:`None` removes the
++                declaration and keeps the ``collect_outputs`` and
++                ``collect_empty`` Cells.
+             outputs (function, optional): A Python function for the
+                 ``collect_outputs`` Cells, which this method creates or replaces. It takes
+                 no arguments and returns a dict with an ``'individual'``
+                 section, a ``'sum'`` section or both, each a dict of names
+                 to values. Omit it to keep an existing ``collect_outputs``.
++            empty (function, optional): A Python function for the
++                ``collect_empty`` Cells, which this method creates or
++                replaces, and which allows the domain to be empty. It takes
++                no arguments and returns what ``collect_outputs`` would
++                return, for an empty domain: the same sections, and as
++                ``sum`` values what nothing adds up to, in the shape of the
++                sums (``{'sum': {'cf': np.zeros(T)}}``). The result of an
++                empty domain has those sections; its ``individual`` is an
++                empty dict. Omit it to keep an existing ``collect_empty``;
++                delete that Cells to forbid empty domains again.
++
++                An empty domain raises by default because it is more often
++                a data error than an intended case, and because modelx
++                cannot know the shape of a sum (a scalar, an array of some
++                length, a dict) without an item to evaluate.
+ 
+         The declaration belongs to this Space: a Space derived or copied
+         from it does not declare collect. :func:`~modelx.write_model`
+@@ -858,15 +873,18 @@ class UserSpace(BaseSpace, EditableParent):
+ 
+         .. versionadded:: 0.34.0
+         """
+-        from modelx.core.collect import OUTPUTS, parse_declaration, check_domain
++        from modelx.core.collect import OUTPUTS, EMPTY, parse_declaration, check_domain
+         impl = self._impl
+         if over is None:
+-            if outputs is not None:
+-                raise TypeError("outputs without over")
++            if outputs is not None or empty is not None:
++                raise TypeError("outputs or empty without over")
+             impl.del_collect()
+             return
+         parameter, domain, formula = parse_declaration(impl, over, outputs)
+         check_domain(impl, parameter, domain)
++        if empty is not None and (not isinstance(empty, FunctionType)
++                                  or empty.__code__.co_argcount):
++            raise TypeError("empty must be a Python function of no arguments")
+         if formula is None:
+             if OUTPUTS not in impl.cells:
+                 raise TypeError("set_collect needs outputs: %s has no %s"
+@@ -875,6 +893,11 @@ class UserSpace(BaseSpace, EditableParent):
+             self.cells[OUTPUTS].formula = outputs
+         else:
+             self.new_cells(OUTPUTS, outputs)
++        if empty is not None:
++            if EMPTY in impl.cells:
++                self.cells[EMPTY].formula = empty
++            else:
++                self.new_cells(EMPTY, empty)
+         impl.set_collect(parameter, domain)
+ 
+     def _mx_collect(self, *args, **kwargs):
+diff --git a/modelx/export/_mx_collect.py b/modelx/export/_mx_collect.py
+index 74cbfca..b2a9653 100644
+--- a/modelx/export/_mx_collect.py
++++ b/modelx/export/_mx_collect.py
+@@ -8,11 +8,11 @@ from copy import deepcopy
+ from threading import Lock, RLock, local
+ 
+ 
+-def normalize_domain(value):
++def normalize_domain(value, allow_empty=False):
+     """Return the collect domain as a tuple of its coordinates.
+ 
+-    The domain may be empty: its result has no ``individual`` outputs and
+-    every ``sum`` output is 0, as Python's ``sum`` of nothing.
++    An empty domain raises unless ``allow_empty``: the Space declares
++    ``collect_empty``, the outputs of an empty domain.
+     """
+     if (not hasattr(value, '__len__') or not hasattr(value, '__iter__')
+             or isinstance(value, (str, bytes, set, frozenset, dict))
+@@ -21,6 +21,9 @@ def normalize_domain(value):
+             "the collect domain must be a finite, ordered sequence, not %s"
+             % type(value).__name__)
+     domain = tuple(value)
++    if not domain and not allow_empty:
++        raise ValueError(
++            "the collect domain is empty; declare collect_empty to allow it")
+     try:
+         unique = set(domain)
+     except TypeError as exc:
+@@ -39,17 +42,6 @@ class CollectedSeries(dict):
+         return self[(key,) + rest if rest else key]
+ 
+ 
+-class _Zeros(dict):
+-    """The ``sum`` fields of an empty domain: every name reads 0."""
+-
+-    __slots__ = ()
+-
+-    def __missing__(self, name):
+-        if name.startswith('__'):
+-            raise KeyError(name)
+-        return 0
+-
+-
+ class CollectResult:
+     """The value of ``collect()``.
+ 
+@@ -62,9 +54,6 @@ class CollectResult:
+     __slots__ = ('__storage',)
+ 
+     def __init__(self, fields):
+-        if type(fields) is _Zeros:
+-            self.__storage = _Zeros()
+-            return
+         self.__storage = {
+             name: CollectedSeries(value) if type(value) is dict else value
+             for name, value in fields.items()}
+@@ -199,6 +188,30 @@ def _add(total, value, path):
+     return total + value
+ 
+ 
++def empty_result(value, live_types):
++    """The result of an empty domain from the value of ``collect_empty``.
++
++    ``value`` has the form of a ``collect_outputs`` value. The result has the
++    sections it returns: ``individual`` is an empty dict (its names, if any,
++    are ignored), ``sum`` holds its values, which give the shape of nothing
++    added up: ``{'sum': {'cf': np.zeros(T)}}``.
++    """
++    if type(value) is not dict or not value or value.keys() - set(_MODES):
++        raise TypeError(
++            "collect_empty must return a dict with an 'individual' "
++            "section, a 'sum' section or both")
++    fields = {}
++    if 'individual' in value:
++        if type(value['individual']) is not dict:
++            raise TypeError("collect_empty['individual'] must be a dict")
++        fields['individual'] = {}
++    if 'sum' in value:
++        total = prepare_output({'sum': value['sum']}, live_types)['sum']
++        _check_sum(total, ('sum',))
++        fields['sum'] = CollectResult(total)
++    return CollectResult(fields)
++
++
+ class Accumulator:
+     """Folds the prepared outputs of the items in domain order.
+ 
+@@ -228,8 +241,6 @@ class Accumulator:
+                 self._sum = _add(self._sum, outputs['sum'], ('sum',))
+ 
+     def result(self):
+-        if self._modes is None:     # an empty domain
+-            return CollectResult({'individual': {}, 'sum': CollectResult(_Zeros())})
+         fields = {}
+         if 'individual' in self._modes:
+             fields['individual'] = self._individual
+diff --git a/modelx/export/_mx_sys.py b/modelx/export/_mx_sys.py
+index f2853ac..e32938e 100644
+--- a/modelx/export/_mx_sys.py
++++ b/modelx/export/_mx_sys.py
+@@ -274,7 +274,8 @@ def collect_from_space(space, domain, item, args, cache):
+     are equal and the domain is the very tuple object it was last read with:
+     a tuple cannot change, so its coordinates are those of the result.
+     """
+-    from ._mx_collect import Accumulator, CollectResult, normalize_domain, prepare_output
++    from ._mx_collect import (
++        Accumulator, CollectResult, empty_result, normalize_domain, prepare_output)
+ 
+     scope = scope_of(args) if _SCOPES else None
+     if scope is not None:
+@@ -286,7 +287,8 @@ def collect_from_space(space, domain, item, args, cache):
+         held = cache.get(same)
+         if held is not None and held[0] is domain:
+             return held[1]
+-    coords = normalize_domain(domain)
++    empty = getattr(space, 'collect_empty', None)
++    coords = normalize_domain(domain, True) if callable(empty) else normalize_domain(domain)
+     key = (coords, args)
+     result = cache.get(key)
+     if result is not None:
+@@ -295,9 +297,14 @@ def collect_from_space(space, domain, item, args, cache):
+         return result
+     if scope is None and args:
+         check_unregistered_roots(args)
++    if not coords:
++        result = cache.setdefault(key, empty_result(empty(), (BaseMxObject,)))
++        if type(domain) is tuple:
++            cache[same] = (domain, result)
++        return result
+ 
+     cls = type(space)
+-    hook = getattr(cls, '_mx_collect_hook', None) if coords else None
++    hook = getattr(cls, '_mx_collect_hook', None)
+     if hook is not None:
+         version = getattr(cls, '_mx_collect_hook_version', None)
+         if type(version) is not int or version not in COLLECT_HOOK_VERSIONS:
+diff --git a/modelx/tests/core/space/test_collect.py b/modelx/tests/core/space/test_collect.py
+index 46d7d11..b7da266 100644
+--- a/modelx/tests/core/space/test_collect.py
++++ b/modelx/tests/core/space/test_collect.py
+@@ -527,7 +527,7 @@ def test_a_stale_declaration_raises_until_set_again(model):
+ 
+ 
+ @pytest.mark.parametrize("domain, error", [
+-    ((1, 1), ValueError), (({},), TypeError),
++    ((), ValueError), ((1, 1), ValueError), (({},), TypeError),
+     ({1, 2}, TypeError), ('ab', TypeError), (iter([1]), TypeError)])
+ def test_invalid_domains(model, domain, error):
+     P = model.P
+diff --git a/modelx/tests/core/space/test_collect_scope.py b/modelx/tests/core/space/test_collect_scope.py
+index 71ed6df..3f633d6 100644
+--- a/modelx/tests/core/space/test_collect_scope.py
++++ b/modelx/tests/core/space/test_collect_scope.py
+@@ -352,21 +352,71 @@ def test_domain_cells_take_other_parameters(groups):
+     assert list(Group.collect('c', 1.0).individual) == [1]
+ 
+ 
+-def test_an_empty_domain_sums_to_zero(groups):
+-    r = groups.Group.collect('none', 2.0)
+-    assert r.individual == {}
+-    assert r.sum.resid == 0
+-    assert r.sum.anything == 0
+-    with pytest.raises(AttributeError):
+-        r.sum.__wrapped__
++def test_an_empty_domain_raises_by_default(groups):
++    with pytest.raises(FormulaError, match='empty'):
++        groups.Group.collect('none', 2.0)
+     assert not groups.Group.itemspaces
+ 
+ 
++def _empty_outputs():
++    return {'sum': {'cf': np.zeros(3), 'by': {'lapse': np.zeros(3)}, 'n': 0}}
++
++
++def _cf_outputs():
++    return {'sum': {'cf': cf(), 'by': {'lapse': cf() * 0.1}, 'n': 1}}
++
++
++def test_a_declared_empty_domain_has_the_shape_of_the_sums():
++    """Review F4, reproducer r03."""
++    import pickle
++    m = mx.new_model()
++    C = m.new_space('C', formula=lambda i, live: None, refs={'np': np})
++    C.new_cells('cf', lambda: np.full(3, float(i)))
++    C.set_collect(over={'i': 'live'}, outputs=_cf_outputs, empty=_empty_outputs)
++    full, empty = C.collect((1, 2)), C.collect(())
++    assert empty.sum.cf.tolist() == [0.0, 0.0, 0.0]
++    assert empty.sum.cf[0] == 0.0 and empty.sum.cf.sum() == 0.0
++    assert empty.sum.by['lapse'].shape == (3,)
++    assert empty.sum.n == 0
++    assert (empty.sum.cf + full.sum.cf).tolist() == full.sum.cf.tolist()
++    for result in (full, empty):
++        with pytest.raises(AttributeError):
++            result.sum.cff          # a typo raises in both
++        assert not hasattr(result, 'individual')
++    assert pickle.loads(pickle.dumps(empty)).sum.cf.tolist() == [0.0] * 3
++    assert not C.itemspaces
++    # The empty outputs follow edits, and deleting them forbids empty domains
++    C.collect_empty.formula = lambda: {'sum': {'cf': np.ones(3), 'by': {}, 'n': 0}}
++    assert C.collect(()).sum.cf.tolist() == [1.0] * 3
++    del C.collect_empty
++    with pytest.raises(FormulaError, match='empty'):
++        C.collect(())
++    m.close()
++
++
++def test_an_empty_domain_has_the_declared_sections_only():
++    m = mx.new_model()
++    D = m.new_space('D', formula=lambda i, live: None)
++    D.new_cells('x', lambda: i)
++    D.set_collect(over={'i': 'live'}, outputs=lambda: {'individual': {'x': x()}},
++                  empty=lambda: {'individual': {}})
++    r = D.collect(())
++    assert r.individual == {}
++    assert not hasattr(r, 'sum')
++    with pytest.raises(TypeError):
++        D.set_collect(over={'i': 'live'}, empty=lambda t: {})
++    D.collect_empty.formula = lambda: {'other': {}}
++    with pytest.raises(FormulaError, match='collect_empty must return'):
++        D.collect(())
++    m.close()
++
++
+ def test_domain_can_be_another_parameter():
+     m = mx.new_model()
+     P = m.new_space('P', formula=lambda i, live: None)
+     P.new_cells('v', lambda: i * 2)
+-    P.set_collect(over={'i': 'live'}, outputs=lambda: {'sum': {'v': v()}})
++    P.set_collect(over={'i': 'live'}, outputs=lambda: {'sum': {'v': v()}},
++                  empty=lambda: {'sum': {'v': 0}})
+     assert P.collect((1, 2, 3)).sum.v == 12
+     assert P.collect(()).sum.v == 0
+     with pytest.raises(FormulaError, match='duplicate'):
+@@ -456,3 +506,17 @@ def test_check_sanity_detects_a_private_key_in_a_durable_cache(where):
+     with pytest.raises(AssertionError, match='private'):
+         m._impl._check_sanity()
+     m.close()
++
++
++def test_collect_empty_is_written_and_read(tmp_path):
++    m = mx.new_model()
++    P = m.new_space('P', formula=lambda i, live: None)
++    P.new_cells('v', lambda: i * 2)
++    P.set_collect(over={'i': 'live'}, outputs=lambda: {'sum': {'v': v()}},
++                  empty=lambda: {'sum': {'v': 0}})
++    mx.write_model(m, tmp_path / 'model')
++    m.close()
++    m2 = mx.read_model(tmp_path / 'model')
++    assert m2.P.collect(()).sum.v == 0
++    assert m2.P.collect((1, 2)).sum.v == 6
++    m2.close()
+diff --git a/modelx/tests/export/test_collect_scope_export.py b/modelx/tests/export/test_collect_scope_export.py
+index 374d990..cfd1e1b 100644
+--- a/modelx/tests/export/test_collect_scope_export.py
++++ b/modelx/tests/export/test_collect_scope_export.py
+@@ -2,6 +2,7 @@
+ import importlib
+ import itertools
+ 
++import numpy as np
+ import pytest
+ 
+ from modelx.tests.core.space.test_collect_scope import build, expected
+@@ -43,18 +44,24 @@ def test_exported_domain_arguments_and_empty_domain(tmp_path, monkeypatch):
+                     refs={'groups': {1: 'a', 2: 'b', 3: 'a'}})
+     G.new_cells('members', lambda c: tuple(j for j, g in groups.items() if g == c))
+     G.new_cells('v', lambda: i * 10)
+-    G.set_collect(over={'i': 'members'}, outputs=lambda: {'sum': {'v': v()}})
+-    L = m.new_space('L', formula=lambda i, live: None)
+-    L.new_cells('v', lambda: i * 2)
++    G.set_collect(over={'i': 'members'}, outputs=lambda: {'sum': {'v': v()}},
++                  empty=lambda: {'sum': {'v': 0}, 'individual': {}})
++    L = m.new_space('L', formula=lambda i, live: None, refs={'np': np})
++    L.new_cells('v', lambda: np.full(2, i * 2.0))
+     L.set_collect(over={'i': 'live'}, outputs=lambda: {'sum': {'v': v()}})
+     _, e = export(m, tmp_path, monkeypatch)
+     for space in (G, e.G):
+         assert space.collect('a', 0).sum.v == 40
+         assert space.collect('z', 0).sum.v == 0
+         assert space.collect('z', 0).individual == {}
++        with pytest.raises(AttributeError):
++            space.collect('z', 0).sum.w
+     for space in (L, e.L):
+-        assert space.collect((1, 4)).sum.v == 10
+-        assert space.collect(()).sum.v == 0
++        assert space.collect((1, 4)).sum.v.tolist() == [10.0, 10.0]
++    with pytest.raises(Exception, match='empty'):
++        L.collect(())
++    with pytest.raises(ValueError, match='empty'):
++        e.L.collect(())
+     m.close()
+ 
+ 
+-- 
+2.43.0
+

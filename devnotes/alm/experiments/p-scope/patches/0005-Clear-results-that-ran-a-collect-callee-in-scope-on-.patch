@@ -1,0 +1,363 @@
+From 782a5ac86c193c20c9d0a95973f2d8aa5396b09e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 01:27:37 +0000
+Subject: [PATCH 05/15] Clear results that ran a collect callee in scope on
+ every edit of it
+
+A scoped call leaves no trace-graph edge: the Spaces it ran are in the
+bases of the durable collect result it worked for. A Space formula change,
+del_formula, clear_items, a declaration change, deletion or a rename of the
+callee cleared the callee's own results but not those, so the enclosing
+result stayed stale. CollectRunner.clear, UserSpaceImpl.del_all_itemspaces
+and RenameSpace now clear every result whose bases contain the Space (or a
+Space inside it). Tests derive from the review's reproducers r01 and r10.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/core/collect.py                        |  19 ++
+ modelx/core/edit/pipeline.py                  |   6 +
+ modelx/core/space.py                          |  12 +-
+ .../space/test_collect_scope_invalidation.py  | 245 ++++++++++++++++++
+ 4 files changed, 276 insertions(+), 6 deletions(-)
+ create mode 100644 modelx/tests/core/space/test_collect_scope_invalidation.py
+
+diff --git a/modelx/core/collect.py b/modelx/core/collect.py
+index f67a600..3547798 100644
+--- a/modelx/core/collect.py
++++ b/modelx/core/collect.py
+@@ -85,6 +85,23 @@ def parse_declaration(space, over, outputs):
+     return parameter, domain, formula
+ 
+ 
++def clear_scoped_results(model, idstr):
++    """Clear the collect results that ran the Space ``idstr``, or a Space in it, in scope.
++
++    A scoped call leaves no trace-graph edge; the Spaces it ran are in the
++    ``bases`` of the durable collect result it worked for. Every edit that
++    clears a Space's own collect results or ItemSpaces outside the trace graph
++    (a Space formula change, del_formula, clear_items, a declaration change,
++    deletion, rename) must also clear those results.
++    """
++    prefix = idstr + '.'
++    for space in list(model.collect_spaces):
++        runner = space.collect_runner
++        if runner is not None and runner.data and any(
++                b == idstr or b.startswith(prefix) for b in runner.bases):
++            runner.clear()
++
++
+ def check_domain(space, parameter, domain):
+     """Raise unless ``domain`` names a domain of ``space`` collected over ``parameter``.
+ 
+@@ -397,8 +414,10 @@ class CollectRunner(NodeFactoryImpl):
+             self.bases.clear()
+ 
+     def clear(self):
++        """Clear this declaration's results and those that ran it in scope."""
+         if self.data:
+             self.model.clear_obj(self)
++        clear_scoped_results(self.model, self.space.idstr)
+ 
+     def call(self, args, kwargs):
+         self.check()
+diff --git a/modelx/core/edit/pipeline.py b/modelx/core/edit/pipeline.py
+index 186aaee..e757c61 100644
+--- a/modelx/core/edit/pipeline.py
++++ b/modelx/core/edit/pipeline.py
+@@ -467,6 +467,12 @@ class RenameSpace(Edit):
+         txn.changes.finalize_ops.append(
+             lambda: space.clear_all_cells(
+                 clear_input=True, recursive=True, del_items=True))
++        if model.collect_spaces:
++            # Collect results record the Spaces they ran in scope by idstr
++            from modelx.core.collect import clear_scoped_results
++            old_idstr = space.idstr
++            txn.changes.finalize_ops.append(
++                lambda: clear_scoped_results(model, old_idstr))
+ 
+         old_name = space.name
+         txn.set_attr(space, "name", name)
+diff --git a/modelx/core/space.py b/modelx/core/space.py
+index 3c70dec..eba3517 100644
+--- a/modelx/core/space.py
++++ b/modelx/core/space.py
+@@ -2419,18 +2419,18 @@ class UserSpaceImpl(*_user_space_impl_base):
+ 
+     def del_collect(self):
+         if self in self.model.collect_spaces:
+-            self.collect_runner.clear()
++            self.collect_runner.clear()     # also clears results that ran it in scope
+             self.collect_runner = None
+             self.model.collect_spaces.discard(self)
+-            # Results that ran this declaration in scope, for another collect
+-            idstr = self.idstr
+-            for space in list(self.model.collect_spaces):
+-                if idstr in space.collect_runner.bases:
+-                    space.collect_runner.clear()
+ 
+     def del_all_itemspaces(self):
++        # A Space formula change, del_formula, clear_items and deletion all come
++        # here. Results that ran this Space in scope have no trace-graph edge.
+         if self in self.model.collect_spaces:
+             self.collect_runner.clear()
++        elif self.model.collect_spaces:
++            from modelx.core.collect import clear_scoped_results
++            clear_scoped_results(self.model, self.idstr)
+         super().del_all_itemspaces()
+ 
+     def on_delete(self):
+diff --git a/modelx/tests/core/space/test_collect_scope_invalidation.py b/modelx/tests/core/space/test_collect_scope_invalidation.py
+new file mode 100644
+index 0000000..74517a4
+--- /dev/null
++++ b/modelx/tests/core/space/test_collect_scope_invalidation.py
+@@ -0,0 +1,245 @@
++"""Invalidation of durable collect results through scoped calls.
++
++Derived from the P-SCOPE review's reproducers r01 (invalidation matrix) and r10
++(a Space-formula edit of a scoped collect callee left the enclosing result stale).
++Each edit is applied to a model whose result is cached, and the result is compared
++with a freshly built model given the same edit.
++"""
++import pytest
++
++import modelx as mx
++from modelx.core.errors import FormulaError
++
++
++def bisect(pred, lo, hi, tol=1e-6):
++    while hi - lo > tol:
++        mid = 0.5 * (lo + hi)
++        if pred(mid):
++            hi = mid
++        else:
++            lo = mid
++    return round(hi, 4)
++
++
++class Solver:
++    bisect = staticmethod(bisect)
++
++
++def _root():
++    return Solver.bisect(lambda x: Mid.collect(_space, x).sum.w <= 0, 0.0, 100.0)
++
++
++def _ctx2(run, t):
++    return 3.0 * t + run.s
++
++
++def _extra_ctx(run, t):
++    return extra() + t
++
++
++def _rate_half():
++    return 0.5 * s
++
++
++def _level5(t):
++    return 5.0 + t
++
++
++def _curve_formula(s):
++    return {'refs': {'bump': 1.0}}
++
++
++def _inner_formula0(outer, q, one):
++    return {'refs': {'bump': 0.0}}
++
++
++def _inner_formula5(outer, q, one):
++    return {'refs': {'bump': 5.0}}
++
++
++def _inner_renamed(outer, q, two):
++    return {'refs': {'bump': 0.0}}
++
++
++def _v_bump():
++    return Mkt.context(outer.run, q) * 1.0 + bump
++
++
++def _one():
++    return 1
++
++
++def _rate5():
++    return 0.01 * s + bump
++
++
++def _v2():
++    return 2 * Mkt.context(outer.run, q)
++
++
++def _shape1(run, t):
++    return 1.0 * t
++
++
++def _shape9(run, t):
++    return 9.0 * t
++
++
++def _ctx_initial(run, t):
++    return (Data.level(t) * factor + Curve[run.s].rate() + Agg.collect().sum.x
++            + shape(run, t) + run.weight)
++
++
++def _w_shift():
++    return Inner.collect(_space, 1).sum.v - x + 3.0
++
++
++def build():
++    """Run item -> scoped Mid.collect -> scoped Inner.collect -> scoped Mkt.context.
++
++    Inner's items read ``outer.run``, an object of the outermost frame. The
++    root of each Run item is found by bisection: many scoped Mid calls.
++    """
++    m = mx.new_model()
++    Data = m.new_space('Data')
++    Data.new_cells('level', lambda t: 1.0 + t)
++
++    Curve = m.new_space('Curve', formula=lambda s: None)
++    Curve.new_cells('rate', lambda: 0.01 * s)
++
++    Agg = m.new_space('Agg', formula=lambda j: None, refs={'js': (1, 2)})
++    Agg.new_cells('x', lambda: 10.0 * j)
++    Agg.set_collect(over={'j': 'js'}, outputs=lambda: {'sum': {'x': x()}})
++
++    Base = m.new_space('Base')
++    Base.new_cells('shape', _shape1)
++    Mkt = m.new_space('Mkt', bases=Base,
++                      refs={'factor': 2.0, 'Data': Data, 'Curve': Curve, 'Agg': Agg})
++    Mkt.new_cells('context', _ctx_initial)
++
++    Inner = m.new_space('Inner', formula=_inner_formula0, refs={'Mkt': Mkt, 'ones': (0,)})
++    Inner.new_cells('v', _v_bump)
++    Inner.set_collect(over={'one': 'ones'}, outputs=lambda: {'sum': {'v': v()}})
++
++    Mid = m.new_space('Mid', formula=lambda run, x, one: None,
++                      refs={'Inner': Inner, 'ones': (0,)})
++    Mid.new_cells('w', lambda: Inner.collect(_space, 1).sum.v - x)
++    Mid.set_collect(over={'one': 'ones'}, outputs=lambda: {'sum': {'w': w()}})
++
++    Run = m.new_space('Run', formula=lambda s: None,
++                      refs={'Mid': Mid, 'Mkt': Mkt, 'scens': (1, 2, 3),
++                            'Solver': Solver, 'weight': 1.0})
++    Run.new_cells('root', _root)
++    Run.new_cells('ctx0', lambda: Mkt.context(_space, 0))
++    Run.set_collect(over={'s': 'scens'},
++                    outputs=lambda: {'individual': {'root': root(), 'ctx0': ctx0()}})
++    Res = m.new_space('Res', refs={'Run': Run})
++    Res.new_cells('table', lambda: tuple(
++        (r.root, r.ctx0) for r in Run.collect().individual.values()))
++    return m
++
++
++def _rename_then_edit(m):
++    m.Inner.rename('Inner2')
++    m.Inner2.v.formula = _v2
++
++
++# name -> (edit, the edit changes the answer)
++EDITS = {
++    'a_durable_cells_formula': (lambda m: setattr(m.Data.level, 'formula', _level5), True),
++    'b_reference': (lambda m: setattr(m.Mkt, 'factor', 7.0), True),
++    'c_itemspace_formula': (lambda m: setattr(m.Curve.rate, 'formula', _rate_half), True),
++    'c_itemspace_space_formula': (lambda m: (setattr(m.Curve, 'formula', _curve_formula),
++                                             setattr(m.Curve.rate, 'formula', _rate5)), True),
++    'd_other_collect_domain': (lambda m: setattr(m.Agg, 'js', (1, 2, 3)), True),
++    'e_input': (lambda m: m.Data.level.__setitem__(1, 100.0), True),
++    'callee_cells_formula': (lambda m: setattr(m.Mkt.context, 'formula', _ctx2), True),
++    'inherited_formula': (lambda m: setattr(m.Base.shape, 'formula', _shape9), True),
++    'level3_cells_formula': (lambda m: setattr(m.Inner.v, 'formula', _v2), True),
++    'new_member_in_callee_space': (lambda m: (m.Mkt.new_cells('extra', _one), setattr(
++        m.Mkt.context, 'formula', _extra_ctx)), True),
++    'mid_cells_formula': (lambda m: setattr(m.Mid.w, 'formula', _w_shift), True),
++    'owner_reference_read_via_owner': (lambda m: setattr(m.Run, 'weight', 4.0), True),
++    # F1: edits that clear a scoped callee's results outside the trace graph
++    'scoped_callee_space_formula': (
++        lambda m: setattr(m.Inner, 'formula', _inner_formula5), True),
++    'scoped_callee_clear_items': (lambda m: m.Inner.clear_items(), False),
++    'scoped_callee_set_collect': (
++        lambda m: (setattr(m.Inner, 'ones2', (0, 1)),
++                   m.Inner.set_collect(over={'one': 'ones2'})), True),
++    'scoped_callee_renamed_then_edited': (_rename_then_edit, True),
++    'scoped_callee_parent_renamed': (lambda m: m.Mkt.rename('Mkt2'), False),
++}
++
++
++@pytest.fixture(scope='module')
++def baseline():
++    m = build()
++    yield m.Res.table()
++    m.close()
++
++
++@pytest.mark.parametrize('name', list(EDITS))
++def test_an_edit_reaches_results_computed_in_scope(name, baseline):
++    edit, changes = EDITS[name]
++    m = build()
++    m.Res.table()
++    edit(m)
++    got = m.Res.table()
++    fresh = build()
++    edit(fresh)
++    assert got == fresh.Res.table()
++    assert (got != baseline) == changes
++    m._impl._check_sanity()
++    m.close()
++    fresh.close()
++
++
++def _renamed_param(m):
++    m.Inner.formula = _inner_renamed
++
++
++@pytest.mark.parametrize('edit', [_renamed_param, lambda m: m.Inner.del_formula()])
++def test_a_stale_scoped_callee_declaration_raises(edit):
++    m = build()
++    m.Res.table()
++    edit(m)
++    with pytest.raises(FormulaError, match='stale'):
++        m.Res.table()
++    m.close()
++
++
++def test_deleting_a_scoped_callee_clears_the_result():
++    m = build()
++    m.Res.table()
++    del m.Inner
++    with pytest.raises(FormulaError):
++        m.Res.table()
++    m.close()
++
++
++# r10: the three runtimes of the same call, after a Space-formula edit of the callee
++
++def f0(owner, j):
++    return {'refs': {'bump': 0.0}}
++
++
++def f5(owner, j):
++    return {'refs': {'bump': 5.0}}
++
++
++@pytest.mark.parametrize('mode, before, after', [
++    ('durable', 2.0, 12.0), ('scoped', 2.0, 12.0)])
++def test_space_formula_of_a_callee(mode, before, after):
++    m = mx.new_model()
++    Inner = m.new_space('Inner', formula=f0, refs={'js': (0,)})
++    Inner.new_cells('v', lambda: 1.0 + bump)
++    Inner.set_collect(over={'j': 'js'}, outputs=lambda: {'sum': {'v': v()}})
++    Outer = m.new_space('Outer', formula=lambda i: None, refs={'ids': (1, 2), 'Inner': Inner})
++    Outer.new_cells('w', {'durable': lambda: Inner.collect(1).sum.v,
++                          'scoped': lambda: Inner.collect(_space).sum.v}[mode])
++    Outer.set_collect(over={'i': 'ids'}, outputs=lambda: {'sum': {'w': w()}})
++    assert Outer.collect().sum.w == before
++    Inner.formula = f5
++    assert Outer.collect().sum.w == after
++    m.close()
+-- 
+2.43.0
+

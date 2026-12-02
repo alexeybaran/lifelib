@@ -1,0 +1,254 @@
+From 2ec67fb158262656f3d4b269d38358bee6399ed3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 01:41:52 +0000
+Subject: [PATCH 08/15] Refuse scoped collect calls on roots of a hook that
+ does not register them
+
+A compiled collect hook builds its own roots. Without registering them, a
+scoped collect() taking a member of such a root was cached in the callee
+and kept every root and its values alive (review F3, reproducers r07). The
+runtime now raises on a cache miss whose arguments hold a member of an
+unregistered, non-Direct root, naming the hook version, and also for a
+released item. Hook version 2 is defined as "registers its roots" and
+accepted alongside version 1.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ doc/source/reference/collect_hook.rst         | 38 +++++++------
+ modelx/export/_mx_sys.py                      | 54 ++++++++++++++++++-
+ modelx/tests/export/test_collect_export.py    |  4 +-
+ .../tests/export/test_collect_scope_export.py | 52 ++++++++++++++++++
+ 4 files changed, 129 insertions(+), 19 deletions(-)
+
+diff --git a/doc/source/reference/collect_hook.rst b/doc/source/reference/collect_hook.rst
+index c373408..56f2794 100644
+--- a/doc/source/reference/collect_hook.rst
++++ b/doc/source/reference/collect_hook.rst
+@@ -39,7 +39,8 @@ the lock to finish. Circular dependencies between in-flight results also
+ raise :obj:`RuntimeError`. These checks cover calls within one exported
+ package.
+ 
+-Version 1 is the only version.
++Versions 1 and 2 are accepted. Version 2 adds the obligation described in
++`Scoped calls`_.
+ 
+ What the compiled class provides
+ --------------------------------
+@@ -50,7 +51,7 @@ class that a compiler puts in its place. The class defines two
+ attributes:
+ 
+ ``_mx_collect_hook_version``
+-    The int ``1``.
++    The int ``2`` (or ``1``, see `Scoped calls`_).
+ 
+ ``_mx_collect_hook(self, coords, args)``
+     A method. ``self`` is the Space object on which ``collect()`` was
+@@ -121,7 +122,7 @@ When the hook is absent or unknown
+ * No ``_mx_collect_hook`` on the class: modelx evaluates the items, as
+   for any exported model.
+ * ``_mx_collect_hook`` with a ``_mx_collect_hook_version`` that is missing
+-  or not in ``_mx_sys.COLLECT_HOOK_VERSIONS`` (``(1,)`` in this version of
++  or not in ``_mx_sys.COLLECT_HOOK_VERSIONS`` (``(1, 2)`` in this version of
+   modelx): ``collect()`` raises :obj:`RuntimeError` naming the class and
+   both versions. modelx does not fall back to its own evaluation, because
+   a hook of another version may expect other arguments or return
+@@ -136,16 +137,21 @@ Scoped calls
+ ------------
+ 
+ A formula of a private item may pass the item, or a member of its tree, to
+-another Space's ``collect()``. The exported runtime then caches that result
+-in the item, not in the Space, and drops it when the item is released. It
+-recognises a private item by a registry: ``_mx_sys.enter_collect_scope(root)``
+-registers a root and ``_mx_sys.release_collect_item(root)`` removes it and
+-drops its results. The runtime registers the roots that it builds itself.
+-
+-A hook that builds its own roots must register each root before reading
+-its outputs and release it (or clear its registration) before the root is
+-reused for another coordinate. A hook that does not, sees a scoped call
+-cached in the Space's durable cache, keyed by the root; with item reuse a
+-later coordinate could read an earlier coordinate's result. This
+-requirement is not checked by version 1 of the hook (prototype; see the
+-P-SCOPE design note).
++another Space's ``collect()`` or cached Cells. The exported runtime caches
++such a call in the item, not in the Space or the Cells, and drops it when
++the item is released. It recognises a private item by a registry:
++``_mx_sys.enter_collect_scope(root)`` registers a root and
++``_mx_sys.release_collect_item(root)`` removes it and drops its results.
++The runtime registers the roots that it builds itself.
++
++A hook of **version 2** registers each root it builds with
++``enter_collect_scope`` before reading its outputs, and releases it with
++``release_collect_item`` (or removes it from the registry) before the root
++is reset, reused or dropped.
++
++A hook of **version 1** does not. A ``collect()`` call that takes a member
++of one of its roots raises :obj:`RuntimeError` naming the class and the
++version, instead of caching the result in the Space and keeping the root
++and its values alive. A cached Cells call taking such a member cannot be
++detected by the runtime when the compiler replaces the Cells methods; a
++compiler of version 1 hooks must refuse such models at build time.
+diff --git a/modelx/export/_mx_sys.py b/modelx/export/_mx_sys.py
+index f5e9657..f2853ac 100644
+--- a/modelx/export/_mx_sys.py
++++ b/modelx/export/_mx_sys.py
+@@ -121,7 +121,15 @@ class BaseSpace(BaseParent):
+ # The versions of the collect hook this runtime calls. See the page
+ # "collect hook" of the modelx reference: a compiled Space class takes
+ # over collect() by defining _mx_collect_hook and _mx_collect_hook_version.
+-COLLECT_HOOK_VERSIONS = (1,)
++#
++# Version 2 adds one obligation: the hook registers every private root it
++# builds with enter_collect_scope before reading its outputs, and releases
++# it with release_collect_item (or unregisters it) before the root is reset,
++# reused or dropped. Calls that take a member of the root are then scoped
++# (cached in the root, released with it). A version 1 hook does not do this;
++# a collect() call taking a member of one of its roots raises (see
++# check_unregistered_roots) instead of keeping the root alive.
++COLLECT_HOOK_VERSIONS = (1, 2)
+ 
+ # The cache key, for the same arguments, of the domain tuple a result was last read with
+ _SAME_DOMAIN = object()
+@@ -160,6 +168,48 @@ def scope_of(args):
+     return None if best is None else best[2]
+ 
+ 
++def check_unregistered_roots(args):
++    """Raise if ``args`` hold a member of a private root that is not registered.
++
++    Such a root was built by a collect hook that does not register its roots
++    (version 1), or escaped its collect() and was released. Caching the call
++    durably would keep the root and all its values alive; live modelx would
++    scope the call, or raise for a released item.
++    """
++    pending = list(args)
++    while pending:
++        value = pending.pop()
++        if isinstance(value, MethodType):
++            value = value.__self__
++        if isinstance(value, BaseSpace):
++            roots = value._mx_roots
++            if not roots:
++                if value._parent is None:   # release_collect_item cleared it
++                    raise RuntimeError('collect() takes a member of a released collect item')
++                continue        # a static Space
++            root = roots[-1]
++            entry = _SCOPES.get(id(root))
++            if entry is not None and entry[0] is root:
++                continue
++            parent = root._parent
++            items = getattr(parent, '_mx_itemspaces', None) if parent is not None else None
++            if items is not None and any(item is root for item in items.values()):
++                continue        # a Direct item: durable, as in live modelx
++            version = getattr(type(root), '_mx_collect_hook_version', None)
++            if parent is None or version is None:
++                raise RuntimeError(
++                    'collect() takes a member of a released collect item or of a '
++                    'deleted ItemSpace')
++            raise RuntimeError(
++                'a scoped collect() takes a member of an item built by a collect hook that '
++                'does not register its items (%s.%s, hook version %r); the result would '
++                'keep the item alive. Recompile with a compiler that implements collect '
++                'hook version 2, or evaluate the model without the compiled hook'
++                % (type(root).__module__, type(root).__qualname__, version))
++        elif isinstance(value, (tuple, frozenset)):
++            pending.extend(value)
++
++
+ def scoped_cells_value(scope, space, name, key, formula, args):
+     """The value of a cached Cells call taking a member of a private root.
+ 
+@@ -243,6 +293,8 @@ def collect_from_space(space, domain, item, args, cache):
+         if type(domain) is tuple:
+             cache[same] = (domain, result)
+         return result
++    if scope is None and args:
++        check_unregistered_roots(args)
+ 
+     cls = type(space)
+     hook = getattr(cls, '_mx_collect_hook', None) if coords else None
+diff --git a/modelx/tests/export/test_collect_export.py b/modelx/tests/export/test_collect_export.py
+index 553edf1..803c3b9 100644
+--- a/modelx/tests/export/test_collect_export.py
++++ b/modelx/tests/export/test_collect_export.py
+@@ -544,7 +544,7 @@ def test_hook_takes_over_collect(model, tmp_path, monkeypatch):
+         return collect_module.CollectResult({'sum': collect_module.CollectResult({'n': len(coords)})})
+ 
+     install_hook(monkeypatch, e.P, hook)
+-    assert _mx_sys.COLLECT_HOOK_VERSIONS == (1,)
++    assert _mx_sys.COLLECT_HOOK_VERSIONS == (1, 2)
+     r = e.P.collect(scen=2)
+     assert r.sum.n == 4
+     assert calls == [(e.P, (3, 1, 2, 7), (2,))]
+@@ -567,7 +567,7 @@ def test_hook_can_decline(model, tmp_path, monkeypatch):
+     assert_same(e.P.collect(), loop(model.P, 1))
+ 
+ 
+-@pytest.mark.parametrize("version", [None, 0, 2, '1'])
++@pytest.mark.parametrize("version", [None, 0, 3, '1'])
+ def test_hook_of_an_unknown_version_raises(model, tmp_path, monkeypatch, version):
+     e = export(model, tmp_path, monkeypatch)
+     install_hook(monkeypatch, e.P, lambda space, coords, args: None, version)
+diff --git a/modelx/tests/export/test_collect_scope_export.py b/modelx/tests/export/test_collect_scope_export.py
+index dd0d823..374d990 100644
+--- a/modelx/tests/export/test_collect_scope_export.py
++++ b/modelx/tests/export/test_collect_scope_export.py
+@@ -167,3 +167,55 @@ def test_exported_registry_is_empty_after_an_error(tmp_path, monkeypatch):
+         e.Path.collect()
+     assert not sys_module._SCOPES
+     m.close()
++
++
++# --------------------------------------------------------------------------
++# Review F3 (reproducers r07): a collect hook that does not register its roots
++
++def _hook(register):
++    def hook(self, coords, args):
++        package = type(self).__module__.rsplit('.', 1)[0]
++        sys_module = importlib.import_module(package + '._mx_sys')
++        collect = importlib.import_module(package + '._mx_collect')
++        accumulator = collect.Accumulator()
++        for c in coords:
++            root = self._mx_collect_item(c, *args)
++            try:
++                if register:
++                    sys_module.enter_collect_scope(root)
++                outputs = collect.prepare_output(root.collect_outputs(),
++                                                 (sys_module.BaseMxObject,))
++            finally:
++                sys_module.release_collect_item(root)
++            accumulator.add(c, outputs)
++        return accumulator.result()
++    return hook
++
++
++@pytest.mark.parametrize('version', [1, 2])
++def test_a_hook_must_register_its_roots_for_scoped_calls(tmp_path, monkeypatch, version):
++    m = build_b()
++    expected = {k: r.probe for k, r in m.Path.collect().individual.items()}
++    m.Path.collect_outputs.formula = lambda: {'individual': {'probe': probe()}}
++    package, e = export(m, tmp_path, monkeypatch)
++    cls = type(e.Path)
++    monkeypatch.setattr(cls, '_mx_collect_hook', _hook(register=version == 2), raising=False)
++    monkeypatch.setattr(cls, '_mx_collect_hook_version', version, raising=False)
++    if version == 1:
++        with pytest.raises(RuntimeError, match='hook version 1'):
++            e.Path.collect()
++    else:
++        assert {k: r.probe for k, r in e.Path.collect().individual.items()} == expected
++    assert not e.Trial._mx_collect_cache
++    m.close()
++
++
++def test_a_released_item_cannot_be_passed_to_collect(tmp_path, monkeypatch):
++    m = build_b()
++    m.Path.bridge = bridge = []
++    m.Path.lvl.formula = lambda: bridge.append(_space) or 1.0
++    package, e = export(m, tmp_path, monkeypatch)
++    e.Path.collect()
++    with pytest.raises(RuntimeError, match='released'):
++        e.Trial.collect(e.Path.bridge[0].need, 1.0)
++    m.close()
+-- 
+2.43.0
+
