@@ -359,3 +359,36 @@ def test_compiled_kernels_in_use():
     if os.environ.get('ALMCORE_PURE') == '1' or not (almcore_path.BUILD / 'almcore').is_dir():
         pytest.skip('pure-Python run')
     assert lk.__file__.endswith('.so') and mc.__file__.endswith('.so')
+
+
+def test_net_outflow_buffer_rules():
+    """Owner (2026-12-02): the buffer is the net expected outflow over the window -- liability
+    payments less asset receipts less derivative settlements and margin; 0 when receipts exceed;
+    'peak' is the largest cumulative net outflow (>= 0, >= the total when outflows come
+    first)."""
+    from almcore.portfoliolib import buffers as bf
+    H = 12
+    # receipts exceed payments and margin: 0
+    assert bf.net_outflow_buffer(np.full(H, 10.0), np.full(H, 12.0)) == 0.0
+    # a hand-computed ladder: payments 100 a month, receipts 60 a month, 300 at month 6
+    liab = np.full(H, 100.0)
+    assets = np.full(H, 60.0)
+    assets[5] += 300.0
+    assert bf.net_outflow_buffer(liab, assets) == pytest.approx(12 * 40.0 - 300.0)
+    # outflows first, receipts last: the peak is the cumulative outflow before the receipt
+    assets2 = np.zeros(H)
+    assets2[-1] = 1500.0
+    tot = bf.net_outflow_buffer(liab, assets2)
+    peak = bf.net_outflow_buffer(liab, assets2, mode='peak')
+    assert tot == 0.0 and peak == pytest.approx(1100.0) and peak >= tot >= 0.0
+    # derivatives: settlements are offset by the margin on the MTM (forward view): flat
+    # curve -> the swap's net cash over the window is 0
+    settle = np.full(H, 5.0)
+    mtm0 = 200.0
+    vm = bf.expected_margin(settle, mtm0, np.ones(H))
+    assert np.allclose(settle + vm, 0.0)
+    assert bf.net_outflow_buffer(liab, assets, settle, mtm0) == pytest.approx(12 * 40.0 - 300.0)
+    # with discounting the derivatives contribute their carry only (MTM 200 at 4%: ~8 a year)
+    df = np.exp(-0.04 * np.arange(1, H + 1) / 12.0)
+    carry = float((settle + bf.expected_margin(settle, mtm0, df)).sum())
+    assert 0 < carry < 10.0
