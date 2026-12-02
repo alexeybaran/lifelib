@@ -1,24 +1,39 @@
-"""almcore.mandate: the optimisation layer (X-OPT2's mandate algebra, LP and rule), behind a
-thin interface so that another optimisation library can replace it.
+"""almcore.mandate: the mandate layer (X-OPT4's ``almopt``), behind a thin interface so that
+another optimisation library can replace it.
 
-The core calls exactly two functions, both ``(mandate, inputs) -> TradePlan`` where
-``inputs`` is ``portfoliolib.decision.DecisionInputs`` (framework-neutral arrays) and the
-result is ``portfoliolib.TradePlan``:
+The core calls exactly two functions, both ``(mandate, inputs) -> TradePlan`` where ``inputs``
+is ``portfoliolib.decision.DecisionInputs`` (framework-neutral arrays) and the result is
+``portfoliolib.TradePlan``:
 
     lp_decide(mandate, inputs, *, pricing=300, method='lp')    # the mandate optimiser
     rule_decide(mandate, inputs, *, sale_mode='priority', rebalance=True)   # the rule that sells
 
-A replacement library implements these two (or only ``lp_decide``) on the same inputs.
-Everything else in this package (``expr``, ``lp``, ``repair``, ``xmandate``, ``rules``) is
-the layer's own business.  The mandate is data plus small functions (``Mandate``, ``Params``,
-``Limit``); constraints are written as algebra over named blocks (``Model``, ``Index``, ``A``).
+A replacement library implements these two on the same inputs.  Everything else in this
+package is the layer's own business: mandates as linear algebra over named blocks of
+variables on labelled index sets (``Model``, ``Index``, ``A``), the X-OPT mandate
+(``xmandate``: ``Mandate``, ``Params``, ``Limit``), the rule (``rules``), repeated decisions
+(``Session``, ``xmandate.Decider``) and the inner-loop policy (``policy``).
+
+    from almcore.mandate import Model, Index, A
+    m = Model('toy')
+    buy = m.var('buy', cand)                                   # a block over an Index
+    m.subject_to('issuer cap', (A.inv * buy).sum(by='issuer') <= 0.03 * total)
+    m.minimize(cost=(A.cost * buy).sum())
+    sol = m.solve()                                            # rows reported by name[label]
 """
-from .expr import Model, Index, A, Attr, Expr, INF
-from .lp import LP, Solution, Check
+from .errors import MandateError, LabelError, ShapeError, NonLinearError, StructureChanged
+from .index import Index
+from .expr import A, Attr, Expr, Constraint, INF
+from .model import Model
+from .lp import LP
+from .solve import Solution, Check
+from .session import Session
 from .xmandate import Mandate, Params, Limit, DEFAULT_LIMITS, default_mandate, decision_data
 
 __all__ = ['lp_decide', 'rule_decide', 'Mandate', 'Params', 'Limit', 'DEFAULT_LIMITS',
-           'default_mandate', 'Model', 'Index', 'A', 'INF']
+           'default_mandate', 'Model', 'Index', 'A', 'INF', 'Session', 'Solution', 'Check',
+           'MandateError', 'LabelError', 'ShapeError', 'NonLinearError', 'StructureChanged',
+           'Attr', 'Expr', 'Constraint', 'LP']
 
 
 def _objects(inputs):
