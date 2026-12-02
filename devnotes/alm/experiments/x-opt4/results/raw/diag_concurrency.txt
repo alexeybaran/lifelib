@@ -1,0 +1,19 @@
+# 3.14t, GIL off; HiGHS run alone and with 3 threads of other work in the same process
+alone 49.2
+with 3 threads of py      : HiGHS run 52.1 ms
+with 3 threads of npsmall : HiGHS run 43.3 ms
+with 3 threads of npbig   : HiGHS run 42.7 ms
+with 3 threads of build   : HiGHS run 81.3 ms
+with 3 threads of highs   : HiGHS run 50.6 ms
+# per phase, serial vs 4 threads (decide, 10k/10k)
+wall serial 587 threads4 335 speedup 1.75
+data       per decision serial    3.05  in 4 threads   12.96
+model      per decision serial   10.93  in 4 threads   20.82
+compile    per decision serial   10.32  in 4 threads   27.65
+solve      per decision serial   47.45  in 4 threads   86.04
+extract    per decision serial    0.90  in 4 threads    1.01
+total      per decision serial   73.33  in 4 threads  154.39
+highs      per decision serial   44.56  in 4 threads   80.19
+# HiGHS in one process while 3 other processes run the build / big numpy (3.13)
+alone: solve 44.59
+with 3 build processes: solve 40.4
