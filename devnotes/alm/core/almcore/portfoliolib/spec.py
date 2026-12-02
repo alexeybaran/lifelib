@@ -97,7 +97,7 @@ class RunSpec:
     decision_every: int = 12
     valuation: str = 'all'
     report_months: tuple = ()
-    merge: MergePolicy = MergePolicy()
+    merge: MergePolicy = MergePolicy(threshold=12)     # (default: fold above 12 live cohorts)
     haircuts: object = None              # portfoliolib.Haircuts (None: none) -- framework data
     label: str = ''
 

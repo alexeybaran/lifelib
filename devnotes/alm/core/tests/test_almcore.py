@@ -216,6 +216,25 @@ def test_deriv_view_equals_derivative_part():
     assert np.allclose(dv.pv, full.pvd, rtol=0, atol=1e-15)
 
 
+def test_flowbook_required_columns():
+    """Q5 (orchestrator's working answer): a supplier may omit only the optional columns (E, K);
+    attach raises on a missing required one (R, V)."""
+    from almcore.assetlib import FlowBook, attach
+    from almcore.assetlib.attach import LabelError
+    from almcore.assetlib import flowbook as fbm
+    sset, info, path, fix, book = _book()
+    labels = os_.setup()[4]
+    fb = FlowBook([dict(type='FLOWS', label='a')], ('USD',), np.zeros((1, 30)),
+                  np.ones((1, 31)), labels)
+    attach(fb, info)                                   # no E, no K: accepted
+    assert fbm.REQUIRED == ('R', 'V') and set(fbm.OPTIONAL) == {'E', 'K'}
+    fb2 = FlowBook([dict(type='FLOWS', label='a')], ('USD',), np.zeros((1, 30)),
+                   np.ones((1, 31)), labels)
+    fb2.V = None                                       # a supplier that did not provide V
+    with pytest.raises(LabelError, match='required column V'):
+        attach(fb2, info)
+
+
 def test_flowbook_rows():
     """Item 12: supplied rows (R, V, K) are read through the same entry points."""
     from almcore.assetlib import FlowBook, attach

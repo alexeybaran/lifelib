@@ -297,9 +297,11 @@ def _liability_pair(parent, prefix, common, closes, T, full, per_path=False):
 
 def default_specs(horizon):
     """Run 0: the outer projection (rule strategy, from node 0, opening book at 105% of the
-    liability value); run 1: the same with the mandate optimiser."""
-    return {0: RunSpec(horizon=horizon, label='outer, rule'),
-            1: RunSpec(horizon=horizon, strategy=StrategySpec('mandate'), label='outer, mandate')}
+    liability value); run 1: the same with the mandate optimiser.  Both value cash instruments
+    selectively (decisions, sales, report months) and merge above 12 cohorts."""
+    return {0: RunSpec(horizon=horizon, valuation='selective', label='outer, rule'),
+            1: RunSpec(horizon=horizon, valuation='selective', strategy=StrategySpec('mandate'),
+                       label='outer, mandate')}
 
 
 def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_weights=None,

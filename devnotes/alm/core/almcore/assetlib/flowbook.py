@@ -170,7 +170,18 @@ class AttachedFlows(Attached):
     pass
 
 
+REQUIRED = ('R', 'V')          # realised receipts, values: every row, every month it is held
+OPTIONAL = ('E', 'K')          # expectations (required at a node a decision reads the row) and
+                               # risk (a plan column not supplied raises at use, except other
+                               # currencies' rate shocks: zero)
+
+
 def attach_flows(book, info, csa, label):
+    for col in REQUIRED:
+        x = getattr(book, col, None)
+        if x is None or np.asarray(x).ndim != 2 or np.asarray(x).shape[0] != book.npkg:
+            raise LabelError(f'{label}: the supplier did not provide the required column {col} '
+                             f'(FlowBook contract: required {REQUIRED}, optional {OPTIONAL})')
     codes = {'ccy': np.array([_lookup(info.currencies, n, 'currency', 'scenario set', label)
                               for n in book.names['ccy']], dtype=np.int64),
              'curve': np.zeros(0, np.int64), 'index': np.zeros(0, np.int64),
