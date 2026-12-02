@@ -58,7 +58,7 @@ def unpack(code, nfields):
 class Index:
     """A labelled index set: ``n`` rows, attribute arrays, a label space and decoders."""
     __slots__ = ('name', 'n', 'attrs', 'cols', 'names', 'key', 'space', 'codes', '_sorted',
-                 'label', '_groups', 'ids')
+                 'label', '_groups', '_id', '_ids')
 
     def __init__(self, name, n=None, *, attrs=None, key=None, cols=None, names=None,
                  label=None, id=None):
@@ -72,7 +72,20 @@ class Index:
         self._set_key(key)
         self._sorted = None
         self._groups = {}
-        self.ids = None if id is None else self._codes_of(id, 'id')   # stable row identity
+        self._id = None if id is None else ((id,) if isinstance(id, str) else tuple(id))
+        missing = [k for k in (self._id or ()) if k not in self.attrs]
+        if missing:
+            raise LabelError(f'index {name!r}: id attribute(s) {missing} not in its attributes '
+                             f'{sorted(self.attrs)}')
+        self._ids = None
+
+    @property
+    def ids(self):
+        """Stable row identity across decisions (``id=``), packed and checked for uniqueness on
+        first use: only a Session carrying a basis needs it, so a one-off decision never pays."""
+        if self._id is not None and self._ids is None:
+            self._ids = self._codes_of(self._id, 'id')
+        return self._ids
 
     def _rows(self, n):
         if n is None:

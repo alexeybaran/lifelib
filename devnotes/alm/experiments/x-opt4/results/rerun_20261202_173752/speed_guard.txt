@@ -1,0 +1,4 @@
+5000/1000 k0=0: new 13.2 ms, xopt2 13.0 ms, ratio 1.014
+.10000/10000 k0=0: new 69.2 ms, xopt2 68.2 ms, ratio 1.015
+.10000/10000 k0=300: new 30.2 ms, xopt2 30.2 ms, ratio 1.001
+3 passed in 2.70s

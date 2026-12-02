@@ -38,8 +38,10 @@ ERRORS = [
      ShapeError, 'columns'),
     (lambda m, ix, c, l, x: Index('n', 2, attrs=dict(a=np.ones(2)), key='z'), LabelError,
      'key attribute'),
-    (lambda m, ix, c, l, x: Index('n', 2, attrs=dict(a=np.ones(2)), id='a'), LabelError,
-     'not unique'),
+    (lambda m, ix, c, l, x: Index('n', 2, attrs=dict(a=np.ones(2)), id='a').ids, LabelError,
+     'not unique'),                                   # checked when first used
+    (lambda m, ix, c, l, x: Index('n', 2, attrs=dict(a=np.ones(2)), id='b'), LabelError,
+     'id attribute'),
     (lambda m, ix, c, l, x: ix['nope'], LabelError, 'no attribute'),
     (lambda m, ix, c, l, x: m.var('y', 'bond'), TypeError, 'Index'),
     (lambda m, ix, c, l, x: m.block('nope'), LabelError, 'no variable block'),

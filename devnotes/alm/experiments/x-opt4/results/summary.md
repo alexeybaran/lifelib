@@ -19,6 +19,20 @@
 | 10,000 / 10,000 | xopt2 | round-and-repair | 2.6 | 8.5 | 10.5 | – | 73.2 | 0.8 | **94.4** (91.2) | 188 | optimal |
 | 10,000 / 10,000 | rule | – | | | | | | | **5.90** (5.69) | 92 | rule |
 
+## New layer against X-OPT2's, alternating fresh processes (ms; median of the per-process medians, min of mins)
+
+| N / M | LP | layer | rows | cols | nnz | iterations | data | build | compile | HiGHS | total median | total min | per-process medians |
+|---|---|---|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---|
+| 5,000 / 1,000 | full | new | 244 | 1253 | 24258 | [81] | 1.1 | 4.3 | 1.5 | 3.7 | 12.0 | 10.5 | [11.22, 11.99, 12.42, 10.88, 14.3] |
+| 5,000 / 1,000 | full | xopt2 | 244 | 1253 | 24258 | [81] | 1.6 | 7.0 | 2.1 | 5.5 | 17.6 | 10.2 | [18.67, 22.13, 17.38, 11.19, 17.56] |
+| | | **ratio new / xopt2** | | | | | | | | | 0.68 | 1.03 | |
+| 10,000 / 10,000 | full | new | 250 | 10253 | 175239 | [112] | 3.5 | 11.6 | 13.0 | 42.9 | 75.8 | 60.2 | [107.75, 75.76, 78.8, 62.5, 61.86] |
+| 10,000 / 10,000 | full | xopt2 | 250 | 10253 | 175239 | [108] | 2.7 | 7.9 | 10.0 | 39.4 | 64.0 | 59.6 | [64.02, 72.55, 64.3, 63.02, 63.62] |
+| | | **ratio new / xopt2** | | | | | | | | | 1.18 | 1.01 | |
+| 10,000 / 10,000 | pricing | new | 250 | 10253 | 17015 | [406] | 4.0 | 12.0 | 2.9 | 12.4 | 39.0 | 30.1 | [32.01, 51.26, 39.56, 38.99, 37.0] |
+| 10,000 / 10,000 | pricing | xopt2 | 250 | 10253 | 17015 | [403] | 3.6 | 9.4 | 2.2 | 11.8 | 32.6 | 31.1 | [33.66, 32.61, 31.71, 31.36, 49.41] |
+| | | **ratio new / xopt2** | | | | | | | | | 1.20 | 0.97 | |
+
 ## Sequences of decisions (ms per decision; decisions 2..50 mean, median [min] of 7 repeats; first decision separately)
 
 | sequence | N / M | mode | LP | first | later | how | max unit diff vs cold | objective rel. diff | bit-equal to cold | repeat bit-equal | peak RSS MB |
