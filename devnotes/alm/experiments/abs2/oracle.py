@@ -171,7 +171,7 @@ def state_of(s, v, lag=P.LAG):
 
 
 def closing_state(P0):
-    return {'bal': [P0 * s for s in P.TR_SHARE], 'unpaid': [0.0] * 4,
+    return {'bal': [P0 * s for s in P.TR_SHARE], 'unpaid': [0.0] * len(P.TR_SHARE),
             'res': P.RESERVE_PCT * P0, 'failed': False, 'called': False, 'cumloss': 0.0}
 
 
@@ -230,11 +230,12 @@ def waterfall(rows, v0, st, P0, idx, revolve=0, lag=P.LAG):
         dist = use_pc + use_ex
         prin = [0.0] * ntr
         if stepped and not call and notes_prev > 0.0:
-            a_amt = dist * (bal[0] + bal[1]) / notes_prev
-            prin[0] = min(bal[0], a_amt)
-            prin[1] = a_amt - prin[0]
-            prin[2] = dist * bal[2] / notes_prev
-            prin[3] = dist * bal[3] / notes_prev
+            for g in sorted(set(P.TR_GROUP)):
+                members = [j for j in range(ntr) if P.TR_GROUP[j] == g]
+                left = dist * sum(bal[j] for j in members) / notes_prev
+                for j in members:
+                    prin[j] = min(bal[j], left)
+                    left -= prin[j]
         else:
             left = dist
             for j in range(ntr):
@@ -243,7 +244,7 @@ def waterfall(rows, v0, st, P0, idx, revolve=0, lag=P.LAG):
         after = [bal[j] - prin[j] for j in range(ntr)]
         coll = 0.0 if call else rows['bl'][w]
         defi = max(0.0, sum(after) - coll)
-        for j in (3, 2, 1, 0):
+        for j in reversed(range(ntr)):
             wd = min(after[j], defi)
             defi -= wd
             after[j] -= wd

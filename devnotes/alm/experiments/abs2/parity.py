@@ -99,7 +99,7 @@ def coverage(m, s=1):
 
 def main(variant, rt, workers=1):
     R = runtime.Runtime(rt)
-    inputs = dict(VARIANTS[variant], chunk=5)
+    inputs = dict(VARIANTS[variant], chunk=5, threads=workers)
     out = {'variant': variant, 'runtime': rt, 'tag': runtime.env.TAG, 'workers': workers}
     worst = 0.0
     cov = {}

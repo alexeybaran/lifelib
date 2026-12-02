@@ -127,11 +127,28 @@ def test_user_rates_from_cells(pool):
     m.close()
 
 
-def test_add_a_tranche_input(pool):
-    """Deal terms are inputs (Terms): a change of a tranche coupon changes only what it should."""
+FIVE = dict(tr_names=('A1', 'A2', 'M', 'B', 'C'), tr_share=(0.40, 0.35, 0.10, 0.07, 0.03),
+            tr_float=(1, 1, 0, 0, 0), tr_group=(0, 0, 1, 2, 3),
+            tr_coupon=(0.004, 0.006, 0.055, 0.07, 0.09), tr_dspread=(0.006, 0.008, 0.015, 0.025, 0.04))
+
+
+def test_add_a_tranche(pool):
+    """Deal terms are inputs (Terms): a fifth tranche C (3% of the pool, 9% fixed, under B) is a
+    change of inputs, and the waterfall equals the oracle's with the same terms."""
     m = build(pool)
-    c0 = [m.Path[1].Deal.cash(w, 2) for w in range(1, 40)]
-    m.Terms.tr_coupon = (0.004, 0.006, 0.065, 0.07)
-    c1 = [m.Path[1].Deal.cash(w, 2) for w in range(1, 40)]
-    assert c1 != c0
+    for k, v in FIVE.items():
+        setattr(m.Terms, k, v)
+    fb = m.Book.book(1)
+    assert fb.R.shape[0] == 5 and fb.labels[-1] == 'C'
+    saved = {k.upper(): getattr(P, k.upper()) for k in FIVE}
+    try:
+        for k, v in FIVE.items():
+            setattr(P, k.upper(), v)
+        ref = O.run(pool, M.curves(1), dates=(60,), shocks=(-1, 0))
+    finally:
+        for k, v in saved.items():
+            setattr(P, k, v)
+    for j in range(5):
+        assert rel([m.Path[1].Deal.cash(w, j) for w in range(P.NW)], ref['cash'][j]) < 1e-12
+    assert rel(fb.V[:, 5], ref['cond'][(60, -1)]['values']) < 1e-12
     m.close()

@@ -1,0 +1,59 @@
+{
+ "library": {
+  "engine.py": 161,
+  "behaviour.py": 161,
+  "fused.py": 148,
+  "api.py": 215,
+  "engine.pxd": 16,
+  "behaviour.pxd": 21,
+  "fused.pxd": 9
+ },
+ "library_total": 685,
+ "cells": {
+  "behaviour.py": 30,
+  "buy.py": 11,
+  "buyloan.py": 45,
+  "data.py": 79,
+  "date.py": 166,
+  "datebuy.py": 7,
+  "datebuyloan.py": 48,
+  "dateloan.py": 34,
+  "deal.py": 4,
+  "loanref.py": 159,
+  "mkt.py": 4,
+  "path.py": 148,
+  "pathloan.py": 38,
+  "view.py": 23,
+  "waterfall.py": 202,
+  "model.py (builder)": 116
+ },
+ "cells_total": 1114,
+ "waterfall": 202,
+ "prepayment_lines": {
+  "(i) fused": {
+   "read": 155,
+   "change": 215,
+   "note": "the formula, the fused loop that calls it; a change must also be made in fill_prepay (tables path) and recompiled"
+  },
+  "(ii)/(iii) tables": {
+   "read": 83,
+   "change": 83,
+   "note": "the formula and the filler; the engine is not read"
+  },
+  "(iv) rates from Cells": {
+   "read": 57,
+   "change": 42,
+   "note": "scalar Cells rate, cum, smm (+ smm_row output); no compilation of the library"
+  },
+  "user CPR by age (Cells)": {
+   "read": 11,
+   "change": 5,
+   "note": "one Cells by age; the engine reads it at the loan age"
+  },
+  "(v) reference Cells": {
+   "read": 42,
+   "change": 42,
+   "note": "the same Cells as (iv), inside the full per-loan model"
+  }
+ }
+}

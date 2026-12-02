@@ -51,6 +51,7 @@ MAXLAG = 24
 
 @cython.cfunc
 @cython.nogil
+@cython.cdivision(True)
 @cython.exceptval(check=False)
 def note_rate(kind: cython.longlong, cpn0: cython.double, margin: cython.double,
               rfreq: cython.longlong, floor_: cython.double, cap: cython.double,
@@ -71,6 +72,7 @@ def note_rate(kind: cython.longlong, cpn0: cython.double, margin: cython.double,
 
 @cython.cfunc
 @cython.nogil
+@cython.cdivision(True)
 @cython.exceptval(check=False)
 def sched_frac(rate: cython.double, n_rem: cython.longlong, a: cython.longlong,
                io: cython.longlong) -> cython.double:
@@ -88,6 +90,7 @@ def sched_frac(rate: cython.double, n_rem: cython.longlong, a: cython.longlong,
 
 @cython.cfunc
 @cython.nogil
+@cython.cdivision(True)
 @cython.exceptval(check=False)
 def last_month(v0: cython.longlong, term: cython.longlong, age0: cython.longlong,
                lag: cython.longlong, nw: cython.longlong) -> cython.longlong:

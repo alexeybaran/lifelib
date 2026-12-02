@@ -9,7 +9,8 @@ path, Path[s].Date[d].View[x] in a view of a valuation date.
 Order in a month: senior fee; interest A1, A2, M, B (shortfalls drawn from the reserve, unpaid
 interest carried); reserve topped up to, or released down to, its target; principal
 distribution amount (PDA) to the OC target, paid from principal collections then excess spread;
-sequential, or pro rata after step-down while no trigger has failed; write-downs B, M, A2, A1;
+sequential, or pro rata by group (Terms.tr_group; sequential within a group) after step-down
+while no trigger has failed; write-downs from the most junior tranche;
 clean-up call below 10% of the cut-off pool; no principal paid in the revolving period.
 """
 
@@ -48,8 +49,25 @@ def active(w):
     return not called(w - 1)
 
 
+def ntr():
+    """Number of tranches (Terms: any number, most senior first)."""
+    return len(T.tr_share)
+
+
 def notes(w):
-    return bal(w, 0) + bal(w, 1) + bal(w, 2) + bal(w, 3)
+    x = 0.0
+    for j in range(ntr()):
+        x = x + bal(w, j)
+    return x
+
+
+def gbal(w, g):
+    """Balance of the tranches of pro-rata group g (Terms.tr_group)."""
+    x = 0.0
+    for j in range(ntr()):
+        if T.tr_group[j] == g:
+            x = x + bal(w, j)
+    return x
 
 
 def call(w):
@@ -124,22 +142,22 @@ def res_target(w):
 
 
 def topup(w):
-    r = res_left(w, 3) - draw(w, 3)
+    r = res_left(w, ntr() - 1) - draw(w, ntr() - 1)
     t = res_target(w)
     if r >= t:
         return 0.0
-    a = avail(w, 3) - pay(w, 3)
+    a = avail(w, ntr() - 1) - pay(w, ntr() - 1)
     return t - r if t - r < a else a
 
 
 def release(w):
-    r = res_left(w, 3) - draw(w, 3)
+    r = res_left(w, ntr() - 1) - draw(w, ntr() - 1)
     t = res_target(w)
     return r - t if r > t else 0.0
 
 
 def excess(w):
-    return avail(w, 3) - pay(w, 3) - topup(w)
+    return avail(w, ntr() - 1) - pay(w, ntr() - 1) - topup(w)
 
 
 def res(w):
@@ -149,7 +167,7 @@ def res(w):
         return res(w - 1)
     if call(w) or w == nw - 1:
         return 0.0
-    return res_left(w, 3) - draw(w, 3) + topup(w) - release(w)
+    return res_left(w, ntr() - 1) - draw(w, ntr() - 1) + topup(w) - release(w)
 
 
 def pc(w):
@@ -240,20 +258,24 @@ def prorata(w):
 
 
 def prin(w, j):
+    """Principal paid to tranche j: sequential; or, pro rata, each group its share of the notes
+    and sequential within the group."""
     if not active(w):
         return 0.0
     if prorata(w):
-        n = notes(w - 1)
-        if j <= 1:
-            a_amt = dist(w) * (bal(w - 1, 0) + bal(w - 1, 1)) / n
-            a1 = bal(w - 1, 0) if bal(w - 1, 0) < a_amt else a_amt
-            return a1 if j == 0 else a_amt - a1
-        return dist(w) * bal(w - 1, j) / n
-    left = dist(w)
-    k = 0
-    while k < j:
-        left = left - prin(w, k)
-        k = k + 1
+        g = T.tr_group[j]
+        left = dist(w) * gbal(w - 1, g) / notes(w - 1)
+        k = 0
+        while k < j:
+            if T.tr_group[k] == g:
+                left = left - prin(w, k)
+            k = k + 1
+    else:
+        left = dist(w)
+        k = 0
+        while k < j:
+            left = left - prin(w, k)
+            k = k + 1
     b = bal(w - 1, j)
     return b if b < left else left
 
@@ -264,14 +286,16 @@ def after(w, j):
 
 def deficiency(w):
     coll = 0.0 if call(w) else p(w, 3)
-    x = after(w, 0) + after(w, 1) + after(w, 2) + after(w, 3) - coll
+    x = -coll
+    for j in range(ntr()):
+        x = x + after(w, j)
     return x if x > 0.0 else 0.0
 
 
 def wd(w, j):
-    """Write-down of tranche j, from the bottom (B first)."""
+    """Write-down of tranche j, from the bottom (most junior first)."""
     left = deficiency(w)
-    k = n_tr - 1
+    k = ntr() - 1
     while k > j:
         left = left - wd(w, k)
         k = k - 1

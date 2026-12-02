@@ -32,6 +32,7 @@ else:
 
 @cython.cfunc
 @cython.nogil
+@cython.cdivision(True)
 @cython.exceptval(check=False)
 def monthly(annual: cython.double) -> cython.double:
     """1 - (1 - annual)^(1/12)."""
@@ -40,6 +41,7 @@ def monthly(annual: cython.double) -> cython.double:
 
 @cython.cfunc
 @cython.nogil
+@cython.cdivision(True)
 @cython.exceptval(check=False)
 def std_cpr(a: cython.longlong, inc: cython.double, cum: cython.double, turnover: cython.double,
             ramp: cython.double, refi_max: cython.double, refi_mid: cython.double,
@@ -56,6 +58,7 @@ def std_cpr(a: cython.longlong, inc: cython.double, cum: cython.double, turnover
 
 @cython.cfunc
 @cython.nogil
+@cython.cdivision(True)
 @cython.exceptval(check=False)
 def std_hazard(fico: cython.double, ltv: cython.double, cdr_base: cython.double,
                fico_ref: cython.double, fico_scale: cython.double,
@@ -66,6 +69,7 @@ def std_hazard(fico: cython.double, ltv: cython.double, cdr_base: cython.double,
 
 @cython.cfunc
 @cython.nogil
+@cython.cdivision(True)
 @cython.exceptval(check=False)
 def std_cdr(a: cython.longlong, hazard: cython.double, io: cython.longlong,
             age_peak: cython.double, age_decline: cython.double, age_span: cython.double,
@@ -89,6 +93,7 @@ def std_cdr(a: cython.longlong, hazard: cython.double, io: cython.longlong,
 
 @cython.cfunc
 @cython.nogil
+@cython.cdivision(True)
 @cython.exceptval(check=False)
 def std_sev(ltv: cython.double, sev_a: cython.double, sev_b: cython.double,
             sev_pivot: cython.double, sev_min: cython.double, sev_max: cython.double) -> cython.double:

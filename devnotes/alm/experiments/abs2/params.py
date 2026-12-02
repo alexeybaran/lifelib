@@ -45,6 +45,7 @@ SEVERITY_ORDER = ('sev_a', 'sev_b', 'sev_pivot', 'sev_min', 'sev_max')
 TR_NAMES = ('A1', 'A2', 'M', 'B')
 TR_SHARE = (0.40, 0.35, 0.10, 0.07)          # of the cut-off pool balance; OC = 8%
 TR_FLOAT = (1, 1, 0, 0)
+TR_GROUP = (0, 0, 1, 2)                     # pro-rata groups: A1 and A2 share, sequential within
 TR_COUPON = (0.0040, 0.0060, 0.0550, 0.0700)  # margin over the index for floaters, else fixed
 TR_DSPREAD = (0.0060, 0.0080, 0.0150, 0.0250) # discount spread for valuation
 TRUSTEE_FEE = 0.0005           # p.a. of the pool balance, senior
@@ -56,7 +57,8 @@ STEPDOWN = 36
 CUMLOSS_LIMIT = (0.010, 0.020, 0.030)  # before month 60, before 120, after (of cut-off pool)
 OC_TRIGGER = 1.03              # pool / notes at the previous close below this fails the trigger
 CALL_PCT = 0.10                # clean-up call when the pool falls below 10% of the cut-off pool
-DEAL = dict(tr_share=TR_SHARE, tr_float=TR_FLOAT, tr_coupon=TR_COUPON, tr_dspread=TR_DSPREAD,
+DEAL = dict(tr_names=TR_NAMES, tr_share=TR_SHARE, tr_float=TR_FLOAT, tr_group=TR_GROUP,
+            tr_coupon=TR_COUPON, tr_dspread=TR_DSPREAD,
             trustee_fee=TRUSTEE_FEE, reserve_pct=RESERVE_PCT, oc_target_pct=OC_TARGET_PCT,
             oc_step_pct=OC_STEP_PCT, oc_floor_pct=OC_FLOOR_PCT, stepdown=STEPDOWN,
             cumloss_limit=CUMLOSS_LIMIT, oc_trigger=OC_TRIGGER, call_pct=CALL_PCT)

@@ -212,7 +212,8 @@ def live_dates():
     """Valuation dates with notes outstanding before the clean-up call (later dates have no
     tranche flows: never evaluated)."""
     return tuple(d for d in range(len(vdates))
-                 if not Deal.called(int(vdates[d])) and Deal.notes(int(vdates[d])) > 0.0)
+                 if not Deal.called(int(vdates[d])) and Deal.notes(int(vdates[d])) > 0.0
+                 and (len(date_filter) == 0 or d in date_filter))
 
 
 def receipt(j, w):
@@ -229,5 +230,5 @@ def book():
         vk = res[d].vk
         V[:, d] = vk[:, 0]
         K[:, d, :] = vk[:, 1:]
-    return flowbook.FlowBook(labels=tr_names, ccy=np.zeros(len(T.tr_share), dtype=np.int64),
+    return flowbook.FlowBook(labels=tuple(T.tr_names), ccy=np.zeros(len(T.tr_share), dtype=np.int64),
                              R=R, V=V, K=K, dates=vdates)

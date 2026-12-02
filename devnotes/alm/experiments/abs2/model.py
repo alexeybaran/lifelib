@@ -87,7 +87,7 @@ def globals_():
     g = dict(np=np, math=math, api=api, market=market, flowbook=flowbook, nw=P.NW, lag=P.LAG,
              vdates=np.asarray(P.VDATES, dtype=np.int64), nst=NST, nq=P.N_DATES * NST,
              nv=P.N_VIEWS, n_kr=P.N_KR, n_shock=P.N_SHOCK, bp=P.BP, nage=P.NAGE,
-             rows_names=api.ROWS, tr_names=P.TR_NAMES, n_tr=len(P.TR_SHARE))
+             rows_names=api.ROWS)
     for order in (P.PREPAY_ORDER, P.DEFAULT_ORDER, P.SEVERITY_ORDER):
         for k, name in enumerate(order):
             g[name.upper()] = k
@@ -126,7 +126,8 @@ def build_model(pool, template=None, sched=None, name='ABS2', **inputs):
     wf = m.new_space_from_module(waterfall, name='Waterfall', refs={'Data': dt, 'T': tm})
 
     ps = m.new_space_from_module(path, name='Path', formula=lambda s: None,
-                                 refs={'Data': dt, 'B': bh, 'Mkt': mk, 'T': tm})
+                                 refs={'Data': dt, 'B': bh, 'Mkt': mk, 'T': tm,
+                                       'date_filter': ()})
     de = ps.new_space('Deal', bases=wf)
     de.new_cells_from_module(deal)
     de.P = ps
