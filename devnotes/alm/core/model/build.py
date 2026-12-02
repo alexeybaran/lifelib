@@ -52,12 +52,17 @@ KR_COLS = tuple(range(10))            # (currency, key) columns of decisions
 
 STRATEGY = dict(
     # funding and policy (portfolio)
-    min_cash=0.0, operating_cash=0.02, bond_cost=0.001, fx_cost=0.0003, swap_cost_bp_yr=0.2,
+    # operating cash: operating_cash x the total portfolio value, cash included; the base every
+    # month ('current') or held from the latest decision ('decision'); 'auto': current unless
+    # the valuation is selective (owner, 2026-12-02)
+    min_cash=0.0, operating_cash=0.02, operating_base='auto',
+    bond_cost=0.001, fx_cost=0.0003, swap_cost_bp_yr=0.2,
     sale_mode='priority', sweep=True,
     # the buffer above the operating cash (owner, 2026-12-02): the asset / liability cash flows
     # of buffer_months offset by the worst instantaneous stressed change of the derivatives'
-    # value ('cashflow'); 'stress' / 'linear' the instantaneous call alone; 'none'
-    buffer_method='cashflow', buffer_months=12, buffer_margin='stress',
+    # value ('cashflow'; a gain offsets the shortfall, buffer_cap_gains=True counts it as 0);
+    # 'stress' / 'linear' the instantaneous call alone; 'none'
+    buffer_method='cashflow', buffer_months=12, buffer_margin='stress', buffer_cap_gains=False,
     buffer_mode='net', buffer_mult=1.0, stress_bp=150.0,
     buffer_at_open=True, buffer_use='cash',
     # between decisions: 'fund' (the funding rule only) or 'reinvest' (also invest liquidity

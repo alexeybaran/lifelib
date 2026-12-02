@@ -689,9 +689,10 @@ def buffer_on(t, after):
     (``after=False``) or after the month's trades.  ``buffer_method`` (owner, 2026-12-02):
 
     * ``'cashflow'`` (default): ``max(0, -[sum of the window's expected asset / liability
-      cash flows (``buffer_cf``) + min(0, worst change of the derivatives' value under an
-      instantaneous named stress at t)])`` -- the cash flows and the stressed value change
-      offset before the single floor; ``buffer_mode`` 'net' / 'gross' across netting sets;
+      cash flows (``buffer_cf``) + the worst change of the derivatives' value under an
+      instantaneous named stress at t])`` -- the cash flows and the stressed value change
+      offset before the single floor, a gain under every stress reducing the buffer (owner,
+      2026-12-02; ``buffer_cap_gains=True`` counts a gain as 0); ``buffer_mode`` 'net' / 'gross' across netting sets;
       ``buffer_margin`` 'stress' (the named stresses revalued, default), 'linear' (the parallel
       estimate x ``buffer_mult``) or 'none'.  The owner's whole buffer is this plus the
       operating cash (the cash floor, ``cash_floor``);
@@ -702,7 +703,8 @@ def buffer_on(t, after):
     if method == 'none':
         return 0.0
     if method == 'cashflow':
-        return pf.buffers.bracket(buffer_cf(t, after), stressed_change(t, after), mode)
+        return pf.buffers.bracket(buffer_cf(t, after), stressed_change(t, after), mode,
+                                  param('buffer_cap_gains'))
     if method == 'stress':
         return pf.buffer(stress_dmtm(t, after), mode)
     if method == 'linear':
@@ -768,30 +770,39 @@ def deriv_cohort(d):
     return assetlib.attach(dv, Scenarios.set_info(), Universe.csas, label=f'derivatives {d}')
 
 
-def asset_value(t, after):
-    """Market value of the positions at close t (reporting, cash excluded): held before the
-    month's trades (``after=False``) or after them."""
-    q = qty(t) if after else qty(t - 1)
-    return float(sum(float(q[d] @ val(d, t).pv) for d in q))
+def operating_base(t):
+    """The operating cash's base at close t: the TOTAL portfolio value (owner, 2026-12-02),
+    ``value_pre(t)`` -- after the month's flows, before its trades:
 
+    * the positions at market value: cash instruments and the derivatives' MTM;
+    * cash in every currency at spot -- cash collateral received included, as it sits in cash;
+    * less the collateral held (owed back to the counterparty; posted collateral, < 0, is a
+      claim and adds back).
 
-def asset_base(t):
-    """The operating cash's base at close t: the positions' market value at the decision (held
-    before its trades); between decisions the value after the latest decision (held, so the
-    selective valuation values nothing more); before the first decision the opening value."""
-    if is_decision(t):
-        return asset_value(t, False)
+    Each item counts once: the month's margin call moves cash and collateral equally and leaves
+    the total unchanged.  ``operating_base`` setting: 'current' -- the total of the month, every
+    month; 'decision' -- the total at a decision, held until the next one (the value after its
+    trades; before the first decision the opening value); 'auto' (default) -- 'current' when
+    every month is valued (``valuation='all'``), 'decision' under selective valuation, which
+    must not value the book every month to size the 2%."""
+    how = param('operating_base')
+    if how == 'auto':
+        how = 'current' if run_spec().valuation == 'all' else 'decision'
+    if how == 'current' or is_decision(t):
+        return value_pre(t)
+    if how != 'decision':
+        raise ValueError(f"operating_base must be 'auto', 'current' or 'decision', not {how!r}")
     d = last_decision(t)
-    return asset_value(d, True) if d >= 0 else asset_value(v0() - 1, True)
+    return value(d) if d >= 0 else value(v0() - 1)
 
 
 def cash_floor(t):
     """THE cash floor (reporting currency, excluding the margin buffer), one definition for
     decisions (``DecisionInputs.floor``), the funding rule after a decision and funding
-    months: the operating cash, ``max(min_cash, operating_cash x asset_base(t))`` (owner,
-    2026-12-02: 2% of the assets by default; it replaces the earlier ``cash_floor_ratio`` x
-    liability value and ``reinvest_cash_share`` x assets)."""
-    return max(param('min_cash'), param('operating_cash') * asset_base(t))
+    months: the operating cash, ``max(min_cash, operating_cash x operating_base(t))`` (owner,
+    2026-12-02: 2% of the total portfolio, cash included, by default; it replaces the earlier
+    ``cash_floor_ratio`` x liability value and ``reinvest_cash_share`` x assets)."""
+    return max(param('min_cash'), param('operating_cash') * operating_base(t))
 
 
 def floor_close(t):

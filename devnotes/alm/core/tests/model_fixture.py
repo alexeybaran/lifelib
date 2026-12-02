@@ -79,10 +79,10 @@ SPECS = {
                 label='optimiser at the first decision, rule after'),
     19: RunSpec(horizon=T, strategy=StrategySpec('rule', (('use_optimiser', lp_after_first),)),
                 label='rule at the first decision, optimiser after (a predicate)'),
-    24: RunSpec(horizon=T, strategy=StrategySpec('rule', (('operating_cash', 0.90),)),
-                label='rule, floor 90% of the liability value'),
-    25: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('operating_cash', 0.90),)),
-                label='mandate, floor 90% of the liability value'),
+    24: RunSpec(horizon=T, strategy=StrategySpec('rule', (('operating_cash', 0.80),)),
+                label='rule, operating cash 80% of the portfolio'),
+    25: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('operating_cash', 0.80),)),
+                label='mandate, operating cash 80% of the portfolio'),
     26: RunSpec(horizon=T, strategy=StrategySpec('llsba', (('llsba_code', 'P'),)),
                 label="a framework's strategy kind (registered): the rule, LLSBA code P"),
     18: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('reproducibility', 'exact'),)),
@@ -177,6 +177,11 @@ def specs():
     out[33] = RunSpec(horizon=T, opening=Position(books=((-3, hp.books[1][1]),),
                                                   units=(hp.units[1],)),
                       strategy=StrategySpec('none'), label='the payer swap alone, forward buffer')
+    # a tenth of the swap, only the stress under which it gains: the gain offsets the cash flows
+    out[34] = RunSpec(horizon=T, opening=Position(books=((-3, hp.books[1][1]),),
+                                                  units=(0.1 * hp.units[1],)),
+                      strategy=StrategySpec('none', (('stresses', ('stress_up',)),)),
+                      label='the payer swap alone, gaining stress only')
     out[20] = RunSpec(horizon=T, opening=hp, strategy=StrategySpec('rule', NO_BUF),
                       label='hedged, rule, no buffer')
     out[21] = RunSpec(horizon=T, opening=hp, strategy=StrategySpec('mandate', NO_BUF),

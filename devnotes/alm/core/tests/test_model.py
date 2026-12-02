@@ -266,7 +266,7 @@ def test_one_cash_floor_every_month(m, r):
     f = m.Path[0].fxv
     for t in range(R.v0(), R.last() + 1):
         fl = R.cash_floor(t)
-        assert fl == max(R.param('min_cash'), R.param('operating_cash') * R.asset_base(t))
+        assert fl == max(R.param('min_cash'), R.param('operating_cash') * R.operating_base(t))
         lq = float(R.cash(t) @ f(t))
         if lq < fl * (1 - 1e-9) - 1e-6:          # only when nothing free is left to sell
             free = sum(float(np.sum((np.maximum(u, 0.0) - R.enc(t).get(d, 0.0))
@@ -371,8 +371,8 @@ def test_buffer_ignores_derivative_settlements(m):
     """Owner's buffer, test (iii): the payer swap alone (run 33).  Its settlements within the 12
     months do not enter the buffer: the cash-flow part is the liability payments alone (no
     assets), and the buffer is that net outflow offset by the worst instantaneous stressed
-    change of the swap's value; the operating cash is 0 (the positions' value is the swap's,
-    < 0)."""
+    change of the swap's value (a gain included); the operating cash is 2% of the total
+    portfolio (cash + the swap's MTM - the collateral held)."""
     R = m.Path[0].Run[33]
     f = m.Path[0].fxv
     for t in (11, 23):
@@ -384,9 +384,59 @@ def test_buffer_ignores_derivative_settlements(m):
         fl = m.Path[0].Liabilities.expected_flows(c)
         liab = np.array([fl[k] if 0 <= k < len(fl) else 0.0 for k in range(t - c, t - c + 12)])
         assert np.allclose(cf, -liab * f(t)[R.REP], rtol=1e-12)
-        worst = min(0.0, float(R.stress_dmtm(t).sum(axis=1).min()))
+        worst = float(R.stress_dmtm(t).sum(axis=1).min())
         assert R.buffer(t) == pytest.approx(max(0.0, -(float(cf.sum()) + worst)), rel=1e-12)
-        assert R.cash_floor(t) == 0.0
+        assert R.cash_floor(t) == pytest.approx(max(0.0, 0.02 * R.value_pre(t)), rel=1e-12)
+
+
+def test_buffer_derivative_gain_offsets(m):
+    """Owner (2026-12-02, amendment): a gain of the derivatives under every named stress
+    offsets the cash-flow shortfall.  Run 34: a tenth of the payer swap alone with the one stress
+    under which it gains (rates up); at the decision of 23 the window's liabilities are a net
+    outflow, and the buffer is that outflow LESS the gain.  On 28867b9 the gain counted as 0
+    and the buffer was the whole outflow."""
+    R = m.Path[0].Run[34]
+    for t in (23,):
+        gain = R.stress_dmtm(t).sum(axis=1)
+        assert gain.shape == (1,) and gain[0] > 0.0              # a gain under every stress
+        short = -float(R.buffer_cf(t, False).sum())
+        assert short > gain[0] > 0.0
+        assert R.buffer(t) == pytest.approx(short - gain[0], rel=1e-12)
+        assert R.buffer(t) < short - 0.5 * gain[0]               # visibly below the outflow
+
+
+def test_operating_cash_on_total_portfolio(m):
+    """Owner (2026-12-02, amendment): the 2% operating cash is of the TOTAL portfolio, cash
+    included -- positions at market value (derivatives' MTM included) + cash - the collateral
+    held (``value_pre``) -- recomputed every month under ``valuation='all'``.  Run 0 holds
+    material cash, so the base differs visibly from the positions alone (the base on 28867b9)."""
+    R = m.Path[0].Run[0]
+    f = m.Path[0].fxv
+    seen = 0
+    for t in range(R.v0(), R.last() + 1):
+        q = R.qty(t - 1)
+        pos = sum(float(q[d] @ R.val(d, t).pv) for d in q)
+        cash = float(R.cash_pre(t) @ f(t))
+        coll = float((R.coll_pre(t) @ f(t)).sum())
+        total = pos + cash - coll
+        assert R.value_pre(t) == pytest.approx(total, rel=1e-12)
+        assert R.cash_floor(t) == pytest.approx(0.02 * total, rel=1e-12)
+        if cash > 0.05 * pos:
+            seen += 1
+            assert R.cash_floor(t) > 0.02 * pos * 1.04         # visibly above 2% of positions
+    assert seen >= 6
+    # selective valuation: the base is held from the latest decision (not valued monthly)
+    S = m.Path[0].Run[2]
+    assert S.run_spec().valuation == 'selective'
+    held = 0
+    for t in range(S.v0(), S.last() + 1):
+        d = S.last_decision(t)
+        if S.is_decision(t):
+            assert S.operating_base(t) == S.value_pre(t)
+        elif d >= 0:
+            assert S.operating_base(t) == S.value(d)
+            held += 1
+    assert held > 0
 
 
 def test_buffer_no_lookahead(m):
@@ -499,24 +549,24 @@ def _after_plan(D, pl):
 @pytest.mark.parametrize('base,high', [(0, 24), (1, 25)])
 def test_operating_cash_changes_the_plan(m, base, high):
     """Finding 6: ``operating_cash`` sets the decision's floor (max(min_cash, share x the
-    assets), excluding the buffer), and both strategies honour it.  At 90% (runs 24 rule, 25
-    mandate; the T = 36 book is cash-rich) the floor binds: the funding months before the first
-    decision sell to keep it (one floor), and the plans differ from the 1% default (runs 0, 1):
-    they leave liquidity >= floor + the buffer; the default run's floor is 2% of its assets."""
+    total portfolio, cash included; excluding the buffer), and both strategies honour it.  At
+    80% (runs 24 rule, 25 mandate; the T = 36 book is cash-rich; 90% of a total that includes
+    the cash plus the buffer would exceed the portfolio at 23) the floor binds: the plans differ
+    from the 2% default (runs 0, 1) and leave liquidity >= floor + the buffer, and the funding
+    month before the decision kept its own floor (one floor, its base that month's total)."""
     for t in (11, 23):
         a, b = m.Path[0].Run[base].plan(t), m.Path[0].Run[high].plan(t)
         assert not (np.array_equal(a.buy_rows, b.buy_rows) and np.allclose(a.buy_units, b.buy_units)
                     and np.isclose(a.sell_units.sum(), b.sell_units.sum()))
         R = m.Path[0].Run[high]
         inp, liq, buf = _after_plan(R.Decision[t], b)
-        assert inp.floor == pytest.approx(0.90 * R.asset_base(t))
-        if t == 11:     # one floor: the funding months before the decision already kept it
-            assert any(len(R.plan(u).sell_units) for u in range(R.v0(), t))
-            assert float(inp.cash @ inp.fx) >= inp.floor * (1 - 1e-9)
+        assert inp.floor == pytest.approx(0.80 * R.value_pre(t))
+        f = m.Path[0].fxv
+        assert float(R.cash(t - 1) @ f(t - 1)) >= R.cash_floor(t - 1) * (1 - 1e-9)
         assert liq >= inp.floor + buf - 1e-6 * inp.floor
         assert b.diagnostics['floor_gap'] == 0.0
         ia = m.Path[0].Run[base].Decision[t].inputs()      # the default run (2%), its own floor
-        assert ia.floor == pytest.approx(0.02 * m.Path[0].Run[base].asset_base(t))
+        assert ia.floor == pytest.approx(0.02 * m.Path[0].Run[base].value_pre(t))
         assert ia.floor < inp.floor
 
 

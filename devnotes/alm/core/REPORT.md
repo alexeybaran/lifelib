@@ -67,20 +67,21 @@ fast; CORE-1's `optimiser_at` is gone.
   no derivatives; limits are enforced at decisions only. Tests:
   `test_monthly_reinvestment_in_the_saa[29,30]`, `test_reinvestment_merged_equals_unmerged`,
   identities and replay on runs 29-31.
-* **The cash buffer** (owner's final wording after three refinements, each acknowledged):
-  `buffer(v) = operating_cash × assets(v) + max(0, −[Σ 12 months' expected asset receipts
-  (non-derivative legs) − liability payments + min(0, worst instantaneous stressed change of the
-  derivatives' value at v)])`, net across netting sets (gross, linear × multiplier settings);
-  the stress acts on the derivatives' value only. Choices: liability payments are the product
-  model's expected flows at the latest valuation close, shifted to the window (expectations as
-  of the node, up to 11 months old between closes); `operating_cash` (2%) of the positions'
-  market value, cash excluded (at a decision the positions held at its close; between
-  decisions the latest decision's value, held) replaces `cash_floor_ratio` (× liability value)
-  and `reinvest_cash_share` and is the cash floor; the bracket is the decision's buffer and,
-  recomputed every month (both parts: the stressed revaluation of the derivative legs is cheap),
-  the reinvestment target's. The instantaneous call alone (`'stress'`, `'linear'`) and
-  `'none'` remain settings. Tests: `test_net_outflow_buffer_rules` ((i), (ii), (v), net /
-  gross), `test_buffer_ignores_derivative_settlements` (iii), `test_buffer_no_lookahead` (iv).
+* **The cash buffer** (owner's wording, as amended 2026-12-02):
+  `buffer(v) = operating_cash × portfolio(v) + max(0, −[Σ 12 months' expected asset receipts
+  (non-derivative legs) − liability payments + worst instantaneous stressed change of the
+  derivatives' value at v])`, net across netting sets (gross, linear × multiplier settings). A
+  gain under every stress offsets the shortfall (`buffer_cap_gains` restores the earlier cap).
+  Liability payments: the product model's expected flows at the latest valuation close,
+  shifted to the window. `portfolio(v)`: positions (derivatives' MTM included) + cash
+  (received collateral included) − collateral owed back, each counted once; recomputed monthly
+  under full valuation, held from the latest decision under selective valuation, which must
+  not value the book monthly (`operating_base` overrides). The operating cash is the cash
+  floor; the bracket is the decision's buffer and, recomputed monthly, the reinvestment
+  target's. `'stress'`, `'linear'`, `'none'` remain settings. Tests:
+  `test_net_outflow_buffer_rules`, `test_buffer_ignores_derivative_settlements`,
+  `test_buffer_no_lookahead`; `test_buffer_derivative_gain_offsets` and
+  `test_operating_cash_on_total_portfolio` fail on 28867b9.
 * **Compilation on a designed sample, ranges declared** (below).
 * **Working answers**: W1 stays on the rule, with the LP as a second reference (run 2, and run 4
   with reinvestment); liability closes declared at build (a missing close raises); merging above

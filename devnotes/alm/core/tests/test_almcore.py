@@ -362,9 +362,9 @@ def test_compiled_kernels_in_use():
 
 
 def test_net_outflow_buffer_rules():
-    """Owner (2026-12-02, simplified): buffer = operating_cash x assets + max(0, -[the window's
-    asset / liability cash flows + min(0, worst instantaneous stressed change of the
-    derivatives' value at v)]).  (i) no derivatives: 2% + max(0, net outflow); (ii) a surplus
+    """Owner (2026-12-02, as amended): buffer = operating_cash x portfolio + max(0, -[the
+    window's asset / liability cash flows + the worst instantaneous stressed change of the
+    derivatives' value at v (a gain offsets)]).  (i) no derivatives: 2% + max(0, net outflow); (ii) a surplus
     larger than the stressed loss: exactly 2% x assets; (v) balanced cash flows and a stressed
     loss: 2% + the loss; a gain under every stress counts as 0; net vs gross.  (iii) and (iv)
     are model tests."""
@@ -383,8 +383,11 @@ def test_net_outflow_buffer_rules():
     assert bf.buffer(np.zeros(H), A, 0.02, dm) == pytest.approx(0.02 * A + 250.0)
     # offsetting with an outflow: 180 + 250
     assert bf.bracket(cf, dm) == pytest.approx(430.0)
-    # gains under every stress count as 0; no stresses or no derivatives: 0
-    assert bf.bracket(cf, np.array([[10.0, 5.0]])) == pytest.approx(180.0)
+    # owner (2026-12-02): a gain under every stress offsets the cash-flow shortfall (180 - 15);
+    # on 28867b9 it counted as 0 (180); the cap is a setting
+    assert bf.bracket(cf, np.array([[10.0, 5.0], [20.0, 0.0]])) == pytest.approx(165.0)
+    assert bf.bracket(cf, np.array([[10.0, 5.0]]), cap_gains=True) == pytest.approx(180.0)
+    # no stresses or no derivatives: 0
     assert bf.bracket(cf, np.zeros((0, 2))) == pytest.approx(180.0)
     # gross: one set's gain does not offset another's loss
     dm2 = np.array([[200.0, -250.0]])

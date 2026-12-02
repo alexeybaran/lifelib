@@ -158,7 +158,7 @@ index (fx = 1); nothing assumes it is 0 or that there are two currencies.
 **The floor contract** (finding 6). `cash` is cash by currency **after the month's margin call
 on the held positions** (the model supplies it). `floor` is the minimum liquidity after the
 plan (every currency's cash at `fx`, reporting), **excluding** the margin buffer; the model's
-is the run's one cash floor, the operating cash `max(min_cash, operating_cash x assets)` (`Run.cash_floor`, §6). The buffer comes on
+is the run's one cash floor, the operating cash `max(min_cash, operating_cash x total portfolio)` (`Run.cash_floor`, §6). The buffer comes on
 top: with named-stress columns (`stresses`, `dvd`) it is endogenous -- the stressed margin of
 the **post-plan** positions, net or gross by netting set (`buffer_mode`); without them it is
 the fixed `buffer` (the model's `Run.buffer`, e.g. the linear estimate x multiplier). Both the
@@ -266,27 +266,36 @@ purchases `FLOW_BASE + t + 1`, merged cohorts `MERGE_BASE + t + 1`.
 Policies (Cells, replaceable): `buffer(t)` / `buffer_after(t)` (named stresses revalued,
 default; `buffer_method='linear'` × `buffer_mult`; `buffer_mode` 'net' default or 'gross'),
 `held_buffer(t)` (the buffer sized at the latest decision), `cash_floor(t)` (**the one cash floor**, the operating cash
-`max(min_cash, operating_cash × asset_base(t))`, the decision's `DecisionInputs.floor`, the level the
+`max(min_cash, operating_cash × operating_base(t))`, the decision's `DecisionInputs.floor`, the level the
 funding rule restores after a decision and keeps in other months), `funding_need(t)` (per `buffer_use`,
 below), `merge_ids(t)`, `haircut_rates(d, t, on)`,
 `valued(t)`. Identities: `id_opening`, `id_cash` (bookkeeping recomposition), `id_units`,
 `id_value`; the independent check is `model/replay.py` (it recomputes margin and collateral).
 
 **The cash buffer** (owner, 2026-12-02; `buffer_method='cashflow'`, the default):
-`operating cash + max(0, -[Σ_{h=1..H} CF(h) + min(0, min_s agg(MTM_s(v) − MTM(v)))])`, as of
+`operating cash + max(0, -[Σ_{h=1..H} CF(h) + min_s agg(MTM_s(v) − MTM(v))])`, as of
 node v. `CF(h)`: the expected cash flow of month v + h -- the assets' expected receipts (the
 held book's non-derivative legs; floating coupons forward-projected; supplied rows'
 expectations as of the node) less the liability payments expected at the latest valuation
 close, shifted to the window (`buffer_cf`); derivative settlements are not included.
 `MTM_s(v) − MTM(v)`: the change of the derivatives' value per netting set under an
 instantaneous named stress at v (`stress_dmtm`; `buffer_margin='linear'`: the parallel
-estimate × `buffer_mult`); the worst stress counts, as a loss only. Cash flows and the stressed
-change offset inside the bracket; `agg` is 'net' across netting sets (default) or 'gross'
+estimate × `buffer_mult`); the worst (most negative) stress counts, and a gain under every
+stress counts too: it offsets a cash-flow shortfall (owner's amendment, 2026-12-02;
+`buffer_cap_gains=True` restores the earlier cap at 0). Cash flows and the stressed change
+offset inside the bracket, floored once at 0; `agg` is 'net' across netting sets (default) or 'gross'
 (`buffer_mode`); H = `buffer_months` = 12. Unshocked cash flows: **the stress acts on the
 derivatives' value only**.
-**Operating cash** = `operating_cash` (2%) × the market value of the positions, cash excluded
-(`asset_base`: at a decision the positions held at its close; between decisions the value
-after the latest decision, held, so the selective valuation values nothing more); it replaces
+**Operating cash** = `operating_cash` (2%) × the **total portfolio value, cash included**
+(owner's amendment, 2026-12-02; `operating_base(t)` = `value_pre(t)`, after the month's flows,
+before its trades): the positions at market value (cash instruments and the derivatives' MTM)
++ cash in every currency at spot (cash collateral received included, as it sits in cash) − the
+collateral held (owed back; posted collateral, < 0, adds back as a claim). Each item counts
+once; the month's margin call moves cash and collateral equally and leaves the total
+unchanged. Between decisions (`operating_base`): `'current'` recomputes the total every month;
+`'decision'` holds the total at the latest decision (after its trades; before the first
+decision the opening value); `'auto'` (default) is `'current'` under `valuation='all'` and
+`'decision'` under selective valuation, which must not value the book monthly; it replaces
 `cash_floor_ratio` (× liability value) and `reinvest_cash_share` (× assets), and is the cash
 floor (`cash_floor`, with the absolute `min_cash`). The bracket is `Run.buffer` (the decision's
 `DecisionInputs.buffer`: the cash a decision leaves is floor + buffer) and, recomputed every
@@ -310,8 +319,8 @@ month). No buffer: `buffer_method='none'`.
 declared grouping, `saa_attrs` = currency × asset class (family) × tenor bucket (`saa_edges`,
 remaining months) by default; cash excluded; a derivative-only package has no weight). In a
 month without a decision, liquidity after the month's flows and margin call above
-`Run.cash_target(t)` = cash floor + the buffer set at the latest decision (option B: part of
-the cash until the next decision; with the default 'forward' buffer: recomputed every month, below)
+`Run.cash_target(t)` = cash floor + the buffer (with the default 'cashflow' buffer recomputed
+every month; with the other methods the buffer set at the latest decision)
 --
 beyond `reinvest_tol` × target and `reinvest_min_ticket` -- is invested that month in the SAA
 proportions: per bucket the representative candidate (the eligible row of median remaining
