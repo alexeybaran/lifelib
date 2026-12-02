@@ -1,0 +1,66 @@
+  w1_-5000.jsonl: n_open -5000, T 360, repeats 7, max live packages 5027, live packages at 0/120/240/359 [5000, 1566, 1254, 1240], max live flows 621172, max cohorts 30, decisions 29, candidates offered/selected 783/368, sale months 30
+    market         min    0.355 s  median    0.366 s
+    liab           min    0.654 s  median    0.680 s
+    assets0        min    1.713 s  median    1.733 s
+    run            min    1.188 s  median    1.266 s
+    run_packages   min    1.108 s  median    1.179 s
+    report         min    0.958 s  median    1.028 s
+    total          min    4.933 s  median    5.068 s
+      assetlib.values                min   1.849 s  calls 5726
+      assetlib.value_risk            min   0.685 s  calls 493
+      portfoliolib.receipts_ccy      min   0.079 s  calls 5580
+      assetlib.reprice               min   0.073 s  calls 174
+      marketlib.make_context         min   0.069 s  calls 511
+      portfoliolib.mtm_by_netting    min   0.063 s  calls 11190
+      marketlib.fixings              min   0.053 s  calls 1
+      portfoliolib.apply             min   0.030 s  calls 360
+      portfoliolib.priority_sale     min   0.024 s  calls 30
+      assetlib.take                  min   0.008 s  calls 29
+      assetlib.receipts              min   0.007 s  calls 30
+      portfoliolib.trade_cash        min   0.003 s  calls 65
+    RSS after phase (MB): {'start': 174, 'market': 336, 'liab': 432, 'assets0': 669, 'run': 788}
+    peak RSS 790 MB, RSS after run 790 MB (before run 174), identities: cash 2.9e-11 value 3.6e-10 on balance 1.277e+06; shortfall months 0
+  w1_0.jsonl: n_open 0, T 360, repeats 7, max live packages 177, live packages at 0/120/240/359 [18, 87, 137, 164], max live flows 9537, max cohorts 29, decisions 29, candidates offered/selected 783/401, sale months 33
+    market         min    0.356 s  median    0.384 s
+    liab           min    0.674 s  median    0.715 s
+    assets0        min    0.042 s  median    0.045 s
+    run            min    0.483 s  median    0.503 s
+    run_packages   min    0.416 s  median    0.434 s
+    report         min    0.161 s  median    0.174 s
+    total          min    1.720 s  median    1.816 s
+      assetlib.values                min   0.243 s  calls 5726
+      assetlib.reprice               min   0.075 s  calls 174
+      marketlib.make_context         min   0.073 s  calls 511
+      marketlib.fixings              min   0.055 s  calls 1
+      portfoliolib.mtm_by_netting    min   0.039 s  calls 10947
+      portfoliolib.receipts_ccy      min   0.037 s  calls 5459
+      assetlib.value_risk            min   0.028 s  calls 483
+      portfoliolib.apply             min   0.026 s  calls 360
+      assetlib.take                  min   0.008 s  calls 29
+      portfoliolib.priority_sale     min   0.002 s  calls 33
+      portfoliolib.trade_cash        min   0.001 s  calls 68
+      assetlib.receipts              min   0.001 s  calls 30
+    RSS after phase (MB): {'start': 128, 'market': 287, 'liab': 384, 'assets0': 443, 'run': 538}
+    peak RSS 539 MB, RSS after run 539 MB (before run 128), identities: cash 3.3e-11 value 3.8e-10 on balance 1.256e+06; shortfall months 0
+  w1_10000.jsonl: n_open 10000, T 360, repeats 7, max live packages 10000, live packages at 0/120/240/359 [10000, 2567, 1027, 173], max live flows 542385, max cohorts 30, decisions 29, candidates offered/selected 783/399, sale months 34
+    market         min    0.349 s  median    0.362 s
+    liab           min    0.657 s  median    0.678 s
+    assets0        min    1.075 s  median    1.084 s
+    run            min    1.113 s  median    1.130 s
+    run_packages   min    1.013 s  median    1.027 s
+    report         min    1.132 s  median    1.139 s
+    total          min    4.341 s  median    4.395 s
+      assetlib.values                min   1.245 s  calls 5726
+      assetlib.value_risk            min   0.412 s  calls 493
+      portfoliolib.receipts_ccy      min   0.122 s  calls 5580
+      portfoliolib.mtm_by_netting    min   0.108 s  calls 11190
+      assetlib.reprice               min   0.074 s  calls 174
+      marketlib.make_context         min   0.069 s  calls 511
+      portfoliolib.priority_sale     min   0.054 s  calls 34
+      marketlib.fixings              min   0.053 s  calls 1
+      portfoliolib.apply             min   0.048 s  calls 360
+      assetlib.receipts              min   0.009 s  calls 30
+      assetlib.take                  min   0.008 s  calls 29
+      portfoliolib.trade_cash        min   0.006 s  calls 70
+    RSS after phase (MB): {'start': 175, 'market': 337, 'liab': 433, 'assets0': 707, 'run': 934}
+    peak RSS 935 MB, RSS after run 936 MB (before run 175), identities: cash 1.5e-11 value 2.9e-10 on balance 1.268e+06; shortfall months 0

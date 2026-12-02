@@ -1,0 +1,31 @@
+{
+ "value only": {
+  "min_ms": 5.9918809997725475,
+  "median_ms": 6.281404999754159,
+  "columns": 0,
+  "routes": null
+ },
+ "16 columns": {
+  "min_ms": 32.29990699992413,
+  "median_ms": 33.73333999979877,
+  "columns": 16,
+  "routes": [
+   "analytic"
+  ]
+ },
+ "W2: 5 KR + spread + FX": {
+  "min_ms": 23.62475900008576,
+  "median_ms": 23.98197100001198,
+  "columns": 7,
+  "routes": [
+   "analytic"
+  ]
+ },
+ "book": {
+  "packages": 10000,
+  "legs": 14046,
+  "flows": 579491,
+  "live_flows": 513375,
+  "date": 46022
+ }
+}

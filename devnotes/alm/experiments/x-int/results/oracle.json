@@ -1,0 +1,3246 @@
+{
+ "values": [
+  {
+   "date": "t0",
+   "node_date": "2024-12-31",
+   "instrument": "BOND 10y USD, z 60bp",
+   "kernel": 0.9610962221190719,
+   "ql": 0.9610962221190718,
+   "abs_diff": 1.1102230246251565e-16,
+   "rel_gross": 1.1551632386789353e-16
+  },
+  {
+   "date": "t0",
+   "node_date": "2024-12-31",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "kernel": 0.9722441766901828,
+   "ql": 0.9722441766901827,
+   "abs_diff": 1.1102230246251565e-16,
+   "rel_gross": 1.1419178959803041e-16
+  },
+  {
+   "date": "t0",
+   "node_date": "2024-12-31",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "kernel": 1.0921895639072468,
+   "ql": 1.0921895639072465,
+   "abs_diff": 2.220446049250313e-16,
+   "rel_gross": 2.2055862253251964e-16
+  },
+  {
+   "date": "t0",
+   "node_date": "2024-12-31",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "kernel": 1.0276813587591596,
+   "ql": 1.0276813587591596,
+   "abs_diff": 0.0,
+   "rel_gross": 0.0
+  },
+  {
+   "date": "t0",
+   "node_date": "2024-12-31",
+   "instrument": "IRS 10y payer, single-curve",
+   "kernel": 0.023198106668801177,
+   "ql": 0.023198106668801177,
+   "abs_diff": 0.0,
+   "rel_gross": 0.0
+  },
+  {
+   "date": "t0",
+   "node_date": "2024-12-31",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "kernel": -0.031591498779098226,
+   "ql": -0.031591498779098226,
+   "abs_diff": 0.0,
+   "rel_gross": 0.0
+  },
+  {
+   "date": "t0",
+   "node_date": "2024-12-31",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "kernel": 0.03231019644403049,
+   "ql": 0.03231019644403049,
+   "abs_diff": 0.0,
+   "rel_gross": 0.0
+  },
+  {
+   "date": "t0",
+   "node_date": "2024-12-31",
+   "instrument": "IRS 5y EUR receiver",
+   "kernel": -0.015583499303563175,
+   "ql": -0.015583499303563156,
+   "abs_diff": 1.9081958235744878e-17,
+   "rel_gross": 7.131086675014924e-17
+  },
+  {
+   "date": "t0",
+   "node_date": "2024-12-31",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "kernel": 0.031828889918927517,
+   "ql": 0.0318288899189276,
+   "abs_diff": 8.326672684688674e-17,
+   "rel_gross": 4.3945102989638234e-17
+  },
+  {
+   "date": "t0",
+   "node_date": "2024-12-31",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "kernel": 0.00017587750949195347,
+   "ql": 0.00017587750949195347,
+   "abs_diff": 0.0,
+   "rel_gross": 0.0
+  },
+  {
+   "date": "t0",
+   "node_date": "2024-12-31",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "kernel": 0.9724630337148988,
+   "ql": 0.9724630337148987,
+   "abs_diff": 1.1102230246251565e-16,
+   "rel_gross": 6.550712356661713e-17
+  },
+  {
+   "date": "t0",
+   "node_date": "2024-12-31",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "kernel": 1.0841930990508937,
+   "ql": 1.0841930990508937,
+   "abs_diff": 0.0,
+   "rel_gross": 0.0
+  },
+  {
+   "date": "later",
+   "node_date": "2027-01-31",
+   "instrument": "BOND 10y USD, z 60bp",
+   "kernel": 0.9538746173629564,
+   "ql": 0.9538746173629565,
+   "abs_diff": 1.1102230246251565e-16,
+   "rel_gross": 1.163908761608978e-16
+  },
+  {
+   "date": "later",
+   "node_date": "2027-01-31",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "kernel": 0.9732712225378185,
+   "ql": 0.9732712225378185,
+   "abs_diff": 0.0,
+   "rel_gross": 0.0
+  },
+  {
+   "date": "later",
+   "node_date": "2027-01-31",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "kernel": 1.1010653329370121,
+   "ql": 1.1010653329370121,
+   "abs_diff": 0.0,
+   "rel_gross": 0.0
+  },
+  {
+   "date": "later",
+   "node_date": "2027-01-31",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "kernel": 1.0200752363708452,
+   "ql": 1.0200752363708454,
+   "abs_diff": 2.220446049250313e-16,
+   "rel_gross": 2.1767473320400033e-16
+  },
+  {
+   "date": "later",
+   "node_date": "2027-01-31",
+   "instrument": "IRS 10y payer, single-curve",
+   "kernel": 0.0362645415330099,
+   "ql": 0.0362645415330099,
+   "abs_diff": 0.0,
+   "rel_gross": 0.0
+  },
+  {
+   "date": "later",
+   "node_date": "2027-01-31",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "kernel": -0.04335335845129629,
+   "ql": -0.04335335845129629,
+   "abs_diff": 0.0,
+   "rel_gross": 0.0
+  },
+  {
+   "date": "later",
+   "node_date": "2027-01-31",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "kernel": 0.03433530640740376,
+   "ql": 0.03433530640740376,
+   "abs_diff": 0.0,
+   "rel_gross": 0.0
+  },
+  {
+   "date": "later",
+   "node_date": "2027-01-31",
+   "instrument": "IRS 5y EUR receiver",
+   "kernel": -0.0015344826912088438,
+   "ql": -0.0015344826912088395,
+   "abs_diff": 4.336808689942018e-18,
+   "rel_gross": 2.737287605680694e-17
+  },
+  {
+   "date": "later",
+   "node_date": "2027-01-31",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "kernel": 0.0002967388200292298,
+   "ql": 0.00029673882002905866,
+   "abs_diff": 1.7114131292683687e-16,
+   "rel_gross": 8.391059790048084e-17
+  },
+  {
+   "date": "later",
+   "node_date": "2027-01-31",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "kernel": -0.0017340210891620966,
+   "ql": -0.0017340210891623187,
+   "abs_diff": 2.220446049250313e-16,
+   "rel_gross": 1.0515598470555714e-16
+  },
+  {
+   "date": "later",
+   "node_date": "2027-01-31",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "kernel": 0.9804941162938411,
+   "ql": 0.9804941162938412,
+   "abs_diff": 1.1102230246251565e-16,
+   "rel_gross": 7.035436744320152e-17
+  },
+  {
+   "date": "later",
+   "node_date": "2027-01-31",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "kernel": 1.0831989090425849,
+   "ql": 1.0831989090425849,
+   "abs_diff": 0.0,
+   "rel_gross": 0.0
+  }
+ ],
+ "risk": [
+  {
+   "date": "t0",
+   "shock": "kr2y.USD",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": -2.5645333269600226e-05,
+   "context": -2.564533326954166e-05,
+   "abs_diff": 5.856724610495134e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.USD",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": -2.8214649154444308e-05,
+   "context": -2.821464915458982e-05,
+   "abs_diff": 1.4551348407471076e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.USD",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": -8.97689683612885e-07,
+   "context": -8.97689683476699e-07,
+   "abs_diff": 1.3618606313866482e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.USD",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": -8.57911283409831e-06,
+   "context": -8.57911283413948e-06,
+   "abs_diff": 4.1169189368348014e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.USD",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 2.0359689837320143e-05,
+   "context": 2.0359689837212702e-05,
+   "abs_diff": 1.0744104716152447e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.USD",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": -1.833793779244743e-05,
+   "context": -1.8337937792212156e-05,
+   "abs_diff": 2.352752595611435e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.USD",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 1.7328202793756465e-05,
+   "context": 1.732820279359837e-05,
+   "abs_diff": 1.5809700553912065e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.USD",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 1.2808350328263387e-08,
+   "context": 1.2808350352555564e-08,
+   "abs_diff": 2.4292177008314287e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.USD",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.00019152474057326308,
+   "context": 0.0001915247405734899,
+   "abs_diff": 2.2681509448396753e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.USD",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 1.7166323503291977e-06,
+   "context": 1.7166323500600322e-06,
+   "abs_diff": 2.6916547129726166e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.USD",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": -5.8494306283489666e-06,
+   "context": -5.8494306283130015e-06,
+   "abs_diff": 3.596501894041759e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.USD",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 8.256596576812568e-07,
+   "context": 8.256596575328956e-07,
+   "abs_diff": 1.4836120884337972e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.USD",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": -7.557006832366865e-05,
+   "context": -7.557006832359381e-05,
+   "abs_diff": 7.483705495581194e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.USD",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": -0.00034681947154220166,
+   "context": -0.0003468194715422479,
+   "abs_diff": 4.6241222656506764e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.USD",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.USD",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": -4.385908905352545e-06,
+   "context": -4.385908905168989e-06,
+   "abs_diff": 1.835554278017959e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.USD",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 7.450746186722308e-05,
+   "context": 7.450746186760115e-05,
+   "abs_diff": 3.7807485007285146e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.USD",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": -6.897165690834884e-05,
+   "context": -6.897165690855633e-05,
+   "abs_diff": 2.074891907594134e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.USD",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0003607958542443208,
+   "context": 0.00036079585424481087,
+   "abs_diff": 4.90059381963448e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.USD",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.USD",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.0001038892834409784,
+   "context": 0.00010388928344096104,
+   "abs_diff": 1.736078728692414e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.USD",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 3.7789118572500438e-06,
+   "context": 3.778911856433531e-06,
+   "abs_diff": 8.165126560988334e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.USD",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": -2.220530252247732e-06,
+   "context": -2.2205302518951697e-06,
+   "abs_diff": 3.5256221770155194e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.USD",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 3.7789118572500438e-06,
+   "context": 3.7789118565445534e-06,
+   "abs_diff": 7.054903536363177e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.USD",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": -0.0006800881151251727,
+   "context": -0.0006800881151253213,
+   "abs_diff": 1.4864411784776266e-16,
+   "ql_abs_diff": 3.7621815385247004e-17
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.USD",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": -0.0002107433827601633,
+   "context": -0.00021074338276017013,
+   "abs_diff": 6.830473686658678e-18,
+   "ql_abs_diff": 6.830473686658678e-18
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.USD",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.USD",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": -1.1791879567213405e-08,
+   "context": -1.179187947286664e-08,
+   "abs_diff": 9.434676482992024e-17,
+   "ql_abs_diff": 3.1639136975495155e-16
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.USD",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.000699749932954404,
+   "context": 0.0006997499329541856,
+   "abs_diff": 2.183583175385806e-16,
+   "ql_abs_diff": 2.183583175385806e-16
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.USD",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": -0.0007137005180406864,
+   "context": -0.0007137005180403722,
+   "abs_diff": 3.142017895862992e-16,
+   "ql_abs_diff": 3.142017895862992e-16
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.USD",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.00022653902299517043,
+   "context": 0.00022653902299515916,
+   "abs_diff": 1.1275702593849246e-17,
+   "ql_abs_diff": 1.1275702593849246e-17
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.USD",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.USD",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.USD",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 5.575567315630468e-07,
+   "context": 5.575567315618812e-07,
+   "abs_diff": 1.1655173354219173e-18,
+   "ql_abs_diff": 1.1655173354219173e-18
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.USD",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 3.765064184264031e-05,
+   "context": 3.765064184213518e-05,
+   "abs_diff": 5.051297921609965e-16,
+   "ql_abs_diff": 3.9410748969848086e-16
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.USD",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 5.575567315630468e-07,
+   "context": 5.575567316729035e-07,
+   "abs_diff": 1.0985678512709374e-16,
+   "ql_abs_diff": 1.0985678512709374e-16
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.USD",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": -3.265857008814944e-06,
+   "context": -3.265857008938333e-06,
+   "abs_diff": 1.2338898349242844e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.USD",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.USD",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.USD",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.USD",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 3.3708584841936376e-06,
+   "context": 3.3708584841751765e-06,
+   "abs_diff": 1.8461083085407476e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.USD",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": -3.4654781879865887e-06,
+   "context": -3.465478187969495e-06,
+   "abs_diff": 1.7093548392065408e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.USD",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.USD",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.USD",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.USD",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.USD",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 2.0303258376962233e-07,
+   "context": 2.0303258352338815e-07,
+   "abs_diff": 2.462341718327196e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.USD",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.USD",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.USD",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.USD",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.USD",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.USD",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.USD",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.USD",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.USD",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.USD",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.USD",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.USD",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.USD",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.EUR",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.EUR",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.EUR",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": -1.944978247679682e-05,
+   "context": -1.9449782476810284e-05,
+   "abs_diff": 1.3464435729554358e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.EUR",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.EUR",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.EUR",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.EUR",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.EUR",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": -1.1086974931696777e-05,
+   "context": -1.1086974931573401e-05,
+   "abs_diff": 1.2337543096527237e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.EUR",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": -0.00019783195308567726,
+   "context": -0.00019783195308575863,
+   "abs_diff": 8.136937304503711e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.EUR",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": -1.674591365639398e-06,
+   "context": -1.674591365949385e-06,
+   "abs_diff": 3.099869536407618e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.EUR",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr2y.EUR",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": -8.31167035463459e-06,
+   "context": -8.311670354643752e-06,
+   "abs_diff": 9.161508357502512e-18,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.EUR",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.EUR",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.EUR",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": -0.0004165356444056761,
+   "context": -0.00041653564440569113,
+   "abs_diff": 1.5016200088924236e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.EUR",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.EUR",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.EUR",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.EUR",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.EUR",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": -0.0004929367515143357,
+   "context": -0.0004929367515138228,
+   "abs_diff": 5.129360478028921e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.EUR",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": -0.00010729577786586922,
+   "context": -0.00010729577786583455,
+   "abs_diff": 3.4667364465224004e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.EUR",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": -4.160361252885772e-06,
+   "context": -4.160361253682798e-06,
+   "abs_diff": 7.970266631472482e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.EUR",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr5y.EUR",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 7.046805823608685e-07,
+   "context": 7.046805809984846e-07,
+   "abs_diff": 1.3623838859898145e-15,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.EUR",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.EUR",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.EUR",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": -0.0002660634921279485,
+   "context": -0.000266063492127655,
+   "abs_diff": 2.9349352809182605e-16,
+   "ql_abs_diff": 2.9349352809182605e-16
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.EUR",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.EUR",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.EUR",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.EUR",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.EUR",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": -4.8207464480448e-06,
+   "context": -4.820746448030988e-06,
+   "abs_diff": 1.3811719237928621e-17,
+   "ql_abs_diff": 1.0474409425746678e-17
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.EUR",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.EUR",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": -1.032221834078832e-06,
+   "context": -1.032221834236513e-06,
+   "abs_diff": 1.576811123620188e-16,
+   "ql_abs_diff": 1.576811123620188e-16
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.EUR",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "t0",
+   "shock": "kr10y.EUR",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 5.53963348047031e-06,
+   "context": 5.5396334803781144e-06,
+   "abs_diff": 9.219530114389432e-17,
+   "ql_abs_diff": 9.219530114389432e-17
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.EUR",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.EUR",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.EUR",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.EUR",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.EUR",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.EUR",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.EUR",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.EUR",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.EUR",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.EUR",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.EUR",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr20y.EUR",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.EUR",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.EUR",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.EUR",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.EUR",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.EUR",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.EUR",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.EUR",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.EUR",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.EUR",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.EUR",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.EUR",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "kr30y.EUR",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "parallel.USD",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": -0.000784549165917808,
+   "context": -0.0007845491659179693,
+   "abs_diff": 1.6132928326584306e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "parallel.USD",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": -0.0005856870612889133,
+   "context": -0.0005856870612890308,
+   "abs_diff": 1.1752751549742868e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "parallel.USD",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": -8.97689683612885e-07,
+   "context": -8.97689683476699e-07,
+   "abs_diff": 1.3618606313866482e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "parallel.USD",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": -1.2976440240508537e-05,
+   "context": -1.2976440241008191e-05,
+   "abs_diff": 4.996545711899447e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "parallel.USD",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0007979678063320052,
+   "context": 0.0007979678063314566,
+   "abs_diff": 5.486062992776652e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "parallel.USD",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": -0.00080445656044311,
+   "context": -0.0008044565604424792,
+   "abs_diff": 6.30897244169315e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "parallel.USD",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0006045673911690919,
+   "context": 0.0006045673911688199,
+   "abs_diff": 2.7202632507661306e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "parallel.USD",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 1.2808350328263387e-08,
+   "context": 1.2808350352555564e-08,
+   "abs_diff": 2.4292177008314287e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "parallel.USD",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.0002953934378455898,
+   "context": 0.0002953934378457923,
+   "abs_diff": 2.0252896582029223e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "parallel.USD",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 6.052676626612806e-06,
+   "context": 6.0526766264695775e-06,
+   "abs_diff": 1.4322818918301866e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "parallel.USD",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 2.9783896331564874e-05,
+   "context": 2.9783896330903836e-05,
+   "abs_diff": 6.610380645644121e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "parallel.USD",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 5.161703933964865e-06,
+   "context": 5.161703934053463e-06,
+   "abs_diff": 8.859795221690531e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "basis",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "basis",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "basis",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": -0.0007019369181768076,
+   "context": -0.0007019369181766599,
+   "abs_diff": 1.476683358925257e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "basis",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "basis",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "basis",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "basis",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "basis",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "basis",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": -0.0003051065579402674,
+   "context": -0.00030510655794047103,
+   "abs_diff": 2.0361316799277773e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "basis",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": -0.0007038561357998584,
+   "context": -0.0007038561358003251,
+   "abs_diff": 4.666406150377611e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "basis",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "basis",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": -0.0013960482876788451,
+   "context": -0.0013960482876789193,
+   "abs_diff": 7.41594285980085e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "spread",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "spread",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": -0.0005856870612889133,
+   "context": -0.0005856870612890308,
+   "abs_diff": 1.1752751549742868e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "spread",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "spread",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "spread",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "spread",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "spread",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "spread",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "spread",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "spread",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "spread",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "spread",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "fx.EUR",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "fx.EUR",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "fx.EUR",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": 0.010921895639072468,
+   "context": 0.010921895639072643,
+   "abs_diff": 1.7520707107365752e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "fx.EUR",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "fx.EUR",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "fx.EUR",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "fx.EUR",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "fx.EUR",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": -0.00015583499303563168,
+   "context": -0.00015583499303561954,
+   "abs_diff": 1.214306433183765e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "fx.EUR",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.01002527841379903,
+   "context": 0.010025278413799077,
+   "abs_diff": 4.683753385137379e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "fx.EUR",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 0.00018205192004459316,
+   "context": 0.0001820519200445951,
+   "abs_diff": 1.951563910473908e-18,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "fx.EUR",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "t0",
+   "shock": "fx.EUR",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 0.011022224135458614,
+   "context": 0.011022224135459169,
+   "abs_diff": 5.551115123125783e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.USD",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": -2.5533131265830722e-05,
+   "context": -2.5533131265742526e-05,
+   "abs_diff": 8.819645859990677e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.USD",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": -3.153060051676626e-05,
+   "context": -3.1530600516860297e-05,
+   "abs_diff": 9.403420967238341e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.USD",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": -6.033233048084012e-07,
+   "context": -6.033233048707842e-07,
+   "abs_diff": 6.238302365321356e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.USD",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": -2.421757149966938e-05,
+   "context": -2.421757149950743e-05,
+   "abs_diff": 1.6195269951502222e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.USD",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 3.4973267588041344e-06,
+   "context": 3.4973267592497415e-06,
+   "abs_diff": 4.456070928915423e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.USD",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": -1.4778130708810488e-06,
+   "context": -1.4778130712489457e-06,
+   "abs_diff": 3.678969021786438e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.USD",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 4.196510207787506e-06,
+   "context": 4.196510208082094e-06,
+   "abs_diff": 2.945878946596786e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.USD",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 8.408122031795669e-10,
+   "context": 8.408122115222127e-10,
+   "abs_diff": 8.342645873189318e-18,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.USD",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.00010204126946154158,
+   "context": 0.00010204126946145031,
+   "abs_diff": 9.126271786896734e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.USD",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 2.4347208094516495e-05,
+   "context": 2.4347208094299688e-05,
+   "abs_diff": 2.1680655317921071e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.USD",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": -2.2604357253951552e-05,
+   "context": -2.2604357253541707e-05,
+   "abs_diff": 4.0984536185846576e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.USD",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 2.375272446005627e-05,
+   "context": 2.375272445998e-05,
+   "abs_diff": 7.627023470256622e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.USD",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": -0.00028102975551613275,
+   "context": -0.0002810297555160268,
+   "abs_diff": 1.0592655225183378e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.USD",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": -0.0004010671159643006,
+   "context": -0.0004010671159643264,
+   "abs_diff": 2.5804011705155006e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.USD",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.USD",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": -4.2837656854479605e-07,
+   "context": -4.2837656866190343e-07,
+   "abs_diff": 1.1710738715559055e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.USD",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.00028563418008686295,
+   "context": 0.00028563418008709096,
+   "abs_diff": 2.280077168737016e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.USD",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": -0.00028585914833372254,
+   "context": -0.00028585914833406667,
+   "abs_diff": 3.441257695468991e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.USD",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.00041994527742683706,
+   "context": 0.0004199452774270307,
+   "abs_diff": 1.936385080059111e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.USD",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.USD",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.USD",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 1.3581497509901688e-06,
+   "context": 1.358149750885218e-06,
+   "abs_diff": 1.0495077029659683e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.USD",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 8.650807099018959e-06,
+   "context": 8.650807099219726e-06,
+   "abs_diff": 2.0076713729000328e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.USD",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 1.3581497509901688e-06,
+   "context": 1.358149750885218e-06,
+   "abs_diff": 1.0495077029659683e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.USD",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": -0.00033571295961924057,
+   "context": -0.00033571295961920544,
+   "abs_diff": 3.5128150388530344e-17,
+   "ql_abs_diff": 1.8691645453650096e-16
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.USD",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.USD",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.USD",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.USD",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0003436650696528543,
+   "context": 0.0003436650696534427,
+   "abs_diff": 5.883965190078833e-16,
+   "ql_abs_diff": 5.883965190078833e-16
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.USD",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": -0.0003495897912128626,
+   "context": -0.0003495897912133561,
+   "abs_diff": 4.934746188067773e-16,
+   "ql_abs_diff": 4.934746188067773e-16
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.USD",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.USD",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.USD",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.USD",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.USD",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 1.516200768112249e-05,
+   "context": 1.5162007681479572e-05,
+   "abs_diff": 3.570819855081009e-16,
+   "ql_abs_diff": 2.4605968304558523e-16
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.USD",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.USD",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.USD",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.USD",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.USD",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.USD",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.USD",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.USD",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.USD",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.USD",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.USD",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.USD",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.USD",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.USD",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.USD",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.USD",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.USD",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.USD",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.USD",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.USD",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.USD",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.USD",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.USD",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.USD",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.USD",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.EUR",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.EUR",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.EUR",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": -2.461812760413539e-05,
+   "context": -2.4618127604014717e-05,
+   "abs_diff": 1.2067170179763664e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.EUR",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.EUR",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.EUR",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.EUR",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.EUR",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": -0.00019218298146006103,
+   "context": -0.00019218298146013446,
+   "abs_diff": 7.342759213158079e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.EUR",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": -0.00010207002230493115,
+   "context": -0.00010207002230488982,
+   "abs_diff": 4.1335207826009857e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.EUR",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": -2.3872655184270838e-05,
+   "context": -2.3872655184664637e-05,
+   "abs_diff": 3.937991697056803e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.EUR",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr2y.EUR",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": -4.888763312576493e-05,
+   "context": -4.888763312571598e-05,
+   "abs_diff": 4.8951728087720525e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.EUR",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.EUR",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.EUR",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": -0.0004889395624947841,
+   "context": -0.000488939562494739,
+   "abs_diff": 4.5102810375396984e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.EUR",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.EUR",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.EUR",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.EUR",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.EUR",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": -9.841741164217379e-05,
+   "context": -9.841741164214046e-05,
+   "abs_diff": 3.332566427677319e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.EUR",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.EUR",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": -2.047072036008178e-06,
+   "context": -2.047072036104325e-06,
+   "abs_diff": 9.614670984283563e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.EUR",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr5y.EUR",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 5.363617925494804e-06,
+   "context": 5.363617925802089e-06,
+   "abs_diff": 3.0728491853902057e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.EUR",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.EUR",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.EUR",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.EUR",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.EUR",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.EUR",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.EUR",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.EUR",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.EUR",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.EUR",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.EUR",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "later",
+   "shock": "kr10y.EUR",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": 0.0
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.EUR",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.EUR",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.EUR",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.EUR",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.EUR",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.EUR",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.EUR",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.EUR",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.EUR",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.EUR",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.EUR",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr20y.EUR",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.EUR",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.EUR",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.EUR",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.EUR",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.EUR",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.EUR",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.EUR",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.EUR",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.EUR",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.EUR",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.EUR",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "kr30y.EUR",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "parallel.USD",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": -0.0006421632297262279,
+   "context": -0.0006421632297262114,
+   "abs_diff": 1.6479873021779667e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "parallel.USD",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": -0.0004325934983172414,
+   "context": -0.0004325934983173685,
+   "abs_diff": 1.2706849461530112e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "parallel.USD",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": -6.033233048084012e-07,
+   "context": -6.033233048707842e-07,
+   "abs_diff": 6.238302365321356e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "parallel.USD",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": -2.464586084345791e-05,
+   "context": -2.4645860843497402e-05,
+   "abs_diff": 3.94920641327845e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "parallel.USD",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0006326814525492962,
+   "context": 0.0006326814525494662,
+   "abs_diff": 1.700029006457271e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "parallel.USD",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": -0.0006368100110571022,
+   "context": -0.0006368100110574759,
+   "abs_diff": 3.737244888557534e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "parallel.USD",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.00042413886237588073,
+   "context": 0.00042413886237616105,
+   "abs_diff": 2.8032047169612717e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "parallel.USD",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 8.408122031795669e-10,
+   "context": 8.408122115222127e-10,
+   "abs_diff": 8.342645873189318e-18,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "parallel.USD",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.00010204126946154158,
+   "context": 0.00010204126946145031,
+   "abs_diff": 9.126271786896734e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "parallel.USD",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 2.5705194197015133e-05,
+   "context": 2.5705194196756764e-05,
+   "abs_diff": 2.583687658350847e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "parallel.USD",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 1.203690925666149e-06,
+   "context": 1.2036909259327544e-06,
+   "abs_diff": 2.6660531421418554e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "parallel.USD",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 2.511071056255491e-05,
+   "context": 2.5110710562437077e-05,
+   "abs_diff": 1.1783244735844023e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "basis",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "basis",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "basis",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": -0.0005135538587933061,
+   "context": -0.0005135538587934807,
+   "abs_diff": 1.7455654977016621e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "basis",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "basis",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "basis",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "basis",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "basis",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "basis",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": -0.00010207002230493115,
+   "context": -0.00010207002230488982,
+   "abs_diff": 4.1335207826009857e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "basis",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": -0.0005128113837992506,
+   "context": -0.0005128113837995496,
+   "abs_diff": 2.990229591715021e-16,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "basis",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "basis",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": -0.0010173070905868569,
+   "context": -0.0010173070905867831,
+   "abs_diff": 7.37257477290143e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "spread",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "spread",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": -0.0004325934983172414,
+   "context": -0.00043259349831725746,
+   "abs_diff": 1.6046192152785466e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "spread",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "spread",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "spread",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "spread",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "spread",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "spread",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "spread",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "spread",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "spread",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "spread",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "fx.EUR",
+   "instrument": "BOND 10y USD, z 60bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "fx.EUR",
+   "instrument": "BOND 7y USD on A.CORP spread role",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "fx.EUR",
+   "instrument": "BOND 7y EUR (USD CSA curve), z 40bp",
+   "analytic": 0.011010653329370122,
+   "context": 0.011010653329370124,
+   "abs_diff": 1.734723475976807e-18,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "fx.EUR",
+   "instrument": "FRN 5y USD3M+120bp, z 80bp",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "fx.EUR",
+   "instrument": "IRS 10y payer, single-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "fx.EUR",
+   "instrument": "IRS 10y receiver, dual-curve",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "fx.EUR",
+   "instrument": "IRS 7y payer, pay lag 2",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "fx.EUR",
+   "instrument": "IRS 5y EUR receiver",
+   "analytic": -1.5344826912088425e-05,
+   "context": -1.5344826912080944e-05,
+   "abs_diff": 7.48099499014998e-18,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "fx.EUR",
+   "instrument": "FX fwd 3y EURUSD, basis",
+   "analytic": 0.01061462948686657,
+   "context": 0.010614629486866534,
+   "abs_diff": 3.642919299551295e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "fx.EUR",
+   "instrument": "XCCY 7y EUR3M-15bp vs USD3M",
+   "analytic": 0.010978754066267334,
+   "context": 0.01097875406626736,
+   "abs_diff": 2.6020852139652106e-17,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "fx.EUR",
+   "instrument": "PKG asset swap: BOND 10y + payer IRS",
+   "analytic": 0.0,
+   "context": 0.0,
+   "abs_diff": 0.0,
+   "ql_abs_diff": null
+  },
+  {
+   "date": "later",
+   "shock": "fx.EUR",
+   "instrument": "PKG hedged EUR bond: BOND + EUR IRS + XCCY",
+   "analytic": 0.021828083367584808,
+   "context": 0.021828083367585016,
+   "abs_diff": 2.0816681711721685e-16,
+   "ql_abs_diff": null
+  }
+ ]
+}

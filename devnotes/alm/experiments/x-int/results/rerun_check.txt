@@ -1,0 +1,90 @@
+ 02:14:42 up 0 min,  0 user,  load average: 0.00, 0.00, 0.00
+== oracle parity (QuantLib) and risk routes, compiled kernels
+later  PKG hedged EUR bond: BOND + EUR IRS + XCCY     1.083198909042585   1.083198909042585  0.00e+00  0.00e+00
+worst |diff| per unit (values): 2.22e-16
+worst |analytic - context| (risk): 1.36e-15
+worst |QuantLib - analytic| (risk, kr5y.USD and kr5y.EUR): 5.88e-16
+== tests (compiled, then pure Python)
+9 passed in 0.37s
+9 passed in 0.30s
+== runtime parity, identities, replay, no look-ahead (T=120; live from the stored run)
+compiled 0 {'market': 0.646, 'liab': 0.333, 'assets0': 0.022, 'run': 0.206, 'run_packages': 0.073, 'report': 0.023, 'total': 1.23} {'months': 120, 'balance': 12
+compiled 9001 {'market': 0.053, 'liab': 0.237, 'assets0': 0.024, 'run': 0.099, 'run_packages': 0.084, 'report': 0.032, 'total': 0.445} {'months': 120, 'balance'
+compiled 1 {'market': 0.04, 'liab': 0.342, 'assets0': 0.023, 'run': 0.09, 'run_packages': 0.076, 'report': 0.023, 'total': 0.518} {'months': 120, 'balance': 128
+peak rss 555.0859375
+  live120.pkl vs export120.pkl  scen    0: worst rel diff 0.0e+00  cohorts same True  selections same True
+  live120.pkl vs export120.pkl  scen 9001: worst rel diff 0.0e+00  cohorts same True  selections same True
+  live120.pkl vs export120.pkl  scen    1: worst rel diff 0.0e+00  cohorts same True  selections same True
+  live120.pkl vs compiled120.pkl  scen    0: worst rel diff 0.0e+00  cohorts same True  selections same True
+  live120.pkl vs compiled120.pkl  scen 9001: worst rel diff 0.0e+00  cohorts same True  selections same True
+  live120.pkl vs compiled120.pkl  scen    1: worst rel diff 4.0e-12  cohorts same True  selections same True
+  no look-ahead (live120.pkl): identical through month 28: True; first difference month 29
+  no look-ahead (export120.pkl): identical through month 28: True; first difference month 29
+  no look-ahead (compiled120.pkl): identical through month 28: True; first difference month 29
+  live120.pkl      scen    0: identities / balance: cash 2.6e-17 value 3.0e-16 parts 7.4e-16 coll 2.9e-18 units 0e+00; replay cash rel 1.2e-14 units 0e+00 coll 0e+00; shortfall months 0, sale months 33
+  live120.pkl      scen 9001: identities / balance: cash 2.6e-17 value 2.7e-16 parts 7.4e-16 coll 1.7e-17 units 0e+00; replay cash rel 3.9e-15 units 0e+00 coll 0e+00; shortfall months 0, sale months 36
+  live120.pkl      scen    1: identities / balance: cash 2.0e-17 value 2.4e-16 parts 1.1e-15 coll 1.7e-17 units 0e+00; replay cash rel 6.5e-16 units 0e+00 coll 0e+00; shortfall months 0, sale months 28
+  export120.pkl    scen    0: identities / balance: cash 2.6e-17 value 3.0e-16 parts 7.4e-16 coll 2.9e-18 units 0e+00; replay cash rel 1.2e-14 units 0e+00 coll 0e+00; shortfall months 0, sale months 33
+  export120.pkl    scen 9001: identities / balance: cash 2.6e-17 value 2.7e-16 parts 7.4e-16 coll 1.7e-17 units 0e+00; replay cash rel 3.9e-15 units 0e+00 coll 0e+00; shortfall months 0, sale months 36
+  export120.pkl    scen    1: identities / balance: cash 2.0e-17 value 2.4e-16 parts 1.1e-15 coll 1.7e-17 units 0e+00; replay cash rel 6.5e-16 units 0e+00 coll 0e+00; shortfall months 0, sale months 28
+  compiled120.pkl  scen    0: identities / balance: cash 2.6e-17 value 3.0e-16 parts 7.4e-16 coll 2.9e-18 units 0e+00; replay cash rel 1.2e-14 units 0e+00 coll 0e+00; shortfall months 0, sale months 33
+  compiled120.pkl  scen 9001: identities / balance: cash 2.6e-17 value 2.7e-16 parts 7.4e-16 coll 1.7e-17 units 0e+00; replay cash rel 3.9e-15 units 0e+00 coll 0e+00; shortfall months 0, sale months 36
+  compiled120.pkl  scen    1: identities / balance: cash 2.0e-17 value 2.4e-16 parts 1.1e-15 coll 1.7e-17 units 0e+00; replay cash rel 5.2e-16 units 0e+00 coll 0e+00; shortfall months 0, sale months 28
+== stress path: margin call with buffer 0 / 1.0 / 1.5 (net), 1.0 (gross)
+        buffer  buffer@23   call m29  liab m29 liq pre m29  sold m29 sold m29-33
+     0.0   net          0     -55412     21032      -58722     52206      129882
+     1.0 gross      35954     -54131     21032      -21505     19756      106670
+     1.0   net      36001     -54096     21032      -21421     19678      106617
+     1.5   net      53976     -53439     21032       -2797      2570       95001
+== W2 risk snapshot (10,000 mixed units, compiled kernel, one core)
+  book: {'packages': 10000, 'legs': 14046, 'flows': 579491, 'live_flows': 513375, 'date': 46022}
+  value only                   min    4.93 ms  median    5.03 ms  routes None
+  16 columns                   min   25.07 ms  median   25.57 ms  routes ['analytic']
+  W2: 5 KR + spread + FX       min   17.98 ms  median   18.12 ms  routes ['analytic']
+== W1 scaled: 360 months, 10,000 opening units, compiled, one core
+  w1_0.jsonl: n_open 0, T 360, repeats 1, max live packages 177, live packages at 0/120/240/359 [18, 87, 137, 164], max live flows 9537, max cohorts 29, decisions 29, candidates offered/selected 783/401, sale months 33
+    market         min    0.310 s  median    0.310 s
+    liab           min    0.573 s  median    0.573 s
+    assets0        min    0.033 s  median    0.033 s
+    run            min    0.421 s  median    0.421 s
+    run_packages   min    0.358 s  median    0.358 s
+    report         min    0.142 s  median    0.142 s
+    total          min    1.479 s  median    1.479 s
+      assetlib.values                min   0.201 s  calls 5726
+      assetlib.reprice               min   0.064 s  calls 174
+      marketlib.make_context         min   0.063 s  calls 511
+      marketlib.fixings              min   0.049 s  calls 1
+      portfoliolib.receipts_ccy      min   0.034 s  calls 5459
+      portfoliolib.mtm_by_netting    min   0.032 s  calls 10947
+      assetlib.value_risk            min   0.025 s  calls 483
+      portfoliolib.apply             min   0.024 s  calls 360
+      assetlib.take                  min   0.007 s  calls 29
+      portfoliolib.priority_sale     min   0.001 s  calls 33
+      portfoliolib.trade_cash        min   0.001 s  calls 68
+      assetlib.receipts              min   0.001 s  calls 30
+    RSS after phase (MB): {'start': 128, 'market': 286, 'liab': 383, 'assets0': 443, 'run': 537}
+    peak RSS 538 MB, RSS after run 538 MB (before run 127), identities: cash 3.3e-11 value 3.8e-10 on balance 1.256e+06; shortfall months 0
+  w1_10000.jsonl: n_open 10000, T 360, repeats 3, max live packages 10000, live packages at 0/120/240/359 [10000, 2567, 1027, 173], max live flows 542385, max cohorts 30, decisions 29, candidates offered/selected 783/399, sale months 34
+    market         min    0.317 s  median    0.349 s
+    liab           min    0.544 s  median    0.571 s
+    assets0        min    0.988 s  median    1.007 s
+    run            min    0.967 s  median    1.046 s
+    run_packages   min    0.881 s  median    0.943 s
+    report         min    0.899 s  median    0.974 s
+    total          min    3.734 s  median    4.018 s
+      assetlib.values                min   1.138 s  calls 5726
+      assetlib.value_risk            min   0.363 s  calls 493
+      portfoliolib.receipts_ccy      min   0.114 s  calls 5580
+      portfoliolib.mtm_by_netting    min   0.086 s  calls 11190
+      marketlib.make_context         min   0.063 s  calls 511
+      assetlib.reprice               min   0.061 s  calls 174
+      portfoliolib.priority_sale     min   0.048 s  calls 34
+      marketlib.fixings              min   0.047 s  calls 1
+      portfoliolib.apply             min   0.040 s  calls 360
+      assetlib.receipts              min   0.009 s  calls 30
+      assetlib.take                  min   0.007 s  calls 29
+      portfoliolib.trade_cash        min   0.006 s  calls 70
+    RSS after phase (MB): {'start': 176, 'market': 337, 'liab': 433, 'assets0': 707, 'run': 934}
+    peak RSS 935 MB, RSS after run 935 MB (before run 175), identities: cash 1.5e-11 value 2.9e-10 on balance 1.268e+06; shortfall months 0
+ 02:15:19 up 0 min,  0 user,  load average: 0.49, 0.13, 0.04
+raw output: /root/alm_build/x-int/rerun_20261202_021442
