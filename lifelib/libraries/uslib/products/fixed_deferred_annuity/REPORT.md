@@ -179,6 +179,250 @@ diagnostic needed about 15 lines); (2) the compiler treats an `IntEnum` reached 
 module form costs 7x. Until both exist, the choice is between E2 (pickled classes, fast, not self-contained) and the
 integer-constant form (self-contained, fast, no closed set, and a new spelling for table keys).
 
+## SECH: his SEC model with its low-level syntax raised (owner's re-framing, 2 December)
+
+The proposal: take the maintainer's released `MYGA_US_SEC` (`c` = lifelib-products `d9788b0`) as it is and raise only
+its low-level syntax, keeping his integer constants and every cell that passes or compares them, his numbering of
+identifiers (Data `scenario_number`, `wd_schedule_number`, `mort_schedule`; Projection's per-policy number cells), his
+float-key inlines, his operand bindings, his actuarial logic and every refusal about the inputs or the contract.
+Folder `MYGA_US_SECH` (generated from `c` by a script that applies the edits below and asserts every other cell
+byte-identical to `c`; edited cells keep `c`'s docstring). Spec: his `spec_sec.py`, unchanged. Sample: `sample_sech.py`
+(his `sample_sec.py`, the model's name, without its second instance — see below).
+
+Constructs raised, and every spelling:
+
+| construct | in `c` | in SECH | where |
+|---|---|---|---|
+| (1) a policy attribute | a `Data` vector per attribute (`model_point_numbers` + 18 numeric, 4 integer, 15 flag, 1 boolean vector cells), read `float(data.premium()[idx])` | `c^`'s cell: `float(model_point()["premium"])`, `bool(model_point()["mva_family"] == "geometric")` ... | 37 Projection cells; 38 Data cells removed |
+| (1) the row | `model_point()` = `data.model_point_table().iloc[idx]` | `data.model_point_table().loc[point_id()]` (`c^`'s form; the key his `point_id()` cell) | 1 line |
+| (2) a table read keyed by his number | padded arrays, extents, last months and range checks in `Data` (16 cells: `scenario_count`, `scenario_first_mths`, `scenario_last_mth`, `mva_ref_yield_array`, `market_rate_array`, `wd_schedule_count`, `wd_last_mth`, `wd_amount_array`, `surr_charge_last_years`, `surr_charge_array`, `surr_charge_age_cap_array`, `mort_schedule_count`, `mort_age_firsts`, `mort_age_lasts`, `mort_table_array`, `mva_factor_array`; Reference `read_last_mth`) | the read where it is used (`c^` / adjusted S forms): `scenario_table()` + `sub.index.asof(t)`; `key in table.index` / `.loc[key, "wd_amount"]`; `key not in table.index` / `.loc[key, "surr_charge_rate"]`; `.loc[min(a, hi), "surr_charge_cap"]`; `.loc[(a, mort_schedule()), "mort_rate"]`; `c^`'s `mva_factor_at(k, column)` | Projection `scenario_rate`, `wd_scheduled_pp`, `surr_charge_rate`, `surr_charge_age_cap_at`, `mort_rate_at`, `mva_duration_factor`, `proj_len` (1 line); new `scenario_table`, `mva_factor_at` |
+| (2) a table keyed by his number, built in `Data` | — | 4 new cells, each his own numbering lines + one line: `rate_scenario_by_number`, `wd_schedules_by_number`, `mort_rates_by_number` = his `number[key] = len(number) + 1` loop over the table's groups, then `return T().rename(index=number, level="...")`; `surr_charge_scales_by_number` = `surr_charge_scales().rename(index={"initial": 1, "renewal": 2}, level="schedule")` (his pairs `(1, 'initial'), (2, 'renewal')`) | Data |
+| (3) a hand loop for a reduction | none in MYGA's Projection | — | — |
+| (4) a tuple split by hand | `lo = ...` / `hi = ...`; `cr = ...` / `mr = ...` | `c^`: `lo, hi = ...`; `cr, mr = credit_rate(t), market_rate(t)` | `surr_charge_age_cap_at`, `lapse_dyn_market` |
+
+Range checks and refusals that existed only to guard an array, one by one:
+
+| in `c` | in SECH |
+|---|---|
+| `scenario_rate`: `t < data.scenario_first_mths()[s]` raises "the rate scenario sets no level of the point's scenario at t" | removed: `Data.model_point_table` refuses a point whose scenario sets no level by its first month on the books, and no cell reads an earlier month; below the first key `asof` gives `KeyError` |
+| `scenario_rate`: `m = min(t, data.scenario_last_mth())` | removed: `asof` reads the last level past the last key |
+| `wd_scheduled_pp`: `m > data.wd_last_mth()` returns 0 | `key in table.index`, else 0 |
+| `surr_charge_rate`: `y < 1 or y > data.surr_charge_last_years()[schedule]` returns 0 | `key not in table.index` returns 0 |
+| `mort_rate_at`: age outside `mort_age_firsts`/`mort_age_lasts` raises "the mortality table gives no rate at attained age a" | removed: `.loc` raises `KeyError`; `Data` checks the first month's age and `proj_len` the last |
+| `Data.model_point_numbers`: refuses a non-number in 18 columns, naming the points | removed with the vectors it builds: a non-number raises `ValueError` from `float()` at projection, as `c^` |
+| `Data` Reference `read_last_mth` (1321, the arrays' width) | removed |
+| kept, respelled because it read an extent cell: `proj_len`'s "the mortality table gives no rate at attained age 99" | `(maturity_age - 1, mort_schedule()) not in data.mort_rates_by_number().index` (equivalent under `Data`'s one-row-an-age check) |
+
+Kept as `c`: `point_id()` and its `Data` vector with its two refusals (the index is not a column, so
+`model_point()["point_id"]` does not exist; only refusal messages read it).
+
+**A. Simplification against `c`** (code lines: not blank, comment or docstring; same script as above):
+
+| | Data | Projection |
+|---|---|---|
+| `c` | 706 lines, 75 cells | 798 lines, 160 cells |
+| SECH | **471 lines (−235: +17 / −252), 25 cells** (21 identical, 4 added, 54 removed) | **793 lines (−5: +61 / −66), 162 cells** (114 identical to `c`, 46 changed, 2 added) |
+| by construct: (1) attributes | −141 lines, −38 cells | 38 lines swapped one for one (37 cells + the row) |
+| (2) arrays -> table reads | −94 lines (−111 in 16 cells and a Reference, +17 in 4 cells) | −3 lines, 7 cells changed, 2 added |
+| (3) reductions | – | – |
+| (4) tuples | – | −2 lines, 2 cells |
+| sample / spec | his sample 54 lines -> 31 (the second instance dropped); spec unchanged (his) | |
+
+**B. Performance** (same book, region, cell and method as the arms above):
+
+| text | compiler | Ir / projection | vs arm 3 | loop µs (diag.) | peak MiB | trace / build s |
+|---|---|---:|---:|---:|---:|---:|
+| `c` (arm 2) | extended `59e8036` | 2,338,308 | 1.000 | 150.8 | 122.4 | 57 / 116 |
+| `c` (arm 3) | Fast SEC `eb7fcc4` | 2,338,466 | 1 | 152.2 | 123.8 | 37 / 91 |
+| **SECH** | extended `59e8036` | **2,380,381** | **1.018** | 132.4-137.3 | 100.7 | 65 / 95 |
+
+Values: live `c` = live SECH on the 14 points (626,259 values, every cell the reports reach, bit-identical); compiled
+SECH = live on all 210 projections, warm = cold; compiled reports 70 of 70 equal to live `c`. Compiler's report: no
+per-step pandas read, no dictionary cache on the projection path (the three engine cells `c` also keeps:
+native-numeric keys); per-policy pandas operations only inside the row and table cells themselves. Runtime pandas
+calls in the measured pass: 0. Loop µs measured in one session beside arms 2 and 3 (two runs of SECH); fewer bytes
+per item (no padded arrays) is the likely reason SECH is not slower in wall time, not shown here. Collect route: the
+SEC export declares no collect (`MYGA_US_SEC` has none; the gate's SEC total is direct only), so none.
+
+**C. Ladder** (each step generated by the same script; the sample without the second instance throughout; `c` with
+that sample measures 2,339,391, +0.05% on his own sample):
+
+| step | Ir / projection | step's effect | Data lines | Projection lines |
+|---|---:|---:|---:|---:|
+| `c` | 2,339,391 | | 706 | 798 |
+| + (1) attributes (row by `.loc[point_id()]`) | 2,319,526 | −19,865 | 565 | 798 |
+| + (2) arrays -> table reads | 2,359,868 | +40,342 | 471 | 795 |
+| + (4) tuples = **SECH** | 2,380,381 | +20,513 | 471 | 793 |
+| (diag.) + (1) with his `.iloc[idx]` row | 3,039,420 | +700,029 | 565 | 798 |
+| (diag.) + (1) `.loc[point_id()]` with his full sample | 3,013,202 | +673,811 | 565 | 798 |
+
+Where the +42 k is: step (2) — prepared-table key encoding (`code_ll`, 50 k) and `asof` (43 k) against his direct
+array index, net of his clamp and extent helpers (−51 k); step (4) — with `cr, mr = credit_rate(t), market_rate(t)`
+restored the compiler no longer memoises the power in `lapse_dyn_market` (`_mx_memo_pow` gone, libm `pow` +25 k).
+Step (1) is cheaper than his vectors once the row reads lower. The two diagnostic rows are why the row spelling and
+the sample matter: the compiler has no rule for `.iloc[idx]` row cells, and his sample's second instance (numeric
+labels in a second traced table) stops the row reads lowering ("column ... is not in every traced frame"); either
+leaves 46 per-policy reads in pandas (+0.7 M).
+
+**D. Three cells, `c` against SECH**
+
+**(1) a policy attribute: premium — c, 32 code lines (`model_point_numbers` builds 18 such columns; 9 + one each would be its share)**
+
+```python
+# Projection.premium_pp
+def premium_pp():
+    return float(data.premium()[idx])
+# Data.premium
+def premium():
+    values = model_point_numbers()["premium"]
+    return values.to_numpy(dtype="float64")
+# Data.model_point_numbers
+def model_point_numbers():
+    name = model_point_file
+    table = model_point_table()
+    columns = ("premium", "declared_rate_initial", "gmir", "mgsv_rate",
+               "mgsv_annual_charge", "free_wd_rate", "mva_ref_yield_at_issue",
+               "premium_tax_rate", "av_pp_init", "mgsv_pp_init",
+               "prem_accum_gmir_pp_init", "interest_credited_pp_init",
+               "interest_credited_pp_prev_anniv_init", "free_wd_allow_init",
+               "free_wd_remain_init", "tax_basis_pp_init", "credit_rate_init",
+               "mva_ref_yield_locked_init")
+    numbers = {}
+    for column in columns:
+        if column not in table.columns:
+            raise ValueError(f"{name} has no {column} column")
+        values = table[column].tolist()
+        read = np.zeros(len(values))
+        bad = []
+        for i in range(len(values)):
+            try:
+                read[i] = float(values[i])
+            except (TypeError, ValueError):
+                bad.append(table.index[i])
+        if bad:
+            raise ValueError(f"{name}: {column} must be a number; it is not at "
+                             f"point_id {bad}")
+        numbers[column] = read
+    return pd.DataFrame(numbers, index=table.index)
+```
+
+**(1) a policy attribute: premium — SECH, 2 code lines**
+
+```python
+# Projection.premium_pp
+def premium_pp():
+    return float(model_point()["premium"])
+```
+
+**(2) a table read keyed by his number: wd_scheduled_pp — c, 25 code lines** (the per-policy number cell `wd_schedule_number()` / `mort_schedule()` is the same in both)
+
+```python
+# Projection.wd_scheduled_pp
+def wd_scheduled_pp(t):
+    if not is_active(t):
+        return 0.0
+    m = duration_mth(t)
+    if m > data.wd_last_mth():
+        return 0.0
+    return float(data.wd_amount_array()[wd_schedule_number(), m])
+# Data.wd_schedule_count
+def wd_schedule_count():
+    return int(wd_schedules().index.get_level_values("wd_schedule_id").nunique())
+# Data.wd_last_mth
+def wd_last_mth():
+    months = wd_schedules().index.get_level_values("t")
+    return min(max(int(months.max()), 0), read_last_mth)
+# Data.wd_amount_array
+def wd_amount_array():
+    last = wd_last_mth()
+    out = np.zeros((wd_schedule_count() + 1, last + 1))
+    out[0, :] = np.nan
+    s = 0
+    for _, rows in wd_schedules().groupby(level="wd_schedule_id"):
+        s += 1
+        months = rows.index.get_level_values("t").tolist()
+        amounts = rows["wd_amount"].tolist()
+        for j in range(len(months)):
+            if 0 <= months[j] <= last:
+                out[s, months[j]] = amounts[j]
+    return out
+```
+
+**(2) a table read keyed by his number: wd_scheduled_pp — SECH, 11 code lines**
+
+```python
+# Projection.wd_scheduled_pp
+def wd_scheduled_pp(t):
+    if not is_active(t):
+        return 0.0
+    table = data.wd_schedules_by_number()
+    key = (wd_schedule_number(), duration_mth(t))
+    return float(table.loc[key, "wd_amount"]) if key in table.index else 0.0
+# Data.wd_schedules_by_number
+def wd_schedules_by_number():
+    number = {}
+    for key, _ in wd_schedules().groupby(level="wd_schedule_id"):
+        number[key] = len(number) + 1
+    return wd_schedules().rename(index=number, level="wd_schedule_id")
+```
+
+**(2) a table read keyed by age: mort_rate_at — c, 32 code lines**
+
+```python
+# Projection.mort_rate_at
+def mort_rate_at(a):
+    s = mort_schedule()
+    if a < data.mort_age_firsts()[s] or a > data.mort_age_lasts()[s]:
+        raise ValueError(f"point_id {point_id()}: the mortality table gives no rate at "
+                         f"attained age {a}")
+    return float(data.mort_table_array()[s, a])
+# Data.mort_schedule_count
+def mort_schedule_count():
+    return int(mort_rates().index.get_level_values("sex").nunique())
+# Data.mort_age_firsts
+def mort_age_firsts():
+    out = np.zeros(mort_schedule_count() + 1, dtype="int64")
+    s = 0
+    for _, rows in mort_rates().groupby(level="sex"):
+        s += 1
+        out[s] = int(rows.index.get_level_values("age").min())
+    return out
+# Data.mort_age_lasts
+def mort_age_lasts():
+    out = np.zeros(mort_schedule_count() + 1, dtype="int64")
+    s = 0
+    for _, rows in mort_rates().groupby(level="sex"):
+        s += 1
+        out[s] = int(rows.index.get_level_values("age").max())
+    return out
+# Data.mort_table_array
+def mort_table_array():
+    rates = mort_rates()
+    last = int(rates.index.get_level_values("age").max())
+    out = np.full((mort_schedule_count() + 1, last + 1), np.nan)
+    s = 0
+    for _, rows in rates.groupby(level="sex"):
+        s += 1
+        ages = rows.index.get_level_values("age").to_numpy(dtype="int64")
+        out[s, ages] = rows["mort_rate"].to_numpy(dtype="float64")
+    return out
+```
+
+**(2) a table read keyed by age: mort_rate_at — SECH, 7 code lines**
+
+```python
+# Projection.mort_rate_at
+def mort_rate_at(a):
+    return float(data.mort_rates_by_number().loc[(a, mort_schedule()), "mort_rate"])
+# Data.mort_rates_by_number
+def mort_rates_by_number():
+    number = {}
+    for key, _ in mort_rates().groupby(level="sex"):
+        number[key] = len(number) + 1
+    return mort_rates().rename(index=number, level="sex")
+```
+
+
 ## What is in this branch
 
 Branch `r5/myga-sec-readable` of the lifelib fork, from `04d69db`. New files only, beside `MYGA_US_S` and
