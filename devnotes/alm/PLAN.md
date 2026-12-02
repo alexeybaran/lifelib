@@ -520,3 +520,9 @@ asset value; parameter) is added. Final definition sent to CORE-1:
 buffer(v) = 2% × assets(v) + max(0, −min over {unstressed, named stresses} of
 [Σ 12 months of expected receipts less liability payments + stressed derivative value at
 month 12 − derivative value today]).
+
+Owner's final simplification of the buffer, 2026-12-02 (replaces the definitions above):
+buffer(v) = 2% × assets(v) + max(0, −[12 months of expected **asset** receipts less
+**liability** payments + the change in derivative value under an **instantaneous stress at
+the reporting date**, worst named stress]). Derivative cash flows are not used; no forward
+derivative valuation. Sent to CORE-1.
