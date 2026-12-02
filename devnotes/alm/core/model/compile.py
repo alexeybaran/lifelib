@@ -37,16 +37,18 @@ from core_model import mx_model as m
 T = {T}
 s = 0
 P, L = m.Path[s], m.Liabilities[s]
-closes = [t for t in range(-1, T - 1) if (t + 1) % 12 == 0]
+M = {sample_months}           # months traced (types are what the trace is for; sizes come from the spec)
+closes = [t for t in range(-1, min(T, M) - 1) if (t + 1) % 12 == 0]
 for v in closes:
     L.value(v, -1)
     L.sensitivities(v)
 L.expected_flows(-1)
 for r in {runs}:
     R = P.Run[r]
-    for t in range(R.v0() - 1, R.last() + 1):
+    last = min(R.last(), R.v0() + M - 1)
+    for t in range(R.v0() - 1, last + 1):
         R.cash(t); R.coll(t); R.qty(t); R.value(t)
-    for t in range(R.v0(), R.last() + 1):
+    for t in range(R.v0(), last + 1):
         R.month_row(t)
 '''
 
@@ -77,14 +79,15 @@ def spec(T, n_shocks):
     }}
 
 
-def compile_model(folder, T, runs=(0, 1), python=None, **kw):
+def compile_model(folder, T, runs=(0, 1), python=None, sample_months=None, **kw):
     folder = Path(folder).resolve()
     t0 = time.perf_counter()
     ex = export.export(folder, T, **kw)
     root = str(HERE.parent)
     n_shocks = build.N_RISK + 2
     (folder / 'spec.py').write_text(repr(spec(T, n_shocks)) + '\n')
-    (folder / 'sample.py').write_text(SAMPLE.format(root=root, T=T, runs=tuple(runs)))
+    (folder / 'sample.py').write_text(SAMPLE.format(root=root, T=T, runs=tuple(runs),
+                                                    sample_months=sample_months or T))
     t1 = time.perf_counter()
     with open(folder / 'compile.log', 'w') as stream:
         done = subprocess.run([python or sys.executable, '-c', _ENTRY.format(root=root), export.PKG,

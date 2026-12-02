@@ -42,5 +42,7 @@ def kw():
 if __name__ == '__main__':
     folder = sys.argv[1]
     if len(sys.argv) > 2 and sys.argv[2] == 'compile':
-        sys.exit(cmp.compile_model(folder, T, runs=(0,), **kw()))
+        # trace 72 months (decisions at 11..71, funding sales, merges): the full 600-month trace
+        # held ~6 GB and was killed for memory while gcc ran
+        sys.exit(cmp.compile_model(folder, T, runs=(0, 1, 3), sample_months=72, **kw()))
     print('export s', export.export(folder, T, **kw()))

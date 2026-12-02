@@ -72,10 +72,18 @@ SPECS = {
 STRESS_UP_ID = 9002
 
 
+SBA_FIRST = 2000
+
+
 def views_():
-    """A second stressed path (rates up, EUR down) registered as a view: id 9002."""
+    """A second stressed path (rates up, EUR down) registered as a view: id 9002; the nine
+    Bermuda SBA paths from node 0 of path 0 (framework data on the core's shifted-set
+    mechanism): ids 2000..2008."""
     import functools
-    return {STRESS_UP_ID: functools.partial(_stressed_up)}
+    from frameworks import bermuda_sba
+    v = {STRESS_UP_ID: functools.partial(_stressed_up)}
+    bermuda_sba.register(v, SBA_FIRST, 0, 0, T)
+    return v
 
 
 def _stressed_up(sc):

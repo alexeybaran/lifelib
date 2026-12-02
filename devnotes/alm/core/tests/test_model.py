@@ -310,3 +310,15 @@ def test_flow_candidates_bought(m):
     assert any(R.receipts_detail(u)[0][0] != 0 for u in range(t + 1, T))
     out = replay.replay(replay.trade_log(R))
     assert out['cash_rel'] < 1e-12 and out['units_abs'] < 1e-9
+
+
+def test_projection_on_prescribed_paths(m):
+    """Framework calls 1 + 2: the nine SBA paths registered by the framework layer (data on
+    the core's generic shifted-set mechanism) are ordinary path ids; the same run projects on
+    them.  Rates up (path c_up) lowers the liability value against the base path."""
+    base, up = F.SBA_FIRST, F.SBA_FIRST + 2
+    assert m.Liabilities[up].value(11, -1) < m.Liabilities[base].value(11, -1)
+    rs = rows(m, 0, up)
+    bal = _bal(rs)
+    assert max(max(abs(v) for v in x['id_cash']) for x in rs) < 1e-9 * bal
+    assert not np.array_equal(m.Path[up].Run[0].cash(T - 1), m.Path[base].Run[0].cash(T - 1))
