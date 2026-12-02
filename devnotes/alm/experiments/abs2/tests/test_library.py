@@ -146,3 +146,39 @@ def test_loan_rows_against_the_oracle(case):
             e = _oracle_loan(loans[i], i, v, O.state_of(ostates[i], v), views[k, 0], views[k, 1],
                              beh, k)
             assert rel(b[m], e) < 3e-13
+
+
+@pytest.mark.parametrize('rounded', [True, False])
+def test_shared_prepayment_keys_bit_for_bit(rounded):
+    """Prepayment rates filled once per exact key and read by the generic engine give the
+    per-loan fused result bit for bit: path with saved states, a date's six views from them,
+    and purchases with start months and cohorts (unrounded coupons: fewer shared keys)."""
+    pool = PL.make_pool(400, seed=8, rounded=rounded)
+    lnp = M.curves(2)
+    mr, idx, _ = M.view(lnp, -1)
+    mr1, idx1 = mr[None, :].copy(), idx[None, :].copy()
+    st = api.fresh_state(pool, P.LAG)
+    a = api.project_fused(pool, 0, st, mr1, idx1, CP, CD, CS, P.LAG, save_v=P.VDATES, chunk=64,
+                          share=False)
+    b = api.project_fused(pool, 0, st, mr1, idx1, CP, CD, CS, P.LAG, save_v=P.VDATES, chunk=64,
+                          share=True, threads=3)
+    for x, y in zip(a, b):
+        assert np.array_equal(x, y)
+    views = M.date_views(lnp, 60)
+    mrv, idxv = np.ascontiguousarray(views[:, 0]), np.ascontiguousarray(views[:, 1])
+    q = P.VDATES.index(60)
+    live = np.nonzero(a[1][:, q, 0] > 0)[0]
+    sub, stv = api.take(pool, live), api.state_at(a[1], a[2], q, live)
+    g, rep = api.prepay_keys(sub, np.full(len(live), 60), stv, CP[1])
+    assert len(rep) < len(live) / 4 if rounded else len(rep) > len(live) / 2
+    x = api.project_fused(sub, 60, stv, mrv, idxv, CP, CD, CS, P.LAG, share=False)[0]
+    y = api.project_fused(sub, 60, stv, mrv, idxv, CP, CD, CS, P.LAG, share=True)[0]
+    assert np.array_equal(x, y)
+    starts = np.random.default_rng(3).integers(1, 25, len(pool['bal0']))
+    kw = dict(save_v=P.VDATES, start=starts, coh=starts - 1, ncoh=24, chunk=50)
+    tpl = dict(pool, age0=np.zeros_like(pool['age0']))
+    st0 = api.fresh_state(tpl, P.LAG)
+    c = api.project_fused(tpl, 0, st0, mr1, idx1, CP, CD, CS, P.LAG, share=False, **kw)
+    d = api.project_fused(tpl, 0, st0, mr1, idx1, CP, CD, CS, P.LAG, share=True, **kw)
+    for x, y in zip(c, d):
+        assert np.array_equal(x, y)

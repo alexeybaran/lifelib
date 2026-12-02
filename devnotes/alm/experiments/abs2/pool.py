@@ -15,7 +15,7 @@ FIELDS = ('bal0', 'kind', 'cpn0', 'margin', 'rfreq', 'floor', 'cap', 'term', 'ag
           'fico', 'ltv', 'sfee')
 
 
-def make_pool(n, seed=7, banded=False):
+def make_pool(n, seed=7, banded=False, rounded=True):
     rng = np.random.default_rng(seed)
     kind = (rng.random(n) < 0.30).astype(np.int64)          # 30% floating
     term = np.where(kind == 1, 360, rng.choice([360, 240, 180], n, p=[0.7, 0.1, 0.2]))
@@ -23,6 +23,8 @@ def make_pool(n, seed=7, banded=False):
     io = np.where(kind == 1, rng.choice([0, 60], n), rng.choice([0, 120], n, p=[0.85, 0.15]))
     eighth = 0.00125
     cpn_fix = np.round(np.clip(0.055 + 0.008 * rng.standard_normal(n), 0.03, 0.085) / eighth) * eighth
+    if not rounded:                                          # coupons off the 1/8 grid
+        cpn_fix = cpn_fix + rng.uniform(-eighth / 2, eighth / 2, n)
     margin = np.where(kind == 1, rng.choice([0.0225, 0.0250, 0.0275, 0.0300], n), 0.0)
     rfreq = np.where(kind == 1, rng.choice([6, 12], n), 1)
     idx0 = M.observed(M.curves(0))[1][0]

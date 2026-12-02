@@ -12,6 +12,10 @@ has length 1 when the rates do not depend on the view (they are then shared by a
 Tables are row-major by loan (or group) so that a block of loans is a contiguous slice.
 Loss severity ``sev[i]`` and the recovery lag ``lag`` are inputs as well.
 
+A fixed loan's scheduled share may be read from ftab[fg[i], n_rem] (frac_table: the same
+sched_frac by coupon and remaining term, filled once for the loans that share a coupon; fg empty
+or fg[i] < 0: computed per loan).
+
 ``amortise`` runs loans -> views -> months: loan i from its state at its start close v0s[i]
 (balance, note rate, defaults of the last ``lag`` months) to month nw-1 under each of the
 nv market views (idx[k] is the index that floating loans reset to), adds the flows into
@@ -120,12 +124,14 @@ def amortise(kind: cython.longlong[::1], cpn0: cython.double[::1], margin: cytho
              mdr: cython.double[:, :, ::1], gd: cython.longlong[::1], offd: cython.longlong[::1],
              sev: cython.double[::1], lag: cython.int, idx: cython.double[:, ::1],
              rows: cython.double[:, :, :, ::1], save_v: cython.longlong[::1],
-             est: cython.double[:, :, ::1]) -> cython.void:
+             est: cython.double[:, :, ::1], ftab: cython.double[:, ::1],
+             fg: cython.longlong[::1]) -> cython.void:
     n: cython.Py_ssize_t = kind.shape[0]
     nv: cython.Py_ssize_t = idx.shape[0]
     nw: cython.Py_ssize_t = idx.shape[1]
     ns: cython.Py_ssize_t = save_v.shape[0]
     nsv: cython.Py_ssize_t = smm.shape[1]
+    nfg: cython.Py_ssize_t = fg.shape[0]
     ndv: cython.Py_ssize_t = mdr.shape[1]
     i: cython.Py_ssize_t
     k: cython.Py_ssize_t
@@ -175,6 +181,15 @@ def amortise(kind: cython.longlong[::1], cpn0: cython.double[::1], margin: cytho
                 if wend > nw - 1:
                     wend = nw - 1
                 w = v0 + 1
+                if nfg > 0 and fg[i] >= 0:    # shared by coupon: ftab[fg[i], n] (frac_table)
+                    while w <= wend:
+                        if age0[i] + w <= io[i]:
+                            fbuf[w] = 0.0
+                        elif term[i] - (age0[i] + w - 1) == 1:
+                            fbuf[w] = 1.0
+                        else:
+                            fbuf[w] = ftab[fg[i], term[i] - (age0[i] + w - 1)]
+                        w += 1
                 while w <= wend:
                     fbuf[w] = sched_frac(cpn0[i], term[i] - (age0[i] + w - 1), age0[i] + w, io[i])
                     w += 1
@@ -279,3 +294,17 @@ def rate_path(kind: cython.longlong[::1], cpn0: cython.double[::1], margin: cyth
                                  age0[i] + w - 1, idx[w - 1], rate)
                 out[i, w] = rate
                 w += 1
+
+
+@cython.ccall
+@cython.boundscheck(False)
+@cython.wraparound(False)
+def frac_table(rates: cython.double[::1], out: cython.double[:, ::1]) -> cython.void:
+    """out[c, n] = sched_frac(rates[c], n, ...) of an amortising month, n = 2 .. out.shape[1]-1
+    (the interest-only and last-payment cases are decided by the caller)."""
+    c: cython.Py_ssize_t
+    n: cython.longlong
+    with cython.nogil:
+        for c in range(rates.shape[0]):
+            for n in range(2, out.shape[1]):
+                out[c, n] = sched_frac(rates[c], n, 1, 0)

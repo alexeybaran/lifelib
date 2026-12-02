@@ -221,3 +221,40 @@ def fill_severity(ltv: cython.double[::1], cs: cython.double[::1],
     with cython.nogil:
         for i in range(n):
             out[i] = std_sev(ltv[i], cs[0], cs[1], cs[2], cs[3], cs[4])
+
+
+@cython.ccall
+@cython.boundscheck(False)
+@cython.wraparound(False)
+@cython.cdivision(True)
+def cum_path(kind: cython.longlong[::1], cpn0: cython.double[::1], margin: cython.double[::1],
+             rfreq: cython.longlong[::1], floor_: cython.double[::1], cap: cython.double[::1],
+             term: cython.longlong[::1], age0: cython.longlong[::1], v0s: cython.longlong[::1],
+             rate0: cython.double[::1], cum0: cython.double[::1], mr: cython.double[::1],
+             idx: cython.double[::1], out: cython.double[:, ::1]) -> cython.void:
+    """The standard model's burnout state after each month, out[i, w] for w = v0s[i] .. nw-1, in
+    one view (as fill_prepay accrues it: frozen from maturity on)."""
+    n: cython.Py_ssize_t = kind.shape[0]
+    nw: cython.Py_ssize_t = idx.shape[0]
+    i: cython.Py_ssize_t
+    w: cython.longlong
+    a_prev: cython.longlong
+    rate: cython.double
+    cum: cython.double
+    inc: cython.double
+    with cython.nogil:
+        for i in range(n):
+            rate = rate0[i]
+            cum = cum0[i]
+            out[i, v0s[i]] = cum
+            w = v0s[i] + 1
+            while w < nw:
+                a_prev = age0[i] + w - 1
+                if a_prev < term[i]:
+                    rate = note_rate(kind[i], cpn0[i], margin[i], rfreq[i], floor_[i], cap[i],
+                                     a_prev, idx[w - 1], rate)
+                    inc = rate - mr[w - 1]
+                    if inc > 0.0:
+                        cum = cum + inc / 12.0
+                out[i, w] = cum
+                w += 1

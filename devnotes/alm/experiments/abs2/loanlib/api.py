@@ -121,12 +121,19 @@ def same_prefix(mr, idx):
 
 
 def project_fused(tape, v0, state, mr, idx, cp, cd, cs, lag, save_v=(), start=None, coh=None,
-                  ncoh=1, chunk=256, threads=1):
-    """(rows [nv, ncoh, 7, nw], est [n, ns, 2+lag], bst [n, ns]) with the standard formulas."""
+                  ncoh=1, chunk=256, threads=1, share='auto'):
+    """(rows [nv, ncoh, 7, nw], est [n, ns, 2+lag], bst [n, ns]) with the standard formulas.
+    share: 'auto' uses project_grouped when the loans have at most SHARE_MAX prepayment keys
+    per loan (the same result, bit for bit); True / False force it on / off."""
     T = tape_arrays(tape)
     n = len(T['bal0'])
     nv, nw = idx.shape
     v0s, cc = _starts(n, v0, start), _coh(n, coh)
+    if share is not False and n:
+        keys = prepay_keys(T, v0s, state, float(cp[1]))
+        if share is True or len(keys[1]) <= SHARE_MAX * n:
+            return project_grouped(T, v0, state, mr, idx, cp, cd, cs, lag, save_v, start, coh,
+                                   ncoh, chunk, threads, keys)
     rows_c, sv, est, bst = _outputs(n, nv, ncoh, nw, len(chunks(n, chunk)), save_v, lag)
     mr, idx = _c(mr), _c(idx)
     cp, cd, cs = _c(cp), _c(cd), _c(cs)
@@ -139,6 +146,120 @@ def project_fused(tape, v0, state, mr, idx, cp, cd, cs, lag, save_v=(), start=No
                           state['cum'][r0:r1], state['pend'][r0:r1], mr, idx, cp, cd, cs, lag,
                           rows_c[ci], sv, est[r0:r1], bst[r0:r1], same)
     _for_chunks(n, chunk, threads, run)
+    return _reduce(rows_c), est, bst
+
+
+# ------------------------------------------------------------------ shared by exact key
+# The standard prepayment rate of a loan in month w under view k is a function of its note-rate
+# path (fixed: the coupon; floating: margin, reset frequency and phase, floor, cap, the rate at
+# the start), its start month and burnout state, the view, and its age only while it is not
+# yet seasoned (age < ramp). Loans with equal values of all these (compared bit for bit) get
+# the same SMM from the same operands; the table is filled once per key (one representative,
+# the member with the longest remaining term) and the engine reads row g[i] (its gp argument).
+
+SHARE_MAX = 0.5     # project_fused shares when there are at most this many keys per loan
+
+
+_NOF, _NOG = np.zeros((0, 0)), np.zeros(0, np.int64)     # no shared frac table
+_MULT = np.random.default_rng(20261202).integers(1, 2**63, 16, dtype=np.uint64) | np.uint64(1)
+
+
+def _exact_groups(B):
+    """Group index of each row of B [n, m] (bit patterns): rows are equal iff their groups are.
+    A hash of each row sorts fast; the groups are then checked row by row against their first
+    member, and a full row sort is used on a collision."""
+    with np.errstate(over='ignore'):
+        h = (B * _MULT[:B.shape[1]]).sum(axis=1)
+        h ^= h >> np.uint64(29)
+    _, first, g = np.unique(h, return_index=True, return_inverse=True)
+    g = _c(np.asarray(g).reshape(-1), np.int64)
+    if not (B == B[first[g]]).all():
+        V = np.ascontiguousarray(B).view(np.dtype((np.void, 8 * B.shape[1]))).ravel()
+        g = _c(np.unique(V, return_inverse=True)[1].reshape(-1), np.int64)
+    return g
+
+
+def prepay_keys(tape, v0s, state, ramp):
+    """(g [n] key index of each loan, rep [ng] one member per key, the longest remaining term)."""
+    T = tape_arrays(tape)
+    n = len(T['bal0'])
+    if n == 0:
+        return np.zeros(0, np.int64), np.zeros(0, np.int64)
+    flt = T['kind'] == 1
+    seasoned = T['age0'] + v0s + 1 >= ramp
+    K = np.stack([T['kind'].astype(float), np.where(flt, 0.0, T['cpn0']),
+                  np.where(flt, T['margin'], 0.0), np.where(flt, T['rfreq'], 0).astype(float),
+                  np.where(flt, T['age0'] % np.maximum(T['rfreq'], 1), 0).astype(float),
+                  np.where(flt, T['floor'], 0.0), np.where(flt, T['cap'], 0.0),
+                  np.where(flt, np.asarray(state['rate'], float), 0.0), v0s.astype(float),
+                  np.asarray(state['cum'], float),
+                  np.where(seasoned, -1, T['age0']).astype(float)], axis=1)
+    g = _exact_groups(np.ascontiguousarray(K).view(np.uint64))
+    order = np.lexsort((-(T['term'] - T['age0']), g))
+    first = np.r_[True, g[order][1:] != g[order][:-1]]
+    return g, _c(order[first], np.int64)
+
+
+def frac_shared(T):
+    """A fixed loan's scheduled share by distinct coupon and remaining term (engine.frac_table):
+    (ftab [ncoupons, max term + 1], fg [n] row of each loan, -1 for floating loans)."""
+    fixed = T['kind'] == 0
+    cpn, inv = np.unique(T['cpn0'][fixed], return_inverse=True)
+    fg = np.full(len(T['kind']), -1, dtype=np.int64)
+    fg[fixed] = np.asarray(inv).reshape(-1)
+    ftab = np.zeros((len(cpn), int(T['term'].max(initial=1)) + 1))
+    engine.frac_table(_c(cpn), ftab)
+    return ftab, fg
+
+
+def project_grouped(tape, v0, state, mr, idx, cp, cd, cs, lag, save_v=(), start=None, coh=None,
+                    ncoh=1, chunk=256, threads=1, keys=None):
+    """As project_fused, with the prepayment rates filled once per exact key (one shared
+    read-only table [ng, nv, nw], built before the chunks) and the generic engine reading row
+    g[i]; default rates per loan and chunk (view-independent). Bit for bit project_fused."""
+    T = tape_arrays(tape)
+    n = len(T['bal0'])
+    nv, nw = idx.shape
+    v0s, cc = _starts(n, v0, start), _coh(n, coh)
+    mr, idx, cp, cd, cs = _c(mr), _c(idx), _c(cp), _c(cd), _c(cs)
+    g, rep = prepay_keys(T, v0s, state, cp[1]) if keys is None else keys
+    R = {k: _c(T[k][rep], T[k].dtype) for k in TERMS[:8]}
+    rate_r, cum_r = _c(np.asarray(state['rate'])[rep]), _c(np.asarray(state['cum'])[rep])
+    mrp, idxp = mr, idx
+    smm = np.zeros((len(rep), nv, nw))
+    v0r = v0s[rep]
+
+    def fill(_, r0, r1):
+        behaviour.fill_prepay(*(R[k][r0:r1] for k in TERMS[:8]), v0r[r0:r1], rate_r[r0:r1],
+                              cum_r[r0:r1], mrp, idxp, cp, lag, smm[r0:r1], np.zeros(0, np.int64),
+                              np.zeros((r1 - r0, 0)))
+    _for_chunks(len(rep), max(1, -(-len(rep) // threads)), threads, fill)
+    ftab, fg = frac_shared(T)
+    rows_c, sv, est, bst = _outputs(n, nv, ncoh, nw, len(chunks(n, chunk)), save_v, lag)
+
+    def run(ci, r0, r1):
+        m = r1 - r0
+        mdr = np.zeros((m, 1, nw))
+        behaviour.fill_default(T['fico'][r0:r1], T['ltv'][r0:r1], T['io'][r0:r1],
+                               T['term'][r0:r1], T['age0'][r0:r1], v0s[r0:r1], cd, mdr[:, 0])
+        sev = np.zeros(m)
+        behaviour.fill_severity(T['ltv'][r0:r1], cs, sev)
+        loc, zero = np.arange(m, dtype=np.int64), np.zeros(m, dtype=np.int64)
+        engine.amortise(*(_t(T, k, r0, r1) for k in TERMS), v0s[r0:r1], cc[r0:r1],
+                        _c(state['bal'][r0:r1]), _c(state['rate'][r0:r1]),
+                        _c(state['pend'][r0:r1]), smm, g[r0:r1], zero, mdr, loc, zero, sev, lag,
+                        idx, rows_c[ci], sv, est[r0:r1], ftab, fg[r0:r1])
+    _for_chunks(n, chunk, threads, run)
+    if len(sv) and n:
+        gcum = np.zeros((len(rep), nw))
+        behaviour.cum_path(*(R[k] for k in TERMS[:8]), v0r, rate_r, cum_r, _c(mr[0]),
+                           _c(idx[0]), gcum)
+        mat = T['term'] - T['age0']
+        last = np.minimum(nw - 1, np.maximum(v0s, mat) + lag)
+        for q, w in enumerate(sv):
+            col = np.minimum(w, np.maximum(mat, v0s))
+            ok = (w >= v0s) & (w <= last)
+            bst[:, q] = np.where(ok, gcum[g, np.clip(col, 0, nw - 1)], 0.0)
     return _reduce(rows_c), est, bst
 
 
@@ -207,7 +328,7 @@ def project_tables(tape, v0, state, idx, smm, mdr, sev, lag, gp=None, offp=None,
         engine.amortise(*(_t(T, k, r0, r1) for k in TERMS), v0s[r0:r1], cc[r0:r1],
                         state['bal'][r0:r1], state['rate'][r0:r1], state['pend'][r0:r1],
                         sp, gpc, offp[r0:r1], sd, gdc, offd[r0:r1], sev[r0:r1], lag, idx,
-                        rows_c[ci], sv, est[r0:r1])
+                        rows_c[ci], sv, est[r0:r1], _NOF, _NOG)
     _for_chunks(n, chunk, threads, run)
     return _reduce(rows_c), est
 
@@ -244,7 +365,7 @@ def project_chunked(tape, v0, state, mr, idx, cp, cd, cs, lag, save_v=(), start=
         engine.amortise(*(_t(T, k, r0, r1) for k in TERMS), v0s[r0:r1], cc[r0:r1],
                         state['bal'][r0:r1], state['rate'][r0:r1], state['pend'][r0:r1],
                         smm, loc, zero, mdr, loc, zero, sev, lag, idx, rows_c[ci], sv,
-                        est[r0:r1])
+                        est[r0:r1], _NOF, _NOG)
     _for_chunks(n, chunk, threads, run)
     return _reduce(rows_c), est, bst
 

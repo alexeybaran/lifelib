@@ -1,7 +1,7 @@
 """One ABS-2 measurement in this (fresh) process; prints one JSON line.
 
 usage: python bench.py VARIANT N WHAT [--rt compiled] [--repeats 7] [--threads 1] [--workers 1]
-                       [--date 5] [--mem] [--revolve 0]
+                       [--date 5] [--mem] [--revolve 0] [--unrounded]
   VARIANT  fused (i) | tables (ii) | chunked (ii-c) | cells (iv: rates from Cells)
            | user_age (rates by age from Cells)
   WHAT     path   loans on the path: Path[1].rows() (pool rows, states at the 30 dates)
@@ -35,6 +35,7 @@ ap.add_argument('--chunk', type=int, default=256)
 ap.add_argument('--date', type=int, default=5)
 ap.add_argument('--mem', action='store_true')
 ap.add_argument('--revolve', type=int, default=0)
+ap.add_argument('--unrounded', action='store_true', help='fixed coupons off the 1/8 grid')
 args = ap.parse_args()
 
 import numpy as np          # noqa: E402
@@ -44,7 +45,7 @@ from parity import VARIANTS  # noqa: E402
 
 env = runtime.env
 R = runtime.Runtime(args.rt)
-pool = PL.make_pool(args.n)
+pool = PL.make_pool(args.n, rounded=not args.unrounded)
 tpl = sched = None
 if args.revolve:
     tpl = PL.revolving_template(50)
@@ -100,7 +101,8 @@ work = {'path': loan_months(0), 'pathwf': loan_months(0), 'date': 6 * loan_month
         'dates': loan_months(0) + 6 * sum(loan_months(x) for x in P.VDATES)}[args.what]
 rec = {'variant': args.variant, 'rt': args.rt, 'tag': env.TAG, 'n': args.n, 'what': args.what,
        'v': v if args.what == 'date' else None, 'threads': args.threads, 'workers': args.workers,
-       'chunk': args.chunk, 'revolve': args.revolve, 'loan_months': work,
+       'chunk': args.chunk, 'revolve': args.revolve, 'unrounded': args.unrounded,
+       'loan_months': work,
        'load_start': env.load()[0]}
 gc.collect()
 if args.mem:
