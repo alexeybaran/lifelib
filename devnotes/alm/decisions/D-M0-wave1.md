@@ -199,3 +199,24 @@ instrument), which supports generating flows outside live modelx.
 | Liquidity buffer for margin calls | **Net across netting sets** (owner's decision, 2026-12-02): margin received under one agreement is assumed available to pay margin under another. Kept as a parameter so gross can be tested. |
 
 Owner's requirement, 2026-12-02: it must eventually be possible to track different CSAs and non-cash margining. The reserved structure is in `ARCHITECTURE.md` §4.6.
+
+### P-FIX — platform defect fixes (reviewed and merged 2026-12-02)
+
+Nine commits (5 modelx, 4 modelx-cython), each fix with a regression test, merged into the
+`claude/lifelib-asset-alm-library-s3l80l` branches of both repositories; notes and patch files
+in `../experiments/p-fix/`. Orchestrator's checks: modelx-cython suite 509 passed, 1 skipped
+(lifelib sample tests left out: packages missing); modelx export and collect tests 253 passed,
+2 skipped; the DV01 example rebuilt on the fixed branches gives identical totals
+(129,960.616141) in 7.86 s for 1,050 policies on one worker, against 7.65 s before — no
+regression from the memoryview fix.
+
+Fixed: defects 1, 2, 3, 4, 5, 10 of the table above, and `copy()` of a collect declaration
+(half of 9). Documented, not changed: 6 (an export never clears values when a Reference is
+reassigned; a model-wide clear is proposed). Open: inheritance of the collect declaration;
+`write_model` on a formula without source.
+
+**Correction to D3:** "the compiled Cell layer of the inner trial is slower than the exported
+one" was a benchmark-order artefact (the exported run reused memory pages freed by the
+compiled run in the same process). In separate processes: compiled ~31 µs per month, exported
+34-38. The remaining cost is the new array retained each month; a bounded cache window for a
+Cell read only at `u-1` would remove it.

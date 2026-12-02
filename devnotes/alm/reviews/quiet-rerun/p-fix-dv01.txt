@@ -1,1 +1,7 @@
 building the compiled model in /home/user/alm_build/p-fix/dv01; this takes several minutes ...
+built in 628 s
+compiled, 1 worker, 1050 policies: DV01 total 129,960.616141  CS01 total 157,856.970872  7.86 s
+
+real	10m36.715s
+user	10m24.698s
+sys	0m6.154s
