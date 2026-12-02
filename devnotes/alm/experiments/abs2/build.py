@@ -34,35 +34,29 @@ import sys
 sys.setrecursionlimit(20_000)
 from model import mx_model as base
 import numpy as np
-CONFIGS = [dict(), dict(method=1), dict(method=2), dict(method=3), dict(reference=1),
-           dict(prepay_model=2, default_model=2), dict(prepay_model=1, default_model=1),
-           dict(prepay_model=1, default_model=0, method=3)]
+CONFIGS = [dict(), dict(method=1), dict(method=2), dict(prepay_model=2, default_model=2),
+           dict(prepay_model=1, default_model=1), dict(prepay_model=1, default_model=0, method=2)]
 for kw in CONFIGS:
     m = type(base)()
     for k, v in kw.items():
         setattr(m.Behaviour, k, v)
     p = m.Path[1]
-    if not kw or kw.get('reference'):
+    if not kw or kw.get('prepay_model') == 2:
         fb = m.Book.book(1)
     p.rows(); p.receipt(0, 5); [p.mr_w(w) for w in (0, 5)]; p.ix_w(3)
-    if kw.get('reference') or kw.get('prepay_model') == 2:
-        l = p.Loan[2, 0]
+    if kw.get('prepay_model') == 2:
+        r = p.Rates[2]
         for u in range(1, 40):
-            l.o_ni(u, 0); l.o_sp(u, 0); l.o_up(u, 0); l.o_rc(u, 0); l.o_ls(u, 0); l.o_bl(u, 0); l.o_df(u, 0)
-        l.o_st(13); l.smm_row(0); l.mdr_row(); l.cum_at(); l.sev(); l.hazard(); l.last()
-        d = p.Date[2]
-        l = d.Loan[3, 0]
+            r.smm(u, 0); r.mdr(u); r.cum(u, 0); r.rate(u, 0)
+        r.smm_row(0); r.mdr_row(); r.cum_at(); r.hazard(); r.last()
+        r = p.Date[2].Rates[3]
         for u in range(25, 60):
-            l.o_ni(u, 1); l.o_rc(u, 2); l.dlag(u, 0); l.smm(u, 3)
-        l.smm_row(1); l.mdr_row()
-        b = p.Buy[2].Loan[base.Data.bought(2)[0], 0]
-        for u in range(3, 40):
-            b.o_ni(u, 0); b.o_bl(u, 0); b.o_rc(u, 0); b.o_st(13 if u < 5 else 14)
-        b.smm_row(0); b.cum_at()
-        b = d.Buy[3].Loan[base.Data.bought(3)[0], 0]
-        for u in range(25, 60):
-            b.o_ni(u, 1); b.o_bl(u, 0); b.o_rc(u, 2)
-        b.smm_row(0); b.mdr_row()
+            r.smm(u, 3); r.cum(u, 1)
+        r.smm_row(1); r.mdr_row()
+        r = p.Buy[2].Rates[base.Data.bought(2)[0]]
+        r.smm_row(0); r.mdr_row(); r.cum_at()
+        r = p.Date[2].Buy[3].Rates[base.Data.bought(3)[0]]
+        r.smm_row(0); r.mdr_row()
     d = p.Date[1]
     d.vk(); d.mkt(0, 0, 3); d.purchase(2, 5); d.rows(1); d.unit(1, 2)
     w = d.View[1]

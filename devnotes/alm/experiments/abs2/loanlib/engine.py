@@ -5,11 +5,11 @@ default rate (MDR) of every loan and month are INPUTS, read from rate tables
 
     smm[gp[i], ks, w + offp[i]]      mdr[gd[i], kd, w + offd[i]]
 
-where ``gp``/``gd`` map a loan to a table row (its own row, a behavioural bucket, or one row
+where ``gp``/``gd`` map a loan to a table row (its own row, a group of loans, or one row
 shared by all loans) and ``offp``/``offd`` shift the column (0: the table is by calendar month
 w; age0[i]: by the loan's age at the end of month w). The second axis is the market view k, or
 has length 1 when the rates do not depend on the view (they are then shared by all views).
-Tables are row-major by loan (or bucket) so that a block of loans is a contiguous slice.
+Tables are row-major by loan (or group) so that a block of loans is a contiguous slice.
 Loss severity ``sev[i]`` and the recovery lag ``lag`` are inputs as well.
 
 ``amortise`` runs loans -> views -> months: loan i from its state at its start close v0s[i]

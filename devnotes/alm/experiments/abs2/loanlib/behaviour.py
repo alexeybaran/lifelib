@@ -18,6 +18,9 @@ SMM, MDR = 1 - (1 - CPR or CDR)^(1/12).
 
 Every rate depends on the loan's terms, its age, the market view and the burnout state, never
 on its balance: that is what lets the rates be computed before (and apart from) the engine.
+The default rate does not react to the market at all (no rate input: score, LTV, age and IO
+period only), so one default table serves every view; the prepayment rate is the only
+market-dependent rate, and the two share no code but the annual-to-monthly conversion.
 The fused entry point (fused.py) calls the same functions inside the loan loop.
 """
 import cython
@@ -116,7 +119,7 @@ def fill_prepay(kind: cython.longlong[::1], cpn0: cython.double[::1], margin: cy
                 idx: cython.double[:, ::1], cp: cython.double[::1], lag: cython.int,
                 out: cython.double[:, :, ::1], save_v: cython.longlong[::1],
                 bst: cython.double[:, ::1]) -> cython.void:
-    """SMM of row i (a loan, or a bucket's representative) in month w under view k into
+    """SMM of row i (a loan) in month w under view k into
     out[i, k, w] for w = v0s[i]+1 .. min(maturity, nw-1); other cells are left as they are.
     The burnout state at the closes in save_v (view 0, up to the row's last month) into bst[i, q]."""
     n: cython.Py_ssize_t = kind.shape[0]

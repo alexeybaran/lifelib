@@ -90,15 +90,13 @@ def test_user_rates_by_age_and_per_loan(case):
     assert max(rel(rows[0, 0, k], ref['rows'][r]) for k, r in enumerate(O.ROWS)) < 1e-12
 
 
-def test_buckets_are_exact_for_singletons(case):
-    """With one loan per bucket the representative reproduces the loan's own rates."""
+def test_default_rates_do_not_react_to_the_market(case):
+    """The standard default rates have no market input: the same table whatever the views."""
     pool, lnp, mr1, idx1 = case
-    rep_p, gp, rep_d, gd = api.buckets(pool)
-    if len(rep_p['bal0']) == len(pool['bal0']) and len(rep_d['bal0']) == len(pool['bal0']):
-        st = api.fresh_state(pool, P.LAG)
-        smm, mdr, _ = api.grouped_tables(rep_p, rep_d, 0, rep_p['cpn0'],
-                                         np.zeros(len(rep_p['bal0'])), mr1, idx1, CP, CD, P.LAG)
-        g, _ = api.project_tables(pool, 0, st, idx1, smm, mdr, api.severity(pool, CS), P.LAG, gp,
-                                  None, gd, None)
-        f = api.project_fused(pool, 0, st, mr1, idx1, CP, CD, CS, P.LAG)[0]
-        assert rel(g, f) < 1e-9
+    st = api.fresh_state(pool, P.LAG)
+    a = api.rate_tables(pool, 0, st, mr1, idx1, CP, CD, CS, P.LAG)
+    views = M.date_views(M.curves(3), 0)
+    b = api.rate_tables(pool, 0, st, np.ascontiguousarray(views[:, 0]),
+                        np.ascontiguousarray(views[:, 1]), CP, CD, CS, P.LAG)
+    assert a[1].shape[1] == 1 and np.array_equal(a[1], b[1])      # default: one shared row
+    assert not np.array_equal(a[0][:, 0], b[0][:, 1])             # prepayment does react

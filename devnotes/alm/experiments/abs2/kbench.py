@@ -3,7 +3,7 @@
 usage: python kbench.py [N] [--threads 1] [--repeats 7] [--v 60]
 Times (min / median of the repeats, fresh outputs each call): the path run (states saved at the
 30 dates) and the six views of a valuation date from the states at v, for the fused entry point,
-rate tables per loan (fill + engine), tables per chunk, buckets; and the bytes of the rate
+rate tables per loan (fill + engine), tables per chunk; and the bytes of the rate
 tables each one materialises.
 """
 import argparse
@@ -44,20 +44,7 @@ live = np.nonzero((est[:, q, 0] > 0) | (np.abs(est[:, q, 2:]).sum(axis=1) > 0))[
 sub, stv = api.take(pool, live), api.state_at(est, bst, q, live)
 views = M.date_views(lnp, args.v)
 mrv, idxv = np.ascontiguousarray(views[:, 0]), np.ascontiguousarray(views[:, 1])
-rep_p, gp, rep_d, gd = api.buckets(pool)
-Gp = len(rep_p['bal0'])
-cum_g = np.bincount(gp, weights=pool['bal0'] * bst[:, q], minlength=Gp) / np.bincount(
-    gp, weights=pool['bal0'], minlength=Gp)
-rate_g = api.bucket_rate(gp, Gp, est[:, q, 0], est[:, q, 1])
-sev = api.severity(pool, cs)
 keep = {}
-
-
-def grouped(T, v0, st, mrx, idxx, gpx, gdx, rate, cum, sevx, save):
-    smm, mdr, b = api.grouped_tables(rep_p, rep_d, v0, rate, cum, mrx, idxx, cp, cd, lag, save)
-    keep['bytes'] = smm.nbytes + mdr.nbytes
-    return api.project_tables(T, v0, st, idxx, smm, mdr, sevx, lag, gpx, None, gdx, None,
-                              save_v=save, chunk=ch, threads=th)
 
 
 def split(T, v0, st, mrx, idxx, save):
@@ -80,10 +67,6 @@ CASES = {
                 lambda: api.project_chunked(sub, args.v, stv, mrv, idxv, cp, cd, cs, lag,
                                             chunk=ch, threads=th),
                 lambda nv, n: min(th, -(-n // ch)) * min(ch, n) * (nv + 1) * P.NW * 8),
-    'grouped': (lambda: grouped(pool, 0, st0, mr1, idx1, gp, gd, rep_p['cpn0'], np.zeros(Gp), sev,
-                                P.VDATES),
-                lambda: grouped(sub, args.v, stv, mrv, idxv, gp[live], gd[live], rate_g, cum_g,
-                                sev[live], ()), None),
 }
 for name, (fp, fd, mem) in CASES.items():
     for what, f, nv, n in (('path', fp, 1, args.n), ('date', fd, 6, len(live))):
@@ -97,5 +80,5 @@ for name, (fp, fd, mem) in CASES.items():
         print(json.dumps({'kernel': name, 'what': what, 'n': args.n, 'live': int(n),
                           'views': nv, 'threads': th, 'chunk': ch, 'tag': env.TAG,
                           'wall_min': min(walls), 'wall_med': statistics.median(walls),
-                          'table_mb': b / 2**20, 'buckets': [Gp, len(rep_d['bal0'])],
+                          'table_mb': b / 2**20,
                           'peak_rss': env.peak_rss_mb(), 'load': env.load()[0]}), flush=True)

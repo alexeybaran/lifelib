@@ -1,7 +1,5 @@
-"""Path[s].Date[d].Buy[c].Loan[t, part]: template t bought in month c, in the views of date d.
-
-Bought after the date: starts fresh at c on the view's market (its coupon too). Bought by the
-date: restarts at v from its own unit state on the path.
+"""Path[s].Buy[c].Rates[t]: the rates of template t bought in month c, on the path (derived from
+Rates). The collect domain is Data.bought(c), the templates bought in month c (it depends on c).
 """
 
 
@@ -10,6 +8,8 @@ def kind():
 
 
 def coupon(x):
+    """Note rate at purchase from the market in month c: fixed, mortgage rate + the template's
+    add-on; floating, clip(index + margin, floor, cap)."""
     if Data.ukind(t) == 1:
         r = ix(c, x) + Data.umargin(t)
         if r < Data.ufloor(t):
@@ -56,31 +56,25 @@ def ltv():
     return Data.ultv(t)
 
 
-def sfee():
-    return Data.usfee(t)
-
 
 def v0():
-    v = D.v()
-    return c if c > v else v
+    return c
 
 
 def st(k, x):
-    if c > D.v():
-        if k == 0:
-            return Data.weight(c, t)
-        if k == 1:
-            return coupon(x)
-        return 0.0
-    return float(D.nstate()[Data.flat(c, t), k])
+    if k == 0:
+        return Data.weight(c, t)
+    if k == 1:
+        return coupon(x)
+    return 0.0
 
 
 def mr(w, x):
-    return D.mkt(x, 0, w)
+    return P.mr_w(w)
 
 
 def ix(w, x):
-    return D.mkt(x, 1, w)
+    return P.ix_w(w)
 
 
 def dom():

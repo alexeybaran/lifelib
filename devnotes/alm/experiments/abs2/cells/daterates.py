@@ -1,6 +1,6 @@
-"""Path[s].Date[d].Loan[i, part]: loan i of the cut-off pool in the six views of date d
-(derived from LoanRef). Collected over the loans live at the date (a domain that depends on
-the date: nested collect); each item restarts from the loan's own state on the path at v.
+"""Path[s].Date[d].Rates[i]: the rates of loan i in the six views of date d (derived from Rates).
+Collected over the loans live at the date (a domain that depends on the date: nested collect);
+each item restarts from the loan's own state on the path at v (note rate, burnout).
 """
 
 
@@ -47,9 +47,6 @@ def fico():
 def ltv():
     return Data.ltv(i)
 
-
-def sfee():
-    return Data.sfee(i)
 
 
 def v0():

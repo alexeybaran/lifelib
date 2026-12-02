@@ -1,5 +1,6 @@
 """The modelx model (live): state hand-off, no look-ahead, release of a date's views, inputs that
-change the projection, user rates from Cells, and the reference Cells against the library."""
+change the projection, user rates from Cells, a revolving pool and adding a tranche, each
+against the independent oracle (tests/oracle.py) or the library."""
 import numpy as np
 import pytest
 
@@ -97,10 +98,10 @@ def test_changing_a_prepayment_input(pool):
     m.close()
 
 
-@pytest.mark.parametrize('kw', [dict(prepay_model=2, default_model=2), dict(reference=1),
-                                dict(method=1), dict(method=2)])
+@pytest.mark.parametrize('kw', [dict(prepay_model=2, default_model=2), dict(method=1),
+                                dict(method=2)])
 def test_every_way_gives_the_library_answer(pool, kw):
-    """Rates from Cells encoding the standard model, the reference Cells, rate tables: the same
+    """Rates from Cells encoding the standard model, rate tables per loan or per chunk: the same
     FlowBook as the fused library entry point (bit for bit with one chunk)."""
     m = build(pool)
     base = m.Book.book(1)
@@ -151,4 +152,33 @@ def test_add_a_tranche(pool):
     for j in range(5):
         assert rel([m.Path[1].Deal.cash(w, j) for w in range(P.NW)], ref['cash'][j]) < 1e-12
     assert rel(fb.V[:, 5], ref['cond'][(60, -1)]['values']) < 1e-12
+    m.close()
+
+
+def test_revolving_pool_against_the_oracle():
+    """A pool buying 2-5 templates a month for 18 months, valued at months 12 (inside the
+    revolving period) and 60: pool rows, purchases and tranche values equal the oracle's."""
+    pool = PL.make_pool(8, seed=3)
+    tpl = PL.revolving_template(5)
+    sched = PL.purchase_schedule(18, 5)
+    m = MD.build_model(pool, tpl, sched, name='T')
+    ref = O.run_revolving(pool, tpl, sched, M.curves(1), dates=(12, 60), shocks=(-1, 0))
+    p = m.Path[1]
+    r = p.rows()
+    assert max(rel(r[k], ref['rows'][nm]) for k, nm in enumerate(O.ROWS)) < 1e-12
+    assert rel([p.purchase(c) for c in sched], [ref['A'][c] for c in sched]) < 1e-12
+    fb = m.Book.book(1)
+    for v in (12, 60):
+        d = P.VDATES.index(v)
+        assert rel(fb.V[:, d], ref['cond'][(v, -1)]['values']) < 1e-12
+        assert rel(p.Date[d].rows(1), [ref['cond'][(v, 0)]['rows'][nm] for nm in O.ROWS]) < 1e-12
+    m.close()
+
+
+def test_default_rate_cells_ignore_the_market(pool):
+    """The default rate a loan's Cells give is the same on two different market paths."""
+    m = build(pool, prepay_model=2, default_model=2)
+    a = [m.Path[1].Rates[3].mdr(w) for w in range(1, 120)]
+    b = [m.Path[2].Rates[3].mdr(w) for w in range(1, 120)]
+    assert a == b
     m.close()

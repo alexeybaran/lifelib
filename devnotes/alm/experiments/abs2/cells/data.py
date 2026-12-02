@@ -25,12 +25,7 @@ def pool_bal0():
     return float(t_bal0.sum())
 
 
-def groups():
-    """Behavioural buckets of the tape: (rep_p, gp, rep_d, gd) (api.buckets)."""
-    return api.buckets(tape())
-
-
-# scalar attributes of loan i (read by the per-loan reference Cells)
+# scalar attributes of loan i (read by the per-loan rate Cells)
 
 def kind(i):
     return int(t_kind[i])

@@ -1,4 +1,4 @@
-"""Python driver of the loan library: allocation, chunking, threads, buckets (plain Python).
+"""Python driver of the loan library: allocation, chunking, threads (plain Python).
 
 A *tape* is a dict of per-loan arrays: contract terms ``kind cpn0 margin rfreq floor cap term
 age0 io sfee`` (engine), ``bal0``, and the attributes the standard formulas read (``fico
@@ -14,10 +14,9 @@ Entry points (all return rows [nv, ncoh, 7, nw]; with ``save_v``, states at thos
   project_fused   standard formulas inside the loan loop (fused.project_std); no tables
   rate_tables     the standard formulas as tables: smm [n, nv, nw], mdr [n, 1, nw], sev [n]
                   (prepay_table, default_table: one of them)
-  project_tables  the generic engine on given tables (per loan, per bucket, by age, ...)
+  project_tables  the generic engine on given tables (per loan, per group of loans, by age, ...)
   project_split   rate_tables + project_tables, tables for all loans materialised
   project_chunked the same, tables filled per chunk (memory: chunk x views x months)
-  buckets / project_grouped   behavioural buckets: rates of a representative per bucket
 """
 from concurrent.futures import ThreadPoolExecutor
 
@@ -171,8 +170,9 @@ def rate_tables(tape, v0, state, mr, idx, cp, cd, cs, lag, save_v=(), start=None
 def project_tables(tape, v0, state, idx, smm, mdr, sev, lag, gp=None, offp=None, gd=None,
                    offd=None, save_v=(), start=None, coh=None, ncoh=1, chunk=256, threads=1):
     """The generic engine on given rate tables. gp/gd None: one table row per loan (row i of the
-    table is loan i; chunks read their slice); else the row of each loan. offp/offd None: tables
-    by calendar month; else the column offset per loan (age0 for tables by age)."""
+    table is loan i; chunks read their slice); else the row of each loan (e.g. one row shared by
+    all loans). offp/offd None: tables by calendar month; else the column offset per loan (age0
+    for tables by age)."""
     T = tape_arrays(tape)
     n = len(T['bal0'])
     nv, nw = idx.shape
@@ -230,84 +230,6 @@ def project_chunked(tape, v0, state, mr, idx, cp, cd, cs, lag, save_v=(), start=
                         est[r0:r1])
     _for_chunks(n, chunk, threads, run)
     return _reduce(rows_c), est, bst
-
-
-# ---------------------------------------------------------------- behavioural buckets
-
-def buckets(tape, cpn_band=0.0025, age_band=12, fico_band=20.0, ltv_band=0.05):
-    """Behavioural buckets of a tape and their representatives (balance-weighted means).
-
-    Prepayment bucket: kind, term, coupon band (fixed) or margin, reset frequency and reset
-    phase (floating), age band. Default bucket: FICO band, LTV band, age band, IO length.
-    Returns (rep_p, gp, rep_d, gd): representative tapes (a 'loan' each, term 10**6 so that its
-    rates are filled for every month) and the bucket of each loan."""
-    T = tape_arrays(tape)
-    w = T['bal0']
-    age_b = T['age0'] // age_band
-    fixed = T['kind'] == 0
-    cb = np.where(fixed, np.round(T['cpn0'] / cpn_band), np.round(T['margin'] / 1e-4))
-    phase = np.where(fixed, 0, T['age0'] % T['rfreq'])
-    kp = np.stack([T['kind'], T['term'], cb.astype(np.int64), T['rfreq'], phase, age_b], axis=1)
-    _, gp = np.unique(kp, axis=0, return_inverse=True)
-    kd = np.stack([np.round(T['fico'] / fico_band).astype(np.int64),
-                   np.round(T['ltv'] / ltv_band).astype(np.int64), age_b, T['io']], axis=1)
-    _, gd = np.unique(kd, axis=0, return_inverse=True)
-    gp, gd = gp.ravel().astype(np.int64), gd.ravel().astype(np.int64)
-
-    def rep(g, fields_mean, fields_first):
-        G = int(g.max()) + 1
-        W = np.bincount(g, weights=w, minlength=G)
-        out = {}
-        for f in fields_mean:
-            out[f] = np.bincount(g, weights=w * T[f], minlength=G) / W
-        first = np.zeros(G, dtype=np.int64)
-        first[g[::-1]] = np.arange(len(g))[::-1]
-        for f in fields_first:
-            out[f] = T[f][first].copy()
-        out['bal0'] = W
-        return out
-
-    rep_p = rep(gp, ('cpn0', 'margin', 'floor', 'cap'), ('kind', 'rfreq', 'io', 'sfee', 'fico', 'ltv'))
-    age_mean = np.bincount(gp, weights=w * T['age0'], minlength=len(rep_p['bal0'])) / rep_p['bal0']
-    rep_p['age0'] = np.round(age_mean).astype(np.int64)
-    # keep a floating representative on its bucket's reset phase
-    flt = rep_p['kind'] == 1
-    ph = np.zeros(len(rep_p['bal0']), dtype=np.int64)
-    ph[gp] = phase
-    rep_p['age0'] = np.where(flt, rep_p['age0'] + (ph - rep_p['age0']) % rep_p['rfreq'], rep_p['age0'])
-    rep_p['term'] = np.full(len(rep_p['bal0']), 10 ** 6, dtype=np.int64)
-    rep_d = rep(gd, ('fico', 'ltv'), ('kind', 'io'))
-    age_d = np.bincount(gd, weights=w * T['age0'], minlength=len(rep_d['bal0'])) / rep_d['bal0']
-    rep_d['age0'] = np.round(age_d).astype(np.int64)
-    rep_d['term'] = np.full(len(rep_d['bal0']), 10 ** 6, dtype=np.int64)
-    return rep_p, gp, rep_d, gd
-
-
-def grouped_tables(rep_p, rep_d, v0, rate, cum, mr, idx, cp, cd, lag, save_v=()):
-    """Rate tables by bucket: smm [Gp, nv, nw] from each prepayment representative started at v0
-    from (rate, cum) [Gp] (the members' balance-weighted note rate and the bucket's burnout state),
-    mdr [Gd, 1, nw]; the buckets' burnout state at save_v, bst [Gp, ns]."""
-    nv, nw = idx.shape
-    Gp, Gd = len(rep_p['bal0']), len(rep_d['bal0'])
-    R = tape_arrays(rep_p)
-    D = tape_arrays(rep_d)
-    sv = _c(save_v, np.int64)
-    smm = np.zeros((Gp, nv, nw))
-    bst = np.zeros((Gp, len(sv)))
-    behaviour.fill_prepay(*(R[k] for k in TERMS[:8]), np.full(Gp, v0, dtype=np.int64), _c(rate),
-                          _c(cum), _c(mr), _c(idx), _c(cp), lag, smm, sv, bst)
-    mdr = np.zeros((Gd, 1, nw))
-    behaviour.fill_default(D['fico'], D['ltv'], D['io'], D['term'], D['age0'],
-                           np.full(Gd, v0, dtype=np.int64), _c(cd), mdr[:, 0])
-    return smm, mdr, bst
-
-
-def bucket_rate(gp, Gp, bal, rate):
-    """Balance-weighted note rate of each bucket's live loans (the representative's rate at a
-    close); a bucket with no balance keeps 0 (its rates are then never read)."""
-    W = np.bincount(gp, weights=bal, minlength=Gp)
-    R = np.bincount(gp, weights=bal * rate, minlength=Gp)
-    return np.divide(R, W, out=np.zeros(Gp), where=W > 0)
 
 
 def severity(tape, cs):

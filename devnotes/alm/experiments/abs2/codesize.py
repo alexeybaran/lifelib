@@ -57,7 +57,7 @@ def main():
     std = func_lines('loanlib/behaviour.py', 'monthly', 'std_cpr')
     fill = func_lines('loanlib/behaviour.py', 'fill_prepay')
     fused = func_lines('loanlib/fused.py', 'project_std')
-    cells_pp = func_lines('cells/loanref.py', 'rate', 'cum', 'smm', 'smm_row')
+    cells_pp = func_lines('cells/rates.py', 'rate', 'cum', 'smm', 'smm_row')
     glue_cells = (func_lines('cells/path.py', 'cells_rates') + func_lines('cells/date.py', 'cells_rates'))
     beh = func_lines('cells/behaviour.py', 'prepay_coef', 'cp')
     user_age = func_lines('cells/behaviour.py', 'user_cpr', 'by_age')
@@ -65,15 +65,13 @@ def main():
         '(i) fused': {'read': std + fused + beh, 'change': std + fill + fused + beh,
                       'note': 'the formula, the fused loop that calls it; a change must also '
                               'be made in fill_prepay (tables path) and recompiled'},
-        '(ii)/(iii) tables': {'read': std + fill + beh, 'change': std + fill + beh,
+        '(ii) tables': {'read': std + fill + beh, 'change': std + fill + beh,
                               'note': 'the formula and the filler; the engine is not read'},
         '(iv) rates from Cells': {'read': cells_pp + glue_cells, 'change': cells_pp,
                                   'note': 'scalar Cells rate, cum, smm (+ smm_row output); no '
                                           'compilation of the library'},
         'user CPR by age (Cells)': {'read': user_age, 'change': func_lines('cells/behaviour.py', 'user_cpr'),
                                     'note': 'one Cells by age; the engine reads it at the loan age'},
-        '(v) reference Cells': {'read': cells_pp, 'change': cells_pp,
-                                'note': 'the same Cells as (iv), inside the full per-loan model'},
     }
     return {'library': lib, 'library_total': sum(v for k, v in lib.items() if k.endswith('.py')),
             'cells': cells, 'cells_total': sum(cells.values()),
