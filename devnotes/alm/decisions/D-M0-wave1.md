@@ -864,3 +864,26 @@ ABS-2 per-loan output merged at efc28d1 (2026-12-02). Checked by diff: purely ad
 path cannot have slowed. Session's figures (not yet re-run here; to be re-run with the next
 kernel change): 20 tests pass, per-loan rows equal the oracle to 9.6e-15 across 25 parity
 runs.
+
+## ABS-2 final (sharing between loans, project once, per-loan output) — review, 2026-12-02
+
+Merged at 7551e42. Rebuilt from source and re-run here (`reviews/quiet-rerun/abs2-final.txt`):
+25 tests pass; oracle parity ≤ 2.7e-13 on every variant, compiled 3.13 and 3.14t (4 threads).
+
+Against the aeed603 build, alternating, 10,000 loans, s (session's figure in brackets; this
+machine ~1.3x slower): fused date 0.552 → 0.202 (−63%; 0.418 → 0.153); 30 dates 8.34 → 3.55
+(−57%; 6.16 → 2.39); path 0.196 → 0.114 (−42%); date on 4 threads 0.161 → 0.068; 30 dates on
+4 threads 2.62 → 1.25. Tables paths unchanged (−3%), as expected. View-independent cases
+against aeed603: all loans fixed with CPR by age 0.179 → 0.094 per date; standard pool with
+CPR by age 0.215 → 0.161.
+
+Loans against bonds at month 60, one process: loan value + key-rate risk 19.6 µs per loan,
+15.8 ns per step-view (session 15.2 µs, 12.3 ns); monthly bond 6.3 µs, 4.3 ns; semi-annual
+bond 1.1 µs. The gap to a monthly-pay bond is about 3x (was 8-10x).
+
+PLAN §13 milestone B hypothesis (a valuation date for 10,000 loans ≤ 0.2 s on one thread,
+bit-equal): met on the session's machine (0.153 s), at the limit here (0.202-0.217 s).
+Milestone B is closed. Remaining for ABS: integration on the core's market context and
+tranche valuation by the leg kernel (milestone C; the session measured 1.0-2.5 µs per
+tranche-view on the leg kernel against 4-5 µs in Cells, values within 2.5e-6 from the
+interpolation convention).

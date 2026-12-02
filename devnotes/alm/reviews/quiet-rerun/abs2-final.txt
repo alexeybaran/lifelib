@@ -1,0 +1,76 @@
+loanlib build 12.8 s in /root/alm_build/abs2/lib313 (one unit)
+loanlib build 12.4 s in /root/alm_build/abs2/lib314t (one unit)
+model313 rc=0
+model314 rc=0
+== rerun
+==  21:31:41 up 17 min,  0 user,  load average: 1.00, 0.98, 0.67
+== tests (library + live model)
+25 passed in 91.32s (0:01:31)
+== parity with the oracle, compiled (static: 4 scenarios; revolving)
+fused     compiled 3.13  max rel err 2.7e-13  pass True
+tables    compiled 3.13  max rel err 2.7e-13  pass True
+chunked   compiled 3.13  max rel err 2.7e-13  pass True
+cells     compiled 3.13  max rel err 2.7e-13  pass True
+user_age  compiled 3.13  max rel err 7.2e-14  pass True
+fused     compiled 3.14t 4 threads  max rel err 2.7e-13  pass True
+== timings, 10,000 loans, 360 months, compiled, one thread (core 0), 3 repeats
+One thread (3.13, core 0); wall min / median, s
+
+| variant | loans | path | date (6 views + spread) | 30 dates | ns / loan-month (path, date) |
+|---|---:|---:|---:|---:|---:|
+| (i) fused | 10000 | 0.121 / 0.129 | 0.217 / 0.232 | 3.337 / 3.411 | 45, 18 |
+| (ii) tables per loan | 10000 | 0.199 / 0.206 | 0.641 / 0.743 | — | 75, 52 |
+| (ii-c) tables per chunk | 10000 | 0.189 / 0.191 | 0.615 / 0.618 | — | 71, 50 |
+| (iv) rates from Cells | 10000 | 0.856 / 0.869 | 2.487 / 2.667 | — | 322, 201 |
+
+Revolving pool (24 purchase months), one thread
+
+| variant | loans | path | date (6 views + spread) | 30 dates | ns / loan-month (path, date) |
+|---|---:|---:|---:|---:|---:|
+
+Threads / workers
+
+| variant (3.14t, 10,000 loans) | path 1 / 4 | date 1 / 4 | 30 dates 1 / 4 |
+|---|---:|---:|---:|
+| (i) fused | — / — | — / 0.071 | — / — |
+
+Memory
+
+| variant (10,000 loans, one run) | path peak RSS | date peak RSS | 30 dates peak / after |
+|---|---:|---:|---:|
+==  21:34:20 up 20 min,  0 user,  load average: 1.19, 1.05, 0.75
+== bonds comparison at month 60
+{"case": "loans fused1", "n": 9985, "v": 60, "steps": 2059767, "views": 1, "wall_min": 0.06759756999986166, "us_per_instrument": 6.769911867787848, "ns_per_step_view": 32.81806631520053, "repeats": 15, "load": 1.19970703125}
+{"case": "loans fused", "n": 9985, "v": 60, "steps": 2059767, "views": 6, "wall_min": 0.19529650200001925, "us_per_instrument": 19.558988683026463, "ns_per_step_view": 15.802475231423363, "repeats": 15, "load": 1.19970703125}
+{"case": "loans tables", "n": 9985, "v": 60, "steps": 2059767, "views": 6, "wall_min": 0.6183006359999581, "us_per_instrument": 61.922948022028855, "ns_per_step_view": 50.02998203194489, "repeats": 15, "load": 1.19970703125}
+{"case": "bonds monthly value-only", "n": 9985, "v": 60, "steps": 2059767, "views": 7, "wall_min": 0.07024187999991227, "us_per_instrument": 7.034740110156462, "ns_per_step_view": 4.871693878823068, "repeats": 15, "load": 1.19970703125}
+{"case": "bonds monthly value+risk", "n": 9985, "v": 60, "steps": 2059767, "views": 7, "wall_min": 0.06259320200001639, "us_per_instrument": 6.268723284929033, "ns_per_step_view": 4.341212379847984, "repeats": 15, "load": 1.19970703125}
+{"case": "bonds semiannual value-only", "n": 9985, "v": 60, "steps": 347397, "views": 7, "wall_min": 0.01274605599996903, "us_per_instrument": 1.2765203805677547, "ns_per_step_view": 5.241453273496083, "repeats": 15, "load": 1.19970703125}
+{"case": "bonds semiannual value+risk", "n": 9985, "v": 60, "steps": 347397, "views": 7, "wall_min": 0.010993794000114576, "us_per_instrument": 1.1010309464311043, "ns_per_step_view": 4.520885327208837, "repeats": 15, "load": 1.19970703125}
+== before (aeed603) / after
+fused   date  threads 1  before 0.552  after 0.202  (-63%)
+fused   date  threads 4  before 0.161  after 0.068  (-58%)
+fused   dates threads 1  before 8.341  after 3.549  (-57%)
+fused   dates threads 4  before 2.622  after 1.247  (-52%)
+fused   path  threads 1  before 0.196  after 0.114  (-42%)
+fused   path  threads 4  before 0.057  after 0.049  (-14%)
+tables  date  threads 1  before 0.652  after 0.635  (-3%)
+tables  path  threads 1  before 0.214  after 0.192  (-11%)
+== project once cases (before = aeed603 build)
+a   date  threads 1  before 0.179  after 0.094  (-47%)
+a   date  threads 4  before 0.102  after 0.045  (-56%)
+a   dates threads 1  before 2.744  after 1.424  (-48%)
+a   dates threads 4  before 1.566  after 0.795  (-49%)
+a2  date  threads 1  before 0.186  after 0.097  (-48%)
+a2  date  threads 4  before 0.095  after 0.051  (-47%)
+a2  dates threads 1  before 2.879  after 1.466  (-49%)
+a2  dates threads 4  before 1.503  after 0.895  (-40%)
+b   date  threads 1  before 0.215  after 0.161  (-25%)
+b   date  threads 4  before 0.094  after 0.069  (-26%)
+b   dates threads 1  before 3.490  after 2.515  (-28%)
+b   dates threads 4  before 1.640  after 1.111  (-32%)
+c   date  threads 1  before 0.580  after 0.212  (-63%)
+c   date  threads 4  before 0.159  after 0.074  (-53%)
+c   dates threads 1  before 8.708  after 3.464  (-60%)
+c   dates threads 4  before 2.752  after 1.163  (-58%)
+ 21:44:10 up 30 min,  0 user,  load average: 1.90, 1.67, 1.21
