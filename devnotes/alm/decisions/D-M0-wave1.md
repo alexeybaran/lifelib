@@ -494,3 +494,33 @@ the cost that existing models lose stale durable children, or keep per-feature c
 parent-reference fix wanted before nested collect; (4) parallel collect adds results in
 completion order, so sums can differ in the last bit between runs — acceptable for
 reporting, or should results be added in coordinate order.
+
+### X-LIAB — cost of liability values and key-rate sensitivities (reviewed 2026-12-02)
+
+Orchestrator's partial re-run here (`../reviews/quiet-rerun/x-liab.txt`; model rebuilt, 1,050
+policies, 42 annual closes, one thread, load ~2): 12 key rates 68.6 s; five key rates 32.4 s
+(2.1x, the ratio of 13 to 6 curves); base curve only 5.3 s; about 120 µs per policy
+valuation in every case. Scaled to 10,000 policies and 50 dates that is ~780 s and ~370 s on
+this machine (the session's host gave 680 s and 301 s). Not re-run: compression accuracy,
+in-item shocks, worker scaling (three further builds).
+
+Session's findings:
+
+* **Every key rate needs a full re-projection.** The behavioural part of a liability key-rate
+  sensitivity is large (parallel sensitivity -85.5k against -115.4k with cash flows held
+  fixed), so discount-only estimates err by up to 1.7x. One-sided 1 bp bumps are accurate.
+* **Five keys against twelve**: consistent to first order, but five-key profit and loss misses
+  3.7% of the twelve-key figure at t0 (median over dates 11%, worst 31%) on one-year G2++ moves.
+* **Compression is the main lever**: 10,000 policies to 1,000 representative points changes
+  values by <= 1.3% of book value and five-key sensitivities by <= 9% of the parallel
+  sensitivity at the worst date (median <= 2.5%).
+* All shocks inside one policy item: exact but 9-31% slower than one item per curve.
+* Recommended combination: five keys + dense market rate cache + 10x compression: 32 s on one
+  thread (21x), 19 s on four workers (37x).
+* **Platform**: a hash-store cache on a shared Space serialises free-threaded workers (four
+  workers 0.63x of one); with a dense cache 1.72x. The dense form is the one that cost 1.8 GB
+  in X-SKEL: the compiler needs a cache for shared Spaces that is both compact and
+  concurrent. Caches above 65,536 entries move to the hash store silently.
+
+Open question for the owner: is 10x compression at those error levels the default for
+liability sensitivities at decision dates, or a lower ratio, or full precision.

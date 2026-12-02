@@ -1,0 +1,8 @@
+export 8 s, trace+compile 602 s, exit 0
+wrote /home/user/alm_build/x-liab/books/twins1050
+[quiet-run] loadavg at start: 2.03 1.65 1.36
+     S12 r1 w1 1050 pol x 42 closes x 13 curves: sweep 68.59 s, actual 0.89 s, 119.6 us/valuation, RSS 220 MB
+[quiet-run] loadavg at start: 1.80 1.65 1.38
+      S5 r1 w1 1050 pol x 42 closes x 6 curves: sweep 32.41 s, actual 0.87 s, 122.5 us/valuation, RSS 181 MB
+[quiet-run] loadavg at start: 1.89 1.69 1.41
+    BASE r1 w1 1050 pol x 42 closes x 1 curves: sweep 5.33 s, actual 0.92 s, 120.9 us/valuation, RSS 153 MB
