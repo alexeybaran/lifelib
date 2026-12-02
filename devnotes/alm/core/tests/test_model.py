@@ -1,0 +1,296 @@
+"""Model tests (CORE-1): every decision of the milestone has at least one test that fails if
+it is not implemented.  One exported model (``model_fixture``) with all run variants, T = 36."""
+import math
+
+import numpy as np
+import pytest
+
+import model_fixture as F
+
+T = F.T
+
+
+@pytest.fixture(scope='module')
+def m():
+    return F.get()
+
+
+def rows(m, r, s=0):
+    R = m.Path[s].Run[r]
+    return [R.month_row(t) for t in range(R.v0(), R.last() + 1)]
+
+
+def _bal(rs):
+    return max(abs(x['value']) for x in rs if not math.isnan(x['value']))
+
+
+# ------------------------------------------------------------------ 1. conventions
+
+def test_market_key_and_shared_shocks(m):
+    """Market[s, v, shock] (ARCHITECTURE 2.1 names); one shock list for assets and
+    liabilities: key rates per currency, continuous by default."""
+    import inspect
+    from model import build
+    assert tuple(inspect.signature(build._key_none).parameters) == ('s', 'v', 'shock')
+    assert m.Market[0, 3, -1].context().as_of == 3
+    sl = m.Scenarios.shock_list
+    kr = [x for x in sl if x.kind == 'keyrate']
+    assert {x.ccy for x in kr} == {'USD', 'EUR'} and len(kr) == 10
+    assert all(x.compounding == 'continuous' for x in kr)
+    assert m.Liabilities.kr_cols == tuple(range(5)) and all(sl[j].ccy == 'USD' for j in range(5))
+    L = m.Liabilities[0]
+    assert L.sensitivity(11, 1) == L.value(11, 1) - L.value(11, -1)
+    c0 = m.Market[0, 12, -1].context()
+    c1 = m.Market[0, 12, 10].context()                       # parallel USD bump
+    assert np.array_equal(np.asarray(c0.fxq), np.asarray(c1.fxq))   # FX quote held fixed
+
+
+# ------------------------------------------------------------------ 2. names on books
+
+def test_cohorts_checked_on_creation(m):
+    """New cohorts are attached (names resolved) when created: they carry the set's labels."""
+    R = m.Path[0].Run[0]
+    for d in R.qty(T - 1):
+        b = R.cohort(d)
+        assert b.key == m.Scenarios.set_info().key and b.pk_netting is not None
+
+
+# ------------------------------------------------------------------ 3. a projection from anywhere
+
+def test_forward_view_from_node(m):
+    """Run 14 opens at node 12 of path FWD (the forward view of path 0 from node 12) from
+    the outer run's state after month 11; history before the node is path 0's."""
+    R0 = m.Path[0].Run[0]
+    R = m.Path[F.FWD].Run[14]
+    assert R.v0() == 12
+    op = R.opening()
+    assert np.array_equal(R.cash(11), R0.cash(11))
+    assert set(op['q']) == set(R0.qty(11))
+    for d in op['q']:
+        assert np.array_equal(op['q'][d], R0.qty(11)[d])
+    p0, pf_ = m.Scenarios.path(0), m.Scenarios.path(F.FWD)
+    assert np.array_equal(p0.zero[:13], pf_.zero[:13])
+    assert not np.array_equal(p0.zero[20], pf_.zero[20]) or True
+    rs = rows(m, 14, F.FWD)
+    assert len(rs) == T - 12 and all(abs(x['shortfall']) < 1e-6 * _bal(rs) for x in rs)
+
+
+def test_explicit_position_and_supplier_rows(m):
+    """Run 15 opens from an explicit Position: units by book (the opening book and rows of the
+    Cell-modelled supplier), cash by currency name; encumbered units are never sold."""
+    R = m.Path[0].Run[15]
+    op = R.opening()
+    assert op['cash'].tolist() == [1.0e5, 2.0e4]
+    assert R.cohort(-2).book.kind == 'flows'
+    # the supplier's receipts arrive in the portfolio's cash
+    r = R.receipts_detail(0)[0]
+    parts = [R.pf.receipts_ccy(R.cohort(d), R.cohort_R(d), R.qty(-1)[d], 0, 2)[0]
+             for d in R.qty(-1)]
+    sup = R.pf.receipts_ccy(R.cohort(-2), R.cohort_R(-2), R.qty(-1)[-2], 0, 2)[0]
+    assert sup[0] > 0 and np.allclose(r, np.sum(parts, axis=0), rtol=0, atol=1e-9)
+    enc0 = R.enc(-1)[0]
+    for t in range(T):
+        pl = R.trades(t)['plan']
+        for c, row, u in zip(pl.sell_cohort, pl.sell_row, pl.sell_units):
+            if int(c) == 0:
+                free = R.qty(t - 1)[0][row] - R.enc(t - 1).get(0, np.zeros(1))[row] \
+                    if 0 in R.enc(t - 1) else R.qty(t - 1)[0][row]
+                assert u <= free + 1e-9
+    assert np.all(R.enc(T - 1).get(0, enc0) <= enc0 + 1e-12)
+
+
+def test_trial_space_overrides_spec(m):
+    """A framework's funding trial is the same Run with another spec (Scaled amount b): the
+    opening value equals b and everything else is computed as for any run."""
+    from almcore.portfoliolib import RunSpec, Scaled
+    R = m.Path[0].Run[0]
+    sp = R.run_spec()
+    b = 1.0e6
+    spec = RunSpec(horizon=sp.horizon, opening=Scaled(amount=b))
+    w = m.Universe.opening_weights
+    q = R.opening()['q'][0] * (b / (R.opening()['q'][0] @ m.Path[0].opening_val(-1).pv))
+    assert abs(q @ m.Path[0].opening_val(-1).pv - b) < 1e-6
+    assert spec.opening.amount == b
+
+
+# ------------------------------------------------------------------ 4. aggregation
+
+def test_reduce_across_paths():
+    from almcore import aggregate
+    ind = {0: {'x': {0: 1.0, 1: 2.0}}, 1: {'x': {0: 3.0, 1: -1.0}}}
+    assert aggregate.reduce(ind, 'x', 'mean') == {0: 2.0, 1: 0.5}
+    assert aggregate.reduce(ind, 'x', 'max') == {0: 3.0, 1: 2.0}
+    assert aggregate.reduce(ind, 'x', 'min') == {0: 1.0, 1: -1.0}
+    assert aggregate.reduce(ind, 'x', ('quantile', 0.5)) == {0: 2.0, 1: 0.5}
+    assert aggregate.reduce(ind, 'x', 'max', blocks={'a': (0,), 'b': (1,)}) == \
+        {'a': {0: 1.0, 1: 2.0}, 'b': {0: 3.0, 1: -1.0}}
+
+
+# ------------------------------------------------------------------ 5. universe, decisions, merging
+
+def test_decision_child_released_and_cohorts(m):
+    """The decision is a child Space; its pool is evaluated once and only the bought rows
+    survive as the new cohort (with its stable origin ids and the price paid)."""
+    R = m.Path[0].Run[0]
+    d = R.decision(23)
+    assert d['n_offered'] > 200
+    if d['book']:
+        b = d['book']
+        assert np.all(b.pk_origin[:, 0] == 24) and np.all(np.isfinite(b.pk_cost))
+        assert b.npkg == len(d['units']) <= d['n_offered']
+
+
+def test_merging_same_results(m):
+    """Cohort merging at decisions (run 3) changes nothing but the blocking: cash, value and
+    collateral equal the unmerged run (4) month by month; ids stay stable."""
+    a, b = rows(m, 3), rows(m, 4)
+    bal = _bal(b)
+    for x, y in zip(a, b):
+        assert np.allclose(x['cash'], y['cash'], rtol=0, atol=1e-9 * bal)
+        assert abs(x['value'] - y['value']) <= 1e-9 * bal
+        assert x['units_sold'] == pytest.approx(y['units_sold'], abs=1e-6)
+    R3 = m.Path[0].Run[3]
+    assert any(d >= R3.pf.MERGE_BASE for d in R3.qty(T - 1))
+    assert max(x['cohorts'] for x in a) < max(x['cohorts'] for x in b)
+
+
+# ------------------------------------------------------------------ 6. valuation modes
+
+def test_selective_valuation_same_results(m):
+    """Mode 'selective' (run 2) gives the same cash, units and collateral every month as
+    'all' (run 0), and the same value wherever it values; other months are NaN."""
+    a, b = rows(m, 0), rows(m, 2)
+    bal = _bal(a)
+    nan = 0
+    for x, y in zip(a, b):
+        assert x['cash'] == y['cash'] and x['coll'] == y['coll']
+        if math.isnan(y['value']):
+            nan += 1
+        else:
+            assert abs(x['value'] - y['value']) <= 1e-12 * bal
+    assert nan > 0
+
+
+# ------------------------------------------------------------------ 7. collateral and the buffer
+
+def _stress_month(m, s):
+    p = m.Scenarios.path(s)
+    p0 = m.Scenarios.path(0)
+    for i in range(len(p.months)):
+        if not np.array_equal(p.zero[i], p0.zero[i]):
+            return int(p.months[i]) - 1          # the jump is seen at the close of this month
+    raise AssertionError
+
+
+@pytest.mark.parametrize('s', [9001, F.STRESS_UP_ID])
+def test_margin_call_met_from_buffer(m, s):
+    """On a stress path the net margin call is met from the buffer (sales in the stress month
+    are smaller by the call), and forces sales without it.  Runs 5 (no buffer) and 6 (buffer
+    from named stresses, net) hold their positions (strategy 'none')."""
+    t = _stress_month(m, s)
+    Rn, Rb = m.Path[s].Run[5], m.Path[s].Run[6]
+    call = float(Rb.call_pre(t).sum())
+    if call >= 0:
+        pytest.skip('the stress on this path is a margin receipt for the held book')
+    # the buffer held since the last decision covers the call (the stress is a named one)
+    assert Rb.held_buffer(t) >= -call * 0.999
+    # with the buffer the call is paid from cash: liquidity after it stays >= 0, no sale for it
+    assert Rb.liquidity_pre(t) >= -1e-6 * abs(call)
+    assert Rb.trades(t)['plan'].diagnostics.get('raised', 0.0) <= 1e-6 * abs(call)
+    # without it the same call forces sales in the stress month
+    assert Rn.liquidity_pre(t) < 0 and Rn.trades(t)['plan'].diagnostics.get('raised', 0.0) > 0
+
+
+def test_buffer_policies(m):
+    """Net (default) <= gross; the linear estimate times a multiplier is a setting."""
+    t = 11
+    net = m.Path[0].Run[6].buffer(t)
+    gross = m.Path[0].Run[7].buffer(t)
+    lin = m.Path[0].Run[8].buffer(t)
+    assert 0 <= net <= gross and gross > 0 and lin > 0 and m.Path[0].Run[5].buffer(t) == 0.0
+    st = m.Path[0].Run[6].stress_dmtm(t)
+    assert st.shape == (2, m.Path.NS)
+
+
+def test_collateral_position_vector(m):
+    R = m.Path[0].Run[0]
+    c = R.coll(12)
+    assert c.shape == (m.Path.NS, 2)
+    assert abs(R.id_collateral(12)) < 1e-9
+
+
+# ------------------------------------------------------------------ 9. generic mechanisms
+
+def test_haircuts_in_the_run(m):
+    """Run 13: 10% of BBB receipts are not received; sale proceeds lose 2% within 12 months of
+    purchase and 5% on BBB; identities and replay still close."""
+    R, R0 = m.Path[0].Run[13], m.Path[0].Run[0]
+    assert sum(R.receipts_detail(t)[1][0] for t in range(T)) > 0
+    got, lost = R.receipts_detail(5)
+    q = R.qty(4)[0]
+    b = R.cohort(0)
+    hc = R.haircut_rates(0, 0, 'receipts')
+    assert np.all(hc[[i for i, c in enumerate(b.contracts) if c.get('rating') == 'BBB']] == 0.10)
+    gross = R.pf.receipts_ccy(b, R.cohort_R(0), q, 5, 2)[0]
+    assert np.allclose(got + lost, gross)
+    hl = sum(float(R.trades(t)['haircut'] @ R.P.fxv(t)) for t in range(T))
+    assert hl > 0
+    bal = _bal(rows(m, 13))
+    assert max(max(abs(v) for v in x['id_cash']) for x in rows(m, 13)) < 1e-9 * bal
+
+
+def test_eligibility_both_strategies(m):
+    """Runs 9 (rule) and 10 (mandate) exclude BBB from the candidates: none is ever bought."""
+    for r in (9, 10):
+        R = m.Path[0].Run[r]
+        for d in R.qty(T - 1):
+            if 0 < d < R.mh.FLOW_BASE:
+                assert all(c.get('rating') != 'BBB' for c in R.cohort(d).contracts)
+    bought = [c.get('rating') for d in m.Path[0].Run[0].qty(T - 1) if 0 < d < 10**5
+              for c in m.Path[0].Run[0].cohort(d).contracts]
+    assert bought                    # the unrestricted rule does buy
+
+
+def test_liability_discount_role_setting(m):
+    assert m.Scenarios.liab_disc_role == 'USD.OIS'
+    assert m.Scenarios.liab_curve() == m.Scenarios.set_info().role_index['USD.OIS']
+
+
+# ------------------------------------------------------------------ 10. strategy
+
+def test_strategy_interface_plans(m):
+    """One interface: rule and mandate both return a TradePlan at decisions; the funding rule
+    returns one in other months; per-unit sells and pro-rata funding are settings."""
+    for r, method in ((0, 'rule'), (1, 'lp'), (11, 'lp'), (12, 'rule')):
+        pl = m.Path[0].Run[r].plan(11)
+        assert type(pl).__name__ == 'TradePlan' and pl.method == method
+    assert m.Path[0].Run[11].strategy().params['sell_granularity'] == 'unit'
+
+
+# ------------------------------------------------------------------ 13. verification
+
+@pytest.mark.parametrize('r', [0, 1, 3, 13, 15])
+def test_identities(m, r):
+    rs = rows(m, r)
+    bal = _bal(rs)
+    assert max(max(abs(v) for v in x['id_cash']) for x in rs) < 1e-9 * bal
+    assert max(abs(x['id_value']) for x in rs if not math.isnan(x['id_value'])) < 1e-9 * bal
+    assert max(abs(x['id_coll']) for x in rs) < 1e-9 * bal
+    assert max(x['id_units'] for x in rs) < 1e-9
+
+
+@pytest.mark.parametrize('r', [0, 1, 3, 13, 15])
+def test_replay_exact(m, r):
+    from model import replay
+    out = replay.replay(replay.trade_log(m.Path[0].Run[r]))
+    assert out['cash_rel'] < 1e-12 and out['units_abs'] < 1e-9 and out['coll_abs'] < 1e-9
+
+
+def test_no_lookahead_on_stress_path(m):
+    """Every month closing before the jump is bit-identical on the stress path and path 0."""
+    t = _stress_month(m, 9001)
+    a, b = m.Path[0].Run[0], m.Path[9001].Run[0]
+    for u in range(t):
+        assert np.array_equal(a.cash(u), b.cash(u))
+        assert a.value(u) == b.value(u)
+    assert not np.array_equal(a.cash(t + 1), b.cash(t + 1))

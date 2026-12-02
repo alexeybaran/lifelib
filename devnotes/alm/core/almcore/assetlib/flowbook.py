@@ -186,6 +186,9 @@ def value_risk(att, ctx, plan, shocked=None):
             continue                                   # package level below
         elif b.K is None or sh.kind in ('spread', 'basis'):
             continue                                   # not supplied: no exposure stated
+        elif sh.kind in ('keyrate', 'parallel') and sh.ccy is not None \
+                and sh.ccy not in b.ccy_names:
+            continue                                   # another currency's rates: no exposure
         else:
             raise LabelError(f'flow book {b.source!r} supplies no column {lab!r}')
     pk = lk * f[:, None]

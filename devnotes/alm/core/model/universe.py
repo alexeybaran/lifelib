@@ -317,3 +317,8 @@ def stresses():
 STRESS_PATH = mkl.Shock('composite', label='stress_path', parts=(
     mkl.Shock('parallel', -0.015, ccy='USD'), mkl.Shock('parallel', -0.010, ccy='EUR'),
     mkl.Shock('fx', 0.08, ccy='EUR'), mkl.Shock('spread', 0.005)))
+
+
+STRESS_PATH_UP = mkl.Shock('composite', label='stress_path_up', parts=(
+    mkl.Shock('parallel', 0.015, ccy='USD'), mkl.Shock('parallel', 0.010, ccy='EUR'),
+    mkl.Shock('fx', -0.08, ccy='EUR'), mkl.Shock('spread', 0.005)))

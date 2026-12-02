@@ -41,6 +41,10 @@ def flow_pool():
 
 
 def stresses():
+    """Shock columns of the named stresses the buffer is sized on (none unless the buffer
+    method is 'stress')."""
+    if R.param('buffer_method') != 'stress':
+        return ()
     return tuple(Scenarios.shock_index(n) for n in R.param('stresses'))
 
 
@@ -119,7 +123,8 @@ def inputs():
         as_of=dm, held=held(), cand=cands(), cash=R.cash_pre(dm), fx=P.fxv(dm),
         liab_value_ccy=lv, liab_kr=P.liab_kr(dm), liab_lad=P.liab_ladder(dm, tuple(int(e) for e in edges)),
         floor=floor(), buffer=buffer(), buffer_mode=R.param('buffer_mode'),
-        stresses=tuple(R.param('stresses')), currencies=Scenarios.set_info().currencies,
+        stresses=tuple(Scenarios.shock_list[j].name() for j in stresses()),
+        currencies=Scenarios.set_info().currencies,
         settings=dec.Settings(**settings()))
 
 

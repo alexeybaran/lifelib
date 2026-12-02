@@ -43,6 +43,14 @@ class Strategy:
         from .decision import Codes
         codes = codes or Codes()
         kw = {k: v for k, v in self.params.items() if k in MANDATE_KEYS}
+        # the margin buffer setting decides what the mandate's VM rows read: named stresses
+        # (the decision inputs carry their columns), the linear estimate times the multiplier,
+        # or nothing
+        method = self.params.get('buffer_method', 'stress')
+        if method == 'linear':
+            kw['vm_stress_bp'] = self.params.get('stress_bp', 150.0) * self.params.get('buffer_mult', 1.0)
+        elif method in ('none', 'stress'):
+            kw['vm_stress_bp'] = 0.0
         if 'limits' in kw:
             kw['limits'] = tuple(_coded(l, codes) for l in kw['limits'])
         return Mandate(params=Params(**kw))

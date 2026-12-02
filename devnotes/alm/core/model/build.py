@@ -53,6 +53,7 @@ STRATEGY = dict(
     min_cash=0.0, cash_floor_ratio=0.01, bond_cost=0.001, fx_cost=0.0003, swap_cost_bp_yr=0.2,
     sale_mode='priority', sweep=True,
     buffer_method='stress', buffer_mode='net', buffer_mult=1.0, stress_bp=150.0,
+    buffer_at_open=True,
     stresses=('stress_up', 'stress_down'),
     eligible=(), ladder_edges=(12,),
     # the mandate (rule and LP read the same parameters)
@@ -73,7 +74,8 @@ SCENARIO_PARAMS = dict(
     liab_disc_role='USD.OIS', liab_rate_role='USD.OIS')
 
 SUPPLIER = dict(term=180, loan_rate=0.055, cpr=0.08, senior=0.8, coupons=(0.045, 0.07),
-                disc='A.CORP.USD', risk_labels=tuple(f'kr{k}y.USD' for k in (2, 5, 10, 20, 30)),
+                disc='A.CORP.USD',
+                risk_labels=tuple(f'kr{k}y.USD' for k in (2, 5, 10, 20, 30)) + ('par.USD',),
                 offer_months=())
 
 
@@ -269,8 +271,9 @@ def default_specs(horizon):
 
 def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_weights=None,
                 templates=None, spot_days=None, input_dir=None, strategy=None, scen_params=None,
-                specs=None, haircuts=None, supplier=None, flow_candidates=False, n_issuers=8,
-                compression=0.0, agg_runs=(0,), agg_months=None, views_=None, n_g2=None):
+                specs=None, supplier=None, flow_candidates=False, n_issuers=8,
+                compression=0.0, agg_runs=(0,), agg_months=None, views_=None, n_g2=None,
+                stress_shock=None, closes=None):
     """The core model.  ``horizon``: months of the model (T); the runs' specs (``specs``,
     default: ``default_specs``) choose their own opening node and horizon <= T.  Books and
     templates are prepared outside the model (``universe``) and passed in as References."""
@@ -288,13 +291,16 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
         raise
     for table in TABLES:
         getattr(data, table)()
-    closes = tuple(12 * d - 1 for d in range(0, (T - 1) // 12 + 1))
+    closes = tuple(sorted(set(closes))) if closes is not None else \
+        tuple(12 * d - 1 for d in range(0, (T - 1) // 12 + 1))
+    if -1 not in closes:
+        closes = (-1,) + closes
     shocks = U.shock_list() + U.stresses()
 
     scen = model.new_space('Scenarios')
     for k, v in dict(ESG=esg, np=np, g2pp=g2pp, schema=schema, derived=derived, mkl=mkl,
                      base_date=U.BASE, indices=U.INDICES, shock_list=shocks, stress_id=STRESS_ID,
-                     stress_shock=U.STRESS_PATH, n_nodes=n_nodes,
+                     stress_shock=stress_shock or U.STRESS_PATH, n_nodes=n_nodes,
                      spot_days=U.spot_days(n_nodes) if spot_days is None else spot_days,
                      views=dict(views_ or {}), forward_base=views.FORWARD_BASE,
                      n_g2=int(n_g2 if n_g2 is not None else esg.scen_size()), **sp).items():
@@ -326,7 +332,7 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
 
     liab = model.new_space('Liabilities', formula=lambda s: None)
     for k, v in dict(Actual=actual_space, Valuation=valuation_space, CalibValuation=cal_v,
-                     Compression=comp, horizon=T, np=np, kr_cols=KR_USD).items():
+                     Compression=comp, horizon=T, np=np, kr_cols=KR_USD, closes=closes).items():
         setattr(liab, k, v)
     _add(liab, cells_liabilities, ('actual_sums', 'payment', 'value', 'sensitivity',
                                    'sensitivities', 'expected_flows', 'compression_error'))
@@ -337,7 +343,7 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
                      opening_weights=(U.opening_weights() if opening_weights is None
                                       else np.asarray(opening_weights, float)),
                      templates=templates if templates is not None else U.template_books(T, n_issuers=n_issuers),
-                     csas=U.CSAS, haircuts=haircuts or NO_HAIRCUTS, par_rates=U.par_rates,
+                     csas=U.CSAS, par_rates=U.par_rates,
                      flow_candidates=bool(flow_candidates), conv=U.conventions()).items():
         setattr(uni, k, v)
     uni.new_cells('template', _template)

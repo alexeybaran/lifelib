@@ -1,4 +1,4 @@
-"""Export the integrated model (and load the export).  usage: python -m model.export DIR T"""
+"""Export the core model (and load an export).  usage: python -m model.export DIR T"""
 import importlib
 import shutil
 import sys
@@ -7,11 +7,11 @@ from pathlib import Path
 
 from . import build
 
-LOCKED = ['ESG', 'Market', 'Data', 'Actual', 'Scenarios']
-PKG = 'xint_model'
+LOCKED = ['ESG', 'Market', 'Data', 'Actual', 'Scenarios', 'CalibActual']
+PKG = 'core_model'
 
 
-def export(folder, T, **kw):
+def export(folder, T, package=PKG, **kw):
     folder = Path(folder).resolve()
     folder.mkdir(parents=True, exist_ok=True)
     for table in build.PRODUCT.glob('*.csv'):      # the export reads its inputs beside it
@@ -19,9 +19,9 @@ def export(folder, T, **kw):
     m = build.build_model(horizon=T, **kw)
     t0 = time.perf_counter()
     try:
-        if (folder / PKG).exists():
-            shutil.rmtree(folder / PKG)
-        m.export(folder / PKG, locked_spaces=LOCKED)
+        if (folder / package).exists():
+            shutil.rmtree(folder / package)
+        m.export(folder / package, locked_spaces=LOCKED)
     finally:
         m.close()
     return time.perf_counter() - t0

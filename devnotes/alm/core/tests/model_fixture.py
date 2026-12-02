@@ -1,0 +1,124 @@
+"""One exported test model with every run variant the model tests read (T = 36).
+
+Runs on one path share the path's market, liabilities and opening-book unit economics, so a
+variant costs only its own recursion.  Built once per session under ~/alm_build/core1/test36
+(rebuilt when the model sources change)."""
+import hashlib
+import os
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(ROOT))
+import almcore_path  # noqa: E402,F401
+
+import numpy as np  # noqa: E402
+
+from almcore.portfoliolib import (RunSpec, StrategySpec, MergePolicy, Scaled, FromRun,  # noqa: E402
+                                  Position, Haircuts, HaircutRule)
+from model import build, export, universe as U, views  # noqa: E402
+
+T = 36
+FWD = views.forward_id(0, 12)
+RULE = StrategySpec('rule')
+LP = StrategySpec('mandate')
+NO_BUF = (('buffer_method', 'none'),)
+LEAN = (('ladder_buffer', -1.0), ('min_cash_share', 0.0), ('cash_floor_ratio', 0.0))
+HC = Haircuts((HaircutRule('receipts', 'rating', 'BBB', 0.10),
+               HaircutRule('sales', '*', '*', 0.02, max_months_held=12),
+               HaircutRule('sales', 'rating', 'BBB', 0.05)))
+
+
+def position():
+    """An explicit opening position: the opening book (units, 30% of the government bonds
+    encumbered), a supplied flow book (two ABS tranches), cash in both currencies."""
+    ob = U.opening_book()
+    w = U.opening_weights() * 25000.0
+    enc = np.zeros(ob.npkg)
+    gov = [p for p, c in enumerate(ob.contracts) if c.get('rating') == 'GOV' and c['type'] == 'BOND']
+    enc[gov] = 0.3 * w[gov]
+    return ob, w, enc
+
+
+SPECS = {
+    0: RunSpec(horizon=T, label='rule'),
+    1: RunSpec(horizon=T, strategy=LP, label='mandate'),
+    2: RunSpec(horizon=T, valuation='selective', label='rule, selective valuation'),
+    3: RunSpec(horizon=T, decision_every=6, merge=MergePolicy(at_decisions=True), label='merge'),
+    4: RunSpec(horizon=T, decision_every=6, label='no merge, decisions every 6 months'),
+    5: RunSpec(horizon=T, strategy=StrategySpec('none', NO_BUF), label='hold, no buffer'),
+    6: RunSpec(horizon=T, strategy=StrategySpec('none'), label='hold, stress buffer (net)'),
+    7: RunSpec(horizon=T, strategy=StrategySpec('none', (('buffer_mode', 'gross'),)), label='hold, gross'),
+    8: RunSpec(horizon=T, strategy=StrategySpec('none', (('buffer_method', 'linear'),
+                                                          ('buffer_mult', 1.5))), label='hold, linear x1.5'),
+    9: RunSpec(horizon=T, strategy=StrategySpec('rule', (('eligible', (('rating', ('GOV', 'AA', 'A')),)),)),
+               label='rule, no BBB'),
+    10: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('eligible', (('rating', ('GOV', 'AA', 'A')),)),)),
+                label='mandate, no BBB'),
+    11: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('sell_granularity', 'unit'),)),
+                label='mandate, per-unit sells'),
+    12: RunSpec(horizon=T, strategy=StrategySpec('rule', (('sale_mode', 'pro_rata'),)), label='pro rata'),
+    13: RunSpec(horizon=T, haircuts=HC, label='haircuts'),
+    14: RunSpec(horizon=T, v0=12, opening=FromRun(0, 0, 11), label='forward view from node 12'),
+    15: RunSpec(horizon=T, opening='position', label='explicit position'),
+}
+
+
+STRESS_UP_ID = 9002
+
+
+def views_():
+    """A second stressed path (rates up, EUR down) registered as a view: id 9002."""
+    import functools
+    return {STRESS_UP_ID: functools.partial(_stressed_up)}
+
+
+def _stressed_up(sc):
+    from almcore.scenariolib import derived
+    return derived.stressed(sc.det_set(), U.STRESS_PATH_UP, sc.stress_month), 0
+
+
+def hedged_position():
+    """The opening book plus a large USD payer swap (20y, CPTY2): a stress that lowers rates
+    triggers a margin call far larger than the month's other cash flows."""
+    from almcore.assetlib import books
+    ob = U.opening_book()
+    sw = books.prepare([U.irs('USD', U.serial(2024, 11, 15), 20, 0.040, True, 'CPTY2')],
+                       U.conventions())
+    return Position(books=((0, ob), (-3, sw)), units=(U.opening_weights() * 25000.0,
+                                                      np.array([4.0e6])))
+
+
+def specs():
+    out = dict(SPECS)
+    hp = hedged_position()
+    for r in (5, 6, 7, 8):
+        out[r] = RunSpec(horizon=T, opening=hp, strategy=SPECS[r].strategy, label=SPECS[r].label)
+    ob, w, enc = position()
+    out[15] = RunSpec(horizon=T, opening=Position(books=((0, ob), (-2, 'supplier')),
+                                                  units=(w, np.array([1.0e5, 4.0e4])),
+                                                  encumbered=(enc, np.zeros(2)),
+                                                  cash=(('USD', 1.0e5), ('EUR', 2.0e4))),
+                      strategy=StrategySpec('rule', (('min_cash', 2.0e5),)),
+                      label='explicit position, encumbered')
+    return out
+
+
+def _tag():
+    h = hashlib.sha1()
+    for f in sorted((ROOT / 'model').glob('*.py')) + [HERE / 'model_fixture.py']:
+        h.update(f.read_bytes())
+    return h.hexdigest()[:10]
+
+
+def get():
+    folder = Path(os.path.expanduser('~/alm_build/core1/test36'))
+    stamp = folder / 'tag.txt'
+    pkg = 'core_test_model'
+    if not (stamp.exists() and stamp.read_text() == _tag() and (folder / pkg).exists()):
+        export.export(folder, T, package=pkg, specs=specs(), views_=views_(),
+                      templates=U.template_books(T, every=6), closes=range(-1, T, 6),
+                      supplier=dict(offer_months=(11, 23)), flow_candidates=True)
+        stamp.write_text(_tag())
+    return export.load(folder, pkg)

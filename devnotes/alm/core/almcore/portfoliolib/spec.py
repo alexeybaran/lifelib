@@ -87,7 +87,9 @@ class RunSpec:
     end at ``horizon - 1``; ``decision_every``: months between decisions (12: annual; 1:
     monthly creation of cohorts); ``valuation``: 'all' (every cohort valued every month) or
     'selective' (derivative legs monthly for margin; cash instruments in months with sales,
-    at decisions and at ``report_months``)."""
+    at decisions and at ``report_months``); ``haircuts``: haircuts on receipts and on sale
+    proceeds applied in this run (a regulatory projection's default and downgrade costs; the
+    outer projection has none)."""
     v0: int = 0
     opening: object = Scaled()
     strategy: StrategySpec = StrategySpec()
@@ -96,6 +98,7 @@ class RunSpec:
     valuation: str = 'all'
     report_months: tuple = ()
     merge: MergePolicy = MergePolicy()
+    haircuts: object = None              # portfoliolib.Haircuts (None: none) -- framework data
     label: str = ''
 
     def is_decision(self, t):

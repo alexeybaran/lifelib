@@ -30,6 +30,10 @@ def payment(t):
 
 
 def value(v, shock):
+    if v not in closes:
+        raise ValueError(f'liabilities are valued at the closes {closes} only (the opening '
+                         f'states of the product model are kept there): add {v} to the '
+                         'closes of the build')
     return Valuation.collect(v, s, shock).sum.pv
 
 

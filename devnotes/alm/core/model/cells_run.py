@@ -92,6 +92,10 @@ def opening():
         if v0() < cid < mh.FLOW_BASE or cid >= mh.FLOW_BASE:
             raise ValueError(f'opening cohort id {cid} collides with ids of cohorts the run '
                              f'creates (use ids <= v0 = {v0()})')
+        if isinstance(b, str):            # rows supplied by a Cell-modelled asset on this path
+            if b != 'supplier':
+                raise ValueError(f'unknown book source {b!r}')
+            b = Supplier[s].opening_rows()
         books[cid] = assetlib.attach(b.with_origin(cid) if b.pk_origin[0, 0] < 0 else b,
                                      info, Universe.csas, label=f'opening cohort {cid}')
         q[cid] = np.asarray(o.units[i], float)
@@ -239,8 +243,8 @@ def enc(t):
 
 def haircut_rates(d, t, on):
     """Haircut rate per package of cohort d in month t on 'receipts' or 'sales' (0.0: none)."""
-    hc = Universe.haircuts
-    if not hc.any(on):
+    hc = run_spec().haircuts
+    if hc is None or not hc.any(on):
         return 0.0
     b = cohort(d)
     return hc.rates(b, on, mh.months_held(b, t))
@@ -319,7 +323,7 @@ def plan(t):
     """The TradePlan of month t: the strategy's decision, or the funding rule."""
     if is_decision(t):
         return decision(t)['plan']
-    need = param('min_cash') - liquidity_pre(t)
+    need = funding_need(t)
     if need <= 0:
         return pf.empty_plan(t, C, status='none', method='none')
     return strategy().fund(qty(t - 1), enc(t - 1), books(t - 1), vals(t), need,
@@ -400,10 +404,38 @@ def decision(t):
     return out
 
 
-def stress_dmtm(t):
+def last_decision(t):
+    """The latest decision month at or before t (-1: none since the opening)."""
+    for u in range(t, v0() - 1, -1):
+        if is_decision(u):
+            return u
+    return -1
+
+
+def held_buffer(t):
+    """The margin buffer kept between decisions: the buffer policy applied to the positions
+    held after the latest decision (0 before the first decision unless ``buffer_at_open``)."""
+    d = last_decision(t)
+    if d < 0:
+        return buffer_after(v0() - 1) if param('buffer_at_open') else 0.0
+    return buffer_after(d)
+
+
+def funding_need(t):
+    """Liquidity the funding rule raises in a month without a decision: liability payments
+    and receipts must leave the held margin buffer intact (floor = buffer + ``min_cash``,
+    before the month's margin call), and the margin call itself may draw on the buffer but
+    never leaves cash below ``min_cash`` (no borrowing)."""
+    lq = liquidity_pre(t)
+    call = float(call_pre(t).sum())
+    return max(param('min_cash') + held_buffer(t) - (lq - call), param('min_cash') - lq)
+
+
+def stress_dmtm(t, after=False):
     """[S, NS]: change of the derivative MTM per netting set under each named stress
-    (revaluation: rates, FX and spreads together), positions held before the decision."""
-    q = qty(t - 1)
+    (revaluation: rates, FX and spreads together), positions held before the decision at
+    close t (``after``: held after month t)."""
+    q = qty(t) if after else qty(t - 1)
     js = [Scenarios.shock_index(n) for n in param('stresses')]
     out = np.zeros((len(js), NS))
     for k, j in enumerate(js):
@@ -414,10 +446,10 @@ def stress_dmtm(t):
     return out
 
 
-def linear_dmtm(t, sign):
+def linear_dmtm(t, sign, after=False):
     """[NS]: the linear estimate -- parallel risk columns times ``stress_bp`` -- on the
     positions held before the decision (setting)."""
-    q = qty(t - 1)
+    q = qty(t) if after else qty(t - 1)
     out = np.zeros(NS)
     cols = [Scenarios.shock_index(f'par.{c}') for c in Scenarios.set_info().currencies]
     for d in q:
@@ -431,15 +463,24 @@ def buffer(t):
     """Liquidity buffer for margin calls (policy Cell): the worst named stress revalued
     (default) or the linear estimate times a multiplier (setting), netted across agreements
     (default) or gross (setting)."""
+    return buffer_on(t, False)
+
+
+def buffer_after(t):
+    """The buffer policy on the positions held after month t."""
+    return buffer_on(t, True)
+
+
+def buffer_on(t, after):
     method = param('buffer_method')
     mode = param('buffer_mode')
     if method == 'none':
         return 0.0
     if method == 'stress':
-        return pf.buffer(stress_dmtm(t), mode)
+        return pf.buffer(stress_dmtm(t, after), mode)
     if method == 'linear':
-        return param('buffer_mult') * max(pf.buffer(linear_dmtm(t, 1), mode),
-                                          pf.buffer(linear_dmtm(t, -1), mode))
+        return param('buffer_mult') * max(pf.buffer(linear_dmtm(t, 1, after), mode),
+                                          pf.buffer(linear_dmtm(t, -1, after), mode))
     raise ValueError(f'unknown buffer method {method!r}')
 
 
