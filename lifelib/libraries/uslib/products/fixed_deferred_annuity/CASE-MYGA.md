@@ -21,10 +21,11 @@ formulas and its checks of the inputs.
 | Values | — | identical, bit for bit |
 | Instructions per projection, compiled | 2,338,466 | 2,380,976 (**+1.8%**) |
 | Loop time per projection, compiled | 149.8 µs | 137.5 µs: no measurable difference (section 3) |
-| Peak memory | 123.8 MiB | 102.7 MiB |
+| Peak memory, 14 committed policies | 123.8 MiB | 102.7 MiB |
+| Peak memory, a book of 20,000 policies | 112.9–114.5 MiB | 136.6–136.8 MiB |
 
-Measured on a cloud machine on the model's 14 committed policies; wall time at one and four workers on a reference
-machine, and larger books, are still to be measured (section 6).
+Measured on a cloud machine, on the model's 14 committed policies and on a book of 20,000 policies made by repeating
+them (section 3). Wall time at one and four workers on a reference machine is still to be measured (section 6).
 
 ## 1. Three cells side by side
 
@@ -270,6 +271,26 @@ instructions per projection, net of the extent and clamp cells it no longer call
 `cr, mr = credit_rate(t), market_rate(t)` stops the compiler reusing a computed power in `lapse_dyn_market` (+21,000).
 Reading attributes from the row instead of `Data` vectors saves 45,000.
 
+### A larger book
+
+The 14 committed policies repeated to 20,000 (`point_id` 1 to 20,000, each row a copy of a committed policy, in
+turn), with the same tables. Each build first projects the 14 committed policies once (tables read and prepared),
+then makes one pass over the 20,000. Every value of that pass equals modelx's value for the committed policy it
+copies, in every run. Instructions: one pass under callgrind. Loop time: seven rounds in one session, the three
+builds alternating, a fresh process per build per round; median and range. Peak memory: the process's maximum
+resident size, range over the seven rounds.
+
+| text | compiler | instructions per projection | ratio | loop time per projection | peak memory |
+|---|---|---:|---:|---:|---:|
+| released model | compiler with the open fast-SEC change | 2,339,425 | 1 | 150.3 µs (146.5–156.6) | 112.9–114.5 MiB |
+| released model | proposed compiler | 2,339,323 | 1.000 | 150.4 µs (147.4–159.5) | 122.7–123.3 MiB |
+| higher-level version | proposed compiler | **2,380,119** | **1.017** | 134.6 µs (129.7–147.8) | 136.6–136.8 MiB |
+
+Instructions per projection are within 0.05% of the 14-policy figures for each build. The loop-time ranges overlap:
+no measurable difference. Peak memory is the one figure that changes order: on 20,000 policies the higher-level
+version peaks about 23 MiB above the released model on the fast-SEC compiler and about 14 MiB above it on the proposed compiler,
+where on the 14 policies it peaked lower. Where that memory goes was not analysed.
+
 ## 4. Kept exactly as in the released model
 
 - The integer constants that stand for labels (`BEF_NB`, `DEATH`, `ALL`, `MVA_REF_YIELD`, `INITIAL`, `NONE`, ...) and
@@ -304,14 +325,20 @@ Reading attributes from the row instead of `Data` vectors saves 45,000.
   table; the spelling is open to review.
 - **Trace time.** The higher-level version takes longer to trace (65 s against 57 s for the released model on the same
   compiler, 37 s on the compiler with the fast-SEC change); build times are similar.
-- **Scope.** One model, the 14 committed policies; books beyond them were not tested. The released model declares no
-  collect route, so only the per-policy route was measured. Wall times are single-machine cloud diagnostics.
-- **Not yet measured.** Wall time at one and four workers and peak memory on a reference machine; a book larger
-  than the 14 committed policies.
+- **Scope.** One model: the 14 committed policies, and a book of 20,000 that repeats them (no policy outside the
+  committed 14 was tested). The released model declares no collect route, so only the per-policy route was measured.
+  Wall times are single-machine cloud diagnostics.
+- **Peak memory on the larger book.** The higher-level version peaks above the released model on 20,000 policies
+  (section 3); the cause was not analysed.
+- **Not yet measured.** Wall time at four workers; any measurement on the owner's or a reference machine.
 
 ## Appendix: reproduction
 
-Released model: lifelib-products commit `d9788b0`. Higher-level version: the folder `MYGA_US_SECH` beside this page.
+Released model: lifelib-products commit `d9788b0c5b92bf7859bcd610518b3a34cd143120`. Higher-level version: the folder
+`MYGA_US_SECH` beside this page, committed in `cd61dd6` and unchanged since. The code blocks in section 1 are the
+committed text of those two commits with docstrings left out; the `# Space.cell` line above each cell is added.
+Larger book: `model_point_table_sec.csv` with its 14 rows repeated in order to 20,000, `point_id` renumbered 1 to
+20,000 (and `policy_id` with it), every other column and every other input file unchanged.
 Compilers: modelx-cython fork `alexeybaran/modelx-cython` commit
 `59e8036531bc870cb4cc61c45a66ac11df06ccd8` with modelx fork commit `f83a55a0ca3b7f15896184234f2b8fd06a1da215`; the compiler with the
 fast-SEC change `eb7fcc41fcf07e94938d06e9433dc0bc42b3e4df` with modelx `fec516d`. Machine: a 4-core Intel Xeon

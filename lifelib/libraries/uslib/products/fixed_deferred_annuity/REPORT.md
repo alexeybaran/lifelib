@@ -271,6 +271,23 @@ committed points x 15). Every timed pass equal to live (0 mismatches). µs per p
 
 The ranges of the first three overlap: no measurable difference in loop time among them.
 
+**B3. A larger book: the 14 committed points repeated to 20,000.** `model_point_table_sec.csv` rows repeated in
+order, `point_id` (and `policy_id`) renumbered 1-20,000, every other column and input file unchanged. Each run:
+the 14 committed points once (warm), then one pass over the 20,000 (create item, `policy_cashflows()`, delete).
+Every value of every pass equal to live modelx of the committed point it copies (0 mismatches in all 24 runs).
+Ir: one pass under callgrind (same region and method as above). Loop: 7 alternating rounds, one session, fresh
+process per build per round. Peak: ru_maxrss of the timed process, range over the 7 rounds.
+
+| text | compiler | Ir / pass | Ir / projection | vs arm 3 | loop µs median (range) | peak MiB |
+|---|---|---:|---:|---:|---:|---:|
+| `c` (arm 3) | Fast SEC `eb7fcc4` | 46,788,499,518 | 2,339,425 | 1 | 150.3 (146.5-156.6) | 112.9-114.5 |
+| `c` (arm 2) | extended `59e8036` | 46,786,464,905 | 2,339,323 | 1.000 | 150.4 (147.4-159.5) | 122.7-123.3 |
+| **SECH** | extended `59e8036` | 47,602,371,201 | **2,380,119** | **1.017** | 134.6 (129.7-147.8) | 136.6-136.8 |
+
+Ir per projection within 0.05% of the 14-point figures. Loop ranges overlap: no measurable difference. Peak memory
+reverses against the 14-point run (SECH 102.7 there, lowest): SECH about 23 MiB above arm 3 and 14 MiB above arm 2;
+not analysed. Not tested: four workers; the owner's machine.
+
 **C. Ladder** (same sample throughout; `c` with that sample: 2,339,391):
 
 | step | Ir / projection | effect | Data lines | Projection lines |
