@@ -77,7 +77,7 @@ question 1); liabilities 1,000 MYGA policies valued at 50 annual closes with fiv
 | compiled | 0 rule, valuation 'all' | 7 | 0.65 / 0.74 | 1.98 / 2.38 | 8.33 / 9.42 (8.1) | **11.26 / 12.78** | 1.54 GB |
 | compiled | 1 rule, valuation 'selective' | 7 | 0.65 / 0.74 | 1.88 / 2.08 | 6.16 / 6.81 (5.7) | 9.10 / 10.02 | 1.37 GB |
 | compiled | 2 mandate (LP) | 3 | 0.65 / 0.66 | 2.02 / 2.06 | 7.06 / 7.27 (6.2) | 10.10 / 10.68 | 1.29 GB |
-| compiled | 3 rule, merged at decisions | 3 | W1MERGED_CMP |
+| compiled | 3 rule, merged at decisions | 3 | 0.63 / 0.64 | 2.04 / 2.04 | 12.27 / 12.65 | 15.17 / 15.47 | 3.68 GB |
 | exported | 0 'all' | 3 | 0.62 / 0.72 | 52.1 / 53.5 | 8.43 / 9.03 | 61.6 / 63.5 | 1.51 GB |
 | exported | 1 'selective' | 3 | 0.62 / 0.62 | 51.8 / 52.3 | 6.49 / 6.86 | 60.2 / 60.3 | 1.35 GB |
 | exported | 3 merged at decisions | 3 | 0.61 / 0.80 | 48.4 / 49.3 | 12.47 / 12.53 | 61.9 / 62.8 | 3.67 GB |
@@ -117,7 +117,7 @@ and saves 28% of the run (9.42 → 6.81 s); the remaining time is decisions. **R
 
 Merging pays from about a dozen live cohorts: below that the per-cohort Cells are cheap, above it
 the fold costs less than carrying the cohorts. With W1's annual decisions (31 cohorts at most)
-merging at every decision costs time (run 9.0 → 12.5 s exported) and memory (take / merge of the
+merging at every decision costs time (run 9.4 → 12.7 s compiled) and memory (take / merge of the
 5,000-row book each year). **Recommendation: `MergePolicy(threshold=12)`; off by default is
 also defensible.** Results are bit-identical with and without merging (`test_merging_same_results`).
 
@@ -146,7 +146,7 @@ liability key-rate sensitivities (worst relative 5.2e-13, the compiled product m
 summation order). Stress path 9001: a margin call is met from the held buffer with no forced
 sale; without the buffer the same call forces sales (`test_margin_call_met_from_buffer`).
 
-**Build times**: kernels 1 min; W1 export 12 s; W1 compile COMPILE_W1; T = 36 parity compile 17 min.
+**Build times**: kernels 1 min; W1 export 12 s; W1 trace + compile 17 min (72 traced months; full-horizon tracing peaked at ~6 GB); T = 36 parity compile 17 min.
 
 ## What changed in the interfaces relative to X-INT, and why
 
@@ -174,7 +174,7 @@ merging and code assignment cannot change a plan).
 |---|---|---|
 | A Space derived (`bases=`) from a child Space does not get the base's child Spaces, and a relative Reference set on the base resolves to the static parent Space in the derived Space's items | a framework's `Trial` derived from `Run` had no `Decision` and read the static `Path` | `repro/repro_derived_child.py`; `build.derive_run` creates the child and sets the References |
 | A Cell cannot return None | optional results return 0 (`flow_pool`, `new_cohort`) | known |
-| modelx-cython tracing holds every traced value | the W1 trace (600 months, 5,000 units) peaked at ~6 GB; compiling took COMPILE_W1 | sample the full horizon only when needed |
+| modelx-cython tracing holds every traced value | the W1 trace (600 months, 5,000 units) peaked at ~6 GB; compiling took 17 min | sample the full horizon only when needed |
 | modelx-cython accepts a spec entry for a Space that does not exist at that level (a nested Space declared at the top) without a warning | `Run`'s `d` (merge ids) was sized from the 72-month trace; compiled W1 run 3 failed with "argument index out of range" | `repro/repro_spec_unknown_space.py`; `compile.spec` nests `Run` under `Path` |
 | (build note) a Cython kernel without `freethreading_compatible=True` re-enables the GIL on 3.14t, silently serialising workers | first parallel run was serial | `repro/repro_freethreading_gil.py`; `build_ext.py` sets the directive |
 | (harness) a script that puts the source tree first on `sys.path` after `almcore_path` imports the Python kernels silently | early live timings were pure Python (correct, ~100x slower) | `almcore_path.setup()` re-asserts the compiled copy; `test_compiled_kernels_in_use` |

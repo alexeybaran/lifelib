@@ -80,7 +80,7 @@ print(m.Path[0].Trial[2.0e6].cash(T - 1))
 
 ```bash
 python bench/w1_build.py ~/alm_build/core1/w1exp              # export W1 (T = 600)
-python bench/w1_build.py ~/alm_build/core1/w1cmp compile      # compile W1 (~20 min)
+python bench/w1_build.py ~/alm_build/core1/w1cmp compile      # compile W1 (~17 min)
 taskset -c 0 python bench/w1.py ~/alm_build/core1/w1cmp core_model_cy 0
 python bench/cohorts.py build ~/alm_build/core1/cohorts; python bench/cohorts.py run ... R
 python bench/parallel.py build ~/alm_build/core1/par 600 5000  # then, under 3.14t:

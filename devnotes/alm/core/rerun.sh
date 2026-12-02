@@ -5,7 +5,7 @@
 #   python build_ext.py                                   # kernels, 3.13 (~1 min)
 #   ~/.venv-alm-ft/bin/python build_ext.py ~/alm_build/core1/pkg314t   # kernels, 3.14t
 #   python bench/w1_build.py ~/alm_build/core1/w1exp      # W1 export (T = 600)
-#   python bench/w1_build.py ~/alm_build/core1/w1cmp compile          # W1 compiled (~20 min)
+#   python bench/w1_build.py ~/alm_build/core1/w1cmp compile          # W1 compiled (~17 min)
 #   python bench/parity.py build ~/alm_build/core1/parity             # parity model (~15 min)
 #   python bench/cohorts.py build ~/alm_build/core1/cohorts           # many small cohorts
 #   python bench/parallel.py build ~/alm_build/core1/par 600 5000     # scenarios in parallel
