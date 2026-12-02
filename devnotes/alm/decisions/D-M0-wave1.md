@@ -263,3 +263,24 @@ machine; not re-run here (the four compiled model variants take ~13 minutes each
 | Credit spreads in forward views | Spread evolution **can be supplied as a scenario** (spread paths are part of the scenario set). When it is not supplied, the default is **grading to a long-term level**; flat and forward-implied remain as settings. The long-term levels and the grading period are inputs. |
 | Prescribed regulatory shifts, short end | Tenors under one year take the one-year shift. |
 | Prescribed regulatory shifts, currencies | For EBS, all currencies are shifted at once. |
+
+### P-SCOPE — independent review (2026-12-02): merge after fixes
+
+Review: `../reviews/REVIEW-p-scope.txt`, reproducers `../reviews/p-scope-repro/` (r01-r12).
+The reviewer ran the core, export and serialize suites on both builds (base 1831 passed,
+patched 1852; the only differences are the tests the patch itself changed) and confirmed
+that 14 of 15 kinds of edit invalidate correctly, that failure paths leave clean state, and
+that the implicit trigger is the right design.
+
+| Finding | Severity | Status |
+|---|---|---|
+| F1 editing the Space formula of a scoped callee (or renaming its parameter, or `del_formula`) leaves a stale result | high — **reproduced by the orchestrator** (returns 2.0 where 12.0 is correct) | fix assigned |
+| F2 exports keep private items alive for scoped Cells calls | medium (memory, not answers) | fix assigned |
+| F3 compiled models: answers correct, but every item is retained and workers are refused; the author's "silently wrong result" hazard was **not** confirmed | medium | guard on the modelx side assigned; compiler support to be specified |
+| F4 empty domain: sums read as integer 0 and hide misspelt names | low | keep raising by default, explicit option |
+| F5 tracebacks lose line numbers through scoped calls | low | fix assigned |
+| F6 +135 ns per external call from inside a collect item; F9 a domain passed as a parameter is O(N^2) | low | fix assigned |
+| F7 a scoped Cells that assigns its own value writes a private key into durable data | low | fix assigned |
+| F8 (pre-existing) wrapping the item in a namedtuple, closure or partial makes the call durable | known limit | to be documented |
+
+The prototype stays unmerged until these are fixed and re-verified.

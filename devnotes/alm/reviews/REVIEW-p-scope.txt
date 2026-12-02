@@ -1,0 +1,342 @@
+REVIEW -- P-SCOPE prototype (modelx branch alm/p-scope, 4 commits on 990d585)
+==========================================================================
+Reviewer: independent review, 2026-12-02. Worktree reviewed at 0ea98cf, unmodified.
+Reproducers: /home/user/lifelib/devnotes/alm/reviews/p-scope-repro/ (rNN_*.py; each file's
+docstring has its command line). Base for comparison: `git archive 990d585` extracted to
+/home/user/alm_build/p-scope-review/base and put first on PYTHONPATH.
+
+
+VERDICT (five lines)
+--------------------
+MERGE AFTER FIXES. The core mechanism is mostly sound and does not change existing models:
+the suites match base, invalidation held in 14 of 15 edit kinds, and the failure paths leave
+clean state. One stale-result bug must be fixed first (F1). The export/compiled story must also
+be made loud, not silent (F2, F3). The empty-domain convention should be reworked before it
+becomes API (F4), and DESIGN.txt corrected where it overstates (section D).
+
+
+A. FINDINGS, RANKED BY SEVERITY
+-------------------------------
+
+F1  HIGH -- A Space-formula edit of a scoped collect callee leaves the enclosing durable result
+    stale (violates I3, "invalidation stays correct").
+    Scenario: Outer's items call Inner.collect(_space). Change Inner.formula. Same signature,
+    new dynamic Reference value: Outer.collect() returns the old value. Rename the collected
+    parameter, or del_formula: Outer.collect() returns the old value instead of raising "stale
+    declaration". The durable call Inner.collect(1) behaves correctly in each case.
+    Repro: p-scope-repro/r10_space_formula_stale.py (also the FAIL row
+    'scoped_callee_space_formula' in r01_invalidation_matrix.py).
+      top      before 1.0  after edit 6.0   -> recomputed
+      durable  before 2.0  after edit 12.0  -> recomputed
+      scoped   before 2.0  after edit 2.0   -> stale
+      rename collected parameter  scoped -> returned 2.0 (stale)   [durable: raises stale-declaration]
+      del_formula                 scoped -> returned 2.0 (stale)   [durable: raises stale-declaration]
+    Cause: a Space formula change goes del_formula -> UserSpaceImpl.del_all_itemspaces ->
+    self.collect_runner.clear(). That clears the callee's own results and their trace-graph
+    descendants. Scoped results have no trace-graph edge. Their only link is the callee's idstr
+    in the enclosing runner's `bases`. ItemSpaceManager never sees this edit, because the
+    `if runner.data` guard skips the callee and dirty_bases does not get the Space. The patch
+    added the bases sweep (R7) to del_collect only.
+    Fix: move the sweep ("clear every runner whose bases contain my idstr") into one helper.
+    Call it from del_collect and del_all_itemspaces, or from CollectRunner.clear() when the
+    clear is semantic. Add the three r10 cases as tests. Also audit every other path that
+    clears a runner directly, not through the trace graph: Space.clear_items() (harmless) and
+    the pipeline's removed-Space branch (covered via on_delete).
+
+F2  MEDIUM -- Exports silently retain every private root for scoped Cells calls. This covers
+    the design's own use case B (a domain Cells that takes the owner) and a scoped collect
+    keyed by a member Cells of the item. Live modelx keeps nothing. The export keeps the root
+    and all values cached in it.
+    Repro: p-scope-repro/r06_export_divergence.py
+      live:   Group.members entries 0 | Q.level entries 0 | Trial results 0
+      export: Group._v_members entries 3 | Q._v_level entries 3 | Trial._mx_collect_cache entries 6
+      export: Cell/Path objects alive after collect(): 8 (expected 2)
+      answers equal live: True True
+    Causes:
+      (a) Generated Cells caches are not routed to the root's scope. DESIGN 6.2 says so ("not
+          built"). But DESIGN 4.B / 4.E present use case B, whose `Group.members(owner)` is
+          exactly such a scoped Cells, as "prototyped ... live and export give identical answers;
+          nothing retained". DESIGN 6.3 then advises the opposite of 4.B (use a Reference or a
+          parameter as a scoped callee's domain).
+      (b) _mx_sys.scope_of recognizes BaseSpace only. Live key_owner also accepts Cells and
+          bound methods, so `Trial.collect(_space.need, x)` is scoped live and durable in the
+          export.
+    Fix (minimum): make the export loud. A generated cached Cells whose argument is a
+    registered private root raises NotImplementedError ("scoped Cells are not supported in
+    exports yet"). A cheap check is enough: `if _mx_sys._SCOPES` and the arg is a BaseSpace.
+    Teach scope_of about MethodType.__self__. Better: build 6.2. Add an export test for use
+    case B and for a scoped Cells call.
+
+F3  MEDIUM -- The compiler hazard is mis-stated. Wrong answers are refuted for
+    modelx-cython 9599e52. The real outcome is silent unbounded retention, and scoped models
+    cannot use compiled workers.
+    Experiment: a Path collect with a scoped Trial.collect(_space, x) and a scoped
+    Q.level(_space). Exported with the patched modelx, compiled by the unmodified compiler
+    (hook version 1). The hook was generated with item reuse (`_mx_reset_root__c_Path`).
+    Repro: r07_compiled_build.py then r07_compiled_probe.py
+    (cwd /home/user/alm_build/p-scope-review/cy, Python 3.13, ~35 s build).
+      compiled equal to live: True
+      Trial durable cache entries: 10 | live Path objects (static + items): 6   (expected 1)
+      with _mx_collect_workers = 4: ValueError "a formula of Path reads _model, _parent or
+      _space ... use one worker"
+    Why no wrong answer: the reuse path recycles a root only if `_mx_refcount(_mx_fast) == 1`
+    (modelx_cython/collect.py, the `retain` block). An unregistered root used in a scoped call
+    is a key in Trial._mx_collect_cache (and in Q._v_level), so its refcount is above 1. The
+    root is never reset and never reused, and the next coordinate gets a fresh root. The cost:
+    _mx_release_root_* clears only _mx_cells/_mx_roots/_space, not the typed _v_* slots. Every
+    path item is retained with all its values, which is the memory the feature exists to
+    release (use case A: ~70 MB per path). The refcount test is an incidental safety net. A
+    future reuse optimisation that drops it would turn this into wrong answers, so the
+    contract must not rely on it.
+    The design note's sentence ("can return a previous coordinate's result") and the matching
+    paragraph in collect_hook.rst are therefore inaccurate. Replace them with "retains every
+    root and its values; scoped calls also force one worker".
+    Minimum safe guard, all in modelx:
+      1. In collect_from_space, when scope is None and an argument is a BaseSpace with a
+         non-empty `_mx_roots` whose root is not registered and is not a Direct item, raise
+         RuntimeError. Not a Direct item means the root is not in its parent's
+         `_mx_itemspaces`; checked only on a miss. Suggested message: "a scoped collect()
+         from an item built by an unregistered collect hook (version 1); recompile with a
+         compiler that implements hook version 2".
+      2. Define hook version 2 as "registers roots with enter_collect_scope before reading
+         outputs and releases them (release_collect_item or an equivalent unregister) before
+         any reset or reuse". Keep accepting version 1, with guard 1 active.
+      3. Scoped Cells in compiled code bypass collect_from_space, so the runtime cannot guard
+         them. Until the compiler routes them, it should refuse at build time when the trace
+         sample shows a BaseSpace passed to a cached Cells or to a Space-formula parameter. The
+         compiler already detects `_space` reads (collect.py _reads_parents); extend that check.
+    Full compiler support: C1 as specified, with release ordered before the refcount check so
+    that reuse becomes possible again. Compiled dict caches with object keys routed to the
+    root's scope (C5). Workers allowed when `_space` is used only as a scoped-call owner token,
+    which needs an analysis that `_space` reaches only cached-call arguments. Then C2–C4 and C6.
+
+F4  MEDIUM-LOW -- The empty-domain result is shape-incorrect, hides typos and fakes the
+    declared modes.
+    Repro: p-scope-repro/r03_empty_domain.py
+      empty sum.cf[0]   (array field)        -> TypeError: 'int' object is not subscriptable
+      empty sum.cf.sum() (array field)       -> AttributeError: 'int' object has no attribute 'sum'
+      empty sum.by['lapse'] (nested field)   -> TypeError: 'int' object is not subscriptable
+      empty sum.cff (typo) -> 0          non-empty sum.cff (typo) -> AttributeError
+      hasattr(empty, 'individual') -> True   hasattr(full, 'individual') -> False (outputs had no 'individual')
+      individual-only outputs: non-empty .sum -> AttributeError; empty .sum.x -> 0
+    Actuarial sums are usually vectors (cash-flow arrays) or nested dicts. Use case C's
+    `CohortVal.collect(...).sum.value` is such a sum, and there the scalar 0 fails at the first
+    index, far from the cause. The author's concern (a typo reads 0) is real but secondary.
+    Alternatives, in my order of preference:
+      (1) Keep raising ValueError by default. Add an explicit `empty=` to set_collect: a
+          zero-argument function returning the outputs dict for an empty domain (e.g.
+          `{'sum': {'cf': np.zeros(T)}}`), or `empty='zero'` to opt into the current behaviour.
+      (2) Return a result with `is_empty`/`len(result.individual) == 0`, whose `sum` fields
+          raise a dedicated EmptyDomainError naming the field.
+      (3) A typed additive identity (`_Zero`, where `0 + x == x`, indexing returns itself, and
+          an unknown field still raises). This fixes shapes but not typos.
+    Whichever is chosen, an empty result must not invent `individual`/`sum` sections that the
+    non-empty result would not have.
+
+F5  LOW-MEDIUM -- Formula tracebacks lose their lines through scoped calls.
+    Repro: p-scope-repro/r02_traceback_mislabel.py. The same chain inside a collect item,
+    differing only in the first argument:
+      durable: 2: P[1].value(), line 3 / 3: Q.outer(item=1, n=3), line 3 / 4: Q.inner(...)
+      scoped : 2: P[1].value()         / 3: Q.outer(item=<Namespace object at 0x...>, n=3) / 4: Q.inner(...)
+    ErrorStack pairs a traceback frame with a rolledback node only after a modelx frame named
+    `on_eval_formula`. Scoped nodes run through `on_eval_scoped`, but are still pushed onto
+    `rolledback`, so the pairing breaks. With a durable call inside a scoped call, the durable
+    frame's line goes to the wrong node. (Collect tracebacks are already shifted by one in base;
+    that is not this finding.) Fix: let ErrorStack also match `on_eval_scoped` (and
+    `_evaluate`), or route through a function named on_eval_formula. Add a repr for private
+    items (DESIGN 10 already asks for one).
+
+F6  LOW -- Hot path: about +135 ns per external call made from inside a collect item. Outside
+    collect, nothing changes.
+    Measured (quiet-run, taskset -c 1, load 0.8–1.0 on 4 cores): check_reachable 101 ns per
+    call (85 ns net of the empty lambda). key_owner((3,)) 268 ns versus base owns_cache_key
+    216 ns. Workload timings:
+      100k first-time Cells calls (outside collect): base min 0.407 s, patched 0.384 s
+      200k cache-hit calls (outside collect):        base min 0.186 s, patched 0.174 s
+      collect 2,000 items x (40 hits + 10 private):  base min 0.368 s, patched 0.341 s
+      collect 1,000 items x 300 external hits:       base 0.517–0.585 s, patched 0.500–0.622 s
+                                                     (medians ~0.54 / ~0.57)
+    These are within noise. The analytic cost bounds the worst case (pure external cache-hit
+    reads from items) at roughly 5–8%. DESIGN's "+0.4% median" fits workloads dominated by
+    private work, not this one. Code read: CallStack.append/pop and eval_node outside a frame
+    run the same statements as base.
+    Fix: call frame_of(obj) once in eval_node and test the frame against the chain. That
+    replaces both owner_of (a loop of `in spaces` tests) and check_reachable, and it is cheaper
+    than base. Also fast-path key_owner for keys made only of int/float/str.
+
+F7  LOW -- A scoped Cells formula that assigns its own value writes a private key into the
+    callee's durable data. (I1 broken; _check_sanity does not notice.)
+    Repro: p-scope-repro/r11_self_assign.py. With `me = Q.g` as a Reference, the formula
+    `g(item, n)` does `me[item, n] = ...`. set_value_from_key stores into Q.g.data because the
+    scoped node is the top of the call stack:
+      Q.g durable data keys after collect: [(<Namespace ...>, 3), (<Namespace ...>, 3)]; _check_sanity passed
+    Fix: in set_value_from_key, when the top node is scoped (scoped_marks[-1] == len-1), store
+    into the owner's scoped dict or raise. Extend _check_sanity to assert I1: no durable data
+    key, runner key or param_spaces key holds an object whose frame_of() is set.
+
+F8  LOW (pre-existing, but I1 is now stated as an invariant) -- key_owner's search has holes.
+    A key wrapped in a namedtuple or any tuple subclass, a closure, or a functools.partial is
+    treated as durable. The durable cache then keeps the private item alive, and
+    `Q.f((_space, 1))` (scoped) and `Q.f(Pair(_space, 1))` (durable, retained) get different
+    lifetimes. Reading through the wrapper still raises the boundary error, so values stay
+    correct.
+    Repro: p-scope-repro/r05_escape.py (identical rows on base, except that the plain tuple
+    used to raise).
+    Fix: search `isinstance(value, tuple)`, not the exact type. Document that functions and
+    other objects in keys are opaque. Optionally, on a durable *miss* inside a frame, refuse
+    keys holding non-builtin objects whose gc referents include a private Impl (cost only on
+    misses). Keep a test that `Other[_space]` still raises the old message (it does; see r05).
+
+F9  LOW -- A domain passed as a parameter is quadratic in the domain size. The whole tuple is
+    also an argument of every item, so every item-key hash is O(N).
+    Repro: p-scope-repro/r12_param_domain_quadratic.py
+      N= 2000 param 0.153 s / ref 0.119 s;  N=32000 5.19 / 1.85;  N=64000 19.3 / 4.5 (x4.3)
+    Fix: document it ("for large domains use a Reference or a domain Cells"). Or wrap the
+    domain value in a hash-caching tuple subclass before it becomes an item argument; that
+    needs F8's isinstance search. Also, `P.collect([1, 2])` fails with a bare "unhashable
+    type: 'list'"; say "pass the domain as a tuple".
+
+F10 LOW -- Export registry details (reasoned, not reproduced).
+    (a) _evaluate_collect / collect_from_space call enter_collect_scope(root) before the
+        `try:`. An asynchronous KeyboardInterrupt in between leaks the entry. `_SCOPES` then
+        stays non-empty, so every later call pays for scope_of, and the root is retained.
+        Register inside the try.
+    (b) The innermost root is chosen by a global itertools.count serial. A per-thread stack of
+        registered roots would give the same answer without shared state. It would also give
+        the export a chain check equivalent to live R3, which the export lacks: reading a
+        released or inner root there is not detected.
+    (c) In a worker, a scoped collect takes the serial path and skips `guard_factory`. Base
+        applies guard_factory to nested collects in workers (via _collect_once ->
+        _evaluate_collect), so a scoped Space that is in locked_spaces or has a Space formula
+        builds its roots without the model lock. I could not make this fail.
+        r09_freethreaded_export.py (3.14t, GIL off, 4 workers, 16 paths, plain / unlocked
+        durable read / locked_spaces): 0 mismatches in 10 runs each, registry empty, no
+        Trial results retained.
+
+
+B. QUESTIONS ASKED, ANSWERED
+----------------------------
+
+1. Invalidation. r01_invalidation_matrix.py runs a 3-level nest: Run item -> scoped Mid.collect
+   -> scoped Inner.collect -> scoped Mkt.context(outer.run, q), driven by a bisection solver
+   making many scoped calls. Each edit is compared with a fresh model given the same edit.
+   PASS: (a) durable Cells formula, (b) Reference, (c) another Space's ItemSpace (Cells formula
+   and Space formula), (d) another collect's domain, (e) input value, callee Cells formula,
+   inherited (base Space) formula, level-3 Cells formula, new member plus formula, a Reference of
+   the owner's Space read through the owner. FAIL: Space formula of a scoped collect callee (F1).
+   Two rows (mid_ref, del_callee_cells_member) were vacuous, because the edit did not change the
+   answer.
+2. Escape and aliasing. An object the item owns is precisely: an Interface or BaseNamespace
+   whose _impl, or the CellsImpl behind a bound method, has a Space (the object itself if it
+   has param_spaces, else its .parent) with `_collect_frame` set. It is searched only inside
+   exact tuple and frozenset. Escapes: tuple subclasses, closures and partials (F8); in-formula
+   self-assignment (F7); exception state (executor.excinfo and ErrorStack f_locals keep private
+   items until the next run, as in base). Not found: a durable value or output holding a
+   private object (prepare_output rejects live types: r04 "live object in scoped outputs").
+   Equal-looking keys do not alias: private and Direct items are distinct objects hashed by
+   identity, and Cells.__eq__ is only reached on an identity hash match. The same callee called
+   scoped and durably gets two entries, both correct. Mutable or identity-hashed arguments are
+   unsafe exactly as in durable caches (no new risk).
+3. Behaviour change. Ran pytest on modelx/tests/core, export and serialize for both builds
+   (venv Python 3.13.18). Base: 1831 passed, 6 skipped, 1 failed. Patched: 1852 passed,
+   6 skipped, 1 failed. The failure is export/test_lifelib.py::test_assets in both (QuantLib
+   missing). Per-test diff: only the 3 renamed tests, the 19 + 3 new tests, and the
+   test_invalid_domains ids shifted by removing the `()` case. Changing the three assertions is
+   justified: the error they asserted is what the feature replaces, and the new assertions also
+   check that nothing durable is left. Coverage that remains asserted only by my r05: callees
+   without on_eval_scoped (ItemSpace creation) still raise the old message. Add a test for it.
+   Hot-path cost: F6.
+4. Failure paths (r04_failures.py): exceptions in scoped Cells, BaseException, the domain, and
+   output preparation; re-entering the owner's own collect (RecursionError); scoped recursion
+   3,000 and 60,000 deep. After each, the call stack, idxstack, scoped_marks, refstack and
+   collect_frame are all empty, nothing is cached, _check_sanity passes and the next collect is
+   correct. Caught errors are covered by the author's test. Tracebacks: F5.
+5. Domains: F4 (empty), F9 (parameter domains). Duplicates and unhashables raise. A domain
+   Cells with defaulted parameters works (Q.collect(), Q.collect(4), Q.collect(c=0)). A domain
+   that changes between calls is cached per key like any Cells, and is invalidated through
+   Reference/Cells edges (r01 d_other_collect).
+6. Exports: the registry, release and serial-only scoped path work (author tests, r09). They
+   differ from live in retention (F2), have no reachability errors (F10b), and skip the factory
+   guard (F10c). Free-threaded 3.14t: no failure found (r09).
+7. Compiler: F3.
+8. Design: section C.
+
+
+C. DESIGN: IMPLICIT TRIGGER VERSUS AN EXPLICIT FORM
+---------------------------------------------------
+Once a cached call may take a private object at all, it has only one sound meaning: the value
+is private to the object's owner. So the rule is not really an API choice. The alternative is
+to keep raising. In that sense the implicit trigger is right, and I would ship it, provided
+F8 and F5 are fixed. In model code, `Trial.collect(_space, b)` reads naturally, and the same
+formula caches durably when run from a Direct item, which is useful for inspection.
+
+Its weaknesses are real but fixable:
+  * Accidental non-triggering. A wrapper type silently makes the call durable and retained
+    (F8).
+  * Lifetime cannot be seen at the call site or in tracebacks (F5: "Namespace object at
+    0x...").
+  * Moving a formula from a collect item to a Direct item changes its memory behaviour with no
+    message.
+
+An explicit form adds clarity without adding soundness. Examples: `Trial.collect.within(_space,
+...)`, `Space.evaluate(...)`, or a declared `scope=` on set_collect. Its real value would be an
+error when the caller expected scoping but is not inside an item. If the owner wants that,
+add it as optional sugar that asserts "this call must be scoped". Do not make it the trigger.
+
+Do not ship (iii-b)-style extent capture. The note's reasons hold.
+
+
+D. DESIGN.txt VERSUS THE CODE
+-----------------------------
+  * 2(i) failure modes, 8 C1 and collect_hook.rst: "silently caches scoped calls durably and,
+    with item reuse, can return a previous coordinate's result". With the current compiler it
+    does not; it retains every root and its values, and forbids workers (F3).
+  * 4.B and 4.E: use case B "prototyped", "live and export give identical answers; nothing
+    retained". B's domain Cells takes the owner, which is a scoped Cells, which is not built in
+    exports (F2). 6.3's advice contradicts 4.B.
+  * 5.2 I1/I3 and "checked by _check_sanity": I3 is broken by Space-formula edits (F1), I1 by
+    self-assignment (F7), and _check_sanity checks neither.
+  * 7: the overhead figures are for workloads dominated by private work. Per external call
+    from an item the cost is about +135 ns (F6).
+  * 7: "All 1,405 core tests pass". I count 1,411 core tests in the patched build (1,409 passed,
+    2 skipped). This is a bookkeeping difference only.
+  * 6.1 matches the code. In 5.1, R1–R8 match the code except where F1 and F7 apply.
+
+
+E. WHAT I RAN, AND WHAT I DID NOT
+---------------------------------
+Ran:
+  * The full core/export/serialize suites on base and patched builds, compared per test
+    (junit XML).
+  * r01–r12 on the patched build; r02 (base variant), r05 and r10 also on base.
+  * One compiled build with modelx-cython 9599e52 in /home/user/.venv-alm, with the patched
+    modelx first on PYTHONPATH.
+  * The free-threaded export test in /home/user/.venv-alm-ft (3.14.6t, GIL off), with the
+    patched modelx on PYTHONPATH.
+  * Timings under /home/user/alm_build/quiet-run, taskset -c 1. Load at start 0.21 / 0.80 /
+    0.83, at end about 0.95 (the machine is shared; read ratios, not absolutes).
+
+Did not:
+  * Run the author's 9-path X-SBA demonstration or memory runs.
+  * Test free-threaded *compiled* models: workers are refused anyway (F3).
+  * Fix anything, or touch the worktree.
+  * Test pickling/serialisation of models while a collect is in flight. There is no persistent
+    scoped state to serialise.
+  * Construct a failing case for F10c.
+
+
+F. OPEN QUESTIONS FOR THE OWNER
+-------------------------------
+  1. Empty domains: raise by default and add `empty=` (my preference), or a zero convention?
+     This decides public API (F4).
+  2. Exports: build 6.2 now, or ship scoped *Cells* as live-only with a loud export error
+     (F2)? Use case B as written needs one of them.
+  3. Hook contract: bump to version 2 with the runtime guard of F3, or have the compiler refuse
+     at build time? I recommend both: the runtime guard covers collect, the build-time refusal
+     covers Cells.
+  4. Should the documented owner token be `_space` only? `_space.Child` and `_space.cf` create
+     separate entries, and `_space.cf` is not recognised in exports (F2b).
+  5. Is the quadratic parameter domain (F9) acceptable if documented, or should the domain be
+     kept out of item keys?
+  6. Should I1 become machine-checked (in _check_sanity), given that it is the invariant the
+     whole design rests on?

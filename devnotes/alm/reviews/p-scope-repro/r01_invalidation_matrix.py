@@ -60,6 +60,18 @@ def _curve_formula(s):
     return {'refs': {'bump': 1.0}}
 
 
+def _inner_formula0(outer, q, one):
+    return {'refs': {'bump': 0.0}}
+
+
+def _inner_formula5(outer, q, one):
+    return {'refs': {'bump': 5.0}}
+
+
+def _v_bump():
+    return Mkt.context(outer.run, q) * 1.0 + bump
+
+
 def _one():
     return 1
 
@@ -82,7 +94,7 @@ def _shape9(run, t):
 
 def _ctx_initial(run, t):
     return (Data.level(t) * factor + Curve[run.s].rate() + Agg.collect().sum.x
-            + shape(run, t))
+            + shape(run, t) + run.weight)
 
 
 def build():
@@ -114,11 +126,12 @@ def build():
                       refs={'Inner': Inner, 'ones': (0,)})
     Mid.new_cells('w', lambda: Inner.collect(_space, 1).sum.v - x)
     Mid.set_collect(over={'one': 'ones'}, outputs=lambda: {'sum': {'w': w()}})
-    Inner.formula = lambda outer, q, one: None
+    Inner.formula = _inner_formula0
+    Inner.v.formula = _v_bump
 
     Run = m.new_space('Run', formula=lambda s: None,
                       refs={'Mid': Mid, 'Mkt': Mkt, 'scens': (1, 2, 3),
-                            'bisect': bisect})
+                            'bisect': bisect, 'weight': 1.0})
     Run.new_cells('run_self', lambda: _space)
     # solver: many scoped Mid.collect calls with different x
     Run.new_cells('root', _root)
@@ -147,6 +160,9 @@ EDITS = {
     'new_ref_in_callee_space': lambda m: (m.Mkt.new_cells('extra', _one), setattr(
         m.Mkt.context, 'formula', _extra_ctx)),
     'mid_ref': lambda m: setattr(m.Mid, 'ones', (0, 1)),
+    'scoped_callee_space_formula': lambda m: setattr(m.Inner, 'formula', _inner_formula5),
+    'owner_space_ref_read_via_owner': lambda m: setattr(m.Run, 'weight', 4.0),
+    'del_callee_cells_member': lambda m: (m.Mkt.new_cells('tmp', _one), m.Mkt.tmp._impl.spmgr.del_cells(m.Mkt._impl, 'tmp')),
 }
 
 
