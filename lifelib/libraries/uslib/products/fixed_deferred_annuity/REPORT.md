@@ -286,7 +286,34 @@ process per build per round. Peak: ru_maxrss of the timed process, range over th
 
 Ir per projection within 0.05% of the 14-point figures. Loop ranges overlap: no measurable difference. Peak memory
 reverses against the 14-point run (SECH 102.7 there, lowest): SECH about 23 MiB above arm 3 and 14 MiB above arm 2;
-not analysed. Not tested: four workers; the owner's machine.
+analysed in B4. Not tested: four workers.
+
+**B4. Memory: same driver at 14 points, and how it scales.** Correction: in table B and in the arms table the peak
+memory of `c` (122.4, 123.8) comes from the gate's driver, whose process holds 124 MiB after import; SECH's 102.7 from
+`rpipe mem`. They are not comparable. Same driver (`rpipe mem`, one pass of the 210 projections, no harness besides):
+
+| text | compiler | peak MiB | after import MiB |
+|---|---|---:|---:|
+| `c` (arm 3) | Fast SEC `eb7fcc4` | 96.4 | 90.2 |
+| `c` (arm 2) | extended `59e8036` | 97.4 | 91.3 |
+| SECH | extended `59e8036` | 97.9 | 91.4 |
+
+Scaling, one probe for all three (load, every no-argument `Data` cell called once, the first projection, the 14
+points, one pass over the book; 0 mismatches). Peak resident MiB (VmHWM), slope 5,000 -> 50,000:
+
+| text | compiler | 5,000 | 20,000 | 50,000 | KiB / policy |
+|---|---|---:|---:|---:|---:|
+| `c` (arm 3) | Fast SEC `eb7fcc4` | 100.5 | 113.1 | 139.8 | 0.90 |
+| `c` (arm 2) | extended `59e8036` | 104.6 | 126.9 | 171.4 | 1.52 |
+| SECH | extended `59e8036` | 108.5 | 140.7 | 205.2 | 2.20 |
+
+Live bytes (tracemalloc) kept by each stage at 50,000 policies, MiB (arm 3 / arm 2 / SECH): `model_point_table` 17.3 /
+35.2 / 35.2; `model_point_numbers` 6.9 / 17.9 / 17.9; `model_points` - / - / 34.0; 37 attribute vectors about 14 /
+about 14 / -; first projection + pass 5.0 / 5.0 / 5.0; total above import 38.4 / 67.4 / 94.3. The extended compiler's
+excess is its prepared copy of each table cell's frame, made when the cell returns (runtime `table_cells.bind_frame`;
+`np.stack` of the columns) and kept beside the frame, also for frames only Python `Data` formulas read. SECH's own is
+`model_points`, a copy of the point table with three columns (pandas about 16 MiB, prepared about 17 MiB). The pass
+adds 0.9 MiB at 20,000 and 2.3 MiB at 50,000 in all three (items are released).
 
 **C. Ladder** (same sample throughout; `c` with that sample: 2,339,391):
 
