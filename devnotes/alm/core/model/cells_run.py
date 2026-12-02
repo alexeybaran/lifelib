@@ -356,9 +356,14 @@ def cash_call(t):
 
 
 def liquidity_pre(t):
-    """Reporting-currency liquidity before trades: reporting cash, foreign cash at the sweep
-    rate, net margin call."""
-    return float(mh.liquidity(cash_pre(t), P.fxv(t), REP, param('fx_cost')) + call_pre(t).sum())
+    """Reporting-currency liquidity before trades, after the margin call: reporting cash,
+    foreign cash (a foreign CSA's margin included) at the sweep rate."""
+    return float(mh.liquidity(cash_call(t), P.fxv(t), REP, param('fx_cost')))
+
+
+def liquidity_before_call(t):
+    """As ``liquidity_pre`` before the month's margin call."""
+    return float(mh.liquidity(cash_pre(t), P.fxv(t), REP, param('fx_cost')))
 
 
 def new_cohorts(t):
@@ -390,11 +395,11 @@ def liquidity_after_decision(t):
     _, tc, _ = mh.plan_trades(pl, t, new_cohorts(t), cohort, lambda d: val(d, t),
                               lambda d: haircut_rates(d, t, 'sales'), qty(t - 1), C)
     conv, _ = mh.plan_fx(pl, C, P.fxv(t))
-    c = cash_pre(t) + tc - np.asarray(pl.cost, float) + conv
     q = held_after_decision(t)
     m = sum((pf.mtm_by_netting(cohort(d), q[d], dval(d, t), NS) for d in q), np.zeros(NS))
-    return float(mh.liquidity(c, P.fxv(t), REP, param('fx_cost'))
-                 + (m - coll_pre(t) @ P.fxv(t)).sum())
+    vm_ = pf.coll_matrix(m / P.fxv(t)[csa_ccy()], csa_ccy(), C) - coll_pre(t)
+    c = cash_pre(t) + tc - np.asarray(pl.cost, float) + conv + vm_.sum(axis=0)
+    return float(mh.liquidity(c, P.fxv(t), REP, param('fx_cost')))
 
 
 def sale_haircuts(t):
@@ -432,23 +437,34 @@ def trades(t):
     cost = np.asarray(pl.cost, float)
     tc = tc - cost
     conv, fxc = mh.plan_fx(pl, C, P.fxv(t))
-    if Strategy.defaults['sweep']:
-        pre = cash_pre(t) + tc + conv
-        f = P.fxv(t)
-        for k in range(C):
-            if k != REP and pre[k] != 0.0:
-                ck, c1 = pf.fx_convert(pre[k], k, REP, f[k], Strategy.defaults['fx_cost'], C)
-                conv = conv + ck
-                fxc += c1
     return {'dq': dq, 'trade_cash': tc, 'haircut': hl, 'conv': conv, 'cost': cost,
             'cost_rep': float(cost @ P.fxv(t)) + fxc, 'cash': tc + conv, 'plan': pl}
+
+
+def sweep(t):
+    """Foreign cash swept to the reporting currency at the end of month t (policy
+    ``sweep``), AFTER the variation margin: a margin call in a CSA's foreign currency is
+    met from the swept reporting cash at one FX cost (review finding 5).  Returns (change of
+    cash by currency, FX cost in reporting currency)."""
+    out = np.zeros(C)
+    fxc = 0.0
+    if not Strategy.defaults['sweep']:
+        return out, fxc
+    pre = cash_pre(t) + trades(t)['cash'] + vm(t).sum(axis=0)
+    f = P.fxv(t)
+    for k in range(C):
+        if k != REP and pre[k] != 0.0:
+            ck, c1 = pf.fx_convert(pre[k], k, REP, f[k], param('fx_cost'), C)
+            out = out + ck
+            fxc += c1
+    return out, fxc
 
 
 def cash(t):
     """Cash by currency after month t."""
     if t == v0() - 1:
         return opening_cash()
-    return cash_pre(t) + trades(t)['cash'] + vm(t).sum(axis=0)
+    return cash_pre(t) + trades(t)['cash'] + vm(t).sum(axis=0) + sweep(t)[0]
 
 
 def shortfall(t):
@@ -501,10 +517,8 @@ def funding_need(t):
     and receipts must leave the held margin buffer intact (cash floor + buffer, before the
     month's margin call), and the margin call itself may draw on the buffer but never leaves
     liquidity below the cash floor."""
-    lq = liquidity_pre(t)
-    call = float(call_pre(t).sum())
     fl = cash_floor(t)
-    return max(fl + held_buffer(t) - (lq - call), fl - lq)
+    return max(fl + held_buffer(t) - liquidity_before_call(t), fl - liquidity_pre(t))
 
 
 def stress_dmtm(t, after=False):
@@ -648,7 +662,7 @@ def id_cash(t):
         tc = tc - pf.by_ccy(b, b.leg_units(tr['dq'][d]) * val(d, t).lv, C)
     dcoll = (coll(t) - coll(t - 1) * P.acc(t)[csa_rate_ccy()][:, None]).sum(axis=0)
     expect = (cash(t - 1) * P.acc(t) + receipts(t) - P.liab_payment(t) + tc - tr['haircut']
-              - tr['cost'] + tr['conv'] + dcoll)
+              - tr['cost'] + tr['conv'] + sweep(t)[0] + dcoll)
     return cash(t) - expect
 
 
@@ -683,7 +697,7 @@ def id_value(t):
         return float('nan')
     tr = trades(t)
     f = P.fxv(t)
-    return value(t) - value_pre(t) + tr['cost_rep'] + float(tr['haircut'] @ f)
+    return value(t) - value_pre(t) + tr['cost_rep'] + sweep(t)[1] + float(tr['haircut'] @ f)
 
 
 def month_row(t):
@@ -696,7 +710,7 @@ def month_row(t):
             'liab_payment': float(P.liab_payment(t)[REP]),
             'vm': [float(x) for x in vm(t).sum(axis=1)],
             'coll': [float(x) for x in coll(t).sum(axis=1)], 'liquidity_pre': liquidity_pre(t),
-            'units_sold': float(np.sum(pl.sell_units)), 'cost': tr['cost_rep'],
+            'units_sold': float(np.sum(pl.sell_units)), 'cost': tr['cost_rep'] + sweep(t)[1],
             'haircut': float(tr['haircut'] @ P.fxv(t)), 'decision': bool(is_decision(t)),
             'live_packages': live_packages(t), 'cohorts': len(qty(t)),
             'id_cash': [float(x) for x in id_cash(t)], 'id_units': id_units(t),

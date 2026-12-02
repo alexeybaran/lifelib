@@ -101,7 +101,7 @@ def trade_log(R, s_info=None):
             hrec=hrec, hsale=hsale, cost=[float(x) for x in pl.cost],
             plan_fx=[[int(f), int(to), float(a), float(r_), float(pl.fx_cost_rate)]
                      for f, to, a, r_ in zip(pl.fx_from, pl.fx_to, pl.fx_amount, pl.fx_rate)],
-            sweep=bool(R.Strategy.defaults['sweep']), fx_cost=float(R.Strategy.defaults['fx_cost']),
+            sweep=bool(R.Strategy.defaults['sweep']), fx_cost=float(R.param('fx_cost')),
             merge=mrg)
     log['closing'] = dict(q={d: [float(x) for x in u] for d, u in R.qty(last).items()},
                           cash=[float(x) for x in R.cash(last)],
@@ -271,12 +271,6 @@ def replay(log):
         for f, to, a, rt, fc in m['plan_fx']:
             new[f] -= a
             new[to] += a * rt * (1.0 - fc)
-        if m['sweep']:
-            for k in range(C):
-                if k != REP and new[k] != 0.0:
-                    x = new[k] * m['fxv'][k]
-                    new[REP] += x - abs(x) * m['fx_cost']
-                    new[k] = 0.0
         date = m['date']
         for d in list(qty):
             lp = books[d]['last_pay']
@@ -302,6 +296,13 @@ def replay(log):
             for k in range(C):
                 new[k] += target[n][k] - coll[n][k] * acc[rc]
         coll = target
+        # the sweep of foreign cash to the reporting currency, after the margin
+        if m['sweep']:
+            for k in range(C):
+                if k != REP and new[k] != 0.0:
+                    x = new[k] * m['fxv'][k]
+                    new[REP] += x - abs(x) * m['fx_cost']
+                    new[k] = 0.0
         cash = new
         if m['merge']:
             mg = m['merge']

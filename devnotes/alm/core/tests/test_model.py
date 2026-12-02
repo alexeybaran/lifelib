@@ -227,6 +227,31 @@ def test_margin_call_in_a_decision_month_is_funded(m, r):
     assert m.Path[9001].Run[r].shortfall(_stress_month(m, 9001)) <= 1e-6 * abs(call)
 
 
+@pytest.mark.parametrize('r', [0, 1])
+def test_foreign_currency_csa_swept_after_margin(m, r):
+    """Review finding 5: CPTY3's CSA is in EUR (not the reporting currency).  Its variation
+    margin moves EUR cash; the sweep runs after the margin, so at every month end the foreign
+    cash is zero (no false shortfall from a negative EUR balance next to positive USD cash)
+    and the month's FX cost is the one sweep's.  On 30e0f88 (sweep before the margin) EUR
+    balances were left at month end and swept again the next month."""
+    R = m.Path[0].Run[r]
+    eur = m.Path.Scenarios.set_info().currencies.index('EUR')
+    ns = m.Universe.csas.index('CPTY3')
+    assert R.csa_ccy()[ns] == eur
+    moved = 0
+    for t in range(R.v0(), R.last() + 1):
+        v = R.vm(t)
+        moved += abs(v[ns, eur]) > 0
+        c = R.cash(t)
+        assert c[eur] == 0.0
+        assert R.shortfall(t) == pytest.approx(max(0.0, -c[R.REP]), abs=1e-9)
+        # the FX cost of the month: the plan's conversions and one sweep of the foreign cash
+        pre = R.cash_pre(t) + R.trades(t)['cash'] + v.sum(axis=0)
+        x = pre[eur] * m.Path[0].fxv(t)[eur]
+        assert R.sweep(t)[1] == pytest.approx(abs(x) * R.param('fx_cost'), rel=1e-12, abs=1e-12)
+    assert moved > 0                                    # the EUR CSA did see margin
+
+
 def test_buffer_policies(m):
     """Net (default) <= gross; the linear estimate times a multiplier is a setting."""
     t = 11

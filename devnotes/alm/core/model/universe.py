@@ -21,7 +21,9 @@ CCYS = ('USD', 'EUR')
 INDICES = (mkl.IndexDef('USD3M', 'USD.IDX3M', 'USD', 'UnitedStates.Settlement'),
            mkl.IndexDef('EUR3M', 'EUR.IDX3M', 'EUR', 'TARGET'))
 JOINT = ('TARGET', 'UnitedStates.Settlement')
-CSAS = CSATable((CSA('CPTY1', 'USD'), CSA('CPTY2', 'USD')))
+# CPTY3: a CSA in EUR, a non-reporting currency (EUR swaps are margined there; their
+# discount role stays the contract's own data)
+CSAS = CSATable((CSA('CPTY1', 'USD'), CSA('CPTY2', 'USD'), CSA('CPTY3', 'EUR')))
 SPREADS = (('AA.CORP', 0.0060), ('A.CORP', 0.0100), ('BBB.CORP', 0.0180))
 RATING_ROLE = {'GOV': 'USD.OIS', 'AA': 'AA.CORP.USD', 'A': 'A.CORP.USD', 'BBB': 'BBB.CORP.USD'}
 KEY_TENORS = (2, 5, 10, 20, 30)
@@ -140,7 +142,7 @@ def opening_contracts():
     out.append(hedged_eur_bond(new, 7, 0.031, 0.004, 1.08))
     out.append(fx_hedged_bond(new, 4, 0.029, 0.003, _add_years(new, 1), 1.10))
     out += [irs('USD', recent, 10, 0.040, False, 'CPTY2'), irs('USD', recent, 20, 0.041, False, 'CPTY2'),
-            irs('EUR', new, 10, 0.026, False, 'CPTY2')]
+            irs('EUR', new, 10, 0.026, False, 'CPTY3')]
     return out
 
 
@@ -190,7 +192,8 @@ def candidate_contracts(t, n_issuers=8, tenors=BOND_TENORS, eur_tenors=(5, 10, 2
     out += [hedged_eur_bond(eff, y, 0.0, 0.0, 1.08) for y in eur_tenors]
     for ccy in CCYS:
         for payer in (False, True):
-            out += [irs(ccy, eff, y, 0.0, payer, 'CPTY2') for y in KEY_TENORS]
+            out += [irs(ccy, eff, y, 0.0, payer, 'CPTY2' if ccy == 'USD' else 'CPTY3')
+                    for y in KEY_TENORS]
     for sell in (False, True):                       # order: buy EUR, then sell EUR
         fx = fxfwd(_add_years(eff, 1), 0.0, 'CPTY1', sell_eur=sell)
         out.append(dict(type='PKG', family='FXFWD', parts=[(fx, 1.0)], netting_set='CPTY1',
@@ -270,7 +273,7 @@ def scaled_contracts(n, seed=20261202, terms=(12, 361), n_issuers=60):
         elif f == 'IRS_USD':
             out.append(irs('USD', issue[2], max(1, rem // 12), 0.04, bool(rng.integers(0, 2)), 'CPTY2'))
         else:
-            out.append(irs('EUR', serial(2025, 1, 3), max(1, rem // 12), 0.03, bool(rng.integers(0, 2)), 'CPTY2'))
+            out.append(irs('EUR', serial(2025, 1, 3), max(1, rem // 12), 0.03, bool(rng.integers(0, 2)), 'CPTY3'))
         rates.append(c)
     return out, rates
 
