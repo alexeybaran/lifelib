@@ -1,7 +1,7 @@
-From 189d731a9ffd0238f934a3bafbe2cf8f7a9e461d Mon Sep 17 00:00:00 2001
+From 4cfe5a2a4a0a922cde8006abd22054717887b290 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 2 Dec 2026 02:39:13 +0000
-Subject: [PATCH 9/9] PERF: Analyze the formulas of a nested collect once per
+Subject: [PATCH 17/22] PERF: Analyze the formulas of a nested collect once per
  durable collect
 
 collect() analyzes the global names of each formula its items run once
@@ -21,10 +21,10 @@ Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
  2 files changed, 16 insertions(+), 1 deletion(-)
 
 diff --git a/modelx/core/collect.py b/modelx/core/collect.py
-index 894e663..d1ca77f 100644
+index f3cbcb7..233fa5a 100644
 --- a/modelx/core/collect.py
 +++ b/modelx/core/collect.py
-@@ -410,16 +410,17 @@ class CollectRunner(NodeFactoryImpl):
+@@ -414,16 +414,17 @@ class CollectRunner(NodeFactoryImpl):
          if owner is None:
              caller = (self, key)
              nodes, refs, bases = set(), set(), set()

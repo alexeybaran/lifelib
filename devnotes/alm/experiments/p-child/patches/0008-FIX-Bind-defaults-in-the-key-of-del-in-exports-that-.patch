@@ -1,0 +1,111 @@
+From 5bc713c1db6740c09b5c293d8210f8826887bd01 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 03:28:31 +0000
+Subject: [PATCH 08/22] FIX: Bind defaults in the key of del in exports that
+ declare collect
+
+In modelx, del Trial[b] for a Space formula lambda b, scen=0 deletes the
+item Trial[b] made, keyed (b, 0). The exported __delitem__ deleted the
+raw subscript and raised KeyError, so the spelling that releases a
+finished trial was not portable (review F7). In a model that declares
+collect, __delitem__ now binds the subscript with a generated
+_mx_item_key, as __getitem__ and __call__ do, and raises KeyError for a
+subscript that does not fit the parameters. Models without collect keep
+their generated code.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/export/exporter.py                     | 36 ++++++++++++++-----
+ .../export/test_collect_release_export.py     | 24 +++++++++++++
+ 2 files changed, 52 insertions(+), 8 deletions(-)
+
+diff --git a/modelx/export/exporter.py b/modelx/export/exporter.py
+index cd68c4a..1dee993 100644
+--- a/modelx/export/exporter.py
++++ b/modelx/export/exporter.py
+@@ -986,6 +986,23 @@ class SpaceTranslator(ParentTranslator):
+         del self._mx_itemspaces[item]
+     """)
+ 
++    # In a model that declares collect: the key is bound as __call__ binds
++    # it (defaults applied), so that ``del Trial[b]`` deletes the item that
++    # ``Trial[b]`` made, as in modelx, and an item deleted from a private
++    # collect item is released.
++    delitem_keyed = textwrap.dedent("""\
++    @staticmethod
++    def _mx_item_key({params}):
++        return {idx_args}
++
++    def __delitem__(self, item):
++        try:
++            _mx_key = {key_expr}
++        except TypeError:
++            raise KeyError(item) from None
++        _mx_sys.release_private_item(self._mx_itemspaces.pop(_mx_key))
++    """)
++
+     @staticmethod
+     def private_guard(space, args):
+         """On a cache miss, refuse a temporary Collect ItemSpace argument,
+@@ -1270,14 +1287,17 @@ class SpaceTranslator(ParentTranslator):
+             else:
+                 delitem = self.delitem_asis
+             if space._impl.model.collect_spaces:
+-                # In a model that declares collect, an item deleted from a
+-                # private collect item is released as collect() releases
+-                # its items, so that a formula can release a finished item
+-                # of a temporary one without leaving its reference cycles
+-                # to the collector.
+-                delitem = delitem.replace(
+-                    'del self._mx_itemspaces[item]',
+-                    '_mx_sys.release_private_item(self._mx_itemspaces.pop(item))')
++                # An item deleted from a private collect item is released
++                # as collect() releases its items, so that a formula can
++                # release a finished item of a temporary one without
++                # leaving its reference cycles to the collector.
++                class_names.add('_mx_item_key')
++                delitem = self.delitem_keyed.format(
++                    params=attrs.param_str, idx_args=attrs.key_str,
++                    key_expr=('self._mx_item_key(*item)'
++                              if getitem is self.getitem_unpack else
++                              'self._mx_item_key(*item) if item.__class__ is tuple '
++                              'else self._mx_item_key(item)'))
+         else:
+             itemspace_dict = ''
+             itemspace_methods = ''
+diff --git a/modelx/tests/export/test_collect_release_export.py b/modelx/tests/export/test_collect_release_export.py
+index 2a6e194..1c12b21 100644
+--- a/modelx/tests/export/test_collect_release_export.py
++++ b/modelx/tests/export/test_collect_release_export.py
+@@ -136,3 +136,27 @@ def test_a_private_item_can_be_an_argument_of_its_own_cells(model, tmp_path, mon
+     e = export(model, tmp_path, monkeypatch)
+     assert {k: v.s for k, v in e.Path.collect().individual.items()} == live
+     assert not _mx_sys._PRIVATE_ROOTS
++
++
++def test_del_binds_the_key_as_the_subscript_does(tmp_path, monkeypatch):
++    # Review F7 (A3): with a default parameter, del Trial[b] raised KeyError
++    # in the export; modelx binds the default as Trial[b] does.
++    m = mx.new_model('DelKey')
++    Path = m.new_space('Path', formula='lambda k: None', refs={'ks': (1,)})
++    Path.new_cells('solve', 'lambda: (Trial[1.0].v(), Trial.__delitem__(1.0), Trial[1.0].v())[2]')
++    Path.set_collect(over={'k': 'ks'}, outputs=lambda: {'sum': {'s': solve()}})
++    Trial = Path.new_space('Trial', formula='lambda b, scen=0: None')
++    Trial.new_cells('v', 'lambda: b + scen')
++    Single = m.new_space('Single', formula='lambda k: None')
++    live = m.Path.collect().sum.s
++    e = export(m, tmp_path, monkeypatch)
++    assert e.Path.collect().sum.s == live == 1.0
++    e.Path[1].Trial[2.0, 1]
++    del e.Path[1].Trial[2.0, 1]
++    assert not e.Path[1].Trial._mx_itemspaces
++    e.Single[3]
++    with pytest.raises(KeyError):
++        del e.Single[(3, 4)]
++    del e.Single[(3,)]
++    assert not e.Single._mx_itemspaces
++    m.close()
+-- 
+2.43.0
+

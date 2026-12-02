@@ -1,7 +1,7 @@
 From 3599461bbfe756a7f6b920eadfae8ebaa9f0b12a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 2 Dec 2026 02:20:29 +0000
-Subject: [PATCH 2/9] FIX: Release a deleted ItemSpace of an exported model
+Subject: [PATCH 02/22] FIX: Release a deleted ItemSpace of an exported model
  that declares collect
 
 The generated __delitem__ only removed the item from the dict. The item

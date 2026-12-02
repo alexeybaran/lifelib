@@ -1,0 +1,127 @@
+trial_cells_formula          V.collect                            ok   after=(307.9555555555555, (96.64444444444445, 211.3111111111111)) fresh=(307.9555555555555, (96.64444444444445, 211.3111111111111))
+trial_cells_formula          Res.total                            ok   after=307.9555555555555 fresh=307.9555555555555
+trial_cells_formula          durable V[1].Path[2].Trial.collect   ok   after=51.0 fresh=51.0
+trial_cells_formula          durable V[1].Path.collect            ok   after=216.0 fresh=216.0
+trial_cells_formula          direct solve2                        ok   after=-1.4666666666666686 fresh=-1.4666666666666686
+inherited_cells_formula      V.collect                            ok   after=(325.2817777777778, (107.97422222222224, 217.30755555555555)) fresh=(325.2817777777778, (107.97422222222224, 217.30755555555555))
+inherited_cells_formula      Res.total                            ok   after=325.2817777777778 fresh=325.2817777777778
+inherited_cells_formula      durable V[1].Path[2].Trial.collect   ok   after=56.31 fresh=56.31
+inherited_cells_formula      durable V[1].Path.collect            ok   after=231.24 fresh=231.24
+inherited_cells_formula      direct solve2                        ok   after=-4.6413333333333355 fresh=-4.6413333333333355
+trial_child_cells_formula    V.collect                            ok   after=(270.61511111111116, (80.64088888888891, 189.97422222222224)) fresh=(270.61511111111116, (80.64088888888891, 189.97422222222224))
+trial_child_cells_formula    Res.total                            ok   after=270.61511111111116 fresh=270.61511111111116
+trial_child_cells_formula    durable V[1].Path[2].Trial.collect   ok   after=48.81 fresh=48.81
+trial_child_cells_formula    durable V[1].Path.collect            ok   after=201.24 fresh=201.24
+trial_child_cells_formula    direct solve2                        ok   after=-3.6413333333333355 fresh=-3.6413333333333355
+trial_space_formula          V.collect                            ok   after=(281.5484444444445, (86.10755555555556, 195.4408888888889)) fresh=(281.5484444444445, (86.10755555555556, 195.4408888888889))
+trial_space_formula          Res.total                            ok   after=281.5484444444445 fresh=281.5484444444445
+trial_space_formula          durable V[1].Path[2].Trial.collect   ok   after=50.31 fresh=50.31
+trial_space_formula          durable V[1].Path.collect            ok   after=207.24 fresh=207.24
+trial_space_formula          direct solve2                        ok   after=-3.8413333333333313 fresh=-3.8413333333333313
+mid_space_formula            V.collect                            ok   after=(373.97890109890113, (129.18725274725276, 244.79164835164838)) fresh=(373.97890109890113, (129.18725274725276, 244.79164835164838))
+mid_space_formula            Res.total                            ok   after=373.97890109890113 fresh=373.97890109890113
+mid_space_formula            durable V[1].Path[2].Trial.collect   ok   after=59.31 fresh=59.31
+mid_space_formula            durable V[1].Path.collect            ok   after=249.24 fresh=249.24
+mid_space_formula            direct solve2                        ok   after=-1.3235897435897428 fresh=-1.3235897435897428
+outer_space_formula          V.collect                            ok   after=(369.01511111111114, (75.17422222222223, 293.8408888888889)) fresh=(369.01511111111114, (75.17422222222223, 293.8408888888889))
+outer_space_formula          Res.total                            ok   after=369.01511111111114 fresh=369.01511111111114
+outer_space_formula          durable V[1].Path[2].Trial.collect   ok   after=77.31 fresh=77.31
+outer_space_formula          durable V[1].Path.collect            ok   after=315.24 fresh=315.24
+outer_space_formula          direct solve2                        ok   after=-7.441333333333333 fresh=-7.441333333333333
+trial_outputs                V.collect                            ok   after=(526.7395555555555, (148.7031111111111, 378.03644444444444)) fresh=(526.7395555555555, (148.7031111111111, 378.03644444444444))
+trial_outputs                Res.total                            ok   after=526.7395555555555 fresh=526.7395555555555
+trial_outputs                durable V[1].Path[2].Trial.collect   ok   after=94.62 fresh=94.62
+trial_outputs                durable V[1].Path.collect            ok   after=390.48 fresh=390.48
+trial_outputs                direct solve2                        ok   after=-4.37466666666667 fresh=-4.37466666666667
+mid_outputs                  V.collect                            ok   after=(270.48, (75.24, 195.24)) fresh=(270.48, (75.24, 195.24))
+mid_outputs                  Res.total                            ok   after=270.48 fresh=270.48
+mid_outputs                  durable V[1].Path[2].Trial.collect   ok (vacuous: edit does not change it)   after=47.31 fresh=47.31
+mid_outputs                  durable V[1].Path.collect            ok (vacuous: edit does not change it)   after=195.24 fresh=195.24
+mid_outputs                  direct solve2                        ok (vacuous: edit does not change it)   after=-3.4413333333333327 fresh=-3.4413333333333327
+trial_domain_ref             V.collect                            ok   after=(172.94400000000002, (51.805333333333316, 121.1386666666667)) fresh=(172.94400000000002, (51.805333333333316, 121.1386666666667))
+trial_domain_ref             Res.total                            ok   after=172.94400000000002 fresh=172.94400000000002
+trial_domain_ref             durable V[1].Path[2].Trial.collect   ok   after=31.54 fresh=31.54
+trial_domain_ref             durable V[1].Path.collect            ok   after=130.16000000000003 fresh=130.16000000000003
+trial_domain_ref             direct solve2                        ok   after=-2.5080000000000027 fresh=-2.5080000000000027
+mid_domain_ref               V.collect                            ok   after=(141.35733333333334, (42.67866666666667, 98.67866666666667)) fresh=(141.35733333333334, (42.67866666666667, 98.67866666666667))
+mid_domain_ref               Res.total                            ok   after=141.35733333333334 fresh=141.35733333333334
+mid_domain_ref               durable V[1].Path[2].Trial.collect   ok (vacuous: edit does not change it)   after=47.31 fresh=47.31
+mid_domain_ref               durable V[1].Path.collect            ok   after=102.12 fresh=102.12
+mid_domain_ref               direct solve2                        ok (vacuous: edit does not change it)   after=-3.4413333333333327 fresh=-3.4413333333333327
+durable_cells_formula        V.collect                            ok   after=(281.5484444444445, (86.10755555555556, 195.4408888888889)) fresh=(281.5484444444445, (86.10755555555556, 195.4408888888889))
+durable_cells_formula        Res.total                            ok   after=281.5484444444445 fresh=281.5484444444445
+durable_cells_formula        durable V[1].Path[2].Trial.collect   ok   after=50.31 fresh=50.31
+durable_cells_formula        durable V[1].Path.collect            ok   after=207.24 fresh=207.24
+durable_cells_formula        direct solve2                        ok   after=-3.8413333333333313 fresh=-3.8413333333333313
+durable_input                V.collect                            ok   after=(310.704, (100.68533333333335, 210.01866666666666)) fresh=(310.704, (100.68533333333335, 210.01866666666666))
+durable_input                Res.total                            ok   after=310.704 fresh=310.704
+durable_input                durable V[1].Path[2].Trial.collect   ok   after=54.31 fresh=54.31
+durable_input                durable V[1].Path.collect            ok   after=223.24 fresh=223.24
+durable_input                direct solve2                        ok   after=-4.37466666666667 fresh=-4.37466666666667
+other_items_cells            V.collect                            ok   after=(259.9004444444445, (75.28355555555558, 184.61688888888892)) fresh=(259.9004444444445, (75.28355555555558, 184.61688888888892))
+other_items_cells            Res.total                            ok   after=259.9004444444445 fresh=259.9004444444445
+other_items_cells            durable V[1].Path[2].Trial.collect   ok   after=47.34 fresh=47.34
+other_items_cells            durable V[1].Path.collect            ok   after=195.36 fresh=195.36
+other_items_cells            direct solve2                        ok   after=-3.4453333333333305 fresh=-3.4453333333333305
+other_items_space_formula    V.collect                            ok   after=(260.1191111111111, (75.39288888888888, 184.72622222222225)) fresh=(260.1191111111111, (75.39288888888888, 184.72622222222225))
+other_items_space_formula    Res.total                            ok   after=260.1191111111111 fresh=260.1191111111111
+other_items_space_formula    durable V[1].Path[2].Trial.collect   ok   after=47.370000000000005 fresh=47.370000000000005
+other_items_space_formula    durable V[1].Path.collect            ok   after=195.48000000000002 fresh=195.48000000000002
+other_items_space_formula    direct solve2                        ok   after=-3.4493333333333354 fresh=-3.4493333333333354
+other_ref                    V.collect                            ok   after=(260.5564444444445, (75.61155555555555, 184.94488888888893)) fresh=(260.5564444444445, (75.61155555555555, 184.94488888888893))
+other_ref                    Res.total                            ok   after=260.5564444444445 fresh=260.5564444444445
+other_ref                    durable V[1].Path[2].Trial.collect   ok   after=47.43 fresh=47.43
+other_ref                    durable V[1].Path.collect            ok   after=195.72000000000003 fresh=195.72000000000003
+other_ref                    direct solve2                        ok   after=-3.457333333333331 fresh=-3.457333333333331
+global_ref                   V.collect                            ok   after=(281.5484444444445, (86.10755555555556, 195.4408888888889)) fresh=(281.5484444444445, (86.10755555555556, 195.4408888888889))
+global_ref                   Res.total                            ok   after=281.5484444444445 fresh=281.5484444444445
+global_ref                   durable V[1].Path[2].Trial.collect   ok   after=50.31 fresh=50.31
+global_ref                   durable V[1].Path.collect            ok   after=207.24 fresh=207.24
+global_ref                   direct solve2                        ok   after=-3.8413333333333313 fresh=-3.8413333333333313
+trial_ref_space_replaced     V.collect                            ok   after=(303.4151111111112, (97.0408888888889, 206.37422222222224)) fresh=(303.4151111111112, (97.0408888888889, 206.37422222222224))
+trial_ref_space_replaced     Res.total                            ok   after=303.4151111111112 fresh=303.4151111111112
+trial_ref_space_replaced     durable V[1].Path[2].Trial.collect   ok   after=53.31 fresh=53.31
+trial_ref_space_replaced     durable V[1].Path.collect            ok   after=219.24 fresh=219.24
+trial_ref_space_replaced     direct solve2                        ok   after=-4.24133333333333 fresh=-4.24133333333333
+mid_cells_formula            V.collect                            ok   after=(299.67161904761906, (93.26438095238098, 206.4072380952381)) fresh=(299.67161904761906, (93.26438095238098, 206.4072380952381))
+mid_cells_formula            Res.total                            ok   after=299.67161904761906 fresh=299.67161904761906
+mid_cells_formula            durable V[1].Path[2].Trial.collect   ok   after=50.31 fresh=50.31
+mid_cells_formula            durable V[1].Path.collect            ok   after=213.24 fresh=213.24
+mid_cells_formula            direct solve2                        ok   after=-2.4580952380952326 fresh=-2.4580952380952326
+mid_target_formula           V.collect                            ok   after=(261.63733333333334, (76.15200000000002, 185.48533333333336)) fresh=(261.63733333333334, (76.15200000000002, 185.48533333333336))
+mid_target_formula           Res.total                            ok   after=261.63733333333334 fresh=261.63733333333334
+mid_target_formula           durable V[1].Path[2].Trial.collect   ok (vacuous: edit does not change it)   after=47.31 fresh=47.31
+mid_target_formula           durable V[1].Path.collect            ok (vacuous: edit does not change it)   after=195.24 fresh=195.24
+mid_target_formula           direct solve2                        ok   after=-2.9080000000000013 fresh=-2.9080000000000013
+outer_cells_formula          V.collect                            ok   after=(369.01511111111114, (75.17422222222223, 293.8408888888889)) fresh=(369.01511111111114, (75.17422222222223, 293.8408888888889))
+outer_cells_formula          Res.total                            ok   after=369.01511111111114 fresh=369.01511111111114
+outer_cells_formula          durable V[1].Path[2].Trial.collect   ok   after=77.31 fresh=77.31
+outer_cells_formula          durable V[1].Path.collect            ok   after=315.24 fresh=315.24
+outer_cells_formula          direct solve2                        ok   after=-7.441333333333333 fresh=-7.441333333333333
+trial_redeclared             V.collect                            ok   after=(281.5484444444445, (86.10755555555556, 195.4408888888889)) fresh=(281.5484444444445, (86.10755555555556, 195.4408888888889))
+trial_redeclared             Res.total                            ok   after=281.5484444444445 fresh=281.5484444444445
+trial_redeclared             durable V[1].Path[2].Trial.collect   ok   after=50.31 fresh=50.31
+trial_redeclared             durable V[1].Path.collect            ok   after=207.24 fresh=207.24
+trial_redeclared             direct solve2                        ok   after=-3.8413333333333313 fresh=-3.8413333333333313
+inner_new_input_direct       V.collect                            ok   after=(295.17177777777783, (75.17422222222223, 219.99755555555558)) fresh=(295.17177777777783, (75.17422222222223, 219.99755555555558))
+inner_new_input_direct       Res.total                            ok   after=295.17177777777783 fresh=295.17177777777783
+inner_new_input_direct       durable V[1].Path[2].Trial.collect   ok   after=82.8 fresh=82.8
+inner_new_input_direct       durable V[1].Path.collect            ok   after=230.73000000000002 fresh=230.73000000000002
+inner_new_input_direct       direct solve2                        ok (vacuous: edit does not change it)   after=-3.4413333333333327 fresh=-3.4413333333333327
+trial_ref_bump               V.collect                            ok   after=(270.61511111111116, (80.64088888888891, 189.97422222222224)) fresh=(270.61511111111116, (80.64088888888891, 189.97422222222224))
+trial_ref_bump               Res.total                            ok   after=270.61511111111116 fresh=270.61511111111116
+trial_ref_bump               durable V[1].Path[2].Trial.collect   ok   after=48.81 fresh=48.81
+trial_ref_bump               durable V[1].Path.collect            ok   after=201.24 fresh=201.24
+trial_ref_bump               direct solve2                        ok   after=-3.6413333333333355 fresh=-3.6413333333333355
+input_changed_direct         V.collect                            ok   after=(305.17177777777783, (75.17422222222223, 229.99755555555558)) fresh=(305.17177777777783, (75.17422222222223, 229.99755555555558))
+input_changed_direct         Res.total                            ok   after=305.17177777777783 fresh=305.17177777777783
+input_changed_direct         durable V[1].Path[2].Trial.collect   ok   after=92.8 fresh=92.8
+input_changed_direct         durable V[1].Path.collect            ok   after=240.73000000000002 fresh=240.73000000000002
+input_changed_direct         direct solve2                        ok (vacuous: edit does not change it)   after=-3.4413333333333327 fresh=-3.4413333333333327
+input_cleared_direct         V.collect                            ok   after=(259.6817777777778, (75.17422222222223, 184.50755555555557)) fresh=(259.6817777777778, (75.17422222222223, 184.50755555555557))
+input_cleared_direct         Res.total                            ok   after=259.6817777777778 fresh=259.6817777777778
+input_cleared_direct         durable V[1].Path[2].Trial.collect   ok   after=47.31 fresh=47.31
+input_cleared_direct         durable V[1].Path.collect            ok   after=195.24 fresh=195.24
+input_cleared_direct         direct solve2                        ok (vacuous: edit does not change it)   after=-3.4413333333333327 fresh=-3.4413333333333327
+
+DIFFS: 0

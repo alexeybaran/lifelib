@@ -1,0 +1,96 @@
+From 79257fbda060ccf00345a2afcb9d2be166f49934 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 03:26:52 +0000
+Subject: [PATCH 07/22] FIX: Release only items of a private collect item on
+ del in an export
+
+The releasing __delitem__ released every deleted item of a model that
+declares collect, Direct items included. A cached Cells that had
+returned Path[2] then failed after the driver deleted Path[2]
+(AttributeError on None), where modelx clears that Cells and the base
+export kept the item usable (review F3). __delitem__ now releases the
+item only when it belongs to a private item that collect() is
+evaluating, which is where the measured gain is; a deleted Direct item
+is a plain dict delete again.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/export/_mx_sys.py                          |  8 ++++++++
+ modelx/export/exporter.py                         | 11 ++++++-----
+ .../tests/export/test_collect_release_export.py   | 15 ++++++++++-----
+ 3 files changed, 24 insertions(+), 10 deletions(-)
+
+diff --git a/modelx/export/_mx_sys.py b/modelx/export/_mx_sys.py
+index 90291d5..68bad50 100644
+--- a/modelx/export/_mx_sys.py
++++ b/modelx/export/_mx_sys.py
+@@ -161,6 +161,14 @@ def check_private_args(callee, args):
+                     'Collect ItemSpace argument')
+ 
+ 
++def release_private_item(item):
++    """Release an item deleted from a private collect item, as collect()
++    releases its items. A deleted Direct item is left as it is: a value
++    can still hold it, as in modelx, where the graph clears such values."""
++    if _PRIVATE_ROOTS and _is_private(item):
++        release_collect_item(item)
++
++
+ def release_collect_item(item):
+     """Break the links that keep a private ItemSpace tree alive."""
+     _PRIVATE_ROOTS.discard(id(item))
+diff --git a/modelx/export/exporter.py b/modelx/export/exporter.py
+index 7756fb1..cd68c4a 100644
+--- a/modelx/export/exporter.py
++++ b/modelx/export/exporter.py
+@@ -1270,13 +1270,14 @@ class SpaceTranslator(ParentTranslator):
+             else:
+                 delitem = self.delitem_asis
+             if space._impl.model.collect_spaces:
+-                # In a model that declares collect, a deleted item is
+-                # released as collect() releases its items, so that a
+-                # formula can release a finished item of a temporary one
+-                # without leaving its reference cycles to the collector.
++                # In a model that declares collect, an item deleted from a
++                # private collect item is released as collect() releases
++                # its items, so that a formula can release a finished item
++                # of a temporary one without leaving its reference cycles
++                # to the collector.
+                 delitem = delitem.replace(
+                     'del self._mx_itemspaces[item]',
+-                    '_mx_sys.release_collect_item(self._mx_itemspaces.pop(item))')
++                    '_mx_sys.release_private_item(self._mx_itemspaces.pop(item))')
+         else:
+             itemspace_dict = ''
+             itemspace_methods = ''
+diff --git a/modelx/tests/export/test_collect_release_export.py b/modelx/tests/export/test_collect_release_export.py
+index a064abe..2a6e194 100644
+--- a/modelx/tests/export/test_collect_release_export.py
++++ b/modelx/tests/export/test_collect_release_export.py
+@@ -101,12 +101,17 @@ def test_a_deleted_item_is_released_without_the_cycle_collector(model, tmp_path,
+     finally:
+         gc.enable()
+     assert {k: v.s for k, v in r.individual.items()} == expected
+-    # A Direct ItemSpace deleted by the driver is released too
+-    item = e.Path[2]
+-    trial = item.Trial[1.0]
+-    assert trial.resid() == 19.0
++
++
++def test_a_deleted_direct_item_stays_usable_as_before(model, tmp_path, monkeypatch):
++    # Review F3 (A5): every deleted item was released, so a cached Cells
++    # that returned a Direct item failed after the driver deleted it.
++    model.new_space('Res', refs={'Path': model.Path}).new_cells('get', 'lambda: Path[2]')
++    e = export(model, tmp_path, monkeypatch)
++    assert e.Res.get().Trial[3.0].resid() == 17.0
+     del e.Path[2]
+-    assert item._parent is None and not item._mx_spaces and not item._mx_itemspaces
++    assert e.Res.get().Trial[4.0].resid() == 16.0     # as in the base export
++    assert 2 not in e.Path._mx_itemspaces
+ 
+ 
+ @pytest.mark.parametrize('cells', ['pass_to_collect', 'pass_to_cells', 'pass_to_itemspace'])
+-- 
+2.43.0
+

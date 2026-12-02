@@ -1,7 +1,7 @@
 From 3556afdb885557998ac68dea2c4a2a50784f6ae9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 2 Dec 2026 02:20:10 +0000
-Subject: [PATCH 1/9] ENH: Let a formula of a collect item release an item of
+Subject: [PATCH 01/22] ENH: Let a formula of a collect item release an item of
  its child Space
 
 A formula of a private collect item could make the ItemSpaces of a child

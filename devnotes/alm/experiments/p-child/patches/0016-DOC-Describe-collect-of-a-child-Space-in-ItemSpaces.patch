@@ -1,7 +1,7 @@
-From 3627c11b3a59346f420878bf96d7568fac1d5b8a Mon Sep 17 00:00:00 2001
+From 4f083699dc3502b155bfeeec480150b3adc47d9b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 2 Dec 2026 02:35:50 +0000
-Subject: [PATCH 8/9] DOC: Describe collect() of a child Space in ItemSpaces
+Subject: [PATCH 16/22] DOC: Describe collect() of a child Space in ItemSpaces
 
 The set_collect docstring, the 0.34 release notes and the page on the
 collect hook say what collect() of a child Space in an ItemSpace
@@ -36,12 +36,12 @@ index 492e671..a87799a 100644
    Space outside them that takes one of them, or one of their Cells, as
    an argument raises :obj:`RuntimeError`, as in live modelx. Items built
 diff --git a/doc/source/releases/relnotes_v0_34_0.rst b/doc/source/releases/relnotes_v0_34_0.rst
-index cfeff27..67d9193 100644
+index 4de2426..b2abc5e 100644
 --- a/doc/source/releases/relnotes_v0_34_0.rst
 +++ b/doc/source/releases/relnotes_v0_34_0.rst
-@@ -59,6 +59,17 @@ Enhancements
-   the temporary item cannot take it as an argument; an exported model
-   raises the same error, and releases a deleted item at once.
+@@ -64,6 +64,17 @@ Enhancements
+   does not check that a formula uses a released item or deletes the item
+   being calculated: the result is undefined there, where modelx raises.
  
 +  A child Space can declare ``collect()`` too, and each copy of it in an
 +  ItemSpace has it, with results of its own. In a formula of a temporary
@@ -58,12 +58,12 @@ index cfeff27..67d9193 100644
    non-empty sequence of distinct, hashable values (an empty domain raises
    :obj:`ValueError`, where a loop would give no total); a ``sum`` value
 diff --git a/modelx/core/space.py b/modelx/core/space.py
-index f002c91..34f7924 100644
+index c0d0cd6..80798ee 100644
 --- a/modelx/core/space.py
 +++ b/modelx/core/space.py
-@@ -832,6 +832,15 @@ class UserSpace(BaseSpace, EditableParent):
-         the result depends on, because every value of the temporary
-         ItemSpace is final while it is calculated.
+@@ -833,6 +833,15 @@ class UserSpace(BaseSpace, EditableParent):
+         releases nothing the result depends on, because every value of
+         the temporary ItemSpace is final while it is calculated.
  
 +        A child Space that declares collect has ``collect()`` in every
 +        ItemSpace of its parent, with results of its own: ``Trial.collect(b)``

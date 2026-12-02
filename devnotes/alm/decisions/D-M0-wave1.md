@@ -524,3 +524,21 @@ Session's findings:
 
 Open question for the owner: is 10x compression at those error levels the default for
 liability sensitivities at decision dates, or a lower ratio, or full precision.
+
+**Fixes verified (2026-12-02).** The author fixed every review finding except one documented
+limit (an export does not check use after release or deletion of an item being calculated;
+live raises). Branch `alm/p-child` is now 22 commits, still separable: Part A (release),
+Part B (parent reference), Part C (nested collect); patches refreshed in
+`../experiments/p-child/patches/`. Orchestrator's checks on the fixed branch: the stale-result
+reproducer now returns 13.0, equal to a fresh model; the export regression is gone (8.0, as
+in live); the wrong-base binding and the released-item call are fixed; 518 collect-related
+tests pass, 2 skipped. Author's figures: full suites 2,135 passed on head against 1,841 on
+base, no common test changing status; the reviewer's 26-edit x 5-target matrix (130 cases)
+passes; funding solve bit-identical to the first experiment at 321-344 MB with release.
+
+The stale result was fixed at the root: **editing a Space formula now clears the durable
+items built on that Space**, as editing a Cells formula already did. No existing test
+changes; only values that were already stale are affected. This is a behaviour change of
+modelx and is listed as such in the branch's release notes; it needs the owner's agreement.
+
+Not merged into the modelx working branch: awaiting the owner's decision on which parts to take.

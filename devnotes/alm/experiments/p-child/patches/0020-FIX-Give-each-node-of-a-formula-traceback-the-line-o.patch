@@ -1,0 +1,95 @@
+From 5dd056ddb9c669b0a1331f7abf7d838c49cfcc68 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 03:40:31 +0000
+Subject: [PATCH 20/22] FIX: Give each node of a formula traceback the line of
+ its own formula
+
+The formula traceback pairs each on_eval_formula frame with the next
+frame outside modelx. A collect() node runs no formula of its own, so it
+took the line of the collect_outputs below it, which took the line of
+the next formula, and the innermost formula had none: one formula per
+collect level, on the base as well (review F9). A node whose
+on_eval_formula is followed by another before any formula frame now
+gets no line, and the following nodes get their own.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/core/execution/executor.py             |  4 ++
+ .../tests/core/space/test_collect_nested.py   | 48 +++++++++++++++++++
+ 2 files changed, 52 insertions(+)
+
+diff --git a/modelx/core/execution/executor.py b/modelx/core/execution/executor.py
+index 767ad94..1b96368 100644
+--- a/modelx/core/execution/executor.py
++++ b/modelx/core/execution/executor.py
+@@ -447,6 +447,10 @@ class ErrorStack(deque):
+ 
+         for frame in tbexc.stack:
+             if mxdir in frame.filename and frame.name == "on_eval_formula":
++                if self.on_eval_flag:
++                    # The previous node, such as a collect() node, runs no
++                    # formula of its own: it has no line.
++                    self.append((rolledback.pop(), 0, None))
+                 self.on_eval_flag = True
+             elif not mxdir in frame.filename and self.on_eval_flag:
+                 node = rolledback.pop()
+diff --git a/modelx/tests/core/space/test_collect_nested.py b/modelx/tests/core/space/test_collect_nested.py
+index ba90e46..a791d91 100644
+--- a/modelx/tests/core/space/test_collect_nested.py
++++ b/modelx/tests/core/space/test_collect_nested.py
+@@ -618,3 +618,51 @@ def test_collect_of_a_private_space_cannot_be_a_cached_argument(model):
+     model.Path.solve.formula = _solve
+     model.Path.collect()
+     assert not private_impls()
++
++
++def _tb_outputs():
++    x = 0
++    return {'sum': {'v': v()}}
++
++
++def _tb_v():
++    a = 1
++    return w() + a
++
++
++def _tb_w():
++    a = 1
++    c = 3
++    return 1 / j
++
++
++def _tb_solve():
++    z = 0
++    return Trial.collect(1.0).sum.v
++
++
++def _tb_path_outputs():
++    return {'sum': {'s': solve()}}
++
++
++@pytest.mark.parametrize('nested', [False, True])
++def test_tracebacks_give_each_formula_its_own_line(nested):
++    # Review F9 (C4): each collect() node took the line of the formula below
++    # it, one formula per collect level.
++    m = mx.new_model()
++    if nested:
++        Path = m.new_space('Path', formula='lambda k: None', refs={'ks': (1,)})
++        Path.new_cells('solve', _tb_solve)
++        Path.set_collect(over={'k': 'ks'}, outputs=_tb_path_outputs)
++        T = Path.new_space('Trial', formula='lambda b, j: None', refs={'js': (0, 1)})
++        expected = [0, 2, 3, 0, 3, 3, 4]
++    else:
++        T = m.new_space('T1', formula='lambda j: None', refs={'js': (0, 1)})
++        expected = [0, 3, 3, 4]
++    T.new_cells('v', _tb_v)
++    T.new_cells('w', _tb_w)
++    T.set_collect(over={'j': 'js'}, outputs=_tb_outputs)
++    with pytest.raises(FormulaError, match='ZeroDivisionError'):
++        (m.Path if nested else m.T1).collect()
++    assert [line for _, line in mx.get_traceback()] == expected
++    m.close()
+-- 
+2.43.0
+

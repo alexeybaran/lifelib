@@ -1,0 +1,66 @@
+From 5e89eba3372967734c3c1fa3887c984802768a62 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 03:26:13 +0000
+Subject: [PATCH 06/22] FIX: Free a released collect item before its collect
+ item ends
+
+The frame keeps the set of objects whose formulas it has analyzed for
+References, and a Cells there holds its Space. A released item and its
+Cells therefore stayed alive, without values, until the collect item
+ended: about 3 KB per released trial of 20 Cells, growing with the
+number of trials in one item (review F6). Releasing an item now drops
+its tree's members from that set.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/core/collect.py                        |  4 ++++
+ .../tests/core/space/test_collect_release.py  | 20 +++++++++++++++++++
+ 2 files changed, 24 insertions(+)
+
+diff --git a/modelx/core/collect.py b/modelx/core/collect.py
+index d22f4a7..fe6dd1f 100644
+--- a/modelx/core/collect.py
++++ b/modelx/core/collect.py
+@@ -238,6 +238,10 @@ class _CollectFrame:
+         """
+         tree = list(_private_tree(item))
+         members = set(tree)
++        # Formulas recorded as analyzed hold their Cells and Spaces
++        self._visited = {obj for obj in self._visited
++                         if obj not in members
++                         and getattr(obj, 'parent', None) not in members}
+         for key in [key for key, value in self.dynamic_cache.items()
+                     if value._impl in members]:
+             del self.dynamic_cache[key]
+diff --git a/modelx/tests/core/space/test_collect_release.py b/modelx/tests/core/space/test_collect_release.py
+index db485d8..8ec0948 100644
+--- a/modelx/tests/core/space/test_collect_release.py
++++ b/modelx/tests/core/space/test_collect_release.py
+@@ -247,3 +247,23 @@ def test_a_held_cells_of_a_released_item_cannot_be_called(model):
+     model.Path.solve.formula = _solve
+     model.Path.collect()
+     assert not private_impls()
++
++
++def _count_trials():
++    from modelx.core.dynamic import ItemSpaceImpl
++    gc.collect()
++    return sum(1 for o in gc.get_objects()
++               if isinstance(o, ItemSpaceImpl) and o._dynbase.name == 'Trial')
++
++
++def test_released_items_are_freed_before_the_collect_item_ends(model):
++    # Review F6 (A2): the frame's record of analyzed formulas kept every
++    # released item alive until the collect item ended.
++    model.Path.count_trials = _count_trials
++    model.Path.solve.formula = """def solve():
++    for bb in range(50):
++        Trial[bb].resid()
++        del Trial[bb]
++    return float(count_trials())"""
++    r = model.Path.collect()
++    assert [v.s for v in r.individual.values()] == [0.0, 0.0, 0.0]
+-- 
+2.43.0
+

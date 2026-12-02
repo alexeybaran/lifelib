@@ -1,0 +1,61 @@
+From 8670842499fd0b764bb75b3514516d10fda49292 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 03:39:50 +0000
+Subject: [PATCH 19/22] FIX: Refuse collect() of a private Space as a cached
+ argument
+
+R.g(Trial.collect) in a formula of a private collect item stored the
+bound method of the private Space's runner as a key of the durable
+Cells R.g, keeping the released Space alive; the export refuses such an
+argument (review F5). The check of cached keys looked into bound methods
+of Cells only; it now looks into every bound method, so a bound
+collect() of a private Space raises the same RuntimeError as a private
+Cells.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/core/collect.py                         |  3 ++-
+ modelx/tests/core/space/test_collect_nested.py | 15 +++++++++++++++
+ 2 files changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/modelx/core/collect.py b/modelx/core/collect.py
+index 00692aa..3d4e281 100644
+--- a/modelx/core/collect.py
++++ b/modelx/core/collect.py
+@@ -189,7 +189,8 @@ class _CollectFrame:
+             if isinstance(value, (Interface, BaseNamespace)):
+                 if self.owner_of(value._impl) is not None:
+                     return True
+-            elif isinstance(value, MethodType) and isinstance(value.__self__, CellsImpl):
++            elif isinstance(value, MethodType):
++                # A Cells, or the collect() of a Space in a private item
+                 if self.owner_of(value.__self__) is not None:
+                     return True
+             elif type(value) is tuple or type(value) is frozenset:
+diff --git a/modelx/tests/core/space/test_collect_nested.py b/modelx/tests/core/space/test_collect_nested.py
+index 61978dd..ba90e46 100644
+--- a/modelx/tests/core/space/test_collect_nested.py
++++ b/modelx/tests/core/space/test_collect_nested.py
+@@ -603,3 +603,18 @@ def test_deep_recursion_in_inner_items():
+     assert not private_impls()
+     assert_no_private_state(m)
+     m.close()
++
++
++def test_collect_of_a_private_space_cannot_be_a_cached_argument(model):
++    # Review F5 (C3): the bound collect() of a private Space became a key of
++    # a durable cache, as the export refuses.
++    R = model.new_space('R')
++    R.new_cells('g', 'lambda fn: 1.0')
++    model.Path.R = R
++    model.Path.solve.formula = 'lambda: R.g(Trial.collect) + Trial.collect(1.0).sum.v'
++    with pytest.raises(FormulaError, match='cannot take a temporary Collect ItemSpace'):
++        model.Path.collect()
++    assert not len(R.g)
++    model.Path.solve.formula = _solve
++    model.Path.collect()
++    assert not private_impls()
+-- 
+2.43.0
+

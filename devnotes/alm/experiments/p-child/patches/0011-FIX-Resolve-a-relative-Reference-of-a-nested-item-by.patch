@@ -1,0 +1,125 @@
+From f9de0398e766d629ffbf7e5bfa0b725cdc7d2782 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 03:29:30 +0000
+Subject: [PATCH 11/22] FIX: Resolve a relative Reference of a nested item by
+ its target
+
+A relative Reference outside the tree of an item such as Path[k].Trial[b]
+took the binding of the same name in Path[k].Trial. An item whose Space
+formula returns {'base': Alt} therefore took Trial's binding for Alt's
+Reference of the same name: Alt.P = Path.Other read Path[k] instead of
+Path[k].Other, a wrong value where the base raised (review F2). The
+Reference now names the object that its target is in the tree of the
+nearest enclosing ItemSpace that holds it, independently of the names
+in the copied Space.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/core/dynamic.py                        | 37 +++++++++++++------
+ .../test_relative_refs_in_nested_items.py     | 20 ++++++++++
+ 2 files changed, 45 insertions(+), 12 deletions(-)
+
+diff --git a/modelx/core/dynamic.py b/modelx/core/dynamic.py
+index 07a51a0..a2addbc 100644
+--- a/modelx/core/dynamic.py
++++ b/modelx/core/dynamic.py
+@@ -135,27 +135,25 @@ class DynamicSpaceImpl(BaseSpaceImpl):
+                 self._dynbase_refs,
+                 self.model._global_refs)
+ 
+-    def _init_dynbaserefs(self, counterpart=None):
++    def _init_dynbaserefs(self):
+         # Populate _dynbase_refs creating relative reference within
+         # the dynamic space tree.
+         # Called from ItemSpaceParent.__init__ at last.
+-        # ``counterpart`` is the Space in the parent's tree that this one
+-        # copies, for an ItemSpace of a child Space in an ItemSpace. A
+-        # relative Reference outside this tree takes the binding it has
+-        # there, so that P names the enclosing ItemSpace Path[k] in
+-        # Path[k].Trial[b] as in Path[k].Trial, as exported models do.
++        # In an ItemSpace of a child Space in an ItemSpace, such as
++        # Path[k].Trial[b], a relative Reference outside this tree names
++        # the matching object of the enclosing ItemSpace whose tree holds
++        # its target: P names Path[k] in Path[k].Trial[b] as in
++        # Path[k].Trial, as exported models do.
+         for name, ref in self._dynbase.own_refs.items():
+-            if counterpart is not None and self._is_outside_root(ref):
+-                value = counterpart._dynbase_refs.get(name)
++            if self._is_outside_root(ref):
++                value = self._resolve_in_enclosing(ref)
+                 if value is not None:
+                     self._dynbase_refs[name] = value
+                     continue
+             self._dynbase_refs[name] = self.wrap_impl(ref)
+ 
+         for space in self.named_spaces.values():
+-            space._init_dynbaserefs(
+-                counterpart.named_spaces.get(space.name)
+-                if counterpart is not None else None)
++            space._init_dynbaserefs()
+ 
+     def _is_outside_root(self, value):
+         interface = value.interface
+@@ -166,6 +164,21 @@ class DynamicSpaceImpl(BaseSpaceImpl):
+             return not (root == impl or root == impl[:len(root)])
+         return False
+ 
++    def _resolve_in_enclosing(self, value):
++        """The object of an enclosing ItemSpace that a relative Reference
++        names, by its target, or None outside every enclosing tree."""
++        impl = value.interface._impl.idstr
++        space = self.rootspace.parent
++        while space.is_dynamic():
++            root = space.rootspace
++            idstr = root._dynbase.idstr
++            if impl == idstr:
++                return root
++            if impl.startswith(idstr + '.'):
++                return root.get_impl_from_name(impl[len(idstr) + 1:])
++            space = root.parent
++        return None
++
+     def wrap_impl(self, value):
+ 
+         assert isinstance(value, ReferenceImpl)
+@@ -339,7 +352,7 @@ class ItemSpaceImpl(DynamicSpaceImpl):
+         )
+         self._bind_args(self.arguments)
+         self._init_child_spaces(self)
+-        self._init_dynbaserefs(parent if parent.is_dynamic() else None)
++        self._init_dynbaserefs()
+         self.tree_dynbases = tuple(self._iter_tree_dynbases(self))
+ 
+     def _init_root(self, parent):
+diff --git a/modelx/tests/core/space/test_relative_refs_in_nested_items.py b/modelx/tests/core/space/test_relative_refs_in_nested_items.py
+index 99fb0ee..2c72fcc 100644
+--- a/modelx/tests/core/space/test_relative_refs_in_nested_items.py
++++ b/modelx/tests/core/space/test_relative_refs_in_nested_items.py
+@@ -62,3 +62,23 @@ def test_a_reference_into_the_items_own_tree_is_unchanged():
+     assert Path[1].Trial[2].x() == 6
+     assert Path[1].Trial[2].S is Path[1].Trial[2].Sub
+     m.close()
++
++
++def test_an_item_on_another_base_resolves_its_own_references():
++    # Review F2 (B2): the binding was looked up by name in Path[k].Trial, so
++    # an item built on Alt took Trial's P (Path[1]) instead of Alt's P
++    # (Path[1].Other).
++    m = mx.new_model()
++    Path = m.new_space('Path', formula='lambda k: None')
++    Other = Path.new_space('Other')
++    Other.new_cells('who', 'lambda: "Other %s" % k')
++    Path.new_cells('who', 'lambda: "Path %s" % k')
++    Alt = Path.new_space('Alt', refs={'P': Other})
++    Alt.new_cells('who', 'lambda: P.who()')
++    Trial = Path.new_space('Trial', formula="lambda b: {'base': AltS}", refs={'P': Path})
++    Trial.set_ref('AltS', Alt, refmode='absolute')
++    Trial.new_cells('who', 'lambda: P.who()')
++    assert m.Path[1].Alt.who() == 'Other 1'
++    assert m.Path[1].Trial[0].who() == 'Other 1'
++    assert m.Path[1].Trial[0]._impl._dynbase_refs['P'] is m.Path[1].Other._impl
++    m.close()
+-- 
+2.43.0
+

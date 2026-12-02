@@ -1,7 +1,7 @@
-From 072c7f47fcc8e480e0a8730964f1f9c1cc775723 Mon Sep 17 00:00:00 2001
+From faed7fadea31865805e983932929758cf1260e93 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 2 Dec 2026 02:28:34 +0000
-Subject: [PATCH 7/9] ENH: Export collect() of a child Space in an ItemSpace
+Subject: [PATCH 15/22] ENH: Export collect() of a child Space in an ItemSpace
 
 The exported collect property raised AttributeError on every Space with
 roots, so Trial.collect(b) failed in the items of an exported Path, as
@@ -23,10 +23,10 @@ Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
  create mode 100644 modelx/tests/export/test_collect_nested_export.py
 
 diff --git a/modelx/export/_mx_sys.py b/modelx/export/_mx_sys.py
-index 90291d5..df8ed18 100644
+index 68bad50..4304a0a 100644
 --- a/modelx/export/_mx_sys.py
 +++ b/modelx/export/_mx_sys.py
-@@ -184,6 +184,9 @@ def release_collect_item(item):
+@@ -192,6 +192,9 @@ def release_collect_item(item):
              nested.clear()
          space._mx_cells.clear()
          space._mx_roots.clear()
@@ -36,7 +36,7 @@ index 90291d5..df8ed18 100644
          space._space = None
          space._parent = None
  
-@@ -227,7 +230,9 @@ def collect_from_space(space, domain, item, args, cache):
+@@ -235,7 +238,9 @@ def collect_from_space(space, domain, item, args, cache):
      if _PRIVATE_ROOTS:
          check_private_args(space, args)
      cls = type(space)
@@ -48,7 +48,7 @@ index 90291d5..df8ed18 100644
          version = getattr(cls, '_mx_collect_hook_version', None)
          if type(version) is not int or version not in COLLECT_HOOK_VERSIONS:
 diff --git a/modelx/export/exporter.py b/modelx/export/exporter.py
-index 7756fb1..c7dd3a7 100644
+index 1dee993..5c51b01 100644
 --- a/modelx/export/exporter.py
 +++ b/modelx/export/exporter.py
 @@ -944,10 +944,15 @@ class SpaceTranslator(ParentTranslator):

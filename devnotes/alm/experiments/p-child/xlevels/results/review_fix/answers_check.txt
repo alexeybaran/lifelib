@@ -1,0 +1,16 @@
+results/review_fix/export_L2_cert_kink_m0.json          x bit-equal nfev equal
+results/review_fix/export_L2_hom_m2.json                x bit-equal nfev equal
+results/review_fix/export_L2rel_cert_kink_m0.json       x bit-equal nfev equal
+results/review_fix/export_L2rel_hom_m2.json             x bit-equal nfev equal
+results/review_fix/export_L2rel_nogc_cert_kink_m0.json  x bit-equal nfev equal
+results/review_fix/export_L2rel_nogc_hom_m2.json        x bit-equal nfev equal
+results/review_fix/export_L5_cert_kink_m0.json          x bit-equal nfev equal
+results/review_fix/export_L5_hom_m2.json                x bit-equal nfev equal
+results/review_fix/live_L2_cert_kink_m0.json            x bit-equal nfev equal
+results/review_fix/live_L2_hom_m2.json                  x bit-equal nfev equal
+results/review_fix/live_L2rel_cert_kink_m0.json         x bit-equal nfev equal
+results/review_fix/live_L2rel_hom_m2.json               x bit-equal nfev equal
+results/review_fix/live_L2rel_nogc_cert_kink_m0.json    x bit-equal nfev equal
+results/review_fix/live_L2rel_nogc_hom_m2.json          x bit-equal nfev equal
+results/review_fix/live_L5_cert_kink_m0.json            x bit-equal nfev equal
+results/review_fix/live_L5_hom_m2.json                  x bit-equal nfev equal

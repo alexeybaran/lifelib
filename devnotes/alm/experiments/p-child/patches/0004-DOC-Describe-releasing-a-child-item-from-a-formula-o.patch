@@ -1,8 +1,8 @@
 From d15cdde035e7d697dcfd5e5b2e539fed709b650f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 2 Dec 2026 02:35:38 +0000
-Subject: [PATCH 4/9] DOC: Describe releasing a child item from a formula of a
- collect item
+Subject: [PATCH 04/22] DOC: Describe releasing a child item from a formula of
+ a collect item
 
 The set_collect docstring and the 0.34 release notes say that a formula
 of a temporary collect item can delete an item of its child Space with

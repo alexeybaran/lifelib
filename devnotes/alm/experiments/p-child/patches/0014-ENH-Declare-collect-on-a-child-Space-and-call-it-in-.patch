@@ -1,7 +1,7 @@
-From 4fc3ebe9561f61d643f013e5ede9c5058feefb12 Mon Sep 17 00:00:00 2001
+From 3ba279eb57257f56af8bff77cd2e1e117d1be96d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 2 Dec 2026 02:28:34 +0000
-Subject: [PATCH 6/9] ENH: Declare collect() on a child Space and call it in
+Subject: [PATCH 14/22] ENH: Declare collect() on a child Space and call it in
  its ItemSpaces
 
 A child Space such as Path.Trial could declare collect, but no ItemSpace
@@ -85,7 +85,7 @@ index 9239b1e..9dcde6f 100644
              if self.system._recalc_dependents:
                  for trg in targets:
 diff --git a/modelx/core/collect.py b/modelx/core/collect.py
-index d22f4a7..894e663 100644
+index fe6dd1f..f3cbcb7 100644
 --- a/modelx/core/collect.py
 +++ b/modelx/core/collect.py
 @@ -24,6 +24,14 @@ coordinate is evaluated in a private ItemSpace that shares authored
@@ -164,7 +164,7 @@ index d22f4a7..894e663 100644
                  retained.append(node)
          rolledback.extend(reversed(retained))
  
-@@ -259,7 +279,7 @@ class CollectRunner(NodeFactoryImpl):
+@@ -263,7 +283,7 @@ class CollectRunner(NodeFactoryImpl):
      """The declaration of a collected Space and its ``collect()`` node."""
  
      __slots__ = ('space', 'parameter', 'domain', 'data', 'bases',
@@ -173,7 +173,7 @@ index d22f4a7..894e663 100644
  
      is_cached = True
  
-@@ -272,11 +292,30 @@ class CollectRunner(NodeFactoryImpl):
+@@ -276,11 +296,30 @@ class CollectRunner(NodeFactoryImpl):
          self.interface = CollectNode(self)
          self._formula_of = None
          self._formula = None
@@ -204,7 +204,7 @@ index d22f4a7..894e663 100644
      @property
      def formula(self):
          space_formula = self.space.formula
-@@ -288,6 +327,9 @@ class CollectRunner(NodeFactoryImpl):
+@@ -292,6 +331,9 @@ class CollectRunner(NodeFactoryImpl):
              self._formula_of = space_formula
          return self._formula
  
@@ -214,7 +214,7 @@ index d22f4a7..894e663 100644
      # ----------------------------------------------------------------------
      # Declaration
  
-@@ -357,14 +399,26 @@ class CollectRunner(NodeFactoryImpl):
+@@ -361,14 +403,26 @@ class CollectRunner(NodeFactoryImpl):
          node = get_node(self, args, kwargs)
          return self.space.system.executor.eval_node(node)
  
@@ -243,7 +243,7 @@ index d22f4a7..894e663 100644
          names_by_code = {}
          rolledback = executor.rolledback
          for coordinate in normalize_domain(self.domain_value()):
-@@ -373,11 +427,13 @@ class CollectRunner(NodeFactoryImpl):
+@@ -377,11 +431,13 @@ class CollectRunner(NodeFactoryImpl):
                  signature, OrderedDict((name, values[name]) for name in signature.parameters))
              item_key = get_node(space, bound.args, bound.kwargs)[KEY]
              previous_frame = executor.collect_frame
@@ -260,7 +260,7 @@ index d22f4a7..894e663 100644
                  outputs = prepare_output(item.cells[OUTPUTS].interface(), _LIVE_TYPES)
                  accumulator.add(coordinate, outputs)
                  bases.update(sp._dynbase.idstr for sp in frame.spaces)
-@@ -389,10 +445,72 @@ class CollectRunner(NodeFactoryImpl):
+@@ -393,10 +449,72 @@ class CollectRunner(NodeFactoryImpl):
                  executor.collect_frame = previous_frame
                  frame.release()
          result = accumulator.result()
@@ -339,7 +339,7 @@ index d22f4a7..894e663 100644
 +        self.data.clear()
 +        self.bases.clear()
 diff --git a/modelx/core/dynamic.py b/modelx/core/dynamic.py
-index 07a51a0..d0570ef 100644
+index ed7197e..b9dcdb7 100644
 --- a/modelx/core/dynamic.py
 +++ b/modelx/core/dynamic.py
 @@ -66,6 +66,7 @@ class DynamicSpaceImpl(BaseSpaceImpl):
@@ -358,7 +358,7 @@ index 07a51a0..d0570ef 100644
          if frame is None:
              base._dynamic_subs.append(self)
          else:
-@@ -221,6 +223,11 @@ class DynamicSpaceImpl(BaseSpaceImpl):
+@@ -234,6 +236,11 @@ class DynamicSpaceImpl(BaseSpaceImpl):
              space.on_delete()
              del self.named_spaces[space.name]
          self.del_all_itemspaces()
@@ -370,7 +370,7 @@ index 07a51a0..d0570ef 100644
          self._dynbase._dynamic_subs.remove(self)
          super().on_delete()
  
-@@ -257,7 +264,27 @@ class DynamicSpaceImpl(BaseSpaceImpl):
+@@ -270,7 +277,27 @@ class DynamicSpaceImpl(BaseSpaceImpl):
          del self._named_itemspaces[item.name]
          frame.release_item(item)
  
@@ -398,7 +398,7 @@ index 07a51a0..d0570ef 100644
          for cells in self.cells.values():
              cells.data.clear()
              cells.on_delete()
-@@ -303,6 +330,8 @@ class ItemSpaceImpl(DynamicSpaceImpl):
+@@ -316,6 +343,8 @@ class ItemSpaceImpl(DynamicSpaceImpl):
  
      interface_cls = ItemSpace
  
@@ -407,7 +407,7 @@ index 07a51a0..d0570ef 100644
      __slots__ = (
          "_arguments",
          "argvalues",
-@@ -321,7 +350,8 @@ class ItemSpaceImpl(DynamicSpaceImpl):
+@@ -334,7 +363,8 @@ class ItemSpaceImpl(DynamicSpaceImpl):
          frame=None,
          direct=None,
      ):
@@ -418,10 +418,10 @@ index 07a51a0..d0570ef 100644
              container = {}
          elif name is None:
 diff --git a/modelx/core/execution/executor.py b/modelx/core/execution/executor.py
-index 4897dfd..a248cb7 100644
+index 83c8b40..767ad94 100644
 --- a/modelx/core/execution/executor.py
 +++ b/modelx/core/execution/executor.py
-@@ -287,7 +287,7 @@ class CallStack(deque):
+@@ -297,7 +297,7 @@ class CallStack(deque):
                  "Formula chain exceeded the %s limit" % self.maxdepth)
  
          frame = self.executor.collect_frame
@@ -430,7 +430,7 @@ index 4897dfd..a248cb7 100644
              self.idxstack.append(stacklen)
          elif stacklen:
              self.idxstack.append(self.idxstack[-1])
-@@ -305,7 +305,7 @@ class CallStack(deque):
+@@ -315,7 +315,7 @@ class CallStack(deque):
  
          graph = self.executor.tracegraph
          frame = self.executor.collect_frame
@@ -439,7 +439,7 @@ index 4897dfd..a248cb7 100644
          boundary = False
          if private:
              boundary = True
-@@ -335,7 +335,7 @@ class CallStack(deque):
+@@ -345,7 +345,7 @@ class CallStack(deque):
              if self.refstack[-1][0] == self.counter:
                  _, ref = self.refstack.pop()
                  if boundary:
@@ -521,7 +521,7 @@ index 43fef05..a364cad 100644
              space.del_all_itemspaces()
          for parent, key in targets:
 diff --git a/modelx/core/space.py b/modelx/core/space.py
-index c3dfdf4..f002c91 100644
+index ecbc3e7..c0d0cd6 100644
 --- a/modelx/core/space.py
 +++ b/modelx/core/space.py
 @@ -74,10 +74,13 @@ class BaseSpace(BaseParent, NodeFactory):
@@ -542,7 +542,7 @@ index c3dfdf4..f002c91 100644
  
          if self._impl.system.callstack.counter:     # TODO: check executer.is_executing instead
              return getattr(self._impl.namespace, name)
-@@ -2024,6 +2027,10 @@ class Namespace(BaseNamespace):
+@@ -2025,6 +2028,10 @@ class Namespace(BaseNamespace):
          try:
              return self._impl.ns_dict[name]
          except KeyError:
@@ -553,7 +553,7 @@ index c3dfdf4..f002c91 100644
              raise AttributeError(f"{name!r} not found")
  
      def __contains__(self, item):
-@@ -2426,10 +2433,25 @@ class UserSpaceImpl(*_user_space_impl_base):
+@@ -2427,10 +2434,25 @@ class UserSpaceImpl(*_user_space_impl_base):
  
      def del_collect(self):
          if self in self.model.collect_spaces:

@@ -1,8 +1,9 @@
 P-CHILD -- release of child items in collect items, and collect on a child Space of an item
 ==========================================================================================
 
-Status: 2026-12-02. Prototype on the local branch alm/p-child of modelx (worktree
-/home/user/alm_build/p-child/modelx; base 9cbd034, nine commits, not pushed). Patch files:
+Status: 2026-12-02, revised after the independent review (REVIEW-p-child.txt; section 13).
+Prototype on the local branch alm/p-child of modelx (worktree /home/user/alm_build/p-child/modelx;
+base 9cbd034, 22 commits, not pushed; the reviewed state is kept as branch alm/p-child-review1). Patch files:
 patches/. Experiments and raw results: this directory (xlevels/, xprem/, demo_c.py,
 bench_overhead.py, results/). Builds: /home/user/alm_build/p-child/.
 
@@ -12,25 +13,36 @@ piece is releasing a finished child item from the path formula in live modelx. T
 first, separable, and does most of the memory work on its own (part A). Nested collect follows as
 its own commits (part C). An optional fix of a live/export divergence sits between them (part B).
 
-THE BRANCH
-  part A (take this alone if nested collect is not wanted)
-    1 ENH  Let a formula of a collect item release an item of its child Space     (live)
-    2 FIX  Release a deleted ItemSpace of an exported model that declares collect (export)
-    3 FIX  Refuse a temporary collect item as a cached argument in exports        (export)
-    4 DOC  Describe releasing a child item from a formula of a collect item
-  part B (optional; changes values in one case that mostly raised before)
-    5 FIX  Resolve a relative Reference in an item of a child of an item          (live)
-  part C (nested collect)
-    6 ENH  Declare collect() on a child Space and call it in its ItemSpaces       (live)
-    7 ENH  Export collect() of a child Space in an ItemSpace                      (export)
-    8 DOC  Describe collect() of a child Space in ItemSpaces
-    9 PERF Analyze the formulas of a nested collect once per durable collect
-  Size (code, docstrings included; tests separate):
-    A: 144 lines added / 7 removed in modelx/core and modelx/export; 366 lines of tests.
-    B: 31 / 3; 64 lines of tests.
-    C: about 270 / 45; 771 lines of tests.
-  Each of A, A+B and A+B+C passes the collect tests on its own (checked on archives of 65a4bfa
-  -> d15cdde and a695d49).
+THE BRANCH (git log order; review fixes marked R)
+  part A (take this alone if nested collect is not wanted)            tip 97dcf9e
+    3556afd ENH  Let a formula of a collect item release an item of its child Space
+    3599461 FIX  Release a deleted ItemSpace of an exported model that declares collect
+    65a4bfa FIX  Refuse a temporary collect item as a cached argument in exports
+    d15cdde DOC  Describe releasing a child item from a formula of a collect item
+  R 6478494 FIX  Refuse to evaluate a Cells of a released collect item           (F4)
+  R 5e89eba FIX  Free a released collect item before its collect item ends       (F6)
+  R 79257fb FIX  Release only items of a private collect item on del in an export (F3)
+  R 5bc713c FIX  Bind defaults in the key of del in exports that declare collect  (F7)
+  R 97dcf9e DOC  Describe the checks on released items and del in exports        (F8)
+  part B (relative References; a behaviour change, now in the release notes)  tip fc2bee4
+    f113f53 FIX  Resolve a relative Reference in an item of a child of an item
+  R f9de039 FIX  Resolve a relative Reference of a nested item by its target     (F2)
+  R 19730b8 FIX  Compare Space names whole when mapping relative References      (F10)
+  R fc2bee4 DOC  State the new meaning of relative References in nested items
+  part C (nested collect)                                             tip cf0da32
+    3ba279e ENH  Declare collect() on a child Space and call it in its ItemSpaces
+    faed7fa ENH  Export collect() of a child Space in an ItemSpace
+    4f08369 DOC  Describe collect() of a child Space in ItemSpaces
+    4cfe5a2 PERF Analyze the formulas of a nested collect once per durable collect
+  R 776ac92 FIX  Clear the Direct items made with an edited Space formula        (F1, C5)
+  R 8670842 FIX  Refuse collect() of a private Space as a cached argument        (F5)
+  R 5dd056d FIX  Give each node of a formula traceback the line of its own formula (F9)
+  R a1957ba TST  Read a solver over a nested collect in the two-level matrix
+  R cf0da32 DOC  State that a Space formula edit clears the Direct items made with it
+  Size (code, docstrings included / tests): A 195+7 / 431; B 35+1 / 101; C 293+46 / 1,063.
+  Every R commit has a regression test taken from the reviewer's reproducer, checked to fail on
+  the commit before it and pass after (except a1957ba, added coverage). The core and export
+  suites pass at the tips of A (97dcf9e) and A+B (fc2bee4).
 
 
 SUMMARY
@@ -69,7 +81,7 @@ SUMMARY
 
 1. PART A: RELEASING A CHILD ITEM FROM A FORMULA OF A TEMPORARY ITEM
 -------------------------------------------------------------------
-1.1 Semantics (commit 1)
+1.1 Semantics (3556afd)
   `del Child[key]` (Namespace.__delitem__) in a formula is allowed when Child is a Space of a
   private collect item of the collect() now running (its frame is the current frame or encloses
   it, and the nearest durable cached node on the call stack is that collect node). It:
@@ -96,7 +108,7 @@ SUMMARY
   therefore run through collect() in live modelx, or its formula checks nothing and the user
   inspects through collect. This is the one live/export difference left in part A.
 
-1.2 Export (commits 2, 3)
+1.2 Export (3599461, 65a4bfa; revised by 79257fb, 5bc713c)
   * In a package whose model declares collect, the generated __delitem__ releases the item with
     _mx_sys.release_collect_item (breaks _space/_parent/_mx_roots cycles), so reference counting
     frees it. Measured without the monitor's gc.collect(): base export 1,136 / 933 MB (bisection /
@@ -123,7 +135,7 @@ SUMMARY
   stored, a private item passed to its own Cells accepted.
 
 
-2. PART B: RELATIVE REFERENCES IN ITEMS OF A CHILD OF AN ITEM (commit 5, optional)
+2. PART B: RELATIVE REFERENCES IN ITEMS OF A CHILD OF AN ITEM (f113f53, f9de039, 19730b8)
 --------------------------------------------------------------------------------
   Finding (X-LEVELS §4b, reproduced in test_relative_refs_in_nested_items.py against base):
   with Trial.P = Path (relative), P names Path[k] in Path[k].Trial but the STATIC Path in
@@ -176,10 +188,10 @@ SUMMARY
      their MRO bases) contain the Space, or that it declares. This also fixes base modelx, where
      editing the Space formula of a child Space left Path.collect() results that ran it stale
      (the class of the scoped-calls review's F1).
-  N7 Stale Direct children. modelx does not update a Direct ItemSpace when its Space formula
-     changes (Path[2].Trial keeps the old formula; pre-existing). A bound collect on such a
-     DynamicSpace raises ValueError ("made before the formula of ... changed; delete the
-     ItemSpace") instead of using the old formula. After `del Path[2]` it works.
+  N7 Space formula edits (revised after review F1). A Space formula edit now clears the Direct
+     ItemSpaces whose trees were built on the Space, as an edit of one of its Cells formulas
+     already did, so a Direct child never keeps an old formula at any depth. The first version
+     raised ValueError on a stale bound Space only, which missed a stale parent (F1).
   N8 Domain. As at the top level: a zero-argument Cells or a Reference of the child Space,
      evaluated in the DynamicSpace (so it may read the outer item's parameters and, through a
      Reference, its Cells); a non-empty sequence of distinct hashable values. An empty domain
@@ -194,7 +206,7 @@ SUMMARY
   frames (owner_of instead of owns); this differs from base only when frames share a caller,
   which only nested collect creates. ItemSpaceImpl names an item '__Collect' and keeps it out of
   its parent's containers when the parent is not in the item's frame (generalizes "parent is
-  static"). The private result's frames reuse the owner's formula-analysis table (commit 9; it
+  static"). The private result's frames reuse the owner's formula-analysis table (4cfe5a2; it
   made the overhead 350 -> 160 us per trial in the microbenchmark).
 
 
@@ -222,11 +234,17 @@ SUMMARY
        Space's Reference; another Space's ItemSpace formula; outer Cells formula; outer Space
        formula (dynamic Reference); outer domain; outer Reference; model-level Reference; child
        Space deleted; input on a Direct nested item (shared with the private items).
-     All 75 pass. The one special case: child Space formula with the Direct target raises (N7)
-     until Path[2] is deleted, then equals the fresh model.
+     After the review: a fourth target (a bisection over Trial.collect(b) in a Direct item)
+     makes 100 cases at two levels, and the reviewer's three-level matrix
+     (test_collect_three_levels.py: 26 edits x 5 targets -- V.collect(), a Cells depending on
+     it, durable V[1].Path[2].Trial.collect, durable V[1].Path.collect, a Direct solver -- with
+     middle and outer Space formulas, parameters, outputs, domains, inputs set / changed /
+     cleared on a Direct nested item) runs 130 cases; all equal a fresh model.
      Audit of edit routes: cells formula/new/delete/rename, References, bases, Space deletion and
      global References go through the pipeline and ItemSpaceManager (bound runners added to its
-     loop); Space formula and collect declaration go through invalidate_collect (N6); inputs
+     loop); Space formula (and parameters) through invalidate_space_formula, which clears the
+     Direct items built on the Space and the collect results that ran it (N6, N7); the collect
+     declaration through invalidate_collect; inputs
      through set_value_from_key (N10); clear_items/del of the outer item delete DynamicSpaces
      (on_delete clears bound runners). Space rename and doc edits were not tested.
   I4 Everything private is released when its outputs are taken. Tested: weakrefs to arrays made
@@ -242,21 +260,30 @@ SUMMARY
      from an inner item (infinite recursion -> error), an inner error caught by the outer
      formula (rolled-back list back to its length), recursion 3,000 deep inside inner items.
   Formula tracebacks name nested nodes by their item, e.g. "Path[1].Trial.collect(b=1.0)",
-  "Path[1].Trial[1.0, 0].x()" (no "Namespace object at 0x").
+  "Path[1].Trial[1.0, 0].x()" (no "Namespace object at 0x"), and since the review each node has
+  the line of its own formula (a collect node has none).
 
 
 5. WHAT CHANGES FOR EXISTING MODELS
 -----------------------------------
   Suites (modelx/tests/core, export, serialize; CPython 3.13; lifelib, scipy and QuantLib
-  installed in the venv): base 9cbd034: 1,841 passed, 6 skipped. Branch head 189d731: 1,969
-  passed, 7 skipped. The difference is exactly the 128 new tests and 1 new skip (a worker test
-  that needs the GIL off; it passes on 3.14t). No existing test was changed. The export collect
-  tests also pass on free-threaded 3.14t (44 passed).
+  installed in the venv), after the review fixes: base 9cbd034: 1,841 passed, 6 skipped; head
+  cf0da32: 2,135 passed, 7 skipped. Per test (JUnit files): no test common to both changes
+  status; the 295 new tests are this branch's (1 skip: a worker test that needs the GIL off; on
+  3.14t the collect export tests pass, 46). Tips: A (97dcf9e) core+export 1,610 passed / 4
+  skipped; A+B (fc2bee4) 1,616 / 4. (Before the review: head 189d731 1,969 / 7.)
   Behaviour that changes:
     A  `del Child[key]` in a formula of a private item (was TypeError). Export, models with
        collect only: a deleted item is released (a held reference to it becomes unusable, as in
        live); a temporary item as a cached argument raises (was silently retained).
     B  see section 2.
+    A  (after review) a Cells of a released item raises when called; the export releases only
+       items deleted from a private item and binds the key of del with defaults (collect models).
+    B  also: a sibling Space whose name starts with the item's Space name no longer breaks the
+       item's namespace (pre-existing crash, F10).
+    C  a Space formula edit clears the Direct ItemSpaces whose trees were built on it (they kept
+       the old formula before, on the base too: review C5); formula tracebacks give each node
+       its own line, also for a plain collect (base shifted by one: F9).
     C  collect() on child Spaces in ItemSpaces and on static child Spaces named in formulas (were
        AttributeError); editing a Space formula or a collect declaration clears collect results
        that ran the Space (were stale); a new input on a Direct item also clears durable bound
@@ -297,7 +324,7 @@ SUMMARY
   L2 (release) and L5 (nested), same 10 INFO lines as X-LEVELS, answers bit-equal, peaks
   309-330 MB. The generated guard lines in cached methods are accepted (the compiler regenerates
   its own cache methods; the guard is then absent in compiled Cells -- see below).
-  Minimum safe guard, built (commit 7): a version-1 hook is called only for a Space with no
+  Minimum safe guard, built (faed7fa): a version-1 hook is called only for a Space with no
   roots. A child of an item is evaluated by modelx with the compiled _mx_collect_item and
   _mx_sys.release_collect_item. Reason: the v1 hook's fast path assumes `self` is the static
   Space (it checks `not self._mx_roots`, so it would take the tree path), and its worker pool
@@ -313,6 +340,16 @@ SUMMARY
        that a private item passed as a cached argument raises in compiled code, as in live and
        export; today compiled cached Cells keep it as a key (pre-existing, X-LEVELS §6 G1e);
     H4 item reuse (_mx_reset_root_*) must not reuse a root whose id is registered.
+    From the review:
+    H5 any item reuse resets _mx_collect_cache of every Space in the reused tree, or the inner
+       results of one coordinate are returned for the next (impossible today only because reuse
+       is limited to Spaces without child Spaces);
+    H6 the compiled release of a deleted item clears what release_private_item /
+       release_collect_item clear (aliases, collect caches), or the compiler keeps the exported
+       __delitem__ (it does today: its _releasing_delitem pattern no longer matches);
+    H7 a deterministic accumulation order when inner pools exist, or a documented tolerance;
+    H8 private roots are registered or checked (H3) also for compiled cached Cells, whose
+       generated guard line the compiler drops today.
   Until then: nested collect in compiled models is correct and releases everything (measured),
   evaluated by the Python loop around compiled items; no workers inside a path.
 
@@ -333,7 +370,6 @@ SUMMARY
   * The declaration is not inherited by derived Spaces (unchanged): Path2 derived from Path has
     Path2.Trial without collect.
   * Nested collect inside a worker runs serially; no trial-level parallelism.
-  * A Direct child made before a Space formula edit raises (N7) instead of updating.
   * `del Child[key]` is refused in Direct ItemSpaces (live) but accepted by exports.
   * Not tested: pickling a model that holds durable bound results (the runner pickles with the
     DynamicSpace; a __setstate__ accepts runners pickled before this branch); write_model of a
@@ -371,7 +407,7 @@ SUMMARY
         live:   keep child items 108-114, release (del) 117-121, nested collect 148-155
         export: 6.9-7.4, 7.3-7.6, 13.4-13.7
       So `del` costs ~8 us and a nested collect ~40 us live / ~6.5 us exported per trial. Before
-      commit 9 the nested figure was 350 us live. An X-SBA trial is 12-30 ms and an X-PREM
+      4cfe5a2 the nested figure was 350 us live. An X-SBA trial is 12-30 ms and an X-PREM
       projection 70-500 ms, so the overhead is below 0.5% there.
   9.3 Hot path for models that do not nest (r08/r08b of the scoped-calls review, base 9cbd034
       vs head 189d731, quiet-run, core 1, medians of 3 processes): first-time Cells calls +1.8%,
@@ -418,9 +454,6 @@ SUMMARY
     ValueError as now. Until then formulas check the domain (demo (c)).
   * Hook version 2 (section 7) and any modelx-cython change.
   * Trial-level parallelism inside a path.
-  * Fixing the pre-existing staleness of Direct children after a Space formula edit (N7): the
-    right fix is to clear the Direct ItemSpaces whose trees contain the Space, which changes
-    existing models; left for the owner.
   * Release of durable values (X-LEVELS §7 release-control for the sibling layout L1).
 
 
@@ -471,7 +504,61 @@ SUMMARY
     formulas were not tested.
   * N6 also clears collect results in base-modelx situations that were stale before; I believe no
     model relied on that, but it is a behaviour change.
-  * The export check (commit 3) runs on cache misses only, as the live check runs in eval_node
+  * The export check (65a4bfa) runs on cache misses only, as the live check runs in eval_node
     before the cache lookup only for keys it scans; a key holding a private object cannot be
     stored in either, so a hit cannot occur, but the two checks are not the same code.
   * Timing precision: shared machine; read ratios.
+
+
+13. REVIEW FINDINGS AND RESOLUTIONS (REVIEW-p-child.txt, 2026-12-02)
+---------------------------------------------------------------------
+  Status per finding; reproducers rerun at cf0da32 with the reviewer's run_all.sh
+  (results/review_run_all.out.txt) and C2 (results/review_C2_matrix.out.txt: 125 cases, 0 diffs).
+  F1 three levels, middle Space formula edit left a durable inner result stale.  FIXED (776ac92).
+     Evaluated the reviewer's root-cause option and took it: a Space formula edit clears the
+     Direct ItemSpaces built on the Space, as a Cells formula edit already did. It changes
+     values only where a Direct child kept an old formula (stale on the base too: C5); no
+     existing modelx test changes, and held interfaces of Direct items are re-pointed through
+     the dynamic cache as after any other clear. The per-Space guard (N7 ValueError) is removed.
+     C1 -> 13.0 = fresh; C5 -> 6.0 = fresh. Tests: three-level matrix (130), C5.
+  F2 relative Reference looked up by name took Trial's binding for an item on base Alt.
+     FIXED (f9de039): resolved by target in the nearest enclosing ItemSpace tree that holds it.
+     B2 -> Path[1].Other. Release notes now state part B as a behaviour change (fc2bee4), with the
+     reviewer's evidence (lifelib nestedlife, ifrs17sim, solvency2: identical bindings and values,
+     rechecked with B4 on base and head after F2/F10; no modelx test changes).
+  F3 export released durable Direct items on del.  FIXED (79257fb): release_private_item
+     releases only items of a private tree; A5 -> 8.0 as base export and live. Trials are still
+     freed without gc (no-gc rows below).
+  F4 a held Cells of a released item was evaluated as durable.  FIXED (6478494): a miss on an
+     object of a collect frame outside the running chain, or a Reference of one, raises
+     RuntimeError ("was released and cannot be read"). A1 raises; no private node in the graph.
+  F5 Trial.collect of a private Space as a durable cache key.  FIXED (8670842): the key check
+     unwraps every bound method; C3 raises as the export does. One private runner stays alive
+     after that error until the next calculation, held by the error's saved frames (as for any
+     formula error on the base).
+  F6 released items retained by the frame's analyzed-formula set.  FIXED (5e89eba): A2 0 items
+     alive at the end of the loop (was 200); A2b 10 bytes per released trial.
+  F7 exported del with a default parameter raised KeyError.  FIXED (5bc713c) for models that
+     declare collect (generated _mx_item_key binds as __call__); A3 export 1.0 = live. Models
+     without collect keep the base's raw-key __delitem__ (pre-existing; their generated code is
+     kept unchanged).
+  F8 export does not check use after release or deleting the item being calculated.
+     DOCUMENTED LIMIT (97dcf9e): undefined in exports, raises in live. A4: live raises in the
+     three cases, the export returns values; a check would need a call stack in exports.
+  F9 traceback lines shifted one formula per collect level.  FIXED (5dd056d), also the base's
+     shift in a plain collect: a node whose on_eval_formula is followed by another before any
+     formula frame gets no line. C4 matches the expected lines at every level.
+  F10 prefix test without a separator.  FIXED (19730b8) in wrap_impl and the nested lookup; B3
+     values instead of a failing namespace.
+  F11 informational. Parallel sums may differ in the last bit (completion order): unchanged and
+     documented (section 6); the E1 rerun gave 10/10 equal this time.
+  Hook version 2: H5-H8 added to section 7.
+  Measurements after the fixes (xlevels/results/review_fix, modelx frozen at cf0da32, 5,000
+  bonds, 9 paths, peak RSS MB, Brent / bisection; all 16 rows x bit-equal to X-SBA E1):
+                                    live        export
+    L2 child items kept             410 / 862   423 / 842
+    L2 + del Trial[b]               344 / 340   321 / 322
+    same, no gc per trial           337 / 338   321 / 322
+    L5 nested collect               335 / 341   350 / 326
+  Not done: the empty-domain option and anything in modelx-cython (not required); pickling a
+  model holding durable bound results (still untested).

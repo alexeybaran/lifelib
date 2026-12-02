@@ -1,0 +1,85 @@
+From 6478494f890f28b19e0bb87133c94cba2c8c3416 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 03:25:56 +0000
+Subject: [PATCH 05/22] FIX: Refuse to evaluate a Cells of a released collect
+ item
+
+A formula could keep a bound Cells of a child item, f = Trial[b].x,
+release the item with del Trial[b] and call f again. The released Cells
+was no longer owned by a running frame, so it was evaluated as a
+durable Cells: its value was stored again and its node entered the
+durable trace graph with an edge to the collect node (review F4). A
+miss on an object that belongs to a collect frame outside the running
+ones, released early or left from a finished collect, now raises
+RuntimeError, and so does reading such a Reference. Hits cannot occur,
+because a released Cells has no values.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/core/execution/executor.py               | 10 ++++++++++
+ modelx/tests/core/space/test_collect_release.py | 16 ++++++++++++++++
+ 2 files changed, 26 insertions(+)
+
+diff --git a/modelx/core/execution/executor.py b/modelx/core/execution/executor.py
+index 4897dfd..83c8b40 100644
+--- a/modelx/core/execution/executor.py
++++ b/modelx/core/execution/executor.py
+@@ -7,6 +7,7 @@ from collections import deque
+ from typing import Optional
+ import modelx   # https://bugs.python.org/issue18145
+ from modelx.core.errors import DeepReferenceError, FormulaError
++from modelx.core.collect import frame_of
+ from modelx.core.execution.trace import (
+     OBJ, KEY, get_node_repr, TraceGraph, ReferenceGraph, TraceNode
+ )
+@@ -63,6 +64,12 @@ class NonThreadedExecutor:
+                 # self.callstack.append(node)
+                 # self.callstack.pop()
+         else:
++            if frame is not None and frame_of(obj) is not None:
++                # A private object outside the running frames: an item released
++                # early, or one of a finished collect. Its value would go to the
++                # durable graph.
++                raise RuntimeError(
++                    'A temporary Collect ItemSpace was released and cannot be read')
+             if self.is_executing:
+                 value = self._eval_formula(node)
+             else:
+@@ -156,6 +163,9 @@ class NonThreadedExecutor:
+                 owner = frame.owner_of(ref)
+                 if owner is not None:
+                     self._check_collect_boundary(owner)
++                elif frame_of(ref) is not None:
++                    raise RuntimeError(
++                        'A temporary Collect ItemSpace was released and cannot be read')
+             self.refstack.append((self.callstack.counter - 1, ref))
+         return ref
+ 
+diff --git a/modelx/tests/core/space/test_collect_release.py b/modelx/tests/core/space/test_collect_release.py
+index ca5dbd7..db485d8 100644
+--- a/modelx/tests/core/space/test_collect_release.py
++++ b/modelx/tests/core/space/test_collect_release.py
+@@ -231,3 +231,19 @@ def test_failures_around_a_release(model, where):
+         model.Path.collect()      # a new run drops the traceback
+     assert not private_impls()
+     assert alive_states() == 0
++
++
++def test_a_held_cells_of_a_released_item_cannot_be_called(model):
++    # Review F4 (A1): the released Cells was evaluated as a durable Cells
++    # and its node went into the durable trace graph.
++    model.Path.Trial.new_cells('const', 'lambda: 21.0')
++    model.Path.solve.formula = """def solve():
++    f = Trial[1.0].const
++    v = f()
++    del Trial[1.0]
++    return v + f()"""
++    with pytest.raises(FormulaError, match='was released and cannot be read'):
++        model.Path.collect()
++    model.Path.solve.formula = _solve
++    model.Path.collect()
++    assert not private_impls()
+-- 
+2.43.0
+

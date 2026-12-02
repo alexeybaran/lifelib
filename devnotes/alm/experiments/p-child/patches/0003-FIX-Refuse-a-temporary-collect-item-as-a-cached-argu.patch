@@ -1,8 +1,8 @@
 From 65a4bfa04d678f7ca98e9da87ae4fc4562c433f7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 2 Dec 2026 02:23:05 +0000
-Subject: [PATCH 3/9] FIX: Refuse a temporary collect item as a cached argument
- in exports
+Subject: [PATCH 03/22] FIX: Refuse a temporary collect item as a cached
+ argument in exports
 
 In modelx a cached formula outside a private collect item cannot take
 the item as an argument: the cache would keep the item alive and could

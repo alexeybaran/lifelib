@@ -1,0 +1,71 @@
+From 19730b890f13a5037880bd9301110487fd6f3e56 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 03:30:48 +0000
+Subject: [PATCH 12/22] FIX: Compare Space names whole when mapping relative
+ References
+
+Whether the target of a relative Reference is in an ItemSpace's tree
+was a prefix test without a separator, so a Space Path.Trial2 counted as
+inside Path.Trial. wrap_impl then looked up an empty name and the whole
+namespace of the item failed ('NoneType' object has no attribute
+'interface'), on the base as well; the nested resolution copied the
+test (review F10). Both now test the name, or the name followed by a
+dot.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019ikg7MeK9YGyZqdQSF1zfV
+---
+ modelx/core/dynamic.py                          |  4 ++--
+ .../space/test_relative_refs_in_nested_items.py | 17 +++++++++++++++++
+ 2 files changed, 19 insertions(+), 2 deletions(-)
+
+diff --git a/modelx/core/dynamic.py b/modelx/core/dynamic.py
+index a2addbc..ed7197e 100644
+--- a/modelx/core/dynamic.py
++++ b/modelx/core/dynamic.py
+@@ -161,7 +161,7 @@ class DynamicSpaceImpl(BaseSpaceImpl):
+                 and value.is_relative):
+             impl = interface._impl.idstr
+             root = self.rootspace._dynbase.idstr
+-            return not (root == impl or root == impl[:len(root)])
++            return not (impl == root or impl.startswith(root + '.'))
+         return False
+ 
+     def _resolve_in_enclosing(self, value):
+@@ -195,7 +195,7 @@ class DynamicSpaceImpl(BaseSpaceImpl):
+ 
+                 if root == impl:
+                     return self.rootspace
+-                elif root == impl[:rootlen]:
++                elif impl.startswith(root + '.'):
+                     return self.rootspace.get_impl_from_name(
+                         impl[rootlen+1:]) # +1 to remove preceding dot
+                 else:
+diff --git a/modelx/tests/core/space/test_relative_refs_in_nested_items.py b/modelx/tests/core/space/test_relative_refs_in_nested_items.py
+index 2c72fcc..49ce264 100644
+--- a/modelx/tests/core/space/test_relative_refs_in_nested_items.py
++++ b/modelx/tests/core/space/test_relative_refs_in_nested_items.py
+@@ -82,3 +82,20 @@ def test_an_item_on_another_base_resolves_its_own_references():
+     assert m.Path[1].Trial[0].who() == 'Other 1'
+     assert m.Path[1].Trial[0]._impl._dynbase_refs['P'] is m.Path[1].Other._impl
+     m.close()
++
++
++def test_a_sibling_whose_name_starts_with_the_space_name():
++    # Review F10 (B3): Path.Trial2 was taken as inside Path.Trial, and the
++    # whole namespace of Path[k].Trial[b] failed.
++    m = mx.new_model()
++    Path = m.new_space('Path', formula='lambda k: None')
++    T2 = Path.new_space('Trial2')
++    T2.new_cells('c', 'lambda: 100 + k')
++    Other = Path.new_space('Other')
++    Other.new_cells('c', 'lambda: 100 + k')
++    Trial = Path.new_space('Trial', formula='lambda b: None', refs={'T2': T2, 'O': Other})
++    Trial.new_cells('via_t2', 'lambda: T2.c()')
++    Trial.new_cells('via_other', 'lambda: O.c()')
++    assert m.Path[1].Trial[0].via_other() == 101
++    assert m.Path[1].Trial[0].via_t2() == 101
++    m.close()
+-- 
+2.43.0
+
