@@ -1,36 +1,36 @@
 {
  "library": {
-  "engine.py": 201,
-  "behaviour.py": 172,
-  "fused.py": 253,
-  "api.py": 168,
-  "engine.pxd": 16,
-  "behaviour.pxd": 21,
+  "engine.py": 273,
+  "behaviour.py": 205,
+  "fused.py": 255,
+  "api.py": 307,
+  "engine.pxd": 21,
+  "behaviour.pxd": 26,
   "fused.pxd": 10
  },
- "library_total": 794,
+ "library_total": 1040,
  "cells": {
   "behaviour.py": 30,
   "buyrates.py": 43,
   "data.py": 77,
-  "date.py": 145,
+  "date.py": 189,
   "datebuyrates.py": 46,
   "daterates.py": 32,
   "deal.py": 4,
   "mkt.py": 4,
-  "path.py": 115,
+  "path.py": 124,
   "pathrates.py": 36,
   "rates.py": 80,
   "view.py": 23,
   "waterfall.py": 217,
   "model.py (builder)": 95
  },
- "cells_total": 947,
+ "cells_total": 1000,
  "waterfall": 217,
  "prepayment_lines": {
   "(i) fused": {
-   "read": 260,
-   "change": 326,
+   "read": 262,
+   "change": 328,
    "note": "the formula, the fused loop that calls it; a change must also be made in fill_prepay (tables path) and recompiled"
   },
   "(ii) tables": {
