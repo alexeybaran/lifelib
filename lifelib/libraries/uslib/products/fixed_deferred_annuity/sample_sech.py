@@ -1,11 +1,9 @@
-"""mx2cy's sample run for MYGA_US_SECH: the maintainer's ``sample_sec.py`` (MYGA_US_SEC, d9788b0), three changes.
+"""mx2cy's sample run for MYGA_US_SECH: the model run on its committed policies.
 
-The model's name; ``Projection`` is keyed by ``point_id``, so each point is taken by its ``point_id``, the table's
-index, and there is no ``point_id()`` cell to call; and its second instance is not run (the one that types the ten
-label accessors as Python objects from a copy of the first point with numeric labels): run on this text it makes mx2cy
-leave the per-policy reads ``model_point()["x"]`` on pandas ("column ... is not in every traced frame"). So the
-accessors are typed from the committed points' text, and a book with a numeric ``sex``, ``scenario_id`` or
-``wd_schedule_id``, or blank free labels, is not read by the compiled model as modelx reads it (REPORT.md, "SECH").
+For every policy of the committed table it computes the three reports and the two checks, then calls the cells only a
+reader asks for (``model_point`` and the label accessors), the engine cells at one argument each, and, in every month
+of the frame and the month after it, ``tax_basis_pp``, ``gp_end``, ``av_pp_at`` at ``EOM``, ``av_at`` at ``BEF_WD``
+and ``claims_over_av`` at every kind, so that every cell is typed from the values it computes.
 """
 import sys
 

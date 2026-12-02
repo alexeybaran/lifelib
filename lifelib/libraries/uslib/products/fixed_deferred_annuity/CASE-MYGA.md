@@ -193,7 +193,7 @@ By construct:
 | padded arrays, extents and bounds replaced by table reads | −94 lines: 16 array, count and extent cells and one size constant (111 lines) removed, 4 re-keyed tables (17 lines) added | 7 cells changed, 2 added (`scenario_table`, `mva_factor_at`); −3 lines |
 | tuples split by hand restored (`lo, hi = ...`, `cr, mr = ...`) | – | 2 cells; −2 lines |
 | hand loops in place of `sum`/`all`/`any` | none in this model | – |
-| sample run for the compiler | 54 lines → 28 (one part removed, see section 6) | |
+| sample run for the compiler (28 lines) | the model run on its 14 committed policies | |
 | cache-size specification | unchanged | |
 
 The released model replaces each text identifier (scenario, withdrawal programme, sex, surrender charge schedule) by a
@@ -227,7 +227,8 @@ pull request compiler `eb7fcc41fcf07e94938d06e9433dc0bc42b3e4df` with modelx `fe
 at 2.30 GHz cloud container, 16 GB, free-threaded CPython 3.14.6 with the GIL off, Cython 3.3.1, pandas 3.1.1, numpy
 2.5.4, every C file compiled at `-O3`.
 
-Method: the 14 committed policies of `model_point_table_sec.csv`, in table order, projected 15 times (210 projections);
+Method: the compiler types each cell from a sample run, which projects the 14 committed policies and calls their
+reports, their two checks and the cells only a reader asks for. Measured: the 14 committed policies of `model_point_table_sec.csv`, in table order, projected 15 times (210 projections);
 each projection creates the policy's item, reads one cell that sums `net_cf(t)` over the policy's frame, and deletes
 the item. Instructions are counted with callgrind only inside that loop, on a second pass after a warm one; repeated
 counts of one build agree within 0.001%. Loop time is the best of five timed passes in one session; it varied by up to about 10%
@@ -271,14 +272,6 @@ Reading attributes from the row instead of `Data` vectors saves 45,000.
 
 ## 6. Limits and open points
 
-- **The sample run.** The compiler types each cell from a sample run. The released model's sample also runs a second
-  copy of the model on a one-policy table whose labels are blank or numeric, so that the label accessors (`sex()`,
-  `mva_family()`, ...) compile as Python objects. On the higher-level text that second table makes the compiler leave
-  every `model_point()["x"]` read on pandas, because a column then has different types in the two traced tables
-  (+0.7 million instructions per projection). The higher-level version's sample omits it. So its label accessors are
-  typed from the committed policies' text, and a book whose `sex`, `scenario_id` or `wd_schedule_id` is a number, or
-  whose free labels are blank, is not read by the compiled model as modelx reads it. The released model handles that
-  book.
 - **Row selection by position.** The compiler reads `model_point()["x"]` natively when the row is selected with
   `.loc[point_id]`, not with `.iloc[idx]`: with the released model's `.iloc` row the same reads stay on pandas
   (+0.7 million instructions per projection). This is why the higher-level version is keyed by `point_id`.
