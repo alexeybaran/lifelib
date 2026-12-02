@@ -137,8 +137,12 @@ def inputs():
 def plan():
     """The strategy's TradePlan (one interface: the rule or the mandate optimiser, chosen per
     decision by the strategy's policy ``use_optimiser(trial, k, as_of)`` with the run's id and
-    the decision's index within the run)."""
-    return R.strategy().decide(inputs(), trial=R.trial_id(), k=R.decision_index(dm))
+    the decision's index within the run).  A strategy that never trades (kind 'none') needs no
+    decision inputs (no pool, no liability key rates)."""
+    st = R.strategy()
+    if st.kind == 'none':
+        return pf.empty_plan(dm, C, status='none', method='none')
+    return st.decide(inputs(), trial=R.trial_id(), k=R.decision_index(dm))
 
 
 def bought():

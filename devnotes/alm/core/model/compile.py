@@ -48,7 +48,8 @@ every branch once on small data:
   linear buffer (gross, used as cash);
   908 a forward view from node 12 (FromRun of 900); 909 the Scaled opening (the shared opening
   book's unit economics on the path, one decision); 910 the LP with monthly reinvestment in the
-  SAA; 911 pro-rata reinvestment with monthly cohorts merged;
+  SAA; 911 pro-rata reinvestment with monthly cohorts merged; 912 two months, aggregated by
+  Path.collect (a collect recomputes its path: kept short);
 * months: every month of those runs: the opening, non-decision months, decision months
   (11, 23, 35), maturities, new cohorts, merges, margin calls with and without a buffer,
   funding sales, a decision-month funding top-up;
@@ -101,7 +102,7 @@ P0 = m.Path[0]
 P0.Supplier.candidates(11); P0.Supplier.flowbook(11)
 P0.Liabilities.compression_error()
 m.Runs.state(0, TB, 11)
-m.Path.agg_runs, m.Path.agg_months, m.Path.agg_closes = (TB + 9,), (0, 6, 11), (-1, 11)
+m.Path.agg_runs, m.Path.agg_months, m.Path.agg_closes = (TB + 12,), (0, 1), (-1,)
 m.Path.path_ids = (0,)
 m.Path.collect()
 m.Path[0].collect_outputs()           # (the collect's own items are released with it)
@@ -183,7 +184,8 @@ def trace_specs(T, opening_book, opening_weights, n_rows=3):
         k + 7: RunSpec(horizon=H, opening=hedged, label='trace: hedged, linear gross',
                        strategy=StrategySpec('none', (('buffer_method', 'linear'),
                                                       ('buffer_mode', 'gross')))),
-        k + 8: RunSpec(horizon=H, v0=12, opening=FromRun(0, k, 11), label='trace: forward view'),
+        k + 8: RunSpec(horizon=min(25, T), v0=12, opening=FromRun(0, k, 11),
+                       label='trace: forward view (one decision, at 23)'),
         k + 9: RunSpec(horizon=min(13, T), opening=Scaled(), valuation='selective',
                        label='trace: Scaled opening, selective valuation'),
         k + 10: RunSpec(horizon=H, opening=pos, label='trace: LP, monthly reinvestment',
@@ -193,6 +195,7 @@ def trace_specs(T, opening_book, opening_weights, n_rows=3):
                         strategy=StrategySpec('rule', (('between', 'reinvest'),
                                                        ('reinvest_mode', 'pro_rata'),
                                                        ('reinvest_pool_per_bucket', 3)))),
+        k + 12: RunSpec(horizon=min(2, T), opening=Scaled(), label='trace: aggregation (collect)'),
     }
 
 
@@ -276,7 +279,8 @@ def spec(T, n_shocks, calibrate=False):
         'Path': {'cells_param_size': {'t': (-1, T + 1), 'j': (-1, n_shocks), 'v': (-1, T + 1),
                                       'c': (-1, T + 1)},
                  'spaces': {
-                     'Run': {'cells_param_size': {'t': (-1, T + 1), 'd': big, 'sign': (-1, 2)}},
+                     'Run': {'cells_param_size': {'t': (-1, T + 1), 'd': big, 'sign': (-1, 2),
+                                                  'dm': (-1, T + 1)}},
                      'Market': market,
                      'Liabilities': {'cells_param_size': {'t': (-1, T + 1), 'c': (-1, T + 1),
                                                           'shock': (-1, n_shocks),

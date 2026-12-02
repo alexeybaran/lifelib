@@ -38,8 +38,10 @@ def specs():
 
 def kw():
     book = pb.get_book(N_OPEN)
+    # annual decisions: the supplier hands expectations and risk at yearly nodes
     return dict(opening_book=book, opening_weights=np.ones(book.npkg),
-                templates=pb.get_templates(T, N_ISSUERS), specs=specs())
+                templates=pb.get_templates(T, N_ISSUERS), specs=specs(),
+                supplier=dict(node_every=12))
 
 
 if __name__ == '__main__':
