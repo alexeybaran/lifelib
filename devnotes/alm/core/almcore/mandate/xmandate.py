@@ -72,6 +72,11 @@ class Params:
     fx_exposure_max: float = 0.02
     deriv_notional_max: float = 1.0
     turnover_max: float = 0.25
+    turnover_basis: str = 'traded'     # 'traded': buys + sales <= cap (X-OPT); 'net' (CORE-1,
+                                       # second review N2): one-sided, as a fund's turnover --
+                                       # sales <= cap and purchases <= cap + the cash above
+                                       # the floor held at the decision (investing cash held
+                                       # is not turnover; a switch counts once)
     allow_sales: bool = True
     sell_granularity: str = 'group'    # 'group' (pro rata by ccy x rating x 2y band; default)
                                        # | 'unit' (per held unit)
@@ -112,7 +117,10 @@ def decision_data(p, state, cands, liab, mkt):
     nb = min(p.ladder_buckets, B)
     rep = int(getattr(mkt, 'reporting', 0))                  # CORE-1: not assumed to be 0
     cnames = tuple(getattr(mkt, 'currencies', ()) or CCY[:C])
-    ccys = Index('ccys', C, attrs=dict(ccy=np.arange(C), fx=fx, cash0=np.asarray(state.cash, float),
+    sc = float(getattr(liab, 'sweep_cost', 0.0))
+    fxliq = fx * np.where(np.arange(C) == int(getattr(mkt, 'reporting', 0)), 1.0, 1.0 - sc)
+    ccys = Index('ccys', C, attrs=dict(ccy=np.arange(C), fx=fx, fxliq=fxliq,
+                                       cash0=np.asarray(state.cash, float),
                                        liab_v=np.asarray(liab.value_ccy, float)),
                  key='ccy', names=dict(ccy=cnames))
     krk = Index('krk', C * J, attrs=dict(ccy=np.repeat(np.arange(C), J), key=np.tile(np.arange(J), C)),
@@ -206,7 +214,9 @@ def decision_data(p, state, cands, liab, mkt):
     S = _n_stress(hev)
     nets = max(int(np.max(at['netting'], initial=-1)), int(np.max(cand['netting'], initial=-1))) + 1
     floor = getattr(liab, 'floor', None)
-    return SimpleNamespace(cand=cand, held=held, sells=sells, ccys=ccys, krk=krk, lad=lad,
+    fl = p.min_cash_share * base if floor is None else float(floor)
+    free_cash = max(0.0, float(np.asarray(state.cash, float) @ fx) - fl)
+    return SimpleNamespace(free_cash=free_cash, cand=cand, held=held, sells=sells, ccys=ccys, krk=krk, lad=lad,
                            fxp=fxp, C=C, J=J, nb=nb, fx=fx, base=base, L_kr=L_kr, rep=rep, S=S,
                            # CORE-1: the decision's liquidity floor (excluding the buffer), the
                            # fixed buffer used when there are no stress columns, its mode
@@ -332,7 +342,9 @@ def r_cash_floor(m, D, p, V):
     the decision's number: 2% of the total portfolio, which trades change only by their
     costs."""
     floor = p.min_cash_share * D.base if D.floor is None else D.floor
-    m.subject_to('mincash', (A.fx * V.cash).sum() - V.buf.sum() >= floor,
+    # CORE-1: liquidity counts foreign cash at the model's sweep rate (``fxliq``)
+    w = A.fx if D.floor is None else A.fxliq
+    m.subject_to('mincash', (w * V.cash).sum() - V.buf.sum() >= floor,
                  relax=p.relax_weight('mincash'))
     if D.window is not None:
         cf = (A.wcf * V.post).sum()
@@ -398,9 +410,21 @@ def r_fx_exposure(m, D, p, V):
 
 
 def r_turnover(m, D, p, V):
-    if p.turnover_max < INF:
+    """Turnover <= turnover_max x assets.  ``turnover_basis='traded'``: buys + sales (X-OPT);
+    'net' (CORE-1): one-sided -- sales <= cap (row ``turnover``) and purchases <= cap + the
+    cash above the floor held at the decision (``D.free_cash``; row ``turnover.buys``)."""
+    if p.turnover_max >= INF:
+        return
+    if p.turnover_basis == 'traded':
         m.subject_to('turnover', (A.absinv * V.traded).sum() <= p.turnover_max * D.base,
                      relax=p.relax_weight('turnover'))
+        return
+    if p.turnover_basis != 'net':
+        raise ValueError(f"turnover_basis must be 'traded' or 'net', not {p.turnover_basis!r}")
+    cap = p.turnover_max * D.base
+    m.subject_to('turnover', (A.absinv * V.sold).sum() <= cap, relax=p.relax_weight('turnover'))
+    m.subject_to('turnover.buys', (A.absinv * V.buy).sum() <= cap + D.free_cash,
+                 relax=p.relax_weight('turnover'))
 
 
 def r_notional(m, D, p, V):

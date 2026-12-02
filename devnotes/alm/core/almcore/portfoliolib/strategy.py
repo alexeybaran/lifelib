@@ -38,7 +38,8 @@ MANDATE_KEYS = ('kr_match', 'kr_tol_rel', 'kr_tol_abs', 'kr_penalty', 'ladder_bu
                 'ladder_buckets', 'ladder_by_ccy', 'limits', 'fx_exposure_max',
                 'deriv_notional_max', 'turnover_max', 'allow_sales', 'sell_granularity',
                 'allow_derivatives', 'fx_conversion', 'fx_cost', 'cost_weight', 'carry_weight',
-                'tiebreak', 'tiebreak_eps', 'buy_names', 'rest_tenor', 'cash_drag')
+                'tiebreak', 'tiebreak_eps', 'buy_names', 'rest_tenor', 'cash_drag',
+                'turnover_basis')
 
 REPRODUCIBILITY = ('exact', 'fast')     # passed to the optimiser (xmandate.Decider)
 
@@ -67,16 +68,26 @@ class Strategy:
         return Mandate(params=Params(**kw))
 
     def reinvest(self, as_of, amount, saa, keys, price, cash_price, ccy, eligible, C, rep,
-                 last_pay=None):
+                 last_pay=None, *, labels=None, held_inv=None, base=None, fx=None, cash=None):
         """Monthly reinvestment (owner, 2026-12-02): ``amount`` of liquidity above the cash
-        target bought in the SAA proportions from the month's small pool (``portfoliolib.saa``).
-        Parameters ``reinvest_mode`` ('representative' | 'pro_rata'), ``bond_cost``.  A TradePlan
-        with ``method='reinvest'``."""
+        target bought in the SAA proportions from the month's small pool (``portfoliolib.saa``),
+        spread over the pool's issuers in each bucket and clipped by the mandate's maximum
+        shares (``limits``) on the current holdings (second review N2).  Parameters
+        ``reinvest_mode``, ``bond_cost``, ``fx_cost``, ``limits``, ``reinvest_skipped``
+        ('renormalise' | 'cash'), ``reinvest_turnover`` (False: investing received cash is
+        not turnover; True: at most ``turnover_max`` x base a month).  A TradePlan with
+        ``method='reinvest'``."""
         from .saa import reinvest_plan
+        cap = None
+        if self.params.get('reinvest_turnover', False) and base is not None:
+            cap = self.params.get('turnover_max', 0.25) * base
         return reinvest_plan(as_of, amount, saa, keys, price, cash_price, ccy, eligible,
                              self.params.get('bond_cost', 0.001), C, rep,
                              mode=self.params.get('reinvest_mode', 'representative'),
-                             last_pay=last_pay)
+                             last_pay=last_pay, labels=labels,
+                             limits=self.params.get('limits', ()), held_inv=held_inv, base=base,
+                             turnover_cap=cap, fx=fx, fx_cost=self.params.get('fx_cost', 0.0),
+                             cash=cash, skipped=self.params.get('reinvest_skipped', 'renormalise'))
 
     def fund(self, q, enc, books, vals, need, haircuts, as_of, C, rep):
         """Sales to raise ``need`` (reporting) between decisions: a TradePlan."""

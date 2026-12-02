@@ -401,9 +401,9 @@ def held_after_decision(t):
     return pf.apply(qty(t - 1), dq, bk, ctx(t).date)
 
 
-def liquidity_after_decision(t):
-    """Reporting-currency liquidity after the decision's trades at close t and the margin
-    call on the positions they leave (the funding rule tops it up to the floor)."""
+def after_decision(t):
+    """(liquidity after the decision's trades at close t and the margin call on the positions
+    they leave (reporting; foreign cash at the sweep rate), the foreign cash's value)."""
     pl = decision(t)['plan']
     _, tc, _ = mh.plan_trades(pl, t, new_cohorts(t), cohort, lambda d: val(d, t),
                               lambda d: haircut_rates(d, t, 'sales'), qty(t - 1), C)
@@ -412,7 +412,14 @@ def liquidity_after_decision(t):
     m = sum((pf.mtm_by_netting(cohort(d), q[d], dval(d, t), NS) for d in q), np.zeros(NS))
     vm_ = pf.coll_matrix(m / P.fxv(t)[csa_ccy()], csa_ccy(), C) - coll_pre(t)
     c = cash_pre(t) + tc - np.asarray(pl.cost, float) + conv + vm_.sum(axis=0)
-    return float(mh.liquidity(c, P.fxv(t), REP, param('fx_cost')))
+    return float(mh.liquidity(c, P.fxv(t), REP, param('fx_cost'))), \
+        float(np.abs(np.delete(c * P.fxv(t), REP)).sum())
+
+
+def liquidity_after_decision(t):
+    """Reporting-currency liquidity after the decision's trades at close t and the margin
+    call on the positions they leave (the funding rule tops it up)."""
+    return after_decision(t)[0]
 
 
 def sale_haircuts(t):
@@ -430,9 +437,9 @@ def plan(t):
         # decision ends with (the strategy's post-plan number; the pre-trade one if absent)
         post = float(dp.diagnostics.get('buffer_after', decision(t)['buffer']))
         need = cash_floor(t) + post - liquidity_after_decision(t)
-        # a strategy that meets floor + buffer exactly reads up to ~fx_cost x foreign cash
-        # lower here (liquidity at the sweep rate): repair real gaps, not that difference
-        if need <= max(1.0, 1e-5 * (cash_floor(t) + post)):
+        # the strategy's cash arithmetic and the model's replay of its trades agree to ~1e-5
+        # (costs, margin on new derivatives): repair real gaps, not that difference
+        if need <= 1e-5 * max(cash_floor(t) + post, 1.0):
             return dp
         q = held_after_decision(t)
         q = {d: u for d, u in q.items() if d in qty(t - 1)}
@@ -490,17 +497,23 @@ def target_buffer(t):
 
 
 def reinvest_pool(t):
-    """The month's small pool: per SAA bucket the representative row(s) of the latest
-    decision's candidate template (``reinvest_pool_per_bucket``; derivative-only packages
-    only with ``reinvest_derivatives``), repriced to par on this month's market -- not the
-    decision's full pool."""
+    """The month's small pool: per SAA bucket the median-term row of each of the
+    ``reinvest_issuers`` issuers with the most room under the issuer limit on the current
+    holdings (exempt issuers first; second review N2) of the latest decision's candidate
+    template (derivative-only packages only with ``reinvest_derivatives``), repriced to par
+    on this month's market -- not the decision's full pool."""
     tpl = Universe.template(last_decision(t))
     keys = pf.saa.bucket_keys(tpl, ctx(t).date, tuple(param('saa_edges')), tuple(param('saa_attrs')))
     ok = mh.eligible(tpl, param('eligible'))
     if not param('reinvest_derivatives'):
         ok &= np.array([not tpl.lg_deriv[tpl.pk_leg[tpl.pk_lo[p]:tpl.pk_lo[p + 1]]].all()
                         for p in range(tpl.npkg)], dtype=bool)
-    rows = pf.saa.representatives(keys, tpl.pk_last_pay, ok, param('reinvest_pool_per_bucket'))
+    iss = [c.get('issuer') for c in tpl.contracts]
+    inv, base = holdings_by_label(t)
+    room = {n: pf.saa.limit_caps(param('limits'), 'issuer', n, base) - inv['issuer'].get(n, 0.0)
+            for n in set(map(str, iss))}
+    rows = pf.saa.representatives(keys, tpl.pk_last_pay, ok, param('reinvest_pool_per_bucket'),
+                                  issuer=iss, issuers=param('reinvest_issuers'), room=room)
     if not len(rows):
         return 0
     return mh.par_pool(assetlib.take(tpl, rows), ctx(t), Scenarios.set_info(), Universe.csas,
@@ -527,14 +540,37 @@ def reinvest(t):
     v = assetlib.values(pool, ctx(t))
     f = P.fxv(t)
     keys = pf.saa.bucket_keys(pool, ctx(t).date, tuple(param('saa_edges')), tuple(param('saa_attrs')))
+    inv, base = holdings_by_label(t)
+    labels = {a: [c.get(a) for c in pool.contracts] for a in ('issuer', 'rating', 'sector')}
     pl = strategy().reinvest(t, excess, saa(d), keys, v.pv, v.pv / f[pool.pk_ccy],
                              pool.pk_ccy, np.ones(pool.npkg, dtype=bool), C, REP,
-                             last_pay=pool.book.pk_last_pay)
+                             last_pay=pool.book.pk_last_pay, labels=labels, held_inv=inv,
+                             base=base, fx=f, cash=cash_call(t))
     if not len(pl.buy_rows):
         return dict(empty, plan=pl)
     b = assetlib.take(pool, pl.buy_rows).with_origin(t + 1).with_cost(v.pv[pl.buy_rows])
     att = assetlib.attach(b, Scenarios.set_info(), Universe.csas, label=f'reinvested {t + 1}')
     return {'plan': pl, 'book': att, 'units': np.asarray(pl.buy_units, float)}
+
+
+def holdings_by_label(t):
+    """({attr: {name: invested value}}, assets) of the positions held before month t's
+    trades at close t (reporting): the cash-instrument value by issuer / rating / sector name
+    (the mandate's limit attributes) and the mandate's base -- that value plus liquidity."""
+    q = qty(t - 1)
+    inv = {a: {} for a in ('issuer', 'rating', 'sector')}
+    tot = 0.0
+    for d in q:
+        b = cohort(d)
+        x = np.maximum(q[d], 0.0) * np.maximum(val(d, t).pvc, 0.0)
+        con = b.contracts
+        for a in ('issuer', 'rating', 'sector'):
+            dd = inv[a]
+            for p in np.nonzero(x)[0]:
+                nm = con[p].get(a) if p < len(con) else None
+                dd[nm] = dd.get(nm, 0.0) + float(x[p])
+        tot += float(x.sum())
+    return inv, tot + liquidity_pre(t)
 
 
 def saa_drift(t):
@@ -807,11 +843,12 @@ def operating_base(t):
       claim and adds back).
 
     Each item counts once: the month's margin call moves cash and collateral equally and leaves
-    the total unchanged.  ``operating_base`` setting: 'current' -- the total of the month, every
-    month; 'decision' -- the total at a decision, held until the next one (the value after its
-    trades; before the first decision the opening value); 'auto' (default) -- 'current' when
-    every month is valued (``valuation='all'``), 'decision' under selective valuation, which
-    must not value the book every month to size the 2%."""
+    the total unchanged.  ``operating_base`` setting: 'current' (default; second review N5) --
+    the total of the month, every month (under selective valuation this values the book
+    monthly, so selective and full valuation give the same run); 'decision' -- the total at a
+    decision, held until the next one (the value after its trades; before the first decision
+    the opening value): for a selective-valuation run that must not value the book monthly.
+    'auto': 'current' under ``valuation='all'``, 'decision' under selective valuation."""
     how = param('operating_base')
     if how == 'auto':
         how = 'current' if run_spec().valuation == 'all' else 'decision'

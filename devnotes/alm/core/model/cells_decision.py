@@ -198,6 +198,7 @@ def inputs():
         stresses=stress_names(),
         window=-float(R.liab_window(dm).sum()) if bracket() else None,
         cap_gains=bool(R.param('buffer_cap_gains')),
+        sweep_cost=R.param('fx_cost'),        # liquidity as the model measures it (mh.liquidity)
         currencies=Scenarios.set_info().currencies, reporting=REP,
         settings=dec.Settings(**settings()))
 

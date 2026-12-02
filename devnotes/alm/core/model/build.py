@@ -53,9 +53,9 @@ KR_COLS = tuple(range(10))            # (currency, key) columns of decisions
 STRATEGY = dict(
     # funding and policy (portfolio)
     # operating cash: operating_cash x the total portfolio value, cash included; the base every
-    # month ('current') or held from the latest decision ('decision'); 'auto': current unless
-    # the valuation is selective (owner, 2026-12-02)
-    min_cash=0.0, operating_cash=0.02, operating_base='auto',
+    # month ('current', default; second review N5) or held from the latest decision
+    # ('decision': a selective-valuation run that must not value the book monthly)
+    min_cash=0.0, operating_cash=0.02, operating_base='current',
     bond_cost=0.001, fx_cost=0.0003, swap_cost_bp_yr=0.2,
     sale_mode='priority', sweep=True,
     # the buffer above the operating cash (owner, 2026-12-02): the asset / liability cash flows
@@ -68,6 +68,10 @@ STRATEGY = dict(
     # between decisions: 'fund' (the funding rule only) or 'reinvest' (also invest liquidity
     # above the cash target monthly in the latest decision's SAA; owner, 2026-12-02)
     between='fund', reinvest_mode='representative', reinvest_tol=0.01,
+    # second review N2: several issuers per SAA bucket, clipped by the limits; investing
+    # received cash is not turnover (reinvest_turnover=False, pending the owner); buckets the
+    # pool does not offer: their weight spread over the offered ones ('renormalise') or cash
+    reinvest_issuers=4, reinvest_turnover=False, reinvest_skipped='renormalise',
     reinvest_min_ticket=1000.0, reinvest_pool_per_bucket=1, reinvest_derivatives=False,
     saa_attrs=('ccy', 'family', 'tenor'), saa_edges=(36, 120),
     stresses=('stress_up', 'stress_down'),
@@ -75,6 +79,9 @@ STRATEGY = dict(
     # the mandate (rule and LP read the same parameters)
     kr_tol_rel=0.05, kr_tol_abs=50.0, ladder_buckets=1,
     ladder_buffer=0.10, turnover_max=0.25, fx_exposure_max=0.02, deriv_notional_max=1.0,
+    # turnover: sales + purchases beyond the cash above the floor held at the decision
+    # ('net'; second review N2, pending the owner); 'traded': buys + sales (X-OPT)
+    turnover_basis='net',
     sell_granularity='group', carry_weight=0.2, cash_drag=0.005,
     limits=(Limit('issuer', 'issuer', max_share=0.03, exempt=('UST', 'BUND')),
             Limit('rating', 'rating', per_key=(('BBB', 0.0, 0.25), ('A', 0.0, 0.50))),

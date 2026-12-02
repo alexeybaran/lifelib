@@ -204,6 +204,25 @@ def test_cashflow_bracket_on_post_trade_book():
             assert pl.diagnostics['floor_gap'] == 0.0
 
 
+def test_turnover_basis_net_does_not_count_investing_cash():
+    """Second review N2(c,d): with ``turnover_basis='net'`` (one-sided, as a fund's turnover)
+    investing the cash above the floor held at the decision is not turnover: sales <= cap and
+    purchases <= cap + that cash.  A decision holding much cash invests it under 'net' and is
+    held back by the cap under 'traded' (X-OPT: buys + sales <= cap)."""
+    inp = inputs(C=1, cash=np.array([6.0e5]), floor=1.0e4)
+    out = {}
+    for basis in ('traded', 'net'):
+        for name, decide in (('rule', rule_decide), ('lp', lp_decide)):
+            md = mandate(kr_tol_rel=1e6, allow_derivatives=False, turnover_max=0.10,
+                         cash_drag=0.005, turnover_basis=basis)
+            pl = decide(md, inp)
+            out[basis, name] = float(np.sum(pl.buy_units * inp.cand.v[pl.buy_rows]))
+    base = float(inp.held.q @ inp.held.v + inp.cash @ inp.fx)
+    for name in ('rule', 'lp'):
+        assert out['traded', name] <= 0.10 * base * (1 + 1e-6)
+        assert out['net', name] > out['traded', name] + 2.0e5, (name, out)
+
+
 def test_sale_haircut_in_proceeds():
     """Addition: the share of sale proceeds lost to the haircut is not received -- in the
     rule's sales and in the LP's cash row."""

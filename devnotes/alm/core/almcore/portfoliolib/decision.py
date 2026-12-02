@@ -334,6 +334,8 @@ class DecisionInputs:
     window: object = None                # cash-flow bracket: constant part of the window's
                                          # cash flows (reporting; None: no bracket)
     cap_gains: bool = False              # bracket: a stressed gain counts as 0
+    sweep_cost: float = 0.0              # liquidity values foreign cash at fx x (1 - cost)
+                                         # (the model's sweep rate; 0: at fx)
     stresses: tuple = ()                 # names of the stresses in ``dvd`` columns
     currencies: tuple = ()
     keys: tuple = ('2y', '5y', '10y', '20y', '30y')
@@ -389,6 +391,7 @@ def to_mandate_objects(inp: DecisionInputs):
     liab.floor, liab.buffer, liab.buffer_mode = float(inp.floor), float(inp.buffer), inp.buffer_mode
     liab.window = None if inp.window is None else float(inp.window)
     liab.cap_gains = bool(inp.cap_gains)
+    liab.sweep_cost = float(inp.sweep_cost)
     mkt = DecisionMarket(as_of=int(inp.as_of), fx=np.asarray(inp.fx, float))
     mkt.reporting, mkt.currencies = int(inp.reporting), tuple(inp.currencies)
     return state, cands, liab, mkt
@@ -437,12 +440,22 @@ def post_buffer(inp: DecisionInputs, q_held, q_cand):
 stressed_buffer = post_buffer            # the earlier name
 
 
+def liquidity(inp: DecisionInputs, cash):
+    """Reporting liquidity of cash by currency: the reporting currency at par, foreign cash
+    at fx x (1 - sweep_cost) (a negative foreign balance bought at fx x (1 + sweep_cost))."""
+    x = np.asarray(cash, float) * np.asarray(inp.fx, float)
+    c = float(inp.sweep_cost)
+    rep = int(inp.reporting)
+    adj = np.where(x > 0, 1.0 - c, 1.0 + c)
+    adj[rep] = 1.0
+    return float(x @ adj)
+
+
 def liquidity_after(inp: DecisionInputs, plan):
     """The floor contract checked on a plan: liquidity after it (cash by currency at fx,
-    reporting), the buffer of the post-plan positions, floor + buffer, and the gap (> 0: the
-    plan leaves less than floor + buffer)."""
-    fx = np.asarray(inp.fx, float)
-    liq = float((np.asarray(inp.cash, float) + np.asarray(plan.cash_delta, float)) @ fx)
+    reporting; foreign cash at the sweep rate when ``sweep_cost``), the buffer of the post-plan
+    positions, floor + buffer, and the gap (> 0: the plan leaves less than floor + buffer)."""
+    liq = liquidity(inp, np.asarray(inp.cash, float) + np.asarray(plan.cash_delta, float))
     buf = post_buffer(inp, *post_units(inp, plan))
     need = float(inp.floor) + buf
     return dict(liquidity=liq, buffer=buf, required=need, gap=max(0.0, need - liq))

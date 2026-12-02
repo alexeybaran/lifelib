@@ -27,7 +27,10 @@ W1 = (('sale_mode', 'pro_rata'), ('buy_names', 200), ('rest_tenor', (230, 361)),
 def specs():
     off = MergePolicy()          # runs 0-2: no merging (as measured before the default changed)
     return {0: RunSpec(horizon=T, strategy=StrategySpec('rule', W1), merge=off, label='W1 rule, all'),
-            1: RunSpec(horizon=T, strategy=StrategySpec('rule', W1), valuation='selective',
+            # selective valuation keeps its purpose: the operating cash's base is held from
+            # the latest decision (the default 'current' would value the book every month)
+            1: RunSpec(horizon=T, strategy=StrategySpec('rule', W1 + (('operating_base', 'decision'),)),
+                       valuation='selective',
                        merge=off, label='W1 rule, selective'),
             2: RunSpec(horizon=T, strategy=StrategySpec('mandate', W1), merge=off, label='W1 mandate'),
             3: RunSpec(horizon=T, strategy=StrategySpec('rule', W1),

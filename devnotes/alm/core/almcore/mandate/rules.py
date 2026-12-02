@@ -67,7 +67,10 @@ class _Book:
         self.buys = {}
         self.fxconv = []
         self.cost = np.zeros(D.C)
-        self.turnover_left = p.turnover_max * D.base
+        # turnover room for purchases: 'traded' -- cap less sales and purchases; 'net' (one-sided)
+        # -- cap + the cash above the floor held at the start, less purchases (sales apart)
+        self.net_turnover = getattr(p, 'turnover_basis', 'traded') == 'net'
+        self.turnover_left = p.turnover_max * D.base + (D.free_cash if self.net_turnover else 0.0)
         self.inv = {lim.attr: {} for lim in p.limits}
         hinv = q * h['inv']
         for lim in p.limits:
@@ -96,7 +99,8 @@ class _Book:
         c = h['ccy'][idx]
         self.cash += np.bincount(c, units * h['proceeds'][idx], minlength=D.C)
         self.cost += np.bincount(c, units * h['cost'][idx] / self.fx[c], minlength=D.C)
-        self.turnover_left -= float(units @ h['absinv'][idx])
+        if not self.net_turnover:
+            self.turnover_left -= float(units @ h['absinv'][idx])
         for lim in self.p.limits:
             k = h[lim.attr][idx]
             m = k >= 0
@@ -435,7 +439,8 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
         price = c['price'][i]
         cc = int(c['ccy'][i])
         inv = max(c['inv'][i], 1e-12)
-        return min(u, (B.cash[cc] - target[cc]) / price, headroom(i) / inv, B.turnover_left / inv)
+        return min(u, (B.cash[cc] - target[cc]) / price, headroom(i) / inv,
+                   B.turnover_left / inv)
 
     k_names = max(1, int(getattr(p, 'buy_names', 1)))
     for cc in range(C):
@@ -447,7 +452,8 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
             n_left = min(k_names, len(near))
             for i in near:
                 gap = D.L_kr[col] - B.kr[col]                   # < 0: need more asset risk
-                if gap > -band[col] or B.cash[cc] - target[cc] <= 1e-9 or B.turnover_left <= 0:
+                if (gap > -band[col] or B.cash[cc] - target[cc] <= 1e-9
+                        or B.turnover_left <= 0):
                     break
                 per = c['kr'][i, col]
                 # spread the purchase over ``buy_names`` names (diversification setting)

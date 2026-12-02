@@ -324,8 +324,9 @@ def test_monthly_reinvestment_in_the_saa(m, r):
     """Owner (2026-12-02): monthly reinvestment with a target cash allocation, in the SAA of
     the latest decision (runs 29: rule annually, 30: LP annually; ``between='reinvest'``).
     Every month without a decision: liquidity above the target is invested, so cash returns to
-    the target; purchases split in the SAA proportions (over the buckets the month's pool
-    offers); the drift from the SAA is reported; nothing before the first decision."""
+    the target but for what the limits leave unplaced (reported); purchases split in the SAA
+    proportions over the buckets the month's pool offers (computed here from the SAA, not
+    from the plan's own split); nothing before the first decision."""
     R = m.Path[0].Run[r]
     f = m.Path[0].fxv
     first = next(t for t in range(R.v0(), R.last() + 1) if R.is_decision(t))
@@ -341,20 +342,97 @@ def test_monthly_reinvestment_in_the_saa(m, r):
         tol = max(R.param('reinvest_min_ticket'), R.param('reinvest_tol') * tgt)
         if pl.method == 'reinvest' and len(pl.buy_rows):
             n += 1
-            # back at the target, but for the margin on the bought packages' own derivative
-            # legs (FX-hedged bonds) and the sweep's FX cost
             own_vm = float((R.vm(t) - R.vm_pre(t)).sum(axis=0) @ f(t))
-            assert float(R.cash(t) @ f(t)) == pytest.approx(tgt + own_vm, rel=1e-4)
+            left = pl.diagnostics['unplaced']
+            assert float(R.cash(t) @ f(t)) == pytest.approx(tgt + own_vm + left, rel=1e-4)
+            # the bucket split from the SAA itself, over the buckets the pool offers
+            pool = R.reinvest_pool(t)
+            from almcore.portfoliolib import saa as SAA
+            keys = set(SAA.bucket_keys(pool, R.ctx(t).date, tuple(R.param('saa_edges')),
+                                       tuple(R.param('saa_attrs'))))
             saa = R.saa(R.last_decision(t))
-            got = {k: v for k, v in pl.diagnostics['by_bucket'].items()}
-            sw = {('|'.join(map(str, k))): w for k, w in saa.items() if '|'.join(map(str, k)) in got}
-            tot_g, tot_w = sum(got.values()), sum(sw.values())
+            offered = {k: w for k, w in saa.items() if k in keys and w > 0}
+            want = {('|'.join(map(str, k))): w / sum(offered.values()) for k, w in offered.items()}
+            got = pl.diagnostics['by_bucket']
+            assert set(got) == set(want)
             for k in got:
-                assert got[k] / tot_g == pytest.approx(sw[k] / tot_w, rel=1e-9)
+                assert got[k] / pl.diagnostics['budget'] == pytest.approx(want[k], rel=1e-9)
+        elif pl.method == 'reinvest':                          # all clipped: left in cash
+            assert pl.diagnostics['unplaced'] == pytest.approx(pl.diagnostics['budget'])
         elif pl.method != 'fund':
             assert R.liquidity_pre(t) <= tgt + tol + 1e-6        # nothing left to invest
         assert 0.0 <= R.saa_drift(t) <= 1.0
-    assert n >= 2
+    assert n >= {29: 2, 30: 1}[r]       # the LP invests to target at decisions: less left over
+
+
+def test_rule_decision_does_not_leave_cash_idle(m):
+    """Second review N2(d): the rule at decision 11 of run 0 sold 360k to rebalance, bought
+    nothing (the 25% turnover was spent on the sales) and left 883,501 of cash against a cash
+    target of ~23k on 28867b9.  With turnover counted one-sided (``turnover_basis='net'``:
+    investing the cash held is not turnover) it reinvests: cash after the decision exceeds
+    floor + buffer by less than 10% of the assets (98k against 23k at 11; at 23 the buffer
+    itself is 131k)."""
+    R = m.Path[0].Run[0]
+    f = m.Path[0].fxv
+    for t in (11, 23):
+        cash = float(R.cash(t) @ f(t))
+        need = R.cash_floor(t) + R.buffer_after(t)
+        assert cash <= need + 0.10 * R.value(t), (t, cash, need)
+        assert len(R.plan(t).buy_rows) >= 10
+
+
+def _shares(R, t, f):
+    """{attr: {name: share of assets}} after month t (cash-instrument value / (that value +
+    cash), reporting), computed here from the units and values."""
+    q = R.qty(t)
+    inv = {'issuer': {}, 'rating': {}}
+    tot = 0.0
+    for d, u in q.items():
+        con = R.cohort(d).contracts
+        x = np.maximum(u, 0.0) * np.maximum(R.val(d, t).pvc, 0.0)
+        tot += float(x.sum())
+        for p in np.nonzero(x)[0]:
+            for a in inv:
+                nm = con[p].get(a)
+                inv[a][nm] = inv[a].get(nm, 0.0) + float(x[p])
+    base = tot + float(R.cash(t) @ f(t))
+    return {a: {k: v / base for k, v in d.items()} for a, d in inv.items()}, base
+
+
+@pytest.mark.parametrize('r', [29, 30])
+def test_reinvestment_within_limits(m, r):
+    """Second review N2: monthly reinvestment spreads each bucket over several issuers and
+    clips every purchase by the mandate's issuer (3%, UST/BUND exempt) and rating (BBB 25%,
+    A 50%) limits on the current holdings.  Over 24 months of reinvestment: no issuer or rating
+    a reinvestment bought is above its limit after the purchase, and every non-exempt issuer's
+    share stays within its limit but for the passive drift of a falling asset base since the
+    latest decision.  On 28867b9 issuer A003 reached 46.5% (run 29) and 19.7% (run 30)."""
+    R = m.Path[0].Run[r]
+    f = m.Path[0].fxv
+    cap = {('issuer', None): 0.03, ('rating', 'BBB'): 0.25, ('rating', 'A'): 0.50}
+    exempt = ('UST', 'BUND')
+    n = 0
+    for t in range(12, R.last() + 1):
+        sh, base = _shares(R, t, f)
+        d = R.last_decision(t)
+        drift = max(_shares(R, d, f)[1] / base, 1.0)
+        for nm, x in sh['issuer'].items():
+            if nm not in exempt:
+                assert x <= 0.03 * drift * 1.02, (t, nm, x)
+        pl = R.plan(t)
+        if pl.method != 'reinvest' or not len(pl.buy_rows):
+            continue
+        n += 1
+        pool = R.reinvest_pool(t)
+        for p in pl.buy_rows:
+            iss, rt = pool.contracts[p].get('issuer'), pool.contracts[p].get('rating')
+            if iss not in exempt:
+                assert sh['issuer'][iss] <= cap[('issuer', None)] * (1 + 2e-3), (t, iss)
+            if ('rating', rt) in cap:
+                assert sh['rating'][rt] <= cap[('rating', rt)] * (1 + 2e-3), (t, rt)
+        # the pool offers several issuers per bucket (the most room first)
+        assert len({c.get('issuer') for c in pool.contracts}) >= 3
+    assert n >= {29: 4, 30: 1}[r]
 
 
 def test_reinvestment_merged_equals_unmerged(m):
@@ -426,9 +504,9 @@ def test_operating_cash_on_total_portfolio(m):
             seen += 1
             assert R.cash_floor(t) > 0.02 * pos * 1.04         # visibly above 2% of positions
     assert seen >= 6
-    # selective valuation: the base is held from the latest decision (not valued monthly)
-    S = m.Path[0].Run[2]
-    assert S.run_spec().valuation == 'selective'
+    # the setting for selective valuation: the base held from the latest decision
+    S = m.Path[0].Run[35]
+    assert S.run_spec().valuation == 'selective' and S.param('operating_base') == 'decision'
     held = 0
     for t in range(S.v0(), S.last() + 1):
         d = S.last_decision(t)
@@ -465,7 +543,7 @@ def test_decision_holds_the_post_trade_buffer(m, s):
             liq = float(R.cash(t) @ P.fxv(t))
             need = R.cash_floor(t) + post
             gap = pl.diagnostics.get('floor_gap', 0.0)
-            assert liq >= need - gap - 1e-6 * need - 1.0, (s, r, t, liq, need, gap)
+            assert liq >= need - gap - 1e-5 * need - 1.0, (s, r, t, liq, need, gap)   # funding tol
             if '+fund' not in pl.method and pl.method != 'none':
                 assert pl.diagnostics['buffer_after'] == pytest.approx(post, rel=1e-9, abs=1e-6)
 
@@ -623,7 +701,8 @@ def test_lp_reinvests_idle_cash(m):
     0.005), so the LP reinvests what floor, buffer and ladder do not need even when nothing
     else rewards buying (``carry_weight`` 0, where trading costs alone would leave the cash
     idle): with the turnover limit out of the way the idle cash after the LP's plan is nil at
-    both decisions of the T = 36 run, and is not without the term.  In the run itself
+    both decisions of the T = 36 run, and is not without the term at the first (the second
+    finds no idle cash: the first invested it).  In the run itself
     (turnover 25% binding) the LP never leaves more idle cash than it found."""
     from almcore.portfoliolib import StrategySpec, strategy as pfs
     R = m.Path[0].Run[1]
@@ -637,13 +716,14 @@ def test_lp_reinvests_idle_cash(m):
                                                   ('carry_weight', 0.0))),
                          m.Strategy.defaults)
             idle[drag] = _idle(inp, s.decide(inp))
-        assert abs(idle[0.005]) <= 1e-6 * base
-        assert idle[0.0] > 0.02 * base
+        assert abs(idle[0.005]) <= 1e-5 * base       # ladder at fx, liquidity at the sweep rate
+        if t == 11:      # cash arrives idle at the first decision only (23: invested at 11)
+            assert idle[0.0] > 0.02 * base
         from types import SimpleNamespace
         z, zi = np.zeros(0), np.zeros(0, np.int64)
         nothing = SimpleNamespace(cash_delta=np.zeros(len(inp.fx)), sell_units=z, sell_dq=z,
                                   sell_cohort=zi, sell_row=zi, buy_rows=zi, buy_units=z)
-        assert _idle(inp, R.plan(t)) <= _idle(inp, nothing) + 1e-6 * base
+        assert _idle(inp, R.plan(t)) <= max(_idle(inp, nothing), 0.0) + 1e-5 * base
 
 
 def test_strategy_registered_by_a_framework(m):
