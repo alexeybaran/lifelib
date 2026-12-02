@@ -297,12 +297,13 @@ class DecisionInputs:
     as_of: int                           # model month of the decision (its close)
     held: object                         # unit table of the held units (or None)
     cand: object                         # unit table of the candidate pool
-    cash: np.ndarray                     # [C] local, before trades
+    cash: np.ndarray                     # [C] local, before trades, after the month's margin
+                                         # call on the held positions
     fx: np.ndarray                       # [C] value today of one unit, reporting
     liab_value_ccy: np.ndarray           # [C] reporting
     liab_kr: np.ndarray                  # [C*J] reporting per bp
     liab_lad: np.ndarray                 # [C, B] cumulative expected outflows, local
-    floor: float = 0.0                   # liquidity floor (reporting) set by the portfolio
+    floor: float = 0.0                   # cash floor after the plan (reporting), excl. buffer
     buffer: float = 0.0                  # its margin-buffer part (policy Cell)
     buffer_mode: str = 'net'
     stresses: tuple = ()                 # names of the stresses in ``dvd`` columns

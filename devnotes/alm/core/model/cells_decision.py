@@ -120,9 +120,9 @@ def inputs():
     lv = np.zeros(C)
     lv[REP] = P.liab_value(dm)
     return dec.DecisionInputs(
-        as_of=dm, held=held(), cand=cands(), cash=R.cash_pre(dm), fx=P.fxv(dm),
+        as_of=dm, held=held(), cand=cands(), cash=R.cash_call(dm), fx=P.fxv(dm),
         liab_value_ccy=lv, liab_kr=P.liab_kr(dm), liab_lad=P.liab_ladder(dm, tuple(int(e) for e in edges)),
-        floor=floor(), buffer=buffer(), buffer_mode=R.param('buffer_mode'),
+        floor=R.cash_floor(dm), buffer=buffer(), buffer_mode=R.param('buffer_mode'),
         stresses=tuple(Scenarios.shock_list[j].name() for j in stresses()),
         currencies=Scenarios.set_info().currencies,
         settings=dec.Settings(**settings()))

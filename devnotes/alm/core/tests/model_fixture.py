@@ -74,6 +74,8 @@ SPECS = {
 
 
 STRESS_UP_ID = 9002
+STRESS_DEC_ID = 9003          # the down stress seen at the close of decision month 23
+STRESS_DEC_MONTH = 24
 
 
 SBA_FIRST = 2000
@@ -85,9 +87,15 @@ def views_():
     mechanism): ids 2000..2008."""
     import functools
     from frameworks import bermuda_sba
-    v = {STRESS_UP_ID: functools.partial(_stressed_up)}
+    v = {STRESS_UP_ID: functools.partial(_stressed_up),
+         STRESS_DEC_ID: functools.partial(_stressed_at_decision)}
     bermuda_sba.register(v, SBA_FIRST, 0, 0, T)
     return v
+
+
+def _stressed_at_decision(sc):
+    from almcore.scenariolib import derived
+    return derived.stressed(sc.det_set(), U.STRESS_PATH, STRESS_DEC_MONTH), 0
 
 
 def _stressed_up(sc):
@@ -111,6 +119,12 @@ def specs():
     hp = hedged_position()
     for r in (5, 6, 7, 8):
         out[r] = RunSpec(horizon=T, opening=hp, strategy=SPECS[r].strategy, label=SPECS[r].label)
+    # the hedged position under the rule and the mandate without a margin buffer: a margin
+    # call in a decision month must be funded (review finding 1)
+    out[20] = RunSpec(horizon=T, opening=hp, strategy=StrategySpec('rule', NO_BUF),
+                      label='hedged, rule, no buffer')
+    out[21] = RunSpec(horizon=T, opening=hp, strategy=StrategySpec('mandate', NO_BUF),
+                      label='hedged, mandate, no buffer')
     ob, w, enc = position()
     out[15] = RunSpec(horizon=T, opening=Position(books=((0, ob), (-2, 'supplier')),
                                                   units=(w, np.array([1.0e5, 4.0e4])),

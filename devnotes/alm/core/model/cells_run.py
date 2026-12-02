@@ -305,63 +305,96 @@ def call_pre(t):
     return mtm(t, False) - coll_pre(t) @ P.fxv(t)
 
 
+def vm_pre(t):
+    """[NS, C] the margin call of month t on the positions held before its trades (cash
+    received > 0): collateral reset to their MTM at close t."""
+    f = P.fxv(t)[csa_ccy()]
+    return pf.coll_matrix(mtm(t, False) / f, csa_ccy(), C) - coll_pre(t)
+
+
+def cash_call(t):
+    """Cash by currency after the month's receipts, liability payment and the margin call on
+    the positions held before the trades: what the month's decision (or funding rule) sees."""
+    return cash_pre(t) + vm_pre(t).sum(axis=0)
+
+
 def liquidity_pre(t):
     """Reporting-currency liquidity before trades: reporting cash, foreign cash at the sweep
     rate, net margin call."""
-    c = cash_pre(t)
-    f = P.fxv(t)
-    fc = Strategy.defaults['fx_cost']
-    tot = c[REP]
-    for k in range(C):
-        if k != REP:
-            x = c[k] * f[k]
-            tot += x * (1.0 - fc) if x > 0 else x * (1.0 + fc)
-    return float(tot + call_pre(t).sum())
+    return float(mh.liquidity(cash_pre(t), P.fxv(t), REP, param('fx_cost')) + call_pre(t).sum())
+
+
+def new_cohorts(t):
+    """{cohort id: units} bought by the decision at close t (none in other months)."""
+    if not is_decision(t):
+        return {}
+    dec = decision(t)
+    out = {}
+    if dec['book']:
+        out[t + 1] = dec['units']
+    if dec['flow_book']:
+        out[mh.FLOW_BASE + t + 1] = dec['flow_units']
+    return out
+
+
+def held_after_decision(t):
+    """Units after the decision's trades at close t (sales and purchases; matured dropped)."""
+    pl = decision(t)['plan']
+    dq, _, _ = mh.plan_trades(pl, t, new_cohorts(t), cohort, lambda d: val(d, t),
+                              lambda d: haircut_rates(d, t, 'sales'), qty(t - 1), C)
+    bk = {d: cohort(d) for d in set(qty(t - 1)) | set(dq)}
+    return pf.apply(qty(t - 1), dq, bk, ctx(t).date)
+
+
+def liquidity_after_decision(t):
+    """Reporting-currency liquidity after the decision's trades at close t and the margin
+    call on the positions they leave (the funding rule tops it up to the floor)."""
+    pl = decision(t)['plan']
+    _, tc, _ = mh.plan_trades(pl, t, new_cohorts(t), cohort, lambda d: val(d, t),
+                              lambda d: haircut_rates(d, t, 'sales'), qty(t - 1), C)
+    conv, _ = mh.plan_fx(pl, C, P.fxv(t))
+    c = cash_pre(t) + tc - np.asarray(pl.cost, float) + conv
+    q = held_after_decision(t)
+    m = sum((pf.mtm_by_netting(cohort(d), q[d], dval(d, t), NS) for d in q), np.zeros(NS))
+    return float(mh.liquidity(c, P.fxv(t), REP, param('fx_cost'))
+                 + (m - coll_pre(t) @ P.fxv(t)).sum())
+
+
+def sale_haircuts(t):
+    return {d: haircut_rates(d, t, 'sales') for d in qty(t - 1)
+            if np.any(haircut_rates(d, t, 'sales'))}
 
 
 def plan(t):
-    """The TradePlan of month t: the strategy's decision, or the funding rule."""
+    """The TradePlan of month t.  A decision month: the strategy's plan and, if liquidity
+    after it and the month's margin call is still below the cash floor, the funding rule on
+    the holdings left (``mh.with_funding``).  Other months: the funding rule if needed."""
     if is_decision(t):
-        return decision(t)['plan']
+        dp = decision(t)['plan']
+        need = cash_floor(t) - liquidity_after_decision(t)
+        if need <= 0:
+            return dp
+        q = held_after_decision(t)
+        q = {d: u for d, u in q.items() if d in qty(t - 1)}
+        fp = strategy().fund(q, enc(t - 1), books(t - 1), vals(t), need, sale_haircuts(t),
+                             t, C, REP)
+        return mh.with_funding(dp, fp) if len(fp.sell_units) else dp
     need = funding_need(t)
     if need <= 0:
         return pf.empty_plan(t, C, status='none', method='none')
     return strategy().fund(qty(t - 1), enc(t - 1), books(t - 1), vals(t), need,
-                           {d: haircut_rates(d, t, 'sales') for d in qty(t - 1)
-                            if np.any(haircut_rates(d, t, 'sales'))}, t, C, REP)
+                           sale_haircuts(t), t, C, REP)
 
 
 def trades(t):
     """The month's trades applied: dq by cohort (sales and the new cohorts), trade cash by
     currency (legs at value, sale proceeds less haircut), FX conversions, costs, sweep."""
     pl = plan(t)
-    q0 = qty(t - 1)
-    dq = {}
-    for c_, r_, x in zip(pl.sell_cohort, pl.sell_row, pl.sell_dq):
-        c_ = int(c_)
-        dq.setdefault(c_, np.zeros(cohort(c_).npkg))[int(r_)] += x
-    if is_decision(t):
-        dec = decision(t)
-        if dec['book']:
-            dq[t + 1] = dec['units']
-        if dec['flow_book']:
-            dq[mh.FLOW_BASE + t + 1] = dec['flow_units']
-    tc = np.zeros(C)
-    hl = np.zeros(C)
-    for d in dq:
-        cash_, lost = pf.trade_cash(cohort(d), dq[d], val(d, t), C,
-                                    haircut_rates(d, t, 'sales') if d in q0 else 0.0)
-        tc = tc + cash_
-        hl = hl + lost
+    dq, tc, hl = mh.plan_trades(pl, t, new_cohorts(t), cohort, lambda d: val(d, t),
+                                lambda d: haircut_rates(d, t, 'sales'), qty(t - 1), C)
     cost = np.asarray(pl.cost, float)
     tc = tc - cost
-    conv = np.zeros(C)
-    fxc = 0.0
-    fv = P.fxv(t)
-    for f_, to_, a_, rt in zip(pl.fx_from, pl.fx_to, pl.fx_amount, pl.fx_rate):
-        conv[int(f_)] -= a_
-        conv[int(to_)] += a_ * rt * (1.0 - pl.fx_cost_rate)
-        fxc += a_ * rt * pl.fx_cost_rate * fv[int(to_)]
+    conv, fxc = mh.plan_fx(pl, C, P.fxv(t))
     if Strategy.defaults['sweep']:
         pre = cash_pre(t) + tc + conv
         f = P.fxv(t)
@@ -428,12 +461,13 @@ def held_buffer(t):
 
 def funding_need(t):
     """Liquidity the funding rule raises in a month without a decision: liability payments
-    and receipts must leave the held margin buffer intact (floor = buffer + ``min_cash``,
-    before the month's margin call), and the margin call itself may draw on the buffer but
-    never leaves cash below ``min_cash`` (no borrowing)."""
+    and receipts must leave the held margin buffer intact (cash floor + buffer, before the
+    month's margin call), and the margin call itself may draw on the buffer but never leaves
+    liquidity below the cash floor."""
     lq = liquidity_pre(t)
     call = float(call_pre(t).sum())
-    return max(param('min_cash') + held_buffer(t) - (lq - call), param('min_cash') - lq)
+    fl = cash_floor(t)
+    return max(fl + held_buffer(t) - (lq - call), fl - lq)
 
 
 def stress_dmtm(t, after=False):
@@ -489,8 +523,22 @@ def buffer_on(t, after):
     raise ValueError(f'unknown buffer method {method!r}')
 
 
+def cash_floor(t):
+    """THE cash floor (reporting currency, excluding the margin buffer), one definition for
+    decisions (``DecisionInputs.floor``), the funding rule after a decision and funding
+    months: ``max(min_cash, cash_floor_ratio x liability value)``, the liability value at the
+    latest valuation close at or before t (decisions are closes)."""
+    return max(param('min_cash'), param('cash_floor_ratio') * P.liab_value(floor_close(t)))
+
+
+def floor_close(t):
+    """The latest liability valuation close at or before month t."""
+    return max(c for c in closes if c <= t)
+
+
 def floor(t):
-    return buffer(t) + param('cash_floor_ratio') * P.liab_value(t)
+    """Liquidity required after a decision: the cash floor plus the margin buffer."""
+    return cash_floor(t) + buffer(t)
 
 
 # ------------------------------------------------------------------------------ read-backs

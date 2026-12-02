@@ -376,7 +376,7 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
     base = dict(Scenarios=scen, Market=market, Liabilities=liab, Universe=uni, Strategy=strat,
                 Supplier=sup, Runs=runs, assetlib=assetlib, pf=portfoliolib, pfs=stratmod,
                 dec=decmod, mh=helpers, np=np, horizon=T, n_nodes=n_nodes, C=len(U.CCYS),
-                REP=0, NS=U.CSAS.n, J=5, n_risk=N_RISK, kr_cols=KR_COLS)
+                REP=0, NS=U.CSAS.n, J=5, n_risk=N_RISK, kr_cols=KR_COLS, closes=closes)
     path = model.new_space('Path', formula=_path_key)
     for k, v in base.items():
         setattr(path, k, v)

@@ -79,3 +79,63 @@ def eligible(book, rules):
     for attr, allowed in rules:
         ok &= np.array([c.get(attr) in allowed for c in book.contracts], dtype=bool)
     return ok
+
+
+def with_funding(dp, fp):
+    """The decision plan ``dp`` followed by the funding sales ``fp`` of the same month (the
+    funding rule run on the holdings after the decision's sales, when liquidity after the
+    decision and the month's margin call is still below the floor)."""
+    import dataclasses
+    cat = np.concatenate
+    diag = dict(dp.diagnostics)
+    diag['funding'] = dict(fp.diagnostics)
+    return dataclasses.replace(
+        dp, method=f'{dp.method}+fund', sell_cohort=cat([dp.sell_cohort, fp.sell_cohort]),
+        sell_row=cat([dp.sell_row, fp.sell_row]), sell_units=cat([dp.sell_units, fp.sell_units]),
+        sell_dq=cat([dp.sell_dq, fp.sell_dq]), sell_price=cat([dp.sell_price, fp.sell_price]),
+        sell_cash=cat([dp.sell_cash, fp.sell_cash]), sell_ccy=cat([dp.sell_ccy, fp.sell_ccy]),
+        cost=np.asarray(dp.cost, float) + np.asarray(fp.cost, float),
+        cash_delta=np.asarray(dp.cash_delta, float) + np.asarray(fp.cash_delta, float),
+        diagnostics=diag)
+
+
+def plan_trades(pl, t, new, cohort, val, haircut, held, C):
+    """Units and trade cash of a plan in month t: dq by cohort (sales; ``new``: the decision's
+    new cohorts {id: units}), trade cash by currency (legs at value, sale proceeds less the
+    haircut), haircut lost by currency.  ``cohort(d)``, ``val(d)``, ``haircut(d)`` read the
+    run's Cells; ``held``: the cohorts held before the month (their sales bear haircuts)."""
+    from almcore import portfoliolib as pf
+    dq = {}
+    for c_, r_, x in zip(pl.sell_cohort, pl.sell_row, pl.sell_dq):
+        c_ = int(c_)
+        dq.setdefault(c_, np.zeros(cohort(c_).npkg))[int(r_)] += x
+    dq.update(new)
+    tc = np.zeros(C)
+    hl = np.zeros(C)
+    for d in dq:
+        cash_, lost = pf.trade_cash(cohort(d), dq[d], val(d), C, haircut(d) if d in held else 0.0)
+        tc = tc + cash_
+        hl = hl + lost
+    return dq, tc, hl
+
+
+def plan_fx(pl, C, fxv):
+    """FX conversions of a plan: change of cash by currency and their cost (reporting)."""
+    conv = np.zeros(C)
+    fxc = 0.0
+    for f_, to_, a_, rt in zip(pl.fx_from, pl.fx_to, pl.fx_amount, pl.fx_rate):
+        conv[int(f_)] -= a_
+        conv[int(to_)] += a_ * rt * (1.0 - pl.fx_cost_rate)
+        fxc += a_ * rt * pl.fx_cost_rate * fxv[int(to_)]
+    return conv, fxc
+
+
+def liquidity(cash, fxv, rep, fx_cost):
+    """Reporting-currency liquidity of cash by currency: foreign cash at the sweep rate (a
+    negative foreign balance is bought at the cost)."""
+    tot = float(cash[rep])
+    for k in range(len(cash)):
+        if k != rep:
+            x = cash[k] * fxv[k]
+            tot += x * (1.0 - fx_cost) if x > 0 else x * (1.0 + fx_cost)
+    return tot

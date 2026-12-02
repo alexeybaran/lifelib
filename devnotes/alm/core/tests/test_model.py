@@ -201,6 +201,32 @@ def test_margin_call_met_from_buffer(m, s):
     assert Rn.liquidity_pre(t) < 0 and Rn.trades(t)['plan'].diagnostics.get('raised', 0.0) > 0
 
 
+@pytest.mark.parametrize('r', [5, 20, 21])
+def test_margin_call_in_a_decision_month_is_funded(m, r):
+    """Review finding 1: a margin call landing on a decision month is part of the decision's
+    cash (``DecisionInputs.cash`` is after the call), and the funding rule runs after the
+    decision plan when liquidity is still below the floor.  Hedged position, no margin buffer;
+    strategies none (5), rule (20), mandate (21).  On 30e0f88 the call was ignored: no sale,
+    a shortfall of ~1.1e6."""
+    s = F.STRESS_DEC_ID
+    t = _stress_month(m, s)
+    R = m.Path[s].Run[r]
+    assert R.is_decision(t)
+    call = float(R.call_pre(t).sum())
+    assert call < -1.0e5                               # a large call at the decision
+    # the decision sees the cash after the call
+    D = R.Decision[t]
+    assert float(D.inputs().cash @ m.Path[s].fxv(t)) == pytest.approx(
+        float(R.cash_pre(t) @ m.Path[s].fxv(t)) + call, rel=1e-9, abs=1e-6)
+    # it is funded: no borrowing, liquidity at or above the cash floor, units sold
+    assert R.shortfall(t) <= 1e-6 * abs(call)
+    lq = float(R.cash(t) @ m.Path[s].fxv(t))
+    assert lq >= R.cash_floor(t) - 1e-6 * abs(call)
+    assert float(np.sum(R.trades(t)['plan'].sell_units)) > 0
+    # the same jump one month later (not a decision) was always funded: same outcome
+    assert m.Path[9001].Run[r].shortfall(_stress_month(m, 9001)) <= 1e-6 * abs(call)
+
+
 def test_buffer_policies(m):
     """Net (default) <= gross; the linear estimate times a multiplier is a setting."""
     t = 11
