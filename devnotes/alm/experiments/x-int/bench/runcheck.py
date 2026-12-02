@@ -20,7 +20,7 @@ for s in sids:
     log = R.trade_log(m, s, T)
     rp = replay.replay(log)
     res[s] = dict(phases=ph, pkg=dict(R.TIMED), counts=dict(R.COUNTS), out=out, summary=R.summary(out), replay=rp)
-    print(rt, s, {k: round(v, 3) for k, v in ph.items()}, R.summary(out), rp, flush=True)
+    print(rt, s, {k: round(v, 3) for k, v in ph.items() if not k.startswith('_')}, R.summary(out), rp, flush=True)
 res['setup'] = setup; res['peak_rss_mb'] = R.peak_rss_mb()
 pickle.dump(res, open(outp, 'wb'))
 print('peak rss', R.peak_rss_mb())
