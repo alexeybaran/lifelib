@@ -131,6 +131,52 @@ between sites is approximate where a lookup function serves several reads):
 So of the 1.103x, about two thirds is one identifier read per step; with it numbered per point the remainder is the
 keyed-read mechanism itself (compiler gaps 1, 3, 6).
 
+## Self-contained enums: can the classes live inside the model? (owner's requirement, 2 December)
+
+Requirement: enums as self-contained as the maintainer's integer constants — defined inside the model, visible and
+editable there, no separate importable file, no pickling by module path. Tested on this model and on a two-cell model,
+live modelx fork `f83a55a` (and upstream `fec516d` for the export), with no lifelib on the path.
+
+**(a) Inside the saved model: yes, as a model module (`new_module`, ModuleIO).** `space.new_module("enums",
+"enums.py", <source>)` stores the module's source as `enums.py` in the model folder, beside `Data/` and `Projection/`,
+listed in `_data/iospecs.py` as `(1, 'ModuleData', 1, 'enums.py', {}, {})`; each space that uses it holds the
+Reference `enums = ("IOSpec", 1)` (one module shared by both spaces). Tested: `write_model` -> folder copied elsewhere ->
+`read_model` in a fresh process with no lifelib on `sys.path`: values equal; a member added in the copy's `enums.py`
+is seen on the next read; a member renamed breaks the formula that names it (as it should). `write_model` of the read
+model writes `enums.py` and the formulas back unchanged. On MYGA (`E2M`, scratch): E2 with its six classes in
+`enums.py` inside the model folder, every use spelled through the module (`enums.Kind.DEATH`, `enums.Sex[name]`; 81
+uses, Data included): live values equal E2's (620,535 values). What does **not** work: binding a class from that module
+as a Reference of its own (`Kind = enums.Kind`, so formulas keep `Kind.DEATH`): `write_model` fails, `PicklingError:
+Can't pickle <enum 'Kind'>: No module named '<unnamed module>'`. So the spelling becomes `enums.Kind.DEATH`.
+
+**(b) Export and compiler.** modelx's export (`Model.export`, the "nomx" package) copies `enums.py` and writes the
+ModuleIO into `_mx_io.py`, but its runtime has no loader for it: `modelx/export/_mx_sys.py` defines `io_types =
+{'PandasIO': ...}` and `iospec_types = {'PandasData': ...}` only, and `BaseModel._mx_load_io` (`_mx_sys.py` line 56,
+`cls = io_types[v['type']]`) raises `KeyError: 'ModuleIO'` when the exported package is imported — the same in the fork
+(`f83a55a`) and upstream (`fec516d`). The compiler meets it first in its sample run (`cli.py` `run_sample` ->
+`runpy` -> the sample's `import <model>_nomx`), which is the census's "translator fails on ModuleIO with KeyError": the
+fault is modelx's export runtime, not the translator. Diagnostic beyond that point (a loader appended to a scratch
+copy of the generated `_mx_sys.py` only; modelx and the compiler unchanged): the extended compiler translates and
+builds `E2M`, values equal live on all 210 projections, but it compiles every `enums.X.Y` as Python attribute lookups
+and Python comparisons — no native enum constants (admission: `native_enum_constants` 0) — and the projection costs
+**18,142,742** instructions, 7.0x E2 (top of the profile: `_PyObject_GenericGetAttrWithDict` 21%, `_Py_type_getattro`
+17%, `PyDict_GetItemRef` 15%, rich comparisons 12%).
+
+**(c) Alternatives.** A `class` statement in a space's `__init__.py` is rejected by modelx's reader
+(`ParserSelector.select(stmt)` returns no parser: `TypeError: 'NoneType' object is not callable`). A Reference cannot
+hold a class by value (pickle stores classes by module path). The one form that is self-contained, visible, editable and
+fast today is the maintainer's: integer constants as References in the space (variant I, +0.5% against Enum here) —
+but for a label that keys a table (schedule, sex) it needs a text -> integer mapping at load, a spelling in neither his
+text nor the standard.
+
+**Recommendation.** Keep the classes as a model module (ModuleIO): it is the container modelx already has, it travels
+with the model, and it is visible and editable in the model folder. Two changes outside the model text make it usable,
+both owner decisions and not made here: (1) modelx's export runtime gains a ModuleIO/ModuleData loader (the
+diagnostic needed about 15 lines); (2) the compiler treats an `IntEnum` reached through a module Reference
+(`enums.Kind.DEATH`) as it already treats a pickled class Reference — members as C constants — without which the
+module form costs 7x. Until both exist, the choice is between E2 (pickled classes, fast, not self-contained) and the
+integer-constant form (self-contained, fast, no closed set, and a new spelling for table keys).
+
 ## What is in this branch
 
 Branch `r5/myga-sec-readable` of the lifelib fork, from `04d69db`. New files only, beside `MYGA_US_S` and
