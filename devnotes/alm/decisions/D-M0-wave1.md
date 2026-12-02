@@ -770,3 +770,9 @@ were not re-run here.
 `tiebreak_sells` is on by default since 1238a7b (my note that it was off was wrong); left as
 is pending the owner. CORE-1 built its own selection policy and reproducibility setting; one
 of the two is to be kept when CORE-1 is merged.
+
+Owner, 2026-12-02 (ABS): with the reference Cells removed, the engine gets an **opt-in
+per-loan output** (balance and flows by month for chosen loans, one view), off by default and
+free when off, exposed as an inspection Cell. Also asked: use a like-for-like comparison with
+a bond portfolio of similar tenor to make sure the ABS kernel is efficient (assigned to the
+ABS-2 session: measured comparison, cost attribution, exact optimisations, stated floor).
