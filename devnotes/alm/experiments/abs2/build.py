@@ -2,6 +2,7 @@
 
 usage: python build.py lib            compile loanlib for this interpreter  -> BUILD/lib<tag>
        python build.py model          export + mx2cy compile the model       -> BUILD/model<tag>
+       python build.py export         the export alone (package abs2x)       -> BUILD/model<tag>
 BUILD = $ABS2_BUILD or ~/alm_build/abs2; tag 313 or 314t (the running interpreter).
 The model package is the export of a small revolving sample model; runtime.py binds the real
 tape and choices on a fresh instance before any calculation.
@@ -92,21 +93,38 @@ def build_lib():
     subprocess.run([sys.executable, str(env.HERE / 'build_lib.py'), str(out)], check=True)
 
 
-def build_model(n=12):
+def sample_model(n=12):
     env.use_lib(True)
     import model as MD
     import pool as PL
+    return MD.build_model(PL.make_pool(n, seed=3), template=PL.revolving_template(5),
+                          sched=PL.purchase_schedule(6, 5))
+
+
+def export_only():
+    """The export as package abs2x (the runtime 'export'; 'model' would clash with model.py)."""
+    out = env.BUILD / f'model{env.TAG}'
+    out.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(out / 'abs2x', ignore_errors=True)
+    m = sample_model()
+    try:
+        m.export(out / 'abs2x', locked_spaces=['Data', 'Behaviour', 'Mkt'])
+    finally:
+        m.close()
+
+
+def build_model(n=12):
     out = env.BUILD / f'model{env.TAG}'
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
     t0 = time.perf_counter()
-    m = MD.build_model(PL.make_pool(n, seed=3), template=PL.revolving_template(5),
-                       sched=PL.purchase_schedule(6, 5))
+    m = sample_model(n)
     try:
         m.export(out / 'model', locked_spaces=['Data', 'Behaviour', 'Mkt'])
     finally:
         m.close()
+    export_only()
     t_export = time.perf_counter() - t0
     (out / 'spec.py').write_text(repr(SPEC) + '\n')
     (out / 'sample.py').write_text(SAMPLE)
@@ -128,5 +146,7 @@ if __name__ == '__main__':
     what = sys.argv[1]
     if what == 'lib':
         build_lib()
+    elif what == 'export':
+        export_only()
     else:
         sys.exit(build_model())

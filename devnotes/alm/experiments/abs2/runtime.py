@@ -21,7 +21,7 @@ class Runtime:
         self._live = []
         if rt != 'live':
             sys.path.insert(0, str(env.BUILD / f'model{env.TAG}'))
-            pkg = __import__('model_cy' if rt == 'compiled' else 'model')
+            pkg = __import__('model_cy' if rt == 'compiled' else 'abs2x')
             if rt == 'compiled':
                 import model_cy._mx_classes as cls
                 assert cls.__file__.endswith('.so'), cls.__file__

@@ -9,7 +9,11 @@ cimported vtable of _c_Path with a ``__Pyx_memviewslice`` member before that typ
 member named ..."). Workaround in ABS-2: ``return_type: object`` for such Cells (build.py
 SPEC) and a Cells in the reading Space that copies the array once.
 
-usage: python repro_memview_vtab.py [--workaround]   (builds in BUILD/repro_memview)
+The small model below does NOT reproduce it (it compiles); the ABS-2 model does:
+``--abs2`` builds ABS-2 as it was before the workaround (View.p reads ``D.wf_rows(x)[k, w]``
+directly; no return_type override) and prints the first C errors (about 10 minutes).
+
+usage: python repro_memview_vtab.py [--workaround | --abs2]   (builds in BUILD/repro_memview)
 """
 import shutil
 import subprocess
@@ -48,10 +52,38 @@ def build():
 SAMPLE = ("from model import mx_model as m\nm.Path[1].Date[2].View[3].tot()\nm.Path[1].Deal.q(3)\n"
           "m.Path[1].Date[2].Buy[1].Loan[2].y()\n")
 
+def build_abs2():
+    env.use_lib(True)
+    import copy
+    import build as B
+    import model as MD
+    import pool as PL
+    m = MD.build_model(PL.make_pool(12, seed=3), template=PL.revolving_template(5),
+                       sched=PL.purchase_schedule(6, 5))
+    m.Path.Date.View.p.formula = lambda w, k: float(D.wf_rows(x)[k, w])
+    spec = copy.deepcopy(B.SPEC)
+    del spec['spaces']['Path']
+    return m, B.SAMPLE, spec
+
+
 if __name__ == '__main__':
     out = env.BUILD / 'repro_memview'
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
+    if '--abs2' in sys.argv:
+        m, SAMPLE, spec = build_abs2()
+        m.export(out / 'model')
+        (out / 'sample.py').write_text(SAMPLE)
+        (out / 'spec.py').write_text(repr(spec))
+        entry = ("import sys\nsys.setrecursionlimit(20000)\nsys.path.insert(0, %r)\n"
+                 "from modelx_cython.cli import entry_point_main\n"
+                 "sys.argv[0] = 'modelx_cython'\nentry_point_main()\n" % str(env.HERE))
+        r = subprocess.run([sys.executable, '-c', entry, 'model', '--sample', 'sample.py',
+                            '--spec', 'spec.py'], cwd=out, capture_output=True, text=True)
+        errs = [x for x in (r.stdout + r.stderr).splitlines() if 'error:' in x]
+        print('ABS-2 without the workaround: mx2cy exit', r.returncode, '; first C errors:')
+        print('\n'.join(errs[:6]))
+        sys.exit()
     m = build()
     print('live:', m.Path[1].Date[2].View[3].tot())
     m.export(out / 'model')

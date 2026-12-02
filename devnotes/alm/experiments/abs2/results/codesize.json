@@ -1,14 +1,14 @@
 {
  "library": {
-  "engine.py": 161,
-  "behaviour.py": 161,
+  "engine.py": 164,
+  "behaviour.py": 166,
   "fused.py": 148,
   "api.py": 215,
   "engine.pxd": 16,
   "behaviour.pxd": 21,
   "fused.pxd": 9
  },
- "library_total": 685,
+ "library_total": 693,
  "cells": {
   "behaviour.py": 30,
   "buy.py": 11,
@@ -24,20 +24,20 @@
   "path.py": 148,
   "pathloan.py": 38,
   "view.py": 23,
-  "waterfall.py": 202,
+  "waterfall.py": 217,
   "model.py (builder)": 116
  },
- "cells_total": 1114,
- "waterfall": 202,
+ "cells_total": 1129,
+ "waterfall": 217,
  "prepayment_lines": {
   "(i) fused": {
-   "read": 155,
-   "change": 215,
+   "read": 157,
+   "change": 217,
    "note": "the formula, the fused loop that calls it; a change must also be made in fill_prepay (tables path) and recompiled"
   },
   "(ii)/(iii) tables": {
-   "read": 83,
-   "change": 83,
+   "read": 85,
+   "change": 85,
    "note": "the formula and the filler; the engine is not read"
   },
   "(iv) rates from Cells": {
