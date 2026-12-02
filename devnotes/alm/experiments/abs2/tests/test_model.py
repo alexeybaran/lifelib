@@ -182,3 +182,43 @@ def test_default_rate_cells_ignore_the_market(pool):
     b = [m.Path[2].Rates[3].mdr(w) for w in range(1, 120)]
     assert a == b
     m.close()
+
+
+def _oracle_loan(L, i, v0, state, mr, idx, beh, k=0):
+    rr, states = O.loan_rows(L, i, v0, state, mr, idx, beh, P.LAG, k, want_states=True)
+    rate = [O.state_of(states, w)[1] if w >= v0 else 0.0 for w in range(P.NW)]
+    return np.array([rr[r] for r in O.ROWS] + [rate]), states
+
+
+@pytest.mark.parametrize('kw', [{}, dict(prepay_model=1, default_model=1), dict(prepay_model=2)])
+def test_loan_rows_inspection(pool, kw):
+    """Path.loan_rows(i) and Date.loan_rows(i, x): one loan's balance, note rate, principal,
+    interest, defaults, recoveries and losses by month, against the oracle (on the path and in
+    every view at month 60); not live at the date -> zeros."""
+    m = build(pool, **kw)
+    s, v = 3, 60
+    d = P.VDATES.index(v)
+    lnp = M.curves(s)
+    B = m.Behaviour
+    if kw.get('prepay_model') == 1:
+        beh = O.ByAge(cpr=[B.user_cpr(a) for a in range(P.NAGE)],
+                      cdr=[B.user_cdr(a) for a in range(P.NAGE)])
+    else:
+        beh = O.Standard()
+    loans = O.loans_of(pool)
+    mr, idx, _ = M.view(lnp, -1)
+    p = m.Path[s]
+    D = p.Date[d]
+    for i in (0, 4, 9):
+        st0 = (pool['bal0'][i], pool['cpn0'][i], 0.0, [0.0] * P.LAG)
+        e, states = _oracle_loan(loans[i], i, 0, st0, mr, idx, beh)
+        assert rel(p.loan_rows(i), e) < 3e-13
+        sv = O.state_of(states, v)
+        if i not in D.live():
+            assert not D.loan_rows(i, 0).any()
+            continue
+        for x in range(P.N_VIEWS):
+            cmr, cidx, _ = M.view(lnp, v, x - 1)
+            e = _oracle_loan(loans[i], i, v, sv, cmr, cidx, beh, x)[0]
+            assert rel(D.loan_rows(i, x), e) < 3e-13
+    m.close()

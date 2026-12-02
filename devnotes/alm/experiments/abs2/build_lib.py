@@ -45,7 +45,7 @@ else:
 '''
 CONSTANTS = ('NI = ', 'SP = ', 'UP = ', 'RC = ', 'BL = ', 'LS = ', 'DF = ', 'MAXLAG = ')
 SHIMS = {
-    'engine': 'from loanlib._kernel import amortise, ROWS, MAXLAG  # noqa: F401  (build shim)\n',
+    'engine': 'from loanlib._kernel import amortise, rate_path, ROWS, MAXLAG  # noqa (build shim)\n',
     'behaviour': 'from loanlib._kernel import fill_default, fill_prepay, fill_severity  # noqa\n',
     'fused': 'from loanlib._kernel import project_std  # noqa: F401  (build shim)\n',
 }

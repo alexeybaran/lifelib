@@ -249,3 +249,33 @@ def amortise(kind: cython.longlong[::1], cpn0: cython.double[::1], margin: cytho
                             est[i, q, 2 + j] = dbuf[(w + 1 + j) % lag]
                         q += 1
                     w += 1
+
+
+@cython.ccall
+@cython.boundscheck(False)
+@cython.wraparound(False)
+def rate_path(kind: cython.longlong[::1], cpn0: cython.double[::1], margin: cython.double[::1],
+              rfreq: cython.longlong[::1], floor_: cython.double[::1], cap: cython.double[::1],
+              term: cython.longlong[::1], age0: cython.longlong[::1], v0s: cython.longlong[::1],
+              rate0: cython.double[::1], lag: cython.int, idx: cython.double[::1],
+              out: cython.double[:, ::1]) -> cython.void:
+    """Inspection only (not called by amortise): each loan's note rate by month, out[i, w] for
+    w = v0 .. last (the months amortise runs, by the same note_rate; 0 elsewhere) in the view
+    whose index is idx."""
+    n: cython.Py_ssize_t = kind.shape[0]
+    nw: cython.Py_ssize_t = idx.shape[0]
+    i: cython.Py_ssize_t
+    w: cython.longlong
+    last: cython.longlong
+    rate: cython.double
+    with cython.nogil:
+        for i in range(n):
+            last = last_month(v0s[i], term[i], age0[i], lag, nw)
+            rate = rate0[i]
+            out[i, v0s[i]] = rate
+            w = v0s[i] + 1
+            while w <= last:
+                rate = note_rate(kind[i], cpn0[i], margin[i], rfreq[i], floor_[i], cap[i],
+                                 age0[i] + w - 1, idx[w - 1], rate)
+                out[i, w] = rate
+                w += 1

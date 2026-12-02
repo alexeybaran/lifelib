@@ -17,6 +17,9 @@ Entry points (all return rows [nv, ncoh, 7, nw]; with ``save_v``, states at thos
   project_tables  the generic engine on given tables (per loan, per group of loans, by age, ...)
   project_split   rate_tables + project_tables, tables for all loans materialised
   project_chunked the same, tables filled per chunk (memory: chunk x views x months)
+Inspection (opt-in, separate entry points; the pool runs above do not change):
+  loan_rows_fused / loan_rows_tables   [m, 8, nw] rows of chosen loans in one view, with the
+                  note rate (LOAN_ROWS)
 """
 from concurrent.futures import ThreadPoolExecutor
 
@@ -254,3 +257,67 @@ def severity(tape, cs):
 
 def table_bytes(*tables):
     return int(sum(t.nbytes for t in tables))
+
+
+# ------------------------------------------------------------------ per-loan rows (inspection)
+# Opt-in and outside the projection: the chosen loans run through the same kernels, each loan
+# its own cohort, in one view; the note rate comes from engine.rate_path (the same note_rate).
+# The pool entry points above are untouched, so they cost nothing more.
+
+LOAN_ROWS = ROWS + ('rate',)
+
+
+def _select(tape, sel):
+    s = np.asarray(sel)
+    if s.dtype == bool:
+        s = np.flatnonzero(s)
+    return np.ascontiguousarray(s, dtype=np.int64)
+
+
+def _sub_state(state, s):
+    return {k: _c(np.asarray(v)[s]) for k, v in state.items()}
+
+
+def _with_rate(sub, v0s, st, idx1, lag, rows):
+    T = tape_arrays(sub)
+    m, nw = len(v0s), idx1.shape[0]
+    rate = np.zeros((m, nw))
+    engine.rate_path(*(T[k] for k in TERMS[:8]), v0s, _c(st['rate']), lag, _c(idx1), rate)
+    return np.ascontiguousarray(np.concatenate([rows, rate[:, None, :]], axis=1))
+
+
+def loan_rows_fused(tape, sel, v0, state, mr, idx, cp, cd, cs, lag, view=0, start=None):
+    """[m, 8, nw] rows LOAN_ROWS (ni, sp, up, rc, bl, ls, df, note rate) of the loans sel
+    (positions or a boolean mask) in view `view`, by the standard formulas."""
+    s = _select(tape, sel)
+    m = len(s)
+    if m == 0:
+        return np.zeros((0, len(LOAN_ROWS), idx.shape[1]))
+    sub, st = take(tape, s), _sub_state(state, s)
+    v0s = _starts(len(np.asarray(tape['bal0'])), v0, start)[s]
+    idx1 = _c(idx[view:view + 1])
+    rows = project_fused(sub, v0, st, _c(mr[view:view + 1]), idx1, cp, cd, cs, lag, start=v0s,
+                         coh=np.arange(m), ncoh=max(m, 1), chunk=max(m, 1))[0][0]
+    return _with_rate(sub, v0s, st, idx1[0], lag, rows)
+
+
+def loan_rows_tables(tape, sel, v0, state, idx, smm, mdr, sev, lag, gp=None, offp=None, gd=None,
+                     offd=None, view=0, start=None):
+    """The same through the generic engine on given rate tables (arguments as project_tables,
+    for all loans of the tape)."""
+    s = _select(tape, sel)
+    m = len(s)
+    if m == 0:
+        return np.zeros((0, len(LOAN_ROWS), idx.shape[1]))
+    sub, st = take(tape, s), _sub_state(state, s)
+    v0s = _starts(len(np.asarray(tape['bal0'])), v0, start)[s]
+    idx1 = _c(idx[view:view + 1])
+    smm = smm[:, view:view + 1] if smm.shape[1] > 1 else smm
+    mdr = mdr[:, view:view + 1] if mdr.shape[1] > 1 else mdr
+    smm, gp = (_c(smm[s]), None) if gp is None else (_c(smm), np.asarray(gp)[s])
+    mdr, gd = (_c(mdr[s]), None) if gd is None else (_c(mdr), np.asarray(gd)[s])
+    offp = None if offp is None else np.asarray(offp)[s]
+    offd = None if offd is None else np.asarray(offd)[s]
+    rows = project_tables(sub, v0, st, idx1, smm, mdr, _c(np.asarray(sev)[s]), lag, gp, offp, gd,
+                          offd, start=v0s, coh=np.arange(m), ncoh=max(m, 1), chunk=max(m, 1))[0][0]
+    return _with_rate(sub, v0s, st, idx1[0], lag, rows)

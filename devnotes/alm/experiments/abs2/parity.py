@@ -79,6 +79,32 @@ def compare(m, ref, dates, shocks, s=1):
     return errs
 
 
+def loan_rows_err(m, pool, beh, v=60, s=1, loans=(0, 5, 11)):
+    """Per-loan inspection rows (Path.loan_rows, Date.loan_rows in views 0, 1, 4) against the
+    oracle's loan_rows (rows and the note rate from its states)."""
+    lnp = M.curves(s)
+    L = O.loans_of(pool)
+    mr, idx, _ = M.view(lnp, -1)
+    D = m.Path[s].Date[P.VDATES.index(v)]
+    err = 0.0
+
+    def ref(i, v0, st, cmr, cidx, k):
+        rr, states = O.loan_rows(L[i], i, v0, st, cmr, cidx, beh, P.LAG, k, want_states=True)
+        rate = [O.state_of(states, w)[1] if w >= v0 else 0.0 for w in range(P.NW)]
+        return np.array([rr[r] for r in O.ROWS] + [rate]), states
+
+    for i in loans:
+        e, states = ref(i, 0, (pool['bal0'][i], pool['cpn0'][i], 0.0, [0.0] * P.LAG), mr, idx, 0)
+        err = max(err, relerr(m.Path[s].loan_rows(i), e))
+        sv = O.state_of(states, v)
+        if sv[0] == 0.0 and not any(sv[3]):
+            continue
+        for x in (0, 1, 4):
+            cmr, cidx, _ = M.view(lnp, v, x - 1)
+            err = max(err, relerr(D.loan_rows(i, x), ref(i, v, sv, cmr, cidx, x)[0]))
+    return err
+
+
 def coverage(m, s=1):
     """Months in which each waterfall branch is taken on the path (Deal) and in date views."""
     p = m.Path[s]
@@ -113,6 +139,7 @@ def main(variant, rt, workers=1):
             P.CALL_PCT = P.DEAL['call_pct']
         m = R.fresh(pool, workers=workers, cdr_base=cdr, terms={'call_pct': call}, **inputs)
         e = compare(m, ref, (0, 60), (-1, 0, 3))
+        e['loan_rows'] = loan_rows_err(m, pool, beh_of(variant, cdr))
         out['static_x%g_call%g' % (mult, call)] = e
         worst = max(worst, max(e.values()))
         if rt == 'live':

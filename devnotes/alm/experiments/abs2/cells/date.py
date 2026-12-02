@@ -105,6 +105,21 @@ def run():
     return rows[:, 0]
 
 
+def loan_rows(i, x):
+    """Inspection, not read by the valuation: [8, nw] rows of cut-off loan i in view x from its
+    state at v (as Path.loan_rows; zero when the loan is not live at v)."""
+    L = live()
+    if i not in L:
+        return np.zeros((8, nw))
+    p = L.index(i)
+    if B.standard() == 1:
+        return api.loan_rows_fused(tape(), [p], v(), start(), mr_v(), ix_v(), B.prepay_coef(),
+                                   B.default_coef(), B.severity_coef(), lag, view=x)[0]
+    smm, gp, offp, mdr, gd, offd, sev = tables()
+    return api.loan_rows_tables(tape(), [p], v(), start(), ix_v(), smm, mdr, sev, lag, gp, offp,
+                                gd, offd, view=x)[0]
+
+
 # ------------------------------------------------------------------ revolving purchases
 
 def new_tape(x):

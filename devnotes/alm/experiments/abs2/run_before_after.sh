@@ -1,21 +1,26 @@
 #!/bin/bash
 # Before / after the kernel optimisation, alternating builds (fresh process per row, 3 rounds):
-#   before = loanlib of commit ead2bdf built in ~/alm_build/abs2_before (same compiled model)
+#   before = loanlib of an earlier commit built in $BEFORE (default ~/alm_build/abs2_before:
+#            ead2bdf; model dirs symlinked to the current build)
 #   after  = this loanlib in ~/alm_build/abs2
-# One thread pinned (3.13); four threads unpinned (3.14t). -> results/before_after.jsonl
+# One thread pinned (3.13); four threads unpinned (3.14t). -> $OUT (results/before_after.jsonl)
+#   BEFORE=~/alm_build/abs2_aeed603 OUT=results/loan_rows_cost.jsonl ./run_before_after.sh
+#   (the per-loan rows commit against aeed603: the default path must not slow down)
 set -u
 cd "$(dirname "$0")"
 PY313=${PY313:-$HOME/alm_build/venv313/bin/python}
 PY314=${PY314:-$HOME/alm_build/venv314t/bin/python}
 Q=${QUIET:-/home/user/alm_build/quiet-run}
 [ -x "$Q" ] || Q=
-OUT=results/before_after.jsonl
+BEFORE=${BEFORE:-$HOME/alm_build/abs2_before}
+OUT=${OUT:-results/before_after.jsonl}
+ROUNDS=${ROUNDS:-3}
 row() {  # build label, then the bench command
   local b=$1; shift
-  local dir=$HOME/alm_build/abs2; [ "$b" = before ] && dir=$HOME/alm_build/abs2_before
+  local dir=$HOME/alm_build/abs2; [ "$b" = before ] && dir=$BEFORE
   ABS2_BUILD=$dir $Q "$@" | python3 -c "import json,sys; r=json.load(sys.stdin); r['build']='$b'; print(json.dumps(r))" >> $OUT
 }
-for round in 1 2 3; do
+for round in $(seq $ROUNDS); do
   for b in before after; do
     for v in fused tables; do
       row $b taskset -c 0 $PY313 bench.py $v 10000 path --repeats 5
@@ -27,9 +32,9 @@ for round in 1 2 3; do
     row $b $PY314 bench.py fused 10000 dates --threads 4 --repeats 2
   done
 done
-python3 - <<'EOF'
-import json
-rows = [json.loads(l) for l in open('results/before_after.jsonl')]
+python3 - "$OUT" <<'EOF'
+import json, sys
+rows = [json.loads(l) for l in open(sys.argv[1])]
 best = {}
 for r in rows:
     k = (r['variant'], r['what'], r['threads'], r['build'])
