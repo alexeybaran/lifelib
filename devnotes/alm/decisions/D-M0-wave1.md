@@ -679,3 +679,11 @@ occasional alternative optimum (objective within 1e-5) in inner loops, or requir
 at ~1.6x the cost at 10,000 / 10,000; inner loop on the optimiser, on the rule, or on the rule
 with the optimiser only at the first decision of each trial; whether to build the parametric
 fast path (session's estimate: 30-40% on same-structure sequences).
+
+Owner, 2026-12-02 (optimiser in inner loops): all three strategies must be possible and
+selectable — optimiser at every decision, selling rule at every decision, rule with the
+optimiser only at the first decision of each trial. Both reproducibility modes are to be
+available as an explicit setting (exact: bit-equal to a cold solve; fast: equal to about
+1e-8). The parametric fast path for sequences with unchanged structure is to be built, with a
+guard against undeclared changes (orchestrator's call, on the owner's "time is critical";
+explained to the owner, who may still object).
