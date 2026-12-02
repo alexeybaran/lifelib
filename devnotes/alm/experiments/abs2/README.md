@@ -56,7 +56,14 @@ flowchart TB
   refinancing S-curve with burnout; hazard by FICO and LTV × age curve × IO payment shock —
   no market input, one table for every view; severity by LTV), coefficients as arrays.
 * `fused.project_std` — the same scalar functions called inside the loan loop: **bit for bit the
-  result of the fillers followed by the engine** (tested, both compiled and as Python).
+  result of the fillers followed by the engine** (tested, both compiled and as Python). Months
+  whose market inputs equal the base view's (`api.same_prefix`) are computed once and copied.
+* Inner-loop work that is not per view is done once per loan (a fixed loan's scheduled share,
+  default rates); a floating loan's annuity factor runs by recurrence between resets with
+  annual anchors (engine and fused alike). Pool rows are `[view, cohort, month, item]` inside the
+  kernels and `[view, cohort, item, month]` from `api`.
+* `build_lib.py` compiles the three modules as **one unit** (`_kernel`, re-exported under the
+  module names) so the shared helpers inline; `--modules` builds them separately.
 * `api` — chunking (results do not depend on the number of threads), threads (the kernels
   release the GIL).
 
@@ -149,6 +156,9 @@ python parity.py VARIANT {live,export,compiled} [WORKERS]   # one parity line
 | `flowbook.py` | X-ABS's FlowBook contract (R, V, K), unchanged |
 | `runtime.py`, `env.py`, `build.py`, `build_lib.py` | loading and building |
 | `parity.py`, `bench.py`, `kbench.py`, `codesize.py`, `summarize.py`, `scripts/check_lib.py` | measurement (parity with the oracle; model and library-alone timings; line counts) |
+| `scripts/compare_bonds.py` | loans against a bond portfolio on X-INT's leg kernel, same views |
+| `scripts/ablate.py` | inner-loop attribution: Cython variants of the loop, one change each |
+| `run_before_after.sh` | fused / tables before (lib of `ead2bdf`) and after the kernel optimisation |
 | `repro_*.py` | platform findings |
-| `results/` | raw JSON lines (`parity`, `bench`, `kbench`, `rerun`; `*_11ddf2e*` and `grouping_error.jsonl` are from the first version, with buckets and reference Cells), `bench_tables.md`, `codesize.json`, reproducer outputs |
+| `results/` | raw JSON lines (`parity`, `bench`, `kbench`, `rerun`, `compare_bonds`, `ablate_before`, `before_after`; `*_11ddf2e*` and `grouping_error.jsonl` are from the first version, with buckets and reference Cells), `bench_tables.md`, `codesize.json`, reproducer outputs |
 | `REPORT.md` | findings, costs, platform gaps, open questions |

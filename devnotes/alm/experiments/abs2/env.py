@@ -22,7 +22,9 @@ def use_lib(compiled=True):
         sys.path.insert(0, lib)
     from loanlib import engine
     if compiled:
-        assert engine.__file__.endswith('.so'), engine.__file__
+        import loanlib
+        so = list(Path(loanlib.__file__).parent.glob('*.so'))
+        assert so, 'no compiled loanlib in ' + loanlib.__file__
     return engine
 
 

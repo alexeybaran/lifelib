@@ -1,7 +1,7 @@
 # Declarations of loanlib.behaviour for Cython (cimported by fused).
 cdef double monthly(double annual) noexcept nogil
-cdef double std_cpr(long long a, double inc, double cum, double turnover, double ramp,
-                    double refi_max, double refi_mid, double refi_slope, double burn,
+cdef double std_cpr(long long a, double inc, double bfac, double turnover, double ramp,
+                    double refi_max, double refi_mid, double refi_slope,
                     double cpr_cap) noexcept nogil
 cdef double std_hazard(double fico, double ltv, double cdr_base, double fico_ref,
                        double fico_scale, double ltv_ref) noexcept nogil

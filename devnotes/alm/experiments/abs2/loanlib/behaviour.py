@@ -46,14 +46,17 @@ def monthly(annual: cython.double) -> cython.double:
 @cython.nogil
 @cython.cdivision(True)
 @cython.exceptval(check=False)
-def std_cpr(a: cython.longlong, inc: cython.double, cum: cython.double, turnover: cython.double,
+def std_cpr(a: cython.longlong, inc: cython.double, bfac: cython.double, turnover: cython.double,
             ramp: cython.double, refi_max: cython.double, refi_mid: cython.double,
-            refi_slope: cython.double, burn: cython.double, cpr_cap: cython.double) -> cython.double:
+            refi_slope: cython.double, cpr_cap: cython.double) -> cython.double:
+    """CPR from the age, the incentive and the burnout factor bfac = exp(-cum / burn) (the
+    callers keep bfac while cum is unchanged: it changes only in months with a positive
+    incentive)."""
     seas: cython.double = a / ramp
     cpr: cython.double
     if seas > 1.0:
         seas = 1.0
-    cpr = turnover * seas + refi_max / (1.0 + exp(-(inc - refi_mid) / refi_slope)) * exp(-cum / burn)
+    cpr = turnover * seas + refi_max / (1.0 + exp(-(inc - refi_mid) / refi_slope)) * bfac
     if cpr > cpr_cap:
         cpr = cpr_cap
     return cpr
@@ -134,6 +137,8 @@ def fill_prepay(kind: cython.longlong[::1], cpn0: cython.double[::1], margin: cy
     last: cython.longlong
     rate: cython.double
     cum: cython.double
+    cum_b: cython.double
+    bfac: cython.double
     inc: cython.double
     turnover: cython.double = cp[0]
     ramp: cython.double = cp[1]
@@ -148,6 +153,8 @@ def fill_prepay(kind: cython.longlong[::1], cpn0: cython.double[::1], margin: cy
             for k in range(nv):
                 rate = rate0[i]
                 cum = cum0[i]
+                cum_b = cum
+                bfac = exp(-cum / burn)
                 q = 0
                 if k == 0:
                     while q < ns and save_v[q] < v0s[i]:
@@ -162,9 +169,11 @@ def fill_prepay(kind: cython.longlong[::1], cpn0: cython.double[::1], margin: cy
                         rate = note_rate(kind[i], cpn0[i], margin[i], rfreq[i], floor_[i], cap[i],
                                          a_prev, idx[k, w - 1], rate)
                         inc = rate - mr[k, w - 1]
-                        out[i, k, w] = monthly(std_cpr(a_prev + 1, inc, cum, turnover, ramp,
-                                                       refi_max, refi_mid, refi_slope, burn,
-                                                       cpr_cap))
+                        if cum != cum_b:
+                            bfac = exp(-cum / burn)
+                            cum_b = cum
+                        out[i, k, w] = monthly(std_cpr(a_prev + 1, inc, bfac, turnover, ramp,
+                                                       refi_max, refi_mid, refi_slope, cpr_cap))
                         if inc > 0.0:
                             cum = cum + inc / 12.0
                     if q < ns and save_v[q] == w:

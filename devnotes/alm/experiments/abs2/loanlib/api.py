@@ -87,7 +87,7 @@ def _coh(n, coh):
 
 
 def _outputs(n, nv, ncoh, nw, nchunk, save_v, lag):
-    rows = np.zeros((nchunk, nv, ncoh, NROWS, nw))
+    rows = np.zeros((nchunk, nv, ncoh, nw, NROWS))      # the kernels' layout: month, then row
     sv = _c(save_v, np.int64)
     est = np.zeros((n, len(sv), 2 + lag))
     bst = np.zeros((n, len(sv)))
@@ -95,14 +95,26 @@ def _outputs(n, nv, ncoh, nw, nchunk, save_v, lag):
 
 
 def _reduce(rows_c):
+    """Chunk sums in chunk order, returned as [nv, ncoh, 7, nw]."""
     out = rows_c[0].copy()
     for c in range(1, rows_c.shape[0]):
         out += rows_c[c]
-    return out
+    return np.ascontiguousarray(out.transpose(0, 1, 3, 2))
 
 
 def _t(T, k, r0, r1):
     return T[k][r0:r1]
+
+
+def same_prefix(mr, idx):
+    """[nv] for each view k, the last month w whose inputs (mr[k, w-1], idx[k, w-1]) and those
+    of every earlier month equal view 0's (0 for view 0)."""
+    nv, nw = idx.shape
+    out = np.zeros(nv, dtype=np.int64)
+    for k in range(1, nv):
+        eq = (mr[k] == mr[0]) & (idx[k] == idx[0])
+        out[k] = nw - 1 if eq.all() else int(np.argmin(eq))
+    return out
 
 
 def project_fused(tape, v0, state, mr, idx, cp, cd, cs, lag, save_v=(), start=None, coh=None,
@@ -115,12 +127,14 @@ def project_fused(tape, v0, state, mr, idx, cp, cd, cs, lag, save_v=(), start=No
     rows_c, sv, est, bst = _outputs(n, nv, ncoh, nw, len(chunks(n, chunk)), save_v, lag)
     mr, idx = _c(mr), _c(idx)
     cp, cd, cs = _c(cp), _c(cd), _c(cs)
+    assert nv <= 8, 'at most 8 views per call'
+    same = same_prefix(mr, idx)
 
     def run(ci, r0, r1):
         fused.project_std(*(_t(T, k, r0, r1) for k in TERMS), T['fico'][r0:r1], T['ltv'][r0:r1],
                           v0s[r0:r1], cc[r0:r1], state['bal'][r0:r1], state['rate'][r0:r1],
                           state['cum'][r0:r1], state['pend'][r0:r1], mr, idx, cp, cd, cs, lag,
-                          rows_c[ci], sv, est[r0:r1], bst[r0:r1])
+                          rows_c[ci], sv, est[r0:r1], bst[r0:r1], same)
     _for_chunks(n, chunk, threads, run)
     return _reduce(rows_c), est, bst
 

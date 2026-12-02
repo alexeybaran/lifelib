@@ -7,4 +7,5 @@ cpdef void project_std(long long[::1] kind, double[::1] cpn0, double[::1] margin
                        double[::1] rate0, double[::1] cum0, double[:, ::1] pend0,
                        double[:, ::1] mr, double[:, ::1] idx, double[::1] cp, double[::1] cd,
                        double[::1] cs, int lag, double[:, :, :, ::1] rows,
-                       long long[::1] save_v, double[:, :, ::1] est, double[:, ::1] bst)
+                       long long[::1] save_v, double[:, :, ::1] est, double[:, ::1] bst,
+                       long long[::1] same)
