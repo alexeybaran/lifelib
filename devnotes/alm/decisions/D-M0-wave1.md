@@ -577,3 +577,5 @@ Kernel alone on four threads: 0.20 s for the six views.
 * Open questions for the owner: is the 1 s budget for one thread or for the worker pool;
   should Cell-modelled assets standardise on shocks inside the item; who owns the prepayment
   and credit models and their calibration; should the residual tranche be valued.
+
+Owner, 2026-12-02: the 1 s per valuation-date budget for ABS (workload W6) is dropped; like the optimiser, the aim is the best achievable time. Prepayment and credit parameters are inputs to the projection, not constants of a kernel.
