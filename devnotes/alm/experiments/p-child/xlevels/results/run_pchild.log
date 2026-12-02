@@ -3,3 +3,5 @@ wrote results/memory/live_L2_cert_kink_m0.json
 wrote results/memory/live_L2_hom_m2.json
 wrote results/memory/live_L2_cert_kink_m3.json
 done
+wrote results/memory/export_L2_cert_kink_m0.json
+wrote results/memory/export_L2_hom_m2.json
