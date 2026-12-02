@@ -1,0 +1,66 @@
+loanlib build 11.1 s in /root/alm_build/abs2/lib313 (one unit)
+loanlib build 10.9 s in /root/alm_build/abs2/lib314t (one unit)
+model313 rc=0
+model314 rc=0
+== rerun
+chunked   compiled 3.13  max rel err 2.7e-13  pass True
+cells     compiled 3.13  max rel err 2.7e-13  pass True
+user_age  compiled 3.13  max rel err 7.2e-14  pass True
+fused     compiled 3.14t 4 threads  max rel err 2.7e-13  pass True
+== timings, 10,000 loans, 360 months, compiled, one thread (core 0), 3 repeats
+One thread (3.13, core 0); wall min / median, s
+
+| variant | loans | path | date (6 views + spread) | 30 dates | ns / loan-month (path, date) |
+|---|---:|---:|---:|---:|---:|
+| (i) fused | 10000 | 0.198 / 0.221 | 0.572 / 0.606 | 8.788 / 9.306 | 74, 46 |
+| (ii) tables per loan | 10000 | 0.216 / 0.247 | 0.673 / 0.726 | — | 81, 54 |
+| (ii-c) tables per chunk | 10000 | 0.218 / 0.221 | 0.642 / 0.717 | — | 82, 52 |
+| (iv) rates from Cells | 10000 | 0.917 / 0.933 | 2.698 / 3.228 | — | 345, 218 |
+
+Revolving pool (24 purchase months), one thread
+
+| variant | loans | path | date (6 views + spread) | 30 dates | ns / loan-month (path, date) |
+|---|---:|---:|---:|---:|---:|
+
+Threads / workers
+
+| variant (3.14t, 10,000 loans) | path 1 / 4 | date 1 / 4 | 30 dates 1 / 4 |
+|---|---:|---:|---:|
+| (i) fused | — / — | — / 0.175 | — / — |
+
+Memory
+
+| variant (10,000 loans, one run) | path peak RSS | date peak RSS | 30 dates peak / after |
+|---|---:|---:|---:|
+==  19:44:56 up 19 min,  0 user,  load average: 1.50, 1.17, 0.81
+== bonds comparison (one process, alternating)
+Traceback (most recent call last):
+  File "/home/user/alm_build/review-abs2/devnotes/alm/experiments/abs2/scripts/compare_bonds.py", line 34, in <module>
+    from almcore.assetlib import legkern            # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'almcore'
+== before/after
+fused   dates threads 4  before 3.695  after 2.479  (-33%)
+fused   path  threads 1  before 0.229  after 0.195  (-15%)
+fused   path  threads 4  before 0.070  after 0.059  (-16%)
+tables  date  threads 1  before 0.846  after 0.654  (-23%)
+tables  path  threads 1  before 0.233  after 0.213  (-9%)
+('fused', 'date', 1, 'after') [0.5970797949998996, 0.5573606289999589, 0.5301749729999301]
+('fused', 'date', 1, 'before') [0.8404318020000119, 0.9114473320000798, 0.8485492460001751]
+('fused', 'date', 4, 'after') [0.1658902090000538, 0.15420829799995772, 0.18701899899997443]
+('fused', 'date', 4, 'before') [0.24715259200002038, 0.25738993499999197, 0.2594355119999818]
+('fused', 'dates', 1, 'after') [8.699080536999872, 8.903296754000166, 8.73499902200001]
+('fused', 'dates', 1, 'before') [13.117336695999938, 13.649469140000065, 13.180800836000117]
+('fused', 'dates', 4, 'after') [2.6579129990000183, 2.491573451000022, 2.4790250399998968]
+('fused', 'dates', 4, 'before') [3.7093596540000817, 3.924778637999907, 3.6945025489999352]
+('fused', 'path', 1, 'after') [0.1992044729997815, 0.20556630500004758, 0.19484057099998608]
+('fused', 'path', 1, 'before') [0.23904988000003868, 0.24094591600010062, 0.2289613929999632]
+('fused', 'path', 4, 'after') [0.058675161999872216, 0.06318356900010258, 0.0651092929999777]
+('fused', 'path', 4, 'before') [0.07060474699983388, 0.07015420099992298, 0.07814789700000802]
+('tables', 'date', 1, 'after') [0.6567201409998233, 0.6640214349999951, 0.653708757000004]
+('tables', 'date', 1, 'before') [0.8560517210000853, 0.8505733399999826, 0.8457608229998641]
+('tables', 'path', 1, 'after') [0.2171006399998987, 0.21581264900009955, 0.21250085799988483]
+('tables', 'path', 1, 'before') [0.2328950870000881, 0.24515475199996217, 0.2533912250000867]
+ 19:51:22 up 25 min,  0 user,  load average: 1.78, 1.53, 1.11
+== bonds comparison re-run with the CORE-1 compiled leg kernel (v = 0)
+loans fused 1 view 0.191 s 72.0 ns/step-view; fused 6 views 0.766 s 48.0; tables 0.824 s 51.6; bonds monthly value-only 0.092 s 4.95, value+risk 0.083 s 4.48; bonds semi-annual 0.016 / 0.014 s, 5.1 / 4.6 ns

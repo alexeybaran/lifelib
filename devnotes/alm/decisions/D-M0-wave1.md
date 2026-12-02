@@ -822,3 +822,38 @@ explicit compile parameters, a clear error when a run leaves a declared range, p
 small-sample build on the full horizon. Compiler items to follow up in modelx-cython: range
 declaration and out-of-range behaviour as first-class features; an error for a spec entry
 naming an unknown Space; generated-code size.
+
+## ABS-2 follow-ups (owner's decisions; efficiency against bonds) — orchestrator's review, 2026-12-02
+
+Merged at aeed603 (bucket option and reference Cells removed, oracle in `tests/`; bond
+comparison and attribution; exact kernel optimisations with a one-unit build). Rebuilt and
+re-run here (`reviews/quiet-rerun/abs2-efficiency.txt`); oracle parity ≤ 2.7e-13 on every
+variant.
+
+Before / after here, alternating builds, min of 3 rounds, 10,000 loans, s (session's figures
+in brackets; this machine is ~1.35x slower throughout):
+fused path 0.229 → 0.195 (−15%; 0.173 → 0.149); fused date 0.840 → 0.530 (−37%; 0.649 →
+0.419); 30 dates 13.1 → 8.7 (−34%; 10.4 → 6.5); date on 4 threads 0.247 → 0.154 (−38%);
+30 dates on 4 threads 3.69 → 2.48 (−33%); tables date 0.846 → 0.654 (−23%). The relative
+gains are confirmed.
+
+Loans against 10,000 bonds with the pool's coupons and remaining months, one process,
+alternating, one thread (here at v = 0, bond kernel = CORE-1's compiled `legkern`): loans
+value + key-rate risk 0.77 s, 48 ns per step-view (session at month 60: 0.42 s, 34 ns);
+monthly bonds 0.083 s, 4.5 ns (session 3.5); semi-annual bonds 0.014 s. **A loan step costs
+about 10x a bond flow**; my earlier estimate of 20 ns per bond flow (3.5x) was wrong — it
+came from a different workload with cold discount factors.
+
+Session's attribution of the pre-optimisation loop (49.7 ns per loan-month-view, items
+overlap; not re-measured here): monthly conversion 17.2, scheduled-principal factor 15.1,
+S-curve exp 11.9, row writes 5.7, lag buffer 3.3, note rate 3.8. Floor: the exact
+specification's libm calls cost 12.7 ns; the loop without them 18-20 ns.
+
+Owner, 2026-12-02: these three calculations should be reusable between loans. Agreed by the
+orchestrator from the formulas (prepayment depends on age, incentive and burnout only; the
+pool has ~45 distinct coupons): assigned as exact-key sharing (tables by distinct rate group,
+no bands, bit-equal, automatic), plus "project once, discount many" for loans whose flows do
+not depend on the view, and the opt-in per-loan output (pushed as 7e0ba53, awaiting its
+parity and timing report). Assessment recorded for the owner: keep two kernels (stateless
+legs for bonds and derivatives; the stateful loan loop), share the market context and shocks,
+and value tranche flows with the leg kernel.
