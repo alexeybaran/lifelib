@@ -36,10 +36,10 @@ KIND_CASH, KIND_SWAP, KIND_XCCY, KIND_FXFWD = 0, 1, 2, 3
 class Codes:
     """Attribute names -> integer codes of a decision (the mandate's limits refer to codes).
     ``ratings`` / ``sectors``: ordered names (code = position); issuers are coded in the order
-    ``issuers`` then first seen; ``exempt_issuers``: names exempt from issuer limits."""
+    ``issuers`` then the other names sorted (the model sets them; nothing is assumed here)."""
     ratings: tuple = ('GOV', 'AAA', 'AA', 'A', 'BBB', 'BB', 'B', 'NR')
     sectors: tuple = ('GOV', 'CORP', 'FIN', 'SPV', 'DERIV')
-    issuers: tuple = ('UST', 'BUND')
+    issuers: tuple = ()               # fixed issuers first (the model's: universe.FIXED_ISSUERS)
 
     def code(self, kind, name, table=None):
         tab = getattr(self, kind) if table is None else table
@@ -295,23 +295,34 @@ def stack(tables, canonical=False):
 
 @dataclass(eq=False)
 class DecisionInputs:
-    """Everything a strategy reads at one decision (framework-neutral)."""
+    """Everything a strategy reads at one decision (framework-neutral).
+
+    **The floor contract.**  ``cash`` is cash by currency after the month's margin call on
+    the held positions.  ``floor`` is the minimum liquidity after the plan (reporting
+    currency, every currency's cash at ``fx``), **excluding** the margin buffer.  The buffer
+    comes on top: with named-stress columns (``stresses``, ``dvd`` [n, S]) it is the stressed
+    margin of the post-plan positions under ``buffer_mode`` ('net' | 'gross', by netting set);
+    without them it is the fixed ``buffer``.  Every strategy leaves liquidity >= floor + buffer
+    after the plan when the free units allow it, selling as needed; when they cannot, it sells
+    every free unit that raises cash and reports the remaining gap in
+    ``plan.diagnostics['floor_gap']`` (``liquidity_after``).  No strategy applies another
+    cash floor."""
     as_of: int                           # model month of the decision (its close)
     held: object                         # unit table of the held units (or None)
     cand: object                         # unit table of the candidate pool
-    cash: np.ndarray                     # [C] local, before trades, after the month's margin
-                                         # call on the held positions
+    cash: np.ndarray                     # [C] local, after the month's margin call on held units
     fx: np.ndarray                       # [C] value today of one unit, reporting
     liab_value_ccy: np.ndarray           # [C] reporting
     liab_kr: np.ndarray                  # [C*J] reporting per bp
     liab_lad: np.ndarray                 # [C, B] cumulative expected outflows, local
-    floor: float = 0.0                   # cash floor after the plan (reporting), excl. buffer
-    buffer: float = 0.0                  # its margin-buffer part (policy Cell)
-    buffer_mode: str = 'net'
+    floor: float = 0.0                   # minimum liquidity after the plan, excluding the buffer
+    buffer: float = 0.0                  # margin buffer when there are no stress columns
+    buffer_mode: str = 'net'             # 'net' | 'gross' (stressed buffer by netting set)
     stresses: tuple = ()                 # names of the stresses in ``dvd`` columns
     currencies: tuple = ()
     keys: tuple = ('2y', '5y', '10y', '20y', '30y')
     settings: object = None
+    reporting: int = 0                   # index of the reporting currency (fx = 1)
 
     def __post_init__(self):
         code_issuers([self.held, self.cand], self.settings.codes if self.settings is not None
@@ -356,8 +367,55 @@ def to_mandate_objects(inp: DecisionInputs):
                             tiehash=_tiehash(c))
     liab = LiabTarget(value_ccy=np.asarray(inp.liab_value_ccy, float),
                       kr=np.asarray(inp.liab_kr, float), lad=np.asarray(inp.liab_lad, float))
+    # the floor contract: floor (excluding the buffer), fixed buffer, its mode
+    liab.floor, liab.buffer, liab.buffer_mode = float(inp.floor), float(inp.buffer), inp.buffer_mode
     mkt = DecisionMarket(as_of=int(inp.as_of), fx=np.asarray(inp.fx, float))
+    mkt.reporting, mkt.currencies = int(inp.reporting), tuple(inp.currencies)
     return state, cands, liab, mkt
+
+
+def post_units(inp: DecisionInputs, plan):
+    """(held units after the plan's sales [n_held], candidate units bought [n_cand])."""
+    h = inp.held
+    q = np.zeros(0) if h is None else np.asarray(h.q, float).copy()
+    if h is not None and len(plan.sell_units):
+        key = {(int(c), int(r)): i for i, (c, r) in enumerate(zip(h.cohort, h.row))}
+        for c, r, d in zip(plan.sell_cohort, plan.sell_row, plan.sell_dq):
+            q[key[(int(c), int(r))]] += d
+    b = np.zeros(inp.cand.n)
+    if len(plan.buy_rows):
+        pos = np.searchsorted(inp.cand.row, plan.buy_rows)
+        np.add.at(b, pos, plan.buy_units)
+    return q, b
+
+
+def stressed_buffer(inp: DecisionInputs, q_held, q_cand):
+    """The margin buffer of positions (units of the held and candidate tables) under the
+    decision's named stresses: [S, netting] margin changes, reduced by ``buffer_mode``.  The
+    fixed ``inp.buffer`` when the inputs carry no stress columns."""
+    from . import csa
+    tabs = [(x, u) for x, u in ((inp.held, q_held), (inp.cand, q_cand)) if x is not None and x.n]
+    S = tabs[0][0].dvd.shape[1] if tabs else 0
+    if not S:
+        return float(inp.buffer)
+    NS = max(int(np.max(x.netting, initial=-1)) for x, _ in tabs) + 1
+    d = np.zeros((S, max(NS, 1)))
+    for x, u in tabs:
+        ok = x.netting >= 0
+        for k in range(S):
+            d[k] += np.bincount(x.netting[ok], u[ok] * x.dvd[ok, k], minlength=d.shape[1])
+    return csa.buffer(d, inp.buffer_mode)
+
+
+def liquidity_after(inp: DecisionInputs, plan):
+    """The floor contract checked on a plan: liquidity after it (cash by currency at fx,
+    reporting), the buffer of the post-plan positions, floor + buffer, and the gap (> 0: the
+    plan leaves less than floor + buffer)."""
+    fx = np.asarray(inp.fx, float)
+    liq = float((np.asarray(inp.cash, float) + np.asarray(plan.cash_delta, float)) @ fx)
+    buf = stressed_buffer(inp, *post_units(inp, plan))
+    need = float(inp.floor) + buf
+    return dict(liquidity=liq, buffer=buf, required=need, gap=max(0.0, need - liq))
 
 
 def _tiehash(c):

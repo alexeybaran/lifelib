@@ -38,7 +38,7 @@ def run(folder, r):
     R = m.Path[0].Run[r]
     for t in range(-1, 11):
         R.cash(t)
-    R.cash_pre(11); R.buffer(11); R.floor(11)
+    R.cash_pre(11); R.buffer(11); R.cash_floor(11)
     for d in R.qty(10):
         R.rval(d, 11)
     D = R.Decision[11]

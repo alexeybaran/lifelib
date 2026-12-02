@@ -12,6 +12,15 @@ sell groups, currencies, key rates and ladder buckets, built from the state, the
 candidate pool, the liability target and the market.  Every function can be replaced by name
 (``mandate.with_rule``, ``without``, ``replace``) -- in modelx each is a Cell of the Strategy
 space.  ``decide(mandate, state, cands, liab, mkt)`` returns the X-OPT ``TradePlan``.
+
+CORE-1 additions (each marked ``CORE-1``): margin rows per named stress (``vm.s{k}``, net, or
+``vm.g{k}`` over per-netting-set calls, gross) on the post-trade positions; the liquidity floor
+of the decision inputs (``liab.floor``, excluding the buffer) in place of ``min_cash_share``,
+and the fixed buffer (``liab.buffer``) when there are no stress columns; the sale haircut in
+sale proceeds; held units identified by their stable origin ids (``Index(id=)``, hence the
+sells' tie-break), so merging cohorts cannot change a plan; the reporting currency and the
+currency names from the market (``mkt.reporting``, ``mkt.currencies``); a cash-drag term
+(``Params.cash_drag``).
 """
 from dataclasses import dataclass, replace, field
 from types import SimpleNamespace
@@ -19,7 +28,7 @@ import time
 
 import numpy as np
 
-from .expr import Model, Index, A, INF
+from . import Model, Index, A, INF
 from .state import KR_SCALE, KEYS, CCY
 from ..portfoliolib.tradeplan import TradePlan, empty_plan
 
@@ -73,9 +82,12 @@ class Params:
     carry_weight: float = 0.2
     tiebreak: str = 'perturb'
     tiebreak_eps: float = 1e-6
-    buy_names: int = 1                 # rule: spread each purchase over this many names (CORE-1)
-    rest_tenor: tuple = (36, 84)       # rule: tenor window (months) of the remainder purchases
+    tiebreak_sells: bool = True        # X-OPT4: also sells and FX (unique optimum)
     max_new_names: int = 0
+    buy_names: int = 1                 # CORE-1, rule: spread each purchase over this many names
+    rest_tenor: tuple = (36, 84)       # CORE-1, rule: tenor window (months) of the remainder
+    cash_drag: float = 0.0             # CORE-1: objective weight per unit of liquidity kept
+                                       # (reporting): the LP reinvests above floor + buffer
     lots: bool = False
     min_ticket: bool = False
     relax: tuple = (('cash', 1e6), ('kr', 1.0), ('ladder', 10.0), ('limit', 100.0),
@@ -98,11 +110,13 @@ def decision_data(p, state, cands, liab, mkt):
     hev = state.ev
     B = hev.lad.shape[2]
     nb = min(p.ladder_buckets, B)
+    rep = int(getattr(mkt, 'reporting', 0))                  # CORE-1: not assumed to be 0
+    cnames = tuple(getattr(mkt, 'currencies', ()) or CCY[:C])
     ccys = Index('ccys', C, attrs=dict(ccy=np.arange(C), fx=fx, cash0=np.asarray(state.cash, float),
                                        liab_v=np.asarray(liab.value_ccy, float)),
-                 key='ccy', names=dict(ccy=CCY[:C]))
+                 key='ccy', names=dict(ccy=cnames))
     krk = Index('krk', C * J, attrs=dict(ccy=np.repeat(np.arange(C), J), key=np.tile(np.arange(J), C)),
-                key=('ccy', 'key'), names=dict(ccy=CCY[:C], key=KEYS))
+                key=('ccy', 'key'), names=dict(ccy=cnames, key=KEYS))
     lad = Index('lad', C * nb, attrs=dict(ccy=np.repeat(np.arange(C), nb),
                                           bucket=np.tile(np.arange(nb), C)),
                 key=('ccy', 'bucket'), names=dict(bucket=tuple(f'b{i + 1}' for i in range(nb))))
@@ -133,39 +147,46 @@ def decision_data(p, state, cands, liab, mkt):
     bi = np.nonzero(offer)[0]
     at = unit_attrs(cands.ev, ca, None if len(bi) == len(offer) else bi)
     at.update(row=bi, price=at['vcash'] + at['cost'] / fx[at['ccy']], hash=cands.tiehash[bi],
-              lot=ca['lot'][bi].astype(float), min=ca['min'][bi].astype(float))
-    cand = Index('cand', len(bi), attrs=at, cols=common_cols, label=lambda r: f'cand {bi[r]}')
+              lot=ca['lot'][bi].astype(float), min=ca['min'][bi].astype(float),
+              asof=np.full(len(bi), int(mkt.as_of)))
+    cand = Index('cand', len(bi), attrs=at, cols=common_cols, label=lambda r: f'cand {bi[r]}',
+                 id=('asof', 'row'))                  # a pool row is the same bond only
+                                                      # within one decision date
 
     # ------------------------------------------------------------------ held units, sells
     N = len(state.q)
     at = unit_attrs(hev, state.attrs, None)
     sgn = np.sign(state.q)
     sellable = (state.free > 0) if p.allow_sales else np.zeros(N, bool)
+    oc = np.asarray(state.attrs.get('origin_cohort', state.cohort), np.int64)   # CORE-1
+    orow = np.asarray(state.attrs.get('origin_row', state.row), np.int64)
     at.update(q=state.q.astype(float), absq=np.abs(state.q), sgn=sgn,
               free=np.asarray(state.free, float), sellable=sellable,
+              # CORE-1: the sale haircut is not received
               proceeds=sgn * at['vcash'] * (1.0 - _haircut(hev, N)) - at['cost'] / fx[at['ccy']],
               cohort=state.cohort, row=state.row, last=state.attrs['last'],
-              origin_cohort=state.attrs.get('origin_cohort', state.cohort),
-              origin_row=state.attrs.get('origin_row', state.row))
+              origin_cohort=oc, origin_row=orow, hc=_haircut(hev, N))
     if p.sell_granularity == 'group':
         band = np.maximum(state.attrs['last'] - mkt.as_of, 0) // 24
         key = (at['ccy'] * 100 + np.maximum(at['rating'], 0)) * 1000 + band
-        key = np.where(at['deriv'], -1 - np.arange(N), key)
+        key = np.where(at['deriv'], DERIV0 + np.arange(N), key)      # derivatives: one each
         u, g = np.unique(key[sellable], return_inverse=True)
         grp = np.full(N, -1, np.int64)
         grp[sellable] = g
         at['grp'] = grp
         gkey = u
         sells = Index('groups', len(u), attrs=dict(grp=np.arange(len(u)), gkey=u), key='grp',
-                      names=dict(grp=lambda i: _group_label(gkey[i])))
+                      names=dict(grp=lambda i: _group_label(gkey[i])), id='gkey')
     else:
         sidx = np.full(N, -1, np.int64)
         s = np.nonzero(sellable)[0]
         sidx[s] = np.arange(len(s))
         at['sidx'] = sidx
-        sells = Index('sellable', len(s), attrs=dict(sidx=np.arange(len(s)), free=at['free'][s]),
-                      key='sidx', names=dict(sidx=lambda i: f'c{state.cohort[s[i]]}r{state.row[s[i]]}'))
-    held = Index('held', N, attrs=at, cols=common_cols,
+        sells = Index('sellable', len(s), attrs=dict(sidx=np.arange(len(s)), free=at['free'][s],
+                      cohort=state.cohort[s], row=state.row[s], origin_cohort=oc[s],
+                      origin_row=orow[s]), key='sidx', id=('origin_cohort', 'origin_row'),
+                      names=dict(sidx=lambda i: f'c{state.cohort[s[i]]}r{state.row[s[i]]}'))
+    held = Index('held', N, attrs=at, cols=common_cols, id=('origin_cohort', 'origin_row'),
                  label=lambda r: f'c{state.cohort[r]}r{state.row[r]}')
     # ------------------------------------------------------------------ fx conversions
     pairs = [(i, j) for i in range(C) for j in range(C) if i != j] if p.fx_conversion else []
@@ -174,40 +195,67 @@ def decision_data(p, state, cands, liab, mkt):
     fxp = Index('fxpair', len(pairs), attrs=dict(**{'from': pf, 'to': pt},
                 rate=(fx[pf] / fx[pt] * (1 - p.fx_cost)) if pairs else np.zeros(0),
                 cost=p.fx_cost * fx[pf] if pairs else np.zeros(0)),
-                label=lambda r: f'{CCY[pf[r]]}->{CCY[pt[r]]}')
+                label=lambda r: f'{cnames[pf[r]]}->{cnames[pt[r]]}')
     base = float(state.q @ (hev.vcash * fx[state.attrs['ccy']]) + np.asarray(state.cash) @ fx)
     L_kr = np.asarray(liab.kr, float) * KR_SCALE
+    krk.attrs['target'] = L_kr
+    krk.attrs['band'] = p.kr_tol_rel * np.abs(L_kr) + p.kr_tol_abs
+    lad.attrs['need'] = ((1.0 + p.ladder_buffer) * np.asarray(liab.lad)[:, :nb]).ravel()
     S = _n_stress(hev)
+    nets = max(int(np.max(at['netting'], initial=-1)), int(np.max(cand['netting'], initial=-1))) + 1
+    floor = getattr(liab, 'floor', None)
     return SimpleNamespace(cand=cand, held=held, sells=sells, ccys=ccys, krk=krk, lad=lad,
-                           fxp=fxp, C=C, J=J, nb=nb, fx=fx, base=base, L_kr=L_kr, S=S,
-                           policy_buffer=float(getattr(liab, 'policy_buffer', 0.0)),
+                           fxp=fxp, C=C, J=J, nb=nb, fx=fx, base=base, L_kr=L_kr, rep=rep, S=S,
+                           # CORE-1: the decision's liquidity floor (excluding the buffer), the
+                           # fixed buffer used when there are no stress columns, its mode
+                           floor=None if floor is None else float(floor),
+                           buffer=float(getattr(liab, 'buffer', 0.0)),
+                           buffer_mode=getattr(liab, 'buffer_mode', 'net'),
+                           nets=Index('nets', nets, attrs=dict(netting=np.arange(nets)),
+                                      key='netting'), currencies=cnames,
                            liab_lad=(1.0 + p.ladder_buffer) * np.asarray(liab.lad)[:, :nb],
                            as_of=int(mkt.as_of), state=state, cands=cands, mkt=mkt)
 
 
+def _hash01(codes):
+    """Deterministic hash in [0, 1) of integer identities."""
+    h = (np.asarray(codes, np.int64).astype(np.uint64) + np.uint64(0x9E3779B97F4A7C15))
+    h = (h ^ (h >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
+    h = (h ^ (h >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
+    h ^= h >> np.uint64(31)
+    return (h >> np.uint64(11)).astype(np.float64) / float(1 << 53)
+
+
+DERIV0 = 500000                      # group codes of derivatives (each its own group)
+
+
 def _n_stress(ev):
+    """CORE-1: number of named-stress columns of ``ev.dvd`` ([n, S]; 0 without)."""
     d = getattr(ev, 'dvd', None)
-    return 0 if d is None else int(np.asarray(d).reshape(len(ev.v), -1).shape[1])
+    if d is None or np.ndim(d) < 2:
+        return 0
+    return int(np.asarray(d).shape[1])
 
 
 def _stress_cols(ev, take):
-    """Per-unit change of the derivative value under each named stress (revaluation), as
-    attributes dvd0, dvd1, ... (core extension: the buffer from named combined stresses)."""
+    """CORE-1: per-unit change of the derivative value under each named stress (revaluation),
+    as attributes dvd0, dvd1, ..."""
     S = _n_stress(ev)
     if not S:
         return {}
-    d = take(np.asarray(ev.dvd).reshape(len(ev.v), S))
+    d = take(np.asarray(ev.dvd, float))
     return {f'dvd{k}': d[:, k] for k in range(S)}
 
 
 def _haircut(ev, n):
+    """CORE-1: share of the sale proceeds not received, per held unit."""
     h = getattr(ev, 'haircut', None)
-    return np.zeros(n) if h is None else np.asarray(h, float)
+    return np.zeros(n) if h is None else np.broadcast_to(np.asarray(h, float), (n,))
 
 
 def _group_label(k):
-    if k < 0:
-        return f'deriv{-1 - k}'
+    if k >= DERIV0:
+        return f'deriv{k - DERIV0}'
     c, rest = divmod(int(k), 100000)
     r, band = divmod(rest, 1000)
     return f'{CCY[c]},r{r},{2 * band}-{2 * band + 2}y'
@@ -244,9 +292,8 @@ def r_cash(m, D, p, V):
 def r_keyrates(m, D, p, V):
     if not p.kr_match:
         return
-    band = p.kr_tol_rel * np.abs(D.L_kr) + p.kr_tol_abs
-    m.subject_to('kr', A.kr @ V.post == m.const(D.krk, D.L_kr), soft=p.kr_penalty, band=band,
-                 relax=p.relax_weight('kr'))
+    m.subject_to('kr', A.kr @ V.post == m.const(D.krk, A.target), soft=p.kr_penalty,
+                 band=A.band, relax=p.relax_weight('kr'))
 
 
 def r_ladder(m, D, p, V):
@@ -254,7 +301,7 @@ def r_ladder(m, D, p, V):
         return
     if p.ladder_by_ccy:
         m.subject_to('ladder', A.lad @ V.post + V.cash.expand(D.lad, key='ccy')
-                     >= m.const(D.lad, D.liab_lad.ravel()), relax=p.relax_weight('ladder'))
+                     >= m.const(D.lad, A.need), relax=p.relax_weight('ladder'))
     else:
         tot = (A.lad @ V.post * np.repeat(D.fx, D.nb)).sum(by='bucket') + (A.fx * V.cash).sum()
         m.subject_to('ladder', tot >= m.const('bucket', codes=np.arange(D.nb),
@@ -263,39 +310,46 @@ def r_ladder(m, D, p, V):
 
 
 def r_cash_floor(m, D, p, V):
-    m.subject_to('mincash', (A.fx * V.cash).sum() - V.buf.sum() >= p.min_cash_share * D.base,
+    """Liquidity after the plan (every currency, reporting) >= floor + margin buffer.
+    CORE-1: the floor is the decision's (``D.floor``, which excludes the buffer) when given,
+    else X-OPT's ``min_cash_share`` of assets.  The buffer is the worst named stress revalued
+    on the post-trade positions -- net across netting sets (rows ``vm.s{k}``) or gross
+    (per-netting-set calls ``call{k}``, rows ``vm.n{k}`` and ``vm.g{k}``) -- when the inputs
+    carry stress columns, else the fixed buffer of the inputs (``vm.fixed``); X-OPT's linear
+    estimate (``vm.up`` / ``vm.down``) only when neither is given."""
+    floor = p.min_cash_share * D.base if D.floor is None else D.floor
+    m.subject_to('mincash', (A.fx * V.cash).sum() - V.buf.sum() >= floor,
                  relax=p.relax_weight('mincash'))
     if D.S:
-        # named combined stresses (owner's default): every stress revalues the derivatives;
-        # the buffer covers the worst net margin call on the post-trade positions
         for k in range(D.S):
-            stressed = (getattr(A, f'dvd{k}') * V.post).sum()
-            m.subject_to(f'vm.s{k}', V.buf.sum() + stressed >= 0.0, relax=p.relax_weight('vm'))
-    else:                                          # setting: linear estimate, both directions
-        stressed = (A.dvd * V.post).sum()
+            dv = getattr(A, f'dvd{k}')
+            if D.buffer_mode == 'gross':
+                g = m.var(f'call{k}', D.nets)                 # call per netting set, >= 0
+                m.subject_to(f'vm.n{k}', g + (dv * V.post).sum(by='netting') >= 0.0,
+                             relax=p.relax_weight('vm'))
+                m.subject_to(f'vm.g{k}', V.buf.sum() - g.sum() >= 0.0,
+                             relax=p.relax_weight('vm'))
+            else:
+                m.subject_to(f'vm.s{k}', V.buf.sum() + (dv * V.post).sum() >= 0.0,
+                             relax=p.relax_weight('vm'))
+    elif D.floor is not None:
+        if D.buffer > 0:
+            m.subject_to('vm.fixed', V.buf.sum() >= D.buffer, relax=p.relax_weight('vm'))
+    else:
+        stressed = (A.dvd * V.post).sum()              # VM change under the stress, net
         m.subject_to('vm.up', V.buf.sum() + stressed >= 0.0, relax=p.relax_weight('vm'))
         m.subject_to('vm.down', V.buf.sum() - stressed >= 0.0, relax=p.relax_weight('vm'))
-    if D.policy_buffer > 0:                        # the portfolio's buffer policy (net / gross)
-        m.subject_to('vm.policy', V.buf.sum() >= D.policy_buffer, relax=p.relax_weight('vm'))
 
 
 def limit_rule(lim):
     def rule(m, D, p, V):
-        e = (A.inv * V.post).sum(by=lim.attr)
-        keys = e._one().codes
-        bounds = {int(k): (lim.min_share, lim.max_share) for k in keys
-                  if int(k) not in lim.exempt}
-        for k, lo, hi in lim.per_key:
-            if k in bounds:
-                bounds[k] = (lo, hi)
-        keep = [k for k, (lo, hi) in bounds.items() if lo > 0 or hi < INF]
-        if not keep:
-            return
-        e = e.sel(keep)
-        codes = e._one().codes
-        lo = np.array([bounds[int(k)][0] for k in codes]) * D.base
-        hi = np.array([bounds[int(k)][1] for k in codes]) * D.base
-        m.subject_to(f'limit.{lim.name}', e, lo=lo, hi=hi, relax=p.relax_weight('limit'))
+        e = (A.inv * V.post).sum(by=lim.attr).drop(lim.exempt)
+        if lim.max_share == INF and lim.min_share <= 0:          # only the listed labels
+            e = e.sel([k for k, lo, hi in lim.per_key])
+        lo = m.const(lim.attr, {k: lo for k, lo, hi in lim.per_key}, default=lim.min_share)
+        hi = m.const(lim.attr, {k: hi for k, lo, hi in lim.per_key}, default=lim.max_share)
+        m.subject_to(f'limit.{lim.name}', e.between(lo * D.base, hi * D.base),
+                     relax=p.relax_weight('limit'))
     return rule
 
 
@@ -308,9 +362,9 @@ def r_fx_exposure(m, D, p, V):
     if D.C < 2:
         return
     lim = p.fx_exposure_max * D.base
-    e = (A.vccy @ V.post + A.fx * V.cash).drop([0])
-    lv = D.ccys['liab_v'][1:]
-    m.subject_to('fxexp', e, lo=lv - lim, hi=lv + lim, relax=p.relax_weight('fxexp'))
+    e = (A.vccy @ V.post + A.fx * V.cash).drop([D.rep])      # every currency but the reporting
+    m.subject_to('fxexp', e.between(A.liab_v - lim, A.liab_v + lim),
+                 relax=p.relax_weight('fxexp'))
 
 
 def r_turnover(m, D, p, V):
@@ -326,19 +380,38 @@ def r_notional(m, D, p, V):
                      relax=p.relax_weight('notional'))
 
 
+def r_names(m, D, p, V):
+    """CORE-1: ``buy_names`` (the rule's diversification setting) for the LP too -- no
+    purchase may exceed 1 / buy_names of the decision's purchases (so they spread over at
+    least ``buy_names`` candidates)."""
+    if p.buy_names <= 1 or not D.cand.n:
+        return
+    tot = (A.absinv * V.buy).sum()
+    m.subject_to('names', A.absinv * V.buy - tot.expand(D.cand, key='ccy', weight=1.0 / p.buy_names)
+                 <= 0.0, relax=p.relax_weight('names'))
+
+
 STANDARD_RULES = (('cash', r_cash), ('key rates', r_keyrates), ('ladder', r_ladder),
                   ('cash floor', r_cash_floor), ('limits', r_limits),
                   ('fx exposure', r_fx_exposure), ('turnover', r_turnover),
-                  ('notional', r_notional))
+                  ('notional', r_notional), ('names', r_names))
 
 
 def standard_objective(m, D, p, V):
-    m.minimize(cost=p.cost_weight * ((A.cost * V.traded).sum() + (A.cost * V.fx).sum()),
-               carry=-p.carry_weight * (A.carry * V.post).sum())
+    terms = dict(cost=p.cost_weight * ((A.cost * V.traded).sum() + (A.cost * V.fx).sum()),
+                 carry=-p.carry_weight * (A.carry * V.post).sum())
+    if p.cash_drag:                              # CORE-1: liquidity kept costs its drag
+        terms['cash_drag'] = p.cash_drag * (A.fx * V.cash).sum()
+    m.minimize(**terms)
     if p.tiebreak == 'perturb':
         m.tiebreak(V.buy, p.tiebreak_eps * (1.0 + D.cand['hash']))
+        if p.tiebreak_sells:                     # order-free perturbation of sells and FX too
+            s = D.sells
+            sid = s.ids if s.ids is not None else s.codes
+            m.tiebreak(V.sell, p.tiebreak_eps * (1.0 + _hash01(sid)))
+            m.tiebreak(V.fx, p.tiebreak_eps * (1.0 + _hash01(D.fxp['from'] * 64 + D.fxp['to'])))
     if p.max_new_names or p.lots or p.min_ticket:
-        m.declare(V.buy, lot=D.cand['lot'] if p.lots else None,
+        m.discrete(V.buy, lot=D.cand['lot'] if p.lots else None,
                   min_ticket=D.cand['min'] if p.min_ticket else None,
                   max_names=p.max_new_names or None,
                   weight=D.cand['absinv'] + D.cand['notional'])
@@ -409,6 +482,50 @@ def decide(mandate, state, cands, liab, mkt, *, method='lp', pricing=0, options=
     return plan
 
 
+class Decider:
+    """Repeated decisions with one mandate: the same contract as ``decide`` (state, pool,
+    liabilities, market in; TradePlan out), with an explicit reproducibility setting.
+
+    ``reproducibility='exact'``: every decision is a cold one-shot solve, bit-equal to
+    ``decide`` (mode 'cold').  ``'fast'`` (the default): the model is updated in place and
+    re-solved from the previous basis (mode 'warm', ``almopt.Session``), with column pricing
+    when ``pricing`` = k0 > 0.  Fast plans equal the cold plan to ~1e-8, not bit for bit: another
+    starting basis and pivot path reach the same optimum with different rounding (and, where
+    the optimum is not unique within the tie-break, possibly another optimal vertex).
+    ``mode`` overrides the setting: 'cold' | 'reuse' | 'warm'."""
+
+    def __init__(self, mandate, *, reproducibility='fast', mode=None, pricing=0, options=None,
+                 time_limit=60.0):
+        from .session import Session
+        if reproducibility not in ('exact', 'fast'):
+            raise ValueError(f"reproducibility must be 'exact' or 'fast', not {reproducibility!r}")
+        self.reproducibility = reproducibility
+        self.mode = mode or ('cold' if reproducibility == 'exact' else 'warm')
+        self.mandate, self.pricing = mandate, pricing
+        self.session = Session(self._build, mode=self.mode, options=options,
+                               time_limit=time_limit)
+
+    def _build(self, D):
+        m, m.V = self.mandate.build(D)
+        return m
+
+    def decide(self, state, cands, liab, mkt, *, changing=None, timings=None, keep=False):
+        T = timings if timings is not None else {}
+        p = self.mandate.params
+        t0 = time.perf_counter()
+        D = decision_data(p, state, cands, liab, mkt)
+        T['data'] = time.perf_counter() - t0
+        spec = (lambda m: pricing_spec(D, p, self.pricing)) if self.pricing else None
+        sol = self.session.solve(D, pricing=spec, changing=changing, timings=T)
+        t3 = time.perf_counter()
+        plan = to_tradeplan(sol, sol.m, sol.m.V, D, p)
+        T['extract'] = time.perf_counter() - t3
+        plan.diagnostics['timings'] = dict(T)
+        if keep:
+            plan.diagnostics['_model'] = (sol.m, sol.m.V, D, sol)
+        return plan
+
+
 def to_tradeplan(sol, m, V, D, p, tol=1e-9):
     if sol.status.startswith('failed'):
         pl = empty_plan(D.as_of, D.C, status=sol.status, method=sol.method)
@@ -432,7 +549,7 @@ def to_tradeplan(sol, m, V, D, p, tol=1e-9):
     np.add.at(cost, bc, bu * cand['cost'][nzb] / fx[bc])
     np.add.at(cost, sc, su * held['cost'][nzs] / fx[sc])
     np.add.at(cash, bc, -bu * cand['vcash'][nzb])
-    np.add.at(cash, sc, -sdq * held['vcash'][nzs])
+    np.add.at(cash, sc, -sdq * held['vcash'][nzs] * (1.0 - held['hc'][nzs]))   # CORE-1
     fxs = np.nonzero(xf > tol)[0]
     ff, ft = D.fxp['from'][fxs], D.fxp['to'][fxs]
     fa = xf[fxs]

@@ -133,7 +133,8 @@ def free_units(q, enc):
     return q - enc
 
 
-def funding_sale(q, enc, books, vals, need, cost, mode='priority', haircuts=None):
+def funding_sale(q, enc, books, vals, need, cost, mode='priority', haircuts=None, fx_cost=0.0,
+                 rep=None):
     """Sell free long units of packages with a cash-instrument part until ``need`` of net
     liquidity (reporting currency) is raised.  Net liquidity of a unit is its cash-part value
     net of the proportional cost and of the haircut on sale proceeds (``haircuts[d]``: per
@@ -142,7 +143,9 @@ def funding_sale(q, enc, books, vals, need, cost, mode='priority', haircuts=None
 
     ``mode``: 'priority' (``liq_rank``, then cohort, then row: a fixed order) or 'pro_rata'
     (every sellable unit in proportion to its net liquidity).  Encumbered units are never
-    sold.  Returns dq by cohort, liquidity raised, cost, haircut loss (reporting)."""
+    sold.  ``fx_cost``, ``rep``: proceeds in a currency other than the reporting one ``rep`` are
+    swept at that cost, so they raise that much less.  Returns dq by cohort, liquidity raised,
+    cost, haircut loss (reporting)."""
     rows = []
     for d in sorted(q):
         b = books[d]
@@ -150,6 +153,8 @@ def funding_sale(q, enc, books, vals, need, cost, mode='priority', haircuts=None
         h = haircuts[d] if haircuts is not None and d in haircuts else np.zeros(b.npkg)
         pvc = vals[d].pvc
         lq = pvc * (1.0 - cost - h)
+        if rep is not None and fx_cost:
+            lq = np.where(np.asarray(b.pk_ccy) != rep, lq - pvc * fx_cost, lq)
         org = b.pk_origin
         for p in np.nonzero((free > 1e-15) & (pvc > 0) & (lq > 0))[0]:
             # ordered by the package's stable origin id, so merging cohorts changes nothing

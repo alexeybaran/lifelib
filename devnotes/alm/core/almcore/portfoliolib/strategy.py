@@ -1,20 +1,28 @@
-"""The strategy interface: one call returning a ``TradePlan``, two implementations behind it.
+"""The strategy interface: one call returning a ``TradePlan``, implementations behind it.
 
     s = make(StrategySpec('rule' | 'mandate' | 'none', params), defaults)
-    plan = s.decide(inputs)              # at a decision date (DecisionInputs)
+    plan = s.decide(inputs, trial=0, k=0)    # at a decision date (DecisionInputs)
     plan = s.fund(q, enc, books, vals, need, haircuts, as_of, C, rep)   # any other month
 
-* ``RuleStrategy``: the rule that sells (``almcore.mandate.rule_decide``): rebalancing sales to
-  limits and key-rate bands, shortfall sales by fixed priority or pro rata, ladder purchases,
-  FX hedge of foreign assets, par-swap overlay.  The form required inside regulatory
-  projections (predetermined, deterministic).
-* ``MandateStrategy``: the mandate optimiser (``almcore.mandate.lp_decide``): an LP on units
-  of tradable units with grouped (pro rata) sells by default, per-unit sells as an option.
+* ``MandateStrategy`` (kinds 'mandate' and 'rule'): the mandate layer's decisions
+  (``almcore.mandate.Decisions``, X-OPT4's inner loop).  Which decisions use the optimiser is
+  the parameter ``use_optimiser``: a preset name -- 'optimiser' (every decision; the default of
+  kind 'mandate'), 'rule' (never; the default of kind 'rule'), 'first_of_trial' (the first
+  decision of each run or trial, the rule after it) -- or a predicate
+  ``(trial, k, as_of) -> bool``.  ``trial`` is the run's id (``Run.trial_id()``), ``k`` the
+  decision's index within the run (``Run.decision_index(t)``, 0 for the first), ``as_of`` the
+  decision month.  ``reproducibility`` ('fast' default, 'exact') is passed to the optimiser
+  (``xmandate.Decider``).  The rule: rebalancing sales to limits and key-rate bands,
+  shortfall sales by fixed priority or pro rata, ladder purchases, FX hedge of foreign assets,
+  par-swap overlay (predetermined, deterministic).  The optimiser: an LP on units of tradable
+  units with grouped (pro rata) sells by default, per-unit sells as an option.
+* ``NoTrades`` (kind 'none'): holds; only the funding rule trades.
 
-Between decisions both use the generic funding rule (``portfoliolib.funding_sale``): sell
-free units by fixed priority or pro rata until liquidity is back at the floor, net of costs
-and haircuts on sale proceeds.  Eligibility and limits are the mandate's (``Params.limits``)
-and the candidates' ``eligible`` column; both implementations read the same ones.
+Between decisions every strategy uses the generic funding rule (``portfoliolib.funding_sale``):
+sell free units by fixed priority or pro rata until liquidity is back at the floor, net of
+costs and haircuts on sale proceeds.  Eligibility and limits are the mandate's
+(``Params.limits``) and the candidates' ``eligible`` column; the rule and the optimiser read
+the same ones.
 """
 from __future__ import annotations
 
@@ -22,16 +30,17 @@ import numpy as np
 
 from .tradeplan import TradePlan, empty_plan
 
+# The mandate's parameters a strategy passes through.  Not among them (the floor contract,
+# ``decision.DecisionInputs``): X-OPT's ``min_cash_share`` (the floor is the inputs'),
+# ``vm_buffer`` (the buffer mode is the inputs') and ``vm_stress_bp`` (the buffer is the
+# inputs': named stresses revalued, or the model's fixed buffer -- linear x multiplier).
 MANDATE_KEYS = ('kr_match', 'kr_tol_rel', 'kr_tol_abs', 'kr_penalty', 'ladder_buffer',
-                'ladder_buckets', 'ladder_by_ccy', 'min_cash_share', 'vm_stress_bp',
-                'vm_buffer', 'limits', 'fx_exposure_max', 'deriv_notional_max', 'turnover_max',
-                'allow_sales', 'sell_granularity', 'allow_derivatives', 'fx_conversion',
-                'fx_cost', 'cost_weight', 'carry_weight', 'tiebreak', 'tiebreak_eps', 'buy_names', 'rest_tenor')
+                'ladder_buckets', 'ladder_by_ccy', 'limits', 'fx_exposure_max',
+                'deriv_notional_max', 'turnover_max', 'allow_sales', 'sell_granularity',
+                'allow_derivatives', 'fx_conversion', 'fx_cost', 'cost_weight', 'carry_weight',
+                'tiebreak', 'tiebreak_eps', 'buy_names', 'rest_tenor', 'cash_drag')
 
-
-OPTIMISER_AT = ('every', 'never', 'first')      # which decisions use the optimiser
-REPRODUCIBILITY = {'exact': 0, 'fast': 300}    # exact: a cold full LP (bit-equal on rerun);
-                                               # fast: column pricing (equal to ~1e-8)
+REPRODUCIBILITY = ('exact', 'fast')     # passed to the optimiser (xmandate.Decider)
 
 
 class Strategy:
@@ -40,66 +49,30 @@ class Strategy:
     def __init__(self, params=None):
         self.params = dict(params or {})
 
-    def optimiser_at(self):
-        """Policy: 'every' decision uses the optimiser, 'never' (the rule at every decision), or
-        'first' (the optimiser at the first decision of a run, the rule after it).  Parameter
-        ``optimiser_at``; default from the kind ('mandate' -> every, 'rule' -> never)."""
-        v = self.params.get('optimiser_at', {'mandate': 'every'}.get(self.kind, 'never'))
-        if v not in OPTIMISER_AT:
-            raise ValueError(f'optimiser_at must be one of {OPTIMISER_AT}, not {v!r}')
-        return v
-
-    def uses_optimiser(self, first):
-        """Whether a decision uses the optimiser (``first``: it is the run's first decision)."""
-        at = self.optimiser_at()
-        return at == 'every' or (at == 'first' and first)
-
-    def decide_any(self, inputs, first=False):
-        """The one decision call: the optimiser or the rule as the policy says; both return a
-        TradePlan.  Reproducibility of the optimiser: parameter ``reproducibility``."""
-        if self.kind == 'none':
-            return self.decide(inputs)
-        if self.uses_optimiser(first):
-            from ..mandate import lp_decide
-            mode = self.params.get('reproducibility', 'fast')
-            if mode not in REPRODUCIBILITY:
-                raise ValueError(f'reproducibility must be one of {tuple(REPRODUCIBILITY)}')
-            pricing = self.params.get('pricing', 300) if mode == 'fast' else 0
-            return lp_decide(self.mandate(), inputs, pricing=pricing)
-        from ..mandate import rule_decide
-        return rule_decide(self.mandate(), inputs,
-                           sale_mode=self.params.get('sale_mode', 'priority'),
-                           rebalance=self.params.get('rebalance', True))
+    def decide(self, inputs, trial=0, k=0):
+        """The plan at a decision (``trial``: the run's id; ``k``: the decision's index)."""
+        return empty_plan(inputs.as_of, len(inputs.fx), status='none', method='none')
 
     def mandate(self, codes=None):
-        """The mandate (X-OPT2 Params) from the strategy parameters.  Limits may name their
+        """The mandate (X-OPT Params) from the strategy parameters.  Limits may name their
         keys and exemptions (ratings, sectors, the fixed issuers of ``Codes``): converted to
         the decision's codes here."""
-        from ..mandate import Mandate, Params, Limit
+        from ..mandate import Mandate, Params
         from .decision import Codes
         codes = codes or Codes()
         kw = {k: v for k, v in self.params.items() if k in MANDATE_KEYS}
-        # the margin buffer setting decides what the mandate's VM rows read: named stresses
-        # (the decision inputs carry their columns), the linear estimate times the multiplier,
-        # or nothing
-        method = self.params.get('buffer_method', 'stress')
-        if method == 'linear':
-            kw['vm_stress_bp'] = self.params.get('stress_bp', 150.0) * self.params.get('buffer_mult', 1.0)
-        elif method in ('none', 'stress'):
-            kw['vm_stress_bp'] = 0.0
+        kw['vm_stress_bp'] = 0.0          # the buffer is the decision inputs' (floor contract)
         if 'limits' in kw:
             kw['limits'] = tuple(_coded(l, codes) for l in kw['limits'])
         return Mandate(params=Params(**kw))
-
-    def decide(self, inputs):
-        return empty_plan(inputs.as_of, len(inputs.fx), status='none', method='none')
 
     def fund(self, q, enc, books, vals, need, haircuts, as_of, C, rep):
         """Sales to raise ``need`` (reporting) between decisions: a TradePlan."""
         from . import funding_sale
         dq, raised, cost, hl = funding_sale(q, enc, books, vals, need,
                                             self.params.get('bond_cost', 0.001),
-                                            self.params.get('sale_mode', 'priority'), haircuts)
+                                            self.params.get('sale_mode', 'priority'), haircuts,
+                                            fx_cost=self.params.get('fx_cost', 0.0), rep=rep)
         return plan_from_dq(dq, books, vals, as_of, C, rep, cost, status='fund',
                             diagnostics=dict(need=float(need), raised=float(raised),
                                              haircut=float(hl)))
@@ -120,52 +93,85 @@ def _coded(lim, codes):
                  tuple(c(k) for k in lim.exempt))
 
 
-class RuleStrategy(Strategy):
-    kind = 'rule'
-
-    def decide(self, inputs):
-        from ..mandate import rule_decide
-        return rule_decide(self.mandate(), inputs,
-                           sale_mode=self.params.get('sale_mode', 'priority'),
-                           rebalance=self.params.get('rebalance', True))
-
-
 class MandateStrategy(Strategy):
+    """The mandate layer's decisions: the optimiser or the rule per decision, as the policy
+    ``use_optimiser`` says (default by kind).  One ``mandate.Decisions`` per strategy object
+    (that is, per run): in 'fast' reproducibility it carries the optimiser's basis from one
+    decision of the run to the next."""
     kind = 'mandate'
+    default_policy = 'optimiser'
 
-    def decide(self, inputs):
-        from ..mandate import lp_decide
-        return lp_decide(self.mandate(), inputs, pricing=self.params.get('pricing', 300))
+    def __init__(self, params=None):
+        super().__init__(params)
+        self._loops = {}
+
+    def use_optimiser(self):
+        return self.params.get('use_optimiser', self.default_policy)
+
+    def reproducibility(self):
+        v = self.params.get('reproducibility', 'fast')
+        if v not in REPRODUCIBILITY:
+            raise ValueError(f'reproducibility must be one of {REPRODUCIBILITY}, not {v!r}')
+        return v
+
+    def decisions(self, codes=None):
+        from ..mandate import Decisions
+        from .decision import Codes
+        codes = codes or Codes()
+        d = self._loops.get(codes)
+        if d is None:
+            d = self._loops[codes] = Decisions(
+                self.mandate(codes), self.use_optimiser(),
+                reproducibility=self.reproducibility(), pricing=self.params.get('pricing', 300),
+                sale_mode=self.params.get('sale_mode', 'priority'),
+                rebalance=self.params.get('rebalance', True))
+        return d
+
+    def decide(self, inputs, trial=0, k=0):
+        codes = inputs.settings.codes if inputs.settings is not None else None
+        return self.decisions(codes).decide(inputs, trial=trial, k=k)
+
+
+class RuleStrategy(MandateStrategy):
+    """Kind 'rule': the same strategy with the rule at every decision by default."""
+    kind = 'rule'
+    default_policy = 'rule'
 
 
 class NoTrades(Strategy):
     kind = 'none'
 
-    def fund(self, *a, **k):
-        return super().fund(*a, **k)
+
+IMPLEMENTATIONS = {'rule': RuleStrategy, 'mandate': MandateStrategy, 'none': NoTrades}
 
 
-class SelectingStrategy(Strategy):
-    """The rule and the optimiser behind one interface, the policy ``optimiser_at`` choosing
-    per decision (owner, 2026-12-02: every / never / first decision of a run)."""
-    kind = 'select'
+class Registry:
+    """Strategy kinds by name: the core's (``IMPLEMENTATIONS``) plus those a framework
+    registers, {kind: class (params) -> Strategy}.  A model holds one (``Strategy.registry``)
+    and makes every run's strategy through it; nothing global is changed, so two models (or
+    two frameworks) can register different kinds side by side."""
 
-    def decide(self, inputs):
-        return self.decide_any(inputs, first=False)
+    def __init__(self, kinds=None):
+        self.kinds = dict(IMPLEMENTATIONS)
+        self.kinds.update(dict(kinds or {}))
+
+    def make(self, spec, defaults=None):
+        return make(spec, defaults, registry=self)
+
+    def __repr__(self):
+        return f'Registry({sorted(self.kinds)})'
 
 
-IMPLEMENTATIONS = {'rule': RuleStrategy, 'mandate': MandateStrategy, 'none': NoTrades,
-                   'select': SelectingStrategy}
-
-
-def make(spec, defaults=None):
-    """A strategy object from a ``StrategySpec`` and the model's default parameters."""
+def make(spec, defaults=None, registry=None):
+    """A strategy object from a ``StrategySpec`` and the model's default parameters;
+    ``registry``: a ``Registry`` (or {kind: class}) of the kinds known, default the core's."""
     params = dict(defaults or {})
     params.update(dict(spec.params))
+    kinds = IMPLEMENTATIONS if registry is None else getattr(registry, 'kinds', registry)
     try:
-        cls = IMPLEMENTATIONS[spec.kind]
+        cls = kinds[spec.kind]
     except KeyError:
-        raise ValueError(f'unknown strategy {spec.kind!r} (known: {tuple(IMPLEMENTATIONS)})') from None
+        raise ValueError(f'unknown strategy {spec.kind!r} (known: {tuple(kinds)})') from None
     return cls(params)
 
 

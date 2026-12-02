@@ -6,7 +6,7 @@
 * ``shocked(base, shock)``: every node of every path with ``shock`` applied.
 * ``shifted(base, s, v, horizon, shift, n_paths)``: deterministic paths from the curve
   observed at (s, v), each with a prescribed shift (the mechanism; the shifts of a
-  regulatory framework are framework data, e.g. ``frameworks/bermuda_sba.py``).
+  regulatory framework are framework data, supplied by the framework layer).
 
 A derived path is computed when it is read (``ScenarioSet.path``); the only data copied is
 the observed history before ``v`` (C x G doubles per month, once per derived path), which a
@@ -148,7 +148,7 @@ def shifted(base: ScenarioSet, s: int, v: int, horizon: int, shift, n_paths: int
     tenor grid), added to the zero rate quoted in ``compounding`` ('annual' or 'continuous').
 
     Generic mechanism for prescribed paths: a framework layer supplies ``shift`` and the
-    path names (e.g. ``frameworks/bermuda_sba.py``).  ``roles``: names of the curves shifted
+    path names.  ``roles``: names of the curves shifted
     (default every disc and proj curve, every currency); spread roles follow ``spread_view``;
     ``fx``: 'forward' (forwards of the unshifted curves) or 'flat' (held at the observed
     spot)."""

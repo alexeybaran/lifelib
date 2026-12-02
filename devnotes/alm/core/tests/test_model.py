@@ -353,6 +353,105 @@ def test_liability_discount_role_setting(m):
 
 # ------------------------------------------------------------------ 10. strategy
 
+def _after_plan(D, pl):
+    """Liquidity after a decision's plan (cash by currency at fx) and the stressed buffer of
+    the post-plan positions (worst named stress, net) -- computed here."""
+    inp = D.inputs()
+    liq = float((inp.cash + pl.cash_delta) @ inp.fx)
+    h, c = inp.held, inp.cand
+    q = h.q.copy()
+    pos = {(int(a), int(b)): i for i, (a, b) in enumerate(zip(h.cohort, h.row))}
+    for a, b, d in zip(pl.sell_cohort, pl.sell_row, pl.sell_dq):
+        q[pos[(int(a), int(b))]] += d
+    u = np.zeros(c.n)
+    np.add.at(u, np.searchsorted(c.row, pl.buy_rows), pl.buy_units)
+    buf = max(0.0, max(-(q @ h.dvd[:, k] + u @ c.dvd[:, k]) for k in range(h.dvd.shape[1])))
+    return inp, liq, buf
+
+
+@pytest.mark.parametrize('base,high', [(0, 24), (1, 25)])
+def test_cash_floor_ratio_changes_the_plan(m, base, high):
+    """Finding 6: ``cash_floor_ratio`` sets the decision's floor (min_cash + ratio x liability
+    value, excluding the buffer), and both strategies honour it.  At 90% (runs 24 rule, 25
+    mandate; the T = 36 book is cash-rich) the floor binds: the funding months before the first
+    decision sell to keep it (one floor), and the plans differ from the 1% default (runs 0, 1):
+    they leave liquidity >= floor + the post-plan buffer, which the default plan does not."""
+    for t in (11, 23):
+        a, b = m.Path[0].Run[base].plan(t), m.Path[0].Run[high].plan(t)
+        assert not (np.array_equal(a.buy_rows, b.buy_rows) and np.allclose(a.buy_units, b.buy_units)
+                    and np.isclose(a.sell_units.sum(), b.sell_units.sum()))
+        R = m.Path[0].Run[high]
+        inp, liq, buf = _after_plan(R.Decision[t], b)
+        assert inp.floor == pytest.approx(0.90 * R.P.liab_value(t))
+        if t == 11:     # one floor: the funding months before the decision already kept it
+            assert any(len(R.plan(u).sell_units) for u in range(R.v0(), t))
+            assert float(inp.cash @ inp.fx) >= inp.floor * (1 - 1e-9)
+        assert liq >= inp.floor + buf - 1e-6 * inp.floor
+        assert b.diagnostics['floor_gap'] == 0.0
+        ia = m.Path[0].Run[base].Decision[t].inputs()      # the default run, its own inputs
+        assert float((ia.cash + a.cash_delta) @ ia.fx) < inp.floor
+
+
+def _idle(inp, pl, ladder_buffer=0.10):
+    """Liquidity after the plan above what the mandate needs: floor + post-plan buffer, and
+    the cash the liquidity ladder still needs (1.1 x outflows less the receipts of the
+    post-plan positions within the bucket), reporting."""
+    from almcore.portfoliolib import decision as dec
+    chk = dec.liquidity_after(inp, pl)
+    hq, cq = dec.post_units(inp, pl)
+    lad = hq @ inp.held.lad[:, :, 0] + cq @ inp.cand.lad[:, :, 0]
+    ladder = float(np.maximum((1 + ladder_buffer) * inp.liab_lad[:, 0] - lad, 0.0) @ inp.fx)
+    return chk['liquidity'] - max(chk['required'], ladder)
+
+
+def test_lp_reinvests_idle_cash(m):
+    """Question 1: the mandate charges liquidity kept after the plan (``cash_drag``, default
+    0.005), so the LP reinvests what floor, buffer and ladder do not need even when nothing
+    else rewards buying (``carry_weight`` 0, where trading costs alone would leave the cash
+    idle): with the turnover limit out of the way the idle cash after the LP's plan is nil at
+    both decisions of the T = 36 run, and is not without the term.  In the run itself
+    (turnover 25% binding) the LP never leaves more idle cash than it found."""
+    from almcore.portfoliolib import StrategySpec, strategy as pfs
+    R = m.Path[0].Run[1]
+    assert R.strategy().params['cash_drag'] == 0.005
+    for t in (11, 23):
+        inp = R.Decision[t].inputs()
+        base = float(inp.held.q @ inp.held.v + inp.cash @ inp.fx)
+        idle = {}
+        for drag in (0.0, 0.005):
+            s = pfs.make(StrategySpec('mandate', (('cash_drag', drag), ('turnover_max', 10.0),
+                                                  ('carry_weight', 0.0))),
+                         m.Strategy.defaults)
+            idle[drag] = _idle(inp, s.decide(inp))
+        assert abs(idle[0.005]) <= 1e-6 * base
+        assert idle[0.0] > 0.02 * base
+        from types import SimpleNamespace
+        z, zi = np.zeros(0), np.zeros(0, np.int64)
+        nothing = SimpleNamespace(cash_delta=np.zeros(len(inp.fx)), sell_units=z, sell_dq=z,
+                                  sell_cohort=zi, sell_row=zi, buy_rows=zi, buy_units=z)
+        assert _idle(inp, R.plan(t)) <= _idle(inp, nothing) + 1e-6 * base
+
+
+def test_strategy_registered_by_a_framework(m):
+    """Finding 8: a framework registers its own strategy kind with the model
+    (``build_model(strategies=...)`` -> ``Strategy.registry``, the runs' ``pfs``) without
+    changing a module global.  Run 26 uses the Bermuda layer's kind 'llsba' (the core's rule,
+    sale mode from the LLSBA code 'P'): its plans are those of the pro-rata rule (run 12)."""
+    from almcore.portfoliolib import StrategySpec, strategy as pfs
+    from frameworks import bermuda_sba
+    assert 'llsba' in m.Strategy.registry.kinds and 'llsba' not in pfs.IMPLEMENTATIONS
+    R22, R12 = m.Path[0].Run[26], m.Path[0].Run[12]
+    assert isinstance(R22.strategy(), bermuda_sba.LLSBAStrategy)
+    assert R22.strategy().params['sale_mode'] == 'pro_rata'
+    for t in (11, 23):
+        a, b = R22.plan(t), R12.plan(t)
+        assert np.array_equal(a.sell_row, b.sell_row) and np.allclose(a.sell_units, b.sell_units)
+    with pytest.raises(ValueError):
+        pfs.make(StrategySpec('llsba'), m.Strategy.defaults)        # not a core kind
+    reg = pfs.Registry({'other': bermuda_sba.LLSBAStrategy})
+    assert set(reg.kinds) == set(pfs.IMPLEMENTATIONS) | {'other'}
+
+
 def test_strategy_interface_plans(m):
     """One interface: rule and mandate both return a TradePlan at decisions; the funding rule
     returns one in other months; per-unit sells and pro-rata funding are settings."""
@@ -461,13 +560,26 @@ def test_projection_on_prescribed_paths(m):
 
 
 def test_optimiser_selection_policy(m):
-    """Owner, 2026-12-02: the optimiser at every decision (run 1), the rule at every decision
-    (run 0), or the optimiser at the first decision and the rule after it (run 17); all return
-    a TradePlan.  Reproducibility 'exact' (run 18: a cold full LP) and 'fast' (run 1: column
-    pricing) give the same plans to ~1e-8."""
-    assert [m.Path[0].Run[17].plan(t).method for t in (11, 23)] == ['lp', 'rule']
-    assert [m.Path[0].Run[1].plan(t).method for t in (11, 23)] == ['lp', 'lp']
-    assert [m.Path[0].Run[0].plan(t).method for t in (11, 23)] == ['rule', 'rule']
-    a, b = m.Path[0].Run[1].plan(11), m.Path[0].Run[18].plan(11)
-    assert np.array_equal(a.buy_rows, b.buy_rows)
-    assert np.allclose(a.buy_units, b.buy_units, rtol=1e-8, atol=1e-6)
+    """Owner, 2026-12-02, through X-OPT4's predicate interface: ``use_optimiser`` is a preset
+    -- 'optimiser' (run 1, kind 'mandate'), 'rule' (run 0, kind 'rule'), 'first_of_trial'
+    (run 17) -- or a predicate (trial, k, as_of) -> bool (run 19: the rule first, the optimiser
+    after); the model supplies ``trial`` (the run id) and ``k`` (the decision's index).  Every
+    decision returns a TradePlan.  Reproducibility 'exact' (run 18: every decision solved cold)
+    and 'fast' (run 1: the second decision warm from the first) give the same plans to ~1e-8."""
+    methods = lambda r: [m.Path[0].Run[r].plan(t).method for t in (11, 23)]
+    assert methods(17) == ['lp', 'rule'] and methods(19) == ['rule', 'lp']
+    assert methods(1) == ['lp', 'lp'] and methods(0) == ['rule', 'rule']
+    R = m.Path[0].Run[19]
+    assert (R.trial_id(), R.decision_index(11), R.decision_index(23)) == (19, 0, 1)
+    assert R.decision(23)['plan'].diagnostics['k'] == 1
+    for t in (11, 23):
+        a, b = m.Path[0].Run[1].plan(t), m.Path[0].Run[18].plan(t)
+        assert np.array_equal(a.buy_rows, b.buy_rows)
+        assert np.allclose(a.buy_units, b.buy_units, rtol=1e-8, atol=1e-6)
+    s = m.Path[0].Run[1].strategy()
+    assert s.decisions(m.Universe.codes).loop.decider.mode == "warm"
+    assert m.Path[0].Run[18].strategy().decisions(m.Universe.codes).loop.decider.mode == "cold"
+    from almcore.portfoliolib import StrategySpec, strategy as pfs
+    for bad in (('use_optimiser', 'sometimes'), ('reproducibility', 'quick')):
+        with pytest.raises(ValueError):
+            pfs.make(StrategySpec("mandate", (bad,)), m.Strategy.defaults).decisions(m.Universe.codes)

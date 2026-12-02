@@ -25,6 +25,7 @@ JOINT = ('TARGET', 'UnitedStates.Settlement')
 # discount role stays the contract's own data)
 CSAS = CSATable((CSA('CPTY1', 'USD'), CSA('CPTY2', 'USD'), CSA('CPTY3', 'EUR')))
 SPREADS = (('AA.CORP', 0.0060), ('A.CORP', 0.0100), ('BBB.CORP', 0.0180))
+FIXED_ISSUERS = ('UST', 'BUND')  # coded first at every decision (limits name them as exempt)
 RATING_ROLE = {'GOV': 'USD.OIS', 'AA': 'AA.CORP.USD', 'A': 'A.CORP.USD', 'BBB': 'BBB.CORP.USD'}
 KEY_TENORS = (2, 5, 10, 20, 30)
 BOND_TENORS = (2, 3, 5, 7, 10, 15, 20, 25, 30)

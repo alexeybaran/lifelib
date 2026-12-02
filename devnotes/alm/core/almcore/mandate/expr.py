@@ -1,159 +1,130 @@
-"""almopt.expr -- algebra over labelled blocks of decision variables (PuLP-style, vectorised).
+"""almopt.expr -- linear expressions over labelled blocks of decision variables (vectorised).
 
-A user writes a mandate as linear algebra over named variable *blocks*; nothing is one Python
-object per variable.  The pieces:
+An expression is a vector of linear forms.  Its rows live in one or more *parts*; each part is
+a label space (``Index`` rows, a keyed space such as ``'ccy,key'``, or the one-row scalar
+space) with ``R`` row labels, a list of ``Term`` (coefficients of one variable block) and a
+constant per row.  Nothing is one Python object per variable or per row.
 
-* ``Index(name, n, attrs=..., key=..., cols=..., names=...)`` -- a labelled index set: rows
-  with attribute columns (``ccy``, ``issuer``, ``kr`` [n x k], ...).  Every row carries a label
-  in a *space*: by default the space is the index's own name and the label its position; with
-  ``key='ccy'`` the rows are labelled by their ``ccy`` codes in space ``'ccy'``.
-* ``m.var(name, index, lb, ub)`` -- a block of ``index.n`` variables (arrays underneath).
-* ``m.const(index_or_space, values)`` -- data in the same algebra (e.g. holdings).
-* Expressions: ``+ - *`` by numbers, arrays and attributes (``A.inv * x``), ``A.kr @ x``
-  (exposure: sum over rows of kr[row, :] x[row]), ``x.sum()``, ``x.sum(by='issuer')``,
-  ``x.sum(by={'ccy': 'from'})``, ``x.sel(keys)``, ``x.drop(keys)``, ``x.expand(index, key,
-  weight)``.  Adding expressions over the *same* space aligns rows by label (union); adding
-  expressions over *different* spaces stacks them (a held book plus a candidate pool), and
-  attribute operations then act on each part with its own attributes.
-* ``m.subject_to(name, lhs <= rhs, soft=penalty, band=tol)``; ``m.minimize(**named_terms)``;
-  ``m.tiebreak(var, weights)``; ``m.declare(var, lot=, min_ticket=, max_names=)``.
-* ``m.compile()`` -> ``LP`` (CSC arrays, every row and column named); ``m.solve()`` ->
-  ``Solution`` (values per block, binding rows and duals by name, soft-constraint use,
-  relaxation by named row when infeasible); ``m.check(values)`` evaluates any plan (e.g. a
-  rule's) against the same named rows.
+Label rules (never positional, never a silent zero for data):
 
-Labels are int64 codes; a space keyed by several attributes packs them in RADIX-sized fields.
-Negative codes mean "in no group" (dropped by grouped sums), e.g. issuer -1 of a swap.
+1. Rows are matched **by label**.  Two expressions with variables in the same space combine as
+   sparse vectors: a label missing on one side counts as zero (a sum of exposures by issuer).
+2. **Data must give a value for every row it meets**: data (a constant expression) combined
+   with an expression that has variables must cover all of its labels, else ``LabelError``
+   names the missing labels.  Two data operands must carry the same labels.
+3. A **plain array** (no labels) is accepted only by an expression whose rows are an Index in
+   its own order; a grouped sum's rows depend on the data, so it needs labelled data
+   (``m.const``, a dict, an attribute of the row index).
+4. Different **instrument spaces** (held units, candidates) stack: ``hold - sold + buy`` is one
+   position over both; attribute operations act on each part with its own attributes.  Keyed
+   spaces never stack (``issuer`` + ``sector`` is an error).
 """
 import numpy as np
 import scipy.sparse as sp
 
+from .errors import LabelError, ShapeError, NonLinearError, MandateError
+from .index import SCALAR, pack
+
 INF = np.inf
-RADIX = 1 << 20
-SCALAR = ''                    # the space of a single row (sums, the objective)
-
-
-# ============================================================================ index sets
-
-class Index:
-    """A labelled index set: ``n`` rows, attribute arrays, a label space and decoders."""
-    __slots__ = ('name', 'n', 'attrs', 'cols', 'names', 'key', 'space', 'codes', '_sorted',
-                 'label', '_groups')
-
-    def __init__(self, name, n=None, *, attrs=None, key=None, cols=None, names=None,
-                 label=None):
-        self.name = name
-        self.attrs = {} if attrs is None else dict(attrs)
-        if n is None:
-            n = len(next(iter(self.attrs.values())))
-        self.n = int(n)
-        self.cols = {} if cols is None else dict(cols)          # attr -> Index of its columns
-        self.names = {} if names is None else dict(names)       # attr -> decoder
-        self.label = label                                      # row label (name spaces)
-        if key is None:
-            self.key, self.space = None, name
-            self.codes = np.arange(self.n, dtype=np.int64)
-        else:
-            key = (key,) if isinstance(key, str) else tuple(key)
-            self.key, self.space = key, ','.join(key)
-            self.codes = pack([self.attrs[k] for k in key])
-            if len(np.unique(self.codes)) != self.n:
-                raise ValueError(f'index {name!r}: key {key} is not unique')
-        self._sorted = None
-        self._groups = {}
-
-    def __getitem__(self, attr):
-        return self.attrs[attr]
-
-    def __len__(self):
-        return self.n
-
-    def __repr__(self):
-        return f'Index({self.name!r}, n={self.n}, space={self.space!r}, attrs={sorted(self.attrs)})'
-
-    def positions(self, codes):
-        """Positions of the rows labelled ``codes`` (-1 where absent)."""
-        if self.key is None:
-            codes = np.asarray(codes, np.int64)
-            return np.where((codes >= 0) & (codes < self.n), codes, -1)
-        if self._sorted is None:
-            o = np.argsort(self.codes, kind='stable')
-            self._sorted = (o, self.codes[o])
-        o, sc = self._sorted
-        i = np.searchsorted(sc, codes)
-        i = np.minimum(i, len(sc) - 1)
-        ok = sc[i] == codes
-        return np.where(ok, o[i], -1)
-
-
-def pack(fields):
-    """Combine several non-negative integer label fields into one int64 code (negative in any
-    field -> -1)."""
-    fields = [np.asarray(f).astype(np.int64) for f in fields]
-    if len(fields) == 1:
-        return fields[0].copy()
-    out = np.zeros(len(fields[0]), np.int64)
-    neg = np.zeros(len(fields[0]), bool)
-    for f in fields:
-        if np.any(f >= RADIX):
-            raise ValueError('label field out of range')
-        out = out * RADIX + np.maximum(f, 0)
-        neg |= f < 0
-    out[neg] = -1
-    return out
-
-
-def unpack(code, nfields):
-    out = []
-    for _ in range(nfields):
-        out.append(code % RADIX)
-        code //= RADIX
-    return out[::-1]
 
 
 # ============================================================================ attributes
 
 class Attr:
-    """Placeholder for a per-row attribute, resolved on each part of an expression from that
-    part's own index: ``A.inv * x``, ``A.kr @ x``, ``abs(A.inv)``."""
-    __slots__ = ('name', 'fn')
+    """An attribute of the rows it is applied to, resolved per part from that part's own
+    index: ``A.inv * x``, ``A.kr @ x``, ``abs(A.inv)``, ``A.price - A.cost``,
+    ``(A.rating >= 3) & ~A.deriv`` (a row predicate for ``where``)."""
+    __slots__ = ('name', 'fn', 'desc')
     __array_ufunc__ = None
+    __hash__ = None
 
-    def __init__(self, name, fn=None):
+    def __init__(self, name, fn=None, desc=None):
         self.name, self.fn = name, fn
+        self.desc = desc or f'A.{name}'
 
     def resolve(self, part, m):
-        arr = part_attr(part, self.name, m)
-        return arr if self.fn is None else self.fn(arr)
+        if self.fn is None:
+            return part_attr(part, self.name, m)
+        return self.fn(part, m)
 
-    def _map(self, f):
-        g = self.fn
-        return Attr(self.name, f if g is None else (lambda a: f(g(a))))
+    def _un(self, f, desc):
+        return Attr(self.name, lambda p, m, s=self: f(s.resolve(p, m)), desc)
 
-    def __abs__(self):
-        return self._map(np.abs)
+    def _bin(self, other, f, sym, reverse=False):
+        if isinstance(other, Attr):
+            g = (lambda p, m, s=self, o=other: f(o.resolve(p, m), s.resolve(p, m))) if reverse \
+                else (lambda p, m, s=self, o=other: f(s.resolve(p, m), o.resolve(p, m)))
+            od = other.desc
+        elif isinstance(other, (int, float, np.integer, np.floating, str, bool)):
+            if isinstance(other, str):
+                return self._cmp_name(other, f, sym)
+            g = (lambda p, m, s=self: f(other, s.resolve(p, m))) if reverse \
+                else (lambda p, m, s=self: f(s.resolve(p, m), other))
+            od = repr(other)
+        else:
+            return NotImplemented
+        desc = f'({od} {sym} {self.desc})' if reverse else f'({self.desc} {sym} {od})'
+        return Attr(self.name, g, desc)
 
-    def __neg__(self):
-        return self._map(np.negative)
+    def _cmp_name(self, label, f, sym):
+        def g(p, m, s=self):
+            code = encode_field(p, s.name, label, m)
+            return f(s.resolve(p, m), code)
+        return Attr(self.name, g, f'({self.desc} {sym} {label!r})')
+
+    __abs__ = lambda s: s._un(np.abs, f'abs({s.desc})')
+    __neg__ = lambda s: s._un(np.negative, f'-{s.desc}')
+    __invert__ = lambda s: s._un(np.logical_not, f'~{s.desc}')
+    __add__ = lambda s, o: s._bin(o, np.add, '+')
+    __radd__ = lambda s, o: s._bin(o, np.add, '+', True)
+    __sub__ = lambda s, o: s._bin(o, np.subtract, '-')
+    __rsub__ = lambda s, o: s._bin(o, np.subtract, '-', True)
+    __truediv__ = lambda s, o: s._bin(o, np.divide, '/')
+    __rtruediv__ = lambda s, o: s._bin(o, np.divide, '/', True)
+    __and__ = lambda s, o: s._bin(o, np.logical_and, '&')
+    __or__ = lambda s, o: s._bin(o, np.logical_or, '|')
+    __lt__ = lambda s, o: s._bin(o, np.less, '<')
+    __le__ = lambda s, o: s._bin(o, np.less_equal, '<=')
+    __gt__ = lambda s, o: s._bin(o, np.greater, '>')
+    __ge__ = lambda s, o: s._bin(o, np.greater_equal, '>=')
+    __eq__ = lambda s, o: s._bin(o, np.equal, '==')
+    __ne__ = lambda s, o: s._bin(o, np.not_equal, '!=')
+
+    def isin(self, labels):
+        """Row predicate: the attribute's code is one of ``labels`` (codes or names)."""
+        def g(p, m, s=self):
+            codes = [encode_field(p, s.name, x, m) if isinstance(x, str) else int(x)
+                     for x in labels]
+            return np.isin(s.resolve(p, m), codes)
+        return Attr(self.name, g, f'{self.desc}.isin({list(labels)!r})')
 
     def __mul__(self, k):
-        if isinstance(k, (int, float, np.floating, np.integer)):
-            return self._map(lambda a: a * k)
-        return NotImplemented
+        if isinstance(k, Expr):
+            return k.__rmul__(self)
+        return self._bin(k, np.multiply, '*')
 
-    __rmul__ = __mul__
+    def __rmul__(self, k):
+        return self._bin(k, np.multiply, '*', True)
 
     def __matmul__(self, other):
         if isinstance(other, Expr):
             return other._dot(self)
         return NotImplemented
 
+    def __bool__(self):
+        raise TypeError(f'{self.desc} is a per-row attribute, not a truth value; use it in '
+                        f'expr.where(...) or as a coefficient')
+
     def __repr__(self):
-        return f'A.{self.name}'
+        return self.desc
 
 
 class _AttrNS:
+    """``A.<name>``: the attribute ``name`` of whatever rows it multiplies."""
+
     def __getattr__(self, name):
+        if name.startswith('__'):
+            raise AttributeError(name)
         return Attr(name)
 
     def __getitem__(self, name):
@@ -163,32 +134,63 @@ class _AttrNS:
 A = _AttrNS()
 
 
-def part_attr(part, name, m):
-    ix, pos = part.ix, part.pos
+def part_index(part, m):
+    """The Index that resolves attributes of a part's rows (and the rows' positions in it)."""
+    if part.ix is not None:
+        return part.ix, part.pos
+    ix = m.spaces.get(part.space) if m is not None else None
     if ix is None:
-        ix = m.spaces.get(part.space) if m is not None else None
-        if ix is None or name not in ix.attrs:
-            raise KeyError(f'rows of space {part.space!r} have no attribute {name!r}')
-        pos = ix.positions(part.codes)
-        if np.any(pos < 0):
-            raise KeyError(f'some rows of space {part.space!r} are not in index {ix.name!r}')
-        part.ix, part.pos = ix, pos
+        raise LabelError(f'rows of space {part.space!r} have no index to take attributes from '
+                         f'(register an Index keyed by it: m.register(index))')
+    pos = ix.positions(part.codes)
+    if np.any(pos < 0):
+        bad = part.codes[pos < 0][:5]
+        raise LabelError(f'labels {[decode(m, part.space, c) for c in bad]} of space '
+                         f'{part.space!r} are not rows of index {ix.name!r}')
+    part.ix, part.pos = ix, pos
+    return ix, pos
+
+
+def part_attr(part, name, m):
+    ix, pos = part_index(part, m)
     if name not in ix.attrs:
-        raise KeyError(f'index {ix.name!r} has no attribute {name!r}')
-    arr = np.asarray(ix.attrs[name])
+        raise LabelError(f'A.{name}: index {ix.name!r} has no attribute {name!r} (it has '
+                         f'{sorted(ix.attrs)}); every part of the expression needs it')
+    arr = ix.attrs[name]
     return arr if pos is None else arr[pos]
+
+
+def encode_field(part, field, label, m):
+    """Code of a text label of attribute ``field`` (from the index's or model's names)."""
+    dec = None
+    if part.ix is not None:
+        dec = part.ix.names.get(field)
+    if dec is None and m is not None:
+        dec = m.names.get(field)
+    if dec is None or callable(dec):
+        raise LabelError(f'attribute {field!r} has no names to look up {label!r}; use its code')
+    try:
+        return list(dec).index(label)
+    except ValueError:
+        raise LabelError(f'{label!r} is not a name of {field!r}; names are {list(dec)}') from None
+
+
+def decode(m, space, code):
+    return m.decode(space, code) if m is not None else str(int(code))
 
 
 # ============================================================================ blocks and terms
 
 class Block:
     """A block of decision variables over an Index (its columns in the LP)."""
-    __slots__ = ('name', 'ix', 'n', 'lb', 'ub', 'start', 'integer', 'expr')
+    __slots__ = ('name', 'ix', 'n', 'lb', 'ub', 'start', 'integer', 'expr', 'push', 'origin')
 
-    def __init__(self, name, ix, lb, ub, integer=False):
+    def __init__(self, name, ix, lb, ub, integer=False, push=None, origin=None):
         self.name, self.ix, self.n = name, ix, ix.n
         self.lb, self.ub, self.integer = lb, ub, integer
         self.start = None
+        self.push = push              # epigraph columns: 'down' (max, abs, pwl) | 'up' (min)
+        self.origin = origin          # what created an auxiliary block (for messages)
 
     def __repr__(self):
         return f'Block({self.name!r}, n={self.n})'
@@ -204,24 +206,21 @@ class Term:
     def __init__(self, blk, kind, a, b=None, c=None):
         self.blk, self.kind, self.a, self.b, self.c = blk, kind, a, b, c
 
-    # ---------------------------------------------------------------- linear maps
+    def cols(self, R):
+        return np.arange(R, dtype=np.int64) if self.a is None else self.a
+
     def scale(self, w):
-        """Multiply row r by w[r] (w array of the part's length) or by a number."""
-        if np.isscalar(w):
-            if self.kind == 'map':
-                return Term(self.blk, 'map', self.a, self.b * w)
-            if self.kind == 'coo':
-                return Term(self.blk, 'coo', self.a, self.b, self.c * w)
-            return Term(self.blk, 'dense', self.a * w)
+        """Row r times w[r] (an array of the part's rows) or times a number."""
+        scalar = np.ndim(w) == 0
         if self.kind == 'map':
             return Term(self.blk, 'map', self.a, self.b * w)
         if self.kind == 'coo':
-            return Term(self.blk, 'coo', self.a, self.b, self.c * w[self.a])
-        return Term(self.blk, 'dense', self.a * w[:, None])
+            return Term(self.blk, 'coo', self.a, self.b, self.c * (w if scalar else w[self.a]))
+        return Term(self.blk, 'dense', self.a * (w if scalar else w[:, None]))
 
     def triplets(self, R):
         if self.kind == 'map':
-            col = np.arange(R, dtype=np.int64) if self.a is None else self.a
+            col = self.cols(R)
             ok = self.b != 0.0
             if self.a is not None:
                 ok &= col >= 0
@@ -240,20 +239,23 @@ class Term:
             D = np.zeros((G, n))
             np.add.at(D, rm[ok], self.a[ok])
             return Term(self.blk, 'dense', D)
-        if self.kind == 'map':
-            col = np.arange(R, dtype=np.int64) if self.a is None else self.a
-            ok = (rm >= 0) & (self.b != 0.0)
-            if self.a is not None:
-                ok &= col >= 0
-            r, c, v = rm[ok], col[ok], self.b[ok]
-        else:
-            r = rm[self.a]
-            ok = r >= 0
-            r, c, v = r[ok], self.b[ok], self.c[ok]
+        r, c, v = self.triplets(R)
+        r = rm[r]
+        ok = r >= 0
+        r, c, v = r[ok], c[ok], v[ok]
         if G * n <= 2 * len(v) + 64:                 # small: aggregate densely now
-            D = np.bincount(r * n + c, v, minlength=G * n).reshape(G, n)
-            return Term(self.blk, 'dense', D)
+            return Term(self.blk, 'dense',
+                        np.bincount(r * n + c, v, minlength=G * n).reshape(G, n))
         return Term(self.blk, 'coo', r, c, v)
+
+    def total(self, R):
+        n = self.blk.n
+        if self.kind == 'dense':
+            return Term(self.blk, 'dense', self.a.sum(0)[None, :])
+        if self.kind == 'map' and self.a is None:
+            return Term(self.blk, 'dense', self.b[None, :].copy())
+        _, c, v = self.triplets(R)
+        return Term(self.blk, 'dense', np.bincount(c, v, minlength=n)[None, :])
 
     def dot(self, X, R):
         """Rows -> k rows: new[j] = sum_r X[r, j] row[r]."""
@@ -262,31 +264,26 @@ class Term:
         if self.kind == 'dense':
             return Term(self.blk, 'dense', X.T @ self.a)
         if self.kind == 'map' and self.a is None:
-            return Term(self.blk, 'dense', (X * self.b[:, None]).T)      # a view: no copy
-        if self.kind == 'map':
-            ok = self.a >= 0
-            r, c, v = np.nonzero(ok)[0], self.a[ok], self.b[ok]
-        else:
-            r, c, v = self.a, self.b, self.c
-        # one bincount over (key, column): O(R k), no sparse matrix construction
-        idx = (np.arange(k, dtype=np.int64)[None, :] * n + c[:, None]).ravel()
-        D = np.bincount(idx, (X[r] * v[:, None]).ravel(), minlength=k * n).reshape(k, n)
-        return Term(self.blk, 'dense', D)
+            return Term(self.blk, 'dense', (X * self.b[:, None]).T)
+        r, c, v = self.triplets(R)
+        W = sp.csr_matrix((v, (r, c)), shape=(R, n))        # duplicates summed
+        D = np.asarray((W.T @ X).T)                          # [k x n], C speed
+        return Term(self.blk, 'dense', np.ascontiguousarray(D))
 
     def take(self, s, T, w=None):
         """New rows t = old rows s[t] (s < 0: empty), optionally scaled by w[t]."""
         ok = s >= 0
+        s0 = np.maximum(s, 0)
         if self.kind == 'map':
-            col = (np.where(ok, s, -1) if self.a is None else
-                   np.where(ok, self.a[np.maximum(s, 0)], -1))
-            coef = np.where(ok, self.b[np.maximum(s, 0)], 0.0)
-            if w is not None:
-                coef = coef * w
-            return Term(self.blk, 'map', col.astype(np.int64), coef)
+            col = np.where(ok, s if self.a is None else self.a[s0], -1).astype(np.int64)
+            coef = np.where(ok, self.b[s0], 0.0)
+            return Term(self.blk, 'map', col, coef if w is None else coef * w)
         if self.kind == 'dense':
-            D = np.where(ok[:, None], self.a[np.maximum(s, 0)], 0.0)
+            D = np.where(ok[:, None], self.a[s0], 0.0)
             return Term(self.blk, 'dense', D if w is None else D * w[:, None])
-        # coo: replicate each source row's triplets for every target row that takes it
+        return self._take_coo(s, ok, w)
+
+    def _take_coo(self, s, ok, w):
         R = int(self.a.max()) + 1 if len(self.a) else 0
         order = np.argsort(self.a, kind='stable')
         cnt = np.bincount(self.a, minlength=R)
@@ -306,158 +303,300 @@ class Term:
             D[rmap] = self.a
             return Term(self.blk, 'dense', D)
         if self.kind == 'map':
-            col = np.arange(R, dtype=np.int64) if self.a is None else self.a
+            col = self.cols(R)
             ok = col >= 0
             return Term(self.blk, 'coo', rmap[ok], col[ok], self.b[ok])
         return Term(self.blk, 'coo', rmap[self.a], self.b, self.c)
 
+    def rows(self, idx, R):
+        """Keep rows ``idx`` (in that order)."""
+        if self.kind == 'dense':
+            return Term(self.blk, 'dense', self.a[idx])
+        if self.kind == 'map':
+            return Term(self.blk, 'map', self.cols(R)[idx].astype(np.int64), self.b[idx])
+        rm = np.full(R, -1, np.int64)
+        rm[idx] = np.arange(len(idx))
+        r = rm[self.a]
+        ok = r >= 0
+        return Term(self.blk, 'coo', r[ok], self.b[ok], self.c[ok])
+
+    def values(self, x, R):
+        """Row values at column values ``x`` of the block."""
+        if self.kind == 'map':
+            if self.a is None:
+                return self.b * x
+            ok = self.a >= 0
+            v = np.zeros(R)
+            v[ok] = self.b[ok] * x[self.a[ok]]
+            return v
+        if self.kind == 'coo':
+            return np.bincount(self.a, self.c * x[self.b], minlength=R)
+        return self.a @ x
+
+
+# ============================================================================ parts
+
+ROWS, KEYED, ONE, ANON = 'rows', 'keyed', 'scalar', 'anon'
+
 
 class Part:
     """The rows of an expression in one label space."""
-    __slots__ = ('space', 'codes', 'ix', 'pos', 'terms', 'const')
+    __slots__ = ('space', 'kind', 'codes', 'ix', 'pos', 'terms', 'const', 'default')
 
-    def __init__(self, space, codes, ix, pos, terms, const):
-        self.space, self.codes, self.ix, self.pos = space, codes, ix, pos
+    def __init__(self, space, kind, codes, ix, pos, terms, const, default=None):
+        self.space, self.kind, self.codes = space, kind, codes
+        self.ix, self.pos = ix, pos
         self.terms, self.const = terms, const
+        self.default = default          # data only: the value of any label not listed
 
     @property
     def R(self):
         return len(self.codes)
 
+    @property
+    def ordered(self):
+        """Rows are exactly an Index's rows in its own order (plain arrays are accepted)."""
+        return self.ix is not None and self.pos is None
+
+    def like(self, terms, const):
+        return Part(self.space, self.kind, self.codes, self.ix, self.pos, terms, const)
+
     def scale(self, w):
-        return Part(self.space, self.codes, self.ix, self.pos,
-                    [t.scale(w) for t in self.terms], self.const * w)
+        out = self.like([t.scale(w) for t in self.terms], self.const * w)
+        if self.default is not None and np.ndim(w) == 0:
+            out.default = self.default * w
+        return out
+
+    def with_labels(self, codes):
+        """Data with a default, extended to cover ``codes`` (the default fills them)."""
+        u = np.union1d(self.codes, codes)
+        v = np.full(len(u), self.default)
+        v[np.searchsorted(u, self.codes)] = self.const
+        return Part(self.space, self.kind, u, None, None, [], v, self.default)
 
     def total(self):
-        """All rows summed into one (fast path of a grouped sum to the scalar space)."""
-        terms = []
-        for t in self.terms:
-            n = t.blk.n
-            if t.kind == 'map':
-                if t.a is None:
-                    D = t.b[None, :]
-                else:
-                    ok = t.a >= 0
-                    D = np.bincount(t.a[ok], t.b[ok], minlength=n)[None, :]
-            elif t.kind == 'coo':
-                D = np.bincount(t.b, t.c, minlength=n)[None, :]
-            else:
-                D = t.a.sum(0)[None, :]
-            terms.append(Term(t.blk, 'dense', D))
-        return Part(SCALAR, np.zeros(1, np.int64), None, None, terms,
-                    np.array([self.const.sum()]))
+        return Part(SCALAR, ONE, np.zeros(1, np.int64), None, None,
+                    [t.total(self.R) for t in self.terms], np.array([self.const.sum()]))
 
-    def regroup(self, codes, space, m, cache=None):
-        R = self.R
-        ok = codes >= 0
-        cv = codes[ok]
-        hit = cache.get(space) if cache is not None else None
-        if hit is not None:
-            u, rm = hit
-        elif space == SCALAR:
-            u = np.zeros(1, np.int64)
-            rm = np.where(ok, 0, -1)
-        elif len(cv) and cv.max() < 8 * R + 4096:
-            pres = np.bincount(cv, minlength=int(cv.max()) + 1) > 0
-            u = np.nonzero(pres)[0].astype(np.int64)
-            rank = np.cumsum(pres) - 1
-            rm = np.full(R, -1, np.int64)
-            rm[ok] = rank[cv]
-        else:
-            u, inv = np.unique(cv, return_inverse=True)
-            rm = np.full(R, -1, np.int64)
-            rm[ok] = inv
-        if cache is not None and hit is None:
-            cache[space] = (u, rm)
+    def rows(self, idx):
+        pos = None
+        if self.ix is not None:
+            pos = idx if self.pos is None else self.pos[idx]
+        return Part(self.space, self.kind, self.codes[idx], self.ix, pos,
+                    [t.rows(idx, self.R) for t in self.terms], self.const[idx])
+
+    def regroup(self, codes, space, kind, cache=None):
+        rm, u = group_map(codes, self.R, cache, space)
         ok = rm >= 0
         G = len(u)
-        terms = [t.regroup(rm, G, R) for t in self.terms]
-        const = np.bincount(rm[ok], self.const[ok], minlength=G)
-        return Part(space, u, None, None, terms, const)
+        terms = [t.regroup(rm, G, self.R) for t in self.terms]
+        return Part(space, kind, u, None, None, terms,
+                    np.bincount(rm[ok], self.const[ok], minlength=G))
+
+    def broadcast_to(self, target):
+        """A one-row part repeated over the rows of ``target``."""
+        s = np.zeros(target.R, np.int64)
+        return target.like([t.take(s, target.R) for t in self.terms],
+                           np.full(target.R, self.const[0]))
+
+    def values(self, x):
+        v = self.const.astype(float).copy()
+        for t in self.terms:
+            v += t.values(x[t.blk.start:t.blk.start + t.blk.n], self.R)
+        return v
 
 
-def _align(p, q):
-    """Two parts of the same space -> one part (row labels: union)."""
-    if p.codes is q.codes or (p.R == q.R and np.array_equal(p.codes, q.codes)):
-        same_ix = p.ix is q.ix and ((p.pos is None and q.pos is None) or
-                                    (p.pos is not None and q.pos is not None and
-                                     np.array_equal(p.pos, q.pos)))
-        return Part(p.space, p.codes, p.ix if same_ix else None, p.pos if same_ix else None,
-                    p.terms + q.terms, p.const + q.const)
-    if p.space == SCALAR:
-        raise AssertionError
+def group_map(codes, R, cache, space):
+    """Row -> group position (-1: in no group) and the sorted group codes."""
+    hit = cache.get(space) if cache is not None else None
+    if hit is not None:
+        return hit
+    ok = codes >= 0
+    cv = codes[ok]
+    rm = np.full(R, -1, np.int64)
+    if space == SCALAR:
+        u = np.zeros(1, np.int64)
+        rm[ok] = 0
+    elif len(cv) and cv.max() < 8 * R + 4096:
+        pres = np.bincount(cv, minlength=int(cv.max()) + 1) > 0
+        u = np.nonzero(pres)[0].astype(np.int64)
+        rm[ok] = (np.cumsum(pres) - 1)[cv]
+    else:
+        u, inv = np.unique(cv, return_inverse=True)
+        rm[ok] = inv
+    if cache is not None:
+        cache[space] = (rm, u)
+    return rm, u
+
+
+def _labels(m, p, codes, k=6):
+    s = [decode(m, p.space, c) for c in codes[:k]]
+    return s + ['...'] if len(codes) > k else s
+
+
+def _same_rows(p, q):
+    return p.codes is q.codes or (p.R == q.R and np.array_equal(p.codes, q.codes))
+
+
+def _concat(p, q):
+    """Two parts with the same labels in the same order."""
+    same_ix = p.ix is q.ix and ((p.pos is None and q.pos is None) or
+                                (p.pos is not None and q.pos is not None and
+                                 np.array_equal(p.pos, q.pos)))
+    return Part(p.space, p.kind, p.codes, p.ix if same_ix else None,
+                p.pos if same_ix else None, p.terms + q.terms, p.const + q.const)
+
+
+def _check_cover(p, q, m):
+    """Rule 2: data must cover the labels of the expression with variables it meets."""
+    if not p.terms and not q.terms:
+        raise LabelError(f'data with different labels in space {p.space!r}: '
+                         f'{_labels(m, p, np.setdiff1d(p.codes, q.codes))} only on the left, '
+                         f'{_labels(m, q, np.setdiff1d(q.codes, p.codes))} only on the right; '
+                         f'a missing value is not a zero -- select the labels you mean')
+    for d, v in ((p, q), (q, p)):
+        miss = np.setdiff1d(v.codes, d.codes) if not d.terms and v.terms else ()
+        if len(miss):
+            raise LabelError(f'data in space {p.space!r} has no value for '
+                             f'{_labels(m, v, miss)}, which the expression has; give a value '
+                             f'for every label or select the rows (.sel / .where) first')
+
+
+def _union(p, q):
     u = np.union1d(p.codes, q.codes)
     out_terms, const = [], np.zeros(len(u))
     for z in (p, q):
         rmap = np.searchsorted(u, z.codes)
         out_terms += [t.reindex(rmap, len(u), z.R) for t in z.terms]
         const[rmap] += z.const
-    return Part(p.space, u, None, None, out_terms, const)
+    return Part(p.space, p.kind, u, None, None, out_terms, const)
 
 
-def _broadcast(scalar, target):
-    """A one-row (scalar) part repeated over the rows of ``target``."""
-    s = np.zeros(target.R, np.int64)
-    return Part(target.space, target.codes, target.ix, target.pos,
-                [t.take(s, target.R) for t in scalar.terms],
-                np.full(target.R, scalar.const[0]))
+def combine(p, q, m):
+    """Two parts of the same space -> one (rules 1 and 2 of the module docstring)."""
+    if _same_rows(p, q):
+        return _concat(p, q)
+    if not p.terms and p.default is not None:
+        p = p.with_labels(q.codes)
+    if not q.terms and q.default is not None:
+        q = q.with_labels(p.codes)
+    if _same_rows(p, q):
+        return _concat(p, q)
+    _check_cover(p, q, m)
+    return _union(p, q)
 
 
 # ============================================================================ expressions
 
 def _num(x):
-    return isinstance(x, (int, float, np.integer, np.floating))
+    return isinstance(x, (int, float, np.integer, np.floating)) and not isinstance(x, bool)
 
 
 class Expr:
-    """A vector of linear expressions, possibly over several label spaces (parts)."""
-    __slots__ = ('m', 'parts')
+    """A vector of linear expressions, possibly over several instrument spaces (parts)."""
+    __slots__ = ('m', 'parts', 'var', '_memo')
     __array_ufunc__ = None                      # let ndarray @ Expr reach __rmatmul__
+    __hash__ = object.__hash__                  # by identity (a block as a dict key)
 
-    def __init__(self, m, parts):
-        self.m, self.parts = m, parts             # dict space -> Part
+    def __init__(self, m, parts, var=None):
+        self.m, self.parts, self.var = m, parts, var    # parts: dict space -> Part
+        self._memo = None                       # results of attribute products and sums
+
+    def _cached(self, key, fn):
+        """Expressions are immutable and an index's attributes do not change while a model
+        is built, so ``A.inv * post`` written in four rules is computed once."""
+        if self._memo is None:
+            self._memo = {}
+        hit = self._memo.get(key)
+        if hit is None:
+            hit = self._memo[key] = fn()
+        return hit
 
     # ---------------------------------------------------------------- introspection
     def __repr__(self):
-        s = ', '.join(f'{k or "scalar"}[{p.R}]: {len(p.terms)} terms' for k, p in self.parts.items())
+        s = ', '.join(f'{k or "scalar"}[{p.R}]{"" if p.terms else " data"}'
+                      for k, p in self.parts.items())
         return f'Expr({s})'
 
-    def _one(self, what='operation'):
+    def one(self, what='this operation'):
+        """The single part (error if the expression stacks several row sets)."""
         if len(self.parts) != 1:
-            raise ValueError(f'{what} needs an expression over one row set; this one stacks '
-                             f'{sorted(self.parts)} -- sum or group first')
+            raise ShapeError(f'{what} needs an expression over one row set; this one stacks '
+                             f'{sorted(self.parts)} -- sum or group it first '
+                             f'(.sum(), .sum(by=...), A.x @ ...)')
         return next(iter(self.parts.values()))
+
+    _one = one                                  # X-OPT2 name
 
     @property
     def is_const(self):
         return all(not p.terms for p in self.parts.values())
 
-    # ---------------------------------------------------------------- addition
+    @property
+    def labels(self):
+        """Row labels as text (single-part expressions)."""
+        p = self.one('labels')
+        return [decode(self.m, p.space, c) for c in p.codes]
+
+    def __len__(self):
+        return sum(p.R for p in self.parts.values())
+
+    def __bool__(self):
+        raise TypeError('an expression is not a truth value (did you write a <= x <= b? use '
+                        'x.between(a, b))')
+
+    # ---------------------------------------------------------------- coercion
+    def _scalar(self, v):
+        return Expr(self.m, {SCALAR: Part(SCALAR, ONE, np.zeros(1, np.int64), None, None, [],
+                                          np.array([float(v)]))})
+
+    def _array(self, arr, what):
+        p = self.one(what)
+        if not p.ordered:
+            raise LabelError(f'{what}: a plain array cannot be matched to the rows of space '
+                             f'{p.space!r} (their set and order depend on the data); use '
+                             f'labelled data: m.const(space, {{label: value}}) or an attribute')
+        if arr.shape[0] != p.R:
+            raise ShapeError(f'{what}: array of shape {arr.shape} for {p.R} rows of '
+                             f'index {p.ix.name!r}')
+        return p
+
     def _coerce(self, other):
         if isinstance(other, Expr):
             return other
         if _num(other):
-            return Expr(self.m, {SCALAR: Part(SCALAR, np.zeros(1, np.int64), None, None, [],
-                                              np.array([float(other)]))})
+            return self._scalar(other)
+        if isinstance(other, Attr):
+            raise TypeError(f'{other!r} on its own is not an expression: multiply an expression '
+                            f'by it, or use m.const(index, {other!r}) for the data')
         arr = np.asarray(other, float)
-        p = self._one('adding an array')
-        if arr.shape != (p.R,):
-            raise ValueError(f'array of shape {arr.shape} added to {p.R} rows')
-        return Expr(self.m, {p.space: Part(p.space, p.codes, p.ix, p.pos, [], arr)})
+        if arr.ndim == 0:
+            return self._scalar(float(arr))
+        p = self._array(arr, 'adding an array')
+        return Expr(self.m, {p.space: p.like([], arr.astype(float))})
 
+    # ---------------------------------------------------------------- addition
     def __add__(self, other):
         other = self._coerce(other)
+        if other.m is not self.m and other.m is not None and self.m is not None:
+            raise MandateError(f'adding expressions of two models ({self.m.name!r}, '
+                               f'{other.m.name!r})')
         a, b = self.parts, other.parts
-        # a lone scalar on one side is broadcast over the rows of a single-space other side
-        if set(a) == {SCALAR} and len(b) == 1 and SCALAR not in b:
-            q = next(iter(b.values()))
-            return Expr(self.m, {q.space: _align(_broadcast(a[SCALAR], q), q)})
-        if set(b) == {SCALAR} and len(a) == 1 and SCALAR not in a:
-            p = next(iter(a.values()))
-            return Expr(self.m, {p.space: _align(p, _broadcast(b[SCALAR], p))})
+        if set(a) == {SCALAR} and SCALAR not in b:          # a number or a total: broadcast
+            return Expr(self.m, {k: combine(a[SCALAR].broadcast_to(q), q, self.m)
+                                 for k, q in b.items()})
+        if set(b) == {SCALAR} and SCALAR not in a:
+            return Expr(self.m, {k: combine(p, b[SCALAR].broadcast_to(p), self.m)
+                                 for k, p in a.items()})
         out = dict(a)
         for k, q in b.items():
-            out[k] = _align(out[k], q) if k in out else q
+            out[k] = combine(out[k], q, self.m) if k in out else q
+        if len(out) > 1:
+            bad = [k for k, p in out.items() if p.kind != ROWS]
+            if bad:
+                raise LabelError(f'cannot add expressions over different label spaces '
+                                 f'{sorted(out)}: only instrument rows stack (held + '
+                                 f'candidates); keyed spaces such as {bad} must match')
         return Expr(self.m, out)
 
     __radd__ = __add__
@@ -476,53 +615,78 @@ class Expr:
         if _num(w):
             return Expr(self.m, {k: p.scale(float(w)) for k, p in self.parts.items()})
         if isinstance(w, Attr):
-            out = {}
-            for k, p in self.parts.items():
-                arr = np.asarray(w.resolve(p, self.m), float)
-                if arr.ndim != 1:
-                    raise ValueError(f'{w!r} is not a vector attribute; use {w!r} @ expr')
-                out[k] = p.scale(arr)
-            return Expr(self.m, out)
+            return self._cached(('*', w.desc), lambda: Expr(
+                self.m, {k: p.scale(self._attr_vec(w, p)) for k, p in self.parts.items()}))
         if isinstance(w, Expr):
-            if w.is_const:
-                w = w._one().const if len(w._one().const) > 1 else float(w._one().const[0])
-                return self * w
-            if self.is_const:
-                return w * self
-            raise TypeError('product of two expressions with variables is not linear')
+            return self._mul_expr(w)
         arr = np.asarray(w, float)
-        p = self._one('elementwise scaling by an array')
-        if arr.shape != (p.R,):
-            raise ValueError(f'array of shape {arr.shape} scales {p.R} rows')
+        if arr.ndim == 0:
+            return self * float(arr)
+        p = self._array(arr, 'scaling by an array')
         return Expr(self.m, {p.space: p.scale(arr)})
+
+    def _attr_vec(self, w, p):
+        arr = np.asarray(w.resolve(p, self.m), float)
+        if arr.ndim != 1:
+            raise ShapeError(f'{w!r} is a matrix attribute ({arr.shape}); use {w!r} @ expr')
+        return arr
+
+    def _mul_expr(self, w):
+        if not w.is_const and not self.is_const:
+            raise NonLinearError(f'product of two expressions with variables is not linear: '
+                                 f'{self!r} * {w!r}')
+        if not w.is_const:
+            return w._mul_expr(self)
+        q = w.one('a data factor')
+        if q.space == SCALAR:
+            return self * float(q.const[0])
+        out = {}
+        for k, p in self.parts.items():
+            if k != q.space:
+                raise LabelError(f'scaling rows of space {k!r} by data over {q.space!r}')
+            qq = q.with_labels(p.codes) if q.default is not None else q
+            pos = np.minimum(np.searchsorted(qq.codes, p.codes), qq.R - 1)
+            q = qq
+            miss = q.codes[pos] != p.codes
+            if np.any(miss):
+                raise LabelError(f'data factor has no value for {_labels(self.m, p, p.codes[miss])}')
+            out[k] = p.scale(q.const[pos])
+        return Expr(self.m, out)
 
     __rmul__ = __mul__
 
     def __truediv__(self, k):
-        return self * (1.0 / k)
+        if isinstance(k, Attr):
+            return self * (1.0 / k)
+        return self * (1.0 / np.asarray(k, float))
 
     # ---------------------------------------------------------------- products
     def _dot(self, X):
         """X @ self with X an Attr ([rows x k] per part) or an array [k x rows]."""
+        if isinstance(X, Attr):
+            return self._cached(('@', X.desc), lambda: self._dot1(X))
+        return self._dot1(X)
+
+    def _dot1(self, X):
         out = None
         for p in self.parts.values():
             if isinstance(X, Attr):
                 M = np.asarray(X.resolve(p, self.m), float)
-                cix = (p.ix.cols.get(X.name) if p.ix is not None else None)
-                if cix is None and self.m is not None and self.m.spaces.get(p.space) is not None:
-                    cix = self.m.spaces[p.space].cols.get(X.name)
                 M = M.reshape(M.shape[0], -1)
+                cix = p.ix.cols.get(X.name) if p.ix is not None else None
+                name = X.name
             else:
-                M = np.asarray(X, float).T
-                cix = None
+                self._array(np.asarray(X).T, 'matrix @ expression')
+                M, cix, name = np.asarray(X, float).T, None, 'M'
             k = M.shape[1]
-            if cix is not None and cix.n != k:
-                raise ValueError(f'column index {cix.name!r} has {cix.n} rows, attribute {k} cols')
             if cix is None:
-                space, codes, ix = f'#{getattr(X, "name", "M")}', np.arange(k, dtype=np.int64), None
+                space, codes, kind = f'#{name}', np.arange(k, dtype=np.int64), ANON
             else:
-                space, codes, ix = cix.space, cix.codes, cix
-            q = Part(space, codes, ix, None, [t.dot(M, p.R) for t in p.terms], M.T @ p.const)
+                space, codes, kind = cix.space, cix.codes, (KEYED if cix.keyed else ROWS)
+                if self.m is not None:
+                    self.m.register(cix)
+            q = Part(space, kind, codes, cix, None, [t.dot(M, p.R) for t in p.terms],
+                     M.T @ p.const)
             e = Expr(self.m, {space: q})
             out = e if out is None else out + e
         return out
@@ -531,102 +695,132 @@ class Expr:
         return self._dot(X)
 
     def sum(self, by=None):
-        """Sum of all rows (one row), or grouped by label: ``by='issuer'``, ``by=('ccy',
-        'rating')``, ``by={'ccy': 'from'}`` (group on attribute 'from', label space 'ccy'), or
-        an int array of codes (single-part expressions; space '#by')."""
+        """Total of all rows (one row), or grouped by label: ``by='issuer'``,
+        ``by=('ccy', 'rating')``, ``by={'ccy': 'from'}`` (group on attribute 'from' into the
+        label space 'ccy').  Rows whose code is negative are in no group."""
+        key = ('sum', by if not isinstance(by, dict) else tuple(sorted(by.items())))
+        return self._cached(key, lambda: self._sum(by))
+
+    def _sum(self, by):
         out = None
         for p in self.parts.values():
-            if by is None:
-                q = p.total()
-            else:
-                if isinstance(by, (str, tuple, dict)):
-                    spec = {by: by} if isinstance(by, str) else (
-                        dict(by) if isinstance(by, dict) else {b: b for b in by})
-                    space = ','.join(spec)
-                    cache = None
-                    if p.ix is not None and p.pos is None:   # rows = the index: reuse groups
-                        cache = p.ix._groups.setdefault(tuple(spec.values()), {})
-                        hit = cache.get(space)
-                    else:
-                        hit = None
-                    codes = None if hit is not None else \
-                        pack([part_attr(p, a, self.m) for a in spec.values()])
-                    if self.m is not None:
-                        for sname, a in spec.items():
-                            ix = p.ix
-                            if ix is not None and a in ix.names and sname not in self.m.names:
-                                self.m.names[sname] = ix.names[a]
-                else:
-                    codes = np.asarray(by, np.int64)
-                    space, cache = '#by', None
-                if codes is None:
-                    codes = np.zeros(0, np.int64)
-                q = p.regroup(codes, space, self.m, cache)
+            q = p.total() if by is None else self._group(p, by)
             e = Expr(self.m, {q.space: q})
             out = e if out is None else out + e
         return out
 
-    def _filter(self, keys, keep):
-        p = self._one('sel/drop')
-        k = np.asarray([pack([np.atleast_1d(v) for v in kk])[0] if isinstance(kk, tuple)
-                        else kk for kk in keys], np.int64)
-        mask = np.isin(p.codes, k)
-        if not keep:
-            mask = ~mask
-        idx = np.nonzero(mask)[0]
-        rm = np.full(p.R, -1, np.int64)
-        rm[idx] = np.arange(len(idx))
-        terms = []
-        for t in p.terms:
-            if t.kind == 'dense':
-                terms.append(Term(t.blk, 'dense', t.a[idx]))
-            elif t.kind == 'map':
-                col = idx if t.a is None else t.a[idx]
-                terms.append(Term(t.blk, 'map', col.astype(np.int64), t.b[idx]))
-            else:
-                r = rm[t.a]
-                ok = r >= 0
-                terms.append(Term(t.blk, 'coo', r[ok], t.b[ok], t.c[ok]))
-        return Expr(self.m, {p.space: Part(p.space, p.codes[idx], p.ix,
-                                           (idx if p.pos is None else p.pos[idx]) if p.ix is not None else None,
-                                           terms, p.const[idx])})
+    def _group(self, p, by):
+        if isinstance(by, str):
+            spec = {by: by}
+        elif isinstance(by, dict):
+            spec = dict(by)
+        elif isinstance(by, tuple):
+            spec = {b: b for b in by}
+        else:
+            raise TypeError(f'sum(by=...) takes an attribute name, a tuple of names or a dict '
+                            f'{{space field: attribute}}, not {type(by).__name__}')
+        space = ','.join(spec)
+        cache = hit = None
+        if p.ordered:                               # rows = the index: reuse its groupings
+            cache = p.ix._groups.setdefault(tuple(spec.values()), {})
+            hit = cache.get(space)
+        codes = None if hit is not None else \
+            pack([part_attr(p, a, self.m) for a in spec.values()])
+        if self.m is not None:
+            self.m.learn_names(p, spec)
+        return p.regroup(codes, space, KEYED, cache)
 
-    def sel(self, keys):
-        """Only the rows labelled ``keys``."""
-        return self._filter(keys, True)
+    def _filter_mask(self, keep_fn, what):
+        out = {}
+        for k, p in self.parts.items():
+            idx = np.nonzero(keep_fn(p))[0]
+            out[k] = p.rows(idx)
+        return Expr(self.m, out)
 
-    def drop(self, keys):
-        """All rows except those labelled ``keys``."""
-        return self._filter(keys, False)
+    def sel(self, labels):
+        """Only the rows labelled ``labels`` (codes, names, or tuples for keyed spaces).
+        A label of the space that has no row here (an issuer nobody holds) is skipped; a label
+        that is not of the space at all raises."""
+        p = self.one('sel')
+        k = self.m.encode(p.space, labels) if self.m is not None else np.asarray(labels)
+        return self._filter_mask(lambda q: np.isin(q.codes, k), 'sel')
+
+    def drop(self, labels):
+        """All rows except those labelled ``labels``."""
+        p = self.one('drop')
+        k = self.m.encode(p.space, labels) if self.m is not None else np.asarray(labels)
+        return self._filter_mask(lambda q: ~np.isin(q.codes, k), 'drop')
+
+    def where(self, cond):
+        """Only the rows where ``cond`` holds: an attribute predicate (``A.rating >= 3``,
+        ``A.ccy == 'EUR'``, ``A.deriv``) resolved per part, or a boolean array (ordered rows)."""
+        if isinstance(cond, Attr):
+            def keep(p):
+                v = np.asarray(cond.resolve(p, self.m))
+                if v.dtype != bool:
+                    raise TypeError(f'where({cond!r}): the attribute is not boolean ({v.dtype})')
+                return v
+            return self._filter_mask(keep, 'where')
+        arr = np.asarray(cond, bool)
+        self._array(arr, 'where(array)')
+        return self._filter_mask(lambda q: arr, 'where')
 
     def expand(self, ix, key=None, weight=None):
         """Lift into the rows of Index ``ix``: row t takes the row of this expression labelled
-        ``ix[key][t]`` (e.g. a pro-rata sell group onto its held units, a currency's cash onto
-        its ladder buckets), times ``weight[t]``.  ``key=None``: the space key of this
-        expression's labels must be an attribute of ``ix`` with the same name."""
-        p = self._one('expand')
+        ``ix[key][t]`` (a pro-rata sell group onto its held units, a currency's cash onto its
+        ladder buckets), times ``weight[t]`` (number, array or attribute of ``ix``).
+        ``key=None``: the attribute of ``ix`` named like this expression's label space."""
+        p = self.one('expand')
         if key is None:
             key = p.space
-        codes = pack([ix.attrs[k] for k in key.split(',')]) if isinstance(key, str) else \
-            np.asarray(key, np.int64)
-        if p.space == SCALAR:
-            s = np.zeros(ix.n, np.int64)
-        else:
+        codes = pack([ix[k] for k in key.split(',')])
+        s = np.zeros(ix.n, np.int64)
+        if p.space != SCALAR:
             o = np.argsort(p.codes, kind='stable')
             sc = p.codes[o]
             i = np.minimum(np.searchsorted(sc, codes), max(len(sc) - 1, 0))
             s = np.where((len(sc) > 0) & (sc[i] == codes) & (codes >= 0), o[i], -1)
-        w = None if weight is None else (np.asarray(weight.resolve(
-            Part(ix.space, ix.codes, ix, None, [], np.zeros(ix.n)), self.m), float)
-            if isinstance(weight, Attr) else np.broadcast_to(np.asarray(weight, float), (ix.n,)))
+        w = None
+        if weight is not None:
+            if isinstance(weight, Attr):
+                w = np.asarray(weight.resolve(Part(ix.space, ROWS, ix.codes, ix, None, [],
+                                                   None), self.m), float)
+            else:
+                w = np.broadcast_to(np.asarray(weight, float), (ix.n,))
         ok = s >= 0
         const = np.where(ok, p.const[np.maximum(s, 0)], 0.0)
         if w is not None:
             const = const * w
-        q = Part(ix.space, ix.codes, ix, None, [t.take(s, ix.n, w) for t in p.terms], const)
+        q = Part(ix.space, KEYED if ix.keyed else ROWS, ix.codes, ix, None,
+                 [t.take(s, ix.n, w) for t in p.terms], const)
         if self.m is not None:
             self.m.register(ix)
         return Expr(self.m, {ix.space: q})
+
+    def shift(self, k=1):
+        """Row t takes row t - k (rows in an index's own order: years, buckets); the first k
+        rows are 0.  A lag for multi-period ladders: cash kept in year t-1 arrives in year t."""
+        p = self.one('shift')
+        if not p.ordered:
+            raise LabelError(f'shift: the rows of space {p.space!r} have no order of their own '
+                             f'(a grouped sum); shift an expression over an Index')
+        s = np.arange(p.R, dtype=np.int64) - int(k)
+        s[(s < 0) | (s >= p.R)] = -1
+        const = np.where(s >= 0, p.const[np.maximum(s, 0)], 0.0)
+        return Expr(self.m, {p.space: p.like([t.take(s, p.R) for t in p.terms], const)})
+
+    # ---------------------------------------------------------------- non-linear helpers
+    def max(self, name=None):
+        """The largest row (a scalar): an epigraph variable t >= every row.  Convex: may only
+        be minimised or bounded above."""
+        return self.m.maximum(self, over_rows=True, name=name)
+
+    def min(self, name=None):
+        """The smallest row: -max(-self).  May only be maximised or bounded below."""
+        return -((-self).max(name=name))
+
+    def __abs__(self):
+        return self.m.maximum(self, -self, name=None, origin='abs')
 
     # ---------------------------------------------------------------- comparisons
     def __le__(self, other):
@@ -638,203 +832,22 @@ class Expr:
     def __eq__(self, other):
         return Constraint(self - other, '==')
 
-    __hash__ = None
+    def between(self, lo=None, hi=None):
+        """``lo <= self <= hi`` as one ranged group; bounds are numbers, labelled data,
+        attributes of the rows (``A.lo``) or arrays (ordered rows only)."""
+        return Constraint(self, 'range', lo, hi)
 
 
 class Constraint:
-    __slots__ = ('expr', 'sense')
+    __slots__ = ('expr', 'sense', 'lo', 'hi')
+    __hash__ = None
 
-    def __init__(self, expr, sense):
-        self.expr, self.sense = expr, sense
+    def __init__(self, expr, sense, lo=None, hi=None):
+        self.expr, self.sense, self.lo, self.hi = expr, sense, lo, hi
+
+    def __bool__(self):
+        raise TypeError('a constraint is not a truth value: a <= x <= b is not supported, '
+                        'write x.between(a, b)')
 
     def __repr__(self):
         return f'Constraint({self.expr!r} {self.sense} 0)'
-
-
-# ============================================================================ the model
-
-class ConGroup:
-    """A named group of rows: lo <= sum(terms) <= hi (constants already moved)."""
-    __slots__ = ('name', 'part', 'lo', 'hi', 'soft', 'band', 'relax', 'start', 'slack')
-
-    def __init__(self, name, part, lo, hi, soft, band, relax):
-        self.name, self.part, self.lo, self.hi = name, part, lo, hi
-        self.soft, self.band, self.relax = soft, band, relax
-        self.start = None
-        self.slack = None                    # (under Block | None, over Block | None)
-
-    @property
-    def R(self):
-        return self.part.R
-
-
-class Model:
-    """A mandate under construction: blocks, named constraint groups, a named objective."""
-
-    def __init__(self, name='mandate'):
-        self.name = name
-        self.blocks = {}
-        self.cons = {}
-        self.obj_terms = {}                     # name -> scalar Expr
-        self.sense = 1.0
-        self.tb = []                            # (block, weights)
-        self.decl = {}                          # block name -> dict(lot, min_ticket, max_names)
-        self.spaces = {}                        # space -> Index (attribute lookups, labels)
-        self.names = {}                         # label field -> decoder
-        self._lp = None
-
-    # ---------------------------------------------------------------- declarations
-    def register(self, ix):
-        if ix.space not in self.spaces:
-            self.spaces[ix.space] = ix
-        for k, v in ix.names.items():
-            self.names.setdefault(k, v)
-        for c in ix.cols.values():
-            self.register(c)
-        return ix
-
-    def var(self, name, ix, lb=0.0, ub=INF, integer=False):
-        """A block of ``ix.n`` variables named ``name[label]``; bounds are numbers, arrays or
-        attributes of ``ix`` (``ub=A.free``)."""
-        if name in self.blocks:
-            raise ValueError(f'block {name!r} exists')
-        self.register(ix)
-        b = Block(name, ix, lb, ub, integer)
-        self.blocks[name] = b
-        e = Expr(self, {ix.space: Part(ix.space, ix.codes, ix, None,
-                                       [Term(b, 'map', None, np.ones(ix.n))], np.zeros(ix.n))})
-        b.expr = e
-        self._lp = None
-        return e
-
-    def block(self, e):
-        """The Block of a variable expression returned by ``var``."""
-        p = e._one()
-        if len(p.terms) != 1:
-            raise ValueError('not a variable block')
-        return p.terms[0].blk
-
-    def const(self, where, values=0.0, codes=None):
-        """Data in the algebra: over an Index (``values`` per row or a number), or over a label
-        space by name with ``codes`` or a dict {label code: value}."""
-        if isinstance(where, Index):
-            self.register(where)
-            v = np.broadcast_to(np.asarray(values, float), (where.n,)).copy()
-            return Expr(self, {where.space: Part(where.space, where.codes, where, None, [], v)})
-        if isinstance(values, dict):
-            codes = np.array([pack([np.atleast_1d(x) for x in k])[0] if isinstance(k, tuple)
-                              else k for k in values], np.int64)
-            v = np.array(list(values.values()), float)
-        else:
-            codes = np.asarray(codes, np.int64)
-            v = np.broadcast_to(np.asarray(values, float), codes.shape).copy()
-        o = np.argsort(codes, kind='stable')
-        return Expr(self, {where: Part(where, codes[o], None, None, [], v[o])})
-
-    def subject_to(self, name, con, *, lo=None, hi=None, soft=None, band=None, relax=1.0):
-        """Named constraint group.  ``con`` is ``lhs <= / >= / == rhs`` or, with ``lo``/``hi``,
-        an expression kept in [lo, hi].  ``soft=penalty``: violations allowed at this cost per
-        unit (slack blocks ``name.under`` / ``name.over``, bounded by ``band`` if given -- a
-        hard band with a penalty inside).  ``relax``: weight of this group in the elastic
-        relaxation that explains infeasibility."""
-        if name in self.cons:
-            raise ValueError(f'constraint group {name!r} exists')
-        if isinstance(con, Constraint):
-            p = con.expr._one(f'constraint {name!r}')
-            c = -p.const
-            if con.sense == '<=':
-                lo_, hi_ = np.full(p.R, -INF), c
-            elif con.sense == '>=':
-                lo_, hi_ = c, np.full(p.R, INF)
-            else:
-                lo_, hi_ = c, c.copy()
-        else:
-            p = con._one(f'constraint {name!r}')
-            c = -p.const
-
-            def side(x, d):
-                if x is None:
-                    return np.full(p.R, d)
-                if isinstance(x, Expr):
-                    q = x._one()
-                    if q.terms:
-                        raise ValueError('bounds must be constants')
-                    pos = np.searchsorted(q.codes, p.codes) if q.R > 1 else np.zeros(p.R, int)
-                    return q.const[np.minimum(pos, q.R - 1)] + c
-                return np.broadcast_to(np.asarray(x, float), (p.R,)) + c
-            lo_, hi_ = side(lo, -INF), side(hi, INF)
-        part = Part(p.space, p.codes, p.ix, p.pos, p.terms, np.zeros(p.R))
-        g = ConGroup(name, part, lo_, hi_, soft, band, relax)
-        self.cons[name] = g
-        self._lp = None
-        return g
-
-    def minimize(self, expr=None, **named):
-        """Objective = sum of named scalar terms (each reported separately)."""
-        self._objective(expr, named, 1.0)
-
-    def maximize(self, expr=None, **named):
-        self._objective(expr, named, -1.0)
-
-    def _objective(self, expr, named, sense):
-        terms = dict(named)
-        if expr is not None:
-            terms['objective'] = expr
-        for k, e in terms.items():
-            if not isinstance(e, Expr):
-                raise TypeError(f'objective term {k!r} is not an expression')
-            p = e._one(f'objective term {k!r}')
-            if p.R != 1:
-                raise ValueError(f'objective term {k!r} has {p.R} rows; sum it')
-        self.obj_terms, self.sense = terms, sense
-        self._lp = None
-
-    def tiebreak(self, var, weights):
-        """Add ``weights`` (per row of the block, small) to the objective of block ``var``;
-        excluded from the reported objective."""
-        self.tb.append((self.block(var), np.asarray(weights, float)))
-        self._lp = None
-
-    def declare(self, var, *, lot=None, min_ticket=None, max_names=None, weight=None):
-        """Integrality for round-and-repair: lot sizes, minimum tickets, at most K non-zero
-        (the K largest by ``weight`` x value are kept)."""
-        b = self.block(var)
-        self.decl[b.name] = dict(lot=lot, min_ticket=min_ticket, max_names=max_names,
-                                 weight=weight)
-
-    # ---------------------------------------------------------------- compile
-    def compile(self):
-        if self._lp is None:
-            from .lp import compile_model
-            self._lp = compile_model(self)
-        return self._lp
-
-    def solve(self, **kw):
-        from .lp import solve_model
-        return solve_model(self, **kw)
-
-    def check(self, values, **kw):
-        from .lp import check_plan
-        return check_plan(self, values, **kw)
-
-    # ---------------------------------------------------------------- labels
-    def decode(self, space, code):
-        if space == SCALAR:
-            return ''
-        if space.startswith('#'):
-            return str(int(code))
-        fields = space.split(',')
-        vals = unpack(int(code), len(fields)) if len(fields) > 1 else [int(code)]
-        out = []
-        for f, v in zip(fields, vals):
-            ix = self.spaces.get(f)
-            dec = self.names.get(f)
-            if dec is None and ix is not None and ix.key is None and ix.label is not None:
-                dec = ix.label
-            if dec is None:
-                out.append(str(v))
-            elif callable(dec):
-                out.append(str(dec(v)))
-            else:
-                out.append(str(dec[v]) if 0 <= v < len(dec) else str(v))
-        return ','.join(out)

@@ -500,15 +500,24 @@ def decision(t):
 
 def first_decision(t):
     """Whether the decision at close t is the run's first."""
-    return all(not is_decision(u) for u in range(v0(), t))
+    return decision_index(t) == 0
+
+
+def decision_index(t):
+    """Index of the decision at close t within the run (0 for the first): the ``k`` of the
+    strategy's selection policy ``use_optimiser(trial, k, as_of)``."""
+    return run_spec().decisions_before(t)
+
+
+def trial_id():
+    """The run's id for the selection policy (its ``trial``): ``r`` in ``Path[s].Run[r]``; a
+    Space derived by ``build.derive_run`` (``Trial[b]``) returns its own item key."""
+    return r
 
 
 def last_decision(t):
     """The latest decision month at or before t (-1: none since the opening)."""
-    for u in range(t, v0() - 1, -1):
-        if is_decision(u):
-            return u
-    return -1
+    return run_spec().last_decision(t)
 
 
 def held_buffer(t):
@@ -593,11 +602,6 @@ def cash_floor(t):
 def floor_close(t):
     """The latest liability valuation close at or before month t."""
     return max(c for c in closes if c <= t)
-
-
-def floor(t):
-    """Liquidity required after a decision: the cash floor plus the margin buffer."""
-    return cash_floor(t) + buffer(t)
 
 
 # ------------------------------------------------------------------------------ read-backs

@@ -59,7 +59,7 @@ def pool_dvd():
 def settings():
     return dict(kr_cols=np.asarray(kr_cols), J=5, edges=np.asarray(R.param('ladder_edges')),
                 bond_cost=R.param('bond_cost'), swap_cost_bp_yr=R.param('swap_cost_bp_yr'),
-                fx_cost=R.param('fx_cost'))
+                fx_cost=R.param('fx_cost'), codes=Universe.codes)
 
 
 def held():
@@ -84,7 +84,7 @@ def held():
 
 
 def issuer_codes():
-    return dec.IssuerCodes(dec.Codes())
+    return dec.IssuerCodes(Universe.codes)
 
 
 def cands():
@@ -107,11 +107,17 @@ def n_offered():
 
 
 def buffer():
+    """The margin buffer of the positions held before the decision (policy Cell).  The
+    strategy uses it as the fixed buffer only when the inputs carry no stress columns
+    (``buffer_method`` 'linear'); with named stresses it sizes the buffer on the post-plan
+    positions itself."""
     return R.buffer(dm)
 
 
 def floor():
-    return R.floor(dm)
+    """The decision's liquidity floor, excluding the margin buffer (the floor contract,
+    ``DecisionInputs.floor``): the run's one cash floor ``R.cash_floor(dm)``."""
+    return R.cash_floor(dm)
 
 
 def inputs():
@@ -122,16 +128,17 @@ def inputs():
     return dec.DecisionInputs(
         as_of=dm, held=held(), cand=cands(), cash=R.cash_call(dm), fx=P.fxv(dm),
         liab_value_ccy=lv, liab_kr=P.liab_kr(dm), liab_lad=P.liab_ladder(dm, tuple(int(e) for e in edges)),
-        floor=R.cash_floor(dm), buffer=buffer(), buffer_mode=R.param('buffer_mode'),
+        floor=floor(), buffer=buffer(), buffer_mode=R.param('buffer_mode'),
         stresses=tuple(Scenarios.shock_list[j].name() for j in stresses()),
-        currencies=Scenarios.set_info().currencies,
+        currencies=Scenarios.set_info().currencies, reporting=REP,
         settings=dec.Settings(**settings()))
 
 
 def plan():
     """The strategy's TradePlan (one interface: the rule or the mandate optimiser, chosen per
-    decision by the strategy's ``optimiser_at`` policy)."""
-    return R.strategy().decide_any(inputs(), first=R.first_decision(dm))
+    decision by the strategy's policy ``use_optimiser(trial, k, as_of)`` with the run's id and
+    the decision's index within the run)."""
+    return R.strategy().decide(inputs(), trial=R.trial_id(), k=R.decision_index(dm))
 
 
 def bought():

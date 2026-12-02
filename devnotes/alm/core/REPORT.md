@@ -15,7 +15,7 @@ origin ids and a price-paid column; `portfoliolib` with the CSA table by name, c
 `[netting set, currency]`, haircuts, funding sales (priority / pro rata, encumbrance), the run
 specification (`RunSpec`, `Position`, `Scaled`, `FromRun`, `MergePolicy`, `StrategySpec`),
 `TradePlan`, framework-neutral **decision inputs** and the **strategy interface**;
-`almcore/mandate` (X-OPT2's algebra layer, LP and rule behind two functions); `aggregate`;
+`almcore/mandate` (X-OPT4's `almopt` with CORE-1's additions, behind `Decisions`, `lp_decide`, `rule_decide`); `aggregate`;
 `scenariolib.short_dense_grid`.
 
 `model/`: one modelx model laid out by levels — static `Scenarios`, `Universe`, `Strategy`,
@@ -40,13 +40,15 @@ benchmarks in `bench/`.
 | 5 cohort merging with stable ids, replay exact | `assetlib.merge`, `Run.merge_ids / merged / qty`, `replay` | `test_merge_keeps_values_and_origins`, `test_merging_same_results`, `test_replay_exact[3]`; measurements |
 | 6 valuation modes 'all' / 'selective', same results where they overlap | `RunSpec.valuation`, `Run.dval / valued`, `LegBook.deriv_view` | `test_selective_valuation_same_results`, `test_deriv_view_equals_derivative_part`; timings |
 | 7 cash VM per netting set; CSA table; collateral position vector; encumbrance respected | `portfoliolib/csa.py`, `Run.coll / vm / enc`, `funding_sale` | `test_collateral_position_vector`, `test_explicit_position_and_supplier_rows`, `test_funding_sale_respects_encumbrance_and_modes` |
-| 7 buffer from named combined stresses (revaluation), net default, gross setting, linear × multiplier setting | `Run.stress_dmtm / buffer / held_buffer / funding_need`, mandate `vm.s{k}` rows, rule `vm_need` | `test_buffer_named_stresses_net_gross`, `test_buffer_policies`, `test_margin_call_met_from_buffer[9001]` |
+| 7 buffer from named combined stresses (revaluation), net default, gross setting, linear × multiplier setting | `Run.stress_dmtm / buffer / held_buffer / funding_need`, mandate `vm.s{k}` / `vm.g{k}` rows, rule `_Margin` | `test_buffer_named_stresses_net_gross`, `test_buffer_policies`, `test_margin_call_met_from_buffer[9001]` |
 | 8 spreads: scenario when supplied, graded by default, flat / forward settings | `SpreadView('auto')`, `Scenarios.spread_view` | `test_spread_views`, `test_short_dense_grid_and_spread_auto` |
 | 9 haircuts on receipts and sale proceeds (attribute, time since purchase) | `portfoliolib/haircuts.py`, `RunSpec.haircuts`, `Run.haircut_rates` | `test_haircut_rules`, `test_haircuts_in_the_run`, `test_replay_exact[13]` |
 | 9 eligibility and limits for both strategies | strategy params `eligible`, `limits` | `test_eligibility_both_strategies` |
 | 9 liability discount-curve role; reserved book-value columns | `liab_disc_role`, `Market.price`; `LegBook.pk_cost` | `test_liability_discount_role_setting`, `test_decision_child_released_and_cohorts` |
 | 10 one strategy interface → TradePlan; rule (priority / pro rata, rebalancing, ladder, swap overlay); mandate (grouped default, per-unit option); hedges | `portfoliolib/strategy.py`, `almcore/mandate`, `universe.candidate_contracts` | `test_strategy_interface_plans`, run variants 0, 1, 11, 12 |
-| Owner (2026-12-02): optimiser at every decision / never / first decision of a run; reproducibility exact or fast | `Strategy.optimiser_at / decide_any`, `Run.first_decision`, kind 'select' | `test_optimiser_selection_policy` |
+| Owner (2026-12-02): optimiser at every decision / never / first decision of a run; reproducibility exact or fast | X-OPT4's predicate `use_optimiser(trial, k, as_of)` (`mandate.Decisions`), `Run.trial_id / decision_index`, `xmandate.Decider` | `test_optimiser_selection_policy`, `test_decisions_policy_and_reproducibility`, `test_trial_space_derived_from_run` |
+| Review finding 6: one floor (floor + post-plan buffer, both strategies; gap reported) | `DecisionInputs` floor contract, `Decision.floor`, mandate rows `mincash` / `vm.*`, rule targets | `test_floor_binding_both_strategies[*]`, `test_floor_unreachable_sells_free_units_and_reports_gap[*]`, `test_cash_floor_ratio_changes_the_plan[*]` |
+| Review finding 8: neutral rule (reporting index, any number of currencies, forwards by legs); fixed issuers and BMA citations outside almcore; strategy registry | `rules.decide`, `universe.FIXED_ISSUERS`, `frameworks/bermuda_sba.py`, `strategy.Registry` | `test_fx_hedge_three_currencies_permuted_reporting[*]`, `test_strategy_registered_by_a_framework` |
 | 11 liabilities through collect, shocks from the market library; compression as an option with its error reported | `cells_liabilities.py`, `Compression`, `Calib*` Spaces | `test_compression_option`; measurements |
 | 12 Cell-modelled rows as opening holdings or candidates | `assetlib/flowbook.py`, `cells_supplier.py`, `Decision.flow_pool` | `test_flowbook_rows`, `test_explicit_position_and_supplier_rows`, `test_flow_candidates_bought` |
 | 13 identities by currency incl. collateral; independent replay; QuantLib parity t0 and later; no look-ahead; live == exported == compiled; stress paths | `Run.id_*`, `model/replay.py`, `tests/oracle.py`, `bench/parity.py` | `test_identities[*]`, `test_replay_exact[*]`, `test_value_parity_quantlib`, `test_risk_routes_agree_and_match_quantlib`, `test_no_lookahead_*`, `test_margin_call_met_from_buffer`; parity: measurements |
@@ -88,8 +90,11 @@ Run phase by package, compiled run 0 (median): values 2.51, decision unit tables
 reprice 1.19, value_risk 0.75, receipts 0.31, rule_decide 0.30, VM by netting set 0.16 s. The Cell layer costs ~1.2 s of the run; compiling the model mainly removes the
 liability cost (53 s → 2 s); the run itself is the same in exported and compiled form because
 its Cells are few and call almcore. Identities hold to 1.1e-11 (cash) and 9.8e-10 (value) on a
-balance of 1.27e6 in every W1 run. The LP variant (run 2) buys few rows, so its live count falls
-to a median of 159 (2,162 created): not comparable at size (question 1).
+balance of 1.27e6 in every W1 run. The LP variant (run 2) bought few rows, so its live count
+fell to a median of 159 (2,162 created). After the review fixes (question 1; exported W1,
+`bench/w1.py DIR core_model 2`, one core): X-OPT4 layer + floor contract 199 / 2,362; with
+`cash_drag` 0.005 146 / 2,437; with `cash_drag` and W1's own `buy_names` (200) binding the LP
+too **590 / 9,939** (run 7.3 s -> 44.6 s: 1,006 extra rows per decision).
 
 **Valuation modes** (item 6): 'selective' (derivatives every month, the full book at decisions
 and read-backs) gives the same cash, units and decisions as 'all' (`test_selective_valuation_same_results`)
@@ -162,8 +167,10 @@ position with a CSA table by name; the buffer is revalued under named stresses a
 decisions; haircuts are run data (`RunSpec.haircuts`); decisions see held units in the order of
 their stable origin ids, so merging cohorts cannot change a plan.
 
-**For X-OPT4** (almopt kept as it is, behind `lp_decide` / `rule_decide`): five additions were
-needed inside `almcore/mandate`, each small and marked in the code: margin rows per named
+**X-OPT4 adopted** (review): `almcore/mandate` is now X-OPT4's `almopt` (its xo-based pool
+kernel, `decision` / `fastev` / `pool` / `kernel`, is not ported: the core's unit tables come
+from assetlib). CORE-1's additions were ported onto it, each marked `CORE-1` and tested in
+`tests/test_mandate.py`; the earlier X-OPT2 copy needed these five: margin rows per named
 stress (`vm.s{k}`, `policy_buffer`) instead of one linear VM row; the sale haircut in proceeds;
 `buy_names` / `rest_tenor` in the rule (to sustain W1's book); a presolve retry, then an
 elastic relaxation, when HiGHS ends 'Unknown'; tie hashes on issuer names and origin ids (so
@@ -179,14 +186,20 @@ merging and code assignment cannot change a plan).
 | modelx-cython accepts a spec entry for a Space that does not exist at that level (a nested Space declared at the top) without a warning | `Run`'s `d` (merge ids) was sized from the 72-month trace; compiled W1 run 3 failed with "argument index out of range" | `repro/repro_spec_unknown_space.py`; `compile.spec` nests `Run` under `Path` |
 | (build note) a Cython kernel without `freethreading_compatible=True` re-enables the GIL on 3.14t, silently serialising workers | first parallel run was serial | `repro/repro_freethreading_gil.py`; `build_ext.py` sets the directive |
 | (harness) a script that puts the source tree first on `sys.path` after `almcore_path` imports the Python kernels silently | early live timings were pure Python (correct, ~100x slower) | `almcore_path.setup()` re-asserts the compiled copy; `test_compiled_kernels_in_use` |
-| (solver) HiGHS dual simplex without presolve ends 'Unknown' on an infeasible mandate | the LP raised | `lp.solve_model` retries with presolve, then explains by elastic relaxation (row named) |
+| (solver) HiGHS dual simplex without presolve ends 'Unknown' on an infeasible mandate | the LP raised | `solve.outcome` retries with presolve, then explains by elastic relaxation (row named) |
 
 ## Open questions for the owner
 
-1. **W1's strategy.** A book that stays at ~5,000 live instruments needs ~200 new names a year;
-   the LP buys 10-20 rows per decision and the X-OPT2 rule a handful. W1 here uses the rule
-   with a reinvestment setting (200 names, 19-30-year bonds, no rebalancing, pro-rata funding).
-   Is that the intended W1, or should W1 be defined on the optimiser with a smaller live count?
+1. **W1's strategy.** Ruling: fix the mandate (reinvestment / cash-drag term), not the
+   workload. Done: `cash_drag` (idle liquidity after the plan costs 0.5% in the objective) and
+   `buy_names` binding the LP. Measured (above): the LP now creates ~200 rows a decision
+   (9,939 in all, the rule 8,800), but its live count median is 590, not ~4,700, for two reasons
+   the drag does not touch: at month 59 the liability outflows (the ladder) force a sale of
+   ~490k, which the LP takes as whole sell groups (3,800 units closed; the rule sells pro rata,
+   keeping every unit live), and it buys the tenors with the best carry, not the rule's
+   19-30-year window. The cash drag itself changes little on W1: the LP's cash after a decision
+   is mostly what the ladder and the turnover limit hold. Open: whether W1's LP variant should
+   sell pro rata across the book and carry a tenor preference.
 2. **Liability valuation closes** are declared at build (the product model keeps its opening
    states there). Monthly decisions therefore need monthly closes (memory of the opening states
    x 12). Accept, or should the adapter restate a policy at any month on demand?

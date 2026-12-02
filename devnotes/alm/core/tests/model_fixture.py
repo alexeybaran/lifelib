@@ -26,10 +26,16 @@ FWD = views.forward_id(0, 12)
 RULE = StrategySpec('rule')
 LP = StrategySpec('mandate')
 NO_BUF = (('buffer_method', 'none'),)
-LEAN = (('ladder_buffer', -1.0), ('min_cash_share', 0.0), ('cash_floor_ratio', 0.0))
+LEAN = (('ladder_buffer', -1.0), ('cash_floor_ratio', 0.0))
 HC = Haircuts((HaircutRule('receipts', 'rating', 'BBB', 0.10),
                HaircutRule('sales', '*', '*', 0.02, max_months_held=12),
                HaircutRule('sales', 'rating', 'BBB', 0.05)))
+
+
+def lp_after_first(trial, k, as_of):
+    """A selection policy (a predicate, importable so that the export can pickle it): the
+    rule at a run's first decision, the optimiser after it."""
+    return k >= 1
 
 
 def position():
@@ -63,8 +69,16 @@ SPECS = {
     12: RunSpec(horizon=T, strategy=StrategySpec('rule', (('sale_mode', 'pro_rata'),)), label='pro rata'),
     13: RunSpec(horizon=T, haircuts=HC, label='haircuts'),
     14: RunSpec(horizon=T, v0=12, opening=FromRun(0, 0, 11), label='forward view from node 12'),
-    17: RunSpec(horizon=T, strategy=StrategySpec('select', (('optimiser_at', 'first'),)),
+    17: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('use_optimiser', 'first_of_trial'),)),
                 label='optimiser at the first decision, rule after'),
+    19: RunSpec(horizon=T, strategy=StrategySpec('rule', (('use_optimiser', lp_after_first),)),
+                label='rule at the first decision, optimiser after (a predicate)'),
+    24: RunSpec(horizon=T, strategy=StrategySpec('rule', (('cash_floor_ratio', 0.90),)),
+                label='rule, floor 90% of the liability value'),
+    25: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('cash_floor_ratio', 0.90),)),
+                label='mandate, floor 90% of the liability value'),
+    26: RunSpec(horizon=T, strategy=StrategySpec('llsba', (('llsba_code', 'P'),)),
+                label="a framework's strategy kind (registered): the rule, LLSBA code P"),
     18: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('reproducibility', 'exact'),)),
                 label='mandate, exact reproducibility'),
     16: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('eligible', (('sector', ('SPV', 'DERIV')),)),)),
@@ -142,6 +156,7 @@ def specs():
 def _tag():
     h = hashlib.sha1()
     for f in (sorted((ROOT / 'model').glob('*.py')) + sorted((ROOT / 'almcore').rglob('*.py'))
+              + sorted((ROOT / 'frameworks').glob('*.py'))
               + [HERE / 'model_fixture.py']):
         h.update(f.read_bytes())
     return h.hexdigest()[:10]
@@ -151,10 +166,11 @@ def get():
     folder = almcore_path.ROOT / 'test36'
     stamp = folder / 'tag.txt'
     pkg = 'core_test_model'
+    from frameworks import bermuda_sba
     if not (stamp.exists() and stamp.read_text() == _tag() and (folder / pkg).exists()):
         export.export(folder, T, package=pkg, specs=specs(), views_=views_(),
                       templates=U.template_books(T, every=6), closes=range(-1, T, 6),
                       supplier=dict(offer_months=(11, 23), cpr_beta=4.0),
-                      flow_candidates=True)
+                      flow_candidates=True, strategies=bermuda_sba.STRATEGIES)
         stamp.write_text(_tag())
     return export.load(folder, pkg)
