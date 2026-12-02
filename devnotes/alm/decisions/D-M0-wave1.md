@@ -419,3 +419,12 @@ Generic mechanisms still missing: haircuts on receipts and sale proceeds; eligib
 limit constraints; a discount-curve adjustment for liabilities; book-value columns. These,
 and making a projection startable from any node with the opening portfolio and strategy as
 arguments, are the work needed before any regulatory layer is rebuilt on the core.
+
+### Owner's answers on the optimiser, 2026-12-02
+
+| Topic | Decision |
+|---|---|
+| Decision-time budget | None at this stage: explore the best performance achievable and report where the remaining time goes. |
+| Sell granularity | Both supported; **grouped (pro rata) is the default**, per held unit is an option. |
+| Inner rule | Need not be buy-only. Consistent with R1: the rules require sales to cover shortfalls and to keep the allocation within duration limits, so the predetermined inner rule must be able to sell. |
+| Configuring the mandate | There must be an easy, PuLP-like way to write constraints and the objective as algebra over named decision variables. Constraint: variables must be blocks over labelled index sets (arrays), not one object per variable, so that 10,000-candidate pools stay fast. Follow-up experiment X-OPT2 builds this layer and compares it with PuLP and linopy. |
