@@ -1,0 +1,2 @@
+compiled: _memoryviewslice has sum: False asarray ok: 66.0
+export: ndarray
