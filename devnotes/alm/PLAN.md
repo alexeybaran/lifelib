@@ -535,3 +535,6 @@ is not floored at zero. Hence
 buffer(v) = 2% × portfolio(v) + max(0, −[12 months of expected asset receipts less liability
 payments + the worst (most negative, possibly positive) change in derivative value under an
 instantaneous named stress at v]). One floor only, on the bracket. Sent to CORE-1.
+
+Owner, 2026-12-02: the sales **turnover cap does not apply to monthly reinvestment** of
+received cash (kept as a setting). Agreed as proposed.
