@@ -253,3 +253,13 @@ machine; not re-run here (the four compiled model variants take ~13 minutes each
   (dv01_sec uses annual); whether spreads are held flat in conditional views. Unverified
   regulatory points: tenors below one year take the one-year shift; shifts apply to all
   currencies at once.
+
+### Owner's decisions on market conventions, 2026-12-02
+
+| Topic | Decision |
+|---|---|
+| Tenor grid | Monthly, generated on demand, for scenarios produced by a model inside the run; a short-end-dense grid (about 107 points) for stored or imported sets; never the 30-point grid. |
+| Key-rate bump compounding | **Continuous by default**; the compounding is an attribute of the shock so annual stays available. Consequence: the DV01 example bumps annually-compounded rates today, so its liability sensitivities must be taken from the market library's shock definition (their size changes by about 1/(1+r)) before assets and liabilities are compared. |
+| Credit spreads in forward views | Spread evolution **can be supplied as a scenario** (spread paths are part of the scenario set). When it is not supplied, the default is **grading to a long-term level**; flat and forward-implied remain as settings. The long-term levels and the grading period are inputs. |
+| Prescribed regulatory shifts, short end | Tenors under one year take the one-year shift. |
+| Prescribed regulatory shifts, currencies | For EBS, all currencies are shifted at once. |
