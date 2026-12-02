@@ -722,3 +722,25 @@ Owner, 2026-12-02 (ABS-2 questions):
 The X-OPT4 session built the parametric fast path before the instruction to drop it reached
 it (commit 74b00fc). It has been asked to remove it from `almopt` and park that commit on
 `claude/alm-x-opt4-param-s3l80l`; nothing from 74b00fc is merged.
+
+## ABS-2 (loan library and Cells split) — orchestrator's review, 2026-12-02
+
+Merged at 11ddf2e. Rebuilt here from source (library 3.13 and 3.14t, model compile 767 s) and
+re-run (`reviews/quiet-rerun/abs2.txt`): 15 tests pass; every variant equals the independent
+oracle to ≤ 2.9e-13 compiled (3.13, and fused on 3.14t with 4 threads).
+
+Timings here, 10,000 loans, 360 months, one thread, s (session's figure in brackets): fused
+path 0.32 (0.18), date 0.89 (0.63), 30 dates 13.6 (10.5); tables per loan 0.24 / 0.85; tables
+per chunk 0.24 / 0.87; buckets 0.14 / 0.45; rates from Cells 0.95 / 2.8; reference Cells
+3.1 / 13.0; fused date on 4 threads 0.26 (0.19). This machine ran about 1.4x slower than the
+session's (load 1.2-2.0 during the run), so absolute figures are not confirmed to better than
+that; the ranking and ratios are: generic engine with tables ≈ fused, buckets about 0.5x,
+rates from Cells about 3x, reference Cells about 15x. One difference: here the fused *path*
+was slower than the table variants (0.32 against 0.24); the session had them equal. Not
+pursued, since the date cost (the one that matters) agrees.
+
+Conclusion stands: the agreed split (generic engine in the library, standard formulas in the
+library with coefficients passed, user rates as inputs) costs nothing measurable when tables
+are per chunk. Following the owner's decisions above, the session has been asked to remove
+the bucket option and the reference Cells and to make the standard default model
+rate-independent; that follow-up is reviewed separately.

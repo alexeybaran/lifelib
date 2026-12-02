@@ -1,0 +1,42 @@
+loanlib build 25.7 s in /root/alm_build/abs2/lib313
+loanlib build 23.7 s in /root/alm_build/abs2/lib314t
+builds done
+{'tag': '313', 'n_sample': 12, 'export_s': 13.237229382999999, 'compile_s': 766.5874040469998, 'returncode': 0, 'load': (2.05126953125, 1.95166015625, 1.2333984375)}
+==  18:11:09 up 22 min,  0 user,  load average: 1.21, 1.69, 1.21
+== tests (library + live model)
+15 passed in 110.17s (0:01:50)
+== parity with the oracle, compiled (static: 4 scenarios; revolving)
+fused     compiled 3.13  max rel err 2.7e-13  pass True
+tables    compiled 3.13  max rel err 2.7e-13  pass True
+grouped   compiled 3.13  max rel err 2.9e-13  pass None
+cells     compiled 3.13  max rel err 2.7e-13  pass True
+reference compiled 3.13  max rel err 2.2e-13  pass True
+fused     compiled 3.14t 4 threads  max rel err 2.7e-13  pass True
+== timings, 10,000 loans, 360 months, compiled, one thread (core 0), 3 repeats
+One thread (3.13, core 0); wall min / median, s
+
+| variant | loans | path | date (6 views + spread) | 30 dates | ns / loan-month (path, date) |
+|---|---:|---:|---:|---:|---:|
+| (i) fused | 10000 | 0.323 / 0.354 | 0.885 / 0.899 | 13.6 / 13.6 | 121, 72 |
+| (ii) tables per loan | 10000 | 0.237 / 0.248 | 0.852 / 0.867 | — | 89, 69 |
+| (ii-c) tables per chunk | 10000 | 0.239 / 0.242 | 0.868 / 0.869 | — | 90, 70 |
+| (iii) buckets | 10000 | 0.142 / 0.144 | 0.451 / 0.453 | — | 54, 37 |
+| (iv) rates from Cells | 10000 | 0.954 / 0.957 | 2.813 / 2.937 | — | 359, 228 |
+| (v) reference Cells | 10000 | 3.053 / 3.141 | 13.0 / 13.5 | — | 1148, 1055 |
+
+Revolving pool (24 purchase months), one thread
+
+| variant | loans | path | date (6 views + spread) | 30 dates | ns / loan-month (path, date) |
+|---|---:|---:|---:|---:|---:|
+
+Threads / workers
+
+| variant (3.14t, 10,000 loans) | path 1 / 4 | date 1 / 4 | 30 dates 1 / 4 |
+|---|---:|---:|---:|
+| (i) fused | — / — | — / 0.255 | — / — |
+
+Memory
+
+| variant (10,000 loans, one run) | path peak RSS | date peak RSS | 30 dates peak / after |
+|---|---:|---:|---:|
+==  18:16:51 up 27 min,  0 user,  load average: 1.32, 1.27, 1.15
