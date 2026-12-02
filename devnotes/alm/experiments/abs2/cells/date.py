@@ -218,22 +218,58 @@ def dom():
     return P.live_dates()
 
 
+def same_wf(x):
+    """View x's waterfall is the base view's: the same pool rows bit for bit (loans without a
+    rate input are projected once) and no tranche coupon reading a different index."""
+    if x == 0:
+        return True
+    if not np.array_equal(wf_rows(x), wf_rows(0)):
+        return False
+    if any(f == 1 for f in T.tr_float):
+        return bool(np.array_equal(views()[x, 1], views()[0, 1]))
+    return True
+
+
+def pv_x(x, j, bump):
+    """Value of tranche j in view x from the base view's cash (when same_wf(x)): Waterfall.pv
+    with view x's discount factors, the same operations in the same order."""
+    v0 = v()
+    base = View[0]
+    lnd = views()[x, 2]
+    s = T.tr_dspread[j] + bump
+    total = 0.0
+    w = v0 + 1
+    while w <= nw - 1:
+        c = base.cash(w, j)
+        if c != 0.0:
+            total = total + c * math.exp(float(lnd[w]) - s * (w - v0) / 12.0)
+        w = w + 1
+    return total / (T.tr_share[j] * Data.pool_bal0())
+
+
 def vk():
     """[ntr, 1 + n_shock]: value per unit of face, then risk to the five key rates (loans and
-    waterfall re-run) and to the discount spread (base flows reused). Each view's waterfall is
-    released as soon as it is valued."""
+    waterfall re-run; a view whose waterfall is the base view's only re-discounts its cash) and
+    to the discount spread (base flows reused). Each view's waterfall is released as soon as it
+    is valued (the base view's last)."""
     ntr = len(T.tr_share)
     out = np.zeros((ntr, 1 + n_shock))
     for x in range(nv):
+        shared = x > 0 and same_wf(x)
         for j in range(ntr):
-            val = View[x].pv(j, 0.0)
+            val = pv_x(x, j, 0.0) if shared else View[x].pv(j, 0.0)
             if x == 0:
                 out[j, 0] = val
                 out[j, n_shock] = View[0].pv(j, bp) - val
             else:
                 out[j, x] = val - out[j, 0]
-        try:
-            del View[x]
-        except TypeError:          # a Direct item (inspection) keeps its views
-            pass
+        if x > 0 and not shared:
+            try:
+                del View[x]
+            except TypeError:      # a Direct item (inspection) keeps its views
+                pass
+    try:
+        del View[0]
+    except TypeError:
+        pass
     return out

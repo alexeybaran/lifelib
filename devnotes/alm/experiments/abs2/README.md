@@ -62,6 +62,18 @@ flowchart TB
   default rates); a floating loan's annuity factor runs by recurrence between resets with
   annual anchors (engine and fused alike). Pool rows are `[view, cohort, month, item]` inside the
   kernels and `[view, cohort, item, month]` from `api`.
+* **Shared by exact key** (`api.prepay_keys`, `project_grouped`): loans whose standard
+  prepayment rate path has the same operands (fixed: coupon; floating: margin, reset frequency
+  and phase, floor, cap, start rate; start month, burnout state; the age while unseasoned) share
+  one row of a read-only table filled once; a fixed loan's scheduled share comes from a table by
+  coupon and remaining term (`engine.frac_table`). `project_fused` uses it automatically at
+  ≤ 0.5 keys per loan; bit for bit the per-loan loop.
+* **Projected once:** a fixed loan whose rate tables have no view axis (rates by age, the standard
+  model with the refinancing term off, the standard default model) has the same flows in every
+  view: the engine and the fused loop project it once and add it to every view (bit for bit).
+  A date whose view has the base view's pool rows and no tranche coupon on a different index
+  re-discounts the base view's tranche cash (`Date.same_wf`, `pv_x`) instead of running its
+  waterfall.
 * `api.loan_rows_fused / loan_rows_tables` (inspection, opt-in): `[m, 8, nw]` rows of chosen
   loans in one view, with the note rate; separate entry points, the pool runs are untouched.
 * `build_lib.py` compiles the three modules as **one unit** (`_kernel`, re-exported under the
@@ -168,6 +180,10 @@ python parity.py VARIANT {live,export,compiled} [WORKERS]   # one parity line
 | `parity.py`, `bench.py`, `kbench.py`, `codesize.py`, `summarize.py`, `scripts/check_lib.py` | measurement (parity with the oracle; model and library-alone timings; line counts) |
 | `scripts/compare_bonds.py` | loans against a bond portfolio on X-INT's leg kernel, same views |
 | `scripts/ablate.py` | inner-loop attribution: Cython variants of the loop, one change each |
+| `scripts/share_bench.py` | exact-key sharing: key counts, table memory, time shared / per loan |
+| `scripts/discount_cost.py` | tranche valuation: Cells discounting against X-INT's leg kernel |
+| `scripts/zero_cost.py` | an addition's cost on the default path: two kernels, one process |
+| `run_once.sh` | project once, discount many: cases (a) (b) (c) before / after |
 | `run_before_after.sh` | fused / tables before (lib of `ead2bdf`) and after the kernel optimisation |
 | `repro_*.py` | platform findings |
 | `results/` | raw JSON lines (`parity`, `bench`, `kbench`, `rerun`, `compare_bonds`, `ablate_before`, `before_after`; `*_11ddf2e*` and `grouping_error.jsonl` are from the first version, with buckets and reference Cells), `bench_tables.md`, `codesize.json`, reproducer outputs |

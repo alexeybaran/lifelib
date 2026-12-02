@@ -159,6 +159,11 @@ def amortise(kind: cython.longlong[::1], cpn0: cython.double[::1], margin: cytho
     r_e: cython.double
     slot: cython.Py_ssize_t
     wend: cython.longlong
+    nk: cython.Py_ssize_t
+    kk: cython.Py_ssize_t
+    xni: cython.double
+    xsp: cython.double
+    xup: cython.double
     dbuf: cython.double[24]
     fbuf: cython.double[512]
     if not cython.compiled:
@@ -193,7 +198,10 @@ def amortise(kind: cython.longlong[::1], cpn0: cython.double[::1], margin: cytho
                 while w <= wend:
                     fbuf[w] = sched_frac(cpn0[i], term[i] - (age0[i] + w - 1), age0[i] + w, io[i])
                     w += 1
-            for k in range(nv):
+            # a fixed loan whose rate tables are shared by the views has the same flows in
+            # every view: projected once (view 0), its increments added to every view's rows
+            nk = 1 if (kind[i] == 0 and nsv == 1 and ndv == 1) else nv
+            for k in range(nk):
                 ks = k if nsv > 1 else 0
                 kd = k if ndv > 1 else 0
                 b = bal0[i]
@@ -203,7 +211,11 @@ def amortise(kind: cython.longlong[::1], cpn0: cython.double[::1], margin: cytho
                 for j in range(lag):
                     dbuf[(v0 + 1 + j) % lag] = pend0[i, j]
                 slot = (v0 + 1) % lag             # dbuf[slot]: the default of month w - lag
-                rows[k, c, v0, BL] += b
+                if nk == 1:
+                    for kk in range(nv):
+                        rows[kk, c, v0, BL] += b
+                else:
+                    rows[k, c, v0, BL] += b
                 q = 0
                 if k == 0:
                     while q < ns and save_v[q] < v0:
@@ -220,6 +232,9 @@ def amortise(kind: cython.longlong[::1], cpn0: cython.double[::1], margin: cytho
                     rate = note_rate(kind[i], cpn0[i], margin[i], rfreq[i], floor_[i], cap[i],
                                      a_prev, idx[k, w - 1], rate)
                     d = 0.0
+                    xni = 0.0
+                    xsp = 0.0
+                    xup = 0.0
                     if b > 0.0 and a_prev < term[i]:
                         if kind[i] == 0:
                             frac = fbuf[w]
@@ -243,10 +258,9 @@ def amortise(kind: cython.longlong[::1], cpn0: cython.double[::1], margin: cytho
                         sched = perf * frac
                         prep = (perf - sched) * smm[gp[i], ks, w + offp[i]]
                         b = perf - sched - prep
-                        rows[k, c, w, NI] += perf * rate / 12.0 - perf * sfee[i] / 12.0
-                        rows[k, c, w, SP] += sched
-                        rows[k, c, w, UP] += prep
-                        rows[k, c, w, DF] += d
+                        xni = perf * rate / 12.0 - perf * sfee[i] / 12.0
+                        xsp = sched
+                        xup = prep
                     else:
                         b = 0.0
                     dl = dbuf[slot]                  # the default of month w - lag
@@ -254,9 +268,23 @@ def amortise(kind: cython.longlong[::1], cpn0: cython.double[::1], margin: cytho
                     slot += 1
                     if slot == lag:
                         slot = 0
-                    rows[k, c, w, RC] += dl * (1.0 - sv)
-                    rows[k, c, w, LS] += dl * sv
-                    rows[k, c, w, BL] += b
+                    if nk == 1:
+                        for kk in range(nv):
+                            rows[kk, c, w, NI] += xni
+                            rows[kk, c, w, SP] += xsp
+                            rows[kk, c, w, UP] += xup
+                            rows[kk, c, w, DF] += d
+                            rows[kk, c, w, RC] += dl * (1.0 - sv)
+                            rows[kk, c, w, LS] += dl * sv
+                            rows[kk, c, w, BL] += b
+                    else:
+                        rows[k, c, w, NI] += xni
+                        rows[k, c, w, SP] += xsp
+                        rows[k, c, w, UP] += xup
+                        rows[k, c, w, DF] += d
+                        rows[k, c, w, RC] += dl * (1.0 - sv)
+                        rows[k, c, w, LS] += dl * sv
+                        rows[k, c, w, BL] += b
                     if q < ns and save_v[q] == w:
                         est[i, q, 0] = b
                         est[i, q, 1] = rate

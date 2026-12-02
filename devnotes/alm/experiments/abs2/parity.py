@@ -19,7 +19,8 @@ import runtime
 
 VARIANTS = {'fused': {}, 'tables': {'method': 1}, 'chunked': {'method': 2},
             'cells': {'prepay_model': 2, 'default_model': 2},
-            'user_age': {'prepay_model': 1, 'default_model': 1}}
+            'user_age': {'prepay_model': 1, 'default_model': 1},
+            'cpr_age': {'prepay_model': 1}}
 
 sys.path.insert(1, str(runtime.env.HERE / 'tests'))   # the independent oracle lives with the tests
 import market as M      # noqa: E402

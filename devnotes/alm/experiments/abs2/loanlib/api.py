@@ -225,8 +225,8 @@ def project_grouped(tape, v0, state, mr, idx, cp, cd, cs, lag, save_v=(), start=
     g, rep = prepay_keys(T, v0s, state, cp[1]) if keys is None else keys
     R = {k: _c(T[k][rep], T[k].dtype) for k in TERMS[:8]}
     rate_r, cum_r = _c(np.asarray(state['rate'])[rep]), _c(np.asarray(state['cum'])[rep])
-    mrp, idxp = mr, idx
-    smm = np.zeros((len(rep), nv, nw))
+    mrp, idxp = (mr[:1], idx[:1]) if cp[2] == 0.0 else (mr, idx)   # refinancing off: no
+    smm = np.zeros((len(rep), idxp.shape[0], nw))                   # market input, one view
     v0r = v0s[rep]
 
     def fill(_, r0, r1):
@@ -270,6 +270,8 @@ def prepay_table(tape, v0, state, mr, idx, cp, lag, save_v=(), start=None, r0=0,
     n = len(T['bal0'])
     r1 = n if r1 is None else r1
     m = r1 - r0
+    if cp[2] == 0.0:        # refinancing off: no market input, one table row for every view
+        mr, idx = mr[:1], idx[:1]
     nv, nw = idx.shape
     v0s = _starts(n, v0, start)[r0:r1]
     sv = _c(save_v, np.int64)
