@@ -86,7 +86,9 @@ for s, ks in plan.items():
         for t in range(R.v0() - 1, R.last() + 1):
             R.cash(t); R.coll(t); R.qty(t); R.value(t); R.enc(t)
         for t in range(R.v0(), R.last() + 1):
-            R.month_row(t); R.buffer(t); R.buffer_after(t); R.call_pre(t)
+            R.month_row(t); R.call_pre(t)
+            if R.is_decision(t):              # where the model reads the buffer
+                R.buffer(t); R.buffer_after(t)
         for t in range(R.v0(), R.last() + 1):
             if R.is_decision(t):
                 D = R.Decision[t]
@@ -163,6 +165,9 @@ def trace_specs(T, opening_book, opening_weights, n_rows=3):
     sw = books.prepare([U.irs('USD', U.serial(2024, 11, 15), 20, 0.040, True, 'CPTY2')],
                        U.conventions())
     hedged = Position(books=((0, small), (-3, sw)), units=(w, np.array([4.0e5])))
+    # monthly reinvestment reads the buffer every month: supplied rows would need the supplier's
+    # expectations at monthly nodes (W1 builds it with yearly ones), so these runs hold none
+    plain = Position(books=((0, small),), units=(w,), cash=(('USD', 1.0e5), ('EUR', 2.0e4)))
     lp = StrategySpec('mandate')
     nb = (('buffer_method', 'none'),)
     k = TRACE_BASE
@@ -189,9 +194,9 @@ def trace_specs(T, opening_book, opening_weights, n_rows=3):
                        label='trace: forward view (one decision, at 23)'),
         k + 9: RunSpec(horizon=min(13, T), opening=Scaled(), valuation='selective',
                        label='trace: Scaled opening, selective valuation'),
-        k + 10: RunSpec(horizon=H, opening=pos, label='trace: LP, monthly reinvestment',
+        k + 10: RunSpec(horizon=H, opening=plain, label='trace: LP, monthly reinvestment',
                         strategy=StrategySpec('mandate', (('between', 'reinvest'),))),
-        k + 11: RunSpec(horizon=H, opening=pos, merge=MergePolicy(threshold=2),
+        k + 11: RunSpec(horizon=H, opening=plain, merge=MergePolicy(threshold=2),
                         label='trace: rule, reinvestment pro rata, merged',
                         strategy=StrategySpec('rule', (('between', 'reinvest'),
                                                        ('reinvest_mode', 'pro_rata'),
