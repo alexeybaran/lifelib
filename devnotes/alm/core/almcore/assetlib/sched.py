@@ -22,7 +22,8 @@ import numpy as np
 _MODEL = None
 _DIR = None
 CACHE_FILE = os.environ.get("ALMCORE_SCHED_CACHE",
-                            os.path.expanduser("~/alm_build/core1/sched_cache.pkl"))
+                            os.path.join(os.path.expanduser(os.environ.get("ALM_BUILD", "~/alm_build/core1")),
+                                         "sched_cache.pkl"))
 CACHE = {}
 if os.path.exists(CACHE_FILE):
     try:

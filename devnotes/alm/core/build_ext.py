@@ -11,7 +11,8 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-DEST = Path(sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/alm_build/core1/pkg'))
+DEST = Path(sys.argv[1] if len(sys.argv) > 1 else
+            os.path.join(os.path.expanduser(os.environ.get('ALM_BUILD', '~/alm_build/core1')), 'pkg'))
 KERNELS = ['almcore/marketlib/context.py', 'almcore/assetlib/legkern.py']
 
 SETUP = '''
@@ -36,6 +37,7 @@ def main():
     shutil.copytree(HERE / 'almcore', DEST / 'almcore',
                     ignore=shutil.ignore_patterns('__pycache__', '*.so', '*.c'))
     (DEST / 'setup_kernels.py').write_text(SETUP % KERNELS)
+    (DEST / 'SOURCE.txt').write_text(str(HERE))
     subprocess.check_call([sys.executable, 'setup_kernels.py'], cwd=DEST)
     for k in KERNELS:
         so = list((DEST / Path(k).parent).glob(Path(k).stem + '.*.so'))

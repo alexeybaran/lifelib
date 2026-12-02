@@ -123,13 +123,14 @@ def specs():
 
 def _tag():
     h = hashlib.sha1()
-    for f in sorted((ROOT / 'model').glob('*.py')) + [HERE / 'model_fixture.py']:
+    for f in (sorted((ROOT / 'model').glob('*.py')) + sorted((ROOT / 'almcore').rglob('*.py'))
+              + [HERE / 'model_fixture.py']):
         h.update(f.read_bytes())
     return h.hexdigest()[:10]
 
 
 def get():
-    folder = Path(os.path.expanduser('~/alm_build/core1/test36'))
+    folder = almcore_path.ROOT / 'test36'
     stamp = folder / 'tag.txt'
     pkg = 'core_test_model'
     if not (stamp.exists() and stamp.read_text() == _tag() and (folder / pkg).exists()):

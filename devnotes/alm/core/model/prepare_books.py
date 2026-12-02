@@ -10,7 +10,7 @@ from almcore.assetlib import sched
 
 from . import universe as U
 
-OUT = os.path.expanduser('~/alm_build/core1/books')
+OUT = os.path.join(os.path.expanduser(os.environ.get('ALM_BUILD', '~/alm_build/core1')), 'books')
 
 
 def path(name):
