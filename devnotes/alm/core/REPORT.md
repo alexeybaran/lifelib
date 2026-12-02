@@ -63,13 +63,27 @@ fast; CORE-1's `optimiser_at` is gone.
   (the reserved setting sells); the stress call is met from it, a later call with it spent
   forces a sale; the next decision rebuilds it as far as free units allow (gap reported).
 * **Monthly reinvestment in the SAA** (`between='reinvest'`; default off, results unchanged).
-  Choices made: buckets currency × family × tenor (3 bands); target = cash floor + the
-  decision's buffer + `reinvest_cash_share` × assets; the representative candidate per bucket
+  Choices made: buckets currency × family × tenor (3 bands); target = the operating cash +
+  the buffer below, recomputed monthly; the representative candidate per bucket
   (pro rata a setting); the pool is the latest decision's template repriced monthly (one row per
   bucket, not 1,006); a bucket the pool does not offer is skipped and the rest renormalised;
   no derivatives; limits are enforced at decisions only. Tests:
   `test_monthly_reinvestment_in_the_saa[29,30]`, `test_reinvestment_merged_equals_unmerged`,
   identities and replay on runs 29-31.
+* **The cash buffer** (owner's final wording after three refinements, each acknowledged):
+  `buffer(v) = operating_cash × assets(v) + max(0, −[Σ 12 months' expected asset receipts
+  (non-derivative legs) − liability payments + min(0, worst instantaneous stressed change of the
+  derivatives' value at v)])`, net across netting sets (gross, linear × multiplier settings);
+  the stress acts on the derivatives' value only. Choices: liability payments are the product
+  model's expected flows at the latest valuation close, shifted to the window (expectations as
+  of the node, up to 11 months old between closes); `operating_cash` (2%) of the positions'
+  market value, cash excluded (at a decision the positions held at its close; between
+  decisions the latest decision's value, held) replaces `cash_floor_ratio` (× liability value)
+  and `reinvest_cash_share` and is the cash floor; the bracket is the decision's buffer and,
+  recomputed every month (both parts: the stressed revaluation of the derivative legs is cheap),
+  the reinvestment target's. The instantaneous call alone (`'stress'`, `'linear'`) and
+  `'none'` remain settings. Tests: `test_net_outflow_buffer_rules` ((i), (ii), (v), net /
+  gross), `test_buffer_ignores_derivative_settlements` (iii), `test_buffer_no_lookahead` (iv).
 * **Compilation on a designed sample, ranges declared** (below).
 * **Working answers**: W1 stays on the rule, with the LP as a second reference (run 2, and run 4
   with reinvestment); liability closes declared at build (a missing close raises); merging above
