@@ -2,7 +2,8 @@
 
 Every difference between each released `X_SEC` (lifelib-products main `4de4d352`) and its higher-level `X_SECH`
 (this branch), cell by cell, in exactly one bucket: the block of syntax that made the SEC construct unnecessary, or
-one of the not-syntax buckets B, C and E. The baseline is SEC, not SE. Section 1 is the bucket tables; section 2 the
+one of the not-syntax buckets B, C and E. The baseline is SEC, not SE. Section 0 reconciles the current, tables-only
+texts. Sections 1 to 5 are the record for the texts made earlier from SE: section 1 is the bucket tables; section 2 the
 totals per bucket; section 3 the buckets with little or no benefit; section 4 the lowered sites per compiler block in
 each build; section 5 why PA_UK and Term_US measure below 1; section 6 the override list.
 
@@ -24,7 +25,7 @@ hard cases:
 - **Moves.** Where logic moves from one item to another (a refusal out of a removed helper into its caller, a count
   cell's check into the table that replaces it), both items go to the same bucket.
 
-**Validation on MYGA.** CASE-MYGA section 2 groups the same changes by construct. The buckets reproduce it:
+**Validation on MYGA** (the earlier text). CASE-MYGA section 2, as it then stood, grouped the same changes by construct. The buckets reproduced it:
 - `Data`: buckets 1 + 2 = −64 − 42 = **−106** (row reads); 3 + 4 + 5 = −28 − 39 − 26 = **−93** (arrays and
   extents); B = **0** (SE's spelling).
 - `Projection`: 1 + 2 = **−2**; 3 + 4 + 5 = −1 + 0 + 4 = **+3**; B = **−16**.
@@ -53,6 +54,136 @@ Buckets:
 - **B** SE's spelling where SEC differs only in form.
 - **C** items that exist only for the domain rule.
 - **E** anything else, each item named.
+
+## 0. The tables-only texts (current)
+
+The committed `X_SECH` texts are now **the released `X_SEC` text with table improvements only** (`sech/CASE-ALL.md`):
+buckets 1 to 6 keep the higher-level form, and every other item takes the released text. Reconciled by `blocks.py`
+on the committed texts at `303782e2`, with the override files as committed: every remaining difference from the
+released text is in buckets 1 to 6. Buckets 7, 8, 9, B, C and E are empty in every model, and nothing is unclassed.
+282 items carry an override, listed in section 6.
+
+Totals per bucket:
+
+| bucket | Data lines | Data cells | Projection lines | Projection cells | items | models |
+|---|---:|---:|---:|---:|---:|---|
+| 1 row attribute read | -1,804 | -395 | -7 | -15 | 1041 | 19 |
+| 2 text decode from the row | -362 | -120 | +42 | -1 | 259 | 19 |
+| 3 keyed table read | -653 | -47 | +78 | +2 | 261 | 19 |
+| 4 membership | -488 | -78 | -46 | -1 | 116 | 15 |
+| 5 step lookup (asof) | -131 | -7 | +4 | +2 | 11 | 2: RILA_US, MYGA_US |
+| 6 per-policy sub-table / prefix view | -197 | -11 | +29 | +0 | 45 | 4: IP_UK, DIA_US, FIA_US, VA_US |
+| 7 vectors (list cells) | | | | | 0 | none |
+| 8 generators and reductions | | | | | 0 | none |
+| 9 tuple / multi-value cells | | | | | 0 | none |
+| B SE spelling | | | | | 0 | none |
+| C domain rule | | | | | 0 | none |
+| E other | | | | | 0 | none |
+
+Line deltas, `Data`:
+
+| model | 1 | 2 | 3 | 4 | 5 | 6 | total | released → higher |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Term_US | +3 |  | -2 | -32 |  |  | -31 | 242 → 211 |
+| ULB_UK | -43 | -6 | -17 |  |  |  | -66 | 297 → 231 |
+| CI_UK | -51 | -18 | -6 |  |  |  | -75 | 407 → 332 |
+| WholeLife_US | -1 | -11 | -51 | -86 |  |  | -149 | 545 → 396 |
+| Term_UK | -65 | -36 | -29 | -3 |  |  | -133 | 543 → 410 |
+| SPIA_US | -333 | -28 | -11 | -40 |  |  | -412 | 674 → 262 |
+| WOL_UK | -32 | -12 | -12 |  |  |  | -56 | 435 → 379 |
+| UL_US | -69 | -12 | -35 | -9 |  |  | -125 | 609 → 484 |
+| IP_UK | -31 | -12 | -72 | -3 |  | -11 | -129 | 562 → 433 |
+| PA_UK | -267 | -27 | -15 |  |  |  | -309 | 604 → 295 |
+| ULSG_US | -80 | -20 | -49 | -30 |  |  | -179 | 600 → 421 |
+| WP_UK | -45 |  | -14 |  |  |  | -59 | 399 → 340 |
+| VUL_US | -80 | -10 | -30 | -41 |  |  | -161 | 787 → 626 |
+| DIA_US | -331 | -41 | -21 | -48 |  | -30 | -471 | 1,093 → 622 |
+| IUL_US | -87 | -16 | -78 | -12 |  |  | -193 | 740 → 547 |
+| FIA_US | -78 | -21 | -44 | -41 |  | -34 | -218 | 820 → 602 |
+| VA_US | -67 | -30 | -67 | -34 |  | -122 | -320 | 1,076 → 756 |
+| RILA_US | -83 | -20 | -72 | -69 | -105 |  | -349 | 877 → 528 |
+| MYGA_US | -64 | -42 | -28 | -40 | -26 |  | -200 | 706 → 506 |
+| **all** | **-1,804** | **-362** | **-653** | **-488** | **-131** | **-197** | **-3,635** | **12,016 → 8,381** |
+
+Cell deltas, `Data`:
+
+| model | 1 | 2 | 3 | 4 | 5 | 6 | total | released → higher |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Term_US | -3 |  | -1 | -4 |  |  | -8 | 29 → 21 |
+| ULB_UK | -14 | -1 | -1 |  |  |  | -16 | 28 → 12 |
+| CI_UK | -14 | -3 | -1 |  |  |  | -18 | 31 → 13 |
+| WholeLife_US | -8 | -3 | -2 | -8 |  |  | -21 | 49 → 28 |
+| Term_UK | -18 | -6 | -3 | -1 |  |  | -28 | 45 → 17 |
+| SPIA_US | -40 | -11 | -1 | -6 |  |  | -58 | 70 → 12 |
+| WOL_UK | -12 | -2 | +0 |  |  |  | -14 | 30 → 16 |
+| UL_US | -17 | -6 | -2 | -1 |  |  | -26 | 53 → 27 |
+| IP_UK | -11 | -2 | -5 | -1 |  | -1 | -20 | 41 → 21 |
+| PA_UK | -36 | -11 | -1 |  |  |  | -48 | 59 → 11 |
+| ULSG_US | -20 | -4 | -5 | -4 |  |  | -33 | 56 → 23 |
+| WP_UK | -16 |  | +0 |  |  |  | -16 | 33 → 17 |
+| VUL_US | -19 | -5 | +0 | -4 |  |  | -28 | 65 → 37 |
+| DIA_US | -43 | -17 | -6 | -7 |  | -2 | -75 | 93 → 18 |
+| IUL_US | -24 | -8 | -6 | -2 |  |  | -40 | 68 → 28 |
+| FIA_US | -25 | -7 | -3 | -13 |  | -1 | -49 | 76 → 27 |
+| VA_US | -24 | -10 | -4 | -9 |  | -7 | -54 | 90 → 36 |
+| RILA_US | -29 | -10 | -5 | -9 | -5 |  | -58 | 81 → 23 |
+| MYGA_US | -22 | -14 | -1 | -9 | -2 |  | -48 | 75 → 27 |
+| **all** | **-395** | **-120** | **-47** | **-78** | **-7** | **-11** | **-658** | **1,072 → 414** |
+
+Line deltas, `Projection`:
+
+| model | 1 | 2 | 3 | 4 | 5 | 6 | total | released → higher |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Term_US | -1 | +0 | +2 |  |  |  | +1 | 268 → 269 |
+| ULB_UK | -2 | -5 | +0 |  |  |  | -7 | 546 → 539 |
+| CI_UK | -2 | +0 | +0 | +0 |  |  | -2 | 648 → 646 |
+| WholeLife_US | -6 | -5 | +7 |  |  |  | -4 | 550 → 546 |
+| Term_UK | -2 | +0 | +0 | -2 |  |  | -4 | 531 → 527 |
+| SPIA_US | +0 | +17 | +2 |  |  |  | +19 | 590 → 609 |
+| WOL_UK | -2 |  | +0 |  |  |  | -2 | 693 → 691 |
+| UL_US | +2 | +0 | +6 | -9 |  |  | -1 | 567 → 566 |
+| IP_UK | +4 | -6 | +12 |  |  | +5 | +15 | 772 → 787 |
+| PA_UK | +4 | +13 | +1 |  |  |  | +18 | 798 → 816 |
+| ULSG_US | -1 | +8 | +11 | -4 |  |  | +14 | 794 → 808 |
+| WP_UK | -2 | +0 | +0 |  |  |  | -2 | 1,134 → 1,132 |
+| VUL_US | +2 | +0 | +11 | -20 |  |  | -7 | 897 → 890 |
+| DIA_US | +4 | +20 | +0 |  |  | +4 | +28 | 1,110 → 1,138 |
+| IUL_US | +2 | +0 | +8 | -14 |  |  | -4 | 1,070 → 1,066 |
+| FIA_US | -1 | +0 | +2 | +0 |  | +4 | +5 | 1,215 → 1,220 |
+| VA_US | -2 | +0 | +5 |  |  | +16 | +19 | 1,385 → 1,404 |
+| RILA_US | -2 | +0 | +7 | +3 | +3 |  | +11 | 1,436 → 1,447 |
+| MYGA_US | -2 | +0 | +4 | +0 | +1 |  | +3 | 798 → 801 |
+| **all** | **-7** | **+42** | **+78** | **-46** | **+4** | **+29** | **+100** | **15,802 → 15,902** |
+
+Cell deltas, `Projection`:
+
+| model | 1 | 2 | 3 | 4 | 5 | 6 | total | released → higher |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Term_US | -1 | +0 | +0 |  |  |  | -1 | 64 → 63 |
+| ULB_UK | -1 | -1 | +0 |  |  |  | -2 | 89 → 87 |
+| CI_UK | -1 | +0 | +0 | +0 |  |  | -1 | 80 → 79 |
+| WholeLife_US | -3 | +2 | +0 |  |  |  | -1 | 118 → 117 |
+| Term_UK | -1 | +0 | +0 | +0 |  |  | -1 | 91 → 90 |
+| SPIA_US | -1 | +0 | +0 |  |  |  | -1 | 98 → 97 |
+| WOL_UK | -1 |  | +0 |  |  |  | -1 | 85 → 84 |
+| UL_US | +1 | +0 | +0 | +0 |  |  | +1 | 136 → 137 |
+| IP_UK | -1 | -2 | +0 |  |  | -1 | -4 | 89 → 85 |
+| PA_UK | -1 | +0 | +0 |  |  |  | -1 | 100 → 99 |
+| ULSG_US | -1 | +0 | +0 | -1 |  |  | -2 | 165 → 163 |
+| WP_UK | -1 | +0 | +0 |  |  |  | -1 | 124 → 123 |
+| VUL_US | +1 | +0 | +2 | +0 |  |  | +3 | 181 → 184 |
+| DIA_US | -1 | +0 | +0 |  |  | +1 | +0 | 154 → 154 |
+| IUL_US | +1 | +0 | +0 | +0 |  |  | +1 | 202 → 203 |
+| FIA_US | -1 | +0 | +0 | +0 |  | +0 | -1 | 200 → 199 |
+| VA_US | -1 | +0 | +0 |  |  | +0 | -1 | 241 → 240 |
+| RILA_US | -1 | +0 | +0 | +0 | +1 |  | +0 | 202 → 202 |
+| MYGA_US | -1 | +0 | +0 | +0 | +1 |  | +0 | 160 → 160 |
+| **all** | **-15** | **-1** | **+2** | **-1** | **+2** | **+0** | **-13** | **2,579 → 2,566** |
+
+Sections 1 to 5 below describe the texts made earlier from each model's SE text, measured on the proposed compiler
+`e23959e`, before the tables-only rule; they are kept as the record of that comparison. The stack depth of the
+tables-only texts is in `sech/CASE-ALL.md`, section 5: they keep the released year-step chains, and no head needs
+more C stack than the released build.
 
 ## 1. Model × bucket
 
@@ -402,44 +533,35 @@ Most of the gap is the text.
 
 ## 6. Overrides
 
-349 overrides in 19 files (`sech/harness/blocks_overrides/`). "Rule's class" is what the rules gave the
-item before the override.
+282 overrides in 19 files (`sech/harness/blocks_overrides/`), for the tables-only texts. "Rule's class" is
+what the rules gave the item before the override.
 
 | model | item | bucket | rule's class | note |
 |---|---|---|---|---|
-| Term_US | Data.`shock_lapse_table` | E | C | empty-table refusal moved in from shock_lapse_buckets; one move with it |
 | Term_US | Data.`premium_schedules` | 3 | unclassed | schedule count and checks of the padded premium array; checks moved into premium_rates_by_number, one move |
 | Term_US | Data.`premium_first_year` | 4 | 3 | first year per premium schedule; premium_pp_ann_py now tests key membership |
 | Term_US | Data.`premium_last_year` | 4 | 3 | last year per premium schedule; premium_pp_ann_py now tests key membership |
-| Term_US | Data.`shock_lapse_buckets` | E | unclassed | bucket count of the shock lapse table; its refusal moved into shock_lapse_table, shock_lapse_rate iterates the table rows |
-| Term_US | Data.`shock_lapse_jump_lo` | E | unclassed | column vector of the shock lapse table; shock_lapse_rate iterates the table rows |
-| Term_US | Data.`shock_lapse_jump_hi` | E | unclassed | column vector of the shock lapse table; shock_lapse_rate iterates the table rows |
-| Term_US | Data.`shock_lapse_bucket_rate` | E | unclassed | column vector of the shock lapse table; shock_lapse_rate iterates the table rows |
-| Term_US | Projection.`band` | 1 | unclassed | band computed from the row's sum_assured as SE does, in place of Data.band()[idx] |
+| Term_US | Projection.`band` | 1 | 1 | the row's band column (Data.model_points holds Data.band), in place of Data.band()[idx] |
 | Term_US | Projection.`policy_term` | 2 | unclassed | decoded from the row's plan text, int(plan()[1:]), in place of Data.policy_term()[idx] |
-| Term_US | Projection.`modal_factor` | 2 | B | compares the row's premium_mode text in place of the prem_cycle code; adds SE's invalid-mode refusal (C) |
 | Term_US | Projection.`prem_cycle` | 2 | unclassed | decoded from the row's premium_mode text in place of Data.prem_cycle()[idx] |
-| Term_US | Projection.`shock_lapse_rate` | E | unclassed | iterates the shock lapse table rows as SE does, in place of its column vectors and bucket count |
 | ULB_UK | Data.`wd_pattern_code` | 2 | 1 | integer code vector decoded from the wd_pattern text; wd_rate now compares the row's text |
 | ULB_UK | Data.`gmdb_flag` | 1 | 2 | a boolean column the released text parses through its text; the higher text reads the boolean from the row, as its Projection reader does |
 | ULB_UK | Projection.`wd_pattern_code` | 2 | unclassed | accessor of the decoded code vector; wd_rate now compares the row's text |
-| ULB_UK | Projection.`proj_len` | B | unclassed | min operands bound to names in released, passed straight as SE does; point_id (1) |
 | ULB_UK | Projection.`surr_rate` | 1 | B | point_id() read as the point_id Reference only |
-| ULB_UK | Projection.`wd_cum_pp` | B | unclassed | year-warming branch to wd_cum_pp_py dropped, SE's one-line prior; one move with wd_cum_pp_py |
 | ULB_UK | Projection.`allowance_cum_pp` | 1 | B | point_id() read as the point_id Reference only |
-| ULB_UK | Projection.`claims` | 8 | B | hand-written add replaced by sum() over a generator |
 | ULB_UK | Projection.`NONE` | 2 | unclassed | wd_pattern code constant; wd_rate now compares the row's text |
 | ULB_UK | Projection.`ALLOWANCE_5PCT` | 2 | unclassed | wd_pattern code constant; wd_rate now compares the row's text |
 | ULB_UK | Projection.`CUSTOM` | 2 | unclassed | wd_pattern code constant; wd_rate now compares the row's text |
 | CI_UK | Data.`children_cover` | 1 | 2 | a boolean column the released text parses through its text; the higher text reads the boolean from the row, as its Projection reader does |
 | CI_UK | Data.`indexation` | 1 | 2 | a boolean column the released text parses through its text; the higher text reads the boolean from the row, as its Projection reader does |
-| CI_UK | Data.`ci_rates_by_number` | 3 | unclassed | CI rate table re-keyed by (rate_group, age), read by pivot_interp |
-| CI_UK | Data.`pivot_interp` | 3 | unclassed | log-linear pivot interpolation moved out of the padded i_ci_array and q_d_array builders |
+| CI_UK | Data.`i_ci_array` | 3 | unclassed | the released interpolation kept, its result a frame keyed by (rate_group, age) read by .loc in place of the padded [group, age] array |
+| CI_UK | Data.`q_d_array` | 3 | unclassed | the released interpolation kept, its result a frame keyed by (rate_group, age) read by .loc in place of the padded [group, age] array |
 | CI_UK | Projection.`is_accelerated` | 2 | unclassed | compares the row's contract_type text in place of Data.is_accelerated()[idx] |
 | CI_UK | Projection.`is_joint` | 2 | unclassed | compares the row's life_basis text in place of Data.is_joint()[idx] |
+| CI_UK | Projection.`sex` | 4 | B | refuses life 2 on a single-life point, whose joint columns the row holds blank, where released returned the blank as NaN: the owner's array-accident decision, listed in grid_accidents |
+| CI_UK | Projection.`smoker` | 4 | B | refuses life 2 on a single-life point, as sex does; listed in grid_accidents |
 | CI_UK | Projection.`is_reviewable` | 2 | unclassed | compares the row's premium_guarantee text in place of Data.is_reviewable()[idx] |
-| CI_UK | Projection.`proj_len` | 1 | unclassed | point_id() read as the point_id Reference; is_reviewable() test written as the row's text comparison (2) |
-| CI_UK | Projection.`claims` | 8 | B | hand Neumaier sum over four parts replaced by sum() over a generator |
+| CI_UK | Projection.`proj_len` | 1 | 1 | point_id() read as the point_id Reference only |
 | CI_UK | Projection.`check_claim_split_resid` | 1 | B | point_id() read as the point_id Reference only |
 | WholeLife_US | Data.`dividend_option_code` | 2 | 1 | code vector decoded from the dividend_option text; Projection compares the row's text |
 | WholeLife_US | Data.`has_premium_rate` | 4 | 3 | 0/1 presence vector; premium_rate tests key in table.index |
@@ -449,26 +571,17 @@ item before the override.
 | WholeLife_US | Projection.`dividend_option_code` | 2 | unclassed | code accessor; callers use the is_div_* text decodes |
 | WholeLife_US | Projection.`annual_premium` | 1 | unclassed | accessor at [idx]; premium_pp_ann reads the row's column inline, one move with it |
 | WholeLife_US | Projection.`pua_rider_premium` | 1 | unclassed | accessor at [idx]; rider_premium_pp_ann and mec_flag read the row's column inline, one move with them |
-| WholeLife_US | Projection.`is_blended` | 2 | B | dividend_option() text compare in place of the code; line joined (B) |
-| WholeLife_US | Projection.`policy_term` | 2 | B | premium_period() text compares in place of codes; adds an invalid-period refusal (C) |
+| WholeLife_US | Projection.`is_blended` | 2 | unclassed | dividend_option() text compare in place of the code |
+| WholeLife_US | Projection.`policy_term` | 2 | B | premium_period() text compares in place of codes |
 | WholeLife_US | Projection.`mec_flag` | 2 | B | premium_period() text compare in place of the code; pua_rider_premium read from the row (1) |
-| WholeLife_US | Projection.`modal_factor` | 2 | B | premium_mode() text compares in place of prem_cycle codes; adds an invalid-mode refusal (C) |
 | WholeLife_US | Projection.`prem_cycle` | 2 | unclassed | decodes premium_mode text in place of the Data code vector |
 | WholeLife_US | Projection.`premium_pp_ann` | 1 | B | reads annual_premium from the row inline; the removed accessor's move |
 | WholeLife_US | Projection.`premium_net_pp_ann` | 2 | unclassed | is_reduce_prem() in place of the dividend option code compare |
 | WholeLife_US | Projection.`rider_premium_pp_ann` | 1 | B | reads pua_rider_premium from the row inline; the removed accessor's move |
-| WholeLife_US | Projection.`nsp_mth` | B | B | lo, hi = ... in one line as SE writes it, in place of two assignments |
 | WholeLife_US | Projection.`div_to_pua` | 2 | unclassed | is_div_pua()/is_reduce_prem() in place of the dividend option code compares |
 | WholeLife_US | Projection.`div_cash` | 2 | unclassed | is_div_cash() in place of the dividend option code compare |
 | WholeLife_US | Projection.`div_accum` | 2 | unclassed | is_div_accum() in place of the dividend option code compare |
-| WholeLife_US | Projection.`pua_face_rider` | B | B | lo, hi = ... in one line as SE writes it, in place of two assignments |
 | WholeLife_US | Projection.`pua_face_offset` | 2 | unclassed | is_reduce_prem() in place of the dividend option code compare |
-| WholeLife_US | Projection.`claims` | B | 8 | one claims(t, kind) cell as SE writes it, the split claim cells inlined as kinds; ALL is a sum over the kinds (8) |
-| WholeLife_US | Projection.`claims_death` | B | B | a released helper cell SE does not have, inlined as a kind of claims(t, kind), one move with claims |
-| WholeLife_US | Projection.`claims_lapse` | B | B | a released helper cell SE does not have, inlined as a kind of claims(t, kind), one move with claims |
-| WholeLife_US | Projection.`claims_maturity` | B | B | a released helper cell SE does not have, inlined as a kind of claims(t, kind), one move with claims |
-| WholeLife_US | Projection.`liability_cf` | B | unclassed | calls claims(t, kind) as SE writes it, in place of the split claim cells |
-| WholeLife_US | Projection.`result_cf` | B | B | calls claims(t, kind) as SE writes it, in place of the split claim cells |
 | WholeLife_US | Projection.`TO_100` | 2 | unclassed | integer code constant removed; premium_period text compared |
 | WholeLife_US | Projection.`PAY_10` | 2 | unclassed | integer code constant removed; premium_period text compared |
 | WholeLife_US | Projection.`PAY_20` | 2 | unclassed | integer code constant removed; premium_period text compared |
@@ -478,35 +591,30 @@ item before the override.
 | WholeLife_US | Projection.`ACCUM` | 2 | unclassed | integer code constant removed; dividend_option text compared |
 | WholeLife_US | Projection.`REDUCE_PREM` | 2 | unclassed | integer code constant removed; dividend_option text compared |
 | WholeLife_US | Projection.`NONE` | 2 | unclassed | integer code constant removed; dividend_option text compared |
-| WholeLife_US | Projection.`ALL` | B | unclassed | the ALL kind of SE's claims(t, kind), with the split claim cells inlined |
-| Term_UK | Data.`model_point_table` | B | unclassed | refusal message lines rewrapped as SE wraps them; no code change |
 | Term_UK | Data.`wop_pipeline_count` | 1 | B | returns the Series keyed by point_id in place of a numpy vector read at [idx] |
 | Term_UK | Data.`wop_pipeline_last` | 1 | B | returns the Series keyed by point_id in place of a numpy vector read at [idx] |
 | Term_UK | Data.`indexation` | 1 | 2 | a boolean column the released text parses through its text; the higher text reads the boolean from the row, as its Projection reader does |
 | Term_UK | Data.`wop` | 1 | 2 | a boolean column the released text parses through its text; the higher text reads the boolean from the row, as its Projection reader does |
-| Term_UK | Projection.`wop_deferred_init` | 4 | 3 | lag range guard dropped for the KeyError of .loc; keyed read (3) |
-| Term_UK | Projection.`proj_len` | B | 4 | refusal messages rewrapped as SE wraps them; also point_id keying (1) |
-| Term_UK | Projection.`check_fib_ledger_resid` | 8 | B | hand-compensated summation loop replaced by sum over a generator |
-| SPIA_US | Data.`point_id` | E | unclassed | refusal messages re-wrapped only; no code change and SE has no such cell |
+| Term_UK | Projection.`sex` | 4 | B | refuses life 2 on a single-life point, whose joint columns the row holds blank, where released returned the blank as NaN: the owner's array-accident decision, listed in grid_accidents |
+| Term_UK | Projection.`smoker` | 4 | B | refuses life 2 on a single-life point, as sex does; listed in grid_accidents |
+| Term_UK | Projection.`wop_deferred_init` | 4 | 3 | lag range guard dropped for the KeyError of .loc, the pipeline read by (point_id, lag) (3) |
 | SPIA_US | Data.`mort_sexes` | 3 | unclassed | removed; its table validation moved into mort_rates, which builds the keyed table, one move (refusals, C) |
 | SPIA_US | Data.`improvement_sexes` | 3 | unclassed | removed; its table validation moved into improvement_rates, which builds the keyed table, one move (refusals, C) |
 | SPIA_US | Data.`mort_rates` | 3 | unclassed | keyed mortality table by (age, sex) behind mort_rates_by_number; validation moved in from mort_sexes (C) |
 | SPIA_US | Data.`improvement_rates` | 3 | unclassed | keyed improvement table by (age, sex) behind improvement_rates_by_number; validation moved in from improvement_sexes (C) |
 | SPIA_US | Data.`np` | 1 | unclassed | numpy Module reference dropped; its users were the removed per-policy vectors (1) and padded arrays (3) |
-| SPIA_US | Projection.`horizon_mths` | 8 | B | min over a list of the lives' ages replaces the hand-written compare |
-| SPIA_US | Projection.`surr_charge_rate` | 3 | 9 | keyed .loc read of the scale replaces the padded array; first/last cells inlined (4) by tuple unpacking (9) |
-| WOL_UK | Data.`lapse_last_year` | 3 | unclassed | per-cell last-year array becomes a table keyed by cell, read by .loc; the Projection lapse_last_year read moved into lapse_rate_base, one move |
+| SPIA_US | Projection.`surr_charge_rate` | 3 | 3 | keyed .loc read of the scale replaces the padded array; its first and last years read from the scale's index replace the removed extent cells (4) |
+| WOL_UK | Data.`lapse_last_year` | 3 | unclassed | the per-cell last-year array becomes a table keyed by cell, read by .loc in Projection.lapse_last_year, with the released table check |
 | WOL_UK | Projection.`cover_pp` | 1 | B | point_id() read as point_id in the refusal message only |
 | WOL_UK | Projection.`premium_pp` | 1 | B | point_id() read as point_id in the refusal message only |
-| WOL_UK | Projection.`lapse_rate_base` | 3 | 3 | keyed .loc reads of the lapse table and of the last year; the latter moved in from the removed lapse_last_year |
-| WOL_UK | Projection.`lapse_last_year` | 3 | unclassed | removed; its read of Data.lapse_last_year moved into lapse_rate_base as a .loc read, one move with it |
+| WOL_UK | Projection.`lapse_rate_base` | 3 | 3 | keyed .loc read of the lapse table by cell number and policy year, in place of the padded array |
+| WOL_UK | Projection.`lapse_last_year` | 3 | 3 | the cell's last year read from Data.lapse_last_year by .loc at the cell code, in place of the array element |
 | WOL_UK | Projection.`benefit_pp` | 1 | B | point_id() read as point_id in the refusal message only |
 | WOL_UK | Projection.`premiums` | 1 | B | point_id() read as point_id in the refusal message only |
-| WOL_UK | Projection.`claims` | 8 | B | sum over the kinds replaces the hand-written add; also point_id() read as point_id (1) |
+| WOL_UK | Projection.`claims` | 1 | B | point_id() read as point_id in the refusal message only |
 | WOL_UK | Projection.`expenses` | 1 | B | point_id() read as point_id in the refusal message only |
 | WOL_UK | Projection.`commissions` | 1 | B | point_id() read as point_id in the refusal message only |
 | WOL_UK | Projection.`net_cf` | 1 | B | point_id() read as point_id in the refusal message only |
-| WOL_UK | Projection.`check_pols_roll_fwd` | 8 | B | all() over a generator replaces the hand loop with early return |
 | UL_US | Data.`coi_schedules` | 3 | unclassed | schedule count sizing the padded coi_rate_array removed; its coi_rates refusals (C) moved into coi_rate_last_years, one move |
 | UL_US | Data.`coi_schedule` | 3 | unclassed | checks the table through coi_rate_last_years in place of the removed coi_schedules, one move with it |
 | UL_US | Data.`coi_rate_last_years` | 3 | B | per-policy last-year vector becomes a table keyed by sex, class and age; the coi_rates refusals (C) moved in from the removed coi_schedules |
@@ -527,50 +635,41 @@ item before the override.
 | UL_US | Projection.`coi_rate_guar_py` | 4 | 3 | the y < 1 range guard and refusal dropped for the table's KeyError; padded array read becomes .loc (3) |
 | UL_US | Projection.`coi_rate_last_year` | 4 | 3 | the no-scale guard and refusal dropped for the table's KeyError; per-policy vector read becomes .loc (3) |
 | UL_US | Projection.`lapse_rate_base_py` | 4 | 3 | the y < 1 range guard and refusal dropped for the table's KeyError; padded array read becomes .loc (3) |
-| UL_US | Projection.`claims` | B | 8 | claims_death and claims_lapse inlined as kinds of one claims(t, kind) as SE writes it; ALL is sum over the kinds (8) |
-| UL_US | Projection.`net_cf` | B | unclassed | calls claims(t, ALL) as SE writes it, with claims_death and claims_lapse inlined into claims |
-| UL_US | Projection.`ALL` | B | unclassed | the ALL kind constant SE's claims(t, kind) uses, with claims_death and claims_lapse inlined |
 | IP_UK | Data.`escalation_rpi` | 2 | 1 | 0/1 vector decoded from the escalation text; Projection compares the row's escalation to "RPI" |
 | IP_UK | Data.`recovery_code` | 2 | 1 | code vector decoded from the recovery_basis text; Projection compares the row's recovery_basis to "exit" |
-| IP_UK | Data.`future_horizon_mth` | B | unclassed | the Reference as SE writes it, 120, not 120.0 |
+| IP_UK | Data.`cohort_z_max` | 6 | 4 | per-point largest-z vector removed; Projection.claim_dur_init loops over the point's sub-table of the cohorts (a move, as claim_dur_init) |
 | IP_UK | Projection.`occ_class` | 1 | 1 | row read; the refusal of an unknown class (C) moved in from the removed Data.inception_schedule lookup |
 | IP_UK | Projection.`deferred_weeks` | 1 | 1 | row read; the refusal of an unknown deferral (C) moved in from the removed Data.inception_schedule lookup |
 | IP_UK | Projection.`inception_schedule` | 6 | unclassed | per-policy index into the padded inception array removed; inception_rate keys the sub-table by sex, class and weeks |
 | IP_UK | Projection.`is_escalating` | 2 | unclassed | decoded-vector read removed; esc_rate and esc_lapse_factor compare the row's escalation text |
 | IP_UK | Projection.`recovery_code` | 2 | unclassed | decoded-code read removed; callers compare the row's recovery_basis text |
-| IP_UK | Projection.`claim_dur_live` | 7 | B | per-t loop bound over hand-split cohort cells, gone with the list-valued sick_cohorts |
 | IP_UK | Projection.`esc_rate` | 2 | B | compares the row's escalation text in place of is_escalating |
 | IP_UK | Projection.`esc_lapse_factor` | 2 | B | compares the row's escalation text in place of is_escalating |
-| IP_UK | Projection.`pols_sick_dur` | 7 | B | reads one entry of the list-valued sick_cohorts in place of its own per-z recursion |
-| IP_UK | Projection.`pols_sick` | 8 | B | sum over sick_cohorts in place of a hand compensated-sum loop; list cell (7) named |
-| IP_UK | Projection.`pols_sick_surv` | 8 | B | sum over a generator in place of a hand compensated-sum loop; reads list cells (7) |
-| IP_UK | Projection.`pols_recovery` | 8 | B | sum over a generator in place of a hand compensated-sum loop; reads list cells (7) |
-| IP_UK | Projection.`pols_death_sick` | 8 | B | sum over a generator in place of a hand compensated-sum loop; reads list cells (7), unpacks a tuple (9) |
 | IP_UK | Projection.`pols_exit` | 2 | B | compares the row's recovery_basis text in place of recovery_code() == EXIT |
 | IP_UK | Projection.`pols_active` | 2 | B | compares the row's recovery_basis text in place of recovery_code() == EXIT |
 | IP_UK | Projection.`pols_maturity` | 2 | B | compares the row's recovery_basis text in place of recovery_code() == EXIT |
-| IP_UK | Projection.`claims` | 8 | B | sum over a tuple of kinds in place of hand-written adds; kind in a tuple (B) |
-| IP_UK | Projection.`pv_benefits` | 8 | B | sum over a generator in place of a hand compensated-sum loop |
-| IP_UK | Projection.`check_pols_roll_fwd` | 8 | B | all() over a generator in place of a hand loop, as SE writes it (B) |
-| IP_UK | Projection.`check_states` | 8 | B | all() over a generator in place of a hand loop, as SE writes it (B) |
-| IP_UK | Projection.`claim_rate_vectors` | 7 | unclassed | list-valued rates by claim duration in place of per-z scalar reads; returned as a tuple of three (9) |
+| IP_UK | Projection.`inflation_factor` | 1 | B | keyed by point_id: the refusal names the Space's parameter point_id, not the removed point_id() cell |
+| IP_UK | Projection.`premiums` | 1 | B | keyed by point_id: the refusal names the Space's parameter point_id, not the removed point_id() cell |
+| IP_UK | Projection.`claims` | 1 | B | keyed by point_id: the refusal names the Space's parameter point_id, not the removed point_id() cell |
+| IP_UK | Projection.`expenses` | 1 | B | keyed by point_id: the refusal names the Space's parameter point_id, not the removed point_id() cell |
+| IP_UK | Projection.`net_cf` | 1 | B | keyed by point_id: the refusal names the Space's parameter point_id, not the removed point_id() cell |
+| IP_UK | Projection.`disc_factor` | 1 | B | keyed by point_id: the refusal names the Space's parameter point_id, not the removed point_id() cell |
+| IP_UK | Projection.`annuity_dis` | 1 | B | keyed by point_id: the refusal names the Space's parameter point_id, not the removed point_id() cell |
 | IP_UK | Projection.`RETURN_TO_H` | 2 | unclassed | integer code constant removed; the row's recovery_basis text is compared |
 | IP_UK | Projection.`EXIT` | 2 | unclassed | integer code constant removed; the row's recovery_basis text is compared |
-| IP_UK | Projection.`issue_age_min` | B | unclassed | the Reference as SE writes it, an int, not a float |
-| IP_UK | Projection.`issue_age_max` | B | unclassed | the Reference as SE writes it, an int, not a float |
-| IP_UK | Projection.`expiry_age_min` | B | unclassed | the Reference as SE writes it, an int, not a float |
-| IP_UK | Projection.`expiry_age_max` | B | unclassed | the Reference as SE writes it, an int, not a float |
 | PA_UK | Data.`model_point_table` | 1 | unclassed | reads the flag codes by column name for the row's columns, not a [row, i] array in loops |
 | PA_UK | Data.`mort_sexes` | 3 | unclassed | sex count sizing the per-sex padded arrays removed; its table refusals (C) moved into mort_age_first, one move with it |
 | PA_UK | Data.`mort_age_first` | 3 | C | per-sex padded first-age array becomes the table's one first age; the table refusals (C) moved in from the removed mort_sexes, one move with it |
-| PA_UK | Data.`mort_age_last` | 3 | B | per-sex padded last-age array becomes the table's one last age, as SE writes it (B) |
+| PA_UK | Data.`mort_age_last` | 3 | B | per-sex padded last-age array becomes the table's one last age |
 | PA_UK | Data.`flag_codes` | 1 | unclassed | the 0/1/-1 flag codes as a frame keyed by column, carried to the row as *_code columns, not a 3 x n array |
 | PA_UK | Data.`overlap` | 1 | 3 | per-policy overlap vector; Projection now reads the row's overlap_code column |
 | PA_UK | Data.`proportion` | 1 | 3 | per-policy proportion vector; Projection now reads the row's proportion_code column |
 | PA_UK | Data.`np` | 1 | unclassed | numpy Reference dropped with the per-policy vectors and padded arrays it built |
-| PA_UK | Projection.`horizon_mths` | 8 | B | min() over the lives' ages in place of a hand-written compare, as SE writes it (B) |
-| PA_UK | Projection.`proj_len` | 3 | 4 | per-sex padded mort_age_last read at mort_schedule replaced by the table's one last age; alive named as a form change |
-| PA_UK | Projection.`claims` | B | B | a two-line product joined onto one line as SE writes it; also sum over a tuple of the two parts (8) |
+| PA_UK | Projection.`proj_len` | 3 | 4 | per-sex padded mort_age_last read at mort_schedule replaced by the table's one last age |
+| PA_UK | Projection.`rpi_index` | 1 | B | point_id() read as the point_id Reference only |
+| PA_UK | Projection.`improve_factor` | 1 | B | point_id() read as the point_id Reference only |
+| PA_UK | Projection.`inflation_factor` | 1 | B | point_id() read as the point_id Reference only |
+| PA_UK | Projection.`expenses` | 1 | B | point_id() read as the point_id Reference only |
 | ULSG_US | Data.`coi_schedules` | 3 | unclassed | schedule count sizing the padded coi arrays removed; its coi_rates refusals (C) moved into coi_rate_last_ages, one move |
 | ULSG_US | Data.`coi_schedule` | 3 | unclassed | checks the table through coi_rate_last_ages in place of the removed coi_schedules, one move with it |
 | ULSG_US | Data.`coi_rate_last_ages` | 3 | C | padded per-schedule last-age array becomes a Series keyed by sex and class; the coi_rates refusals (C) moved in from the removed coi_schedules |
@@ -585,28 +684,33 @@ item before the override.
 | ULSG_US | Projection.`surr_charge_rate_max` | 3 | 1 | the schedule table read by .loc at the row's surr_charge_id, with membership (4), in place of a per-policy vector |
 | ULSG_US | Projection.`surr_charge_runoff_years` | 3 | 1 | the schedule table read by .loc at the row's surr_charge_id, with membership (4), in place of a per-policy vector |
 | ULSG_US | Projection.`class_factor` | 3 | 1 | the factor table read by .loc at the row's rate_class in place of a per-policy vector |
-| ULSG_US | Projection.`claims` | 8 | 8 | sum over the kinds in place of a hand compensated-sum chain; claims_death, claims_lapse and claims_refund inlined as kinds (B) |
-| ULSG_US | Projection.`claims_death` | 8 | B | inlined as a kind of claims(t, kind) (B), one move with claims |
-| ULSG_US | Projection.`claims_lapse` | 8 | B | inlined as a kind of claims(t, kind) (B), one move with claims |
-| ULSG_US | Projection.`claims_refund` | 8 | B | inlined as a kind of claims(t, kind) (B), one move with claims |
-| ULSG_US | Projection.`net_cf` | B | unclassed | calls claims(t, ALL) as SE writes it, with the claims_* helpers inlined into claims |
-| ULSG_US | Projection.`ALL` | B | unclassed | the ALL kind constant SE's claims(t, kind) uses, with the claims_* helpers inlined |
-| WP_UK | Data.`lapse_last_year` | 3 | unclassed | per-chassis last lapse year as a frame keyed by chassis, read by .loc, not a 2-slot array; Projection.lapse_last_year folded into surr_rate_base, one move |
-| WP_UK | Data.`guarantee_flags` | 7 | 1 | padded policy x year flag array replaced by the list-valued Projection.guarantee_years read from the row |
+| WP_UK | Data.`lapse_last_year` | 3 | unclassed | the per-chassis last-year array becomes a table keyed by chassis, read by .loc in Projection.lapse_last_year, with the released table check |
+| WP_UK | Data.`guarantee_flags` | 3 | unclassed | the padded policy x year flag array as a table keyed by (point_id, policy year), in place of a row by position |
 | WP_UK | Projection.`is_unitised` | 2 | B | compares the row's chassis text in place of the chassis code against the UWP_BOND constant |
-| WP_UK | Projection.`is_guarantee_year` | 8 | 4 | flag lookup with its year-range guard removed; the test moved into guarantee_imminent as any() over guarantee_years, one move |
-| WP_UK | Projection.`guar_charge_cum_pp` | B | unclassed | year-step call to the removed guar_charge_cum_pp_py dropped, if/else to a conditional as SE writes it |
-| WP_UK | Projection.`guar_charge_cum_refusal` | B | unclassed | year-step call to the removed guar_charge_cum_pp_py dropped, if/else to a conditional as SE writes it |
-| WP_UK | Projection.`lapse_last_year` | 3 | unclassed | the 2-slot array read removed; surr_rate_base reads data.lapse_last_year by .loc, one move with Data.lapse_last_year |
-| WP_UK | Projection.`guarantee_imminent` | 8 | B | any() over guarantee_years in place of the is_guarantee_year flag test, moved in from the removed is_guarantee_year |
-| WP_UK | Projection.`smoothing_account` | B | unclassed | year-step call to the removed smoothing_account_py dropped, if/else to a conditional as SE writes it |
-| WP_UK | Projection.`smoothing_account_refusal` | B | unclassed | year-step call to the removed smoothing_account_py dropped, if/else to a conditional as SE writes it |
-| WP_UK | Projection.`check_pols_roll_fwd` | 8 | B | all() over a generator in place of a hand loop, as SE writes it (B) |
-| WP_UK | Projection.`check_asset_share_roll_fwd` | 8 | B | all() over a generator in place of a hand loop, as SE writes it (B) |
-| WP_UK | Projection.`check_fb_mvr_exclusive` | 8 | B | all() over a generator in place of a hand loop, as SE writes it (B) |
-| WP_UK | Projection.`check_mvr_bound` | 8 | B | all() over a generator in place of a hand loop, as SE writes it (B) |
-| WP_UK | Projection.`check_fund_nonneg` | 8 | B | all() over a generator in place of a hand loop, as SE writes it (B) |
-| WP_UK | Projection.`guarantee_years` | 7 | 1 | list-valued cell, the row's guarantee years as a tuple, in place of the padded Data.guarantee_flags |
+| WP_UK | Projection.`is_guarantee_year` | 3 | 3 | keyed .loc read of Data.guarantee_flags at (point_id, y), in place of the [idx, y] array read |
+| WP_UK | Projection.`premium_pp` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`wd_as_pp` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`guar_charge_cum_refusal` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`misc_surplus_pp` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`asset_share_refusal` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`unit_price_refusal` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`units_refusal` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`guar_benefit_refusal` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`guar_benefit_open` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`bonus_supportable` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`cost_of_bonus_pp` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`shareholder_transfer_pp` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`death_guar_pp` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`claim_pp` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`lapse_last_year` | 3 | 3 | the chassis's last year read from Data.lapse_last_year by .loc at the chassis code, in place of the array element |
+| WP_UK | Projection.`inflation_factor` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`premiums` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`withdrawals` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`expenses` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`shareholder_transfers` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`smoothing_cost` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`smoothing_account_refusal` | 1 | B | point_id() read as the point_id Reference only |
+| WP_UK | Projection.`net_cf` | 1 | B | point_id() read as the point_id Reference only |
 | VUL_US | Data.`model_point_table` | 4 | B | loops over subaccounts().index in place of range(subaccount_count()) |
 | VUL_US | Data.`subaccount_count` | 4 | 4 | count cell of the lineup; its validation moved into subaccounts, one move with it |
 | VUL_US | Data.`subaccounts` | 4 | B | takes subaccount_count's validation and returns the lineup keyed by subaccount_id (3) in place of a count plus id vector |
@@ -624,31 +728,20 @@ item before the override.
 | VUL_US | Data.`surr_charge_rate_max` | 1 | 4 | per-policy vector; its refusals moved into surr_charge_number, one move with it; value read by .loc (3) |
 | VUL_US | Data.`surr_charge_runoff_years` | 1 | 4 | per-policy vector; its refusals moved into surr_charge_number, one move with it; value read by .loc (3) |
 | VUL_US | Data.`has_surr_charge_schedule` | 4 | 1 | 0/1 vector of schedule presence; replaced by surr_charge_number() in tbl.index |
-| VUL_US | Data.`scenario_index` | 1 | 3 | per-policy scenario number; renamed scenario_number and carried as a row column |
-| VUL_US | Data.`scenario_number` | 1 | unclassed | numbers each policy's scenario for its row; scenario_index's move |
+| VUL_US | Data.`scenario_index` | 1 | unclassed | the per-policy scenario number, built from the table and carried as a row column of model_points |
 | VUL_US | Data.`class_number` | 1 | unclassed | numbers each policy's rate_class for its row; takes class_factor's refusal |
 | VUL_US | Data.`surr_charge_number` | 1 | unclassed | numbers each policy's surrender schedule for its row; takes the refusals of the two removed vectors |
+| VUL_US | Projection.`subaccount_count` | 4 | 4 | the released count, read as the length of Data.subaccounts_by_number in place of the removed Data.subaccount_count; that cell's move |
 | VUL_US | Projection.`alloc` | 4 | unclassed | range guard on i dropped for the KeyError of subaccount_id(i); read is now a row column (1) |
 | VUL_US | Projection.`fund_expense_ann` | 4 | 3 | range guard on i dropped for the KeyError of .loc; keyed read (3) |
 | VUL_US | Projection.`sa_pp_init` | 4 | unclassed | range guard on i dropped for the KeyError of subaccount_id(i); read is now a row column (1) |
-| VUL_US | Projection.`av_pp_init` | 4 | unclassed | loops over subaccount_numbers() in place of range(subaccount_count()) |
-| VUL_US | Projection.`scenario_index` | 1 | unclassed | accessor at [idx]; scenario_number reads the row's column instead |
-| VUL_US | Projection.`proj_len` | 4 | unclassed | len(subaccount_numbers()) in place of subaccount_count(); also point_id keying (1) |
+| VUL_US | Projection.`scenario_index` | 1 | 1 | accessor at [idx] replaced by the row's scenario_index column |
 | VUL_US | Projection.`scenario_last_mth` | 4 | 3 | range guard on i dropped for the KeyError of .loc; keyed read (3) |
 | VUL_US | Projection.`prem_persistency_py` | 4 | 3 | y < 1 guard dropped for the KeyError of .loc; keyed read (3) |
 | VUL_US | Projection.`coi_rate_last_year` | 4 | 3 | no-scale guard dropped for the KeyError of .loc; keyed read (3) |
 | VUL_US | Projection.`coi_rate_guar_at` | 4 | 3 | y < 1 guard dropped for the KeyError of .loc; keyed read (3) |
 | VUL_US | Projection.`lapse_rate_base_py` | 4 | 3 | y < 1 guard dropped for the KeyError of .loc; keyed read (3) |
-| VUL_US | Projection.`claims` | B | 8 | one claims(t, kind) cell as SE writes it, the split claim cells inlined as kinds; ALL is a sum over the kinds (8) |
-| VUL_US | Projection.`claims_death` | B | B | a released helper cell SE does not have, inlined as a kind of claims(t, kind), one move with claims |
-| VUL_US | Projection.`claims_lapse` | B | B | a released helper cell SE does not have, inlined as a kind of claims(t, kind), one move with claims |
-| VUL_US | Projection.`net_cf` | B | unclassed | calls claims(t, kind) as SE writes it, in place of the split claim cells |
-| VUL_US | Projection.`result_cf` | B | B | calls claims(t, kind) as SE writes it, in place of the split claim cells |
-| VUL_US | Projection.`result_av` | 4 | unclassed | loops over subaccount_numbers() and subaccount_id(i) in place of the count and id vector; lines joined (B) |
-| VUL_US | Projection.`result_net` | B | B | calls claims(t, kind) as SE writes it, in place of the split claim cells |
-| VUL_US | Projection.`subaccount_numbers` | 4 | unclassed | the lineup's index in place of subaccount_count; subaccount_count's move |
-| VUL_US | Projection.`ALL` | B | unclassed | the ALL kind of SE's claims(t, kind), with the split claim cells inlined |
-| DIA_US | Data.`point_id` | E | unclassed | refusal message strings re-wrapped only; no change in logic |
+| VUL_US | Projection.`result_av` | 3 | unclassed | subaccount_id(i), a keyed read of subaccounts_by_number, in place of the released id vector data.subaccounts()[i] |
 | DIA_US | Data.`mort_sexes` | 4 | unclassed | count of sexes that sized the padded mortality array and numbered the schedules |
 | DIA_US | Data.`improvement_sexes` | 4 | unclassed | count of sexes that sized the padded improvement array and numbered the schedules |
 | DIA_US | Data.`payout_income_start_age` | 3 | 1 | column vector of the payout factor table, now a key of payout_factors_by_number |
@@ -659,25 +752,20 @@ item before the override.
 | DIA_US | Data.`rop_sex` | 3 | 1 | column vector of the ROP factor table, now a key of rop_factors_by_number |
 | DIA_US | Data.`rop_deferral_years` | 3 | 4 | column vector of the ROP factor table, now a key of rop_factors_by_number |
 | DIA_US | Data.`rop_factor_value` | 3 | 1 | column vector of the ROP factor table, now read by .loc on rop_factors_by_number |
-| DIA_US | Data.`premium_last` | 6 | 4 | last premium month per policy; guarantee_mths_pricing now loops over the point's premiums_by_mth rows |
+| DIA_US | Data.`premium_width` | 4 | 4 | width of the padded premium array; premium_pm now reads the table by membership |
+| DIA_US | Data.`premium_rows` | 6 | 3 | rows per point and month; guarantee_mths_pricing now tests membership of (point_id, month) in premiums_by_mth (4), one move |
+| DIA_US | Data.`premium_last` | 6 | 4 | last premium month per policy, read by vector position; now Projection.premium_last from the point's premiums_by_mth rows, one move |
 | DIA_US | Data.`payout_factors_by_number` | 3 | 1 | payout factor table keyed by (income_start_age, sex number, form number), read by .loc |
 | DIA_US | Data.`rop_factors_by_number` | 3 | 1 | ROP factor table keyed by (issue_age, sex number, deferral_years), read by .loc |
-| DIA_US | Data.`premiums_by_mth` | 3 | 3 | the premium schedule keyed by (point_id, premium_mth), read by .loc in premium_pm; guarantee_mths_pricing also loops over the point's rows (6) |
+| DIA_US | Data.`premiums_by_mth` | 3 | 3 | the premium schedule keyed by (point_id, premium_mth), read by .loc in premium_pm; its point rows bound and test guarantee_mths_pricing's loops (4, 6) |
+| DIA_US | Data.`premium_last_mth` | 4 | 4 | cap of the padded premium array's width, read only by premium_width |
 | DIA_US | Data.`np` | 1 | unclassed | numpy import, used only by the removed per-policy vectors (1) and padded arrays (3) |
 | DIA_US | Projection.`premium_schedule` | 1 | B | point_id() read as the point_id Reference only |
-| DIA_US | Projection.`premium_pm` | 3 | 3 | padded premium_array read replaced by .loc on premiums_by_mth; adds C emulation of negative array index and its IndexError |
-| DIA_US | Projection.`annuity_factor_at` | E | unclassed | local variable horizon renamed last; no change in logic |
-| DIA_US | Projection.`guarantee_mths_pricing` | 8 | 6 | hand Neumaier sum over premium_rows replaced by sum() over the sub-table; loop over sched.index (6); discount moved to disc_mths |
+| DIA_US | Projection.`premium_pm` | 3 | 3 | padded premium_array read replaced by .loc on premiums_by_mth, a month with no row 0.0 by membership (4) |
+| DIA_US | Projection.`guarantee_mths_pricing` | 6 | 4 | loops to Projection.premium_last over the premium months, testing membership of (point_id, month) in premiums_by_mth, in place of the padded premium_rows scan to the premium_last vector |
 | DIA_US | Projection.`payout_factor` | 3 | 1 | scan over factor-table vectors replaced by .loc on payout_factors_by_number, with membership refusal |
-| DIA_US | Projection.`rop_factor` | 3 | 1 | scan over factor-table vectors replaced by .loc on rop_factors_by_number; rop_deferral_yrs inlined as SE's int(round(deferral_yrs(k))) (B), one move |
-| DIA_US | Projection.`rop_deferral_yrs` | 3 | B | hand half-even rounding helper, now int(round(deferral_yrs(k))) inline in rop_factor (B form); one move with rop_factor |
-| DIA_US | Projection.`annuity_factor_def` | B | unclassed | operands bound to names in released, passed straight as SE does |
-| DIA_US | Projection.`disc_mths` | 8 | 6 | discount factor moved out of guarantee_mths_pricing; one move with it |
-| DIA_US | Projection.`PRE_ISSUE` | B | unclassed | phase code constant; phase now returns SE's strings, one move with phase |
-| DIA_US | Projection.`DEFERRAL` | B | unclassed | phase code constant; phase now returns SE's strings, one move with phase |
-| DIA_US | Projection.`PAYOUT` | B | unclassed | phase code constant; phase now returns SE's strings, one move with phase |
-| DIA_US | Projection.`TERMINATED` | B | unclassed | phase code constant; phase now returns SE's strings, one move with phase |
-| IUL_US | Data.`inforce_segments` | B | unclassed | assign keywords as SE writes them; one refusal message re-wrapped |
+| DIA_US | Projection.`rop_factor` | 3 | 1 | scan over factor-table vectors replaced by .loc on rop_factors_by_number, with membership refusal |
+| DIA_US | Projection.`premium_last` | 6 | 6 | the point's last premium month from its premiums_by_mth rows, in place of the released Data.premium_last vector read |
 | IUL_US | Data.`inforce_segment_count` | 1 | B | per-policy count as a Series keyed by point_id, read at [point_id], in place of a positional array |
 | IUL_US | Data.`inforce_segment_last` | 1 | B | per-policy last slot as a Series keyed by point_id, read at [point_id], in place of a positional array |
 | IUL_US | Data.`coi_schedules` | 3 | unclassed | removed count cell; its coi table validation moved into coi_rate_last_years, one move (refusals, C) |
@@ -695,12 +783,9 @@ item before the override.
 | IUL_US | Projection.`seg_wd_cum_pp_init` | 4 | 3 | slot range guard dropped for KeyError on the keyed read; .loc[(point_id, k)] replaces the padded array (3) |
 | IUL_US | Projection.`seg_index_start_init` | 4 | 3 | slot range guard dropped for KeyError on the keyed read; .loc[(point_id, k)] replaces the padded array (3) |
 | IUL_US | Projection.`seg_index_cap_init` | 4 | 3 | slot range guard dropped for KeyError on the keyed read; .loc[(point_id, k)] replaces the padded array (3) |
-| IUL_US | Projection.`proj_len` | B | 4 | refusal messages wrapped as SE wraps them (+2); segment count and last read at [point_id] (1), 0 lines net |
+| IUL_US | Projection.`proj_len` | 1 | 4 | segment count and last read at [point_id] in place of [idx], and the refusals name the point_id key in place of the removed point_id() cell; otherwise the released text |
 | IUL_US | Projection.`coi_rate_guar_py` | 4 | 3 | y < 1 guard dropped for KeyError on the keyed read; .loc replaces the padded array (3) |
 | IUL_US | Projection.`lapse_rate_base_py` | 4 | 3 | y < 1 guard dropped for KeyError on the keyed read; .loc replaces the padded array (3) |
-| IUL_US | Projection.`claims` | B | 8 | one claims(t, kind) cell as SE writes it, claims_death and claims_lapse inlined; ALL is a sum over kinds (8) |
-| IUL_US | Projection.`net_cf` | B | unclassed | calls claims(t, ALL), following the claims(t, kind) rewrite |
-| IUL_US | Projection.`ALL` | B | unclassed | kind constant for the claims(t, kind) rewrite, where SE uses kind=None |
 | FIA_US | Data.`joint_age` | 1 | 3 | per-policy vector with the blank-means-issue-age fill; the fill moved into Projection.joint_age as a row read, one move |
 | FIA_US | Data.`mort_age_base` | 4 | 3 | bound cell of the padded mortality array; the base age is computed inline only in the refusal message |
 | FIA_US | Data.`mort_age_held` | 4 | 3 | bound cell aliasing read_last_age; the range guard now reads Data.read_last_age |
@@ -708,36 +793,24 @@ item before the override.
 | FIA_US | Data.`payout_rate_held_age` | 4 | 3 | bound cell aliasing read_last_age; payout_rate_at now reads Data.read_last_age |
 | FIA_US | Data.`wd_last_year` | 4 | 3 | bound cell; wd_scheduled_at now guards on read_last_mth // 12 and reads by key in index |
 | FIA_US | Projection.`joint_age` | 1 | 1 | row read of joint_age with the blank fill moved in from the removed Data.joint_age vector |
-| FIA_US | Projection.`proj_len` | B | 4 | refusal messages wrapped as SE wraps them (+2); the mort_age_lasts bound becomes key not in index (4), 0 lines |
+| FIA_US | Projection.`proj_len` | 4 | 4 | the released mort_age_lasts bound becomes key not in index, and the point named by the Space's point_id (1); the rest is the released text |
 | FIA_US | Projection.`index_level` | 6 | B | passes the column name to scenario_value's sub-table read in place of INDEX_LEVEL |
 | FIA_US | Projection.`mva_ref_yield` | 6 | B | passes the column name to scenario_value's sub-table read in place of MVA_REF_YIELD |
-| FIA_US | Projection.`net_cf` | B | unclassed | line breaks as in SE's text |
 | FIA_US | Projection.`INDEX_LEVEL` | 6 | unclassed | integer selector removed; scenario_value reads the sub-table column by name, one move with it |
 | FIA_US | Projection.`MVA_REF_YIELD` | 6 | unclassed | integer selector removed; scenario_value reads the sub-table column by name, one move with it |
-| VA_US | Data.`gawa_pct_zero_by_point` | B | B | SE's text: loop moved to gawa_pct_zero_band; result now a Series keyed by point_id (1) |
-| VA_US | Data.`fund_sub_count` | 6 | 4 | subaccount count per fund set; replaced by the fund set's sub-table index in sub_ids |
-| VA_US | Data.`fund_sub_ids` | 6 | 3 | padded subaccount ids per fund set; sub_ids now lists the fund set's sub-table index |
-| VA_US | Data.`fund_sub_id_last` | 6 | 4 | last subaccount per fund set; now max over the fund set's sub-table index in sub_ids and proj_len |
+| VA_US | Data.`fund_sub_count` | 6 | 4 | subaccount count per fund set; Projection.subaccount_count reads the length of the fund set's sub-table instead |
+| VA_US | Data.`fund_sub_ids` | 6 | 3 | padded subaccount ids per fund set; Projection.subaccount_id reads the fund set's sub-table index at the position instead |
+| VA_US | Data.`fund_sub_id_last` | 6 | unclassed | kept for proj_len and subaccount_id, built from fund_sets_by_number's (set, id) keys in place of fund_sets() and the removed fund_set_count |
 | VA_US | Data.`return_first_mths` | 6 | 4 | first return month per scenario and subaccount; inv_return_mth now searches the sub-table index |
 | VA_US | Data.`rate_first_mths` | 6 | 4 | first rate month per scenario; scenario_rate now searches the sub-table index |
 | VA_US | Data.`cdsc_last_years` | 6 | 4 | last year per CDSC scale; surr_charge_rate_at now takes it from the sub-table index |
-| VA_US | Data.`gawa_pct_zero_band` | B | unclassed | SE's helper, the band loop factored out of model_point_table and gawa_pct_zero_by_point as SE writes it |
-| VA_US | Projection.`subaccount_count` | 6 | 4 | count of positions replaced by the fund set's sub-table index in sub_ids; one move with sub_ids |
-| VA_US | Projection.`subaccount_id` | 6 | 4 | position-to-id read of a padded array; its refusal moved into sub_ids, which lists the sub-table index; one move |
-| VA_US | Projection.`sub_ids` | 6 | C | list of the fund set's sub-table index; refusal moved in from subaccount_id, one move with it |
-| VA_US | Projection.`av_pp_init` | 6 | B | loops over sub_ids(), the fund set's sub-table index, in place of subaccount_count/subaccount_id positions |
-| VA_US | Projection.`proj_len` | B | 6 | SE's form: depleted and floored named, curr, lo, hi unpacked; top from the sub-table index (6); point_id (1) |
+| VA_US | Projection.`subaccount_count` | 6 | 6 | the released count, read by a loop over the fund set's sub-table index in place of the removed Data.fund_sub_count |
+| VA_US | Projection.`subaccount_id` | 6 | 3 | the id at position j read from the fund set's sub-table index in place of the padded Data.fund_sub_ids; the point named by point_id (1) |
+| VA_US | Projection.`proj_len` | 1 | 1 | the point named by the Space's point_id in its refusals, and gawa_pct_zero_by_point read from the point's row, a column model_points adds; the rest is the released text |
 | VA_US | Projection.`vix_sq` | 6 | B | passes the column name to scenario_rate, which reads the scenario sub-table; one move with scenario_rate |
 | VA_US | Projection.`cmt10` | 6 | B | passes the column name to scenario_rate, which reads the scenario sub-table; one move with scenario_rate |
-| VA_US | Projection.`av_pp_at` | 6 | B | loops over sub_ids(), the fund set's sub-table index, in place of subaccount_count/subaccount_id positions |
-| VA_US | Projection.`av_pp` | 6 | B | loops over sub_ids(), the fund set's sub-table index, in place of subaccount_count/subaccount_id positions |
-| VA_US | Projection.`gross_inv_income_pp` | 6 | B | loops over sub_ids(), the fund set's sub-table index, in place of subaccount_count/subaccount_id positions |
-| VA_US | Projection.`fund_expense_pp` | 6 | B | loops over sub_ids(), the fund set's sub-table index, in place of subaccount_count/subaccount_id positions |
-| VA_US | Projection.`asset_charge_pp` | 6 | B | loops over sub_ids(), the fund set's sub-table index, in place of subaccount_count/subaccount_id positions |
-| VA_US | Projection.`result_av` | 6 | B | loops over sub_ids(), the fund set's sub-table index, in place of subaccount_count/subaccount_id positions |
 | VA_US | Projection.`VIX_SQ` | 6 | unclassed | array selector constant; scenario_rate now reads the sub-table column by name |
 | VA_US | Projection.`CMT10` | 6 | unclassed | array selector constant; scenario_rate now reads the sub-table column by name |
-| RILA_US | Data.`cap_uncapped` | B | unclassed | released helper SE does not have; cap_rate returns math.inf inline as SE writes it, one move with cap_rate |
 | RILA_US | Data.`guar_min_cap` | 3 | 1 | per-policy vector joined from guar_min_rate_table; guar_min_rate now reads the table .loc[term_years()] |
 | RILA_US | Data.`guar_min_step` | 3 | 1 | per-policy vector joined from guar_min_rate_table; guar_min_rate now reads the table .loc[term_years()] |
 | RILA_US | Data.`guar_min_edge` | 3 | 1 | per-policy vector joined from guar_min_rate_table; guar_min_rate now reads the table .loc[term_years()] |
@@ -745,14 +818,5 @@ item before the override.
 | RILA_US | Data.`mort_age_held` | 4 | 3 | the read_last_age bound cell; callers read data.read_last_age directly |
 | RILA_US | Data.`lapse_years` | 3 | 4 | year vector of the lapse table; lapse_rate_base_py loops over the table's index and reads .loc, one move with it |
 | RILA_US | Data.`lapse_rates` | 3 | 6 | rate vector of the lapse table; lapse_rate_base_py reads .loc[year, col], one move with it |
-| RILA_US | Projection.`cap_rate` | B | unclassed | max operands passed straight and math.inf inline as SE writes them; cap_uncapped's move |
-| RILA_US | Projection.`opt_leg_count` | 7 | B | hand-split leg count, replaced by the opt_legs tuple; refusal moved to opt_legs |
-| RILA_US | Projection.`opt_leg` | 7 | B | hand-split leg by index, replaced by the opt_legs tuple; one move with opt_legs |
-| RILA_US | Projection.`opt_portfolio` | 7 | B | iterates opt_legs() in place of opt_leg(i) for i in range(opt_leg_count()) |
-| RILA_US | Projection.`opt_portfolio_abs` | 7 | B | iterates opt_legs() in place of opt_leg(i) for i in range(opt_leg_count()) |
-| RILA_US | Projection.`opt_portfolio_abs_at` | 8 | unclassed | hand-compensated summation loop replaced by sum over a generator; also iterates opt_legs (7) |
-| RILA_US | Projection.`wd_alloc_pp` | 8 | B | hand-compensated summation loop over buckets replaced by sum over a generator |
 | RILA_US | Projection.`lapse_rate_base_py` | 3 | 6 | lapse table read by contract_year key in place of the year/rate vectors; membership refusal kept (4) |
-| RILA_US | Projection.`result_iv` | 7 | B | iterates opt_legs() in place of opt_leg(i) for i in range(opt_leg_count()) |
-| RILA_US | Projection.`opt_legs` | 7 | C | tuple-valued cell of the legs replacing opt_leg(i)/opt_leg_count; carries their crediting_type refusal (C) |
 | MYGA_US | Projection.`mort_rate` | 3 | 4 | the mortality table read by key; the membership refusal moved in from the removed mort_rate_at (4), one move with it |

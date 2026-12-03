@@ -1,306 +1,240 @@
-# Higher-level SEC texts: all nineteen models
+# Tables-only SEC texts: all nineteen models
 
-Each released `X_SEC` model in lifelib-products (main, `4de4d352`) has a higher-level text `X_SECH` beside it on this
-branch. Each text starts from the model's SE text, the tree at the parent `c^` of its compile-step commit `c`, and
-changes it only as far as the proposed compiler needs, or as far as equality with the released model requires. The
-recipe, the departure kinds and the harness are in `sech/ADAPT-RECIPE.md`; MYGA is the worked example
-(`CASE-MYGA.md`).
+Each released `X_SEC` model in lifelib-products (main, `4de4d352`) has a text `X_SECH` beside it on this branch. The
+text is **the released `X_SEC` text with table improvements only**; the baseline is the released SEC text, not the
+SE text. A table improvement is one of buckets 1 to 6 of `sech/BLOCKS.md`:
+1. a policy attribute read from the policy's row, `model_point()["x"]`, and the projection keyed by `point_id`;
+2. a text decode from the row;
+3. a keyed table read, `.loc[key, col]`;
+4. a membership test, `key in index`;
+5. a step lookup, `index.asof`;
+6. a per-policy sub-table, and a loop over its index.
+
+Everything else is the released text: its list cells, its hand loops and adds in place of generator reductions, its
+spelling, its year-step `*_py` chains and its split `claims` cells. Where one cell mixes a table change with any of
+these, only the table change is kept. The recipe is `sech/ADAPT-RECIPE.md`; MYGA is the worked example
+(`lifelib/libraries/uslib/products/fixed_deferred_annuity/CASE-MYGA.md`).
 
 ## Summary
 
-- **Equality, warnings and gate.** All nineteen texts give values bit-identical to the released models'. They
-  compile to the live values, leave no read on pandas and pass the strict check; the only translate warnings are
-  spec cache-size warnings the released builds share. Instructions per projection run from 0.634 to 1.128 of the
-  released model: eight within 5% either way, MYGA at 1.056, Term_US at 0.946, and IP and PA about a third lower.
-- **Domain.** Each text refuses where its released model refuses and returns the same value where it returns one,
-  on direct calls of its cells too. A scripted grid of direct calls over all nineteen models found differences in
-  five; each was fixed, and the grid now finds none (section 2).
+- **Equality, warnings and checks.** All nineteen texts give values bit-identical to the released models'. Compiled,
+  they give the live values, leave no read on pandas and pass the strict check. The only translate warnings are the
+  spec cache-size warnings the released builds share (VUL 2, RILA 4).
+- **Only table improvements.** Every remaining difference from the released text is in buckets 1 to 6. Buckets 7
+  (vectors), 8 (generators and reductions), 9 (tuple cells), B (SE spelling), C (domain) and E (other) hold
+  nothing, in any model (section 2).
+- **No vector site or lowered reduction beyond the released text.** In every model, built on the same compiler, no
+  cell has more vector sites or lowered reductions than the released text's.
+- **Cost.** Instructions per projection, the tables-only text on the tables-only compiler `ea86cae`:
+  - (a) against the released text on the reference compiler `eb7fcc4`: 0.694 to 1.108, all within the gate of 1.15;
+  - (b) against the released text on the same compiler `ea86cae`: 0.949 to 1.108. Twelve models are within 2%
+    either way, and four below it. Three are above 2%: VA 1.108, MYGA 1.049 and RILA 1.048 (section 4).
+- **Domain.** A scripted grid of 8.6 million direct calls over all nineteen models finds no difference from the
+  released models outside the array accidents listed per model (section 3).
+- **Stack.** On the four UK models with long cold chains, no head needs more C stack than the released build
+  (section 5).
 - **Size.**
-  - Data: SE 6,148 lines in 239 cells, released 12,016 in 1,072, higher-level 8,308 in 409.
-  - Projection: SE 13,626 in 2,460, released 15,802 in 2,579, higher-level 15,281 in 2,522.
-- **Lines changed from SE.**
-  - The released compile step: Data +6,070/−202, Projection +5,037/−2,861.
-  - The higher-level texts: Data +2,253/−93, Projection +3,219/−1,564.
-- **Departures.** Six models needed nothing beyond the four things every model takes (section 2). The other
-  thirteen needed one or two further departures each. Four of those are already the adjusted `X_S` model's own
-  forms: IP, FIA, RILA and MYGA.
-- **Compiler.** One change was made, the strict audit's prefix-view fix from `dc5608c` to `e23959e`, 3 lines. Four
-  rules were sized and not built, sized in the compiler fork's `devnotes/sec-gap-sizing.md` (`93aa36c`, branch
-  `r5/reads-no-recorder`):
-  - typed locals in lowered index loops, 55–85 non-test lines (DIA);
-  - list concatenation of vector expressions written straight into the vector, 80–140 (IP);
-  - tuple-valued cells, 200–300 (IP);
-  - a text-field read by a run-time column name, 25–35 (per-life accessors, CI and Term_UK).
+  - Data: released 12,016 code lines in 1,072 cells, tables-only 8,381 in 414.
+  - Projection: released 15,802 in 2,579, tables-only 15,902 in 2,566.
+  - Code lines changed from the released text: Data +973/−4,608, Projection +1,756/−1,656.
 
 ## 1. The models
 
-All figures are for the committed texts at `2c1b77dc`. Every model was built from its committed text on the
-proposed compiler, against the released model at main. Ten models, unchanged since `59fb5032`, were measured in one
-pass there; the nine changed since (ULB, CI, Term_UK, WP, VUL, DIA, VA, RILA, MYGA) were measured again at their
-last commit.
+All figures are for the committed texts at `303782e2`, built on the tables-only compiler `ea86cae`. The released
+text was built twice: on the reference compiler `eb7fcc4` and on `ea86cae`.
 
-| model | Data lines/cells: SE · released · higher | Projection lines/cells: SE · released · higher | lines changed SE→SEC (Data; Projection) | lines changed SE→higher (Data; Projection) | values bit-identical | released, instructions per projection | higher, instructions per projection | ratio | translate warnings |
-|---|---|---|---|---|---|---:|---:|---:|---:|
-| Term_US | 55/6 · 242/29 · 201/17 | 242/62 · 268/64 · 269/63 | +188/−1; +66/−40 | +147/−1; +42/−15 | 118,669 of 118,669 | 999,151 | 945,502 | 0.946 | 0 |
-| ULB_UK | 192/8 · 297/28 · 231/12 | 472/82 · 546/89 · 502/83 | +117/−12; +171/−97 | +51/−12; +72/−42 | 218,099 of 218,099 | 1,019,790 | 938,527 | 0.920 | 0 |
-| CI_UK | 213/5 · 407/31 · 308/14 | 563/77 · 648/80 · 623/79 | +202/−8; +255/−170 | +103/−8; +176/−116 | 176,517 of 176,517 | 934,568 | 999,483 | 1.069 | 0 |
-| WholeLife_US | 106/7 · 545/49 · 396/28 | 500/106 · 550/118 · 549/114 | +439/−0; +146/−96 | +290/−0; +104/−55 | 751,288 of 751,288 | 1,925,288 | 2,062,913 | 1.071 | 0 |
-| Term_UK | 329/12 · 543/45 · 409/17 | 458/83 · 531/91 · 513/90 | +221/−7; +178/−105 | +84/−4; +121/−66 | 154,904 of 154,904 | 833,532 | 857,042 | 1.028 | 0 |
-| SPIA_US | 143/6 · 674/70 · 262/12 | 534/95 · 590/98 · 608/97 | +533/−2; +162/−106 | +120/−1; +106/−32 | 545,020 of 545,020 | 2,434,522 | 2,404,553 | 0.988 | 0 |
-| WOL_UK | 312/9 · 435/30 · 379/16 | 548/74 · 693/85 · 624/77 | +138/−15; +264/−119 | +82/−15; +136/−60 | 438,228 of 438,228 | 1,818,822 | 1,870,077 | 1.028 | 0 |
-| UL_US | 335/18 · 609/53 · 484/27 | 539/133 · 567/136 · 570/135 | +281/−7; +126/−98 | +151/−2; +91/−60 | 575,911 of 575,911 | 2,657,185 | 2,762,315 | 1.040 | 0 |
-| IP_UK | 384/14 · 562/41 · 431/21 | 668/84 · 772/89 · 720/85 | +204/−26; +272/−168 | +47/−0; +98/−46 | 1,020,326 of 1,020,326 | 12,725,707 | 8,066,084 | 0.634 | 0 |
-| PA_UK | 225/6 · 604/59 · 295/11 | 651/91 · 798/100 · 740/92 | +407/−28; +298/−151 | +92/−22; +146/−57 | 492,039 of 492,039 | 2,371,203 | 1,635,803 | 0.690 | 0 |
-| ULSG_US | 343/18 · 600/56 · 421/23 | 752/160 · 794/165 · 797/160 | +260/−3; +198/−156 | +78/−0; +141/−96 | 538,547 of 538,547 | 3,009,697 | 3,210,776 | 1.067 | 0 |
-| WP_UK | 275/9 · 399/33 · 322/15 | 938/112 · 1,134/124 · 981/114 | +140/−16; +392/−196 | +63/−16; +120/−77 | 674,398 of 674,398 | 2,310,760 | 2,257,068 | 0.977 | 0 |
-| VUL_US | 448/23 · 787/65 · 623/37 | 821/176 · 897/181 · 875/182 | +358/−19; +262/−186 | +179/−4; +197/−143 | 821,263 of 821,263 | 5,856,114 | 6,127,704 | 1.046 | 2 ¹ |
-| DIA_US | 476/11 · 1,093/93 · 628/19 | 910/149 · 1,110/154 · 1,116/153 | +620/−3; +372/−172 | +155/−3; +269/−63 | 846,029 of 846,029 | 2,359,215 | 2,646,207 | 1.122 | 0 |
-| IUL_US | 425/19 · 740/68 · 547/28 | 1,041/198 · 1,070/202 · 1,072/201 | +323/−8; +250/−221 | +122/−0; +186/−155 | 1,708,114 of 1,708,114 | 9,322,954 | 9,391,699 | 1.007 | 0 |
-| FIA_US | 494/17 · 820/76 · 602/27 | 1,100/198 · 1,215/200 · 1,223/199 | +327/−1; +305/−190 | +108/−0; +247/−124 | 1,257,766 of 1,257,766 | 2,855,135 | 2,877,732 | 1.008 | 0 |
-| VA_US | 559/20 · 1,076/90 · 736/36 | 1,219/231 · 1,385/241 · 1,360/238 | +556/−39; +375/−209 | +179/−2; +248/−107 | 1,863,260 of 1,863,260 | 4,002,176 | 4,515,303 | 1.128 | 0 |
-| RILA_US | 456/14 · 877/81 · 526/22 | 959/192 · 1,436/202 · 1,356/201 | +424/−3; +711/−234 | +73/−3; +561/−164 | 606,385 of 606,385 | 3,488,695 | 3,802,838 | 1.090 | 4 ¹ |
-| MYGA_US | 378/17 · 706/75 · 507/27 | 711/157 · 798/160 · 783/159 | +332/−4; +234/−147 | +129/−0; +158/−86 | 620,476 of 620,476 | 2,340,005 | 2,470,637 | 1.056 | 0 |
-| **all 19** | 6,148/239 · 12,016/1,072 · 8,308/409 | 13,626/2,460 · 15,802/2,579 · 15,281/2,522 | +6,070/−202; +5,037/−2,861 | +2,253/−93; +3,219/−1,564 | all | | | 0.634–1.128 | |
+| model | Data lines/cells: released → tables-only | Projection lines/cells: released → tables-only | code lines changed (Data; Projection) | values bit-identical | released on eb7fcc4 | released on ea86cae | tables-only on ea86cae | ratio (a) | ratio (b) | translate warnings | grid: calls, different | array accidents |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---|---|
+| Term_US ² | 242/29 → 211/21 | 268/64 → 269/63 | +62/−93; +27/−26 | 118,669 of 118,669 | 999,151 | 998,683 | 947,650 | 0.948 | 0.949 | 0 | 94,707, 0 | 0 |
+| ULB_UK | 297/28 → 231/12 | 546/89 → 539/87 | +7/−73; +54/−61 | 219,101 of 219,101 | 1,019,790 | 1,019,499 | 1,002,094 | 0.983 | 0.983 | 0 | 186,875, 0 | 0 |
+| CI_UK | 407/31 → 332/13 | 648/80 → 646/79 | +41/−116; +71/−73 | 176,517 of 176,517 | 934,568 | 934,222 | 935,873 | 1.001 | 1.002 | 0 | 230,897, 0 | 64 ³ |
+| WholeLife_US | 545/49 → 396/28 | 550/118 → 546/117 | +43/−192; +74/−78 | 751,288 of 751,288 | 1,925,288 | 1,925,683 | 1,903,181 | 0.989 | 0.988 | 0 | 470,315, 0 | 0 |
+| Term_UK | 543/45 → 410/17 | 531/91 → 527/90 | +47/−180; +63/−67 | 154,904 of 154,904 | 833,532 | 834,255 | 819,995 | 0.984 | 0.983 | 0 | 240,062, 0 | 64 ³ |
+| SPIA_US | 674/70 → 262/12 | 590/98 → 609/97 | +62/−474; +117/−98 | 545,020 of 545,020 | 2,434,522 | 2,436,009 | 2,402,158 | 0.987 | 0.986 | 0 | 297,097, 0 | 0 |
+| WOL_UK | 435/30 → 379/16 | 693/85 → 691/84 | +22/−78; +66/−68 | 440,192 of 440,192 | 1,818,822 | 1,818,909 | 1,774,895 | 0.976 | 0.976 | 0 | 177,524, 0 | 0 |
+| UL_US | 609/53 → 484/27 | 567/136 → 566/137 | +61/−186; +58/−59 | 575,911 of 575,911 | 2,657,185 | 2,657,522 | 2,614,284 | 0.984 | 0.984 | 0 | 294,759, 0 | 0 |
+| IP_UK ² | 562/41 → 433/21 | 772/89 → 787/85 | +44/−173; +111/−96 | 1,025,065 of 1,025,065 | 12,725,707 | 12,142,466 | 12,315,608 | 0.968 | 1.014 | 0 | 309,581, 0 | 0 |
+| PA_UK | 604/59 → 295/11 | 798/100 → 816/99 | +82/−391; +141/−123 | 494,934 of 494,934 | 2,371,203 | 1,681,326 | 1,646,176 | 0.694 | 0.979 | 0 | 246,971, 0 | 0 |
+| ULSG_US | 600/56 → 421/23 | 794/165 → 808/163 | +39/−218; +74/−60 | 538,547 of 538,547 | 3,009,697 | 3,010,430 | 2,972,211 | 0.988 | 0.987 | 0 | 386,204, 0 | 0 |
+| WP_UK | 399/33 → 340/17 | 1,134/124 → 1,132/123 | +18/−77; +98/−100 | 680,672 of 680,672 | 2,310,760 | 2,049,579 | 2,060,040 | 0.891 | 1.005 | 0 | 396,436, 0 | 0 |
+| VUL_US ² | 787/65 → 626/37 | 897/181 → 890/184 | +134/−295; +81/−88 | 821,281 of 821,281 | 5,856,114 | 5,856,056 | 5,727,887 | 0.978 | 0.978 | 2 ¹ | 654,239, 0 | 0 |
+| DIA_US | 1,093/93 → 622/18 | 1,110/154 → 1,138/154 | +90/−561; +155/−127 | 846,033 of 846,033 | 2,359,215 | 2,357,946 | 2,313,465 | 0.981 | 0.981 | 0 | 541,797, 0 | 36 ⁴ |
+| IUL_US | 740/68 → 547/28 | 1,070/202 → 1,066/203 | +63/−256; +110/−114 | 1,708,114 of 1,708,114 | 9,322,954 | 9,323,111 | 9,202,480 | 0.987 | 0.987 | 0 | 464,902, 0 | 0 |
+| FIA_US | 820/76 → 602/27 | 1,215/200 → 1,220/199 | +28/−246; +107/−102 | 1,257,766 of 1,257,766 | 2,855,135 | 2,855,433 | 2,876,900 | 1.008 | 1.008 | 0 | 668,122, 0 | 0 |
+| VA_US | 1,076/90 → 756/36 | 1,385/241 → 1,404/240 | +81/−401; +144/−125 | 1,863,329 of 1,863,329 | 4,002,176 | 4,002,199 | 4,434,731 | 1.108 | 1.108 | 0 | 1,132,590, 0 | 0 |
+| RILA_US | 877/81 → 528/23 | 1,436/202 → 1,447/202 | +24/−373; +130/−119 | 606,479 of 606,479 | 3,488,695 | 3,485,193 | 3,651,735 | 1.047 | 1.048 | 4 ¹ | 1,153,414, 0 | 0 |
+| MYGA_US ² | 706/75 → 506/27 | 798/160 → 801/160 | +25/−225; +75/−72 | 625,683 of 625,683 | 2,340,005 | 2,340,125 | 2,455,753 | 1.049 | 1.049 | 0 | 678,293, 0 | 0; 60 ⁵ |
+| **all 19** | 12,016/1,072 → 8,381/414 | 15,802/2,579 → 15,902/2,566 | +973/−4,608; +1,756/−1,656 | all | | | | 0.694–1.108 | 0.949–1.108 | | 8,624,785, 0 | |
 
 How each figure was taken:
 - **Lines and cells.** These count code lines: docstrings, comments and blank lines are left out, and a cell's
-  lines include its `def`. Lines changed are code lines added and removed against the SE text.
-- **Values.** Every value the released model caches when its sample runs is compared against the higher-level
-  text's value for the same cell and arguments, both computed live in modelx. Where a cell's signature changed,
-  the comparison follows the change through `values_map.json`, beside the sample (`claims(t, kind)` with `ALL`;
-  VA's and FIA's text-named scenario cells are left out of that comparison and covered through their callers).
-- **Instructions.** Per projection, under callgrind, 15 passes of the committed points, two concurrent counts,
-  mean of the two. The released text is built on the reference compiler and the higher-level text on the proposed
-  compiler. The gate is 1.15.
-- **Translate warnings.** In every model the strict table-read switch exits 0, no pandas call runs in the measured
-  loop, and the compiled values equal the live ones.
+  lines include its `def`. Code lines changed are the lines added and removed against the released text.
+- **Values.** Every value the released model caches when its sample runs is compared against the tables-only text's
+  value for the same cell and arguments, both computed live in modelx.
+- **Instructions.** Per projection, under callgrind, 15 passes of the committed points, two concurrent counts, mean
+  of the two. Ratio (a) is the tables-only text on `ea86cae` over the released text on `eb7fcc4`; the gate is 1.15.
+  Ratio (b) is the tables-only text over the released text, both on `ea86cae`. PA's and WP's ratios differ between (a)
+  and (b) because `ea86cae` runs their released text faster than `eb7fcc4` does.
+- **Checks.** In every model the strict table-read switch exits 0, no pandas call runs in the measured loop, and the
+  compiled values equal the live ones.
+- **Grid.** Section 3.
 
-¹ These are spec cache-size warnings, identical in the released build. The unchanged `spec_sec.py` gives the
-cells a window above the dense limit (65,536 entries), so their values are kept in the hash store:
+¹ Spec cache-size warnings, identical in the released build. The unchanged `spec_sec.py` gives the cells a window
+above the dense limit (65,536 entries), so their values are kept in the hash store:
 - VUL: `sa_pricing_pp_at`, 1465 × 9 × 9;
 - RILA: `opt_component_at` and `opt_component_pp`, 1203 × 7 × 9.
-No read warning is left in any model.
+
+² Measured on `d4f15ac`, the tables-only compiler before `ea86cae`. Each of these four texts, and its released text,
+was translated again on `ea86cae`; every generated `.py`, `.pyx` and `.pxd` file is byte-identical to `d4f15ac`'s
+(10 files a build; 8 for the released Term_US). So the builds and their figures are the same on `ea86cae`. The other
+fifteen were built and measured on `ea86cae`.
+
+³ ⁴ ⁵ Section 3.
 
 **Compilers.**
-- Proposed: modelx-cython `e23959e02a05b49165cea735bcf65e7c1237ddca` with modelx
-  `f83a55a0ca3b7f15896184234f2b8fd06a1da215`.
+- Tables-only: modelx-cython `ea86caebe9c71830c3bf9acfa1c04c95c1d66c98` (branch `r5/tables-only`; `8d7f6e3` after
+  it adds only a devnote) with modelx `f83a55a0ca3b7f15896184234f2b8fd06a1da215`.
 - Reference: modelx-cython `eb7fcc41fcf07e94938d06e9433dc0bc42b3e4df` with modelx
   `fec516d7e9b5813e7d40819a72731bd35fc2972f`.
-- Earlier, `dc5608c` (`dc5608cd84e…`) was used to accept models up to ULSG_US. It is `e23959e` without the strict
-  audit's fix for the prefix-view fallback. **`dc5608c` and `e23959e` generate identical sources:** each of the 19 committed texts was translated again on `dc5608c`, and every generated `.py`, `.pyx` and `.pxd` file (12 to 19 a model) is byte-identical to `e23959e`'s. Only the report files differ.
+- `ea86cae` is `d4f15ac` with one fix: a `Data` frame cell named like a `Projection` cell is read as a shared frame,
+  not taken for the item cell. With it, WOL and WP keep the released name `lapse_last_year` for their per-chassis
+  table, where on `d4f15ac` the name had to change.
 
-## 2. Departures from SE, by kind
+## 2. What changed, by bucket
 
-**Every model takes four things:**
-- the released integer labels (timings, kinds with `ALL`, columns, schedules), with `claims(t, kind)` keeping SE's
-  sum;
-- his numbering of text identifiers, in the lookup table and the model point table;
-- the formula changes made at or after `c`;
-- the released model's refusals, under the domain rule (below).
+`sech/harness/blocks.py` classes every cell and Reference that differs from the released text. Lines and cells are
+the change from the released text, summed over the nineteen models; the per-model tables are in `sech/BLOCKS.md`.
 
-| model | further departures (kind) |
-|---|---|
-| Term_US | none (the mortality cap is a post-`c` formula) |
-| ULB_UK | none |
-| CI_UK | per-age rate table in `Data` (per-age table); `is_reviewable`, `is_accelerated` (per-policy decode) |
-| WholeLife_US | five per-policy decodes (`is_graded`, `is_div_pua`, `is_div_cash`, `is_div_accum`, `is_reduce_prem`); the released `div_round_digits` switch (post-`c` formula) |
-| Term_UK | five per-policy decodes (`is_level`, `is_decreasing`, `is_fib`, `prem_cycle`, `is_select_basis`) |
-| SPIA_US | none |
-| WOL_UK | a code-keyed `Data.lapse_last_year` table in place of SE's text-keyed cell (compiler need: SE's cell keeps a dictionary cache with pandas reads per step, 10 read warnings) |
-| UL_US | none |
-| IP_UK | `sick_cohorts` and `claim_rate_vectors` as the adjusted `IP_UK_S` writes them (adjusted-model form) |
-| PA_UK | none (post-compile follow-ups are post-`c` formulas) |
-| ULSG_US | none |
-| WP_UK | a code-keyed lapse extent, as in WOL (compiler need) |
-| VUL_US | `surr_charge_rate` as released, without SE's per-step `int()` (released line) |
-| DIA_US | the pricing power `v ** (k / 12)` read from an integer-keyed cell `disc_mths(k)` (power moved to an integer-keyed cell) |
-| IUL_US | the six segment cells keyed by slot `(t, k)` as released, where SE keys by creation month (cache-bound keying, spec need); float-key inlines |
-| FIA_US | `payout_rate` as the adjusted `FIA_US_S` writes it, by index and `.loc` (adjusted-model form) |
-| VA_US | `lapse_itm_mult`'s parameter renamed `m` → `ratio`, since the spec sizes `m` as a 1,021-slot cache (compiler need, spec); float-key inlines |
-| RILA_US | `market_state` as the adjusted `RILA_US_S` writes it, `sub.index.asof(t)` over a `market_table()` cell, with his column codes (adjusted-model form); float-key inlines of the Black-Scholes cells |
-| MYGA_US | `scenario_rate` as the adjusted `MYGA_US_S` writes it, with his column codes (adjusted-model form); float-key inlines |
+| bucket | Data lines | Data cells | Projection lines | Projection cells | items | models |
+|---|---:|---:|---:|---:|---:|---|
+| 1 row attribute read | -1,804 | -395 | -7 | -15 | 1041 | 19 |
+| 2 text decode from the row | -362 | -120 | +42 | -1 | 259 | 19 |
+| 3 keyed table read | -653 | -47 | +78 | +2 | 261 | 19 |
+| 4 membership | -488 | -78 | -46 | -1 | 116 | 15 |
+| 5 step lookup (asof) | -131 | -7 | +4 | +2 | 11 | 2: RILA_US, MYGA_US |
+| 6 per-policy sub-table / prefix view | -197 | -11 | +29 | +0 | 45 | 4: IP_UK, DIA_US, FIA_US, VA_US |
+| 7 vectors (list cells) | | | | | 0 | none |
+| 8 generators and reductions | | | | | 0 | none |
+| 9 tuple / multi-value cells | | | | | 0 | none |
+| B SE spelling | | | | | 0 | none |
+| C domain rule | | | | | 0 | none |
+| E other | | | | | 0 | none |
 
-**The domain rule.** Equality includes the released model's domain, in both directions:
-- Where the released model refuses an input, the higher-level text refuses it too. That includes a direct call of
-  a cell outside any projection, and a table it would load.
-- Where the released model returns a value, the text returns the same value.
-- A refusal that protects only a padded array is left out only when the text still raises without it, or returns
-  the same value.
+Totals: Data 12,016 → 8,381 code lines and 1,072 → 414 cells; Projection 15,802 → 15,902 lines and 2,579 → 2,566
+cells. Each model's buckets sum to its change exactly. 282 items carry an override of the rules' class, each with a
+one-line note (`sech/harness/blocks_overrides/`).
 
-Every model was audited against this rule after acceptance. The audit took the following, each with the released
-message and written against the tables:
-- the negative-age table refusals in CI, UL, ULSG, VUL, IUL and DIA;
-- the 2**53 and non-finite-rate refusals in CI;
-- the read extents of VA, FIA, VUL and RILA (`read_last_mth`, `read_last_age`, `read_last_sub_id`,
-  `return_horizon_mth`), as References;
-- in the other direction:
-  - Term_UK's `select_factor` at `int(d)`;
-  - WholeLife's `div_round_digits` expression;
-  - VA's `sa_pp_init` reading 0.0 for an id the fund set lacks;
-  - VUL's last month capped at the horizon.
-- the first month and the past, against the released conditions:
-  - MYGA's `scenario_rate` refuses a month before the later of the scenario's first month and 0, and reads no month
-    past `Data.read_last_mth`, the released clamp;
-  - RILA's `mort_rate_base_at` refuses an age below 0;
-  - VA's `inv_return_mth` and `scenario_rate` check the read extent first, in the released order, and refuse a point
-    with no rate scenario;
-  - VUL's `gross_return_mth` refuses a month before its scenario's first.
-Values stayed bit-identical through every fix.
+Most of the change is in `Data`: the per-policy attribute vectors (bucket 1), the decoded 0/1 vectors (2), the padded
+lookup arrays with their extents and bounds (3), the counts and extents that guarded them (4), and the first-month
+and last-month arrays (5, 6) are gone. `Projection` changes by about as many lines as it loses: a cell that read a
+vector by position reads the row or the table instead.
 
-**The domain grid.** The audit was then repeated by script for all nineteen models (`sech/harness/domaingrid.py`).
-It calls every Projection cell that reads a table, in both texts, directly, outside any projection, over a grid of
-keys, and compares the outcomes: the same value, both raise, or different. Each model is run on its committed tables
-and on doctored copies of each table it reads: a key below the first, one past the last, and a gap. The time grid
-takes each parameter's committed range, the released extents and their neighbours, and an in-force point's past:
-for a point `d` months in force, −d−1, −d, −d+1, −d//2, −2 and −1.
+**DIA_US's pricing bound.** `guarantee_mths_pricing` keeps the released range loop over the premium months and its
+membership test of `(point_id, month)`. Its bound, the point's last premium month, is the cell `premium_last()`, read
+from the point's rows of `Data.premiums_by_mth` (bucket 6), in place of the released `Data.premium_last()[idx]`.
+Read as a local in the pricing cell, the bound left the power `v ** (k / 12)` in the loop boxed (1.474); read through
+the cell, the power is memoised as in the released build (0.981).
 
-| model | cells | calls | different before | different after | fix |
-|---|---:|---:|---:|---:|---|
-| Term_US | 37 | 94,707 | 0 | 0 | |
-| ULB_UK | 56 | 171,126 | 16 ² | 0 | `wd_cum_pp` before the valuation date sums back to issue (`d6b986c4`) |
-| CI_UK | 53 | 230,897 | 64 | 0 | `sex(2)` and `smoker(2)` on a single-life point return the blank column, NaN, not a refusal (`c8ca6ffe`) |
-| WholeLife_US | 72 | 470,315 | 0 | 0 | |
-| Term_UK | 65 | 240,062 | 64 | 0 | as CI_UK (`c8ca6ffe`) |
-| SPIA_US | 70 | 297,097 | 0 | 0 | |
-| WOL_UK | 60 | 151,433 | 0 | 0 | |
-| UL_US | 70 | 294,759 | 0 | 0 | |
-| IP_UK | 62 | 299,350 | 0 | 0 | |
-| PA_UK | 77 | 209,339 | 0 | 0 | |
-| ULSG_US | 73 | 386,204 | 0 | 0 | |
-| WP_UK | 86 | 367,123 | 384 | 0 | `guar_charge_cum_pp`, `smoothing_account` and their refusal cells sum back to issue before the valuation date (`9e518cf9`) |
-| VUL_US | 95 | 663,465 ³ | 0 | 0 | |
-| DIA_US | 112 | 541,797 | 36 | 0 | `premium_pm(k)` at a negative `k` reads as the released array index does, `k` + the schedule's width, and raises below it; 0.0 past month 1,439 (`2c1b77dc`) |
-| IUL_US | 109 | 464,902 | 0 | 0 | |
-| FIA_US | 111 | 668,122 | 0 | 0 | |
-| VA_US | 143 | 1,131,966 | 0 | 0 | |
-| RILA_US | 127 | 1,153,030 | 0 | 0 | |
-| MYGA_US | 115 | 666,149 | 0 | 0 | |
+## 3. Domain
 
-² On the first grid, which went below zero at −3 and −1 only; 0 on the wider grid after the fix.
-³ 654,194 calls of 89 cells over every variant, and 9,271 calls of the six pricing-path cells (`sa_pricing_pp_at`,
-`sa_pricing_pp`, `fa_pricing_pp_at`, `av_pricing_pp_at`, `av_pricing_pp`, `db_pricing_pp`) on the committed tables
-only. Those six recurse at every negative month to modelx's limit of 100,000 calls, about 7 s a call, in both
-texts, which both then refuse; they were not run on the doctored tables.
+**The rule.**
+- Every deliberate refusal of the released model stays. Where both texts refuse, a different exception type or
+  message is counted as "both raise".
+- Every call a projection of a valid point can make, and every in-range direct call, returns the released value.
+- An out-of-range direct call whose released result exists only because of an array is not emulated: a
+  negative-index wraparound, a padding value, the array's width or a clamp to it. The text refuses there, or reads
+  the table as it is. Each such case is listed in `sech/harness/grid_accidents/MODEL.json` with the condition, the
+  released result, the text's result and the reason.
+- A released result that is deliberate stays: the ULB and WP sums carried back to issue before the valuation date
+  are the example.
 
-What the grid does not see:
-- callers more than one level above a table read;
-- points other than three a variant (the first committed, the first issued after the valuation date, the first in
-  force) and the doctored rows, so a branch only other points take is not probed, such as the joint-life path of CI
-  and Term_UK;
-- keys between the sampled ones; below zero, keys further back than −d−1 on an in-force point, or than −3 on any
-  other (DIA's −61 and −62 were found by direct calls);
-- more than one change to a table at a time, and any change to a column that is not a key;
-- which cell refuses, or with which message, when both texts refuse to load a doctored table: many below, beyond and
-  gap variants end there, for example WholeLife's cash value, mortality and single-premium tables, WOL's and
-  Term_UK's lapse and mortality tables, and WP's;
-- cells in one text only, unless mapped by name;
-- a parameter's role is read from its name: `d` is taken as months, and an age-like parameter takes the past in
-  policy years;
-- with two label parameters, special values are paired with labels at random;
-- at most 400 calls per cell and point.
+**The grid.** `sech/harness/domaingrid.py` calls every Projection cell that reads a table, in both texts, directly,
+outside any projection, over a grid of keys, and compares the outcomes: the same value, both raise, or different.
+Each model is run on its committed tables and on doctored copies of each table it reads: a key below the first, one
+past the last, and a gap. The time grid takes each parameter's committed range, the released extents and their
+neighbours, and an in-force point's past. A difference that falls in a listed entry is counted as an array accident,
+not as a difference.
 
-## 3. Figures without each departure
+Every model gives 0 differences. Array accidents, all listed:
 
-Each departure is shown against the text without it, both on the proposed compiler, with the ratio to the released
-model. The accepted figures are the ones measured when each departure was accepted; section 1 has the final ones.
+| model | cell | when | released | tables-only text | calls |
+|---|---|---|---|---|---:|
+| CI_UK ³ | `sex`, `smoker` | `life == 2` | NaN: the blank second-life column read as if the point had a second life | refuses | 64 |
+| Term_UK ³ | `sex`, `smoker` | `life == 2` | as CI_UK | refuses | 64 |
+| DIA_US ⁴ | `premium_pm` | `k < 0` | wraps to the end of the padded premium array; below −width, IndexError | 0.0, the table's value for a month with no row | 36 |
+| MYGA_US ⁵ | `scenario_rate`, `market_rate`, `mva_ref_yield` | `t > 1321` | the rate at month 1,321, the last month the released arrays hold (`Data.read_last_mth`) | the table's row for the month | 60 |
 
-| model | without the departure | with it, accepted |
-|---|---|---|
-| Term_UK | 971,593 (1.165), per-step text comparisons | 857,537 (1.03) |
-| WholeLife_US | `ALL` with no decodes: 2,294,921 (1.192); the released three-cell split: 2,134,065 (1.108) | 2,063,218 (1.072) |
-| CI_UK | SE form 1,895,430 (2.03); integer column code 1,451,249 (1.55); plus `searchsorted` 1,136,990 (1.21); per-age table alone 1,124,278 (1.20); decodes alone 1,015,420 (1.086) | per-age table and decodes, 1,006,161 (1.077) |
-| VUL_US | SE's per-step `int()`: 6,746,911 (1.152) | the released line, 6,086,287 (1.039) |
-| DIA_US | as SE writes it, the power in the loop: 3,933,537 (1.667) | `disc_mths(k)`, 2,634,125 (1.117) |
-| IP_UK | as SE writes it, tuples: 100,067,490 (7.86); with a per-age table, 97,877,519 (7.69); lists built by comprehension and `[x] + [...]`: 29,635,850 (2.33) | the adjusted model's forms, 8,065,795 (0.634) |
-| FIA_US | `iterrows` and `iloc[-1]` in `payout_rate`: 2,877,034 (1.008), but 2 read warnings and strict exit 1, as in the released build | 2,877,314 (1.008), warnings 0 |
-| RILA_US | SE's text column name: 7,312,023 (2.10); his column codes with SE's body: 4,731,040 (1.36) | the adjusted model's form, 3,798,019 (1.089) |
-| MYGA_US | SE's text column name: 4,293,275 (1.835) | the adjusted model's form, 2,391,342 (1.022) |
-| WOL_UK | SE's text-keyed `lapse_last_year(cell)`: 1,877,265 (1.032), but 10 read warnings (5 pandas reads per step left in a dictionary-cached cell), so check fails | the code-keyed table, 1,870,077 (1.028), warnings 0 |
-| WP_UK | SE's text-keyed `lapse_last_year(chassis)`: 2,267,371 (0.981), the same 10 read warnings | the code-keyed table, 2,257,096 (0.977), warnings 0 |
-| IUL_US | SE's creation-month key `(t, m)`: no figure; the unchanged spec bounds the segment cells by slot `(t, k)` only, so `(t, m)` does not fit its dense window | `(t, k)`, 9,391,587 (1.007) |
-| VA_US | SE's parameter name `m` in `lapse_itm_mult`: no figure; the unchanged spec sizes a parameter named `m` as a 1,021-slot integer key, and `lapse_itm_mult`'s argument is a float ratio | `ratio`, 4,476,465 (1.118) |
+No caller in a projection reaches any of these. MYGA's entries are exercised only by the far grid (`--far`), which adds
+a month-keyed row 1,500 months past each group's last and raises its rates by 0.01; the standard grid gives 0 accidents
+for MYGA.
 
-Not taken: WP_UK's closed-form `guarantee_imminent` measured 2,143,428 (0.928) against SE's 2,257,184 (0.977). It
-was below the gate either way, so SE's text stays.
+**Borderline cases, listed for the owner and not decided:**
+1. MYGA `scenario_rate` refuses a month before `max(first, 0)`. The released text floors at 0 because its arrays start
+   at 0; the text keeps the same condition. Whether the floor is itself an array accident is open.
+2. VUL `scenario_last_mth` keeps the released cap at the horizon. No valid projection reaches the difference, and a
+   direct in-range call returns the released capped value.
+3. IP `lapse_rate_base`, `rec_rate` and `mort_rate_sick` take the table's last row for later years. Read as the
+   deliberate "5+" row, not padding; kept.
+4. WP `guarantee_flags` is a long table keyed by `(point_id, policy year)`, in place of a per-point slice of the padded
+   array.
+5. List and dict comprehensions inside the `Data` cells that build tables (PA `model_points` and `flag_codes`, the WOL
+   and WP lapse tables, WP's `*_by_number`) are read as table construction, not as buckets 7 or 8.
+6. SPIA: the released `min()` checks of `mort_sexes` and `improvement_sexes` move unchanged into `mort_rates` and
+   `improvement_rates`, whose counts they guarded. The per-cell site check passes on `ea86cae`.
+7. RILA `proj_len` keeps the released refusal of a cover past `read_last_age`, an array-width refusal.
 
-MYGA was first made from the released text (`74afc43`, 2,360,083 instructions per projection, 1.009). It was redone
-from its SE text (`4641cce`) under the same recipe as the others. The redo measures 1.056: 1.047 of `74afc43`, the
-difference being the per-step range refusals and the month clamp the domain rule takes. `74afc43` remains in the history.
+Counted as "both raise", not listed further: VUL's released range guards (`alloc`, `fund_expense_ann`, `sa_pp_init`,
+`scenario_last_mth`, and the `y < 1` guards of the `*_py` cells) raise ValueError with a message; the text raises
+KeyError from `.loc` at the same inputs.
 
-## 4. Constructs met beyond MYGA's
+## 4. Cost above 2% on the same compiler
 
-**Read natively** (the SE form is kept):
-- subaccount loops over a list cell (`for i in sub_ids()`, VA);
-- loops over a per-point prefix view's index with integer comparisons (VA);
-- three-argument caches `(t, i, timing)` (VA, VUL, RILA);
-- `kind in (codes)` tuple tests;
-- sums over a generator of a list cell or over a literal tuple of codes. These cost more, but stay under the gate
-  (`opt_portfolio_at` in RILA, VUL, WholeLife);
-- SE's interpolation by `max`/`min` over generators (IP's `inception_rate`, under the gate).
+Where ratio (b) is above 1.02, `sech/harness/cellcost.py` gives each cell's own instructions in one callgrind dump of
+each build. The texts were not changed to avoid these costs.
 
-**Not read natively, resolved by a departure in section 2:**
-- text compared per step (decodes);
-- a text-keyed cell (code-keyed tables);
-- a text column name passed to a per-step cell (adjusted-model forms in MYGA and RILA);
-- tuple-valued cohort cells read with `sum`/`zip`, and lists built by comprehension and concatenation (IP,
-  adjusted-model form with a C loop);
-- a power with a float exponent inside a loop over a prefix view's index (DIA);
-- an engine cell with arguments reading `iterrows` and `iloc[-1]` (FIA, adjusted-model form).
+| model | (b) | extra per dump | where |
+|---|---:|---:|---|
+| VA_US | 1.108 | +298.5M | The table-read helper +44.7M, 22.3M of it in the sub-table's prefix range, and the class module +62.2M. `inv_return_mth` +31.8M and `scenario_rate`: bucket 6, a search of the point's scenario and subaccount sub-table index in place of the padded arrays with `return_first_mths` and `rate_first_mths`. The interpreter +39.8M, mainly int keys boxed for those reads under `charge_income`'s and the surrender cells' inlined callees. `db_pp`, `free_wd_avail` and `net_cf` are unchanged cells whose cost moved with inlining; `expenses`, `free_wd_allow` and `charge_pp_due` moved the other way. |
+| MYGA_US | 1.049 | +48.6M | The helper +14.1M and the class module +13.5M. `mort_rate` +7.9M: bucket 3, the mortality table read by key, in place of the padded array read of the removed `mort_rate_at`. `wd_scheduled_pp` +2.3M (bucket 3, keyed read) and `scenario_rate` +1.4M (bucket 5, `asof`). `redeclare_month` +3.8M, an unchanged cell no longer inlined. |
+| RILA_US | 1.048 | +119.8M | The helper +32.9M and the class module +34.4M. `opt_portfolio_abs_at` +10.1M, an unchanged cell no longer inlined. The count cell `market_scenario_count` +8.1M against the removed extent `scenario_last_mth` −8.1M (bucket 4). `lapse_rate_base_py` +1.6M: bucket 3, the lapse table read by key in place of the year and rate vectors. |
 
-**Cache windows above the dense limit** under the unchanged spec (VUL, RILA): hash store, as in the released build.
+## 5. Stack depth
 
-## 5. Models stopped
+The released UK models block their chains by policy year (the `*_py` cells), so that a cold call in the last month
+runs a chain of about 215 cells, not about 1,236. A compiled chain recurses C to C, one frame a cell, on the C stack,
+which the interpreter's recursion limit does not count. The tables-only texts keep those chains.
 
-None in the end. Three were stopped on the way and reported with a minimal reproduction:
-- **DIA_US** at 1.667: a loop over a prefix view's index left its locals untyped and the power boxed. Resolved by
-  `disc_mths(k)`. The compiler alternative, typed locals in lowered index loops, was not done.
-- **IP_UK** at 7.69: tuple cohorts; with lists, 2.33. Resolved by the adjusted model's form.
-- **FIA_US** on strict: the engine cell `payout_rate`. Resolved by the adjusted model's form.
+`sech/harness/coldstack.py` runs each model's own deepest cold call, compiled: the rows and References of its
+`test_the_longest_cover_runs_cold_on_a_one_megabyte_stack` (the longest cover, issued now and 120 months on), each head
+called once at `proj_len() - 1` on a fresh item, on threads of 64 KiB to 2 MiB. Smallest thread stack that returns
+every value:
 
-## 6. Four workers
+| model | heads | released, on `eb7fcc4` and on `ea86cae` | tables-only, on `ea86cae` |
+|---|---|---:|---:|
+| WP_UK | `net_cf`, `check_pols_roll_fwd_resid`, `claims(ALL)` | 128 KiB | 96 KiB |
+| WP_UK | `smoothing_account` | 96 KiB | 96 KiB |
+| WOL_UK | `net_cf`, `check_pols_roll_fwd_resid`, `claims(DEATH_PU)` | 128 KiB | 96 KiB |
+| ULB_UK | `net_cf`, `check_unit_funding_resid` | 96 KiB | 96 KiB |
+| PA_UK | `net_cf`, `cum_annuity_all`, `vp_balance` | 128 KiB | 96 KiB |
 
-Three models (MYGA_US, one US model and one UK model) were run in both texts at 1 and 4 workers. The released text
-runs on the reference compiler and the higher-level text on the proposed one.
+No head needs more than the released build, on either compiler. The released build gives the same sizes on both
+compilers, so where the tables-only build needs less, the text makes the difference, not the compiler. (The texts made
+earlier from SE, with month chains in place of the year-step chains, needed 192 to 320 KiB; `sech/BLOCKS.md`.)
 
-**Route.** The per-thread route:
-- Each worker takes a contiguous block of the book's keys, disjoint from the others' blocks.
-- For each key, the worker creates the policy's item, projects it (`policy_cashflows()`) and releases it
-  (`del P[k]`).
-- This route is outside the documented threading contract of modelx's export, which does not allow `del space[key]`
-  while other threads call the same Space. Here no two threads touch the same key.
-
-**Setup.**
-- **Warm-up:** the main thread loads the build and projects the committed points once, single-threaded, before
-  the workers start. It checks that the GIL is off.
-- **Book:** the committed points repeated in order. `point_id` is renumbered, and each copy's `policy_id` becomes
-  `COPY-` and its number (`sech/harness/book.py`).
-- **Rounds:** seven, alternating which worker count runs first.
-- **Wall time:** from the start of the workers to the last join.
-
-| model | text | policies | wall time, 1 worker: median (range), s | wall time, 4 workers: median (range), s | 4-worker values = 1-worker values |
-|---|---|---:|---|---|---|
-| MYGA_US | released | 20,000 | 3.422 (3.238–3.764) | 1.274 (1.196–1.348) | yes, all 7 rounds |
-| MYGA_US | higher | 20,000 | 3.173 (3.082–3.254) | 1.323 (1.102–1.520) | yes, all 7 rounds |
-| Term_US | released | 50,000 | 3.172 (2.974–3.682) | 0.985 (0.935–1.072) | yes, all 7 rounds |
-| Term_US | higher | 50,000 | 2.588 (2.376–2.918) | 0.810 (0.767–0.891) | yes, all 7 rounds |
-| ULB_UK | released | 50,000 | 3.027 (2.829–3.170) | 0.975 (0.894–1.028) | yes, all 7 rounds |
-| ULB_UK | higher | 50,000 | 2.568 (2.497–2.727) | 0.819 (0.790–0.899) | yes, all 7 rounds |
-
-In every run:
-- every value equals live modelx's for the committed point it copies;
-- the 4-worker values equal the 1-worker values exactly, and every repeat of a run gives the same values;
-- no worker raised and nothing crashed.
-
-Wall times come from one shared 4-core cloud container and are given only as measured.
+At every size both builds return values identical to each other and to the main thread's. Below the sizes shown, the
+child ends on a segfault or is stopped by Python's own C-stack guard (`RecursionError: Stack overflow`). Linux only,
+on this machine.
 
 ## Reproduction
 
 - **Released models:** lifelib-products main `4de4d352`.
-- **SE texts, `c^` of each compile step:**
-  - Term_US `abfb36e`, ULB_UK `40029f9`, CI_UK `e0f9909`, WholeLife_US `e9c5427`, Term_UK `efd3f12`;
-  - SPIA_US `4eedea4`, WOL_UK `6f99495`, UL_US `f77b290`, IP_UK `c2fa96d`, PA_UK `aeab5f4`;
-  - ULSG_US `19e3bf4`, WP_UK `d49985a`, VUL_US `bc8ce29`, DIA_US `a186a7c`, IUL_US `c2a958f`;
-  - FIA_US `72a94fb`, VA_US `fb8c527`, RILA_US `7cf4074`, MYGA_US `4641cce`.
-- **Adjusted `X_S` models:** `alexeybaran/lifelib` `04d69dbb`.
-- **Harness:** `sech/harness/` (`sech.py`; `threads.py` and `book.py` for section 6).
+- **Tables-only texts:** this branch at `303782e2`.
+- **Harness:** `sech/harness/`:
+  - `sech.py` (`values`, `build`, `check`, `ir`, `count`);
+  - `blocks.py` and `blocks_md.py` (section 2), `blocks_sites.py --compare` (sites);
+  - `domaingrid.py` with `grid_accidents/` (section 3), `cellcost.py` (section 4), `coldstack.py` (section 5);
+  - `tables_only.py`, which made the drafts from the classification.
 - **Machine:** a 4-core 2.30 GHz cloud container, free-threaded CPython 3.14 with the GIL off.
+
+The texts made earlier from each model's SE text, measured on the proposed compiler `e23959e`, are in the history of
+this file and of each `X_SECH` folder before `3053fb56`.
