@@ -86,7 +86,8 @@ decision's own purchases first and the SAA's representatives for the rest
 **Your own strategy**: a subclass of `Strategy` with a `kind` and `decide(inputs) -> TradePlan`
 (`plan_from_units(inputs, buy, sell)` builds the plan from units), registered with
 `build_model(strategies={kind: class})`. The contract (what a strategy reads, returns, and what
-the core does around it) is INTERFACES.md §4a; a 30-line example is `tests/example_strategy.py`.
+the core does around it, what the model checks) is INTERFACES.md §4a; three examples are in
+`tests/example_strategy.py` (equal weight, a barbell, a barbell with a par-swap overlay).
 
 ## Run the measurements
 

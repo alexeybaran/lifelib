@@ -185,6 +185,10 @@ SPECS = {
     # eighth check: a strategy written outside the core (tests/example_strategy.py)
     68: RunSpec(horizon=T, strategy=StrategySpec('equal_weight'),
                 label='equal weight (example strategy outside the core)'),
+    # ninth check: strategies outside the core that buy derivatives (par swaps)
+    69: RunSpec(horizon=T, strategy=StrategySpec('barbell'), label='barbell (outside the core)'),
+    70: RunSpec(horizon=T, strategy=StrategySpec('barbell_swap', (('hedge_share', 1.0),)),
+                label='barbell + par-swap overlay (outside the core)'),
     22: RunSpec(horizon=T, opening=Scaled(amount=2.0e6, cash=1.0e5), label='funding trial b = 2e6'),
     23: RunSpec(horizon=T, strategy=StrategySpec('none', (('operating_cash', 1.00),
                                                           ('buffer_method', 'none'))),

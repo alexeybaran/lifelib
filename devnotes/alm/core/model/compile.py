@@ -47,8 +47,8 @@ every branch once on small data:
   held with no buffer (funding sales), a stress buffer reserved for margin (net) and the
   linear buffer (gross, used as cash);
   908 a forward view from node 12 (FromRun of 900); 909 the Scaled opening (the shared opening
-  book's unit economics on the path, one decision); 910 the LP with monthly reinvestment in the
-  SAA; 911 pro-rata reinvestment with monthly cohorts merged; 912 two months, aggregated by
+  book's unit economics on the path, one decision); 910 the LP with monthly reinvestment (the
+  default source, 'hybrid': the decision's purchases, then the SAA); 911 pro-rata reinvestment with monthly cohorts merged; 912 two months, aggregated by
   Path.collect (a collect recomputes its path: kept short);
 * months: every month of those runs: the opening, non-decision months, decision months
   (11, 23, 35), maturities, new cohorts, merges, margin calls with and without a buffer,
@@ -304,16 +304,23 @@ def spec(T, n_shocks, calibrate=False):
     }}
 
 
+def _import_root(cls):
+    """The directory from which ``cls``'s module imports by its dotted name (ninth check m4: a
+    strategy in a package, ``mypkg.strat``, needs the directory above ``mypkg``)."""
+    mod = sys.modules[cls.__module__]
+    f = Path(mod.__file__).resolve()
+    depth = cls.__module__.count('.') + (1 if f.name == '__init__.py' else 0)
+    return str(f.parents[depth])
+
+
 def strategy_env(strategies):
     """The environment of the trace / compile subprocess: the directories of the modules that
     define the registered strategies (``build_model(strategies=)``) on its path -- a strategy
     written outside the core tree is pickled by reference into the exported model (eighth
     check: the example strategy under tests/ could not be imported by the compiler)."""
-    import inspect
     import os
     env = dict(os.environ)
-    extra = sorted({str(Path(inspect.getfile(c)).resolve().parent)
-                    for c in (strategies or {}).values()})
+    extra = sorted({_import_root(c) for c in (strategies or {}).values()})
     if extra:
         env['PYTHONPATH'] = os.pathsep.join(extra + [p for p in env.get('PYTHONPATH', '').split(
             os.pathsep) if p])

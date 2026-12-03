@@ -433,7 +433,7 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
     krs = dict(by_key={}, mode='bonds' if kr_by_bonds else 'swaps', bond_sales=0.0, bond_bidoffer=0.0,
                swap_notional=0.0, swap_bidoffer=0.0, margin_sales=0.0, swap_unwound=0.0,
                purchases_held_back=0.0, purchases_given_back=0.0, hold_back_rounds=0,
-               hold_back_capped=False)
+               hold_back_capped=False, overlay_rounds=0, overlay_capped=False)
 
     def _kr_sold(before):
         d = np.maximum(B.sold - before, 0.0)
@@ -1039,13 +1039,23 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
     if p.allow_derivatives:
         # within the room, no sale after a purchase; repeated while the overlay still trades
         # (a swap moves the other keys too: in the 'bonds' setting the plan makes one pass)
-        for _ in range(6):
+        # ninth check m2: a round that trades less than 1e-8 of the base in notional ends it (run
+        # 24 month 23 traded 0.001 units in each of rounds 2-6); the rounds are reported, and
+        # ``overlay_capped`` if the last round still traded
+        rounds = int(getattr(p, 'overlay_rounds', 6))
+        for rnd in range(rounds):
             hold_back()
             give_back_purchases()
             plan_ = plan_swaps(False)
             if not plan_:
                 break
+            n0 = krs['swap_notional'] + krs['swap_unwound']
             execute(plan_)
+            krs['overlay_rounds'] = rnd + 1
+            if abs(krs['swap_notional'] + krs['swap_unwound'] - n0) <= 1e-8 * base:
+                break
+        else:
+            krs['overlay_capped'] = bool(rounds)
     # what the margin sales left above the requirement (sixth check m2: they are sized on the
     # decision's netted plan, so ~0 whenever they happened)
     t_end = targets()

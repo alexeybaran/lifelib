@@ -18,7 +18,7 @@ from almcore.portfoliolib import RunSpec, StrategySpec, MergePolicy, Haircuts, H
 from model import build, compile as cmp, export, universe as U  # noqa: E402
 
 T = 36
-RUNS = (0, 1, 2, 3, 4)
+RUNS = (0, 1, 2, 3, 4, 5)
 PATHS = (0, 9001, 1)
 
 
@@ -30,7 +30,10 @@ def specs():
             3: RunSpec(horizon=T, decision_every=6, merge=MergePolicy(at_decisions=True),
                        label='merged, 6-monthly'),
             # eighth check: a strategy written outside the core, exported and compiled
-            4: RunSpec(horizon=T, strategy=StrategySpec('equal_weight'), label='equal weight')}
+            4: RunSpec(horizon=T, strategy=StrategySpec('equal_weight'), label='equal weight'),
+            # ninth check: a strategy outside the core that buys par swaps
+            5: RunSpec(horizon=T, strategy=StrategySpec('barbell_swap', (('hedge_share', 1.0),)),
+                       label='barbell + par-swap overlay')}
 
 
 def kw():

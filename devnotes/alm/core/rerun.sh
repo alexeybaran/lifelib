@@ -105,6 +105,11 @@ if [ "${1:-}" = "--full" ]; then
   $PY bench/fingerprint.py run w1 "$B/w1cmp" fixture 2>/dev/null | grep '^{' > "$OUT/fingerprint.jsonl"
   grep -c sha256 "$OUT/fingerprint.jsonl"
 fi
+if [ "${1:-}" = "--full" ]; then
+  echo "== the model's checks on a plan (ninth check M2): their time inside W1 runs 0 (rule) and 2 (LP), exported"
+  $PY bench/w1_check_time.py "$B/w1cmp" core_model 0 2 2>/dev/null | grep '^{' > "$OUT/w1_check_time.jsonl"
+  cat "$OUT/w1_check_time.jsonl"
+fi
 echo "== memory per path (review finding 3): peak RSS collecting 4 vs 16 paths (T = 240, 2,000 units)"
 for n in 4 16; do
   taskset -c 0 $PY bench/parallel.py run "$B/par240" core_model 1 $n 2>/dev/null | grep '^{' >> "$OUT/mem_paths.jsonl"

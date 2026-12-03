@@ -81,6 +81,7 @@ class Params:
     # the band within the notional limit and the margin room, bonds sold (reported) only for
     # what it cannot close; 'bonds' -- the earlier rule (bonds nearest the key sold first)
     kr_rebalance: str = 'swaps'
+    overlay_rounds: int = 6             # the rule's final overlay, at most (ninth check m2)
     fx_conversion: bool = True
     fx_cost: float = 0.0003
     cost_weight: float = 1.0

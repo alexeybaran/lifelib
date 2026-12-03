@@ -796,6 +796,10 @@ def trades(t):
     """The month's trades applied: dq by cohort (sales and the new cohorts), trade cash by
     currency (legs at value, sale proceeds less haircut), FX conversions, costs, sweep."""
     pl = plan(t)
+    # ninth check M2: every plan (decision, funding, reinvestment) against the run's holdings
+    pf.check_applied(pl, qty(t - 1), enc(t - 1), new_cohorts(t), C,
+                     f'strategy {strategy().kind!r}, run {trial_id()} ({run_spec().label}), '
+                     f'{pl.method} plan at month {t}')
     dq, tc, hl = mh.plan_trades(pl, t, new_cohorts(t), cohort, lambda d: val(d, t),
                                 lambda d: haircut_rates(d, t, 'sales'), qty(t - 1), C,
                               fx=P.fxv(t), csa_ccy=csa_ccy())

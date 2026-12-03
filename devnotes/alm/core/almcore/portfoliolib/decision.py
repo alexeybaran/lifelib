@@ -724,8 +724,11 @@ def plan_from_units(inp: DecisionInputs, buy=None, sell=None, *, status='custom'
     si = np.nonzero(su > 0)[0]
     cost = np.zeros(C)
     delta = np.zeros(C)
-    np.add.at(cost, c.ccy[bi], bu[bi] * c.cost[bi] / fx[c.ccy[bi]])
-    np.add.at(delta, c.ccy[bi], -bu[bi] * c.vcash[bi])
+    # a purchase pays its cash part's bid-offer as a fee; its derivative part is struck off-mid
+    # and the bid-offer is posted through the margin on the day-one value (as the optimiser
+    # and the rule book it; ninth check M1: the whole cost was charged, the derivative's twice)
+    np.add.at(cost, c.ccy[bi], bu[bi] * c.cost_cash[bi] / fx[c.ccy[bi]])
+    np.add.at(delta, c.ccy[bi], -bu[bi] * (c.vcash[bi] + c.cost_deriv[bi] / fx[c.ccy[bi]]))
     if len(si):
         sg = np.sign(h.q[si])
         np.add.at(cost, h.ccy[si], su[si] * h.cost[si] / fx[h.ccy[si]])

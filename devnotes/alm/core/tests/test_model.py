@@ -1778,10 +1778,16 @@ def test_strategy_interface_plans(m):
 
 # ------------------------------------------------------------------ 13. verification
 
-@pytest.mark.parametrize('r', [0, 1, 3, 13, 15, 29, 30, 31, 68])
+@pytest.mark.parametrize('r', [0, 1, 3, 13, 15, 29, 30, 31, 68, 69, 70])
 def test_identities(m, r):
     rs = rows(m, r)
     bal = _bal(rs)
+    # every month's cash, its identity, units finite (ninth check M2: a NaN plan left cash NaN
+    # to the end of the run, and the identities' max() did not see it)
+    for x in rs:
+        assert np.all(np.isfinite(np.asarray(x['cash'], float))), (r, x)
+        assert np.all(np.isfinite(np.asarray(x['id_cash'], float))), (r, x)
+        assert math.isfinite(x['id_units']), (r, x)
     assert max(max(abs(v) for v in x['id_cash']) for x in rs) < 1e-9 * bal
     assert max(abs(x['id_value']) for x in rs if not math.isnan(x['id_value'])) < 1e-9 * bal
     assert max(x['id_units'] for x in rs) < 1e-9
@@ -1808,7 +1814,7 @@ def test_opening_net_value_is_stated(m, r):
 @pytest.mark.parametrize('s,r', [(0, r) for r in (0, 1, 3, 5, 13, 14, 15, 21, 29, 30, 31)]
                          + [(0, 43), (0, 44)]
                          + [(9001, 1), (9001, 27), (9001, 30), (F.FWD, 0), (F.FWD, 1)]
-                         + [(0, 68), (9001, 68)])
+                         + [(0, 68), (9001, 68), (0, 69), (0, 70), (9001, 70)])
 def test_replay_exact(m, s, r):
     """The independent replay rebuilds cash, units and collateral from the trade log and
     the market and agrees with the model EVERY month (second review N6: not only the closing
@@ -1945,3 +1951,257 @@ def test_strategy_written_outside_the_core(m):
                 bought += len(pl.buy_rows)
                 assert R.floor_gap(t) <= 1e-6 * max(abs(R.value_pre(t)), 1.0), (s, t)
         assert bought > 0, s
+
+
+def test_user_strategy_derivative_bid_offer_charged_once(m):
+    """Ninth check M1: a purchase's derivative part is struck off-mid and its bid-offer posted
+    through the margin on the day-one value (the model's entry cost); the fee in ``cost`` is the
+    cash part's bid-offer alone -- ``plan_from_units`` charged the whole bid-offer, the
+    derivative's twice (reviewer: 1,081.72 for 960.21).  Run 70 (barbell + par swaps): at every
+    decision the model's cost equals sum(units x cost_cash) + the entry cost, the purchases
+    include swaps, and the entry cost is their bid-offer."""
+    for s in (0, 1):
+        R = m.Path[s].Run[70]
+        swaps = 0
+        for t in range(R.v0(), R.last() + 1):
+            R.cash(t)
+            if not R.is_decision(t):
+                continue
+            inp = R.Decision[t].inputs()
+            c, pl = inp.cand, R.decision(t)['plan']
+            pos = np.searchsorted(c.row, pl.buy_rows)
+            bu = np.asarray(pl.buy_units, float)
+            fee = float((bu * c.cost_cash[pos] / inp.fx[c.ccy[pos]]) @ inp.fx[c.ccy[pos]])
+            der = float(bu @ c.cost_deriv[pos])
+            tr = R.trades(t)
+            swaps += int((c.deriv[pos] & (c.kind[pos] == 1)).sum())
+            assert float(np.asarray(pl.cost) @ inp.fx) == pytest.approx(fee, rel=1e-12, abs=1e-9)
+            # the helper's own cost agrees with the core's (no 'cost_supplied' recorded)
+            assert 'cost_supplied' not in pl.diagnostics, (s, t)
+            assert tr['entry_cost'] == pytest.approx(der, rel=1e-6, abs=1e-6), (s, t)
+            if pl.method == 'barbell_swap' and not len(R.plan(t).sell_units):
+                assert tr['cost_rep'] == pytest.approx(fee + der, rel=1e-9, abs=1e-6), (s, t)
+        assert swaps > 0, s
+
+
+# ------------------------------------------------------------------ the model's checks on a plan
+# ninth check M2: every plan the model takes is checked (``portfoliolib.plancheck``); a plan
+# that would corrupt the state raises PlanError naming the strategy, run, month, unit, amount
+
+def _base(m):
+    from almcore import portfoliolib as pf
+    inp = m.Path[0].Run[68].Decision[23].inputs()
+    h, c = inp.held, inp.cand
+    buy = np.zeros(c.n)
+    ok = np.nonzero(c.eligible & ~c.deriv & (c.vcash > 0))[0][:2]
+    buy[ok] = 10.0
+    sell = np.zeros(h.n)
+    i = int(np.nonzero((h.free > 1.0) & ~h.deriv)[0][0])
+    sell[i] = 1.0
+    return pf, inp, pf.plan_from_units(inp, buy, sell), i
+
+
+def _raises(pf, inp, pl, match):
+    with pytest.raises(pf.PlanError, match=match):
+        pf.check_decision_plan(inp, pl, 'test')
+
+
+def test_plan_check_accepts_a_valid_plan(m):
+    pf, inp, pl, _ = _base(m)
+    cost = pf.check_decision_plan(inp, pl, 'test')
+    assert np.allclose(cost, pl.cost)
+
+
+def test_plan_check_oversell(m):
+    from dataclasses import replace
+    pf, inp, pl, i = _base(m)
+    k = list(pl.sell_row).index(inp.held.row[i])
+    u = np.array(pl.sell_units, float)
+    u[k] = 1.5 * inp.held.free[i]
+    dq = -np.sign(inp.held.q[i]) * u
+    _raises(pf, inp, replace(pl, sell_units=u, sell_dq=dq), 'free')
+
+
+def test_plan_check_sale_of_unit_not_held(m):
+    from dataclasses import replace
+    pf, inp, pl, _ = _base(m)
+    _raises(pf, inp, replace(pl, sell_cohort=np.full(len(pl.sell_cohort), 999_999)), 'not held')
+
+
+def test_plan_check_sell_dq_against_the_holding(m):
+    from dataclasses import replace
+    pf, inp, pl, _ = _base(m)
+    _raises(pf, inp, replace(pl, sell_dq=-np.asarray(pl.sell_dq)), 'does not reduce')
+
+
+def test_plan_check_nan_and_inf(m):
+    from dataclasses import replace
+    pf, inp, pl, _ = _base(m)
+    _raises(pf, inp, replace(pl, buy_units=np.array([np.nan] + list(pl.buy_units[1:]))),
+            'not finite')
+    _raises(pf, inp, replace(pl, cost=np.array([np.inf] + list(pl.cost[1:]))), 'cost')
+
+
+def test_plan_check_negative_units(m):
+    from dataclasses import replace
+    pf, inp, pl, _ = _base(m)
+    _raises(pf, inp, replace(pl, buy_units=-np.asarray(pl.buy_units)), '< 0')
+    _raises(pf, inp, replace(pl, sell_units=-np.asarray(pl.sell_units),
+                             sell_dq=-np.asarray(pl.sell_dq)), '< 0')
+
+
+def test_plan_check_misaligned_vectors(m):
+    from dataclasses import replace
+    pf, inp, pl, _ = _base(m)
+    _raises(pf, inp, replace(pl, buy_units=np.asarray(pl.buy_units)[:-1]), 'buy_units has')
+    _raises(pf, inp, replace(pl, sell_dq=np.zeros((len(pl.sell_dq), 2))), 'not a vector')
+
+
+def test_plan_check_rows_outside_the_pool_or_twice(m):
+    from dataclasses import replace
+    pf, inp, pl, _ = _base(m)
+    _raises(pf, inp, replace(pl, buy_rows=np.asarray(pl.buy_rows) + 10_000_000), 'not in the pool')
+    rows = np.asarray(pl.buy_rows).copy()
+    rows[1] = rows[0]
+    _raises(pf, inp, replace(pl, buy_rows=rows), 'twice')
+
+
+def test_plan_check_fx(m):
+    from dataclasses import replace
+    pf, inp, pl, _ = _base(m)
+    _raises(pf, inp, replace(pl, fx_from=np.array([0]), fx_to=np.array([7]),
+                             fx_amount=np.array([1.0]), fx_rate=np.array([1.0])), 'unknown')
+    _raises(pf, inp, replace(pl, fx_cost_rate=1.5), 'fx_cost_rate')
+
+
+def test_plan_cost_is_the_cores(m):
+    """A strategy does not supply the cost: zero or negative costs are replaced by the core's
+    (the supplied one kept in ``diagnostics['cost_supplied']``)."""
+    from dataclasses import replace
+    pf, inp, pl, _ = _base(m)
+    for f in (0.0, -5.0):
+        taken = pf.take_plan(inp, replace(pl, cost=f * np.asarray(pl.cost)), 'test')
+        assert np.allclose(taken.cost, pl.cost) and 'cost_supplied' in taken.diagnostics
+
+
+def test_plan_check_where_applied_encumbered_and_flip(m):
+    """Where the model applies a plan: against its own holdings less encumbrance (run 15 opens
+    with encumbered units), a sale that flips a holding, a sale from a cohort not held."""
+    from dataclasses import replace
+    from almcore import portfoliolib as pf
+    R = m.Path[0].Run[15]
+    t = 11
+    q, e = R.qty(t - 1), R.enc(t - 1)
+    d = next(d for d in e if np.any(np.asarray(e[d]) > 0))
+    i = int(np.argmax(np.asarray(e[d])))
+    base = pf.empty_plan(t, 2)
+    sold = float(q[d][i]) - 0.5 * float(e[d][i])          # into the encumbered units
+    pl = replace(base, sell_cohort=np.array([d]), sell_row=np.array([i]),
+                 sell_units=np.array([sold]), sell_dq=np.array([-np.sign(q[d][i]) * sold]))
+    with pytest.raises(pf.PlanError, match='encumbered'):
+        pf.check_applied(pl, q, e, {}, 2, 'test')
+    pl2 = replace(pl, sell_units=np.array([2 * abs(q[d][i])]),
+                  sell_dq=np.array([-2 * q[d][i]]))
+    with pytest.raises(pf.PlanError, match='more than held'):
+        pf.check_applied(pl2, q, {}, {}, 2, 'test')
+    with pytest.raises(pf.PlanError, match='does not hold'):
+        pf.check_applied(replace(pl, sell_cohort=np.array([999_999])), q, e, {}, 2, 'test')
+
+
+def test_plan_check_on_the_models_path(m):
+    """The checks sit where the model takes a plan: a strategy whose plan oversells raises
+    PlanError naming the strategy and the month (path 9004, run 69 -- used by no other test)."""
+    from dataclasses import replace
+    from almcore import portfoliolib as pf
+    R = m.Path[F.STRESS_MID_ID].Run[69]
+    st = R.strategy()
+    orig = st.decide
+
+    def bad(inp, trial=0, k=0):
+        pl = orig(inp, trial, k)
+        h = inp.held
+        i = int(np.nonzero(h.free > 0)[0][0])
+        u = np.array([3.0 * h.free[i]])
+        return replace(pl, sell_cohort=h.cohort[[i]], sell_row=h.row[[i]], sell_units=u,
+                       sell_dq=-np.sign(h.q[[i]]) * u)
+    st.decide = bad
+    try:
+        with pytest.raises(pf.PlanError, match=r"strategy 'barbell'.*month 11.*free"):
+            R.Decision[11].plan()
+    finally:
+        st.decide = orig
+
+
+def test_rule_new_paths_exercised(m):
+    """Ninth check m3: the rule's paths added at the eighth check, each with an assertion its
+    removal fails.
+    (a) A key the last plan gave no reason for gets the cap binding on the final book
+        (``cause_now``): with the final overlay cut to one round ('bonds' run 13, which plans one
+        pass) such keys exist, and those where the margin room binds are labelled so (5 keys at
+        month 11 on paths 0 / 1; without ``cause_now`` they are 'other').
+    (b) The give-back: cash held back that the re-made overlay does not need is bought again --
+        given back somewhere, and in every hold-back decision the cash above floor + post-trade
+        buffer is at most 1e-3 of it (without the give-back: 3.4e-3, path 1 run 15 month 23).
+    (c) Unwinds of held swaps are capped by the ladder: path 1, runs 3 / 4, month 11 leave a
+        USD 2y gap of 3,201 at the ladder (without the cap: closed, the ladder 8.0 short)."""
+    from almcore.portfoliolib import StrategySpec, strategy as pfs
+    keep = lambda R: tuple((k, v) for k, v in R.strategy().params.items()
+                           if k in pfs.MANDATE_KEYS or k in ('sale_mode', 'rebalance'))
+    # (a)
+    n_margin = n_keys = 0
+    for s in (0, 1):
+        R = m.Path[s].Run[13]
+        for t in range(R.v0(), R.last() + 1):
+            if not R.is_decision(t):
+                continue
+            sp = pfs.make(StrategySpec('rule', keep(R) + (('overlay_rounds', 1),)),
+                          m.Strategy.defaults)
+            k = sp.decide(R.Decision[t].inputs()).diagnostics['kr_rebalance']
+            n_keys += len(k['gap_cause'])
+            n_margin += sum(v == 'margin room' for v in k['gap_cause'].values())
+    assert n_keys > 0 and n_margin >= 5, (n_keys, n_margin)
+    # (b)
+    given, worst = 0.0, 0.0
+    runs = [r for r, sp in sorted(F.specs().items()) if sp.strategy.kind == 'rule']
+    for s in (0, 1, F.STRESS_DEC_ID, F.STRESS_MID_ID):
+        for r in runs:
+            R = m.Path[s].Run[r]
+            for t in range(R.v0(), R.last() + 1):
+                if not R.is_decision(t) or R.decision(t)['plan'].method != 'rule':
+                    continue
+                k = R.decision(t)['plan'].diagnostics['kr_rebalance']
+                given += k['purchases_given_back']
+                if k['purchases_held_back'] > 0:
+                    req = R.cash_floor(t) + R.buffer_after(t)
+                    worst = max(worst, (R.liquidity_after_decision(t) - req) / req)
+    assert given > 0 and worst <= 1e-3, (given, worst)
+    # (c)
+    for r in (3, 4):
+        k = m.Path[1].Run[r].decision(11)['plan'].diagnostics['kr_rebalance']
+        # the unwind stops at the ladder (unwound 23,045; uncapped 25,656 and the ladder 8.0
+        # short, the gap closed); the 0.8 left short is from the decision's other trades
+        assert 'ladder' in k['gap_cause'].values() and k['ladder_short'] < 1.0, (r, k)
+
+
+def test_strategy_env_finds_a_strategy_in_a_package(tmp_path):
+    """Ninth check m4: the compiler's subprocess imports a registered strategy by its module's
+    dotted name -- a strategy in a package (``mypkg.strat``) needs the directory above the
+    package on the path, not the module's own directory."""
+    import subprocess
+    import sys
+    from model import compile as cmp
+    pkg = tmp_path / 'mypkg_ninth'
+    pkg.mkdir()
+    (pkg / '__init__.py').write_text('')
+    (pkg / 'strat.py').write_text('class Mine:\n    kind = "mine"\n')
+    sys.path.insert(0, str(tmp_path))
+    try:
+        import importlib
+        mod = importlib.import_module('mypkg_ninth.strat')
+        env = cmp.strategy_env({'mine': mod.Mine})
+        assert env['PYTHONPATH'].split(':')[0] == str(tmp_path.resolve())
+        out = subprocess.run([sys.executable, '-c', 'import mypkg_ninth.strat as s; print(s.Mine.kind)'],
+                             env=env, capture_output=True, text=True, cwd='/')
+        assert out.returncode == 0 and out.stdout.strip() == 'mine', out.stderr
+    finally:
+        sys.path.remove(str(tmp_path))

@@ -307,8 +307,8 @@ sales by group id, FX by pair; `solve.lex_pass`, in place on column generation's
 instance), so HiGHS's seed, a 1e-12 change of an input, exported against compiled or another
 machine give the same plan. The keyed plan is kept only if the first objective is within
 `LEX_ACCEPT` |z| + `LEX_TOL` x (units moved) of the first solve's (absolute and relative); a
-rejected pass is retried once on a face ten times narrower (`diag['lex']['rejected']`,
-`['retry_of']`). A relaxed decision is solved in phases, each over the previous phase's
+rejected pass keeps the first solve's plan (`diag['lex']['rejected']`; ninth check m1: a retry
+on a narrower face fell below the solver's tolerance and was seed-dependent). A relaxed decision is solved in phases, each over the previous phase's
 optimal face (the least weighted relaxation, then the objective, then the keys; eighth check
 m-2: a row capping the relaxation at its solved value moved the plan with the solver's
 noise); a presolve retry gets the pass; a model with lexicographic tiers is not passed. Mandate parameter `tiebreak_lex`
@@ -349,11 +349,15 @@ nothing a framework does leaks into the core or into another model. Example:
   portfolio-level hedges are candidate par swaps (payer and receiver, key tenors, each
   currency); FX hedging with one-year forwards (buy and sell).
 
-### 4a. Write your own strategy (eighth check; owner: a prototype flexible enough for other strategies)
+### 4a. Write your own strategy (eighth and ninth checks; owner: a prototype flexible enough for other strategies)
 
-A strategy is a class with a `kind` and one method; the example is
-`tests/example_strategy.py` (30 lines: hold floor + buffer, invest the rest equally over the
-eligible pool, sell pro rata on a shortfall), run as fixture run 68 and parity run 4.
+A strategy is a class with a `kind` and one method. Three examples are in
+`tests/example_strategy.py`, run as fixture runs 68-70 and parity runs 4-5 (exported and
+compiled):
+* `EqualWeight` (30 lines): hold floor + buffer, invest the rest equally over the eligible
+  pool, sell pro rata on a shortfall;
+* `Barbell`: the shortest and the longest bond;
+* `BarbellSwap`: plus par swaps closing part of each key-rate gap.
 
 ```python
 from almcore.portfoliolib import plan_from_units, liquidity, post_buffer
@@ -369,72 +373,120 @@ m = build.build_model(..., strategies={'mine': MyStrategy},
                       specs={0: RunSpec(strategy=StrategySpec('mine', (('param', 1.0),)))})
 ```
 
+**The call.** `decide(inp, trial, k)` runs at each decision month of a run:
+* `trial`: the run's id (`Run.trial_id()`: `r`, or a funding trial's key);
+* `k`: the decision's index within the run (0 for the first).
+
+**The object's lifecycle.**
+* `Run.strategy()` makes one strategy object per (path, run) when the run first needs it:
+  `make(spec, Strategy.defaults, registry)`, with `self.params` = the model's defaults updated
+  by `StrategySpec.params`.
+* The object lives while that run is evaluated on that path. State a strategy keeps on `self`
+  carries from one decision of the run to the next on the same path, and nowhere else.
+* Every path -- in a worker, every path the worker evaluates -- and every run has its own
+  object. It is released with the path's items (`Path.collect` releases a path after reading
+  it).
+* A strategy must be deterministic given its inputs and its own state: exported and compiled
+  runs, and replay, compare plans.
+
 **What `decide` may read** (`portfoliolib.decision.DecisionInputs`, all framework-neutral):
-* `held` and `cand` unit tables. Per unit:
-  * `q` (held units; signed, a payer negative), `free` (units that may be sold);
-  * `v` (value, reporting), `vcash` (the cash part, settlement currency), `ccy`;
-  * `cost` (bid-offer per unit, reporting), `haircut` (share of sale proceeds not received);
-  * `deriv`, `eligible` (mandate eligibility), `live`;
-  * `kr` (key-rate sensitivities [C*5]), `lad` (expected cash-flow ladder), `wcf` (cash flow in
-    the buffer's window), `dvd` (derivative value change under each named stress);
-  * `issuer_name`, `rating`, `sector`, `tenor`, `last`, `notional`, `carry`; `cohort` / `row`
-    identify a held unit, `row` a candidate.
-* `cash` [C] after the month's margin call and `fx`;
-* `floor` (liquidity to keep, excluding the buffer);
-* `liab_value_ccy`, `liab_kr`, `liab_lad`;
-* `settings` (codes and the mandate's units);
-* `as_of`, `reporting`.
+* `held` and `cand`: unit tables (namespaces of arrays, length `.n`). `held` is None when
+  nothing is held. Per unit:
+  * `q`: held units, signed (a payer swap negative). `free`: units that may be sold, the
+    holding less encumbrance.
+  * `v`: value, reporting. `vcash`: the cash part, settlement currency. `ccy`: an index into
+    `currencies`.
+  * `cost`: bid-offer per unit, reporting, = `cost_cash` (the cash part, paid as a fee) +
+    `cost_deriv` (a derivative part: struck off-mid, posted through the margin). The core
+    charges it itself (below).
+  * `haircut`: the share of sale proceeds not received.
+  * `deriv` (a derivative or a package with one), `eligible` (mandate eligibility), `live`.
+  * `kind`: `decision.KIND_CASH` 0, `KIND_SWAP` 1, `KIND_XCCY` 2, `KIND_FXFWD` 3.
+  * `kr` [n, C x J]: the value change, reporting, for +1 bp on each key rate. Column
+    `c x J + j`: currency `c` of `currencies`, key `j` of `keys` ('2y', '5y', '10y', '20y',
+    '30y'). A long bond's entries are negative.
+  * `lad`: the expected cash-flow ladder. `wcf`: the cash flow in the buffer's window. `dvd`
+    [n, S]: the derivative value change under each named stress (`stresses`).
+  * `tenor`: months from the decision to the last payment. `last`: that month.
+  * `rating`: an index into `settings.codes.ratings`, ('GOV', 'AAA', 'AA', 'A', 'BBB', 'BB', 'B',
+    'NR'), higher is worse. Also `issuer_name` (`issuer` coded), `sector`, `notional`,
+    `carry`.
+  * `cohort` / `row` identify a held unit; `row` a candidate.
+* `cash` [C] (local) after the month's margin call, and `fx` [C] (the value of one unit,
+  reporting).
+* `floor`: liquidity to keep after the plan, excluding the buffer.
+* `liab_value_ccy` [C]; `liab_kr` [C x J], the liabilities' key rates in the same convention.
+  The gap a key-rate overlay closes is `liab_kr - (q @ held.kr + bought @ cand.kr)`: positive
+  where the assets are more sensitive.
+* `liab_lad`; `settings` (codes; the mandate's units); `as_of`, `reporting`.
 * Helpers:
-  * `liquidity(inp, cash)` -- the model's liquidity measure;
-  * `post_buffer(inp, q_held, q_cand)` -- the margin buffer of any book;
-  * `liquidity_after(inp, plan)` -- the floor contract checked on a plan.
-* The strategy's parameters are `self.params`: the model's defaults updated by
-  `StrategySpec.params`.
+  * `liquidity(inp, cash)`: the model's liquidity measure;
+  * `post_buffer(inp, q_held, q_cand)`: the margin buffer of any book;
+  * `liquidity_after(inp, plan)`: the floor contract checked on a plan.
+* Limits: `self.params['limits']`, a tuple of `mandate.Limit(name, attr, max_share=...,
+  per_key=((key, min, max), ...), exempt=(...))`. Keys and exemptions are by name (ratings,
+  issuers) or code.
 
 **What it returns.** A `TradePlan`. `plan_from_units(inp, buy[n_cand], sell[n_held])` builds
 one from units bought (>= 0) and sold (>= 0, at most `free`):
-* it fills prices, settlement cash, currencies, the bid-offer cost and the cash change from
-  the unit tables;
+* it fills prices, settlement cash, currencies and the cash change from the unit tables;
 * it records `buffer_after` and `floor_gap`;
 * it makes no FX conversion: a purchase settles in its own currency.
 
 A strategy may build a TradePlan itself. The model reads only:
 * `buy_rows` / `buy_units` (a new cohort of the candidates bought);
-* `sell_cohort` / `sell_row` / `sell_dq` (signed unit changes);
+* `sell_cohort` / `sell_row` / `sell_dq`;
 * `fx_from` / `fx_to` / `fx_amount` / `fx_rate` / `fx_cost_rate`;
-* `cost` (local, by currency);
-* `method` / `status` (reported);
 * optionally `diagnostics['buffer_after']`, the post-plan buffer the model holds (the
   pre-trade one without it).
 
-**What the core does around it**, for every strategy alike:
-* it values every trade with its own valuation: the plan's prices and cash fields are not
-  used for the cash; sale haircuts apply;
-* it settles margin calls and collateral;
-* after the plan, it tops liquidity up to floor + the post-trade buffer with the funding rule
-  (free units sold by priority or pro rata; `floor_gap` when nothing left can raise it);
-* between decisions it runs the funding rule and, with `between='reinvest'`, the monthly
-  reinvestment (the base class's `fund` and `reinvest`; override them to change those);
-* it reports the mandate's limit breaches (`Run.limit_breaches`), turnover and bid-offer;
-* it merges cohorts and checks identities and replay.
+`method` and `status` are reported strings. 'reinvest' and 'fund' are the core's monthly
+plans.
 
-**What it leaves to the strategy:** which units to trade; respecting the mandate's limits (the
-core reports breaches, it does not enforce them on a custom plan); key-rate matching;
-turnover; FX conversions.
+**What the model checks** (`portfoliolib.plancheck`; ninth check M2), on every plan it takes --
+a decision's (the rule's, the optimiser's, a user strategy's), a funding sale, a reinvestment
+-- before anything changes:
+* errors (`PlanError`, naming the strategy, run, month, unit and amount), the plan would
+  corrupt the state:
+  * misaligned or non-vector fields; a non-finite number;
+  * a row outside the pool or bought twice; negative units;
+  * a sale of a unit not held, beyond its free (unencumbered) units, or a `sell_dq` that does
+    not reduce the holding;
+  * an FX conversion between unknown currencies or with a negative amount or rate;
+* the bid-offer cost is the core's, from the unit tables: a purchase pays `cost_cash`, a sale
+  `cost`. A strategy's own `cost` is ignored (kept in `diagnostics['cost_supplied']` where it
+  differs);
+* reported, not raised, because a strategy may be bad but may not corrupt the state:
+  * liquidity below floor + buffer after the plan: the funding rule tops it up, the rest is
+    `floor_gap`;
+  * the mandate's limit breaches (`Run.limit_breaches`); limits are not enforced on a custom
+    plan;
+  * turnover and bid-offer.
+
+**What the core does around it**, for every strategy alike:
+* it values every trade with its own valuation and cost; sale haircuts apply;
+* it settles margin calls and collateral;
+* it tops up liquidity after the plan;
+* between decisions it runs the funding rule and, with `between='reinvest'`, the monthly
+  reinvestment (the base class's `fund` and `reinvest`; override them to change those -- their
+  plans are checked as well);
+* it merges cohorts, and checks identities and replay (NaN fails them).
+
+**What it leaves to the strategy:** which units to trade; the mandate's limits; key-rate
+matching; turnover; FX conversions.
 
 **Registration.**
 * Pass `build_model(strategies={kind: class})`, or `export(..., strategies=)` and
   `compile_model(..., strategies=)`.
-* The class is pickled by reference, so its module must be importable where the model is
-  loaded.
-* The compiler's subprocess gets the module's directory on its path (`compile.strategy_env`).
+* The class is pickled by reference, so its module must import where the model is loaded.
+* The compiler's subprocess gets the directory its dotted module name imports from on its
+  path (`compile.strategy_env`; a module in a package as well).
 
-**Where writing the example touched the core** (eighth check):
-* `portfoliolib.plan_from_units` is new. Before it, a strategy had to fill twenty TradePlan
-  fields consistently with the decision's unit tables.
-* `compile.strategy_env` is new. The compiler could not import a strategy module outside the
+**Where writing the examples touched the core:**
+* `portfoliolib.plan_from_units` is new: a strategy had to fill twenty TradePlan fields.
+* `compile.strategy_env` is new: the compiler could not import a strategy module outside the
   core tree.
-* Nothing else: the example inherits `fund` / `reinvest` and the core's checks.
+* The checks and the core's cost (ninth check) are new.
 
 ## 5. The model (levels)
 

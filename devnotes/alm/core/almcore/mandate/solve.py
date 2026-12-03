@@ -168,8 +168,8 @@ def solve_model(m, *, method='lp', pricing=None, options=None, time_limit=60.0, 
 # differences up to 3e-5; it is kept as a parameter, 0).  The keyed plan is kept only if the
 # first objective is within LEX_ACCEPT |z| + LEX_TOL x (units moved) of the first solve's -- what
 # the exact face can give up, so an objective near 0 does not reject exact ties; a rejected
-# pass is retried once on a face ten times narrower, then the first solve stands
-# (``diag['lex']['rejected']``).  Reproducibility rests on the solver's tolerances first (on
+# pass keeps the first solve's plan (``diag['lex']['rejected']``; ninth check m1: a retry on a
+# narrower face fell below the solver's tolerance).  Reproducibility rests on the solver's tolerances first (on
 # the fixture and W1 the plans are as stable without the pass); the pass orders exact ties.
 # Measured in bench/tiebreak.py.
 LEX_TOL = 2e-10
@@ -225,11 +225,8 @@ def lex_pass(m, lp, res, options=None, tol=None, diag=None, rtol=None):
         res = _lex_inplace(lp, res, lex, tol, rtol, dd)
     else:
         res = _lex_rebuilt(lp, res, lex, tol, rtol, options, dd)
-    if dd.get('lex', {}).get('rejected'):
-        # a narrower face once (eighth check m-3: a rejected pass lost every tie-break)
-        first = dd['lex']
-        res = _lex_rebuilt(lp, res, lex, 0.1 * tol, 0.1 * rtol, options, dd)
-        dd['lex']['retry_of'] = first
+    # a rejected pass keeps the first solve's plan (ninth check m1: the retry on a face ten
+    # times narrower sat below the solver's dual tolerance and gave seed-dependent plans)
     return res
 
 

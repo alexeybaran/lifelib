@@ -239,7 +239,11 @@ def plan():
     st = R.strategy()
     if st.kind == 'none':
         return pf.empty_plan(dm, C, status='none', method='none')
-    return st.decide(inputs(), trial=R.trial_id(), k=R.decision_index(dm))
+    pl = st.decide(inputs(), trial=R.trial_id(), k=R.decision_index(dm))
+    # ninth check M2: the plan is checked before it changes anything, and its bid-offer cost
+    # is the core's (from the unit tables), not the strategy's
+    return pf.take_plan(inputs(), pl, f'strategy {st.kind!r}, run {R.trial_id()} '
+                                      f'({R.run_spec().label}), decision at month {dm}')
 
 
 def bought():
