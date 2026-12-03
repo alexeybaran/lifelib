@@ -1046,11 +1046,16 @@ def prem_persistency_py(y):
 
     Policy years beyond the table take its last row, the last year
     ``data.prem_persistency_last_year()`` gives, which it reads from the table's key
-    column once it has checked the keys and the factors, before any factor is read.  Keyed
-    by the contractual policy year, so the table is read once a policy year rather than
-    once a month; :func:`prem_persistency` calls it inside cover only.
+    column once it has checked the keys and the factors, before any factor is read.  A
+    year below 1, before the table's first row, where ``UL_US_S``'s ``.loc`` raised
+    ``KeyError``, is refused, naming the point and the year.  Keyed by the contractual
+    policy year, so the table is read once a policy year rather than once a month;
+    :func:`prem_persistency` calls it inside cover only.
     """
     last = data.prem_persistency_last_year()                         # noqa: F821
+    if y < 1:
+        raise ValueError(f"point_id {point_id}: prem_persistency.csv has no factor for "
+                         f"policy year {y}")                         # noqa: F821
     tbl = data.prem_persistency_table()                              # noqa: F821
     return float(tbl.loc[min(y, last), "prem_persistency"])
 
@@ -1335,7 +1340,7 @@ def coi_schedule():
     replaces.  The shipped table covers the specimen anchor cell M / StdNT / 35 only; a
     model point on any other cell needs the table extended first, and is projected as
     ``UL_US_S`` projects it until a COI rate is read, where :func:`coi_rate_last_year`
-    raises ``KeyError``.
+    refuses it.
     """
     return int(model_point()["coi_schedule"])
 
@@ -1355,11 +1360,16 @@ def coi_rate_guar_py(y):
     """q_coi_guar in policy year y, from this point's scale, ``data.coi_rates_by_number()``.
 
     Read at the point's :func:`coi_schedule` and the year.  Policy years beyond the scale
-    take its last row, :func:`coi_rate_last_year`, which is asked for before the table is
-    read, so that a projection meets the check of the table's keys first.  The scale's one reader, keyed by the contractual policy year;
-    :func:`coi_rate_guar` calls it inside cover only.
+    take its last row, :func:`coi_rate_last_year`, which is asked for first, so that a
+    projection meets the check of the table's keys, and the refusal of a point without a
+    scale, before any rate is read.  A year below 1, where ``UL_US_S``'s slice raised
+    ``KeyError``, is refused, naming the point and the year.  The scale's one reader,
+    keyed by the contractual policy year; :func:`coi_rate_guar` calls it inside cover only.
     """
     last = coi_rate_last_year()
+    if y < 1:
+        raise ValueError(f"point_id {point_id}: coi_rates.csv has no rate for policy "
+                         f"year {y}")                                # noqa: F821
     tbl = data.coi_rates_by_number()                                 # noqa: F821
     return float(tbl.loc[(coi_schedule(), min(y, last)), "coi_rate_guar"])
 
@@ -1370,10 +1380,17 @@ def coi_rate_last_year():
     ``data.coi_rate_last_years_by_number()`` at this point's :func:`coi_schedule`: a
     per-point join, made once a point, on the extents ``Data`` reads from the table's key
     columns once it has checked the keys and the rates.  87 on the shipped anchor cell,
-    whose scale runs to attained age 121.  A point without a scale, schedule 0, raises
-    ``KeyError`` here, as ``UL_US_S``'s slice does.
+    whose scale runs to attained age 121.  A point the table has no scale for, schedule
+    0, is not in the join, and is refused here, naming it, where ``UL_US_S``'s slice
+    raised ``KeyError``: when its first COI rate is read, and not before, since a point
+    valued, or issued, at or past ``charges_cease_age`` never reads one, and ``UL_US_S``
+    projects it.
     """
-    return int(data.coi_rate_last_years_by_number().loc[coi_schedule()])  # noqa: F821
+    last = data.coi_rate_last_years_by_number()                      # noqa: F821
+    if coi_schedule() not in last.index:
+        raise ValueError(f"point_id {point_id}: coi_rates.csv has no scale for the "
+                         f"point's sex, rate_class and age_at_entry")  # noqa: F821
+    return int(last.loc[coi_schedule()])
 
 
 def coi_rate(t):
@@ -1896,11 +1913,15 @@ def lapse_rate_base_py(y):
 
     Policy years beyond the table take its last row, the last year
     ``data.lapse_last_year()`` gives, which it reads from the table's key column once it
-    has checked the keys and the rates, before any rate is read.  Keyed by the contractual
-    policy year, so the table is read once a policy year rather than once a month;
-    :func:`lapse_rate_base` calls it inside cover only.
+    has checked the keys and the rates, before any rate is read, and a year below 1 is
+    refused, naming the point and the year.  Keyed by the contractual policy year, so the
+    table is read once a policy year rather than once a month; :func:`lapse_rate_base`
+    calls it inside cover only.
     """
     last = data.lapse_last_year()                                    # noqa: F821
+    if y < 1:
+        raise ValueError(f"point_id {point_id}: lapse_table.csv has no rate for policy "
+                         f"year {y}")                                # noqa: F821
     tbl = data.lapse_table()                                         # noqa: F821
     return float(tbl.loc[min(y, last), "lapse_rate_ann"])
 

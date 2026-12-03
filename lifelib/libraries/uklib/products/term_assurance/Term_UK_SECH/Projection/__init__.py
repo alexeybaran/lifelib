@@ -834,10 +834,14 @@ def wop_deferred_init(k):
 
     ``Data.wop_pipeline`` at this point and lag ``k``, after :func:`proj_len`, which
     refuses a point whose pipeline does not hold exactly the lags it reads, naming it.
-    A lag the point's pipeline does not hold, below 1 or past its last, raises the
-    ``KeyError`` of ``.loc``, as stage ``E``'s did.
+    Then a lag below 1 or past the point's last, ``Data.wop_pipeline_last``, is refused,
+    naming the point and the lag, where stage ``E``'s ``.loc`` raised pandas'
+    ``KeyError``.
     """
     proj_len()
+    if k < 1 or k > data.wop_pipeline_last()[point_id]:              # noqa: F821
+        raise ValueError(f"point_id {point_id}: wop_pipeline_sec.csv holds no "
+                         f"lag {k}")                                 # noqa: F821
     return float(data.wop_pipeline().loc[(point_id, k), "wop_deferred_init"])  # noqa: F821
 
 

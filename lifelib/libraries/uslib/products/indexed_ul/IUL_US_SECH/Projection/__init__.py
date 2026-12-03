@@ -1039,9 +1039,14 @@ def seg_bal_pp_init(k):
     ``min(12, duration_mth_init())``.  Read only on a point in force, at
     ``1 <= k <= 12``.  Like the other four readers of the ladder, it asks
     :func:`proj_len` first, so that a ladder missing a slot is refused by name before
-    any value of it is read.
+    any value of it is read, and then refuses a slot below 1 or past the point's last,
+    ``Data.inforce_segment_last``, naming the point and the slot, where stage ``E``'s
+    ``.loc`` raised pandas' ``KeyError``.
     """
     proj_len()
+    if k < 1 or k > data.inforce_segment_last()[point_id]:           # noqa: F821
+        raise ValueError(f"point_id {point_id}: inforce_segments_sec.csv holds no "
+                         f"segment in slot {k}")                     # noqa: F821
     tbl = data.inforce_segments()                                   # noqa: F821
     return float(tbl.loc[(point_id, k), "seg_bal_pp_init"])         # noqa: F821
 
@@ -1056,9 +1061,13 @@ def seg_ded_cum_pp_init(k):
     the segment's credit base: :func:`seg_ded_cum_pp` opens from it at :func:`t_entry`,
     and in slot 12 :func:`index_credit_pp` reads it at ``t = 0``, where the credit base
     convention ``ADJ_BEGIN`` half-weights it.  Read only on a point in force, at
-    ``1 <= k <= 12``, after :func:`proj_len`.
+    ``1 <= k <= 12``, after :func:`proj_len`, and refused, as :func:`seg_bal_pp_init`
+    refuses it, at a slot the point does not hold.
     """
     proj_len()
+    if k < 1 or k > data.inforce_segment_last()[point_id]:           # noqa: F821
+        raise ValueError(f"point_id {point_id}: inforce_segments_sec.csv holds no "
+                         f"segment in slot {k}")                     # noqa: F821
     tbl = data.inforce_segments()                                   # noqa: F821
     return float(tbl.loc[(point_id, k), "seg_ded_cum_pp_init"])     # noqa: F821
 
@@ -1072,9 +1081,13 @@ def seg_wd_cum_pp_init(k):
     ``duration_mth_init() - 1``, which is ``IUL_US_S``'s ``seg_wd_cum_pp(d - 1, d - k)``.
     :func:`seg_wd_cum_pp` opens from it at :func:`t_entry`, and in slot 12
     :func:`index_credit_pp` reads it at ``t = 0``.  Read only on a point in force, at
-    ``1 <= k <= 12``, after :func:`proj_len`.
+    ``1 <= k <= 12``, after :func:`proj_len`, and refused, as :func:`seg_bal_pp_init`
+    refuses it, at a slot the point does not hold.
     """
     proj_len()
+    if k < 1 or k > data.inforce_segment_last()[point_id]:           # noqa: F821
+        raise ValueError(f"point_id {point_id}: inforce_segments_sec.csv holds no "
+                         f"segment in slot {k}")                     # noqa: F821
     tbl = data.inforce_segments()                                   # noqa: F821
     return float(tbl.loc[(point_id, k), "seg_wd_cum_pp_init"])      # noqa: F821
 
@@ -1090,9 +1103,13 @@ def seg_index_start_init(k):
     return at maturity, a ratio of two levels, is ``IUL_US_S``'s.  Read for the segment
     maturing in month ``t < 12`` by :func:`seg_index_start`, and only on a point in force,
     at ``1 <= k <= 12``, after :func:`proj_len`; ``Data`` holds it above 0, since the
-    return divides by it.
+    return divides by it, and it is refused, as :func:`seg_bal_pp_init` refuses it, at a
+    slot the point does not hold.
     """
     proj_len()
+    if k < 1 or k > data.inforce_segment_last()[point_id]:           # noqa: F821
+        raise ValueError(f"point_id {point_id}: inforce_segments_sec.csv holds no "
+                         f"segment in slot {k}")                     # noqa: F821
     tbl = data.inforce_segments()                                   # noqa: F821
     return float(tbl.loc[(point_id, k), "seg_index_start_init"])    # noqa: F821
 
@@ -1107,9 +1124,13 @@ def seg_index_cap_init(k):
     :func:`index_cap_at`'s value; the column lets a cap re-declared at the valuation date
     apply to new segments only.  Read for the segment maturing in month ``t < 12`` by
     :func:`seg_index_cap`, and only on a point in force, at ``1 <= k <= 12``, after
-    :func:`proj_len`; ``Data`` holds it to 0 or more.
+    :func:`proj_len`; ``Data`` holds it to 0 or more, and it is refused, as
+    :func:`seg_bal_pp_init` refuses it, at a slot the point does not hold.
     """
     proj_len()
+    if k < 1 or k > data.inforce_segment_last()[point_id]:           # noqa: F821
+        raise ValueError(f"point_id {point_id}: inforce_segments_sec.csv holds no "
+                         f"segment in slot {k}")                     # noqa: F821
     tbl = data.inforce_segments()                                   # noqa: F821
     return float(tbl.loc[(point_id, k), "seg_index_cap_init"])      # noqa: F821
 
@@ -2010,11 +2031,15 @@ def coi_rate_guar_py(y):
     Read from ``data.coi_rates_by_number()`` at the point's :func:`coi_schedule` and the
     year.  Policy years beyond the scale take its last row, :func:`coi_rate_last_year`,
     which is asked for before the table is read, so that a projection meets the check of
-    the table's keys, and the refusal of a cell the table lacks, first.  The scale's one
-    reader, keyed by the contractual policy year; :func:`coi_rate_guar` calls it inside
-    cover only.
+    the table's keys, and the refusal of a cell the table lacks, first.  A year below 1,
+    where ``IUL_US_S``'s slice raised ``KeyError``, is refused, naming the point and the
+    year.  The scale's one reader, keyed by the contractual policy year;
+    :func:`coi_rate_guar` calls it inside cover only.
     """
     last = coi_rate_last_year()
+    if y < 1:
+        raise ValueError(f"point_id {point_id}: coi_rates.csv has no rate for policy "
+                         f"year {y}")                                # noqa: F821
     tbl = data.coi_rates_by_number()                                 # noqa: F821
     return float(tbl.loc[(coi_schedule(), min(y, last)), "coi_rate_guar"])
 
@@ -3222,11 +3247,15 @@ def lapse_rate_base_py(y):
 
     Policy years beyond the table take its last row, the last year
     ``data.lapse_last_year()`` gives, which it reads from the table's key column once it
-    has checked the keys and the rates, before any rate is read.  Keyed by the
-    contractual policy year, so the table is read once a policy year rather than once a
-    month; :func:`lapse_rate_base` calls it inside cover only.
+    has checked the keys and the rates, before any rate is read, and a year below 1, where
+    ``IUL_US_S``'s lookup raised ``KeyError``, is refused, naming the point and the year.
+    Keyed by the contractual policy year, so the table is read once a policy year rather
+    than once a month; :func:`lapse_rate_base` calls it inside cover only.
     """
     last = data.lapse_last_year()                                    # noqa: F821
+    if y < 1:
+        raise ValueError(f"point_id {point_id}: lapse_table.csv has no rate for policy "
+                         f"year {y}")                                # noqa: F821
     tbl = data.lapse_table()                                         # noqa: F821
     return float(tbl.loc[min(y, last), "lapse_rate_ann"])
 

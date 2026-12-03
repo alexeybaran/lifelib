@@ -751,8 +751,8 @@ def coi_schedule():
     ``rate_class`` and ``int`` of its ``age_at_entry``, as ``UL_US_S`` slices the scale.  A
     point whose key the table lacks gets schedule 0 and is not refused here: ``UL_US_S``
     projects such a point while it reads no COI rate, as one valued, or issued, at or past
-    ``charges_cease_age`` never does, and ``Projection.coi_rate_last_year`` raises
-    ``KeyError`` when one is read.  Asks :func:`coi_rate_last_years` first, which checks
+    ``charges_cease_age`` never does, and ``Projection.coi_rate_last_year`` refuses it
+    when one is read.  Asks :func:`coi_rate_last_years` first, which checks
     the table.
     """
     coi_rate_last_years()

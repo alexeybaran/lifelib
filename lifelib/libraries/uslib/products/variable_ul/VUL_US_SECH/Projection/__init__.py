@@ -692,8 +692,13 @@ def subaccount_id(i):
 def alloc(i):
     """alpha_i: the share of each net premium allocated to subaccount i.
 
-    The ``alloc_<id>`` column, named by the subaccount's :func:`subaccount_id`.
+    The ``alloc_<id>`` column, named by the subaccount's :func:`subaccount_id`.  A
+    position outside the lineup is refused, naming the point, as each cell that reads a
+    subaccount's input refuses it, so that no read falls past the lineup.
     """
+    if not 0 <= i < subaccount_count():
+        raise ValueError(f"point_id {point_id}: no subaccount at position {i} of the "
+                         f"lineup of {subaccount_count()}")          # noqa: F821
     return float(model_point()["alloc_" + str(subaccount_id(i))])
 
 
@@ -710,8 +715,11 @@ def fund_expense_ann(i):
     Borne through the unit value, so it reduces the policyholder's return and is *not*
     insurer income.  Read from ``data.subaccounts_by_number()``, the lineup's checked copy
     keyed by number, which refuses a ratio that is blank, text or infinite before any is
-    read.
+    read.  A position outside the lineup is refused, as :func:`alloc` refuses it.
     """
+    if not 0 <= i < subaccount_count():
+        raise ValueError(f"point_id {point_id}: no subaccount at position {i} of the "
+                         f"lineup of {subaccount_count()}")          # noqa: F821
     return float(data.subaccounts_by_number().loc[i, "fund_expense_ann"])  # noqa: F821
 
 
@@ -725,8 +733,12 @@ def sa_pp_init(i):
     ``d = duration_mth_init()``.  It is the opening balance of :func:`sa_pp_at` at
     :func:`t_entry`, read off the policy's own subaccount, never the premium allocation
     times the account value: a subaccount's share drifts from its allocation as the
-    returns differ.  Zero for a point not yet in force.
+    returns differ.  Zero for a point not yet in force.  A position outside the lineup
+    is refused, as :func:`alloc` refuses it.
     """
+    if not 0 <= i < subaccount_count():
+        raise ValueError(f"point_id {point_id}: no subaccount at position {i} of the "
+                         f"lineup of {subaccount_count()}")          # noqa: F821
     return float(model_point()["sa_pp_init_" + str(subaccount_id(i))])
 
 
@@ -1161,8 +1173,12 @@ def scenario_last_mth(i):
     subaccount, on the extents ``Data`` reads from the table's key columns once it has
     checked the keys and the returns, a path running past ``Data.return_horizon_mth``
     capped there as the released ``VUL_US_SEC`` caps it.  1 for the shipped ``WE``
-    scenario, whose month 1 starts the level path, and 0 for ``LEVEL6``.
+    scenario, whose month 1 starts the level path, and 0 for ``LEVEL6``.  A position
+    outside the lineup is refused, as :func:`alloc` refuses it.
     """
+    if not 0 <= i < subaccount_count():
+        raise ValueError(f"point_id {point_id}: no subaccount at position {i} of the "
+                         f"lineup of {subaccount_count()}")          # noqa: F821
     cell = (scenario_index(), i)
     return int(data.scenario_last_mths_by_number().loc[cell])        # noqa: F821
 
@@ -1569,11 +1585,16 @@ def prem_persistency_py(y):
 
     Policy years beyond the table take its last row, the last year
     ``data.prem_persistency_last_year()`` gives, which it reads from the table's key
-    column once it has checked the keys and the factors, before any factor is read.  Keyed
-    by the contractual policy year, so the table is read once a policy year rather than
-    once a month; :func:`prem_persistency_base` calls it inside cover only.
+    column once it has checked the keys and the factors, before any factor is read.  A
+    year below 1, before the table's first row, where ``VUL_US_S``'s ``.loc`` raised
+    ``KeyError``, is refused, naming the point and the year.  Keyed by the contractual
+    policy year, so the table is read once a policy year rather than once a month;
+    :func:`prem_persistency_base` calls it inside cover only.
     """
     last = data.prem_persistency_last_year()                         # noqa: F821
+    if y < 1:
+        raise ValueError(f"point_id {point_id}: prem_persistency.csv has no factor for "
+                         f"policy year {y}")                         # noqa: F821
     tbl = data.prem_persistency_table()                              # noqa: F821
     return float(tbl.loc[min(y, last), "prem_persistency"])
 
@@ -1898,7 +1919,7 @@ def coi_schedule():
     slices the scale, a Series, by the same three keys in ``coi_rate_scale``, which this
     replaces.  The shipped table covers the notes' anchor cell M / StdNT / 45 only; a
     model point on any other cell needs the table extended first, and is projected until
-    a COI rate is read, where :func:`coi_rate_last_year` raises ``KeyError``.  Its one
+    a COI rate is read, where :func:`coi_rate_last_year` refuses it.  Its one
     reader, :func:`coi_rate_guar_at`, asks :func:`coi_rate_last_year` first, which checks
     the table.
     """
@@ -1911,10 +1932,17 @@ def coi_rate_last_year():
     ``data.coi_rate_last_years_by_number()`` at this point's :func:`coi_schedule`: a
     per-point join, made once a point, on the extents ``Data`` reads from the table's key
     columns once it has checked the keys and the rates.  77 on the shipped anchor cell,
-    whose scale runs to attained age 121.  A point without a scale, schedule 0, raises
-    ``KeyError`` here, as ``VUL_US_S``'s slice does.
+    whose scale runs to attained age 121.  A point the table has no scale for, schedule
+    0, is not in the join, and is refused here, naming it, where ``VUL_US_S``'s slice
+    raised ``KeyError``: when its first COI rate is read, and not before, since a point
+    valued, or issued, at or past ``charges_cease_age`` never reads one, and ``VUL_US_S``
+    projects it.
     """
-    return int(data.coi_rate_last_years_by_number().loc[coi_schedule()])  # noqa: F821
+    last = data.coi_rate_last_years_by_number()                      # noqa: F821
+    if coi_schedule() not in last.index:
+        raise ValueError(f"point_id {point_id}: coi_rates.csv has no scale for the "
+                         f"point's sex, rate_class and age_at_entry")  # noqa: F821
+    return int(last.loc[coi_schedule()])
 
 
 def coi_rate_guar_at(y):
@@ -1926,13 +1954,17 @@ def coi_rate_guar_at(y):
     = $0.22 [S4].  Capped at ``coi_rate_cap`` ($83.34, observed $83.33-$83.34 across
     filings), the monthly rate that fully consumes the net amount at risk near attained
     age 120 [S1][S2][S3][S4].  Policy years beyond the table take its last row,
-    :func:`coi_rate_last_year`, which is asked for before ``data.coi_rates_by_number()`` is read at the point's
-    :func:`coi_schedule`, so that a
-    projection meets the check of the table's keys first.  The scale's one reader, keyed
-    by the contractual policy year; :func:`coi_rate_guar` calls it inside cover only, and
-    the pricing path from issue.
+    :func:`coi_rate_last_year`, which is asked for before ``data.coi_rates_by_number()``
+    is read at the point's :func:`coi_schedule`, so that a projection meets the check of
+    the table's keys, and the refusal of a point without a scale, before any rate is read.
+    A year below 1, where ``VUL_US_S``'s slice raised ``KeyError``, is refused, naming the
+    point and the year.  The scale's one reader, keyed by the contractual policy year;
+    :func:`coi_rate_guar` calls it inside cover only, and the pricing path from issue.
     """
     last = coi_rate_last_year()
+    if y < 1:
+        raise ValueError(f"point_id {point_id}: coi_rates.csv has no rate for policy "
+                         f"year {y}")                                # noqa: F821
     tbl = data.coi_rates_by_number()                                 # noqa: F821
     return min(float(tbl.loc[(coi_schedule(), min(y, last)), "coi_rate_guar"]),
                coi_rate_cap)                                         # noqa: F821
@@ -2699,11 +2731,15 @@ def lapse_rate_base_py(y):
 
     Policy years beyond the table take its last row, the last year
     ``data.lapse_last_year()`` gives, which it reads from the table's key column once it
-    has checked the keys and the rates, before any rate is read.  Keyed by the contractual
-    policy year, so the table is read once a policy year rather than once a month;
-    :func:`lapse_rate_base` calls it inside cover only.
+    has checked the keys and the rates, before any rate is read, and a year below 1 is
+    refused, naming the point and the year.  Keyed by the contractual policy year, so the
+    table is read once a policy year rather than once a month; :func:`lapse_rate_base`
+    calls it inside cover only.
     """
     last = data.lapse_last_year()                                    # noqa: F821
+    if y < 1:
+        raise ValueError(f"point_id {point_id}: lapse_table.csv has no rate for policy "
+                         f"year {y}")                                # noqa: F821
     tbl = data.lapse_table()                                         # noqa: F821
     return float(tbl.loc[min(y, last), "lapse_rate_ann"])
 
