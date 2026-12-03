@@ -1,0 +1,362 @@
+{
+ "before": [
+  [
+   "close",
+   false
+  ]
+ ],
+ "after": [],
+ "per_key": {
+  "0": {
+   "trials_before": 58,
+   "trials_after": 48,
+   "max_abs_dx": 0.040878472151234746,
+   "bel_before": 581110.1060700151,
+   "bel_after": 581110.1060700151,
+   "rows": [
+    {
+     "path": 2000,
+     "trials_before": 7,
+     "trials_after": 5,
+     "x_before": 579332.2315848836,
+     "x_after": 579332.2315848836,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2001,
+     "trials_before": 9,
+     "trials_after": 7,
+     "x_before": 578967.667244884,
+     "x_after": 578967.667244884,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2002,
+     "trials_before": 4,
+     "trials_after": 4,
+     "x_before": 579521.4524782934,
+     "x_after": 579521.4524782934,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2003,
+     "trials_before": 6,
+     "trials_after": 6,
+     "x_before": 578756.8049081928,
+     "x_after": 578756.845786665,
+     "dx": 0.040878472151234746,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2004,
+     "trials_before": 5,
+     "trials_after": 5,
+     "x_before": 579555.7606444481,
+     "x_after": 579555.7606444481,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2005,
+     "trials_before": 7,
+     "trials_after": 5,
+     "x_before": 580718.5356361897,
+     "x_after": 580718.5356361897,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2006,
+     "trials_before": 9,
+     "trials_after": 7,
+     "x_before": 577480.67915377,
+     "x_after": 577480.67915377,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2007,
+     "trials_before": 7,
+     "trials_after": 5,
+     "x_before": 581110.1060700151,
+     "x_after": 581110.1060700151,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2008,
+     "trials_before": 4,
+     "trials_after": 4,
+     "x_before": 577838.5598431998,
+     "x_after": 577838.5598431998,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    }
+   ]
+  },
+  "1": {
+   "trials_before": 38,
+   "trials_after": 38,
+   "max_abs_dx": 0.0,
+   "bel_before": 577587.0282152323,
+   "bel_after": 577587.0282152323,
+   "rows": [
+    {
+     "path": 2000,
+     "trials_before": 4,
+     "trials_after": 4,
+     "x_before": 575127.5568626958,
+     "x_after": 575127.5568626958,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2001,
+     "trials_before": 4,
+     "trials_after": 4,
+     "x_before": 575691.9094442312,
+     "x_after": 575691.9094442312,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2002,
+     "trials_before": 4,
+     "trials_after": 4,
+     "x_before": 574428.4235752171,
+     "x_after": 574428.4235752171,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2003,
+     "trials_before": 5,
+     "trials_after": 5,
+     "x_before": 576370.2007262782,
+     "x_after": 576370.2007262782,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2004,
+     "trials_before": 4,
+     "trials_after": 4,
+     "x_before": 573587.4723362813,
+     "x_after": 573587.4723362813,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2005,
+     "trials_before": 4,
+     "trials_after": 4,
+     "x_before": 577587.0282152323,
+     "x_after": 577587.0282152323,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2006,
+     "trials_before": 5,
+     "trials_after": 5,
+     "x_before": 573443.2893361896,
+     "x_after": 573443.2893361896,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2007,
+     "trials_before": 4,
+     "trials_after": 4,
+     "x_before": 576728.0284864698,
+     "x_after": 576728.0284864698,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2008,
+     "trials_before": 4,
+     "trials_after": 4,
+     "x_before": 572610.7296569383,
+     "x_after": 572610.7296569383,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    }
+   ]
+  },
+  "2": {
+   "trials_before": 58,
+   "trials_after": 48,
+   "max_abs_dx": 0.040878472151234746,
+   "bel_before": 581110.1060700151,
+   "bel_after": 581110.1060700151,
+   "rows": [
+    {
+     "path": 2000,
+     "trials_before": 7,
+     "trials_after": 5,
+     "x_before": 579332.2315848836,
+     "x_after": 579332.2315848836,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2001,
+     "trials_before": 9,
+     "trials_after": 7,
+     "x_before": 578967.667244884,
+     "x_after": 578967.667244884,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2002,
+     "trials_before": 4,
+     "trials_after": 4,
+     "x_before": 579521.4524782934,
+     "x_after": 579521.4524782934,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2003,
+     "trials_before": 6,
+     "trials_after": 6,
+     "x_before": 578756.8049081928,
+     "x_after": 578756.845786665,
+     "dx": 0.040878472151234746,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2004,
+     "trials_before": 5,
+     "trials_after": 5,
+     "x_before": 579555.7606444481,
+     "x_after": 579555.7606444481,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2005,
+     "trials_before": 7,
+     "trials_after": 5,
+     "x_before": 580718.5356361897,
+     "x_after": 580718.5356361897,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2006,
+     "trials_before": 9,
+     "trials_after": 7,
+     "x_before": 577480.67915377,
+     "x_after": 577480.67915377,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2007,
+     "trials_before": 7,
+     "trials_after": 5,
+     "x_before": 581110.1060700151,
+     "x_after": 581110.1060700151,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    },
+    {
+     "path": 2008,
+     "trials_before": 4,
+     "trials_after": 4,
+     "x_before": 577838.5598431998,
+     "x_after": 577838.5598431998,
+     "dx": 0.0,
+     "status": [
+      "converged",
+      "converged"
+     ]
+    }
+   ]
+  }
+ }
+}

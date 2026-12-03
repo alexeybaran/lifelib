@@ -1,0 +1,34 @@
+{
+ "export_s": 8.145248673999959,
+ "trace_compile_s": 685.7968680510003,
+ "trace_s": 138.3,
+ "total_s": 696.3550380720008,
+ "peak_rss_mb": 1602.4375,
+ "exit": 0,
+ "undeclared": null,
+ "fw_coverage": {
+  "trial_unvisited": [
+   "buffer_cf",
+   "cash_target",
+   "cf_extended",
+   "deriv_cohort",
+   "expected_receipts",
+   "floor_close",
+   "held_buffer",
+   "holdings_by_label",
+   "liab_window",
+   "linear_dmtm",
+   "liquidity_before_call",
+   "receipts_months",
+   "reinvest",
+   "reinvest_pool",
+   "reinvest_pool_ndec",
+   "stress_dmtm",
+   "stress_fx_ratio",
+   "stressed_change",
+   "target_buffer",
+   "window_receipts"
+  ],
+  "trial_decision_unvisited": []
+ }
+}
