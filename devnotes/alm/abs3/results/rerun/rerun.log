@@ -1,0 +1,52 @@
+ 22:52:49 up 12 min,  0 user,  load average: 0.93, 0.79, 0.43
+dbca747 ENH: Name the values passed in the error of a call outside a compiled range
+== builds (named by source hash)
+core kernels /root/alm_build/abs3/core-313-2eff622e317e
+loanlib /root/alm_build/abs3/loanlib-313-c8fbcb7ff338
+== core suite and ABS-3 suite
+249 passed, 1 skipped in 304.30s (0:05:04)
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_accounting.py:44: the forward view opens from run 0 on path 0
+63 passed, 1 skipped, 2 warnings in 158.51s (0:02:38)
+== numbers behind REPORT (fixture)
+== mutations (each must be caught)
+{"mutation": "view reads the realised rows ahead (no forward view)", "file": "abs3/abslib/market.py", "tests": "tests/test_lookahead.py::test_supplied_rows_as_of_each_node", "caught": true, "result": "1 failed in 50.32s", "seconds": 51.3}
+{"mutation": "node state read one month ahead on the path", "file": "abs3/absmodel/cells_deal.py", "tests": "tests/test_lookahead.py::test_expectation_is_realised_on_the_forward_path", "caught": true, "result": "1 failed in 28.63s", "seconds": 29.6}
+{"mutation": "z-spread dropped from the tranche legs", "file": "abs3/abslib/tranches.py", "tests": "tests/test_known_answer.py::test_level_pool_value_is_the_quantlib_npv", "caught": true, "result": "1 error in 3.28s", "seconds": 4.6}
+{"mutation": "flows paid one month late", "file": "abs3/abslib/tranches.py", "tests": "tests/test_known_answer.py::test_level_pool_value_is_the_quantlib_npv", "caught": true, "result": "1 failed in 5.33s", "seconds": 6.5}
+{"mutation": "waterfall: no pro-rata branch", "file": "abs3/absmodel/cells_waterfall.py", "tests": "tests/test_known_answer.py::test_waterfall_on_the_path_reproduces_abs2_oracle", "caught": true, "result": "1 failed in 4.81s", "seconds": 6.2}
+{"mutation": "rate risk zeroed", "file": "abs3/absmodel/cells_node.py", "tests": "tests/test_known_answer.py::test_risk_is_the_oracle_revaluation", "caught": true, "result": "1 failed in 4.92s", "seconds": 5.9}
+{"mutation": "rate risk on the flows held (no re-projection)", "file": "abs3/absmodel/cells_node.py", "tests": "tests/test_known_answer.py::test_risk_is_the_oracle_revaluation tests/test_hedge.py", "caught": true, "result": "1 failed in 4.80s", "seconds": 5.7}
+{"mutation": "expected receipts one month late", "file": "abs3/absmodel/cells_node.py", "tests": "tests/test_lookahead.py::test_expectation_is_realised_on_the_forward_path", "caught": true, "result": "1 failed in 27.16s", "seconds": 28.2}
+{"mutation": "bid-offer by rating dropped", "file": "abs3/abslib/tranches.py", "tests": "tests/test_portfolio.py::test_what_a_decision_sees_of_a_tranche", "caught": true, "result": "1 failed in 28.47s", "seconds": 29.1}
+{"mutation": "CORE: stated maturity ignored (realised end)", "file": "core/almcore/assetlib/flowbook.py", "tests": "core:tests/test_supplier_contract.py::test_flowbook_maturity_is_not_read_from_the_realised_path", "caught": true, "result": "1 failed in 0.14s", "seconds": 0.3}
+{"mutation": "CORE: tenor at a node not from E", "file": "core/almcore/portfoliolib/decision.py", "tests": "tests/test_portfolio.py::test_candidates_bought_by_both_strategies", "caught": true, "result": "1 failed, 1 passed in 27.56s", "seconds": 28.2}
+{"mutation": "CORE: carried rows not re-supplied on another path", "file": "core/model/cells_run.py", "tests": "tests/test_forward_view.py", "caught": true, "result": "1 failed in 50.87s", "seconds": 51.6}
+{"mutation": "L cut at the horizon (as E is)", "file": "abs3/absmodel/cells_node.py", "tests": "tests/test_portfolio.py::test_tenor_is_the_supplier_L_beyond_the_horizon", "caught": true, "result": "1 failed in 27.91s", "seconds": 28.8}
+{"mutation": "opening z-spread re-calibrated on each path", "file": "abs3/absmodel/cells_deal.py", "tests": "tests/test_opening_spread.py", "caught": true, "result": "1 failed in 51.81s", "seconds": 52.7}
+== live == exported == compiled (fixture T = 48)
+worst rel {'live_vs_export': 0.0, 'export_vs_compiled': 0.0, 'live_vs_compiled': 0.0} bit-equal {'live_vs_export': True, 'export_vs_compiled': True, 'live_vs_compiled': True}
+== W1-ABS: export (its inputs), compile of the small model (T = 48, ranges to T = 600)
+{
+ "export_s": 6.932627164999985,
+ "trace_compile_s": 257.84543450599995,
+ "trace_s": 62.5,
+ "total_s": 267.10893792699994,
+ "translate_s": 151.96794179100016,
+ "build_s": 105.87749271499979,
+ "jobs": 4,
+ "ranges_T": 600,
+ "peak_rss_mb": 1085.84375,
+ "exit": 0,
+ "undeclared": []
+}
+W1-ABS run 0, 600 months, compiled small + bound == exported: True
+W1-ABS run 2, 600 months, compiled small + bound == exported: True
+== W1-ABS timed, compiled, one core: rule (run 0) and LP (run 2), one run each
+run 0: total 52.6 s (abs 39.7, run 8.1), peak 2597 MB, ABS share at node 0 0.047, units bought per decision [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+run 2: total 51.6 s (abs 40.4, run 8.5), peak 2751 MB, ABS share at node 0 0.047, units bought per decision [0, 301, 0, 0, 0, 0, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+== fingerprints
+  219 /root/alm_build/abs3/rerun_20261203_225249/fingerprint_fixture.jsonl
+  296 /root/alm_build/abs3/rerun_20261203_225249/fingerprint_w1abs.jsonl
+  515 total
+elapsed s: 2014

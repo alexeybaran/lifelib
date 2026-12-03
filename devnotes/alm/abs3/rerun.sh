@@ -54,7 +54,7 @@ done
 echo "== W1-ABS timed, compiled, one core: rule (run 0) and LP (run 2), one run each"
 for r in 0 2; do
   taskset -c 0 $PY bench/w1abs.py run "$B/w1small" abs_model_cy $r --bind "$B/w1abs" 2>/dev/null | grep '^{' > "$OUT/w1abs_r$r.json"
-  $PY -c "import json; d=json.load(open('$OUT/w1abs_r$r.json')); p=d['phases']; print('run $r: total %.1f s (abs %.1f, run %.1f), peak %.0f MB, ABS share at node 0 %.3f, units bought per decision' % (p['total'], p['abs'], p['run'], d['peak_rss_mb'], d['abs_value_share_t0']), [round(x) for x in d['flow_units_bought']])"
+  $PY -c "import json; d=json.load(open('$OUT/w1abs_r$r.json')); p=d['phases']; print('run $r: total %.1f s (abs %.1f, run %.1f), peak %.0f MB, ABS share after month 0 %.3f, units bought per decision' % (p['total'], p['abs'], p['run'], d['peak_rss_mb'], d['abs_value_share_t0']), [round(x) for x in d['flow_units_bought']])"
 done
 
 echo "== fingerprints"

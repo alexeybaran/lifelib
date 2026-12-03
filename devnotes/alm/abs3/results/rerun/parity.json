@@ -1,0 +1,1537 @@
+{
+ "worst_rel": {
+  "live_vs_export": 0.0,
+  "export_vs_compiled": 0.0,
+  "live_vs_compiled": 0.0
+ },
+ "bit_equal": {
+  "live_vs_export": true,
+  "export_vs_compiled": true,
+  "live_vs_compiled": true
+ },
+ "seconds": {
+  "live": 51.46745992399997,
+  "abs_model": 10.970974296999884,
+  "abs_model_cy": 3.8352652169999146
+ },
+ "detail": {
+  "live_vs_export": {
+   "0/deal-1": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/deal-2": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/deal-3": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/deal-4": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/deal11": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/deal23": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/deal35": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/0": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/1": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/2": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/3": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/4": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/5": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/6": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal-1": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal-2": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal-3": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal-4": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal11": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal23": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal35": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/0": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/1": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/2": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/3": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/4": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/5": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/6": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   }
+  },
+  "export_vs_compiled": {
+   "0/deal-1": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/deal-2": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/deal-3": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/deal-4": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/deal11": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/deal23": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/deal35": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/0": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/1": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/2": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/3": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/4": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/5": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/6": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal-1": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal-2": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal-3": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal-4": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal11": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal23": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal35": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/0": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/1": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/2": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/3": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/4": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/5": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/6": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   }
+  },
+  "live_vs_compiled": {
+   "0/deal-1": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/deal-2": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/deal-3": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/deal-4": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/deal11": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/deal23": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/deal35": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/0": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/1": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/2": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/3": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/4": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/5": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/6": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal-1": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal-2": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal-3": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal-4": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal11": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal23": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/deal35": {
+    "R": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "V": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "E": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "K": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/0": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/1": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/2": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/3": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/4": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/5": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/6": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    }
+   }
+  }
+ }
+}
