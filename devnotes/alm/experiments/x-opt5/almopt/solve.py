@@ -13,7 +13,7 @@ import numpy as np
 
 from .errors import MandateError
 from .expr import INF, SCALAR
-from .index import Index
+from .index import Table
 from .lp import (lp_run, highs_run, new_highs, pass_model, run, clip, compile_model,
                  HighsResult, fill)
 

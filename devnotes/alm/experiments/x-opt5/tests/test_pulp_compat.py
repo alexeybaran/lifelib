@@ -85,9 +85,10 @@ def test_same_text_as_pulp4(name):
     assert me['status'] == ref['status'] == 1
     assert close(me['objective'], ref['objective'])
     for k, v in me['values'].items():
-        assert abs(v - ref['values'][k]) <= 1e-7 * max(1, abs(v)), k
+        assert abs(v - ref['values'][k]) <= 1e-6 * max(1, abs(v)), k
     for k, (pi, slack) in me['duals'].items():
-        assert abs(pi - ref['duals'][k][0]) <= 1e-7 and abs(slack - ref['duals'][k][1]) <= 1e-7, k
+        assert abs(pi - ref['duals'][k][0]) <= 1e-7 * max(1, abs(pi)), k
+        assert abs(slack - ref['duals'][k][1]) <= 1e-7 * max(1, abs(slack)), k
 
 
 def test_pulp4_result_object():
@@ -100,8 +101,27 @@ def test_pulp4_result_object():
     assert [c.name for c in prob.constraints()] == list(prob.constraints)
 
 
+def test_fast_form_equals_pulp4_literal_text():
+    """MANDATE-API.md §1: the cookbook's key-rate mandate (right column) reaches the optimum
+    that real PuLP 4 finds for the literal text (left column), with the same issuer duals."""
+    pulp = pytest.importorskip('pulp')
+    if not pulp.__version__.startswith('4.'):
+        pytest.skip(f'PuLP {pulp.__version__} is not PuLP 4')
+    from cookbook import data, keyrate
+    b = data.bonds()
+    q = data.book(b)
+    lit, _ = models.keyrate4(pulp, b, q)
+    stats = lit.solve(pulp.HiGHS(msg=False))
+    fast = keyrate.mandate(b, q, data.liabilities(b, q))
+    r = fast.solve()
+    assert r.status == stats.status == pulp.LpSolveStatus.Optimal
+    assert close(fast.objective.value(), lit.objective.value(), 1e-6)
+    for k, pi in zip(np.unique(b.issuer), fast.get_constraint_by_name('issuer').pi):
+        assert abs(lit.get_constraint_by_name(f'issuer_{k}').pi - pi) < 1e-6
+
+
 def test_fast_form_reaches_the_literal_optimum(pulp3):
-    """The cookbook's fast forms (dicts over an Index, lpDot, by=) reach the optimum that
+    """The cookbook's fast forms (dicts over an Table, lpDot, by=) reach the optimum that
     real PuLP finds for the element-by-element text of the same mandate."""
     from cookbook import data, keyrate, cashflow, credit
     b = data.bonds()

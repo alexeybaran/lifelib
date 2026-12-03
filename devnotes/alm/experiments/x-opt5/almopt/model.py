@@ -1,7 +1,7 @@
 """almopt.model -- a mandate under construction: blocks, named row groups, a named objective.
 
     m = Model('toy')
-    buy = m.var('buy', cand)                                   # a block over an Index
+    buy = m.var('buy', cand)                                   # a block over an Table
     m.subject_to('issuer', (A.inv * buy).sum(by='issuer') <= 0.03 * total)
     m.minimize(cost=(A.cost * buy).sum())
     sol = m.solve()                                            # rows reported by name[label]
@@ -13,7 +13,7 @@ import itertools
 
 from .expr import (Expr, Part, Term, Block, Attr, Constraint, INF, ROWS, KEYED, ONE, _num,
                    is_data, data_for, const_expr)
-from .index import Index, SCALAR, pack, unpack, Column, StackedColumn
+from .index import Table, SCALAR, pack, unpack, Column, StackedColumn
 
 _AUX = itertools.count(1)
 
@@ -60,7 +60,7 @@ class Model:
         self.sense = 1.0
         self.tb = []                            # (block, weights)
         self.decl = {}                          # block name -> dict(lot, min_ticket, ...)
-        self.spaces = {}                        # space -> Index (attribute lookups, labels)
+        self.spaces = {}                        # space -> Table (attribute lookups, labels)
         self.names = {}                         # label field -> decoder
         self.notes = []                         # dropped constant rows etc.
         self._auto = 0
@@ -83,6 +83,11 @@ class Model:
         ``LpVariable``), the indexes of its rows (label names) and any rows its helpers
         (abs, max, piecewise) are waiting to add.  Columns are ordered by creation."""
         if e is None:
+            return
+        if e.m is self:                # every block already adopted (expr._owner); names only
+            for p in e.parts.values():
+                if p.ix is not None and self.spaces.get(p.ix.space) is not p.ix:
+                    self.register(p.ix)
             return
         last = None
         for p in e.parts.values():
@@ -196,8 +201,8 @@ class Model:
         index's rows or attributes of it (``ub=A.free``)."""
         if name in self.blocks:
             raise MandateError(f'block {name!r} exists')
-        if not isinstance(ix, Index):
-            raise TypeError(f'm.var({name!r}, ...): the second argument must be an Index')
+        if not isinstance(ix, Table):
+            raise TypeError(f'm.var({name!r}, ...): the second argument must be an Table')
         self.register(ix)
         b = Block(name, ix, lb, ub)
         self.blocks[name] = b
@@ -222,13 +227,13 @@ class Model:
         raise MandateError('not a variable block (use the expression returned by m.var)')
 
     def const(self, where, values=0.0, codes=None, default=None):
-        """Data in the algebra.  ``where`` is an Index (``values``: a number, an array of its
+        """Data in the algebra.  ``where`` is an Table (``values``: a number, an array of its
         rows, an attribute ``A.q`` or its name ``'q'``) or a label space by name (``values``:
         a dict {label: value}, labels as codes or names; or arrays with ``codes``).
         ``default``: the value of every label not listed (written out, never implied)."""
         if isinstance(where, (Column, StackedColumn)):
             return const_expr(self, where)
-        if isinstance(where, Index):
+        if isinstance(where, Table):
             self.register(where)
             if isinstance(values, str):
                 values = where[values]
@@ -460,7 +465,7 @@ def _aux(m, name, space, kind, codes, origin):
     ``m`` now, or (no model yet) when a problem adopts it."""
     if m is not None and name in m.blocks:
         raise MandateError(f'block {name!r} exists (give the helper another name=)')
-    ix = Index(name, len(codes))
+    ix = Table(name, len(codes))
     ix.space, ix.codes, ix.key = space, codes, ()      # rows of space, looked up by code
     b = Block(name, ix, -INF, INF, push='down', origin=origin)
     e = Expr(m, {space: Part(space, kind, codes, None, None,

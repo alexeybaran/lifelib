@@ -52,7 +52,7 @@ class _Book:
         self.kr = q @ h['kr']                                   # [CJ], scaled
         self.lad = q @ h['lad']                                  # [C nb], local
         self.vccy = q @ h['vccy']
-        self.cash = D.ccys.attrs['cash0'].astype(float).copy()
+        self.cash = D.ccys.columns['cash0'].astype(float).copy()
         self.sold = np.zeros(h.n)                                # units sold per held unit
         self.buys = {}
         self.fxconv = []
@@ -220,7 +220,7 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
         target[0] += p.vm_stress_bp * float(np.abs(D.L_kr - B.kr).sum()) / KR_SCALE / fx[0]
     budget = np.maximum(B.cash - target, 0.0)
     if p.fx_conversion and C > 1:
-        lv = D.ccys.attrs['liab_v']
+        lv = D.ccys.columns['liab_v']
         want = lv / lv.sum() * float(budget @ fx) / fx
         for a_ in range(C):
             for o in range(C):
@@ -279,7 +279,7 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
     # ------------------------------------------------------------------ 5. FX hedge, swaps
     if C > 1:
         fwd = np.nonzero(c['kind'] == 3)[0]
-        e = B.vccy[1] + B.cash[1] * fx[1] - D.ccys.attrs['liab_v'][1]
+        e = B.vccy[1] + B.cash[1] * fx[1] - D.ccys.columns['liab_v'][1]
         lim = p.fx_exposure_max * base
         if abs(e) > lim and len(fwd):
             i = int(fwd[0] if e < 0 else fwd[1])
@@ -356,7 +356,7 @@ def _plan(B, D, p, state, mkt, sale_mode):
                      sell_units=B.sold[hs], sell_dq=-h['sgn'][hs] * B.sold[hs],
                      sell_price=h['v'][hs], sell_cash=h['vcash'][hs], sell_ccy=h['ccy'][hs],
                      fx_from=ff, fx_to=ft, fx_amount=fa, fx_rate=fr, fx_cost_rate=p.fx_cost,
-                     cost=B.cost, cash_delta=B.cash - D.ccys.attrs['cash0'],
+                     cost=B.cost, cash_delta=B.cash - D.ccys.columns['cash0'],
                      diagnostics=dict(n_buy=len(rows), n_sell=len(hs), sale_mode=sale_mode,
                                       buy_keys=keys, sold=B.sold, trace=B.trace),
                      inputs_digest=digest(state.q, state.cash, D.cands.ev.v, np.asarray(mkt.fx)))

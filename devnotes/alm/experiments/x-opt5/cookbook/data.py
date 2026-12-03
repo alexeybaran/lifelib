@@ -1,6 +1,6 @@
 """A small, fully visible market for the cookbook: a few bonds, a held book, liabilities.
 
-Everything is a plain array; each mandate turns what it needs into ``Index`` sets.  Codes:
+Everything is a plain array; each mandate turns what it needs into ``Table`` sets.  Codes:
 currency 0 USD, 1 EUR; rating 0 AAA .. 3 BBB; sector 0 govt, 1 financials, 2 industrials;
 key rates 2y/5y/10y/20y/30y; ladder buckets years 1..5."""
 from types import SimpleNamespace

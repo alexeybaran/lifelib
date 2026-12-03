@@ -13,7 +13,7 @@ import numpy as np
 
 from .errors import NonLinearError, ShapeError
 from .expr import INF, SCALAR, Block, Part, Attr, ROWS, is_data, data_for
-from .index import Index, Column
+from .index import Table, Column
 
 _HINF = highspy.kHighsInf
 DEFAULT_OPTIONS = dict(solver='simplex', presolve='off', threads=1, random_seed=0)
@@ -181,7 +181,7 @@ def _columns(m, lp):
         g.slack = (None, None)
         if g.soft is None:
             continue
-        ix = Index(g.name, g.R)
+        ix = Table(g.name, g.R)
         ix.space, ix.codes, ix.key = g.part.space, g.part.codes, ()
         sb = []
         for side, bnd in (('under', g.lo), ('over', g.hi)):

@@ -15,7 +15,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(HERE)]
 import almopt.pulp as ap                                     # noqa: E402
-from almopt import Index                                     # noqa: E402
+from almopt import Table                                     # noqa: E402
 
 try:
     import pulp
@@ -30,9 +30,9 @@ def data(n, seed=0):
 
 
 def dicts(pl, prob, name, keys, **kw):
-    if hasattr(pl.LpVariable, 'dicts'):
-        return pl.LpVariable.dicts(name, keys, **kw)
-    return prob.add_variable_dicts(name, keys, **kw)       # PuLP 4
+    if hasattr(prob, 'add_variable_dicts'):                 # PuLP 4 and almopt.pulp
+        return prob.add_variable_dicts(name, keys, **kw)
+    return pl.LpVariable.dicts(name, keys, **kw)            # PuLP 3
 
 
 def finish(pl, prob):
@@ -99,14 +99,14 @@ def lit_values(pl, d, solved):
 # ------------------------------------------------------------------ fast forms (almopt only)
 
 def ix_of(d):
-    return Index('cand', attrs=dict(price=d['price'], issuer=d['issuer'], kr=d['kr'],
+    return Table('cand', columns=dict(price=d['price'], issuer=d['issuer'], kr=d['kr'],
                                     cap=d['cap'], q=d['q']))
 
 
 def fast_sum(d):
     c = ix_of(d)
     prob = ap.LpProblem('t')
-    buy = ap.LpVariable.dicts('buy', c, lowBound=0)
+    buy = prob.add_variable_dicts('buy', c, lowBound=0)
     prob += ap.lpDot(c.price, buy) <= 100.0, 'budget'
     prob.compile()
 
@@ -114,16 +114,16 @@ def fast_sum(d):
 def fast_groups(d):
     c = ix_of(d)
     prob = ap.LpProblem('t')
-    buy = ap.LpVariable.dicts('buy', c, lowBound=0)
+    buy = prob.add_variable_dicts('buy', c, lowBound=0)
     prob += ap.lpDot(c.price, buy, by=c.issuer) <= 5.0, 'issuer'
     prob.compile()
 
 
 def fast_exposure(d):
-    keys = Index('keys', attrs=dict(key=np.arange(5)), key='key')
-    c = Index('cand', attrs=dict(price=d['price'], kr=d['kr']), cols=dict(kr=keys))
+    keys = Table('keys', columns=dict(key=np.arange(5)), key='key')
+    c = Table('cand', columns=dict(price=d['price'], kr=d['kr']), cols=dict(kr=keys))
     prob = ap.LpProblem('t')
-    buy = ap.LpVariable.dicts('buy', c, lowBound=0)
+    buy = prob.add_variable_dicts('buy', c, lowBound=0)
     prob += ap.lpDot(c.kr, buy) == 10.0, 'kr'
     prob.compile()
 
@@ -131,8 +131,8 @@ def fast_exposure(d):
 def fast_rows(d):
     c = ix_of(d)
     prob = ap.LpProblem('t')
-    buy = ap.LpVariable.dicts('buy', c, lowBound=0)
-    sell = ap.LpVariable.dicts('sell', c, lowBound=0)
+    buy = prob.add_variable_dicts('buy', c, lowBound=0)
+    sell = prob.add_variable_dicts('sell', c, lowBound=0)
     prob += buy + sell <= c.cap, 'cap'
     prob.compile()
 
@@ -140,7 +140,7 @@ def fast_rows(d):
 def fast_bounds(d):
     c = ix_of(d)
     prob = ap.LpProblem('t')
-    sell = ap.LpVariable.dicts('sell', c, lowBound=0, upBound=c.q)
+    sell = prob.add_variable_dicts('sell', c, lowBound=0, upBound=c.q)
     prob += ap.lpSum(sell) >= 1, 'some'
     prob.compile()
 
@@ -152,7 +152,7 @@ CASES = [('weighted sum lpSum(p[i]*x[i] for i)', lit_sum, fast_sum, 'lpDot(c.pri
          ('one row per candidate, prob += in a loop', lit_rows, fast_rows,
           "x + y <= c.cap, 'cap'"),
          ('per-variable bounds, x[i].upBound = q[i]', lit_bounds, fast_bounds,
-          'LpVariable.dicts(..., upBound=c.q)')]
+          'prob.add_variable_dicts(..., upBound=c.q)')]
 
 
 def timeit(f, reps):
@@ -169,7 +169,7 @@ def values_case(n, reps):
     d = data(n)
     c = ix_of(d)
     prob = ap.LpProblem('t', ap.LpMaximize)
-    buy = ap.LpVariable.dicts('buy', c, lowBound=0, upBound=1)
+    buy = prob.add_variable_dicts('buy', c, lowBound=0, upBound=1)
     prob += ap.lpDot(c.price, buy) <= n / 3, 'budget'
     prob += ap.lpSum(buy)
     prob.solve()

@@ -9,23 +9,25 @@ import pytest
 from scipy.optimize import linprog
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from almopt import Model, Index, A                     # noqa: E402
+from almopt import Table                                # noqa: E402
+from almopt.model import Model                          # noqa: E402  (internal engine)
+from almopt.expr import A                               # noqa: E402  (internal engine)
 
 
 def toy(seed=0, nc=40, nh=30, ng=6):
     rng = np.random.default_rng(seed)
-    K = Index('key', 3, attrs=dict(key=np.arange(3)), key='key', names=dict(key=('2y', '10y', '30y')))
-    cand = Index('cand', nc, attrs=dict(issuer=rng.integers(0, 8, nc), ccy=rng.integers(0, 2, nc),
+    K = Table('key', 3, columns=dict(key=np.arange(3)), key='key', names=dict(key=('2y', '10y', '30y')))
+    cand = Table('cand', nc, columns=dict(issuer=rng.integers(0, 8, nc), ccy=rng.integers(0, 2, nc),
                                         inv=rng.uniform(0.9, 1.1, nc), carry=rng.uniform(0, .03, nc),
                                         cost=rng.uniform(0, .002, nc), kr=rng.uniform(0, 1, (nc, 3))),
                  cols=dict(kr=K))
-    held = Index('held', nh, attrs=dict(issuer=rng.integers(0, 8, nh), ccy=rng.integers(0, 2, nh),
+    held = Table('held', nh, columns=dict(issuer=rng.integers(0, 8, nh), ccy=rng.integers(0, 2, nh),
                                         inv=rng.uniform(0.9, 1.1, nh), carry=rng.uniform(0, .03, nh),
                                         cost=rng.uniform(0, .002, nh), kr=rng.uniform(0, 1, (nh, 3)),
                                         grp=rng.integers(0, ng, nh), q=rng.uniform(1, 3, nh)),
                  cols=dict(kr=K))
-    groups = Index('grp', ng, attrs=dict(grp=np.arange(ng)), key='grp')
-    ccys = Index('ccys', 2, attrs=dict(ccy=np.arange(2)), key='ccy', names=dict(ccy=('USD', 'EUR')))
+    groups = Table('grp', ng, columns=dict(grp=np.arange(ng)), key='grp')
+    ccys = Table('ccys', 2, columns=dict(ccy=np.arange(2)), key='ccy', names=dict(ccy=('USD', 'EUR')))
     return rng, K, cand, held, groups, ccys
 
 
@@ -140,8 +142,8 @@ def test_alignment_and_stacking():
     e = a.sel([5]) + b.sel([5])
     p = e._one()
     assert p.codes.tolist() == [5] and p.const.tolist() == [12.0]
-    ix1 = Index('x', 3, attrs=dict(issuer=np.array([3, 3, 9]), w=np.ones(3)))
-    ix2 = Index('y', 2, attrs=dict(issuer=np.array([9, 4]), w=np.array([2.0, 3.0])))
+    ix1 = Table('x', 3, columns=dict(issuer=np.array([3, 3, 9]), w=np.ones(3)))
+    ix2 = Table('y', 2, columns=dict(issuer=np.array([9, 4]), w=np.array([2.0, 3.0])))
     x = m.var('x', ix1)
     y = m.var('y', ix2)
     s = (A.w * (x + y)).sum(by='issuer')

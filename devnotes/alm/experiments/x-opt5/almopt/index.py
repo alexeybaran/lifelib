@@ -1,7 +1,7 @@
 """almopt.index -- labelled index sets and label codes.
 
-An ``Index`` is a table: ``n`` rows, named attribute columns (1-d arrays of n, or matrices
-[n x k] whose columns are themselves the rows of another Index, ``cols=``).  Its rows carry
+An ``Table`` is a table: ``n`` rows, named attribute columns (1-d arrays of n, or matrices
+[n x k] whose columns are themselves the rows of another Table, ``cols=``).  Its rows carry
 labels in a *label space*:
 
 * no ``key``: the space is the index's own name and the label is the row position -- an
@@ -55,17 +55,17 @@ def unpack(code, nfields):
     return out[::-1]
 
 
-class Index:
+class Table:
     """A labelled index set: ``n`` rows, attribute arrays, a label space and decoders."""
-    __slots__ = ('name', 'n', 'attrs', 'cols', 'names', 'key', 'space', 'codes', '_sorted',
+    __slots__ = ('name', 'n', 'columns', 'cols', 'names', 'key', 'space', 'codes', '_sorted',
                  'label', '_groups', '_id', '_ids', '_colcache')
 
-    def __init__(self, name, n=None, *, attrs=None, key=None, cols=None, names=None,
+    def __init__(self, name, n=None, *, columns=None, key=None, cols=None, names=None,
                  label=None, id=None):
         self.name = name
-        self.attrs = {} if attrs is None else dict(attrs)
+        self.columns = {} if columns is None else dict(columns)
         self.n = self._rows(n)
-        self.cols = {} if cols is None else dict(cols)          # attr -> Index of its columns
+        self.cols = {} if cols is None else dict(cols)          # attr -> Table of its columns
         self._check_cols()
         self.names = {} if names is None else dict(names)       # attr -> decoder
         self.label = label                                      # row text (instrument spaces)
@@ -73,10 +73,10 @@ class Index:
         self._sorted = None
         self._groups = {}
         self._id = None if id is None else ((id,) if isinstance(id, str) else tuple(id))
-        missing = [k for k in (self._id or ()) if k not in self.attrs]
+        missing = [k for k in (self._id or ()) if k not in self.columns]
         if missing:
             raise LabelError(f'index {name!r}: id attribute(s) {missing} not in its attributes '
-                             f'{sorted(self.attrs)}')
+                             f'{sorted(self.columns)}')
         self._ids = None
         self._colcache = {}
 
@@ -90,33 +90,33 @@ class Index:
 
     def _rows(self, n):
         if n is None:
-            if not self.attrs:
+            if not self.columns:
                 raise ShapeError(f'index {self.name!r}: give n or at least one attribute')
-            n = len(next(iter(self.attrs.values())))
+            n = len(next(iter(self.columns.values())))
         n = int(n)
-        for k, v in self.attrs.items():
+        for k, v in self.columns.items():
             v = np.asarray(v)
             if v.ndim == 0 or v.shape[0] != n:
                 raise ShapeError(f'attribute {k!r} of index {self.name!r} has shape {v.shape}; '
                                  f'the index has {n} rows')
-            self.attrs[k] = v
+            self.columns[k] = v
         return n
 
     def _check_cols(self):
         for k, c in self.cols.items():
-            if k in self.attrs:
-                w = self.attrs[k].reshape(self.n, -1).shape[1]
+            if k in self.columns:
+                w = self.columns[k].reshape(self.n, -1).shape[1]
                 if w != c.n:
                     raise ShapeError(f'attribute {k!r} of index {self.name!r} has {w} columns; '
                                      f'its column index {c.name!r} has {c.n} rows')
 
     def _codes_of(self, fields, what):
         fields = (fields,) if isinstance(fields, str) else tuple(fields)
-        missing = [k for k in fields if k not in self.attrs]
+        missing = [k for k in fields if k not in self.columns]
         if missing:
             raise LabelError(f'index {self.name!r}: {what} attribute(s) {missing} not in its '
-                             f'attributes {sorted(self.attrs)}')
-        codes = pack([self.attrs[k] for k in fields])
+                             f'attributes {sorted(self.columns)}')
+        codes = pack([self.columns[k] for k in fields])
         if not _unique(codes):
             raise LabelError(f'index {self.name!r}: {what} {fields} is not unique')
         return codes
@@ -134,10 +134,10 @@ class Index:
         """The data column ``attr``: a NumPy array of the index's rows that also knows which
         rows it belongs to (``Column``), so an expression can match it by label."""
         try:
-            arr = self.attrs[attr]
+            arr = self.columns[attr]
         except KeyError:
             raise LabelError(f'index {self.name!r} has no attribute {attr!r}; it has '
-                             f'{sorted(self.attrs)}') from None
+                             f'{sorted(self.columns)}') from None
         # not cached on the index: a cache would make a cycle (index <-> column) that keeps
         # every decision's arrays alive until the cyclic GC runs
         return Column(arr, self, attr)
@@ -147,28 +147,28 @@ class Index:
         if attr.startswith('_'):
             raise AttributeError(attr)
         try:
-            attrs = object.__getattribute__(self, 'attrs')
+            columns = object.__getattribute__(self, 'columns')
         except AttributeError:
             raise AttributeError(attr) from None
-        if attr not in attrs:
+        if attr not in columns:
             raise AttributeError(f'index {self.name!r} has no attribute {attr!r}; it has '
-                                 f'{sorted(attrs)}')
+                                 f'{sorted(columns)}')
         return self[attr]
 
     def __or__(self, other):
         """``held | cand``: the rows of both indexes as one set of instruments (a position
         stacked over held units and candidates); its columns are taken from each index."""
-        return IndexUnion((self, other))
+        return TableUnion((self, other))
 
     def __contains__(self, attr):
-        return attr in self.attrs
+        return attr in self.columns
 
     def __len__(self):
         return self.n
 
     def __repr__(self):
-        return (f'Index({self.name!r}, n={self.n}, space={self.space!r}, '
-                f'attrs={sorted(self.attrs)})')
+        return (f'Table({self.name!r}, n={self.n}, space={self.space!r}, '
+                f'columns={sorted(self.columns)})')
 
     @property
     def keyed(self):
@@ -223,7 +223,7 @@ def _plain(x):
 
 
 class Column(np.ndarray):
-    """A data column of an ``Index``: an ordinary NumPy array of the index's rows (all NumPy
+    """A data column of an ``Table``: an ordinary NumPy array of the index's rows (all NumPy
     arithmetic works and gives the same numbers) that also carries ``index`` and ``attr``.
 
     * Element-wise arithmetic between columns of one index, or with numbers, keeps the label
@@ -309,7 +309,7 @@ class Column(np.ndarray):
         return f'Column({nm}{np.array2string(self.values, threshold=8)})'
 
 
-class IndexUnion:
+class TableUnion:
     """Several instrument indexes as one set of rows (``held | cand``).  ``units.inv`` is the
     attribute ``inv`` of every part (``StackedColumn``); a position over held units and
     candidates is multiplied by it part by part."""
@@ -318,24 +318,24 @@ class IndexUnion:
     def __init__(self, parts):
         flat = []
         for p in parts:
-            flat.extend(p.parts if isinstance(p, IndexUnion) else (p,))
+            flat.extend(p.parts if isinstance(p, TableUnion) else (p,))
         spaces = [p.space for p in flat]
         if len(set(spaces)) != len(spaces):
             raise LabelError(f'an index union needs distinct row sets, got {spaces}')
         self.parts, self._cache = tuple(flat), {}
 
     def __or__(self, other):
-        return IndexUnion((self, other))
+        return TableUnion((self, other))
 
     def __getitem__(self, attr):
         hit = self._cache.get(attr)
         if hit is not None:
             for c, p in zip(hit.cols, self.parts):
-                if c._src is not p.attrs.get(attr):
+                if c._src is not p.columns.get(attr):
                     hit = None
                     break
         if hit is None:
-            missing = [p.name for p in self.parts if attr not in p.attrs]
+            missing = [p.name for p in self.parts if attr not in p.columns]
             if missing:
                 raise LabelError(f'{attr!r} is not an attribute of {missing}: every index of '
                                  f'the union {[p.name for p in self.parts]} needs it')
@@ -348,7 +348,7 @@ class IndexUnion:
         return self[attr]
 
     def __repr__(self):
-        return f'IndexUnion({[p.name for p in self.parts]})'
+        return f'TableUnion({[p.name for p in self.parts]})'
 
 
 class StackedColumn:

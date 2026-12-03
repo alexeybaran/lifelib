@@ -3,7 +3,8 @@
 #   PY=... PYT=... PY3=... ./rerun.sh
 # Environment (REPORT.md "Setup"): uv venvs under ~/alm_build/x-opt5:
 #   venv313  CPython 3.13: numpy scipy highspy Cython setuptools pytest pulp(4.3.1) modelx
-#   venvpulp3 CPython 3.13: numpy scipy highspy pulp==3.3.0      (real PuLP, classic API)
+#   venvpulp3 CPython 3.13: numpy scipy highspy Cython pulp==3.3.0 (real PuLP, classic API;
+#            Cython because the benchmark's data generator imports marketlib)
 #   venv314t free-threaded 3.14t: numpy scipy highspy Cython setuptools pytest
 # modelx is only needed by tests/test_modelx_mandate.py (skipped without it).
 set -e
@@ -34,7 +35,7 @@ echo "== the same with real PuLP 3.3.0 as (c)"
 taskset -c 0 $PY3 -W ignore bench_x5.py one 5000 1000 20 | tee -a ../$OUT/one_pulp3.txt
 echo "== warm sequences (20 funding amounts at one date), (a) vs (b)"
 for a in "5000 1000 0 30" "10000 10000 0 5" "10000 10000 300 5"; do
-  taskset -c 0 $PY -W ignore bench_x5.py seq $a > /dev/null; done
+  taskset -c 0 $PY -W ignore bench_x5.py seq $a | tee -a ../$OUT/seq.txt; done
 echo "== construct by construct (literal PuLP idiom vs fast form)"
 for n in 1000 10000; do taskset -c 0 $PY -W ignore bench_constructs.py $n 5 | tee -a ../$OUT/constructs.txt; done
 echo "== free-threaded 3.14t: (a) vs (b)"

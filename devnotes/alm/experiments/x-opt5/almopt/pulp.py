@@ -20,7 +20,7 @@ still has; PuLP 4's ``prob.add_variable*`` names are accepted too): ``LpProblem`
 (``lpSum(price[i] * buy[i] for i in I)``, one ``prob +=`` per row) runs unchanged; it is as
 slow as Python loops are.  The fast forms are a few extensions, documented in MANDATE-API.md:
 
-* a variable dict made over an ``Index`` (a table of data columns) is one block of columns;
+* a variable dict made over an ``Table`` (a table of data columns) is one block of columns;
   ``lpSum``/``lpDot`` take a whole dict and a data column, ``by=`` groups them;
 * a comparison of dicts is a family of named rows (``prob += e <= cap, 'issuer'``);
 * ``e[mask]``, ``e[held.grp]``, ``e.sel/drop``, ``e.between``, ``e.shift``, ``abs(e)``,
@@ -40,7 +40,7 @@ import numpy as np
 
 from .errors import MandateError, LabelError, ShapeError, NonLinearError
 from .expr import Expr, Part, Term, Block, Constraint, INF, SCALAR, ONE, ROWS, KEYED, _num
-from .index import Index, Column, StackedColumn, IndexUnion
+from .index import Table, Column, StackedColumn, TableUnion
 from .model import Model, ConGroup, maximum as _maximum, pwl as _pwl
 
 # ============================================================================ constants (PuLP's)
@@ -146,7 +146,7 @@ class LpVariable:
         if e is not None:
             raise NotImplementedError('LpVariable(e=...) (column-wise modelling) is not '
                                       'supported')
-        ix = Index(name, 1, label=[''])
+        ix = Table(name, 1, label=[''])
         blk = _new_block(name, ix, lowBound, upBound, cat)
         blk.keys = [None]
         blk.views = {0: self}
@@ -170,9 +170,9 @@ class LpVariable:
     @classmethod
     def dicts(cls, name, indices=None, lowBound=None, upBound=None, cat=LpContinuous,
               indexStart=None):
-        """A dict of variables keyed by ``indices``: an ``Index`` (one variable per row; the
+        """A dict of variables keyed by ``indices``: an ``Table`` (one variable per row; the
         fast form), a list of keys, or a tuple of key lists (nested dicts ``x[i][j]``, as
-        PuLP).  Bounds: numbers as in PuLP, or per key (a column of the Index, an array in
+        PuLP).  Bounds: numbers as in PuLP, or per key (a column of the Table, an array in
         its order, a dict)."""
         return _var_dict(name, indices, lowBound, upBound, cat, nested=True)
 
@@ -372,7 +372,7 @@ def _new_block(name, ix, lowBound, upBound, cat):
 
 def _var_dict(name, indices, lowBound, upBound, cat, nested=True, m=None):
     keys, dims = None, 1
-    if isinstance(indices, Index):
+    if isinstance(indices, Table):
         ix = indices
     else:
         if indices is None:
@@ -385,7 +385,7 @@ def _var_dict(name, indices, lowBound, upBound, cat, nested=True, m=None):
             dims = len(indices) if nested else 1
         else:
             keys = list(indices[0] if tup else indices)
-        ix = Index(name, len(keys), label=keys)
+        ix = Table(name, len(keys), label=keys)
     blk = _new_block(name, ix, lowBound, upBound, cat)
     blk.keys, blk.dims = keys, dims
     e = LpVarDict(m, {ix.space: Part(ix.space, KEYED if ix.keyed else ROWS, ix.codes, ix, None,
@@ -490,7 +490,9 @@ class LpAffineExpression(dict):
                 c[1].append(x)
         terms = [Term(b, 'coo', np.zeros(len(cols), np.int64), np.asarray(cols, np.int64),
                       np.asarray(vals, float)) for b, (cols, vals) in by.items()]
-        return Expr(None, {SCALAR: Part(SCALAR, ONE, np.zeros(1, np.int64), None, None, terms,
+        owners = {b.owner for b in by}           # all made by one problem: it owns the result
+        m = owners.pop() if len(owners) == 1 else None
+        return Expr(m, {SCALAR: Part(SCALAR, ONE, np.zeros(1, np.int64), None, None, terms,
                                         np.array([float(self.constant)]))})
 
     @classmethod
@@ -775,7 +777,7 @@ def lpSum(vector, by=None):
     if isinstance(vector, Expr):
         return vector.sum(by)
     if by is not None:
-        raise TypeError('lpSum(..., by=) groups a dict of expressions (made from an Index), '
+        raise TypeError('lpSum(..., by=) groups a dict of expressions (made from an Table), '
                         'not a list')
     if isinstance(vector, LpAffineExpression):
         return vector.copy()
@@ -826,7 +828,7 @@ def lpDot(v1, v2, by=None):
             out = v1 * v2
         return out.sum(by)
     if by is not None:
-        raise TypeError('lpDot(..., by=) needs a dict of expressions made from an Index')
+        raise TypeError('lpDot(..., by=) needs a dict of expressions made from an Table')
     if not _vector_like(v1) and not _vector_like(v2):
         return v1 * v2
     if not _vector_like(v1):
@@ -1238,20 +1240,30 @@ class LpProblem(Model):
         """PuLP 4: a variable of this problem."""
         v = LpVariable(name, lowBound, upBound, cat)
         self.adopt(v.blk.expr)
+        v.blk.owner = self
         return v
 
     def add_variable_dicts(self, name, indices=None, lowBound=None, upBound=None,
                            cat=LpContinuous, indexStart=None):
         """PuLP 4: ``LpVariable.dicts`` of this problem."""
         d = _var_dict(name, indices, lowBound, upBound, cat, nested=True, m=self)
-        self.adopt(d)
+        self._own(d)
         return d
 
     def add_variable_dict(self, name, indices=None, lowBound=None, upBound=None,
                           cat=LpContinuous):
         d = _var_dict(name, indices, lowBound, upBound, cat, nested=False, m=self)
-        self.adopt(d)
+        self._own(d)
         return d
+
+    def _own(self, d):
+        b = d.var
+        cur = self.blocks.get(b.name)
+        if cur is not None:
+            raise MandateError(f'two different variable blocks are named {b.name!r}')
+        self._adopt_block(b)
+        b.owner = self
+        self._lp = None
 
     def variables(self):
         """All variables, in column order (PuLP sorts by name)."""
@@ -1407,7 +1419,7 @@ class FixedElasticSubProblem:
         add = None
         for key, lb, ub in (('free', free_lb, free_ub), ('up', z, np.full(p.R, INF) if on else z),
                             ('low', np.full(p.R, -INF) if on else z, z)):
-            ix = Index(f'{self.name}_{key}', p.R)
+            ix = Table(f'{self.name}_{key}', p.R)
             ix.space, ix.codes, ix.key = p.space, p.codes, ()
             b = Block(ix.name, ix, lb, ub, origin='elastic')
             e = Expr(None, {p.space: Part(p.space, p.kind, p.codes, None, None,
@@ -1446,4 +1458,4 @@ class FixedElasticSubProblem:
 __all__ = [n for n in dir() if n.startswith(('Lp', 'lp')) or n in (
     'value', 'valueOrDefault', 'HiGHS', 'HiGHS_CMD', 'PULP_CBC_CMD', 'COIN_CMD', 'LpSolver',
     'LpSolverDefault', 'PulpError', 'PulpSolverError', 'FixedElasticSubProblem', 'listSolvers',
-    'getSolver', 'EPS', 'Index', 'IndexUnion', 'Column', 'LpVarDict')]
+    'getSolver', 'EPS', 'Table', 'TableUnion', 'Column', 'LpVarDict')]

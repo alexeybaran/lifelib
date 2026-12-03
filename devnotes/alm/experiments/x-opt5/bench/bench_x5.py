@@ -192,4 +192,11 @@ if __name__ == '__main__':
         print(fmt(run_one(N, M, reps, k0)))
     elif mode == 'seq':
         N, M, k0, reps = map(int, sys.argv[2:6])
-        print(json.dumps(run_seq(N, M, k0, reps), indent=1))
+        o = run_seq(N, M, k0, reps)
+        for repro in ('fast', 'exact'):
+            if repro in o:
+                x = o[repro]
+                print(f"{N}/{M} k0={k0} {repro:5s} ({reps} runs of {o['n']}): ms per decision "
+                      f"(a) {x['a']['median']:.2f}  (b) {x['b']['median']:.2f}  (b)/(a) median "
+                      f"{x['ratio_median']:.3f}, best run {x['ratio_min_run']:.3f}  "
+                      f"plans bit-equal: {x['bit_equal']}")

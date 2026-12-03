@@ -14,15 +14,15 @@ decision date and passed in (here a Reference).
 """
 import numpy as np
 
-from cookbook._common import LpProblem, LpMaximize, LpVariable, lpDot, Index, NAMES
+from cookbook._common import LpProblem, LpMaximize, lpDot, Table, NAMES
 
 
 # ------------------------------------------------------------------ blocks: f(prob, D, P, V)
 
 def variables(prob, D, P):
-    V = dict(buy=LpVariable.dicts('buy', D.bonds, lowBound=0),
-             sell=LpVariable.dicts('sell', D.bonds, lowBound=0, upBound=D.bonds.q),
-             cash=LpVariable.dicts('cash', D.ccys, lowBound=0))
+    V = dict(buy=prob.add_variable_dicts('buy', D.bonds, lowBound=0),
+             sell=prob.add_variable_dicts('sell', D.bonds, lowBound=0, upBound=D.bonds.q),
+             cash=prob.add_variable_dicts('cash', D.ccys, lowBound=0))
     V['post'] = D.bonds.q + V['buy'] - V['sell']
     return V
 
@@ -101,10 +101,10 @@ def solution():
 
 def decision_data(b, q, liab, cash0=(50.0, 50.0)):
     from types import SimpleNamespace
-    keys = Index('keys', attrs=dict(key=np.arange(5), target=liab.kr), key='key', names=NAMES)
-    ccys = Index('ccys', attrs=dict(ccy=np.arange(2), cash0=np.array(cash0)), key='ccy',
+    keys = Table('keys', columns=dict(key=np.arange(5), target=liab.kr), key='key', names=NAMES)
+    ccys = Table('ccys', columns=dict(ccy=np.arange(2), cash0=np.array(cash0)), key='ccy',
                  names=NAMES)
-    bonds = Index('bond', attrs=dict(ccy=b.ccy, issuer=b.issuer, price=b.price, cost=b.cost,
+    bonds = Table('bond', columns=dict(ccy=b.ccy, issuer=b.issuer, price=b.price, cost=b.cost,
                                      carry=b.carry, kr=b.kr, q=q), cols=dict(kr=keys),
                   names=NAMES)
     return SimpleNamespace(keys=keys, ccys=ccys, bonds=bonds,

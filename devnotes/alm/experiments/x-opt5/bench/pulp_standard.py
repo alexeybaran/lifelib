@@ -1,11 +1,11 @@
 """The standard X-OPT mandate (xmandate: grouped sells, ladder by currency, default limits,
 FX exposure, turnover, notional, cost and carry objective, tie-breaks on buys, sells and FX)
 written as a PuLP user writes it: element by element, ``lpSum`` over generators, one
-``prob +=`` per row.  The same source runs on real PuLP 4 (``prob.add_variable_dicts``), real
-PuLP 3 (``LpVariable.dicts``) and almopt.pulp -- the module ``pl`` is the switch.
+``prob +=`` per row.  The same source runs on real PuLP 4 and almopt.pulp (``prob.add_variable_dicts``) and on real
+PuLP 3 (``LpVariable.dicts``) -- the module ``pl`` is the switch.
 
 ``build(pl, D, p)`` takes the decision data of ``xmandate.decision_data`` (plain arrays from
-``D.<index>.attrs``) and the mandate's ``Params``; it returns (prob, buy, sell, fx).  The
+``D.<index>.columns``) and the mandate's ``Params``; it returns (prob, buy, sell, fx).  The
 objective includes the tie-breaks (almopt reports them apart); ``objective_check`` adds them
 to almopt's objective for comparison."""
 import numpy as np
@@ -20,12 +20,12 @@ def _hash01(codes):
 
 def build(pl, D, p):
     assert p.sell_granularity == 'group' and p.ladder_by_ccy and p.tiebreak == 'perturb'
-    c, h, f = D.cand.attrs, D.held.attrs, D.fxp.attrs
-    ccys, krk, lad = D.ccys.attrs, D.krk.attrs, D.lad.attrs
+    c, h, f = D.cand.columns, D.held.columns, D.fxp.columns
+    ccys, krk, lad = D.ccys.columns, D.krk.columns, D.lad.columns
     nc, nh, ng, C, nb = D.cand.n, D.held.n, D.sells.n, D.C, D.nb
     nf = len(f['from'])
     prob = pl.LpProblem('xopt', pl.LpMinimize)
-    dicts = pl.LpVariable.dicts if hasattr(pl.LpVariable, 'dicts') else prob.add_variable_dicts
+    dicts = getattr(prob, 'add_variable_dicts', None) or pl.LpVariable.dicts   # PuLP 4 | PuLP 3
     buy = dicts('buy', range(nc), lowBound=0)
     sell = dicts('sell', range(ng), lowBound=0, upBound=1)
     cash = dicts('cash', range(C), lowBound=0)
@@ -124,8 +124,8 @@ def values(d, n):
 
 def objective_check(plan_objective, D, p, xb, xs, xf):
     """almopt's reported objective + the tie-break terms (to compare with PuLP's)."""
-    f = D.fxp.attrs
+    f = D.fxp.columns
     sid = D.sells.ids if D.sells.ids is not None else D.sells.codes
     eps = p.tiebreak_eps
-    return (plan_objective + eps * (1.0 + D.cand.attrs['hash']) @ xb
+    return (plan_objective + eps * (1.0 + D.cand.columns['hash']) @ xb
             + eps * (1.0 + _hash01(sid)) @ xs + eps * (1.0 + _hash01(f['from'] * 64 + f['to'])) @ xf)
