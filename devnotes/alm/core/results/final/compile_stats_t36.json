@@ -1,0 +1,9 @@
+{
+ "export_s": 8.811069909999787,
+ "trace_compile_s": 689.229195291,
+ "trace_s": 192.0,
+ "total_s": 700.5181736499999,
+ "peak_rss_mb": 1682.71484375,
+ "exit": 0,
+ "undeclared": []
+}

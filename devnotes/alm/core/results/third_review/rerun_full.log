@@ -1,0 +1,56 @@
+== 02:25:17 rerun
+ 02:25:17 up  1:14,  0 user,  load average: 1.24, 1.07, 1.10
+== library tests: compiled kernels, then pure Python
+49 passed in 1.84s
+24 passed, 1 skipped in 0.99s
+== model tests (exported test model, T = 36) and live-modelx tests
+92 passed in 71.43s (0:01:11)
+5 passed in 170.65s (0:02:50)
+== live == exported == compiled (T = 36; 3 paths x 4 runs)
+worst rel {'live_vs_export': 0.0, 'export_vs_compiled': 5.237007983749794e-13} bit-equal {'live_vs_export': True, 'export_vs_compiled': False}
+== W1: 600 months, 5,000-unit sustained book, ~1,000 candidates x 49 decisions (one core)
+core_model_cy run 0 (7 repeats): market 0.52/0.59, liabilities 0.80/0.95, opening_R 0.03/0.04, run 7.32/7.88, report 2.67/2.83, total 11.63/12.47 s (min/median)
+   run phase by package (median s): assetlib.values 1.79, decision.unit_table 1.75, decision.expected_ladder 1.25, assetlib.reprice 0.71, assetlib.value_risk 0.50, mandate.decide 0.32, portfoliolib.receipts_ccy 0.24, portfoliolib.mtm_by_netting 0.11
+   live 4948-5757 (median 5182), created 9800, offered/decision 1006, decisions 49, cohorts max 31, peak RSS 1704 MB, id_cash 2.5e-11 id_value 1.2e-09 on 1.26e+06
+core_model_cy run 1 (1 repeats): market 0.59/0.59, liabilities 0.95/0.95, opening_R 0.04/0.04, run 6.31/6.31, report 0.45/0.45, total 8.33/8.33 s (min/median)
+   run phase by package (median s): decision.unit_table 1.71, decision.expected_ladder 1.11, assetlib.reprice 0.71, assetlib.value_risk 0.55, assetlib.values 0.52, mandate.decide 0.30, portfoliolib.receipts_ccy 0.21, portfoliolib.apply 0.11
+   live 4948-5757 (median 5182), created 9800, offered/decision 1006, decisions 49, cohorts max 31, peak RSS 1508 MB, id_cash 2.5e-11 id_value 1.2e-09 on 1.24e+06
+core_model_cy run 2 (1 repeats): market 0.59/0.59, liabilities 0.99/0.99, opening_R 0.04/0.04, run 8.07/8.07, report 0.93/0.93, total 10.62/10.62 s (min/median)
+   run phase by package (median s): mandate.decide 1.92, decision.expected_ladder 1.42, decision.unit_table 1.11, assetlib.values 1.01, assetlib.reprice 0.72, assetlib.value_risk 0.23, portfoliolib.receipts_ccy 0.20, portfoliolib.funding_sale 0.16
+   live 304-5000 (median 776), created 10250, offered/decision 1006, decisions 49, cohorts max 31, peak RSS 1616 MB, id_cash 3.3e-11 id_value 1.8e-09 on 1.26e+06
+core_model_cy run 3 (1 repeats): market 0.59/0.59, liabilities 0.91/0.91, opening_R 0.04/0.04, run 11.83/11.83, report 3.41/3.41, total 16.78/16.78 s (min/median)
+   run phase by package (median s): assetlib.merge 4.15, assetlib.take 2.61, assetlib.values 1.35, decision.expected_ladder 1.19, decision.unit_table 1.16, assetlib.reprice 0.72, assetlib.receipts 0.49, assetlib.value_risk 0.45
+   live 4948-5757 (median 5182), created 9800, offered/decision 1006, decisions 49, cohorts max 1, peak RSS 4364 MB, id_cash 2.5e-11 id_value 3.3e-09 on 1.26e+06
+core_model_cy run 4 (1 repeats): market 0.66/0.66, liabilities 0.96/0.96, opening_R 0.05/0.05, run 11.74/11.74, report 0.90/0.90, total 14.31/14.31 s (min/median)
+   run phase by package (median s): decision.expected_ladder 2.40, portfoliolib.funding_sale 1.74, mandate.decide 1.44, assetlib.values 0.96, assetlib.reprice 0.89, decision.unit_table 0.64, assetlib.take 0.22, assetlib.value_risk 0.20
+   live 538-5000 (median 960), created 9870, offered/decision 1006, decisions 49, cohorts max 12, peak RSS 1817 MB, id_cash 5.8e-11 id_value 1.8e-09 on 1.26e+06
+== W1 trading (owner 2026-12-03): turnover, bid-offer, derivative notional; runs 0 2 4, LP at bid-offer x0 / x5 (5-8)
+run 0 W1 rule, all                             turnover 0.01% (max 0.1%) sales 5.07% purchases 6.53% forced 5.07% bid-offer 2.02bp (bonds 3342 derivs 8) deriv notional traded 32446 held 18097 round trips 7925
+run 2 W1 mandate                               turnover 1.66% (max 38.3%) sales 5.65% purchases 20.85% forced 3.83% bid-offer 4.72bp (bonds 6972 derivs 452) deriv notional traded 8178978 held 253837 round trips 77514
+run 4 W1 LP annually + monthly reinvestment    turnover 12.52% (max 53.0%) sales 17.50% purchases 15.61% forced 4.90% bid-offer 4.21bp (bonds 6186 derivs 469) deriv notional traded 7348677 held 253310 round trips 41204
+run 5 W1 mandate, bid-offer x0                 turnover 8.52% (max 59.3%) sales 11.96% purchases 21.40% forced 3.29% bid-offer 5.74bp (bonds 8680 derivs 597) deriv notional traded 6497786 held 251342 round trips 549911
+run 6 W1 mandate, bid-offer x5                 turnover 0.32% (max 12.7%) sales 5.71% purchases 10.89% forced 5.16% bid-offer 1.75bp (bonds 2111 derivs 290) deriv notional traded 3228168 held 147906 round trips 54106
+run 7 W1 LP + reinvestment, bid-offer x0       turnover 23.71% (max 64.9%) sales 28.48% purchases 26.79% forced 4.74% bid-offer 7.88bp (bonds 12038 derivs 630) deriv notional traded 7061590 held 253345 round trips 959797
+run 8 W1 LP + reinvestment, bid-offer x5       turnover 0.63% (max 19.4%) sales 7.39% purchases 4.04% forced 5.94% bid-offer 1.37bp (bonds 1648 derivs 359) deriv notional traded 3806293 held 193952 round trips 9025
+== compile (designed trace sample): W1 and the T = 36 parity model
+{"export_s":5.864481630999762,"trace_compile_s":622.8319491050001,"trace_s":232.2,"total_s":630.6170495150004,"peak_rss_mb":4241.2265625,"exit":0,"undeclared":[]}{"export_s":6.13715618399965,"trace_compile_s":517.0622216910001,"trace_s":131.9,"total_s":525.057441554,"peak_rss_mb":1673.05078125,"exit":0,"undeclared":[]}
+== W1 exported vs compiled, full horizon (600 months), runs 0-4; beyond a declared range
+worst rel 0.0 not bit-equal {} beyond: IndexError: Path.Run.cash: argument index out of range. Expected t in [-1, 601). Sample the required indices or set 'cells_param_size' in the spec.
+== memory per path (review finding 3): peak RSS collecting 4 vs 16 paths (T = 240, 2,000 units)
+4 paths: 796 MB, 9.9 s
+16 paths: 802 MB, 41.0 s
+== scenarios in parallel (exported, 3.14t, annuity liabilities): 1 / 4 workers, 4 paths
+core_model: 4 paths, 1 workers: 31.89 s, speed-up 1.00x, GIL False, peak RSS 2032 MB, checksum 9.421546e+06
+core_model: 4 paths, 4 workers: 12.31 s, speed-up 2.59x, GIL False, peak RSS 5399 MB, checksum 9.421546e+06
+== many small cohorts: monthly decisions, 240 months (merge off / every decision / >12 / >48)
+no merging                   run 17.87 s, cohorts max 240, end 240, live end 1389, value end 46173.411826, peak RSS 1441 MB
+merge every decision         run 13.34 s, cohorts max 1, end 1, live end 1389, value end 46173.411826, peak RSS 3740 MB
+merge above 12 cohorts       run 6.63 s, cohorts max 12, end 12, live end 1389, value end 46173.411826, peak RSS 1511 MB
+merge above 48 cohorts       run 8.61 s, cohorts max 48, end 48, live end 1389, value end 46173.411826, peak RSS 1375 MB
+ 02:42:12 up  1:31,  0 user,  load average: 1.17, 1.08, 1.03
+raw output: /root/alm_build/core1/rerun_20261203_022517
+
+real	16m54.656s
+user	16m59.245s
+sys	0m34.418s
+== 02:42:12 done

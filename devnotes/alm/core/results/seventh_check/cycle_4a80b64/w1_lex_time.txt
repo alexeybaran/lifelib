@@ -1,0 +1,9 @@
+{'unique': 48, 'in place': 1} {'unique': 0.054, 'in place': 0.002}
+run 2 lex True total 13.19 decisions 10.38
+run 2 lex False total 15.62 decisions 12.48
+{'unique': 48, 'in place': 1} {'unique': 0.051, 'in place': 0.002}
+run 2 lex True total 14.22 decisions 11.09
+run 2 lex False total 12.50 decisions 9.60
+{'unique': 48, 'in place': 1} {'unique': 0.055, 'in place': 0.003}
+run 2 lex True total 14.54 decisions 11.62
+run 2 lex False total 13.91 decisions 10.98

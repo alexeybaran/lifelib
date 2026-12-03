@@ -1,0 +1,1 @@
+code at commit c08e6f4 (worktree ~/alm_build/core1/wt_c08e6f4, pure kernels); the fifth review's bench/w1_trading.py and bench/fixture_review5.py (commit 437f45c) run against it

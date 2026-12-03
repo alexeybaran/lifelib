@@ -1,0 +1,6 @@
+Running HiGHS 1.16.0 (git hash: f3f113d): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+reinvest 45 rows -> /home/user/lifelib/devnotes/alm/core/results/fifth_review/fixture_reinvest.json
+rule 114 rows -> /home/user/lifelib/devnotes/alm/core/results/fifth_review/fixture_rule.json
+swaps 12 rows -> /home/user/lifelib/devnotes/alm/core/results/fifth_review/fixture_swaps.json
+relaxed 24 rows -> /home/user/lifelib/devnotes/alm/core/results/fifth_review/fixture_relaxed.json
