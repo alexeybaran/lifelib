@@ -138,6 +138,24 @@ December 31, 2017 on Projection Scale G2 [R1][REG-R59], which may not be redistr
 here; swap it in by replacing ``mort_table.csv`` with a same-schema file, or point
 ``mort_table_file`` at a different name, before the model computes anything. No formula
 changes. Replacing a file changes :mod:`~.VA_US_S` too, which reads the same ones.
+
+**Three References bound the reads**, with the released ``VA_US_SEC``'s names and values.
+``read_last_mth``, 1,141, is the last month any read of a scenario or of a programme
+reaches, ``12 x (omega_age - issue_age_min) + future_horizon_mth + 1``, and its ``// 12``,
+95, the last completed year a read of a withdrawal charge scale reaches;
+``read_last_age``, 120, is the oldest attained age any read of the mortality table or of a
+GAWA% grid reaches, ``omega_age``; and ``read_last_sub_id``, 9, is the largest subaccount
+id any read of the fund sets, the opening values or the returns reaches,
+``subaccount_id_max``. All three are derived in ``spec_sec.py``, since ``Data`` cannot read
+``Projection``'s References. ``Projection.inv_return_mth`` and ``scenario_rate`` refuse a
+month past ``read_last_mth``, ``prem_scheduled_pm`` and ``wd_scheduled_pm`` a policy month
+past it, and ``surr_charge_rate_at`` a year past its ``// 12``; ``mort_rate_base_at``
+refuses an age below 0 or past ``read_last_age``, and ``gawa_pct_at_age`` an age past it
+where the grid's last band starts past it; ``sub_ids`` refuses a fund set holding an id
+past ``read_last_sub_id``, and ``sa_pp_init`` and ``inv_return_mth`` an id outside 1 to
+it; each naming the point, as the released model refuses them. A change to
+``omega_age``, ``issue_age_min``, ``future_horizon_mth`` or ``subaccount_id_max`` needs the
+three recomputed.
 """
 
 from modelx.serialize.jsonvalues import *
@@ -1372,6 +1390,12 @@ cdsc_file = "cdsc_table.csv"
 transaction_file = "transaction_table.csv"
 
 future_horizon_mth = 120
+
+read_last_mth = 1141
+
+read_last_age = 120
+
+read_last_sub_id = 9
 
 pd = ("Module", "pandas")
 

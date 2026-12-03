@@ -135,7 +135,12 @@ The shipped scenarios are deterministic: ``WE`` is the worked example's month (+
 equity, -0.50% bond) followed by a level 6% a year gross path, and ``LEVEL6`` is that
 level path throughout. A scenario's months may start after month 0 -- a path re-based to
 a policy issued after the valuation date holds nothing before its issue month -- and a
-read before a scenario's first month raises.
+read before a scenario's first month raises. ``return_horizon_mth``, 1,585 as shipped,
+with the released ``VUL_US_SEC``'s name and value, bounds the reads: it is the last month
+a frame the contract allows can read, derived in ``spec_sec.py``, since ``Data`` cannot
+read ``Projection``'s References. :func:`scenario_last_mths` refuses it below 0, and
+``Projection.gross_return_mth`` refuses a month past it, naming the point, as the
+released model refuses them.
 
 ``coi_rates.csv`` carries the **guaranteed maximum** monthly rate per $1,000 of net
 amount at risk; the current scale is that times
@@ -480,9 +485,14 @@ def scenario_last_mths():
     nothing before its issue month, so that a read there raises.  And a
     ``gross_return_mth`` that is blank, text or infinite is refused, naming its lines.
     ``Projection.scenario_last_mth`` takes a point's extent from here before
-    ``Projection.gross_return_mth`` reads a return.
+    ``Projection.gross_return_mth`` reads a return.  ``return_horizon_mth``, the last
+    month a frame can read, must be 0 or more, as the released ``VUL_US_SEC``
+    requires.
     """
     name = scenario_file                                             # noqa: F821
+    reach = return_horizon_mth                                       # noqa: F821
+    if reach < 0:
+        raise ValueError(f"return_horizon_mth must be 0 months or more, not {reach}")
     rows = scenario_rows()
     bad = (rows.index[rows["scenario_id"].isna()] + 2).tolist()
     if bad:
@@ -1209,6 +1219,8 @@ prem_persistency_file = "prem_persistency.csv"
 surr_charge_file = "surr_charge_table.csv"
 
 future_horizon_mth = 120
+
+return_horizon_mth = 1585
 
 pd = ("Module", "pandas")
 

@@ -1160,7 +1160,10 @@ def gross_return_mth(t, i):
     -- which is exactly the shipped ``WE`` scenario, whose ``t = 0`` is the worked
     example's month (+1.00% equity, -0.50% bond).  A scenario whose months start after
     month 0, as a path re-based to a policy issued later does, holds no return before
-    them, and a read there raises.
+    them, and a read there raises.  So does a month past ``Data.return_horizon_mth``,
+    1,585, the last month a frame the contract allows can read, naming the point, the
+    scenario by its number, :func:`scenario_number`, the subaccount and the month, as the
+    released ``VUL_US_SEC`` refuses it.
 
     Gross means before the fund expense ratio and before the M&E charge; both are
     applied in :func:`inv_return_mth`.  A stochastic set is more rows in this table,
@@ -1168,6 +1171,12 @@ def gross_return_mth(t, i):
     formula reads it.
     """
     last = scenario_last_mth(i)
+    if t > data.return_horizon_mth:                                  # noqa: F821
+        raise ValueError(f"point_id {point_id}: scenario_table.csv is read to "
+                         f"return_horizon_mth, {data.return_horizon_mth}, so its "  # noqa
+                         f"scenario {scenario_number()}, in the order of the ids, has no "
+                         f"return for subaccount_id {subaccount_id(i)} "
+                         f"at t {t}")
     tbl = data.scenario_table_by_number()                            # noqa: F821
     return float(tbl.loc[(scenario_number(), i, min(t, last)), "gross_return_mth"])
 

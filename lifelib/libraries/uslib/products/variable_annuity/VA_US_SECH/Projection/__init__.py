@@ -827,9 +827,17 @@ def sub_ids():
     lists 76 options across 12 asset classes [S4].
 
     Read from ``data.fund_sets_by_number()``, the fund table with its keys and values
-    checked, at the point's :func:`fund_set_number`.
+    checked, at the point's :func:`fund_set_number`. A set holding an id past
+    ``Data.read_last_sub_id``, 9, the largest any projection reads, raises ``ValueError``,
+    naming the point, as the released ``VA_US_SEC`` refuses it; :func:`proj_len` refuses
+    the point first.
     """
-    return list(data.fund_sets_by_number().loc[fund_set_number()].index)  # noqa: F821
+    ids = list(data.fund_sets_by_number().loc[fund_set_number()].index)  # noqa: F821
+    if max(ids) > data.read_last_sub_id:                             # noqa: F821
+        raise ValueError(f"point_id {point_id}: the fund set holds subaccount "
+                         f"{max(ids)}, past Data.read_last_sub_id, "
+                         f"{data.read_last_sub_id}")                 # noqa: F821
+    return ids
 
 
 def alloc(i):
@@ -1172,8 +1180,14 @@ def sa_pp_init(i):
     through ``data.fund_values_init()``, which holds one column for each subaccount a fund
     set has; 0 on a contract issued at or after the valuation date, whose premium buys its
     units in the issue month. :func:`sa_pp_at` and :func:`sa_pp` open on it at
-    :func:`t_entry`, where ``VA_US_S`` opens on ``alloc(i) x av_pp_init()``.
+    :func:`t_entry`, where ``VA_US_S`` opens on ``alloc(i) x av_pp_init()``. An id outside
+    1 to ``Data.read_last_sub_id``, 9, the largest any projection reads, raises
+    ``ValueError``, naming the point, as the released ``VA_US_SEC`` refuses it.
     """
+    if i < 1 or i > data.read_last_sub_id:                           # noqa: F821
+        raise ValueError(f"point_id {point_id}: subaccount ids run from 1 to "
+                         f"{data.read_last_sub_id}, Data.read_last_sub_id; there is no "
+                         f"subaccount {i}")
     return float(data.fund_values_init().loc[point_id, i])          # noqa: F821
 
 
@@ -1409,7 +1423,8 @@ def proj_len():
     ``gmdb_issue_age_max``, 79, the add-on GMDB's oldest, on the two elected forms,
     ``rollup`` and ``ratchet``, the ``basic`` form, included at no charge, having none;
     and a fund set holding a subaccount id above ``subaccount_id_max``, 9, the subaccount
-    axis of every compiled cache, the largest of :func:`sub_ids`, so that raising it needs
+    axis of every compiled cache, the largest id of the set, read from the fund table
+    before :func:`sub_ids` refuses the set, so that raising it needs
     the spec recomputed and the model rebuilt. Each sizes nothing else. ``VA_US_S``
     projects a point past each bound, given the tables to read it with, so each is a
     refusal ``VA_US_S`` lacks.
@@ -1466,7 +1481,7 @@ def proj_len():
         raise ValueError(f"point_id {point_id}: issue age {x} is above "
                          f"gmdb_issue_age_max, {gmdb_issue_age_max}, the add-on GMDB's "
                          f"oldest; raise gmdb_issue_age_max to project it")  # noqa: F821
-    top = max(sub_ids())
+    top = max(list(data.fund_sets_by_number().loc[fund_set_number()].index))  # noqa
     if top > subaccount_id_max:                                      # noqa: F821
         raise ValueError(f"point_id {point_id}: its fund set holds subaccount {top}, "
                          f"above subaccount_id_max, {subaccount_id_max}; raise "  # noqa
@@ -1691,8 +1706,14 @@ def inv_return_mth(t, i):
     with no row at or before it raises, naming the point: ``Data`` refuses a point whose
     scenario sets no return for a subaccount of its fund set by its first month on the
     books, and no cell reads the return outside cover, so the raise is the guard behind
-    that refusal.
+    that refusal. An id outside 1 to ``Data.read_last_sub_id``, 9, and a month past
+    ``Data.read_last_mth``, 1,141, the last any projection reads, raise too, naming the
+    point, as the released ``VA_US_SEC`` refuses them.
     """
+    if i < 1 or i > data.read_last_sub_id:                           # noqa: F821
+        raise ValueError(f"point_id {point_id}: subaccount ids are held from 1 to "
+                         f"{data.read_last_sub_id}, Data.read_last_sub_id; there is no "
+                         f"subaccount {i}")
     sub = data.return_scenario_steps_by_number().loc[(return_scenario_number(), i)]  # noqa
     key = -1
     for m in sub.index:
@@ -1701,6 +1722,10 @@ def inv_return_mth(t, i):
     if key < 0:
         raise ValueError(f"point_id {point_id}: the return scenario sets no return "  # noqa
                          f"for subaccount {i} by month {t}")
+    if t > data.read_last_mth:                                       # noqa: F821
+        raise ValueError(f"point_id {point_id}: the return scenarios are held to month "
+                         f"{data.read_last_mth}, Data.read_last_mth, and no projection "
+                         f"reads month {t}")
     return float(sub.loc[key, "gross_return"])
 
 
@@ -1717,7 +1742,9 @@ def scenario_rate(t, name):
     the one cell that reads it, by an explicit loop, at the point's
     :func:`rate_scenario_number`. A month with no row at or before it raises, naming the point: ``Data`` refuses
     a point on the ``vix`` fee or the ``cmt_linked`` roll-up whose scenario sets no level
-    by its first month on the books, and only those read it. ``name``, ``"vix_sq"`` or
+    by its first month on the books, and only those read it. A month past
+    ``Data.read_last_mth``, 1,141, the last any projection reads, raises too, naming the
+    point, as the released ``VA_US_SEC`` refuses it. ``name``, ``"vix_sq"`` or
     ``"cmt10"``, is the column read, a text parameter.
     """
     sub = data.rate_scenario_steps_by_number().loc[rate_scenario_number()]  # noqa: F821
@@ -1728,6 +1755,10 @@ def scenario_rate(t, name):
     if key < 0:
         raise ValueError(f"point_id {point_id}: the rate scenario sets no level by "  # noqa
                          f"month {t}")
+    if t > data.read_last_mth:                                       # noqa: F821
+        raise ValueError(f"point_id {point_id}: the rate scenarios are held to month "
+                         f"{data.read_last_mth}, Data.read_last_mth, and no projection "
+                         f"reads month {t}")
     return float(sub.loc[key, name])
 
 
@@ -1918,8 +1949,13 @@ def prem_scheduled_pm(m):
     with no row takes nothing. **The key is the elapsed policy month**, on the policy
     clock, as *transaction_table.csv* states it. The table's one reader of the premium, its
     months checked, at the point's :func:`txn_number`; :func:`prem_scheduled_pp` calls it
-    in cover only.
+    in cover only. A month past ``Data.read_last_mth``, 1,141, the last any projection
+    reads, raises ``ValueError``, naming the point, as the released ``VA_US_SEC`` refuses it.
     """
+    if m > data.read_last_mth:                                       # noqa: F821
+        raise ValueError(f"point_id {point_id}: the programmes are held to policy month "
+                         f"{data.read_last_mth}, Data.read_last_mth, and no projection "
+                         f"reads policy month {m}")
     table = data.transactions_by_number()                            # noqa: F821
     key = (txn_number(), m)
     return float(table.loc[key, "prem_amount"]) if key in table.index else 0.0
@@ -1972,8 +2008,12 @@ def wd_scheduled_pm(m):
     ``data.transactions_by_number()`` at ``(txn_number, m)``, an exact-key lookup, as
     :func:`prem_scheduled_pm` reads the premium: the elapsed policy month, on the policy
     clock. The table's one reader of the withdrawal; :func:`wd_scheduled_pp` calls it in
-    cover only.
+    cover only. A month past ``Data.read_last_mth`` raises, as :func:`prem_scheduled_pm`'s.
     """
+    if m > data.read_last_mth:                                       # noqa: F821
+        raise ValueError(f"point_id {point_id}: the programmes are held to policy month "
+                         f"{data.read_last_mth}, Data.read_last_mth, and no projection "
+                         f"reads policy month {m}")
     table = data.transactions_by_number()                            # noqa: F821
     key = (txn_number(), m)
     return float(table.loc[key, "wd_amount"]) if key in table.index else 0.0
@@ -2075,8 +2115,17 @@ def gawa_pct_at_age(a):
     The band starting at the largest ``age_from`` at or below ``a``, found by an explicit
     loop over ``data.gawa_pct_bands_by_number()``, the grid with its keys checked, at the
     point's :func:`gawa_grid_number`; 0.0 below the grid's first band. Called in cover only, at :func:`age`.
+    An age past ``Data.read_last_age``, 120, the oldest any projection reads, raises
+    ``ValueError``, naming the point, where a band of the grid starts past it, as the
+    released ``VA_US_SEC`` refuses it; where none does, it reads the last band's rate.
     """
     grid = data.gawa_pct_bands_by_number().loc[gawa_grid_number()]   # noqa: F821
+    if a > data.read_last_age:                                       # noqa: F821
+        for b in grid.index:
+            if b > data.read_last_age:                               # noqa: F821
+                raise ValueError(f"point_id {point_id}: the GAWA% grids are held to age "
+                                 f"{data.read_last_age}, Data.read_last_age, and no "  # noqa
+                                 f"projection reads age {a}")
     band = -1
     for b in grid.index:
         if band < b <= a:
@@ -2274,7 +2323,9 @@ def surr_charge_rate_at(k):
     year, as ``VA_US_S`` caps the year at the table's largest. The table's one reader, its
     years checked, at the point's :func:`cdsc_number`; :func:`surr_charge_rate` calls it in
     cover only, at :func:`duration`. A count below 0 raises ``ValueError``, naming the
-    point, where ``VA_US_S``'s lookup raised ``KeyError``.
+    point, where ``VA_US_S``'s lookup raised ``KeyError``; so does a year, ``min(k, last)``,
+    past ``Data.read_last_mth // 12``, 95, the last any projection reads, as the released
+    ``VA_US_SEC`` refuses it.
     """
     grid = data.cdsc_scale_by_number().loc[cdsc_number()]            # noqa: F821
     if k < 0:
@@ -2284,7 +2335,12 @@ def surr_charge_rate_at(k):
     for y in grid.index:
         if y > last:
             last = y
-    return float(grid.loc[min(k, last), "surr_charge_rate"])
+    y = min(k, last)
+    if y > data.read_last_mth // 12:                                 # noqa: F821
+        raise ValueError(f"point_id {point_id}: the withdrawal charge scales are held to "
+                         f"{data.read_last_mth // 12} completed years, and no projection "
+                         f"reads {y}")
+    return float(grid.loc[y, "surr_charge_rate"])
 
 
 def surr_charge_rate(t):
@@ -3234,7 +3290,10 @@ def mort_rate_base_at(x):
     ``Data`` refuses a point whose sex the table lacks, or whose attained age in its first
     month on the books it gives no rate at. An age outside the sex's rates, which no
     projection reads, raises ``ValueError`` naming the point, where ``VA_US_S``'s lookup
-    raised ``KeyError``.
+    raised ``KeyError``; so does one, ``min(x, top)``, that the table rates but that is
+    below 0 or past ``Data.read_last_age``, 120, the oldest any projection reads, as the
+    released ``VA_US_SEC`` refuses it, the message naming the table's first age, or 0 if
+    that is lower.
     """
     top = data.mort_last_age()                                       # noqa: F821
     b = min(x, top)
@@ -3243,6 +3302,11 @@ def mort_rate_base_at(x):
     if key not in table.index:
         raise ValueError(f"point_id {point_id}: the mortality table gives no rate at "
                          f"attained age {b}")
+    if b < 0 or b > data.read_last_age:                              # noqa: F821
+        base = max(int(table.index.get_level_values("age").min()), 0)
+        raise ValueError(f"point_id {point_id}: the mortality table is held from age "
+                         f"{base} to {data.read_last_age}, Data.read_last_age, and no "
+                         f"projection reads age {b}")
     return float(table.loc[key, "mort_rate"])
 
 

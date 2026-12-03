@@ -1455,7 +1455,8 @@ def scenario_value(y, name):
     refuses a point whose scenario sets no level by its first month on the books, and no
     cell asks for an anniversary before that month — :func:`index_level` reads the one
     before the valuation date from the model point — so the raise is the guard behind that
-    refusal.
+    refusal. A month past ``Data.read_last_mth``, 1,093, the last any projection reads,
+    raises too, naming the point, as the released ``FIA_US_SEC`` refuses it.
     """
     m = 12 * y - duration_mth_init()
     sub = data.rate_scenario_by_number().loc[scenario_number()]      # noqa: F821
@@ -1466,6 +1467,10 @@ def scenario_value(y, name):
     if key < 0:
         raise ValueError(
             f"point_id {point_id}: scenario sets no level by month {m}")  # noqa: F821
+    if m > data.read_last_mth:                                       # noqa: F821
+        raise ValueError(f"point_id {point_id}: the rate scenarios are held to month "
+                         f"{data.read_last_mth}, Data.read_last_mth, and no "  # noqa
+                         f"projection reads month {m}")
     return float(sub.loc[key, name])
 
 
@@ -1992,8 +1997,14 @@ def rollup_rate_py(y):
     schedule's last row at or before ``y``, found by an explicit loop, or 0 before its
     first. The table's one reader, ``data.rollup_steps_by_number()``, its years checked, at
     the number :func:`rollup_number` gives the point's ``rollup_id``; :func:`rollup_rate`
-    calls it in cover only.
+    calls it in cover only. A year past ``Data.read_last_mth // 12 + 1``, 92, the last any
+    projection reads, raises ``ValueError``, naming the point, as the released
+    ``FIA_US_SEC`` refuses it.
     """
+    if y > data.read_last_mth // 12 + 1:                             # noqa: F821
+        raise ValueError(f"point_id {point_id}: the rollup schedules are held to "
+                         f"contract year {data.read_last_mth // 12 + 1}, and no "  # noqa
+                         f"projection reads year {y}")
     sub = data.rollup_steps_by_number().loc[rollup_number()]         # noqa: F821
     key = 0
     for i in sub.index:
@@ -2054,7 +2065,8 @@ def payout_rate_at(a):
     :func:`payout_rate` raises; 0 below the first band's age, because no lifetime withdrawal
     is permitted there; and the last band's percentage above its last age. The table's one
     reader, keyed by the age; :func:`payout_rate_locked` calls it in cover only, at the
-    exercise age.
+    exercise age. An age past ``Data.read_last_age``, 122, the oldest any projection reads,
+    raises ``ValueError``, naming the point, as the released ``FIA_US_SEC`` refuses it.
     """
     if is_single_basis():
         column = "payout_rate_single"
@@ -2065,6 +2077,10 @@ def payout_rate_at(a):
     lo, hi = data.payout_rate_first_age(), data.payout_rate_last_age()  # noqa: F821
     if a < lo:
         return 0.0
+    if a > data.read_last_age:                                       # noqa: F821
+        raise ValueError(f"point_id {point_id}: the payout bands are held to age "
+                         f"{data.read_last_age}, Data.read_last_age, and no "  # noqa
+                         f"projection reads age {a}")
     return float(data.payout_rates().loc[min(a, hi), column])        # noqa: F821
 
 
@@ -2566,8 +2582,14 @@ def wd_scheduled_at(k):
     year count**, on the policy clock — a row keyed ``k`` is a withdrawal at the anniversary
     closing contract year ``k + 1``. The table's one reader, its years checked, at the
     number :func:`wd_schedule_number` gives the point's ``wd_schedule_id``;
-    :func:`wd_scheduled_pp` calls it in cover only, in the anniversary month.
+    :func:`wd_scheduled_pp` calls it in cover only, in the anniversary month. A count past
+    ``Data.read_last_mth // 12``, 91, the last any projection reads, raises ``ValueError``,
+    naming the point, as the released ``FIA_US_SEC`` refuses it.
     """
+    if k > data.read_last_mth // 12:                                 # noqa: F821
+        raise ValueError(f"point_id {point_id}: the withdrawal programmes are held to "
+                         f"{data.read_last_mth // 12} contract years, and no projection "
+                         f"reads {k}")
     table = data.wd_schedules_by_number()                            # noqa: F821
     key = (wd_schedule_number(), k)
     return float(table.loc[key, "wd_amount"]) if key in table.index else 0.0
@@ -3203,13 +3225,21 @@ def mort_rate_base_at(x):
     sex the table lacks, or whose attained age in its first month on the books it gives no
     rate at, and :func:`proj_len` one whose sex's rates stop below ``maturity_age``. An age
     outside the sex's rates, which no projection reads, raises ``ValueError`` naming the
-    point, where ``FIA_US_S``'s lookup raised ``KeyError``.
+    point, where ``FIA_US_S``'s lookup raised ``KeyError``; so does one the table rates but
+    that is below 0 or past ``Data.read_last_age``, 122, the oldest any projection reads,
+    as the released ``FIA_US_SEC`` refuses it, the message naming the table's first age, or
+    0 if that is lower.
     """
     table = data.mort_rates_by_number()                              # noqa: F821
     key = (x, mort_schedule())
     if key not in table.index:
         raise ValueError(f"point_id {point_id}: the mortality table gives no rate at "  # noqa
                          f"attained age {x}")
+    if x < 0 or x > data.read_last_age:                              # noqa: F821
+        base = max(int(table.index.get_level_values("age").min()), 0)
+        raise ValueError(f"point_id {point_id}: the mortality table is held from age "
+                         f"{base} to {data.read_last_age}, Data.read_last_age, and no "
+                         f"projection reads age {x}")
     return float(table.loc[key, "mort_rate"])
 
 

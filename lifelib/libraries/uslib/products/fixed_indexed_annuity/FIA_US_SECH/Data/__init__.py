@@ -146,6 +146,21 @@ in the sorted order of their keys: :func:`mort_schedule`, :func:`rollup_number`,
 :func:`rate_scenario_by_number` and :func:`wd_schedules_by_number` are the checked tables
 keyed by the same numbers. :func:`model_points` also runs :func:`point_id`, which refuses
 a point label that is not a whole number below ``2**53`` in size.
+
+**Two References bound the reads**, with the released ``FIA_US_SEC``'s names and values.
+``read_last_mth``, 1,093, is the last valuation month any read of a scenario reaches,
+``12 x (maturity_age - issue_age_min + 1) + future_horizon_mth + 1``; the contract year a
+month to it falls in, ``read_last_mth // 12 + 1``, 92, the last any read of a rollup
+schedule reaches, and the count it completes, ``read_last_mth // 12``, 91, the last any
+read of a withdrawal programme reaches. ``read_last_age``, 122, is the oldest attained age
+any read of the mortality table or of the payout bands reaches, ``maturity_age + 2``. Both
+are derived in ``spec_sec.py``, since ``Data`` cannot read ``Projection``'s References.
+``Projection.scenario_value`` refuses a month past ``read_last_mth``,
+``Projection.rollup_rate_py`` a contract year past its ``// 12 + 1`` and
+``Projection.wd_scheduled_at`` a count past its ``// 12``; ``Projection.payout_rate_at``
+refuses an age past ``read_last_age``, and ``Projection.mort_rate_base_at`` one below 0
+or past it; each naming the point, as the released model refuses them. A change to
+``maturity_age``, ``issue_age_min`` or ``future_horizon_mth`` needs both recomputed.
 """
 
 from modelx.serialize.jsonvalues import *
@@ -1131,6 +1146,10 @@ rate_scenario_file = "rate_scenario_sec.csv"
 withdrawal_file = "withdrawal_table.csv"
 
 future_horizon_mth = 120
+
+read_last_mth = 1093
+
+read_last_age = 122
 
 pd = ("Module", "pandas")
 
