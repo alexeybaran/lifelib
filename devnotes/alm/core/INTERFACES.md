@@ -134,6 +134,10 @@ Haircuts are run data (a regulatory projection applies default and downgrade cos
 projection none): a share of the scheduled receipts of the matched packages' cash legs is not
 received; a share of the value of cash legs sold is not received. The largest matching rule
 applies; `max_months_held` makes a rule depend on the time since purchase (`pk_origin`).
+A rule's rate may be a schedule by holding period (`rate[k]` while held in period k of
+`period_months`, the last entry after); `Haircuts(clock='run')` counts packages held before the
+run from the run's first month instead of as held for ever (FW-1: the BMA's cumulative D&D by
+projection year for initial assets, by year since purchase for reinvestments).
 
 ## 4. The strategy interface (one call; the mandate layer behind it)
 
@@ -542,7 +546,7 @@ same contexts (same Cells): used to measure the asset / portfolio core in isolat
 | 1 | Build a scenario set from the market at a node | `views.forward_id(s, v)` (forward view, spreads per `SpreadView`, generated on demand); `views.shifted_views(views, first_id, base_id, v, H, shift, n)` and `views.register(views, s, fn)` for prescribed / any derived sets; `scenariolib.conditional / shifted / stressed / shocked`; instantaneous shocks as `Shock` lists in `Scenarios.shock_list` | **Offered** for deterministic, prescribed, stressed and shocked sets. **Not:** a stochastic set re-simulated from (s, v); relative rate shocks |
 | 2 | Run a joint projection on a path from a given opening portfolio under a given strategy; read back cash, shortfalls, values and state by month | `Path[s].Run[r]` with `run_spec()` (`RunSpec`: `v0`, `Position` / `Scaled` / `FromRun`, `StrategySpec`, horizon, haircuts); `build.derive_run` for a framework's own run Space (e.g. `Trial[b]`); read-backs `cash`, `shortfall`, `value`, `position`, `month_row` | **Offered** |
 | 3 | Revalue assets and liabilities at a node under a shock | assets: `assetlib.values / value_risk(att, Path[s].Market[v, j].context(), plan)` for any `Shock`; liabilities: `Path[s].Liabilities.value(c, j)` (close c = node c + 1) for any shock in `Scenarios.shock_list` on the named discount role | **Offered**; liabilities only for shocks registered in the list at build time |
-| 4 | Solve for a scalar over (2) or (3) | `solverlib.root / least_feasible / root_affine` over e.g. `lambda b: Path[s].Trial[b].min cash`; release of finished trials with `del Trial[b]` in a collect item | **Offered** (FW-1 builds the funding solve on it) |
+| 4 | Solve for a scalar over (2) or (3) | `solverlib.root / least_feasible / root_affine` over e.g. `lambda b: Path[s].Trial[b].min cash`; release of finished trials with `del Trial[b]` in a collect item | **Used**: FW-1's funding solve (`frameworks/bermuda`: `least_feasible` on the trial's predicate, `root` on its residual to narrow the bracket) and PREM-1's premium calibration (`frameworks/pricing`: `root`, `root_affine`) |
 | 5 | Aggregate across paths, shocks and blocks | `Path.collect()` with declared outputs (individual by path, sums); `almcore.aggregate.reduce(individual, name, 'mean'/'max'/'min'/'sum'/('quantile', q)/callable, blocks=)`; workers when `_mx_collect_workers` > 1 on free-threaded Python | **Offered** (no regulatory reductions in the core) |
 
 Generic mechanisms a framework plugs data into:
@@ -551,7 +555,7 @@ Generic mechanisms a framework plugs data into:
 |---|---|---|
 | derived scenario sets, spread views, path registry | built | `scenariolib.derived`, `model/views.py` |
 | shocks (`Shock`, compounding attribute, `RiskPlan`), named combined stresses | built | `marketlib.shocks`, `universe.shock_list / stresses` |
-| haircuts on receipts and on sale proceeds (by attribute, by time since purchase) | built | `portfoliolib.haircuts`, `RunSpec.haircuts`, `Run.haircut_rates` |
+| haircuts on receipts and on sale proceeds (by attribute, by time since purchase; a rate schedule by holding period, `HaircutRule(rate=(...), period_months=)`; the 'run' clock for packages held before the run, `Haircuts(clock='run')` -- FW-1) | built | `portfoliolib.haircuts`, `RunSpec.haircuts`, `Run.haircut_rates` |
 | eligibility and limit constraints for both strategies | built | strategy params `eligible`, `limits` |
 | a framework's own strategy kinds; selection policy predicates | built | `build_model(strategies=)` -> `Strategy.registry`; `use_optimiser` (§4) |
 | discount-curve role for liabilities | built (per build, not per call) | `liab_disc_role` |
