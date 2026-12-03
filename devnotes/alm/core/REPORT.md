@@ -418,6 +418,33 @@ W1, LP annually + monthly reinvestment:
 | 11 | next_decision | decision | 2,405,246 | 5,487,747 | 9.24% | 537,737 (3.34%) | 3.51% | 6 | 8,068 |
 | 12 | next_decision | hybrid | 2,987,951 | 7,516 | 5.37% | 571,650 (3.55%) | 5.68% | 25 | 8,194 |
 
+**W1 run 11 ('decision' source) depends on LP ties** (the orchestrator's rerun of c08e6f4:
+turnover 7.88%, cost 8,236, unplaced 2.0M, against this table's 3.51%, 8,068, 5.5M). The
+fourth-review table came from that commit's rerun output on this machine
+(`results/fourth_review/w1_trading.jsonl`, the same three numbers), and this machine
+reproduces them exactly at `437f45c`, exported, under:
+* any `PYTHONHASHSEED`;
+* one BLAS thread or one core;
+* every OpenBLAS kernel;
+* numpy without AVX-512.
+
+What moves them is the LP's choice among **equal-cost optima**. HiGHS runs single-threaded
+with `random_seed` 0. `bench/w1_seed.py` sets another seed, and seed 7 gives run 11 3.77%,
+7,835 and 4.82M unplaced (`w1_seed7_r11.jsonl`), while run 4 ('saa') gives 12.25% / 7,977
+and run 12 ('hybrid') is unchanged. The two plans first differ at month 167 with the same
+sales, purchases and bid-offer to the cent: other names of equal cost. The 'decision' source
+then reinvests in exactly those names, up to their limits, so the tie propagates. The mandate's
+tie-break perturbation (`tiebreak_eps` = 1e-6 per unit, by hash) is close to HiGHS's
+optimality tolerance (1e-7), so it does not fix the vertex. **`reproducibility='exact'` does
+not remove it**: run 11 under 'exact' gives the same as 'fast' at seed 0 and at seed 7
+(`w1_seed{0,7}_r15_exact.jsonl`). A cold solve is deterministic per solver build, not across
+builds or pivoting paths. On this machine no setting gave the orchestrator's 7.88%, so its
+environment must pick yet another vertex (most likely another HiGHS build). The 'decision'
+source's W1 numbers are therefore an example among equal-cost paths, not a measurement to
+compare to two digits. 'saa' and 'hybrid' are robust to it. A fix would be a tie-break the
+solver must honour: a larger `tiebreak_eps`, or a lexicographic pass on the hash at the
+optimum. Not built: it changes every LP plan, and the full cycle is held.
+
 What the target does, stated plainly:
 
 * **With annual decisions on the fixture, 'next_decision' all but stops the reinvestment.**
