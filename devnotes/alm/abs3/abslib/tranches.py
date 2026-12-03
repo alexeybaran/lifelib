@@ -28,7 +28,7 @@ def contracts(deal_id, names, ratings, tp):
     return [dict(type='FLOWS', family=tp['family'], label=f'ABS {deal_id} {n}',
                  issuer=f'SPV{deal_id}', rating=r, sector=tp['sector'],
                  liq_rank=tp['liq_rank'][r], half_spread=tp['half_spread'][r],
-                 deal=int(deal_id), tranche=j)
+                 deal=int(deal_id), tranche=j, supply_key=(int(deal_id), j))
             for j, (n, r) in enumerate(zip(names, ratings))]
 
 

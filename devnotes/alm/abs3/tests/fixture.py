@@ -35,6 +35,7 @@ sys.setrecursionlimit(100_000)
 T = 48
 STRESS = core_build.STRESS_ID
 FWD = views.forward_id(0, 12)
+FWD1 = views.forward_id(1, 12)          # the forward view of G2++ path 1 from node 12
 OPENING = tuple((-(k + 1), 150, 11 + k, (1.0, 1.0, 0.99, 0.97)) for k in range(4))
 OFFERS = (11, 23, 35)
 ABS_UNITS = np.array([2.5e4, 2.2e4, 8.0e3, 5.0e3])      # per deal: A1, A2, M, B (face)
@@ -80,6 +81,9 @@ def specs():
         6: RunSpec(horizon=T, opening=position(), strategy=StrategySpec('none', (('buffer_method', 'none'),)),
                    label='hold'),
         7: RunSpec(horizon=T, v0=12, opening=FromRun(0, 0, 11), label='forward view from node 12'),
+        8: RunSpec(horizon=T, v0=12, opening=FromRun(1, 6, 11),
+                   strategy=StrategySpec('none', (('buffer_method', 'none'),)),
+                   label='hold, forward view of path 1 from node 12 (run on FWD1)'),
     }
 
 

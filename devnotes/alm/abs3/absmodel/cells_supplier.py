@@ -93,3 +93,9 @@ def candidates(dm):
     if dm in deals and deals[dm]['kind'] == 'new' and dm in deal_dom():
         return flowbook(dm)
     return 0
+
+
+def resupply(keys):
+    """The rows named by ``keys`` ((deal, tranche) per row, the contracts' ``supply_key``) on
+    this path: what a run opening here from a run on another path holds (core change 4)."""
+    return assetlib.flowbook.concat([assetlib.flowbook.take(flowbook(d), [j]) for d, j in keys])
