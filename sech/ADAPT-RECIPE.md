@@ -49,6 +49,11 @@ row's reads on pandas.
 comparison, as MYGA's `is_*` cells are. Only where a per-step cell compares text and the model measures above the
 gate without it; report the figure without it beside the accepted one.
 
+**Per-age table in Data** (an allowed departure kind): a per-step cell that derives a rate from a table by
+searching its index (an interpolation between pivot ages, say) may be evaluated once in `Data` over the table's key
+range, keeping its formula as written, and read per step by `.loc[(group, age), column]`. Only where the model
+measures above the gate without it; report the figure without it beside the accepted one.
+
 Per-life label accessors (`sex(life)`) and cells that take a text column name (`scenario_rate(t, "market_rate")`)
 stay as SE writes them unless the model measures above the gate.
 
