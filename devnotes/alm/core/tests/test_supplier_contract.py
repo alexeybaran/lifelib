@@ -156,3 +156,22 @@ def test_flowbook_restate_keeps_ids_and_price():
     import pytest
     with pytest.raises(ValueError):
         fbm.restate(fbm.concat([b, b]), a)
+
+
+def test_flowbook_missing_risk_raises():
+    """5. A decision reading a supplied row's risk at a node where the supplier gave none (K
+    NaN there) raises, as a missing value (V) or expectation (E) does.  Before: NaN risk
+    reached the decision's key-rate rows silently."""
+    import pytest
+    from almcore.assetlib import attach, FlowBook
+    from almcore.assetlib.attach import LabelError
+    sset, info, path, fix, labels = os_.setup()
+    K = np.full((1, 31, 1), np.nan)
+    K[0, 4, 0] = -0.01
+    fb = FlowBook([dict(type='FLOWS', label='a')], ('USD',), np.zeros((1, 30)),
+                  np.ones((1, 31)), labels, K=K, k_labels=('kr5y.USD',))
+    plan = risk.RiskPlan([mkl.Shock('keyrate', 1e-4, key=1, ccy='USD', label='kr5y.USD')], info)
+    at = attach(fb, info)
+    assert risk.value_risk(at, mkl.make_context(info, path, 4, None, fix=fix), plan).pk[0, 0] == -0.01
+    with pytest.raises(LabelError, match='no risk'):
+        risk.value_risk(at, mkl.make_context(info, path, 5, None, fix=fix), plan)

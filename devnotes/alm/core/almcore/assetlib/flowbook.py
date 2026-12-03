@@ -261,6 +261,10 @@ def value_risk(att, ctx, plan, shocked=None):
     for j, lab in enumerate(plan.labels):
         sh = plan.shocks[j]
         if b.K is not None and lab in b.k_labels:
+            if node >= b.K.shape[1] or np.isnan(b.K[:, node, b.k_labels.index(lab)]).any():
+                raise LabelError(f'flow book {b.source!r}: no risk {lab!r} supplied at node '
+                                 f'{node} (the FlowBook contract: K at every node a decision '
+                                 'reads the row)')
             lk[:, j] = b.K[:, node, b.k_labels.index(lab)]
         elif sh.kind == 'fx':
             continue                                   # package level below
