@@ -136,8 +136,22 @@ class TrialConfig:
         return replace(self, **kw)
 
 
-def default_configs(base=(), haircuts=True):
-    """The three inner strategies (scaled opening), the framework's D&D haircuts."""
+def no_decisions(base=()):
+    """Decision level 3 (orchestrator / owner, 2026-12-03): no decision in the trial -- the
+    book held, cash accumulating, the funding rule selling for shortfalls (kind 'none')."""
+    p = dict(base)
+    p.update(dict(SBA_PARAMS))
+    for k in ('llsba_code', 'reproducibility'):
+        p.pop(k, None)
+    return StrategySpec('none', tuple(p.items()))
+
+
+def default_configs(base=(), haircuts=True, levels=False):
+    """The three inner strategies (scaled opening), the framework's D&D haircuts; with
+    ``levels`` a fourth: no decisions in the trials (``no_decisions``)."""
     hc = dd_haircuts() if haircuts else None
-    return tuple(TrialConfig(name=k, strategy=inner_strategy(k, base), haircuts=hc)
-                 for k in INNER)
+    out = tuple(TrialConfig(name=k, strategy=inner_strategy(k, base), haircuts=hc)
+                for k in INNER)
+    if levels:
+        out += (TrialConfig(name='none', strategy=no_decisions(base), haircuts=hc),)
+    return out

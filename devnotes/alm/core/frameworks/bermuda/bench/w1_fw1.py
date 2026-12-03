@@ -8,6 +8,9 @@ usage:
   python bench/w1_fw1.py solve DIR PKG KEY [--workers N] [--procs N] [--paths a,b] [--order ...]
       KEY: 0 rule, 1 exact, 2 fast; --workers: collect workers (threads, 3.14t);
       --procs: worker processes (any Python; --cpus a,b,..: pin them); prints one JSON line
+      --bind SRC_DIR:SRC_PKG: PKG (compiled from the small model) bound to the exported
+      W1 inputs at load
+  python bench/w1_fw1.py compile-small DIR            # T = 48 traced, ranges for 600
 """
 import json
 import sys
@@ -36,7 +39,18 @@ def kw():
     book = pb.get_book(w1_build.N_OPEN)
     return dict(opening_book=book, opening_weights=np.ones(book.npkg),
                 templates=pb.get_templates(T, w1_build.N_ISSUERS), supplier=dict(node_every=12),
-                configs=A.default_configs(base=w1_build.W1), xtol=-XTOL_REL)
+                configs=A.default_configs(base=w1_build.W1, levels=True), xtol=-XTOL_REL)
+
+
+def small_kw():
+    """The small model the compiler traces (owner, 2026-12-03): T = 48, the core's shipped
+    18-unit opening book, candidate templates of 2 issuers, the same trial configurations;
+    ranges declared for T = 600; W1's inputs bound at load (``compile.bind``)."""
+    import w1_build
+    from model import universe as U
+    return dict(templates=U.template_books(48, every=12, n_issuers=2),
+                configs=A.default_configs(base=w1_build.W1, levels=True), xtol=-XTOL_REL,
+                supplier=dict(node_every=12))
 
 
 def main():
@@ -49,6 +63,9 @@ def main():
     if cmd == 'compile':            # package core_model_cy (and the export core_model)
         from frameworks.bermuda import compile as FC
         sys.exit(FC.compile_model(folder, T, **kw()))
+    if cmd == 'compile-small':      # a small model compiled with ranges for T = 600
+        from frameworks.bermuda import compile as FC
+        sys.exit(FC.compile_model(folder, 48, ranges_T=T, **small_kw()))
     pkg, key = sys.argv[3], int(sys.argv[4])
 
     def opt(name, conv, default):
@@ -59,20 +76,24 @@ def main():
                 list(range(FM.FIRST_ID, FM.FIRST_ID + FM.N_PATHS)))
     order = opt('--order', lambda x: [int(v) for v in x.split(',')], None)
     cpus = opt('--cpus', lambda x: [int(v) for v in x.split(',')], None)
+    bind = opt('--bind', lambda x: tuple(x.split(':')), None)     # SRC_DIR:SRC_PKG
     t0 = time.perf_counter()
     if procs:
         out, wall, workers_info = RUN.solve_processes(folder, pkg, paths, (key,), procs,
-                                                      cpus=cpus, order=order)
+                                                      cpus=cpus, order=order, bind=bind)
         load = None
     else:
         from model import export
         m = export.load(folder, pkg)
+        if bind:
+            from frameworks.bermuda import compile as FC
+            FC.bind(m, export.load(*bind))
         load = time.perf_counter() - t0
         out, wall = RUN.solve_paths(m, paths if order is None else order, (key,), workers)
         workers_info = None
     tab = RUN.bel_table(out, key)
     trials = {s: out[s]['sba'][key]['trials'] for s in out}
-    res = dict(pkg=pkg, key=key, inner=A.INNER[key], workers=workers, procs=procs,
+    res = dict(pkg=pkg, key=key, inner=(A.INNER + ('none',))[key], workers=workers, procs=procs,
                paths=paths, load_s=load, solve_s=wall, total_s=time.perf_counter() - t0,
                bel=tab['bel'], binding=tab['binding'], rows=tab['rows'],
                all_converged=tab['all_converged'], trials=trials,

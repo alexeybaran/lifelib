@@ -8,6 +8,11 @@ clone (+ the two compiles, 758 s and 696 s, and the kernels). Machine: 4 cores, 
 owner's branch; builds in `~/alm_build/fw1`. W1 = the core's large benchmark (5,000-unit
 book, 600 months, 49 annual decisions over ~1,000 candidates, USD/EUR, 1,000 MYGA policies).
 
+**Follow-up (orchestrator's requests, 2026-12-03): `REPORT-followup.md`** — where a trial's
+time goes; two core changes sharing the candidate pool across trials (bit-identical; nine paths
+rule 226.5 → 180.7 s, LP 209.0 → 171.9 s); the no-decisions level 86.4 s; compile from a small
+model (T = 48, ranges for 600; 700 s, 1.6 GB) with W1 bound at load, bit-equal to the export.
+
 ## Verdicts
 
 | Hypothesis | Verdict | Evidence |

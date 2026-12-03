@@ -31,9 +31,11 @@ $PY -m pytest -q tests/test_almcore.py -k haircut 2>&1 | tail -1
 $PY -m pytest -q tests/test_live.py -k no_units 2>&1 | tail -1
 
 cd "$HERE"
-echo "== builds (W1 framework model compiled; small fixture compiled)"
-[ -d "$B/w1cmp/core_model_cy" ] || $PY bench/w1_fw1.py compile "$B/w1cmp" > "$OUT/w1_compile.log" 2>&1
-cat "$B/w1cmp/compile_stats.json" 2>/dev/null | tr -d '\n'; echo
+echo "== builds: W1 exported (inputs); the model compiled from a small build (T = 48, ranges for"
+echo "   T = 600; owner 2026-12-03), W1's inputs bound at load; the small parity fixture compiled"
+[ -d "$B/w1exp2/fw1_w1" ] || $PY bench/w1_fw1.py build "$B/w1exp2" > "$OUT/w1_export.log" 2>&1
+[ -d "$B/smallcmp/core_model_cy" ] || $PY bench/w1_fw1.py compile-small "$B/smallcmp" > "$OUT/smallcmp.log" 2>&1
+cat "$B/smallcmp/compile_stats.json" 2>/dev/null | tr -d '\n'; echo
 [ -d "$B/small/core_model_cy" ] || $PY bench/small.py compile "$B/small" > "$OUT/small_compile.log" 2>&1
 cat "$B/small/compile_stats.json" 2>/dev/null | tr -d '\n'; echo
 
@@ -48,22 +50,26 @@ done
 $PY bench/small.py compare "$OUT/parity_live.json" "$OUT/parity_export.json" "$OUT/parity_compiled.json" \
   | tee "$OUT/parity_compare.json" | grep -E '"(a|b|max_dx|x_bit_equal|same_trials_and_predicates)"'
 
-echo "== headline: nine paths at W1 size, compiled, rule inner loop (fresh processes)"
-taskset -c 0 $PY bench/w1_fw1.py solve "$B/w1cmp" core_model_cy 0 --procs 1 --cpus 0 > "$OUT/w1_rule_1.json"
-$PY bench/w1_fw1.py solve "$B/w1cmp" core_model_cy 0 --procs 4 --cpus 0,1,2,3 > "$OUT/w1_rule_4.json"
+echo "== the bound large case equals the exported one (W1 trials, every configuration)"
+$PY bench/bind_check.py "$B/w1exp2" fw1_w1 "$B/smallcmp" core_model_cy "$OUT/bind_check.json" | tail -1 | cut -c1-200
+
+echo "== headline: nine paths at W1 size, compiled (bound), rule inner loop (fresh processes)"
+BIND="--bind $B/w1exp2:fw1_w1"
+taskset -c 0 $PY bench/w1_fw1.py solve "$B/smallcmp" core_model_cy 0 --procs 1 --cpus 0 $BIND > "$OUT/w1_rule_1.json"
+$PY bench/w1_fw1.py solve "$B/smallcmp" core_model_cy 0 --procs 4 --cpus 0,1,2,3 $BIND > "$OUT/w1_rule_4.json"
 $PY bench/report.py nine "$OUT/w1_rule_1.json" "$OUT/w1_rule_4.json"
 $PY bench/order.py repeats "$OUT/w1_rule_4.json" "$OUT/w1_rule_1.json" | head -c 300; echo
 
 echo "== input fingerprint (compare with: python bench/fingerprint.py compare A B)"
-$PY bench/fingerprint.py run "$B/w1cmp" core_model_cy > "$OUT/fingerprint.jsonl" 2>/dev/null
+$PY bench/fingerprint.py run "$B/w1exp2" fw1_w1 > "$OUT/fingerprint.jsonl" 2>/dev/null
 wc -l < "$OUT/fingerprint.jsonl"
 
 if [ "$FULL" = "--full" ]; then
   echo "== timing protocol: 3 repeats per (strategy, workers)"
   for key in 0 1 2; do
     for rep in 1 2 3; do
-      taskset -c 0 $PY bench/w1_fw1.py solve "$B/w1cmp" core_model_cy $key --procs 1 --cpus 0 >> "$OUT/timing_${key}_1.jsonl"
-      $PY bench/w1_fw1.py solve "$B/w1cmp" core_model_cy $key --procs 4 --cpus 0,1,2,3 >> "$OUT/timing_${key}_4.jsonl"
+      taskset -c 0 $PY bench/w1_fw1.py solve "$B/smallcmp" core_model_cy $key --procs 1 --cpus 0 $BIND >> "$OUT/timing_${key}_1.jsonl"
+      $PY bench/w1_fw1.py solve "$B/smallcmp" core_model_cy $key --procs 4 --cpus 0,1,2,3 $BIND >> "$OUT/timing_${key}_4.jsonl"
     done
   done
   $PY bench/report.py timing "$OUT"/timing_*.jsonl

@@ -8,7 +8,8 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 OUT=$1
 B=${ALM_BUILD:-~/alm_build/fw1}
 PY=${PY:-~/.venv-alm/bin/python}
-D="$B/w1cmp"; PKG=core_model_cy
+# (the exported W1 package: equal to the compiled one bound to its inputs, bench/bind_check.py)
+D="$B/w1exp2"; PKG=fw1_w1
 cd "$HERE/.."
 X() {  # the answer of path $1, key $2 from a solve file $3
   $PY -c "import json,sys; d=[json.loads(l) for l in open('$3') if l.startswith('{')][-1]; print(d['per_path']['$1']['x'])"
@@ -31,7 +32,7 @@ for f in "$OUT"/memory_*.json; do
   $PY -c "import json; d=json.load(open('$f')); print('$f', 'n', d['n'], 'keep', d['keep'], 'peak RSS MB', round(d['peak_rss_mb']), 'after each', [round(x) for x in d['rss_after_each']])"
 done
 echo "== order independence: the nine paths in reverse order and from another bracket start"
-$PY bench/w1_fw1.py solve "$D" $PKG 0 --procs 4 --cpus 0,1,2,3 \
+$PY bench/w1_fw1.py solve "$B/smallcmp" core_model_cy 0 --procs 4 --cpus 0,1,2,3 --bind "$D:$PKG" \
     --order 2008,2007,2006,2005,2004,2003,2002,2001,2000 > "$OUT/w1_rule_4_reversed.json"
 $PY bench/order.py "$OUT/w1_rule_4.json" "$OUT/w1_rule_4_reversed.json"
 echo "== bit-identical trials: one trial of path 2003's history, cold, in a fresh process"

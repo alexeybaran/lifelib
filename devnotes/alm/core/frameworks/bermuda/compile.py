@@ -133,9 +133,12 @@ def _real_dict(pkg_dir, cell, arg):
     return False
 
 
-def compile_model(folder, T, python=None, **kw):
+def compile_model(folder, T, python=None, ranges_T=None, **kw):
     """Export (with the core's trace runs and the trace configurations), trace, compile,
-    check declared ranges.  ``kw``: ``frameworks.bermuda.model.build_model`` inputs."""
+    check declared ranges.  ``kw``: ``frameworks.bermuda.model.build_model`` inputs.
+    ``ranges_T``: the largest horizon the ranges are declared for (default T): a small model
+    (owner, 2026-12-03: "compile on a much smaller model ... declared ranges") compiled with
+    ``ranges_T=600`` runs W1 once W1's inputs are bound to it (``bind``)."""
     import resource
     folder = Path(folder).resolve()
     t0 = time.perf_counter()
@@ -155,7 +158,7 @@ def compile_model(folder, T, python=None, **kw):
                    configs=configs + trace_configs(configs, min(TRACE_H, T), small_position(ob, ow)),
                    closes=tuple(sorted(cl)), **kw)
     n_shocks = core_build.N_RISK + 2
-    (folder / 'spec.py').write_text(repr(spec(T, n_shocks, len(configs),
+    (folder / 'spec.py').write_text(repr(spec(ranges_T or T, n_shocks, len(configs),
                                               float(kw.get('compression', 0)) > 1)) + '\n')
     (folder / 'sample.py').write_text(sample(len(configs)))
     root = str(Path(cc.__file__).resolve().parents[1])
@@ -175,7 +178,7 @@ def compile_model(folder, T, python=None, **kw):
         bad = [x for x in bad if not _real_dict(folder / (PKG + '_cy'), *x)] or None
     cov = folder / 'fw_trace_coverage.json'
     out = dict(export_s=ex, trace_compile_s=t2 - t1, trace_s=trace_s, total_s=t2 - t0,
-               peak_rss_mb=rss, exit=done.returncode, undeclared=bad,
+               peak_rss_mb=rss, exit=done.returncode, undeclared=bad, T=T, ranges_T=ranges_T or T,
                fw_coverage=json.loads(cov.read_text()) if cov.exists() else None)
     (folder / 'compile_stats.json').write_text(json.dumps(out, indent=1))
     print(json.dumps(out))
@@ -201,3 +204,52 @@ def dry_run(folder, T, **kw):
     t = time.perf_counter()
     done = subprocess.run([sys.executable, 'sample.py'], cwd=folder)
     return done.returncode, time.perf_counter() - t
+
+
+# ------------------------------------------------------------------ binding a large case
+# ABS-3's approach (origin/claude/alm-abs3-s3l80l, absmodel/compile.py), used here until the
+# generic part lands in the core's model/compile.py (asked of the CORE-1 session).
+
+def bind(target, source):
+    """Give the compiled model ``target`` (compiled from a small build) the inputs of
+    ``source`` (an exported model of the large build, e.g. W1): every Reference holding data
+    -- horizon, books, templates, run specs, trial configurations, closes, path ids -- is set on
+    each static Space of ``target`` from the same Space of ``source``, before any item is
+    made (items copy their References when created; an existing item would not see the new
+    value: repro/repro_export_stale_reference.py).  References to Spaces, modules and
+    functions are left as they are.  Returns the number of References set."""
+    import types
+    n = 0
+
+    def data(v):
+        if isinstance(v, (types.ModuleType, type, types.FunctionType, types.BuiltinFunctionType,
+                          types.MethodType)):
+            return False
+        return not hasattr(v, '_space') and not hasattr(v, '_mx_spaces')
+
+    def walk(t, s):
+        nonlocal n
+        names = [k for k in getattr(type(s), '__slots__', ()) if not k.startswith('_')]
+        kids = set(getattr(s, '_mx_spaces', {}) or {})
+        for k in names:
+            if k in kids or not hasattr(s, k):
+                continue
+            v = getattr(s, k)
+            if data(v) and hasattr(t, k):
+                setattr(t, k, v)
+                n += 1
+        for k in kids:
+            walk(getattr(t, k), getattr(s, k))
+
+    for k in source._mx_spaces:
+        walk(getattr(target, k), getattr(source, k))
+    return n
+
+
+def load_bound(cfolder, cpackage, sfolder, spackage):
+    """The compiled package of ``cfolder`` with the inputs of the exported ``sfolder``."""
+    from model import export
+    target = export.load(cfolder, cpackage)
+    source = export.load(sfolder, spackage)
+    n = bind(target, source)
+    return target, n
