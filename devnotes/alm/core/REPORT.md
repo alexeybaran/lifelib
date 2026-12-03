@@ -1027,13 +1027,12 @@ Not re-measured (unchanged code): decisions and liability compression (first rep
    | derivative notional traded | 2,352,918 | 1,386,292 |
    | purchases' stressed change (two stresses) | +12,198 / +16,206 | +19,906 / -20,117 |
    | bid-offer paid | 1,016.4 | 587.6 |
-2. **Reinvestment source** (fourth review, W1 compiled): 'saa' (default; turnover 12.3%,
-   trading cost 7,976) or 'hybrid' (turnover 5.7%, cost 8,194, no idle cash, least drift)?
-3. **Reinvestment target** (fifth review F2 / F5): 'next_decision' (default), 'at_next_decision'
-   (only the next decision's requirement) or 'current' (this month's buffer)? On the fixture
-   with annual decisions 'next_decision' all but stops the reinvestment; on W1 'next_decision'
-   and 'at_next_decision' are within measurement of each other (forced 3.84% of the base,
-   cash 5.24% / 5.18%) against 'current' (4.83%, 3.98%). Default unchanged until you choose.
+2. **Reinvestment source** -- answered (owner, 2026-12-03): **'hybrid' is the default**; 'saa'
+   and 'decision' stay as settings, 'decision' documented as unstable and not recommended
+   (W1 run 11: 4.33% -> 7.85% from a 2.2k-unit difference at the first decision). Built at the
+   eighth-check follow-up; the runs measured with 'saa' keep it explicitly.
+3. **Reinvestment target** -- answered (owner, 2026-12-03): **'next_decision' stays the
+   default**; 'current' and 'at_next_decision' stay as settings.
 4. **Forced sales at decisions** (fifth review F6): under policy B a decision does not reserve
    for the next one, so the next decision's forced need persists with any reinvestment
    target. Keep policy B as it is, or have a decision reserve for the next decision's

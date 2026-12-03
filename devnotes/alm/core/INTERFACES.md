@@ -475,7 +475,8 @@ each of the `reinvest_issuers` (4) issuers with most room under the issuer limit
 current holdings, exempt issuers first, from the latest decision's template, repriced to par
 on the month's market -- not the decision's full pool); a bucket's amount is spread equally
 over its rows (`reinvest_issuers`; the earlier `reinvest_mode` / `reinvest_pool_per_bucket`
-are removed). `reinvest_source` (fourth round, a setting; default 'saa'): 'decision' -- the
+are removed). `reinvest_source` (fourth round, a setting; default 'hybrid' -- owner, 2026-12-03;
+'saa' the default before): 'saa' -- the SAA representatives above; 'decision' -- the
 latest decision's own purchases (its pool rows, repriced and struck) instead of the
 representatives, spread and clipped alike (the SAA pool when it bought none); 'hybrid' -- the
 decision's purchases first, the SAA representatives for what their clips leave unplaced (one

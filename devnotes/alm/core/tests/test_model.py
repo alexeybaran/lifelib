@@ -1914,3 +1914,13 @@ def test_optimiser_selection_policy(m):
     for bad in (('use_optimiser', 'sometimes'), ('reproducibility', 'quick')):
         with pytest.raises(ValueError):
             pfs.make(StrategySpec("mandate", (bad,)), m.Strategy.defaults).decisions(m.Universe.codes)
+
+
+def test_owner_reinvestment_defaults(m):
+    """Owner (2026-12-03): the monthly reinvestment's source defaults to 'hybrid' (the
+    decision's purchases first, the SAA representatives for the rest), its target to
+    'next_decision'; the fixture's runs measured with 'saa' keep it explicitly."""
+    d = dict(m.Strategy.defaults)
+    assert d['reinvest_source'] == 'hybrid' and d['reinvest_target'] == 'next_decision'
+    assert m.Path[0].Run[62].param('reinvest_source') == 'saa'
+    assert m.Path[0].Run[66].param('reinvest_source') == 'hybrid'

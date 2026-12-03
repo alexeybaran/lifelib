@@ -84,8 +84,9 @@ STRATEGY = dict(
     # representatives of up to reinvest_issuers issuers), 'decision' (the latest decision's
     # own purchases, repriced; the SAA pool when it bought none) or 'hybrid' (the decision's
     # purchases first, the SAA representatives for what their clips leave); spread and
-    # clipped alike
-    reinvest_source='saa',
+    # clipped alike.  Owner (2026-12-03): 'hybrid' the default; 'decision' is not recommended
+    # (a run total under it is not reproducible: INTERFACES)
+    reinvest_source='hybrid',
     # fourth review M2: the reinvestment's target reserves the requirement of every month up
     # to the next decision, projected with the month's information ('next_decision'), or this
     # month's buffer only ('current', the earlier target), or the requirement at the next

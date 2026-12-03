@@ -4,6 +4,7 @@ Runs on one path share the path's market, liabilities and opening-book unit econ
 variant costs only its own recursion.  Built once per session under ~/alm_build/core1/test36
 (rebuilt when the model sources change)."""
 import hashlib
+from dataclasses import replace
 import os
 import sys
 from pathlib import Path
@@ -299,6 +300,18 @@ def specs():
                                                   cash=(('USD', 1.0e5), ('EUR', 2.0e4))),
                       strategy=StrategySpec('rule', (('min_cash', 2.0e5),)),
                       label='explicit position, encumbered')
+    return _explicit_saa(out)
+
+
+def _explicit_saa(out):
+    """Runs reinvesting monthly that were measured with the SAA source (the default until the
+    owner's decision of 2026-12-03, now 'hybrid') keep it explicitly, so the tables that compare
+    the sources and targets stay as they were."""
+    for r, sp in out.items():
+        p = dict(sp.strategy.params)
+        if p.get('between') == 'reinvest' and 'reinvest_source' not in p:
+            out[r] = replace(sp, strategy=replace(sp.strategy, params=sp.strategy.params
+                                                  + (('reinvest_source', 'saa'),)))
     return out
 
 

@@ -76,6 +76,13 @@ Trial = build.derive_run(m, 'Trial', lambda b: None,          # a framework's fu
 print(m.Path[0].Trial[2.0e6].cash(T - 1))
 ```
 
+Monthly reinvestment between decisions is a strategy setting, e.g.
+`StrategySpec('mandate', (('between', 'reinvest'),))`: the LP at its decisions, and each month
+the liquidity above the target (`reinvest_target`, default 'next_decision') invested in the
+decision's own purchases first and the SAA's representatives for the rest
+(`reinvest_source`, default 'hybrid' since the owner's decision of 2026-12-03; 'saa' and
+'decision' are settings, 'decision' not recommended -- INTERFACES.md).
+
 ## Run the measurements
 
 ```bash
