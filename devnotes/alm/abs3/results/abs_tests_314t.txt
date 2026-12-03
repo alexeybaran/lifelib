@@ -1,0 +1,2 @@
+SKIPPED [1] tests/test_accounting.py:44: the forward view opens from run 0 on path 0
+61 passed, 1 skipped, 1 warning in 160.15s (0:02:40)
