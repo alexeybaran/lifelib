@@ -8,6 +8,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parent / 'tests'))          # example_strategy (eighth check)
 import almcore_path  # noqa: E402
 almcore_path.setup()
 
@@ -17,7 +18,7 @@ from almcore.portfoliolib import RunSpec, StrategySpec, MergePolicy, Haircuts, H
 from model import build, compile as cmp, export, universe as U  # noqa: E402
 
 T = 36
-RUNS = (0, 1, 2, 3)
+RUNS = (0, 1, 2, 3, 4)
 PATHS = (0, 9001, 1)
 
 
@@ -27,11 +28,15 @@ def specs():
             1: RunSpec(horizon=T, strategy=StrategySpec('mandate'), label='mandate'),
             2: RunSpec(horizon=T, valuation='selective', haircuts=hc, label='selective + haircuts'),
             3: RunSpec(horizon=T, decision_every=6, merge=MergePolicy(at_decisions=True),
-                       label='merged, 6-monthly')}
+                       label='merged, 6-monthly'),
+            # eighth check: a strategy written outside the core, exported and compiled
+            4: RunSpec(horizon=T, strategy=StrategySpec('equal_weight'), label='equal weight')}
 
 
 def kw():
-    return dict(specs=specs(), templates=U.template_books(T, every=6), closes=range(-1, T, 6))
+    import example_strategy
+    return dict(specs=specs(), templates=U.template_books(T, every=6), closes=range(-1, T, 6),
+                strategies=example_strategy.STRATEGIES)
 
 
 def collect(m):

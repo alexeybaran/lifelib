@@ -700,6 +700,55 @@ def liquidity_after(inp: DecisionInputs, plan):
     return dict(liquidity=liq, buffer=buf, required=need, gap=max(0.0, need - liq))
 
 
+def plan_from_units(inp: DecisionInputs, buy=None, sell=None, *, status='custom',
+                    method='custom', diagnostics=None):
+    """A TradePlan from units -- the one thing a strategy has to decide (eighth check: writing a
+    strategy meant filling twenty TradePlan fields consistently with the unit tables).
+    ``buy`` [n_cand]: units of each candidate bought (>= 0); ``sell`` [n_held]: units of each
+    held unit sold (>= 0, reducing |q|, at most ``free``).  Prices, settlement cash, currency,
+    the bid-offer cost (``cost``, local) and the cash change are taken from the unit tables;
+    ``diagnostics`` gains ``buffer_after`` (the post-plan buffer, which the model holds after
+    the decision) and ``floor_gap`` (the floor contract checked on the plan,
+    ``liquidity_after``).  No FX conversion: a purchase settles in its own currency."""
+    from .tradeplan import TradePlan
+    c, h = inp.cand, inp.held
+    C = len(inp.fx)
+    fx = np.asarray(inp.fx, float)
+    bu = np.zeros(c.n) if buy is None else np.asarray(buy, float)
+    su = np.zeros(0 if h is None else h.n) if sell is None else np.asarray(sell, float)
+    if (bu < 0).any() or (su < 0).any():
+        raise ValueError('plan_from_units: units bought and sold are >= 0')
+    if h is not None and len(su) and (su > np.asarray(h.free, float) * (1 + 1e-12) + 1e-12).any():
+        raise ValueError('plan_from_units: a sale exceeds the free units')
+    bi = np.nonzero(bu > 0)[0]
+    si = np.nonzero(su > 0)[0]
+    cost = np.zeros(C)
+    delta = np.zeros(C)
+    np.add.at(cost, c.ccy[bi], bu[bi] * c.cost[bi] / fx[c.ccy[bi]])
+    np.add.at(delta, c.ccy[bi], -bu[bi] * c.vcash[bi])
+    if len(si):
+        sg = np.sign(h.q[si])
+        np.add.at(cost, h.ccy[si], su[si] * h.cost[si] / fx[h.ccy[si]])
+        np.add.at(delta, h.ccy[si], su[si] * sg * h.vcash[si] * (1.0 - h.haircut[si]))
+    delta -= cost
+    zi = np.zeros(0, np.int64)
+    pl = TradePlan(as_of=int(inp.as_of), status=status, method=method, ncur=C,
+                   buy_rows=c.row[bi], buy_units=bu[bi], buy_price=c.v[bi],
+                   buy_cash=c.vcash[bi], buy_ccy=c.ccy[bi],
+                   sell_cohort=h.cohort[si] if len(si) else zi,
+                   sell_row=h.row[si] if len(si) else zi, sell_units=su[si],
+                   sell_dq=-np.sign(h.q[si]) * su[si] if len(si) else np.zeros(0),
+                   sell_price=h.v[si] if len(si) else np.zeros(0),
+                   sell_cash=h.vcash[si] if len(si) else np.zeros(0),
+                   sell_ccy=h.ccy[si] if len(si) else zi,
+                   fx_from=zi, fx_to=zi, fx_amount=np.zeros(0), fx_rate=np.zeros(0),
+                   fx_cost_rate=0.0, cost=cost, cash_delta=delta,
+                   diagnostics=dict(diagnostics or {}))
+    chk = liquidity_after(inp, pl)
+    pl.diagnostics.update(buffer_after=chk['buffer'], floor_gap=chk['gap'])
+    return pl
+
+
 def _idkey(c):
     """Stable key in [0, 1) of each candidate's identity (issuer, kind, currency, term,
     netting set, pool row) -- no value enters it, so the last bit of an input cannot change it

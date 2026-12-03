@@ -26,6 +26,7 @@ from .csa import CSA, CSATable, CollateralUnits, buffer, coll_matrix, vm_by_nett
 from .haircuts import HaircutRule, Haircuts, NO_HAIRCUTS
 from .spec import Position, Scaled, FromRun, RunSpec, MergePolicy, StrategySpec
 from .tradeplan import TradePlan, empty_plan, plan_dq
+from .decision import DecisionInputs, plan_from_units, liquidity, post_buffer  # strategy authors
 from . import saa, buffers  # noqa: E402,F401
 
 MERGE_BASE = 1_000_000          # cohort ids >= MERGE_BASE are merged cohorts

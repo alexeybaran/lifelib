@@ -1778,7 +1778,7 @@ def test_strategy_interface_plans(m):
 
 # ------------------------------------------------------------------ 13. verification
 
-@pytest.mark.parametrize('r', [0, 1, 3, 13, 15, 29, 30, 31])
+@pytest.mark.parametrize('r', [0, 1, 3, 13, 15, 29, 30, 31, 68])
 def test_identities(m, r):
     rs = rows(m, r)
     bal = _bal(rs)
@@ -1807,7 +1807,8 @@ def test_opening_net_value_is_stated(m, r):
 
 @pytest.mark.parametrize('s,r', [(0, r) for r in (0, 1, 3, 5, 13, 14, 15, 21, 29, 30, 31)]
                          + [(0, 43), (0, 44)]
-                         + [(9001, 1), (9001, 27), (9001, 30), (F.FWD, 0), (F.FWD, 1)])
+                         + [(9001, 1), (9001, 27), (9001, 30), (F.FWD, 0), (F.FWD, 1)]
+                         + [(0, 68), (9001, 68)])
 def test_replay_exact(m, s, r):
     """The independent replay rebuilds cash, units and collateral from the trade log and
     the market and agrees with the model EVERY month (second review N6: not only the closing
@@ -1924,3 +1925,23 @@ def test_owner_reinvestment_defaults(m):
     assert d['reinvest_source'] == 'hybrid' and d['reinvest_target'] == 'next_decision'
     assert m.Path[0].Run[62].param('reinvest_source') == 'saa'
     assert m.Path[0].Run[66].param('reinvest_source') == 'hybrid'
+
+
+def test_strategy_written_outside_the_core(m):
+    """Eighth check (owner: a prototype flexible enough for other strategies): the example in
+    tests/example_strategy.py -- 30 lines, a subclass of ``Strategy`` returning
+    ``plan_from_units(inputs, buy, sell)`` -- runs through the model like the core's: it
+    trades at its decisions (buys equally over the eligible pool), the model holds floor +
+    buffer after it (its funding rule tops up what the plan leaves short: ``floor_gap``), and
+    its identities and replay hold (``test_identities[68]``, ``test_replay_exact[0-68]``)."""
+    for s in (0, 1, F.STRESS_DEC_ID):
+        R = m.Path[s].Run[68]
+        bought = 0
+        for t in range(R.v0(), R.last() + 1):
+            R.cash(t)
+            if R.is_decision(t):
+                pl = R.decision(t)['plan']
+                assert pl.method == 'equal_weight'
+                bought += len(pl.buy_rows)
+                assert R.floor_gap(t) <= 1e-6 * max(abs(R.value_pre(t)), 1.0), (s, t)
+        assert bought > 0, s

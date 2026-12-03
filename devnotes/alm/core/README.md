@@ -83,6 +83,11 @@ decision's own purchases first and the SAA's representatives for the rest
 (`reinvest_source`, default 'hybrid' since the owner's decision of 2026-12-03; 'saa' and
 'decision' are settings, 'decision' not recommended -- INTERFACES.md).
 
+**Your own strategy**: a subclass of `Strategy` with a `kind` and `decide(inputs) -> TradePlan`
+(`plan_from_units(inputs, buy, sell)` builds the plan from units), registered with
+`build_model(strategies={kind: class})`. The contract (what a strategy reads, returns, and what
+the core does around it) is INTERFACES.md §4a; a 30-line example is `tests/example_strategy.py`.
+
 ## Run the measurements
 
 ```bash

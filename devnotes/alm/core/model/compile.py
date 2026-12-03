@@ -304,6 +304,22 @@ def spec(T, n_shocks, calibrate=False):
     }}
 
 
+def strategy_env(strategies):
+    """The environment of the trace / compile subprocess: the directories of the modules that
+    define the registered strategies (``build_model(strategies=)``) on its path -- a strategy
+    written outside the core tree is pickled by reference into the exported model (eighth
+    check: the example strategy under tests/ could not be imported by the compiler)."""
+    import inspect
+    import os
+    env = dict(os.environ)
+    extra = sorted({str(Path(inspect.getfile(c)).resolve().parent)
+                    for c in (strategies or {}).values()})
+    if extra:
+        env['PYTHONPATH'] = os.pathsep.join(extra + [p for p in env.get('PYTHONPATH', '').split(
+            os.pathsep) if p])
+    return env
+
+
 def compile_model(folder, T, python=None, **kw):
     """Export the model with the trace runs registered (``trace_specs``), trace it on the
     designed sample (SAMPLE), compile with the declared ranges (``spec``) and check that no
@@ -330,7 +346,8 @@ def compile_model(folder, T, python=None, **kw):
         done = subprocess.run([python or sys.executable, '-c', _ENTRY.format(root=root), export.PKG,
                                '--sample', 'sample.py', '--spec', 'spec.py',
                                '--log-level', 'INFO'],
-                              cwd=folder, stdout=stream, stderr=subprocess.STDOUT)
+                              cwd=folder, stdout=stream, stderr=subprocess.STDOUT,
+                              env=strategy_env(kw.get('strategies')))
     t2 = time.perf_counter()
     rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024.0
     trace_s = _trace_seconds(folder, start)
@@ -362,7 +379,8 @@ def dry_run(folder, T, **kw):
     export.export(folder, T, specs=specs, **kw)
     (folder / 'sample.py').write_text(SAMPLE.format(root=str(HERE.parent), stress_id=build.STRESS_ID))
     t = time.perf_counter()
-    done = subprocess.run([sys.executable, 'sample.py'], cwd=folder)
+    done = subprocess.run([sys.executable, 'sample.py'], cwd=folder,
+                          env=strategy_env(kw.get('strategies')))
     return done.returncode, time.perf_counter() - t
 
 

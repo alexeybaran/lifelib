@@ -1013,30 +1013,14 @@ Not re-measured (unchanged code): decisions and liability compression (first rep
 
 ## Open questions for the owner
 
-1. **Relaxed decisions** (fourth round (c); fifth review F3): under 'count' (the default) the
-   90% variant's gain-all derivative purchases are chosen by the relaxation weights (cash
-   shortfall 1000 against key-rate breach 1 per unit), not by the objective. 'clip' now acts
-   only on decisions relaxed on the cash requirement, and caps the post-trade book's stressed
-   term at no gain. Run 25, month 23, floor 90%, path 0 (`results/fifth_review/tables.md`):
+None open. The strategy questions are closed as settings (owner, 2026-12-03: "Don't spend time
+on fine tuning investment strategies. The objective is to have a prototype which is flexible
+enough to implement different strategies."):
+* relaxed decisions, `relaxed_purchase_gains` 'count' (default) or 'clip';
+* the reinvestment source: 'hybrid', now the default; 'saa'; 'decision', not recommended;
+* the reinvestment target: 'next_decision' (default), 'at_next_decision', 'current';
+* forced sales at decisions: policy B as built.
 
-   | | 'count' (default) | 'clip' |
-   |---|---|---|
-   | cash shortfall (`mincash`) | 44,912 | 57,790 |
-   | key-rate breaches | 6,200,014 | none |
-   | other rows relaxed | currency limit 327,007, issuer 80,822 | currency limit 313,266, issuer 94,563 |
-   | derivative notional traded | 2,352,918 | 1,386,292 |
-   | purchases' stressed change (two stresses) | +12,198 / +16,206 | +19,906 / -20,117 |
-   | bid-offer paid | 1,016.4 | 587.6 |
-2. **Reinvestment source** -- answered (owner, 2026-12-03): **'hybrid' is the default**; 'saa'
-   and 'decision' stay as settings, 'decision' documented as unstable and not recommended
-   (W1 run 11: 4.33% -> 7.85% from a 2.2k-unit difference at the first decision). Built at the
-   eighth-check follow-up; the runs measured with 'saa' keep it explicitly.
-3. **Reinvestment target** -- answered (owner, 2026-12-03): **'next_decision' stays the
-   default**; 'current' and 'at_next_decision' stay as settings.
-4. **Forced sales at decisions** (fifth review F6): under policy B a decision does not reserve
-   for the next one, so the next decision's forced need persists with any reinvestment
-   target. Keep policy B as it is, or have a decision reserve for the next decision's
-   requirement?
-5. Answered by recommendation and built as settings: LP pro-rata sales and a tenor-spread
-   limit (off), the SAA over offered buckets (on); liability closes declared at build; pruning
-   the product model deferred to the platform milestone.
+Earlier answers by recommendation stand: LP pro-rata sales and the tenor-spread limit (off), the
+SAA over offered buckets (on), liability closes declared at build, pruning the product model at
+the platform milestone. A new strategy is written against INTERFACES.md §4a.
