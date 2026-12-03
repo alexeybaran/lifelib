@@ -92,11 +92,10 @@ without); 3 mutations caught.
 **Why W1 gains one trial, not more.** The remaining trials are the secant chain from the start:
 b0 (the liability value) is 4–9% above the answers; the bracket takes 2 trials and the
 residual (curved: slope 1.2–1.6) 4–5 more to come within xtol = 1e-7 of the liability value;
-F2 removes the trial that was wasted at the end. The next levers are not solver tuning but
-owner decisions: (a) **a warm start** from a previous valuation's answers per path (a
-deterministic input, so order independence holds; ~3 trials a path expected after small input
-changes) and (b) **xtol** 1e-6 instead of 1e-7 of the liability value (0.58 instead of 0.058
-currency units; about one trial a path). Neither is built.
+F2 removes the trial that was wasted at the end. The two further levers were put to the owner
+and **decided (owner, 2026-12-03): the tolerance stays at xtol = 1e-7 of the liability value**
+(1e-6 would have saved about one trial a path), **and no warm start** from a previous
+valuation's answers is to be implemented.
 
 **F3 — candidate modes** (framework side). `TrialConfig.candidates`: 'adhoc' (default: the pool
 struck at each decision of each trial on the path's market) or 'predefined' (each (path,
@@ -127,8 +126,8 @@ copy in `compile.py`.
 frameworks read: `CORE_USES.md`.
 
 **Not done (and why):** the nine-path matrix (mode × strategy) at W1 — after the rebase
-(orchestrator); the predefined mode's run — CORE-1's sharing; warm start and xtol — owner
-decisions above; the cash-heavy known-answer book ordered by path — after CORE-1's C1.
+(orchestrator); the predefined mode's run — CORE-1's sharing; warm start — not to be built and xtol
+— kept at 1e-7 (owner's decisions above); the cash-heavy known-answer book ordered by path — after CORE-1's C1.
 
 ## Verdicts
 
@@ -341,7 +340,7 @@ LTIC, lapse cost, phase-in by vintage, more than one fungible block.
 | Tracing holds every traced value (known) | trace twins on a small book | core `REPORT.md` |
 | No compiled free-threaded workers (known, PLAN E) | four workers = processes on 3.13; the 3.14t threads route not measured | — |
 
-## Open questions for the owner
+## Owner decisions (formerly open questions)
 
 1. Sharing trial-independent decision work across trials at the path level: assigned to
    CORE-1 (owner, 2026-12-03); FW-1 re-measures when it lands.
@@ -350,3 +349,7 @@ LTIC, lapse cost, phase-in by vintage, more than one fungible block.
 3. ~~Control variable~~ decided (owner, 2026-12-03): 'scale' the default, both kept.
 4. ~~D&D downgrade phase-in~~ decided (owner, 2026-12-03): full downgrade cost; phase-in only
    as the parameter `dd_haircuts(downgrade=)`, default off.
+5. ~~Solver tolerance~~ decided (owner, 2026-12-03): xtol stays at 1e-7 of the liability
+   value at the opening.
+6. ~~Warm start from a previous valuation's answers~~ decided (owner, 2026-12-03): not to be
+   implemented.
