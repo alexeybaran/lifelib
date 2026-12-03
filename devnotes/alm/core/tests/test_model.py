@@ -2284,3 +2284,214 @@ def test_decision_pool_shared_per_path(m):
     assert k1 != k0 and mh.pool_costs(k1)[0] == 2 * cost(P.Run[same[0]])[0]
     other = P.pool_struck(11, k1)[0]
     assert other is not a and other.npkg == a.npkg
+
+
+# ------------------------------------------------------------------ tenth check: the economics are the core's
+# a strategy's FX rate / cost, a funding or reinvestment plan's cost, its post-plan buffer: each
+# is the core's or the plan is refused (MAJOR-1, m-4); each test patches one run's strategy
+# object and releases the path afterwards (the patched results are not left in the cache)
+
+def _patched(m, s, r, name, fn):
+    try:                                     # a fresh path: nothing of it computed before
+        del m.Path[s]
+    except (KeyError, ValueError):
+        pass
+    R = m.Path[s].Run[r]
+    st = R.strategy()
+    orig = getattr(st, name)
+    setattr(st, name, fn(orig))
+    return R, st, name, orig
+
+
+def _restore(m, s, st, name, orig):
+    setattr(st, name, orig)
+    del m.Path[s]
+
+
+def _run_all(R):
+    for t in range(R.v0(), R.last() + 1):
+        R.cash(t)
+
+
+@pytest.mark.parametrize('how', ['rate x10', 'no cost'])
+def test_fx_conversion_at_the_market_rate_and_cost(m, how):
+    """MAJOR-1(a): an FX conversion is at fx[from] / fx[to] and the model's fx_cost (the
+    reviewer: 10,000 at 10x the market rate, zero cost, created 181,641 of value)."""
+    from dataclasses import replace
+    from almcore import portfoliolib as pf
+    s = 1
+
+    def wrap(orig):
+        def decide(inp, trial=0, k=0):
+            pl = orig(inp, trial, k)
+            f = np.asarray(inp.fx, float)
+            rate = f[0] / f[1] * (10.0 if how == 'rate x10' else 1.0)
+            return replace(pl, fx_from=np.array([0]), fx_to=np.array([1]),
+                           fx_amount=np.array([1.0e4]), fx_rate=np.array([rate]),
+                           fx_cost_rate=0.0 if how == 'no cost' else pl.fx_cost_rate)
+        return decide
+    R, st, name, orig = _patched(m, s, 0, 'decide', wrap)
+    try:
+        with pytest.raises(pf.PlanError, match=r"month 11.*(not the market's|not the model's)"):
+            R.trades(11)
+    finally:
+        _restore(m, s, st, name, orig)
+
+
+def test_funding_plan_cost_is_the_cores(m):
+    """MAJOR-1(b): a ``fund`` override with a negative cost (the reviewer: +61,946 of value,
+    path 9001, run 15) is refused."""
+    from dataclasses import replace
+    from almcore import portfoliolib as pf
+    s = 9001
+
+    def wrap(orig):
+        def fund(*a, **k):
+            fp = orig(*a, **k)
+            return replace(fp, cost=-5.0 * np.asarray(fp.cost, float)) if len(fp.sell_units) else fp
+        return fund
+    R, st, name, orig = _patched(m, s, 15, 'fund', wrap)
+    try:
+        with pytest.raises(pf.PlanError, match=r'funding plan at month .*not the core'):
+            _run_all(R)
+    finally:
+        _restore(m, s, st, name, orig)
+
+
+@pytest.mark.parametrize('how', ['cost', 'row -1'])
+def test_reinvestment_plan_cost_and_rows_are_checked(m, how):
+    """MAJOR-1(c), m-5: a ``reinvest`` override with a negative cost (the reviewer: +172,867,
+    path 9001, run 31) or a row outside the pool (it failed with 'zero-size array') is
+    refused, naming the month."""
+    from dataclasses import replace
+    from almcore import portfoliolib as pf
+    s = 9001
+
+    def wrap(orig):
+        def reinvest(*a, **k):
+            pl = orig(*a, **k)
+            if not len(pl.buy_rows):
+                return pl
+            if how == 'cost':
+                return replace(pl, cost=-5.0 * np.asarray(pl.cost, float))
+            return replace(pl, buy_rows=np.where(np.arange(len(pl.buy_rows)) == 0, -1, pl.buy_rows))
+        return reinvest
+    R, st, name, orig = _patched(m, s, 31, 'reinvest', wrap)
+    try:
+        with pytest.raises(pf.PlanError, match=r'reinvestment plan at month .*'
+                           + ('not the core' if how == 'cost' else 'not in the pool')):
+            _run_all(R)
+    finally:
+        _restore(m, s, st, name, orig)
+
+
+@pytest.mark.parametrize('how', ['short', 'long', 'nan', 'sell short'])
+def test_plan_from_units_checks_its_inputs(m, how):
+    """m-1: plan_from_units checks lengths and numbers (a short buy vector was accepted, NaN
+    dropped silently, a long one raised IndexError) and the model names the strategy, run and
+    month."""
+    from almcore import portfoliolib as pf
+    s = 1
+
+    def wrap(orig):
+        def decide(inp, trial=0, k=0):
+            n, nh = inp.cand.n, inp.held.n
+            buy, sell = np.zeros(n), np.zeros(nh)
+            if how == 'short':
+                buy = np.zeros(n - 1)
+            elif how == 'long':
+                buy = np.zeros(n + 1)
+            elif how == 'nan':
+                buy[0] = np.nan
+            else:
+                sell = np.zeros(nh - 1)
+            return pf.plan_from_units(inp, buy, sell)
+        return decide
+    R, st, name, orig = _patched(m, s, 0, 'decide', wrap)
+    try:
+        with pytest.raises(pf.PlanError, match=r"strategy 'rule'.*month 11.*plan_from_units"):
+            R.Decision[11].plan()
+    finally:
+        _restore(m, s, st, name, orig)
+
+
+@pytest.mark.parametrize('sup', [-1e12, float('nan')])
+def test_post_plan_buffer_is_the_cores(m, sup):
+    """m-4: the post-plan buffer the model holds is the core's; a strategy's -1e12 (it
+    suppressed ~612k of the funding top-up) or NaN is kept only as ``buffer_after_supplied``."""
+    from almcore.portfoliolib import decision as dec
+    s = 1
+
+    def wrap(orig):
+        def decide(inp, trial=0, k=0):
+            pl = orig(inp, trial, k)
+            pl.diagnostics['buffer_after'] = sup
+            return pl
+        return decide
+    R, st, name, orig = _patched(m, s, 0, 'decide', wrap)
+    try:
+        pl = R.Decision[11].plan()
+        inp = R.Decision[11].inputs()
+        assert pl.diagnostics['buffer_after'] == dec.post_buffer(inp, *dec.post_units(inp, pl))
+        b = pl.diagnostics['buffer_after_supplied']
+        assert b == sup or (b != b and sup != sup)
+    finally:
+        _restore(m, s, st, name, orig)
+
+
+def test_whole_holding_sold_leaves_none():
+    """m-2: a sale of the whole holding within the checks' tolerance leaves no units (it left
+    -3.9e-4 units to the end of the run, replay's short_min); the model accepts and applies
+    with one tolerance, ``plancheck.TOL``."""
+    from types import SimpleNamespace
+    from almcore import portfoliolib as pf
+    b = SimpleNamespace(npkg=3, pk_last_pay=np.array([10**6] * 3))
+    prev = {5: np.array([4.3e5, 100.0, -50.0])}
+    dq = {5: np.array([-4.3e5 * (1 + 0.9e-9), -40.0, 50.0 * (1 + 0.5e-9)])}
+    out = pf.apply(prev, dq, {5: b}, 0)
+    assert out[5][0] == 0.0 and out[5][2] == 0.0 and out[5][1] == 60.0
+    assert pf.plancheck.TOL == 1e-9
+
+
+def test_applied_checks_increase_and_new_cohort(m):
+    """m-3: where the model applies a plan, a ``sell_dq`` that increases a holding and a new
+    cohort with negative or non-finite units are refused."""
+    from dataclasses import replace
+    from almcore import portfoliolib as pf
+    R = m.Path[0].Run[15]
+    q = R.qty(10)
+    d = next(iter(q))
+    i = int(np.nonzero(q[d])[0][0])
+    pl = replace(pf.empty_plan(11, 2), sell_cohort=np.array([d]), sell_row=np.array([i]),
+                 sell_units=np.array([1.0]), sell_dq=np.array([np.sign(q[d][i]) * 1.0]))
+    with pytest.raises(pf.PlanError, match='increases a holding'):
+        pf.check_applied(pl, q, {}, {}, 2, 'test')
+    for bad in (np.array([1.0, -2.0]), np.array([np.nan, 1.0])):
+        with pytest.raises(pf.PlanError, match='new cohort'):
+            pf.check_applied(pf.empty_plan(11, 2), q, {}, {12: bad}, 2, 'test')
+
+
+def test_overlay_capped_is_reported(m):
+    """m-3: with the final overlay cut to one round, a decision whose round still traded
+    reports ``overlay_capped`` (run 24, month 11: two rounds by default, the second quiet)."""
+    from almcore.portfoliolib import StrategySpec, strategy as pfs
+    R = m.Path[0].Run[24]
+    keep = tuple((k, v) for k, v in R.strategy().params.items()
+                 if k in pfs.MANDATE_KEYS or k in ('sale_mode', 'rebalance', 'operating_cash'))
+    st = pfs.make(StrategySpec('rule', keep + (('overlay_rounds', 1),)), m.Strategy.defaults)
+    k = st.decide(R.Decision[11].inputs()).diagnostics['kr_rebalance']
+    assert k['overlay_rounds'] == 1 and k['overlay_capped'] is True
+    k6 = R.decision(11)['plan'].diagnostics['kr_rebalance']
+    assert k6['overlay_rounds'] == 2 and k6['overlay_capped'] is False
+
+
+def test_strategy_in_main_is_refused():
+    """Tenth check (section 4a): a strategy class defined in ``__main__`` is pickled by a
+    reference no other process can import; export and the compiler's environment refuse it
+    with a clear error."""
+    from model import compile as cmp
+    Main = type('Main', (), {'kind': 'mine', '__module__': '__main__'})
+    with pytest.raises(ValueError, match=r"strategy 'mine' \(Main\) is defined in __main__"):
+        cmp.strategy_env({'mine': Main})
+    with pytest.raises(ValueError, match='__main__'):
+        cmp.check_importable({'mine': Main})

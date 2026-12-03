@@ -17,6 +17,8 @@ def export(folder, T, package=PKG, **kw):
     folder.mkdir(parents=True, exist_ok=True)
     for table in build.PRODUCT.glob('*.csv'):      # the export reads its inputs beside it
         shutil.copyfile(table, folder / table.name)
+    from .compile import check_importable
+    check_importable(kw.get('strategies'))
     m = build.build_model(horizon=T, **kw)
     t0 = time.perf_counter()
     try:

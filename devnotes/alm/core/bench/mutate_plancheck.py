@@ -1,5 +1,5 @@
-"""Mutation test of the model's checks on a plan (ninth check M2): each check of
-``almcore/portfoliolib/plancheck.py`` disabled in turn (the file patched, the plan-check tests
+"""Mutation test of the model's checks on a plan (ninth check M2, tenth check): each check of
+``almcore/portfoliolib/plancheck.py`` (and ``OTHER``) disabled in turn (the file patched, the plan-check tests
 run, the file restored); every mutation must make a test fail.
 usage: python bench/mutate_plancheck.py > results/ninth_check/mutate_plancheck.txt"""
 import subprocess
@@ -27,21 +27,43 @@ MUTS = {
     'applied: oversell': ("        for name, m in (('sells more than held', flip), ", "        for name, m in (('sells more than held', flip & False), "),
     'applied: encumbered': ("('sells encumbered units', short),", "('sells encumbered units', short & False),"),
     'applied: cohort not held': ("        if a not in held:", "        if False:"),
+    'applied: increases a holding': ("('increases a holding', grow)", "('increases a holding', grow & False)"),
+    'applied: new cohort units': ("        if not np.all(np.isfinite(u)) or (u < 0).any():", "        if False:"),
+    # tenth check
+    'fx rate': ("    bad = np.abs(got - want) > FX_RTOL * np.abs(want)", "    bad = np.abs(got - want) > np.inf"),
+    'fx cost rate': ("    if abs(float(plan.fx_cost_rate) - float(fx_cost)) > FX_RTOL * max(abs(float(fx_cost)), 1e-300):",
+                     "    if False:"),
+    'fund / reinvest cost': ("    bad = np.abs(got - want) > tol", "    bad = np.abs(got - want) > np.inf"),
+    'reinvest rows': ("        raise PlanError(f'{where}: row {int(rows[i])} ({plan.buy_units[i]} units) is not in the '\n                        f'pool of {n} rows')",
+                      "        pass"),
+    'buffer_after the core\'s': ("    if sup is None or not (float(sup) == buf):", "    if False:"),
+}
+OTHER = {     # (file, old, new): the checks outside plancheck.py
+    'plan_from_units: lengths': ('almcore/portfoliolib/decision.py',
+                                 "    if bu.shape != (c.n,):", "    if False:"),
+    'plan_from_units: finite': ('almcore/portfoliolib/decision.py',
+                                "        if not np.all(np.isfinite(x)):", "        if False:"),
+    'residual snapped': ('almcore/portfoliolib/__init__.py',
+                         "                if snap.any():", "                if False:"),
 }
 
 
+TESTS = ('plan_check or plan_cost or market_rate or funding_plan_cost or reinvestment_plan '
+         'or plan_from_units_checks or post_plan_buffer or whole_holding or increase_and_new')
+
+
 def main():
-    orig = F.read_text()
-    try:
-        for name, (a, b) in MUTS.items():
+    for name, (f, a, b) in [(k, (F, a, b)) for k, (a, b) in MUTS.items()] + \
+            [(k, (ROOT / f, a, b)) for k, (f, a, b) in OTHER.items()]:
+        orig = f.read_text()
+        try:
             assert orig.count(a) == 1, name
-            F.write_text(orig.replace(a, b))
+            f.write_text(orig.replace(a, b))
             r = subprocess.run([sys.executable, '-m', 'pytest', '-q', '-x', 'tests/test_model.py',
-                                '-k', 'plan_check or plan_cost'], cwd=ROOT, capture_output=True,
-                               text=True)
-            print(f'{name:28s} {"caught" if r.returncode else "SURVIVED"}', flush=True)
-    finally:
-        F.write_text(orig)
+                                '-k', TESTS], cwd=ROOT, capture_output=True, text=True)
+            print(f'{name:32s} {"caught" if r.returncode else "SURVIVED"}', flush=True)
+        finally:
+            f.write_text(orig)
 
 
 if __name__ == '__main__':

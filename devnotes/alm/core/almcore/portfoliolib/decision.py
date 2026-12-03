@@ -742,12 +742,27 @@ def plan_from_units(inp: DecisionInputs, buy=None, sell=None, *, status='custom'
     c, h = inp.cand, inp.held
     C = len(inp.fx)
     fx = np.asarray(inp.fx, float)
+    from .plancheck import PlanError, TOL
+    nh = 0 if h is None else h.n
     bu = np.zeros(c.n) if buy is None else np.asarray(buy, float)
-    su = np.zeros(0 if h is None else h.n) if sell is None else np.asarray(sell, float)
-    if (bu < 0).any() or (su < 0).any():
-        raise ValueError('plan_from_units: units bought and sold are >= 0')
-    if h is not None and len(su) and (su > np.asarray(h.free, float) * (1 + 1e-12) + 1e-12).any():
-        raise ValueError('plan_from_units: a sale exceeds the free units')
+    su = np.zeros(nh) if sell is None else np.asarray(sell, float)
+    # tenth check m-1: lengths and numbers checked here, not left to numpy (a short vector
+    # was accepted, NaN dropped); the model names the strategy, run and month (Decision.plan)
+    if bu.shape != (c.n,):
+        raise PlanError(f'plan_from_units: buy has shape {bu.shape}, the candidates {c.n} rows')
+    if su.shape != (nh,):
+        raise PlanError(f'plan_from_units: sell has shape {su.shape}, the held units {nh} rows')
+    for name, x in (('buy', bu), ('sell', su)):
+        if not np.all(np.isfinite(x)):
+            i = int(np.nonzero(~np.isfinite(x))[0][0])
+            raise PlanError(f'plan_from_units: {name}[{i}] = {x[i]!r} is not finite')
+        if (x < 0).any():
+            i = int(np.nonzero(x < 0)[0][0])
+            raise PlanError(f'plan_from_units: {name}[{i}] = {x[i]} < 0 (units bought and sold '
+                            'are >= 0)')
+    if nh and (su - np.asarray(h.free, float) > TOL * np.maximum(1.0, np.abs(h.free))).any():
+        i = int(np.nonzero(su - np.asarray(h.free, float) > TOL * np.maximum(1.0, np.abs(h.free)))[0][0])
+        raise PlanError(f'plan_from_units: sell[{i}] = {su[i]} exceeds the free units {h.free[i]}')
     bi = np.nonzero(bu > 0)[0]
     si = np.nonzero(su > 0)[0]
     cost = np.zeros(C)

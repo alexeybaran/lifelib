@@ -380,6 +380,9 @@ m = build.build_model(..., strategies={'mine': MyStrategy},
 **The call.** `decide(inp, trial, k)` runs at each decision month of a run:
 * `trial`: the run's id (`Run.trial_id()`: `r`, or a funding trial's key);
 * `k`: the decision's index within the run (0 for the first).
+* The decision months are the closes `t` with `v0 <= t < horizon - 1` and `(t + 1 - v0)` a
+  positive multiple of `RunSpec.decision_every` (12 by default: months 11, 23, ... from `v0 =
+  0`); `RunSpec.is_decision(t)`. The last month of the horizon is never a decision.
 
 **The object's lifecycle.**
 * `Run.strategy()` makes one strategy object per (path, run) when the run first needs it:
@@ -404,7 +407,16 @@ m = build.build_model(..., strategies={'mine': MyStrategy},
     `cost_deriv` (a derivative part: struck off-mid, posted through the margin). The core
     charges it itself (below).
   * `haircut`: the share of sale proceeds not received.
-  * `deriv` (a derivative or a package with one), `eligible` (mandate eligibility), `live`.
+  * Cash a sale of one unit raises, in its settlement currency: `vcash x (1 - haircut) -
+    cost_cash / fx[ccy]` (and its derivative part unwound at value, settled through its
+    margin). A purchase of one unit takes `vcash + cost_cash / fx[ccy]` (its derivative part
+    struck off-mid: no cash, its bid-offer `cost_deriv` posted as margin).
+  * `deriv` (a derivative or a package with one).
+  * `eligible`: the mandate's eligibility (`params['eligible']`) of a candidate. On held units
+    it is True throughout: what is held is held; a strategy that wants to sell what it may no
+    longer buy reads the attributes (`rating`, `sector`, ...).
+  * `live`: the unit still pays after the decision date (`last payment > as_of's date`); a
+    unit that does not is worth its last receipt only.
   * `kind`: `decision.KIND_CASH` 0, `KIND_SWAP` 1, `KIND_XCCY` 2, `KIND_FXFWD` 3.
   * `kr` [n, C x J]: the value change, reporting, for +1 bp on each key rate. Column
     `c x J + j`: currency `c` of `currencies`, key `j` of `keys` ('2y', '5y', '10y', '20y',
@@ -413,8 +425,9 @@ m = build.build_model(..., strategies={'mine': MyStrategy},
     [n, S]: the derivative value change under each named stress (`stresses`).
   * `tenor`: months from the decision to the last payment. `last`: that month.
   * `rating`: an index into `settings.codes.ratings`, ('GOV', 'AAA', 'AA', 'A', 'BBB', 'BB', 'B',
-    'NR'), higher is worse. Also `issuer_name` (`issuer` coded), `sector`, `notional`,
-    `carry`.
+    'NR'), higher is worse. `sector`: an index into `settings.codes.sectors`, ('GOV', 'CORP',
+    'FIN', 'SPV', 'DERIV'): 'GOV' is a code of both (a government bond has rating 0 and sector
+    0). Also `issuer_name` (`issuer` coded per decision), `notional`, `carry`.
   * `cohort` / `row` identify a held unit; `row` a candidate.
 * `cash` [C] (local) after the month's margin call, and `fx` [C] (the value of one unit,
   reporting).
@@ -425,7 +438,14 @@ m = build.build_model(..., strategies={'mine': MyStrategy},
 * `liab_lad`; `settings` (codes; the mandate's units); `as_of`, `reporting`.
 * Helpers:
   * `liquidity(inp, cash)`: the model's liquidity measure;
-  * `post_buffer(inp, q_held, q_cand)`: the margin buffer of any book;
+  * `post_buffer(inp, q_held, q_cand)`: the margin buffer of a book given as unit LEVELS
+    after the trades -- `q_held` [held.n] the held units left (signed), `q_cand` [cand.n] the
+    units bought -- not as changes. The buffer depends on what is bought, so a strategy that
+    spends 'liquidity above floor + buffer' must allow for the buffer its purchases add:
+    iterate, or keep a margin. The examples spend `liquidity - (floor + buffer of the held
+    book) x (1 + 1e-3)`: one pass, a 0.1% margin for the buffer of the bonds bought (no
+    derivatives: a bond's buffer is its stressed window receipts, small); `BarbellSwap`'s swaps
+    add margin the model's funding rule tops up after the plan (``floor_gap`` if it cannot);
   * `liquidity_after(inp, plan)`: the floor contract checked on a plan.
 * Limits: `self.params['limits']`, a tuple of `mandate.Limit(name, attr, max_share=...,
   per_key=((key, min, max), ...), exempt=(...))`. Keys and exemptions are by name (ratings,
@@ -441,8 +461,10 @@ A strategy may build a TradePlan itself. The model reads only:
 * `buy_rows` / `buy_units` (a new cohort of the candidates bought);
 * `sell_cohort` / `sell_row` / `sell_dq`;
 * `fx_from` / `fx_to` / `fx_amount` / `fx_rate` / `fx_cost_rate`;
-* optionally `diagnostics['buffer_after']`, the post-plan buffer the model holds (the
-  pre-trade one without it).
+* not `cost`, `fx_rate` / `fx_cost_rate` as given (checked below), nor
+  `diagnostics['buffer_after']`: the post-plan buffer the model holds is the core's
+  (`post_buffer` of the plan's post-trade units; a different number supplied is kept in
+  `diagnostics['buffer_after_supplied']`; tenth check m-4).
 
 `method` and `status` are reported strings. 'reinvest' and 'fund' are the core's monthly
 plans.
@@ -457,10 +479,19 @@ a decision's (the rule's, the optimiser's, a user strategy's), a funding sale, a
   * a sale of a unit not held, beyond its free (unencumbered) units, or a `sell_dq` that does
     not reduce the holding (amounts beyond 1e-9 of the units, at least 1e-9: a whole holding
     sold with a solver's rounding passes);
-  * an FX conversion between unknown currencies or with a negative amount or rate;
-* the bid-offer cost is the core's, from the unit tables: a purchase pays `cost_cash`, a sale
-  `cost`. A strategy's own `cost` is ignored (kept in `diagnostics['cost_supplied']` where it
-  differs);
+  * an FX conversion between unknown currencies, with a negative amount, at a rate that is
+    not the market's `fx[from] / fx[to]` (1e-12 relative) or a cost rate that is not the
+    model's `fx_cost` (tenth check MAJOR-1(a));
+  * a funding or reinvestment plan (the base class's or an override's `fund` / `reinvest`)
+    whose cost is not the core's (1e-9 relative: units x cash-part value x the core's
+    half-spread), or a reinvestment row outside its pool (tenth check MAJOR-1(b, c), m-5);
+  * `plan_from_units` given vectors of the wrong length, non-finite or negative units, or a
+    sale beyond the free units (tenth check m-1; the model names the strategy, run and month);
+* a decision's bid-offer cost is the core's, from the unit tables: a purchase pays
+  `cost_cash`, a sale `cost`. A strategy's own `cost` is ignored (kept in
+  `diagnostics['cost_supplied']` where it differs). One tolerance for units,
+  `plancheck.TOL` = 1e-9 x max(1, units): `plan_from_units` and the checks agree, and a sale of
+  a whole holding within it leaves no units (tenth check m-2);
 * reported, not raised, because a strategy may be bad but may not corrupt the state:
   * liquidity below floor + buffer after the plan: the funding rule tops it up, the rest is
     `floor_gap`;
@@ -474,8 +505,20 @@ a decision's (the rule's, the optimiser's, a user strategy's), a funding sale, a
 * it tops up liquidity after the plan;
 * between decisions it runs the funding rule and, with `between='reinvest'`, the monthly
   reinvestment (the base class's `fund` and `reinvest`; override them to change those -- their
-  plans are checked as well);
-* it merges cohorts, and checks identities and replay (NaN fails them).
+  plans are checked as well: shapes, rows, units where applied, FX, and the cost):
+  * `fund(self, q, enc, books, vals, need, haircuts, as_of, C, rep, relief=None, fx=None,
+    ctx=None, relief_free=0.0) -> TradePlan` (sales only: `{cohort: units}` held `q` and
+    encumbered `enc`, attached `books` and unit values `vals` by cohort, `need` reporting);
+  * `reinvest(self, as_of, amount, saa, keys, price, cash_price, ccy, eligible, C, rep,
+    last_pay=None, *, labels=None, held_inv=None, base=None, fx=None, cash=None, costs=None,
+    posting=None, codes=None) -> TradePlan` (purchases of rows of the month's pool; `costs`
+    the core's half-spread per row);
+* it merges cohorts, and checks identities and replay. The tests and replay fail on a
+  non-finite number; the model's `id_*` Cells return numbers and NaN where a month is not
+  valued (`valuation='selective'`), so they are read by `test_identities`, not alone. A
+  non-finite number cannot enter through a plan: the checks refuse it.
+* The optimiser's tie-break reports a rejected pass per decision:
+  `Run.decision(t)['plan'].diagnostics['lex']['rejected']` (LP decisions).
 
 **What it leaves to the strategy:** which units to trade; the mandate's limits; key-rate
 matching; turnover; FX conversions.
@@ -483,7 +526,9 @@ matching; turnover; FX conversions.
 **Registration.**
 * Pass `build_model(strategies={kind: class})`, or `export(..., strategies=)` and
   `compile_model(..., strategies=)`.
-* The class is pickled by reference, so its module must import where the model is loaded.
+* The class is pickled by reference, so its module must import where the model is loaded:
+  a class defined in `__main__` (a script) cannot be exported or compiled -- `export` and
+  `compile.strategy_env` raise naming it; put it in a module.
 * The compiler's subprocess gets the directory its dotted module name imports from on its
   path (`compile.strategy_env`; a module in a package as well).
 

@@ -308,10 +308,22 @@ def spec(T, n_shocks, calibrate=False):
 def _import_root(cls):
     """The directory from which ``cls``'s module imports by its dotted name (ninth check m4: a
     strategy in a package, ``mypkg.strat``, needs the directory above ``mypkg``)."""
+    check_importable({getattr(cls, 'kind', cls.__name__): cls})
     mod = sys.modules[cls.__module__]
     f = Path(mod.__file__).resolve()
     depth = cls.__module__.count('.') + (1 if f.name == '__init__.py' else 0)
     return str(f.parents[depth])
+
+
+def check_importable(strategies):
+    """A registered strategy class is pickled by reference into the exported package: one
+    defined in ``__main__`` (a script) cannot be imported where the model is loaded or
+    compiled (tenth check: it failed late, in the compiler's subprocess)."""
+    for kind, cls in (strategies or {}).items():
+        if getattr(cls, '__module__', None) == '__main__':
+            raise ValueError(f'strategy {kind!r} ({cls.__name__}) is defined in __main__: a '
+                             'registered strategy must be importable by its module name -- '
+                             'move it to a module')
 
 
 def strategy_env(strategies):

@@ -27,7 +27,9 @@ class PlanError(ValueError):
     """A plan the model refuses (it would corrupt the run's state)."""
 
 
-TOL = 1e-9
+TOL = 1e-9            # units: a sale beyond the holding / free units by more than TOL x max(1, units)
+FX_RTOL = 1e-12       # FX rate and cost rate against the market's / the model's
+COST_RTOL = 1e-9      # a funding or reinvestment plan's cost against the core's
 
 
 def _arr(plan, name):
@@ -134,10 +136,68 @@ def check_decision_plan(inp, plan, where):
     return cost
 
 
-def check_applied(plan, held, enc, new, C, where):
+def check_fx(plan, fx, fx_cost, where):
+    """Tenth check MAJOR-1(a): an FX conversion is at the market's rate ``fx[from] / fx[to]``
+    (``fx`` reporting value of a unit of each currency) and the model's cost rate ``fx_cost``
+    -- a strategy does not set the price of a conversion.  Within ``FX_RTOL`` relative (the
+    core's own plans compute the same ratio)."""
+    ff = np.asarray(plan.fx_from, np.int64)
+    if not len(ff):
+        return
+    ft = np.asarray(plan.fx_to, np.int64)
+    fx = np.asarray(fx, float)
+    want = fx[ff] / fx[ft]
+    got = np.asarray(plan.fx_rate, float)
+    bad = np.abs(got - want) > FX_RTOL * np.abs(want)
+    if bad.any():
+        i = int(np.nonzero(bad)[0][0])
+        raise PlanError(f'{where}: FX conversion {i} ({int(ff[i])} -> {int(ft[i])}, '
+                        f'{plan.fx_amount[i]}) at rate {got[i]!r}, not the market\'s {want[i]!r}')
+    if abs(float(plan.fx_cost_rate) - float(fx_cost)) > FX_RTOL * max(abs(float(fx_cost)), 1e-300):
+        raise PlanError(f'{where}: FX cost rate {plan.fx_cost_rate!r}, not the model\'s '
+                        f'{float(fx_cost)!r}')
+
+
+def check_cost(plan, want, C, where):
+    """Tenth check MAJOR-1(b, c): the cost of a funding or reinvestment plan (local, by
+    currency) is the core's ``want`` -- within ``COST_RTOL`` of it (the core's own plans sum the
+    same terms in another order)."""
+    got = np.asarray(plan.cost, float)
+    want = np.asarray(want, float)
+    if got.shape != (C,):
+        raise PlanError(f'{where}: cost {got!r} is not {C} numbers')
+    tol = COST_RTOL * max(float(np.abs(want).max(initial=0.0)), 1e-9)
+    bad = np.abs(got - want) > tol
+    if bad.any():
+        i = int(np.nonzero(bad)[0][0])
+        raise PlanError(f'{where}: cost {got[i]!r} in currency {i}, not the core\'s '
+                        f'{want[i]!r} (the bid-offer of the units traded)')
+
+
+def check_buy_rows(plan, n, where):
+    """Tenth check m-5: the purchases of a plan bought from a pool of ``n`` rows (a monthly
+    reinvestment): integer rows of the pool, each once, units finite and >= 0."""
+    rows = np.asarray(plan.buy_rows)
+    if not len(rows):
+        return
+    if rows.dtype.kind not in 'iu':
+        raise PlanError(f'{where}: buy_rows are not integers ({rows.dtype})')
+    bad = (rows < 0) | (rows >= n)
+    if bad.any():
+        i = int(np.nonzero(bad)[0][0])
+        raise PlanError(f'{where}: row {int(rows[i])} ({plan.buy_units[i]} units) is not in the '
+                        f'pool of {n} rows')
+    if len(np.unique(rows)) != len(rows):
+        raise PlanError(f'{where}: a row bought twice ({rows.tolist()})')
+
+
+def check_applied(plan, held, enc, new, C, where, fx=None, fx_cost=None):
     """A plan where the model applies it (any month): against the model's own holdings
-    {cohort: units} less encumbrance {cohort: units}, and the new cohorts {id: units}."""
+    {cohort: units} less encumbrance {cohort: units}, and the new cohorts {id: units}; its FX
+    conversions at the market's rate and the model's cost (``fx``, ``fx_cost``: tenth check)."""
     check_shapes(plan, C, where)
+    if fx is not None:
+        check_fx(plan, fx, 0.0 if fx_cost is None else fx_cost, where)
     dq = {}
     sc = np.asarray(plan.sell_cohort, np.int64)
     sr = np.asarray(plan.sell_row, np.int64)
@@ -184,6 +244,16 @@ def take_plan(inp, plan, where):
         raise PlanError(f'{where}: decide returned {type(plan).__name__}, not a TradePlan')
     cost = check_decision_plan(inp, plan, where)
     supplied = np.asarray(plan.cost, float)
-    if np.allclose(supplied, cost, rtol=1e-9, atol=1e-12):
-        return plan
-    return replace(plan, cost=cost, diagnostics=dict(plan.diagnostics, cost_supplied=supplied))
+    if not np.allclose(supplied, cost, rtol=1e-9, atol=1e-12):
+        plan = replace(plan, cost=cost, diagnostics=dict(plan.diagnostics, cost_supplied=supplied))
+    # tenth check m-4: the post-plan buffer the model holds is the core's (post_buffer of the
+    # plan's post-trade units), not a strategy's number (-1e12 suppressed the funding top-up)
+    from .decision import post_buffer, post_units
+    buf = float(post_buffer(inp, *post_units(inp, plan)))
+    sup = plan.diagnostics.get('buffer_after')
+    if sup is None or not (float(sup) == buf):
+        d = dict(plan.diagnostics, buffer_after=buf)
+        if sup is not None:
+            d['buffer_after_supplied'] = sup
+        plan = replace(plan, diagnostics=d)
+    return plan

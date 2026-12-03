@@ -241,6 +241,50 @@ def plan_trades(pl, t, new, cohort, val, haircut, held, C, fx=None, csa_ccy=None
     return dq, tc, hl
 
 
+def core_sale_cost(strategy, books, vals, fx, as_of, ctx, pl, C, rep):
+    """[C] the core's cost of a plan's sales (tenth check MAJOR-1(b)): units x cash-part value
+    x the core's half-spread (``Strategy.half_spreads``, the base class's: a strategy that
+    overrides it does not set the price of its own sales), in the reporting currency -- as
+    ``funding_sale`` charges it."""
+    from almcore.portfoliolib.strategy import Strategy
+    out = np.zeros(C)
+    ds = sorted({int(d) for d in pl.sell_cohort})
+    if not ds:
+        return out
+    hs = Strategy.half_spreads(strategy, books, ds, vals, fx, as_of, ctx=ctx)
+    tot = 0.0
+    for d, r, u in zip(pl.sell_cohort, pl.sell_row, pl.sell_units):
+        d, r = int(d), int(r)
+        tot += float(u) * float(vals[d].pvc[r]) * float(hs[d][r])
+    out[rep] = tot
+    return out
+
+
+def check_fund(fp, where, strategy, held, books, vals, fx, as_of, ctx, C, rep):
+    """A funding plan (the strategy's ``fund``: the core's or an override) checked: shapes,
+    cohorts held, and the cost of its sales the core's (tenth check MAJOR-1(b)); the sales
+    themselves are checked where the plan is applied (``Run.trades``).  Returns the plan."""
+    from almcore.portfoliolib import plancheck as pc
+    pc.check_shapes(fp, C, where)
+    for d in sorted({int(x) for x in fp.sell_cohort}):
+        if d not in held:
+            raise pc.PlanError(f'{where}: sale from cohort {d}, which the run does not hold')
+    pc.check_cost(fp, core_sale_cost(strategy, books, vals, fx, as_of, ctx, fp, C, rep), C, where)
+    return fp
+
+
+def core_buy_cost(pl, price, half_spread, C, rep):
+    """[C] the core's cost of a monthly reinvestment's purchases (tenth check MAJOR-1(c)):
+    units x price x the core's half-spread of the pool row, reporting -- as
+    ``saa.reinvest_plan`` charges it."""
+    out = np.zeros(C)
+    rows = np.asarray(pl.buy_rows, np.int64)
+    if len(rows):
+        out[rep] = float(np.asarray(pl.buy_units, float)
+                         @ (np.asarray(price, float)[rows] * np.asarray(half_spread, float)[rows]))
+    return out
+
+
 def plan_fx(pl, C, fxv):
     """FX conversions of a plan: change of cash by currency and their cost (reporting)."""
     conv = np.zeros(C)

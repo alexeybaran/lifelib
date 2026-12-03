@@ -472,6 +472,8 @@ def plan(t):
             fp = strategy().fund(q, enc(t - 1), books(t - 1), vals(t), need, sale_haircuts(t),
                                  t, C, REP, relief=relief, fx=P.fxv(t), ctx=ctx(t),
                                  relief_free=free)
+            mh.check_fund(fp, fund_where(t), strategy(), qty(t - 1), books(t - 1), vals(t),
+                          P.fxv(t), t, ctx(t), C, REP)
             if not len(fp.sell_units):
                 break
             combined = mh.with_funding(combined, fp)
@@ -489,8 +491,16 @@ def plan(t):
         if param('between') == 'reinvest':
             return reinvest(t)['plan']
         return pf.empty_plan(t, C, status='none', method='none')
-    return strategy().fund(qty(t - 1), enc(t - 1), books(t - 1), vals(t), need,
-                           sale_haircuts(t), t, C, REP, fx=P.fxv(t), ctx=ctx(t))
+    fp = strategy().fund(qty(t - 1), enc(t - 1), books(t - 1), vals(t), need,
+                         sale_haircuts(t), t, C, REP, fx=P.fxv(t), ctx=ctx(t))
+    return mh.check_fund(fp, fund_where(t), strategy(), qty(t - 1), books(t - 1), vals(t),
+                         P.fxv(t), t, ctx(t), C, REP)
+
+
+def fund_where(t):
+    """How an error in month t's funding plan names it."""
+    return (f'strategy {strategy().kind!r}, run {trial_id()} ({run_spec().label}), funding '
+            f'plan at month {t}')
 
 
 # ------------------------------------------------------------------------------ SAA, reinvestment
@@ -673,7 +683,9 @@ def reinvest(t):
     # part (struck: worth -its bid-offer) posts that bid-offer as margin (fourth round)
     hd = np.asarray(pool.book.pk_has_deriv, bool)
     posting = np.where(hd, np.maximum(-np.asarray(v.pvd, float), 0.0), 0.0)
-    costs = strategy().half_spreads({0: pool}, (0,))[0]
+    # the core's half-spreads (tenth check MAJOR-1(c): the base class's, also for a strategy
+    # that overrides them -- the price of a purchase is not the strategy's)
+    costs = pf.strategy.Strategy.half_spreads(strategy(), {0: pool}, (0,))[0]
     nd = reinvest_pool_ndec(t)            # 0 unless 'hybrid'
 
     def one(amount, ok_rows, held_inv, cash):
@@ -699,6 +711,12 @@ def reinvest(t):
             pl = p1
     else:
         pl = one(excess, np.ones(pool.npkg, dtype=bool), inv, cash_call(t))
+    # tenth check m-5, MAJOR-1(c): the plan's rows are the pool's, its cost the core's
+    where = (f'strategy {strategy().kind!r}, run {trial_id()} ({run_spec().label}), '
+             f'reinvestment plan at month {t}')
+    pf.plancheck.check_shapes(pl, C, where)
+    pf.plancheck.check_buy_rows(pl, pool.npkg, where)
+    pf.plancheck.check_cost(pl, mh.core_buy_cost(pl, v.pvc, costs, C, REP), C, where)
     if not len(pl.buy_rows):
         return dict(empty, plan=pl)
     b = assetlib.take(pool, pl.buy_rows).with_origin(t + 1).with_cost(v.pv[pl.buy_rows])
@@ -799,7 +817,7 @@ def trades(t):
     # ninth check M2: every plan (decision, funding, reinvestment) against the run's holdings
     pf.check_applied(pl, qty(t - 1), enc(t - 1), new_cohorts(t), C,
                      f'strategy {strategy().kind!r}, run {trial_id()} ({run_spec().label}), '
-                     f'{pl.method} plan at month {t}')
+                     f'{pl.method} plan at month {t}', fx=P.fxv(t), fx_cost=param('fx_cost'))
     dq, tc, hl = mh.plan_trades(pl, t, new_cohorts(t), cohort, lambda d: val(d, t),
                                 lambda d: haircut_rates(d, t, 'sales'), qty(t - 1), C,
                               fx=P.fxv(t), csa_ccy=csa_ccy())

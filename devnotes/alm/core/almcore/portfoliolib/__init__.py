@@ -28,6 +28,7 @@ from .spec import Position, Scaled, FromRun, RunSpec, MergePolicy, StrategySpec
 from .tradeplan import TradePlan, empty_plan, plan_dq
 from .decision import DecisionInputs, plan_from_units, liquidity, post_buffer  # strategy authors
 from .plancheck import PlanError, check_decision_plan, check_applied, take_plan
+from .plancheck import TOL as _TOL
 from . import saa, buffers  # noqa: E402,F401
 
 MERGE_BASE = 1_000_000          # cohort ids >= MERGE_BASE are merged cohorts
@@ -169,6 +170,15 @@ def apply(prev, dq, books, date):
             u = u + prev[d]
         if d in dq:
             u = u + dq[d]
+            if d in prev:
+                # tenth check m-2: a sale that takes the whole holding, within the checks'
+                # tolerance (plancheck.TOL), leaves none -- not a residual short of 1e-9 x units
+                p0 = np.asarray(prev[d], float)
+                x = np.asarray(dq[d], float)
+                snap = (p0 != 0.0) & (np.sign(x) == -np.sign(p0)) \
+                    & (np.abs(u) <= _TOL * np.maximum(1.0, np.abs(p0)))
+                if snap.any():
+                    u[snap] = 0.0
         u[b.pk_last_pay <= date] = 0.0
         if np.any(u != 0.0):
             out[d] = u
