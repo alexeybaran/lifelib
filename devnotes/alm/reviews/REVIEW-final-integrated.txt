@@ -1,0 +1,43 @@
+Final independent review of the integrated prototype (Milestone I) at 0e138ef
+=============================================================================
+Reviewer: independent agent, adversarial, one pass, narrow brief. 2026-12-03.
+Ran on one core, pure-Python library, live models of T = 24-40. Scripts not in the repository.
+
+VERDICT: fit with conditions (one MAJOR with a small fix; the rest minor).
+
+A. Earlier result-affecting findings
+1 Core MAJOR-1 (strategy-supplied FX and costs): fixed except M-1 below. PlanError raised for
+  FX at 10x market, FX cost 0, fund() cost of the wrong sign, reinvest() cost 0, a row outside
+  the pool. A plan with falsified price / cash / cost fields and unchanged units gives the
+  rule's end value to the last digit: the core ignores those fields. (run)
+2 Core C1 (cash rate on shifted paths): fixed. Cash rate moves with the shift on every SBA
+  path, matches ln(1+r+d) - ln(1+r) to 6e-8, base path cash rate bit-identical. (run)
+3 ABS M1 (tenor independent of horizon) and M2 (opening spread calibrated once): fixed. (run)
+
+MAJOR
+M-1 A fund() override can sell with no bid-offer cost. core_sale_cost prices a sale on
+  sell_units while the holding change and proceeds come from sell_dq; check_applied and
+  check_fund never check their consistency for funding plans. Reproducer: the core's own fund
+  plan with sell_units x 0 and cost x 0: no PlanError, end value 1,090,104.5143 vs
+  1,090,103.9289, cost lower by exactly the two funding sales' bid-offer. (run)
+  -> sent to CORE-1.
+
+MINOR
+m-1 devnotes/alm/rerun.sh never fails: no exit status from sub-steps. (run) -> fixed by the
+    orchestrator (sections report failure; non-zero exit).
+m-2 Same script: header promised LP and trading, default ran rule only; the core's builds are
+    reused by folder, not by source hash. -> default now runs the core's --full; header says so.
+m-3 bind is lenient in three copies (core, Bermuda, ABS): References present in only one model
+    are skipped silently; count never checked. No concrete stale case found. Open.
+m-4 Bermuda bel_table does not check that all nine paths are present. Production passes nine
+    and a failing worker raises. Open.
+m-5 monotonicity_verified overstates: one probe does not verify monotonicity. W1 runs use
+    verify=() and the report says "not monotonicity-verified". Open.
+
+B. Bermuda funding solve stopping rule: 3,300 direct calls with 11 adversarial residuals: no
+   wrong answer; the result is always a cached feasible trial, so it cannot return
+   insufficient assets. On a non-monotone predicate it can miss a lower feasible value, by
+   design and flagged. REPORT tables match results/m1. (run)
+
+NOT CHECKED: compiled kernels and models, W1 size, replay on the M-1 run, 3.14t workers,
+PREM-1, full suites.
