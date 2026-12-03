@@ -100,6 +100,17 @@ and nothing is counted outside cover (:func:`is_active`): before issue every cou
 every cash flow, is zero. :mod:`~.WOL_UK_S`'s three timings are kept, ``BEF_DECR``,
 ``BEF_LAPSE`` and ``AFT_DECR``, and ``BEF_NB`` is the one running in force adds.
 
+Each of the model's four chains, the full-cover count, the paid-up count, the paid-up
+cover and the premiums paid, runs one cell a month within a policy year, and in a year's
+first month after :func:`t_entry` reads the year's opening, the cell of its name with
+``_py`` added: :func:`pols_if_py`, :func:`pols_pu_py`, :func:`pu_benefit_py` and
+:func:`prem_cum_pp_py`. Each opening walks the year before in ascending order, asking the
+monthly cell of each of its months, so that each finds the month before cached, and
+returns the value carried out of the year's last month, the month's own float, so no
+number moves. A cold read then runs one cell a month back to its year's first month and
+two cells a year before that, where one cell a month would run the contract's longest
+cover, 1,236 months, on a compiled model's C stack (UKLIB-SEC-PLAN.md K12).
+
 .. rubric:: Codes
 
 A timing, a kind, the cell and the escalation, which :mod:`~.WOL_UK_S` spells as text,
@@ -165,13 +176,16 @@ uppercase ``kind`` code. What running in force adds is named as
 and ``result_pols``. ``duration_mth_init``, the policy months completed at the valuation
 date, takes ``UL_US_S``'s name; ``t_entry`` and ``limit_mth`` are this model's own, and each
 opening-state cell is the cell it opens with ``_init`` added, ``pu_benefit_pp_init`` the
-per-policy form of :func:`pu_benefit`'s. The technical notes use compact actuarial symbols
-instead. The mapping is:
+per-policy form of :func:`pu_benefit`'s. A chain blocked by policy year opens each year at
+its cell with ``_py`` added, of the year ``y``, and a refusal moved off a chain into a cell
+of its own is that cell's, the quantity it refuses with ``_refusal`` added. The technical
+notes use compact actuarial symbols instead. The mapping is:
 
 =========================  ==============================  ===============================
 Notes symbol               Cells                           Meaning
 =========================  ==============================  ===============================
 cell                       cell()                          O50 or UW
+(cell decoded)             cell_code()                     The cell as its code
 entry_age                  age_at_entry()                  Entry age (ALB)
 a(t)                       age(t)                          Attained age (ALB) in month t
 y                          policy_year(t)                  Policy year containing month t
@@ -193,15 +207,18 @@ P(t)                       premium_pp(t)                   Monthly premium due i
 (P at t = 0)               premium_pp_init()               Premium before month 0
 T_cess                     cessation_mths()                Premium-paying policy months
 CumPrem(t)                 prem_cum_pp(t)                  Premiums paid, end of month t
+(none)                     prem_cum_pp_refusal(t)          Premiums paid past the floats
+(CumPrem at a year)        prem_cum_pp_py(y)               Premiums paid entering year y
 (CumPrem at t = 0)         prem_cum_pp_init()              Premiums paid to month -1
 (escalation)               esc_cover_step()                Annual cover increase
 (escalation)               esc_prem_step()                 Annual premium increase
+(escalation)               escalation_code()               The escalation as its code
 (moratorium)               moratorium_mths()               O50 moratorium, 12 months
 in_moratorium(t)           in_moratorium(t)                Whether month t is inside it
-DB_na(t)                   benefit_pp(t, NON_ACC)        Non-accidental death benefit
-DB_ac(t)                   benefit_pp(t, ACC)            Accidental death benefit
-(blended)                  benefit_pp(t, DEATH)          Expected benefit per death
-PU                         benefit_pp(t, PAID_UP)        Paid-up payout on conversion
+DB_na(t)                   benefit_pp(t, NON_ACC)          Non-accidental death benefit
+DB_ac(t)                   benefit_pp(t, ACC)              Accidental death benefit
+(blended)                  benefit_pp(t, DEATH)            Expected benefit per death
+PU                         benefit_pp(t, PAID_UP)          Paid-up payout on conversion
 k_adb                      adb_multiplier()                Accidental multiplier, 1 or 2
 delta_acc                  acc_share                       Accidental share of deaths, 3%
 delta_su                   suicide_share                   Suicide share of year-1 deaths
@@ -211,21 +228,27 @@ paid_up                    pu_eligible(t)                  Pro-rata paid-up qual
 t*                         crossover_mth()                 Policy month CumPrem passes SA
 (t* before t = 0)          crossover_mth_init()            The crossover, if before t = 0
 (basis)                    mort_basis()                    population or assured
+(basis, sex, smoker)       mort_schedule()                 The point's mortality row
 (loading)                  mort_loading()                  Anti-selection loading
 q(y)                       mort_rate(t)                    Annual mortality rate applied
 q_m(y)                     mort_rate_mth(t)                Monthly mortality rate
 (improvement)              mort_improve_factor(t)          Improvement, valuation clock
 w(y)                       lapse_rate(t)                   Annual lapse rate in month t
 (table)                    lapse_rate_base(t)              Table lapse rate before beta
+(table)                    lapse_last_year()               The cell's last lapse year
 beta                       lapse_crossover_beta            Crossover lapse stress dial
 w_m(y)                     lapse_rate_mth(t)               Monthly lapse rate
 l(t)                       pols_if(t)                      Full cover, start of month t
 (l(0))                     pols_if_init()                  Full cover in force at t = 0
 (none)                     pols_new_biz(t)                 Policies issued in month t
 (none)                     pols_if_at(t, timing)           The within-month counts
+(l at a policy year)       pols_if_py(y)                   Full cover carried into year y
 (none)                     pols_pu(t)                      Paid-up policies in force
+(paid-up at a year)        pols_pu_py(y)                   Paid-up carried into year y
 (none)                     pols_pu_init()                  Paid-up policies at t = 0
 (none)                     pu_benefit(t)                   Paid-up cover in force
+(none)                     pu_benefit_refusal(t)           Paid-up cover past the floats
+(paid-up cover at a year)  pu_benefit_py(y)                Paid-up cover into year y
 (none)                     pu_benefit_pp_init()            Paid-up cover per policy, t = 0
 (none)                     pols_all(t)                     pols_if + pols_pu
 (none)                     pols_death(t)                   Deaths on full cover
@@ -348,7 +371,12 @@ sum is below that cap.
 running in force adds is a check of the bounds a frame is sized from: an issue age of
 ``issue_age_min``, 18, or more, the youngest age the mortality table rates and the
 product issues, and a limiting age, ``omega_age``, above it and no more than a year past
-the table's last age. :func:`proj_len` holds each point to them, and holds every
+the table's last age, and at most ``omega_age_max``, 121, the shipped table's last age
+plus one and the largest limiting age the compiled model's caches are sized for
+(``spec_sec.py``), so that every limiting age the shipped table admits projects and a
+longer table bounds no frame. :func:`proj_len` holds each point to them, and to premiums
+ceasing no later than the limiting age, so that :func:`crossover_mth`'s search over the
+premium-paying months runs no longer than the contract's longest cover; and it holds every
 assumption to its domain too, which :mod:`~.WOL_UK_S` checks nowhere: each Reference it
 raises to a power, bounds a rate with, reads through a ``min`` or a ``max``, or reads as a
 share, a loading or an amount, so that no projection runs on a negative rate, benefit or
@@ -1155,18 +1183,76 @@ def prem_cum_pp(t):
     At :func:`t_entry` it is :func:`prem_cum_pp_init`, the premiums paid before the
     valuation date, 0 on a point not yet in force, plus the month's premium; each later
     month adds its own, so the chain reads no month before :func:`t_entry`.  Zero outside
-    cover.  A total that leaves the floats raises ``ValueError`` in the month it first
-    does.
+    cover.  A total that leaves the floats is refused in the month it first does, by
+    :func:`prem_cum_pp_refusal`, which this cell calls on that error path alone: it is on
+    a chain, which a compiled run recurses through on the C stack, so it formats no
+    message itself.
+
+    In the first month of a policy year after :func:`t_entry` the total carried in is the
+    year's opening, :func:`prem_cum_pp_py`, which is ``prem_cum_pp(t - 1)``, bit for bit:
+    the running sum blocked by policy year, as :func:`pols_if_at`'s count is, so that a
+    cold read runs one cell a month within its year and two cells a year before it.
     """
     if not is_active(t):
         return 0.0
     if t == t_entry():
         paid = prem_cum_pp_init() + premium_pp(t)
+    elif duration_mth(t) % 12 == 0:
+        paid = prem_cum_pp_py(policy_year(t)) + premium_pp(t)
+    else:
+        paid = prem_cum_pp(t - 1) + premium_pp(t)
+    if not paid - paid == 0.0:
+        return prem_cum_pp_refusal(t)
+    return paid
+
+
+def prem_cum_pp_py(y):
+    """CumPrem entering policy year y: the premiums paid per policy to the end of policy
+    year y - 1.
+
+    The running sum blocked by policy year, as :func:`pols_if_py` blocks the count: it
+    walks the months of policy year ``y - 1`` on the books in ascending order, asking
+    :func:`prem_cum_pp` of each, so that each finds the month before cached, and returns
+    the year's last month's, :func:`prem_cum_pp`'s own value.  :func:`prem_cum_pp` reads it
+    in the first month of policy year ``y``, in cover and after :func:`t_entry`, so ``y``
+    runs from 2 to 103 at the contract's longest cover, as :func:`pols_if_py`'s does; no
+    other cell reads it but :func:`prem_cum_pp_refusal`, on its error path.
+    """
+    d = duration_mth_init()
+    first = max(t_entry(), 12 * (y - 2) - d)
+    last = 12 * (y - 1) - 1 - d
+    for s in range(first, last):
+        prem_cum_pp(s)
+    return prem_cum_pp(last)
+
+
+def prem_cum_pp_refusal(t):
+    """The refusal of premiums paid past the floats in month t, :func:`prem_cum_pp`'s, in a
+    cell of its own.
+
+    A compiled cell's C frame holds the code that formats each of its messages, whether a
+    run reaches it or not, and a chain holds a frame of each cell it recurses through at
+    each level.  :func:`prem_cum_pp` is a chain, so it calls this cell only where the total
+    it adds has left the floats, and the message is formatted in this cell's frame, which
+    no chain holds on a run that does not raise.  It takes the month alone, the one value
+    of the message that is not a cell's, since a float parameter would give the compiled
+    cell a dictionary for a cache: it adds the total as :func:`prem_cum_pp` does, from the
+    same cells, the same float, and refuses it where it is not a finite number, naming the
+    point, the month and the opening total, :func:`prem_cum_pp_init`, in
+    :func:`prem_cum_pp`'s words.  Where it is finite, it returns it, as the sample asks for
+    it in every month, to type the cell; 0 outside cover.
+    """
+    if not is_active(t):
+        return 0.0
+    if t == t_entry():
+        paid = prem_cum_pp_init() + premium_pp(t)
+    elif duration_mth(t) % 12 == 0:
+        paid = prem_cum_pp_py(policy_year(t)) + premium_pp(t)
     else:
         paid = prem_cum_pp(t - 1) + premium_pp(t)
     if not paid - paid == 0.0:
         raise ValueError(
-            f"point_id {point_id}: the premiums paid prem_cum_pp({t}) are {paid}, not a "  # noqa: F821
+            f"point_id {point_id}: the premiums paid prem_cum_pp({t}) are {paid}, not a "
             f"finite number, from prem_cum_pp_init {prem_cum_pp_init()}")
     return paid
 
@@ -1288,22 +1374,35 @@ def crossover_mth():
 def lapse_rate_base(t):
     """The table annual lapse rate in month t **[std]**, before the crossover stress.
 
-    Read from the cell's own rows of the lapse table, ``Data.lapse_rates_by_number``, which are keyed by the contractual
+    Read from the cell's own rows of the lapse table, which are keyed by the contractual
     1-based policy year, :func:`policy_year` ``(t)`` on the policy clock; policy years
-    beyond the cell's last row take that row, ``Data.lapse_last_year`` read at the cell's
-    code, :func:`cell_code`, as
+    beyond the cell's last row take that row, ``Data.lapse_last_year_by_cell``, as
     :mod:`~.WOL_UK_S`'s ``tbl.index.max()`` does.  Both tables are drafting constructions -
     no public UK whole of life lapse study was retrieved - and on a product with no
     surrender value they are the single largest lever on the liability.
 
     Zero outside cover, where the month has no policy year: before issue
     :func:`policy_year` is 0 or less, where :mod:`~.WOL_UK_S`'s lookup raised ``KeyError``.
+    Inside it, this is the one cell that reads ``Data.lapse_rates_by_number``, at the
+    point's cell, :func:`cell_code`, and the policy year, which is 1 or more in cover and at
+    most the cell's last, :func:`lapse_last_year`, since every later year is read at it: so
+    the cell's rows hold every key.
     """
     if not is_active(t):
         return 0.0
-    c = cell_code()
-    y = min(policy_year(t), int(data.lapse_last_year().loc[c, "last_year"]))  # noqa: F821
-    return float(data.lapse_rates_by_number().loc[(c, y), "lapse_rate"])  # noqa: F821
+    y = min(policy_year(t), lapse_last_year())
+    return float(data.lapse_rates_by_number().loc[(cell_code(), y), "lapse_rate"])  # noqa: F821
+
+
+def lapse_last_year():
+    """The last policy year the lapse table gives the point's cell a rate for.
+
+    ``Data.lapse_last_year_by_cell`` at the point's cell, :func:`cell_code`: the extent of the
+    cell's own rows, which :func:`lapse_rate_base` reads every later policy year at, as
+    :mod:`~.WOL_UK_S`'s ``tbl.index.max()`` does on the cell's rows, and which ``Data``
+    asks the table's check of before it is read.
+    """
+    return int(data.lapse_last_year_by_cell().loc[cell_code(), "last_year"])  # noqa: F821
 
 
 def lapse_rate(t):
@@ -1355,14 +1454,41 @@ def pols_pu(t):
     :func:`pols_pu_init`, the paid-up policies in force at the valuation date, 0 on a
     point not yet in force, whose policies all start on full cover.  Paid-up policies pay
     no premium, carry no lapse decrement and do not escalate, so they roll forward on
-    mortality alone and take conversions in from the full-cover strand: one cell a month,
-    reading no month before :func:`t_entry`.  Zero outside cover.
+    mortality alone and take conversions in from the full-cover strand: one cell a month
+    within a policy year, reading no month before :func:`t_entry`.  Zero outside cover.
+
+    In the first month of a policy year after :func:`t_entry` the strand carried in is the
+    year's opening, :func:`pols_pu_py`, the same sum in the same order, bit for bit: the
+    recursion blocked by policy year, as :func:`pols_if_at`'s count is.
     """
     if not is_active(t) or not pu_variant():
         return 0.0
     if t == t_entry():
         return pols_pu_init()
+    if duration_mth(t) % 12 == 0:
+        return pols_pu_py(policy_year(t))
     return pols_pu(t - 1) * (1.0 - mort_rate_mth(t - 1)) + pols_convert(t - 1)
+
+
+def pols_pu_py(y):
+    """The paid-up policies carried into policy year y: the strand policy year y - 1
+    closes on.
+
+    The paid-up count's recursion blocked by policy year, as :func:`pols_if_py` blocks the
+    full-cover count's: it walks the months of policy year ``y - 1`` on the books in
+    ascending order, asking :func:`pols_pu` of each, so that each finds the month before
+    cached, and returns the year's last month's survivors and conversions, the sum
+    :func:`pols_pu` forms at the next month, in the same order, bit for bit.
+    :func:`pols_pu` reads it in the first month of policy year ``y``, in cover and after
+    :func:`t_entry`, so ``y`` runs from 2 to 103 at the contract's longest cover, as
+    :func:`pols_if_py`'s does; no other cell reads it.
+    """
+    d = duration_mth_init()
+    first = max(t_entry(), 12 * (y - 2) - d)
+    last = 12 * (y - 1) - 1 - d
+    for s in range(first, last):
+        pols_pu(s)
+    return pols_pu(last) * (1.0 - mort_rate_mth(last)) + pols_convert(last)
 
 
 def pu_benefit(t):
@@ -1374,19 +1500,74 @@ def pu_benefit(t):
     factor, so the sum of their payouts satisfies the same recursion as the count.
     Death outgo on the strand is then ``pu_benefit(t) x q_m(t)``.  At :func:`t_entry` it
     is :func:`pols_pu_init` times :func:`pu_benefit_pp_init`, 0 on a point not yet in
-    force.  Zero outside cover.  A summed cover that leaves the floats raises
-    ``ValueError`` in the month it first does, naming the point.
+    force.  Zero outside cover.  A summed cover that leaves the floats is refused in the
+    month it first does, naming the point, by :func:`pu_benefit_refusal`, which this cell
+    calls on that error path alone: it is on a chain, so it formats no message itself.
+
+    In the first month of a policy year after :func:`t_entry` the cover carried in is the
+    year's opening, :func:`pu_benefit_py`, the same sum in the same order, bit for bit:
+    the recursion blocked by policy year, as :func:`pols_pu`'s is.
     """
     if not is_active(t) or not pu_variant():
         return 0.0
     if t == t_entry():
         v = pols_pu_init() * pu_benefit_pp_init()
+    elif duration_mth(t) % 12 == 0:
+        v = pu_benefit_py(policy_year(t))
+    else:
+        v = (pu_benefit(t - 1) * (1.0 - mort_rate_mth(t - 1))
+             + pols_convert(t - 1) * benefit_pp(t - 1, PAID_UP))      # noqa: F821
+    if not v - v == 0.0:
+        return pu_benefit_refusal(t)
+    return v
+
+
+def pu_benefit_py(y):
+    """The paid-up cover carried into policy year y: the summed cover policy year y - 1
+    closes on.
+
+    The paid-up cover's recursion blocked by policy year, as :func:`pols_pu_py` blocks
+    the count's: it walks the months of policy year ``y - 1`` on the books in ascending
+    order, asking :func:`pu_benefit` of each, so that each finds the month before cached,
+    and returns the year's last month's surviving cover and the cover its conversions
+    bring, the sum :func:`pu_benefit` forms at the next month, in the same order, bit for
+    bit.  :func:`pu_benefit` reads it in the first month of policy year ``y``, in cover and
+    after :func:`t_entry`, so ``y`` runs from 2 to 103 at the contract's longest cover; no
+    other cell reads it but :func:`pu_benefit_refusal`, on its error path.
+    """
+    d = duration_mth_init()
+    first = max(t_entry(), 12 * (y - 2) - d)
+    last = 12 * (y - 1) - 1 - d
+    for s in range(first, last):
+        pu_benefit(s)
+    return (pu_benefit(last) * (1.0 - mort_rate_mth(last))
+            + pols_convert(last) * benefit_pp(last, PAID_UP))         # noqa: F821
+
+
+def pu_benefit_refusal(t):
+    """The refusal of a paid-up cover past the floats in month t, :func:`pu_benefit`'s, in
+    a cell of its own.
+
+    :func:`pu_benefit` is a chain, which a compiled run recurses through on the C stack,
+    so it calls this cell only where the summed cover has left the floats, as
+    :func:`prem_cum_pp` calls :func:`prem_cum_pp_refusal`.  It takes the month alone, sums
+    the cover as :func:`pu_benefit` does, from the same cells, the same float, and refuses
+    it where it is not a finite number, naming the point, the month and the opening strand,
+    in :func:`pu_benefit`'s words; where it is finite, it returns it, as the sample asks for
+    it in every month, to type the cell.  0 outside cover and without the variant.
+    """
+    if not is_active(t) or not pu_variant():
+        return 0.0
+    if t == t_entry():
+        v = pols_pu_init() * pu_benefit_pp_init()
+    elif duration_mth(t) % 12 == 0:
+        v = pu_benefit_py(policy_year(t))
     else:
         v = (pu_benefit(t - 1) * (1.0 - mort_rate_mth(t - 1))
              + pols_convert(t - 1) * benefit_pp(t - 1, PAID_UP))      # noqa: F821
     if not v - v == 0.0:
         raise ValueError(
-            f"point_id {point_id}: the paid-up cover pu_benefit({t}) is {v}, not a "  # noqa: F821
+            f"point_id {point_id}: the paid-up cover pu_benefit({t}) is {v}, not a "
             f"finite number, from pols_pu_init {pols_pu_init()} paid-up policies at "
             f"pu_benefit_pp_init {pu_benefit_pp_init()} and the conversions since")
     return v
@@ -1424,18 +1605,26 @@ def pols_if_at(t, timing):
         product in one order, and zero from the last month before the limiting age on,
         where the survivors are :func:`pols_maturity`.
 
-    ``BEF_NB`` is the one timing running in force adds, as ``basiclife.BasicTerm_SE``
-    names it; the other three are :mod:`~.WOL_UK_S`'s, and any other raises.  ``BEF_NB``
-    forms month t - 1's ``BEF_DECR`` count itself, as ``BEF_NB`` plus
-    :func:`pols_new_biz` at t - 1, the same sum in the same order, rather than calling for
-    it, so the chain of calls from month t back to :func:`t_entry` is one cell a month: a
-    compiled model runs that chain on the C stack.
+    These are int References, 0 to 3, named as :mod:`~.WOL_UK_S`'s strings (the Space
+    docstring's *Codes*).  ``BEF_NB`` is the one timing running in force adds, as
+    ``basiclife.BasicTerm_SE`` names it; the other three are :mod:`~.WOL_UK_S`'s, and any
+    other raises.  ``BEF_NB`` forms month t - 1's ``BEF_DECR`` count itself, as ``BEF_NB``
+    plus :func:`pols_new_biz` at t - 1, the same sum in the same order, rather than calling
+    for it, so the chain of calls within a policy year is one cell a month.  In the first
+    month of a policy year after :func:`t_entry` the count carried in is the year's
+    opening, :func:`pols_if_py`, the same product in the same order, bit for bit: the
+    recursion blocked by policy year (UKLIB-SEC-PLAN.md K12), so that a cold read runs one
+    cell a month back to its year's first month and two cells a year from there, where
+    one cell a month back to :func:`t_entry` would run the contract's longest cover, 1,236
+    months, on the compiled model's C stack.
     """
     if timing == BEF_NB:                                             # noqa: F821
         if not is_active(t):
             return 0.0
         if t == t_entry():
             return pols_if_init()
+        if duration_mth(t) % 12 == 0:
+            return pols_if_py(policy_year(t))
         return ((pols_if_at(t - 1, BEF_NB) + pols_new_biz(t - 1))      # noqa: F821
                 * (1.0 - mort_rate_mth(t - 1)) * (1.0 - lapse_rate_mth(t - 1)))
     if timing == BEF_DECR:                                           # noqa: F821
@@ -1449,6 +1638,31 @@ def pols_if_at(t, timing):
             return 0.0
         return pols_if_at(t + 1, BEF_NB)                             # noqa: F821
     raise ValueError("invalid timing")
+
+
+def pols_if_py(y):
+    """The full-cover count carried into policy year y: the survivors of policy year y - 1.
+
+    The count's recursion blocked by policy year, as uslib's and ``ULB_UK_SEC``'s chains
+    are (UKLIB-SEC-PLAN.md K12, §6.6, *Record -- M10*): it walks the months of policy year
+    ``y - 1`` on the books in ascending order, from the later of :func:`t_entry` and the
+    year's first month, asking the count carried into each, ``pols_if_at(s, BEF_NB)``, so
+    that each finds the month before cached, and returns the count carried out of the
+    year's last month, ``BEF_NB`` plus :func:`pols_new_biz` there, less its deaths and
+    would-be lapses: the product ``pols_if_at(t, BEF_NB)`` forms at the next month, in the
+    same order, bit for bit.  ``pols_if_at(t, BEF_NB)`` reads it in the first month of
+    policy year ``y``, in cover and after :func:`t_entry`, so ``y`` runs from 2 to the
+    policy year of the limiting age's last month, 103 at the contract's longest cover,
+    issue at ``issue_age_min``, 18, to ``omega_age_max``, 121 (``spec_sec.py``); no other
+    cell reads it.
+    """
+    d = duration_mth_init()
+    first = max(t_entry(), 12 * (y - 2) - d)
+    last = 12 * (y - 1) - 1 - d
+    for s in range(first, last):
+        pols_if_at(s, BEF_NB)                                        # noqa: F821
+    return ((pols_if_at(last, BEF_NB) + pols_new_biz(last))           # noqa: F821
+            * (1.0 - mort_rate_mth(last)) * (1.0 - lapse_rate_mth(last)))
 
 
 def pols_new_biz(t):
@@ -1617,7 +1831,7 @@ def premiums(t):
 
 
 def claims(t, kind):
-    """Death outgo in month t, by kind; the total with ``ALL``.
+    """Death outgo in month t, by kind, and the three kinds' total.
 
     ``DEATH``
         outgo on the full-cover strand, ``deaths x benefit_pp(t, DEATH)``.
@@ -1632,14 +1846,29 @@ def claims(t, kind):
         cell; the kind exists so the zero is stated rather than inferred.
 
     ``ALL``
-        the total, :mod:`~.WOL_UK_S`'s ``kind=None``, its ``sum`` over the three kinds.
+        the three kinds' total, :mod:`~.WOL_UK_S`'s ``claims(t)``, whose ``kind=None``
+        sums the three with Python's ``sum``, which compiles to no C.  It is written left to
+        right from ``0.0``, ``0.0 + DEATH + DEATH_PU + LAPSE``, which is ``sum``'s float
+        wherever at most two kinds are non-zero in a month, and here at most two are, the
+        lapse kind being 0 by the product's design: ``sum`` carries the rounding error of
+        each addition, Neumaier's way, and adds it back once at the end, and the error of a
+        single addition, added back, rounds to the sum it came from; and ``0.0 +`` the first
+        kind is ``sum``'s start, the int 0, which turns a negative zero to ``0.0``.  So the
+        total is :mod:`~.WOL_UK_S`'s float in every month, and a test holds it so by its
+        bits.
 
-    Each kind is zero outside cover, before any rate is read.  Outgo that leaves the floats,
-    of a kind or in total, raises ``ValueError`` in the month it first does, naming the
-    point.
+    These are int References, ``DEATH`` 0, the one code this family shares with
+    :func:`benefit_pp`'s, ``DEATH_PU`` 1, ``LAPSE`` 2 and ``ALL`` 3, named as
+    :mod:`~.WOL_UK_S`'s strings (the Space docstring's *Codes*), and any other raises.  The
+    total is asked for first, as :mod:`~.WOL_UK_S` asks whether ``kind`` is ``None``, and
+    reads its kinds in :mod:`~.WOL_UK_S`'s order.
+
+    Each kind is zero outside cover, before any rate is read.  Outgo that leaves the
+    floats, of a kind or in total, raises ``ValueError`` in the month it first does, naming
+    the point and the kind by its code.
     """
     if kind == ALL:                                                  # noqa: F821
-        v = sum(claims(t, k) for k in (DEATH, DEATH_PU, LAPSE))      # noqa: F821
+        v = 0.0 + claims(t, DEATH) + claims(t, DEATH_PU) + claims(t, LAPSE)  # noqa: F821
     elif kind == DEATH:                                              # noqa: F821
         if not is_active(t):
             return 0.0
@@ -1654,7 +1883,7 @@ def claims(t, kind):
         raise ValueError("invalid kind")
     if not v - v == 0.0:
         raise ValueError(
-            f"point_id {point_id}: the claims claims({t}, {kind}) are {v}, not a finite "  # noqa: F821
+            f"point_id {point_id}: the claims claims({t}, {kind}) are {v}, not a finite "
             f"number, from pols_death({t}) {pols_death(t)} deaths on full cover at "
             f"benefit_pp({t}, DEATH) {benefit_pp(t, DEATH)}, and pu_benefit({t}) "  # noqa: F821
             f"{pu_benefit(t)} of paid-up cover")
@@ -1789,10 +2018,18 @@ def check_pols_roll_fwd():
     policies on the books, ``policy_count() + pols_pu_init()``, on both strands, in force
     at the valuation date or issued after it, since the residual accumulates rounding on
     that many policies.
+
+    Written as a loop, the frame first, that returns False at the first month whose
+    residual is not within the tolerance, a NaN among them, where :mod:`~.WOL_UK_S` writes
+    ``all()`` over a generator: the same verdict at the same month, which compiles to C
+    rather than to a Python closure inside the cell.
     """
-    return all(abs(check_pols_roll_fwd_resid(t))
-               <= 1e-10 * max(policy_count() + pols_pu_init(), 1.0)
-               for t in range(proj_len()))
+    end = proj_len()
+    tol = 1e-10 * max(policy_count() + pols_pu_init(), 1.0)
+    for t in range(end):
+        if not abs(check_pols_roll_fwd_resid(t)) <= tol:
+            return False
+    return True
 
 
 def check_truncation():

@@ -86,7 +86,7 @@ holds, so the cap is written with its bound second and a NaN would stay NaN; but
 infinity is a number, which the cap reads as 1, certain death. The check of each table is
 in the cell the projection takes the table's extent from, which it asks before it reads
 the table: :func:`mort_age_first` and :func:`mort_age_last` for the mortality table, and
-:func:`lapse_last_year` for the lapse table. Each refusal names the table's lines, the
+:func:`lapse_last_year_by_cell` for the lapse table. Each refusal names the table's lines, the
 header line 1: the check reads the file as it stands, :func:`mort_table_rows` and
 :func:`lapse_table_rows`, where :mod:`~.WOL_UK_S`'s readers, :func:`mort_table` and
 :func:`lapse_table`, sort the tables, and with the order would lose the lines.
@@ -433,7 +433,7 @@ def lapse_table():
     public UK whole of life lapse study was retrieved - and on a product with no
     surrender value they are the single largest lever on the liability.
     :mod:`~.WOL_UK_S`'s reader, indexed and sorted as it is, from the one read of the file,
-    :func:`lapse_table_rows`; :func:`lapse_last_year` checks the table.
+    :func:`lapse_table_rows`; :func:`lapse_last_year_by_cell` checks the table.
     """
     return lapse_table_rows().set_index(["cell", "policy_year"]).sort_index()
 
@@ -441,7 +441,7 @@ def lapse_table():
 def lapse_table_rows():
     """*lapse_table.csv* as the file holds it: one row a line, in the file's order.
 
-    The one read of the file.  :func:`lapse_last_year` checks it here, so that each
+    The one read of the file.  :func:`lapse_last_year_by_cell` checks it here, so that each
     refusal names the lines at fault, the header line 1, which the sort of
     :func:`lapse_table` would lose.
     """
@@ -532,14 +532,15 @@ def mort_age_last():
     return int(ages.max())
 
 
-def lapse_last_year():
+def lapse_last_year_by_cell():
     """The last policy year *lapse_table.csv* gives each cell's rate for, the table checked.
 
     A table keyed by the cell's code, O50 0 and UW 1, as :func:`cell_code` decodes it,
     with the cell's last year in its ``last_year`` column.
 
-    ``Projection.lapse_rate_base`` asks it before it reads the table, and reads every
-    later policy year at it, :mod:`~.WOL_UK_S`'s ``tbl.index.max()`` on the cell's own rows.
+    ``Projection.lapse_last_year`` reads it at the point's cell, before
+    ``Projection.lapse_rate_base`` reads the table, which reads every later policy year at
+    it, :mod:`~.WOL_UK_S`'s ``tbl.index.max()`` on the cell's own rows.
     The check reads the file as it stands, :func:`lapse_table_rows`, so that each refusal
     names the lines at fault, the header line 1, and runs over the whole table whichever
     cell asks.  The rules, the first that fails raising ``ValueError``:
@@ -711,7 +712,7 @@ def lapse_rates_by_number():
     """:func:`lapse_table` keyed by the cell's code, O50 0 and UW 1, and policy year.
 
     ``Projection.lapse_rate_base`` reads it by :func:`cell_code`'s code, once
-    :func:`lapse_last_year` has checked the table.
+    :func:`lapse_last_year_by_cell` has checked the table.
     """
     return lapse_table().rename(index={"O50": 0, "UW": 1}, level="cell")
 
