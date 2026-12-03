@@ -395,16 +395,16 @@ def coi_rate_last_ages():
     A Series of ints, indexed by ``sex`` and ``rate_class``: one entry a cell, the rows
     the scale of a point on that cell is sliced from.  The two text keys may not be
     blank, and the numeric key, ``age``, is read by value, once: an age that is blank,
-    text or not a whole number is refused, naming the file and the lines it is on.  So is
-    a cell whose ages do not run one row an age, without a gap or a repeat: the message
-    names the cell, each age that repeats, with its lines, and each age missing between the
-    cell's first and its last.  And so is a ``coi_rate_guar_ann`` that is blank, text,
-    infinite or below 0, naming its lines: a charge per $1,000 of net amount at risk a year,
-    never a credit, which the shipped scale holds above 1 at every age it charges, from
-    1.48 at 45 to 1,000 at 120, and at 0 at 121, where charges cease; the current monthly
-    rate passes 1 from attained age 69.
-    ``Projection.coi_rate_last_age`` takes a point's extent from here, keyed by the
-    cell's number (:func:`coi_rate_last_ages_by_number`), before
+    text or not a whole number is refused, naming the file and the lines it is on, and
+    so, once the rates are checked, is an age below 0.  So is a cell whose ages do not
+    run one row an age, without a gap or a repeat: the message names the cell, each age
+    that repeats, with its lines, and each age missing between the cell's first and its
+    last.  And so is a ``coi_rate_guar_ann`` that is blank, text, infinite or below 0,
+    naming its lines: a charge per $1,000 of net amount at risk a year, never a credit,
+    which the shipped scale holds above 1 at every age it charges, from 1.48 at 45 to
+    1,000 at 120, and at 0 at 121, where charges cease; the current monthly rate passes 1
+    from attained age 69. ``Projection.coi_rate_last_age`` takes a point's extent from
+    here, keyed by the cell's number (:func:`coi_rate_last_ages_by_number`), before
     ``Projection.coi_rate_guar_at`` reads its scale.  A blank rate is a missing value to
     ``ULSG_US_S``, which its account value's floor at zero, a ``max``, then reads as an
     exhausted account.
@@ -443,6 +443,9 @@ def coi_rate_last_ages():
     if bad:
         raise ValueError(f"{name}: coi_rate_guar_ann must be a number, zero or more; it "
                          f"is not on line {bad}")
+    bad = (rates.index[rates["age"] < 0] + 2).tolist()
+    if bad:
+        raise ValueError(f"{name}: age must be 0 or more; it is not on line {bad}")
     return last
 
 
@@ -451,18 +454,18 @@ def corridor_age_last():
 
     The ``age`` column is read by value, once, so an age written ``40.0`` is 40.  A key
     that is blank, text or not a whole number is refused, naming the file, the column and
-    the lines it is on.  So are ages that do not run one row an age, without a gap or a
-    repeat: the message names each age that repeats, with its lines, and each age missing
-    between the first and the last.  And so is a ``corridor_factor`` that is blank, text,
-    infinite or below 0, naming its lines: a multiple of the account value, which the
-    statute's applicable percentages hold to 100% or more.
-    ``Projection.corridor_factor_at``, the table's one reader, takes both of its extents,
-    this and :func:`corridor_age_first`, before it reads a factor.  A blank factor is a
-    missing value to ``ULSG_US_S``, whose death benefit, the ``max`` of the face and the
-    corridor's amount, then reads it as no corridor at all.  A factor below 1 only makes
-    the corridor bind later, or never; below 0 it would make the corridor's amount on an
-    account value below 0 a positive one, which only ``Projection.db_pp``'s floor on the
-    account value keeps from the death benefit.
+    the lines it is on, and so is an age below 0, naming its lines.  So are ages that do
+    not run one row an age, without a gap or a repeat: the message names each age that
+    repeats, with its lines, and each age missing between the first and the last.  And so
+    is a ``corridor_factor`` that is blank, text, infinite or below 0, naming its lines:
+    a multiple of the account value, which the statute's applicable percentages hold to
+    100% or more. ``Projection.corridor_factor_at``, the table's one reader, takes both
+    of its extents, this and :func:`corridor_age_first`, before it reads a factor.  A
+    blank factor is a missing value to ``ULSG_US_S``, whose death benefit, the ``max`` of
+    the face and the corridor's amount, then reads it as no corridor at all.  A factor
+    below 1 only makes the corridor bind later, or never; below 0 it would make the
+    corridor's amount on an account value below 0 a positive one, which only
+    ``Projection.db_pp``'s floor on the account value keeps from the death benefit.
     """
     name = corridor_file                                             # noqa: F821
     table = corridor_factors()
@@ -490,6 +493,9 @@ def corridor_age_last():
     if bad:
         raise ValueError(f"{name}: corridor_factor must be a number, zero or more; it is "
                          f"not on line {bad}")
+    bad = (ages.index[ages < 0] + 2).tolist()
+    if bad:
+        raise ValueError(f"{name}: age must be 0 or more; it is not on line {bad}")
     return int(ages.max())
 
 
@@ -539,6 +545,9 @@ def mort_age_last():
     if bad:
         raise ValueError(f"{name}: mort_rate must be a number from 0 to 1; it is not on "
                          f"line {bad}")
+    bad = (ages.index[ages < 0] + 2).tolist()
+    if bad:
+        raise ValueError(f"{name}: age must be 0 or more; it is not on line {bad}")
     return int(ages.max())
 
 

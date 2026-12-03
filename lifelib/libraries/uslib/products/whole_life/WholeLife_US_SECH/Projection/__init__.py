@@ -405,8 +405,15 @@ additions. This is **[std]**, and it is not cosmetic: the notes' worked example 
 net single premium. Carrying the unrounded 326.248 through instead moves the purchased
 paid-up-additions face from 776.79 to 776.78 — a full displayed cent, because the exact
 value sits just under the rounding boundary. Declared dividends are credited in whole
-cents, so the model rounds; setting ``div_round_digits = None`` turns it off and a test
-pins the size of the gap in both directions.
+cents, so the model rounds; setting ``div_round_digits`` below -400, to -1000 say, turns
+it off and a test pins the size of the gap in both directions. That is a departure from
+:mod:`~.WholeLife_US_S`, whose ``div_round_digits = None`` turns it off: the released
+model takes the digits as an int, and a count below -400 turns rounding off, so this one
+does too. Every other count rounds as :mod:`~.WholeLife_US_S` rounds, a negative one to
+tens, hundreds and so on, as Python's ``round`` does with negative digits, and 0 to the
+dollar. The two part only below -400, where :mod:`~.WholeLife_US_S`'s ``round`` already
+gives 0.0 for every dividend a float can hold, from -309 digits down, and here the
+dividend is unrounded: no digit count that leaves a dividend standing turns it off.
 
 .. rubric:: The worked example sets the PUA-block dividend aside
 
@@ -1388,7 +1395,8 @@ def div_exp(t):
 def div_base(t):
     """D_t: the base-block dividend credited at the anniversary ending month t.
 
-    ``max(D^int + D^mort + D^exp, 0)``, rounded to div_round_digits, and zero in every
+    ``max(D^int + D^mort + D^exp, 0)``, rounded to div_round_digits decimal places with
+    Python's ``round``, unrounded where div_round_digits is below -400, and zero in every
     month that is not an anniversary — the declaration is annual [S1] — so zero outside
     cover too. The floor is **[std]**: dividends are non-negative distributions of
     surplus, so adverse experience does not claw back. No dividend is credited before
@@ -1400,7 +1408,7 @@ def div_base(t):
             or duration(t) < div_first_year - 1):                    # noqa: F821
         return 0.0
     d = max(div_int(t) + div_mort(t) + div_exp(t), 0.0)
-    return d if div_round_digits is None else round(d, div_round_digits)  # noqa: F821
+    return d if div_round_digits < -400 else round(d, div_round_digits)  # noqa: F821
 
 
 def div_pua(t):

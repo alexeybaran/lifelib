@@ -480,12 +480,12 @@ def corridor_age_last():
 
     The ``age`` column is read by value, once, so an age written ``40.0`` is 40.  A key
     that is blank, text or not a whole number is refused, naming the file, the column and
-    the lines it is on.  So are ages that do not run one row an age, without a gap or a
-    repeat: the message names each age that repeats, with its lines, and each age missing
-    between the first and the last.  And so is a ``corridor_factor`` that is blank, text
-    or infinite, naming its lines.  ``Projection.corridor_factor_at``, the table's one
-    reader, takes both of its extents, this and :func:`corridor_age_first`, before it
-    reads a factor.
+    the lines it is on, and so is an age below 0, naming its lines.  So are ages that do
+    not run one row an age, without a gap or a repeat: the message names each age that
+    repeats, with its lines, and each age missing between the first and the last.  And so
+    is a ``corridor_factor`` that is blank, text or infinite, naming its lines.
+    ``Projection.corridor_factor_at``, the table's one reader, takes both of its
+    extents, this and :func:`corridor_age_first`, before it reads a factor.
     """
     name = corridor_file                                             # noqa: F821
     table = corridor_factors()
@@ -494,6 +494,9 @@ def corridor_age_last():
     if bad:
         raise ValueError(f"{name}: age must be a whole number; it is not on line {bad}")
     ages = ages.astype("int64")
+    bad = (ages.index[ages < 0] + 2).tolist()
+    if bad:
+        raise ValueError(f"{name}: age must be 0 or more; it is not on line {bad}")
     faults = []
     for key in sorted(set(ages[ages.duplicated()])):
         faults.append(f"age {key} is on line {(ages.index[ages == key] + 2).tolist()}")
@@ -541,6 +544,9 @@ def mort_age_last():
     if bad:
         raise ValueError(f"{name}: age must be a whole number; it is not on line {bad}")
     ages = ages.astype("int64")
+    bad = (ages.index[ages < 0] + 2).tolist()
+    if bad:
+        raise ValueError(f"{name}: age must be 0 or more; it is not on line {bad}")
     faults = []
     for key in sorted(set(ages[ages.duplicated()])):
         faults.append(f"age {key} is on line {(ages.index[ages == key] + 2).tolist()}")

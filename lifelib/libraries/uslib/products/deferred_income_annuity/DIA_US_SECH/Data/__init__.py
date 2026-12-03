@@ -664,7 +664,7 @@ def mort_table_count():
     here. A rate above 1 is accepted, and capped. ``Projection.mort_rate_base_at``, the
     table's one reader, asks for the count before it reads a rate, so a projection meets
     the checks first.  So is an age of ``2**53`` or more in size, which an int64 cannot be
-    trusted to hold.
+    trusted to hold, or below 0.
     """
     name = mort_table_file                                           # noqa: F821
     rows = mort_table().reset_index()
@@ -677,6 +677,10 @@ def mort_table_count():
     if bad:
         raise ValueError(f"{name}: age must be below 2**53 in size, which an int64 holds "
                          f"exactly; it is not on line {bad}")
+    bad = lines[(ages < 0).to_numpy()].tolist()
+    if bad:
+        raise ValueError(f"{name}: age must be 0 or more, the table being held from age 0; "
+                         f"it is not on line {bad}")
     bad = lines[(~rows["sex"].isin(["M", "F"])).to_numpy()].tolist()
     if bad:
         raise ValueError(f"{name}: sex must be M or F; it is not on line {bad}")
@@ -721,7 +725,7 @@ def improvement_scale_count():
     ``DIA_US_S`` does, the improved rate rising year on year, and it is accepted.
     ``Projection.improvement_rate_at``, the scale's one reader, asks for the count before
     it reads a rate, so a projection meets the checks first.  An age of ``2**53`` or more in
-    size is refused as :func:`mort_table_count` refuses it.
+    size, or below 0, is refused as :func:`mort_table_count` refuses it.
     """
     name = improvement_scale_file                                    # noqa: F821
     rows = improvement_scale().reset_index()
@@ -734,6 +738,10 @@ def improvement_scale_count():
     if bad:
         raise ValueError(f"{name}: age must be below 2**53 in size, which an int64 holds "
                          f"exactly; it is not on line {bad}")
+    bad = lines[(ages < 0).to_numpy()].tolist()
+    if bad:
+        raise ValueError(f"{name}: age must be 0 or more, the table being held from age 0; "
+                         f"it is not on line {bad}")
     bad = lines[(~rows["sex"].isin(["M", "F"])).to_numpy()].tolist()
     if bad:
         raise ValueError(f"{name}: sex must be M or F; it is not on line {bad}")

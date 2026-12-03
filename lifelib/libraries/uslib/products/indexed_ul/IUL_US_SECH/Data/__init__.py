@@ -674,19 +674,20 @@ def corridor_age_last():
 
     The ``age`` column is read by value, once, so an age written ``40.0`` is 40.  A key
     that is blank, text or not a whole number is refused, naming the file, the column and
-    the lines it is on.  So are ages that do not run one row an age, without a gap or a
-    repeat: the message names each age that repeats, with its lines, and each age missing
-    between the first and the last.  And so is a ``corridor_factor`` that is blank, text,
-    infinite or below 0, naming its lines: a multiple of the account value, which the
-    statute's applicable percentages hold to 100% or more.
-    ``Projection.corridor_factor_at``, the table's one reader, takes both of its extents,
-    this and :func:`corridor_age_first`, before it reads a factor.  A blank factor is a
-    missing value to ``IUL_US_S``, whose death benefit, the ``max`` of the face and the
-    corridor's amount, then reads it as no corridor at all.  A factor below 1 only makes
-    the corridor bind later, or never; below 0 it would make the corridor's amount on an
-    account value below 0 a positive one, which ``IUL_US_S``'s death benefit, with no floor
-    on the account value, would pay: at -0.5 from attained age 95, its point 5 pays
-    58,155,653.50 on a face of 92,200 at its month 800, every account check passing.
+    the lines it is on, and so is an age below 0, naming its lines.  So are ages that do
+    not run one row an age, without a gap or a repeat: the message names each age that
+    repeats, with its lines, and each age missing between the first and the last.  And so
+    is a ``corridor_factor`` that is blank, text, infinite or below 0, naming its lines:
+    a multiple of the account value, which the statute's applicable percentages hold to
+    100% or more. ``Projection.corridor_factor_at``, the table's one reader, takes both
+    of its extents, this and :func:`corridor_age_first`, before it reads a factor.  A
+    blank factor is a missing value to ``IUL_US_S``, whose death benefit, the ``max`` of
+    the face and the corridor's amount, then reads it as no corridor at all.  A factor
+    below 1 only makes the corridor bind later, or never; below 0 it would make the
+    corridor's amount on an account value below 0 a positive one, which ``IUL_US_S``'s
+    death benefit, with no floor on the account value, would pay: at -0.5 from attained
+    age 95, its point 5 pays 58,155,653.50 on a face of 92,200 at its month 800, every
+    account check passing.
     """
     name = corridor_file                                             # noqa: F821
     table = corridor_factors()
@@ -714,6 +715,9 @@ def corridor_age_last():
     if bad:
         raise ValueError(f"{name}: corridor_factor must be a number, zero or more; it is "
                          f"not on line {bad}")
+    bad = (ages.index[ages < 0] + 2).tolist()
+    if bad:
+        raise ValueError(f"{name}: age must be 0 or more; it is not on line {bad}")
     return int(ages.max())
 
 
@@ -763,6 +767,9 @@ def mort_age_last():
     if bad:
         raise ValueError(f"{name}: mort_rate must be a number from 0 to 1; it is not on "
                          f"line {bad}")
+    bad = (ages.index[ages < 0] + 2).tolist()
+    if bad:
+        raise ValueError(f"{name}: age must be 0 or more; it is not on line {bad}")
     return int(ages.max())
 
 
