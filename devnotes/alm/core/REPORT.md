@@ -233,7 +233,9 @@ compile cycle held until the orchestrator's go.
 | (c) | relaxed decisions: check the scaling; lexicographic | the elastic LP is now two-phase: least weighted relaxation, then the ordinary objective with it held (`rtol` 1e-9) and the rows it left unrelaxed kept hard (a relative tolerance alone let a light row absorb slack) | `test_relaxation_is_lexicographic`. **The 90% variant still buys the gain-all derivatives** (+12,198 / +16,207 under the two stresses; 2.35M notional; the same at multipliers 0, 1, 5): they are part of the least relaxation itself -- they lower the cash shortfall (`mincash`, weight 1000) from 57,739 to 44,897 at the price of key-rate breaches (weight 1; USD 30y 4.27M, USD 5y 1.06M, EUR 2y 0.87M). The relaxation weights choose them, not the objective; only the clip removes them. **For the owner** |
 | churn | monthly reinvestment in the decision's own purchases, as a setting; measure | `reinvest_source='decision'` (the latest decision's bought pool rows, repriced and struck; the SAA pool when it bought none); spread and clipped alike | W1 and fixture below; **recommendation: keep 'saa' the default** |
 
-**W1, 600 months** (`bench/w1_trading.py` on the exported model; raw lines in `results/fourth_round/`):
+**W1, 600 months** (`bench/w1_trading.py` on the exported model; raw lines in `results/fourth_round/`;
+**superseded** for runs 4, 11, 12 by the fourth review section below -- measured before its
+M2 fix, compiled there):
 
 | run | turnover | sales / purchases | switches > 5% | bid-offer paid at decisions (bonds / derivs) | trading cost, all months | key-rate rebalancing |
 |---|---|---|---|---|---|---|
@@ -267,6 +269,59 @@ compile cycle held until the orchestrator's go.
 * Fixture (36 months, two decisions; runs 29/41 rule, 30/42 LP, paths 0, 1, 9003): turnover
   and bid-offer within 7% of each other; the 'decision' source reinvests about half as much
   (clips); drift alike (0.033-0.160).
+
+## Fourth review of b11b219: response
+
+Each change has a test (fixture T = 36) unless stated; W1 numbers are the compiled model's
+(`rerun.sh --full`, raw output `results/fourth_review/`).
+
+| # | Finding | Change | Evidence / test |
+|---|---|---|---|
+| M2 | LP + monthly reinvestment round-trips: the decision force-sells what the month's reinvestment bought | the target and the requirement were already one function (at decision 23 of run 30 the target, 140,574, is the decision's need: forced 104,190 + liquidity 36,384; the projection from month 22 differs by the close update and the month's flows, not by a different book or window). The cause is the window rolling onto liability payments **between** decisions: months 12-16 counted a large expected inflow (buffer 0), month 15 reinvested 94k, from month 17 the 12-month window met 46k → 184k of payments and the requirement rose to 160k with liquidity at about 35k, nothing selling until decision 23. Fix: the reinvestment target reserves, with the month's information, the requirement of every month up to the next decision, `max_k [bracket(cf[k:k+H]) − Σ cf[:k]]` (`reinvest_target='next_decision'`, default; 'current' a setting) | `test_reinvestment_target_is_the_decision_requirement[29-32,41-44]`: at every decision the forced need = floor + bracket − liquidity exactly; month m−1's projection of the requirement at m equals the actual one up to `dfloor − (dsum cf + dworst)` exactly where both brackets bind, bounded by their sum always, flows within 5% of the requirement without a new close; run 30 force-sells at decision 23 exactly what run 1 does (12,800 path 0; 27,403 path 9003; 13,361 path 1; was 104,180 / 119,226 / 102,260) |
+| M1 | relaxed decisions buy gain-all derivatives; the multiplier inert | `relaxed_purchase_gains` 'count' (default, pending the owner) / 'clip' (re-decide a relaxed decision with purchased gains clipped); the relaxation is lexicographic (fourth round), the purchases come from the relaxation weights | `test_relaxed_decision_purchased_gains_under_each_setting` (replaces the test that asserted the behaviour as correct): count -- shortfall 44,897, key-rate breach 6.2M, gains +12.2k / +16.2k; clip -- 57,739, 1.08M, none; the same at multipliers 1 and 5 |
+| M3 | the rule at its default (`rebalance=True`) churns 12-45% | key rates by swaps (fourth round (b)) and the swaps' margin sized once for the set | fixture, every rule run at month 23 (paths 0, 9003): turnover at most 7.7% (was 12-45%) except run 9 (11.6-12.1%: its eligibility admits only GOV / AA / A, so no swap is eligible and the fallback sells 143k of bonds for key rates, 127k of them bought at decision 11 -- reported in `kr_rebalance.bond_sales`) and run 13 ('bonds' kept on purpose: its sale haircuts need sales); run 19's month 23 is an LP decision (16-26%); path 0 run 0 month 23: 7.30% (was 12.40%), nothing of decision 11's purchases sold (was 136,801); what remains is 101k of short government bonds sold for the margin of 653k of swap notional, with 91k of short-key bonds bought (bid-offer 189, against 465 by bond sales). W1 below. REPORT's "no discretionary switch" corrected (W1's `rebalance=False` only) |
+| m1 | F1's single pass oversells (to 28k), may undersell | relief = window receipts + the derivative part's change under the worst stress (`dec.post_bracket`); the bracket's slack absorbs relief first (`funding_sale(relief_free=)`, exact); re-measured passes (at most 3); the stressed-margin method too | oversold after funding at a decision: 9003/36/23 0.0 (was 27,992), path 1 runs 6/7 month 11 0.2 (was 12.2k); the undersell case constructed (run 45: asset swaps sold whose swaps gain 5.9-9.1k under the worst stress) -- met exactly (`test_funding_after_decision_counts_package_gains_given_up`); the scan test's tautology replaced by "funding never sells beyond the need" |
+| m2 | three bases for a swap's bid-offer | one measure (`dec.deriv_annuity_cost`): IRS 0.2bp × fixed-leg annuity, XCCY 0.5bp × quoted-leg annuity, FX 3bp × delivered amount × DF (the struck amount, a fixed point) -- entry, unwind and funding | in `test_every_family_pays_a_bid_offer`: strike cost = unit-table cost = funding rate × cash value, to 1e-9, every derivative candidate |
+| m3 | packages' derivative part paid as a fee | done in the fourth round (a) | `test_package_derivative_struck_off_mid` |
+| m4 | levels table wrong | printed from the data (`bench/levels.py`, above) | -- |
+| m5 | `fx_cost` not scaled by the multiplier | scaled (a conversion is a trade) | -- |
+| m6 | 'forced' means different things | min(sales, `forced_need`) for both | -- |
+| m7 | `limit_breaches` incomplete | every limit, maxima and minima, currency included, on the mandate's base | in `test_limit_breaches_from_drift_reported` (run 25: the USD minimum) |
+| m8 | the LP raises on a pledged over-limit issuer | the row is kept for the relaxation to name | `test_pledged_over_limit_issuer_is_reported_not_raised` |
+| m9 | dust and derivative round trips | not changed (no minimum ticket for decisions); swap round trips measured below | -- |
+| m10 | REPORT names a deleted test | corrected | -- |
+
+**W1, 600 months, compiled** (`bench/w1_trading.py`; turnover = min(sales, purchases) /
+base summed over decisions; trading cost = every month's bid-offer, FX conversion and
+derivative entry):
+
+| run | turnover | decisions switching > 5% | forced | bid-offer at decisions (bonds / derivs) | trading cost, all months | reinvested / unplaced | cash, mean share | drift |
+|---|---|---|---|---|---|---|---|---|
+| 0 rule (`rebalance=False`) | 0.01% | 0 | 4.6% | 3,342 / 8 | 3,358 | -- | 8.4% | -- |
+| 9 rule, rebalancing, key rates by **swaps** | 4.31% | 17 | 5.6% | 5,189 / 313 | **5,510** | -- | 19.0% | -- |
+| 10 rule, rebalancing, key rates by **bonds** | 29.75% | 45 | 3.7% | 19,417 / 156 | **19,595** | -- | 15.2% | -- |
+| 2 LP | 1.68% | 2 | 3.8% | 6,956 / 466 | 7,432 | -- | 23.6% | -- |
+| 4 LP + reinvestment, 'saa' | 12.25% | 42 | 3.8% | 6,221 / 486 | 7,976 | 2.56M / 0 | 5.2% | 0.048 |
+| 11 LP + reinvestment, 'decision' | 3.51% | 6 | 3.3% | 4,038 / 467 | 8,068 | 2.41M / 5.49M | 9.2% | 0.049 |
+| 12 LP + reinvestment, 'hybrid' | 5.68% | 25 | 3.6% | 3,925 / 465 | 8,194 | 2.99M / 7.5k | 5.4% | 0.034 |
+
+(unplaced summed over months: cash left above the target each month, counted again the next.)
+
+* **M2 on W1**: the reserve took run 4's forced sales from 4.9% to 3.8% of the base, but its
+  turnover stays 12.3%: on W1 the churn is **discretionary** -- the LP replaces the SAA
+  representatives the reinvestment bought with its own choice at the next decision (the
+  forced mechanism the fixture showed is gone). The 'carry' explanation REPORT gave for it
+  was an inference about this discretionary part, not a measured mechanism; it is withdrawn.
+* **The reinvestment source**: 'decision' cuts the turnover to 3.5% but leaves cash idle (the
+  decision bought its issuers to their limits: 9.2% cash against 5.2%); 'hybrid' cuts it to
+  5.7% (switches > 5% in 25 decisions against 42), keeps the cash invested (5.4%) and drifts
+  least, at a total trading cost 2.7% above 'saa' (8,194 against 7,976). By the rule set for
+  the default (better on turnover **and** total cost, no idle cash) **'saa' stays the
+  default**; the hybrid is the setting to choose if turnover counts for more than about 220
+  of bid-offer in 600 months.
+* **M3 on W1**: with rebalancing on, key rates by swaps cost 5,510 against 19,595 by bond
+  sales (turnover 4.3% against 29.8%): swaps 1.83M notional, margin sales 167k, fallback bond
+  sales 509k where the swaps could not close a gap.
 
 ## Traceability: every item and owner decision
 
