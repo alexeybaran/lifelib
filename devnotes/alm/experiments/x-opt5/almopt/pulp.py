@@ -1265,6 +1265,16 @@ class LpProblem(Model):
         b.owner = self
         self._lp = None
 
+    def add_variable_matrix(self, name, indices=None, lowBound=None, upBound=None,
+                            cat=LpContinuous, indexStart=None):
+        """PuLP 4: variables of this problem in (nested) lists, indexed by position."""
+        d = _var_dict(name, indices, lowBound, upBound, cat, nested=True, m=self)
+        self._own(d)
+
+        def lists(x):
+            return [lists(v) for v in x.values()] if isinstance(x, (dict, LpVarDict)) else x
+        return lists(d)
+
     def variables(self):
         """All variables, in column order (PuLP sorts by name)."""
         return [LpVariable._view(b, j) for b in self.blocks.values() for j in range(b.n)]

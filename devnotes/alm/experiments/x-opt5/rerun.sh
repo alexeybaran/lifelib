@@ -38,6 +38,8 @@ for a in "5000 1000 0 30" "10000 10000 0 5" "10000 10000 300 5"; do
   taskset -c 0 $PY -W ignore bench_x5.py seq $a | tee -a ../$OUT/seq.txt; done
 echo "== construct by construct (literal PuLP idiom vs fast form)"
 for n in 1000 10000; do taskset -c 0 $PY -W ignore bench_constructs.py $n 5 | tee -a ../$OUT/constructs.txt; done
+echo "== adoption of the problem's own expressions: skipped vs walked"
+for n in "5000 1000" "10000 10000"; do taskset -c 0 $PY bench_adopt.py $n 200 | tee -a ../$OUT/adopt.txt; done
 echo "== free-threaded 3.14t: (a) vs (b)"
 ALMOPT_KERNEL=$B/kernel314t taskset -c 0 $PYT -W ignore bench_x5.py one 5000 1000 40 | tee -a ../$OUT/one314t.txt
 cd ..

@@ -355,7 +355,13 @@ def pass_model(h, cost, lb, ub, rlo, rhi, indptr, indices, data, integrality=Non
 
 def run(h, shape, keep=False):
     t0 = time.perf_counter()
-    h.run()
+    st = h.run()
+    if st == highspy.HighsStatus.kError and h.getModelStatus() == highspy.HighsModelStatus.kNotset:
+        # HiGHS fixes its thread scheduler per process at the first run; when another component
+        # (e.g. real PuLP in the same process) started it with another thread count, threads=1
+        # is refused.  0 uses the existing scheduler; the (serial) dual simplex is unchanged.
+        h.setOptionValue('threads', 0)
+        h.run()
     r = HighsResult()
     r.time = time.perf_counter() - t0
     r.status = h.modelStatusToString(h.getModelStatus())

@@ -151,3 +151,22 @@ def test_literal_and_fast_forms_build_the_same_rows():
     for k, p in zip(issuers, pis):
         assert abs(lit.constraints[f'issuer_{k}'].pi - p) < 1e-6
     assert abs(lit.constraints['turnover'].pi - fast.constraints['turnover'].pi) < 1e-6
+
+
+def test_after_real_pulp_in_the_same_process():
+    """Real PuLP 4 started HiGHS's thread scheduler with its own thread count; almopt's solves
+    afterwards (threads=1) fall back to the existing scheduler instead of failing."""
+    pulp = pytest.importorskip('pulp')
+    if not pulp.__version__.startswith('4.'):
+        pytest.skip('needs PuLP 4')
+    q = pulp.LpProblem('q', pulp.LpMaximize)
+    y = q.add_variable('y', 0, 1)
+    q += y
+    q.solve(pulp.HiGHS(msg=False))
+    p = ap.LpProblem('m', ap.LpMaximize)
+    g = p.add_variable_matrix('grid', (['A', 'B'], [1, 2]), lowBound=0, upBound=1)
+    p += g[0][1] + 2 * g[1][0], 'obj'
+    r = p.solve()
+    assert r.status == ap.LpSolveStatus.Optimal and p.objective.value() == 3.0
+    assert g[0][1].name == 'grid_A_2' and [[v.varValue for v in row] for row in g] == \
+        [[0.0, 1.0], [1.0, 0.0]]
