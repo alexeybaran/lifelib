@@ -1177,18 +1177,22 @@ def sa_pp_init(i):
     """SA_i entering month 0, per contract: the model point's ``sa_pp_init_<i>`` column.
 
     The value of subaccount ``i`` at the start of month 0, before any month-0 event, read
-    through ``data.fund_values_init()``, which holds one column for each subaccount a fund
-    set has; 0 on a contract issued at or after the valuation date, whose premium buys its
-    units in the issue month. :func:`sa_pp_at` and :func:`sa_pp` open on it at
-    :func:`t_entry`, where ``VA_US_S`` opens on ``alloc(i) x av_pp_init()``. An id outside
-    1 to ``Data.read_last_sub_id``, 9, the largest any projection reads, raises
-    ``ValueError``, naming the point, as the released ``VA_US_SEC`` refuses it.
+    through ``data.fund_values_init()``, which holds a row for the point and each id from
+    1 to ``Data.read_last_sub_id`` the model point table has a column for; 0 on a contract
+    issued at or after the valuation date, whose premium buys its units in the issue
+    month. :func:`sa_pp_at` and :func:`sa_pp` open on it at :func:`t_entry`, where
+    ``VA_US_S`` opens on ``alloc(i) x av_pp_init()``. An id in that range the table has no
+    row for is 0.0, as the released ``VA_US_SEC`` reads it; an id outside 1 to
+    ``Data.read_last_sub_id``, 9, the largest any projection reads, raises
+    ``ValueError``, naming the point, as the released model refuses it.
     """
     if i < 1 or i > data.read_last_sub_id:                           # noqa: F821
         raise ValueError(f"point_id {point_id}: subaccount ids run from 1 to "
                          f"{data.read_last_sub_id}, Data.read_last_sub_id; there is no "
                          f"subaccount {i}")
-    return float(data.fund_values_init().loc[point_id, i])          # noqa: F821
+    table = data.fund_values_init()                                  # noqa: F821
+    key = (point_id, i)
+    return float(table.loc[key, "sa_pp_init"]) if key in table.index else 0.0
 
 
 def gwb_pp_init():

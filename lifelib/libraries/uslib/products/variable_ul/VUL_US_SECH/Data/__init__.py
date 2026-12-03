@@ -487,7 +487,10 @@ def scenario_last_mths():
     ``Projection.scenario_last_mth`` takes a point's extent from here before
     ``Projection.gross_return_mth`` reads a return.  ``return_horizon_mth``, the last
     month a frame can read, must be 0 or more, as the released ``VUL_US_SEC``
-    requires.
+    requires.  A cell that runs past it has as its last month the last ``t`` any line of
+    the table holds at or before it, as the released model caps it: a path that runs
+    past the horizon gives the horizon as its last, and one that starts past it a last
+    month below its first, so that every read of it is refused.
     """
     name = scenario_file                                             # noqa: F821
     reach = return_horizon_mth                                       # noqa: F821
@@ -531,7 +534,9 @@ def scenario_last_mths():
     if bad:
         raise ValueError(f"{name}: gross_return_mth must be a number; it is not on line "
                          f"{bad}")
-    return last
+    kept = rows["t"][rows["t"] <= reach]
+    top = int(kept.max()) if len(kept) else 0
+    return last.where(last <= top, top)
 
 
 def coi_rates():

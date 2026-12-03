@@ -1139,8 +1139,9 @@ def scenario_last_mth(i):
     ``data.scenario_last_mths_by_number()`` at this point's :func:`scenario_number` and
     subaccount ``i``: a per-point join, made once a point and
     subaccount, on the extents ``Data`` reads from the table's key columns once it has
-    checked the keys and the returns.  1 for the shipped ``WE`` scenario, whose month 1
-    starts the level path, and 0 for ``LEVEL6``.
+    checked the keys and the returns, a path running past ``Data.return_horizon_mth``
+    capped there as the released ``VUL_US_SEC`` caps it.  1 for the shipped ``WE``
+    scenario, whose month 1 starts the level path, and 0 for ``LEVEL6``.
     """
     cell = (scenario_number(), i)
     return int(data.scenario_last_mths_by_number().loc[cell])        # noqa: F821

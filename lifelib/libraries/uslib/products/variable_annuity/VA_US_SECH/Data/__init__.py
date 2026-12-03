@@ -65,7 +65,7 @@ horizon, so that no frame runs longer than cover from issue plus that horizon. S
 the Reference refuses future new business altogether. Whether a point is still in cover at
 the valuation date is a rule of the product rather than of the table, and
 ``Projection.proj_len`` checks it. :func:`fund_values_init` reads the subaccount values out
-of the checked table, one column a subaccount.
+of the checked table, one row a point and subaccount.
 
 **The projection reads the tables by number.** :func:`model_points` is the checked table
 with the number each point's text key is given as a column, ``mort_schedule``,
@@ -701,23 +701,26 @@ def transaction_table():
 
 
 def fund_values_init():
-    """The subaccount values of the opening state, one column a subaccount, by point.
+    """The subaccount values of the opening state, one row a point and subaccount.
 
-    Indexed by ``point_id``, with a float column for each subaccount any fund set of
-    :func:`fund_sets` holds, read from the checked table's ``sa_pp_init_<i>`` column: the
-    value per contract of subaccount ``i`` entering month 0, before any month-0 event.
-    ``Projection.sa_pp_init``, its one reader, reads a point's value there.
+    Indexed by ``(point_id, sub_id)``, with one float column, ``sa_pp_init``: a row for
+    each point and each subaccount id ``i`` from 1 to ``read_last_sub_id`` whose
+    ``sa_pp_init_<i>`` column the checked table has, as the released ``VA_US_SEC`` holds
+    them, the value per contract of subaccount ``i`` entering month 0, before any month-0
+    event. ``Projection.sa_pp_init``, its one reader, reads a point's value there, and
+    0.0 for an id in the range with no row.
     :func:`model_point_table` has already required the column of every subaccount a point's
     set holds, a finite number, zero or more to within 1e-8, and 0 on a contract not yet
-    in force; a blank cell of a subaccount the point's set lacks, which no projection reads,
-    is 0.0 here.
+    in force; a blank or text cell of a subaccount the point's set lacks is 0.0 here.
     """
     table = model_point_table()
-    ids = sorted(set(fund_sets().index.get_level_values("sub_id")))
+    ids = range(1, read_last_sub_id + 1)                             # noqa: F821
     cols = {i: pd.to_numeric(table[f"sa_pp_init_{i}"], errors="coerce")  # noqa: F821
             .fillna(0.0).astype("float64")
             for i in ids if f"sa_pp_init_{i}" in table.columns}
-    return pd.DataFrame(cols, index=table.index)                     # noqa: F821
+    wide = pd.DataFrame(cols, index=table.index)                     # noqa: F821
+    wide.columns.name = "sub_id"
+    return wide.stack().rename("sa_pp_init").to_frame().sort_index()
 
 
 def mort_rates():
