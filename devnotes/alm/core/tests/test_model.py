@@ -1348,26 +1348,27 @@ def test_rule_unwinds_opposite_swap_before_sizing_sales(m):
     assert need <= liq <= need + 0.10 * R.value_pre(11), (liq, need)
 
 
-@pytest.mark.parametrize('s', [0, F.STRESS_DEC_ID])
+@pytest.mark.parametrize('s', [0, 1, F.STRESS_DEC_ID, F.STRESS_MID_ID])
 def test_lp_plan_independent_of_solver_noise(m, s):
     """Sixth check: plans must not depend on noise below the solver's tolerance.  The
     perturbation tie-break (1e-6 a unit) sat at HiGHS's tolerance, so among plans it could not
     tell apart its pivoting picked one (W1 run 11 moved with HiGHS's seed and between
     machines).  The lexicographic pass (``solve.lex_pass``) orders the optimal face by stable
-    keys: every LP decision of runs 1, 30, 62 and 25 (its decisions at a 70% operating cash
-    are relaxed: the keyed phase of the relaxation, seventh check m5) gives the same plan
-    under HiGHS seeds 0, 7 and 13 and with every input column scaled by 1 + 1e-12 N(0, 1) (two
-    draws); the objective it gives up is below 1e-6 of the base.  A relaxed decision's phases
-    hold the relaxation and the objective within 1e-9 of their optimum (relative), so its plan
-    moves with the input continuously: the same positions, units within 1e-5 (run 25 month 23:
-    1.3e-6 of a 0.016-unit sale under one draw; plans of 6e5 units).  (Seventh check m11: run
-    2, listed before, is a rule run.)"""
+    keys: every LP decision of runs 1, 30, 62, 25 and 10 (their decisions at a 70% operating
+    cash, or with no BBB eligible, are relaxed), on all four paths, gives the same plan under
+    HiGHS seeds 0, 7 and 13 and with every input column scaled by 1 + 1e-12 N(0, 1) (two
+    draws); the objective it gives up is below 1e-6 of the base.  A relaxed decision is solved
+    in phases, each over the previous phase's optimal face (eighth check m-2: phase 2 capped
+    the relaxation at its solved value, whose noise moved 12 of 16 relaxed plans by up to
+    4e-3 units): the same positions, units within 1e-5 (measured: 1.4e-6).  (Seventh check
+    m11: run 2, listed before, is a rule run; eighth check m-2: paths 1 and 9004 and run 10
+    added.)"""
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'bench'))
     import tiebreak as TB
     seen = relaxed = 0
     try:
-        for r in (1, 30, 62, 25):
+        for r in (1, 30, 62, 25, 10):
             R = m.Path[s].Run[r]
             for t in range(R.v0(), R.last() + 1):
                 if not R.is_decision(t) or R.decision(t)['plan'].method == 'rule':
@@ -1434,6 +1435,28 @@ def test_lp_warm_plan_within_value_bound_of_cold(m):
                 worst = max(worst, dv / base)
                 assert dv <= 1e-9 * base, (s, r, t, dv, base)
     assert worst > 0.0
+
+
+def test_every_lp_name_resolves_with_opening_derivatives(m):
+    """Eighth check m-1: a held derivative's sale group is keyed by its origin cohort and row;
+    an opening-book derivative has a negative origin cohort, and the key (DERIV0 + (cohort <<
+    24) + row) fell below DERIV0 and decoded as a bond group: naming the column raised
+    IndexError (``Model.to_lp``, the explanation of an unbounded decision).  The cohort is now
+    offset inside the key: every column and row of decision (path 0, run 21, month 11) -- 16 of
+    its sellable derivatives come from the opening book -- has a name, and ``to_lp`` writes."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'bench'))
+    import tiebreak as TB
+    R = m.Path[0].Run[21]
+    inp, params = R.Decision[11].inputs(), dict(R.strategy().params)
+    assert (np.asarray(inp.held.cohort)[np.asarray(inp.held.deriv, bool)] < 0).any()
+    pl = TB._solve(inp, params, 0, {})[0]
+    mm, _, _, sol = pl.diagnostics['_model']
+    names = [sol.lp.col_name(j) for j in range(sol.lp.ncol)]
+    assert any(n_.startswith('sell[deriv c-') for n_ in names), names[:5]
+    for i in range(sol.lp.nrow):
+        sol.lp.row_name(i)
+    assert len(mm.to_lp()) > 0
 
 
 def _swap_directions(R, t):
@@ -1532,6 +1555,10 @@ def test_rule_closes_key_rate_gaps_before_buying(m):
                 k = R.decision(t)['plan'].diagnostics['kr_rebalance']
                 gl, why = k['gap_left'], k['gap_cause']
                 assert set(gl) == set(why), (s, r, t)
+                # every gap has a cause (eighth check m-4: 13 keys of run 13 were 'other'),
+                # and the hold-back converged before its safety cap
+                assert 'other' not in why.values(), (s, r, t, why)
+                assert not k['hold_back_capped'], (s, r, t)
                 if 'margin room' in why.values():
                     assert k['bond_purchases_kept'] <= 1e-9, (s, r, t, why, k['bond_purchases_kept'])
                 assert R.kr_gap_left(t) == gl

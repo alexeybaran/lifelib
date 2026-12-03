@@ -202,14 +202,20 @@ strategy parameters (the linear setting reaches the plan as the fixed buffer).
   instruments of the reporting currency sold, once and exactly, for the swaps' stressed
   margin where the room is short: `margin_sales`; the margin the overlay after the
   purchases needs is held back from them -- the decision's own bond purchases undone, the
-  last first, until that overlay fits (`purchases_held_back`; seventh check M1); no margin
-  sale ever follows a bond purchase); before a swap is struck at a key, held
+  last first, until that overlay fits (`purchases_held_back`, `hold_back_rounds`, and
+  `hold_back_capped` should its safety cap of 40 rounds end it; seventh check M1), and what the
+  re-made overlay no longer needs is bought again (`purchases_given_back`; eighth check m-6);
+  the overlay is repeated while it still trades (up to six rounds); no margin sale ever follows
+  a bond purchase); before a swap is struck at a key, held
   swaps there whose risk runs the other way are unwound (`swap_unwound`), before the
   liquidity sales are sized (fifth review F1b; 'swaps' only); the risk left beyond the band by
   key in `gap_left` (also `Run.kr_gap_left`) and why in `gap_cause` ('ladder', 'notional',
-  'no swap', 'margin room' -- only where no bond purchase is kept, `bond_purchases_kept` --
-  or 'other'); the swaps are capped by the cash ladder on the simulated book of the plan
-  (`ladder_short`: what the decision leaves the ladder short); bonds nearest the key are
+  'no swap', 'margin room' -- only where no bond purchase is kept, `bond_purchases_kept`; a key
+  the last plan gave no reason for gets the cap that binds the par swap there on the final
+  book, eighth check m-4); every swap action -- strikes, unwinds of held swaps, undoing this
+  decision's own trades -- is capped by the cash ladder on the simulated book of the plan
+  (`ladder_short`: what the decision leaves the ladder short); a key whose own trade the ladder
+  holds gets no trade against it (one direction a key); bonds nearest the key are
   sold only for what the swaps cannot close (`bond_sales`, by key); `'bonds'` is the earlier
   rule (bonds sold first). Reported per decision in `plan.diagnostics['kr_rebalance']`
   (swap notional and bid-offer, bond and margin sales and their bid-offer). Then shortfall
@@ -292,16 +298,20 @@ bit-equal to the one-shot `lp_decide` on any rerun). One `Decisions` lives on th
 strategy object (`Run.strategy()`), so warm state never crosses runs or trials. In both, the
 plan does not depend on noise below the solver's tolerance (sixth check): the LP is solved to
 primal / dual feasibility tolerances 1e-9 / 1e-10 (`mandate.lp.DEFAULT_OPTIONS`; 1e-10 is
-HiGHS's least) and its optimal face -- columns whose reduced cost is within `solve.LEX_TOL` +
-`LEX_RTOL` |c_j| = 2e-10 + 1e-6 |c_j|, rows whose dual is within 2e-10 (seventh check m1: it
-was an absolute 1e-7) -- is ordered by stable keys of
+HiGHS's least) -- reproducibility rests on these first: on the fixture and W1 the plans are as
+stable without the pass -- and its exact optimal face -- columns whose reduced cost, rows whose
+dual is within `solve.LEX_TOL` = 2e-10, twice the dual tolerance (`LEX_RTOL`, a part relative
+to the column's cost, is 0: eighth check m-3) -- is ordered by stable keys of
 the units (`Model.lexkey`; candidates by issuer, kind, currency, term, netting set and pool row,
 sales by group id, FX by pair; `solve.lex_pass`, in place on column generation's HiGHS
 instance), so HiGHS's seed, a 1e-12 change of an input, exported against compiled or another
 machine give the same plan. The keyed plan is kept only if the first objective is within
-`LEX_ACCEPT` = 1e-9 (relative) of the first solve's (`diag['lex']['rejected']` otherwise); a
-relaxed decision gets the same order in a third phase of the relaxation, a presolve retry the
-pass itself; a model with lexicographic tiers is not passed. Mandate parameter `tiebreak_lex`
+`LEX_ACCEPT` |z| + `LEX_TOL` x (units moved) of the first solve's (absolute and relative); a
+rejected pass is retried once on a face ten times narrower (`diag['lex']['rejected']`,
+`['retry_of']`). A relaxed decision is solved in phases, each over the previous phase's
+optimal face (the least weighted relaxation, then the objective, then the keys; eighth check
+m-2: a row capping the relaxation at its solved value moved the plan with the solver's
+noise); a presolve retry gets the pass; a model with lexicographic tiers is not passed. Mandate parameter `tiebreak_lex`
 (default True); the perturbation `tiebreak_eps` is kept for the first solve.
 
 **Registry** (finding 8). `make(spec, defaults, registry=None)` looks the kind up in
@@ -469,7 +479,14 @@ are removed). `reinvest_source` (fourth round, a setting; default 'saa'): 'decis
 latest decision's own purchases (its pool rows, repriced and struck) instead of the
 representatives, spread and clipped alike (the SAA pool when it bought none); 'hybrid' -- the
 decision's purchases first, the SAA representatives for what their clips leave unplaced (one
-merged plan, `Run.reinvest_pool_ndec`). Proportional
+merged plan, `Run.reinvest_pool_ndec`). **'decision' is not recommended** (eighth check): the
+pool a decision chose feeds the next decision, so a difference between two optimal plans
+propagates and grows -- on the fixture 10-50x more than under 'saa' (end value 1.0e-4 vs
+1.9e-6 relative; month-17 turnover 2.04% vs 1.06%), and on W1 run 11 a 2.2k-unit difference at
+the first decision took the run's turnover from 4.33% to 7.85% (the turnover per decision is
+bimodal, about 0 or 22-39%, and the mode flips on state differences of order 1e-6). A run
+total under 'decision' is not reproducible to the precision of its inputs; report it with a
+spread, not as one figure. Proportional
 cost: each row's half-spread (`bond_half_spread`); derivatives are not bought
 (`reinvest_derivatives`). **Limits** (second review N2): every purchase is clipped by the
 mandate's maximum shares (`limits`: issuer, rating, sector by name; `Run.holdings_by_label`

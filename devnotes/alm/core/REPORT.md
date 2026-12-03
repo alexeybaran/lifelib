@@ -714,7 +714,7 @@ The full compile cycle's raw output is in `results/seventh_check/cycle_4a80b64/`
 * One structural change rather than a counter: a margin sale after a bond purchase now raises
   (`margin_sales_after_purchases` was always 0, so its test could not fail; m9).
 
-**The fixture** (`tables.md`; every rule run, paths 0, 1, 9003, 9004 summed):
+**The fixture** (`tables.md`; every rule run, paths 0, 1, 9003, 9004 summed; path 1's f23970d values corrected at the eighth check, m-7):
 
 | run | setting | gap left, a50f502 | now | of which ladder / notional / no swap / margin room / other | purchases held back | turnover (sum of shares) a50f502 / now |
 |---|---|---|---|---|---|---|
@@ -727,7 +727,7 @@ The full compile cycle's raw output is in `results/seventh_check/cycle_4a80b64/`
 | 13 | bonds | 1,729,239 | 25,636 | 23,306 / 0 / 0 / 0 / 2,330 | 11,294 | 1.6517 / 1.6570 |
 | 14 | swaps | 713,999 | 236,378 | 0 / 236,378 / 0 / 0 / 0 | 0 | 0.0000 / 0.0000 |
 | 15 | swaps | 487,488 | 270,959 | 270,959 / 0 / 0 / 0 / 0 | 19,533 | 0.4916 / 0.4454 |
-| 19 | swaps | 48,756 | 55,303 | 55,303 / 0 / 0 / 0 / 0 | 0 | 0.9625 / 0.9530 |
+| 19 | swaps | 48,756 | 55,303 | 55,303 / 0 / 0 / 0 / 0 | 0 | 0.1354 / 0.1283 |
 | 20 | swaps | 1,076,857 | 686,425 | 328,331 / 358,094 / 0 / 0 / 0 | 0 | 1.2932 / 1.2581 |
 | 22 | swaps | 400,596 | 226,920 | 226,920 / 0 / 0 / 0 / 0 | 8,336 | 0.4520 / 0.4423 |
 | 24 | swaps | 5,200,514 | 4,603,475 | 55,399 / 2,566,837 / 0 / 1,981,239 / 0 | 247 | 0.1366 / 0.1292 |
@@ -745,7 +745,7 @@ The full compile cycle's raw output is in `results/seventh_check/cycle_4a80b64/`
 | 47 | swaps | 737,410 | 296,932 | 55,303 / 241,629 / 0 / 0 / 0 | 0 | 0.1354 / 0.1283 |
 | 67 | swaps | 715,164 | 283,689 | 55,303 / 228,386 / 0 / 0 / 0 | 0 | 0.1354 / 0.1283 |
 
-All 228 rule decisions (paths 0, 1, 9003, 9004): 26,298,970 -> 16,639,420.
+All 224 rule decisions (paths 0, 1, 9003, 9004): 26,298,970 -> 16,639,420.
 Decisions with more gap than at a50f502: 75; of them beyond what the ladder or the notional limit holds: 0.  Decisions leaving a gap for the margin room while keeping bond purchases: 0.
 Ladder left short (rule measure): 42 decisions, sum 25.4, worst 8.0.
 
@@ -756,9 +756,9 @@ Month 11 (same inputs as at a50f502), gap left -- a50f502 / f23970d (as the revi
 | 0 | 15 | 57,651 | 2,312,563 | 60,408 | 1:24 60,408 (ladder) | 52 |
 | 0 | 24 | 667,167 | 3,396,672 | 655,095 | 0:24 641,789 (notional), 1:24 13,272 (ladder), 1:240 35 (notional) | 61 |
 | 0 | 38 | 159 | 425,472 | 0 | -- | 10 |
-| 1 | 15 | 63,123 | 2,312,563 | 68,525 | 1:24 68,525 (ladder) | 55 |
-| 1 | 24 | 655,962 | 3,396,672 | 656,640 | 0:24 641,015 (notional), 1:24 15,584 (ladder), 1:240 42 (notional) | 62 |
-| 1 | 38 | 158 | 425,472 | 0 | -- | 8 |
+| 1 | 15 | 63,123 | 2,457,048 | 68,525 | 1:24 68,525 (ladder) | 55 |
+| 1 | 24 | 655,962 | 3,435,472 | 656,640 | 0:24 641,015 (notional), 1:24 15,584 (ladder), 1:240 42 (notional) | 62 |
+| 1 | 38 | 158 | 326,335 | 0 | -- | 8 |
 | 9003 | 15 | 57,651 | 2,312,563 | 60,408 | 1:24 60,408 (ladder) | 52 |
 | 9003 | 24 | 667,167 | 3,396,672 | 655,095 | 0:24 641,789 (notional), 1:24 13,272 (ladder), 1:240 35 (notional) | 61 |
 | 9003 | 38 | 159 | 425,472 | 0 | -- | 10 |
@@ -768,8 +768,9 @@ Month 11 (same inputs as at a50f502), gap left -- a50f502 / f23970d (as the revi
 
 What is still open at a50f502's level or above is held by the ladder (closing it would leave
 the cash ladder short: the earlier code did, m3) or by the derivative notional limit. Run 24's
-'margin room' gaps are at 70% operating cash, which leaves no room at all: every purchase was
-held back. The 'bonds' setting gains most: run 13 goes from 1.73M of gap to 26k at the same
+'margin room' gaps are at 70% operating cash, which leaves no room at all. At month 23 run 24
+bought nothing to hold back; it sold for margin, and a50f502 left more gap there (corrected at
+the eighth check, m-7: "every purchase was held back" was wrong). The 'bonds' setting gains most: run 13 goes from 1.73M of gap to 26k at the same
 turnover, because the hold-back now funds its receivers too.
 
 **A stale W1 book (orchestrator's rebuild of f23970d).** The W1 base at month 11, before any
@@ -859,7 +860,7 @@ dumped inputs, with the book scaled by 1 + REL N(0, 1) in two draws:
 | m1 | the tie-break face was absolute (1e-7 a unit): it changed 75 of 204 fixture plans that were not ties, giving up up to 2.35e-6 of the objective | the face is relative: a column is free if its reduced cost is within 2e-10 + 1e-6 |c_j| (a row: 2e-10). The keyed plan is rejected if it gives up more than 1e-9 of the first objective. HiGHS's dual tolerance is 1e-10, its least: at 1e-9 a bond's bid-offer of 1e-3 a unit could not be told from one 1e-6 dearer, and the first solve itself picked either by seed | `test_tiebreak_does_not_override_a_relative_difference[1e-3, 0.1, 10]` (the review's pair at every cost scale from a bond's bid-offer up, seeds 0 / 7 / 13 and two perturbations); W1 sweep below |
 | m3 | `plan_swaps` re-applied the ladder cap of the real book in every pass (up to 5x the cap; all 7 unconverged plans) | the ladder is simulated with the plan (cash and receipts of each action); 'unbuy' and 'unsell' are capped by it too; a key whose own trade the ladder holds gets nothing struck against it (one direction a key) | ladder left short on the fixture: 42 decisions, sum 25.4, worst 8.0 (review: f23970d 100 decisions, 24,824; a50f502 75, 2,481) |
 | m4 | the reinvestment test's bound held by definition; the margin test checked a counter that was always 0 | (ii) now separates the targets: under 'next_decision' / 'at_next_decision' (runs 29, 47, 62, 64) the next decision force-sells at most 5% of what the reinvestment bought (measured 0-3%); under 'current' (46, 48, 63) it force-sells more on every path (15-75%). The margin check is independent of the rule: the model's liquidity after the decision less the floor and the post-trade buffer is at most 2e-4 of their sum (the rule's 1.0001 safety factors, m9) | `test_reinvestment_happens_and_is_not_force_sold`; `test_rule_overlay_one_direction_per_key_and_margin_sized_on_the_plan` |
-| m5 | relaxed decisions and the presolve retry had no tie-break (run 25 moved with the seed by 1e-4 units); run 16 warm differed from cold by 1e-3 units | a relaxed decision gets a third, keyed phase (its objective within 1e-9 of phase 2's); the presolve retry gets the pass. Run 16: both solves end on the keyed optimum with no pass iteration; at a near-degenerate vertex the primal tolerance leaves units a hair apart. Documented and bounded | `test_lp_plan_independent_of_solver_noise` (now with relaxed run 25: same positions, units within 1e-5); `test_lp_warm_plan_within_value_bound_of_cold` (warm vs cold within 1e-9 of the base in value on runs 1, 16, 62; 'exact' run 18 identical) |
+| m5 | relaxed decisions and the presolve retry had no tie-break (run 25 moved with the seed by 1e-4 units); run 16 warm differed from cold by 1e-3 units | (refuted at the eighth check, m-2: the keyed phase did not make relaxed plans reproducible; the phases are now taken over each other's optimal faces -- see the eighth-check section) a relaxed decision gets a third, keyed phase (its objective within 1e-9 of phase 2's); the presolve retry gets the pass. Run 16: both solves end on the keyed optimum with no pass iteration; at a near-degenerate vertex the primal tolerance leaves units a hair apart. Documented and bounded | `test_lp_plan_independent_of_solver_noise` (now with relaxed run 25: same positions, units within 1e-5); `test_lp_warm_plan_within_value_bound_of_cold` (warm vs cold within 1e-9 of the base in value on runs 1, 16, 62; 'exact' run 18 identical) |
 | m6 | the pass's cost was quoted against different sweeps | re-measured in one sweep, same inputs, one process: below | `tiebreak_sweep.jsonl` |
 | m7 | positional derivative sale-group keys; `margin_excess` measured by the rule itself; `lex_pass` dropped tier rows; the noise test listed a rule run; REPORT's reason why W1 runs 4 and 14 agree | group keys from the unit's origin cohort and row; the margin bound restated and tested independently (m4); a model with tiers is not passed (`diag['lex']['how']` 'skipped: tiers'); the noise test runs LP runs 1, 30, 62, 25, two draws; the REPORT text corrected (fifth review section) | `test_tiebreak_skips_a_tiered_model` |
 

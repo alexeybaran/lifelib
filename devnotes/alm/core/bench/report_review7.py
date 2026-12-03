@@ -9,7 +9,9 @@ R = Path(__file__).resolve().parent.parent / 'results' / 'seventh_check'
 
 
 def _ld(name):
-    return {(d['s'], d['run'], d['t']): d for d in map(json.loads, open(R / name))}
+    # rule decisions only (eighth check m-7: run 19's LP decisions after its first were counted)
+    return {(d['s'], d['run'], d['t']): d for d in map(json.loads, open(R / name))
+            if d.get('mode') is not None}
 
 
 def main():
@@ -51,13 +53,16 @@ def main():
           '(by cause), purchases held back:\n')
     print('| path | run | a50f502 | f23970d | now | causes | held back |')
     print('|---|---|---|---|---|---|---|')
-    rev = {15: 2312563, 24: 3396672, 38: 425472}
+    # f23970d as the seventh review gives it for path 0 (9003 and 9004 share it), and path 1
+    # as the eighth review measured it (eighth check m-7: path 0's were copied to path 1)
+    rev = {0: {15: 2312563, 24: 3396672, 38: 425472},
+           1: {15: 2457048, 24: 3435472, 38: 326335}}
     for s in (0, 1, 9003, 9004):
         for r in (15, 24, 38):
             k = (s, r, 11)
             d = a[k]
             print(f"| {s} | {r} | {b[k]['gap_left_sum']:,.0f} | "
-                  f"{rev[r]:,.0f} | {d['gap_left_sum']:,.0f} | "
+                  f"{rev[1 if s == 1 else 0][r]:,.0f} | {d['gap_left_sum']:,.0f} | "
                   + (', '.join(f"{key} {v:,.0f} ({d['gap_cause'][key]})"
                                for key, v in d['gap_left'].items()) or '--')
                   + f" | {d['purchases_held_back']:,.0f} |")

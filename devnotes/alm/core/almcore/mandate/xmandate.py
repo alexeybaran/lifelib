@@ -199,7 +199,7 @@ def decision_data(p, state, cands, liab, mkt):
         key = (at['ccy'] * 100 + np.maximum(at['rating'], 0)) * 1000 + band
         # derivatives: one group each, keyed by the unit's identity (its origin cohort and
         # row; seventh check m7: it was its position in the held table)
-        key = np.where(at['deriv'], DERIV0 + (oc << 24) + orow, key)
+        key = np.where(at['deriv'], deriv_group_key(oc, orow), key)
         u, g = np.unique(key[sellable], return_inverse=True)
         grp = np.full(N, -1, np.int64)
         grp[sellable] = g
@@ -341,9 +341,18 @@ def _hash01(codes):
     return (h >> np.uint64(11)).astype(np.float64) / float(1 << 53)
 
 
-# group codes of derivatives (each its own group): DERIV0 + (origin cohort << 24) + origin row,
-# above every bond group code ((ccy x 100 + rating) x 1000 + band)
+# group codes of derivatives (each its own group): DERIV0 + ((origin cohort + COH0) << 24) +
+# origin row, above every bond group code ((ccy x 100 + rating) x 1000 + band); the cohort is
+# offset by COH0 so an opening cohort (negative ids) stays above DERIV0 (eighth check m-1)
 DERIV0 = 1 << 60
+COH0 = 1 << 20
+
+
+def deriv_group_key(oc, orow):
+    oc, orow = np.asarray(oc, np.int64), np.asarray(orow, np.int64)
+    if np.any(oc <= -COH0) or np.any(oc >= COH0) or np.any(orow < 0) or np.any(orow >= 1 << 24):
+        raise ValueError('derivative group key: origin cohort or row out of range')
+    return DERIV0 + ((oc + COH0) << 24) + orow
 
 
 def _n_stress(ev):
@@ -373,7 +382,7 @@ def _haircut(ev, n):
 def _group_label(k):
     if k >= DERIV0:
         oc, orow = divmod(int(k) - DERIV0, 1 << 24)
-        return f'deriv c{oc}r{orow}'
+        return f'deriv c{oc - COH0}r{orow}'
     c, rest = divmod(int(k), 100000)
     r, band = divmod(rest, 1000)
     return f'{CCY[c]},r{r},{2 * band}-{2 * band + 2}y'

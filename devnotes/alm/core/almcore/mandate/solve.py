@@ -159,18 +159,21 @@ def solve_model(m, *, method='lp', pricing=None, options=None, time_limit=60.0, 
     return sol
 
 
-# The optimal face of the tie-break (seventh check m1: it was an absolute 1e-7 per unit, and on
-# columns costing 1e-3 a unit it took 1e-4-relative differences for ties).  A column's reduced
-# cost (a row's dual) is a tie below LEX_TOL + LEX_RTOL |c_j|: the absolute part is twice the
-# solver's dual feasibility tolerance (1e-10, ``lp.DEFAULT_OPTIONS``), the noise a seed or the
-# last bit of an input moves a reduced cost by; the relative part scales it to the column's
-# cost.  A difference below the solver's tolerance (1e-10 a unit) cannot be resolved by any
-# tie-break (the first solve itself stops anywhere within it).  Whatever the face, the keyed plan is kept only if the first objective is within
-# LEX_ACCEPT of the first solve's (relative to |z|; plus rounding, 1e-15 of the gross cost),
-# else the first solve stands
-# (``diag['lex']['rejected']``).  Measured in bench/tiebreak.py.
+# The optimal face of the tie-break.  A column's reduced cost (a row's dual) is a tie below
+# LEX_TOL = 2e-10: twice the solver's dual feasibility tolerance (1e-10, ``lp.DEFAULT_OPTIONS``),
+# the noise a seed or the last bit of an input moves a reduced cost by -- the exact face, which
+# no cost difference the solver can resolve enters (seventh check m1: the face was an absolute
+# 1e-7 a unit; eighth check m-3: a part relative to the column's cost, LEX_RTOL, scaled with
+# carry rather than with the bid-offer the keys may trade, and let them override bid-offer
+# differences up to 3e-5; it is kept as a parameter, 0).  The keyed plan is kept only if the
+# first objective is within LEX_ACCEPT |z| + LEX_TOL x (units moved) of the first solve's -- what
+# the exact face can give up, so an objective near 0 does not reject exact ties; a rejected
+# pass is retried once on a face ten times narrower, then the first solve stands
+# (``diag['lex']['rejected']``).  Reproducibility rests on the solver's tolerances first (on
+# the fixture and W1 the plans are as stable without the pass); the pass orders exact ties.
+# Measured in bench/tiebreak.py.
 LEX_TOL = 2e-10
-LEX_RTOL = 1e-6
+LEX_RTOL = 0.0
 LEX_ACCEPT = 1e-9
 
 
@@ -178,13 +181,16 @@ def _face_tol(cost, tol, rtol):
     return tol + rtol * np.abs(cost)
 
 
-def _accept(cost, x, x2, info):
-    """Whether the keyed plan ``x2`` keeps the first objective (``LEX_ACCEPT``)."""
+def _accept(cost, x, x2, info, tol=LEX_TOL):
+    """Whether the keyed plan ``x2`` keeps the first objective: within ``LEX_ACCEPT |z|`` plus
+    what the face may give up, ``tol`` a unit moved (absolute and relative; eighth check m-3),
+    plus rounding (1e-15 of the gross cost)."""
     z, z2 = float(cost @ x), float(cost @ x2)
+    moved = float(np.abs(x2 - x).sum())
     info['objective_change'] = z2 - z
-    info['moved'] = float(np.abs(x2 - x).sum())
+    info['moved'] = moved
     gross = float(np.abs(cost) @ (np.abs(x) + np.abs(x2)))
-    ok = z2 - z <= LEX_ACCEPT * abs(z) + 1e-15 * gross
+    ok = z2 - z <= LEX_ACCEPT * abs(z) + tol * moved + 1e-15 * gross
     if not ok:
         info['rejected'] = True
     return ok
@@ -214,8 +220,22 @@ def lex_pass(m, lp, res, options=None, tol=None, diag=None, rtol=None):
         return res
     tol = LEX_TOL if tol is None else tol
     rtol = LEX_RTOL if rtol is None else rtol
+    dd = diag if diag is not None else {}
     if getattr(res, 'highs', None) is not None and getattr(res, 'cols', None) is not None:
-        return _lex_inplace(lp, res, lex, tol, rtol, diag)
+        res = _lex_inplace(lp, res, lex, tol, rtol, dd)
+    else:
+        res = _lex_rebuilt(lp, res, lex, tol, rtol, options, dd)
+    if dd.get('lex', {}).get('rejected'):
+        # a narrower face once (eighth check m-3: a rejected pass lost every tie-break)
+        first = dd['lex']
+        res = _lex_rebuilt(lp, res, lex, 0.1 * tol, 0.1 * rtol, options, dd)
+        dd['lex']['retry_of'] = first
+    return res
+
+
+def _lex_rebuilt(lp, res, lex, tol, rtol, options, diag):
+    """``lex_pass`` on a model rebuilt from the compiled matrix (and a restricted master's
+    priced columns)."""
     t0 = time.perf_counter()
     n, mrow = lp.ncol, lp.nrow
     x = np.asarray(res.x, float)
@@ -269,7 +289,7 @@ def lex_pass(m, lp, res, options=None, tol=None, diag=None, rtol=None):
         return res
     x2 = np.zeros(n)
     x2[cols] = r2.x
-    ok = _accept(cost, x, x2, info)
+    ok = _accept(cost, x, x2, info, tol)
     if diag is not None:
         diag['lex'] = info
     if not ok:
@@ -354,7 +374,7 @@ def _lex_inplace(lp, res, lex, tol, rtol, diag):
     sol = h.getSolution()
     x2 = np.zeros(n)
     x2[cols] = np.asarray(sol.col_value)
-    ok = _accept(cost, x, x2, info)
+    ok = _accept(cost, x, x2, info, tol)
     info['time'] = time.perf_counter() - t0
     if diag is not None:
         diag['lex'] = info
@@ -494,8 +514,13 @@ def _elastic(m, lp, fix=None, weight_obj=0.0, options=None, rtol=1e-9, obj2=None
     ignored -- a relaxed decision bought the same plan at every ``bidoffer_mult``.)
     ``obj2`` (over the model's columns) replaces phase 2's objective (``relaxed_range``).
     ``lex`` (the model's keys, ``Model.lexkey``): phase 3, the tie-break of a relaxed decision
-    (seventh check m5) -- phase 2's objective kept within ``LEX_ACCEPT`` of its optimum as one
-    more row, the keyed sum minimised.
+    (seventh check m5), the keyed sum over phase 2's optimal face.
+    Eighth check m-2: each phase is taken over the previous phase's optimal FACE -- columns
+    whose reduced cost exceeds ``LEX_TOL`` fixed at their bound, rows whose dual does held at
+    theirs, as the main pass does -- not under a row capping the previous objective at its
+    solved value (+ ``rtol``): that row's right-hand side carried the solver's noise, and the
+    plan sat on it (12 of 16 relaxed fixture plans moved with the seed, by up to 4e-3 units).
+    A face that does not solve falls back to the capped row.
     Returns (result restricted to the model's columns, violations by named row)."""
     mrow, n = lp.nrow, lp.ncol
     pen = np.empty(mrow)
@@ -520,7 +545,27 @@ def _elastic(m, lp, fix=None, weight_obj=0.0, options=None, rtol=1e-9, obj2=None
     data = np.concatenate([lp.A_data, np.ones(len(rl)), -np.ones(len(rh))])
     r = highs_run(np.concatenate([np.zeros(n), w]), lbx, ubx, lo, hi, (indptr, indices, data),
                   options=options)
+    A1 = (indptr, indices, data)
+    r2 = None
     if weight_obj and r.status == 'Optimal':
+        c2 = weight_obj * (lp.cost + lp.tb) if obj2 is None else np.asarray(obj2, float)
+        lb2, ub2 = _on_face(r, lbx, ubx)
+        # rows phase 1 left unrelaxed stay hard (as below)
+        ub2[n:] = np.where(r.x[n:] > 1e-9, ub2[n:], np.minimum(ub2[n:], 0.0))
+        lb2[n:] = np.minimum(lb2[n:], ub2[n:])
+        rlo, rhi = _held(r, lo, hi)
+        r2 = highs_run(np.concatenate([c2, np.zeros(ns)]), lb2, ub2, rlo, rhi, A1,
+                       options=dict(options or {}, presolve='on'))
+        if r2.status == 'Optimal' and lex is not None and np.any(lex):
+            r3 = _keyed(r2, np.concatenate([c2, np.zeros(ns)]), lex, ns, lb2, ub2, rlo, rhi,
+                        A1, options)
+            if r3 is not None:
+                r2 = r3
+        if r2.status == 'Optimal':
+            r = r2
+        else:
+            r2 = None
+    if weight_obj and r2 is None and r.status == 'Optimal':
         z1 = float(w @ r.x[n:])
         # phase 2: one more row (index mrow), sum w * slack <= z1 (1 + rtol): two entries per
         # elastic column
@@ -540,10 +585,6 @@ def _elastic(m, lp, fix=None, weight_obj=0.0, options=None, rtol=1e-9, obj2=None
         r2 = highs_run(np.concatenate([c2, np.zeros(ns)]), lbx, ub2,
                        np.concatenate([lo, [-INF]]), np.concatenate([hi, [cap]]),
                        (ip2, ix2, da2), options=options)
-        if r2.status == 'Optimal' and lex is not None and np.any(lex):
-            r3 = _keyed(r2, c2, lex, ns, lbx, ub2, lo, hi, cap, (ip2, ix2, da2), mrow, options)
-            if r3 is not None:
-                r2 = r3
         if r2.status == 'Optimal':
             r2.row_act, r2.row_dual = r2.row_act[:mrow], r2.row_dual[:mrow]
             r = r2
@@ -555,23 +596,40 @@ def _elastic(m, lp, fix=None, weight_obj=0.0, options=None, rtol=1e-9, obj2=None
     return r, viol
 
 
-def _keyed(r2, c2, lex, ns, lb, ub, lo, hi, cap, A, mrow, options):
-    """Phase 3 of ``_elastic``: the keyed minimum among phase 2's plans (its objective within
-    ``LEX_ACCEPT`` of the optimum, the relaxation held), or None when the pass fails."""
-    import scipy.sparse as sp_
-    n = len(c2)
-    z2 = float(c2 @ r2.x[:n])
-    ip, ix, da = A
-    A2 = sp_.csc_matrix((da, ix, ip), shape=(mrow + 1, n + ns))
-    obj_row = sp_.csr_matrix(np.concatenate([c2, np.zeros(ns)])[None, :])
-    A3 = sp_.vstack([A2, obj_row]).tocsc()
-    r3 = highs_run(np.concatenate([np.asarray(lex, float), np.zeros(ns)]), lb, ub,
-                   np.concatenate([lo, [-INF, -INF]]),
-                   np.concatenate([hi, [cap, z2 + LEX_ACCEPT * abs(z2)]]), A3,
-                   options=options)
-    if r3.status != 'Optimal':
+def _on_face(r, lb, ub, tol=None):
+    """Column bounds of a solution's optimal face: a column whose reduced cost exceeds ``tol``
+    fixed at the bound it sits at (complementary slackness)."""
+    tol = LEX_TOL if tol is None else tol
+    x, d = np.asarray(r.x, float), np.asarray(r.col_dual, float)
+    lb2, ub2 = np.array(lb, float), np.array(ub, float)
+    fix = np.abs(d) > tol
+    lb2[fix] = ub2[fix] = _snap(x[fix], lb2[fix], ub2[fix])
+    return lb2, ub2
+
+
+def _held(r, lo, hi, tol=None):
+    """Row bounds of a solution's optimal face: a row whose dual exceeds ``tol`` held at the
+    bound it is active at."""
+    tol = LEX_TOL if tol is None else tol
+    y, act = np.asarray(r.row_dual, float), np.asarray(r.row_act, float)
+    rlo, rhi = np.array(lo, float), np.array(hi, float)
+    hold = np.abs(y) > tol
+    rlo[hold] = rhi[hold] = _snap(act[hold], rlo[hold], rhi[hold])
+    return rlo, rhi
+
+
+def _keyed(r2, cost, lex, ns, lb, ub, rlo, rhi, A, options, tol=None):
+    """Phase 3 of ``_elastic``: the keyed minimum over phase 2's optimal face (eighth check
+    m-2), taken as the main pass takes it.  None when the pass fails or gives up more of phase
+    2's objective than the face allows (``_accept``)."""
+    tol = LEX_TOL if tol is None else tol
+    lb3, ub3 = _on_face(r2, lb, ub, tol)
+    rlo3, rhi3 = _held(r2, rlo, rhi, tol)
+    r3 = highs_run(np.concatenate([np.asarray(lex, float), np.zeros(ns)]), lb3, ub3, rlo3, rhi3,
+                   A, options=dict(options or {}, presolve='on'))
+    if r3.status != 'Optimal' or not _accept(cost, np.asarray(r2.x, float),
+                                             np.asarray(r3.x, float), {}, tol):
         return None
-    r3.row_act, r3.row_dual = r3.row_act[:mrow + 1], r3.row_dual[:mrow + 1]
     return r3
 
 
