@@ -8,8 +8,10 @@ from collections import defaultdict
 
 import numpy as np
 
-TIMED = defaultdict(float)
+TIMED = defaultdict(float)     # per key: inclusive time (a call inside another key counts in both)
 COUNTS = defaultdict(int)
+OUTER = defaultdict(float)     # per key: time of the calls made outside every other wrapped call
+_DEPTH = [0]
 
 
 def _wrap(mod, name, key):
@@ -18,18 +20,37 @@ def _wrap(mod, name, key):
         return
 
     def g(*a, **k):
+        _DEPTH[0] += 1
         t0 = time.perf_counter()
         try:
             return f(*a, **k)
         finally:
-            TIMED[key] += time.perf_counter() - t0
+            dt = time.perf_counter() - t0
+            _DEPTH[0] -= 1
+            TIMED[key] += dt
             COUNTS[key] += 1
+            if _DEPTH[0] == 0:
+                OUTER[key] += dt
     g._timed = True
     setattr(mod, name, g)
 
 
+def package_seconds():
+    """The time inside the package functions, each second counted once (outermost wrapped
+    calls only: ``decision.unit_table`` calls ``decision.expected_ladder``, ``assetlib.values``
+    calls ``marketlib.make_context``, ...; summing ``TIMED`` double-counts those)."""
+    return sum(OUTER.values())
+
+
+def reset():
+    TIMED.clear()
+    COUNTS.clear()
+    OUTER.clear()
+
+
 def instrument():
-    """Time the package functions the Cells call (outermost call only counts once per key)."""
+    """Time the package functions the Cells call: per key inclusive (``TIMED``), and the
+    outermost calls only (``OUTER``, ``package_seconds``) for a total that counts once."""
     import almcore.assetlib as al
     import almcore.marketlib as ml
     import almcore.marketlib.fixings as mf
