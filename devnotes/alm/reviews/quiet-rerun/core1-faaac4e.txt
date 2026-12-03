@@ -1,0 +1,56 @@
+faaac4e ALM core: measurements after the second review (rerun.sh --full, 13 min, all green)
+build_ext rc=0 21s
+build_ext_ft rc=0 21s
+w1cmp rc=0 778s
+parity rc=0 669s
+cohorts rc=0 41s
+par rc=0 8s
+par240 rc=0 11s
+Thu Dec  3 01:16:19 UTC 2026
+ 01:16:19 up 26 min,  0 user,  load average: 1.07, 1.23, 1.24
+== rerun --full
+[quiet-run] loadavg at start: 1.07 1.23 1.24
+ 01:16:19 up 26 min,  0 user,  load average: 1.07, 1.23, 1.24
+== library tests: compiled kernels, then pure Python
+47 passed in 2.10s
+24 passed, 1 skipped in 1.27s
+== model tests (exported test model, T = 36) and live-modelx tests
+77 passed in 50.87s
+5 passed in 203.08s (0:03:23)
+== live == exported == compiled (T = 36; 3 paths x 4 runs)
+worst rel {'live_vs_export': 0.0, 'export_vs_compiled': 5.237007983749794e-13} bit-equal {'live_vs_export': True, 'export_vs_compiled': False}
+== W1: 600 months, 5,000-unit sustained book, ~1,000 candidates x 49 decisions (one core)
+core_model_cy run 0 (7 repeats): market 0.65/0.72, liabilities 1.15/1.18, opening_R 0.05/0.06, run 8.93/9.69, report 0.19/0.22, total 11.07/11.80 s (min/median)
+   run phase by package (median s): assetlib.values 2.32, decision.unit_table 2.02, decision.expected_ladder 1.57, assetlib.reprice 0.89, assetlib.value_risk 0.64, mandate.decide 0.38, portfoliolib.receipts_ccy 0.31, portfoliolib.mtm_by_netting 0.14
+   live 4948-5757 (median 5182), created 9800, offered/decision 1006, decisions 49, cohorts max 31, peak RSS 1732 MB, id_cash 1.2e-10 id_value 1.5e-09 on 1.26e+06
+core_model_cy run 1 (1 repeats): market 0.67/0.67, liabilities 1.19/1.19, opening_R 0.08/0.08, run 7.75/7.75, report 0.13/0.13, total 9.82/9.82 s (min/median)
+   run phase by package (median s): decision.unit_table 1.87, decision.expected_ladder 1.55, assetlib.reprice 0.87, assetlib.values 0.70, assetlib.value_risk 0.68, mandate.decide 0.38, portfoliolib.receipts_ccy 0.27, portfoliolib.mtm_by_netting 0.12
+   live 4948-5757 (median 5182), created 9800, offered/decision 1006, decisions 49, cohorts max 31, peak RSS 1534 MB, id_cash 1.8e-11 id_value 1.5e-09 on 1.24e+06
+core_model_cy run 2 (1 repeats): market 0.67/0.67, liabilities 1.26/1.26, opening_R 0.07/0.07, run 9.85/9.85, report 0.19/0.19, total 12.05/12.05 s (min/median)
+   run phase by package (median s): mandate.decide 2.47, decision.expected_ladder 1.80, assetlib.values 1.43, decision.unit_table 1.26, assetlib.reprice 0.98, assetlib.value_risk 0.35, portfoliolib.receipts_ccy 0.25, portfoliolib.mtm_by_netting 0.16
+   live 341-5000 (median 747), created 10182, offered/decision 1006, decisions 49, cohorts max 31, peak RSS 1671 MB, id_cash 1.2e-10 id_value 2.0e-09 on 1.26e+06
+core_model_cy run 3 (1 repeats): market 0.67/0.67, liabilities 1.11/1.11, opening_R 0.07/0.07, run 15.08/15.08, report 0.06/0.06, total 16.98/16.98 s (min/median)
+   run phase by package (median s): assetlib.merge 5.52, assetlib.take 3.52, assetlib.values 1.70, decision.expected_ladder 1.50, decision.unit_table 1.23, assetlib.reprice 0.92, assetlib.receipts 0.84, assetlib.value_risk 0.56
+   live 4948-5757 (median 5182), created 9800, offered/decision 1006, decisions 49, cohorts max 1, peak RSS 4343 MB, id_cash 1.2e-10 id_value 2.2e-09 on 1.26e+06
+core_model_cy run 4 (1 repeats): market 0.66/0.66, liabilities 1.16/1.16, opening_R 0.07/0.07, run 12.96/12.96, report 0.15/0.15, total 14.99/14.99 s (min/median)
+   run phase by package (median s): decision.expected_ladder 3.60, mandate.decide 1.73, assetlib.values 1.32, assetlib.reprice 1.29, portfoliolib.funding_sale 0.85, decision.unit_table 0.71, assetlib.take 0.31, assetlib.value_risk 0.26
+   live 335-5000 (median 933), created 10015, offered/decision 1006, decisions 49, cohorts max 12, peak RSS 1894 MB, id_cash 2.9e-11 id_value 2.0e-09 on 1.26e+06
+== compile (designed trace sample): W1 and the T = 36 parity model
+{"export_s":7.426363964000004,"trace_compile_s":745.0721606970001,"trace_s":272.9,"total_s":755.0442393750001,"peak_rss_mb":4237.703125,"exit":0,"undeclared":[]}{"export_s":7.507196264999948,"trace_compile_s":655.88331775,"trace_s":167.7,"total_s":666.0850538629999,"peak_rss_mb":1680.07421875,"exit":0,"undeclared":[]}
+== W1 exported vs compiled, full horizon (600 months), runs 0-4; beyond a declared range
+worst rel 0.0 not bit-equal {} beyond: IndexError: Path.Run.cash: argument index out of range. Expected t in [-1, 601). Sample the required indices or set 'cells_param_size' in the spec.
+== memory per path (review finding 3): peak RSS collecting 4 vs 16 paths (T = 240, 2,000 units)
+4 paths: 829 MB, 13.9 s
+16 paths: 833 MB, 49.3 s
+== scenarios in parallel (exported, 3.14t, annuity liabilities): 1 / 4 workers, 4 paths
+core_model: 4 paths, 1 workers: 37.16 s, speed-up 1.00x, GIL False, peak RSS 2071 MB, checksum 9.438628e+06
+core_model: 4 paths, 4 workers: 15.08 s, speed-up 2.46x, GIL False, peak RSS 5462 MB, checksum 9.438628e+06
+== many small cohorts: monthly decisions, 240 months (merge off / every decision / >12 / >48)
+no merging                   run 21.32 s, cohorts max 240, end 240, live end 1392, value end 46185.346909, peak RSS 1464 MB
+merge every decision         run 17.36 s, cohorts max 1, end 1, live end 1392, value end 46185.346909, peak RSS 3693 MB
+merge above 12 cohorts       run 9.19 s, cohorts max 12, end 12, live end 1392, value end 46185.346909, peak RSS 1532 MB
+merge above 48 cohorts       run 10.28 s, cohorts max 48, end 48, live end 1392, value end 46185.346909, peak RSS 1404 MB
+ 01:33:53 up 44 min,  0 user,  load average: 1.30, 1.18, 1.13
+raw output: /root/alm_build/core1/rerun_20261203_011619
+== done
+Thu Dec  3 01:33:53 UTC 2026
