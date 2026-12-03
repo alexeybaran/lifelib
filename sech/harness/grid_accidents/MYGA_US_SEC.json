@@ -19,5 +19,17 @@
   "released": "scenario_rate's clamped level",
   "text": "scenario_rate at t",
   "why": "reads scenario_rate(t, MVA_REF_YIELD)"
+ },
+ {
+  "class": "declared",
+  "cell": "model_point",
+  "extra_labels": [
+   "scenario_number",
+   "wd_schedule_number",
+   "mort_schedule"
+  ],
+  "released": "the point's row of the model point table",
+  "text": "the same row with the released numbering of its scenario, withdrawal programme and sex as three more columns (Data.model_points)",
+  "why": "bucket 1: the per-policy numbers the released model holds in Data vectors are columns of the row; every released column is in the row with its value"
  }
 ]

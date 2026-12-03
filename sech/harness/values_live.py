@@ -7,11 +7,15 @@ higher-level one by point_id): net_cf(t) over the frame, and every result_* and 
 both; then every value the released item holds in its caches is compared with the higher-level value of the same
 cell at the same arguments (the integer constants for labels are the same in both texts). DataFrames: same index,
 same columns, each value. Equal means bit-identical; the tolerance (rel 1e-10, abs 1e-7) is reported separately.
-Cells the higher-level text removed are listed with how many values they held.
+A released cell the higher-level text does not have fails the comparison (exit 1), unless it is a cell without
+parameters that the higher-level text has as a Reference of the same name (``point_id``), whose value is then
+compared, or it is listed under ``"__removed__"`` in VALUES_MAP.json with the reason; such cells are reported with
+how many values they held, as are the missing ones.
 VALUES_MAP.json (optional, beside sample_sech.py as values_map.json) maps a released cell whose signature the
 higher-level text changed: {"claims": ["claims", ["ALL"]], "claims_death": ["claims", ["DEATH"]]} compares the
 released claims(t) with the higher-level claims(t, ALL); the extra arguments are Reference names of the
-higher-level Projection, appended to the released arguments.
+higher-level Projection, appended to the released arguments.  ``{"__removed__": {"cell": "reason"}}`` lists the
+released cells the text removed on purpose, covered through their callers.
 """
 import json
 import math
@@ -65,7 +69,8 @@ def main(rel_dir, hi_dir, out, map_path=None):
     reports = [n for n, c in rel.Projection.cells.items()
                if (n.startswith("result_") or n.startswith("check_")) and not c.parameters]
     res = {"points": len(labels), "reports": reports, "compared": 0, "bit_identical": 0, "within_tolerance": 0,
-           "unequal": [], "missing_cells": {}}
+           "unequal": [], "missing_cells": {}, "removed_declared": {}, "as_reference": {}}
+    removed = remap.pop("__removed__", {})
     for i, label in enumerate(labels):
         a, b = rel.Projection[i], hi.Projection[label]
         for t in range(int(a.proj_len())):
@@ -78,7 +83,20 @@ def main(rel_dir, hi_dir, out, map_path=None):
             bname, extra = remap.get(name, (name, []))
             extra = tuple(getattr(b, r) for r in extra)
             if bname not in b.cells:
-                res["missing_cells"][name] = res["missing_cells"].get(name, 0) + len(cell)
+                if not cell.parameters and name in b.refs:
+                    for args in list(cell._impl.data.keys()):
+                        bit, tol, _ = compare(cell._impl.data[args], getattr(b, name))
+                        res["compared"] += 1
+                        res["bit_identical"] += bit
+                        res["within_tolerance"] += tol
+                        res["as_reference"][name] = res["as_reference"].get(name, 0) + 1
+                        if not bit:
+                            res["unequal"].append([label, name, "()", repr(cell._impl.data[args])[:60],
+                                                   repr(getattr(b, name))[:60], tol])
+                elif name in removed:
+                    res["removed_declared"][name] = res["removed_declared"].get(name, 0) + len(cell)
+                else:
+                    res["missing_cells"][name] = res["missing_cells"].get(name, 0) + len(cell)
                 continue
             for args in list(cell._impl.data.keys()):
                 va = cell._impl.data[args]
@@ -91,8 +109,9 @@ def main(rel_dir, hi_dir, out, map_path=None):
                     res["unequal"].append([label, name, repr(args)[:60], repr(va)[:60], repr(vb)[:60], tol])
         del rel.Projection[i], hi.Projection[label]
     res["remapped"] = remap
+    res["removed_reasons"] = removed
     res["seconds"] = round(time.perf_counter() - t0, 1)
-    res["ok"] = not res["unequal"]
+    res["ok"] = not res["unequal"] and not res["missing_cells"]
     rel.close()
     hi.close()
     json.dump(res, open(out, "w"), indent=1)

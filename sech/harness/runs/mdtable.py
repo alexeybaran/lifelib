@@ -2,7 +2,7 @@ import json
 F=__import__("os").environ["SECH_WORK"] + "/final/"
 s=json.load(open(F+"sizes.json")); t=json.load(open(F+"table.json")); g=json.load(open(F+"grid.json"))
 order=["Term_US_SEC","ULB_UK_SEC","CI_UK_SEC","WholeLife_US_SEC","Term_UK_SEC","SPIA_US_SEC","WOL_UK_SEC","UL_US_SEC","IP_UK_SEC","PA_UK_SEC","ULSG_US_SEC","WP_UK_SEC","VUL_US_SEC","DIA_US_SEC","IUL_US_SEC","FIA_US_SEC","VA_US_SEC","RILA_US_SEC","MYGA_US_SEC"]
-acc={"CI_UK_SEC":"64 ⁴","Term_UK_SEC":"64 ⁴","DIA_US_SEC":"36 ⁵","MYGA_US_SEC":"0; 60 ⁶"}
+acc={"CI_UK_SEC":"64 ³","Term_UK_SEC":"64 ³","DIA_US_SEC":"36 ⁴","MYGA_US_SEC":"0; 60 ⁵"}
 print("| model | Data lines/cells: released → tables-only | Projection lines/cells: released → tables-only | code lines changed (Data; Projection) | values bit-identical | released on eb7fcc4 | released on ea86cae | tables-only on ea86cae | ratio (a) | ratio (b) | translate warnings | grid: calls, different | array accidents |")
 print("|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---|---|")
 tot=dict(v=0)

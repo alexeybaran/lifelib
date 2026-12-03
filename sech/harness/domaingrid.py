@@ -1,12 +1,12 @@
 """Domain-equality grid: the released X_SEC against the higher-level X_SECH on direct calls, one model per call.
 
-    source /tmp/claude-0/h/env.sh
+    source $SECH_WORK/env.sh   (SECH_PRODUCTS, SECH_BRANCH, PROPOSED, SECH_PY; sech/harness/runs/README.md)
     $SECH_PY domaingrid.py MODEL [-j JOBS] [--variant NAME ...] [--cell NAME ...] [--cap N]
 
-MODEL is a released model name from /tmp/claude-0/h/models.tsv (e.g. Term_US_SEC). The rule checked, per call: where
+MODEL is a released model name (e.g. Term_US_SEC), found as sech.py finds it. The rule checked, per call: where
 the released Projection refuses, the higher-level one refuses too (type and message may differ); where the released
 one returns a value, the higher-level one returns the same value (exact ==, or both NaN; a Series/DataFrame result is
-the same when every released label is in the higher-level result with an equal value).
+the same when both have the same labels, and columns, with equal values).
 
 Cells: every Projection cell of the released text that is in the higher-level text (or mapped by values_map.json
 beside sample_sech.py) whose formula, in either text, reads Data (``data.`` in the code, docstrings and comments
@@ -23,13 +23,14 @@ Projection is keyed by row position in the variant's table.
 Variants: the committed tables, then for each CSV the Data spaces read, a copy with (a) ``below`` a row keyed below
 the first numeric key (-1; and ``below1``, first - 1, when that is 0 or more), (b) ``beyond`` a row keyed one past
 the largest key (a and b in every group of a grouped table, e.g. every sex), (c) ``gap`` one interior row removed
-(within the first group), each alone, under /tmp/claude-0/h/grid/MODEL/VARIANT/; and with --far, (d) for a table keyed
+(within the first group), (e) ``permuted`` every row in reverse order (any table of two rows or more: the
+text must not depend on the file's row order), each alone, under $SECH_WORK/grid/MODEL/VARIANT/; and with --far, (d) for a table keyed
 by month (``t`` or ``*_mth``), ``far``: a row 1,500 months past each group's last, its non-integer numbers raised by
 0.01, so that a released clamp to the last month an array holds shows.  "Load" is every
 parameterless Data cell of a text evaluated; both refusing is agreement (calls skipped), one refusing is a DIFF.
 One process per variant loads both models (modelx live, model.path pointed into the variant folder).
 
-Output: /tmp/claude-0/h/grid/MODEL.json (per variant and per cell counts, every DIFF with point, args and both
+Output: $SECH_WORK/grid/MODEL.json (per variant and per cell counts, every DIFF with point, args and both
 outcomes) and the line ``MODEL: cells N, calls C, variants V, DIFF D (cells with DIFF: K), array accidents A``.
 
 Array accidents: ``grid_accidents/MODEL.json`` lists, per cell and argument condition, the out-of-range direct calls
@@ -54,10 +55,7 @@ import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-PRODUCTS = Path("/tmp/claude-0/pmain/lifelib/libraries")
-BRANCH = Path("/home/user/lifelib/lifelib/libraries")
-MODELS_TSV = Path("/tmp/claude-0/h/models.tsv")
-GRID = Path("/tmp/claude-0/h/grid")
+GRID = Path(os.environ.get("SECH_WORK", ".")) / "grid"
 TIME_NAMES = {"t", "m", "k", "y", "a", "x", "d", "n", "age", "year", "mth", "month", "dur", "duration", "s"}
 LABEL_NAMES = {"timing", "kind", "name", "basis", "leg", "i", "j", "life", "sub", "sub_id", "fund", "scen", "code"}
 KEY_RE = re.compile(r"(^|_)(age|year|years|mth|month|months|duration|dur|t|x|k)($|_)|^point_id$")
@@ -169,12 +167,11 @@ def spec_size(spec, cell_params, p):
 # Model location and cell selection
 
 def locate(model):
-    for line in MODELS_TSV.read_text().splitlines():
-        f = line.split()
-        if f and f[0] == model:
-            rel_prod, hi_prod = PRODUCTS / f[2], BRANCH / f[2]
-            return rel_prod, hi_prod
-    raise SystemExit(f"{model} not in {MODELS_TSV}")
+    """The released product folder (SECH_PRODUCTS) and the branch's (SECH_BRANCH) that hold MODEL, as sech.py finds
+    them."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import sech
+    return sech.released_dir(model), sech.higher_dir(model)
 
 
 def select_cells(model, rel_prod, hi_prod):
@@ -272,6 +269,8 @@ def doctor(src_text, index_cols):
         csv.writer(buf, lineterminator="\n").writerow(r)
         return buf.getvalue()
 
+    if len(rows) >= 2:
+        out["permuted"] = (text(list(reversed(body))), [], f"the {len(rows)} rows in reverse order")
     if key is None:
         if len(rows) >= 3:
             mid = len(rows) // 2
@@ -365,12 +364,12 @@ def same_value(a, b):
     if isinstance(a, pd.DataFrame) or isinstance(b, pd.DataFrame):
         if not (isinstance(a, pd.DataFrame) and isinstance(b, pd.DataFrame)):
             return False
-        return all(c in b.columns for c in a.columns) and a.index.equals(b.index) and \
+        return set(a.columns) == set(b.columns) and a.index.equals(b.index) and \
             all(same_value(x, y) for c in a.columns for x, y in zip(a[c].tolist(), b[c].tolist()))
     if isinstance(a, pd.Series) or isinstance(b, pd.Series):
         if not (isinstance(a, pd.Series) and isinstance(b, pd.Series)):
             return False
-        return all(k in b.index and same_value(a[k], b[k]) for k in a.index)
+        return set(a.index) == set(b.index) and all(same_value(a[k], b[k]) for k in a.index)
     if isinstance(a, np.ndarray) or isinstance(b, np.ndarray):
         try:
             return np.array_equal(np.asarray(a), np.asarray(b), equal_nan=True)
@@ -386,6 +385,22 @@ def same_value(a, b):
         return bool(a == b)
     except Exception:  # noqa: BLE001
         return repr(a) == repr(b)
+
+
+def declared_extra(a, b, labels):
+    """True when b is the Series a with exactly the declared extra labels added (a's labels equal in b)."""
+    import pandas as pd
+    if not labels or not (isinstance(a, pd.Series) and isinstance(b, pd.Series)):
+        return False
+    if set(b.index) - set(a.index) != set(labels) or not set(a.index) <= set(b.index):
+        return False
+    return all(same_value(a[k], b[k]) for k in a.index)
+
+
+def declared(model):
+    """{cell: [labels]} from the "declared" entries of ``grid_accidents/<MODEL>.json``: a result of the text that is
+    the released Series with these labels added, by design (a row carrying the released numbering columns)."""
+    return {a["cell"]: a["extra_labels"] for a in accidents(model) if a.get("class") == "declared"}
 
 
 def show(o):
@@ -536,6 +551,10 @@ def worker(model, vdir, meta_path, out_path):
                         st["raise_pairs"][pair] = st["raise_pairs"].get(pair, 0) + 1
                     elif oa[0] == "VALUE" and ob[0] == "VALUE" and same_value(oa[1], ob[1]):
                         st["same"] += 1
+                    elif oa[0] == "VALUE" and ob[0] == "VALUE" and declared_extra(oa[1], ob[1],
+                                                                             meta["declared"].get(cell["cell"])):
+                        st["same"] += 1
+                        st["declared"] = st.get("declared", 0) + 1
                     else:
                         st["DIFF"] += 1
                         res["diffs"].append({"point_id": pid, "cell": cell["cell"], "args": list(args),
@@ -554,7 +573,7 @@ def worker(model, vdir, meta_path, out_path):
 
 def worker_env():
     e = dict(os.environ)
-    prop = Path(os.environ.get("PROPOSED") or sys.exit("source /tmp/claude-0/h/env.sh first (PROPOSED unset)"))
+    prop = Path(os.environ.get("PROPOSED") or sys.exit("source $SECH_WORK/env.sh first (PROPOSED unset)"))
     e.update(PYTHONPATH=f"{prop / 'modelx-cython'}:{prop / 'modelx'}", PYTHON_GIL="0", PYTHONHASHSEED="0",
              OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
     return e
@@ -657,7 +676,7 @@ def main(argv):
     meta = {"rel_model_dir": str(rel_prod / model), "hi_model_dir": str(hi_prod / (model + "H")),
             "mpt_file": mpt_file, "points": pick_points(inputs[mpt_file]), "cells": cells, "cap": o.cap,
             "spec": {(",".join(k) if isinstance(k, tuple) else k): v for k, v in spec.items()},
-            "label_max": max(label_consts + [0]), "only_cells": o.cell}
+            "label_max": max(label_consts + [0]), "only_cells": o.cell, "declared": declared(model)}
     env = worker_env()
     py = os.environ.get("SECH_PY", sys.executable)
 
@@ -680,7 +699,7 @@ def main(argv):
         rest = list(ex.map(lambda v: run(v, meta), variants[1:]))
     results = [first] + rest
     params = {c["cell"]: c["params"] for c in cells}
-    accepted, acc_by = accidents(model), {}
+    accepted, acc_by = [a for a in accidents(model) if a.get("class") != "declared"], {}
     for r in results:
         keep = []
         for d in r["diffs"]:
@@ -706,6 +725,8 @@ def main(argv):
             agg = per_cell.setdefault(c, {"calls": 0, "same": 0, "both_raise": 0, "DIFF": 0})
             for k in ("calls", "same", "both_raise", "DIFF"):
                 agg[k] += s[k]
+            if s.get("declared"):
+                agg["declared"] = agg.get("declared", 0) + s["declared"]
             for k, n in s.get("raise_pairs", {}).items():
                 agg.setdefault("raise_pairs", {})[k] = agg.get("raise_pairs", {}).get(k, 0) + n
     calls = sum(r["calls"] for r in results)
@@ -729,6 +750,21 @@ def main(argv):
           f"(cells with DIFF: {len(by_cell)}), array accidents {n_acc}  [{out['seconds']} s]")
     for i, v in sorted(acc_by.items()):
         print(f"  array accident, {accepted[i]['cell']} where {accepted[i]['when']}: {len(v)} calls")
+    for a in accidents(model):
+        if a.get("class") == "declared":
+            n = per_cell.get(a["cell"], {}).get("declared", 0)
+            print(f"  declared, {a['cell']}: the released row with {', '.join(a['extra_labels'])} added: {n} calls")
+    for sk in skipped:
+        print(f"  skipped ({sk['text']}): {sk['cell']}({', '.join(sk['params'])})")
+    pairs = {}
+    for c, agg in per_cell.items():
+        for k, n in agg.get("raise_pairs", {}).items():
+            pairs.setdefault(k, [0, []])
+            pairs[k][0] += n
+            pairs[k][1].append(c)
+    for k, (n, cs) in sorted(pairs.items(), key=lambda x: -x[1][0]):
+        print(f"  both raise, released/text {k}: {n} calls, {len(cs)} cells"
+              + (f" ({', '.join(sorted(cs))})" if k.split('/')[0] != k.split('/')[1] else ""))
     return 0
 
 
