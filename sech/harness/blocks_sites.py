@@ -1,6 +1,8 @@
 """Lowered sites per compiler block in each committed SECH build, from the build's own reports.
 
     blocks_sites.py BUILD_ROOT OUT.json MODEL [MODEL ...]
+    blocks_sites.py --compare MINE_BUILD RELEASED_BUILD     cells with more vector sites or lowered reductions than
+                                                            the released text's, both builds on one compiler
 
 BUILD_ROOT/<MODEL>/<MODEL>H_nomx_cy/ holds the build's ``_mx_table_reads.json`` and ``_mx_admission.json``
 (``sech.py build`` writes them).  Block names are those of the compiler fork's ``devnotes/syntax-blocks.md``
@@ -74,7 +76,35 @@ def sites(build):
                                                                        "pandas")}}
 
 
+def per_cell(build):
+    """{cell: (vector sites lowered, lowered reductions)} of a build, counted as in ``sites``."""
+    a = json.loads((build / "_mx_admission.json").read_text())
+    out = {}
+    for k, v in a.items():
+        if not isinstance(v, dict):
+            continue
+        vec = (v.get("vectors") or {}).get("lowered") or 0
+        red = max(v.get("native_expressions", 0) - len(v.get("native_helpers", [])), 0) + v.get("native_tuple_int_loops", 0)
+        out[k.split("._c_")[-1]] = (vec, red)
+    return out
+
+
+def compare(mine, released):
+    """Cells whose vector sites or lowered reductions exceed the released text's, both built on one compiler."""
+    a, b = per_cell(Path(mine)), per_cell(Path(released))
+    more = {c: (v, b.get(c, (0, 0))) for c, v in a.items()
+            if v[0] > b.get(c, (0, 0))[0] or v[1] > b.get(c, (0, 0))[1]}
+    tot = lambda d, i: sum(x[i] for x in d.values())  # noqa: E731
+    print(f"vector sites {tot(a, 0)} (released {tot(b, 0)}), lowered reductions {tot(a, 1)} (released {tot(b, 1)})")
+    for c, (v, r) in sorted(more.items()):
+        print(f"  MORE THAN RELEASED: {c}: vectors {v[0]} vs {r[0]}, reductions {v[1]} vs {r[1]}")
+    print("OK: no cell has more" if not more else f"{len(more)} cells have more")
+    return 0 if not more else 1
+
+
 def main(argv):
+    if argv[0] == "--compare":
+        sys.exit(compare(argv[1], argv[2]))
     root, out, models = Path(argv[0]), Path(argv[1]), argv[2:]
     res = {m: sites(root / m / f"{m}H_nomx_cy") for m in models}
     out.write_text(json.dumps(res, indent=1))
