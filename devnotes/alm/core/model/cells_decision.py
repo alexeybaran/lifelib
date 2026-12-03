@@ -77,11 +77,6 @@ def linear_dvd(d):
     return np.column_stack([s, -s])
 
 
-def n_stress_cols():
-    k = margin_kind()
-    return len(stresses()) if k == 'stress' else (2 if k == 'linear' else 0)
-
-
 def pool_dvd():
     """[n, S]: change of each candidate's derivative value under each stress column."""
     if margin_kind() == 'linear':
@@ -174,7 +169,7 @@ def cands():
     fw = (dec.expected_ladder(fp, ctx(), np.arange(1, H + 1), C)[:, :, -1] @ P.fxv(dm)
           if bracket() else None)
     t2 = dec.unit_table(fp, assetlib.value_risk(fp, ctx(), P.risk_plan()), ctx(), st,
-                        issuers=issuer_codes(), t=dm, dvd=np.zeros((fp.npkg, n_stress_cols())),
+                        issuers=issuer_codes(), t=dm, dvd=np.zeros((fp.npkg, len(stress_names()))),
                         eligible=mh.eligible(fp, R.param('eligible')), wcf=fw)
     t2.row = t2.row + pb.npkg
     return dec.stack([t1, t2])
