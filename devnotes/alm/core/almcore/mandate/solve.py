@@ -159,7 +159,8 @@ def solve_model(m, *, method='lp', pricing=None, options=None, time_limit=60.0, 
     return sol
 
 
-LEX_TOL = 1e-6          # reduced costs and duals below this are ties (measured: 1e-6..3e-6 stable)
+LEX_TOL = 1e-7          # reduced costs / duals below this are ties (HiGHS's default dual tolerance;
+                        # the first solve is to 1e-9, so 100x its noise; measured in bench/tiebreak.py)
 
 
 def lex_pass(m, lp, res, options=None, tol=None, diag=None):

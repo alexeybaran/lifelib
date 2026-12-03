@@ -16,7 +16,11 @@ from .expr import INF, SCALAR, Block, Part, Attr, ROWS
 from .index import Index
 
 _HINF = highspy.kHighsInf
-DEFAULT_OPTIONS = dict(solver='simplex', presolve='off', threads=1, random_seed=0)
+# CORE-1, sixth check: feasibility tolerances 1e-9 (HiGHS's default 1e-7 left optima a few
+# 1e-7 of the objective apart between pivoting paths, and their duals too loose to find the
+# optimal face from); the lexicographic tie-break then orders that face (solve.lex_pass)
+DEFAULT_OPTIONS = dict(solver='simplex', presolve='off', threads=1, random_seed=0,
+                       primal_feasibility_tolerance=1e-9, dual_feasibility_tolerance=1e-9)
 
 
 def clip(a):

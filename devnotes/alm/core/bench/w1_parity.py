@@ -1,7 +1,8 @@
 """Exported vs compiled W1 on the FULL horizon (600 months): every month of runs 0-3 on path 0
 (cash, value, collateral, units), liability values and key rates at every close; and the
 compiled model's answer to an argument outside a declared range (it must raise naming the Cell
-and the bound).  usage: python bench/w1_parity.py DIR  (DIR from bench/w1_build.py ... compile)"""
+and the bound).  usage: python bench/w1_parity.py DIR [RUN ...]  (DIR from bench/w1_build.py
+... compile; runs 0-4 by default)"""
 import json
 import sys
 import time
@@ -49,6 +50,8 @@ def diff(a, b):
 
 if __name__ == '__main__':
     folder = Path(sys.argv[1]).expanduser()
+    if len(sys.argv) > 2:
+        RUNS = tuple(int(a) for a in sys.argv[2:])
     t = {}
     out = {}
     for pkg in ('core_model', 'core_model_cy'):

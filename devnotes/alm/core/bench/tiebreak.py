@@ -99,14 +99,19 @@ def _solve(inp, params, seed, extra):
 
 
 def _variant(v):
-    extra, tol = {}, None
-    if v == 'nolex':
-        extra = {'tiebreak_lex': False}
-    elif v.startswith('eps:'):
-        extra = {'tiebreak_lex': False, 'tiebreak_eps': float(v[4:])}
-    elif v.startswith('tol:'):
-        tol = float(v[4:])
-    return extra, tol
+    """'lex' | 'nolex' | 'eps:X' | 'tol:X' | 'ftol:X' (HiGHS primal / dual feasibility
+    tolerance), combined with commas: (extra strategy parameters, lex tolerance, ftol)."""
+    extra, tol, ftol = {}, None, None
+    for part in v.split(','):
+        if part == 'nolex':
+            extra['tiebreak_lex'] = False
+        elif part.startswith('eps:'):
+            extra.update(tiebreak_lex=False, tiebreak_eps=float(part[4:]))
+        elif part.startswith('tol:'):
+            tol = float(part[4:])
+        elif part.startswith('ftol:'):
+            ftol = float(part[5:])
+    return extra, tol, ftol
 
 
 def dump(folder, pkg, out, runs):
@@ -127,8 +132,12 @@ def dump(folder, pkg, out, runs):
 def sweep(out, variants):
     files = sorted(Path(out).glob('inputs_r*.pkl'))
     for v in variants:
-        extra, tol = _variant(v)
+        extra, tol, ftol = _variant(v)
         SV.LEX_TOL, keep_tol = (tol if tol is not None else SV.LEX_TOL), SV.LEX_TOL
+        keep_opts = dict(LPM.DEFAULT_OPTIONS)
+        if ftol is not None:
+            LPM.DEFAULT_OPTIONS.update(primal_feasibility_tolerance=ftol,
+                                       dual_feasibility_tolerance=ftol)
         n, unstable, loss, t_on, t_off = 0, [], [], [], []
         for f in files:
             data = pickle.load(open(f, 'rb'))
@@ -153,6 +162,8 @@ def sweep(out, variants):
                 if bad:
                     unstable.append((f.stem, t, bad))
         SV.LEX_TOL = keep_tol
+        LPM.DEFAULT_OPTIONS.clear()
+        LPM.DEFAULT_OPTIONS.update(keep_opts)
         print(json.dumps(dict(variant=v, decisions=n, plans_differing=len(unstable),
                               which=unstable, loss_bp_mean=float(np.mean(loss)),
                               loss_bp_max=float(np.max(loss)),
