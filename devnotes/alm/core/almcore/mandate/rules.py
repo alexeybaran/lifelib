@@ -150,6 +150,54 @@ class _Book:
             if k >= 0:
                 self.inv[lim.attr][k] = self.inv[lim.attr].get(k, 0.0) + u * c_['inv'][i]
 
+    def unsell(self, idx, units):
+        """Undo ``units`` of this decision's own sale of held units ``idx`` (the reverse of
+        ``sell``, a discretionary sale; sixth check m1: the overlay nets its own unwinds)."""
+        D, h = self.D, self.D.held
+        units = np.minimum(units, self.sold[idx])
+        ok = units > 1e-12
+        idx, units = idx[ok], units[ok]
+        if not len(idx):
+            return
+        sg = h['sgn'][idx]
+        self.sold[idx] -= units
+        dq = sg * units
+        self.kr += dq @ h['kr'][idx]
+        self.lad += dq @ h['lad'][idx]
+        self.vccy += dq @ h['vccy'][idx]
+        self.margin.add(h, idx, dq)
+        c = h['ccy'][idx]
+        self.cash -= np.bincount(c, units * h['proceeds'][idx], minlength=D.C)
+        self.cost -= np.bincount(c, units * h['cost'][idx] / self.fx[c], minlength=D.C)
+        self.disc_sold -= float(units @ h['absinv'][idx])
+        for lim in self.p.limits:
+            k = h[lim.attr][idx]
+            m = k >= 0
+            if m.any():
+                s = np.bincount(k[m], dq[m] * h['inv'][idx][m])
+                for i in np.nonzero(s)[0]:
+                    self.inv[lim.attr][int(i)] = self.inv[lim.attr].get(int(i), 0.0) + s[i]
+
+    def unbuy(self, i, u):
+        """Undo ``u`` units of this decision's own purchase of candidate ``i``."""
+        u = min(u, self.buys.get(i, 0.0))
+        if u <= 1e-12:
+            return
+        c_ = self.D.cand
+        c = int(c_['ccy'][i])
+        self.buys[i] -= u
+        self.cash[c] += u * c_['price'][i]
+        self.cost[c] -= u * c_['cost_cash'][i] / self.fx[c]
+        self.kr -= u * c_['kr'][i]
+        self.lad -= u * c_['lad'][i]
+        self.vccy -= u * c_['vccy'][i]
+        self.margin.add(c_, np.array([i]), np.array([-u]))
+        self.bought -= abs(u * c_['inv'][i])
+        for lim in self.p.limits:
+            k = int(c_[lim.attr][i])
+            if k >= 0:
+                self.inv[lim.attr][k] = self.inv[lim.attr].get(k, 0.0) - u * c_['inv'][i]
+
     def convert(self, o, c, amt):
         if amt <= 0:
             return
@@ -383,7 +431,8 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                     k = f'{cc}:{int(KEY_MONTHS[j])}'
                     krs['by_key'][k] = krs['by_key'].get(k, 0.0) + v
     krs = dict(by_key={}, mode='bonds' if kr_by_bonds else 'swaps', bond_sales=0.0, bond_bidoffer=0.0,
-               swap_notional=0.0, swap_bidoffer=0.0, margin_sales=0.0, swap_unwound=0.0)
+               swap_notional=0.0, swap_bidoffer=0.0, margin_sales=0.0, swap_unwound=0.0,
+               margin_sales_after_purchases=0)
 
     def _kr_sold(before):
         d = np.maximum(B.sold - before, 0.0)
@@ -452,97 +501,183 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
         buffer) (``targets``), so the buffer may use the cash above the floor -- the ladder's
         cash counts towards floor + buffer too -- as long as each currency's ladder is held
         (fifth review F1: this subtracted the ladder and then the whole buffer, ladder +
-        buffer, and the rule sold about 15x the margin its swaps needed)."""
+        buffer, and the rule sold about 15x the margin its swaps needed).  All currencies'
+        cash counts, less each currency's shortfall below its own ladder (sixth check m7: it
+        was a jump to 0 when the reporting currency was below its ladder, and m2: foreign
+        cash above its ladder was not counted, so the margin sale overshot by it)."""
         t0 = np.maximum(need - B.lad.reshape(C, nb), 0.0).max(1) * 1.001
-        if B.cash[rep] < t0[rep]:
-            return 0.0
-        others = float(np.delete(t0 * fx, rep).sum()) if C > 1 else 0.0
-        return max(B.cash[rep] * fx[rep] + others - floor * 1.0001, 0.0) / 1.0001
+        short = float(np.maximum(t0 - B.cash, 0.0) @ fx)       # ladders the cash does not meet
+        return max(float(B.cash @ fx) - floor * 1.0001 - short, 0.0) / 1.0001
 
     held_irs = np.nonzero(h['deriv'] & (h['kind'] == 1))[0] if h.n else np.zeros(0, int)
     near_h = (np.argmin(np.abs(np.maximum(h['last'] - D.as_of, 0)[:, None]
                                - KEY_MONTHS[None, :]), axis=1) if h.n else np.zeros(0, int))
 
-    def plan_swaps(over_only):
-        """[('sell', held index, units) | ('buy', candidate, units)] closing key-rate gaps beyond
-        the band (``over_only``: only where the assets are too sensitive), keys from the
-        longest: held swaps at the key whose risk runs the other way are unwound first (fifth
-        review F1b: less notional, margin released, the same bid-offer measure), then par
-        swaps at the key tenor, within the derivative notional limit and the ladder."""
+    tenor_c = D.cands.book.u_tenor[c['row']]
+    near_c = np.argmin(np.abs(np.asarray(tenor_c, float)[:, None] - KEY_MONTHS[None, :]), axis=1)
+    # this decision's own swap trades by (currency, key) column: [kind, index, units] with kind
+    # 'sell' (an unwind) or 'buy' -- the overlay nets against them (sixth check m1)
+    ledger = {}
+    margin_sold = np.zeros(h.n)                   # units sold for margin in this decision
+
+    def risk(kind, i, col):
+        """Change of key-rate risk at ``col`` per unit of an action."""
+        if kind in ('sell', 'unsell'):
+            e = -h['sgn'][i] * h['kr'][i, col]
+            return e if kind == 'sell' else -e
+        e = c['kr'][i, col]
+        return e if kind == 'buy' else -e
+
+    def col_of(kind, i):
+        if kind in ('sell', 'unsell'):
+            return int(h['ccy'][i]) * J + int(near_h[i])
+        return int(c['ccy'][i]) * J + int(near_c[i])
+
+    def plan_swaps(over_only, passes=6):
+        """[(kind, index, units)] closing key-rate gaps beyond the band (``over_only``: only
+        where the assets are too sensitive), keys from the longest, on a simulated book and
+        repeated until no key needs a trade (a swap moves the other keys' risk too: the
+        sixth check's m2 -- a shorter key's swap put a longer key back over its band).  At each
+        (currency, key) one direction per decision (sixth check m1): this decision's own swap
+        trades there that run against the gap are undone first ('unsell' an unwind, 'unbuy' a
+        purchase), then held swaps whose risk runs the other way are unwound (fifth review
+        F1b), then par swaps at the key tenor are struck, within the derivative notional limit
+        and the ladder.  The plan is netted per instrument."""
+        sim_kr = B.kr.copy()
+        sim_sold = B.sold.copy()
+        sim_led = {k: [list(e) for e in v] for k, v in ledger.items()}
+        net = {}                                         # ('sell' | 'buy', index) -> units
         notional_left = p.deriv_notional_max * base - float(h['absq'] @ h['notional']) \
             - sum(abs(u) * c['notional'][i] for i, u in B.buys.items()) \
             + float(B.sold @ h['notional'])
         sw = np.nonzero((c['kind'] == 1) & live)[0]
-        tenor_c = D.cands.book.u_tenor[c['row']]
+
+        def act(kind_, i, v, col):
+            nonlocal notional_left
+            base_ = 'sell' if kind_ in ('sell', 'unsell') else 'buy'
+            sg = 1.0 if kind_ in ('sell', 'buy') else -1.0
+            net[(base_, i)] = net.get((base_, i), 0.0) + sg * v
+            if base_ == 'sell':
+                sim_kr[:] += sg * v * (-h['sgn'][i] * h['kr'][i])
+                sim_sold[i] += sg * v
+                notional_left += sg * v * h['notional'][i]
+            else:
+                sim_kr[:] += sg * v * c['kr'][i]
+                notional_left -= sg * v * c['notional'][i]
+            led = sim_led.setdefault(col, [])
+            if sg > 0:
+                led.append([base_, i, v])
+            else:
+                for e in led:
+                    if e[0] == base_ and e[1] == i and v > 0:
+                        d_ = min(e[2], v)
+                        e[2] -= d_
+                        v -= d_
+
+        for _ in range(passes):
+            moved = False
+            for cc in range(C):
+                for j in range(J - 1, -1, -1):
+                    col = cc * J + j
+                    gap = D.L_kr[col] - sim_kr[col]
+                    if abs(gap) <= band[col] or (over_only and gap <= band[col]):
+                        continue
+                    # purchases undone before unwinds: a held swap goes before a new one
+                    for kind_, i, u in sorted(sim_led.get(col, []),
+                                              key=lambda e: (e[0] != 'buy', -e[2])):
+                        if abs(gap) <= 1e-9 or u <= 1e-12:
+                            continue
+                        back = 'unsell' if kind_ == 'sell' else 'unbuy'
+                        e = risk(back, i, col)
+                        if np.sign(e) != np.sign(gap) or e == 0:
+                            continue
+                        v = min(u, gap / e)
+                        if v > 1e-12:
+                            act(back, i, v, col)
+                            gap -= v * e
+                            moved = True
+                    if abs(gap) <= 0.5 * band[col]:
+                        continue
+                    if len(held_irs) and not kr_by_bonds:
+                        hi = held_irs[(h['ccy'][held_irs] == cc) & (near_h[held_irs] == j)]
+                        left = h['free'][hi] - sim_sold[hi]
+                        e = -h['sgn'][hi] * h['kr'][hi, col]
+                        ok = (left > 1e-12) & (np.sign(e) == np.sign(gap)) & (e != 0)
+                        for k in hi[ok][np.argsort(-np.abs(e[ok]), kind='stable')]:
+                            if abs(gap) <= 1e-9:
+                                break
+                            ek = -h['sgn'][k] * h['kr'][k, col]
+                            u = min(h['free'][k] - sim_sold[k], gap / ek)
+                            if u > 1e-12:
+                                act('sell', int(k), float(u), col)
+                                gap -= u * ek
+                                moved = True
+                    if abs(gap) <= 0.5 * band[col] or notional_left <= 0:
+                        continue
+                    # the par swap at the key tenor (within six months: a candidate starts at
+                    # the node's spot date, so its term in months may differ from the key)
+                    cand = sw[(c['ccy'][sw] == cc) & (np.abs(tenor_c[sw] - KEY_MONTHS[j]) <= 6)]
+                    cand = cand[np.sign(c['kr'][cand, col]) == np.sign(gap)]
+                    if not len(cand):
+                        continue
+                    i = int(cand[np.lexsort((c['hash'][cand], c['netting'][cand]))[0]])
+                    want = min(gap / c['kr'][i, col],
+                               notional_left / max(c['notional'][i], 1e-12), ladder_cap(i))
+                    if want > 1e-9:
+                        act('buy', i, float(want), col)
+                        moved = True
+            if not moved:
+                break
         out = []
-        for cc in range(C):
-            for j in range(J - 1, -1, -1):
-                col = cc * J + j
-                gap = D.L_kr[col] - B.kr[col]
-                if abs(gap) <= band[col] or (over_only and gap <= band[col]):
-                    continue
-                # unwind first: per unit sold the risk changes by -sgn x kr ('swaps' only: the
-                # 'bonds' setting is the earlier rule, which struck swaps without netting)
-                if len(held_irs) and not kr_by_bonds:
-                    hi = held_irs[(h['ccy'][held_irs] == cc) & (near_h[held_irs] == j)]
-                    left = h['free'][hi] - B.sold[hi]
-                    e = -h['sgn'][hi] * h['kr'][hi, col]
-                    ok = (left > 1e-12) & (np.sign(e) == np.sign(gap)) & (e != 0)
-                    for k in hi[ok][np.argsort(-np.abs(e[ok]), kind='stable')]:
-                        if abs(gap) <= 1e-9:
-                            break
-                        ek = -h['sgn'][k] * h['kr'][k, col]
-                        u = min(h['free'][k] - B.sold[k], gap / ek)
-                        if u > 1e-12:
-                            out.append(('sell', int(k), float(u)))
-                            gap -= u * ek
-                            notional_left += u * h['notional'][k]
-                if abs(gap) <= 0.5 * band[col] or notional_left <= 0:
-                    continue
-                # the par swap at the key tenor (within six months: a candidate starts at the
-                # node's spot date, so its term in months may differ from the key by one)
-                cand = sw[(c['ccy'][sw] == cc) & (np.abs(tenor_c[sw] - KEY_MONTHS[j]) <= 6)]
-                cand = cand[np.sign(c['kr'][cand, col]) == np.sign(gap)]
-                if not len(cand):
-                    continue
-                i = int(cand[np.lexsort((c['hash'][cand], c['netting'][cand]))[0]])
-                want = min(gap / c['kr'][i, col], notional_left / max(c['notional'][i], 1e-12),
-                           ladder_cap(i))
-                if want > 1e-9:
-                    out.append(('buy', i, float(want)))
-                    notional_left -= want * c['notional'][i]
+        for (base_, i), v in sorted(net.items(), key=lambda kv: (kv[0][0] == 'buy', kv[0][1])):
+            if abs(v) <= 1e-12:
+                continue
+            if base_ == 'sell':
+                out.append(('sell' if v > 0 else 'unsell', int(i), float(abs(v))))
+            else:
+                out.append(('buy' if v > 0 else 'unbuy', int(i), float(abs(v))))
+        # undo and unwind (margin released) before striking
+        out.sort(key=lambda x: x[0] == 'buy')
         return out
+
+    def effect(kind, i, x):
+        """(margin change [table, index, units], reporting cash change) of ``x`` units."""
+        if kind in ('sell', 'unsell'):
+            sg = 1.0 if kind == 'sell' else -1.0
+            cc = int(h['ccy'][i])
+            dc = sg * x * h['proceeds'][i] * fx[cc]
+            return (h, i, -h['sgn'][i] * sg * x), (dc if cc == rep else min(dc, 0.0))
+        sg = 1.0 if kind == 'buy' else -1.0
+        cc = int(c['ccy'][i])
+        dc = -sg * x * c['price'][i] * fx[cc]
+        return (c, i, sg * x), (dc if cc == rep else min(dc, 0.0))
 
     def plan_margin(plan_):
         """(the requirement the plan adds beyond the cash available to the margin -- the
-        buffer after it + its fees less ``room`` --, the plan's fees)."""
+        buffer after it less the room and the cash the plan itself brings or takes: a
+        purchase's price with its fee, an unwind's proceeds net of its cost (sixth check m2: an
+        unwind's cost was counted again as a fee) --, the cash it takes)."""
         tmp = B.margin.copy()
-        fees = 0.0
+        dcash = 0.0
         for kind_, i, u in plan_:
-            if kind_ == 'buy':
-                tmp.add(c, np.array([i]), np.array([u]))
-                fees += u * c['cost'][i]
-            else:
-                tmp.add(h, np.array([i]), np.array([-h['sgn'][i] * u]))
-                fees += u * h['cost'][i]
-        return tmp.buffer() + fees - room(), fees
+            (tab, ii, dq), dc = effect(kind_, i, u)
+            tmp.add(tab, np.array([ii]), np.array([dq]))
+            dcash += dc
+        return tmp.buffer() - room() - dcash, -dcash
 
-    def unwind_cap(i, u):
-        """Most of ``u`` units of held swap ``i`` that can be unwound while the buffer stays
-        within the cash above the floor (an unwind pays the swap's value and changes the
-        buffer: the stressed change and the window's flows it carried) -- or, where the
-        headroom is already short (before the liquidity sales), without making it shorter;
-        the headroom is concave in the units, bisected."""
-        cc = int(h['ccy'][i])
-        sgn = h['sgn'][i]
+    def action_cap(kind, i, u):
+        """Most of ``u`` units of an action that keep the buffer within the cash above the
+        floor -- or, where the headroom is already short, do not make it shorter; the headroom
+        is concave in the units, bisected (a purchase: ``_Margin.cap``)."""
+        if kind == 'buy':
+            return min(u, B.margin.cap(c, i, room(), c['cost'][i]))
 
         def head(x):
+            (tab, ii, dq), dc = effect(kind, i, x)
             tmp = B.margin.copy()
-            tmp.add(h, np.array([i]), np.array([-sgn * x]))
-            dc = x * h['proceeds'][i] * fx[cc]
-            dc = dc if cc == rep else min(dc, 0.0)
+            tmp.add(tab, np.array([ii]), np.array([dq]))
             return room() + dc - tmp.buffer()
-        floor_h = min(head(0.0), 0.0)        # an unwind may not make the headroom worse
+        floor_h = min(head(0.0), 0.0)
         if head(u) >= floor_h:
             return u
         lo, hi = 0.0, u
@@ -551,77 +686,160 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
             lo, hi = (mid, hi) if head(mid) >= floor_h else (lo, mid)
         return lo
 
-    def swap_overlay(over_only, raise_margin, unwinds_only=False):
-        """Execute ``plan_swaps``: the unwinds, then the new swaps; with ``raise_margin`` the
-        margin the plan needs beyond the cash available is raised once, exactly (fifth review
-        F1: on the increment, ``room`` net of the ladder), by selling cash instruments of the
-        reporting currency (``margin_sales``); otherwise each new swap is capped by the room."""
-        plan_ = plan_swaps(over_only)
-        if unwinds_only:
-            plan_ = [x for x in plan_ if x[0] == 'sell']
-        if not plan_:
-            return
+    def book(kind_, i, u):
+        """Execute one action and keep the ledger."""
+        col = col_of(kind_, i)
+        led = ledger.setdefault(col, [])
+        if kind_ == 'sell':
+            B.sell(np.array([i]), np.array([u]))
+            krs['swap_unwound'] += u * h['notional'][i]
+            krs['swap_bidoffer'] += u * h['cost_deriv'][i]
+            led.append(['sell', i, u])
+        elif kind_ == 'unsell':
+            B.unsell(np.array([i]), np.array([u]))
+            krs['swap_unwound'] -= u * h['notional'][i]
+            krs['swap_bidoffer'] -= u * h['cost_deriv'][i]
+            _take(led, 'sell', i, u)
+        elif kind_ == 'buy':
+            cc = int(c['ccy'][i])
+            fee = u * c['cost'][i] / fx[cc]
+            if B.cash[cc] < fee and cc != rep:              # pay the fee in its currency
+                B.convert(rep, cc, (fee - B.cash[cc]) * fx[cc] / fx[rep] / (1 - p.fx_cost))
+            B.buy(i, u)
+            krs['swap_notional'] += u * c['notional'][i]
+            krs['swap_bidoffer'] += u * c['cost_deriv'][i]
+            led.append(['buy', i, u])
+        else:
+            B.unbuy(i, u)
+            krs['swap_notional'] -= u * c['notional'][i]
+            krs['swap_bidoffer'] -= u * c['cost_deriv'][i]
+            _take(led, 'buy', i, u)
+
+    def _take(led, kind_, i, u):
+        for e in led:
+            if e[0] == kind_ and e[1] == i and u > 0:
+                d_ = min(e[2], u)
+                e[2] -= d_
+                u -= d_
+
+    def raise_margin(plan_):
+        """Sell cash instruments of the reporting currency for the margin the plan needs beyond
+        the cash available, once, re-measured (the sale's own bid-offer and relief) and a hair
+        (1e-9 of the room) beyond the measure, so rounding cannot leave the plan a few 1e-12
+        short of fitting -- a merged and an unmerged book must take the same branch.  Returns
+        whether the plan fits."""
         short, _ = plan_margin(plan_)
-        # re-measured (the sale's own bid-offer and relief), and raised a hair (1e-9 of the
-        # room) beyond the measure, so rounding cannot leave the plan a few 1e-12 short of
-        # fitting -- a merged and an unmerged book must take the same branch
         eps = 1e-9 * max(room(), 1.0)
-        for _ in range(3 if raise_margin else 0):
+        for _ in range(3):
             if short <= 0:
                 break
+            if B.bought > 0:
+                krs['margin_sales_after_purchases'] += 1
             s0 = B.sold.copy()
             _sell_for(B, np.nonzero(cashinst & (h['ccy'] == rep))[0], (short + eps) / fx[rep],
                       sale_mode, hash_h)
             d_ = np.maximum(B.sold - s0, 0.0)
+            margin_sold[:] += d_
             krs['margin_sales'] += float(d_ @ h['absinv'])
             krs['bond_bidoffer'] += float(d_ @ h['cost_cash'])
             short, _ = plan_margin(plan_)
-        fits = short <= 0
+        return short <= 0
+
+    def give_back():
+        """Undo the part of this decision's margin sale the book no longer needs (the bonds
+        sold for margin move the key rates, and the round that follows may release margin):
+        the margin-sold units bought back pro rata, re-measured."""
+        for _ in range(3):
+            excess = -plan_margin([])[0]
+            idx = np.nonzero(margin_sold > 1e-12)[0]
+            if excess <= 1e-9 * max(room(), 1.0) or not len(idx):
+                return
+            val = float(margin_sold[idx] @ h['proceeds'][idx]) * fx[rep]
+            f = min(1.0, excess / val) if val > 0 else 0.0
+            u = f * margin_sold[idx]
+            B.unsell(idx, u)
+            margin_sold[idx] -= u
+            krs['margin_sales'] -= float(u @ h['absinv'][idx])
+            krs['bond_bidoffer'] -= float(u @ h['cost_cash'][idx])
+
+    def execute(plan_, fits=None):
+        """Execute a plan in order; unless it fits the cash above the floor, each action is
+        capped by the margin headroom (``action_cap``)."""
+        if fits is None:
+            fits = plan_margin(plan_)[0] <= 0
+        short_cols = set()                  # a key whose unwinds the room cut short
         for kind_, i, u in plan_:
-            if kind_ == 'sell':
-                if not fits:
-                    u = unwind_cap(i, u)
-                B.sell(np.array([i]), np.array([u]))
-                krs['swap_unwound'] += u * h['notional'][i]
-                krs['swap_bidoffer'] += u * h['cost_deriv'][i]
-                continue
-            u = u if fits else min(u, B.margin.cap(c, i, room(), c['cost'][i]))
-            if u > 1e-9:
-                cc = int(c['ccy'][i])
-                fee = u * c['cost'][i] / fx[cc]
-                if B.cash[cc] < fee and cc != rep:              # pay the fee in its currency
-                    B.convert(rep, cc, (fee - B.cash[cc]) * fx[cc] / fx[rep] / (1 - p.fx_cost))
-                B.buy(i, u)
-                krs['swap_notional'] += u * c['notional'][i]
-                krs['swap_bidoffer'] += u * c['cost_deriv'][i]
+            u0 = u
+            u = u if fits else action_cap(kind_, i, u)
+            if kind_ == 'buy' and col_of(kind_, i) in short_cols:
+                continue                    # no new swap where a held one could still go
+            if kind_ in ('sell', 'unsell', 'unbuy') and u < u0 * (1 - 1e-9):
+                short_cols.add(col_of(kind_, i))
+            if u > 1e-12:
+                book(kind_, i, u)
+
     if p.allow_derivatives and not kr_by_bonds:
         # fifth review F1b: held swaps whose risk runs against a key-rate gap beyond the band
         # are unwound first -- before the liquidity sales are sized, since an unwind changes
         # the buffer (on the hedged fixture position the overlay unwound the payer after the
         # sales had raised its 1.1M buffer, and the cash sat idle)
-        swap_overlay(False, False, unwinds_only=True)
+        execute([x for x in plan_swaps(False) if x[0] == 'sell'], fits=False)
     shortfall_sales()
     target = targets()
     trace.append(('after shortfall sales', B.cash.copy(), target.copy()))
     if p.allow_derivatives:                      # reserve the stressed VM of a swap overlay
         target[rep] += p.vm_stress_bp * float(np.abs(D.L_kr - B.kr).sum()) / KR_SCALE / fx[rep]
     if rebalance and not kr_by_bonds and p.allow_derivatives:
-        # key-rate rebalancing by swaps (fourth round): where the assets are too sensitive,
-        # payer / receiver swaps before any purchase (the earlier rule sold bonds here)
-        swap_overlay(True, True)
+        # key-rate rebalancing by swaps (fourth round), sized as one netted plan (sixth check
+        # m2): the swaps for every gap -- payers where the assets are too sensitive, receivers
+        # where they are not, each key netted against this decision's own trades -- and the
+        # margin of that whole plan raised once, before any purchase.  The part where the
+        # assets are too sensitive is struck now; the rest after the purchases (which may close
+        # it with bonds), within the margin held back for it -- never by a later sale
+        # struck whole if the reporting currency's cash instruments can raise its margin (else
+        # each swap within the room); the margin raised once on the book as it then is (sixth
+        # check m2: it was raised for the first swaps alone, before the receivers and the bond
+        # sales lowered it); the bonds sold for margin move the key rates too, so the plan is
+        # redone on the new book (at most three rounds; the rounds net: one direction a key)
+        cap_ = np.nonzero(cashinst & (h['ccy'] == rep))[0]
+
+        def strike(over_only):
+            plan_all = plan_swaps(over_only)
+            if plan_all:
+                sellable = float(((h['free'][cap_] - B.sold[cap_]) * h['proceeds'][cap_])
+                                 .sum()) * fx[rep]
+                execute(plan_all, fits=plan_margin(plan_all)[0] <= 0.99 * sellable)
+            return bool(plan_all)
+        # where the assets are too sensitive, before any purchase (rounds: a swap moves the
+        # other keys' risk too)
+        for _ in range(3):
+            if not strike(True):
+                break
         # what the swaps could not close (notional limit, margin room, no swap at the key):
-        # bonds nearest the key sold, reported -- before the purchases, which reinvest them
+        # bonds nearest the key sold, reported -- before the purchases
         s0 = B.sold.copy()
         kr_sales()
         _kr_sold(s0)
+        # the margin, once, on the decision's netted plan (sixth check m2): when the whole
+        # plan -- with the receivers the remaining gaps need, which may release margin -- still
+        # needs more than the cash above the floor, nothing will be bought, so those swaps are
+        # struck now too and the margin is raised on the book they leave; the bonds sold for it
+        # move the key rates, so one more round follows, and what the book then no longer
+        # needs is bought back (``give_back``)
+        if plan_margin(plan_swaps(False))[0] > 0:
+            for _ in range(3):
+                if not strike(False):
+                    break
+            raise_margin([])
+            if strike(False):
+                raise_margin([])
+            give_back()
         target = targets()                  # the swaps' margin buffer is held before buying
-        if p.allow_derivatives:
-            target[rep] += p.vm_stress_bp * float(np.abs(D.L_kr - B.kr).sum()) / KR_SCALE / fx[rep]
-            # the margin the remaining gaps' swaps will need is held back from the purchases
-            # (fifth review F1: no purchase funded by a sale made for margin)
-            rest, _ = plan_margin(plan_swaps(False))
-            if rest > 0:
-                target[rep] += rest / fx[rep]
+        target[rep] += p.vm_stress_bp * float(np.abs(D.L_kr - B.kr).sum()) / KR_SCALE / fx[rep]
+        if krs['margin_sales'] > 0:
+            # a decision that sold for margin buys nothing with it (fifth review F1): what the
+            # re-measured sale left over stays in cash (``margin_excess``)
+            target = np.maximum(target, B.cash)
         trace.append(('after key-rate swaps', B.cash.copy(), target.copy()))
     # reserve the margin buffer and fees of the FX hedge (step 5) before buying
     # and the cash its settlement takes from the ladder, by currency
@@ -701,7 +919,12 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
         if u > 1e-9:
             B.buy(i, u)
     if p.allow_derivatives:
-        swap_overlay(False, rebalance and not kr_by_bonds)
+        execute(plan_swaps(False))              # within the room: no sale after a purchase
+    # what the margin sales left above the requirement (sixth check m2: they are sized on the
+    # decision's netted plan, so ~0 whenever they happened)
+    t_end = targets()
+    krs['margin_excess'] = float(max(float(B.cash @ fx) - float(t_end @ fx), 0.0)) \
+        if krs['margin_sales'] > 0 else 0.0
     trace.append(('after overlay', B.cash.copy(), target.copy()))
     # the key-rate risk left beyond the band (the swaps limited by the notional limit, the
     # ladder's cash or the margin room; no swap at the key), by key -- reported
@@ -751,7 +974,7 @@ def _held_hash(h):
 
 def _plan(B, D, p, state, mkt, sale_mode):
     h, c = D.held, D.cand
-    keys = np.array(sorted(B.buys), np.int64)
+    keys = np.array(sorted(i for i, u in B.buys.items() if u > 1e-12), np.int64)
     rows = c['row'][keys] if len(keys) else np.zeros(0, np.int64)
     o = np.argsort(rows, kind='stable')
     keys, rows = keys[o], rows[o]

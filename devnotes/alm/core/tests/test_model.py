@@ -1329,6 +1329,66 @@ def test_lp_plan_independent_of_solver_noise(m, s):
     assert seen >= 8
 
 
+def _swap_directions(R, t):
+    """{(currency, key): directions} of the swaps a rule decision unwound (the held position's
+    own risk direction at its key) and bought (the bought position's), as the plan sold and
+    bought them."""
+    from almcore.mandate import rules as RU
+    inp, pl = R.Decision[t].inputs(), R.decision(t)['plan']
+    h, c = inp.held, inp.cand
+    unw, bou = {}, {}
+    if h is not None and h.n:
+        key = {(int(a), int(b)): i for i, (a, b) in enumerate(zip(h.cohort, h.row))}
+        for a, b, u in zip(pl.sell_cohort, pl.sell_row, pl.sell_units):
+            i = key[(int(a), int(b))]
+            if h.deriv[i] and h.kind[i] == 1 and u > 1e-9:
+                j = int(np.argmin(np.abs(RU.KEY_MONTHS - max(h.last[i] - t, 0))))
+                col = int(h.ccy[i]) * 5 + j
+                unw.setdefault(col, set()).add(np.sign(h.q[i] * h.kr[i, col]))
+    for r_, u in zip(pl.buy_rows, pl.buy_units):
+        ci = int(np.searchsorted(c.row, r_))
+        if c.deriv[ci] and c.kind[ci] == 1 and u > 1e-9:
+            j = int(np.argmin(np.abs(RU.KEY_MONTHS - c.tenor[ci])))
+            col = int(c.ccy[ci]) * 5 + j
+            bou.setdefault(col, set()).add(np.sign(u * c.kr[ci, col]))
+    return unw, bou
+
+
+def test_rule_overlay_one_direction_per_key_and_margin_sized_on_the_plan(m):
+    """Sixth check m1 / m2, over every rule decision of the fixture (paths 0, 1, 9003, 9004):
+    (m1) at no (currency, key) does a decision unwind a held swap and buy a new one with the
+    same risk (it re-struck what it had just unwound: 93 decisions, run 15 month 23 USD 2y
+    291,454 unwound and 90,296 re-struck), nor buy swaps in both directions (43 decisions;
+    run 0 month 11 EUR 2y 30,735 against 988) -- the overlay nets against its own trades at
+    the key, one direction per decision; (m2) where it sold for margin, the cash left above
+    the requirement is at most 1e-6 of the base (it was 3,365 of 7,525 sold, the margin
+    sized on the first swaps alone), and no decision sells for margin after buying (run 15
+    month 23 bought 152k, then sold 8,171)."""
+    specs = F.specs()
+    runs = [r for r, sp in sorted(specs.items()) if sp.strategy.kind == 'rule']
+    seen = sold = 0
+    for s in (0, 1, F.STRESS_DEC_ID, F.STRESS_MID_ID):
+        for r in runs:
+            R = m.Path[s].Run[r]
+            for t in range(R.v0(), R.last() + 1):
+                if not R.is_decision(t) or R.decision(t)['plan'].method != 'rule':
+                    continue
+                seen += 1
+                unw, bou = _swap_directions(R, t)
+                for col, ds in unw.items():
+                    assert not (ds & bou.get(col, set())), (s, r, t, col)
+                for col, ds in bou.items():
+                    assert len(ds) == 1, (s, r, t, col)
+                d = R.decision(t)['plan'].diagnostics
+                k, tv = d.get('kr_rebalance', {}), d['turnover']
+                assert k.get('margin_sales_after_purchases', 0) == 0, (s, r, t)
+                if k.get('margin_sales', 0.0) > 0:
+                    sold += 1
+                    assert k['margin_excess'] <= 1e-6 * tv['base'], (s, r, t, k['margin_excess'])
+                    assert tv['purchases'] <= 1e-6 * tv['base'], (s, r, t)
+    assert seen >= 200 and sold >= 10
+
+
 def test_buffer_no_lookahead(m):
     """Owner's buffer, test (iv): paths 0 and 9001 share the history up to the jump (month 29),
     so the buffers at the decisions of 11 and 23 are bit-identical although the window of 23
