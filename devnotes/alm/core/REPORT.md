@@ -418,7 +418,7 @@ W1, LP annually + monthly reinvestment:
 | 11 | next_decision | decision | 2,405,246 | 5,487,747 | 9.24% | 537,737 (3.34%) | 3.51% | 6 | 8,068 |
 | 12 | next_decision | hybrid | 2,987,951 | 7,516 | 5.37% | 571,650 (3.55%) | 5.68% | 25 | 8,194 |
 
-**W1 run 11 ('decision' source) depends on LP ties** (the orchestrator's rerun of c08e6f4:
+**W1 run 11 ('decision' source) depends on LP ties** (*resolved by the sixth check below*) (the orchestrator's rerun of c08e6f4:
 turnover 7.88%, cost 8,236, unplaced 2.0M, against this table's 3.51%, 8,068, 5.5M). The
 fourth-review table came from that commit's rerun output on this machine
 (`results/fourth_review/w1_trading.jsonl`, the same three numbers), and this machine
@@ -503,6 +503,81 @@ change to policy B and the owner's call.
   clip would cap only the purchases' contribution at the pre-trade book's loss under each
   stress (a constant bound, linear). It differs from the book-level cap only where the held
   book gains under a stress; not built.
+
+## Sixth check: the LP's tie-break (plans independent of solver noise)
+
+Code at `0b880f8`; numbers in `results/sixth_check/` (`bench/tiebreak.py`, `bench/w1_parity.py`,
+`bench/w1_trading.py`, `bench/w1_lex_time.py`; W1 exported and compiled at that code, `commit.txt`).
+
+**Cause.** At many W1 decisions several plans differ in objective by less than the solver's
+tolerance:
+* other names of equal cost, or unwinding one derivative rather than another;
+* at month 155 of run 11, two plans 1e-8 apart on an objective of 9.17.
+
+The tie-break perturbation (1e-6 a unit) is the same size, so HiGHS's pivoting path picks one
+plan. Its seed, the last bit of an input, or the exported / compiled model or another machine
+then changes the plan, and in run 11 ('decision' source) the change propagates (the
+orchestrator's 7.88% against 3.51% here). With HiGHS's default feasibility tolerance (1e-7),
+the "optimal" plans of different pivoting paths differ by up to 5e-4 on an objective of 2,069
+(run 4, month 35), and their duals vary with them.
+
+**Fix: one mechanism, both reproducibility settings.**
+* The LP is solved to feasibility tolerances 1e-9 (`lp.DEFAULT_OPTIONS`).
+* Then a lexicographic pass (`solve.lex_pass`, measured as option (b)): on the optimal face,
+  minimise a keyed sum.
+  * The face is defined by fixing every column whose reduced cost, and holding every row
+    whose dual, exceeds 1e-7 (HiGHS's own dual tolerance, 100× the first solve's noise).
+  * Columns priced out by column generation whose reduced cost is within 1e-7 are added.
+  * It runs in place on the restricted master's HiGHS instance, continuing from the optimal
+    basis.
+* Keys: stable identities of the units: a candidate's issuer, kind, currency, term, netting
+  set and pool row (`decision._idkey`, no value in it, unlike the old hash); a sale's group id;
+  an FX pair. Parameter `tiebreak_lex` (default True).
+
+**Decisions alone** (`sweep_before.jsonl`, `sweep_after.jsonl`): every LP decision of W1 runs
+2, 4, 11 and 12 (196). Each was solved under HiGHS seeds 0, 7 and 13 and with every input
+column scaled by 1 + 1e-12 N(0, 1), two draws. A plan differs when a position beyond 1e-9 units
+appears or goes, or a unit moves by more than 1e-6 + 1e-6 relative. "Objective given up" is
+against the same solve without the pass, in bp of the decision's base:
+
+| mechanism | plans differing | objective given up, mean / max (bp) | optimiser call, s (mean) |
+|---|---|---|---|
+| before: tolerance 1e-7, perturbation 1e-6 | 31 of 196 | -- | 0.0384 |
+| (a) perturbation 1e-4 | 5 | 0.011 / 0.094 | 0.0413 |
+| (a) perturbation 1e-3 | 0 | 0.72 / 3.62 | 0.0414 |
+| (b) at tolerance 1e-7, face 1e-6 (first version) | 1 | 4.5e-6 / 5.5e-5 | 0.0401 |
+| tolerance 1e-9 alone | 0 (1 on an earlier input set) | -- | 0.0394 |
+| **tolerance 1e-9 + (b), face 1e-7 (adopted)** | **0** | **-2.5e-7 / 3.3e-6** | **0.0414** |
+
+(a) needs a perturbation of 1e-3 to be stable, and gives up 0.72 bp on average. (b) costs 8%
+of the optimiser call against the earlier default, and 3.6 ms a decision in the compiled W1
+run 2, i.e. 1.6% of its decision time (0.175 s of 10.6 s for 49 decisions,
+`w1_lex_time_r2_compiled.txt`). That is within the ~10% budget, so it is not confined to
+`reproducibility='exact'`.
+
+**Whole runs** (`runs_a.jsonl`, `runs_b.jsonl`): W1 runs 2, 4, 11 and 12 over 600 months at
+HiGHS seeds 0, 7 and 13 give the same plan in every one of the 599 months. **Exported =
+compiled** (`w1_parity_2_4_11_12.json`): cash, value, collateral and units of every month of
+runs 2, 4, 11 and 12 are bit-equal. So is every trading number (`w1_trading_{compiled,exported}.jsonl`):
+
+| W1 run | turnover | trading cost, all months | reinvested | unplaced | cash, mean share | forced |
+|---|---|---|---|---|---|---|
+| 2 LP | 1.68% | 7,430 | 0 | 0 | 23.68% | 3.78% |
+| 4 LP + reinvestment, 'saa' | 12.32% | 7,988 | 2,564,920 | 0 | 5.24% | 3.82% |
+| 11 'decision' source | 4.29% | 8,016 | 2,470,677 | 5,042,099 | 9.14% | 3.33% |
+| 12 'hybrid' | 5.49% | 8,162 | 2,983,607 | 4,825 | 5.34% | 3.53% |
+
+These supersede the W1 LP rows above (fourth review, fifth review), which were one pivoting
+path each. Run 11's 'decision' source now has one answer.
+
+Tests:
+* `test_lexicographic_tiebreak_orders_the_optimal_face`: twenty columns whose costs differ only
+  below the tolerance. Without keys four seeds give four plans; with keys every seed gives the
+  keyed minimum.
+* `test_lp_plan_independent_of_solver_noise[0, 9003]`: every LP decision of fixture runs 1, 2,
+  30 and 62 under seeds 0 / 7 / 13 and a 1e-12 perturbation; the objective given up is below
+  1e-6 of the base. (The T = 36 fixture showed no instability even before the fix; W1 is the
+  evidence.)
 
 ## Traceability: every item and owner decision
 

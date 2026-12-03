@@ -284,7 +284,15 @@ can pickle it). The model supplies `trial = Run.trial_id()` (`r`; in a Space mad
 model in place, warm from the previous basis and active columns: plans equal the cold ones to
 ~1e-8 and repeat bit for bit for the same sequence) or 'exact' (every decision solved cold:
 bit-equal to the one-shot `lp_decide` on any rerun). One `Decisions` lives on the run's
-strategy object (`Run.strategy()`), so warm state never crosses runs or trials.
+strategy object (`Run.strategy()`), so warm state never crosses runs or trials. In both, the
+plan does not depend on noise below the solver's tolerance (sixth check): the LP is solved to
+feasibility tolerances 1e-9 (`mandate.lp.DEFAULT_OPTIONS`) and its optimal face -- columns whose
+reduced cost, rows whose dual is within `solve.LEX_TOL` = 1e-7 -- is ordered by stable keys of
+the units (`Model.lexkey`; candidates by issuer, kind, currency, term, netting set and pool row,
+sales by group id, FX by pair; `solve.lex_pass`, in place on column generation's HiGHS
+instance), so HiGHS's seed, a 1e-12 change of an input, exported against compiled or another
+machine give the same plan. Mandate parameter `tiebreak_lex` (default True); the perturbation
+`tiebreak_eps` is kept for the first solve.
 
 **Registry** (finding 8). `make(spec, defaults, registry=None)` looks the kind up in
 `registry` (a `pfs.Registry`: the core's kinds plus a framework's, `{kind: class}`), default

@@ -1,0 +1,4 @@
+{'in place': 39, 'unique': 10} {'in place': 0.164, 'unique': 0.011}
+run 2 lex True total 16.73 decisions 10.61
+{} {}
+run 2 lex False total 15.86 decisions 10.06
