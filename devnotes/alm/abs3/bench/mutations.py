@@ -59,6 +59,13 @@ M = [
      "    if any(k is None for k in keys):\n        return b\n",
      "    if True:\n        return b\n",
      'tests/test_forward_view.py'),
+    ('L cut at the horizon (as E is)', ROOT / 'absmodel/cells_node.py',
+     '            out[j] = float(D.N0() + int(w[-1]) - 1)',
+     '            out[j] = float(min(D.N0() + int(w[-1]) - 1, horizon))',
+     'tests/test_portfolio.py::test_tenor_is_the_supplier_L_beyond_the_horizon'),
+    ('opening z-spread re-calibrated on each path', ROOT / 'absmodel/cells_deal.py',
+     "    if spec().get('zs') is not None:", "    if False:",
+     'tests/test_opening_spread.py'),
 ]
 
 

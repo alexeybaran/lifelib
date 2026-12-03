@@ -128,6 +128,21 @@ def expected():
     return out
 
 
+def last():
+    """[ntr] model month of each tranche's last expected receipt as of this node, from the base
+    view's projection to the deal's end (not cut at the model's horizon); v - 1 where nothing
+    more is expected (the core's L, read by decisions as the row's tenor)."""
+    ci, cp_ = cash(0)
+    f = ci + cp_
+    tol = 1e-12 * np.maximum(np.abs(f).sum(axis=1), 1e-300)
+    out = np.full(len(T.tr_share), float(v() - 1))
+    for j in range(len(out)):
+        w = np.nonzero(np.abs(f[j]) > tol[j])[0]
+        if len(w):
+            out[j] = float(D.N0() + int(w[-1]) - 1)
+    return out
+
+
 def risk():
     """[ntr, nk] at a risk node (else [ntr, 0]): the rate columns re-project the flows on the
     shocked market and value them on it; the spread columns hold the flows (kernel)."""
@@ -142,4 +157,4 @@ def risk():
 
 
 def out():
-    return {'V': value(0), 'E': expected(), 'K': risk()}
+    return {'V': value(0), 'E': expected(), 'K': risk(), 'L': last()}

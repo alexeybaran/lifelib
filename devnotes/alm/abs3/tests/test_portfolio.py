@@ -90,11 +90,13 @@ def test_candidates_bought_by_both_strategies(m, r):
 
 
 def test_sales_pay_bid_offer_by_rating(m):
-    """Run 1 (LP) sells tranches at its first decision; their bid-offer (|units| x half-spread
+    """Run 5 (LP, the SPV sector capped at 5 %) sells live tranches at its first decision (with
+    the supplier's tenors L, run 1 holds its live tranches and sells only paid-off A1 rows of
+    value 0); their bid-offer (|units| x half-spread
     x value, 15 / 25 / 40 bp by rating AA / A / BBB) is part of the bid-offer the plan reports
     on cash instruments and charges in its fee, and the trades move the run's value by their
     costs only (identity ``id_value``)."""
-    R = m.Path[0].Run[1]
+    R = m.Path[0].Run[5]
     D = R.Decision[11]
     p = R.decision(11)['plan']
     h = D.held()
@@ -147,3 +149,24 @@ def test_asset_class_limit_binds(m):
     v5 = sum(float(R5.qty(23)[c] @ R5.val(c, 23).pv) for c in R5.qty(23) if c < 0 or c >= FLOW_BASE)
     v2 = sum(float(R2.qty(23)[c] @ R2.val(c, 23).pv) for c in R2.qty(23) if c < 0 or c >= FLOW_BASE)
     assert v5 < v2
+
+
+def test_tenor_is_the_supplier_L_beyond_the_horizon(m):
+    """L[row, node] (the last expected receipt month as of the node) is the deal's own
+    projection to its end, not cut at the model's horizon: it is the last month of the node's
+    base view with a receipt, it lies beyond T for the long tranches, and decisions read it as
+    the row's tenor (``expected_last``); a tranche paid off reads node - 1."""
+    T = F.T
+    fb = m.Path[0].Supplier.flowbook(-1)
+    Nd = m.Path[0].Supplier.Deal[-1].Node[0]
+    ci, cp = Nd.cash(0)
+    f = ci + cp
+    want = np.array([np.nonzero(np.abs(f[j]) > 1e-12 * np.abs(f[j]).sum())[0][-1] - 1.0
+                     for j in range(len(f))])
+    assert np.array_equal(fb.L[:, 0], want)
+    assert fb.L[:, 0].max() > T                   # beyond the horizon (E stops at T)
+    assert np.array_equal(fb.expected_last(0), want.astype(np.int64))
+    for v in range(1, T + 1):                     # as of each node: never before node - 1
+        assert np.all(fb.L[:, v] >= v - 1)
+    paid = np.nonzero(fb.V[:, 24] == 0.0)[0]
+    assert len(paid) and np.all(fb.L[paid, 24] == 23.0)

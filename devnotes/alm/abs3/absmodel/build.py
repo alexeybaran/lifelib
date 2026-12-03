@@ -74,8 +74,8 @@ def abs_params(T, specs, **kw):
 
 
 def _deal_outputs():
-    V, E, K = tables()
-    return {'individual': {'R': R(), 'V': V, 'E': E, 'K': K, 'zs': zs(), 'coupons': coupons()}}
+    V, E, K, L = tables()
+    return {'individual': {'R': R(), 'V': V, 'E': E, 'K': K, 'L': L, 'zs': zs(), 'coupons': coupons()}}
 
 
 def _node_outputs():
@@ -152,4 +152,22 @@ def build_model(*, deals=None, abs_params_=None, terms=None, **core_kw):
 
     node.set_collect(over={'a': 'dom'}, outputs=_node_outputs)
     deal.set_collect(over={'i': 'dom'}, outputs=_deal_outputs)
+    calibrate_opening(m)
     return m
+
+
+def calibrate_opening(m, base=0):
+    """The opening deals' z-spreads, calibrated once on the base path's market at node 0 (path
+    ``base``: the deterministic path) and carried as deal data (``spec['zs']``) to every path:
+    a path stressed from node 0 values the opening tranches off their price instead of
+    re-calibrating them to it.  New issues are priced on their own path at their issue."""
+    sup = m.Path.Supplier
+    deals = sup.deals
+    todo = [i for i in sorted(deals) if deals[i]['N0'] == 0 and deals[i].get('zs') is None]
+    if not todo:
+        return
+    zs = {i: tuple(float(z) for z in m.Path[base].Supplier.Deal[i].zs()) for i in todo}
+    del m.Path[base]
+    new = {i: (dict(s, zs=zs[i]) if i in zs else s) for i, s in deals.items()}
+    for sp in (sup, sup.Deal, sup.Deal.Node):
+        sp.deals = new

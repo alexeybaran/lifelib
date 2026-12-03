@@ -62,7 +62,7 @@ def deal_dom():
 
 
 def tables():
-    """{deal: its tables} (R, V, E, K, zs, coupons): each deal's item released once out."""
+    """{deal: its tables} (R, V, E, K, L, zs, coupons): each deal's item released once out."""
     return Deal.collect().individual
 
 
@@ -78,7 +78,7 @@ def flowbook(i):
     last = np.full(len(cons), deals[i]['N0'] + nw - 2, dtype=np.int64)
     return assetlib.FlowBook(cons, (absp['market']['ccy'],) * len(cons), d.R, d.V, conv,
                              K=d.K, k_labels=k_labels(), source=f'ABS deal {i}', E=d.E,
-                             last=last)
+                             last=last, L=d.L)
 
 
 def opening_rows():

@@ -112,8 +112,12 @@ def price():
 
 
 def zs():
-    """Z-spreads [ntr] calibrated at the cut-off: the leg kernel values the base view's
-    expected flows at the price (then held)."""
+    """Z-spreads [ntr]: deal data where the spec states them (an opening deal: calibrated once
+    on the base path's market at node 0, ``build.calibrate_opening``, and carried to every
+    path); else (a new issue, priced on the path at its issue) calibrated at the cut-off: the
+    leg kernel values the base view's expected flows at the price (then held)."""
+    if spec().get('zs') is not None:
+        return np.asarray(spec()['zs'], float)
     N = Node[0]
     ci, cp_ = N.cash(0)
     return atr.calibrate(N.cons(), conv, S.info(), N0(), 0, ci, cp_, N.disc(), N.ctx(0),
@@ -136,12 +140,14 @@ def R():
 
 
 def tables():
-    """V [ntr, n_nodes], E [ntr, n_nodes, horizon], K [ntr, n_nodes, nk] from the nodes."""
+    """V [ntr, n_nodes], E [ntr, n_nodes, horizon], K [ntr, n_nodes, nk], L [ntr, n_nodes]
+    (last expected receipt month; NaN before the cut-off) from the nodes."""
     ntr = len(T.tr_share)
     nk = len(S.k_labels())
     V = np.full((ntr, n_nodes), np.nan)
     E = np.full((ntr, n_nodes, horizon), np.nan)
     K = np.full((ntr, n_nodes, nk), np.nan)
+    L = np.full((ntr, n_nodes), np.nan)
     res = Node.collect().individual
     end = N0()
     for a in node_dom():
@@ -149,13 +155,15 @@ def tables():
         v = N0() + a
         V[:, v] = o.V
         E[:, v, :] = o.E
+        L[:, v] = o.L
         if o.K.shape[1]:
             K[:, v, :] = o.K
         end = v + 1
     V[:, end:] = 0.0                        # after the deal: no value, no flows, no risk
     E[:, end:, :] = 0.0
     K[:, end:, :] = 0.0
-    return V, E, K
+    L[:, end:] = np.arange(end, n_nodes) - 1.0     # nothing more expected
+    return V, E, K, L
 
 
 def coupons():

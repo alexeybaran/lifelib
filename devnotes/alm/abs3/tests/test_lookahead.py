@@ -37,12 +37,13 @@ def test_paths_share_history_and_differ_after(m):
 
 @pytest.mark.parametrize('i', DEALS)
 def test_supplied_rows_as_of_each_node(m, i):
-    """E, V and K as of every node <= 29 and R of every month paid by node 29 are bit-identical."""
+    """E, V, K and L as of every node <= 29 and R of every month paid by node 29 are bit-identical."""
     fa, fb = m.Path[0].Supplier.flowbook(i), m.Path[F.STRESS].Supplier.flowbook(i)
     for v in range(JUMP):
         assert np.array_equal(fa.V[:, v], fb.V[:, v], equal_nan=True), v
         assert np.array_equal(fa.E[:, v], fb.E[:, v], equal_nan=True), v
         assert np.array_equal(fa.K[:, v], fb.K[:, v], equal_nan=True), v
+        assert np.array_equal(fa.L[:, v], fb.L[:, v], equal_nan=True), v
     assert np.array_equal(fa.R[:, :JUMP - 1], fb.R[:, :JUMP - 1])   # month 28 closes at node 29
     # the expectation as of node 29 is the same on both paths; the realised receipts after it
     # are not, and on the stress path they differ from the expectation

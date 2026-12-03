@@ -29,8 +29,11 @@ A FlowBook row is one tranche per unit of its **original face**:
   (`abs_params(...)['risk_nodes']`, from the run specs) and at the deal's cut-off; NaN
   elsewhere (a decision reading it there raises: core change 5);
 * `last[row]` the legal final month (cut-off + 359): the row's maturity, never read from the
-  realised path (core change 2); the tenor a decision reads at a node is the last expected
-  receipt as of the node (`FlowBook.expected_last`, core change 3).
+  realised path (core change 2);
+* `L[row, node]` the model month of the row's last expected receipt as of the node, from the
+  node's base view projected to the deal's end (not cut at the model's horizon: it may lie
+  beyond it); node − 1 once nothing more is expected; NaN before the cut-off. Decisions read it
+  as the row's tenor (`FlowBook.expected_last`).
 
 Contract attributes: `family='ABS'`, `issuer='SPV<deal>'`, `rating` (A1, A2: AA; M: A; B:
 BBB), `sector='SPV'` (the core's `Codes.sectors`: limits by asset class use it),
@@ -86,8 +89,11 @@ exposure (USD deals); FX is handled by the FlowBook at package level.
   of FIXED dated flows paid at node `N0 + w`).
 * **Defaults and losses** are in the flows (expected defaults, recoveries after the lag,
   write-downs by the waterfall); the spread carries no loss.
-* **Spread**: z-spread calibrated at the deal's first node so that value = price (opening
-  deals: the stated price; new issues: par), with `solverlib.root`; then held. 'bucket'
+* **Spread**: z-spread calibrated so that value = price, with `solverlib.root`, then held.
+  Opening deals: once, on the base path's (path 0) market at node 0, at the stated price
+  (`absmodel.build.calibrate_opening`), and carried as deal data (`spec['zs']`) to every
+  path, so a path stressed from node 0 values them off their price. New issues: on their
+  own path at their cut-off, at par (the price they are offered at there). 'bucket'
   (default): over the rating's credit role, so the value follows the scenario's spread bucket;
   'held': over OIS, the whole spread held.
 * **Risk**: rate columns re-project the live loans and the waterfall under the shocked view
@@ -99,7 +105,8 @@ exposure (USD deals); FX is handled by the FlowBook at package level.
 A node reads: the loans' states at its month (the path projection saves them at every
 month), the deal's waterfall state at its month (`Wf`), observed rates at nodes before it,
 and the contexts at its node. Realised receipts R are read by the portfolio only as months
-pass. The maturity is stated (legal final); the tenor at a node comes from E at the node.
+pass. The maturity is stated (legal final); the tenor at a node is L at the node (the node's own
+projection). The opening z-spread is deal data (calibrated on the base market).
 A run opening from another path's state re-supplies its rows on its own path (core change 4).
 
 ## 6. Reserved: balance-linked (amortising-with-the-pool) swaps — not built
