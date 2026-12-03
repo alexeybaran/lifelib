@@ -1,162 +1,128 @@
-# Adapting a released SEC model to higher-level syntax
+# Adapting a released SEC model: the released text with table improvements only
 
-Each released `X_SEC` model was made in two steps: an SE text that runs the product in force, keyed by `point_id`
-and reading pandas where it uses a value, then one compile-step commit `c` that rewrote it for the compiler
-(per-policy attributes copied into `Data` vectors read by row position, lookup tables rebuilt as padded NumPy arrays
-with their extents and bounds, labels as integer constants, hand loops and hand-split tuples). The higher-level text
-`X_SECH` **starts from the SE text**, the model's tree at `c^`, and changes it only as far as the proposed compiler
-needs to make it fast, and as far as equality with the released model requires. The worked example is MYGA
-(`lifelib/libraries/uslib/products/fixed_deferred_annuity/`; `CASE-MYGA.md` shows cells side by side).
+Each released `X_SEC` model reads its inputs through `Data` vectors read by row position and lookup tables rebuilt
+as padded NumPy arrays with their extents and bounds. `X_SECH` is **the released `X_SEC` text with table
+improvements only**: the released text is the baseline, and only the way a value is read from a table or from the
+policy's row changes. The worked example is MYGA (`lifelib/libraries/uslib/products/fixed_deferred_annuity/`;
+`CASE-MYGA.md` shows cells side by side); the figures for all nineteen models are in `sech/CASE-ALL.md`.
 
-**Current rule: tables only.** The owner has since narrowed the proposal. `X_SECH` is the released `X_SEC` text
-with table improvements only: buckets 1-6 of `sech/BLOCKS.md` (row reads and keying by `point_id`, decodes from the
-row, keyed `.loc`, membership, `asof`, per-policy sub-tables and loops over their index) take the higher-level form,
-and everything else takes the released text (its scalar cells and integer-range loops, its hand loops and adds, its
-spelling, its year-step chains and split cells). `sech/harness/tables_only.py` does the mechanical part from
-`blocks.py`'s classification. The checklist below is the SE-based procedure the texts were first made by; where it
-departs from tables only, tables only holds. The domain rule (step 1) holds for both.
+The texts were first made from each model's SE text, the tree before the compile step; that procedure and its texts
+are in the history of this file and of the `X_SECH` folders before `3053fb56`.
 
-## Checklist
+## The rule
 
-Start: copy the SE model folder (`c^`) to `X_SECH`, set its `_name` to `X_SECH`. Then:
+**Change** (buckets 1 to 6 of `sech/BLOCKS.md`):
+1. an attribute read: `model_point()["x"]`, with `model_point()` as `data.model_points().loc[point_id]`, in place of
+   a `Data` vector read at `[idx]`; the projection keyed by `point_id` in place of the row position; per-policy
+   numbers (the released numbering of a scenario, a schedule, a sex) as columns of `Data.model_points`;
+2. a text decode from the row, in place of a decoded `Data` vector: the released cell that read the code or flag
+   reads the row's text once per policy and returns the released code;
+3. a keyed read `.loc[key, column]` in place of a padded array, its count and its extent;
+4. a membership test `key in index` in place of a bound, an extent or a range guard over an array;
+5. a step lookup `index.asof(t)` in place of a step array expanded per month;
+6. a per-policy sub-table `.loc[group]` and a loop over its index, in place of a padded row of an array.
 
-1. **Take from the released text what equality needs:** every formula change made at or after `c` (an actuarial fix,
-   a cap, a refusal at the edge of the domain, a repaired value), every input refusal the released `Data` or
-   `Projection` makes that SE does not, and the released model's messages where a refusal is kept. This includes
-   range and overflow refusals (an age outside a rate table's range, a re-raise of Python's `OverflowError` where C
-   would give an infinity). Equality includes the released model's domain:
-   - every deliberate released refusal stays, with its message;
-   - every call a projection of a valid point can make, and every in-range direct call, returns the released value;
-   - an out-of-range direct call whose released result exists only because of an array need not be reproduced: a
-     negative-index wraparound, a padding value, the array's width (a clamp to the last month an array holds). The
-     text refuses there, or reads the table as it is, and does not emulate the array. Each such case is listed, per
-     model, cell and argument range, with the released behaviour and what the text does; a borderline case is listed
-     and decided by the owner, not silently. A released result that is deliberate, such as a sum carried back to
-     issue before the valuation date, is not an array accident and stays;
-   - a refusal that exists solely to protect a padded array the text no longer has is left out only where, without
-     it, the text still raises (a `KeyError` from `.loc`, say) or returns the same value; say so. Where the text
-     would return a value, or load a table, that the released model refuses deliberately, the refusal is taken.
-   The domain grid (`sech/harness/domaingrid.py`) reports the array-accident calls as a class of their own; every
-   other call is 0 different.
-2. **Take from the released text what the compiler needs and nothing else:**
-   - the integer constants that stand for labels (timings, kinds, columns, schedules) and every cell that passes or
-     compares them, where SE passes text: a text argument keeps a dictionary cache;
-   - his numbering of text identifiers (scenario, programme, sex, schedule, ...), applied in two places only: the
-     lookup table (`Data.*_by_number`: his numbering lines, then `return table.rename(index=number, level="...")`)
-     and the model point table (`Data.model_points`: `model_point_table().copy()` with each per-policy number as a
-     column, after calling the checks his vectors ran, `model_point_numbers()`, `point_id()`, so they run at load);
-   - his inlined formulas where SE keys a cell by a float (a float-keyed cell keeps a dictionary cache).
-3. **Do not take** his `Data` vectors, padded arrays, counts, extents, widths, positional keying (`idx`), array-only
-   guards, hand loops in place of `sum`/`all`/`any`, or hand-split tuples. Attributes stay SE's
-   `model_point()["x"]` reads, with `model_point()` as `data.model_points().loc[point_id]`; tables are read where
-   used by `.loc`, `in index`, `index.asof`, keyed by his numbers where SE keyed them by text.
-4. **Where SE already compiles fast as written, leave it as written.** Every departure from SE is justified by a
-   measured need (the build's `sech.py slow` output: a dictionary cache, an object result on the projection path, a
-   read left on pandas per step, or instructions) or by equality with the released model. List the departures by
-   kind: labels, numbering, float-key inline, post-`c` formula, refusal, compiler need (say which).
-5. **A construct the compiler does not read natively:** do not rewrite it into the released model's low-level form;
-   stop and report it with a minimal reproduction.
-6. **Docstrings** describe the text as it is.
+**Keep, verbatim** (everything else): the released cell names and signatures, the integer constants that stand for
+labels and every caller's comparison of them, the released helper cells (a per-key reader such as `mort_rate_at(a)`,
+a per-policy accessor such as `recovery_code()`), the hand loops and adds, the year-step `*_py` chains, the split
+cells, the line breaks and operands as spelled, the refusals and their messages, and the docstrings except where one
+names something the text no longer has. Where a released cell mixes a table read with anything else, only the read
+changes. Where keeping a released line costs nothing, keep it.
 
-No actuarial change beyond the released model's own. `spec_sec.py` is used unchanged. The sample `sample_sech.py` is
-the released `sample_sec.py` keyed by `point_id` (`projection[int(key)]` over `Data.model_point_table().index`),
-otherwise the same calls, **on the committed model point table only**: drop any second export instance run on a
-doctored copy of the table (blank or odd-kind columns). A second traced frame whose columns differ in kind keeps the
-row's reads on pandas.
+**Order.** A table read by position (`index[0]`, `asof`, `searchsorted`, a running search over `sub.index`) is
+built sorted in `Data` (`.sort_index()`, after the released numbering), as the released text sorts what it reads, so
+that the text does not depend on the order of the rows in the file.
 
-**Adjusted-model form** (the first resort): where an SE cell does not compile natively or measures above the
-gate, take the adjusted `X_S` model's form of that same cell (the fork's `X_S` at 04d69dbb, which already writes the
-higher-level forms the compiler reads natively), adapted to in force and to his integer constants and numbering.
-Only where the adjusted model has no usable form do the kinds below apply, or the model is stopped and reported.
+## Procedure
 
-**Per-policy decode** (an allowed departure kind): a cell that compares the row's text once per policy,
-`is_level()` returning `model_point()["shape"] == "level"`, read by the per-step cells in place of the text
-comparison, as MYGA's `is_*` cells are. Only where a per-step cell compares text and the model measures above the
-gate without it; report the figure without it beside the accepted one.
+1. `sech/harness/tables_only.py MODEL --write` makes the draft from `blocks.py`'s classification: every non-table
+   item takes the released text. Without `--write` it lists what it cannot settle: names left undefined after the
+   splice, and items that mix a table change with something else.
+2. Finish by hand: a released count, extent or helper a reverted cell still calls is given back in the released
+   shape, read from the table (one count, read once); the released helpers are kept with only their read changed
+   (`runs/restore.py` takes named items from the released text; `runs/celldiff.py` shows one cell side by side).
+3. `blocks.py MODEL [--items]` classes every remaining difference; done means every item is in buckets 1 to 6,
+   nothing in 7, 8, 9, B, C or E, nothing unclassed, no stale override. An item the rules misclass gets an override
+   in `blocks_overrides/MODEL.json` with a one-line note.
 
-**Per-age table in Data** (an allowed departure kind): a per-step cell that derives a rate from a table by
-searching its index (an interpolation between pivot ages, say) may be evaluated once in `Data` over the table's key
-range, keeping its formula as written, and read per step by `.loc[(group, age), column]`. Only where the model
-measures above the gate without it; report the figure without it beside the accepted one.
+## The domain rule
 
-**Power moved to an integer-keyed cell** (an allowed departure kind): a power inside a loop over a table's index
-(`v ** ((s - tk) / 12.0)`) may be moved into a cell keyed by the integer exponent (`disc_mths(k)`), read in the
-loop in its place. Only where such a power measures above the gate as SE writes it; report the figure as SE writes
-it beside the accepted one. The compiler alternative (typed locals in lowered index loops) is not done.
-
-**Cache-bound keying (spec need)** (an allowed departure kind): a cell SE keys by an argument whose range the
-unchanged `spec_sec.py` does not bound (IUL's segment cells, keyed by creation month) may be keyed as the released
-model keys it (by slot) with callers indexing to match, so that it fits the spec's dense bounds; every report is the
-same either way.
-
-Per-life label accessors (`sex(life)`) and cells that take a text column name (`scenario_rate(t, "market_rate")`)
-stay as SE writes them unless the model measures above the gate.
-
-A strict-mode failure whose only cause is the fallback statement of a prefix view (`table.loc[group]` with a cell
-argument, lowered, reported as left on pandas) is a known audit false positive: note it and continue.
+- Every deliberate released refusal stays. Where both texts refuse, a different exception type or message is
+  accepted, and listed per model (`domaingrid.py` prints every both-raise pair of exception types).
+- Every call a projection of a valid point can make, and every in-range direct call, returns the released value.
+- An out-of-range direct call whose released result exists only because of an array (a negative-index wraparound, a
+  padding value, the array's width, a clamp to the last month an array holds) is not emulated: the text refuses, or
+  reads the table as it is. Each such case is listed in `grid_accidents/MODEL.json` (cell, a condition over its
+  parameters, the released result, the text's, why). A text result that is the released Series with exactly the
+  listed labels added by design (the row with the per-policy numbers) is listed there as `"class": "declared"`.
+- A released result that is deliberate, such as a sum carried back to issue before the valuation date, stays.
+- A borderline case is listed for the owner, not decided silently.
 
 ## Worked example (MYGA)
 
 ```python
-# released (compile step): Projection.premium_pp, Data.premium
+# released: Projection.premium_pp, Data.premium
 def premium_pp():
     return float(data.premium()[idx])
 def premium():
     values = model_point_numbers()["premium"]
     return values.to_numpy(dtype="float64")
-# higher-level
+# tables-only (bucket 1)
 def premium_pp():
     return float(model_point()["premium"])
 ```
 
 ```python
-# released: a table read through a padded array, its extent and its count (27 code lines with the Data cells)
-def wd_scheduled_pp(t):
+# released: mort_rate(t) calls the per-age helper, which reads a padded array within its extents
+def mort_rate(t):
     if not is_active(t):
         return 0.0
-    m = duration_mth(t)
-    if m > data.wd_last_mth():
-        return 0.0
-    return float(data.wd_amount_array()[wd_schedule_number(), m])
-# higher-level (13 code lines with the Data cell)
-def wd_scheduled_pp(t):
-    if not is_active(t):
-        return 0.0
-    table = data.wd_schedules_by_number()
-    key = (wd_schedule_number(), duration_mth(t))
-    return float(table.loc[key, "wd_amount"]) if key in table.index else 0.0
-def wd_schedules_by_number():                      # Data: his numbering, then one rename
+    return mort_rate_at(age(t))
+def mort_rate_at(a):
+    s = mort_schedule()
+    if a < data.mort_age_firsts()[s] or a > data.mort_age_lasts()[s]:
+        raise ValueError(f"point_id {point_id()}: the mortality table gives no rate at "
+                         f"attained age {a}")
+    return float(data.mort_table_array()[s, a])
+# tables-only (bucket 3): mort_rate verbatim; the helper kept, only its read changed
+def mort_rate_at(a):
+    key = (a, mort_schedule())
+    if key not in data.mort_rates_by_number().index:
+        raise ValueError(f"point_id {point_id}: the mortality table gives no rate at "
+                         f"attained age {a}")
+    return float(data.mort_rates_by_number().loc[key, "mort_rate"])
+def mort_rates_by_number():                        # Data: the released numbering, then one rename
     number = {}
-    for key, _ in wd_schedules().groupby(level="wd_schedule_id"):
+    for key, _ in mort_rates().groupby(level="sex"):
         number[key] = len(number) + 1
-    return wd_schedules().rename(index=number, level="wd_schedule_id")
+    return mort_rates().rename(index=number, level="sex")
 ```
 
 ```python
-# a step function: the level at or before t
+# a step function (bucket 5): the level at or before t, from a table sorted by scenario and month
 def scenario_rate(t, name):
-    sub = scenario_table()                         # data.rate_scenario_by_number().loc[scenario_number()]
+    sub = scenario_table()          # data.rate_scenario_by_number().loc[scenario_number()]
+    if t < max(sub.index[0], 0):
+        raise ValueError(...)       # the released message
     if name == MVA_REF_YIELD:
         return float(sub.loc[sub.index.asof(t), "mva_ref_yield"])
-    ...
-# a membership check that read an extent array
-    if (maturity_age - 1, mort_schedule()) not in data.mort_rates_by_number().index:
-        raise ValueError(...)
+    elif name == MARKET_RATE:
+        return float(sub.loc[sub.index.asof(t), "market_rate"])
+    raise ValueError("invalid name")
 ```
 
-## Harness (`sech/harness/`)
+## Acceptance (`sech/harness/`; `runs/README.md` has the environment and the run scripts)
 
-`sech.py` takes a model name (`X_SEC`); locations are environment variables (its docstring).
-
-| step | command | accepts when |
+| check | command | accepts when |
 |---|---|---|
-| code lines and cells | `sech.py count X_SEC` | — (reported: SE, released, higher-level; lines changed from SE) |
-| what stays slow | `sech.py slow X_SEC higher WORK` | the projection path has no dictionary cache, no object result, no per-step read on pandas |
-| live values | `sech.py values X_SEC out.json TREE` | every value the released item caches is bit-identical |
-| build | `sech.py build X_SEC released\|higher TREE WORK` | builds; `WORK/live.json` written |
-| report check | `sech.py check X_SEC higher TREE WORK` | translate warnings 0, strict table-read switch exits 0, 0 pandas calls in the measured loop, compiled = live |
-| instructions | `sech.py ir X_SEC released\|higher TREE WORK` | two concurrent counts; per projection, 15 passes of the committed points |
+| classification | `blocks.py MODEL`, `tables_only.py MODEL` | every item in buckets 1-6; no undefined names |
+| live values | `sech.py values MODEL out.json TREE` | every value the released item caches bit-identical; no released cell missing from the text unless listed as removed, with the reason, in `values_map.json` |
+| build and check | `sech.py build` / `check MODEL higher TREE WORK` | translate warnings 0 (the released build's own spec cache-size warnings excepted), strict table-read switch exits 0, no pandas call in the measured loop |
+| compiled = live | `cellwise.py MODEL WORK out.json` | every value the live text caches on the committed points equals the compiled value of the same cell and arguments, bit for bit |
+| sites | `blocks_sites.py --compare TEXT_BUILD RELEASED_BUILD` | no cell with more vector sites or lowered reductions than the released text on the same compiler |
+| instructions | `sech.py ir MODEL higher\|released TREE WORK` | ratio (b), tables-only over released on the same compiler, reported; (a), over released on the reference compiler `eb7fcc4`, at most 1.15 |
+| domain | `domaingrid.py MODEL [--far]` | DIFF 0 over the committed tables and their doctored copies (a key below, beyond, a gap, the rows permuted, and with `--far` a month far past the last); only listed array accidents and declared results |
+| wall time | `walltime.py OUT MODEL TEXT_WORK RELEASED_WORK` | reported: per projection, alternating fresh processes, median and range |
 
-Acceptance: values bit-identical; compiled = live; warnings 0; strict passes; higher-level on the proposed compiler
-against released on the reference compiler at most 1.15x. Any compiler refusal, pandas fallback, crash or ratio above
-1.15: stop the model and keep a minimal reproduction; the model text is not tuned to pass.
+A compiler refusal, a pandas fallback, a crash or a ratio (a) above 1.15: stop the model and keep a minimal
+reproduction; the text is not tuned to pass.
