@@ -1407,7 +1407,8 @@ def guar_charge_cum_pp(t):
 
     Since issue: :func:`guar_charge_cum_pp_init`, the charges taken before the valuation
     date, at :func:`t_entry`, and the month's charge added in each month after, one cell a
-    month.  :mod:`~.WP_UK_S` opens at nil where its frame opens, so on a policy it reopens
+    month.  Before :func:`t_entry`, on a policy in force, each month adds its charge to the
+    month before's from issue, as ``WP_UK_SEC`` carries it.  :mod:`~.WP_UK_S` opens at nil where its frame opens, so on a policy it reopens
     in force the cap's test reads only the charges since, and the charge runs on where
     the policy's own history has stopped it.  0 outside cover.  A cumulative that leaves
     the floats is refused in the month it first does, by
@@ -1415,7 +1416,7 @@ def guar_charge_cum_pp(t):
     """
     if not is_active(t):
         return 0.0
-    prev = guar_charge_cum_pp(t - 1) if t > t_entry() else guar_charge_cum_pp_init()
+    prev = guar_charge_cum_pp_init() if t == t_entry() else guar_charge_cum_pp(t - 1)
     v = prev + guar_charge_pp(t)
     if not v - v == 0.0:
         return guar_charge_cum_refusal(t)
@@ -1437,7 +1438,7 @@ def guar_charge_cum_refusal(t):
     """
     if not is_active(t):
         return 0.0
-    prev = guar_charge_cum_pp(t - 1) if t > t_entry() else guar_charge_cum_pp_init()
+    prev = guar_charge_cum_pp_init() if t == t_entry() else guar_charge_cum_pp(t - 1)
     v = prev + guar_charge_pp(t)
     if not v - v == 0.0:
         raise ValueError(
@@ -2651,8 +2652,9 @@ def smoothing_account(t):
 
     Since issue: at :func:`t_entry` the cost of the exits before the valuation date,
     :func:`smoothing_account_init` per policy times :func:`pols_if_init`, the policies in
-    force at it, and each month's cost added after, one cell a month.  :mod:`~.WP_UK_S`
-    opens at nil where its frame opens.  A sum over the exits of the count, it is 0
+    force at it, and each month's cost added after, one cell a month.  Before
+    :func:`t_entry`, on a policy in force, each month adds its cost to the month before's
+    from issue, as ``WP_UK_SEC`` carries it.  :mod:`~.WP_UK_S` opens at nil where its frame opens.  A sum over the exits of the count, it is 0
     outside the frame, as the count is: before issue, and from ``t = proj_len()`` on.  It
     asks for the frame before it reads the month before, so that a cold call meets the
     frame's search for the units' exhaustion at its own month, not at the foot of the
@@ -2662,8 +2664,8 @@ def smoothing_account(t):
     """
     if not is_active(t) or t >= proj_len():
         return 0.0
-    prev = (smoothing_account(t - 1) if t > t_entry()
-            else smoothing_account_init() * pols_if_init())
+    prev = (smoothing_account_init() * pols_if_init() if t == t_entry()
+            else smoothing_account(t - 1))
     v = prev + smoothing_cost(t)
     if not v - v == 0.0:
         return smoothing_account_refusal(t)
@@ -2682,8 +2684,8 @@ def smoothing_account_refusal(t):
     """
     if not is_active(t) or t >= proj_len():
         return 0.0
-    prev = (smoothing_account(t - 1) if t > t_entry()
-            else smoothing_account_init() * pols_if_init())
+    prev = (smoothing_account_init() * pols_if_init() if t == t_entry()
+            else smoothing_account(t - 1))
     v = prev + smoothing_cost(t)
     if not v - v == 0.0:
         raise ValueError(
