@@ -231,6 +231,12 @@ def model_point_table():
     * ``age_at_entry`` and ``income_start_age`` are whole numbers of years, and
       ``joint_age`` is blank or a whole number of years, 0 or more. ``FIA_US_S`` reads each
       by ``int()``, which would truncate a fraction without a word;
+    * ``duration_mth``, ``age_at_entry``, ``income_start_age`` and ``joint_age``, where
+      given, are each below ``2**53`` in size, so that the int64 vector each is read into
+      (:func:`duration_mth` and its neighbours) holds ``FIA_US_S``'s reading of it: past
+      int64 a float casts to the least int64 without a word. ``FIA_US_S`` projects a point
+      whose ``income_start_age`` or ``joint_age`` is ``1e20``, so this is a refusal it
+      lacks;
     * no contract is issued more than ``future_horizon_mth`` months after the valuation
       date, so ``duration_mth`` is ``-future_horizon_mth`` or more. At 0 the model takes
       no future new business, and the message says so; a negative horizon is itself
@@ -334,12 +340,12 @@ def model_point_table():
         raise ValueError(f"{name}: duration_mth must be a whole number of months; it "
                          f"is not at point_id {bad}")
     for column in ("age_at_entry", "income_start_age"):
-        years = pd.to_numeric(table[column], errors="coerce")       # noqa: F821
+        years = pd.to_numeric(table[column], errors="coerce")        # noqa: F821
         bad = table.index[~(years % 1 == 0)].tolist()
         if bad:
             raise ValueError(f"{name}: {column} must be a whole number of years; it is "
                              f"not at point_id {bad}")
-    joint = pd.to_numeric(table["joint_age"], errors="coerce")      # noqa: F821
+    joint = pd.to_numeric(table["joint_age"], errors="coerce")       # noqa: F821
     bad = table.index[(table["joint_age"].notna() & ~((joint % 1 == 0) & (joint >= 0)))
                       ].tolist()
     if bad:
@@ -369,10 +375,10 @@ def model_point_table():
         raise ValueError(f"{name}: glwb_elected must be True or False; it is not at "
                          f"point_id {bad}")
     elected = elected.astype(bool)
-    table = table.assign(glwb_elected=elected)
+    table = table.assign(**{"glwb_elected": elected})
     for column in ("premium", "bonus_rate", "utilization_intensity", "cap_rate",
                    "stack_factor", "av_int_factor"):
-        v = pd.to_numeric(table[column], errors="coerce")          # noqa: F821
+        v = pd.to_numeric(table[column], errors="coerce")            # noqa: F821
         bad = table.index[~((v >= 0) & (v < float("inf")))].tolist()
         if bad:
             raise ValueError(f"{name}: {column} must be a number, zero or more; it is "
@@ -432,12 +438,12 @@ def model_point_table():
     rider_cols = ("benefit_base_pp_init", "rollup_base_pp_init", "lw_pp_init",
                   "payout_rate_locked_prev_anniv_init")
     for column in rider_cols:
-        bad = table.index[in_force & ~(elected == True)                 # noqa: E712
+        bad = table.index[in_force & ~(elected == True)              # noqa: E712
                           & (values[column] != 0)].tolist()
         if bad:
             raise ValueError(f"{name}: {column} must be 0 on a policy without the rider; "
                              f"it is not at point_id {bad}")
-    bad = table.index[in_force & (elected == True)                    # noqa: E712
+    bad = table.index[in_force & (elected == True)                   # noqa: E712
                       & ~(values["benefit_base_pp_init"] > 0)].tolist()
     if bad:
         raise ValueError(
@@ -478,8 +484,8 @@ def model_point_table():
         if bad:
             raise ValueError(f"{name}: {part}, the fixed account, must not exceed {whole}, "
                              f"the account value it is part of; it does at point_id {bad}")
-    premium = pd.to_numeric(table["premium"], errors="coerce")      # noqa: F821
-    bonus = pd.to_numeric(table["bonus_rate"], errors="coerce")     # noqa: F821
+    premium = pd.to_numeric(table["premium"], errors="coerce")       # noqa: F821
+    bonus = pd.to_numeric(table["bonus_rate"], errors="coerce")      # noqa: F821
     issue_av = premium * (1.0 + bonus)
     issue_base = premium.where(elected == True, 0.0)                 # noqa: E712
     first = in_force & (months < 12)
@@ -552,7 +558,7 @@ def model_point_table():
     rates = mort_rates().reset_index()
     youngest = rates.groupby("sex")["age"].min()
     oldest = rates.groupby("sex")["age"].max()
-    issued = pd.to_numeric(table["age_at_entry"], errors="coerce")  # noqa: F821
+    issued = pd.to_numeric(table["age_at_entry"], errors="coerce")   # noqa: F821
     attained = issued + months.clip(lower=0) // 12
     sexes = table["sex"]
     bad = table.index[~((attained >= sexes.map(youngest))
@@ -631,8 +637,8 @@ def withdrawal_table():
     """Scheduled ad hoc gross withdrawals, read from *withdrawal_table.csv*.
 
     Indexed by ``(wd_schedule_id, t)``, where ``t`` is an **elapsed contract year** count
-    rather than a month, on the policy clock: a row keyed ``y`` is withdrawn at the
-    anniversary closing contract year ``y + 1``, read at ``duration(t)``, however old the
+    rather than a month, on the policy clock: a row keyed ``k`` is withdrawn at the
+    anniversary closing contract year ``k + 1``, read at ``duration(t)``, however old the
     contract is at the valuation date.  A contract year with no row takes no ad hoc
     withdrawal.  Lifetime withdrawals are *not* scheduled here — they are generated by the
     rider from ``utilization_intensity`` and the locked payout percentage.

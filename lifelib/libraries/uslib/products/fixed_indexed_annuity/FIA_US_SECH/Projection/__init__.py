@@ -443,7 +443,7 @@ depletion_cause(t)        depletion_cause(t)                  Excess / charge / 
                                                               flag
 q(t)                      mort_rate(t)                        Annual mortality of month t's
                                                               contract year, capped at 1
-q at age x                mort_rate_base_at(x)                The table's rate at age x
+q at age a                mort_rate_base_at(a)                The table's rate at age a
 1 - (1-q)^(1/12)          mort_rate_mth(t)                    The monthly rate actually
                                                               applied
 (A/E deviation)           mort_ae_factor                      Mortality A/E factor, 100%
@@ -1014,8 +1014,8 @@ def scenario_id():
     on a contract issued at the valuation date, ``{id}-M{d}`` on one valued in force at
     policy month ``d`` and ``{id}-F{k}`` on one issued ``k`` months after the valuation date
     (``Data.rate_scenario``). A label for reporting: :func:`scenario_value`, the scenario's
-    one reader, joins on the model point's column itself, and no projection cell calls
-    this.
+    one reader, reads the scenario at :func:`scenario_number`, the number ``Data`` joins
+    the column to, and no projection cell calls this.
     """
     return model_point()["scenario_id"]
 
@@ -1251,28 +1251,27 @@ def proj_len():
     or past maturity at the valuation date, which has no frame and would otherwise project
     nothing: an in-force extract should not carry it; and a point whose sex's mortality
     stops below ``maturity_age``, the age the last contract year is entered at and the
-    last :func:`mort_rate_base_at` reads, since ``Data``, which checks the age of the
-    point's first month on the books, cannot read ``maturity_age``. Each bound is a
-    Reference, set before the model computes anything.
+    last :func:`mort_rate_base_at` reads (a key the mortality table lacks), since
+    ``Data``, which checks the age of the point's first month on the books, cannot read
+    ``maturity_age``.
+    Each bound is a Reference, set before the model computes anything.
     """
-    if age_at_entry() < issue_age_min:                               # noqa: F821
-        raise ValueError(f"point_id {point_id}: issue age {age_at_entry()} is below "  # noqa
-                         f"issue_age_min, {issue_age_min}")          # noqa: F821
-    if age_at_entry() > issue_age_max:                               # noqa: F821
-        raise ValueError(f"point_id {point_id}: issue age {age_at_entry()} is above "  # noqa
-                         f"issue_age_max, {issue_age_max}")          # noqa: F821
+    if age_at_entry() < issue_age_min:
+        raise ValueError(f"point_id {point_id}: issue age {age_at_entry()} is below "
+                         f"issue_age_min, {issue_age_min}")
+    if age_at_entry() > issue_age_max:
+        raise ValueError(f"point_id {point_id}: issue age {age_at_entry()} is above "
+                         f"issue_age_max, {issue_age_max}")
     if maturity_mth() <= 0:
-        raise ValueError(
-            f"point_id {point_id}: age_at_entry {age_at_entry()} is past "  # noqa: F821
-            f"maturity_age {maturity_age}: the contract has no cover")      # noqa: F821
+        raise ValueError(f"point_id {point_id}: age_at_entry {age_at_entry()} is past "
+                         f"maturity_age {maturity_age}: the contract has no cover")
     n = maturity_mth() - duration_mth_init()
     if n <= 0:
-        raise ValueError(
-            f"point_id {point_id}: duration_mth {duration_mth_init()} "  # noqa: F821
-            f"is at or past maturity, policy month {maturity_mth()}")
+        raise ValueError(f"point_id {point_id}: duration_mth {duration_mth_init()} "
+                         f"is at or past maturity, policy month {maturity_mth()}")
     if (maturity_age, mort_schedule()) not in data.mort_rates_by_number().index:  # noqa
-        raise ValueError(f"point_id {point_id}: the mortality table gives no rate at "  # noqa
-                         f"attained age {maturity_age}, the age the last contract year "  # noqa
+        raise ValueError(f"point_id {point_id}: the mortality table gives no rate at "
+                         f"attained age {maturity_age}, the age the last contract year "
                          f"is entered at")
     return n
 
@@ -1572,7 +1571,9 @@ def credit_rate_on(r, method):
     Kept as ``FIA_US_S``'s engine, for its tests and its own callers: no projection cell
     calls it. :func:`credit_rate` computes the same arithmetic inline, in the same order, on
     the decodes of ``credit_method``, so that no projection cell passes a float or a text
-    argument to a cell.
+    argument to a cell. An engine cell (the Space docstring's *Reporting cells*): compiled,
+    it keeps a Python dict for a cache and types ``method`` as ``str``, so a ``method`` that
+    is not text raises ``TypeError`` there, where modelx raises ``invalid credit_method``.
     """
     net = r - index_cost_rate                                        # noqa: F821
     if method == "cap":
@@ -2074,14 +2075,15 @@ def payout_rate_at(a):
         column = "payout_rate_joint"
     else:
         raise ValueError("invalid glwb_basis")
-    lo, hi = data.payout_rate_first_age(), data.payout_rate_last_age()  # noqa: F821
-    if a < lo:
+    first = data.payout_rate_first_age()                             # noqa: F821
+    if a < first:
         return 0.0
     if a > data.read_last_age:                                       # noqa: F821
         raise ValueError(f"point_id {point_id}: the payout bands are held to age "
                          f"{data.read_last_age}, Data.read_last_age, and no "  # noqa
                          f"projection reads age {a}")
-    return float(data.payout_rates().loc[min(a, hi), column])        # noqa: F821
+    return float(data.payout_rates().loc[min(a, data.payout_rate_last_age()),  # noqa: F821
+                                         column])
 
 
 def payout_rate_locked(t):
@@ -2327,7 +2329,8 @@ def is_step_up_annual():
     A decode of the Reference, an int code, ``ANNUAL`` 0 or ``AT_EXERCISE`` 1, where
     ``FIA_US_S`` holds the text ``"annual"`` or ``"at_exercise"``, so that
     :func:`step_up_applies` branches on a flag and no projection cell reads text. Set
-    ``step_up_mode`` before the model computes anything.
+    ``step_up_mode`` before the model computes anything. A text set on it is no code: both
+    decodes answer False, and :func:`step_up_applies` raises ``FIA_US_S``'s message.
     """
     return bool(step_up_mode == ANNUAL)                              # noqa: F821
 
@@ -2600,8 +2603,8 @@ def wd_scheduled_pp(t):
 
     Read from *withdrawal_table.csv*, which is **not** a step function: a contract year
     with no row takes nothing. **Its key column is an elapsed contract year count, not a
-    month** — a row keyed ``y`` is a withdrawal at the anniversary closing contract year
-    ``y + 1`` — so it is read at ``duration(t)``, through :func:`wd_scheduled_at`, on the
+    month** — a row keyed ``k`` is a withdrawal at the anniversary closing contract year
+    ``k + 1`` — so it is read at ``duration(t)``, through :func:`wd_scheduled_at`, on the
     policy clock. Lifetime withdrawals are generated by the rider, not scheduled here. Zero
     in every other month, and outside cover.
     """
@@ -2639,7 +2642,9 @@ def wd_guar_pp(t):
 
     A withdrawal is applied **first** against the guaranteed annual amount; that portion
     reduces the account value dollar for dollar and leaves the benefit base and the
-    income amount unchanged [S9].
+    income amount unchanged [S9]. The two operands are read in ``FIA_US_S``'s order, each
+    into a local first, so that compiled, where a two-argument ``min`` evaluates right to
+    left, a point both refuse raises the first's message, as in modelx.
     """
     wd = wd_pp(t)
     lw = lw_pp_at(t, BEF_WD)
@@ -2678,7 +2683,9 @@ def wd_unfunded_pp(t):
     write it for the funded case.  The cap here is on the **payment**, not on the
     withdrawal: :func:`wd_pp` still carries the amount requested, so the excess still
     sets :func:`depletion_cause` and still drives ``rho`` to 1 and the benefit base to
-    zero.  Only :func:`wd_payment_pp` and the three ledger lines are reduced.
+    zero.  Only :func:`wd_payment_pp` and the three ledger lines are reduced. ``G(t)`` and
+    ``AV(2)(t)`` are read in ``FIA_US_S``'s order, each into a local first
+    (:func:`wd_guar_pp`).
 
     Zero outside cover.
     """
@@ -2761,7 +2768,8 @@ def wd_free_pp(t):
     guaranteed amount consumes the free amount — is the insurer-favourable reading and is
     what the worked example uses, leaving ``12,800.00 - 10,144.16 = 2,655.84`` against
     the surrender.  The alternative leaves the whole ``FW(t)`` available against the
-    excess.
+    excess. The free amount and the withdrawal are read in ``FIA_US_S``'s order, each into a
+    local first (:func:`wd_guar_pp`).
 
     Zero outside cover.
     """
@@ -2922,11 +2930,9 @@ def wd_clawback_pp(t):
     """CB(t) on month t's withdrawal [S10].
 
     ``(1 - v(t)) x [b/(1+b)] x X(t)`` on the chargeable amount, :func:`wd_charge_base_pp`:
-    ``FIA_US_S``'s ``bonus_clawback_on``, ``CB = (1 - A) x [B/(1+B)] x C``, a cell of float
-    parameters, written inline here, with its arguments evaluated in its order and its
-    expression unchanged, so that the value is its bit for bit and no projection cell passes
-    a float to a cell. Worked verbatim at [S10]: contract year 5, bonus 16%, gross $100,000,
-    free $7,000 gives ``0.70 x 0.1379 x 93,000 = 8,979``.
+    ``FIA_US_S``'s ``bonus_clawback_on``, a cell of float parameters, written inline here,
+    with its arguments evaluated in its order and its expression unchanged, so that the
+    value is its bit for bit and no projection cell passes a float to a cell (R14).
     """
     base = wd_charge_base_pp(t)
     vested = vest_rate(t)
@@ -2938,37 +2944,15 @@ def wd_mva_pp(t):
     """MVA(t) on month t's withdrawal, collared [S10].
 
     The raw adjustment ``mva_rate(t) x X(t)`` on the chargeable amount,
-    :func:`wd_charge_base_pp`, collared to ``|MVA| <= max(0, R - SC - CB - MGV)`` [S10], so
-    a negative MVA combined with the surrender charge and the clawback can never push the
-    proceeds below the guaranteed minimum value, and the maximum positive adjustment cannot
-    exceed the maximum negative one. In the worked example's surrender trace the limit is
-    ``max(0, 122,865.84 - 5,965.56 - 84,605.80) = 32,294.48`` and the raw ``-1,158.64``
-    sits well inside it.
-
-    **The notes are silent on how a surrender-value collar applies to a partial
-    withdrawal, and both readings are shipped.** The limit is stated on the *gross
-    withdrawal*, and its stated purpose is that the adjustment "never reduces the
-    surrender value below the guaranteed minimum value" — a full-surrender concept, and
-    the only case the worked example demonstrates.  Read literally, a partial withdrawal
-    smaller than the floor gives a non-positive limit and therefore **no adjustment at
-    all**.  ``mva_collar_basis`` selects the reference ``R``:
-
-    ``GROSS`` **[std] default**
-        the notes' literal text, ``R = G(t)``, the gross withdrawal, :func:`wd_pp`.
-    ``SURRENDER_VALUE``
-        the test applied to the contract rather than to the payment, ``R = AV(t)``, so a
-        partial withdrawal carries the adjustment its rate produces up to what the
-        remaining floor allows.
-
-    **The two are identical on the surrender path** (:func:`mva_pp`), where
-    ``G(t) = AV(t)``, so the worked example reproduces under either; they differ only where
-    the notes say nothing. The basis is read through its decodes, :func:`is_collar_gross`
-    and :func:`is_collar_surrender_value`, a basis that is neither raising.
-
-    ``FIA_US_S``'s ``mva_pp_on`` and the clawback inside it, cells of float parameters,
-    written inline here, their cells evaluated in their order and their arithmetic in its
-    association, so that the value is theirs bit for bit and no projection cell passes a
-    float to a cell.
+    :func:`wd_charge_base_pp`, collared to ``+/- max(0, R - SC - CB - MGV)``, where
+    ``R`` is the collar's reference, the gross withdrawal, :func:`wd_pp`, under
+    ``mva_collar_basis`` ``GROSS`` and the account value under ``SURRENDER_VALUE``
+    (:func:`is_collar_gross`, :func:`is_collar_surrender_value`), a basis that is
+    neither raising: the MVA can neither take the payment below the guaranteed minimum
+    nor lift it above what the contract holds. ``FIA_US_S``'s ``mva_pp_on`` and the
+    clawback inside it, cells of float parameters, written inline here, their cells
+    evaluated in their order and their arithmetic in its association, so that the value
+    is theirs bit for bit and no projection cell passes a float to a cell (R14).
     """
     base = wd_charge_base_pp(t)
     gross = wd_pp(t)
@@ -3011,16 +2995,11 @@ def wd_reduction_rate(t):
     Pre-exercise the denominator is the gross account value after the rider charge;
     post-exercise it is that value **net of the guaranteed amount** [S9].  Zero when
     there is no excess: a withdrawal inside ``LW`` leaves the guarantee untouched, and 1
-    where the denominator is 0 or less: the base goes to zero and the rider terminates [S9].
+    where the denominator is 0 or less.
 
-    ``E / (AV - LW)``, the post-exercise construction stated verbatim at [S9]: account
-    value $100,000, base $200,000, annual benefit amount $10,000, withdrawal $28,000 gives
-    denominator $90,000, excess $18,000, reduction 20%, base to $160,000 and benefit amount
-    to $8,000; with ``LW = 0`` it is the pre-exercise form ``G / AV`` [S1][S3][S5][S9] —
-    **the two denominators differ by exactly LW**, which is the pitfall the notes name.
     ``FIA_US_S``'s ``wd_reduction_rate_on``, a cell of float parameters, written inline,
     its arguments read in its order, so that the value is its bit for bit and no projection
-    cell passes a float to a cell. Zero outside cover.
+    cell passes a float to a cell (R14). Zero outside cover.
     """
     if not is_active(t):
         return 0.0
@@ -3051,7 +3030,9 @@ def surr_clawback_pp(t):
     """CB(t) on a full surrender closing month t [S10].
 
     ``(1 - v(t)) x [b/(1+b)] x X(t)`` on the chargeable amount, :func:`surr_charge_base_pp`:
-    ``FIA_US_S``'s ``bonus_clawback_on`` written inline, as in :func:`wd_clawback_pp`.
+    ``FIA_US_S``'s ``bonus_clawback_on``, a cell of float parameters, written inline here,
+    with its arguments evaluated in its order and its expression unchanged, so that the
+    value is its bit for bit and no projection cell passes a float to a cell (R14).
     """
     base = surr_charge_base_pp(t)
     vested = vest_rate(t)
@@ -3063,9 +3044,16 @@ def mva_pp(t):
     """MVA(t) on a full surrender closing month t, collared [S10].
 
     The raw adjustment ``mva_rate(t) x X(t)`` on the chargeable amount,
-    :func:`surr_charge_base_pp`, collared as in :func:`wd_mva_pp`, the gross amount of a
-    surrender being the account value, :func:`av_pp`, under either ``mva_collar_basis``.
-    ``FIA_US_S``'s ``mva_pp_on`` and the clawback inside it written inline, as there.
+    :func:`surr_charge_base_pp`, collared to ``+/- max(0, R - SC - CB - MGV)``, where
+    ``R`` is the collar's reference, the account value, :func:`av_pp`, under either
+    ``mva_collar_basis``, ``GROSS`` or ``SURRENDER_VALUE``, the gross amount of a
+    surrender being the account value (:func:`is_collar_gross`,
+    :func:`is_collar_surrender_value`), a basis that is neither raising: the MVA can neither
+    take the payment below the guaranteed minimum nor lift it above what the contract holds.
+    ``FIA_US_S``'s ``mva_pp_on`` and the clawback inside it, cells of float parameters,
+    written inline here, their cells evaluated in their order and their arithmetic in its
+    association, so that the value is theirs bit for bit and no projection cell passes a
+    float to a cell (R14).
     """
     base = surr_charge_base_pp(t)
     gross = av_pp(t)
@@ -3102,7 +3090,8 @@ def surr_benefit_pp(t):
 
     Zero in ``DEPLETED``: there is no account value and no surrender value [S1][S9].  A
     binding floor is **not** a separate cash flow — it raises the benefit, and
-    ``MGV - SV`` is a reconciliation quantity only.
+    ``MGV - SV`` is a reconciliation quantity only. The two operands are read in
+    ``FIA_US_S``'s order, each into a local first (:func:`wd_guar_pp`).
     """
     if phase(t) == DEPLETED:                                         # noqa: F821
         return 0.0
@@ -3196,30 +3185,33 @@ def mgsv_rate_statutory(cmt5, option_cost):
     ``mgsv_rate >= mgsv_rate_statutory(...)``, which is what
     :func:`mgsv_rate_is_compliant` tests, not the reverse inequality.
 
-    An engine cell, which no projection cell calls. A step of 0 is refused before it
-    divides, with Python's own message, ``float division by zero``, which compiled code
-    would otherwise word differently.
+    ``FIA_US_S``'s formula, ``math.floor`` included, kept for a user checking a contract
+    rate against the statute and for the comparison with ``FIA_US_S``: an engine cell (the
+    Space docstring's *Reporting cells*), which no projection cell calls. A step of 0 is
+    refused before it divides, with Python's own message, ``float division by zero``, which
+    compiled code would otherwise word differently.
     """
-    delta = (min(mgsv_stat_delta_max, option_cost)                   # noqa: F821
-             if option_cost >= mgsv_stat_delta_gate else 0.0)        # noqa: F821
-    step = mgsv_stat_step                                            # noqa: F821
+    delta = (min(mgsv_stat_delta_max, option_cost)
+             if option_cost >= mgsv_stat_delta_gate else 0.0)
+    step = mgsv_stat_step
     if step == 0.0:
         raise ZeroDivisionError("float division by zero")
     rounded = math.floor(cmt5 / step + 0.5) * step                   # noqa: F821
-    return max(mgsv_stat_floor,                                      # noqa: F821
-               min(mgsv_stat_cap,                                    # noqa: F821
-                   rounded - mgsv_stat_spread - delta))              # noqa: F821
+    return max(mgsv_stat_floor, min(mgsv_stat_cap, rounded - mgsv_stat_spread - delta))
 
 
 def mgsv_rate_is_compliant(cmt5, option_cost):
-    """True when the contract nonforfeiture rate meets the statutory minimum [R2][R3]."""
+    """True when the contract nonforfeiture rate meets the statutory minimum [R2][R3].
+
+    An engine cell, as :func:`mgsv_rate_statutory` is, its one caller.
+    """
     return mgsv_rate >= mgsv_rate_statutory(cmt5, option_cost)       # noqa: F821
 
 
-def mort_rate_base_at(x):
-    """The table's annual mortality rate at attained age ``x`` and the model point's sex.
+def mort_rate_base_at(a):
+    """The table's annual mortality rate at attained age ``a`` and the model point's sex.
 
-    ``data.mort_rates_by_number()`` at ``(x, mort_schedule())``, the table's one reader,
+    ``data.mort_rates_by_number()`` at ``(a, mort_schedule())``, the table's one reader,
     keyed by the age and by the number :func:`mort_schedule` gives the point's ``sex``;
     :func:`mort_rate` calls it in cover only, at :func:`age`. ``Data`` refuses a point whose
     sex the table lacks, or whose attained age in its first month on the books it gives no
@@ -3231,15 +3223,15 @@ def mort_rate_base_at(x):
     0 if that is lower.
     """
     table = data.mort_rates_by_number()                              # noqa: F821
-    key = (x, mort_schedule())
+    key = (a, mort_schedule())
     if key not in table.index:
         raise ValueError(f"point_id {point_id}: the mortality table gives no rate at "  # noqa
-                         f"attained age {x}")
-    if x < 0 or x > data.read_last_age:                              # noqa: F821
+                         f"attained age {a}")
+    if a < 0 or a > data.read_last_age:                              # noqa: F821
         base = max(int(table.index.get_level_values("age").min()), 0)
         raise ValueError(f"point_id {point_id}: the mortality table is held from age "
                          f"{base} to {data.read_last_age}, Data.read_last_age, and no "
-                         f"projection reads age {x}")
+                         f"projection reads age {a}")
     return float(table.loc[key, "mort_rate"])
 
 
@@ -3551,11 +3543,15 @@ def claim_pp(t, kind):
 
     ``DEATH`` is ``max(AV(t), MGV(t))`` with 100% bonus vesting, no surrender charge
     and no MVA [S1][S2][S5][S10], and is never below the cash surrender benefit [R2 6].
+    Its two operands are read in ``FIA_US_S``'s order, each into a local first
+    (:func:`wd_guar_pp`).
     Note the FIA composite **restates** this rather than inheriting the chassis's full
     account value floored at the surrender benefit.  ``LAPSE`` is the surrender benefit.
     ``MATURITY`` is the account value floored at the guaranteed minimum at the horizon.
     All three are **zero in DEPLETED**: there is no account value, no surrender value and
-    no death benefit, and the only exit is death [S1][S9].
+    no death benefit, and the only exit is death [S1][S9].  Any other ``kind``, ``ALL``
+    among them, raises ``ValueError("invalid kind")`` outside a ``DEPLETED`` month: the
+    phase is read before the kind, as in ``FIA_US_S``, so in ``DEPLETED`` it answers 0.0.
     """
     if phase(t) == DEPLETED:                                         # noqa: F821
         return 0.0
@@ -3578,7 +3574,8 @@ def claim_from_av_pp(t, kind):
 
     ``AV(t)`` for all three kinds; the difference from :func:`claim_pp` is
     :func:`claims_over_av`, positive when the Model #805 floor binds and negative when
-    the surrender charge and a negative MVA bite.
+    the surrender charge and a negative MVA bite. Any other ``kind``, ``ALL`` among them,
+    raises ``ValueError("invalid kind")``, each kind compared by ``==``.
     """
     if kind == DEATH or kind == LAPSE or kind == MATURITY:
         return av_pp(t)
@@ -3695,7 +3692,7 @@ def claims(t, kind):
     chain of ``+``, so that the total is its bit for bit, the sign of a zero included.
     """
     if kind == ALL:
-        return (claims(t, DEATH) + claims(t, LAPSE) + claims(t, MATURITY))
+        return claims(t, DEATH) + claims(t, LAPSE) + claims(t, MATURITY)
     return claim_pp(t, kind) * pols_decr(t, kind)
 
 
@@ -3709,7 +3706,8 @@ def claims_over_av(t, kind):
 
     Signed and a reconciliation quantity only: positive exactly when the Model #805 floor
     binds, negative when the surrender charge, the clawback and a negative MVA bite.  A
-    binding floor does not add a top-up cash flow — it raises the benefit.
+    binding floor does not add a top-up cash flow — it raises the benefit. ``ALL`` is the
+    three kinds' total, as in :func:`claims`.
     """
     if kind == ALL:
         return (claims_over_av(t, DEATH) + claims_over_av(t, LAPSE)
@@ -3782,8 +3780,8 @@ def net_cf(t):
     of their own.  Only amounts paid to or received from the contract holder, and the
     insurer's own expenses, appear here.
     """
-    return (premiums(t) - withdrawals(t) - claims(t, ALL)
-            - commissions(t) - expenses(t) - premium_taxes(t))
+    return (premiums(t) - withdrawals(t) - claims(t, ALL) - commissions(t) - expenses(t)
+            - premium_taxes(t))
 
 
 def av_at(t, timing):
