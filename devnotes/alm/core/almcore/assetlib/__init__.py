@@ -12,7 +12,7 @@
 from . import attach as attach_mod, books, flowbook, legkern, risk
 from .attach import Attached, LabelError, attach
 from .books import Conventions, LegBook, prepare, take as take_legs, concat as concat_legs, reprice, \
-    shift_float_spread
+    shift_float_spread, dated_book
 from .flowbook import FlowBook
 from .risk import RiskPlan, values, value_risk, receipts, UnitValues
 
