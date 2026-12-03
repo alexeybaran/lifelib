@@ -1,0 +1,16 @@
+X-OPT5 at 2d50a1b, orchestrator's re-run 2026-12-03 (idle 4-core VM, load 0.13, one core, back to back)
+tests 3.13: 288 passed, 5 skipped (no modelx in this venv; 3 timing tests run separately)
+tests 3.14t: 285 passed, 8 skipped
+speed guard (PuLP surface / X-OPT4 surface): 5000/1000 1.040; 10000/10000 1.006; 10000/10000 pricing 300 1.020
+one decision, median ms, total:   X-OPT4 surface | PuLP surface | real PuLP 4.3.1 | literal PuLP text on almopt.pulp
+  5,000 held / 1,000 cand          13.1 | 13.7 (1.045) | 418 | 365
+  10,000 / 10,000                  80.4 | 79.7 (0.991) | 1,468 | 1,209
+  10,000 / 10,000 pricing 300      35.2 | 35.9 (1.021)
+  3.14t 5,000 / 1,000              14.2 | 15.4 (1.084, min 1.057)
+plans (a) = (b) bit-equal in every run; real PuLP and literal text reach the same objective to 5e-15
+constructs at 10,000 candidates, literal on almopt.pulp -> fast form (ms): weighted sum 34.1 -> 1.1;
+  200 issuer caps 32.2 -> 1.4; 5 key-rate rows 152.8 -> 2.0; one row per candidate 224.8 -> 0.9
+  (real PuLP 60.0 on that last one: the literal per-row path here is 3.7x slower than PuLP);
+  per-variable bounds 11.8 -> 0.5
+not re-run: the PuLP 3.3.0 timing (my venv for it lacked Cython; the PuLP 3.3 compatibility tests ran
+  and passed inside the 3.13 suite); warm sequences (the script discards their output).

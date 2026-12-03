@@ -902,3 +902,21 @@ against a 3% limit) and ignores limits; **N3** the LP slowdown 10.7 → 52 s is 
 cost; minors N4–N9. Sent to the session with the owner's two buffer amendments (2% of total
 portfolio including cash; derivative gains offset). Orchestrator's rebuild and re-run of
 28867b9 in progress (compiled claims unverified by the reviewer).
+
+## X-OPT5 — PuLP syntax for the mandate optimiser (merged 2026-12-03 at 2d50a1b)
+
+Owner: "Use pulp syntax unless it has performance implications". `almopt.pulp` gives PuLP's
+names and semantics on the X-OPT4 engine; real PuLP models run unchanged (10 mandates, same
+status, objective, values, duals on PuLP 3.3 and 4.3.1). Ten documented extensions where the
+literal idiom is a per-element loop (data columns on an Index in place of `A`; whole-dict
+`lpSum` / `lpDot`; `by=` grouping; matrix columns; named constraint families; `penalty=`,
+`band=`, `tier=`), each with its measurement (MANDATE-API.md §1). Standard mandate and the
+eight cookbook mandates rewritten; plans bit-equal to X-OPT4. Orchestrator's re-run
+(`../reviews/quiet-rerun/x-opt5.txt`): tests pass; PuLP surface / X-OPT4 surface 1.045
+(5,000/1,000), 0.99 (10,000/10,000), 1.02 (with pricing); 1.06-1.08 on free-threaded 3.14t —
+the 5% target is met on 3.13 and missed on 3.14t at the small size; the cost is a fixed
+~0.5 ms of Python per model build. Real PuLP: 418 ms and 1,468 ms for the same decisions.
+Not independently reviewed adversarially yet (to be done before the core adopts it). Open for
+the owner: accept ~0.5 ms per decision; classic PuLP or PuLP 4 names in the documentation;
+rename Index to Table and make the engine's Model / A private; an infeasible mandate returns
+Infeasible with the relaxed plan in the variables.
