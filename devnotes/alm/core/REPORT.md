@@ -6,7 +6,8 @@ free-threaded 3.14t, Cython 3.3.2, QuantLib 1.44 (oracle), modelx / modelx-cytho
 owner's `claude/lifelib-asset-alm-library-s3l80l`. Builds outside the repository
 (`~/alm_build/core1`, `ALM_BUILD`). Interfaces: [`INTERFACES.md`](INTERFACES.md); build and
 run: [`README.md`](README.md); `rerun.sh --full` reproduces the tests, parity and the numbers
-below (21 min, `--full`); raw measurements in `results/final/`.
+below (13 min, `--full`); raw measurements in `results/second_review/` (earlier rounds in
+`results/final/`).
 
 ## What was built
 
@@ -149,26 +150,21 @@ One core (`taskset`) unless stated; min / median. **W1**: 600 months, 5,000-unit
 (government, AA-BBB corporates of 60 issuers per rating, FRNs, asset swaps, FX-hedged EUR bonds,
 swaps), 1,006 candidates at 49 annual decisions, 1,000 MYGA policies at 50 annual closes.
 
-**W1 compiled, before (30e0f88) and after the review and owner changes**:
+**W1 compiled** (total s, min / median; 30e0f88, 28867b9, now):
 
-| Run | Total before | Total after | Run phase after | Live median / created after | Cohorts max |
-|---|---|---|---|---|---|
-| 0 rule, all (7 repeats) | 11.26 / 12.78 | 10.50 / 10.58 | 8.51 (decisions 0.34) | 4,935 / 9,200 | 31 |
-| 1 rule, selective | 9.10 / 10.02 | 8.91 | 6.96 | 4,935 / 9,200 | 31 |
-| 2 LP | 10.68 | 52.28 | 50.12 (LP 42.3) | 1,291 / 10,175 (before 159 / 2,162) | 31 |
-| 3 rule, merged at decisions | 15.47 | 14.86 | 12.93 | 4,935 / 9,200 | 1 |
-| 4 LP + monthly reinvestment, merged > 12 | — | 40.64 | 38.55 (LP 25.6, buffer ladders ~5) | 1,280 / 9,990 | 12 |
+| Run | 30e0f88 | 28867b9 | Now | Run phase now | Live median / created now | Cohorts max |
+|---|---|---|---|---|---|---|
+| 0 rule, all (7 repeats) | 11.26 / 12.78 | 10.50 / 10.58 | 7.97 / 8.69 | 7.10 (decisions 0.29) | 5,182 / 9,800 | 31 |
+| 1 rule, selective (base held) | 9.10 / 10.02 | 8.91 | 7.77 | 6.13 | 5,182 / 9,800 | 31 |
+| 2 LP | 10.68 | 52.28 | **8.13** | 6.62 (LP 1.76; was 42.3) | 747 / 10,180 | 31 |
+| 3 rule, merged at decisions | 15.47 | 14.86 | 11.90 | 10.56 | 5,182 / 9,800 | 1 |
+| 4 LP + monthly reinvestment, merged > 12 | — | 40.64 | **10.64** | 9.10 (LP 1.23, ladders 2.6) | 937 / 10,019 | 12 |
 
-The LP's cost is the ported `buy_names` binding (200 names a decision); its live count stays
-low because it closes whole sell groups when the ladder forces sales and buys best-carry tenors
-(question 1). Reinvestment (run 4 against run 2): 108 reinvestment months, cohorts capped at 12,
-the LP's time −40% (less left for it to place); cash after decisions median 1.7% → 2.0% of
-assets (the target), mean 10.6% → 10.1%. **The buffer** (run 0, at decisions): median 2.0% of
-assets (the operating cash), mean 5.4%; the cash-flow / stress part is positive at 9 of 49
-decisions (late, when liability outflows exceed the shrinking book's receipts; up to 69%).
-Recomputing it every month (run 4) costs ~5 s of 38.6 (the held book's ladders, 9 ms a month,
-and a stressed revaluation of the derivative legs): monthly refresh kept. Identities hold to
-3e-11 (cash) and 2e-9 (value) on 1.26e6 in every W1 run.
+Runs 2 and 4 are the N3 fix (the LP's time 42 s → 1.8 s). The phases no change touched
+(market, liabilities) also ran ~20% faster than on 28867b9: the machine's load differed, so
+compare runs within one column. The rule now invests the cash it holds (N2(d)), so its live
+count is higher. Identities hold to 1.2e-10 (cash) and 1.7e-9 (value) on 1.26e6 in every W1
+run.
 
 **Compilation** (owner: a small representative trace sample; ranges declared):
 
@@ -176,8 +172,10 @@ and a stressed revaluation of the derivative legs): monthly refresh kept. Identi
 |---|---|---|---|---|---|---|
 | T = 36, before | every month of 4 runs | — | 1,018-1,037 s | 3.0 GB | 1.24 M lines | not checked |
 | T = 36, after | designed (13 trace runs, 6 policies) | 192 s | 689 s | 1.7 GB | 0.94 M | none |
+| T = 36, now | designed | 130 s | 504 s | 1.7 GB | — | none |
 | W1, before | 72 months of runs 0, 1, 3 (600 killed at ~6 GB) | — | 1,051 s | ~6 GB | 1.17 M | `d` missed (run 3 failed) |
 | W1, after | designed | 318 s | 813 s | 4.2 GB | 0.94 M | none |
+| W1, now | designed | 224 s | 611 s | 4.2 GB | — | none |
 
 The sample (`model/compile.py`, coverage argument in its docstring) runs registered trace runs
 (ids 900-912, 37 months, small books) on the base, stress and forward paths, the supplier,
@@ -204,12 +202,13 @@ the calibration pair only with compression (−30% of the product's code); furth
 Cells no core output calls could be left out at build (about a quarter of it).
 
 **Memory per path** (finding 3; exported, T = 240, 2,000 units): peak RSS collecting 4 paths
-794 MB, 16 paths 802 MB (flat; 30e0f88 kept every path's markets and liabilities).
+792 MB, 16 paths 800 MB (flat; 30e0f88 kept every path's markets and liabilities).
 
 **Scenarios in parallel** (3.14t, GIL off, exported W1-size model, annuity liabilities, 4
-paths, identical checksums): 1 worker 34.2 s, 4 workers 11.8 s (2.90×; 2.45× before).
-**Cohorts** (240 monthly decisions, identical end values): no merging 19.1 s (240 cohorts),
-at every decision 16.2 s, above 12 **8.3 s**, above 48 10.2 s: merging above 12 is the default.
+paths, identical checksums): 1 worker 26.1 s, 4 workers 11.4 s (2.29×; 2.90× on 28867b9 with
+1 worker at 34.2 s — the serial part shrank, the parallel one did not).
+**Cohorts** (240 monthly decisions, identical end values): no merging 14.9 s (240 cohorts),
+at every decision 12.1 s, above 12 **6.6 s**, above 48 7.4 s: merging above 12 is the default.
 
 Not re-measured (unchanged code): decisions and liability compression (first report).
 
