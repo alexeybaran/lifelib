@@ -229,6 +229,7 @@ compile cycle held until the orchestrator's go.
 | 10 rule, rebalancing, **bonds** | 30.01% | 34.47 / 38.44% | 45 | 19,553 / 165 | **19,740** | bond sales 5.24M (bid-offer 8,787), swaps 514k |
 | 4 LP + reinvestment, SAA pool | 12.51% | 17.50 / 15.61% | 42 | 6,186 / 469 | 8,559 | reinvested 2.97M in 95 months, unplaced 0; drift mean 0.047, max 0.155; cash 4.1% of value (mean) |
 | 11 LP + reinvestment, decision's purchases | 7.66% | 12.34 / 11.20% | 15 | 4,742 / 464 | 8,751 | reinvested 3.15M; 212 months with cash above target, unplaced 1.00M (summed over months: the decision bought its issuers up to their limits, so the clips leave cash); drift mean 0.046, max 0.176; cash 4.6% |
+| 12 LP + reinvestment, **hybrid** (decision's purchases, then SAA) | 6.10% | 10.69 / 9.15% | 30 | 4,129 / 457 | 9,251 | reinvested 3.53M in 96 months (1.70M first pass, 1.83M SAA), unplaced 2.5k; drift mean 0.031, max 0.186; cash 3.9% |
 
 * **(b)**: key rates by swaps cost a quarter of key rates by bonds on W1 with rebalancing on
   (5,499 against 19,740 in 600 months; turnover 4.4% against 30.0%); bonds are still sold
@@ -240,7 +241,16 @@ compile cycle held until the orchestrator's go.
   the decision bought its issuers to their limits (fixture rule run 41: 850k of 921k
   unplaced; W1: cash 4.6% of value against 4.1%). **Recommendation: 'saa' stays the
   default.** Proposed, not built: the decision's purchases first and the SAA
-  representatives for what the clips leave.
+  representatives for what the clips leave -- **built as `reinvest_source='hybrid'`** (W1
+  run 12, fixture runs 43 / 44): it halves the turnover of 'saa' (6.1% against 12.5%),
+  pays less bid-offer at decisions (4,586 against 6,655), keeps no cash idle (unplaced 2.5k;
+  cash 3.9% of value against 4.1%) and drifts less (mean 0.031 against 0.047), but its total
+  trading cost is 8% higher (9,251 against 8,559) -- it invests 0.56M more and buys the
+  decision's dearer names. By the rule set for it (better on turnover **and** total cost,
+  no idle cash) **'saa' stays the default**; the hybrid is the setting to choose if turnover
+  matters more than 700 of bid-offer in 600 months. Fixture (36 months): hybrid unplaced 0,
+  cash share as 'saa' (rule 17.5% against 17.7%), all-months cost 1,562 against 1,530 (rule)
+  and 1,603 against 1,552 (LP).
 * Fixture (36 months, two decisions; runs 29/41 rule, 30/42 LP, paths 0, 1, 9003): turnover
   and bid-offer within 7% of each other; the 'decision' source reinvests about half as much
   (clips); drift alike (0.033-0.160).
@@ -376,6 +386,17 @@ Not re-measured (unchanged code): decisions and liability compression (first rep
 1. **Relaxed decisions** (fourth round (c)): the 90% variant's gain-all derivative purchases
    are chosen by the relaxation weights (cash shortfall 1000 against key-rate breach 1 per
    unit), not by the objective -- keep the clip off there too, or re-weight the relaxation?
+   The clip applied only when a decision is relaxed (run 25, month 23, floor 90%; that
+   decision is relaxed either way):
+
+   | | current (no clip) | clip when relaxed |
+   |---|---|---|
+   | cash shortfall (`mincash`, = `floor_gap`) | 44,897 | 57,739 |
+   | key-rate breaches | 6.20M (USD 30y 4.27M, USD 5y 1.06M, EUR 2y 0.87M) | 1.08M (USD 5y 1.08M, USD 20y 8k) |
+   | other rows relaxed | USD minimum share 327k, issuer 81k | USD minimum share 313k, issuer 95k |
+   | derivative notional traded / held after | 2.35M / 1.23M | 1.08M / 54k |
+   | bought units' stressed change (two stresses) | +12,198 / +16,206 | 0 / 0 |
+   | bid-offer paid | 1,001 | 542 |
 2. Answered by recommendation and built as settings: LP pro-rata sales and a tenor-spread
    limit (off), the SAA over offered buckets (on); liability closes declared at build; pruning
    the product model deferred to the platform milestone.
