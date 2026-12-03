@@ -1,0 +1,13 @@
+{
+ "Data.model_point_table": ["1", "reads the flag codes by column name for the row's columns, not a [row, i] array in loops"],
+ "Data.flag_codes": ["1", "the 0/1/-1 flag codes as a frame keyed by column, carried to the row as *_code columns, not a 3 x n array"],
+ "Data.overlap": ["1", "per-policy overlap vector; Projection now reads the row's overlap_code column"],
+ "Data.proportion": ["1", "per-policy proportion vector; Projection now reads the row's proportion_code column"],
+ "Data.np": ["1", "numpy Reference dropped with the per-policy vectors and padded arrays it built"],
+ "Data.mort_sexes": ["3", "sex count sizing the per-sex padded arrays removed; its table refusals (C) moved into mort_age_first, one move with it"],
+ "Data.mort_age_first": ["3", "per-sex padded first-age array becomes the table's one first age; the table refusals (C) moved in from the removed mort_sexes, one move with it"],
+ "Data.mort_age_last": ["3", "per-sex padded last-age array becomes the table's one last age, as SE writes it (B)"],
+ "Projection.proj_len": ["3", "per-sex padded mort_age_last read at mort_schedule replaced by the table's one last age; alive named as a form change"],
+ "Projection.horizon_mths": ["8", "min() over the lives' ages in place of a hand-written compare, as SE writes it (B)"],
+ "Projection.claims":["B", "a two-line product joined onto one line as SE writes it; also sum over a tuple of the two parts (8)"]
+}

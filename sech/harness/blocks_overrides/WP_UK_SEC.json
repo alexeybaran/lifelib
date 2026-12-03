@@ -1,0 +1,18 @@
+{
+ "Data.lapse_last_year": ["3", "per-chassis last lapse year as a frame keyed by chassis, read by .loc, not a 2-slot array; Projection.lapse_last_year folded into surr_rate_base, one move"],
+ "Data.guarantee_flags": ["7", "padded policy x year flag array replaced by the list-valued Projection.guarantee_years read from the row"],
+ "Projection.guarantee_years": ["7", "list-valued cell, the row's guarantee years as a tuple, in place of the padded Data.guarantee_flags"],
+ "Projection.is_guarantee_year": ["8", "flag lookup with its year-range guard removed; the test moved into guarantee_imminent as any() over guarantee_years, one move"],
+ "Projection.guarantee_imminent": ["8", "any() over guarantee_years in place of the is_guarantee_year flag test, moved in from the removed is_guarantee_year"],
+ "Projection.lapse_last_year": ["3", "the 2-slot array read removed; surr_rate_base reads data.lapse_last_year by .loc, one move with Data.lapse_last_year"],
+ "Projection.is_unitised": ["2", "compares the row's chassis text in place of the chassis code against the UWP_BOND constant"],
+ "Projection.guar_charge_cum_pp": ["B", "year-step call to the removed guar_charge_cum_pp_py dropped, if/else to a conditional as SE writes it"],
+ "Projection.guar_charge_cum_refusal": ["B", "year-step call to the removed guar_charge_cum_pp_py dropped, if/else to a conditional as SE writes it"],
+ "Projection.smoothing_account": ["B", "year-step call to the removed smoothing_account_py dropped, if/else to a conditional as SE writes it"],
+ "Projection.smoothing_account_refusal": ["B", "year-step call to the removed smoothing_account_py dropped, if/else to a conditional as SE writes it"],
+ "Projection.check_pols_roll_fwd": ["8", "all() over a generator in place of a hand loop, as SE writes it (B)"],
+ "Projection.check_asset_share_roll_fwd": ["8", "all() over a generator in place of a hand loop, as SE writes it (B)"],
+ "Projection.check_fb_mvr_exclusive": ["8", "all() over a generator in place of a hand loop, as SE writes it (B)"],
+ "Projection.check_mvr_bound": ["8", "all() over a generator in place of a hand loop, as SE writes it (B)"],
+ "Projection.check_fund_nonneg": ["8", "all() over a generator in place of a hand loop, as SE writes it (B)"]
+}

@@ -172,6 +172,13 @@ def kind_of_read(hi_lines):
     return None
 
 
+def pick(kinds):
+    """The most common kind; on a tie, the lowest bucket, marked so that an override can settle it."""
+    top = max(kinds.count(k) for k in set(kinds))
+    best = sorted(k for k in set(kinds) if kinds.count(k) == top)
+    return best[0] + ("~" if len(best) > 1 else "")
+
+
 def classify(it, ctx):
     """(bucket, note) by rule, or (None, why) when no rule applies."""
     sp, st, name, R, H = it["space"], it["status"], it["name"], it["rel"], it["hi"]
@@ -202,7 +209,7 @@ def classify(it, ctx):
             if own:
                 return own, "new reader"
             if ks:
-                return max(set(ks), key=ks.count), "read by " + ", ".join(readers(ctx["Projection"]["hi_cells"], name)[:3])
+                return pick(ks), "read by " + ", ".join(readers(ctx["Projection"]["hi_cells"], name)[:3])
         if "[idx]" in trm and "model_point()[" in tad:
             return ("2", "decode from the row") if STR_CMP.search(tad) else ("1", "row read")
         if ".asof(" in tad:
@@ -248,7 +255,7 @@ def classify(it, ctx):
         kinds = [kind_of_read(p) for p in prow if p]
         kinds = [k for k in kinds if k]
         if kinds:
-            k = max(set(kinds), key=kinds.count)
+            k = pick(kinds)
             return k, "read now by " + {"1": "the row", "2": "a decode", "3": ".loc", "5": "asof",
                                         "6": "a sub-table"}.get(k, k)
         if "np.zeros" in body or "np.full" in body or name.endswith("_array"):
@@ -263,7 +270,7 @@ def classify(it, ctx):
                 if n != name and re.search(r"\b" + re.escape(name) + r"\(", j(c[1:]))]
         kinds = [k for k in (kind_of_read(p) for p in prow) if k]
         if kinds:
-            k = max(set(kinds), key=kinds.count)
+            k = pick(kinds)
             return k, "table read by " + {"1": "the row", "2": "a decode", "3": ".loc", "5": "asof",
                                           "6": "a sub-table"}.get(k, k)
         if drow and not prow:
@@ -290,8 +297,8 @@ def load_overrides():
 
 
 def sample_lines(model):
-    rel = sech.released_dir(model).parent / "sample_sec.py"
-    hi = sech.higher_dir(model).parent / "sample_sech.py"
+    rel = sech.released_dir(model) / "sample_sec.py"
+    hi = sech.higher_dir(model) / "sample_sech.py"
     f = lambda p: count_lines(p.read_text()) if p.exists() else None  # noqa: E731
     return f(rel), f(hi)
 
@@ -303,6 +310,9 @@ def run(model, ov):
     for it in its:
         key = (it["space"], it["name"])
         rb, rnote = classify(it, ctx)
+        it["tie"] = bool(rb and rb.endswith("~"))
+        if it["tie"]:
+            rb, rnote = rb[:-1], rnote + " (a tie between reader kinds, settled to the lower bucket)"
         it["rule_bucket"] = rb
         if key in mo:
             it["bucket"], it["note"] = mo[key]
@@ -310,6 +320,10 @@ def run(model, ov):
             used.add(key)
         else:
             it["bucket"], it["note"], it["by"] = (rb or "E"), rnote, ("rule" if rb else "unclassed")
+    for it in its:
+        it["year_step"] = it["bucket"] == "B" and (
+            it["name"].endswith("_py") or bool(re.search(r"\b\w+_py\(", "\n".join(it["rel"][1:])))
+            and not re.search(r"\b\w+_py\(", "\n".join(it["hi"][1:])))
     stale = sorted(set(mo) - used)
     out = {"model": model, "items": its, "stale_overrides": stale, "spaces": {}}
     for space in ("Data", "Projection"):
@@ -326,7 +340,10 @@ def run(model, ov):
         out["spaces"][space] = {"lines": (rl, hl), "cells": (len(rc), len(hc)), "buckets": by,
                                 "ok": sl == hl - rl and sc == len(hc) - len(rc),
                                 "A": len(ctx[space]["A"]), "identical": ctx[space]["identical"],
-                                "refusal_lines": ctx[space]["refusal_lines"]}
+                                "refusal_lines": ctx[space]["refusal_lines"],
+                                "B_year_step": [sum(it["delta"] for it in its if it["space"] == space and it["year_step"]),
+                                                sum(it["dcells"] for it in its if it["space"] == space and it["year_step"]),
+                                                sum(1 for it in its if it["space"] == space and it["year_step"])]}
     out["sample"] = sample_lines(model)
     return out
 
@@ -359,6 +376,9 @@ def main(argv):
         if unc:
             print(f"  unclassed {len(unc)}: " + "; ".join(f"{i['space'][0]}.{i['name']}({i['status']},{i['delta']:+d}: "
                                                          f"{i['note']})" for i in unc))
+        ties = [it for it in r["items"] if it.get("tie") and it["by"] == "rule"]
+        if ties:
+            print("  ties left to the rule: " + ", ".join(f"{i['space'][0]}.{i['name']}" for i in ties))
         if r["stale_overrides"]:
             print("  stale overrides: " + ", ".join(map(str, r["stale_overrides"])))
         if show:

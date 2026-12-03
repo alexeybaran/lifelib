@@ -1,0 +1,20 @@
+{
+ "Data.cap_uncapped": ["B", "released helper SE does not have; cap_rate returns math.inf inline as SE writes it, one move with cap_rate"],
+ "Data.mort_sexes": ["4", "count of sexes sizing the padded mortality arrays; the table's index takes its place"],
+ "Data.mort_age_held": ["4", "the read_last_age bound cell; callers read data.read_last_age directly"],
+ "Data.guar_min_cap": ["3", "per-policy vector joined from guar_min_rate_table; guar_min_rate now reads the table .loc[term_years()]"],
+ "Data.guar_min_step": ["3", "per-policy vector joined from guar_min_rate_table; guar_min_rate now reads the table .loc[term_years()]"],
+ "Data.guar_min_edge": ["3", "per-policy vector joined from guar_min_rate_table; guar_min_rate now reads the table .loc[term_years()]"],
+ "Data.lapse_years": ["3", "year vector of the lapse table; lapse_rate_base_py loops over the table's index and reads .loc, one move with it"],
+ "Data.lapse_rates": ["3", "rate vector of the lapse table; lapse_rate_base_py reads .loc[year, col], one move with it"],
+ "Projection.lapse_rate_base_py": ["3", "lapse table read by contract_year key in place of the year/rate vectors; membership refusal kept (4)"],
+ "Projection.cap_rate": ["B", "max operands passed straight and math.inf inline as SE writes them; cap_uncapped's move"],
+ "Projection.opt_legs": ["7", "tuple-valued cell of the legs replacing opt_leg(i)/opt_leg_count; carries their crediting_type refusal (C)"],
+ "Projection.opt_leg": ["7", "hand-split leg by index, replaced by the opt_legs tuple; one move with opt_legs"],
+ "Projection.opt_leg_count": ["7", "hand-split leg count, replaced by the opt_legs tuple; refusal moved to opt_legs"],
+ "Projection.opt_portfolio": ["7", "iterates opt_legs() in place of opt_leg(i) for i in range(opt_leg_count())"],
+ "Projection.opt_portfolio_abs": ["7", "iterates opt_legs() in place of opt_leg(i) for i in range(opt_leg_count())"],
+ "Projection.result_iv": ["7", "iterates opt_legs() in place of opt_leg(i) for i in range(opt_leg_count())"],
+ "Projection.opt_portfolio_abs_at": ["8", "hand-compensated summation loop replaced by sum over a generator; also iterates opt_legs (7)"],
+ "Projection.wd_alloc_pp": ["8", "hand-compensated summation loop over buckets replaced by sum over a generator"]
+}

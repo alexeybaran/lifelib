@@ -1,0 +1,46 @@
+{
+ "Data.wd_pattern_code": [
+  "2",
+  "integer code vector decoded from the wd_pattern text; wd_rate now compares the row's text"
+ ],
+ "Projection.wd_pattern_code": [
+  "2",
+  "accessor of the decoded code vector; wd_rate now compares the row's text"
+ ],
+ "Projection.NONE": [
+  "2",
+  "wd_pattern code constant; wd_rate now compares the row's text"
+ ],
+ "Projection.ALLOWANCE_5PCT": [
+  "2",
+  "wd_pattern code constant; wd_rate now compares the row's text"
+ ],
+ "Projection.CUSTOM": [
+  "2",
+  "wd_pattern code constant; wd_rate now compares the row's text"
+ ],
+ "Projection.proj_len": [
+  "B",
+  "min operands bound to names in released, passed straight as SE does; point_id (1)"
+ ],
+ "Projection.wd_cum_pp": [
+  "B",
+  "year-warming branch to wd_cum_pp_py dropped, SE's one-line prior; one move with wd_cum_pp_py"
+ ],
+ "Projection.claims": [
+  "8",
+  "hand-written add replaced by sum() over a generator"
+ ],
+ "Projection.surr_rate": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.allowance_cum_pp": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Data.gmdb_flag": [
+  "1",
+  "a boolean column the released text parses through its text; the higher text reads the boolean from the row, as its Projection reader does"
+ ]
+}

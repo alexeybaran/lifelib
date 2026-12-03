@@ -1,0 +1,15 @@
+{
+ "Data.joint_age": ["1", "per-policy vector with the blank-means-issue-age fill; the fill moved into Projection.joint_age as a row read, one move"],
+ "Projection.joint_age": ["1", "row read of joint_age with the blank fill moved in from the removed Data.joint_age vector"],
+ "Data.mort_age_base": ["4", "bound cell of the padded mortality array; the base age is computed inline only in the refusal message"],
+ "Data.mort_age_held": ["4", "bound cell aliasing read_last_age; the range guard now reads Data.read_last_age"],
+ "Data.payout_rate_held_age": ["4", "bound cell aliasing read_last_age; payout_rate_at now reads Data.read_last_age"],
+ "Data.wd_last_year": ["4", "bound cell; wd_scheduled_at now guards on read_last_mth // 12 and reads by key in index"],
+ "Data.rollup_last_year": ["4", "bound cell; rollup_rate_py now guards on read_last_mth // 12 + 1 itself"],
+ "Projection.proj_len": ["B", "refusal messages wrapped as SE wraps them (+2); the mort_age_lasts bound becomes key not in index (4), 0 lines"],
+ "Projection.net_cf": ["B", "line breaks as in SE's text"],
+ "Projection.INDEX_LEVEL": ["6", "integer selector removed; scenario_value reads the sub-table column by name, one move with it"],
+ "Projection.MVA_REF_YIELD": ["6", "integer selector removed; scenario_value reads the sub-table column by name, one move with it"],
+ "Projection.index_level": ["6", "passes the column name to scenario_value's sub-table read in place of INDEX_LEVEL"],
+ "Projection.mva_ref_yield": ["6", "passes the column name to scenario_value's sub-table read in place of MVA_REF_YIELD"]
+}

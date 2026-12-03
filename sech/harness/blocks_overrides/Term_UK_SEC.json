@@ -1,0 +1,34 @@
+{
+ "Data.model_point_table": [
+  "B",
+  "refusal message lines rewrapped as SE wraps them; no code change"
+ ],
+ "Data.wop_pipeline_count": [
+  "1",
+  "returns the Series keyed by point_id in place of a numpy vector read at [idx]"
+ ],
+ "Data.wop_pipeline_last": [
+  "1",
+  "returns the Series keyed by point_id in place of a numpy vector read at [idx]"
+ ],
+ "Projection.proj_len": [
+  "B",
+  "refusal messages rewrapped as SE wraps them; also point_id keying (1)"
+ ],
+ "Projection.wop_deferred_init": [
+  "4",
+  "lag range guard dropped for the KeyError of .loc; keyed read (3)"
+ ],
+ "Projection.check_fib_ledger_resid": [
+  "8",
+  "hand-compensated summation loop replaced by sum over a generator"
+ ],
+ "Data.indexation": [
+  "1",
+  "a boolean column the released text parses through its text; the higher text reads the boolean from the row, as its Projection reader does"
+ ],
+ "Data.wop": [
+  "1",
+  "a boolean column the released text parses through its text; the higher text reads the boolean from the row, as its Projection reader does"
+ ]
+}

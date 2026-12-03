@@ -1,0 +1,42 @@
+{
+ "Data.ci_rates_by_number": [
+  "3",
+  "CI rate table re-keyed by (rate_group, age), read by pivot_interp"
+ ],
+ "Data.pivot_interp": [
+  "3",
+  "log-linear pivot interpolation moved out of the padded i_ci_array and q_d_array builders"
+ ],
+ "Projection.is_accelerated": [
+  "2",
+  "compares the row's contract_type text in place of Data.is_accelerated()[idx]"
+ ],
+ "Projection.is_joint": [
+  "2",
+  "compares the row's life_basis text in place of Data.is_joint()[idx]"
+ ],
+ "Projection.is_reviewable": [
+  "2",
+  "compares the row's premium_guarantee text in place of Data.is_reviewable()[idx]"
+ ],
+ "Projection.proj_len": [
+  "1",
+  "point_id() read as the point_id Reference; is_reviewable() test written as the row's text comparison (2)"
+ ],
+ "Projection.claims": [
+  "8",
+  "hand Neumaier sum over four parts replaced by sum() over a generator"
+ ],
+ "Projection.check_claim_split_resid": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Data.children_cover": [
+  "1",
+  "a boolean column the released text parses through its text; the higher text reads the boolean from the row, as its Projection reader does"
+ ],
+ "Data.indexation": [
+  "1",
+  "a boolean column the released text parses through its text; the higher text reads the boolean from the row, as its Projection reader does"
+ ]
+}

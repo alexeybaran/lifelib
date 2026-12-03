@@ -1,0 +1,14 @@
+{
+ "Data.lapse_last_year": ["3", "per-cell last-year array becomes a table keyed by cell, read by .loc; the Projection lapse_last_year read moved into lapse_rate_base, one move"],
+ "Projection.lapse_last_year": ["3", "removed; its read of Data.lapse_last_year moved into lapse_rate_base as a .loc read, one move with it"],
+ "Projection.lapse_rate_base": ["3", "keyed .loc reads of the lapse table and of the last year; the latter moved in from the removed lapse_last_year"],
+ "Projection.cover_pp": ["1", "point_id() read as point_id in the refusal message only"],
+ "Projection.premium_pp": ["1", "point_id() read as point_id in the refusal message only"],
+ "Projection.benefit_pp": ["1", "point_id() read as point_id in the refusal message only"],
+ "Projection.premiums": ["1", "point_id() read as point_id in the refusal message only"],
+ "Projection.expenses": ["1", "point_id() read as point_id in the refusal message only"],
+ "Projection.commissions": ["1", "point_id() read as point_id in the refusal message only"],
+ "Projection.net_cf": ["1", "point_id() read as point_id in the refusal message only"],
+ "Projection.claims": ["8", "sum over the kinds replaces the hand-written add; also point_id() read as point_id (1)"],
+ "Projection.check_pols_roll_fwd": ["8", "all() over a generator replaces the hand loop with early return"]
+}
