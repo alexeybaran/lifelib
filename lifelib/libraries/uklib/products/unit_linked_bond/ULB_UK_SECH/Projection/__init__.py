@@ -1305,11 +1305,13 @@ def wd_cum_pp(t):
     tax allowance as withdrawals do.  At :func:`t_entry` the total entering month 0,
     :func:`wd_cum_pp_init`, history, 0 on a bond not yet in force, and the month's
     cancellations; then the running sum.  **Never restarted**: it counts from issue, as
-    the allowance it is measured against does.  0 outside cover.
+    the allowance it is measured against does.  0 outside cover.  A month in cover before
+    :func:`t_entry`, before the valuation date, sums back to issue as the released model
+    does, so it reads the months' own withdrawals, not the opening total.
     """
     if not is_active(t):
         return 0.0
-    prior = wd_cum_pp(t - 1) if t > t_entry() else wd_cum_pp_init()
+    prior = wd_cum_pp_init() if t == t_entry() else wd_cum_pp(t - 1)
     return prior + wd_pp(t) + adviser_charge_pp(t)
 
 
