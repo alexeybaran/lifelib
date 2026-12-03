@@ -47,30 +47,6 @@
   "3",
   "the schedule table read by .loc at the row's surr_charge_id, with membership (4), in place of a per-policy vector"
  ],
- "Projection.claims": [
-  "8",
-  "sum over the kinds in place of a hand compensated-sum chain; claims_death, claims_lapse and claims_refund inlined as kinds (B)"
- ],
- "Projection.claims_death": [
-  "8",
-  "inlined as a kind of claims(t, kind) (B), one move with claims"
- ],
- "Projection.claims_lapse": [
-  "8",
-  "inlined as a kind of claims(t, kind) (B), one move with claims"
- ],
- "Projection.claims_refund": [
-  "8",
-  "inlined as a kind of claims(t, kind) (B), one move with claims"
- ],
- "Projection.net_cf": [
-  "B",
-  "calls claims(t, ALL) as SE writes it, with the claims_* helpers inlined into claims"
- ],
- "Projection.ALL": [
-  "B",
-  "the ALL kind constant SE's claims(t, kind) uses, with the claims_* helpers inlined"
- ],
  "Data.has_surr_charge": [
   "1",
   "a boolean column the released text parses through its text; the higher text reads the boolean from the row, as its Projection reader does"

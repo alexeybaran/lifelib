@@ -266,6 +266,8 @@ or calls a label accessor: ``ULSG_US_S``'s label accessors, ``sex``, ``rate_clas
 ``premium_type``, ``premium_mode`` and ``surr_charge_id``, are kept as they are, for
 reporting. The premium persistency pin is read once a point, a value and whether the point
 gives one: :func:`prem_persistency_override` and :func:`has_prem_persistency_override`.
+Each of ``ULSG_US_S``'s claim kinds that pays is a cell, ``claims_<kind>(t)``, and
+:func:`claims` their total, as in the family's other compiled models.
 
 The technical notes use compact actuarial symbols instead. The mapping is:
 
@@ -419,9 +421,11 @@ l_t                        pols_if(t)                      In force at BOM of mo
 (grace lapse)              pols_lapse_grace(t)             Terminations in grace
 (none)                     pols_maturity(t)                Maturities: always zero
 (premium income)           premiums(t)                     Premium income
-(death CF)                 claims(t, DEATH)              Death claims
-(surrender CF)             claims(t, LAPSE)              Surrender payments
-(ROP CF)                   claims(t, REFUND)             Refund payments
+(claims CF)                claims(t)                       Death, surrender and refund
+                                                           claims
+(death CF)                 claims_death(t)                 Death claims
+(surrender CF)             claims_lapse(t)                 Surrender payments
+(ROP CF)                   claims_refund(t)                Refund payments
 (withdrawal CF)            withdrawals(t)                  Withdrawal payments
 (expenses)                 expenses(t)                     Insurer expenses
 (none)                     premium_taxes(t)                Percent-of-premium: zero
@@ -492,12 +496,12 @@ expense, a cash flow. The two must not be confused: ``maint_fee`` is income,
 
 A partial withdrawal is **not a claim**. It is a payment the owner elects to take out
 of a policy that stays in force, not an event that terminates one, so it is
-:func:`withdrawals` and a ``withdrawals`` column of :func:`result_cf`, and ``claims(t,
-WITHDRAWAL)`` raises ``ValueError("invalid kind")``. :func:`claim_pp` keeps its
-``WITHDRAWAL`` branch, because the per-policy amount is what :func:`withdrawals`
-weights, and :func:`claims_from_av` keeps its own, because a withdrawal does release
-account value; only the *claim* aggregate excludes it, and its ``ALL`` total
-must not double-count it.
+:func:`withdrawals` and a ``withdrawals`` column of :func:`result_cf`, and no
+``claims_<kind>`` cell carries it, where ``ULSG_US_S``'s ``claims(t, "WITHDRAWAL")``
+raises ``ValueError("invalid kind")``. :func:`claim_pp` keeps its ``WITHDRAWAL`` branch,
+because the per-policy amount is what :func:`withdrawals` weights, and
+:func:`claims_from_av` keeps its own, because a withdrawal does release account value;
+only the *claim* total, :func:`claims`, excludes it, and must not double-count it.
 
 :func:`coi_rate_dp` is the one place where the notes' worked example and the notes'
 own rule disagree by more than rounding; see its docstring and
@@ -1433,6 +1437,13 @@ def coi_rate(t):
     modelling assumption and one of the first things to sensitivity-test.  The scale
     is held to :func:`coi_rate_dp` decimals per $1,000, which reconciles the notes'
     worked example with the notes' own factor rule -- see :func:`coi_rate_dp`.
+
+    The rounding is Python's ``round``, kept where ``ULSG_US_S`` has it: the rate is built
+    from a Reference of this Space, ``coi_curr_factor``, which ``Data`` cannot read, so
+    it cannot be rounded there ahead of the projection.  So this is the one call into
+    Python a compiled cell makes, admitted in this cell and :func:`sg_coi_rate` alone
+    (the registry's ``"python_calls"``), and made only on a point that pins the precision,
+    where ``coi_rate_dp() >= 0``; it rounds the same double in both engines.
     """
     r = coi_curr_factor * coi_rate_guar(t)                           # noqa: F821
     dp = coi_rate_dp()
@@ -1445,7 +1456,7 @@ def sg_coi_rate(t):
     Kept below the current base rate of 65% so the shadow account depletes more slowly
     than the real one and the guarantee keeps the policy in force after the account
     value is exhausted, which is the defining behaviour of the product [S2] [S7].
-    Rounded like :func:`coi_rate`.
+    Rounded like :func:`coi_rate`, by Python's ``round``, admitted here as there.
     """
     r = coi_sg_factor * coi_rate_guar(t)                             # noqa: F821
     dp = coi_rate_dp()
@@ -2108,16 +2119,16 @@ def status(t):
     ``ULSG_US_S`` spells the two alike.
     """
     if duration_mth(t) < 0:
-        return PRE_ISSUE
+        return PRE_ISSUE                                             # noqa: F821
     if duration_mth(t) >= charges_cease_mth():
-        return CEASED
+        return CEASED                                                # noqa: F821
     if is_lapsed(t):
-        return LAPSED
+        return LAPSED                                                # noqa: F821
     if grace_mth(t) > 0:
-        return GRACE
+        return GRACE                                                 # noqa: F821
     if av_pp(t) <= 0:
-        return IN_FORCE_GUARANTEE
-    return IN_FORCE
+        return IN_FORCE_GUARANTEE                                    # noqa: F821
+    return IN_FORCE                                                  # noqa: F821
 
 
 def rop_anniversary(t):
@@ -2597,7 +2608,7 @@ def claim_pp(t, kind):
     ``WITHDRAWAL``
         ``W_t``.  The $25 fee is retained by the insurer and is not part of the
         payment.  A withdrawal is not a claim -- the aggregate cash flow is
-        :func:`withdrawals`, not ``claims(t, WITHDRAWAL)``, which raises -- but the
+        :func:`withdrawals`, and no ``claims_<kind>`` cell carries it -- but the
         per-policy amount keeps its branch here because :func:`withdrawals` weights it.
 
     ``GRACE``
@@ -2658,32 +2669,78 @@ def claims_over_av(t):
     return (claim_pp(t, DEATH) - av_pp(t)) * pols_death(t)
 
 
-def claims(t, kind):
-    """Claim outgo in month t, by ``kind``.
+def claims(t):
+    """Claim outgo in month t: death, surrender and refund claims together.
 
-    ``kind`` is ``DEATH``, ``LAPSE``, ``REFUND``, ``GRACE``, or ``ALL`` for
-    the total, Python's ``sum`` of the four.  Death claims are weighted by :func:`pols_death`, surrenders by
-    :func:`pols_lapse` and refunds by :func:`pols_rop`, all end-of-month events.
+    :func:`claims_death`, :func:`claims_lapse` and :func:`claims_refund`, the total
+    :func:`net_cf` subtracts.  ``ULSG_US_S``'s ``claims(t, kind=None)`` is both the kinds
+    and their total, a generator over its four kinds summed by Python's ``sum``, which
+    compiles to neither a C parameter nor a C loop; here the three kinds that pay are
+    cells, the ``result_cf`` columns, and this is their total.  ``ULSG_US_S``'s fourth,
+    ``GRACE``, is 0.0 in every month, a policy terminating in grace terminating without
+    value, and has no cell.
 
-    ``WITHDRAWAL`` is deliberately **not** a claim kind and raises: a partial
-    withdrawal is a payment on the owner's election out of a policy that stays in
-    force, so it is :func:`withdrawals`.  Keeping it out of this cell is what keeps
-    the ``ALL`` total from double-counting it against the ``withdrawals``
-    column of :func:`result_cf`.
+    The total is Python's ``sum`` of floats, written out.  ``sum`` is compensated, since
+    Python 3.12: it carries the rounding error of each addition, Neumaier's way, and adds
+    it back once at the end, where it is finite and not 0.  On a return-of-premium
+    anniversary all three kinds pay in one month, deaths, surrenders and refunds, and
+    there a sum written left to right, ``0.0 + d + l + r``, differs from ``ULSG_US_S``'s
+    in the last bit in some months of the committed points; with at most two kinds
+    non-zero the two agree, the error of a single addition never being carried.  So each
+    addition is written as ``sum`` makes it, in explicit statements, with no tuple and no
+    loop, which would not compile to C; ``0.0 +`` the first kind is ``sum``'s start, the
+    int 0, which turns negative zeros to ``0.0``.  The ``GRACE`` term is left out: adding
+    0.0 to a running total that is never ``-0.0`` changes neither the total nor the
+    carried error.  The final test, ``abs(c) <= 1.7976931348623157e308``, the largest
+    double, is ``sum``'s test that the carried error is finite, false for an infinity or a
+    NaN, without a subtraction a compiler might fold.  So the total is ``ULSG_US_S``'s
+    float in every month, and each step is one IEEE operation in both engines.
+
+    Partial withdrawals are **not** here, neither as a kind nor in the total: a
+    withdrawal is a payment on the owner's election rather than a claim, and is
+    :func:`withdrawals`.  So ``claims(t)`` is the death, surrender and refund total only,
+    and :func:`net_cf` subtracts the withdrawal row separately.
     """
-    if kind == DEATH:
-        return claim_pp(t, DEATH) * pols_death(t)
-    elif kind == LAPSE:
-        return claim_pp(t, LAPSE) * pols_lapse(t)
-    elif kind == REFUND:
-        return claim_pp(t, REFUND) * pols_rop(t)
-    elif kind == GRACE:
-        return 0.0
-    elif kind == ALL:
-        return sum(claims(t, k) for k in
-                   (DEATH, LAPSE, REFUND, GRACE))
+    f = 0.0 + claims_death(t)
+    c = 0.0
+    x = claims_lapse(t)
+    s = f + x
+    if abs(f) >= abs(x):
+        c = c + ((f - s) + x)
     else:
-        raise ValueError("invalid kind")
+        c = c + ((x - s) + f)
+    f = s
+    x = claims_refund(t)
+    s = f + x
+    if abs(f) >= abs(x):
+        c = c + ((f - s) + x)
+    else:
+        c = c + ((x - s) + f)
+    f = s
+    if c != 0.0 and abs(c) <= 1.7976931348623157e308:
+        f = f + c
+    return f
+
+
+def claims_death(t):
+    """Death claims in month t: :func:`pols_death` at the death benefit less the loan per
+    policy, ``claim_pp(t, DEATH)``, an end-of-month event.  ``ULSG_US_S``'s ``claims(t,
+    "DEATH")``, and the ``claims_death`` column of :func:`result_cf`."""
+    return claim_pp(t, DEATH) * pols_death(t)                        # noqa: F821
+
+
+def claims_lapse(t):
+    """Surrender claims at the end of month t: :func:`pols_lapse` at the net cash
+    surrender value per policy, ``claim_pp(t, LAPSE)``.  ``ULSG_US_S``'s ``claims(t,
+    "LAPSE")``, and the ``claims_lapse`` column of :func:`result_cf`."""
+    return claim_pp(t, LAPSE) * pols_lapse(t)                        # noqa: F821
+
+
+def claims_refund(t):
+    """Return-of-premium refunds at the end of month t: :func:`pols_rop` at the refund per
+    policy, ``claim_pp(t, REFUND)``.  ``ULSG_US_S``'s ``claims(t, "REFUND")``, and the
+    ``claims_rop`` column of :func:`result_cf`."""
+    return claim_pp(t, REFUND) * pols_rop(t)                         # noqa: F821
 
 
 def withdrawals(t):
@@ -2692,8 +2749,8 @@ def withdrawals(t):
     ``W_t x l_t``.  Withdrawals are taken at BOM by policies still in force, so the
     weight is :func:`pols_if` and not a decrement.  A withdrawal is a payment on the
     owner's election, not a claim, which is why it is a cell and a ``result_cf()``
-    column of its own rather than a ``kind`` of :func:`claims`.  The $25 fee is
-    retained by the insurer and is :func:`wd_fees`, not part of this payment.
+    column of its own rather than a claim kind, and no part of :func:`claims`.  The $25
+    fee is retained by the insurer and is :func:`wd_fees`, not part of this payment.
 
     Zero in every shipped model point: the notes set withdrawal utilisation to zero in
     the base model and give no pattern, so the mechanics are implemented and the
@@ -2811,7 +2868,7 @@ def net_cf(t):
     credits and every shadow-account entry are internal transfers and do not appear --
     see :func:`check_margin` for how they reconcile.  Zero outside cover.
     """
-    return (premiums(t) - claims(t, ALL) - withdrawals(t)
+    return (premiums(t) - claims(t) - withdrawals(t)
             - expenses(t) - premium_taxes(t))
 
 
@@ -2967,18 +3024,20 @@ def result_cf():
     the in-force weight applied to that same row's cash flows -- the number in force at
     the **start** of the month -- and the remaining columns are income-positive under
     ``net_cf``: ``premiums - claims_death - claims_lapse - claims_rop - withdrawals -
-    expenses - premium_taxes``.  The surrender column is ``claims_lapse``, matching the
-    ``LAPSE`` kind that produces it, and withdrawals are their own column rather than a
-    claim.
+    expenses - premium_taxes``.  The three claim columns are the cells
+    :func:`claims_death`, :func:`claims_lapse` and :func:`claims_refund`, ``ULSG_US_S``'s
+    kinds ``DEATH``, ``LAPSE`` and ``REFUND``; the surrender column is ``claims_lapse``,
+    matching the ``LAPSE`` kind that produces it, and withdrawals are their own column
+    rather than a claim.
     """
     ts = list(range(proj_len()))
     return pd.DataFrame(                                             # noqa: F821
         {
             "pols_if": [pols_if(t) for t in ts],
             "premiums": [premiums(t) for t in ts],
-            "claims_death": [claims(t, DEATH) for t in ts],
-            "claims_lapse": [claims(t, LAPSE) for t in ts],
-            "claims_rop": [claims(t, REFUND) for t in ts],
+            "claims_death": [claims_death(t) for t in ts],
+            "claims_lapse": [claims_lapse(t) for t in ts],
+            "claims_rop": [claims_refund(t) for t in ts],
             "withdrawals": [withdrawals(t) for t in ts],
             "expenses": [expenses(t) for t in ts],
             "premium_taxes": [premium_taxes(t) for t in ts],
@@ -3117,8 +3176,6 @@ GRACE = 3
 WITHDRAWAL = 4
 
 MATURITY = 5
-
-ALL = 6
 
 PRE_ISSUE = 0
 

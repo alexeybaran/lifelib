@@ -513,11 +513,12 @@ def mort_age_last():
 
     Read and checked as :func:`corridor_age_last` reads and checks its own table, the rate
     checked being ``mort_rate``, which must also be from 0 to 1, as a probability; the
-    shipped table reaches 1.0 at attained age 120.  ``Projection.mort_rate_base_at``, the
-    table's one reader, takes both of its extents, this and :func:`mort_age_first`, before
-    it reads a rate.  A blank rate is a missing value to ``ULSG_US_S``, whose mortality is
-    then not a number, and to ``Projection.mort_rate``, whose cap, ``min(q, 1.0)``, keeps
-    it missing; a negative one would project negative deaths.
+    shipped table reaches 1.0 at attained age 120.  An age below 0 is refused, as there.
+    ``Projection.mort_rate_base_at``, the table's one reader, takes both of its extents,
+    this and :func:`mort_age_first`, before it reads a rate.  A blank rate is a missing
+    value to ``ULSG_US_S``, whose mortality is then not a number, and to
+    ``Projection.mort_rate``, whose cap, ``min(q, 1.0)``, keeps it missing; a negative one
+    would project negative deaths.
     """
     name = mort_table_file                                           # noqa: F821
     table = mort_table()
