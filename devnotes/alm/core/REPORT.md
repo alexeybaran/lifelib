@@ -1176,6 +1176,15 @@ stats were completed by hand, as the field came after the compile.
 * ABS-3 builds the extension modules in parallel (`build_ext --parallel`). The core does not
   yet; the largest module would bound it at about 40% of gcc's time.
 
+**Speed of the bound model, and the rerun.**
+* W1 run 0 on the small-compiled package (inputs bound) against W1's own compiled package,
+  interleaved three times on one core, same library code: 13.28 / 15.47 / 16.58 s against
+  14.45 / 16.04 / 15.66 s. Compiling from the small sample costs no speed.
+* The spread between repeats (13-17 s) is the machine's this session. `rerun.sh --full`'s
+  min of 7, 16.37 s, is within it.
+* `rerun.sh --full` at `ec70688` passes every step with no compile in it: 33 min 46 s
+  (`results/compile_once/rerun_ec70688.log`). The one compile is ~10 min, made once.
+
 ## Trial cost: S1-S4 (orchestrator, 2026-12-03)
 
 FW-1 measured one Bermuda trial at W1 size at 9.0 s compiled, 7.2 s of it inside almcore. In a
