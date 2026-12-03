@@ -266,13 +266,17 @@ it branches on, named for the value: :func:`is_db_option_a` and :func:`is_db_opt
 :func:`is_gpt`, and :func:`is_level_premium` and :func:`is_single_premium`. Each reads
 its column from :func:`model_point`, and each per-point join reads the number ``Data``
 gives its key, :func:`coi_schedule`, :func:`class_number`, :func:`surr_charge_number` and
-:func:`scenario_number`, each a column of the point's row, so no projection cell compares
+:func:`scenario_index`, each a column of the point's row, so no projection cell compares
 text or calls a label accessor: ``VUL_US_S``'s label accessors, ``sex``,
 ``rate_class``, ``db_option``, ``qual_test``, ``premium_type``, ``surr_charge_id`` and
 ``scenario_id``, are kept as they are, for reporting. Each first-month pin is read once a
 point, a value and whether the point gives one: :func:`corridor_override_m1` and
 :func:`has_corridor_override_m1`, :func:`coi_rate_override_m1` and
-:func:`has_coi_rate_override_m1`.
+:func:`has_coi_rate_override_m1`. Each of ``VUL_US_S``'s two claim kinds is a cell,
+``claims_<kind>(t)``, and :func:`claims` their total, as in the family's other compiled
+models; and a subaccount's share of an amount is ``<amount>_sa_pp(t, i)``, as
+:func:`wd_sa_pp` and :func:`mth_deduction_sa_pp` already were, so the M&E charge of one
+subaccount is :func:`me_charge_sa_pp` and :func:`me_charge_pp` their total.
 
 The technical notes use compact actuarial symbols instead. The mapping is:
 
@@ -310,7 +314,8 @@ F(0)                       sum_assured_init                Face in force enterin
 (premium pattern)          premium_type                    LEVEL or SINGLE
 (LEVEL pattern)            is_level_premium                Whether premium_type is LEVEL
 (SINGLE pattern)           is_single_premium               Whether it is SINGLE
-i (subaccount index)       subaccount_numbers              The subaccount lineup
+i (subaccount index)       (the ``i`` argument)            Position in the lineup, from 0
+(lineup size)              subaccount_count                The lineup's size
 alpha_i                    alloc(i)                        Allocation to subaccount i
 alpha_F                    alloc_fixed                     Allocation to fixed option
 e_i                        fund_expense_ann(i)             Fund expense ratio (annual)
@@ -382,7 +387,8 @@ DB_t                       db_pp(t)                        Death benefit, BOM
 DB_t^EOM                   db_pp_eom(t)                    Death benefit, EOM
 NAAR_t                     net_amt_at_risk(t)              Net amount at risk, BOM
 NAAR_t^EOM                 net_amt_at_risk_eom(t)          Net amount at risk, EOM
-(M&E collected)            me_charge_sa_pp(t, i)           M&E taken in unit values
+(M&E collected)            me_charge_pp(t)                 M&E taken in unit values
+(M&E by subaccount)        me_charge_sa_pp(t, i)           The same, in subaccount i
 (interest credited)        inv_income_pp(t)                Total credit to the accounts
 SC_t                       surr_charge_pp(t)               Surrender charge scheduled
 (SC per $1,000)            surr_charge_rate(t)             Surrender charge rate
@@ -424,9 +430,10 @@ load_income                premium_loads(t)                Premium loads collect
 md_income                  mth_deduction(t)                Monthly deductions collected
 me_income                  me_charge(t)                    M&E collected
 loan_spread                loan_spread(t)                  (i_L - i_C) accrual on D_t
-claim_gross                claims(t, DEATH)              Death claims, DB - debt
+claim_gross                claims_death(t)                 Death claims, DB - debt
 claim_net                  claims_net(t)                   Net GA strain, NAAR^EOM
-surr_outgo                 claims(t, LAPSE)              Surrender payments
+surr_outgo                 claims_lapse(t)                 Surrender payments
+(claim outgo)              claims(t)                       Death and surrender claims
 (withdrawals)              withdrawals(t)                  Withdrawal payments
 sc_income                  surr_charge(t)                  Surrender charges collected
 expense                    expenses(t), premium_taxes(t)   Insurer expenses
@@ -493,8 +500,8 @@ here; the cell is kept so the two models read alike.
 
 A partial withdrawal is **not a claim**: it is a payment the owner elects, not an event
 that terminates coverage, so it is :func:`withdrawals` in its own ``withdrawals`` column
-and :func:`claims` neither accepts ``WITHDRAWAL`` nor counts it in the ``ALL``
-total.  The per-policy amount is still reached through
+and neither :func:`claims_death` nor :func:`claims_lapse`, nor their total
+:func:`claims`, counts it.  The per-policy amount is still reached through
 :func:`claim_pp(t, WITHDRAWAL)<claim_pp>`, which is where the rule that the $25 fee is
 not part of the payment is written down, and :func:`withdrawals` weights it by
 :func:`pols_if` -- a withdrawal is taken at the monthiversary by policies still in force,
@@ -508,9 +515,8 @@ as the text it replaces, so that every cell takes and returns C numbers. A call 
 reads as it did, less the quotes: ``pols_if_at(t, BEF_DECR)``, ``av_pp_at(t, BEF_FEE)``,
 ``claim_pp(t, DEATH)``. The count's timings, BEF_NB 0, BEF_DECR 1 and BEF_MAT 2, and the
 accounts', BEF_PREM 3, BEF_WD 4, BEF_FEE 5, BEF_INV 6, BEF_ME 7 and EOM 8, are numbered
-as one; the kinds are DEATH 0, LAPSE 1, MATURITY 2 and WITHDRAWAL 3, and ALL 4,
-:func:`claims`' total, ``VUL_US_S``'s ``kind=None``. A subaccount, ``i``, is its number,
-its position in the lineup from 0 (:func:`subaccount_numbers`). ``issue_age_min``,
+as one; the kinds are DEATH 0, LAPSE 1, MATURITY 2 and WITHDRAWAL 3. A subaccount, ``i``, is its
+position in the lineup from 0, of :func:`subaccount_count`. ``issue_age_min``,
 ``issue_age_max``, ``subaccount_max`` and ``omega_age`` are the contract's bounds the
 compiled model's caches are sized from (:func:`proj_len`, ``spec_sec.py``).
 """
@@ -657,17 +663,20 @@ def load_prem_rate():
     return float(model_point()["load_prem_rate"])
 
 
-def subaccount_numbers():
-    """The separate-account subaccount lineup, from *subaccount_table.csv*, by number.
+def subaccount_count():
+    """The number of subaccounts in the separate-account lineup, *subaccount_table.csv*.
 
     Two subaccounts -- equity and bond -- a **[std]** collapse of the observed menus.
-    Extending the lineup means adding a row there *and* the matching ``sa_pp_init_*``
-    and ``alloc_*`` columns to the model point table, which ``Data`` checks.  The numbers
-    are those of ``data.subaccounts_by_number()``, each subaccount's position in the
-    lineup, from 0, and every cell that takes a subaccount, ``i``, takes its number;
-    :func:`subaccount_id` is the id the number stands for.
+    Each is named by its position in the table, ``i``, from 0, the argument every cell of
+    a subaccount takes, so the lineup is ``range(subaccount_count())``: ``VUL_US_S``'s
+    ``subaccount_ids``, a list of the ids, which no compiled cell returns.  Extending the
+    lineup means adding a row there *and* the matching ``sa_pp_init_<id>`` and
+    ``alloc_<id>`` columns to the model point table, which ``Data`` checks;
+    :func:`proj_len` refuses a lineup of more than ``subaccount_max`` subaccounts, the most
+    the compiled model's caches hold.  The rows of ``Data.subaccounts_by_number``, which
+    checks the lineup.
     """
-    return list(data.subaccounts_by_number().index)                  # noqa: F821
+    return len(data.subaccounts_by_number())                         # noqa: F821
 
 
 def subaccount_id(i):
@@ -797,12 +806,13 @@ def av_pp_init():
     [S1][S2][S3][S4], the debt is not.  The loan account is :func:`la_pp_init`, the
     collateral entering month 0, where ``VUL_US_S`` takes the debt, ``loan_bal_init()``, in
     its place.  It is the opening balance of ``av_pp_at(t, BEF_PREM)`` at
-    :func:`t_entry`.  The subaccounts are summed in a loop, from 0.0, which for the
-    shipped lineup of two is ``VUL_US_S``'s ``sum()`` float for float; with three or more,
-    Python's ``sum()``, compensated since 3.12, can differ from it in the last bit.
+    :func:`t_entry`.  The subaccounts are summed in a loop over the lineup's positions,
+    from 0.0, which for the shipped lineup of two is ``VUL_US_S``'s ``sum()`` float for
+    float; with three or more, Python's ``sum()``, compensated since 3.12, can differ from
+    it in the last bit.
     """
     av = 0.0
-    for i in subaccount_numbers():
+    for i in range(subaccount_count()):
         av = av + sa_pp_init(i)
     return av + fa_pp_init() + la_pp_init()
 
@@ -927,16 +937,16 @@ def scenario_id():
     return model_point()["scenario_id"]
 
 
-def scenario_number():
+def scenario_index():
     """The point's return scenario, as ``Data`` numbers it, from the point's row.
 
-    ``Data.scenario_number`` numbers the scenarios of *scenario_table.csv* from 1 in the
+    ``Data.scenario_index`` numbers the scenarios of *scenario_table.csv* from 1 in the
     order of their ids and gives each point the number of its ``scenario_id``; ``Data``
     refuses a point whose scenario lacks the returns of a subaccount of the lineup, so the
     number is 1 or more.  :func:`scenario_last_mth` and :func:`gross_return_mth` read the
     scenario at it.
     """
-    return int(model_point()["scenario_number"])
+    return int(model_point()["scenario_index"])
 
 
 def corridor_override_m1():
@@ -1059,13 +1069,22 @@ def proj_len():
     cease while the asset charges continue, and the notes list missing that regime switch
     among the modeling pitfalls.
 
-    Five kinds of point have no frame the compiled model holds, and each raises here,
-    naming the point, in this order: one issued above ``omega_age``, which would never
-    be in cover; one at or past the end of the projection at the valuation date, which an
-    in-force extract should not carry; one issued below ``issue_age_min`` or above
-    ``issue_age_max``, the issue ages ``product-spec.md`` admits; and one whose lineup
-    holds more than ``subaccount_max`` subaccounts.  The compiled model's caches are
-    sized from these bounds (``spec_sec.py``).
+    Four kinds of point have no frame the contract issues, and each raises here, naming
+    the point, rather than projecting what the contract does not hold, in this order:
+
+    * one issued above ``omega_age``, 121, which would never be in cover: ``VUL_US_S``
+      projects it as months in which nothing happens.  Checked first, so that a point to
+      be issued there is refused as never in cover, whenever it is to be issued and
+      whatever ``issue_age_max`` is set to, as ``UL_US_SEC`` refuses it;
+    * one at or past the end of the projection at the valuation date, which an in-force
+      extract should not carry;
+    * one issued below ``issue_age_min``, 0, or above ``issue_age_max``, 85, the issue ages
+      ``product-spec.md`` admits.  ``VUL_US_S`` projects any age its tables serve, but the
+      compiled model's caches are sized from the youngest (``spec_sec.py``), so a younger
+      point, whose frame and policy years run longer, would read past them; the oldest
+      sizes nothing, and is the contract's;
+    * one whose lineup holds more than ``subaccount_max``, 9, subaccounts, the most the
+      compiled model's caches hold for a subaccount's position.
     """
     if omega_mth() <= 0:
         raise ValueError(
@@ -1074,7 +1093,7 @@ def proj_len():
     n = omega_mth() - duration_mth_init()
     if n <= 0:
         raise ValueError(
-            f"point_id {point_id}: duration_mth {duration_mth_init()} "  # noqa: F821
+            f"point_id {point_id}: duration_mth {duration_mth_init()} "
             f"is at or past the end of the projection, policy month {omega_mth()}, "
             f"attained age {omega_age + 1}")                              # noqa: F821
     if age_at_entry() < issue_age_min:                               # noqa: F821
@@ -1083,10 +1102,10 @@ def proj_len():
     if age_at_entry() > issue_age_max:                               # noqa: F821
         raise ValueError(f"point_id {point_id}: issue age {age_at_entry()} is above "
                          f"issue_age_max, {issue_age_max}")           # noqa: F821
-    if len(subaccount_numbers()) > subaccount_max:                   # noqa: F821
+    if subaccount_count() > subaccount_max:                          # noqa: F821
         raise ValueError(f"point_id {point_id}: the subaccount lineup holds "
-                         f"{len(subaccount_numbers())} subaccounts, above "
-                         f"subaccount_max, {subaccount_max}")         # noqa: F821
+                         f"{subaccount_count()} subaccounts, above subaccount_max, "
+                         f"{subaccount_max}")                         # noqa: F821
     return n
 
 
@@ -1137,26 +1156,26 @@ def units():
 def scenario_last_mth(i):
     """The last month of this point's return scenario for subaccount i: its extent.
 
-    ``data.scenario_last_mths_by_number()`` at this point's :func:`scenario_number` and
+    ``data.scenario_last_mths_by_number()`` at this point's :func:`scenario_index` and
     subaccount ``i``: a per-point join, made once a point and
     subaccount, on the extents ``Data`` reads from the table's key columns once it has
     checked the keys and the returns, a path running past ``Data.return_horizon_mth``
     capped there as the released ``VUL_US_SEC`` caps it.  1 for the shipped ``WE``
     scenario, whose month 1 starts the level path, and 0 for ``LEVEL6``.
     """
-    cell = (scenario_number(), i)
+    cell = (scenario_index(), i)
     return int(data.scenario_last_mths_by_number().loc[cell])        # noqa: F821
 
 
 def scenario_first_mth(i):
     """The first month of this point's return scenario for subaccount i.
 
-    ``data.scenario_first_mths_by_number()`` at this point's :func:`scenario_number` and
+    ``data.scenario_first_mths_by_number()`` at this point's :func:`scenario_index` and
     subaccount ``i``: 0 for the shipped scenarios, and later on a path re-based to a
     policy issued after the valuation date.  :func:`gross_return_mth` refuses a month
     before it, as the released ``VUL_US_SEC`` refuses it.
     """
-    cell = (scenario_number(), i)
+    cell = (scenario_index(), i)
     return int(data.scenario_first_mths_by_number().loc[cell])       # noqa: F821
 
 
@@ -1164,7 +1183,7 @@ def gross_return_mth(t, i):
     """r_{i,t}: the **gross** monthly return of subaccount i, a scenario input.
 
     Read from *scenario_table.csv*, ``data.scenario_table_by_number()``, at this model
-    point's :func:`scenario_number` and subaccount ``i``, whose ``t``
+    point's :func:`scenario_index` and subaccount ``i``, whose ``t``
     column counts months from the **valuation date**, 0-based, exactly as here: a
     scenario is a path of the economy from that date, the same month for every point,
     however old the policy, and a point in force reads the path from its own month 0 on.
@@ -1177,7 +1196,7 @@ def gross_return_mth(t, i):
     them, and a read before :func:`scenario_first_mth` is refused, naming the point, the
     subaccount and the month, as the released ``VUL_US_SEC`` refuses it.  So is a month
     past ``Data.return_horizon_mth``, 1,585, the last month a frame the contract allows
-    can read, naming the point, the scenario by its number, :func:`scenario_number`, the
+    can read, naming the point, the scenario by its number, :func:`scenario_index`, the
     subaccount and the month, as the released ``VUL_US_SEC`` refuses it.
 
     Gross means before the fund expense ratio and before the M&E charge; both are
@@ -1192,11 +1211,11 @@ def gross_return_mth(t, i):
     if t > data.return_horizon_mth:                                  # noqa: F821
         raise ValueError(f"point_id {point_id}: scenario_table.csv is read to "
                          f"return_horizon_mth, {data.return_horizon_mth}, so its "  # noqa
-                         f"scenario {scenario_number()}, in the order of the ids, has no "
+                         f"scenario {scenario_index()}, in the order of the ids, has no "
                          f"return for subaccount_id {subaccount_id(i)} "
                          f"at t {t}")
     tbl = data.scenario_table_by_number()                            # noqa: F821
-    return float(tbl.loc[(scenario_number(), i, min(t, last)), "gross_return_mth"])
+    return float(tbl.loc[(scenario_index(), i, min(t, last)), "gross_return_mth"])
 
 
 def inv_return_mth(t, i):
@@ -1434,9 +1453,16 @@ def fa_pricing_pp(m):
 
 
 def av_pricing_pp_at(m, timing):
-    """Pricing-path total account value at an intra-month point of policy month m."""
-    return (sum(sa_pricing_pp_at(m, i, timing) for i in subaccount_numbers())
-            + fa_pricing_pp_at(m, timing))
+    """Pricing-path total account value at an intra-month point of policy month m.
+
+    The subaccounts' values at the ``timing``, summed in a loop over the lineup's
+    positions from 0.0, then the fixed option's: ``VUL_US_S``'s ``sum()`` of a generator,
+    float for float on the shipped lineup of two, which no compiled cell can run.
+    """
+    av = 0.0
+    for i in range(subaccount_count()):
+        av = av + sa_pricing_pp_at(m, i, timing)
+    return av + fa_pricing_pp_at(m, timing)
 
 
 def av_pricing_pp(m):
@@ -1448,9 +1474,14 @@ def av_pricing_pp(m):
     BEF_PREM)``, is the denominator of :func:`funding_ratio` in that month, and it is a
     genuine second recursion: no decrements, no loans, no withdrawals, ``rho = 1``,
     starting from zero at issue -- ``av_pricing_pp_at(0, BEF_PREM) == 0``.  ``m`` counts
-    policy months from issue, 0-based, so this is the notes' ``AV*_{m+1}``.
+    policy months from issue, 0-based, so this is the notes' ``AV*_{m+1}``.  The
+    subaccounts are summed in a loop over the lineup's positions from 0.0, as
+    :func:`av_pricing_pp_at` sums its own.
     """
-    return (sum(sa_pricing_pp(m, i) for i in subaccount_numbers()) + fa_pricing_pp(m))
+    av = 0.0
+    for i in range(subaccount_count()):
+        av = av + sa_pricing_pp(m, i)
+    return av + fa_pricing_pp(m)
 
 
 def db_pricing_pp(m):
@@ -1729,10 +1760,13 @@ def unloaned_av_pp_at(t, timing):
 
     This is the base the withdrawal and the monthly deduction are allocated over
     **[std]** -- the loan account is collateral for the debt and is not drawn on.
-    ``timing`` takes the :func:`sa_pp_at` values.
+    ``timing`` takes the :func:`sa_pp_at` values.  The subaccounts are summed in a loop
+    over the lineup's positions from 0.0, as :func:`av_pricing_pp_at` sums its own.
     """
-    return (sum(sa_pp_at(t, i, timing) for i in subaccount_numbers())
-            + fa_pp_at(t, timing))
+    av = 0.0
+    for i in range(subaccount_count()):
+        av = av + sa_pp_at(t, i, timing)
+    return av + fa_pp_at(t, timing)
 
 
 def corridor_factor_at(a):
@@ -2157,7 +2191,7 @@ def fa_pp_at(t, timing):
         return fa_pp_at(t, BEF_PREM) + alloc_fixed() * prem_to_av_pp(t)
     elif timing == BEF_FEE:
         return fa_pp_at(t, BEF_WD) - wd_fa_pp(t)
-    elif timing in (BEF_INV, BEF_ME):
+    elif timing == BEF_INV or timing == BEF_ME:                       # noqa: F821
         return fa_pp_at(t, BEF_FEE) - mth_deduction_fa_pp(t)
     else:
         raise ValueError("invalid timing")
@@ -2191,7 +2225,8 @@ def la_pp_at(t, timing):
     ``t = proj_len()`` included, so that the account carried there earns no month's
     credit past the frame's end.
     """
-    if timing in (BEF_PREM, BEF_WD, BEF_FEE, BEF_INV, BEF_ME):
+    if (timing == BEF_PREM or timing == BEF_WD or timing == BEF_FEE   # noqa: F821
+            or timing == BEF_INV or timing == BEF_ME):                # noqa: F821
         if not is_active(t):
             return 0.0
         if t == t_entry():
@@ -2228,7 +2263,8 @@ def loan_bal_pp_at(t, timing):
     Zero outside cover: nothing reads the debt at ``t = proj_len()``, where it would
     turn the death claim on a death benefit of 0 negative.
     """
-    if timing in (BEF_PREM, BEF_WD, BEF_FEE, BEF_INV, BEF_ME):
+    if (timing == BEF_PREM or timing == BEF_WD or timing == BEF_FEE   # noqa: F821
+            or timing == BEF_INV or timing == BEF_ME):                # noqa: F821
         if not is_active(t):
             return 0.0
         if t == t_entry():
@@ -2295,10 +2331,14 @@ def av_pp(t):
 
     ``sum(SA_i) + FA + LA`` [S1][S2][S3][S4].  The opening value ``AV(0) =
     av_pp_init()`` is ``av_pp_at(t_entry(), BEF_PREM)``, and each component starts at
-    its own opening balance.  Zero outside cover, through its parts.
+    its own opening balance.  The subaccounts are summed in a loop over the lineup's
+    positions from 0.0, as :func:`av_pricing_pp_at` sums its own.  Zero outside cover,
+    through its parts.
     """
-    return (sum(sa_pp(t, i) for i in subaccount_numbers())
-            + fa_pp(t) + la_pp(t))
+    av = 0.0
+    for i in range(subaccount_count()):
+        av = av + sa_pp(t, i)
+    return av + fa_pp(t) + la_pp(t)
 
 
 def av_at(t, timing):
@@ -2332,15 +2372,26 @@ def av_change(t):
 def me_charge_pp(t):
     """me_income per policy: the M&E risk charge collected inside the unit values.
 
-    The total over the lineup of :func:`me_charge_sa_pp`, each subaccount's charge.
-    0.45% a year current [S1], under a 0.60% guaranteed ceiling **[std]**.
+    The total over the lineup of :func:`me_charge_sa_pp`, each subaccount's charge,
+    summed in a loop over the lineup's positions from 0.0.  ``VUL_US_S``'s
+    ``me_charge_pp(t, i=None)`` is both a subaccount's charge and, with ``i`` left
+    ``None``, this total, a generator summed by Python's ``sum``, which compiles to
+    neither a C parameter nor a C loop; here the subaccount's charge is a cell of its own,
+    and this is the total.  Python's ``sum`` of floats is compensated, but of two it is
+    their sum, rounded once, which is what this computes, and its ``0.0`` start keeps
+    ``sum``'s, which turns two negative zeros to ``0.0``.  So on the shipped lineup of two
+    the total is ``VUL_US_S``'s float in every month.  0.45% a year current [S1], under a
+    0.60% guaranteed ceiling **[std]**.
 
     This is insurer revenue taken from separate-account assets, and it is the only
     charge in this model that is *not* an explicit deduction -- which is why it has to
     be reported separately for the net-of-account view to reconcile.  It continues
     after attained age 121, when the monthly deduction stops [S1][S2][S4].
     """
-    return sum(me_charge_sa_pp(t, j) for j in subaccount_numbers())
+    me = 0.0
+    for i in range(subaccount_count()):
+        me = me + me_charge_sa_pp(t, i)
+    return me
 
 
 def me_charge_sa_pp(t, i):
@@ -2365,12 +2416,14 @@ def inv_income_pp(t):
     The subaccount growth **net** of fund expenses and the M&E charge, plus the
     fixed-option interest, plus the loan-account interest.  Because it is net, the
     insurer's M&E revenue is *not* in it: :func:`me_charge_pp` reports that separately
-    and :func:`check_net_view` puts the two back together.  Zero outside cover, through
-    its parts.
+    and :func:`check_net_view` puts the two back together.  The subaccounts' growth is
+    summed in a loop over the lineup's positions from 0.0, as :func:`av_pp` sums their
+    values.  Zero outside cover, through its parts.
     """
-    return (sum(sa_pp(t, i) - sa_pp_at(t, i, BEF_INV)
-                for i in subaccount_numbers())
-            + fa_pp(t) - fa_pp_at(t, BEF_INV)
+    inc = 0.0
+    for i in range(subaccount_count()):
+        inc = inc + (sa_pp(t, i) - sa_pp_at(t, i, BEF_INV))
+    return (inc + fa_pp(t) - fa_pp_at(t, BEF_INV)
             + la_pp(t) - la_pp_at(t, BEF_PREM))
 
 
@@ -2903,34 +2956,52 @@ def claims_over_av(t):
     return (claim_pp(t, DEATH) - av_pp(t)) * pols_death(t)
 
 
-def claims(t, kind):
-    """Claim outgo in month t, by ``kind``, or with ``ALL`` the total -- the **gross view**.
+def claims(t):
+    """Claim outgo in month t: death and surrender claims together -- the **gross view**.
 
-    ``kind`` is ``DEATH`` or ``LAPSE``, or ``ALL``, ``VUL_US_S``'s ``kind=None``, for the
-    total, a code (the Space docstring's *Codes*), since a parameter that is sometimes
-    ``None`` compiles to a Python object.  Death claims are weighted by :func:`pols_death`
-    and surrenders by :func:`pols_lapse`, both end-of-month events.
+    :func:`claims_death` and :func:`claims_lapse`, summed left to right from ``0.0``, the
+    total :func:`net_cf` subtracts.  ``VUL_US_S``'s ``claims(t, kind=None)`` is both the
+    kinds and their total, a generator summed by Python's ``sum``, which compiles to
+    neither a C parameter nor a C loop; here the kinds are two cells, the ``result_cf``
+    columns, and this is their total.  Python's ``sum`` of floats is compensated, but of
+    two it is their sum, rounded once, which is what this computes, and its ``0.0``
+    start keeps ``sum``'s, which turns two negative zeros to ``0.0``.  So the total is
+    ``VUL_US_S``'s float in every month.  Death claims are weighted by
+    :func:`pols_death` and surrenders by :func:`pols_lapse`, both end-of-month events.
 
-    Partial withdrawals are **not** claims and are **not** in the ``ALL``
-    total: a withdrawal is a payment on the owner's election rather than an event that
-    terminates coverage, and it is reported by :func:`withdrawals` in its own column.
-    ``WITHDRAWAL`` therefore raises here, while remaining a valid ``kind`` of
-    :func:`claim_pp`, which carries the per-policy amount.
+    Partial withdrawals are **not** here, neither as a kind nor in the total: a
+    withdrawal is a payment on the owner's election rather than an event that terminates
+    coverage, and it is reported by :func:`withdrawals` in its own column, while
+    ``WITHDRAWAL`` remains a valid ``kind`` of :func:`claim_pp`, which carries the
+    per-policy amount.
 
-    ``claims(t, DEATH)`` is the notes' ``claim_gross``.  Projecting the net amount at
-    risk here instead understates gross benefit outgo and breaks reconciliation with
-    statutory exhibits; projecting the full death benefit here *and* separately
+    :func:`claims_death` is the notes' ``claim_gross``.  Projecting the net amount at
+    risk there instead understates gross benefit outgo and breaks reconciliation with
+    statutory exhibits; projecting the full death benefit there *and* separately
     expensing the net amount at risk double counts.  The general-account view is
     derived from the same run in :func:`result_net`.
     """
-    if kind == DEATH:
-        return claim_pp(t, DEATH) * pols_death(t)
-    elif kind == LAPSE:
-        return claim_pp(t, LAPSE) * pols_lapse(t)
-    elif kind == ALL:
-        return sum(claims(t, k) for k in (DEATH, LAPSE))
-    else:
-        raise ValueError("invalid kind")
+    return 0.0 + claims_death(t) + claims_lapse(t)
+
+
+def claims_death(t):
+    """claim_gross: death claims in month t, :func:`pols_death` at ``claim_pp(t, DEATH)``.
+
+    The full death benefit less the debt, per policy, weighted by the deaths, an
+    end-of-month event: ``VUL_US_S``'s ``claims(t, "DEATH")``, the ``claims_death``
+    column of :func:`result_cf`, and the ``claim_gross`` column of :func:`result_net`.
+    """
+    return claim_pp(t, DEATH) * pols_death(t)                        # noqa: F821
+
+
+def claims_lapse(t):
+    """surr_outgo: surrender claims at the end of month t.
+
+    :func:`pols_lapse` at the net cash surrender value per policy, ``claim_pp(t, LAPSE)``:
+    ``VUL_US_S``'s ``claims(t, "LAPSE")``, the ``claims_lapse`` column of
+    :func:`result_cf`, and the ``surr_outgo`` column of :func:`result_net`.
+    """
+    return claim_pp(t, LAPSE) * pols_lapse(t)                        # noqa: F821
 
 
 def claims_net(t):
@@ -2952,8 +3023,8 @@ def withdrawals(t):
 
     A payment on the owner's election, not a claim: it terminates nothing and it is
     reported in its own ``withdrawals`` column of :func:`result_cf`, outside
-    :func:`claims` and outside the ``ALL`` claim total.  The $25 fee is
-    retained by the insurer and is :func:`wd_fees`, not part of this payment.
+    :func:`claims_death`, :func:`claims_lapse` and their total, :func:`claims`.  The $25
+    fee is retained by the insurer and is :func:`wd_fees`, not part of this payment.
     """
     return claim_pp(t, WITHDRAWAL) * pols_if(t)
 
@@ -2973,10 +3044,13 @@ def sa_transfer(t):
     On death the subaccount values move separate account to general account; on
     surrender the separate account liquidates to fund the cash surrender value.  The
     fixed option and the loan account release internally and are not part of this.  A
-    memo column for reconciliation, not a liability cash flow.
+    memo column for reconciliation, not a liability cash flow.  The subaccounts are
+    summed in a loop over the lineup's positions from 0.0, as :func:`av_pp` sums them.
     """
-    return (sum(sa_pp(t, i) for i in subaccount_numbers())
-            * (pols_death(t) + pols_lapse(t)))
+    sa = 0.0
+    for i in range(subaccount_count()):
+        sa = sa + sa_pp(t, i)
+    return sa * (pols_death(t) + pols_lapse(t))
 
 
 def inflation_factor(t):
@@ -3073,7 +3147,7 @@ def net_cf(t):
     insurer cash flow, so it does not appear either -- see :func:`check_margin` and
     :func:`check_net_view` for how it reconciles.
     """
-    return (premiums(t) - claims(t, ALL) - withdrawals(t)
+    return (premiums(t) - claims(t) - withdrawals(t)
             - expenses(t) - premium_taxes(t))
 
 
@@ -3248,9 +3322,10 @@ def result_cf():
     One row per month ``t = 0, ..., proj_len() - 1`` from the valuation date, the same
     month for every model point, so the frames of a block line up and sum row by row,
     and a point issued after the valuation date has zeros until its issue month;
-    ``len(result_cf()) == proj_len()``.  The columns are ``VUL_US_S``'s.  The surrender
-    column is ``claims_lapse``, matching the ``LAPSE`` kind that produces it, and
-    partial withdrawals sit in their own ``withdrawals`` column rather than among the
+    ``len(result_cf()) == proj_len()``.  The columns are ``VUL_US_S``'s, each claim
+    column a cell of its name, :func:`claims_death` and :func:`claims_lapse`.  The
+    surrender column is ``claims_lapse``, matching the ``LAPSE`` kind that produces it,
+    and partial withdrawals sit in their own ``withdrawals`` column rather than among the
     claims.  The cash flow columns net to ``net_cf`` under the library's income-positive
     sign; ``pols_if`` is a policy count, not a cash flow.
     """
@@ -3259,8 +3334,8 @@ def result_cf():
         {
             "pols_if": [pols_if(t) for t in ts],
             "premiums": [premiums(t) for t in ts],
-            "claims_death": [claims(t, DEATH) for t in ts],
-            "claims_lapse": [claims(t, LAPSE) for t in ts],
+            "claims_death": [claims_death(t) for t in ts],
+            "claims_lapse": [claims_lapse(t) for t in ts],
             "withdrawals": [withdrawals(t) for t in ts],
             "expenses": [expenses(t) for t in ts],
             "premium_taxes": [premium_taxes(t) for t in ts],
@@ -3312,10 +3387,11 @@ def result_av():
     point issued later the rows before issue are zeros.
     """
     ts = list(range(proj_len()))
-    ids = subaccount_numbers()
+    n = subaccount_count()
     out = {}
-    for i in ids:
-        out["sa{}_bef_prem".format(subaccount_id(i))] = [sa_pp_at(t, i, BEF_PREM) for t in ts]
+    for i in range(n):
+        out["sa{}_bef_prem".format(subaccount_id(i))] = [
+            sa_pp_at(t, i, BEF_PREM) for t in ts]                    # noqa: F821
     out["fa_bef_prem"] = [fa_pp_at(t, BEF_PREM) for t in ts]
     out["prem_to_av_pp"] = [prem_to_av_pp(t) for t in ts]
     out["av_pp_bef_fee"] = [av_pp_at(t, BEF_FEE) for t in ts]
@@ -3324,8 +3400,9 @@ def result_av():
     out["coi_pp"] = [coi_pp(t) for t in ts]
     out["mth_deduction_pp"] = [mth_deduction_pp(t) for t in ts]
     out["av_pp_bef_inv"] = [av_pp_at(t, BEF_INV) for t in ts]
-    for i in ids:
-        out["sa{}_pp".format(subaccount_id(i))] = [sa_pp(t, i) for t in ts]
+    for i in range(n):
+        out["sa{}_pp".format(subaccount_id(i))] = [
+            sa_pp(t, i) for t in ts]
     out["fa_pp"] = [fa_pp(t) for t in ts]
     out["av_pp"] = [av_pp(t) for t in ts]
     out["me_charge_pp"] = [me_charge_pp(t) for t in ts]
@@ -3352,9 +3429,9 @@ def result_net():
             "md_income": [mth_deduction(t) for t in ts],
             "me_income": [me_charge(t) for t in ts],
             "loan_spread": [loan_spread(t) for t in ts],
-            "claim_gross": [claims(t, DEATH) for t in ts],
+            "claim_gross": [claims_death(t) for t in ts],
             "claim_net": [claims_net(t) for t in ts],
-            "surr_outgo": [claims(t, LAPSE) for t in ts],
+            "surr_outgo": [claims_lapse(t) for t in ts],
             "sc_income": [surr_charge(t) for t in ts],
             "expense": [expenses(t) + premium_taxes(t) for t in ts],
             "sa_transfer": [sa_transfer(t) for t in ts],
@@ -3400,7 +3477,6 @@ MATURITY = 2
 
 WITHDRAWAL = 3
 
-ALL = 4
 
 issue_age_min = 0
 

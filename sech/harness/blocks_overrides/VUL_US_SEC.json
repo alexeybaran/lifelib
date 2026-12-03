@@ -73,15 +73,11 @@
  ],
  "Data.scenario_index": [
   "1",
-  "per-policy scenario number; renamed scenario_number and carried as a row column"
- ],
- "Data.scenario_number": [
-  "1",
-  "numbers each policy's scenario for its row; scenario_index's move"
+  "the per-policy scenario number, built from the table and carried as a row column of model_points"
  ],
  "Projection.scenario_index": [
   "1",
-  "accessor at [idx]; scenario_number reads the row's column instead"
+  "accessor at [idx] replaced by the row's scenario_index column"
  ],
  "Projection.alloc": [
   "4",
@@ -115,52 +111,16 @@
   "4",
   "no-scale guard dropped for the KeyError of .loc; keyed read (3)"
  ],
- "Projection.subaccount_numbers": [
-  "4",
-  "the lineup's index in place of subaccount_count; subaccount_count's move"
- ],
- "Projection.av_pp_init": [
-  "4",
-  "loops over subaccount_numbers() in place of range(subaccount_count())"
- ],
- "Projection.proj_len": [
-  "4",
-  "len(subaccount_numbers()) in place of subaccount_count(); also point_id keying (1)"
- ],
  "Projection.result_av": [
-  "4",
-  "loops over subaccount_numbers() and subaccount_id(i) in place of the count and id vector; lines joined (B)"
- ],
- "Projection.claims": [
-  "B",
-  "one claims(t, kind) cell as SE writes it, the split claim cells inlined as kinds; ALL is a sum over the kinds (8)"
- ],
- "Projection.claims_death": [
-  "B",
-  "a released helper cell SE does not have, inlined as a kind of claims(t, kind), one move with claims"
- ],
- "Projection.claims_lapse": [
-  "B",
-  "a released helper cell SE does not have, inlined as a kind of claims(t, kind), one move with claims"
- ],
- "Projection.net_cf": [
-  "B",
-  "calls claims(t, kind) as SE writes it, in place of the split claim cells"
- ],
- "Projection.result_cf": [
-  "B",
-  "calls claims(t, kind) as SE writes it, in place of the split claim cells"
- ],
- "Projection.result_net": [
-  "B",
-  "calls claims(t, kind) as SE writes it, in place of the split claim cells"
- ],
- "Projection.ALL": [
-  "B",
-  "the ALL kind of SE's claims(t, kind), with the split claim cells inlined"
+  "3",
+  "subaccount_id(i), a keyed read of subaccounts_by_number, in place of the released id vector data.subaccounts()[i]"
  ],
  "Data.has_surr_charge": [
   "1",
   "a boolean column the released text parses through its text; the higher text reads the boolean from the row, as its Projection reader does"
+ ],
+ "Projection.subaccount_count": [
+  "4",
+  "the released count, read as the length of Data.subaccounts_by_number in place of the removed Data.subaccount_count; that cell's move"
  ]
 }

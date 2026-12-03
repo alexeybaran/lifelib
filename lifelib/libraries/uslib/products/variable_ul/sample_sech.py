@@ -42,7 +42,7 @@ for key in mx_model.Data.model_point_table().index:
     p.first_shortfall_month()
     p.model_point(), p.sex(), p.rate_class(), p.db_option(), p.qual_test()
     p.premium_type(), p.surr_charge_id(), p.scenario_id()
-    numbers = p.subaccount_numbers()
+    n = p.subaccount_count()
     for t in range(p.proj_len() + 1):
         p.is_default(t)
         p.is_shortfall(t)
@@ -55,7 +55,7 @@ for key in mx_model.Data.model_point_table().index:
             p.la_pp_at(t, timing)
             p.loan_bal_pp_at(t, timing)
         p.av_at(t, projection.EOM)
-        for i in numbers:
+        for i in range(n):
             p.inv_return_mth(t, i)
             for timing in ACCOUNT:
                 p.sa_pp_at(t, i, timing)
@@ -67,7 +67,7 @@ for key in mx_model.Data.model_point_table().index:
         for timing in PRICING:
             p.fa_pricing_pp_at(m, timing)
             p.av_pricing_pp_at(m, timing)
-        for i in numbers:
+        for i in range(n):
             p.sa_pricing_pp(m, i)
             for timing in PRICING:
                 p.sa_pricing_pp_at(m, i, timing)

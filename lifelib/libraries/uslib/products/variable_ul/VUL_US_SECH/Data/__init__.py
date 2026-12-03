@@ -102,7 +102,7 @@ where it uses it, by key, ``.loc`` and ``in index``. The tables a point joins by
 are keyed by number for it: the COI scale's issue-age cells, the underwriting classes, the
 surrender-charge schedules and the return scenarios are numbered from 1,
 :func:`coi_schedule`, :func:`class_number`, :func:`surr_charge_number` and
-:func:`scenario_number` giving every point the number of its own, a column of
+:func:`scenario_index` giving every point the number of its own, a column of
 :func:`model_points`, and :func:`coi_rates_by_number`, :func:`coi_rate_last_years_by_number`,
 :func:`class_factors_by_number`, :func:`surr_charge_by_number`,
 :func:`scenario_table_by_number`, :func:`scenario_last_mths_by_number` and
@@ -413,9 +413,9 @@ def subaccounts():
     raises.  An id that is blank, text or not a whole number is refused, naming the file
     and the lines it is on; so is a table with no subaccount, and an id on more than one
     row, naming each such id with its lines; and so is a ``fund_expense_ann`` that is
-    blank, text, infinite or below 0, naming its lines.  ``Projection.subaccount_ids`` and
-    ``Projection.fund_expense_ann``, the lineup's two readers, read this copy and nothing
-    else, and :func:`model_point_table` names the columns it checks from its ids, so a
+    blank, text, infinite or below 0, naming its lines.  :func:`subaccounts_by_number`, the copy
+    ``Projection.subaccount_count``, ``subaccount_id`` and ``fund_expense_ann`` read, is
+    keyed from this one, and :func:`model_point_table` names the columns it checks from its ids, so a
     projection meets the checks first.  Rows keep the file's order.
     """
     name = subaccount_file                                           # noqa: F821
@@ -506,9 +506,9 @@ def scenario_last_mths():
         if bad:
             raise ValueError(f"{name}: {column} must be a whole number; it is not on line "
                              f"{bad}")
-    rows = rows.assign(
-        subaccount_id=pd.to_numeric(rows["subaccount_id"]).astype("int64"),  # noqa: F821
-        t=pd.to_numeric(rows["t"]).astype("int64"))                          # noqa: F821
+    rows = rows.assign(**{
+        "subaccount_id": pd.to_numeric(rows["subaccount_id"]).astype("int64"),  # noqa: F821
+        "t": pd.to_numeric(rows["t"]).astype("int64")})                 # noqa: F821
     months = rows.groupby(["scenario_id", "subaccount_id"])["t"]
     last = months.max()
     count = months.count()
@@ -815,9 +815,9 @@ def coi_rate_last_years():
         if bad:
             raise ValueError(f"{name}: {column} must be a whole number; it is not on line "
                              f"{bad}")
-    rates = rates.assign(
-        age_at_entry=pd.to_numeric(rates["age_at_entry"]).astype("int64"),  # noqa: F821
-        policy_year=pd.to_numeric(rates["policy_year"]).astype("int64"))    # noqa: F821
+    rates = rates.assign(**{
+        "age_at_entry": pd.to_numeric(rates["age_at_entry"]).astype("int64"),  # noqa: F821
+        "policy_year": pd.to_numeric(rates["policy_year"]).astype("int64")})  # noqa: F821
     years = rates.groupby(["sex", "rate_class", "age_at_entry"])["policy_year"]
     last = years.max()
     count = years.count()
@@ -934,7 +934,7 @@ def model_points():
     :func:`model_point_table`, checked, with the numbers that key the projection's four
     joins as columns: :func:`coi_schedule`, the point's guaranteed COI scale,
     :func:`class_number`, its underwriting class, :func:`surr_charge_number`, its
-    surrender charge schedule, and :func:`scenario_number`, its return scenario.
+    surrender charge schedule, and :func:`scenario_index`, its return scenario.
     ``Projection.model_point`` is its row at ``point_id``, and every attribute a projection
     cell reads is a column of that row.  The labels' check, :func:`point_id`, runs here, at
     load, and so do the joins' refusals.
@@ -944,7 +944,7 @@ def model_points():
     table["coi_schedule"] = coi_schedule()
     table["class_number"] = class_number()
     table["surr_charge_number"] = surr_charge_number()
-    table["scenario_number"] = scenario_number()
+    table["scenario_index"] = scenario_index()
     return table
 
 
@@ -987,7 +987,7 @@ def subaccounts_by_number():
     return table.rename(index=number).rename_axis("subaccount")
 
 
-def scenario_number():
+def scenario_index():
     """The number of each model point's return scenario, in table order: int64 [point].
 
     The scenarios of *scenario_table.csv* are numbered from 1 in the order of their
@@ -1001,18 +1001,21 @@ def scenario_number():
     scenario_last_mths()
     rows = scenario_rows()
     held_ids = pd.to_numeric(rows["subaccount_id"]).astype("int64")  # noqa: F821
-    rows = rows.assign(subaccount_id=held_ids)
+    rows = rows.assign(**{"subaccount_id": held_ids})
     lineup = set(subaccounts().index)
-    number = {}
+    number, s = {}, 0
     for key, held in rows.groupby("scenario_id"):
-        s = len(number) + 1
+        s += 1
         number[key] = s if lineup <= set(held["subaccount_id"].tolist()) else 0
     table = model_point_table()
     ids = table["scenario_id"].tolist()
     out = np.zeros(len(ids), dtype="int64")                          # noqa: F821
+    at = []
     for i in range(len(ids)):
         out[i] = number.get(ids[i], 0)
-    bad = table.index[out == 0].tolist()
+        if not out[i]:
+            at.append(i)
+    bad = table.index[at].tolist()
     if bad:
         raise ValueError(f"{scenario_file} has no returns for every subaccount of the "
                          f"lineup on the scenario_id of point_id {bad}")  # noqa: F821
@@ -1022,7 +1025,7 @@ def scenario_number():
 def scenario_table_by_number():
     """:func:`scenario_table` keyed by ``(scenario, subaccount, t)``, each by its number.
 
-    The scenarios numbered from 1 in the order of their ids, as :func:`scenario_number`
+    The scenarios numbered from 1 in the order of their ids, as :func:`scenario_index`
     numbers them, and the subaccounts by their number, as :func:`subaccounts_by_number`
     numbers them; the rows of a subaccount outside the lineup, which no point reads, are
     left out.  Asks :func:`scenario_last_mths` first, which checks the table.
@@ -1083,7 +1086,7 @@ def coi_schedule():
     rates = rates.assign(**{
         "age_at_entry": pd.to_numeric(rates["age_at_entry"]).astype("int64")})  # noqa: F821
     number = {}
-    for key, _ in rates.groupby(["sex", "rate_class", "age_at_entry"]):
+    for key, _ in rates.groupby(["sex", "rate_class", "age_at_entry"], sort=True):
         number[key] = len(number) + 1
     table = model_point_table()
     sexes, classes = table["sex"].tolist(), table["rate_class"].tolist()
