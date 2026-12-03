@@ -1,5 +1,4 @@
 {
- "Data.future_horizon_mth": ["B", "the Reference as SE writes it, 120, not 120.0"],
  "Data.escalation_rpi": ["2", "0/1 vector decoded from the escalation text; Projection compares the row's escalation to \"RPI\""],
  "Data.recovery_code": ["2", "code vector decoded from the recovery_basis text; Projection compares the row's recovery_basis to \"exit\""],
  "Projection.inception_schedule": ["6", "per-policy index into the padded inception array removed; inception_rate keys the sub-table by sex, class and weeks"],
@@ -14,19 +13,12 @@
  "Projection.pols_maturity": ["2", "compares the row's recovery_basis text in place of recovery_code() == EXIT"],
  "Projection.RETURN_TO_H": ["2", "integer code constant removed; the row's recovery_basis text is compared"],
  "Projection.EXIT": ["2", "integer code constant removed; the row's recovery_basis text is compared"],
- "Projection.issue_age_min": ["B", "the Reference as SE writes it, an int, not a float"],
- "Projection.issue_age_max": ["B", "the Reference as SE writes it, an int, not a float"],
- "Projection.expiry_age_min": ["B", "the Reference as SE writes it, an int, not a float"],
- "Projection.expiry_age_max": ["B", "the Reference as SE writes it, an int, not a float"],
- "Projection.claim_rate_vectors": ["7", "list-valued rates by claim duration in place of per-z scalar reads; returned as a tuple of three (9)"],
- "Projection.claim_dur_live": ["7", "per-t loop bound over hand-split cohort cells, gone with the list-valued sick_cohorts"],
- "Projection.pols_sick_dur": ["7", "reads one entry of the list-valued sick_cohorts in place of its own per-z recursion"],
- "Projection.pols_sick": ["8", "sum over sick_cohorts in place of a hand compensated-sum loop; list cell (7) named"],
- "Projection.pols_sick_surv": ["8", "sum over a generator in place of a hand compensated-sum loop; reads list cells (7)"],
- "Projection.pols_recovery": ["8", "sum over a generator in place of a hand compensated-sum loop; reads list cells (7)"],
- "Projection.pols_death_sick": ["8", "sum over a generator in place of a hand compensated-sum loop; reads list cells (7), unpacks a tuple (9)"],
- "Projection.pv_benefits": ["8", "sum over a generator in place of a hand compensated-sum loop"],
- "Projection.check_pols_roll_fwd": ["8", "all() over a generator in place of a hand loop, as SE writes it (B)"],
- "Projection.check_states": ["8", "all() over a generator in place of a hand loop, as SE writes it (B)"],
- "Projection.claims": ["8", "sum over a tuple of kinds in place of hand-written adds; kind in a tuple (B)"]
+ "Data.cohort_z_max": ["6", "per-point largest-z vector removed; Projection.claim_dur_init loops over the point's sub-table of the cohorts (a move, as claim_dur_init)"],
+ "Projection.inflation_factor": ["1", "keyed by point_id: the refusal names the Space's parameter point_id, not the removed point_id() cell"],
+ "Projection.premiums": ["1", "keyed by point_id: the refusal names the Space's parameter point_id, not the removed point_id() cell"],
+ "Projection.claims": ["1", "keyed by point_id: the refusal names the Space's parameter point_id, not the removed point_id() cell"],
+ "Projection.expenses": ["1", "keyed by point_id: the refusal names the Space's parameter point_id, not the removed point_id() cell"],
+ "Projection.net_cf": ["1", "keyed by point_id: the refusal names the Space's parameter point_id, not the removed point_id() cell"],
+ "Projection.disc_factor": ["1", "keyed by point_id: the refusal names the Space's parameter point_id, not the removed point_id() cell"],
+ "Projection.annuity_dis": ["1", "keyed by point_id: the refusal names the Space's parameter point_id, not the removed point_id() cell"]
 }

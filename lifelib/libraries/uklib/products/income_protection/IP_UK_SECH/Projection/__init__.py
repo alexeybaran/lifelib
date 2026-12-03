@@ -171,6 +171,8 @@ status                     status()                        S's label: active or 
 z                          (the duration argument)         Claim duration in months
 (none)                     claim_dur_year(z)               Duration year containing z
 (none)                     max_dur()                       Longest claim duration tracked
+(none)                     claim_dur_init()                Longest opening claim duration
+(none)                     claim_dur_live(t)               Longest cohort that holds lives
 B(1)                       benefit_mth()                   Monthly benefit at issue
 B(y)                       benefit_pp(t)                   Escalated monthly benefit
 (B at t = 0)               benefit_pp_init()               Benefit before month 0
@@ -196,13 +198,11 @@ rho_m(z)                   rec_rate_mth(z)                 Monthly recovery rate
 q_S_a(z)                   mort_rate_sick(z)               Annual in-claim mortality
 q_S_m(z)                   mort_rate_sick_mth(z)           Monthly in-claim mortality
 s_S(z)                     claim_surv_step(z)              Monthly in-claim survival
-(the three vectors)        claim_rate_vectors()            rho_m, q_S_m and s_S as lists
 l_H(t)                     pols_active(t)                  In state H at start of month t
 (l_H(0) / l(0))            pols_active_init()              Healthy share at t = 0
 l_S(t, z)                  pols_sick_dur(t, z)             In claim at duration z
 (l_S(0, z) / l(0))         pols_sick_dur_init(z)           Share in claim at z, t = 0
 l_S(t)                     pols_sick(t)                    Total in claim payment
-(the whole vector)         sick_cohorts(t)                 l_S(t, .) as a list
 (none)                     pols_if(t)                      H + S: policies in force
 (none)                     pols_if_init()                  In force at t = 0
 (none)                     pols_new_biz(t)                 Policies issued in month t
@@ -222,6 +222,7 @@ PREM(t)                    premiums(t)                     Premium income
 BEN(t)                     claims(t, BENEFIT)              Income benefit outgo
 0                          claims(t, DEATH)                Death benefit; always zero
 0                          claims(t, LAPSE)                Surrender outgo; always zero
+(none)                     claims(t, ALL)                  The three kinds' total
 EXP(t)                     expenses(t)                     Maintenance + claim management
 e_m(y), ec_m(y)            expense_maint, expense_claim    Expense levels p.a.
 (none)                     inflation_factor(t)             Inflation, valuation clock
@@ -274,22 +275,26 @@ modelling and are out of scope.
 
 Termination rates depend on how long the claim has already run: 40% a year at duration
 one falling to 5% from duration five in the shipped **[std]** basis. So the model tracks
-``l_S(t, z)`` cohort by cohort, and a point in force opens with its own cohorts, the
-vector :func:`pols_sick_dur_init` reads. Collapsing that to a single bucket with a
-duration-independent termination rate materially misstates claim run-off, and is the
-notes' first-listed pitfall — the duration gradient *is* the defining feature of income
-protection terminations.
+``l_S(t, z)`` cohort by cohort, :func:`pols_sick_dur`, and a point in force opens with its
+own cohorts, the vector :func:`pols_sick_dur_init` reads. Collapsing that to a single
+bucket with a duration-independent termination rate materially misstates claim run-off,
+and is the notes' first-listed pitfall — the duration gradient *is* the defining feature
+of income protection terminations.
 
-:func:`sick_cohorts` holds the whole vector for one month and is the model's only
-vector-valued cells, with :func:`claim_rate_vectors`, the rates it is aged by. Both return
-lists, as :mod:`~.IP_UK_S`'s do, and :func:`sick_cohorts` builds each month's list in a
-loop over the previous month's, as :mod:`~.IP_UK_S`'s does. A list has no guard against
-writing into it: modelx hands every caller the cached object itself, so a caller's
-assignment into a returned list rewrites the cache that later months are built from,
-where a tuple would raise ``TypeError``. No cell here writes into one it reads.
-:func:`pols_sick_dur` reads an element out of the vector, so that the notes'
-two-dimensional object is still addressable by name, and :func:`pols_sick`,
-:func:`pols_sick_surv`, :func:`pols_recovery` and :func:`pols_death_sick` sum over it.
+:mod:`~.IP_UK_S` holds the whole vector of a month in one cell, ``sick_cohorts(t)``, a
+tuple, with ``claim_rate_vectors()``, the rates it is aged by, three tuples. A compiled
+cell holds no tuple, so here each element is a cell of its own, ``pols_sick_dur(t, z)``, a
+recursion of two parameters: cohort 1 is the previous month's inceptions, every other
+cohort the cohort one duration younger in the previous month survived one month, and at
+:func:`t_entry` the opening cohorts, one cell an element, each the same float
+:mod:`~.IP_UK_S`'s tuple holds. Its cache is a C array of the frame's months by the claim
+durations, 0 to 625, the model's one wide cache. :func:`pols_sick` and the month's flows
+out of claim, :func:`pols_sick_surv`, :func:`pols_recovery` and :func:`pols_death_sick`,
+sum the cohorts in ``z`` order, as :mod:`~.IP_UK_S`'s ``sum`` sums its tuple: Python's
+``sum`` of floats is compensated, Neumaier's way, so each is that sum written out as a
+loop, to the last bit; and the rates of a claim duration are the cells of one parameter,
+:func:`rec_rate_mth`, :func:`mort_rate_sick_mth` and :func:`claim_surv_step`, whose values
+are the tuples' elements.
 
 The shipped termination basis suppresses the **age** dimension **[std]**. IP11 is
 two-dimensional in age and duration, with claimant mortality duration-dependent to five
@@ -1092,6 +1097,50 @@ def max_dur():
     return expiry_mth() + 1
 
 
+def claim_dur_init():
+    """The longest claim duration the point's opening cohorts hold, 0 on a point with none.
+
+    The companion's largest ``z`` at the point's ``point_id``, from the point's rows of
+    ``Data.inforce_cohorts``: 0 on a point not yet in force, which is issued healthy, and
+    on one in force all healthy, which hold no row.  :func:`claim_dur_live` reads it, the
+    cohorts that can hold lives.
+    """
+    table = data.inforce_cohorts()                                   # noqa: F821
+    if point_id not in table.index:                                  # noqa: F821
+        return 0
+    out = 0
+    for z in table.loc[point_id].index:                              # noqa: F821
+        if int(z) > out:
+            out = int(z)
+    return out
+
+
+def claim_dur_live(t):
+    """The longest claim duration whose cohort can hold lives at the start of month t.
+
+    ``min(max_dur(), claim_dur_init() + t - t_entry())`` in cover, and 0 outside it.  A
+    cohort holds lives at month ``t`` only if its claims incepted after :func:`t_entry`,
+    ``z <= t - t_entry()``, or it is an opening cohort aged ``t - t_entry()`` months,
+    ``z - (t - t_entry())`` a claim duration the companion holds, at most
+    :func:`claim_dur_init`.  Every cohort past it is 0.0 exactly, the opening share of a
+    duration the companion does not hold, 0.0, times the count, aged by survival steps,
+    each a number from 0 to 1, since ``Data`` holds every rate to 0 to 1 and
+    :func:`proj_len` the overlay to a finite number above 0.
+
+    So :func:`pols_sick`, :func:`pols_sick_surv`, :func:`pols_recovery` and
+    :func:`pols_death_sick` sum the cohorts from 1 to this one alone, in ``z`` order: the
+    cohorts past it are 0.0, which :mod:`~.IP_UK_S`'s three filtered sums leave out, and
+    whose addition changes neither the compensated sum nor its carried error, the sum
+    never being -0.0, so each is :mod:`~.IP_UK_S`'s float to the last bit, and the
+    recursion forms the cohorts that can hold lives and no others, a triangle of the
+    months by the claim durations on new business where the whole vector would form a
+    rectangle.
+    """
+    if not is_active(t):
+        return 0
+    return min(max_dur(), claim_dur_init() + t - t_entry())
+
+
 def claim_dur_year(z):
     """The claim duration year containing claim month z: ``(z - 1) // 12 + 1``.
 
@@ -1129,7 +1178,10 @@ def inception_rate(t):
     shipped, the ages the contract admits, raises ``ValueError``, naming the point, the
     file and the age, before the table is read, as the released model refuses it, where
     :mod:`~.IP_UK_S` extrapolated.  The interpolation's own extrapolation branches stay,
-    and are reached only where the table's pivots lie inside those ages.
+    and are reached only where the table's pivots lie inside those ages.  The two pivots
+    about ``x`` are found in one pass over the schedule's ages, which ``Data`` holds one
+    row an age and in order: the first above ``x`` and the one before it, or the last two
+    where none is above.
     """
     if not is_active(t):
         return 0.0
@@ -1142,14 +1194,17 @@ def inception_rate(t):
             f"not at {x}")
     sub = data.inception_table_by_number().loc[                      # noqa: F821
         (mort_schedule(), occ_class(), deferred_weeks())]
-    ages = sorted(int(a) for a in sub.index)
-    if x <= ages[0]:
-        lo, hi = ages[0], ages[1]
-    elif x >= ages[-1]:
-        lo, hi = ages[-2], ages[-1]
-    else:
-        lo = max(a for a in ages if a <= x)
-        hi = min(a for a in ages if a > x)
+    lo = 0
+    hi = 0
+    n = 0
+    for a in sub.index:
+        if n > 0 and int(a) > x:
+            lo = hi
+            hi = int(a)
+            break
+        lo = hi
+        hi = int(a)
+        n += 1
     r_lo = float(sub.loc[lo, "inception_rate"])
     r_hi = float(sub.loc[hi, "inception_rate"])
     r = r_lo + (r_hi - r_lo) * (x - lo) / (hi - lo)
@@ -1250,24 +1305,6 @@ def claim_surv_step(z):
     return (1.0 - rec_rate_mth(z)) * (1.0 - mort_rate_sick_mth(z))
 
 
-def claim_rate_vectors():
-    """The three per-duration rate vectors, ``(rho_m, q_S_m, s_S)``, built once.
-
-    Element ``z - 1`` of each list is the value at claim duration ``z``, for
-    ``z = 1 ... max_dur()``.  Purely a performance shape: :func:`pols_recovery`,
-    :func:`pols_death_sick` and :func:`pols_sick_surv` each walk the whole cohort vector
-    in every projected month, and reading the rates out of a list rather than calling
-    :func:`rec_rate_mth` and friends per element turns ``proj_len() x max_dur()``
-    cells lookups into ``max_dur()`` of them.  The scalar cells stay, because they are
-    what a reader looks up and what a test asserts against; this is built *from* them, so
-    there is still one definition of each rate.  :mod:`~.IP_UK_S`'s cell, unchanged.
-    Lists, so nothing guards them against a caller writing into the cached vectors
-    (:func:`sick_cohorts` says why that matters); no cell does.
-    """
-    zs = range(1, max_dur() + 1)
-    rec = [rec_rate_mth(z) for z in zs]
-    dth = [mort_rate_sick_mth(z) for z in zs]
-    return rec, dth, [(1.0 - r) * (1.0 - d) for r, d in zip(rec, dth)]
 
 
 def esc_rate():
@@ -1304,7 +1341,11 @@ def benefit_pp(t):
     month and what makes it, rather than pay an infinite claim: where the step to the
     policy years passes the largest float, at which Python's power raises
     ``OverflowError``, naming neither, and C's gives an infinity, as where the product
-    does.
+    does.  The exponent is a whole number of years, 0 or more, so the power is real;
+    compiled, where it is infinite from a finite base the cell calls Python's own float
+    power, which raises ``OverflowError`` inside the ``try`` that names it, uslib's M22
+    form, so that both engines raise the same refusal; modelx never reaches the call, its
+    own power raising first.
     """
     if not is_active(t):
         return 0.0
@@ -1316,13 +1357,13 @@ def benefit_pp(t):
             raise float.__pow__(base, n)
     except OverflowError:
         raise ValueError(
-            f"point_id {point_id}: the benefit benefit_pp({t}) is past the largest float, "  # noqa: F821
-            f"from benefit_pp_init {benefit_pp_init()} and an annual increase of "
+            f"point_id {point_id}: the benefit benefit_pp({t}) is past the largest "
+            f"float, from benefit_pp_init {benefit_pp_init()} and an annual increase of "
             f"{esc_rate()}") from None
     b = benefit_pp_init() * step
     if not b - b == 0.0:
         raise ValueError(
-            f"point_id {point_id}: the benefit benefit_pp({t}) is {b}, not a finite "  # noqa: F821
+            f"point_id {point_id}: the benefit benefit_pp({t}) is {b}, not a finite "
             f"number, from benefit_pp_init {benefit_pp_init()} and an annual increase "
             f"of {esc_rate()}")
     return b
@@ -1339,7 +1380,7 @@ def premium_pp(t):
     lives in claim, where premiums are waived.  Zero outside cover.
 
     A premium that leaves the floats raises ``ValueError`` in the month it first does, as
-    :func:`benefit_pp` does.
+    :func:`benefit_pp` does, its step's power in M22's form, as the benefit's is.
     """
     if not is_active(t):
         return 0.0
@@ -1352,13 +1393,13 @@ def premium_pp(t):
             raise float.__pow__(base, n)
     except OverflowError:
         raise ValueError(
-            f"point_id {point_id}: the premium premium_pp({t}) is past the largest float, "  # noqa: F821
-            f"from premium_pp_init {premium_pp_init()} and an annual increase of "
+            f"point_id {point_id}: the premium premium_pp({t}) is past the largest "
+            f"float, from premium_pp_init {premium_pp_init()} and an annual increase of "
             f"{rise}") from None
     p = premium_pp_init() * factor
     if not p - p == 0.0:
         raise ValueError(
-            f"point_id {point_id}: the premium premium_pp({t}) is {p}, not a finite "  # noqa: F821
+            f"point_id {point_id}: the premium premium_pp({t}) is {p}, not a finite "
             f"number, from premium_pp_init {premium_pp_init()} and an annual increase of "
             f"{rise}")
     return p
@@ -1461,66 +1502,86 @@ def lapse_rate_mth(t):
     return 1.0 - (1.0 - lapse_rate(t)) ** (1.0 / 12.0)
 
 
-def sick_cohorts(t):
-    """l_S(t, .): the in-claim population by claim duration, as a list.
-
-    Element ``z - 1`` is the population in claim payment at the start of month t with
-    claim duration ``z`` months, for ``z = 1 ... max_dur()`` (``z`` is 1-based; the
-    ``z - 1`` is list position, not a time offset).  The model's only vector-valued
-    cells, with :func:`claim_rate_vectors`, and the reason is cost: a two-argument
-    recursion would be ``proj_len() x max_dur()`` separate cells - 130,000 on the anchor
-    cell - where this is ``proj_len()`` cells with a loop inside.  :func:`pols_sick_dur`
-    reads an element out of it, so the notes' two-dimensional object is still addressable
-    by name.
-
-    At :func:`t_entry` the vector is the opening state: on a point in force,
-    :func:`pols_if_init` times the share of each claim duration, :func:`pols_sick_dur_init`,
-    the companion's cohorts; on a point issued at or after the valuation date, all zeros,
-    since new business enters healthy.  Thereafter cohort 1 is the previous month's
-    inceptions and every other cohort is the previous cohort survived one month, so the
-    vector reads no month before :func:`t_entry`.  :mod:`~.IP_UK_S`'s step: a new list of
-    zeros filled in a loop over the previous month's, which it does not change.
-
-    The vector is a list, and a list has no guard against writing into it.  modelx
-    returns the cached object itself, not a copy, so a caller that assigns into the
-    returned list rewrites the cache in place - and every later month is built from it.
-    A tuple would make that assignment a ``TypeError``; a list does not.  No cell here
-    writes into a vector it reads.
-
-    Outside cover the vector is all zeros: before issue, and from ``t = proj_len()`` on,
-    since every claim in payment terminates at the policy end date, the end of the
-    frame's last month, without value, so there is no run-off tail for the roll-forward to
-    reconcile against.
-    """
-    n = max_dur()
-    if not is_active(t):
-        return [0.0] * n
-    if t == t_entry():
-        if duration_mth_init() <= 0:
-            return [0.0] * n
-        count = pols_if_init()
-        return [count * pols_sick_dur_init(z) for z in range(1, n + 1)]
-    prev = sick_cohorts(t - 1)
-    surv = claim_rate_vectors()[2]
-    out = [0.0] * n
-    out[0] = pols_inception(t - 1)
-    for z in range(1, n):
-        out[z] = prev[z - 1] * surv[z - 1]
-    return out
 
 
 def pols_sick_dur(t, z):
-    """l_S(t, z): the population in claim at the start of month t at duration z.
+    """l_S(t, z): the population in claim at the start of month t at claim duration z.
 
-    ``z`` is the 1-based claim-duration cohort index; ``z - 1`` is its list position.
+    ``z`` is the 1-based claim-duration cohort index.  :mod:`~.IP_UK_S` holds a month's
+    cohorts in one tuple, ``sick_cohorts(t)``, element ``z - 1`` this cell's value, and this
+    is the same recursion one element a cell, which a compiled model can hold:
+
+    * at :func:`t_entry` the opening state: on a point in force, :func:`pols_if_init` times
+      the share of claim duration ``z``, :func:`pols_sick_dur_init`, the companion's
+      cohort; on a point issued at or after the valuation date, 0, since new business
+      enters healthy;
+    * thereafter cohort 1 is the previous month's inceptions, :func:`pols_inception` of
+      ``t - 1``, and every other cohort the cohort one duration younger in the previous
+      month survived one month, ``pols_sick_dur(t - 1, z - 1) x claim_surv_step(z - 1)``,
+      so a cohort is aged by its own claim duration's survival, and the recursion reads no
+      month before :func:`t_entry`.
+
+    0 outside cover, before issue and from ``t = proj_len()`` on, since every claim in
+    payment terminates at the policy end date, the end of the frame's last month, without
+    value; and 0 at a claim duration below 1 or past :func:`max_dur`, where
+    :mod:`~.IP_UK_S`'s tuple has no element.  :mod:`~.IP_UK_S` carries ``max_dur()``
+    cohorts a month, its last of headroom, which the shift drops, and so does this: the
+    cohort past it is never formed.  Each element is the float :mod:`~.IP_UK_S`'s tuple
+    holds, made by the same products in the same order.
+
+    A chain on the diagonal, ``(t - 1, z - 1)``, one cell a month, beside the healthy
+    count's: called cold, cohort ``z`` reaches back ``z - 1`` months, or to
+    :func:`t_entry`, and there to the inceptions, which open the healthy count's chain.
+    Its cache is a C array of the months by the claim durations, ``[747][626]``
+    (``spec_sec.py``), the model's one wide cache.
     """
-    v = sick_cohorts(t)
-    return v[z - 1] if 1 <= z <= len(v) else 0.0
+    if z < 1 or z > max_dur() or not is_active(t):
+        return 0.0
+    if t == t_entry():
+        if duration_mth_init() <= 0:
+            return 0.0
+        return pols_if_init() * pols_sick_dur_init(z)
+    if z == 1:
+        return pols_inception(t - 1)
+    return pols_sick_dur(t - 1, z - 1) * claim_surv_step(z - 1)
 
 
 def pols_sick(t):
-    """l_S(t): the total population in claim payment at the start of month t."""
-    return sum(sick_cohorts(t))
+    """l_S(t): the total population in claim payment at the start of month t.
+
+    :mod:`~.IP_UK_S`'s ``sum(sick_cohorts(t))``: the cohorts summed in ``z`` order, as
+    ``sum`` sums the tuple, from 1 to :func:`claim_dur_live`, past which every cohort is
+    0.0, whose addition changes neither the sum nor its carried error.
+    Python's ``sum`` of floats is compensated since Python 3.12: it carries the rounding
+    error of each addition, Neumaier's way, and adds it back once at the end, where it is
+    finite and not 0.  So the sum is written out as a loop, each addition as ``sum`` makes
+    it, with no tuple, which would not compile to C: each cohort is added with its rounding
+    error carried, the larger of the two in size first; and the final test,
+    ``abs(c) <= 1.7976931348623157e308``, the largest double, is ``sum``'s test that the
+    carried error is finite, false for an infinity or a NaN.  The loop starts from
+    ``0.0``, where ``sum`` starts from the int 0 and adds the first element plainly: the
+    first compensated addition to ``0.0`` is that plain one, its error 0, or a NaN only
+    where the sum is no finite number either way, so the two agree to the last bit.  So
+    the total is :mod:`~.IP_UK_S`'s float in every month, and each step is one IEEE
+    operation in both engines, since nothing in the build lets the compiler reassociate or
+    fuse a multiply and an add (``-ffp-contract=off``).  Zero outside cover, where every
+    cohort is.
+    """
+    if not is_active(t):
+        return 0.0
+    f = 0.0
+    c = 0.0
+    for z in range(1, claim_dur_live(t) + 1):
+        x = pols_sick_dur(t, z)
+        s = f + x
+        if abs(f) >= abs(x):
+            c = c + ((f - s) + x)
+        else:
+            c = c + ((x - s) + f)
+        f = s
+    if c != 0.0 and abs(c) <= 1.7976931348623157e308:
+        f = f + c
+    return f
 
 
 def pols_sick_surv(t):
@@ -1529,39 +1590,83 @@ def pols_sick_surv(t):
     ``sum over z of l_S(t, z) s_S(z)``, which is ``l_S(t + 1) - n(t)``.  This is what
     the benefit is paid on: the benefit is monthly in arrears, so a claim incepting at
     the end of month t is not paid until the end of month ``t + 1``.  Zero outside cover.
+
+    :mod:`~.IP_UK_S`'s ``sum`` over the cohorts in ``z`` order of each cohort that holds
+    lives times its survival, :func:`claim_surv_step`, the cohorts that hold none left
+    out, as its generator leaves them out, so that none past :func:`claim_dur_live` is
+    read: compensated, written out as :func:`pols_sick` writes its sum, to the last bit.
     """
     if not is_active(t):
         return 0.0
-    v = sick_cohorts(t)
-    surv = claim_rate_vectors()[2]
-    return sum(a * b for a, b in zip(v, surv) if a != 0.0)
+    f = 0.0
+    c = 0.0
+    for z in range(1, claim_dur_live(t) + 1):
+        a = pols_sick_dur(t, z)
+        if a != 0.0:
+            x = a * claim_surv_step(z)
+            s = f + x
+            if abs(f) >= abs(x):
+                c = c + ((f - s) + x)
+            else:
+                c = c + ((x - s) + f)
+            f = s
+    if c != 0.0 and abs(c) <= 1.7976931348623157e308:
+        f = f + c
+    return f
 
 
 def pols_recovery(t):
     """rec(t): recoveries out of state S at the end of month t.
 
     ``sum over z of l_S(t, z) rho_m(z)``.  Where they go depends on
-    :func:`recovery_basis`.  Zero outside cover.
+    :func:`recovery_code`.  Zero outside cover.  :mod:`~.IP_UK_S`'s ``sum`` over the
+    cohorts that hold lives, in ``z`` order, written out as :func:`pols_sick_surv` writes
+    its own.
     """
     if not is_active(t):
         return 0.0
-    v = sick_cohorts(t)
-    rec = claim_rate_vectors()[0]
-    return sum(a * b for a, b in zip(v, rec) if a != 0.0)
+    f = 0.0
+    c = 0.0
+    for z in range(1, claim_dur_live(t) + 1):
+        a = pols_sick_dur(t, z)
+        if a != 0.0:
+            x = a * rec_rate_mth(z)
+            s = f + x
+            if abs(f) >= abs(x):
+                c = c + ((f - s) + x)
+            else:
+                c = c + ((x - s) + f)
+            f = s
+    if c != 0.0 and abs(c) <= 1.7976931348623157e308:
+        f = f + c
+    return f
 
 
 def pols_death_sick(t):
     """dth_S(t): deaths in claim at the end of month t.
 
     ``sum over z of l_S(t, z)(1 - rho_m(z)) q_S_m(z)`` - recovery first, then death
-    among the non-recovered.  Zero outside cover.
+    among the non-recovered.  Zero outside cover.  :mod:`~.IP_UK_S`'s ``sum`` over the
+    cohorts that hold lives, in ``z`` order, each term its product in its order, written
+    out as :func:`pols_sick_surv` writes its own.
     """
     if not is_active(t):
         return 0.0
-    v = sick_cohorts(t)
-    rec, dth, _ = claim_rate_vectors()
-    return sum(a * (1.0 - r) * d
-               for a, r, d in zip(v, rec, dth) if a != 0.0)
+    f = 0.0
+    c = 0.0
+    for z in range(1, claim_dur_live(t) + 1):
+        a = pols_sick_dur(t, z)
+        if a != 0.0:
+            x = a * (1.0 - rec_rate_mth(z)) * mort_rate_sick_mth(z)
+            s = f + x
+            if abs(f) >= abs(x):
+                c = c + ((f - s) + x)
+            else:
+                c = c + ((x - s) + f)
+            f = s
+    if c != 0.0 and abs(c) <= 1.7976931348623157e308:
+        f = f + c
+    return f
 
 
 def pols_exit(t):
@@ -1759,7 +1864,9 @@ def inflation_factor(t):
     more.  A factor past the largest float, which only an ``inflation_rate`` past every
     rate of inflation makes, is refused in the month it first is, naming the point and the
     Reference: Python's power raises ``OverflowError`` there, naming neither, and C's gives
-    an infinity.
+    an infinity, where the cell calls Python's own float power inside the ``try`` that
+    names it, uslib's M22 form, so that both engines raise the same refusal.  The exponent
+    is a whole number of years, 0 or more, so the power is real.
     """
     base = 1.0 + inflation_rate                                      # noqa: F821
     n = t // 12
@@ -1769,7 +1876,7 @@ def inflation_factor(t):
             raise float.__pow__(base, n)
     except OverflowError:
         raise ValueError(
-            f"point_id {point_id}: the inflation factor inflation_factor({t}) is past the "  # noqa: F821
+            f"point_id {point_id}: the inflation factor inflation_factor({t}) is past the "
             f"largest float, under inflation_rate {float(inflation_rate)}") from None  # noqa: F821
     return factor
 
@@ -1788,14 +1895,14 @@ def premiums(t):
     v = premium_pp(t) * pols_active(t)
     if not v - v == 0.0:
         raise ValueError(
-            f"point_id {point_id}: the premiums premiums({t}) are {v}, not a finite "  # noqa: F821
+            f"point_id {point_id}: the premiums premiums({t}) are {v}, not a finite "
             f"number, from premium_pp({t}) {premium_pp(t)} on pols_active({t}) "
             f"{pols_active(t)} healthy lives")
     return v
 
 
 def claims(t, kind):
-    """Benefit outgo in month t, by kind; the total with ``ALL``.
+    """Benefit outgo in month t, by kind, and the three kinds' total.
 
     ``BENEFIT``
         ``k x AP(y) x`` :func:`pols_sick_surv`, the monthly income benefit,
@@ -1811,26 +1918,39 @@ def claims(t, kind):
     ``LAPSE``
         zero.  There is no cash-in value at any time [S4][S5][S7].
 
+    ``ALL``
+        the three kinds' total, :mod:`~.IP_UK_S`'s ``claims(t)``, whose ``kind=None``
+        sums the three with Python's ``sum``, which compiles to no C.  It is written left
+        to right from ``0.0``, ``0.0 + BENEFIT + DEATH + LAPSE``, which is ``sum``'s float
+        wherever at most two kinds are non-zero in a month, and here at most one is, the
+        death and lapse kinds being 0 by the product's design: ``sum`` carries the rounding
+        error of each addition, Neumaier's way, and adds it back once at the end, and the
+        error of adding 0 is 0; and ``0.0 +`` the first kind is ``sum``'s start, the int 0,
+        which turns a negative zero to ``0.0``.  So the total is :mod:`~.IP_UK_S`'s float
+        in every month, and a test holds it so by its bits.
+
     The two zero kinds are published rather than omitted so that the product facts are
     stated instead of inferred from a missing column.  The benefit is zero outside cover.
-    The total, ``ALL``, :mod:`~.IP_UK_S`'s ``kind=None``, is its ``sum`` over the three
-    kinds.  Outgo that leaves the
-    floats, of a kind or in total, raises ``ValueError`` in the month it first does,
-    naming the point.
+    These are int References, ``BENEFIT`` 0, ``DEATH`` 1, ``LAPSE`` 2 and ``ALL`` 3, named
+    as :mod:`~.IP_UK_S`'s strings (the Space docstring's *Codes*), and any other raises.
+    The total is asked for first, as :mod:`~.IP_UK_S` asks whether ``kind`` is ``None``,
+    and reads its kinds in :mod:`~.IP_UK_S`'s order.  Outgo that leaves the floats, of a
+    kind or in total, raises ``ValueError`` in the month it first does, naming the point
+    and the kind by its code.
     """
     if kind == ALL:                                                  # noqa: F821
-        v = sum(claims(t, k) for k in (BENEFIT, DEATH, LAPSE))       # noqa: F821
+        v = 0.0 + claims(t, BENEFIT) + claims(t, DEATH) + claims(t, LAPSE)  # noqa: F821
     elif kind == BENEFIT:                                            # noqa: F821
         if not is_active(t):
             return 0.0
         v = claim_severity * amount_payable_pp(t) * pols_sick_surv(t)  # noqa: F821
-    elif kind in (DEATH, LAPSE):                                     # noqa: F821
+    elif kind == DEATH or kind == LAPSE:                             # noqa: F821
         return 0.0
     else:
         raise ValueError("invalid kind")
     if not v - v == 0.0:
         raise ValueError(
-            f"point_id {point_id}: the claims claims({t}, {kind}) are {v}, not a finite "  # noqa: F821
+            f"point_id {point_id}: the claims claims({t}, {kind}) are {v}, not a finite "
             f"number, from amount_payable_pp({t}) {amount_payable_pp(t)} on "
             f"pols_sick_surv({t}) {pols_sick_surv(t)} lives in claim")
     return v
@@ -1853,7 +1973,7 @@ def expenses(t):
     v = maint + claim_mgmt
     if not v - v == 0.0:
         raise ValueError(
-            f"point_id {point_id}: the expenses expenses({t}) are {v}, not a finite "  # noqa: F821
+            f"point_id {point_id}: the expenses expenses({t}) are {v}, not a finite "
             f"number, from expense_maint {float(expense_maint)}, expense_claim "  # noqa: F821
             f"{float(expense_claim)} and inflation_rate {float(inflation_rate)}, on "  # noqa: F821
             f"pols_if({t}) {pols_if(t)} policies, pols_sick({t}) {pols_sick(t)} in claim")
@@ -1867,12 +1987,13 @@ def net_cf(t):
     ``liability_cf`` companion.  Death and lapse generate no payment at all on this
     product.  Each flow is a finite number, its cell refusing one that is not, but their
     sum can leave the floats, which raises ``ValueError`` here, naming the point and the
-    flows.
+    flows.  The outgo is the claims total, ``claims(t, ALL)``, :mod:`~.IP_UK_S`'s
+    ``claims(t)``.
     """
     v = premiums(t) - claims(t, ALL) - expenses(t)                   # noqa: F821
     if not v - v == 0.0:
         raise ValueError(
-            f"point_id {point_id}: the net cash flow net_cf({t}) is {v}, not a finite "  # noqa: F821
+            f"point_id {point_id}: the net cash flow net_cf({t}) is {v}, not a finite "
             f"number, from premiums {premiums(t)}, claims {claims(t, ALL)} and expenses "  # noqa: F821
             f"{expenses(t)}")
     return v
@@ -1895,7 +2016,9 @@ def disc_factor(t):
     structure instead of a flat 3%.  :func:`proj_len` holds ``disc_rate`` to a finite
     number above -1, so the factor is a number above 0; one past the largest float, which
     only a rate within a hair of -1 makes, is refused where it first is, naming the point
-    and the Reference, where Python's power raises ``OverflowError``, naming neither.
+    and the Reference, where Python's power raises ``OverflowError``, naming neither, and
+    C's gives an infinity, where the cell calls Python's own float power inside the
+    ``try`` that names it, uslib's M22 form.
     """
     base = 1.0 + disc_rate                                           # noqa: F821
     e = -(t + 1) / 12.0
@@ -1905,7 +2028,7 @@ def disc_factor(t):
             raise float.__pow__(base, e)
     except OverflowError:
         raise ValueError(
-            f"point_id {point_id}: the discount factor disc_factor({t}) is past the "  # noqa: F821
+            f"point_id {point_id}: the discount factor disc_factor({t}) is past the "
             f"largest float, under disc_rate {float(disc_rate)}") from None  # noqa: F821
     return factor
 
@@ -1919,13 +2042,28 @@ def pv_benefits():
     pays nothing before issue, so its value is discounted to the valuation date too.  A
     value that leaves the floats, a sum of finite terms, raises ``ValueError``, naming the
     point.
+
+    :mod:`~.IP_UK_S`'s ``sum`` over the frame's months in ascending order of each month's
+    benefit outgo times its discount factor, compensated, written out as :func:`pols_sick`
+    writes its sum, to the last bit.
     """
-    v = sum(claims(t, BENEFIT) * disc_factor(t) for t in range(proj_len()))  # noqa: F821
-    if not v - v == 0.0:
+    f = 0.0
+    c = 0.0
+    for t in range(proj_len()):
+        x = claims(t, BENEFIT) * disc_factor(t)                      # noqa: F821
+        s = f + x
+        if abs(f) >= abs(x):
+            c = c + ((f - s) + x)
+        else:
+            c = c + ((x - s) + f)
+        f = s
+    if c != 0.0 and abs(c) <= 1.7976931348623157e308:
+        f = f + c
+    if not f - f == 0.0:
         raise ValueError(
-            f"point_id {point_id}: the present value pv_benefits() is {v}, not a finite "  # noqa: F821
+            f"point_id {point_id}: the present value pv_benefits() is {f}, not a finite "
             f"number, at disc_rate {float(disc_rate)}")              # noqa: F821
-    return v
+    return f
 
 
 def annuity_dis():
@@ -1949,7 +2087,7 @@ def annuity_dis():
     per = amount_payable_pp(t_entry()) * policy_count()
     if per == 0.0:
         raise ValueError(
-            f"point_id {point_id}: the annuity factor annuity_dis() has no value: the "  # noqa: F821
+            f"point_id {point_id}: the annuity factor annuity_dis() has no value: the "
             f"amount payable it is per, amount_payable_pp({t_entry()}) "
             f"{amount_payable_pp(t_entry())} on policy_count {policy_count()} policies, "
             f"is 0")
@@ -1980,9 +2118,18 @@ def check_pols_roll_fwd():
     on the books, ``policy_count()``, in force at the valuation date or issued after it,
     since the residual accumulates rounding on that many policies; :mod:`~.IP_UK_S`'s
     ``pols_if_init()`` is 0 here on a point issued at or after the valuation date.
+
+    Written as a loop, the frame first, that returns False at the first month whose
+    residual is not within the tolerance, a NaN among them, where :mod:`~.IP_UK_S` writes
+    ``all()`` over a generator: the same verdict at the same month, which compiles to C
+    rather than to a Python closure inside the cell.
     """
-    return all(abs(check_pols_roll_fwd_resid(t)) <= 1e-10 * max(policy_count(), 1.0)
-               for t in range(proj_len()))
+    end = proj_len()
+    tol = 1e-10 * max(policy_count(), 1.0)
+    for t in range(end):
+        if not abs(check_pols_roll_fwd_resid(t)) <= tol:
+            return False
+    return True
 
 
 def check_states_resid(t):
@@ -2009,10 +2156,15 @@ def check_states():
     No argument, one bool over all t, the library-wide shape of a ``check_*`` cells;
     :func:`check_states_resid` gives the signed residual of the month that failed.  The
     tolerance scales with the policies on the books, ``policy_count()``, as the
-    roll-forward's does.
+    roll-forward's does.  A loop, as :func:`check_pols_roll_fwd` is, where
+    :mod:`~.IP_UK_S` writes ``all()`` over a generator.
     """
-    return all(abs(check_states_resid(t)) <= 1e-10 * max(policy_count(), 1.0)
-               for t in range(proj_len()))
+    end = proj_len()
+    tol = 1e-10 * max(policy_count(), 1.0)
+    for t in range(end):
+        if not abs(check_states_resid(t)) <= tol:
+            return False
+    return True
 
 
 def check_benefit_max():
@@ -2140,13 +2292,13 @@ LAPSE = 2
 
 ALL = 3
 
-issue_age_min = 18
+issue_age_min = 18.0
 
-issue_age_max = 59
+issue_age_max = 59.0
 
-expiry_age_min = 50
+expiry_age_min = 50.0
 
-expiry_age_max = 70
+expiry_age_max = 70.0
 
 cycle_factor = 1.0
 

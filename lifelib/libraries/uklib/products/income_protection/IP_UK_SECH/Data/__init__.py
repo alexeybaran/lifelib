@@ -226,16 +226,17 @@ def model_point_table():
     horizon = future_horizon_mth                                     # noqa: F821
     if not (horizon >= 0 and horizon < 2.0 ** 53 and horizon % 1 == 0):
         raise ValueError(f"future_horizon_mth must be a whole number of months, 0 or more, "
-                         f"below 2**53, not {horizon}")
-    horizon = int(horizon)
+                         f"below 2**53, not {float(horizon)}")
+    # The horizon is printed through int(), never assigned it: compiled, a local takes one
+    # C type, a double here, which would print 120.0 where modelx prints 120.
     bad = table.index[months < -horizon].tolist()
     if bad and horizon == 0:
         raise ValueError(f"{name}: duration_mth must be 0 or more: this model takes no "
                          f"future new business; it is not at point_id {bad}")
     if bad:
-        raise ValueError(f"{name}: duration_mth must be -{horizon} or more, a policy "
-                         f"issued at most {horizon} months after the valuation date; it "
-                         f"is not at point_id {bad}")
+        raise ValueError(f"{name}: duration_mth must be -{int(horizon)} or more, a policy "
+                         f"issued at most {int(horizon)} months after the valuation date; "
+                         f"it is not at point_id {bad}")
     state = {}
     for column, low, high, rule in (
             ("pols_active_init", 0.0, 1.0, "a number from 0 to 1, a share of the count"),
@@ -651,13 +652,14 @@ def termination_last_year():
     for y in sorted(set(keys[keys.duplicated() & (keys >= 1)])):
         faults.append(f"claim_duration_year {y} repeats on lines "
                       f"{lines[(keys == y).to_numpy()].tolist()}")
-    held = sorted(set(keys[keys >= 1]))
-    spans = []
-    for y in sorted(set(range(1, max(held, default=1) + 1)) - set(held)):
-        if spans and spans[-1][1] == y - 1:
-            spans[-1][1] = y
-        else:
-            spans.append([y, y])
+    held = [int(y) for y in sorted(set(keys[keys >= 1]))]
+    spans, before = [], 0
+    for y in held:
+        if y > before + 1:
+            spans.append([before + 1, y - 1])
+        before = y
+    if not held:
+        spans.append([1, 1])
     for low, high in spans:
         faults.append("no line holds " + (f"claim duration years {low} to {high}"
                                           if high > low else f"claim_duration_year {low}"))
@@ -754,12 +756,13 @@ def mort_age_first():
         for a in sorted(set(run[run.duplicated()])):
             faults.append(f"sex {s}, age {a} repeats on lines "
                           f"{lines[group & (ages == a).to_numpy()].tolist()}")
-        spans = []
-        for a in sorted(set(range(first, last + 1)) - set(run)):
-            if spans and spans[-1][1] == a - 1:
-                spans[-1][1] = a
-            else:
-                spans.append([a, a])
+        spans, before = [], first - 1
+        for a in [int(a) for a in sorted(set(run))]:
+            if a > before + 1:
+                spans.append([before + 1, a - 1])
+            before = a
+        if before < last:
+            spans.append([before + 1, last])
         for low, high in spans:
             faults.append(f"no line holds sex {s}, "
                           + (f"ages {low} to {high}" if high > low else f"age {low}"))
@@ -833,13 +836,14 @@ def lapse_last_year():
     for y in sorted(set(keys[keys.duplicated() & (keys >= 1)])):
         faults.append(f"policy_year {y} repeats on lines "
                       f"{lines[(keys == y).to_numpy()].tolist()}")
-    held = sorted(set(keys[keys >= 1]))
-    spans = []
-    for y in sorted(set(range(1, max(held, default=1) + 1)) - set(held)):
-        if spans and spans[-1][1] == y - 1:
-            spans[-1][1] = y
-        else:
-            spans.append([y, y])
+    held = [int(y) for y in sorted(set(keys[keys >= 1]))]
+    spans, before = [], 0
+    for y in held:
+        if y > before + 1:
+            spans.append([before + 1, y - 1])
+        before = y
+    if not held:
+        spans.append([1, 1])
     for low, high in spans:
         faults.append("no line holds " + (f"policy years {low} to {high}" if high > low
                                           else f"policy_year {low}"))
@@ -869,7 +873,7 @@ mort_table_file = "mort_table.csv"
 
 lapse_table_file = "lapse_table.csv"
 
-future_horizon_mth = 120
+future_horizon_mth = 120.0
 
 rate_age_min = 18.0
 
