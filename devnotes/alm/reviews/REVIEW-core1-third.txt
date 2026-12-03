@@ -1,0 +1,195 @@
+CORE-1 third adversarial review -- commit faaac4e (second review at 28867b9), 2026-12-03.
+Code: /home/user/alm_build/review-core1-adv/devnotes/alm/core (paths below relative to it).
+Environment: HOME=/home/user/alm_build/rev2home; kernels rebuilt (build_ext.py); stale exported
+model removed and the T = 36 test model re-exported from faaac4e. No modelx-cython compile run.
+Scripts and outputs: /home/user/alm_build/rev3-scratch/ (common.py loads the exported model).
+
+Baseline: `pytest -q tests` (compiled kernels) 129 passed in 267 s;
+`ALMCORE_PURE=1 pytest tests/test_almcore.py tests/test_mandate.py` 46 passed, 1 skipped.
+
+Main instrument: scan_n1.py -> scan_n1.jsonl. Every decision of all 38 runs on 18 paths (G2 0-3,
+stress 9001-9004, the nine SBA paths 2000-2008, forward view 100000012): 1,378 decisions, 1,170
+of them rule / LP. For each: liquidity after month t (cash(t) at fx, i.e. after the decision,
+the funding rule, the post-trade margin call and the sweep) against the MODEL's own
+cash_floor(t) + buffer_after(t) (its revaluation of the book held after the month), plus the
+strategy's diagnostics (floor_gap, buffer_after, liquidity_after). analyse_scan.py summarises.
+
+======================================================================================
+(1) VERDICTS: N1-N9 AND THE TWO OWNER AMENDMENTS
+======================================================================================
+ #   verdict   evidence
+ N1  closed    repro_prepost.py at faaac4e: s=9003 r=30 t=23 liq-(floor+post) = -0 (was -44,920);
+     for rule  r=1 / r=30 on 0, 9001, 9003 within -1. Scan of 1,170 rule/LP decisions: strategy
+     and LP  buffer_after == model buffer_after to 4.7e-10 (no funding after); worst shortfall
+     decisions beyond the reported gap 6.47 = 8.0e-6 x need (s=1 r=25 t=11, LP); rule never short;
+             the 4 reported gaps (runs 27/28 on 9003/9004 t=23) equal the real shortfall and no
+             free unit is left (gapcheck.py). LP rows vm.b{k} carry no min(0,.) (xmandate.py
+             r_cash_floor); rule _Margin.cap bounds checked by algebra (rules.py:203-230). The
+             window is right and not double counted: an independent window (realised per-leg
+             receipts of the non-derivative legs of qty(t) for months t+1..t+12 x fx, minus
+             the liability payments made) gives the rule's own diagnostics['buffer_after'] to
+             <= 0.5 at 5 rule decisions (e.g. s=0 r=0 t=23: 106,216.0 vs 106,215.5;
+             window_ind.py); LP decisions agree once the bought ABS rows are included.
+             BUT the funding path after a decision does not hold it: new MAJOR F1.
+ N2  partly    Reinvestment no longer buys above a cap: 0 purchases above the issuer 3% / BBB
+             25% / A 50% caps in 70 reinvestment months (runs 29-32, paths 0, 1, 2, 9003;
+             reinv_buys.py, own weights from qty x pvc). Cash: amount - unplaced - spent
+             <= 3.6e-4 of the amount every month. Spreading over 4 issuers works (A003 46.5% ->
+             issuer max 3.02% at the month after a decision). Open: passive breaches grow
+             unreported (minor m3), 'unplaced' never > 0 in any fixture month, and the
+             decision-time turnover default exceeds what the owner agreed (MAJOR F2).
+ N3  closed    Same feasible set (exact argument: T = sum absinv.buy is an equality, so the rows
+             absinv_i buy_i <= T/k are the dense rows). 16 random cases (names_equiv.py): all 11
+             optimal cases give identical buy rows, units to <= 2.7e-9; the 5 relaxed
+             (infeasible) cases have identical relaxations, rows differ only between
+             degenerate alternative optima. W1 decision-71 tie: not reproducible here
+             (compiled W1); consistent with a degenerate tie. Residual minor m6.
+ N4  closed    test_model.py:297 asserts liabilities paid > receipts in the month (a real check).
+ N5  closed    operating_base = value_pre(t) every month (cells_run.py operating_base); own
+             recomposition equal to the cent (base.py).
+ N6  closed    replay compares every month (replay.py 'state'), 16 cases incl. 9001 and the forward
+             view, all pass; replay.py still imports only numpy (independent; it does not
+             check the floor/buffer -- that is what scan_n1 does).
+ N7  closed    Hand example: V=100 EUR, fx 1.10 -> V_s=90 EUR at fx_s 1.012: V_s - V fx_s/fx =
+             91.08 - 101.2 = -10.12 = -10 EUR x 1.012 (the EUR call at the stressed rate); pure
+             FX stress gives 0. Model (n7.py, run 5 t=11, CPTY3 EUR CSA): stress_down hand
+             (Vs/fx_s - V/fx) fx_s = 4,403.3396 = model 4,403.3396 (naive Vs-V 4,126.62);
+             fx:EUR (run 36): 0.0000 vs naive -34.56; USD CSAs unchanged.
+ N8  closed*   build.check_reinvest_supplier raises at build. *Misses a FromRun opening that holds
+             supplied rows (minor m5, by reading).
+ N9  closed    reinvest_plan sizes conv_f = 1/(1-fx_cost) and converts only what foreign cash does
+             not cover (saa.py); spent <= amount in every month checked.
+ A1  closed    2% of total portfolio incl. cash: value_pre = positions (cash instruments + derivative
+  (2%)       MTM) + cash (received collateral included) - collateral held (posted collateral,
+             < 0, adds back as a claim); each counted once. s=0 r=0 t=23: 1,006,246.78 +
+             237,873.55 - 2,218.58 = 1,241,901.75 = model base, floor 24,838.03; s=0 r=5 t=23
+             (posted 895,611): 892,995.05 + 204,058.84 + 895,611.21 = 1,992,665.10 = model.
+             Trade-invariant as claimed: pre - post = costs + haircut + FX cost exactly
+             (411.25 vs 411.24 + 0.01; 749.30 vs 746.93 + 2.37). Foreign cash at spot in the
+             base (sweep rate only in liquidity) -- consistent.
+ A2  closed    Gain offsets: run 34 t=23 cf -183,904.53, stress +87,800.54 -> 96,104.0 = model
+  (gains)    (capped would be 183,904.53). Code: buffers.bracket, LP vm.b{k}, rule _Margin.
+             BUT the LP exploits it: MAJOR F3 (owner decision).
+
+======================================================================================
+(2) NEW FINDINGS
+======================================================================================
+F1. MAJOR (CONFIRMED). Funding after a decision does not restore floor + POST-trade buffer when
+    its own sales give up window receipts; the shortfall is unreported.
+    Where: model/cells_run.py plan(), lines 438-456: funding sized on need, then ONE correction
+    `extra` = window receipts of the units the FIRST funding sold, re-funded once with need +
+    extra; the second sale's own window receipts are not counted, and funding_sale
+    (portfoliolib/__init__.py:137) ranks by liq_rank ignoring window receipts, so it sells
+    short bonds maturing inside the window first (negative relief). The plan keeps the
+    decision's floor_gap (0); kind 'none' plans carry no floor_gap at all.
+    Evidence (fund_resid.py): s=9003 r=36 t=23 (hedged book, no trades, EUR stress): need0
+    928,972, raised 1,064,214, sold units' window receipts 255,530 -> buffer_after 147,322;
+    liquidity 157,144 < floor 21,902 + 147,322 = 169,224: 12,080 short (7.1% of need) with
+    936,901 of free unencumbered units left (their window receipts 37,302): feasible.
+    s=9004 r=36 t=23: 1,918 short. Same code path for rule/LP '+fund' (none short in this
+    fixture; they never hit a large post-decision call with sales paying in the window).
+    Also unreported but legitimately infeasible: runs 6/7/8 on 9003/9004 t=23 short 0.5-1.0M
+    with nothing left to sell (gap visible only as funding need - raised, or nowhere on 9004).
+    Consequence: REPORT's "funding after a decision raises floor + the post-trade buffer" is
+    false in general; same class as N1, through the funding path. Fix: iterate to a fixed
+    point or size funding on relief (proceeds - window receipts, as _sell_for does), and
+    report need - achieved as floor_gap on the merged plan.
+
+F2. MAJOR (CONFIRMED; owner decision). turnover_basis='net' (model default, build.py:84) lets a
+    decision trade far beyond the agreed exemption, and the rule's sales are never capped.
+    Where: xmandate.py r_turnover (sales <= cap; purchases <= cap + D.free_cash, line 432);
+    free_cash = cash at spot - floor (line 224: includes the previous buffer, opening cash,
+    cash collateral received); rules.py:73 (purchase room cap + free_cash) and :102 (sales do
+    not consume it; no sales cap in the rule under either basis).
+    Evidence (turnover.py, same inputs, both bases): see section (3). Rule sales 31.8% (s=0
+    r=0 t=11) and 25.6% (s=0 r=29 t=23) of base, above the 25% cap under both bases, while the
+    LP caps its sales at 25%: the rule and the LP do not read the same turnover parameter the
+    same way, contrary to REPORT ("sales <= cap").
+
+F3. MAJOR (CONFIRMED; design / owner decision). With gains offsetting and only two named
+    stresses that are not mirror images, the LP buys derivatives that GAIN UNDER EVERY STRESS
+    exactly enough to cancel the cash-flow bracket.
+    Evidence (gainscan.py over 15 paths): run 25 at t=23 on all 13 paths ends with the same
+    positive change under both stresses equal to its window shortfall, e.g. s=9003 cf -906,
+    post stress [+904, +904] (pre [-16,109, +15,090]) -> bracket 2 instead of 906. In a
+    variant at 90% operating cash (lpgain.py): pre cf -115,568, stress [-16,657, +16,098] ->
+    post cf -13,931, stress [+13,931, +13,931] (bought [+11,991, +16,469]) -> bracket 0.
+    The rule does not do it (it caps derivatives by fees and room only).
+    Consequence: the reserve for real liability outflows is replaced by a modelled gain under
+    two hand-picked scenarios, bought for fees; the capacity scales with deriv_notional_max
+    (100% of base) and the stresses' asymmetry. Spec-compliant ("gains offset"), but the owner
+    should decide: gains only from the book held before the decision, a stress set closed
+    under sign (or including 'no change'), or buffer_cap_gains=True for the LP.
+
+m1. MINOR (CONFIRMED). Strategy and model book cross-currency packages' trade cash in different
+    currencies (strategy: package currency at vcash; model: each leg's currency). s=0 r=25
+    t=11 (disc2.py): model cash [837,026.99 USD, -39,477.07 EUR], strategy [771,190.54,
+    +22,126.06]; totals equal at spot, liquidity differs by 5.56 (sweep cost on the
+    misattributed 61.6k EUR). This is everything the new 1e-5 tolerance (cells_run.py:442)
+    absorbs in the scan (max 6.47, 8.0e-6 x need); per-currency LP rows (cash >= 0, FX
+    exposure, ladder by currency) see the wrong split. "Foreign cash at the sweep rate" does
+    not hide anything: it is the model's own measure and below spot.
+m2. MINOR (CONFIRMED). reinvest_mode and reinvest_pool_per_bucket are dead with the default
+    reinvest_issuers=4: representatives() takes the issuer branch and `continue`s
+    (saa.py:89), reinvest_plan spreads equally whatever the mode. Runs 31/32 ("pro rata,
+    per bucket 3") buy exactly run 29's rows and units in all 6 months (cmp3132.py); their
+    tests no longer test pro rata.
+m3. MINOR (CONFIRMED). Passive limit breaches grow between decisions and are not reported:
+    BBB 28.8% (run 29) / 28.3% (run 30) at month 35 vs 25%; issuer A000 3.45% / BBB001 3.41%
+    vs 3% (reinv_detail.py, reinv_audit.py) -- liability outflows shrink the base and the
+    funding rule sells government bonds first (run 29). Sectors (no sector limit in the
+    model's mandate): CORP 56%, FIN 31% at month 35 (sector.py).
+m4. MINOR (CONFIRMED; spec consequence). The 12-month SUM ignores timing in the window: run 29
+    s=0, a 271,266 redemption in month 36 (just past the 35-month horizon) enters the window at
+    t=24, the bracket drops 100,199 -> 0, reinvestment invests 120,302 of the buffer, then ten
+    consecutive funding months (25-34) sell to pay outflows of 21-39k/month; liquidity before
+    funding is negative at 31-32 (win24.py, tgt.py). A cumulative-ladder worst point would not.
+m5. MINOR (SUSPECTED, by reading). check_reinvest_supplier (build.py:114) inspects only
+    Position openings; a FromRun opening of a run that bought supplied rows fails late again.
+m6. MINOR (argued). names.tot is relaxable (weight 1, no 'names' entry in Params.relax): when
+    the LP is relaxed, relaxing T loosens every names row at once -- not the dense semantics.
+    Not observed in 5 relaxed cases.
+m7. MINOR (CONFIRMED). 'unplaced' lives only in plan diagnostics and is 0 in every fixture month
+    (the clip path is exercised by unit tests only); the FX-cost sizing leftover (up to
+    3.6e-4 of the amount, s=9003 r=30) is neither invested nor counted as unplaced.
+Runs 24/25 at 70%: legitimate, not a symptom (op90.py on run 24/25 inputs): at 90%, floor
+0.9 x value_pre + the bracket of the 10% left exceeds what can be raised: rule gap 66,004 with
+6,465 of positive relief left, LP gap 44,809 with none; 80% is feasible from the 70% history.
+Gaps reported truthfully. The LP is 'relaxed' at every run-25 decision (limit.ccy[USD] lower).
+
+======================================================================================
+(3) WHAT turnover_basis='net' PERMITS (for the owner)
+======================================================================================
+What you agreed: cash RECEIVED between decisions (coupons, maturities) may be reinvested each
+month without counting against the 25% turnover cap (setting reinvest_turnover=False).
+What the default 'net' does AT EACH DECISION (the annual rebalancing), cap = 25% of assets:
+ * LP: sales <= 25% of assets, AND purchases <= 25% of assets + all cash above the 2%
+   operating-cash floor held at the decision. The two allowances are separate, so the LP may
+   sell 25% and buy back 25% (a 25% switch = 50% traded) on top of investing every surplus
+   cash unit -- including the buffer kept since the last decision, opening cash, and cash
+   collateral received from counterparties.
+ * Rule: purchases as above; sales are not limited by turnover at all (also under 'traded').
+ * 'traded' (the earlier X-OPT basis): buys + sales <= 25% of assets in total.
+Example (LP, path 9003, run 30, decision at month 23; base 1,283,405, cap 320,851, cash above
+the floor at the decision 465 -- i.e. no received cash to invest):
+   'traded': sells 206,027, buys 114,824, total 320,851 (25.0%).
+   'net'   : sells 308,050, buys 218,870, total 526,920 (41.1%); a 17.1% switch financed by
+             sales, none of it reinvestment of received cash.
+Rule examples: path 0 run 29 month 23: sells 317,411 (25.6%), buys 249,358 with 44,588 of
+free cash (total 45.6%; 'traded' buys nothing). Path 0 run 0 month 11 (opening cash 500,563):
+sells 360,628 + buys 784,500 = 100.8% of assets in one decision.
+Decision for the owner: whether decisions may (a) switch up to 25% out AND 25% in, (b) invest
+cash held at the decision that was not received between decisions (opening cash, the buffer,
+collateral), and (c) whether the rule's sales should be capped like the LP's.
+
+======================================================================================
+(4) NOT CHECKED
+======================================================================================
+* Anything compiled (not run, per instructions): W1 timings (LP 42 s -> 1.8 s), the W1 run-2
+  near-tie at decision 71, compile/trace times, RSS, W1 bit-equality, T = 36 compiled parity,
+  W1 identities, buffer statistics, parallel 2.29x, cohorts timings.
+* "Each change has a test that fails on 28867b9" (no 28867b9 worktree built).
+* Paths 4-999 of the G2 set (18 of 1,018 paths scanned); W1-scale reinvestment.
+* Q1 settings (sell_pro_rata, tenor_max_share) beyond reading; lp.py / session warm start;
+  frameworks/; free-threaded runs; sweep=False runs (N9 argued from code).
+* Note: gainscan.py (~3 min) ran without quiet-run, concurrently with the test suite.

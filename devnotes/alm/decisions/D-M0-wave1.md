@@ -920,3 +920,16 @@ Not independently reviewed adversarially yet (to be done before the core adopts 
 the owner: accept ~0.5 ms per decision; classic PuLP or PuLP 4 names in the documentation;
 rename Index to Table and make the engine's Model / A private; an infeasible mandate returns
 Infeasible with the relaxed plan in the variables.
+
+## CORE-1 third review (faaac4e), 2026-12-03 — not merged, three points open
+
+`reviews/REVIEW-core1-third.txt` (scripts in `reviews/core1-third-repro/`): 1,378 decisions of
+38 runs on 18 paths scanned. Closed: N1 for rule and LP decisions (worst unreported shortfall
+6.47, 8e-6 of the requirement), N3 (same feasible set), N4–N9, both owner amendments (2% base
+recomposed to the cent; gain offset 96,104 by hand and in the model). N2 partly (no purchase
+breaches a limit; drift breaches unreported). New: **F1** funding after a decision can end
+below floor + post-trade buffer unreported (12,080 short, 7.1%, with free units left);
+**F2** under `turnover_basis='net'` the LP may sell 25% and buy 25% plus excess cash (41.1%
+traded in the example), and the rule's sales are not capped by turnover under either setting;
+**F3** the LP buys derivatives that gain under both named stresses to cancel the buffer.
+Sent to the session; F2's reach and F3 put to the owner.
