@@ -5,8 +5,8 @@
 #
 # usage: bash rerun.sh            # tests, builds if missing, known answers, PREM-1, parity,
 #                                 # headline (rule, 1 and 4 workers, one repeat each),
-#                                 # fingerprint  (~55 min from a clean clone: the two compiles
-#                                 # ~25 min; ~30 min with the builds present)
+#                                 # fingerprint  (measured: 1,583 s with the builds present;
+#                                 # ~51 min from a clean clone: + compiles 758 s and 696 s)
 #        bash rerun.sh --full     # + the timing protocol (3 repeats, every inner strategy),
 #                                 # monotonicity scans, memory 1/9/27, order independence
 #                                 # (several hours: the LP strategies dominate)

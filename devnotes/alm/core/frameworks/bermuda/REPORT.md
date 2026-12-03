@@ -2,7 +2,9 @@
 
 Code: `frameworks/bermuda/` (FW-1), `frameworks/pricing/` (PREM-1), tests in
 `frameworks/tests/` (27); raw outputs in `frameworks/bermuda/results/`; `rerun.sh` re-creates
-the headline numbers. Machine: 4 cores, 15 GB, CPython 3.13, modelx / modelx-cython at the
+the headline numbers: 1,583 s with the builds present (run 16:49, `results/rerun_check.log`:
+BEL bit-equal, parity bit-equal, fingerprint 0 of 674 items differ), about 51 min from a clean
+clone (+ the two compiles, 758 s and 696 s, and the kernels). Machine: 4 cores, 15 GB, CPython 3.13, modelx / modelx-cython at the
 owner's branch; builds in `~/alm_build/fw1`. W1 = the core's large benchmark (5,000-unit
 book, 600 months, 49 annual decisions over ~1,000 candidates, USD/EUR, 1,000 MYGA policies).
 
@@ -114,7 +116,7 @@ with three paths. Before the bracket used the residual's estimate (3–5 bracket
   b_max; feasible down to b_min); `non_monotone` (a hole above the switch, found by a
   verification trial — a consistent hole that no trial visits is invisible to any solver; the
   scan is the check of record); `max_iter` (trial budget; bisection cap).
-* **Trials per path**: W1 6–10 (bracket 2–3, narrowing 4–8); small fixtures 4–12. A b is run
+* **Trials per path**: W1 6–10 (bracket 2–3, narrowing 4–8); small fixtures 4–10. A b is run
   once (cache; mutation caught).
 
 ## Gates
@@ -125,8 +127,8 @@ with three paths. Before the bracket used the residual's estimate (3–5 bracket
 | Known ordering | `test_known_ordering`, `results/known.md` | assets shorter (a bond at month 35, a 96-month annuity): all falling-rate paths above the base, all rising below; d binds — the paths rank exactly by the average shift over the reinvestment window (months 36–96: d −111 bp ... e +111 bp). Longer (a 30-year bond, a 60-month annuity): the reverse, e binds (selling window months 0–60) |
 | Order independence; bit-identical trials | `test_trial_order_independence`, `bench/order.py`, `results/w1/props.log` | W1 rule: the nine paths in reverse order — BEL, every answer and every trial history bit-equal; 4 solves (3 × 4 workers, 1 × 1 worker; a path solved 1st to 9th in its worker) identical; exact and fast likewise (3 solves each); a trial of path 2003 re-run cold in a fresh process bit-identical (digest `6fea51de86ea7551`); another bracket (before / after the bracket change): BEL 0.0051 apart (xtol 0.0584). Small fixture: reversed, after another path, another bracket, a fresh model |
 | Memory in the number of trials (W1, one path, fresh process, peak RSS) | `bench/props.py memory`, `results/w1/memory_*.json` | released: 1 trial 1,427 MB, 9 trials 2,276 MB, 27 trials 2,408 MB — flat from the 14th trial (the first ones fill the path's shared caches: market contexts, the opening book's values by month); the control with trials kept: 9 trials 4,989 MB (+450 MB a trial) |
-| live == exported == compiled | `bench/small.py` → `results/parity/`; W1 digests | small fixture (T = 36, the core's 18-unit book, MYGA, D&D; 9 paths × 3 strategies): **bit-equal** — every answer, every trial, every residual (difference 0.0); solve 243.2 / 44.8 / 9.6 s; compiled: trace 138 s, total 696 s, 1.6 GB. W1: the b0 trial of path 2000, 600 months of cash, same digest exported and compiled (`6f920ef05e800359`). Tolerance stated: 0 |
-| Declared ranges; designed trace | `compile.py`; `compile_stats.json` | W1: trace 185 s, trace + compile 747 s, peak 3.0 GB; no range inferred (`sba_trial`'s real `b` has a dictionary cache); Trial Cells not traced: 20, all buffer / reinvestment branches the SBA settings never take |
+| live == exported == compiled | `bench/small.py` → `results/parity/`; W1 digests | small fixture (T = 36, the core's 18-unit book, MYGA, D&D; 9 paths × 3 strategies): **bit-equal** — every answer, every trial, every residual (difference 0.0); solve 243.2 / 44.8 / 9.6 s; compiled: trace 138 s, total 696 s, 1.6 GB. W1: the b0 trial of path 2000 (600 months), exported vs compiled: every summary field bit-equal, cash digest `6f920ef05e800359` (`results/w1/trial_b0_2000_*.json`; 46.7 s vs 11.5 s cold). Tolerance stated: 0 |
+| Declared ranges; designed trace | `compile.py`; `compile_stats.json` | W1: trace 185 s, trace + compile 747 s, peak 3.0 GB; no range inferred (`sba_trial`'s real `b` has a dictionary cache: nothing to declare; this build's `compile_stats.json` still lists it, written before `compile.py` learned to accept that case — the small build's lists nothing); Trial Cells not traced: 20, all buffer / reinvestment branches the SBA settings never take |
 | Input fingerprint | `bench/fingerprint.py` → `results/fingerprint_w1.jsonl` | 674 items: the D&D file, the configurations, the W1 book and templates, per SBA path the liability payments and values, contexts, FX and accumulation (months 0–12, 120, 599) and two trials; `compare A B` lists the first difference |
 | Tests can fail | `bench/mutations.py` → `results/mutations.json` | 14 of 14 mutations caught. The first batch caught 13: the release test counted Trial items after the collect, when the path item is gone anyway; it now counts after every trial during the solve (`results/mutations_first_batch.json`) |
 
