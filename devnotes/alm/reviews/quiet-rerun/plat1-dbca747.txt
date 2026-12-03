@@ -1,0 +1,21 @@
+Orchestrator's rebuild: modelx-cython dbca747 (new) vs 9599e52 (base) on lifelib 60ccda7, 4 cores / 15 GB, 2026-12-03
+[quiet-run] loadavg at start: 1.21 1.34 0.90
+Thu Dec  3 21:03:50 UTC 2026
+ 21:03:50 up 17 min,  0 user,  load average: 1.21, 1.34, 0.90
+build_ext rc=0 17s
+w1export rc=0 28s
+small_new rc=0 243s
+small_base rc=0 596s
+parity_new rc=0 251s
+w1par_new rc=0 124s
+parity_base rc=0 258s
+w1par_base rc=0 131s
+suite rc=0 1182s
+== done
+Thu Dec  3 21:51:00 UTC 2026
+peak tree RSS kB: base PEAK_TREE_KB 4058724, new PEAK_TREE_KB 2223184
+suite:
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+543 passed, 8 skipped, 7 warnings in 1180.92s (0:19:40)
+parity (both): live = exported bit-equal; exported vs compiled 9.1e-13
+W1 bound, runs 0-4 x 600 months: compiled = exported bit-equal on both packages
