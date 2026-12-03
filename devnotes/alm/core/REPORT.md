@@ -207,6 +207,44 @@ numbers, `results/third_review/w1_trading.jsonl`):
   not built: weigh a key-rate rebalancing sale against its bid-offer (sell only when the
   band breach's cost exceeds it) -- moot while W1 disables rebalancing.
 
+## Fourth round (owner's answers, orchestrator's rulings, 2026-12-03)
+
+Code at 3c25d60 and after; fast suites green (library + mandate 50, model 95); the full
+compile cycle held until the orchestrator's go.
+
+| # | Ruling | Change | Evidence / test |
+|---|---|---|---|
+| (d) | bid-offer levels confirmed | none | -- |
+| (a) | a package's derivative part is a derivative: struck off-mid, no fee, margin posted; only the bond's bid-offer in the cash price | `helpers.struck_pool` strikes a package's derivative part on its quoted floating spread (`assetlib.shift_float_spread`: the paid leg -- an XCCY's basis -- else the received leg -- an asset swap's spread) so it is worth −cost at mid; `trade_cash(entry=True)` books no cash for any new derivative leg; the plan's fee holds `cost_cash` of purchases only, the posting `cost_deriv` (LP and rule); `entry_cost` over every new derivative part; the reinvestment pool struck alike (posting in the amount sized); objective terms unchanged (bond part → `bidoffer_bonds`, derivative part → `bidoffer_derivs`); unwinds unchanged (bond at bid, derivative at MTM less half-spread) | `test_package_derivative_struck_off_mid`: an asset swap and a hedged EUR bond struck on the fixture's market (derivative value = −cost, cash at trade = the bond's value only); run 37 buys a hedged EUR bond at month 11: day-one derivative value = −cost, fee = cash parts only, `entry_cost` = the posting, identities and the monthly replay close |
+| (b) | the rule closes key-rate gaps with swaps; bonds only where swaps cannot | `kr_rebalance='swaps'` (default; `'bonds'` the earlier rule): where assets are too sensitive beyond the band, par swaps before any purchase, within the notional limit and margin room (`margin_sales`: cash instruments sold for the swaps' stressed margin where the room is short); bonds sold for key rates only for the rest, reported by key (`plan.diagnostics['kr_rebalance']`). **Defect found and fixed**: the swap overlay matched swaps to keys by exact month, and candidate swaps start at the spot date (25/61/121/241/361 months against 24/60/...): it never traded | `test_rule_key_rates_by_swaps[11, 23]`; fixture path 0 run 0: month 11 bid-offer of the decision 1,141 (swaps) vs 1,601 (bonds; 324k of bonds sold for key rates), month 23 185 vs 468; W1 below |
+| (c) | relaxed decisions: check the scaling; lexicographic | the elastic LP is now two-phase: least weighted relaxation, then the ordinary objective with it held (`rtol` 1e-9) and the rows it left unrelaxed kept hard (a relative tolerance alone let a light row absorb slack) | `test_relaxation_is_lexicographic`. **The 90% variant still buys the gain-all derivatives** (+12,198 / +16,207 under the two stresses; 2.35M notional; the same at multipliers 0, 1, 5): they are part of the least relaxation itself -- they lower the cash shortfall (`mincash`, weight 1000) from 57,739 to 44,897 at the price of key-rate breaches (weight 1; USD 30y 4.27M, USD 5y 1.06M, EUR 2y 0.87M). The relaxation weights choose them, not the objective; only the clip removes them. **For the owner** |
+| churn | monthly reinvestment in the decision's own purchases, as a setting; measure | `reinvest_source='decision'` (the latest decision's bought pool rows, repriced and struck; the SAA pool when it bought none); spread and clipped alike | W1 and fixture below; **recommendation: keep 'saa' the default** |
+
+**W1, 600 months** (`bench/w1_trading.py` on the exported model; raw lines in `results/fourth_round/`):
+
+| run | turnover | sales / purchases | switches > 5% | bid-offer paid at decisions (bonds / derivs) | trading cost, all months | key-rate rebalancing |
+|---|---|---|---|---|---|---|
+| 0 rule (no rebalancing) | 0.01% | 5.07 / 6.53% | 0 | 3,342 / 8 | 3,359 | overlay now trades: 1,075 notional |
+| 9 rule, rebalancing, **swaps** | 4.40% | 10.02 / 10.13% | 11 | 5,190 / 301 | **5,499** | swaps 1.81M notional (bid-offer 278), margin sales 306k, bond sales 395k (bid-offer 1,070) |
+| 10 rule, rebalancing, **bonds** | 30.01% | 34.47 / 38.44% | 45 | 19,553 / 165 | **19,740** | bond sales 5.24M (bid-offer 8,787), swaps 514k |
+| 4 LP + reinvestment, SAA pool | 12.51% | 17.50 / 15.61% | 42 | 6,186 / 469 | 8,559 | reinvested 2.97M in 95 months, unplaced 0; drift mean 0.047, max 0.155; cash 4.1% of value (mean) |
+| 11 LP + reinvestment, decision's purchases | 7.66% | 12.34 / 11.20% | 15 | 4,742 / 464 | 8,751 | reinvested 3.15M; 212 months with cash above target, unplaced 1.00M (summed over months: the decision bought its issuers up to their limits, so the clips leave cash); drift mean 0.046, max 0.176; cash 4.6% |
+
+* **(b)**: key rates by swaps cost a quarter of key rates by bonds on W1 with rebalancing on
+  (5,499 against 19,740 in 600 months; turnover 4.4% against 30.0%); bonds are still sold
+  where the swaps cannot close a gap (395k over the run). No separate "weigh the sale
+  against its bid-offer" restraint is needed on this evidence.
+* **(d)**: buying the decision's own purchases cuts the LP's decision churn (turnover 12.5%
+  → 7.7%; 42 → 15 decisions switching more than 5%) but not the total cost (8,751 against
+  8,559: the reinvestment buys the decision's dearer names), and it leaves cash idle where
+  the decision bought its issuers to their limits (fixture rule run 41: 850k of 921k
+  unplaced; W1: cash 4.6% of value against 4.1%). **Recommendation: 'saa' stays the
+  default.** Proposed, not built: the decision's purchases first and the SAA
+  representatives for what the clips leave.
+* Fixture (36 months, two decisions; runs 29/41 rule, 30/42 LP, paths 0, 1, 9003): turnover
+  and bid-offer within 7% of each other; the 'decision' source reinvests about half as much
+  (clips); drift alike (0.033-0.160).
+
 ## Traceability: every item and owner decision
 
 | Item / decision | Implemented in | Tested by |
@@ -335,14 +373,9 @@ Not re-measured (unchanged code): decisions and liability compression (first rep
 
 ## Open questions for the owner
 
-1. **Bid-offer** (decided 2026-12-03; levels are the build's defaults, to confirm): GOV 2bp,
-   AA 10, A 15, BBB 25 on price; IRS 0.2bp × DV01; FX forwards 3bp × notional; XCCY basis
-   0.5bp × notional × years. Open: (a) a package's derivative part (asset swap, hedged bond)
-   pays its bid-offer in the package's cash price, not struck off-mid -- acceptable?
-   (b) the rule does not weigh the bid-offer (by design it never switches for value; below):
-   add the "switch only when the benefit exceeds the bid-offer" restraint to its key-rate
-   rebalancing? (c) relaxed (infeasible) decisions ignore the multiplier -- the 90% variant
-   still buys gain-all derivatives at multiplier 1; keep the clip off there too?
+1. **Relaxed decisions** (fourth round (c)): the 90% variant's gain-all derivative purchases
+   are chosen by the relaxation weights (cash shortfall 1000 against key-rate breach 1 per
+   unit), not by the objective -- keep the clip off there too, or re-weight the relaxation?
 2. Answered by recommendation and built as settings: LP pro-rata sales and a tenor-spread
    limit (off), the SAA over offered buckets (on); liability closes declared at build; pruning
    the product model deferred to the platform milestone.
