@@ -10,8 +10,10 @@ every key; the swaps' value is zero (par); notionals sized on the risk of the fl
 (no prepayment response) leave a residual of more than 10 % of the tranche's risk at some key.
 Balance-linked (amortising-with-the-pool) swaps are a reserved route (INTERFACES.md), not built.
 
-Mutation tried (REPORT): the rate columns of K computed on the base flows (no re-projection)
-in ``cells_node.risk`` -- the static-hedge assertion fails (the two hedges coincide)."""
+Mutation (``bench/mutations.py``): the rate columns of K computed on the base flows (no
+re-projection) in ``cells_node.risk`` is run against this file and the oracle revaluation; the
+oracle test fails first (pytest -x).  Here the last assertion targets it: the two hedges would
+coincide."""
 import numpy as np
 
 from almcore import assetlib
