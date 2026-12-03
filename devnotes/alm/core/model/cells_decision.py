@@ -14,20 +14,14 @@ def ctx():
     return P.ctx(dm)
 
 
-def pool_costs():
-    """The bid-offer the pool is struck with (swap bp a year, FX, cross-currency bp a year):
-    the only run setting the pool depends on."""
-    return (float(R.param('swap_cost_bp_yr')), float(R.param('fx_cost')),
-            float(R.param('xccy_cost_bp_yr')))
-
-
 def pool_struck():
     """(pool, cost per unit): the candidate leg pool offered at close dm, repriced to par on
     this path's market (bonds at a par coupon), derivative-only packages (swaps, FX
     forwards) struck at the dealer's side so that each is worth -its bid-offer at mid
-    (``mh.struck_pool``; third review).  Priced once per path, month and costs and shared by
-    the path's runs (``Path.pool_struck_at``; FW-1)."""
-    return P.pool_struck_at(dm, pool_costs())
+    (``mh.struck_pool``; third review)."""
+    return mh.struck_pool(Universe.template(dm), ctx(), Scenarios.set_info(), Universe.csas,
+                          Universe.par_rates, R.param('swap_cost_bp_yr'), R.param('fx_cost'),
+                          R.param('xccy_cost_bp_yr'))
 
 
 def pool():
@@ -41,13 +35,13 @@ def pool_dcost():
 
 
 def pool_values():
-    return P.pool_values_at(dm, pool_costs())
+    return assetlib.values(pool(), ctx())
 
 
 def pool_risk():
-    """Values and risk per unit of the pool on the decision's risk columns (shared by the
-    path's runs: ``Path.pool_risk_at``)."""
-    return P.pool_risk_at(dm, pool_costs())
+    """Values and risk per unit of the pool on the decision's risk columns."""
+    return assetlib.value_risk(pool(), ctx(), P.risk_plan(),
+                               shocked=lambda j: P.ctx_shock(dm, j))
 
 
 def flow_pool():
