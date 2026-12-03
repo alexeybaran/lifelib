@@ -1,0 +1,124 @@
+"""FW-1 funding solve on synthetic trials (no model): the answer is the predicate's least
+feasible b to the tolerance, whatever the residual guide does; every status is reachable.
+
+Mutations that make these fail (tried; REPORT): the monotonicity check on the trials seen
+removed (``test_non_monotone_*``); the trial cache removed (``test_each_b_once``); the
+residual used for the answer instead of the predicate (``test_residual_root_offset``)."""
+import math
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import almcore_path  # noqa: E402,F401
+
+from frameworks.bermuda.solve import TrialSummary, funding_solve, scan  # noqa: E402
+
+
+def make_trial(bstar, slope_lo=1.3, slope_hi=1.0, shift=0.0, pred=None, calls=None):
+    """A trial whose predicate is b >= bstar (or ``pred``) and whose residual is piecewise
+    linear with a root at bstar + shift."""
+    def trial(b):
+        if calls is not None:
+            calls.append(b)
+        r = b - (bstar + shift)
+        r = r * (slope_hi if r >= 0 else slope_lo)
+        f = pred(b) if pred else b >= bstar
+        return TrialSummary(b=b, feasible=bool(f), first_fail=-1 if f else 5, peak_shortfall=0.0,
+                            min_liquidity=0.0, end_value=r, end_liability=0.0, residual=r)
+    return trial
+
+
+@pytest.mark.parametrize('b0', [50.0, 97.0, 100.0, 103.0, 400.0])
+def test_converges_to_least_feasible(b0):
+    bstar = 101.23456789
+    r = funding_solve(make_trial(bstar), b0, xtol=1e-6)
+    assert r.status == 'converged', r
+    assert bstar <= r.x <= bstar + 1e-6 and r.lo < bstar
+    assert r.trials <= 14, (r.trials, r.phases)
+
+
+def test_bracket_independent_answers():
+    """Different starting points and an explicit bracket give the same answer to xtol."""
+    bstar = 7.5e7 * (1 + 1 / 3)
+    t = make_trial(bstar, slope_lo=2.0, slope_hi=0.7)
+    xs = [funding_solve(t, b0, xtol=10.0).x for b0 in (5e7, 1e8, 2e8)]
+    xs.append(funding_solve(t, None, xtol=10.0, lo=5e7, hi=2e8).x)
+    assert max(xs) - min(xs) <= 10.0 and min(xs) >= bstar
+
+
+def test_residual_root_offset():
+    """The residual's root 1% above the switch: the answer is still the predicate's."""
+    bstar = 1000.0
+    r = funding_solve(make_trial(bstar, shift=10.0), 900.0, xtol=1e-4)
+    assert r.status == 'converged' and bstar <= r.x <= bstar + 1e-4
+
+
+def test_residual_useless():
+    """A residual with the wrong sign everywhere: bracket by geometric steps, then bisect."""
+    def trial(b):
+        f = b >= 333.0
+        return TrialSummary(b, f, -1, 0, 0, 1.0, 0, 1.0)
+    r = funding_solve(trial, 100.0, xtol=1e-6, max_bracket=20)
+    assert r.status == 'converged' and 333.0 <= r.x <= 333.0 + 1e-6
+    assert 'residual_sign' in r.flags
+
+
+def test_each_b_once():
+    calls = []
+    r = funding_solve(make_trial(55.5, calls=calls), 50.0, xtol=1e-7)
+    assert r.status == 'converged'
+    assert len(calls) == len(set(calls)) == r.trials
+
+
+def test_non_monotone_detected_by_verify():
+    """Infeasible on (100.5, 101] above a first switch at 100: a verification trial there
+    finds it."""
+    def pred(b):
+        return b >= 100.0 and not (100.5 < b <= 101.0)
+    r = funding_solve(make_trial(100.0, pred=pred), 99.0, xtol=1e-6, verify=(0.008,))
+    assert r.status == 'non_monotone'
+
+
+def test_non_monotone_hole_found_by_verify_below():
+    """Infeasible on a hole (150, 160] above the true switch at 100, the start inside it (a
+    mid-horizon shortfall with a positive terminal surplus: the residual disagrees with the
+    predicate, so it is not used): the bisection settles on the hole's upper edge; a
+    verification trial 30% below it is feasible -> non_monotone.  Without such a probe the
+    points seen are consistent and the error is invisible to the solver -- the grid scan
+    (bench/monotonicity.py) is the check of record."""
+    def pred(b):
+        return b >= 100.0 and not (150.0 < b <= 160.0)
+    t = make_trial(100.0, pred=pred)
+    r0 = funding_solve(t, 155.0, xtol=1e-6)
+    assert r0.status == 'converged' and abs(r0.x - 160.0) < 1e-5     # wrong, undetected
+    r = funding_solve(t, 155.0, xtol=1e-6, verify=(-0.3,))
+    assert r.status == 'non_monotone'
+
+
+def test_bracket_not_found():
+    never = make_trial(1e300, pred=lambda b: False)
+    r = funding_solve(never, 1.0, xtol=1e-6, max_bracket=8)
+    assert r.status == 'bracket_not_found' and math.isnan(r.x)
+    always = make_trial(0.0, pred=lambda b: True)
+    r2 = funding_solve(always, 1.0, xtol=1e-6, max_bracket=60, b_min=0.0)
+    assert r2.status == 'bracket_not_found'
+    r3 = funding_solve(never, 1.0, xtol=1e-6, b_max=1.5, max_bracket=60)
+    assert r3.status == 'bracket_not_found'
+
+
+def test_max_iter():
+    r = funding_solve(make_trial(101.0), 50.0, xtol=1e-9, max_trials=4)
+    assert r.status == 'max_iter' and r.trials == 4
+    r2 = funding_solve(make_trial(101.0), 50.0, xtol=1e-9, narrow=False, maxiter=3)
+    assert r2.status == 'max_iter'
+
+
+def test_scan_monotone():
+    t = make_trial(10.0)
+    s = scan(t, [8, 9, 9.99, 10, 11, 12])
+    assert s['monotone'] and s['switches'] == [2]
+    t2 = make_trial(10.0, pred=lambda b: b >= 10 and b != 11)
+    s2 = scan(t2, [8, 9, 10, 11, 12])
+    assert not s2['monotone'] and s2['switches'] == [1, 2, 3]

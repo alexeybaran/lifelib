@@ -1,0 +1,83 @@
+"""FW-1 at W1 size: the nine SBA paths, T = 600, the 5,000-unit opening book, ~1,000 candidates
+at 49 annual decisions, two currencies, 1,000 MYGA policies (the core's W1, bench/w1_build.py),
+with the framework's D&D haircuts and SBA strategy overrides.
+
+usage:
+  python bench/w1_fw1.py build DIR                    # export (package fw1_w1)
+  python bench/w1_fw1.py solve DIR PKG KEY [--workers N] [--procs N] [--paths a,b] [--order ...]
+      KEY: 0 rule, 1 exact, 2 fast; --workers: collect workers (threads, 3.14t);
+      --procs: worker processes (any Python); prints one JSON line
+"""
+import json
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+CORE = HERE.parent.parent.parent
+sys.path.insert(0, str(CORE))
+sys.path.insert(0, str(CORE / 'bench'))
+import almcore_path  # noqa: E402
+almcore_path.setup()
+
+import numpy as np  # noqa: E402
+
+from frameworks.bermuda import assumptions as A, model as FM, run as RUN  # noqa: E402
+from frameworks.bermuda.bench_util import peak_rss_mb  # noqa: E402
+
+T = 600
+XTOL_REL = 1e-7          # solver tolerance: 1e-7 of the liability value at the opening
+
+
+def kw():
+    import w1_build
+    from model import prepare_books as pb
+    book = pb.get_book(w1_build.N_OPEN)
+    return dict(opening_book=book, opening_weights=np.ones(book.npkg),
+                templates=pb.get_templates(T, w1_build.N_ISSUERS), supplier=dict(node_every=12),
+                configs=A.default_configs(base=w1_build.W1), xtol=-XTOL_REL)
+
+
+def main():
+    cmd, folder = sys.argv[1], sys.argv[2]
+    if cmd == 'build':
+        t0 = time.perf_counter()
+        s = FM.export(folder, T, package='fw1_w1', **kw())
+        print(json.dumps({'export_s': s, 'total_s': time.perf_counter() - t0}))
+        return
+    pkg, key = sys.argv[3], int(sys.argv[4])
+
+    def opt(name, conv, default):
+        return conv(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
+    workers = opt('--workers', int, 1)
+    procs = opt('--procs', int, 0)
+    paths = opt('--paths', lambda x: [int(v) for v in x.split(',')],
+                list(range(FM.FIRST_ID, FM.FIRST_ID + FM.N_PATHS)))
+    order = opt('--order', lambda x: [int(v) for v in x.split(',')], None)
+    t0 = time.perf_counter()
+    if procs:
+        out, wall, workers_info = RUN.solve_processes(folder, pkg, paths, (key,), procs,
+                                                      order=order)
+        load = None
+    else:
+        from model import export
+        m = export.load(folder, pkg)
+        load = time.perf_counter() - t0
+        out, wall = RUN.solve_paths(m, paths if order is None else order, (key,), workers)
+        workers_info = None
+    tab = RUN.bel_table(out, key)
+    trials = {s: out[s]['sba'][key]['trials'] for s in out}
+    res = dict(pkg=pkg, key=key, inner=A.INNER[key], workers=workers, procs=procs,
+               paths=paths, load_s=load, solve_s=wall, total_s=time.perf_counter() - t0,
+               bel=tab['bel'], binding=tab['binding'], rows=tab['rows'],
+               all_converged=tab['all_converged'], trials=trials,
+               trials_total=sum(trials.values()),
+               seconds_per_trial=wall / max(1, sum(trials.values())) * max(1, procs or workers),
+               per_path={s: out[s]['sba'][key] for s in out}, liab0=out[paths[0]]['liab0'],
+               v0=out[paths[0]]['v0'], peak_rss_mb=peak_rss_mb(), workers_info=workers_info,
+               gil=getattr(sys, '_is_gil_enabled', lambda: True)())
+    print(json.dumps(res, default=float))
+
+
+if __name__ == '__main__':
+    main()

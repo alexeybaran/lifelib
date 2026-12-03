@@ -1,0 +1,160 @@
+"""Compile the FW-1 framework model with modelx-cython: the core's recipe (``model.compile``:
+its trace runs, declared ranges, designed sample, coverage and declared-range checks) plus the
+framework's Space and Cells.
+
+* ranges declared for the framework: ``Path.Trial`` as ``Path.Run`` (the same Cells), the Path
+  Cells' ``b`` (a real, any value) and ``k`` (the configuration index);
+* the trace sample: the core's sample (``model.compile.SAMPLE``: every core Cell on its trace
+  runs; ``check_coverage`` fails on a core Cell not visited), then for each inner strategy a
+  **trace configuration** (37 months) of the trial on two SBA paths -- a feasible trial, an
+  infeasible one that sells the book out (decisions on an empty book), a solve through
+  ``Path.collect`` (the private item releases its trials) -- and every Cell of ``Trial`` the
+  core sample visits on ``Run``.  Trial Cells left unvisited are listed (``trial_unvisited``).
+
+usage: python -m frameworks.bermuda.compile DIR  (the W1 framework model; see bench/w1_fw1.py)
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from model import build as core_build, compile as cc, export as core_export
+
+from . import model as FM
+from .assumptions import TrialConfig
+
+PKG = core_export.PKG            # the core's sample imports ``core_model``
+
+FW_SAMPLE = """
+# ---------------------------------------------------------------- FW-1 framework part
+from frameworks.bermuda.solve import TrialSummary
+NK = {n_keys}                      # production configurations 0..NK-1; trace ones after
+TK = tuple(range(NK, 2 * NK))
+for s in ({first}, {first} + 2):
+    P = m.Path[s]
+    P.sba_v0(); L0 = P.sba_b0()
+    for k in TK:
+        P.sba_liab_end(k)
+        for f in (1.25, 0.3):          # feasible; sells out (decisions on an empty book)
+            TrialSummary.from_tuple(P.sba_trial(L0 * f, k))
+        R = P.Trial[L0 * 1.1, k]       # every Cell the core sample visits on Run
+        for t in range(R.v0() - 1, R.last() + 1):
+            R.cash(t); R.coll(t); R.qty(t); R.value(t); R.enc(t)
+        for t in range(R.v0(), R.last() + 1):
+            R.month_row(t); R.call_pre(t)
+            if R.is_decision(t):
+                R.buffer(t); R.buffer_after(t); R.reinvest_sold(t)
+                D = R.Decision[t]
+                D.plan(); D.gap_pre(); D.gap_post(); D.n_offered(); D.new_flow_cohort()
+                D.new_cohort(); D.new_units(); D.new_flow_units(); D.pool_values()
+        R.position(R.last()); R.id_opening(); R.live_flows(R.last()); R.saa_drift(R.last())
+m.Path.path_ids = ({first},)
+m.Path.sba_keys = TK
+res = m.Path.collect()
+assert all(r['status'] == 'converged' for r in res.individual[{first}].sba.values()), \\
+    res.individual[{first}].sba
+m.Path.sba_keys = tuple(range(NK))
+cov2 = cmp.check_coverage(m, calibrate=CAL)
+json.dump({{'trial_unvisited': cov2['product_unvisited'].get('Trial', []),
+           'trial_decision_unvisited': cov2['product_unvisited'].get('Decision', [])}},
+          open('fw_trace_coverage.json', 'w'), indent=1)
+"""
+
+
+def trace_configs(configs, H=cc.TRACE_H):
+    """The trace twin of each configuration: the same over ``H`` months, cohorts merged above
+    2 (production runs merge above 12 over 600 months; the trace must reach ``merged``)."""
+    return tuple(c.with_(name=c.name + '/trace', horizon=H, merge_threshold=2) for c in configs)
+
+
+def spec(T, n_shocks, n_configs, calibrate=False):
+    s = cc.spec(T, n_shocks, calibrate)
+    path = s['spaces']['Path']
+    run = path['spaces']['Run']
+    path['spaces']['Trial'] = {'cells_param_size': dict(run['cells_param_size']),
+                               'spaces': {'Decision': dict(run['spaces']['Decision'])}}
+    path['cells_param_size'].update({'b': 2147483647, 'k': (0, 2 * n_configs)})
+    return s
+
+
+def sample(n_keys, first=FM.FIRST_ID):
+    core = cc.SAMPLE.format(root=str(Path(cc.__file__).resolve().parents[1]),
+                            stress_id=core_build.STRESS_ID)
+    head, tail = core.split('cov = cmp.check_coverage(m, calibrate=CAL)')
+    # the core's collect runs our outputs: no solve on its path (0)
+    head = head.replace('m.Path.path_ids = (0,)\nm.Path.collect()',
+                        'm.Path.path_ids = (0,)\nm.Path.sba_keys = ()\nm.Path.collect()')
+    assert 'm.Path.sba_keys = ()' in head, 'the core sample changed: update FW_SAMPLE'
+    return head + FW_SAMPLE.format(n_keys=n_keys, first=first) + \
+        'cov = cmp.check_coverage(m, calibrate=CAL)' + tail
+
+
+def compile_model(folder, T, python=None, **kw):
+    """Export (with the core's trace runs and the trace configurations), trace, compile,
+    check declared ranges.  ``kw``: ``frameworks.bermuda.model.build_model`` inputs."""
+    import resource
+    folder = Path(folder).resolve()
+    t0 = time.perf_counter()
+    from model import universe as U
+    ob = kw.get('opening_book') or U.opening_book()
+    ow = kw.get('opening_weights')
+    ow = U.opening_weights() if ow is None else ow
+    specs = dict(kw.pop('specs', None) or {0: core_build.default_specs(T)[0]})
+    specs.update(cc.trace_specs(T, ob, ow))
+    configs = tuple(kw.pop('configs'))
+    for c in configs:
+        if not isinstance(c, TrialConfig):
+            raise TypeError('configs are TrialConfig')
+    cl = set(kw.pop('closes', None) or {12 * d - 1 for d in range(0, (T - 1) // 12 + 1)})
+    cl |= {min(cc.TRACE_H, T) - 1}
+    ex = FM.export(folder, T, package=PKG, specs=specs,
+                   configs=configs + trace_configs(configs, min(cc.TRACE_H, T)),
+                   closes=tuple(sorted(cl)), **kw)
+    n_shocks = core_build.N_RISK + 2
+    (folder / 'spec.py').write_text(repr(spec(T, n_shocks, len(configs),
+                                              float(kw.get('compression', 0)) > 1)) + '\n')
+    (folder / 'sample.py').write_text(sample(len(configs)))
+    root = str(Path(cc.__file__).resolve().parents[1])
+    t1 = time.perf_counter()
+    start = time.time()
+    (folder / 'trace_done.txt').unlink(missing_ok=True)
+    with open(folder / 'compile.log', 'w') as stream:
+        done = subprocess.run([python or sys.executable, '-c', cc._ENTRY.format(root=root), PKG,
+                               '--sample', 'sample.py', '--spec', 'spec.py',
+                               '--log-level', 'INFO'],
+                              cwd=folder, stdout=stream, stderr=subprocess.STDOUT)
+    t2 = time.perf_counter()
+    rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024.0
+    trace_s = cc._trace_seconds(folder, start)
+    bad = cc.check_declared(folder / (PKG + '_cy')) if done.returncode == 0 else None
+    cov = folder / 'fw_trace_coverage.json'
+    out = dict(export_s=ex, trace_compile_s=t2 - t1, trace_s=trace_s, total_s=t2 - t0,
+               peak_rss_mb=rss, exit=done.returncode, undeclared=bad,
+               fw_coverage=json.loads(cov.read_text()) if cov.exists() else None)
+    (folder / 'compile_stats.json').write_text(json.dumps(out, indent=1))
+    print(json.dumps(out))
+    return done.returncode if not bad else 3
+
+
+def dry_run(folder, T, **kw):
+    """Export as ``compile_model`` does and run the sample without the tracer."""
+    folder = Path(folder).resolve()
+    from model import universe as U
+    ob = kw.get('opening_book') or U.opening_book()
+    ow = kw.get('opening_weights')
+    ow = U.opening_weights() if ow is None else ow
+    specs = dict(kw.pop('specs', None) or {0: core_build.default_specs(T)[0]})
+    specs.update(cc.trace_specs(T, ob, ow))
+    configs = tuple(kw.pop('configs'))
+    cl = set(kw.pop('closes', None) or {12 * d - 1 for d in range(0, (T - 1) // 12 + 1)})
+    cl |= {min(cc.TRACE_H, T) - 1}
+    FM.export(folder, T, package=PKG, specs=specs,
+              configs=configs + trace_configs(configs, min(cc.TRACE_H, T)),
+              closes=tuple(sorted(cl)), **kw)
+    (folder / 'sample.py').write_text(sample(len(configs)))
+    t = time.perf_counter()
+    done = subprocess.run([sys.executable, 'sample.py'], cwd=folder)
+    return done.returncode, time.perf_counter() - t
