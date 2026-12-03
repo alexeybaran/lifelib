@@ -39,7 +39,8 @@ MANDATE_KEYS = ('kr_match', 'kr_tol_rel', 'kr_tol_abs', 'kr_penalty', 'ladder_bu
                 'deriv_notional_max', 'turnover_max', 'allow_sales', 'sell_granularity',
                 'allow_derivatives', 'fx_conversion', 'fx_cost', 'cost_weight', 'carry_weight',
                 'tiebreak', 'tiebreak_eps', 'buy_names', 'rest_tenor', 'cash_drag',
-                'sell_pro_rata', 'tenor_max_share', 'tenor_bands', 'bidoffer_mult')
+                'sell_pro_rata', 'tenor_max_share', 'tenor_bands', 'bidoffer_mult',
+                'kr_rebalance')
 
 REPRODUCIBILITY = ('exact', 'fast')     # passed to the optimiser (xmandate.Decider)
 
@@ -69,7 +70,7 @@ class Strategy:
 
     def reinvest(self, as_of, amount, saa, keys, price, cash_price, ccy, eligible, C, rep,
                  last_pay=None, *, labels=None, held_inv=None, base=None, fx=None, cash=None,
-                 costs=None):
+                 costs=None, posting=None):
         """Monthly reinvestment (owner, 2026-12-02): ``amount`` of liquidity above the cash
         target bought in the SAA proportions from the month's small pool (``portfoliolib.saa``),
         spread over the pool's issuers in each bucket and clipped by the mandate's maximum
@@ -88,7 +89,8 @@ class Strategy:
                              last_pay=last_pay, labels=labels,
                              limits=self.params.get('limits', ()), held_inv=held_inv, base=base,
                              turnover_cap=cap, fx=fx, fx_cost=self.params.get('fx_cost', 0.0),
-                             cash=cash, skipped=self.params.get('reinvest_skipped', 'renormalise'))
+                             cash=cash, skipped=self.params.get('reinvest_skipped', 'renormalise'),
+                             posting=posting)
 
     def half_spreads(self, books, q, vals=None, fx=None, as_of=None, on='pvc'):
         """{cohort: per-package half-spread on price}: each instrument's bid-offer (by rating;

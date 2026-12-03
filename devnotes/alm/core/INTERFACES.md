@@ -187,11 +187,20 @@ strategy parameters (the linear setting reaches the plan as the fixed buffer).
 **Implementations.** Kinds 'mandate' and 'rule' are one strategy over the mandate layer
 (`almcore.mandate.Decisions`, X-OPT4's `InnerLoop` on `DecisionInputs`); kind 'none' holds.
 
-* the **rule** (`rules.decide`): rebalancing sales to limits and key-rate bands; shortfall
+* the **rule** (`rules.decide`): rebalancing sales to group limits; **key rates by swaps**
+  (fourth round, owner: "key rates are cheap to match with rate swaps"; `kr_rebalance`
+  'swaps', default): where the assets' key-rate risk exceeds the liabilities' beyond the band,
+  par swaps at the key tenor close the gap before any purchase, within the derivative
+  notional limit and the margin room (cash instruments of the reporting currency sold for the
+  swaps' stressed margin where the room is short: `margin_sales`); bonds nearest the key are
+  sold only for what the swaps cannot close (`bond_sales`, by key); `'bonds'` is the earlier
+  rule (bonds sold first). Reported per decision in `plan.diagnostics['kr_rebalance']`
+  (swap notional and bid-offer, bond and margin sales and their bid-offer). Then shortfall
   sales by fixed priority or pro rata; purchases by key-rate ladder (spread over `buy_names`
   names; remainder window `rest_tenor`); FX hedge of each foreign currency with the forward
   selected by its legs (long / short that currency against the reporting currency); par-swap
-  overlay within the margin room;
+  overlay for the gaps left, within the margin room (a swap matched to the key within six
+  months -- it matched none before: candidates start at the node's spot date);
 * the **optimiser** (`xmandate.Decider`): LP on units of tradable units, grouped (pro rata
   within each group) sells by default, `sell_granularity='unit'` per unit; `cash_drag`
   (strategy parameter, model default 0.005) charges liquidity kept after the plan, so the LP
@@ -228,15 +237,20 @@ strategy parameters (the linear setting reaches the plan as the fixed buffer).
   cost_deriv·|traded|, k = `cost_weight` × `bidoffer_mult` (one multiplier, default 1.0;
   `fx_cost` of conversions is its own term). No charge on notional merely held. Counted
   once: a **bond's** bid-offer is real cash at the trade -- the plan's fee `cost[C]` is the
-  same Σ cost_cash·|units| the objective charges; a package with a cash part (asset swap,
-  hedged bond) pays its derivative part's bid-offer in that price too. A **derivative-only**
-  package (IRS, FX forward) pays no fee: it is **struck off-mid** (`helpers.struck_pool`:
-  the swap's fixed rate, the forward's rate shifted against us by the half-spread, so its
-  value at mid on the trade date is −cost); its day-one MTM is posted as variation margin in
+  same Σ cost_cash·|units| the objective charges. **Every derivative** -- standalone or a
+  package's part (fourth round: a package is two trades, the bond for cash at the dealer's
+  price, the derivative with its bid-offer in its terms) -- pays no fee: it is **struck
+  off-mid** (`helpers.struck_pool`: a swap's fixed rate, a forward's rate, and for a
+  package's derivative part its quoted floating spread -- an asset swap's spread, a
+  cross-currency swap's basis, `assetlib.shift_float_spread` -- set against us, so its value
+  at mid on the trade date is −cost); only the cash part's bid-offer is in a package's cash
+  price; its day-one MTM is posted as variation margin in
   its CSA currency in the decision month (`trade_cash(entry=True)` books no upfront cash;
   the month's VM posts −MTM; the optimiser's cash row carries the posting, `cost_deriv` of
-  the candidate = the strike's exact cost); `Run.trades(t)['entry_cost']` enters the value
-  identity. **Unwinds**: a held derivative sold terminates at MTM less its half-spread (the
+  the candidate = the strike's exact cost; the plan's fee holds `cost_cash` of purchases
+  only); `Run.trades(t)['entry_cost']` (−Σ units × the new derivative parts' value) enters
+  the value identity; the monthly reinvestment's pool is struck alike (its posting sized in
+  the amount, `reinvest_plan(posting=)`). **Unwinds**: a held derivative sold terminates at MTM less its half-spread (the
   fee); a funding sale of a package unwinds its derivative part at that cost
   (`Strategy.half_spreads` with values, a rate on the cash value; between decisions without
   risk columns a swap leg's DV01 is approximated by notional × remaining years). The rule
@@ -282,7 +296,11 @@ nothing a framework does leaks into the core or into another model. Example:
   hashes names. A plan therefore does not depend on how cohorts are blocked (merging) or on
   the order books were met. The LP retries with presolve when HiGHS leaves the status
   undecided and explains an infeasible mandate by elastic relaxation, naming the rows
-  (`plan.diagnostics['relaxation']`).
+  (`plan.diagnostics['relaxation']`). The relaxation is **lexicographic** (fourth round):
+  the least weighted relaxation (`relax` weights by group), then -- with it held at its
+  optimum and the rows it left unrelaxed hard -- the ordinary objective, so the bid-offer
+  still orders equally relaxed plans (one LP with the slacks at 1e3 × the largest cost
+  before).
 * Hedges: asset-level hedges are packages (bond + asset swap; EUR bond + cross-currency swap);
   portfolio-level hedges are candidate par swaps (payer and receiver, key tenors, each
   currency); FX hedging with one-year forwards (buy and sell).
@@ -399,7 +417,10 @@ each of the `reinvest_issuers` (4) issuers with most room under the issuer limit
 current holdings, exempt issuers first, from the latest decision's template, repriced to par
 on the month's market -- not the decision's full pool); a bucket's amount is spread equally
 over its rows (`reinvest_issuers`; the earlier `reinvest_mode` / `reinvest_pool_per_bucket`
-are removed); proportional cost `bond_cost`; derivatives are not bought
+are removed). `reinvest_source='decision'` (fourth round, a setting; default 'saa'): the
+latest decision's own purchases (its pool rows, repriced and struck) instead of the
+representatives, spread and clipped alike (the SAA pool when it bought none). Proportional
+cost: each row's half-spread (`bond_half_spread`); derivatives are not bought
 (`reinvest_derivatives`). **Limits** (second review N2): every purchase is clipped by the
 mandate's maximum shares (`limits`: issuer, rating, sector by name; `Run.holdings_by_label`
 the current holdings, the base their value plus liquidity); what a clip leaves is spread again

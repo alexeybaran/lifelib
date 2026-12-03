@@ -76,6 +76,11 @@ class Params:
     sell_granularity: str = 'group'    # 'group' (pro rata by ccy x rating x 2y band; default)
                                        # | 'unit' (per held unit)
     allow_derivatives: bool = True
+    # the rule's key-rate rebalancing (fourth round, owner: "key rates are cheap to match with
+    # rate swaps"): 'swaps' -- no bond sold for key rates; the swap overlay closes a gap beyond
+    # the band within the notional limit and the margin room, bonds sold (reported) only for
+    # what it cannot close; 'bonds' -- the earlier rule (bonds nearest the key sold first)
+    kr_rebalance: str = 'swaps'
     fx_conversion: bool = True
     fx_cost: float = 0.0003
     cost_weight: float = 1.0
@@ -729,12 +734,12 @@ def to_tradeplan(sol, m, V, D, p, tol=1e-9):
     C = D.C
     cost = np.zeros(C)
     cash = np.zeros(C)
-    # a derivative-only purchase pays no fee: it is struck off-mid and its bid-offer is
-    # posted as margin (the model's variation margin on its day-one value); the cash row
-    # carries the posting, the fee vector does not (third review)
-    post = cand['deriv_only'][nzb]
-    np.add.at(cost, bc[~post], bu[~post] * cand['cost'][nzb][~post] / fx[bc[~post]])
-    np.add.at(cash, bc[post], -bu[post] * cand['cost'][nzb][post] / fx[bc[post]])
+    # a purchase pays its cash part's bid-offer as a fee (in the price); its derivative
+    # part -- standalone or in a package -- is struck off-mid and its bid-offer is posted as
+    # margin (the model's variation margin on its day-one value): the cash row carries the
+    # posting, the fee vector does not (third review; fourth round)
+    np.add.at(cost, bc, bu * cand['cost_cash'][nzb] / fx[bc])
+    np.add.at(cash, bc, -bu * cand['cost_deriv'][nzb] / fx[bc])
     np.add.at(cost, sc, su * held['cost'][nzs] / fx[sc])
     np.add.at(cash, bc, -bu * cand['vcash'][nzb])
     np.add.at(cash, sc, -sdq * held['vcash'][nzs] * (1.0 - held['hc'][nzs]))   # CORE-1

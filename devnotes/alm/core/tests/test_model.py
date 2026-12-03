@@ -365,12 +365,14 @@ def test_monthly_reinvestment_in_the_saa(m, r):
             px = pl.buy_price
             got = {}
             fc = R.param('fx_cost')
-            hs = R.strategy().half_spreads({0: pool}, (0,), {0: assetlib.values(pool, R.ctx(t))},
-                                           f(t), t, on='pv')[0]      # each row's bid-offer
+            hs = R.strategy().half_spreads({0: pool}, (0,))[0]       # each row's bid-offer
+            # a package's derivative part (struck off-mid) posts its bid-offer as margin
+            pvd = assetlib.values(pool, R.ctx(t)).pvd
             for p_, u_, x_ in zip(pl.buy_rows, pl.buy_units, px):
                 k_ = '|'.join(map(str, kp[p_]))
                 per = (1.0 / (1.0 - fc) if int(pool.pk_ccy[p_]) != R.REP else 1.0) + hs[p_]
-                got[k_] = got.get(k_, 0.0) + u_ * x_ * per       # reporting cash spent
+                post = max(-pvd[p_], 0.0) if pool.book.pk_has_deriv[p_] else 0.0
+                got[k_] = got.get(k_, 0.0) + u_ * (x_ * per + post)   # reporting cash spent
             assert set(got) <= set(want)
             if pl.diagnostics['unplaced'] <= 1e-9 * pl.diagnostics['budget']:
                 tot = sum(got.values())
@@ -521,7 +523,9 @@ def test_reinvestment_within_limits(m, r):
                 assert sh['rating'][rt] <= cap[('rating', rt)] * (1 + 2e-3), (t, rt)
         # the pool offers several issuers per bucket (the most room first)
         assert len({c.get('issuer') for c in pool.contracts}) >= 3
-    assert n >= {29: 4, 30: 1}[r]
+    # (fourth round: the rule closes key-rate gaps with swaps instead of selling bonds, so it
+    # holds less cash above the target -- three reinvestment months in run 29, four before)
+    assert n >= {29: 3, 30: 1}[r]
 
 
 def test_reinvestment_merged_equals_unmerged(m):
@@ -888,6 +892,100 @@ def test_every_family_pays_a_bid_offer(m):
     pkg = (fam == 'HEDGED_FX_BOND') | (fam == 'ASSET_SWAP')
     assert pkg.any() and np.all(hsd[pkg] > hsb[pkg])
     assert np.allclose(hsd[fam == 'BOND'], hsb[fam == 'BOND'])
+
+
+def test_package_derivative_struck_off_mid(m):
+    """Fourth round (a): a package's derivative part is treated as a standalone derivative --
+    struck off-mid on its quoted spread (an asset swap's received spread, a cross-currency
+    swap's basis), worth -its bid-offer at mid on the trade date, no fee in cash, the cost
+    posted as variation margin; only the cash part's bid-offer is in the package's cash
+    price.  (1) On one asset swap and one hedged EUR bond struck on the fixture's market:
+    cash at trade = the bond's value only, the derivative part's value = -cost.  (2) In the
+    model (run 37 buys a hedged EUR bond at month 11): its day-one derivative value is -its
+    cost, the plan's fee holds the cash part's bid-offer only, the margin posts the cost
+    (``entry_cost``), and identities and the monthly replay close."""
+    from model import helpers as mh, universe as U, replay
+    from almcore import portfoliolib as pf
+    from almcore.assetlib import books as BK
+    P = m.Path[0]
+    t = 11
+    ctx = P.Run[1].ctx(t)
+    eff = U.spot_date(U.node_date(t + 1))
+    asw = dict(U.asset_swap(eff, 10, 0.0, 0.0), par=('leg0', 1.0))
+    tpl = BK.prepare([asw, U.hedged_eur_bond(eff, 10, 0.0, 0.0, 1.08)], U.conventions())
+    info, csas = m.Scenarios.set_info(), m.Universe.csas
+    pool, cost = mh.struck_pool(tpl, ctx, info, csas, U.par_rates, 0.2, 0.0003, 0.5)
+    u = assetlib.values(pool, ctx)
+    C = len(info.currencies)
+    assert np.all(cost > 0)
+    assert u.pvd == pytest.approx(-cost, rel=1e-9, abs=1e-15)      # struck: -cost at mid
+    assert [c.get('struck_spread_shift', 0.0) != 0.0 for c in pool.contracts] == [True, True]
+    q = np.ones(2)
+    fxv = P.fxv(t)
+    cash, _ = pf.trade_cash(pool, q, u, C, entry=True)
+    assert float(cash @ fxv) == pytest.approx(-float(u.pvc.sum()), rel=1e-12)   # bond only
+    # (2) in the model
+    R = P.Run[37]
+    pl = R.decision(t)['plan']
+    D = R.Decision[t]
+    dpool, dcost = D.pool(), D.pool_dcost()
+    fam = np.array([str(x) for x in dpool.pk_family])
+    sel = pl.buy_rows < dpool.npkg
+    rows, units = pl.buy_rows[sel], pl.buy_units[sel]
+    hk = np.nonzero(fam[rows] == 'HEDGED_FX_BOND')[0]
+    assert len(hk) == 1
+    k = int(hk[0])
+    new = R.new_cohorts(t)[t + 1]
+    vnew = R.val(t + 1, t)
+    assert vnew.pvd[k] == pytest.approx(-dcost[rows[k]], rel=1e-9)
+    hd = np.asarray(R.cohort(t + 1).book.pk_has_deriv, bool)
+    assert R.trades(t)['entry_cost'] == pytest.approx(-float(new[hd] @ vnew.pvd[hd]), rel=1e-12)
+    assert units[k] * dcost[rows[k]] > 0
+    inp = D.inputs()
+    ci = int(np.searchsorted(inp.cand.row, rows[k]))
+    assert inp.cand.cost_deriv[ci] == pytest.approx(dcost[rows[k]])
+    fee = np.zeros(C)
+    for p_, u_ in zip(np.searchsorted(inp.cand.row, pl.buy_rows), pl.buy_units):
+        fee[inp.cand.ccy[p_]] += u_ * inp.cand.cost_cash[p_] / inp.fx[inp.cand.ccy[p_]]
+    hk_ = {(int(c), int(w)): i for i, (c, w) in enumerate(zip(inp.held.cohort, inp.held.row))}
+    for c_, w_, u_ in zip(pl.sell_cohort, pl.sell_row, pl.sell_units):
+        i = hk_[(int(c_), int(w_))]
+        fee[inp.held.ccy[i]] += u_ * inp.held.cost[i] / inp.fx[inp.held.ccy[i]]
+    assert np.allclose(np.asarray(pl.cost, float), fee, rtol=1e-9, atol=1e-9)
+    assert abs(R.id_value(t)) < 1e-6 * abs(R.value(t))
+    assert np.max(np.abs(R.id_cash(t))) < 1e-6 * abs(R.value(t))
+    out = replay.replay(replay.trade_log(R))
+    assert out['monthly_cash_rel'] < 1e-12 and out['monthly_units_abs'] < 1e-9
+    assert out['monthly_coll_rel'] < 1e-12
+
+
+@pytest.mark.parametrize('t', [11, 23])
+def test_rule_key_rates_by_swaps(m, t):
+    """Fourth round (b), owner: "key rates are cheap to match with rate swaps".  By default
+    (``kr_rebalance='swaps'``) the rule does not sell bonds to bring key-rate risk back
+    inside its band: payer / receiver swaps close the gap before any purchase, within the
+    notional limit and the margin room (selling only what the swaps' margin needs); bonds
+    are sold for key rates only for what the swaps cannot close, reported.  Against the
+    earlier rule (``'bonds'``, a setting) on path 0 run 0: far less sold for key rates, and
+    less bid-offer paid by the whole decision, the floor + buffer held in both."""
+    from almcore.portfoliolib import StrategySpec, strategy as pfs
+    R = m.Path[0].Run[0]
+    inp = R.Decision[t].inputs()
+    keep = tuple((k, v) for k, v in R.strategy().params.items()
+                 if k in pfs.MANDATE_KEYS or k in ('sale_mode', 'rebalance'))
+    res = {}
+    for mode in ('swaps', 'bonds'):
+        pl = pfs.make(StrategySpec('rule', keep + (('kr_rebalance', mode),)),
+                      m.Strategy.defaults).decide(inp)
+        res[mode] = pl.diagnostics
+        assert pl.diagnostics.get('floor_gap', 0.0) <= 1e-6
+    d = R.decision(t)['plan'].diagnostics['kr_rebalance']       # the model's default
+    assert d['mode'] == 'swaps' and d['swap_notional'] > 0
+    sw, bd = res['swaps']['kr_rebalance'], res['bonds']['kr_rebalance']
+    assert sw['bond_sales'] <= 0.01 * bd['bond_sales'] and bd['bond_sales'] > 0
+    bo = {k: v['turnover']['bidoffer_bonds'] + v['turnover']['bidoffer_derivs']
+          for k, v in res.items()}
+    assert bo['swaps'] < 0.8 * bo['bonds']
 
 
 def test_buffer_no_lookahead(m):

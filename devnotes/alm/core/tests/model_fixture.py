@@ -77,7 +77,10 @@ SPECS = {
     11: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('sell_granularity', 'unit'),)),
                 label='mandate, per-unit sells'),
     12: RunSpec(horizon=T, strategy=StrategySpec('rule', (('sale_mode', 'pro_rata'),)), label='pro rata'),
-    13: RunSpec(horizon=T, haircuts=HC, label='haircuts'),
+    # sale haircuts need sales: the rule's earlier key-rate rebalancing by bond sales
+    # (fourth round: the default closes key-rate gaps with swaps)
+    13: RunSpec(horizon=T, haircuts=HC, strategy=StrategySpec('rule', (('kr_rebalance', 'bonds'),)),
+                label='haircuts'),
     14: RunSpec(horizon=T, v0=12, opening=FromRun(0, 0, 11), label='forward view from node 12'),
     17: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('use_optimiser', 'first_of_trial'),)),
                 label='optimiser at the first decision, rule after'),
@@ -115,6 +118,13 @@ SPECS = {
                 label='rule, turnover cap 25% (setting)'),
     40: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('turnover_max', 0.25),)),
                 label='LP, turnover cap 25% (setting)'),
+    # fourth round (d): monthly reinvestment in the latest decision's own purchases
+    41: RunSpec(horizon=T, strategy=StrategySpec('rule', (('between', 'reinvest'),
+                                                          ('reinvest_source', 'decision'))),
+                label="rule annually, reinvestment in the decision's purchases"),
+    42: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('between', 'reinvest'),
+                                                             ('reinvest_source', 'decision'))),
+                label="LP annually, reinvestment in the decision's purchases"),
     22: RunSpec(horizon=T, opening=Scaled(amount=2.0e6, cash=1.0e5), label='funding trial b = 2e6'),
     23: RunSpec(horizon=T, strategy=StrategySpec('none', (('operating_cash', 1.00),
                                                           ('buffer_method', 'none'))),

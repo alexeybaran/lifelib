@@ -163,11 +163,10 @@ def _trade_cash(b, dq, lv, h, C, fxv=None, csa_ccy=None, entry=False):
     for p in range(len(b['pk_lo']) - 1):
         if dq[p] == 0.0:
             continue
-        legs = [b['pk_leg'][e] for e in range(b['pk_lo'][p], b['pk_lo'][p + 1])]
-        if entry and legs and all(b['lg_deriv'][l] for l in legs):
-            continue      # bought at off-mid terms: no upfront exchange (its margin posts it)
         for e in range(b['pk_lo'][p], b['pk_lo'][p + 1]):
             l = b['pk_leg'][e]
+            if entry and b['lg_deriv'][l]:
+                continue  # struck at off-mid terms: no upfront exchange (its margin posts it)
             u = dq[p] * b['pk_ratio'][e]
             x = -u * lv[l]
             if h is not None and not b['lg_deriv'][l] and dq[p] < 0:

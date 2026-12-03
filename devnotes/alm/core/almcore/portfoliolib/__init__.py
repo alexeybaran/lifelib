@@ -69,16 +69,14 @@ def trade_cash(book, dq, uv, C, haircut=None, fx=None, deriv_ccy=None, entry=Fal
     ``deriv_ccy[p]`` (its CSA's; -1: the legs' own currencies) at ``fx`` -- where the month's
     variation margin returns it -- not leg by leg (an FX forward at par exchanges no cash: its
     two legs' values would otherwise open a spurious FX position the sweep pays for).
-    ``entry`` (a new cohort, third review): a derivative-only package bought is struck at
-    off-mid terms with no upfront exchange -- its legs book no cash; its day-one value (-its
-    bid-offer) is posted through the month's variation margin."""
-    if entry and getattr(book, 'kind', 'legs') == 'legs':
-        from .decision import deriv_only
-        do = deriv_only(book)
-        if do.any():
-            dq = np.where(do, 0.0, np.asarray(dq, float))
+    ``entry`` (a new cohort; third review, fourth round): every derivative bought -- a
+    derivative-only package or a package's derivative part -- is struck at off-mid terms with
+    no upfront exchange: its legs book no cash; its day-one value (-its bid-offer) is posted
+    through the month's variation margin.  A package's cash legs are paid at value."""
     lu = book.leg_units(dq)
-    if deriv_ccy is None or fx is None or getattr(book, 'kind', 'legs') != 'legs' \
+    if entry and getattr(book, 'kind', 'legs') == 'legs' and np.any(book.lg_deriv):
+        cash = -by_ccy(book, np.where(np.asarray(book.lg_deriv, bool), 0.0, lu * uv.lv), C)
+    elif deriv_ccy is None or fx is None or getattr(book, 'kind', 'legs') != 'legs' \
             or not np.any(book.lg_deriv):
         cash = -by_ccy(book, lu * uv.lv, C)
     else:

@@ -405,6 +405,27 @@ def test_presolve_retry_then_relaxation():
             assert res.x @ np.array([1.0, 2.0]) == pytest.approx(1.0)
 
 
+def test_relaxation_is_lexicographic():
+    """Fourth round (c): an infeasible model is relaxed lexicographically -- the least weighted
+    relaxation first, then, with it held at its optimum, the ordinary objective -- so among
+    equally relaxed plans the objective (bid-offer) still decides, at any scale of the
+    relaxation weights (it was one LP with the slacks at 1e3 x the largest cost)."""
+    from almcore.mandate import Model, Index, A, solve as S
+    ix = Index('x', 3, attrs=dict(c=np.array([3e-6, 1e-6, 2e-6])))
+    m = Model('t')
+    x = m.var('x', ix)
+    z = m.var('z', Index('z', 1))
+    m.subject_to('need', x.sum() >= 1.0)
+    m.subject_to('bad.lo', z.sum() >= 1.0, relax=1e6)        # infeasible together: slack 1
+    m.subject_to('bad.hi', z.sum() <= 0.0, relax=1e6)
+    m.minimize(cost=(A.c * x).sum())
+    lp = m.compile()
+    r, viol = S.relax(m, lp)
+    assert len(viol) == 1 and viol[0][0].startswith('bad.')      # the least relaxation only
+    assert viol[0][2] == pytest.approx(1.0)
+    assert r.x[:3] == pytest.approx([0.0, 1.0, 0.0], abs=1e-9)      # then the cheapest x
+
+
 @pytest.mark.parametrize('gran', ['unit', 'group'])
 def test_plan_independent_of_cohort_blocking(gran):
     """Addition: held units are identified by their stable origin ids and candidates are

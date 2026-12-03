@@ -49,7 +49,22 @@ def specs():
                        merge=MergePolicy(threshold=12), label='W1 LP + reinvestment, bid-offer x0'),
             8: RunSpec(horizon=T, strategy=StrategySpec('mandate', W1 + (('between', 'reinvest'),
                                                                          ('bidoffer_mult', 5.0))),
-                       merge=MergePolicy(threshold=12), label='W1 LP + reinvestment, bid-offer x5')}
+                       merge=MergePolicy(threshold=12), label='W1 LP + reinvestment, bid-offer x5'),
+            # fourth round (b): the rule with key-rate rebalancing on (band 5%): by swaps
+            # (default) and by bond sales (the earlier rule)
+            9: RunSpec(horizon=T, strategy=StrategySpec('rule', W1 + (('rebalance', True),
+                                                                      ('kr_tol_rel', 0.05))),
+                       merge=off, label='W1 rule, key rates by swaps'),
+            10: RunSpec(horizon=T, strategy=StrategySpec('rule', W1 + (('rebalance', True),
+                                                                       ('kr_tol_rel', 0.05),
+                                                                       ('kr_rebalance', 'bonds'))),
+                        merge=off, label='W1 rule, key rates by bond sales'),
+            # fourth round (d): LP + monthly reinvestment in the decision's own purchases
+            11: RunSpec(horizon=T, strategy=StrategySpec('mandate', W1 + (('between', 'reinvest'),
+                                                                          ('reinvest_source',
+                                                                           'decision'))),
+                        merge=MergePolicy(threshold=12),
+                        label="W1 LP + reinvestment in the decision's purchases")}
 
 
 def kw():

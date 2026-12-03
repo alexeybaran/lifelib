@@ -511,6 +511,51 @@ def concat(books):
     return c
 
 
+def shift_float_spread(book, shift):
+    """A copy of ``book`` whose derivative legs' quoted floating spread moves by ``shift[p]``
+    per package (0: unchanged): the paid floating flows (negative nominal; a basis swap's
+    quoted leg) where the package has any, else the received ones (an asset swap's spread)
+    -- the dealer's side of a package's derivative part (CORE-1, fourth round: struck
+    off-mid).  The contracts' leg spreads follow (``struck_spread_shift`` records it)."""
+    shift = np.asarray(shift, float)
+    if not np.any(shift):
+        return book
+    a = dict(book.a)
+    a["cf_spread"] = book.a["cf_spread"].copy()
+    con = [dict(c) for c in book.contracts]
+    nf = np.diff(a["cf_lo"])
+    leg_of_f = np.repeat(np.arange(book.nleg), nf)
+    pkg_of_e = np.repeat(np.arange(book.npkg), np.diff(book.pk_lo))
+    leg_pkg = np.full(book.nleg, -1)
+    leg_pkg[np.asarray(book.pk_leg)] = pkg_of_e
+    der = np.asarray(book.lg_deriv, bool)[leg_of_f]
+    fl = (a["cf_kind"] == FLOAT) & der
+    pk_f = leg_pkg[leg_of_f]
+    paid = fl & (a["cf_nominal"] < 0.0)
+    has_paid = np.zeros(book.npkg, bool)
+    has_paid[np.unique(pk_f[paid])] = True
+    side = np.where(has_paid[pk_f], paid, fl & (a["cf_nominal"] > 0.0))
+    sel = side & (shift[pk_f] != 0.0)
+    a["cf_spread"][sel] += shift[pk_f[sel]]
+
+    def _shifted(c, d, paid_side):
+        if c.get("type") == "XCCY":
+            k = "pay" if paid_side else "rec"
+            c = dict(c, **{k: dict(c[k], spread=c[k].get("spread", 0.0) + d)})
+        elif c.get("type") == "IRS" and not paid_side:
+            c = dict(c, spread=c.get("spread", 0.0) + d)
+        if "parts" in c:
+            c = dict(c, parts=[(_shifted(x, d, paid_side), r) for x, r in c["parts"]])
+        return c
+    for p in np.nonzero(shift)[0]:
+        con[p] = dict(_shifted(con[p], float(shift[p]), bool(has_paid[p])),
+                      struck_spread_shift=float(shift[p]))
+    b = LegBook.__new__(LegBook)
+    b._from_arrays(con, book.conv, book.names, a, book.lg_deriv, book.pk_lo, book.pk_leg,
+                   book.pk_ratio, origin=book.pk_origin, cost=book.pk_cost)
+    return b
+
+
 def reprice(book, rates, spreads=None):
     """A copy of ``book`` whose fixed coupons pay ``rates[p]`` (None: unchanged) per package:
     amount = rate x accrual x signed nominal; ``spreads[p]`` (optional) replaces the cash

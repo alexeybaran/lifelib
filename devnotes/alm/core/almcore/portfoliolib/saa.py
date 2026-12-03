@@ -121,7 +121,7 @@ def limit_caps(limits, attr, name, base):
 def reinvest_plan(as_of, amount, saa, keys, price, cash_price, ccy, eligible, cost, C, rep,
                   last_pay=None, *, labels=None, limits=None,
                   held_inv=None, base=None, turnover_cap=None, fx=None, fx_cost=0.0,
-                  cash=None, skipped='renormalise'):
+                  cash=None, skipped='renormalise', posting=None):
     """Invest ``amount`` (reporting, gross of costs) in the SAA proportions over the pool rows
     (``keys`` per row, ``price`` reporting value per unit, ``cash_price`` per unit in the row's
     currency ``ccy``).  A TradePlan (method 'reinvest') buying pool rows.
@@ -139,7 +139,9 @@ def reinvest_plan(as_of, amount, saa, keys, price, cash_price, ccy, eligible, co
     * ``turnover_cap``: at most this much bought (None: investing cash is not turnover);
     * foreign rows are paid from foreign cash, the rest converted from the reporting currency
       in the plan at ``fx_cost`` (``fx`` by currency, ``cash`` the cash held) -- the cost is in
-      the amount sized (N9)."""
+      the amount sized (N9);
+    * ``posting`` [row] (reporting per unit): a derivative part struck off-mid posts its
+      bid-offer as margin (fourth round) -- in the amount sized, not in the fee."""
     z = np.zeros(0)
     zi = np.zeros(0, np.int64)
     rows_by = {}
@@ -156,6 +158,7 @@ def reinvest_plan(as_of, amount, saa, keys, price, cash_price, ccy, eligible, co
     conv_f = np.where(ccy != rep, 1.0 / (1.0 - fx_cost), 1.0) if len(ccy) else z
     budget = float(amount) if turnover_cap is None else min(float(amount), float(turnover_cap))
     cost_a = np.broadcast_to(np.asarray(cost, float), (len(keys),))   # per row (bid-offer)
+    post_a = np.zeros(len(keys)) if posting is None else np.asarray(posting, float)
     inv = {a: dict(v) for a, v in (held_inv or {}).items()}
     buy = {}
     by_bucket = {}
@@ -171,7 +174,7 @@ def reinvest_plan(as_of, amount, saa, keys, price, cash_price, ccy, eligible, co
                     break
                 share, left, still = left / len(open_), 0.0, []
                 for p in open_:
-                    spend = price[p] * (conv_f[p] + cost_a[p])   # reporting cash per unit
+                    spend = price[p] * (conv_f[p] + cost_a[p]) + post_a[p]   # reporting per unit
                     want = share / spend                         # units
                     room = np.inf
                     if labels is not None and limits:
@@ -206,6 +209,8 @@ def reinvest_plan(as_of, amount, saa, keys, price, cash_price, ccy, eligible, co
     for u, x, k in zip(units, cp, cc):
         delta[int(k)] -= u * x
     delta[rep] -= c[rep]
+    if len(rows):
+        delta[rep] -= float(units @ post_a[rows]) / fx[rep]     # the margin posted
     # FX: convert from the reporting currency what the foreign cash held does not cover
     held_cash = np.zeros(C) if cash is None else np.asarray(cash, float)
     ff, ft, fa, fr = [], [], [], []

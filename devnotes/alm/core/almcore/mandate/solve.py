@@ -259,9 +259,16 @@ def solve_tiers(m, lp, tiers, options, time_limit, diag, rtol=1e-9):
 
 # ============================================================================ relaxation, checks
 
-def _elastic(m, lp, fix=None, weight_obj=0.0, options=None):
-    """Elastic LP: one non-negative slack per finite row bound, penalty = the group's
-    ``relax`` weight x a large factor (``relax=inf``: a hard group, no slack); ``fix`` = {Block: values} fixes those columns.
+def _elastic(m, lp, fix=None, weight_obj=0.0, options=None, rtol=1e-9):
+    """Elastic LP: one non-negative slack per finite row bound, weighted by its group's
+    ``relax`` (``relax=inf``: a hard group, no slack); ``fix`` = {Block: values} fixes those
+    columns.  **Lexicographic** (CORE-1, fourth round): phase 1 minimises the weighted
+    relaxation alone; with ``weight_obj`` > 0, phase 2 keeps it at its optimum (+ ``rtol``
+    relative) as a row, keeps the rows phase 1 did not relax hard, and minimises the ordinary
+    objective, so among equally relaxed plans
+    the objective (bid-offer, carry, ...) still orders the choice.  (It was one LP with the
+    slacks at 1e3 x the largest cost coefficient: the bid-offer terms were numerically
+    ignored -- a relaxed decision bought the same plan at every ``bidoffer_mult``.)
     Returns (result restricted to the model's columns, violations by named row)."""
     mrow, n = lp.nrow, lp.ncol
     pen = np.empty(mrow)
@@ -274,18 +281,40 @@ def _elastic(m, lp, fix=None, weight_obj=0.0, options=None):
     rl = np.nonzero(np.isfinite(lo) & soft)[0]
     rh = np.nonzero(np.isfinite(hi) & soft)[0]
     ns = len(rl) + len(rh)
-    # elastic columns appended to the CSC: one entry each
-    indptr = np.concatenate([lp.A_indptr, lp.A_indptr[-1] + np.arange(1, ns + 1)])
-    indices = np.concatenate([lp.A_indices, rl, rh]).astype(np.int32)
-    data = np.concatenate([lp.A_data, np.ones(len(rl)), -np.ones(len(rh))])
-    big = 1e3 * max(1.0, float(np.abs(lp.cost).max(initial=0.0)))
+    w = np.concatenate([pen[rl], pen[rh]])
     lb, ub = lp.col_lb.copy(), lp.col_ub.copy()
     for blk, v in (fix or {}).items():
         lb[blk.start:blk.start + blk.n] = v
         ub[blk.start:blk.start + blk.n] = v
-    c = np.concatenate([weight_obj * (lp.cost + lp.tb), big * pen[rl], big * pen[rh]])
-    r = highs_run(c, np.concatenate([lb, np.zeros(ns)]), np.concatenate([ub, np.full(ns, INF)]),
-                  lo, hi, (indptr, indices, data), options=options)
+    lbx, ubx = np.concatenate([lb, np.zeros(ns)]), np.concatenate([ub, np.full(ns, INF)])
+    # phase 1: elastic columns appended to the CSC, one entry each
+    indptr = np.concatenate([lp.A_indptr, lp.A_indptr[-1] + np.arange(1, ns + 1)])
+    indices = np.concatenate([lp.A_indices, rl, rh]).astype(np.int32)
+    data = np.concatenate([lp.A_data, np.ones(len(rl)), -np.ones(len(rh))])
+    r = highs_run(np.concatenate([np.zeros(n), w]), lbx, ubx, lo, hi, (indptr, indices, data),
+                  options=options)
+    if weight_obj and r.status == 'Optimal':
+        z1 = float(w @ r.x[n:])
+        # phase 2: one more row (index mrow), sum w * slack <= z1 (1 + rtol): two entries per
+        # elastic column
+        cnt = np.concatenate([np.diff(lp.A_indptr), np.full(ns, 2)])
+        ip2 = np.concatenate([[0], np.cumsum(cnt)])
+        sl_rows = np.stack([np.concatenate([rl, rh]), np.full(ns, mrow)], axis=1).ravel()
+        sl_data = np.stack([np.concatenate([np.ones(len(rl)), -np.ones(len(rh))]), w],
+                           axis=1).ravel()
+        ix2 = np.concatenate([lp.A_indices, sl_rows]).astype(np.int32)
+        da2 = np.concatenate([lp.A_data, sl_data])
+        cap = z1 * (1.0 + rtol) + 1e-9
+        # rows phase 1 left unrelaxed stay hard: the tolerance on a total dominated by heavy
+        # rows must not let a light row absorb slack
+        ub2 = ubx.copy()
+        ub2[n:] = np.where(r.x[n:] > 1e-9, INF, 0.0)
+        r2 = highs_run(np.concatenate([weight_obj * (lp.cost + lp.tb), np.zeros(ns)]), lbx, ub2,
+                       np.concatenate([lo, [-INF]]), np.concatenate([hi, [cap]]),
+                       (ip2, ix2, da2), options=options)
+        if r2.status == 'Optimal':
+            r2.row_act, r2.row_dual = r2.row_act[:mrow], r2.row_dual[:mrow]
+            r = r2
     sl, sh = r.x[n:n + len(rl)], r.x[n + len(rl):]
     viol = [(lp.row_name(int(i)), 'lower', float(v)) for i, v in zip(rl, sl) if v > 1e-9]
     viol += [(lp.row_name(int(i)), 'upper', float(v)) for i, v in zip(rh, sh) if v > 1e-9]

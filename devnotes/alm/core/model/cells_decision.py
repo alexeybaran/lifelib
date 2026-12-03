@@ -20,7 +20,8 @@ def pool_struck():
     forwards) struck at the dealer's side so that each is worth -its bid-offer at mid
     (``mh.struck_pool``; third review)."""
     return mh.struck_pool(Universe.template(dm), ctx(), Scenarios.set_info(), Universe.csas,
-                          Universe.par_rates, R.param('swap_cost_bp_yr'), R.param('fx_cost'))
+                          Universe.par_rates, R.param('swap_cost_bp_yr'), R.param('fx_cost'),
+                          R.param('xccy_cost_bp_yr'))
 
 
 def pool():

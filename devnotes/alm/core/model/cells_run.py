@@ -500,7 +500,9 @@ def reinvest_pool(t):
     ``reinvest_issuers`` issuers with the most room under the issuer limit on the current
     holdings (exempt issuers first; second review N2) of the latest decision's candidate
     template (derivative-only packages only with ``reinvest_derivatives``), repriced to par
-    on this month's market -- not the decision's full pool."""
+    on this month's market -- not the decision's full pool.  ``reinvest_source='decision'``
+    (fourth round): the rows the latest decision bought instead.  Struck like the decision's
+    pool."""
     tpl = Universe.template(last_decision(t))
     keys = pf.saa.bucket_keys(tpl, ctx(t).date, tuple(param('saa_edges')), tuple(param('saa_attrs')))
     ok = mh.eligible(tpl, param('eligible'))
@@ -511,12 +513,27 @@ def reinvest_pool(t):
     inv, base = holdings_by_label(t)
     room = {n: pf.saa.limit_caps(param('limits'), 'issuer', n, base) - inv['issuer'].get(n, 0.0)
             for n in set(map(str, iss))}
-    rows = pf.saa.representatives(keys, tpl.pk_last_pay, ok, 1,
-                                  issuer=iss, issuers=param('reinvest_issuers'), room=room)
+    rows = np.zeros(0, np.int64)
+    if param('reinvest_source') == 'decision':
+        # the latest decision's own purchases (the instruments it chose), repriced -- the
+        # pool rows it bought, eligible ones only (fourth round)
+        dp = decision(last_decision(t))['plan']
+        br = np.unique(np.asarray(dp.buy_rows, np.int64))
+        br = br[br < tpl.npkg]
+        rows = br[ok[br]]
+    elif param('reinvest_source') != 'saa':
+        raise ValueError(f"reinvest_source must be 'saa' or 'decision', not "
+                         f"{param('reinvest_source')!r}")
+    if not len(rows):
+        rows = pf.saa.representatives(keys, tpl.pk_last_pay, ok, 1,
+                                      issuer=iss, issuers=param('reinvest_issuers'), room=room)
     if not len(rows):
         return 0
-    return mh.par_pool(assetlib.take(tpl, rows), ctx(t), Scenarios.set_info(), Universe.csas,
-                       Universe.par_rates)
+    # struck like the decision's pool (fourth round): a package's derivative part worth
+    # -its bid-offer at mid, posted as margin
+    return mh.struck_pool(assetlib.take(tpl, rows), ctx(t), Scenarios.set_info(), Universe.csas,
+                          Universe.par_rates, param('swap_cost_bp_yr'), param('fx_cost'),
+                          param('xccy_cost_bp_yr'))[0]
 
 
 def reinvest(t):
@@ -541,12 +558,15 @@ def reinvest(t):
     keys = pf.saa.bucket_keys(pool, ctx(t).date, tuple(param('saa_edges')), tuple(param('saa_attrs')))
     inv, base = holdings_by_label(t)
     labels = {a: [c.get(a) for c in pool.contracts] for a in ('issuer', 'rating', 'sector')}
-    pl = strategy().reinvest(t, excess, saa(d), keys, v.pv, v.pv / f[pool.pk_ccy],
+    # priced at the cash part's value with its half-spread as the fee; a package's derivative
+    # part (struck: worth -its bid-offer) posts that bid-offer as margin (fourth round)
+    hd = np.asarray(pool.book.pk_has_deriv, bool)
+    posting = np.where(hd, np.maximum(-np.asarray(v.pvd, float), 0.0), 0.0)
+    pl = strategy().reinvest(t, excess, saa(d), keys, v.pvc, v.pvc / f[pool.pk_ccy],
                              pool.pk_ccy, np.ones(pool.npkg, dtype=bool), C, REP,
                              last_pay=pool.book.pk_last_pay, labels=labels, held_inv=inv,
                              base=base, fx=f, cash=cash_call(t),
-                             costs=strategy().half_spreads({0: pool}, (0,), {0: v}, f, t,
-                                                           on='pv')[0])
+                             costs=strategy().half_spreads({0: pool}, (0,))[0], posting=posting)
     if not len(pl.buy_rows):
         return dict(empty, plan=pl)
     b = assetlib.take(pool, pl.buy_rows).with_origin(t + 1).with_cost(v.pv[pl.buy_rows])
@@ -625,14 +645,15 @@ def trades(t):
     cost = np.asarray(pl.cost, float)
     tc = tc - cost
     conv, fxc = mh.plan_fx(pl, C, P.fxv(t))
-    # the bid-offer of derivatives bought at off-mid terms: their day-one value at mid
-    # (-entry), lost in value at the trade, posted through the margin (third review)
+    # the bid-offer of derivatives bought at off-mid terms (derivative-only packages and
+    # packages' derivative parts): their day-one value at mid (-entry), lost in value at the
+    # trade, posted through the margin (third review; fourth round)
     entry = 0.0
     for d, u in new_cohorts(t).items():
         b = cohort(d)
-        do = dec.deriv_only(b)
-        if do.any():
-            entry -= float(np.asarray(u, float)[do] @ val(d, t).pv[do])
+        hd = np.asarray(getattr(getattr(b, 'book', b), 'pk_has_deriv', np.zeros(0)), bool)
+        if hd.any():
+            entry -= float(np.asarray(u, float)[hd] @ val(d, t).pvd[hd])
     return {'dq': dq, 'trade_cash': tc, 'haircut': hl, 'conv': conv, 'cost': cost,
             'cost_rep': float(cost @ P.fxv(t)) + fxc + entry, 'entry_cost': entry,
             'cash': tc + conv, 'plan': pl}

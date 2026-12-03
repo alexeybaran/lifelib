@@ -71,14 +71,21 @@ def par_pool(tpl, ctx, info, csas, par_rates):
                            label=f'candidates at node {ctx.as_of}')
 
 
-def struck_pool(tpl, ctx, info, csas, par_rates, swap_bp, fx_cost):
-    """The candidate template repriced to par, derivative-only packages then struck at the
-    dealer's side (third review, owner 2026-12-03: the bid-offer of a derivative is not paid
-    in cash; it is in the terms).  A package's value is affine in its rate, v(r) = v0 + r s;
-    par is r* = -v0 / s; the strike r' = r* - cost / s values at -cost at mid -- against us
-    whichever side is traded.  The cost: a swap's half-spread ``swap_bp`` (bp of rate) x its
-    fixed-rate DV01 (|s| x 1bp); an FX forward's points, ``fx_cost`` x |r*| x |s|.  Returns
-    (attached pool, cost per unit [npkg], reporting; 0 for packages with a cash leg)."""
+def struck_pool(tpl, ctx, info, csas, par_rates, swap_bp, fx_cost, xccy_bp=0.5):
+    """The candidate template repriced to par, every derivative then struck at the dealer's
+    side (owner 2026-12-03: the bid-offer of a derivative is not paid in cash; it is in the
+    terms).  A derivative-only package's value is affine in its rate, v(r) = v0 + r s; par is
+    r* = -v0 / s; the strike r' = r* - cost / s values at -cost at mid -- against us whichever
+    side is traded.  Its cost: a swap's half-spread ``swap_bp`` (bp of rate) x its fixed-rate
+    DV01 (|s| x 1bp); an FX forward's points, ``fx_cost`` x |r*| x |s|.  A **package's
+    derivative part** (fourth round: one treatment, standalone or packaged; the cash part
+    priced at par, its bid-offer in its cash price) is struck the same way on its quoted
+    floating spread (``assetlib.shift_float_spread``: a cross-currency swap's basis, an asset
+    swap's spread): the spread at which the derivative legs are worth -cost at mid, cost
+    ``decision.deriv_cost`` (the XCCY basis ``xccy_bp`` x notional x years).  Returns
+    (attached pool, the derivative part's cost per unit [npkg], reporting; 0 for cash-only
+    packages)."""
+    from types import SimpleNamespace
     from almcore.portfoliolib import decision as dec
     n = tpl.npkg
     a0 = assetlib.attach(assetlib.reprice(tpl, [0.0] * n), info, csas)
@@ -92,8 +99,29 @@ def struck_pool(tpl, ctx, info, csas, par_rates, swap_bp, fx_cost):
     delta = np.where(kind == dec.KIND_FXFWD, fx_cost * np.abs(r), swap_bp * 1e-4)
     cost = np.where(do & (s != 0.0), delta * np.abs(s), 0.0)
     strike = np.where(cost > 0.0, r - cost / np.where(s != 0.0, s, 1.0), r)
-    pool = assetlib.attach(assetlib.reprice(tpl, [float(x) for x in strike]), info, csas,
-                           label=f'candidates at node {ctx.as_of}')
+    book = assetlib.reprice(tpl, [float(x) for x in strike])
+    pkg = np.asarray(tpl.pk_has_deriv, bool) & ~do
+    if pkg.any():
+        att = assetlib.attach(book, info, csas)
+        C = len(info.currencies)
+        fx = np.array([ctx.fx_today(k) for k in range(C)])
+        st = SimpleNamespace(swap_cost_bp_yr=swap_bp, fx_cost=fx_cost, xccy_cost_bp_yr=xccy_bp)
+        ten = np.asarray(tpl.pk_last_month) - int(ctx.as_of) + 1
+        cd = dec.deriv_cost(att, dec.deriv_notional(att, fx), ten, st)
+        v0 = np.asarray(assetlib.values(att, ctx).pvd, float)
+        bump = np.where(pkg, 1e-4, 0.0)
+        v1 = np.asarray(assetlib.values(assetlib.attach(assetlib.shift_float_spread(book, bump),
+                                                        info, csas), ctx).pvd, float)
+        sens = (v1 - v0) / 1e-4                              # value per unit of spread
+        ok = pkg & (np.abs(sens) > 1e-12)
+        if np.any(pkg & ~ok):
+            bad = [tpl.contracts[p].get('label') for p in np.nonzero(pkg & ~ok)[0][:3]]
+            raise ValueError(f'a package derivative part without a quoted floating spread '
+                             f'cannot be struck off-mid: {bad}')
+        shift = np.where(ok, (-cd - v0) / np.where(ok, sens, 1.0), 0.0)
+        book = assetlib.shift_float_spread(book, shift)
+        cost = np.where(ok, cd, cost)
+    pool = assetlib.attach(book, info, csas, label=f'candidates at node {ctx.as_of}')
     return pool, cost
 
 

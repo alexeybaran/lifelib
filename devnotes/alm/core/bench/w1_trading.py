@@ -29,16 +29,29 @@ def run_trading(m, s, r, T):
     dec = [t for t in range(R.v0(), last + 1) if R.is_decision(t)]
     rows, bought_prev = [], {}
     cost_all = entry_all = 0.0
+    drift = []
+    reinv = 0.0
     for t in range(R.v0() + 1, last + 1):
         tr = R.trades(t)
         cost_all += tr['cost_rep']
         entry_all += tr['entry_cost']
+        if str(R.param('between')) == 'reinvest' and t >= (min([u for u in range(R.v0(), last + 1)
+                                                                 if R.is_decision(u)] or [last]) + 1):
+            drift.append(float(R.saa_drift(t)))
+            pl_ = R.plan(t)
+            if pl_.method == 'reinvest':
+                reinv += float(np.asarray(pl_.buy_units, float) @ np.asarray(pl_.buy_price, float))
+    krt = dict(bond_sales=0.0, margin_sales=0.0, swap_notional=0.0, bond_bidoffer=0.0,
+               swap_bidoffer=0.0)
     for t in dec:
         D = R.Decision[t]
         pl = R.decision(t)['plan']
         tv = pl.diagnostics.get('turnover')
         if tv is None:
             continue
+        for k_, v_ in pl.diagnostics.get('kr_rebalance', {}).items():
+            if k_ in krt:
+                krt[k_] += float(v_)
         h = D.inputs().held
         dn_held = float(np.abs(h.q[h.deriv]) @ h.notional[h.deriv]) if h.n else 0.0
         key = {(int(c), int(w)): i for i, (c, w) in enumerate(zip(h.cohort, h.row))} if h.n else {}
@@ -92,6 +105,9 @@ def run_trading(m, s, r, T):
                 round_trip=tot('round_trip'),
                 round_trip_share_max=max([x['round_trip_share'] for x in rows], default=0.0),
                 trading_cost_all_months=cost_all, deriv_entry_cost_all_months=entry_all,
+                kr_rebalance=krt, reinvested=reinv,
+                saa_drift_mean=float(np.mean(drift)) if drift else None,
+                saa_drift_max=float(np.max(drift)) if drift else None,
                 per_decision=rows)
 
 
