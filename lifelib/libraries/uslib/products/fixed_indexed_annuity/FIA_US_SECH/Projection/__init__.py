@@ -2027,9 +2027,9 @@ def payout_rate(a, basis):
     there; the last band holds above its upper age.
 
     Kept as ``FIA_US_S``'s cell, for its tests: no projection cell calls it, and it still
-    walks ``payout_rate_table()`` row by row. :func:`payout_rate_locked` reads
-    :func:`payout_rate_at`, the same percentages from the checked bands, on the decoded
-    basis.
+    walks ``payout_rate_table()`` row by row, by its index, the file's line order.
+    :func:`payout_rate_locked` reads :func:`payout_rate_at`, the same percentages from the
+    checked bands, on the decoded basis.
     """
     if basis == "single":
         column = "payout_rate_single"
@@ -2038,11 +2038,11 @@ def payout_rate(a, basis):
     else:
         raise ValueError("invalid glwb_basis")
     table = data.payout_rate_table()                                 # noqa: F821
-    for _, row in table.iterrows():
-        if int(row["age_lo"]) <= a <= int(row["age_hi"]):
-            return float(row[column])
-    last = table.iloc[-1]
-    return float(last[column]) if a > int(last["age_hi"]) else 0.0
+    for k in table.index:
+        if int(table.loc[k, "age_lo"]) <= a <= int(table.loc[k, "age_hi"]):
+            return float(table.loc[k, column])
+    last = table.index.max()
+    return float(table.loc[last, column]) if a > int(table.loc[last, "age_hi"]) else 0.0
 
 
 def payout_rate_at(a):
