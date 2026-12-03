@@ -1,0 +1,62 @@
+Independent review of PLAT-1 milestone f + d (modelx-cython 9599e52..dbca747)
+===========================================================================
+Reviewer: independent agent, adversarial brief, not told the orchestrator's view. 2026-12-03.
+Commits: 8ce5e4c tracer on sys.monitoring; 25392e7 parallel build, -g0 -w, build after the
+trace exits (fork); 4b79c6b mx2cy --incremental; eb7a971 final_spaces (opt-in); dbca747
+out-of-range message names argument and value.
+Environment: Python 3.13.18, Cython 3.3.2, modelx 0.33.0; small models only.
+
+VERDICT: fit with conditions. Four of five commits sound enough to build on. 4b79c6b
+(--incremental) can silently produce a compiled model that gives wrong numbers with exit
+status 0; opt-in, so default builds are unaffected.
+
+MAJOR
+M1 --incremental reuses modules whose cimported declarations changed (run).
+   incremental.py reuse_unchanged decides on the module's own .py only and relies on Cython's
+   dependency check, which does not see generated cimports (the child Space's .pxd and
+   _mx_sys.pxd are not dependencies).
+   Reproducer: parent Space A, a = C.c(t) + 1; build --incremental -j 2; add cell z (t*100)
+   to child C after c; rebuild --incremental. A is reused, C's vtable shifted. Exit 0, only
+   "RuntimeWarning: ..._c_C size changed" at import; m.A.a(3) returns 301, correct 7.
+   Spec-only variant: C's cells_param_size 10 -> 3: exit 0, import fails "ValueError: _c_C
+   size changed ... Expected 304, got 168".
+   The fingerprint uses modelx_cython.__version__ (constant across commits): a change in
+   _mx_sys.pxd layout or flags would reuse stale binaries (reasoned, not run).
+   The feature's test changes only a formula body, so it passes while the feature is broken.
+
+MINOR
+m1 Monitoring tracer is not equivalent to the profile hook for suspended generators (run):
+   cached generator Cell sampled through next(gen2(n)) gives n: longlong under the profile
+   hook, n: object and "formula not observed" under monitoring. Less specialised types, not
+   wrong numbers; contradicts the "byte-identical" claim. All other compared cases gave the
+   same sources (recursion raising at its base, mixed dtypes, ItemSpace results, del of an
+   item, mixed int/float, Cells called from a sample thread).
+m2 Tracer claims PROFILER_ID first: a sample using cProfile fails "tool 2 is already in use"
+   (run). restart_events() re-enables events other tools disabled (read).
+m3 Translation child killed by a signal: mx2cy exits 247 with no message (run); a killed
+   parent leaves the child running (read).
+m4 cli.main() on Linux when compiling returns 1 and prints the traceback instead of raising;
+   --translate-only and other systems still raise; the test asserting the raise is skipped.
+m5 Question: fork with BLAS threads running; safe with OpenBLAS pthreads in practice, not
+   established for OpenMP / MKL builds.
+m6 Tests survive mutation: yield recording removed, other-thread filter removed.
+m7 _mx_out_of_range is cdef inline in _mx_sys.pxd: a copy per module, inlined at call sites
+   in a small model; the hot-path guard itself is unchanged. Question on code size.
+m8 Docs: cli.md --incremental text false (M1); releases.md lacks the out-of-range entry;
+   "compiler process" vs "trace process" for the 4.3 -> 2.9 GB figure.
+
+FOUND SOUND
+- Parallel cythonize failure names the cell; setup.py is spawn-safe.
+- Flags: -ffp-contract=off -g0 -w follow Python's -g -Wall -O3, so -O3 is kept; providers
+  excluded.
+- final_spaces off by default; a derived Space builds and is correct with it on.
+- Receiver release; object-result deduplication.
+- 14 new or changed unit tests and 3 new compiled tests pass; monitoring test passes on
+  free-threaded 3.14.
+
+NOT CHECKED BY THE REVIEWER
+Full suite, build timings, memory, bit-identity on the ALM model (left to the orchestrator's
+rebuild); macOS / Windows; Python 3.12; final_spaces with Collect workers or pickling; a
+C-compiler failure under --parallel.
+
+Corrections sent to PLAT-1 2026-12-03 (M1, m1-m8).
