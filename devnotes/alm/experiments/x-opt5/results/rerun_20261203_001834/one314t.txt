@@ -1,0 +1,4 @@
+5000/1000 k0=0 Python 3.14.6  (ms, median [min] of 40 / -)  plans (a)=(b) bit-equal: True
+  (a) X-OPT4 surface         data 1.1 [1.0]  build 5.1 [4.7]  solve 6.9 [6.2]  extract 0.5 [0.4]  total 13.7 [12.5]
+  (b) PuLP surface           data 1.1 [1.0]  build 5.7 [5.1]  solve 7.0 [6.2]  extract 0.5 [0.4]  total 14.6 [12.9]
+  (b)/(a) total: median 1.066, min 1.034

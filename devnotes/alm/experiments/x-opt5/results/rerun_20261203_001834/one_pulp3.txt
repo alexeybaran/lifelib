@@ -1,0 +1,7 @@
+5000/1000 k0=0 Python 3.13.18  (ms, median [min] of 20 / 4)  plans (a)=(b) bit-equal: True
+  (a) X-OPT4 surface         data 0.9 [0.8]  build 4.2 [4.1]  solve 5.9 [5.6]  extract 0.4 [0.4]  total 11.6 [11.2]
+  (b) PuLP surface           data 1.0 [0.8]  build 4.7 [4.4]  solve 5.9 [5.6]  extract 0.4 [0.4]  total 12.1 [11.5]
+  (c) real PuLP 3.3.0        data 1.5 [1.4]  build 559.7 [541.1]  solve 19.0 [19.0]  extract 0.1 [0.1]  total 580.5 [561.9]
+  (d) literal text on (b)    data 1.5 [1.4]  build 312.2 [308.1]  solve 8.2 [8.1]  extract 0.3 [0.3]  total 322.3 [318.2]
+  (b)/(a) total: median 1.050, min 1.033
+  literal objective vs (b): {'c': np.float64(1.2297491344724432e-15), 'd': np.float64(1.4347073235511837e-15)}
