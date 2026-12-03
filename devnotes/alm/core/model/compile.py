@@ -88,7 +88,7 @@ for s, ks in plan.items():
         for t in range(R.v0(), R.last() + 1):
             R.month_row(t); R.call_pre(t)
             if R.is_decision(t):              # where the model reads the buffer
-                R.buffer(t); R.buffer_after(t)
+                R.buffer(t); R.buffer_after(t); R.reinvest_sold(t)
         for t in range(R.v0(), R.last() + 1):
             if R.is_decision(t):
                 D = R.Decision[t]
