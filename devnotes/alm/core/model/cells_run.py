@@ -290,7 +290,8 @@ def haircut_rates(d, t, on):
     if hc is None or not hc.any(on):
         return 0.0
     b = cohort(d)
-    return hc.apply(haircut_masks(d, on), b.npkg, mh.months_held(b, t))
+    return hc.apply(haircut_masks(d, on), b.npkg,
+                    mh.months_held(b, t, v0() if hc.clock == 'run' else None))
 
 
 def haircut_masks(d, on):
