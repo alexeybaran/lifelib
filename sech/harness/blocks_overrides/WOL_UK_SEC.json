@@ -1,11 +1,11 @@
 {
  "Data.lapse_last_year": [
   "3",
-  "per-cell last-year array removed for the table keyed by cell, lapse_last_year_by_cell (a new name: modelx-cython prepares a Data table only when no Projection cell shares its name), one move with it"
+  "the per-cell last-year array becomes a table keyed by cell, read by .loc in Projection.lapse_last_year, with the released table check"
  ],
  "Projection.lapse_last_year": [
   "3",
-  "the cell's last year read from Data.lapse_last_year_by_cell by .loc at the cell, in place of the array element"
+  "the cell's last year read from Data.lapse_last_year by .loc at the cell code, in place of the array element"
  ],
  "Projection.lapse_rate_base": [
   "3",
@@ -42,9 +42,5 @@
  "Projection.claims": [
   "1",
   "point_id() read as point_id in the refusal message only"
- ],
- "Data.lapse_last_year_by_cell": [
-  "3",
-  "the per-cell last year as a table keyed by cell, read by .loc in Projection.lapse_last_year; moved from the removed Data.lapse_last_year with its table check"
  ]
 }

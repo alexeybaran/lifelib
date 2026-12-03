@@ -1376,7 +1376,7 @@ def lapse_rate_base(t):
 
     Read from the cell's own rows of the lapse table, which are keyed by the contractual
     1-based policy year, :func:`policy_year` ``(t)`` on the policy clock; policy years
-    beyond the cell's last row take that row, ``Data.lapse_last_year_by_cell``, as
+    beyond the cell's last row take that row, ``Data.lapse_last_year``, as
     :mod:`~.WOL_UK_S`'s ``tbl.index.max()`` does.  Both tables are drafting constructions -
     no public UK whole of life lapse study was retrieved - and on a product with no
     surrender value they are the single largest lever on the liability.
@@ -1397,12 +1397,12 @@ def lapse_rate_base(t):
 def lapse_last_year():
     """The last policy year the lapse table gives the point's cell a rate for.
 
-    ``Data.lapse_last_year_by_cell`` at the point's cell, :func:`cell_code`: the extent of the
+    ``Data.lapse_last_year`` at the point's cell, :func:`cell_code`: the extent of the
     cell's own rows, which :func:`lapse_rate_base` reads every later policy year at, as
     :mod:`~.WOL_UK_S`'s ``tbl.index.max()`` does on the cell's rows, and which ``Data``
     asks the table's check of before it is read.
     """
-    return int(data.lapse_last_year_by_cell().loc[cell_code(), "last_year"])  # noqa: F821
+    return int(data.lapse_last_year().loc[cell_code(), "last_year"])  # noqa: F821
 
 
 def lapse_rate(t):
