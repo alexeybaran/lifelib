@@ -248,7 +248,8 @@ f                            floor_rate                        Floor (optional m
                              is_updated_expiry()
 guar_min_cap(T)              guar_min_rate(kind)               Contractual minimum by term
 (one option leg)             opt_component_at(t, leg, basis)   Signed per-unit leg value
-(the leg set)                opt_legs()                        Legs of the replicating set
+(the leg count)              opt_leg_count()                   Legs of the replicating set
+(one leg's code)             opt_leg(i)                        Code of leg i, in S's order
 Pi(I, tau)                   opt_portfolio_at(t, basis)        Per-unit portfolio value
 (sum of \|legs\|)            opt_portfolio_abs_at(t, basis)    Trading-cost assessment base
 beta                         opt_budget(t)                     Initial option budget
@@ -330,7 +331,7 @@ chargeable on a surrender    surr_excess_pp(t)                 AV(t) less the fr
 wc x chargeable              surr_charge_pp(t)                 Charge on a full surrender
 q_m(t)                       mort_rate_mth(t)                  Monthly mortality rate
 (annual q_x)                 mort_rate(t)                      Annual mortality rate
-(q_x by age)                 mort_rate_base_at(x)              Table rate at attained age x
+(q_x by age)                 mort_rate_base_at(a)              Table rate at attained age a
 w_base(y)                    lapse_rate_base(t)                Un-shocked annual surrender
                                                                rate
 w_base(y), by year           lapse_rate_base_py(y)             Its rate in contract year y
@@ -549,8 +550,18 @@ def age_at_entry():
 
 
 def sex():
-    """The sex of the selected model point, M or F."""
-    return model_point()["sex"]
+    """The sex of the selected model point, M or F.
+
+    A label for reporting, which no projection cell calls: :func:`mort_rate_base_at` reads
+    the sex's rates by :func:`mort_schedule`. Text always: the mortality table's check
+    admits no sex but ``M`` and ``F``, and ``Data`` no point of a sex it does not rate,
+    and the label refuses any other value itself, ``ValueError`` naming the point, so
+    that it returns text or raises in either engine.
+    """
+    v = model_point()["sex"]
+    if v not in ("M", "F"):
+        raise ValueError(f"point_id {point_id}: sex must be M or F")
+    return v
 
 
 def premium_pp():
@@ -724,8 +735,9 @@ def wd_rate_ann():
 def scenario_id():
     """The market scenario the model point runs on, a key into *market_scenario_sec.csv*.
 
-    A label for reporting: :func:`market_state` reads the model point's column directly.
-    A point issued at the valuation date runs on ``RILA_US_S``'s scenario under its own
+    A label for reporting, as read, which no projection cell calls: :func:`market_state`
+    reads the scenario by :func:`scenario_number`, the number ``Data`` joins it to. A
+    point issued at the valuation date runs on ``RILA_US_S``'s scenario under its own
     id; one restated in force at policy month ``d`` runs on its own copy re-based to that
     month, ``up-M71``, and one issued ``k`` months on on its copy moved ``k`` months
     later, ``up-F13``, which holds no level before the issue month.
@@ -734,7 +746,11 @@ def scenario_id():
 
 
 def wd_schedule_id():
-    """The scheduled withdrawal programme, a key into *withdrawal_table.csv*."""
+    """The scheduled withdrawal programme, a key into *withdrawal_table.csv*.
+
+    A label for reporting, as read, which no projection cell calls: :func:`wd_amount_pm`
+    reads the programme by :func:`wd_schedule_number`.
+    """
     return model_point()["wd_schedule_id"]
 
 
@@ -758,9 +774,10 @@ def is_cap_crediting():
 
     One of the four decodes of ``crediting_type``, each a bool read where ``RILA_US_S``
     compares the text, so that no projection cell compares the model point's text or
-    calls :func:`crediting_type`: :func:`opt_legs`, :func:`opt_component` and
-    :func:`credit_rate_at`. A value none of the four decodes knows is refused there, with
-    ``RILA_US_S``'s message, where the projection meets it.
+    calls :func:`crediting_type`: :func:`opt_leg_count`, :func:`opt_leg`,
+    :func:`opt_component_at`, :func:`credit_rate_by` and the engine cells. A value none of
+    the four decodes knows is refused there, with ``RILA_US_S``'s message, where the
+    projection meets it.
     """
     return bool(model_point()["crediting_type"] == "CAP")
 
@@ -1006,18 +1023,30 @@ def proj_len():
     count of :func:`result_cf`, and ``proj_len() - 1`` is the last covered month, the one
     ending on the Maturity Date.
 
-    Four rules, which need ``Projection`` References that ``Data`` cannot read, are
-    checked here, in turn, each raising ``ValueError`` naming the point:
+    The checks run first, in turn, each raising ``ValueError`` naming the point, so that
+    both engines refuse a point with one message before any frame is read. First the
+    contract the compiled model's caches are sized from (``spec_sec.py``), through two
+    References, the issue ages ``RILA_US_S`` projects:
 
-    * the issue age is ``issue_age_min``, 0, to ``issue_age_max``, 111, the issue ages the
-      released ``RILA_US_SEC`` projects; the messages are its own;
+    * an issue age below ``issue_age_min``, 0, which ``Data`` refuses too, is refused;
+    * an issue age above ``issue_age_max``, 111, is refused: the oldest issue age
+      ``RILA_US_S`` projects on the shipped tables, whose last age, 120, its ten-year
+      minimum cover reaches from 111. ``RILA_US_S`` raises on 112. The product's own issue
+      ages, 0 to 85, bound nothing ``RILA_US_S`` refuses, so the caches hold 86 to 111
+      too.
+
+    Then three rules of the product, which need ``Projection`` References or the
+    mortality table that ``Data`` does not join on the cover:
+
     * a point at or past its Maturity Date at the valuation date has no frame, and is
       refused rather than projecting nothing: an in-force extract should not carry it;
-    * the mortality table must rate the point's sex to the age its last covered year is
-      entered at, ``age_at_entry() + policy_term() - 1``; the message names the last age
-      it rates. ``Data`` holds each sex's ages to one run without a gap, from an age at or
-      below the point's first attained age, so the age is rated exactly where the table
-      runs to it;
+    * the mortality table rates the point's sex to the age its last covered year is
+      entered at, ``age_at_entry() + policy_term() - 1``, and the compiled model holds
+      that age, ``Data.read_last_age``: ``RILA_US_S`` raises
+      pandas' ``KeyError`` where it first reads a missing age, so a table short of the
+      cover is refused here instead, naming the last age the table rates; a table past
+      ``read_last_age`` rates more than the caches hold, and only a moved
+      ``issue_age_max`` reaches it;
     * from the second contract year, ``duration_mth_init()`` 12 or more, the Free
       Withdrawal Amount still unused, :func:`free_wd_remain_init`, is at most the year's,
       ``free_wd_rate`` times :func:`av_pp_prev_anniv_init`, to a cent, the year's
@@ -1027,20 +1056,19 @@ def proj_len():
       still, which leaves a positive remainder that no allowance bounds. That is a state
       ``RILA_US_S`` reaches, on a negative interim value [S2], so it is accepted.
     """
-    label = point_id                                                 # noqa: F821
     if age_at_entry() < issue_age_min:                               # noqa: F821
         raise ValueError(
-            f"point_id {label}: age_at_entry {age_at_entry()} is below "
+            f"point_id {point_id}: age_at_entry {age_at_entry()} is below "
             f"issue_age_min, {issue_age_min}")                       # noqa: F821
     if age_at_entry() > issue_age_max:                               # noqa: F821
         raise ValueError(
-            f"point_id {label}: age_at_entry {age_at_entry()} is above "
+            f"point_id {point_id}: age_at_entry {age_at_entry()} is above "
             f"issue_age_max, {issue_age_max}, the oldest issue age the compiled model "
             f"holds")
     n = maturity_mth() - duration_mth_init()
     if n <= 0:
         raise ValueError(
-            f"point_id {label}: duration_mth {duration_mth_init()} is at or past the "
+            f"point_id {point_id}: duration_mth {duration_mth_init()} is at or past the "
             f"maturity date, policy month {maturity_mth()}; the contract has matured")
     table = data.mort_table_by_number()                              # noqa: F821
     last = age_at_entry() + policy_term() - 1
@@ -1049,14 +1077,20 @@ def proj_len():
         while (oldest, mort_schedule()) not in table.index:
             oldest = oldest - 1
         raise ValueError(
-            f"point_id {label}: the mortality table rates its sex to age {oldest}, "
-            f"short of age {last}, at which its last covered year is entered")
+            f"point_id {point_id}: the mortality table rates its sex to age "
+            f"{oldest}, short of age {last}, at which its last "
+            f"covered year is entered")
+    if last > data.read_last_age:                                    # noqa: F821
+        raise ValueError(
+            f"point_id {point_id}: its last covered year is entered at age {last}, "
+            f"past read_last_age, {data.read_last_age}, the oldest age the compiled "
+            f"model holds")
     if duration_mth_init() >= 12 and av_pp_prev_anniv_init() >= 0.0:
         allowance = free_wd_rate * av_pp_prev_anniv_init()           # noqa: F821
         if free_wd_remain_init() > allowance + 0.01:
             raise ValueError(
-                f"point_id {label}: free_wd_remain_init {free_wd_remain_init()} is more "
-                f"than the contract year's free withdrawal amount, free_wd_rate x "
+                f"point_id {point_id}: free_wd_remain_init {free_wd_remain_init()} is "
+                f"more than the contract year's free withdrawal amount, free_wd_rate x "
                 f"av_pp_prev_anniv_init, {allowance:.2f}")
     return n
 
@@ -1596,12 +1630,17 @@ def declared_cap_solved(t):
     """The Cap Rate solving ``Pi(c; b, T, sigma, r, q) = beta_target(T)`` **[std]**.
 
     The ASOP No. 2 determination rule the notes state for redetermining the declared cap
-    at each Term Start Date [R5]: :func:`cap_solved_at_start` at the term's first month on
-    the books, ``term_start_month(t) - duration_mth_init()`` or :func:`t_entry` if later,
-    so the bisection runs once a term. The result is floored at the contractual minimum
-    by :func:`cap_rate`, not here. A term that began at a renewal before the valuation
-    month carries its solved cap on the model point instead, :func:`cap_rate_init`, and
-    this cell is not read for it. 0.0 outside cover.
+    at each Term Start Date [R5]. The result is floored at the contractual minimum by
+    :func:`cap_rate`, not here. A term that began at a renewal before the valuation month
+    carries its solved cap on the model point instead, :func:`cap_rate_init`, and this
+    cell is not read for it. 0.0 outside cover.
+
+    ``RILA_US_S`` repeats the bisection in every month of a renewal term, on the same
+    term-start market each time; here it is solved once a term, by
+    :func:`cap_solved_at_start`, keyed by the term's first month on the books: its Term
+    Start Date as a month from the valuation date, or :func:`t_entry` for the term under
+    way there. Every month of a term reads one key, never a month after ``t`` nor before
+    :func:`t_entry`, and the cap is ``RILA_US_S``'s to the last bit.
     """
     if not is_active(t):
         return 0.0
@@ -1685,69 +1724,127 @@ def cap_rate(t):
     The snapshot declared cap on the initial term; on a renewal term either the same
     snapshot (the notes' base projection holds the scale level) or, with ``nge_reset``,
     the solved cap - in both cases floored at the guaranteed minimum [S2]. Returns
-    ``math.inf`` for an uncapped option, which makes ``min(PR R, c)`` the uncapped payoff
-    and switches the out-of-the-money call off in :func:`opt_component` [S2].
+    ``+inf`` for an uncapped option, ``Data.cap_uncapped()``, where ``RILA_US_S`` returns
+    ``math.inf``: it makes ``min(PR R, c)`` the uncapped payoff and switches the
+    out-of-the-money call off in :func:`opt_component_at` [S2].
 
     A renewal under ``nge_reset`` whose Term Start Date precedes the valuation month was
     re-solved then, on the market of that date, so its cap is the model point's
     :func:`cap_rate_init` for the rest of the term; one at or after the valuation month
     re-solves from the scenario, as ``RILA_US_S`` does. The renewal is read on the policy
-    clock: :func:`term_start_month` above 0. 0.0 outside cover.
+    clock: :func:`term_start_month` above 0. Each ``max`` takes the floor first, as
+    ``RILA_US_S`` does, each operand bound to a local in that order, since compiled the
+    two operands of a ``max`` are evaluated right to left. 0.0 outside cover.
     """
     if not is_active(t):
         return 0.0
     if is_uncapped():
-        return math.inf                                              # noqa: F821
+        return data.cap_uncapped()                                   # noqa: F821
     if nge_reset() and term_start_month(t) > 0:
         if term_start_month(t) - duration_mth_init() < t_entry():
             return cap_rate_init()
-        return max(guar_min_rate(CAP), declared_cap_solved(t))
-    return max(guar_min_rate(CAP), declared_cap())
+        floor = guar_min_rate(CAP)                                   # noqa: F821
+        solved = declared_cap_solved(t)
+        return max(floor, solved)
+    floor = guar_min_rate(CAP)                                       # noqa: F821
+    cap = declared_cap()
+    return max(floor, cap)
 
 
 def step_rate(t):
     """s: the Step Rate in force, floored at the 2% contractual minimum [S2].
 
-    0.0 outside cover.
+    The floor first, as ``RILA_US_S``'s ``max`` takes it, bound to a local. 0.0 outside
+    cover.
     """
     if not is_active(t):
         return 0.0
-    return max(guar_min_rate(STEP), declared_step())
+    floor = guar_min_rate(STEP)                                      # noqa: F821
+    rate = declared_step()
+    return max(floor, rate)
 
 
 def edge_rate(t):
     """e: the Edge Rate in force, floored at the 2% contractual minimum [S2].
 
-    0.0 outside cover.
+    The floor first, as ``RILA_US_S``'s ``max`` takes it, bound to a local. 0.0 outside
+    cover.
     """
     if not is_active(t):
         return 0.0
-    return max(guar_min_rate(EDGE), declared_edge())
+    floor = guar_min_rate(EDGE)                                      # noqa: F821
+    rate = declared_edge()
+    return max(floor, rate)
 
 
-def opt_legs():
-    """The legs of the replicating portfolio for the model point's crediting type.
+def opt_leg_count():
+    """The number of legs of the replicating portfolio for the crediting type.
 
-    Cap: at-the-money call, out-of-the-money call, out-of-the-money put [S2][S3][S5][S6].
-    Step: step-scaled at-the-money binary call, out-of-the-money put [S2][S5]. Edge: the
-    binary call is struck at ``I_s(1 - b)`` and is therefore **in the money**, because it
-    pays when the index ratio is at or above ``1 - b`` [S2][S5]. Floor needs **four**
-    options, not three - buy the at-the-money call spread, sell an at-the-money put, and
-    buy back an out-of-the-money put struck at the floor so the short put exposure stops
-    there [S5]. Each leg is its code, ``ATM_CALL`` 0 to ``EDGE_BINARY`` 6, a tuple of ints.
-    The crediting type is read through its four decodes, :func:`is_cap_crediting` and the
-    three beside it; a type none knows raises ``RILA_US_S``'s message.
+    Cap: three, the at-the-money call, the out-of-the-money call and the out-of-the-money
+    put [S2][S3][S5][S6]. Step: two, the step-scaled at-the-money binary call and the
+    out-of-the-money put [S2][S5]. Edge: two, the binary call struck at ``I_s(1 - b)``,
+    **in the money** because it pays when the index ratio is at or above ``1 - b``, and the
+    put [S2][S5]. Floor: **four** options, not three - buy the at-the-money call spread,
+    sell an at-the-money put, and buy back an out-of-the-money put struck at the floor so
+    the short put exposure stops there [S5]. ``RILA_US_S``'s ``opt_legs()`` returns the
+    legs as a tuple of their names, which no C type holds, so this cell counts them and
+    :func:`opt_leg` names each by its code. The crediting type is read through its four
+    decodes, :func:`is_cap_crediting` and the three beside it; a type none knows raises
+    ``RILA_US_S``'s message.
     """
     if is_cap_crediting():
-        return (ATM_CALL, OTM_CALL, OTM_PUT)
+        return 3
     elif is_step_crediting():
-        return (STEP_BINARY, OTM_PUT)
+        return 2
     elif is_edge_crediting():
-        return (EDGE_BINARY, OTM_PUT)
+        return 2
     elif is_floor_crediting():
-        return (ATM_CALL, OTM_CALL, ATM_PUT, FLOOR_PUT)
+        return 4
     else:
         raise ValueError("invalid crediting_type")
+
+
+def opt_leg(i):
+    """The code of leg ``i`` of the replicating portfolio, in ``RILA_US_S``'s order.
+
+    ``RILA_US_S``'s ``opt_legs()[i]`` as its code, for ``i`` from 0 to
+    :func:`opt_leg_count` less 1: Cap ``ATM_CALL``, ``OTM_CALL``, ``OTM_PUT``; Step
+    ``STEP_BINARY``, ``OTM_PUT``; Edge ``EDGE_BINARY``, ``OTM_PUT``; Floor ``ATM_CALL``,
+    ``OTM_CALL``, ``ATM_PUT``, ``FLOOR_PUT``. A type none of the four decodes knows raises
+    ``RILA_US_S``'s message, and an ``i`` past the count ``ValueError("invalid leg
+    index")``.
+    """
+    if is_cap_crediting():
+        if i == 0:
+            return ATM_CALL                                          # noqa: F821
+        elif i == 1:
+            return OTM_CALL                                          # noqa: F821
+        elif i == 2:
+            return OTM_PUT                                           # noqa: F821
+    elif is_step_crediting():
+        if i == 0:
+            return STEP_BINARY                                       # noqa: F821
+        elif i == 1:
+            return OTM_PUT                                           # noqa: F821
+    elif is_edge_crediting():
+        if i == 0:
+            return EDGE_BINARY                                       # noqa: F821
+        elif i == 1:
+            return OTM_PUT                                           # noqa: F821
+    elif is_floor_crediting():
+        if i == 0:
+            return ATM_CALL                                          # noqa: F821
+        elif i == 1:
+            return OTM_CALL                                          # noqa: F821
+        elif i == 2:
+            return ATM_PUT                                           # noqa: F821
+        elif i == 3:
+            return FLOOR_PUT                                         # noqa: F821
+    else:
+        raise ValueError("invalid crediting_type")
+    raise ValueError("invalid leg index")
+
+
 
 
 def opt_component(t, leg, spot, tau_, mkt):
@@ -1755,11 +1852,11 @@ def opt_component(t, leg, spot, tau_, mkt):
 
     Each option's notional is the Investment Amount [S4], and every strike is set from the
     Term Start Date index level ``I_s``, so dividing by ``I_s`` makes each leg
-    dimensionless and the portfolio a fraction of notional. ``leg`` is a leg code of
-    :func:`opt_legs`, and ``mkt`` selects the market state: ``CURRENT`` prices at month ``t``'s month end, time ``t + 1`` on the
-    valuation clock, and ``TERM_START`` under the initial market conditions of the term
-    in force - its Term Start Date - which is what the option budget and the
-    ``updated_expiry`` amortization need. The Term Start Date's market is read through
+    dimensionless and the portfolio a fraction of notional. ``mkt`` selects the market
+    state: ``CURRENT`` prices at month ``t``'s month end, time ``t + 1`` on the valuation
+    clock, and ``TERM_START`` under the initial market conditions of the term in force -
+    its Term Start Date - which is what the option budget and the ``updated_expiry``
+    amortization need. The Term Start Date's market is read through
     :func:`risk_free_at_term_start`, :func:`div_yield_at_term_start` and
     :func:`impl_vol_at_term_start`, from the model point where the term began before the
     valuation month.
@@ -1767,9 +1864,12 @@ def opt_component(t, leg, spot, tau_, mkt):
     The participation rate multiplies the call spread and re-strikes the short call at
     ``I_s(1 + c/PR)`` [S4]; at ``PR = 1`` that is exactly the plain Cap portfolio, so one
     branch serves both of the notes' first two rows. An uncapped option values the
-    out-of-the-money call at zero [S2]. No projection cell calls it: keyed by the spot and
-    the time to expiry, floats, it is priced on a basis code by :func:`opt_component_at`;
-    it is ``RILA_US_S``'s engine cell, kept for a reader. 0.0 outside cover.
+    out-of-the-money call at zero [S2]. 0.0 outside cover.
+
+    An engine cell, ``RILA_US_S``'s formula with the leg and the market as codes: ``spot``
+    and ``tau_`` are floats, so it keeps a Python dict for a cache, and no projection cell
+    calls it. The projection reads :func:`opt_component_at`, the same price keyed by a
+    basis code, which a module test holds to this cell bit for bit.
     """
     if not is_active(t):
         return 0.0
@@ -1952,11 +2052,14 @@ def opt_portfolio(t, spot, tau_, mkt):
     to the crediting rate ``g`` for every crediting type - for the Cap design
     ``max(R,0) - max(R-c,0) - max(-b-R,0) = g``. If the interim value at term end does not
     reproduce ``IA(1 + g)`` exactly, the strike set or the notional convention is wrong;
-    :func:`check_term_end_identity` tests it. Keyed by the spot and the time to expiry,
-    floats, it is ``RILA_US_S``'s engine cell, kept for a reader; the projection sums the
-    legs on a basis code, :func:`opt_portfolio_at`.
+    :func:`check_term_end_identity` tests it.
+
+    An engine cell, ``RILA_US_S``'s ``sum``, over the legs :func:`opt_leg` names in
+    ``RILA_US_S``'s order, which adds the same doubles as ``RILA_US_S``'s over its
+    ``opt_legs()``. The projection reads :func:`opt_portfolio_at`.
     """
-    return sum(opt_component(t, leg, spot, tau_, mkt) for leg in opt_legs())
+    return sum(opt_component(t, opt_leg(i), spot, tau_, mkt)
+               for i in range(opt_leg_count()))
 
 
 def opt_portfolio_abs(t, spot, tau_, mkt):
@@ -1964,24 +2067,61 @@ def opt_portfolio_abs(t, spot, tau_, mkt):
 
     A wider base than the Academy's net derivative value [R6], deliberately, because no
     prospectus quantifies the trading cost provision; the base must be stated whenever the
-    factor is recalibrated. The projection reads it on a basis code,
-    :func:`opt_portfolio_abs_at`.
+    factor is recalibrated. An engine cell, as :func:`opt_portfolio` is; the projection
+    reads :func:`opt_portfolio_abs_at`.
     """
-    return sum(abs(opt_component(t, leg, spot, tau_, mkt)) for leg in opt_legs())
+    return sum(abs(opt_component(t, opt_leg(i), spot, tau_, mkt))
+               for i in range(opt_leg_count()))
 
 
 def opt_portfolio_at(t, basis):
-    """Pi on a basis code: the sum of :func:`opt_component_at` over :func:`opt_legs`.
+    """Pi on a basis code: the legs of :func:`opt_component_at` summed as ``sum`` adds.
 
-    :func:`opt_portfolio` at the three argument sets the projection prices at, ``CURRENT``,
-    ``TERM_START`` and ``UPDATED_EXPIRY``, as :func:`opt_component_at` reads them.
+    :func:`opt_portfolio` at the projection's three argument sets, ``CURRENT``,
+    ``TERM_START`` and ``UPDATED_EXPIRY`` (:func:`opt_component_at`), keyed by ints.
+    ``RILA_US_S`` adds the legs with Python's ``sum``, which CPython 3.12 and later
+    compensates on floats, Neumaier's way, so the loop here does the same, over the legs
+    :func:`opt_leg` names in ``RILA_US_S``'s order, from ``0.0 +`` the first, adding the
+    compensation once at the end where it is finite: the same double as ``RILA_US_S``'s,
+    where a running sum is not. No ``sum`` and no generator, which compiled would be calls
+    into Python. 0.0 outside cover, every leg being 0.0 there.
     """
-    return sum(opt_component_at(t, leg, basis) for leg in opt_legs())
+    total = 0.0
+    comp = 0.0
+    for i in range(opt_leg_count()):
+        x = opt_component_at(t, opt_leg(i), basis)
+        added = total + x
+        if abs(total) >= abs(x):
+            comp = comp + ((total - added) + x)
+        else:
+            comp = comp + ((x - added) + total)
+        total = added
+    if comp != 0.0 and abs(comp) <= 1.7976931348623157e308:
+        total = total + comp
+    return total
 
 
 def opt_portfolio_abs_at(t, basis):
-    """The sum of the absolute leg values on a basis code, as :func:`opt_portfolio_at`."""
-    return sum(abs(opt_component_at(t, leg, basis)) for leg in opt_legs())
+    """The sum of the absolute legs on a basis code, as ``sum`` adds them.
+
+    :func:`opt_portfolio_abs` at the projection's argument sets, keyed by ints: the
+    absolute value of each leg of :func:`opt_component_at`, added by Neumaier's loop as
+    :func:`opt_portfolio_at` adds the signed legs, and as CPython's ``sum`` adds
+    ``RILA_US_S``'s generator. :func:`trading_cost_factor` reads it at ``CURRENT``.
+    """
+    total = 0.0
+    comp = 0.0
+    for i in range(opt_leg_count()):
+        x = abs(opt_component_at(t, opt_leg(i), basis))
+        added = total + x
+        if abs(total) >= abs(x):
+            comp = comp + ((total - added) + x)
+        else:
+            comp = comp + ((x - added) + total)
+        total = added
+    if comp != 0.0 and abs(comp) <= 1.7976931348623157e308:
+        total = total + comp
+    return total
 
 
 def opt_budget(t):
@@ -1991,7 +2131,8 @@ def opt_budget(t):
     cell ``beta = 10.0632%``, so the option budget is $10,063.19 of a $100,000 Investment
     Amount and the fixed leg opens at $89,936.81. A term that began before the valuation
     month prices it from the model point's term-start market, so the budget is the one
-    struck then: ``opt_portfolio_at(t, TERM_START)``. 0.0 outside cover.
+    struck then. ``opt_portfolio_at(t, TERM_START)``, ``RILA_US_S``'s
+    ``opt_portfolio(t, index_at_term_start(t), T, TERM_START)``. 0.0 outside cover.
     """
     if not is_active(t):
         return 0.0
@@ -2061,9 +2202,7 @@ def credit_rate_at(t, accrual):
     ``accrual < 1`` is the **pre-AG 54** design [S1], which uses no option pricing at all:
     the buffer, Cap and Step Rates each accrue linearly over the term and the term-end
     rules are applied to the accrued rates. The crediting type is read through its four
-    decodes, and a type none knows raises ``RILA_US_S``'s message. Keyed by the accrual, a
-    float, it is ``RILA_US_S``'s engine cell, kept for a reader; the projection reads it
-    on a rule code, :func:`credit_rate_by`. 0.0 outside cover.
+    decodes, and a type none knows raises ``RILA_US_S``'s message. 0.0 outside cover.
     """
     if not is_active(t):
         return 0.0
@@ -2092,8 +2231,8 @@ def credit_rate_by(t, rule):
     ``TERM_END``, ``accrual = 1``, the contractual term-end rule :func:`credit_rate_term`
     reads, and ``PRORATED``, ``accrual = 1 - tau(t) / T``, the pre-AG 54 time-prorated rule
     :func:`credit_rate_accrued` reads; any other rule raises ``ValueError("invalid
-    rule")``. :func:`credit_rate_at`'s formula, keyed by an int rather than by the accrual,
-    a float, with :func:`is_uncapped` where ``RILA_US_S`` asks ``math.isinf(cap)``, and the
+    rule")``. :func:`credit_rate_at`'s formula, keyed by an int, so that the cache is a C
+    array, with :func:`is_uncapped` where ``RILA_US_S`` asks ``math.isinf(cap)``, and the
     accrual formed before the cover test, as ``RILA_US_S`` forms its argument before the
     call. 0.0 outside cover.
     """
@@ -2128,7 +2267,7 @@ def credit_rate_term(t):
     """g at a Term End Date, zero in every other month.
 
     Applied as ``IA_k(term end) = IA_k(term start, adjusted for withdrawals) x (1 + g)``
-    [S1][S2].
+    [S1][S2]. ``credit_rate_by(t, TERM_END)``, ``RILA_US_S``'s ``credit_rate_at(t, 1.0)``.
     """
     return credit_rate_by(t, TERM_END) if is_term_end(t) else 0.0    # noqa: F821
 
@@ -2136,9 +2275,10 @@ def credit_rate_term(t):
 def credit_rate_accrued(t):
     """The pre-AG 54 time-prorated crediting rate at month t [S1].
 
-    ``credit_rate_at(t, elapsed / total)``, on the term clock :func:`term_elapsed_mth`
-    reads from the policy clock. The source worked example - $50,000, a 10% buffer, a 10%
-    Cap on a one-year term, index 500 to 600 at day 183 - gives an accrued cap of 5%, a 5%
+    ``credit_rate_by(t, PRORATED)``, ``RILA_US_S``'s ``credit_rate_at(t, 1 - tau(t) /
+    T)``, the elapsed share of the term, on the term clock :func:`term_elapsed_mth` reads
+    from the policy clock. The source worked example - $50,000, a 10% buffer, a 10% Cap on
+    a one-year term, index 500 to 600 at day 183 - gives an accrued cap of 5%, a 5%
     Performance Rate and an interim value of $52,500; on a monthly grid the sixth month
     end of twelve is exactly half the term, and that is the end of policy month 5, so the
     model reproduces it to the cent.
@@ -2160,8 +2300,7 @@ def budget_amort_factor(t):
     term-start notional instead would make the contract silently gain or lose value on
     every withdrawal. The rule is read through its two decodes, :func:`is_straight_line`
     and :func:`is_updated_expiry`, and a rule neither knows raises ``RILA_US_S``'s
-    message; the ``updated_expiry`` value is ``opt_portfolio_at(t, UPDATED_EXPIRY)``. 0.0
-    outside cover.
+    message. 0.0 outside cover.
     """
     if not is_active(t):
         return 0.0
@@ -2260,9 +2399,9 @@ def fixed_proxy_factor(t):
 def deriv_proxy_factor(t):
     """D_k(t) / IA_k(t): the Derivative Asset Proxy, ``Pi(I(t), tau(t))``.
 
-    Valued at the current market state, on the valuation clock. The pre-AG 54 ``legacy``
-    engine has no derivative proxy at all - it uses no option pricing.
-    ``opt_portfolio_at(t, CURRENT)``. 0.0 outside cover.
+    Valued at the current market state, on the valuation clock:
+    ``opt_portfolio_at(t, CURRENT)``. The pre-AG 54 ``legacy`` engine has no derivative
+    proxy at all - it uses no option pricing. 0.0 outside cover.
     """
     if not is_active(t):
         return 0.0
@@ -2279,7 +2418,7 @@ def trading_cost_factor(t):
     trading cost there [R6], and leaving the provision switched on at ``tau = 0`` breaks
     the term-end verification identity by ``kappa x IA x |g|``. Only family (a) carries
     it; family (b) has an always-positive expense rebate instead [S4] and family (c)
-    states none [S5]. The base is ``opt_portfolio_abs_at(t, CURRENT)``. 0.0 outside cover.
+    states none [S5]. 0.0 outside cover.
     """
     if not is_active(t):
         return 0.0
@@ -2380,10 +2519,10 @@ def iv_notional_pp(t, timing):
 def opt_component_pp(t, leg, timing):
     """The currency value of one replicating-portfolio leg, per contract.
 
-    The notional at ``timing`` times the per-unit leg value at the current market state,
-    ``opt_component_at(t, leg, CURRENT)``.
-    These are the worked example's ATM call, OTM call and OTM put columns. 0.0 outside
-    cover, where no market path is read.
+    The notional at ``timing``, ``BEF_ROLL`` or ``AFT_WD`` (:func:`iv_notional_pp`), times
+    the per-unit leg value at the current market state, ``opt_component_at(t, leg,
+    CURRENT)``. These are the worked example's ATM call, OTM call and OTM put columns.
+    0.0 outside cover, where no market path is read.
     """
     if not is_active(t):
         return 0.0
@@ -2801,7 +2940,9 @@ def wd_behavioral_pp(t):
     """
     if not is_anniv(t):
         return 0.0
-    return min(wd_rate_ann() * av_pp_at(t, BEF_WD), free_wd_allow(t))
+    asked = wd_rate_ann() * av_pp_at(t, BEF_WD)                      # noqa: F821
+    allowance = free_wd_allow(t)
+    return min(asked, allowance)
 
 
 def wd_pp(t):
@@ -2822,8 +2963,15 @@ def wd_pp(t):
 
 
 def wd_free_pp(t):
-    """The portion of G_total inside the Free Withdrawal Amount, free of charge [S1][S2]."""
-    return min(wd_pp(t), free_wd_avail(t))
+    """The portion of G_total inside the Free Withdrawal Amount, free of charge [S1][S2].
+
+    ``min(wd_pp(t), free_wd_avail(t))``, each operand bound to a local in that order, as
+    ``RILA_US_S`` evaluates them: compiled, the two operands of a ``min`` are evaluated
+    right to left, and the two can raise from different months.
+    """
+    wd = wd_pp(t)
+    avail = free_wd_avail(t)
+    return min(wd, avail)
 
 
 def free_wd_remain(t):
@@ -2910,12 +3058,28 @@ def wd_alloc_pp(t, bucket):
     the prospectuses not prescribing an allocation for an unspecified withdrawal; with a
     Fixed and a Holding Account present the model extends the same rule to all three
     buckets. On a single-option model point with empty general accounts the whole
-    withdrawal falls on the option. The buckets are the codes ``OPTION``, ``FIXED`` and
-    ``HOLDING``.
+    withdrawal falls on the option.
+
+    ``RILA_US_S`` adds the three buckets' values with Python's ``sum``, which CPython 3.12
+    and later compensates on floats, Neumaier's way, so the loop here does the same over
+    the codes ``OPTION``, ``FIXED`` and ``HOLDING``, 0 to 2, from ``0.0 +`` the first,
+    adding the compensation once at the end where it is finite: ``RILA_US_S``'s double,
+    where a running sum is not, once the Holding Account is not empty.
     """
     if wd_pp(t) <= 0.0:
         return 0.0
-    total = sum(wd_bucket_value_pp(t, b) for b in (OPTION, FIXED, HOLDING))
+    total = 0.0
+    comp = 0.0
+    for b in range(3):
+        x = wd_bucket_value_pp(t, b)
+        added = total + x
+        if abs(total) >= abs(x):
+            comp = comp + ((total - added) + x)
+        else:
+            comp = comp + ((x - added) + total)
+        total = added
+    if comp != 0.0 and abs(comp) <= 1.7976931348623157e308:
+        total = total + comp
     if total <= 0.0:
         return 0.0
     return wd_pp(t) * wd_bucket_value_pp(t, bucket) / total
@@ -2974,7 +3138,9 @@ def death_ben_pp(t):
     are not independent, and a deterministic run understates its cost.
     """
     if age_at_entry() <= db_rop_max_issue_age:                       # noqa: F821
-        return max(av_pp(t), rop_pp(t))
+        av = av_pp(t)
+        rop = rop_pp(t)
+        return max(av, rop)
     return av_pp(t)
 
 
@@ -3004,24 +3170,26 @@ def mort_rate(t):
     return min(rate * mort_ae_factor, 1.0)                           # noqa: F821
 
 
-def mort_rate_base_at(x):
-    """The table's annual mortality rate at attained age ``x`` for the model point's sex.
+def mort_rate_base_at(a):
+    """The table's annual mortality rate at attained age ``a`` for the model point's sex.
 
     The mortality table's one reader, keyed by attained age, so that no per-month cell
-    joins on the table: the rate at ``(x, mort_schedule())`` in
+    joins on the table: the rate at ``(a, mort_schedule())`` in
     ``Data.mort_table_by_number``, the table keyed by the number ``Data`` gives each sex.
     It asks ``Data.mort_table_count`` first, so a projection meets the table's checks
     before it reads a rate, and an age the table does not rate for the sex, one below 0,
     or one past ``Data.read_last_age``, 121, the oldest age any projection reads, is
     refused, ``ValueError`` naming the point and the age, as the released ``RILA_US_SEC``
-    refuses it. :func:`mort_rate` calls it in cover only, at the issue age or more.
+    refuses it. :func:`mort_rate` calls it in cover only, at the issue age or more. The
+    parameter is ``a``, ``RILA_US_S``'s ``x``, so that no engine cell's parameter shares
+    the name of a size ``spec_sec.py`` gives.
     """
     data.mort_table_count()                                          # noqa: F821
     table = data.mort_table_by_number()                              # noqa: F821
-    key = (x, mort_schedule())
-    if x < 0 or key not in table.index or x > data.read_last_age:    # noqa: F821
+    key = (a, mort_schedule())
+    if a < 0 or key not in table.index or a > data.read_last_age:    # noqa: F821
         raise ValueError(
-            f"point_id {point_id}: the mortality table holds no rate at age {x}")  # noqa
+            f"point_id {point_id}: the mortality table holds no rate at age {a}")  # noqa
     return float(table.loc[key, "mort_rate"])
 
 
@@ -3060,7 +3228,8 @@ def lapse_rate_base_py(y):
     year = 0
     for i in table.index:
         if bool(i <= y):
-            year = max(year, int(i))
+            if int(i) > year:
+                year = int(i)
     if year not in table.index:
         raise ValueError(
             f"point_id {point_id}: the lapse table holds no rate at or before contract "  # noqa
@@ -3076,14 +3245,15 @@ def lapse_shock_year():
     shock with it - the construction :mod:`.UL_US_S` uses. On the 7-7-6-5-4-3-0
     schedule that is contract year 7, which on this 6-year chassis is also the first year
     following a Term End Date [S1][S2]. The table's years run ``0 .. n - 1``, which
-    ``Data.surr_charge_count`` checks, so an explicit loop over them through
-    :func:`surr_charge_rate_at` finds the first charge-free year where ``RILA_US_S``
+    ``Data.surr_charge_count`` checks, so an explicit loop over them reads
+    ``Data.surr_charge_table`` and finds the first charge-free year where ``RILA_US_S``
     takes the ``min`` of a list; with none, it is the year after the schedule runs out,
-    as there.
+    as there. It reads the table, not :func:`surr_charge_rate_at`, so that a table longer
+    than that cell's cache never calls it past it.
     """
     n = data.surr_charge_count()                                     # noqa: F821
     for cy in range(n):
-        if surr_charge_rate_at(cy) <= 0.0:
+        if data.surr_charge_table().loc[cy, "surr_charge_rate"] <= 0.0:  # noqa: F821
             return cy + 1
     return n + 1
 
@@ -3392,7 +3562,11 @@ def withdrawals(t):
 
 
 def claims(t, kind):
-    """Benefit outgo in month t, for one ``kind`` or, with ``kind`` ``ALL``, all three."""
+    """Benefit outgo in month t, for one ``kind`` or, with ``ALL``, all three.
+
+    ``ALL`` is ``RILA_US_S``'s ``kind=None``: its total, the three kinds added with ``+``
+    in its order, so that the sign of a zero total is ``RILA_US_S``'s too.
+    """
     if kind == ALL:                                                  # noqa: F821
         return (claims(t, DEATH) + claims(t, LAPSE) + claims(t, MATURITY))
     return claim_pp(t, kind) * pols_decr(t, kind)
@@ -3409,7 +3583,8 @@ def claims_over_av(t, kind):
     Signed. Negative on a surrender inside the charge period, where the contract pays out
     less than the Account Value it releases; positive on a death claim where the
     return-of-premium guarantee bites. A reconciliation quantity, not a cash flow of its
-    own. ``kind`` ``ALL`` sums the three kinds.
+    own. ``ALL`` is ``RILA_US_S``'s ``kind=None``, the three kinds added with ``+``, as
+    :func:`claims` adds them.
     """
     if kind == ALL:                                                  # noqa: F821
         return (claims_over_av(t, DEATH) + claims_over_av(t, LAPSE)
@@ -3730,8 +3905,10 @@ def result_iv():
     Index level, index performance, the fixed income asset proxy, one column per
     replicating-portfolio leg, the derivative asset proxy, the trading cost, the interim
     value and the Investment Amount, each measured before the roll split so the columns
-    line up with the notes; a leg's column is named for its code. Indexed ``t = 0 ... proj_len() - 1``; before issue every
-    column is 0.0, the index level included, which no market path is read for there.
+    line up with the notes. Indexed ``t = 0 ... proj_len() - 1``; before issue every
+    column is 0.0, the index level included, which no market path is read for there. The
+    legs are :func:`opt_leg`'s, in ``RILA_US_S``'s order, each column named as
+    ``RILA_US_S`` names it, its leg's name in lower case.
     """
     names = ("atm_call", "otm_call", "otm_put", "atm_put", "floor_put", "step_binary",
              "edge_binary")
@@ -3742,7 +3919,8 @@ def result_iv():
         "tau": [tau(t) for t in ts],
         "fixed_proxy_pp": [fixed_proxy_pp(t, BEF_ROLL) for t in ts],
     }
-    for leg in opt_legs():
+    for i in range(opt_leg_count()):
+        leg = opt_leg(i)
         out[names[leg]] = [opt_component_pp(t, leg, BEF_ROLL) for t in ts]
     out["deriv_proxy_pp"] = [deriv_proxy_pp(t, BEF_ROLL) for t in ts]
     out["trading_cost_pp"] = [trading_cost_pp(t, BEF_ROLL) for t in ts]

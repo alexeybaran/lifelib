@@ -62,7 +62,7 @@ for key in mx_model.Data.model_point_table().index:
         p.guar_min_rate(getattr(projection, kind))
     for bucket in BUCKETS:
         p.roll_share(getattr(projection, bucket))
-    legs = p.opt_legs()
+    legs = [p.opt_leg(i) for i in range(p.opt_leg_count())]
     for t in range(p.proj_len() + 1):
         p.duration_mth(t), p.fixed_leg_yield(t), p.nge_spread_implied(t)
         p.free_wd_base(t), p.free_wd_allow(t)

@@ -936,6 +936,16 @@ def point_id():
     return labels.to_numpy(dtype="int64")
 
 
+def cap_uncapped():
+    """The cap of an uncapped option, ``+inf``, a float.
+
+    ``RILA_US_S``'s ``math.inf``, which ``Projection.cap_rate`` returns for an uncapped
+    option: a C double holds it, and a compiled formula reads it here rather than from the
+    ``math`` module.
+    """
+    return float("inf")
+
+
 def scenario_number():
     """Each model point's market scenario, numbered from 1: int64 [point].
 
