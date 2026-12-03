@@ -109,9 +109,12 @@ def undefined(data_src, proj_src):
                     out.add(f"data.{f.attr}")
             elif isinstance(f, ast.Name) and f.id not in p and f.id not in params and not hasattr(builtins, f.id):
                 out.add(f.id)
-    for n in ast.walk(ast.parse(data_src)):
+    dtree = ast.parse(data_src)
+    bound = {n.id for n in ast.walk(dtree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
+    bound |= {n.arg for n in ast.walk(dtree) if isinstance(n, ast.arg)}
+    for n in ast.walk(dtree):
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Name):
-            if n.func.id not in d and not hasattr(builtins, n.func.id):
+            if n.func.id not in d and n.func.id not in bound and not hasattr(builtins, n.func.id):
                 out.add(f"Data:{n.func.id}")
     return sorted(out)
 
