@@ -22,8 +22,8 @@ recipe, the departure kinds and the harness are in `sech/ADAPT-RECIPE.md`; MYGA 
   - The released compile step: Data +6,070/−202, Projection +5,037/−2,861.
   - The higher-level texts: Data +2,253/−93, Projection +3,219/−1,564.
 - **Departures.** Six models needed nothing beyond the four things every model takes (section 2). The other
-  thirteen needed one or two further departures each. Six of those are already the adjusted `X_S` model's own
-  forms: IP, FIA, RILA, MYGA, VUL and IUL.
+  thirteen needed one or two further departures each. Four of those are already the adjusted `X_S` model's own
+  forms: IP, FIA, RILA and MYGA.
 - **Compiler.** One change was made, the strict audit's prefix-view fix from `dc5608c` to `e23959e`, 3 lines. Four
   rules were sized and not built, sized in the compiler fork's `devnotes/sec-gap-sizing.md` (`93aa36c`, branch
   `r5/reads-no-recorder`):

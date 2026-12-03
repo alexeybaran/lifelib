@@ -361,7 +361,12 @@ The values are bit-identical.
 | `Data.read_last_mth`, the arrays' width, and the other array extents | `read_last_mth` kept, as a Reference, for the clamp; the others removed | – (no released refusal on inputs) |
 | `proj_len` refuses a policy whose mortality table stops before age 99, reading the table's last age from an extent array | kept, written as `(maturity_age - 1, mort_schedule()) not in data.mort_rates_by_number().index` | this is the check |
 
-The committed policies reach none of these error paths; no run on this page was made to reach them.
+The committed policies reach none of these error paths. Two runs were made to reach them, both comparing the
+released model and the higher-level version by direct calls: a probe of `scenario_rate` on doctored rate
+scenarios, one with a row at month 1,400 and one whose first month is moved before 0, at months 0, 1,320, 1,321, 1,322,
+1,400 and 2,000, where the two return the same level, and at −1, where both refuse; and the domain grid over
+every `Projection` cell that reads a table, on the committed and doctored tables, 115 cells and 666,149 calls with
+no difference (`sech/CASE-ALL.md`, section 2).
 
 ## 6. Limits and open points
 
