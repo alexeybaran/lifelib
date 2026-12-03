@@ -75,18 +75,6 @@
   "4",
   "the no-scale guard and refusal dropped for the table's KeyError; per-policy vector read becomes .loc (3)"
  ],
- "Projection.claims": [
-  "B",
-  "claims_death and claims_lapse inlined as kinds of one claims(t, kind) as SE writes it; ALL is sum over the kinds (8)"
- ],
- "Projection.net_cf": [
-  "B",
-  "calls claims(t, ALL) as SE writes it, with claims_death and claims_lapse inlined into claims"
- ],
- "Projection.ALL": [
-  "B",
-  "the ALL kind constant SE's claims(t, kind) uses, with claims_death and claims_lapse inlined"
- ],
  "Data.has_surr_charge": [
   "1",
   "a boolean column the released text parses through its text; the higher text reads the boolean from the row, as its Projection reader does"

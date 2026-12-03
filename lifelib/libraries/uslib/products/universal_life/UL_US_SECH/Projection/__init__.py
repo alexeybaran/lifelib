@@ -95,7 +95,10 @@ On a point issued at ``t = 0`` the two clocks coincide and this model computes w
 :mod:`~.UL_US_S` computes: every cell the two share agrees at every argument
 :mod:`~.UL_US_S` evaluates in its sweep, but for three whose meaning changed,
 ``pols_if_init``, now the count already in force at the valuation date, ``model_point``,
-a row of another table, and ``result_pols``, which gains the month's new business. That
+a row of another table, and ``result_pols``, which gains the month's new business, and
+``coi_rate_scale``, which this model replaces with :func:`coi_schedule`. S's ``claims(t,
+kind)`` is :func:`claims_death` and :func:`claims_lapse` here, and its total,
+``claims(t, None)``, is :func:`claims`. That
 is how :mod:`~.UL_US_S`'s goldens on its new-business points carry over, the worked
 example among them, and ``tests/test_model_conventions.py`` asserts it cell by cell. On
 point 3 the projection is :mod:`~.UL_US_S`'s, month for month, its expenses apart, which
@@ -158,7 +161,7 @@ are weighted by ``pols_if(t)``; death claims by ``pols_if(t) * mort_rate_mth(t)`
 surrender payments by ``pols_if(t) * (1 - mort_rate_mth(t)) * lapse_rate_mth(t)``.
 Partial withdrawals also fall at BOM and are weighted by ``pols_if(t)``, but they are
 :func:`withdrawals`, a cash flow line of their own rather than a ``kind`` of
-:func:`claims`.
+:func:`claim_pp`.
 
 .. rubric:: Counts
 
@@ -229,7 +232,8 @@ monthly cell compares text, and ``UL_US_S``'s label accessors are kept as they a
 reporting. The per-point joins that key the class factor, the COI scale and the
 surrender-charge schedule read the number ``Data`` gives each key instead,
 :func:`class_number`, :func:`coi_schedule` and :func:`surr_charge_number`, each a column
-of the point's row.
+of the point's row. Each of ``UL_US_S``'s claim kinds is a cell, ``claims_<kind>(t)``, and
+:func:`claims` their total, as in the family's other compiled models.
 
 The technical notes use compact actuarial symbols instead. The mapping is:
 
@@ -363,8 +367,9 @@ l(0)                       pols_if_init                    In force at the valua
 (lapses)                   pols_lapse(t)                   Lapses in month t
 (none)                     pols_maturity(t)                Maturities: always zero
 (premium income)           premiums(t)                     Premium income
-(death claims)             claims(t, DEATH)              Death claims
-(surrender outgo)          claims(t, LAPSE)              Surrender payments
+(death claims)             claims_death(t)                 Death claims
+(surrender outgo)          claims_lapse(t)                 Surrender payments
+(claims)                   claims(t)                       Death and surrender claims
 (withdrawal outgo)         withdrawals(t)                  Withdrawal payments
 (maintenance)              expenses(t)                     Maintenance expenses
 (percent of premium)       premium_taxes(t)                Premium tax / %-of-premium
@@ -432,10 +437,10 @@ policy years the schedule exceeds the account value and the two differ by a lot.
 The notes' cash flow table lists "Withdrawal outgo" beside "Death claims" and
 "Surrender outgo", but a partial withdrawal is a payment made on the **owner's
 election**, not on a contingency, so it is not a claim here: it is :func:`withdrawals`,
-its own cash flow line and its own ``result_cf()`` column, and ``"WITHDRAWAL"`` is not
-a ``kind`` of :func:`claims` or of :func:`claim_pp`. The consequence to hold on to is
-that ``claims(t, ALL)`` is the death and surrender total *only*, so
-:func:`net_cf` subtracts :func:`withdrawals` as a separate term. The per-policy amount
+its own cash flow line and its own ``result_cf()`` column, and no ``kind`` of
+:func:`claim_pp` is a withdrawal. The consequence to hold on to is that
+:func:`claims`, the total, is the death and surrender total *only*, so :func:`net_cf`
+subtracts :func:`withdrawals` as a separate term. The per-policy amount
 stays :func:`wd_pp`, which is the notes' ``W(t)``.
 
 Finally, the notes write ``AV'(t)`` for one quantity and use it for two: the balance
@@ -465,10 +470,9 @@ BEF_WD         4      :func:`av_pp_at`, :func:`av_at`: after the net premium
 BEF_FEE        5      :func:`av_pp_at`, :func:`av_at`: after the withdrawal and its fee
 BEF_INV        6      :func:`av_pp_at`, :func:`av_at`: after the monthly deduction
 EOM            7      :func:`av_at`: after the interest credit, before decrements
-DEATH          0      :func:`claim_pp`, :func:`claims_from_av`, :func:`claims`: death
-LAPSE          1      :func:`claim_pp`, :func:`claims_from_av`, :func:`claims`: surrender
+DEATH          0      :func:`claim_pp`, :func:`claims_from_av`: the death claim
+LAPSE          1      :func:`claim_pp`, :func:`claims_from_av`: the surrender claim
 MATURITY       2      :func:`claims_from_av`: none, the contract never matures
-ALL            3      :func:`claims`: the two kinds' total, ``UL_US_S``'s ``kind=None``
 =============  =====  ===============================================================
 
 The count's timings and the account value's are numbered as one, so a code of one family
@@ -954,7 +958,7 @@ def t_entry():
     ``k`` months later.  It is the base of every recursion: the count, the account value,
     the loan, the face, the year's withdrawal usage, the cumulative premium and the MEC
     latch all open there, from the model point's opening state on a point in force and
-    from the issue values on any other.  No cells in cover reads a month before it.
+    from the issue values on any other.  No cell in cover reads a month before it.
     """
     return max(0, -duration_mth_init())
 
@@ -1161,7 +1165,7 @@ def wd_free_pp(t):
     composite simplifies to 10% of the account value, with no dollar cap and no
     15-year limit **[std]**.
     """
-    allowance = wd_free_rate * av_pp_at(t, BEF_WD)                 # noqa: F821
+    allowance = wd_free_rate * av_pp_at(t, BEF_WD)                   # noqa: F821
     return max(0.0, allowance - wd_used_year(t))
 
 
@@ -1710,10 +1714,11 @@ def cure_premium_pp(t):
     premium load, so the gross payment is ``3 x MD / (1 - pl)``.  A diagnostic; see
     :func:`is_shortfall`.
 
-    ``Data`` admits a load of 1, at which this divides by zero.  ``UL_US_S`` raises
-    Python's ``ZeroDivisionError: float division by zero`` there, and the compiled
-    division's check would raise the same error with another message, so the divisor is
-    checked first and ``UL_US_S``'s own error raised, the same in both engines.
+    ``Data`` admits a load of 1, which ``UL_US_S`` projects in full, since no report
+    reads this cell, and at which this one divides by zero.  ``UL_US_S`` raises Python's
+    ``ZeroDivisionError: float division by zero`` there, and the compiled division's
+    check would raise the same error with another message, so the divisor is checked
+    first and ``UL_US_S``'s own error raised, the same in both engines.
     """
     if 1 - load_prem_rate() == 0:
         raise ZeroDivisionError("float division by zero")
@@ -2096,7 +2101,7 @@ def claim_pp(t, kind):
         ``NCSV(t)``, the net cash surrender value.
 
     A partial withdrawal is **not** a claim -- it is a payment on the owner's election
-    rather than on a contingency -- so ``"WITHDRAWAL"`` is not a ``kind`` here.  Its
+    rather than on a contingency -- so no ``kind`` here is a withdrawal.  Its
     per-policy amount is :func:`wd_pp` and its cash flow is :func:`withdrawals`; the
     $25 fee is retained by the insurer and is not part of the payment.
     """
@@ -2134,28 +2139,38 @@ def claims_over_av(t):
     return (claim_pp(t, DEATH) - av_pp(t)) * pols_death(t)
 
 
-def claims(t, kind):
-    """Claim outgo in month t, by ``kind``, or with ``ALL`` the total.
+def claims(t):
+    """Claim outgo in month t: death and surrender claims together.
 
-    ``kind`` is ``DEATH`` or ``LAPSE``, or ``ALL``, ``UL_US_S``'s ``kind=None``, for the
-    total, a code (the Space docstring's *Codes*), since a parameter that is sometimes
-    ``None`` compiles to a Python object.  Death claims are
-    weighted by :func:`pols_death` and surrenders by :func:`pols_lapse`, both end-of-month
-    events.
+    :func:`claims_death` and :func:`claims_lapse`, summed left to right from ``0.0``, the
+    total :func:`net_cf` subtracts.  ``UL_US_S``'s ``claims(t, kind=None)`` is both the
+    kinds and their total, a generator summed by Python's ``sum``, which compiles to
+    neither a C parameter nor a C loop; here the kinds are two cells, the ``result_cf``
+    columns, and this is their total.  Python's ``sum`` of floats is compensated, but of
+    two it is their sum, rounded once, which is what this computes, and its ``0.0``
+    start keeps ``sum``'s, which turns two negative zeros to ``0.0``.  So the total is
+    ``UL_US_S``'s float in every month.
 
-    Partial withdrawals are **not** here, neither as a ``kind`` nor in the ``ALL``
-    total: a withdrawal is a payment on the owner's election rather than a claim, and
-    is :func:`withdrawals`.  So ``claims(t, ALL)`` is the death and surrender total only,
-    and :func:`net_cf` subtracts the withdrawal row separately.
+    Partial withdrawals are **not** here, neither as a kind nor in the total: a
+    withdrawal is a payment on the owner's election rather than a claim, and is
+    :func:`withdrawals`.  So ``claims(t)`` is the death and surrender total only, and
+    :func:`net_cf` subtracts the withdrawal row separately.
     """
-    if kind == DEATH:
-        return claim_pp(t, DEATH) * pols_death(t)
-    elif kind == LAPSE:
-        return claim_pp(t, LAPSE) * pols_lapse(t)
-    elif kind == ALL:                                                # noqa: F821
-        return sum(claims(t, k) for k in (DEATH, LAPSE))
-    else:
-        raise ValueError("invalid kind")
+    return 0.0 + claims_death(t) + claims_lapse(t)
+
+
+def claims_death(t):
+    """Death claims in month t: :func:`pols_death` at the death benefit per policy,
+    ``claim_pp(t, DEATH)``, an end-of-month event.  The ``claims_death`` column of
+    :func:`result_cf`."""
+    return claim_pp(t, DEATH) * pols_death(t)                        # noqa: F821
+
+
+def claims_lapse(t):
+    """Surrender claims at the end of month t: :func:`pols_lapse` at the net cash
+    surrender value per policy, ``claim_pp(t, LAPSE)``.  The ``claims_lapse`` column of
+    :func:`result_cf`."""
+    return claim_pp(t, LAPSE) * pols_lapse(t)                        # noqa: F821
 
 
 def withdrawals(t):
@@ -2166,7 +2181,7 @@ def withdrawals(t):
     decrement.
 
     It is a cash flow line of its own -- the ``withdrawals`` column of
-    :func:`result_cf` -- and not a ``kind`` of :func:`claims`, because a withdrawal is
+    :func:`result_cf` -- and not a ``kind`` of :func:`claim_pp`, because a withdrawal is
     a payment the owner elects rather than a claim on a contingency.  The $25
     withdrawal fee is retained by the insurer and is not part of the payment; see
     :func:`wd_fees`.
@@ -2265,7 +2280,7 @@ def net_cf(t):
     not an insurer cash flow, so it does not appear either -- see :func:`check_margin`
     for how it reconciles.
     """
-    return (premiums(t) - claims(t, ALL) - withdrawals(t)
+    return (premiums(t) - claims(t) - withdrawals(t)
             - expenses(t) - premium_taxes(t))
 
 
@@ -2306,9 +2321,9 @@ def check_av_roll_fwd_resid(t):
     1: one number a month, whose magnitude is within ``1e-9`` exactly where
     ``math.isclose`` with both tolerances at ``1e-9`` holds.  Zero outside cover, before
     ``t + 1`` is read, so that nothing reads a month past ``t = proj_len()``.  Returned
-    as ``float(...)`` of the ratio: a real ratio is its own float, and one that is not
-    real, as a decrement rate past 1 would make it, raises here rather than pass the check
-    on its magnitude.
+    as ``float(...)`` of the ratio, as the life chassis returns every residual: a real
+    ratio is its own float, and one that is not real, as a decrement rate past 1 would
+    make it in modelx, raises here rather than pass the check on its magnitude.
     """
     if not is_active(t):
         return 0.0
@@ -2375,9 +2390,10 @@ def result_cf():
     One row per month ``t = 0 .. proj_len() - 1`` from the valuation date, the same month
     for every model point, so the frames of a block line up and sum row by row, and a
     point issued after the valuation date has zeros until its issue month.  The columns
-    are ``UL_US_S``'s.  The surrender column is ``claims_lapse``, matching the
-    ``LAPSE`` ``kind`` that produces it, and partial withdrawals sit in their own
-    ``withdrawals`` column rather than among the claims.  The cash flow columns sum to
+    are ``UL_US_S``'s.  The two claim columns are the cells of their names,
+    :func:`claims_death` and :func:`claims_lapse`, each the claim of the ``kind`` it is
+    named for, and partial withdrawals sit in their own ``withdrawals`` column rather
+    than among the claims.  The cash flow columns sum to
     ``net_cf`` under the income-positive sign convention: ``premiums`` less every other
     flow.
     """
@@ -2386,8 +2402,8 @@ def result_cf():
         {
             "pols_if": [pols_if(t) for t in ts],
             "premiums": [premiums(t) for t in ts],
-            "claims_death": [claims(t, DEATH) for t in ts],
-            "claims_lapse": [claims(t, LAPSE) for t in ts],
+            "claims_death": [claims_death(t) for t in ts],
+            "claims_lapse": [claims_lapse(t) for t in ts],
             "withdrawals": [withdrawals(t) for t in ts],
             "expenses": [expenses(t) for t in ts],
             "premium_taxes": [premium_taxes(t) for t in ts],
@@ -2485,8 +2501,6 @@ DEATH = 0
 LAPSE = 1
 
 MATURITY = 2
-
-ALL = 3
 
 issue_age_min = 18
 
