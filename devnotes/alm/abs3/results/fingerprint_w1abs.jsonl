@@ -1,0 +1,318 @@
+{"item": "deal[-8].spec", "sha256": "3f2324d5289b30c2a59f6f041bdf94dbe97f4f8675ac6f8628d9ad4cfe126698", "sum": "1111.96", "shape": [8]}
+{"item": "deal[-7].spec", "sha256": "fae35eb31847390e9f40291ee7d93f83b7954ef51830d1c6614e276cc6656c39", "sum": "1110.96", "shape": [8]}
+{"item": "deal[-6].spec", "sha256": "6c31417068f3737137f34ede7a3efdc942fee90fd26d1c23e640be6b6aac4503", "sum": "1109.96", "shape": [8]}
+{"item": "deal[-5].spec", "sha256": "d99c825baa7e87ccd0298ed28812d5ed6af5dd116b48effdeead7dad4164b028", "sum": "1108.96", "shape": [8]}
+{"item": "deal[-4].spec", "sha256": "ea6652c22e7de1ac36d3cf2a1438f31428838f9c55c79ec61e9ad662ca490edc", "sum": "1107.96", "shape": [8]}
+{"item": "deal[-3].spec", "sha256": "a60f9f12aab925551826b4cd9c90c104e39858f36280ce17d5b0459f1c7f07cb", "sum": "1106.96", "shape": [8]}
+{"item": "deal[-2].spec", "sha256": "0d7808251f90854b2eaece46e61f90e0b5ae5eb4f6fe480f66afc9071fbe16c9", "sum": "1105.96", "shape": [8]}
+{"item": "deal[-1].spec", "sha256": "bbfdfc19b81acbf20489f5f8dd2e05459afdda37bc36e9a54b961fa7359bb99a", "sum": "1104.96", "shape": [8]}
+{"item": "deal[23].spec", "sha256": "6fac20a9a5534e5b75da152338a9de5c001d636fd02ee7235f071368c07c228d", "sum": "5552.0", "shape": [8]}
+{"item": "deal[47].spec", "sha256": "f1093abd2366513b1aa808a8a45c95321aaf78697c41cd246cad835d11440c15", "sum": "5600.0", "shape": [8]}
+{"item": "deal[71].spec", "sha256": "156606f6a27b99a6fe1c854104d556a260d3dfa8443f9079565ce435dd0c4816", "sum": "5648.0", "shape": [8]}
+{"item": "deal[95].spec", "sha256": "4fae22c07aced0634a7e4f957535f900d6841a586dc3675ff4645ac876219b24", "sum": "5696.0", "shape": [8]}
+{"item": "deal[119].spec", "sha256": "ccc54a57efe508574ac2df1c6a94bdb857061cefab3635cdca5efcbfb01047d1", "sum": "5744.0", "shape": [8]}
+{"item": "deal[143].spec", "sha256": "226ff86dde09fcd2051bf0dfbd5984a5fae50ddda2328baeaace9de51970f876", "sum": "5792.0", "shape": [8]}
+{"item": "deal[167].spec", "sha256": "332b7279cbc812758570ab71e3f4c7e46e7faa2a14804e74c836b0a4c3fdd770", "sum": "5840.0", "shape": [8]}
+{"item": "deal[191].spec", "sha256": "242ce6f8808b34e53aa77e4ad602e3106a40308bce13c8a7ec3924e8b247832e", "sum": "5888.0", "shape": [8]}
+{"item": "deal[215].spec", "sha256": "6a63b8f104a41489f8c7fbe8587024beb645adfb9ae10feb5c9becb52776a430", "sum": "5936.0", "shape": [8]}
+{"item": "deal[239].spec", "sha256": "7cfaa391208d6f58c2bf1e06bcf1b25010344033ddac8d5478f61cc76950386e", "sum": "5984.0", "shape": [8]}
+{"item": "deal[263].spec", "sha256": "e672a31c7f117d8fc09cde77e8c5d19f22aa55c9f7c557a63192a5c9e7150646", "sum": "6032.0", "shape": [8]}
+{"item": "deal[287].spec", "sha256": "3009cc3c8a5a97343dab5c5a4d2cf10e39f65b86d773989de17e461bf572c341", "sum": "6080.0", "shape": [8]}
+{"item": "deal[311].spec", "sha256": "7fa466f815b9eeb9bf1e5878cdece12e67f25c69d71ac5955af6468ceb467528", "sum": "6128.0", "shape": [8]}
+{"item": "deal[335].spec", "sha256": "c1be57be829fec258bf43795019c8edb18bf802c521991c3be4237e816e91314", "sum": "6176.0", "shape": [8]}
+{"item": "deal[359].spec", "sha256": "c67b343131dce0eafff4220d8405d1c95ef97820da98a21927bd6c3df0d63052", "sum": "6224.0", "shape": [8]}
+{"item": "deal[383].spec", "sha256": "3279a3a7fc42ed61b0e342feb38beb0007925974351039ffc6cc208f694c5c81", "sum": "6272.0", "shape": [8]}
+{"item": "deal[407].spec", "sha256": "eece945f6ba4fe11c306050b6f6011c0c56b8f468f10176495feceb97c4595b8", "sum": "6320.0", "shape": [8]}
+{"item": "deal[431].spec", "sha256": "463596bcb8a72f075ddf3888ea25c8cc5bb0fbb2ad0c12b4d05fa0640046bd23", "sum": "6368.0", "shape": [8]}
+{"item": "deal[455].spec", "sha256": "a48a52632490beb11fbc4d465587e93e8f7fb60755f928c8cda0fd2f9a948acc", "sum": "6416.0", "shape": [8]}
+{"item": "deal[479].spec", "sha256": "f8fcb7392964c38a3eb3c9a5ac53fcbe2f72a7d5e6d0271b03e64cd5d4e10b0c", "sum": "6464.0", "shape": [8]}
+{"item": "deal[503].spec", "sha256": "1f3732eaba5707b4d5c920e2d842e74061af6896fe8ef585a998ae0be717358d", "sum": "6512.0", "shape": [8]}
+{"item": "deal[527].spec", "sha256": "e8f59c89bd8f58fbb5a88f4bac71de1728cb54d56e9c111254c4988f502aa4dc", "sum": "6560.0", "shape": [8]}
+{"item": "deal[551].spec", "sha256": "f176989f7f66159aad02a05ec12821905464d43cf0a4ce819f30f03324cbf4fa", "sum": "6608.0", "shape": [8]}
+{"item": "deal[575].spec", "sha256": "8193e3aec69009dc96d1028688e040494948b2fa959aa989439c40bf94909767", "sum": "6656.0", "shape": [8]}
+{"item": "coefs[0]", "sha256": "54b9cd8cc19e34489f960ecadc8a49548ac3ceeaf62201ea5fe3075738bffaa0", "sum": "31.3995", "shape": [7]}
+{"item": "coefs[1]", "sha256": "93a73b5513cbee945a5c1f9d81b517c827bf94c9d0a43e3fa483cc70c1220958", "sum": "895.8059999999999", "shape": [11]}
+{"item": "coefs[2]", "sha256": "ef755fc88072da70183af5ac8217ac479f027f59597c2ef39749b436b9f149aa", "sum": "1.9", "shape": [5]}
+{"item": "terms.tr_share", "sha256": "55c40404f5e2c8aa527dabf7dba947bffa67eaaa34036adc8bf7acb1789f17e5", "sum": "0.9199999999999999", "shape": [4]}
+{"item": "terms.tr_float", "sha256": "ce1e3a71638b2793e287518687979eed6e01426f40d36d76f71dbcec76b90702", "sum": "2.0", "shape": [4]}
+{"item": "terms.tr_group", "sha256": "bd2fbb4b3dcb9759dc89566c14a28f425b78dffd163b7e15d2301d757879480d", "sum": "3.0", "shape": [4]}
+{"item": "terms.tr_coupon", "sha256": "b48a734c28b575811eeabe50ba11ac396282a3880be872403df780902ceeac83", "sum": "0.135", "shape": [4]}
+{"item": "terms.cumloss_limit", "sha256": "8ad0cffb184b90d3e6eefc761665201da88b8597bd7950e0e4a7132209f2c31d", "sum": "0.06", "shape": [3]}
+{"item": "run[0].opening.units[0]", "sha256": "130143ec262c792081c88f0b2a717284aa8279c8fa6a59ca8c9052f0c68cc4e3", "sum": "556547.2267100165", "shape": [5000]}
+{"item": "run[0].opening.units[1]", "sha256": "93044be4ef8ac021e95bbb25d2d78dad536188a837c5164356cdb8a7940b788a", "sum": "61525.02123760786", "shape": [32]}
+{"item": "run[2].opening.units[0]", "sha256": "130143ec262c792081c88f0b2a717284aa8279c8fa6a59ca8c9052f0c68cc4e3", "sum": "556547.2267100165", "shape": [5000]}
+{"item": "run[2].opening.units[1]", "sha256": "93044be4ef8ac021e95bbb25d2d78dad536188a837c5164356cdb8a7940b788a", "sum": "61525.02123760786", "shape": [32]}
+{"item": "run[900].opening.units[0]", "sha256": "44c9f9da5c0a41fc3834460a94388f67b3179709379aa80485b888c8612d3c1b", "sum": "3000.0", "shape": [15]}
+{"item": "run[900].opening.units[1]", "sha256": "854d1cc2b67a05491c45c4962a0438be2cda8666b70072dd166a36471f2af71a", "sum": "16000.0", "shape": [8]}
+{"item": "run[901].opening.units[0]", "sha256": "44c9f9da5c0a41fc3834460a94388f67b3179709379aa80485b888c8612d3c1b", "sum": "3000.0", "shape": [15]}
+{"item": "run[901].opening.units[1]", "sha256": "854d1cc2b67a05491c45c4962a0438be2cda8666b70072dd166a36471f2af71a", "sum": "16000.0", "shape": [8]}
+{"item": "run[902].opening.units[0]", "sha256": "44c9f9da5c0a41fc3834460a94388f67b3179709379aa80485b888c8612d3c1b", "sum": "3000.0", "shape": [15]}
+{"item": "run[902].opening.units[1]", "sha256": "854d1cc2b67a05491c45c4962a0438be2cda8666b70072dd166a36471f2af71a", "sum": "16000.0", "shape": [8]}
+{"item": "run[903].opening.units[0]", "sha256": "44c9f9da5c0a41fc3834460a94388f67b3179709379aa80485b888c8612d3c1b", "sum": "3000.0", "shape": [15]}
+{"item": "run[903].opening.units[1]", "sha256": "e381952704a0bb1f41a17f12e4794c91b740eeca10644f7fd5c44811d165f304", "sum": "400000.0", "shape": [1]}
+{"item": "run[904].opening.units[0]", "sha256": "44c9f9da5c0a41fc3834460a94388f67b3179709379aa80485b888c8612d3c1b", "sum": "3000.0", "shape": [15]}
+{"item": "run[904].opening.units[1]", "sha256": "e381952704a0bb1f41a17f12e4794c91b740eeca10644f7fd5c44811d165f304", "sum": "400000.0", "shape": [1]}
+{"item": "run[905].opening.units[0]", "sha256": "44c9f9da5c0a41fc3834460a94388f67b3179709379aa80485b888c8612d3c1b", "sum": "3000.0", "shape": [15]}
+{"item": "run[905].opening.units[1]", "sha256": "e381952704a0bb1f41a17f12e4794c91b740eeca10644f7fd5c44811d165f304", "sum": "400000.0", "shape": [1]}
+{"item": "run[906].opening.units[0]", "sha256": "44c9f9da5c0a41fc3834460a94388f67b3179709379aa80485b888c8612d3c1b", "sum": "3000.0", "shape": [15]}
+{"item": "run[906].opening.units[1]", "sha256": "e381952704a0bb1f41a17f12e4794c91b740eeca10644f7fd5c44811d165f304", "sum": "400000.0", "shape": [1]}
+{"item": "run[907].opening.units[0]", "sha256": "44c9f9da5c0a41fc3834460a94388f67b3179709379aa80485b888c8612d3c1b", "sum": "3000.0", "shape": [15]}
+{"item": "run[907].opening.units[1]", "sha256": "e381952704a0bb1f41a17f12e4794c91b740eeca10644f7fd5c44811d165f304", "sum": "400000.0", "shape": [1]}
+{"item": "run[910].opening.units[0]", "sha256": "44c9f9da5c0a41fc3834460a94388f67b3179709379aa80485b888c8612d3c1b", "sum": "3000.0", "shape": [15]}
+{"item": "run[911].opening.units[0]", "sha256": "44c9f9da5c0a41fc3834460a94388f67b3179709379aa80485b888c8612d3c1b", "sum": "3000.0", "shape": [15]}
+{"item": "run[913].opening.units[0]", "sha256": "44c9f9da5c0a41fc3834460a94388f67b3179709379aa80485b888c8612d3c1b", "sum": "3000.0", "shape": [15]}
+{"item": "run[913].opening.units[1]", "sha256": "854d1cc2b67a05491c45c4962a0438be2cda8666b70072dd166a36471f2af71a", "sum": "16000.0", "shape": [8]}
+{"item": "run[914].opening.units[0]", "sha256": "44c9f9da5c0a41fc3834460a94388f67b3179709379aa80485b888c8612d3c1b", "sum": "3000.0", "shape": [15]}
+{"item": "run[914].opening.units[1]", "sha256": "854d1cc2b67a05491c45c4962a0438be2cda8666b70072dd166a36471f2af71a", "sum": "16000.0", "shape": [8]}
+{"item": "opening_book.a.cf_accrual_period", "sha256": "bc21432077896a71d216f1e75f86307a75afdd0a0c0cf6f77ecc5d2c6a0835a1", "sum": "116703.50277777777", "shape": [296609]}
+{"item": "opening_book.a.cf_amount", "sha256": "a8c1f3514db13a4e8bf96c6ad8046303150c92553a5a0e620c7b8d0dd7ca3649", "sum": "7226.003968398471", "shape": [296609]}
+{"item": "opening_book.a.cf_date", "sha256": "f7ac71b12ef49423d41b23e163ab58b63c110403b1954f3f2204c06c8d4b02a2", "sum": "14569250504.0", "shape": [296609]}
+{"item": "opening_book.a.cf_fixing_date", "sha256": "d1081870b4eb12d63a2b66108f1c53214caefb9738684f06b7bd82da461bdade", "sum": "6447828225.0", "shape": [296609]}
+{"item": "opening_book.a.cf_gearing", "sha256": "905607f967c54fef339e51e3de51a982d6736f93f6a28fe3a4a34b8a85605bea", "sum": "131000.0", "shape": [296609]}
+{"item": "opening_book.a.cf_index_end", "sha256": "6905018de6d1bff776f9434dfed40ca9186da0e4ba3dbaaf4e48941887de6f27", "sum": "6460243670.0", "shape": [296609]}
+{"item": "opening_book.a.cf_index_start", "sha256": "f53ecf29f54d7a8536031cc8c5932ef0e07a46635783d2c3dcd212f3ebf256f2", "sum": "6448281598.0", "shape": [296609]}
+{"item": "opening_book.a.cf_index_tau", "sha256": "2fe86ce742b340ed1c6c94e5850b3aaab58b2a019df536aeb7bead237bc38b34", "sum": "33227.97777777777", "shape": [296609]}
+{"item": "opening_book.a.cf_kind", "sha256": "c0e97945c49f3dd33369ab8ee92411ee074c581acebdfd616704acf1a1a5ba7c", "sum": "131000.0", "shape": [296609]}
+{"item": "opening_book.a.cf_lo", "sha256": "072f7c79fa8a3df9fce8edeab14991823cb0eb0bdbe12f92f382206d69539054", "sum": "1039575933.0", "shape": [7006]}
+{"item": "opening_book.a.cf_month", "sha256": "2a591b292b00f05f5be7e7f2668ab21d7dec1f9f26cba807ff35853ac52327a0", "sum": "33626335.0", "shape": [296609]}
+{"item": "opening_book.a.cf_nominal", "sha256": "5e543a7c07a3efa3221893fb6f552e8799850d77f5f4d4f08622ed9c4587a615", "sum": "182727.91999999998", "shape": [296609]}
+{"item": "opening_book.a.cf_spread", "sha256": "364e9fe955a48a1728d77d8dc31a5d1594e0f410649e72297e29953deb13d135", "sum": "296.90748735747695", "shape": [296609]}
+{"item": "opening_book.a.lg_ccy", "sha256": "e41b02c17b14d562cd43ffd33cb4a7856451cb884fce20b5b10b0cac32206852", "sum": "1120.0", "shape": [7005]}
+{"item": "opening_book.a.lg_disc", "sha256": "9d72c7c52daf4c310c40352dd704a7851484451b5982593650c7dfc79c5dfb02", "sum": "13240.0", "shape": [7005]}
+{"item": "opening_book.a.lg_index", "sha256": "0c16d1e66cbab5adfe4ef4a9d4161fce657faeeab918a30071eaef24fe3a2981", "sum": "-4313.0", "shape": [7005]}
+{"item": "opening_book.a.lg_proj", "sha256": "6db8a22b9d998cbc17cfe403b50e3482634ce35391a95692811e105fb582ca2d", "sum": "1631.0", "shape": [7005]}
+{"item": "opening_book.a.lg_zs", "sha256": "234936b6fd413b64bc470f64913515a424e5307eb60c6f0e06633ef0dd1fa93b", "sum": "13.917165948500458", "shape": [7005]}
+{"item": "opening_book.pk_lo", "sha256": "74918b9a8d1daf0d0175d6a3ad712654a8109a29750cb49ff9d2881c954f8928", "sum": "17547232.0", "shape": [5001]}
+{"item": "opening_book.pk_leg", "sha256": "1b11941fd6c9c703f22b2b91b8b9d6fdb3eb96c1d51eea2e9a1dd26f7c8f7af2", "sum": "24531510.0", "shape": [7005]}
+{"item": "opening_book.pk_ratio", "sha256": "03a358b31418fb316297c53bb89ea3a51918c403fdaa7cff0cb3a89b4dbe8bcf", "sum": "7005.0", "shape": [7005]}
+{"item": "template[11].a.cf_accrual_period", "sha256": "8aaf66541d0cc8401a2a8a65896a599509d69833affcede1493002be0db67266", "sum": "13402.511111111111", "shape": [28295]}
+{"item": "template[11].a.cf_amount", "sha256": "fa5fc3463e72cd60f11e38c93a23df85a82bf4a80f02deec4905ab0eae799d3b", "sum": "984.0", "shape": [28295]}
+{"item": "template[11].a.cf_date", "sha256": "e98ab2554485d29c13e69d33abfc6d1d8721efac1403f195c75256f715d63878", "sum": "1409114765.0", "shape": [28295]}
+{"item": "template[11].a.cf_fixing_date", "sha256": "720f10004fde91e153b185594a691c4abfd1a7c102d54b78dfc00b1f84c12490", "sum": "67103992.0", "shape": [28295]}
+{"item": "template[11].a.cf_gearing", "sha256": "738bd0d5cd6ba73d813fc25260a62dc43719aefc3c18c4d980e0f6796d74fd2e", "sum": "1352.0", "shape": [28295]}
+{"item": "template[11].a.cf_index_end", "sha256": "821d9f3eb48bc81a558ae0637b7317c73cef1fcf0997a23eff93b900d40bc2a8", "sum": "67232127.0", "shape": [28295]}
+{"item": "template[11].a.cf_index_start", "sha256": "3b4e2a9d9d7aaf1bef200cca0b44583444dfdb034ec8d78bd8585e6e81e46bbe", "sum": "67108663.0", "shape": [28295]}
+{"item": "template[11].a.cf_index_tau", "sha256": "79b3d17920455b9ac0e4dcc470b1abd73c93297a6e943f9fc8b2dd5f82aa6d6d", "sum": "342.9555555555556", "shape": [28295]}
+{"item": "template[11].a.cf_kind", "sha256": "1feb60f674b2a80bf511a65533ed25e36592beafc2fb698f70e9c0929dad35ae", "sum": "1352.0", "shape": [28295]}
+{"item": "template[11].a.cf_lo", "sha256": "6c3e32bac025d90ee03af3d0bc5ab453c9556f8d132db53b8888e689e5f1a94b", "sum": "14411501.0", "shape": [1035]}
+{"item": "template[11].a.cf_month", "sha256": "22242b367634612645800ace76fc14c1f1ef695010a894450ceefe7dcb18378c", "sum": "3848022.0", "shape": [28295]}
+{"item": "template[11].a.cf_nominal", "sha256": "0dad022960b70ba1d88f58abcc231530096881300c67e8fa58dc7fd26ddd46bb", "sum": "25554.2", "shape": [28295]}
+{"item": "template[11].a.cf_spread", "sha256": "2ce3edc021495cb728f435ec232ecca36cde3511a257b90b9715a8e5b79272df", "sum": "-0.20999999999999996", "shape": [28295]}
+{"item": "template[11].a.lg_ccy", "sha256": "5649c756325862ae9ddca69d5fedaa8bad91e6b33df8e38227262c91b286894e", "sum": "28.0", "shape": [1034]}
+{"item": "template[11].a.lg_disc", "sha256": "383348f2c22fd2b8e7608938cbfc2c96b2b7571522524cc7ae7569120bd5239d", "sum": "2056.0", "shape": [1034]}
+{"item": "template[11].a.lg_index", "sha256": "a6dd39da2414aff3e28c1781921aaac5c22dcc7d2f882be668feb84aa976ad3c", "sum": "-995.0", "shape": [1034]}
+{"item": "template[11].a.lg_proj", "sha256": "c20f90cfec11dfce9d80db83400f1331b464ec60cbe543c1c5f32a53f0d164aa", "sum": "-865.0", "shape": [1034]}
+{"item": "template[11].a.lg_zs", "sha256": "228c6f286d019338cdc5d53df2d9fcc2c0d1bddfc1c6c3561bb7b03309282c84", "sum": "0.2484", "shape": [1034]}
+{"item": "template[11].pk_lo", "sha256": "c219bfb0aa730df3dd71f28dc8c2cb9966ee90c987a8a21d9a95e4d5c2f6cdb7", "sum": "506918.0", "shape": [1007]}
+{"item": "template[11].pk_leg", "sha256": "bf840e39ff4159dfc24bbee78e8cf8d3c475d6a939e203613aa56037af62d03a", "sum": "534061.0", "shape": [1034]}
+{"item": "template[11].pk_ratio", "sha256": "eaac141e967c66cd89ff7306e828d30cc41ddc40249c7b8ca5488699c9f68783", "sum": "1034.0", "shape": [1034]}
+{"item": "template[23].a.cf_accrual_period", "sha256": "09627df0e2444c0a85982cb9828bc43ee0e5f71cc6d41fa3de6296247e2a6b8b", "sum": "13402.519444444446", "shape": [28295]}
+{"item": "template[23].a.cf_amount", "sha256": "fa5fc3463e72cd60f11e38c93a23df85a82bf4a80f02deec4905ab0eae799d3b", "sum": "984.0", "shape": [28295]}
+{"item": "template[23].a.cf_date", "sha256": "9e22aeccc0449356857749c1c6574b29574f86afc5452d887acfe34cb28a64a1", "sum": "1419450017.0", "shape": [28295]}
+{"item": "template[23].a.cf_fixing_date", "sha256": "4ae5a0460f1d774c432326e90a1a13a3ad225f715ffaa60f0e2420877d2ea443", "sum": "67597979.0", "shape": [28295]}
+{"item": "template[23].a.cf_gearing", "sha256": "738bd0d5cd6ba73d813fc25260a62dc43719aefc3c18c4d980e0f6796d74fd2e", "sum": "1352.0", "shape": [28295]}
+{"item": "template[23].a.cf_index_end", "sha256": "ef63b0f9e900c0ac3f9d26655b3bc60d30b1f5ca37659110bea482781bd0ea88", "sum": "67725974.0", "shape": [28295]}
+{"item": "template[23].a.cf_index_start", "sha256": "5c4b222336b36c5a88b79ffb38e941515af8c47820c7b55e4bf1a325844c180b", "sum": "67602502.0", "shape": [28295]}
+{"item": "template[23].a.cf_index_tau", "sha256": "6ee90b0d23f0a71e00463bcb7b1477e5315c52b22f78eb64d20b31e42a7d89e2", "sum": "342.97777777777776", "shape": [28295]}
+{"item": "template[23].a.cf_kind", "sha256": "1feb60f674b2a80bf511a65533ed25e36592beafc2fb698f70e9c0929dad35ae", "sum": "1352.0", "shape": [28295]}
+{"item": "template[23].a.cf_lo", "sha256": "6c3e32bac025d90ee03af3d0bc5ab453c9556f8d132db53b8888e689e5f1a94b", "sum": "14411501.0", "shape": [1035]}
+{"item": "template[23].a.cf_month", "sha256": "65c7399be4170346c8966f3b1cd3ff1f88713b85362e5284b182413eaf67712a", "sum": "4187562.0", "shape": [28295]}
+{"item": "template[23].a.cf_nominal", "sha256": "0dad022960b70ba1d88f58abcc231530096881300c67e8fa58dc7fd26ddd46bb", "sum": "25554.2", "shape": [28295]}
+{"item": "template[23].a.cf_spread", "sha256": "2ce3edc021495cb728f435ec232ecca36cde3511a257b90b9715a8e5b79272df", "sum": "-0.20999999999999996", "shape": [28295]}
+{"item": "template[23].a.lg_ccy", "sha256": "5649c756325862ae9ddca69d5fedaa8bad91e6b33df8e38227262c91b286894e", "sum": "28.0", "shape": [1034]}
+{"item": "template[23].a.lg_disc", "sha256": "383348f2c22fd2b8e7608938cbfc2c96b2b7571522524cc7ae7569120bd5239d", "sum": "2056.0", "shape": [1034]}
+{"item": "template[23].a.lg_index", "sha256": "a6dd39da2414aff3e28c1781921aaac5c22dcc7d2f882be668feb84aa976ad3c", "sum": "-995.0", "shape": [1034]}
+{"item": "template[23].a.lg_proj", "sha256": "c20f90cfec11dfce9d80db83400f1331b464ec60cbe543c1c5f32a53f0d164aa", "sum": "-865.0", "shape": [1034]}
+{"item": "template[23].a.lg_zs", "sha256": "228c6f286d019338cdc5d53df2d9fcc2c0d1bddfc1c6c3561bb7b03309282c84", "sum": "0.2484", "shape": [1034]}
+{"item": "template[23].pk_lo", "sha256": "c219bfb0aa730df3dd71f28dc8c2cb9966ee90c987a8a21d9a95e4d5c2f6cdb7", "sum": "506918.0", "shape": [1007]}
+{"item": "template[23].pk_leg", "sha256": "bf840e39ff4159dfc24bbee78e8cf8d3c475d6a939e203613aa56037af62d03a", "sum": "534061.0", "shape": [1034]}
+{"item": "template[23].pk_ratio", "sha256": "eaac141e967c66cd89ff7306e828d30cc41ddc40249c7b8ca5488699c9f68783", "sum": "1034.0", "shape": [1034]}
+{"item": "template[35].a.cf_accrual_period", "sha256": "0ca993e548483493fae9be4b8e332765c130bffa90c0e0cd51ab865c4c16bcf0", "sum": "13403.141666666666", "shape": [28295]}
+{"item": "template[35].a.cf_amount", "sha256": "fa5fc3463e72cd60f11e38c93a23df85a82bf4a80f02deec4905ab0eae799d3b", "sum": "984.0", "shape": [28295]}
+{"item": "template[35].a.cf_date", "sha256": "1c669469a95899ac01d82fdfe4b8bb891d06e0de7552f628caa3c465ebcf24a1", "sum": "1429769685.0", "shape": [28295]}
+{"item": "template[35].a.cf_fixing_date", "sha256": "23cdedd898f2df2839d616e4009b74643b4024a7a5190c54fdf54a97c8c14e1d", "sum": "68090541.0", "shape": [28295]}
+{"item": "template[35].a.cf_gearing", "sha256": "738bd0d5cd6ba73d813fc25260a62dc43719aefc3c18c4d980e0f6796d74fd2e", "sum": "1352.0", "shape": [28295]}
+{"item": "template[35].a.cf_index_end", "sha256": "90fc502248d86a99a77d0f56981129e655e20cb0d6e50b60b249377efa00606d", "sum": "68218630.0", "shape": [28295]}
+{"item": "template[35].a.cf_index_start", "sha256": "8033bcfd111b1886dd0f728062b7d6c45d9a689c5e33a4aeab5cf9156f3c6753", "sum": "68095152.0", "shape": [28295]}
+{"item": "template[35].a.cf_index_tau", "sha256": "f65695e4e12df2814f5217c935e99610374e69ac78f6a3b3ac88c2a0ff8e99f5", "sum": "342.9944444444444", "shape": [28295]}
+{"item": "template[35].a.cf_kind", "sha256": "1feb60f674b2a80bf511a65533ed25e36592beafc2fb698f70e9c0929dad35ae", "sum": "1352.0", "shape": [28295]}
+{"item": "template[35].a.cf_lo", "sha256": "6c3e32bac025d90ee03af3d0bc5ab453c9556f8d132db53b8888e689e5f1a94b", "sum": "14411501.0", "shape": [1035]}
+{"item": "template[35].a.cf_month", "sha256": "1e9866274c223c662c6cd659a35923854f56508a339286f7b6eb55d71161d95c", "sum": "4527102.0", "shape": [28295]}
+{"item": "template[35].a.cf_nominal", "sha256": "0dad022960b70ba1d88f58abcc231530096881300c67e8fa58dc7fd26ddd46bb", "sum": "25554.2", "shape": [28295]}
+{"item": "template[35].a.cf_spread", "sha256": "2ce3edc021495cb728f435ec232ecca36cde3511a257b90b9715a8e5b79272df", "sum": "-0.20999999999999996", "shape": [28295]}
+{"item": "template[35].a.lg_ccy", "sha256": "5649c756325862ae9ddca69d5fedaa8bad91e6b33df8e38227262c91b286894e", "sum": "28.0", "shape": [1034]}
+{"item": "template[35].a.lg_disc", "sha256": "383348f2c22fd2b8e7608938cbfc2c96b2b7571522524cc7ae7569120bd5239d", "sum": "2056.0", "shape": [1034]}
+{"item": "template[35].a.lg_index", "sha256": "a6dd39da2414aff3e28c1781921aaac5c22dcc7d2f882be668feb84aa976ad3c", "sum": "-995.0", "shape": [1034]}
+{"item": "template[35].a.lg_proj", "sha256": "c20f90cfec11dfce9d80db83400f1331b464ec60cbe543c1c5f32a53f0d164aa", "sum": "-865.0", "shape": [1034]}
+{"item": "template[35].a.lg_zs", "sha256": "228c6f286d019338cdc5d53df2d9fcc2c0d1bddfc1c6c3561bb7b03309282c84", "sum": "0.2484", "shape": [1034]}
+{"item": "template[35].pk_lo", "sha256": "c219bfb0aa730df3dd71f28dc8c2cb9966ee90c987a8a21d9a95e4d5c2f6cdb7", "sum": "506918.0", "shape": [1007]}
+{"item": "template[35].pk_leg", "sha256": "bf840e39ff4159dfc24bbee78e8cf8d3c475d6a939e203613aa56037af62d03a", "sum": "534061.0", "shape": [1034]}
+{"item": "template[35].pk_ratio", "sha256": "eaac141e967c66cd89ff7306e828d30cc41ddc40249c7b8ca5488699c9f68783", "sum": "1034.0", "shape": [1034]}
+{"item": "deal[-8].obs_rows", "sha256": "91fd065a22e854365bb95b38aca72ef100ba2ff01c38e32382c0c6af6a35b771", "sum": "24.33356118869815", "shape": [2, 361]}
+{"item": "deal[-8].tape.age0", "sha256": "af4afcbc43a02250a532f41ccc6f381af0b7b150e80509153dd60535706f9e85", "sum": "60766.0", "shape": [1000]}
+{"item": "deal[-8].tape.bal0", "sha256": "1bd931df8416872a669a0f6da19bac9810891271ce1afd7f50f046b282a37235", "sum": "278173398.53", "shape": [1000]}
+{"item": "deal[-8].tape.cap", "sha256": "f62e7e6ad5c164e7122704b648d5f20e4790561b0dd10b7a5de7b63ba06cf2e1", "sum": "740.2124999999999", "shape": [1000]}
+{"item": "deal[-8].tape.cpn0", "sha256": "869e180dc111a1ba72e0b95a8781ee9ed66ffcf3da046462b33ef405d66750ce", "sum": "56.66875", "shape": [1000]}
+{"item": "deal[-8].tape.fico", "sha256": "2ebaeae3f02ae4d125977d89ae7e52b4ead87c59ac5f5df6dc50623b0644f468", "sum": "732501.0", "shape": [1000]}
+{"item": "deal[-8].tape.floor", "sha256": "7b1c838e0f934d948050d8249e6be188126a33b4beb56895202b1fd086fab1d0", "sum": "7.757499999999999", "shape": [1000]}
+{"item": "deal[-8].tape.io", "sha256": "f1490ab2c17a92ea4fc435c5b430a58c011f7059a14c35b301d701849a113ac3", "sum": "21780.0", "shape": [1000]}
+{"item": "deal[-8].tape.kind", "sha256": "f36ee74574a504d170e0e97e7102a60be99ca2ca2ae333afd312edb36f1d985a", "sum": "292.0", "shape": [1000]}
+{"item": "deal[-8].tape.ltv", "sha256": "fffe1af5e2f95cafdc881f29952e6191de303f4d347a9f6a193b402559e09502", "sum": "753.99", "shape": [1000]}
+{"item": "deal[-8].tape.margin", "sha256": "7b1c838e0f934d948050d8249e6be188126a33b4beb56895202b1fd086fab1d0", "sum": "7.757499999999999", "shape": [1000]}
+{"item": "deal[-8].tape.rfreq", "sha256": "ec99acdac30441c11abff6ceb99c83d27f4ca4cdb5b82048eccd8b0f904152a1", "sum": "3240.0", "shape": [1000]}
+{"item": "deal[-8].tape.sfee", "sha256": "14eb71f6f28bc470e53328e08ffba74cc3decf16316f3e70196f0f0d104568e8", "sum": "3.70125", "shape": [1000]}
+{"item": "deal[-8].tape.term", "sha256": "ca1571a1f4e89d4b22266e679e2c29c0e810c75129d1ae735be1b3d4c0a56ecc", "sum": "325320.0", "shape": [1000]}
+{"item": "deal[-7].obs_rows", "sha256": "91fd065a22e854365bb95b38aca72ef100ba2ff01c38e32382c0c6af6a35b771", "sum": "24.33356118869815", "shape": [2, 361]}
+{"item": "deal[-7].tape.age0", "sha256": "2d1a160546dafd8bdbc47095ac3aed65a43cb5624acfbc52a40911415fb29fae", "sum": "59151.0", "shape": [1000]}
+{"item": "deal[-7].tape.bal0", "sha256": "06c339003c7735b421dd93e6b4c4e81fb485eef045ceb00afbed196c875e4716", "sum": "285165416.0", "shape": [1000]}
+{"item": "deal[-7].tape.cap", "sha256": "d3f88d990aa7fe62b8ad921cde6be4f246999572503abd99f13dc6f49535a1b6", "sum": "733.0125", "shape": [1000]}
+{"item": "deal[-7].tape.cpn0", "sha256": "a38538927753920487daf009aac1e2c1b22d0bf5b13a0ab04254dd8080ef8831", "sum": "56.23125", "shape": [1000]}
+{"item": "deal[-7].tape.fico", "sha256": "4a488ac259dbcfbb02fe0272285cd05a1337808420b7a62e3177cb72d4c7dc84", "sum": "732703.0", "shape": [1000]}
+{"item": "deal[-7].tape.floor", "sha256": "c3bc41f6962f2808017035c592f5271183fdc8ea0b45dcc6bc76d930b1c4f086", "sum": "7.887499999999999", "shape": [1000]}
+{"item": "deal[-7].tape.io", "sha256": "762a810af994f6e2e30398eb73a16adc9a74169af3e796b16c8af573dcf74937", "sum": "24000.0", "shape": [1000]}
+{"item": "deal[-7].tape.kind", "sha256": "4d8af6ebf3ab031f44e9d6a57db25678551fe56858accab159634690dab5ccb2", "sum": "300.0", "shape": [1000]}
+{"item": "deal[-7].tape.ltv", "sha256": "7ae7e600336b81bb21e80c62aca67396eb3b9c4980a50092ded30eb43a90a350", "sum": "742.64", "shape": [1000]}
+{"item": "deal[-7].tape.margin", "sha256": "c3bc41f6962f2808017035c592f5271183fdc8ea0b45dcc6bc76d930b1c4f086", "sum": "7.887499999999999", "shape": [1000]}
+{"item": "deal[-7].tape.rfreq", "sha256": "b82692f58e31eb907ece37686c714e93ad1f3e5a5818429ba7bb001a9ab5dd80", "sum": "3460.0", "shape": [1000]}
+{"item": "deal[-7].tape.sfee", "sha256": "4f34fe35666a8102fd8111310a2f350f11cb3b25bd10eaea0b9633d2ccf577d1", "sum": "3.795", "shape": [1000]}
+{"item": "deal[-7].tape.term", "sha256": "b497d376a0ca196a052990d50aae85b8fd85a72955dcc2df0bb8ec1e74cbdbc9", "sum": "323340.0", "shape": [1000]}
+{"item": "deal[-6].obs_rows", "sha256": "91fd065a22e854365bb95b38aca72ef100ba2ff01c38e32382c0c6af6a35b771", "sum": "24.33356118869815", "shape": [2, 361]}
+{"item": "deal[-6].tape.age0", "sha256": "cda1e18cf285d46ca5332d9fb6239a9ba38e5d3fd7565f797f26acaab308fead", "sum": "60785.0", "shape": [1000]}
+{"item": "deal[-6].tape.bal0", "sha256": "1d4ced6d8d1a2fe009165e9b7402142c804757523abcb6b55a9ba1e9a215c04c", "sum": "282526067.67999995", "shape": [1000]}
+{"item": "deal[-6].tape.cap", "sha256": "2d5f00b17b5fa90ff22866d4131d62368188c537dab03e5fcc336f7b64ea8850", "sum": "727.6925", "shape": [1000]}
+{"item": "deal[-6].tape.cpn0", "sha256": "0fe0cea5ef3c6fd540930f7a6a7dded253ed6f05f5ef1228dc950751f44d6b2e", "sum": "56.431250000000006", "shape": [1000]}
+{"item": "deal[-6].tape.fico", "sha256": "69242cccd49095f925dac09cf7938406f837a62512b0adc5a72909a3bc5790b1", "sum": "734570.0", "shape": [1000]}
+{"item": "deal[-6].tape.floor", "sha256": "75d6a6c214c6cb11d0ce6cd5635c797c7050225c8f0218f132e79aa4c9d1493e", "sum": "8.065000000000001", "shape": [1000]}
+{"item": "deal[-6].tape.io", "sha256": "835406aaa6269a4f195144df787b121682df54313adbb04355da08b6827b99b7", "sum": "21180.0", "shape": [1000]}
+{"item": "deal[-6].tape.kind", "sha256": "a5e9a383eb547a2473e20772f46ac8ab1ed483bb1e829b7bf65432d60a9e90f6", "sum": "306.0", "shape": [1000]}
+{"item": "deal[-6].tape.ltv", "sha256": "e99847218c8791c7ddf5eea32cd5caf78ceee2b6fb43ac6ffc64c235370234d5", "sum": "750.53", "shape": [1000]}
+{"item": "deal[-6].tape.margin", "sha256": "75d6a6c214c6cb11d0ce6cd5635c797c7050225c8f0218f132e79aa4c9d1493e", "sum": "8.065000000000001", "shape": [1000]}
+{"item": "deal[-6].tape.rfreq", "sha256": "60b31139a2662ba64c701ed0233cc6de7b10055ccfda257f72244507f23d9b44", "sum": "3442.0", "shape": [1000]}
+{"item": "deal[-6].tape.sfee", "sha256": "8a7f3c7dd3775a9716ecf07129630b1ebdc51f43e22c5b914157117a80a83444", "sum": "3.72625", "shape": [1000]}
+{"item": "deal[-6].tape.term", "sha256": "eda65369cf5e34fd951c08d858f38242cd6c4cd9c3a673e73cad32366dcb561c", "sum": "328020.0", "shape": [1000]}
+{"item": "deal[-5].obs_rows", "sha256": "91fd065a22e854365bb95b38aca72ef100ba2ff01c38e32382c0c6af6a35b771", "sum": "24.33356118869815", "shape": [2, 361]}
+{"item": "deal[-5].tape.age0", "sha256": "d2bc7816cfa8b47ff0be5e4e9bc9e38604898632ee934cc2f92225ddbb68b8d2", "sum": "61767.0", "shape": [1000]}
+{"item": "deal[-5].tape.bal0", "sha256": "b4e7a33ddb4c139b97e14fdfd99d6c454c2f524f50cda93d64cac8f7184de70a", "sum": "280037043.0500001", "shape": [1000]}
+{"item": "deal[-5].tape.cap", "sha256": "56fcac38ae059e7b72f9ebb05213cd3b76c998b200044df2e495ba8ea616501f", "sum": "710.7462499999999", "shape": [1000]}
+{"item": "deal[-5].tape.cpn0", "sha256": "fc0eb7d383cce7a97856ba05ab55447e24023ae3ea1e6f0dbc5578fac3cc99a8", "sum": "56.727500000000006", "shape": [1000]}
+{"item": "deal[-5].tape.fico", "sha256": "09b525a459f456987d671b9d437cb151271a485876681704c96ecb4da56c4bc6", "sum": "733962.0", "shape": [1000]}
+{"item": "deal[-5].tape.floor", "sha256": "c08693a23f5626b4101026713933129a33b48f1c8aee4574bf389fea18b99b2f", "sum": "8.5275", "shape": [1000]}
+{"item": "deal[-5].tape.io", "sha256": "c6c95242a076d6667c575f6dc4810f5535ed2e93d7ed302b3866fb850a70978f", "sum": "23280.0", "shape": [1000]}
+{"item": "deal[-5].tape.kind", "sha256": "624861bf4576828334aa0cc3fc090f3661c180349aefbebe0b9af32e8995f196", "sum": "325.0", "shape": [1000]}
+{"item": "deal[-5].tape.ltv", "sha256": "c97d843b6615b9f9c57aab83514c9ff99ed581e9d2c09784df7c3dda6bdf4b95", "sum": "749.68", "shape": [1000]}
+{"item": "deal[-5].tape.margin", "sha256": "c08693a23f5626b4101026713933129a33b48f1c8aee4574bf389fea18b99b2f", "sum": "8.5275", "shape": [1000]}
+{"item": "deal[-5].tape.rfreq", "sha256": "37eb450dba17f17e86a4288658cdd9b55db27b64a6090bd8de576b17e256bcac", "sum": "3621.0", "shape": [1000]}
+{"item": "deal[-5].tape.sfee", "sha256": "7bd59ad126ed1f29bd9c945045d4b28f017975efc7191a7e7f364ad1384bc28a", "sum": "3.8049999999999997", "shape": [1000]}
+{"item": "deal[-5].tape.term", "sha256": "88e674c67f0382c995fb292d83b28baa2aef4b9e453991b44a92cceea9923ba6", "sum": "329040.0", "shape": [1000]}
+{"item": "deal[-4].obs_rows", "sha256": "91fd065a22e854365bb95b38aca72ef100ba2ff01c38e32382c0c6af6a35b771", "sum": "24.33356118869815", "shape": [2, 361]}
+{"item": "deal[-4].tape.age0", "sha256": "8a9c28296966e022b2382307998aeb6b9672ff49feb3b4754c2029713c749241", "sum": "59340.0", "shape": [1000]}
+{"item": "deal[-4].tape.bal0", "sha256": "c98a1ecf2ed2e813e4802e46f8d4ff743bb52074912937f4cc22dd50b2382e77", "sum": "281455899.53000003", "shape": [1000]}
+{"item": "deal[-4].tape.cap", "sha256": "9854929d070f2bc6a1c3b06846dcf4c8040c526f4ed1f2f89690f844896f0ac2", "sum": "742.7362499999999", "shape": [1000]}
+{"item": "deal[-4].tape.cpn0", "sha256": "ca9b880f631ba4cda4dbcd2510f9ebc009369ba4ba812c107fbbfa4c70166949", "sum": "56.525000000000006", "shape": [1000]}
+{"item": "deal[-4].tape.fico", "sha256": "be65a558f6d26d24e7eaefe92dc788ffbb2aae7217716119ef077c0001648001", "sum": "730955.0", "shape": [1000]}
+{"item": "deal[-4].tape.floor", "sha256": "9da35eb71c9fa953cb299b9b620e0d702304797c4806eaa47eca91134f231916", "sum": "7.532500000000001", "shape": [1000]}
+{"item": "deal[-4].tape.io", "sha256": "4d153c9b39ab4b05906b6b28579a4e67639a1cf42ecc801b0e06c5a43e003bcd", "sum": "22200.0", "shape": [1000]}
+{"item": "deal[-4].tape.kind", "sha256": "47ac39471c262965cd4f32a25c59e51f5edd58f54afebd1fc2df8e0dde42bf3b", "sum": "289.0", "shape": [1000]}
+{"item": "deal[-4].tape.ltv", "sha256": "a3cc6d030e457dee5d874956e18ed546ba612009dd11356b862122b534b10f51", "sum": "751.12", "shape": [1000]}
+{"item": "deal[-4].tape.margin", "sha256": "9da35eb71c9fa953cb299b9b620e0d702304797c4806eaa47eca91134f231916", "sum": "7.532500000000001", "shape": [1000]}
+{"item": "deal[-4].tape.rfreq", "sha256": "e6fcf29a283be7f144f9aadc1175c76259a4f164eab46c6df1fe620f97602165", "sum": "3375.0", "shape": [1000]}
+{"item": "deal[-4].tape.sfee", "sha256": "2a693128015957ade2c27fb387e19beb5c7f6d690c89be41e3ca45c31c58e89b", "sum": "3.7150000000000003", "shape": [1000]}
+{"item": "deal[-4].tape.term", "sha256": "fd898170dc05b7e0ed9712352117d7f3d32bbf245ed9ee963c832d38f643480b", "sum": "326460.0", "shape": [1000]}
+{"item": "deal[-3].obs_rows", "sha256": "91fd065a22e854365bb95b38aca72ef100ba2ff01c38e32382c0c6af6a35b771", "sum": "24.33356118869815", "shape": [2, 361]}
+{"item": "deal[-3].tape.age0", "sha256": "965948dbebdcdaa064e7eb9bfef023aa795b1512dea5ccd842c76dce6a5efdb1", "sum": "61067.0", "shape": [1000]}
+{"item": "deal[-3].tape.bal0", "sha256": "7c0451d27de3937c12195109d6c5dd96089f12afbd596775021663067f823f25", "sum": "282360706.95000005", "shape": [1000]}
+{"item": "deal[-3].tape.cap", "sha256": "abdb03fe8281d5e75759170400d715d363cd80e466c9052dc8015cb448b2a5f0", "sum": "724.98125", "shape": [1000]}
+{"item": "deal[-3].tape.cpn0", "sha256": "b2bd948f70015e7e8aa7d83a8f82b292c579477e7ffb0633ed4bfb5e8ae6cd69", "sum": "56.17250000000001", "shape": [1000]}
+{"item": "deal[-3].tape.fico", "sha256": "0ac466ebc68ba2a1bd17c2612211ac4274b71efdf06b5c677dfb51db9d2e14e5", "sum": "732752.0", "shape": [1000]}
+{"item": "deal[-3].tape.floor", "sha256": "6c2c343c54cf363eef915fbdb7839ab193aadcb55abc75e54ec5042a46491695", "sum": "8.1025", "shape": [1000]}
+{"item": "deal[-3].tape.io", "sha256": "42611faf13933128d595319277a936bce730add5f0cc6feaf51aca267e94cb8d", "sum": "23400.0", "shape": [1000]}
+{"item": "deal[-3].tape.kind", "sha256": "0efb5e8f947d7dfee8984179f5890f32d66cc070c1db49979d97e17298d3d519", "sum": "309.0", "shape": [1000]}
+{"item": "deal[-3].tape.ltv", "sha256": "e2657ffebda4044ba1977e1c062ff1f37619c48320ab2935e7a5443544267fc9", "sum": "751.71", "shape": [1000]}
+{"item": "deal[-3].tape.margin", "sha256": "6c2c343c54cf363eef915fbdb7839ab193aadcb55abc75e54ec5042a46491695", "sum": "8.1025", "shape": [1000]}
+{"item": "deal[-3].tape.rfreq", "sha256": "3fc031dadd5e7625a6f209fc8f96f604342486db3c498a66ac9d6e5c8e06539f", "sum": "3415.0", "shape": [1000]}
+{"item": "deal[-3].tape.sfee", "sha256": "e99dd8c5d747ac3f6e1c999fb31784d211c63cba44490e1394052dfacda4de6b", "sum": "3.65375", "shape": [1000]}
+{"item": "deal[-3].tape.term", "sha256": "6425f64c25347d4b1de3cefd44391699228a18950bf13e61423c511f7e86b671", "sum": "330720.0", "shape": [1000]}
+{"item": "deal[-2].obs_rows", "sha256": "91fd065a22e854365bb95b38aca72ef100ba2ff01c38e32382c0c6af6a35b771", "sum": "24.33356118869815", "shape": [2, 361]}
+{"item": "deal[-2].tape.age0", "sha256": "1a56a0559b7cba2dcdb66c4d989f934da39d153db8e0f7ee1a8c8b7bcf8ca170", "sum": "61382.0", "shape": [1000]}
+{"item": "deal[-2].tape.bal0", "sha256": "3e70567f163fa120955e829ddb632be3cd79eca82d32a79e4411dfd4ddfdbf6d", "sum": "278759216.93", "shape": [1000]}
+{"item": "deal[-2].tape.cap", "sha256": "e46e3b9c16a22fc49ec7b407872fe048dcada83044dad22f27879ba50e4de685", "sum": "747.2925", "shape": [1000]}
+{"item": "deal[-2].tape.cpn0", "sha256": "93de4b8dbe41446c3de497181d023f2d6de34f362805ff9644c12e956dc8ce08", "sum": "56.667500000000004", "shape": [1000]}
+{"item": "deal[-2].tape.fico", "sha256": "32263cac801822bf631da8a0b09349d892dfd71361699830296425790176671e", "sum": "732597.0", "shape": [1000]}
+{"item": "deal[-2].tape.floor", "sha256": "9970d434b924d0e567cd9d05b37a48e0deb901ba91329a7ef5f32ad3e6ed3990", "sum": "7.507499999999999", "shape": [1000]}
+{"item": "deal[-2].tape.io", "sha256": "9c190c6fb9c87e5001f60e2e3a6acbd1db2a115db6e089b0b345d60e437287b7", "sum": "22260.0", "shape": [1000]}
+{"item": "deal[-2].tape.kind", "sha256": "d2985968e119881263792ddbebad9609ddfbc3a292b4473cf355820631d52c34", "sum": "284.0", "shape": [1000]}
+{"item": "deal[-2].tape.ltv", "sha256": "070ac2d18aa17138ca2d80b3adb8bc8b239931e81bf1ddbc4d6867e40b3268c3", "sum": "750.5300000000001", "shape": [1000]}
+{"item": "deal[-2].tape.margin", "sha256": "9970d434b924d0e567cd9d05b37a48e0deb901ba91329a7ef5f32ad3e6ed3990", "sum": "7.507499999999999", "shape": [1000]}
+{"item": "deal[-2].tape.rfreq", "sha256": "028e9e6532c7bf5747bdd257c6e12e467d2cb410c935edfb01549c7b37698aa3", "sum": "3236.0", "shape": [1000]}
+{"item": "deal[-2].tape.sfee", "sha256": "f459d85b6e9a31bc333a1dcd6931be51760f2f42ce651e247df8ffe8e38b8adb", "sum": "3.79", "shape": [1000]}
+{"item": "deal[-2].tape.term", "sha256": "739656125e1af45ab1018db7f275be6531412b77e562ffef469798f17cc9f571", "sum": "324600.0", "shape": [1000]}
+{"item": "deal[-1].obs_rows", "sha256": "91fd065a22e854365bb95b38aca72ef100ba2ff01c38e32382c0c6af6a35b771", "sum": "24.33356118869815", "shape": [2, 361]}
+{"item": "deal[-1].tape.age0", "sha256": "bbf7cf8562b66e5cbeaab9d4f5dbf5cdec297b8118287a5c86a1a34e7799ca9b", "sum": "61508.0", "shape": [1000]}
+{"item": "deal[-1].tape.bal0", "sha256": "af7d065a9cdc68d5e556b54f5e703b228c52bc2a170d2606b0e647d39b8cd3c1", "sum": "287658718.48", "shape": [1000]}
+{"item": "deal[-1].tape.cap", "sha256": "53b2e8238147fe422dd38f2abe11030a0a6759fac8818aa0553cd49e1e506ed8", "sum": "727.5575", "shape": [1000]}
+{"item": "deal[-1].tape.cpn0", "sha256": "1898fbec130d8f2712429f1fbaa039cd535cea72171102155ba311162353ac64", "sum": "56.35625", "shape": [1000]}
+{"item": "deal[-1].tape.fico", "sha256": "54bcbcefe92100f30d0fa2ed840dc413026cf621cd9188341a0ba955b03c702f", "sum": "733355.0", "shape": [1000]}
+{"item": "deal[-1].tape.floor", "sha256": "0b6fef8a8cd345ebfbec7bb19d22e468f18e7a576dfd0542e8055985943d90a6", "sum": "7.93", "shape": [1000]}
+{"item": "deal[-1].tape.io", "sha256": "113f06942721b1b2ca0292c863dfb32e976506b12542457aa5220625a8d724fb", "sum": "22620.0", "shape": [1000]}
+{"item": "deal[-1].tape.kind", "sha256": "58e3d6cade6bb8ba7bfecf59d800a8754004e61e8327aedcb210729d5b1f0f27", "sum": "306.0", "shape": [1000]}
+{"item": "deal[-1].tape.ltv", "sha256": "f585596294f0122da0530acff4e8a80b9f63b26b4b2aec922ccd92230d460155", "sum": "746.53", "shape": [1000]}
+{"item": "deal[-1].tape.margin", "sha256": "0b6fef8a8cd345ebfbec7bb19d22e468f18e7a576dfd0542e8055985943d90a6", "sum": "7.93", "shape": [1000]}
+{"item": "deal[-1].tape.rfreq", "sha256": "1d0bb11b1736c60abf780a14d72792206a84f4c958f43a1e7fc531b22ea78c96", "sum": "3430.0", "shape": [1000]}
+{"item": "deal[-1].tape.sfee", "sha256": "52d288256ec49a121713a8dd764f3a529c01bec3f89f550fef93455a9747f5fb", "sum": "3.7962499999999997", "shape": [1000]}
+{"item": "deal[-1].tape.term", "sha256": "5e1d19b275098709534e88a1150a0199ae5990f2c0ba387bddd65f0d5934727b", "sum": "326580.0", "shape": [1000]}
+{"item": "deal[-8].V[0]", "sha256": "702776784e89c5d4248c2c811b58671501564d90db9e8b8de0dbcef3b1d91869", "sum": "3.960000000001151", "shape": [4]}
+{"item": "deal[-8].E[0]", "sha256": "25072cffb8da315eb9f4b7f24ebd502255e1184ab863a4e41f7dec4286ca32df", "sum": "5.325465014838017", "shape": [4, 600]}
+{"item": "deal[-8].K[0]", "sha256": "9c3765e10209abfe122caae45715666cd214cbf821dbce0684249e16b76ecbbb", "sum": "-0.004409582177555612", "shape": [4, 9]}
+{"item": "deal[-8].V[12]", "sha256": "b19c2f4444374bdb378e052069224fd1ae83dd6336c3bdd6b77aa9f3c3844411", "sum": "3.1903383727211767", "shape": [4]}
+{"item": "deal[-8].E[12]", "sha256": "4a7f337eb0869312c5b978e271644c248ab4010bdecf40bb150f5f92ca08aa29", "sum": "4.3463949466516", "shape": [4, 600]}
+{"item": "deal[-8].K[12]", "sha256": "6aff19e6ca410d816badf6d7b6b38c88037179734523676a33428a714134540f", "sum": "-0.003962630660638759", "shape": [4, 9]}
+{"item": "deal[-8].R[0:12]", "sha256": "262aeba63a3ce8cf105fe6fc4f85cc047ad5f9f8d000a0d495ea6d9618341aa5", "sum": "0.9790700681864151", "shape": [4, 12]}
+{"item": "deal[-7].V[0]", "sha256": "721a5641c84a3dd5da9f074f9eb15b255a4bc9ae822a9c7eeeb7bae7422e0892", "sum": "3.960000000001005", "shape": [4]}
+{"item": "deal[-7].E[0]", "sha256": "6a638668379ae8e9a95b9a7ffdb9ab076887754ae1ee0842513d6c4e83e59f69", "sum": "5.330962187451262", "shape": [4, 600]}
+{"item": "deal[-7].K[0]", "sha256": "0752dc87131a41e8ca85525d27dc7639d6337e9b90a70608f6e1f7a50a884c8e", "sum": "-0.00442658827642817", "shape": [4, 9]}
+{"item": "deal[-7].V[12]", "sha256": "6a6b24fa4cd4802874ddf7ee2e954d90f258bd14781e3df3daf67524a1dd09ae", "sum": "3.199801247081486", "shape": [4]}
+{"item": "deal[-7].E[12]", "sha256": "c4c950d1783e20fc1f434ebfebf0ec3e48e10e6a497f33722e6e5a091df272bb", "sum": "4.361147697511448", "shape": [4, 600]}
+{"item": "deal[-7].K[12]", "sha256": "2bad7d74ec36d02a851ffe72f4b79483100fc643328ca990fd66de64315bf5ae", "sum": "-0.003980479992003669", "shape": [4, 9]}
+{"item": "deal[-7].R[0:12]", "sha256": "165b48a1cfe988a8b613b7dcf20383b1bed6256c69f5e2f6a0b3e583deffc705", "sum": "0.9698144899398118", "shape": [4, 12]}
+{"item": "deal[-6].V[0]", "sha256": "c996b5e0440971d273b931664c450bd8b84c5d47f8474b5f1b5af5eb701d4ad8", "sum": "3.9599999999991495", "shape": [4]}
+{"item": "deal[-6].E[0]", "sha256": "0f7c90f51d6fa82394f541f5de95f11586fb96922f263e14688a1464ed9602b8", "sum": "5.345489800215335", "shape": [4, 600]}
+{"item": "deal[-6].K[0]", "sha256": "6fd9ecf0a71b4ea5683e3601e70a0895ae760ae9986fd155458b664ff931a329", "sum": "-0.004460668749504322", "shape": [4, 9]}
+{"item": "deal[-6].V[12]", "sha256": "04b61f849670a193162f2dab34b629d6c474b32901882b0d845c39cf6afdffad", "sum": "3.1961977697397623", "shape": [4]}
+{"item": "deal[-6].E[12]", "sha256": "8500f9f4f78c70802c5cec9622772d4ad9e6a4181fa63b6eebcb38e1ef42823b", "sum": "4.372235410417775", "shape": [4, 600]}
+{"item": "deal[-6].K[12]", "sha256": "b4fb3120adbbc676911f0054e0a38e9d24aa16cd7492b0a64b5bfb03b4cad0a6", "sum": "-0.0040155906616185025", "shape": [4, 9]}
+{"item": "deal[-6].R[0:12]", "sha256": "ffded5112e6f3e1fcf3f557a6146387f2dff6fdd5cef5cd0b60e27d097c0a0f4", "sum": "0.9732543897975583", "shape": [4, 12]}
+{"item": "deal[-5].V[0]", "sha256": "8a6a89e8ff210987a60c09af343d37699287288a58f4f82b18493b891a0e3956", "sum": "3.9600000000001883", "shape": [4]}
+{"item": "deal[-5].E[0]", "sha256": "0ff8692ceb95319d13f4c7405cec59815e53353d555e66b9e06d0887ed5c3cbd", "sum": "5.334523013856526", "shape": [4, 600]}
+{"item": "deal[-5].K[0]", "sha256": "27aac5d054f131ea2b201cb1d4c14463f2e72bc54ce2b67c3cd849022beca531", "sum": "-0.0044296720436488475", "shape": [4, 9]}
+{"item": "deal[-5].V[12]", "sha256": "92733ede19df96feee721cd7a51623789b19eaf2219ffcaee4ed19af44f6d42f", "sum": "3.191081645629644", "shape": [4]}
+{"item": "deal[-5].E[12]", "sha256": "0e5c09d470c7905d4d8ab082a07c0d8846121f106cdd8ceaf77dff8062c3061a", "sum": "4.356216671979486", "shape": [4, 600]}
+{"item": "deal[-5].K[12]", "sha256": "23d0ddbfe28ce7ad850a954c5215d255a88d85b110f3275a3957bcafa0b02fb7", "sum": "-0.003983943801484516", "shape": [4, 9]}
+{"item": "deal[-5].R[0:12]", "sha256": "7cee0fcf030f76b64c2d781bb9a0c4cc370d3ee20350a473ca07c8b55ca84ab1", "sum": "0.9783063418770367", "shape": [4, 12]}
+{"item": "deal[-4].V[0]", "sha256": "c0a09080547f00935552c980e43eec13462c6e661b17ec8d254278c7a54e3fa0", "sum": "3.959999999999848", "shape": [4]}
+{"item": "deal[-4].E[0]", "sha256": "f05e6118f1a356246e1c94186f406b43bb6b053ccc3b01cfb416a63c4992dfe9", "sum": "5.338068289301805", "shape": [4, 600]}
+{"item": "deal[-4].K[0]", "sha256": "fe1e2f441766e757fdb943833bc488126b4c859c775d401663531b13bf05e5e6", "sum": "-0.004442438744024135", "shape": [4, 9]}
+{"item": "deal[-4].V[12]", "sha256": "472160cc52d258467087321ebb4642c11975b78ea11c5ea02de1b966a198ab19", "sum": "3.1933476008211263", "shape": [4]}
+{"item": "deal[-4].E[12]", "sha256": "b9d67afc092e370c462a01a32cec4f88cba7ed3a64eea0a38920b00c2b14671a", "sum": "4.361995125412935", "shape": [4, 600]}
+{"item": "deal[-4].K[12]", "sha256": "9d2727acb1c6cc1ba4645c84fbd902094fb69badf409e55347e3edc903991653", "sum": "-0.0039957160464867535", "shape": [4, 9]}
+{"item": "deal[-4].R[0:12]", "sha256": "0329c28c2d073dceb52a9ac4b2b86aaf69586ed1131a398e081f19f8dc9ee6a0", "sum": "0.9760731638888682", "shape": [4, 12]}
+{"item": "deal[-3].V[0]", "sha256": "4191eb310d7382f0836b71fffcb363bfbba77cd5c38a7c8b6316e63a54668076", "sum": "3.9599999999985807", "shape": [4]}
+{"item": "deal[-3].E[0]", "sha256": "4429608a0b9192e74203116e8e760e37f9ede6591dbf8e4505ba99807f7a0fe3", "sum": "5.355345296661011", "shape": [4, 600]}
+{"item": "deal[-3].K[0]", "sha256": "1b81eed592ad4c2a9cf9f0fae48041fc2d5903da11343491d975bb7c7507cc21", "sum": "-0.004480137287479782", "shape": [4, 9]}
+{"item": "deal[-3].V[12]", "sha256": "29f37eca08f871504319baf08c30e5588176f2295e23962bd1d5c5525c26381e", "sum": "3.198759401320448", "shape": [4]}
+{"item": "deal[-3].E[12]", "sha256": "9103017f0b5832dd2661bca70a93b9869e1af51817746ed5a518b32159aa1344", "sum": "4.38462825898539", "shape": [4, 600]}
+{"item": "deal[-3].K[12]", "sha256": "e4d4d6340cd05abfb2345ba820b006960bbc00c044534c83fe7a230706497cb3", "sum": "-0.004037204766628642", "shape": [4, 9]}
+{"item": "deal[-3].R[0:12]", "sha256": "acf191726c1120cafa36f228b54eaf1d1a70ba4287eeac8e52ae414d5b8eebe8", "sum": "0.9707170376756186", "shape": [4, 12]}
+{"item": "deal[-2].V[0]", "sha256": "286ddc392ffdcefe02af5e987cee1f273c064ace2c7bc2656e7f90d5668ea199", "sum": "3.9599999999983804", "shape": [4]}
+{"item": "deal[-2].E[0]", "sha256": "31a1e53594599e519914fab130d99fdd3245d523fb0036c2d2544782a55e37ad", "sum": "5.323707927563544", "shape": [4, 600]}
+{"item": "deal[-2].K[0]", "sha256": "bf0609fed67d2af7c7a81279f789aeb1afd1b095ba7bb6555bc41fe29630eb89", "sum": "-0.004405971618839563", "shape": [4, 9]}
+{"item": "deal[-2].V[12]", "sha256": "bb2946e02cc2bb9434c6e774d2a45ed6ad3ba34c33408d27e2215c20caef2bb2", "sum": "3.1961201726890947", "shape": [4]}
+{"item": "deal[-2].E[12]", "sha256": "d316ba25d4fd354537c37b6ec939a50db3b13bd6762b6ca5afc17d6769656191", "sum": "4.350274779014557", "shape": [4, 600]}
+{"item": "deal[-2].K[12]", "sha256": "89aa8ac3f3654cb85ac859e8485b626b82fc794dc9df8cd864b4eb5f8e7b014e", "sum": "-0.003958047465158472", "shape": [4, 9]}
+{"item": "deal[-2].R[0:12]", "sha256": "524944f6802d3d0e221dc7d9232d9cd43cbbe9546e18dd03076fd759e5e10432", "sum": "0.9734331485489844", "shape": [4, 12]}
+{"item": "deal[-1].V[0]", "sha256": "4c0fd5e3ce32efe82cd375817e192107be8dc7baccce1d21c9b0d8a0e5ed5347", "sum": "3.9599999999999143", "shape": [4]}
+{"item": "deal[-1].E[0]", "sha256": "b6151bd2c53d2a1af22a6dfef4dc6552df487a5143f69af39e23970f2a4bccc3", "sum": "5.3381694398331625", "shape": [4, 600]}
+{"item": "deal[-1].K[0]", "sha256": "6c7c99b4b3b8bd01e60d29009f09329099ff63f52c498e50013378a66b15815a", "sum": "-0.004439140066912217", "shape": [4, 9]}
+{"item": "deal[-1].V[12]", "sha256": "8c550e17fdd54475a429c4fdd4ae46624fd5ff118e47e8cc7ebba8545978e222", "sum": "3.193295293434443", "shape": [4]}
+{"item": "deal[-1].E[12]", "sha256": "93b21d318a4a80956d6e2896e6b24fefb94242847d32ec2ec71b898a8dbc3e2d", "sum": "4.362027579767329", "shape": [4, 600]}
+{"item": "deal[-1].K[12]", "sha256": "a52f4e697dc532e4edde820d55387bc7d80b491f88a550e866fad5779e4d797c", "sum": "-0.0039948670628585595", "shape": [4, 9]}
+{"item": "deal[-1].R[0:12]", "sha256": "fed3e6c46ed012eba335e66d6dcf17569ff3eac8871a549f4f511ffb1567079f", "sum": "0.9761418600658326", "shape": [4, 12]}

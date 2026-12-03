@@ -33,7 +33,7 @@ run the Python sources).
 ## Test
 
 ```bash
-python -m pytest -q tests                 # ~65 tests, live modelx, ~4 min
+python -m pytest -q tests                 # 61 tests (+1 skip), live modelx, ~3 min
 python bench/mutations.py                 # each mutation and the test that catches it
 python bench/parity.py build DIR; python bench/parity.py check DIR   # live == exported == compiled
 bash rerun.sh                             # everything above + W1-ABS, timed (REPORT)

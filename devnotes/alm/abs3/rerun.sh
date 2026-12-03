@@ -27,6 +27,8 @@ echo "== core suite (with the core changes) and ABS-3 suite"
 (cd ../core && $PY -m pytest -q tests 2>&1 | tail -1) | tee "$OUT/core_tests.txt"
 $PY -m pytest -q tests 2>&1 | tail -2 | tee "$OUT/abs_tests.txt"
 
+echo "== numbers behind REPORT (fixture)"
+$PY bench/report_numbers.py "$OUT/numbers.json" > /dev/null 2>&1
 echo "== mutations (each must be caught)"
 $PY bench/mutations.py "$OUT/mutations.jsonl" | tee "$OUT/mutations.txt"
 [ "${1:-}" = "--quick" ] && exit 0
@@ -46,6 +48,9 @@ cat "$B/w1abs/compile_stats.json" "$B/w1core/compile_stats.json"
 echo "== timed runs: fresh process, taskset -c 0, alternating core / ABS; run 0 x $N, run 2 x 3"
 bash bench/measure_w1.sh "$OUT/w1" "$N" 3
 $PY bench/summarize.py "$OUT/w1" | tee "$OUT/summary.txt"
+for i in 1 2 3; do for r in on off; do          # the ABS phase with and without its risk
+  taskset -c 0 $PY bench/w1abs.py abs-only "$B/w1abs" abs_model_cy $r 2>/dev/null | grep '^{' >> "$OUT/w1/abs_risk_split.jsonl"
+done; done
 
 echo "== workers (3.14t, exported, annuity liabilities, 4 G2++ paths): 1 vs 4, with and without ABS"
 bash bench/measure_workers.sh "$OUT/workers"

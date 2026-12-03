@@ -96,7 +96,11 @@ alternating with the core's W1 compiled on this machine (`bench/measure_w1.sh`; 
 **The ABS supplier** (run 0, min of 7): loan projection (ABS-2's kernel) **39.0 s** in 5,906
 calls (a base view at every month of each deal's life; base + 6 rate views at risk nodes);
 leg books 3.7 s; leg-kernel valuation 2.0 s (incl. calibration 0.4 s); the rest (waterfall
-Cells, views, tables) about 7 s. RISK_SPLIT_PLACEHOLDER Memory: +1.0 GB at the ABS phase
+Cells, views, tables) about 7 s. **Valuation vs risk** (`w1abs.py abs-only`, min of 3, `results/w1/abs_risk_split.jsonl`): the
+ABS phase with K at the decision nodes 54.4 s, with K only at each deal's cut-off 46.6 s:
+**risk 7.8 s** (465 node-deals × 6 re-projected views; loan kernel 40.5 vs 35.3 s), **projection
+and valuation at every month 46.6 s** (loan kernel 35.3 s; the monthly re-projection from the
+node's state is what "no look-ahead with rate-dependent prepayment" costs). Memory: +1.0 GB at the ABS phase
 (32 FlowBooks; E alone is 32 × 11.5 MB). The portfolio and decisions cost the same with and
 without ABS (10.7 vs 11.0 s rule; 13.6 vs 12.3 s LP).
 
@@ -104,7 +108,11 @@ without ABS (10.7 vs 11.0 s rule; 13.6 vs 12.3 s LP).
 the core's W1 875 s (trace 330 s), 4.3 GB. No undeclared range in either.
 
 **Workers** (3.14t, exported, annuity liabilities, 4 G2++ paths, `bench/measure_workers.sh`;
-the core's compiled models are not run on workers, platform item E): WORKERS_PLACEHOLDER
+the core's compiled models are not run on workers, platform item E): `Path.collect` over 4 paths, one worker against four:
+**W1-ABS 597 s → 193 s (3.1x)**, peak RSS 2.8 → 8.2 GB; **W1 without ABS 44.6 s → 19.8 s
+(2.3x)**, 2.0 → 5.6 GB (`results/workers/*.jsonl`; one measurement each; cash checksums equal
+for 1 and 4 workers). The ABS deals of a path are independent of the portfolio and scale
+better than the portfolio recursion.
 
 **What W1 does with the ABS.** W1's month-0 premiums double the portfolio (value 613k at node
 0, 1.26M after month 0, in the core's W1 as well), so ABS is 4.7 % after month 0; W1's rule

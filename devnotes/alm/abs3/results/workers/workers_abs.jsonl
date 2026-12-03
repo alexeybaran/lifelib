@@ -1,0 +1,2 @@
+{"pkg": "abs_model", "workers": 1, "paths": 4, "seconds": 596.608154693, "gil": false, "peak_rss_mb": 2797.83984375, "checksum": 16932862.963008992}
+{"pkg": "abs_model", "workers": 4, "paths": 4, "seconds": 192.59528955599944, "gil": false, "peak_rss_mb": 8228.34765625, "checksum": 16932862.963008992}
