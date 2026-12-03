@@ -105,8 +105,10 @@ def _override(space, module, prefix):
                 space.new_cells(name, f)
 
 
-def build_model(*, deals=None, abs_params_=None, **core_kw):
-    """The core model (``core_kw`` as ``model.build.build_model``) with the ABS supplier."""
+def build_model(*, deals=None, abs_params_=None, terms=None, **core_kw):
+    """The core model (``core_kw`` as ``model.build.build_model``) with the ABS supplier;
+    ``terms`` replaces entries of the deal terms (``abslib.params.DEAL``); the tranche ratings
+    (``abs_params_['tranche']['rating']``) must name one rating per tranche."""
     T = int(core_kw.get('horizon', 120))
     specs = core_kw.get('specs') or core_build.default_specs(T)
     core_kw['specs'] = specs
@@ -116,15 +118,17 @@ def build_model(*, deals=None, abs_params_=None, **core_kw):
     absp = abs_params_ if abs_params_ is not None else abs_params(T, specs)
     deals = deals if deals is not None else make_deals(T)
 
-    terms = m.new_space('AbsTerms')
-    for k, v in AP.DEAL.items():
-        setattr(terms, k, v)
+    terms_sp = m.new_space('AbsTerms')
+    for k, v in dict(AP.DEAL, **(terms or {})).items():
+        setattr(terms_sp, k, v)
+    if len(absp['tranche']['rating']) != len(terms_sp.tr_share):
+        raise ValueError('one tranche rating per tranche of the terms')
     wf = m.new_space_from_module(cells_waterfall, name='AbsWaterfall')
-    for k, v in dict(T=terms, nw=AP.NW, lag=AP.LAG, math=math).items():
+    for k, v in dict(T=terms_sp, nw=AP.NW, lag=AP.LAG, math=math).items():
         setattr(wf, k, v)
 
     common = dict(Market=path.Market, Scenarios=m.Scenarios, assetlib=assetlib, amk=amk,
-                  atr=atr, apool=apool, api=api, np=np, math=math, T=terms, absp=absp,
+                  atr=atr, apool=apool, api=api, np=np, math=math, T=terms_sp, absp=absp,
                   deals=deals, horizon=T, n_nodes=T + 1, conv=U.conventions(), nw=AP.NW,
                   lag=AP.LAG)
     sup = path.new_space('Supplier')
