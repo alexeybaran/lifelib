@@ -75,6 +75,22 @@ collateral, units): **bit-equal** in all three comparisons; 63 s live, 14.8 s ex
 compiled (`results/parity_fixture.json`). Compile: trace 139 s, total 533 s, peak 1.75 GB,
 no undeclared range. Fingerprint exported vs compiled: 219 items identical.
 
+**Tests that can fail** (`bench/mutations.py`, `results/mutations.jsonl`): 12 of 12 mutations
+caught.
+
+| Mutation | Caught by |
+|---|---|
+| views read the realised rows ahead (no forward view) | `test_supplied_rows_as_of_each_node` |
+| a node reads the loans' state one month ahead | `test_expectation_is_realised_on_the_forward_path` (invisible to the path pair: month m's flows depend on rates at node m − 1) |
+| z-spread dropped; every flow paid a month late | `test_level_pool_value_is_the_quantlib_npv` |
+| waterfall without its pro-rata branch | `test_waterfall_on_the_path_reproduces_abs2_oracle` |
+| rate risk zeroed; rate risk on the flows held | `test_risk_is_the_oracle_revaluation` |
+| expected receipts a month late | `test_expectation_is_realised_on_the_forward_path` |
+| bid-offer by rating dropped | `test_what_a_decision_sees_of_a_tranche` |
+| core 2: stated maturity ignored | `core: test_flowbook_maturity_…` (since change 3 decisions read the tenor from E; the stated maturity is the row's life) |
+| core 3: tenor not from E | `test_candidates_bought_by_both_strategies[3]` |
+| core 4: rows not re-supplied on another path | `test_forward_view` |
+
 ## W1 with 10 % ABS
 
 W1 (`bench/w1abs.py`; the core's large benchmark: T = 600, path 0, the 5,000-unit book,

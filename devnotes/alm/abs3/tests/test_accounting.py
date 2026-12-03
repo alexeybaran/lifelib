@@ -7,9 +7,9 @@ is the core's, unchanged: supplied rows enter it as their realised receipts (R) 
 like any cohort.  Tolerances: the core's (cash and collateral 1e-12 relative to the largest
 cash balance, units 1e-9, identities 1e-9 of the run's value).
 
-Mutation tried (REPORT): a flow cohort's receipts taken one month late in the core's
-``flowbook.receipts`` -- the replay still agrees with the model (it reads the same R), but the
-known-answer test fails; an ABS sale booked without its bid-offer fee -- ``id_value`` fails."""
+No mutation of ``bench/mutations.py`` targets this file: the replay is the core's (mutated and
+reviewed there); it reads the supplied rows' R and V as the model does, so the ABS flows
+themselves are checked by ``test_known_answer`` (the oracle, QuantLib), not here."""
 import math
 
 import numpy as np

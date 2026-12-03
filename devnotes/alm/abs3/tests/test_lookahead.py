@@ -7,8 +7,11 @@ of months closing by then, the decisions (their inputs and plans), cash and valu
 bit-identical on the two paths; and the realised receipts after the jump must differ from the
 expectation formed before it (the dependence on the path is real).
 
-Mutation that this catches (tried, REPORT): reading the realised rows instead of the view's
-forward rows in ``abslib.market.view`` (the views of nodes <= 29 then see the jump).
+Mutations (``bench/mutations.py``): the views read the realised rows instead of the node's
+forward rows (``abslib.market.view``): ``test_supplied_rows_as_of_each_node`` fails.  A node
+reading the loans' state one month ahead is invisible to the path pair (month m's flows are
+fixed by the rates observed at node m - 1, so the state after month 30 is the same on both
+paths); ``test_expectation_is_realised_on_the_forward_path`` catches it, and E one month late.
 """
 import numpy as np
 import pytest

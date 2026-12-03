@@ -6,9 +6,12 @@ buffer's window, bid-offer, attributes for limits) is the supplier's E / V / K a
 sales pay the bid-offer by rating; encumbered units are never sold; the issuer and the
 asset-class (sector SPV) limits of the core's generic mechanism bind on tranches.
 
-Mutations tried (REPORT): K of the rate columns zeroed in ``cells_node.risk`` (the key-rate
-test fails); E read one node late in ``cells_node.expected`` (the window test fails);
-``half_spread`` dropped from ``abslib.tranches.contracts`` (the bid-offer test fails).
+Mutations (``bench/mutations.py``, ``results/mutations.jsonl``): ``half_spread`` dropped from
+``abslib.tranches.contracts`` -- ``test_what_a_decision_sees_of_a_tranche`` fails; the core's
+tenor at a node not read from E -- ``test_candidates_bought_by_both_strategies[3]`` fails (the
+rule buys nothing).  This file compares what the decision sees with what the supplier hands
+over; that the supplier's K and E are right is tested in ``test_known_answer`` and
+``test_lookahead``.
 """
 import numpy as np
 import pytest

@@ -12,9 +12,10 @@
    (``experiments/abs2/tests/oracle.py``: loans and waterfall, lists and math only) fed the
    same observed / view rows.
 
-Mutations tried (REPORT): dropping the z-spread from ``abslib.tranches.book`` (1 fails);
-paying the principal leg one month late in ``book`` (1 fails); ``prin`` sequential only, the
-pro-rata branch removed from the waterfall (2 fails).
+Mutations (``bench/mutations.py``): the z-spread dropped from ``abslib.tranches.book`` and
+every flow paid one month late (1 fails); the waterfall's pro-rata branch removed (2 fails);
+the rate columns of K zeroed, or computed on the flows held (``test_risk_is_the_oracle_
+revaluation`` fails).
 """
 import sys
 
