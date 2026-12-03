@@ -1450,6 +1450,12 @@ On top of 92a64b5:
   `almcore_path.setup()` now refuses a copy that misses a source module or whose kernel source
   changed since the build, and names them.
 
+**Record** of `ac6363e` (`results/tenth_check/trim_ac6363e/`, after a recompile: 655 s, no
+undeclared range): tests library 71, pure 28 + 1, model 170, live 8, compiled flow 1; parity
+model live = exported, compiled within 9.1e-13; W1 bound = exported over 600 months; W1
+trading identical to b9890e1 and 66e9385 on all 13 runs (the five m-2 differences against
+721f2d7 as before); fingerprint 0 of 2,992 items differ.
+
 **Open minors** (not blocking):
 * an extinguished tranche keeps its units until the legal final (m1 of the 11th check; its
   value and receipts are zero, so only the unit count shows it);
