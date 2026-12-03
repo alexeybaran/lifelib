@@ -234,6 +234,24 @@ def decode(m, space, code):
     return m.decode(space, code) if m is not None else str(int(code))
 
 
+class _Names:
+    """Label names for error messages about expressions not yet in a problem: the registry
+    is built only if a message is written."""
+    __slots__ = ('exprs', '_r')
+
+    def __init__(self, *exprs):
+        self.exprs, self._r = exprs, None
+
+    def decode(self, space, code):
+        if self._r is None:
+            self._r = self.exprs[0]._registry()
+            for e in self.exprs[1:]:
+                r = e._registry()
+                for ix in r.spaces.values():
+                    self._r.register(ix)
+        return self._r.decode(space, code)
+
+
 # ============================================================================ blocks and terms
 
 _SEQ = itertools.count()
@@ -456,8 +474,10 @@ class Part:
         ok = rm >= 0
         G = len(u)
         terms = [t.regroup(rm, G, self.R) for t in self.terms]
+        # a grouped sum of data: a group with no rows sums to 0, not to a missing value
         return Part(space, kind, u, None, None, terms,
-                    np.bincount(rm[ok], self.const[ok], minlength=G))
+                    np.bincount(rm[ok], self.const[ok], minlength=G),
+                    None if terms else 0.0)
 
     def broadcast_to(self, target):
         """A one-row part repeated over the rows of ``target``."""
@@ -782,15 +802,16 @@ class Expr:
                                f'{other.m.name!r})')
         a, b = self.parts, other.parts
         m = self.m if self.m is not None else other.m
+        nm = m if m is not None else _Names(self, other)
         if set(a) == {SCALAR} and SCALAR not in b:          # a number or a total: broadcast
-            return Expr(m, {k: combine(a[SCALAR].broadcast_to(q), q, m)
+            return Expr(m, {k: combine(a[SCALAR].broadcast_to(q), q, nm)
                             for k, q in b.items()})
         if set(b) == {SCALAR} and SCALAR not in a:
-            return Expr(m, {k: combine(p, b[SCALAR].broadcast_to(p), m)
+            return Expr(m, {k: combine(p, b[SCALAR].broadcast_to(p), nm)
                             for k, p in a.items()})
         out = dict(a)
         for k, q in b.items():
-            out[k] = combine(out[k], q, m) if k in out else q
+            out[k] = combine(out[k], q, nm) if k in out else q
         if len(out) > 1:
             bad = [k for k, p in out.items() if p.kind != ROWS]
             if bad:
@@ -855,7 +876,7 @@ class Expr:
             q = qq
             miss = q.codes[pos] != p.codes
             if np.any(miss):
-                raise LabelError(f'data factor has no value for {_labels(self.m, p, p.codes[miss])}')
+                raise LabelError(f'data factor has no value for {_labels(self.m if self.m is not None else _Names(self), p, p.codes[miss])}')
             out[k] = p.scale(q.const[pos])
         return Expr(self.m, out)
 
@@ -998,6 +1019,11 @@ class Expr:
             key = p.space
         codes = pack([ix[k] for k in key.split(',')])
         s = np.zeros(ix.n, np.int64)
+        if p.space != SCALAR and not len(p.codes):       # nothing to lift (X-OPT4 crashed)
+            if self.m is not None:
+                self.m.register(ix)
+            return Expr(self.m, {ix.space: Part(ix.space, KEYED if ix.keyed else ROWS, ix.codes,
+                                                ix, None, [], np.zeros(ix.n))})
         if p.space != SCALAR:
             o = np.argsort(p.codes, kind='stable')
             sc = p.codes[o]

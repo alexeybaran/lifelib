@@ -369,7 +369,7 @@ def default_mandate(**kw):
 # ============================================================================ the decision
 
 def pricing_spec(D, p, k0=300):
-    c = D.cand
+    c = D.cand.attrs                       # plain arrays (internal numerics)
     obj = p.cost_weight * c['cost'] - p.carry_weight * c['carry']
     if p.tiebreak == 'perturb':
         obj = obj + p.tiebreak_eps * (1.0 + c['hash'])
@@ -452,7 +452,7 @@ def to_tradeplan(sol, m, V, D, p, tol=1e-9):
     xb = sol[V.buy]
     xs = sol.eval(V.sold)                 # units sold per held unit
     xf = sol[V.fx]
-    cand, held = D.cand, D.held
+    cand, held = D.cand.attrs, D.held.attrs        # plain arrays
     nzb = np.nonzero(xb > tol)[0]
     nzs = np.nonzero(xs > tol)[0]
     rows = cand['row'][nzb]

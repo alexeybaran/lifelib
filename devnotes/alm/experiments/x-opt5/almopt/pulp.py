@@ -123,8 +123,14 @@ def getSolver(solver, *args, **kwargs):
 
 # ============================================================================ scalar algebra
 
+_FAST_NUM = (float, int, np.float64)
+_NUMS = (int, float, np.integer, np.floating)
+
+
 def _isnum(x):
-    return isinstance(x, numbers.Number) and not isinstance(x, bool)
+    t = type(x)
+    return t in _FAST_NUM or (t is not bool and (isinstance(x, _NUMS) or
+                                                 isinstance(x, numbers.Number)))
 
 
 class LpVariable:
@@ -700,9 +706,16 @@ class LpVarDict(Expr):
         raise KeyError(k)
 
     def __getitem__(self, k):
+        b = self.var
+        lk = b.views                               # fast path: a key seen before
+        if lk is not None:
+            try:
+                v = lk[('k', k)]
+                return v
+            except (KeyError, TypeError):
+                pass
         if isinstance(k, (Column, StackedColumn, list, np.ndarray)):
             return Expr.__getitem__(self, k)
-        b = self.var
         if b.dims > 1 and not (isinstance(k, tuple) and len(k) == b.dims):
             sub = [(kk[1:] if len(kk) > 2 else kk[1], j) for j, kk in enumerate(b.keys)
                    if kk[0] == k]
@@ -716,7 +729,9 @@ class LpVarDict(Expr):
                 else:
                     out[kk] = LpVariable._view(b, j)
             return out
-        return LpVariable._view(b, self._col(k))
+        v = LpVariable._view(b, self._col(k))
+        b.views[('k', k)] = v
+        return v
 
     def __repr__(self):
         return f'LpVarDict({self.var.name!r}, {self.var.n} variables over {self.var.ix.name!r})'
@@ -741,9 +756,15 @@ def lpSum(vector, by=None):
     items = vector.values() if isinstance(vector, dict) else \
         (vector,) if isinstance(vector, LpVariable) or _isnum(vector) else vector
     get = acc.get
+    setitem = dict.__setitem__
     for e in items:
-        if isinstance(e, LpVariable):
-            dict.__setitem__(acc, e, get(e, 0.0) + 1.0)
+        t = type(e)
+        if t is LpAffineExpression:
+            acc.constant += e.constant
+            for v, x in e.items():
+                setitem(acc, v, get(v, 0.0) + x)
+        elif t is LpVariable:
+            setitem(acc, e, get(e, 0.0) + 1.0)
         elif isinstance(e, Expr):
             vec = e if vec is None else vec + e
         else:
