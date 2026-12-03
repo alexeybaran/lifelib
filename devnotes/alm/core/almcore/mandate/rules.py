@@ -481,8 +481,9 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                 gap = D.L_kr[col] - B.kr[col]
                 if abs(gap) <= band[col] or (over_only and gap <= band[col]):
                     continue
-                # unwind first: per unit sold the risk changes by -sgn x kr
-                if len(held_irs):
+                # unwind first: per unit sold the risk changes by -sgn x kr ('swaps' only: the
+                # 'bonds' setting is the earlier rule, which struck swaps without netting)
+                if len(held_irs) and not kr_by_bonds:
                     hi = held_irs[(h['ccy'][held_irs] == cc) & (near_h[held_irs] == j)]
                     left = h['free'][hi] - B.sold[hi]
                     e = -h['sgn'][hi] * h['kr'][hi, col]
@@ -593,7 +594,7 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                 B.buy(i, u)
                 krs['swap_notional'] += u * c['notional'][i]
                 krs['swap_bidoffer'] += u * c['cost_deriv'][i]
-    if p.allow_derivatives:
+    if p.allow_derivatives and not kr_by_bonds:
         # fifth review F1b: held swaps whose risk runs against a key-rate gap beyond the band
         # are unwound first -- before the liquidity sales are sized, since an unwind changes
         # the buffer (on the hedged fixture position the overlay unwound the payer after the

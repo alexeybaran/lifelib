@@ -15,7 +15,10 @@ JSON object per section, written to results/fifth_review/fixture_<section>.json 
   swaps     F1b: gross and net (signed: receiver +, payer -) swap notional held after each
             decision of the rule runs 0 and 13 (kr_rebalance 'swaps' / 'bonds').
 
-usage: python bench/fixture_review5.py [reinvest] [rule] [swaps]   (default: all)"""
+  relaxed   F3: run 25 at month 23, as it is and at a 90% floor, 'count' / 'clip', multipliers
+            1 / 5; the bid-offer's range over the minimisers of the relaxation.
+
+usage: python bench/fixture_review5.py [reinvest] [rule] [swaps] [relaxed]   (default: all)"""
 import json
 import sys
 from pathlib import Path
@@ -104,6 +107,11 @@ def rule(m):
     return out
 
 
+def _key_of(months):
+    keys = np.array([24, 60, 120, 240, 360])
+    return int(np.argmin(np.abs(keys - max(float(months), 0.0))))
+
+
 def _swap_notional(R, t):
     """(gross, net) notional of the interest-rate swaps held after the decision at t: the
     decision's held units less its sales plus its purchases; net signed by the key-rate
@@ -112,6 +120,8 @@ def _swap_notional(R, t):
     pl = R.decision(t)['plan']
     h, c = inp.held, inp.cand
     g = n = 0.0
+    byk = {}
+    as_of = int(inp.as_of)
     if h is not None and h.n:
         q = np.asarray(h.q, float).copy()
         key = {(int(a), int(b)): i for i, (a, b) in enumerate(zip(h.cohort, h.row))}
@@ -121,16 +131,23 @@ def _swap_notional(R, t):
         bond = (~h.deriv) & (np.abs(h.kr).sum(1) > 0)
         sb = np.sign(h.kr[bond].sum()) if bond.any() else 1.0
         for i in np.nonzero(h.deriv & (h.kind == 1))[0]:
+            x_ = abs(q[i]) * h.notional[i] * np.sign(q[i] * h.kr[i].sum()) * sb
             g += abs(q[i]) * h.notional[i]
-            n += abs(q[i]) * h.notional[i] * np.sign(q[i] * h.kr[i].sum()) * sb
+            n += x_
+            k_ = (int(h.ccy[i]), _key_of(h.last[i] - as_of))
+            byk[k_] = byk.get(k_, 0.0) + x_
     else:
         sb = 1.0
     for r_, x in zip(pl.buy_rows, pl.buy_units):
         ci = int(np.searchsorted(c.row, r_))
         if c.deriv[ci] and c.kind[ci] == 1:
+            x_ = abs(x) * c.notional[ci] * np.sign(x * c.kr[ci].sum()) * sb
             g += abs(x) * c.notional[ci]
-            n += abs(x) * c.notional[ci] * np.sign(x * c.kr[ci].sum()) * sb
-    return float(g), float(n)
+            n += x_
+            k_ = (int(c.ccy[ci]), _key_of(c.tenor[ci]))
+            byk[k_] = byk.get(k_, 0.0) + x_
+    # net by key: the offsetting notional at one currency and key is what netting removes
+    return float(g), float(n), float(sum(abs(v) for v in byk.values()))
 
 
 def swaps(m):
@@ -140,14 +157,64 @@ def swaps(m):
             R = m.Path[s].Run[r]
             for t in range(R.v0(), R.last() + 1):
                 if R.is_decision(t):
-                    g, n = _swap_notional(R, t)
-                    out.append(dict(s=s, run=r, t=t, gross=g, net=n))
+                    g, n, k = _swap_notional(R, t)
+                    out.append(dict(s=s, run=r, t=t, gross=g, net=n, net_by_key=k))
+    return out
+
+
+def relaxed(m):
+    """F3: run 25 at month 23 (paths 0, 9003) as it is and at the reviewer's 90% floor, under
+    'count' / 'clip' and bid-offer multipliers 1 / 5: the rows relaxed, the cash shortfall,
+    the key-rate breach, the purchases' stressed change, the bid-offer; and the range of the
+    bid-offer over the minimisers of the weighted relaxation (``solve.relaxed_range``)."""
+    from dataclasses import replace
+    from almcore.portfoliolib import StrategySpec, strategy as pfs, decision as dec
+    from almcore.mandate import xmandate, solve
+    out = []
+    for s in (0, F.STRESS_DEC_ID):
+        R = m.Path[s].Run[25]
+        inp = R.Decision[23].inputs()
+        for case, x in (('as is', inp), ('floor 90%', replace(inp, floor=0.9 * R.value_pre(23)))):
+            for how in ('count', 'clip'):
+                for mult in (1.0, 5.0):
+                    sp = pfs.make(StrategySpec('mandate', (('operating_cash', 0.70),
+                                                           ('relaxed_purchase_gains', how),
+                                                           ('bidoffer_mult', mult))),
+                                  m.Strategy.defaults)
+                    pl = sp.decide(x)
+                    rel = pl.diagnostics.get('relaxation', [])
+                    tv = pl.diagnostics['turnover']
+                    hq, cq = dec.post_units(x, pl)
+                    rows = {}
+                    for n, _, v in rel:
+                        k = n.split('[')[0]
+                        rows[k] = rows.get(k, 0.0) + v
+                    out.append(dict(s=s, case=case, setting=how, mult=mult, status=pl.status,
+                                    cash_relaxed=pfs.cash_relaxed(pl), relaxed_rows=rows,
+                                    gains=[float(cq @ x.cand.dvd[:, k])
+                                           for k in range(x.cand.dvd.shape[1])],
+                                    bidoffer=tv['bidoffer_bonds'] + tv['bidoffer_derivs'],
+                                    deriv_notional_traded=tv['deriv_notional_traded'],
+                                    plan_digest=str(hash((tuple(pl.buy_rows),
+                                                          tuple(np.asarray(pl.buy_units).round(9)),
+                                                          tuple(np.asarray(pl.sell_units).round(9)))))))
+            for cap in (False, True):
+                y = replace(x, cap_gains=True) if cap else x
+                sp = pfs.make(StrategySpec('mandate', (('operating_cash', 0.70),)),
+                              m.Strategy.defaults)
+                pl = xmandate.decide(sp.mandate(y.settings.codes), *dec.to_mandate_objects(y),
+                                     pricing=0, keep=True)
+                mm, _, _, sol = pl.diagnostics['_model']
+                bo = sum(sol.lp.obj_vec[t] for t in ('bidoffer_bonds', 'bidoffer_derivs', 'fx_cost'))
+                lo, hi = solve.relaxed_range(mm, sol.lp, bo)
+                out.append(dict(s=s, case=case, setting='range', cap_gains=cap,
+                                bidoffer_term_min=lo, bidoffer_term_max=hi))
     return out
 
 
 def main():
-    want = [a for a in sys.argv[1:] if a in ('reinvest', 'rule', 'swaps')] or \
-        ['reinvest', 'rule', 'swaps']
+    want = [a for a in sys.argv[1:] if a in ('reinvest', 'rule', 'swaps', 'relaxed')] or \
+        ['reinvest', 'rule', 'swaps', 'relaxed']
     m = F.get()
     OUT.mkdir(parents=True, exist_ok=True)
     for w in want:

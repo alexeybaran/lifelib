@@ -22,6 +22,11 @@ def _opt(name, default):
     return int(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
 
 
+def _key_of(months):
+    keys = np.array([24, 60, 120, 240, 360])
+    return int(np.argmin(np.abs(keys - max(float(months), 0.0))))
+
+
 def swap_notional(D, pl):
     """(gross, net) notional of the interest-rate swaps held after a decision: its held units
     less its sales plus its purchases; net signed + where a swap's key-rate risk runs as a
@@ -29,6 +34,8 @@ def swap_notional(D, pl):
     inp = D.inputs()
     h, c = inp.held, inp.cand
     g = n = 0.0
+    byk = {}
+    as_of = int(inp.as_of)
     sb = 1.0
     if h is not None and h.n:
         q = np.asarray(h.q, float).copy()
@@ -39,14 +46,21 @@ def swap_notional(D, pl):
         bond = (~h.deriv) & (np.abs(h.kr).sum(1) > 0)
         sb = float(np.sign(h.kr[bond].sum())) if bond.any() else 1.0
         for i in np.nonzero(h.deriv & (h.kind == 1))[0]:
+            x_ = abs(q[i]) * h.notional[i] * np.sign(q[i] * h.kr[i].sum()) * sb
             g += abs(q[i]) * h.notional[i]
-            n += abs(q[i]) * h.notional[i] * np.sign(q[i] * h.kr[i].sum()) * sb
+            n += x_
+            k_ = (int(h.ccy[i]), _key_of(h.last[i] - as_of))
+            byk[k_] = byk.get(k_, 0.0) + x_
     for r_, x in zip(pl.buy_rows, pl.buy_units):
         ci = int(np.searchsorted(c.row, r_))
         if c.deriv[ci] and c.kind[ci] == 1:
+            x_ = abs(x) * c.notional[ci] * np.sign(x * c.kr[ci].sum()) * sb
             g += abs(x) * c.notional[ci]
-            n += abs(x) * c.notional[ci] * np.sign(x * c.kr[ci].sum()) * sb
-    return float(g), float(n)
+            n += x_
+            k_ = (int(c.ccy[ci]), _key_of(c.tenor[ci]))
+            byk[k_] = byk.get(k_, 0.0) + x_
+    # net by key: the offsetting notional at one currency and key is what netting removes
+    return float(g), float(n), float(sum(abs(v) for v in byk.values()))
 
 
 def run_trading(m, s, r, T):
@@ -104,9 +118,9 @@ def run_trading(m, s, r, T):
         dn_bought = float(np.abs(np.asarray(pl.buy_units, float)[db]) @ c.notional[k][db]) \
             if db.any() else 0.0
         disc = tv['sales'] - tv['forced_sales']
-        sw_g, sw_n = swap_notional(D, pl)
+        sw_g, sw_n, sw_k = swap_notional(D, pl)
         rows.append(dict(t=t, base=tv['base'], dn_sold=dn_sold, dn_bought=dn_bought,
-                         swap_gross=sw_g, swap_net=sw_n,
+                         swap_gross=sw_g, swap_net=sw_n, swap_net_by_key=sw_k,
                          margin_sales=float(pl.diagnostics.get('kr_rebalance', {})
                                             .get('margin_sales', 0.0)),
                          discretionary_switch=min(disc, tv['purchases']),
