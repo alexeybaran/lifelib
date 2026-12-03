@@ -39,6 +39,7 @@ FW_SAMPLE = """
 from frameworks.bermuda.solve import TrialSummary
 NK = {n_keys}                      # production configurations 0..NK-1; trace ones after
 TK = tuple(range(NK, 2 * NK))
+m.Path.sba_solve_opts = (('max_trials', 3),)     # before the item is made (repro/)
 P = m.Path[{first}]
 P.sba_v0(); L0 = P.sba_b0()
 for k in TK:
@@ -56,13 +57,12 @@ for t in range(R.v0(), R.last() + 1):
         D.plan(); D.gap_pre(); D.gap_post(); D.n_offered(); D.new_flow_cohort()
         D.new_cohort(); D.new_units(); D.new_flow_units(); D.pool_values()
 R.position(R.last()); R.id_opening(); R.live_flows(R.last()); R.saa_drift(R.last())
+assert P.sba_solve(TK[0])['trials'] == 3          # direct (the coverage check sees it)
 m.Path.path_ids = ({first},)
 m.Path.sba_keys = (TK[0],)
-m.Path.sba_solve_opts = (('max_trials', 3),)
-res = m.Path.collect()
+res = m.Path.collect()                             # in a private item (released)
 assert res.individual[{first}].sba[TK[0]]['trials'] == 3, res.individual[{first}].sba
 m.Path.sba_solve_opts = ()
-m.Path.sba_keys = tuple(range(NK))
 cov2 = cmp.check_coverage(m, calibrate=CAL)
 json.dump({{'trial_unvisited': cov2['product_unvisited'].get('Trial', []),
            'trial_decision_unvisited': cov2['product_unvisited'].get('Decision', [])}},
@@ -111,9 +111,14 @@ def sample(n_keys, first=FM.FIRST_ID):
                             stress_id=core_build.STRESS_ID)
     head, tail = core.split('cov = cmp.check_coverage(m, calibrate=CAL)')
     # the core's collect runs our outputs: no solve on its path (0)
-    head = head.replace('m.Path.path_ids = (0,)\nm.Path.collect()',
-                        'm.Path.path_ids = (0,)\nm.Path.sba_keys = ()\nm.Path.collect()')
-    assert 'm.Path.sba_keys = ()' in head, 'the core sample changed: update FW_SAMPLE'
+    # the core's collect (and its direct Path[0].collect_outputs()) runs our outputs: no
+    # solve on its path 0 -- assigned before any Path item is made, because an exported
+    # model's existing item does not see a Reference reassigned later (repro/
+    # repro_export_stale_reference.py: Path[0] ran six W1 solves, 346 s, and the traced
+    # compile was killed for memory)
+    anchor = 'from core_model import mx_model as m\n'
+    assert anchor in head, 'the core sample changed: update FW_SAMPLE'
+    head = head.replace(anchor, anchor + 'm.Path.sba_keys = ()\n')
     return head + FW_SAMPLE.format(n_keys=n_keys, first=first) + \
         'cov = cmp.check_coverage(m, calibrate=CAL)' + tail
 
