@@ -558,3 +558,10 @@ the variables. Sent to the X-OPT5 session.
 Owner, 2026-12-03: **turnover cap at decisions is one-sided** — sales are capped at the
 turnover limit; purchases are capped at the limit plus the cash held above the floor at the
 decision (CORE-1's `turnover_basis='net'`, the default; 'traded' remains a setting).
+
+Owner, 2026-12-03 (replaces the one-sided cap above): **turnover is the matched part of
+simultaneous sales and purchases** — "20$ sales with 15$ purchases means $15 turnover", i.e.
+turnover = min(sales, purchases), and that is what the cap limits. Net selling to raise cash
+and net investing of cash are not turnover. **Derivatives carry a cost in the optimisation**
+(a transaction cost in cash and a running usage charge in the objective, parameters), in
+place of clipping purchased derivatives' stressed gains. Sent to CORE-1.
