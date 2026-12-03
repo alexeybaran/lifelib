@@ -103,7 +103,7 @@ def with_funding(dp, fp):
         diagnostics=diag)
 
 
-def plan_trades(pl, t, new, cohort, val, haircut, held, C):
+def plan_trades(pl, t, new, cohort, val, haircut, held, C, fx=None, csa_ccy=None):
     """Units and trade cash of a plan in month t: dq by cohort (sales; ``new``: the decision's
     new cohorts {id: units}), trade cash by currency (legs at value, sale proceeds less the
     haircut), haircut lost by currency.  ``cohort(d)``, ``val(d)``, ``haircut(d)`` read the
@@ -117,7 +117,13 @@ def plan_trades(pl, t, new, cohort, val, haircut, held, C):
     tc = np.zeros(C)
     hl = np.zeros(C)
     for d in dq:
-        cash_, lost = pf.trade_cash(cohort(d), dq[d], val(d), C, haircut(d) if d in held else 0.0)
+        b = cohort(d)
+        dc = None
+        if csa_ccy is not None and getattr(b, 'kind', 'legs') == 'legs' and b.pk_netting is not None:
+            ns = np.asarray(b.pk_netting, np.int64)
+            dc = np.where(ns >= 0, np.asarray(csa_ccy)[np.maximum(ns, 0)], -1)
+        cash_, lost = pf.trade_cash(b, dq[d], val(d), C, haircut(d) if d in held else 0.0,
+                                    fx=fx, deriv_ccy=dc)
         tc = tc + cash_
         hl = hl + lost
     return dq, tc, hl

@@ -318,7 +318,10 @@ def test_buffer_used_as_cash_between_decisions(m):
     free = sum(float(np.sum(np.maximum(u, 0.0) * (M.val(d, t).pvc > 0)))
                for d, u in M.qty(t).items())
     assert after >= need * (1 - 1e-6) or (pl.diagnostics['floor_gap'] > 0 and free <= 1e-9)
-    assert pl.diagnostics['floor_gap'] == pytest.approx(need - after, rel=1e-6)
+    # the gap reported, in the model's measure (foreign cash at the sweep rate): the
+    # strategy's own diagnostic and the model's ``floor_gap`` of the month agree
+    assert M.floor_gap(t) > 0
+    assert pl.diagnostics['floor_gap'] == pytest.approx(M.floor_gap(t), rel=1e-4)
 
 
 @pytest.mark.parametrize('r', [29, 30])
@@ -591,6 +594,101 @@ def test_foreign_csa_stressed_call_excludes_translation(m):
         assert abs(mtm[k3]) > 1.0e3                          # a EUR CSA position is held
         assert abs(d[k3]) <= 1e-9 * abs(mtm[k3]) + 1e-6
         assert abs(d[k1]) > 1.0e2
+
+
+def _relief_left(R, t):
+    """Reporting value a sale of the free units left after month t could still add to
+    liquidity less the window receipts it would give up (computed here: cash-instrument value
+    net of cost, sale haircut and the sweep's FX cost, less the units' window receipts)."""
+    out = 0.0
+    q, en = R.qty(t), R.enc(t)
+    for d, u in q.items():
+        free = np.maximum(np.asarray(u, float) - (en[d] if d in en else 0.0), 0.0)
+        pvc = np.maximum(np.asarray(R.val(d, t).pvc, float), 0.0)
+        h = np.broadcast_to(R.haircut_rates(d, t, 'sales'), pvc.shape)
+        b = R.cohort(d)
+        fxc = np.where(np.asarray(b.pk_ccy) != R.REP, R.param('fx_cost'), 0.0) \
+            if getattr(b, 'kind', 'legs') == 'legs' else 0.0
+        rel = pvc * (1.0 - R.param('bond_cost') - h - fxc)
+        if R.param('buffer_method') == 'cashflow':
+            rel = rel - np.asarray(R.window_receipts(d, t), float)
+        out += float(free @ np.maximum(rel, 0.0))
+    return out
+
+
+@pytest.mark.parametrize('s', [0, 1, 9001, F.STRESS_DEC_ID, F.STRESS_MID_ID, F.FWD])
+def test_every_decision_holds_floor_and_post_buffer_or_reports_gap(m, s):
+    """Third review F1 (the reviewer's scan_n1 as a test): at every decision of every fixture
+    run, liquidity after the month (after the decision, the funding rule, the post-trade
+    margin call and the sweep) is at least the cash floor + the buffer of the book left
+    (``buffer_after``, the model's revaluation), or the difference is reported
+    (``Run.floor_gap``) and no free unit is left whose sale would still add relief.  On
+    faaac4e path 9003 run 36 month 23 was 12,080 short with 936,901 of free units left and no
+    gap reported."""
+    P = m.Path[s]
+    n = 0
+    for r in sorted(F.specs()):
+        R = P.Run[r]
+        for t in range(R.v0(), R.last() + 1):
+            if not R.is_decision(t) or R.param('buffer_method') == 'none':
+                continue
+            n += 1
+            liq = float(R.mh.liquidity(R.cash(t), P.fxv(t), R.REP, R.param('fx_cost')))
+            need = R.cash_floor(t) + R.buffer_after(t)
+            gap = R.floor_gap(t)
+            tol = 1e-5 * max(need, 1.0) + 1.0
+            assert liq >= need - gap - tol, (s, r, t, liq, need, gap)
+            if gap > tol:
+                assert _relief_left(R, t) <= tol, (s, r, t, gap, _relief_left(R, t))
+    assert n >= 40
+
+
+@pytest.mark.parametrize('s', [0, 1, F.STRESS_DEC_ID])
+def test_turnover_read_identically_by_rule_and_lp(m, s):
+    """Third review F2 (owner, 2026-12-03: "sales are capped at the turnover limit; purchases
+    are capped at the limit plus the cash held above the floor at the decision"): one
+    definition (``xmandate.turnover_limits``) for both strategies.  At every rule and LP
+    decision of every fixture run: discretionary sales <= cap, purchases <= cap + the free
+    cash, sales forced by the floor + buffer reported apart; the report (sales, purchases,
+    free cash used, shares of the base) is in every plan.  On faaac4e the rule sold 31.8% of
+    the base at path 0 run 0 month 11 against a 25% cap."""
+    P = m.Path[s]
+    n = {'rule': 0, 'lp': 0}
+    for r in sorted(F.specs()):
+        R = P.Run[r]
+        for t in range(R.v0(), R.last() + 1):
+            if not R.is_decision(t):
+                continue
+            pl = R.decision(t)['plan']
+            if pl.method not in ('rule', 'lp'):
+                continue
+            tv = pl.diagnostics['turnover']
+            relaxed = pl.status == 'relaxed' and any(
+                'turnover' in str(b[0]) for b in pl.diagnostics.get('binding', ()))
+            if relaxed:
+                continue
+            tol = 1e-6 * tv['base'] + 1e-6
+            assert tv['discretionary_sales'] <= tv['cap'] + tol, (s, r, t, tv)
+            if tv['basis'] == 'net':
+                assert tv['purchases'] <= tv['cap'] + tv['free_cash'] + tol, (s, r, t, tv)
+                assert tv['free_cash_used'] <= tv['free_cash'] + tol
+            else:
+                assert tv['discretionary_sales'] + tv['purchases'] <= tv['cap'] + tol
+            for k in ('sales_share', 'purchases_share', 'forced_share', 'free_cash_used_share'):
+                assert 0.0 <= tv[k] <= 10.0
+            n[pl.method] += 1
+    assert n['rule'] >= 10 and n['lp'] >= 10, n
+
+
+def test_rule_rebalancing_sales_capped(m):
+    """Third review F2(a): the rule's rebalancing sales respect the sales cap (path 0 run 0
+    month 11: 31.8% of the base on faaac4e, under both bases); its shortfall sales (to the
+    floor + buffer) are exempt and reported as forced."""
+    pl = m.Path[0].Run[0].decision(11)['plan']
+    tv = pl.diagnostics['turnover']
+    assert tv['discretionary_sales'] <= tv['cap'] * (1 + 1e-9)
+    assert tv['sales'] == pytest.approx(tv['discretionary_sales'] + tv['forced_sales'])
+    assert tv['sales_share'] <= 0.25 + tv['forced_share'] + 1e-9
 
 
 def test_buffer_no_lookahead(m):

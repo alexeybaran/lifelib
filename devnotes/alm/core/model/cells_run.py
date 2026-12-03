@@ -396,7 +396,8 @@ def held_after_decision(t):
     """Units after the decision's trades at close t (sales and purchases; matured dropped)."""
     pl = decision(t)['plan']
     dq, _, _ = mh.plan_trades(pl, t, new_cohorts(t), cohort, lambda d: val(d, t),
-                              lambda d: haircut_rates(d, t, 'sales'), qty(t - 1), C)
+                              lambda d: haircut_rates(d, t, 'sales'), qty(t - 1), C,
+                              fx=P.fxv(t), csa_ccy=csa_ccy())
     bk = {d: cohort(d) for d in set(qty(t - 1)) | set(dq)}
     return pf.apply(qty(t - 1), dq, bk, ctx(t).date)
 
@@ -406,7 +407,8 @@ def after_decision(t):
     they leave (reporting; foreign cash at the sweep rate), the foreign cash's value)."""
     pl = decision(t)['plan']
     _, tc, _ = mh.plan_trades(pl, t, new_cohorts(t), cohort, lambda d: val(d, t),
-                              lambda d: haircut_rates(d, t, 'sales'), qty(t - 1), C)
+                              lambda d: haircut_rates(d, t, 'sales'), qty(t - 1), C,
+                              fx=P.fxv(t), csa_ccy=csa_ccy())
     conv, _ = mh.plan_fx(pl, C, P.fxv(t))
     q = held_after_decision(t)
     m = sum((pf.mtm_by_netting(cohort(d), q[d], dval(d, t), NS) for d in q), np.zeros(NS))
@@ -437,22 +439,19 @@ def plan(t):
         # decision ends with (the strategy's post-plan number; the pre-trade one if absent)
         post = float(dp.diagnostics.get('buffer_after', decision(t)['buffer']))
         need = cash_floor(t) + post - liquidity_after_decision(t)
-        # the strategy's cash arithmetic and the model's replay of its trades agree to ~1e-5
-        # (costs, margin on new derivatives): repair real gaps, not that difference
-        if need <= 1e-5 * max(cash_floor(t) + post, 1.0):
+        # the strategy's cash and the model's replay of its trades agree per currency (third
+        # review m1: a derivative's value booked in its CSA's currency): repair any real gap
+        if need <= 1e-9 * max(cash_floor(t) + post, 1.0):
             return dp
         q = held_after_decision(t)
         q = {d: u for d, u in q.items() if d in qty(t - 1)}
+        # third review F1: each sale gives up its window receipts, by which the post-trade
+        # buffer rises -- funding is sized on proceeds less those (units paying out inside
+        # the window raise nothing net and are not sold); what remains is ``floor_gap``
+        relief = ({d: window_receipts(d, t) for d in q}
+                  if param('buffer_method') == 'cashflow' else None)
         fp = strategy().fund(q, enc(t - 1), books(t - 1), vals(t), need, sale_haircuts(t),
-                             t, C, REP)
-        # the sales give up window receipts (bracket): the post-trade buffer rises by them
-        extra = 0.0
-        if param('buffer_method') == 'cashflow':
-            for c, r, dq in zip(fp.sell_cohort, fp.sell_row, fp.sell_dq):
-                extra -= float(dq) * float(window_receipts(int(c), t)[int(r)])
-        if extra > 0:
-            fp = strategy().fund(q, enc(t - 1), books(t - 1), vals(t), need + extra,
-                                 sale_haircuts(t), t, C, REP)
+                             t, C, REP, relief=relief)
         return mh.with_funding(dp, fp) if len(fp.sell_units) else dp
     need = funding_need(t)
     if need <= 0:
@@ -589,7 +588,8 @@ def trades(t):
     currency (legs at value, sale proceeds less haircut), FX conversions, costs, sweep."""
     pl = plan(t)
     dq, tc, hl = mh.plan_trades(pl, t, new_cohorts(t), cohort, lambda d: val(d, t),
-                                lambda d: haircut_rates(d, t, 'sales'), qty(t - 1), C)
+                                lambda d: haircut_rates(d, t, 'sales'), qty(t - 1), C,
+                              fx=P.fxv(t), csa_ccy=csa_ccy())
     cost = np.asarray(pl.cost, float)
     tc = tc - cost
     conv, fxc = mh.plan_fx(pl, C, P.fxv(t))
@@ -950,9 +950,14 @@ def id_cash(t):
     independent check is ``model/replay.py``, which recomputes margin and collateral."""
     tr = trades(t)
     tc = np.zeros(C)
+    cc = csa_ccy()
     for d in tr['dq']:
         b = cohort(d)
-        tc = tc - pf.by_ccy(b, b.leg_units(tr['dq'][d]) * val(d, t).lv, C)
+        dc = None
+        if getattr(b, 'kind', 'legs') == 'legs' and b.pk_netting is not None:
+            ns = np.asarray(b.pk_netting, np.int64)
+            dc = np.where(ns >= 0, cc[np.maximum(ns, 0)], -1)
+        tc = tc + pf.trade_cash(b, tr['dq'][d], val(d, t), C, None, fx=P.fxv(t), deriv_ccy=dc)[0]
     dcoll = (coll(t) - coll(t - 1) * P.acc(t)[csa_rate_ccy()][:, None]).sum(axis=0)
     expect = (cash(t - 1) * P.acc(t) + receipts(t) - P.liab_payment(t) + tc - tr['haircut']
               - tr['cost'] + tr['conv'] + sweep(t)[0] + dcoll)
@@ -993,6 +998,18 @@ def id_value(t):
     return value(t) - value_pre(t) + tr['cost_rep'] + sweep(t)[1] + float(tr['haircut'] @ f)
 
 
+def floor_gap(t):
+    """The decision's requirement left unmet after month t (third review F1), reporting: the
+    cash floor + the buffer of the book held after the month's trades -- the decision's and
+    the funding rule's together (``buffer_after``, the model's revaluation) -- less liquidity
+    after the month (``mh.liquidity``: foreign cash at the sweep rate); 0 when met and in
+    months without a decision.  It is positive only when nothing left can raise relief."""
+    if not is_decision(t) or param('buffer_method') == 'none':
+        return 0.0
+    liq = float(mh.liquidity(cash(t), P.fxv(t), REP, param('fx_cost')))
+    return max(0.0, cash_floor(t) + buffer_after(t) - liq)
+
+
 def month_row(t):
     """One month of read-backs (reporting currency unless stated)."""
     c = cash(t)
@@ -1007,4 +1024,4 @@ def month_row(t):
             'haircut': float(tr['haircut'] @ P.fxv(t)), 'decision': bool(is_decision(t)),
             'live_packages': live_packages(t), 'cohorts': len(qty(t)),
             'id_cash': [float(x) for x in id_cash(t)], 'id_units': id_units(t),
-            'id_value': id_value(t)}
+            'id_value': id_value(t), 'floor_gap': floor_gap(t)}

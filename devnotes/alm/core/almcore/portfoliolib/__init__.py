@@ -59,12 +59,33 @@ def receipts_ccy(book, R, q, m, C, haircut=None):
     return gross - lost, lost
 
 
-def trade_cash(book, dq, uv, C, haircut=None):
+def trade_cash(book, dq, uv, C, haircut=None, fx=None, deriv_ccy=None):
     """Cash by currency for trading dq package units (negative = sale) at the legs' values;
     sale proceeds of cash legs are reduced by the haircut (per package rate).  Returns
-    (cash, haircut amount by currency)."""
+    (cash, haircut amount by currency).
+
+    ``deriv_ccy`` [npkg] (third review m1): a derivative's value is settled through the
+    margin of its CSA, so the derivative legs' value of package p is booked in currency
+    ``deriv_ccy[p]`` (its CSA's; -1: the legs' own currencies) at ``fx`` -- where the month's
+    variation margin returns it -- not leg by leg (an FX forward at par exchanges no cash: its
+    two legs' values would otherwise open a spurious FX position the sweep pays for)."""
     lu = book.leg_units(dq)
-    cash = -by_ccy(book, lu * uv.lv, C)
+    if deriv_ccy is None or fx is None or getattr(book, 'kind', 'legs') != 'legs' \
+            or not np.any(book.lg_deriv):
+        cash = -by_ccy(book, lu * uv.lv, C)
+    else:
+        der = np.asarray(book.lg_deriv, bool)
+        cash = -by_ccy(book, np.where(der, 0.0, lu * uv.lv), C)
+        pe = np.repeat(np.arange(book.npkg), np.diff(book.pk_lo))
+        le = np.asarray(book.pk_leg)
+        dq_ = np.asarray(dq, float)
+        sel = der[le] & (dq_[pe] != 0.0)
+        if sel.any():
+            lc = np.asarray(book.lg_ccy)[le[sel]]
+            vrep = dq_[pe[sel]] * book.pk_ratio[sel] * uv.lv[le[sel]] * np.asarray(fx)[lc]
+            dc = np.asarray(deriv_ccy, np.int64)[pe[sel]]
+            dc = np.where(dc >= 0, dc, lc)
+            np.subtract.at(cash, dc, vrep / np.asarray(fx)[dc])
     if haircut is None or not np.any(haircut):
         return cash, np.zeros(C)
     sold = np.minimum(dq, 0.0) * haircut
@@ -135,7 +156,7 @@ def free_units(q, enc):
 
 
 def funding_sale(q, enc, books, vals, need, cost, mode='priority', haircuts=None, fx_cost=0.0,
-                 rep=None):
+                 rep=None, relief=None):
     """Sell free long units of packages with a cash-instrument part until ``need`` of net
     liquidity (reporting currency) is raised.  Net liquidity of a unit is its cash-part value
     net of the proportional cost and of the haircut on sale proceeds (``haircuts[d]``: per
@@ -145,8 +166,12 @@ def funding_sale(q, enc, books, vals, need, cost, mode='priority', haircuts=None
     ``mode``: 'priority' (``liq_rank``, then cohort, then row: a fixed order) or 'pro_rata'
     (every sellable unit in proportion to its net liquidity).  Encumbered units are never
     sold.  ``fx_cost``, ``rep``: proceeds in a currency other than the reporting one ``rep`` are
-    swept at that cost, so they raise that much less.  Returns dq by cohort, liquidity raised,
-    cost, haircut loss (reporting)."""
+    swept at that cost, so they raise that much less.  ``relief`` {cohort: per-unit amount,
+    reporting} (third review F1): what selling a unit costs the requirement besides its
+    proceeds -- the window receipts it gives up, by which the cash-flow buffer rises; a unit
+    raises its net liquidity less that, units that raise nothing net are not sold, and
+    ``need`` is met in those terms.  Returns dq by cohort, liquidity raised (net of the
+    relief), cost, haircut loss (reporting)."""
     rows = []
     for d in sorted(q):
         b = books[d]
@@ -156,6 +181,8 @@ def funding_sale(q, enc, books, vals, need, cost, mode='priority', haircuts=None
         lq = pvc * (1.0 - cost - h)
         if rep is not None and fx_cost:
             lq = np.where(np.asarray(b.pk_ccy) != rep, lq - pvc * fx_cost, lq)
+        if relief is not None and d in relief:
+            lq = lq - np.asarray(relief[d], float)
         org = b.pk_origin
         for p in np.nonzero((free > 1e-15) & (pvc > 0) & (lq > 0))[0]:
             # ordered by the package's stable origin id, so merging cohorts changes nothing

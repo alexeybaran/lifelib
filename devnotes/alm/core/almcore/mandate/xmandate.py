@@ -72,6 +72,8 @@ class Params:
     fx_exposure_max: float = 0.02
     deriv_notional_max: float = 1.0
     turnover_max: float = 0.25
+    free_cash_basis: str = 'cash'      # CORE-1 (third review F2): 'cash' | 'excl_buffer' |
+                                       # 'excl_buffer_collateral' (turnover_limits)
     turnover_basis: str = 'traded'     # 'traded': buys + sales <= cap (X-OPT); 'net' (CORE-1,
                                        # second review N2): one-sided, as a fund's turnover --
                                        # sales <= cap and purchases <= cap + the cash above
@@ -221,8 +223,11 @@ def decision_data(p, state, cands, liab, mkt):
     nets = max(int(np.max(at['netting'], initial=-1)), int(np.max(cand['netting'], initial=-1))) + 1
     floor = getattr(liab, 'floor', None)
     fl = p.min_cash_share * base if floor is None else float(floor)
-    free_cash = max(0.0, float(np.asarray(state.cash, float) @ fx) - fl)
-    return SimpleNamespace(free_cash=free_cash, cand=cand, held=held, sells=sells, ccys=ccys, krk=krk, lad=lad,
+    liq0 = float(np.asarray(state.cash, float) @ fxliq)
+    pre = _pre_buffer(at, S, liab)
+    tov = turnover_limits(p, base, liq0, fl, pre, float(getattr(liab, 'collateral_received', 0.0)))
+    return SimpleNamespace(free_cash=tov['free_cash'], forced_need=tov['forced_need'],
+                           turnover=tov, pre_buffer=pre, cand=cand, held=held, sells=sells, ccys=ccys, krk=krk, lad=lad,
                            fxp=fxp, C=C, J=J, nb=nb, fx=fx, base=base, L_kr=L_kr, rep=rep, S=S,
                            # CORE-1: the decision's liquidity floor (excluding the buffer), the
                            # fixed buffer used when there are no stress columns, its mode
@@ -237,6 +242,77 @@ def decision_data(p, state, cands, liab, mkt):
                                       key='netting'), currencies=cnames,
                            liab_lad=(1.0 + p.ladder_buffer) * np.asarray(liab.lad)[:, :nb],
                            as_of=int(mkt.as_of), state=state, cands=cands, mkt=mkt)
+
+
+def _pre_buffer(at, S, liab):
+    """The buffer of the positions held before the decision, as the floor contract defines
+    it (the cash-flow bracket with a window, else the stressed margin, else the fixed buffer)."""
+    q = at['q']
+    win = getattr(liab, 'window', None)
+    mode = getattr(liab, 'buffer_mode', 'net')
+    agg = []
+    for k in range(S):
+        dv = q * at[f'dvd{k}']
+        ns = at['netting']
+        ok = ns >= 0
+        by = np.bincount(ns[ok], dv[ok]) if ok.any() else np.zeros(0)
+        agg.append(float(by.sum()) if mode == 'net' else float(np.minimum(by, 0.0).sum()))
+    worst = min(agg) if agg else 0.0
+    if win is not None:
+        if getattr(liab, 'cap_gains', False):
+            worst = min(worst, 0.0)
+        return max(0.0, -(float(win) + float(q @ at['wcf']) + worst))
+    if S:
+        return max(0.0, -worst)
+    return float(getattr(liab, 'buffer', 0.0))
+
+
+def turnover_limits(p, base, liq0, floor, pre_buffer, collateral_received=0.0):
+    """THE turnover definition (third review F2; one place, read by the LP's rows and the
+    rule's book alike).  ``cap`` = ``turnover_max`` x assets.
+
+    * ``forced_need``: what must be sold to bring liquidity up to floor + the buffer of the
+      book held, ``max(0, floor + pre_buffer - liquidity)``; sales forced by it are exempt
+      from the cap (reported as forced);
+    * ``free_cash``: the cash above the floor held at the decision, by ``free_cash_basis``
+      (pending the owner): 'cash' (default) liquidity - floor; 'excl_buffer' also less the
+      buffer of the book held; 'excl_buffer_collateral' also less the collateral received;
+    * ``turnover_basis='net'`` (the owner's wording, 2026-12-03: "sales are capped at the
+      turnover limit; purchases are capped at the limit plus the cash held above the floor at
+      the decision"): sales <= cap + forced_need, purchases <= cap + free_cash;
+    * 'traded' (X-OPT): sales + purchases <= cap + forced_need."""
+    cap = p.turnover_max * base if p.turnover_max < INF else INF
+    forced = max(0.0, floor + pre_buffer - liq0)
+    basis = p.free_cash_basis
+    free = liq0 - floor
+    if basis in ('excl_buffer', 'excl_buffer_collateral'):
+        free -= pre_buffer
+    if basis == 'excl_buffer_collateral':
+        free -= collateral_received
+    if basis not in ('cash', 'excl_buffer', 'excl_buffer_collateral'):
+        raise ValueError(f"free_cash_basis must be 'cash', 'excl_buffer' or "
+                         f"'excl_buffer_collateral', not {basis!r}")
+    if p.turnover_basis not in ('net', 'traded'):
+        raise ValueError(f"turnover_basis must be 'traded' or 'net', not {p.turnover_basis!r}")
+    return dict(basis=p.turnover_basis, base=float(base), cap=float(cap),
+                forced_need=float(forced), free_cash=float(max(0.0, free)),
+                free_cash_basis=basis)
+
+
+def turnover_report(D, sold, bought, forced=None):
+    """Per decision, for the owner (third review F2(c)): sales, purchases (invested value),
+    the sales forced by the floor + buffer (exempt), the cash above the floor used, each also
+    as a share of the base.  ``sold`` [n_held] units, ``bought`` [n_cand] units."""
+    tv = D.turnover
+    s = float(np.asarray(sold, float) @ D.held['absinv']) if D.held.n else 0.0
+    b = float(np.asarray(bought, float) @ D.cand['absinv']) if D.cand.n else 0.0
+    f = min(s, tv['forced_need']) if forced is None else float(forced)
+    used = min(b, tv['free_cash']) if tv['basis'] == 'net' else 0.0
+    base = max(tv['base'], 1e-300)
+    return dict(tv, sales=s, purchases=b, forced_sales=f, discretionary_sales=s - f,
+                free_cash_used=used, sales_share=s / base, purchases_share=b / base,
+                forced_share=f / base, free_cash_used_share=used / base,
+                traded_share=(s + b) / base)
 
 
 def _hash01(codes):
@@ -416,20 +492,19 @@ def r_fx_exposure(m, D, p, V):
 
 
 def r_turnover(m, D, p, V):
-    """Turnover <= turnover_max x assets.  ``turnover_basis='traded'``: buys + sales (X-OPT);
-    'net' (CORE-1): one-sided -- sales <= cap (row ``turnover``) and purchases <= cap + the
-    cash above the floor held at the decision (``D.free_cash``; row ``turnover.buys``)."""
+    """Turnover rows from ``turnover_limits`` (``D.turnover``): 'net' -- sales <= cap +
+    forced (row ``turnover``), purchases <= cap + free cash (row ``turnover.buys``); 'traded'
+    -- sales + purchases <= cap + forced."""
     if p.turnover_max >= INF:
         return
-    if p.turnover_basis == 'traded':
-        m.subject_to('turnover', (A.absinv * V.traded).sum() <= p.turnover_max * D.base,
+    tv = D.turnover                       # the one definition (turnover_limits)
+    if tv['basis'] == 'traded':
+        m.subject_to('turnover', (A.absinv * V.traded).sum() <= tv['cap'] + tv['forced_need'],
                      relax=p.relax_weight('turnover'))
         return
-    if p.turnover_basis != 'net':
-        raise ValueError(f"turnover_basis must be 'traded' or 'net', not {p.turnover_basis!r}")
-    cap = p.turnover_max * D.base
-    m.subject_to('turnover', (A.absinv * V.sold).sum() <= cap, relax=p.relax_weight('turnover'))
-    m.subject_to('turnover.buys', (A.absinv * V.buy).sum() <= cap + D.free_cash,
+    m.subject_to('turnover', (A.absinv * V.sold).sum() <= tv['cap'] + tv['forced_need'],
+                 relax=p.relax_weight('turnover'))
+    m.subject_to('turnover.buys', (A.absinv * V.buy).sum() <= tv['cap'] + tv['free_cash'],
                  relax=p.relax_weight('turnover'))
 
 
@@ -663,7 +738,8 @@ def to_tradeplan(sol, m, V, D, p, tol=1e-9):
     st = D.state
     diag = dict(sol.diagnostics, n_buy=int(len(rows)), n_sell=int(len(nzs)),
                 n_binding=sol.n_binding, binding=sol.binding(12), soft=sol.soft_use(),
-                cash_residual=float(np.max(np.abs(st.cash + cash - lpcash))))
+                cash_residual=float(np.max(np.abs(st.cash + cash - lpcash))),
+                turnover=turnover_report(D, xs, xb))
     from .state import terms_hash  # noqa: F401  (digest below uses plain arrays)
     return TradePlan(as_of=D.as_of, status=sol.status, method=sol.method, ncur=C,
                      buy_rows=rows.astype(np.int64), buy_units=bu, buy_price=cand['v'][nzb],

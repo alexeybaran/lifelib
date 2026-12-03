@@ -46,7 +46,7 @@ import numpy as np
 
 from .state import KR_SCALE
 from ..portfoliolib.tradeplan import TradePlan
-from .xmandate import decision_data, digest
+from .xmandate import decision_data, digest, turnover_report
 
 KEY_MONTHS = np.array([24, 60, 120, 240, 360])
 
@@ -67,10 +67,10 @@ class _Book:
         self.buys = {}
         self.fxconv = []
         self.cost = np.zeros(D.C)
-        # turnover room for purchases: 'traded' -- cap less sales and purchases; 'net' (one-sided)
-        # -- cap + the cash above the floor held at the start, less purchases (sales apart)
-        self.net_turnover = getattr(p, 'turnover_basis', 'traded') == 'net'
-        self.turnover_left = p.turnover_max * D.base + (D.free_cash if self.net_turnover else 0.0)
+        # turnover (third review F2): the one definition, xmandate.turnover_limits; forced sales
+        # (shortfall to floor + buffer) are exempt, discretionary ones (rebalancing) capped
+        self.tv = D.turnover
+        self.disc_sold = self.forced_sold = self.bought = 0.0
         self.inv = {lim.attr: {} for lim in p.limits}
         hinv = q * h['inv']
         for lim in p.limits:
@@ -80,9 +80,36 @@ class _Book:
             self.inv[lim.attr] = {int(i): float(s[i]) for i in np.nonzero(s)[0]}
         self.margin = _Margin(D, p)
 
+    @property
+    def turnover_left(self):
+        """Room for purchases: 'net' -- cap + the free cash held, less purchases; 'traded' --
+        cap less discretionary sales and purchases."""
+        tv = self.tv
+        if tv['basis'] == 'net':
+            return tv['cap'] + tv['free_cash'] - self.bought
+        return tv['cap'] - self.disc_sold - self.bought
+
+    def sales_room(self):
+        """Room for discretionary sales: 'net' -- cap less discretionary sales; 'traded' -- cap
+        less discretionary sales and purchases."""
+        tv = self.tv
+        used = self.disc_sold + (self.bought if tv['basis'] == 'traded' else 0.0)
+        return max(tv['cap'] - used, 0.0)
+
     # ------------------------------------------------------------------ trades
-    def sell(self, idx, units):
-        """Sell ``units`` (>= 0, reduce |q|) of held units ``idx`` (vectorised)."""
+    def sell_discretionary(self, idx, units):
+        """A rebalancing sale, scaled down to the discretionary sales room (third review F2)."""
+        h = self.D.held
+        units = np.minimum(units, h['free'][idx] - self.sold[idx])
+        val = float(np.maximum(units, 0.0) @ h['absinv'][idx])
+        room = self.sales_room()
+        if val > room:
+            units = units * (room / val) if val > 0 else units * 0.0
+        return self.sell(idx, units)
+
+    def sell(self, idx, units, forced=False):
+        """Sell ``units`` (>= 0, reduce |q|) of held units ``idx`` (vectorised); ``forced``:
+        to bring liquidity up to the floor + buffer (exempt from the turnover cap)."""
         D, h = self.D, self.D.held
         units = np.minimum(units, h['free'][idx] - self.sold[idx])
         ok = units > 1e-12
@@ -99,8 +126,11 @@ class _Book:
         c = h['ccy'][idx]
         self.cash += np.bincount(c, units * h['proceeds'][idx], minlength=D.C)
         self.cost += np.bincount(c, units * h['cost'][idx] / self.fx[c], minlength=D.C)
-        if not self.net_turnover:
-            self.turnover_left -= float(units @ h['absinv'][idx])
+        val = float(units @ h['absinv'][idx])
+        if forced:
+            self.forced_sold += val
+        else:
+            self.disc_sold += val
         for lim in self.p.limits:
             k = h[lim.attr][idx]
             m = k >= 0
@@ -120,7 +150,7 @@ class _Book:
         self.lad += u * c_['lad'][i]
         self.vccy += u * c_['vccy'][i]
         self.margin.add(c_, np.array([i]), np.array([u]))
-        self.turnover_left -= abs(u * c_['inv'][i])
+        self.bought += abs(u * c_['inv'][i])
         for lim in self.p.limits:
             k = int(c_[lim.attr][i])
             if k >= 0:
@@ -279,7 +309,7 @@ def _sell_for(B, idx, amount, sale_mode, hash_h):
     if sale_mode == 'pro_rata':
         tot = float(left @ pr)
         if tot > 0:
-            B.sell(idx, min(1.0, amount * 1.0001 / tot) * left)
+            B.sell(idx, min(1.0, amount * 1.0001 / tot) * left, forced=True)
         return
     gov = (h['sector'][idx] != 0).astype(int)
     order = np.lexsort((hash_h[idx], h['last'][idx], h['rating'][idx], gov))
@@ -291,7 +321,7 @@ def _sell_for(B, idx, amount, sale_mode, hash_h):
     if kcut < len(idx):
         prev = cum[kcut - 1] if kcut > 0 else 0.0
         units[kcut] = max(amount * 1.0001 - prev, 0.0) / max(pr[kcut], 1e-12)
-    B.sell(idx, units)
+    B.sell(idx, units, forced=True)
 
 
 def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=True, D=None):
@@ -332,7 +362,7 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                 tot = val.sum()
                 if tot > 0:
                     f = min(1.0, excess * 1.0001 / tot)
-                    B.sell(idx, f * (h['free'][idx] - B.sold[idx]))
+                    B.sell_discretionary(idx, f * (h['free'][idx] - B.sold[idx]))
         rem = np.maximum(h['last'] - D.as_of, 0)
         nearest = np.argmin(np.abs(rem[:, None] - KEY_MONTHS[None, :]), axis=1)
         for cc in range(C):
@@ -346,7 +376,7 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                 per = -(left * h['kr'][idx, col]).sum()            # risk removed by selling all
                 if per > 0:
                     f = min(1.0, (over + 0.5 * band[col]) / per)
-                    B.sell(idx, f * left)
+                    B.sell_discretionary(idx, f * left)
     # ------------------------------------------------------------------ 3. shortfall sales
     target = targets()                     # after rebalancing (sales change the ladder)
     trace = [('after rebalancing', B.cash.copy(), target.copy())]
@@ -553,6 +583,9 @@ def _plan(B, D, p, state, mkt, sale_mode):
     o = np.argsort(rows, kind='stable')
     keys, rows = keys[o], rows[o]
     bu = np.array([B.buys[i] for i in keys])
+    bought = np.zeros(c.n)
+    for i, u in B.buys.items():
+        bought[i] += u
     hs = np.nonzero(B.sold > 1e-12)[0]
     ff = np.array([f[0] for f in B.fxconv], np.int64)
     ft = np.array([f[1] for f in B.fxconv], np.int64)
@@ -566,7 +599,9 @@ def _plan(B, D, p, state, mkt, sale_mode):
                      fx_from=ff, fx_to=ft, fx_amount=fa, fx_rate=fr, fx_cost_rate=p.fx_cost,
                      cost=B.cost, cash_delta=B.cash - D.ccys['cash0'],
                      diagnostics=dict(n_buy=len(rows), n_sell=len(hs), sale_mode=sale_mode,
-                                      buy_keys=keys, sold=B.sold, trace=B.trace),
+                                      buy_keys=keys, sold=B.sold, trace=B.trace,
+                                      turnover=turnover_report(D, B.sold, bought,
+                                                               forced=B.forced_sold)),
                      inputs_digest=digest(state.q, state.cash, D.cands.ev.v, np.asarray(mkt.fx)))
     return plan
 

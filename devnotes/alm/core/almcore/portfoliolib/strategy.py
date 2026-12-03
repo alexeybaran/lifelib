@@ -39,7 +39,8 @@ MANDATE_KEYS = ('kr_match', 'kr_tol_rel', 'kr_tol_abs', 'kr_penalty', 'ladder_bu
                 'deriv_notional_max', 'turnover_max', 'allow_sales', 'sell_granularity',
                 'allow_derivatives', 'fx_conversion', 'fx_cost', 'cost_weight', 'carry_weight',
                 'tiebreak', 'tiebreak_eps', 'buy_names', 'rest_tenor', 'cash_drag',
-                'turnover_basis', 'sell_pro_rata', 'tenor_max_share', 'tenor_bands')
+                'turnover_basis', 'free_cash_basis', 'sell_pro_rata', 'tenor_max_share',
+                'tenor_bands')
 
 REPRODUCIBILITY = ('exact', 'fast')     # passed to the optimiser (xmandate.Decider)
 
@@ -89,13 +90,15 @@ class Strategy:
                              turnover_cap=cap, fx=fx, fx_cost=self.params.get('fx_cost', 0.0),
                              cash=cash, skipped=self.params.get('reinvest_skipped', 'renormalise'))
 
-    def fund(self, q, enc, books, vals, need, haircuts, as_of, C, rep):
-        """Sales to raise ``need`` (reporting) between decisions: a TradePlan."""
+    def fund(self, q, enc, books, vals, need, haircuts, as_of, C, rep, relief=None):
+        """Sales to raise ``need`` (reporting): a TradePlan.  ``relief``: per-unit window
+        receipts given up by a sale (after a decision, the cash-flow buffer's)."""
         from . import funding_sale
         dq, raised, cost, hl = funding_sale(q, enc, books, vals, need,
                                             self.params.get('bond_cost', 0.001),
                                             self.params.get('sale_mode', 'priority'), haircuts,
-                                            fx_cost=self.params.get('fx_cost', 0.0), rep=rep)
+                                            fx_cost=self.params.get('fx_cost', 0.0), rep=rep,
+                                            relief=relief)
         return plan_from_dq(dq, books, vals, as_of, C, rep, cost, status='fund',
                             diagnostics=dict(need=float(need), raised=float(raised),
                                              haircut=float(hl)))

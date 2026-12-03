@@ -334,6 +334,8 @@ class DecisionInputs:
     window: object = None                # cash-flow bracket: constant part of the window's
                                          # cash flows (reporting; None: no bracket)
     cap_gains: bool = False              # bracket: a stressed gain counts as 0
+    collateral_received: float = 0.0     # cash collateral held from counterparties after the
+                                         # month's call (reporting; turnover's free cash)
     sweep_cost: float = 0.0              # liquidity values foreign cash at fx x (1 - cost)
                                          # (the model's sweep rate; 0: at fx)
     stresses: tuple = ()                 # names of the stresses in ``dvd`` columns
@@ -392,6 +394,7 @@ def to_mandate_objects(inp: DecisionInputs):
     liab.window = None if inp.window is None else float(inp.window)
     liab.cap_gains = bool(inp.cap_gains)
     liab.sweep_cost = float(inp.sweep_cost)
+    liab.collateral_received = float(inp.collateral_received)
     mkt = DecisionMarket(as_of=int(inp.as_of), fx=np.asarray(inp.fx, float))
     mkt.reporting, mkt.currencies = int(inp.reporting), tuple(inp.currencies)
     return state, cands, liab, mkt

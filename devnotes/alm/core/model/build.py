@@ -79,9 +79,11 @@ STRATEGY = dict(
     # the mandate (rule and LP read the same parameters)
     kr_tol_rel=0.05, kr_tol_abs=50.0, ladder_buckets=1,
     ladder_buffer=0.10, turnover_max=0.25, fx_exposure_max=0.02, deriv_notional_max=1.0,
-    # turnover: sales + purchases beyond the cash above the floor held at the decision
-    # ('net'; second review N2, pending the owner); 'traded': buys + sales (X-OPT)
-    turnover_basis='net',
+    # turnover (owner, 2026-12-03): sales <= cap; purchases <= cap + the cash held above the
+    # floor at the decision ('net'); forced sales (to floor + buffer) exempt; 'traded': buys +
+    # sales <= cap (X-OPT). free_cash_basis (pending the owner): 'cash' | 'excl_buffer' |
+    # 'excl_buffer_collateral'
+    turnover_basis='net', free_cash_basis='cash',
     sell_granularity='group', carry_weight=0.2, cash_drag=0.005,
     limits=(Limit('issuer', 'issuer', max_share=0.03, exempt=('UST', 'BUND')),
             Limit('rating', 'rating', per_key=(('BBB', 0.0, 0.25), ('A', 0.0, 0.50))),

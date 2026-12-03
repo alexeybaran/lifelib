@@ -255,6 +255,28 @@ def test_lp_pro_rata_sales_and_tenor_spread_settings():
     assert top > 0.40                                    # it binds: unconstrained buys concentrate
 
 
+def test_turnover_limits_one_definition_and_free_cash_setting():
+    """Third review F2: ``xmandate.turnover_limits`` is the one definition (LP rows and the
+    rule's book read it): 'net' -- sales <= cap + forced, purchases <= cap + free cash;
+    'traded' -- both together; forced = what floor + buffer needs; the free cash by
+    ``free_cash_basis`` (pending the owner)."""
+    from almcore.mandate.xmandate import turnover_limits
+    p = Params(turnover_max=0.25)
+    tv = turnover_limits(p, base=1.0e6, liq0=3.0e5, floor=2.0e4, pre_buffer=5.0e4,
+                         collateral_received=4.0e4)
+    assert tv['cap'] == 2.5e5 and tv['forced_need'] == 0.0
+    assert tv['free_cash'] == pytest.approx(2.8e5)
+    tv = turnover_limits(replace(p, free_cash_basis='excl_buffer'), 1.0e6, 3.0e5, 2.0e4, 5.0e4, 4.0e4)
+    assert tv['free_cash'] == pytest.approx(2.3e5)
+    tv = turnover_limits(replace(p, free_cash_basis='excl_buffer_collateral'), 1.0e6, 3.0e5,
+                         2.0e4, 5.0e4, 4.0e4)
+    assert tv['free_cash'] == pytest.approx(1.9e5)
+    tv = turnover_limits(p, 1.0e6, 1.0e4, 2.0e4, 5.0e4)
+    assert tv['forced_need'] == pytest.approx(6.0e4) and tv['free_cash'] == 0.0
+    with pytest.raises(ValueError):
+        turnover_limits(replace(p, free_cash_basis='all'), 1.0e6, 1.0, 0.0, 0.0)
+
+
 def test_sale_haircut_in_proceeds():
     """Addition: the share of sale proceeds lost to the haircut is not received -- in the
     rule's sales and in the LP's cash row."""

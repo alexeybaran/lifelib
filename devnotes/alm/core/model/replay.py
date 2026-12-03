@@ -152,7 +152,7 @@ def _receipts(b, q, t, C, fix, fix_base, h):
     return out
 
 
-def _trade_cash(b, dq, lv, h, C):
+def _trade_cash(b, dq, lv, h, C, fxv=None, csa_ccy=None):
     out = [0.0] * C
     if b['kind'] == 'flows':
         for p in range(len(dq)):
@@ -169,7 +169,14 @@ def _trade_cash(b, dq, lv, h, C):
             x = -u * lv[l]
             if h is not None and not b['lg_deriv'][l] and dq[p] < 0:
                 x -= -min(dq[p], 0.0) * h[p] * b['pk_ratio'][e] * lv[l]
-            out[b['lg_ccy'][l]] += x
+            k = b['lg_ccy'][l]
+            n = b['netting'][p] if b.get('netting') is not None else -1
+            if b['lg_deriv'][l] and csa_ccy is not None and n >= 0:
+                # a derivative's value settles through its CSA's margin: in that currency
+                c = csa_ccy[n]
+                x = x * fxv[k] / fxv[c]
+                k = c
+            out[k] += x
     return out
 
 
@@ -261,7 +268,7 @@ def replay(log):
             new[k] -= m['liab'][k]
         for d, dq in m['dq'].items():
             h = m['hsale'].get(d)
-            tc = _trade_cash(books[d], dq, m['lv'][d], h, C)
+            tc = _trade_cash(books[d], dq, m['lv'][d], h, C, m['fxv'], log['csa_ccy'])
             for k in range(C):
                 new[k] += tc[k]
             q = qty.get(d, [0.0] * len(dq))
