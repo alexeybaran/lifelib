@@ -429,6 +429,8 @@ def unit_table(att, uv, ctx, st: Settings, *, issuers=None, t=0, q=None, free=No
     ns.deriv = np.asarray(b.pk_has_deriv, dtype=bool) & (ns.kind != KIND_CASH)
     ns.netting = np.asarray(att.pk_netting, dtype=np.int64)
     last = np.asarray(b.pk_last_month) if n else np.zeros(0, np.int64)
+    if b.kind == 'flows' and n:
+        last = b.expected_last(int(ctx.as_of))      # as of the node (core change 3, ABS-3)
     ns.last = last
     ns.tenor = np.maximum(last - int(ctx.as_of) + 1, 0)
     ns.v = np.asarray(uv.pv, float)

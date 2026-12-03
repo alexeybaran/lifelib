@@ -96,7 +96,7 @@ def opening():
             raise ValueError(f'FromRun(s={o.s}, r={o.r}, t={o.t}): a run opening at node v0 = '
                              f'{v0()} starts from the state after month v0 - 1 = {t0}')
         src = Runs.state(o.s, o.r, o.t)
-        books = {d: assetlib.attach(b, info, Universe.csas, label=f'cohort {d}')
+        books = {d: assetlib.attach(resupplied(b), info, Universe.csas, label=f'cohort {d}')
                  for d, b in src['books'].items()}
         return {'books': books, 'q': dict(src['q']), 'enc': dict(src['enc']),
                 'cash': np.array(src['cash']), 'coll': np.array(src['coll']), 'shared': False,
@@ -122,6 +122,21 @@ def opening():
                                    for d in books)
     return {'books': books, 'q': q, 'enc': enc, 'cash': cash, 'coll': coll, 'shared': False,
             'coll_cash': True, 'stated': stated}
+
+
+def resupplied(b):
+    """A carried book on this path (core change 4, ABS-3).  A FlowBook's tables are the data
+    of the path it was computed on: carried to another path (a forward view opening from a run
+    on its base path), its receipts, values and expectations after the node would be the base
+    path's future.  Rows that carry a ``supply_key`` (their supplier can state them on any
+    path) are re-supplied by this path's supplier (``Supplier.resupply(keys)``), keeping their
+    stable ids and the price paid; other books are carried as they are."""
+    if getattr(b, 'kind', 'legs') != 'flows' or not b.npkg:
+        return b
+    keys = tuple(c.get('supply_key') for c in b.contracts)
+    if any(k is None for k in keys):
+        return b
+    return assetlib.flowbook.restate(P.Supplier.resupply(keys), b)
 
 
 def opening_coll():

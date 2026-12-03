@@ -34,7 +34,14 @@ def bucket_keys(book, date, edges=(36, 120), attrs=('ccy', 'family', 'tenor')):
     declared attributes -- 'ccy' (currency name), 'family', 'tenor' (bucket of the remaining
     months over ``edges``), or any contract attribute by name."""
     b = getattr(book, 'book', book)
-    months = (np.asarray(b.pk_last_pay, dtype=float) - float(date)) / DAYS_PER_MONTH
+    last_pay = np.asarray(b.pk_last_pay, dtype=float)
+    if getattr(b, 'kind', 'legs') == 'flows' and b.npkg:
+        # a supplied row: its last expected receipt as of the node (core change 3, ABS-3)
+        node = b.conv.month(int(date)) + 1
+        from ..scenariolib.schema import node_date
+        last_pay = np.array([node_date(b.conv.base_date, int(m) + 1)
+                             for m in b.expected_last(node)], dtype=float)
+    months = (last_pay - float(date)) / DAYS_PER_MONTH
     tb = np.searchsorted(np.asarray(edges, float), months, side='left')
     out = []
     for p in range(b.npkg):
