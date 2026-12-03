@@ -189,8 +189,39 @@ four models:
 | PA_UK | -22 | -3 | 6 | -73 |
 | WP_UK | -115 | -8 | 21 | -118 |
 
-The rest of B, **-114** lines, is SE's spelling elsewhere: operands passed straight to `min`/`max`,
+The rest of B, **−114** lines, is SE's spelling elsewhere: operands passed straight to `min`/`max`,
 helper cells SE does not have, and line breaks.
+
+**Stack depth.** Dropping the year-step chains removes the released models' stack-depth margin, and nothing in the
+proposed compiler replaces it.
+- **Why the released text has them.** A compiled chain recurses C to C, one frame a cell, on the C stack, which the
+  interpreter's recursion limit does not count. The released text blocks its chains by policy year so that a cold
+  call in the last month runs a chain of about 215 cells, not about 1,236.
+- **Why no run here hit the limit.** The harness's runs warm every chain in ascending months, so each call finds the
+  month before cached. They also run on the 8 MiB main thread, and `threads.py` gives each worker 64 MiB.
+- **The test.** `sech/harness/coldstack.py` runs the released models' own deepest cold call, compiled, on both
+  builds:
+  - the rows and References of each model's `test_the_longest_cover_runs_cold_on_a_one_megabyte_stack`: the longest
+    cover, issued now and 120 months on;
+  - each head called once at `proj_len() - 1` on a fresh item, on a thread of each stack size from 64 KiB to 2 MiB.
+  - Results, smallest thread stack that returns every value:
+
+| model | heads | released (year-step chains) | higher-level (month chains) |
+|---|---|---:|---:|
+| WP_UK | `net_cf`, `check_pols_roll_fwd_resid`, `claims(ALL)` | 128 KiB | 320 KiB |
+| WP_UK | `smoothing_account` | 96 KiB | 192 KiB |
+| WOL_UK | `net_cf`, `check_pols_roll_fwd_resid`, `claims(DEATH_PU)` | 128 KiB | 320 KiB |
+| ULB_UK | `net_cf`, `check_unit_funding_resid` | 96 KiB | 320 KiB |
+| PA_UK | `net_cf`, `cum_annuity_all`, `vp_balance` | 128 KiB | 320 KiB |
+
+- **Below those sizes** the child either ends on a segfault or is stopped by Python's own C-stack guard
+  (`RecursionError: Stack overflow`). No size gave a different value.
+- **At 1 MiB and on the main thread**, both builds return every value, identical between the released and the
+  higher-level build. At 1 MiB the higher-level text has about 3.2 times its need, against 8 to 10 times for the
+  released text.
+- **Not tested:** Linux only, on this machine; Windows and a CI runner were not tried. The released notes found a CI
+  runner needing two to four times this machine's stack, which would put 320 KiB at 640 KiB to 1.28 MiB, at or past
+  1 MiB.
 
 **Beside the buckets** (not in the reconciliation):
 
