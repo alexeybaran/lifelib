@@ -109,3 +109,31 @@ def test_flowbook_maturity_is_not_read_from_the_realised_path():
     from almcore.assetlib import flowbook as fbm
     assert fbm.take(a, [0]).pk_last_month.tolist() == [359]
     assert fbm.concat([a, b]).pk_last_month.tolist() == [359, 359]
+
+
+def test_flowbook_tenor_at_a_node_is_its_expected_life():
+    """3. At a node where the supplier hands its expectations (E), a supplied row's tenor and
+    last month in a decision's unit table (and its SAA tenor bucket) are those of its last
+    expected receipt as of the node -- an amortising tranche expected to repay within two
+    years is a two-year instrument there, not one of its legal final (30 years).  Without E at
+    the node, the stated maturity.  Before: the stated maturity (or the realised end), so the
+    rule's purchases by key tenor never chose a tranche (ABS-3, run 3)."""
+    from almcore.assetlib import attach, FlowBook
+    from almcore.portfoliolib import decision as dec, saa
+    sset, info, path, fix, labels = os_.setup()
+    T, N = 30, 31
+    E = np.full((1, N, T), np.nan)
+    E[0, 10, 10:] = 0.0
+    E[0, 10, 10:21] = 0.1                                # as of node 10: repaid by month 20
+    fb = FlowBook([dict(type='FLOWS', label='tranche', rating='AA', sector='SPV')], ('USD',),
+                  np.full((1, T), 0.1), np.full((1, N), 1.0), labels, E=E, last=np.array([359]))
+    assert fb.expected_last(10).tolist() == [20]
+    assert fb.expected_last(11).tolist() == [359]        # no expectation at node 11: stated
+    ctx = mkl.make_context(info, path, 10, None, fix=fix)
+    st = dec.Settings(kr_cols=np.zeros(10, np.int64), edges=np.array([12]))
+    plan = risk.RiskPlan((mkl.Shock('parallel', 1e-4, ccy='USD'),), info)
+    at = attach(fb, info)
+    u = dec.unit_table(at, risk.value_risk(at, ctx, plan), ctx, st)
+    assert u.last.tolist() == [20] and u.tenor.tolist() == [11]
+    key = saa.bucket_keys(fb, ctx.date, edges=(36, 120), attrs=('tenor',))
+    assert key == [(0,)]                                 # bucket of < 36 months

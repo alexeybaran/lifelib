@@ -111,6 +111,24 @@ class FlowBook:
                 [self.conv.month(d) for d in self.pk_last_pay], dtype=np.int64)
         return x
 
+    def expected_last(self, node):
+        """[npkg] model month of each row's last expected receipt as of ``node`` (from E; the
+        tenor a decision at the node reads, core change 3); the stated maturity
+        (``pk_last_month``) where no expectation is supplied at the node; ``node - 1`` for a
+        row expected to receive nothing more."""
+        out = np.array(self.pk_last_month, dtype=np.int64)
+        E = getattr(self, 'E', None)
+        node = int(node)
+        if E is None or node < 0 or node >= E.shape[1]:
+            return out
+        e = E[:, node, node:]
+        ok = ~np.isnan(e).any(axis=1)
+        nz = np.abs(np.nan_to_num(e)) > 0.0
+        any_ = nz.any(axis=1)
+        lastnz = e.shape[1] - 1 - np.argmax(nz[:, ::-1], axis=1)
+        out[ok] = np.where(any_[ok], node + lastnz[ok], node - 1)
+        return out
+
     def leg_units(self, q):
         return np.asarray(q, dtype=float)
 
