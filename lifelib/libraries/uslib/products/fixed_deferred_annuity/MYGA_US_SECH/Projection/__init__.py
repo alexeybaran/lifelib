@@ -2241,18 +2241,29 @@ def mort_rate(t):
 
     No factor multiplies the table's rate, and ``Data`` refuses a rate outside 0 to 1, so
     none is above 1, and none is capped: the shipped rates in cover are 0.263 at most, at
-    attained age 99. The table is read with its ages checked, keyed by the sex's number,
-    ``data.mort_rates_by_number()``, at the point's :func:`mort_schedule`. ``Data`` refuses
-    a point whose sex the table lacks, or whose attained age in its first month on the
-    books it gives no rate at, and the ages of each sex run one row an age without a gap;
-    :func:`proj_len` refuses a point whose sex the table rates only below
-    ``maturity_age - 1``. So every age in cover has a row. An age the table gives no rate
-    at for the sex is refused all the same, naming the point and the age, where
-    ``MYGA_US_S``'s lookup raised a ``KeyError``.
+    attained age 99. The rate is :func:`mort_rate_at`, the table's one reader, at the
+    attained age, ``age(t)``. ``Data`` refuses a point whose sex the table lacks, or whose
+    attained age in its first month on the books it gives no rate at, and :func:`proj_len`
+    one whose sex it rates only below the attained age of the last covered month, where
+    ``MYGA_US_S`` raises its ``KeyError`` once the projection gets there; on the shipped
+    table, which runs to 120, no contract reaches one.
     """
     if not is_active(t):
         return 0.0
-    a = age(t)
+    return mort_rate_at(age(t))
+
+
+def mort_rate_at(a):
+    """The annual mortality rate at attained age ``a`` for the point's sex.
+
+    The one cell that reads *mort_table.csv*, keyed by age, as
+    :func:`surr_charge_age_cap_at` is: :func:`mort_rate` calls it at ``age(t)``, inside
+    cover only. ``Data`` holds the table checked in ``data.mort_rates_by_number()``, keyed
+    by attained age and the sex numbered as :func:`mort_schedule` numbers it. An age the
+    table gives no rate at for the sex is refused, naming the point and the age, where
+    ``MYGA_US_S``'s lookup raised a ``KeyError``; otherwise the rate is the table's row.
+    ``Data`` refuses a negative age, so the first is 0 or more.
+    """
     key = (a, mort_schedule())
     if key not in data.mort_rates_by_number().index:                 # noqa: F821
         raise ValueError(f"point_id {point_id}: the mortality table gives no rate at "  # noqa
