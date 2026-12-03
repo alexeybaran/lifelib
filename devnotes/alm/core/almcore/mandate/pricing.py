@@ -194,4 +194,5 @@ def _expand(h, lp, cols, rounds):
     out.iters = dict(simplex=sum(z[2] for z in rounds), ipm=0)
     out.highs = h
     out.basis = None
+    out.cols = cols                          # the HiGHS columns' indices in the full LP
     return out

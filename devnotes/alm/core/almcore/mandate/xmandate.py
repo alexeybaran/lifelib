@@ -90,6 +90,10 @@ class Params:
     tiebreak: str = 'perturb'
     tiebreak_eps: float = 1e-6
     tiebreak_sells: bool = True        # X-OPT4: also sells and FX (unique optimum)
+    # CORE-1, sixth check: the perturbation is below the solver's tolerance, so plans the
+    # solver cannot tell apart were picked by its pivoting; the optimal face is ordered by
+    # stable keys instead (solve.lex_pass)
+    tiebreak_lex: bool = True
     max_new_names: int = 0
     buy_names: int = 1                 # CORE-1, rule: spread each purchase over this many names
     rest_tenor: tuple = (36, 84)       # CORE-1, rule: tenor window (months) of the remainder
@@ -170,6 +174,7 @@ def decision_data(p, state, cands, liab, mkt):
     ten = np.asarray(cands.book.u_tenor)[bi] if hasattr(cands, 'book') else np.zeros(len(bi))
     at.update(tband=np.searchsorted(np.asarray(p.tenor_bands), ten, side='left').astype(np.int64),
               row=bi, price=at['vcash'] + at['cost'] / fx[at['ccy']], hash=cands.tiehash[bi],
+              idkey=np.asarray(getattr(cands, 'idkey', cands.tiehash))[bi],
               lot=ca['lot'][bi].astype(float), min=ca['min'][bi].astype(float),
               asof=np.full(len(bi), int(mkt.as_of)))
     cand = Index('cand', len(bi), attrs=at, cols=common_cols, label=lambda r: f'cand {bi[r]}',
@@ -600,6 +605,14 @@ def standard_objective(m, D, p, V):
             sid = s.ids if s.ids is not None else s.codes
             m.tiebreak(V.sell, p.tiebreak_eps * (1.0 + _hash01(sid)))
             m.tiebreak(V.fx, p.tiebreak_eps * (1.0 + _hash01(D.fxp['from'] * 64 + D.fxp['to'])))
+    if p.tiebreak_lex:
+        # CORE-1, sixth check: among the optimal plans (within the solver's tolerance) the one
+        # least in stable keys of the units bought, sold and converted (``solve.lex_pass``)
+        s = D.sells
+        sid = s.ids if s.ids is not None else s.codes
+        m.lexkey(V.buy, 1.0 + D.cand['idkey'])
+        m.lexkey(V.sell, 1.0 + _hash01(sid))
+        m.lexkey(V.fx, 1.0 + _hash01(D.fxp['from'] * 64 + D.fxp['to']))
     if p.max_new_names or p.lots or p.min_ticket:
         m.discrete(V.buy, lot=D.cand['lot'] if p.lots else None,
                   min_ticket=D.cand['min'] if p.min_ticket else None,

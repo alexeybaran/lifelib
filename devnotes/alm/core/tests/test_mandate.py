@@ -460,6 +460,49 @@ def test_relaxation_is_lexicographic():
     assert r.x[:3] == pytest.approx([0.0, 1.0, 0.0], abs=1e-9)      # then the cheapest x
 
 
+def test_lexicographic_tiebreak_orders_the_optimal_face():
+    """Sixth check: twenty columns whose costs differ only below the solver's tolerance (1e-11)
+    and many optimal vertices.  Without keys HiGHS's pivoting picks one (it moves with the
+    seed); with ``Model.lexkey`` the plan is the keyed minimum over the optimal face -- the
+    three lowest keys at their cap and the fourth for the rest -- under every seed, and the
+    objective given up is below the tolerance."""
+    from almcore.mandate import Model, Index, A, lp as L
+    rng = np.random.default_rng(3)
+    n = 20
+    c = 1e-3 + 1e-11 * rng.standard_normal(n)
+    keys = 1.0 + rng.random(n)
+    ix = Index('x', n, attrs=dict(c=c))
+    picks, objs = {}, []
+    try:
+        for lex in (False, True):
+            for sd in (0, 7, 13, 21):
+                L.DEFAULT_OPTIONS['random_seed'] = sd
+                m = Model('t')
+                x = m.var('x', ix)
+                m.subject_to('need', x.sum() >= 1.0)
+                m.subject_to('cap', x <= 0.3)
+                m.minimize(cost=(A.c * x).sum())
+                if lex:
+                    m.lexkey(x, keys)
+                sol = m.solve()
+                v = np.asarray(sol[x])
+                picks.setdefault(lex, set()).add(tuple(np.round(v, 9)))
+                if lex:
+                    objs.append(float(c @ v))
+    finally:
+        L.DEFAULT_OPTIONS['random_seed'] = 0
+    assert len(picks[False]) > 1                # without keys: the seed picks the vertex
+    assert len(picks[True]) == 1
+    want = np.zeros(n)
+    o = np.argsort(keys)
+    want[o[:3]] = 0.3
+    want[o[3]] = 0.1
+    assert np.allclose(next(iter(picks[True])), want, atol=1e-9)
+    cs = np.sort(c)
+    best = 0.3 * cs[:3].sum() + 0.1 * cs[3]
+    assert max(objs) - best <= 1e-10                    # what the keys cost: below tolerance
+
+
 @pytest.mark.parametrize('gran', ['unit', 'group'])
 def test_plan_independent_of_cohort_blocking(gran):
     """Addition: held units are identified by their stable origin ids and candidates are

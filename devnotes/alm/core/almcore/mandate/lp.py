@@ -240,6 +240,10 @@ def _objective(m, lp):
     for blk, w in m.tb:
         tb[blk.start:blk.start + blk.n] += w
     lp.cost, lp.tb = cost, tb
+    lex = np.zeros(n)
+    for blk, w in getattr(m, 'lex', ()):
+        lex[blk.start:blk.start + blk.n] += w
+    lp.lex = lex
 
 
 def compile_model(m, active=None, cache=None, keep_structure=False):
@@ -309,7 +313,7 @@ def check_epigraphs(m, lp, tol=0.0):
 
 class HighsResult:
     __slots__ = ('status', 'x', 'row_act', 'row_dual', 'col_dual', 'obj', 'iters', 'time',
-                 'highs', 'basis', 'pass_time', 'fill_time')
+                 'highs', 'basis', 'pass_time', 'fill_time', 'cols')
 
 
 def new_highs(options=None):

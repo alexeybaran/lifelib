@@ -52,6 +52,7 @@ class Model:
         self.obj_terms = {}                     # name -> scalar Expr
         self.sense = 1.0
         self.tb = []                            # (block, weights)
+        self.lex = []                           # (block, keys): the optimal face's tie-break
         self.decl = {}                          # block name -> dict(lot, min_ticket, ...)
         self.spaces = {}                        # space -> Index (attribute lookups, labels)
         self.names = {}                         # label field -> decoder
@@ -345,6 +346,14 @@ class Model:
         excluded from the reported objective."""
         b = self.block(var)
         self.tb.append((b, np.broadcast_to(np.asarray(weights, float), (b.n,))))
+        self._lp = None
+
+    def lexkey(self, var, keys):
+        """Stable keys (per row of the block, positive) of the lexicographic tie-break: after
+        the optimum, the plan is the one minimising ``sum keys x`` over the optimal face
+        (``solve.lex_pass``; CORE-1, sixth check)."""
+        b = self.block(var)
+        self.lex.append((b, np.broadcast_to(np.asarray(keys, float), (b.n,))))
         self._lp = None
 
     def discrete(self, var, *, lot=None, min_ticket=None, max_names=None, weight=None):

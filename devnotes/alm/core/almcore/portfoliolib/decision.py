@@ -590,7 +590,7 @@ def to_mandate_objects(inp: DecisionInputs):
     cev.dvd = cand_dvd(inp)
     cev.live = c.live & c.eligible
     cands = SimpleNamespace(book=SimpleNamespace(u_tenor=c.tenor), ev=cev, attrs=cand_attrs,
-                            tiehash=_tiehash(c))
+                            tiehash=_tiehash(c), idkey=_idkey(c))
     liab = LiabTarget(value_ccy=np.asarray(inp.liab_value_ccy, float),
                       kr=np.asarray(inp.liab_kr, float), lad=np.asarray(inp.liab_lad, float))
     # the floor contract: floor (excluding the buffer), fixed buffer, its mode
@@ -698,6 +698,22 @@ def liquidity_after(inp: DecisionInputs, plan):
     buf = post_buffer(inp, *post_units(inp, plan))
     need = float(inp.floor) + buf
     return dict(liquidity=liq, buffer=buf, required=need, gap=max(0.0, need - liq))
+
+
+def _idkey(c):
+    """Stable key in [0, 1) of each candidate's identity (issuer, kind, currency, term,
+    netting set, pool row) -- no value enters it, so the last bit of an input cannot change it
+    (the lexicographic tie-break's key; CORE-1, sixth check)."""
+    import zlib
+    iss = np.array([zlib.crc32(str(n).encode()) for n in c.issuer_name], dtype=np.int64) \
+        if hasattr(c, 'issuer_name') else np.asarray(c.issuer, np.int64)
+    cols = [iss, c.kind, c.ccy, c.tenor, c.netting, c.row]
+    hv = np.zeros(c.n, dtype=np.uint64)
+    for x in cols:
+        x = np.asarray(x).astype(np.int64).view(np.uint64)
+        hv = (hv ^ x) * np.uint64(1099511628211)
+        hv ^= hv >> np.uint64(29)
+    return (hv >> np.uint64(11)).astype(np.float64) / float(1 << 53)
 
 
 def _tiehash(c):

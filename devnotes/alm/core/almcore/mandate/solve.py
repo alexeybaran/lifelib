@@ -132,6 +132,7 @@ def solve_model(m, *, method='lp', pricing=None, options=None, time_limit=60.0, 
         if res.status == 'Optimal':
             diag = dict(rows=lp.nrow, cols=lp.ncol, nnz=lp.nnz, pricing=cg, iters=res.iters,
                         highs_time=res.time)
+            res = lex_pass(m, lp, res, options, diag=diag)
             sol = Solution(m, lp, res, 'optimal', method, diag)
             sol.timings = T
             return sol
@@ -158,11 +159,193 @@ def solve_model(m, *, method='lp', pricing=None, options=None, time_limit=60.0, 
     return sol
 
 
+LEX_TOL = 1e-6          # reduced costs and duals below this are ties (measured: 1e-6..3e-6 stable)
+
+
+def lex_pass(m, lp, res, options=None, tol=None, diag=None):
+    """The lexicographic tie-break (CORE-1, sixth check): among the optimal plans, the one
+    minimising ``sum lex x`` (``Model.lexkey``: stable keys of the units).  The optimal face is
+    taken within the solver's own tolerance: a column whose reduced cost exceeds ``tol`` in
+    size is fixed at its value, a row whose dual does is held at its activity, every other
+    column (including a priced-out column of a restricted master whose reduced cost is within
+    ``tol``) stays free; the keyed sum is minimised over that set, which holds the first
+    solution, so it is feasible.  Plans the solver cannot tell apart (objectives within its
+    tolerance; HiGHS's pivoting, a seed or the last bit of an input otherwise picks one) are
+    ordered by the keys instead.  The objective given up is at most ``tol`` per unit moved.
+    Returns the result with ``x`` / ``row_act`` replaced (duals are the first solve's); the
+    first result when the pass fails (recorded in ``diag['lex']``)."""
+    lex = getattr(lp, 'lex', None)
+    if lex is None or not np.any(lex) or res.status != 'Optimal':
+        return res
+    tol = LEX_TOL if tol is None else tol
+    if getattr(res, 'highs', None) is not None and getattr(res, 'cols', None) is not None:
+        return _lex_inplace(lp, res, lex, tol, diag)
+    t0 = time.perf_counter()
+    n, mrow = lp.ncol, lp.nrow
+    x = np.asarray(res.x, float)
+    y = np.asarray(res.row_dual, float)
+    cost = lp.cost + lp.tb
+    d = np.asarray(res.col_dual, float).copy()
+    acts = getattr(lp, 'active', None) or {}
+    # the face's columns: every column of an unpriced block (the compiled matrix), and of a
+    # priced block (a restricted master) the columns it used plus those priced out within the
+    # tolerance -- rebuilt from the expression terms, since columns added by pricing have no
+    # entries in the compiled matrix
+    import scipy.sparse as sp_
+    full = lp_matrix(lp)
+    parts, ix = [], []
+    plain = np.ones(n, bool)
+    for blk in lp.blocks:
+        a = acts.get(blk.name)
+        if a is None:
+            continue
+        plain[blk.start:blk.start + blk.n] = False
+        from .pricing import reduced_costs, columns
+        dd = reduced_costs(lp, blk, cost, y)
+        mask = np.asarray(a[0], bool)
+        d[blk.start:blk.start + blk.n] = np.where(mask, d[blk.start:blk.start + blk.n], dd)
+        use = np.nonzero(mask | (np.abs(dd) <= tol))[0]
+        if len(use):
+            ip, ii, dv = columns(lp, blk, use)
+            parts.append(sp_.csc_matrix((dv, ii, ip), shape=(mrow, len(use))))
+            ix.append(blk.start + use)
+    pc = np.nonzero(plain)[0]
+    A = sp_.hstack([full[:, pc]] + parts).tocsc() if parts else full[:, pc].tocsc()
+    cols = np.concatenate([pc] + ix) if ix else pc
+    extra = [len(u) for u in ix]
+    lb, ub = lp.col_lb[cols].copy(), lp.col_ub[cols].copy()
+    xc = x[cols]
+    fix = np.abs(d[cols]) > tol
+    lb[fix] = ub[fix] = _snap(xc[fix], lb[fix], ub[fix])
+    act = np.asarray(res.row_act, float)
+    rlo, rhi = lp.row_lo.copy(), lp.row_hi.copy()
+    hold = np.abs(y) > tol
+    rlo[hold] = rhi[hold] = _snap(act[hold], rlo[hold], rhi[hold])
+    t_build = time.perf_counter() - t0
+    r2 = highs_run(lex[cols], lb, ub, rlo, rhi, A, options=dict(options or {}, presolve='on'))
+    info = dict(build=t_build, solve=r2.time, iters=r2.iters, how='rebuilt',
+                time=time.perf_counter() - t0, free=int((~fix).sum()), cols=int(len(cols)),
+                priced=int(sum(extra)), status=r2.status)
+    if r2.status != 'Optimal':
+        if diag is not None:
+            diag['lex'] = info
+        return res
+    x2 = np.zeros(n)
+    x2[cols] = r2.x
+    info['objective_change'] = float(cost @ x2 - cost @ x)
+    info['moved'] = float(np.abs(x2 - x).sum())
+    if diag is not None:
+        diag['lex'] = info
+    res.x = x2
+    res.row_act = np.asarray(r2.row_act, float)
+    return res
+
+
+def _lex_inplace(lp, res, lex, tol, diag):
+    """``lex_pass`` on a restricted master's HiGHS instance, in place: its costs become the
+    keys, the columns and rows off the face are fixed / held, the priced-out columns within the
+    tolerance are added, and the simplex continues from the optimal basis."""
+    from .pricing import reduced_costs, columns
+    t0 = time.perf_counter()
+    h = res.highs
+    n = lp.ncol
+    hc = np.asarray(res.cols, np.int64)
+    x = np.asarray(res.x, float)
+    y = np.asarray(res.row_dual, float)
+    cost = lp.cost + lp.tb
+    d = np.asarray(res.col_dual, float).copy()
+    acts = getattr(lp, 'active', None) or {}
+    inh = np.zeros(n, bool)
+    inh[hc] = True
+    add = []
+    for blk in lp.blocks:
+        a = acts.get(blk.name)
+        if a is None:
+            continue
+        dd = reduced_costs(lp, blk, cost, y)
+        g = np.arange(blk.start, blk.start + blk.n)
+        out = ~inh[g]
+        d[g[out]] = dd[out]
+        near = np.nonzero(out & (np.abs(dd) <= tol))[0]
+        if len(near):
+            ip, ii, dv = columns(lp, blk, near)
+            gn = blk.start + near
+            h.addCols(len(near), clip(lex[gn]), clip(lp.col_lb[gn]), clip(lp.col_ub[gn]),
+                      int(ip[-1]), ip[:-1].astype(np.int32), ii, dv)
+            add.append(gn)
+    cols = np.concatenate([hc] + add) if add else hc
+    k = len(hc)
+    # no nonbasic column or row of zero reduced cost (and nothing priced out within the
+    # tolerance): the optimum is unique within the tolerance -- the keyed pass would return it
+    import highspy
+    b0 = h.getBasis()
+    basic = highspy.HighsBasisStatus.kBasic
+    cb = np.fromiter((st == basic for st in b0.col_status), bool, count=k)
+    rb = np.fromiter((st == basic for st in b0.row_status), bool, count=lp.nrow)
+    loose = lp.row_lo < lp.row_hi
+    alt = int(((~cb) & (np.abs(d[hc]) <= tol) & (lp.col_lb[hc] < lp.col_ub[hc])).sum()
+              + ((~rb) & (np.abs(y) <= tol) & loose).sum())
+    if not add and alt == 0:
+        if diag is not None:
+            diag['lex'] = dict(how='unique', time=time.perf_counter() - t0, status='Optimal')
+        return res
+    h.changeColsCost(k, np.arange(k, dtype=np.int32), clip(lex[hc]))
+    fix = np.nonzero(np.abs(d[hc]) > tol)[0]
+    if len(fix):
+        lb, ub = lp.col_lb[hc[fix]], lp.col_ub[hc[fix]]
+        v = _snap(x[hc[fix]], lb, ub)
+        h.changeColsBounds(len(fix), fix.astype(np.int32), clip(v), clip(v))
+    act = np.asarray(res.row_act, float)
+    hold = np.nonzero(np.abs(y) > tol)[0]
+    if len(hold):
+        v = _snap(act[hold], lp.row_lo[hold], lp.row_hi[hold])
+        h.changeRowsBounds(len(hold), hold.astype(np.int32), clip(v), clip(v))
+    t1 = time.perf_counter()
+    h.run()
+    status = h.modelStatusToString(h.getModelStatus())
+    info = dict(build=t1 - t0, solve=time.perf_counter() - t1,
+                iters=dict(simplex=h.getInfo().simplex_iteration_count), free=int(len(cols) - len(fix)),
+                cols=int(len(cols)), priced=int(sum(len(a) for a in add)), status=status, how='in place')
+    if status != 'Optimal':
+        info['time'] = time.perf_counter() - t0
+        if diag is not None:
+            diag['lex'] = info
+        return res
+    sol = h.getSolution()
+    x2 = np.zeros(n)
+    x2[cols] = np.asarray(sol.col_value)
+    info['objective_change'] = float(cost @ x2 - cost @ x)
+    info['moved'] = float(np.abs(x2 - x).sum())
+    info['time'] = time.perf_counter() - t0
+    if diag is not None:
+        diag['lex'] = info
+    res.x = x2
+    res.row_act = np.asarray(sol.row_value, float)
+    res.highs = None                          # its costs and bounds are no longer the model's
+    return res
+
+
+def _snap(v, lo, hi):
+    """The bound a value sits at (the nearer finite one: a column fixed or a row held where the
+    solution binds it -- the solver's own activity differs from it by its tolerance), else the
+    value."""
+    dl = np.where(np.isfinite(lo), np.abs(v - lo), np.inf)
+    dh = np.where(np.isfinite(hi), np.abs(v - hi), np.inf)
+    out = np.where(dl <= dh, lo, hi)
+    return np.where(np.isfinite(np.minimum(dl, dh)), out, v)
+
+
+def lp_matrix(lp):
+    import scipy.sparse as sp_
+    return sp_.csc_matrix((lp.A_data, lp.A_indices, lp.A_indptr), shape=(lp.nrow, lp.ncol))
+
+
 def outcome(m, lp, res, diag, options, explain):
     """(status, result): 'optimal', or the explanation of an infeasible model (the least
-    weighted relaxation, by named row) or of an unbounded one (the columns that run away)."""
+    weighted relaxation, by named row) or of an unbounded one (the columns that run away).
+    An optimal result passes the lexicographic tie-break (``lex_pass``)."""
     if res.status == 'Optimal':
-        return 'optimal', res
+        return 'optimal', lex_pass(m, lp, res, options, diag=diag)
     if res.status not in ('Infeasible', 'Unbounded', 'Primal infeasible or unbounded'):
         # CORE-1: dual simplex without presolve can end 'Unknown' (infeasible or unbounded
         # undecided); presolve settles it, and a model still undecided is explained as an

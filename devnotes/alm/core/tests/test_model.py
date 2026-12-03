@@ -1294,6 +1294,41 @@ def test_rule_unwinds_opposite_swap_before_sizing_sales(m):
     assert need <= liq <= need + 0.10 * R.value_pre(11), (liq, need)
 
 
+@pytest.mark.parametrize('s', [0, F.STRESS_DEC_ID])
+def test_lp_plan_independent_of_solver_noise(m, s):
+    """Sixth check: plans must not depend on noise below the solver's tolerance.  The
+    perturbation tie-break (1e-6 a unit) sat at HiGHS's tolerance, so among plans it could not
+    tell apart its pivoting picked one (W1 run 11 moved with HiGHS's seed and between
+    machines).  The lexicographic pass (``solve.lex_pass``) orders the optimal face by stable
+    keys: every LP decision of runs 1, 2, 30 and 62 gives the same plan under HiGHS seeds 0, 7
+    and 13 and with every input column scaled by 1 + 1e-12 N(0, 1); the objective it gives up
+    is below 1e-6 of the base."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'bench'))
+    import tiebreak as TB
+    seen = 0
+    try:
+        for r in (1, 2, 30, 62):
+            R = m.Path[s].Run[r]
+            for t in range(R.v0(), R.last() + 1):
+                if not R.is_decision(t) or R.decision(t)['plan'].method == 'rule':
+                    continue
+                inp, params = R.Decision[t].inputs(), dict(R.strategy().params)
+                pl, _, z, base = TB._solve(inp, params, 0, {})
+                k = TB._plan_key(pl)
+                for sd in (7, 13):
+                    assert TB._same(k, TB._plan_key(TB._solve(inp, params, sd, {})[0])), (r, t, sd)
+                assert TB._same(k, TB._plan_key(TB._solve(TB._perturb(inp, 1e-12, 1), params, 0,
+                                                          {})[0])), (r, t)
+                _, _, z0, _ = TB._solve(inp, params, 0, {'tiebreak_lex': False})
+                assert z - z0 <= 1e-6 * base, (r, t, z - z0)
+                assert pl.diagnostics['lex']['status'] == 'Optimal'
+                seen += 1
+    finally:
+        TB.LPM.DEFAULT_OPTIONS['random_seed'] = 0
+    assert seen >= 8
+
+
 def test_buffer_no_lookahead(m):
     """Owner's buffer, test (iv): paths 0 and 9001 share the history up to the jump (month 29),
     so the buffers at the decisions of 11 and 23 are bit-identical although the window of 23
