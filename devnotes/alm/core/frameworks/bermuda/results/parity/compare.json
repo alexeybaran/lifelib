@@ -1,0 +1,44 @@
+[
+ {
+  "a": "live",
+  "b": "export",
+  "max_dx": 0.0,
+  "x_bit_equal": true,
+  "same_trials_and_predicates": true,
+  "max_residual_diff": 0.0,
+  "bel_a": {
+   "0": 577587.0282152323,
+   "1": 581110.1060700151,
+   "2": 581110.1060700151
+  },
+  "bel_b": {
+   "0": 577587.0282152323,
+   "1": 581110.1060700151,
+   "2": 581110.1060700151
+  },
+  "statuses": [
+   "converged"
+  ]
+ },
+ {
+  "a": "live",
+  "b": "compiled",
+  "max_dx": 0.0,
+  "x_bit_equal": true,
+  "same_trials_and_predicates": true,
+  "max_residual_diff": 0.0,
+  "bel_a": {
+   "0": 577587.0282152323,
+   "1": 581110.1060700151,
+   "2": 581110.1060700151
+  },
+  "bel_b": {
+   "0": 577587.0282152323,
+   "1": 581110.1060700151,
+   "2": 581110.1060700151
+  },
+  "statuses": [
+   "converged"
+  ]
+ }
+]

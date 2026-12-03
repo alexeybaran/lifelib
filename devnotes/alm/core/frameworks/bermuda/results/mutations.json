@@ -6,8 +6,8 @@
    "frameworks/tests/test_bermuda_solve.py::test_non_monotone_hole_found_by_verify_below"
   ],
   "caught": true,
-  "pytest": "1 failed in 0.02s",
-  "seconds": 0.2
+  "pytest": "1 failed in 0.03s",
+  "seconds": 0.3
  },
  {
   "id": "solve-no-cache",
@@ -16,8 +16,8 @@
    "frameworks/tests/test_bermuda_solve.py::test_each_b_once"
   ],
   "caught": true,
-  "pytest": "1 failed in 0.02s",
-  "seconds": 0.2
+  "pytest": "1 failed in 0.03s",
+  "seconds": 0.3
  },
  {
   "id": "solve-residual-answer",
@@ -56,8 +56,8 @@
    "frameworks/tests/test_bermuda_model.py::test_trials_released"
   ],
   "caught": true,
-  "pytest": "1 failed in 8.18s",
-  "seconds": 8.8
+  "pytest": "1 failed in 9.80s",
+  "seconds": 10.4
  },
  {
   "id": "state-leak",
@@ -66,8 +66,8 @@
    "frameworks/tests/test_bermuda_model.py::test_trial_order_independence"
   ],
   "caught": true,
-  "pytest": "1 failed in 32.98s",
-  "seconds": 33.6
+  "pytest": "1 failed in 31.39s",
+  "seconds": 32.4
  },
  {
   "id": "dd-clock",
@@ -76,8 +76,8 @@
    "frameworks/tests/test_bermuda_model.py::test_dd_haircuts_applied"
   ],
   "caught": true,
-  "pytest": "1 failed in 2.67s",
-  "seconds": 3.4
+  "pytest": "1 failed in 2.37s",
+  "seconds": 3.1
  },
  {
   "id": "matched-terminal-tol",
@@ -86,8 +86,8 @@
    "frameworks/tests/test_bermuda_model.py::test_matched_book_bel_is_market_value"
   ],
   "caught": true,
-  "pytest": "1 failed in 40.33s",
-  "seconds": 41.1
+  "pytest": "1 failed in 36.91s",
+  "seconds": 37.5
  },
  {
   "id": "prem-affine-unchecked",
@@ -96,8 +96,8 @@
    "frameworks/tests/test_pricing.py::test_affine_only_where_affine"
   ],
   "caught": true,
-  "pytest": "1 failed in 11.30s",
-  "seconds": 12.1
+  "pytest": "1 failed in 10.85s",
+  "seconds": 11.7
  },
  {
   "id": "prem-premium-dropped",
@@ -106,8 +106,8 @@
    "frameworks/tests/test_pricing.py::test_root_hits_the_target"
   ],
   "caught": true,
-  "pytest": "1 failed in 5.34s",
-  "seconds": 6.0
+  "pytest": "1 failed in 5.60s",
+  "seconds": 6.2
  },
  {
   "id": "prem-irr-annual",
@@ -116,8 +116,8 @@
    "frameworks/tests/test_pricing.py::test_irr_and_npv_same_root"
   ],
   "caught": true,
-  "pytest": "1 failed in 11.33s",
-  "seconds": 11.9
+  "pytest": "1 failed in 11.80s",
+  "seconds": 12.5
  },
  {
   "id": "core-haircut-schedule",
@@ -126,8 +126,8 @@
    "tests/test_almcore.py::test_haircut_schedule_by_holding_period"
   ],
   "caught": true,
-  "pytest": "1 failed in 0.64s",
-  "seconds": 0.9
+  "pytest": "1 failed in 0.78s",
+  "seconds": 1.2
  },
  {
   "id": "core-empty-book",
@@ -136,7 +136,7 @@
    "tests/test_live.py::test_decision_with_no_units_held"
   ],
   "caught": true,
-  "pytest": "1 failed in 2.80s",
-  "seconds": 3.3
+  "pytest": "1 failed in 2.76s",
+  "seconds": 3.5
  }
 ]

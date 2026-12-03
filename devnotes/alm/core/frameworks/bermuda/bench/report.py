@@ -54,5 +54,25 @@ def timing(files):
             print('  BEL differs between repeats:', sorted({d['bel'] for d in ds}))
 
 
+def combined(files):
+    """One table of the nine paths for several inner strategies (the first solve in each
+    file): required assets (trials), per-path solve time."""
+    ds = [_load(f)[0] for f in files]
+    head = ' | '.join(f"{d['inner']}: required (trials) | s" for d in ds)
+    print(f'| path | name | {head} |')
+    print('|---|---|' + '---|---|' * len(ds))
+    for i, (s, name, *_r) in enumerate(ds[0]['rows']):
+        cells = []
+        for d in ds:
+            _, _, x, st, n, _ = d['rows'][i]
+            w = {str(w_['path']): w_['solve_s'] for w_ in (d.get('workers_info') or [])}
+            mark = ' **' if s == d['binding'] else ''
+            cells.append(f"{x:,.4f}{mark} ({n}{'' if st == 'converged' else ', ' + st}) | "
+                         f"{w.get(str(s), float('nan')):.1f}")
+        print(f"| {s} | {name} | " + ' | '.join(cells) + ' |')
+    print('| | **BEL** | ' + ' | '.join(f"**{d['bel']:,.4f}** ({d['trials_total']}) | {d['solve_s']:.1f}"
+                                        for d in ds) + ' |')
+
+
 if __name__ == '__main__':
-    {'nine': nine, 'timing': timing}[sys.argv[1]](sys.argv[2:])
+    {'nine': nine, 'timing': timing, 'combined': combined}[sys.argv[1]](sys.argv[2:])

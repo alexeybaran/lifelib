@@ -1,0 +1,12 @@
+== monotonicity: predicate on a grid around the answer (21 coarse +-5%, 21 fine +-1e-4)
+results/w1/scan_rule_2000.json n 41 monotone True switches [19] least feasible on grid - x* 0.0 s 851
+results/w1/scan_rule_2004.json n 41 monotone True switches [19] least feasible on grid - x* 0.0 s 858
+== memory: peak RSS after 1, 9, 27 trials (released) and 9 kept (control)
+results/w1/memory_1.json n 1 keep False peak RSS MB 1427 after each [1427]
+results/w1/memory_27.json n 27 keep False peak RSS MB 2408 after each [1427, 1692, 1722, 1871, 1901, 2075, 2085, 2085, 2144, 2177, 2177, 2253, 2387, 2408, 2408, 2408, 2408, 2408, 2408, 2408, 2408, 2408, 2408, 2408, 2408, 2408, 2408]
+results/w1/memory_9.json n 9 keep False peak RSS MB 2276 after each [1427, 1809, 1866, 2082, 2270, 2276, 2276, 2276, 2276]
+results/w1/memory_9_keep.json n 9 keep True peak RSS MB 4989 after each [1427, 1808, 2164, 2658, 3136, 3543, 4077, 4461, 4989]
+== order independence: the nine paths in reverse order and from another bracket start
+{"a": "results/w1/w1_rule_4.json", "b": "results/w1/w1_rule_4_reversed.json", "bel_a": 631476.9921211231, "bel_b": 631476.9921211231, "bel_bit_equal": true, "all_x_bit_equal": true, "all_same_history": true, "rows": [{"path": "2001", "x_bit_equal": true, "dx": 0.0, "same_history": true, "trials": [7, 7]}, {"path": "2000", "x_bit_equal": true, "dx": 0.0, "same_history": true, "trials": [9, 9]}, {"path": "2003", "x_bit_equal": true, "dx": 0.0, "same_history": true, "trials": [9, 9]}, {"path": "2002", "x_bit_equal": true, "dx": 0.0, "same_history": true, "trials": [10, 10]}, {"path": "2006", "x_bit_equal": true, "dx": 0.0, "same_history": true, "trials": [6, 6]}, {"path": "2005", "x_bit_equal": true, "dx": 0.0, "same_history": true, "trials": [7, 7]}, {"path": "2004", "x_bit_equal": true, "dx": 0.0, "same_history": true, "trials": [9, 9]}, {"path": "2007", "x_bit_equal": true, "dx": 0.0, "same_history": true, "trials": [9, 9]}, {"path": "2008", "x_bit_equal": true, "dx": 0.0, "same_history": true, "trials": [9, 9]}]}
+== bit-identical trials: one trial of path 2003's history, cold, in a fresh process
+{"path": "2003", "b": 441427.3908197245, "feasible_equal": true, "residual_bit_equal": true, "digest_equal": true, "digest": "6fea51de86ea7551", "seconds": 13.683570259001499}

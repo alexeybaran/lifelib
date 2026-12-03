@@ -3,9 +3,10 @@
 # numbers, from a clean clone.  Builds go to $ALM_BUILD (default ~/alm_build/fw1), never into
 # the repository.  4-core machine assumed (taskset 0-3).
 #
-# usage: bash rerun.sh            # tests, builds if missing, parity, headline (rule, 1 and 4
-#                                 # workers, one repeat each), fingerprint   (~45 min clean;
-#                                 # ~15 min with the builds present)
+# usage: bash rerun.sh            # tests, builds if missing, known answers, PREM-1, parity,
+#                                 # headline (rule, 1 and 4 workers, one repeat each),
+#                                 # fingerprint  (~55 min from a clean clone: the two compiles
+#                                 # ~25 min; ~30 min with the builds present)
 #        bash rerun.sh --full     # + the timing protocol (3 repeats, every inner strategy),
 #                                 # monotonicity scans, memory 1/9/27, order independence
 #                                 # (several hours: the LP strategies dominate)
@@ -36,6 +37,10 @@ cat "$B/w1cmp/compile_stats.json" 2>/dev/null | tr -d '\n'; echo
 [ -d "$B/small/core_model_cy" ] || $PY bench/small.py compile "$B/small" > "$OUT/small_compile.log" 2>&1
 cat "$B/small/compile_stats.json" 2>/dev/null | tr -d '\n'; echo
 
+echo "== books with known answers (live; matched book, orderings) and PREM-1"
+$PY bench/known.py "$OUT/known.json" 2>/dev/null
+$PY ../pricing/bench_prem.py "$OUT/prem.json" 2>/dev/null
+
 echo "== live == exported == compiled (small fixture, T = 36, 9 paths x 3 inner strategies)"
 for rt in live export compiled; do
   taskset -c 0 $PY bench/small.py solve $rt "$B/small" "$OUT/parity_$rt.json" 2>/dev/null | tail -1
@@ -47,6 +52,7 @@ echo "== headline: nine paths at W1 size, compiled, rule inner loop (fresh proce
 taskset -c 0 $PY bench/w1_fw1.py solve "$B/w1cmp" core_model_cy 0 --procs 1 --cpus 0 > "$OUT/w1_rule_1.json"
 $PY bench/w1_fw1.py solve "$B/w1cmp" core_model_cy 0 --procs 4 --cpus 0,1,2,3 > "$OUT/w1_rule_4.json"
 $PY bench/report.py nine "$OUT/w1_rule_1.json" "$OUT/w1_rule_4.json"
+$PY bench/order.py repeats "$OUT/w1_rule_4.json" "$OUT/w1_rule_1.json" | head -c 300; echo
 
 echo "== input fingerprint (compare with: python bench/fingerprint.py compare A B)"
 $PY bench/fingerprint.py run "$B/w1cmp" core_model_cy > "$OUT/fingerprint.jsonl" 2>/dev/null
