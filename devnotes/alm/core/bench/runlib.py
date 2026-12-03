@@ -12,6 +12,8 @@ TIMED = defaultdict(float)       # inclusive: a wrapped call's time, nested wrap
 SELF = defaultdict(float)        # exclusive: less the time of the wrapped calls it makes (the
 COUNTS = defaultdict(int)        # tenth check's review: expected_ladder inside unit_table was
 _STACK = []                      # counted twice); the sum of SELF is the time inside the library
+OUTER = defaultdict(float)       # per key: the calls made outside every other wrapped call (FW-1's
+                                 # ba5c2e1, the same fix; kept for its benches)
 
 
 def _wrap(mod, name, key):
@@ -32,6 +34,8 @@ def _wrap(mod, name, key):
             COUNTS[key] += 1
             if _STACK:
                 _STACK[-1] += dt
+            else:
+                OUTER[key] += dt
     g._timed = True
     setattr(mod, name, g)
 
@@ -57,6 +61,17 @@ def instrument():
     _wrap(dec, 'expected_ladder', 'decision.expected_ladder')   # (the buffer's cash flows too)
     import almcore.portfoliolib.buffers as bf
     _wrap(bf, 'bracket', 'buffers.bracket')
+
+
+def package_seconds():
+    """The time inside the package functions, each second counted once (= sum of SELF = sum
+    of OUTER; summing TIMED double-counts nested calls)."""
+    return sum(OUTER.values())
+
+
+def reset():
+    for d in (TIMED, SELF, COUNTS, OUTER):
+        d.clear()
 
 
 def peak_rss_mb():

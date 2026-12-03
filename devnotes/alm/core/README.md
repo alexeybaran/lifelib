@@ -88,6 +88,8 @@ decision's own purchases first and the SAA's representatives for the rest
 `build_model(strategies={kind: class})`. The contract (what a strategy reads, returns, and what
 the core does around it, what the model checks) is INTERFACES.md §4a; three examples are in
 `tests/example_strategy.py` (equal weight, a barbell, a barbell with a par-swap overlay).
+`python examples/user_strategy.py` runs a user's ladder strategy against the core's rule on a
+small model in about 30 s.
 
 ## Run the measurements
 
