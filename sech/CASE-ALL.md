@@ -6,6 +6,29 @@ changes it only as far as the proposed compiler needs, or as far as equality wit
 recipe, the departure kinds and the harness are in `sech/ADAPT-RECIPE.md`; MYGA is the worked example
 (`CASE-MYGA.md`).
 
+## Summary
+
+- **Equality, warnings and gate.** All nineteen texts give values bit-identical to the released models'. They
+  compile to the live values, leave no read on pandas and pass the strict check; the only translate warnings are
+  spec cache-size warnings the released builds share. Instructions per projection run from 0.634 to 1.128 of the
+  released model: eight within 5% either way, MYGA at 1.050, Term_US at 0.946, and IP and PA about a third lower.
+- **Size.**
+  - Data: SE 6,148 lines in 239 cells, released 12,016 in 1,072, higher-level 8,298 in 407.
+  - Projection: SE 13,626 in 2,460, released 15,802 in 2,579, higher-level 15,261 in 2,521.
+- **Lines changed from SE.**
+  - The released compile step: Data +6,070/−202, Projection +5,037/−2,861.
+  - The higher-level texts: Data +2,243/−93, Projection +3,188/−1,553.
+- **Departures.** Six models needed nothing beyond the four things every model takes (section 2). The other
+  thirteen needed one or two further departures each. Six of those are already the adjusted `X_S` model's own
+  forms: IP, FIA, RILA, MYGA, VUL and IUL.
+- **Compiler.** One change was made, the strict audit's prefix-view fix from `dc5608c` to `e23959e`, 3 lines. Four
+  rules were sized and not built, sized in the compiler fork's `devnotes/sec-gap-sizing.md` (`93aa36c`, branch
+  `r5/reads-no-recorder`):
+  - typed locals in lowered index loops, 55–85 non-test lines (DIA);
+  - list concatenation of vector expressions written straight into the vector, 80–140 (IP);
+  - tuple-valued cells, 200–300 (IP);
+  - a text-field read by a run-time column name, 25–35 (per-life accessors, CI and Term_UK).
+
 ## 1. The models
 
 All figures come from one pass over the branch tip, `59fb5032`. Every model was built from its committed text on
@@ -32,6 +55,7 @@ the proposed compiler, against the released model at main.
 | VA_US | 559/20 · 1076/90 · 736/36 | 1219/231 · 1385/241 · 1356/238 | +556/−39; +375/−209 | +179/−2; +244/−107 | 1,863,260 of 1,863,260 | 4,002,176 | 4,514,273 | 1.128 | 0 |
 | RILA_US | 456/14 · 877/81 · 526/22 | 959/192 · 1436/202 · 1356/201 | +424/−3; +711/−234 | +73/−3; +561/−164 | 606,385 of 606,385 | 3,488,695 | 3,802,531 | 1.090 | 4 ¹ |
 | MYGA_US | 378/17 · 706/75 · 506/27 | 711/157 · 798/160 · 781/159 | +332/−4; +234/−147 | +128/−0; +156/−86 | 620,476 of 620,476 | 2,340,005 | 2,457,830 | 1.050 | 0 |
+| **all 19** | 6,148/239 · 12,016/1,072 · 8,298/407 | 13,626/2,460 · 15,802/2,579 · 15,261/2,521 | +6,070/−202; +5,037/−2,861 | +2,243/−93; +3,188/−1,553 | all | | | 0.634–1.128 | |
 
 How each figure was taken:
 - **Lines and cells.** These count code lines: docstrings, comments and blank lines are left out, and a cell's
