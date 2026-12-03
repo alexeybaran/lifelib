@@ -42,7 +42,7 @@ TK = tuple(range(NK, 2 * NK))
 P = m.Path[{first}]
 P.sba_v0(); L0 = P.sba_b0()
 for k in TK:
-    P.sba_liab_end(k)
+    P.sba_liab_end(k); P.sba_v0k(k)
     TrialSummary.from_tuple(P.sba_trial(L0 * 1.25, k))        # feasible
 TrialSummary.from_tuple(P.sba_trial(L0 * 0.3, TK[0]))         # sells out: empty-book decisions
 R = P.Trial[L0 * 1.1, TK[0]]       # every Cell the core sample visits on Run
@@ -73,10 +73,27 @@ json.dump({{'trial_unvisited': cov2['product_unvisited'].get('Trial', []),
 TRACE_H = 25         # the trace twins' horizon (decisions at 11 and 23)
 
 
-def trace_configs(configs, H=TRACE_H):
+def small_position(opening_book, opening_weights, n_rows=3):
+    """The trace twins' book: ``n_rows`` packages of each family of the opening book (the
+    core's ``trace_specs`` does the same): the trace records every value, and the W1 book
+    (5,000 units) traced over ~10 trials held > 12 GB (killed for memory twice)."""
+    import numpy as np
+    from almcore import assetlib
+    fam = {}
+    for p, f in enumerate(opening_book.pk_family):
+        fam.setdefault(f, []).append(p)
+    rows = np.array(sorted(p for ps in fam.values() for p in ps[:n_rows]))
+    return assetlib.take(opening_book, rows), np.asarray(opening_weights, float)[rows]
+
+
+def trace_configs(configs, H=TRACE_H, position=None):
     """The trace twin of each configuration: the same over ``H`` months, cohorts merged above
-    2 (production runs merge above 12 over 600 months; the trace must reach ``merged``)."""
-    return tuple(c.with_(name=c.name + '/trace', horizon=H, merge_threshold=2) for c in configs)
+    2 (production runs merge above 12 over 600 months; the trace must reach ``merged``), on a
+    small explicit book (``position``; the Scaled branch of the opening is traced by the
+    core's run 909)."""
+    kw = dict(control='position', position=position) if position is not None else {}
+    return tuple(c.with_(name=c.name + '/trace', horizon=H, merge_threshold=2, **kw)
+                 for c in configs)
 
 
 def spec(T, n_shocks, n_configs, calibrate=False):
@@ -120,7 +137,7 @@ def compile_model(folder, T, python=None, **kw):
     cl = set(kw.pop('closes', None) or {12 * d - 1 for d in range(0, (T - 1) // 12 + 1)})
     cl |= {min(TRACE_H, T) - 1}
     ex = FM.export(folder, T, package=PKG, specs=specs,
-                   configs=configs + trace_configs(configs, min(TRACE_H, T)),
+                   configs=configs + trace_configs(configs, min(TRACE_H, T), small_position(ob, ow)),
                    closes=tuple(sorted(cl)), **kw)
     n_shocks = core_build.N_RISK + 2
     (folder / 'spec.py').write_text(repr(spec(T, n_shocks, len(configs),
@@ -161,7 +178,7 @@ def dry_run(folder, T, **kw):
     cl = set(kw.pop('closes', None) or {12 * d - 1 for d in range(0, (T - 1) // 12 + 1)})
     cl |= {min(TRACE_H, T) - 1}
     FM.export(folder, T, package=PKG, specs=specs,
-              configs=configs + trace_configs(configs, min(TRACE_H, T)),
+              configs=configs + trace_configs(configs, min(TRACE_H, T), small_position(ob, ow)),
               closes=tuple(sorted(cl)), **kw)
     (folder / 'sample.py').write_text(sample(len(configs)))
     t = time.perf_counter()

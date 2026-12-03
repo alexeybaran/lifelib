@@ -23,7 +23,7 @@ import time
 
 import numpy as np
 
-from almcore.portfoliolib import RunSpec, Scaled, MergePolicy
+from almcore.portfoliolib import RunSpec, Scaled, MergePolicy, Position
 
 from .. import bermuda_sba
 from . import solve as fws
@@ -42,8 +42,14 @@ def trial_spec(cfg, b, v0_value, T):
     H = int(cfg.horizon or T)
     if not b > 0:
         raise ValueError(f'a funding trial needs b > 0, not {b!r}')
-    op = Scaled(amount=float(b)) if cfg.control == 'scale' else \
-        Scaled(amount=float(b), cash=float(b) - float(v0_value))
+    if cfg.control == 'scale':
+        op = Scaled(amount=float(b))
+    elif cfg.control == 'cash':
+        op = Scaled(amount=float(b), cash=float(b) - float(v0_value))
+    else:                                   # an explicit book, its units scaled to value b
+        book, w = cfg.position
+        op = Position(books=((0, book),),
+                      units=(np.asarray(w, float) * (float(b) / float(v0_value)),))
     return RunSpec(horizon=H, opening=op, strategy=cfg.strategy, valuation=cfg.valuation,
                    report_months=(H - 1,), merge=MergePolicy(threshold=cfg.merge_threshold),
                    haircuts=cfg.haircuts, label=f'SBA funding trial {cfg.name}')
@@ -98,6 +104,17 @@ def summarise(R, b, cfg, fxv, acc, liab_end, t_start):
 def sba_v0():
     """Net value of the opening book as it is (weights unscaled) at the opening node."""
     return float(np.asarray(Universe.opening_weights, float) @ opening_val(-1).pv)
+
+
+def sba_v0k(k):
+    """The opening value of configuration k's book at unit scale: the opening book's
+    (``sba_v0``), or for control 'position' the explicit book's at its weights."""
+    cfg = sba_configs[k]
+    if cfg.control != 'position':
+        return sba_v0()
+    book, w = cfg.position
+    att = assetlib.attach(book, Scenarios.set_info(), Universe.csas, label='sba position')
+    return float(np.asarray(w, float) @ assetlib.values(att, ctx(-1)).pv)
 
 
 def sba_b0():
@@ -156,7 +173,7 @@ def _trial_key(b, k):
 
 
 def _trial_run_spec():
-    return fwm.trial_spec(P.sba_configs[k], b, P.sba_v0(), horizon)
+    return fwm.trial_spec(P.sba_configs[k], b, P.sba_v0k(k), horizon)
 
 
 # ------------------------------------------------------------------ build
@@ -187,7 +204,8 @@ def extend(m, configs, xtol, solve_opts=(), keys=None):
     P.sba_solve_opts = tuple(dict(solve_opts).items())
     P.sba_keys = tuple(range(len(configs)) if keys is None else keys)
     P.sba_clock = time.perf_counter
-    for f in (sba_v0, sba_b0, sba_liab_end, sba_trial, sba_solve):
+    P.np = np
+    for f in (sba_v0, sba_v0k, sba_b0, sba_liab_end, sba_trial, sba_solve):
         P.new_cells(f.__name__, f)
     P.set_collect(over={'s': 'path_ids'}, outputs=_sba_outputs)
     P.path_ids = tuple(range(FIRST_ID, FIRST_ID + N_PATHS))

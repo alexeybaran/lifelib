@@ -106,7 +106,9 @@ def inner_strategy(kind, base=(), llsba_code='1'):
 
 @dataclass(frozen=True)
 class TrialConfig:
-    """One configuration of the funding trial: control ('scale' | 'cash'), the inner
+    """One configuration of the funding trial: control ('scale' | 'cash' | 'position': the
+    explicit book ``position`` = (LegBook, weights) scaled to b -- the compile's trace twins use a
+    small one), the inner
     strategy, haircuts, valuation mode, horizon (None: the model's), cohort merging, the
     borrowing tolerance (``cash_tol_rel`` x b: a month end below -that fails; the funding rule
     restores cash to exactly 0, so round-off must not count) and the terminal condition ('runoff': net value >= the liability
@@ -120,10 +122,13 @@ class TrialConfig:
     merge_threshold: int = 12
     cash_tol_rel: float = 1e-9
     terminal: str = 'runoff'
+    position: object = None
 
     def __post_init__(self):
-        if self.control not in ('scale', 'cash'):
-            raise ValueError("control must be 'scale' or 'cash'")
+        if self.control not in ('scale', 'cash', 'position'):
+            raise ValueError("control must be 'scale', 'cash' or 'position'")
+        if (self.control == 'position') != (self.position is not None):
+            raise ValueError("control 'position' needs position=(book, weights), and only it")
         if self.terminal not in ('runoff', 'none'):
             raise ValueError("terminal must be 'runoff' or 'none'")
 
