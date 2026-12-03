@@ -7,10 +7,10 @@
 
 The seven input CSVs are read here, **once per model**, and referenced from
 :mod:`~.MYGA_US_SEC.Projection` as ``data``. :mod:`~.MYGA_US_SEC.Projection` is
-parameterized by ``point_id``, the label of a model point in the table, so each
-``Projection[point_id]`` is a separate ItemSpace with its own cells cache; if the readers lived
-there, every model point would re-read every file. Holding them in an unparameterized
-Space reads each file once no matter how many contracts are projected.
+parameterized by ``point_id``, so each ``Projection[N]`` is a separate ItemSpace with its
+own cells cache; if the readers lived there, every model point would re-read every file.
+Holding them in an unparameterized Space reads each file once no matter how many
+contracts are projected.
 
 Inputs are **external files**: plain CSVs in the model folder's parent directory,
 ``products/fixed_deferred_annuity/``, rather than data stored inside the model. The model
@@ -67,7 +67,7 @@ valuation date is a rule of the product rather than of the table, and
 checks them and its values, and returns the table indexed by the checked keys:
 :func:`mort_rates`, :func:`surr_charge_scales`, :func:`surr_charge_age_caps`,
 :func:`rate_scenario_steps`, :func:`wd_schedules` and :func:`mva_factors`. The
-projection reads each table there and nowhere else, and takes the age cap's first and last age,
+projection reads each table there and nowhere else, and takes the age cap's extents,
 :func:`surr_charge_age_cap_first` and :func:`surr_charge_age_cap_last`, and the
 duration factors' last year, :func:`mva_factor_last_year`, from the same checked keys, so
 a projection meets each table's check before it reads a value. A key that is not a whole
@@ -150,10 +150,9 @@ no row at, are no charge and no withdrawal, as there.
 **Whole numbers.** The issue age, ``duration_mth`` and ``guar_period``
 (:func:`model_point_table`), the ``point_id`` (:func:`point_id`), and each assumption
 table's key are refused unless whole numbers below ``2**53`` in size, naming the file, the
-column and the lines, so that each is read as ``MYGA_US_S`` reads it. An age table is
-checked from age 0, so a negative age is refused, in :func:`mort_rates` and
-:func:`surr_charge_age_caps`, though ``MYGA_US_S`` projects a point on such a table,
-never reading the row.
+column and the lines, so that each is read as ``MYGA_US_S`` reads it. A negative age is
+refused in :func:`mort_rates` and :func:`surr_charge_age_caps`, though ``MYGA_US_S``
+projects a point on such a table, never reading the row.
 """
 
 from modelx.serialize.jsonvalues import *
@@ -390,13 +389,11 @@ def model_point_table():
         raise ValueError(f"{name}: interest_credited_pp_prev_anniv_init must be 0 in the "
                          f"first policy year, duration_mth 1 to 11, which opened at issue "
                          f"with no interest credited; it is not at point_id {bad}")
-    # The locals are named apart from this Space's cells (premium, gmir): the export keeps
-    # a local of a cell's name a local, but a reader would take it for the cell.
     rate = pd.to_numeric(table["free_wd_rate"], errors="coerce")     # noqa: F821
-    paid = pd.to_numeric(table["premium"], errors="coerce")          # noqa: F821
+    premium = pd.to_numeric(table["premium"], errors="coerce")       # noqa: F821
     pct_av = table["free_wd_rule"] == "pct_av"
     interest_only = table["free_wd_rule"] == "interest_only"
-    issue = (rate * paid).where(pct_av, 0.0)
+    issue = (rate * premium).where(pct_av, 0.0)
     bad = table.index[first_year & ~((allow - issue).abs() <= cent)].tolist()
     if bad:
         raise ValueError(f"{name}: free_wd_allow_init must be the issue allowance in the "
@@ -448,8 +445,8 @@ def model_point_table():
             raise ValueError(f"{name}: entering a month of the initial guarantee period, "
                              f"duration_mth 1 to 12 x guar_period, {column} must equal "
                              f"{issued}; it does not at point_id {bad}")
-    floor = pd.to_numeric(table["gmir"], errors="coerce")            # noqa: F821
-    bad = table.index[(months > n12) & (values["credit_rate_init"] < floor)].tolist()
+    gmir = pd.to_numeric(table["gmir"], errors="coerce")             # noqa: F821
+    bad = table.index[(months > n12) & (values["credit_rate_init"] < gmir)].tolist()
     if bad:
         raise ValueError(f"{name}: credit_rate_init must be gmir or more, the guaranteed "
                          f"minimum interest rate; it is not at point_id {bad}")
@@ -567,13 +564,14 @@ def mort_rates():
     """Annual mortality by attained age and sex, as :func:`mort_table` reads it, checked.
 
     Indexed by ``(age, sex)``, the age read by value, once, so that an age written
-    ``61.0`` is 61, as ``MYGA_US_S``'s lookup matches it. ``Projection.mort_rate_at``,
+    ``61.0`` is 61, as ``MYGA_US_S``'s lookup matches it. ``Projection.mort_rate``,
     the table's one reader, reads it through :func:`mort_rates_by_number`, so a projection
     meets the check first. An age that is not a whole number, text and a blank among
     them, a negative age, a blank sex, a rate that is not a number from 0 to 1, and a sex
     whose ages do not run one row an age, without a gap or a repeat, are refused, naming
-    the file, the column and the lines they are on. A negative age is refused, where
-    ``MYGA_US_S`` projects a point on such a table, never reading the row.
+    the file, the column and the lines they are on. A negative age is refused, as the
+    released model refuses it, where ``MYGA_US_S`` projects a point on such a table,
+    never reading the row.
 
     A key of ``2**53`` or more in size is refused too, so that it is read as the whole
     number it is.
@@ -685,12 +683,12 @@ def surr_charge_age_caps():
     takes its first and last age, :func:`surr_charge_age_cap_first` and
     :func:`surr_charge_age_cap_last`, from the same checked ages before it reads a cap, so a
     projection meets the check first. An age that is not a whole number, text and a blank
-    among them, a negative age, a cap that is not a number from 0 to 1, and ages that do not
-    run one row an age, without a gap or a repeat, are refused, naming the file, the column
-    and the lines they are on. ``MYGA_US_S`` takes ``int()`` of the raw ages for its
+    among them, a negative age, a cap that is not a number from 0 to 1, and ages that do
+    not run one row an age, without a gap or a repeat, are refused, naming the file, the
+    column and the lines they are on. ``MYGA_US_S`` takes ``int()`` of the raw ages for its
     extents: one written ``94x`` turns them to text, the extents then compare as text, and
-    the cap vanishes. A negative age is refused, where ``MYGA_US_S`` projects a point on
-    such a table.
+    the cap vanishes. A negative age is refused, as the released model refuses it, where
+    ``MYGA_US_S`` projects a point on such a table.
 
     A key of ``2**53`` or more in size is refused too, so that it is read as the whole
     number it is.

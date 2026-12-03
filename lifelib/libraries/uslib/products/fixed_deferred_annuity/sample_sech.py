@@ -20,7 +20,6 @@ from MYGA_US_SECH_nomx import mx_model  # noqa: E402
 
 LABELS = ("policy_id", "sex", "tax_status", "mgsv_wd_convention", "renewal_architecture",
           "free_wd_rule", "mva_family", "mva_cap_rule", "scenario_id", "wd_schedule_id")
-KEYS = ("sex", "scenario_id", "wd_schedule_id")
 
 projection = mx_model.Projection
 kinds = (projection.DEATH, projection.LAPSE, projection.ANNUITIZATION,
