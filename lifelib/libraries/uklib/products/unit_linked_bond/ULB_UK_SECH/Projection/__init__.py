@@ -127,8 +127,9 @@ are columns.
 
 .. rubric:: Codes
 
-What :mod:`~.ULB_UK_S` spells as text, a timing or a kind, is here an int Reference
-named as the text it replaces, so that every cell takes and returns C numbers. A call site reads as it did, less the quotes: ``pols_if_at(t, BEF_DECR)``,
+What :mod:`~.ULB_UK_S` spells as text, a timing, a kind or a withdrawal pattern, is here
+an int Reference named as the text it replaces, so that every cell takes and returns C
+numbers. A call site reads as it did, less the quotes: ``pols_if_at(t, BEF_DECR)``,
 ``av_pp_at(t, AFT_WD)``, ``claims(t, DEATH)``.
 
 ==============  =====  ==========================================================
@@ -148,6 +149,9 @@ AFT_WD          7      :func:`av_pp_at`: after the end-of-month cancellations
 DEATH           0      :func:`claims`: the death benefit
 SURRENDER       1      :func:`claims`: the surrender value
 ALL             2      :func:`claims`: the two kinds' total
+NONE            0      :func:`wd_pattern_code`: no regular withdrawal
+ALLOWANCE_5PCT  1      :func:`wd_pattern_code`: the allowance, ``wd_allowance_rate``
+CUSTOM          2      :func:`wd_pattern_code`: the point's own rate
 ==============  =====  ==========================================================
 
 A code a cell takes indexes that cell's cache, a C array of eight codes a month, the
@@ -535,11 +539,32 @@ def wd_pattern():
     pattern every fetched key features document leads with, it sits inside the 7.5%
     product cap, and adviser charges consume the same tax allowance - so rational
     take-up gravitates to 5% inclusive of charges.  ``Data`` refuses any other value.
+
+    A reporting cell (the Space docstring), :mod:`~.ULB_UK_S`'s, which returns the column
+    as read, refusing any other value: :func:`wd_rate` branches on the code decoded once
+    from the same column instead, :func:`wd_pattern_code`.
     """
     v = model_point()["wd_pattern"]
     if v not in ("none", "allowance_5pct", "custom"):
         raise ValueError("invalid wd_pattern")
     return v
+
+
+def wd_pattern_code():
+    """The withdrawal pattern as its code, decoded once from the point's row.
+
+    ``NONE``, ``ALLOWANCE_5PCT`` or ``CUSTOM``, the int References of the names (the Space
+    docstring's *Codes*): :func:`wd_rate` branches on it where :mod:`~.ULB_UK_S` compares
+    the text.  A code, not the rate it selects, because the anchor pattern's rate is
+    ``wd_allowance_rate``, a Reference of this Space.
+    ``Data`` refuses any other pattern.
+    """
+    p = model_point()["wd_pattern"]
+    if p == "none":
+        return NONE                                                  # noqa: F821
+    elif p == "allowance_5pct":
+        return ALLOWANCE_5PCT                                        # noqa: F821
+    return CUSTOM                                                    # noqa: F821
 
 
 def wd_rate():
@@ -551,12 +576,14 @@ def wd_rate():
     Reference that is also the statutory allowance rate (:func:`allowance_cum_pp`), as
     :mod:`~.ULB_UK_S` reads it: the pattern is "withdraw what the allowance allows", so a
     rate changed at the valuation date moves that pattern's withdrawals from then on, and
-    the allowance from the next policy year, together.
+    the allowance from the next policy year, together.  The pattern is
+    :func:`wd_pattern_code`, compared as :mod:`~.ULB_UK_S` compares the text, and the
+    custom rate the row's ``wd_rate_custom``.
     """
-    p = wd_pattern()
-    if p == "none":
+    p = wd_pattern_code()
+    if p == NONE:                                                    # noqa: F821
         return 0.0
-    if p == "allowance_5pct":
+    if p == ALLOWANCE_5PCT:                                          # noqa: F821
         return wd_allowance_rate                                     # noqa: F821
     return float(model_point()["wd_rate_custom"])
 
@@ -1966,6 +1993,12 @@ DEATH = 0
 SURRENDER = 1
 
 ALL = 2
+
+NONE = 0
+
+ALLOWANCE_5PCT = 1
+
+CUSTOM = 2
 
 issue_age_min = 18
 

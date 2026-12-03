@@ -1,23 +1,7 @@
 {
  "Data.wd_pattern_code": [
   "2",
-  "integer code vector decoded from the wd_pattern text; wd_rate now compares the row's text"
- ],
- "Projection.wd_pattern_code": [
-  "2",
-  "accessor of the decoded code vector; wd_rate now compares the row's text"
- ],
- "Projection.NONE": [
-  "2",
-  "wd_pattern code constant; wd_rate now compares the row's text"
- ],
- "Projection.ALLOWANCE_5PCT": [
-  "2",
-  "wd_pattern code constant; wd_rate now compares the row's text"
- ],
- "Projection.CUSTOM": [
-  "2",
-  "wd_pattern code constant; wd_rate now compares the row's text"
+  "integer code vector decoded from the wd_pattern text; Projection.wd_pattern_code decodes the row's text once per policy"
  ],
  "Projection.surr_rate": [
   "1",
