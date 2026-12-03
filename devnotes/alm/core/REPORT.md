@@ -652,8 +652,25 @@ what the next decision sells of the reinvestment from 53,023 to 6,208.
 * Run 9 (key rates by swaps, rebalancing on): turnover 1.23%, trading cost 3,896, margin sales
   2,117, bond sales for key rates 184,071. That is against 2.19% and 4,456 at `437f45c`.
 * Run 10 (the earlier rule's 'bonds' setting, not the default): 39.79% and 24,905, against
-  30.63% and 20,094 at `437f45c`. Its key-rate bond sales rose to 6.73M. **The cause is not
-  examined yet.**
+  30.63% and 20,094 at `437f45c`. Its key-rate bond sales rose to 6.73M. **Cause and fix
+  (`888edc9`, `results/sixth_check/run10_888edc9/`):**
+  * The plans first diverge at month 11, the first decision. Bond sales there are identical;
+    the final overlay's swap mix differs (one receiver: 215,515 units at `437f45c`, 252,641
+    at `ead1416`).
+  * The cause is the order of the netted plan. The overlay of `ead1416` nets the plan per
+    instrument and outputs it in candidate-index order. When the plan does not fit the room,
+    each swap is capped in turn, so that order is the priority. The earlier overlay went key
+    by key, longest key first.
+  * Ruled out by measurement: one planning pass instead of six, and the earlier `room()`.
+    Each alone changed nothing.
+  * Fix: the netted plan is output in the order the keys first traded (longest first), with
+    reversals before strikes. In the 'bonds' setting the overlay plans each key once, as it
+    did before (one pass).
+  * Exported W1 run 10 at `888edc9`: turnover 30.53%, cost 20,058, key-rate bond sales 5.32M
+    (`437f45c`: 30.63%, 20,094, 5.33M). The small residual is unchanged with the earlier
+    `room()` as well, so it comes from the margin measure on the plan's cash effect (m2).
+  * The order applies to the default 'swaps' mode too, whenever its plan is capped. Exported
+    run 9 at `888edc9`: 1.24% and 3,901 (`ead1416` compiled: 1.23%, 3,896). The LP is untouched.
 * Run 0 (`rebalance=False`): 0.01% and 3,376.
 
 **The fixture rule at month 23** (`fixture_rule.json`):
