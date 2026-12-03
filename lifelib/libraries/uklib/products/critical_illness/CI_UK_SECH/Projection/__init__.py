@@ -478,7 +478,7 @@ def sex(life):
     """
     if life == 1:
         return model_point()["sex"]
-    if life == 2 and is_joint():
+    if life == 2:
         return model_point()["joint_sex"]
     raise ValueError("invalid life")
 
@@ -491,7 +491,7 @@ def smoker(life):
     """
     if life == 1:
         return model_point()["smoker"]
-    if life == 2 and is_joint():
+    if life == 2:
         return model_point()["joint_smoker"]
     raise ValueError("invalid life")
 

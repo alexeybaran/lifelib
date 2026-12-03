@@ -427,19 +427,28 @@ def age_at_entry(life):
 
 
 def sex(life):
-    """The sex (M / F) of the first or second life."""
+    """The sex (M / F) of the first or second life, as the table spells it.
+
+    The ``sex`` or ``joint_sex`` column as read, a single-life point's blank second life
+    as NaN, as ``Term_UK_SEC`` returns it: no projection cell reads it, and
+    :func:`mort_group` names each life's row of the mortality table instead.
+    """
     if life == 1:
         return model_point()["sex"]
-    if life == 2 and is_joint():
+    if life == 2:
         return model_point()["joint_sex"]
     raise ValueError("invalid life")
 
 
 def smoker(life):
-    """The smoker status (N / S) of the first or second life."""
+    """The smoker status (N / S) of the first or second life, as the table spells it.
+
+    The ``smoker`` or ``joint_smoker`` column as read, a single-life point's blank second
+    life as NaN, as :func:`sex` reads it.
+    """
     if life == 1:
         return model_point()["smoker"]
-    if life == 2 and is_joint():
+    if life == 2:
         return model_point()["joint_smoker"]
     raise ValueError("invalid life")
 
