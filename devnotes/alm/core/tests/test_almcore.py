@@ -495,3 +495,26 @@ def test_haircut_legs_vectorised_equal_the_loops():
         dq = rng.normal(size=book.npkg) * 50
         _, lost = pf.trade_cash(book, dq, uv, C, hc)
         assert np.array_equal(lost, sale_loss_loop(dq, uv, hc))
+
+
+def test_shifted_paths_cash_rate_follows_the_shifted_curve():
+    """C1 (review of FW-1): on derived prescribed paths the cash accumulation rate follows the
+    path's own shifted curve -- it stayed the unshifted base's, so a cash balance earned the
+    same on all nine SBA paths.  Shifts +1%, 0, -1% (parallel): the future months' cash rates
+    are ordered by the shift, each moved by about the shift; the zero-shift path's cash rates
+    are the unshifted derivation's (``conditional``) bit for bit."""
+    from almcore.scenariolib import derived
+    sset = os_.make_set(24)
+    H = 18
+    sh = (0.01, 0.0, -0.01)
+    st = derived.shifted(sset, 0, 0, H, lambda k, years, tau: np.full((len(years), len(tau)), sh[k]),
+                         3, compounding='continuous')
+    base = derived.conditional(sset, 0, 0, H)
+    pb = base.source(0)
+    ps = [st.source(k) for k in range(3)]
+    for k in range(len(sset.currencies)):
+        up, zero, down = (p.cash[1:, k] for p in ps)
+        assert np.all(up > zero) and np.all(zero > down)
+        assert np.allclose(up - zero, 0.01, atol=2e-4) and np.allclose(zero - down, 0.01, atol=2e-4)
+        assert np.array_equal(zero, pb.cash[1:, k])
+        assert np.array_equal(ps[0].cash[:1, k], pb.cash[:1, k])     # the observed node: unchanged

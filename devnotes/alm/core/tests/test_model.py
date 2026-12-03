@@ -2495,3 +2495,18 @@ def test_strategy_in_main_is_refused():
         cmp.strategy_env({'mine': Main})
     with pytest.raises(ValueError, match='__main__'):
         cmp.check_importable({'mine': Main})
+
+
+def test_prescribed_paths_cash_earns_the_paths_rate(m):
+    """C1 (review of FW-1): on the nine SBA paths a cash balance accumulates at the path's own
+    short rate -- it accumulated at the base's on all nine (at month 59 the cash rate was
+    0.021909 on every path while the 1y OIS ran 0.0155 .. 0.0371).  Rates down (b_down) < base
+    (a_base) < up (c_up) at every month after the first, in every currency; a cash-only book is
+    worth more at the end on the up path (the zero-shift path is the unshifted derivation's bit
+    for bit: test_shifted_paths_cash_rate_follows_the_shifted_curve)."""
+    base, down, up = F.SBA_FIRST, F.SBA_FIRST + 1, F.SBA_FIRST + 2
+    acc = lambda s: np.array([m.Path[s].acc(t) for t in range(1, T - 1)])
+    ab, ad, au = acc(base), acc(down), acc(up)
+    assert np.all(ad < ab) and np.all(ab < au)
+    grow = lambda a: np.prod(a, axis=0)                   # one unit of cash held to the end
+    assert np.all(grow(ad) < grow(ab)) and np.all(grow(ab) < grow(au))

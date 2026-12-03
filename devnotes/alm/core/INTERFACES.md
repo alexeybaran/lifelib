@@ -756,7 +756,7 @@ Generic mechanisms a framework plugs data into:
 
 | Mechanism | Status | Where |
 |---|---|---|
-| derived scenario sets, spread views, path registry | built | `scenariolib.derived`, `model/views.py` |
+| derived scenario sets, spread views, path registry | built; on `shifted` paths each currency's cash rate follows its shifted curve (C1), FX forwards those of the unshifted curves (`fx='flat'` holds spot) | `scenariolib.derived`, `model/views.py` |
 | shocks (`Shock`, compounding attribute, `RiskPlan`), named combined stresses | built | `marketlib.shocks`, `universe.shock_list / stresses` |
 | haircuts on receipts and on sale proceeds (by attribute, by time since purchase) | built | `portfoliolib.haircuts`, `RunSpec.haircuts`, `Run.haircut_rates` |
 | eligibility and limit constraints for both strategies | built | strategy params `eligible`, `limits` |
