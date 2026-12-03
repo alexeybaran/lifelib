@@ -1,7 +1,7 @@
 # CORE-1 — the reference core (REPORT)
 
-**Status:** 2026-12-03, revised after two independent reviews (`30e0f88`, `28867b9`) and the
-owner's decisions. One session on a 4-core machine (Xeon 2.1 GHz, 15 GB); CPython 3.13 and
+**Status:** 2026-12-03, revised after three independent reviews (`30e0f88`, `28867b9`,
+`faaac4e`) and the owner's decisions. One session on a 4-core machine (Xeon 2.1 GHz, 15 GB); CPython 3.13 and
 free-threaded 3.14t, Cython 3.3.2, QuantLib 1.44 (oracle), modelx / modelx-cython at the
 owner's `claude/lifelib-asset-alm-library-s3l80l`. Builds outside the repository
 (`~/alm_build/core1`, `ALM_BUILD`). Interfaces: [`INTERFACES.md`](INTERFACES.md); build and
@@ -73,6 +73,23 @@ Each change has a test that fails on `28867b9` (checked in a scratch worktree) u
 
 Runs 24/25 now set 70% operating cash: with cash in the base, 80-90% plus the buffer exceeds
 what the book can raise (the units left pay out inside the window).
+
+## Third review of faaac4e: response
+
+Each change has a test that fails on `faaac4e` unless stated.
+
+| # | Finding | Change | Test (on faaac4e) |
+|---|---|---|---|
+| F1 | funding after a decision ended below floor + post-trade buffer, unreported | funding sized on proceeds less the window receipts each sale gives up (`funding_sale(relief=)`); `Run.floor_gap(t)` reports the requirement left after the month on the combined plan | `test_every_decision_holds_floor_and_post_buffer_or_reports_gap[6 paths]`: every decision of every fixture run either meets it or reports the gap with no relief left (9003 run 36 month 23: 12,080 short, unreported) |
+| F2 | rule's sales not capped by turnover; rule and LP read it differently | one definition, `xmandate.turnover_limits`, read by the LP rows and the rule's book: sales ≤ cap, purchases ≤ cap + free cash (owner's wording); sales forced by floor + buffer exempt and reported; the rule's rebalancing sales capped; `diagnostics['turnover']` per decision (sales, purchases, forced, free cash used, shares of base); `free_cash_basis` setting pending the owner | `test_turnover_read_identically_by_rule_and_lp[0,1,9003]`, `test_rule_rebalancing_sales_capped` (31.8%), `test_turnover_limits_one_definition_and_free_cash_setting` |
+| F3 | the LP bought derivatives gaining under every stress to cancel the buffer | `buffer_purchase_gains=False` (default, pending the owner): a purchase's stressed column enters as `min(0, dvd)` in the LP, the rule and the post-plan check alike; held gains offset as before | `test_purchased_derivative_gains_do_not_cancel_the_buffer` (the reviewer's 90% variant) |
+| m1 | cross-currency trade cash split differently by strategy and model | a derivative's value is booked in its CSA's currency at trade (the margin returns it there); strategy and model cash agree per currency; the post-decision funding tolerance back to 1e-9 (the 6.47 residual was this) | `test_optimiser_selection_policy` (run 19 was funded for 3.9), identities, replay |
+| m2 | `reinvest_mode`, `reinvest_pool_per_bucket` dead | removed; runs 31/32 use `reinvest_issuers=2` | merged = unmerged on them |
+| m3 | drift breaches between decisions unreported | `Run.limit_breaches(t)` monthly in the row, never sold for | `test_limit_breaches_from_drift_reported` |
+| m4 | net-sum window ignores timing | documented with its size (INTERFACES): run 29 reinvests 118,544 at month 24 and sells 127k over months 25-33 | — (the owner's definition) |
+| m5 | N8 check missed `FromRun` openings | follows them (forward views) | in `test_reinvest_with_sparse_supplier_nodes_fails_at_build` |
+| m6 | `names.tot` relaxable | `relax=inf` is a hard group (no slack); both auxiliary totals hard | `test_hard_group_is_never_relaxed` |
+| m7 | `unplaced` never positive; FX leftover uncounted | `unplaced` = amount − cash spent; run 38 (issuer limit without exemption) | `test_reinvestment_unplaced_left_in_cash` |
 
 ## Owner decisions after the review
 
@@ -224,8 +241,9 @@ Not re-measured (unchanged code): decisions and liability compression (first rep
 
 ## Open questions for the owner
 
-1. **Turnover**: investing cash already held is not turnover (`turnover_basis='net'`,
-   one-sided) at decisions and in reinvestment months (`reinvest_turnover=False`) — confirm.
+1. **Turnover** (agreed 2026-12-03, sales ≤ cap, purchases ≤ cap + cash above the floor):
+   does "cash above the floor" exclude the buffer about to be rebuilt and collateral
+   received (`free_cash_basis`)? **Purchased gains** (F3): kept out of the buffer by default.
 2. Answered by recommendation and built as settings: LP pro-rata sales and a tenor-spread
    limit (off), the SAA over offered buckets (on); liability closes declared at build; pruning
    the product model deferred to the platform milestone.
