@@ -8,10 +8,10 @@
   (weights summing to 1), stored with the decision (small) and read by later months.
 * **Reinvestment** in a month without a decision: liquidity above the cash target (beyond a
   tolerance) is invested in the SAA proportions in that month's candidates, one bucket at a
-  time: the bucket's representative candidate (``mode='representative'``: the eligible row of
-  the median remaining term) or pro rata over the bucket's eligible rows
-  (``mode='pro_rata'``).  Buckets without an eligible candidate are skipped and the others
-  renormalised.  Proportional transaction cost on the amount bought.  A ``TradePlan`` with
+  time, spread equally over the bucket's rows in the month's pool (``representatives``: the
+  median-term row of each of several issuers) and clipped by the mandate's limits.  Buckets
+  without an eligible candidate: their weight spread over the others or kept in cash.
+  Proportional transaction cost on the amount bought.  A ``TradePlan`` with
   ``method='reinvest'``.
 """
 from __future__ import annotations
@@ -119,7 +119,7 @@ def limit_caps(limits, attr, name, base):
 
 
 def reinvest_plan(as_of, amount, saa, keys, price, cash_price, ccy, eligible, cost, C, rep,
-                  mode='representative', last_pay=None, *, labels=None, limits=None,
+                  last_pay=None, *, labels=None, limits=None,
                   held_inv=None, base=None, turnover_cap=None, fx=None, fx_cost=0.0,
                   cash=None, skipped='renormalise'):
     """Invest ``amount`` (reporting, gross of costs) in the SAA proportions over the pool rows
@@ -150,8 +150,6 @@ def reinvest_plan(as_of, amount, saa, keys, price, cash_price, ccy, eligible, co
     s = sum(w.values()) if skipped == 'renormalise' else sum(saa.values())
     if skipped not in ('renormalise', 'cash'):
         raise ValueError(f"skipped must be 'renormalise' or 'cash', not {skipped!r}")
-    if mode not in ('representative', 'pro_rata'):
-        raise ValueError(f'unknown reinvestment mode {mode!r}')
     fx = np.ones(C) if fx is None else np.asarray(fx, float)
     ccy = np.asarray(ccy, np.int64)
     # reporting cash spent per unit of reporting value bought: cost, and the FX conversion
@@ -224,6 +222,7 @@ def reinvest_plan(as_of, amount, saa, keys, price, cash_price, ccy, eligible, co
             delta[rep] -= a_rep
             delta[k] += need
     bought = float(units @ pr) if len(rows) else 0.0
+    spent = float(-(delta @ fx))
     return TradePlan(as_of=int(as_of), status='reinvest', method='reinvest', ncur=C,
                      buy_rows=rows, buy_units=units, buy_price=pr, buy_cash=cp, buy_ccy=cc,
                      sell_cohort=zi, sell_row=zi, sell_units=z, sell_dq=z, sell_price=z,
@@ -232,8 +231,10 @@ def reinvest_plan(as_of, amount, saa, keys, price, cash_price, ccy, eligible, co
                      fx_rate=np.array(fr, float), fx_cost_rate=float(fx_cost), cost=c,
                      cash_delta=delta,
                      diagnostics=dict(amount=float(amount), budget=float(budget), bought=bought,
-                                      unplaced=float(max(budget - sum(by_bucket.values()), 0.0)
-                                                     + clipped),
+                                      # third review m7: what is not spent (reporting cash at
+                                      # spot), so clips, skipped buckets, the turnover cap and
+                                      # the FX sizing's leftover all show
+                                      spent=spent, unplaced=float(max(float(amount) - spent, 0.0)),
                                       clipped=float(clipped),
                                       by_bucket={'|'.join(map(str, k)): float(v) for k, v in by_bucket.items()},
                                       buckets_skipped=sorted('|'.join(map(str, k)) for k in saa

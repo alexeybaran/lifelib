@@ -353,6 +353,26 @@ def test_lp_buy_names_is_sparse():
     assert len(p.buy_rows) >= 50 and v.max() <= v.sum() / 50 * (1 + 1e-9)
 
 
+def test_hard_group_is_never_relaxed():
+    """Third review m6: a group with ``relax=inf`` gets no slack in the elastic relaxation --
+    the buy_names purchase total (``names.tot``) is a definition and must not be loosened (it
+    would loosen every name row at once); the infeasibility is explained by the soft rows."""
+    from almcore.mandate import Model, Index, A, INF, solve as S
+    ix = Index('x', 2, attrs=dict(c=np.array([1.0, 2.0])))
+    one = Index('one', 1, label=('t',))
+    m = Model('t')
+    x = m.var('x', ix)
+    tot = m.var('tot', one)
+    m.subject_to('def', tot.sum() - x.sum() == 0.0, relax=INF)
+    m.subject_to('need', tot.sum() >= 2.0, relax=1.0)
+    m.subject_to('cap', x.sum() <= 1.0, relax=1.0)
+    m.minimize(cost=(A.c * x).sum())
+    lp = m.compile()
+    r, viol = S._elastic(m, lp)
+    names = {v[0].split('[')[0] for v in viol}
+    assert names and 'def' not in names and names <= {'need', 'cap'}
+
+
 def test_presolve_retry_then_relaxation():
     """Addition: when HiGHS ends undecided ('Unknown') the LP is re-solved with presolve; a
     model still infeasible is explained by elastic relaxation (rows named)."""

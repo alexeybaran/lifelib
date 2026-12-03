@@ -17,6 +17,7 @@ almcore_path.setup()
 
 import numpy as np  # noqa: E402
 
+from almcore.mandate import Limit  # noqa: E402
 from almcore.portfoliolib import (RunSpec, StrategySpec, MergePolicy, Scaled, FromRun,  # noqa: E402
                                   Position, Haircuts, HaircutRule)
 from model import build, export, universe as U, views  # noqa: E402
@@ -99,13 +100,16 @@ SPECS = {
     30: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('between', 'reinvest'),)),
                 label='LP annually, reinvestment monthly'),
     31: RunSpec(horizon=T, strategy=StrategySpec('rule', (('between', 'reinvest'),
-                                                          ('reinvest_mode', 'pro_rata'),
-                                                          ('reinvest_pool_per_bucket', 3))),
-                merge=MergePolicy(threshold=3), label='reinvestment pro rata, merged above 3'),
+                                                          ('reinvest_issuers', 2))),
+                merge=MergePolicy(threshold=3), label='reinvestment over 2 issuers, merged above 3'),
     32: RunSpec(horizon=T, strategy=StrategySpec('rule', (('between', 'reinvest'),
-                                                          ('reinvest_mode', 'pro_rata'),
-                                                          ('reinvest_pool_per_bucket', 3))),
-                label='reinvestment pro rata, not merged'),
+                                                          ('reinvest_issuers', 2))),
+                label='reinvestment over 2 issuers, not merged'),
+    # third review m7: an issuer limit with no exemption -- reinvestment clips leave cash
+    38: RunSpec(horizon=T, strategy=StrategySpec('rule', (('between', 'reinvest'),
+                                                          ('limits', (Limit('issuer', 'issuer',
+                                                                            max_share=0.03),)))),
+                label='rule + reinvestment, issuer limit 3% without exemption'),
     22: RunSpec(horizon=T, opening=Scaled(amount=2.0e6, cash=1.0e5), label='funding trial b = 2e6'),
     23: RunSpec(horizon=T, strategy=StrategySpec('none', (('operating_cash', 1.00),
                                                           ('buffer_method', 'none'))),

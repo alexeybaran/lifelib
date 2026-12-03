@@ -261,15 +261,18 @@ def solve_tiers(m, lp, tiers, options, time_limit, diag, rtol=1e-9):
 
 def _elastic(m, lp, fix=None, weight_obj=0.0, options=None):
     """Elastic LP: one non-negative slack per finite row bound, penalty = the group's
-    ``relax`` weight x a large factor; ``fix`` = {Block: values} fixes those columns.
+    ``relax`` weight x a large factor (``relax=inf``: a hard group, no slack); ``fix`` = {Block: values} fixes those columns.
     Returns (result restricted to the model's columns, violations by named row)."""
     mrow, n = lp.nrow, lp.ncol
     pen = np.empty(mrow)
     for g in lp.groups:
         pen[g.start:g.start + g.R] = g.relax
     lo, hi = lp.row_lo, lp.row_hi
-    rl = np.nonzero(np.isfinite(lo))[0]
-    rh = np.nonzero(np.isfinite(hi))[0]
+    # a group with relax = inf is hard: no slack (CORE-1, third review m6 -- an auxiliary
+    # definition such as the purchase total must not be loosened)
+    soft = np.isfinite(pen)
+    rl = np.nonzero(np.isfinite(lo) & soft)[0]
+    rh = np.nonzero(np.isfinite(hi) & soft)[0]
     ns = len(rl) + len(rh)
     # elastic columns appended to the CSC: one entry each
     indptr = np.concatenate([lp.A_indptr, lp.A_indptr[-1] + np.arange(1, ns + 1)])

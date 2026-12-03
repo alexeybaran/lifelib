@@ -528,7 +528,7 @@ def r_names(m, D, p, V):
         return
     tot = m.var('buytot', Index('buytotal', 1, label=('all',)))
     m.subject_to('names.tot', tot.sum() - (A.absinv * V.buy).sum() == 0.0,
-                 relax=p.relax_weight('names'))
+                 relax=INF)                    # a definition: never relaxed (third review m6)
     m.subject_to('names', A.absinv * V.buy - tot.sum().expand(D.cand, key='ccy',
                                                                 weight=1.0 / p.buy_names)
                  <= 0.0, relax=p.relax_weight('names'))
@@ -561,7 +561,7 @@ def r_tenor_spread(m, D, p, V):
     bands = Index('tbands', nb, attrs=dict(tband=np.arange(nb)), key='tband')
     tot = m.var('buytot.t', Index('buytotal.t', 1, label=('all',)))
     m.subject_to('tenor.tot', tot.sum() - (A.absinv * V.buy).sum() == 0.0,
-                 relax=p.relax_weight('tenor'))
+                 relax=INF)                    # a definition: never relaxed
     m.subject_to('tenor', (A.absinv * V.buy).sum(by='tband')
                  - tot.sum().expand(bands, key='tband', weight=p.tenor_max_share) <= 0.0,
                  relax=p.relax_weight('tenor'))

@@ -511,7 +511,7 @@ def reinvest_pool(t):
     inv, base = holdings_by_label(t)
     room = {n: pf.saa.limit_caps(param('limits'), 'issuer', n, base) - inv['issuer'].get(n, 0.0)
             for n in set(map(str, iss))}
-    rows = pf.saa.representatives(keys, tpl.pk_last_pay, ok, param('reinvest_pool_per_bucket'),
+    rows = pf.saa.representatives(keys, tpl.pk_last_pay, ok, 1,
                                   issuer=iss, issuers=param('reinvest_issuers'), room=room)
     if not len(rows):
         return 0
@@ -570,6 +570,36 @@ def holdings_by_label(t):
                 dd[nm] = dd.get(nm, 0.0) + float(x[p])
         tot += float(x.sum())
     return inv, tot + liquidity_pre(t)
+
+
+def limit_breaches(t):
+    """{'attr:name': share} of the mandate's maximum shares exceeded after month t (third
+    review m3) -- the cash-instrument value by issuer / rating / sector name over that value
+    plus liquidity; reported, never sold for (between decisions they arise from drift: the
+    base shrinks with liability outflows; the next decision rebalances).  Valued months only
+    (empty otherwise)."""
+    if not valued(t):
+        return {}
+    q = qty(t)
+    inv = {a: {} for a in ('issuer', 'rating', 'sector')}
+    tot = 0.0
+    for d in q:
+        con = cohort(d).contracts
+        x = np.maximum(q[d], 0.0) * np.maximum(val(d, t).pvc, 0.0)
+        tot += float(x.sum())
+        for a in inv:
+            dd = inv[a]
+            for p in np.nonzero(x)[0]:
+                nm = con[p].get(a) if p < len(con) else None
+                dd[nm] = dd.get(nm, 0.0) + float(x[p])
+    base = tot + float(mh.liquidity(cash(t), P.fxv(t), REP, param('fx_cost')))
+    out = {}
+    for a, dd in inv.items():
+        for nm, v in dd.items():
+            cap = pf.saa.limit_caps(param('limits'), a, nm, base)
+            if nm is not None and v > cap * (1 + 1e-9):
+                out[f'{a}:{nm}'] = v / base
+    return out
 
 
 def saa_drift(t):
@@ -1024,4 +1054,5 @@ def month_row(t):
             'haircut': float(tr['haircut'] @ P.fxv(t)), 'decision': bool(is_decision(t)),
             'live_packages': live_packages(t), 'cohorts': len(qty(t)),
             'id_cash': [float(x) for x in id_cash(t)], 'id_units': id_units(t),
-            'id_value': id_value(t), 'floor_gap': floor_gap(t)}
+            'id_value': id_value(t), 'floor_gap': floor_gap(t),
+            'limit_breaches': limit_breaches(t)}

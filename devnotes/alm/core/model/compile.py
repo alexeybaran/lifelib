@@ -197,10 +197,9 @@ def trace_specs(T, opening_book, opening_weights, n_rows=3):
         k + 10: RunSpec(horizon=H, opening=plain, label='trace: LP, monthly reinvestment',
                         strategy=StrategySpec('mandate', (('between', 'reinvest'),))),
         k + 11: RunSpec(horizon=H, opening=plain, merge=MergePolicy(threshold=2),
-                        label='trace: rule, reinvestment pro rata, merged',
+                        label='trace: rule, reinvestment over 2 issuers, merged',
                         strategy=StrategySpec('rule', (('between', 'reinvest'),
-                                                       ('reinvest_mode', 'pro_rata'),
-                                                       ('reinvest_pool_per_bucket', 3)))),
+                                                       ('reinvest_issuers', 2)))),
         k + 12: RunSpec(horizon=min(2, T), opening=Scaled(), label='trace: aggregation (collect)'),
     }
 

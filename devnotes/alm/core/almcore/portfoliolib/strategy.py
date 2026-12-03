@@ -74,7 +74,7 @@ class Strategy:
         target bought in the SAA proportions from the month's small pool (``portfoliolib.saa``),
         spread over the pool's issuers in each bucket and clipped by the mandate's maximum
         shares (``limits``) on the current holdings (second review N2).  Parameters
-        ``reinvest_mode``, ``bond_cost``, ``fx_cost``, ``limits``, ``reinvest_skipped``
+        ``bond_cost``, ``fx_cost``, ``limits``, ``reinvest_skipped``
         ('renormalise' | 'cash'), ``reinvest_turnover`` (False: investing received cash is
         not turnover; True: at most ``turnover_max`` x base a month).  A TradePlan with
         ``method='reinvest'``."""
@@ -84,7 +84,6 @@ class Strategy:
             cap = self.params.get('turnover_max', 0.25) * base
         return reinvest_plan(as_of, amount, saa, keys, price, cash_price, ccy, eligible,
                              self.params.get('bond_cost', 0.001), C, rep,
-                             mode=self.params.get('reinvest_mode', 'representative'),
                              last_pay=last_pay, labels=labels,
                              limits=self.params.get('limits', ()), held_inv=held_inv, base=base,
                              turnover_cap=cap, fx=fx, fx_cost=self.params.get('fx_cost', 0.0),

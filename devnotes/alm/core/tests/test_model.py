@@ -410,6 +410,61 @@ def test_reinvest_with_sparse_supplier_nodes_fails_at_build():
     build.check_reinvest_supplier(specs, build.STRATEGY, dict(build.SUPPLIER, node_every=1), True)
     fund = {0: RunSpec(horizon=12, strategy=StrategySpec('rule'))}
     build.check_reinvest_supplier(fund, build.STRATEGY, dict(build.SUPPLIER, node_every=12), True)
+    # third review m5: a run opening from another run's state that holds supplied rows (a
+    # forward view starts this way) is refused too, even without flow candidates
+    from almcore.portfoliolib import Position, FromRun
+    held = Position(books=((-2, 'supplier'),), units=(np.ones(2),))
+    chain = {0: RunSpec(horizon=24, opening=held),
+             1: RunSpec(horizon=24, v0=12, opening=FromRun(0, 0, 11),
+                        strategy=StrategySpec('rule', (('between', 'reinvest'),)))}
+    with pytest.raises(ValueError, match=r"runs \[1\]"):
+        build.check_reinvest_supplier(chain, build.STRATEGY, dict(build.SUPPLIER, node_every=12),
+                                      False)
+    clean = {0: RunSpec(horizon=24), 1: chain[1]}
+    build.check_reinvest_supplier(clean, build.STRATEGY, dict(build.SUPPLIER, node_every=12), False)
+
+
+def test_limit_breaches_from_drift_reported(m):
+    """Third review m3: limit breaches that arise between decisions (the base shrinks with
+    liability outflows; reinvestment never buys above a cap) are reported every month
+    (``Run.limit_breaches``, in the month's row) and not sold for: on faaac4e rating BBB
+    reached 28.8% (run 29, month 35) against 25%, unreported."""
+    R = m.Path[0].Run[29]
+    f = m.Path[0].fxv
+    seen = 0
+    for t in range(12, R.last() + 1):
+        br = R.limit_breaches(t)
+        sh, base = _shares(R, t, f)
+        for nm, x in sh['rating'].items():
+            if nm == 'BBB' and x > 0.25 * (1 + 1e-6):
+                assert br.get('rating:BBB') == pytest.approx(x, rel=1e-6)
+                seen += 1
+        for k, x in br.items():
+            assert x > 0
+    assert seen >= 1
+    assert 'limit_breaches' in R.month_row(R.last())
+
+
+@pytest.mark.parametrize('r', [38])
+def test_reinvestment_unplaced_left_in_cash(m, r):
+    """Third review m7: with an issuer limit that exempts no one (run 38) the clips leave cash
+    unplaced; ``unplaced`` = the amount less the reporting cash actually spent (so the FX
+    sizing's leftover counts too), and the cash after the month is the target plus it."""
+    R = m.Path[0].Run[r]
+    f = m.Path[0].fxv
+    pos = 0
+    for t in range(R.v0(), R.last() + 1):
+        pl = R.plan(t)
+        if R.is_decision(t) or pl.method != 'reinvest':
+            continue
+        d = pl.diagnostics
+        assert d['amount'] - d['spent'] == pytest.approx(d['unplaced'], abs=1e-6)
+        if d['unplaced'] > 1.0:
+            pos += 1
+            own_vm = float((R.vm(t) - R.vm_pre(t)).sum(axis=0) @ f(t))
+            assert float(R.cash(t) @ f(t)) == pytest.approx(R.cash_target(t) + own_vm
+                                                             + d['unplaced'], rel=1e-4)
+    assert pos >= 1
 
 
 def _shares(R, t, f):

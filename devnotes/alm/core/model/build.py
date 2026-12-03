@@ -70,12 +70,12 @@ STRATEGY = dict(
     buffer_at_open=True, buffer_use='cash',
     # between decisions: 'fund' (the funding rule only) or 'reinvest' (also invest liquidity
     # above the cash target monthly in the latest decision's SAA; owner, 2026-12-02)
-    between='fund', reinvest_mode='representative', reinvest_tol=0.01,
+    between='fund', reinvest_tol=0.01,
     # second review N2: several issuers per SAA bucket, clipped by the limits; investing
     # received cash is not turnover (reinvest_turnover=False, pending the owner); buckets the
     # pool does not offer: their weight spread over the offered ones ('renormalise') or cash
     reinvest_issuers=4, reinvest_turnover=False, reinvest_skipped='renormalise',
-    reinvest_min_ticket=1000.0, reinvest_pool_per_bucket=1, reinvest_derivatives=False,
+    reinvest_min_ticket=1000.0, reinvest_derivatives=False,
     saa_attrs=('ccy', 'family', 'tenor'), saa_edges=(36, 120),
     stresses=('stress_up', 'stress_down'),
     eligible=(), ladder_edges=(12,),
@@ -109,16 +109,28 @@ def check_reinvest_supplier(specs, defaults, supplier, flow_candidates):
     every = int(supplier.get('node_every', 1))
     if every <= 1:
         return
+    def holds(r, seen=()):
+        """Run r holds supplied rows: its opening position names the supplier, or it opens
+        from another run's state (``FromRun``: forward views too) that holds them, or it may
+        buy them (``flow_candidates``) -- third review m5."""
+        sp = specs.get(r)
+        if sp is None or r in seen:
+            return False
+        op = sp.opening
+        if op is not None and hasattr(op, 'books') and any(
+                isinstance(b, str) and b == 'supplier' for _, b in op.books):
+            return True
+        if op is not None and hasattr(op, 'r') and hasattr(op, 's') and hasattr(op, 't'):
+            return bool(flow_candidates) or holds(op.r, seen + (r,))
+        return bool(flow_candidates) and sp.strategy.kind != 'none'
+
     bad = []
     for r, sp in specs.items():
         st = sp.strategy
         between = dict(st.params).get('between', defaults.get('between', 'fund'))
         if between != 'reinvest' or st.kind == 'none':
             continue
-        op = sp.opening
-        holds = op is not None and hasattr(op, 'books') and any(
-            isinstance(b, str) and b == 'supplier' for _, b in op.books)
-        if holds or flow_candidates:
+        if holds(r):
             bad.append(r)
     if bad:
         raise ValueError(
