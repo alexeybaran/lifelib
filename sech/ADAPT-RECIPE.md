@@ -14,7 +14,10 @@ Start: copy the SE model folder (`c^`) to `X_SECH`, set its `_name` to `X_SECH`.
 
 1. **Take from the released text what equality needs:** every formula change made at or after `c` (an actuarial fix,
    a cap, a refusal at the edge of the domain, a repaired value), every input refusal the released `Data` or
-   `Projection` makes that SE does not, and the released model's messages where a refusal is kept.
+   `Projection` makes that SE does not, and the released model's messages where a refusal is kept. This includes
+   range and overflow refusals (an age outside a rate table's range, a re-raise of Python's `OverflowError` where C
+   would give an infinity); leave one out only if it exists solely to protect a padded array the higher-level text no
+   longer has, and say so.
 2. **Take from the released text what the compiler needs and nothing else:**
    - the integer constants that stand for labels (timings, kinds, columns, schedules) and every cell that passes or
      compares them, where SE passes text: a text argument keeps a dictionary cache;
