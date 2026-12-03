@@ -44,6 +44,11 @@ otherwise the same calls, **on the committed model point table only**: drop any 
 doctored copy of the table (blank or odd-kind columns). A second traced frame whose columns differ in kind keeps the
 row's reads on pandas.
 
+**Adjusted-model form** (the first resort): where an SE cell does not compile natively or measures above the
+gate, take the adjusted `X_S` model's form of that same cell (the fork's `X_S` at 04d69dbb, which already writes the
+higher-level forms the compiler reads natively), adapted to in force and to his integer constants and numbering.
+Only where the adjusted model has no usable form do the kinds below apply, or the model is stopped and reported.
+
 **Per-policy decode** (an allowed departure kind): a cell that compares the row's text once per policy,
 `is_level()` returning `model_point()["shape"] == "level"`, read by the per-step cells in place of the text
 comparison, as MYGA's `is_*` cells are. Only where a per-step cell compares text and the model measures above the
@@ -53,6 +58,16 @@ gate without it; report the figure without it beside the accepted one.
 searching its index (an interpolation between pivot ages, say) may be evaluated once in `Data` over the table's key
 range, keeping its formula as written, and read per step by `.loc[(group, age), column]`. Only where the model
 measures above the gate without it; report the figure without it beside the accepted one.
+
+**Power moved to an integer-keyed cell** (an allowed departure kind): a power inside a loop over a table's index
+(`v ** ((s - tk) / 12.0)`) may be moved into a cell keyed by the integer exponent (`disc_mths(k)`), read in the
+loop in its place. Only where such a power measures above the gate as SE writes it; report the figure as SE writes
+it beside the accepted one. The compiler alternative (typed locals in lowered index loops) is not done.
+
+**Cache-bound keying (spec need)** (an allowed departure kind): a cell SE keys by an argument whose range the
+unchanged `spec_sec.py` does not bound (IUL's segment cells, keyed by creation month) may be keyed as the released
+model keys it (by slot) with callers indexing to match, so that it fits the spec's dense bounds; every report is the
+same either way.
 
 Per-life label accessors (`sex(life)`) and cells that take a text column name (`scenario_rate(t, "market_rate")`)
 stay as SE writes them unless the model measures above the gate.
