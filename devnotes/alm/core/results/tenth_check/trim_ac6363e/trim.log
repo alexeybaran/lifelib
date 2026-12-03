@@ -1,0 +1,14 @@
+raw output: /root/alm_build/core1/trim_ac6363e
+== 22:29:43 tests (run at this code before the commit)
+71 passed; 28 passed, 1 skipped; 170 passed; 8 passed; test_compiled_flow 1 passed
+== 22:29:43 parity model: live == exported == compiled
+worst rel {'live_vs_export': 0.0, 'export_vs_compiled': 9.102014478078439e-13} bit-equal {'live_vs_export': True, 'export_vs_compiled': False}
+== 22:34:32 W1 bound vs exported, 600 months, runs 0-4
+worst rel 0.0 not bit-equal {} beyond: IndexError: Path.Run.cash: argument index out of range. Expected t in 
+== 22:36:40 W1 trading, all runs
+against 721f2d7 : runs differing [7, 8, 10, 12, 13] of 13
+against 66e9385 : runs differing [] of 13
+against b9890e1 : runs differing [] of 13
+== 22:39:18 fingerprint
+0 items differ of 2992 in both; 0 in one only
+== 22:39:43 done

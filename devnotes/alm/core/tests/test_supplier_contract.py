@@ -175,3 +175,36 @@ def test_flowbook_missing_risk_raises():
     assert risk.value_risk(at, mkl.make_context(info, path, 4, None, fix=fix), plan).pk[0, 0] == -0.01
     with pytest.raises(LabelError, match='no risk'):
         risk.value_risk(at, mkl.make_context(info, path, 5, None, fix=fix), plan)
+
+
+def test_flowbook_tenor_stated_by_the_supplier_is_independent_of_the_horizon():
+    """Review of ABS-3's change 3 (M1, m2): a supplied row's tenor at a node is the supplier's
+    statement ``L[row, node]`` (the model month of its last expected receipt as of the node),
+    whatever the model's horizon -- read from E it was truncated at the horizon (one deal at node
+    12: tenor 36 at T = 48, 108 at T = 120, true 234).  Without L, the fallback from E counts a
+    receipt only beyond 1e-12 of the row's largest (a residue of 4.9e-19 made a tenor 29 where
+    receipts end at 25)."""
+    from almcore.assetlib import FlowBook
+    sset, info, path, fix, labels = os_.setup()
+    out = {}
+    for T in (48, 120):
+        N = T + 1
+        E = np.full((1, N, T), np.nan)
+        E[0, 12, 12:] = 0.01                             # expectations stop at the horizon
+        L = np.full((1, N), np.nan)
+        L[0, 12] = 234.0                                  # the deal's own expected last month
+        mk = lambda **k: FlowBook([dict(type='FLOWS', label='tranche', rating='AA', sector='SPV')],
+                                  ('USD',), np.full((1, T), 0.01), np.full((1, N), 1.0), labels,
+                                  E=E, last=np.array([359]), **k)
+        out[T] = (mk(L=L).expected_last(12)[0], mk().expected_last(12)[0])
+    assert out[48][0] == out[120][0] == 234             # stated: independent of the horizon
+    assert out[48][1] == 47 and out[120][1] == 119      # the fallback is truncated (documented)
+    # m2: a residue is not a receipt
+    T, N = 40, 41
+    E = np.full((1, N, T), np.nan)
+    E[0, 10, 10:] = 0.0
+    E[0, 10, 10:26] = 0.1                                # receipts end at month 25
+    E[0, 10, 26:30] = 4.9e-19
+    fb = FlowBook([dict(type='FLOWS', label='tranche')], ('USD',), np.full((1, T), 0.1),
+                  np.full((1, N), 1.0), labels, E=E)
+    assert fb.expected_last(10).tolist() == [25]

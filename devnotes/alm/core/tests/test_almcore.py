@@ -278,6 +278,44 @@ def test_haircut_rules():
                               hc.rates(book, 'sales', held=h))
 
 
+def test_haircut_schedule_by_holding_period():
+    """FW-1 (a framework's default and downgrade costs, BMA E10.3-10.4): a rule's rate may
+    be a schedule by holding period -- ``rate[k]`` while the package has been held in period
+    k (months 12k+1 .. 12k+12 with ``period_months=12``), the last entry thereafter; the
+    largest matching rule still wins, package by package.  ``Haircuts(clock='run')`` counts
+    the months of packages held before the run from the run's first month (the BMA's
+    'projection year' of initial assets); the default 'purchase' clock keeps them at a large
+    number (unchanged)."""
+    from model import helpers as mh
+    sset, info, path, fix, book = _book()
+    sch = (0.01, 0.02, 0.03)
+    hc = pf.Haircuts((pf.HaircutRule('receipts', '*', '*', sch, period_months=12),
+                      pf.HaircutRule('receipts', 'type', 'FRN', 0.025)))
+    frn = np.array([c['type'] == 'FRN' for c in book.contracts])
+    for held, want in ((1, 0.01), (12, 0.01), (13, 0.02), (24, 0.02), (25, 0.03), (10**6, 0.03)):
+        h = np.full(book.npkg, held)
+        exp = np.where(frn, max(want, 0.025), want)
+        assert np.array_equal(hc.rates(book, 'receipts', held=h), exp), held
+        assert np.array_equal(pf.Haircuts.apply(hc.masks(book, 'receipts'), book.npkg, h), exp)
+    assert hc.any('receipts') and not hc.any('sales')
+    assert pf.Haircuts((pf.HaircutRule('sales', '*', '*', (0.0, 0.0)),)).any('sales') is False
+    with pytest.raises(ValueError):
+        pf.HaircutRule('sales', '*', '*', (), period_months=12)
+    with pytest.raises(ValueError):
+        pf.HaircutRule('sales', '*', '*', (0.01,), period_months=0)
+    # the clock of packages held before the run (origin cohort <= 0): 'purchase' keeps the
+    # large number; 'run' counts from the run's first month v0 (held 1 in month v0)
+    pre = book.with_origin(0)
+    assert np.all(mh.months_held(pre, 30) == 10**6)
+    assert np.all(mh.months_held(pre, 30, v0=0) == 31)
+    assert np.all(mh.months_held(pre, 12, v0=12) == 1)
+    bought = book.with_origin(5)                     # bought at the close of month 4
+    assert np.all(mh.months_held(bought, 30, v0=0) == 26)     # unchanged by the clock
+    assert pf.Haircuts(clock='run').clock == 'run'
+    with pytest.raises(ValueError):
+        pf.Haircuts(clock='other')
+
+
 def test_prepare_is_thread_safe():
     """Review finding 12: ``books.prepare`` kept the book being prepared in module globals;
     two threads preparing different books at once must each get their own (serialised)."""
@@ -451,3 +489,70 @@ def test_reinvest_plan_fx_clip_and_spread():
     assert pl.cash_delta[1] == pytest.approx(0.0, abs=1e-9)        # EUR bought, not overdrawn
     assert len(pl.fx_from) == 1 and pl.fx_from[0] == 0 and pl.fx_to[0] == 1
     assert -pl.cash_delta[0] == pytest.approx(20_000.0, rel=1e-6)
+
+
+def test_haircut_legs_vectorised_equal_the_loops():
+    """S1 (orchestrator, 2026-12-03): the cash legs' haircut in ``receipts_ccy`` and
+    ``trade_cash`` were found by a Python loop over packages and legs at every call (W1 with
+    haircuts: 12,000 calls, 2.6 s); they are now array operations built once per book.  The
+    results equal the loops' bit for bit (the same values, sums in the same order)."""
+    from types import SimpleNamespace
+    sset, info, path, fix, raw = _book()
+    book = assetlib_attach(raw, info)
+    rng = np.random.default_rng(5)
+    C = len(info.currencies)
+
+    def receipts_loop(R, q, m, haircut):
+        lu = book.leg_units(q) * R[:, m]
+        gross = pf.by_ccy(book, lu, C)
+        h_leg = np.zeros(book.nleg)
+        for p in np.nonzero(haircut)[0]:
+            for e in range(book.pk_lo[p], book.pk_lo[p + 1]):
+                if not book.lg_deriv[book.pk_leg[e]]:
+                    h_leg[book.pk_leg[e]] = haircut[p]
+        lost = pf.by_ccy(book, lu * h_leg, C)
+        return gross - lost, lost
+
+    def sale_loss_loop(dq, uv, haircut):
+        sold = np.minimum(dq, 0.0) * haircut
+        lh = np.zeros(book.nleg)
+        for p in np.nonzero(sold)[0]:
+            for e in range(book.pk_lo[p], book.pk_lo[p + 1]):
+                if not book.lg_deriv[book.pk_leg[e]]:
+                    lh[book.pk_leg[e]] += sold[p] * book.pk_ratio[e]
+        return pf.by_ccy(book, -lh * uv.lv, C)
+
+    for k in range(20):
+        hc = np.where(rng.random(book.npkg) < 0.6, rng.random(book.npkg) * 0.1, 0.0)
+        R = rng.normal(size=(book.nleg, 6))
+        q = rng.normal(size=book.npkg) * 100
+        got = pf.receipts_ccy(book, R, q, k % 6, C, hc)
+        ref = receipts_loop(R, q, k % 6, hc)
+        assert all(np.array_equal(a, b) for a, b in zip(got, ref))
+        uv = SimpleNamespace(lv=rng.normal(size=book.nleg))
+        dq = rng.normal(size=book.npkg) * 50
+        _, lost = pf.trade_cash(book, dq, uv, C, hc)
+        assert np.array_equal(lost, sale_loss_loop(dq, uv, hc))
+
+
+def test_shifted_paths_cash_rate_follows_the_shifted_curve():
+    """C1 (review of FW-1): on derived prescribed paths the cash accumulation rate follows the
+    path's own shifted curve -- it stayed the unshifted base's, so a cash balance earned the
+    same on all nine SBA paths.  Shifts +1%, 0, -1% (parallel): the future months' cash rates
+    are ordered by the shift, each moved by about the shift; the zero-shift path's cash rates
+    are the unshifted derivation's (``conditional``) bit for bit."""
+    from almcore.scenariolib import derived
+    sset = os_.make_set(24)
+    H = 18
+    sh = (0.01, 0.0, -0.01)
+    st = derived.shifted(sset, 0, 0, H, lambda k, years, tau: np.full((len(years), len(tau)), sh[k]),
+                         3, compounding='continuous')
+    base = derived.conditional(sset, 0, 0, H)
+    pb = base.source(0)
+    ps = [st.source(k) for k in range(3)]
+    for k in range(len(sset.currencies)):
+        up, zero, down = (p.cash[1:, k] for p in ps)
+        assert np.all(up > zero) and np.all(zero > down)
+        assert np.allclose(up - zero, 0.01, atol=2e-4) and np.allclose(zero - down, 0.01, atol=2e-4)
+        assert np.array_equal(zero, pb.cash[1:, k])
+        assert np.array_equal(ps[0].cash[:1, k], pb.cash[:1, k])     # the observed node: unchanged

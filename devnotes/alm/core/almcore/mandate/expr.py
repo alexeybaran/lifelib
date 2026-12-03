@@ -672,7 +672,8 @@ class Expr:
         for p in self.parts.values():
             if isinstance(X, Attr):
                 M = np.asarray(X.resolve(p, self.m), float)
-                M = M.reshape(M.shape[0], -1)
+                # (columns per row, explicitly: a 0-row index cannot infer -1)
+                M = M.reshape(M.shape[0], int(np.prod(M.shape[1:])) if M.ndim > 1 else 1)
                 cix = p.ix.cols.get(X.name) if p.ix is not None else None
                 name = X.name
             else:

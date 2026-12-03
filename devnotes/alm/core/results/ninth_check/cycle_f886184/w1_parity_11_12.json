@@ -1,0 +1,53 @@
+Running HiGHS 1.16.0 (git hash: f3f113d): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+{
+ "seconds": {
+  "core_model": 77.00460675300019,
+  "core_model_cy": 39.894061603999944
+ },
+ "beyond_declared_range": "IndexError: Path.Run.cash: argument index out of range. Expected t in [-1, 601). Sample the required indices or set 'cells_param_size' in the spec.",
+ "worst_rel": 0.0,
+ "not_bit_equal": {},
+ "detail": {
+  "11.cash": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "11.value": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "11.coll": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "11.units": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "12.cash": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "12.value": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "12.coll": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "12.units": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "liab.value": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "liab.kr": {
+   "equal": true,
+   "rel": 0.0
+  }
+ }
+}
