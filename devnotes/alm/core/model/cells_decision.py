@@ -164,7 +164,10 @@ def held():
                                    q=q[d], free=np.where(q[d] < 0, np.abs(q[d]), free),
                                    cohort=d, dvd=dvd, haircut=hc,
                                    wcf=R.window_receipts(d, dm) if bracket() else None))
-    return dec.stack(tabs, canonical=True)
+    out = dec.stack(tabs, canonical=True)
+    # nothing held (every unit sold or matured): an empty table, never None (a Cell cannot
+    # return None; FW-1's funding trials below the answer reach decisions on empty books)
+    return out if out is not None else dec.empty_held(cands())
 
 
 def issuer_codes():

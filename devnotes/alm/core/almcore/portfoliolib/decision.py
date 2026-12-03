@@ -462,6 +462,22 @@ def unit_table(att, uv, ctx, st: Settings, *, issuers=None, t=0, q=None, free=No
     return ns
 
 
+def empty_held(like):
+    """A unit table of no held units with the columns (and column shapes) of ``like`` (the
+    decision's candidate table) plus the held-only ones: a decision on an empty book (every
+    unit sold or matured; a funding trial below its answer)."""
+    out = SimpleNamespace(n=0)
+    for k, v in vars(like).items():
+        if isinstance(v, np.ndarray):
+            out.__dict__[k] = v[:0]
+    zi = np.zeros(0, np.int64)
+    for k in ('cohort', 'row', 'origin_cohort', 'origin_row'):
+        out.__dict__.setdefault(k, zi)
+    for k in ('q', 'free', 'haircut', 'wcf'):
+        out.__dict__.setdefault(k, np.zeros(0))
+    return out
+
+
 def stack(tables, canonical=False):
     """Rows of several unit tables (the cohorts held) as one table.  ``canonical``: rows in
     the order of their stable origin ids, so that the decision (and every sum it forms) does
