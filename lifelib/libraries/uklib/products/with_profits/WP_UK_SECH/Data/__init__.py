@@ -88,7 +88,7 @@ bounds the surrender rate with :mod:`~.WP_UK_S`'s ``min(1.0, ...)``, its bound f
 reads a NaN as certain surrender. The check of each table is in the cell the projection
 takes the table's extent from, which it asks before it reads the table:
 :func:`mort_age_first` and :func:`mort_age_last` for the mortality table, and
-:func:`lapse_last_year_by_chassis` for the lapse table. Each refusal names the table's lines, the
+:func:`lapse_last_year` for the lapse table. Each refusal names the table's lines, the
 header line 1: the check reads the file as it stands, :func:`mort_table_rows` and
 :func:`lapse_table_rows`, where :mod:`~.WP_UK_S`'s readers, :func:`mort_table` and
 :func:`lapse_table`, sort the tables, and with the order would lose the lines.
@@ -383,7 +383,7 @@ def lapse_table():
 
     The ``policy_year`` key is the **contractual 1-based label**, not the projection's
     month: ``Projection.surr_rate_base(t)`` reads row ``policy_year(t)``, on the policy
-    clock, and takes the chassis's last row beyond it, :func:`lapse_last_year_by_chassis`.
+    clock, and takes the chassis's last row beyond it, :func:`lapse_last_year`.
 
     Flat on the bond chassis and duration-declining on the endowment.  Both are **[std]**
     drafting constructions - no public UK with-profits lapse experience was retrieved -
@@ -391,7 +391,7 @@ def lapse_table():
     than the levels do, because anti-selective exit when guarantees are in the money is
     the dominant behavioural risk on this product.  :mod:`~.WP_UK_S`'s reader, indexed and
     sorted as it is, from the one read of the file, :func:`lapse_table_rows`;
-    :func:`lapse_last_year_by_chassis` checks the table.
+    :func:`lapse_last_year` checks the table.
     """
     return lapse_table_rows().set_index(["chassis", "policy_year"]).sort_index()
 
@@ -399,7 +399,7 @@ def lapse_table():
 def lapse_table_rows():
     """*lapse_table.csv* as the file holds it: one row a line, in the file's order.
 
-    The one read of the file.  :func:`lapse_last_year_by_chassis` checks it here, so that each
+    The one read of the file.  :func:`lapse_last_year` checks it here, so that each
     refusal names the lines at fault, the header line 1, which the sort of
     :func:`lapse_table` would lose.
     """
@@ -483,7 +483,7 @@ def mort_age_last():
     return int(ages.max())
 
 
-def lapse_last_year_by_chassis():
+def lapse_last_year():
     """The last policy year *lapse_table.csv* gives each chassis's rate for, the table checked.
 
     A table indexed by ``chassis``, the chassis's code, UWP_bond 0 and CWP_endowment 1, as
@@ -600,7 +600,7 @@ def chassis_code():
     """The chassis of every model point, as its code: int64 [point].
 
     UWP_bond 0 and CWP_endowment 1, ``Projection``'s References ``UWP_BOND`` and
-    ``CWP_ENDOWMENT``, the key :func:`lapse_table_by_number` and :func:`lapse_last_year_by_chassis`
+    ``CWP_ENDOWMENT``, the key :func:`lapse_table_by_number` and :func:`lapse_last_year`
     read a chassis by.  :func:`model_point_table` has refused any other chassis, naming
     the point.
     """

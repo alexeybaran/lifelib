@@ -1,7 +1,7 @@
 {
  "Data.lapse_last_year": [
   "3",
-  "per-chassis last-year array removed for the table keyed by chassis, lapse_last_year_by_chassis (a new name: modelx-cython prepares a Data table only when no Projection cell shares its name), one move with it"
+  "the per-chassis last-year array becomes a table keyed by chassis, read by .loc in Projection.lapse_last_year, with the released table check"
  ],
  "Data.guarantee_flags": [
   "3",
@@ -13,7 +13,7 @@
  ],
  "Projection.lapse_last_year": [
   "3",
-  "the chassis's last year read from Data.lapse_last_year_by_chassis by .loc at the chassis code, in place of the 2-slot array element"
+  "the chassis's last year read from Data.lapse_last_year by .loc at the chassis code, in place of the array element"
  ],
  "Projection.is_unitised": [
   "2",
@@ -106,9 +106,5 @@
  "Projection.net_cf": [
   "1",
   "point_id() read as the point_id Reference only"
- ],
- "Data.lapse_last_year_by_chassis": [
-  "3",
-  "the per-chassis last year as a table keyed by chassis, read by .loc in Projection.lapse_last_year; moved from the removed Data.lapse_last_year with its table check"
  ]
 }

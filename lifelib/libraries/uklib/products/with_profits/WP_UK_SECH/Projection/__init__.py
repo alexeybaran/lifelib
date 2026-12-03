@@ -2576,7 +2576,7 @@ def surr_rate_base(t):
     Read from the chassis's own row of the lapse table, ``Data.lapse_table_by_number`` at
     :func:`chassis_code`, whose key is the **contractual policy year** - a 1-based label,
     so month t reads row ``policy_year(t)``, on the policy clock; policy years beyond the
-    table take its last row, ``Data.lapse_last_year_by_chassis``, which checks the table first.  A
+    table take its last row, ``Data.lapse_last_year``, which checks the table first.  A
     drafting construction: no public UK with-profits lapse experience was retrieved.  0
     outside cover, where no policy year is read.
     """
@@ -2589,12 +2589,12 @@ def surr_rate_base(t):
 def lapse_last_year():
     """The last policy year the lapse table gives the point's chassis a rate for.
 
-    ``Data.lapse_last_year_by_chassis`` at the point's chassis, :func:`chassis_code`: the extent of
+    ``Data.lapse_last_year`` at the point's chassis, :func:`chassis_code`: the extent of
     the chassis's own rows, which :func:`surr_rate_base` reads every later policy year at,
     as :mod:`~.WP_UK_S`'s ``tbl.index.max()`` does on the chassis's rows, and which
     ``Data`` asks the table's check of before it is read.
     """
-    return int(data.lapse_last_year_by_chassis().loc[chassis_code(), "policy_year"])  # noqa: F821
+    return int(data.lapse_last_year().loc[chassis_code(), "policy_year"])  # noqa: F821
 
 
 def mvr_deterrent(t):
