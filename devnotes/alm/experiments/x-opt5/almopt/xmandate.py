@@ -7,9 +7,9 @@ A mandate is plain data plus small functions:
             rules=STANDARD_RULES,               # ((name, f(prob, D, p, V)), ...) constraints
             objective=standard_objective)       # f(prob, D, p, V) -> None (the objective)
 
-``prob`` is an ``almopt.pulp.LpProblem``: the mandate is written in PuLP's vocabulary
-(``LpVariable.dicts``, ``lpSum``, ``lpDot``, ``prob += constraint, name``) in its fast forms.
-``D`` is the decision data (``decision_data``): Index tables (data columns) for candidates,
+``prob`` is an ``almopt.pulp.LpProblem``: the mandate is written in PuLP 4's vocabulary
+(``prob.add_variable_dicts``, ``lpSum``, ``lpDot``, ``prob.addConstraint``) in its fast forms.
+``D`` is the decision data (``decision_data``): Table tables (data columns) for candidates,
 held units, sell groups, currencies, key rates and ladder buckets, and ``D.units = held |
 cand`` (both instrument tables: the post-trade position is over both), built from the state,
 the evaluated candidate pool, the liability target and the market.  Every function can be replaced by name
@@ -23,8 +23,8 @@ import time
 
 import numpy as np
 
-from . import Index, INF
-from .pulp import LpProblem, LpMinimize, LpVariable, lpSum, lpDot
+from . import Table, INF
+from .pulp import LpProblem, LpMinimize, lpSum, lpDot
 from .state import KR_SCALE, KEYS, CCY
 from .tradeplan import TradePlan, empty_plan
 
@@ -102,12 +102,12 @@ def decision_data(p, state, cands, liab, mkt):
     hev = state.ev
     B = hev.lad.shape[2]
     nb = min(p.ladder_buckets, B)
-    ccys = Index('ccys', C, attrs=dict(ccy=np.arange(C), fx=fx, cash0=np.asarray(state.cash, float),
+    ccys = Table('ccys', C, columns=dict(ccy=np.arange(C), fx=fx, cash0=np.asarray(state.cash, float),
                                        liab_v=np.asarray(liab.value_ccy, float)),
                  key='ccy', names=dict(ccy=CCY[:C]))
-    krk = Index('krk', C * J, attrs=dict(ccy=np.repeat(np.arange(C), J), key=np.tile(np.arange(J), C)),
+    krk = Table('krk', C * J, columns=dict(ccy=np.repeat(np.arange(C), J), key=np.tile(np.arange(J), C)),
                 key=('ccy', 'key'), names=dict(ccy=CCY[:C], key=KEYS))
-    lad = Index('lad', C * nb, attrs=dict(ccy=np.repeat(np.arange(C), nb),
+    lad = Table('lad', C * nb, columns=dict(ccy=np.repeat(np.arange(C), nb),
                                           bucket=np.tile(np.arange(nb), C)),
                 key=('ccy', 'bucket'), names=dict(bucket=tuple(f'b{i + 1}' for i in range(nb))))
     common_cols = dict(kr=krk, lad=lad, vccy=ccys)
@@ -138,7 +138,7 @@ def decision_data(p, state, cands, liab, mkt):
     at.update(row=bi, price=at['vcash'] + at['cost'] / fx[at['ccy']], hash=cands.tiehash[bi],
               lot=ca['lot'][bi].astype(float), min=ca['min'][bi].astype(float),
               asof=np.full(len(bi), int(mkt.as_of)))
-    cand = Index('cand', len(bi), attrs=at, cols=common_cols, label=lambda r: f'cand {bi[r]}',
+    cand = Table('cand', len(bi), columns=at, cols=common_cols, label=lambda r: f'cand {bi[r]}',
                  id=('asof', 'row'))                  # a pool row is the same bond only
                                                       # within one decision date
 
@@ -160,31 +160,31 @@ def decision_data(p, state, cands, liab, mkt):
         grp[sellable] = g
         at['grp'] = grp
         gkey = u
-        sells = Index('groups', len(u), attrs=dict(grp=np.arange(len(u)), gkey=u), key='grp',
+        sells = Table('groups', len(u), columns=dict(grp=np.arange(len(u)), gkey=u), key='grp',
                       names=dict(grp=lambda i: _group_label(gkey[i])), id='gkey')
     else:
         sidx = np.full(N, -1, np.int64)
         s = np.nonzero(sellable)[0]
         sidx[s] = np.arange(len(s))
         at['sidx'] = sidx
-        sells = Index('sellable', len(s), attrs=dict(sidx=np.arange(len(s)), free=at['free'][s],
+        sells = Table('sellable', len(s), columns=dict(sidx=np.arange(len(s)), free=at['free'][s],
                       cohort=state.cohort[s], row=state.row[s]), key='sidx', id=('cohort', 'row'),
                       names=dict(sidx=lambda i: f'c{state.cohort[s[i]]}r{state.row[s[i]]}'))
-    held = Index('held', N, attrs=at, cols=common_cols, id=('cohort', 'row'),
+    held = Table('held', N, columns=at, cols=common_cols, id=('cohort', 'row'),
                  label=lambda r: f'c{state.cohort[r]}r{state.row[r]}')
     # ------------------------------------------------------------------ fx conversions
     pairs = [(i, j) for i in range(C) for j in range(C) if i != j] if p.fx_conversion else []
     pf = np.array([i for i, j in pairs], np.int64)
     pt = np.array([j for i, j in pairs], np.int64)
-    fxp = Index('fxpair', len(pairs), attrs=dict(**{'from': pf, 'to': pt},
+    fxp = Table('fxpair', len(pairs), columns=dict(**{'from': pf, 'to': pt},
                 rate=(fx[pf] / fx[pt] * (1 - p.fx_cost)) if pairs else np.zeros(0),
                 cost=p.fx_cost * fx[pf] if pairs else np.zeros(0)),
                 label=lambda r: f'{CCY[pf[r]]}->{CCY[pt[r]]}')
     base = float(state.q @ (hev.vcash * fx[state.attrs['ccy']]) + np.asarray(state.cash) @ fx)
     L_kr = np.asarray(liab.kr, float) * KR_SCALE
-    krk.attrs['target'] = L_kr
-    krk.attrs['band'] = p.kr_tol_rel * np.abs(L_kr) + p.kr_tol_abs
-    lad.attrs['need'] = ((1.0 + p.ladder_buffer) * np.asarray(liab.lad)[:, :nb]).ravel()
+    krk.columns['target'] = L_kr
+    krk.columns['band'] = p.kr_tol_rel * np.abs(L_kr) + p.kr_tol_abs
+    lad.columns['need'] = ((1.0 + p.ladder_buffer) * np.asarray(liab.lad)[:, :nb]).ravel()
     return SimpleNamespace(cand=cand, held=held, units=held | cand, sells=sells, ccys=ccys,
                            krk=krk, lad=lad, fxp=fxp, C=C, J=J, nb=nb, fx=fx, base=base, L_kr=L_kr,
                            liab_lad=(1.0 + p.ladder_buffer) * np.asarray(liab.lad)[:, :nb],
@@ -216,17 +216,17 @@ def _group_label(k):
 def standard_variables(prob, D, p):
     """Decision variables and the post-trade position (the vocabulary of the rules)."""
     V = SimpleNamespace()
-    V.buy = LpVariable.dicts('buy', D.cand, lowBound=0)
+    V.buy = prob.add_variable_dicts('buy', D.cand, lowBound=0)
     held = D.held
     if p.sell_granularity == 'group':
-        V.sell = LpVariable.dicts('sell', D.sells, lowBound=0, upBound=1)   # share sold
+        V.sell = prob.add_variable_dicts('sell', D.sells, lowBound=0, upBound=1)  # share sold
         V.sold = held.free * V.sell[held.grp]           # units sold per held unit
     else:
-        V.sell = LpVariable.dicts('sell', D.sells, lowBound=0, upBound=D.sells.free)
+        V.sell = prob.add_variable_dicts('sell', D.sells, lowBound=0, upBound=D.sells.free)
         V.sold = V.sell[held.sidx]
-    V.cash = LpVariable.dicts('cash', D.ccys, lowBound=0)
-    V.fx = LpVariable.dicts('fx', D.fxp, lowBound=0)
-    V.buf = LpVariable('buf', lowBound=0)
+    V.cash = prob.add_variable_dicts('cash', D.ccys, lowBound=0)
+    V.fx = prob.add_variable_dicts('fx', D.fxp, lowBound=0)
+    V.buf = prob.add_variable('buf', lowBound=0)
     V.post = held.q - held.sgn * V.sold + V.buy      # signed units after trades (held | cand)
     V.traded = V.buy + V.sold                        # units traded (>= 0)
     return V
@@ -369,7 +369,7 @@ def default_mandate(**kw):
 # ============================================================================ the decision
 
 def pricing_spec(D, p, k0=300):
-    c = D.cand.attrs                       # plain arrays (internal numerics)
+    c = D.cand.columns                       # plain arrays (internal numerics)
     obj = p.cost_weight * c['cost'] - p.carry_weight * c['carry']
     if p.tiebreak == 'perturb':
         obj = obj + p.tiebreak_eps * (1.0 + c['hash'])
@@ -453,7 +453,7 @@ def to_tradeplan(sol, m, V, D, p, tol=1e-9):
     xb = sol[V.buy]
     xs = sol.eval(V.sold)                 # units sold per held unit
     xf = sol[V.fx]
-    cand, held = D.cand.attrs, D.held.attrs        # plain arrays
+    cand, held = D.cand.columns, D.held.columns        # plain arrays
     nzb = np.nonzero(xb > tol)[0]
     nzs = np.nonzero(xs > tol)[0]
     rows = cand['row'][nzb]

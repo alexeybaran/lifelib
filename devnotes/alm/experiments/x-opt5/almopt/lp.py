@@ -13,7 +13,7 @@ import numpy as np
 
 from .errors import NonLinearError, ShapeError
 from .expr import INF, SCALAR, Block, Part, Attr, ROWS, is_data, data_for
-from .index import Index, Column
+from .index import Table, Column
 
 _HINF = highspy.kHighsInf
 DEFAULT_OPTIONS = dict(solver='simplex', presolve='off', threads=1, random_seed=0)
@@ -181,7 +181,7 @@ def _columns(m, lp):
         g.slack = (None, None)
         if g.soft is None:
             continue
-        ix = Index(g.name, g.R)
+        ix = Table(g.name, g.R)
         ix.space, ix.codes, ix.key = g.part.space, g.part.codes, ()
         sb = []
         for side, bnd in (('under', g.lo), ('over', g.hi)):
@@ -355,7 +355,13 @@ def pass_model(h, cost, lb, ub, rlo, rhi, indptr, indices, data, integrality=Non
 
 def run(h, shape, keep=False):
     t0 = time.perf_counter()
-    h.run()
+    st = h.run()
+    if st == highspy.HighsStatus.kError and h.getModelStatus() == highspy.HighsModelStatus.kNotset:
+        # HiGHS fixes its thread scheduler per process at the first run; when another component
+        # (e.g. real PuLP in the same process) started it with another thread count, threads=1
+        # is refused.  0 uses the existing scheduler; the (serial) dual simplex is unchanged.
+        h.setOptionValue('threads', 0)
+        h.run()
     r = HighsResult()
     r.time = time.perf_counter() - t0
     r.status = h.modelStatusToString(h.getModelStatus())

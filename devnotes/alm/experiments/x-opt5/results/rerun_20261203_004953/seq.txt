@@ -1,0 +1,5 @@
+5000/1000 k0=0 fast  (30 runs of 20): ms per decision (a) 8.13  (b) 8.60  (b)/(a) median 1.057, best run 1.073  plans bit-equal: True
+5000/1000 k0=0 exact (30 runs of 20): ms per decision (a) 12.44  (b) 12.98  (b)/(a) median 1.043, best run 1.044  plans bit-equal: True
+10000/10000 k0=0 fast  (5 runs of 20): ms per decision (a) 25.43  (b) 26.22  (b)/(a) median 1.031, best run 0.956  plans bit-equal: True
+10000/10000 k0=0 exact (5 runs of 20): ms per decision (a) 70.76  (b) 72.21  (b)/(a) median 1.020, best run 0.990  plans bit-equal: True
+10000/10000 k0=300 fast  (5 runs of 20): ms per decision (a) 23.59  (b) 23.97  (b)/(a) median 1.016, best run 1.057  plans bit-equal: True

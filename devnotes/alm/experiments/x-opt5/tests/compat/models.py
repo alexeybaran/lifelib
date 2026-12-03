@@ -224,7 +224,43 @@ def transport4(pl):
     return prob, dict(route={f'{w}{b}': v[w][b] for w in wh for b in bars})
 
 
-PULP4 = ('whiskas4', 'transport4')
+def keyrate4(pl, b=None, q=None, liab=None):
+    """Cookbook mandate (i) element by element in PuLP 4's spelling (MANDATE-API.md §1, left)."""
+    from cookbook import data
+    b = b or data.bonds()
+    q = data.book(b) if q is None else q
+    liab = liab or data.liabilities(b, q)
+    n, K = b.n, range(5)
+    prob = pl.LpProblem('key_rates', pl.LpMaximize)
+    buy = prob.add_variable_dicts('buy', range(n), lowBound=0)
+    sell = prob.add_variable_dicts('sell', range(n), lowBound=0)
+    for i in range(n):
+        sell[i].upBound = float(q[i])
+    cash = prob.add_variable_dicts('cash', range(2), lowBound=0)
+    under = prob.add_variable_dicts('under', K, lowBound=0)
+    over = prob.add_variable_dicts('over', K, lowBound=0)
+    for j in K:
+        under[j].upBound = over[j].upBound = float(0.1 * liab.kr[j])
+    post = [float(q[i]) + buy[i] - sell[i] for i in range(n)]
+    total = float(q @ b.price) + 100.0
+    for c in range(2):
+        rows = [i for i in range(n) if b.ccy[i] == c]
+        prob += (cash[c] == 50.0 - pl.lpSum((b.price[i] + b.cost[i]) * buy[i] for i in rows)
+                 + pl.lpSum((b.price[i] - b.cost[i]) * sell[i] for i in rows)), f'cash_{c}'
+    for j in K:
+        prob += (pl.lpSum(b.kr[i, j] * post[i] for i in range(n)) + under[j] - over[j]
+                 == liab.kr[j]), f'kr_{j}'
+    for k in np.unique(b.issuer):
+        prob += (pl.lpSum(b.price[i] * post[i] for i in range(n) if b.issuer[i] == k)
+                 <= 0.25 * total), f'issuer_{k}'
+    prob += pl.lpSum(b.price[i] * (buy[i] + sell[i]) for i in range(n)) <= 0.5 * total, \
+        'turnover'
+    prob += (pl.lpDot(list(b.carry), post) - pl.lpSum(under.values())
+             - pl.lpSum(over.values())), 'carry'
+    return prob, dict(cash=cash, buy=buy)
+
+
+PULP4 = ('whiskas4', 'transport4', 'keyrate4')
 
 
 # ---------------------------------------------------------------- running one

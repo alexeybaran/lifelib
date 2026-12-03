@@ -8,7 +8,9 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from almopt import (Model, Index, A, LabelError, ShapeError, NonLinearError,     # noqa: E402
+from almopt.model import Model                                 # noqa: E402  (internal)
+from almopt.expr import A                                      # noqa: E402  (internal)
+from almopt import (Table, LabelError, ShapeError, NonLinearError,     # noqa: E402
                     MandateError)
 from almopt.index import pack                                                     # noqa: E402
 
@@ -18,13 +20,13 @@ NAMES = dict(ccy=('USD', 'EUR'), rating=('AAA', 'AA', 'A', 'BBB'))
 def setup():
     rng = np.random.default_rng(0)
     n = 9
-    ix = Index('bond', attrs=dict(ccy=rng.integers(0, 2, n), rating=rng.integers(0, 4, n),
+    ix = Table('bond', columns=dict(ccy=rng.integers(0, 2, n), rating=rng.integers(0, 4, n),
                                   p=rng.uniform(1, 2, n), q=rng.uniform(1, 2, n),
                                   kr=rng.normal(size=(n, 3)), flag=rng.integers(0, 2, n) > 0),
                names=NAMES, label=[f'b{i}' for i in range(n)])
-    ccys = Index('ccys', attrs=dict(ccy=np.arange(2), lo=np.array([1., 2.]),
+    ccys = Table('ccys', columns=dict(ccy=np.arange(2), lo=np.array([1., 2.]),
                                     hi=np.array([50., 60.])), key='ccy', names=dict(ccy=NAMES['ccy']))
-    lad = Index('lad', attrs=dict(ccy=np.repeat(np.arange(2), 3), b=np.tile(np.arange(3), 2)),
+    lad = Table('lad', columns=dict(ccy=np.repeat(np.arange(2), 3), b=np.tile(np.arange(3), 2)),
                 key=('ccy', 'b'), names=dict(b=lambda i: f'b{i + 1}'))
     m = Model('s')
     x = m.var('x', ix, ub=4)
@@ -33,17 +35,17 @@ def setup():
 
 ERRORS = [
     (lambda m, ix, c, l, x: pack([np.array([1 << 21]), np.array([0])]), LabelError, 'out of range'),
-    (lambda m, ix, c, l, x: Index('n'), ShapeError, 'give n'),
-    (lambda m, ix, c, l, x: Index('n', 2, attrs=dict(k=np.ones((2, 3))), cols=dict(k=c)),
+    (lambda m, ix, c, l, x: Table('n'), ShapeError, 'give n'),
+    (lambda m, ix, c, l, x: Table('n', 2, columns=dict(k=np.ones((2, 3))), cols=dict(k=c)),
      ShapeError, 'columns'),
-    (lambda m, ix, c, l, x: Index('n', 2, attrs=dict(a=np.ones(2)), key='z'), LabelError,
+    (lambda m, ix, c, l, x: Table('n', 2, columns=dict(a=np.ones(2)), key='z'), LabelError,
      'key attribute'),
-    (lambda m, ix, c, l, x: Index('n', 2, attrs=dict(a=np.ones(2)), id='a').ids, LabelError,
+    (lambda m, ix, c, l, x: Table('n', 2, columns=dict(a=np.ones(2)), id='a').ids, LabelError,
      'not unique'),                                   # checked when first used
-    (lambda m, ix, c, l, x: Index('n', 2, attrs=dict(a=np.ones(2)), id='b'), LabelError,
+    (lambda m, ix, c, l, x: Table('n', 2, columns=dict(a=np.ones(2)), id='b'), LabelError,
      'id attribute'),
     (lambda m, ix, c, l, x: ix['nope'], LabelError, 'no attribute'),
-    (lambda m, ix, c, l, x: m.var('y', 'bond'), TypeError, 'Index'),
+    (lambda m, ix, c, l, x: m.var('y', 'bond'), TypeError, 'Table'),
     (lambda m, ix, c, l, x: m.block('nope'), LabelError, 'no variable block'),
     (lambda m, ix, c, l, x: m.block(x.sum()), MandateError, 'not a variable block'),
     (lambda m, ix, c, l, x: m.const(ix, np.ones(3)), ShapeError, 'values of shape'),
@@ -153,7 +155,7 @@ def test_less_common_forms_solve_to_hand_values():
     assert E['by_code'].labels == ['EUR']
     assert len(x) == ix.n and 'bond[9]' in repr(x) and 'A.p' in repr(A.p)
     assert repr(x <= 1).startswith('Constraint')
-    assert 'Block' in repr(m.blocks['x']) and 'Index' in repr(ix) and 'p' in ix
+    assert 'Block' in repr(m.blocks['x']) and 'Table' in repr(ix) and 'p' in ix
     assert m.decode('#kr', 2) == '2' and m.decode('', 0) == ''
 
 
@@ -183,9 +185,9 @@ def test_bounds_from_data_and_attributes_and_ranges():
 
 def test_matrix_attributes_with_named_columns():
     rng = np.random.default_rng(2)
-    keys = Index('krk', 6, attrs=dict(ccy=np.repeat([0, 1], 3), key=np.tile([0, 1, 2], 2)),
+    keys = Table('krk', 6, columns=dict(ccy=np.repeat([0, 1], 3), key=np.tile([0, 1, 2], 2)),
                  key=('ccy', 'key'), names=dict(ccy=('USD', 'EUR'), key=('2y', '10y', '30y')))
-    ix = Index('h', 5, attrs=dict(kr=rng.normal(size=(5, 6))), cols=dict(kr=keys))
+    ix = Table('h', 5, columns=dict(kr=rng.normal(size=(5, 6))), cols=dict(kr=keys))
     m = Model('k')
     x = m.var('x', ix)
     e = A.kr @ x

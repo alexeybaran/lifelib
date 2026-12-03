@@ -55,7 +55,7 @@ def _snapshot(m):
         if id(ix) in seen:
             continue
         seen.add(id(ix))
-        for k, v in ix.attrs.items():
+        for k, v in ix.columns.items():
             out[f'{ix.name}.{k}'] = v
     return out
 
@@ -135,7 +135,7 @@ def statuses(basis):
 
 def basis_by_label(old_lp, old_basis, lp, old_cols=None, cols=None):
     """An (alien) HiGHS basis for ``lp`` (restricted to ``cols``) from the basis of an earlier
-    LP: rows and columns with the same name and identity (keyed labels, ``Index(id=)``) keep
+    LP: rows and columns with the same name and identity (keyed labels, ``Table(id=)``) keep
     their status; others start nonbasic at their lower bound (columns) or basic (rows, the
     slack).  HiGHS repairs the basic count."""
     ro, co = keys(old_lp, old_cols)

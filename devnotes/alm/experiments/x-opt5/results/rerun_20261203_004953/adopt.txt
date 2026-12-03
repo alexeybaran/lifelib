@@ -1,0 +1,4 @@
+5000/1000 before: adoption calls per build 19 (skipped 0), time in adoption 0.027 ms, build median 5.030 ms
+5000/1000 after : adoption calls per build 19 (skipped 18), time in adoption 0.018 ms, build median 5.057 ms
+10000/10000 before: adoption calls per build 19 (skipped 0), time in adoption 0.032 ms, build median 9.877 ms
+10000/10000 after : adoption calls per build 19 (skipped 18), time in adoption 0.022 ms, build median 9.890 ms

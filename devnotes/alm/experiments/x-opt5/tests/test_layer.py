@@ -9,7 +9,9 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from almopt import (Model, Index, A, Session, LabelError, ShapeError, NonLinearError,  # noqa
+from almopt.model import Model                                 # noqa  (internal engine)
+from almopt.expr import A                                      # noqa  (internal engine)
+from almopt import (Table, Session, LabelError, ShapeError, NonLinearError,  # noqa
                     MandateError, StructureChanged)
 from almopt.solve import check_plan                                                    # noqa
 
@@ -18,7 +20,7 @@ NAMES = dict(ccy=('USD', 'EUR'), rating=('AAA', 'AA', 'A', 'BBB'))
 
 def bonds(n=12, seed=1):
     rng = np.random.default_rng(seed)
-    return Index('bond', attrs=dict(ccy=rng.integers(0, 2, n), rating=rng.integers(0, 4, n),
+    return Table('bond', columns=dict(ccy=rng.integers(0, 2, n), rating=rng.integers(0, 4, n),
                                     price=rng.uniform(.9, 1.1, n), carry=rng.uniform(0, .05, n),
                                     dur=rng.uniform(1, 20, n), issuer=rng.integers(0, 4, n)),
                  names=NAMES)
@@ -47,7 +49,7 @@ def test_errors_are_early_and_specific():
     with pytest.raises(LabelError, match='different labels'):
         m.const('ccy', {'USD': 1.0}) + m.const('ccy', {'EUR': 1.0})
     with pytest.raises(ShapeError, match='stacks'):
-        y = m.var('y', Index('other', 3, attrs=dict(price=np.ones(3))))
+        y = m.var('y', Table('other', 3, columns=dict(price=np.ones(3))))
         m.subject_to('st', x + y <= 1)
     with pytest.raises(ShapeError, match='has 2 rows'):
         m.minimize(c=x.sum(by='ccy'))
@@ -60,12 +62,12 @@ def test_errors_are_early_and_specific():
     with pytest.raises(MandateError, match='two models'):
         x + Model('other').var('z', ix)
     with pytest.raises(ShapeError, match='has shape'):
-        Index('bad', 3, attrs=dict(a=np.ones(4)))
+        Table('bad', 3, columns=dict(a=np.ones(4)))
     with pytest.raises(LabelError, match='not unique'):
-        Index('k', attrs=dict(c=np.array([1, 1])), key='c')
+        Table('k', columns=dict(c=np.array([1, 1])), key='c')
     with pytest.raises(LabelError, match='names'):
         m.const('ccy', {'USD': 1.0, 'EUR': 2.0}) * 1.0 + m.const(
-            Index('cc', attrs=dict(ccy=np.arange(2)), key='ccy', names=dict(ccy=('EUR', 'USD'))),
+            Table('cc', columns=dict(ccy=np.arange(2)), key='ccy', names=dict(ccy=('EUR', 'USD'))),
             1.0)
     with pytest.raises(TypeError):
         m.subject_to('bad', 3.0)

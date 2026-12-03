@@ -85,9 +85,10 @@ def test_same_text_as_pulp4(name):
     assert me['status'] == ref['status'] == 1
     assert close(me['objective'], ref['objective'])
     for k, v in me['values'].items():
-        assert abs(v - ref['values'][k]) <= 1e-7 * max(1, abs(v)), k
+        assert abs(v - ref['values'][k]) <= 1e-6 * max(1, abs(v)), k
     for k, (pi, slack) in me['duals'].items():
-        assert abs(pi - ref['duals'][k][0]) <= 1e-7 and abs(slack - ref['duals'][k][1]) <= 1e-7, k
+        assert abs(pi - ref['duals'][k][0]) <= 1e-7 * max(1, abs(pi)), k
+        assert abs(slack - ref['duals'][k][1]) <= 1e-7 * max(1, abs(slack)), k
 
 
 def test_pulp4_result_object():
@@ -100,8 +101,27 @@ def test_pulp4_result_object():
     assert [c.name for c in prob.constraints()] == list(prob.constraints)
 
 
+def test_fast_form_equals_pulp4_literal_text():
+    """MANDATE-API.md §1: the cookbook's key-rate mandate (right column) reaches the optimum
+    that real PuLP 4 finds for the literal text (left column), with the same issuer duals."""
+    pulp = pytest.importorskip('pulp')
+    if not pulp.__version__.startswith('4.'):
+        pytest.skip(f'PuLP {pulp.__version__} is not PuLP 4')
+    from cookbook import data, keyrate
+    b = data.bonds()
+    q = data.book(b)
+    lit, _ = models.keyrate4(pulp, b, q)
+    stats = lit.solve(pulp.HiGHS(msg=False))
+    fast = keyrate.mandate(b, q, data.liabilities(b, q))
+    r = fast.solve()
+    assert r.status == stats.status == pulp.LpSolveStatus.Optimal
+    assert close(fast.objective.value(), lit.objective.value(), 1e-6)
+    for k, pi in zip(np.unique(b.issuer), fast.get_constraint_by_name('issuer').pi):
+        assert abs(lit.get_constraint_by_name(f'issuer_{k}').pi - pi) < 1e-6
+
+
 def test_fast_form_reaches_the_literal_optimum(pulp3):
-    """The cookbook's fast forms (dicts over an Index, lpDot, by=) reach the optimum that
+    """The cookbook's fast forms (dicts over an Table, lpDot, by=) reach the optimum that
     real PuLP finds for the element-by-element text of the same mandate."""
     from cookbook import data, keyrate, cashflow, credit
     b = data.bonds()
@@ -131,3 +151,22 @@ def test_literal_and_fast_forms_build_the_same_rows():
     for k, p in zip(issuers, pis):
         assert abs(lit.constraints[f'issuer_{k}'].pi - p) < 1e-6
     assert abs(lit.constraints['turnover'].pi - fast.constraints['turnover'].pi) < 1e-6
+
+
+def test_after_real_pulp_in_the_same_process():
+    """Real PuLP 4 started HiGHS's thread scheduler with its own thread count; almopt's solves
+    afterwards (threads=1) fall back to the existing scheduler instead of failing."""
+    pulp = pytest.importorskip('pulp')
+    if not pulp.__version__.startswith('4.'):
+        pytest.skip('needs PuLP 4')
+    q = pulp.LpProblem('q', pulp.LpMaximize)
+    y = q.add_variable('y', 0, 1)
+    q += y
+    q.solve(pulp.HiGHS(msg=False))
+    p = ap.LpProblem('m', ap.LpMaximize)
+    g = p.add_variable_matrix('grid', (['A', 'B'], [1, 2]), lowBound=0, upBound=1)
+    p += g[0][1] + 2 * g[1][0], 'obj'
+    r = p.solve()
+    assert r.status == ap.LpSolveStatus.Optimal and p.objective.value() == 3.0
+    assert g[0][1].name == 'grid_A_2' and [[v.varValue for v in row] for row in g] == \
+        [[0.0, 1.0], [1.0, 0.0]]

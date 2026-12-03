@@ -1,7 +1,7 @@
 """almopt.expr -- linear expressions over labelled blocks of decision variables (vectorised).
 
 An expression is a vector of linear forms.  Its rows live in one or more *parts*; each part is
-a label space (``Index`` rows, a keyed space such as ``'ccy,key'``, or the one-row scalar
+a label space (``Table`` rows, a keyed space such as ``'ccy,key'``, or the one-row scalar
 space) with ``R`` row labels, a list of ``Term`` (coefficients of one variable block) and a
 constant per row.  Nothing is one Python object per variable or per row.
 
@@ -12,7 +12,7 @@ Label rules (never positional, never a silent zero for data):
 2. **Data must give a value for every row it meets**: data (a constant expression) combined
    with an expression that has variables must cover all of its labels, else ``LabelError``
    names the missing labels.  Two data operands must carry the same labels.
-3. A **plain array** (no labels) is accepted only by an expression whose rows are an Index in
+3. A **plain array** (no labels) is accepted only by an expression whose rows are an Table in
    its own order; a grouped sum's rows depend on the data, so it needs labelled data
    (``m.const``, a dict, an attribute of the row index).
 4. Different **instrument spaces** (held units, candidates) stack: ``hold - sold + buy`` is one
@@ -137,13 +137,13 @@ A = _AttrNS()
 
 
 def part_index(part, m):
-    """The Index that resolves attributes of a part's rows (and the rows' positions in it)."""
+    """The Table that resolves attributes of a part's rows (and the rows' positions in it)."""
     if part.ix is not None:
         return part.ix, part.pos
     ix = m.spaces.get(part.space) if m is not None else None
     if ix is None:
         raise LabelError(f'rows of space {part.space!r} have no index to take attributes from '
-                         f'(register an Index keyed by it: m.register(index))')
+                         f'(register an Table keyed by it: m.register(index))')
     pos = ix.positions(part.codes)
     if np.any(pos < 0):
         bad = part.codes[pos < 0][:5]
@@ -155,10 +155,10 @@ def part_index(part, m):
 
 def part_attr(part, name, m):
     ix, pos = part_index(part, m)
-    if name not in ix.attrs:
+    if name not in ix.columns:
         raise LabelError(f'A.{name}: index {ix.name!r} has no attribute {name!r} (it has '
-                         f'{sorted(ix.attrs)}); every part of the expression needs it')
-    arr = ix.attrs[name]
+                         f'{sorted(ix.columns)}); every part of the expression needs it')
+    arr = ix.columns[name]
     return arr if pos is None else arr[pos]
 
 
@@ -252,6 +252,27 @@ def decode(m, space, code):
     return m.decode(space, code) if m is not None else str(int(code))
 
 
+def _has_terms(e):
+    for p in e.parts.values():
+        if p.terms:
+            return True
+    return False
+
+
+def _owner(x, y):
+    """The model of a combination.  Invariant: an expression's ``m`` is set only when every
+    variable block in it belongs to (was adopted by) ``m``; mixing in variables made without a
+    problem (PuLP's classic ``LpVariable``) gives ``None`` -- so a problem can skip adopting an
+    expression that already carries it (``Model.adopt``)."""
+    if x.m is y.m:
+        return x.m
+    if x.m is None:
+        return None if _has_terms(x) else y.m
+    if y.m is None:
+        return None if _has_terms(y) else x.m
+    raise MandateError(f'adding expressions of two models ({x.m.name!r}, {y.m.name!r})')
+
+
 class _Names:
     """Label names for error messages about expressions not yet in a problem: the registry
     is built only if a message is written."""
@@ -276,11 +297,11 @@ _SEQ = itertools.count()
 
 
 class Block:
-    """A block of decision variables over an Index (its columns in the LP).  Blocks exist
+    """A block of decision variables over an Table (its columns in the LP).  Blocks exist
     without a model (``LpVariable.dicts``); a model adopts them when an expression that uses
     them is added, and orders its columns by creation (``seq``)."""
     __slots__ = ('name', 'ix', 'n', 'lb', 'ub', 'start', 'integer', 'expr', 'push', 'origin',
-                 'seq', 'pending', 'x', 'dj', 'views', 'keys', 'dims', 'own')
+                 'seq', 'pending', 'x', 'dj', 'views', 'keys', 'dims', 'own', 'owner')
 
     def __init__(self, name, ix, lb, ub, integer=False, push=None, origin=None):
         self.name, self.ix, self.n = name, ix, ix.n
@@ -294,6 +315,7 @@ class Block:
         self.views = None             # LpVariable views by column (PuLP surface)
         self.keys, self.dims = None, 1   # PuLP keys of the columns (None: the index's labels)
         self.own = ()                    # bounds held as this block's own arrays ('lb', 'ub')
+        self.owner = None                # the problem that created it (PuLP 4's add_variable*)
 
     def __repr__(self):
         return f'Block({self.name!r}, n={self.n})'
@@ -458,7 +480,7 @@ class Part:
 
     @property
     def ordered(self):
-        """Rows are exactly an Index's rows in its own order (plain arrays are accepted)."""
+        """Rows are exactly an Table's rows in its own order (plain arrays are accepted)."""
         return self.ix is not None and self.pos is None
 
     def like(self, terms, const):
@@ -820,7 +842,7 @@ class Expr:
             raise MandateError(f'adding expressions of two models ({self.m.name!r}, '
                                f'{other.m.name!r})')
         a, b = self.parts, other.parts
-        m = self.m if self.m is not None else other.m
+        m = _owner(self, other)
         nm = m if m is not None else _Names(self, other)
         if set(a) == {SCALAR} and SCALAR not in b:          # a number or a total: broadcast
             return Expr(m, {k: combine(a[SCALAR].broadcast_to(q), q, nm)
@@ -1029,7 +1051,7 @@ class Expr:
         return self._filter_mask(lambda q: arr, 'where')
 
     def expand(self, ix, key=None, weight=None):
-        """Lift into the rows of Index ``ix``: row t takes the row of this expression labelled
+        """Lift into the rows of Table ``ix``: row t takes the row of this expression labelled
         ``ix[key][t]`` (a pro-rata sell group onto its held units, a currency's cash onto its
         ladder buckets), times ``weight[t]`` (number, array or attribute of ``ix``).
         ``key=None``: the attribute of ``ix`` named like this expression's label space."""
@@ -1071,7 +1093,7 @@ class Expr:
         p = self.one('shift')
         if not p.ordered:
             raise LabelError(f'shift: the rows of space {p.space!r} have no order of their own '
-                             f'(a grouped sum); shift an expression over an Index')
+                             f'(a grouped sum); shift an expression over an Table')
         s = np.arange(p.R, dtype=np.int64) - int(k)
         s[(s < 0) | (s >= p.R)] = -1
         const = np.where(s >= 0, p.const[np.maximum(s, 0)], 0.0)

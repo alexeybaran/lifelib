@@ -1,7 +1,7 @@
 """The property tests of test_algebra.py, written in the PuLP surface (almopt.pulp): the same
 random models (held units in sell groups, candidates, a keyed key-rate space, a stacked
 post-trade position over ``held | cand``) and the same family of expressions -- written with
-``lpSum``/``lpDot`` (``by=``), data columns, ``e[mask]``, ``e[held.grp]``, dicts and
+``prob.add_variable_dicts``, ``lpSum``/``lpDot`` (``by=``), data columns, ``e[mask]``, ``e[held.grp]``, dicts and
 defaultdicts as data -- checked against dense NumPy label by label, both (a) by evaluating
 the expressions and (b) through the compiled matrix; and random mandates against scipy's
 linprog."""
@@ -13,8 +13,8 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from almopt import Index                                        # noqa: E402
-from almopt.pulp import (LpProblem, LpMinimize, LpVariable, lpSum, lpDot,   # noqa: E402
+from almopt import Table                                        # noqa: E402
+from almopt.pulp import (LpProblem, LpMinimize, lpSum, lpDot,   # noqa: E402
                          LpStatus, value)
 from almopt.lp import csc                                        # noqa: E402
 
@@ -24,7 +24,7 @@ SEEDS = range(60)
 def case(seed):
     rng = np.random.default_rng(seed)
     nh, nc, ng, ni = rng.integers(3, 25), rng.integers(2, 20), rng.integers(1, 6), 6
-    K = Index('krk', 3, attrs=dict(key=np.arange(3), target=rng.normal(size=3)), key='key',
+    K = Table('krk', 3, columns=dict(key=np.arange(3), target=rng.normal(size=3)), key='key',
               names=dict(key=('2y', '10y', '30y')))
     mk = lambda n: dict(issuer=rng.integers(-1, ni, n), ccy=rng.integers(0, 2, n),
                         rating=rng.integers(0, 3, n), w=rng.normal(size=n),
@@ -32,9 +32,9 @@ def case(seed):
     ha, ca = mk(nh), mk(nc)
     ha['grp'] = rng.integers(0, ng, nh)
     names = dict(ccy=('USD', 'EUR'), rating=('A', 'B', 'C'))
-    held = Index('held', nh, attrs=ha, cols=dict(kr=K), names=names)
-    cand = Index('cand', nc, attrs=ca, cols=dict(kr=K), names=names)
-    groups = Index('grp', ng, attrs=dict(grp=np.arange(ng)), key='grp')
+    held = Table('held', nh, columns=ha, cols=dict(kr=K), names=names)
+    cand = Table('cand', nc, columns=ca, cols=dict(kr=K), names=names)
+    groups = Table('grp', ng, columns=dict(grp=np.arange(ng)), key='grp')
     return rng, K, held, cand, groups
 
 
@@ -42,8 +42,8 @@ def model(seed):
     rng, K, held, cand, groups = case(seed)
     units = held | cand
     prob = LpProblem(f'p{seed}', LpMinimize)
-    x = LpVariable.dicts('x', cand, lowBound=0)
-    g = LpVariable.dicts('g', groups, lowBound=0, upBound=1)
+    x = prob.add_variable_dicts('x', cand, lowBound=0)
+    g = prob.add_variable_dicts('g', groups, lowBound=0, upBound=1)
     sold = held.q * g[held.grp]
     post = held.q - held.w * sold + x
     E = {
@@ -67,7 +67,7 @@ def model(seed):
 def dense(seed, xv, gv):
     """The same quantities by hand: {name: {label text: value}}."""
     rng, K, held, cand, groups = case(seed)
-    h, c = held.attrs, cand.attrs
+    h, c = held.columns, cand.columns
     sold = h['q'] * gv[h['grp']]
     ph = h['q'] - h['w'] * sold
     pc = xv
@@ -151,7 +151,7 @@ def test_solve_equals_dense_lp(seed):
     from scipy.optimize import linprog
     rng, prob, (held, cand, groups, K), (x, g), E = model(seed)
     units = held | cand
-    h, c = held.attrs, cand.attrs
+    h, c = held.columns, cand.columns
     sold = held.q * g[held.grp]
     post = held.q - sold + x
     tot = float(h['q'].sum()) + 1.0
