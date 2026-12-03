@@ -151,8 +151,10 @@ class TrialConfig:
     decision month) defined once before the trials and shared by them.  In this core the ad hoc
     pool is already a function of (path, month, bid-offer settings) only, so the two give the
     same results bit for bit (measured with the reverted core commit ec02c19, which was the
-    shared pool); the sharing itself is CORE-1's, so 'predefined' is refused at build until the
-    core provides it (``model.extend``), never run silently as ad hoc."""
+    shared pool); the sharing itself is CORE-1's -- the Path Cell ``pool_struck(dm, key)``, one
+    pool per (path, decision month, bid-offer key) read by every run on the path -- so
+    'predefined' is refused at build until the core provides it (``model.extend``), never run
+    silently as ad hoc."""
     name: str = 'exact'
     control: str = 'scale'
     strategy: StrategySpec = field(default_factory=lambda: inner_strategy('exact'))

@@ -293,7 +293,7 @@ def test_candidate_modes():
 
     class _M:                       # extend refuses before touching the model
         pass
-    with pytest.raises(NotImplementedError, match='CORE-1'):
+    with pytest.raises(NotImplementedError, match=r'Path\.pool_struck\(dm, key\)'):
         FM.extend(_M(), (cfg,), 1.0)
 
 

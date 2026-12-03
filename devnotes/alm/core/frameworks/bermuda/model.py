@@ -206,10 +206,11 @@ def extend(m, configs, xtol, solve_opts=(), keys=None):
             raise TypeError('configs are TrialConfig')
         if c.candidates not in CANDIDATE_MODES_AVAILABLE:     # (F3)
             raise NotImplementedError(
-                f"configuration {c.name!r}: candidates {c.candidates!r} needs the core's "
-                f"path-level candidate pool (CORE-1); in this core the ad hoc pool is already "
-                f"a function of (path, month, bid-offer) only -- the results would be the "
-                f"same; use 'adhoc'")
+                f"configuration {c.name!r}: candidates {c.candidates!r} waits for the core's "
+                f"shared candidate pool, Path.pool_struck(dm, key) (CORE-1: one pool per "
+                f"path, decision month and bid-offer key, read by every run on the path); "
+                f"in this core the ad hoc pool is already a function of (path, month, "
+                f"bid-offer) only -- the results would be the same; use 'adhoc'")
     core_build.derive_run(m, 'Trial', _trial_key, _trial_run_spec,
                           refs=dict(fwm=sys.modules[__name__]), trial_id='lambda: b')
     P = m.Path

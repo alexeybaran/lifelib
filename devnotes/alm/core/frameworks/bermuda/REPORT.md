@@ -13,6 +13,32 @@ time goes; two core changes sharing the candidate pool across trials (bit-identi
 rule 226.5 → 180.7 s, LP 209.0 → 171.9 s); the no-decisions level 86.4 s; compile from a small
 model (T = 48, ranges for 600; 700 s, 1.6 GB) with W1 bound at load, bit-equal to the export.
 
+## Provenance: which head and which build produced each number
+
+A result file is committed with the head whose working tree produced it (the commit that first
+added it; the measurement ran on that tree before the commit). Builds live in
+`~/alm_build/fw1`; until ec52174 they were not yet named by a hash of their sources, so they
+are given by name and the head whose sources built them. `solve.py` and `run.py` are imported
+at run time, not built in: a solve uses the solver of the head it ran at.
+
+| Numbers (section) | Files | Head (tree) | Build(s) |
+|---|---|---|---|
+| Nine paths at W1, timing table, W1 solver behaviour, scans, memory, order / cold trial, verdicts | `results/w1/{nine_paths.md, timing_*, w1_rule_4*, scan_rule_*, memory_*, props.log}` | ab983f81 (timing first in 6df05a93; `first_rule_4.json`: 6df05a93, before the bracket change) | `w1cmp`: the W1-size compile, built from the sources of 91fdd4c3 (15:06) — the solves, scans, memory, order and the cold trial (`bench/props.sh` at ab983f81 ran on it) |
+| W1 trial b0 of path 2000, exported vs compiled | `results/w1/trial_b0_2000_*.json` | 627ed12b | `w1exp`, `w1cmp` |
+| Matched book, orderings (gates); PREM-1 | `results/known.*`, `results/prem.*` | ab983f81 | live (no build) |
+| Small parity (live == exported == compiled), first | `results/parity/` | ab983f81 | `small` (16:28; sources of ab983f81) |
+| Compile statistics, W1-size and small | `results/compile_stats_w1.json`, `compile_stats_small.json` | ab983f81 | `w1cmp`, `small` |
+| Fingerprint | `results/fingerprint_w1.jsonl` | ab983f81 | `w1cmp` (as `rerun.sh` at 627ed12b runs it) |
+| rerun.sh check (1,583 s) | `results/rerun_check.log` | 627ed12b | `w1cmp`, `small` |
+| REPORT-followup (trial split before, shared pool, levels, small compile + bind) | `results/w1/profile_trial*.json`, `split_compiled_*`, `split_exported_*`, `bind_check.json`, `results/w1_after/`, `compile_stats_smallcmp.json` | 949c753f, **with the core commits 4d9c8d8 and ec02c19 since reverted** (ac22238) | `smallcmp` (17:59) bound to `w1exp2` (17:47); splits: `w1cmp`, `w1exp` |
+| Review m7: corrected split (72–76%) | `results/w1/split_outer_compiled_*_2000.json` | 84b14742 | `w1cmp` |
+| Review corrections: framework tests 33, core 188 | — | 84b14742 | live |
+| F2 small fixture; F2 on W1 paths 2000 / 2004; bind check; parity (second) | `results/f2_small/`, `results/f2_w1/`, `results/parity_f2/` | ec521742 (`*_v1` files and `f2_v1.md`: fb26d3f4's first closing rule, same builds) | `small_a7dfd171a1d2`, `smallcmp_a7dfd171a1d2` bound to `w1exp_a7dfd171a1d2` (built from ec52174's build inputs); "before F2" = the same builds with `close=0` |
+| Mutations 27 / 27; framework tests 38 | `results/mutations.json` | ec521742 | live |
+
+After ec52174 the only build-input change is the wording of the 'predefined' refusal
+(`model.extend`); the next `rerun.sh` rebuilds under the new hash.
+
 ## Review corrections (review of 627ed12; each with a test)
 
 The W1 nine-path tables below were measured at 627ed12. They are re-measured only after the
@@ -79,7 +105,8 @@ function of (path, month, bid-offer settings) only, so the two agree bit for bit
 with the reverted `ec02c19`, which was the shared pool (`REPORT-followup.md` §5: every trial
 history identical, nine paths 209.0 → 171.9 s for exact). The sharing is CORE-1's, so
 'predefined' is refused at build with that reason until the core provides it, never run as
-ad hoc under another name (`test_candidate_modes`).
+ad hoc under another name; the refusal names the core feature it waits for, the Path Cell
+`pool_struck(dm, key)` (`test_candidate_modes`).
 
 **F4 — compile from a small model, W1 bound at load** (builds named by a hash of their
 sources: `bench/src_hash.sh`; these: `a7dfd171a1d2`). The model compiled is T = 48, the core's
