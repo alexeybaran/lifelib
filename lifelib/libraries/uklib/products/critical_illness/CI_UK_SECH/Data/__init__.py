@@ -7,10 +7,9 @@
 
 The three input CSVs are read here, **once per model**, and referenced from
 :mod:`~.CI_UK_SEC.Projection` as ``data``. :mod:`~.CI_UK_SEC.Projection` is
-parameterized by ``point_id``, so each ``Projection[N]`` is a separate ItemSpace with its
-own cells cache; if the readers lived there, every model point would re-read every file.
-Holding them in an unparameterized Space reads each file once no matter how many policies
-are projected.
+parameterized by ``point_id``, so each ``Projection[n]`` is a separate ItemSpace with its
+own cells cache; if the readers lived there, every model point would re-read every file. Holding them in an unparameterized
+Space reads each file once no matter how many policies are projected.
 
 Inputs are **external files**: plain CSVs in the model folder's parent directory,
 ``products/critical_illness/``, rather than data stored inside the model. The model
@@ -43,16 +42,11 @@ lapse_table_file        lapse_table()               lapse_table.csv
 
 ``ci_rate_table.csv`` holds **pivot ages only** — 40, 45, 50, 55, 60, 65 — because that
 is the form the technical notes give the basis in, together with the rule that
-intermediate ages are interpolated log-linearly. The interpolation therefore lives in
-:func:`pivot_interp` rather than being baked into a pre-expanded file, and
-swapping in a licensed AC04 or "16" Series basis means replacing a 24-row table, not a
-generated one.
-
-``Projection`` reads the model point table through :func:`model_points`, which adds two
-columns to it, each point's rate group and its second life's, the sex and smoker status as
-one number, M NS 0, M S 1, F NS 2 and F S 3 (:func:`rate_group`), and reads the pivot
-rates through :func:`ci_rates_by_number`, the pivot table keyed by the same numbers: a
-text key would give the cell that reads it a dictionary for a cache.
+intermediate ages are interpolated log-linearly. The interpolation is :mod:`~.CI_UK_S`'s
+``pivot_interp``, which this model makes once, here, for every age the contract admits
+(:func:`i_ci_array`, below), rather than baking it into a pre-expanded file, so that
+swapping in a licensed AC04 or "16" Series basis still means replacing a 24-row table,
+not a generated one.
 
 **The model point table is checked as it is read.** Eight of its columns are the
 in-force interface: ``policy_count`` and ``duration_mth``, as in
@@ -64,17 +58,22 @@ count, a duration or a state no policy can have, or a policy to be issued more t
 ``future_horizon_mth`` months after the valuation date, 120 as shipped: future new
 business is written over a stated horizon, so that no frame runs longer than cover from
 issue plus that horizon. Set to 0, the Reference refuses future new business altogether.
-It refuses, too, what :mod:`~.CI_UK_S` projects without a word or meets only when a
-projection reaches it: a flag that is not True or False, a code that names no contract
-type, life basis, sex, smoker status, cover basis, premium guarantee or premium mode, an
-age, a term or an amount that is not a number in its range, a joint point with no second
-life or on the standalone contract, an indexation history before the first anniversary,
-an open latch with a factor, and a history of indexation or reviews on a point without
-the option or the reviews. The checks run in turn, and the first that fails raises,
-naming the missing column or every point that fails it. Whether a point is still in cover
-at the valuation date, whether the contract issues it, and whether a reviewable point has
-had the reviews its history says, are rules of the product, and ``Projection.proj_len``
-checks them, against its own References.
+A longer horizon projects in modelx, but the compiled model's caches are sized for the
+shipped 120 months (``spec_sec.py``): it needs ``t`` there raised to 12 x 50 + the horizon
++ 2 and a rebuild, or a frame longer than 720 months raises ``IndexError`` compiled,
+naming nothing, at the first month past the caches. It refuses, too, what
+:mod:`~.CI_UK_S` projects without a word or meets only when a projection reaches it: a
+flag that is not True or False, a code that names no contract type, life basis, sex,
+smoker status, cover basis, premium guarantee or premium mode, an age, a term or an amount
+that is not a number in its range, a joint point with no second life or on the standalone
+contract, an indexation history on a policy whose first anniversary falls in month 0 or
+later, an open latch with a factor, and a history of indexation or reviews on a point
+without the option or the reviews. The checks run in turn, and the first that fails
+raises, naming the missing column or every point that fails it. Whether a point is still
+in cover at the valuation date, whether the contract issues it, and whether a reviewable
+point has had the reviews its history says, are rules of the product, and
+``Projection.proj_len`` checks them, against its own References, the contract the
+compiled model's caches are sized from as they are from the horizon.
 
 **Each assumption table is checked before a value of it is read.** Its keys are read by
 their value, so an age written ``40.0`` is age 40, and a key that is not whole, text among
@@ -90,8 +89,31 @@ indexes and sorts the table, so that a fault is named by its line of the file; t
 table by :func:`lapse_last_year`, the cell the projection takes the table's extent from,
 which it asks before it reads the table. And a pivot table whose interpolation is not a
 finite number at an age the contract admits, past the largest float, is refused as
-:func:`ci_rates_interpolated` builds it, by :func:`pivot_interp`, naming the file, the
-column, the group and the age, though no point may reach that age.
+:func:`i_ci_array` and :func:`q_d_array` build it, naming the file, the column, the group
+and the age, though no point may reach that age. A read beyond a table's extent is refused
+by the one ``Projection`` cell that reads the table, naming the point.
+
+**The projection reads** :func:`model_points`, the table with each life's group of the
+pivot rates as a column, and the tables at their keys, by ``.loc``. Text the projection
+needs and ``Projection`` does not decode from the row is decoded here, for every point at
+once, as :mod:`~.CI_UK_S` reads each value: each life's sex and smoker status into its
+group of the pivot rates, M NS 0, M S 1, F NS 2 and F S 3 (:func:`rate_group` and
+:func:`joint_rate_group`, 0 off a joint point), so that a text key gives no cell a
+dictionary for a cache. ``cover_basis`` and ``premium_mode`` are checked but not decoded,
+since no projection cell reads them: the cover is level on every point
+``model_point_table`` admits, and the premium is carried monthly in either mode. The pivot
+rates, keyed by sex, smoker status and pivot age, are interpolated by :mod:`~.CI_UK_S`'s
+rule at every attained age the contract admits, ``rate_age_min`` to ``rate_age_max``, 18
+to 74, and keyed by the group and the attained age, :func:`i_ci_array` and
+:func:`q_d_array`; the lapse table is read as it is, by policy year.
+
+**What cannot be held is refused** when the table is first read, naming every point at
+fault, beside the checks above: a ``point_id`` that is not a whole number below ``2**53``
+in size, by :func:`point_id`, which :func:`model_points` asks first; and an
+``age_at_entry``, a ``policy_term`` or, on a joint point, a ``joint_age`` that is not
+below ``2**53`` in size, by :func:`model_point_table` itself, which numpy would otherwise
+cast to the least int64 without a word. A fraction of a year truncates, as
+:mod:`~.CI_UK_S`'s ``int`` truncates it.
 """
 
 from modelx.serialize.jsonvalues import *
@@ -124,8 +146,9 @@ def model_point_table():
     and ``duration_mth``, the completed policy months at the valuation date, as in
     ``basiclife.BasicTerm_SE``, and the six of a point's opening state. The rest are
     :mod:`~.CI_UK_S`'s, but ``pols_if_init``, which ``policy_count`` replaces, and
-    ``row_kind``, ``source_policy_id`` and ``source_mth``, which record where the generator
-    took each shipped row from and which no formula reads.
+    ``row_kind``, ``source_policy_id``, ``source_mth`` and ``source_refs``, which record
+    where the generator took each shipped row from, and under what References, and which
+    no formula reads.
 
     The checks run over the whole table at once, and the first that fails raises
     ``ValueError``, naming the missing column or every point it fails on:
@@ -151,8 +174,9 @@ def model_point_table():
     7. a policy not yet in force, ``duration_mth`` 0 or less, holds the issue values: 1
        for the four factors, and 0 for the latch and the review's change;
     8. a policy in force 12 months or fewer holds indexation factors of 1: its first
-       anniversary falls in month 0 or later, and an anniversary at the valuation date is
-       month 0's event, the projection's, so no increase has been given before it;
+       anniversary, policy month 12, falls in month 0 or later, and an anniversary at the
+       valuation date is month 0's event, the projection's, not history
+       (USLIB-SEC-PLAN.md D6, precised at its M7), so no increase was given before it;
     9. an open latch, ``ci_sel_latched_init`` 0, holds a factor of 1: the factor is read
        only once the latch has closed;
     10. each of ``children_cover`` and ``indexation`` is True or False. pandas reads a
@@ -163,8 +187,9 @@ def model_point_table():
         ``premium_guarantee`` guaranteed or reviewable and ``premium_mode`` monthly or
         annual;
     12. ``age_at_entry`` and ``policy_term`` are finite numbers, which :mod:`~.CI_UK_S`
-        reads with ``int``, below ``2**53`` in size, as the released model holds them; and
-        ``sum_assured`` and ``premium_mth`` numbers, zero or more;
+        reads with ``int``, below ``2**53`` in size, which numpy would otherwise cast to
+        the least int64 without a word; and ``sum_assured`` and ``premium_mth`` numbers,
+        zero or more;
     13. a joint first-event point has a second life: ``joint_age`` a finite number below
         ``2**53`` in size, ``joint_sex`` M or F and ``joint_smoker`` NS or S;
     14. no joint first-event point is on the standalone contract, which
@@ -319,21 +344,22 @@ def ci_rate_table():
     sex/smoker factor.
 
     :mod:`~.CI_UK_S`'s reader, indexed by sex, smoker and age and sorted, as it returns
-    it: :func:`pivot_interp` slices the frame by (sex, smoker), and pandas warns
-    about indexing past the lexsort depth of an unsorted MultiIndex.  Here the file is
-    checked first, as read, so that each fault is named by its line, the header line 1,
-    and the first rule that fails raises ``ValueError``:
+    it: :func:`i_ci_array` and :func:`q_d_array` slice the frame by (sex, smoker), as
+    :mod:`~.CI_UK_S`'s ``pivot_interp`` does, and pandas warns about indexing past the
+    lexsort depth of an unsorted MultiIndex.  Here the file is checked first, as read, so
+    that each fault is named by its line, the header line 1, and the first rule that fails
+    raises ``ValueError``:
 
     1. each age is a whole number, read by its value, so ``40.0`` is 40;
     2. each sex is M or F, and each smoker status NS or S, the codes the model point table
        holds;
     3. each of the four groups, M and F by NS and S, holds two pivot ages or more, one row
-       an age: :func:`pivot_interp` interpolates between the two pivots about an
-       age and extrapolates from the two at an end. Every fault is named in one message:
-       an age a group repeats with its lines, and a group with fewer than two;
-    4. each ``i_ci`` and ``q_d`` is a number above 0 and at most 1, a probability:
-       :func:`pivot_interp` raises the ratio of two of them to a power, which has no
-       real value below 0 and divides by zero at 0.
+       an age: the interpolation reads the two pivots about an age and extrapolates from
+       the two at an end. Every fault is named in one message: an age a group repeats with
+       its lines, and a group with fewer than two;
+    4. each ``i_ci`` and ``q_d`` is a number above 0 and at most 1, a probability: the
+       interpolation raises the ratio of two of them to a power, which has no real value
+       below 0 and divides by zero at 0.
 
     The pivot ages need not run without a gap, nor be the same in each group: each
     interpolation reads its own group's two pivots about an age.
@@ -382,8 +408,8 @@ def model_points():
     so that a label that is not a whole number, or is ``2**53`` or more in size, is refused
     when the table is loaded.  Then each point's rate group, :func:`rate_group`, and its
     second life's, :func:`joint_rate_group`, are put in columns of their own, so that
-    ``Projection.rate_group`` reads a number from the point's row, and the pivot table is
-    read by it, :func:`ci_rates_by_number`.
+    ``Projection.rate_group`` reads a number from the point's row, and the pivot rates are
+    read by it, :func:`i_ci_array` and :func:`q_d_array`.
     """
     point_id()
     table = model_point_table().copy()
@@ -393,10 +419,12 @@ def model_points():
 
 
 def point_id():
-    """Each point's label, checked: a whole number below ``2**53`` in size, as int64.
+    """The ``point_id`` of every model point, in table order: int64 [point].
 
-    Called by :func:`model_points` for its check alone, which raises ``ValueError`` naming
-    the labels at fault.
+    ``Projection`` is keyed by the label, and every refusal quotes it.  Read by value, so
+    that a label written ``3.0`` is 3, and refused when :func:`model_points` loads the
+    table, naming every label at fault, where one is not a whole number, text and a blank
+    among them, or is ``2**53`` or more in size.  The value is not read by the projection.
     """
     table = model_point_table()
     labels = pd.to_numeric(pd.Series(table.index), errors="coerce")  # noqa: F821
@@ -412,10 +440,13 @@ def point_id():
 
 
 def rate_group():
-    """Each point's first life's rate group: M NS 0, M S 1, F NS 2 and F S 3, as int64.
+    """The pivot tables' group for the first life of every model point: int64 [point].
 
-    The number of the sex and smoker status the pivot table is read by, in
-    :func:`ci_rates_by_number`.
+    The point's ``sex`` and ``smoker`` status, the key :mod:`~.CI_UK_S`'s ``pivot_interp``
+    reads *ci_rate_table.csv* by, numbered as :func:`i_ci_array` and :func:`q_d_array`
+    key the four groups: M NS 0, M S 1, F NS 2 and F S 3.  :func:`model_point_table` has
+    refused a code the table cannot hold, so every point has one of the four, and
+    :func:`ci_rate_table` holds two pivot ages or more in each.
     """
     table = model_point_table()
     sexes, smokers = table["sex"].tolist(), table["smoker"].tolist()
@@ -426,7 +457,16 @@ def rate_group():
 
 
 def joint_rate_group():
-    """Each point's second life's rate group, numbered as :func:`rate_group`; 0 on a single life."""
+    """The pivot tables' group for the second life of every joint model point: int64
+    [point].
+
+    The point's ``joint_sex`` and ``joint_smoker``, numbered as :func:`rate_group`
+    numbers the first life's, on a joint first-event point, where
+    :func:`model_point_table` has refused a code the table cannot hold; 0 on any other
+    point, whose columns no formula reads and the table may hold blank.
+    ``Projection.is_joint`` is the flag beside it, which ``Projection.rate_group`` asks
+    first.
+    """
     table = model_point_table()
     bases = table["life_basis"].tolist()
     sexes = table["joint_sex"].tolist()
@@ -436,94 +476,6 @@ def joint_rate_group():
         if bases[i] == "joint_first_event":
             out[i] = 2 * ("M", "F").index(sexes[i]) + ("NS", "S").index(smokers[i])
     return out
-
-
-def ci_rates_by_number():
-    """The pivot table, :func:`ci_rate_table`, indexed by rate group and age.
-
-    The sex and smoker status of each row numbered as :func:`rate_group` numbers them, in a
-    level ``rate_group`` that replaces the two, and sorted, so that
-    :func:`pivot_interp` reads a group's pivots by its number.
-    """
-    tbl = ci_rate_table().reset_index()
-    tbl["rate_group"] = [2 * ("M", "F").index(s) + ("NS", "S").index(k)
-                         for s, k in zip(tbl["sex"].tolist(), tbl["smoker"].tolist())]
-    return tbl.drop(columns=["sex", "smoker"]).set_index(["rate_group", "age"]).sort_index()
-
-
-def pivot_interp(x, group, column):
-    """Log-linear interpolation of ``column`` at age x from the pivot table.
-
-    Geometric in the rate and linear in age::
-
-        r(x) = r0 (r1/r0)^((x - x0)/(x1 - x0))
-
-    which is the notes' "interpolate log-linearly between pivot ages" **[std]** written
-    without a logarithm.  Outside the pivot range the nearest end segment's gradient is
-    continued - the same expression with the exponent outside [0, 1] - which is an
-    **extrapolation** and should be read as one: the shipped pivots run 40 to 65, so a
-    policy issued young or running long leaves the tabulated region.
-
-    :mod:`~.CI_UK_S`'s formula, read only at the attained ages of cover: evaluated once, here,
-    by :func:`ci_rates_interpolated` at each rate group and attained age.  The group is the life's sex and smoker
-    status as a number, :func:`rate_group`, which ``Data.ci_rates_by_number`` keys the
-    pivot table by, where :mod:`~.CI_UK_S` passes the two as text.  ``Data.ci_rate_table`` checks the table as
-    it reads it, so each rate is a number above 0 and at most 1, and each group of sex and
-    smoker status holds two pivot ages or more, each once: the ratio of two rates is then
-    above 0, and its power real.
-
-    It may still not be finite: two pivots far apart extrapolate past the largest float at
-    an age a point may never reach, where the power overflows, and a pivot below about
-    5.6e-309 can make the ratio itself infinite.  :mod:`~.CI_UK_S` raises ``OverflowError``
-    only when a point reaches such an age, naming nothing, and reads an infinite rate, which
-    its cap takes for a certain claim; here, as in the released model, a rate that is not a
-    finite number refuses the table, ``ValueError`` naming the file, the column, the group's
-    sex and smoker status and the age, as an infinite rate in the file is refused.  Every
-    age the contract admits is interpolated by :func:`ci_rates_interpolated` when the table
-    is first read, so the first such age refuses every point.
-    """
-    sub = ci_rates_by_number().loc[group]
-    ages = sorted(int(a) for a in sub.index)
-    if x <= ages[0]:
-        lo, hi = ages[0], ages[1]
-    elif x >= ages[-1]:
-        lo, hi = ages[-2], ages[-1]
-    else:
-        lo = max(a for a in ages if a <= x)
-        hi = min(a for a in ages if a > x)
-    r_lo = float(sub.loc[lo, column])
-    r_hi = float(sub.loc[hi, column])
-    try:
-        rate = r_lo * (r_hi / r_lo) ** ((x - lo) / (hi - lo))
-    except OverflowError:
-        rate = float("inf")
-    if not rate - rate == 0.0:                                       # inf, or NaN
-        raise ValueError(
-            f"{ci_rate_file}: {column} for sex {('M', 'F')[group // 2]}, smoker "  # noqa: F821
-            f"{('NS', 'S')[group % 2]} is not a finite number at attained age {x}, an age "
-            f"the contract admits, interpolated log-linearly from its pivot ages {lo} and "
-            f"{hi}")
-    return rate
-
-
-def ci_rates_interpolated():
-    """The pivot rates interpolated at every attained age read, by rate group and age.
-
-    A frame keyed by ``rate_group`` and ``age``, each group :func:`ci_rates_by_number`
-    holds at each age from :func:`rate_age_first` to :func:`rate_age_last`, with columns
-    ``i_ci`` and ``q_d``, each value :func:`pivot_interp`'s.  ``Projection.ci_rate_base``
-    and ``Projection.mort_rate`` read it at the life's rate group and attained age.  The
-    ``i_ci`` column is interpolated first, every group and age, and then ``q_d``, as the
-    released model builds its two tables, so that a table holding a rate that is not
-    finite in each is refused at the same age, by :func:`pivot_interp`.
-    """
-    groups = sorted(set(int(g) for g in ci_rates_by_number().index.get_level_values(0)))
-    keys = [(g, x) for g in groups
-            for x in range(rate_age_first(), rate_age_last() + 1)]
-    i_ci = [pivot_interp(x, g, "i_ci") for g, x in keys]
-    q_d = [pivot_interp(x, g, "q_d") for g, x in keys]
-    index = pd.MultiIndex.from_tuples(keys, names=["rate_group", "age"])  # noqa: F821
-    return pd.DataFrame({"i_ci": i_ci, "q_d": q_d}, index=index)     # noqa: F821
 
 
 def lapse_table():
@@ -543,13 +495,14 @@ def lapse_last_year():
     """The last policy year *lapse_table.csv* gives a rate for, the table checked first.
 
     ``Projection.lapse_rate_base`` asks it before it reads the table, and reads every
-    later policy year at it, :mod:`~.CI_UK_S`'s ``tbl.index.max()``.  The rules, the
-    first that fails raising ``ValueError`` and naming the lines, the header line 1: each
-    policy year is a whole number, read by its value; the years run from 1, one row a
-    year, without a gap or a repeat, since each policy year from the first is read, every
-    fault named in one message, a year below 1 and a repeated one each with its lines, and
-    each span the table lacks; and each ``lapse_rate`` is a number from 0 to 1, a
-    probability, which the lapse rate's ``min`` reads.
+    later policy year at it, :mod:`~.CI_UK_S`'s ``tbl.index.max()``.  The rules, the first
+    that fails raising
+    ``ValueError`` and naming the lines, the header line 1: each policy year is a whole
+    number, read by its value; the years run from 1, one row a year, without a gap or a
+    repeat, since each policy year from the first is read, every fault named in one
+    message, a year below 1 and a repeated one each with its lines, and each span the
+    table lacks; and each ``lapse_rate`` is a number from 0 to 1, a probability, which the
+    lapse rate's ``min`` reads.
     """
     name = lapse_table_file                                          # noqa: F821
     tbl = lapse_table().reset_index()
@@ -589,19 +542,21 @@ def lapse_last_year():
 
 
 def rate_age_first():
-    """The first attained age the pivot rates are read at, ``rate_age_min``, checked.
+    """The first attained age the pivot tables hold a rate at, ``rate_age_min``, checked.
 
     ``Projection.ci_rate_base`` and ``Projection.mort_rate`` ask it, and
-    :func:`rate_age_last`, before they interpolate, so that a table or a bound this cannot
-    read is refused before any rate is.  It asks :func:`ci_rate_table` first, which checks
-    the pivot table, and then refuses ``rate_age_min`` and ``rate_age_max`` unless each is
-    a whole number, ``rate_age_min`` 0 or more and ``rate_age_max`` no less.
+    :func:`rate_age_last`, before they read the tables, and :func:`i_ci_array` and
+    :func:`q_d_array` are built from the two, so that a table or an extent this cannot
+    read is refused before any rate is.  It asks :func:`ci_rate_table` first, which
+    checks the pivot table, and then refuses ``rate_age_min`` and ``rate_age_max`` unless
+    each is a whole number, ``rate_age_min`` 0 or more and ``rate_age_max`` no less: they
+    are the extent of the tables, keyed by the attained age.
 
     The two are the attained ages the contract admits, ``Projection.issue_age_min``, 18,
     to ``Projection.expiry_age_max`` less one, 74, which this Space cannot read, and so
-    holds as References of its own, the released model's.  A contract whose bounds are
-    moved past them needs them moved too: an age outside them is refused by the cell that
-    reads it, naming the point and the age.
+    holds as References of its own; a test holds the two to the contract.  A contract
+    whose bounds are moved past them needs them moved too: an age outside them is refused
+    by the cell that reads it, naming the point and the age.
     """
     ci_rate_table()
     low, high = rate_age_min, rate_age_max                           # noqa: F821
@@ -614,10 +569,105 @@ def rate_age_first():
 
 
 def rate_age_last():
-    """The last attained age the pivot rates are read at, ``rate_age_max``, read once
+    """The last attained age the pivot tables hold a rate at, ``rate_age_max``, read once
     :func:`rate_age_first` has checked the table and the two."""
     rate_age_first()
     return int(rate_age_max)                                         # noqa: F821
+
+
+def i_ci_array():
+    """The diagnosis rate by group and attained age, interpolated from *ci_rate_table.csv*:
+    a frame keyed by ``rate_group`` and ``age``, column ``i_ci``.
+
+    The group is a sex and smoker group, M NS 0, M S 1, F NS 2 and F S 3, as
+    :func:`rate_group` and :func:`joint_rate_group` number each life's, and the age the
+    attained age.  Each age from :func:`rate_age_first` to
+    :func:`rate_age_last` holds :mod:`~.CI_UK_S`'s ``pivot_interp(x, sex, smoker,
+    "i_ci")``, built here by its own formula, element by element, on Python floats, so
+    that each element is the float its call returns: log-linear between the group's two
+    pivot ages about ``x``, ``r0 (r1/r0)^((x - x0)/(x1 - x0))``, and extrapolated from the
+    two at the nearer end outside them, the same expression with the exponent outside 0 to
+    1.  ``Projection.ci_rate_base`` refuses an age outside the two, naming the point.  Asks the
+    two first, which check the pivot table, so each pivot is a number above 0 and at most
+    1, and the ratio's power is real.
+
+    It may still not be finite: two pivots far apart extrapolate past the largest float at
+    an age a point may never reach, where the power overflows, and a pivot below about
+    5.6e-309 can make the ratio itself infinite.  :mod:`~.CI_UK_S` raises ``OverflowError``
+    only when a point reaches such an age, naming nothing, and reads an infinite rate, which
+    its cap takes for a certain claim; here every age the contract admits is built, so the
+    table is refused, ``ValueError`` naming the file, the column, the group and the first
+    age whose rate is not finite, as an infinite rate in the file is refused.
+    """
+    first, last = rate_age_first(), rate_age_last()
+    tbl = ci_rate_table()
+    out = {}
+    for g in range(4):
+        sex, smoker = ("M", "M", "F", "F")[g], ("NS", "S", "NS", "S")[g]
+        sub = tbl.loc[(sex, smoker)]
+        ages = sorted(int(a) for a in sub.index)
+        for x in range(first, last + 1):
+            if x <= ages[0]:
+                lo, hi = ages[0], ages[1]
+            elif x >= ages[-1]:
+                lo, hi = ages[-2], ages[-1]
+            else:
+                lo = max(a for a in ages if a <= x)
+                hi = min(a for a in ages if a > x)
+            r_lo = float(sub.loc[lo, "i_ci"])
+            r_hi = float(sub.loc[hi, "i_ci"])
+            try:
+                rate = r_lo * (r_hi / r_lo) ** ((x - lo) / (hi - lo))
+            except OverflowError:
+                rate = float("inf")
+            if not rate - rate == 0.0:                               # inf, or NaN
+                raise ValueError(
+                    f"{ci_rate_file}: i_ci for sex {sex}, smoker {smoker} is "  # noqa: F821
+                    f"not a finite number at attained age {x}, an age the contract "
+                    f"admits, interpolated log-linearly from its pivot ages {lo} and {hi}")
+            out[g, x] = rate
+    keys = pd.MultiIndex.from_tuples(list(out), names=["rate_group", "age"])  # noqa: F821
+    return pd.DataFrame({"i_ci": list(out.values())}, index=keys)  # noqa: F821
+
+
+def q_d_array():
+    """The mortality rate by group and attained age, interpolated from *ci_rate_table.csv*:
+    a frame keyed by ``rate_group`` and ``age``, column ``q_d``.
+
+    :func:`i_ci_array`'s table of the ``q_d`` column: :mod:`~.CI_UK_S`'s
+    ``pivot_interp(x, sex, smoker, "q_d")`` at each age the contract admits, by the same
+    formula, element by element.  A rate that is not a finite number refuses the table, as
+    :func:`i_ci_array`'s does.
+    """
+    first, last = rate_age_first(), rate_age_last()
+    tbl = ci_rate_table()
+    out = {}
+    for g in range(4):
+        sex, smoker = ("M", "M", "F", "F")[g], ("NS", "S", "NS", "S")[g]
+        sub = tbl.loc[(sex, smoker)]
+        ages = sorted(int(a) for a in sub.index)
+        for x in range(first, last + 1):
+            if x <= ages[0]:
+                lo, hi = ages[0], ages[1]
+            elif x >= ages[-1]:
+                lo, hi = ages[-2], ages[-1]
+            else:
+                lo = max(a for a in ages if a <= x)
+                hi = min(a for a in ages if a > x)
+            r_lo = float(sub.loc[lo, "q_d"])
+            r_hi = float(sub.loc[hi, "q_d"])
+            try:
+                rate = r_lo * (r_hi / r_lo) ** ((x - lo) / (hi - lo))
+            except OverflowError:
+                rate = float("inf")
+            if not rate - rate == 0.0:                               # inf, or NaN
+                raise ValueError(
+                    f"{ci_rate_file}: q_d for sex {sex}, smoker {smoker} is "  # noqa: F821
+                    f"not a finite number at attained age {x}, an age the contract "
+                    f"admits, interpolated log-linearly from its pivot ages {lo} and {hi}")
+            out[g, x] = rate
+    keys = pd.MultiIndex.from_tuples(list(out), names=["rate_group", "age"])  # noqa: F821
+    return pd.DataFrame({"q_d": list(out.values())}, index=keys)   # noqa: F821
 
 
 # ---------------------------------------------------------------------------
