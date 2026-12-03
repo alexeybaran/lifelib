@@ -1179,9 +1179,9 @@ def inception_rate(t):
     file and the age, before the table is read, as the released model refuses it, where
     :mod:`~.IP_UK_S` extrapolated.  The interpolation's own extrapolation branches stay,
     and are reached only where the table's pivots lie inside those ages.  The two pivots
-    about ``x`` are found in one pass over the schedule's ages, which ``Data`` holds one
-    row an age and in order: the first above ``x`` and the one before it, or the last two
-    where none is above.
+    about ``x`` are found by ``searchsorted`` on the schedule's ages, which ``Data`` holds
+    one row an age, in order, two or more: the first above ``x`` and the one before it, the
+    first two where none is at or below ``x``, or the last two where none is above.
     """
     if not is_active(t):
         return 0.0
@@ -1194,17 +1194,14 @@ def inception_rate(t):
             f"not at {x}")
     sub = data.inception_table_by_number().loc[                      # noqa: F821
         (mort_schedule(), occ_class(), deferred_weeks())]
-    lo = 0
-    hi = 0
-    n = 0
-    for a in sub.index:
-        if n > 0 and int(a) > x:
-            lo = hi
-            hi = int(a)
-            break
-        lo = hi
-        hi = int(a)
-        n += 1
+    n = len(sub.index)
+    i = int(sub.index.searchsorted(x, side="right"))
+    if i < 1:
+        i = 1
+    if i > n - 1:
+        i = n - 1
+    lo = int(sub.index[i - 1])
+    hi = int(sub.index[i])
     r_lo = float(sub.loc[lo, "inception_rate"])
     r_hi = float(sub.loc[hi, "inception_rate"])
     r = r_lo + (r_hi - r_lo) * (x - lo) / (hi - lo)
