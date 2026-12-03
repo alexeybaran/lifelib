@@ -23,7 +23,9 @@ Projection is keyed by row position in the variant's table.
 Variants: the committed tables, then for each CSV the Data spaces read, a copy with (a) ``below`` a row keyed below
 the first numeric key (-1; and ``below1``, first - 1, when that is 0 or more), (b) ``beyond`` a row keyed one past
 the largest key (a and b in every group of a grouped table, e.g. every sex), (c) ``gap`` one interior row removed
-(within the first group), each alone, under /tmp/claude-0/h/grid/MODEL/VARIANT/.  "Load" is every
+(within the first group), each alone, under /tmp/claude-0/h/grid/MODEL/VARIANT/; and with --far, (d) for a table keyed
+by month (``t`` or ``*_mth``), ``far``: a row 1,500 months past each group's last, its non-integer numbers raised by
+0.01, so that a released clamp to the last month an array holds shows.  "Load" is every
 parameterless Data cell of a text evaluated; both refusing is agreement (calls skipped), one refusing is a DIFF.
 One process per variant loads both models (modelx live, model.path pointed into the variant folder).
 
@@ -63,6 +65,8 @@ NOTE_COLS = {"provenance", "source", "note", "notes", "comment", "comments", "ro
              "source_refs", "policy_id"}
 EXTENT_RE = re.compile(r"(^|_)(first|last|horizon|max|min|extent|len|size)(_|$)|^read_last")
 FAR = 5000
+FAR_MONTHS = 1500       # the "far" variant: a month-keyed row past every released read extent (MYGA's 1,321)
+FAR_ON = "--far" in sys.argv
 YEAR_NAMES = {"y", "year", "years", "dur", "duration", "n"}
 AGE_NAMES = {"age", "x", "a"}
 
@@ -307,6 +311,32 @@ def doctor(src_text, index_cols):
         out["below1"] = (t_, k_, f"{key}={k_} added, first - 1 (copy of each first row) {where}")
     t_, k_ = insert(lambda last: last + 1, False)
     out["beyond"] = (t_, k_, f"{key}={k_} added, last + 1 (copy of each last row) {where}")
+    if FAR_ON and (key == "t" or key.endswith(("_mth", "mth", "month"))):
+        far_body, far_keys = [], set()
+        for j, ln in enumerate(body):
+            new_body_row = None
+            if j in set(hi.values()):
+                r = list(rows[j])
+                for c, v in enumerate(r):
+                    if c == ki or c in gi:
+                        continue
+                    try:
+                        x = float(v)
+                    except ValueError:
+                        continue
+                    if x != int(x) or "." in v:
+                        r[c] = repr(x + 0.01)
+                k = kval[j] + FAR_MONTHS
+                r[ki] = str(k)
+                buf = io.StringIO()
+                csv.writer(buf, lineterminator="\n").writerow(r)
+                new_body_row = buf.getvalue()
+                far_keys.add(k)
+            far_body.append(ln)
+            if new_body_row:
+                far_body.append(new_body_row)
+        out["far"] = (text(far_body), sorted(far_keys),
+                      f"{key}={sorted(far_keys)} added, last + {FAR_MONTHS}, its rates raised by 0.01 {where}")
     g0 = order[0]
     interior = sorted(span[g0], key=lambda j: kval[j])[1:-1]
     if interior:
@@ -574,6 +604,7 @@ def main(argv):
     ap.add_argument("--variant", action="append")
     ap.add_argument("--cell", action="append")
     ap.add_argument("--cap", type=int, default=400)
+    ap.add_argument("--far", action="store_true", help="add the far variant of each month-keyed table")
     o = ap.parse_args(argv)
     model = o.model
     t0 = time.perf_counter()
