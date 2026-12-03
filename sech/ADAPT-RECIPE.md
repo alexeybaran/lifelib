@@ -40,7 +40,15 @@ Start: copy the SE model folder (`c^`) to `X_SECH`, set its `_name` to `X_SECH`.
 
 No actuarial change beyond the released model's own. `spec_sec.py` is used unchanged. The sample `sample_sech.py` is
 the released `sample_sec.py` keyed by `point_id` (`projection[int(key)]` over `Data.model_point_table().index`),
-otherwise the same calls.
+otherwise the same calls, **on the committed model point table only**: drop any second export instance run on a
+doctored copy of the table (blank or odd-kind columns). A second traced frame whose columns differ in kind keeps the
+row's reads on pandas.
+
+Per-life label accessors (`sex(life)`) and cells that take a text column name (`scenario_rate(t, "market_rate")`)
+stay as SE writes them unless the model measures above the gate.
+
+A strict-mode failure whose only cause is the fallback statement of a prefix view (`table.loc[group]` with a cell
+argument, lowered, reported as left on pandas) is a known audit false positive: note it and continue.
 
 ## Worked example (MYGA)
 
