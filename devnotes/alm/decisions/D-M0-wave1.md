@@ -1124,3 +1124,13 @@ points listed. Sent back to the CORE-1 session.
 
 Sent to the FW-1 session as requirements for the funding solve, to be built as generic core
 settings.
+
+### Owner's direction on compiling, 2026-12-03
+
+"Compile should be on a much smaller model with fewer instruments, scenarios and steps. The
+compiler should use optional ranges instead." One compiled model per model structure, built
+from a small model with ranges declared for the largest case; a large case's inputs are bound
+to the compiled model at load. ABS-3 implemented it first (`compile_model(ranges_T=600)`,
+`bind`); CORE-1 is asked to move the generic part into the core; FW-1 follows. What remains
+after that (the C compile of about 0.94M generated lines, independent of the sample) belongs
+to the platform milestone.
