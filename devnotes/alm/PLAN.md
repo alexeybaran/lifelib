@@ -575,3 +575,11 @@ Owner, 2026-12-03 (final on turnover and trading costs; replaces the turnover en
 - **Derivative bid-offer is not a cash fee**: "It will result in margin posting and terms of
   derivative" — entry at off-mid terms, day-one value −cost, variation margin posted.
 - No separate charge on derivative notional held.
+
+Owner, 2026-12-03, on CORE-1 at b11b219: (1) bid-offer levels kept as proposed (GOV 2 bp;
+AA/A/BBB 10/15/25 bp; FRN 15 bp; IRS 0.2 bp × DV01; FX forward 3 bp of notional; XCCY 0.5 bp
+of notional per remaining year); (2) derivatives inside packages — investigated at the owner's
+request: a package is a bond bought for cash plus a derivative whose dealer margin is in its
+terms (asset-swap spread, forward points, basis), so packaged derivatives are treated as
+standalone ones (off-mid terms, day-one value, margin; no cash fee); (3) "key rates are cheap
+to match with rate swaps" — the rule closes key-rate gaps with swaps, not bond sales.
