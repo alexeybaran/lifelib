@@ -368,27 +368,23 @@ One core (`taskset`) unless stated; min / median. **W1**: 600 months, 5,000-unit
 (government, AA-BBB corporates of 60 issuers per rating, FRNs, asset swaps, FX-hedged EUR bonds,
 swaps), 1,006 candidates at 49 annual decisions, 1,000 MYGA policies at 50 annual closes.
 
-**W1 compiled** (total s, min / median; 30e0f88, 28867b9, faaac4e, now = dbcb245):
+**W1 compiled** (total s, min / median; 30e0f88, 28867b9, faaac4e, dbcb245, now = 6265d8b):
 
-| Run | 30e0f88 | 28867b9 | faaac4e | Now | Run / report phase now | Live median / created now | Cohorts max |
-|---|---|---|---|---|---|---|---|
-| 0 rule, all (7 repeats) | 11.26 / 12.78 | 10.50 / 10.58 | 7.97 / 8.69 | 11.63 / 12.47 | 7.32 / 2.67 | 5,182 / 9,800 | 31 |
-| 1 rule, selective (base held) | 9.10 / 10.02 | 8.91 | 7.77 | 8.33 | 6.31 / 0.45 | 5,182 / 9,800 | 31 |
-| 2 LP | 10.68 | 52.28 | 8.13 | 10.62 | 8.07 (LP 1.92) / 0.93 | 776 / 10,250 | 31 |
-| 3 rule, merged at decisions | 15.47 | 14.86 | 11.90 | 16.78 | 11.83 / 3.41 | 5,182 / 9,800 | 1 |
-| 4 LP + monthly reinvestment, merged > 12 | — | 40.64 | 10.64 | 14.31 | 11.74 (funding 1.74) / 0.90 | 960 / 9,870 | 12 |
+| Run | 30e0f88 | 28867b9 | faaac4e | dbcb245 | Now | Run / report phase now | Live median / created now | Cohorts max |
+|---|---|---|---|---|---|---|---|---|
+| 0 rule, all (7 repeats) | 11.26 / 12.78 | 10.50 / 10.58 | 7.97 / 8.69 | 11.63 / 12.47 | 11.85 / 12.71 | 8.18 / 1.81 | 5,183 / 9,804 | 31 |
+| 1 rule, selective (base held) | 9.10 / 10.02 | 8.91 | 7.77 | 8.33 | 10.10 | 8.05 / 0.42 | 5,183 / 9,804 | 31 |
+| 2 LP | 10.68 | 52.28 | 8.13 | 10.62 | 15.93 | 13.51 (unit tables 3.09, ladders 2.35, LP 2.17) / 0.81 | 771 / 10,251 | 31 |
+| 3 rule, merged at decisions | 15.47 | 14.86 | 11.90 | 16.78 | 18.21 | 13.74 / 2.86 | 5,183 / 9,804 | 1 |
+| 4 LP + monthly reinvestment, merged > 12 | — | 40.64 | 10.64 | 14.31 | 16.92 | 14.71 (ladders 4.63) / 0.66 | 975 / 9,891 | 12 |
 
-Now: the run phases are within 0.2-2.6 s of faaac4e; run 4's funding sales cost 1.7 s more
-(each sale now prices its packages' derivative unwind, `Strategy.half_spreads` with values);
-the report phase grew (2.7 s in runs 0 and 3: the month row's `floor_gap` and
-`limit_breaches`, third review F1 / m3). Identities hold to 5.8e-11 (cash) and 3.3e-9 (value)
-on 1.26e6 in every W1 run. Raw output: `results/third_review/`.
-
-Runs 2 and 4 are the N3 fix (the LP's time 42 s → 1.8 s). The phases no change touched
-(market, liabilities) also ran ~20% faster than on 28867b9: the machine's load differed, so
-compare runs within one column. The rule now invests the cash it holds (N2(d)), so its live
-count is higher. Identities hold to 1.2e-10 (cash) and 1.7e-9 (value) on 1.26e6 in every W1
-run.
+Now (fourth review): the LP run is 5 s slower -- the unit tables price each derivative's
+bid-offer on its remaining flows (m2; 3.09 s against 1.11 s, after vectorising: the first
+loop took 5.71 s) and the funding passes re-measure the requirement (m1); the reinvesting run
+projects 24 months of receipts instead of 12 for the reserve to the next decision (M2;
+ladders 4.63 s against 2.40 s). Identities hold to 1.2e-10 (cash) and 3.2e-9 (value) on
+1.26e6 in every W1 run. Raw output: `results/fourth_review/` (`results/third_review/` the
+previous cycle).
 
 **Compilation** (owner: a small representative trace sample; ranges declared):
 
@@ -398,10 +394,12 @@ run.
 | T = 36, after | designed (13 trace runs, 6 policies) | 192 s | 689 s | 1.7 GB | 0.94 M | none |
 | T = 36, now | designed | 130 s | 504 s | 1.7 GB | — | none |
 | T = 36, dbcb245 | designed | 132 s | 517 s | 1.7 GB | — | none |
+| T = 36, 6265d8b | designed | 155 s | 606 s | 1.7 GB | — | none |
 | W1, before | 72 months of runs 0, 1, 3 (600 killed at ~6 GB) | — | 1,051 s | ~6 GB | 1.17 M | `d` missed (run 3 failed) |
 | W1, after | designed | 318 s | 813 s | 4.2 GB | 0.94 M | none |
 | W1, now | designed | 224 s | 611 s | 4.2 GB | — | none |
 | W1, dbcb245 (runs 0-8) | designed | 232 s | 623 s | 4.2 GB | — | none |
+| W1, 6265d8b (runs 0-12) | designed | 242 s | 685 s | 4.3 GB | — | none |
 
 The sample (`model/compile.py`, coverage argument in its docstring) runs registered trace runs
 (ids 900-912, 37 months, small books) on the base, stress and forward paths, the supplier,
@@ -428,14 +426,15 @@ the calibration pair only with compression (−30% of the product's code); furth
 Cells no core output calls could be left out at build (about a quarter of it).
 
 **Memory per path** (finding 3; exported, T = 240, 2,000 units): peak RSS collecting 4 paths
-796 MB, 16 paths 802 MB (flat; 30e0f88 kept every path's markets and liabilities).
+774 MB, 16 paths 777 MB (flat; 30e0f88 kept every path's markets and liabilities).
 
 **Scenarios in parallel** (3.14t, GIL off, exported W1-size model, annuity liabilities, 4
 paths, identical checksums): 1 worker 26.1 s, 4 workers 11.4 s (2.29×; 2.90× on 28867b9 with
 1 worker at 34.2 s — the serial part shrank, the parallel one did not; dbcb245: 31.9 s / 12.3 s,
-2.59×).
-**Cohorts** (240 monthly decisions, identical end values; dbcb245): no merging 17.9 s (240
-cohorts), at every decision 13.3 s, above 12 **6.6 s**, above 48 8.6 s: merging above 12 is the default.
+2.59×; 6265d8b: 43.2 s / 14.6 s, 2.96×).
+**Cohorts** (240 monthly decisions, identical end values; 6265d8b): no merging 23.7 s (240
+cohorts), at every decision 16.3 s, above 12 **9.5 s**, above 48 11.2 s (dbcb245: 17.9 / 13.3 /
+6.6 / 8.6 -- monthly decisions price derivatives' bid-offer on their flows every month): merging above 12 is the default.
 
 Not re-measured (unchanged code): decisions and liability compression (first report).
 
@@ -465,6 +464,8 @@ Not re-measured (unchanged code): decisions and liability compression (first rep
    | derivative notional traded / held after | 2.35M / 1.23M | 1.08M / 54k |
    | bought units' stressed change (two stresses) | +12,198 / +16,206 | 0 / 0 |
    | bid-offer paid | 1,001 | 542 |
-2. Answered by recommendation and built as settings: LP pro-rata sales and a tenor-spread
+2. **Reinvestment source** (fourth review, W1 compiled): 'saa' (default; turnover 12.3%,
+   trading cost 7,976) or 'hybrid' (turnover 5.7%, cost 8,194, no idle cash, least drift)?
+3. Answered by recommendation and built as settings: LP pro-rata sales and a tenor-spread
    limit (off), the SAA over offered buckets (on); liability closes declared at build; pruning
    the product model deferred to the platform milestone.
