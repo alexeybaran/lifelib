@@ -1126,7 +1126,20 @@ def premium_pm(k):
     ``t``.  0 before the valuation date on a point in force, whose premiums paid are in its
     opening state.  Read from ``Data.premiums_by_mth`` at ``(point_id, k)``, and 0.0 at a
     month with no row, as ``DIA_US_S``'s ``dict.get`` gives it.
+
+    No caller passes a negative ``k``.  Called with one, it reads as ``DIA_US_SEC``'s array
+    index reads it: the month ``k + Data.premium_width()``, and ``IndexError`` below
+    ``-Data.premium_width()``.  Past ``12 * (omega_age - issue_age_min) - 1``, 1,439, the
+    last month ``DIA_US_SEC``'s array holds, 0.0.
     """
+    if k < 0:
+        width = data.premium_width()                                 # noqa: F821
+        if k < -width:
+            raise IndexError(f"point_id {point_id}: policy month {k} is out of bounds for "  # noqa: F821
+                             f"a premium schedule {width} months wide")
+        return premium_pm(k + width)
+    if k >= 12 * (omega_age - issue_age_min):                        # noqa: F821
+        return 0.0
     table = data.premiums_by_mth()                                   # noqa: F821
     key = (point_id, k)                                              # noqa: F821
     return float(table.loc[key, "premium_amt"]) if key in table.index else 0.0

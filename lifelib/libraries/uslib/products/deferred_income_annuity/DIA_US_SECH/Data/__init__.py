@@ -1079,6 +1079,22 @@ def premiums_by_mth():
                         index=keys)
 
 
+def premium_width():
+    """The width of ``DIA_US_SEC``'s premium array, an int: the schedule's latest policy
+    month and one, no more than ``premium_last_mth`` and one, and 1 on a schedule with no
+    row.
+
+    Read only by ``Projection.premium_pm`` at a negative policy month, which no caller
+    passes, so that it reads as ``DIA_US_SEC``'s array index reads it.  ``premium_last_mth``,
+    1,439, is ``12 * (Projection.omega_age - Projection.issue_age_min) - 1``, which this
+    Space cannot read from ``Projection``.
+    """
+    tbl = premium_schedule_table()
+    if len(tbl) == 0:
+        return 1
+    return min(int(tbl["premium_mth"].max()), premium_last_mth) + 1  # noqa: F821
+
+
 # ---------------------------------------------------------------------------
 # References
 
@@ -1095,5 +1111,7 @@ payout_factor_file = "payout_factor_table.csv"
 rop_factor_file = "rop_factor_table.csv"
 
 future_horizon_mth = 120
+
+premium_last_mth = 1439
 
 pd = ("Module", "pandas")
