@@ -127,10 +127,33 @@ def bond_half_spread(book, st):
     """[npkg]: each package's half-spread on the price of its cash instruments: the
     contract's ``half_spread``, else by its rating (``Settings.bond_half_spread``), else
     ``bond_cost``."""
-    table = dict(st.bond_half_spread)
-    con = getattr(book, 'contracts', None) or [{}] * book.npkg
-    return np.array([float(c.get('half_spread', table.get(c.get('rating'), st.bond_cost)))
-                     for c in con[:book.npkg]] + [st.bond_cost] * max(0, book.npkg - len(con)))
+    cache = _cache(book)
+    key = ('half_spread', tuple(st.bond_half_spread), float(st.bond_cost))
+    hit = cache.get(key)
+    if hit is None:
+        table = dict(st.bond_half_spread)
+        con = getattr(book, 'contracts', None) or [{}] * book.npkg
+        hit = cache[key] = np.array(
+            [float(c.get('half_spread', table.get(c.get('rating'), st.bond_cost)))
+             for c in con[:book.npkg]] + [st.bond_cost] * max(0, book.npkg - len(con)))
+    return hit.copy()
+
+
+def _cache(book):
+    """The per-book cache of what depends on the book's contracts and arrays only (S2: built
+    once per cohort, not at every decision; a book's arrays are fixed once built)."""
+    d = getattr(book, '__dict__', None)
+    return d.setdefault('_codes', {}) if d is not None else {}
+
+
+def _pkg_entries(book):
+    """(package of each package-leg entry, its leg) of a book, once per book."""
+    cache = _cache(book)
+    hit = cache.get('entries')
+    if hit is None:
+        hit = cache['entries'] = (np.repeat(np.arange(book.npkg), np.diff(book.pk_lo)),
+                                  np.asarray(book.pk_leg))
+    return hit
 
 
 DERIV_NONE, DERIV_IRS, DERIV_XCCY, DERIV_FXFWD = 0, 1, 2, 3
@@ -167,15 +190,20 @@ def deriv_notional(att, fx):
     out = np.zeros(n)
     if getattr(b, 'kind', 'legs') != 'legs' or n == 0:
         return out
-    a = b.a
-    nf = np.diff(a['cf_lo'])
-    leg_nom = np.zeros(b.nleg)
-    np.maximum.at(leg_nom, np.repeat(np.arange(b.nleg), nf), np.abs(a['cf_nominal']))
-    pe = np.repeat(np.arange(n), np.diff(b.pk_lo))
-    le = np.asarray(b.pk_leg)
-    ke = np.asarray(att.lg_ccy)[le]
-    der = np.asarray(b.lg_deriv)[le]
-    np.maximum.at(out, pe[der], np.abs(b.pk_ratio[der]) * leg_nom[le[der]] * np.asarray(fx)[ke[der]])
+    cache = _cache(b)
+    hit = cache.get('deriv_notional')
+    if hit is None:
+        a = b.a
+        nf = np.diff(a['cf_lo'])
+        leg_nom = np.zeros(b.nleg)
+        np.maximum.at(leg_nom, np.repeat(np.arange(b.nleg), nf), np.abs(a['cf_nominal']))
+        pe, le = _pkg_entries(b)
+        der = np.asarray(b.lg_deriv)[le]
+        # the per-entry nominal, fx applied per call (the same product, in the same order)
+        hit = cache['deriv_notional'] = (pe[der], le[der],
+                                         np.abs(b.pk_ratio[der]) * leg_nom[le[der]])
+    pd, ld, base = hit
+    np.maximum.at(out, pd, base * np.asarray(fx)[np.asarray(att.lg_ccy)[ld]])
     return out
 
 
@@ -317,10 +345,11 @@ def expected_ladder(att, ctx, edges, C):
             out[np.arange(b.npkg), att.lg_ccy, k] = s
         return out
     a = b.a
-    kb = att.kbook
     date = int(ctx.date)
-    nf = np.diff(a['cf_lo'])
-    leg = np.repeat(np.arange(b.nleg), nf)
+    cache = _cache(b)
+    leg = cache.get('flow_leg')
+    if leg is None:
+        leg = cache['flow_leg'] = np.repeat(np.arange(b.nleg), np.diff(a['cf_lo']))
     live = a['cf_date'] > date
     q = np.nonzero(live)[0]
     if not len(q):
@@ -364,8 +393,8 @@ def expected_ladder(att, ctx, edges, C):
     lad_leg = np.bincount(leg[ok] * B + bk[ok], amt[ok], minlength=b.nleg * B).reshape(b.nleg, B)
     lad_leg = np.cumsum(lad_leg, axis=1)
     ccy = att.lg_ccy
-    pe = np.repeat(np.arange(b.npkg), np.diff(b.pk_lo))
-    np.add.at(out, (pe, ccy[b.pk_leg]), b.pk_ratio[:, None] * lad_leg[b.pk_leg])
+    pe, le = _pkg_entries(b)
+    np.add.at(out, (pe, ccy[le]), b.pk_ratio[:, None] * lad_leg[le])
     return out
 
 
@@ -407,8 +436,7 @@ def unit_table(att, uv, ctx, st: Settings, *, issuers=None, t=0, q=None, free=No
     ns.vcash = np.asarray(uv.pvc, float) / fx[ns.ccy] if n else np.zeros(0)
     lv = np.asarray(uv.lv, float)
     vccy = np.zeros((n, C))
-    pe = np.repeat(np.arange(n), np.diff(b.pk_lo))
-    le = np.asarray(b.pk_leg)
+    pe, le = _pkg_entries(b)
     ke = np.asarray(att.lg_ccy)[le]
     np.add.at(vccy, (pe, ke), b.pk_ratio * lv[le] * fx[ke])
     ns.vccy = vccy
