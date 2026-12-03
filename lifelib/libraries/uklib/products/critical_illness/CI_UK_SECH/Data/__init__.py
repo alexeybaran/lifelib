@@ -88,7 +88,10 @@ and a NaN would stay NaN; but an infinity is a number, which the cap reads as 1,
 certain claim. The pivot table is checked by its reader, :func:`ci_rate_table`, before it
 indexes and sorts the table, so that a fault is named by its line of the file; the lapse
 table by :func:`lapse_last_year`, the cell the projection takes the table's extent from,
-which it asks before it reads the table.
+which it asks before it reads the table. And a pivot table whose interpolation is not a
+finite number at an age the contract admits, past the largest float, is refused as
+:func:`ci_rates_interpolated` builds it, by :func:`pivot_interp`, naming the file, the
+column, the group and the age, though no point may reach that age.
 """
 
 from modelx.serialize.jsonvalues import *
@@ -160,9 +163,10 @@ def model_point_table():
         ``premium_guarantee`` guaranteed or reviewable and ``premium_mode`` monthly or
         annual;
     12. ``age_at_entry`` and ``policy_term`` are finite numbers, which :mod:`~.CI_UK_S`
-        reads with ``int``; and ``sum_assured`` and ``premium_mth`` numbers, zero or more;
-    13. a joint first-event point has a second life: ``joint_age`` a finite number,
-        ``joint_sex`` M or F and ``joint_smoker`` NS or S;
+        reads with ``int``, below ``2**53`` in size, as the released model holds them; and
+        ``sum_assured`` and ``premium_mth`` numbers, zero or more;
+    13. a joint first-event point has a second life: ``joint_age`` a finite number below
+        ``2**53`` in size, ``joint_sex`` M or F and ``joint_smoker`` NS or S;
     14. no joint first-event point is on the standalone contract, which
         :mod:`~.CI_UK_S` scopes out;
     15. the indexation factors are 1 without indexation, and on a guaranteed point the
@@ -264,11 +268,20 @@ def model_point_table():
         if bad:
             raise ValueError(f"{name}: {column} must be {rule}; it is not at point_id "
                              f"{bad}")
+        if kind == "finite":
+            bad = table.index[~(v.abs() < 2.0 ** 53)].tolist()
+            if bad:
+                raise ValueError(f"{name}: {column} must be below 2**53 in size; it is "
+                                 f"not at point_id {bad}")
     joint = table["life_basis"] == "joint_first_event"
     ages = pd.to_numeric(table["joint_age"], errors="coerce")        # noqa: F821
     bad = table.index[joint & ~((ages > -float("inf")) & (ages < float("inf")))].tolist()
     if bad:
         raise ValueError(f"{name}: joint_age must be a finite number on a joint "
+                         f"first-event point; it is not at point_id {bad}")
+    bad = table.index[joint & ~(ages.abs() < 2.0 ** 53)].tolist()
+    if bad:
+        raise ValueError(f"{name}: joint_age must be below 2**53 in size on a joint "
                          f"first-event point; it is not at point_id {bad}")
     for column, codes in (("joint_sex", ("M", "F")), ("joint_smoker", ("NS", "S"))):
         bad = table.index[joint & ~table[column].isin(codes)].tolist()
@@ -458,6 +471,16 @@ def pivot_interp(x, group, column):
     it reads it, so each rate is a number above 0 and at most 1, and each group of sex and
     smoker status holds two pivot ages or more, each once: the ratio of two rates is then
     above 0, and its power real.
+
+    It may still not be finite: two pivots far apart extrapolate past the largest float at
+    an age a point may never reach, where the power overflows, and a pivot below about
+    5.6e-309 can make the ratio itself infinite.  :mod:`~.CI_UK_S` raises ``OverflowError``
+    only when a point reaches such an age, naming nothing, and reads an infinite rate, which
+    its cap takes for a certain claim; here, as in the released model, a rate that is not a
+    finite number refuses the table, ``ValueError`` naming the file, the column, the group's
+    sex and smoker status and the age, as an infinite rate in the file is refused.  Every
+    age the contract admits is interpolated by :func:`ci_rates_interpolated` when the table
+    is first read, so the first such age refuses every point.
     """
     sub = ci_rates_by_number().loc[group]
     ages = sorted(int(a) for a in sub.index)
@@ -470,7 +493,17 @@ def pivot_interp(x, group, column):
         hi = min(a for a in ages if a > x)
     r_lo = float(sub.loc[lo, column])
     r_hi = float(sub.loc[hi, column])
-    return r_lo * (r_hi / r_lo) ** ((x - lo) / (hi - lo))
+    try:
+        rate = r_lo * (r_hi / r_lo) ** ((x - lo) / (hi - lo))
+    except OverflowError:
+        rate = float("inf")
+    if not rate - rate == 0.0:                                       # inf, or NaN
+        raise ValueError(
+            f"{ci_rate_file}: {column} for sex {('M', 'F')[group // 2]}, smoker "  # noqa: F821
+            f"{('NS', 'S')[group % 2]} is not a finite number at attained age {x}, an age "
+            f"the contract admits, interpolated log-linearly from its pivot ages {lo} and "
+            f"{hi}")
+    return rate
 
 
 def ci_rates_interpolated():
@@ -479,15 +512,16 @@ def ci_rates_interpolated():
     A frame keyed by ``rate_group`` and ``age``, each group :func:`ci_rates_by_number`
     holds at each age from :func:`rate_age_first` to :func:`rate_age_last`, with columns
     ``i_ci`` and ``q_d``, each value :func:`pivot_interp`'s.  ``Projection.ci_rate_base``
-    and ``Projection.mort_rate`` read it at the life's rate group and attained age.
+    and ``Projection.mort_rate`` read it at the life's rate group and attained age.  The
+    ``i_ci`` column is interpolated first, every group and age, and then ``q_d``, as the
+    released model builds its two tables, so that a table holding a rate that is not
+    finite in each is refused at the same age, by :func:`pivot_interp`.
     """
     groups = sorted(set(int(g) for g in ci_rates_by_number().index.get_level_values(0)))
-    keys, i_ci, q_d = [], [], []
-    for g in groups:
-        for x in range(rate_age_first(), rate_age_last() + 1):
-            keys.append((g, x))
-            i_ci.append(pivot_interp(x, g, "i_ci"))
-            q_d.append(pivot_interp(x, g, "q_d"))
+    keys = [(g, x) for g in groups
+            for x in range(rate_age_first(), rate_age_last() + 1)]
+    i_ci = [pivot_interp(x, g, "i_ci") for g, x in keys]
+    q_d = [pivot_interp(x, g, "q_d") for g, x in keys]
     index = pd.MultiIndex.from_tuples(keys, names=["rate_group", "age"])  # noqa: F821
     return pd.DataFrame({"i_ci": i_ci, "q_d": q_d}, index=index)     # noqa: F821
 
