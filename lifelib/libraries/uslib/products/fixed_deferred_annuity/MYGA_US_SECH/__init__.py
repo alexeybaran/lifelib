@@ -28,15 +28,14 @@ benefit composition order and the Model #805 floor construction specified here.
 :mod:`~.MYGA_US_SEC.Data`
     Reads the six assumption CSVs it shares with :mod:`~.MYGA_US_S` and its own model
     point table, and holds their filename References. It takes no parameters, so each
-    file is read **once per model**, and it holds the model point table and the tables as
-    numbers, one element per model point, per scenario, per programme, per schedule or
-    per age.
+    file is read **once per model**, and it holds the model point table, with each
+    point's scenario, programme and sex numbers as columns, and the tables checked, keyed
+    by those numbers where their keys are text.
 
 :mod:`~.MYGA_US_SEC.Projection`
-    The by-contract projection, parameterized by ``idx``, the position of a model point
-    in the ``Data`` vectors, as ``basiclife.BasicTerm_SC`` is: ``Projection[0]`` is an
-    ItemSpace projecting the table's first row, model point 1, and its ``point_id()`` is
-    that label. It reaches the inputs through its ``data`` Reference, which resolves to
+    The by-contract projection, parameterized by ``point_id``, the label of a model
+    point in the table: ``Projection[1]`` is an ItemSpace projecting model point 1. It
+    reaches the inputs through its ``data`` Reference, which resolves to
     the single :mod:`~.MYGA_US_SEC.Data` Space.
 
 The split matters for more than tidiness. Because ``Projection`` is parameterized, every
@@ -49,14 +48,16 @@ time rather than stored inside the model. The model folder itself holds no data,
 model and its inputs must travel together.
 
 **Compiled.** The model compiles under modelx-cython into C-typed code, as
-``basiclife/BasicTerm_SC`` does, from the two inputs beside it: ``sample_sec.py``, the run
+``basiclife/BasicTerm_SC`` does, from the two inputs beside it: ``sample_sech.py``, the run
 that types each cell, and ``spec_sec.py``, the length of each cell's cache.
-``Projection``'s cells read every model point attribute a projection cell uses as a C
-number from a ``Data`` vector at ``idx``, and every table, the rate scenario and the
-withdrawal programmes among them, as an array indexed by integers; a timing, a kind, a
+``Projection``'s cells read every model point attribute from the point's row,
+``model_point()["x"]``, and every table, the rate scenario and the withdrawal programmes
+among them, by key where it is used, with ``.loc``, ``in index`` and ``index.asof``; the
+compiler reads both natively, from the tables prepared for it; a timing, a kind, a
 scenario column and a surrender schedule are int codes; and every cell but the reports,
-``model_point``, the ten label accessors and the three cells kept as ``MYGA_US_S`` wrote
-them, which no projection cell calls, returns a C ``bint``, ``long long`` or ``double``,
+the ten label accessors and the three cells kept as ``MYGA_US_S`` wrote them, which no
+projection cell calls, and ``model_point`` and ``scenario_table``, the point's row and its
+scenario's rows, returns a C ``bint``, ``long long`` or ``double``,
 cached as a single value or in a C array sized from the contract. modelx reads and runs
 the same formulas, and computes the same numbers.
 ``products/fixed_deferred_annuity/model-sec.md`` says how to compile and run it, and what
@@ -211,8 +212,8 @@ what S generates.
 Example:
 
     >>> import modelx as mx
-    >>> model = mx.read_model("products/fixed_deferred_annuity/MYGA_US_SEC")
-    >>> model.Projection[7].result_cf()     # model point 8, the table's eighth row
+    >>> model = mx.read_model("products/fixed_deferred_annuity/MYGA_US_SECH")
+    >>> model.Projection[8].result_cf()     # model point 8
 """
 
 from modelx.serialize.jsonvalues import *

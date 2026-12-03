@@ -7,8 +7,8 @@
 
 The seven input CSVs are read here, **once per model**, and referenced from
 :mod:`~.MYGA_US_SEC.Projection` as ``data``. :mod:`~.MYGA_US_SEC.Projection` is
-parameterized by ``idx``, the position of a model point in the table, so each
-``Projection[i]`` is a separate ItemSpace with its own cells cache; if the readers lived
+parameterized by ``point_id``, the label of a model point in the table, so each
+``Projection[point_id]`` is a separate ItemSpace with its own cells cache; if the readers lived
 there, every model point would re-read every file. Holding them in an unparameterized
 Space reads each file once no matter how many contracts are projected.
 
@@ -67,7 +67,7 @@ valuation date is a rule of the product rather than of the table, and
 checks them and its values, and returns the table indexed by the checked keys:
 :func:`mort_rates`, :func:`surr_charge_scales`, :func:`surr_charge_age_caps`,
 :func:`rate_scenario_steps`, :func:`wd_schedules` and :func:`mva_factors`. The
-projection reads each table there and nowhere else, and takes the age cap's extents,
+projection reads each table there and nowhere else, and takes the age cap's first and last age,
 :func:`surr_charge_age_cap_first` and :func:`surr_charge_age_cap_last`, and the
 duration factors' last year, :func:`mva_factor_last_year`, from the same checked keys, so
 a projection meets each table's check before it reads a value. A key that is not a whole
@@ -101,132 +101,59 @@ a different name, before the model computes anything: a compiled model clears no
 so there the name is set on a package just imported, before anything is read. No formula
 changes. Replacing a file changes :mod:`~.MYGA_US_S` too, which reads the same ones.
 
-**The vectors.** The readers and the checked tables return what the files hold, and no
-:mod:`~.MYGA_US_SEC.Projection` cell but ``model_point``, a reporting cell, reads them.
-The others read the arrays below instead, one element at a time, a model point's
-attribute being the element at its position, ``data.premium()[idx]``. That is what lets
-the model compile to C, as ``basiclife.BasicTerm_SC`` does: each array is a numpy vector
-or table of int64 or float64, which compiles to a typed memoryview, never one of bools,
-objects or text, and each count and extent is an int.
+**What the projection reads.** :mod:`~.MYGA_US_SEC.Projection` reads a model point's
+attributes from its row of :func:`model_points`, by ``point_id``, and each assumption table
+where it uses it, by key, ``.loc``, ``in index`` and ``index.asof``. The tables keyed by text
+are keyed by number for it: the scenarios, the withdrawal programmes and the sexes are
+numbered from 1 in the sorted order of their keys, :func:`scenario_number`,
+:func:`wd_schedule_number` and :func:`mort_schedule`, each giving every point the number of
+its own, and :func:`rate_scenario_by_number`, :func:`wd_schedules_by_number` and
+:func:`mort_rates_by_number` hold the checked tables keyed by the same numbers. The
+surrender charge schedules are keyed by ``Projection``'s schedule codes, ``initial`` 1 and
+``renewal`` 2, in :func:`surr_charge_scales_by_number`; ``Data`` cannot read
+``Projection``'s References, so a test holds the two to each other. The age cap and the
+duration factors are read as checked, :func:`surr_charge_age_caps` and :func:`mva_factors`,
+with their first and last keys, :func:`surr_charge_age_cap_first`,
+:func:`surr_charge_age_cap_last` and :func:`mva_factor_last_year`.
 
-Text the projection needs is decoded here, into the number it selects: each value of the
-five categorical columns ``MYGA_US_S`` branches on into a 0/1 flag, the ``is_*`` cells,
-and ``free_wd_mva_exempt`` into another. Each table keyed by more than a number becomes an
-integer-indexed array: the scenarios, the withdrawal programmes and the mortality table
-are numbered, each point carrying the number of its own, ``scenario_number``,
-``wd_schedule_number`` and ``mort_schedule``, all three numbered from 1 in the sorted
-order of their keys; the scenarios are step-filled by valuation month, the programmes
-held by policy month, the surrender charges by schedule code and contract year, the age
-cap and the mortality table by attained age, padded from 0, and the duration factors by
-whole year remaining, so that the month, the year or the age is the index:
+=====================================  ===================================================
+Cells                                  What it holds
+=====================================  ===================================================
+model_points()                         :func:`model_point_table`, checked, with the three
+                                       numbers below as columns; indexed by ``point_id``
+scenario_number()                      each point's scenario, numbered from 1
+wd_schedule_number()                   each point's withdrawal programme, numbered from 1
+mort_schedule()                        each point's sex, numbered from 1
+rate_scenario_by_number()              :func:`rate_scenario_steps` keyed by
+                                       ``(scenario number, t)``
+wd_schedules_by_number()               :func:`wd_schedules` keyed by
+                                       ``(programme number, t)``
+mort_rates_by_number()                 :func:`mort_rates` keyed by ``(age, sex number)``
+surr_charge_scales_by_number()         :func:`surr_charge_scales` keyed by
+                                       ``(schedule code, contract_year)``
+=====================================  ===================================================
 
-=====================================  =======  =================  ========================
-Cells                                  dtype    Shape              From
-=====================================  =======  =================  ========================
-point_id()                             int64    [point]            the table's index
-age_at_entry()                         int64    [point]            ``age_at_entry``
-duration_mth()                         int64    [point]            ``duration_mth``
-guar_period()                          int64    [point]            ``guar_period``
-policy_count()                         float64  [point]            ``policy_count``
-premium() .. premium_tax_rate()        float64  [point]            eight columns, read by
-                                                                   ``float()``
-av_pp_init() and nine more             float64  [point]            the ten columns of the
-                                                                   opening state, as
-                                                                   :func:`model_point_table`
-                                                                   lists them
-free_wd_mva_exempt()                   int64    [point]            ``bool()`` of the value
-is_wd_gross() .. is_cap_gmir_floor()   int64    [point]            the fourteen decodes,
-                                                                   1 on the value
-scenario_count()                       int      scalar             *rate_scenario.csv*
-scenario_number()                      int64    [point]            ``scenario_id``, joined
-scenario_first_mths()                  int64    [scenario]         each first ``t``, 0 or
-                                                                   more
-scenario_last_mth()                    int      scalar             the last ``t``, 0 or
-                                                                   more
-mva_ref_yield_array()                  float64  [scenario, t]      ``mva_ref_yield``,
-                                                                   step-filled
-market_rate_array()                    float64  [scenario, t]      ``market_rate``,
-                                                                   step-filled
-wd_schedule_count()                    int      scalar             *withdrawal_table.csv*
-wd_schedule_number()                   int64    [point]            ``wd_schedule_id``,
-                                                                   joined
-wd_last_mth()                          int      scalar             the last policy month,
-                                                                   0 or more
-wd_amount_array()                      float64  [schedule, month]  ``wd_amount``, 0.0
-                                                                   without a row
-surr_charge_last_years()               int64    [3]                each schedule's last
-                                                                   year
-surr_charge_array()                    float64  [3, year]          *surr_charge_table.csv*
-surr_charge_age_cap_array()            float64  [age]              the age cap's file
-mort_schedule_count()                  int      scalar             *mort_table.csv*
-mort_schedule()                        int64    [point]            ``sex``, joined
-mort_age_firsts(), mort_age_lasts()    int64    [schedule]         each sex's ages
-mort_table_array()                     float64  [schedule, age]    *mort_table.csv*
-mva_factor_array()                     float64  [year, column]     *mva_factor_table.csv*
-=====================================  =======  =================  ========================
+**Checks run at load.** :func:`model_points` calls :func:`model_point_numbers`, which
+refuses text in one of the eighteen numeric columns, naming every point at fault, where
+``MYGA_US_S`` raises at the first month that reads it, and :func:`point_id`, which refuses
+a ``point_id`` that is not a whole number below ``2**53`` in size. Their values are not
+used: the projection reads each value from the row, as ``MYGA_US_S`` reads it. A blank in
+a numeric column is NaN and projects NaN, as there. A decode compares the text exactly,
+as ``MYGA_US_S`` compares it, so a value written in another case or with a space,
+``Pct_av``, or ``pct_av`` with a leading space, is no flag, and the projection answers as
+``MYGA_US_S`` answers it, raising ``invalid free_wd_rule`` where ``MYGA_US_S`` raises it,
+or taking its ``else`` branch. A number maps the point's key as ``MYGA_US_S``'s ``.loc``
+matches it, by the value pandas read, and :func:`model_point_table` has refused a key its
+table lacks. A year past a surrender charge schedule's last, and a month a programme has
+no row at, are no charge and no withdrawal, as there.
 
-The table checks are what they were, :func:`model_point_table` and the six checked
-tables, beside the three int extents, :func:`surr_charge_age_cap_first`,
-:func:`surr_charge_age_cap_last` and :func:`mva_factor_last_year`, and one more,
-:func:`model_point_numbers`, which reads the eighteen numeric columns as ``MYGA_US_S``
-reads them. A scenario array or a programme's is as wide as its table's last month,
-:func:`scenario_last_mth` or :func:`wd_last_mth`, and no wider than ``read_last_mth``,
-the last month any read reaches: 1,321 as shipped, the last element of ``Projection``'s
-``t`` cache, ``12 x (maturity_age - issue_age_min) + future_horizon_mth + 1``, which
-``spec_sec.py`` derives, since a scenario is read at a valuation month in the frame or
-the month after it, and a programme at a policy month in cover, 1,199 at the most. A
-row past it is held nowhere: no read reaches it, and the step function holds the last
-level at or before the read up to it, so a key far past any frame, which ``MYGA_US_S``
-looks up and never reaches, neither widens an array nor refuses a point ``MYGA_US_S``
-projects. ``Data`` cannot read ``Projection``'s References, so a change to
-``maturity_age``, ``issue_age_min`` or ``future_horizon_mth`` needs ``read_last_mth``
-recomputed with the spec, and a test holds the two to each other. The surrender charge
-rows are numbered as ``Projection``'s schedule codes
-are, ``initial`` 1 and ``renewal`` 2, since ``Data`` cannot read ``Projection``'s
-References; a test holds the two to each other.
-
-**An array is read by element, never whole,** in this Space as in
-:mod:`~.MYGA_US_SEC.Projection`. The compiler types an array cell as a memoryview only once
-it has seen that every use of it, in either Space, is an element read: one ``len()``,
-slice, loop over it or numpy call on it anywhere, and the cell compiles as a Python
-object. So an array derived here from another reads the table's column, or the other
-cell element by element, and a width comes from a table or a count cell, never from
-another cell's array. Each table's check is one cell that every array, extent and number
-of the table reads first, so that a projection, which reads an extent or a number first,
-meets the same refusal as a reader of the array. A keyword named as a cell of this
-Space would be rewritten by the export, so none is passed, and a local of a formula is
-named apart from the cells.
-
-**What cannot be decoded is refused,** when the vector is first read, naming every point at
-fault, where it is not ``MYGA_US_S``'s reading: a ``point_id`` that is not a whole number,
-and text in one of the eighteen numeric columns (:func:`model_point_numbers`), where
-``MYGA_US_S`` raises at the first month that reads it. A blank in one of them is NaN and
-projects NaN, as there. A decode compares the text exactly, element by element, as
-``MYGA_US_S`` compares it, so a value written in another case or with a space, ``Pct_av``,
-or ``pct_av`` with a leading space, is no flag, and the projection answers as ``MYGA_US_S``
-answers it, raising ``invalid free_wd_rule`` where ``MYGA_US_S`` raises it, or taking its
-``else`` branch. ``free_wd_mva_exempt`` is ``MYGA_US_S``'s ``bool()`` of the value, so a
-blank, read as NaN, and any text, ``False`` written in a file pandas reads as text among
-them, are True: kept, as the reading ``MYGA_US_S`` projects. A join number maps the point's
-key as ``MYGA_US_S``'s ``.loc`` matches it, by the value pandas read, and
-:func:`model_point_table` has refused a key its table lacks. A read beyond a table's extent
-is refused where ``MYGA_US_S``'s lookup raised, by the one :mod:`~.MYGA_US_SEC.Projection`
-cell that reads the table, naming the point: an attained age outside the sex's in
-``mort_rate_at`` and a month before the scenario's first in ``scenario_rate``. A year past a
-surrender charge schedule's last, and a month a programme has no row at, are no charge and
-no withdrawal, as there.
-
-**An int64 holds what it is read from.** A float past int64 casts to the least int64
-without a word, so a number read into an int64 vector is first refused unless it is
-below ``2**53`` in size, where the int64 holds ``MYGA_US_S``'s reading of it: the issue
-age, ``duration_mth`` and ``guar_period`` (:func:`model_point_table`), the
-``point_id`` (:func:`point_id`), and each assumption table's key, refused by the table's
-check, naming the file, the column and the lines: an age, a contract year, a month or a
-year remaining. Each is a whole number already, so no fraction truncates. A key past
-int64 would otherwise be read as the least int64, a scenario's first level from month 0
-among them, where ``MYGA_US_S`` refuses the point. An age table is held from age 0, so
-a negative age is refused, in :func:`mort_rates` and :func:`surr_charge_age_caps`,
-though ``MYGA_US_S`` projects a point on such a table, never reading the row.
+**Whole numbers.** The issue age, ``duration_mth`` and ``guar_period``
+(:func:`model_point_table`), the ``point_id`` (:func:`point_id`), and each assumption
+table's key are refused unless whole numbers below ``2**53`` in size, naming the file, the
+column and the lines, so that each is read as ``MYGA_US_S`` reads it. An age table is
+checked from age 0, so a negative age is refused, in :func:`mort_rates` and
+:func:`surr_charge_age_caps`, though ``MYGA_US_S`` projects a point on such a table,
+never reading the row.
 """
 
 from modelx.serialize.jsonvalues import *
@@ -289,9 +216,8 @@ def model_point_table():
       both by ``int()``, which would truncate a fraction without a word, and the
       initial-term check below reads ``guar_period`` as written;
     * ``duration_mth``, ``age_at_entry`` and ``guar_period`` are each below ``2**53`` in
-      size, where the int64 vectors that hold them, :func:`duration_mth`,
-      :func:`age_at_entry` and :func:`guar_period`, hold each exactly (the Space
-      docstring, *An int64 holds what it is read from*);
+      size, so that the projection's ``int()`` of each is exact (the Space docstring,
+      *Whole numbers*);
     * ``guar_period`` is 1 year or more: at 0 the guarantee-period index divides by zero,
       naming no point, and below it the projection runs a period no contract has;
     * no contract is issued more than ``future_horizon_mth`` months after the valuation
@@ -360,8 +286,8 @@ def model_point_table():
     Left to the projection: an attained age past the mortality table's last before the
     deemed maturity, because the maturity age is a ``Projection`` Reference, which
     ``Data`` cannot read. ``Projection.proj_len`` refuses such a point against
-    :func:`mort_age_lasts`, where ``MYGA_US_S`` raises a ``KeyError`` once the projection
-    reaches the age. The shipped table runs to 120, past every contract's cover. So is
+    :func:`mort_rates_by_number`, where ``MYGA_US_S`` raises a ``KeyError`` once the
+    projection reaches the age. The shipped table runs to 120, past every contract's cover. So is
     the issue age the contract admits, 0 to 85, ``Projection.issue_age_min`` and
     ``issue_age_max``. And text in a column the projection reads as a number is refused
     by :func:`model_point_numbers`.
@@ -399,9 +325,9 @@ def model_point_table():
         if bad:
             raise ValueError(f"{name}: {column} must be a whole number of years; it is "
                              f"not at point_id {bad}")
-    # Each is read into an int64 vector (duration_mth(), age_at_entry(), guar_period()):
-    # a float past int64 casts to the least int64 without a word, so each is refused here,
-    # before any cast, unless below 2**53 in size, where the int64 holds it exactly.
+    # Each is read by int() in the projection (duration_mth_init(), age_at_entry(),
+    # guar_period()): each is refused here unless below 2**53 in size, where a float
+    # holds it exactly.
     for column in ("duration_mth", "age_at_entry", "guar_period"):
         v = pd.to_numeric(table[column], errors="coerce")           # noqa: F821
         bad = table.index[~(v.abs() < 2.0 ** 53)].tolist()
@@ -641,17 +567,16 @@ def mort_rates():
     """Annual mortality by attained age and sex, as :func:`mort_table` reads it, checked.
 
     Indexed by ``(age, sex)``, the age read by value, once, so that an age written
-    ``61.0`` is 61, as ``MYGA_US_S``'s lookup matches it. The arrays and extents of
-    ``Projection.mort_rate_at``, the table's one reader, read it here, so a projection
+    ``61.0`` is 61, as ``MYGA_US_S``'s lookup matches it. ``Projection.mort_rate_at``,
+    the table's one reader, reads it through :func:`mort_rates_by_number`, so a projection
     meets the check first. An age that is not a whole number, text and a blank among
     them, a negative age, a blank sex, a rate that is not a number from 0 to 1, and a sex
     whose ages do not run one row an age, without a gap or a repeat, are refused, naming
-    the file, the column and the lines they are on. A negative age is refused because
-    :func:`mort_table_array` holds the table from age 0, where ``MYGA_US_S`` projects a
-    point on such a table, never reading the row.
+    the file, the column and the lines they are on. A negative age is refused, where
+    ``MYGA_US_S`` projects a point on such a table, never reading the row.
 
-    A key of ``2**53`` or more in size is refused too, before it is read into int64,
-    which would hold one past int64 as the least int64 without a word.
+    A key of ``2**53`` or more in size is refused too, so that it is read as the whole
+    number it is.
     """
     name = mort_table_file                                           # noqa: F821
     rows = mort_table().reset_index()
@@ -698,7 +623,8 @@ def surr_charge_scales():
 
     Indexed by ``(schedule, contract_year)``, the year read by value, once, as
     ``MYGA_US_S``'s lookup matches it. ``Projection.surr_charge_rate``, the table's one
-    reader, reads its arrays, so a projection meets the check first. A contract year that is
+    reader, reads it through :func:`surr_charge_scales_by_number`, so a projection meets
+    the check first. A contract year that is
     not a whole number, text and a blank among them, a blank schedule, a rate that is not a
     number from 0 to 1, and a schedule whose years do not run from 1, one row a year,
     without a gap or a repeat, are refused, naming the file, the column and the lines they
@@ -707,8 +633,8 @@ def surr_charge_scales():
     no charge, so one misspelt, ``Renewal``, would leave every renewal period free of
     charge without a word. A year past a schedule's last has no charge.
 
-    A key of ``2**53`` or more in size is refused too, before it is read into int64,
-    which would hold one past int64 as the least int64 without a word.
+    A key of ``2**53`` or more in size is refused too, so that it is read as the whole
+    number it is.
     """
     name = surr_charge_file                                          # noqa: F821
     rows = surr_charge_table().reset_index()
@@ -755,19 +681,19 @@ def surr_charge_age_caps():
     """The attained-age cap, as :func:`surr_charge_age_cap_table` reads it, checked.
 
     Indexed by attained age, read by value, once, as ``MYGA_US_S``'s lookup matches it.
-    ``Projection.surr_charge_age_cap_at``, the table's one reader, reads its array, and
-    takes its extents, :func:`surr_charge_age_cap_first` and
+    ``Projection.surr_charge_age_cap_at``, the table's one reader, reads it, and
+    takes its first and last age, :func:`surr_charge_age_cap_first` and
     :func:`surr_charge_age_cap_last`, from the same checked ages before it reads a cap, so a
     projection meets the check first. An age that is not a whole number, text and a blank
     among them, a negative age, a cap that is not a number from 0 to 1, and ages that do not
     run one row an age, without a gap or a repeat, are refused, naming the file, the column
     and the lines they are on. ``MYGA_US_S`` takes ``int()`` of the raw ages for its
     extents: one written ``94x`` turns them to text, the extents then compare as text, and
-    the cap vanishes. A negative age is refused because :func:`surr_charge_age_cap_array`
-    holds the table from age 0, where ``MYGA_US_S`` projects a point on such a table.
+    the cap vanishes. A negative age is refused, where ``MYGA_US_S`` projects a point on
+    such a table.
 
-    A key of ``2**53`` or more in size is refused too, before it is read into int64,
-    which would hold one past int64 as the least int64 without a word.
+    A key of ``2**53`` or more in size is refused too, so that it is read as the whole
+    number it is.
     """
     name = surr_charge_age_cap_file                                  # noqa: F821
     rows = surr_charge_age_cap_table().reset_index()
@@ -812,7 +738,8 @@ def rate_scenario_steps():
 
     Indexed by ``(scenario_id, t)``, each ``t`` a valuation month read by value, once, as
     ``MYGA_US_S``'s step function compares it. ``Projection.scenario_rate``, the table's one
-    reader, reads its arrays, so a projection meets the check first. A month that is not a
+    reader, reads it through :func:`rate_scenario_by_number`, so a projection meets the
+    check first. A month that is not a
     whole number, text and a blank among them, a blank ``scenario_id``, a yield or a market
     rate that is not a finite number, and a scenario that sets two levels at one month are
     refused, naming the file, the column and the lines they are on. ``MYGA_US_S``'s step
@@ -823,8 +750,8 @@ def rate_scenario_steps():
     first month the point is on the books, where the step function would find none and raise
     Python's own ``ValueError``.
 
-    A key of ``2**53`` or more in size is refused too, before it is read into int64,
-    which would hold one past int64 as the least int64 without a word.
+    A key of ``2**53`` or more in size is refused too, so that it is read as the whole
+    number it is.
     """
     name = rate_scenario_file                                        # noqa: F821
     rows = rate_scenario().reset_index()
@@ -872,15 +799,16 @@ def wd_schedules():
 
     Indexed by ``(wd_schedule_id, t)``, each ``t`` a policy month read by value, once, as
     ``MYGA_US_S``'s exact-key lookup matches it. ``Projection.wd_scheduled_pp``, the table's
-    one reader, reads its array, so a projection meets the check first. A month that is not
+    one reader, reads it through :func:`wd_schedules_by_number`, so a projection meets the
+    check first. A month that is not
     a whole number, text and a blank among them, a blank ``wd_schedule_id``, an amount that
     is not a number, zero or more, and a programme that withdraws twice in one month are
     refused, naming the file, the column and the lines they are on. ``MYGA_US_S``'s lookup
     matches the raw months: one written as text turns them all to text, and every withdrawal
     of every programme is then zero.
 
-    A key of ``2**53`` or more in size is refused too, before it is read into int64,
-    which would hold one past int64 as the least int64 without a word.
+    A key of ``2**53`` or more in size is refused too, so that it is read as the whole
+    number it is.
     """
     name = withdrawal_file                                           # noqa: F821
     rows = withdrawal_table().reset_index()
@@ -924,8 +852,8 @@ def mva_factors():
     """The declared-differential duration factors, read and checked.
 
     Indexed by whole years remaining, read by value, once, as ``MYGA_US_S``'s lookup matches
-    them. :func:`mva_factor_array`, which ``Projection.mva_duration_factor``, the table's
-    one reader, reads, is built from it, and that cell takes the table's last year,
+    them. ``Projection.mva_duration_factor``, the table's one reader, reads it through
+    ``Projection.mva_factor_at``, and takes the table's last year,
     :func:`mva_factor_last_year`, from the same checked years before it reads a factor, so a
     projection meets the check first. A year that is not a whole number, text and a blank
     among them, a factor that is not a finite number, and years that do not run from 0, one
@@ -933,8 +861,8 @@ def mva_factors():
     lines they are on. ``MYGA_US_S`` takes ``int()`` of the raw years for the last one: one
     written as text raises a ``KeyError`` that names no file.
 
-    A key of ``2**53`` or more in size is refused too, before it is read into int64,
-    which would hold one past int64 as the least int64 without a word.
+    A key of ``2**53`` or more in size is refused too, so that it is read as the whole
+    number it is.
     """
     name = mva_factor_file                                           # noqa: F821
     rows = mva_factor_table().reset_index()
@@ -973,12 +901,11 @@ def mva_factor_last_year():
 def point_id():
     """The ``point_id`` of every model point, in table order: int64 [point].
 
-    ``Projection`` is indexed by position, ``idx``, so this is how a projection names its
-    point: ``Projection.point_id()`` is the element at ``idx``, and every refusal quotes
-    it. A label that is not a whole number is refused, naming every such label, and so
-    is one of ``2**53`` or more in size, which numpy would read as the least int64 once
-    past int64. pandas reads a column of whole labels as int64 exactly, so the bound
-    refuses some labels the vector could hold, none of them a label a table needs.
+    A check run at load, by :func:`model_points`: ``Projection`` is keyed by the label,
+    so a label that is not a whole number is refused, naming every such label, and so
+    is one of ``2**53`` or more in size. pandas reads a column of whole labels as int64
+    exactly, so the bound refuses some labels int64 could hold, none of them a label a
+    table needs. The value is not read by the projection.
     """
     table = model_point_table()
     labels = pd.to_numeric(pd.Series(table.index), errors="coerce")  # noqa: F821
@@ -1007,9 +934,9 @@ def model_point_numbers():
     projects NaN, as there; an infinity is one; ``1_000`` is 1000.0. A value ``float()``
     cannot read, text, is refused, naming the column and every point it is on, where
     ``MYGA_US_S`` raises ``ValueError`` at the first month that reads it. No range is
-    imposed on the eight: ``MYGA_US_S`` imposes none. The vectors of the eighteen,
-    :func:`premium` to :func:`mva_ref_yield_locked_init`, read this, so a projection meets
-    the refusal at its first read of any of them.
+    imposed on the eight: ``MYGA_US_S`` imposes none. :func:`model_points` calls this, so
+    the refusal is met when the model point table is loaded; the values are not used, the
+    projection reading each from the row.
     """
     name = model_point_file                                          # noqa: F821
     table = model_point_table()

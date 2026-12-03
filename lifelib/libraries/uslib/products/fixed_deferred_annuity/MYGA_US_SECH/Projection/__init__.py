@@ -5,19 +5,16 @@
 
 """The by-contract projection of the :mod:`~.MYGA_US_SEC` model.
 
-The Space is parameterized by ``idx``, the position of a model point in the table and in
-every :mod:`~.MYGA_US_SEC.Data` vector, as ``basiclife.BasicTerm_SC`` is:
-``Projection[7]`` is an ItemSpace projecting the table's eighth row, model point 8, the
-anchor cell in force 12 months at the valuation date, on its first contract
-anniversary, and :func:`point_id` is its label::
+The Space is parameterized by ``point_id``, the label of a model point in the model point
+table: ``Projection[8]`` is an ItemSpace projecting model point 8, the anchor cell in force
+12 months at the valuation date, on its first contract anniversary::
 
-    >>> Projection[7].result_cf()          # one row per month from the valuation date
-    >>> Projection[7].result_av()          # its account value and Model #805 floor
-    >>> Projection[7].point_id()           # 8, the row's point_id
-    >>> Projection.idx = 1                 # or switch the default, before it computes
+    >>> Projection[8].result_cf()          # one row per month from the valuation date
+    >>> Projection[8].result_av()          # its account value and Model #805 floor
+    >>> Projection.point_id = 1            # or switch the default, before it computes
 
-Compiled, no cache is ever cleared: set ``idx``, like every Reference, on a model just
-imported, before anything is computed, or project through ``Projection[i]``. modelx
+Compiled, no cache is ever cleared: set ``point_id``, like every Reference, on a model
+just imported, before anything is computed, or project through ``Projection[point_id]``. modelx
 recomputes what a Reference reaches when it is set; a compiled ItemSpace takes the
 References when it is made and keeps every value it has computed until it is deleted,
 and the base ``Projection`` and ``Data`` keep theirs for good. And it holds each Reference
@@ -25,11 +22,9 @@ as a C variable of its shipped value's type: a float set on an int Reference tru
 toward zero, and an int set on a float Reference reads as a float
 (``products/fixed_deferred_annuity/model-sec.md``, *What it refuses*).
 
-Any ``idx`` makes an ItemSpace, and none is refused here. ``Projection[-1]`` reads every
-vector at its last element, as numpy and a compiled memoryview both do, so it is the
-table's last point, under that point's own :func:`point_id`; an ``idx`` past the last
-row raises ``IndexError`` at its first read of a vector, which modelx reports inside its
-``FormulaError``.
+Any ``point_id`` makes an ItemSpace, and none is refused here; a label the table does not
+hold raises ``KeyError`` at its first read of the row, :func:`model_point`, which modelx
+reports inside its ``FormulaError``.
 
 This is :mod:`~.MYGA_US_S` taught to run in force at a valuation date, as lifelib's
 ``basiclife.BasicTerm_SE`` extends ``basiclife.BasicTerm_S``, and then made to compile, as
@@ -58,33 +53,32 @@ The readers and the filename References live on the sibling :mod:`~.MYGA_US_SEC.
 Space, reached here through the ``data`` Reference, so each file is read once per model
 rather than once per model point. The six assumption tables are the files
 :mod:`~.MYGA_US_S` reads, read in place; the model point table is this model's own. The
-projection reads each table as ``Data`` holds it in arrays, built from the table checked,
-its keys read by value, and through one cell of its own:
+projection reads each table where it is used, as ``Data`` holds it checked, its keys read
+by value, and through one cell of its own:
 
-=========================  ================================  ==========================
-Reference (on Data)        Arrays the projection reads       File
-=========================  ================================  ==========================
-model_point_file           data.premium() and the vectors    model_point_table_sec.csv
-mort_table_file            data.mort_table_array()           mort_table.csv
-surr_charge_file           data.surr_charge_array()          surr_charge_table.csv
-surr_charge_age_cap_file   data.surr_charge_age_cap_array()  surr_charge_age_cap.csv
-rate_scenario_file         data.market_rate_array(),         rate_scenario.csv
-                           data.mva_ref_yield_array()
-withdrawal_file            data.wd_amount_array()            withdrawal_table.csv
-mva_factor_file            data.mva_factor_array()           mva_factor_table.csv
-=========================  ================================  ==========================
+=========================  =====================================  ==========================
+Reference (on Data)        Table the projection reads             File
+=========================  =====================================  ==========================
+model_point_file           data.model_points(), the row           model_point_table_sec.csv
+mort_table_file            data.mort_rates_by_number()            mort_table.csv
+surr_charge_file           data.surr_charge_scales_by_number()    surr_charge_table.csv
+surr_charge_age_cap_file   data.surr_charge_age_caps()            surr_charge_age_cap.csv
+rate_scenario_file         data.rate_scenario_by_number()         rate_scenario.csv
+withdrawal_file            data.wd_schedules_by_number()          withdrawal_table.csv
+mva_factor_file            data.mva_factors()                     mva_factor_table.csv
+=========================  =====================================  ==========================
 
-The model point's attributes are each one element of a ``Data`` vector, read by an
-accessor of the column's name, ``premium_pp`` reading ``data.premium()[idx]``;
-:func:`model_point`, the whole row, is for a reader. :func:`mort_rate_at`,
+The model point's attributes are read from the point's row, :func:`model_point`, by an
+accessor of the column's name, ``premium_pp`` reading ``model_point()["premium"]``.
+:func:`mort_rate_at`,
 :func:`surr_charge_rate`, :func:`surr_charge_age_cap_at`, :func:`scenario_rate`,
 :func:`wd_scheduled_pp` and :func:`mva_duration_factor` are the tables' readers, in that
 order. The age cap and the mortality are read through cells keyed by the attained age,
 the duration factors at the whole years of the MVA term, and the surrender charge, the
 scenario and the withdrawals at the month; the mortality, the scenario and the
-withdrawals at the row ``Data`` numbers the point's ``sex``, ``scenario_id`` or
-``wd_schedule_id`` by, and the surrender charge at the schedule code
-:func:`surr_charge_id` returns (``Data``'s docstring, *The vectors*).
+withdrawals at the number ``Data`` gives the point's ``sex``, ``scenario_id`` or
+``wd_schedule_id``, and the surrender charge at the schedule code :func:`surr_charge_id`
+returns (``Data``'s docstring, *What the projection reads*).
 
 .. rubric:: Two clocks
 
@@ -226,11 +220,11 @@ anniversary on or before the valuation date adds ``_prev_anniv_init`` instead,
 ``interest_credited_pp_prev_anniv_init``. ``t_entry`` and ``maturity_mth`` are this
 model's own, and ``surr_charge_age_cap_at`` is the age-keyed reader the library spells
 ``_at``, as ``WholeLife_US_S``'s ``mort_rate_guar_at``, and so is ``mort_rate_at``.
-``point_id`` is ``basiclife.BasicTerm_SC``'s; ``scenario_number``,
-``wd_schedule_number`` and ``mort_schedule`` are the rows of ``Data``'s arrays a point
-reads, and ``mva_term_years`` the whole years of ``mva_term``. The ``is_*`` cells decode
-the model point's text columns into the flags the projection branches on, so that no
-monthly cell compares a column's text and none calls a label accessor
+``scenario_number``, ``wd_schedule_number`` and ``mort_schedule`` are the numbers by which
+``Data``'s tables key a point's scenario, programme and sex, and ``mva_term_years`` the
+whole years of ``mva_term``. The ``is_*`` cells decode the model point's text columns into
+the flags the projection branches on, once for the point, comparing the row's text, so
+that no monthly cell compares a column's text and none calls a label accessor
 (``renewal_architecture``, ``free_wd_rule``, ``mva_family``, ...), which is left to
 reporting. No monthly cell compares text at all: ``MYGA_US_S``'s timing and kind strings
 and the schedule :func:`surr_charge_id` names are int codes here (*Codes*, below). The
@@ -613,8 +607,8 @@ the cell does not take is, ``ValueError("invalid timing")``, in both engines, ra
 read as a timing of the cell's own. Kinds are numbered in ``result_cf``'s order, which is
 the order ``MYGA_US_S`` adds them in its total, and ``ALL``, ``MYGA_US_S``'s
 ``kind=None``, after them; the claim cells but :func:`claims` and :func:`claims_over_av`
-refuse it, ``ValueError("invalid kind")``. ``NONE``, ``INITIAL`` and ``RENEWAL`` are also
-the rows of ``Data.surr_charge_array``, which holds the two schedules there. A code a
+refuse it, ``ValueError("invalid kind")``. ``INITIAL`` and ``RENEWAL`` are also the
+schedule keys of ``Data.surr_charge_scales_by_number``; ``NONE`` is no key there. A code a
 cell takes indexes that cell's cache, a C array of eight codes a month for each of the
 ten cells that take one, since every 2-D cache of the model has one width
 (``spec_sec.py``), so codes are numbered densely from 0, and a code a cell does not
@@ -626,16 +620,16 @@ of which, with ``maturity_age``, the compiled model's caches are sized from
 
 .. rubric:: Reporting cells
 
-:func:`model_point`, the label accessors :func:`policy_id`, :func:`sex`,
+The label accessors :func:`policy_id`, :func:`sex`,
 :func:`tax_status`, :func:`mgsv_wd_convention`, :func:`renewal_architecture`,
 :func:`free_wd_rule`, :func:`mva_family`, :func:`mva_cap_rule`, :func:`scenario_id` and
 :func:`wd_schedule_id`, the reports :func:`result_cf`, :func:`result_pols` and
 :func:`result_av`, and the checks :func:`check_av_roll_fwd` and
 :func:`check_pols_roll_fwd` are written for a reader and for the comparison with
 :mod:`~.MYGA_US_S`, which has every one of them: a table row, text, DataFrames and two
-verdicts. No other cell calls them: each reads the number ``Data`` decoded from the same
-column instead, the decodes' flags and the rows the keys select. So the row, the text and
-the frames stay Python when the model compiles. A label accessor returns its column as
+verdicts. No other cell calls them: each reads the number or the flag it needs from the
+point's row, :func:`model_point`, which every attribute cell reads, and the rows the keys
+select. So the text and the frames stay Python when the model compiles. A label accessor returns its column as
 read, text or not: ``Data`` accepts, and the model projects, a point whose
 ``tax_status`` or ``policy_id`` is blank or a number, which no cell reads, or whose
 ``sex``, ``scenario_id`` or ``wd_schedule_id`` is a number, where its table's keys are
@@ -673,9 +667,9 @@ _spaces = []
 def model_point():
     """The selected model point, its row of ``model_point_table_sec.csv``, as a Series.
 
-    Row ``idx`` of the table, for a reader who wants every column at once: a reporting
-    cell (the Space docstring's *Reporting cells*), which no projection cell reads. Each
-    reads its own ``Data`` vector instead.
+    The row of ``Data.model_points`` at ``point_id``: every attribute cell, every number
+    cell and every ``is_*`` decode reads its column from it, and a reader who wants every
+    column at once reads it whole (the Space docstring's *Reporting cells*).
     """
     return data.model_points().loc[point_id]                         # noqa: F821
 
@@ -692,7 +686,7 @@ def age_at_entry():
     """The issue age (ANB) of the selected model point.
 
     The age at issue, not at the valuation date: ``age(0)`` is the attained age then.
-    From ``Data.age_at_entry``, which holds the column to a whole number of years below
+    ``Data.model_point_table`` has checked the column to a whole number of years below
     ``2**53`` in size.
     """
     return int(model_point()["age_at_entry"])
@@ -790,7 +784,7 @@ def mgsv_wd_convention():
     ``gross`` [S11] deducts W(t) itself; ``net_of_charges`` [S9] deducts the cash actually
     paid, W(t) + M(t) - C(t), keeping the floor higher. Both are live in the market and
     the difference compounds at i_nf for the rest of the contract. A reporting cell (the
-    Space docstring): ``Data`` decodes the column into :func:`is_wd_gross` and
+    Space docstring), decoded into :func:`is_wd_gross` and
     :func:`is_wd_net_of_charges`, and no projection cell reads it here.
     """
     return model_point()["mgsv_wd_convention"]
@@ -799,11 +793,11 @@ def mgsv_wd_convention():
 def is_wd_gross():
     """Whether the floor deducts each withdrawal gross, ``mgsv_wd_convention`` ``gross``.
 
-    A decode of the model point's column, made by ``Data`` once for the table, as each
-    ``is_*`` cell's is, so that the projection branches on a flag and no projection cell
+    A decode of the model point's column, made once for the point from its row, as each
+    ``is_*`` cell's is, so that the projection branches on a flag and no monthly cell
     compares the column's text or calls the label accessor, :func:`mgsv_wd_convention`,
-    which is left to reporting. ``Data.is_wd_gross`` compares the text exactly, as
-    ``MYGA_US_S`` does, so ``Gross`` or `` gross`` is no flag. :func:`mgsv_wd_deduct_pp`
+    which is left to reporting. It compares the text exactly, as ``MYGA_US_S`` does, so
+    ``Gross`` or `` gross`` is no flag. :func:`mgsv_wd_deduct_pp`
     reads it.
     """
     return bool(model_point()["mgsv_wd_convention"] == "gross")
@@ -826,7 +820,7 @@ def renewal_architecture():
     repeats every n years.
     ``annual_redeclare`` redeclares the rate each anniversary with no further surrender
     charge and no MVA [S13], so the shock happens once. A reporting cell (the Space
-    docstring), decoded by ``Data`` into :func:`is_rollover` and
+    docstring), decoded into :func:`is_rollover` and
     :func:`is_annual_redeclare`.
     """
     return model_point()["renewal_architecture"]
@@ -859,7 +853,7 @@ def free_wd_rule():
     ``pct_av`` [S10] is the representative 10%-of-base allowance; ``interest_only``
     [S5][S6] is the prior contract year's credited interest. The notes' third value,
     ``greatest_of`` [S13], is **not implemented**: no formula is given for it. A reporting
-    cell (the Space docstring), decoded by ``Data`` into :func:`is_pct_av` and
+    cell (the Space docstring), decoded into :func:`is_pct_av` and
     :func:`is_interest_only`.
     """
     return model_point()["free_wd_rule"]
@@ -897,8 +891,8 @@ def free_wd_mva_exempt():
     ``max(AV(t) x (1 + mu(t) - sc(y)), MGSV(t))``. The notes apply the flag to both the
     charge and the adjustment; in the market it strictly concerns the adjustment.
 
-    From ``Data.free_wd_mva_exempt``, an int64 vector holding ``MYGA_US_S``'s ``bool()``
-    of each value, so a blank, read as NaN, and any text are True, as there.
+    ``MYGA_US_S``'s ``bool()`` of the row's value, so a blank, read as NaN, and any text
+    are True, as there.
     """
     return bool(model_point()["free_wd_mva_exempt"])
 
@@ -906,7 +900,7 @@ def free_wd_mva_exempt():
 def mva_family():
     """``linear_duration``, ``geometric`` or ``declared_differential``. All implemented.
 
-    A reporting cell (the Space docstring), decoded by ``Data`` into
+    A reporting cell (the Space docstring), decoded into
     :func:`is_linear_duration`, :func:`is_geometric` and :func:`is_declared_differential`.
     """
     return model_point()["mva_family"]
@@ -943,7 +937,7 @@ def mva_cap_rule():
 
     The cap, not the formula family, is the largest cross-carrier divergence in the source
     set, so it is a first-class model parameter. See :func:`mva_pp`. A reporting cell (the
-    Space docstring), decoded by ``Data`` into the five ``is_cap_*`` flags.
+    Space docstring), decoded into the five ``is_cap_*`` flags.
     """
     return model_point()["mva_cap_rule"]
 
@@ -1166,33 +1160,34 @@ def wd_schedule_id():
 
 
 def scenario_number():
-    """The point's rate scenario, its row of the scenario arrays, from ``Data``.
+    """The point's rate scenario, as ``Data`` numbers it, from the point's row.
 
     ``Data.scenario_number`` numbers the scenarios of *rate_scenario.csv* from 1 in the
     sorted order of their ids and gives each point the number of its ``scenario_id``,
     matched by value as ``MYGA_US_S``'s ``.loc`` matches it. ``Data`` refuses a point
-    whose scenario the table lacks, so the number is 1 or more. :func:`scenario_rate`
-    reads the arrays at it.
+    whose scenario the table lacks, so the number is 1 or more. :func:`scenario_table`
+    reads ``Data.rate_scenario_by_number`` at it.
     """
     return int(model_point()["scenario_number"])
 
 
 def wd_schedule_number():
-    """The point's withdrawal programme, its row of ``Data.wd_amount_array``.
+    """The point's withdrawal programme, as ``Data`` numbers it, from the point's row.
 
     Numbered as :func:`scenario_number` numbers the scenarios, from the programmes of
     *withdrawal_table.csv*; ``Data`` refuses a programme the table lacks, so the number is
-    1 or more. :func:`wd_scheduled_pp` reads the array at it.
+    1 or more. :func:`wd_scheduled_pp` reads ``Data.wd_schedules_by_number`` at it.
     """
     return int(model_point()["wd_schedule_number"])
 
 
 def mort_schedule():
-    """The point's sex, its row of ``Data.mort_table_array``.
+    """The point's sex, as ``Data`` numbers it, from the point's row.
 
     Numbered as :func:`scenario_number` numbers the scenarios, from the sexes of
     *mort_table.csv*; ``Data`` refuses a sex the table lacks, so the number is 1 or more.
-    :func:`mort_rate_at` reads the array at it, and :func:`proj_len` its last age.
+    :func:`mort_rate_at` reads ``Data.mort_rates_by_number`` at it, and :func:`proj_len`
+    checks the table holds the last covered age there.
     """
     return int(model_point()["mort_schedule"])
 
@@ -1242,9 +1237,9 @@ def proj_len():
     * one whose sex the mortality table rates only to an attained age below
       ``maturity_age - 1``, the last covered month's, every issue age reaching that age in
       its last covered month. ``Data`` cannot check it, ``maturity_age`` being a
-      Reference of this Space, so it checks the table's last age by sex,
-      ``Data.mort_age_lasts``, here, where ``MYGA_US_S`` raises its ``KeyError`` at the
-      first month past the table. The shipped table runs to 120.
+      Reference of this Space, so the age ``maturity_age - 1`` is checked against
+      ``Data.mort_rates_by_number`` here, where ``MYGA_US_S`` raises its ``KeyError`` at
+      the first month past the table. The shipped table runs to 120.
     """
     if age_at_entry() < issue_age_min:                               # noqa: F821
         raise ValueError(f"point_id {point_id}: issue age {age_at_entry()} is below "
@@ -1422,16 +1417,14 @@ def scenario_rate(t, name):
     ``MVA_REF_YIELD`` or ``MARKET_RATE`` (the Space docstring's *Codes*), for
     ``MYGA_US_S``'s column names; any other raises ``ValueError("invalid name")``.
 
-    The table's one reader. ``Data`` fills each scenario's step function into
-    ``data.mva_ref_yield_array()`` and ``data.market_rate_array()``, by scenario and
-    valuation month, from the table checked, so the level at ``t`` is one element, read
-    at the point's :func:`scenario_number`. Past the table's last month,
-    ``data.scenario_last_mth()``, the last level holds, as the step function holds it.
-    Before the scenario's first month, ``data.scenario_first_mths()``, it sets no level,
-    and the read is refused, naming the point and the month, where ``MYGA_US_S``'s
-    ``max()`` of no months raised. ``Data`` refuses a point whose scenario is not in the
-    table, or sets no level by the first month the point is on the books, and no cell
-    reads the scenario before that month, so a projection never meets the refusal.
+    The table's one reader, through :func:`scenario_table`, the point's scenario in
+    ``Data.rate_scenario_by_number``, checked: the level at ``t`` is the row at
+    ``index.asof(t)``, the last month at or before ``t``, as the step function holds it, so
+    past the table's last month the last level holds. Before the scenario's first month
+    it sets no level, and the read raises ``KeyError``, where ``MYGA_US_S``'s ``max()`` of
+    no months raised. ``Data`` refuses a point whose scenario is not in the table, or sets
+    no level by the first month the point is on the books, and no cell reads the scenario
+    before that month, so a projection never meets that error.
     """
     sub = scenario_table()
     if name == MVA_REF_YIELD:
@@ -1566,13 +1559,12 @@ def wd_scheduled_pp(t):
     **policy** month, so a withdrawal programme stays where the contract has it, however
     old the contract is at the valuation date. The anchor's $4,000 at policy month 12
     falls at ``t = 12`` on a contract issued at ``t = 0`` and at ``t = 0`` on one valued
-    on its first anniversary. The table's one reader: ``Data`` holds each programme by
-    policy month in ``data.wd_amount_array()``, from the table checked, with 0.0 at a
-    month the programme has no row, ``MYGA_US_S``'s "a key that misses is no withdrawal",
-    and this reads it at the point's :func:`wd_schedule_number`. Past the table's last
-    month, ``data.wd_last_mth()``, no programme withdraws. ``Data`` refuses a programme
-    the table lacks, so a month without a row is a month the programme takes nothing in,
-    never a misspelt programme. 0.0 outside cover, where the policy month may be negative.
+    on its first anniversary. The table's one reader: it reads
+    ``Data.wd_schedules_by_number``, the table checked, at the point's
+    :func:`wd_schedule_number` and the policy month, and a key the table does not hold is
+    0.0, ``MYGA_US_S``'s "a key that misses is no withdrawal". ``Data`` refuses a
+    programme the table lacks, so a month without a row is a month the programme takes
+    nothing in, never a misspelt programme. 0.0 outside cover, where the policy month may be negative.
     """
     if not is_active(t):
         return 0.0
@@ -1790,7 +1782,8 @@ def surr_charge_id(t):
     [S13]. Getting this clock wrong relocates the shock lapse by years. ``MYGA_US_S``
     returns the schedule's key in *surr_charge_table.csv*, ``initial`` or ``renewal``, or
     ``none``; here each is a code (the Space docstring's *Codes*), and ``INITIAL`` and
-    ``RENEWAL`` are the rows of ``data.surr_charge_array()`` that hold the two schedules.
+    ``RENEWAL`` are the keys of ``data.surr_charge_scales_by_number()`` that hold the two
+    schedules.
     ``Data`` refuses a table that lacks ``initial`` or ``renewal``.
     """
     if gp_index(t) <= 1:
@@ -1832,11 +1825,12 @@ def surr_charge_age_cap_at(a):
     keyed by age: :func:`surr_charge_age_cap` calls it at ``age(t)``, inside cover only.
     The band's first and last ages are ``data.surr_charge_age_cap_first()`` and
     ``data.surr_charge_age_cap_last()``, taken from the ages ``Data`` has checked before
-    a cap is read, and the cap is one element of ``data.surr_charge_age_cap_array()``,
-    the same checked table by attained age from 0, read only from the first age on, where
-    it holds no padding. ``Data`` refuses a negative age, so the first is 0 or more.
+    a cap is read, and the cap is read from ``data.surr_charge_age_caps()``, the same
+    checked table, at the age, or at the last age above it. ``Data`` refuses ages that do
+    not run one row an age, so every age in the band has a row.
     """
-    lo, hi = data.surr_charge_age_cap_first(), data.surr_charge_age_cap_last()  # noqa
+    lo = data.surr_charge_age_cap_first()                            # noqa: F821
+    hi = data.surr_charge_age_cap_last()                             # noqa: F821
     if a < lo:
         return 1.0
     return float(data.surr_charge_age_caps().loc[min(a, hi), "surr_charge_cap"])  # noqa
@@ -1847,15 +1841,12 @@ def surr_charge_rate(t):
 
     9/8/7/6/5 over the initial term [S10] and 5/4/3/2/1 over a renewal term [S2], capped
     by the attained-age scale [S1][S2], zero once a schedule runs out, and zero in the
-    30-day guarantee-period-end window [S1][S2]. The schedules' one reader: ``Data``
-    holds the two the projection reads in ``data.surr_charge_array()``, by schedule code
-    and contract year, from the table checked, where each runs from year 1 without a
-    gap, and each schedule's last year in ``data.surr_charge_last_years()``. So the rate
-    is one element, at the code :func:`surr_charge_id` returns and the year of the
-    schedule's clock, and a year past the schedule's last has no charge, where
-    ``MYGA_US_S``'s lookup missed and returned 0.0. Neither the ``NONE`` row, the year-0
-    column nor a year past a schedule's last is read, which hold padding. 0.0 outside
-    cover, before any schedule is read.
+    30-day guarantee-period-end window [S1][S2]. The schedules' one reader: it reads
+    ``data.surr_charge_scales_by_number()``, the table checked, where each schedule runs
+    from year 1 without a gap, at the code :func:`surr_charge_id` returns and the year of
+    the schedule's clock, and a key the table does not hold, a year past the schedule's
+    last, has no charge, as ``MYGA_US_S``'s lookup missed and returned 0.0. ``NONE`` is
+    not read. 0.0 outside cover, before any schedule is read.
     """
     if not is_active(t):
         return 0.0
@@ -1963,10 +1954,10 @@ def mva_duration_factor(t):
     A contractual table of modified durations, read on the ``Ic < 6%`` or ``Ic >= 6%``
     column and linearly interpolated between whole years, flat beyond the last row,
     ``data.mva_factor_last_year()``, taken from the years ``Data`` has checked. The
-    table's one reader: ``data.mva_factor_array()`` holds it by whole year remaining, 0
-    to the last, ``factor_lo`` in column 0 and ``factor_hi`` in column 1, and each factor
-    is one element, at the whole years :func:`mva_term_years`, 0 or more in cover, and
-    the year after, read only below the last. The years are read here, keyed by ``t``,
+    table's one reader, through :func:`mva_factor_at`, which reads ``data.mva_factors()``
+    by whole year remaining, ``factor_lo`` or ``factor_hi`` by the column: each factor is
+    read at the whole years :func:`mva_term_years`, 0 or more in cover, and the year
+    after, read only below the last. The years are read here, keyed by ``t``,
     rather than through a cell keyed by the year: their bound is the table's last year
     and the guarantee period, data no contract bound holds, from which no cache could be
     sized. 0.0 outside cover, before the table is read.
@@ -2268,12 +2259,12 @@ def mort_rate_at(a):
 
     The one cell that reads *mort_table.csv*, keyed by age, as
     :func:`surr_charge_age_cap_at` is: :func:`mort_rate` calls it at ``age(t)``, inside
-    cover only. ``Data`` holds the table checked in ``data.mort_table_array()``, by sex,
-    numbered as :func:`mort_schedule` numbers it, and attained age from 0, and each sex's
-    first and last age in ``data.mort_age_firsts()`` and ``data.mort_age_lasts()``. An age
-    outside the sex's is refused, naming the point and the age, where ``MYGA_US_S``'s
-    lookup raised a ``KeyError``; inside, the rate is one element, never padding.
-    ``Data`` refuses a negative age, so the first is 0 or more.
+    cover only. It reads ``data.mort_rates_by_number()``, the table checked, keyed by
+    attained age and the sex as :func:`mort_schedule` numbers it. An age outside the
+    sex's raises ``KeyError``, as ``MYGA_US_S``'s lookup raised; ``Data`` checks the age
+    in the point's first month on the books, and that each sex's ages run one row an
+    age, and :func:`proj_len` the age of the last covered month, so no age in cover
+    falls outside.
     """
     return float(data.mort_rates_by_number().loc[(a, mort_schedule()), "mort_rate"])  # noqa: F821
 
@@ -2351,7 +2342,8 @@ def lapse_dyn_market(t):
     """
     if not is_active(t):
         return 0.0
-    cr, mr = credit_rate(t), market_rate(t)
+    cr = credit_rate(t)
+    mr = market_rate(t)
     power = lapse_dyn_exponent(t)
     if cr >= mr:
         return -lapse_slope * (cr - mr) ** power                     # noqa: F821
