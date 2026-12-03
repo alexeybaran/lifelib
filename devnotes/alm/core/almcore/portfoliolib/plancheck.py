@@ -191,6 +191,30 @@ def check_buy_rows(plan, n, where):
         raise PlanError(f'{where}: a row bought twice ({rows.tolist()})')
 
 
+def check_sell_direction(plan, held, where):
+    """Each sale's ``sell_dq`` (the holding change and the proceeds) is ``-sign(q) x sell_units``
+    (the units the core prices the sale's bid-offer on) against the holdings ``{cohort: units}``
+    it is taken from, within ``TOL`` -- for every plan, as ``check_decision_plan`` does for a
+    decision's (final review M-1: a ``fund`` override with ``sell_units`` x 0 and ``sell_dq`` kept
+    sold with no bid-offer).  Cohorts not held and rows out of range are left to the caller."""
+    sc = np.asarray(plan.sell_cohort, np.int64)
+    sr = np.asarray(plan.sell_row, np.int64)
+    su = np.asarray(plan.sell_units, float)
+    sd = np.asarray(plan.sell_dq, float)
+    for a in np.unique(sc).tolist():
+        q = held.get(a)
+        if q is None:
+            continue
+        q = np.asarray(q, float)
+        k = np.nonzero((sc == a) & (sr >= 0) & (sr < len(q)))[0]
+        want = -np.sign(q[sr[k]]) * su[k]
+        off = np.abs(sd[k] - want) > TOL * np.maximum(1.0, np.abs(su[k]))
+        if off.any():
+            i = int(k[np.nonzero(off)[0][0]])
+            raise PlanError(f'{where}: sale of (cohort {a}, row {int(sr[i])}): sell_dq {sd[i]} is '
+                            f'not -sign(held {q[sr[i]]}) x sell_units {su[i]}')
+
+
 def check_applied(plan, held, enc, new, C, where, fx=None, fx_cost=None):
     """A plan where the model applies it (any month): against the model's own holdings
     {cohort: units} less encumbrance {cohort: units}, and the new cohorts {id: units}; its FX
@@ -198,6 +222,7 @@ def check_applied(plan, held, enc, new, C, where, fx=None, fx_cost=None):
     check_shapes(plan, C, where)
     if fx is not None:
         check_fx(plan, fx, 0.0 if fx_cost is None else fx_cost, where)
+    check_sell_direction(plan, held, where)
     dq = {}
     sc = np.asarray(plan.sell_cohort, np.int64)
     sr = np.asarray(plan.sell_row, np.int64)

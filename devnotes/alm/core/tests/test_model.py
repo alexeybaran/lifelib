@@ -2358,6 +2358,31 @@ def test_funding_plan_cost_is_the_cores(m):
         _restore(m, s, st, name, orig)
 
 
+def test_funding_plan_sales_match_the_holding_change(m):
+    """Final review M-1: a ``fund`` override returning the core's plan with ``sell_units`` x 0
+    and cost x 0, ``sell_dq`` kept, sold with no bid-offer (end value 1,090,104.5143 against the
+    rule's 1,090,103.9289) -- refused: each sale's ``sell_dq`` is ``-sign(q) x sell_units``."""
+    from dataclasses import replace
+    from almcore import portfoliolib as pf
+    s = 9001
+
+    def wrap(orig):
+        def fund(*a, **k):
+            fp = orig(*a, **k)
+            if not len(fp.sell_units):
+                return fp
+            return replace(fp, sell_units=0.0 * np.asarray(fp.sell_units, float),
+                           cost=0.0 * np.asarray(fp.cost, float))
+        return fund
+    R, st, name, orig = _patched(m, s, 15, 'fund', wrap)
+    try:
+        with pytest.raises(pf.PlanError, match=r'funding plan at month .*sell_dq .* is not '
+                           r'-sign\(held'):
+            _run_all(R)
+    finally:
+        _restore(m, s, st, name, orig)
+
+
 @pytest.mark.parametrize('how', ['cost', 'row -1'])
 def test_reinvestment_plan_cost_and_rows_are_checked(m, how):
     """MAJOR-1(c), m-5: a ``reinvest`` override with a negative cost (the reviewer: +172,867,

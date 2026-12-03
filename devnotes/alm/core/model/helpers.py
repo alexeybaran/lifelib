@@ -264,13 +264,16 @@ def core_sale_cost(strategy, books, vals, fx, as_of, ctx, pl, C, rep):
 
 def check_fund(fp, where, strategy, held, books, vals, fx, as_of, ctx, C, rep):
     """A funding plan (the strategy's ``fund``: the core's or an override) checked: shapes,
-    cohorts held, and the cost of its sales the core's (tenth check MAJOR-1(b)); the sales
-    themselves are checked where the plan is applied (``Run.trades``).  Returns the plan."""
+    cohorts held, each sale's holding change its units sold (final review M-1), and the cost
+    of its sales the core's (tenth check MAJOR-1(b)); the sales themselves are checked where
+    the plan is applied (``Run.trades``).  It may sell more than ``need``: the core sets no
+    upper bound (the proceeds stay in cash, the bid-offer is charged).  Returns the plan."""
     from almcore.portfoliolib import plancheck as pc
     pc.check_shapes(fp, C, where)
     for d in sorted({int(x) for x in fp.sell_cohort}):
         if d not in held:
             raise pc.PlanError(f'{where}: sale from cohort {d}, which the run does not hold')
+    pc.check_sell_direction(fp, held, where)       # final review M-1: the units priced are sold
     pc.check_cost(fp, core_sale_cost(strategy, books, vals, fx, as_of, ctx, fp, C, rep), C, where)
     return fp
 

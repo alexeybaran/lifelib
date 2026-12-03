@@ -36,6 +36,9 @@ MUTS = {
     'fund / reinvest cost': ("    bad = np.abs(got - want) > tol", "    bad = np.abs(got - want) > np.inf"),
     'reinvest rows': ("        raise PlanError(f'{where}: row {int(rows[i])} ({plan.buy_units[i]} units) is not in the '\n                        f'pool of {n} rows')",
                       "        pass"),
+    'sell_dq = -sign(q) sell_units (fund, applied)': (
+        "        off = np.abs(sd[k] - want) > TOL * np.maximum(1.0, np.abs(su[k]))",
+        "        off = np.abs(sd[k] - want) > np.inf"),
     'buffer_after the core\'s': ("    if sup is None or not (float(sup) == buf):", "    if False:"),
 }
 OTHER = {     # (file, old, new): the checks outside plancheck.py
@@ -49,7 +52,7 @@ OTHER = {     # (file, old, new): the checks outside plancheck.py
 
 
 TESTS = ('plan_check or plan_cost or market_rate or funding_plan_cost or reinvestment_plan '
-         'or plan_from_units_checks or post_plan_buffer or whole_holding or increase_and_new')
+         'or funding_plan_sales or plan_from_units_checks or post_plan_buffer or whole_holding or increase_and_new')
 
 
 def main():
