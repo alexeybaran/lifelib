@@ -88,7 +88,8 @@ STRATEGY = dict(
     reinvest_source='saa',
     # fourth review M2: the reinvestment's target reserves the requirement of every month up
     # to the next decision, projected with the month's information ('next_decision'), or this
-    # month's buffer only ('current', the earlier target)
+    # month's buffer only ('current', the earlier target), or the requirement at the next
+    # decision date alone ('at_next_decision'; fifth review F5, a setting)
     reinvest_target='next_decision',
     saa_attrs=('ccy', 'family', 'tenor'), saa_edges=(36, 120),
     stresses=('stress_up', 'stress_down'),

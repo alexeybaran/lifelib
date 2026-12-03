@@ -529,14 +529,18 @@ def target_buffer(t):
     ``max_k [bracket(cf[k:k+H]) - sum cf[:k]]`` (k = 0: this month's buffer).  The window
     rolling onto liability payments before the next decision no longer leaves the
     reinvestment to spend cash the decision then raises by selling what it bought.
-    'current': this month's buffer only (the earlier target)."""
+    'current': this month's buffer only (the earlier target).  'at_next_decision' (fifth
+    review F5, a setting): only the requirement at the next decision date as projected now,
+    ``max(0, bracket(cf[K:K+H]) - sum cf[:K])`` with K the months to it -- not the maximum
+    over the months between."""
     if param('buffer_method') != 'cashflow':
         return held_buffer(t)
     how = param('reinvest_target')
     if how == 'current':
         return buffer_on(t, False)
-    if how != 'next_decision':
-        raise ValueError(f"reinvest_target must be 'next_decision' or 'current', not {how!r}")
+    if how not in ('next_decision', 'at_next_decision'):
+        raise ValueError("reinvest_target must be 'next_decision', 'at_next_decision' or "
+                         f"'current', not {how!r}")
     H = param('buffer_months')
     nd = run_spec().next_decision(t)
     K = max(0, min(nd - t, receipts_months() - H)) if nd >= 0 else 0
@@ -544,16 +548,18 @@ def target_buffer(t):
         return buffer_on(t, False)
     cf = cf_extended(t, H + K)
     sc = stressed_change(t, False)
+    ks = range(K + 1) if how == 'next_decision' else (K,)
     need = [pf.buffers.bracket(cf[k:k + H], sc, param('buffer_mode'), param('buffer_cap_gains'))
-            - float(cf[:k].sum()) for k in range(K + 1)]
-    return float(max(need))
+            - float(cf[:k].sum()) for k in ks]
+    return float(max(max(need), 0.0))
 
 
 def receipts_months():
     """Months of expected receipts computed per cohort: the buffer's window, plus one
     decision interval where the run reinvests monthly (the reserve to the next decision)."""
     H = param('buffer_months')
-    if param('between') == 'reinvest' and param('reinvest_target') == 'next_decision':
+    if param('between') == 'reinvest' and param('reinvest_target') in ('next_decision',
+                                                                       'at_next_decision'):
         return H + run_spec().decision_every
     return H
 
@@ -590,7 +596,8 @@ def reinvest_pool(t):
                         for p in range(tpl.npkg)], dtype=bool)
     iss = [c.get('issuer') for c in tpl.contracts]
     inv, base = holdings_by_label(t)
-    room = {n: pf.saa.limit_caps(param('limits'), 'issuer', n, base) - inv['issuer'].get(n, 0.0)
+    lims = mh.named_limits(param('limits'), Universe.codes)   # keys as names (fifth review F8)
+    room = {n: pf.saa.limit_caps(lims, 'issuer', n, base) - inv['issuer'].get(n, 0.0)
             for n in set(map(str, iss))}
     src = param('reinvest_source')
     if src not in ('saa', 'decision', 'hybrid'):
@@ -665,7 +672,7 @@ def reinvest(t):
         return strategy().reinvest(t, amount, saa(d), keys, v.pvc, v.pvc / f[pool.pk_ccy],
                                    pool.pk_ccy, ok_rows, C, REP, last_pay=pool.book.pk_last_pay,
                                    labels=labels, held_inv=held_inv, base=base, fx=f, cash=cash,
-                                   costs=costs, posting=posting)
+                                   costs=costs, posting=posting, codes=Universe.codes)
     if param('reinvest_source') == 'hybrid':
         # fourth round: the latest decision's purchases first; what their clips leave
         # unplaced buys the SAA representatives (limits on the holdings after the first pass)
@@ -717,8 +724,10 @@ def limit_breaches(t):
     its maximum shares (``'attr:name'``) and its minimum shares (``'attr:name:min'``), on the
     mandate's base (the cash-instrument value at market + cash at spot, as the decision's
     limit rows read it).  Reported, never sold for (between decisions they arise from drift:
-    the base shrinks with liability outflows; the next decision rebalances).  Valued months
-    only (empty otherwise)."""
+    the base shrinks with liability outflows; the next decision rebalances).  Keys are matched
+    as the constraint builder codes them (fifth review F8): a limit may name its keys ('BBB')
+    or give their codes (4); both sides are coded (``mh.limit_key``), the label is the name.
+    Valued months only (empty otherwise)."""
     if not valued(t):
         return {}
     q = qty(t)
@@ -736,6 +745,7 @@ def limit_breaches(t):
             dd = inv[a]
             for p in np.nonzero(x)[0]:
                 nm = int(ccy[p]) if a == 'ccy' else (con[p].get(a) if p < len(con) else None)
+                nm = mh.limit_key(a, nm, Universe.codes)
                 dd[nm] = dd.get(nm, 0.0) + float(x[p])
     base = tot + float(cash(t) @ P.fxv(t))
     out = {}
@@ -743,20 +753,23 @@ def limit_breaches(t):
         return out
     for lim in lims:
         dd = inv.get(lim.attr, {})
-        keyed = {k: (lo, hi) for k, lo, hi in lim.per_key}
+        cd = Universe.codes
+        keyed = {mh.limit_key(lim.attr, k, cd): (lo, hi) for k, lo, hi in lim.per_key}
+        exempt = {mh.limit_key(lim.attr, k, cd) for k in lim.exempt}
         names = set(dd) | set(keyed)
-        for nm in names:
-            if nm is None or nm in tuple(lim.exempt):
+        for nm in sorted(names, key=repr):
+            if nm is None or nm in exempt:
                 continue
             lo, hi = keyed.get(nm, (lim.min_share, lim.max_share))
             if nm not in keyed and lim.per_key and lim.max_share == float('inf') \
                     and lim.min_share <= 0:
                 continue                      # only the listed labels
             v = dd.get(nm, 0.0)
+            lb = mh.limit_label(lim.attr, nm, cd)
             if v > hi * base * (1 + 1e-9):
-                out[f'{lim.attr}:{nm}'] = v / base
+                out[f'{lim.attr}:{lb}'] = v / base
             if lo > 0 and v < lo * base * (1 - 1e-9):
-                out[f'{lim.attr}:{nm}:min'] = v / base
+                out[f'{lim.attr}:{lb}:min'] = v / base
     return out
 
 

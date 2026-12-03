@@ -383,7 +383,7 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                     k = f'{cc}:{int(KEY_MONTHS[j])}'
                     krs['by_key'][k] = krs['by_key'].get(k, 0.0) + v
     krs = dict(by_key={}, mode='bonds' if kr_by_bonds else 'swaps', bond_sales=0.0, bond_bidoffer=0.0,
-               swap_notional=0.0, swap_bidoffer=0.0, margin_sales=0.0)
+               swap_notional=0.0, swap_bidoffer=0.0, margin_sales=0.0, swap_unwound=0.0)
 
     def _kr_sold(before):
         d = np.maximum(B.sold - before, 0.0)
@@ -449,28 +449,57 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                                    ladder_cap(i))))
         return out
     def room():
-        """Cash above the floor (and the ladder) for the margin buffer, reporting."""
-        return max(B.cash[rep] - targets(vm=False)[rep], 0.0) * fx[rep]
+        """Cash available to the margin buffer, reporting: the target is max(ladder, floor +
+        buffer) (``targets``), so the buffer may use the cash above the floor -- the ladder's
+        cash counts towards floor + buffer too -- as long as each currency's ladder is held
+        (fifth review F1: this subtracted the ladder and then the whole buffer, ladder +
+        buffer, and the rule sold about 15x the margin its swaps needed)."""
+        t0 = np.maximum(need - B.lad.reshape(C, nb), 0.0).max(1) * 1.001
+        if B.cash[rep] < t0[rep]:
+            return 0.0
+        others = float(np.delete(t0 * fx, rep).sum()) if C > 1 else 0.0
+        return max(B.cash[rep] * fx[rep] + others - floor * 1.0001, 0.0) / 1.0001
 
-    def swap_overlay(over_only):
-        """Par swaps at the key tenors for key-rate gaps beyond the band (``over_only``: only
-        where the assets are too sensitive -- what the earlier rule sold bonds for), within
-        the derivative notional limit, the margin room and the ladder."""
+    held_irs = np.nonzero(h['deriv'] & (h['kind'] == 1))[0] if h.n else np.zeros(0, int)
+    near_h = (np.argmin(np.abs(np.maximum(h['last'] - D.as_of, 0)[:, None]
+                               - KEY_MONTHS[None, :]), axis=1) if h.n else np.zeros(0, int))
+
+    def plan_swaps(over_only):
+        """[('sell', held index, units) | ('buy', candidate, units)] closing key-rate gaps beyond
+        the band (``over_only``: only where the assets are too sensitive), keys from the
+        longest: held swaps at the key whose risk runs the other way are unwound first (fifth
+        review F1b: less notional, margin released, the same bid-offer measure), then par
+        swaps at the key tenor, within the derivative notional limit and the ladder."""
         notional_left = p.deriv_notional_max * base - float(h['absq'] @ h['notional']) \
             - sum(abs(u) * c['notional'][i] for i, u in B.buys.items()) \
             + float(B.sold @ h['notional'])
         sw = np.nonzero((c['kind'] == 1) & live)[0]
         tenor_c = D.cands.book.u_tenor[c['row']]
-        plan_ = []                                 # (swap, units wanted), keys from the longest
+        out = []
         for cc in range(C):
             for j in range(J - 1, -1, -1):
                 col = cc * J + j
                 gap = D.L_kr[col] - B.kr[col]
-                if abs(gap) <= band[col] or notional_left <= 0 or (over_only and gap <= band[col]):
+                if abs(gap) <= band[col] or (over_only and gap <= band[col]):
+                    continue
+                # unwind first: per unit sold the risk changes by -sgn x kr
+                if len(held_irs):
+                    hi = held_irs[(h['ccy'][held_irs] == cc) & (near_h[held_irs] == j)]
+                    left = h['free'][hi] - B.sold[hi]
+                    e = -h['sgn'][hi] * h['kr'][hi, col]
+                    ok = (left > 1e-12) & (np.sign(e) == np.sign(gap)) & (e != 0)
+                    for k in hi[ok][np.argsort(-np.abs(e[ok]), kind='stable')]:
+                        if abs(gap) <= 1e-9:
+                            break
+                        ek = -h['sgn'][k] * h['kr'][k, col]
+                        u = min(h['free'][k] - B.sold[k], gap / ek)
+                        if u > 1e-12:
+                            out.append(('sell', int(k), float(u)))
+                            gap -= u * ek
+                if abs(gap) <= 0.5 * band[col] or notional_left <= 0:
                     continue
                 # the par swap at the key tenor (within six months: a candidate starts at the
-                # node's spot date, so its term in months may differ from the key by one;
-                # fourth round -- exact equality matched none, the overlay never traded)
+                # node's spot date, so its term in months may differ from the key by one)
                 cand = sw[(c['ccy'][sw] == cc) & (np.abs(tenor_c[sw] - KEY_MONTHS[j]) <= 6)]
                 cand = cand[np.sign(c['kr'][cand, col]) == np.sign(gap)]
                 if not len(cand):
@@ -479,31 +508,79 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                 want = min(gap / c['kr'][i, col], notional_left / max(c['notional'][i], 1e-12),
                            ladder_cap(i))
                 if want > 1e-9:
-                    plan_.append((cc, i, want))
+                    out.append(('buy', i, float(want)))
                     notional_left -= want * c['notional'][i]
-        fits = False
-        if over_only and plan_:
-            # raise the margin the swaps need together (their stressed calls net across the
-            # keys, plus fees) once, by selling cash instruments of the reporting currency:
-            # far less than the bonds the key-rate gaps would sell (``margin_sales``)
+        return out
+
+    def plan_margin(plan_):
+        """(the requirement the plan adds beyond the cash available to the margin -- the
+        buffer after it + its fees less ``room`` --, the plan's fees)."""
+        tmp = B.margin.copy()
+        fees = 0.0
+        for kind_, i, u in plan_:
+            if kind_ == 'buy':
+                tmp.add(c, np.array([i]), np.array([u]))
+                fees += u * c['cost'][i]
+            else:
+                tmp.add(h, np.array([i]), np.array([-h['sgn'][i] * u]))
+                fees += u * h['cost'][i]
+        return tmp.buffer() + fees - room(), fees
+
+    def unwind_cap(i, u):
+        """Most of ``u`` units of held swap ``i`` that can be unwound while the buffer stays
+        within the cash above the floor (an unwind pays the swap's value and changes the
+        buffer: the stressed change and the window's flows it carried); the headroom is
+        concave in the units, bisected."""
+        cc = int(h['ccy'][i])
+        sgn = h['sgn'][i]
+
+        def head(x):
             tmp = B.margin.copy()
-            for _, i, w in plan_:
-                tmp.add(c, np.array([i]), np.array([w]))
-            short = tmp.buffer() + sum(w * c['cost'][i] for _, i, w in plan_) - room()
-            if short > 0:
-                s0 = B.sold.copy()
-                _sell_for(B, np.nonzero(cashinst & (h['ccy'] == rep))[0], short / fx[rep],
-                          sale_mode, hash_h)
-                d_ = np.maximum(B.sold - s0, 0.0)
-                krs['margin_sales'] += float(d_ @ h['absinv'])
-                krs['bond_bidoffer'] += float(d_ @ h['cost_cash'])
-            # the set bought together fits the room (a swap's call may be netted by a later
-            # one's, so the swaps are not capped one by one)
-            fits = tmp.buffer() + sum(w * c['cost'][i] for _, i, w in plan_) \
-                <= room() * (1 + 1e-9) + 1e-9
-        for cc, i, want in plan_:
-            u = want if fits else min(want, B.margin.cap(c, i, room(), c['cost'][i]))
+            tmp.add(h, np.array([i]), np.array([-sgn * x]))
+            dc = x * h['proceeds'][i] * fx[cc]
+            dc = dc if cc == rep else min(dc, 0.0)
+            return room() + dc - tmp.buffer()
+        if head(u) >= 0:
+            return u
+        if head(0.0) < 0:
+            return 0.0
+        lo, hi = 0.0, u
+        for _ in range(40):
+            mid = 0.5 * (lo + hi)
+            lo, hi = (mid, hi) if head(mid) >= 0 else (lo, mid)
+        return lo
+
+    def swap_overlay(over_only, raise_margin):
+        """Execute ``plan_swaps``: the unwinds, then the new swaps; with ``raise_margin`` the
+        margin the plan needs beyond the cash available is raised once, exactly (fifth review
+        F1: on the increment, ``room`` net of the ladder), by selling cash instruments of the
+        reporting currency (``margin_sales``); otherwise each new swap is capped by the room."""
+        plan_ = plan_swaps(over_only)
+        if not plan_:
+            return
+        short, _ = plan_margin(plan_)
+        for _ in range(3 if raise_margin else 0):       # re-measured: the sale's own bid-offer
+            if short <= 0:
+                break
+            s0 = B.sold.copy()
+            _sell_for(B, np.nonzero(cashinst & (h['ccy'] == rep))[0], short / fx[rep],
+                      sale_mode, hash_h)
+            d_ = np.maximum(B.sold - s0, 0.0)
+            krs['margin_sales'] += float(d_ @ h['absinv'])
+            krs['bond_bidoffer'] += float(d_ @ h['cost_cash'])
+            short, _ = plan_margin(plan_)
+        fits = short <= 0
+        for kind_, i, u in plan_:
+            if kind_ == 'sell':
+                if not fits:
+                    u = unwind_cap(i, u)
+                B.sell(np.array([i]), np.array([u]))
+                krs['swap_unwound'] += u * h['notional'][i]
+                krs['swap_bidoffer'] += u * h['cost_deriv'][i]
+                continue
+            u = u if fits else min(u, B.margin.cap(c, i, room(), c['cost'][i]))
             if u > 1e-9:
+                cc = int(c['ccy'][i])
                 fee = u * c['cost'][i] / fx[cc]
                 if B.cash[cc] < fee and cc != rep:              # pay the fee in its currency
                     B.convert(rep, cc, (fee - B.cash[cc]) * fx[cc] / fx[rep] / (1 - p.fx_cost))
@@ -513,7 +590,7 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
     if rebalance and not kr_by_bonds and p.allow_derivatives:
         # key-rate rebalancing by swaps (fourth round): where the assets are too sensitive,
         # payer / receiver swaps before any purchase (the earlier rule sold bonds here)
-        swap_overlay(True)
+        swap_overlay(True, True)
         # what the swaps could not close (notional limit, margin room, no swap at the key):
         # bonds nearest the key sold, reported -- before the purchases, which reinvest them
         s0 = B.sold.copy()
@@ -522,6 +599,11 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
         target = targets()                  # the swaps' margin buffer is held before buying
         if p.allow_derivatives:
             target[rep] += p.vm_stress_bp * float(np.abs(D.L_kr - B.kr).sum()) / KR_SCALE / fx[rep]
+            # the margin the remaining gaps' swaps will need is held back from the purchases
+            # (fifth review F1: no purchase funded by a sale made for margin)
+            rest, _ = plan_margin(plan_swaps(False))
+            if rest > 0:
+                target[rep] += rest / fx[rep]
         trace.append(('after key-rate swaps', B.cash.copy(), target.copy()))
     # reserve the margin buffer and fees of the FX hedge (step 5) before buying
     # and the cash its settlement takes from the ladder, by currency
@@ -601,8 +683,14 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
         if u > 1e-9:
             B.buy(i, u)
     if p.allow_derivatives:
-        swap_overlay(False)
+        swap_overlay(False, rebalance and not kr_by_bonds)
     trace.append(('after overlay', B.cash.copy(), target.copy()))
+    # the key-rate risk left beyond the band (the swaps limited by the notional limit, the
+    # ladder's cash or the margin room; no swap at the key), by key -- reported
+    gap = D.L_kr - B.kr
+    beyond = np.maximum(np.abs(gap) - band, 0.0)
+    krs['gap_left'] = {f'{cc}:{int(KEY_MONTHS[j])}': float(beyond[cc * J + j])
+                       for cc in range(C) for j in range(J) if beyond[cc * J + j] > 1e-9}
     B.kr_rebalance = krs
     B.trace = trace
     return _plan(B, D, p, state, mkt, sale_mode)

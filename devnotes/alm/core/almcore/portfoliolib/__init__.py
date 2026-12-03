@@ -226,6 +226,10 @@ def funding_sale(q, enc, books, vals, need, cost, mode='priority', haircuts=None
             return dq, raised, c, hl
         if need <= min(k0, 1.0) * A:
             frac = need / A
+        elif k0 >= 1.0:
+            # the slack absorbs all the relief: the need exceeds everything sellable -- sell
+            # it all (fifth review F4: the netted branch raised 8.75 of 10 available)
+            frac = 1.0
         else:
             frac = (need - free_left) / (A - Rt) if A - Rt > 0 else 1.0
         frac = float(min(max(frac, 0.0), 1.0))

@@ -332,6 +332,32 @@ def test_funding_sale_respects_encumbrance_and_modes():
     assert abs(dq[0][0] + 10.0) < 1e-12 and abs(hl - 1.0) < 1e-12
 
 
+def test_funding_sale_pro_rata_sells_all_when_slack_exceeds_relief():
+    """Fifth review F4: pro rata with the bracket's slack larger than the total relief and a
+    need larger than everything sellable sells everything (10 of 10), not the netted
+    branch's (need - slack) / (A - R) = 0.875 of it; a need below that is met exactly; and
+    when the slack is short of the relief the kinked equation still sizes it exactly."""
+    from types import SimpleNamespace as NS
+    b = NS(npkg=2, pk_liq_rank=np.array([1, 2]), pk_origin=np.array([[0, 0], [0, 1]]))
+    vals = {0: NS(pvc=np.array([1.0, 1.0]))}
+    q = {0: np.array([5.0, 5.0])}                        # A = 10 sellable
+    rel = {0: np.array([0.2, 0.2])}                      # total relief 2
+    dq, raised, _, _ = pf.funding_sale(q, None, {0: b}, vals, 12.0, 0.0, 'pro_rata',
+                                       relief=rel, relief_free=5.0)
+    assert np.allclose(dq[0], [-5.0, -5.0]) and abs(raised - 10.0) < 1e-12
+    dq, raised, _, _ = pf.funding_sale(q, None, {0: b}, vals, 7.0, 0.0, 'pro_rata',
+                                       relief=rel, relief_free=5.0)
+    assert abs(raised - 7.0) < 1e-12 and np.allclose(dq[0], [-3.5, -3.5])
+    dq, raised, _, _ = pf.funding_sale(q, None, {0: b}, vals, 8.5, 0.0, 'pro_rata',
+                                       relief=rel, relief_free=1.0)
+    # raised(f) = 10 f - max(0, 2 f - 1) = 8.5 at f = 0.9375
+    assert abs(raised - 8.5) < 1e-12 and np.allclose(dq[0], [-4.6875, -4.6875])
+    for mode in ('priority', 'pro_rata'):          # the same need, both modes, sell everything
+        dq, raised, _, _ = pf.funding_sale(q, None, {0: b}, vals, 12.0, 0.0, mode,
+                                           relief=rel, relief_free=5.0)
+        assert np.allclose(dq[0], [-5.0, -5.0]), mode
+
+
 def test_short_dense_grid_and_spread_auto():
     """Items 1, 8: the stored-set grid holds the key tenors; with no spread paths in the set
     the forward view grades spreads to their long-term level by default."""

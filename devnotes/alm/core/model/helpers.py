@@ -6,6 +6,7 @@ import numpy as np
 
 from almcore import assetlib
 from almcore.portfoliolib import MERGE_BASE, Position, Scaled, FromRun
+from almcore.portfoliolib.strategy import limits_by_name as named_limits  # noqa: F401
 
 FLOW_BASE = 500_000          # cohort ids FLOW_BASE + t + 1: flow-book purchases at close t
 
@@ -235,3 +236,24 @@ def liquidity(cash, fxv, rep, fx_cost):
             x = cash[k] * fxv[k]
             tot += x * (1.0 - fx_cost) if x > 0 else x * (1.0 + fx_cost)
     return tot
+
+
+def limit_key(attr, k, codes):
+    """A limit's key or a package's attribute value as the constraint builder codes it
+    (``portfoliolib.strategy._coded`` / ``decision.attr_codes``; fifth review F8): ratings and
+    sectors by their position in ``codes``, the fixed issuers by theirs, currencies as integers;
+    a name with no fixed code (an issuer coded per decision) stays a name, an integer stays."""
+    if k is None:
+        return None
+    if attr == 'ccy' or isinstance(k, (int, np.integer)):
+        return int(k)
+    tab = {'rating': codes.ratings, 'sector': codes.sectors, 'issuer': codes.issuers}.get(attr)
+    return tab.index(k) if tab is not None and k in tab else k
+
+
+def limit_label(attr, k, codes):
+    """The name of a coded key (for reporting): the inverse of ``limit_key`` where it has one."""
+    tab = {'rating': codes.ratings, 'sector': codes.sectors, 'issuer': codes.issuers}.get(attr)
+    if tab is not None and isinstance(k, int) and 0 <= k < len(tab):
+        return tab[k]
+    return k

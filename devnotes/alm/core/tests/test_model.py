@@ -1,6 +1,7 @@
 """Model tests (CORE-1): every decision of the milestone has at least one test that fails if
 it is not implemented.  One exported model (``model_fixture``) with all run variants, T = 36."""
 import math
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -1063,6 +1064,66 @@ def test_rule_key_rates_by_swaps(m, t):
     assert bo['swaps'] < 0.8 * bo['bonds']
 
 
+def _reinvest_stats(m, s, r):
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'bench'))
+    import fixture_review5
+    return fixture_review5._reinvest_run(m, s, r)
+
+
+@pytest.mark.parametrize('s', [0, 1, F.STRESS_DEC_ID])
+def test_reinvestment_happens_and_is_not_force_sold(m, s):
+    """Fifth review F2: the target test above would pass with an infinite target (no
+    reinvestment).  Here: (i) the rule's monthly reinvestment (run 29, 'next_decision')
+    reinvests at least 5% of the receipts between its decisions on every path, and the LP
+    every 6 months (run 62, the reviewer's case) more than half; (ii) the next decision sells
+    none of what the rule reinvested, and no decision force-sells reinvested units beyond 1%
+    of them -- at the reviewer's month 17 the LP sells 53k of the 84k reinvested at months
+    12-16, but the forced need is 685: the sale is the LP's own switch (discretionary,
+    reported by source in REPORT), not the target's; (iii) where nothing is reinvested
+    (LP annually, run 30, on path 1) every month's liquidity is within the reinvestment's
+    tolerance of its target: the target absorbed the receipts, which is reported, not hidden."""
+    x = _reinvest_stats(m, s, 29)
+    assert x['reinvested'] >= 0.05 * x['receipts'] > 0
+    assert x['sold_of_reinvested'] <= 1e-9
+    y = _reinvest_stats(m, s, 62)
+    assert y['reinvested'] >= 0.5 * y['receipts']
+    for row in x['per_decision'] + y['per_decision']:
+        forced_of_reinv = min(row['sold_of_reinvested'], row['forced_sales'])
+        assert forced_of_reinv <= 0.01 * max(row['reinvested_since'], 1.0) + 1e-6, row
+    if s == 1:
+        R = m.Path[s].Run[30]
+        z = _reinvest_stats(m, s, 30)
+        assert z['reinvested'] == 0.0 and z['months_reinvesting'] == 0
+        for t in range(R.v0(), R.last() + 1):
+            if R.is_decision(t) or R.last_decision(t) < 0:
+                continue
+            tgt = R.cash_target(t)
+            assert R.liquidity_pre(t) - tgt <= max(R.param('reinvest_min_ticket'),
+                                                   R.param('reinvest_tol') * tgt) + 1e-9
+
+
+def test_limits_by_integer_codes_match_names(m):
+    """Fifth review F8: ``limit_breaches`` matched a limit's keys to the contracts' labels, so
+    a limit given by integer codes (as the constraint builder reads them: rating BBB = 4) never
+    reported.  Run 67 is run 29 with its limits by codes: the same plans and the same
+    breaches, labelled by name (rating BBB reaches 28.8% between decisions)."""
+    for s in (0, F.STRESS_DEC_ID):
+        A, B = m.Path[s].Run[29], m.Path[s].Run[67]
+        seen = 0
+        for t in range(A.v0(), A.last() + 1):
+            assert A.limit_breaches(t) == B.limit_breaches(t), t
+            seen += len(A.limit_breaches(t))
+            if A.is_decision(t):
+                pa, pb = A.decision(t)['plan'], B.decision(t)['plan']
+                assert np.array_equal(pa.buy_rows, pb.buy_rows)
+                assert np.array_equal(pa.buy_units, pb.buy_units)
+                assert np.array_equal(pa.sell_units, pb.sell_units)
+        assert seen >= 1
+    assert any('rating:BBB' in m.Path[0].Run[67].limit_breaches(t)
+               for t in range(12, m.Path[0].Run[67].last() + 1))
+
+
 @pytest.mark.parametrize('r', [29, 30, 31, 32, 41, 42, 43, 44])
 def test_reinvestment_target_is_the_decision_requirement(m, r):
     """Fourth review M2: the monthly reinvestment's target and a decision's requirement are
@@ -1120,6 +1181,54 @@ def test_reinvestment_target_is_the_decision_requirement(m, r):
             a = m.Path[s].Run[30].decision(23)['plan'].diagnostics['turnover']
             b = m.Path[s].Run[1].decision(23)['plan'].diagnostics['turnover']
             assert a['forced_need'] == pytest.approx(b['forced_need'], rel=1e-6, abs=1e-6)
+
+
+@pytest.mark.parametrize('s', [0, F.STRESS_DEC_ID])
+def test_rule_swap_margin_raised_exactly_and_swaps_netted(m, s):
+    """Fifth review F1 / F1b, the reviewer's case (run 0, month 23): the rule's margin room is
+    the cash above the floor -- the target is max(ladder, floor + buffer) -- so the sale for the
+    swaps' margin is their buffer increase, not ladder + buffer (it sold 101,139 for a 6.4k
+    need and bought 90,644 of bonds with the excess: the whole 7.30% turnover).  Now: a
+    sale for margin is at most the margin the swaps add (with fees) and no bond is bought in
+    a decision that sold for margin; and before striking a swap at a key the rule unwinds
+    held swaps at that key whose risk runs the other way (no new swap is bought while an
+    opposite one at the same key could still be unwound)."""
+    R = m.Path[s].Run[0]
+    t = 23
+    pl = R.decision(t)['plan']
+    k = pl.diagnostics['kr_rebalance']
+    tv = pl.diagnostics['turnover']
+    assert k['mode'] == 'swaps' and k['swap_notional'] > 0
+    if k['margin_sales'] > 0:
+        assert tv['purchases'] <= 1e-6 * tv['base'], tv['purchases']
+    assert k['margin_sales'] <= 15_000.0                     # was 101,139 / 103,674
+    assert tv['turnover_share'] < 0.001                       # was 7.30% / 7.69%
+    # netting, over every rule decision of the run
+    from almcore.mandate import rules as RU
+    for u in range(R.v0(), R.last() + 1):
+        if not R.is_decision(u):
+            continue
+        inp = R.Decision[u].inputs()
+        p_ = R.decision(u)['plan']
+        h, c = inp.held, inp.cand
+        if h is None or not h.n:
+            continue
+        sold = np.zeros(h.n)
+        key = {(int(a), int(b)): i for i, (a, b) in enumerate(zip(h.cohort, h.row))}
+        for a, b, x in zip(p_.sell_cohort, p_.sell_row, p_.sell_units):
+            sold[key[(int(a), int(b))]] += x
+        near_h = np.argmin(np.abs(np.maximum(h.last - u, 0)[:, None] - RU.KEY_MONTHS[None, :]), 1)
+        for r_, x in zip(p_.buy_rows, p_.buy_units):
+            ci = int(np.searchsorted(c.row, r_))
+            if c.kind[ci] != 1 or not c.deriv[ci]:
+                continue
+            j = int(np.argmin(np.abs(RU.KEY_MONTHS - c.tenor[ci])))
+            col = int(c.ccy[ci]) * 5 + j
+            for i in np.nonzero(h.deriv & (h.kind == 1) & (h.ccy == c.ccy[ci]) & (near_h == j))[0]:
+                sgn = 1.0 if h.q[i] >= 0 else -1.0
+                opposite = np.sign(-sgn * h.krd[i, col]) == np.sign(c.krd[ci, col]) != 0
+                if opposite:
+                    assert h.free[i] - sold[i] <= 1e-6 * max(h.free[i], 1.0), (u, r_, i)
 
 
 def test_buffer_no_lookahead(m):

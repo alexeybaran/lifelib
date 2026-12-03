@@ -70,15 +70,16 @@ class Strategy:
 
     def reinvest(self, as_of, amount, saa, keys, price, cash_price, ccy, eligible, C, rep,
                  last_pay=None, *, labels=None, held_inv=None, base=None, fx=None, cash=None,
-                 costs=None, posting=None):
+                 costs=None, posting=None, codes=None):
         """Monthly reinvestment (owner, 2026-12-02): ``amount`` of liquidity above the cash
         target bought in the SAA proportions from the month's small pool (``portfoliolib.saa``),
         spread over the pool's issuers in each bucket and clipped by the mandate's maximum
         shares (``limits``) on the current holdings (second review N2).  Parameters
         ``bond_cost``, ``fx_cost``, ``limits``, ``reinvest_skipped``
         ('renormalise' | 'cash'), ``reinvest_turnover`` (False: investing received cash is
-        not turnover; True: at most ``turnover_max`` x base a month).  A TradePlan with
-        ``method='reinvest'``."""
+        not turnover; True: at most ``turnover_max`` x base a month).  ``codes``: the
+        decision's ``Codes`` (limits given by codes are matched to the labels by name).  A
+        TradePlan with ``method='reinvest'``."""
         from .saa import reinvest_plan
         cap = None
         if self.params.get('reinvest_turnover', False) and base is not None:
@@ -87,7 +88,9 @@ class Strategy:
                              self.params.get('bond_cost', 0.001) if costs is None else costs,
                              C, rep,
                              last_pay=last_pay, labels=labels,
-                             limits=self.params.get('limits', ()), held_inv=held_inv, base=base,
+                             limits=limits_by_name(self.params.get('limits', ()),
+                                                   codes if codes is not None else _codes()),
+                             held_inv=held_inv, base=base,
                              turnover_cap=cap, fx=fx, fx_cost=self.params.get('fx_cost', 0.0),
                              cash=cash, skipped=self.params.get('reinvest_skipped', 'renormalise'),
                              posting=posting)
@@ -140,6 +143,11 @@ class Strategy:
                                              haircut=float(hl)))
 
 
+def _codes():
+    from .decision import Codes
+    return Codes()
+
+
 def _coded(lim, codes):
     from ..mandate import Limit
     table = {'rating': codes.ratings, 'sector': codes.sectors, 'issuer': codes.issuers}.get(lim.attr)
@@ -153,6 +161,27 @@ def _coded(lim, codes):
     return Limit(lim.name, lim.attr, lim.max_share, lim.min_share,
                  tuple((c(k), lo, hi) for k, lo, hi in lim.per_key),
                  tuple(c(k) for k in lim.exempt))
+
+
+def limits_by_name(limits, codes):
+    """The limits with their keys and exemptions as names (the inverse of ``_coded``: an
+    integer rating / sector / fixed-issuer code becomes its name in ``codes``; names and
+    currency codes stay), for the code that matches limits to the contracts' labels -- the
+    reinvestment's caps (fifth review F8: a limit given by codes clipped nothing there)."""
+    from ..mandate import Limit
+    out = []
+    for lim in limits or ():
+        table = {'rating': codes.ratings, 'sector': codes.sectors,
+                 'issuer': codes.issuers}.get(lim.attr)
+
+        def n(k, table=table):
+            if table is not None and isinstance(k, (int, np.integer)) and 0 <= int(k) < len(table):
+                return table[int(k)]
+            return k
+        out.append(Limit(lim.name, lim.attr, lim.max_share, lim.min_share,
+                         tuple((n(k), lo, hi) for k, lo, hi in lim.per_key),
+                         tuple(n(k) for k in lim.exempt)))
+    return tuple(out)
 
 
 class MandateStrategy(Strategy):
