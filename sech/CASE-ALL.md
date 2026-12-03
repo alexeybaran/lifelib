@@ -28,43 +28,43 @@ these, only the table change is kept. The recipe is `sech/ADAPT-RECIPE.md`; MYGA
 - **Cost.** Instructions per projection, the tables-only text on the tables-only compiler `ea86cae`:
   - (a) against the released text on the reference compiler `eb7fcc4`: 0.694 to 1.108, all within the gate of 1.15;
   - (b) against the released text on the same compiler `ea86cae`: 0.949 to 1.108. Twelve models are within 2%
-    either way, and four below it. Three are above 2%: VA 1.108, MYGA 1.049 and RILA 1.048 (section 4).
+    either way, and four below it. Three are above 2%: VA 1.108, RILA 1.048 and MYGA 1.030 (section 4).
 - **Domain.** A scripted grid of 8.6 million direct calls over all nineteen models finds no difference from the
   released models outside the array accidents listed per model (section 3).
 - **Stack.** On the four UK models with long cold chains, no head needs more C stack than the released build
   (section 5).
 - **Size.**
   - Data: released 12,016 code lines in 1,072 cells, tables-only 8,381 in 414.
-  - Projection: released 15,802 in 2,579, tables-only 15,902 in 2,566.
-  - Code lines changed from the released text: Data +973/−4,608, Projection +1,756/−1,656.
+  - Projection: released 15,802 in 2,579, tables-only 15,946 in 2,570.
+  - Code lines changed from the released text: Data +973/−4,608, Projection +1,755/−1,611.
 
 ## 1. The models
 
-All figures are for the committed texts at `303782e2`, built on the tables-only compiler `ea86cae`. The released
+All figures are for the committed texts at `5cb6f0a9`, built on the tables-only compiler `ea86cae`. The released
 text was built twice: on the reference compiler `eb7fcc4` and on `ea86cae`.
 
 | model | Data lines/cells: released → tables-only | Projection lines/cells: released → tables-only | code lines changed (Data; Projection) | values bit-identical | released on eb7fcc4 | released on ea86cae | tables-only on ea86cae | ratio (a) | ratio (b) | translate warnings | grid: calls, different | array accidents |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|---|---|
 | Term_US ² | 242/29 → 211/21 | 268/64 → 269/63 | +62/−93; +27/−26 | 118,669 of 118,669 | 999,151 | 998,683 | 947,650 | 0.948 | 0.949 | 0 | 94,707, 0 | 0 |
-| ULB_UK | 297/28 → 231/12 | 546/89 → 539/87 | +7/−73; +54/−61 | 219,101 of 219,101 | 1,019,790 | 1,019,499 | 1,002,094 | 0.983 | 0.983 | 0 | 186,875, 0 | 0 |
-| CI_UK | 407/31 → 332/13 | 648/80 → 646/79 | +41/−116; +71/−73 | 176,517 of 176,517 | 934,568 | 934,222 | 935,873 | 1.001 | 1.002 | 0 | 230,897, 0 | 64 ³ |
-| WholeLife_US | 545/49 → 396/28 | 550/118 → 546/117 | +43/−192; +74/−78 | 751,288 of 751,288 | 1,925,288 | 1,925,683 | 1,903,181 | 0.989 | 0.988 | 0 | 470,315, 0 | 0 |
-| Term_UK | 543/45 → 410/17 | 531/91 → 527/90 | +47/−180; +63/−67 | 154,904 of 154,904 | 833,532 | 834,255 | 819,995 | 0.984 | 0.983 | 0 | 240,062, 0 | 64 ³ |
+| ULB_UK | 297/28 → 231/12 | 546/89 → 549/88 | +7/−73; +57/−54 | 219,113 of 219,113 | 1,019,790 | 1,019,499 | 1,003,061 | 0.984 | 0.984 | 0 | 186,901, 0 | 0 |
+| CI_UK | 407/31 → 332/13 | 648/80 → 646/79 | +41/−116; +71/−73 | 176,517 of 176,517 | 934,568 | 934,222 | 935,873 | 1.001 | 1.002 | 0 | 230,897, 0 | 64 ⁴ |
+| WholeLife_US | 545/49 → 396/28 | 550/118 → 571/117 | +43/−192; +72/−51 | 751,367 of 751,367 | 1,925,288 | 1,925,683 | 1,887,188 | 0.980 | 0.980 | 0 | 470,531, 0 | 0 |
+| Term_UK | 543/45 → 410/17 | 531/91 → 527/90 | +47/−180; +63/−67 | 154,904 of 154,904 | 833,532 | 834,255 | 819,995 | 0.984 | 0.983 | 0 | 240,062, 0 | 64 ⁴ |
 | SPIA_US | 674/70 → 262/12 | 590/98 → 609/97 | +62/−474; +117/−98 | 545,020 of 545,020 | 2,434,522 | 2,436,009 | 2,402,158 | 0.987 | 0.986 | 0 | 297,097, 0 | 0 |
 | WOL_UK | 435/30 → 379/16 | 693/85 → 691/84 | +22/−78; +66/−68 | 440,192 of 440,192 | 1,818,822 | 1,818,909 | 1,774,895 | 0.976 | 0.976 | 0 | 177,524, 0 | 0 |
 | UL_US | 609/53 → 484/27 | 567/136 → 566/137 | +61/−186; +58/−59 | 575,911 of 575,911 | 2,657,185 | 2,657,522 | 2,614,284 | 0.984 | 0.984 | 0 | 294,759, 0 | 0 |
-| IP_UK ² | 562/41 → 433/21 | 772/89 → 787/85 | +44/−173; +111/−96 | 1,025,065 of 1,025,065 | 12,725,707 | 12,142,466 | 12,315,608 | 0.968 | 1.014 | 0 | 309,581, 0 | 0 |
+| IP_UK | 562/41 → 433/21 | 772/89 → 795/87 | +44/−173; +110/−87 | 1,025,103 of 1,025,103 | 12,725,707 | 12,142,466 | 12,272,667 | 0.964 | 1.011 | 0 | 309,651, 0 | 0 |
 | PA_UK | 604/59 → 295/11 | 798/100 → 816/99 | +82/−391; +141/−123 | 494,934 of 494,934 | 2,371,203 | 1,681,326 | 1,646,176 | 0.694 | 0.979 | 0 | 246,971, 0 | 0 |
 | ULSG_US | 600/56 → 421/23 | 794/165 → 808/163 | +39/−218; +74/−60 | 538,547 of 538,547 | 3,009,697 | 3,010,430 | 2,972,211 | 0.988 | 0.987 | 0 | 386,204, 0 | 0 |
 | WP_UK | 399/33 → 340/17 | 1,134/124 → 1,132/123 | +18/−77; +98/−100 | 680,672 of 680,672 | 2,310,760 | 2,049,579 | 2,060,040 | 0.891 | 1.005 | 0 | 396,436, 0 | 0 |
 | VUL_US ² | 787/65 → 626/37 | 897/181 → 890/184 | +134/−295; +81/−88 | 821,281 of 821,281 | 5,856,114 | 5,856,056 | 5,727,887 | 0.978 | 0.978 | 2 ¹ | 654,239, 0 | 0 |
-| DIA_US | 1,093/93 → 622/18 | 1,110/154 → 1,138/154 | +90/−561; +155/−127 | 846,033 of 846,033 | 2,359,215 | 2,357,946 | 2,313,465 | 0.981 | 0.981 | 0 | 541,797, 0 | 36 ⁴ |
+| DIA_US | 1,093/93 → 622/18 | 1,110/154 → 1,138/154 | +90/−561; +155/−127 | 846,033 of 846,033 | 2,359,215 | 2,357,946 | 2,313,465 | 0.981 | 0.981 | 0 | 541,797, 0 | 36 ⁵ |
 | IUL_US | 740/68 → 547/28 | 1,070/202 → 1,066/203 | +63/−256; +110/−114 | 1,708,114 of 1,708,114 | 9,322,954 | 9,323,111 | 9,202,480 | 0.987 | 0.987 | 0 | 464,902, 0 | 0 |
 | FIA_US | 820/76 → 602/27 | 1,215/200 → 1,220/199 | +28/−246; +107/−102 | 1,257,766 of 1,257,766 | 2,855,135 | 2,855,433 | 2,876,900 | 1.008 | 1.008 | 0 | 668,122, 0 | 0 |
 | VA_US | 1,076/90 → 756/36 | 1,385/241 → 1,404/240 | +81/−401; +144/−125 | 1,863,329 of 1,863,329 | 4,002,176 | 4,002,199 | 4,434,731 | 1.108 | 1.108 | 0 | 1,132,590, 0 | 0 |
 | RILA_US | 877/81 → 528/23 | 1,436/202 → 1,447/202 | +24/−373; +130/−119 | 606,479 of 606,479 | 3,488,695 | 3,485,193 | 3,651,735 | 1.047 | 1.048 | 4 ¹ | 1,153,414, 0 | 0 |
-| MYGA_US ² | 706/75 → 506/27 | 798/160 → 801/160 | +25/−225; +75/−72 | 625,683 of 625,683 | 2,340,005 | 2,340,125 | 2,455,753 | 1.049 | 1.049 | 0 | 678,293, 0 | 0; 60 ⁵ |
-| **all 19** | 12,016/1,072 → 8,381/414 | 15,802/2,579 → 15,902/2,566 | +973/−4,608; +1,756/−1,656 | all | | | | 0.694–1.108 | 0.949–1.108 | | 8,624,785, 0 | |
+| MYGA_US | 706/75 → 506/27 | 798/160 → 802/161 | +25/−225; +74/−70 | 626,189 of 626,189 | 2,340,005 | 2,340,125 | 2,410,710 | 1.030 | 1.030 | 0 | 671,713, 0 | 0; 60 ⁶ |
+| **all 19** | 12,016/1,072 → 8,381/414 | 15,802/2,579 → 15,946/2,570 | +973/−4,608; +1,755/−1,611 | all | | | | 0.694–1.108 | 0.949–1.108 | | 8,618,517, 0 | |
 
 How each figure was taken:
 - **Lines and cells.** These count code lines: docstrings, comments and blank lines are left out, and a cell's
@@ -84,10 +84,10 @@ above the dense limit (65,536 entries), so their values are kept in the hash sto
 - VUL: `sa_pricing_pp_at`, 1465 × 9 × 9;
 - RILA: `opt_component_at` and `opt_component_pp`, 1203 × 7 × 9.
 
-² Measured on `d4f15ac`, the tables-only compiler before `ea86cae`. Each of these four texts, and its released text,
+² Measured on `d4f15ac`, the tables-only compiler before `ea86cae`. Each of these two texts, and its released text,
 was translated again on `ea86cae`; every generated `.py`, `.pyx` and `.pxd` file is byte-identical to `d4f15ac`'s
-(10 files a build; 8 for the released Term_US). So the builds and their figures are the same on `ea86cae`. The other
-fifteen were built and measured on `ea86cae`.
+(10 files a build; 8 for the released Term_US). So the builds and their figures are the same on `ea86cae`. The released
+MYGA and IP texts were measured the same way; every other build was made and measured on `ea86cae`.
 
 ³ ⁴ ⁵ Section 3.
 
@@ -107,9 +107,9 @@ the change from the released text, summed over the nineteen models; the per-mode
 
 | bucket | Data lines | Data cells | Projection lines | Projection cells | items | models |
 |---|---:|---:|---:|---:|---:|---|
-| 1 row attribute read | -1,804 | -395 | -7 | -15 | 1041 | 19 |
-| 2 text decode from the row | -362 | -120 | +42 | -1 | 259 | 19 |
-| 3 keyed table read | -653 | -47 | +78 | +2 | 261 | 19 |
+| 1 row attribute read | -1,804 | -395 | -3 | -13 | 1041 | 19 |
+| 2 text decode from the row | -362 | -120 | +81 | +0 | 227 | 19 |
+| 3 keyed table read | -653 | -47 | +79 | +3 | 260 | 19 |
 | 4 membership | -488 | -78 | -46 | -1 | 116 | 15 |
 | 5 step lookup (asof) | -131 | -7 | +4 | +2 | 11 | 2: RILA_US, MYGA_US |
 | 6 per-policy sub-table / prefix view | -197 | -11 | +29 | +0 | 45 | 4: IP_UK, DIA_US, FIA_US, VA_US |
@@ -120,8 +120,8 @@ the change from the released text, summed over the nineteen models; the per-mode
 | C domain rule | | | | | 0 | none |
 | E other | | | | | 0 | none |
 
-Totals: Data 12,016 → 8,381 code lines and 1,072 → 414 cells; Projection 15,802 → 15,902 lines and 2,579 → 2,566
-cells. Each model's buckets sum to its change exactly. 282 items carry an override of the rules' class, each with a
+Totals: Data 12,016 → 8,381 code lines and 1,072 → 414 cells; Projection 15,802 → 15,946 lines and 2,579 → 2,570
+cells. Each model's buckets sum to its change exactly. 246 items carry an override of the rules' class, each with a
 one-line note (`sech/harness/blocks_overrides/`).
 
 Most of the change is in `Data`: the per-policy attribute vectors (bucket 1), the decoded 0/1 vectors (2), the padded
@@ -134,6 +134,20 @@ membership test of `(point_id, month)`. Its bound, the point's last premium mont
 from the point's rows of `Data.premiums_by_mth` (bucket 6), in place of the released `Data.premium_last()[idx]`.
 Read as a local in the pricing cell, the bound left the power `v ** (k / 12)` in the loop boxed (1.474); read through
 the cell, the power is memoised as in the released build (0.981).
+
+**Released helpers kept.** Where the released text has a cached helper cell, a per-key reader or a per-policy
+accessor, the tables-only text keeps it: the released name, signature and callers, with only the helper's read
+changed from the array to the row or the table.
+- MYGA_US `mort_rate_at(a)`: the mortality table read by key once per age, as the released cell reads its array;
+  `mort_rate(t)` is the released cell.
+- IP_UK `is_escalating()` and `recovery_code()`, WholeLife_US `dividend_option_code()`, `premium_period_code()`,
+  `annual_premium()` and `pua_rider_premium()`, and ULB_UK `wd_pattern_code()`: per-policy accessors that decode the
+  row's text once per policy into the released integer codes (bucket 2), or read the row (bucket 1). Their callers
+  are the released cells, comparing the released code References, so no per-month cell compares text.
+
+An earlier tables-only text had folded these into their callers; keeping them lowered the ratio (b) of MYGA from
+1.049 to 1.030, IP from 1.014 to 1.011 and WholeLife from 0.988 to 0.980, and left ULB's within 0.1% (0.983 to
+0.984).
 
 ## 3. Domain
 
@@ -195,7 +209,7 @@ each build. The texts were not changed to avoid these costs.
 | model | (b) | extra per dump | where |
 |---|---:|---:|---|
 | VA_US | 1.108 | +298.5M | The table-read helper +44.7M, 22.3M of it in the sub-table's prefix range, and the class module +62.2M. `inv_return_mth` +31.8M and `scenario_rate`: bucket 6, a search of the point's scenario and subaccount sub-table index in place of the padded arrays with `return_first_mths` and `rate_first_mths`. The interpreter +39.8M, mainly int keys boxed for those reads under `charge_income`'s and the surrender cells' inlined callees. `db_pp`, `free_wd_avail` and `net_cf` are unchanged cells whose cost moved with inlining; `expenses`, `free_wd_allow` and `charge_pp_due` moved the other way. |
-| MYGA_US | 1.049 | +48.6M | The helper +14.1M and the class module +13.5M. `mort_rate` +7.9M: bucket 3, the mortality table read by key, in place of the padded array read of the removed `mort_rate_at`. `wd_scheduled_pp` +2.3M (bucket 3, keyed read) and `scenario_rate` +1.4M (bucket 5, `asof`). `redeclare_month` +3.8M, an unchanged cell no longer inlined. |
+| MYGA_US | 1.030 | +14.8M | The table-read helper +14.1M (`PreparedTable.code_ll` 10.7M, `asof_at` 9.0M, `position` 5.0M, some inlined into the class module, +11.0M). `mort_rate_at` 0.85M: the mortality table read by key once per age, as the released cell reads its array, with `mort_rate` the released cell. `wd_scheduled_pp` +2.3M (bucket 3, keyed read) and `scenario_rate` +1.4M (bucket 5, `asof`). `redeclare_month` +3.8M, an unchanged cell no longer inlined. Less in the removed extents: `Data.scenario_last_mth` −4.5M, `Data.wd_last_mth` −2.5M. |
 | RILA_US | 1.048 | +119.8M | The helper +32.9M and the class module +34.4M. `opt_portfolio_abs_at` +10.1M, an unchanged cell no longer inlined. The count cell `market_scenario_count` +8.1M against the removed extent `scenario_last_mth` −8.1M (bucket 4). `lapse_rate_base_py` +1.6M: bucket 3, the lapse table read by key in place of the year and rate vectors. |
 
 ## 5. Stack depth
@@ -228,7 +242,7 @@ on this machine.
 ## Reproduction
 
 - **Released models:** lifelib-products main `4de4d352`.
-- **Tables-only texts:** this branch at `303782e2`.
+- **Tables-only texts:** this branch at `5cb6f0a9`.
 - **Harness:** `sech/harness/`:
   - `sech.py` (`values`, `build`, `check`, `ir`, `count`);
   - `blocks.py` and `blocks_md.py` (section 2), `blocks_sites.py --compare` (sites);

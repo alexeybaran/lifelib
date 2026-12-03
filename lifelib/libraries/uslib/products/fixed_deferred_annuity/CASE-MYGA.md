@@ -28,10 +28,10 @@ formulas, its spelling and its refusals (section 4). The rule and the other eigh
 | | Released model | Tables-only version |
 |---|---:|---:|
 | `Data` | 706 code lines, 75 cells | **506 code lines, 27 cells** |
-| `Projection` | 798 code lines, 160 cells | 801 code lines, 160 cells |
+| `Projection` | 798 code lines, 160 cells | 802 code lines, 161 cells |
 | Values | | identical to the released model's, bit for bit |
 | Instructions per projection, released text on `eb7fcc4` | 2,340,005 | |
-| Instructions per projection, on `ea86cae` | 2,340,125 | 2,455,753 (**+4.9%**) |
+| Instructions per projection, on `ea86cae` | 2,340,125 | 2,410,710 (**+3.0%**) |
 
 Measured on a cloud machine, on the model's 14 committed policies. The DV01 and CS01 model on this text, with its
 timings at one and four workers, is in section 6.
@@ -135,11 +135,11 @@ def wd_schedules_by_number():
 
 ### A table read keyed by age: `mort_rate` and its `Data` cells
 
-The numbering of the sexes, `Data.mort_schedule`, is the same in both versions. In the released model
-`Projection.mort_rate(t)` (4 code lines) returns 0.0 in a month the policy is not in force and otherwise
-`mort_rate_at(age(t))`, which refuses an age outside the table's ages for the policy's sex and reads a padded array.
-The tables-only version has no `mort_rate_at`: `mort_rate` reads the re-keyed table directly, after the same
-refusal, with the released message, written as a membership test.
+The numbering of the sexes, `Data.mort_schedule`, is the same in both versions, and so is `Projection.mort_rate(t)`
+(4 code lines): 0.0 in a month the policy is not in force, otherwise `mort_rate_at(age(t))`, cached by age. In the
+released model `mort_rate_at` refuses an age outside the table's ages for the policy's sex and reads a padded array.
+In the tables-only version it makes the same refusal, with the released message, written as a membership test, and
+reads the re-keyed table by key.
 
 Released model, 32 code lines (36 with `mort_rate`):
 
@@ -183,7 +183,7 @@ def mort_table_array():
     return out
 ```
 
-Tables-only version, 15 code lines with `mort_rate` (14 below, and the line of `Data.model_points` that puts the
+Tables-only version, 16 code lines with `mort_rate` (15 below, and the line of `Data.model_points` that puts the
 policy's number in its row):
 
 ```python
@@ -191,7 +191,9 @@ policy's number in its row):
 def mort_rate(t):
     if not is_active(t):
         return 0.0
-    a = age(t)
+    return mort_rate_at(age(t))
+# Projection.mort_rate_at
+def mort_rate_at(a):
     key = (a, mort_schedule())
     if key not in data.mort_rates_by_number().index:                 # noqa: F821
         raise ValueError(f"point_id {point_id}: the mortality table gives no rate at "  # noqa
@@ -231,8 +233,8 @@ space, and its lines include its `def`.
 | | `Data` | `Projection` |
 |---|---|---|
 | released model | 706 code lines, 75 cells | 798 code lines, 160 cells |
-| tables-only version | **506 code lines (−200), 27 cells**: 22 identical to the released model, 5 new, 53 removed | **801 code lines (+3), 160 cells**: 110 identical, 48 changed, 2 new, 2 removed |
-| code lines changed | +25/−225 | +75/−72 |
+| tables-only version | **506 code lines (−200), 27 cells**: 22 identical to the released model, 5 new, 53 removed | **802 code lines (+4), 161 cells**: 111 identical, 48 changed, 2 new, 1 removed |
+| code lines changed | +25/−225 | +74/−70 |
 
 `Projection` is the same size because the formulas are the same; the saving is in `Data`, which no longer holds a
 second copy of the inputs. What changes in `Projection` is what a line says. 27 attribute cells and 14 decodes read
@@ -245,7 +247,7 @@ By bucket (`sech/harness/blocks.py`; every remaining difference from the release
 |---|---|---|
 | 1 row attribute read, keyed by `point_id` | 23 vector cells removed, `model_points` added: −64 lines, −22 cells | 27 cells and the Space formula read the row; the `point_id()` cell and the `idx` Reference give way to the `point_id` Reference: −2 lines, −1 cell |
 | 2 text decode from the row | 14 decoded vectors removed: −42 lines, −14 cells | the 14 `is_*` cells compare the row's text: 0 lines |
-| 3 keyed table read | 5 padded arrays removed, 4 re-keyed tables added: −28 lines, −1 cell | `wd_scheduled_pp`, `surr_charge_age_cap_at`, `surr_charge_rate`, `mva_duration_factor` and `mort_rate` read by key; `mva_factor_at` added, `mort_rate_at` removed: +4 lines |
+| 3 keyed table read | 5 padded arrays removed, 4 re-keyed tables added: −28 lines, −1 cell | `wd_scheduled_pp`, `surr_charge_age_cap_at`, `surr_charge_rate`, `mva_duration_factor` and `mort_rate_at` read by key; `mva_factor_at` added: +5 lines, +1 cell |
 | 4 membership | 9 count and extent cells and the `read_last_mth` Reference removed: −40 lines, −9 cells | `proj_len` checks that the last age is in the table: 0 lines |
 | 5 step lookup | the two rate arrays removed: −26 lines, −2 cells | `scenario_rate` reads `scenario_table()` with `asof`; `scenario_table` added: +1 line, +1 cell |
 | 6 sub-table | none | none |
@@ -278,7 +280,7 @@ unchanged.
 |---|---|---:|---:|
 | released model | compiler with the fast-SEC change, `eb7fcc4` | 2,340,005 | 1 |
 | released model | tables-only compiler, `ea86cae` | 2,340,125 | 1.000 |
-| tables-only version | tables-only compiler, `ea86cae` | **2,455,753** | **1.049** |
+| tables-only version | tables-only compiler, `ea86cae` | **2,410,710** | **1.030** |
 
 These are single-machine cloud diagnostics; pins and machine are in the appendix.
 
@@ -286,22 +288,27 @@ Method: the 14 committed policies of `model_point_table_sec.csv`, in table order
 projections), on the *per-policy route*: each projection creates the policy's item, reads one cell that sums
 `net_cf(t)` over the policy's frame, and deletes the item. Instructions are counted with callgrind only inside that
 loop, on a second pass after a warm one; each figure is the mean of two concurrent counts (`sech/harness/sech.py ir`).
-The figures were taken on `d4f15ac`, the tables-only compiler before `ea86cae`. Translated again on `ea86cae`, both
-texts generate byte-identical sources, so the builds are the same.
+The released text's figure was taken on `d4f15ac`, the tables-only compiler before `ea86cae`; translated again on
+`ea86cae`, it generates byte-identical sources, so the build is the same.
 
-Checks: the tables-only version gives the released model's values bit for bit in modelx (625,683 of 625,683 values:
+Checks: the tables-only version gives the released model's values bit for bit in modelx (626,189 of 626,189 values:
 every value the released model caches when its sample runs, on all 14 policies, against the tables-only version's
 value for the same cell and arguments). Compiled, it gives modelx's values on all 14 policies. The build has no
 translate warning, the strict table-read switch passes, no pandas function runs during the measured loop, and no
 cell has a vector site or a lowered reduction (the released build has none either).
 
-Where the 4.9% comes from, in one callgrind dump of each build on `ea86cae` (`sech/harness/cellcost.py`), +48.6
+Where the 3.0% comes from, in one callgrind dump of each build on `ea86cae` (`sech/harness/cellcost.py`), +14.8
 million instructions in all:
-- the compiled table-read helper, +14.1M, and the class module, +13.5M;
-- `mort_rate`, +7.9M: the mortality table read by key (bucket 3), in place of the padded array of `mort_rate_at`;
+- the compiled table-read helper, +14.1M (`PreparedTable.code_ll` 10.7M, `asof_at` 9.0M, `position` 5.0M, some of it
+  inlined into the class module, +11.0M);
+- `mort_rate_at`, 0.85M: the mortality table read by key (bucket 3), once per age as the released cell reads its
+  array; `mort_rate` is the released cell, at the released cost;
 - `wd_scheduled_pp`, +2.3M (bucket 3), and `scenario_rate`, +1.4M (bucket 5, `asof`);
 - `redeclare_month`, +3.8M: an unchanged cell that is no longer inlined;
 - less in the removed extents: `Data.scenario_last_mth` −4.5M and `Data.wd_last_mth` −2.5M.
+
+An earlier tables-only text read the table in `mort_rate(t)` itself, once a month, with no `mort_rate_at`: 2,455,753
+instructions per projection, 1.049. Keeping the released per-age cell brought it to 1.030.
 
 ## 4. Kept exactly as in the released model
 
@@ -316,7 +323,7 @@ Everything that is not a table read:
   released line breaks;
 - the actuarial logic, and every refusal about the inputs or the contract, with the released model's messages: the
   issue-age bounds and the check that the mortality table reaches age 99 (`proj_len`); an attained age the
-  mortality table lacks (`mort_rate`); a month before the later of the scenario's first and 0 (`scenario_rate`); the
+  mortality table lacks (`mort_rate_at`); a month before the later of the scenario's first and 0 (`scenario_rate`); the
   checks of every input table, including the bounds of 2**53 and the refusal of a negative age; the check that every
   numeric model point column holds numbers and that every point label is a whole number (both run when the model
   point table is loaded, in `Data.model_points`); the guards against division by zero (`mgsv_rate_statutory`,
@@ -331,7 +338,7 @@ Everything that is not a table read:
 | `scenario_rate` clamps `t` to the last month the arrays hold, `read_last_mth`, 1,321 | not emulated: past month 1,321 the text reads the scenario's row for the month; `read_last_mth` removed (an array accident, below) |
 | `wd_scheduled_pp` returns 0 past the array's last month | `key not in table.index` returns 0.0 |
 | `surr_charge_rate` returns 0 outside the schedule's years | `key not in table.index` returns 0.0 |
-| `mort_rate_at` raises a `ValueError` naming the policy and the age outside the table's ages for the sex | kept in `mort_rate`, with the released message, written as `key not in data.mort_rates_by_number().index`; `mort_rate_at` removed |
+| `mort_rate_at` raises a `ValueError` naming the policy and the age outside the table's ages for the sex | kept, with the released message, written as `key not in data.mort_rates_by_number().index` |
 | `proj_len` refuses a policy whose mortality table stops before age 99, reading the table's last age from an extent array | kept, written as `(maturity_age - 1, mort_schedule()) not in data.mort_rates_by_number().index` |
 
 The committed policies reach none of these error paths. The domain grid (`sech/harness/domaingrid.py`) calls every
@@ -406,7 +413,7 @@ policy at position 7 is the item of `point_id` 8).
 Released model: lifelib-products main `4de4d352`, whose `MYGA_US_SEC` is the text of the compile-step commit
 `d9788b0c5b92bf7859bcd610518b3a34cd143120`. Tables-only version: `alexeybaran/lifelib`, branch
 `r5/myga-sec-readable`, folder `lifelib/libraries/uslib/products/fixed_deferred_annuity/MYGA_US_SECH`, commit
-`3053fb56`; `dv01_sech` and `run_dv01_sech.py` at `44e246e2`. The code blocks in section 1 are the committed text with
+`8707b007`; `dv01_sech` and `run_dv01_sech.py` at `44e246e2`. The code blocks in section 1 are the committed text with
 docstrings left out; the `# Space.cell` line above each cell is added. Harness: `sech/harness/` (`sech.py count`,
 `values`, `build`, `check`, `ir`; `blocks.py`; `cellcost.py`; `domaingrid.py`).
 

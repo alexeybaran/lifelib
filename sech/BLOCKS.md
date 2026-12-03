@@ -59,17 +59,17 @@ Buckets:
 
 The committed `X_SECH` texts are now **the released `X_SEC` text with table improvements only** (`sech/CASE-ALL.md`):
 buckets 1 to 6 keep the higher-level form, and every other item takes the released text. Reconciled by `blocks.py`
-on the committed texts at `303782e2`, with the override files as committed: every remaining difference from the
+on the committed texts at `5cb6f0a9`, with the override files as committed: every remaining difference from the
 released text is in buckets 1 to 6. Buckets 7, 8, 9, B, C and E are empty in every model, and nothing is unclassed.
-282 items carry an override, listed in section 6.
+246 items carry an override, listed in section 6.
 
 Totals per bucket:
 
 | bucket | Data lines | Data cells | Projection lines | Projection cells | items | models |
 |---|---:|---:|---:|---:|---:|---|
-| 1 row attribute read | -1,804 | -395 | -7 | -15 | 1041 | 19 |
-| 2 text decode from the row | -362 | -120 | +42 | -1 | 259 | 19 |
-| 3 keyed table read | -653 | -47 | +78 | +2 | 261 | 19 |
+| 1 row attribute read | -1,804 | -395 | -3 | -13 | 1041 | 19 |
+| 2 text decode from the row | -362 | -120 | +81 | +0 | 227 | 19 |
+| 3 keyed table read | -653 | -47 | +79 | +3 | 260 | 19 |
 | 4 membership | -488 | -78 | -46 | -1 | 116 | 15 |
 | 5 step lookup (asof) | -131 | -7 | +4 | +2 | 11 | 2: RILA_US, MYGA_US |
 | 6 per-policy sub-table / prefix view | -197 | -11 | +29 | +0 | 45 | 4: IP_UK, DIA_US, FIA_US, VA_US |
@@ -135,14 +135,14 @@ Line deltas, `Projection`:
 | model | 1 | 2 | 3 | 4 | 5 | 6 | total | released → higher |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Term_US | -1 | +0 | +2 |  |  |  | +1 | 268 → 269 |
-| ULB_UK | -2 | -5 | +0 |  |  |  | -7 | 546 → 539 |
+| ULB_UK | -2 | +5 | +0 |  |  |  | +3 | 546 → 549 |
 | CI_UK | -2 | +0 | +0 | +0 |  |  | -2 | 648 → 646 |
-| WholeLife_US | -6 | -5 | +7 |  |  |  | -4 | 550 → 546 |
+| WholeLife_US | -2 | +16 | +7 |  |  |  | +21 | 550 → 571 |
 | Term_UK | -2 | +0 | +0 | -2 |  |  | -4 | 531 → 527 |
 | SPIA_US | +0 | +17 | +2 |  |  |  | +19 | 590 → 609 |
 | WOL_UK | -2 |  | +0 |  |  |  | -2 | 693 → 691 |
 | UL_US | +2 | +0 | +6 | -9 |  |  | -1 | 567 → 566 |
-| IP_UK | +4 | -6 | +12 |  |  | +5 | +15 | 772 → 787 |
+| IP_UK | +4 | +2 | +12 |  |  | +5 | +23 | 772 → 795 |
 | PA_UK | +4 | +13 | +1 |  |  |  | +18 | 798 → 816 |
 | ULSG_US | -1 | +8 | +11 | -4 |  |  | +14 | 794 → 808 |
 | WP_UK | -2 | +0 | +0 |  |  |  | -2 | 1,134 → 1,132 |
@@ -152,22 +152,22 @@ Line deltas, `Projection`:
 | FIA_US | -1 | +0 | +2 | +0 |  | +4 | +5 | 1,215 → 1,220 |
 | VA_US | -2 | +0 | +5 |  |  | +16 | +19 | 1,385 → 1,404 |
 | RILA_US | -2 | +0 | +7 | +3 | +3 |  | +11 | 1,436 → 1,447 |
-| MYGA_US | -2 | +0 | +4 | +0 | +1 |  | +3 | 798 → 801 |
-| **all** | **-7** | **+42** | **+78** | **-46** | **+4** | **+29** | **+100** | **15,802 → 15,902** |
+| MYGA_US | -2 | +0 | +5 | +0 | +1 |  | +4 | 798 → 802 |
+| **all** | **-3** | **+81** | **+79** | **-46** | **+4** | **+29** | **+144** | **15,802 → 15,946** |
 
 Cell deltas, `Projection`:
 
 | model | 1 | 2 | 3 | 4 | 5 | 6 | total | released → higher |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Term_US | -1 | +0 | +0 |  |  |  | -1 | 64 → 63 |
-| ULB_UK | -1 | -1 | +0 |  |  |  | -2 | 89 → 87 |
+| ULB_UK | -1 | +0 | +0 |  |  |  | -1 | 89 → 88 |
 | CI_UK | -1 | +0 | +0 | +0 |  |  | -1 | 80 → 79 |
-| WholeLife_US | -3 | +2 | +0 |  |  |  | -1 | 118 → 117 |
+| WholeLife_US | -1 | +0 | +0 |  |  |  | -1 | 118 → 117 |
 | Term_UK | -1 | +0 | +0 | +0 |  |  | -1 | 91 → 90 |
 | SPIA_US | -1 | +0 | +0 |  |  |  | -1 | 98 → 97 |
 | WOL_UK | -1 |  | +0 |  |  |  | -1 | 85 → 84 |
 | UL_US | +1 | +0 | +0 | +0 |  |  | +1 | 136 → 137 |
-| IP_UK | -1 | -2 | +0 |  |  | -1 | -4 | 89 → 85 |
+| IP_UK | -1 | +0 | +0 |  |  | -1 | -2 | 89 → 87 |
 | PA_UK | -1 | +0 | +0 |  |  |  | -1 | 100 → 99 |
 | ULSG_US | -1 | +0 | +0 | -1 |  |  | -2 | 165 → 163 |
 | WP_UK | -1 | +0 | +0 |  |  |  | -1 | 124 → 123 |
@@ -177,8 +177,8 @@ Cell deltas, `Projection`:
 | FIA_US | -1 | +0 | +0 | +0 |  | +0 | -1 | 200 → 199 |
 | VA_US | -1 | +0 | +0 |  |  | +0 | -1 | 241 → 240 |
 | RILA_US | -1 | +0 | +0 | +0 | +1 |  | +0 | 202 → 202 |
-| MYGA_US | -1 | +0 | +0 | +0 | +1 |  | +0 | 160 → 160 |
-| **all** | **-15** | **-1** | **+2** | **-1** | **+2** | **+0** | **-13** | **2,579 → 2,566** |
+| MYGA_US | -1 | +0 | +1 | +0 | +1 |  | +1 | 160 → 161 |
+| **all** | **-13** | **+0** | **+3** | **-1** | **+2** | **+0** | **-9** | **2,579 → 2,570** |
 
 Sections 1 to 5 below describe the texts made earlier from each model's SE text, measured on the proposed compiler
 `e23959e`, before the tables-only rule; they are kept as the record of that comparison. The stack depth of the
@@ -533,7 +533,7 @@ Most of the gap is the text.
 
 ## 6. Overrides
 
-282 overrides in 19 files (`sech/harness/blocks_overrides/`), for the tables-only texts. "Rule's class" is
+246 overrides in 19 files (`sech/harness/blocks_overrides/`), for the tables-only texts. "Rule's class" is
 what the rules gave the item before the override.
 
 | model | item | bucket | rule's class | note |
@@ -544,14 +544,10 @@ what the rules gave the item before the override.
 | Term_US | Projection.`band` | 1 | 1 | the row's band column (Data.model_points holds Data.band), in place of Data.band()[idx] |
 | Term_US | Projection.`policy_term` | 2 | unclassed | decoded from the row's plan text, int(plan()[1:]), in place of Data.policy_term()[idx] |
 | Term_US | Projection.`prem_cycle` | 2 | unclassed | decoded from the row's premium_mode text in place of Data.prem_cycle()[idx] |
-| ULB_UK | Data.`wd_pattern_code` | 2 | 1 | integer code vector decoded from the wd_pattern text; wd_rate now compares the row's text |
+| ULB_UK | Data.`wd_pattern_code` | 2 | 1 | integer code vector decoded from the wd_pattern text; Projection.wd_pattern_code decodes the row's text once per policy |
 | ULB_UK | Data.`gmdb_flag` | 1 | 2 | a boolean column the released text parses through its text; the higher text reads the boolean from the row, as its Projection reader does |
-| ULB_UK | Projection.`wd_pattern_code` | 2 | unclassed | accessor of the decoded code vector; wd_rate now compares the row's text |
 | ULB_UK | Projection.`surr_rate` | 1 | B | point_id() read as the point_id Reference only |
 | ULB_UK | Projection.`allowance_cum_pp` | 1 | B | point_id() read as the point_id Reference only |
-| ULB_UK | Projection.`NONE` | 2 | unclassed | wd_pattern code constant; wd_rate now compares the row's text |
-| ULB_UK | Projection.`ALLOWANCE_5PCT` | 2 | unclassed | wd_pattern code constant; wd_rate now compares the row's text |
-| ULB_UK | Projection.`CUSTOM` | 2 | unclassed | wd_pattern code constant; wd_rate now compares the row's text |
 | CI_UK | Data.`children_cover` | 1 | 2 | a boolean column the released text parses through its text; the higher text reads the boolean from the row, as its Projection reader does |
 | CI_UK | Data.`indexation` | 1 | 2 | a boolean column the released text parses through its text; the higher text reads the boolean from the row, as its Projection reader does |
 | CI_UK | Data.`i_ci_array` | 3 | unclassed | the released interpolation kept, its result a frame keyed by (rate_group, age) read by .loc in place of the padded [group, age] array |
@@ -563,34 +559,11 @@ what the rules gave the item before the override.
 | CI_UK | Projection.`is_reviewable` | 2 | unclassed | compares the row's premium_guarantee text in place of Data.is_reviewable()[idx] |
 | CI_UK | Projection.`proj_len` | 1 | 1 | point_id() read as the point_id Reference only |
 | CI_UK | Projection.`check_claim_split_resid` | 1 | B | point_id() read as the point_id Reference only |
-| WholeLife_US | Data.`dividend_option_code` | 2 | 1 | code vector decoded from the dividend_option text; Projection compares the row's text |
+| WholeLife_US | Data.`dividend_option_code` | 2 | 1 | code vector decoded from the dividend_option text; Projection.dividend_option_code decodes the row's text once per policy |
 | WholeLife_US | Data.`has_premium_rate` | 4 | 3 | 0/1 presence vector; premium_rate tests key in table.index |
 | WholeLife_US | Data.`has_np_guar` | 4 | 3 | 0/1 presence vector; np_guar tests key in table.index |
 | WholeLife_US | Projection.`is_par` | 2 | unclassed | compares product() text with WL_PAR in place of the decoded vector |
-| WholeLife_US | Projection.`premium_period_code` | 2 | unclassed | code accessor; callers compare premium_period() text |
-| WholeLife_US | Projection.`dividend_option_code` | 2 | unclassed | code accessor; callers use the is_div_* text decodes |
-| WholeLife_US | Projection.`annual_premium` | 1 | unclassed | accessor at [idx]; premium_pp_ann reads the row's column inline, one move with it |
-| WholeLife_US | Projection.`pua_rider_premium` | 1 | unclassed | accessor at [idx]; rider_premium_pp_ann and mec_flag read the row's column inline, one move with them |
-| WholeLife_US | Projection.`is_blended` | 2 | unclassed | dividend_option() text compare in place of the code |
-| WholeLife_US | Projection.`policy_term` | 2 | B | premium_period() text compares in place of codes |
-| WholeLife_US | Projection.`mec_flag` | 2 | B | premium_period() text compare in place of the code; pua_rider_premium read from the row (1) |
 | WholeLife_US | Projection.`prem_cycle` | 2 | unclassed | decodes premium_mode text in place of the Data code vector |
-| WholeLife_US | Projection.`premium_pp_ann` | 1 | B | reads annual_premium from the row inline; the removed accessor's move |
-| WholeLife_US | Projection.`premium_net_pp_ann` | 2 | unclassed | is_reduce_prem() in place of the dividend option code compare |
-| WholeLife_US | Projection.`rider_premium_pp_ann` | 1 | B | reads pua_rider_premium from the row inline; the removed accessor's move |
-| WholeLife_US | Projection.`div_to_pua` | 2 | unclassed | is_div_pua()/is_reduce_prem() in place of the dividend option code compares |
-| WholeLife_US | Projection.`div_cash` | 2 | unclassed | is_div_cash() in place of the dividend option code compare |
-| WholeLife_US | Projection.`div_accum` | 2 | unclassed | is_div_accum() in place of the dividend option code compare |
-| WholeLife_US | Projection.`pua_face_offset` | 2 | unclassed | is_reduce_prem() in place of the dividend option code compare |
-| WholeLife_US | Projection.`TO_100` | 2 | unclassed | integer code constant removed; premium_period text compared |
-| WholeLife_US | Projection.`PAY_10` | 2 | unclassed | integer code constant removed; premium_period text compared |
-| WholeLife_US | Projection.`PAY_20` | 2 | unclassed | integer code constant removed; premium_period text compared |
-| WholeLife_US | Projection.`TO_65` | 2 | unclassed | integer code constant removed; premium_period text compared |
-| WholeLife_US | Projection.`PUA` | 2 | unclassed | integer code constant removed; dividend_option text compared |
-| WholeLife_US | Projection.`CASH` | 2 | unclassed | integer code constant removed; dividend_option text compared |
-| WholeLife_US | Projection.`ACCUM` | 2 | unclassed | integer code constant removed; dividend_option text compared |
-| WholeLife_US | Projection.`REDUCE_PREM` | 2 | unclassed | integer code constant removed; dividend_option text compared |
-| WholeLife_US | Projection.`NONE` | 2 | unclassed | integer code constant removed; dividend_option text compared |
 | Term_UK | Data.`wop_pipeline_count` | 1 | B | returns the Series keyed by point_id in place of a numpy vector read at [idx] |
 | Term_UK | Data.`wop_pipeline_last` | 1 | B | returns the Series keyed by point_id in place of a numpy vector read at [idx] |
 | Term_UK | Data.`indexation` | 1 | 2 | a boolean column the released text parses through its text; the higher text reads the boolean from the row, as its Projection reader does |
@@ -635,19 +608,13 @@ what the rules gave the item before the override.
 | UL_US | Projection.`coi_rate_guar_py` | 4 | 3 | the y < 1 range guard and refusal dropped for the table's KeyError; padded array read becomes .loc (3) |
 | UL_US | Projection.`coi_rate_last_year` | 4 | 3 | the no-scale guard and refusal dropped for the table's KeyError; per-policy vector read becomes .loc (3) |
 | UL_US | Projection.`lapse_rate_base_py` | 4 | 3 | the y < 1 range guard and refusal dropped for the table's KeyError; padded array read becomes .loc (3) |
-| IP_UK | Data.`escalation_rpi` | 2 | 1 | 0/1 vector decoded from the escalation text; Projection compares the row's escalation to "RPI" |
-| IP_UK | Data.`recovery_code` | 2 | 1 | code vector decoded from the recovery_basis text; Projection compares the row's recovery_basis to "exit" |
+| IP_UK | Data.`escalation_rpi` | 2 | 1 | 0/1 vector decoded from the escalation text; Projection.is_escalating decodes the row's text once per policy |
+| IP_UK | Data.`recovery_code` | 2 | 1 | code vector decoded from the recovery_basis text; Projection.recovery_code decodes the row's text once per policy |
 | IP_UK | Data.`cohort_z_max` | 6 | 4 | per-point largest-z vector removed; Projection.claim_dur_init loops over the point's sub-table of the cohorts (a move, as claim_dur_init) |
 | IP_UK | Projection.`occ_class` | 1 | 1 | row read; the refusal of an unknown class (C) moved in from the removed Data.inception_schedule lookup |
 | IP_UK | Projection.`deferred_weeks` | 1 | 1 | row read; the refusal of an unknown deferral (C) moved in from the removed Data.inception_schedule lookup |
 | IP_UK | Projection.`inception_schedule` | 6 | unclassed | per-policy index into the padded inception array removed; inception_rate keys the sub-table by sex, class and weeks |
-| IP_UK | Projection.`is_escalating` | 2 | unclassed | decoded-vector read removed; esc_rate and esc_lapse_factor compare the row's escalation text |
-| IP_UK | Projection.`recovery_code` | 2 | unclassed | decoded-code read removed; callers compare the row's recovery_basis text |
-| IP_UK | Projection.`esc_rate` | 2 | B | compares the row's escalation text in place of is_escalating |
-| IP_UK | Projection.`esc_lapse_factor` | 2 | B | compares the row's escalation text in place of is_escalating |
-| IP_UK | Projection.`pols_exit` | 2 | B | compares the row's recovery_basis text in place of recovery_code() == EXIT |
-| IP_UK | Projection.`pols_active` | 2 | B | compares the row's recovery_basis text in place of recovery_code() == EXIT |
-| IP_UK | Projection.`pols_maturity` | 2 | B | compares the row's recovery_basis text in place of recovery_code() == EXIT |
+| IP_UK | Projection.`esc_lapse_factor` | 1 | B | the point_id Reference in the refusal message in place of point_id() |
 | IP_UK | Projection.`inflation_factor` | 1 | B | keyed by point_id: the refusal names the Space's parameter point_id, not the removed point_id() cell |
 | IP_UK | Projection.`premiums` | 1 | B | keyed by point_id: the refusal names the Space's parameter point_id, not the removed point_id() cell |
 | IP_UK | Projection.`claims` | 1 | B | keyed by point_id: the refusal names the Space's parameter point_id, not the removed point_id() cell |
@@ -655,8 +622,6 @@ what the rules gave the item before the override.
 | IP_UK | Projection.`net_cf` | 1 | B | keyed by point_id: the refusal names the Space's parameter point_id, not the removed point_id() cell |
 | IP_UK | Projection.`disc_factor` | 1 | B | keyed by point_id: the refusal names the Space's parameter point_id, not the removed point_id() cell |
 | IP_UK | Projection.`annuity_dis` | 1 | B | keyed by point_id: the refusal names the Space's parameter point_id, not the removed point_id() cell |
-| IP_UK | Projection.`RETURN_TO_H` | 2 | unclassed | integer code constant removed; the row's recovery_basis text is compared |
-| IP_UK | Projection.`EXIT` | 2 | unclassed | integer code constant removed; the row's recovery_basis text is compared |
 | PA_UK | Data.`model_point_table` | 1 | unclassed | reads the flag codes by column name for the row's columns, not a [row, i] array in loops |
 | PA_UK | Data.`mort_sexes` | 3 | unclassed | sex count sizing the per-sex padded arrays removed; its table refusals (C) moved into mort_age_first, one move with it |
 | PA_UK | Data.`mort_age_first` | 3 | C | per-sex padded first-age array becomes the table's one first age; the table refusals (C) moved in from the removed mort_sexes, one move with it |
@@ -819,4 +784,3 @@ what the rules gave the item before the override.
 | RILA_US | Data.`lapse_years` | 3 | 4 | year vector of the lapse table; lapse_rate_base_py loops over the table's index and reads .loc, one move with it |
 | RILA_US | Data.`lapse_rates` | 3 | 6 | rate vector of the lapse table; lapse_rate_base_py reads .loc[year, col], one move with it |
 | RILA_US | Projection.`lapse_rate_base_py` | 3 | 6 | lapse table read by contract_year key in place of the year/rate vectors; membership refusal kept (4) |
-| MYGA_US | Projection.`mort_rate` | 3 | 4 | the mortality table read by key; the membership refusal moved in from the removed mort_rate_at (4), one move with it |
