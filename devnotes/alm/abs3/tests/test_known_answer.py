@@ -162,3 +162,48 @@ def test_node_view_reproduces_abs2_oracle(m, oracle, a):
         for w in range(a + 1, 361):
             worst = max(worst, abs((ci[j, w] + cp[j, w]) * f - cash[j][w]) / P0)
     assert worst < 1e-12, worst
+
+
+@pytest.mark.parametrize('label', ['par.USD', 'kr10y.USD', 'kr2y.USD'])
+def test_risk_is_the_oracle_revaluation(m, oracle, label):
+    """K of a rate column = the oracle's flows re-projected on the shocked view (loans from
+    their states at a, the waterfall from its state at a), discounted in plain Python on the
+    shocked context (tranche role, calibrated z-spread), less the same on the base view."""
+    O = oracle
+    a = 12
+    D = m.Path[0].Supplier.Deal[-1]
+    N = D.Node[a]
+    tape = D.tape()
+    loans = _loans(tape)
+    obs = D.obs_rows()
+    st0 = [(L['bal0'], L['cpn0'], 0.0, [0.0] * AP.LAG) for L in loans]
+    path_rows, states = O.pool_rows(loans, 0, st0, list(obs[0]), list(obs[1]), O.Standard())
+    P0 = sum(L['bal0'] for L in loans)
+    _, wst = O.waterfall(path_rows, 0, O.closing_state(P0), P0, list(obs[1]))
+    sa = [O.state_of(s, a) for s in states]
+    info = m.Scenarios.set_info()
+    zs = D.zs()
+    roles = [info.role_index[AP.TRANCHE['role'][r]] for r in AP.TRANCHE['rating']]
+    labels = list(m.Path[0].Supplier.k_labels())
+    x = 1 + labels.index(label)                     # views: base, then the rate shocks in order
+
+    def value(xv):
+        vw = N.views()[xv]
+        rows, _ = O.pool_rows(loans, a, sa, list(vw[0]), list(vw[1]), O.Standard(), want_states=False)
+        cash, _ = O.waterfall(rows, a, wst[a], P0, list(vw[1]))
+        ctx = N.ctx(xv)
+        out = []
+        for j in range(4):
+            f = AP.DEAL['tr_share'][j] * P0
+            tot = 0.0
+            for w in range(a + 1, 361):
+                if cash[j][w]:
+                    days = info.node_date(N.v() - a + w) - ctx.date
+                    tot += cash[j][w] / f * ctx.df_day(roles[j], days) * np.exp(-zs[j] * days / 365.0)
+            out.append(tot)
+        return np.array(out)
+
+    k_oracle = value(x) - value(0)
+    k = N.risk()[:, labels.index(label)]
+    assert np.abs(k - k_oracle).max() < 1e-10, (k, k_oracle)
+    assert np.abs(k_oracle).max() > 1e-6

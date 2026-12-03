@@ -11,7 +11,7 @@ on the branch taken, not on the size of the book or the length of the horizon, s
   monthly reinvestment, aggregation), the position runs holding the ABS rows instead of the
   core's toy rows, with tranches offered as candidates;
 * holds the ABS supplier's deals during the trace to a small set of the same kinds (two
-  opening deals, new deals offered at the decisions of 11 and 23; 12 loans each: the Cells,
+  opening deals, new deals offered at the decisions of 11, 23 and 35; 12 loans each: the Cells,
   branches and argument types are those of any pool) -- a Reference changed in the sample
   only, the compiled package keeps the exported deals;
 * visits each ABS Space directly once (a deal, a non-risk and a risk node, their views and
@@ -43,7 +43,7 @@ _ENTRY = core_cmp._ENTRY.replace('import almcore_path', 'import abs3_path')
 
 def trace_deals(T):
     p = (1.0, 1.0, 0.99, 0.97)
-    return B.make_deals(T, opening=((-1, 12, 11, p), (-2, 12, 12, p)), offers=(11, 23), n_new=12)
+    return B.make_deals(T, opening=((-1, 12, 11, p), (-2, 12, 12, p)), offers=(11, 23, 35), n_new=12)
 
 
 def trace_specs(T, opening_book, opening_weights):
@@ -61,6 +61,17 @@ def trace_specs(T, opening_book, opening_weights):
                         for (_, b), e in zip(o.books, o.encumbered)) if o.encumbered else ()
             s = dataclasses.replace(s, opening=dataclasses.replace(o, units=units, encumbered=enc))
         out[k] = s
+    # runs that buy tranches (the core's trace never buys a supplied row: Decision.
+    # new_flow_cohort would be typed from its 0 only): cash to invest, only tranches eligible
+    from almcore.portfoliolib import RunSpec, StrategySpec
+    pos = out[core_cmp.TRACE_BASE].opening
+    rich = dataclasses.replace(pos, cash=(('USD', 3.0e6),))
+    only = (('eligible', (('sector', ('SPV',)),)),)
+    H = min(core_cmp.TRACE_H, T)
+    out[core_cmp.TRACE_BASE + 13] = RunSpec(horizon=H, opening=rich, strategy=StrategySpec('mandate', only),
+                                            label='trace: LP buys tranches')
+    out[core_cmp.TRACE_BASE + 14] = RunSpec(horizon=H, opening=rich, strategy=StrategySpec('rule', only),
+                                            label='trace: rule buys tranches')
     return out
 
 
@@ -92,7 +103,7 @@ CAL = m.Compression.CalibValuation is not None
 if CAL:
     m.Compression.ratio = 2.0
 STRESS, FWD = {stress_id}, views.forward_id(0, 12)
-plan = {{0: (0, 1, 2, 3, 4, 9, 10, 11), STRESS: (5, 6, 7), FWD: (8,)}}
+plan = {{0: (0, 1, 2, 3, 4, 9, 10, 11, 13, 14), STRESS: (5, 6, 7), FWD: (8,)}}
 for s, ks in plan.items():
     P = m.Path[s]
     for k in ks:
@@ -146,6 +157,9 @@ if PROD:
         m.CalibValuation[-1, i0, 0, -1].collect_outputs()
 cov = cmp.check_coverage(m, calibrate=CAL)
 cov['abs_unvisited'] = acmp.check_abs_coverage(m)
+bought = [t for k in (13, 14) for t in (11, 23) if len(m.Path[0].Run[TB + k].decision(t)['flow_units'])]
+if not bought:
+    raise SystemExit('trace sample: no tranche bought (Decision.new_flow_cohort untraced)')
 import time
 open('trace_done.txt', 'w').write(repr(time.time()))
 json.dump(cov, open('trace_coverage.json', 'w'), indent=1)

@@ -1,0 +1,1 @@
+raises: FormulaError ['Error raised during formula execution', 'ValueError: cannot reshape array of size 0 into shape (0,newaxis)']
