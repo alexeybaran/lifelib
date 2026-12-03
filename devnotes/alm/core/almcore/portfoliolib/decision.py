@@ -226,46 +226,60 @@ def deriv_annuity_cost(att, ctx, st):
     lccy = np.asarray(att.lg_ccy)
     der = np.asarray(b.lg_deriv, bool)
     ty = deriv_type(b)
-    memo = {}
-
-    def df(curve, d):
-        k = (int(curve), int(d))
-        if k not in memo:
-            memo[k] = float(ctx.df(int(curve), max(d - date, 0) / 365.0))
-        return memo[k]
-    for p in np.nonzero(np.asarray(b.pk_has_deriv, bool))[0]:
-        legs = [(int(b.pk_leg[e]), float(b.pk_ratio[e])) for e in range(b.pk_lo[p], b.pk_lo[p + 1])
-                if der[b.pk_leg[e]]]
-        per_leg = []
-        for l, ratio in legs:
-            lo, hi = a['cf_lo'][l], a['cf_lo'][l + 1]
-            live = a['cf_date'][lo:hi] > date
-            kind = a['cf_kind'][lo:hi]
-            acc = a['cf_accrual_period'][lo:hi]
-            nom = a['cf_nominal'][lo:hi]
-            amt = a['cf_amount'][lo:hi]
-            dts = a['cf_date'][lo:hi]
-            f = fx[lccy[l]] * abs(ratio)
-            ann = sum(abs(acc[i] * nom[i]) * df(disc[l], dts[i])
-                      for i in np.nonzero(live & (acc != 0.0))[0]) * f
-            fixed = bool(np.any(kind[live] == FIXED)) if live.any() else False
-            flt = bool(np.any(kind[live] == FLOAT)) if live.any() else False
-            paid = bool(np.any(nom[live] < 0.0)) if live.any() else False
-            deliver = sum(abs(amt[i]) * df(disc[l], dts[i])        # an exchanged amount
-                          for i in np.nonzero(live & (kind == FIXED))[0]) * f
-            per_leg.append(dict(ann=ann, fixed=fixed, float=flt, paid=paid, deliver=deliver,
-                                rep=lccy[l] == rep))
-        if ty[p] == DERIV_FXFWD:
-            reps = [x['deliver'] for x in per_leg if x['rep']]
-            base = max(reps) if reps else max([x['deliver'] for x in per_leg] or [0.0])
-            out[p] = st.fx_cost * base
-        elif ty[p] == DERIV_XCCY:
-            fl = [x for x in per_leg if x['float']]
-            q = [x for x in fl if x['paid']] or fl
-            out[p] = getattr(st, 'xccy_cost_bp_yr', 0.5) * 1e-4 * (q[0]['ann'] if q else 0.0)
-        elif ty[p] == DERIV_IRS:
-            fx_l = [x for x in per_leg if x['fixed'] and x['ann'] > 0]
-            out[p] = st.swap_cost_bp_yr * 1e-4 * (fx_l[0]['ann'] if fx_l else 0.0)
+    # package entries (pkg, leg, ratio) of derivative legs
+    pe = np.repeat(np.arange(n), np.diff(b.pk_lo))
+    le = np.asarray(b.pk_leg)
+    ratio = np.abs(np.asarray(b.pk_ratio, float))
+    sel = der[le] & np.asarray(b.pk_has_deriv, bool)[pe]
+    pe, le, ratio = pe[sel], le[sel], ratio[sel]
+    if not len(le):
+        return out
+    # their flows, live after the context date, each discounted on its leg's curve
+    lo, hi = a['cf_lo'][le], a['cf_lo'][le + 1]
+    nf = hi - lo
+    fe = np.repeat(np.arange(len(le)), nf)                  # entry of each flow
+    fi = np.repeat(lo - (np.cumsum(nf) - nf), nf) + np.arange(int(nf.sum()))
+    dts = np.asarray(a['cf_date'])[fi]
+    live = dts > date
+    fe, fi, dts = fe[live], fi[live], dts[live]
+    curve = disc[le[fe]]
+    key = curve.astype(np.int64) * 10_000_000 + dts.astype(np.int64)
+    uk, inv = np.unique(key, return_inverse=True)
+    dfu = np.array([float(ctx.df(int(k // 10_000_000), max(int(k % 10_000_000) - date, 0) / 365.0))
+                    for k in uk])
+    df = dfu[inv]
+    acc = np.asarray(a['cf_accrual_period'])[fi]
+    nom = np.asarray(a['cf_nominal'])[fi]
+    amt = np.asarray(a['cf_amount'])[fi]
+    kind = np.asarray(a['cf_kind'])[fi]
+    w = fx[lccy[le[fe]]] * ratio[fe] * df
+    E = len(le)
+    ann = np.bincount(fe, np.where(acc != 0.0, np.abs(acc * nom) * w, 0.0), minlength=E)
+    deliver = np.bincount(fe, np.where(kind == FIXED, np.abs(amt) * w, 0.0), minlength=E)
+    has_fixed = np.bincount(fe, kind == FIXED, minlength=E) > 0
+    has_float = np.bincount(fe, kind == FLOAT, minlength=E) > 0
+    paid = np.bincount(fe, nom < 0.0, minlength=E) > 0
+    is_rep = lccy[le] == rep
+    tp = ty[pe]
+    # IRS: the fixed leg's annuity
+    m = (tp == DERIV_IRS) & has_fixed & (ann > 0)
+    irs = np.zeros(n)
+    np.maximum.at(irs, pe[m], ann[m])
+    # XCCY: the paid floating leg's annuity, else the received one
+    xp, xr = np.zeros(n), np.zeros(n)
+    m = (tp == DERIV_XCCY) & has_float
+    np.maximum.at(xp, pe[m & paid], ann[m & paid])
+    np.maximum.at(xr, pe[m & ~paid], ann[m & ~paid])
+    xccy = np.where(xp > 0, xp, xr)
+    # FX forward: the reporting currency's delivered amount, else the larger
+    fr, fa = np.zeros(n), np.zeros(n)
+    m = tp == DERIV_FXFWD
+    np.maximum.at(fr, pe[m & is_rep], deliver[m & is_rep])
+    np.maximum.at(fa, pe[m], deliver[m])
+    fxv = np.where(fr > 0, fr, fa)
+    out = np.where(ty == DERIV_FXFWD, st.fx_cost * fxv,
+                   np.where(ty == DERIV_XCCY, getattr(st, 'xccy_cost_bp_yr', 0.5) * 1e-4 * xccy,
+                            np.where(ty == DERIV_IRS, st.swap_cost_bp_yr * 1e-4 * irs, 0.0)))
     return out
 
 
