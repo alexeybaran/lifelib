@@ -565,3 +565,13 @@ turnover = min(sales, purchases), and that is what the cap limits. Net selling t
 and net investing of cash are not turnover. **Derivatives carry a cost in the optimisation**
 (a transaction cost in cash and a running usage charge in the objective, parameters), in
 place of clipping purchased derivatives' stressed gains. Sent to CORE-1.
+
+Owner, 2026-12-03 (final on turnover and trading costs; replaces the turnover entries above):
+- **No turnover cap.** Trading is restrained by a **bid-offer penalty in the objective** on
+  everything traded, in both directions, for bonds and derivatives alike ("all trading incurs
+  penalty"); its level comes from the instruments' bid-offer, with a multiplier for
+  sensitivity. Turnover (matched part, min(sales, purchases)) is reported, not capped; the
+  decision stays one linear programme.
+- **Derivative bid-offer is not a cash fee**: "It will result in margin posting and terms of
+  derivative" — entry at off-mid terms, day-one value −cost, variation margin posted.
+- No separate charge on derivative notional held.
