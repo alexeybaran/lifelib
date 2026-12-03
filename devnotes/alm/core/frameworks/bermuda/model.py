@@ -47,9 +47,13 @@ def trial_spec(cfg, b, v0_value, T):
     elif cfg.control == 'cash':
         op = Scaled(amount=float(b), cash=float(b) - float(v0_value))
     else:                                   # an explicit book, its units scaled to value b
-        book, w = cfg.position
+        book, w = cfg.position[:2]
+        # an optional third element: opening cash by currency as multiples of b (the
+        # compile's funding twin opens short of cash so that the funding rule sells)
+        cash = tuple((c, float(a) * float(b)) for c, a in
+                     (cfg.position[2] if len(cfg.position) > 2 else ()))
         op = Position(books=((0, book),),
-                      units=(np.asarray(w, float) * (float(b) / float(v0_value)),))
+                      units=(np.asarray(w, float) * (float(b) / float(v0_value)),), cash=cash)
     return RunSpec(horizon=H, opening=op, strategy=cfg.strategy, valuation=cfg.valuation,
                    report_months=(H - 1,), merge=MergePolicy(threshold=cfg.merge_threshold),
                    haircuts=cfg.haircuts, label=f'SBA funding trial {cfg.name}')
@@ -112,7 +116,7 @@ def sba_v0k(k):
     cfg = sba_configs[k]
     if cfg.control != 'position':
         return sba_v0()
-    book, w = cfg.position
+    book, w = cfg.position[:2]
     att = assetlib.attach(book, Scenarios.set_info(), Universe.csas, label='sba position')
     return float(np.asarray(w, float) @ assetlib.values(att, ctx(-1)).pv)
 

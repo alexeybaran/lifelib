@@ -297,6 +297,15 @@ def test_candidate_modes():
         FM.extend(_M(), (cfg,), 1.0)
 
 
+def test_no_decisions_is_a_diagnostic_only():
+    """'none' (no decisions) is a diagnostic configuration, not an offered inner strategy."""
+    from frameworks.bermuda import assumptions as A, diagnostics as DG
+    c = DG.no_decisions()
+    assert c.strategy.kind == 'none' and c.name.startswith('diag/')
+    assert 'none' not in A.INNER
+    assert all(x.strategy.kind != 'none' for x in A.default_configs())
+
+
 def test_bel_table_incomplete():
     """Review m6: a path that did not converge makes the BEL 'incomplete' (a lower bound over
     the converged paths), named, never NaN-poisoned or order-dependent; ties bind the lowest

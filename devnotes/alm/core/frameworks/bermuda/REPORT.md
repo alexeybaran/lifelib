@@ -1,7 +1,7 @@
 # FW-1 (Bermuda SBA funding solve) and PREM-1 (premium calibration) — REPORT
 
 Code: `frameworks/bermuda/` (FW-1), `frameworks/pricing/` (PREM-1), tests in
-`frameworks/tests/` (33); raw outputs in `frameworks/bermuda/results/`; `rerun.sh` re-creates
+`frameworks/tests/` (38); raw outputs in `frameworks/bermuda/results/`; `rerun.sh` re-creates
 the headline numbers: 1,583 s with the builds present (run 16:49, `results/rerun_check.log`:
 BEL bit-equal, parity bit-equal, fingerprint 0 of 674 items differ), about 51 min from a clean
 clone (+ the two compiles, 758 s and 696 s, and the kernels). Machine: 4 cores, 15 GB, CPython 3.13, modelx / modelx-cython at the
@@ -15,8 +15,10 @@ model (T = 48, ranges for 600; 700 s, 1.6 GB) with W1 bound at load, bit-equal t
 
 ## Review corrections (review of 627ed12; each with a test)
 
-The W1 tables below were measured at 627ed12, before these corrections; AAA now eligible (m5)
-changes the purchases, so they are re-measured with F2–F4 (`REPORT-followup.md`).
+The W1 nine-path tables below were measured at 627ed12. They are re-measured only after the
+rebase onto CORE-1's head (orchestrator, 2026-12-03: its cash-rate fix C1 moves every BEL). On
+the two W1 paths solved since, AAA eligibility and full D&D coverage leave the answers bit-equal
+(the W1 book and templates hold no AAA or sub-investment-grade package).
 
 | Item | Correction | Test |
 |---|---|---|
@@ -30,6 +32,76 @@ changes the purchases, so they are re-measured with F2–F4 (`REPORT-followup.md
 | m7 | The package-time split double-counted nested calls (`decision.unit_table` calls `expected_ladder`, `assetlib.values` calls `make_context`): the core's `bench/runlib.instrument` now keeps per-key inclusive times and an outermost-only total (`package_seconds`). Corrected: **72–74% (rule), 75–76% (exact)** of a later W1 trial is inside the core's package functions, not 80% (`results/w1/split_outer_compiled_*_2000.json`) | the split re-measured |
 | m8 | Reach-ins listed (below, "Known reach-ins into the core") | — |
 | notes | `TrialSummary.sales` renamed `sale_months` (it counts months with a funding sale); "bit-identical" holds **within one almcore build**: the pure-Python and the compiled kernels differ by ~1e-10 | — |
+
+## F2–F4 (orchestrator, 2026-12-03; small fixtures and two W1 paths)
+
+Per the orchestrator's planning note, no nine-path W1 tables before the rebase onto CORE-1's
+head: F2 is measured on the small fixture (9 paths × 3 strategies) and on W1 paths 2000 and
+2004; the compile route is checked end to end on the new builds.
+
+**F2 — fewer trials** (`solve.funding_solve(close=True)`, the default). Brent on the residual
+now stops as soon as the *predicate's* bracket is within xtol (it went on to its own tolerance
+on the residual), and when one trial 0.95 xtol across from a trial clears that trial's secant
+estimate of the root by an error allowance (a quarter of the distance, at least 0.05 xtol; plus
+the borrowing tolerance on the feasible side), that closing trial is made instead of Brent's
+next step. Deterministic (a path reads only its own trials), so results stay independent of the
+worker count and the queue order; `least_feasible` still certifies.
+
+| case | inner | trials before → after | per path | answers |
+|---|---|---|---|---|
+| small fixture, compiled (`results/f2_small/`) | exact | 58 → **48** | 7→5, 9→7, 4→4, 6→6, 5→5, 7→5, 9→7, 7→5, 4→4 | BEL bit-equal; \|dx\| ≤ 0.041 < xtol 0.058 |
+| | fast | 58 → **48** | as exact | as exact |
+| | rule | 38 → 38 | 4–5 each, unchanged | bit-equal |
+| W1 paths 2000, 2004 (bound compiled, `results/f2_w1/`) | exact | 16 → **15** | 2000: 8→7; 2004: 8→8 | \|dx\| ≤ 0.041 < xtol 0.0584 |
+| | rule | 18 → **17** | 2000: 9→8; 2004: 9→9 | as exact |
+
+W1 seconds per trial (two solves of two paths at a time on the 4 CPUs, path solve time over
+trials): exact 10.6–10.7 s, rule 11.3–11.5 s; max worker RSS 1.7–1.8 GB. **Order and worker
+count:** exact on 1 worker in the reversed queue order vs 2 workers — every answer and every
+trial history equal. Tests: `test_close_fewer_trials` (a curved residual, five starts: never
+more trials, fewer in total; no trial once the predicate's bracket is within xtol),
+`test_close_on_w1_residual` (W1's own residual curves of paths 2000 and 2004: 7 trials, 8 and 9
+without); 3 mutations caught.
+
+**Why W1 gains one trial, not more.** The remaining trials are the secant chain from the start:
+b0 (the liability value) is 4–9% above the answers; the bracket takes 2 trials and the
+residual (curved: slope 1.2–1.6) 4–5 more to come within xtol = 1e-7 of the liability value;
+F2 removes the trial that was wasted at the end. The next levers are not solver tuning but
+owner decisions: (a) **a warm start** from a previous valuation's answers per path (a
+deterministic input, so order independence holds; ~3 trials a path expected after small input
+changes) and (b) **xtol** 1e-6 instead of 1e-7 of the liability value (0.58 instead of 0.058
+currency units; about one trial a path). Neither is built.
+
+**F3 — candidate modes** (framework side). `TrialConfig.candidates`: 'adhoc' (default: the pool
+struck at each decision of each trial on the path's market) or 'predefined' (each (path,
+decision month) pool defined once and shared by the trials). In this core the ad hoc pool is a
+function of (path, month, bid-offer settings) only, so the two agree bit for bit — measured
+with the reverted `ec02c19`, which was the shared pool (`REPORT-followup.md` §5: every trial
+history identical, nine paths 209.0 → 171.9 s for exact). The sharing is CORE-1's, so
+'predefined' is refused at build with that reason until the core provides it, never run as
+ad hoc under another name (`test_candidate_modes`).
+
+**F4 — compile from a small model, W1 bound at load** (builds named by a hash of their
+sources: `bench/src_hash.sh`; these: `a7dfd171a1d2`). The model compiled is T = 48, the core's
+18-unit book, 2-issuer templates, the three configurations with their trace twins and, new,
+their **funding twins** (the trace book opening with cash −1.5 b: the funding rule sells
+between decisions in months 0–10 with assets left), ranges declared for T = 600: **trace
+144 s, trace + compile 709 s, peak RSS 1.6 GB, nothing undeclared**; `Trial.books`, `vals`,
+`sale_haircuts` and `merged` now traced (typed); 20 Trial Cells unvisited, all buffer /
+reinvestment / stress branches the SBA settings never take. W1 bound at load: 234
+References, 0.6 s; **five W1 trials (exact, rule, fast; feasible and infeasible) bit-equal to
+the exported W1** field by field including every month's cash (`results/f2_w1/
+bind_check.json`). The W1 run needs no W1-size trace. On the rebase, CORE-1's
+`model.compile.compile_model(ranges_T=)` and `bind / load_bound` (64d3f36) replace the local
+copy in `compile.py`.
+
+**Also:** 'none' (no decisions) kept as a diagnostic only (`diagnostics.no_decisions`, not in
+`INNER` or the default configurations; orchestrator, 2026-12-03). The core names the
+frameworks read: `CORE_USES.md`.
+
+**Not done (and why):** the nine-path matrix (mode × strategy) at W1 — after the rebase
+(orchestrator); the predefined mode's run — CORE-1's sharing; warm start and xtol — owner
+decisions above; the cash-heavy known-answer book ordered by path — after CORE-1's C1.
 
 ## Verdicts
 
@@ -55,7 +127,7 @@ not made; open question 1). The compiled model is not faster than the export per
 
 | Item | Implemented | Tested / measured |
 |---|---|---|
-| Funding solve per path, `least_feasible`, statuses | `solve.py` (`funding_solve`, `scan`) | `test_bermuda_solve.py` (19), `test_status_reporting_in_model` |
+| Funding solve per path, `least_feasible`, statuses | `solve.py` (`funding_solve`, `scan`) | `test_bermuda_solve.py` (24), `test_status_reporting_in_model` |
 | Trials as released child Spaces (`del Trial[b, k]`) | `model.py` (`Trial` derived from `Run`; `sba_trial`) | `test_trials_released`; memory bench |
 | Three inner strategies selectable | `assumptions.inner_strategy`, `TrialConfig`, keys 0 / 1 / 2 | W1 timing per strategy; parity; scans |
 | Control: scale (default) / cash | `model.trial_spec` | matched book, both controls |
@@ -155,7 +227,7 @@ with three paths. Before the bracket used the residual's estimate (3–5 bracket
 | live == exported == compiled | `bench/small.py` → `results/parity/`; W1 digests | small fixture (T = 36, the core's 18-unit book, MYGA, D&D; 9 paths × 3 strategies): **bit-equal** — every answer, every trial, every residual (difference 0.0); solve 243.2 / 44.8 / 9.6 s; compiled: trace 138 s, total 696 s, 1.6 GB. W1: the b0 trial of path 2000 (600 months), exported vs compiled: every summary field bit-equal, cash digest `6f920ef05e800359` (`results/w1/trial_b0_2000_*.json`; 46.7 s vs 11.5 s cold). Tolerance stated: 0 |
 | Declared ranges; designed trace | `compile.py`; `compile_stats.json` | W1: trace 185 s, trace + compile 747 s, peak 3.0 GB; no range inferred (`sba_trial`'s real `b` has a dictionary cache: nothing to declare; this build's `compile_stats.json` still lists it, written before `compile.py` learned to accept that case — the small build's lists nothing); Trial Cells not traced: 20, all buffer / reinvestment branches the SBA settings never take |
 | Input fingerprint | `bench/fingerprint.py` → `results/fingerprint_w1.jsonl` | 674 items: the D&D file, the configurations, the W1 book and templates, per SBA path the liability payments and values, contexts, FX and accumulation (months 0–12, 120, 599) and two trials; `compare A B` lists the first difference |
-| Tests can fail | `bench/mutations.py` → `results/mutations.json` | 24 of 24 mutations caught (14 before the review; 10 for its corrections m1–m6, one of which — the PREM-1 silent drop — first survived, the test now also builds a model whose closes miss the horizon). The first batch caught 13: the release test counted Trial items after the collect, when the path item is gone anyway; it now counts after every trial during the solve (`results/mutations_first_batch.json`) |
+| Tests can fail | `bench/mutations.py` → `results/mutations.json` | 27 of 27 mutations caught (14 before the review; 10 for its corrections m1–m6; 3 for F2), one of the review's — the PREM-1 silent drop — first survived, the test now also builds a model whose closes miss the horizon). The first batch caught 13: the release test counted Trial items after the collect, when the path item is gone anyway; it now counts after every trial during the solve (`results/mutations_first_batch.json`) |
 
 ## PREM-1 (`frameworks/pricing/`; `results/prem.md`)
 

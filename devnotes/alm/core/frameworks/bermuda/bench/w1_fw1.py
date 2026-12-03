@@ -9,7 +9,8 @@ usage:
       KEY: 0 exact (default), 1 rule, 2 fast; --workers: collect workers (threads, 3.14t);
       --procs: worker processes (any Python; --cpus a,b,..: pin them); prints one JSON line
       --bind SRC_DIR:SRC_PKG: PKG (compiled from the small model) bound to the exported
-      W1 inputs at load
+      W1 inputs at load; --opts k=v,k=v: funding_solve options (e.g. close=0: the solver
+      before F2)
   python bench/w1_fw1.py compile-small DIR            # T = 48 traced, ranges for 600
 """
 import json
@@ -77,10 +78,14 @@ def main():
     order = opt('--order', lambda x: [int(v) for v in x.split(',')], None)
     cpus = opt('--cpus', lambda x: [int(v) for v in x.split(',')], None)
     bind = opt('--bind', lambda x: tuple(x.split(':')), None)     # SRC_DIR:SRC_PKG
+    sopts = opt('--opts', lambda x: tuple((k, bool(int(v)) if k == 'close' else float(v))
+                                          for k, v in (o.split('=') for o in x.split(','))),
+                None)
     t0 = time.perf_counter()
     if procs:
         out, wall, workers_info = RUN.solve_processes(folder, pkg, paths, (key,), procs,
-                                                      cpus=cpus, order=order, bind=bind)
+                                                      cpus=cpus, order=order, bind=bind,
+                                                      solve_opts=sopts)
         load = None
     else:
         from model import export
@@ -88,12 +93,15 @@ def main():
         if bind:
             from frameworks.bermuda import compile as FC
             FC.bind(m, export.load(*bind))
+        if sopts is not None:
+            m.Path.sba_solve_opts = sopts
         load = time.perf_counter() - t0
         out, wall = RUN.solve_paths(m, paths if order is None else order, (key,), workers)
         workers_info = None
     tab = RUN.bel_table(out, key)
     trials = {s: out[s]['sba'][key]['trials'] for s in out}
     res = dict(pkg=pkg, key=key, inner=A.INNER[key], workers=workers, procs=procs,
+               solve_opts=sopts,
                paths=paths, load_s=load, solve_s=wall, total_s=time.perf_counter() - t0,
                bel=tab['bel'], binding=tab['binding'], rows=tab['rows'],
                all_converged=tab['all_converged'], trials=trials,

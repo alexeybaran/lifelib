@@ -36,6 +36,7 @@ FW_SAMPLE = """
 # feasible trial each, a trial that sells the book out (decisions on an empty book), the core
 # sample's Cell pass on one Trial, and a 3-trial solve through Path.collect (the private item
 # releases its trials).  A W1-size trace of more trials held > 11 GB.)
+import numpy as np
 from frameworks.bermuda.solve import TrialSummary
 NK = {n_keys}                      # production configurations 0..NK-1; trace ones after
 TK = tuple(range(NK, 2 * NK))
@@ -46,6 +47,20 @@ for k in TK:
     P.sba_liab_end(k); P.sba_v0k(k)
     TrialSummary.from_tuple(P.sba_trial(L0 * 1.25, k))        # feasible
 TrialSummary.from_tuple(P.sba_trial(L0 * 0.3, TK[0]))         # sells out: empty-book decisions
+# the funding twins (opening cash -1.5 b; b = 1.2 x the opening premium, if any): the funding
+# rule sells between decisions with assets left
+TF = tuple(range(2 * NK, 3 * NK))
+prem = -float(np.sum(P.liab_payment(0)))
+bf = 1.2 * prem if prem > 0.1 * L0 else 0.5 * L0
+for k in TF:
+    P.sba_liab_end(k); P.sba_v0k(k)
+    sf = TrialSummary.from_tuple(P.sba_trial(bf, k))
+    assert sf.sale_months >= 3, ('the funding twin did not sell', k, sf)
+RF = P.Trial[bf, TF[0]]            # kept: the coverage check reads the items that remain
+for t in range(RF.v0() - 1, RF.last() + 1):
+    RF.cash(t)
+assert any(len(RF.plan(t).sell_units) for t in range(RF.v0(), RF.last() + 1)
+           if not RF.is_decision(t))
 R = P.Trial[L0 * 1.1, TK[0]]       # every Cell the core sample visits on Run
 for t in range(R.v0() - 1, R.last() + 1):
     R.cash(t); R.coll(t); R.qty(t); R.value(t); R.enc(t)
@@ -57,6 +72,10 @@ for t in range(R.v0(), R.last() + 1):
         D.plan(); D.gap_pre(); D.gap_post(); D.n_offered(); D.new_flow_cohort()
         D.new_cohort(); D.new_units(); D.new_flow_units(); D.pool_values()
 R.position(R.last()); R.id_opening(); R.live_flows(R.last()); R.saa_drift(R.last())
+for k in TK[1:]:                   # every strategy's twin kept (merging differs by strategy)
+    Rk = P.Trial[L0 * 1.1, k]
+    for t in range(Rk.v0() - 1, Rk.last() + 1):
+        Rk.cash(t)
 assert P.sba_solve(TK[0])['trials'] == 3          # direct (the coverage check sees it)
 m.Path.path_ids = ({first},)
 m.Path.sba_keys = (TK[0],)
@@ -86,14 +105,27 @@ def small_position(opening_book, opening_weights, n_rows=3):
     return assetlib.take(opening_book, rows), np.asarray(opening_weights, float)[rows]
 
 
+FUND_CASH = (('USD', -1.5),)     # the funding twins' opening cash, multiples of b
+
+
 def trace_configs(configs, H=TRACE_H, position=None):
     """The trace twin of each configuration: the same over ``H`` months, cohorts merged above
     2 (production runs merge above 12 over 600 months; the trace must reach ``merged``), on a
     small explicit book (``position``; the Scaled branch of the opening is traced by the
-    core's run 909)."""
+    core's run 909); then each configuration's *funding twin*: the same book opening with
+    cash -1.5 b, so that the funding rule sells between decisions in months 0-10 with assets
+    left (``Trial.books``, ``vals``, ``sale_haircuts`` and the funding branch of ``plan``
+    typed: the trace trials of a small book never sold between decisions -- orchestrator,
+    2026-12-03)."""
     kw = dict(control='position', position=position) if position is not None else {}
-    return tuple(c.with_(name=c.name + '/trace', horizon=H, merge_threshold=2, **kw)
+    twins = tuple(c.with_(name=c.name + '/trace', horizon=H, merge_threshold=2, **kw)
+                  for c in configs)
+    if position is None:
+        return twins
+    fund = tuple(c.with_(name=c.name + '/trace-fund', horizon=H, merge_threshold=2,
+                         control='position', position=tuple(position[:2]) + (FUND_CASH,))
                  for c in configs)
+    return twins + fund
 
 
 def spec(T, n_shocks, n_configs, calibrate=False):
@@ -102,7 +134,7 @@ def spec(T, n_shocks, n_configs, calibrate=False):
     run = path['spaces']['Run']
     path['spaces']['Trial'] = {'cells_param_size': dict(run['cells_param_size']),
                                'spaces': {'Decision': dict(run['spaces']['Decision'])}}
-    path['cells_param_size'].update({'b': 2147483647, 'k': (0, 2 * n_configs)})
+    path['cells_param_size'].update({'b': 2147483647, 'k': (0, 3 * n_configs)})
     return s
 
 

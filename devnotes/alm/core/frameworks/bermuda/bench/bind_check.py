@@ -18,7 +18,8 @@ almcore_path.setup()
 from frameworks.bermuda import compile as FC  # noqa: E402
 from frameworks.bermuda.bench_util import peak_rss_mb  # noqa: E402
 
-CASES = [(2000, 1.0, 0), (2000, 0.9, 0), (2004, 1.05, 1), (2004, 1.05, 2), (2002, 1.0, 3)]
+# (path, b / b0, configuration key: 0 exact, 1 rule, 2 fast): feasible and infeasible trials
+CASES = [(2000, 1.0, 0), (2000, 0.9, 0), (2004, 1.05, 1), (2004, 1.05, 2), (2002, 0.93, 1)]
 
 
 def main(ed, ep, cd, cp, out):

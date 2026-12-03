@@ -48,9 +48,10 @@ def solve_paths(m, paths, keys=(0,), workers=1):
 _M = None
 
 
-def _init(folder, package, cpus, counter, bind=None):
+def _init(folder, package, cpus, counter, bind=None, solve_opts=None):
     """Worker process: pin to its CPU, load the package once (and bind a large case's
-    inputs to it: ``bind`` = (exported folder, package), ``compile.bind``)."""
+    inputs to it: ``bind`` = (exported folder, package), ``compile.bind``); ``solve_opts``:
+    ``funding_solve`` options for every path (set before any path item is made)."""
     global _M
     with counter.get_lock():
         i = counter.value
@@ -63,6 +64,8 @@ def _init(folder, package, cpus, counter, bind=None):
     if bind:
         from frameworks.bermuda import compile as FC
         FC.bind(_M, export.load(*bind))
+    if solve_opts is not None:
+        _M.Path.sba_solve_opts = tuple(solve_opts)
     _M._fw_load_s = time.perf_counter() - t0
     _M._fw_worker = i
 
@@ -78,7 +81,7 @@ def _task(arg):
 
 
 def solve_processes(folder, package, paths, keys=(0,), workers=4, cpus=None, order=None,
-                    bind=None):
+                    bind=None, solve_opts=None):
     """The paths over ``workers`` processes, dynamically (each worker loads the package once
     and takes the next path when it finishes one; ``order``: the queue's order), pinned to
     ``cpus`` if given.  Wall time from the pool's start to the last path's end, model loading
@@ -89,7 +92,7 @@ def solve_processes(folder, package, paths, keys=(0,), workers=4, cpus=None, ord
     queue = list(paths) if order is None else list(order)
     t0 = time.perf_counter()
     with ctx.Pool(workers, initializer=_init,
-                  initargs=(str(folder), package, cpus, counter, bind)) as pool:
+                  initargs=(str(folder), package, cpus, counter, bind, solve_opts)) as pool:
         done = list(pool.imap_unordered(_task, [(s, tuple(keys)) for s in queue]))
     wall = time.perf_counter() - t0
     out = {d['path']: d['result'] for d in done}

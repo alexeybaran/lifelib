@@ -60,6 +60,13 @@ $PY bench/small.py compare "$OUT/parity_live.json" "$OUT/parity_export.json" "$O
 echo "== the bound large case equals the exported one (W1 trials, every configuration)"
 $PY bench/bind_check.py "$W1EXP" fw1_w1 "$SMALLCMP" core_model_cy "$OUT/bind_check.json" | tail -1 | cut -c1-200
 
+echo "== F2 (fewer trials): small fixture before (close=0) / after; W1 paths 2000, 2004 (two"
+echo "   solves at a time, 2 workers each), order and worker count"
+$PY bench/fewer.py solve "$SMALL" core_model_cy 0,1,2 "$OUT/f2_small_before.json" close=0 2>/dev/null
+$PY bench/fewer.py solve "$SMALL" core_model_cy 0,1,2 "$OUT/f2_small_after.json" 2>/dev/null
+$PY bench/fewer.py compare "$OUT/f2_small_before.json" "$OUT/f2_small_after.json" > "$OUT/f2_small.json"
+bash bench/f2_w1.sh "$OUT/f2_w1" "$H" | tail -n 16
+
 echo "== headline: nine paths at W1 size, compiled (bound), the optimiser 'exact' (the default;"
 echo "   key 0), 4 workers and 1 worker (fresh processes); then rule (key 1) on 4 workers"
 BIND="--bind $W1EXP:fw1_w1"

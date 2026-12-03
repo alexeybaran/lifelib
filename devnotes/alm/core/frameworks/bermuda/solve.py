@@ -113,9 +113,10 @@ def funding_solve(trial, b0, *, xtol, b_min=0.0, b_max=math.inf, step=0.02, max_
     raises on a numerical outcome: the status says what happened.
 
     ``close`` (F2, fewer trials): Brent stops as soon as the *predicate's* bracket is within
-    xtol (it used to go on to its own tolerance on the residual), or when a trial's estimate of
-    the residual's root lies within 0.45 xtol of it (less the borrowing tolerance on the
-    feasible side): one closing trial 0.9 xtol across then brackets the switch within xtol.
+    xtol (it used to go on to its own tolerance on the residual), or when one closing trial
+    0.95 xtol across from a trial clears that trial's secant estimate of the residual's root
+    by an error allowance (and the borrowing tolerance on the feasible side): it then brackets
+    the switch within xtol.
     Deterministic (it reads only this path's trials); ``least_feasible`` still certifies.
 
     ``monotonicity_verified`` is True only when ``verify`` held a step below the answer and
@@ -170,10 +171,11 @@ def funding_solve(trial, b0, *, xtol, b_min=0.0, b_max=math.inf, step=0.02, max_
 
     def _closing_point(x, s, a, c):
         # the residual's root estimated from trial x and the trial nearest it (secant);
-        # x infeasible: a point 0.9 xtol above x is above the switch if the estimate is
-        # within 0.45 xtol; x feasible: 0.9 xtol below x is below the switch if the estimate
-        # is within 0.45 xtol - probe_min (the switch can lie below the root by the borrowing
-        # tolerance).  None unless that point lies inside the predicate's bracket (a, c).
+        # x infeasible: the point 0.95 xtol above x, if it clears the estimate by the error
+        # allowance (it is then above the switch and brackets it with x); x feasible: 0.95
+        # xtol below x, if below the estimate by the allowance plus probe_min (the switch can
+        # lie below the root by the borrowing tolerance).  None unless that point lies inside
+        # the predicate's bracket (a, c).
         if not _sign_ok(s):
             return None
         others = [(abs(bb - x), bb) for bb, ss in cache.items() if bb != x and _sign_ok(ss)]
@@ -184,10 +186,12 @@ def funding_solve(trial, b0, *, xtol, b_min=0.0, b_max=math.inf, step=0.02, max_
         if r1 == r2:
             return None
         e = x - r1 * (x - x2) / (r1 - r2)
-        if not s.feasible and abs(e - x) <= 0.45 * xtol:
-            cp = x + 0.9 * xtol
-        elif s.feasible and abs(e - x) + probe_min <= 0.45 * xtol:
-            cp = x - 0.9 * xtol
+        # the estimate's error allowance: a quarter of the distance to it, at least 0.05 xtol
+        margin = max(0.25 * abs(e - x), 0.05 * xtol)
+        if not s.feasible and e >= x and x + 0.95 * xtol >= e + margin:
+            cp = x + 0.95 * xtol
+        elif s.feasible and e <= x and x - 0.95 * xtol <= e - probe_min - margin:
+            cp = x - 0.95 * xtol
         else:
             return None
         return cp if a < cp < c else None

@@ -6,7 +6,7 @@
    "frameworks/tests/test_bermuda_solve.py::test_non_monotone_hole_found_by_verify_below"
   ],
   "caught": true,
-  "pytest": "1 failed in 0.02s",
+  "pytest": "1 failed in 0.03s",
   "seconds": 0.2
  },
  {
@@ -26,7 +26,7 @@
    "frameworks/tests/test_bermuda_solve.py::test_residual_root_offset"
   ],
   "caught": true,
-  "pytest": "1 failed in 0.02s",
+  "pytest": "1 failed in 0.03s",
   "seconds": 0.2
  },
  {
@@ -46,8 +46,8 @@
    "frameworks/tests/test_bermuda_solve.py::test_predicate_terminal_condition"
   ],
   "caught": true,
-  "pytest": "1 failed in 0.07s",
-  "seconds": 0.3
+  "pytest": "1 failed in 0.11s",
+  "seconds": 0.4
  },
  {
   "id": "trial-not-released",
@@ -56,8 +56,8 @@
    "frameworks/tests/test_bermuda_model.py::test_trials_released"
   ],
   "caught": true,
-  "pytest": "1 failed in 8.54s",
-  "seconds": 9.2
+  "pytest": "1 failed in 9.95s",
+  "seconds": 10.9
  },
  {
   "id": "state-leak",
@@ -66,8 +66,8 @@
    "frameworks/tests/test_bermuda_model.py::test_trial_order_independence"
   ],
   "caught": true,
-  "pytest": "1 failed in 29.59s",
-  "seconds": 30.2
+  "pytest": "1 failed in 31.54s",
+  "seconds": 32.4
  },
  {
   "id": "dd-clock",
@@ -76,8 +76,8 @@
    "frameworks/tests/test_bermuda_model.py::test_dd_haircuts_applied"
   ],
   "caught": true,
-  "pytest": "1 failed in 2.40s",
-  "seconds": 3.1
+  "pytest": "1 failed in 3.26s",
+  "seconds": 3.9
  },
  {
   "id": "matched-terminal-tol",
@@ -86,8 +86,8 @@
    "frameworks/tests/test_bermuda_model.py::test_matched_book_bel_is_market_value"
   ],
   "caught": true,
-  "pytest": "1 failed in 9.59s",
-  "seconds": 10.2
+  "pytest": "1 failed in 9.58s",
+  "seconds": 10.6
  },
  {
   "id": "prem-affine-unchecked",
@@ -96,8 +96,8 @@
    "frameworks/tests/test_pricing.py::test_affine_only_where_affine"
   ],
   "caught": true,
-  "pytest": "1 failed in 10.31s",
-  "seconds": 10.9
+  "pytest": "1 failed in 11.20s",
+  "seconds": 12.0
  },
  {
   "id": "prem-premium-dropped",
@@ -106,8 +106,8 @@
    "frameworks/tests/test_pricing.py::test_root_hits_the_target"
   ],
   "caught": true,
-  "pytest": "1 failed in 5.20s",
-  "seconds": 5.8
+  "pytest": "1 failed in 5.26s",
+  "seconds": 6.0
  },
  {
   "id": "prem-irr-annual",
@@ -116,8 +116,8 @@
    "frameworks/tests/test_pricing.py::test_irr_and_npv_same_root"
   ],
   "caught": true,
-  "pytest": "1 failed in 11.16s",
-  "seconds": 11.8
+  "pytest": "1 failed in 11.85s",
+  "seconds": 12.5
  },
  {
   "id": "solve-unverified-claim",
@@ -126,7 +126,7 @@
    "frameworks/tests/test_bermuda_solve.py::test_non_monotone_hole_found_by_verify_below"
   ],
   "caught": true,
-  "pytest": "1 failed in 0.02s",
+  "pytest": "1 failed in 0.03s",
   "seconds": 0.2
  },
  {
@@ -136,7 +136,7 @@
    "frameworks/tests/test_bermuda_solve.py::test_probe_below_borrowing_tolerance"
   ],
   "caught": true,
-  "pytest": "1 failed in 0.02s",
+  "pytest": "1 failed in 0.03s",
   "seconds": 0.2
  },
  {
@@ -146,8 +146,8 @@
    "frameworks/tests/test_bermuda_model.py::test_solve_xtol_at_least_borrowing_tolerance"
   ],
   "caught": true,
-  "pytest": "1 failed in 5.21s",
-  "seconds": 5.9
+  "pytest": "1 failed in 5.59s",
+  "seconds": 6.3
  },
  {
   "id": "cash-control-as-scale",
@@ -156,8 +156,8 @@
    "frameworks/tests/test_bermuda_model.py::test_cash_control_differs_from_scale"
   ],
   "caught": true,
-  "pytest": "1 failed in 8.05s",
-  "seconds": 8.7
+  "pytest": "1 failed in 7.83s",
+  "seconds": 8.5
  },
  {
   "id": "dd-coverage-off",
@@ -166,7 +166,7 @@
    "frameworks/tests/test_bermuda_solve.py::test_dd_coverage_and_eligibility"
   ],
   "caught": true,
-  "pytest": "1 failed in 0.60s",
+  "pytest": "1 failed in 0.67s",
   "seconds": 1.0
  },
  {
@@ -176,8 +176,8 @@
    "frameworks/tests/test_bermuda_solve.py::test_dd_coverage_and_eligibility"
   ],
   "caught": true,
-  "pytest": "1 failed in 0.59s",
-  "seconds": 0.9
+  "pytest": "1 failed in 0.62s",
+  "seconds": 1.0
  },
  {
   "id": "dd-investment-grade-only",
@@ -186,7 +186,7 @@
    "frameworks/tests/test_bermuda_solve.py::test_dd_coverage_and_eligibility"
   ],
   "caught": true,
-  "pytest": "1 failed in 0.59s",
+  "pytest": "1 failed in 0.68s",
   "seconds": 1.0
  },
  {
@@ -196,7 +196,7 @@
    "frameworks/tests/test_bermuda_solve.py::test_bel_table_incomplete"
   ],
   "caught": true,
-  "pytest": "1 failed in 0.10s",
+  "pytest": "1 failed in 0.08s",
   "seconds": 0.3
  },
  {
@@ -206,8 +206,8 @@
    "frameworks/tests/test_pricing.py::test_horizon_short_of_runoff_keeps_liabilities_owed"
   ],
   "caught": true,
-  "pytest": "1 failed in 2.64s",
-  "seconds": 3.5
+  "pytest": "1 failed in 2.17s",
+  "seconds": 2.7
  },
  {
   "id": "prem-owed-dropped",
@@ -216,8 +216,39 @@
    "frameworks/tests/test_pricing.py::test_horizon_short_of_runoff_keeps_liabilities_owed"
   ],
   "caught": true,
-  "pytest": "1 failed in 4.67s",
-  "seconds": 5.4
+  "pytest": "1 failed in 3.56s",
+  "seconds": 4.2
+ },
+ {
+  "id": "solve-close-off",
+  "what": "(F2) the narrowing back to Brent on its own tolerance by default",
+  "tests": [
+   "frameworks/tests/test_bermuda_solve.py::test_close_fewer_trials"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 0.02s",
+  "seconds": 0.2
+ },
+ {
+  "id": "solve-no-predicate-stop",
+  "what": "(F2) Brent not stopped when the predicate's bracket is within xtol",
+  "tests": [
+   "frameworks/tests/test_bermuda_solve.py::test_close_fewer_trials",
+   "frameworks/tests/test_bermuda_solve.py::test_close_on_w1_residual"
+  ],
+  "caught": true,
+  "pytest": "1 failed, 2 passed in 0.03s",
+  "seconds": 0.2
+ },
+ {
+  "id": "solve-no-closing-trial",
+  "what": "(F2) no closing trial across a settled root estimate",
+  "tests": [
+   "frameworks/tests/test_bermuda_solve.py::test_close_fewer_trials"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 0.03s",
+  "seconds": 0.2
  },
  {
   "id": "core-haircut-schedule",
@@ -226,8 +257,8 @@
    "tests/test_almcore.py::test_haircut_schedule_by_holding_period"
   ],
   "caught": true,
-  "pytest": "1 failed in 0.84s",
-  "seconds": 1.3
+  "pytest": "1 failed in 0.74s",
+  "seconds": 1.2
  },
  {
   "id": "core-empty-book",
@@ -236,7 +267,7 @@
    "tests/test_live.py::test_decision_with_no_units_held"
   ],
   "caught": true,
-  "pytest": "1 failed in 2.71s",
-  "seconds": 3.7
+  "pytest": "1 failed in 2.37s",
+  "seconds": 3.0
  }
 ]
