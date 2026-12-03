@@ -583,3 +583,17 @@ request: a package is a bond bought for cash plus a derivative whose dealer marg
 terms (asset-swap spread, forward points, basis), so packaged derivatives are treated as
 standalone ones (off-mid terms, day-one value, margin; no cash fee); (3) "key rates are cheap
 to match with rate swaps" — the rule closes key-rate gaps with swaps, not bond sales.
+
+### 13.9 Status 2026-12-03
+
+* A done: CORE-1 merged at 62db253 (record in `decisions/D-M0-wave1.md`). The CORE-1 session
+  continues with the minor findings of the eighth check on its branch (one full cycle, then
+  a rebuild here before merging).
+* C started: session ABS-3, branch `claude/alm-abs3-s3l80l`, work in `devnotes/alm/abs3/`.
+* D started: session FW-1 (funding solve and PREM-1), branch `claude/alm-fw1-s3l80l`, work in
+  `devnotes/alm/core/frameworks/`. FW-2 stays dropped (§13.8).
+* X-OPT5 (`almopt.pulp`): independent adversarial review started; adoption by the core only
+  after it and after the CORE-1 follow-up batch.
+* E (platform) not started: to be briefed from CORE-1's reproducers (`core/repro/`).
+* Owner decisions pending, with the W1 table in D-M0-wave1.md: reinvestment target,
+  reinvestment source, gains on newly bought derivatives in infeasible decisions.
