@@ -31,6 +31,8 @@ def run_trading(m, s, r, T):
     cost_all = entry_all = 0.0
     drift = []
     reinv = 0.0
+    unplaced = 0.0
+    cash_share = []
     for t in range(R.v0() + 1, last + 1):
         tr = R.trades(t)
         cost_all += tr['cost_rep']
@@ -41,6 +43,8 @@ def run_trading(m, s, r, T):
             pl_ = R.plan(t)
             if pl_.method == 'reinvest':
                 reinv += float(np.asarray(pl_.buy_units, float) @ np.asarray(pl_.buy_price, float))
+                unplaced += float(pl_.diagnostics.get('unplaced', 0.0))
+        cash_share.append(float(R.cash(t) @ m.Path[s].fxv(t)) / max(abs(R.value(t)), 1e-9))
     krt = dict(bond_sales=0.0, margin_sales=0.0, swap_notional=0.0, bond_bidoffer=0.0,
                swap_bidoffer=0.0)
     for t in dec:
@@ -105,7 +109,8 @@ def run_trading(m, s, r, T):
                 round_trip=tot('round_trip'),
                 round_trip_share_max=max([x['round_trip_share'] for x in rows], default=0.0),
                 trading_cost_all_months=cost_all, deriv_entry_cost_all_months=entry_all,
-                kr_rebalance=krt, reinvested=reinv,
+                kr_rebalance=krt, reinvested=reinv, unplaced=unplaced,
+                cash_share_mean=float(np.mean(cash_share)) if cash_share else None,
                 saa_drift_mean=float(np.mean(drift)) if drift else None,
                 saa_drift_max=float(np.max(drift)) if drift else None,
                 per_decision=rows)

@@ -382,6 +382,40 @@ def test_hard_group_is_never_relaxed():
     assert names and 'def' not in names and names <= {'need', 'cap'}
 
 
+def test_pledged_over_limit_issuer_is_reported_not_raised():
+    """Fourth review m8: an issuer above its limit whose units are all pledged gives a limit
+    row with no variables that cannot hold; the LP no longer raises -- the row is kept, the
+    decision relaxes and names it (as it would any breach it cannot sell back)."""
+    from almcore.mandate import Limit, model as MM
+    fx = np.array([1.0, 1.1])
+    cand = [u for u in pool(fx, 2, 2) if u['issuer_name'] != 'A000']   # nothing to buy either
+    inp = inputs(cand=cand)
+    k = int(np.nonzero(inp.held.issuer_name == 'A000')[0][0])
+    inp.held.free[k] = 0.0                                   # all pledged
+    st = dec.to_mandate_objects(inp)[0]
+    gov = tuple(sorted({int(c) for c, nm in zip(st.attrs['issuer'], inp.held.issuer_name)
+                        if nm is not None and str(nm).startswith('GOV')}))
+    md = mandate(limits=(Limit('issuer', 'issuer', max_share=0.03, exempt=gov),),
+                 turnover_max=float('inf'))
+    kept = []
+    orig = MM.Model._constant_rows
+
+    def spy(self, name, *a, **kw):
+        out = orig(self, name, *a, **kw)
+        kept.extend(n for n in self.notes if 'kept for the relaxation' in n)
+        return out
+    MM.Model._constant_rows = spy
+    try:
+        plan = lp_decide(md, inp)
+    finally:
+        MM.Model._constant_rows = orig
+    assert kept                                     # the row without variables, kept
+    assert plan.status == 'relaxed'
+    assert any(n.startswith('limit.issuer') for n, _, _ in plan.diagnostics['relaxation'])
+    assert not any(c == int(inp.held.cohort[k]) and r == int(inp.held.row[k])
+                   for c, r in zip(plan.sell_cohort, plan.sell_row))      # nothing pledged sold
+
+
 def test_presolve_retry_then_relaxation():
     """Addition: when HiGHS ends undecided ('Unknown') the LP is re-solved with presolve; a
     model still infeasible is explained by elastic relaxation (rows named)."""

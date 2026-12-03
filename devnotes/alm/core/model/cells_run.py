@@ -659,6 +659,7 @@ def reinvest(t):
     hd = np.asarray(pool.book.pk_has_deriv, bool)
     posting = np.where(hd, np.maximum(-np.asarray(v.pvd, float), 0.0), 0.0)
     costs = strategy().half_spreads({0: pool}, (0,))[0]
+    nd = reinvest_pool_ndec(t)            # 0 unless 'hybrid'
 
     def one(amount, ok_rows, held_inv, cash):
         return strategy().reinvest(t, amount, saa(d), keys, v.pvc, v.pvc / f[pool.pk_ccy],
@@ -668,7 +669,6 @@ def reinvest(t):
     if param('reinvest_source') == 'hybrid':
         # fourth round: the latest decision's purchases first; what their clips leave
         # unplaced buys the SAA representatives (limits on the holdings after the first pass)
-        nd = reinvest_pool_ndec(t)
         first = np.arange(pool.npkg) < nd
         p1 = one(excess, first, inv, cash_call(t))
         left = p1.diagnostics['unplaced']
@@ -712,32 +712,51 @@ def holdings_by_label(t):
 
 
 def limit_breaches(t):
-    """{'attr:name': share} of the mandate's maximum shares exceeded after month t (third
-    review m3) -- the cash-instrument value by issuer / rating / sector name over that value
-    plus liquidity; reported, never sold for (between decisions they arise from drift: the
-    base shrinks with liability outflows; the next decision rebalances).  Valued months only
-    (empty otherwise)."""
+    """{'attr:name': share} of the mandate's limits breached after month t (third review m3,
+    fourth review m7): every ``Limit`` of the strategy -- issuer, rating, sector, currency --
+    its maximum shares (``'attr:name'``) and its minimum shares (``'attr:name:min'``), on the
+    mandate's base (the cash-instrument value at market + cash at spot, as the decision's
+    limit rows read it).  Reported, never sold for (between decisions they arise from drift:
+    the base shrinks with liability outflows; the next decision rebalances).  Valued months
+    only (empty otherwise)."""
     if not valued(t):
         return {}
     q = qty(t)
-    inv = {a: {} for a in ('issuer', 'rating', 'sector')}
+    lims = tuple(param('limits'))
+    attrs = sorted({lim.attr for lim in lims})
+    inv = {a: {} for a in attrs}
     tot = 0.0
     for d in q:
-        con = cohort(d).contracts
-        x = np.maximum(q[d], 0.0) * np.maximum(val(d, t).pvc, 0.0)
+        b = cohort(d)
+        con = b.contracts
+        ccy = np.asarray(b.pk_ccy)
+        x = np.asarray(q[d], float) * np.asarray(val(d, t).pvc, float)
         tot += float(x.sum())
-        for a in inv:
+        for a in attrs:
             dd = inv[a]
             for p in np.nonzero(x)[0]:
-                nm = con[p].get(a) if p < len(con) else None
+                nm = int(ccy[p]) if a == 'ccy' else (con[p].get(a) if p < len(con) else None)
                 dd[nm] = dd.get(nm, 0.0) + float(x[p])
-    base = tot + float(mh.liquidity(cash(t), P.fxv(t), REP, param('fx_cost')))
+    base = tot + float(cash(t) @ P.fxv(t))
     out = {}
-    for a, dd in inv.items():
-        for nm, v in dd.items():
-            cap = pf.saa.limit_caps(param('limits'), a, nm, base)
-            if nm is not None and v > cap * (1 + 1e-9):
-                out[f'{a}:{nm}'] = v / base
+    if base <= 0:
+        return out
+    for lim in lims:
+        dd = inv.get(lim.attr, {})
+        keyed = {k: (lo, hi) for k, lo, hi in lim.per_key}
+        names = set(dd) | set(keyed)
+        for nm in names:
+            if nm is None or nm in tuple(lim.exempt):
+                continue
+            lo, hi = keyed.get(nm, (lim.min_share, lim.max_share))
+            if nm not in keyed and lim.per_key and lim.max_share == float('inf') \
+                    and lim.min_share <= 0:
+                continue                      # only the listed labels
+            v = dd.get(nm, 0.0)
+            if v > hi * base * (1 + 1e-9):
+                out[f'{lim.attr}:{nm}'] = v / base
+            if lo > 0 and v < lo * base * (1 - 1e-9):
+                out[f'{lim.attr}:{nm}:min'] = v / base
     return out
 
 

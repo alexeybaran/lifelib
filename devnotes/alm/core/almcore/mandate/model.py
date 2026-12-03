@@ -276,7 +276,8 @@ class Model:
         (lexicographic goals).  ``relax``: this group's weight in the infeasibility
         explanation.  Penalties, bands and bounds take numbers, labelled data or attributes of
         the rows (``band=A.band``).  Rows without variables are checked now: dropped if they
-        hold, an error if they cannot (unless soft)."""
+        hold; if they cannot, kept for the relaxation to name (``relax`` finite) or an error
+        (a hard group, ``relax=inf``; unless soft)."""
         if name in self.cons:
             raise MandateError(f'constraint group {name!r} exists')
         if tier is not None and soft is None:
@@ -290,15 +291,21 @@ class Model:
             has &= np.isfinite(lo_) | np.isfinite(hi_)
         if not has.all():
             part, lo_, hi_, soft_, band_ = self._constant_rows(name, part, has, lo_, hi_, soft_,
-                                                              band_)
+                                                              band_, relax)
         g = ConGroup(name, part, lo_, hi_, soft_, band_, relax, tier)
         self.cons[name] = g
         self._lp = None
         return g
 
-    def _constant_rows(self, name, part, has, lo, hi, soft, band, tol=1e-9):
+    def _constant_rows(self, name, part, has, lo, hi, soft, band, relax=1.0, tol=1e-9):
         bad = ~has & ((lo > tol) | (hi < -tol)) & ~(np.isneginf(lo) & np.isposinf(hi))
-        if np.any(bad) and soft is None:
+        if np.any(bad) and soft is None and np.isfinite(relax):
+            # fourth review m8: a relaxable group keeps the row (an over-limit issuer whose
+            # units are all pledged): the LP is infeasible on it and the relaxation names it
+            labs = [self.decode(part.space, c) for c in part.codes[bad][:5]]
+            self.notes.append(f'{name}: rows {labs} have no variables and cannot hold: kept for '
+                              f'the relaxation to report')
+        elif np.any(bad) and soft is None:
             labs = [self.decode(part.space, c) for c in part.codes[bad][:5]]
             raise MandateError(f'constraint {name!r}: rows {labs} have no variables and cannot '
                                f'hold (0 must lie in [{lo[bad][0]:.6g}, {hi[bad][0]:.6g}]); '

@@ -172,7 +172,11 @@ agg_k(Σ dvd_k·q)])` -- `window` the constant part (minus the window's liabilit
 (`purchase_gains=True`, model `buffer_purchase_gains=True`; owner, 2026-12-03: no clip by
 default -- the bid-offer penalty restrains such purchases). The clip remains a setting
 (`purchase_gains=False`: each candidate's column enters as `min(0, dvd)`, `dec.cand_dvd`;
-losses of purchases count in full); without `window` the stressed margin alone; with neither the fixed `buffer`. All
+losses of purchases count in full). A relaxed (infeasible) decision measures its buffer rows
+with purchased gains counting, so its least relaxation may buy derivatives gaining under every
+stress (fourth review M1, the owner's choice pending): `relaxed_purchase_gains` 'count'
+(default) or 'clip' (a relaxed decision re-decided with the purchases' gains clipped; the
+first result in `diagnostics['relaxed_clip']`); without `window` the stressed margin alone; with neither the fixed `buffer`. All
 of it is linear in the units, so both strategies size it on the book they end with: the LP
 rows `mincash`, `vm.b{k}` (`vm.n{k}` + calls when gross), `vm.cf`; the rule's running
 `_Margin` (cash targets, repeated shortfall sales sized on proceeds less the window receipts
@@ -215,7 +219,8 @@ strategy parameters (the linear setting reaches the plan as the fixed buffer).
   **reported**, one definition for both strategies (`xmandate.turnover_report`): per
   decision, sales and purchases of cash instruments (invested value, reporting) and
   **turnover = min(sales, purchases)** -- the matched part ("20$ sales with 15$ purchases
-  means $15 turnover"); the sales forced by floor + buffer (`forced_need`: what liquidity
+  means $15 turnover"); the sales forced by floor + buffer (min(sales, `forced_need`), one
+  definition for both strategies -- fourth review m6; `forced_need`: what liquidity
   needs to reach floor + the buffer of the book held) and the discretionary rest; the
   derivative notional traded; the bid-offer paid (bonds, derivatives); each also as a share
   of the base (assets + liquidity), in `plan.diagnostics['turnover']`. A cap remains an
@@ -229,13 +234,17 @@ strategy parameters (the linear setting reaches the plan as the fixed buffer).
   derivatives). Data per instrument (`dec.Settings`, model `STRATEGY`): a cash instrument's
   half-spread on its price by rating (`bond_half_spread`: GOV 2bp, AAA 5, AA 10, A 15, BBB 25,
   BB 50, B 75, NR 50; a contract's own `half_spread` overrides; `bond_cost` where unrated); a
-  package's derivative part by type (`dec.deriv_cost`): an interest-rate swap
-  `swap_cost_bp_yr` (0.2) bp of fixed rate × DV01, an FX forward `fx_cost` (3bp) × notional,
-  a cross-currency swap `xccy_cost_bp_yr` (0.5) bp of basis × notional × remaining years.
+  package's derivative part by type, **one measure** at entry, unwind and funding (fourth
+  review m2: `dec.deriv_annuity_cost`, from the remaining flows -- the sensitivity the level
+  is quoted on): an interest-rate swap `swap_cost_bp_yr` (0.2) bp × its fixed leg's annuity,
+  a cross-currency swap `xccy_cost_bp_yr` (0.5) bp × its quoted floating leg's annuity, an FX
+  forward `fx_cost` (3bp) × the reporting-currency amount delivered × its DF (the strike's
+  amount: a fixed point). Levels as the data give them: REPORT (`bench/levels.py`).
   Unit tables carry `cost_cash` (bond) and `cost_deriv` per unit; the LP objective has two
   named terms, `bidoffer_bonds` = k Σ cost_cash·|traded| and `bidoffer_derivs` = k Σ
   cost_deriv·|traded|, k = `cost_weight` × `bidoffer_mult` (one multiplier, default 1.0;
-  `fx_cost` of conversions is its own term). No charge on notional merely held. Counted
+  `fx_cost` of conversions is its own term, scaled by k too -- a conversion is a trade;
+  fourth review m5). No charge on notional merely held. Counted
   once: a **bond's** bid-offer is real cash at the trade -- the plan's fee `cost[C]` is the
   same Σ cost_cash·|units| the objective charges. **Every derivative** -- standalone or a
   package's part (fourth round: a package is two trades, the bond for cash at the dealer's
@@ -252,10 +261,9 @@ strategy parameters (the linear setting reaches the plan as the fixed buffer).
   the value identity; the monthly reinvestment's pool is struck alike (its posting sized in
   the amount, `reinvest_plan(posting=)`). **Unwinds**: a held derivative sold terminates at MTM less its half-spread (the
   fee); a funding sale of a package unwinds its derivative part at that cost
-  (`Strategy.half_spreads` with values, a rate on the cash value; between decisions without
-  risk columns a swap leg's DV01 is approximated by notional × remaining years). The rule
+  (`Strategy.half_spreads(ctx=)`, the same measure as a rate on the cash value). The rule
   pays the same costs but does not weigh them (`bidoffer_mult` does not reach it): its
-  discretionary trades are bounded by its rules (below, REPORT §bid-offer).
+  discretionary trades are bounded by its rules (above; REPORT, fourth review M3).
 
 **Selection policy** (owner, 2026-12-02; X-OPT4's interface). Parameter `use_optimiser`: a
 preset -- 'optimiser' (default of kind 'mandate'), 'rule' (default of kind 'rule'),
@@ -377,9 +385,14 @@ floor (`cash_floor`, with the absolute `min_cash`). The decision receives the br
 per unit (`DecisionInputs.window`, `wcf`, `dvd`) and holds it on its post-trade book; the
 model's own `Run.buffer_after(t)` (the post-trade cohorts revalued) agrees with the
 strategy's `buffer_after` when purchased gains count (by default the strategy's is the
-larger), and the funding rule after a decision raises floor + that buffer, sized on proceeds
-less the window receipts each sale gives up (third review F1: a bond paying out inside the
-window raises nothing net and is not sold). What cannot be raised is reported:
+larger), and the funding rule after a decision raises floor + that buffer, **sized exactly**
+(third review F1, fourth review m1): each sale gives up its window receipts and its derivative
+part's change under the worst stress (`dec.post_bracket`), by which the buffer rises once the
+bracket binds -- the bracket's slack after the decision absorbs that relief first
+(`funding_sale(relief_free=)`: the row where it runs out is split, pro rata solved in closed
+form), and each pass re-measures the requirement on the book left and sells what is still
+missing (at most three passes; the stressed-margin method alike, with no window). What cannot
+be raised is reported:
 `Run.floor_gap(t)` (in the month's row), the requirement left after the month on the
 combined plan, positive only when no free unit can add relief.
 **A known property of the net-sum window** (third review m4; the owner's definition, not
@@ -409,7 +422,14 @@ declared grouping, `saa_attrs` = currency × asset class (family) × tenor bucke
 remaining months) by default; cash excluded; a derivative-only package has no weight). In a
 month without a decision, liquidity after the month's flows and margin call above
 `Run.cash_target(t)` = cash floor + the buffer (with the default 'cashflow' buffer recomputed
-every month; with the other methods the buffer set at the latest decision)
+every month; with the other methods the buffer set at the latest decision). The decision's
+requirement and the target are one function, the floor + the cash-flow bracket on the book
+held; **the target reserves the next decision's** (fourth review M2,
+`reinvest_target='next_decision'`, default): with the month's information, the requirement of
+every month u up to the next decision -- `max_k [bracket(cf[k:k+H]) − Σ cf[:k]]`, cf the
+expected flows of the months ahead (`Run.cf_extended`) -- so the window rolling onto liability
+payments between decisions does not leave the reinvestment to spend cash the decision then
+raises by selling what it bought; 'current' (the earlier target) is a setting
 --
 beyond `reinvest_tol` × target and `reinvest_min_ticket` -- is invested that month in the SAA
 proportions, from a small pool (`Run.reinvest_pool(t)`: per bucket the median-term row of
@@ -417,9 +437,11 @@ each of the `reinvest_issuers` (4) issuers with most room under the issuer limit
 current holdings, exempt issuers first, from the latest decision's template, repriced to par
 on the month's market -- not the decision's full pool); a bucket's amount is spread equally
 over its rows (`reinvest_issuers`; the earlier `reinvest_mode` / `reinvest_pool_per_bucket`
-are removed). `reinvest_source='decision'` (fourth round, a setting; default 'saa'): the
+are removed). `reinvest_source` (fourth round, a setting; default 'saa'): 'decision' -- the
 latest decision's own purchases (its pool rows, repriced and struck) instead of the
-representatives, spread and clipped alike (the SAA pool when it bought none). Proportional
+representatives, spread and clipped alike (the SAA pool when it bought none); 'hybrid' -- the
+decision's purchases first, the SAA representatives for what their clips leave unplaced (one
+merged plan, `Run.reinvest_pool_ndec`). Proportional
 cost: each row's half-spread (`bond_half_spread`); derivatives are not bought
 (`reinvest_derivatives`). **Limits** (second review N2): every purchase is clipped by the
 mandate's maximum shares (`limits`: issuer, rating, sector by name; `Run.holdings_by_label`
@@ -429,7 +451,11 @@ over the bucket's rows with room and what none can take stays in cash
 skipped buckets, a turnover cap and the FX sizing's leftover all show; third review m7; run 38
 has positive amounts). Breaches that arise from drift between decisions (the base shrinks with
 liability outflows) are reported monthly, never sold for: `Run.limit_breaches(t)`
-{'attr:name': share}, in the month's row (third review m3). Investing received cash is not turnover
+{'attr:name': share} (maxima) and {'attr:name:min': share} (minima) of every mandate limit --
+issuer, rating, sector, currency -- on the mandate's base (cash-instrument value + cash at
+spot), in the month's row (third review m3, fourth review m7). A limit row the LP cannot
+meet because its units are all pledged and nothing can be bought is kept for the relaxation
+to name, not raised (fourth review m8). Investing received cash is not turnover
 (`reinvest_turnover=False`; True caps a month at `turnover_max` × assets when a cap is set). A bucket the pool
 does not offer: its weight spread over the offered ones (`reinvest_skipped='renormalise'`) or
 kept in cash (`'cash'`). Foreign rows are paid from foreign cash, the rest converted from

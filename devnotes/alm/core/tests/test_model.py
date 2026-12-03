@@ -448,6 +448,21 @@ def test_limit_breaches_from_drift_reported(m):
             assert x > 0
     assert seen >= 1
     assert 'limit_breaches' in R.month_row(R.last())
+    # fourth review m7: minimum shares and the currency limit too (run 25 holds less than the
+    # 40% USD minimum), on the mandate's base
+    R = m.Path[0].Run[25]
+    for t in range(R.v0(), R.last() + 1):
+        br = R.limit_breaches(t)
+        if 'ccy:0:min' in br:
+            usd = sum(float(np.asarray(u, float)[np.asarray(R.cohort(d).pk_ccy) == 0]
+                            @ np.asarray(R.val(d, t).pvc)[np.asarray(R.cohort(d).pk_ccy) == 0])
+                      for d, u in R.qty(t).items())
+            base = sum(float(np.asarray(u, float) @ np.asarray(R.val(d, t).pvc))
+                       for d, u in R.qty(t).items()) + float(R.cash(t) @ f(t))
+            assert br['ccy:0:min'] == pytest.approx(usd / base, rel=1e-9) and usd / base < 0.40
+            break
+    else:
+        raise AssertionError('run 25 reports no currency minimum breach')
 
 
 @pytest.mark.parametrize('r', [38])
