@@ -5,24 +5,40 @@
 
 """The by-contract projection of the :mod:`~.DIA_US_SEC` model.
 
-The Space is parameterized by ``point_id``, so ``Projection[19]`` is an ItemSpace
-projecting model point 19, the worked-example anchor cell in force 241 months at the
-valuation date, one month into its income phase::
+The Space is parameterized by ``point_id``, the label of a model point in the table:
+``Projection[19]`` is an ItemSpace projecting model point 19, the worked-example anchor
+cell in force 241 months at the valuation date, one month into its income phase::
 
     >>> Projection[19].result_cf()         # one row per month from the valuation date
     >>> Projection[19].result_pols()       # the counts and survival behind it
     >>> Projection[1].result_annual()      # the worked example, issued at t = 0
-    >>> Projection.point_id = 8            # or switch the default
+    >>> Projection.point_id = 8            # or switch the default, before it computes
 
-Switch the default, or set any Reference, before the model computes anything.
+Switch the default, or set any Reference, before the model computes anything. Compiled, no
+cache is ever cleared: set ``point_id``, like every Reference, on a model just imported,
+before anything is computed, or project through ``Projection[n]``. modelx recomputes what a
+Reference reaches when it is set; a compiled ItemSpace takes the References when it is
+made and keeps every value it has computed until it is deleted, and the base
+``Projection`` and ``Data`` keep theirs for good. And it holds each Reference as a C
+variable of its shipped value's type: a float set on an int Reference, ``pricing_iters``
+or a code, truncates toward zero, and an int set on a float Reference reads as a float
+(``products/deferred_income_annuity/model-sec.md``).
 
 This is :mod:`~.DIA_US_S` taught to run in force at a valuation date, as lifelib's
-``basiclife.BasicTerm_SE`` extends ``basiclife.BasicTerm_S``. A formula of
+``basiclife.BasicTerm_SE`` extends ``basiclife.BasicTerm_S``, and then made to compile, as
+``basiclife.BasicTerm_SC`` is made from ``basiclife.BasicTerm_S``. A formula of
 :mod:`~.DIA_US_S` is rewritten where it depends on where the projection starts, where it
 must answer for a month outside the frame, where it passed a policy month as ``t``, where
 it priced a premium off the projection's survival, or where it branched on text; every
 other is :mod:`~.DIA_US_S`'s own. ``products/deferred_income_annuity/model-sec.md`` lists
-the rewritten cells with the reason for each.
+the rewritten cells with the reason for each. Making it compile changed how each cell
+reads its inputs and spells its codes, and no number: every model point attribute a
+projection cell uses is read from the point's row, :func:`model_point`, each text column
+it branches on as a flag decoded from the row, the two age tables and the two factor
+tables by ``.loc`` at the key ``Data`` numbers each sex and form by, and the premium
+schedule by point and policy month, every timing, kind, phase and pricing basis as an int code (*Codes*, below), and
+:mod:`~.DIA_US_S`'s ``claims(t, kind=None)`` and ``claims_ann(y, kind=None)``, whose
+``None`` is the total of the two kinds, take the code ``ALL`` for it.
 
 .. rubric:: Input data
 
@@ -248,13 +264,14 @@ follow :mod:`.SPIA_US_S` **exactly**, because the payout phase of a DIA *is* a s
 premium immediate annuity. What running in force adds is named as
 ``basiclife.BasicTerm_SE`` names it: ``duration_mth`` read from the model point,
 ``policy_count``, ``pols_new_biz``, ``pols_if_at`` with its ``BEF_NB`` and
-``BEF_DECR`` timings, ``is_active`` and ``result_pols``. ``duration_mth_init``, the
-policy months completed at the valuation date, takes ``UL_US_S``'s name, and each
-opening-state column is ``<cell>_init``, the cell it opens with ``_init`` added, read per
-life by ``lives_if_init(life)``. ``t_entry`` and ``stop_mth`` are the SEC family's own. A
-cell keyed by policy month carries ``_pm``, as in ``SPIA_US_SEC``, beside the ``_py`` that
-``Term_US_SEC`` gives a policy-year key, a table reader keyed by attained age carries
-``_at``, and a quantity fixed at the income start month carries ``_payout``. The ``is_*``
+``BEF_DECR`` timings, codes here, ``is_active`` and ``result_pols``.
+``duration_mth_init``, the policy months completed at the valuation date, takes
+``UL_US_S``'s name, and each opening-state column is ``<cell>_init``, the cell it opens
+with ``_init`` added, read per life by ``lives_if_init(life)``. ``t_entry`` and
+``stop_mth`` are the SEC family's own. A cell keyed by policy month carries ``_pm``, as in
+``SPIA_US_SEC``, beside the ``_py`` that ``Term_US_SEC`` gives a policy-year key, a table
+reader keyed by attained age carries ``_at``, and a quantity fixed at the income start
+month carries ``_payout``. The ``is_*``
 decodes turn the model point's text columns into the flags the projection branches on,
 each reading and validating its column as :mod:`~.DIA_US_S`'s label accessor does, so that
 no other projection cell compares text and none calls a label accessor (``sex``,
@@ -374,6 +391,8 @@ a^(m)_y(f; i)             annuity_factor(...)                 Payout APV, eq (2)
 (none)                    factor_basis()                      table / formula
 (none)                    is_formula_basis()                  factor_basis decoded
 A_rop(x, d; i)            rop_factor(k)                       ROP factor in force, eq (3)
+(d in whole years)        rop_deferral_yrs(k)                 d_k rounded half to even, the
+                                                              ROP table's key
 (same, computed)          rop_factor_calc(k)                  ROP factor, mid-band rule
 a_def(x, d, f; i)         annuity_factor_def(k)               Deferred APV, eq (1)
 pr(x, d, f)               purchase_rate(k)                    Purchase rate, eq (4)
@@ -613,10 +632,11 @@ start date, income option), not a balance.
 
 .. rubric:: Codes
 
-What :mod:`~.DIA_US_S` spells as text, a timing or a claim kind, is here an int Reference
-named as the text it replaces, and so is the basis :func:`annuity_factor_at` prices on,
-which :mod:`~.DIA_US_S` passes as float arguments to ``annuity_factor``. A call site reads
-as it did, less the quotes: ``pols_if_at(t, BEF_DECR)``, ``claims(t, DEATH)``.
+What :mod:`~.DIA_US_S` spells as text, a timing, a kind or a phase, is here an int
+Reference named as the text it replaces, so that every cell takes and returns C numbers;
+and so is the basis :func:`annuity_factor_at` prices on, which :mod:`~.DIA_US_S` passes as
+float arguments to ``annuity_factor``. A call site reads as it did, less the quotes:
+``pols_if_at(t, BEF_DECR)``, ``claims(t, DEATH)``.
 
 =============  =====  ===============================================================
 Reference      Value  Meaning
@@ -628,6 +648,10 @@ DEATH          0      :func:`claim_pp`, :func:`claims`, :func:`claims_ann`: the 
 REFUND         1      the same: the cash refund
 ALL            2      :func:`claims` and :func:`claims_ann`: the two kinds' total,
                       :mod:`~.DIA_US_S`'s ``kind=None``
+PRE_ISSUE      0      :func:`phase`: before a point issued after the valuation date
+DEFERRAL       1      :func:`phase`: before the income start month
+PAYOUT         2      :func:`phase`: from the income start month
+TERMINATED     3      :func:`phase`: from the stop rule on
 PURCHASE       0      :func:`annuity_factor_at`: a premium's purchase, at ``i_p``, from
                       the income start month it is priced to
 ADJUST_OLD     1      :func:`annuity_factor_at`: a start-date adjustment, at ``i_e``,
@@ -635,23 +659,46 @@ ADJUST_OLD     1      :func:`annuity_factor_at`: a start-date adjustment, at ``i
 ADJUST_NEW     2      the same, from the new income start month
 =============  =====  ===============================================================
 
-``claim_pp(t, ALL)`` raises ``ValueError("invalid kind")``, as :mod:`~.DIA_US_S`'s
-``claim_pp(t, None)`` does. ``issue_age_min`` and ``omega_age`` are the contract's bounds
-that :func:`stop_mth` checks, and that ``spec_sec.py`` sizes the compiled model's caches
-from, with ``Data.future_horizon_mth``.
+Each family is numbered densely from 0, since a code a cell takes indexes that cell's
+cache, a C array three codes wide, the width of every 2-D cache of the model, the lives'
+(``spec_sec.py``). A code inside the cache that names nothing raises as
+:mod:`~.DIA_US_S` raises on text it does not know: ``claim_pp(t, ALL)`` raises
+``ValueError("invalid kind")``, as :mod:`~.DIA_US_S`'s ``claim_pp(t, None)`` does.
+:mod:`~.DIA_US_S`'s total is the sum of its two kinds' cells, ``claims(t, "DEATH") +
+claims(t, "REFUND")``, so ``claims(t, ALL)`` keeps it as written, and keeps its float,
+the sign of a zero included. They are References, not cells, so the symbol map does not
+list them. Every other Reference is named in lower case, ``issue_age_min`` and
+``omega_age`` among them, the contract's bounds that :func:`stop_mth` checks and that the
+compiled model's caches are sized from, with ``Data.future_horizon_mth``.
 
-.. rubric:: Model point attributes
+.. rubric:: Reporting cells
 
-Every attribute is read from the point's row, ``model_point()["x"]``, the row of
-``Data.model_points``; the text a formula branches on is compared there, once per point,
-by the ``is_*`` decodes; each table is read by key where it is used, keyed by the number
-``Data`` gives each sex and each payout form; the premium schedule is read by
-``(point_id, month)`` from ``Data.premiums_by_mth``; and where a column can hold a value
-the projection cannot read, the cell that reads it refuses the point by the
-``<column>_ok`` flag beside it. :func:`annuity_factor` and :func:`pricing_disc_factor`,
-cells of float parameters, are kept for a reader and called by no other cell: their
-callers hold the arithmetic inline, :func:`annuity_factor_at` and
-:func:`guarantee_mths_pricing` the annuity factor's.
+:func:`model_point`, the label accessors :func:`market_type`, :func:`income_form`,
+:func:`payout_form`, :func:`db_form`, :func:`payment_timing`, :func:`mort_basis`,
+:func:`factor_basis`, :func:`reduction_trigger` and :func:`sex`, the reports
+:func:`result_cf`, :func:`result_pols` and :func:`result_annual`, and the four checks are
+written for a reader and for the comparison with :mod:`~.DIA_US_S`, which has every one
+of them: a table row, text, DataFrames and verdicts. No other cell calls the labels or
+the reports: each reads the number decoded from the same column of the row instead, the
+decodes' flags and the schedules the sexes select. So the row, the text and the frames stay Python when the
+model compiles. Each label returns its point's column: the column of its own name, but
+``payment_timing`` the ``timing`` column, ``sex(life)`` the ``sex`` or ``joint_sex``
+column by life, and ``payout_form`` the ``income_form`` column with ``LO_ROP`` read as
+``LO``, as the registry declares them. Each validates its column, as
+:mod:`~.DIA_US_S`'s does, and so returns text or raises, but ``sex``, which returns its
+column as read, a blank second life on a single-life contract as NaN, and the compiled
+accessor returns the same. The checks may stay Python but compile to a ``bint``, their
+verdict, as their per-month residuals, ``*_resid``, compile to a ``double``.
+
+And five cells of :mod:`~.DIA_US_S`'s are kept for a reader and for the comparison, and
+called by no other cell but each other, the registry's ``"engine"`` cells: the pricing
+kernel's two of float parameters, :func:`annuity_factor` and :func:`pricing_disc_factor`,
+which compile with C signatures and dict caches, their bodies Python, the projection
+holding their arithmetic in :func:`annuity_factor_at` and inline; and
+:func:`premium_schedule`, :func:`premium_by_mth` and :func:`qlac_flags`, which take no
+parameter and return a DataFrame, a dict and a list, the projection reading the premiums
+from ``Data.premiums_by_mth`` instead and nothing reading the flags. Every other cell
+returns a C ``bint``, ``long long`` or ``double``.
 """
 
 from modelx.serialize.jsonvalues import *
@@ -709,9 +756,8 @@ def sex(life):
 
     A label accessor, which no projection cell calls: it returns the ``sex`` or
     ``joint_sex`` column as read, a single-life contract's blank second life as NaN.  The
-    age readers and the factor tables join on the sex's number in each table instead
-    (:func:`mort_schedule`, :func:`improvement_schedule`, :func:`payout_factor`,
-    :func:`rop_factor`).
+    age readers and the factor tables join on the sex through ``Data``'s schedules
+    instead.
     """
     if life == 1:
         return model_point()["sex"]
@@ -730,7 +776,10 @@ def is_joint():
 
 
 def survivor_pct():
-    """delta: the survivor percentage, in {0.50, 2/3, 0.75, 1.00} [S1][S2][S4]."""
+    """delta: the survivor percentage, in {0.50, 2/3, 0.75, 1.00} [S1][S2][S4].
+
+    Read from the point's row, a probability on every point, as ``Data`` checks.
+    """
     return float(model_point()["survivor_pct"])
 
 
@@ -738,7 +787,8 @@ def reduction_trigger():
     """trig: whether the reduction is triggered by *either* death or the *primary*'s.
 
     A switch, not a parameter: the two conventions coincide on the primary's death and
-    differ only on the secondary's [S1][S2][S4].
+    differ only on the secondary's [S1][S2][S4].  A label accessor, which no projection
+    cell calls.
     """
     v = model_point()["reduction_trigger"]
     if v not in ("either", "primary"):
@@ -763,7 +813,10 @@ def is_trigger_either():
 
 
 def market_type():
-    """The tax wrapper: NQ, TradIRA, RothIRA or QLAC [S2][S4]."""
+    """The tax wrapper: NQ, TradIRA, RothIRA or QLAC [S2][S4].
+
+    A label accessor, which no projection cell calls.
+    """
     v = model_point()["market_type"]
     if v not in ("NQ", "TradIRA", "RothIRA", "QLAC"):
         raise ValueError("invalid market_type")
@@ -788,7 +841,8 @@ def income_form():
 
     ``LO`` life only; ``LO_ROP`` life only with a 100% return-of-purchase-payments death
     benefit in deferral, the unbundled extended-case variant [S4]; ``CR`` life with cash
-    refund; ``IR`` life with installment refund; ``PC`` life with period certain.
+    refund; ``IR`` life with installment refund; ``PC`` life with period certain.  A label
+    accessor, which no projection cell calls.
     """
     v = model_point()["income_form"]
     if v not in ("LO", "LO_ROP", "CR", "IR", "PC"):
@@ -803,7 +857,8 @@ def payout_form():
     death benefit carried by :func:`db_form`; after the income start date it is a pure
     life annuity [S4].  The unbundling of the death benefit from the payout form is the
     product spec's chosen parameterization, so that the two mortality exposures move
-    independently.
+    independently.  A label accessor, which no projection cell calls: the ``income_form``
+    column's value with ``LO_ROP`` read as ``LO``, as the registry declares it.
     """
     f = income_form()
     return "LO" if f in ("LO", "LO_ROP") else f
@@ -864,7 +919,8 @@ def db_form():
     100% of cumulative premiums, no interest, lump sum, on every option except Life Only
     and Joint Life Only [S1][S2][S3][S4][R13 SS3.I(1)(a)].  This is the product's central
     pricing fork: setting it to ``NONE`` removes ``A_rop`` from the numerator of equation
-    (4) and buys strictly more income for the same premium.
+    (4) and buys strictly more income for the same premium.  A label accessor, which no
+    projection cell calls.
     """
     v = model_point()["db_form"]
     if v not in ("ROP", "NONE"):
@@ -911,9 +967,9 @@ def payment_freq():
         raise ValueError(f"point_id {point_id}: frequency must be a number int() reads, "  # noqa: F821
                          f"below 2**53 in size; it is not")
     v = int(model_point()["frequency"])
-    if v not in (12, 4, 2, 1):
-        raise ValueError("invalid frequency")
-    return v
+    if v == 12 or v == 4 or v == 2 or v == 1:
+        return v
+    raise ValueError("invalid frequency")
 
 
 def payment_timing():
@@ -921,7 +977,8 @@ def payment_timing():
 
     No retrieved DIA document states the convention; arrears matches
     ``products/immediate_annuity/product-spec.md`` so that one payout chassis serves
-    both products.
+    both products.  A label accessor, which no projection cell calls: it returns the
+    ``timing`` column, compared exactly, or raises.
     """
     v = model_point()["timing"]
     if v not in ("arrears", "advance"):
@@ -950,7 +1007,8 @@ def cola_rate():
 
     Every observed option is a fixed compound escalator applied on each anniversary of
     the income start date, **not** a CPI adjustment - the notes list treating it as
-    index-linked among the product's pitfalls.
+    index-linked among the product's pitfalls.  Read from the point's row, a number
+    zero or more on every point, as ``Data`` checks.
     """
     return float(model_point()["cola_rate"])
 
@@ -979,7 +1037,8 @@ def policy_count():
     enters the projection once: as :func:`pols_if_init` for the first, as
     :func:`pols_new_biz` in the issue month for the second.  It is ``DIA_US_S``'s
     ``pols_if_init`` column, renamed, and like it a constant on the books: mortality
-    decrements each life's survival, :func:`lives_if`, never the count.
+    decrements each life's survival, :func:`lives_if`, never the count.  Read from
+    the point's row.
     """
     return float(model_point()["policy_count"])
 
@@ -1005,7 +1064,7 @@ def mort_basis():
     curve.  *generational*: the notes' prescribed construction
     ``q^(2012+k) = q^(2012) * (1 - G2_x)^k`` [R9][REG-R59] is applied with the shipped
     illustrative improvement scale.  Both are shipped because the notes prescribe the
-    second and verify against the first.
+    second and verify against the first.  A label accessor, which no projection cell calls.
     """
     v = model_point()["mort_basis"]
     if v not in ("anchor", "generational"):
@@ -1034,7 +1093,8 @@ def factor_basis():
     *table*: :func:`payout_factor` and :func:`rop_factor` read the notes' illustrative
     factors and :func:`annuity_factor_def` is equation (1) literally - the basis that
     reproduces the worked example, single-life only.  *formula*: both are computed from
-    the shipped mortality table by equations (2) and (3).  See the Space docstring.
+    the shipped mortality table by equations (2) and (3).  See the Space docstring.  A
+    label accessor, which no projection cell calls.
     """
     v = model_point()["factor_basis"]
     if v not in ("table", "formula"):
@@ -1079,7 +1139,8 @@ def other_qlac_premium():
 
     The QLAC dollar limit is reduced by premiums paid to any other QLAC under any
     401(a), 403(a), 403(b), 408 or governmental 457(b) arrangement; the issuer may rely
-    on the owner's written representation [R5 (h)(2)].
+    on the owner's written representation [R5 (h)(2)].  Read from
+    the point's row.
     """
     return float(model_point()["other_qlac_premium"])
 
@@ -1124,25 +1185,16 @@ def premium_pm(k):
     and :func:`annual_income_payout` and :func:`cum_premium_payout` at every policy month
     from the valuation date's to the income start month, without passing a policy month as
     ``t``.  0 before the valuation date on a point in force, whose premiums paid are in its
-    opening state.  Read from ``Data.premiums_by_mth`` at ``(point_id, k)``, and 0.0 at a
-    month with no row, as ``DIA_US_S``'s ``dict.get`` gives it.
-
-    No caller passes a negative ``k``.  Called with one, it reads as ``DIA_US_SEC``'s array
-    index reads it: the month ``k + Data.premium_width()``, and ``IndexError`` below
-    ``-Data.premium_width()``.  Past ``12 * (omega_age - issue_age_min) - 1``, 1,439, the
-    last month ``DIA_US_SEC``'s array holds, 0.0.
+    opening state.  Read from ``Data.premiums_by_mth`` at ``(point_id, k)``, the schedule
+    summed by policy month as ``DIA_US_S``'s ``premium_by_mth`` sums it, and 0.0 at a month
+    with no row, as ``DIA_US_S``'s ``dict.get`` gives it.  ``k`` is never negative: every
+    caller reads a policy month from the valuation date's, or from issue, on.
     """
-    if k < 0:
-        width = data.premium_width()                                 # noqa: F821
-        if k < -width:
-            raise IndexError(f"point_id {point_id}: policy month {k} is out of bounds for "  # noqa: F821
-                             f"a premium schedule {width} months wide")
-        return premium_pm(k + width)
-    if k >= 12 * (omega_age - issue_age_min):                        # noqa: F821
-        return 0.0
     table = data.premiums_by_mth()                                   # noqa: F821
     key = (point_id, k)                                              # noqa: F821
-    return float(table.loc[key, "premium_amt"]) if key in table.index else 0.0
+    if key not in table.index:
+        return 0.0
+    return float(table.loc[key, "premium_amt"])
 
 
 def premium_pp(t):
@@ -1164,7 +1216,7 @@ def cum_premium_pp_init():
     on a point restated at its month ``d``.  The opening value of :func:`cum_premium_pp` at
     :func:`t_entry`, and the deferral death benefit's and the refund's base before the
     premiums still due are added.  0 at issue, and so on every point not yet in force, as
-    ``Data`` checks.
+    ``Data`` checks.  Read from the point's row.
     """
     return float(model_point()["cum_premium_pp_init"])
 
@@ -1271,7 +1323,16 @@ def stop_mth():
     the stop rule, which reads the installment refund's search over :func:`cum_annuity_pp`
     up to :func:`horizon_mths`, and here rather than in :func:`proj_len`, so that every
     cell of a refused point that reads the frame, through :func:`is_active`, refuses it as
-    :func:`proj_len` does.  ``DIA_US_S`` projects each of these, recorded departures.
+    :func:`proj_len` does, in both engines.  ``DIA_US_S`` projects every form at issue age
+    0, on tables starting below 20, and so does this model, the product-spec's 22 bounding
+    nothing; a negative issue age is outside every contract, and refused as Term's issue
+    ages are, a departure from ``DIA_US_S``, which projects it.  ``DIA_US_S`` projects an
+    income start month, or a certain period's end, past 1,440 too, and those are refused
+    as what the caches cannot hold, as ``SPIA_US_SEC`` refuses a certain period of more
+    than 1,440 months: recorded departures.  The product-spec's income start months, 13 to
+    360, and certain periods, 10 to 30 years, bound nothing.  The installment refund
+    rounds its derived period up to a whole instalment, so the stop rule ends at policy
+    month 1,441 at most.
     """
     cap = 12 * (omega_age - issue_age_min)                           # noqa: F821
     if age_at_entry(1) < issue_age_min:                              # noqa: F821
@@ -1359,11 +1420,13 @@ def horizon_mths():
     ``t/12 + x_i > omega_age`` for every covered life is the payout chassis' stop rule;
     stopping on the primary's age alone would truncate a younger joint annuitant's tail.
     Counted from issue, on the policy clock; :func:`stop_mth` and :func:`proj_len` take it.
+    The younger of the two ages is found by one comparison, with no list, reading the
+    cells ``DIA_US_S``'s ``min`` reads, in its order.
     """
-    ages = [age_at_entry(1)]
-    if is_joint():
-        ages.append(age_at_entry(2))
-    return 12 * (omega_age - min(ages))                              # noqa: F821
+    youngest = age_at_entry(1)
+    if is_joint() and age_at_entry(2) < youngest:
+        youngest = age_at_entry(2)
+    return 12 * (omega_age - youngest)                               # noqa: F821
 
 
 def proj_len():
@@ -1404,38 +1467,45 @@ def proj_len():
     product's interlock; an acceleration that pulls forward only the life-contingent
     instalments after the guarantee projects, and so does one paid before the valuation
     date, whose blackout months pay nothing.
+
+    Before any of these, :func:`stop_mth` refuses a point outside the contract the
+    compiled model's caches are sized for, naming it.  ``omega_age`` above 120,
+    ``issue_age_min`` below 0, ``accel_months`` above 6 and ``Data.future_horizon_mth``
+    above 120 are not refused: each needs the caches resized and the model rebuilt, and a
+    report past them is a bare ``IndexError`` in the compiled model alone, where modelx
+    projects.
     """
-    p = point_id                                                     # noqa: F821
     d = duration_mth_init()
     n = stop_mth() - d
     if n <= 0:
-        raise ValueError(f"point_id {p}: duration_mth {d} is at or past the end of the "
-                         f"projection, policy month {stop_mth()}")
+        raise ValueError(f"point_id {point_id}: duration_mth {d} is at or past the end "
+                         f"of the projection, policy month {stop_mth()}")
     if d > 0:
         dead = not (lives_if_init(1) > 0.0 or (is_joint() and lives_if_init(2) > 0.0))
         start = income_start_mth()
         end = start + certain_mths_eff()
         if dead and d <= start:
-            raise ValueError(f"point_id {p}: duration_mth {d}: no payment is owed after "
-                             f"the valuation date: every covered life has died before the "
-                             f"income start month, {start}")
+            raise ValueError(f"point_id {point_id}: duration_mth {d}: no payment is "
+                             f"owed after the valuation date: every covered life has died "
+                             f"before the income start month, {start}")
         if dead and d >= end and end > start:
-            raise ValueError(f"point_id {p}: duration_mth {d}: no payment is owed after "
-                             f"the valuation date: every covered life has died, and the "
-                             f"certain period ended at policy month {end}")
+            raise ValueError(f"point_id {point_id}: duration_mth {d}: no payment is "
+                             f"owed after the valuation date: every covered life has died, "
+                             f"and the certain period ended at policy month {end}")
         if dead and d >= end:
-            raise ValueError(f"point_id {p}: duration_mth {d}: no payment is owed after "
-                             f"the valuation date: every covered life has died, and the "
-                             f"form has no certain period")
-    a, c = accel_mth(), commute_mth()
+            raise ValueError(f"point_id {point_id}: duration_mth {d}: no payment is "
+                             f"owed after the valuation date: every covered life has died, "
+                             f"and the form has no certain period")
+    a = accel_mth()
+    c = commute_mth()
     if 0 <= c <= a and d <= a and commute_frac() > 0.0:
         end = income_start_mth() + certain_mths_eff()
         if a + 1 < end:
-            raise ValueError(f"point_id {p}: accel_mth {a} pulls forward guaranteed "
-                             f"instalments that the commutation at policy month {c} "
-                             f"reduced, the guarantee running to policy month {end - 1}: "
-                             f"the lump sum would pay the cohort that commuted its "
-                             f"instalments again")
+            raise ValueError(f"point_id {point_id}: accel_mth {a} pulls forward "
+                             f"guaranteed instalments that the commutation at policy "
+                             f"month {c} reduced, the guarantee running to policy month "
+                             f"{end - 1}: the lump sum would pay the cohort that commuted "
+                             f"its instalments again")
     return n
 
 
@@ -1559,7 +1629,10 @@ def commute_mth():
 
 
 def commute_frac():
-    """The fraction of the remaining guaranteed payments commuted; up to 100% [S4][R13]."""
+    """The fraction of the remaining guaranteed payments commuted; up to 100% [S4][R13].
+
+    Read from the point's row, a blank as 0.0, none.
+    """
     v = model_point()["commute_frac"]
     return 0.0 if pd.isna(v) else float(v)                           # noqa: F821
 
@@ -1742,7 +1815,7 @@ def lives_if_init(life):
     probability.  The lives are independent, as in ``DIA_US_S``, so the two per-life
     probabilities are the whole survival state.  A contract not yet in force carries its
     values at issue, 1 for each covered life, and ``lives_if_init_2`` is 0 on a
-    single-life contract; ``Data`` checks both.
+    single-life contract; ``Data`` checks both.  Read from the point's row.
     """
     if life == 1:
         return float(model_point()["lives_if_init_1"])
@@ -1902,14 +1975,14 @@ def pols_if_at(t, timing):
     gives, with no chain of calls back to :func:`t_entry`.  :func:`pols_if` is not
     ``BEF_DECR``: it is this count weighted by survival.
     """
-    if timing == BEF_NB:                                             # noqa: F821
+    if timing == BEF_NB:
         if not is_active(t):
             return 0.0
         if t == t_entry():
             return pols_if_init()
         return policy_count()
-    elif timing == BEF_DECR:                                         # noqa: F821
-        return pols_if_at(t, BEF_NB) + pols_new_biz(t)               # noqa: F821
+    elif timing == BEF_DECR:
+        return pols_if_at(t, BEF_NB) + pols_new_biz(t)
     else:
         raise ValueError("invalid timing")
 
@@ -1933,11 +2006,11 @@ def pricing_disc_factor(yrs):
     guaranteed income.  No DIA source discloses a pricing rate - the Compact relieves
     the insurer of disclosing the deferral-period basis altogether [R13 SS1.B(1)(a)] -
     so 4.75% is a modeling assumption, readable as a long-duration general-account
-    portfolio yield net of default costs.  A cell of a float parameter, kept as
-    ``DIA_US_S``'s for a reader and the twin identity, which no other cell calls: its three
-    callers in ``DIA_US_S``, :func:`rop_factor_calc`, :func:`annuity_factor_def` and
-    :func:`accel_cost`, write ``(1.0 + pricing_rate) ** (-yrs)`` inline, the same operation
-    on the same float.
+    portfolio yield net of default costs.  An engine cell of float parameter, kept as
+    ``DIA_US_S``'s for its tests and the twin identity, which no other cell calls: its
+    three callers in ``DIA_US_S``, :func:`rop_factor_calc`, :func:`annuity_factor_def` and
+    :func:`accel_cost`, write ``(1.0 + pricing_rate) ** (-yrs)`` inline, the same
+    operation on the same float.
     """
     return (1.0 + pricing_rate) ** (-yrs)                            # noqa: F821
 
@@ -2001,9 +2074,10 @@ def annuity_factor(start_mth, guar_mths, int_rate, from_mth):
     pricing feeds.  Do not "tidy" ``last`` to the frame's end; it would move golden
     values.  A pricing engine with a float rate and guarantee, kept as ``DIA_US_S``'s cell
     for its tests and the twin identity, which no other cell calls:
-    :func:`annuity_factor_at` holds its body for the three argument sets ``DIA_US_S``'s
-    callers pass with the final guarantee period, and :func:`guarantee_mths_pricing` the
-    same body inline, where the period changes each iteration.
+    :func:`annuity_factor_at` holds its body for the three argument sets
+    ``DIA_US_S``'s callers pass with the final guarantee period, and
+    :func:`guarantee_mths_pricing` the same body inline, where the period changes each
+    iteration.
     """
     v = 1.0 / (1.0 + int_rate)
     m = payment_freq()
@@ -2075,9 +2149,9 @@ def annuity_factor_at(k, basis):
 
     Any other code raises.  The arguments are read in ``DIA_US_S``'s order, and the body is
     :func:`annuity_factor`'s, the same operations on the same floats in the same order, so
-    the factor is ``DIA_US_S``'s to the last bit: a cell keyed by integers, where
-    :func:`annuity_factor` takes a float rate and a float guarantee period, which keep a
-    dictionary cache compiled.
+    the factor is ``DIA_US_S``'s to the last bit: a cell keyed by C integers, where
+    :func:`annuity_factor` takes a float rate and a float guarantee period, which compile
+    with a Python dict for a cache (R14).
     """
     if basis == PURCHASE:                                            # noqa: F821
         start = income_start_mth_at(k)
@@ -2110,7 +2184,7 @@ def annuity_factor_at(k, basis):
         p_start = q1 + q2 - q1 * q2
     else:
         p_start = q1
-    last = horizon_mths()
+    horizon = horizon_mths()
     l1 = lives_if_pm(start, 1)
     l2 = lives_if_pm(start, 2) if jt else 0.0
     j = start
@@ -2119,7 +2193,7 @@ def annuity_factor_at(k, basis):
     while True:
         off = (pay - 1) * step if adv else pay * step
         s = start + off
-        if s > last:
+        if s > horizon:
             break
         while j < s:
             y = j // 12 + 1
@@ -2156,17 +2230,18 @@ def guarantee_mths_pricing_init():
     ``Data`` requires it on every refund form in force, a rule a contract record meets
     without the schedule, though on one with nothing left to price, in payout say, only
     :func:`payout_factor_calc` reads it; it is blank, and unread, on every other point.
+    Read from the point's row.
     """
     return float(model_point()["guarantee_mths_pricing_init"])
 
 
-def disc_mths(k):
-    """The pricing discount factor over ``k`` months, ``v ** (k / 12)`` with ``v = 1 / (1 + pricing_rate)``.
 
-    Read by :func:`guarantee_mths_pricing` at the months from a premium to a payment.
-    """
-    v = 1.0 / (1.0 + pricing_rate)                                   # noqa: F821
-    return v ** (k / 12.0)
+
+def premium_last():
+    """The point's last policy month with a row of ``Data.premiums_by_mth``: the bound of
+    :func:`guarantee_mths_pricing`'s loops over the premium months."""
+    keys = data.premiums_by_mth().loc[point_id].index                # noqa: F821
+    return int(keys[len(keys) - 1])
 
 
 def guarantee_mths_pricing():
@@ -2187,12 +2262,17 @@ def guarantee_mths_pricing():
     premiums still due, and the value is the opening state,
     :func:`guarantee_mths_pricing_init`.
 
-    ``DIA_US_S`` sums and iterates its ``premium_by_mth()`` dict; here the point's rows of
-    ``Data.premiums_by_mth``, ``sched``, the same months in the same order with the same
-    sums, a month with a premium of 0.0 among them.  And each iteration's annuity factor is
+    ``DIA_US_S`` sums and iterates its ``premium_by_mth()`` dict; here the premium months
+    are those of the point's rows of ``Data.premiums_by_mth``, in ascending order,
+    the dict's keys in its order, a month with a premium of 0.0 among them, whose ROP
+    factor is read as ``DIA_US_S`` reads it, and each premium is :func:`premium_pm`, the
+    dict's value.  ``CP`` is Python's ``sum`` of the premiums written out, the compensated
+    sum CPython 3.12 and later take of floats, so that it is ``DIA_US_S``'s float to the
+    last bit where a running sum is not.  And each iteration's annuity factor is
     :func:`annuity_factor`'s body at the iteration's guarantee period, inline, since the
-    period changes each iteration, a float that would key a dictionary cache; its discount
-    factor over the months from the premium to the payment is read from :func:`disc_mths`.
+    period changes each iteration: where the premium's life 1 has died by its month, the
+    factor is 0, as :func:`annuity_factor` returns, and the premium is skipped, as
+    ``DIA_US_S`` skips it, the loops going on.
     """
     if is_period_certain():
         return float(12 * certain_period())
@@ -2200,14 +2280,30 @@ def guarantee_mths_pricing():
         return 0.0
     if duration_mth_init() > 0:
         return guarantee_mths_pricing_init()
-    sched = data.premiums_by_mth().loc[point_id]                     # noqa: F821
-    cp = sum(float(sched.loc[tk, "premium_amt"]) for tk in sched.index)
+    table = data.premiums_by_mth()                                   # noqa: F821
+    prem_last = premium_last()
+    cp = 0.0
+    comp = 0.0
+    for tk in range(prem_last + 1):
+        if (point_id, tk) in table.index:
+            x = premium_pm(tk)
+            added = cp + x
+            if abs(cp) >= abs(x):
+                comp = comp + ((cp - added) + x)
+            else:
+                comp = comp + ((x - added) + cp)
+            cp = added
+    if comp != 0.0 and abs(comp) <= 1.7976931348623157e308:
+        cp = cp + comp
     n = 0.0
     for _ in range(pricing_iters):                                   # noqa: F821
         inc = 0.0
-        for tk in sched.index:
-            pk = float(sched.loc[tk, "premium_amt"])
+        for tk in range(prem_last + 1):
+            if (point_id, tk) not in table.index:
+                continue
+            pk = premium_pm(tk)
             start = income_start_mth_at(tk)
+            v = 1.0 / (1.0 + pricing_rate)                           # noqa: F821
             m = payment_freq()
             step = 12 // m
             adv = not is_arrears()
@@ -2224,7 +2320,7 @@ def guarantee_mths_pricing():
                     p_start = q1 + q2 - q1 * q2
                 else:
                     p_start = q1
-                last = horizon_mths()
+                horizon = horizon_mths()
                 l1 = lives_if_pm(start, 1)
                 l2 = lives_if_pm(start, 2) if jt else 0.0
                 j = start
@@ -2232,7 +2328,7 @@ def guarantee_mths_pricing():
                 while True:
                     off = (pay - 1) * step if adv else pay * step
                     s = start + off
-                    if s > last:
+                    if s > horizon:
                         break
                     while j < s:
                         y = j // 12 + 1
@@ -2250,7 +2346,7 @@ def guarantee_mths_pricing():
                             lf = p1 + dlt * (1.0 - p1) * p2
                     else:
                         lf = p1
-                    a += (1.0 / m) * disc_mths(s - tk) * max(cert, lf)
+                    a += (1.0 / m) * v ** ((s - tk) / 12.0) * max(cert, lf)
                     pay += 1
             if a > 0.0:
                 inc += pk * ((1.0 - expense_load) - rop_factor(tk)) / a  # noqa: F821
@@ -2266,7 +2362,7 @@ def payout_factor_calc():
     ``DIA_US_S``'s ``annuity_factor(T, guarantee_mths_pricing(), pricing_rate, T)``, which
     is :func:`annuity_factor_at` at ``T`` on its ``PURCHASE`` basis.
     """
-    return annuity_factor_at(income_start_mth(), PURCHASE)           # noqa: F821
+    return annuity_factor_at(income_start_mth(), PURCHASE)          # noqa: F821
 
 
 def payout_factor():
@@ -2359,8 +2455,8 @@ def rop_factor(k):
     four decimals on the fifteen-year slice; both readings are shipped and a test pins
     the gap open.  See the Space docstring.  The table's key is the primary life's age
     at the premium, ``age_at_entry(1) + k // 12`` on the policy clock, its sex, read from
-    the model point's ``sex`` column as the join key, and the deferral in whole years.  The
-    join reads ``Data.rop_factors_by_number``, which asks ``Data.rop_factor_count`` first,
+    the model point's ``sex`` column as the join key, and the deferral in whole years,
+    :func:`rop_deferral_yrs`.  The join reads ``Data.rop_factors_by_number``, which asks ``Data.rop_factor_count`` first,
     which checks the table's keys and factors, so that a projection meets the checks before
     it reads a factor.  Its sex is the point's ``rop_schedule``, the number of its ``sex``
     in the table.  A key no row holds is refused, naming the point and the key, where
@@ -2371,13 +2467,33 @@ def rop_factor(k):
     if is_formula_basis():
         return rop_factor_calc(k)
     x = age_at_entry(1) + k // 12
-    n = int(round(deferral_yrs(k)))
+    n = rop_deferral_yrs(k)
     key = (x, int(model_point()["rop_schedule"]), n)
     table = data.rop_factors_by_number()                             # noqa: F821
     if key not in table.index:
         raise ValueError(f"point_id {point_id}: rop_factor_table.csv has no rop_factor at "  # noqa: F821
                          f"issue_age {x}, deferral_years {n} for the point's sex")
     return float(table.loc[key, "rop_factor"])
+
+
+def rop_deferral_yrs(k):
+    """The deferral of a premium in policy month k in whole years: the ROP table's key.
+
+    ``DIA_US_S``'s ``int(round(deferral_yrs(k)))``, ``(T - k) / 12`` rounded half to even,
+    computed on the integers: the months ``n = T - k`` are ``12q + r``, and the rounding
+    is ``q`` below a half year, ``r < 6``, ``q + 1`` above it, and at a half year exactly,
+    ``r = 6``, the even of the two.  Away from a half year the float ``n / 12.0`` is at
+    least a month from it, so its rounding error cannot cross it, and at a half year it is
+    ``q + 0.5`` exactly: so this is ``round``'s whole number at every ``k``, without a
+    Python call in a compiled cell (R16).  ``//`` floors on a negative ``n`` as Python's
+    does, compiled too.  Keyed by the premium's policy month.
+    """
+    n = income_start_mth_at(k) - k
+    q = n // 12
+    r = n - 12 * q
+    if r < 6 or (r == 6 and q % 2 == 0):
+        return q
+    return q + 1
 
 
 def annuity_factor_def(k):
@@ -2389,14 +2505,16 @@ def annuity_factor_def(k):
     where the whole deferred stream is valued in one pass by :func:`annuity_factor`, and
     ``Data`` refuses a joint point on the table basis, naming it.  Keyed by the premium's
     policy month, ``DIA_US_S``'s ``t`` renamed.  The discount is written as
-    :func:`pricing_disc_factor` writes it; the formula basis is :func:`annuity_factor_at`
-    on its ``PURCHASE`` basis.
+    :func:`pricing_disc_factor` writes it, and each factor of the product is read in
+    ``DIA_US_S``'s order before the product is taken, in its order; the formula basis is
+    :func:`annuity_factor_at` on its ``PURCHASE`` basis.
     """
     if not is_formula_basis():
         if is_joint():
             raise ValueError("factor_basis 'table' is single-life only")
-        return ((1.0 + pricing_rate) ** (-deferral_yrs(k))           # noqa: F821
-                * surv_to_income_start(k) * payout_factor())
+        disc = (1.0 + pricing_rate) ** (-deferral_yrs(k))            # noqa: F821
+        surv = surv_to_income_start(k)
+        return disc * surv * payout_factor()
     return annuity_factor_at(k, PURCHASE)                            # noqa: F821
 
 
@@ -2411,7 +2529,10 @@ def purchase_rate(k):
     and none is published.  ``purchase_rate_dp`` rounds the result, 6 on the worked
     example's model point; see the Space docstring.  Keyed by the premium's policy month,
     ``DIA_US_S``'s ``t`` renamed, so a premium still due at the valuation date is priced
-    as ``DIA_US_S`` prices it.
+    as ``DIA_US_S`` prices it.  The rounding stays, a call of Python's ``round`` in a
+    compiled cell, which the registry's ``"python_calls"`` admits here alone: the rate is
+    built from ``Projection``'s References, the pricing rate and the expense load, which
+    ``Data`` cannot read, so it cannot be rounded there (R16).
     """
     a = annuity_factor_def(k)
     if a <= 0.0:
@@ -2458,7 +2579,8 @@ def annual_income_init():
     point restated at its month ``d``, a start-date adjustment exercised before ``d``
     included.  The opening value of :func:`annual_income` at :func:`t_entry`; on a
     contract past its income start month it is the income ``B(T)``, level in payout.  0 at
-    issue, and so on every point not yet in force, as ``Data`` checks.
+    issue, and so on every point not yet in force, as ``Data`` checks.  Read from
+    the point's row.
     """
     return float(model_point()["annual_income_init"])
 
@@ -2546,13 +2668,14 @@ def phase(t):
     """PRE_ISSUE, DEFERRAL, PAYOUT or TERMINATED in month t.
 
     PRE_ISSUE before a point issued after the valuation date is issued; TERMINATED from the
-    stop rule on, ``t = proj_len()``, the first month past the frame.
+    stop rule on, ``t = proj_len()``, the first month past the frame.  Each an int code (the
+    Space docstring's *Codes*), where ``DIA_US_S`` returns text.
     """
     if duration_mth(t) < 0:
-        return "PRE_ISSUE"
+        return PRE_ISSUE                                             # noqa: F821
     if not is_active(t):
-        return "TERMINATED"
-    return "PAYOUT" if is_payout(t) else "DEFERRAL"
+        return TERMINATED                                            # noqa: F821
+    return PAYOUT if is_payout(t) else DEFERRAL                      # noqa: F821
 
 
 def is_payment_pm(k):
@@ -2796,7 +2919,8 @@ def surv_to_payout_init():
     payout it is 1.  Read only where the certain floor is positive, so on a period certain
     or an installment refund; ``Data`` requires it on every contract past its income start
     month, a rule a contract record meets without the certain period, though on a cash
-    refund or a life-only form nothing reads it.  Blank elsewhere.
+    refund or a life-only form nothing reads it.  Blank elsewhere.  Read from
+    the point's row.
     """
     return float(model_point()["surv_to_payout_init"])
 
@@ -2901,7 +3025,12 @@ def accel_cost():
     age_at_entry(1))``, with ``mort_ae_factor`` 1 or more, the rate is 1 from the limiting
     age on, so ``DIA_US_S``'s survival in every later month is the one float it reaches a
     month after the stop, 0 on a finite curve, and its cost 0: the survival is read there,
-    and the cost is ``DIA_US_S``'s, compiled as in modelx, however late the exercise.
+    and the cost is ``DIA_US_S``'s, compiled as in modelx, however late the exercise, which
+    the projection never reaches (M24).  Below an A/E of 1 the rate past the limiting age
+    is the A/E, the survival positive, and it is read at the exercise month as
+    ``DIA_US_S`` reads it: past the cache, from an exercise at policy month 1,442, that
+    read raises ``IndexError`` in the compiled model alone, where modelx reads on as
+    ``DIA_US_S`` does (``model-sec.md``, *What it refuses*).
     """
     a = accel_mth()
     if a < 0:
@@ -2983,7 +3112,7 @@ def commute_weight_init():
     running to the beneficiary, so the residual guaranteed stream is
     ``l_last(T) - l_last(t_c)``.  On a real record of a commuted contract it is 1.  Given
     exactly where the commutation precedes the valuation month, as ``Data`` requires, and
-    blank elsewhere.
+    blank elsewhere.  Read from the point's row.
     """
     return float(model_point()["commute_weight_init"])
 
@@ -3029,7 +3158,8 @@ def ref_rate_shift_init():
     path.  A fact of the market, not of the contract's own history: two contracts issued
     together carry one value.  0 at issue, and so on every point not yet in force, as
     ``Data`` checks.  The change made at the valuation date is ``ref_rate_shift``, which a
-    contract issued later has not seen (:func:`commute_disc_rate`).
+    contract issued later has not seen (:func:`commute_disc_rate`).  Read from
+    the point's row.
     """
     return float(model_point()["ref_rate_shift_init"])
 
@@ -3188,11 +3318,11 @@ def claim_pp(t, kind):
     certain floor rather than as a lump sum.  Zero outside the frame; any other kind
     raises, ``ALL``, the total, among them, as ``DIA_US_S``'s ``claim_pp(t, None)`` does.
     """
-    if kind == DEATH:                                                # noqa: F821
+    if kind == DEATH:
         if not is_active(t) or is_payout(t) or not is_rop():
             return 0.0
         return cum_premium_pp(t)
-    if kind == REFUND:                                               # noqa: F821
+    if kind == REFUND:
         if not is_payout(t) or not is_cash_refund():
             return 0.0
         return refund_balance(t)
@@ -3211,7 +3341,7 @@ def claims(t, kind):
 
     ``ALL`` is ``DIA_US_S``'s ``kind=None``, its total, written as ``DIA_US_S`` writes it,
     the sum of the two kinds' cells, so that it is ``DIA_US_S``'s float, the sign of a zero
-    included.
+    included, where a sum from ``0.0`` would turn a negative zero positive.
     """
     if kind == ALL:                                                  # noqa: F821
         return claims(t, DEATH) + claims(t, REFUND)                  # noqa: F821
@@ -3548,7 +3678,10 @@ def claims_ann(y, kind):
     Because ``CP`` is constant through a year whose premium falls at its start, this
     collapses to ``(l(y-1) - l(y)) * CP(y)`` on the annual grid - which is exactly how the
     worked example computes it.  ``ALL``, ``DIA_US_S``'s ``kind=None``, sums the months'
-    totals, :func:`claims` at ``ALL``.
+    totals, :func:`claims` at ``ALL``.  Each kind is a plain left-to-right sum, as at
+    stage ``E``, an ulp or two from ``DIA_US_S``'s compensated ``sum`` in some years: at
+    ``ALL``, in 154 of the twins' policy years at the shipped assumptions on Windows, 152
+    on Linux and macOS.
     """
     d = duration_mth_init()
     entry = t_entry()
@@ -3681,6 +3814,18 @@ DEATH = 0
 REFUND = 1
 
 ALL = 2
+
+
+PRE_ISSUE = 0
+
+
+DEFERRAL = 1
+
+
+PAYOUT = 2
+
+
+TERMINATED = 3
 
 PURCHASE = 0
 

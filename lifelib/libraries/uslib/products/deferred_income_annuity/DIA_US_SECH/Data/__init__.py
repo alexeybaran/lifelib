@@ -7,7 +7,7 @@
 
 The six input CSVs are read here, **once per model**, and referenced from
 :mod:`~.DIA_US_SEC.Projection` as ``data``. :mod:`~.DIA_US_SEC.Projection` is
-parameterized by ``point_id``, so each ``Projection[N]`` is a separate ItemSpace with its
+parameterized by ``point_id``, so each ``Projection[n]`` is a separate ItemSpace with its
 own cells cache; if the readers lived there, every model point would re-read every file.
 Holding them in an unparameterized Space reads each file once no matter how many
 contracts are projected.
@@ -66,9 +66,9 @@ premiums during the deferral period" [S2][S3][S4][R13], each buying its own paid
 slice at the purchase rate then in force. A fixed set of premium columns on the model
 point table would cap that number, so the schedule is a long table keyed by ``point_id``
 with one row per slice, and :func:`premiums_by_mth` collapses it to each point's premium
-by policy month, keyed by ``(point_id, premium_mth)``, which
-:func:`~.DIA_US_SEC.Projection.premium_pm` reads, as ``DIA_US_S``'s ``premium_by_mth``
-collapses it to a month-to-amount mapping once per contract. This model's schedule holds the premiums
+by policy month, read by :func:`~.DIA_US_SEC.Projection.premium_pm`, as
+``DIA_US_S``'s ``premium_by_mth`` collapses it to a month-to-amount mapping once per
+contract. This model's schedule holds the premiums
 **still due** at the valuation date: those paid before it are in the contract's opening
 state, as the premiums paid and the income they bought. :func:`premium_schedule_table`
 refuses a row that names no point of the table, a month or an amount no premium can have,
@@ -109,14 +109,56 @@ replace ``mort_table.csv`` with a same-schema file, or point ``mort_table_file``
 different name before the model computes anything. No formula changes. Replacing a file
 changes :mod:`~.DIA_US_S` too, which reads the same one.
 
-**What the projection reads.** :func:`model_points` is the model point table with each
-point's numbers added as columns: the number of each covered life's sex in each table
-keyed by sex, and, beside each column the projection reads with ``int()``, a ``<column>_ok``
-flag, which the reading cell refuses the point on. The four assumption tables are read by
-key where they are used, from :func:`mort_rates_by_number`,
-:func:`improvement_rates_by_number`, :func:`payout_factors_by_number` and
-:func:`rop_factors_by_number`, each keyed by those numbers where ``DIA_US_S`` keys by text,
-and each asking its table's count cell first.
+**What the projection reads.** The readers return what the files hold, and
+:mod:`~.DIA_US_SEC.Projection` reads the model point table through :func:`model_points`,
+the table with each point's numbers added as columns, a point's attribute being its row's
+column, ``model_point()["issue_age"]``, read as ``DIA_US_SEC`` read the point's value at
+stage ``E``, ``float()`` of an amount or a rate, ``int()`` of an age, a month or a year; and
+where a point's value can be one its projection cannot use, a 0/1 column beside it,
+``<column>_ok``, says whether it is usable. The text the projection branches on is decoded
+from the row, into flags. The mortality table and the improvement scale, keyed by age and
+sex, are keyed by age and the number of the sex, :func:`mort_rates_by_number` and
+:func:`improvement_rates_by_number`, each point carrying the number of each life's sex in
+each, ``mort_schedule_1`` and ``mort_schedule_2``, ``improvement_schedule_1`` and
+``improvement_schedule_2``. The two factor tables are keyed the same way, by their keys
+with the sex numbered, :func:`payout_factors_by_number` and :func:`rop_factors_by_number`,
+each point carrying ``payout_schedule`` and ``rop_schedule``. And the premium schedule is
+keyed by point and policy month, :func:`premiums_by_mth`.
+
+Each table is numbered by its own sexes, in sorted order, from 1, so the tables need not
+hold the same sexes, and each keyed table asks its count cell first. A life whose sex a
+table lacks, a blank among them, has number 0 there, which no key holds, and
+``Projection``'s reader of the table refuses it, naming the point, the age and the life, at
+the first age it reads, where ``DIA_US_S``'s ``.loc`` raised ``KeyError``; a key of a factor
+table no row holds is refused there, naming the point and the key.
+
+**The premium schedule** is :func:`premiums_by_mth`, each point's premiums by policy month,
+read by ``Projection.premium_pm``, ``0.0`` in a month with no row. A point's rows are summed
+month by month as ``DIA_US_S``'s ``premium_by_mth`` sums them: its rows sorted by
+``premium_mth`` as ``DIA_US_S`` sorts them, each amount added in that order to the month's
+total from 0.0, so that a month with two rows holds ``DIA_US_S``'s float to the last bit.
+Every month with a row has a key, a premium of 0.0 among them, as ``DIA_US_S``'s dict holds
+it, and ``Projection.guarantee_mths_pricing`` visits a point's keys in order.
+
+**What a point's projection cannot use is refused where it reads it,** by the point's own
+``Projection`` cell, naming the point, never here: no point is refused for another's
+value, nor for a column its projection never reads, beyond what :func:`model_point_table`
+refused at stage ``E``, as it still does. Where a value cannot be read, its ``_ok`` column
+holds 0, and the ``Projection`` accessor that reads the value raises: on a blank or text
+value ``int()`` refuses, a single-life point's blank ``joint_age``, which no projection
+reads, among them; and on an int of ``2**53`` or more in size, which an int64 cannot be
+trusted to hold. ``DIA_US_S`` projects such a value as exact, so that is a recorded
+refusal. The text the decodes branch on is compared exactly, case and whitespace included,
+as ``DIA_US_S`` compares it, and a value ``DIA_US_S`` does not name raises ``DIA_US_S``'s
+message in the decode that reads it, as at stage ``E``. And :func:`point_id` refuses a
+label that is not a whole number below ``2**53``, naming every label at fault, when
+:func:`model_points` loads the table.
+
+The column keywords of
+:func:`premium_schedule_table`'s ``DataFrame.assign`` are passed as ``**{...}``, since a
+keyword named as a cell of this Space, ``point_id``, would be rewritten by the export. And
+:func:`model_point_table` reads the file whole, ``low_memory=False``, so that pandas types
+each column once, not chunk by chunk, which on a large extract warned and changed nothing.
 """
 
 from modelx.serialize.jsonvalues import *
@@ -249,12 +291,15 @@ def model_point_table():
     and the contract's whole numbers and rates, as the numbers they were checked as (int64
     where a whole-number column has no blank, float64 otherwise, blank as NaN), which the
     ``Projection`` accessors read with ``int()`` and ``float()``, and ``joint`` as the flags
-    it was checked as. Whether the contract still owes a payment at the valuation date needs
-    the certain period, which an installment refund derives in ``Projection``, so
+    it was checked as. Whether the contract still owes a payment at the valuation date needs the
+    certain period, which an installment refund derives in ``Projection``, so
     ``Projection.proj_len`` checks it.
 
     The file is read whole, ``low_memory=False``, so that pandas types each column once,
-    not chunk by chunk, which on a large extract warned and changed nothing.
+    not chunk by chunk, which on a large extract warned and changed nothing.  Every check
+    here is stage ``E``'s, and refuses the whole table, values a projection never reads
+    among them: no check of that kind is added at stage ``EC``, where a value a point's
+    projection cannot use is refused by that point's projection alone.
     """
     name = model_point_file                                          # noqa: F821
     table = pd.read_csv(input_dir() / name, index_col="point_id",    # noqa: F821
@@ -884,23 +929,25 @@ def rop_factor_count():
 
 
 def point_id():
-    """The labels of the model point table, checked: whole numbers below ``2**53`` in size.
+    """The model points' labels, int64 by position: the table's ``point_id`` index.
 
-    Read by value, as ``pd.to_numeric`` reads the index, so that a label written ``3.0`` is
-    3. A label that is not a whole number, or one of ``2**53`` or more in size, is refused,
-    naming every such label. :func:`model_points` calls it, so the check runs when the
-    projection first reads the table; ``Projection`` is keyed by these labels.
+    The label ``Projection.point_id`` reports for a position, and the one every refusal
+    names.  Read by value, so that a label written ``3.0`` is 3, and refused when a label
+    is first read, naming every label at fault, where one is not a whole number, text and
+    a blank among them, or is ``2**53`` or more in size: the labels are the table's keys,
+    as in the family's other compiled models.  A projection that names no point reads no
+    label, and runs.
     """
     table = model_point_table()
     labels = pd.to_numeric(pd.Series(table.index), errors="coerce")  # noqa: F821
     bad = table.index[~(labels % 1 == 0).to_numpy()].tolist()
     if bad:
-        raise ValueError(f"{model_point_file}: point_id must be a whole number; "  # noqa: F821
-                         f"{bad} is not")
+        raise ValueError(f"{model_point_file}: point_id must be a whole "  # noqa: F821
+                         f"number; {bad} is not")
     bad = table.index[~(labels.abs() < 2.0 ** 53).to_numpy()].tolist()
     if bad:
-        raise ValueError(f"{model_point_file}: point_id must be below 2**53 in size; "  # noqa: F821
-                         f"{bad} is not")
+        raise ValueError(f"{model_point_file}: point_id must be below 2**53 "  # noqa: F821
+                         f"in size; {bad} is not")
     return labels.to_numpy(dtype="int64")
 
 
@@ -1079,22 +1126,6 @@ def premiums_by_mth():
                         index=keys)
 
 
-def premium_width():
-    """The width of ``DIA_US_SEC``'s premium array, an int: the schedule's latest policy
-    month and one, no more than ``premium_last_mth`` and one, and 1 on a schedule with no
-    row.
-
-    Read only by ``Projection.premium_pm`` at a negative policy month, which no caller
-    passes, so that it reads as ``DIA_US_SEC``'s array index reads it.  ``premium_last_mth``,
-    1,439, is ``12 * (Projection.omega_age - Projection.issue_age_min) - 1``, which this
-    Space cannot read from ``Projection``.
-    """
-    tbl = premium_schedule_table()
-    if len(tbl) == 0:
-        return 1
-    return min(int(tbl["premium_mth"].max()), premium_last_mth) + 1  # noqa: F821
-
-
 # ---------------------------------------------------------------------------
 # References
 
@@ -1111,7 +1142,5 @@ payout_factor_file = "payout_factor_table.csv"
 rop_factor_file = "rop_factor_table.csv"
 
 future_horizon_mth = 120
-
-premium_last_mth = 1439
 
 pd = ("Module", "pandas")

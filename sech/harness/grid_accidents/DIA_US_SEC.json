@@ -1,0 +1,6 @@
+[
+ {"cell": "premium_pm", "when": "k < 0",
+  "released": "wraps to the premium array's end: k = -1 gives month width-1's premium, and below -width IndexError",
+  "text": "the table read, 0.0 for a month with no row",
+  "why": "a negative-index wraparound of the released padded array; no caller passes a negative policy month"}
+]
