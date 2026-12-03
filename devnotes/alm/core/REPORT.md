@@ -1385,6 +1385,52 @@ machine varies 15-30% between repeats):
   value_risk 0.29, mtm_by_netting 0.15, apply 0.09, take 0.07, trade_cash 0.03. That is 4.67 s
   in the library; the Cells and the rest take 1.48 s.
 
+## Milestone 1 head: ABS-3's supplied-rows changes, the user-strategy example (owner: deliver milestone 1 and stop)
+
+On top of 92a64b5:
+* `56d4e5c` takes ABS-3's five changes to the supplied-rows contract as written
+  (`git diff b7fbf16 832a6df -- devnotes/alm/core`); reviewed:
+  * `assetlib.dated_book`: a LegBook of dated fixed flows from arrays;
+  * `FlowBook.last`: a stated maturity, else the last realised receipt as before;
+  * `FlowBook.expected_last`: a supplied row's tenor as of the node, from E, read by
+    `unit_table` and `saa.bucket_keys`;
+  * `flowbook.restate` and `Run.opening`'s `resupplied`: a carried FlowBook whose rows have a
+    `supply_key` is re-supplied by the path's `Supplier.resupply`, keeping ids and price
+    paid. The core's own supplier rows have no `supply_key`, so the core never calls it.
+  * A missing K at a decision node raises `LabelError`.
+  * `tests/test_supplier_contract.py` (6) passes. All are additive for FW-1 and ABS-3. ABS-3
+    need change nothing; FW-1 reads none of them.
+* `b9890e1`:
+  * `examples/user_strategy.py`: a user's `LadderStrategy` written against section 4a only,
+    run against the core's rule on a small live model in ~30 s;
+  * `bench/runlib`: the exclusive timing plus FW-1's `ba5c2e1` API (`OUTER`,
+    `package_seconds()`, `reset()`; the same fix, not cherry-picked);
+  * `STRUCTURAL-DESIGN.md`: the design note, kept for later. Milestone II is not authorised;
+    there is no structural code.
+
+**Record** (`results/tenth_check/trim_b9890e1/`, after a recompile: 559 s, no undeclared range):
+* Tests: library 70 (incl. the supplier contract), pure 28 + 1, model 170, live 7.
+* Parity model: live = exported, compiled within 9.1e-13.
+* W1 bound against exported over 600 months, runs 0-4: bit-equal.
+* Fingerprint against f886184's cycle: 0 of 2,992 items differ.
+* W1 trading:
+  * identical to 66e9385 on all 13 runs: ABS-3's changes and the example change nothing on W1;
+  * against 721f2d7, runs 7, 8, 10, 12 and 13 differ, from one cause only: the tenth check's
+    m-2 residual snap (bisected: run 10 without it is identical to 721f2d7; details in the
+    section above).
+  * Every other change of this milestone is bit-neutral on W1: MAJOR-1's checks, the core's
+    buffer_after, plan_from_units' checks, C1 (W1 has no shifted set), FW-1's three commits
+    and the memory fix, ABS-3's five.
+
+**Open minors** (not blocking):
+* `cut_effect` per key (optional, tenth check);
+* FW-1's hooks: extra declared collect outputs without redeclaring `Path.set_collect`, a
+  compile hook for a framework's Spaces / spec / trace sample, a public way to set collect
+  workers;
+* keeping the path-shared opening cohort out of merging (S3; part of the structural design);
+* a proper accessor for `plan(t).sell_units` (FW-1's reach-in);
+* FW-1's funding-heavy trace twin for the core's compile sample (its 20 unvisited Cells).
+
 ## Traceability: every item and owner decision
 
 | Item / decision | Implemented in | Tested by |
