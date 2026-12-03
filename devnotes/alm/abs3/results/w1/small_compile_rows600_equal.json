@@ -1,0 +1,15 @@
+{
+ "months": 600,
+ "bit_equal_small_serial": true,
+ "bit_equal_small_j4": true,
+ "reference": "W1-sized compiled package abs_model_cy, run 0",
+ "last": {
+  "t": 599,
+  "cash": [
+   92100.80722997058,
+   0.0
+  ],
+  "value": 527594.2995827127,
+  "units": 883933.0793667741
+ }
+}

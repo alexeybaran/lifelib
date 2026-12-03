@@ -42,14 +42,20 @@ echo "== W1 without ABS (the core's, here) and W1-ABS: export + compile (one com
 export ALM_BUILD=$B/core_w1
 (cd ../core && $PY bench/w1_build.py "$B/w1core" compile > "$OUT/w1core_build.txt" 2>&1)
 $PY bench/w1abs.py opening "$B/w1core" | tee "$OUT/w1abs_opening.json"
-$PY bench/w1abs.py build "$B/w1abs" compile > "$OUT/w1abs_build.txt" 2>&1
-cat "$B/w1abs/compile_stats.json" "$B/w1core/compile_stats.json"
+$PY bench/w1abs.py build "$B/w1abs" > "$OUT/w1abs_build.txt" 2>&1          # W1-ABS export: its inputs
+# W1-ABS is compiled from a small model (T = 48, the 18-unit book, 12-loan deals; ranges declared
+# for T <= 600) and runs W1 with W1's inputs bound at load (absmodel.compile.bind)
+$PY bench/w1abs.py small-build "$B/w1small" compile --jobs 4 > "$OUT/w1small_build.txt" 2>&1
+cat "$B/w1small/compile_stats.json" "$B/w1core/compile_stats.json"
+$PY bench/w1abs.py rows "$B/w1small" abs_model_cy 0 600 --bind "$B/w1abs" 2>/dev/null | grep '^\[' > "$OUT/rows_small.json"
+$PY bench/w1abs.py rows "$B/w1abs" abs_model 0 600 2>/dev/null | grep '^\[' > "$OUT/rows_export.json"
+$PY -c "import json; print('W1-ABS 600 months, compiled small + bound == exported W1:', json.load(open('$OUT/rows_small.json')) == json.load(open('$OUT/rows_export.json')))"
 
 echo "== timed runs: fresh process, taskset -c 0, alternating core / ABS; run 0 x $N, run 2 x 3"
 bash bench/measure_w1.sh "$OUT/w1" "$N" 3
 $PY bench/summarize.py "$OUT/w1" | tee "$OUT/summary.txt"
 for i in 1 2 3; do for r in on off; do          # the ABS phase with and without its risk
-  taskset -c 0 $PY bench/w1abs.py abs-only "$B/w1abs" abs_model_cy $r 2>/dev/null | grep '^{' >> "$OUT/w1/abs_risk_split.jsonl"
+  taskset -c 0 $PY bench/w1abs.py abs-only "$B/w1small" abs_model_cy $r --bind "$B/w1abs" 2>/dev/null | grep '^{' >> "$OUT/w1/abs_risk_split.jsonl"
 done; done
 
 echo "== workers (3.14t, exported, annuity liabilities, 4 G2++ paths): 1 vs 4, with and without ABS"

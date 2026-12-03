@@ -12,10 +12,10 @@ export ALMCORE_PATH=$(cd "$HERE" && $PY -c "import sys; sys.path.insert(0,'.'); 
 uptime > "$OUT/uptime_start.txt"
 for i in $(seq "$N0"); do
   (cd "$HERE/../core" && taskset -c 0 $PY bench/w1.py "$B/w1core" core_model_cy 0 2>/dev/null | grep '^{') >> "$OUT/w1core_r0.jsonl"
-  (cd "$HERE" && taskset -c 0 $PY bench/w1abs.py run "$B/w1abs" abs_model_cy 0 2>/dev/null | grep '^{') >> "$OUT/w1abs_r0.jsonl"
+  (cd "$HERE" && taskset -c 0 $PY bench/w1abs.py run "$B/w1small" abs_model_cy 0 --bind "$B/w1abs" 2>/dev/null | grep '^{') >> "$OUT/w1abs_r0.jsonl"
 done
 for i in $(seq "$N2"); do
   (cd "$HERE/../core" && taskset -c 0 $PY bench/w1.py "$B/w1core" core_model_cy 2 2>/dev/null | grep '^{') >> "$OUT/w1core_r2.jsonl"
-  (cd "$HERE" && taskset -c 0 $PY bench/w1abs.py run "$B/w1abs" abs_model_cy 2 2>/dev/null | grep '^{') >> "$OUT/w1abs_r2.jsonl"
+  (cd "$HERE" && taskset -c 0 $PY bench/w1abs.py run "$B/w1small" abs_model_cy 2 --bind "$B/w1abs" 2>/dev/null | grep '^{') >> "$OUT/w1abs_r2.jsonl"
 done
 uptime > "$OUT/uptime_end.txt"

@@ -7,7 +7,11 @@ usage:
                                                    (1.05 x the liability value at node 0, the
                                                    core's Scaled default) -> results/w1abs_opening.json
   python bench/w1abs.py build DIR [compile]        export (and compile) W1-ABS
-  python bench/w1abs.py run DIR PACKAGE RUN        one run, phased, one JSON line (fresh process)
+  python bench/w1abs.py run DIR PACKAGE RUN [--bind W1DIR]   one run, phased, one JSON line
+                                                   (--bind: the compiled small model given W1's inputs)
+  python bench/w1abs.py small-build DIR [compile [--jobs N]]  the small model W1 is compiled from (T = 48,
+                                                   ranges declared for T <= 600)
+  python bench/w1abs.py rows DIR PACKAGE RUN N [--bind W1DIR]   month rows (bit-equality checks)
   python bench/w1abs.py abs-only DIR PACKAGE on|off the ABS phase alone, risk at decision nodes or not
   python bench/w1abs.py par-build DIR              W1-ABS with annuity liabilities (workers)
   python bench/w1abs.py par-run DIR PACKAGE WORKERS N_PATHS
@@ -110,10 +114,49 @@ def instrument():
     return RL
 
 
-def run(folder, pkg, r):
+T_SMALL = 48
+
+
+def small_kw():
+    """The model compiled for W1: the same build (product liabilities, the ABS supplier, flow
+    candidates, W1's strategy parameters) at T = 48 with the core's 18-unit opening book, the
+    candidate templates of 48 months (3 issuers per rating) and two 12-loan opening deals --
+    ranges declared for T <= 600 (``compile_model(ranges_T=600)``); W1's inputs are bound to it
+    at load (``absmodel.compile.bind``)."""
+    ob = U.opening_book()
+    p = (1.0, 1.0, 0.99, 0.97)
+    pos = Position(books=((0, ob), (-1, 'supplier')),
+                   units=(U.opening_weights() * 25e3, np.full(8, 2.0e3)))
+    W1 = w1().W1
+    sp = {0: RunSpec(horizon=T_SMALL, opening=pos, strategy=StrategySpec('rule', W1),
+                     merge=MergePolicy(), label='small: rule'),
+          2: RunSpec(horizon=T_SMALL, opening=pos, strategy=StrategySpec('mandate', W1),
+                     merge=MergePolicy(), label='small: LP')}
+    return dict(opening_book=ob, opening_weights=U.opening_weights(),
+                templates=U.template_books(T_SMALL, n_issuers=3), specs=sp,
+                flow_candidates=True, liabilities='product',
+                deals=B.make_deals(T_SMALL, opening=((-1, 12, 11, p), (-2, 12, 12, p)),
+                                   offers=(11, 23, 35), n_new=12))
+
+
+def load_model(folder, pkg, bind_from=None):
+    """The model to run: ``pkg`` of ``folder``; with ``bind_from`` (a W1 export directory) the
+    compiled small model given W1's inputs."""
+    if bind_from is None:
+        return cmp.load(folder, pkg)
+    src = cmp.load(bind_from, 'abs_model')                 # W1's inputs (exported, not run)
+    sys.path.insert(0, str(Path(folder).resolve()))
+    import importlib
+    m = importlib.import_module(pkg).mx_model
+    n = cmp.bind(m, src)
+    print(json.dumps(dict(bound_references=n)), file=sys.stderr)
+    return m
+
+
+def run(folder, pkg, r, bind_from=None):
     RL = instrument()
     t0 = time.perf_counter()
-    m = cmp.load(folder, pkg)
+    m = load_model(folder, pkg, bind_from)
     load_s = time.perf_counter() - t0
     P = m.Path[0]
     ph, mem = {}, {'start': RL.rss_mb()}
@@ -156,7 +199,7 @@ def run(folder, pkg, r):
     abs_val = [sum(float(R.qty(t)[c] @ R.val(c, t).pv) for c in R.qty(t)
                    if c < 0 or c >= 500_000) for t in (0, 119, 299)]
     n_loans = sum(d['n'] for d in deals().values())
-    res = dict(pkg=pkg, run=r, T=T, load_s=load_s, phases=ph, mem=mem,
+    res = dict(pkg=pkg, run=r, T=T, load_s=load_s, bound_from=bind_from, phases=ph, mem=mem,
                peak_rss_mb=RL.peak_rss_mb(), summary=RL.summary(rows), decisions=len(dec),
                deals=len(tabs), loans_total=n_loans, opening_loans=N_DEALS * N_LOANS,
                abs_value_share_t0=abs_val[0] / rows[0]['value'] if rows[0]['value'] else None,
@@ -164,12 +207,12 @@ def run(folder, pkg, r):
     print(json.dumps(res, default=float))
 
 
-def abs_only(folder, pkg, risk):
+def abs_only(folder, pkg, risk, bind_from=None):
     """The ABS phase alone (every deal of path 0), with the risk nodes of the build ('on') or
     risk only at each deal's cut-off ('off': the K of the decision nodes is not computed) --
     the difference is the cost of the prepayment-adjusted risk.  One JSON line."""
     RL = instrument()
-    m = cmp.load(folder, pkg)
+    m = load_model(folder, pkg, bind_from)
     P = m.Path[0]
     if risk == 'off':
         absp = m.Path.Supplier.absp
@@ -212,9 +255,24 @@ if __name__ == '__main__':
             sys.exit(cmp.compile_model(a[2], T, **kw()))
         print('export s', cmp.export(a[2], T, **kw()))
     elif a[1] == 'run':
-        run(a[2], a[3], int(a[4]))
+        run(a[2], a[3], int(a[4]), a[a.index('--bind') + 1] if '--bind' in a else None)
+    elif a[1] == 'small-build':
+        if len(a) > 3 and a[3] == 'compile':
+            jobs = int(a[a.index('--jobs') + 1]) if '--jobs' in a else 1
+            sys.exit(cmp.compile_model(a[2], T_SMALL, ranges_T=T, jobs=jobs, **small_kw()))
+        print('export s', cmp.export(a[2], T_SMALL, **small_kw()))
+    elif a[1] == 'rows':                       # month rows of a run, for bit-equality checks
+        m = load_model(a[2], a[3], a[a.index('--bind') + 1] if '--bind' in a else None)
+        R = m.Path[0].Run[int(a[4])]
+        n = int(a[5])
+        out = []
+        for t in range(n):
+            x = R.month_row(t)
+            out.append(dict(t=t, cash=[float(c) for c in R.cash(t)], value=float(x['value']),
+                            units=float(sum(float(u.sum()) for u in R.qty(t).values()))))
+        print(json.dumps(out))
     elif a[1] == 'abs-only':
-        abs_only(a[2], a[3], a[4])
+        abs_only(a[2], a[3], a[4], a[a.index('--bind') + 1] if '--bind' in a else None)
     elif a[1] == 'par-build':
         # the annuity liabilities' value at node 0 (the same on every path): open at 1.05 x it,
         # as the core's parallel benchmark (Scaled) does

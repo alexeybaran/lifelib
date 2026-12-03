@@ -66,7 +66,7 @@ if __name__ == '__main__':
     folder = Path(sys.argv[2]).expanduser().resolve()
     if sys.argv[1] in ('dry', 'build'):
         if sys.argv[1] == 'build':
-            sys.exit(cmp.compile_model(folder, F.T, **kw()))
+            sys.exit(cmp.compile_model(folder, F.T, jobs=4, **kw()))
         k = kw()
         from model import universe as U
         specs = dict(k.pop('specs'))

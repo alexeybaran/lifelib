@@ -236,9 +236,14 @@ def load(folder, package=PKG):
     return importlib.import_module(package).mx_model
 
 
-def compile_model(folder, T, python=None, **kw):
+def compile_model(folder, T, python=None, ranges_T=None, jobs=1, **kw):
     """Export with the core's trace runs registered (ABS rows in place of the toy's), trace
-    the sample, compile with the declared ranges and check none was inferred (as the core)."""
+    the sample, compile with the declared ranges and check none was inferred (as the core).
+    ``ranges_T``: the largest horizon the ranges are declared for (default T): a small model
+    (T = 48, a small book) compiled with ``ranges_T=600`` runs W1 once W1's inputs are bound
+    to it (``bind``).  ``jobs`` > 1: modelx-cython translates only (``--translate-only``)
+    and the generated ``setup.py`` is built with ``build_ext --inplace --parallel jobs`` (gcc
+    on the extension modules in parallel; modelx-cython builds them one after another)."""
     import json
     import resource
     folder = Path(folder).resolve()
@@ -249,22 +254,66 @@ def compile_model(folder, T, python=None, **kw):
     specs = dict(kw.pop('specs', None) or core_build.default_specs(T))
     specs.update(trace_specs(T, ob, ow))
     ex = export(folder, T, specs=specs, **kw)
-    (folder / 'spec.py').write_text(repr(spec(T, core_build.N_RISK + 2)) + '\n')
+    (folder / 'spec.py').write_text(repr(spec(ranges_T or T, core_build.N_RISK + 2)) + '\n')
     (folder / 'sample.py').write_text(SAMPLE.format(root=str(ROOT), pkg=PKG,
                                                     stress_id=core_build.STRESS_ID))
     t1 = time.perf_counter()
     start = time.time()
     (folder / 'trace_done.txt').unlink(missing_ok=True)
+    extra = ['--translate-only'] if jobs > 1 else []
     with open(folder / 'compile.log', 'w') as stream:
         done = subprocess.run([python or sys.executable, '-c', _ENTRY.format(root=str(ROOT)), PKG,
-                               '--sample', 'sample.py', '--spec', 'spec.py', '--log-level', 'INFO'],
-                              cwd=folder, stdout=stream, stderr=subprocess.STDOUT)
+                               '--sample', 'sample.py', '--spec', 'spec.py', '--log-level', 'INFO']
+                              + extra, cwd=folder, stdout=stream, stderr=subprocess.STDOUT)
+    t_tr = time.perf_counter()
+    if jobs > 1 and done.returncode == 0:
+        with open(folder / 'compile.log', 'a') as stream:
+            done = subprocess.run([python or sys.executable, 'setup.py', 'build_ext', '--inplace',
+                                   '--parallel', str(int(jobs))],
+                                  cwd=folder, stdout=stream, stderr=subprocess.STDOUT)
     t2 = time.perf_counter()
     rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024.0
     trace_s = core_cmp._trace_seconds(folder, start)
     bad = core_cmp.check_declared(folder / (PKG + '_cy')) if done.returncode == 0 else None
     out = dict(export_s=ex, trace_compile_s=t2 - t1, trace_s=trace_s, total_s=t2 - t0,
+               translate_s=t_tr - t1, build_s=t2 - t_tr, jobs=jobs, ranges_T=ranges_T or T,
                peak_rss_mb=rss, exit=done.returncode, undeclared=bad)
     (folder / 'compile_stats.json').write_text(json.dumps(out, indent=1))
     print(json.dumps(out))
     return done.returncode if not bad else 3
+
+
+def _is_data(v):
+    """A Reference value that is input data (not a modelx Space, a module or a class)."""
+    import types
+    if isinstance(v, (types.ModuleType, type)):
+        return False
+    return not hasattr(v, '_space') and not hasattr(v, '_mx_spaces')
+
+
+def bind(target, source):
+    """Give the compiled model ``target`` the inputs of ``source`` (an exported model of the
+    same build, e.g. W1): every Reference holding data -- horizon, books, templates, deals,
+    run specs, ranges of closes and months -- is set on each static Space of ``target`` from
+    the same Space of ``source``, before anything is calculated (items copy their References
+    from these Spaces when created).  References to Spaces and modules are left as they are.
+    Returns the number of References set."""
+    n = 0
+
+    def walk(t, s):
+        nonlocal n
+        names = [k for k in getattr(type(s), '__slots__', ()) if not k.startswith('_')]
+        kids = set(getattr(s, '_mx_spaces', {}) or {})
+        for k in names:
+            if k in kids or not hasattr(s, k):
+                continue
+            v = getattr(s, k)
+            if _is_data(v) and hasattr(t, k):
+                setattr(t, k, v)
+                n += 1
+        for k in kids:
+            walk(getattr(t, k), getattr(s, k))
+
+    for k in source._mx_spaces:
+        walk(getattr(target, k), getattr(source, k))
+    return n

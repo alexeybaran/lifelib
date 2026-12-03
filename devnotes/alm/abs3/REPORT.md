@@ -120,8 +120,31 @@ node's state is what "no look-ahead with rate-dependent prepayment" costs). Memo
 (32 FlowBooks; E alone is 32 × 11.5 MB). The portfolio and decisions cost the same with and
 without ABS (10.7 vs 11.0 s rule; 13.6 vs 12.3 s LP).
 
-**Compile** (`results/w1/compile_stats_*.json`): W1-ABS 1,249 s (trace 593 s), peak 7.2 GB;
-the core's W1 875 s (trace 330 s), 4.3 GB. No undeclared range in either.
+**Compile W1 from a small model** (`results/w1/compile_stats_*.json`). The compiled code does
+not depend on the horizon, the book or the number of deals; only the declared ranges do. So
+W1-ABS is compiled from a **small model** of the same build (T = 48, the core's 18-unit book,
+templates of 3 issuers per rating, 12-loan deals, the product liabilities on 6 policies) with
+ranges declared for T ≤ 600 (`compile_model(ranges_T=600)`), and W1's inputs -- 248
+References: horizon, book, templates, deals, run specs, closes -- are bound to the compiled
+package at load (`absmodel.compile.bind`). gcc builds the 9 extension modules in parallel
+(`--translate-only`, then `setup.py build_ext --parallel 4`; modelx-cython builds them one
+after another).
+
+| compiled from | jobs | trace | translate | gcc | total | peak RSS |
+|---|---:|---:|---:|---:|---:|---:|
+| W1-ABS itself (T = 600, 5,000 units, 32 deals) | 1 | 593 s | — | — | 1,249 s | 7.2 GB |
+| the small model, ranges to T = 600 | 1 | 260 s | — | — | 954 s | 2.4 GB |
+| the small model, ranges to T = 600 | 4 | 258 s | 119 s | 230 s | **619 s** | 2.4 GB |
+| (the core's W1, its own way) | 1 | 330 s | — | — | 875 s | 4.3 GB |
+
+W1-ABS run on the small compile with W1 bound is **bit-equal to the W1-sized compiled package
+over all 600 months** (cash by currency, value, units; both small builds;
+`results/w1/small_compile_rows600_equal.json`) and as fast (min of 3, one core: 70.6 vs
+72.8 s; `results/w1/w1abs_small_r0.jsonl`, `w1abs_big_r0_check.jsonl`). What is left: gcc on
+the largest module (the liabilities, ~3 min) bounds the build; the trace (258 s, the core's
+trace runs on the product liabilities and the ABS's direct visits under the tracer) is the
+next lever. The fixture compile uses `--jobs 4` too. The core's W1 is still compiled the
+core's way (its benchmark, not changed here).
 
 **Workers** (3.14t, exported, annuity liabilities, 4 G2++ paths, `bench/measure_workers.sh`;
 the core's compiled models are not run on workers, platform item E): `Path.collect` over 4 paths, one worker against four:
@@ -167,7 +190,9 @@ tranches), whether or not a decision reads a node.
    `flow_candidates=True` types `Decision.new_flow_cohort` from its 0 and raises when a
    decision buys one ("an integer is required"; seen here before the ABS trace added runs
    900+13 / +14 that buy).
-3. modelx: releasing a child item (`del Node[a]`) works only inside a collect item; the ABS
+3. modelx-cython builds the extension modules one after another (no `-j`); parallel through
+   `--translate-only` + `setup.py build_ext --parallel N` (above): 954 → 619 s.
+4. modelx: releasing a child item (`del Node[a]`) works only inside a collect item; the ABS
    therefore computes all deals of a path in one `Deal.collect()` (a deal's working state —
    loan states at every month, 23 MB per 1,000 loans — is released with its item).
 
