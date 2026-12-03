@@ -554,3 +554,7 @@ surface; (2) **PuLP 4's spelling** is the documented one (`prob.add_variable_dic
 classic spelling keeps working; (3) `Index` is renamed **`Table`**, the engine's `Model` and
 `A` become private; (4) an infeasible mandate returns Infeasible with the relaxed plan left in
 the variables. Sent to the X-OPT5 session.
+
+Owner, 2026-12-03: **turnover cap at decisions is one-sided** — sales are capped at the
+turnover limit; purchases are capped at the limit plus the cash held above the floor at the
+decision (CORE-1's `turnover_basis='net'`, the default; 'traded' remains a setting).
