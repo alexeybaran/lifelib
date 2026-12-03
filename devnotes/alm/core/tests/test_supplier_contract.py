@@ -65,3 +65,47 @@ def test_dated_book_packages_and_names():
     assert abs(u.pv[0] - (u.lv[0] + u.lv[1])) < 1e-15
     t = books.take(db, [1])
     assert np.array_equal(risk.values(t, ctx).pv, u.pv[[1]])
+
+
+def _twin_flowbooks(labels, last=None):
+    """Two rows supplied on two paths that share the history up to node 10: the same E, V and
+    K as of every node <= 10 and the same receipts before it, but on the second path the
+    tranche is repaid early (no receipts after month 14)."""
+    from almcore.assetlib import FlowBook
+    T, N = 30, 31
+    R = np.full((1, T), 0.01)
+    R2 = R.copy()
+    R2[0, 15:] = 0.0
+    V = np.full((1, N), 0.9)
+    E = np.zeros((1, N, T))
+    for v in range(N):
+        E[0, v, v:] = 0.01
+    kw = {} if last is None else dict(last=last)
+    return [FlowBook([dict(type='FLOWS', label='tranche', rating='AA', sector='SPV')], ('USD',),
+                     r, V, labels, E=E, **kw) for r in (R, R2)]
+
+
+def test_flowbook_maturity_is_not_read_from_the_realised_path():
+    """2. ``FlowBook(last=)``: the row's last possible payment month, stated by the supplier
+    (a legal final maturity: path-independent, as a bond's maturity is), is the row's maturity
+    (``pk_last_pay``).  Before, it was the last month with a realised receipt, so a decision at
+    a node read the row's tenor -- and its life -- from the path after the node (ABS-3: on a
+    path whose rates fall after node 30 a candidate tranche bought at node 12 showed a tenor
+    of 33 instead of 36 months, and the optimiser's plan changed).  Fails before: no ``last``."""
+    from almcore.assetlib import attach
+    from almcore.portfoliolib import decision as dec
+    sset, info, path, fix, labels = os_.setup()
+    a, b = _twin_flowbooks(labels, last=np.array([359]))
+    assert np.array_equal(a.pk_last_pay, b.pk_last_pay)
+    assert a.pk_last_month.tolist() == [359]
+    ctx = mkl.make_context(info, path, 10, None, fix=fix)
+    st = dec.Settings(kr_cols=np.zeros(10, np.int64), edges=np.array([12]))
+    plan = risk.RiskPlan((mkl.Shock('parallel', 1e-4, ccy='USD'),), info)
+    ua, ub = (dec.unit_table(attach(x, info), risk.value_risk(attach(x, info), ctx, plan), ctx, st)
+              for x in (a, b))
+    for k in ('last', 'tenor', 'live', 'lad', 'v'):
+        assert np.array_equal(getattr(ua, k), getattr(ub, k)), k
+    # take / concat keep it
+    from almcore.assetlib import flowbook as fbm
+    assert fbm.take(a, [0]).pk_last_month.tolist() == [359]
+    assert fbm.concat([a, b]).pk_last_month.tolist() == [359, 359]

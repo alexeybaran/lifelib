@@ -14,6 +14,11 @@ the portfolio the three unit-economics tables on one path:
   conditional valuation at that node (no look-ahead); NaN where not supplied;
 * ``K[row, node, j]`` value(shock j) - value(base) per unit at ``node`` for the shocks named
   ``k_labels[j]`` (local currency); optional.
+* ``last[row]`` (ABS-3) the model month of the row's last possible payment (a legal final
+  maturity: path-independent, known when the row is created), its maturity ``pk_last_pay``
+  -- read by decisions as the row's tenor and life.  Optional: when omitted, the last month
+  with a realised receipt is used, which reads the path after a node whenever the row's end
+  depends on the path (prepayment, calls): a supplier of path-dependent rows must state it.
 
 Unlike a ``LegBook`` the rows were computed by a model, so a FlowBook is attached to one path
 (its tables are path data).  Names: ``ccy`` per row is a currency **name**, resolved when the
@@ -31,8 +36,10 @@ from .attach import Attached, LabelError, _lookup
 class FlowBook:
     kind = 'flows'
     E = None                      # (books pickled before the expected-receipts column)
+    last = None                   # (books pickled before the stated maturity)
 
-    def __init__(self, contracts, ccy, R, V, conv, K=None, k_labels=(), source='', E=None):
+    def __init__(self, contracts, ccy, R, V, conv, K=None, k_labels=(), source='', E=None,
+                 last=None):
         n = len(contracts)
         self.contracts = tuple(contracts)
         self.ccy_names = tuple(ccy)
@@ -45,6 +52,7 @@ class FlowBook:
         self.k_labels = tuple(k_labels)
         self.conv = conv
         self.source = source
+        self.last = None if last is None else np.asarray(last, np.int64).reshape(n).copy()
         self._init()
 
     def _init(self, origin=None, cost=None):
@@ -66,9 +74,13 @@ class FlowBook:
         self.pk_liq_rank = np.array([c.get('liq_rank', 60) for c in self.contracts], np.int64)
         from ..scenariolib.schema import node_date
         last = np.zeros(n, dtype=np.int64)
+        stated = getattr(self, 'last', None)
         for i in range(n):
-            nz = np.nonzero(self.R[i])[0]
-            m = int(nz[-1]) if len(nz) else -1
+            if stated is not None:
+                m = int(stated[i])
+            else:
+                nz = np.nonzero(self.R[i])[0]
+                m = int(nz[-1]) if len(nz) else -1
             last[i] = node_date(self.conv.base_date, m + 1)     # month m closes at node m + 1
         self.pk_last_pay = last
         self.pk_origin = (np.column_stack([np.full(n, -1), np.arange(n)]).astype(np.int64)
@@ -128,6 +140,7 @@ def _copy(b, rows=None, origin=None, cost=None):
     out.K = None if b.K is None else b.K[rows]
     out.E = None if getattr(b, 'E', None) is None else b.E[rows]
     out.k_labels, out.conv, out.source = b.k_labels, b.conv, b.source
+    out.last = None if getattr(b, 'last', None) is None else b.last[rows]
     out._init(origin=b.pk_origin[rows] if origin is None else origin,
               cost=b.pk_cost[rows] if cost is None else cost)
     return out
@@ -161,6 +174,10 @@ def concat(books):
     else:
         out.K, out.k_labels = None, ()
     out.conv, out.source = books[0].conv, '+'.join(sorted({b.source for b in books}))
+    out.last = (np.concatenate([b.last for b in books])
+                if all(getattr(b, 'last', None) is not None for b in books) else None)
+    if out.last is None and any(getattr(b, 'last', None) is not None for b in books):
+        raise ValueError('concat: every flow book states its maturities (last) or none does')
     out._init(origin=np.concatenate([b.pk_origin for b in books]),
               cost=np.concatenate([b.pk_cost for b in books]))
     return out
