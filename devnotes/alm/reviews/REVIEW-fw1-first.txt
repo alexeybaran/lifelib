@@ -1,0 +1,150 @@
+## Verdict: fit with conditions
+
+The funding solve, the predicate, the three core commits and the matched-book gate are correct. Everything I could check at small scale matches REPORT.md. The conditions:
+- **M1 must be fixed, or stated and measured.** Cash and borrowing earn the base-path rate on all nine SBA paths.
+- **m1 must be fixed.** PREM-1 silently drops liabilities still owed when the pricing horizon does not end on a valuation close.
+- **The REPORT needs corrections:** a solver limitation, and how the performance time is split.
+
+Worktree /home/user/alm_build/review-fw1-adv is clean at 627ed12. I removed the `__pycache__` directories I created. Scratch files are in /home/user/alm_build/revfw1-scratch/. Everything ran with nice -n 19, `ALMCORE_PURE=1` (the compiled copy at ~/alm_build/core1/pkg refuses this tree), one process at a time.
+
+## Findings, by severity
+
+### MAJOR
+
+**M1. On the nine SBA paths the cash rate is not shifted; only the zero curves are.**
+- **What is wrong:** cash balances and borrowing (`cash_pre = cash(t-1)*acc(t) + ...`) earn the base path's forward cash rate on every path. The fault is in core `almcore/scenariolib/derived.py:shifted`: `apply` shifts `fz` only, and `cash` comes from the unshifted `fcash`. That code predates this commit. FW-1 relies on it, and neither REPORT.md nor assumptions.py mentions it.
+- **Evidence:** `cash_rate_paths.py` / `.log`. At t=59 the cash rate is 0.021909 on every path, while the 1y OIS zero runs from 0.015534 (b down) to 0.037084 (e up-down).
+- **Effect, from my own known-answer case** (`known_cash.py`, `known_cash.log`): a cash-equivalent book gets the same required amount on all nine paths, 9852.264337. It should differ by path.
+- **Effect on the W1 BEL:** not measured. Cash is held between the annual decisions (`between='fund'`).
+- **A fix must:** derive the shifted path's cash rate from its shifted curve (core, generic), or state the departure and measure its BEL effect. Add a test where a cash-heavy book's requirement is ordered by path.
+
+### MINOR
+
+**m1. PREM-1: a horizon that does not end on a valuation close silently drops the liabilities still owed.**
+- **Where:** `pricing/model.py:80`, `lend = liab_value(last) if last in closes else 0.0`. FW-1's `sba_liab_end` raises in the same situation.
+- **Repro:** `prem_horizon.py` / `.log` (fixture 'short': LV 87,349.70, closes 11, 23, 35, …).
+  - `horizon=36`: 88,407.34, converged.
+  - `horizon=30`: no_sign_change.
+  - `horizon=30, lo=0.01`: **converged at 29,776.52**, which is wrong; 66 payments of 1,000 are still owed after month 29.
+- **A fix must:** raise, or add H−1 to the closes; plus a test.
+
+**m2. 'converged' is a statement about the points visited, not about minimality.**
+- Production solves run with `verify=()`.
+- **Synthetic counter-example** (`solve_cases/adversarial_solve.py` / `.log`): feasible on [60,70] and above 100. The solver returns x=100, status `converged`, true least = 60.
+- The repo's own `test_non_monotone_hole_found_by_verify_below` also asserts a wrong answer reported as `converged`.
+- REPORT acknowledges this ("the scan is the check of record"). The scans cover the small fixtures and only W1 paths 2000 and 2004 under the rule (±5%).
+- I did not find a non-monotone case in the real model.
+- **A fix must:** turn on a downward verification probe by default, or report an explicit "monotonicity not verified" flag. The BEL should not be called certified otherwise.
+
+**m3. The narrowing probe misses when the borrowing tolerance exceeds 4·xtol.**
+- The answer stays correct, but trials go 4–10 → 27.
+- **Repro:** `known_cash_history.py`. Brent's points are all feasible: the switch lies at residual ≈ −1e-9·b, and the ±4·xtol probes land feasible. So 22 bisection trials run over a 2.15-wide bracket.
+- This does not happen at W1 settings (1e-9·b = 5.4e-4 < 4×0.0584).
+- **A fix must:** size the probe by max(xtol, cash_tol_rel·b), or probe downward until infeasible.
+
+**m4. The 'cash' control is untested.**
+- On the matched book it cannot be told apart from 'scale'.
+- **Repro:** `mut_cash/` (README.txt, mut_cash.log). With `trial_spec`'s cash control replaced by `Scaled(amount=b)`, `test_matched_book_bel_is_market_value` still passes.
+- **A fix must:** add a case where the two controls give different answers.
+
+**m5. D&D and eligibility details (no effect on the current books or templates):**
+- `dd_haircuts` covers AAA–BBB only, so a BB-or-lower holding gets zero D&D silently.
+- `eligible` is GOV/AA/A/BBB, so AAA is excluded although the stated rule is "investment grade".
+- Zero cost is keyed on the rating label 'GOV'. `ZERO_COST_ISSUERS` (UST, BUND; "local currency, AA- or better") is defined but never used.
+- **A fix must:** fail on, or cover, every rating present; and make the government carve-out match the stated condition.
+
+**m6. `run.bel_table` takes the max regardless of status.**
+- x from non_monotone or max_iter paths enters the BEL.
+- A NaN gives BEL = NaN, and `binding` via Python `max` with NaN depends on order.
+- Only an `all_converged` flag is returned.
+
+**m7. The performance accounting double-counts.**
+- `decision.unit_table` calls `expected_ladder`, a wrapped module global; counts are 408 = 408 on the W1 split.
+- So "ladders 0.55 s" is inside "unit tables 1.6 s", and package time is about 74% of a trial, not 80%.
+- `bench/runlib.instrument`'s docstring ("outermost call only counts once") is not what `_wrap` does.
+
+**m8. Framework reach-ins beyond the §8 calls:**
+- `compile.py` uses private core internals: `cc._ENTRY`, `cc._trace_seconds`, `cc.check_declared`, `cc.spec`'s dict layout, `export.PKG`/`LOCKED`, and splices the text of `cc.SAMPLE` at an anchor string (brittle).
+- `Path.set_collect` is redeclared, which replaces the core's declared outputs; PREM-1's `extend` then replaces FW-1's.
+- `P.new_cells` adds Cells, and References (`P.np`, `P.fwm`, …), to the core's `Path`.
+- `run.py` sets the private `m._mx_collect_workers`.
+- `summarise` reads `R.plan(t).sell_units` (not a listed read-back).
+- The rest are documented §5 Path Cells: `liab_value`, `acc`, `fxv`, `opening_val`, `ctx`, `closes`, `Universe.opening_weights`/`csas`.
+
+### NOTES
+- `TrialSummary.sales` is documented as "value of units sold" but counts months with a sale. The residual deflator uses `acc(t)[0]`, not the reporting currency; it is only a guide.
+- Bit-identity holds within one almcore build. `known.py` re-run on pure almcore matches the saved short/long answers only to about 1e-10 (statuses, trial counts and the matched rows are identical). The small parity fixture reproduced bit-equal.
+- The bracket gives up below b0/2^11 (`tiny-answer` case → `bracket_not_found`). This is irrelevant for SBA sizes.
+
+## Answers 1–8
+
+**1. Funding solve.**
+- **Predicate** (`model.py:58-99`): `shortfall(t)` (sum of negative per-currency cash, reporting currency) > 1e-9·b at any month end v0..last fails the trial. Terminal: `value(last) >= liab_value(last) − tol`, which is vacuous after run-off.
+- **Root-finder:** bracketing, Brent on the residual, then `least_feasible` on the predicate is correct for a monotone predicate.
+  - non_monotone is detected only on points visited (m2).
+  - max_iter returns the least feasible point seen; bracket_not_found returns NaN.
+  - A flat or wrong-sign residual falls back to geometric steps and bisection (`residual-root-above-switch` and `nan-residual` cases converge correctly).
+- **Own case** (`known_cash`): x = hand value − 9.4e-6 (scale, rule, T=11) and − 2.1e-5 (hold, T=24, decisions on an empty book), within the borrowing tolerance; converged on all paths.
+- **Order and cache:**
+  - `test_trial_order_independence` passed.
+  - The small-fixture parity (`bench/small.py` live) reproduced bit-equal to `results/parity/live.json`: BELs 577,587.0282 / 581,110.1061 / 581,110.1061.
+  - Each solve has its own cache and trials are deterministic.
+  - Threaded workers not checked.
+
+**2. Bermuda SBA.**
+- **Matches the description:** nine paths, base plus eight, 1.5% ramp or hump, twists 1.5/1.0/0.5 at 1/10/30y; the path definitions predate this commit. BEL = max over paths. D&D via haircuts. Sales only for shortfalls plus the rule's rebalancing.
+- **Departures stated in the REPORT:** proportional scaling; no phase-in; E9.5, limited-basis assets, LTIC and lapse cost not modelled; assumed spread levels; borrowing tolerance; monthly no-borrowing as the model's reading.
+- **Departures not stated:**
+  - the unshifted cash rate (M1);
+  - FX forwards from unshifted curves (harmless while all currencies shift together);
+  - D&D rating coverage and the GOV carve-out keyed on the rating label (m5);
+  - the D&D haircut on sale proceeds is the cumulative rate to date applied to the whole sale value;
+  - assets left at a non-run-off horizon are valued without D&D.
+- **Cannot confirm without the BMA texts:** the ¶ and E-section citations; whether the table rates are annualised-cumulative (the code's `1−(1−c_k)^k`) or marginal by year; D&D on sale proceeds; the "20% phase-in" figure.
+
+**3. Outside the core.** See m8. No core logic is Bermuda-specific; only comments and docstrings name FW-1/BMA (cells_decision.py, haircuts.py, INTERFACES.md).
+
+**4. The core commits.**
+- **Generic and correct:**
+  - f66e82b: the defaults take the same code path.
+  - 7764c24: `stack` returns None only when no cohort is held, so it cannot mask a mis-returning strategy. The new reshape is equivalent for n>0 because `Index._rows` already checks `shape[0] == n`. `empty_held`'s columns match a held table's.
+- **The tests fail without the changes** (scratch copies `nohc/`, `noempty/`, `noidx/`):
+  - f66e82b reverted → TypeError (`period_months`);
+  - cells_decision reverted → NoneReturnedError;
+  - only index.py/expr.py reverted → "cannot reshape array of size 0".
+- **Core suite at 627ed12:** 187 passed + 1 skipped (pure-Python-only skip), so 188 as reported (`core_tests_head.log`).
+- **Framework suite:** 27 passed (`fw_tests.log`).
+- **Existing results:** the suite passes; I did not diff run outputs between base and head.
+
+**5. Known answers.** `bench/known.py` re-run live (`known_rerun.json`):
+- matched: MV 42,788.45555536624, max |x−MV| 5.26e-6 (scale) and 3.19e-5 (cash), bit-equal to the saved file;
+- short: d binds at 87,335.3380; long: e binds at 60,689.4526. Same to 4 dp, about 1e-10 apart (pure vs compiled almcore).
+- My own case is above (and is what exposed M1).
+
+**6. PREM-1 affine shortcut.** The check evaluates the residual at the secant root. Acceptance therefore means that point is a root to 1e-9 relative, so with a unique root it cannot return a wrong premium. It does not test affinity: a residual with a kink outside the three points is accepted, with the right root (`affine_check_synthetic.py`). The wrong premium I could produce comes from m1, not from the shortcut.
+
+**7. REPORT vs results/.**
+- **Match:** the nine-path table, BEL 631,476.9921 and 562,704.5637, 108.1%, −10.9%, exact vs fast ≤ 2.9e-9, the timing table, 3.2x, memory, the matched bounds, the PREM table, the test counts (27; 16 in the solve tests), and the compile stats (W1 trace 185 s, 3.0 GB).
+- **Overstated:** "80% in package functions" (m7). "Bit-identical" holds only within one almcore build.
+- **Mutations:** the 14/14 are real. Every entry is "1 failed", not an error, and almcore's pure modules are symlinked into the compiled package, so source mutations take effect. The suite still misses the cash-control mutation (m4).
+
+**8. Performance (reading plus small micro-profiles; nothing at W1 size).**
+- **Biggest lever, not in the REPORT:** `portfoliolib.receipts_ccy` (2.2 s a trial) loops in Python per package whenever a haircut is non-zero, which the D&D rules make true for nearly every non-GOV package.
+  - Micro-bench, 1,000-package W1-like book (`receipts_microbench.py`): 0.926 ms a call with the haircut vs 0.017 ms without; the vectorised map takes 0.006 ms and is identical.
+  - Vectorising it is a generic core change. My estimate is about 2 s a trial at W1, extrapolated not measured.
+- **Trial-independent work, depending only on path, decision month and the configuration's cost parameters:**
+  - recomputed per trial because they are `Decision` Cells under each run: `pool_struck`/`reprice` (0.8 s), `pool_risk`, `pool_dvd`, the candidates' `unit_table` with its ladder;
+  - per trial too: the static (q-independent) columns of cohort 0's unit table, and `haircut_masks`.
+  - Moving these to Path-level Cells keyed by (dm, params) is a core change; estimate 1.2–1.8 s.
+- **Path-level sharing lost to merging:** merging folds the opening cohort 0, which the core shares at path level, into a per-trial merged cohort (`merge_cohort0.log`: cohort 0 becomes 1000012 at month 11 with threshold 1). Keeping shared cohorts out of `merge_candidates` is a core change; raising `merge_threshold` is a framework knob. Saving not measured.
+- **Total:** roughly 3–4 s of a 9 s trial, so about 5–6 s. Below 4.5 s probably needs all of the above.
+- The "compiled ≈ exported" result fits this picture: portfoliolib is pure Python in both.
+
+## Not checked
+- Anything at W1 size: the BEL values, timings, scans, memory, the W1 parity and the compile.
+- Exported and compiled runtimes; free-threaded workers.
+- `bench_prem.py` (the PREM-1 numbers were exercised only through the passing tests).
+- Re-running the author's 14 mutations.
+- The BMA source documents.
+- A core-suite run at the base commit.
+

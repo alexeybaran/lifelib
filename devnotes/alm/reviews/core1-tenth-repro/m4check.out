@@ -1,0 +1,5 @@
+outer.inner.mod root /home/user/alm_build/rev10-scratch/m4pkgs/a rc 0 a 
+pkgb.sub root /home/user/alm_build/rev10-scratch/m4pkgs/b rc 0 b 
+nsc.deep.mod root /home/user/alm_build/rev10-scratch/m4pkgs/c rc 0 c 
+pkgd.m root /home/user/alm_build/rev10-scratch/m4pkgs/real_d rc 0 d 
+__main__ class: /home/user/alm_build/rev10-scratch

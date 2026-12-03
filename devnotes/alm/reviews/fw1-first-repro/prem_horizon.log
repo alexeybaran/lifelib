@@ -1,0 +1,5 @@
+closes (-1, 11, 23, 35, 47, 59) ... 29 in closes: False
+hold/npv/H30 premium 43674.8517 no_sign_change LV0 87349.7035
+hold/npv/H36 premium 88407.3419 converged LV0 87349.7035
+hold/npv/H30/wide premium 29776.5175 converged LV0 87349.7035
+undiscounted annuity payments still owed after month 29: 66000.0

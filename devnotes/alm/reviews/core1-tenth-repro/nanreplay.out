@@ -1,0 +1,7 @@
+base {'cash_rel': 1.0489656097708154e-15, 'monthly_cash_rel': 8.520822428445371e-15, 'units_abs': 0.0, 'coll_rel': 7.024323279715281e-18, 'short_min': 0.0, 'oversold_max': 0.0}
+log keys ['C', 'NS', 'REP', 'books', 'closing', 'csa_ccy', 'csa_rate_ccy', 'fix_base', 'fix_table', 'last', 'months', 'opening', 'v0']
+<class 'dict'> [0, 1, 2]
+closing cash NaN {'cash_rel': inf, 'monthly_cash_rel': 8.520822428445371e-15, 'units_abs': 0.0, 'monthly_units_abs': 0.0, 'coll_rel': 1.3642420526593924e-12, 'short_min': 0.0, 'oversold_max': 0.0, 'open_rel': 1.1641532182693481e-10}
+a month state cash NaN {'cash_rel': 1.0489656097708154e-15, 'monthly_cash_rel': inf, 'units_abs': 0.0, 'monthly_units_abs': 0.0, 'coll_rel': 7.024323279715281e-18, 'short_min': 0.0, 'oversold_max': 0.0, 'open_rel': 5.994089198690374e-16}
+closing units NaN {'cash_rel': 1.0489656097708154e-15, 'monthly_cash_rel': 8.520822428445371e-15, 'units_abs': inf, 'monthly_units_abs': 0.0, 'coll_rel': 7.024323279715281e-18, 'short_min': 0.0, 'oversold_max': 0.0, 'open_rel': 5.994089198690374e-16}
+a month cost NaN (replay side) {'cash_rel': inf, 'monthly_cash_rel': inf, 'units_abs': 0.0, 'monthly_units_abs': 0.0, 'coll_rel': 7.024323279715281e-18, 'short_min': 0.0, 'oversold_max': 0.0, 'open_rel': 5.994089198690374e-16}

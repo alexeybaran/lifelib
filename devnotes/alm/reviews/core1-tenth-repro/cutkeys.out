@@ -1,0 +1,13 @@
+{"key": "1:24", "plan_minus_final": -6889.739690656292, "cut_effect": -6889.739690656292, "band": 50.0, "gap": -6889.739690656261, "room_cut": ["1:120"], "s": 0, "r": 28, "t": 11, "frac": 0.7, "cause": "margin room"}
+{"key": "1:60", "plan_minus_final": 93816.70797243851, "cut_effect": 93816.70797243851, "band": 50.0, "gap": 93816.70797243854, "room_cut": ["1:120"], "s": 0, "r": 28, "t": 11, "frac": 0.7, "cause": "margin room"}
+{"key": "1:24", "plan_minus_final": -6889.739690656292, "cut_effect": -6889.739690656292, "band": 50.0, "gap": -6889.739690656261, "room_cut": ["1:120"], "s": 0, "r": 28, "t": 11, "frac": 0.9, "cause": "margin room"}
+{"key": "1:60", "plan_minus_final": 93816.70797243851, "cut_effect": 93816.70797243851, "band": 50.0, "gap": 93816.70797243854, "room_cut": ["1:120"], "s": 0, "r": 28, "t": 11, "frac": 0.9, "cause": "margin room"}
+{"key": "1:24", "plan_minus_final": -6889.739690656292, "cut_effect": -6889.739690656292, "band": 50.0, "gap": -6889.739690656261, "room_cut": ["1:120"], "s": 0, "r": 28, "t": 11, "frac": 0.97, "cause": "margin room"}
+{"key": "1:60", "plan_minus_final": 93816.70797243851, "cut_effect": 93816.70797243851, "band": 50.0, "gap": 93816.70797243854, "room_cut": ["1:120"], "s": 0, "r": 28, "t": 11, "frac": 0.97, "cause": "margin room"}
+{"key": "1:24", "plan_minus_final": -7065.220507571368, "cut_effect": -7065.220507571368, "band": 50.0, "gap": -7065.220507571364, "room_cut": ["1:120"], "s": 1, "r": 28, "t": 11, "frac": 0.7, "cause": "margin room"}
+{"key": "1:60", "plan_minus_final": 102289.92022523886, "cut_effect": 102289.92022523886, "band": 50.0, "gap": 102289.9202252389, "room_cut": ["1:120"], "s": 1, "r": 28, "t": 11, "frac": 0.7, "cause": "margin room"}
+{"key": "1:24", "plan_minus_final": -7065.220507571368, "cut_effect": -7065.220507571368, "band": 50.0, "gap": -7065.220507571364, "room_cut": ["1:120"], "s": 1, "r": 28, "t": 11, "frac": 0.9, "cause": "margin room"}
+{"key": "1:60", "plan_minus_final": 102289.92022523886, "cut_effect": 102289.92022523886, "band": 50.0, "gap": 102289.9202252389, "room_cut": ["1:120"], "s": 1, "r": 28, "t": 11, "frac": 0.9, "cause": "margin room"}
+{"key": "1:24", "plan_minus_final": -7065.220507571368, "cut_effect": -7065.220507571368, "band": 50.0, "gap": -7065.220507571364, "room_cut": ["1:120"], "s": 1, "r": 28, "t": 11, "frac": 0.97, "cause": "margin room"}
+{"key": "1:60", "plan_minus_final": 102289.92022523886, "cut_effect": 102289.92022523886, "band": 50.0, "gap": 102289.9202252389, "room_cut": ["1:120"], "s": 1, "r": 28, "t": 11, "frac": 0.97, "cause": "margin room"}
+relabelled keys 12

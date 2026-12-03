@@ -1,0 +1,6 @@
+island-below: x=100.0 status=converged trials=5 lo=99.999999 flags=() truth=60.0 err=40.0
+hole-above: x=100.0 status=converged trials=6 lo=99.999999 flags=() truth=100.0 err=0.0
+residual-root-above-switch: x=80.00000061296083 status=converged trials=30 lo=79.99999977076016 flags=('residual_sign',) truth=80.0 err=6.129608323135471e-07
+noisy-switch: x=100.0 status=converged trials=6 lo=99.999999 flags=() truth=100.0 err=0.0
+tiny-answer: x=nan status=bracket_not_found trials=12 lo=nan flags=() truth=0.001 err=nan
+nan-residual: x=100.00000026123047 status=converged trials=27 lo=99.99999935073853 flags=('residual_sign',) truth=100.0 err=2.612304683680122e-07

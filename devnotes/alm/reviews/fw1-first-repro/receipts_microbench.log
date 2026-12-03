@@ -1,0 +1,3 @@
+packages 1000 legs 1426
+receipts_ccy per call: no haircut 0.017 ms, haircut 0.926 ms; vectorised haircut map 0.006 ms; maps equal: True
+x 3,900 calls a W1 trial (if every call carried a 1000-package haircut): 3.61 s vs 0.06 s

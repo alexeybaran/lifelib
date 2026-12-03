@@ -1,0 +1,166 @@
+TENTH CHECK: adversarial review of 7a45005..721f2d7 (CORE-1 core, devnotes/alm/core)
+
+All scratch files, scripts and outputs are in /home/user/alm_build/rev10-scratch/. The worktree /home/user/alm_build/review-core1-adv is still detached at 721f2d7, and `git status --short` is empty. I created no new __pycache__ there; the ignored ones were already present.
+- Compiled kernels: I built nothing. context.py and legkern.py are byte-identical to the copy in rev2home, so I reused those .so files in scratch/build/pkg and symlinked every .py, including the new plancheck.py. HOME=/root, ALM_BUILD=scratch/build.
+- Mutations ran on a git-archive copy of the tree (scratch/corecopy) with its own build_copy.
+- Everything ran under `nice -n 19`, one process at a time. The largest process I saw was about 1.8 GB.
+
+VERDICT: FIT WITH CONDITIONS.
+- M1 is fixed.
+- M2 is fixed for decision plans: every listed misbehaviour now raises PlanError before any state change, naming strategy, run, month and unit.
+- One major gap of the same class as M2 remains (MAJOR-1 below). It must be closed before merge. The fix is small.
+
+SUITES (my runs; counts match the author's claims)
+- lib (compiled): 61 passed, 3.2 s
+- pure: 25 passed, 1 skipped, 1.4 s
+- model: 152 passed, 135 s (includes the T=36 fixture export)
+- live: 5 passed, 216 s
+- Log: suites.log and suite_*.out
+
+FINDINGS FROM THE NINTH CHECK
+
+M1 (plan_from_units double-charged derivative bid-offer): FIXED.
+- I ran the ninth reviewer's own BarbellSwap, unchanged from rev9 strats/my_strategies.py, on fixture path 0 with hedge_share 0.5 (m1check.py / m1check.out). At month 11:
+  - plan.cost = 838.74, which equals sum(units x cost_cash).
+  - entry cost = 121.46, which equals sum(units x cost_deriv).
+  - The month's cost is 960.23 = 960.21 plus 0.02 for a funding sale.
+  - The old 1,081.72 is gone.
+- Month 23: 402.63 + 68.40 = 471.03 exactly. Path 1 with hedge_share 1.0 is consistent too.
+- Built-in strategies: 29 rule, LP and user decisions (runs 0, 1, 3, 9, 10, 12, 13, 15, 29, 30, 31, 68, 69) all go through take_plan, and none records cost_supplied. Their costs equal the core's recomputation to 1e-9, so they are unchanged and there is no bypass.
+- Reverting M1 is caught by test_user_strategy_derivative_bid_offer_charged_once (mutate10.out).
+
+M2 (no validation of a strategy's plan): FIXED for decision plans. Each ninth-check case re-run through the model (attacks.py / attacks.jsonl), all PlanError at month 11 with strategy, run, month and unit named:
+- oversell 1.5x: "61012.7 units > its free (unencumbered) units 40675.2"
+- selling encumbered units (run 15): "150000 > free 105000"
+- NaN or inf in raw units
+- raw misaligned vectors
+- row not in pool
+- row bought twice
+- negative units
+- sell_dq that increases the holding (the flip case)
+- FX to an unknown currency, negative FX amount, fx_cost_rate -0.5
+- also caught: one unit sold in two lines totalling 1.6x free; float buy_rows; decide returning a dict.
+
+Buying 3x the available liquidity is accepted and reported, not raised: floor_gap 457,373, shortfall 434,658, identities and replay clean. I judge "reported, not raised" defensible for floor, limits and turnover. Borrowing is a valid, reported state, the funding rule tops up, and limits are documented as unenforced on custom plans. That holds only if a strategy cannot steer the funding; minor m-4 shows it can.
+
+Replay is NaN-aware: a NaN injected into closing cash, a month's state, closing units or a month's cost gives inf (nanreplay.out). "Identities fail on NaN" holds only in test_identities: the model's id_* cells do not flag NaN.
+
+m1 (tie-break retry): FIXED.
+- Nothing references retry_of except the test assertion that it is absent.
+- A rejected pass keeps the first solve's plan and sets diag['lex']['rejected']. By construction that plan is solver-order dependent. This is acceptable and documented.
+- I did not find the rejected count surfaced at run level (unsure).
+
+m2 (overlay rounds): the code matches the claim (1e-8 x base gross notional, at most overlay_rounds = 6). Untested parts:
+- My mutations "overlay_capped never set" and "stop threshold 1e-3 x base" both survive. overlay_capped is never true on the fixture.
+
+m3 (tests for rule paths):
+- I reproduced two of the author's mutations: "give-back off" and "closed-by-cut off" are both caught.
+- My own plancheck mutations:
+  - removing check_applied's "increases a holding" check (plancheck.py:163) survives all 152 model tests;
+  - removing the new-cohort units check (plancheck.py:170) also survives;
+  - bypassing take_plan in Decision.plan is caught by test_plan_check_on_the_models_path, but only after a re-export. With a reused export it falsely survives, because model/ cells are frozen into the export. The author's harnesses mutate only library files, so they are valid.
+
+m4 (strategy_env for a packaged strategy): FIXED.
+- Correct root, and a subprocess import plus pickle round-trip works for:
+  - a nested package (outer.inner.mod);
+  - a class defined in a package __init__;
+  - a PEP 420 namespace package;
+  - a package reached through a symlinked directory;
+  - my own package rev10strats.sellbuy.
+- Evidence: m4check.out, mystrat_run.out.
+- Note: a class defined in __main__ silently gets the script's directory, and would fail later at unpickling with an unhelpful error.
+
+m5 (documentation): §4a has been rewritten. My own-strategy test and its gap list are in the interface-rating section below.
+
+'other' to 'margin room' relabel (closed_by_cut_keys): JUSTIFIED by the code path.
+- In the final overlay, execution departs from the plan only through margin-room cuts.
+- I instrumented a copy of rules.py (cutkeys.py / cutkeys.out) and tightened the floor at 70%, 90% and 97% on runs 28, 0, 24, 3 and 15, paths 0 and 1. All 12 relabelled keys (1:24 and 1:60, cut key 1:120) are fully explained: plan kr minus final kr equals the kr effect of the cut units to about 1e-11.
+- Note: the condition (rules.py ~1116: any room cut in any currency, plus "the key closed on the plan's book") is weaker than the claim. Recording cut_effect per key would make the label self-evidencing.
+
+Behaviour changes vs INTERFACES:
+- Each listed change is in INTERFACES or REPORT. No TradePlan field or cell signature changed; only the bodies of Decision.plan and Run.trades, plus the additive Params.overlay_rounds.
+- But two statements in §4a are false (MAJOR-1): line 462 "A strategy's own cost is ignored" and line 472 "it values every trade with its own valuation and cost".
+
+Cost of validation:
+- plancheck is vectorised; nothing is per-sale in Python.
+- What remains in Python, in check_applied, loops once per cohort a plan sells from and once per new cohort. That grows with the number of cohorts, not with sales. I see no scaling problem, but I did not time it on W1.
+
+(a) Generic "compile from a small model, run a large one with bound inputs": NOT PRESENT. compile.py's only code change is _import_root / strategy_env. (b) Example strategies: Barbell and BarbellSwap were added.
+
+FINDINGS BY SEVERITY
+
+MAJOR-1: Strategy-supplied economics are still used as given, for FX and for the documented fund/reinvest overrides. Value is created from nothing, and identities and replay pass (except one case below).
+- (a) FX: the FX rate and FX cost rate are taken from the plan.
+  - Where: helpers.py:225 uses pl.fx_rate and pl.fx_cost_rate; plancheck.py:65 only checks that the rate is above 0 and the cost rate is in [0, 1). This applies to decision plans too.
+  - Repro: case fx_fake_rate. The rule's plan on path 1, run 0, plus a 10,000 conversion at 10x the market rate and zero FX cost. The model accepts it. End value 1,279,694.81 against baseline 1,098,053.96: +181,641.
+  - Detection: replay passes (monthly cash 1.1e-15). Only id_value shows 6.1% of balance, and nothing raises.
+  - Unsure: the fx_market_rate case (FX at the market rate, zero cost) showed a +20.6 value difference, which I did not explain; the evidence for (a) rests on fx_fake_rate.
+- (b) fund() override: an override's cost is used as supplied.
+  - Where: cells_run.py:806 uses pl.cost; helpers.py:162 sums fp.cost; check_applied neither recomputes nor checks it.
+  - Repro: case fund_negative_cost (path 9001, run 15) gives value +61,946 against baseline (3,168,967 vs 3,107,021). Identities 2.7e-16, replay clean.
+- (c) reinvest() override: same mechanism.
+  - Repro: case reinvest_bad (path 9001, run 31) gives +172,867 (1,282,130 vs 1,109,264). Identities and replay clean.
+- Reproduce all of these with scratch/repro_major.sh (output repro_major.out, about 3 minutes).
+- A fix must satisfy:
+  - FX rate set by the core to fx[from]/fx[to], and FX cost rate set to param('fx_cost'), or checked against them at 1e-12 relative with PlanError;
+  - the cost of every applied plan computed by the core (sales via half_spreads, reinvestment purchases from the pool), or checked;
+  - one test per path, each with a mutation that fails it;
+  - §4a lines 462 and 472 made true.
+
+MINOR
+- m-1: plan_from_units, the documented helper, still does not validate its inputs (decision.py:717-723).
+  - NaN units, bought or sold, are silently dropped (bu > 0 is False for NaN).
+  - A buy vector of length n-1 is silently accepted.
+  - A buy vector of length n+1 raises IndexError, and a sell vector of length n-1 raises a numpy broadcast ValueError. Neither is a PlanError, and neither names a strategy, run or month.
+  - Repro: cases nan_helper, nan_sell_helper, short_vector_helper, long_vector_helper, short_sell_vector_helper.
+  - The ninth check listed exactly these. Fix: check lengths against cand.n / held.n, check finiteness, raise PlanError.
+- m-2: The tolerance is relative but leaves residual shorts.
+  - It is 1e-9 x max(1, |amount|) throughout plancheck: free (line 128), flip (line 160), encumbered, grow, sell_dq.
+  - A sale of a whole holding x (1 + 0.9e-9) is accepted. On a 435,031-unit holding it leaves a -3.9e-4 unit short of a cash bond to the end of the run; replay reports short_min -3.9e-4 and oversold 3.9e-4. Case oversell_within_tol in attacks2.jsonl.
+  - Economically negligible. It does not hide a real oversell; at about 1e6 units it is at most 1e-3 units. I expect no false rejects on small holdings because of the 1e-9-unit floor.
+  - plan_from_units uses 1e-12 (decision.py:721), so the helper rejects sales the model would accept.
+  - Fix: snap to zero at application; use one tolerance constant.
+- m-3: Untested checks.
+  - check_applied's "increases a holding" check and its new-cohort check both survive mutation. Together with the sale checks, they are the only guards on plans from fund/reinvest overrides.
+  - overlay_capped never set also survives.
+  - Fix: add a test for each, for example a fund() override that increases a holding, and run 24 month 23 with overlay_rounds=1.
+- m-4: diagnostics['buffer_after'], supplied by the strategy, is trusted (cells_run.py:440).
+  - Buying 3x liquidity with buffer_after = -1e12 suppresses about 612k of the core's funding top-up: floor gap 1,069,271 against 457,373 without the diagnostic, shortfall 1,046,556 against 434,658, same path and run, case buffer_after_neg against overbuy_0_70.
+  - It is visible in floor_gap. A NaN buffer_after is accepted silently.
+  - Fix: use the core's own post_buffer of the plan (pb0 is already computed there), or check the supplied value.
+- m-5: A reinvest() override with buy row -1 fails with "zero-size array to reduction operation maximum" (case reinvest_row_neg). check_applied does not validate reinvestment buy rows.
+- m-6: Docs.
+  - §4a says identities "fail on NaN": only test_identities does.
+  - §4a and the REPORT say fund/reinvest "plans are checked as well": only partly true (MAJOR-1, m-5).
+
+NOTES
+- Not-live candidates: there are none on the fixture (0 of 252 at months 11 and 23), so buying a matured instrument is not testable here. The check does not test `live`.
+- A sale exactly at free + 0.9e-9 units on the smallest holding (27,116.77 units) passes, consistent with m-2.
+
+STRATEGY INTERFACE FOR A NEW USER: YES WITH GAPS.
+I wrote "sell 10% of the longest bonds, buy the shortest eligible GOV bond" (scratch/mystrat/rev10strats/sellbuy.py, about 45 lines) using only §4a and tests/example_strategy.py, and ran it live at T=24 with between='reinvest'.
+- Paths 0 and 9001: identities at most 2.3e-16, replay 7e-15, floor gap 0, and liquidity after the decision 22.7 above the requirement.
+- No cost_supplied, and exported pickling works through strategy_env.
+- Only one decision (month 11) fell within T=24.
+
+Points where the documentation was missing, wrong or ambiguous:
+1. "Government": 'GOV' appears both as a rating (documented) and as a sector code (Codes.sectors is not listed in §4a).
+2. `live` is not defined. It means "a payment after the decision date".
+3. Whether `eligible` and other fields mean anything on held units.
+4. No formula for the cash a sale raises in local currency: vcash x (1 - haircut) - cost/fx.
+5. post_buffer(inp, q_held, q_cand): §4a does not say these are post-trade unit levels, not changes. The example passes pre-trade q.
+6. Why the examples use a 1e-3 margin, and that the post-trade buffer depends on what is bought, so a strategy must iterate.
+7. Which months are decisions (RunSpec.decision_every / horizon). T=24 gave one decision.
+8. fx_rate and fx_cost_rate must be the market rate and the model's FX cost, and they are not checked (MAJOR-1).
+9. diagnostics['buffer_after'] drives the funding top-up and is not checked (m-4).
+10. The fund/reinvest override signatures are not in §4a, and their cost is used as supplied (MAJOR-1).
+11. plan_from_units raises ValueError, not PlanError, and drops NaN silently (m-1).
+12. A strategy class in __main__ cannot be used with compile, and strategy_env says nothing about it.
+
+NOT CHECKED
+- W1 and anything compiled (forbidden here): the W1 tables, the 0.5-0.6% check-time claim and the W1 'other' 57 case are taken from results/, not re-measured.
+- Parity, live against exported against compiled.
+- Buying a not-live instrument (none on the fixture).
+- Whether diag['lex']['rejected'] reaches run-level outputs (unsure).
+- The presolve-retry path.
+- I did not re-run the author's full mutate_plancheck.py or mutate_rules.py; I ran 2 of the 5 rule mutations plus my own 6.

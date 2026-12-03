@@ -1,0 +1,20 @@
+rule_T11 2000 x=9852.264337 expect=9852.264346 diff=-9.398e-06 converged trials=27 liab0=9850.110701
+rule_T11 2001 x=9852.264337 expect=9852.264346 diff=-9.398e-06 converged trials=27 liab0=9850.110701
+rule_T11 2002 x=9852.264337 expect=9852.264346 diff=-9.398e-06 converged trials=27 liab0=9850.110701
+rule_T11 2003 x=9852.264337 expect=9852.264346 diff=-9.398e-06 converged trials=27 liab0=9850.110701
+rule_T11 2004 x=9852.264337 expect=9852.264346 diff=-9.398e-06 converged trials=27 liab0=9850.110701
+rule_T11 2005 x=9852.264337 expect=9852.264346 diff=-9.398e-06 converged trials=27 liab0=9850.110701
+rule_T11 2006 x=9852.264337 expect=9852.264346 diff=-9.398e-06 converged trials=27 liab0=9850.110701
+rule_T11 2007 x=9852.264337 expect=9852.264346 diff=-9.398e-06 converged trials=27 liab0=9850.110701
+rule_T11 2008 x=9852.264337 expect=9852.264346 diff=-9.398e-06 converged trials=27 liab0=9850.110701
+rule_T11 BEL 9852.264336918459 binding 2000
+hold_T24 2000 x=22329.302276 expect=22329.302297 diff=-2.087e-05 converged trials=28 liab0=22324.421248
+hold_T24 2001 x=22329.302276 expect=22329.302297 diff=-2.087e-05 converged trials=28 liab0=22324.421248
+hold_T24 2002 x=22329.302276 expect=22329.302297 diff=-2.087e-05 converged trials=28 liab0=22324.421248
+hold_T24 2003 x=22329.302276 expect=22329.302297 diff=-2.087e-05 converged trials=28 liab0=22324.421248
+hold_T24 2004 x=22329.302276 expect=22329.302297 diff=-2.087e-05 converged trials=28 liab0=22324.421248
+hold_T24 2005 x=22329.302276 expect=22329.302297 diff=-2.087e-05 converged trials=28 liab0=22324.421248
+hold_T24 2006 x=22329.302276 expect=22329.302297 diff=-2.087e-05 converged trials=28 liab0=22324.421248
+hold_T24 2007 x=22329.302276 expect=22329.302297 diff=-2.087e-05 converged trials=28 liab0=22324.421248
+hold_T24 2008 x=22329.302276 expect=22329.302297 diff=-2.087e-05 converged trials=28 liab0=22324.421248
+hold_T24 BEL 22329.302276451417 binding 2000
