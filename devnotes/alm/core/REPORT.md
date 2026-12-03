@@ -683,6 +683,208 @@ what the next decision sells of the reinvestment from 53,023 to 6,208.
 * Run 15, path 9003: margin sales 35,787 with nothing bought, margin excess 0.
 * The USD 2y gap the notional limit leaves (`kr_gap_left`) is 97,021 at run 0 on path 0.
 
+## Seventh check of f23970d: the key-rate gaps M1, minors, and the full cycle
+
+Code at `831f5b3`; the cycle at `4a80b64` (the same code with the book cache fixed, below). W1 run 10's ordering fix, `888edc9`, is included. The fixture measurements
+are `bench/rule_gaps.py` on this tree and on a worktree of `a50f502`, in
+`results/seventh_check/` (`gaps_*.jsonl`; tables by `bench/report_review7.py`, `tables.md`).
+The full compile cycle's raw output is in `results/seventh_check/cycle_4a80b64/` (`fullcycle.log`, every `*.jsonl`).
+
+**M1: the overlay after the purchases left key-rate gaps open that a50f502 closed.**
+* The cause (the review's): before the purchases the whole netted plan fitted the room, so
+  nothing was reserved for later swaps; the purchases spent the room; the bonds they bought
+  overshot EUR 2y / 5y; the final overlay, which may not sell, had its payers capped to 0.
+  a50f502 reserved `plan_margin(plan_swaps(False))` measured before the purchases.
+* The fix (`rules.hold_back`): before the final overlay, while its plan needs more than the
+  cash above the floor, this decision's own bond purchases are undone, the last first, for
+  that cash. This is an 'unbuy' (the decision buys that much less), not a sale, so no
+  bid-offer is paid and "no margin sale after a purchase" holds. The plan is re-made after
+  each round, because undoing a purchase moves the key rates too. It converges geometrically
+  (about 20x a round; up to 8 rounds). It applies in every setting, 'bonds' included.
+* The gap left is now reported with its cause (`gap_cause`): 'ladder', 'notional', 'no swap',
+  'margin room' (the last overlay's swaps cut for it), or 'other'. Also reported:
+  `bond_purchases_kept`, `purchases_held_back`, and `ladder_short` (what the plan leaves the
+  ladder short).
+* `test_rule_closes_key_rate_gaps_before_buying` checks every rule decision on paths 0, 1,
+  9003 and 9004:
+  * no gap is left for the margin room while the decision keeps bond purchases;
+  * every gap has a cause;
+  * at month 11 of runs 15, 24 and 38 (same inputs as a50f502), the gap not held by the
+    ladder or the notional limit is at most a50f502's.
+* One structural change rather than a counter: a margin sale after a bond purchase now raises
+  (`margin_sales_after_purchases` was always 0, so its test could not fail; m9).
+
+**The fixture** (`tables.md`; every rule run, paths 0, 1, 9003, 9004 summed):
+
+| run | setting | gap left, a50f502 | now | of which ladder / notional / no swap / margin room / other | purchases held back | turnover (sum of shares) a50f502 / now |
+|---|---|---|---|---|---|---|
+| 0 | swaps | 715,164 | 283,689 | 55,303 / 228,386 / 0 / 0 / 0 | 0 | 0.1354 / 0.1283 |
+| 2 | swaps | 715,164 | 283,689 | 55,303 / 228,386 / 0 / 0 / 0 | 0 | 0.1354 / 0.1283 |
+| 3 | swaps | 637,490 | 432,242 | 347,511 / 84,730 / 0 / 0 / 0 | 1,755 | 0.1878 / 0.1658 |
+| 4 | swaps | 637,490 | 432,242 | 347,511 / 84,730 / 0 / 0 / 0 | 1,755 | 0.1878 / 0.1658 |
+| 9 | swaps | 4,618,682 | 4,618,682 | 0 / 0 / 4,618,682 / 0 / 0 | 0 | 1.6191 / 1.6191 |
+| 12 | swaps | 531,038 | 151,676 | 55,303 / 96,373 / 0 / 0 / 0 | 0 | 0.1358 / 0.1283 |
+| 13 | bonds | 1,729,239 | 25,636 | 23,306 / 0 / 0 / 0 / 2,330 | 11,294 | 1.6517 / 1.6570 |
+| 14 | swaps | 713,999 | 236,378 | 0 / 236,378 / 0 / 0 / 0 | 0 | 0.0000 / 0.0000 |
+| 15 | swaps | 487,488 | 270,959 | 270,959 / 0 / 0 / 0 / 0 | 19,533 | 0.4916 / 0.4454 |
+| 19 | swaps | 48,756 | 55,303 | 55,303 / 0 / 0 / 0 / 0 | 0 | 0.9625 / 0.9530 |
+| 20 | swaps | 1,076,857 | 686,425 | 328,331 / 358,094 / 0 / 0 / 0 | 0 | 1.2932 / 1.2581 |
+| 22 | swaps | 400,596 | 226,920 | 226,920 / 0 / 0 / 0 / 0 | 8,336 | 0.4520 / 0.4423 |
+| 24 | swaps | 5,200,514 | 4,603,475 | 55,399 / 2,566,837 / 0 / 1,981,239 / 0 | 247 | 0.1366 / 0.1292 |
+| 27 | swaps | 0 | 0 | 0 / 0 / 0 / 0 / 0 | 0 | 0.3362 / 0.3261 |
+| 28 | swaps | 0 | 0 | 0 / 0 / 0 / 0 / 0 | 0 | 0.7209 / 0.7175 |
+| 29 | swaps | 715,164 | 283,689 | 55,303 / 228,386 / 0 / 0 / 0 | 0 | 0.1354 / 0.1283 |
+| 31 | swaps | 1,005,373 | 536,357 | 55,303 / 481,054 / 0 / 0 / 0 | 0 | 0.1354 / 0.1283 |
+| 32 | swaps | 1,005,373 | 536,357 | 55,303 / 481,054 / 0 / 0 / 0 | 0 | 0.1354 / 0.1283 |
+| 35 | swaps | 715,176 | 283,680 | 55,303 / 228,378 / 0 / 0 / 0 | 0 | 0.1354 / 0.1283 |
+| 38 | swaps | 25,967 | 0 | 0 / 0 / 0 / 0 / 0 | 37 | 1.1180 / 1.1142 |
+| 39 | swaps | 1,472,857 | 1,044,843 | 56,075 / 988,767 / 0 / 0 / 0 | 0 | 0.1374 / 0.1283 |
+| 41 | swaps | 715,164 | 283,689 | 55,303 / 228,386 / 0 / 0 / 0 | 0 | 0.1354 / 0.1283 |
+| 43 | swaps | 715,164 | 283,689 | 55,303 / 228,386 / 0 / 0 / 0 | 0 | 0.1354 / 0.1283 |
+| 46 | swaps | 963,681 | 499,182 | 55,303 / 443,880 / 0 / 0 / 0 | 0 | 0.1354 / 0.1283 |
+| 47 | swaps | 737,410 | 296,932 | 55,303 / 241,629 / 0 / 0 / 0 | 0 | 0.1354 / 0.1283 |
+| 67 | swaps | 715,164 | 283,689 | 55,303 / 228,386 / 0 / 0 / 0 | 0 | 0.1354 / 0.1283 |
+
+All 228 rule decisions (paths 0, 1, 9003, 9004): 26,298,970 -> 16,639,420.
+Decisions with more gap than at a50f502: 75; of them beyond what the ladder or the notional limit holds: 0.  Decisions leaving a gap for the margin room while keeping bond purchases: 0.
+Ladder left short (rule measure): 42 decisions, sum 25.4, worst 8.0.
+
+Month 11 (same inputs as at a50f502), gap left -- a50f502 / f23970d (as the review gives it) / now (by cause), purchases held back:
+
+| path | run | a50f502 | f23970d | now | causes | held back |
+|---|---|---|---|---|---|---|
+| 0 | 15 | 57,651 | 2,312,563 | 60,408 | 1:24 60,408 (ladder) | 52 |
+| 0 | 24 | 667,167 | 3,396,672 | 655,095 | 0:24 641,789 (notional), 1:24 13,272 (ladder), 1:240 35 (notional) | 61 |
+| 0 | 38 | 159 | 425,472 | 0 | -- | 10 |
+| 1 | 15 | 63,123 | 2,312,563 | 68,525 | 1:24 68,525 (ladder) | 55 |
+| 1 | 24 | 655,962 | 3,396,672 | 656,640 | 0:24 641,015 (notional), 1:24 15,584 (ladder), 1:240 42 (notional) | 62 |
+| 1 | 38 | 158 | 425,472 | 0 | -- | 8 |
+| 9003 | 15 | 57,651 | 2,312,563 | 60,408 | 1:24 60,408 (ladder) | 52 |
+| 9003 | 24 | 667,167 | 3,396,672 | 655,095 | 0:24 641,789 (notional), 1:24 13,272 (ladder), 1:240 35 (notional) | 61 |
+| 9003 | 38 | 159 | 425,472 | 0 | -- | 10 |
+| 9004 | 15 | 57,651 | 2,312,563 | 60,408 | 1:24 60,408 (ladder) | 52 |
+| 9004 | 24 | 667,167 | 3,396,672 | 655,095 | 0:24 641,789 (notional), 1:24 13,272 (ladder), 1:240 35 (notional) | 61 |
+| 9004 | 38 | 159 | 425,472 | 0 | -- | 10 |
+
+What is still open at a50f502's level or above is held by the ladder (closing it would leave
+the cash ladder short: the earlier code did, m3) or by the derivative notional limit. Run 24's
+'margin room' gaps are at 70% operating cash, which leaves no room at all: every purchase was
+held back. The 'bonds' setting gains most: run 13 goes from 1.73M of gap to 26k at the same
+turnover, because the hold-back now funds its receivers too.
+
+**A stale W1 book (orchestrator's rebuild of f23970d).** The W1 base at month 11, before any
+trade, was 1,137,189.7459 here and 1,137,189.1612 on the orchestrator's machine.
+* The cause was here. `prepare_books` read the W1 opening book from a pickle by name alone, and
+  the pickle under `~/alm_build/core1/books` dated from Dec 2 15:45. That is before `6af5ca9`
+  moved the EUR swaps to netting set CPTY3, the EUR CSA.
+* So 201 of the 5,000 contracts still carried CPTY2, with the netting and costs derived from
+  it; every schedule-derived array was otherwise bit-identical to a fresh build.
+* Every W1 number in this REPORT before this section was measured on that book. The fixture,
+  which builds its books on every run, is not affected.
+* The fix: the book and template pickles are named by a hash of the source that builds them
+  (`model/universe.py`, `assetlib/books.py`, `assetlib/sched.py`). The schedule cache was
+  already versioned this way, and it is the only other cache under the build root.
+* After the fix, W1's base at month 11 is 1,137,189.1611777404, exported and compiled. That is
+  the orchestrator's value to the last digit.
+* `bench/fingerprint.py` hashes every input and the pre-decision state, so two machines can be
+  compared item by item (`run w1 DIR fixture`, then `compare A B`). It covers: the cached book
+  and templates; the attached opening book; liability payments and values; every array of the
+  market context; FX and cash accumulation for months 0-12; and, per run, the cash, value,
+  operating base and liquidity up to the first decision, plus that decision's base. This
+  machine's output is `results/seventh_check/fingerprint_4a80b64.jsonl`.
+
+**W1 on the fresh book** (`cycle_4a80b64/w1_trading.jsonl`; in brackets the sixth check's cycle
+at `ead1416`, stale book). Turnover is the mean decision share; the cost covers all months; the
+gap left is the rule's key-rate gap beyond the band, summed over its decisions:
+
+| run | setting | turnover | trading cost | gap left (rule) |
+|---|---|---|---|---|
+| 0 | W1 rule, all | 0.00% (0.01%) | 3,488 (3,376) | 573,346 |
+| 2 | W1 mandate | 1.68% (1.68%) | 7,434 (7,430) | 0 |
+| 4 | W1 LP annually + monthly reinvestment | 12.25% (12.32%) | 7,976 (7,988) | 0 |
+| 5 | W1 mandate, bid-offer x0 | 8.70% (8.30%) | 9,363 (9,128) | 0 |
+| 6 | W1 mandate, bid-offer x5 | 0.33% (0.33%) | 2,387 (2,388) | 0 |
+| 7 | W1 LP + reinvestment, bid-offer x0 | 23.26% (22.64%) | 13,969 (13,359) | 0 |
+| 8 | W1 LP + reinvestment, bid-offer x5 | 0.24% (0.24%) | 2,643 (2,654) | 0 |
+| 9 | W1 rule, key rates by swaps | 1.52% (1.23%) | 4,000 (3,896) | 5,382,016 |
+| 10 | W1 rule, key rates by bond sales | 18.82% (39.79%) | 13,601 (24,905) | 27,455,530 |
+| 11 | W1 LP + reinvestment in the decision's purchases | 7.85% (4.29%) | 8,231 (8,016) | 0 |
+| 12 | W1 LP + reinvestment hybrid | 5.71% (5.49%) | 8,197 (8,162) | 0 |
+| 13 | W1 LP + reinvestment, target 'current' | 12.32% (12.32%) | 8,514 (8,513) | 0 |
+| 14 | W1 LP + reinvestment, target 'at_next_decision' | 12.25% (12.32%) | 7,976 (7,988) | 0 |
+
+* The rule runs. On W1 the gap left is held by the derivative notional limit (runs 9 and 10:
+  all of it, 5.38M and 27.4M) and, on run 0, also by the margin room (121k).
+* `cycle_4a80b64/w1_margin_room_check.txt`: run 0's margin-room gaps occur only in decisions
+  that kept no bond purchase; runs 9 and 10 have none.
+* Run 0 struck 804k of swap notional (33k before). It now holds EUR swaps under the EUR CSA,
+  and the hold-back funds the overlay's margin from purchases (158k held back over the run).
+* Runs 5 and 7 (bid-offer x0) move 0.4 / 0.6 points against the stale book. The orchestrator's
+  f23970d on a fresh book gave 8.62% / 23.13%, against 8.70% / 23.26% here; the small rest is
+  this round's tie-break.
+* **Run 11** moves from 4.29% (orchestrator's f23970d on the fresh book: 4.33%) to 7.85%. The
+  cause is the tie-break face (m1), measured with `bench/w1_face_compare.py` and kept in
+  `results/seventh_check/w1_r11_face_*.json`:
+  * the sixth check's face gives a turnover sum of 1.95 over the run, this round's 4.15, the
+    same at dual tolerance 1e-9 or 1e-10;
+  * the plans first differ at month 11 on identical inputs: 2,240 of 420k units, turnover
+    1.83% against 1.77%. The wide face had overridden a non-tie, which is m1;
+  * the paths then drift apart. From month 251 the new path trades 22-39% of the base at every
+    decision; the old path enters the same regime only at month 503.
+  * So run 11's total (reinvestment in the decision's own purchases, 2.0M unplaced) is
+    path-dependent: it is decided by near-optimal choices early in the run. A setting for the
+    owner, not a fault of the face.
+
+**Sensitivity (orchestrator's (2)).** `tiebreak.py sens` (`cycle_4a80b64/tiebreak_sens.jsonl`)
+takes every LP decision of runs 2, 4, 11, 12 and of the bid-offer x0 runs 5 and 7, on its own
+dumped inputs, with the book scaled by 1 + REL N(0, 1) in two draws:
+* At REL 1e-12 and 1e-9, every change of turnover share, bid-offer and objective is
+  proportional to REL (at 1e-9: turnover share at most 4.3e-10, objective 7.8e-10). The few
+  decisions flagged as jumps there are dust: a position crossing the 1e-9-unit threshold.
+* At REL 1e-7, runs 2, 4, 11 and 12 stay proportional (turnover share at most 4.3e-8).
+* Also at 1e-7, a few decisions of runs 5 and 7 switch between plans the objective cannot tell
+  apart at that level, i.e. near-ties. With bid-offer at 0 nothing prices the switch. The
+  objective changes by at most 1.5e-7 relative, as an LP's continuous optimal value must.
+  * The largest: run 7 month 503, turnover share +2.1e-4, bid-offer +0.22; month 167, +0.04.
+  * No constraint switching its active set produced a discontinuity larger than the input
+    change.
+* The orchestrator's run 5 / 7 differences (4% / 2% relative) were therefore not a 5e-7 input
+  sensitivity. The two machines ran different books: the EUR swaps under the USD or the EUR
+  CSA.
+
+**Minors.**
+
+| # | Finding | Change | Evidence / test |
+|---|---|---|---|
+| m1 | the tie-break face was absolute (1e-7 a unit): it changed 75 of 204 fixture plans that were not ties, giving up up to 2.35e-6 of the objective | the face is relative: a column is free if its reduced cost is within 2e-10 + 1e-6 |c_j| (a row: 2e-10). The keyed plan is rejected if it gives up more than 1e-9 of the first objective. HiGHS's dual tolerance is 1e-10, its least: at 1e-9 a bond's bid-offer of 1e-3 a unit could not be told from one 1e-6 dearer, and the first solve itself picked either by seed | `test_tiebreak_does_not_override_a_relative_difference[1e-3, 0.1, 10]` (the review's pair at every cost scale from a bond's bid-offer up, seeds 0 / 7 / 13 and two perturbations); W1 sweep below |
+| m3 | `plan_swaps` re-applied the ladder cap of the real book in every pass (up to 5x the cap; all 7 unconverged plans) | the ladder is simulated with the plan (cash and receipts of each action); 'unbuy' and 'unsell' are capped by it too; a key whose own trade the ladder holds gets nothing struck against it (one direction a key) | ladder left short on the fixture: 42 decisions, sum 25.4, worst 8.0 (review: f23970d 100 decisions, 24,824; a50f502 75, 2,481) |
+| m4 | the reinvestment test's bound held by definition; the margin test checked a counter that was always 0 | (ii) now separates the targets: under 'next_decision' / 'at_next_decision' (runs 29, 47, 62, 64) the next decision force-sells at most 5% of what the reinvestment bought (measured 0-3%); under 'current' (46, 48, 63) it force-sells more on every path (15-75%). The margin check is independent of the rule: the model's liquidity after the decision less the floor and the post-trade buffer is at most 2e-4 of their sum (the rule's 1.0001 safety factors, m9) | `test_reinvestment_happens_and_is_not_force_sold`; `test_rule_overlay_one_direction_per_key_and_margin_sized_on_the_plan` |
+| m5 | relaxed decisions and the presolve retry had no tie-break (run 25 moved with the seed by 1e-4 units); run 16 warm differed from cold by 1e-3 units | a relaxed decision gets a third, keyed phase (its objective within 1e-9 of phase 2's); the presolve retry gets the pass. Run 16: both solves end on the keyed optimum with no pass iteration; at a near-degenerate vertex the primal tolerance leaves units a hair apart. Documented and bounded | `test_lp_plan_independent_of_solver_noise` (now with relaxed run 25: same positions, units within 1e-5); `test_lp_warm_plan_within_value_bound_of_cold` (warm vs cold within 1e-9 of the base in value on runs 1, 16, 62; 'exact' run 18 identical) |
+| m6 | the pass's cost was quoted against different sweeps | re-measured in one sweep, same inputs, one process: below | `tiebreak_sweep.jsonl` |
+| m7 | positional derivative sale-group keys; `margin_excess` measured by the rule itself; `lex_pass` dropped tier rows; the noise test listed a rule run; REPORT's reason why W1 runs 4 and 14 agree | group keys from the unit's origin cohort and row; the margin bound restated and tested independently (m4); a model with tiers is not passed (`diag['lex']['how']` 'skipped: tiers'); the noise test runs LP runs 1, 30, 62, 25, two draws; the REPORT text corrected (fifth review section) | `test_tiebreak_skips_a_tiered_model` |
+
+**The cycle** (`cycle_4a80b64/fullcycle.log`):
+* Tests: library 57 (pure 25 + 1 skipped), model 124, live 5.
+* W1 exported = compiled over 600 months on runs 0-4, 11 and 12: worst relative difference 0.
+* Compile: W1 760 s, 4,285 MB; parity model 614 s; no undeclared range.
+* W1 run 0: 14.98 s (min of 7).
+* Tie-break on W1 (196 LP decisions of runs 2, 4, 11, 12 alone, seeds 0 / 7 / 13 and two
+  1e-12 perturbations), `tiebreak_sweep.jsonl`:
+  * the earlier mechanism (tolerances 1e-7, no pass): 22 plans differ;
+  * the same tolerances as now without the pass: 0;
+  * with the pass: 0 differ, the pass changes no plan and rejects 1, objective given up 0;
+  * the sixth check's face, for comparison: 0 differ, but the pass changes 73 plans, giving
+    up up to 9.5e-6 bp.
+  * Whole runs at seeds 7 / 13: 0 of 599 months differ on runs 2, 4, 11, 12.
+* m6, the pass's cost, by one method in one process on the same inputs:
+  * the optimiser call is 0.0423 s with the pass against 0.0381 s without, measured
+    consecutively (+11%). But the same measure gives +8% between two identical calls without
+    the pass (0.0420 / 0.0390): the order of the calls biases it. So the pass adds about 3%.
+  * Inside a whole W1 run (`w1_lex_time.txt`, run 2, three pairs) the pass takes 0.051-0.055 s
+    of 10.4-11.6 s of decision time (0.5%; 48 of 49 decisions are unique optima, which need
+    no pass solve). Whole-run decision times with and without it (9.6-12.5 s) lie within the
+    run-to-run spread.
+
 ## Traceability: every item and owner decision
 
 | Item / decision | Implemented in | Tested by |
