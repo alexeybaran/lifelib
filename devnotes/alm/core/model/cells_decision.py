@@ -207,6 +207,7 @@ def inputs():
         window=-float(R.liab_window(dm).sum()) if bracket() else None,
         cap_gains=bool(R.param('buffer_cap_gains')),
         sweep_cost=R.param('fx_cost'),        # liquidity as the model measures it (mh.liquidity)
+        purchase_gains=bool(R.param('buffer_purchase_gains')),
         collateral_received=float(np.maximum(R.coll_pre(dm) + R.vm_pre(dm), 0.0).sum(axis=0)
                                   @ P.fxv(dm)),
         currencies=Scenarios.set_info().currencies, reporting=REP,

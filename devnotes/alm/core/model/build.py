@@ -63,6 +63,9 @@ STRATEGY = dict(
     # value ('cashflow'; a gain offsets the shortfall, buffer_cap_gains=True counts it as 0);
     # 'stress' / 'linear' the instantaneous call alone; 'none'
     buffer_method='cashflow', buffer_months=12, buffer_margin='stress', buffer_cap_gains=False,
+    # third review F3 (pending the owner): a stressed gain of units BOUGHT at the decision
+    # does not reduce the buffer (False); the held book's gains offset as before
+    buffer_purchase_gains=False,
     buffer_mode='net', buffer_mult=1.0, stress_bp=150.0,
     buffer_at_open=True, buffer_use='cash',
     # between decisions: 'fund' (the funding rule only) or 'reinvest' (also invest liquidity

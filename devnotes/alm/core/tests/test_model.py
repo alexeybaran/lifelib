@@ -576,7 +576,16 @@ def test_decision_holds_the_post_trade_buffer(m, s):
             gap = pl.diagnostics.get('floor_gap', 0.0)
             assert liq >= need - gap - 1e-5 * need - 1.0, (s, r, t, liq, need, gap)   # funding tol
             if '+fund' not in pl.method and pl.method != 'none':
-                assert pl.diagnostics['buffer_after'] == pytest.approx(post, rel=1e-9, abs=1e-6)
+                # the per-unit columns reproduce the model's revaluation of the book left
+                # when purchased gains count; the plan holds the buffer with them excluded
+                # (third review F3, the default), never less
+                from dataclasses import replace as _rp
+                hq, cq = dec.post_units(inp, pl)
+                full = dec.post_buffer(_rp(inp, purchase_gains=True), hq, cq)
+                assert full == pytest.approx(post, rel=1e-9, abs=1e-6)
+                assert pl.diagnostics['buffer_after'] == pytest.approx(
+                    dec.post_buffer(inp, hq, cq), rel=1e-9, abs=1e-6)
+                assert pl.diagnostics['buffer_after'] >= post * (1 - 1e-9) - 1e-6
 
 
 def test_foreign_csa_stressed_call_excludes_translation(m):
@@ -689,6 +698,31 @@ def test_rule_rebalancing_sales_capped(m):
     assert tv['discretionary_sales'] <= tv['cap'] * (1 + 1e-9)
     assert tv['sales'] == pytest.approx(tv['discretionary_sales'] + tv['forced_sales'])
     assert tv['sales_share'] <= 0.25 + tv['forced_share'] + 1e-9
+
+
+def test_purchased_derivative_gains_do_not_cancel_the_buffer(m):
+    """Third review F3 (setting ``buffer_purchase_gains``, default False, pending the owner):
+    in the reviewer's variant -- run 25's decision of 23 with the floor at 90% of the total --
+    the LP, when purchased gains count, buys derivatives that gain under EVERY named stress
+    and so cancels the window's shortfall (the reviewer: bought +11,991 / +16,469, bracket
+    0); by default a purchase's stressed gain does not reduce the buffer (its column enters
+    as min(0, dvd)), so it does not.  The held book's gains offset as before."""
+    from dataclasses import replace
+    from almcore.portfoliolib import StrategySpec, strategy as pfs
+    R = m.Path[0].Run[25]
+    t = 23
+    base = replace(R.Decision[t].inputs(), floor=0.9 * R.value_pre(t))
+    out = {}
+    for pg in (True, False):
+        inp = replace(base, purchase_gains=pg)
+        s = pfs.make(StrategySpec('mandate', (('operating_cash', 0.70),)), m.Strategy.defaults)
+        pl = s.decide(inp)
+        hq, cq = dec.post_units(inp, pl)
+        bought = [float(cq @ inp.cand.dvd[:, k]) for k in range(inp.cand.dvd.shape[1])]
+        out[pg] = (bought, pl.diagnostics['buffer_after'])
+    assert min(out[True][0]) > 1.0e3                 # gains under every stress, bought
+    assert min(out[False][0]) <= 1.0                 # not bought for its gains
+    assert out[False][1] > out[True][1]              # the buffer is held, not cancelled
 
 
 def test_buffer_no_lookahead(m):

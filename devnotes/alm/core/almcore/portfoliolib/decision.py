@@ -334,6 +334,9 @@ class DecisionInputs:
     window: object = None                # cash-flow bracket: constant part of the window's
                                          # cash flows (reporting; None: no bracket)
     cap_gains: bool = False              # bracket: a stressed gain counts as 0
+    purchase_gains: bool = False         # third review F3: a PURCHASED unit's stressed gain
+                                         # reduces the buffer (False: each candidate's stress
+                                         # column enters as min(0, dvd); losses in full)
     collateral_received: float = 0.0     # cash collateral held from counterparties after the
                                          # month's call (reporting; turnover's free cash)
     sweep_cost: float = 0.0              # liquidity values foreign cash at fx x (1 - cost)
@@ -347,6 +350,15 @@ class DecisionInputs:
     def __post_init__(self):
         code_issuers([self.held, self.cand], self.settings.codes if self.settings is not None
                      else Codes())
+
+
+def cand_dvd(inp: DecisionInputs):
+    """[n_cand, S]: the candidates' stress columns as the buffer reads them -- gains of
+    units bought at the decision count only with ``purchase_gains`` (third review F3: the
+    optimiser otherwise buys derivatives that gain under every named stress to cancel the
+    buffer); losses always count in full."""
+    d = np.asarray(inp.cand.dvd, float)
+    return d if inp.purchase_gains else np.minimum(d, 0.0)
 
 
 def to_mandate_objects(inp: DecisionInputs):
@@ -384,6 +396,7 @@ def to_mandate_objects(inp: DecisionInputs):
     cand_attrs = attrs(c)
     cand_attrs.update(lot=c.lot, min=c.min)
     cev = ev(c)
+    cev.dvd = cand_dvd(inp)
     cev.live = c.live & c.eligible
     cands = SimpleNamespace(book=SimpleNamespace(u_tenor=c.tenor), ev=cev, attrs=cand_attrs,
                             tiehash=_tiehash(c))
@@ -429,8 +442,9 @@ def post_buffer(inp: DecisionInputs, q_held, q_cand):
         d = np.zeros((S, max(NS, 1)))
         for x, u in tabs:
             ok = x.netting >= 0
+            dv = cand_dvd(inp) if x is inp.cand else x.dvd
             for k in range(S):
-                d[k] += np.bincount(x.netting[ok], u[ok] * x.dvd[ok, k], minlength=d.shape[1])
+                d[k] += np.bincount(x.netting[ok], u[ok] * dv[ok, k], minlength=d.shape[1])
     if inp.window is not None:
         cf = float(inp.window) + sum(float(np.asarray(u, float) @ getattr(x, 'wcf', np.zeros(x.n)))
                                      for x, u in tabs)
