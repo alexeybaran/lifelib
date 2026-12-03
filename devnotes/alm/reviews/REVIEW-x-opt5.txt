@@ -1,0 +1,373 @@
+REVIEW OF X-OPT5 (almopt.pulp, a PuLP-syntax layer for the mandate optimiser)
+Independent adversarial review, 2026-12-03.  Subject: devnotes/alm/experiments/x-opt5 at
+branch claude/lifelib-asset-alm-library-s3l80l (repository untouched: `git status --short`
+empty before and after; everything was run on copies under /home/user/alm_build/revopt5-scratch).
+Environments: /root/alm_build/x-opt5/{venv313 (PuLP 4.3.1), venvpulp3 (PuLP 3.3.0), venv314t},
+compiled kernels kernel / kernel314t (used as built).  4 vCPU VM; it was noticeably noisier
+than during the author's run (the same commands give absolute times 10-30% higher and +-10%
+ratio scatter; see 3).
+
+VERDICT: FIT WITH CONDITIONS -- as the user-facing syntax over the core's existing solve
+machinery, after one major bug is fixed.  NOT FIT to replace the core's mandate package as is.
+
+=====================================================================================
+0. CLAIMS AND VERDICTS
+=====================================================================================
+C1  "A PuLP model runs on it unchanged" (same status/objective/values/duals)      PARTLY
+    Programs that build once and solve once: yes.  Programs that change a model and solve
+    again (the usual PuLP way to run a loop) silently get the old answer (finding F1).
+C2  Correctness of the LP (status, objective, primal, duals, reduced costs, signs)  PASS
+    400 random LPs, 0 objective/status disagreements attributable to almopt, 0 KKT failures.
+C3  Same plans as X-OPT4 ("bit-equal")                                             PASS
+    Bit-equal in every run of rerun.sh and in 172 fresh processes of my own protocol (digests).
+C4  Overhead vs X-OPT4 "1.7-5.7%"                                                  PARTLY
+    The fixed cost it comes from, +0.47-0.49 ms per build (median), is confirmed exactly.
+    The percentage band could not be reproduced: on this VM both protocols scatter by +-10%
+    (in-process re-run gives 0.97-1.12, fresh processes 0.92-1.18).  Dividing the robust
+    0.48 ms by the total gives 0.6% (10k/10k cold) up to about 6% (5k/1k warm 'fast',
+    1k/1k cold).  So the stated band is right in kind and slightly low at the small end.
+C5  Thread-count fix (HiGHS scheduler)                                             PASS
+    The bug reproduces in isolation and the fix works.  Its regression test only catches the
+    bug when run alone (minor m2).  Worker threads on 3.14t: threads=1 in every solve, plans
+    identical, 4 workers give 2.8x at 5k/1k and 1.7x at 10k/10k.
+C6  Cookbook runs as written; MANDATE-API matches the code                          PASS
+    (modelx example not checkable: modelx is not installed).  Small gaps in the doc are listed
+    in m4.
+C7  REPORT numbers / rerun.sh                                                      PASS
+    I spot-checked over 40 numbers against results/rerun_20261203_004953 and all of them
+    match: every cell of D4, the construct table, adoption, the speed guard, test counts and
+    the PuLP 3.3 timing.
+    rerun.sh reproduced the headline table in 2 min 15 s (same structure, bit-equal plans).
+    The ratios came out different because of VM noise (C4).
+
+=====================================================================================
+1. IS IT REALLY PuLP SYNTAX?   (scripts: compat/progs.py, progs4.py, run.py, run_any.py, diff.py)
+=====================================================================================
+24 programs were written for real PuLP and run unchanged: they are the same text, and only the
+imported module differs.  15 use the classic spelling and were compared with PuLP 3.3.0 + HiGHS
+and + CBC.  9 use PuLP 4's spelling and were compared with PuLP 4.3.1 + HiGHS.
+
+Classic (vs PuLP 3.3 + HiGHS):
+  same result ............ 7  p01 Whiskas, p02 beer transport (integer, x[w][b]), p04 signs/min,
+                              p07 binary+integer knapsack, p09 unbounded, p12 elastic
+                              sub-problem, p15 constraint.value()/valid()/value(expr)/loose rows
+  documented difference .. 4  p03 pi sign for MAXIMISATION is the opposite of PuLP 3 + HiGHS's
+                              (almopt agrees with PuLP 4 and with PuLP 3 + CBC; documented
+                              choice); p08 infeasible: variables hold the relaxed plan (8.0 vs
+                              PuLP 0.0; D11); p13 variables() in column order, not by name;
+                              p14 a duplicate variable name raises MandateError (PuLP 3 + HiGHS
+                              solves it as two variables) -- a clear error
+  undocumented, harmless . 1  p10 an empty constraint (lpSum([]) <= 5) is dropped from
+                              prob.constraints (PuLP keeps it; prob.constraints['empty'] ->
+                              KeyError); values are identical
+  SILENT WRONG ANSWER .... 3  p05, p06, p11 (F1)
+PuLP 4 spelling (vs PuLP 4.3.1):
+  same result ............ 6  q01 Whiskas, q04 signs max+min (pi, slack, dj all equal), q05 MIP,
+                              q06 infeasible/unbounded status, q08 add_variable_matrix/dict,
+                              constraints(), q09 objective constant / setObjective
+  clear error ............ 1  q03 LpConstraint.set_coefficient -> AttributeError (not listed
+                              under "Not provided")
+  SILENT WRONG ANSWER .... 2  q02 (changeRHS, upBound, lowBound, sense), q07 (fixValue) (F1)
+Overall: 13 of 24 give the same result, 4 differ in documented ways, 1 differs in an
+undocumented but harmless way, 1 raises a clear error, and 5 SILENTLY give a different answer.
+
+The fast ("vectorised") path is a dialect that uses PuLP's names.  `Table`, whole-dict
+arithmetic (`bonds.q + buy - sell`), `lpDot(column, dict, by=...)`, comparisons of dicts as
+named row families, `e[mask]`, `e[held.grp]`, `.between`, and `addConstraint(penalty=, band=,
+tier=, relax=)` do not exist in PuLP or mean something else there.  The standard mandate
+(almopt/xmandate.py) uses 33 such constructs against 7 literal statements
+(`prob +=` / `add_variable*`).  The literal text runs, but at 290-360 ms instead of about 5 ms
+(5k/1k).  So the claim holds for the vocabulary: the problem, the variables, `+=`, names,
+solve, status, values and duals.  It does not hold for the programs: a production mandate will
+not run on PuLP, and a PuLP model has to be rewritten to be fast.  MANDATE-API §1 states this
+honestly (D1-D11).
+
+=====================================================================================
+2. CORRECTNESS   (compat/random_lps.py, rand400.json; mutate.py, mutation_results.json)
+=====================================================================================
+400 random LPs: 184 feasible, 61 infeasible, 79 unbounded, 76 degenerate.  They include ranged
+bounds, free and fixed variables, equality rows, constants and expressions on both sides of a
+comparison, constants in the objective, empty constraints, and both senses.  Each was written
+once in PuLP text and solved by almopt.pulp, by real PuLP 3.3 + HiGHS in the same process, and
+by scipy linprog(method='highs').
+  * status: identical in all 390 comparable cases with PuLP.  There are 2 disagreements with
+    linprog, where linprog's presolve declares infeasible a problem that is feasible to 1e-7
+    (both PuLP and almopt solve it).
+  * objective: 0 mismatches (tolerance 1e-7 relative).
+  * KKT check of almopt's own pi/dj (dj = c - A'pi, sign conditions per <=/>=/= row in min and
+    max, complementary slackness): 0 failures.  15 pi and 3 dj differences from linprog, and 3
+    primal differences where PuLP and linprog agree, are all alternative optima or duals of
+    degenerate problems (each passes KKT and has an equal objective).
+  * slack: equal to PuLP 3 + HiGHS except at alternative optima.
+  * 10 of the 400 do not solve at all.  A row with no variables that cannot hold (e.g. 0 >= 4.6,
+    produced when the generator zeroed a column) raises MandateError at `prob +=`; PuLP returns
+    status Infeasible (m4).
+Sign conventions: pi is d(objective)/d(rhs) in the problem's own sense, for <=, >= and = rows in
+both min and max; it equals PuLP 4 everywhere and PuLP 3 + HiGHS for minimisation.  dj is the
+reduced cost in the problem's sense.  slack is the distance to the bound, positive when the row
+holds (CBC reports rhs - activity).  All of this matches the documentation.
+
+Mandate plans vs X-OPT4: bit-equal (digest of the TradePlan) in every rerun.sh case: one
+decision at 5k/1k, at 10k/10k and with pricing; the PuLP 3.3 run; warm fast/exact and pricing
+sequences; and 3.14t.  The same holds in all fresh processes of section 3.  A separate check
+gave identical plans on 3.13, 3.14t and the pure-Python kernel (perf/digests.py).
+ref/almopt_xopt4 is byte-identical to x-opt4/almopt.
+
+Test suite (copy, 3.13): 292 passed, 5 skipped (the author has 294/3; the 2 extra skips are
+modelx, which is not installed here).  rerun.sh's 3.14t run: 286 passed, 11 skipped.
+
+Mutation testing: 16 hand-made mutants, each run against the whole suite.  12 were killed.
+4 SURVIVED:
+  M4  dj without the sense factor (wrong sign of reduced costs in maximisation)
+  M12 slack of >= rows computed as hi - act (gives +inf)
+  M13 the lowBound setter writes the upper bound
+  M14 the HiGHS thread retry removed (the dedicated test passes in the suite because earlier
+      tests start the HiGHS scheduler with threads=1; it fails when run alone)
+Killed: sense swap in scalar rows, rhs sign, pi sense factor, scalar subtraction, comparison
+constant, dropped dict upBound, all column upper bounds, engine >= as <=, engine subtraction,
+soft-slack sign, objective constant, integrality.
+
+=====================================================================================
+3. PERFORMANCE   (perf/: run_all.sh, drive.py, bench_fresh.py, paired.txt, build_only.py,
+                  breakdown.py, scale.py, rows_gc.py, sum_gc.py, threads.py)
+=====================================================================================
+3a. rerun.sh, the author's protocol (in-process, alternating, taskset -c 0), run now
+    (rerun_stdout.txt).  Ratio (b)/(a), median [min]:
+      one 5k/1k 1.124 [1.036]; 10k/10k 0.979 [1.102]; pricing 0.969 [0.994]; PuLP-3.3 run
+      1.030 [1.032]; warm 5k/1k fast 1.092, exact 1.021; 10k fast 1.108, exact 0.966, pricing
+      1.114; 3.14t 1.024 [1.057].
+    The author's run gave 1.016-1.057 on the same commands.  Absolute times are 10-30% higher
+    now (5k/1k (a) 14.8 ms against 11.3 ms).  The speed guard passed only on its retry
+    (first attempt 1.107, then 1.039).
+
+3b. Fresh processes (my protocol: taskset -c 0, x4/x5 processes alternating, 9-15 processes per
+    variant, 9-15 measured decisions each after 2 warm-ups).  The table gives the median of the
+    per-process medians, with the minimum in brackets, in ms:
+      size        X-OPT4 total      X-OPT5 total      ratio med [min]   build X4 -> X5
+      1k/1k       11.54 [8.30]      12.35 [8.95]      1.070 [1.078]     3.73 -> 4.18
+      5k/1k       13.96 [10.05]     14.01 [10.87]     1.003 [1.082]     5.14 -> 5.48
+      10k/10k     84.04 [60.94]     85.56 [60.79]     1.018 [0.998]     10.92 -> 11.89
+      10k/10k p300 36.02 [27.33]    36.02 [30.04]     1.000 [1.099]     11.36 -> 11.46
+    Warm sequences, ms per decision, median (ratio): 5k/1k fast 10.98 -> 11.05 (1.006); exact
+    14.94 -> 16.28 (1.090); 10k fast 34.97 -> 32.17 (0.920); exact 87.6 -> 84.2 (0.962);
+    pricing 29.3 -> 30.8 (1.049).
+    Pairing each x4 process with the x5 process run next to it gives an interquartile range of
+    about +-15% (paired.txt), so this protocol cannot resolve a 5% difference on this VM.
+3c. The robust quantity is build-only time: in-process, alternating, fresh decision data each
+    time, 100-300 builds (build_only.txt):
+      1k/1k   +0.47 ms median (+0.38 min)    of a 12-13 ms decision     ~4%
+      5k/1k   +0.49 ms median (+0.27 min)    of 12-14 ms (cold) / 8.4 ms (warm fast)   ~3.5% / ~6%
+      10k/10k +0.47 ms median (-0.05 min)    of ~80 ms                  ~0.6%
+      20k/50k within noise (+-1 ms) of a 35 ms build
+    The compile time (LP to arrays) is the same for both, because they build the same LP.  This
+    confirms the author's B4 diagnosis: a fixed ~0.5 ms of Python per model build.
+3d. Where the time goes, X-OPT5 per decision, median ms (breakdown.txt):
+      5k/1k:   data 1.3, build 5.8, compile 1.9, HiGHS run 4.4, pass 0.3, extract 0.5, total
+               15.3 -> Python 10.6 ms against HiGHS 4.7 ms
+      10k/10k: build 11.0, compile 12.3, HiGHS 48.0 -> Python 29 ms against HiGHS 50 ms
+      10k p300: Python 28 ms against HiGHS 14 ms
+    In the inner loop the Python side dominates, and the surface adds about 5% to the Python
+    side.
+3e. Re-solve after an RHS or bound change (the inner-loop case).  The PuLP way, changing the
+    model and calling solve() again, has no working fast path: it silently returns the old
+    solution (F1).  The supported path is Session/Decider, which rebuilds the model and updates
+    the HiGHS instance.  Warm 'fast' runs at 8.4-11 ms per decision against 12-14 ms cold
+    (5k/1k), and 26-35 ms against 70-88 ms (10k/10k).  Its overhead over X-OPT4 is the same
+    ~0.5 ms.
+3f. Memory (tracemalloc peak of one decision): 5.00 MB against 5.02 MB at 5k/1k, and 23.18
+    against 23.24 MB at 10k/10k.  Retained memory and max RSS are equal within noise.  No
+    regression.
+3g. Scaling of the literal idiom, fresh process per point (scale.txt; median ms, n = 1e3/1e4/1e5):
+      lpSum(p[i]*x[i] for i) one row  almopt 2.2/14.7/281   PuLP4 2.0/20.5/203   PuLP3 2.7/27.3/295
+      one prob += per row (n rows)    almopt 16/124/2359    PuLP4 4.8/59/433     PuLP3 4.2/62/866
+      x[i].upBound = q[i] only        almopt 1.2/6.9/164    PuLP4 0.13/1.5/13    PuLP3 0.03/0.37/6
+      vectorised build (same model)   almopt 0.42/1.75/12.5
+    lpSum itself is linear: 0.7-1.1 us per term up to 300k terms (sum_gc.txt).  The per-row
+    path grows superlinearly: 11.6 -> 23.8 us/row from 10k to 100k.  The cause is Python's
+    cyclic GC, since with GC off it stays at 14 us/row (rows_gc.txt).  It ends up at 2.1x PuLP 4
+    at 10k and 5.4x at 100k rows; the documentation says 2.6-2.9x.  Assigning bounds one
+    variable at a time costs 4.6-12x PuLP 4 when variable creation is not timed.  The author's
+    "at PuLP 4's speed" includes creation, where almopt is cheaper.  The vectorised path is
+    linear and 70-190x faster than the literal path.
+3h. Real PuLP building the standard mandate (rerun, ms median): 5k/1k real PuLP 4.3.1 404 (build
+    384), PuLP 3.3 614, the same literal text on almopt 367, almopt fast form 16.7.  10k/10k:
+    PuLP 4.3.1 1,345, literal on almopt 1,103, fast form 91.  Objectives agree to 1.4e-15 and
+    5e-15.  The own implementation gains 25-40x at equal results.
+3i. Threads (threads.txt).  On 3.14t (GIL off), 16 independent decisions at 5k/1k took 248 ms
+    with 1 worker and 89 ms with 4 (speedup 2.8x; 3.2x on min).  At 10k/10k (8 decisions)
+    the speedup was 1.74x.  Plans were identical across repetitions and worker counts, and
+    HiGHS used threads=1 in every solve.  On 3.13 (GIL), 4 workers are slower (0.56-0.65x).
+    After real PuLP 4 had started HiGHS's scheduler in the process, 4 workers still produced
+    identical plans through the retry path.  Plans are identical on 3.13 and 3.14t.
+
+=====================================================================================
+4. FINDINGS, RANKED
+=====================================================================================
+MAJOR
+
+F1  Changing a model and solving again silently returns the stale answer.
+    The following changes are ignored by the next prob.solve():
+      - c.changeRHS(v), on the user's constraint object or on prob.constraints[name], before or
+        after the first solve.  _add_row/subject_to copy the bounds into a ConGroup when the
+        constraint is added, and nothing writes them back.
+      - x.upBound / x.lowBound / x.fixValue() / x.bounds() after a solve, or after anything that
+        compiled the model (prob.writeLP).  LpVariable._set_bound edits the block's array but
+        does not reset Model._lp, so compile() returns the cached LP.
+      - prob.sense = LpMaximize after the objective was set (Model.sense is only used when
+        _objective() runs).
+    The result has status Optimal, with no warning or error.
+    Reproduction: compat/progs.py p05/p06/p11 and progs4.py q02/q07.  Minimal case:
+        x=LpVariable('x',0,10); y=LpVariable('y',0); p=LpProblem('t',LpMaximize); p+=x+2*y
+        p+=x+y<=5,'c'; p+=x-y>=-1,'d'; p.solve(); p.constraints['c'].changeRHS(8); p.solve()
+        -> almopt 8.0 (x=2, y=3); PuLP 3 and PuLP 4: 12.5 (x=3.5, y=4.5)
+        writeLP, then x.upBound=1, then solve -> x = 8 (PuLP: 1)
+        p.sense = LpMaximize -> still minimises (1.0 vs 9.0)
+    No test covers it.  This is the idiom PuLP users write for a loop (and the "re-solve after an
+    RHS/bound change" case of the brief).  It also rules out implementing the core's tie-break
+    pass (fix columns, hold rows) through the PuLP objects.
+    Fix: make every setter invalidate the problem.  Give each block an owner; for classic
+    variables, set it at adoption.  _set_bound then sets owner._lp = None.  Turn `sense` into a
+    property that re-signs the objective and invalidates.  Make LpConstraint keep its group and
+    update g.lo/g.hi in changeRHS (or through a `constant` setter).  For a coefficient changed
+    after the constraint was added, either rebuild the group's terms from the scalar at compile
+    or raise ("constraint already added").  Add regression tests that run p05/p06/p11/q02/q07
+    against real PuLP 3 and 4.
+
+F2  (for adoption) x-opt5's engine is X-OPT4's engine, not the core's.
+    It lacks: Model.lexkey and solve.lex_pass (keyed tie-break, in place on a priced HiGHS
+    instance); the 1e-9/1e-10 primal/dual tolerances; the presolve retry on 'Unknown'; the
+    three-phase relaxation (phase 2 keeps the relaxation optimum, phase 3 applies keys; relax=inf
+    means hard groups have no slack); and the core's kept-for-relaxation constant rows.  Its
+    tie-break is X-OPT4's perturbation (tieBreak, 1e-6 x (1 + hash)).
+    I ported the core's own reproducibility tests (core tests/test_mandate.py) to almopt.pulp
+    (repro_seeds.py / repro_seeds.txt):
+      - 20 columns tied to 1e-13 under seeds 0/7/13/21: 4 different plans (core: 1).  With
+        tieBreak weights of 1e-9 or 1e-12: still 4, because the weights are below HiGHS's default
+        1e-7 dual tolerance.
+      - a 1e-6 or 1e-5 relative cost difference under seeds and 1e-12 perturbations: 4 of 9
+        cases differ from the plan the core requires.  At c0=1e-3 it picks the dearer column;
+        at c0=0.1 with d=1e-6 and c0=10 with d=0 the plan moves with the seed.
+    Adopting x-opt5 "as is" as the only mandate package would therefore remove the core's
+    reproducibility properties.
+
+MINOR
+m1  The overhead band "1.7-5.7%" cannot be reproduced on this VM (C4).  The fixed ~0.48 ms is
+    real, which makes small or warm decisions 5-6% slower (1k/1k cold, 5k/1k warm fast).  The
+    speed guard (min of 3 attempts, best attempt wins) is weak: it passed on retry here.
+m2  Test gaps (mutants M4, M12, M13, M14 survive).  The thread-retry test depends on test order.
+    Fix: compare dj and slack for max problems and >= rows against PuLP 4 in
+    test_same_text_as_pulp4; test the bound setters; run the scheduler test in a subprocess.
+m3  The literal per-row path is 2.1-5.4x PuLP 4, superlinear because of GC.  Per-variable bound
+    assignment is 4.6-12x PuLP 4.  The guide already points to the family form, so this is
+    harmless.
+m4  Undocumented differences and missing names (none of them silent apart from the second and
+    fifth items):
+    - variable-free constraints are dropped from prob.constraints;
+    - variable-free rows that cannot hold raise MandateError when added (PuLP: status
+      Infeasible at solve);
+    - PuLP 4's LpConstraint.set_coefficient, LpVariable.unfixValue/isFixed/round,
+      prob.add_column/remove_variables are missing and not in MANDATE-API §6 "Not provided";
+    - LpVarDict is not a dict: isinstance(x, dict) is False and bool(x) raises;
+    - `x == y` on two dicts makes a constraint family (PuLP: a boolean).
+m5  The pi sign for maximisation is the opposite of PuLP 3 + HiGHS.  It is documented and
+    matches PuLP 4, but code ported from PuLP 3 + HiGHS flips sign silently.  The doc could put
+    this more prominently.
+m6  REPORT says rerun.sh takes "~2 minutes" and the rerun.sh header says "~5 minutes".  It
+    measured 2 min 15 s.
+m7  The retry sets threads=0 on the HiGHS instance for good (fine for serial dual simplex; worth
+    a comment).  The retry is reached only when another component started highspy's scheduler
+    with another thread count, which in practice means real PuLP 4 in the same process.  The
+    core alone is not affected.
+
+=====================================================================================
+5. FIT TO THE CORE AS IT IS NOW (devnotes/alm/core/almcore/mandate)
+=====================================================================================
+Lineage.  The core's mandate package is X-OPT4's engine plus CORE-1's changes:
+  - expr.py and index.py are identical to x-opt4;
+  - lp.py: +14 lines (tolerances, lex vector);
+  - model.py: +24 lines (lexkey, relax=inf constant rows);
+  - solve.py: 338 changed lines (lex pass, relaxation phases, presolve retry);
+  - xmandate.py: 371 changed lines (variation margin, notional, names, prorata, tenor, relax
+    weights).
+x-opt5 changed the same engine in other places: expr +388, index +293, model +232, lp +54
+lines.  Both diverged from X-OPT4, so adoption means a merge in both directions.
+
+What solve.py needs, and what x-opt5 offers:
+ need                                   almopt.pulp / x-opt5                    status
+ persistent HiGHS + column generation   engine pricing.column_generation via    present (engine), not
+   (addCols to a solved model)          prob.solve(pricing=...), Session         PuLP API; same code
+ warm start from a basis                Session(mode='warm') / Decider; solve(   present (engine/session);
+                                        warm=) only for pricing                  no setBasis in surface
+ reduced costs / duals at 1e-9/1e-10    x.dj, c.pi (arrays per family); options= present; tolerances must
+                                        passes tolerances                        be set (defaults 1e-7)
+ fix columns / hold rows (tie-break)    engine only (h.changeColsBounds/Rows-    PuLP route BROKEN (F1);
+                                        Bounds); PuLP setters ignored            must stay in engine
+ solver options, seed, presolve retry   options= and solver objects pass       options yes; presolve
+                                        through; no 'Unknown' retry              retry missing (F2)
+ stable column/row identities           block name + row label; families by     present (same scheme as
+                                        name; labels by business key            the core)
+ lexicographic keys                     none (tieBreak is a perturbation)       MISSING (F2)
+ relaxation phases / relax=inf          single-phase elastic; relax= keyword;   MISSING phases; inf
+                                        inf works only as a huge weight          not hard (F2)
+
+Required for adoption ("PuLP syntax over the core's solve machinery"):
+ R1 Fix F1, or freeze the PuLP objects after they are added so that changing them raises.
+    Add tests against real PuLP 3 and 4.
+ R2 Merge x-opt5's engine deltas into the core's engine without touching the core's solve.py,
+    lex pass, relaxation or tolerances.  The deltas are: model-free variables and adoption
+    ordered by creation, Table/Column data operands, integrality, the cycle removal, and the two
+    X-OPT4 bug fixes (allow_sales=False, empty grouped sums).
+ R3 Surface additions:
+    - prob.lexKey(var, keys) -> Model.lexkey;
+    - relax=INF documented as a hard group;
+    - the core's DEFAULT_OPTIONS as defaults;
+    - Decider(reproducibility=...) unchanged;
+    - Index -> Table rename (or an alias) across the core.
+ R4 Rewrite the core's xmandate.py (~800 lines, with rules x-opt5 does not have: VM, notional,
+    names, prorata, tenor, relax weights) in the surface.  Prove an array-for-array identical
+    LP and bit-equal plans against the current core on its test set and the W1 parity runs,
+    under seeds and 1e-12 perturbations (core tests test_mandate.py:463, :675).
+ R5 Keep the engine API (Model/A) internal but available.  Column generation, Session, the
+    lex pass and the relaxation work on the compiled arrays and the HiGHS instance, not through
+    the PuLP objects.
+ R6 Close the test gaps (m2).
+What would be lost: nothing functional, if R2-R5 are done.  The cost is about 0.5 ms per
+decision build (about 1-6% of a decision) and the churn of the rename and rewrite.
+
+Would reproducibility survive?
+  - As is (x-opt5's own engine): no, measured (F2).
+  - As a surface over the core's engine: yes, provided the surface builds the identical LP.
+    x-opt5 shows exactly this property against X-OPT4 (identical arrays and bit-equal plans in
+    every test and benchmark), and the core's lex pass and tolerances act only on the compiled
+    LP and the HiGHS instance.  The open risk is the column order of model-free (classic)
+    variables, which is ordered by creation.  With PuLP 4's prob.add_variable* (what the guide
+    uses) creation order is declaration order.  This must be re-proved by R4, not assumed.
+
+RECOMMENDATION: adopt `almopt.pulp` as the user-facing syntax over the core's existing solve
+machinery, on conditions R1-R6.  Do not adopt x-opt5 as is as the core's only mandate package:
+it silently mis-solves the PuLP modify-and-resolve idiom (F1) and would drop the core's
+reproducibility mechanism (F2).  The owner's "use pulp syntax unless it has performance
+implications" is met on performance: about +0.5 ms per build, and 25-40x faster than real PuLP
+on the same model.
+
+=====================================================================================
+6. NOT CHECKED
+=====================================================================================
+ - modelx example (cookbook/modelx_mandate.py, tests/test_modelx_mandate.py): modelx is not
+   installed.
+ - the modelx-cython compiled portfolio run (the author did not re-run it either).
+ - the full R4 equivalence: the core's xmandate written in the surface does not exist yet, so
+   whether the core's plans survive is an argument from x-opt5's equality with X-OPT4, not a
+   measurement.
+ - PuLP 3.3 + CBC for the random LPs (HiGHS and linprog only; CBC was used for the 15 classic
+   programs).
+ - performance percentages to better than +-10% (VM noise; see 3a-3c).
+
+Files (all under /home/user/alm_build/revopt5-scratch):
+ compat/ progs.py progs4.py run.py run_any.py diff.py out_*.json random_lps.py rand400.json
+         inspect_rand.py mip_duals.py
+ perf/   run_all.sh drive.py bench_fresh.py summary_fresh.txt paired.txt raw_*.jsonl
+         build_only.py/.txt breakdown.py/.txt scale.py scale.jsonl scale.txt rows_gc.* sum_gc.*
+         threads.py threads.txt digests.py
+ mutate.py mutation_results.json   repro_seeds.py repro_seeds.txt   docsnips.py
+ rerun_stdout.txt (rerun.sh on a copy; results in exp/x-opt5/results/rerun_20261203_133748)

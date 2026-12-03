@@ -1077,3 +1077,24 @@ Consequences (orchestrator's reading):
   user-written strategy becomes part of the end-to-end milestone (F) and of the user guide (G).
 - Reviews of strategy code check correctness, reproducibility and the interface, not the
   quality of the investment outcome.
+
+## X-OPT5 (`almopt.pulp`) independent review, 2026-12-03 — fit with conditions
+
+`reviews/REVIEW-x-opt5.txt`, scripts in `reviews/x-opt5-repro/`.
+
+- Correctness passes (400 random LPs against PuLP + HiGHS and scipy; plans bit-equal to X-OPT4);
+  fixed cost confirmed at +0.47–0.49 ms per model build (0.6% to about 6% of a decision; the
+  1.7–5.7% band itself is within this machine's noise); real PuLP is 25–40x slower on the same
+  model; thread fix confirmed.
+- Major F1: after changing a right-hand side, a bound or the sense of a solved model, the next
+  solve silently returns the old answer (5 of 24 unchanged PuLP programs give a wrong result).
+- Major F2 (for adoption): x-opt5 sits on X-OPT4's engine, which lacks the core's
+  reproducibility machinery (tolerances, keyed tie-break, presolve retry, relaxation phases):
+  4 different plans across 4 seeds where the core gives 1.
+
+Decision (orchestrator): adopt `almopt.pulp` as the **user-facing syntax over the core's own
+solve engine**, not as the core's engine. Conditions: fix F1 with tests against real PuLP;
+expose keys, hard groups and the core's solver defaults on the surface; rewrite the core's
+mandate definition (`xmandate.py`) in the syntax and prove an identical LP and bit-equal
+plans, also under seeds and perturbations; keep column generation, sessions and the tie-break
+in the engine; close the test gaps. Sequenced after the CORE-1 follow-up batch (same files).
