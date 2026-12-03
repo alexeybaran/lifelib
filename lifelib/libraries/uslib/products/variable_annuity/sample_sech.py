@@ -73,7 +73,7 @@ for key in data.model_point_table().index:
     p.check_charge_split()
     for name in NOARG:
         getattr(p, name)()
-    ids = p.sub_ids()
+    ids = [p.subaccount_id(j) for j in range(p.subaccount_count())]
     entry, n = p.t_entry(), p.proj_len()
     s = p.rate_scenario_number()
     rate_first = int(rates.loc[s].index.min()) if s > 0 else n + 1

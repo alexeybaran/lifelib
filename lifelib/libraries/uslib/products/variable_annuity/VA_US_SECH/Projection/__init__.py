@@ -58,13 +58,13 @@ cdsc_file                  data.cdsc_scale_by_number()           cdsc_table.csv
 transaction_file           data.transactions_by_number()         transaction_table.csv
 =========================  ====================================  ==========================
 
-:func:`model_point`, :func:`mort_rate_base_at`, :func:`sub_ids` with :func:`alloc` and
-:func:`fund_expense_rate`, :func:`inv_return_mth`, :func:`scenario_rate`,
+:func:`model_point`, :func:`mort_rate_base_at`, :func:`subaccount_count` and
+:func:`subaccount_id` with :func:`alloc` and :func:`fund_expense_rate`, :func:`inv_return_mth`, :func:`scenario_rate`,
 :func:`gawa_pct_at_age`, :func:`surr_charge_rate_at`, and :func:`prem_scheduled_pm` with
 :func:`wd_scheduled_pm` are those cells, in that order, and :func:`sa_pp_init` reads the
 subaccount values the model point table carries, through ``data.fund_values_init()``. The
-first takes no key, and every accessor of the point reads it; :func:`sub_ids` takes none
-either; each of the others is keyed by an age, a subaccount, a month, a count of years or
+first takes no key, and every accessor of the point reads it; :func:`subaccount_count`
+takes none either; each of the others is keyed by an age, a subaccount, a month, a count of years or
 a policy month, and called by a monthly cell in cover only. The mortality, the fund set,
 the two scenarios, the grid, the withdrawal charge schedule and the programme are joined
 on the number ``Data`` gives the model point's ``sex``, ``fund_set``, ``scenario_id``,
@@ -271,7 +271,10 @@ glwb_stepup_basis             stepup_basis()                  annual_CV or
 (VIX fee reset)               is_fee_reset_vix()              fee_reset_rule is vix
 (fixed roll-up)               is_rollup_fixed()               rollup_rule is fixed
 (CMT-linked roll-up)          is_rollup_cmt_linked()          rollup_rule is cmt_linked
-i                             sub_ids                         Subaccount indices
+i                             sub_ids                         Subaccount ids, a list (an
+                                                              engine cell)
+(subaccounts held)            subaccount_count()              Subaccounts the fund set holds
+(the j-th subaccount)         subaccount_id(j)                Its id, in file order
 alloc[i]                      alloc(i)                        Allocation of net premium to
                                                               subaccount i
 e_i                           fund_expense_rate(i)            Annual fund expense ratio
@@ -813,30 +816,60 @@ def fund_set_number():
     """The number ``Data`` gives the point's ``fund_set``, by which its funds are read.
 
     ``Data.fund_set_number``, a column of the point's row, the key of
-    ``Data.fund_sets_by_number``, which :func:`sub_ids`, :func:`alloc` and
-    :func:`fund_expense_rate` read.
+    ``Data.fund_sets_by_number``, which :func:`subaccount_count`, :func:`subaccount_id`,
+    :func:`alloc` and :func:`fund_expense_rate` read.
     """
     return int(model_point()["fund_set_number"])
 
 
+def subaccount_count():
+    """The number of subaccounts the point's fund set holds.
+
+    The rows of ``Data.fund_sets_by_number`` at the point's :func:`fund_set_number`,
+    counted by an explicit loop over the set's sub-table index.
+    """
+    n = 0
+    for _ in data.fund_sets_by_number().loc[fund_set_number()].index:  # noqa: F821
+        n += 1
+    return n
+
+
+def subaccount_id(j):
+    """The id of the subaccount at position ``j`` of the point's fund set, in file order.
+
+    ``j`` runs from 0 to ``subaccount_count() - 1``, in the order ``VA_US_S``'s
+    ``sub_ids`` returns the ids and its sums run in, so that a loop over the positions,
+    taking each id from here, sums the subaccounts as ``VA_US_S`` does. A position outside
+    the set raises ``ValueError``, naming the point, and so does any position of a set
+    holding an id past ``Data.read_last_sub_id``, which ``Data`` does not hold and
+    :func:`proj_len` refuses first.
+    """
+    f = fund_set_number()
+    if data.fund_sub_id_last()[f] > data.read_last_sub_id:           # noqa: F821
+        raise ValueError(f"point_id {point_id}: the fund set holds subaccount "
+                         f"{data.fund_sub_id_last()[f]}, past Data.read_last_sub_id, "
+                         f"{data.read_last_sub_id}")                 # noqa: F821
+    if j < 0 or j >= subaccount_count():
+        raise ValueError(f"point_id {point_id}: the fund set holds no subaccount at "
+                         f"position {j}")
+    return int(data.fund_sets_by_number().loc[f].index[j])           # noqa: F821
+
+
 def sub_ids():
-    """The subaccount indices of the model point's allocation set, in file order.
+    """The subaccount ids of the model point's allocation set, in file order, as a list.
 
     Two subaccounts **[std]** — the minimum that exercises pro-rata charge allocation and
     unit accounting. Real contracts offer far more; one carrier's build-your-own menu
     lists 76 options across 12 asset classes [S4].
 
-    Read from ``data.fund_sets_by_number()``, the fund table with its keys and values
-    checked, at the point's :func:`fund_set_number`. A set holding an id past
-    ``Data.read_last_sub_id``, 9, the largest any projection reads, raises ``ValueError``,
-    naming the point, as the released ``VA_US_SEC`` refuses it; :func:`proj_len` refuses
-    the point first.
+    ``VA_US_S``'s cell, kept for a reader and for the comparison with ``VA_US_S``: a list,
+    which no C type holds, so it is an engine cell (the Space docstring's *Reporting
+    cells*), built by an explicit loop over :func:`subaccount_id`, and no other cell calls
+    it. Every sum over the subaccounts loops over the positions itself.
     """
-    ids = list(data.fund_sets_by_number().loc[fund_set_number()].index)  # noqa: F821
-    if max(ids) > data.read_last_sub_id:                             # noqa: F821
-        raise ValueError(f"point_id {point_id}: the fund set holds subaccount "
-                         f"{max(ids)}, past Data.read_last_sub_id, "
-                         f"{data.read_last_sub_id}")                 # noqa: F821
+    ids = []
+    for j in range(subaccount_count()):
+        ids.append(subaccount_id(j))
     return ids
 
 
@@ -1088,8 +1121,8 @@ def scenario_id():
     for a contract issued at the valuation date, and ``{id}-M{m}`` or ``{id}-F{k}`` for
     one in force at policy month ``m`` or issued ``k`` months later
     (``Data.return_scenario``). A label accessor, called by no projection cell:
-    :func:`inv_return_mth` and :func:`scenario_rate` read the column from
-    :func:`model_point`.
+    :func:`inv_return_mth` and :func:`scenario_rate` read the scenarios at
+    :func:`return_scenario_number` and :func:`rate_scenario_number`.
     """
     return model_point()["scenario_id"]
 
@@ -1158,7 +1191,8 @@ def is_inforce():
 def av_pp_init():
     """AV entering month 0, per contract: the sum of the subaccount values carried in.
 
-    ``sum_i sa_pp_init(i)`` over :func:`sub_ids`, an explicit loop, so 0 on a contract
+    ``sum_i sa_pp_init(i)`` over the set's subaccounts, an explicit loop over the
+    positions taking each id from :func:`subaccount_id`, so 0 on a contract
     issued at or after the valuation date. ``VA_US_S`` carries one account value,
     ``av_init``, and splits it across the subaccounts by the target allocation **[std]**,
     which holds for its in-force point, exactly at its 60/40 target, and fails wherever
@@ -1168,8 +1202,8 @@ def av_pp_init():
     whose sum is at or below ``av_depletion_threshold`` as depleted from month 0.
     """
     total = 0.0
-    for i in sub_ids():
-        total = total + sa_pp_init(i)
+    for j in range(subaccount_count()):
+        total = total + sa_pp_init(subaccount_id(j))
     return total
 
 
@@ -1427,8 +1461,7 @@ def proj_len():
     ``gmdb_issue_age_max``, 79, the add-on GMDB's oldest, on the two elected forms,
     ``rollup`` and ``ratchet``, the ``basic`` form, included at no charge, having none;
     and a fund set holding a subaccount id above ``subaccount_id_max``, 9, the subaccount
-    axis of every compiled cache, the largest id of the set, read from the fund table
-    before :func:`sub_ids` refuses the set, so that raising it needs
+    axis of every compiled cache, which needs ``Data.read_last_sub_id`` raised with it,
     the spec recomputed and the model rebuilt. Each sizes nothing else. ``VA_US_S``
     projects a point past each bound, given the tables to read it with, so each is a
     refusal ``VA_US_S`` lacks.
@@ -1473,75 +1506,76 @@ def proj_len():
     if x < issue_age_min:                                            # noqa: F821
         raise ValueError(f"point_id {point_id}: issue age {x} is below issue_age_min, "
                          f"{issue_age_min}; lower issue_age_min, and rebuild a compiled "
-                         f"model, whose caches it sizes, to project it")  # noqa: F821
+                         f"model, whose caches it sizes, to project it")
     if x > issue_age_max:                                            # noqa: F821
         raise ValueError(f"point_id {point_id}: issue age {x} is above issue_age_max, "
                          f"{issue_age_max}; raise issue_age_max to project it")  # noqa
     if x > glwb_issue_age_max:                                       # noqa: F821
         raise ValueError(f"point_id {point_id}: issue age {x} is above "
                          f"glwb_issue_age_max, {glwb_issue_age_max}, the GLWB's oldest; "
-                         f"raise glwb_issue_age_max to project it")  # noqa: F821
+                         f"raise glwb_issue_age_max to project it")
     if (is_gmdb_rollup() or is_gmdb_ratchet()) and x > gmdb_issue_age_max:  # noqa: F821
         raise ValueError(f"point_id {point_id}: issue age {x} is above "
                          f"gmdb_issue_age_max, {gmdb_issue_age_max}, the add-on GMDB's "
-                         f"oldest; raise gmdb_issue_age_max to project it")  # noqa: F821
-    top = max(list(data.fund_sets_by_number().loc[fund_set_number()].index))  # noqa
+                         f"oldest; raise gmdb_issue_age_max to project it")
+    top = data.fund_sub_id_last()[fund_set_number()]                 # noqa: F821
     if top > subaccount_id_max:                                      # noqa: F821
         raise ValueError(f"point_id {point_id}: its fund set holds subaccount {top}, "
                          f"above subaccount_id_max, {subaccount_id_max}; raise "  # noqa
-                         f"subaccount_id_max, and rebuild a compiled model, whose caches "
-                         f"it sizes, to project it")
+                         f"subaccount_id_max and Data.read_last_sub_id, and rebuild a "
+                         f"compiled model, whose caches it sizes, to project it")
     if maturity_mth() <= 0:
         raise ValueError(
-            f"point_id {point_id}: age_at_entry {age_at_entry()} is at or past "  # noqa
+            f"point_id {point_id}: age_at_entry {age_at_entry()} is at or past "
             f"omega_age {omega_age}: the contract has no cover")             # noqa: F821
     n = maturity_mth() - duration_mth_init()
     if n <= 0:
         raise ValueError(
-            f"point_id {point_id}: duration_mth {duration_mth_init()} "      # noqa: F821
+            f"point_id {point_id}: duration_mth {duration_mth_init()} "
             f"is at or past the end of cover, policy month {maturity_mth()}")
     d = duration_mth_init()
     if d <= 0:
         return n
     threshold = av_depletion_threshold                               # noqa: F821
-    depleted = av_pp_init() <= threshold
-    if depleted and not abs(av_pp_init()) <= 1e-8:
+    if av_pp_init() <= threshold and not abs(av_pp_init()) <= 1e-8:
         raise ValueError(
-            f"point_id {point_id}: av_pp_init must be 0, to within 1e-8, on a "  # noqa
+            f"point_id {point_id}: av_pp_init must be 0, to within 1e-8, on a "
             f"policy depleted at the valuation date, its account value at or below "
             f"av_depletion_threshold {threshold}: depletion releases the account in month "
             f"0 with no flow; it is {av_pp_init()}")
-    if not has_wd_init() and not depleted and gawa_pct_init() > 0.0:
+    if not has_wd_init() and not av_pp_init() <= threshold and gawa_pct_init() > 0.0:
         raise ValueError(
-            f"point_id {point_id}: gawa_pct_init must be 0 on a policy "      # noqa: F821
+            f"point_id {point_id}: gawa_pct_init must be 0 on a policy "
             f"that has not withdrawn and is not depleted, its account value above "
             f"av_depletion_threshold {threshold}: the GAWA% locks at the first "
             f"withdrawal or at depletion; it is {gawa_pct_init()}")
-    if (not has_wd_init() and depleted and gawa_pct_init() == 0.0
-            and not bool(data.gawa_pct_zero_by_point().loc[point_id])):    # noqa: F821
+    if (not has_wd_init() and av_pp_init() <= threshold and gawa_pct_init() == 0.0
+            and model_point()["gawa_pct_zero_by_point"] == 0):
         raise ValueError(
-            f"point_id {point_id}: gawa_pct_init must be more than 0 on a "   # noqa: F821
+            f"point_id {point_id}: gawa_pct_init must be more than 0 on a "
             f"depleted policy that has not withdrawn: depletion locks the GAWA% of the "
             f"attained age it falls at, which the point's grid gives as more than 0 at "
             f"every attained age the policy reached before the valuation month")
-    if (is_stepup_highest_quarterly() and d % 12 >= 3 and not depleted
+    if (is_stepup_highest_quarterly() and d % 12 >= 3 and not av_pp_init() <= threshold
             and not stepup_base_pp_ytd_init() > threshold):
         raise ValueError(
-            f"point_id {point_id}: stepup_base_pp_ytd_init must be above "     # noqa: F821
+            f"point_id {point_id}: stepup_base_pp_ytd_init must be above "
             f"av_depletion_threshold {threshold} on a policy not depleted, duration_mth "
             f"% 12 3 or more: every quarter end of the year before the valuation month "
             f"closed above it; it is {stepup_base_pp_ytd_init()}")
-    curr, lo, hi = phi_glwb_curr, vix_corridor_lo, vix_corridor_hi  # noqa: F821
+    curr = phi_glwb_curr                                             # noqa: F821
+    lo = vix_corridor_lo                                             # noqa: F821
+    hi = vix_corridor_hi                                             # noqa: F821
     if is_fee_reset_vix() and 3 <= d < 6 and phi_glwb_init() != curr:
         raise ValueError(
-            f"point_id {point_id}: phi_glwb_init must be phi_glwb_curr, "      # noqa: F821
+            f"point_id {point_id}: phi_glwb_init must be phi_glwb_curr, "
             f"{curr}, in the second contract quarter, duration_mth 3 to 5: the prior is "
             f"the first quarter's rate; it is {phi_glwb_init()}")
-    floored = curr >= lo and lo <= hi
-    if is_fee_reset_vix() and d >= 6 and not (phi_glwb_init() <= hi
-                                              and (phi_glwb_init() >= lo or not floored)):
+    if is_fee_reset_vix() and d >= 6 and not (
+            phi_glwb_init() <= hi
+            and (phi_glwb_init() >= lo or not (curr >= lo and lo <= hi))):
         raise ValueError(
-            f"point_id {point_id}: phi_glwb_init must be at most "             # noqa: F821
+            f"point_id {point_id}: phi_glwb_init must be at most "
             f"vix_corridor_hi, {hi}, and at least vix_corridor_lo, {lo}, where "
             f"phi_glwb_curr is, from the third contract quarter, duration_mth 6 or more: "
             f"the clip holds every rate after the first there; it is {phi_glwb_init()}")
@@ -1677,12 +1711,13 @@ def t_of_month(m):
 
 
 def phase(t):
-    """PRE_ISSUE, ACCUM, DEPLETED or EXPIRED at month t.
+    """The phase at month t, a code: PRE_ISSUE, ACCUM, DEPLETED or EXPIRED.
 
-    ``PRE_ISSUE`` before issue and ``EXPIRED`` from the end of cover, outside cover;
-    in cover ``DEPLETED`` once the account value has run out with the GLWB alive and
-    ``ACCUM`` before. ``VA_US_S``'s labels, and a leaf: no cell, report or check reads
-    it, the projection's state being :func:`depleted_flag`.
+    ``PRE_ISSUE`` before issue and ``EXPIRED`` from the end of cover, outside cover; in
+    cover ``DEPLETED`` once the account value has run out with the GLWB alive and
+    ``ACCUM`` before. ``VA_US_S``'s labels, each an int Reference here (R10, the Space
+    docstring's *Codes*), and a leaf: no cell, report or check reads it, the projection's
+    state being :func:`depleted_flag`.
     """
     if not is_active(t):
         return PRE_ISSUE if t < t_entry() else EXPIRED
@@ -1862,24 +1897,26 @@ def sa_pp(t, i):
 def av_pp_at(t, timing):
     """AV at month t read at the point given by ``timing``: the sum over subaccounts.
 
-    An explicit loop over :func:`sub_ids`, where ``VA_US_S`` sums a generator: the same
+    An explicit loop over the positions of the point's set, each id from
+    :func:`subaccount_id`, where ``VA_US_S`` sums a generator over ``sub_ids``: the same
     sum, in the same order.
     """
     total = 0.0
-    for i in sub_ids():
-        total = total + sa_pp_at(t, i, timing)
+    for j in range(subaccount_count()):
+        total = total + sa_pp_at(t, subaccount_id(j), timing)
     return total
 
 
 def av_pp(t):
     """AV(t): the contract value per contract at the end of month t.
 
-    The sum of :func:`sa_pp` over :func:`sub_ids`, an explicit loop, which is
+    The sum of :func:`sa_pp` over the set's subaccounts, an explicit loop over the
+    positions, as :func:`av_pp_at` sums, which is
     ``av_pp_at(t, EOM)``; 0.0 outside cover.
     """
     total = 0.0
-    for i in sub_ids():
-        total = total + sa_pp(t, i)
+    for j in range(subaccount_count()):
+        total = total + sa_pp(t, subaccount_id(j))
     return total
 
 
@@ -1896,13 +1933,14 @@ def sa_weight(t, i):
 def gross_inv_income_pp(t):
     """The gross fund return over month t, before any charge.
 
-    An explicit loop over :func:`sub_ids`, where ``VA_US_S`` sums a generator; 0.0 outside
+    An explicit loop over the positions, as :func:`av_pp_at` sums; 0.0 outside
     cover and once the contract is depleted entering the month.
     """
     if not is_active(t) or depleted_open(t):
         return 0.0
     total = 0.0
-    for i in sub_ids():
+    for j in range(subaccount_count()):
+        i = subaccount_id(j)
         total = total + sa_pp_at(t, i, BEF_INV) * inv_return_mth(t, i)
     return total
 
@@ -1912,13 +1950,14 @@ def fund_expense_pp(t):
 
     ``Σ_i SA_i(1 + r_i) e_i/12``. **Not insurer revenue** — it is paid to the underlying
     funds — so it never enters :func:`charge_income` or :func:`net_cf`. An explicit loop
-    over :func:`sub_ids`; 0.0 outside cover and once the contract is depleted entering the
+    over the positions; 0.0 outside cover and once the contract is depleted entering the
     month.
     """
     if not is_active(t) or depleted_open(t):
         return 0.0
     total = 0.0
-    for i in sub_ids():
+    for j in range(subaccount_count()):
+        i = subaccount_id(j)
         total = total + (sa_pp_at(t, i, BEF_INV) * (1.0 + inv_return_mth(t, i))
                          * fund_expense_rate(i) / 12.0)
     return total
@@ -1929,14 +1968,15 @@ def asset_charge_pp(t):
 
     ``Σ_i SA_i^{pre-charge}(t) (m + alpha)/12`` where the pre-charge value is net of the
     fund's own expense, which is deducted first inside :func:`unit_growth`. This is
-    insurer charge income. An explicit loop over :func:`sub_ids`; 0.0 outside cover and
+    insurer charge income. An explicit loop over the positions; 0.0 outside cover and
     once the contract is depleted entering the month.
     """
     if not is_active(t) or depleted_open(t):
         return 0.0
     rate = (asset_charge_me + asset_charge_admin) / 12.0             # noqa: F821
     total = 0.0
-    for i in sub_ids():
+    for j in range(subaccount_count()):
+        i = subaccount_id(j)
         total = total + (sa_pp_at(t, i, BEF_INV) * (1.0 + inv_return_mth(t, i))
                          * (1.0 - fund_expense_rate(i) / 12.0) * rate)
     return total
@@ -2105,7 +2145,7 @@ def is_wd_year(t):
     scans from ``t = 0``, as though no year had begun before its frame. It is read at a
     year's last month only, by :func:`bonus_pp` at the anniversary and by
     :func:`lapse_wd_factor` at :func:`anniv_mth`, so the scan reaches no month after its
-    own. Called at another month of the year, as the compile check's full sweep calls every cell at
+    own. Called at another month of the year, as C4's full sweep calls every cell at
     every month, it answers the same and scans the year's months after it, inside the
     frame: a read past ``t + 1`` that no cell of the model makes. False outside cover.
     """
@@ -2183,8 +2223,15 @@ def wd_pp(t):
     Measured **inclusive of withdrawal charges, MVAs, advisory fees and every other
     charge** for all guarantee calculations [S1]; using net proceeds would understate the
     benefit-base reduction. Capped at the available contract value **[std]**.
+
+    Each operand of the ``min`` that calls a cell is a local, assigned in ``VA_US_S``'s
+    order of evaluation, left to right, since a compiled ``min`` or ``max`` evaluates its
+    arguments right to left: so a point that reaches two refusals raises ``VA_US_S``'s first
+    in both engines.
     """
-    return min(wd_pp_due(t), av_pp_at(t, BEF_WD))
+    due = wd_pp_due(t)
+    held = av_pp_at(t, BEF_WD)
+    return min(due, held)
 
 
 def sum_wd_pp(t):
@@ -2285,8 +2332,15 @@ def wd_free_pp(t):
     portion is already exempt from the CDSC under the within-``L`` rule [S1]. The
     portion of ``W(t)`` bearing no charge *at all* is therefore the wider
     :func:`wd_exempt_pp`, not this cell.
+
+    Each operand of the ``min`` that calls a cell is a local, assigned in ``VA_US_S``'s
+    order of evaluation, left to right, since a compiled ``min`` or ``max`` evaluates its
+    arguments right to left: so a point that reaches two refusals raises ``VA_US_S``'s first
+    in both engines.
     """
-    return min(free_wd_avail(t), wd_excess_pp(t))
+    avail = free_wd_avail(t)
+    excess = wd_excess_pp(t)
+    return min(avail, excess)
 
 
 def free_wd_used_cum_pp(t):
@@ -2317,8 +2371,15 @@ def wd_exempt_pp(t):
     covers part of what is left. So this is identically
     ``wd_nonexcess_pp(t) + wd_free_pp(t)``, and it — not :func:`wd_free_pp` — is what
     complements :func:`wd_chargeable_pp`.
+
+    Each operand of the ``min`` that calls a cell is a local, assigned in ``VA_US_S``'s
+    order of evaluation, left to right, since a compiled ``min`` or ``max`` evaluates its
+    arguments right to left: so a point that reaches two refusals raises ``VA_US_S``'s first
+    in both engines.
     """
-    return min(wd_pp(t), wd_nonexcess_pp(t) + free_wd_avail(t))
+    w = wd_pp(t)
+    cap = wd_nonexcess_pp(t) + free_wd_avail(t)
+    return min(w, cap)
 
 
 def wd_chargeable_pp(t):
@@ -2394,8 +2455,16 @@ def surr_free_pp(t):
 
 
 def surr_chargeable_pp(t):
-    """The Remaining Premium withdrawn on a full surrender, net of the free amount [S2]."""
-    return min(rp_pp(t), max(0.0, av_pp(t) - surr_free_pp(t)))
+    """The Remaining Premium withdrawn on a full surrender, net of the free amount [S2].
+
+    Each operand of the outer ``min`` that calls a cell is a local, assigned in
+    ``VA_US_S``'s order of evaluation, left to right, since a compiled ``min`` or ``max``
+    evaluates its arguments right to left: so a point that reaches two refusals raises
+    ``VA_US_S``'s first in both engines.
+    """
+    rp = rp_pp(t)
+    over = max(0.0, av_pp(t) - surr_free_pp(t))
+    return min(rp, over)
 
 
 def surr_charge_pp(t):
@@ -2447,6 +2516,9 @@ def fee_rate_vix_raw(phi_0, vix_sq_avg):
     ``phi_0 + 0.05% x [ QuarterlyAverage(daily VIX^2) / 33 - 10 ]``. The disclosed
     examples are an initial 1.45% with a quarterly average of 204.42 giving 1.26%, and
     602.30 giving an unclipped 1.86%.
+
+    ``VA_US_S``'s cell, an engine cell (the Space docstring's *Reporting cells*), called by
+    no other: :func:`phi_glwb_vix` writes it inline.
     """
     return phi_0 + vix_fee_coef * (vix_sq_avg / vix_divisor - vix_offset)  # noqa: F821
 
@@ -2457,6 +2529,9 @@ def fee_rate_vix_clip(prior, raw):
     The band is +/-0.40% annualized against the prior quarter's rate (advisory class) and
     the corridor is [0.60%, 2.50%]. The second disclosed example clips to 1.82% against a
     prior rate of 1.42%.
+
+    ``VA_US_S``'s cell, an engine cell, called by no other: :func:`phi_glwb_vix` writes it
+    inline.
     """
     lo = max(vix_corridor_lo, prior - vix_band)                      # noqa: F821
     hi = min(vix_corridor_hi, prior + vix_band)                      # noqa: F821
@@ -2475,12 +2550,13 @@ def phi_glwb_vix(k):
     fixes, which is ``contract_quarter(t_entry())`` read without a clock (R2). No quarter
     before it is read.
 
-    ``VA_US_S``'s :func:`fee_rate_vix_raw` and :func:`fee_rate_vix_clip`, written inline,
-    in the order ``VA_US_S``'s call evaluates them: the prior, then the quarter's
-    VIX-squared average, then the raw rate, then the clip, so that no cell is keyed by a
-    float. A ``vix_divisor`` of 0 raises Python's ``ZeroDivisionError("float division by
-    zero")`` after the average is read, where ``VA_US_S``'s division raises it, since a
-    compiled division by 0 raises with another message.
+    ``VA_US_S``'s :func:`fee_rate_vix_raw` and :func:`fee_rate_vix_clip`, written inline
+    (R14), in the order ``VA_US_S``'s call evaluates them: the prior, then the quarter's
+    VIX-squared average, then the raw rate, then the clip, each ``min`` and ``max`` with
+    its operands as :func:`fee_rate_vix_clip` writes them. A ``vix_divisor`` of 0 raises
+    Python's ``ZeroDivisionError("float division by zero")`` after the average is read,
+    where ``VA_US_S``'s division raises it, since a compiled division by 0 raises with
+    another message.
     """
     if k <= 1:
         return phi_glwb_curr                                         # noqa: F821
@@ -2523,6 +2599,15 @@ def rollup_rate(t):
     the 10-year CMT plus 1.00%, or 1.50% before the first withdrawal, rounded to 0.10%,
     floored at 4% and capped at 8% [S7]. The rule is read through its decodes,
     :func:`is_rollup_fixed` and :func:`is_rollup_cmt_linked`. 0.0 outside cover.
+
+    ``VA_US_S`` rounds with ``math.floor(raw / step + 0.5) * step``. Here the floor is the
+    float floor division by 1.0, ``v // 1.0``, which is ``math.floor(v)`` as a float for
+    every finite ``v`` in both engines, exactly, so no number moves and no module is read;
+    ``VA_US_S``'s three refusals are written out in its order, a ``cmt_round_step`` of 0,
+    ``ZeroDivisionError("float division by zero")``, then a ``v`` that is NaN,
+    ``ValueError("cannot convert float NaN to integer")``, or infinite,
+    ``OverflowError("cannot convert float infinity to integer")``, each with Python's
+    message.
     """
     if not is_active(t):
         return 0.0
@@ -2532,7 +2617,14 @@ def rollup_rate(t):
         spread = cmt_spread if has_wd_by(t) else cmt_spread_predraw  # noqa: F821
         raw = cmt10(t) + spread
         step = cmt_round_step                                        # noqa: F821
-        rounded = math.floor(raw / step + 0.5) * step                # noqa: F821
+        if step == 0.0:
+            raise ZeroDivisionError("float division by zero")
+        v = raw / step + 0.5
+        if v != v:
+            raise ValueError("cannot convert float NaN to integer")
+        if v - v != 0.0:
+            raise OverflowError("cannot convert float infinity to integer")
+        rounded = (v // 1.0) * step
         return max(cmt_floor, min(cmt_cap, rounded))                 # noqa: F821
     else:
         raise ValueError("invalid rollup_rule")
@@ -2744,9 +2836,17 @@ def gwb_pp_aft_stepup(t):
     is strictly more generous. The research file does not settle the interaction, and the
     choice made here follows the one design in the set that states it explicitly [S8].
     Treat the alternative as a first-order sensitivity, not a rounding issue.
+
+    Each operand of the ``max`` that calls a cell is a local, assigned in ``VA_US_S``'s
+    order of evaluation, left to right, since a compiled ``min`` or ``max`` evaluates its
+    arguments right to left: so a point that reaches two refusals raises ``VA_US_S``'s first
+    in both engines.
     """
-    return (max(gwb_pp_aft_bonus(t), stepup_base_pp(t)) if is_anniv(t)
-            else gwb_pp_aft_bonus(t))
+    if not is_anniv(t):
+        return gwb_pp_aft_bonus(t)
+    g = gwb_pp_aft_bonus(t)
+    cv = stepup_base_pp(t)
+    return max(g, cv)
 
 
 def gwb_adj_year():
@@ -2889,6 +2989,11 @@ def gawa_pp_at(t, timing):
     ``gawa_pp(t - 1)`` after it; the withdrawal status and the GAWA% carried in are read
     the same way, from :func:`has_wd_init` and :func:`gawa_pct_init` there. 0.0 outside
     cover.
+
+    Each operand of the excess's ``min`` that calls a cell is a local, assigned in
+    ``VA_US_S``'s order of evaluation, left to right, since a compiled ``min`` or ``max``
+    evaluates its arguments right to left: so a point that reaches two refusals raises
+    ``VA_US_S``'s first in both engines.
     """
     if not is_active(t):
         return 0.0
@@ -2906,7 +3011,9 @@ def gawa_pp_at(t, timing):
     if is_first_wd(t):
         g = gawa_pct_at_age(age(t)) * gwb_pp_at(t, BEF_WD)
     if wd_pp(t) > 0.0 and sum_wd_pp(t) > wd_limit_pp(t):
-        g = min(g * excess_factor(t), gwb_pp_at(t, BEF_ANNIV))
+        scaled = g * excess_factor(t)
+        cap = gwb_pp_at(t, BEF_ANNIV)
+        g = min(scaled, cap)
     if timing == BEF_ANNIV:
         return g
     raise ValueError("invalid timing")
@@ -3031,6 +3138,11 @@ def gmdb_wd_dfd_pp(t):
     before the valuation date, the model point's :func:`gmdb_dfd_acc_pp_ytd_init`;
     ``VA_US_S`` takes 0 at ``t == 0``. Only the ``rollup`` election,
     :func:`is_gmdb_rollup`, reduces dollar for dollar. 0.0 outside cover.
+
+    Each operand of the outer ``min`` that calls a cell is a local, assigned in
+    ``VA_US_S``'s order of evaluation, left to right, since a compiled ``min`` or ``max``
+    evaluates its arguments right to left: so a point that reaches two refusals raises
+    ``VA_US_S``'s first in both engines.
     """
     if not is_active(t) or wd_pp(t) <= 0.0 or not is_gmdb_rollup():
         return 0.0
@@ -3040,7 +3152,9 @@ def gmdb_wd_dfd_pp(t):
         used = gmdb_dfd_acc_pp(t - 1)
     else:
         used = gmdb_dfd_acc_pp_ytd_init()
-    return min(wd_pp(t), max(0.0, gmdb_allow_pp(t) - used))
+    w = wd_pp(t)
+    left = max(0.0, gmdb_allow_pp(t) - used)
+    return min(w, left)
 
 
 def gmdb_wd_excess_pp(t):
@@ -3185,10 +3299,17 @@ def gmdb_guarantee_pp(t):
     conflict and the choice; :func:`np_pp` still carries cumulative net premiums, and a
     test pins the difference on model point 9. The election is read through
     :func:`is_gmdb_basic`.
+
+    Each operand of the ``max`` that calls a cell is a local, assigned in ``VA_US_S``'s
+    order of evaluation, left to right, since a compiled ``min`` or ``max`` evaluates its
+    arguments right to left: so a point that reaches two refusals raises ``VA_US_S``'s first
+    in both engines.
     """
     if is_gmdb_basic():
         return rb_pp(t)
-    return max(np_pp(t), rb_pp(t))
+    net = np_pp(t)
+    rb = rb_pp(t)
+    return max(net, rb)
 
 
 def db_pp(t):
@@ -3197,10 +3318,17 @@ def db_pp(t):
     Zero once the contract value has reached zero with the GLWB in force: all other
     endorsements terminate without value and **no death benefit is payable on subsequent
     death** [S1].
+
+    Each operand of the ``max`` that calls a cell is a local, assigned in ``VA_US_S``'s
+    order of evaluation, left to right, since a compiled ``min`` or ``max`` evaluates its
+    arguments right to left: so a point that reaches two refusals raises ``VA_US_S``'s first
+    in both engines.
     """
     if depleted_flag(t):
         return 0.0
-    return max(av_pp(t), gmdb_guarantee_pp(t))
+    av = av_pp(t)
+    floor = gmdb_guarantee_pp(t)
+    return max(av, floor)
 
 
 def gmdb_claim_pp(t):
@@ -3384,9 +3512,9 @@ def lapse_itm_mult(ratio):
     Note that it floors suppression at 50% while Table 6.3's own ITM grading implies an
     84% suppression; compose one or the other, never both.
 
-    ``VA_US_S``'s cell, keyed by a float, called by no other: :func:`lapse_dyn_mult` writes
-    it inline. Its parameter is ``ratio``, ``VA_US_S``'s ``m``, since ``spec_sec.py`` sizes
-    a cache by ``m``, a policy month.
+    ``VA_US_S``'s cell, an engine cell, called by no other: :func:`lapse_dyn_mult` writes it
+    inline. Its parameter is ``ratio``, ``VA_US_S``'s ``m``, since ``spec_sec.py`` sizes a
+    cache by ``m``, a policy month, and a parameter it sizes would compile to C.
     """
     raw = 1.0 - lapse_itm_mult_coef * (ratio - lapse_itm_threshold)  # noqa: F821
     return min(lapse_itm_upper, max(lapse_itm_lower, raw))           # noqa: F821
@@ -3399,9 +3527,12 @@ def lapse_dyn_mult(t):
     contracts use the **lower** of the two ITM-based rates. 1.0 outside cover, no
     adjustment; ``VA_US_S`` reads the multiplier there of an empty account's moneyness.
 
-    ``VA_US_S``'s :func:`lapse_itm_mult` of each moneyness, written inline, its operands in
-    ``VA_US_S``'s order: the GLWB's moneyness and its multiplier first, then the GMDB's,
-    each clamp as :func:`lapse_itm_mult` writes it, so that no cell is keyed by a float.
+    ``VA_US_S``'s :func:`lapse_itm_mult` of each moneyness, written inline (R14), its
+    operands in ``VA_US_S``'s order: the GLWB's moneyness and its multiplier first, as
+    ``VA_US_S``'s call evaluates its first argument first, then the GMDB's, each clamp
+    ``min(lapse_itm_upper, max(lapse_itm_lower, raw))`` as :func:`lapse_itm_mult` writes
+    it, so that a NaN meets the bound it meets there. So no compiled cell calls the engine
+    cell, keyed by a float.
     """
     if not is_active(t):
         return 1.0
@@ -3578,8 +3709,9 @@ def claim_from_av_pp(t, kind):
 
     Always ``AV(t)``: the separate account gives up the account value, and whatever the
     guarantee adds on top is general-account money, reported as :func:`claims_over_av`.
+    The kind is tested by a chain of ``==``, where ``VA_US_S`` tests it in a tuple.
     """
-    if kind in (DEATH, LAPSE, MATURITY):
+    if kind == DEATH or kind == LAPSE or kind == MATURITY:
         return av_pp(t)
     raise ValueError("invalid kind")
 
@@ -3676,7 +3808,8 @@ def claims(t, kind):
     """Benefit outgo in month t, for one ``kind`` or, with ``ALL``, all three.
 
     ``ALL`` is ``VA_US_S``'s ``kind=None``, its total ``VA_US_S``'s chain of ``+`` in its
-    order, so that the total is ``VA_US_S``'s bit for bit.
+    order, so that the total is ``VA_US_S``'s bit for bit (the Space docstring's
+    *Codes*).
     """
     if kind == ALL:                                                  # noqa: F821
         return (claims(t, DEATH) + claims(t, LAPSE)
@@ -3694,7 +3827,8 @@ def claims_over_av(t, kind):
 
     On death this is exactly the GMDB guarantee claim — the general-account strain. On a
     surrender it is negative by the withdrawal charge, which the separate account keeps.
-    A reconciliation quantity, never a ledger line of its own.
+    A reconciliation quantity, never a ledger line of its own. ``ALL``, ``VA_US_S``'s
+    ``kind=None``, is the three kinds' total, ``VA_US_S``'s chain of ``+``.
     """
     if kind == ALL:                                                  # noqa: F821
         return (claims_over_av(t, DEATH) + claims_over_av(t, LAPSE)
@@ -4031,7 +4165,8 @@ def result_av():
     """
     ts = list(range(proj_len()))
     cols = {}
-    for i in sub_ids():
+    for j in range(subaccount_count()):
+        i = subaccount_id(j)
         cols["sa_pp_%s" % i] = [sa_pp(t, i) for t in ts]
     cols["av_pp_bef_fee"] = [av_pp_at(t, BEF_FEE) for t in ts]
     cols["fee_glwb_pp"] = [fee_glwb_pp(t) for t in ts]

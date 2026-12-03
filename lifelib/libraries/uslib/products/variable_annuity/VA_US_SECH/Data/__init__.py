@@ -280,7 +280,8 @@ def model_point_table():
       sets its levels by then; its ``txn_id`` is a programme of :func:`transactions`; its
       ``glwb_option`` a grid of :func:`gawa_pct_bands`, and, in force, ``has_wd_init`` True
       needs ``gawa_pct_init`` above 0 unless that grid gives 0% at an attained age the
-      contract reached before the valuation month (:func:`gawa_pct_zero_band`), since the
+      contract reached before the valuation month (the scan :func:`gawa_pct_zero_by_point`
+      makes, written here again over the table being checked), since the
       first withdrawal locks the percentage of the age it is taken at, and a ``gwb_pp_init``
       and a ``gawa_pct_init`` above 0 need a ``gawa_pp_init`` above 0 unless the grid did,
       since the withdrawal or the depletion that locked the percentage set the GAWA to it
@@ -457,12 +458,12 @@ def model_point_table():
         raise ValueError(f"{name}: phi_glwb_init must be 0 on a policy in force unless it "
                          f"is on the vix rule and past its first contract quarter, "
                          f"duration_mth 3 or more; it is not at point_id {bad}")
-    premium = pd.to_numeric(table["premium"], errors="coerce")      # noqa: F821
+    paid = pd.to_numeric(table["premium"], errors="coerce")         # noqa: F821
     steps = transactions()
     issue_prem = table["txn_id"].map(
         lambda i: float(steps.loc[(i, 0), "prem_amount"]) if (i, 0) in steps.index
         else 0.0)
-    issued = (premium + issue_prem) * (1.0 - tax)
+    issued = (paid + issue_prem) * (1.0 - tax)
     first = in_force & (months < 12)
     bad = table.index[first & ~((values["rb_pp_prev_anniv_init"] - issued).abs()
                                 <= cent)].tolist()
@@ -536,11 +537,11 @@ def model_point_table():
     returns = return_scenario_steps().reset_index()
     firsts = returns.groupby(["scenario_id", "sub_id"])["t"].min()
     bad = []
-    for point_id in table.index:
-        sid, fset = table.at[point_id, "scenario_id"], table.at[point_id, "fund_set"]
+    for label in table.index:
+        sid, fset = table.at[label, "scenario_id"], table.at[label, "fund_set"]
         for i in sets.loc[fset].index:
-            if not ((sid, i) in firsts.index and firsts[(sid, i)] <= entry[point_id]):
-                bad.append(point_id)
+            if not ((sid, i) in firsts.index and firsts[(sid, i)] <= entry[label]):
+                bad.append(label)
                 break
     if bad:
         raise ValueError(f"{name}: scenario_id must be a scenario of "
@@ -572,18 +573,27 @@ def model_point_table():
     locked = in_force & has_wd & ~(pct > 0)
     bare = in_force & (values["gwb_pp_init"] > 0) & ~(gawa > 0) & (pct > 0)
     zero = {}
-    for point_id in table.index[locked | bare]:
-        youngest = int(issue_age[point_id])
-        zero[point_id] = gawa_pct_zero_band(table.at[point_id, "glwb_option"], youngest,
-                                            youngest + (int(months[point_id]) - 1) // 12)
-    bad = [point_id for point_id in table.index[locked] if not zero[point_id]]
+    for label in table.index[locked | bare]:
+        grid = bands.loc[table.at[label, "glwb_option"]]
+        starts = list(grid.index)
+        youngest = int(issue_age[label])
+        zero[label] = False
+        for a in range(youngest, youngest + (int(months[label]) - 1) // 12 + 1):
+            held = -1
+            for b in starts:
+                if held < b <= a:
+                    held = b
+            if held < 0 or grid.loc[held, "gawa_pct"] == 0:
+                zero[label] = True
+                break
+    bad = [label for label in table.index[locked] if not zero[label]]
     if bad:
         raise ValueError(f"{name}: gawa_pct_init must be more than 0 where has_wd_init is "
                          f"True: the first withdrawal locks the GAWA% of the attained age "
                          f"it is taken at, which the point's grid gives as more than 0 at "
                          f"every attained age the policy reached before the valuation "
                          f"month; it is not at point_id {bad}")
-    bad = [point_id for point_id in table.index[bare] if not zero[point_id]]
+    bad = [label for label in table.index[bare] if not zero[label]]
     if bad:
         raise ValueError(f"{name}: gawa_pp_init must be more than 0 where gwb_pp_init "
                          f"and gawa_pct_init are: the withdrawal or the depletion that "
@@ -980,50 +990,44 @@ def gawa_pct_bands():
                         index=keys).sort_index()
 
 
-def gawa_pct_zero_band(grid, youngest, oldest):
-    """Whether GAWA% grid ``grid`` gives 0% at an attained age ``youngest`` to ``oldest``.
-
-    Below the grid's first band, which reads 0% as ``Projection.gawa_pct_at_age`` reads it,
-    or in a band at 0%, which a grid may hold: an explicit loop over the ages, each read at
-    the band starting at the largest ``age_from`` at or below it, in
-    :func:`gawa_pct_bands`, the grids with their keys checked.  Called with the ages a
-    contract in force reached before the valuation month, from its issue age to its age in
-    the month before, by :func:`model_point_table`, whose rules of the locked GAWA% read
-    it, and by :func:`gawa_pct_zero_by_point`; the GAWA% the first withdrawal or the
-    depletion locks is the grid's at the age it falls at, so it is 0 only where this is
-    True.
-    """
-    bands = gawa_pct_bands().loc[grid]
-    starts = list(bands.index)
-    for a in range(youngest, oldest + 1):
-        held = -1
-        for b in starts:
-            if held < b <= a:
-                held = b
-        if held < 0 or bands.loc[held, "gawa_pct"] == 0:
-            return True
-    return False
 
 
 def gawa_pct_zero_by_point():
     """Whether each point's grid gave 0% at an attained age it reached before month 0.
 
-    Indexed by ``point_id``, a bool for each point of :func:`model_point_table`: on a
-    contract in force, :func:`gawa_pct_zero_band` over its ``glwb_option`` from its issue
-    age to its attained age in the month before the valuation month; False on one not yet
-    in force, which has reached no age.  ``Projection.proj_len``, its one reader, checks
-    against it the GAWA% of a depleted contract that has not withdrawn, a rule that needs
-    ``Projection.av_depletion_threshold``; a vector built here from inputs that live here
+    An int64 vector by position, 1 or 0: on a contract in force, 1 where its
+    ``glwb_option`` grid of :func:`gawa_pct_bands` gives 0% at an attained age from its
+    issue age to its age in the month before the valuation month, each age read at the
+    band starting at the largest ``age_from`` at or below it, an age below the grid's
+    first band reading 0%, by an explicit loop over the checked bands; 0 on one not yet in
+    force, which has reached no age. The same scan :func:`model_point_table`'s rules of
+    the locked GAWA% make. ``Projection.proj_len``, its one reader, checks against it the
+    GAWA% of a depleted contract that has not withdrawn, a rule that needs
+    ``Projection.av_depletion_threshold``: a vector built here from inputs that live here
     (R2), so that the projection reads the grid at no age before its first on the books.
     """
     table = model_point_table()
-    flags = []
-    for point_id in table.index:
-        d = int(table.at[point_id, "duration_mth"])
-        youngest = int(table.at[point_id, "age_at_entry"])
-        flags.append(d > 0 and gawa_pct_zero_band(table.at[point_id, "glwb_option"],
-                                                   youngest, youngest + (d - 1) // 12))
-    return pd.Series(flags, index=table.index, dtype=bool)          # noqa: F821
+    bands = gawa_pct_bands()
+    months = pd.to_numeric(table["duration_mth"]).tolist()           # noqa: F821
+    issued = pd.to_numeric(table["age_at_entry"]).tolist()           # noqa: F821
+    grids = table["glwb_option"].tolist()
+    out = np.zeros(len(table), dtype="int64")                        # noqa: F821
+    for j in range(len(grids)):
+        d = int(months[j])
+        if d <= 0:
+            continue
+        grid = bands.loc[grids[j]]
+        starts = list(grid.index)
+        youngest = int(issued[j])
+        for a in range(youngest, youngest + (d - 1) // 12 + 1):
+            held = -1
+            for b in starts:
+                if held < b <= a:
+                    held = b
+            if held < 0 or grid.loc[held, "gawa_pct"] == 0:
+                out[j] = 1
+                break
+    return out
 
 
 def cdsc_scale():
@@ -1142,7 +1146,8 @@ def model_points():
     fund set, :func:`return_scenario_number` and :func:`rate_scenario_number`, its
     scenario in the returns and in the rates, :func:`gawa_grid_number`, its GAWA% grid,
     :func:`cdsc_number`, its withdrawal charge scale, and :func:`txn_number`, its
-    programme. ``Projection.model_point`` is its row at ``point_id``, and every attribute a
+    programme, and :func:`gawa_pct_zero_by_point`, which ``Projection.proj_len`` checks a
+    depleted point's GAWA% against. ``Projection.model_point`` is its row at ``point_id``, and every attribute a
     projection cell reads is a column of that row. The labels' check, :func:`point_id`,
     runs here, at load.
     """
@@ -1155,6 +1160,7 @@ def model_points():
     table["gawa_grid_number"] = gawa_grid_number()
     table["cdsc_number"] = cdsc_number()
     table["txn_number"] = txn_number()
+    table["gawa_pct_zero_by_point"] = gawa_pct_zero_by_point()
     return table
 
 
@@ -1234,6 +1240,21 @@ def fund_sets_by_number():
         if key not in number:
             number[key] = len(number) + 1
     return fund_sets().rename(index=number, level="fund_set")
+
+
+def fund_sub_id_last():
+    """Each fund set's largest subaccount id, by its number, int64; row 0 is 0.
+
+    The set's own, however far past ``read_last_sub_id``: ``Projection.proj_len``
+    refuses a point whose set holds an id above ``Projection.subaccount_id_max``.
+    Read from :func:`fund_sets_by_number`, whose sets are numbered from 1.
+    """
+    table = fund_sets_by_number()
+    out = np.zeros(len(table.index.unique(level="fund_set")) + 1, dtype="int64")  # noqa
+    for key, sub in table.index.tolist():
+        if sub > out[key]:
+            out[key] = sub
+    return out
 
 
 def return_scenario_number():
