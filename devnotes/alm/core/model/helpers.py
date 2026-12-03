@@ -30,13 +30,15 @@ def dval(book, info, csas, ctx):
     return assetlib.values(assetlib.attach(dv, info, csas), ctx).pv
 
 
-def months_held(book, t):
+def months_held(book, t, v0=None):
     """Months each package has been held at month t (by its stable origin cohort; packages
-    held before the run: a large number)."""
+    held before the run: a large number, or -- given the run's first month ``v0``, the
+    haircuts' 'run' clock -- the months since the run began, 1 in month v0)."""
     org = np.asarray(book.pk_origin[:, 0], dtype=np.int64)
     born_ = np.where(org >= MERGE_BASE, org - MERGE_BASE - 1,
                      np.where(org >= FLOW_BASE, org - FLOW_BASE - 1, org - 1))
-    return np.where(org > 0, t - born_, 10**6).astype(np.int64)
+    pre = 10**6 if v0 is None else t - v0 + 1
+    return np.where(org > 0, t - born_, pre).astype(np.int64)
 
 
 def ccy_vector(pairs, currencies):

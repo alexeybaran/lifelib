@@ -278,6 +278,44 @@ def test_haircut_rules():
                               hc.rates(book, 'sales', held=h))
 
 
+def test_haircut_schedule_by_holding_period():
+    """FW-1 (a framework's default and downgrade costs, BMA E10.3-10.4): a rule's rate may
+    be a schedule by holding period -- ``rate[k]`` while the package has been held in period
+    k (months 12k+1 .. 12k+12 with ``period_months=12``), the last entry thereafter; the
+    largest matching rule still wins, package by package.  ``Haircuts(clock='run')`` counts
+    the months of packages held before the run from the run's first month (the BMA's
+    'projection year' of initial assets); the default 'purchase' clock keeps them at a large
+    number (unchanged)."""
+    from model import helpers as mh
+    sset, info, path, fix, book = _book()
+    sch = (0.01, 0.02, 0.03)
+    hc = pf.Haircuts((pf.HaircutRule('receipts', '*', '*', sch, period_months=12),
+                      pf.HaircutRule('receipts', 'type', 'FRN', 0.025)))
+    frn = np.array([c['type'] == 'FRN' for c in book.contracts])
+    for held, want in ((1, 0.01), (12, 0.01), (13, 0.02), (24, 0.02), (25, 0.03), (10**6, 0.03)):
+        h = np.full(book.npkg, held)
+        exp = np.where(frn, max(want, 0.025), want)
+        assert np.array_equal(hc.rates(book, 'receipts', held=h), exp), held
+        assert np.array_equal(pf.Haircuts.apply(hc.masks(book, 'receipts'), book.npkg, h), exp)
+    assert hc.any('receipts') and not hc.any('sales')
+    assert pf.Haircuts((pf.HaircutRule('sales', '*', '*', (0.0, 0.0)),)).any('sales') is False
+    with pytest.raises(ValueError):
+        pf.HaircutRule('sales', '*', '*', (), period_months=12)
+    with pytest.raises(ValueError):
+        pf.HaircutRule('sales', '*', '*', (0.01,), period_months=0)
+    # the clock of packages held before the run (origin cohort <= 0): 'purchase' keeps the
+    # large number; 'run' counts from the run's first month v0 (held 1 in month v0)
+    pre = book.with_origin(0)
+    assert np.all(mh.months_held(pre, 30) == 10**6)
+    assert np.all(mh.months_held(pre, 30, v0=0) == 31)
+    assert np.all(mh.months_held(pre, 12, v0=12) == 1)
+    bought = book.with_origin(5)                     # bought at the close of month 4
+    assert np.all(mh.months_held(bought, 30, v0=0) == 26)     # unchanged by the clock
+    assert pf.Haircuts(clock='run').clock == 'run'
+    with pytest.raises(ValueError):
+        pf.Haircuts(clock='other')
+
+
 def test_prepare_is_thread_safe():
     """Review finding 12: ``books.prepare`` kept the book being prepared in module globals;
     two threads preparing different books at once must each get their own (serialised)."""
