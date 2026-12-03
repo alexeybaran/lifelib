@@ -1,6 +1,6 @@
 """Live modelx: the higher-level text against the released text, on every committed point.
 
-    values_live.py RELEASED_MODEL_DIR HIGHER_MODEL_DIR OUT.json
+    values_live.py RELEASED_MODEL_DIR HIGHER_MODEL_DIR OUT.json [VALUES_MAP.json]
 
 For each point of the model point table, in table order (the released Projection keyed by row position, the
 higher-level one by point_id): net_cf(t) over the frame, and every result_* and check_* cell without arguments, on
@@ -8,6 +8,10 @@ both; then every value the released item holds in its caches is compared with th
 cell at the same arguments (the integer constants for labels are the same in both texts). DataFrames: same index,
 same columns, each value. Equal means bit-identical; the tolerance (rel 1e-10, abs 1e-7) is reported separately.
 Cells the higher-level text removed are listed with how many values they held.
+VALUES_MAP.json (optional, beside sample_sech.py as values_map.json) maps a released cell whose signature the
+higher-level text changed: {"claims": ["claims", ["ALL"]], "claims_death": ["claims", ["DEATH"]]} compares the
+released claims(t) with the higher-level claims(t, ALL); the extra arguments are Reference names of the
+higher-level Projection, appended to the released arguments.
 """
 import json
 import math
@@ -49,7 +53,7 @@ def compare(a, b):
     return eq, eq, ""
 
 
-def main(rel_dir, hi_dir, out):
+def main(rel_dir, hi_dir, out, map_path=None):
     t0 = time.perf_counter()
     rel = mx.read_model(rel_dir, name="released")
     hi = mx.read_model(hi_dir, name="higher")
@@ -57,6 +61,7 @@ def main(rel_dir, hi_dir, out):
     assert tuple(rel.Projection.parameters) == ("idx",), rel.Projection.parameters
     assert tuple(hi.Projection.parameters) == ("point_id",), hi.Projection.parameters
     assert labels == [int(k) for k in hi.Data.model_point_table().index]
+    remap = json.load(open(map_path)) if map_path else {}
     reports = [n for n, c in rel.Projection.cells.items()
                if (n.startswith("result_") or n.startswith("check_")) and not c.parameters]
     res = {"points": len(labels), "reports": reports, "compared": 0, "bit_identical": 0, "within_tolerance": 0,
@@ -70,12 +75,14 @@ def main(rel_dir, hi_dir, out):
             getattr(a, r)()
             getattr(b, r)()
         for name, cell in a.cells.items():
-            if name not in b.cells:
+            bname, extra = remap.get(name, (name, []))
+            extra = tuple(getattr(b, r) for r in extra)
+            if bname not in b.cells:
                 res["missing_cells"][name] = res["missing_cells"].get(name, 0) + len(cell)
                 continue
             for args in list(cell._impl.data.keys()):
                 va = cell._impl.data[args]
-                vb = b.cells[name](*args)
+                vb = b.cells[bname](*(tuple(args) + extra))
                 bit, tol, note = compare(va, vb)
                 res["compared"] += 1
                 res["bit_identical"] += bit
@@ -83,6 +90,7 @@ def main(rel_dir, hi_dir, out):
                 if not bit:
                     res["unequal"].append([label, name, repr(args)[:60], repr(va)[:60], repr(vb)[:60], tol])
         del rel.Projection[i], hi.Projection[label]
+    res["remapped"] = remap
     res["seconds"] = round(time.perf_counter() - t0, 1)
     res["ok"] = not res["unequal"]
     rel.close()
@@ -95,4 +103,4 @@ def main(rel_dir, hi_dir, out):
 
 
 if __name__ == "__main__":
-    sys.exit(main(*sys.argv[1:4]))
+    sys.exit(main(*sys.argv[1:5]))

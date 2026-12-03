@@ -139,8 +139,9 @@ def count(model):
 def values(model, out, tree):
     with tempfile.TemporaryDirectory() as tmp:
         prod = stage_product(model, "higher", Path(tmp) / "product")
-        code = subprocess.call([py(), str(HERE / "values_live.py"), str(prod / model), str(prod / (model + "H")), out],
-                               env=tree_env(tree, "higher"))
+        vmap = higher_dir(model) / "values_map.json"
+        code = subprocess.call([py(), str(HERE / "values_live.py"), str(prod / model), str(prod / (model + "H")), out]
+                               + ([str(vmap)] if vmap.exists() else []), env=tree_env(tree, "higher"))
     return code
 
 
