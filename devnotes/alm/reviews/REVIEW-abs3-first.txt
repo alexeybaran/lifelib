@@ -1,0 +1,45 @@
+Independent review of ABS-3 at 832a6df (ABS on the core; core diff b7fbf16..832a6df)
+====================================================================================
+Reviewer: independent agent, adversarial brief, not told the orchestrator's view. 2026-12-03.
+Scripts: /home/user/alm_build/revabs3-scratch/exp_*.py (not in the repository).
+
+VERDICT: not fit to merge as it stands; fit once M1 and M2 are fixed.
+
+MAJOR
+M1 Core change 3 reads a decision's tenor from E, and E stops at the model horizon: the tenor
+   is horizon-truncated. Same deal, node 12: [36,36,36,36] at T=48, [65,108,108,108] at
+   T=120; true expected last flow at deal month [65,234,234,234]. Reaches the rule's tenor
+   window, SAA buckets and LP bands. The "rule buys 168k once tenors come from E" result and
+   test_candidates_bought_by_both_strategies[3] rest on tenor 36 = T - 12. (run)
+   Fix: the supplier states expected last month per row and node, independent of horizon.
+M2 The z-spread is calibrated per path at the cut-off from that path's node-0 market, so a
+   stress from month 0 has no effect on the opening ABS value (bonds 2.261M -> 2.553M, ABS
+   unchanged, spread absorbs it). (run) Fix: calibrate once on the base market; spread is
+   deal data on every path.
+
+MINOR
+m1 Change 2 keeps a paid-off or called tranche's units until legal final; the rule sells
+   zero-value units. Identities and replay close. (run)
+m2 Change 3 has no tolerance: 4.9e-19 residue counts as a receipt; the path-dependent toy
+   supplier's tenors change (300 row x node), contrary to "behaves as before". (run)
+m3 No fixture deal reaches a clean-up call, trigger failure or write-down within T=48; the
+   reviewer ran such a case (call at 23, stress jump at 16): no leak, accounting closes.
+m4 Test strength: some mutations caught by errors, not assertions; hedge residual test
+   near-tautological; oracle fed the code's own views (independently checked: equal to
+   forwards to 1.8e-15).
+m5 absmodel/compile.py bind checks nothing (skips missing References, no shape/dtype check).
+m6 Small-compile + bind equality shown only for run 0 (rule, buys no tranche); "10% ABS" is
+   10% at node 0 only (4.7% after month 0).
+m7 Calibration raises when the price is inconsistent with very high defaults.
+
+CHECKED, NO DEFECT
+- Loan kernel and waterfall vs an independent implementation (fees, reserve, OC, step-down,
+  trigger, call): pool rows to 1.2e-15, tranche cash and balances to 8e-16; cash conserved;
+  no negative balances; write-downs once.
+- No look-ahead found (V/E/K before the jump and R before it bit-identical on a path pair).
+- Spread risk columns equal bump-and-revalue.
+- Core changes 1, 4, 5 general and safe for non-ABS users.
+
+NOT CHECKED: compile parity and timings, 3.14t, full suites, bid-offer on purchases.
+
+Sent 2026-12-03: M1/m1/m2 to CORE-1 (contract), M1/M2 and minors to ABS-3.
