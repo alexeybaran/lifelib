@@ -125,6 +125,41 @@ withdrawals since issue less that allowance, and the allowance-exhaustion step a
 form on the policy year; the premium, the charges, the withdrawal pattern and the rider
 are columns.
 
+.. rubric:: Codes
+
+What :mod:`~.ULB_UK_S` spells as text, a timing or a kind, is here an int Reference
+named as the text it replaces, so that every cell takes and returns C numbers. A call site reads as it did, less the quotes: ``pols_if_at(t, BEF_DECR)``,
+``av_pp_at(t, AFT_WD)``, ``claims(t, DEATH)``.
+
+==============  =====  ==========================================================
+Reference       Value  Meaning
+==============  =====  ==========================================================
+BEF_NB          0      :func:`pols_if_at`: the count carried in from month t - 1
+BEF_DECR        1      :func:`pols_if_at`: that count plus month t's new business
+BEF_SURR        2      :func:`pols_if_at`: after the month's deaths, before its
+                       surrenders
+AFT_DECR        3      :func:`pols_if_at`: the end of the month, after its
+                       decrements
+BEF_GROWTH      4      :func:`av_pp_at`: the fund at the start of the month
+AFT_GROWTH      5      :func:`av_pp_at`: after the growth and the tax provision
+AFT_CHARGE      6      :func:`av_pp_at`: after the annual management charge and the
+                       further costs
+AFT_WD          7      :func:`av_pp_at`: after the end-of-month cancellations
+DEATH           0      :func:`claims`: the death benefit
+SURRENDER       1      :func:`claims`: the surrender value
+ALL             2      :func:`claims`: the two kinds' total
+==============  =====  ==========================================================
+
+A code a cell takes indexes that cell's cache, a C array of eight codes a month, the
+model's one inner width, for :func:`pols_if_at`, :func:`av_pp_at` and :func:`claims`, so
+codes are numbered densely from 0. The count's timings and the fund's are numbered as one
+family, the count's first, as uslib's ``UL_US_SEC`` numbers its count's and its account
+value's, so that a timing of one is refused by the other's cell: the count's in the order
+of their instants within the month, ``BEF_NB`` before ``BEF_DECR``, as in every SEC model,
+and the fund's in :func:`av_pp_at`'s order; the kinds in :func:`result_cf`'s order, then
+``ALL``, :mod:`~.ULB_UK_S`'s ``kind=None``. A code a cell does not take raises,
+``invalid timing`` or ``invalid kind``. They are References, not cells, so the symbol map below does not list them.
+
 .. rubric:: Naming
 
 Cells names follow lifelib's ``savings.CashValue_SE`` and ``basiclife.BasicTerm_S``
@@ -135,8 +170,10 @@ the month, ``check_av_roll_fwd`` for its identity. What running in force adds is
 ``policy_count``, ``pols_new_biz``, ``pols_if_at``'s ``BEF_NB`` timing, ``is_active``
 and ``result_pols``. ``duration_mth_init``, the policy months completed at the valuation
 date, takes ``UL_US_S``'s name; ``t_entry`` is this model's own, and each opening-state
-cell is the cell it opens with ``_init`` added. The technical notes use compact symbols
-instead. The mapping is:
+cell is the cell it opens with ``_init`` added. A chain blocked by policy year opens each
+year at its cell with ``_py`` added, of the year ``y``, and a refusal moved off a chain into
+a cell of its own is that cell's, the quantity it refuses with ``_refusal`` added. The
+technical notes use compact symbols instead. The mapping is:
 
 =========================  ==============================  ==========================
 Notes symbol               Cells                           Meaning
@@ -155,7 +192,9 @@ a                          age(t)                          Attained age (ALB)
 P                          premium()                       Single premium
 UF(t)                      av_pp(t)                        Unit fund at time t (start of month t)
 UF at t = 0                av_pp_init()                    Unit fund at the valuation
+(UF at a policy year)      av_pp_py(y)                     The fund opening policy year y
 UF_g(t), UF'(t), UF(t+1)   av_pp_at(t, timing)             The fund inside month t
+(none)                     av_pp_grown_refusal(t)          The fund grown, refused
 (per segment)              av_per_segment_pp(t)            The fund divided by the segments
 g                          fund_return                     Annual gross fund return
 g_m                        fund_return_mth()               Its monthly equivalent
@@ -183,6 +222,7 @@ w_ann(y,t), w_m(t)         surr_rate(t), surr_rate_mth(t)  Surrender rates appli
 (none)                     policy_count()                  Policies the point stands for
 l(t)                       pols_if(t)                      Count weighting month t
 (l at t = 0)               pols_if_init()                  Count in force at t = 0
+(l at a policy year)       pols_if_py(y)                   The count carried into year y
 (none)                     pols_new_biz(t)                 Policies issued in month t
 l(t+1) (AFT_DECR)          pols_if_at(t, timing)           The within-month counts
 (none)                     pols_death(t)                   Deaths in month t
@@ -190,6 +230,7 @@ l(t+1) (AFT_DECR)          pols_if_at(t, timing)           The within-month coun
 (none)                     pols_maturity(t)                In force when the frame ends
 CumWD(n)                   wd_cum_pp(t)                    Cumulative withdrawals + charges
 (CumWD at t = 0)           wd_cum_pp_init()                Withdrawn since issue, t = 0
+(CumWD at a policy year)   wd_cum_pp_py(y)                 Withdrawn entering year y
 CumAllow(n)                allowance_cum_pp(t)             Cumulative 5% allowable element
 (CumAllow at t = 0)        allowance_cum_pp_init()         Allowance accrued, t = 0
 ExcessGain(n)              excess_gain_pp(t)               Excess-event gain, policyholder side
@@ -817,109 +858,111 @@ def proj_len():
     if not (issue_age_min > -9007199254740992.0                       # noqa: F821
             and issue_age_min < 9007199254740992.0                    # noqa: F821
             and issue_age_min == issue_age_min // 1):                 # noqa: F821
-        raise ValueError(f"point_id {point_id}: issue_age_min must be a whole number "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: issue_age_min must be a whole number "
                          f"below 2**53, not {float(issue_age_min)}")  # noqa: F821
     if issue_age_min < 0:                                            # noqa: F821
-        raise ValueError(f"point_id {point_id}: issue_age_min must be 0 or more, "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: issue_age_min must be 0 or more, "
                          f"not {int(issue_age_min)}")                # noqa: F821
     x = age_at_entry()
     if x < issue_age_min:                                            # noqa: F821
-        raise ValueError(f"point_id {point_id}: the issue age, {x}, is below "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: the issue age, {x}, is below "
                          f"issue_age_min, {int(issue_age_min)}")     # noqa: F821
     if not (omega_age > -9007199254740992.0                           # noqa: F821
             and omega_age < 9007199254740992.0                        # noqa: F821
             and omega_age == omega_age // 1):                         # noqa: F821
-        raise ValueError(f"point_id {point_id}: omega_age must be a whole number "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: omega_age must be a whole number "
                          f"below 2**53, not {float(omega_age)}")     # noqa: F821
     if not (omega_age > issue_age_min                                # noqa: F821
             and omega_age <= data.mort_age_last() + 1):               # noqa: F821
         raise ValueError(
-            f"point_id {point_id}: omega_age must be above issue_age_min, "  # noqa: F821
+            f"point_id {point_id}: omega_age must be above issue_age_min, "
             f"{int(issue_age_min)}, and at most {data.mort_age_last() + 1}, a year past "  # noqa: F821
             f"mort_table.csv's last age, not {int(omega_age)}")      # noqa: F821
     if not (omega_age_max > -9007199254740992.0                       # noqa: F821
             and omega_age_max < 9007199254740992.0                    # noqa: F821
             and omega_age_max == omega_age_max // 1):                 # noqa: F821
-        raise ValueError(f"point_id {point_id}: omega_age_max must be a whole number "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: omega_age_max must be a whole number "
                          f"below 2**53, not {float(omega_age_max)}")  # noqa: F821
     if omega_age > omega_age_max:                                    # noqa: F821
         raise ValueError(f"point_id {point_id}: omega_age, {int(omega_age)}, is above "  # noqa: F821
                          f"omega_age_max, {int(omega_age_max)}")     # noqa: F821
     if horizon_mths() <= 0:
-        raise ValueError(f"point_id {point_id}: the issue age, {x}, is at or past "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: the issue age, {x}, is at or past "
                          f"omega_age, {int(omega_age)}: the bond has no cover")  # noqa: F821
     d = duration_mth_init()
     if d >= horizon_mths():
         raise ValueError(
-            f"point_id {point_id}: duration_mth {d} is at or past the end of cover, "  # noqa: F821
+            f"point_id {point_id}: duration_mth {d} is at or past the end of cover, "
             f"policy month {horizon_mths()}, the limiting age {int(omega_age)}")  # noqa: F821
     if not (fund_return >= -1.0                                      # noqa: F821
             and fund_return <= 1.7976931348623157e308):               # noqa: F821
-        raise ValueError(f"point_id {point_id}: fund_return must be a finite number, "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: fund_return must be a finite number, "
                          f"-1 or more, not {float(fund_return)}")    # noqa: F821
     if not (inflation_rate >= -1.0                                   # noqa: F821
             and inflation_rate <= 1.7976931348623157e308):            # noqa: F821
-        raise ValueError(f"point_id {point_id}: inflation_rate must be a finite number, "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: inflation_rate must be a finite number, "
                          f"-1 or more, not {float(inflation_rate)}")  # noqa: F821
     if not (return_shock >= -1.7976931348623157e308                   # noqa: F821
             and return_shock <= 1.7976931348623157e308):              # noqa: F821
-        raise ValueError(f"point_id {point_id}: return_shock must be a finite number, "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: return_shock must be a finite number, "
                          f"not {float(return_shock)}")               # noqa: F821
     if not fund_return + return_shock > -1.0:                        # noqa: F821
         raise ValueError(
-            f"point_id {point_id}: fund_return + return_shock, the trailing year's "  # noqa: F821
+            f"point_id {point_id}: fund_return + return_shock, the trailing year's "
             f"return, must be above -1, not {float(fund_return + return_shock)}, under "  # noqa: F821
             f"fund_return {float(fund_return)} and return_shock "    # noqa: F821
             f"{float(return_shock)}")                                # noqa: F821
     if not (mort_be_factor >= 0.0                                    # noqa: F821
             and mort_be_factor <= 1.7976931348623157e308):            # noqa: F821
-        raise ValueError(f"point_id {point_id}: mort_be_factor must be a finite number, "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: mort_be_factor must be a finite number, "
                          f"0 or more, not {float(mort_be_factor)}")  # noqa: F821
     if not (wd_allowance_rate >= 0.0                                 # noqa: F821
             and wd_allowance_rate <= 1.7976931348623157e308):         # noqa: F821
-        raise ValueError(f"point_id {point_id}: wd_allowance_rate must be a finite "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: wd_allowance_rate must be a finite "
                          f"number, 0 or more, not {float(wd_allowance_rate)}")  # noqa: F821
     if not (allowance_years > -9007199254740992.0                     # noqa: F821
             and allowance_years < 9007199254740992.0                  # noqa: F821
             and allowance_years == allowance_years // 1):             # noqa: F821
-        raise ValueError(f"point_id {point_id}: allowance_years must be a whole number "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: allowance_years must be a whole number "
                          f"below 2**53, not {float(allowance_years)}")  # noqa: F821
     if allowance_years < 0:                                          # noqa: F821
-        raise ValueError(f"point_id {point_id}: allowance_years must be 0 or more, "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: allowance_years must be 0 or more, "
                          f"not {int(allowance_years)}")              # noqa: F821
     if not (depletion_threshold >= 0.0                               # noqa: F821
             and depletion_threshold <= 1.7976931348623157e308):       # noqa: F821
-        raise ValueError(f"point_id {point_id}: depletion_threshold must be a finite "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: depletion_threshold must be a finite "
                          f"number, 0 or more, not {float(depletion_threshold)}")  # noqa: F821
     if not (surr_rate_cap >= 0.0 and surr_rate_cap <= 1.0):          # noqa: F821
-        raise ValueError(f"point_id {point_id}: surr_rate_cap must be a number from 0 "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: surr_rate_cap must be a number from 0 "
                          f"to 1, not {float(surr_rate_cap)}")        # noqa: F821
     if not (wd_cap_rate >= 0.0 and wd_cap_rate <= 1.0):              # noqa: F821
-        raise ValueError(f"point_id {point_id}: wd_cap_rate must be a number from 0 "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: wd_cap_rate must be a number from 0 "
                          f"to 1, not {float(wd_cap_rate)}")          # noqa: F821
     if not (perf_factor_cap >= 0.0                                   # noqa: F821
             and perf_factor_cap <= 1.7976931348623157e308):           # noqa: F821
-        raise ValueError(f"point_id {point_id}: perf_factor_cap must be a finite "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: perf_factor_cap must be a finite "
                          f"number, 0 or more, not {float(perf_factor_cap)}")  # noqa: F821
     if not (perf_factor_slope >= 0.0                                 # noqa: F821
             and perf_factor_slope <= 1.7976931348623157e308):         # noqa: F821
-        raise ValueError(f"point_id {point_id}: perf_factor_slope must be a finite "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: perf_factor_slope must be a finite "
                          f"number, 0 or more, not {float(perf_factor_slope)}")  # noqa: F821
     if not (allow_step >= 0.0                                        # noqa: F821
             and allow_step <= 1.7976931348623157e308):                # noqa: F821
-        raise ValueError(f"point_id {point_id}: allow_step must be a finite number, "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: allow_step must be a finite number, "
                          f"0 or more, not {float(allow_step)}")      # noqa: F821
     if av_pp_init() <= depletion_threshold:                          # noqa: F821
         if d > 0:
             raise ValueError(
-                f"point_id {point_id}: av_pp_init is {av_pp_init()}, at or below "  # noqa: F821
+                f"point_id {point_id}: av_pp_init is {av_pp_init()}, at or below "
                 f"depletion_threshold, {float(depletion_threshold)}: a bond in force whose "  # noqa: F821
                 f"fund is exhausted at the valuation date has nothing to project")
         raise ValueError(
-            f"point_id {point_id}: av_pp_init, the fund at outset, is {av_pp_init()}, "  # noqa: F821
+            f"point_id {point_id}: av_pp_init, the fund at outset, is {av_pp_init()}, "
             f"at or below depletion_threshold, {float(depletion_threshold)}: the bond "  # noqa: F821
             f"holds nothing to project from its issue month")
-    return min(horizon_mths(), fund_exhaust_mth()) - d
+    horizon = horizon_mths()
+    exhausted = fund_exhaust_mth()
+    return min(horizon, exhausted) - d
 
 
 def fund_return_mth():
@@ -987,13 +1030,14 @@ def surr_rate_base(t):
     clock.  Policy years beyond the table take its last row, ``Data.surr_last_year``, as
     :mod:`~.ULB_UK_S`'s ``tbl.index.max()`` does.  Zero outside cover, where the month has
     no policy year: before issue :func:`policy_year` is 0 or less, where
-    :mod:`~.ULB_UK_S`'s lookup raised ``KeyError``.
+    :mod:`~.ULB_UK_S`'s lookup raised ``KeyError``.  Inside it, this is the one cell that
+    reads ``Data.surr_table``, at the policy year, which is 1 or more in cover and at most
+    the table's last, since every later year is read at it: so the table holds every key.
     """
     if not is_active(t):
         return 0.0
-    y = policy_year(t)
-    return float(data.surr_table().loc[                              # noqa: F821
-        min(y, data.surr_last_year()), "surr_rate"])                 # noqa: F821
+    y = min(policy_year(t), data.surr_last_year())                   # noqa: F821
+    return float(data.surr_table().loc[y, "surr_rate"])              # noqa: F821
 
 
 def return_12m(t):
@@ -1081,16 +1125,25 @@ def av_pp(t):
 
     Written here inline, the month before's growth, tax provision, charges and
     cancellations in :func:`av_pp_at`'s order and its floats, so that the chain of calls
-    from month t back to :func:`t_entry` is one cell a month, the month before's fund read
-    first: :mod:`~.ULB_UK_S` reads ``av_pp_at(t - 1, AFT_WD)``, which runs through three
-    timings to ``av_pp(t - 1)``, four cells a month.  ``av_pp_at(t, AFT_WD)`` is this
-    at ``t + 1``, bit for bit, in cover.  0 outside cover: before issue, and from the
+    within a policy year is one cell a month, the month before's fund read first:
+    :mod:`~.ULB_UK_S` reads ``av_pp_at(t - 1, "AFT_WD")``, which runs through three
+    timings to ``av_pp(t - 1)``, four cells a month.  ``av_pp_at(t, AFT_WD)`` is this at
+    ``t + 1``, bit for bit, in cover.  0 outside cover: before issue, and from the
     limiting age.
+
+    In the first month of a policy year after :func:`t_entry` the fund is the year's
+    opening, :func:`av_pp_py`, which is ``av_pp_at(t - 1, AFT_WD)``, bit for bit: the
+    recursion blocked by policy year (UKLIB-SEC-PLAN.md K12), so that a cold read runs one
+    cell a month back to its year's first month and two cells a year from there, where one
+    cell a month back to :func:`t_entry` would run the contract's longest cover, 1,236
+    months, on the compiled model's C stack.
     """
     if not is_active(t):
         return 0.0
     if t == t_entry():
         return av_pp_init()
+    if duration_mth(t) % 12 == 0:
+        return av_pp_py(policy_year(t))
     uf = av_pp(t - 1)
     growth = fund_return_mth() * uf
     grown = uf + growth - tax_provision_rate() * growth
@@ -1099,11 +1152,34 @@ def av_pp(t):
                - gmdb_charge_pp(t - 1))
 
 
+def av_pp_py(y):
+    """UF at the start of policy year y: the fund policy year y - 1 closes on.
+
+    The fund's recursion blocked by policy year, as K12 of UKLIB-SEC-PLAN.md blocks a
+    long chain whose margin on the stack is gone.  It walks the months of policy year
+    ``y - 1`` on the books in ascending order, from the later of :func:`t_entry` and the
+    year's first month, asking :func:`av_pp` of each, so that each finds the month before
+    cached and none runs a chain, and returns the year's last month's closing fund,
+    ``av_pp_at(last, AFT_WD)``, which is the inline step of :func:`av_pp`, bit for bit.  So
+    the values are :func:`av_pp`'s own, and the chain of a cold read is one cell a month
+    within its year and two cells a year before it: :func:`av_pp` of the year's first
+    month on the books, and the opening of the year before that.
+
+    :func:`av_pp` reads it in the first month of policy year ``y``, in cover and after
+    :func:`t_entry`, so ``y`` runs from 2 to the policy year of the limiting age's last
+    month, 103 at the contract's longest cover, issue at ``issue_age_min``, 18, to
+    ``omega_age_max``, 121 (``spec_sec.py``); no other cell reads it.
+    """
+    d = duration_mth_init()
+    first = max(t_entry(), 12 * (y - 2) - d)
+    last = 12 * (y - 1) - 1 - d
+    for s in range(first, last):
+        av_pp(s)
+    return av_pp_at(last, AFT_WD)                                    # noqa: F821
+
+
 def av_pp_at(t, timing):
     """The unit fund per policy at a point inside month t.
-
-    ``timing`` is an int code, a Reference of this Space: ``BEF_GROWTH`` 4,
-    ``AFT_GROWTH`` 5, ``AFT_CHARGE`` 6 and ``AFT_WD`` 7.
 
     ``BEF_GROWTH``
         UF(t), the start of the month; the same as :func:`av_pp`.
@@ -1122,6 +1198,9 @@ def av_pp_at(t, timing):
         UF(t+1), after the end-of-month unit cancellations - withdrawal,
         adviser charge and rider charge.  Equals ``av_pp(t + 1)`` in cover.
 
+    These are int References, 4 to 7, named as :mod:`~.ULB_UK_S`'s strings and numbered
+    after the count's four (the Space docstring's *Codes*), and any other raises.
+
     All four points are exposed so that the charge ordering is inspectable rather than
     buried in one expression; charging on the wrong one moves the margin by about half a
     month's growth or withdrawal, which is small monthly and systematic over decades.
@@ -1131,29 +1210,55 @@ def av_pp_at(t, timing):
 
     ``AFT_GROWTH`` is where a fund that a ``fund_return`` past every amount of money
     grows, or an opening fund near the largest float, first leaves the floats, and where it
-    is refused, naming the month, ``fund_return`` and the opening fund, ``av_pp_init``,
-    either of which may be the cause: past it ``inf - inf`` makes a NaN, which the floors of ``AFT_WD``
-    and :func:`av_pp`, ``max(0, ...)``, would read as a fund drawn to nothing, and the
-    threshold as exhaustion.  Every month :func:`av_pp` grows inline reads this timing of
-    the month before, through :func:`wd_pp`, so the refusal holds for both.
+    is refused, by :func:`av_pp_grown_refusal`, naming the month, ``fund_return`` and the
+    opening fund, ``av_pp_init``, either of which may be the cause: past it ``inf - inf``
+    makes a NaN, which the floors of ``AFT_WD`` and :func:`av_pp`, ``max(0, ...)``, would
+    read as a fund drawn to nothing, and the threshold as exhaustion.  Every month
+    :func:`av_pp` grows inline reads this timing of the month before, through
+    :func:`wd_pp`, so the refusal holds for both.  This cell is on the fund's chain, which
+    a compiled run recurses through on the C stack, so it formats no message itself: it
+    calls :func:`av_pp_grown_refusal` on that error path alone.
     """
-    if timing == BEF_GROWTH:
+    if timing == BEF_GROWTH:                                         # noqa: F821
         return av_pp(t)
-    if timing == AFT_GROWTH:
+    if timing == AFT_GROWTH:                                         # noqa: F821
         grown = av_pp(t) + fund_growth_pp(t) - tax_provision_pp(t)
         if not grown <= 1.7976931348623157e308:
-            raise ValueError(
-                f"point_id {point_id}: the unit fund grown in month {t}, "  # noqa: F821
-                f"av_pp_at({t}, AFT_GROWTH), is {grown}, not a finite number, under "
-                f"fund_return {float(fund_return)} and av_pp_init "  # noqa: F821
-                f"{av_pp_init()}")
+            return av_pp_grown_refusal(t)
         return grown
-    if timing == AFT_CHARGE:
-        return av_pp_at(t, AFT_GROWTH) - amc_pp(t) - further_costs_pp(t)
-    if timing == AFT_WD:
-        return max(0.0, av_pp_at(t, AFT_CHARGE)
+    if timing == AFT_CHARGE:                                         # noqa: F821
+        return av_pp_at(t, AFT_GROWTH) - amc_pp(t) - further_costs_pp(t)  # noqa: F821
+    if timing == AFT_WD:                                             # noqa: F821
+        return max(0.0, av_pp_at(t, AFT_CHARGE)                      # noqa: F821
                    - wd_pp(t) - adviser_charge_pp(t) - gmdb_charge_pp(t))
     raise ValueError("invalid timing")
+
+
+def av_pp_grown_refusal(t):
+    """The refusal of a fund grown past the floats in month t, :func:`av_pp_at`'s at
+    ``AFT_GROWTH``, in a cell of its own.
+
+    A compiled cell's C frame holds the code that formats each of its messages, whether a
+    run reaches it or not, and a chain holds a frame of each cell it recurses through at
+    each level.  :func:`av_pp_at` is on the fund's chain, so it calls this cell only
+    where the fund it grows has left the floats, and the message is formatted in this
+    cell's frame, which no chain holds on a run that does not raise.  It takes the month
+    alone, the one value of the message that is not a cell's or a Reference's, since a
+    float parameter would give the compiled cell a dictionary for a cache: it computes the
+    fund grown as :func:`av_pp_at` does, from the same cells, the same float, and refuses
+    it where it is not a finite number, naming the month, ``fund_return`` and the opening
+    fund, :func:`av_pp_init`, either of which may be the cause, in :func:`av_pp_at`'s
+    words.  Where it is finite, it returns it, as the sample asks for it in every month,
+    to type the cell.
+    """
+    grown = av_pp(t) + fund_growth_pp(t) - tax_provision_pp(t)
+    if not grown <= 1.7976931348623157e308:
+        raise ValueError(
+            f"point_id {point_id}: the unit fund grown in month {t}, "
+            f"av_pp_at({t}, AFT_GROWTH), is {grown}, not a finite number, under "
+            f"fund_return {float(fund_return)} and av_pp_init "  # noqa: F821
+            f"{av_pp_init()}")
+    return grown
 
 
 def av_per_segment_pp(t):
@@ -1188,7 +1293,7 @@ def amc_pp(t):
     Levied on the post-growth, pre-cancellation fund, because it accrues daily through
     the unit price.  The insurer's only material income line on this product.
     """
-    return amc_rate_mth() * av_pp_at(t, AFT_GROWTH)
+    return amc_rate_mth() * av_pp_at(t, AFT_GROWTH)                  # noqa: F821
 
 
 def further_costs_pp(t):
@@ -1196,7 +1301,7 @@ def further_costs_pp(t):
 
     A **pass-through**, not insurer income.
     """
-    return further_costs_rate_mth() * av_pp_at(t, AFT_GROWTH)
+    return further_costs_rate_mth() * av_pp_at(t, AFT_GROWTH)        # noqa: F821
 
 
 def wd_cap_pp(t):
@@ -1206,12 +1311,15 @@ def wd_cap_pp(t):
     the 5% tax allowance does not.  Measured against the fund after charges and against
     the premium, whichever is larger, and it includes the ongoing adviser charge.  A
     twelfth of it each month, so the window reads no withdrawal before the valuation
-    date.  0 outside cover, where nothing can be withdrawn.
+    date.  0 outside cover, where nothing can be withdrawn.  The two bases are read in
+    :mod:`~.ULB_UK_S`'s order before the ``max``, whose operands a compiled cell would
+    evaluate right to left.
     """
     if not is_active(t):
         return 0.0
-    return wd_cap_rate * max(                                        # noqa: F821
-        av_pp_at(t, AFT_CHARGE), premium())
+    fund = av_pp_at(t, AFT_CHARGE)                                   # noqa: F821
+    floor = premium()
+    return wd_cap_rate * max(fund, floor)                            # noqa: F821
 
 
 def wd_pp(t):
@@ -1230,7 +1338,7 @@ def wd_pp(t):
     ac = adviser_charge_pp(t)
     gc = gmdb_charge_pp(t)
     room = max(0.0, wd_cap_pp(t) / 12.0 - ac)
-    available = max(0.0, av_pp_at(t, AFT_CHARGE) - ac - gc)
+    available = max(0.0, av_pp_at(t, AFT_CHARGE) - ac - gc)          # noqa: F821
     return min(scheduled, room, available)
 
 
@@ -1241,7 +1349,7 @@ def adviser_charge_pp(t):
     fund and consumes the policyholder's tax allowance, and it is not insurer income.
     0 outside cover, where the fund is.
     """
-    return oac_rate() / 12.0 * av_pp_at(t, AFT_CHARGE)
+    return oac_rate() / 12.0 * av_pp_at(t, AFT_CHARGE)               # noqa: F821
 
 
 def gmdb_guarantee_pp(t):
@@ -1278,7 +1386,7 @@ def gmdb_charge_pp(t):
     if not gmdb_flag() or not is_active(t):
         return 0.0
     naar = max(0.0, gmdb_guarantee_pp(t)
-               - db_uplift() * av_pp_at(t, AFT_CHARGE))
+               - db_uplift() * av_pp_at(t, AFT_CHARGE))              # noqa: F821
     return mort_rate_mth(t) * naar
 
 
@@ -1291,7 +1399,7 @@ def death_strain_pp(t):
     tenth of a percent of the fund on the composite - plus any in-the-money guarantee.
     0 outside cover, where the fund and the guarantee are.
     """
-    uf = av_pp_at(t, AFT_WD)
+    uf = av_pp_at(t, AFT_WD)                                         # noqa: F821
     strain = (db_uplift() - 1.0) * uf
     if gmdb_flag():
         strain += max(0.0, gmdb_guarantee_pp(t) - db_uplift() * uf)
@@ -1305,14 +1413,42 @@ def wd_cum_pp(t):
     tax allowance as withdrawals do.  At :func:`t_entry` the total entering month 0,
     :func:`wd_cum_pp_init`, history, 0 on a bond not yet in force, and the month's
     cancellations; then the running sum.  **Never restarted**: it counts from issue, as
-    the allowance it is measured against does.  0 outside cover.  A month in cover before
-    :func:`t_entry`, before the valuation date, sums back to issue as the released model
-    does, so it reads the months' own withdrawals, not the opening total.
+    the allowance it is measured against does.  0 outside cover.
+
+    In the first month of a policy year after :func:`t_entry` the total carried in is the
+    year's opening, :func:`wd_cum_pp_py`, which is ``wd_cum_pp(t - 1)``, bit for bit: the
+    running sum blocked by policy year, as :func:`av_pp` is, so that a cold read runs one
+    cell a month within its year and two cells a year before it.
     """
     if not is_active(t):
         return 0.0
-    prior = wd_cum_pp_init() if t == t_entry() else wd_cum_pp(t - 1)
+    if t == t_entry():
+        prior = wd_cum_pp_init()
+    elif duration_mth(t) % 12 == 0:
+        prior = wd_cum_pp_py(policy_year(t))
+    else:
+        prior = wd_cum_pp(t - 1)
     return prior + wd_pp(t) + adviser_charge_pp(t)
+
+
+def wd_cum_pp_py(y):
+    """CumWD entering policy year y: the withdrawals and adviser charges to the end of
+    policy year y - 1.
+
+    The running sum blocked by policy year, as :func:`av_pp_py` blocks the fund: it walks
+    the months of policy year ``y - 1`` on the books in ascending order, asking
+    :func:`wd_cum_pp` of each, so that each finds the month before cached, and returns
+    the year's last month's, :func:`wd_cum_pp`'s own value.  :func:`wd_cum_pp` reads it in
+    the first month of policy year ``y``, in cover and after :func:`t_entry`, so ``y``
+    runs from 2 to 103 at the contract's longest cover, as :func:`av_pp_py`'s does; no
+    other cell reads it.
+    """
+    d = duration_mth_init()
+    first = max(t_entry(), 12 * (y - 2) - d)
+    last = 12 * (y - 1) - 1 - d
+    for s in range(first, last):
+        wd_cum_pp(s)
+    return wd_cum_pp(last)
 
 
 def allowance_cum_pp(t):
@@ -1369,14 +1505,11 @@ def pols_if(t):
     Zero outside the frame, so ``pols_if(proj_len())`` is the count after the last
     projected month: nothing, because :func:`pols_maturity` takes the survivors.
     """
-    return pols_if_at(t, BEF_DECR)
+    return pols_if_at(t, BEF_DECR)                                   # noqa: F821
 
 
 def pols_if_at(t, timing):
     """The number of policies in force at a point inside month t.
-
-    ``timing`` is an int code, a Reference of this Space: ``BEF_NB`` 0, ``BEF_DECR`` 1,
-    ``BEF_SURR`` 2 and ``AFT_DECR`` 3.
 
     ``BEF_NB``
         The count carried in from month t - 1, before month t's new business: the
@@ -1400,32 +1533,61 @@ def pols_if_at(t, timing):
         month ``t = proj_len() - 1``.  It is ``BEF_NB`` at t + 1 exactly, one product in
         one order.
 
-    ``BEF_NB`` is the one timing running in force adds, as ``basiclife.BasicTerm_SE``
-    names it; the other three are :mod:`~.ULB_UK_S`'s, and any other raises.
-    ``BEF_NB`` forms month t - 1's ``BEF_DECR`` count itself, as ``BEF_NB`` plus
-    :func:`pols_new_biz` at t - 1, the same sum in the same order, rather than calling for
-    it. So the chain of calls from month t back to :func:`t_entry` is one cell a month,
-    where :mod:`~.ULB_UK_S`'s ``pols_if`` chain runs three. Each count is zero outside the
-    frame before it reads a rate.
+    These are int References, 0 to 3, named as :mod:`~.ULB_UK_S`'s strings (the Space
+    docstring's *Codes*). ``BEF_NB`` is the one timing running in force adds, as
+    ``basiclife.BasicTerm_SE`` names it; the other three are :mod:`~.ULB_UK_S`'s, and any
+    other raises, the fund's four among them. ``BEF_NB`` forms month t - 1's ``BEF_DECR``
+    count itself, as ``BEF_NB`` plus :func:`pols_new_biz` at t - 1, the same sum in the
+    same order, rather than calling for it. So the chain of calls within a policy year is
+    one cell a month, where :mod:`~.ULB_UK_S`'s ``pols_if`` chain runs three. In the first
+    month of a policy year after :func:`t_entry` the count carried in is the year's
+    opening, :func:`pols_if_py`, which is ``pols_if_at(t - 1, AFT_DECR)``, the same product
+    in the same order, bit for bit: the recursion blocked by policy year, as :func:`av_pp`
+    is, so that a cold read runs one cell a month within its year and two cells a year
+    before it, where a compiled model runs the chain on the C stack. Each count is zero
+    outside the frame before it reads a rate.
     """
-    if timing == BEF_NB:
+    if timing == BEF_NB:                                             # noqa: F821
         if not is_active(t) or t >= proj_len():
             return 0.0
         if t == t_entry():
             return pols_if_init()
-        return ((pols_if_at(t - 1, BEF_NB) + pols_new_biz(t - 1))
+        if duration_mth(t) % 12 == 0:
+            return pols_if_py(policy_year(t))
+        return ((pols_if_at(t - 1, BEF_NB) + pols_new_biz(t - 1))       # noqa: F821
                 * (1.0 - mort_rate_mth(t - 1)) * (1.0 - surr_rate_mth(t - 1)))
-    if timing == BEF_DECR:
-        return pols_if_at(t, BEF_NB) + pols_new_biz(t)
-    if timing == BEF_SURR:
+    if timing == BEF_DECR:                                           # noqa: F821
+        return pols_if_at(t, BEF_NB) + pols_new_biz(t)                 # noqa: F821
+    if timing == BEF_SURR:                                           # noqa: F821
         if not is_active(t) or t >= proj_len():
             return 0.0
         return pols_if(t) * (1.0 - mort_rate_mth(t))
-    if timing == AFT_DECR:
+    if timing == AFT_DECR:                                           # noqa: F821
         if not is_active(t) or t >= proj_len() - 1:
             return 0.0
-        return pols_if_at(t, BEF_SURR) * (1.0 - surr_rate_mth(t))
+        return pols_if_at(t, BEF_SURR) * (1.0 - surr_rate_mth(t))      # noqa: F821
     raise ValueError("invalid timing")
+
+
+def pols_if_py(y):
+    """The count carried into policy year y: the survivors of policy year y - 1.
+
+    The count's recursion blocked by policy year, as :func:`av_pp_py` blocks the fund's
+    and K12 of UKLIB-SEC-PLAN.md the pension annuity's survival: it walks the months of
+    policy year ``y - 1`` on the books in ascending order, asking the count carried into
+    each, ``pols_if_at(s, BEF_NB)``, so that each finds the month before cached, and
+    returns the year's last month's end-of-month count, ``pols_if_at(last, AFT_DECR)``,
+    which is ``BEF_NB`` of the next month, the same product in the same order, bit for
+    bit.  ``pols_if_at(t, BEF_NB)`` reads it in the first month of policy year ``y``, in
+    the frame and after :func:`t_entry`, so ``y`` runs from 2 to 103 at the contract's
+    longest cover, as :func:`av_pp_py`'s does; no other cell reads it.
+    """
+    d = duration_mth_init()
+    first = max(t_entry(), 12 * (y - 2) - d)
+    last = 12 * (y - 1) - 1 - d
+    for s in range(first, last):
+        pols_if_at(s, BEF_NB)                                        # noqa: F821
+    return pols_if_at(last, AFT_DECR)                                # noqa: F821
 
 
 def pols_new_biz(t):
@@ -1451,7 +1613,7 @@ def pols_surr(t):
     outside the frame, before any rate is read."""
     if not is_active(t) or t >= proj_len():
         return 0.0
-    return pols_if_at(t, BEF_SURR) * surr_rate_mth(t)
+    return pols_if_at(t, BEF_SURR) * surr_rate_mth(t)                # noqa: F821
 
 
 def pols_maturity(t):
@@ -1468,10 +1630,7 @@ def pols_maturity(t):
 
 
 def claims(t, kind):
-    """Gross benefit outgo in month t, by kind; the total at ``ALL``.
-
-    ``kind`` is an int code, a Reference of this Space: ``DEATH`` 0, ``SURRENDER`` 1 and
-    ``ALL`` 2, the sum of the two, in that order.
+    """Gross benefit outgo in month t, by kind, and the two kinds' total.
 
     ``DEATH``
         ``u x UF(t+1)`` per death - the full sum assured on the end-of-month
@@ -1482,19 +1641,34 @@ def claims(t, kind):
     ``SURRENDER``
         ``UF(t+1)`` per surrender: the bid value of units, with no penalty.
 
+    ``ALL``
+        the two kinds' total, :mod:`~.ULB_UK_S`'s ``claims(t)``, whose ``kind=None``
+        sums the two with Python's ``sum``, which compiles to no C.  It is written left to
+        right from ``0.0``, ``0.0 + DEATH + SURRENDER``, which is ``sum``'s float wherever
+        at most two kinds are non-zero in a month, and here there are only two: ``sum``
+        carries the rounding error of each addition, Neumaier's way, and adds it back once
+        at the end, and the error of a single addition, added back, rounds to the sum it
+        came from; and ``0.0 +`` the first kind is ``sum``'s start, the int 0, which turns a
+        negative zero to ``0.0``.  So the total is :mod:`~.ULB_UK_S`'s float in every month.
+
     These are **gross** flows.  They are published so the reader can see the whole
     picture, but they are not in :func:`net_cf`, because :func:`unit_releases` cancels
     them against the fund - all except the death strain.  See the Space docstring.
+
+    These are int References, 0 to 2, named as :mod:`~.ULB_UK_S`'s strings (the Space
+    docstring's *Codes*), and any other raises.  The total is asked for first, as
+    :mod:`~.ULB_UK_S` asks whether ``kind`` is ``None``, and each kind then reads the
+    end-of-month fund before it knows itself, as :mod:`~.ULB_UK_S`'s does.
     """
     if kind == ALL:                                                  # noqa: F821
-        return sum(claims(t, k) for k in (DEATH, SURRENDER))         # noqa: F821
-    uf = av_pp_at(t, AFT_WD)
-    if kind == DEATH:
+        return 0.0 + claims(t, DEATH) + claims(t, SURRENDER)           # noqa: F821
+    uf = av_pp_at(t, AFT_WD)                                         # noqa: F821
+    if kind == DEATH:                                                # noqa: F821
         benefit = db_uplift() * uf
         if gmdb_flag():
             benefit = max(benefit, gmdb_guarantee_pp(t))
         return benefit * pols_death(t)
-    if kind == SURRENDER:
+    if kind == SURRENDER:                                            # noqa: F821
         return uf * pols_surr(t)
     raise ValueError("invalid kind")
 
@@ -1515,7 +1689,7 @@ def unit_releases(t):
     outgo less this is exactly the death strain, which is the only part the insurer funds
     from its own resources.
     """
-    return av_pp_at(t, AFT_WD) * (pols_death(t) + pols_surr(t))
+    return av_pp_at(t, AFT_WD) * (pols_death(t) + pols_surr(t))      # noqa: F821
 
 
 def amc_charges(t):
@@ -1620,7 +1794,7 @@ def check_av_roll_fwd_resid(t):
     equality by design: :mod:`~.ULB_UK_S`'s test of 0, which is the floor's, not the
     exhaustion's.
     """
-    uf_end = av_pp_at(t, AFT_WD)
+    uf_end = av_pp_at(t, AFT_WD)                                     # noqa: F821
     if uf_end <= 0.0:
         return 0.0
     built = (av_pp(t) + fund_growth_pp(t) - tax_provision_pp(t)
@@ -1646,7 +1820,7 @@ def check_pols_roll_fwd_resid(t):
     month's survivors``, where the count carried into the next month is taken before its
     new business, which is no part of month t's movement.
     """
-    return (pols_if(t) - pols_if_at(t + 1, BEF_NB)
+    return (pols_if(t) - pols_if_at(t + 1, BEF_NB)                    # noqa: F821
             - pols_death(t) - pols_surr(t) - pols_maturity(t))
 
 
@@ -1700,8 +1874,8 @@ def result_cf():
             "further_costs": [further_costs(t) for t in ts],
             "tax_provisions": [tax_provisions(t) for t in ts],
             "withdrawals": [withdrawals(t) for t in ts],
-            "claims_death": [claims(t, DEATH) for t in ts],
-            "claims_surrender": [claims(t, SURRENDER) for t in ts],
+            "claims_death": [claims(t, DEATH) for t in ts],            # noqa: F821
+            "claims_surrender": [claims(t, SURRENDER) for t in ts],    # noqa: F821
             "unit_releases": [unit_releases(t) for t in ts],
             "death_strain": [death_strain(t) for t in ts],
             "expenses": [expenses(t) for t in ts],
@@ -1731,7 +1905,7 @@ def result_uf():
             "adviser_charge_pp": [adviser_charge_pp(t) for t in ts],
             "gmdb_charge_pp": [gmdb_charge_pp(t) for t in ts],
             "wd_pp": [wd_pp(t) for t in ts],
-            "av_pp_end": [av_pp_at(t, AFT_WD) for t in ts],
+            "av_pp_end": [av_pp_at(t, AFT_WD) for t in ts],            # noqa: F821
             "wd_cum_pp": [wd_cum_pp(t) for t in ts],
             "allowance_cum_pp": [allowance_cum_pp(t) for t in ts],
             "excess_gain_pp": [excess_gain_pp(t) for t in ts],

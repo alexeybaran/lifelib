@@ -19,18 +19,6 @@
   "2",
   "wd_pattern code constant; wd_rate now compares the row's text"
  ],
- "Projection.proj_len": [
-  "B",
-  "min operands bound to names in released, passed straight as SE does; point_id (1)"
- ],
- "Projection.wd_cum_pp": [
-  "B",
-  "year-warming branch to wd_cum_pp_py dropped, SE's one-line prior; one move with wd_cum_pp_py"
- ],
- "Projection.claims": [
-  "8",
-  "hand-written add replaced by sum() over a generator"
- ],
  "Projection.surr_rate": [
   "1",
   "point_id() read as the point_id Reference only"
