@@ -1422,7 +1422,37 @@ On top of 92a64b5:
     buffer_after, plan_from_units' checks, C1 (W1 has no shifted set), FW-1's three commits
     and the memory fix, ABS-3's five.
 
+**On top of f666b14** (the orchestrator's review of ABS-3's change 3 and two defects ABS-3 found):
+* **M1, the tenor of a supplied row** was E's last nonzero month, truncated at the horizon:
+  a 20-year tranche looked like a 4-year one in a 48-month run. Now:
+  * the supplier states it: `FlowBook(..., L=L[row, node])`, the model month of the last
+    expected receipt as of the node (NaN where not stated). It is carried by `take`, `with_*`
+    and `concat` (padded with NaN);
+  * the fallback from E ignores receipts below 1e-12 of the row's largest (`E_RTOL`; m2);
+  * `test_flowbook_tenor_stated_by_the_supplier_is_independent_of_the_horizon`: the same row
+    at T = 48 and T = 120 has tenor 234 with `L`; the fallback gives 47 / 119 without it.
+* **Compiled `Decision.new_flow_cohort`** was typed from its int 0: no trace run bought a
+  supplied row, so a compiled decision that bought one raised. Trace runs 913 (LP) and 914
+  (rule) now buy the supplier's rows, with flow candidates on and offers at 11 and 23 for
+  them only. The sample checks that a row was bought.
+  * `tests/test_compiled_flow.py` exports two such runs and compares the bound compiled model
+    with the exported one: cash, value and units bought.
+  * On the old package it fails (`Supplier.candidates` typed int); on the recompiled one it
+    passes.
+  * Found on the way: an item space created before a base-space Reference changes keeps the old
+    Reference. The sample re-creates `Path[0]` around the block, the same work-around as the
+    FX test.
+* **An LP decision with no eligible candidate** (ABS-3's `bench/repro_lp_no_eligible.py`)
+  already returns a no-trade plan on this head (fixed by FW-1's `7764c24`).
+  `tests/test_live.py::test_lp_decision_with_no_eligible_candidate` keeps it so.
+* **Build naming** (ABS-3's 41c3a53 issue): the compiled almcore copy is links made at build
+  time, so a module added to the source since (plancheck.py) was missing from it.
+  `almcore_path.setup()` now refuses a copy that misses a source module or whose kernel source
+  changed since the build, and names them.
+
 **Open minors** (not blocking):
+* an extinguished tranche keeps its units until the legal final (m1 of the 11th check; its
+  value and receipts are zero, so only the unit count shows it);
 * `cut_effect` per key (optional, tenth check);
 * FW-1's hooks: extra declared collect outputs without redeclaring `Path.set_collect`, a
   compile hook for a framework's Spaces / spec / trace sample, a public way to set collect

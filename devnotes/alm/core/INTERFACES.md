@@ -77,8 +77,16 @@ per unit (reserved book-value column, NaN unknown), `pk_last_month`.
 
 ```python
 FlowBook(contracts, ccy_names, R[row, month], V[row, node], conv, K=None[row, node, j],
-         k_labels=(shock labels of K's columns), source='', E=None[row, node, month])
+         k_labels=(shock labels of K's columns), source='', E=None[row, node, month],
+         last=None[row], L=None[row, node])
 ```
+
+* `L[row, node]` (float): the model month of the row's **last expected receipt as of node**
+  `node`, stated by the supplier (NaN where not stated). It is the row's tenor at a decision
+  (`expected_last(node)`, read by `unit_table` and `saa.bucket_keys`) and must not depend on
+  the run's horizon. Where `L` is not stated, the tenor falls back to E's last month with a
+  receipt larger than `E_RTOL` (1e-12) x the row's largest expected receipt, which is
+  truncated at the horizon when the row outlives it (ABS-3 change 3, the 11th check's M1).
 
 * `R`: **realised** receipts per unit in model month `month` on the path, local currency of
   the row: read only month by month, as they are received. `E`: receipts per unit in month

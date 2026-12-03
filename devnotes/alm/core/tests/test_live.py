@@ -275,3 +275,21 @@ def test_decision_inputs_not_recomputed():
     finally:
         helpers.struck_pool = real
         model.close()
+
+
+def test_lp_decision_with_no_eligible_candidate():
+    """ABS-3 (bench/repro_lp_no_eligible.py): an optimiser decision where no candidate is
+    eligible (tranches only, no deal offered) decides on the held units alone -- it buys nothing
+    and does not raise (it raised in the mandate layer's 0-row columns; the explicit column
+    counts of FW-1's 7764c24 fixed it)."""
+    from almcore.portfoliolib import RunSpec, StrategySpec
+    from model import build
+    T = 24
+    spec = RunSpec(horizon=T, strategy=StrategySpec('mandate', (('eligible', (('sector', ('SPV',)),)),)))
+    m = build.build_model(model_name='NOELIG', horizon=T, specs={0: spec}, liabilities='annuity')
+    try:
+        pl = m.Path[0].Run[0].decision(11)['plan']
+        assert pl.method == 'lp' and len(pl.buy_rows) == 0
+        assert m.Path[0].Run[0].Decision[11].inputs().cand.eligible.sum() == 0
+    finally:
+        m.close()

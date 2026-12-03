@@ -49,7 +49,9 @@ every branch once on small data:
   908 a forward view from node 12 (FromRun of 900); 909 the Scaled opening (the shared opening
   book's unit economics on the path, one decision); 910 the LP with monthly reinvestment (the
   default source, 'hybrid': the decision's purchases, then the SAA); 911 pro-rata reinvestment with monthly cohorts merged; 912 two months, aggregated by
-  Path.collect (a collect recomputes its path: kept short);
+  Path.collect (a collect recomputes its path: kept short); 913 / 914 the LP and the rule
+  buying the supplier's rows (flow candidates on and the supplier offering at 11 and 23
+  for them, restored after);
 * months: every month of those runs: the opening, non-decision months, decision months
   (11, 23, 35), maturities, new cohorts, merges, margin calls with and without a buffer,
   funding sales, a decision-month funding top-up;
@@ -78,6 +80,34 @@ CAL = m.Compression.CalibValuation is not None       # the calibration pair is b
 if CAL:
     m.Compression.ratio = 2.0                         # the compression branch
 STRESS, FWD = {stress_id}, views.forward_id(0, 12)
+# supplied rows bought at a decision (ABS-3): the candidates offered by the supplier, then
+# bought -- Decision.new_flow_cohort / new_flow_units typed from a book, not from their 0
+fc, sup = m.Universe.flow_candidates, m.Path.Supplier.supplier
+m.Universe.flow_candidates = True
+m.Path.Supplier.supplier = dict(sup, offer_months=(11, 23))
+try:                                  # an existing item space keeps the old References
+    del m.Path[0]
+except (KeyError, ValueError):
+    pass
+P = m.Path[0]
+for k in (13, 14):
+    R = P.Run[TB + k]
+    for t in range(R.v0() - 1, R.last() + 1):
+        R.cash(t); R.coll(t); R.qty(t); R.value(t)
+    for t in range(R.v0(), R.last() + 1):
+        if R.is_decision(t):
+            D = R.Decision[t]
+            D.plan(); D.flow_pool(); D.new_flow_cohort(); D.new_flow_units(); D.new_cohort()
+            D.new_units(); D.n_offered()
+    R.position(R.last())
+bought = [t for k in (13, 14) for t in range(H) if P.Run[TB + k].is_decision(t)
+          and len(P.Run[TB + k].decision(t)['flow_units'])]
+m.Universe.flow_candidates = fc
+m.Path.Supplier.supplier = sup
+del m.Path[0]                         # types are logged at the call; the sample below
+                                      # recomputes path 0 with the References restored
+if not bought:
+    raise SystemExit('trace sample: no supplied row bought (Decision.new_flow_cohort untraced)')
 plan = {{0: (0, 1, 2, 3, 4, 9, 10, 11), STRESS: (5, 6, 7), FWD: (8,)}}
 for s, ks in plan.items():
     P = P_ = m.Path[s]
@@ -170,6 +200,8 @@ def trace_specs(T, opening_book, opening_weights, n_rows=3):
     plain = Position(books=((0, small),), units=(w,), cash=(('USD', 1.0e5), ('EUR', 2.0e4)))
     lp = StrategySpec('mandate')
     nb = (('buffer_method', 'none'),)
+    rich = Position(books=((0, small),), units=(w,), cash=(('USD', 3.0e6),))
+    spv = (('eligible', (('sector', ('SPV',)),)),)
     k = TRACE_BASE
     return {
         k + 0: RunSpec(horizon=H, opening=pos, haircuts=hc, label='trace: rule, position'),
@@ -201,6 +233,14 @@ def trace_specs(T, opening_book, opening_weights, n_rows=3):
                         strategy=StrategySpec('rule', (('between', 'reinvest'),
                                                        ('reinvest_issuers', 2)))),
         k + 12: RunSpec(horizon=min(2, T), opening=Scaled(), label='trace: aggregation (collect)'),
+        # supplied rows bought at a decision (ABS-3: no trace run bought one, so the compiled
+        # Decision.new_flow_cohort was typed from its int 0 and raised when a decision bought a
+        # row): cash to invest, only the supplier's rows eligible; the sample evaluates them
+        # with Universe.flow_candidates on
+        k + 13: RunSpec(horizon=H, opening=rich, strategy=StrategySpec('mandate', spv),
+                        label='trace: LP buys supplied rows'),
+        k + 14: RunSpec(horizon=H, opening=rich, strategy=StrategySpec('rule', spv),
+                        label='trace: rule buys supplied rows'),
     }
 
 
