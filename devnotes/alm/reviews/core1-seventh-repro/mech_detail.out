@@ -1,0 +1,60 @@
+=== decision 0 15 11 margin_sales 0.0 swap_notional 1122681 gap_left {'0:24': 706071, '0:60': 1598221, '0:120': 8007, '1:120': 1, '1:240': 262}
+   floor_gap 5.56
+   exec fits=False sell     17 want     100000.0 done     100000.0 col 2 blocked_by_short_cols=False
+   exec fits=False sell     18 want      50000.0 done      50000.0 col 3 blocked_by_short_cols=False
+   exec fits=False sell     19 want      50000.0 done      50000.0 col 7 blocked_by_short_cols=False
+   strike over_only=True actions 7 margin_need -884343.7 sellable 1419518.1 room 884578.2 buffer 0.0 notional 1161802
+   exec fits=True buy     233 want     109325.4 done     109325.4 col 0 blocked_by_short_cols=False
+   exec fits=True buy     235 want     370670.1 done     370670.1 col 2 blocked_by_short_cols=False
+   exec fits=True buy     236 want     254588.6 done     254588.6 col 3 blocked_by_short_cols=False
+   exec fits=True buy     237 want     145026.8 done     145026.8 col 4 blocked_by_short_cols=False
+   exec fits=True buy     243 want     112924.7 done     112924.7 col 5 blocked_by_short_cols=False
+   exec fits=True buy     244 want     134868.9 done     134868.9 col 6 blocked_by_short_cols=False
+   exec fits=True buy     245 want      16252.1 done      16252.1 col 7 blocked_by_short_cols=False
+   ('after kr_sales', 975840.681904397)
+   ('margin_branch', -884321.7152402765, 884343.743882647)
+   exec fits=False unbuy   243 want      36209.9 done      36209.9 col 5 blocked_by_short_cols=False
+   exec fits=False unbuy   244 want        108.0 done        108.0 col 6 blocked_by_short_cols=False
+   exec fits=False unbuy   245 want        287.1 done        287.1 col 7 blocked_by_short_cols=False
+   exec fits=False buy     233 want     485402.8 done          0.0 col 0 blocked_by_short_cols=False
+   exec fits=False buy     234 want     373405.7 done          0.0 col 1 blocked_by_short_cols=False
+   exec fits=False buy     235 want        686.6 done          0.0 col 2 blocked_by_short_cols=False
+   exec fits=False buy     241 want         24.9 done          0.0 col 8 blocked_by_short_cols=False
+=== decision 0 24 11 margin_sales 0.0 swap_notional 136603 gap_left {'0:24': 1238547, '0:60': 2158063, '1:60': 28, '1:240': 35}
+   floor_gap 0.00
+   exec fits=False sell     15 want      27116.8 done      27116.8 col 2 blocked_by_short_cols=False
+   exec fits=False sell     16 want      13558.4 done      13558.4 col 3 blocked_by_short_cols=False
+   exec fits=False sell     17 want      13558.4 done      13558.4 col 7 blocked_by_short_cols=False
+   strike over_only=True actions 6 margin_need -39163.8 sellable 235271.6 room 39184.0 buffer 0.0 notional 145445
+   exec fits=True buy     235 want      55498.1 done      55498.1 col 2 blocked_by_short_cols=False
+   exec fits=True buy     236 want       9909.9 done       9909.9 col 3 blocked_by_short_cols=False
+   exec fits=True buy     237 want       3515.5 done       3515.5 col 4 blocked_by_short_cols=False
+   exec fits=True buy     243 want      30621.5 done      30621.5 col 5 blocked_by_short_cols=False
+   exec fits=True buy     244 want      36572.1 done      36572.1 col 6 blocked_by_short_cols=False
+   exec fits=True buy     245 want       4407.1 done       4407.1 col 7 blocked_by_short_cols=False
+   ('after kr_sales', 3591551.9630685323)
+   ('margin_branch', -39099.34093915779, 39163.792882005786)
+   exec fits=False unbuy   243 want       8143.7 done       8143.7 col 5 blocked_by_short_cols=False
+   exec fits=False unbuy   244 want         49.4 done         49.4 col 6 blocked_by_short_cols=False
+   exec fits=False unbuy   245 want         79.6 done         79.6 col 7 blocked_by_short_cols=False
+   exec fits=False buy     228 want     394915.3 done          0.0 col 0 blocked_by_short_cols=False
+   exec fits=False buy     229 want     494141.4 done          0.0 col 1 blocked_by_short_cols=False
+   exec fits=False buy     235 want       1141.4 done          0.0 col 2 blocked_by_short_cols=False
+=== decision 0 38 11 margin_sales 0.0 swap_notional 233304 gap_left {'0:24': 420487, '0:120': 4985}
+   floor_gap 0.06
+   exec fits=False sell     15 want      27116.8 done      27116.8 col 2 blocked_by_short_cols=False
+   exec fits=False sell     16 want      13558.4 done      13558.4 col 3 blocked_by_short_cols=False
+   exec fits=False sell     17 want      13558.4 done      13558.4 col 7 blocked_by_short_cols=False
+   strike over_only=True actions 6 margin_need -814263.0 sellable 264049.1 room 814284.5 buffer 0.0 notional 123778
+   exec fits=True buy     235 want      62795.8 done      62795.8 col 2 blocked_by_short_cols=False
+   exec fits=True buy     236 want      16509.0 done      16509.0 col 3 blocked_by_short_cols=False
+   exec fits=True buy     237 want       4783.6 done       4783.6 col 4 blocked_by_short_cols=False
+   exec fits=True buy     243 want      15882.6 done      15882.6 col 5 blocked_by_short_cols=False
+   exec fits=True buy     244 want      18969.0 done      18969.0 col 6 blocked_by_short_cols=False
+   exec fits=True buy     245 want       2285.8 done       2285.8 col 7 blocked_by_short_cols=False
+   ('after kr_sales', 3550337.4180530813)
+   ('margin_branch', -814196.8605157256, 814263.00374626)
+   exec fits=False unbuy   244 want         25.6 done         25.6 col 6 blocked_by_short_cols=False
+   exec fits=False unbuy   245 want         41.3 done         41.3 col 7 blocked_by_short_cols=False
+   exec fits=False buy     228 want     398850.0 done     109595.7 col 0 blocked_by_short_cols=False
+   exec fits=False buy     235 want       1109.0 done          2.4 col 2 blocked_by_short_cols=False

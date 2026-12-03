@@ -1,0 +1,6 @@
+run 0 gap_left sum 227342 -> keyorder 227342 | turnover 0.1283 -> 0.1283 | bidoffer 4811.1 -> 4811.1
+run 3 gap_left sum 352142 -> keyorder 352142 | turnover 0.1649 -> 0.1649 | bidoffer 5846.3 -> 5846.3
+run 15 gap_left sum 10654712 -> keyorder 10422228 | turnover 0.4454 -> 0.4454 | bidoffer 12001.5 -> 12000.7
+run 22 gap_left sum 447052 -> keyorder 447382 | turnover 0.4423 -> 0.4423 | bidoffer 10865.5 -> 10865.5
+run 24 gap_left sum 14952648 -> keyorder 14952648 | turnover 0.1292 -> 0.1292 | bidoffer 1718.3 -> 1718.3
+run 38 gap_left sum 1602751 -> keyorder 1617047 | turnover 1.1142 -> 1.1142 | bidoffer 6233.5 -> 6234.5

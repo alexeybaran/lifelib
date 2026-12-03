@@ -1,0 +1,34 @@
+decision 0 1 11 base 1135749 objective lex -787.746314 nolex -787.746933
+  parts lex - nolex: {'bidoffer_bonds': 1.24e-07, 'bidoffer_derivs': 0.000619017}
+  buy row 10 kind 0 ccy 0 issuer 13 tenor_band 1 price 1.0010 cost/unit 0.001 carry 0.006 idkey 0.985736: lex 0.0000 nolex 34051.4588
+  buy row 11 kind 0 ccy 0 issuer 13 tenor_band 2 price 1.0010 cost/unit 0.001 carry 0.006 idkey 0.825209: lex 34051.4588 nolex 0.0000
+  buy row 37 kind 0 ccy 0 issuer 16 tenor_band 1 price 1.0010 cost/unit 0.001 carry 0.0064 idkey 0.173727: lex 30741.5341 nolex 0.0000
+  buy row 38 kind 0 ccy 0 issuer 16 tenor_band 2 price 1.0010 cost/unit 0.001 carry 0.0064 idkey 0.559556: lex 3330.9374 nolex 34072.4715
+  buy row 55 kind 0 ccy 0 issuer 18 tenor_band 1 price 1.0010 cost/unit 0.001 carry 0.0063 idkey 0.887302: lex 0.0000 nolex 30229.0986
+  buy row 56 kind 0 ccy 0 issuer 18 tenor_band 2 price 1.0010 cost/unit 0.001 carry 0.0063 idkey 0.555008: lex 34072.4715 nolex 3843.3729
+  buy row 82 kind 0 ccy 0 issuer 3 tenor_band 1 price 1.0015 cost/unit 0.0015 carry 0.01 idkey 0.345767: lex 34072.4715 nolex 0.0000
+  buy row 83 kind 0 ccy 0 issuer 3 tenor_band 2 price 1.0015 cost/unit 0.0015 carry 0.01 idkey 0.865385: lex 0.0000 nolex 34072.4715
+  buy row 228 kind 1 ccy 0 issuer -1 tenor_band 1 price 0.0000 cost/unit 3.9015e-05 carry 0 idkey 0.807655: lex 323367.0862 nolex 323352.0664
+  buy row 235 kind 1 ccy 0 issuer -1 tenor_band 3 price 0.0002 cost/unit 0.000178864 carry 0 idkey 0.421659: lex 75614.9879 nolex 75614.8028
+  buy row 236 kind 1 ccy 0 issuer -1 tenor_band 4 price 0.0003 cost/unit 0.00031881 carry 0 idkey 0.910663: lex 8736.3991 nolex 8736.3993
+  sell (0, 0) lex 34418.6774 nolex 34418.6768
+  fx lex [18994.15357044] nolex [18994.15357044]
+  turnover lex {'base': 1135749.0511, 'cap': inf, 'forced_need': 0.0, 'sales': 269871.9235, 'purchases': 769037.7723, 'turnover': 269871.9235, 'forced_sales': 0.0, 'discretionary_sales': 269871.9235, 'deriv_notional_traded': 513577.443, 'bidoffer_bonds': 1342.6492, 'bidoffer_derivs': 42.1427, 'sales_share': 0.2376, 'purchases_share': 0.6771, 'turnover_share': 0.2376, 'bidoffer_share': 0.0012}
+  turnover nolex {'base': 1135749.0511, 'cap': inf, 'forced_need': 0.0, 'sales': 269871.9229, 'purchases': 769037.7723, 'turnover': 269871.9229, 'forced_sales': 0.0, 'discretionary_sales': 269871.9229, 'deriv_notional_traded': 513562.2383, 'bidoffer_bonds': 1342.6492, 'bidoffer_derivs': 42.1421, 'sales_share': 0.2376, 'purchases_share': 0.6771, 'turnover_share': 0.2376, 'bidoffer_share': 0.0012}
+decision 1 62 5 base 1186268 objective lex -819.39204 nolex -819.393964
+  parts lex - nolex: {'bidoffer_bonds': 3.85e-07, 'bidoffer_derivs': 0.001923398, 'carry': -0.0}
+  buy row 19 kind 0 ccy 0 issuer 14 tenor_band 1 price 1.0010 cost/unit 0.001 carry 0.0065 idkey 0.952706: lex 1018.2382 nolex 35018.2710
+  buy row 20 kind 0 ccy 0 issuer 14 tenor_band 2 price 1.0010 cost/unit 0.001 carry 0.0065 idkey 0.966305: lex 34569.8062 nolex 569.7735
+  buy row 100 kind 0 ccy 0 issuer 5 tenor_band 1 price 1.0015 cost/unit 0.0015 carry 0.01045 idkey 0.838221: lex 0.0000 nolex 35588.0444
+  buy row 101 kind 0 ccy 0 issuer 5 tenor_band 2 price 1.0015 cost/unit 0.0015 carry 0.01045 idkey 0.497596: lex 35588.0444 nolex 0.0000
+  buy row 109 kind 0 ccy 0 issuer 6 tenor_band 1 price 1.0015 cost/unit 0.0015 carry 0.0104 idkey 0.153881: lex 35588.0444 nolex 0.0000
+  buy row 110 kind 0 ccy 0 issuer 6 tenor_band 2 price 1.0015 cost/unit 0.0015 carry 0.0104 idkey 0.260102: lex 0.0000 nolex 35588.0444
+  buy row 172 kind 0 ccy 0 issuer 26 tenor_band 1 price 1.0025 cost/unit 0.0025 carry 0.01845 idkey 0.110947: lex 35588.0444 nolex 0.0000
+  buy row 173 kind 0 ccy 0 issuer 26 tenor_band 2 price 1.0025 cost/unit 0.0025 carry 0.01845 idkey 0.325033: lex 0.0000 nolex 35588.0444
+  buy row 228 kind 1 ccy 0 issuer -1 tenor_band 1 price 0.0000 cost/unit 3.86877e-05 carry 0 idkey 0.807655: lex 334725.2067 nolex 334676.5612
+  buy row 235 kind 1 ccy 0 issuer -1 tenor_band 3 price 0.0002 cost/unit 0.000181218 carry 0 idkey 0.421659: lex 78968.7252 nolex 78968.4964
+  buy row 236 kind 1 ccy 0 issuer -1 tenor_band 4 price 0.0003 cost/unit 0.000329431 carry 0 idkey 0.910663: lex 10029.5197 nolex 10029.5198
+  sell (0, 0) lex 35876.0285 nolex 35876.0267
+  fx lex [17424.90107094] nolex [17424.90107094]
+  turnover lex {'base': 1186268.1468, 'cap': inf, 'forced_need': 0.0, 'sales': 280168.7222, 'purchases': 804522.0035, 'turnover': 280168.7222, 'forced_sales': 0.0, 'discretionary_sales': 280168.7222, 'deriv_notional_traded': 542380.518, 'bidoffer_bonds': 1398.6908, 'bidoffer_derivs': 46.2059, 'sales_share': 0.2362, 'purchases_share': 0.6782, 'turnover_share': 0.2362, 'bidoffer_share': 0.0012}
+  turnover nolex {'base': 1186268.1468, 'cap': inf, 'forced_need': 0.0, 'sales': 280168.7203, 'purchases': 804522.0035, 'turnover': 280168.7203, 'forced_sales': 0.0, 'discretionary_sales': 280168.7203, 'deriv_notional_traded': 542331.6438, 'bidoffer_bonds': 1398.6908, 'bidoffer_derivs': 46.204, 'sales_share': 0.2362, 'purchases_share': 0.6782, 'turnover_share': 0.2362, 'bidoffer_share': 0.0012}

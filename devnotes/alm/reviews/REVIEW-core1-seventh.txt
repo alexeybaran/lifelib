@@ -1,0 +1,345 @@
+CORE-1 SEVENTH REVIEW (adversarial, narrow follow-up)
+Code ead1416, head f23970d, reviewed against a50f502 (the sixth review's head; code 437f45c)
+=====================================================================================================
+
+Checkout: /home/user/alm_build/review-core1-adv/devnotes/alm/core, detached at f23970d.
+- Nothing in it was modified; `git status --short` is empty at the end.
+- The a50f502 worktree used for "before" (rev7-scratch/wt-a50f502) has been removed
+  (`git worktree list` no longer shows it).
+
+Method
+- HOME=/home/user/alm_build/rev2home. The compiled kernels were reused: legkern and context are
+  unchanged a50f502..f23970d. The T=36 fixture was exported by the test run.
+- "Before" = a50f502:
+  - a pkg copy in rev7-scratch/bhome whose symlinks point at the a50f502 worktree, with the
+    same .so files;
+  - the fixture exported there.
+- No modelx-cython compile was run, and no w1_build, parity build, rerun.sh or W1 run.
+- One heavy Python process ran at a time, peak resident about 550 MB.
+- Every script and output named below is in /home/user/alm_build/rev7-scratch/.
+
+Tags
+- CONFIRMED: reproduced by a script, with the output named.
+- BY READING: argued from the code, not executed.
+
+VERDICT: NOT FIT TO MERGE. There is one major finding (M1, a key-rate regression the diff
+introduces). The tie-break and the netting claims largely hold.
+
+---------------------------------------------------------------------------------------------------
+(0) TESTS, IDENTITIES, REPLAY                                                    run_tests.sh, *.out
+---------------------------------------------------------------------------------------------------
+  library, compiled (test_almcore + test_mandate)   53 passed                  pytest_lib.out
+  library, ALMCORE_PURE=1 (both files)              52 passed, 1 skipped       pytest_lib_pure.out
+  model, exported fixture                           122 passed, 147 s          pytest_model.out
+  live modelx                                       5 passed, 231 s            pytest_live.out
+These match the REPORT.
+- The REPORT's "pure 25 (+1 skipped)" is test_almcore.py alone, as rerun.sh runs it. That is
+  consistent.
+
+Identities and replay (identities7.py -> identities7.out)
+- 17 run/path pairs:
+  - rule: 0, 15 (3 paths), 24, 38, 13 (bonds, 2 paths), 3 (2 paths), 22, 27/9003, 47;
+  - LP: 64, 62, 1, 16/9004.
+- max |id_cash| / value <= 1.2e-16 and max |id_value| / value <= 5.3e-16.
+- Replay: monthly cash <= 1.7e-14, collateral <= 1.5e-14, units 0, short_min = 0 and
+  oversold_max = 0.
+- The identities and the replay HOLD.
+
+Derivative bid-offer, packages included (bo_check7.py)
+- Plan diagnostics vs Σ|units| × cost_deriv: <= 1e-10 relative on 9 runs.
+- The per-unit column in identities7.out excludes packages, so its larger numbers are not
+  findings.
+
+Every rule decision re-decides to the identical plan (224 of 224, rule_after.analysis).
+
+---------------------------------------------------------------------------------------------------
+(1) VERDICTS PER CLAIM
+---------------------------------------------------------------------------------------------------
+T  LP tie-break                                    PARTLY
+   (a) keys unique/stable                          PASS (one positional key, m7)
+   (b) keyed objective conditioning                PASS (BY READING; keys in [1,2), O(1) vs 1e-9)
+   (c) face sound / ties only                      FAIL on "a 1e-6-relative tie is not overridden" (m1);
+                                                   stable across seeds/perturbations PASS
+   (d) relaxed / clip / pricing / warm             PARTLY (no pass on relaxed decisions; run 16
+                                                   fast != cold at 1e-3 units; m5)
+   (e) nolex branch, cost                          PASS (exercised; +11% on the fixture, m6)
+   (f) bench/tiebreak.py on the fixture            done (lp_sweep.py)
+R  rule overlay                                    the stated properties PASS. The change FAILS
+                                                   on its effect: key-rate gaps the previous
+                                                   version closed are left open (M1); 'bonds'
+                                                   regression explained (m2); ladder (m3)
+M3 'at_next_decision'                              PASS (formula exact; never below current).
+                                                   REPORT's reason for W1 equality is inaccurate (m8)
+M4 reinvest_sold test                              PARTLY: (i) bites, (ii) is a tautology (m4)
+REPORT "Sixth check" numbers                       PASS (25 of 25 spot-checked)
+
+---------------------------------------------------------------------------------------------------
+(2) MAJOR
+---------------------------------------------------------------------------------------------------
+M1. The m2 fix leaves large key-rate gaps open that a50f502 closed. CONFIRMED
+(rule_scan.py -> rule_before/after.jsonl, rule_cmp.py -> rule_cmp.out, mech_detail.py ->
+mech_detail.out, krctx.py, bonds_variants.py finalraise -> finalraise.out).
+
+At the FIRST decision (month 11, so same history and same inputs) of runs 15 (explicit
+position), 24 (operating cash 70%) and 38 (issuer limit 3%), on all four paths, gap_left (the
+rule's own diagnostic, Σ beyond band):
+
+    run | a50f502 | f23970d   | margin a50f502 sold for it
+    15  |  57,651 | 2,312,563 | 46
+    24  | 667,167 | 3,396,672 | 62
+    38  |     159 |   425,472 | 10
+
+Asset vs liability key rates after the plan (krctx.py), path 0, EUR:
+- run 15: 2y -2.28M vs -1.50M (+52%), 5y -4.46M vs -2.73M (+64%).
+  a50f502: -1.55M / -2.72M, inside the band.
+- run 24: 2y -0.19M / 5y -0.43M vs -1.50M / -2.73M (88% / 84% short).
+
+Over all rule runs on 4 paths, the summed gap_left changes from 26.3M to 39.7M. Most runs fall
+(run 0: 715k -> 227k), but these rise:
+- run 15: 0.49M -> 10.65M
+- run 24: 5.2M -> 15.0M
+- run 38: 26k -> 1.6M
+- run 22 at month 23: 21k -> 217k
+
+Mechanism (mech_detail.out, run 15, month 11, path 0)
+1. Before the purchases, room = 884k, and the whole netted plan "fits" (plan_margin = -884k,
+   rules.py:829). So no margin is raised and nothing is reserved for the later swaps.
+   - a50f502 reserved `rest = plan_margin(plan_swaps(False))`; the diff deletes it.
+2. The purchases (882k) then spend the room.
+3. The bought bonds overshoot EUR 2y/5y sensitivity.
+4. The final overlay (`execute(plan_swaps(False))`, rules.py:922, "within the room: no sale
+   after a purchase") wants payers 485k + 373k. action_cap cuts them to 0.
+
+Counterfactual: let the final overlay raise margin as a50f502 did (finalraise.out). It sells
+8-65 of bonds for margin and closes the gaps:
+- run 15: 0
+- run 38: 0
+- run 24: 629k (a50f502: 667k)
+
+So 46 of margin is traded for a 2.3M key-rate mismatch. The owner's rule is "the rule strategy
+closes key-rate gaps with swaps". The REPORT does not disclose the regression, and no test sees
+it: the new test asserts only the absence of margin sales after purchases.
+
+Fix
+- Before the purchases, reserve the margin of the post-purchase overlay: re-plan
+  plan_swaps(False) after a trial purchase pass, or iterate purchases -> overlay need -> unbuy
+  that much of the purchases (no bid-offer) -> strike.
+- Alternatively, let the final overlay reduce this decision's own bond purchases (an 'unbuy'
+  of bonds, not a sale).
+- Test: on every rule decision, gap_left after <= gap_left of the same decision at a50f502,
+  or an absolute bound per key relative to |L_kr|. At minimum, runs 15/24/38 month 11.
+
+---------------------------------------------------------------------------------------------------
+(3) MINOR (ranked)
+---------------------------------------------------------------------------------------------------
+m1 (T c). The pass overrides plans that are not ties. Its tie test is ABSOLUTE (1e-7 per unit of
+the column), not relative. CONFIRMED (lp_sweep.py -> lp_sweep.jsonl, lp_analyse.out;
+lp_detail.out; t_pair.py -> t_pair.out; t_constructed.jsonl).
+
+Fixture (220 LP decisions on paths 0/1/9003/9004; 204 optimal, 16 relaxed)
+- The pass changes the plan in 75 of 204.
+- In all 75, the plan without it was itself stable under seeds 7/13 and a 1e-12 perturbation.
+- At LEX_TOL = 1e-9 the pass returns the unpassed plan in all 75.
+- Objective given up:
+  - max 0.0019 (2.35e-6 of the objective, 1.6e-5 bp of base);
+  - more than 1e-6 relative in 20 decisions (runs 62-66 month 5, runs 1/11/17/18/... month 11).
+- Example (lp_detail.out), run 62, month 5, path 1:
+  - the pass swaps 35,588 units between same-issuer bonds of adjacent tenor bands (rows 100/101,
+    109/110, 172/173: equal price, cost and carry);
+  - it then needs 49 more swap notional: bidoffer_derivs +0.0019.
+
+Constructed problem (t_pair.out): x1 + x2 >= 1 with c2 = c0 (1 + d), keys preferring x2.
+- The pass overrides the cheaper x1 whenever c0·d <= 1e-7.
+  - c0 = 1e-3 (the fixture's bond bid-offer per unit is 0.001-0.0025): d = 1e-5 is overridden,
+    giving up 1e-5 relative.
+  - c0 = 0.1: d = 1e-6 is overridden. At 1e-2, ties up to 1e-5 relative are overridden.
+- At the threshold itself (c0·d = 1e-7) seeds/perturbations give two plans. Any threshold has
+  this knife edge.
+- Stability is otherwise perfect: 1 plan per regime under seeds 0/7/13/99 and two 1e-12
+  perturbations.
+
+Money: negligible. Spec: fails the explicit check "a 1e-6-relative tie must not be overridden".
+
+Fix
+- Make the face tolerance relative to each column's cost scale (e.g. 1e-9·max(1, |c_j|) or
+  1e-6·|c_j|).
+- Or, after the pass, reject it when (z_lex - z) / |z| > 1e-9.
+- Re-measure W1. REPORT's sweep_after "nolex" row (tolerance 1e-9 alone) already gave 0 of 196.
+
+m2 (R, 'bonds' setting). Cause of the regression: the netted plan is executed in CANDIDATE-INDEX
+order, not key order. CONFIRMED (bonds_variants.py -> bonds_*.jsonl, bonds_cmp.out, mech_13.out).
+
+The code
+- rules.py:632: `sorted(net.items(), key=(kind == 'buy', candidate index))`.
+- a50f502 executed the plan as planned: keys from the longest, per currency.
+- In 'bonds' mode the final overlay is room-capped (fits False). The room now goes first to
+  candidate 228, the EUR 2y swap with the most notional per unit of risk (mech_13.out: 293,758
+  units, then 10y/20y capped to 23,685 / 1.3 / 0).
+- At month 11 (same history): swap notional 161k -> 317k, gap_left 370k -> 432k.
+- The 10y/20y gaps left are then sold in bonds at the next decision: kr bond sales at month 23,
+  0:60: 118,842 -> 134,944 (path 0).
+
+Fixture run 13, all decisions, path 0
+
+    variant                                       | turnover | kr bond sales | swap notional
+    a50f502                                       | 0.4136   | 443,104       | 387,660
+    f23970d                                       | 0.4266   | 459,207       | 547,406
+    f23970d + a50f502's room()                    | identical to f23970d
+    f23970d + one pass                            | identical to f23970d
+    f23970d with execution in planned order       | 0.4152   | 445,045       | 375,726
+
+- Executing in planned order ('keyorder', a one-line change: iterate net.items()) restores
+  a50f502 within 0.4%.
+- It is not room(), not the passes, and not netting leaking into bonds mode.
+- It is a defect: the documented priority is keys from the longest.
+- In swaps mode the ordering matters little on the fixture (swaps_keyorder.out).
+- I could not re-run W1 run 10; the same mechanism should explain the reported 30.6% -> 39.8%.
+
+Fix: keep insertion order (net.items()) or sort by (kind, currency, -key).
+
+m3 (R). plan_swaps re-applies ladder_cap(i), measured on the real book B, in every pass. A
+ladder-capped key therefore re-buys its cap each pass, and the plan reaches up to 6× the cap.
+'unbuy' is not checked against the ladder at all. CONFIRMED (nc_detail.out, ladder_check.out,
+ladder_scan.py -> ladder_cmp.out).
+
+- All 7 non-converged plan_swaps calls (6 passes, still moving) are this.
+  - Example: USD 2y swap 238 at 2,472.9 units per pass, planned 12,644 = 5.1× its cap.
+  - Run 0 at month 23, rows 0:15 / 0:22 / 9003:3 / 0:20.
+- Ladder (cash + receipts - need, rules' own measure) short after the plan:
+  - a50f502: 75 decisions, Σ 2,481, worst -94;
+  - f23970d: 100 decisions, Σ 24,824, worst -1,024 (run 20/15, month 11, USD);
+  - 29 decisions are short now and were not short before.
+- The iteration always terminates: passes <= 6, strike rounds <= 3 + 3 + 1, raise <= 3,
+  give_back <= 3. It does not oscillate.
+
+Fix: track the simulated cash/ladder in plan_swaps (ladder_cap on the simulated book), and cap
+'unbuy' by the ladder.
+
+m4 (M4). Test (ii) of test_reinvestment_happens_and_is_not_force_sold (test_model.py:1129) is a
+tautology. CONFIRMED (m3_analyse.out).
+- forced_sales = min(sales, forced_need) by definition (xmandate.py:323).
+- So forced = min(sold, forced_sales) <= forced_need always, and sold >= forced >= 0 always.
+- It holds on every decision of the 'current'-target runs, which force-sell reinvested units:
+  - run 46: 62,399 sold, all forced;
+  - run 48: 274,313;
+  - run 63: 269,139 sold, 68,466 forced.
+- (i) does bite: run 1 (no reinvestment) spends 0, so `max(spent) > 0` fails.
+Fix: bound the forced sale of reinvested units against what the target promised, e.g.
+sold_of_reinvested <= max(0, forced_need - (liquidity at the decision without the
+reinvestment)). Or assert it on runs 29/62 and show it fails on 46/63.
+
+m5 (T d). Relaxed decisions get no tie-break, and one warm decision differs from cold. CONFIRMED.
+- outcome() returns the relaxation result (solve.py:363) and the presolve-retry 'Optimal'
+  (solve.py:357) without lex_pass.
+- 2 of 16 relaxed fixture decisions move with the seed: run 25, month 23, paths 1/9003, up to
+  1.1e-4 units (rel 8e-6).
+- 'fast' (warm) against a cold one-shot: run 16, month 23 differs by up to 1.0e-3 units (rel
+  1.2e-5) on all 4 paths. Other pairs are within 1.4e-7: run 1 against run 18 'exact'.
+- Candidate-order shuffle: 2 optimal decisions differ by <= 1.5e-5 units.
+- PYTHONHASHSEED 0/1/2: identical on all 220.
+- These are noise-level, but "same plan" holds at about 1e-5, not at the bench's 1e-6 + 1e-6.
+
+m6 (T e). Cost.
+- Fixture (lp_time.out, 204 decisions × 3): the pass costs +11% over the same tolerance without
+  it, and +9% over the earlier mechanism. Pass internals: 0.5 ms mean.
+- REPORT's "+8%" compares two different sweeps (sweep_before 0.0384 against sweep_after 0.0414).
+- The cycle's own sweep (cycle_ead1416/tiebreak_sweep.jsonl) gives:
+  - +11% for the pass alone (0.0417 -> 0.0463);
+  - +32% against the earlier mechanism (0.0350 -> 0.0463).
+- w1_lex_time: decision time rises 10.06 -> 10.61 s (+5.5%) although the pass itself is
+  0.175 s (1.6%). REPORT quotes 1.6%.
+
+m7 (T a). The derivative sale-group key is positional, not an identity: DERIV0 + held row
+position (xmandate.py:200). BY READING.
+- On the fixture a held-table shuffle changed nothing.
+- Bond group codes (ccy*100 + rating)*1000 + band reach DERIV0 = 500,000 for ccy >= 5.
+- Candidate keys (pool row in the hash) are unique, and a candidate shuffle leaves them attached.
+
+m8 (M3). Formula and code agree exactly: m3_targets.py, 512 months with K > 0, max |diff| = 0.
+'at_next_decision' >= 'current' everywhere, and 'next_decision' >= 'at_next_decision'.
+- The two targets DIFFER in 338 of 512 fixture months (every annual run, K up to 11).
+  Three-way example, run 49, path 1, month 15: current 3,115 / at_next 111,656 / next 134,997.
+- They reinvest differently only where liquidity lies above floor + at_next: 6 months, run 47.
+  Example, path 0, month 15: 3,258 against 0.
+- On the LP runs (49 vs 30, 64 vs 62) liquidity never does, hence identical results.
+- So W1 4 == 14 to the last digit is plausible. REPORT.md:625's reason ("the requirement of the
+  months between never exceeds both") is not what happens on the fixture.
+- Ask for the W1 count of months with next != at_next and liquidity between them.
+
+m9 (R). The m2 test's margin claims are measured by the rule itself. CONFIRMED.
+- Independent liquidity - floor - post-trade buffer at the 24 margin-selling decisions is 8 to
+  97 (<= 7.9e-5 of base): the 1.0001 factors in targets()/room().
+- The reported margin_excess is <= 0.036.
+- `margin_sales_after_purchases` (rules.py:737) is structurally 0: raise_margin is only called
+  before purchases. The test assertion on it (test_model.py:1433) is vacuous.
+- The event-order instrumentation (rule_scan.py instr) independently confirms that no margin
+  sale follows a bond purchase and no purchase follows a margin sale.
+
+m10. lex_pass on a tiered model (Model.subject_to(..., tier=k)) drops the tier rows. CONFIRMED
+(t_tiers.py -> t_tiers.out).
+- solve_tiers adds rows to lp.nrow but not to lp.A_*. lp_matrix rebuilds without them, so tier
+  goals are lost in the keyed LP.
+- Example: tier-1 x0 >= 1 is satisfied without keys; with keys the plan is [0, 1, 0], tier
+  violated, reported 'Optimal'.
+- Latent: xmandate uses no tiers.
+
+m11. test_lp_plan_independent_of_solver_noise lists run 2, which is a rule run, so it
+contributes no decisions. It uses one perturbation draw.
+
+---------------------------------------------------------------------------------------------------
+(4) EVIDENCE FOR WHAT HOLDS
+---------------------------------------------------------------------------------------------------
+T on the fixture (lp_analyse.out)
+- Lex plans are stable under seeds 7/13/99 and two 1e-12 perturbations, except at the
+  noise level (m5): (0, 65/66, 23) at 1.27e-6 units, and relaxed run 25.
+- Objective given up: mean 2.0e-6 bp, max 1.6e-5 bp.
+- 'how': 92 in place, 112 unique, 16 relaxed (none).
+- Face soundness by complementary slackness: a column with reduced cost > tol under an optimal
+  dual is at its bound in every optimum, so no optimal vertex is excluded. BY READING.
+- Near-optimal points are included up to tol per unit (m1).
+- Warm basis after the pass: Session keeps cg['warm'] taken BEFORE the in-place pass, and
+  res.highs is cleared. No contamination. BY READING.
+
+R (rule_after.analysis, rule_cmp.out; 224 rule decisions, 4 paths)
+- No unwind-then-restrike and no two directions at a key: 0. a50f502 had 171 decisions with
+  466 + 236 flags.
+- Margin-selling decisions: purchases 0, no purchase after a margin sale, no margin sale after a
+  purchase (event order).
+- Idle cash at the margin-selling decisions: liquidity above floor + post buffer is <= 97,
+  against up to 16,102 at a50f502.
+- give_back is not a round trip: it un-sells, so the plan carries the net sale and no bid-offer
+  is paid. 30 buy-backs, 2,984 in value, 0.60 of bid-offer avoided.
+- Mean cash share falls in most runs (run 29: 20.75% -> 19.76%), and turnover (sum of decision
+  shares) falls from 10.09 to 9.87.
+
+REPORT spot-checks (all match the result files)
+- Fixture table, path 0:
+  - run 29: 35,988 / 0.33 / 20.03% / 0 / 0
+  - run 47: 38,800 / 0.36 / 19.98% / 1,604 / 90
+  - run 46: 130,405 / 18,906
+  - run 48: 96,198 / 71,107
+  - run 62: 203,133 / 10.36% / 103,796 / 53,023
+  - run 65: 204,333 / 6,208
+- W1 trading:
+  - run 2: 1.68% / 7,430 / 23.68% / 3.78%
+  - run 9: 1.23% / 3,896 / margin 2,117 / kr bonds 184,071
+  - run 10: 39.79% / 24,905 / 6.73M
+  - run 0: 0.01% / 3,376
+  - run 13: 2,938,491 / 3.98% / 4.82% / 8,513
+  - drift 0.048 / 0.045
+  - runs 4 and 14 equal
+- Tie-break: 31 -> 0 of 196; -2.54e-7 / 3.25e-6 bp; 0 of 599 months for runs 2/4/11/12.
+- Build: 791 s / 4,318 MB. Parity 9.59e-13.
+- lex time: 0.164 + 0.011 = 0.175 s of 10.61 s.
+- Fixture rule: run 0, month 23 — turnover 0, margin 0; run 15/9003 margin 35,787, excess 0;
+  USD 2y gap_left 97,021.
+
+---------------------------------------------------------------------------------------------------
+(5) NOT CHECKED
+---------------------------------------------------------------------------------------------------
+- Every W1 number: no W1 runs were allowed. Only their traceability to the result files was
+  checked. This includes W1 run 10's cause (m2 is shown on the fixture) and W1 key-rate gaps
+  for the M1 pattern: the REPORT gives no W1 gap_left.
+- Compiled == exported on the new code: no compile was allowed.
+- 'gross' buffer_mode on the rule margin path: no fixture swaps-mode run uses it.
+- INTERFACES.md, bench/w1_seed.py, w1_parity.py: read only.

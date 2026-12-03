@@ -1,0 +1,31 @@
+c0      rel_d   abs_gap  plan(x1,x2) seeds0/7/13/99+2pert   given_up_rel
+  1e-04   1e-08    1e-12  [(np.float64(0.0), np.float64(1.0))]  1.0e-08
+  1e-04   1e-07    1e-11  [(np.float64(0.0), np.float64(1.0))]  1.0e-07
+  1e-04   1e-06    1e-10  [(np.float64(0.0), np.float64(1.0))]  1.0e-06
+  1e-04   1e-05    1e-09  [(np.float64(0.0), np.float64(1.0))]  1.0e-05
+  1e-04   1e-04    1e-08  [(np.float64(0.0), np.float64(1.0))]  1.0e-04
+  1e-03   1e-08    1e-11  [(np.float64(0.0), np.float64(1.0))]  1.0e-08
+  1e-03   1e-07    1e-10  [(np.float64(0.0), np.float64(1.0))]  1.0e-07
+  1e-03   1e-06    1e-09  [(np.float64(0.0), np.float64(1.0))]  1.0e-06
+  1e-03   1e-05    1e-08  [(np.float64(0.0), np.float64(1.0))]  1.0e-05
+  1e-03   1e-04    1e-07  [(np.float64(0.0), np.float64(1.0)), (np.float64(1.0), np.float64(0.0))]  1.0e-04
+  1e-02   1e-08    1e-10  [(np.float64(0.0), np.float64(1.0))]  1.0e-08
+  1e-02   1e-07    1e-09  [(np.float64(0.0), np.float64(1.0))]  1.0e-07
+  1e-02   1e-06    1e-08  [(np.float64(0.0), np.float64(1.0))]  1.0e-06
+  1e-02   1e-05    1e-07  [(np.float64(0.0), np.float64(1.0)), (np.float64(1.0), np.float64(0.0))]  1.0e-05
+  1e-02   1e-04    1e-06  [(np.float64(1.0), np.float64(0.0))]  0.0e+00
+  1e-01   1e-08    1e-09  [(np.float64(0.0), np.float64(1.0))]  1.0e-08
+  1e-01   1e-07    1e-08  [(np.float64(0.0), np.float64(1.0))]  1.0e-07
+  1e-01   1e-06    1e-07  [(np.float64(0.0), np.float64(1.0)), (np.float64(1.0), np.float64(0.0))]  1.0e-06
+  1e-01   1e-05    1e-06  [(np.float64(1.0), np.float64(0.0))]  0.0e+00
+  1e-01   1e-04    1e-05  [(np.float64(1.0), np.float64(0.0))]  0.0e+00
+  1e+00   1e-08    1e-08  [(np.float64(0.0), np.float64(1.0))]  1.0e-08
+  1e+00   1e-07    1e-07  [(np.float64(0.0), np.float64(1.0)), (np.float64(1.0), np.float64(0.0))]  1.0e-07
+  1e+00   1e-06    1e-06  [(np.float64(1.0), np.float64(0.0))]  0.0e+00
+  1e+00   1e-05    1e-05  [(np.float64(1.0), np.float64(0.0))]  0.0e+00
+  1e+00   1e-04    1e-04  [(np.float64(1.0), np.float64(0.0))]  0.0e+00
+  1e+01   1e-08    1e-07  [(np.float64(0.0), np.float64(1.0)), (np.float64(1.0), np.float64(0.0))]  1.0e-08
+  1e+01   1e-07    1e-06  [(np.float64(1.0), np.float64(0.0))]  0.0e+00
+  1e+01   1e-06    1e-05  [(np.float64(1.0), np.float64(0.0))]  0.0e+00
+  1e+01   1e-05    1e-04  [(np.float64(1.0), np.float64(0.0))]  0.0e+00
+  1e+01   1e-04    1e-03  [(np.float64(1.0), np.float64(0.0))]  0.0e+00

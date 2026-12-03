@@ -1,0 +1,30 @@
+0:15:23 final overlay plan (kind, i, units, ladder_cap on B): [('unbuy', 243, 36209.9, None), ('unbuy', 244, 108.0, None), ('unbuy', 245, 287.1, None), ('buy', 233, 485402.8, inf), ('buy', 234, 373405.7, inf), ('buy', 235, 686.6, inf), ('buy', 241, 24.9, 3643.0)] ladder room min before 91.0
+0:15:23    struck {243: -36209.9, 244: -108.0, 245: -287.1} ladder room min after -822.0
+      room by bucket after [560181.6, -822.0]
+0:15:23 final overlay plan (kind, i, units, ladder_cap on B): [('sell', 37, 53372.2, None), ('sell', 39, 119.2, None), ('buy', 233, 102749.1, inf), ('buy', 234, 156625.2, inf), ('buy', 238, 12644.4, 2472.9), ('buy', 244, 74.6, inf)] ladder room min before 60.2
+0:15:23    struck {233: 102749.1, 234: 14535.4, 238: 12644.4} ladder room min after -216.1
+      room by bucket after [418349.3, -216.1]
+0:22:23 final overlay plan (kind, i, units, ladder_cap on B): [('unbuy', 243, 30391.3, None), ('unbuy', 244, 90.8, None), ('unbuy', 245, 241.3, None), ('buy', 233, 218314.3, inf), ('buy', 234, 182143.2, inf), ('buy', 235, 1195.8, inf), ('buy', 241, 20.9, 3061.0)] ladder room min before 76.5
+0:22:23    struck {235: 1195.8, 243: -30391.3, 244: -90.8, 245: -241.3, 233: 218314.3, 234: 182143.2, 241: 20.9} ladder room min after -690.4
+      room by bucket after [374854.9, -690.4]
+0:22:23 final overlay plan (kind, i, units, ladder_cap on B): [('sell', 39, 44845.8, None), ('sell', 41, 100.2, None), ('buy', 234, 98477.9, inf), ('buy', 238, 10520.2, 2075.4), ('buy', 244, 57.7, inf)] ladder room min before 50.5
+0:22:23    struck {234: 38657.1, 238: 10520.2} ladder room min after -179.1
+      room by bucket after [222756.8, -179.1]
+9003:3:23 final overlay plan (kind, i, units, ladder_cap on B): [('unbuy', 243, 7387.2, None), ('unbuy', 244, 13.3, None), ('unbuy', 245, 34.6, None), ('buy', 228, 394766.4, 10597900.7), ('buy', 229, 159077.6, 10036033.3), ('buy', 235, 517.0, inf), ('buy', 241, 4.8, 776.5)] ladder room min before 24.5
+9003:3:23    struck {235: 517.0, 243: -7387.2, 244: -13.3, 245: -34.6, 228: 394766.4, 229: 159077.6, 241: 4.8} ladder room min after -210.0
+      room by bucket after [102264.5, -210.0]
+9003:3:23 final overlay plan (kind, i, units, ladder_cap on B): [('sell', 39, 12014.1, None), ('sell', 41, 1956.0, None), ('buy', 228, 78254.5, 31640442.4), ('buy', 244, 572.9, inf)] ladder room min before 39.4
+9003:3:23    struck {244: 572.9, 228: 78254.5} ladder room min after 57.7
+      room by bucket after [169664.6, 57.7]
+9003:3:23 final overlay plan (kind, i, units, ladder_cap on B): [('sell', 34, 68098.1, None), ('sell', 38, 4518.4, None), ('sell', 40, 9.7, None), ('unbuy', 243, 1387.8, None), ('buy', 228, 79163.0, 13952222.4), ('buy', 238, 3919.5, 1117.4)] ladder room min before 27.8
+9003:3:23    struck {243: -1387.8, 228: 79163.0, 238: 3919.5} ladder room min after -87.3
+      room by bucket after [70319.3, -87.3]
+9003:3:23 final overlay plan (kind, i, units, ladder_cap on B): [('sell', 35, 18090.5, None), ('sell', 39, 22.1, None), ('sell', 55, 6919.9, None), ('sell', 77, 8528.2, None), ('buy', 228, 156101.8, 73720856.1), ('buy', 238, 10182.4, 1697.1), ('buy', 244, 24.8, inf)] ladder room min before 28.5
+9003:3:23    struck {244: 24.8, 228: 156101.8, 238: 10182.4} ladder room min after -142.3
+      room by bucket after [67560.1, -142.3]
+0:20:23 final overlay plan (kind, i, units, ladder_cap on B): [('unbuy', 243, 42704.6, None), ('unbuy', 244, 95.2, None), ('unbuy', 245, 287.1, None), ('buy', 228, 479070.1, 43736593.4), ('buy', 235, 11888.0, inf), ('buy', 237, 63.5, inf), ('buy', 241, 24.9, 3643.0)] ladder room min before 91.0
+0:20:23    struck {235: 11888.0, 237: 63.5, 243: -42704.6, 244: -95.2, 245: -287.1, 228: 479070.1, 241: 24.9} ladder room min after -984.3
+      room by bucket after [232561.2, -984.3]
+0:20:23 final overlay plan (kind, i, units, ladder_cap on B): [('sell', 36, 53353.1, None), ('sell', 38, 119.2, None), ('buy', 228, 44447.0, 3036432.8), ('buy', 238, 17664.7, 2944.1), ('buy', 244, 79.1, inf)] ladder room min before 71.6
+0:20:23    struck {244: 79.1, 228: 44447.0, 238: 17664.7} ladder room min after -325.0
+      room by bucket after [13668.9, -325.0]

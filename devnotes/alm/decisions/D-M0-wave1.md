@@ -983,3 +983,27 @@ core1-c08e6f4.txt`) but W1 run 11 differs from the session's (7.88% against 3.51
 LP ties resolved by noise (seed, exported vs compiled); `reproducibility='exact'` does not
 remove it. Gate before merge: a tie-break the solver must honour, minors m1–m5, then one full
 compile cycle and the orchestrator's rebuild.
+
+## CORE-1 seventh check (f23970d, code ead1416) — not fit to merge
+
+Independent targeted check of the diff a50f502..f23970d on the fixture
+(`reviews/REVIEW-core1-seventh.txt`, scripts in `reviews/core1-seventh-repro/`).
+
+- Major M1: the margin fix (sixth check m2) removed the margin held back for the
+  post-purchase swap overlay; purchases spend the room and the final overlay's swaps are
+  capped to zero. Key-rate gap left at the first decision: run 15 57,651 -> 2,312,563,
+  run 24 667,167 -> 3,396,672, run 38 159 -> 425,472; sum over fixture rule decisions
+  26.3M -> 39.7M. Not disclosed, not tested.
+- Minors: tie-break face tolerance absolute (changes 75 of 204 fixture plans that are not
+  ties, up to 2.35e-6 relative given up); ladder cap re-applied per planning pass; two
+  assertions that cannot fail; no tie-break on relaxed / presolve-retry decisions; cost of
+  the pass understated; positional derivative sale-group keys.
+- Passed: suites, identities and replay, REPORT numbers (25 of 25), plan stability under
+  hash seed / solver seed / candidate order, the stated overlay properties, the
+  'at_next_decision' formula.
+- W1 run 10 ('bonds' setting) regression 30.63% -> 39.79% turnover: cause found by the
+  session and independently by the reviewer (capped plan executed in candidate-index order);
+  fixed at 888edc9 (session's figure 30.53%, not yet re-run here).
+
+Sent back to the CORE-1 session; gate unchanged (fixes, one full compile cycle, the
+orchestrator's rebuild, a check of the new diff).

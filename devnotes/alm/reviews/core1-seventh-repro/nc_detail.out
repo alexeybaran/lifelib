@@ -1,0 +1,64 @@
+=== decision 0 15 23
+ non-converged plan_swaps(over_only=False):
+   pass 1 buy     234 units   156625.159 col 1 notional_left 994153
+   pass 1 buy     233 units   102749.130 col 0 notional_left 837528
+   pass 1 sell     39 units      119.238 col 7 notional_left 734778
+   pass 1 buy     244 units       51.019 col 6 notional_left 734904
+   pass 1 sell     37 units    53372.199 col 5 notional_left 734851
+   pass 1 buy     238 units     2472.866 col 5 notional_left 791295
+   -- end of pass 1 moved=True gap beyond band (sim) 18426.900
+   pass 2 buy     238 units     2472.866 col 5 notional_left 788679
+   -- end of pass 2 moved=True gap beyond band (sim) 13941.475
+   pass 3 buy     244 units       11.781 col 6 notional_left 786064
+   pass 3 buy     238 units     2472.866 col 5 notional_left 786052
+   -- end of pass 3 moved=True gap beyond band (sim) 9442.820
+   pass 4 buy     238 units     2472.866 col 5 notional_left 783437
+   -- end of pass 4 moved=True gap beyond band (sim) 4957.394
+   pass 5 buy     244 units       11.781 col 6 notional_left 780821
+   pass 5 buy     238 units     2472.866 col 5 notional_left 780809
+   -- end of pass 5 moved=True gap beyond band (sim) 458.740
+   pass 6 buy     238 units      280.088 col 5 notional_left 778194
+   -- end of pass 6 moved=True gap beyond band (sim) 0.000
+   net {"('buy', 234)": 156625.159, "('buy', 233)": 102749.13, "('sell', 39)": 119.238, "('buy', 244)": 74.582, "('sell', 37)": 53372.199, "('buy', 238)": 12644.417}
+=== decision 0 22 23
+ non-converged plan_swaps(over_only=False):
+   pass 1 buy     234 units    98477.912 col 1 notional_left 1217272
+   pass 1 sell     41 units      100.189 col 7 notional_left 1118795
+   pass 1 buy     244 units       42.869 col 6 notional_left 1118901
+   pass 1 sell     39 units    44845.795 col 5 notional_left 1118855
+   pass 1 buy     238 units     2075.355 col 5 notional_left 1166282
+   -- end of pass 1 moved=True gap beyond band (sim) 15289.892
+   pass 2 buy     238 units     2075.355 col 5 notional_left 1164087
+   -- end of pass 2 moved=True gap beyond band (sim) 11520.307
+   pass 3 buy     238 units     2075.355 col 5 notional_left 1161893
+   -- end of pass 3 moved=True gap beyond band (sim) 7771.447
+   pass 4 buy     244 units       14.831 col 6 notional_left 1159698
+   pass 4 buy     238 units     2075.355 col 5 notional_left 1159682
+   -- end of pass 4 moved=True gap beyond band (sim) 3980.047
+   pass 5 buy     238 units     2075.355 col 5 notional_left 1157487
+   -- end of pass 5 moved=True gap beyond band (sim) 210.462
+   pass 6 buy     238 units      143.398 col 5 notional_left 1155292
+   -- end of pass 6 moved=True gap beyond band (sim) 0.000
+   net {"('buy', 234)": 98477.912, "('sell', 41)": 100.189, "('buy', 244)": 57.7, "('sell', 39)": 44845.795, "('buy', 238)": 10520.171}
+=== decision 9003 3 23
+ non-converged plan_swaps(over_only=False):
+   pass 1 sell     77 units     8528.168 col 2 notional_left 182998
+   pass 1 sell     55 units     6919.881 col 2 notional_left 191526
+   pass 1 sell     35 units    18090.487 col 2 notional_left 198446
+   pass 1 buy     228 units   156101.801 col 0 notional_left 216536
+   pass 1 sell     39 units       22.094 col 7 notional_left 60434
+   pass 1 buy     244 units       12.956 col 6 notional_left 60460
+   pass 1 buy     238 units     1697.066 col 5 notional_left 60445
+   -- end of pass 1 moved=True gap beyond band (sim) 82058.485
+   pass 2 buy     238 units     1697.066 col 5 notional_left 58507
+   -- end of pass 2 moved=True gap beyond band (sim) 78710.144
+   pass 3 buy     238 units     1697.066 col 5 notional_left 56568
+   -- end of pass 3 moved=True gap beyond band (sim) 75374.902
+   pass 4 buy     244 units       11.859 col 6 notional_left 54630
+   pass 4 buy     238 units     1697.066 col 5 notional_left 54616
+   -- end of pass 4 moved=True gap beyond band (sim) 72011.754
+   pass 5 buy     238 units     1697.066 col 5 notional_left 52678
+   -- end of pass 5 moved=True gap beyond band (sim) 68663.413
+   pass 6 buy     238 units     1697.066 col 5 notional_left 50740
+   -- end of pass 6 moved=True gap beyond band (sim) 65328.171
+   net {"('sell', 77)": 8528.168, "('sell', 55)": 6919.881, "('sell', 35)": 18090.487, "('buy', 228)": 156101.801, "('sell', 39)": 22.094, "('buy', 244)": 24.815, "('buy', 238)": 10182.395}

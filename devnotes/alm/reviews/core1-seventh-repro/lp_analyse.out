@@ -1,0 +1,31 @@
+decisions 220 errors 0
+status {'optimal': 204, 'relaxed': 16}
+lex seed7 differing 2 [(1, 25, 23, {'set': False, 'rel': 8.175553791396037e-06, 'abs': 7.253517722105585e-05}), (9003, 25, 23, {'set': False, 'rel': 2.7583447298246203e-06, 'abs': 9.508137676306205e-05})]
+lex seed13 differing 3 [(0, 65, 23, {'set': False, 'rel': 8.02997045619074e-05, 'abs': 1.27029207251661e-06}), (0, 66, 23, {'set': False, 'rel': 8.02997045619074e-05, 'abs': 1.27029207251661e-06}), (1, 25, 23, {'set': False, 'rel': 7.623953878727312e-06, 'abs': 6.764127052782953e-05})]
+lex seed99 differing 3 [(0, 65, 23, {'set': False, 'rel': 8.02997045619074e-05, 'abs': 1.27029207251661e-06}), (0, 66, 23, {'set': False, 'rel': 8.02997045619074e-05, 'abs': 1.27029207251661e-06}), (9003, 25, 23, {'set': False, 'rel': 3.315914940669413e-06, 'abs': 0.00011430075607421486})]
+lex pert1 differing 2 [(0, 65, 23, {'set': False, 'rel': 8.029970949371222e-05, 'abs': 1.2702921505410025e-06}), (0, 66, 23, {'set': False, 'rel': 8.029970949371222e-05, 'abs': 1.2702921505410025e-06})]
+lex pert2 differing 2 [(0, 65, 23, {'set': False, 'rel': 8.02996947993944e-05, 'abs': 1.27029191806724e-06}), (0, 66, 23, {'set': False, 'rel': 8.02996947993944e-05, 'abs': 1.27029191806724e-06})]
+lex shuffle_cand differing 3 [(1, 25, 23, {'set': False, 'rel': 6.889372791519815e-05, 'abs': 0.0006112391761163849}), (9004, 65, 17, {'set': False, 'rel': 1.1688893633318112e-05, 'abs': 1.4925505638974101e-05}), (9004, 66, 17, {'set': False, 'rel': 1.1688893633318112e-05, 'abs': 1.4925505638974101e-05})]
+lex shuffle_held differing 0 []
+nolex seed7 differing 2 [(1, 25, 23), (9003, 25, 23)]
+nolex seed13 differing 3 [(0, 65, 23), (0, 66, 23), (1, 25, 23)]
+nolex pert1 differing 2 [(0, 65, 23), (0, 66, 23)]
+lex plan != nolex plan: 75
+  of which the nolex plan was itself stable (seeds 7/13, pert): 75
+given up bp: mean 2.04e-06 max 1.62e-05 min -2.24e-07
+given up abs (objective units): max 0.00192 ; relative to |objective|: max 2.35e-06
+  worst rel: 1 62 5 z_nolex -819.394 z_lex -819.392 moved 281577.206490921 {'set': True, 'rel': 1.0, 'abs': 35588.04440320644}
+  override of a stable plan: 1 62 5 dz 0.00192 (rel 2.35e-06, 1.62e-05 bp) moved 2.816e+05 abs-diff 3.559e+04 tol1e-9 dz_bp -1.62e-05 same-as-lex False
+  override of a stable plan: 1 63 5 dz 0.00192 (rel 2.35e-06, 1.62e-05 bp) moved 2.816e+05 abs-diff 3.559e+04 tol1e-9 dz_bp -1.62e-05 same-as-lex False
+  override of a stable plan: 1 64 5 dz 0.00192 (rel 2.35e-06, 1.62e-05 bp) moved 2.816e+05 abs-diff 3.559e+04 tol1e-9 dz_bp -1.62e-05 same-as-lex False
+  override of a stable plan: 1 65 5 dz 0.00192 (rel 2.35e-06, 1.62e-05 bp) moved 2.816e+05 abs-diff 3.559e+04 tol1e-9 dz_bp -1.62e-05 same-as-lex False
+  override of a stable plan: 1 66 5 dz 0.00192 (rel 2.35e-06, 1.62e-05 bp) moved 2.816e+05 abs-diff 3.559e+04 tol1e-9 dz_bp -1.62e-05 same-as-lex False
+  override of a stable plan: 0 62 5 dz 0.00148 (rel 1.84e-06, 1.27e-05 bp) moved 2.095e+05 abs-diff 3.499e+04 tol1e-9 dz_bp -1.27e-05 same-as-lex False
+  override of a stable plan: 0 63 5 dz 0.00148 (rel 1.84e-06, 1.27e-05 bp) moved 2.095e+05 abs-diff 3.499e+04 tol1e-9 dz_bp -1.27e-05 same-as-lex False
+  override of a stable plan: 0 64 5 dz 0.00148 (rel 1.84e-06, 1.27e-05 bp) moved 2.095e+05 abs-diff 3.499e+04 tol1e-9 dz_bp -1.27e-05 same-as-lex False
+lex how {'in place': 92, 'unique': 112, 'none': 16}
+tol1e-09 plan differs from tol 1e-7 in 75 dz_bp range -1.62e-05..2.24e-07
+tol1e-05 plan differs from tol 1e-7 in 180 dz_bp range -2.21e-05..0.027
+model (run reproducibility, warm) plan != cold one-shot lex plan: 6 [(0, 16, 23, 1.3984797988086939e-05, 'optimal'), (0, 65, 23, 1.2702936922799613e-06, 'optimal'), (0, 66, 23, 1.2702936922799613e-06, 'optimal'), (1, 16, 23, 0.000997495618321409, 'optimal'), (9003, 16, 23, 0.0002576378592493711, 'optimal'), (9004, 16, 23, 0.00026091829022334423, 'optimal')]
+optimiser call s: lex 0.0074 nolex 0.0069 ratio 1.083; pass time mean 0.00050 max 0.00141
+relaxed decisions: [(0, 10, 11, None), (0, 10, 23, None), (0, 25, 11, None), (0, 25, 23, None), (1, 10, 11, None)]

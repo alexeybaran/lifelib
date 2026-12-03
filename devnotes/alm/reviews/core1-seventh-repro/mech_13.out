@@ -1,0 +1,10 @@
+=== decision 0 13 11 margin_sales 0.0 swap_notional 317472 gap_left {'0:120': 138064, '0:240': 184833, '0:360': 415, '1:60': 26315, '1:120': 82013}
+   floor_gap 0.00
+   exec fits=False buy     228 want     293757.9 done     293757.9 col 0 blocked_by_short_cols=False
+   exec fits=False buy     232 want         27.6 done         27.6 col 4 blocked_by_short_cols=False
+   exec fits=False buy     235 want      38216.3 done      23685.2 col 2 blocked_by_short_cols=False
+   exec fits=False buy     236 want      13375.2 done          1.3 col 3 blocked_by_short_cols=False
+   exec fits=False buy     241 want         15.1 done          0.0 col 8 blocked_by_short_cols=False
+   exec fits=False buy     243 want        589.0 done          0.0 col 5 blocked_by_short_cols=False
+   exec fits=False buy     244 want       4082.3 done          0.0 col 6 blocked_by_short_cols=False
+   exec fits=False buy     245 want       9822.0 done          0.0 col 7 blocked_by_short_cols=False

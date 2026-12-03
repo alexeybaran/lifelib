@@ -1,0 +1,19 @@
+........................................................................ [ 59%]
+..................................................                       [100%]
+============================= slowest 15 durations =============================
+20.96s call     devnotes/alm/core/tests/test_model.py::test_every_decision_holds_floor_and_post_buffer_or_reports_gap[1]
+16.53s call     devnotes/alm/core/tests/test_model.py::test_every_decision_holds_floor_and_post_buffer_or_reports_gap[100000012]
+15.02s setup    devnotes/alm/core/tests/test_model.py::test_market_key_and_shared_shocks
+13.73s call     devnotes/alm/core/tests/test_model.py::test_every_decision_holds_floor_and_post_buffer_or_reports_gap[9001]
+12.52s call     devnotes/alm/core/tests/test_model.py::test_every_decision_holds_floor_and_post_buffer_or_reports_gap[9004]
+12.17s call     devnotes/alm/core/tests/test_model.py::test_every_decision_holds_floor_and_post_buffer_or_reports_gap[9003]
+10.98s call     devnotes/alm/core/tests/test_model.py::test_projection_on_prescribed_paths
+6.93s call     devnotes/alm/core/tests/test_model.py::test_merging_same_results
+5.11s call     devnotes/alm/core/tests/test_model.py::test_margin_call_in_a_decision_month_is_funded[5]
+4.76s call     devnotes/alm/core/tests/test_model.py::test_buffer_used_as_cash_between_decisions
+4.41s call     devnotes/alm/core/tests/test_model.py::test_rule_overlay_one_direction_per_key_and_margin_sized_on_the_plan
+4.30s call     devnotes/alm/core/tests/test_model.py::test_margin_call_met_from_buffer[9001]
+4.04s call     devnotes/alm/core/tests/test_model.py::test_cohorts_checked_on_creation
+3.44s call     devnotes/alm/core/tests/test_model.py::test_every_decision_holds_floor_and_post_buffer_or_reports_gap[0]
+2.07s call     devnotes/alm/core/tests/test_model.py::test_forward_view_from_node
+122 passed in 147.22s (0:02:27)

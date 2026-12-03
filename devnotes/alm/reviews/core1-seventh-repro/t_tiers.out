@@ -1,0 +1,2 @@
+nolex optimal [ 1. -0.  0.] tiers [{'tier': 1, 'penalty': 0.0, 'binds': False, 'dual': -0.0}] lex diag None
+lex optimal [0. 1. 0.] tiers [{'tier': 1, 'penalty': 0.0, 'binds': False, 'dual': -0.0}] lex diag {'build': 0.0005536580000011782, 'solve': 0.0009349730000280942, 'iters': {'simplex': 0, 'ipm': 0}, 'how': 'rebuilt', 'time': 0.0018281239999851095, 'free': 4, 'cols': 4, 'priced': 0, 'status': 'Optimal', 'objective_change': 0.0, 'moved': 3.0}
