@@ -96,6 +96,32 @@ SCENARIO_PARAMS = dict(
     grid_months=600, n_table=1801, memo_days=11700, stress_month=30,
     liab_disc_role='USD.OIS', liab_rate_role='USD.OIS')
 
+def check_reinvest_supplier(specs, defaults, supplier, flow_candidates):
+    """Second review N8: monthly reinvestment sizes its target on the buffer's window every
+    month, which reads the supplied rows' expectations (E) at every month's node; a supplier
+    that hands E only at the nodes of decisions every ``node_every`` > 1 months cannot serve
+    it.  Raise at build, naming the runs, instead of late inside a projection."""
+    every = int(supplier.get('node_every', 1))
+    if every <= 1:
+        return
+    bad = []
+    for r, sp in specs.items():
+        st = sp.strategy
+        between = dict(st.params).get('between', defaults.get('between', 'fund'))
+        if between != 'reinvest' or st.kind == 'none':
+            continue
+        op = sp.opening
+        holds = op is not None and hasattr(op, 'books') and any(
+            isinstance(b, str) and b == 'supplier' for _, b in op.books)
+        if holds or flow_candidates:
+            bad.append(r)
+    if bad:
+        raise ValueError(
+            f"runs {sorted(bad)}: between='reinvest' with supplied rows (held or offered) needs "
+            f"the supplier's expectations at every month's node, but supplier node_every="
+            f"{every}; build the supplier with node_every=1 or use between='fund'")
+
+
 # node_every: the supplier hands E and K at the nodes of decisions every that many months
 SUPPLIER = dict(term=180, loan_rate=0.055, cpr=0.08, cpr_beta=0.0, senior=0.8, coupons=(0.045, 0.07),
                 node_every=1,
@@ -452,6 +478,8 @@ def build_model(*, model_name='CORE1', horizon=120, opening_book=None, opening_w
 
     runs = model.new_space('Runs')
     runs.specs = dict(specs or default_specs(T))
+    check_reinvest_supplier(runs.specs, strat.defaults, dict(SUPPLIER, **(supplier or {})),
+                            flow_candidates)
     runs.new_cells('state', _runs_state)
 
     base = dict(Scenarios=scen, Universe=uni, Strategy=strat,

@@ -39,7 +39,7 @@ MANDATE_KEYS = ('kr_match', 'kr_tol_rel', 'kr_tol_abs', 'kr_penalty', 'ladder_bu
                 'deriv_notional_max', 'turnover_max', 'allow_sales', 'sell_granularity',
                 'allow_derivatives', 'fx_conversion', 'fx_cost', 'cost_weight', 'carry_weight',
                 'tiebreak', 'tiebreak_eps', 'buy_names', 'rest_tenor', 'cash_drag',
-                'turnover_basis')
+                'turnover_basis', 'sell_pro_rata', 'tenor_max_share', 'tenor_bands')
 
 REPRODUCIBILITY = ('exact', 'fast')     # passed to the optimiser (xmandate.Decider)
 

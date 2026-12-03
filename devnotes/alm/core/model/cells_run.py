@@ -701,11 +701,22 @@ def stress_dmtm(t, after=False):
     js = [Scenarios.shock_index(n) for n in param('stresses')]
     out = np.zeros((len(js), NS))
     for k, j in enumerate(js):
+        r = stress_fx_ratio(t, j)[csa_ccy()]
         for d in q:
             base = dval(d, t)
             st = mh.dval(cohort(d), Scenarios.set_info(), Universe.csas, P.ctx_shock(t, j))
-            out[k] = out[k] + pf.mtm_by_netting(cohort(d), q[d], st - base, NS)
+            out[k] = out[k] + (pf.mtm_by_netting(cohort(d), q[d], st, NS)
+                               - pf.mtm_by_netting(cohort(d), q[d], base, NS) * r)
     return out
+
+
+def stress_fx_ratio(t, j):
+    """[C]: each currency's FX rate under stress j at close t over today's (second review N7).
+    The margin call of a CSA in currency c is the change of the value IN c, paid at the
+    stressed rate: ``(V_s / fx_s - V / fx) x fx_s = V_s - V x fx_s / fx`` (reporting) -- the
+    translation of the existing value, ``V (fx_s / fx - 1)``, is not a cash flow."""
+    c0, cs = ctx(t), P.ctx_shock(t, j)
+    return np.array([cs.fx_today(k) / c0.fx_today(k) for k in range(C)])
 
 
 def linear_dmtm(t, sign, after=False):

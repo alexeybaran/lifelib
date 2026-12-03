@@ -91,6 +91,10 @@ class Params:
     max_new_names: int = 0
     buy_names: int = 1                 # CORE-1, rule: spread each purchase over this many names
     rest_tenor: tuple = (36, 84)       # CORE-1, rule: tenor window (months) of the remainder
+    sell_pro_rata: bool = False        # CORE-1 (owner's question 1, a setting): the LP sells
+                                       # every cash-instrument sell group at one common share
+    tenor_max_share: float = INF       # CORE-1 (question 1): no tenor band takes more than
+    tenor_bands: tuple = (24, 60, 120, 240)   # this share of the decision's purchases
     cash_drag: float = 0.0             # CORE-1: objective weight per unit of liquidity kept
                                        # (reporting): the LP reinvests above floor + buffer
     lots: bool = False
@@ -156,7 +160,9 @@ def decision_data(p, state, cands, liab, mkt):
         offer &= ca['kind'] != 3
     bi = np.nonzero(offer)[0]
     at = unit_attrs(cands.ev, ca, None if len(bi) == len(offer) else bi)
-    at.update(row=bi, price=at['vcash'] + at['cost'] / fx[at['ccy']], hash=cands.tiehash[bi],
+    ten = np.asarray(cands.book.u_tenor)[bi] if hasattr(cands, 'book') else np.zeros(len(bi))
+    at.update(tband=np.searchsorted(np.asarray(p.tenor_bands), ten, side='left').astype(np.int64),
+              row=bi, price=at['vcash'] + at['cost'] / fx[at['ccy']], hash=cands.tiehash[bi],
               lot=ca['lot'][bi].astype(float), min=ca['min'][bi].astype(float),
               asof=np.full(len(bi), int(mkt.as_of)))
     cand = Index('cand', len(bi), attrs=at, cols=common_cols, label=lambda r: f'cand {bi[r]}',
@@ -453,10 +459,44 @@ def r_names(m, D, p, V):
                  <= 0.0, relax=p.relax_weight('names'))
 
 
+def r_sell_pro_rata(m, D, p, V):
+    """CORE-1 setting ``sell_pro_rata``: every cash-instrument sell group (or sellable unit)
+    sold at one common share ``sellshare`` of its free units -- the rule's pro-rata sale mode
+    for the LP (derivatives apart)."""
+    if not p.sell_pro_rata or not D.sells.n:
+        return
+    s = m.var('sellshare', Index('sellshare', 1, label=('all',)), ub=1.0)
+    if p.sell_granularity == 'group':
+        cash_groups = D.sells['gkey'] < DERIV0
+        m.subject_to('prorata', (V.sell - s.sum().expand(D.sells, key='grp')).where(cash_groups)
+                     == 0.0, relax=p.relax_weight('prorata'))
+    else:
+        cash_units = ~D.held['deriv'][np.nonzero(D.held['sellable'])[0]]
+        m.subject_to('prorata', (V.sell - s.sum().expand(D.sells, key='sidx', weight=A.free))
+                     .where(cash_units) == 0.0, relax=p.relax_weight('prorata'))
+
+
+def r_tenor_spread(m, D, p, V):
+    """CORE-1 setting ``tenor_max_share``: the purchases in each tenor band (remaining months
+    over ``tenor_bands``) at most this share of the decision's purchases (one auxiliary total;
+    two non-zeros per candidate)."""
+    if p.tenor_max_share >= INF or not D.cand.n:
+        return
+    nb = len(p.tenor_bands) + 1
+    bands = Index('tbands', nb, attrs=dict(tband=np.arange(nb)), key='tband')
+    tot = m.var('buytot.t', Index('buytotal.t', 1, label=('all',)))
+    m.subject_to('tenor.tot', tot.sum() - (A.absinv * V.buy).sum() == 0.0,
+                 relax=p.relax_weight('tenor'))
+    m.subject_to('tenor', (A.absinv * V.buy).sum(by='tband')
+                 - tot.sum().expand(bands, key='tband', weight=p.tenor_max_share) <= 0.0,
+                 relax=p.relax_weight('tenor'))
+
+
 STANDARD_RULES = (('cash', r_cash), ('key rates', r_keyrates), ('ladder', r_ladder),
                   ('cash floor', r_cash_floor), ('limits', r_limits),
                   ('fx exposure', r_fx_exposure), ('turnover', r_turnover),
-                  ('notional', r_notional), ('names', r_names))
+                  ('notional', r_notional), ('names', r_names),
+                  ('sell pro rata', r_sell_pro_rata), ('tenor spread', r_tenor_spread))
 
 
 def standard_objective(m, D, p, V):

@@ -292,7 +292,9 @@ def test_buffer_used_as_cash_between_decisions(m):
     assert months, 'no month where the reserved buffer forced a sale'
     for t in months:
         assert B.liquidity_pre(t) >= B.cash_floor(t)
-        assert float(B.liab_payment(t) @ f0(t)) > 0 if hasattr(B, 'liab_payment') else True
+        # second review N4: a real check -- the month paid liabilities beyond its receipts
+        # (the buffer covered a net outflow)
+        assert float(m.Path[0].liab_payment(t) @ f0(t)) > float(B.receipts(t) @ f0(t))
     # (b) on the stress path the jump's margin call is met from the buffer cash (no sale);
     # a later call in the same period, the buffer spent, forces a sale
     S = m.Path[9001].Run[27]
@@ -353,10 +355,21 @@ def test_monthly_reinvestment_in_the_saa(m, r):
             saa = R.saa(R.last_decision(t))
             offered = {k: w for k, w in saa.items() if k in keys and w > 0}
             want = {('|'.join(map(str, k))): w / sum(offered.values()) for k, w in offered.items()}
-            got = pl.diagnostics['by_bucket']
-            assert set(got) == set(want)
-            for k in got:
-                assert got[k] / pl.diagnostics['budget'] == pytest.approx(want[k], rel=1e-9)
+            # what was actually bought per bucket (units x price), not the plan's own split
+            kp = SAA.bucket_keys(pool, R.ctx(t).date, tuple(R.param('saa_edges')),
+                                 tuple(R.param('saa_attrs')))
+            px = pl.buy_price
+            got = {}
+            fc, bc = R.param('fx_cost'), R.param('bond_cost')
+            for p_, u_, x_ in zip(pl.buy_rows, pl.buy_units, px):
+                k_ = '|'.join(map(str, kp[p_]))
+                per = (1.0 / (1.0 - fc) if int(pool.pk_ccy[p_]) != R.REP else 1.0) + bc
+                got[k_] = got.get(k_, 0.0) + u_ * x_ * per       # reporting cash spent
+            assert set(got) <= set(want)
+            if pl.diagnostics['unplaced'] <= 1e-9 * pl.diagnostics['budget']:
+                tot = sum(got.values())
+                for k_ in want:
+                    assert got.get(k_, 0.0) / tot == pytest.approx(want[k_], rel=1e-6)
         elif pl.method == 'reinvest':                          # all clipped: left in cash
             assert pl.diagnostics['unplaced'] == pytest.approx(pl.diagnostics['budget'])
         elif pl.method != 'fund':
@@ -379,6 +392,21 @@ def test_rule_decision_does_not_leave_cash_idle(m):
         need = R.cash_floor(t) + R.buffer_after(t)
         assert cash <= need + 0.10 * R.value(t), (t, cash, need)
         assert len(R.plan(t).buy_rows) >= 10
+
+
+def test_reinvest_with_sparse_supplier_nodes_fails_at_build():
+    """Second review N8: monthly reinvestment with supplied rows and a supplier whose
+    expectations exist only at yearly nodes is refused at build with a clear message (on
+    28867b9 it raised late, inside a projection)."""
+    from model import build
+    from almcore.portfoliolib import RunSpec, StrategySpec
+    specs = {0: RunSpec(horizon=12, strategy=StrategySpec('rule', (('between', 'reinvest'),)))}
+    with pytest.raises(ValueError, match="node_every"):
+        build.check_reinvest_supplier(specs, build.STRATEGY, dict(build.SUPPLIER, node_every=12),
+                                      True)
+    build.check_reinvest_supplier(specs, build.STRATEGY, dict(build.SUPPLIER, node_every=1), True)
+    fund = {0: RunSpec(horizon=12, strategy=StrategySpec('rule'))}
+    build.check_reinvest_supplier(fund, build.STRATEGY, dict(build.SUPPLIER, node_every=12), True)
 
 
 def _shares(R, t, f):
@@ -459,10 +487,10 @@ def test_buffer_ignores_derivative_settlements(m):
         lad = {d: R.expected_receipts(d, t) for d in q}
         assert all(np.allclose(x, 0.0, atol=1e-9) for x in lad.values())   # no asset legs
         cf = R.buffer_cf(t, False)
-        c = R.floor_close(t)
-        fl = m.Path[0].Liabilities.expected_flows(c)
-        liab = np.array([fl[k] if 0 <= k < len(fl) else 0.0 for k in range(t - c, t - c + 12)])
-        assert np.allclose(cf, -liab * f(t)[R.REP], rtol=1e-12)
+        # independent of the code under test: the liability payments the run actually makes in
+        # months t+1 .. t+12 (path 0: the product model's expectation is realised)
+        paid = np.array([float(m.Path[0].liab_payment(u) @ f(u)) for u in range(t + 1, t + 13)])
+        assert np.allclose(cf, -paid, rtol=1e-9, atol=1e-6)
         worst = float(R.stress_dmtm(t).sum(axis=1).min())
         assert R.buffer(t) == pytest.approx(max(0.0, -(float(cf.sum()) + worst)), rel=1e-12)
         assert R.cash_floor(t) == pytest.approx(max(0.0, 0.02 * R.value_pre(t)), rel=1e-12)
@@ -529,7 +557,7 @@ def test_decision_holds_the_post_trade_buffer(m, s):
     (LP + reinvestment, 10 derivative purchases) left 44,920 below floor + post-trade buffer
     and reported floor_gap = 0."""
     P = m.Path[s]
-    for r in (0, 1, 29, 30):
+    for r in (0, 1, 29, 30, 37):          # 37: the linear margin estimate in the bracket
         R = P.Run[r]
         for t in (11, 23):
             pl = R.plan(t)
@@ -546,6 +574,23 @@ def test_decision_holds_the_post_trade_buffer(m, s):
             assert liq >= need - gap - 1e-5 * need - 1.0, (s, r, t, liq, need, gap)   # funding tol
             if '+fund' not in pl.method and pl.method != 'none':
                 assert pl.diagnostics['buffer_after'] == pytest.approx(post, rel=1e-9, abs=1e-6)
+
+
+def test_foreign_csa_stressed_call_excludes_translation(m):
+    """Second review N7: the stressed margin call of a CSA in a foreign currency (CPTY3, EUR)
+    is the change of the value in EUR paid at the stressed rate; the translation of the
+    existing value is not a call.  Under a pure EUR FX stress (run 36) the EUR swaps' EUR
+    value does not move, so CPTY3's call is nil -- on 28867b9 it was the MTM x 1% -- while
+    the USD-CSA set holding the FX legs (CPTY1) has a real call."""
+    R = m.Path[0].Run[36]
+    names = list(m.Universe.csas.names)
+    k3, k1 = names.index('CPTY3'), names.index('CPTY1')
+    for t in (11, 23):
+        mtm = R.mtm(t, False)
+        d = R.stress_dmtm(t)[0]
+        assert abs(mtm[k3]) > 1.0e3                          # a EUR CSA position is held
+        assert abs(d[k3]) <= 1e-9 * abs(mtm[k3]) + 1e-6
+        assert abs(d[k1]) > 1.0e2
 
 
 def test_buffer_no_lookahead(m):
@@ -784,10 +829,18 @@ def test_opening_net_value_is_stated(m, r):
     assert float(o['cash'] @ m.Path[0].fxv(R.v0() - 1)) + mv == pytest.approx(st, rel=1e-12)
 
 
-@pytest.mark.parametrize('r', [0, 1, 3, 5, 13, 14, 15, 21, 29, 30, 31])
-def test_replay_exact(m, r):
+@pytest.mark.parametrize('s,r', [(0, r) for r in (0, 1, 3, 5, 13, 14, 15, 21, 29, 30, 31)]
+                         + [(9001, 1), (9001, 27), (9001, 30), (F.FWD, 0), (F.FWD, 1)])
+def test_replay_exact(m, s, r):
+    """The independent replay rebuilds cash, units and collateral from the trade log and
+    the market and agrees with the model EVERY month (second review N6: not only the closing
+    state), on path 0, the stress path 9001 (large margin calls) and a forward view."""
     from model import replay
-    out = replay.replay(replay.trade_log(m.Path[0].Run[r]))
+    out = replay.replay(replay.trade_log(m.Path[s].Run[r]))
+    R = m.Path[s].Run[r]
+    assert out['months_checked'] == R.last() - R.v0() + 1
+    assert out['monthly_cash_rel'] < 1e-12 and out['monthly_units_abs'] < 1e-9
+    assert out['monthly_coll_rel'] < 1e-12
     assert out['cash_rel'] < 1e-12 and out['units_abs'] < 1e-9 and out['coll_rel'] < 1e-12
     # the opening as stated, no short cash instrument, no sale beyond the free units
     assert out['open_rel'] < 1e-12
@@ -870,6 +923,13 @@ def test_optimiser_selection_policy(m):
         a, b = m.Path[0].Run[1].plan(t), m.Path[0].Run[18].plan(t)
         assert np.array_equal(a.buy_rows, b.buy_rows)
         assert np.allclose(a.buy_units, b.buy_units, rtol=1e-8, atol=1e-6)
+        # second review N6: sells and FX too
+        ka = sorted(zip(a.sell_cohort, a.sell_row, a.sell_units))
+        kb = sorted(zip(b.sell_cohort, b.sell_row, b.sell_units))
+        assert [x[:2] for x in ka] == [x[:2] for x in kb]
+        assert np.allclose([x[2] for x in ka], [x[2] for x in kb], rtol=1e-8, atol=1e-6)
+        assert np.array_equal(a.fx_from, b.fx_from) and np.array_equal(a.fx_to, b.fx_to)
+        assert np.allclose(a.fx_amount, b.fx_amount, rtol=1e-8, atol=1e-6)
     s = m.Path[0].Run[1].strategy()
     assert s.decisions(m.Universe.codes).loop.decider.mode == "warm"
     assert m.Path[0].Run[18].strategy().decisions(m.Universe.codes).loop.decider.mode == "cold"

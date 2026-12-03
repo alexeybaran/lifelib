@@ -185,6 +185,13 @@ def specs():
                                                   units=(0.1 * hp.units[1],)),
                       strategy=StrategySpec('none', (('stresses', ('stress_up',)),)),
                       label='the payer swap alone, gaining stress only')
+    # the hedged book under a pure EUR FX stress: a EUR CSA's call (second review N7)
+    out[36] = RunSpec(horizon=T, opening=hp, strategy=StrategySpec('none', (('stresses', ('fx:EUR',)),)),
+                      label='hedged, no trades, EUR FX stress only')
+    # the LP with the linear margin estimate inside the cash-flow bracket (post-trade columns)
+    out[37] = RunSpec(horizon=T, opening=hp,
+                      strategy=StrategySpec('mandate', (('buffer_margin', 'linear'),)),
+                      label='hedged, LP, bracket with the linear margin estimate')
     out[20] = RunSpec(horizon=T, opening=hp, strategy=StrategySpec('rule', NO_BUF),
                       label='hedged, rule, no buffer')
     out[21] = RunSpec(horizon=T, opening=hp, strategy=StrategySpec('mandate', NO_BUF),

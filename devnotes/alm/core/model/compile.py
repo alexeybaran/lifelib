@@ -286,7 +286,9 @@ def spec(T, n_shocks, calibrate=False):
                                       'c': (-1, T + 1)},
                  'spaces': {
                      'Run': {'cells_param_size': {'t': (-1, T + 1), 'd': big, 'sign': (-1, 2),
-                                                  'dm': (-1, T + 1)}},
+                                                  'dm': (-1, T + 1), 'j': (-1, n_shocks)},
+                             # per-unit stress columns by cohort id (10**9: the pool)
+                             'spaces': {'Decision': {'cells_param_size': {'d': big}}}},
                      'Market': market,
                      'Liabilities': {'cells_param_size': {'t': (-1, T + 1), 'c': (-1, T + 1),
                                                           'shock': (-1, n_shocks),

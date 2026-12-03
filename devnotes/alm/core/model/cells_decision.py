@@ -68,9 +68,10 @@ def stress_names():
     return tuple(Scenarios.shock_list[j].name() for j in stresses())
 
 
-def linear_dvd(pkd):
-    """[n, 2]: the linear estimate per unit -- the parallel risk columns x ``stress_bp`` x
-    ``buffer_mult``, up and down (``Run.linear_dmtm`` per unit)."""
+def linear_dvd(d):
+    """[n, 2]: the linear estimate per unit of held cohort d (10**9: the pool) -- the parallel
+    risk columns x ``stress_bp`` x ``buffer_mult``, up and down (``Run.linear_dmtm`` per unit)."""
+    pkd = pool_risk().pkd if d == 10 ** 9 else R.rval(d, dm).pkd
     cols = [Scenarios.shock_index(f'par.{c}') for c in Scenarios.set_info().currencies]
     s = R.param('buffer_mult') * R.param('stress_bp') * np.asarray(pkd)[:, cols].sum(axis=1)
     return np.column_stack([s, -s])
@@ -84,11 +85,29 @@ def n_stress_cols():
 def pool_dvd():
     """[n, S]: change of each candidate's derivative value under each stress column."""
     if margin_kind() == 'linear':
-        return linear_dvd(pool_risk().pkd)
-    base = mh.dval(pool(), Scenarios.set_info(), Universe.csas, ctx())
-    return np.column_stack([mh.dval(pool(), Scenarios.set_info(), Universe.csas,
-                                    P.ctx_shock(dm, j)) - base for j in stresses()]) \
-        if stresses() else np.zeros((pool().npkg, 0))
+        return linear_dvd(10 ** 9)
+    return unit_dvd(10 ** 9)                 # the pool (cohort ids may be negative)
+
+
+def unit_dvd(d):
+    """[n, S]: each unit's margin change under each named stress, for held cohort d (10**9:
+    the pool) -- its derivative value stressed less today's at the stressed rate of its CSA's
+    currency (``Run.stress_fx_ratio``; second review N7: the translation of the existing
+    value is not a call)."""
+    js = stresses()
+    b = pool() if d == 10 ** 9 else R.cohort(d)
+    if not js or getattr(b, 'kind', 'legs') == 'flows':      # supplied rows: no derivatives
+        return np.zeros((b.npkg, len(js)))
+    base = (mh.dval(b, Scenarios.set_info(), Universe.csas, ctx()) if d == 10 ** 9
+            else R.dval(d, dm))
+    ns = np.asarray(b.pk_netting, np.int64)
+    cc = R.csa_ccy()
+    cols = []
+    for j in js:
+        r = R.stress_fx_ratio(dm, j)
+        f = np.where(ns >= 0, r[cc[np.maximum(ns, 0)]], 1.0)
+        cols.append(mh.dval(b, Scenarios.set_info(), Universe.csas, P.ctx_shock(dm, j)) - base * f)
+    return np.column_stack(cols)
 
 
 def bracket():
@@ -123,18 +142,12 @@ def held():
     st = dec.Settings(**settings())
     q = R.qty(dm - 1)
     en = R.enc(dm - 1)
-    js = stresses()
     lin = margin_kind() == 'linear'
     tabs = []
     for d in sorted(q):
         b = R.cohort(d)
         base = R.dval(d, dm)
-        if lin:
-            dvd = linear_dvd(R.rval(d, dm).pkd)
-        else:
-            dvd = np.column_stack([mh.dval(b, Scenarios.set_info(), Universe.csas,
-                                           P.ctx_shock(dm, j)) - base
-                                   for j in js]) if js else np.zeros((b.npkg, 0))
+        dvd = linear_dvd(d) if lin else unit_dvd(d)
         free = np.maximum(q[d], 0.0) - (en[d] if d in en else 0.0)
         hc = R.haircut_rates(d, dm, 'sales')
         tabs.append(dec.unit_table(b, R.rval(d, dm), ctx(), st, issuers=issuer_codes(), t=dm,

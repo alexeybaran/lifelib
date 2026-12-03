@@ -393,3 +393,35 @@ def test_net_outflow_buffer_rules():
     dm2 = np.array([[200.0, -250.0]])
     assert bf.bracket(np.zeros(H), dm2, 'net') == pytest.approx(50.0)
     assert bf.bracket(np.zeros(H), dm2, 'gross') == pytest.approx(250.0)
+
+
+def test_reinvest_plan_fx_clip_and_spread():
+    """Second review N2 / N9 (library): a bucket's amount spread over its rows; a row at its
+    issuer limit clipped and the rest re-spread over the bucket's rows with room (an exempt
+    issuer takes it); a foreign row paid by converting from the reporting currency in the plan
+    at the FX cost, which is in the amount sized -- no foreign balance goes negative, and the
+    reporting cash spent (price, cost, conversion) is the amount."""
+    from almcore.portfoliolib import saa as S
+    from almcore.mandate import Limit
+    keys = [('USD', 'BOND', 1), ('USD', 'BOND', 1), ('EUR', 'BOND', 1)]
+    price = np.array([100.0, 100.0, 110.0])               # reporting value per unit
+    fx = np.array([1.0, 1.1])
+    cash_price = price / fx[[0, 0, 1]]
+    ccy = np.array([0, 0, 1])
+    lims = (Limit('issuer', 'issuer', max_share=0.03, exempt=('UST',)),)
+    labels = {'issuer': ['CORP1', 'UST', 'BUND']}
+    held = {'issuer': {'CORP1': 29_000.0}}                 # 1,000 of room at a base of 1M
+    saa = {('USD', 'BOND', 1): 0.5, ('EUR', 'BOND', 1): 0.5}
+    pl = S.reinvest_plan(0, 20_000.0, saa, keys, price, cash_price, ccy, np.ones(3, bool), 0.001,
+                         2, 0, labels=labels, limits=lims, held_inv=held, base=1.0e6, fx=fx,
+                         fx_cost=0.0003, cash=np.array([0.0, 0.0]))
+    u = dict(zip(pl.buy_rows.tolist(), pl.buy_units.tolist()))
+    assert u[0] * cash_price[0] == pytest.approx(1_000.0)          # clipped at 3% of 1M
+    assert pl.diagnostics['unplaced'] == pytest.approx(0.0, abs=1e-6)
+    usd_spent = (u[0] + u[1]) * 100.0 * 1.001
+    assert usd_spent == pytest.approx(10_000.0, rel=1e-9)          # UST took the rest
+    eur_spent = u[2] * 110.0 * (1.0 / (1.0 - 0.0003) + 0.001)
+    assert eur_spent == pytest.approx(10_000.0, rel=1e-9)
+    assert pl.cash_delta[1] == pytest.approx(0.0, abs=1e-9)        # EUR bought, not overdrawn
+    assert len(pl.fx_from) == 1 and pl.fx_from[0] == 0 and pl.fx_to[0] == 1
+    assert -pl.cash_delta[0] == pytest.approx(20_000.0, rel=1e-6)

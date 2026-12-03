@@ -102,7 +102,11 @@ def trade_log(R, s_info=None):
             plan_fx=[[int(f), int(to), float(a), float(r_), float(pl.fx_cost_rate)]
                      for f, to, a, r_ in zip(pl.fx_from, pl.fx_to, pl.fx_amount, pl.fx_rate)],
             sweep=bool(R.Strategy.defaults['sweep']), fx_cost=float(R.param('fx_cost')),
-            merge=mrg)
+            merge=mrg,
+            # the model's state after the month (second review N6: every month compared)
+            state=dict(q={d: [float(x) for x in u] for d, u in R.qty(t).items()},
+                       cash=[float(x) for x in R.cash(t)],
+                       coll=np.asarray(R.coll(t)).tolist()))
     log['closing'] = dict(q={d: [float(x) for x in u] for d, u in R.qty(last).items()},
                           cash=[float(x) for x in R.cash(last)],
                           coll=np.asarray(R.coll(last)).tolist())
@@ -243,6 +247,8 @@ def replay(log):
                    max(abs(coll[n][k] - op['model_coll'][n][k]) * f0[k]
                        for n in range(NS) for k in range(C)))
     short_min, oversold = 0.0, 0.0
+    worst_cash = worst_coll = worst_units = 0.0
+    months_checked = 0
     for t in range(log['v0'], log['last'] + 1):
         m = log['months'][t]
         acc = m['acc']
@@ -313,6 +319,18 @@ def replay(log):
             for d in ids:
                 qty.pop(d, None)
                 enc.pop(d, None)
+        st = m.get('state')
+        if st is not None:                          # every month against the model's state
+            b_ = max(1.0, max(abs(x) for x in st['cash']))
+            worst_cash = max(worst_cash, max(abs(cash[k] - st['cash'][k]) for k in range(C)) / b_)
+            worst_coll = max(worst_coll, max(abs(coll[n][k] - st['coll'][n][k])
+                                             for n in range(NS) for k in range(C)) / b_)
+            for d in set(qty) | set(st['q']):
+                a = qty.get(d) or [0.0] * len(st['q'].get(d, []))
+                b = st['q'].get(d) or [0.0] * len(a)
+                if len(a):
+                    worst_units = max(worst_units, max(abs(a[p] - b[p]) for p in range(len(a))))
+            months_checked += 1
     c = log['closing']
     bal = max(1.0, max(abs(x) for x in c['cash']))
     d_cash = max(abs(cash[k] - c['cash'][k]) for k in range(C))
@@ -328,4 +346,5 @@ def replay(log):
     return dict(cash_abs=d_cash, cash_rel=d_cash / bal, units_abs=d_units, coll_abs=d_coll,
                 coll_rel=d_coll / bal, open_abs=open_abs, open_rel=open_abs / bal,
                 short_min=short_min, oversold_max=oversold, cohorts=sorted(qty),
-                closing_cash=c['cash'])
+                closing_cash=c['cash'], monthly_cash_rel=worst_cash, monthly_coll_rel=worst_coll,
+                monthly_units_abs=worst_units, months_checked=months_checked)

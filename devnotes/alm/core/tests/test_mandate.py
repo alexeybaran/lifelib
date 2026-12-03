@@ -223,6 +223,38 @@ def test_turnover_basis_net_does_not_count_investing_cash():
         assert out['net', name] > out['traded', name] + 2.0e5, (name, out)
 
 
+def test_lp_pro_rata_sales_and_tenor_spread_settings():
+    """Owner's question 1 (settings; the recommendation pending the owner): ``sell_pro_rata``
+    makes the LP sell every cash-instrument sell group at one common share (the rule's
+    pro-rata mode), and ``tenor_max_share`` caps each tenor band's share of the decision's
+    purchases.  Both off by default."""
+    # a forced sale: cash short of the floor
+    inp = inputs(C=1, cash=np.array([-2.0e5]))
+    md = mandate(kr_tol_rel=1e6, allow_derivatives=False, turnover_max=1.0, sell_pro_rata=True)
+    pl = lp_decide(md, inp)
+    h = inp.held
+    sh = {}
+    for c, r, u in zip(pl.sell_cohort, pl.sell_row, pl.sell_units):
+        i = int(np.nonzero((h.cohort == c) & (h.row == r))[0][0])
+        if not h.deriv[i]:
+            sh[i] = u / h.free[i]
+    assert len(sh) >= 3 and max(sh.values()) - min(sh.values()) < 1e-6
+    # purchases spread over tenor bands
+    inp = inputs(C=1, cash=np.array([6.0e5]))
+    for cap in (np.inf, 0.40):
+        md = mandate(kr_tol_rel=1e6, allow_derivatives=False, turnover_max=1.0,
+                     cash_drag=0.005, tenor_max_share=cap)
+        pl = lp_decide(md, inp)
+        v = pl.buy_units * inp.cand.v[pl.buy_rows]
+        band = np.searchsorted(np.array([24, 60, 120, 240]), inp.cand.tenor[pl.buy_rows])
+        share = np.bincount(band, v, minlength=5) / v.sum()
+        if cap < np.inf:
+            assert share.max() <= cap + 1e-6 and (share > 1e-6).sum() >= 3
+        else:
+            top = share.max()
+    assert top > 0.40                                    # it binds: unconstrained buys concentrate
+
+
 def test_sale_haircut_in_proceeds():
     """Addition: the share of sale proceeds lost to the haircut is not received -- in the
     rule's sales and in the LP's cash row."""
