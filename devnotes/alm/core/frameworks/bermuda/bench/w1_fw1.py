@@ -7,7 +7,7 @@ usage:
   python bench/w1_fw1.py compile DIR                  # compile (package core_model_cy)
   python bench/w1_fw1.py solve DIR PKG KEY [--workers N] [--procs N] [--paths a,b] [--order ...]
       KEY: 0 rule, 1 exact, 2 fast; --workers: collect workers (threads, 3.14t);
-      --procs: worker processes (any Python); prints one JSON line
+      --procs: worker processes (any Python; --cpus a,b,..: pin them); prints one JSON line
 """
 import json
 import sys
@@ -58,10 +58,11 @@ def main():
     paths = opt('--paths', lambda x: [int(v) for v in x.split(',')],
                 list(range(FM.FIRST_ID, FM.FIRST_ID + FM.N_PATHS)))
     order = opt('--order', lambda x: [int(v) for v in x.split(',')], None)
+    cpus = opt('--cpus', lambda x: [int(v) for v in x.split(',')], None)
     t0 = time.perf_counter()
     if procs:
         out, wall, workers_info = RUN.solve_processes(folder, pkg, paths, (key,), procs,
-                                                      order=order)
+                                                      cpus=cpus, order=order)
         load = None
     else:
         from model import export

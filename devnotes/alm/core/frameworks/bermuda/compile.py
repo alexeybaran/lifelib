@@ -6,10 +6,11 @@ framework's Space and Cells.
   Cells' ``b`` (a real, any value) and ``k`` (the configuration index);
 * the trace sample: the core's sample (``model.compile.SAMPLE``: every core Cell on its trace
   runs; ``check_coverage`` fails on a core Cell not visited), then for each inner strategy a
-  **trace configuration** (37 months) of the trial on two SBA paths -- a feasible trial, an
-  infeasible one that sells the book out (decisions on an empty book), a solve through
-  ``Path.collect`` (the private item releases its trials) -- and every Cell of ``Trial`` the
-  core sample visits on ``Run``.  Trial Cells left unvisited are listed (``trial_unvisited``).
+  **trace configuration** (25 months) of the trial on one SBA path -- a feasible trial each,
+  an infeasible one that sells the book out (decisions on an empty book), a 3-trial solve
+  through ``Path.collect`` (the private item releases its trials) -- and every Cell of
+  ``Trial`` the core sample visits on ``Run``.  Trial Cells left unvisited are listed
+  (``trial_unvisited``).
 
 usage: python -m frameworks.bermuda.compile DIR  (the W1 framework model; see bench/w1_fw1.py)
 """
@@ -30,32 +31,37 @@ PKG = core_export.PKG            # the core's sample imports ``core_model``
 
 FW_SAMPLE = """
 # ---------------------------------------------------------------- FW-1 framework part
+# (types do not depend on the book's size or the number of trials: one SBA path, the trace
+# twins of the configurations (25 months: decisions at 11 and 23, cohorts merged above 2), a
+# feasible trial each, a trial that sells the book out (decisions on an empty book), the core
+# sample's Cell pass on one Trial, and a 3-trial solve through Path.collect (the private item
+# releases its trials).  A W1-size trace of more trials held > 11 GB.)
 from frameworks.bermuda.solve import TrialSummary
 NK = {n_keys}                      # production configurations 0..NK-1; trace ones after
 TK = tuple(range(NK, 2 * NK))
-for s in ({first}, {first} + 2):
-    P = m.Path[s]
-    P.sba_v0(); L0 = P.sba_b0()
-    for k in TK:
-        P.sba_liab_end(k)
-        for f in (1.25, 0.3):          # feasible; sells out (decisions on an empty book)
-            TrialSummary.from_tuple(P.sba_trial(L0 * f, k))
-        R = P.Trial[L0 * 1.1, k]       # every Cell the core sample visits on Run
-        for t in range(R.v0() - 1, R.last() + 1):
-            R.cash(t); R.coll(t); R.qty(t); R.value(t); R.enc(t)
-        for t in range(R.v0(), R.last() + 1):
-            R.month_row(t); R.call_pre(t)
-            if R.is_decision(t):
-                R.buffer(t); R.buffer_after(t); R.reinvest_sold(t)
-                D = R.Decision[t]
-                D.plan(); D.gap_pre(); D.gap_post(); D.n_offered(); D.new_flow_cohort()
-                D.new_cohort(); D.new_units(); D.new_flow_units(); D.pool_values()
-        R.position(R.last()); R.id_opening(); R.live_flows(R.last()); R.saa_drift(R.last())
+P = m.Path[{first}]
+P.sba_v0(); L0 = P.sba_b0()
+for k in TK:
+    P.sba_liab_end(k)
+    TrialSummary.from_tuple(P.sba_trial(L0 * 1.25, k))        # feasible
+TrialSummary.from_tuple(P.sba_trial(L0 * 0.3, TK[0]))         # sells out: empty-book decisions
+R = P.Trial[L0 * 1.1, TK[0]]       # every Cell the core sample visits on Run
+for t in range(R.v0() - 1, R.last() + 1):
+    R.cash(t); R.coll(t); R.qty(t); R.value(t); R.enc(t)
+for t in range(R.v0(), R.last() + 1):
+    R.month_row(t); R.call_pre(t)
+    if R.is_decision(t):
+        R.buffer(t); R.buffer_after(t); R.reinvest_sold(t)
+        D = R.Decision[t]
+        D.plan(); D.gap_pre(); D.gap_post(); D.n_offered(); D.new_flow_cohort()
+        D.new_cohort(); D.new_units(); D.new_flow_units(); D.pool_values()
+R.position(R.last()); R.id_opening(); R.live_flows(R.last()); R.saa_drift(R.last())
 m.Path.path_ids = ({first},)
-m.Path.sba_keys = TK
+m.Path.sba_keys = (TK[0],)
+m.Path.sba_solve_opts = (('max_trials', 3),)
 res = m.Path.collect()
-assert all(r['status'] == 'converged' for r in res.individual[{first}].sba.values()), \\
-    res.individual[{first}].sba
+assert res.individual[{first}].sba[TK[0]]['trials'] == 3, res.individual[{first}].sba
+m.Path.sba_solve_opts = ()
 m.Path.sba_keys = tuple(range(NK))
 cov2 = cmp.check_coverage(m, calibrate=CAL)
 json.dump({{'trial_unvisited': cov2['product_unvisited'].get('Trial', []),
@@ -64,7 +70,10 @@ json.dump({{'trial_unvisited': cov2['product_unvisited'].get('Trial', []),
 """
 
 
-def trace_configs(configs, H=cc.TRACE_H):
+TRACE_H = 25         # the trace twins' horizon (decisions at 11 and 23)
+
+
+def trace_configs(configs, H=TRACE_H):
     """The trace twin of each configuration: the same over ``H`` months, cohorts merged above
     2 (production runs merge above 12 over 600 months; the trace must reach ``merged``)."""
     return tuple(c.with_(name=c.name + '/trace', horizon=H, merge_threshold=2) for c in configs)
@@ -109,9 +118,9 @@ def compile_model(folder, T, python=None, **kw):
         if not isinstance(c, TrialConfig):
             raise TypeError('configs are TrialConfig')
     cl = set(kw.pop('closes', None) or {12 * d - 1 for d in range(0, (T - 1) // 12 + 1)})
-    cl |= {min(cc.TRACE_H, T) - 1}
+    cl |= {min(TRACE_H, T) - 1}
     ex = FM.export(folder, T, package=PKG, specs=specs,
-                   configs=configs + trace_configs(configs, min(cc.TRACE_H, T)),
+                   configs=configs + trace_configs(configs, min(TRACE_H, T)),
                    closes=tuple(sorted(cl)), **kw)
     n_shocks = core_build.N_RISK + 2
     (folder / 'spec.py').write_text(repr(spec(T, n_shocks, len(configs),
@@ -150,9 +159,9 @@ def dry_run(folder, T, **kw):
     specs.update(cc.trace_specs(T, ob, ow))
     configs = tuple(kw.pop('configs'))
     cl = set(kw.pop('closes', None) or {12 * d - 1 for d in range(0, (T - 1) // 12 + 1)})
-    cl |= {min(cc.TRACE_H, T) - 1}
+    cl |= {min(TRACE_H, T) - 1}
     FM.export(folder, T, package=PKG, specs=specs,
-              configs=configs + trace_configs(configs, min(cc.TRACE_H, T)),
+              configs=configs + trace_configs(configs, min(TRACE_H, T)),
               closes=tuple(sorted(cl)), **kw)
     (folder / 'sample.py').write_text(sample(len(configs)))
     t = time.perf_counter()

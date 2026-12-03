@@ -76,7 +76,7 @@ class TrialSummary:
 class FundingResult:
     """The answer of one path: ``x`` the least feasible b found (to ``xtol``), ``lo`` the
     largest infeasible b seen, ``status``, ``trials`` (distinct b run), ``history`` [(b,
-    feasible, residual, phase)], ``flags`` (e.g. 'residual_sign' when the residual's sign
+    feasible, residual, phase, digest)], ``flags`` (e.g. 'residual_sign' when the residual's sign
     disagreed with the predicate at some trial: the guide was not used there)."""
     x: float
     lo: float
@@ -123,7 +123,7 @@ def funding_solve(trial, b0, *, xtol, b_min=0.0, b_max=math.inf, step=0.02, max_
                 raise _Budget()
             s = trial(b)
             cache[b] = s
-            order.append((b, bool(s.feasible), float(s.residual), phase[0]))
+            order.append((b, bool(s.feasible), float(s.residual), phase[0], s.digest))
             counts[phase[0]] = counts.get(phase[0], 0) + 1
             if not _sign_ok(s):
                 flags.add('residual_sign')

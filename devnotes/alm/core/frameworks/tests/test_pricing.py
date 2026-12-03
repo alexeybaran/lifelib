@@ -1,11 +1,8 @@
 """PREM-1: premium calibration on the core (live modelx; the 'short' fixture: one bond at month
 35 backing a 96-month annuity, base path 0).
 
-Mutations that make these fail (tried; REPORT): ``root_affine(check=False)`` in
-``prem_solve`` (the rule's non-affine target passes silently) -> ``test_affine_only_where_
-affine``; the premium left out of the opening amount (``run_spec`` with ``amount=K0``) ->
-``test_root_hits_the_target``; ``targets.irr`` without the 12/T annualisation ->
-``test_irr_and_npv_same_root``."""
+Mutations that make these fail: ``frameworks/bermuda/bench/mutations.py`` (results in
+``frameworks/bermuda/results/mutations.json``)."""
 import pytest
 
 import fw1_fixture as F

@@ -1,9 +1,8 @@
 """FW-1 funding solve on synthetic trials (no model): the answer is the predicate's least
 feasible b to the tolerance, whatever the residual guide does; every status is reachable.
 
-Mutations that make these fail (tried; REPORT): the monotonicity check on the trials seen
-removed (``test_non_monotone_*``); the trial cache removed (``test_each_b_once``); the
-residual used for the answer instead of the predicate (``test_residual_root_offset``)."""
+Mutations that make these fail: ``frameworks/bermuda/bench/mutations.py`` (results in
+``frameworks/bermuda/results/mutations.json``)."""
 import math
 import sys
 from pathlib import Path
@@ -122,3 +121,60 @@ def test_scan_monotone():
     t2 = make_trial(10.0, pred=lambda b: b >= 10 and b != 11)
     s2 = scan(t2, [8, 9, 10, 11, 12])
     assert not s2['monotone'] and s2['switches'] == [1, 2, 3]
+
+
+# ---------------------------------------------------------------- the trial's predicate
+
+class _StubRun:
+    """A finished run as ``summarise`` reads it: cash by month (one currency), the value
+    after the last month, no sales."""
+    def __init__(self, cash, end_value):
+        import numpy as np
+        self._cash = [np.array([c]) for c in cash]
+        self._end = end_value
+
+    def v0(self):
+        return 0
+
+    def last(self):
+        return len(self._cash) - 1
+
+    def cash(self, t):
+        return self._cash[t]
+
+    def shortfall(self, t):
+        return max(0.0, -float(self._cash[t][0]))
+
+    def value(self, t):
+        return self._end
+
+    def plan(self, t):
+        from types import SimpleNamespace
+        return SimpleNamespace(sell_units=())
+
+
+def _summ(run, liab_end=0.0, **cfg):
+    import numpy as np
+    from frameworks.bermuda import assumptions as A, model as FM
+    s = FM.summarise(run, 100.0, A.TrialConfig(**cfg), lambda t: np.ones(1),
+                     lambda t: np.array([1.0]), liab_end, 0.0)
+    return TrialSummary.from_tuple(s)
+
+
+def test_predicate_borrowing_mid_horizon():
+    """Borrowing in month 2 fails the trial although the end is solvent (no roll-forward of
+    a deficit, S1 ¶28(34)(d)-(e)); round-off below cash_tol_rel x b does not."""
+    s = _summ(_StubRun([5.0, 1.0, -0.5, 3.0, 10.0], 10.0))
+    assert not s.feasible and s.first_fail == 2 and s.peak_shortfall == 0.5
+    ok = _summ(_StubRun([5.0, 1.0, -0.5e-7, 3.0, 10.0], 10.0))      # 5e-8 < 1e-9 x 100
+    assert ok.feasible and ok.first_fail == -1
+
+
+def test_predicate_terminal_condition():
+    """No borrowing, but the end value below the liability value then owed: infeasible
+    ('runoff'), feasible when the condition is off ('none')."""
+    run = _StubRun([5.0, 4.0, 3.0], 8.0)
+    s = _summ(run, liab_end=9.0)
+    assert not s.feasible and s.first_fail == 3 and s.residual == -1.0
+    assert _summ(run, liab_end=9.0, terminal='none').feasible
+    assert _summ(run, liab_end=7.5).feasible

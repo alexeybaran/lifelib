@@ -1,0 +1,142 @@
+[
+ {
+  "id": "solve-monotone-check",
+  "what": "the monotonicity check on the trials seen removed",
+  "tests": [
+   "frameworks/tests/test_bermuda_solve.py::test_non_monotone_hole_found_by_verify_below"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 0.04s",
+  "seconds": 0.3
+ },
+ {
+  "id": "solve-no-cache",
+  "what": "the trial cache removed (a b run twice)",
+  "tests": [
+   "frameworks/tests/test_bermuda_solve.py::test_each_b_once"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 0.03s",
+  "seconds": 0.2
+ },
+ {
+  "id": "solve-residual-answer",
+  "what": "the residual's root taken as the answer instead of the predicate's",
+  "tests": [
+   "frameworks/tests/test_bermuda_solve.py::test_residual_root_offset"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 0.02s",
+  "seconds": 0.2
+ },
+ {
+  "id": "predicate-no-shortfall",
+  "what": "borrowing in a month no longer fails the trial",
+  "tests": [
+   "frameworks/tests/test_bermuda_solve.py::test_predicate_borrowing_mid_horizon"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 0.08s",
+  "seconds": 0.3
+ },
+ {
+  "id": "predicate-no-terminal",
+  "what": "the terminal condition dropped",
+  "tests": [
+   "frameworks/tests/test_bermuda_solve.py::test_predicate_terminal_condition"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 0.08s",
+  "seconds": 0.3
+ },
+ {
+  "id": "trial-not-released",
+  "what": "a finished trial kept (memory grows with the trials)",
+  "tests": [
+   "frameworks/tests/test_bermuda_model.py::test_trials_released"
+  ],
+  "caught": false,
+  "pytest": "1 passed in 5.03s",
+  "seconds": 6.0
+ },
+ {
+  "id": "state-leak",
+  "what": "state carried from one trial to the next (a module counter in the opening amount)",
+  "tests": [
+   "frameworks/tests/test_bermuda_model.py::test_trial_order_independence"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 36.11s",
+  "seconds": 37.0
+ },
+ {
+  "id": "dd-clock",
+  "what": "D&D of initial assets read at the purchase clock (as held for ever)",
+  "tests": [
+   "frameworks/tests/test_bermuda_model.py::test_dd_haircuts_applied"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 3.05s",
+  "seconds": 3.9
+ },
+ {
+  "id": "matched-terminal-tol",
+  "what": "a borrowing tolerance large enough to hide part of the requirement",
+  "tests": [
+   "frameworks/tests/test_bermuda_model.py::test_matched_book_bel_is_market_value"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 37.54s",
+  "seconds": 38.2
+ },
+ {
+  "id": "prem-affine-unchecked",
+  "what": "the affine shortcut's third-evaluation check off",
+  "tests": [
+   "frameworks/tests/test_pricing.py::test_affine_only_where_affine"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 10.76s",
+  "seconds": 11.3
+ },
+ {
+  "id": "prem-premium-dropped",
+  "what": "the premium not invested (the projection does not depend on it)",
+  "tests": [
+   "frameworks/tests/test_pricing.py::test_root_hits_the_target"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 4.82s",
+  "seconds": 5.5
+ },
+ {
+  "id": "prem-irr-annual",
+  "what": "IRR not annualised",
+  "tests": [
+   "frameworks/tests/test_pricing.py::test_irr_and_npv_same_root"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 11.58s",
+  "seconds": 12.1
+ },
+ {
+  "id": "core-haircut-schedule",
+  "what": "the haircut schedule read at its first period",
+  "tests": [
+   "tests/test_almcore.py::test_haircut_schedule_by_holding_period"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 0.98s",
+  "seconds": 1.4
+ },
+ {
+  "id": "core-empty-book",
+  "what": "a decision on an empty book returns None again",
+  "tests": [
+   "tests/test_live.py::test_decision_with_no_units_held"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 2.49s",
+  "seconds": 3.1
+ }
+]

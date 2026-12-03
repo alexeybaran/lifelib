@@ -1,12 +1,7 @@
 """FW-1 on the core (live modelx, small books with known answers).
 
-Mutations that make these fail (tried; REPORT §Tests that can fail):
-* ``summarise`` without the terminal condition, or with the shortfall test removed ->
-  ``test_matched_book_bel_is_market_value`` (the answer drops to the bracket's floor);
-* the trial not released (``del Trial[b, k]`` removed) -> ``test_trials_released``;
-* a module-level counter added to ``trial_spec`` and folded into the opening amount (state
-  leaking between trials) -> ``test_trial_order_independence``;
-* the haircut schedule read at the 'purchase' clock -> ``test_dd_haircuts_applied``."""
+Mutations that make these fail: ``bench/mutations.py`` (applied, run, restored; results in
+``frameworks/bermuda/results/mutations.json``)."""
 import gc
 import math
 
@@ -46,7 +41,7 @@ def test_matched_book_bel_is_market_value(matched):
         tab = RUN.bel_table(out, key)
         assert tab['all_converged']
         for s, name, x, status, trials, xt in tab['rows']:
-            tol = xt + 2 * A.TrialConfig().cash_tol_rel * mv
+            tol = xt + 2e-9 * mv          # solver tolerance + twice the borrowing tolerance
             assert abs(x - mv) <= tol, (key, s, x - mv)
             assert trials <= 12
         assert abs(tab['bel'] - mv) <= xtol + 2e-9 * mv
@@ -93,10 +88,27 @@ def _trial_items(name):
 
 def test_trials_released(matched):
     """Inside the collect item every finished trial is deleted with its tree (decisions
-    included): none survives the solve, whatever the number of trials."""
+    included) before the next one starts: counted after each trial, during the solve (a spy
+    around the solver's trial callable), the live Trial items never grow; none survives."""
+    from types import SimpleNamespace
+    from frameworks.bermuda import solve as fws
+    m = matched
     before = (_trial_items('Trial'), _trial_items('Decision'))
-    out = _solve(matched, paths=PATHS[:2])
-    assert sum(out[s]['sba'][0]['trials'] for s in out) >= 10
+    counts = []
+
+    def spy(trial, b0, **kw):
+        def counted(b):
+            out = trial(b)
+            counts.append((_trial_items('Trial'), _trial_items('Decision')))
+            return out
+        return fws.funding_solve(counted, b0, **kw)
+    m.Path.fws = SimpleNamespace(funding_solve=spy, TrialSummary=fws.TrialSummary)
+    try:
+        out = _solve(m, paths=PATHS[:2])
+    finally:
+        m.Path.fws = fws
+    assert sum(out[s]['sba'][0]['trials'] for s in out) == len(counts) >= 10
+    assert max(counts) == before, (counts, before)
     assert (_trial_items('Trial'), _trial_items('Decision')) == before
 
 
@@ -120,9 +132,10 @@ def test_trial_order_independence():
             assert d[s]['sba'][0]['history'] != a[s]['sba'][0]['history']
         m.Path.sba_solve_opts = ()
         # bit-identical trials: one b of path 2003's history, run directly after all this
-        b0, feas, res, _ = a[2003]['sba'][0]['history'][3]
+        b0, feas, res, _, dig = a[2003]['sba'][0]['history'][3]
         direct = m.Path[2003].sba_trial(b0, 0)
         assert direct[1] == feas and direct[7] == res        # feasible, residual: bit-equal
+        assert direct[9] == dig                              # every month's cash: bit-equal
         m2 = F.build('short', model_name='FW1short2')        # and in a fresh model, cold
         try:
             cold = m2.Path[2003].sba_trial(b0, 0)

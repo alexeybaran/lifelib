@@ -3,9 +3,9 @@
 * ``solve_paths(m, paths, keys, workers=1)``: ``Path.collect()`` over the path ids (each path
   in a private item, released after its outputs are read); ``workers`` > 1 sets the model's
   collect workers (free-threaded Python; the export or a compiled package that supports it);
-* ``solve_processes(folder, package, paths, keys, workers)``: the paths spread over worker
-  **processes**, each loading the package and collecting its share (any Python; the compiled
-  package on 3.13);
+* ``solve_processes(folder, package, paths, keys, workers)``: the paths over a pool of worker
+  **processes** (each loads the package once and takes the next path; any Python, the
+  compiled package on 3.13);
 * ``bel_table(per_path)``: the nine-path table and the BEL (call 5, 'max').
 
 Every function returns plain data: {path id: solve dict}, with timings."""
@@ -44,60 +44,51 @@ def solve_paths(m, paths, keys=(0,), workers=1):
     return out, dt
 
 
-def _worker_cmd(folder, package, paths, keys):
-    code = ('import sys, json; sys.path.insert(0, %r); import almcore_path; '
-            'from frameworks.bermuda import run; '
-            'print("RESULT " + json.dumps(run._worker(%r, %r, %r, %r)))'
-            % (str(CORE), str(folder), package, list(paths), list(keys)))
-    return [sys.executable, '-c', code]
+_M = None
 
 
-def _worker(folder, package, paths, keys):
+def _init(folder, package, cpus, counter):
+    """Worker process: pin to its CPU, load the package once."""
+    global _M
+    with counter.get_lock():
+        i = counter.value
+        counter.value += 1
+    if cpus:
+        os.sched_setaffinity(0, {int(cpus[i % len(cpus)])})
     from model import export
     t0 = time.perf_counter()
-    m = export.load(folder, package)
-    load = time.perf_counter() - t0
-    out, dt = solve_paths(m, paths, keys)
+    _M = export.load(folder, package)
+    _M._fw_load_s = time.perf_counter() - t0
+    _M._fw_worker = i
+
+
+def _task(arg):
+    s, keys = arg
     from frameworks.bermuda.bench_util import peak_rss_mb
-    return {'paths': {str(s): v for s, v in out.items()}, 'load_s': load, 'solve_s': dt,
-            'peak_rss_mb': peak_rss_mb()}
-
-
-def assign(paths, workers, order=None):
-    """Paths over workers, round robin in the given order (default: as listed)."""
-    order = list(paths) if order is None else list(order)
-    out = [[] for _ in range(max(1, workers))]
-    for i, s in enumerate(order):
-        out[i % len(out)].append(s)
-    return [o for o in out if o]
+    t0 = time.perf_counter()
+    out, dt = solve_paths(_M, (s,), keys)
+    return {'path': s, 'result': out[s], 'solve_s': dt, 'worker': _M._fw_worker,
+            'load_s': _M._fw_load_s, 'pid': os.getpid(), 'peak_rss_mb': peak_rss_mb(),
+            'start': t0}
 
 
 def solve_processes(folder, package, paths, keys=(0,), workers=4, cpus=None, order=None):
-    """Spread ``paths`` over ``workers`` processes (pinned to ``cpus`` if given); wall time
-    from the first start to the last finish."""
-    groups = assign(paths, workers, order)
+    """The paths over ``workers`` processes, dynamically (each worker loads the package once
+    and takes the next path when it finishes one; ``order``: the queue's order), pinned to
+    ``cpus`` if given.  Wall time from the pool's start to the last path's end, model loading
+    included."""
+    import multiprocessing as mp
+    ctx = mp.get_context('fork')
+    counter = ctx.Value('i', 0)
+    queue = list(paths) if order is None else list(order)
     t0 = time.perf_counter()
-    procs = []
-    for i, g in enumerate(groups):
-        cmd = _worker_cmd(folder, package, g, keys)
-        if cpus is not None:
-            cmd = ['taskset', '-c', str(cpus[i % len(cpus)])] + cmd
-        procs.append(subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                      text=True, env=dict(os.environ)))
-    results = []
-    for p in procs:
-        o, e = p.communicate()
-        if p.returncode != 0:
-            raise RuntimeError(f'worker failed ({p.returncode}):\n{e[-4000:]}')
-        line = [ln for ln in o.splitlines() if ln.startswith('RESULT ')][-1]
-        results.append(json.loads(line[7:]))
+    with ctx.Pool(workers, initializer=_init, initargs=(str(folder), package, cpus, counter)) as pool:
+        done = list(pool.imap_unordered(_task, [(s, tuple(keys)) for s in queue]))
     wall = time.perf_counter() - t0
-    out = {}
-    for r in results:
-        for s, v in r['paths'].items():
-            v['sba'] = {int(k): x for k, x in v['sba'].items()}
-            out[int(s)] = v
-    return out, wall, [{k: r[k] for k in ('load_s', 'solve_s', 'peak_rss_mb')} for r in results]
+    out = {d['path']: d['result'] for d in done}
+    info = [{k: d[k] for k in ('path', 'worker', 'pid', 'solve_s', 'load_s', 'peak_rss_mb')}
+            for d in done]
+    return out, wall, info
 
 
 def bel_table(per_path, key=0):
