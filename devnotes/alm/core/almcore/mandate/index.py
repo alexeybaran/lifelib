@@ -104,7 +104,8 @@ class Index:
     def _check_cols(self):
         for k, c in self.cols.items():
             if k in self.attrs:
-                w = self.attrs[k].reshape(self.n, -1).shape[1]
+                a = self.attrs[k]           # (columns per row; a 0-row table too)
+                w = int(np.prod(a.shape[1:])) if a.ndim > 1 else 1
                 if w != c.n:
                     raise ShapeError(f'attribute {k!r} of index {self.name!r} has {w} columns; '
                                      f'its column index {c.name!r} has {c.n} rows')
