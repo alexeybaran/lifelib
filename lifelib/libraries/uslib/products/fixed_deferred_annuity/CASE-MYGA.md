@@ -227,7 +227,7 @@ By construct:
 | projection keyed by `point_id`; attributes read from the row; per-policy numbers as model-point columns | −106 lines: 37 vector cells (114 lines) removed, `model_points` (8 lines) added | 44 cells changed (37 attributes, 3 number cells, the row, 3 refusal messages), `point_id()` removed; −2 lines |
 | padded arrays, extents and bounds replaced by table reads | −94 lines: 16 array, count and extent cells and one size constant (111 lines) removed, 4 re-keyed tables (17 lines) added | 7 cells changed, 2 added (`scenario_table`, `mva_factor_at`); −3 lines |
 | hand loops in place of `sum`/`all`/`any` | none in this model | – |
-| sample run that types each cell for the compiler | `sample_sech.py`, 28 code lines against the released model's 54: the same calls on the 14 committed policies, keyed by `point_id`, without the released sample's second run of the export on a copy of the table with blank and numeric labels | |
+| sample run that types each cell for the compiler | `sample_sech.py`, 28 code lines against the released model's 54: the same calls on the 14 committed policies, keyed by `point_id` | |
 | cache-size specification | unchanged | |
 
 A cell may appear in two rows.
