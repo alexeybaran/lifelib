@@ -6,9 +6,5 @@
  "Data.payout_rate_held_age": ["4", "bound cell aliasing read_last_age; payout_rate_at now reads Data.read_last_age"],
  "Data.wd_last_year": ["4", "bound cell; wd_scheduled_at now guards on read_last_mth // 12 and reads by key in index"],
  "Data.rollup_last_year": ["4", "bound cell; rollup_rate_py now guards on read_last_mth // 12 + 1 itself"],
- "Projection.proj_len": ["4", "the released mort_age_lasts bound becomes key not in index, and the point named by the Space's point_id (1); the rest is the released text"],
- "Projection.INDEX_LEVEL": ["6", "integer selector removed; scenario_value reads the sub-table column by name, one move with it"],
- "Projection.MVA_REF_YIELD": ["6", "integer selector removed; scenario_value reads the sub-table column by name, one move with it"],
- "Projection.index_level": ["6", "passes the column name to scenario_value's sub-table read in place of INDEX_LEVEL"],
- "Projection.mva_ref_yield": ["6", "passes the column name to scenario_value's sub-table read in place of MVA_REF_YIELD"]
+ "Projection.proj_len": ["4", "the released mort_age_lasts bound becomes key not in index, and the point named by the Space's point_id (1); the rest is the released text"]
 }

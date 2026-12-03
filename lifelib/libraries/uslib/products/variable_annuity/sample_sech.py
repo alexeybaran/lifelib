@@ -6,8 +6,8 @@ of no parameter, ``model_point``, the label accessors and ``sub_ids`` among them
 monthly cell, from ``t = 0`` to the month after the frame, ``t = proj_len()``; each timed
 cell at every code of its family, ``sa_pp_at`` and the subaccount cells at every subaccount
 the point's set holds, and each kinded cell at its three kinds, ``claims`` and
-``claims_over_av`` at ``ALL`` too; the rate scenario at both columns, ``"vix_sq"`` and
-``"cmt10"``, from the point's first month with a level; the quarter readers at every quarter
+``claims_over_av`` at ``ALL`` too; the rate scenario at both columns, ``VIX_SQ`` and
+``CMT10``, from the point's first month with a level; the quarter readers at every quarter
 from the point's first on the books; the keyed readers at every policy month, completed
 year and attained age of cover; the subaccount readers at every id the set holds; and the
 three engine cells keyed by a float at the arguments the module's own tests use.  First
@@ -98,8 +98,8 @@ for key in data.model_point_table().index:
                 p.unit_growth(t, i)
         if t >= max(entry, rate_first):
             p.cmt10(t)
-            p.scenario_rate(t, "vix_sq")
-            p.scenario_rate(t, "cmt10")
+            p.scenario_rate(t, projection.VIX_SQ)
+            p.scenario_rate(t, projection.CMT10)
     if s > 0:
         for k in range(max(p.duration_mth_init(), 0) // 3 + 1, p.maturity_mth() // 3 + 1):
             p.vix_sq(k)

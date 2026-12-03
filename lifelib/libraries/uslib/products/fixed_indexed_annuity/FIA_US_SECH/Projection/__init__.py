@@ -222,9 +222,8 @@ the anniversary opening the year is ``<cell>_year_open``, as :mod:`~.FIA_US_S`'s
 point, and the three switches, int codes here, into the flags the projection branches on,
 so that no monthly cell compares a column's text and none calls a label accessor
 (``credit_method``, ``glwb_basis``, ``scenario_id``, ...), which is left to reporting.
-:mod:`~.FIA_US_S`'s timing and kind strings are int codes, named as the strings
-(*Codes*, below); the scenario's column is still passed to :func:`scenario_value` by its
-name. The technical notes use compact actuarial symbols instead.
+:mod:`~.FIA_US_S`'s timing, kind and scenario column strings are int codes, named as
+the strings (*Codes*, below). The technical notes use compact actuarial symbols instead.
 The notes' month index is this model's ``duration_mth(t)``, so the notes' ``t`` in the
 left-hand column is ``duration_mth(t)`` throughout. The mapping is:
 
@@ -697,12 +696,14 @@ without it the last month would appear to lose lives with no cause. The name fol
 
 .. rubric:: Codes
 
-What :mod:`~.FIA_US_S` spells as text, a timing, a kind or a switch's setting, is here an
+What :mod:`~.FIA_US_S` spells as text, a timing, a kind, a scenario's column or a
+switch's setting, is here an
 int Reference named as the text it replaces, :mod:`~.FIA_US_SEC`'s codes: ``BEF_NB`` 0,
 ``BEF_DECR`` 1, ``BEF_MORT`` 2, ``BEF_LAPSE`` 3, ``AFT_DECR`` 4, ``BEF_PREM`` 5,
 ``BEF_INV`` 6, ``BEF_FEE`` 7, ``BEF_WD`` 8, ``EOY`` 9, ``BEF_ROLLUP`` 10 and
 ``BEF_STEP_UP`` 11; ``DEATH`` 0, ``LAPSE`` 1, ``MATURITY`` 2 and ``ALL`` 3, its
-``kind=None``; ``step_up_mode`` ``ANNUAL`` 0 or ``AT_EXERCISE`` 1, ``rb_wd_convention``
+``kind=None``; :func:`scenario_value`'s ``INDEX_LEVEL`` 0 and ``MVA_REF_YIELD`` 1, the
+``index_level`` and ``mva_ref_yield`` columns; ``step_up_mode`` ``ANNUAL`` 0 or ``AT_EXERCISE`` 1, ``rb_wd_convention``
 ``PRO_RATA`` 0 or ``DOLLAR`` 1, and ``mva_collar_basis`` ``GROSS`` 0 or
 ``SURRENDER_VALUE`` 1. A call site reads as it did, less the quotes:
 ``pols_if_at(t, BEF_DECR)``, ``av_pp_at(t, BEF_WD)``, ``claims(t, DEATH)``. A code of
@@ -1447,7 +1448,8 @@ def scenario_value(y, name):
     holds from its month until the next row of the same scenario, so a flat path is one row.
     The table is read with its months checked, ``data.rate_scenario_by_number()``, the one
     cell that reads it, by an explicit loop, at the number :func:`scenario_number` gives the
-    point's ``scenario_id``.
+    point's ``scenario_id``. ``name`` is the column's code, ``INDEX_LEVEL`` or
+    ``MVA_REF_YIELD``; any other raises ``ValueError("invalid name")``.
 
     ``FIA_US_S`` reads an anniversary before the scenario's first row at the first row's
     level. Here a month with no row at or before it raises, naming the point: ``Data``
@@ -1470,7 +1472,11 @@ def scenario_value(y, name):
         raise ValueError(f"point_id {point_id}: the rate scenarios are held to month "
                          f"{data.read_last_mth}, Data.read_last_mth, and no "  # noqa
                          f"projection reads month {m}")
-    return float(sub.loc[key, name])
+    if name == INDEX_LEVEL:                                          # noqa: F821
+        return float(sub.loc[key, "index_level"])
+    elif name == MVA_REF_YIELD:                                      # noqa: F821
+        return float(sub.loc[key, "mva_ref_yield"])
+    raise ValueError("invalid name")
 
 
 def index_level(y):
@@ -1490,7 +1496,7 @@ def index_level(y):
     """
     if 12 * y - duration_mth_init() < t_entry():
         return index_level_prev_anniv_init()
-    return scenario_value(y, "index_level")
+    return scenario_value(y, INDEX_LEVEL)
 
 
 def index_return(t):
@@ -2847,7 +2853,7 @@ def mva_ref_yield(y):
     index; generic here **[std]**, and named as Barclay's US Credit Index in the
     linear-form products [S6][S7].
     """
-    return scenario_value(y, "mva_ref_yield")
+    return scenario_value(y, MVA_REF_YIELD)
 
 
 def mva_term(t):
@@ -4264,6 +4270,10 @@ LAPSE = 1
 MATURITY = 2
 
 ALL = 3
+
+INDEX_LEVEL = 0
+
+MVA_REF_YIELD = 1
 
 ANNUAL = 0
 

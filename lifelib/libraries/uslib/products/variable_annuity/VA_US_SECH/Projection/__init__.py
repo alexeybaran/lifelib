@@ -178,11 +178,11 @@ keyed by an age, a year count or a policy month is ``<cell>_at`` or ``<cell>_pm`
 ``is_*`` cells decode the model point's four switch columns, once a point, into the flags
 the projection branches on, so that no monthly cell compares a column's text and none
 calls a label accessor (``stepup_basis``, ``gmdb_option``, ``scenario_id``, ...), which is
-left to reporting. :mod:`~.VA_US_S`'s timings, kinds and phases are int References named
+left to reporting. :mod:`~.VA_US_S`'s timings, kinds, rate columns and phases are int References named
 as the text they replace (``BEF_NB`` 0 to ``BEF_ANNIV`` 9, ``DEATH`` 0 to ``MATURITY``
-2 and ``ALL`` 3, ``VA_US_S``'s ``kind=None``, ``PRE_ISSUE`` 0 to ``EXPIRED`` 3, as
-the released model numbers them); the one text a monthly cell still passes is the rate
-scenario's column name, ``"vix_sq"`` or ``"cmt10"``, to :func:`scenario_rate`. The technical notes use compact actuarial symbols
+2 and ``ALL`` 3, ``VA_US_S``'s ``kind=None``, ``VIX_SQ`` 0 and ``CMT10`` 1,
+:func:`scenario_rate`'s columns, ``PRE_ISSUE`` 0 to ``EXPIRED`` 3, as the released
+model numbers them). The technical notes use compact actuarial symbols
 instead. The notes' month index is this model's ``duration_mth(t)``, so the notes' ``t``
 in the left-hand column is ``duration_mth(t)`` throughout. The mapping is:
 
@@ -1786,8 +1786,9 @@ def scenario_rate(t, name):
     ``Data.read_last_mth``, 1,141, the last any projection reads, raises first, naming the
     point, as the released ``VA_US_SEC`` refuses it, even where the scenario's first row
     is later still. A point whose ``scenario_id`` the rate table lacks,
-    :func:`rate_scenario_number` 0, has no row at any month, and is refused so. ``name``,
-    ``"vix_sq"`` or ``"cmt10"``, is the column read, a text parameter.
+    :func:`rate_scenario_number` 0, has no row at any month, and is refused so. ``name``
+    is the column's code, ``VIX_SQ`` or ``CMT10``, ``VA_US_S``'s ``"vix_sq"`` and
+    ``"cmt10"`` upper-cased; any other raises ``ValueError("invalid name")``.
     """
     if t > data.read_last_mth:                                       # noqa: F821
         raise ValueError(f"point_id {point_id}: the rate scenarios are held to month "
@@ -1805,7 +1806,11 @@ def scenario_rate(t, name):
     if key < 0:
         raise ValueError(f"point_id {point_id}: the rate scenario sets no level by "  # noqa
                          f"month {t}")
-    return float(sub.loc[key, name])
+    if name == VIX_SQ:                                               # noqa: F821
+        return float(sub.loc[key, "vix_sq"])
+    elif name == CMT10:                                              # noqa: F821
+        return float(sub.loc[key, "cmt10"])
+    raise ValueError("invalid name")
 
 
 def vix_sq(k):
@@ -1814,7 +1819,7 @@ def vix_sq(k):
     Read at the last month of the quarter, which is the month with ``3k - 1`` elapsed
     policy months. Used only by the ``vix`` fee reset rule.
     """
-    return scenario_rate(t_of_month(3 * k - 1), "vix_sq")
+    return scenario_rate(t_of_month(3 * k - 1), VIX_SQ)              # noqa: F821
 
 
 def cmt10(t):
@@ -1822,7 +1827,7 @@ def cmt10(t):
 
     Used only by the ``cmt_linked`` roll-up rule.
     """
-    return scenario_rate(t, "cmt10")
+    return scenario_rate(t, CMT10)                                   # noqa: F821
 
 
 def unit_growth(t, i):
@@ -4357,6 +4362,10 @@ LAPSE = 1
 MATURITY = 2
 
 ALL = 3
+
+VIX_SQ = 0
+
+CMT10 = 1
 
 PRE_ISSUE = 0
 

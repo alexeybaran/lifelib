@@ -7,9 +7,5 @@
  "Data.cdsc_last_years": ["6", "last year per CDSC scale; surr_charge_rate_at now takes it from the sub-table index"],
  "Projection.subaccount_count": ["6", "the released count, read by a loop over the fund set's sub-table index in place of the removed Data.fund_sub_count"],
  "Projection.subaccount_id": ["6", "the id at position j read from the fund set's sub-table index in place of the padded Data.fund_sub_ids; the point named by point_id (1)"],
- "Projection.proj_len": ["1", "the point named by the Space's point_id in its refusals, and gawa_pct_zero_by_point read from the point's row, a column model_points adds; the rest is the released text"],
- "Projection.vix_sq": ["6", "passes the column name to scenario_rate, which reads the scenario sub-table; one move with scenario_rate"],
- "Projection.cmt10": ["6", "passes the column name to scenario_rate, which reads the scenario sub-table; one move with scenario_rate"],
- "Projection.VIX_SQ": ["6", "array selector constant; scenario_rate now reads the sub-table column by name"],
- "Projection.CMT10": ["6", "array selector constant; scenario_rate now reads the sub-table column by name"]
+ "Projection.proj_len": ["1", "the point named by the Space's point_id in its refusals, and gawa_pct_zero_by_point read from the point's row, a column model_points adds; the rest is the released text"]
 }
