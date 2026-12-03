@@ -557,8 +557,9 @@ l_t                        pols_if(t)                      In force at BOM of mo
 (lapses)                   pols_lapse(t)                   Lapses in month t
 (maturities)               pols_maturity(t)                Maturities: always zero
 (premium income)           premiums(t)                     Premium income
-DB_t - L_t                 claims(t, DEATH)              Death claims
-CSV_t                      claims(t, LAPSE)              Surrender payments
+DB_t - L_t                 claims_death(t)                 Death claims
+CSV_t                      claims_lapse(t)                 Surrender payments
+(claims)                   claims(t)                       Death and surrender claims
 W_t - fee                  withdrawals(t)                  Withdrawal payments
 (inflation)                inflation_factor(t)             Expense inflation factor
 E_t                        expenses(t)                     Insurer's own expenses
@@ -580,8 +581,8 @@ Ten names needed care.
 **A withdrawal is not a claim.** The notes write the withdrawal outflow as its own term
 of ``CF_t``, alongside the death and surrender legs, and the library follows that: the
 payment is :func:`withdrawals`, published in a ``withdrawals`` column, and
-``WITHDRAWAL`` is **not** a ``kind`` that :func:`claims` accepts -- it would otherwise
-sit in the ``ALL`` total and be double-counted against the standalone cells.
+``WITHDRAWAL`` is **not** a kind :func:`claims` totals -- it would otherwise sit in the
+total and be double-counted against the standalone cells.
 The per-policy amount is still ``claim_pp(t, WITHDRAWAL)``, because that is
 where the ``W_t - $25 fee`` rule lives and :func:`withdrawals` weights it by
 :func:`pols_if`: a withdrawal is taken at BOM by policies still in force, not by a
@@ -676,11 +677,10 @@ BEF_FEE        6      :func:`fa_pp_at`, :func:`av_pp_at`, :func:`av_at`: after t
 BEF_SWEEP      7      :func:`fa_pp_at`: after the deduction, before the sweep
 BEF_INV        8      the accounts: after the deduction and the sweep, before interest
 EOM            9      :func:`av_at`: after interest, before decrements
-DEATH          0      :func:`claim_pp`, :func:`claims_from_av`, :func:`claims`: death
-LAPSE          1      :func:`claim_pp`, :func:`claims_from_av`, :func:`claims`: surrender
+DEATH          0      :func:`claim_pp`, :func:`claims_from_av`: the death claim
+LAPSE          1      :func:`claim_pp`, :func:`claims_from_av`: the surrender claim
 MATURITY       2      :func:`claims_from_av`: none, the contract never matures
 WITHDRAWAL     3      :func:`claim_pp`: the withdrawal, which is no claim
-ALL            4      :func:`claims`: the two kinds' total, ``IUL_US_S``'s ``kind=None``
 CURRENT        0      ``basis``: the current, non-guaranteed scales
 GUARANTEED     1      ``basis``: the contractual guarantees alone
 REMAINING      0      ``seg_credit_base_conv``: the credit on the remaining balance
@@ -1304,7 +1304,8 @@ def duration_mth(t):
     without a call chain as long as the frame.  It is the notes' own month index, 0 in the
     issue month -- ``t = 0`` for a point issued at the valuation date -- and negative
     before issue.  Anniversary events test ``duration_mth(t) % 12 == 0``, and a segment's
-    creation month, the ``m`` of :func:`seg_new_pp`, is a value of it.
+    creation month, the ``m`` of :func:`seg_new_pp`, is a value of it, its slot in month
+    ``t``, the ``k`` of :func:`seg_bal_pp`, ``duration_mth(t) - m``.
     """
     return duration_mth_init() + t
 
@@ -1369,7 +1370,7 @@ def proj_len():
     is identically zero, and the count and the account value the survivors carry into
     ``t = proj_len()`` are kept (see :func:`maturity_mth`).
 
-    Four kinds of point raise here, naming the point, rather than projecting, each checked
+    Six kinds of point raise here, naming the point, rather than projecting, each checked
     in this order: one to be issued at or past attained age 121, which would never be in
     cover, ``maturity_mth() <= 0``, so that a point issued past it is refused by this rule
     whenever it is to be issued; one at or past the end of the projection at the
@@ -1377,48 +1378,53 @@ def proj_len():
     ``wd_fee``, which the fee would exceed -- the account would be debited the withdrawal,
     less than the fee the insurer books, and the policyholder paid nothing, so that
     ``IUL_US_S``'s own account value roll-forward and margin identity fail on such a
-    point; and one in force whose segment ladder in ``inforce_segments_sec.csv`` does not
+    point; one in force whose segment ladder in ``inforce_segments_sec.csv`` does not
     hold exactly one row for each of its last ``min(seg_term_mth, duration_mth_init())``
-    months, slots 1 to that, a segment a month however little it was swept.  Two more
-    are refused after these: one issued below ``issue_age_min``, 0, or above
-    ``issue_age_max``, 85, the issue ages ``product-spec.md`` admits, since the compiled
-    model's caches are sized from the contract (``spec_sec.py``).  An in-force
-    extract should carry none of them.  These are rules of the product, read from this
-    Space's References, where ``Data`` checks the tables.
+    months, slots 1 to that, a segment a month however little it was swept; and one issued
+    below ``issue_age_min``, 0, or above ``issue_age_max``, 85, the issue ages
+    ``product-spec.md`` admits.  ``IUL_US_S`` projects any age its tables serve, but the
+    compiled model's caches are sized from the youngest issue age (``spec_sec.py``), so a
+    younger point, whose frame and policy years run longer, would read past them;
+    ``Data`` refuses an age below 0 first, so at the shipped value that rule binds only
+    once the Reference is raised.  The oldest sizes nothing, and is the contract's.  The
+    two issue-age rules come after the four of stage ``E``, so that every message stage
+    ``E`` gave a point it still gives.  An in-force extract should carry none of them.
+    These are rules of the product, read from this Space's References, where ``Data``
+    checks the tables.  The ladder's counts are compared as ``Data`` elements, not held in
+    locals, and the file is named as shipped, so that the formula keeps no Python object
+    compiled.
     """
     if maturity_mth() <= 0:
         raise ValueError(
-            f"point_id {point_id}: age_at_entry {age_at_entry()} "       # noqa: F821
-            f"is at or past maturity_age, {maturity_age}: "              # noqa: F821
+            f"point_id {point_id}: age_at_entry {age_at_entry()} "
+            f"is at or past maturity_age, {maturity_age}: "          # noqa: F821
             f"a policy issued there would never be in cover")
     n = maturity_mth() - duration_mth_init()
     if n <= 0:
         raise ValueError(
-            f"point_id {point_id}: duration_mth {duration_mth_init()} "  # noqa: F821
+            f"point_id {point_id}: duration_mth {duration_mth_init()} "
             f"is at or past the end of the projection, policy month "
-            f"{maturity_mth()}, attained age {maturity_age}")            # noqa: F821
+            f"{maturity_mth()}, attained age {maturity_age}")        # noqa: F821
     if 0 < wd_pp_mth() < wd_fee:                                     # noqa: F821
         raise ValueError(
-            f"point_id {point_id}: wd_pp {wd_pp_mth()} is above 0 and "  # noqa: F821
+            f"point_id {point_id}: wd_pp {wd_pp_mth()} is above 0 and "
             f"below wd_fee, {wd_fee}: a withdrawal pays its fee out of "  # noqa: F821
             f"itself, so it must be at least the fee")
     want = min(seg_term_mth, max(duration_mth_init(), 0))            # noqa: F821
-    held = int(data.inforce_segment_count()[point_id])               # noqa: F821
-    last = int(data.inforce_segment_last()[point_id])                # noqa: F821
-    if held != want or last != want:
+    if (data.inforce_segment_count()[point_id] != want               # noqa: F821
+            or data.inforce_segment_last()[point_id] != want):       # noqa: F821
         raise ValueError(
-            f"point_id {point_id}: {data.inforce_segments_file} "     # noqa: F821
-            f"holds {held} segments, its last in slot {last}, where a policy in force "
+            f"point_id {point_id}: inforce_segments_sec.csv "
+            f"holds {data.inforce_segment_count()[point_id]} segments, its last in slot "
+            f"{data.inforce_segment_last()[point_id]}, where a policy in force "  # noqa: F821
             f"{max(duration_mth_init(), 0)} months holds one a month for its last "
             f"{want}, slots 1 to {want}")
     if age_at_entry() < issue_age_min:                               # noqa: F821
-        raise ValueError(
-            f"point_id {point_id}: issue age {age_at_entry()} is below "  # noqa: F821
-            f"issue_age_min, {issue_age_min}")                       # noqa: F821
+        raise ValueError(f"point_id {point_id}: issue age {age_at_entry()} is below "
+                         f"issue_age_min, {issue_age_min}")          # noqa: F821
     if age_at_entry() > issue_age_max:                               # noqa: F821
-        raise ValueError(
-            f"point_id {point_id}: issue age {age_at_entry()} is above "  # noqa: F821
-            f"issue_age_max, {issue_age_max}")                       # noqa: F821
+        raise ValueError(f"point_id {point_id}: issue age {age_at_entry()} is above "
+                         f"issue_age_max, {issue_age_max}")          # noqa: F821
     return n
 
 
@@ -1462,7 +1468,9 @@ def is_guaranteed_basis():
     the cap to 2.00%, the premium load to 8%, the policy fee to $15, the per-unit
     charge to $0.40 in all years and the COI scale to its guaranteed maximum -- the
     notes' "guaranteed-basis projections use only this class".  Key sensitivity 1 in
-    the notes is exactly how far apart the two runs are.
+    the notes is exactly how far apart the two runs are.  ``basis`` holds a code, as
+    ``IUL_US_S``'s holds the text it is named for (the Space docstring's *Codes*), and any
+    other value is refused, ``"invalid basis"``, as there.
     """
     if basis == CURRENT:                                             # noqa: F821
         return False
@@ -1584,10 +1592,11 @@ def index_level(t):
     credit, a ratio of two levels on one path: a segment created before the valuation date
     carries its start level on this path in its ladder row (:func:`seg_index_start`).
 
-    **This cell is the single point of substitution.**  Override it with a historical or
-    simulated path, keyed by the months from the valuation date, and every segment created
-    in the frame follows; the ladder's start levels are inputs, which do not follow an
-    override, so an extract's ``seg_index_start_init`` must be on the overriding path:
+    **This cell is the single point of substitution.**  Override it, a formula override,
+    which only modelx can make (compiled, edit the formula and rebuild), with a historical
+    or simulated path, keyed by the months from the valuation date, and every segment
+    created in the frame follows; the ladder's start levels are inputs, which do not follow
+    an override, so an extract's ``seg_index_start_init`` must be on the overriding path:
     the notes' stochastic module (real-world lognormal, mu = 6.0%, sigma = 16% **[std]**)
     is a driver around the model, not a formula inside it.  Remember what the notes say
     about the level rate: AG 49-A bounds what may be *illustrated*, not what will be
@@ -1605,7 +1614,9 @@ def index_change(index_start, index_end):
     Price return, dividends excluded [S2][S3].  Takes the two index levels rather than
     a month so that the worked example's own levels -- 4,500.00 to 5,040.00 in
     scenario A, to 3,825.00 in scenario B -- can be put through the same formula the
-    projection uses.
+    projection uses.  An engine cell of ``IUL_US_S``'s, kept for its worked example and for
+    the comparison with it: no projection cell calls it, and :func:`seg_return` computes
+    the same ratio for the segment maturing in month ``t``.
     """
     return index_end / index_start - 1
 
@@ -1613,12 +1624,13 @@ def index_change(index_start, index_end):
 def index_credit_rate(index_return, cap=None):
     """cr_k = max(f, min(c, p x r)): the credited rate for one segment [S2][S3][R1].
 
-    Floor 0%, participation 100%, cap per :func:`index_cap_at` [S2].  The projection
-    passes each segment's own cap, the one declared at its creation
-    (:func:`seg_index_cap`), so no projection call reaches the default: ``cap`` defaults to
+    Floor 0%, participation 100%, cap per :func:`index_cap_at` [S2].  ``cap`` defaults to
     the cap in force at ``t = 0``, ``IUL_US_S``'s engine, kept unchanged for its worked
     example -- pass ``index_cap_guar`` for the guaranteed-basis credit; the notes price both
-    on the worked example, at 10.00% and 2.00%.
+    on the worked example, at 10.00% and 2.00%.  An engine cell, kept for that example and
+    for the comparison with ``IUL_US_S``: no projection cell calls it, and
+    :func:`seg_credit_rate` computes the same rate, in the same order of bounds, for the
+    segment maturing in month ``t``, at the cap declared at its creation.
 
     This is where the two-sided truncation lives: the cap binds on the way up, the
     floor on the way down, and the historical frequency of a 0% credit for a single
@@ -1641,16 +1653,20 @@ def seg_credit_base(seg_bal_init, seg_deductions, conv=None):
         beginning value, which subtracts withdrawals and loan transfers in full but
         **one half** of the monthly deductions taken during the segment [S3].  Pass
         ``seg_bal_init`` already net of withdrawals and loan transfers, as
-        :func:`index_credit_pp` does.
+        :func:`index_credit_pp` takes it.
 
     The notes list picking one and keeping the death benefit, cash value and credit
     formulas consistent with it among the modeling pitfalls; ``seg_credit_base_conv``
-    is the Reference that records the choice.
+    is the Reference that records the choice, a code (the Space docstring's *Codes*),
+    which ``conv`` defaults to.  An engine cell, kept for ``IUL_US_S``'s worked example and
+    for the comparison with it: no projection cell calls it, and :func:`index_credit_pp`
+    computes the same base inline, refusing a convention neither code names with the
+    same ``"invalid credit base"``.
     """
     k = seg_credit_base_conv if conv is None else conv               # noqa: F821
-    if k == REMAINING:
+    if k == REMAINING:                                               # noqa: F821
         return seg_bal_init - seg_deductions
-    elif k == ADJ_BEGIN:
+    elif k == ADJ_BEGIN:                                             # noqa: F821
         return seg_bal_init - seg_deductions / 2
     else:
         raise ValueError("invalid credit base")
@@ -1659,9 +1675,13 @@ def seg_credit_base(seg_bal_init, seg_deductions, conv=None):
 def index_credit(seg_bal_init, seg_deductions, index_return, conv=None, cap=None):
     """Credit_k = cr_k x credit base: the index credit paid at a segment's maturity.
 
-    The engine form, taking the segment's opening balance (net of any withdrawals and
-    loan transfers), the deductions charged to it over its term, and its
-    point-to-point index change.  :func:`index_credit_pp` is the projection's caller.
+    The engine form, taking the segment's opening balance (net of any withdrawals and loan
+    transfers), the deductions charged to it over its term, and its point-to-point index
+    change: :func:`index_credit_rate` times :func:`seg_credit_base`.  An engine cell, kept
+    for ``IUL_US_S``'s worked example, which prices one segment's credit at both caps
+    through it, and for the comparison with ``IUL_US_S``, whose projection calls it: no
+    projection cell here calls it, and :func:`index_credit_pp` computes the same product,
+    the rate first, then the base.
     """
     return (index_credit_rate(index_return, cap)
             * seg_credit_base(seg_bal_init, seg_deductions, conv))
@@ -1672,7 +1692,9 @@ def seg_matured_value(seg_bal_init, seg_deductions, index_return, conv=None, cap
 
     ``S_{k,m+12} x (1 + cr_k)`` under the baseline credit base, which is the value that
     rolls into the fixed account and is swept back into a new segment under the
-    standing allocation instruction **[std]** (spec F11).
+    standing allocation instruction **[std]** (spec F11).  An engine cell, kept for
+    ``IUL_US_S``'s worked example, which alone calls it; :func:`seg_roll_pp` is the
+    projection's matured value.
     """
     return (seg_bal_init - seg_deductions
             + index_credit(seg_bal_init, seg_deductions, index_return, conv, cap))
@@ -1933,7 +1955,7 @@ def db_pp(t):
     """
     if not is_active(t):
         return 0.0
-    av = av_pp_at(t, BEF_FEE)
+    av = av_pp_at(t, BEF_FEE)                                        # noqa: F821
     if is_db_option_a():
         opt = sum_assured_at(t)
     elif is_db_option_b():
@@ -1952,7 +1974,7 @@ def net_amt_at_risk(t):
     post-deduction account value, makes the cost of insurance implicit and requires
     iteration, and produces small systematic errors.
     """
-    return max(0.0, db_pp(t) / naar_factor() - av_pp_at(t, BEF_FEE))
+    return max(0.0, db_pp(t) / naar_factor() - av_pp_at(t, BEF_FEE)) # noqa: F821
 
 
 def coi_schedule():
@@ -2145,7 +2167,7 @@ def draw_from_seg_pp(t):
     (:func:`mth_deduction_from_seg_pp`).  Amounts leaving a segment mid-term earn no
     index credit [S3], which under the baseline credit base happens automatically.
     """
-    short = draw_pp(t) - max(0.0, fa_pp_at(t, BEF_WD))
+    short = draw_pp(t) - max(0.0, fa_pp_at(t, BEF_WD))               # noqa: F821
     if short <= 0:
         return 0.0
     return min(short, max(0.0, seg_bal_active_pp(t)))
@@ -2185,7 +2207,7 @@ def mth_deduction_from_seg_pp(t):
     deductions in its credit base [S3] -- and the notes list picking one and keeping
     the formulas consistent among the modeling pitfalls; see :func:`seg_credit_base`.
     """
-    short = mth_deduction_pp(t) - max(0.0, fa_pp_at(t, BEF_FEE))
+    short = mth_deduction_pp(t) - max(0.0, fa_pp_at(t, BEF_FEE))     # noqa: F821
     if short <= 0:
         return 0.0
     return min(short, max(0.0, seg_bal_active_pp(t) - draw_from_seg_pp(t)))
@@ -2203,21 +2225,25 @@ def seg_bal_active_pp(t):
     """The live segment balances available to a draw at BOM of month t.
 
     The segments born in policy months ``duration_mth(t) - 11`` to
-    ``duration_mth(t) - 1``, valued at the end of month ``t - 1``.  The segment born at
-    ``duration_mth(t) - 12`` is **not** in the pool: it matured at step 2 of this month and
-    its value is already in the fixed account.  The segment born this month does not
-    exist yet -- it is created by the sweep at step 7.  No segment is born before issue, so
-    the pool is empty in the issue month.  In the first month on the books,
-    :func:`t_entry`, a segment born before the valuation date is valued from the segment
-    ladder, :func:`seg_bal_pp_init`, its balance entering month 0.
+    ``duration_mth(t) - 1``, valued at the end of month ``t - 1``, where each sat in slot
+    ``duration_mth(t) - 1 - m``.  The segment born at ``duration_mth(t) - 12`` is **not**
+    in the pool: it matured at step 2 of this month and its value is already in the fixed
+    account.  The segment born this month does not exist yet -- it is created by the sweep
+    at step 7.  No segment is born before issue, so the pool is empty in the issue month.
+    In the first month on the books, :func:`t_entry`, a segment born before the valuation
+    date is valued from the segment ladder, :func:`seg_bal_pp_init`, its balance entering
+    month 0.
 
-    The balances are summed in an explicit loop that compensates as Python's ``sum()`` of
-    floats does from Python 3.12, Neumaier's improvement of Kahan's summation, the
-    compensation added at the end where it is a finite number other than zero: so the pool
-    is ``IUL_US_S``'s ``sum()`` bit for bit there, a segment closing on a rounding about
-    zero included, which :func:`seg_share` reads by its test of zero.  Python 3.11's
-    ``sum()`` is a plain fold, which can put such a pool on the other side of zero.  Zero
-    outside cover.
+    The balances are summed in ``IUL_US_S``'s order, by creation month, in an explicit loop
+    that compensates as Python's ``sum()`` of floats does from Python 3.12, Neumaier's
+    improvement of Kahan's summation, the compensation added at the end where it is a finite
+    number other than zero, ``abs(c) <= 1.7976931348623157e308``, the largest double: so the
+    pool is ``IUL_US_S``'s ``sum()`` bit for bit there, a segment closing on a rounding
+    about zero included, which :func:`seg_share` reads by its test of zero.  Compiled, the
+    loop is C on doubles, added in the order written, since nothing in the build lets the
+    compiler reassociate (no ``-ffast-math``), and with no multiply and add fused into one
+    rounding, which the build forbids (``-ffp-contract=off``).  Python 3.11's ``sum()`` is
+    a plain fold, which can put such a pool on the other side of zero.  Zero outside cover.
     """
     if not is_active(t):
         return 0.0
@@ -2235,7 +2261,7 @@ def seg_bal_active_pp(t):
         else:
             c = c + ((x - u) + s)
         s = u
-    if c != 0.0 and c - c == 0.0:
+    if c != 0.0 and abs(c) <= 1.7976931348623157e308:
         s = s + c
     return s
 
@@ -2295,21 +2321,24 @@ def sweep_pp(t):
     """
     if not is_active(t):
         return 0.0
-    return index_alloc_rate() * max(0.0, fa_pp_at(t, BEF_SWEEP))
+    return index_alloc_rate() * max(0.0, fa_pp_at(t, BEF_SWEEP))     # noqa: F821
 
 
 def seg_new_pp(m):
     """S_{k,m_k}: the balance of the segment born in policy month m, at its creation.
 
-    ``m`` is a **policy** month, ``duration_mth`` of the month of the sweep that created
-    the segment.  Born in the frame, at or after the valuation date, the segment is that
-    month's sweep, :func:`sweep_pp` at month ``m - duration_mth_init()``, as in
-    ``IUL_US_S``.  Born before the valuation date, it is in ladder slot
-    ``k = duration_mth_init() - m``, and its creation balance is what the ladder gives it
-    since, its balance entering month 0 plus the deductions and the draws charged to it:
-    nothing may enter or leave a segment but a deduction, a withdrawal or a loan transfer,
-    which is the closure :func:`check_seg_ladder` asserts.  Zero for a month before issue
-    and for a segment matured before the valuation date, which nothing reads.
+    ``m`` is a **policy** month, ``duration_mth`` of the month of the sweep that created the
+    segment.  Born in the frame, at or after the valuation date, the segment is that month's
+    sweep, :func:`sweep_pp` at month ``m - duration_mth_init()``, as in ``IUL_US_S``.  Born
+    before the valuation date, it is in ladder slot ``k = duration_mth_init() - m``, and its
+    creation balance is what the ladder gives it since, its balance entering month 0 plus
+    the deductions and the draws charged to it: nothing may enter or leave a segment but a
+    deduction, a withdrawal or a loan transfer, which is the closure
+    :func:`check_seg_ladder` asserts.  Zero for a month before issue and for a segment
+    matured before the valuation date, which nothing reads.  Keyed by the creation month, as
+    in ``IUL_US_S``, where the six cells of a segment in a month are keyed by its slot: one
+    value a segment, which :func:`seg_bal_pp` reads in slot 0 and :func:`index_credit_pp` at
+    maturity.
     """
     d0 = duration_mth_init()
     if m < 0:
@@ -2407,9 +2436,9 @@ def seg_bal_tot_pp(t):
     """The sum of every live segment balance at the end of month t.
 
     The segments born in policy months ``max(0, duration_mth(t) - 11)`` to
-    ``duration_mth(t)``, summed in the compensated loop :func:`seg_bal_active_pp` sums in,
-    so that the total is ``IUL_US_S``'s ``sum()`` bit for bit from Python 3.12.  Zero
-    outside cover.
+    ``duration_mth(t)``, each read at its slot, ``duration_mth(t) - m``, summed in
+    ``IUL_US_S``'s order in the compensated loop :func:`seg_bal_active_pp` sums in, so that
+    the total is ``IUL_US_S``'s ``sum()`` bit for bit from Python 3.12.  Zero outside cover.
     """
     if not is_active(t):
         return 0.0
@@ -2424,7 +2453,7 @@ def seg_bal_tot_pp(t):
         else:
             c = c + ((x - u) + s)
         s = u
-    if c != 0.0 and c - c == 0.0:
+    if c != 0.0 and abs(c) <= 1.7976931348623157e308:
         s = s + c
     return s
 
@@ -2434,8 +2463,9 @@ def seg_count(t):
 
     At most ``seg_term_mth`` (12), the contractual maximum [S4]; zero throughout
     for a model point with ``index_alloc_rate() == 0``.  A segment counts where its
-    balance is above zero, ``IUL_US_S``'s own test, which a balance closing on a rounding
-    about zero meets by its sign.  An int, counted in a loop, and the int 0 outside cover.
+    balance, read at its slot, is above zero, ``IUL_US_S``'s own test, which a balance
+    closing on a rounding about zero meets by its sign.  An int, counted in a loop, and the
+    int 0 outside cover.
     """
     if not is_active(t):
         return 0
@@ -2486,15 +2516,15 @@ def seg_index_cap(t):
 def seg_return(t):
     """r_k for the segment maturing in month t: its own point-to-point index change.
 
-    ``I(t) / I(m) - 1``, the level now over the segment's start level,
-    :func:`seg_index_start`: :func:`index_change` written out, keyed by the month where the
-    engine cell is keyed by two floats.  Each segment carries its own index start level, which is
+    ``index_level(t) / seg_index_start(t) - 1``, the level now over the segment's start
+    level, :func:`seg_index_start`: :func:`index_change` inlined, as no projection cell
+    calls an engine cell (R14).  Each segment carries its own index start level, which is
     the whole point of a monthly ladder: collapsing twelve segments into one annual
     segment mis-times credits and distorts mid-segment surrender values [S3].  Zero where
     nothing matures, in a policy's first twelve policy months, and outside cover, where
     ``IUL_US_S`` leaves it to every caller to guard.
     """
-    if not is_active(t) or duration_mth(t) < seg_term_mth:          # noqa: F821
+    if not is_active(t) or duration_mth(t) < seg_term_mth:           # noqa: F821
         return 0.0
     return index_level(t) / seg_index_start(t) - 1
 
@@ -2502,7 +2532,7 @@ def seg_return(t):
 def seg_credit_rate(t):
     """cr_k for the segment maturing in month t: ``max(f, min(c, p x r))``.
 
-    :func:`index_credit_rate` inlined for the projection: the floor
+    :func:`index_credit_rate` inlined for the projection (R14): the floor
     ``index_floor``, the cap declared at the segment's creation, :func:`seg_index_cap`,
     and the participation ``index_par`` on its own return, :func:`seg_return`, bounded in
     ``IUL_US_S``'s order, the cap first and then the floor, so that a return that is not a
@@ -2524,7 +2554,7 @@ def index_credit_pp(t):
     The segment born in policy month ``m = duration_mth(t) - 12`` matures now: its credit is
     ``IUL_US_S``'s ``index_credit`` of its creation balance net of withdrawals and loan
     transfers, the deductions charged to it, its own point-to-point return, the credit base
-    convention ``seg_credit_base_conv`` and the cap declared at its creation, inlined:
+    convention ``seg_credit_base_conv`` and the cap declared at its creation, inlined (R14):
     the credited rate, :func:`seg_credit_rate`, first, then the base, the remaining balance
     under ``REMAINING`` and the deductions half-weighted under ``ADJ_BEGIN``, then their
     product, ``IUL_US_S``'s order of operations, and a convention neither code names refused
@@ -2569,9 +2599,9 @@ def seg_roll_pp(t):
     is swept straight back into a new segment at step 7 **[std]** (spec F11); routing
     it through the fixed account is what makes it available to pay this month's
     deduction first, which is the notes' own sourcing rule.  The remaining balance is
-    the segment's at the end of month ``t - 1``, or, in the first month on the books,
-    :func:`t_entry`, ladder slot 12's.  Zero in a policy's first twelve policy months and
-    outside cover.
+    the segment's at the end of month ``t - 1``, in slot 11, or, in the first month on the
+    books, :func:`t_entry`, ladder slot 12's.  Zero in a policy's first twelve policy
+    months and outside cover.
     """
     if not is_active(t):
         return 0.0
@@ -2623,27 +2653,27 @@ def fa_pp_at(t, timing):
     The balance may run below zero: no policy is terminated for insufficiency, and the
     fixed account carries whatever the segments cannot (:func:`draw_from_fa_pp`).
     """
-    if timing == BEF_PREM:
+    if timing == BEF_PREM:                                           # noqa: F821
         if not is_active(t):
             return 0.0
         if t == t_entry():
             return fa_pp_init()
-        bef = fa_pp_at(t - 1, BEF_PREM) + prem_to_av_pp(t - 1)
+        bef = fa_pp_at(t - 1, BEF_PREM) + prem_to_av_pp(t - 1)       # noqa: F821
         bef = bef + seg_roll_pp(t - 1)
         bef = bef - draw_from_fa_pp(t - 1)
         bef = bef - mth_deduction_from_fa_pp(t - 1)
         bef = bef - sweep_pp(t - 1)
         return bef * (1 + inv_return_mth(t - 1))
-    elif timing == BEF_CREDIT:
-        return fa_pp_at(t, BEF_PREM) + prem_to_av_pp(t)
-    elif timing == BEF_WD:
-        return fa_pp_at(t, BEF_CREDIT) + seg_roll_pp(t)
-    elif timing == BEF_FEE:
-        return fa_pp_at(t, BEF_WD) - draw_from_fa_pp(t)
-    elif timing == BEF_SWEEP:
-        return fa_pp_at(t, BEF_FEE) - mth_deduction_from_fa_pp(t)
-    elif timing == BEF_INV:
-        return fa_pp_at(t, BEF_SWEEP) - sweep_pp(t)
+    elif timing == BEF_CREDIT:                                       # noqa: F821
+        return fa_pp_at(t, BEF_PREM) + prem_to_av_pp(t)              # noqa: F821
+    elif timing == BEF_WD:                                           # noqa: F821
+        return fa_pp_at(t, BEF_CREDIT) + seg_roll_pp(t)              # noqa: F821
+    elif timing == BEF_FEE:                                          # noqa: F821
+        return fa_pp_at(t, BEF_WD) - draw_from_fa_pp(t)              # noqa: F821
+    elif timing == BEF_SWEEP:                                        # noqa: F821
+        return fa_pp_at(t, BEF_FEE) - mth_deduction_from_fa_pp(t)    # noqa: F821
+    elif timing == BEF_INV:                                          # noqa: F821
+        return fa_pp_at(t, BEF_SWEEP) - sweep_pp(t)                  # noqa: F821
     else:
         raise ValueError("invalid timing")
 
@@ -2656,7 +2686,7 @@ def fa_pp(t):
     first month on the books, is ``fa_pp_at(t, BEF_PREM)``, which forms this cell's
     value at ``t - 1`` itself rather than calling for it.  Zero outside cover.
     """
-    return fa_pp_at(t, BEF_INV) * (1 + inv_return_mth(t))
+    return fa_pp_at(t, BEF_INV) * (1 + inv_return_mth(t))            # noqa: F821
 
 
 def lca_pp_at(t, timing):
@@ -2672,15 +2702,15 @@ def lca_pp_at(t, timing):
     any new loan taken at step 3, which is the balance one month's interest is credited
     on.  Zero outside cover.
     """
-    if timing == BEF_PREM:
+    if timing == BEF_PREM:                                           # noqa: F821
         if not is_active(t):
             return 0.0
         if t == t_entry():
             return lca_pp_init()
-        return ((lca_pp_at(t - 1, BEF_PREM) + loan_new_pp(t - 1))
+        return ((lca_pp_at(t - 1, BEF_PREM) + loan_new_pp(t - 1))    # noqa: F821
                 * (1 + loan_credit_rate_mth(t - 1)))
-    elif timing == BEF_INV:
-        return lca_pp_at(t, BEF_PREM) + loan_new_pp(t)
+    elif timing == BEF_INV:                                          # noqa: F821
+        return lca_pp_at(t, BEF_PREM) + loan_new_pp(t)               # noqa: F821
     else:
         raise ValueError("invalid timing")
 
@@ -2695,7 +2725,7 @@ def lca_pp(t):
     ``- L_t``.  A closing balance; the opening value, :func:`lca_pp_init` in the first
     month on the books, is ``lca_pp_at(t, BEF_PREM)``.  Zero outside cover.
     """
-    return lca_pp_at(t, BEF_INV) * (1 + loan_credit_rate_mth(t))
+    return lca_pp_at(t, BEF_INV) * (1 + loan_credit_rate_mth(t))     # noqa: F821
 
 
 def loan_bal_pp(t):
@@ -2724,8 +2754,8 @@ def inv_income_pp(t):
     is what stops the floor being confused with an in-segment guarantee, which the notes
     list among the pitfalls.
     """
-    return (fa_pp_at(t, BEF_INV) * inv_return_mth(t)
-            + lca_pp_at(t, BEF_INV) * loan_credit_rate_mth(t))
+    return (fa_pp_at(t, BEF_INV) * inv_return_mth(t)                 # noqa: F821
+            + lca_pp_at(t, BEF_INV) * loan_credit_rate_mth(t))       # noqa: F821
 
 
 def inv_income(t):
@@ -2778,7 +2808,7 @@ def av_pp_at(t, timing):
     :func:`check_av_components` asserts that it still equals the sum of its three
     parts.
     """
-    if timing == BEF_PREM:
+    if timing == BEF_PREM:                                           # noqa: F821
         if not 0 <= duration_mth(t) <= maturity_mth():
             return 0.0
         if t == t_entry():
@@ -2794,22 +2824,22 @@ def av_pp_at(t, timing):
                 else:
                     c = c + ((x - u) + s)
                 s = u
-            if c != 0.0 and c - c == 0.0:
+            if c != 0.0 and abs(c) <= 1.7976931348623157e308:
                 s = s + c
             return s
-        av = (av_pp_at(t - 1, BEF_PREM) + prem_to_av_pp(t - 1)
+        av = (av_pp_at(t - 1, BEF_PREM) + prem_to_av_pp(t - 1)       # noqa: F821
               + index_credit_pp(t - 1) - wd_pp(t - 1) - mth_deduction_pp(t - 1))
         return av + inv_income_pp(t - 1)
-    elif timing == BEF_CREDIT:
+    elif timing == BEF_CREDIT:                                       # noqa: F821
         if not is_active(t):
             return 0.0
-        return av_pp_at(t, BEF_PREM) + prem_to_av_pp(t)
-    elif timing == BEF_WD:
-        return av_pp_at(t, BEF_CREDIT) + index_credit_pp(t)
-    elif timing == BEF_FEE:
-        return av_pp_at(t, BEF_WD) - wd_pp(t)
-    elif timing == BEF_INV:
-        return av_pp_at(t, BEF_FEE) - mth_deduction_pp(t)
+        return av_pp_at(t, BEF_PREM) + prem_to_av_pp(t)              # noqa: F821
+    elif timing == BEF_WD:                                           # noqa: F821
+        return av_pp_at(t, BEF_CREDIT) + index_credit_pp(t)          # noqa: F821
+    elif timing == BEF_FEE:                                          # noqa: F821
+        return av_pp_at(t, BEF_WD) - wd_pp(t)                        # noqa: F821
+    elif timing == BEF_INV:                                          # noqa: F821
+        return av_pp_at(t, BEF_FEE) - mth_deduction_pp(t)            # noqa: F821
     else:
         raise ValueError("invalid timing")
 
@@ -2824,7 +2854,7 @@ def av_pp(t):
     chassis; the index credit is not part of it -- that arrives at BOM when a segment
     matures.  Zero outside cover.
     """
-    return av_pp_at(t, BEF_INV) + inv_income_pp(t)
+    return av_pp_at(t, BEF_INV) + inv_income_pp(t)                   # noqa: F821
 
 
 def av_at(t, timing):
@@ -2836,7 +2866,7 @@ def av_at(t, timing):
     decrements.  At ``t = proj_len()``, ``av_at(t, BEF_PREM)`` is the account value the
     survivors of the last month carry, which :func:`check_av_roll_fwd` reads.
     """
-    if timing == EOM:
+    if timing == EOM:                                                # noqa: F821
         return av_pp(t) * pols_if(t)
     return av_pp_at(t, timing) * pols_if(t)
 
@@ -2851,7 +2881,7 @@ def av_change(t):
     """
     if not is_active(t):
         return 0.0
-    return av_at(t + 1, BEF_PREM) - av_at(t, BEF_PREM)
+    return av_at(t + 1, BEF_PREM) - av_at(t, BEF_PREM)               # noqa: F821
 
 
 def surr_charge_rate(t):
@@ -3039,7 +3069,7 @@ def is_shortfall(t):
     if not is_active(t):
         return False
     loan_opening = loan_bal_init() if t == t_entry() else loan_bal_pp(t - 1)
-    csv = av_pp_at(t, BEF_FEE) - surr_charge_pp(t) - loan_opening
+    csv = av_pp_at(t, BEF_FEE) - surr_charge_pp(t) - loan_opening    # noqa: F821
     return csv < mth_deduction_pp(t) and not nlg_in_effect(t)
 
 
@@ -3237,18 +3267,17 @@ def cred_rate_ann(t):
 
     The credited rate of the segment that matured this month once the ladder is
     running, from policy month 12 on, :func:`seg_credit_rate`, at the cap declared at its
-    creation (:func:`seg_index_cap`); and the fixed-account rate before that or when nothing is
-    allocated to the indexed account.  The notes say only "the policy's trailing credited
-    rate"; this is the reading the model uses.  The ladder runs from the policy's own
-    twelfth month, so the test is on the **policy** clock, ``duration_mth(t)``, where
-    ``IUL_US_S``'s compares ``t`` itself, its frame's month, which is the same month only
-    on a point issued at its frame's start.  A segment holding nothing still has a start
-    level and a cap, so this reads them in every month the ladder runs.  Zero outside
-    cover.
+    creation; and the fixed-account rate before that or when nothing is allocated to the
+    indexed account.  The notes say only "the policy's trailing credited rate"; this is
+    the reading the model uses.  The ladder runs from the policy's own twelfth month, so
+    the test is on the **policy** clock, ``duration_mth(t)``, where ``IUL_US_S``'s compares
+    ``t`` itself, its frame's month, which is the same month only on a point issued at its
+    frame's start.  A segment holding nothing still has a start level and a cap, so this
+    reads them in every month the ladder runs.  Zero outside cover.
     """
     if not is_active(t):
         return 0.0
-    if index_alloc_rate() <= 0 or duration_mth(t) < seg_term_mth:   # noqa: F821
+    if index_alloc_rate() <= 0 or duration_mth(t) < seg_term_mth:    # noqa: F821
         return fixed_rate_ann(t)
     return seg_credit_rate(t)
 
@@ -3328,7 +3357,7 @@ def pols_if(t):
     It is ``basiclife.BasicTerm_SE``'s ``BEF_DECR`` count, not its ``pols_if``, which is
     the count before maturity.
     """
-    return pols_if_at(t, BEF_DECR)
+    return pols_if_at(t, BEF_DECR)                                   # noqa: F821
 
 
 def pols_if_at(t, timing):
@@ -3365,18 +3394,18 @@ def pols_if_at(t, timing):
     timing, which in the issue month counts the issued policies under all three; here
     ``BEF_NB`` alone counts them as new business, not yet in.  Any other timing raises.
     """
-    if timing == BEF_NB:
+    if timing == BEF_NB:                                             # noqa: F821
         if not 0 <= duration_mth(t) <= maturity_mth():
             return 0.0
         if t == t_entry():
             return pols_if_init()
-        prev = pols_if_at(t - 1, BEF_NB) + pols_new_biz(t - 1)
+        prev = pols_if_at(t - 1, BEF_NB) + pols_new_biz(t - 1)       # noqa: F821
         q = mort_rate_mth(t - 1)
         return prev - prev * q - prev * (1 - q) * lapse_rate_mth(t - 1)
-    elif timing == BEF_DECR:
-        return pols_if_at(t, BEF_NB) + pols_new_biz(t)
-    elif timing == BEF_MAT:
-        return pols_if_at(t, BEF_DECR)
+    elif timing == BEF_DECR:                                         # noqa: F821
+        return pols_if_at(t, BEF_NB) + pols_new_biz(t)               # noqa: F821
+    elif timing == BEF_MAT:                                          # noqa: F821
+        return pols_if_at(t, BEF_DECR)                               # noqa: F821
     else:
         raise ValueError("invalid timing")
 
@@ -3437,14 +3466,14 @@ def claim_pp(t, kind):
 
     ``WITHDRAWAL``
         ``W_t - $25 fee``: the withdrawal is gross of the fee and the insurer keeps it.
-        This kind survives here, where :func:`claims` no longer accepts it, because the
+        This kind survives here, though :func:`claims` takes no kind, because the
         per-policy rule has to live somewhere; :func:`withdrawals` is its only caller.
     """
-    if kind == DEATH:
+    if kind == DEATH:                                                # noqa: F821
         return max(0.0, db_pp(t) - loan_bal_pp(t))
-    elif kind == LAPSE:
+    elif kind == LAPSE:                                              # noqa: F821
         return ncsv_pp(t)
-    elif kind == WITHDRAWAL:
+    elif kind == WITHDRAWAL:                                         # noqa: F821
         return max(0.0, wd_pp(t) - wd_fee_pp(t))
     else:
         raise ValueError("invalid kind")
@@ -3457,11 +3486,11 @@ def claims_from_av(t, kind):
     decrements follow the interest credit.  ``MATURITY`` is zero: the contract does
     not mature within the projection.
     """
-    if kind == DEATH:
+    if kind == DEATH:                                                # noqa: F821
         return av_pp(t) * pols_death(t)
-    elif kind == LAPSE:
+    elif kind == LAPSE:                                              # noqa: F821
         return av_pp(t) * pols_lapse(t)
-    elif kind == MATURITY:
+    elif kind == MATURITY:                                           # noqa: F821
         return 0.0
     else:
         raise ValueError("invalid kind")
@@ -3473,30 +3502,44 @@ def claims_over_av(t):
     ``(claim_pp(t, DEATH) - AV_t) x pols_death(t)``.  The cost of insurance charge
     net of this is the mortality margin.
     """
-    return (claim_pp(t, DEATH) - av_pp(t)) * pols_death(t)
+    return (claim_pp(t, DEATH) - av_pp(t)) * pols_death(t)           # noqa: F821
 
 
-def claims(t, kind):
-    """Claim outgo in month t, by ``kind``, or with ``ALL`` the total.
+def claims(t):
+    """Claim outgo in month t: death and surrender claims together.
 
-    ``kind`` is ``DEATH`` or ``LAPSE``, or ``ALL``, ``IUL_US_S``'s ``kind=None``, for the
-    total, a code (*Codes*, in the Space docstring), since a parameter that is sometimes
-    ``None`` compiles to a Python object.  Death claims are weighted by :func:`pols_death`
-    and surrenders by :func:`pols_lapse`, both end-of-month events.
+    :func:`claims_death` and :func:`claims_lapse`, summed left to right from ``0.0``, the
+    total ``IUL_US_S``'s ``claims(t)`` computes with its ``kind=None`` default, ``sum`` over
+    the two kinds: a fold of two terms from ``0.0`` is that ``sum``, the sign of a zero
+    included, so the total is ``IUL_US_S``'s bit for bit.  Death claims are weighted by
+    :func:`pols_death` and surrenders by :func:`pols_lapse`, both end-of-month events.
 
-    ``WITHDRAWAL`` is deliberately **not** accepted: a partial withdrawal is a payment
+    ``WITHDRAWAL`` is deliberately **not** in the total: a partial withdrawal is a payment
     on the owner's election rather than a claim, so it is the standalone cell
-    :func:`withdrawals` and its own ``result_cf()`` column.  Keeping it out of the
-    ``ALL`` total is what stops it being counted twice.
+    :func:`withdrawals` and its own ``result_cf()`` column.  Keeping it out of the total is
+    what stops it being counted twice.
     """
-    if kind == DEATH:
-        return claim_pp(t, DEATH) * pols_death(t)
-    elif kind == LAPSE:
-        return claim_pp(t, LAPSE) * pols_lapse(t)
-    elif kind == ALL:                                                # noqa: F821
-        return sum(claims(t, k) for k in (DEATH, LAPSE))
-    else:
-        raise ValueError("invalid kind")
+    return 0.0 + claims_death(t) + claims_lapse(t)
+
+
+def claims_death(t):
+    """Death claims in month t: :func:`claim_pp` at ``DEATH`` times :func:`pols_death`.
+
+    ``IUL_US_S``'s ``claims(t, "DEATH")``, a cell of its own, so that each kind is a
+    monthly cell with a C cache and :func:`claims` their total.  The ``claims_death``
+    column of :func:`result_cf`.
+    """
+    return claim_pp(t, DEATH) * pols_death(t)                        # noqa: F821
+
+
+def claims_lapse(t):
+    """Surrender payments in month t: :func:`claim_pp` at ``LAPSE`` times
+    :func:`pols_lapse`.
+
+    ``IUL_US_S``'s ``claims(t, "LAPSE")``, a cell of its own, as :func:`claims_death` is.
+    The ``claims_lapse`` column of :func:`result_cf`.
+    """
+    return claim_pp(t, LAPSE) * pols_lapse(t)                        # noqa: F821
 
 
 def withdrawals(t):
@@ -3507,10 +3550,10 @@ def withdrawals(t):
     ``claim_pp(t, WITHDRAWAL)``, so the fee-inside-``W_t`` rule is stated
     once; the fee itself stays with the insurer as :func:`wd_fees`.
 
-    A withdrawal is not a claim, and this cell is why :func:`claims` does not take a
-    ``WITHDRAWAL`` kind.
+    A withdrawal is not a claim, and this cell is why :func:`claims`, the death and lapse
+    claims, holds no withdrawal.
     """
-    return claim_pp(t, WITHDRAWAL) * pols_if(t)
+    return claim_pp(t, WITHDRAWAL) * pols_if(t)                      # noqa: F821
 
 
 def wd_fees(t):
@@ -3611,7 +3654,7 @@ def net_cf(t):
     credits to the policyholder, not insurer cash flows, so they do not appear either --
     see :func:`check_margin` for how it all reconciles.  Zero outside cover.
     """
-    return (premiums(t) - claims(t, ALL) - withdrawals(t) - expenses(t)
+    return (premiums(t) - claims(t) - withdrawals(t) - expenses(t)
             - premium_taxes(t) + net_loan_cf(t))
 
 
@@ -3697,16 +3740,16 @@ def check_av_roll_fwd_resid(t):
     """
     if not is_active(t):
         return 0.0
-    av = (av_at(t, BEF_PREM)
+    av = (av_at(t, BEF_PREM)                                         # noqa: F821
           + prem_to_av(t)
           + index_credits(t)
           - withdrawals(t)
           - wd_fees(t)
           - mth_deduction(t)
           + inv_income(t)
-          - claims_from_av(t, DEATH)
-          - claims_from_av(t, LAPSE))
-    nxt = av_at(t + 1, BEF_PREM)
+          - claims_from_av(t, DEATH)                                 # noqa: F821
+          - claims_from_av(t, LAPSE))                                # noqa: F821
+    nxt = av_at(t + 1, BEF_PREM)                                     # noqa: F821
     return float((nxt - av) / max(abs(nxt), abs(av), 10.0))
 
 
@@ -3772,7 +3815,7 @@ def check_seg_bal_resid(t):
     """The least live segment balance at the end of month t, or 0 where none is below.
 
     The smallest of 0 and the balances of the segments born in policy months
-    ``max(0, duration_mth(t) - 11)`` to ``duration_mth(t)``, which
+    ``max(0, duration_mth(t) - 11)`` to ``duration_mth(t)``, each read at its slot, which
     :func:`check_seg_ladder` holds to ``-1e-8`` or more, ``IUL_US_S``'s test of each
     balance.  A balance that is not a number, once met, is kept, so that the residual is
     not a number and the check fails, as ``IUL_US_S``'s does.  Zero outside cover.
@@ -3792,9 +3835,9 @@ def check_seg_closure_resid(t):
     """The closure's relative residual for the segment maturing in month t; zero.
 
     The creation balance of the segment born in policy month ``duration_mth(t) - 12``,
-    :func:`seg_new_pp`, less its balance at the end of month ``t - 1`` plus the deductions
-    and the draws charged to it, over the larger of the two in magnitude and 10, a
-    ``float``, as :func:`check_av_components_resid` is: ``math.isclose`` with
+    :func:`seg_new_pp`, less its balance at the end of month ``t - 1``, in slot 11, plus the
+    deductions and the draws charged to it, over the larger of the two in magnitude and 10,
+    a ``float``, as :func:`check_av_components_resid` is: ``math.isclose`` with
     ``IUL_US_S``'s tolerances.  In the first month on the books, :func:`t_entry`, a
     segment born before the valuation date is ladder slot 12, read from its row.  Zero
     where nothing matures and outside cover.
@@ -3809,7 +3852,7 @@ def check_seg_closure_resid(t):
         closed = (seg_bal_pp(t - 1, k) + seg_ded_cum_pp(t - 1, k)
                   + seg_wd_cum_pp(t - 1, k))
     else:
-        closed = (seg_bal_pp_init(seg_term_mth) + seg_ded_cum_pp_init(seg_term_mth)  # noqa: F821
+        closed = (seg_bal_pp_init(seg_term_mth) + seg_ded_cum_pp_init(seg_term_mth)
                   + seg_wd_cum_pp_init(seg_term_mth))                # noqa: F821
     new = seg_new_pp(m)
     return float((new - closed) / max(abs(new), abs(closed), 10.0))
@@ -3885,8 +3928,8 @@ def result_cf():
         {
             "pols_if": [pols_if(t) for t in ts],
             "premiums": [premiums(t) for t in ts],
-            "claims_death": [claims(t, DEATH) for t in ts],
-            "claims_lapse": [claims(t, LAPSE) for t in ts],
+            "claims_death": [claims_death(t) for t in ts],
+            "claims_lapse": [claims_lapse(t) for t in ts],
             "withdrawals": [withdrawals(t) for t in ts],
             "expenses": [expenses(t) for t in ts],
             "premium_taxes": [premium_taxes(t) for t in ts],
@@ -3939,15 +3982,15 @@ def result_av():
     ts = list(range(proj_len()))
     return pd.DataFrame(                                             # noqa: F821
         {
-            "av_pp_bef_prem": [av_pp_at(t, BEF_PREM) for t in ts],
+            "av_pp_bef_prem": [av_pp_at(t, BEF_PREM) for t in ts],   # noqa: F821
             "prem_to_av_pp": [prem_to_av_pp(t) for t in ts],
             "index_credit_pp": [index_credit_pp(t) for t in ts],
-            "av_pp_bef_fee": [av_pp_at(t, BEF_FEE) for t in ts],
+            "av_pp_bef_fee": [av_pp_at(t, BEF_FEE) for t in ts],     # noqa: F821
             "db_pp": [db_pp(t) for t in ts],
             "net_amt_at_risk": [net_amt_at_risk(t) for t in ts],
             "coi_pp": [coi_pp(t) for t in ts],
             "mth_deduction_pp": [mth_deduction_pp(t) for t in ts],
-            "av_pp_bef_inv": [av_pp_at(t, BEF_INV) for t in ts],
+            "av_pp_bef_inv": [av_pp_at(t, BEF_INV) for t in ts],     # noqa: F821
             "inv_income_pp": [inv_income_pp(t) for t in ts],
             "av_pp": [av_pp(t) for t in ts],
             "surr_charge_pp": [surr_charge_pp(t) for t in ts],
@@ -4100,8 +4143,6 @@ LAPSE = 1
 MATURITY = 2
 
 WITHDRAWAL = 3
-
-ALL = 4
 
 CURRENT = 0
 

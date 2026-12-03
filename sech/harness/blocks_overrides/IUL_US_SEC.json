@@ -1,8 +1,4 @@
 {
- "Data.inforce_segments": [
-  "B",
-  "assign keywords as SE writes them; one refusal message re-wrapped"
- ],
  "Data.inforce_segment_count": [
   "1",
   "per-policy count as a Series keyed by point_id, read at [point_id], in place of a positional array"
@@ -76,20 +72,8 @@
   "y < 1 guard dropped for KeyError on the keyed read; .loc replaces the padded array (3)"
  ],
  "Projection.proj_len": [
-  "B",
-  "refusal messages wrapped as SE wraps them (+2); segment count and last read at [point_id] (1), 0 lines net"
- ],
- "Projection.claims": [
-  "B",
-  "one claims(t, kind) cell as SE writes it, claims_death and claims_lapse inlined; ALL is a sum over kinds (8)"
- ],
- "Projection.net_cf": [
-  "B",
-  "calls claims(t, ALL), following the claims(t, kind) rewrite"
- ],
- "Projection.ALL": [
-  "B",
-  "kind constant for the claims(t, kind) rewrite, where SE uses kind=None"
+  "1",
+  "segment count and last read at [point_id] in place of [idx], and the refusals name the point_id key in place of the removed point_id() cell; otherwise the released text"
  ],
  "Data.has_surr_charge": [
   "1",

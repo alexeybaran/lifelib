@@ -438,7 +438,8 @@ def inforce_segments():
     1, or the points it fails on:
 
     1. the seven columns are present;
-    2. each of ``point_id`` and ``slot`` is a whole number, below ``2**53`` in size;
+    2. each of ``point_id`` and ``slot`` is a whole number, below ``2**53`` in size,
+       which numpy would otherwise cast to the least int64 without a word;
     3. each ``point_id`` is a point of :func:`model_point_table`;
     4. no ``point_id`` and ``slot`` appear together twice;
     5. ``slot`` is from 1 to its point's ``duration_mth``: no segment predates issue, and a
@@ -475,8 +476,8 @@ def inforce_segments():
                              f"line {bad}")
         bad = (table.index[~(v.abs() < 2.0 ** 53)] + 2).tolist()
         if bad:
-            raise ValueError(f"{name}: {column} must be below 2**53 in size; it is not on "
-                             f"line {bad}")
+            raise ValueError(f"{name}: {column} must be below 2**53 in size; it is not "
+                             f"on line {bad}")
         keys[column] = v.astype("int64")
     model_points = model_point_table()
     known = keys["point_id"].isin(model_points.index)
@@ -532,7 +533,7 @@ def inforce_segments():
         raise ValueError(f"{points}: av_pp_init must be fa_pp_init plus lca_pp_init plus "
                          f"the point's segments in {name}, to half a cent an amount and "
                          f"half a cent more; it is not at point_id {bad}")
-    out = table.assign(point_id=keys["point_id"], slot=keys["slot"])
+    out = table.assign(**{"point_id": keys["point_id"], "slot": keys["slot"]})
     return out.set_index(["point_id", "slot"]).sort_index()
 
 
@@ -734,12 +735,13 @@ def mort_age_last():
     """The last attained age *mort_table.csv* gives a rate for, the table checked.
 
     Read and checked as :func:`corridor_age_last` reads and checks its own table, the rate
-    checked being ``mort_rate``, which must also be from 0 to 1, as a probability; the
-    shipped table reaches 1.0 at attained age 119.  ``Projection.mort_rate_base_at``, the
-    table's one reader, takes both of its extents, this and :func:`mort_age_first`, before
-    it reads a rate.  A blank rate is a missing value to ``IUL_US_S``, whose mortality is
-    then not a number, and to ``Projection.mort_rate``, whose cap, ``min(q, 1.0)``, keeps
-    it missing; a negative one would project negative deaths.
+    checked being ``mort_rate``, which must also be from 0 to 1, as a probability, and an
+    age below 0 refused, as there; the shipped table reaches 1.0 at attained age 119.
+    ``Projection.mort_rate_base_at``, the table's one reader, takes both of its extents,
+    this and :func:`mort_age_first`, before it reads a rate.  A blank rate is a missing
+    value to ``IUL_US_S``, whose mortality is then not a number, and to
+    ``Projection.mort_rate``, whose cap, ``min(q, 1.0)``, keeps it missing; a negative one
+    would project negative deaths.
     """
     name = mort_table_file                                           # noqa: F821
     table = mort_table()
