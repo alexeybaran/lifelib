@@ -1,0 +1,385 @@
+CORE-1 SIXTH REVIEW (adversarial, narrow follow-up)
+Code 437f45c, head a50f502, reviewed against the fifth review's c08e6f4
+=====================================================================================================
+
+Checkout: /home/user/alm_build/review-core1-adv/devnotes/alm/core, detached at a50f502.
+- a50f502 changes only results/, REPORT.md and INTERFACES.md relative to 437f45c.
+- Nothing in the worktree was modified. `git status --short` is empty at the end. The ignored
+  __pycache__ directories predate this review: no file under the tree is newer than its start.
+
+Method
+- HOME=/home/user/alm_build/rev2home. The authors' T=36 fixture was re-exported by the test run
+  (tag 9d9c04bc60). The compiled kernels in rev2home pkg were reused: legkern and context are
+  unchanged between c08e6f4 and a50f502, and every other module is a symlink to the worktree.
+- "Before" (c08e6f4):
+  - `git archive` into rev6-scratch/before;
+  - a pkg copy in rev6-scratch/bhome whose symlinks point at that copy, with the same compiled .so
+    files (no compile);
+  - the fixture exported there (ALM_BUILD=rev6-scratch/bhome/alm_build/core1).
+- No modelx-cython compile was run, and no w1_build, parity build or rerun.sh. At most 2 Python
+  processes ran at once.
+- Every script and output named below is in /home/user/alm_build/rev6-scratch/.
+
+Tags
+- CONFIRMED: reproduced by a script, with the output named.
+- BY READING: argued from the code, not executed.
+
+---------------------------------------------------------------------------------------------------
+(0) TESTS, IDENTITIES, REPLAY
+---------------------------------------------------------------------------------------------------
+  library, compiled (test_almcore + test_mandate)   52 passed                  pytest_lib.out
+  library, ALMCORE_PURE=1                           51 passed, 1 skipped       pytest_lib_pure.out
+  model, exported fixture (test_model.py)           117 passed, 119 s          pytest_model.out
+  live modelx (test_live.py)                        5 passed, 212 s            pytest_live.out
+These match the REPORT's counts (52 / 51+1 / 117 / 5).
+
+Identities and replay (identities6.py -> identities6.out) were run on 12 run/path pairs with swap
+unwinds: 0:0, 9003:0, 0:3 and 1:3 (merged cohorts, partial unwinds), 0:15, 0:20, 9004:20 (the 4M
+payer unwound), 0:24, 0:22, 0:29, 9003:4, 0:27.
+- max |id_cash| / value <= 1.2e-16;
+- max |id_value| / value <= 4.7e-16;
+- replay monthly cash <= 1.7e-14, collateral <= 1.5e-14, units 0;
+- short_min = 0 and oversold_max = 0 everywhere.
+The identities and the replay HOLD.
+
+Derivative bid-offer (bo_check.py): the plan's bidoffer_derivs equals Σ|units| × cost_deriv over
+every unwound and bought unit, packages included, to 1.4e-16 relative on runs 0, 3, 20 and 27.
+Unwinds pay the same per-unit measure as purchases. Example: run 20 month 11 unwinds 1,144.2 of
+1,309.4.
+
+Re-running bench/fixture_review5.py
+- Run on the current tree, with OUT redirected to rev6-scratch/fr5_rerun (rerun_fr5.py), 53 s.
+- All four JSON files are identical to results/fifth_review/ to 1e-9 relative:
+  reinvest 45, rule 114, swaps 12 and relaxed 24 rows, 0 differences.
+
+---------------------------------------------------------------------------------------------------
+(1) VERDICTS
+---------------------------------------------------------------------------------------------------
+F1  rules.room / margin raised once                            PARTLY
+    - The numbers reproduce exactly and the double count is gone.
+    - No unreported shortfall.
+    - The sale is not "exactly" the post-trade need: the final overlay releases part of it (m2).
+    - "Held back from purchases" fails where the final overlay sells for margin after buying (m2).
+F1b unwind opposite swaps first                                 PARTLY
+    - Unwind accounting, merged cohorts, packages and the 4k-vs-110k figure all hold.
+    - The rule unwinds and then re-strikes the reverse risk at the same key in most decisions,
+      and buys both directions at one key in one decision (m1).
+F2  reinvestment test / runs 62-66                              PASS (minor fragility, m4)
+F5  reinvest_target='at_next_decision'                          PARTLY
+    - Matches its formula, with no look-ahead.
+    - The formula drops the owner's rolling-window term and the floor-only terms: it reinvests
+      into this month's buffer and round-trips against the floor (m3). It has no test.
+F3a 'clip' only on cash-relaxed decisions                       PASS
+F3b book-level cap                                              PASS (held-gain caveat disclosed)
+F3c relaxed_range / multiplier only breaks ties                 PASS
+F4  pro rata sells everything                                   PASS
+F8  limits by integer codes                                     PASS
+F7  REPORT numbers traceable and reproducible                   PASS with one mislabel (m5)
+
+Fit to merge: YES. No major finding.
+- The identities, the replay and the accounting are sound, and the fifth review's majors are
+  fixed.
+- What remains is small in money: at most about 12 of bid-offer and about 6k of idle cash per
+  decision on the fixture. It concerns properties the REPORT and tests claim more strongly than
+  the code delivers.
+
+---------------------------------------------------------------------------------------------------
+(2) FINDINGS (no major; minors ranked)
+---------------------------------------------------------------------------------------------------
+
+m1 (F1b). The overlay unwinds a held swap and then re-strikes the reverse risk at the same key in
+the same decision. It also buys both directions at one key in one decision. CONFIRMED (f1b_scan.py ->
+f1b_scan.jsonl, f1b_scan.log). Scan: swaps-mode rule runs 0, 3, 4, 12, 14, 15, 20, 22, 24, 27, 28,
+29 and 38, on paths 0, 1, 9003 and 9004.
+
+Unwind then re-strike
+- 124 decisions; 116 of them unwind.
+- 93 decisions unwind risk at a (currency, key) and then strike a new swap restoring that risk.
+- Churned notional, min(unwound, re-struck), is 412k in total.
+- Worst cases (risk change per key printed by the inline check in the log):
+  - run 15, month 23, path 0: unwinds 291,454 of held 35 (USD, 13 months left; key-24 risk
+    -21.8), then buys 90,296 of a USD 2y swap (key-24 risk +15.5). Same on path 1:
+    270,000 / 81,328.
+  - run 24, month 23, paths 0/1/9003/9004: unwinds 126,739 of a USD 4y swap (key 60 +32.2), then
+    buys 30,937 of a 5y swap (key 60 -14.3).
+  - run 0, month 23: unwinds 1,213 of the 20y payer bought at month 11, then buys 252 of a new 20y
+    payer. This is the REPORT's showcase decision.
+- Mechanism:
+  - The unwinds-only pass (rules.py, `swap_overlay(False, False, unwinds_only=True)`) closes each
+    gap fully (u = gap / e, to zero rather than to the band) before the shortfall sales.
+  - The shortfall sales then move B.kr.
+  - The over_only overlay re-strikes at the same key.
+
+Opposite purchases at one key in one decision
+- 43 decisions, 128k in total.
+- Run 0, month 11, every default rule run: EUR payer 2y 30,735 and receiver 2y 988; 5y 39,745 and
+  988; 10y 4,710 and 86.
+- The longest-first key loop sizes each key on its own column. A shorter key's swap then moves
+  the longer key back over the band, and the final overlay buys the opposite swap there.
+- The REPORT's residual offset at run 0, month 11 (4,125) is entirely this in-decision pair.
+
+The test does not catch either pattern
+- `test_rule_swap_margin_raised_exactly_and_swaps_netted` checks only "bought X while an anti-X
+  held unit could still be unwound".
+
+Cost: small.
+- Run 15, month 23: 8.64 + 3.52 of 66.54 derivative bid-offer, on a base of 3.2M.
+- Run 24, month 23: 10.95 + 2.92 of 33.20.
+
+Fix
+- In plan_swaps, net against this decision's own trades at the key: reduce an earlier unwind, or a
+  swap bought earlier in this decision, before striking the reverse.
+- Size the pre-sale unwinds to the band edge, or redo them after shortfall_sales.
+- Test: no (currency, key) has unwound-direction d and bought-direction d, or bought +d and -d, in
+  one decision, on every rule decision of runs 0 and 15.
+
+m2 (F1). The margin is raised for the first (over_only) overlay's plan alone. CONFIRMED
+(f1_scan.py -> f1_scan.jsonl, f1_summ.py; f1_detail.py; f1_trades.py -> f1_trades_0_0_23.out).
+
+All 224 rule decisions re-decided identically.
+
+(a) Over-sale
+- The final overlay's receivers then lower the post-trade buffer, so part of the margin sale is
+  left as cash above floor + buffer. The ladder does not bind in these cases.
+- Run 0, month 23:
+
+    path | margin sold | left above floor + post buffer | share left
+    0    | 7,525       | 3,365                          | 45%
+    9003 | 6,911       | 5,982                          | 87%
+    9004 | 6,795       | 5,984                          | 88%
+
+  Run 47, path 1: 7,723 sold, 4,794 left.
+- On 9003: the first overlay adds 6.7k to the buffer, and the final overlay's 197k USD 2y receiver
+  then removes 5.3k (buffer 166,310 -> 161,236).
+- So the claim "the sale equals the margin need" does not hold for the decision's post-trade
+  book. The sale is about the need of the first sub-plan.
+
+(b) Margin sold after purchases, despite the 'rest' reserve
+- Run 3/4, month 17: 79,025 of bonds bought, then 3,349 sold for margin in the final overlay.
+- Run 15, month 23: 152,181 bought, then 8,171 sold. The trace shows cash at the sale equal to
+  "after purchases".
+- Also run 3, month 29, path 1 (24,724 bought, 640 sold), and run 15, month 23, path 1 (116,775
+  bought, 7,379 sold).
+- Cause: `rest = plan_margin(plan_swaps(False))` is measured on the pre-purchase gaps. Purchases
+  move the gaps, and the final plan differs (more unwinds of hedges raise the buffer).
+
+Not under-funding
+- Against my numpy recomputation (common6.post_req) of floor + the post-trade bracket, net, gains
+  counting:
+  - 4 decisions are short: runs 27/28, month 23, paths 9003/9004, 470k-556k;
+  - all 4 are reported exactly (|floor_gap - shortfall| < 1e-4);
+  - the model's floor + buffer_after agrees to 0.14.
+
+Purchases 0 at month 23 is not idle cash (cash_cmp.py -> cash_cmp.out, before = c08e6f4)
+- On run 0, cash above floor + buffer after decision 23 falls from 1.32% to 0.27% of value (path 0).
+  On 9003 it falls from 1.66% to 0.47%.
+- The mean cash share over months 23-35 falls from 12.48% to 11.70%.
+- The cash share rises only on the reinvestment runs 29/43, from 8.12% to 11.06% over months
+  23-35. That is the 'next_decision' reinvestment target, not the rule.
+
+The USD 2y gap is a real notional limit
+- Derivative notional after the decision: 1,232,026 of 1,241,079 (path 0) and 1,261,495 of
+  1,271,559 (9003).
+- The gap is reported in plan.diagnostics['kr_rebalance']['gap_left'] (0:24 201,408 / 158,060).
+- It is not dropped, but it appears in no model output and no test (minor).
+
+Fix
+- Plan both overlays' swaps (over and under gaps) before raising margin, or let the final overlay
+  use only the reserved cash and cap by room.
+- Test, on every rule decision: when margin_sales > 0,
+  liquidity_after - max(ladder, floor + post-trade buffer) <= tol, and no margin sale after
+  purchases.
+
+m3 (F5). 'at_next_decision' drops the owner's rolling-window term and the floor-only terms.
+CONFIRMED (f5_target.py -> f5.jsonl, f5_summ.py -> f5_summ.out, f5_lookahead.py).
+
+What matches
+- The code equals my recomputation, max(0, bracket(cf[K:K+H]) - Σcf[:K]), with max |diff| = 0.
+- There is no look-ahead: path 0 against 9003 first differs at t23 (target at t24); against 9004
+  both first differ at t15. This holds for runs 47, 49 and 64.
+- receipts_months is extended for the setting, and 'next_decision' is unchanged: its k=0 term is
+  >= 0, so the new max(., 0) is a no-op there.
+
+What breaks
+- The owner says the monthly reinvestment's target is the buffer on a rolling window (term 0).
+  The new setting omits it.
+- The target falls below this month's buffer in 2-3 months per run, by up to 31.4k.
+- Path 1, run 47: it reinvests 4,123 (month 21) and 3,421 (month 22) while liquidity is already
+  about 27k below floor + this month's buffer.
+- It also omits the floor-only intermediate terms max_{0<k<K}(-Σcf[:k]).
+  - Run 64, path 0: it reinvests 9,068 at month 12 against 6,031 for run 62.
+  - It then sells for the floor at months 13 (1,224 units) and 14 (1,533). Run 62 has neither sale.
+  - This is the buy-then-sell round trip the target exists to stop.
+- The REPORT's "'at_next_decision' does what 'next_decision' does here" hides this.
+- The setting has no test: the target test covers runs 29-44 only.
+
+Fix: max(term_0, term_K, max_{0<k<K}(-Σcf[:k]), 0), as the fifth review proposed, and a test.
+
+m4 (F2). The new test is meaningful, but its bounds are tuned to pass. CONFIRMED (f2_run62.py ->
+f2_run62.out).
+
+Reproduced
+- Run 62, month 17: 53,043 of 83,995 sold, forced need 685.
+- 'decision' / 'hybrid' sell 14,140. Run 64 sells 55,747 of 86,863.
+
+What the test catches
+- (i) It fails with reinvestment off.
+- (ii) It fails under 'current': run 63, month 17 gives min(sold, forced) = 15,935 against a bound
+  of 1,031.
+
+Where the bounds sit
+- At run 62, month 17 the asserted quantity is 685 against a bound of 840.
+- Run 29 path 0 reinvests 7% of receipts against a 5% bound.
+- min(sold_of_reinvested, forced_sales) is a proxy: the decision's total forced sales, not the
+  forced part of the reinvested sales.
+
+Other weaknesses
+- The test imports bench/fixture_review5.py.
+- Its value measure uses vcash without fx: 53,043 against 53,052 at fx (path 1: 44,735 against
+  44,818).
+
+The discretionary 53k round trip at 6-monthly decisions remains. The REPORT discloses it.
+
+m5 (F7). REPORT.md:443 gives "forced sales at 6-monthly decisions (72,995 at month 23, 32,840 at 29)".
+- 32,840 is the forced NEED; forced sales were 30,204 (tables.md:185, fixture_reinvest.json).
+- Not a shortfall: floor_gap is 0 and liquidity is 5 above floor + post buffer.
+- 41 of 42 spot-checked REPORT numbers match their files (f7_trace.py).
+
+m6 (F3b, disclosed). The book-level cap (cap_gains=True) also clips a held book's own net gain,
+not only purchases.
+- On the fixture it changes nothing: the held book loses under stress 1 (-17,987), and the
+  clipped post-trade worst is exactly 0.
+- The REPORT already names the per-purchase alternative.
+
+m7 (BY READING + profile). room() is discontinuous: it is 0 whenever cash_rep < ladder_rep,
+whatever the total cash.
+- It fires in the pre-sales unwinds-only pass. Example: run 31, month 23 has room 0 where the
+  formula without the guard gives 65,699 (room_edge2.py).
+- There it only makes unwind_cap conservative. unwind_cap is exercised in 53 of 152 calls
+  (unwind_cap_cov.py).
+- Harmless on the fixture. Note it if the guard is ever hit after the sales.
+
+---------------------------------------------------------------------------------------------------
+(3) EVIDENCE PER CLAIM
+---------------------------------------------------------------------------------------------------
+F1 numbers (f1_detail.py, f7_trace.py)
+
+    path 0, run 0, month 23
+      margin sales    7,525.1 (was 101,138.5)
+      sales           10,876.6
+      purchases       0.1
+      turnover        0.00%
+      bid-offer       19.61 (derivatives 17.44)
+      swaps           220,249 struck / 35,654 unwound
+    path 9003
+      margin sales    6,911.2 (was 103,673.5)
+
+- Trace on path 0:
+  - after the shortfall sales, cash 174,453 equals the target 174,453;
+  - the first overlay's plan adds 7,225 to the buffer;
+  - the sale is 7,225 (+ re-measure), and the target after the swaps is 181,966.5;
+  - the final overlay's 124,297 USD 2y receiver takes the buffer from 157,127 to 153,852.
+
+F1b accounting
+- Unwinds by cohort: run 3 is merged at decisions (cohort ids >= MERGE_BASE).
+  - Partial unwinds of merged rows: for example month 17, row 51, 82,127 of 195,261.
+  - Run 3 and run 4 (unmerged) give identical decisions.
+  - Replay holds on run 3, paths 0 and 1.
+- Packages:
+  - held_irs = deriv & kind == 1, and a PKG has kind 0, so an asset swap or hedged bond is never
+    unwound apart from its bond (BY READING);
+  - the scan found 0 unwound non-IRS derivatives.
+- Offsetting notional, run 0, path 0: month 11 is 4,125 (before 110,330), month 23 is 2,126.
+  Gross is 945,775 / 1,129,562.
+
+F2: see m4.
+
+F5 totals, path 0 (f5_summ.out)
+
+    run | target           | reinvested | cash share | forced
+    29  | next_decision    |      8,101 |     21.06% |  4,354
+    47  | at_next_decision |      8,101 |     21.06% |  4,354
+    46  | current          |    103,630 |     19.60% | 95,610
+    30  | next_decision    |      2,020 |     19.64% | 12,849
+    49  | at_next_decision |      2,020 |     19.64% | 12,849
+    48  | current          |     96,125 |     18.00% | 104,239
+
+  Forced sales for the 6-monthly runs:
+
+    run | target           | reinvested | forced
+    62  | next_decision    |    203,069 | 103,884
+    64  | at_next_decision |    205,924 | 103,966
+    63  | current          |    224,700 | 121,875
+
+  Path 1, run 47: 45,973 reinvested against 37,812 for run 29, forced 1,421.
+
+F3 (f3_relaxed.py -> f3_relaxed.out; f3_scan.py -> f3_scan.out)
+
+(a) The fixture has 228 LP decisions; 16 are relaxed, all on limits only.
+- Rows: runs 10 (kr) and 25 (limit.ccy / limit.issuer), months 11 and 23, 4 paths.
+- Re-decided under 'clip' with a copy of each run's own strategy, all 16 are bit-identical,
+  without 'relaxed_clip' in the diagnostics.
+
+(b) 90% floor, path 0
+- 'clip': mincash 57,790, no kr row, limit.ccy 313,266, limit.issuer 94,563.
+- Purchases' change per stress is +19,906 / -20,117, bid-offer 587.62, derivative notional traded
+  1,386,292. All of this reproduces.
+- After the trade, held derivatives change by -19,906 / +20,977 per stress and the whole book by
+  [0, +861]:
+  - the hedge offsets the held loss exactly to zero;
+  - there is no net gain under the worst stress.
+- The cap is linear and is not gameable per stress. With cap_gains, xmandate adds row 'vm.cf'
+  (buf + cf >= -window) beside every 'vm.b{k}'. So buf >= -(W + cf + min(0, min_k agg_k)):
+  the cap applies to the minimum over stresses, not to each stress (xmandate.py r_cash_floor).
+- The shortfall with gains counting (the owner's measure) and capped are equal for the clip plan:
+  57,753 by my measure at fx, against 57,790 at fxliq.
+- 'count' at 90%: 44,912 (owner's measure 44,658), kr 6.20M, purchases +12,198 / +16,206.
+- Path 9003: 'clip' 54,448, gains +22,238 / -20,813, book [0, 2,759].
+
+(c) Multipliers 1, 5 and 100, all four cases
+- Rows relaxed, violations and bid-offer are identical to 4 decimals.
+- Plans differ by at most 0.16 units (relative L1 3e-7).
+- My unrestricted range, which does not fix phase 1's zero slacks at zero and so spans all
+  minimisers within rtol, equals relaxed_range: 1.40e-7 / 1.94e-7 / 2.33e-4 / 1.5e-5 relative.
+- So the minimiser is unique up to tolerance, and the restriction phase 2 uses hides no cheaper
+  plan.
+
+F4 (f4_prorata.py -> f4_prorata.out)
+- 10 (need, slack) cases, both modes: no undersale.
+- The constructed case (need 12, slack 5) sells 10 of 10.
+
+F8 (f8_check.py)
+- Run 67 against run 29: plans every month (decisions and reinvestment) and limit_breaches are
+  identical on 4 paths.
+- Passing the coded limits raw to saa.limit_caps would cap UST/BUND at 3% (named: inf, exempt);
+  UST/BUND reach 24.8% in run 29.
+- Caveat: run 29 reinvests in only 1 month on path 0 and 5 on path 1, so the reinvestment caps are
+  lightly exercised.
+
+F7 (f7_trace.py)
+- 42 REPORT numbers checked; 41 match, and the exception is m5.
+- Covered: F1 table, swaps 945,775 / 492,985 / 941,650 / 382,655, F2 table rows, F3 table and the
+  ranges, W1 run 9 turnover 2.19 / 4.31%.
+- The re-run reproduces the files exactly (section 0).
+
+---------------------------------------------------------------------------------------------------
+(4) UNTESTED OR DEAD IN THE DIFF
+---------------------------------------------------------------------------------------------------
+- reinvest_target='at_next_decision': no test (m3).
+- kr_rebalance['gap_left']: produced, never asserted.
+- The F1 test bound "margin_sales <= 15,000" is loose: the need is about 3.9k on path 0. "Exactly"
+  is not tested.
+- The F1b test misses both churn patterns (m1).
+- The unwinds-only pass runs even with rebalance=False (rules.py, `if p.allow_derivatives and not
+  kr_by_bonds`). It is consistent with the final overlay, which also ignores rebalance, but it is
+  undocumented.
+- Nothing dead found.
+
+---------------------------------------------------------------------------------------------------
+(5) NOT CHECKED
+---------------------------------------------------------------------------------------------------
+- The W1 numbers. These need the W1 export or compile, which the constraints exclude. Only their
+  traceability to the jsonl files was checked.
+- bench/w1_trading.py and w1_build.py changes: read only.
+- INTERFACES.md: not reviewed.
+- 'gross' buffer_mode on the rule's margin path: no fixture swaps-mode run uses it.

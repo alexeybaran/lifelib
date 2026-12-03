@@ -969,3 +969,17 @@ and clips per unit, so a bought hedge cannot offset a held derivative's loss. Mi
 (pro-rata funding undersell in a corner; target reserves 23–31k beyond the owner's rolling
 buffer; REPORT fixture numbers not backed by result files; `limit_breaches` label matching).
 Sent to the session.
+
+## CORE-1 sixth check (a50f502, code 437f45c), 2026-12-03 — no major finding; not merged yet
+
+`reviews/REVIEW-core1-sixth.txt` (scripts in `reviews/core1-sixth-repro/`): fit to merge on the
+reviewed points — 225 tests pass, identities and replay to 1.7e-14, rule round trip gone (7,525
+sold for margin, was 101,139), clip setting correct, 41 of 42 REPORT numbers match their files.
+Minors: m1 the rule unwinds a swap and re-strikes the reverse at the same key in 93 of 116
+unwinding decisions; m2 margin sized on the first swap batch (3.4k–6k raised above need);
+m3 'at_next_decision' drops the current rolling buffer and has no test; m4 test bounds tight;
+m5 one REPORT mislabel. Orchestrator's rebuild of c08e6f4 green (`reviews/quiet-rerun/
+core1-c08e6f4.txt`) but W1 run 11 differs from the session's (7.88% against 3.51% turnover):
+LP ties resolved by noise (seed, exported vs compiled); `reproducibility='exact'` does not
+remove it. Gate before merge: a tie-break the solver must honour, minors m1–m5, then one full
+compile cycle and the orchestrator's rebuild.
