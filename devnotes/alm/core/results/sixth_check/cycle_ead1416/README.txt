@@ -1,0 +1,1 @@
+full compile cycle (scratchpad fullcycle.sh: kernels, W1 / parity / cohorts / parallel builds, rerun.sh --full) at ead1416; W1 parity rerun in two processes after the first was killed for memory (rerun.sh fixed so)

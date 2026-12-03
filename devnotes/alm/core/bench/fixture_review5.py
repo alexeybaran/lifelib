@@ -31,7 +31,8 @@ almcore_path.setup()
 import numpy as np  # noqa: E402
 import model_fixture as F  # noqa: E402
 
-OUT = HERE.parent / 'results' / 'fifth_review'
+import os  # noqa: E402
+OUT = Path(os.environ.get('REVIEW_OUT', str(HERE.parent / 'results' / 'fifth_review')))
 PATHS = (0, 1, F.STRESS_DEC_ID)
 
 

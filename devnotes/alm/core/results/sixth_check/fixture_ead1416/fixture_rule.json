@@ -1,0 +1,2928 @@
+[
+ {
+  "s": 0,
+  "run": 0,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 0,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 0.0,
+  "purchases": 0.0,
+  "forced_need": 0.0,
+  "base": 1241075.8701216795,
+  "bidoffer": 18.184413627050123,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 271262.35647617135,
+   "swap_bidoffer": 18.184413627050123,
+   "margin_sales": 0.0,
+   "swap_unwound": 14833.866019698407,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 97020.66368892835
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 2,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 2,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 0.0,
+  "purchases": 0.0,
+  "forced_need": 0.0,
+  "base": 1241075.8701216795,
+  "bidoffer": 18.184413627050123,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 271262.35647617135,
+   "swap_bidoffer": 18.184413627050123,
+   "margin_sales": 0.0,
+   "swap_unwound": 14833.866019698407,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 97020.66368892835
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 3,
+  "t": 5,
+  "turnover_share": 0.027433402136955436,
+  "sales": 31998.19184583178,
+  "purchases": 549985.5852865167,
+  "forced_need": 0.0,
+  "base": 1166395.3193296115,
+  "bidoffer": 1200.0866385517459,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 858666.836617142,
+   "swap_bidoffer": 110.47756008881883,
+   "margin_sales": 0.0,
+   "swap_unwound": 55241.53898756623,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 3,
+  "t": 11,
+  "turnover_share": 0.014585856505544071,
+  "sales": 31631.702039980224,
+  "purchases": 16601.543455886203,
+  "forced_need": 0.0,
+  "base": 1138194.623646268,
+  "bidoffer": 87.03789632204756,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 91961.3658389228,
+   "swap_bidoffer": 5.767427627775238,
+   "margin_sales": 0.0,
+   "swap_unwound": 14935.256222775317,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 3,
+  "t": 17,
+  "turnover_share": 3.2172926293456708e-18,
+  "sales": 3.983794407739281e-12,
+  "purchases": 75844.76905842018,
+  "forced_need": 0.0,
+  "base": 1238244.3460076246,
+  "bidoffer": 138.98439124410814,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 100056.89056823056,
+   "swap_bidoffer": 8.444519356830709,
+   "margin_sales": 0.0,
+   "swap_unwound": 30734.234237403973,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:60": 19146.216835661093
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 3,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 81164.48479515489,
+  "purchases": 0.0,
+  "forced_need": 78717.04515617281,
+  "base": 1244967.3298228714,
+  "bidoffer": 31.364573017110434,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 217176.48431433152,
+   "swap_bidoffer": 14.862619316576296,
+   "margin_sales": 0.0,
+   "swap_unwound": 71068.35346627909,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "1:24": 69515.16043726506
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 3,
+  "t": 29,
+  "turnover_share": 0.0,
+  "sales": 15362.981853812515,
+  "purchases": 0.0,
+  "forced_need": 14931.88115476389,
+  "base": 1227547.8899788994,
+  "bidoffer": 18.763601167542568,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.1966624843029064,
+   "swap_notional": 21872.85824634768,
+   "swap_bidoffer": 5.8512674544441,
+   "margin_sales": 983.3124215145319,
+   "swap_unwound": 40489.20356965284,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.00014714154531247914,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 4,
+  "t": 5,
+  "turnover_share": 0.027433402136955436,
+  "sales": 31998.19184583178,
+  "purchases": 549985.5852865167,
+  "forced_need": 0.0,
+  "base": 1166395.3193296115,
+  "bidoffer": 1200.0866385517459,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 858666.836617142,
+   "swap_bidoffer": 110.47756008881883,
+   "margin_sales": 0.0,
+   "swap_unwound": 55241.53898756623,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 4,
+  "t": 11,
+  "turnover_share": 0.01458585650554406,
+  "sales": 31631.702039980224,
+  "purchases": 16601.54345588619,
+  "forced_need": 0.0,
+  "base": 1138194.623646268,
+  "bidoffer": 87.03789632204756,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 91961.3658389232,
+   "swap_bidoffer": 5.767427627775254,
+   "margin_sales": 0.0,
+   "swap_unwound": 14935.256222775315,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 4,
+  "t": 17,
+  "turnover_share": 3.21729262934567e-18,
+  "sales": 3.983794407739281e-12,
+  "purchases": 75844.76905842019,
+  "forced_need": 0.0,
+  "base": 1238244.3460076249,
+  "bidoffer": 138.9843912441081,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 100056.89056823029,
+   "swap_bidoffer": 8.44451935683069,
+   "margin_sales": 0.0,
+   "swap_unwound": 30734.234237403907,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:60": 19146.21683566086
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 4,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 81164.48479515489,
+  "purchases": 0.0,
+  "forced_need": 78717.04515617283,
+  "base": 1244967.3298228711,
+  "bidoffer": 31.364573017110466,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 217176.48431433146,
+   "swap_bidoffer": 14.86261931657631,
+   "margin_sales": 0.0,
+   "swap_unwound": 71068.35346627924,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "1:24": 69515.16043726535
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 4,
+  "t": 29,
+  "turnover_share": 0.0,
+  "sales": 15362.981853812506,
+  "purchases": 0.0,
+  "forced_need": 14931.88115476389,
+  "base": 1227547.8899788994,
+  "bidoffer": 18.763601167542703,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.1966624843029125,
+   "swap_notional": 21872.85824634775,
+   "swap_bidoffer": 5.851267454444113,
+   "margin_sales": 983.3124215145624,
+   "swap_unwound": 40489.203569652935,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.00014714160352014005,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 9,
+  "t": 11,
+  "turnover_share": 0.31838845708188246,
+  "sales": 361609.38799991953,
+  "purchases": 861122.7160092858,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1010.8753989474095,
+  "kr": {
+   "by_key": {
+    "0:360": 58990.90858500001,
+    "0:240": 72211.69052731509,
+    "0:120": 128333.5590662183,
+    "1:60": 36284.66028747755,
+    "1:24": 29387.59187863541
+   },
+   "mode": "swaps",
+   "bond_sales": 325208.4103446463,
+   "bond_bidoffer": 180.69292721267436,
+   "swap_notional": 0.0,
+   "swap_bidoffer": 11.108451872097532,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 417406.8891145567,
+    "0:120": 118336.67127733974,
+    "0:240": 13947.256800708376
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 9,
+  "t": 23,
+  "turnover_share": 0.08060850381233585,
+  "sales": 99742.79174234535,
+  "purchases": 125447.36128290408,
+  "forced_need": 0.0,
+  "base": 1237373.0689079147,
+  "bidoffer": 288.8234233235711,
+  "kr": {
+   "by_key": {
+    "0:60": 99742.79174234535
+   },
+   "mode": "swaps",
+   "bond_sales": 99742.79174234535,
+   "bond_bidoffer": 129.03126620137687,
+   "swap_notional": 0.0,
+   "swap_bidoffer": 0.0,
+   "margin_sales": 0.0,
+   "swap_unwound": 0.0,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 480329.80238374695,
+    "0:120": 104062.96917578016,
+    "0:240": 8045.738435417763
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 12,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 12,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 0.0,
+  "purchases": 0.0,
+  "forced_need": 0.0,
+  "base": 1241051.775447141,
+  "bidoffer": 18.229643857469746,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 271940.2561468571,
+   "swap_bidoffer": 18.22964385746975,
+   "margin_sales": 0.0,
+   "swap_unwound": 15295.46366032644,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 96341.5838892688
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 13,
+  "t": 11,
+  "turnover_share": 0.3176484339379042,
+  "sales": 360666.70329507056,
+  "purchases": 857741.6493773321,
+  "forced_need": 0.0,
+  "base": 1135427.2987398887,
+  "bidoffer": 1600.2952800292192,
+  "kr": {
+   "by_key": {
+    "0:360": 58990.90858500001,
+    "0:240": 72211.69052731509,
+    "0:120": 128323.90553129071,
+    "1:60": 36284.66028747755,
+    "1:24": 28406.293034076
+   },
+   "mode": "bonds",
+   "bond_sales": 324217.4579651593,
+   "bond_bidoffer": 180.4821871413711,
+   "swap_notional": 317471.96010580135,
+   "swap_bidoffer": 15.709616107144114,
+   "margin_sales": 0.0,
+   "swap_unwound": 0.0,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:120": 138064.44174871917,
+    "0:240": 184833.1890131057,
+    "0:360": 415.07310566897905,
+    "1:60": 26315.45910448624,
+    "1:120": 82013.4654673681
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 13,
+  "t": 23,
+  "turnover_share": 0.10895249169828292,
+  "sales": 134989.5073953519,
+  "purchases": 157822.69168707065,
+  "forced_need": 0.0,
+  "base": 1238975.862701443,
+  "bidoffer": 593.0923247473046,
+  "kr": {
+   "by_key": {
+    "0:360": 0.9195435260514497,
+    "0:60": 134943.76109573847,
+    "1:24": 44.82675608736389
+   },
+   "mode": "bonds",
+   "bond_sales": 134989.50739535192,
+   "bond_bidoffer": 260.5007734139598,
+   "swap_notional": 229933.6490026104,
+   "swap_bidoffer": 15.451847972856799,
+   "margin_sales": 0.0,
+   "swap_unwound": 0.0,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 14,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 0.0,
+  "purchases": 0.0,
+  "forced_need": 0.0,
+  "base": 1241075.8701216795,
+  "bidoffer": 18.184413627050123,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 271262.35647617135,
+   "swap_bidoffer": 18.184413627050123,
+   "margin_sales": 0.0,
+   "swap_unwound": 14833.866019698407,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 97020.66368892835
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 15,
+  "t": 11,
+  "turnover_share": 0.1117602654759241,
+  "sales": 341781.40514898906,
+  "purchases": 882508.7138730282,
+  "forced_need": 0.0,
+  "base": 3058165.6521084155,
+  "bidoffer": 2749.268503154764,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 1122681.1451967554,
+   "swap_bidoffer": 273.89681962295504,
+   "margin_sales": 0.0,
+   "swap_unwound": 203435.96635866654,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 706071.338536602,
+    "0:60": 1598221.3314049281,
+    "0:120": 8006.806622987613,
+    "1:120": 0.6498719301421261,
+    "1:240": 262.4327788417914
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 15,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 0.0,
+  "purchases": 188070.9377799264,
+  "forced_need": 0.0,
+  "base": 3213393.175526599,
+  "bidoffer": 396.1848549740736,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 829705.2901126555,
+   "swap_bidoffer": 61.07643741309522,
+   "margin_sales": 0.0,
+   "swap_unwound": 102271.99715730081,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:60": 597023.5955883749,
+    "1:60": 336.92932846361725
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 19,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 19,
+  "t": 23,
+  "turnover_share": 0.16203321725351713,
+  "sales": 201095.5160915239,
+  "purchases": 268750.6241679035,
+  "forced_need": 0.0,
+  "base": 1241075.8701216795,
+  "bidoffer": 412.28330333723346,
+  "kr": {}
+ },
+ {
+  "s": 0,
+  "run": 20,
+  "t": 11,
+  "turnover_share": 0.2938038044018826,
+  "sales": 591302.0283180609,
+  "purchases": 549439.8550520776,
+  "forced_need": 0.0,
+  "base": 1870091.0159097891,
+  "bidoffer": 3479.614050635359,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 1010634.649162689,
+   "swap_bidoffer": 1270.823691852346,
+   "margin_sales": 0.0,
+   "swap_unwound": 3796382.3625964043,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 20,
+  "t": 23,
+  "turnover_share": 7.728365003680131e-18,
+  "sales": 1.5394090036652328e-11,
+  "purchases": 151775.2065550721,
+  "forced_need": 0.0,
+  "base": 1991894.7965477682,
+  "bidoffer": 305.28298210058745,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 217119.66901789384,
+   "swap_bidoffer": 28.798111760909872,
+   "margin_sales": 0.0,
+   "swap_unwound": 115140.88382193728,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "1:24": 3078.1443121340308,
+    "1:60": 16.887530423596388
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 22,
+  "t": 11,
+  "turnover_share": 0.11098639280496653,
+  "sales": 285878.9158123576,
+  "purchases": 879513.5097406723,
+  "forced_need": 0.0,
+  "base": 2575801.4886989356,
+  "bidoffer": 2543.2068097104766,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 1255232.0528080692,
+   "swap_bidoffer": 252.92845917254684,
+   "margin_sales": 0.0,
+   "swap_unwound": 170935.94565381313,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 22,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 0.0,
+  "purchases": 133287.58114909095,
+  "forced_need": 0.0,
+  "base": 2718988.1663633944,
+  "bidoffer": 275.84172477671837,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 180771.54216047554,
+   "swap_bidoffer": 30.652095063435937,
+   "margin_sales": 0.0,
+   "swap_unwound": 304367.8434925742,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:60": 217061.4754354374,
+    "1:60": 273.93141321129576
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 24,
+  "t": 11,
+  "turnover_share": 0.032058222420664646,
+  "sales": 36408.49025055342,
+  "purchases": 39064.43868293471,
+  "forced_need": 0.0,
+  "base": 1135698.9721016036,
+  "bidoffer": 188.0962603302848,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 136603.32263204546,
+   "swap_bidoffer": 30.956252347715967,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 1238547.026297498,
+    "0:60": 2158062.8520007343,
+    "1:60": 27.827489513849258,
+    "1:240": 34.688264703073585
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 24,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 114100.16087308967,
+  "purchases": 0.0,
+  "forced_need": 106421.13436946529,
+  "base": 1235483.9065675198,
+  "bidoffer": 209.7929076969344,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 6.397713254796922,
+   "swap_notional": 1071853.296526809,
+   "swap_bidoffer": 60.35606515044083,
+   "margin_sales": 4265.1421698646145,
+   "swap_unwound": 36531.24079018869,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 291101.82048090105,
+    "0:240": 648.162870645343,
+    "1:60": 55.20435609715453
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 27,
+  "t": 11,
+  "turnover_share": 0.07573833605756025,
+  "sales": 1296258.3456682323,
+  "purchases": 141637.58182119986,
+  "forced_need": 1165688.509107482,
+  "base": 1870091.0159097891,
+  "bidoffer": 1581.9234297760306,
+  "kr": {
+   "by_key": {
+    "1:60": 133808.92510101356,
+    "1:24": 3351.473445211672
+   },
+   "mode": "swaps",
+   "bond_sales": 137160.39854622525,
+   "bond_bidoffer": 27.432079709245045,
+   "swap_notional": 0.0,
+   "swap_bidoffer": 9.291931335470746,
+   "margin_sales": 0.0,
+   "swap_unwound": 53435.966358666556,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 27,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 0.0,
+  "purchases": 196294.05923487432,
+  "forced_need": 0.0,
+  "base": 1986829.0980320717,
+  "bidoffer": 490.73514808718573,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 0.0,
+   "swap_bidoffer": 0.0,
+   "margin_sales": 0.0,
+   "swap_unwound": 0.0,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 28,
+  "t": 11,
+  "turnover_share": 0.20562238635902844,
+  "sales": 383108.5162636013,
+  "purchases": 469894.3357638627,
+  "forced_need": 0.0,
+  "base": 1863165.4025971275,
+  "bidoffer": 1470.5649402498318,
+  "kr": {
+   "by_key": {
+    "1:60": 133808.92510101356,
+    "1:24": 108409.52205450369
+   },
+   "mode": "swaps",
+   "bond_sales": 242218.44715551723,
+   "bond_bidoffer": 48.44368943110345,
+   "swap_notional": 0.0,
+   "swap_bidoffer": 9.291931335470746,
+   "margin_sales": 0.0,
+   "swap_unwound": 53435.966358666556,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 28,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 0.0,
+  "purchases": 204039.08422379137,
+  "forced_need": 0.0,
+  "base": 1982757.606675692,
+  "bidoffer": 330.7823192314702,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 0.0,
+   "swap_bidoffer": 0.0,
+   "margin_sales": 0.0,
+   "swap_unwound": 0.0,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 29,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 29,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 0.0,
+  "purchases": 0.0,
+  "forced_need": 0.0,
+  "base": 1241075.8701216795,
+  "bidoffer": 18.184413627050123,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 271262.35647617135,
+   "swap_bidoffer": 18.184413627050123,
+   "margin_sales": 0.0,
+   "swap_unwound": 14833.866019698407,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 97020.66368892835
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 31,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 31,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 102617.42646846651,
+  "purchases": 0.0,
+  "forced_need": 90885.9383732494,
+  "base": 1241183.3074551693,
+  "bidoffer": 44.72164818685451,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 1.800692906755562,
+   "swap_notional": 291922.6418851267,
+   "swap_bidoffer": 24.198162893161204,
+   "margin_sales": 9003.464533777807,
+   "swap_unwound": 24975.09301418121,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.019981923687737435,
+   "gap_left": {
+    "0:24": 206563.02035049652,
+    "1:60": 55.983975912403054
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 32,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 32,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 102617.42646846651,
+  "purchases": 0.0,
+  "forced_need": 90885.9383732494,
+  "base": 1241183.3074551693,
+  "bidoffer": 44.72164818685451,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 1.800692906755562,
+   "swap_notional": 291922.6418851267,
+   "swap_bidoffer": 24.198162893161204,
+   "margin_sales": 9003.464533777807,
+   "swap_unwound": 24975.09301418121,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.019981923687737435,
+   "gap_left": {
+    "0:24": 206563.02035049652,
+    "1:60": 55.983975912403054
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 35,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 35,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 0.0,
+  "purchases": 0.0,
+  "forced_need": 0.0,
+  "base": 1241075.8669677519,
+  "bidoffer": 18.184413503975875,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 271262.3533222437,
+   "swap_bidoffer": 18.184413503975875,
+   "margin_sales": 0.0,
+   "swap_unwound": 14833.866019698407,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 97020.66910006455
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 38,
+  "t": 11,
+  "turnover_share": 0.2764131469938886,
+  "sales": 313935.96939943713,
+  "purchases": 812974.8806664706,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1514.824037087684,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 233304.441959307,
+   "swap_bidoffer": 36.826241634172604,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 420486.9800485006,
+    "0:120": 4985.075253092058
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 38,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 8328.264811849709,
+  "purchases": 0.0,
+  "forced_need": 8738.68928804982,
+  "base": 1242986.1102353479,
+  "bidoffer": 26.630297121701435,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 483109.3362670358,
+   "swap_bidoffer": 24.96464415933149,
+   "margin_sales": 0.0,
+   "swap_unwound": 12957.52060208679,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 39,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 247536.28511028746,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 774.3574788760478,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 1026850.6756524711,
+   "swap_bidoffer": 119.70750761473863,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 241399.15232348652,
+    "1:60": 27.82487325018903,
+    "1:240": 34.688264703073585
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 39,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 0.0,
+  "purchases": 281993.43589366623,
+  "forced_need": 0.0,
+  "base": 1238639.8062556253,
+  "bidoffer": 472.2695015523146,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 176396.0000354777,
+   "swap_bidoffer": 22.644318592662398,
+   "margin_sales": 0.0,
+   "swap_unwound": 162071.65862277246,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 41,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 41,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 0.0,
+  "purchases": 0.0,
+  "forced_need": 0.0,
+  "base": 1241075.8701216795,
+  "bidoffer": 18.184413627050123,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 271262.35647617135,
+   "swap_bidoffer": 18.184413627050123,
+   "margin_sales": 0.0,
+   "swap_unwound": 14833.866019698407,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 97020.66368892835
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 43,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 43,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 0.0,
+  "purchases": 0.0,
+  "forced_need": 0.0,
+  "base": 1241075.8701216795,
+  "bidoffer": 18.184413627050123,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 271262.35647617135,
+   "swap_bidoffer": 18.184413627050123,
+   "margin_sales": 0.0,
+   "swap_unwound": 14833.866019698407,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 97020.66368892835
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 46,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 46,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 101577.92546680437,
+  "purchases": 0.0,
+  "forced_need": 90594.17540145415,
+  "base": 1241295.3121566575,
+  "bidoffer": 43.538217491778376,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 1.5943760270993255,
+   "swap_notional": 292034.6465866149,
+   "swap_bidoffer": 23.222632398417495,
+   "margin_sales": 7971.880135496627,
+   "swap_unwound": 24975.09301418121,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.035939637338742614,
+   "gap_left": {
+    "0:24": 196517.70323349908,
+    "1:60": 55.983975912403054
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 47,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 47,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 3189.7637136876824,
+  "purchases": 0.0,
+  "forced_need": 1603.6275592304883,
+  "base": 1241083.4603787507,
+  "bidoffer": 18.910019514609136,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.4802017559475877,
+   "swap_notional": 273209.4580182669,
+   "swap_bidoffer": 18.272066198489412,
+   "margin_sales": 2401.0087797379383,
+   "swap_unwound": 16159.964723324125,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 5.820766091346741e-11,
+   "gap_left": {
+    "0:24": 100833.50905374694
+   }
+  }
+ },
+ {
+  "s": 0,
+  "run": 67,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 0,
+  "run": 67,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 0.0,
+  "purchases": 0.0,
+  "forced_need": 0.0,
+  "base": 1241075.8701216795,
+  "bidoffer": 18.184413627050123,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 271262.35647617135,
+   "swap_bidoffer": 18.184413627050123,
+   "margin_sales": 0.0,
+   "swap_unwound": 14833.866019698407,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 97020.66368892835
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 0,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 0,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 58608.45446609465,
+  "purchases": 0.0,
+  "forced_need": 64495.86169940473,
+  "base": 1273020.655153798,
+  "bidoffer": 39.95010526815123,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 343884.840833202,
+   "swap_bidoffer": 28.22841437493231,
+   "margin_sales": 0.0,
+   "swap_unwound": 47234.17178880387,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 41236.20056014275,
+    "1:24": 21372.822567663687
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 2,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 2,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 58608.45446609465,
+  "purchases": 0.0,
+  "forced_need": 64495.86169940473,
+  "base": 1273020.655153798,
+  "bidoffer": 39.95010526815123,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 343884.840833202,
+   "swap_bidoffer": 28.22841437493231,
+   "margin_sales": 0.0,
+   "swap_unwound": 47234.17178880387,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 41236.20056014275,
+    "1:24": 21372.822567663687
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 3,
+  "t": 5,
+  "turnover_share": 0.027433402136955436,
+  "sales": 31998.19184583178,
+  "purchases": 549985.5852865167,
+  "forced_need": 0.0,
+  "base": 1166395.3193296115,
+  "bidoffer": 1200.0866385517459,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 858666.836617142,
+   "swap_bidoffer": 110.47756008881883,
+   "margin_sales": 0.0,
+   "swap_unwound": 55241.53898756623,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 3,
+  "t": 11,
+  "turnover_share": 0.014585856505544071,
+  "sales": 31631.702039980224,
+  "purchases": 16601.543455886203,
+  "forced_need": 0.0,
+  "base": 1138194.623646268,
+  "bidoffer": 87.03789632204756,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 91961.3658389228,
+   "swap_bidoffer": 5.767427627775238,
+   "margin_sales": 0.0,
+   "swap_unwound": 14935.256222775317,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 3,
+  "t": 17,
+  "turnover_share": 3.2172926293456708e-18,
+  "sales": 3.983794407739281e-12,
+  "purchases": 75844.76905842018,
+  "forced_need": 0.0,
+  "base": 1238244.3460076246,
+  "bidoffer": 138.98439124410814,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 100056.89056823056,
+   "swap_bidoffer": 8.444519356830709,
+   "margin_sales": 0.0,
+   "swap_unwound": 30734.234237403973,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:60": 19146.216835661093
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 3,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 142812.43582636357,
+  "purchases": 0.0,
+  "forced_need": 145123.1034816997,
+  "base": 1277101.7530362667,
+  "bidoffer": 53.02589774191813,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 176496.9518173875,
+   "swap_bidoffer": 20.88414340987714,
+   "margin_sales": 0.0,
+   "swap_unwound": 52473.15670264065,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "1:24": 65315.07289083814,
+    "1:60": 13.098358925460843
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 3,
+  "t": 29,
+  "turnover_share": 0.0,
+  "sales": 9056.455035336438,
+  "purchases": 0.0,
+  "forced_need": 7832.30055900602,
+  "base": 1254444.1748413774,
+  "bidoffer": 20.381511322544732,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.23525409573166334,
+   "swap_notional": 23104.033914666685,
+   "swap_bidoffer": 5.410267054974373,
+   "margin_sales": 1176.2704786583165,
+   "swap_unwound": 32103.638549037176,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0024912309017963707,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 4,
+  "t": 5,
+  "turnover_share": 0.027433402136955436,
+  "sales": 31998.19184583178,
+  "purchases": 549985.5852865167,
+  "forced_need": 0.0,
+  "base": 1166395.3193296115,
+  "bidoffer": 1200.0866385517459,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 858666.836617142,
+   "swap_bidoffer": 110.47756008881883,
+   "margin_sales": 0.0,
+   "swap_unwound": 55241.53898756623,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 4,
+  "t": 11,
+  "turnover_share": 0.01458585650554406,
+  "sales": 31631.702039980224,
+  "purchases": 16601.54345588619,
+  "forced_need": 0.0,
+  "base": 1138194.623646268,
+  "bidoffer": 87.03789632204756,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 91961.3658389232,
+   "swap_bidoffer": 5.767427627775254,
+   "margin_sales": 0.0,
+   "swap_unwound": 14935.256222775315,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 4,
+  "t": 17,
+  "turnover_share": 3.21729262934567e-18,
+  "sales": 3.983794407739281e-12,
+  "purchases": 75844.76905842019,
+  "forced_need": 0.0,
+  "base": 1238244.3460076249,
+  "bidoffer": 138.9843912441081,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 100056.89056823029,
+   "swap_bidoffer": 8.44451935683069,
+   "margin_sales": 0.0,
+   "swap_unwound": 30734.234237403907,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:60": 19146.21683566086
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 4,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 142812.4358263635,
+  "purchases": 0.0,
+  "forced_need": 145123.10348169965,
+  "base": 1277101.7530362667,
+  "bidoffer": 53.02589774191806,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 176496.95181738737,
+   "swap_bidoffer": 20.884143409877133,
+   "margin_sales": 0.0,
+   "swap_unwound": 52473.15670264064,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "1:24": 65315.07289083814,
+    "1:60": 13.098358925460843
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 4,
+  "t": 29,
+  "turnover_share": 0.0,
+  "sales": 9056.45503533636,
+  "purchases": 0.0,
+  "forced_need": 7832.300559005991,
+  "base": 1254444.1748413774,
+  "bidoffer": 20.381511322544945,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.23525409573162717,
+   "swap_notional": 23104.033914666798,
+   "swap_bidoffer": 5.41026705497439,
+   "margin_sales": 1176.2704786581355,
+   "swap_unwound": 32103.63854903718,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0024912309017963707,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 9,
+  "t": 11,
+  "turnover_share": 0.31838845708188246,
+  "sales": 361609.38799991953,
+  "purchases": 861122.7160092858,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1010.8753989474095,
+  "kr": {
+   "by_key": {
+    "0:360": 58990.90858500001,
+    "0:240": 72211.69052731509,
+    "0:120": 128333.5590662183,
+    "1:60": 36284.66028747755,
+    "1:24": 29387.59187863541
+   },
+   "mode": "swaps",
+   "bond_sales": 325208.4103446463,
+   "bond_bidoffer": 180.69292721267436,
+   "swap_notional": 0.0,
+   "swap_bidoffer": 11.108451872097532,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 417406.8891145567,
+    "0:120": 118336.67127733974,
+    "0:240": 13947.256800708376
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 9,
+  "t": 23,
+  "turnover_share": 0.0828732083280818,
+  "sales": 105005.20393111731,
+  "purchases": 127444.4377886531,
+  "forced_need": 0.0,
+  "base": 1267058.5108207525,
+  "bidoffer": 297.1643146417804,
+  "kr": {
+   "by_key": {
+    "0:60": 105005.2039311173
+   },
+   "mode": "swaps",
+   "bond_sales": 105005.2039311173,
+   "bond_bidoffer": 135.89675862536618,
+   "swap_notional": 0.0,
+   "swap_bidoffer": 0.0,
+   "margin_sales": 0.0,
+   "swap_unwound": 0.0,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 527835.70300084,
+    "0:120": 75725.43553492738
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 12,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 12,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 55797.57697363959,
+  "purchases": 0.0,
+  "forced_need": 61993.80592893732,
+  "base": 1272802.4406453613,
+  "bidoffer": 87.30405666814497,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 337977.8615502403,
+   "swap_bidoffer": 28.228671967146152,
+   "margin_sales": 0.0,
+   "swap_unwound": 51389.58342776393,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 13,
+  "t": 11,
+  "turnover_share": 0.3176484339379042,
+  "sales": 360666.70329507056,
+  "purchases": 857741.6493773321,
+  "forced_need": 0.0,
+  "base": 1135427.2987398887,
+  "bidoffer": 1600.2952800292192,
+  "kr": {
+   "by_key": {
+    "0:360": 58990.90858500001,
+    "0:240": 72211.69052731509,
+    "0:120": 128323.90553129071,
+    "1:60": 36284.66028747755,
+    "1:24": 28406.293034076
+   },
+   "mode": "bonds",
+   "bond_sales": 324217.4579651593,
+   "bond_bidoffer": 180.4821871413711,
+   "swap_notional": 317471.96010580135,
+   "swap_bidoffer": 15.709616107144114,
+   "margin_sales": 0.0,
+   "swap_unwound": 0.0,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:120": 138064.44174871917,
+    "0:240": 184833.1890131057,
+    "0:360": 415.07310566897905,
+    "1:60": 26315.45910448624,
+    "1:120": 82013.4654673681
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 13,
+  "t": 23,
+  "turnover_share": 0.11217372535429097,
+  "sales": 143263.64410954842,
+  "purchases": 171186.55966597373,
+  "forced_need": 0.0,
+  "base": 1277158.6541952016,
+  "bidoffer": 627.6042307476843,
+  "kr": {
+   "by_key": {
+    "0:60": 143177.29512649163,
+    "1:24": 86.34898305679653
+   },
+   "mode": "bonds",
+   "bond_sales": 143263.64410954842,
+   "bond_bidoffer": 276.20898384059325,
+   "swap_notional": 228484.01180881876,
+   "swap_bidoffer": 13.98815635703738,
+   "margin_sales": 0.0,
+   "swap_unwound": 0.0,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 14,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 58608.45446609465,
+  "purchases": 0.0,
+  "forced_need": 64495.86169940473,
+  "base": 1273020.655153798,
+  "bidoffer": 39.95010526815123,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 343884.840833202,
+   "swap_bidoffer": 28.22841437493231,
+   "margin_sales": 0.0,
+   "swap_unwound": 47234.17178880387,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 41236.20056014275,
+    "1:24": 21372.822567663687
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 15,
+  "t": 11,
+  "turnover_share": 0.1117602654759241,
+  "sales": 341781.40514898906,
+  "purchases": 882508.7138730282,
+  "forced_need": 0.0,
+  "base": 3058165.6521084155,
+  "bidoffer": 2749.268503154764,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 1122681.1451967554,
+   "swap_bidoffer": 273.89681962295504,
+   "margin_sales": 0.0,
+   "swap_unwound": 203435.96635866654,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 706071.338536602,
+    "0:60": 1598221.3314049281,
+    "0:120": 8006.806622987613,
+    "1:120": 0.6498719301421261,
+    "1:240": 262.4327788417914
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 15,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 58349.794735952055,
+  "purchases": 0.0,
+  "forced_need": 33895.26187414437,
+  "base": 3260749.3476365516,
+  "bidoffer": 80.34972458508858,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 7.157459427924114,
+   "swap_notional": 716737.8605732217,
+   "swap_bidoffer": 65.79925759900739,
+   "margin_sales": 35787.29713962057,
+   "swap_unwound": 118040.10315018593,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 1.1641532182693481e-10,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 19,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 19,
+  "t": 23,
+  "turnover_share": 0.25408473953564953,
+  "sales": 323455.1215882547,
+  "purchases": 345042.7947996599,
+  "forced_need": 64495.86169940473,
+  "base": 1273020.655153798,
+  "bidoffer": 521.3560419164407,
+  "kr": {}
+ },
+ {
+  "s": 9003,
+  "run": 20,
+  "t": 11,
+  "turnover_share": 0.2938038044018826,
+  "sales": 591302.0283180609,
+  "purchases": 549439.8550520776,
+  "forced_need": 0.0,
+  "base": 1870091.0159097891,
+  "bidoffer": 3479.614050635359,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 1010634.649162689,
+   "swap_bidoffer": 1270.823691852346,
+   "margin_sales": 0.0,
+   "swap_unwound": 3796382.3625964043,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 20,
+  "t": 23,
+  "turnover_share": 0.00038239789923191634,
+  "sales": 40680.49905134228,
+  "purchases": 772.4218152739495,
+  "forced_need": 0.0,
+  "base": 2019942.622136352,
+  "bidoffer": 72.74348488030074,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 339011.18526983,
+   "swap_bidoffer": 39.84770004831919,
+   "margin_sales": 0.0,
+   "swap_unwound": 135565.5886840451,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 59164.25753799593,
+    "1:24": 66157.8943906861
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 22,
+  "t": 11,
+  "turnover_share": 0.11098639280496653,
+  "sales": 285878.9158123576,
+  "purchases": 879513.5097406723,
+  "forced_need": 0.0,
+  "base": 2575801.4886989356,
+  "bidoffer": 2543.2068097104766,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 1255232.0528080692,
+   "swap_bidoffer": 252.92845917254684,
+   "margin_sales": 0.0,
+   "swap_unwound": 170935.94565381313,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 22,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 85976.71190077346,
+  "purchases": 0.0,
+  "forced_need": 91410.88282814604,
+  "base": 2742904.7588444347,
+  "bidoffer": 60.94307737232355,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 1.1618845850983717,
+   "swap_notional": 277454.49808175344,
+   "swap_bidoffer": 41.03581013711318,
+   "margin_sales": 5809.422925491857,
+   "swap_unwound": 327985.12108762923,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.00020100190886296332,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 24,
+  "t": 11,
+  "turnover_share": 0.032058222420664646,
+  "sales": 36408.49025055342,
+  "purchases": 39064.43868293471,
+  "forced_need": 0.0,
+  "base": 1135698.9721016036,
+  "bidoffer": 188.0962603302848,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 136603.32263204546,
+   "swap_bidoffer": 30.956252347715967,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 1238547.026297498,
+    "0:60": 2158062.8520007343,
+    "1:60": 27.827489513849258,
+    "1:240": 34.688264703073585
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 24,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 141891.96195566474,
+  "purchases": 0.0,
+  "forced_need": 130564.4723577851,
+  "base": 1236843.2050194002,
+  "bidoffer": 257.8846919880734,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 18.526677903500246,
+   "swap_notional": 1096531.4760296196,
+   "swap_bidoffer": 73.38849968857366,
+   "margin_sales": 12351.118602333496,
+   "swap_unwound": 65397.085448304584,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 321229.6060319501,
+    "0:120": 8115.529777198397,
+    "0:240": 21633.432282206602,
+    "1:60": 94.83958694802342
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 27,
+  "t": 11,
+  "turnover_share": 0.07573833605756025,
+  "sales": 1296258.3456682323,
+  "purchases": 141637.58182119986,
+  "forced_need": 1165688.509107482,
+  "base": 1870091.0159097891,
+  "bidoffer": 1581.9234297760306,
+  "kr": {
+   "by_key": {
+    "1:60": 133808.92510101356,
+    "1:24": 3351.473445211672
+   },
+   "mode": "swaps",
+   "bond_sales": 137160.39854622525,
+   "bond_bidoffer": 27.432079709245045,
+   "swap_notional": 0.0,
+   "swap_bidoffer": 9.291931335470746,
+   "margin_sales": 0.0,
+   "swap_unwound": 53435.966358666556,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 27,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 713720.4948503406,
+  "purchases": 0.0,
+  "forced_need": 1186412.6339100366,
+  "base": 950355.6189647993,
+  "bidoffer": 1132.3334872527387,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 0.0,
+   "swap_bidoffer": 0.0,
+   "margin_sales": 0.0,
+   "swap_unwound": 0.0,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 28,
+  "t": 11,
+  "turnover_share": 0.20562238635902844,
+  "sales": 383108.5162636013,
+  "purchases": 469894.3357638627,
+  "forced_need": 0.0,
+  "base": 1863165.4025971275,
+  "bidoffer": 1470.5649402498318,
+  "kr": {
+   "by_key": {
+    "1:60": 133808.92510101356,
+    "1:24": 108409.52205450369
+   },
+   "mode": "swaps",
+   "bond_sales": 242218.44715551723,
+   "bond_bidoffer": 48.44368943110345,
+   "swap_notional": 0.0,
+   "swap_bidoffer": 9.291931335470746,
+   "margin_sales": 0.0,
+   "swap_unwound": 53435.966358666556,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 28,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 664139.846608161,
+  "purchases": 0.0,
+  "forced_need": 1178048.9739772163,
+  "base": 908278.6032172923,
+  "bidoffer": 1488.5003895024386,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 0.0,
+   "swap_bidoffer": 0.0,
+   "margin_sales": 0.0,
+   "swap_unwound": 0.0,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 29,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 29,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 58608.45446609465,
+  "purchases": 0.0,
+  "forced_need": 64495.86169940473,
+  "base": 1273020.655153798,
+  "bidoffer": 39.95010526815123,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 343884.840833202,
+   "swap_bidoffer": 28.22841437493231,
+   "margin_sales": 0.0,
+   "swap_unwound": 47234.17178880387,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 41236.20056014275,
+    "1:24": 21372.822567663687
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 31,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 31,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 161019.3420390855,
+  "purchases": 0.0,
+  "forced_need": 157463.67756123148,
+  "base": 1283435.8333071058,
+  "bidoffer": 57.829463885047346,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 352167.2959671706,
+   "swap_bidoffer": 25.182592186815086,
+   "margin_sales": 0.0,
+   "swap_unwound": 48703.826589621705,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 19030.409413209883,
+    "1:24": 21512.19107711417
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 32,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 32,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 161019.3420390855,
+  "purchases": 0.0,
+  "forced_need": 157463.67756123148,
+  "base": 1283435.8333071058,
+  "bidoffer": 57.829463885047346,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 352167.2959671706,
+   "swap_bidoffer": 25.182592186815086,
+   "margin_sales": 0.0,
+   "swap_unwound": 48703.826589621705,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 19030.409413209883,
+    "1:24": 21512.19107711417
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 35,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 35,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 58608.45767966599,
+  "purchases": 0.0,
+  "forced_need": 64495.86479025379,
+  "base": 1273020.6519998703,
+  "bidoffer": 39.95010575045521,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 343884.8376792744,
+   "swap_bidoffer": 28.228414214522008,
+   "margin_sales": 0.0,
+   "swap_unwound": 47234.17178880387,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 41236.2113878089,
+    "1:24": 21372.822567663687
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 38,
+  "t": 11,
+  "turnover_share": 0.2764131469938886,
+  "sales": 313935.96939943713,
+  "purchases": 812974.8806664706,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1514.824037087684,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 233304.441959307,
+   "swap_bidoffer": 36.826241634172604,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 420486.9800485006,
+    "0:120": 4985.075253092058
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 38,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 25292.592253664567,
+  "purchases": 0.0,
+  "forced_need": 30928.922344058723,
+  "base": 1268767.3513959546,
+  "bidoffer": 39.576569229922335,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 485405.34280672274,
+   "swap_bidoffer": 34.51805077918942,
+   "margin_sales": 0.0,
+   "swap_unwound": 39289.23380318789,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 39,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 247536.28511028746,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 774.3574788760478,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 1026850.6756524711,
+   "swap_bidoffer": 119.70750761473863,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 241399.15232348652,
+    "1:60": 27.82487325018903,
+    "1:240": 34.688264703073585
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 39,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 0.0,
+  "purchases": 236278.9728331531,
+  "forced_need": 0.0,
+  "base": 1273862.0228023604,
+  "bidoffer": 411.8384986721308,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 238619.44039933654,
+   "swap_bidoffer": 32.69913911777235,
+   "margin_sales": 0.0,
+   "swap_unwound": 186439.2162047195,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 41,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 41,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 58608.45446609465,
+  "purchases": 0.0,
+  "forced_need": 64495.86169940473,
+  "base": 1273020.655153798,
+  "bidoffer": 39.95010526815123,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 343884.840833202,
+   "swap_bidoffer": 28.22841437493231,
+   "margin_sales": 0.0,
+   "swap_unwound": 47234.17178880387,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 41236.20056014275,
+    "1:24": 21372.822567663687
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 43,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 43,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 58608.45446609465,
+  "purchases": 0.0,
+  "forced_need": 64495.86169940473,
+  "base": 1273020.655153798,
+  "bidoffer": 39.95010526815123,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 343884.840833202,
+   "swap_bidoffer": 28.22841437493231,
+   "margin_sales": 0.0,
+   "swap_unwound": 47234.17178880387,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 41236.20056014275,
+    "1:24": 21372.822567663687
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 46,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 46,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 160389.0529455202,
+  "purchases": 0.0,
+  "forced_need": 157129.6922554224,
+  "base": 1281436.7213079005,
+  "bidoffer": 59.68771671816134,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 360377.3331838241,
+   "swap_bidoffer": 27.60990612905729,
+   "margin_sales": 0.0,
+   "swap_unwound": 58912.97580548042,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 8095.385896130698,
+    "1:24": 21512.19107711417
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 47,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 47,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 62171.57526960623,
+  "purchases": 0.0,
+  "forced_need": 67698.67302594632,
+  "base": 1273311.643656489,
+  "bidoffer": 40.52728579985081,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 343403.1707071139,
+   "swap_bidoffer": 28.09297074592956,
+   "margin_sales": 0.0,
+   "swap_unwound": 46586.61135878089,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 50363.701583961956,
+    "1:24": 21376.473740876318
+   }
+  }
+ },
+ {
+  "s": 9003,
+  "run": 67,
+  "t": 11,
+  "turnover_share": 0.03205019420551407,
+  "sales": 36400.977655273186,
+  "purchases": 532127.0487346073,
+  "forced_need": 0.0,
+  "base": 1135749.0510622426,
+  "bidoffer": 1163.7790235924626,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 876456.2082833742,
+   "swap_bidoffer": 100.07743125235856,
+   "margin_sales": 0.0,
+   "swap_unwound": 55165.26587450341,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {}
+  }
+ },
+ {
+  "s": 9003,
+  "run": 67,
+  "t": 23,
+  "turnover_share": 0.0,
+  "sales": 58608.45446609465,
+  "purchases": 0.0,
+  "forced_need": 64495.86169940473,
+  "base": 1273020.655153798,
+  "bidoffer": 39.95010526815123,
+  "kr": {
+   "by_key": {},
+   "mode": "swaps",
+   "bond_sales": 0.0,
+   "bond_bidoffer": 0.0,
+   "swap_notional": 343884.840833202,
+   "swap_bidoffer": 28.22841437493231,
+   "margin_sales": 0.0,
+   "swap_unwound": 47234.17178880387,
+   "margin_sales_after_purchases": 0.0,
+   "margin_excess": 0.0,
+   "gap_left": {
+    "0:24": 41236.20056014275,
+    "1:24": 21372.822567663687
+   }
+  }
+ }
+]

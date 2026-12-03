@@ -1,0 +1,382 @@
+[
+ {
+  "s": 0,
+  "case": "as is",
+  "setting": "count",
+  "mult": 1.0,
+  "status": "relaxed",
+  "cash_relaxed": false,
+  "relaxed_rows": {
+   "limit.ccy": 123669.93842824454,
+   "limit.issuer": 86257.36467966954
+  },
+  "gains": [
+   10694.205636651095,
+   -10926.925676080054
+  ],
+  "bidoffer": 188.60686373980792,
+  "deriv_notional_traded": 1010037.8207582524,
+  "plan_digest": "-4786410152358047418"
+ },
+ {
+  "s": 0,
+  "case": "as is",
+  "setting": "count",
+  "mult": 5.0,
+  "status": "relaxed",
+  "cash_relaxed": false,
+  "relaxed_rows": {
+   "limit.ccy": 123669.93842823774,
+   "limit.issuer": 86257.36467967642
+  },
+  "gains": [
+   10694.205636643794,
+   -10926.925676087214
+  ],
+  "bidoffer": 188.60686373842418,
+  "deriv_notional_traded": 1010037.8207644923,
+  "plan_digest": "-8148423795821059050"
+ },
+ {
+  "s": 0,
+  "case": "as is",
+  "setting": "clip",
+  "mult": 1.0,
+  "status": "relaxed",
+  "cash_relaxed": false,
+  "relaxed_rows": {
+   "limit.ccy": 123669.93842824454,
+   "limit.issuer": 86257.36467966954
+  },
+  "gains": [
+   10694.205636651095,
+   -10926.925676080054
+  ],
+  "bidoffer": 188.60686373980792,
+  "deriv_notional_traded": 1010037.8207582524,
+  "plan_digest": "-4786410152358047418"
+ },
+ {
+  "s": 0,
+  "case": "as is",
+  "setting": "clip",
+  "mult": 5.0,
+  "status": "relaxed",
+  "cash_relaxed": false,
+  "relaxed_rows": {
+   "limit.ccy": 123669.93842823774,
+   "limit.issuer": 86257.36467967642
+  },
+  "gains": [
+   10694.205636643794,
+   -10926.925676087214
+  ],
+  "bidoffer": 188.60686373842418,
+  "deriv_notional_traded": 1010037.8207644923,
+  "plan_digest": "-8148423795821059050"
+ },
+ {
+  "s": 0,
+  "case": "as is",
+  "setting": "range",
+  "cap_gains": false,
+  "bidoffer_term_min": 196.9876161041115,
+  "bidoffer_term_max": 197.0335986907944
+ },
+ {
+  "s": 0,
+  "case": "as is",
+  "setting": "range",
+  "cap_gains": true,
+  "bidoffer_term_min": 196.98761622434554,
+  "bidoffer_term_max": 197.0335775618423
+ },
+ {
+  "s": 0,
+  "case": "floor 90%",
+  "setting": "count",
+  "mult": 1.0,
+  "status": "relaxed",
+  "cash_relaxed": true,
+  "relaxed_rows": {
+   "kr": 6200013.59611158,
+   "limit.ccy": 327007.3295446109,
+   "limit.issuer": 80821.50471414783,
+   "mincash": 44912.2432645784
+  },
+  "gains": [
+   12197.975629818866,
+   16206.491862868614
+  ],
+  "bidoffer": 1016.3582895605684,
+  "deriv_notional_traded": 2352918.3571079504,
+  "plan_digest": "-1298513483929001760"
+ },
+ {
+  "s": 0,
+  "case": "floor 90%",
+  "setting": "count",
+  "mult": 5.0,
+  "status": "relaxed",
+  "cash_relaxed": true,
+  "relaxed_rows": {
+   "kr": 6200012.356284916,
+   "limit.ccy": 327007.32819959725,
+   "limit.issuer": 80821.50605916121,
+   "mincash": 44912.244504404895
+  },
+  "gains": [
+   12197.974266714053,
+   16206.490499763706
+  ],
+  "bidoffer": 1016.3582593253255,
+  "deriv_notional_traded": 2352918.357107956,
+  "plan_digest": "-6674858631056237581"
+ },
+ {
+  "s": 0,
+  "case": "floor 90%",
+  "setting": "clip",
+  "mult": 1.0,
+  "status": "relaxed",
+  "cash_relaxed": true,
+  "relaxed_rows": {
+   "limit.ccy": 313265.9926369988,
+   "limit.issuer": 94562.84174272817,
+   "mincash": 57790.11985347627
+  },
+  "gains": [
+   19905.582712332405,
+   -20116.633065035116
+  ],
+  "bidoffer": 587.617082852374,
+  "deriv_notional_traded": 1386291.9462155786,
+  "plan_digest": "-338311242406705255"
+ },
+ {
+  "s": 0,
+  "case": "floor 90%",
+  "setting": "clip",
+  "mult": 5.0,
+  "status": "relaxed",
+  "cash_relaxed": true,
+  "relaxed_rows": {
+   "limit.ccy": 313265.9926369988,
+   "limit.issuer": 94562.84174272817,
+   "mincash": 57790.11985347627
+  },
+  "gains": [
+   19905.582712332405,
+   -20116.633065035116
+  ],
+  "bidoffer": 587.617082852374,
+  "deriv_notional_traded": 1386291.9462155786,
+  "plan_digest": "-338311242406705255"
+ },
+ {
+  "s": 0,
+  "case": "floor 90%",
+  "setting": "range",
+  "cap_gains": false,
+  "bidoffer_term_min": 1271.1443079743717,
+  "bidoffer_term_max": 1271.1444873783846
+ },
+ {
+  "s": 0,
+  "case": "floor 90%",
+  "setting": "range",
+  "cap_gains": true,
+  "bidoffer_term_min": 625.0115049214908,
+  "bidoffer_term_max": 625.0115049214908
+ },
+ {
+  "s": 9003,
+  "case": "as is",
+  "setting": "count",
+  "mult": 1.0,
+  "status": "relaxed",
+  "cash_relaxed": false,
+  "relaxed_rows": {
+   "limit.ccy": 127705.34345877598,
+   "limit.issuer": 83349.04156197835
+  },
+  "gains": [
+   11388.14623549547,
+   -9521.34077485044
+  ],
+  "bidoffer": 228.12062401011679,
+  "deriv_notional_traded": 1093160.7888197764,
+  "plan_digest": "-1462093552141465569"
+ },
+ {
+  "s": 9003,
+  "case": "as is",
+  "setting": "count",
+  "mult": 5.0,
+  "status": "relaxed",
+  "cash_relaxed": false,
+  "relaxed_rows": {
+   "limit.ccy": 127705.34345877539,
+   "limit.issuer": 83349.04156197896
+  },
+  "gains": [
+   11388.146238848492,
+   -9521.340779245804
+  ],
+  "bidoffer": 228.12062400965826,
+  "deriv_notional_traded": 1093160.7888173622,
+  "plan_digest": "-284787724884176353"
+ },
+ {
+  "s": 9003,
+  "case": "as is",
+  "setting": "clip",
+  "mult": 1.0,
+  "status": "relaxed",
+  "cash_relaxed": false,
+  "relaxed_rows": {
+   "limit.ccy": 127705.34345877598,
+   "limit.issuer": 83349.04156197835
+  },
+  "gains": [
+   11388.14623549547,
+   -9521.34077485044
+  ],
+  "bidoffer": 228.12062401011679,
+  "deriv_notional_traded": 1093160.7888197764,
+  "plan_digest": "-1462093552141465569"
+ },
+ {
+  "s": 9003,
+  "case": "as is",
+  "setting": "clip",
+  "mult": 5.0,
+  "status": "relaxed",
+  "cash_relaxed": false,
+  "relaxed_rows": {
+   "limit.ccy": 127705.34345877539,
+   "limit.issuer": 83349.04156197896
+  },
+  "gains": [
+   11388.146238848492,
+   -9521.340779245804
+  ],
+  "bidoffer": 228.12062400965826,
+  "deriv_notional_traded": 1093160.7888173622,
+  "plan_digest": "-284787724884176353"
+ },
+ {
+  "s": 9003,
+  "case": "as is",
+  "setting": "range",
+  "cap_gains": false,
+  "bidoffer_term_min": 272.11289855260316,
+  "bidoffer_term_max": 272.1169898662847
+ },
+ {
+  "s": 9003,
+  "case": "as is",
+  "setting": "range",
+  "cap_gains": true,
+  "bidoffer_term_min": 228.18008349592117,
+  "bidoffer_term_max": 228.18034295184435
+ },
+ {
+  "s": 9003,
+  "case": "floor 90%",
+  "setting": "count",
+  "mult": 1.0,
+  "status": "relaxed",
+  "cash_relaxed": true,
+  "relaxed_rows": {
+   "kr": 7448492.823245151,
+   "limit.ccy": 346015.9348799698,
+   "limit.issuer": 74842.26328208135,
+   "mincash": 37863.75177229266
+  },
+  "gains": [
+   11732.784990567685,
+   24825.84291703711
+  ],
+  "bidoffer": 1068.137353079021,
+  "deriv_notional_traded": 2334603.8939635977,
+  "plan_digest": "5910541752114076622"
+ },
+ {
+  "s": 9003,
+  "case": "floor 90%",
+  "setting": "count",
+  "mult": 5.0,
+  "status": "relaxed",
+  "cash_relaxed": true,
+  "relaxed_rows": {
+   "kr": 7448492.823235614,
+   "limit.ccy": 346015.9348799464,
+   "limit.issuer": 74842.26328210482,
+   "mincash": 37863.75177230217
+  },
+  "gains": [
+   11732.784990567336,
+   24825.84291701764
+  ],
+  "bidoffer": 1068.137353079199,
+  "deriv_notional_traded": 2334603.8939637383,
+  "plan_digest": "6199979042985656771"
+ },
+ {
+  "s": 9003,
+  "case": "floor 90%",
+  "setting": "clip",
+  "mult": 1.0,
+  "status": "relaxed",
+  "cash_relaxed": true,
+  "relaxed_rows": {
+   "limit.ccy": 328515.17108466633,
+   "limit.issuer": 92343.02707738498,
+   "mincash": 54447.986856598494
+  },
+  "gains": [
+   22238.4929264009,
+   -20813.44447752913
+  ],
+  "bidoffer": 649.7203144467851,
+  "deriv_notional_traded": 1473089.4915311653,
+  "plan_digest": "-7700601590531542101"
+ },
+ {
+  "s": 9003,
+  "case": "floor 90%",
+  "setting": "clip",
+  "mult": 5.0,
+  "status": "relaxed",
+  "cash_relaxed": true,
+  "relaxed_rows": {
+   "limit.ccy": 328515.1709893428,
+   "limit.issuer": 92343.02717268915,
+   "mincash": 54447.986856600386
+  },
+  "gains": [
+   22238.494525657985,
+   -20813.451913305056
+  ],
+  "bidoffer": 649.7202943211581,
+  "deriv_notional_traded": 1473089.192985394,
+  "plan_digest": "-1832786276571992699"
+ },
+ {
+  "s": 9003,
+  "case": "floor 90%",
+  "setting": "range",
+  "cap_gains": false,
+  "bidoffer_term_min": 1390.0815139550368,
+  "bidoffer_term_max": 1390.0816557697108
+ },
+ {
+  "s": 9003,
+  "case": "floor 90%",
+  "setting": "range",
+  "cap_gains": true,
+  "bidoffer_term_min": 722.5721261538736,
+  "bidoffer_term_max": 722.572223636547
+ }
+]

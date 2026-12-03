@@ -1,0 +1,1622 @@
+[
+ {
+  "s": 0,
+  "run": 29,
+  "label": "rule annually, reinvestment monthly",
+  "target": "next_decision",
+  "source": "saa",
+  "decision_every": 12,
+  "reinvested": 35987.923459528625,
+  "receipts": 108779.30899569642,
+  "reinvested_share_of_receipts": 0.33083427162561213,
+  "months_reinvesting": 1,
+  "cash_share_mean": 0.20028387097092112,
+  "forced_need_at_decisions": 0.0,
+  "forced_sales_at_decisions": 0.0,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 0.0,
+    "purchases": 0.0,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 0,
+  "run": 46,
+  "label": "rule annually, reinvestment target 'current'",
+  "target": "current",
+  "source": "saa",
+  "decision_every": 12,
+  "reinvested": 130405.30996909423,
+  "receipts": 108914.07889080115,
+  "reinvested_share_of_receipts": 1.1973228006623506,
+  "months_reinvesting": 2,
+  "cash_share_mean": 0.18542957510172312,
+  "forced_need_at_decisions": 90594.17540145415,
+  "forced_sales_at_decisions": 90594.17540145415,
+  "sold_of_reinvested": 18905.82550844653,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 94227.85151446315,
+    "forced_need": 90594.17540145415,
+    "forced_sales": 90594.17540145415,
+    "sales": 101577.92546680437,
+    "purchases": 0.0,
+    "sold_of_reinvested": 18905.82550844653
+   }
+  ]
+ },
+ {
+  "s": 0,
+  "run": 47,
+  "label": "rule annually, reinvestment target 'at_next_decision'",
+  "target": "at_next_decision",
+  "source": "saa",
+  "decision_every": 12,
+  "reinvested": 38800.2432202395,
+  "receipts": 108796.72314426414,
+  "reinvested_share_of_receipts": 0.35663062359691194,
+  "months_reinvesting": 2,
+  "cash_share_mean": 0.1997763921918843,
+  "forced_need_at_decisions": 1603.6275592304883,
+  "forced_sales_at_decisions": 1603.6275592304883,
+  "sold_of_reinvested": 90.04191188852198,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 3257.9275833153083,
+    "forced_need": 1603.6275592304883,
+    "forced_sales": 1603.6275592304883,
+    "sales": 3189.7637136876824,
+    "purchases": 0.0,
+    "sold_of_reinvested": 90.04191188852198
+   }
+  ]
+ },
+ {
+  "s": 0,
+  "run": 30,
+  "label": "LP annually, reinvestment monthly",
+  "target": "next_decision",
+  "source": "saa",
+  "decision_every": 12,
+  "reinvested": 2022.823831455054,
+  "receipts": 136990.2121845503,
+  "reinvested_share_of_receipts": 0.014766192410374171,
+  "months_reinvesting": 1,
+  "cash_share_mean": 0.19643926278814197,
+  "forced_need_at_decisions": 12848.472980305247,
+  "forced_sales_at_decisions": 12848.472980305247,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 12848.472980305247,
+    "forced_sales": 12848.472980305247,
+    "sales": 43022.82344880269,
+    "purchases": 62639.65618413117,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 0,
+  "run": 48,
+  "label": "LP annually, reinvestment target 'current'",
+  "target": "current",
+  "source": "saa",
+  "decision_every": 12,
+  "reinvested": 96198.49464640344,
+  "receipts": 138292.9636715984,
+  "reinvested_share_of_receipts": 0.6956138048703918,
+  "months_reinvesting": 2,
+  "cash_share_mean": 0.1799851900416899,
+  "forced_need_at_decisions": 104238.52276186319,
+  "forced_sales_at_decisions": 104238.52276186319,
+  "sold_of_reinvested": 71107.48111125111,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 94224.11151779811,
+    "forced_need": 104238.52276186319,
+    "forced_sales": 104238.52276186319,
+    "sales": 114415.65814024761,
+    "purchases": 39807.33836919949,
+    "sold_of_reinvested": 71107.48111125111
+   }
+  ]
+ },
+ {
+  "s": 0,
+  "run": 49,
+  "label": "LP annually, reinvestment target 'at_next_decision'",
+  "target": "at_next_decision",
+  "source": "saa",
+  "decision_every": 12,
+  "reinvested": 2022.823831455054,
+  "receipts": 136990.2121845503,
+  "reinvested_share_of_receipts": 0.014766192410374171,
+  "months_reinvesting": 1,
+  "cash_share_mean": 0.19643926278814197,
+  "forced_need_at_decisions": 12848.472980305247,
+  "forced_sales_at_decisions": 12848.472980305247,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 12848.472980305247,
+    "forced_sales": 12848.472980305247,
+    "sales": 43022.82344880269,
+    "purchases": 62639.65618413117,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 0,
+  "run": 62,
+  "label": "LP every 6 months, reinvestment target 'next_decision', source 'saa'",
+  "target": "next_decision",
+  "source": "saa",
+  "decision_every": 6,
+  "reinvested": 203132.92993563355,
+  "receipts": 158466.6268521862,
+  "reinvested_share_of_receipts": 1.281865677150502,
+  "months_reinvesting": 6,
+  "cash_share_mean": 0.10364122241660839,
+  "forced_need_at_decisions": 106518.65561655072,
+  "forced_sales_at_decisions": 103795.74602537553,
+  "sold_of_reinvested": 53023.357169860465,
+  "per_decision": [
+   {
+    "t": 11,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 42807.85593752064,
+    "purchases": 43041.635141431354,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 17,
+    "reinvested_since": 84075.09737672475,
+    "forced_need": 685.2385336556035,
+    "forced_sales": 685.2385336556035,
+    "sales": 53827.20983015371,
+    "purchases": 49981.80596073408,
+    "sold_of_reinvested": 53023.357169860465
+   },
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 72993.53874328375,
+    "forced_sales": 72993.53874328375,
+    "sales": 77448.73163883455,
+    "purchases": 39859.0400591702,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 29,
+    "reinvested_since": 0.0,
+    "forced_need": 32839.87833961137,
+    "forced_sales": 30116.968748436186,
+    "sales": 30116.968748436186,
+    "purchases": 0.0,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 0,
+  "run": 63,
+  "label": "LP every 6 months, reinvestment target 'current'",
+  "target": "current",
+  "source": "saa",
+  "decision_every": 6,
+  "reinvested": 224772.12354307759,
+  "receipts": 158461.03564452755,
+  "reinvested_share_of_receipts": 1.4184693582800023,
+  "months_reinvesting": 6,
+  "cash_share_mean": 0.1024675696669829,
+  "forced_need_at_decisions": 124414.68895937613,
+  "forced_sales_at_decisions": 121785.08977408761,
+  "sold_of_reinvested": 72111.69084422388,
+  "per_decision": [
+   {
+    "t": 11,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 42807.85593752064,
+    "purchases": 43041.635141431354,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 17,
+    "reinvested_since": 103176.51170473777,
+    "forced_need": 15933.94022035757,
+    "forced_sales": 15933.94022035757,
+    "sales": 71909.52078308273,
+    "purchases": 52587.89975614403,
+    "sold_of_reinvested": 71105.66812278947
+   },
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 73045.69521821271,
+    "forced_sales": 73045.69521821271,
+    "sales": 77383.89866950575,
+    "purchases": 39854.25016691746,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 29,
+    "reinvested_since": 2658.6694665973178,
+    "forced_need": 35435.05352080584,
+    "forced_sales": 32805.45433551732,
+    "sales": 32805.45433551732,
+    "purchases": 0.0,
+    "sold_of_reinvested": 1006.0227214344117
+   }
+  ]
+ },
+ {
+  "s": 0,
+  "run": 64,
+  "label": "LP every 6 months, reinvestment target 'at_next_decision'",
+  "target": "at_next_decision",
+  "source": "saa",
+  "decision_every": 6,
+  "reinvested": 203132.92993563355,
+  "receipts": 158466.6268521862,
+  "reinvested_share_of_receipts": 1.281865677150502,
+  "months_reinvesting": 6,
+  "cash_share_mean": 0.10364122241660839,
+  "forced_need_at_decisions": 106518.65561655072,
+  "forced_sales_at_decisions": 103795.74602537553,
+  "sold_of_reinvested": 53023.357169860465,
+  "per_decision": [
+   {
+    "t": 11,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 42807.85593752064,
+    "purchases": 43041.635141431354,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 17,
+    "reinvested_since": 84075.09737672475,
+    "forced_need": 685.2385336556035,
+    "forced_sales": 685.2385336556035,
+    "sales": 53827.20983015371,
+    "purchases": 49981.80596073408,
+    "sold_of_reinvested": 53023.357169860465
+   },
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 72993.53874328375,
+    "forced_sales": 72993.53874328375,
+    "sales": 77448.73163883455,
+    "purchases": 39859.0400591702,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 29,
+    "reinvested_since": 0.0,
+    "forced_need": 32839.87833961137,
+    "forced_sales": 30116.968748436186,
+    "sales": 30116.968748436186,
+    "purchases": 0.0,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 0,
+  "run": 65,
+  "label": "LP every 6 months, reinvestment source 'decision'",
+  "target": "next_decision",
+  "source": "decision",
+  "decision_every": 6,
+  "reinvested": 204332.86449951757,
+  "receipts": 159092.12943213744,
+  "reinvested_share_of_receipts": 1.2843681534018192,
+  "months_reinvesting": 6,
+  "cash_share_mean": 0.10393144694747285,
+  "forced_need_at_decisions": 106451.4723720894,
+  "forced_sales_at_decisions": 103502.9977643283,
+  "sold_of_reinvested": 6208.026121499162,
+  "per_decision": [
+   {
+    "t": 11,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 42807.85593752064,
+    "purchases": 43041.635141431354,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 17,
+    "reinvested_since": 84263.14502139122,
+    "forced_need": 671.1762923154529,
+    "forced_sales": 671.1762923154529,
+    "sales": 17512.151851175142,
+    "purchases": 13170.719877265305,
+    "sold_of_reinvested": 6208.026121499162
+   },
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 72978.96790656546,
+    "forced_sales": 72978.96790656546,
+    "sales": 77903.96731263153,
+    "purchases": 39795.92324937315,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 29,
+    "reinvested_since": 0.0,
+    "forced_need": 32801.32817320849,
+    "forced_sales": 29852.85356544739,
+    "sales": 29852.85356544739,
+    "purchases": 0.0,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 0,
+  "run": 66,
+  "label": "LP every 6 months, reinvestment source 'hybrid'",
+  "target": "next_decision",
+  "source": "hybrid",
+  "decision_every": 6,
+  "reinvested": 204332.86449951757,
+  "receipts": 159092.12943213744,
+  "reinvested_share_of_receipts": 1.2843681534018192,
+  "months_reinvesting": 6,
+  "cash_share_mean": 0.10393144694747285,
+  "forced_need_at_decisions": 106451.4723720894,
+  "forced_sales_at_decisions": 103502.9977643283,
+  "sold_of_reinvested": 6208.026121499162,
+  "per_decision": [
+   {
+    "t": 11,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 42807.85593752064,
+    "purchases": 43041.635141431354,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 17,
+    "reinvested_since": 84263.14502139122,
+    "forced_need": 671.1762923154529,
+    "forced_sales": 671.1762923154529,
+    "sales": 17512.151851175142,
+    "purchases": 13170.719877265305,
+    "sold_of_reinvested": 6208.026121499162
+   },
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 72978.96790656546,
+    "forced_sales": 72978.96790656546,
+    "sales": 77903.96731263153,
+    "purchases": 39795.92324937315,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 29,
+    "reinvested_since": 0.0,
+    "forced_need": 32801.32817320849,
+    "forced_sales": 29852.85356544739,
+    "sales": 29852.85356544739,
+    "purchases": 0.0,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 0,
+  "run": 41,
+  "label": "rule annually, reinvestment in the decision's purchases",
+  "target": "next_decision",
+  "source": "decision",
+  "decision_every": 12,
+  "reinvested": 35987.923459528625,
+  "receipts": 108779.30899569642,
+  "reinvested_share_of_receipts": 0.33083427162561213,
+  "months_reinvesting": 1,
+  "cash_share_mean": 0.20028387097092112,
+  "forced_need_at_decisions": 0.0,
+  "forced_sales_at_decisions": 0.0,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 0.0,
+    "purchases": 0.0,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 0,
+  "run": 42,
+  "label": "LP annually, reinvestment in the decision's purchases",
+  "target": "next_decision",
+  "source": "decision",
+  "decision_every": 12,
+  "reinvested": 2022.8456273279444,
+  "receipts": 136996.4090940306,
+  "reinvested_share_of_receipts": 0.014765683573060068,
+  "months_reinvesting": 1,
+  "cash_share_mean": 0.19643973191497135,
+  "forced_need_at_decisions": 12848.472980305247,
+  "forced_sales_at_decisions": 12848.472980305247,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 12848.472980305247,
+    "forced_sales": 12848.472980305247,
+    "sales": 43022.82344880269,
+    "purchases": 62639.65618413117,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 0,
+  "run": 43,
+  "label": "rule annually, reinvestment hybrid (decision's purchases, then SAA)",
+  "target": "next_decision",
+  "source": "hybrid",
+  "decision_every": 12,
+  "reinvested": 35987.923459528625,
+  "receipts": 108779.30899569642,
+  "reinvested_share_of_receipts": 0.33083427162561213,
+  "months_reinvesting": 1,
+  "cash_share_mean": 0.20028387097092112,
+  "forced_need_at_decisions": 0.0,
+  "forced_sales_at_decisions": 0.0,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 0.0,
+    "purchases": 0.0,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 0,
+  "run": 44,
+  "label": "LP annually, reinvestment hybrid (decision's purchases, then SAA)",
+  "target": "next_decision",
+  "source": "hybrid",
+  "decision_every": 12,
+  "reinvested": 2022.8456273279444,
+  "receipts": 136996.4090940306,
+  "reinvested_share_of_receipts": 0.014765683573060068,
+  "months_reinvesting": 1,
+  "cash_share_mean": 0.19643973191497135,
+  "forced_need_at_decisions": 12848.472980305247,
+  "forced_sales_at_decisions": 12848.472980305247,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 12848.472980305247,
+    "forced_sales": 12848.472980305247,
+    "sales": 43022.82344880269,
+    "purchases": 62639.65618413117,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 1,
+  "run": 29,
+  "label": "rule annually, reinvestment monthly",
+  "target": "next_decision",
+  "source": "saa",
+  "decision_every": 12,
+  "reinvested": 71693.22935538298,
+  "receipts": 110676.08803156963,
+  "reinvested_share_of_receipts": 0.6477752388115937,
+  "months_reinvesting": 5,
+  "cash_share_mean": 0.1961029220205796,
+  "forced_need_at_decisions": 0.0,
+  "forced_sales_at_decisions": 0.0,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 0.0,
+    "purchases": 4093.9267545490275,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 1,
+  "run": 46,
+  "label": "rule annually, reinvestment target 'current'",
+  "target": "current",
+  "source": "saa",
+  "decision_every": 12,
+  "reinvested": 151961.9391901708,
+  "receipts": 109510.21644125682,
+  "reinvested_share_of_receipts": 1.387650797601024,
+  "months_reinvesting": 7,
+  "cash_share_mean": 0.18349088073209546,
+  "forced_need_at_decisions": 73054.08217895366,
+  "forced_sales_at_decisions": 73054.08217895366,
+  "sold_of_reinvested": 16623.288561176705,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 85669.09351336703,
+    "forced_need": 73054.08217895366,
+    "forced_sales": 73054.08217895366,
+    "sales": 83099.52257009847,
+    "purchases": 0.0,
+    "sold_of_reinvested": 16623.288561176705
+   }
+  ]
+ },
+ {
+  "s": 1,
+  "run": 47,
+  "label": "rule annually, reinvestment target 'at_next_decision'",
+  "target": "at_next_decision",
+  "source": "saa",
+  "decision_every": 12,
+  "reinvested": 71693.22935538298,
+  "receipts": 110676.08803156963,
+  "reinvested_share_of_receipts": 0.6477752388115937,
+  "months_reinvesting": 5,
+  "cash_share_mean": 0.1961029220205796,
+  "forced_need_at_decisions": 0.0,
+  "forced_sales_at_decisions": 0.0,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 0.0,
+    "purchases": 4093.9267545490275,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 1,
+  "run": 30,
+  "label": "LP annually, reinvestment monthly",
+  "target": "next_decision",
+  "source": "saa",
+  "decision_every": 12,
+  "reinvested": 0.0,
+  "receipts": 133494.89381090028,
+  "reinvested_share_of_receipts": 0.0,
+  "months_reinvesting": 0,
+  "cash_share_mean": 0.1941951186415801,
+  "forced_need_at_decisions": 13303.289537834731,
+  "forced_sales_at_decisions": 13303.289537834731,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 13303.289537834731,
+    "forced_sales": 13303.289537834731,
+    "sales": 44607.50524120119,
+    "purchases": 66385.97587820403,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 1,
+  "run": 48,
+  "label": "LP annually, reinvestment target 'current'",
+  "target": "current",
+  "source": "saa",
+  "decision_every": 12,
+  "reinvested": 90252.75702052614,
+  "receipts": 134325.7686324013,
+  "reinvested_share_of_receipts": 0.6718945883534359,
+  "months_reinvesting": 1,
+  "cash_share_mean": 0.17912140221359374,
+  "forced_need_at_decisions": 101888.30173982421,
+  "forced_sales_at_decisions": 101888.30173982421,
+  "sold_of_reinvested": 66142.11188657636,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 90252.75702052614,
+    "forced_need": 101888.30173982421,
+    "forced_sales": 101888.30173982421,
+    "sales": 111047.0686118656,
+    "purchases": 42267.32004781776,
+    "sold_of_reinvested": 66142.11188657636
+   }
+  ]
+ },
+ {
+  "s": 1,
+  "run": 49,
+  "label": "LP annually, reinvestment target 'at_next_decision'",
+  "target": "at_next_decision",
+  "source": "saa",
+  "decision_every": 12,
+  "reinvested": 0.0,
+  "receipts": 133494.89381090028,
+  "reinvested_share_of_receipts": 0.0,
+  "months_reinvesting": 0,
+  "cash_share_mean": 0.1941951186415801,
+  "forced_need_at_decisions": 13303.289537834731,
+  "forced_sales_at_decisions": 13303.289537834731,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 13303.289537834731,
+    "forced_sales": 13303.289537834731,
+    "sales": 44607.50524120119,
+    "purchases": 66385.97587820403,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 1,
+  "run": 62,
+  "label": "LP every 6 months, reinvestment target 'next_decision', source 'saa'",
+  "target": "next_decision",
+  "source": "saa",
+  "decision_every": 6,
+  "reinvested": 197247.95262741882,
+  "receipts": 154970.8586390438,
+  "reinvested_share_of_receipts": 1.2728067351478403,
+  "months_reinvesting": 6,
+  "cash_share_mean": 0.10334248853769375,
+  "forced_need_at_decisions": 97976.14983839379,
+  "forced_sales_at_decisions": 97653.12433429308,
+  "sold_of_reinvested": 48197.66870766854,
+  "per_decision": [
+   {
+    "t": 11,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 45540.431379437185,
+    "purchases": 46207.73394635545,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 17,
+    "reinvested_since": 77959.24538889364,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 49568.721457013635,
+    "purchases": 49211.06896169884,
+    "sold_of_reinvested": 48197.66870766854
+   },
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 68850.96231127158,
+    "forced_sales": 68850.96231127158,
+    "sales": 73422.70784308705,
+    "purchases": 42693.7027764709,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 29,
+    "reinvested_since": 0.0,
+    "forced_need": 29125.18752712221,
+    "forced_sales": 28802.16202302151,
+    "sales": 28802.16202302151,
+    "purchases": 0.0,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 1,
+  "run": 63,
+  "label": "LP every 6 months, reinvestment target 'current'",
+  "target": "current",
+  "source": "saa",
+  "decision_every": 6,
+  "reinvested": 216710.2161219699,
+  "receipts": 154984.119036142,
+  "reinvested_share_of_receipts": 1.3982736906833242,
+  "months_reinvesting": 5,
+  "cash_share_mean": 0.10242928036891473,
+  "forced_need_at_decisions": 114098.52232895851,
+  "forced_sales_at_decisions": 113749.43404620537,
+  "sold_of_reinvested": 66579.82874730909,
+  "per_decision": [
+   {
+    "t": 11,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 45540.431379437185,
+    "purchases": 46207.73394635545,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 17,
+    "reinvested_since": 97522.94451406464,
+    "forced_need": 15957.91612740223,
+    "forced_sales": 15957.91612740223,
+    "sales": 67613.44518347917,
+    "purchases": 49096.370831352855,
+    "sold_of_reinvested": 66579.82874730909
+   },
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 68978.80741124763,
+    "forced_sales": 68978.80741124763,
+    "sales": 73403.77509098599,
+    "purchases": 42651.566359088654,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 29,
+    "reinvested_since": 0.0,
+    "forced_need": 29161.798790308647,
+    "forced_sales": 28812.7105075555,
+    "sales": 28812.7105075555,
+    "purchases": 0.0,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 1,
+  "run": 64,
+  "label": "LP every 6 months, reinvestment target 'at_next_decision'",
+  "target": "at_next_decision",
+  "source": "saa",
+  "decision_every": 6,
+  "reinvested": 197247.95262741882,
+  "receipts": 154970.8586390438,
+  "reinvested_share_of_receipts": 1.2728067351478403,
+  "months_reinvesting": 6,
+  "cash_share_mean": 0.10334248853769375,
+  "forced_need_at_decisions": 97976.14983839379,
+  "forced_sales_at_decisions": 97653.12433429308,
+  "sold_of_reinvested": 48197.66870766854,
+  "per_decision": [
+   {
+    "t": 11,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 45540.431379437185,
+    "purchases": 46207.73394635545,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 17,
+    "reinvested_since": 77959.24538889364,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 49568.721457013635,
+    "purchases": 49211.06896169884,
+    "sold_of_reinvested": 48197.66870766854
+   },
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 68850.96231127158,
+    "forced_sales": 68850.96231127158,
+    "sales": 73422.70784308705,
+    "purchases": 42693.7027764709,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 29,
+    "reinvested_since": 0.0,
+    "forced_need": 29125.18752712221,
+    "forced_sales": 28802.16202302151,
+    "sales": 28802.16202302151,
+    "purchases": 0.0,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 1,
+  "run": 65,
+  "label": "LP every 6 months, reinvestment source 'decision'",
+  "target": "next_decision",
+  "source": "decision",
+  "decision_every": 6,
+  "reinvested": 77935.52836294532,
+  "receipts": 155133.93767911417,
+  "reinvested_share_of_receipts": 0.5023757504573279,
+  "months_reinvesting": 3,
+  "cash_share_mean": 0.11029807283807913,
+  "forced_need_at_decisions": 97928.34592302503,
+  "forced_sales_at_decisions": 97928.34592302503,
+  "sold_of_reinvested": 20793.410018525872,
+  "per_decision": [
+   {
+    "t": 11,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 45540.431379437185,
+    "purchases": 46207.73394635545,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 17,
+    "reinvested_since": 77935.52836294532,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 39247.52224722762,
+    "purchases": 38888.05174122128,
+    "sold_of_reinvested": 20793.410018525872
+   },
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 68948.33811316622,
+    "forced_sales": 68948.33811316622,
+    "sales": 72942.87495362728,
+    "purchases": 41925.13556492011,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 29,
+    "reinvested_since": 0.0,
+    "forced_need": 28980.007809858813,
+    "forced_sales": 28980.007809858813,
+    "sales": 29422.056515450244,
+    "purchases": 797.2338726468212,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 1,
+  "run": 66,
+  "label": "LP every 6 months, reinvestment source 'hybrid'",
+  "target": "next_decision",
+  "source": "hybrid",
+  "decision_every": 6,
+  "reinvested": 197382.39278298966,
+  "receipts": 155124.2499066602,
+  "reinvested_share_of_receipts": 1.2724148087855807,
+  "months_reinvesting": 6,
+  "cash_share_mean": 0.10336376696715155,
+  "forced_need_at_decisions": 97928.34592302503,
+  "forced_sales_at_decisions": 97928.34592302503,
+  "sold_of_reinvested": 20793.410018525872,
+  "per_decision": [
+   {
+    "t": 11,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 45540.431379437185,
+    "purchases": 46207.73394635545,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 17,
+    "reinvested_since": 77935.52836294532,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 39247.52224722762,
+    "purchases": 38888.05174122128,
+    "sold_of_reinvested": 20793.410018525872
+   },
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 68948.33811316622,
+    "forced_sales": 68948.33811316622,
+    "sales": 72942.87495362728,
+    "purchases": 41925.13556492011,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 29,
+    "reinvested_since": 0.0,
+    "forced_need": 28980.007809858813,
+    "forced_sales": 28980.007809858813,
+    "sales": 29422.056515450244,
+    "purchases": 797.2338726468212,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 1,
+  "run": 41,
+  "label": "rule annually, reinvestment in the decision's purchases",
+  "target": "next_decision",
+  "source": "decision",
+  "decision_every": 12,
+  "reinvested": 2102.2682834293682,
+  "receipts": 110335.15970011322,
+  "reinvested_share_of_receipts": 0.01905347569299989,
+  "months_reinvesting": 2,
+  "cash_share_mean": 0.21224159822828906,
+  "forced_need_at_decisions": 0.0,
+  "forced_sales_at_decisions": 0.0,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 0.0,
+    "purchases": 4093.9267545490275,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 1,
+  "run": 42,
+  "label": "LP annually, reinvestment in the decision's purchases",
+  "target": "next_decision",
+  "source": "decision",
+  "decision_every": 12,
+  "reinvested": 0.0,
+  "receipts": 133494.89381090028,
+  "reinvested_share_of_receipts": 0.0,
+  "months_reinvesting": 0,
+  "cash_share_mean": 0.1941951186415801,
+  "forced_need_at_decisions": 13303.289537834731,
+  "forced_sales_at_decisions": 13303.289537834731,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 13303.289537834731,
+    "forced_sales": 13303.289537834731,
+    "sales": 44607.50524120119,
+    "purchases": 66385.97587820403,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 1,
+  "run": 43,
+  "label": "rule annually, reinvestment hybrid (decision's purchases, then SAA)",
+  "target": "next_decision",
+  "source": "hybrid",
+  "decision_every": 12,
+  "reinvested": 71691.20539048097,
+  "receipts": 110679.27127974432,
+  "reinvested_share_of_receipts": 0.6477383213816059,
+  "months_reinvesting": 5,
+  "cash_share_mean": 0.19610104406526874,
+  "forced_need_at_decisions": 0.0,
+  "forced_sales_at_decisions": 0.0,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 0.0,
+    "purchases": 4093.9267545490275,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 1,
+  "run": 44,
+  "label": "LP annually, reinvestment hybrid (decision's purchases, then SAA)",
+  "target": "next_decision",
+  "source": "hybrid",
+  "decision_every": 12,
+  "reinvested": 0.0,
+  "receipts": 133494.89381090028,
+  "reinvested_share_of_receipts": 0.0,
+  "months_reinvesting": 0,
+  "cash_share_mean": 0.1941951186415801,
+  "forced_need_at_decisions": 13303.289537834731,
+  "forced_sales_at_decisions": 13303.289537834731,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 13303.289537834731,
+    "forced_sales": 13303.289537834731,
+    "sales": 44607.50524120119,
+    "purchases": 66385.97587820403,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 9003,
+  "run": 29,
+  "label": "rule annually, reinvestment monthly",
+  "target": "next_decision",
+  "source": "saa",
+  "decision_every": 12,
+  "reinvested": 36371.29993321268,
+  "receipts": 108748.04783889474,
+  "reinvested_share_of_receipts": 0.33445473878386395,
+  "months_reinvesting": 1,
+  "cash_share_mean": 0.20160337647445115,
+  "forced_need_at_decisions": 64495.86169940473,
+  "forced_sales_at_decisions": 58608.45446609465,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 64495.86169940473,
+    "forced_sales": 58608.45446609465,
+    "sales": 58608.45446609465,
+    "purchases": 0.0,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 9003,
+  "run": 46,
+  "label": "rule annually, reinvestment target 'current'",
+  "target": "current",
+  "source": "saa",
+  "decision_every": 12,
+  "reinvested": 137546.78820409175,
+  "receipts": 109344.42259184262,
+  "reinvested_share_of_receipts": 1.2579223059005216,
+  "months_reinvesting": 2,
+  "cash_share_mean": 0.18502286914332944,
+  "forced_need_at_decisions": 157129.6922554224,
+  "forced_sales_at_decisions": 157129.6922554224,
+  "sold_of_reinvested": 20422.675514850896,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 94227.85151446315,
+    "forced_need": 157129.6922554224,
+    "forced_sales": 157129.6922554224,
+    "sales": 160389.0529455202,
+    "purchases": 0.0,
+    "sold_of_reinvested": 20422.675514850896
+   }
+  ]
+ },
+ {
+  "s": 9003,
+  "run": 47,
+  "label": "rule annually, reinvestment target 'at_next_decision'",
+  "target": "at_next_decision",
+  "source": "saa",
+  "decision_every": 12,
+  "reinvested": 39471.87820875408,
+  "receipts": 108727.67544007226,
+  "reinvested_share_of_receipts": 0.36303432450838985,
+  "months_reinvesting": 2,
+  "cash_share_mean": 0.2011479177278361,
+  "forced_need_at_decisions": 67698.67302594632,
+  "forced_sales_at_decisions": 62171.57526960623,
+  "sold_of_reinvested": 92.74614048458926,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 3257.9275833153083,
+    "forced_need": 67698.67302594632,
+    "forced_sales": 62171.57526960623,
+    "sales": 62171.57526960623,
+    "purchases": 0.0,
+    "sold_of_reinvested": 92.74614048458926
+   }
+  ]
+ },
+ {
+  "s": 9003,
+  "run": 30,
+  "label": "LP annually, reinvestment monthly",
+  "target": "next_decision",
+  "source": "saa",
+  "decision_every": 12,
+  "reinvested": 1332.8472732339603,
+  "receipts": 131988.24727438996,
+  "reinvested_share_of_receipts": 0.010098226931244176,
+  "months_reinvesting": 1,
+  "cash_share_mean": 0.19429497458789505,
+  "forced_need_at_decisions": 27415.399152011683,
+  "forced_sales_at_decisions": 27415.399152011683,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 27415.399152011683,
+    "forced_sales": 27415.399152011683,
+    "sales": 87006.69161736668,
+    "purchases": 101823.81729755313,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 9003,
+  "run": 48,
+  "label": "LP annually, reinvestment target 'current'",
+  "target": "current",
+  "source": "saa",
+  "decision_every": 12,
+  "reinvested": 95745.86431293793,
+  "receipts": 135292.32410527027,
+  "reinvested_share_of_receipts": 0.7076962048374493,
+  "months_reinvesting": 2,
+  "cash_share_mean": 0.17768251519965858,
+  "forced_need_at_decisions": 119257.74963756297,
+  "forced_sales_at_decisions": 119257.74963756297,
+  "sold_of_reinvested": 78415.87235904431,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 94224.11151779811,
+    "forced_need": 119257.74963756297,
+    "forced_sales": 119257.74963756297,
+    "sales": 163408.27889881982,
+    "purchases": 83613.02905641531,
+    "sold_of_reinvested": 78415.87235904431
+   }
+  ]
+ },
+ {
+  "s": 9003,
+  "run": 49,
+  "label": "LP annually, reinvestment target 'at_next_decision'",
+  "target": "at_next_decision",
+  "source": "saa",
+  "decision_every": 12,
+  "reinvested": 1332.8472732339603,
+  "receipts": 131988.24727438996,
+  "reinvested_share_of_receipts": 0.010098226931244176,
+  "months_reinvesting": 1,
+  "cash_share_mean": 0.19429497458789505,
+  "forced_need_at_decisions": 27415.399152011683,
+  "forced_sales_at_decisions": 27415.399152011683,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 27415.399152011683,
+    "forced_sales": 27415.399152011683,
+    "sales": 87006.69161736668,
+    "purchases": 101823.81729755313,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 9003,
+  "run": 62,
+  "label": "LP every 6 months, reinvestment target 'next_decision', source 'saa'",
+  "target": "next_decision",
+  "source": "saa",
+  "decision_every": 6,
+  "reinvested": 196733.95494226154,
+  "receipts": 159399.84298019082,
+  "reinvested_share_of_receipts": 1.2342167424011223,
+  "months_reinvesting": 6,
+  "cash_share_mean": 0.10239617674926395,
+  "forced_need_at_decisions": 126979.12495621154,
+  "forced_sales_at_decisions": 118647.26979307189,
+  "sold_of_reinvested": 53023.357169860465,
+  "per_decision": [
+   {
+    "t": 11,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 42807.85593752064,
+    "purchases": 43041.635141431354,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 17,
+    "reinvested_since": 84075.09737672475,
+    "forced_need": 685.2385336556035,
+    "forced_sales": 685.2385336556035,
+    "sales": 53827.20983015371,
+    "purchases": 49981.80596073408,
+    "sold_of_reinvested": 53023.357169860465
+   },
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 93935.72489894723,
+    "forced_sales": 88174.17049773669,
+    "sales": 88174.17049773669,
+    "purchases": 38589.9633116085,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 29,
+    "reinvested_since": 0.0,
+    "forced_need": 32358.16152360871,
+    "forced_sales": 29787.86076167959,
+    "sales": 29787.86076167959,
+    "purchases": 0.4730713210178025,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 9003,
+  "run": 63,
+  "label": "LP every 6 months, reinvestment target 'current'",
+  "target": "current",
+  "source": "saa",
+  "decision_every": 6,
+  "reinvested": 218477.49210325297,
+  "receipts": 159402.2849056255,
+  "reinvested_share_of_receipts": 1.3706045194559355,
+  "months_reinvesting": 6,
+  "cash_share_mean": 0.10121672454806116,
+  "forced_need_at_decisions": 144938.5474953583,
+  "forced_sales_at_decisions": 136571.29975647075,
+  "sold_of_reinvested": 72168.76173146143,
+  "per_decision": [
+   {
+    "t": 11,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 42807.85593752064,
+    "purchases": 43041.635141431354,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 17,
+    "reinvested_since": 103176.51170473777,
+    "forced_need": 15933.94022035757,
+    "forced_sales": 15933.94022035757,
+    "sales": 71909.52078308273,
+    "purchases": 52587.89975614403,
+    "sold_of_reinvested": 71105.66812278947
+   },
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 93918.71875052893,
+    "forced_sales": 88040.02420588156,
+    "sales": 88040.02420588156,
+    "purchases": 38590.84708909578,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 29,
+    "reinvested_since": 2761.675352611173,
+    "forced_need": 35085.8885244718,
+    "forced_sales": 32597.335330231625,
+    "sales": 32597.335330231625,
+    "purchases": 0.4730628419406078,
+    "sold_of_reinvested": 1063.093608671955
+   }
+  ]
+ },
+ {
+  "s": 9003,
+  "run": 64,
+  "label": "LP every 6 months, reinvestment target 'at_next_decision'",
+  "target": "at_next_decision",
+  "source": "saa",
+  "decision_every": 6,
+  "reinvested": 196733.95494226154,
+  "receipts": 159399.84298019082,
+  "reinvested_share_of_receipts": 1.2342167424011223,
+  "months_reinvesting": 6,
+  "cash_share_mean": 0.10239617674926395,
+  "forced_need_at_decisions": 126979.12495621154,
+  "forced_sales_at_decisions": 118647.26979307189,
+  "sold_of_reinvested": 53023.357169860465,
+  "per_decision": [
+   {
+    "t": 11,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 42807.85593752064,
+    "purchases": 43041.635141431354,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 17,
+    "reinvested_since": 84075.09737672475,
+    "forced_need": 685.2385336556035,
+    "forced_sales": 685.2385336556035,
+    "sales": 53827.20983015371,
+    "purchases": 49981.80596073408,
+    "sold_of_reinvested": 53023.357169860465
+   },
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 93935.72489894723,
+    "forced_sales": 88174.17049773669,
+    "sales": 88174.17049773669,
+    "purchases": 38589.9633116085,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 29,
+    "reinvested_since": 0.0,
+    "forced_need": 32358.16152360871,
+    "forced_sales": 29787.86076167959,
+    "sales": 29787.86076167959,
+    "purchases": 0.4730713210178025,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 9003,
+  "run": 65,
+  "label": "LP every 6 months, reinvestment source 'decision'",
+  "target": "next_decision",
+  "source": "decision",
+  "decision_every": 6,
+  "reinvested": 84263.14502139122,
+  "receipts": 160052.9152231294,
+  "reinvested_share_of_receipts": 0.5264705419699488,
+  "months_reinvesting": 3,
+  "cash_share_mean": 0.10838505368406381,
+  "forced_need_at_decisions": 127665.45588296687,
+  "forced_sales_at_decisions": 120467.61483539327,
+  "sold_of_reinvested": 6208.026121499162,
+  "per_decision": [
+   {
+    "t": 11,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 42807.85593752064,
+    "purchases": 43041.635141431354,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 17,
+    "reinvested_since": 84263.14502139122,
+    "forced_need": 671.1762923154529,
+    "forced_sales": 671.1762923154529,
+    "sales": 17512.151851175142,
+    "purchases": 13170.719877265305,
+    "sold_of_reinvested": 6208.026121499162
+   },
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 94656.36002434233,
+    "forced_sales": 89817.75385489344,
+    "sales": 89817.75385489344,
+    "purchases": 39094.034909581445,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 29,
+    "reinvested_since": 0.0,
+    "forced_need": 32337.919566309094,
+    "forced_sales": 29978.68468818438,
+    "sales": 29978.68468818438,
+    "purchases": 288.1336708950692,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 9003,
+  "run": 66,
+  "label": "LP every 6 months, reinvestment source 'hybrid'",
+  "target": "next_decision",
+  "source": "hybrid",
+  "decision_every": 6,
+  "reinvested": 197973.18460335326,
+  "receipts": 160048.2982364564,
+  "reinvested_share_of_receipts": 1.236959010403637,
+  "months_reinvesting": 6,
+  "cash_share_mean": 0.10266991413011987,
+  "forced_need_at_decisions": 127665.45588296687,
+  "forced_sales_at_decisions": 120467.61483539327,
+  "sold_of_reinvested": 6208.026121499162,
+  "per_decision": [
+   {
+    "t": 11,
+    "reinvested_since": 0.0,
+    "forced_need": 0.0,
+    "forced_sales": 0.0,
+    "sales": 42807.85593752064,
+    "purchases": 43041.635141431354,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 17,
+    "reinvested_since": 84263.14502139122,
+    "forced_need": 671.1762923154529,
+    "forced_sales": 671.1762923154529,
+    "sales": 17512.151851175142,
+    "purchases": 13170.719877265305,
+    "sold_of_reinvested": 6208.026121499162
+   },
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 94656.36002434233,
+    "forced_sales": 89817.75385489344,
+    "sales": 89817.75385489344,
+    "purchases": 39094.034909581445,
+    "sold_of_reinvested": 0.0
+   },
+   {
+    "t": 29,
+    "reinvested_since": 0.0,
+    "forced_need": 32337.919566309094,
+    "forced_sales": 29978.68468818438,
+    "sales": 29978.68468818438,
+    "purchases": 288.1336708950692,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 9003,
+  "run": 41,
+  "label": "rule annually, reinvestment in the decision's purchases",
+  "target": "next_decision",
+  "source": "decision",
+  "decision_every": 12,
+  "reinvested": 36371.29993321268,
+  "receipts": 108748.04783889474,
+  "reinvested_share_of_receipts": 0.33445473878386395,
+  "months_reinvesting": 1,
+  "cash_share_mean": 0.20160337647445115,
+  "forced_need_at_decisions": 64495.86169940473,
+  "forced_sales_at_decisions": 58608.45446609465,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 64495.86169940473,
+    "forced_sales": 58608.45446609465,
+    "sales": 58608.45446609465,
+    "purchases": 0.0,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 9003,
+  "run": 42,
+  "label": "LP annually, reinvestment in the decision's purchases",
+  "target": "next_decision",
+  "source": "decision",
+  "decision_every": 12,
+  "reinvested": 1332.85597709965,
+  "receipts": 131658.54366212184,
+  "reinvested_share_of_receipts": 0.010123581349344006,
+  "months_reinvesting": 1,
+  "cash_share_mean": 0.19429485465996882,
+  "forced_need_at_decisions": 27415.399152011683,
+  "forced_sales_at_decisions": 27415.399152011683,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 27415.399152011683,
+    "forced_sales": 27415.399152011683,
+    "sales": 87006.69161736668,
+    "purchases": 101823.81729755313,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 9003,
+  "run": 43,
+  "label": "rule annually, reinvestment hybrid (decision's purchases, then SAA)",
+  "target": "next_decision",
+  "source": "hybrid",
+  "decision_every": 12,
+  "reinvested": 36371.29993321268,
+  "receipts": 108748.04783889474,
+  "reinvested_share_of_receipts": 0.33445473878386395,
+  "months_reinvesting": 1,
+  "cash_share_mean": 0.20160337647445115,
+  "forced_need_at_decisions": 64495.86169940473,
+  "forced_sales_at_decisions": 58608.45446609465,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 64495.86169940473,
+    "forced_sales": 58608.45446609465,
+    "sales": 58608.45446609465,
+    "purchases": 0.0,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ },
+ {
+  "s": 9003,
+  "run": 44,
+  "label": "LP annually, reinvestment hybrid (decision's purchases, then SAA)",
+  "target": "next_decision",
+  "source": "hybrid",
+  "decision_every": 12,
+  "reinvested": 1332.85597709965,
+  "receipts": 131658.54366212184,
+  "reinvested_share_of_receipts": 0.010123581349344006,
+  "months_reinvesting": 1,
+  "cash_share_mean": 0.19429485465996882,
+  "forced_need_at_decisions": 27415.399152011683,
+  "forced_sales_at_decisions": 27415.399152011683,
+  "sold_of_reinvested": 0.0,
+  "per_decision": [
+   {
+    "t": 23,
+    "reinvested_since": 0.0,
+    "forced_need": 27415.399152011683,
+    "forced_sales": 27415.399152011683,
+    "sales": 87006.69161736668,
+    "purchases": 101823.81729755313,
+    "sold_of_reinvested": 0.0
+   }
+  ]
+ }
+]

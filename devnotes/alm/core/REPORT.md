@@ -579,6 +579,88 @@ Tests:
   1e-6 of the base. (The T = 36 fixture showed no instability even before the fix; W1 is the
   evidence.)
 
+## Sixth check of a50f502: minors, and the full cycle
+
+Code at `ead1416`. The full compile cycle (kernels; W1, parity, cohorts and parallel builds;
+`rerun.sh --full`) raw output is in `results/sixth_check/cycle_ead1416/` (`fullcycle.log`, every
+`*.jsonl`). The fixture tables are `bench/fixture_review5.py` at that code, in
+`results/sixth_check/fixture_ead1416/`.
+
+| # | Finding | Change | Evidence / test |
+|---|---|---|---|
+| m1 | the overlay unwound a swap and re-struck the reverse risk at the same key (93 decisions); it bought both directions at one key (43) | one direction per (currency, key) per decision. The rule keeps a ledger of its own swap trades; at a key whose gap now runs against them it first undoes them ('unsell' an unwind, 'unbuy' a purchase; purchases before unwinds), then unwinds held swaps, then strikes. The plan is computed on a simulated book over passes until no key moves (a swap moves the other keys' risk), netted per instrument. An unwind cut short by the room blocks a new swap at its key | `test_rule_overlay_one_direction_per_key_and_margin_sized_on_the_plan`: every rule decision of the fixture on paths 0, 1, 9003, 9004; neither pattern anywhere |
+| m2 | margin was sized on the first swaps alone (later receivers released part: 3,365 of 7,525 left above the requirement) and sometimes sold after purchases | before any purchase: the swaps where the assets are too sensitive, then bonds sold for key rates. If the decision's whole netted plan (with the receivers) still needs margin, the rest of the swaps are struck too, the margin is raised once on that book, one more netted round follows (the bonds sold for margin move the key rates), and what the book no longer needs is bought back (`give_back`). A decision that sold for margin buys nothing; the final overlay stays within the room and never sells. `plan_margin` now measures each trade's cash (an unwind's cost was counted twice) and the room counts every currency's cash (foreign cash above its ladder was left out: the sale overshot by it) | the same test: where margin was sold, cash left above the requirement ≤ 1e-6 of the base, purchases ≤ 1e-6 of the base, no margin sale after a purchase |
+| m3 | 'at_next_decision' dropped this month's rolling buffer and the floor-only months between | max(this month's buffer, the requirement at the next decision date, the floor alone for the months between, 0) | `test_at_next_decision_target_holds_the_rolling_buffer[47, 49, 64]`: the target equals that formula every month, is never below this month's buffer, and run 64's sales at months 13-14 are gone |
+| m4 | the F2 test's bounds were tuned; it imported the bench script; its value mixed currencies | the measure is in the model, `Run.reinvest_sold(t)` (reporting currency: what the reinvestment spent since the previous decision, what the decision sold of it, the forced part). Bounds by principle: the forced part of reinvested units sold ≤ the forced need; reinvestment happens (> 0) | `test_reinvestment_happens_and_is_not_force_sold` |
+| m5 | "32,840 forced sales at month 29" was the forced need | corrected (need 32,840, sales 30,204) | -- |
+| m6 | the book-level cap also clips a held book's own gain | disclosed (fifth review section); no change | -- |
+| m7 | `room()` jumped to 0 when the reporting currency was below its ladder | continuous: all cash, less each currency's shortfall below its ladder | -- |
+| gap_left | only in plan diagnostics | `Run.kr_gap_left(t)`, in the month's row | `test_kr_gap_left_in_the_month_row` |
+
+**The cycle** (`fullcycle.log`):
+* **Tests:** library 53, pure 25 (+1 skipped), model 122, live 5.
+* **T = 36 parity:** live = exported bit for bit; exported against compiled worst 9.6e-13.
+* **W1 compiled build:** trace + compile 791 s, peak 4,318 MB, no undeclared range.
+* **W1 exported = compiled** over 600 months on runs 0-4, 11 and 12: bit-equal
+  (`w1_parity.json`, `w1_parity_11_12.json`). One process for all seven runs was killed for
+  memory, so `rerun.sh` now runs two.
+* **The LP tie-break** (`tiebreak_*.jsonl`, compiled W1):
+  * every LP decision of runs 2, 4, 11 and 12 (196), alone, under seeds 0 / 7 / 13 and a
+    1e-12 perturbation: 31 plans differ before the fix, 0 after;
+  * objective given up mean -2.5e-7 bp, max 3.3e-6 bp;
+  * whole runs 2, 4, 11 and 12 at seeds 7 and 13: 0 of 599 months differ.
+
+**W1, the three targets and the three sources** (LP annually + monthly reinvestment;
+`w1_trading.jsonl`):
+
+| run | target | source | reinvested | unplaced | cash, mean share | forced (share of base) | turnover | switches > 5% | trading cost, all months | drift mean |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 4 | next_decision | saa | 2,564,920 | 0 | 5.24% | 3.82% | 12.32% | 43 | 7,988 | 0.048 |
+| 14 | at_next_decision | saa | 2,564,920 | 0 | 5.24% | 3.82% | 12.32% | 43 | 7,988 | 0.048 |
+| 13 | current | saa | 2,938,491 | 0 | 3.98% | 4.82% | 12.32% | 42 | 8,513 | 0.045 |
+| 11 | next_decision | decision | 2,470,677 | 5,042,099 | 9.14% | 3.33% | 4.29% | 7 | 8,016 | 0.046 |
+| 12 | next_decision | hybrid | 2,983,607 | 4,825 | 5.34% | 3.53% | 5.49% | 23 | 8,162 | 0.036 |
+
+On W1, 'at_next_decision' with the owner's rolling buffer and the floor terms (m3) gives run 4
+to the last digit: the requirement of the months between never exceeds both this month's
+buffer and the next decision's. 'current' reinvests 15% more, holds 1.3 points less cash and is
+forced to sell 1.0 point more of the base, at 525 more in trading cost.
+
+**The fixture, path 0** (`fixture_reinvest.json`; paths 1 and 9003 there). Reinvested counts
+every month after the first decision, including those after the last decision, where the
+target is this month's buffer:
+
+| run | decisions | target | source | reinvested | share of receipts | cash, mean share | forced sales at decisions | sold at the next decision of what was reinvested |
+|---|---|---|---|---|---|---|---|---|
+| 29 rule | 12 | next_decision | saa | 35,988 | 0.33 | 20.03% | 0 | 0 |
+| 47 rule | 12 | at_next_decision | saa | 38,800 | 0.36 | 19.98% | 1,604 | 90 |
+| 46 rule | 12 | current | saa | 130,405 | 1.20 | 18.54% | 90,594 | 18,906 |
+| 30 LP | 12 | next_decision | saa | 2,023 | 0.01 | 19.64% | 12,848 | 0 |
+| 49 LP | 12 | at_next_decision | saa | 2,023 | 0.01 | 19.64% | 12,848 | 0 |
+| 48 LP | 12 | current | saa | 96,198 | 0.70 | 18.00% | 104,239 | 71,107 |
+| 62 LP | 6 | next_decision | saa | 203,133 | 1.28 | 10.36% | 103,796 | 53,023 |
+| 64 LP | 6 | at_next_decision | saa | 203,133 | 1.28 | 10.36% | 103,796 | 53,023 |
+| 63 LP | 6 | current | saa | 224,772 | 1.42 | 10.25% | 121,785 | 72,112 |
+| 65 LP | 6 | next_decision | decision | 204,333 | 1.28 | 10.39% | 103,503 | 6,208 |
+| 66 LP | 6 | next_decision | hybrid | 204,333 | 1.28 | 10.39% | 103,503 | 6,208 |
+
+Between the decisions of 11 and 23, the default target reinvests nothing in runs 29 and 30 on
+any path (`Run.reinvest_sold`). On the 6-monthly runs the 'decision' and 'hybrid' sources cut
+what the next decision sells of the reinvestment from 53,023 to 6,208.
+
+**The rule on W1** (`w1_trading.jsonl`):
+* Run 9 (key rates by swaps, rebalancing on): turnover 1.23%, trading cost 3,896, margin sales
+  2,117, bond sales for key rates 184,071. That is against 2.19% and 4,456 at `437f45c`.
+* Run 10 (the earlier rule's 'bonds' setting, not the default): 39.79% and 24,905, against
+  30.63% and 20,094 at `437f45c`. Its key-rate bond sales rose to 6.73M. **The cause is not
+  examined yet.**
+* Run 0 (`rebalance=False`): 0.01% and 3,376.
+
+**The fixture rule at month 23** (`fixture_rule.json`):
+* Run 0, path 0: no margin sale, nothing bought, turnover 0.
+* Run 15, path 9003: margin sales 35,787 with nothing bought, margin excess 0.
+* The USD 2y gap the notional limit leaves (`kr_gap_left`) is 97,021 at run 0 on path 0.
+
 ## Traceability: every item and owner decision
 
 | Item / decision | Implemented in | Tested by |

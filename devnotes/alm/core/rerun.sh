@@ -67,8 +67,12 @@ echo "== compile (designed trace sample): W1 and the T = 36 parity model"
 cat "$B/w1cmp/compile_stats.json" "$B/parity/compile_stats.json" 2>/dev/null | tr -d '\n '; echo
 if [ "${1:-}" = "--full" ]; then
   echo "== W1 exported vs compiled, full horizon (600 months), runs 0-4, 11, 12; beyond a declared range"
-  $PY bench/w1_parity.py "$B/w1cmp" 0 1 2 3 4 11 12 2>/dev/null > "$OUT/w1_parity.json"
-  $PY -c "import json; t=open('$OUT/w1_parity.json').read(); d=json.loads(t[t.index('{'):]); print('worst rel', d['worst_rel'], 'not bit-equal', d['not_bit_equal'], 'beyond:', d['beyond_declared_range'])"
+  # two processes (seven runs of both packages in one did not fit in memory)
+  $PY bench/w1_parity.py "$B/w1cmp" 0 1 2 3 4 2>/dev/null > "$OUT/w1_parity.json"
+  $PY bench/w1_parity.py "$B/w1cmp" 11 12 2>/dev/null > "$OUT/w1_parity_11_12.json"
+  for f in w1_parity.json w1_parity_11_12.json; do
+    $PY -c "import json; t=open('$OUT/$f').read(); d=json.loads(t[t.index('{'):]); print('$f', 'worst rel', d['worst_rel'], 'not bit-equal', d['not_bit_equal'], 'beyond:', d['beyond_declared_range'])"
+  done
 fi
 if [ "${1:-}" = "--full" ]; then
   echo "== LP tie-break (sixth check): every LP decision of W1 runs 2, 4, 11, 12 alone under HiGHS seeds 0 / 7 / 13 and inputs x (1 + 1e-12 N); whole runs at seeds 0 / 7 / 13"
