@@ -175,8 +175,11 @@ default -- the bid-offer penalty restrains such purchases). The clip remains a s
 losses of purchases count in full). A relaxed (infeasible) decision measures its buffer rows
 with purchased gains counting, so its least relaxation may buy derivatives gaining under every
 stress (fourth review M1, the owner's choice pending): `relaxed_purchase_gains` 'count'
-(default) or 'clip' (a relaxed decision re-decided with the purchases' gains clipped; the
-first result in `diagnostics['relaxed_clip']`); without `window` the stressed margin alone; with neither the fixed `buffer`. All
+(default) or 'clip' (a decision relaxed on a cash-requirement row -- `mincash`, `vm.*`;
+`strategy.cash_relaxed` -- re-decided with the post-trade book's stressed term capped at no
+gain, `cap_gains`: a purchased hedge still offsets a held loss up to zero; fifth review F3; the
+first result in `diagnostics['relaxed_clip']`; `solve.relaxed_range` gives a term's range over
+the minimisers of the relaxation); without `window` the stressed margin alone; with neither the fixed `buffer`. All
 of it is linear in the units, so both strategies size it on the book they end with: the LP
 rows `mincash`, `vm.b{k}` (`vm.n{k}` + calls when gross), `vm.cf`; the rule's running
 `_Margin` (cash targets, repeated shortfall sales sized on proceeds less the window receipts
@@ -195,8 +198,13 @@ strategy parameters (the linear setting reaches the plan as the fixed buffer).
   (fourth round, owner: "key rates are cheap to match with rate swaps"; `kr_rebalance`
   'swaps', default): where the assets' key-rate risk exceeds the liabilities' beyond the band,
   par swaps at the key tenor close the gap before any purchase, within the derivative
-  notional limit and the margin room (cash instruments of the reporting currency sold for the
-  swaps' stressed margin where the room is short: `margin_sales`); bonds nearest the key are
+  notional limit and the margin room -- the cash above the floor, the ladders held (cash
+  instruments of the reporting currency sold, once and exactly, for the swaps' stressed
+  margin where the room is short: `margin_sales`; the margin the remaining gaps' swaps need
+  is held back from the purchases; fifth review F1); before a swap is struck at a key, held
+  swaps there whose risk runs the other way are unwound (`swap_unwound`), before the
+  liquidity sales are sized (fifth review F1b; 'swaps' only); the risk left beyond the band by
+  key in `gap_left`; bonds nearest the key are
   sold only for what the swaps cannot close (`bond_sales`, by key); `'bonds'` is the earlier
   rule (bonds sold first). Reported per decision in `plan.diagnostics['kr_rebalance']`
   (swap notional and bid-offer, bond and margin sales and their bid-offer). Then shortfall
@@ -429,7 +437,9 @@ held; **the target reserves the next decision's** (fourth review M2,
 every month u up to the next decision -- `max_k [bracket(cf[k:k+H]) − Σ cf[:k]]`, cf the
 expected flows of the months ahead (`Run.cf_extended`) -- so the window rolling onto liability
 payments between decisions does not leave the reinvestment to spend cash the decision then
-raises by selling what it bought; 'current' (the earlier target) is a setting
+raises by selling what it bought; 'current' (the earlier target) and 'at_next_decision' (only
+the next decision's requirement as projected now, `max(0, bracket(cf[K:K+H]) − Σ cf[:K])`;
+fifth review F5) are settings
 --
 beyond `reinvest_tol` × target and `reinvest_min_ticket` -- is invested that month in the SAA
 proportions, from a small pool (`Run.reinvest_pool(t)`: per bucket the median-term row of
@@ -453,7 +463,10 @@ has positive amounts). Breaches that arise from drift between decisions (the bas
 liability outflows) are reported monthly, never sold for: `Run.limit_breaches(t)`
 {'attr:name': share} (maxima) and {'attr:name:min': share} (minima) of every mandate limit --
 issuer, rating, sector, currency -- on the mandate's base (cash-instrument value + cash at
-spot), in the month's row (third review m3, fourth review m7). A limit row the LP cannot
+spot), in the month's row (third review m3, fourth review m7); a limit may name its keys or
+give their codes (rating BBB = 4): both sides are coded as the constraint builder codes them,
+the label is the name, and the reinvestment's caps read limits given by codes by name (fifth
+review F8). A limit row the LP cannot
 meet because its units are all pledged and nothing can be bought is kept for the relaxation
 to name, not raised (fourth review m8). Investing received cash is not turnover
 (`reinvest_turnover=False`; True caps a month at `turnover_max` × assets when a cap is set). A bucket the pool

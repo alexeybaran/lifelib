@@ -1,7 +1,8 @@
 # CORE-1 — the reference core (REPORT)
 
-**Status:** 2026-12-03, revised after three independent reviews (`30e0f88`, `28867b9`,
-`faaac4e`) and the owner's decisions. One session on a 4-core machine (Xeon 2.1 GHz, 15 GB); CPython 3.13 and
+**Status:** 2026-12-03, revised after five reviews (`30e0f88`, `28867b9`, `faaac4e`,
+`b11b219`, `c08e6f4`) and the owner's decisions; the fifth review's fixes are measured on the
+exported model (fast suites; the compile cycle held). One session on a 4-core machine (Xeon 2.1 GHz, 15 GB); CPython 3.13 and
 free-threaded 3.14t, Cython 3.3.2, QuantLib 1.44 (oracle), modelx / modelx-cython at the
 owner's `claude/lifelib-asset-alm-library-s3l80l`. Builds outside the repository
 (`~/alm_build/core1`, `ALM_BUILD`). Interfaces: [`INTERFACES.md`](INTERFACES.md); build and
@@ -273,7 +274,9 @@ M2 fix, compiled there):
 ## Fourth review of b11b219: response
 
 Each change has a test (fixture T = 36) unless stated; W1 numbers are the compiled model's
-(`rerun.sh --full`, raw output `results/fourth_review/`).
+(`rerun.sh --full`, raw output `results/fourth_review/`). **Superseded by the fifth review's
+section** where they differ: its fixture numbers were measured on earlier code without a
+result file (fifth review F7); the current ones are in `results/fifth_review/`.
 
 | # | Finding | Change | Evidence / test |
 |---|---|---|---|
@@ -322,6 +325,157 @@ derivative entry):
 * **M3 on W1**: with rebalancing on, key rates by swaps cost 5,510 against 19,595 by bond
   sales (turnover 4.3% against 29.8%): swaps 1.83M notional, margin sales 167k, fallback bond
   sales 509k where the swaps could not close a gap.
+
+## Fifth review of c08e6f4: response
+
+Code and measurement scripts at `437f45c`. Fast suites only, with no compile cycle: library + mandate 52,
+library pure 51 (+1 skipped), model 117, live 5. **Every number in this section is in a
+file under `results/fifth_review/`.** `bench/fixture_review5.py` writes the fixture JSON
+(T = 36, exported test model). `bench/w1_trading.py` writes the W1 lines (600 months, the
+**exported** model, `~/alm_build/core1/w1exp5`; the compiled cycle is held). "Before" is
+`c08e6f4`, run by the same scripts from a worktree (`before_commit.txt`).
+`bench/report_review5.py` prints the tables from those files into `tables.md`; the full
+tables are there, and the rows below are copied from it.
+
+| # | Finding | Change | Evidence / test |
+|---|---|---|---|
+| F1 | the rule's margin room subtracted the 12-month ladder target and then compared the whole buffer with what was left (ladder + buffer, against max(ladder, floor + buffer) everywhere else): month 23 sold 101,139 for a 6.4k need and bought bonds with the rest | `rules.room()`: cash above the floor, with the other currencies' ladders held. The margin is raised once for the overlay's plan (`plan_margin`), re-measured up to 3 times and raised 1e-9 of the room beyond the measure (rounding must not send a merged and an unmerged book down different branches). The margin the remaining gaps' swaps will need is held back from the purchases. The key-rate risk left beyond the band is reported by key (`kr_rebalance.gap_left`: the notional limit binds) | `test_rule_swap_margin_raised_exactly_and_swaps_netted[0, 9003]` (run 0, month 23: margin sales ≤ 15k, no purchase in a decision that sold for margin, turnover < 0.1%); `test_rule_key_rates_by_swaps[11, 23]` |
+| F1b | the overlay opened new swaps at a key where it held the opposite position | before striking a swap at a key, held swaps at that currency and key whose risk runs the other way are unwound, largest first, at the same bid-offer measure. Only then are par swaps struck, within the notional limit (the unwinds' notional is released for them). The unwinds come **before the liquidity sales are sized**, since an unwind changes the buffer. Sized after the sales, the first version left 1.21M of cash idle on the hedged fixture position: it raised the 4M payer's 1.1M buffer and then unwound the payer. An unwind that cannot raise margin may not leave the margin headroom shorter (bisected; the headroom is concave). **'swaps' only**: under 'bonds' (the earlier rule) netting churned with the bond sales (W1 run 10 at 56.6% turnover), so that setting keeps the earlier rule | the property in `test_rule_swap_margin_raised_exactly_and_swaps_netted` (no swap bought at a key while an opposite one there could still be unwound, every rule decision of run 0); `test_rule_unwinds_opposite_swap_before_sizing_sales`. Fixture runs 27 / 28, the buffer test devices, keep the payer (no key-rate band; `model_fixture.py` says why) |
+| F2 | the target test passes with an infinite target; reinvestment not shown to happen; the reviewer's 6-monthly case | new `test_reinvestment_happens_and_is_not_force_sold[0, 1, 9003]`: the rule (run 29) reinvests ≥ 5% of the receipts between its decisions on every path, and the next decision sells none of it. The LP every 6 months (run 62, the reviewer's case, now in the fixture) reinvests more than half. No decision force-sells reinvested units beyond 1% of them. Where nothing is reinvested (run 30, path 1), every month's liquidity is within the reinvestment's tolerance of its target. Runs 62-66 (6-monthly: three targets, three sources) and 46-49 (annual 'current' / 'at_next_decision', rule and LP) added | tables below |
+| F5 | the target over-reserves for the months between decisions | `reinvest_target='at_next_decision'` (a setting): only the requirement at the next decision date as projected now, `max(0, bracket(cf[K:K+H]) − Σ cf[:K])`. **The default is unchanged** ('next_decision') | tables below |
+| F6 | forced sales at decisions persist | **no change**: a property of the owner's policy B (below) | -- |
+| F3 | 'clip' acted on every relaxed decision and clipped per unit; the multiplier was inert | (a) 'clip' re-decides only a decision whose relaxation names a cash-requirement row (`mincash`, `vm.*`: `strategy.cash_relaxed`). (b) Not per unit: the re-decision caps the **post-trade book's** stressed term at no gain (`cap_gains`), so a purchased hedge still offsets a held derivative's loss up to zero and no further. (c) `solve.relaxed_range`: the range of a term over the plans phase 2 may choose from. Still a non-default setting | `test_relaxed_decision_purchased_gains_under_each_setting` (rewritten): run 25 at month 23, relaxed on the currency and issuer limits only, is bit-identical under both settings; the 90% variant under each; the bid-offer's range below |
+| F4 | pro rata undersold when the slack exceeded the total relief and the need exceeded the proceeds (8.75 of 10) | sell everything in that case | `test_funding_sale_pro_rata_sells_all_when_slack_exceeds_relief` (and the kinked case still exact) |
+| F7 | REPORT's fixture numbers not backed by a result file | this section, as above. **The fourth-review section's fixture numbers are superseded** by these files; they were measured on earlier code | -- |
+| F8 | `limit_breaches` matched limits by label, so integer codes never reported | both sides coded as the constraint builder codes them (`mh.limit_key`), labelled by name. The reinvestment's caps had the same defect (`saa.limit_caps` by name): limits given by codes are now named for it (`strategy.limits_by_name`) | `test_limits_by_integer_codes_match_names`: run 67 = run 29 with its limits as codes (BBB = 4, A = 3, UST / BUND = 0 / 1) gives the same plans and the same breaches every month |
+
+**F1 / F1b, fixture, the rule at month 23** (default rule, run 0, and run 9, whose eligibility
+admits no swap; before = `c08e6f4`):
+
+| path | run | turnover (before) | sales | purchases | margin sales (before) | swaps struck / unwound | bid-offer (before) | key-rate gap left beyond band |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 0 | 0.00% (7.30%) | 10,877 | 0 | 7,525 (101,139) | 220,249 / 35,654 | 19.6 (189.3) | 0:24 201,408, 1:60 21 |
+| 0 | 9 | 8.06% (11.59%) | 99,743 | 125,447 | 0 (0) | 0 / 0 | 288.8 (395.5) | 0:24 480,330, 0:120 104,063, 0:240 8,046 |
+| 9003 | 0 | 0.00% (7.69%) | 75,919 | 1 | 6,911 (103,674) | 280,204 / 63,323 | 43.8 (201.3) | 0:24 158,060, 1:24 21,821, 1:60 36 |
+| 9003 | 9 | 8.29% (12.06%) | 105,005 | 127,444 | 0 (0) | 0 / 0 | 297.2 (421.2) | 0:24 527,836, 0:120 75,725 |
+
+What is left in run 0 is the liquidity need (forced) and the margin. The USD 2y gap left open
+is the derivative notional limit, not the margin.
+
+**F1 / F1b, W1, the rule** (600 months; turnover = min(sales, purchases) / base over decisions):
+
+| run | | turnover | sales / purchases | margin sales | swaps struck / unwound | bid-offer at decisions | trading cost, all months |
+|---|---|---|---|---|---|---|---|
+| 0 W1 rule, all | before | 0.01% | 5.07 / 6.53% | 0 | 1,071 / 0 | 3,350 | 3,358 |
+| 0 W1 rule, all | after | 0.01% | 5.11 / 6.54% | 0 | 35,182 / 53,149 | 3,373 | 3,378 |
+| 9 W1 rule, key rates by swaps | before | 4.31% | 10.19 / 9.86% | 167,503 | 1,831,217 / 0 | 5,502 | 5,510 |
+| 9 W1 rule, key rates by swaps | after | 2.19% | 7.40 / 8.01% | 46,090 | 2,476,470 / 738,001 | 4,451 | 4,456 |
+| 10 W1 rule, key rates by bond sales | before | 29.75% | 34.21 / 38.17% | 0 | 513,171 / 0 | 19,571 | 19,593 |
+| 10 W1 rule, key rates by bond sales | after | 30.63% | 35.13 / 39.19% | 0 | 680,874 / 0 | 20,072 | 20,094 |
+
+With rebalancing on (run 9) the swaps-mode rule now trades about half as much (turnover 2.19%
+against 4.31%), raises 46,090 for margin against 167,503, and costs 4,456 against 5,510 in
+600 months. Run 10 ('bonds', the earlier rule, F1's room fix only) is essentially unchanged.
+
+Swap notional held after each decision. "Offsetting at a key" is gross less net by key
+(Σ over currency and key of |net|): what netting at a key can remove. Opposite swaps at
+**different** keys are a curve position, not an offset. W1, mean over the 49 decisions:
+
+| run | gross before / after | net by key before / after | offsetting at a key before / after |
+|---|---|---|---|
+| 0 | 18,514 / 18,857 | 2,198 / 9,351 | 16,316 / 9,506 |
+| 9 | 347,962 / 275,234 | 315,017 / 274,838 | 32,946 / 396 |
+
+Fixture run 0, path 0, after month 11: gross 945,775 (before 492,985), net by key 941,650
+(382,655). Gross rose because the room now lets the overlay close the gaps the double count
+left open. The offsetting part fell from 110k to 4k. Per decision, see `tables.md`.
+
+**F2 / F5: what the reinvestment target does.** Fixture, path 0 (paths 1 and 9003 in
+`tables.md`); reinvested = bought by the monthly reinvestment between decisions, and share =
+reinvested / receipts of those months:
+
+| run | decisions | target | source | reinvested | share of receipts | cash, mean share | forced sales at decisions | sold at the next decision of what was reinvested |
+|---|---|---|---|---|---|---|---|---|
+| 29 rule | 12 | next_decision | saa | 8,101 | 0.07 | 21.06% | 4,354 | 0 |
+| 47 rule | 12 | at_next_decision | saa | 8,101 | 0.07 | 21.06% | 4,354 | 0 |
+| 46 rule | 12 | current | saa | 103,630 | 0.95 | 19.60% | 95,610 | 17,965 |
+| 30 LP | 12 | next_decision | saa | 2,020 | 0.01 | 19.64% | 12,849 | 0 |
+| 49 LP | 12 | at_next_decision | saa | 2,020 | 0.01 | 19.64% | 12,849 | 0 |
+| 48 LP | 12 | current | saa | 96,125 | 0.70 | 18.00% | 104,239 | 70,923 |
+| 62 LP | 6 | next_decision | saa | 203,069 | 1.28 | 10.36% | 103,884 | 53,043 |
+| 64 LP | 6 | at_next_decision | saa | 205,924 | 1.30 | 10.35% | 103,966 | 55,747 |
+| 63 LP | 6 | current | saa | 224,700 | 1.42 | 10.25% | 121,875 | 72,142 |
+| 65 LP | 6 | next_decision | decision | 84,012 | 0.53 | 11.05% | 103,658 | 14,140 |
+| 66 LP | 6 | next_decision | hybrid | 203,677 | 1.28 | 10.38% | 103,658 | 14,140 |
+
+W1, LP annually + monthly reinvestment:
+
+| run | target | source | reinvested | unplaced | cash, mean share | forced sales (share of base) | turnover | switches > 5% | trading cost, all months |
+|---|---|---|---|---|---|---|---|---|---|
+| 4 | next_decision | saa | 2,557,790 | 0 | 5.24% | 610,638 (3.84%) | 12.25% | 42 | 7,976 |
+| 14 | at_next_decision | saa | 2,618,118 | 0 | 5.18% | 609,218 (3.84%) | 12.63% | 43 | 8,172 |
+| 13 | current | saa | 2,938,042 | 0 | 3.98% | 766,748 (4.83%) | 12.31% | 42 | 8,516 |
+| 11 | next_decision | decision | 2,405,246 | 5,487,747 | 9.24% | 537,737 (3.34%) | 3.51% | 6 | 8,068 |
+| 12 | next_decision | hybrid | 2,987,951 | 7,516 | 5.37% | 571,650 (3.55%) | 5.68% | 25 | 8,194 |
+
+What the target does, stated plainly:
+
+* **With annual decisions on the fixture, 'next_decision' all but stops the reinvestment.**
+  On path 0 the LP (run 30) reinvests 1% of the receipts and the rule (run 29) 7%; on path 1
+  the LP reinvests nothing. The target reserves the cash the
+  window will need when it rolls onto the liability payments before the next decision, and
+  on this book that is about all the receipts. The forced sales at the next decision fall
+  from 104,239 to 12,849 (LP) and from 95,610 to 4,354 (rule), and nothing reinvested is sold.
+  The price is cash: 19.64% of value against 18.00% (LP). The reviewer's reading ("it works
+  by stopping reinvestment") is correct on this fixture.
+* **On W1 it does not stop it**: run 4 reinvests 2.56M against 2.94M under 'current', holds
+  5.24% cash against 3.98%, and its forced sales fall from 4.83% to 3.84% of the base.
+* **'at_next_decision' (F5) does what 'next_decision' does here.** On the fixture it is
+  identical for the LP and differs only on path 1 for the rule (45,973 reinvested against
+  37,812; 1,421 forced). On W1: 2.62M reinvested, 5.18% cash, the same 3.84% forced, at a
+  slightly higher trading cost (8,172 against 7,976). The months between decisions add
+  almost nothing to the reserve of the next decision's own term, and the two are within
+  measurement of each other. **The default stays 'next_decision'**, for the owner.
+* **The 6-monthly case (run 62)** is not the target's: at month 17 the LP sells 53,043 of the
+  83,995 reinvested at months 12-16, with a forced need of 685. The sale is discretionary
+  (the LP re-optimises over a new pool). By source: 'decision' and 'hybrid' sell 14,140 of
+  it, and 'hybrid' still reinvests as much as 'saa' (203,677 against 203,069). The forced
+  sales at 6-monthly decisions (72,995 at month 23, 32,840 at 29 on path 0) are F6's.
+
+**F6, a property of the owner's policy B** (no change). A decision holds floor + its own
+12-month bracket of the book it leaves. Between decisions that buffer is ordinary cash
+(`buffer_use='cash'`), and nothing is sold for a buffer shortfall, only for the floor. A
+decision does not reserve for the **next** decision, whose window has rolled onto later
+payments. The next decision rebuilds the buffer, and what it must raise is forced. The
+reinvestment target can only stop the reinvestment from spending that cash. It cannot create
+cash the decision did not keep. Forced sales at decisions therefore persist with any target:
+12,849 / 13,304 / 27,416 on paths 0 / 1 / 9003 for run 30 at month 23, and 72,995 at month 23
+for run 62. Removing them would need a decision that reserves for the next one, which is a
+change to policy B and the owner's call.
+
+**F3, relaxed decisions, run 25 at month 23** (path 0; path 9003 in `tables.md`):
+
+| case | setting | rows relaxed (sum of violations) | purchases' stressed change | bid-offer | derivative notional traded |
+|---|---|---|---|---|---|
+| as is | count | limit.ccy 123,670, limit.issuer 86,257 | +10,694 / -10,927 | 188.6 | 1,010,038 |
+| as is | clip | the same plan, bit for bit (not cash-relaxed) | | | |
+| floor 90% | count | kr 6,200,014, limit.ccy 327,007, limit.issuer 80,822, mincash 44,912 | +12,198 / +16,206 | 1,016.4 | 2,352,918 |
+| floor 90% | clip | limit.ccy 313,266, limit.issuer 94,563, mincash 57,790 | +19,906 / -20,117 | 587.6 | 1,386,292 |
+
+* (b) The book-level cap keeps the hedge: the purchases gain under one stress and lose under
+  the other. Unlike the per-unit clip of the fourth round, no key rate is breached (that clip
+  breached 1.08M), for a cash shortfall of 57,790 against 44,912 under 'count'.
+* (c) The multiplier changes the plan only between plans of equal value. At 1 and 5 the
+  plans differ in a row or two (`plan` labels in `tables.md`), with the same bid-offer and
+  the same violations. The reason: over the minimisers of the weighted relaxation, the
+  bid-offer term ranges from 1,271.1443 to 1,271.1445 (90%, count), 625.0115 to 625.0116
+  (90%, clip) and 196.9876 to 197.0336 (as is), a relative width of 1.4e-7, 1.7e-7 and
+  2.3e-4. The lexicographic phase 2 works (`test_relaxation_is_lexicographic` shows it
+  choosing where there is a choice), but here the least relaxation is unique up to its
+  tolerance, so no weight on the bid-offer has anything to choose between. A better-defined
+  clip would cap only the purchases' contribution at the pre-trade book's loss under each
+  stress (a constant bound, linear). It differs from the book-level cap only where the held
+  book gains under a stress; not built.
 
 ## Traceability: every item and owner decision
 
@@ -450,22 +604,31 @@ Not re-measured (unchanged code): decisions and liability compression (first rep
 
 ## Open questions for the owner
 
-1. **Relaxed decisions** (fourth round (c)): the 90% variant's gain-all derivative purchases
-   are chosen by the relaxation weights (cash shortfall 1000 against key-rate breach 1 per
-   unit), not by the objective -- keep the clip off there too, or re-weight the relaxation?
-   The clip applied only when a decision is relaxed (run 25, month 23, floor 90%; that
-   decision is relaxed either way):
+1. **Relaxed decisions** (fourth round (c); fifth review F3): under 'count' (the default) the
+   90% variant's gain-all derivative purchases are chosen by the relaxation weights (cash
+   shortfall 1000 against key-rate breach 1 per unit), not by the objective. 'clip' now acts
+   only on decisions relaxed on the cash requirement, and caps the post-trade book's stressed
+   term at no gain. Run 25, month 23, floor 90%, path 0 (`results/fifth_review/tables.md`):
 
-   | | current (no clip) | clip when relaxed |
+   | | 'count' (default) | 'clip' |
    |---|---|---|
-   | cash shortfall (`mincash`, = `floor_gap`) | 44,897 | 57,739 |
-   | key-rate breaches | 6.20M (USD 30y 4.27M, USD 5y 1.06M, EUR 2y 0.87M) | 1.08M (USD 5y 1.08M, USD 20y 8k) |
-   | other rows relaxed | USD minimum share 327k, issuer 81k | USD minimum share 313k, issuer 95k |
-   | derivative notional traded / held after | 2.35M / 1.23M | 1.08M / 54k |
-   | bought units' stressed change (two stresses) | +12,198 / +16,206 | 0 / 0 |
-   | bid-offer paid | 1,001 | 542 |
+   | cash shortfall (`mincash`) | 44,912 | 57,790 |
+   | key-rate breaches | 6,200,014 | none |
+   | other rows relaxed | currency limit 327,007, issuer 80,822 | currency limit 313,266, issuer 94,563 |
+   | derivative notional traded | 2,352,918 | 1,386,292 |
+   | purchases' stressed change (two stresses) | +12,198 / +16,206 | +19,906 / -20,117 |
+   | bid-offer paid | 1,016.4 | 587.6 |
 2. **Reinvestment source** (fourth review, W1 compiled): 'saa' (default; turnover 12.3%,
    trading cost 7,976) or 'hybrid' (turnover 5.7%, cost 8,194, no idle cash, least drift)?
-3. Answered by recommendation and built as settings: LP pro-rata sales and a tenor-spread
+3. **Reinvestment target** (fifth review F2 / F5): 'next_decision' (default), 'at_next_decision'
+   (only the next decision's requirement) or 'current' (this month's buffer)? On the fixture
+   with annual decisions 'next_decision' all but stops the reinvestment; on W1 'next_decision'
+   and 'at_next_decision' are within measurement of each other (forced 3.84% of the base,
+   cash 5.24% / 5.18%) against 'current' (4.83%, 3.98%). Default unchanged until you choose.
+4. **Forced sales at decisions** (fifth review F6): under policy B a decision does not reserve
+   for the next one, so the next decision's forced need persists with any reinvestment
+   target. Keep policy B as it is, or have a decision reserve for the next decision's
+   requirement?
+5. Answered by recommendation and built as settings: LP pro-rata sales and a tenor-spread
    limit (off), the SAA over offered buckets (on); liability closes declared at build; pruning
    the product model deferred to the platform milestone.
