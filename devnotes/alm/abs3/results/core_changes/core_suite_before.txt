@@ -1,4 +1,1 @@
-
-real	6m41.395s
-user	6m36.411s
-sys	0m1.628s
+186 passed in 398.06s (0:06:38)

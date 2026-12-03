@@ -1,0 +1,126 @@
+# ABS-3 — ABS on the core: report
+
+Code at the commit this file is in. Machine: 4 cores, 15 GB, CPython 3.13.18 and 3.14.6t,
+Cython 3.3.2, modelx `cf0da32`, modelx-cython `9599e52` (both unmodified), core at `b7fbf16` +
+the five changes below. Raw outputs: `results/`. Builds: `~/alm_build/abs3/*-<source hash>`.
+
+## Verdict
+
+**The hypothesis holds, with five changes to the core's supplied-rows contract.** ABS-2's
+loan-level deals (loan kernel unchanged, waterfall Cells adapted) are the core's `Supplier`:
+they read only `Market[s, v, shock]`, their tranche flows are valued by the leg kernel, and
+both strategies hold, sell, buy, limit and hedge the tranches with **no ABS code in the
+portfolio, strategies or decisions**. The contract as merged was *not* sufficient for a
+path-dependent supplier: it leaked the future through a row's maturity (2), gave an
+amortising row a useless tenor (3), carried one path's rows into another path's runs (4) and
+let missing risk through silently (5); and it had no array constructor for supplied flows (1).
+Each change is about supplied rows in general, not about ABS.
+
+## Items and gates
+
+| | What | Where | Tested by |
+|---|---|---|---|
+| 1 | ABS reads the core's market and shocks; own rate model dropped | `abslib/market.py`, `cells_node.views`, `cells_supplier.obs` | `test_lookahead`, `test_known_answer::*oracle*` (rows fed to the oracle) |
+| 2 | flows valued by the leg kernel; defaults in the flows; spread calibrated to price then held ('bucket' over the rating's credit role, or 'held') | `abslib/tranches.py`, core change 1 | `test_known_answer::test_level_pool_value_is_the_quantlib_npv`, `::test_risk_is_the_oracle_revaluation` |
+| 3 | expected receipts and value as of each node, no look-ahead | `cells_deal` (states saved per month), `cells_node` | `test_lookahead` (14 cases) |
+| 4 | opening holdings and candidates, rule and LP: units, sale with bid-offer (AA/A/BBB **15/25/40 bp**), purchase, encumbrance, 5 key rates per currency, 12-month receipts in the buffer, issuer / rating / asset-class limits | contract attributes (`abslib/tranches.contracts`); the core's generic mechanisms | `test_portfolio` (7), `test_accounting` |
+| 5 | par swaps offset a tranche's prepayment-adjusted key rates; balance-linked swaps reserved | `INTERFACES.md` §6 | `test_hedge` |
+| 6 | core changes, minimal, each with a failing-before test | below | `core/tests/test_supplier_contract.py`, `results/core_changes/` |
+| G1 | no look-ahead on a path-dependent pool | path 0 vs the core's stress path (same to node 29) | `test_lookahead` |
+| G2 | identities and the core's independent replay with ABS in the book, by currency incl. collateral | the core's `model/replay.py`, unchanged | `test_accounting` (29: 7 runs × 2 paths + a forward view) |
+| G3 | known answer: zero prepay / default level-pay pool vs closed form and QuantLib; waterfall vs ABS-2's oracle | | `test_known_answer` (8) |
+| G4 | live == exported == compiled; declared ranges; designed trace sample | `absmodel/compile.py`, `bench/parity.py` | `results/parity_fixture.json`, `results/parity_compile_stats.json` |
+| G5 | W1 with 10 % ABS | `bench/w1abs.py` | below |
+| G6 | reproducibility: rerun, fingerprint, mutations | `rerun.sh`, `bench/fingerprint.py`, `bench/mutations.py` | `results/mutations.jsonl`, `results/fingerprint_*.jsonl` |
+
+Tests: 61 passed, 1 skipped (3.13: `results/abs_tests_313.txt`; 3.14t:
+`results/abs_tests_314t.txt`), live modelx, ~2.5 min. Core suite with the changes: 192 passed
+(186 before; `results/core_changes/`).
+
+## Results
+
+**Known answer** (`results/numbers.json`, tests as named). Five identical 6 % level-pay loans,
+no prepayment or default, one tranche without fees, reserve, OC or call: realised and expected
+receipts equal the annuity payment to < 1e-13, balances the annuity's to < 1e-12, the value at
+every 4th node the QuantLib NPV (`ZeroCurve` at the flow dates, calibrated z-spread added)
+to < 1e-12. ABS-2's oracle (lists and math only) fed the same rows reproduces the 4-tranche
+waterfall's cash and balances on the path, and the base-view flows of nodes 12 and 29, to
+< 1e-12 of the pool; the pro-rata branch is reached. K of `par.USD`, `kr10y.USD`, `kr2y.USD`
+at node 12 equals the oracle's flows re-projected on the shocked view and discounted in plain
+Python to < 1e-10.
+
+**No look-ahead.** On path 0 and the stress path (identical to node 29) every deal's V, E, K
+as of nodes 0-29 and R of months 0-27 are bit-identical; six runs (rule and LP; holding,
+buying, encumbered, limited) have bit-identical cash, value, units, decision inputs (every
+numeric column of the held table) and plans at the decisions of 11 and 23. The expectation
+as of node 29 differs from the realisation after the jump (A2: 0.2047 expected vs 0.2092
+realised over months 30-47, per unit of face). On the deterministic path, expectation =
+realisation to 1.1e-15.
+
+**Prepayment-adjusted risk** (node 12, deal −1, per unit, per bp): parallel A2 (floating)
+−1.3e-6 against −4.9e-4 with its projected flows held fixed; M −6.23e-4 vs −6.24e-4 (locked
+out behind the seniors). **Hedge**: five USD payer par swaps solved on the M tranche's K
+leave a residual ≤ 5e-20 at every key; the same swaps solved on flows held leave 3.5e-5 at
+10 years (12 % of the tranche's).
+
+**Portfolio** (fixture, `results/numbers.json`): ABS 9.6 % of the opening positions. The LP
+(run 2, cash and only tranches eligible) buys 168-169k of the new deal at each decision,
+capped by the 3 % issuer limit; with an SPV sector cap of 5 % (run 5) it sells 215k of held
+tranches and buys what fits; the rule buys 168k (run 3) once tenors come from E (change 3; 0
+before); the rule's issuer-limit rebalancing sells 62-74k (run 0); encumbered A1 units are
+never sold (run 4).
+
+**live == exported == compiled** (fixture, 2 paths: 7 deals' R/E/V/K, 7 runs' cash, value,
+collateral, units): **bit-equal** in all three comparisons; 63 s live, 14.8 s exported, 5.3 s
+compiled (`results/parity_fixture.json`). Compile: trace 139 s, total 533 s, peak 1.75 GB,
+no undeclared range. Fingerprint exported vs compiled: 219 items identical.
+
+## W1 with 10 % ABS
+
+W1_TABLE_PLACEHOLDER
+
+## Core changes (separate commits under `core/`; failing-before outputs in `results/core_changes/`)
+
+| # | Commit | Change | Why | Fails before |
+|---|---|---|---|---|
+| 1 | `e76554e` | `assetlib.dated_book`: a leg book of FIXED dated flows from arrays | a supplier's projected flows valued by the kernel without the private `_from_arrays` or a tuple per flow | no `dated_book`; restated bond bit-equal after |
+| 2 | `48296c4` | `FlowBook(last=)`: the stated (legal final) maturity is `pk_last_pay` | it was the last *realised* receipt: an LP plan at node 12 changed when rates fell after node 30 (candidate tenor 33 vs 36) | `test_flowbook_maturity_…` (no `last`); ABS `test_runs_before_the_jump[2]` failed |
+| 3 | `b3aef81` | a supplied row's tenor at a node is its last expected receipt as of the node (`FlowBook.expected_last`; unit tables, SAA buckets) | with the legal final (30 y) the rule never bought a tranche (its purchases are by key tenor) | `test_flowbook_tenor_…`; fixture run 3 bought 0 |
+| 4 | `f5ed30c` | `Run.resupplied`: a run opening from another path's state re-supplies rows that carry a `supply_key` (`Supplier.resupply`), ids and price kept | a forward view of G2++ path 1 held path 1's rows: receipts after the node were path 1's future | ABS `test_forward_view` |
+| 5 | `1de259b` | `flowbook.value_risk` raises on K missing at a node | NaN risk reached the decision silently (V and E already raised) | `test_flowbook_missing_risk_raises` |
+
+Not changed: `mandate/*`, `model/prepare_books.py`, `bench/fingerprint.py` (another session's
+files). The core's toy supplier states no `last` / `supply_key` and behaves as before.
+
+## What the supplied-rows contract lacked
+
+The five above, and two still open: (a) a supplied **derivative** row (a balance-linked swap
+needs `deriv`, a netting set and stressed values per node for the buffer — INTERFACES §6);
+(b) **E dense in nodes × months**: W1-ABS holds [rows × 601 × 600] per deal (11.5 MB for 4
+tranches), whether or not a decision reads a node.
+
+## Platform and core gaps (reproducers)
+
+1. **An LP decision with no eligible candidate raises** in the mandate layer
+   (`xmandate.decision_data` → `Index`: "cannot reshape array of size 0"); core only,
+   `bench/repro_lp_no_eligible.py`, `results/repro_lp_no_eligible.txt`. Left to the session
+   owning `mandate/`.
+2. **The core's trace sample never buys a supplied row**, so a compiled core with
+   `flow_candidates=True` types `Decision.new_flow_cohort` from its 0 and raises when a
+   decision buys one ("an integer is required"; seen here before the ABS trace added runs
+   900+13 / +14 that buy).
+3. modelx: releasing a child item (`del Node[a]`) works only inside a collect item; the ABS
+   therefore computes all deals of a path in one `Deal.collect()` (a deal's working state —
+   loan states at every month, 23 MB per 1,000 loans — is released with its item).
+
+## Open questions for the owner
+
+1. **Tenor of an amortising row**: last expected receipt as of the node (built). A weighted
+   average life would bucket ABS shorter; the rule's key-tenor purchases depend on it.
+2. **Bid-offer for ABS**: AA/A/BBB 15/25/40 bp proposed (1.5x corporates). Confirm.
+3. **Spread convention**: 'bucket' default (calibrated residual over the rating's credit
+   role, so values follow the scenario's spreads); 'held' available.
+4. **W1-ABS share**: 10 % of the opening value; W1's month-0 premiums double the portfolio,
+   and W1's rule (key-tenor purchases, rest window 230-361 months) buys no tranche, so ABS runs
+   off. Should the benchmark keep ABS at 10 % (eligibility or a minimum share)?
+5. **Balance-linked swaps**: build the derivative supplied row (INTERFACES §6)?
