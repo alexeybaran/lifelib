@@ -22,6 +22,33 @@ def _opt(name, default):
     return int(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
 
 
+def swap_notional(D, pl):
+    """(gross, net) notional of the interest-rate swaps held after a decision: its held units
+    less its sales plus its purchases; net signed + where a swap's key-rate risk runs as a
+    bond's (a receiver), - otherwise (a payer).  Fifth review F1b."""
+    inp = D.inputs()
+    h, c = inp.held, inp.cand
+    g = n = 0.0
+    sb = 1.0
+    if h is not None and h.n:
+        q = np.asarray(h.q, float).copy()
+        key = {(int(a), int(b)): i for i, (a, b) in enumerate(zip(h.cohort, h.row))}
+        for a, b, x in zip(pl.sell_cohort, pl.sell_row, pl.sell_units):
+            i = key[(int(a), int(b))]
+            q[i] -= np.sign(q[i]) * abs(x)
+        bond = (~h.deriv) & (np.abs(h.kr).sum(1) > 0)
+        sb = float(np.sign(h.kr[bond].sum())) if bond.any() else 1.0
+        for i in np.nonzero(h.deriv & (h.kind == 1))[0]:
+            g += abs(q[i]) * h.notional[i]
+            n += abs(q[i]) * h.notional[i] * np.sign(q[i] * h.kr[i].sum()) * sb
+    for r_, x in zip(pl.buy_rows, pl.buy_units):
+        ci = int(np.searchsorted(c.row, r_))
+        if c.deriv[ci] and c.kind[ci] == 1:
+            g += abs(x) * c.notional[ci]
+            n += abs(x) * c.notional[ci] * np.sign(x * c.kr[ci].sum()) * sb
+    return float(g), float(n)
+
+
 def run_trading(m, s, r, T):
     P = m.Path[s]
     R = P.Run[r]
@@ -46,7 +73,7 @@ def run_trading(m, s, r, T):
                 unplaced += float(pl_.diagnostics.get('unplaced', 0.0))
         cash_share.append(float(R.cash(t) @ m.Path[s].fxv(t)) / max(abs(R.value(t)), 1e-9))
     krt = dict(bond_sales=0.0, margin_sales=0.0, swap_notional=0.0, bond_bidoffer=0.0,
-               swap_bidoffer=0.0)
+               swap_bidoffer=0.0, swap_unwound=0.0)
     for t in dec:
         D = R.Decision[t]
         pl = R.decision(t)['plan']
@@ -77,7 +104,11 @@ def run_trading(m, s, r, T):
         dn_bought = float(np.abs(np.asarray(pl.buy_units, float)[db]) @ c.notional[k][db]) \
             if db.any() else 0.0
         disc = tv['sales'] - tv['forced_sales']
+        sw_g, sw_n = swap_notional(D, pl)
         rows.append(dict(t=t, base=tv['base'], dn_sold=dn_sold, dn_bought=dn_bought,
+                         swap_gross=sw_g, swap_net=sw_n,
+                         margin_sales=float(pl.diagnostics.get('kr_rebalance', {})
+                                            .get('margin_sales', 0.0)),
                          discretionary_switch=min(disc, tv['purchases']),
                          sales=tv['sales'], purchases=tv['purchases'],
                          turnover=tv['turnover'], forced=tv['forced_sales'],
@@ -96,7 +127,9 @@ def run_trading(m, s, r, T):
                 turnover_share=tot('turnover') / base,
                 turnover_share_max=max(sh) if sh else 0.0,
                 turnover_share_median=float(np.median(sh)) if sh else 0.0,
-                forced_share=tot('forced') / base,
+                forced_share=tot('forced') / base, forced_sales=tot('forced'),
+                reinvest_target=str(R.param('reinvest_target')),
+                reinvest_source=str(R.param('reinvest_source')),
                 bidoffer_bonds=tot('bo_bonds'), bidoffer_derivs=tot('bo_derivs'),
                 bidoffer_share=(tot('bo_bonds') + tot('bo_derivs')) / base,
                 deriv_notional_traded=tot('dn_traded'),

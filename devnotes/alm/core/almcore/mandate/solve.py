@@ -259,7 +259,7 @@ def solve_tiers(m, lp, tiers, options, time_limit, diag, rtol=1e-9):
 
 # ============================================================================ relaxation, checks
 
-def _elastic(m, lp, fix=None, weight_obj=0.0, options=None, rtol=1e-9):
+def _elastic(m, lp, fix=None, weight_obj=0.0, options=None, rtol=1e-9, obj2=None):
     """Elastic LP: one non-negative slack per finite row bound, weighted by its group's
     ``relax`` (``relax=inf``: a hard group, no slack); ``fix`` = {Block: values} fixes those
     columns.  **Lexicographic** (CORE-1, fourth round): phase 1 minimises the weighted
@@ -269,6 +269,7 @@ def _elastic(m, lp, fix=None, weight_obj=0.0, options=None, rtol=1e-9):
     the objective (bid-offer, carry, ...) still orders the choice.  (It was one LP with the
     slacks at 1e3 x the largest cost coefficient: the bid-offer terms were numerically
     ignored -- a relaxed decision bought the same plan at every ``bidoffer_mult``.)
+    ``obj2`` (over the model's columns) replaces phase 2's objective (``relaxed_range``).
     Returns (result restricted to the model's columns, violations by named row)."""
     mrow, n = lp.nrow, lp.ncol
     pen = np.empty(mrow)
@@ -309,7 +310,8 @@ def _elastic(m, lp, fix=None, weight_obj=0.0, options=None, rtol=1e-9):
         # rows must not let a light row absorb slack
         ub2 = ubx.copy()
         ub2[n:] = np.where(r.x[n:] > 1e-9, INF, 0.0)
-        r2 = highs_run(np.concatenate([weight_obj * (lp.cost + lp.tb), np.zeros(ns)]), lbx, ub2,
+        c2 = weight_obj * (lp.cost + lp.tb) if obj2 is None else np.asarray(obj2, float)
+        r2 = highs_run(np.concatenate([c2, np.zeros(ns)]), lbx, ub2,
                        np.concatenate([lo, [-INF]]), np.concatenate([hi, [cap]]),
                        (ip2, ix2, da2), options=options)
         if r2.status == 'Optimal':
@@ -325,6 +327,18 @@ def _elastic(m, lp, fix=None, weight_obj=0.0, options=None, rtol=1e-9):
 
 def relax(m, lp, options=None):
     return _elastic(m, lp, weight_obj=1.0, options=options)
+
+
+def relaxed_range(m, lp, vec, options=None):
+    """(min, max) of ``vec . x`` over the plans phase 2 may choose from: the minimisers of
+    the weighted relaxation (its optimum as a row, the rows phase 1 left unrelaxed hard).
+    Fifth review F3c: a term whose range is a point (the bid-offer, say) cannot be moved by
+    any weight phase 2 puts on it -- its multiplier can only break ties among plans of equal
+    value."""
+    vec = np.asarray(vec, float)
+    lo, _ = _elastic(m, lp, weight_obj=1.0, options=options, obj2=vec)
+    hi, _ = _elastic(m, lp, weight_obj=1.0, options=options, obj2=-vec)
+    return float(vec @ lo.x), float(vec @ hi.x)
 
 
 class Check:

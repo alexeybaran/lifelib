@@ -245,11 +245,17 @@ def specs():
     # the hedged position under the rule and the mandate without a margin buffer: a margin
     # call in a decision month must be funded (review finding 1)
     # buffer use between decisions (owner: option B 'cash' the default; 'margin' reserved)
+    # (fifth review F1b: the rule now unwinds a held swap whose risk runs against a key-rate
+    # gap -- here the 4M payer at month 11 -- so these two test devices of the buffer's use
+    # hold their key rates as they are: no key-rate band, the payer kept)
+    KEEP = (('kr_tol_rel', 1.0e6),)
     out[27] = RunSpec(horizon=T, opening=hp, strategy=StrategySpec('rule', (('buffer_use', 'cash'),
-                                                                        ('buffer_method', 'stress'))),
+                                                                        ('buffer_method', 'stress'))
+                                                                + KEEP),
                       label='hedged, rule, stress buffer used as cash (B)')
     out[28] = RunSpec(horizon=T, opening=hp, strategy=StrategySpec('rule', (('buffer_use', 'margin'),
-                                                                        ('buffer_method', 'stress'))),
+                                                                        ('buffer_method', 'stress'))
+                                                                + KEEP),
                       label='hedged, rule, stress buffer reserved for margin')
     # fourth review m1: funding after a decision selling packages whose derivative part gains
     # under the worst stress -- asset swaps (bond + payer IRS: a gain when rates rise) with a

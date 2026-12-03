@@ -394,37 +394,36 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
         kr_sales()
         _kr_sold(s0)
     # ------------------------------------------------------------------ 3. shortfall sales
-    target = targets()                     # after rebalancing (sales change the ladder)
-    trace = [('after rebalancing', B.cash.copy(), target.copy())]
+    # (run after the swap netting below: an unwound swap changes the buffer they are sized on)
+    trace = [('after rebalancing', B.cash.copy(), targets().copy())]
     order = [rep] + [x for x in range(C) if x != rep]
-    for _ in range(4):                     # sales lower receipts, so the ladder may need more
-        if np.all(B.cash >= target - 1e-9 * max(1.0, float(np.abs(target).max()))):
-            break
-        if p.fx_conversion and C > 1:
-            _fx_fill(B, target, C)
-        for cc in range(C):
-            short = target[cc] - B.cash[cc]
-            if short > 0:
-                _sell_for(B, np.nonzero(cashinst & (h['ccy'] == cc))[0], short, sale_mode,
-                          hash_h)
-        if p.fx_conversion and C > 1:      # a shortfall left: other currencies' assets
-            for cc in order:
-                for o in order:
-                    short = target[cc] - B.cash[cc]
-                    if o == cc or short <= 1e-9:
-                        continue
-                    spare = max(B.cash[o] - target[o], 0.0)
-                    want = short * fx[cc] / fx[o] / (1 - p.fx_cost)
-                    if want > spare:
-                        _sell_for(B, np.nonzero(cashinst & (h['ccy'] == o))[0], want - spare,
-                                  sale_mode, hash_h)
-                    B.convert(o, cc, min(want, max(B.cash[o] - target[o], 0.0)))
-        target = targets()
+
+    def shortfall_sales():
+        target = targets()                   # after rebalancing (sales change the ladder)
+        for _ in range(4):                     # sales lower receipts, so the ladder may need more
+            if np.all(B.cash >= target - 1e-9 * max(1.0, float(np.abs(target).max()))):
+                break
+            if p.fx_conversion and C > 1:
+                _fx_fill(B, target, C)
+            for cc in range(C):
+                short = target[cc] - B.cash[cc]
+                if short > 0:
+                    _sell_for(B, np.nonzero(cashinst & (h['ccy'] == cc))[0], short, sale_mode,
+                              hash_h)
+            if p.fx_conversion and C > 1:      # a shortfall left: other currencies' assets
+                for cc in order:
+                    for o in order:
+                        short = target[cc] - B.cash[cc]
+                        if o == cc or short <= 1e-9:
+                            continue
+                        spare = max(B.cash[o] - target[o], 0.0)
+                        want = short * fx[cc] / fx[o] / (1 - p.fx_cost)
+                        if want > spare:
+                            _sell_for(B, np.nonzero(cashinst & (h['ccy'] == o))[0], want - spare,
+                                      sale_mode, hash_h)
+                        B.convert(o, cc, min(want, max(B.cash[o] - target[o], 0.0)))
+            target = targets()
     # ------------------------------------------------------------------ 4. purchases by ladder
-    trace.append(('after shortfall sales', B.cash.copy(), target.copy()))
-    target = targets()
-    if p.allow_derivatives:                      # reserve the stressed VM of a swap overlay
-        target[rep] += p.vm_stress_bp * float(np.abs(D.L_kr - B.kr).sum()) / KR_SCALE / fx[rep]
     live = np.asarray(cands.ev.live, bool)[c['row']]
     lim = p.fx_exposure_max * base
     fwd = np.nonzero((c['kind'] == 3) & live)[0]
@@ -496,6 +495,7 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                         if u > 1e-12:
                             out.append(('sell', int(k), float(u)))
                             gap -= u * ek
+                            notional_left += u * h['notional'][k]
                 if abs(gap) <= 0.5 * band[col] or notional_left <= 0:
                     continue
                 # the par swap at the key tenor (within six months: a candidate starts at the
@@ -529,8 +529,9 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
     def unwind_cap(i, u):
         """Most of ``u`` units of held swap ``i`` that can be unwound while the buffer stays
         within the cash above the floor (an unwind pays the swap's value and changes the
-        buffer: the stressed change and the window's flows it carried); the headroom is
-        concave in the units, bisected."""
+        buffer: the stressed change and the window's flows it carried) -- or, where the
+        headroom is already short (before the liquidity sales), without making it shorter;
+        the headroom is concave in the units, bisected."""
         cc = int(h['ccy'][i])
         sgn = h['sgn'][i]
 
@@ -540,30 +541,35 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
             dc = x * h['proceeds'][i] * fx[cc]
             dc = dc if cc == rep else min(dc, 0.0)
             return room() + dc - tmp.buffer()
-        if head(u) >= 0:
+        floor_h = min(head(0.0), 0.0)        # an unwind may not make the headroom worse
+        if head(u) >= floor_h:
             return u
-        if head(0.0) < 0:
-            return 0.0
         lo, hi = 0.0, u
         for _ in range(40):
             mid = 0.5 * (lo + hi)
-            lo, hi = (mid, hi) if head(mid) >= 0 else (lo, mid)
+            lo, hi = (mid, hi) if head(mid) >= floor_h else (lo, mid)
         return lo
 
-    def swap_overlay(over_only, raise_margin):
+    def swap_overlay(over_only, raise_margin, unwinds_only=False):
         """Execute ``plan_swaps``: the unwinds, then the new swaps; with ``raise_margin`` the
         margin the plan needs beyond the cash available is raised once, exactly (fifth review
         F1: on the increment, ``room`` net of the ladder), by selling cash instruments of the
         reporting currency (``margin_sales``); otherwise each new swap is capped by the room."""
         plan_ = plan_swaps(over_only)
+        if unwinds_only:
+            plan_ = [x for x in plan_ if x[0] == 'sell']
         if not plan_:
             return
         short, _ = plan_margin(plan_)
-        for _ in range(3 if raise_margin else 0):       # re-measured: the sale's own bid-offer
+        # re-measured (the sale's own bid-offer and relief), and raised a hair (1e-9 of the
+        # room) beyond the measure, so rounding cannot leave the plan a few 1e-12 short of
+        # fitting -- a merged and an unmerged book must take the same branch
+        eps = 1e-9 * max(room(), 1.0)
+        for _ in range(3 if raise_margin else 0):
             if short <= 0:
                 break
             s0 = B.sold.copy()
-            _sell_for(B, np.nonzero(cashinst & (h['ccy'] == rep))[0], short / fx[rep],
+            _sell_for(B, np.nonzero(cashinst & (h['ccy'] == rep))[0], (short + eps) / fx[rep],
                       sale_mode, hash_h)
             d_ = np.maximum(B.sold - s0, 0.0)
             krs['margin_sales'] += float(d_ @ h['absinv'])
@@ -587,6 +593,17 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                 B.buy(i, u)
                 krs['swap_notional'] += u * c['notional'][i]
                 krs['swap_bidoffer'] += u * c['cost_deriv'][i]
+    if p.allow_derivatives:
+        # fifth review F1b: held swaps whose risk runs against a key-rate gap beyond the band
+        # are unwound first -- before the liquidity sales are sized, since an unwind changes
+        # the buffer (on the hedged fixture position the overlay unwound the payer after the
+        # sales had raised its 1.1M buffer, and the cash sat idle)
+        swap_overlay(False, False, unwinds_only=True)
+    shortfall_sales()
+    target = targets()
+    trace.append(('after shortfall sales', B.cash.copy(), target.copy()))
+    if p.allow_derivatives:                      # reserve the stressed VM of a swap overlay
+        target[rep] += p.vm_stress_bp * float(np.abs(D.L_kr - B.kr).sum()) / KR_SCALE / fx[rep]
     if rebalance and not kr_by_bonds and p.allow_derivatives:
         # key-rate rebalancing by swaps (fourth round): where the assets are too sensitive,
         # payer / receiver swaps before any purchase (the earlier rule sold bonds here)

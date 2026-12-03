@@ -163,6 +163,13 @@ def _coded(lim, codes):
                  tuple(c(k) for k in lim.exempt))
 
 
+def cash_relaxed(plan):
+    """Whether a relaxed plan's relaxation names a row of the cash requirement (the floor and
+    the buffer: ``mincash``, ``vm.*``) -- not only limits, key rates, ladders."""
+    return any(str(n) == 'mincash' or str(n).startswith(('mincash[', 'mincash.', 'vm.', 'vm['))
+               for n, _, _ in plan.diagnostics.get('relaxation', []))
+
+
 def limits_by_name(limits, codes):
     """The limits with their keys and exemptions as names (the inverse of ``_coded``: an
     integer rating / sector / fixed-issuer code becomes its name in ``codes``; names and
@@ -223,15 +230,19 @@ class MandateStrategy(Strategy):
         plan = self.decisions(codes).decide(inputs, trial=trial, k=k)
         # fourth review M1 (a setting, pending the owner): a relaxed decision measures its
         # buffer rows with purchased gains counting, so it may buy derivatives gaining under
-        # every stress to shrink its measured violation; 'clip' re-decides a relaxed decision
-        # with the purchases' gains clipped (``purchase_gains=False``)
+        # every stress to shrink its measured violation.  'clip' re-decides a decision relaxed
+        # on the cash requirement (rows ``mincash`` / ``vm.*``; fifth review F3a: one relaxed
+        # only on limits is left as it is) with the post-trade book's stressed term capped at
+        # no gain (``cap_gains``; F3b: not per unit -- a purchased hedge still offsets a held
+        # derivative's loss, up to zero, and no further)
         how = self.params.get('relaxed_purchase_gains', 'count')
         if how not in ('count', 'clip'):
             raise ValueError(f"relaxed_purchase_gains must be 'count' or 'clip', not {how!r}")
-        if how == 'clip' and plan.status == 'relaxed' and getattr(inputs, 'purchase_gains', False):
+        if how == 'clip' and plan.status == 'relaxed' and cash_relaxed(plan) \
+                and not getattr(inputs, 'cap_gains', False):
             from dataclasses import replace
             first = plan
-            plan = self.decisions(codes).decide(replace(inputs, purchase_gains=False),
+            plan = self.decisions(codes).decide(replace(inputs, cap_gains=True),
                                                 trial=trial, k=k)
             plan.diagnostics['relaxed_clip'] = dict(
                 floor_gap_counting=float(first.diagnostics.get('floor_gap', 0.0)),

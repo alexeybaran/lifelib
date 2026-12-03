@@ -393,14 +393,16 @@ def test_rule_decision_does_not_leave_cash_idle(m):
     target of ~23k on 28867b9.  With no turnover cap (owner, 2026-12-03: trading is charged
     its bid-offer, not capped) it reinvests: cash after the decision exceeds
     floor + buffer by less than 10% of the assets (98k against 23k at 11; at 23 the buffer
-    itself is 131k)."""
+    itself is 131k).  At 11 it buys a spread of bonds; at 23 (fifth review F1) the decision
+    sells only for its swaps' margin and the liquidity need, so it buys no bond with that
+    cash -- and still leaves none idle."""
     R = m.Path[0].Run[0]
     f = m.Path[0].fxv
     for t in (11, 23):
         cash = float(R.cash(t) @ f(t))
         need = R.cash_floor(t) + R.buffer_after(t)
         assert cash <= need + 0.10 * R.value(t), (t, cash, need)
-        assert len(R.plan(t).buy_rows) >= 10
+    assert len(R.plan(11).buy_rows) >= 10
 
 
 def test_reinvest_with_sparse_supplier_nodes_fails_at_build():
@@ -805,51 +807,87 @@ def test_rule_rebalancing_sales_capped(m):
 
 
 def test_relaxed_decision_purchased_gains_under_each_setting(m):
-    """Fourth review M1 (the owner's choice, pending): what a relaxed decision does with
-    purchased derivatives' stressed gains, documented under each setting -- not asserted as
-    correct.  Feasible decisions at the default (runs 1 and 30, month 23, paths 0 and 9003)
-    buy no derivatives that gain under every named stress.  The reviewer's 90% variant of
-    run 25 (month 23) is relaxed under every setting:
+    """Fourth review M1 / fifth review F3 (the owner's choice, pending): what a relaxed
+    decision does with purchased derivatives' stressed gains, under each setting -- documented,
+    not asserted as correct.  Feasible decisions at the default (runs 1 and 30, month 23,
+    paths 0 and 9003) buy no derivatives that gain under every named stress.
 
-    * ``relaxed_purchase_gains='count'`` (default): the least relaxation buys derivatives
-      gaining under both stresses (about +12.2k / +16.2k), which lower the measured cash
-      shortfall to about 44.9k at the price of about 6.2M of key-rate breach;
-    * ``'clip'`` (clip when relaxed): no such purchase; shortfall about 57.7k, key-rate
-      breach about 1.1M.
-    The multiplier does not move either (the relaxation's weights choose)."""
+    (a) ``relaxed_purchase_gains='clip'`` acts only on a decision relaxed on the cash
+    requirement (rows ``mincash`` / ``vm.*``): run 25 at month 23 is relaxed on the currency
+    and issuer limits alone (floor gap 0) and is bit-identical under both settings.
+
+    (b) The reviewer's 90% variant of run 25 (month 23) is relaxed on ``mincash``:
+    'count' (default): the least relaxation buys derivatives gaining under both stresses
+    (about +12.2k / +16.2k), which lower the measured shortfall to about 44.9k at the price
+    of about 6.2M of key-rate breach.  'clip' re-decides with the post-trade book's stressed
+    term capped at no gain (``cap_gains``) -- not per unit: a purchased hedge still offsets a
+    held derivative's loss, up to zero -- so the purchases gain under one stress and lose under
+    the other (+19.9k / -20.1k), the shortfall is about 57.8k and no key rate is breached
+    (the per-unit clip of the fourth round breached 1.08M).
+
+    (c) The bid-offer multiplier moves neither: over the plans phase 2 may choose from (the
+    minimisers of the weighted relaxation; ``solve.relaxed_range``) the bid-offer ranges by
+    less than 1e-3 of itself (1.4e-7 in the 90% cases, 2.3e-4 at run 25 as it is: the
+    relaxation's tolerance) -- the minimiser is unique up to that tolerance,
+    so a weight on the bid-offer has nothing to choose between (the plans at multipliers
+    1 and 5 differ in a row or two of equal value, the same bid-offer)."""
     from dataclasses import replace
     from almcore.portfoliolib import StrategySpec, strategy as pfs
+    from almcore.mandate import xmandate, solve
 
     def gains(inp, pl):
         hq, cq = dec.post_units(inp, pl)
         return [float(cq @ inp.cand.dvd[:, k]) for k in range(inp.cand.dvd.shape[1])]
+
+    def make(how, mult=1.0):
+        return pfs.make(StrategySpec('mandate', (('operating_cash', 0.70),
+                                                 ('relaxed_purchase_gains', how),
+                                                 ('bidoffer_mult', mult))), m.Strategy.defaults)
     for s, r in ((0, 1), (0, 30), (F.STRESS_DEC_ID, 30)):
         R = m.Path[s].Run[r]
         inp = R.Decision[23].inputs()
         assert inp.purchase_gains                        # the default: gains count
         assert min(gains(inp, R.decision(23)['plan'])) <= 1.0, (s, r)
     R = m.Path[0].Run[25]
-    inp = replace(R.Decision[23].inputs(), floor=0.9 * R.value_pre(23))
+    inp = R.Decision[23].inputs()
+    # (a)
+    pa, pb = make('count').decide(inp), make('clip').decide(inp)
+    assert pa.status == 'relaxed' and not pfs.cash_relaxed(pa)
+    assert {n.split('[')[0] for n, _, _ in pa.diagnostics['relaxation']} == {'limit.ccy',
+                                                                             'limit.issuer'}
+    for f in ('buy_rows', 'buy_units', 'sell_cohort', 'sell_row', 'sell_units', 'cash_delta'):
+        assert np.array_equal(getattr(pa, f), getattr(pb, f)), f
+    assert 'relaxed_clip' not in pb.diagnostics
+    # (b)
+    i90 = replace(inp, floor=0.9 * R.value_pre(23))
     out = {}
     for how in ('count', 'clip'):
         for mult in (1.0, 5.0):
-            sp = pfs.make(StrategySpec('mandate', (('operating_cash', 0.70),
-                                                   ('relaxed_purchase_gains', how),
-                                                   ('bidoffer_mult', mult))),
-                          m.Strategy.defaults)
-            pl = sp.decide(inp)
-            assert pl.status == 'relaxed'
+            pl = make(how, mult).decide(i90)
+            assert pl.status == 'relaxed' and pfs.cash_relaxed(pl)
             rel = pl.diagnostics['relaxation']
-            out[how, mult] = dict(gains=gains(inp, pl),
+            tv = pl.diagnostics['turnover']
+            out[how, mult] = dict(gains=gains(i90, pl),
                                   short=sum(v for n, _, v in rel if n.startswith('mincash')),
-                                  kr=sum(v for n, _, v in rel if n.startswith('kr[')))
+                                  kr=sum(v for n, _, v in rel if n.startswith('kr[')),
+                                  bo=tv['bidoffer_bonds'] + tv['bidoffer_derivs'])
+    c, k = out['count', 1.0], out['clip', 1.0]
+    assert min(c['gains']) > 1.0e4 and c['short'] == pytest.approx(44_900, rel=0.01)
+    assert c['kr'] == pytest.approx(6.2e6, rel=0.02)
+    assert min(k['gains']) < -1.0e4 < 1.0e4 < max(k['gains'])     # a hedge, not a free gain
+    assert k['short'] == pytest.approx(57_790, rel=0.01) and k['kr'] == 0.0
+    # (c)
     for how in ('count', 'clip'):
         assert out[how, 1.0]['short'] == pytest.approx(out[how, 5.0]['short'], rel=1e-6)
-    c, k = out['count', 1.0], out['clip', 1.0]
-    assert min(c['gains']) > 1.0e4 and c['short'] == pytest.approx(44_897, rel=0.01)
-    assert c['kr'] == pytest.approx(6.2e6, rel=0.02)
-    assert max(abs(x) for x in k['gains']) <= 1.0 and k['short'] == pytest.approx(57_739, rel=0.01)
-    assert k['kr'] == pytest.approx(1.08e6, rel=0.02)
+        assert out[how, 1.0]['bo'] == pytest.approx(out[how, 5.0]['bo'], rel=1e-6)
+    sp = make('count')
+    for x in (i90, replace(i90, cap_gains=True), inp):
+        pl = xmandate.decide(sp.mandate(x.settings.codes), *dec.to_mandate_objects(x),
+                             pricing=0, keep=True)
+        mm, _, _, sol = pl.diagnostics['_model']
+        bo = sum(sol.lp.obj_vec[t] for t in ('bidoffer_bonds', 'bidoffer_derivs', 'fx_cost'))
+        lo, hi = solve.relaxed_range(mm, sol.lp, bo)
+        assert pl.status == 'relaxed' and hi - lo <= 1e-3 * hi, (lo, hi)
 
 
 def test_swap_bought_off_mid_value_margin_no_fee(m):
@@ -1229,6 +1267,31 @@ def test_rule_swap_margin_raised_exactly_and_swaps_netted(m, s):
                 opposite = np.sign(-sgn * h.krd[i, col]) == np.sign(c.krd[ci, col]) != 0
                 if opposite:
                     assert h.free[i] - sold[i] <= 1e-6 * max(h.free[i], 1.0), (u, r_, i)
+
+
+def test_rule_unwinds_opposite_swap_before_sizing_sales(m):
+    """Fifth review F1b on the hedged fixture position (a 4M USD payer, 20y): with the default
+    key-rate band the rule unwinds the payer where its risk runs against the gap -- less
+    notional, its stressed margin released -- and does so before the liquidity sales are
+    sized, so it neither sells for the buffer the unwind removes nor leaves that cash idle
+    (sized after the sales, the first version held 1.21M of cash against floor + buffer of
+    99k).  Runs 27 / 28 keep the payer (no key-rate band) as buffer devices."""
+    from almcore.portfoliolib import StrategySpec, strategy as pfs
+    R = m.Path[0].Run[27]
+    inp = R.Decision[11].inputs()
+    keep = tuple((k, v) for k, v in R.strategy().params.items()
+                 if (k in pfs.MANDATE_KEYS or k in ('sale_mode', 'rebalance', 'buffer_use'))
+                 and k != 'kr_tol_rel')
+    pl = pfs.make(StrategySpec('rule', keep), m.Strategy.defaults).decide(inp)
+    k = pl.diagnostics['kr_rebalance']
+    h = inp.held
+    payer = int(np.argmax(np.where(h.deriv, np.abs(h.q) * h.notional, 0.0)))
+    assert k['swap_unwound'] >= 0.5 * abs(h.q[payer]) * h.notional[payer]
+    hq, cq = dec.post_units(inp, pl)
+    liq = float((np.asarray(inp.cash, float) + np.asarray(pl.cash_delta, float)) @ inp.fx)
+    need = float(inp.floor) + dec.post_buffer(inp, hq, cq)
+    assert pl.diagnostics.get('floor_gap', 0.0) <= 1e-6
+    assert need <= liq <= need + 0.10 * R.value_pre(11), (liq, need)
 
 
 def test_buffer_no_lookahead(m):

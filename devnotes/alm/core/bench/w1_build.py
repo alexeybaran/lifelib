@@ -69,7 +69,18 @@ def specs():
                                                                           ('reinvest_source',
                                                                            'hybrid'))),
                         merge=MergePolicy(threshold=12),
-                        label='W1 LP + reinvestment hybrid')}
+                        label='W1 LP + reinvestment hybrid'),
+            # fifth review F5: run 4 under the reinvestment target's other variants
+            13: RunSpec(horizon=T, strategy=StrategySpec('mandate', W1 + (('between', 'reinvest'),
+                                                                          ('reinvest_target',
+                                                                           'current'))),
+                        merge=MergePolicy(threshold=12),
+                        label="W1 LP + reinvestment, target 'current'"),
+            14: RunSpec(horizon=T, strategy=StrategySpec('mandate', W1 + (('between', 'reinvest'),
+                                                                          ('reinvest_target',
+                                                                           'at_next_decision'))),
+                        merge=MergePolicy(threshold=12),
+                        label="W1 LP + reinvestment, target 'at_next_decision'")}
 
 
 def kw():
