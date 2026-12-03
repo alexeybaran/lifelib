@@ -14,6 +14,18 @@ the portfolio the three unit-economics tables on one path:
   conditional valuation at that node (no look-ahead); NaN where not supplied;
 * ``K[row, node, j]`` value(shock j) - value(base) per unit at ``node`` for the shocks named
   ``k_labels[j]`` (local currency); optional.
+* ``last[row]`` (ABS-3) the model month of the row's last possible payment (a legal final
+  maturity: path-independent, known when the row is created), its maturity ``pk_last_pay``
+  -- read by decisions as the row's tenor and life.  Optional: when omitted, the last month
+  with a realised receipt is used, which reads the path after a node whenever the row's end
+  depends on the path (prepayment, calls): a supplier of path-dependent rows must state it.
+* ``L[row, node]`` (tenth-check review of ABS-3, M1) the model month of the row's last EXPECTED
+  receipt as of ``node`` -- the supplier's statement, independent of the model's horizon (it
+  may lie beyond it); NaN where not stated; a month before ``node`` means nothing more is
+  expected.  Decisions read it as the row's tenor (``expected_last``).  Where it is not stated
+  the core falls back to the last month of E with a receipt beyond a relative tolerance -- E
+  stops at the horizon, so that fallback truncates a longer tenor at the horizon: a supplier
+  whose rows outlive the horizon states L.
 
 Unlike a ``LegBook`` the rows were computed by a model, so a FlowBook is attached to one path
 (its tables are path data).  Names: ``ccy`` per row is a currency **name**, resolved when the
@@ -31,8 +43,12 @@ from .attach import Attached, LabelError, _lookup
 class FlowBook:
     kind = 'flows'
     E = None                      # (books pickled before the expected-receipts column)
+    last = None                   # (books pickled before the stated maturity)
+    L = None                      # (books pickled before the stated expected last month)
+    E_RTOL = 1e-12                # the fallback from E: a receipt counts beyond this x the row's largest
 
-    def __init__(self, contracts, ccy, R, V, conv, K=None, k_labels=(), source='', E=None):
+    def __init__(self, contracts, ccy, R, V, conv, K=None, k_labels=(), source='', E=None,
+                 last=None, L=None):
         n = len(contracts)
         self.contracts = tuple(contracts)
         self.ccy_names = tuple(ccy)
@@ -45,6 +61,8 @@ class FlowBook:
         self.k_labels = tuple(k_labels)
         self.conv = conv
         self.source = source
+        self.last = None if last is None else np.asarray(last, np.int64).reshape(n).copy()
+        self.L = None if L is None else np.asarray(L, dtype=float).reshape(n, -1).copy()
         self._init()
 
     def _init(self, origin=None, cost=None):
@@ -66,9 +84,13 @@ class FlowBook:
         self.pk_liq_rank = np.array([c.get('liq_rank', 60) for c in self.contracts], np.int64)
         from ..scenariolib.schema import node_date
         last = np.zeros(n, dtype=np.int64)
+        stated = getattr(self, 'last', None)
         for i in range(n):
-            nz = np.nonzero(self.R[i])[0]
-            m = int(nz[-1]) if len(nz) else -1
+            if stated is not None:
+                m = int(stated[i])
+            else:
+                nz = np.nonzero(self.R[i])[0]
+                m = int(nz[-1]) if len(nz) else -1
             last[i] = node_date(self.conv.base_date, m + 1)     # month m closes at node m + 1
         self.pk_last_pay = last
         self.pk_origin = (np.column_stack([np.full(n, -1), np.arange(n)]).astype(np.int64)
@@ -99,6 +121,34 @@ class FlowBook:
                 [self.conv.month(d) for d in self.pk_last_pay], dtype=np.int64)
         return x
 
+    def expected_last(self, node):
+        """[npkg] model month of each row's last expected receipt as of ``node`` (from E; the
+        tenor a decision at the node reads, core change 3); the stated maturity
+        (``pk_last_month``) where no expectation is supplied at the node; ``node - 1`` for a
+        row expected to receive nothing more."""
+        out = np.array(self.pk_last_month, dtype=np.int64)
+        node = int(node)
+        stated = np.zeros(len(out), bool)
+        L = getattr(self, 'L', None)
+        if L is not None and 0 <= node < L.shape[1]:
+            # the supplier's statement (independent of the horizon; tenth-check review, M1)
+            v = L[:, node]
+            stated = ~np.isnan(v)
+            out[stated] = np.maximum(v[stated], node - 1).astype(np.int64)
+        E = getattr(self, 'E', None)
+        if E is None or node < 0 or node >= E.shape[1] or stated.all():
+            return out
+        # fallback from E (truncated at the horizon): the last month with a receipt beyond a
+        # relative tolerance -- a residue of 1e-19 is not a receipt (review m2)
+        e = E[:, node, node:]
+        ok = ~np.isnan(e).any(axis=1) & ~stated
+        a = np.abs(np.nan_to_num(e))
+        nz = a > self.E_RTOL * a.max(axis=1, keepdims=True, initial=0.0)
+        any_ = nz.any(axis=1)
+        lastnz = e.shape[1] - 1 - np.argmax(nz[:, ::-1], axis=1)
+        out[ok] = np.where(any_[ok], node + lastnz[ok], node - 1)
+        return out
+
     def leg_units(self, q):
         return np.asarray(q, dtype=float)
 
@@ -128,9 +178,19 @@ def _copy(b, rows=None, origin=None, cost=None):
     out.K = None if b.K is None else b.K[rows]
     out.E = None if getattr(b, 'E', None) is None else b.E[rows]
     out.k_labels, out.conv, out.source = b.k_labels, b.conv, b.source
+    out.last = None if getattr(b, 'last', None) is None else b.last[rows]
+    out.L = None if getattr(b, 'L', None) is None else b.L[rows]
     out._init(origin=b.pk_origin[rows] if origin is None else origin,
               cost=b.pk_cost[rows] if cost is None else cost)
     return out
+
+
+def restate(book, like):
+    """``book`` (the same rows re-supplied, e.g. on another path) with the stable ids and the
+    price paid of ``like`` (core change 4, ABS-3)."""
+    if book.npkg != like.npkg:
+        raise ValueError(f'restate: {book.npkg} rows supplied for {like.npkg} carried')
+    return _copy(book, origin=like.pk_origin, cost=like.pk_cost)
 
 
 def take(book, rows):
@@ -161,6 +221,17 @@ def concat(books):
     else:
         out.K, out.k_labels = None, ()
     out.conv, out.source = books[0].conv, '+'.join(sorted({b.source for b in books}))
+    out.last = (np.concatenate([b.last for b in books])
+                if all(getattr(b, 'last', None) is not None for b in books) else None)
+    if out.last is None and any(getattr(b, 'last', None) is not None for b in books):
+        raise ValueError('concat: every flow book states its maturities (last) or none does')
+    if any(getattr(b, 'L', None) is not None for b in books):
+        nl = max(b.L.shape[1] for b in books if getattr(b, 'L', None) is not None)
+        out.L = np.concatenate([np.pad(b.L, ((0, 0), (0, nl - b.L.shape[1])), constant_values=np.nan)
+                                if getattr(b, 'L', None) is not None
+                                else np.full((b.npkg, nl), np.nan) for b in books])
+    else:
+        out.L = None
     out._init(origin=np.concatenate([b.pk_origin for b in books]),
               cost=np.concatenate([b.pk_cost for b in books]))
     return out
@@ -218,6 +289,10 @@ def value_risk(att, ctx, plan, shocked=None):
     for j, lab in enumerate(plan.labels):
         sh = plan.shocks[j]
         if b.K is not None and lab in b.k_labels:
+            if node >= b.K.shape[1] or np.isnan(b.K[:, node, b.k_labels.index(lab)]).any():
+                raise LabelError(f'flow book {b.source!r}: no risk {lab!r} supplied at node '
+                                 f'{node} (the FlowBook contract: K at every node a decision '
+                                 'reads the row)')
             lk[:, j] = b.K[:, node, b.k_labels.index(lab)]
         elif sh.kind == 'fx':
             continue                                   # package level below

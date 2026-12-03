@@ -1,0 +1,25 @@
+not finite                       caught
+lengths differ                   caught
+not a vector                     caught
+cost shape / finite              caught
+fx cost rate                     caught
+fx currencies                    caught
+negative purchase                caught
+negative sale                    caught
+row bought twice                 caught
+row not in pool                  caught
+unit not held                    caught
+sell_dq direction                caught
+beyond free units                caught
+applied: oversell                caught
+applied: encumbered              caught
+applied: cohort not held         caught
+applied: increases a holding     caught
+applied: new cohort units        caught
+fx rate                          caught
+fund / reinvest cost             caught
+reinvest rows                    caught
+buffer_after the core's          caught
+plan_from_units: lengths         caught
+plan_from_units: finite          caught
+residual snapped                 caught

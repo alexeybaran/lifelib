@@ -30,13 +30,15 @@ def dval(book, info, csas, ctx):
     return assetlib.values(assetlib.attach(dv, info, csas), ctx).pv
 
 
-def months_held(book, t):
+def months_held(book, t, v0=None):
     """Months each package has been held at month t (by its stable origin cohort; packages
-    held before the run: a large number)."""
+    held before the run: a large number, or -- given the run's first month ``v0``, the
+    haircuts' 'run' clock -- the months since the run began, 1 in month v0)."""
     org = np.asarray(book.pk_origin[:, 0], dtype=np.int64)
     born_ = np.where(org >= MERGE_BASE, org - MERGE_BASE - 1,
                      np.where(org >= FLOW_BASE, org - FLOW_BASE - 1, org - 1))
-    return np.where(org > 0, t - born_, 10**6).astype(np.int64)
+    pre = 10**6 if v0 is None else t - v0 + 1
+    return np.where(org > 0, t - born_, pre).astype(np.int64)
 
 
 def ccy_vector(pairs, currencies):
@@ -70,6 +72,31 @@ def par_pool(tpl, ctx, info, csas, par_rates):
     r = par_rates(tpl, u0, u1)
     return assetlib.attach(assetlib.reprice(tpl, [float(x) for x in r]), info, csas,
                            label=f'candidates at node {ctx.as_of}')
+
+
+_POOL_KEYS = {}
+_POOL_LOCK = __import__('threading').Lock()
+
+
+def pool_key(swap_bp, fx_cost, xccy_bp):
+    """An int naming the strike costs of a struck pool (S3: the pool of a decision month is
+    computed once per path and read by every run with the same costs -- ``Path.pool_struck``;
+    a Cell argument must be an integer to have a declared range).  Interned for the process,
+    under a lock (workers on free-threaded Python)."""
+    k = (float(swap_bp), float(fx_cost), float(xccy_bp))
+    with _POOL_LOCK:
+        if k not in _POOL_KEYS:
+            _POOL_KEYS[k] = len(_POOL_KEYS)
+        return _POOL_KEYS[k]
+
+
+def pool_costs(key):
+    """The strike costs ``pool_key`` named ``key``."""
+    with _POOL_LOCK:
+        for k, v in _POOL_KEYS.items():
+            if v == key:
+                return k
+    raise KeyError(f'no pool key {key}')
 
 
 def struck_pool(tpl, ctx, info, csas, par_rates, swap_bp, fx_cost, xccy_bp=0.5):
@@ -214,6 +241,50 @@ def plan_trades(pl, t, new, cohort, val, haircut, held, C, fx=None, csa_ccy=None
         tc = tc + cash_
         hl = hl + lost
     return dq, tc, hl
+
+
+def core_sale_cost(strategy, books, vals, fx, as_of, ctx, pl, C, rep):
+    """[C] the core's cost of a plan's sales (tenth check MAJOR-1(b)): units x cash-part value
+    x the core's half-spread (``Strategy.half_spreads``, the base class's: a strategy that
+    overrides it does not set the price of its own sales), in the reporting currency -- as
+    ``funding_sale`` charges it."""
+    from almcore.portfoliolib.strategy import Strategy
+    out = np.zeros(C)
+    ds = sorted({int(d) for d in pl.sell_cohort})
+    if not ds:
+        return out
+    hs = Strategy.half_spreads(strategy, books, ds, vals, fx, as_of, ctx=ctx)
+    tot = 0.0
+    for d, r, u in zip(pl.sell_cohort, pl.sell_row, pl.sell_units):
+        d, r = int(d), int(r)
+        tot += float(u) * float(vals[d].pvc[r]) * float(hs[d][r])
+    out[rep] = tot
+    return out
+
+
+def check_fund(fp, where, strategy, held, books, vals, fx, as_of, ctx, C, rep):
+    """A funding plan (the strategy's ``fund``: the core's or an override) checked: shapes,
+    cohorts held, and the cost of its sales the core's (tenth check MAJOR-1(b)); the sales
+    themselves are checked where the plan is applied (``Run.trades``).  Returns the plan."""
+    from almcore.portfoliolib import plancheck as pc
+    pc.check_shapes(fp, C, where)
+    for d in sorted({int(x) for x in fp.sell_cohort}):
+        if d not in held:
+            raise pc.PlanError(f'{where}: sale from cohort {d}, which the run does not hold')
+    pc.check_cost(fp, core_sale_cost(strategy, books, vals, fx, as_of, ctx, fp, C, rep), C, where)
+    return fp
+
+
+def core_buy_cost(pl, price, half_spread, C, rep):
+    """[C] the core's cost of a monthly reinvestment's purchases (tenth check MAJOR-1(c)):
+    units x price x the core's half-spread of the pool row, reporting -- as
+    ``saa.reinvest_plan`` charges it."""
+    out = np.zeros(C)
+    rows = np.asarray(pl.buy_rows, np.int64)
+    if len(rows):
+        out[rep] = float(np.asarray(pl.buy_units, float)
+                         @ (np.asarray(price, float)[rows] * np.asarray(half_spread, float)[rows]))
+    return out
 
 
 def plan_fx(pl, C, fxv):

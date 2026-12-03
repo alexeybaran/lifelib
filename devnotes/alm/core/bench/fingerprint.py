@@ -7,7 +7,8 @@ between two machines (orchestrator, seventh check: W1's base at month 11 differe
 
 Items, in order:
   * the cached inputs the build reads: the opening book and the candidate templates
-    (``prepare_books``, ``ALM_BUILD/books``), every array of each LegBook;
+    (``prepare_books``, ``ALM_BUILD/books``), every attribute of each LegBook (arrays,
+    contracts, names, netting / currency / cost package fields; strings as text);
   * per package (W1: exported ``core_model`` and compiled ``core_model_cy``; the fixture's
     exported package): the attached opening book's arrays; the liability payment and value,
     the market context (every array of ``Path.ctx(t)``), FX (``Path.fxv``) and cash
@@ -28,14 +29,22 @@ import numpy as np  # noqa: E402
 
 
 def _arrays(obj, prefix='', depth=0):
-    """[(name, ndarray)] of an object's numeric arrays and scalars, recursively (dicts, lists,
-    tuples, objects' __dict__ / __slots__), sorted by name."""
+    """[(name, ndarray)] of an object's arrays, scalars and strings, recursively (dicts, lists,
+    tuples, objects' __dict__ / __slots__), sorted by name; strings and object arrays as their
+    UTF-8 text (eighth check m-11: netting sets, CSA keys and other names are what a stale
+    book got wrong)."""
     out = []
-    if depth > 4 or obj is None or isinstance(obj, (str, bytes)):
+    if depth > 8 or obj is None or callable(obj) and not hasattr(obj, '__dict__'):
+        return out
+    if isinstance(obj, (str, bytes)):
+        out.append((prefix, np.frombuffer(obj.encode() if isinstance(obj, str) else obj,
+                                          np.uint8)))
         return out
     if isinstance(obj, np.ndarray):
-        if obj.dtype.kind in 'biuf':
+        if obj.dtype.kind in 'biufb':
             out.append((prefix, obj))
+        else:
+            out.append((prefix, np.frombuffer(repr(obj.tolist()).encode(), np.uint8)))
         return out
     if isinstance(obj, (bool, int, float, np.number)):
         out.append((prefix, np.asarray(obj)))
@@ -48,7 +57,7 @@ def _arrays(obj, prefix='', depth=0):
         if obj and all(isinstance(x, (int, float, np.number)) for x in obj):
             out.append((prefix, np.asarray(obj, float)))
             return out
-        for i, x in enumerate(obj[:64]):
+        for i, x in enumerate(obj):
             out += _arrays(x, f'{prefix}[{i}]', depth + 1)
         return out
     d = getattr(obj, '__dict__', None)
@@ -101,16 +110,21 @@ def _line(model, pkg, item, value):
 
 
 def _book(model, tag, book):
+    """Every attribute of a LegBook: its arrays, contracts (dicts of names and terms), names,
+    package fields (netting, currency, cost, ratios, origin) and conventions."""
     for k in sorted(book.a):
         _line(model, 'inputs', f'{tag}.a.{k}', np.asarray(book.a[k]))
-    for k in ('lg_deriv', 'pk_lo', 'pk_leg', 'pk_ratio'):
-        if hasattr(book, k):
-            _line(model, 'inputs', f'{tag}.{k}', np.asarray(getattr(book, k)))
+    for k in sorted(vars(book)):
+        if k != 'a':
+            _line(model, 'inputs', f'{tag}.{k}', {k: getattr(book, k)})
 
 
 def _model(model, pkg, m, runs, months=13):
     P = m.Path[0]
-    _line(model, pkg, 'opening_book', {k: np.asarray(v) for k, v in P.opening_book().a.items()})
+    ob = P.opening_book()
+    _line(model, pkg, 'opening_book', {k: np.asarray(v) for k, v in ob.a.items()})
+    _line(model, pkg, 'opening_book.attributes',
+          {k: v for k, v in vars(ob).items() if k != 'a'})
     for t in range(months):
         _line(model, pkg, f'liab_payment[{t}]', P.liab_payment(t))
         try:                        # valued at the build's closes only
@@ -140,10 +154,9 @@ def run(args):
         folder = args[args.index('w1') + 1]
         import w1_build  # noqa: F401  (bench/: the W1 definition)
         _book('w1', 'opening_book', pb.get_book(w1_build.N_OPEN))
-        for i, b in enumerate(pb.get_templates(w1_build.T, w1_build.N_ISSUERS)
-                              if not isinstance(pb.get_templates(w1_build.T, w1_build.N_ISSUERS),
-                                                dict) else []):
-            _book('w1', f'templates[{i}]', b)
+        tpl = pb.get_templates(w1_build.T, w1_build.N_ISSUERS)
+        for k in sorted(tpl):            # {decision month: LegBook} (eighth check m-11)
+            _book('w1', f'templates[{k}]', tpl[k])
         for pkg in ('core_model', 'core_model_cy'):
             try:
                 m = export.load(folder, pkg)
@@ -169,7 +182,13 @@ def compare(a, b):
     A, B = ld(a), ld(b)
     n = 0
     for k in A:
-        if k in B and A[k]['sha256'] != B[k]['sha256']:
+        if k not in B:
+            continue
+        if 'sha256' not in A[k] or 'sha256' not in B[k]:      # an item that raised (eighth m-11)
+            print(k, 'error:', A[k].get('error', 'ok'), '|', B[k].get('error', 'ok'))
+            n += 'sha256' in A[k] or 'sha256' in B[k]
+            continue
+        if A[k]['sha256'] != B[k]['sha256']:
             n += 1
             print(k, 'sum', A[k]['sum'], 'vs', B[k]['sum'])
     print(n, 'items differ of', len(set(A) & set(B)), 'in both;',

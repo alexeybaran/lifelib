@@ -429,6 +429,49 @@ def _prepare(contracts, conv, memo=None):
     return book
 
 
+def dated_book(contracts, conv, *, leg_pkg, ccy, disc, zs, cf_lo, cf_date, cf_amount):
+    """A book of FIXED dated flows built from arrays (ABS-3): the flows a model projects -- a
+    Cell-modelled asset's expected cash as of a node -- valued and risk-measured by the leg
+    kernel like any contract's.  Leg ``l`` belongs to package ``leg_pkg[l]`` (non-decreasing:
+    the legs of a package are contiguous, packages 0..len(contracts)-1), is paid in currency
+    ``ccy[l]`` and discounted on role ``disc[l]`` (names, resolved by ``attach``) with
+    z-spread ``zs[l]``; its flows are ``cf_lo[l]..cf_lo[l+1]`` of ``cf_date`` (serials) and
+    ``cf_amount`` (per unit, signed).  Cash-instrument legs (not derivative), ratio 1."""
+    leg_pkg = np.asarray(leg_pkg, dtype=np.int64)
+    nleg, npkg = len(leg_pkg), len(contracts)
+    if nleg and (np.any(np.diff(leg_pkg) < 0) or leg_pkg[0] < 0 or leg_pkg[-1] >= npkg):
+        raise ValueError('dated_book: leg_pkg must be non-decreasing package numbers')
+    nm = _Names()
+    lg_ccy = np.array([nm.code('ccy', c) for c in ccy], dtype=np.int32)
+    lg_disc = np.array([nm.code('curve', c) for c in disc], dtype=np.int32)
+    cf_lo = np.asarray(cf_lo, dtype=np.int64)
+    date = np.asarray(cf_date, dtype=np.int32)
+    nf = len(date)
+    if len(cf_lo) != nleg + 1 or cf_lo[0] != 0 or cf_lo[-1] != nf or len(cf_amount) != nf:
+        raise ValueError('dated_book: cf_lo must bound the flows of every leg')
+    z = np.zeros(nf)
+    zi = np.zeros(nf, dtype=np.int32)
+    u, inv = np.unique(date, return_inverse=True)
+    a = {"cf_lo": cf_lo, "lg_ccy": lg_ccy, "lg_disc": lg_disc,
+         "lg_proj": -np.ones(nleg, np.int32), "lg_index": -np.ones(nleg, np.int32),
+         "lg_zs": np.asarray(zs, dtype=float).reshape(nleg).copy(),
+         "cf_kind": np.full(nf, FIXED, np.int32), "cf_date": date.copy(),
+         "cf_amount": np.asarray(cf_amount, dtype=float).copy(), "cf_nominal": z,
+         "cf_accrual_period": z.copy(), "cf_gearing": z.copy(), "cf_spread": z.copy(),
+         "cf_fixing_date": zi, "cf_index_start": zi.copy(), "cf_index_end": zi.copy(),
+         "cf_index_tau": z.copy(),
+         "cf_month": np.array([conv.month(int(d)) for d in u], dtype=np.int32)[inv]
+         if nf else np.zeros(0, np.int32)}
+    for c in contracts:
+        nm.code('netting', c.get("netting_set"))
+    counts = np.bincount(leg_pkg, minlength=npkg) if nleg else np.zeros(npkg, np.int64)
+    b = LegBook.__new__(LegBook)
+    b._from_arrays(list(contracts), conv, nm.tables(), a, np.zeros(nleg, bool),
+                   np.concatenate([[0], np.cumsum(counts)]).astype(np.int64),
+                   np.arange(nleg, dtype=np.int64), np.ones(nleg))
+    return b
+
+
 def take(book, pkgs):
     """The sub-book of packages ``pkgs`` (in that order): a cohort = take(candidates, rows).
     Name tables are kept; origins and cost columns follow the packages."""

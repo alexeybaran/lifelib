@@ -1,0 +1,59 @@
+{
+ "runs": [
+  11,
+  12
+ ],
+ "months": 1000000000,
+ "seconds": {
+  "exported": 73.44504742999925,
+  "bind": 0.018806197000230895,
+  "bound_compiled": 32.322404868999
+ },
+ "horizon": 600,
+ "beyond_declared_range": "IndexError: Path.Run.cash: argument index out of range. Expected t in [-1, 601). Sample the required indices or set 'cells_param_size' in the spec.",
+ "worst_rel": 0.0,
+ "not_bit_equal": {},
+ "detail": {
+  "11.cash": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "11.value": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "11.coll": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "11.units": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "12.cash": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "12.value": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "12.coll": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "12.units": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "liab.value": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "liab.kr": {
+   "equal": true,
+   "rel": 0.0
+  }
+ }
+}
+

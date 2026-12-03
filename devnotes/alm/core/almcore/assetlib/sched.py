@@ -25,8 +25,21 @@ CACHE_FILE = os.environ.get("ALMCORE_SCHED_CACHE",
                             os.path.join(os.path.expanduser(os.environ.get("ALM_BUILD", "~/alm_build/core1")),
                                          "sched_cache.pkl"))
 # the cache is versioned by this module's source: a schedule generator change invalidates it
+# and by the external BondPortfolio model's files (eighth check m-8)
+_h = __import__("hashlib").sha1()
 with open(__file__.replace(".pyc", ".py"), "rb") as _f:
-    VERSION = __import__("hashlib").sha1(_f.read()).hexdigest()[:12]
+    _h.update(_f.read())
+_bp = os.environ.get("BP_MODEL", os.path.expanduser("~/src/lifelib-assets/bond_portfolio/BondPortfolio"))
+if os.path.isdir(_bp):
+    for _dp, _dn, _fn in sorted(os.walk(_bp)):
+        _dn.sort()
+        if "__pycache__" in _dp:
+            continue
+        for _n in sorted(_fn):
+            _h.update(_n.encode())
+            with open(os.path.join(_dp, _n), "rb") as _f:
+                _h.update(_f.read())
+VERSION = _h.hexdigest()[:12]
 CACHE = {}
 if os.path.exists(CACHE_FILE):
     try:

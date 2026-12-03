@@ -127,10 +127,33 @@ def bond_half_spread(book, st):
     """[npkg]: each package's half-spread on the price of its cash instruments: the
     contract's ``half_spread``, else by its rating (``Settings.bond_half_spread``), else
     ``bond_cost``."""
-    table = dict(st.bond_half_spread)
-    con = getattr(book, 'contracts', None) or [{}] * book.npkg
-    return np.array([float(c.get('half_spread', table.get(c.get('rating'), st.bond_cost)))
-                     for c in con[:book.npkg]] + [st.bond_cost] * max(0, book.npkg - len(con)))
+    cache = _cache(book)
+    key = ('half_spread', tuple(st.bond_half_spread), float(st.bond_cost))
+    hit = cache.get(key)
+    if hit is None:
+        table = dict(st.bond_half_spread)
+        con = getattr(book, 'contracts', None) or [{}] * book.npkg
+        hit = cache[key] = np.array(
+            [float(c.get('half_spread', table.get(c.get('rating'), st.bond_cost)))
+             for c in con[:book.npkg]] + [st.bond_cost] * max(0, book.npkg - len(con)))
+    return hit.copy()
+
+
+def _cache(book):
+    """The per-book cache of what depends on the book's contracts and arrays only (S2: built
+    once per cohort, not at every decision; a book's arrays are fixed once built)."""
+    d = getattr(book, '__dict__', None)
+    return d.setdefault('_codes', {}) if d is not None else {}
+
+
+def _pkg_entries(book):
+    """(package of each package-leg entry, its leg) of a book, once per book."""
+    cache = _cache(book)
+    hit = cache.get('entries')
+    if hit is None:
+        hit = cache['entries'] = (np.repeat(np.arange(book.npkg), np.diff(book.pk_lo)),
+                                  np.asarray(book.pk_leg))
+    return hit
 
 
 DERIV_NONE, DERIV_IRS, DERIV_XCCY, DERIV_FXFWD = 0, 1, 2, 3
@@ -167,15 +190,20 @@ def deriv_notional(att, fx):
     out = np.zeros(n)
     if getattr(b, 'kind', 'legs') != 'legs' or n == 0:
         return out
-    a = b.a
-    nf = np.diff(a['cf_lo'])
-    leg_nom = np.zeros(b.nleg)
-    np.maximum.at(leg_nom, np.repeat(np.arange(b.nleg), nf), np.abs(a['cf_nominal']))
-    pe = np.repeat(np.arange(n), np.diff(b.pk_lo))
-    le = np.asarray(b.pk_leg)
-    ke = np.asarray(att.lg_ccy)[le]
-    der = np.asarray(b.lg_deriv)[le]
-    np.maximum.at(out, pe[der], np.abs(b.pk_ratio[der]) * leg_nom[le[der]] * np.asarray(fx)[ke[der]])
+    cache = _cache(b)
+    hit = cache.get('deriv_notional')
+    if hit is None:
+        a = b.a
+        nf = np.diff(a['cf_lo'])
+        leg_nom = np.zeros(b.nleg)
+        np.maximum.at(leg_nom, np.repeat(np.arange(b.nleg), nf), np.abs(a['cf_nominal']))
+        pe, le = _pkg_entries(b)
+        der = np.asarray(b.lg_deriv)[le]
+        # the per-entry nominal, fx applied per call (the same product, in the same order)
+        hit = cache['deriv_notional'] = (pe[der], le[der],
+                                         np.abs(b.pk_ratio[der]) * leg_nom[le[der]])
+    pd, ld, base = hit
+    np.maximum.at(out, pd, base * np.asarray(fx)[np.asarray(att.lg_ccy)[ld]])
     return out
 
 
@@ -317,10 +345,11 @@ def expected_ladder(att, ctx, edges, C):
             out[np.arange(b.npkg), att.lg_ccy, k] = s
         return out
     a = b.a
-    kb = att.kbook
     date = int(ctx.date)
-    nf = np.diff(a['cf_lo'])
-    leg = np.repeat(np.arange(b.nleg), nf)
+    cache = _cache(b)
+    leg = cache.get('flow_leg')
+    if leg is None:
+        leg = cache['flow_leg'] = np.repeat(np.arange(b.nleg), np.diff(a['cf_lo']))
     live = a['cf_date'] > date
     q = np.nonzero(live)[0]
     if not len(q):
@@ -364,8 +393,8 @@ def expected_ladder(att, ctx, edges, C):
     lad_leg = np.bincount(leg[ok] * B + bk[ok], amt[ok], minlength=b.nleg * B).reshape(b.nleg, B)
     lad_leg = np.cumsum(lad_leg, axis=1)
     ccy = att.lg_ccy
-    pe = np.repeat(np.arange(b.npkg), np.diff(b.pk_lo))
-    np.add.at(out, (pe, ccy[b.pk_leg]), b.pk_ratio[:, None] * lad_leg[b.pk_leg])
+    pe, le = _pkg_entries(b)
+    np.add.at(out, (pe, ccy[le]), b.pk_ratio[:, None] * lad_leg[le])
     return out
 
 
@@ -400,6 +429,8 @@ def unit_table(att, uv, ctx, st: Settings, *, issuers=None, t=0, q=None, free=No
     ns.deriv = np.asarray(b.pk_has_deriv, dtype=bool) & (ns.kind != KIND_CASH)
     ns.netting = np.asarray(att.pk_netting, dtype=np.int64)
     last = np.asarray(b.pk_last_month) if n else np.zeros(0, np.int64)
+    if b.kind == 'flows' and n:
+        last = b.expected_last(int(ctx.as_of))      # as of the node (core change 3, ABS-3)
     ns.last = last
     ns.tenor = np.maximum(last - int(ctx.as_of) + 1, 0)
     ns.v = np.asarray(uv.pv, float)
@@ -407,8 +438,7 @@ def unit_table(att, uv, ctx, st: Settings, *, issuers=None, t=0, q=None, free=No
     ns.vcash = np.asarray(uv.pvc, float) / fx[ns.ccy] if n else np.zeros(0)
     lv = np.asarray(uv.lv, float)
     vccy = np.zeros((n, C))
-    pe = np.repeat(np.arange(n), np.diff(b.pk_lo))
-    le = np.asarray(b.pk_leg)
+    pe, le = _pkg_entries(b)
     ke = np.asarray(att.lg_ccy)[le]
     np.add.at(vccy, (pe, ke), b.pk_ratio * lv[le] * fx[ke])
     ns.vccy = vccy
@@ -460,6 +490,22 @@ def unit_table(att, uv, ctx, st: Settings, *, issuers=None, t=0, q=None, free=No
     ns.min = np.zeros(n)
     ns.months = months
     return ns
+
+
+def empty_held(like):
+    """A unit table of no held units with the columns (and column shapes) of ``like`` (the
+    decision's candidate table) plus the held-only ones: a decision on an empty book (every
+    unit sold or matured; a funding trial below its answer)."""
+    out = SimpleNamespace(n=0)
+    for k, v in vars(like).items():
+        if isinstance(v, np.ndarray):
+            out.__dict__[k] = v[:0]
+    zi = np.zeros(0, np.int64)
+    for k in ('cohort', 'row', 'origin_cohort', 'origin_row'):
+        out.__dict__.setdefault(k, zi)
+    for k in ('q', 'free', 'haircut', 'wcf'):
+        out.__dict__.setdefault(k, np.zeros(0))
+    return out
 
 
 def stack(tables, canonical=False):
@@ -698,6 +744,73 @@ def liquidity_after(inp: DecisionInputs, plan):
     buf = post_buffer(inp, *post_units(inp, plan))
     need = float(inp.floor) + buf
     return dict(liquidity=liq, buffer=buf, required=need, gap=max(0.0, need - liq))
+
+
+def plan_from_units(inp: DecisionInputs, buy=None, sell=None, *, status='custom',
+                    method='custom', diagnostics=None):
+    """A TradePlan from units -- the one thing a strategy has to decide (eighth check: writing a
+    strategy meant filling twenty TradePlan fields consistently with the unit tables).
+    ``buy`` [n_cand]: units of each candidate bought (>= 0); ``sell`` [n_held]: units of each
+    held unit sold (>= 0, reducing |q|, at most ``free``).  Prices, settlement cash, currency,
+    the bid-offer cost (``cost``, local) and the cash change are taken from the unit tables;
+    ``diagnostics`` gains ``buffer_after`` (the post-plan buffer, which the model holds after
+    the decision) and ``floor_gap`` (the floor contract checked on the plan,
+    ``liquidity_after``).  No FX conversion: a purchase settles in its own currency."""
+    from .tradeplan import TradePlan
+    c, h = inp.cand, inp.held
+    C = len(inp.fx)
+    fx = np.asarray(inp.fx, float)
+    from .plancheck import PlanError, TOL
+    nh = 0 if h is None else h.n
+    bu = np.zeros(c.n) if buy is None else np.asarray(buy, float)
+    su = np.zeros(nh) if sell is None else np.asarray(sell, float)
+    # tenth check m-1: lengths and numbers checked here, not left to numpy (a short vector
+    # was accepted, NaN dropped); the model names the strategy, run and month (Decision.plan)
+    if bu.shape != (c.n,):
+        raise PlanError(f'plan_from_units: buy has shape {bu.shape}, the candidates {c.n} rows')
+    if su.shape != (nh,):
+        raise PlanError(f'plan_from_units: sell has shape {su.shape}, the held units {nh} rows')
+    for name, x in (('buy', bu), ('sell', su)):
+        if not np.all(np.isfinite(x)):
+            i = int(np.nonzero(~np.isfinite(x))[0][0])
+            raise PlanError(f'plan_from_units: {name}[{i}] = {x[i]!r} is not finite')
+        if (x < 0).any():
+            i = int(np.nonzero(x < 0)[0][0])
+            raise PlanError(f'plan_from_units: {name}[{i}] = {x[i]} < 0 (units bought and sold '
+                            'are >= 0)')
+    if nh and (su - np.asarray(h.free, float) > TOL * np.maximum(1.0, np.abs(h.free))).any():
+        i = int(np.nonzero(su - np.asarray(h.free, float) > TOL * np.maximum(1.0, np.abs(h.free)))[0][0])
+        raise PlanError(f'plan_from_units: sell[{i}] = {su[i]} exceeds the free units {h.free[i]}')
+    bi = np.nonzero(bu > 0)[0]
+    si = np.nonzero(su > 0)[0]
+    cost = np.zeros(C)
+    delta = np.zeros(C)
+    # a purchase pays its cash part's bid-offer as a fee; its derivative part is struck off-mid
+    # and the bid-offer is posted through the margin on the day-one value (as the optimiser
+    # and the rule book it; ninth check M1: the whole cost was charged, the derivative's twice)
+    np.add.at(cost, c.ccy[bi], bu[bi] * c.cost_cash[bi] / fx[c.ccy[bi]])
+    np.add.at(delta, c.ccy[bi], -bu[bi] * (c.vcash[bi] + c.cost_deriv[bi] / fx[c.ccy[bi]]))
+    if len(si):
+        sg = np.sign(h.q[si])
+        np.add.at(cost, h.ccy[si], su[si] * h.cost[si] / fx[h.ccy[si]])
+        np.add.at(delta, h.ccy[si], su[si] * sg * h.vcash[si] * (1.0 - h.haircut[si]))
+    delta -= cost
+    zi = np.zeros(0, np.int64)
+    pl = TradePlan(as_of=int(inp.as_of), status=status, method=method, ncur=C,
+                   buy_rows=c.row[bi], buy_units=bu[bi], buy_price=c.v[bi],
+                   buy_cash=c.vcash[bi], buy_ccy=c.ccy[bi],
+                   sell_cohort=h.cohort[si] if len(si) else zi,
+                   sell_row=h.row[si] if len(si) else zi, sell_units=su[si],
+                   sell_dq=-np.sign(h.q[si]) * su[si] if len(si) else np.zeros(0),
+                   sell_price=h.v[si] if len(si) else np.zeros(0),
+                   sell_cash=h.vcash[si] if len(si) else np.zeros(0),
+                   sell_ccy=h.ccy[si] if len(si) else zi,
+                   fx_from=zi, fx_to=zi, fx_amount=np.zeros(0), fx_rate=np.zeros(0),
+                   fx_cost_rate=0.0, cost=cost, cash_delta=delta,
+                   diagnostics=dict(diagnostics or {}))
+    chk = liquidity_after(inp, pl)
+    pl.diagnostics.update(buffer_after=chk['buffer'], floor_gap=chk['gap'])
+    return pl
 
 
 def _idkey(c):

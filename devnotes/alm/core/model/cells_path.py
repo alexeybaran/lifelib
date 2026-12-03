@@ -58,6 +58,16 @@ def fxv(t):
     return np.array([c.fx_today(k) for k in range(C)])
 
 
+def pool_struck(dm, key):
+    """(pool, cost per unit): the candidate pool offered at the close of month dm, struck on
+    this path's market at the costs ``key`` names (``mh.pool_key``) -- computed once per path
+    and read by every run on it whose costs are the same (S3: a trial of a funding solve no
+    longer re-prices the pool; released with the path).  ``Decision.pool_struck`` reads it."""
+    sw, fx, xc = mh.pool_costs(key)
+    return mh.struck_pool(Universe.template(dm), ctx(dm), Scenarios.set_info(), Universe.csas,
+                          Universe.par_rates, sw, fx, xc)
+
+
 def risk_plan():
     """Risk columns of decisions: the risk shocks (no stresses), routed analytic / context."""
     return assetlib.RiskPlan(Scenarios.shock_list[:n_risk], set_info())

@@ -96,7 +96,7 @@ def opening():
             raise ValueError(f'FromRun(s={o.s}, r={o.r}, t={o.t}): a run opening at node v0 = '
                              f'{v0()} starts from the state after month v0 - 1 = {t0}')
         src = Runs.state(o.s, o.r, o.t)
-        books = {d: assetlib.attach(b, info, Universe.csas, label=f'cohort {d}')
+        books = {d: assetlib.attach(resupplied(b), info, Universe.csas, label=f'cohort {d}')
                  for d, b in src['books'].items()}
         return {'books': books, 'q': dict(src['q']), 'enc': dict(src['enc']),
                 'cash': np.array(src['cash']), 'coll': np.array(src['coll']), 'shared': False,
@@ -122,6 +122,21 @@ def opening():
                                    for d in books)
     return {'books': books, 'q': q, 'enc': enc, 'cash': cash, 'coll': coll, 'shared': False,
             'coll_cash': True, 'stated': stated}
+
+
+def resupplied(b):
+    """A carried book on this path (core change 4, ABS-3).  A FlowBook's tables are the data
+    of the path it was computed on: carried to another path (a forward view opening from a run
+    on its base path), its receipts, values and expectations after the node would be the base
+    path's future.  Rows that carry a ``supply_key`` (their supplier can state them on any
+    path) are re-supplied by this path's supplier (``Supplier.resupply(keys)``), keeping their
+    stable ids and the price paid; other books are carried as they are."""
+    if getattr(b, 'kind', 'legs') != 'flows' or not b.npkg:
+        return b
+    keys = tuple(c.get('supply_key') for c in b.contracts)
+    if any(k is None for k in keys):
+        return b
+    return assetlib.flowbook.restate(P.Supplier.resupply(keys), b)
 
 
 def opening_coll():
@@ -290,7 +305,8 @@ def haircut_rates(d, t, on):
     if hc is None or not hc.any(on):
         return 0.0
     b = cohort(d)
-    return hc.apply(haircut_masks(d, on), b.npkg, mh.months_held(b, t))
+    return hc.apply(haircut_masks(d, on), b.npkg,
+                    mh.months_held(b, t, v0() if hc.clock == 'run' else None))
 
 
 def haircut_masks(d, on):
@@ -435,6 +451,11 @@ def plan(t):
     the holdings left (``mh.with_funding``).  Other months: the funding rule if needed."""
     if is_decision(t):
         dp = decision(t)['plan']
+        # the inputs the plan was decided on (FW-1, 4d9c8d8: not computed again for the
+        # funding below), taken out of the decision's record here so that they are released
+        # with this month instead of held for the run's life (+117 MB on W1's LP run); were
+        # plan(t) computed again they would be rebuilt from the decision's item
+        inp_kept = decision(t).pop('inputs', None)
         # the decision's requirement (second review N1): floor + the buffer of the book the
         # decision ends with (the strategy's post-plan number; the pre-trade one if absent)
         post = float(dp.diagnostics.get('buffer_after', decision(t)['buffer']))
@@ -452,7 +473,7 @@ def plan(t):
         # requirement on the book left (the decision's inputs) and sells what is still
         # missing, at most three passes; what remains is ``floor_gap``
         cashflow = param('buffer_method') in ('cashflow', 'stress')
-        inp = Decision[t].inputs()
+        inp = inp_kept if inp_kept is not None else Decision[t].inputs()
         h = inp.held
         combined = dp
         pb0 = dec.post_buffer(inp, *dec.post_units(inp, dp))
@@ -472,6 +493,8 @@ def plan(t):
             fp = strategy().fund(q, enc(t - 1), books(t - 1), vals(t), need, sale_haircuts(t),
                                  t, C, REP, relief=relief, fx=P.fxv(t), ctx=ctx(t),
                                  relief_free=free)
+            mh.check_fund(fp, fund_where(t), strategy(), qty(t - 1), books(t - 1), vals(t),
+                          P.fxv(t), t, ctx(t), C, REP)
             if not len(fp.sell_units):
                 break
             combined = mh.with_funding(combined, fp)
@@ -489,8 +512,16 @@ def plan(t):
         if param('between') == 'reinvest':
             return reinvest(t)['plan']
         return pf.empty_plan(t, C, status='none', method='none')
-    return strategy().fund(qty(t - 1), enc(t - 1), books(t - 1), vals(t), need,
-                           sale_haircuts(t), t, C, REP, fx=P.fxv(t), ctx=ctx(t))
+    fp = strategy().fund(qty(t - 1), enc(t - 1), books(t - 1), vals(t), need,
+                         sale_haircuts(t), t, C, REP, fx=P.fxv(t), ctx=ctx(t))
+    return mh.check_fund(fp, fund_where(t), strategy(), qty(t - 1), books(t - 1), vals(t),
+                         P.fxv(t), t, ctx(t), C, REP)
+
+
+def fund_where(t):
+    """How an error in month t's funding plan names it."""
+    return (f'strategy {strategy().kind!r}, run {trial_id()} ({run_spec().label}), funding '
+            f'plan at month {t}')
 
 
 # ------------------------------------------------------------------------------ SAA, reinvestment
@@ -673,7 +704,9 @@ def reinvest(t):
     # part (struck: worth -its bid-offer) posts that bid-offer as margin (fourth round)
     hd = np.asarray(pool.book.pk_has_deriv, bool)
     posting = np.where(hd, np.maximum(-np.asarray(v.pvd, float), 0.0), 0.0)
-    costs = strategy().half_spreads({0: pool}, (0,))[0]
+    # the core's half-spreads (tenth check MAJOR-1(c): the base class's, also for a strategy
+    # that overrides them -- the price of a purchase is not the strategy's)
+    costs = pf.strategy.Strategy.half_spreads(strategy(), {0: pool}, (0,))[0]
     nd = reinvest_pool_ndec(t)            # 0 unless 'hybrid'
 
     def one(amount, ok_rows, held_inv, cash):
@@ -699,6 +732,12 @@ def reinvest(t):
             pl = p1
     else:
         pl = one(excess, np.ones(pool.npkg, dtype=bool), inv, cash_call(t))
+    # tenth check m-5, MAJOR-1(c): the plan's rows are the pool's, its cost the core's
+    where = (f'strategy {strategy().kind!r}, run {trial_id()} ({run_spec().label}), '
+             f'reinvestment plan at month {t}')
+    pf.plancheck.check_shapes(pl, C, where)
+    pf.plancheck.check_buy_rows(pl, pool.npkg, where)
+    pf.plancheck.check_cost(pl, mh.core_buy_cost(pl, v.pvc, costs, C, REP), C, where)
     if not len(pl.buy_rows):
         return dict(empty, plan=pl)
     b = assetlib.take(pool, pl.buy_rows).with_origin(t + 1).with_cost(v.pv[pl.buy_rows])
@@ -796,6 +835,10 @@ def trades(t):
     """The month's trades applied: dq by cohort (sales and the new cohorts), trade cash by
     currency (legs at value, sale proceeds less haircut), FX conversions, costs, sweep."""
     pl = plan(t)
+    # ninth check M2: every plan (decision, funding, reinvestment) against the run's holdings
+    pf.check_applied(pl, qty(t - 1), enc(t - 1), new_cohorts(t), C,
+                     f'strategy {strategy().kind!r}, run {trial_id()} ({run_spec().label}), '
+                     f'{pl.method} plan at month {t}', fx=P.fxv(t), fx_cost=param('fx_cost'))
     dq, tc, hl = mh.plan_trades(pl, t, new_cohorts(t), cohort, lambda d: val(d, t),
                                 lambda d: haircut_rates(d, t, 'sales'), qty(t - 1), C,
                               fx=P.fxv(t), csa_ccy=csa_ccy())
@@ -858,7 +901,11 @@ def decision(t):
            'flow_book': D.new_flow_cohort(), 'flow_units': D.new_flow_units(),
            'buffer': D.buffer(), 'floor': D.floor(), 'n_offered': D.n_offered(),
            'gap_pre': D.gap_pre(), 'gap_post': D.gap_post(),
-           'reinvest_sold': mh.reinvested_sold(D.inputs(), pl, reinvest_born(t))}
+           'reinvest_sold': mh.reinvested_sold(D.inputs(), pl, reinvest_born(t)),
+           # the inputs the plan was decided on (computed above in any case), for the
+           # funding after the decision in ``plan(t)``: read from the released item, they
+           # were computed again -- the pool priced, the unit tables built twice (FW-1)
+           'inputs': D.inputs()}
     try:
         del Decision[t]
     except TypeError:          # a Direct item (inspection): kept

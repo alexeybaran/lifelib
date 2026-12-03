@@ -1,0 +1,19 @@
+{
+ "export_s": 6.538144636999277,
+ "trace_compile_s": 603.5395414989998,
+ "trace_s": 152.3,
+ "total_s": 612.1752394619998,
+ "peak_rss_mb": 1732.36328125,
+ "exit": 0,
+ "undeclared": [],
+ "T": 36,
+ "ranges_T": 600,
+ "generated_lines": {
+  "pyx": 346,
+  "py": 30949,
+  "c": 960936
+ },
+ "strategy_paths": [
+  "/home/user/lifelib/devnotes/alm/core/tests"
+ ]
+}

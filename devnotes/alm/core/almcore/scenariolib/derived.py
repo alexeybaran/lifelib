@@ -103,9 +103,10 @@ def _forward_node_arrays(base, path, i, horizon, interp, view=None):
 
 
 class _ConditionalSource:
-    def __init__(self, base, s, v, horizon, shift=None, view=None):
+    def __init__(self, base, s, v, horizon, shift=None, view=None, cash=None):
         self.base, self.s, self.v, self.horizon, self.shift = base, s, v, horizon, shift
         self.view = view
+        self.cash = cash            # (k, fz unshifted, fz shifted, cash) -> the shifted path's cash
 
     def __call__(self, k):
         base, v, H = self.base, self.v, self.horizon
@@ -115,7 +116,9 @@ class _ConditionalSource:
             raise KeyError(f'month {v} is not a time node of path {self.s}')
         fz, ffx, fcash = _forward_node_arrays(base, p, i, H, base.interp, self.view)
         if self.shift is not None:
-            fz = self.shift(k, fz)
+            fz0, fz = fz, self.shift(k, fz)
+            if self.cash is not None:
+                fcash = self.cash(k, fz0, fz, fcash)
         T = i + 1 + H
         C, G = p.zero.shape[1:]
         zero = np.empty((T, C, G))
@@ -151,7 +154,16 @@ def shifted(base: ScenarioSet, s: int, v: int, horizon: int, shift, n_paths: int
     path names.  ``roles``: names of the curves shifted
     (default every disc and proj curve, every currency); spread roles follow ``spread_view``;
     ``fx``: 'forward' (forwards of the unshifted curves) or 'flat' (held at the observed
-    spot)."""
+    spot).
+
+    The cash accumulation rate of each currency whose own discount curve is shifted follows
+    its shifted curve (C1, review of FW-1): the forward-implied one-month rate of the base
+    plus the change of the one-month rate at the short end of the node's curve, shifted less
+    unshifted -- a path with no shift keeps the base path's cash rates bit for bit.  It
+    stayed the unshifted base's on every path, so a cash balance earned the same on all nine
+    prescribed paths.  FX forwards stay those of the unshifted curves ('forward'), whatever
+    the currencies' shifts: a framework that shifts currencies differently and wants FX to
+    follow covered parity on the shifted curves must supply FX itself ('flat' holds spot)."""
     sel = [c for c, r in enumerate(base.roles)
            if (r.name in roles if roles is not None else r.kind in ('disc', 'proj'))]
     grid = base.grid
@@ -169,7 +181,27 @@ def shifted(base: ScenarioSet, s: int, v: int, horizon: int, shift, n_paths: int
                 raise ValueError(compounding)
         return out
 
-    src = _ConditionalSource(base, s, v, horizon, apply, view=spread_view)
+    interp = base.interp
+    tau = np.array([1.0 / 12.0])
+    own = [(k, base.disc_index(ccy)) for k, ccy in enumerate(base.currencies)]
+    own = [(k, c) for k, c in own if c in sel]
+
+    def cash_of(path_k, fz0, fz1, fcash):
+        """The cash rate of month u -> u+1 on the shifted path: the base's plus the change of
+        the one-month rate at the short end of the node's own discount curve (none where the
+        path's shift at the node is zero: the base's rate, bit for bit)."""
+        d_all = np.asarray(shift(path_k, years, grid), dtype=float)
+        out = fcash.copy()
+        for k, c in own:
+            for u in range(fz0.shape[0]):
+                if not np.any(d_all[u] != 0.0):
+                    continue
+                d = curves.lnp(grid, fz1[u, c], tau, interp)[0] \
+                    - curves.lnp(grid, fz0[u, c], tau, interp)[0]
+                out[u, k] = fcash[u, k] - d * 12.0
+        return out
+
+    src = _ConditionalSource(base, s, v, horizon, apply, view=spread_view, cash=cash_of)
     if fx == 'flat':
         inner = src
 

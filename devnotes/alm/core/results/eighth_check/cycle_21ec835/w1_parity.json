@@ -1,0 +1,101 @@
+Running HiGHS 1.16.0 (git hash: f3f113d): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+{
+ "seconds": {
+  "core_model": 100.09654289199989,
+  "core_model_cy": 61.98235496400048
+ },
+ "beyond_declared_range": "IndexError: Path.Run.cash: argument index out of range. Expected t in [-1, 601). Sample the required indices or set 'cells_param_size' in the spec.",
+ "worst_rel": 0.0,
+ "not_bit_equal": {},
+ "detail": {
+  "0.cash": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "0.value": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "0.coll": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "0.units": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "1.cash": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "1.value": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "1.coll": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "1.units": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "2.cash": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "2.value": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "2.coll": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "2.units": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "3.cash": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "3.value": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "3.coll": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "3.units": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "4.cash": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "4.value": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "4.coll": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "4.units": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "liab.value": {
+   "equal": true,
+   "rel": 0.0
+  },
+  "liab.kr": {
+   "equal": true,
+   "rel": 0.0
+  }
+ }
+}

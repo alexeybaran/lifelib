@@ -18,10 +18,10 @@ def pool_struck():
     """(pool, cost per unit): the candidate leg pool offered at close dm, repriced to par on
     this path's market (bonds at a par coupon), derivative-only packages (swaps, FX
     forwards) struck at the dealer's side so that each is worth -its bid-offer at mid
-    (``mh.struck_pool``; third review)."""
-    return mh.struck_pool(Universe.template(dm), ctx(), Scenarios.set_info(), Universe.csas,
-                          Universe.par_rates, R.param('swap_cost_bp_yr'), R.param('fx_cost'),
-                          R.param('xccy_cost_bp_yr'))
+    (``mh.struck_pool``; third review).  Computed once per path for the run's strike costs
+    (``Path.pool_struck``; S3)."""
+    return P.pool_struck(dm, mh.pool_key(R.param('swap_cost_bp_yr'), R.param('fx_cost'),
+                                         R.param('xccy_cost_bp_yr')))
 
 
 def pool():
@@ -164,7 +164,10 @@ def held():
                                    q=q[d], free=np.where(q[d] < 0, np.abs(q[d]), free),
                                    cohort=d, dvd=dvd, haircut=hc,
                                    wcf=R.window_receipts(d, dm) if bracket() else None))
-    return dec.stack(tabs, canonical=True)
+    out = dec.stack(tabs, canonical=True)
+    # nothing held (every unit sold or matured): an empty table, never None (a Cell cannot
+    # return None; FW-1's funding trials below the answer reach decisions on empty books)
+    return out if out is not None else dec.empty_held(cands())
 
 
 def issuer_codes():
@@ -239,7 +242,15 @@ def plan():
     st = R.strategy()
     if st.kind == 'none':
         return pf.empty_plan(dm, C, status='none', method='none')
-    return st.decide(inputs(), trial=R.trial_id(), k=R.decision_index(dm))
+    where = (f'strategy {st.kind!r}, run {R.trial_id()} ({R.run_spec().label}), decision at '
+             f'month {dm}')
+    try:
+        pl = st.decide(inputs(), trial=R.trial_id(), k=R.decision_index(dm))
+    except pf.PlanError as e:                   # e.g. plan_from_units (tenth check m-1)
+        raise pf.PlanError(f'{where}: {e}') from e
+    # ninth check M2: the plan is checked before it changes anything, and its bid-offer cost
+    # (and its post-plan buffer: tenth check m-4) is the core's, not the strategy's
+    return pf.take_plan(inputs(), pl, where)
 
 
 def bought():

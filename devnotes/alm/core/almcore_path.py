@@ -15,6 +15,17 @@ def _check_source(p):
     if f.exists() and Path(f.read_text().strip()) != HERE:
         raise ImportError(f'{p} was built from {f.read_text().strip()}, not {HERE}: rebuild with '
                           f'python build_ext.py, or set ALMCORE_PATH / ALM_BUILD')
+    # the copy's modules are links made at build time: a module added to the source since (ABS-3:
+    # plancheck.py missing from the copy) or a kernel edited since is refused by name
+    src = {q.relative_to(HERE) for q in (HERE / 'almcore').rglob('*.py')}
+    dst = {q.relative_to(p) for q in (Path(p) / 'almcore').rglob('*.py')}
+    dst |= {q.with_suffix('').relative_to(p) for q in (Path(p) / 'almcore').rglob('*.py.src')}
+    stale = sorted(str(q) for q in src - dst)
+    stale += sorted(str(q.with_suffix('').relative_to(p)) for q in (Path(p) / 'almcore').rglob(
+        '*.py.src') if (HERE / q.with_suffix('').relative_to(p)).read_bytes() != q.read_bytes())
+    if stale:
+        raise ImportError(f'{p} is older than the source (missing or changed since the build: '
+                          f'{stale}): rebuild with python build_ext.py, or set ALMCORE_PURE=1')
 
 
 def setup():

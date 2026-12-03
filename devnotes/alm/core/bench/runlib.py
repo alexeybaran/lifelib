@@ -8,8 +8,12 @@ from collections import defaultdict
 
 import numpy as np
 
-TIMED = defaultdict(float)
-COUNTS = defaultdict(int)
+TIMED = defaultdict(float)       # inclusive: a wrapped call's time, nested wrapped calls included
+SELF = defaultdict(float)        # exclusive: less the time of the wrapped calls it makes (the
+COUNTS = defaultdict(int)        # tenth check's review: expected_ladder inside unit_table was
+_STACK = []                      # counted twice); the sum of SELF is the time inside the library
+OUTER = defaultdict(float)       # per key: the calls made outside every other wrapped call (FW-1's
+                                 # ba5c2e1, the same fix; kept for its benches)
 
 
 def _wrap(mod, name, key):
@@ -19,11 +23,19 @@ def _wrap(mod, name, key):
 
     def g(*a, **k):
         t0 = time.perf_counter()
+        _STACK.append(0.0)
         try:
             return f(*a, **k)
         finally:
-            TIMED[key] += time.perf_counter() - t0
+            dt = time.perf_counter() - t0
+            inner = _STACK.pop()
+            TIMED[key] += dt
+            SELF[key] += dt - inner
             COUNTS[key] += 1
+            if _STACK:
+                _STACK[-1] += dt
+            else:
+                OUTER[key] += dt
     g._timed = True
     setattr(mod, name, g)
 
@@ -49,6 +61,17 @@ def instrument():
     _wrap(dec, 'expected_ladder', 'decision.expected_ladder')   # (the buffer's cash flows too)
     import almcore.portfoliolib.buffers as bf
     _wrap(bf, 'bracket', 'buffers.bracket')
+
+
+def package_seconds():
+    """The time inside the package functions, each second counted once (= sum of SELF = sum
+    of OUTER; summing TIMED double-counts nested calls)."""
+    return sum(OUTER.values())
+
+
+def reset():
+    for d in (TIMED, SELF, COUNTS, OUTER):
+        d.clear()
 
 
 def peak_rss_mb():
@@ -86,6 +109,7 @@ def run_phased(m, s, r, T, liab_closes=None, decision_every=12):
     ph['liabilities'] = time.perf_counter() - t0
     mem['liabilities'] = rss_mb()
     pk0 = dict(TIMED)
+    sk0 = dict(SELF)
     t0 = time.perf_counter()
     if 0 in R.opening()['q'] and R.shared(0):
         P.opening_R()
@@ -96,6 +120,7 @@ def run_phased(m, s, r, T, liab_closes=None, decision_every=12):
         R.coll(t)
     ph['run'] = time.perf_counter() - t0
     ph['run_packages'] = {k: TIMED[k] - pk0.get(k, 0.0) for k in TIMED if TIMED[k] - pk0.get(k, 0.0) > 0}
+    ph['run_packages_self'] = {k: SELF[k] - sk0.get(k, 0.0) for k in SELF if SELF[k] - sk0.get(k, 0.0) > 0}
     mem['run'] = rss_mb()
     t0 = time.perf_counter()
     rows = [R.month_row(t) for t in range(R.v0(), R.last() + 1)]

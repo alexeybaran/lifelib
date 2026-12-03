@@ -180,3 +180,116 @@ def test_fromrun_node_and_view_ids_checked():
             model.Path[0].Run[1].cash(6)
     finally:
         model.close()
+
+
+def test_decision_with_no_units_held():
+    """FW-1: a funding trial below the answer sells every unit before a decision is reached
+    (one zero-coupon bond maturing in month 2, sold and matured by month 5; annuity
+    payments far larger).  The decision
+    must run on the empty book -- rule and optimiser -- and the run must report its
+    borrowing; it raised before (``Decision.held()`` returned None, which a Cell may not; with
+    cohorts left at zero units the mandate index failed to reshape its 0-row columns)."""
+    from almcore.assetlib import books
+    from almcore.portfoliolib import Position
+    T_ = 24
+    z = dict(type='BOND', ccy='USD', disc='USD.OIS', tenor='6M', dc='Thirty360.BondBasis',
+             coupon=0.0, zs=0.0, effective=U.serial(2024, 6, 28),
+             termination=U.serial(2025, 3, 28), liq_rank=4, issuer='UST', rating='GOV',
+             sector='GOV', par=('pvc', 1.0), label='zcb', **U.USD_KW)
+    b = books.prepare([z], U.conventions())
+    lean = (('operating_cash', 0.0), ('buffer_method', 'none'), ('ladder_buffer', -1.0))
+    specs = {r: RunSpec(horizon=T_, opening=Position(books=((0, b),), units=(np.array([500.0]),)),
+                        strategy=StrategySpec(kind, lean), label=kind)
+             for r, kind in ((0, 'rule'), (1, 'mandate'))}
+    # an empty book with cash to invest: the decision buys
+    specs.update({r: RunSpec(horizon=T_, opening=Position(books=(), units=(),
+                                                          cash=(('USD', 5000.0),)),
+                             strategy=StrategySpec(kind, lean), label=kind + ', cash only')
+                  for r, kind in ((2, 'rule'), (3, 'mandate'))})
+    model = build.build_model(model_name='CORE1empty', horizon=T_, specs=specs,
+                              templates=U.template_books(T_, n_issuers=1),
+                              liabilities='annuity', annuity=dict(amount=100.0, decay=0.0,
+                                                                  term=T_))
+    try:
+        for r in (0, 1):
+            R = model.Path[0].Run[r]
+            q5 = R.qty(5)                                      # matured at month 2
+            assert R.qty(-1)[0][0] == 500.0 and (0 not in q5 or not np.any(q5[0]))
+            pl = R.plan(11)                                    # the first decision
+            assert len(pl.sell_units) == 0 and len(pl.buy_units) == 0
+            assert R.shortfall(11) > 0.0 and R.shortfall(T_ - 1) > R.shortfall(11)
+            assert np.isfinite(R.value(T_ - 1))
+            assert np.allclose(model.Path[0].Run[r].Decision[11].gap_pre(),
+                               -model.Path[0].liab_kr(11))
+        for r in (2, 3):
+            R = model.Path[0].Run[r]
+            assert not R.qty(10)                             # nothing held before month 11
+            pl = R.plan(11)
+            assert len(pl.buy_units) > 0 and R.qty(11)       # bought from cash
+            assert R.shortfall(T_ - 1) < 1e-9 and R.value(T_ - 1) > 0.0
+    finally:
+        model.close()
+
+
+def test_decision_inputs_not_recomputed():
+    """FW-1 (orchestrator's measurement): when a decision leaves a funding need, ``Run.plan``
+    read ``Decision[t].inputs()`` after ``Run.decision`` had released ``Decision[t]`` -- the
+    item was made again and the candidate pool priced, the unit tables built and the stressed
+    values taken a second time (W1 trial: 90 pool pricings for 49 decisions).  The decision
+    now hands its inputs to the plan: one pricing per decision; the run is unchanged."""
+    from almcore.assetlib import books
+    from almcore.portfoliolib import Position
+    from model import helpers
+    T_ = 36
+    z = dict(type='BOND', ccy='USD', disc='USD.OIS', tenor='6M', dc='Thirty360.BondBasis',
+             coupon=0.0, zs=0.0, effective=U.serial(2024, 6, 28),
+             termination=U.serial(2034, 3, 28), liq_rank=4, issuer='UST', rating='GOV',
+             sector='GOV', par=('pvc', 1.0), label='zcb')
+    z.update(U.USD_KW)
+    b = books.prepare([z], U.conventions())
+    lean = (('operating_cash', 0.0), ('buffer_method', 'none'), ('ladder_buffer', -1.0))
+    # a long bond, payments from cash: the funding rule sells after decisions; the two runs
+    # strike their pools with different swap costs (their pools are not the same pool)
+    specs = {r: RunSpec(horizon=T_, opening=Position(books=((0, b),), units=(np.array([3000.0]),)),
+                        strategy=StrategySpec(kind, lean + extra), label=kind)
+             for r, kind, extra in ((0, 'rule', ()), (1, 'mandate', (('swap_cost_bp_yr', 0.3),)))}
+    model = build.build_model(model_name='CORE1inputs', horizon=T_, specs=specs,
+                              templates=U.template_books(T_, n_issuers=1), liabilities='annuity',
+                              annuity=dict(amount=100.0, decay=0.0, term=T_))
+    calls = []
+    real = helpers.struck_pool
+
+    def counted(*a, **k):
+        calls.append(1)
+        return real(*a, **k)
+    helpers.struck_pool = counted
+    try:
+        model.Path.path_ids = (0,)
+        model.Path.agg_runs = (0, 1)
+        model.Path.agg_months = (T_ - 1,)
+        res = model.Path.collect()              # released decisions, as a solve reads them
+        n_dec = 2 * len([t for t in range(T_) if specs[0].is_decision(t)])
+        assert len(calls) == n_dec, (len(calls), n_dec)
+        for r in (0, 1):
+            assert np.isfinite(res.individual[0].runs[r]['shortfall'][T_ - 1])
+    finally:
+        helpers.struck_pool = real
+        model.close()
+
+
+def test_lp_decision_with_no_eligible_candidate():
+    """ABS-3 (bench/repro_lp_no_eligible.py): an optimiser decision where no candidate is
+    eligible (tranches only, no deal offered) decides on the held units alone -- it buys nothing
+    and does not raise (it raised in the mandate layer's 0-row columns; the explicit column
+    counts of FW-1's 7764c24 fixed it)."""
+    from almcore.portfoliolib import RunSpec, StrategySpec
+    from model import build
+    T = 24
+    spec = RunSpec(horizon=T, strategy=StrategySpec('mandate', (('eligible', (('sector', ('SPV',)),)),)))
+    m = build.build_model(model_name='NOELIG', horizon=T, specs={0: spec}, liabilities='annuity')
+    try:
+        pl = m.Path[0].Run[0].decision(11)['plan']
+        assert pl.method == 'lp' and len(pl.buy_rows) == 0
+        assert m.Path[0].Run[0].Decision[11].inputs().cand.eligible.sum() == 0
+    finally:
+        m.close()
