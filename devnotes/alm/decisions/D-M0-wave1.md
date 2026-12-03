@@ -1098,3 +1098,15 @@ expose keys, hard groups and the core's solver defaults on the surface; rewrite 
 mandate definition (`xmandate.py`) in the syntax and prove an identical LP and bit-equal
 plans, also under seeds and perturbations; keep column generation, sessions and the tie-break
 in the engine; close the test gaps. Sequenced after the CORE-1 follow-up batch (same files).
+
+## CORE-1 ninth check (7a45005, follow-up batch) — not fit to merge yet
+
+`reviews/REVIEW-core1-ninth.txt`, scripts and the reviewer's two strategies in
+`reviews/core1-ninth-repro/`. Solver and rule fixes pass (keys, relaxed decisions within
+1.4e-6 units, gap causes, cache hash and fingerprint, 'hybrid' default). Two majors at the new
+strategy boundary: `plan_from_units` charges derivative bid-offer twice; the model does not
+validate a strategy's plan (overselling, encumbered sales, NaN accepted silently; identities
+and replay pass on NaN). Strategy interface rated "yes, with listed gaps": two strategies
+(barbell; barbell with a par-swap overlay) were written from the documentation alone with no
+core change, live = exported bit for bit, identities 4.5e-17, replay 1e-14; nine undocumented
+points listed. Sent back to the CORE-1 session.

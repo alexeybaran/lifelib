@@ -1,0 +1,206 @@
+CORE-1 ninth check -- independent adversarial review
+=====================================================
+Diff reviewed: git -C /home/user/alm_build/review-core1-adv diff 62db253 7a45005 -- devnotes/alm/core ':!devnotes/alm/core/results'
+Scratch (all scripts and outputs): /home/user/alm_build/rev9-scratch
+Worktree left clean (git status --short empty). Fixture (T=36) exported / pure-Python models
+and fast suites only; no compiles, no W1, one heavy process at a time, peak resident 1.87 GB.
+
+VERDICT: NOT FIT TO MERGE (one major correctness finding M1, one major finding M2 against the
+owner's goal of a prototype that accepts other people's strategies). The core claims 1-4 and 6-8
+hold on the fixture; the solver/rule work of this round is good.
+
+Suites (re-run here): lib compiled 60 passed; lib pure 25 passed 1 skipped; model 132 passed
+(147 s, peak 1.87 GB); live 5 passed (243.6 s, peak 680 MB).  suites.log, pytest_live.out.
+
+
+1. PER-CLAIM VERDICTS
+---------------------
+Claim 1  derivative group key fix                                   PASS
+  lp_dump9.py / keys9.py over all 220 fixture LP decisions: 0 errors; 63,885 columns and
+  11,562 rows all named, 0 duplicate names; to_lp writes; name binding and unbounded_columns
+  run (204 Optimal, 16 relaxed). 2,417 derivative columns, 16 with negative cohort (16
+  decisions): 0 key collisions, 0 duplicate origins, decode round-trips, cohort range -3..24,
+  min(key - DERIV0) = 1.76e13 > 0; out-of-range raises ValueError; FLOW_BASE+600 = 500,600 and
+  MERGE_BASE+600 = 1,000,600 < 2^20. Mutation key_old -> test errors (IndexError).
+  Nit: np.where evaluates the key for every unit, so the range guard would raise for a bond
+  row with an extreme cohort (not reachable today).
+
+Claim 2  relaxed decisions reproducible via face phases               PASS
+  relax9.py: 16 relaxed decisions x seeds 7/13/99 + 2 perturbations: every plan within
+  1.425e-6 units, 0 changes of traded set (62db253: worst 1.9e-3 units, 3 set changes; without
+  lex 7.6e-4, 6). Phase-1 objective at the final plan equals the phase-1 optimum within
+  4.4e-14 rel (62db253 gave up to 2.1e-2 abs); phase 2 above 62db253 by <= 1.3e-6 rel because
+  the old code traded phase-1 slack for it; 0 fallbacks to the capped row, 0 status failures,
+  0 bound violations. Keyed phase 3 idle on the fixture (lex vs no-lex <= 9.3e-10). Warm vs
+  cold: only run 16 month 23, 4 decisions, <= 1.0e-3 units (unchanged from eighth check).
+  Mutation elastic_old -> test fails on all 4 paths.
+
+Claim 3  tie-break face 2e-10 + accept + 10x retry                     PARTLY
+  Fixture: 220 decisions identical under seeds / perturbations / column shuffles with and
+  without the pass; the pass changes 0 plans; 0 rejections (run 21 m11, rejected in the eighth
+  check, now 'unique'). Constructed cases t_face9.py: no genuine difference > 2e-10 is
+  overridden; exactly at the 2e-10 boundary the outcome is seed-dependent (expected); z ~ 0
+  now stable. BUT t_face9b.py: once the accept test rejects (row dual 5e-11 / 1e-11 with large
+  coefficients), the retry face is 2e-11, below HiGHS's dual feasibility tolerance (1e-10):
+  5-6 distinct plans of 8 seed/shuffle variants for near-ties (amax 5e-11..3e-10) and for
+  exact ties with dual 1e-11 (both passes rejected); with no rejection (dual 1e-9) 1 plan.
+  So the retry branch does not deliver what it claims (finding m1). Mutation rtol_old -> face
+  test fails (3/3); mutation noretry (no retry and no 'moved' term) -> all tests PASS: the
+  retry and the moved term are untested.
+
+Claim 4  rule gap causes / hold_back / give-back / overlay repeat        PASS (with minors)
+  rule_scan9.py / rule_analyse9.py: 224 rule decisions re-decided identically. Total gap
+  16,619,136 (62db253 16,639,420). Causes: ladder 126 / notional 115 / no swap 22 / margin
+  room 10 decisions, 'other' 0; sums 2,458,294 / 7,560,922 / 4,618,682 / 1,981,239. 'margin
+  room' with purchases kept: 0. hold_back rounds {0:194,1:1,2:3,3:16,4:6,6:4}, cap (40) never
+  hit; 30 hold-back decisions, net held back 41,638, given back 1,772. Idle buffer sum 829.7,
+  worst 91.3 at (path 1, run 15, m23) (62db253 2,157.4 / 604.6). Restrike 0; two directions
+  per key 0; margin excess <= 2.9e-8 of base. Independent cause check: the stated cap is
+  binding in every gap decision; 'notional' is reported while the tightest cap is margin room
+  (4 decisions) or ladder (15) -- label precedence, not wrong. Ladder short in 44 decisions,
+  11.2 in total. Overlay rounds {1:40,2:156,3:24,6:4}: see m2 (run 24 m23 hits the 6-round cap
+  on all 4 paths with no-op rounds). Changes vs 62db253 explained: runs 15/22 m23 purchases
+  +150..+477 = give-back; run 13 ('bonds') gap 22,653 vs 25,636 over all paths; runs 3/4 path
+  1 m11 gap 0 -> 3,201 because the sell unwind is now ladder-capped (25,656 -> 23,045), m17
+  gap 13,027 -> 4,858. Identities + replay on 108 run/paths (identities9.py): id_cash
+  <= 1.2e-16, id_value <= 2.2e-15, units <= 9.3e-10, replay cash 1.7e-14, collateral 1.5e-14,
+  short 0, oversold 0.
+  Mutations: hb_cap2 FAIL, overlay1 FAIL (good); cause_other PASS (cause_now never exercised
+  on the fixture, yet W1 run 0 still reports 'other' 57), nogiveback PASS, sell_noladder PASS
+  -> three new code paths without a test (m3).
+
+Claim 5  "write your own strategy" (INTERFACES.md §4a)                 PARTLY -- see section 3
+  Two own strategies run pure-live and exported, bit-identical; identities and replay clean.
+  Major M1 (double-charged derivative cost in plan_from_units) and M2 (no validation at the
+  boundary) found.
+
+Claim 6  book cache hash and fingerprint                               PASS (nits)
+  prepare_books _version hashes assetlib/scenariolib/marketlib/portfoliolib sources
+  (.py/.pyx/.pxd/.src), universe, prepare_books, BondPortfolio files and numpy version.
+  Fingerprint a / b / PYTHONHASHSEED=123: 0 of 212 items differ; vs the author's 21ec835: 0 of
+  212 common; vs 4a80b64: 0 of 211; peak ~260 MB. Nits: compare() does not count an item that
+  raised on both sides with different errors (fingerprint.py line 189); sets are silently
+  skipped by _arrays; fixture templates are not fingerprinted (only W1's); `_dn.sort()` in
+  sched.py line 35 is dead under sorted(os.walk(...)) ordering of dirs (harmless).
+
+Claim 7  default reinvest_source 'hybrid'                              PASS
+  Default between='fund'; every reinvesting run sets its source explicitly (_explicit_saa);
+  test_owner_reinvestment_defaults covers it. Stale: model/compile.py line 50 docstring still
+  says trace run 910 reinvests "in the SAA" (now hybrid).
+
+Claim 8  fast suites, mutations, REPORT spot-checks                     PASS (nits)
+  Counts match. 15+ REPORT numbers matched (total gap and the four cause sums; run 13 22,653;
+  ladder 44 / 11.2; idle 830 / 91; given back 1,772; tests 60 / 25+1 / 132 / 5; and the W1
+  figures as recorded in results/: parity 9.1e-13, compile 753 s / 4,283 MB, parity 619 s,
+  W1 run 0 14.56 s and gap 622,853 = margin 132,673 + other 57 + notional 490,123, run 9
+  5,372,956, run 10 28,564,942 / 19.23% / 13,940, cost 3,492 / 4,006, tie-break 24/0/0).
+  Nits: REPORT says "at most 7 rounds" (recorded max is 6); the W1 increases (run 0 gap
+  573k -> 623k, run 10 27.46M -> 28.56M, 18.82% -> 19.23%) are not explained quantitatively.
+
+
+2. FINDINGS (ranked)
+--------------------
+MAJOR
+M1  plan_from_units charges a derivative's bid-offer twice.
+    almcore/portfoliolib/decision.py line 727:
+        np.add.at(cost, c.ccy[bi], bu[bi] * c.cost[bi] / fx[c.ccy[bi]])
+    c.cost = cost_cash + cost_deriv. The model (model/cells_run.py ~802-813) charges plan.cost
+    AND books the derivative at its day-one value (entry -= u @ pvd), which already contains
+    the bid-offer via margin. The core's own paths do it right: xmandate.to_tradeplan lines
+    770-771 put cost_cash into cost and cost_deriv into cash; rules.py line 142 adds only
+    cost_cash. Repro (strat_cost.py / strat_cost.out, my BarbellSwap): run 101 m11 plan.cost
+    960.21 = cost_cash 838.74 + cost_deriv 121.46, entry 121.46 -> reported cost 1,081.72
+    instead of 960.21; run 102 m11 1,324.69 vs 1,081.67. Packages with a derivative leg
+    (deriv flag False but cost_deriv > 0; 3 in decision (0,21,11)) are hit too, so the shipped
+    example strategy can hit it (it bought none on the fixture). Every strategy written to the
+    documented helper is affected; identities and replay do not see it because both take cost
+    from the plan.
+    Fix: in plan_from_units mirror to_tradeplan (cost += bu*cost_cash; cash -= bu*cost_deriv),
+    and add a test with a swap-buying strategy asserting reported cost == sum(bu*cost_cash) +
+    entry, and a mutation that reverts it.
+
+M2  No validation of a strategy's plan at the boundary; the checks are blind to it.
+    (strats/my_strategies.py Bad*, strat_check.jsonl.) Accepted silently by the model:
+    * sell 1.5x the held units -> short -20,337.6 units; identities pass; only replay's
+      short_min / oversold flag it;
+    * selling encumbered (posted) units -> replay oversold 45,000, run proceeds;
+    * buying 3x liquidity -> cash -434,658, floor gap 457,373 after funding;
+    * NaN in a raw TradePlan -> cash and value NaN from month 11 to the end; test_identities'
+      max() and replay are NaN-blind and PASS; NaN/inf through plan_from_units: NaN rows are
+      dropped silently, inf accepted (cost inf);
+    * cost 0 or negative (-5x) accepted: cash +4,194 at m11, identities and replay pass;
+    * buy vector too short -> silently misaligned rows; too long -> IndexError; sell too short
+      -> broadcast ValueError deep inside.
+    Limit breaches are accepted but reported (issuer BBB000 44%, rating BBB 50.7%) -- fine.
+    Mutations pfu_cost0 (cost set to 0) and pfu_nofree (no free-units check, example sells 2x
+    free) -> all example tests PASS: cost is never re-derived and the sell branch of the
+    example is never exercised on the fixture.
+    Fix: validate in cells_decision.plan() (or a TradePlan.check()): finite everything;
+    row indices valid, unique, in range, lengths equal; sells <= free (unencumbered) units;
+    cost recomputed by the core from the unit table (do not trust the strategy's number) or
+    checked against it; make identity/replay comparisons NaN-aware (np.nanmax hides NaN;
+    use not np.all(np.isfinite) -> fail); run replay checks in the custom-strategy test.
+
+MINOR
+m1  Retry face 2e-11 (solve.py line 231, 0.1*tol) is below HiGHS's dual feasibility tolerance
+    1e-10, so after a rejection the retry is seed/order dependent (t_face9b.out: 5-6 distinct
+    plans of 8 variants). Not reached on the fixture (0 rejections), W1 tie-break 24/0/0.
+    Fix: keep the retry face >= solver dual tolerance (or tighten the solver tolerance for
+    the retry), else report 'not unique' instead of a seed-dependent plan; add a test that
+    exercises a rejection (noretry mutation currently passes).
+m2  Overlay no-op rounds: run 24 m23 all 4 paths use all 6 rounds; plan_swaps proposes the
+    same 2-3 actions every round while execute trades 0.0007/0.0012 units after round 1
+    (overlay24.out). Harmless numerically, no diagnostic. Fix: stop when a round trades less
+    than a tolerance and record 'overlay_capped' when the cap is reached.
+m3  New paths untested: cause_now ('other' reassignment), give_back_purchases, ladder-capped
+    sell unwind, tie-break retry and 'moved' term all survive their mutations; W1 run 0 still
+    reports 'other' 57 which the fixture never produces. Add targeted fixture cases.
+m4  strategy_env (compile.py line 307-315) adds only the strategy file's parent directory;
+    a strategy in a package module (mypkg.strat) fails at import (ModuleNotFoundError: mypkg;
+    strategy_env_check.py). Fix: add the package root (walk up __init__.py) or use
+    sys.modules[c.__module__].__spec__.
+m5  Docs: compile.py line 50 stale ("in the SAA"); REPORT "at most 7 rounds" (6); W1 gap
+    increases not explained; INTERFACES.md line 411 "it values every trade with its own
+    valuation" is false for cost (plan.cost is used as given); §4a omits the conventions
+    listed in section 3.
+m6  fingerprint nits (claim 6).
+
+
+3. STRATEGY INTERFACE (owner: no strategy fine-tuning; prototype must take different
+   strategies)
+--------------------------------------------------------------------------------------------
+Rating: YES, WITH LISTED GAPS (usable today; M1 and M2 must be fixed before others rely on it).
+
+Own strategies written only from INTERFACES.md §4a and the public helpers
+(/home/user/alm_build/rev9-scratch/strats/my_strategies.py, driven by strat_run.py):
+ * Barbell: sells nothing, buys the shortest and longest bond packages in each currency in
+   proportion to need, from DecisionInputs.
+ * BarbellSwap: Barbell plus a par-swap overlay closing 50% / 100% of the USD key-rate gap
+   (kr column = c*J + j, confirmed).
+Results: runs 100-105, 110-119 on paths 0, 1, 9003; monthly, 6-monthly, with reinvest
+'hybrid'; pure-live vs exported bit-identical (run 100 value_end 1,086,624.0585); identities
+<= 4.5e-17 / 3.9e-16, replay <= 1e-14. The overlay reduces |USD key gap| to 0.71/0.59 of
+pre (50%) and 0.25/0.17 (100%). A Stateful strategy gets one object per (path, run) (seen
+months per path [11, 23]); no lifecycle is documented.
+Writing them did not require touching the core: the interface is flexible enough. What I had
+to discover by reading code (undocumented):
+ 1. table length is `.n`; `held` may be None;
+ 2. key-rate arrays: column order c*J + j, units per bp, gap sign = assets - liabilities,
+    `inp.keys` meaning;
+ 3. cost_cash vs cost_deriv split and how derivatives are booked (no upfront, bid-offer via
+    margin, vcash = 0) -- and that plan_from_units gets it wrong (M1);
+ 4. `kind` codes (swap = 1) to tell swaps from FX / cross-currency;
+ 5. tenor in months; rating code order (higher = worse);
+ 6. the limits format in params, and that breaches are reported, not enforced;
+ 7. the `trial` / `k` arguments; status / method semantics in the returned plan;
+ 8. object lifecycle / state per (path, run);
+ 9. what the model checks and what it does not (M2): sells vs free, encumbrance, NaN, cost;
+10. strategy modules must be top-level (m4).
+
+
+4. NOT CHECKED
+--------------
+W1 (600 months, 5,000 units) and anything compiled for it (parity, compile time, W1 gaps,
+'other' 57, the W1 increases): forbidden on this machine; REPORT figures only compared with
+results/. The presolve retry path in solve.py (never triggered on the fixture). The rule
+'other' cause path (never produced on the fixture).
