@@ -512,11 +512,26 @@ def expiry_age():
 
 
 def escalation():
-    """``RPI`` or ``none``: whether the escalation option is elected [S1][S2]."""
+    """``RPI`` or ``none``: whether the escalation option is elected [S1][S2].
+
+    A reporting cell (the Space docstring), :mod:`~.IP_UK_S`'s, which returns the column
+    as read, refusing any other value: :func:`esc_rate` and :func:`esc_lapse_factor`
+    branch on the flag decoded once from the same column instead, :func:`is_escalating`.
+    """
     v = model_point()["escalation"]
     if v not in ("RPI", "none"):
         raise ValueError("invalid escalation")
     return v
+
+
+def is_escalating():
+    """Whether the escalation option is elected, ``escalation`` RPI, from the point's row.
+
+    The flag :func:`esc_rate` and :func:`esc_lapse_factor` branch on, where
+    :mod:`~.IP_UK_S` compares :func:`escalation`'s text with ``"RPI"``.  The row's text is
+    decoded once for the point; ``Data`` refuses any text but RPI and none.
+    """
+    return model_point()["escalation"] == "RPI"
 
 
 def premium_mth():
@@ -578,12 +593,28 @@ def recovery_basis():
     A column rather than something derived from the opening state, because it is a
     valuation question: a claims-in-payment reserve is the disabled-life annuity, but a
     full contract-boundary best estimate for the same policy carries the post-recovery
-    active phase too.  See the Space docstring.
+    active phase too.  See the Space docstring.  A reporting cell, :mod:`~.IP_UK_S`'s,
+    which returns the column as read, refusing any other value: :func:`pols_active`,
+    :func:`pols_exit` and :func:`pols_maturity` branch on the code decoded once from the
+    same column instead, :func:`recovery_code`.
     """
     v = model_point()["recovery_basis"]
     if v not in ("return_to_h", "exit"):
         raise ValueError("invalid recovery_basis")
     return v
+
+
+def recovery_code():
+    """The recovery basis as its code, decoded from the point's row: ``RETURN_TO_H`` or
+    ``EXIT``.
+
+    The int References of the names (the Space docstring's *Codes*), return_to_h 0 and
+    exit 1, which :func:`pols_active`, :func:`pols_exit` and :func:`pols_maturity` compare
+    as :mod:`~.IP_UK_S` compares the text.  ``Data`` refuses any other basis.
+    """
+    if model_point()["recovery_basis"] == "exit":
+        return EXIT                                                  # noqa: F821
+    return RETURN_TO_H                                               # noqa: F821
 
 
 def policy_count():
@@ -1307,13 +1338,14 @@ def claim_surv_step(z):
 def esc_rate():
     """j = min(max(RPI, 0), 10%): the escalation rate [S1][S2].
 
-    Zero when the option is not elected.  A flat 3% RPI snapshot **[std]** - future RPI
-    is an economic input, not insurer discretion - so the benefit grows 3% a year and
-    the premium 4.5%, the x1.5 multiplier.  The 10% cap is an embedded inflation option
-    the insurer has written.  The rate from the valuation date on: the escalations
-    already given are history, :func:`benefit_pp_init` and :func:`premium_pp_init`.
+    Zero when the option is not elected, :func:`is_escalating`.  A flat 3% RPI snapshot
+    **[std]** - future RPI is an economic input, not insurer discretion - so the benefit
+    grows 3% a year and the premium 4.5%, the x1.5 multiplier.  The 10% cap is an
+    embedded inflation option the insurer has written.  The rate from the valuation date
+    on: the escalations already given are history, :func:`benefit_pp_init` and
+    :func:`premium_pp_init`.
     """
-    if escalation() != "RPI":
+    if not is_escalating():
         return 0.0
     return min(max(rpi_rate, 0.0), esc_cap)                          # noqa: F821
 
@@ -1442,14 +1474,15 @@ def esc_lapse_factor(t):
     portfolio-level phenomenon that a single-cell model cannot represent, so this
     multiplier is the aggregate proxy for them.  The floor at 0 keeps
     :mod:`~.IP_UK_S`'s order, ``max(0.0, x)``, the bound first: :func:`proj_len` holds
-    every Reference it reads to a domain no NaN is in.
+    every Reference it reads to a domain no NaN is in.  The option is
+    :func:`is_escalating`, where :mod:`~.IP_UK_S` compares the text.
 
     A multiplier that leaves the floats, from References each in its domain, raises
     ``ValueError`` where it first does, naming the point and the References, rather than
     read as a certain lapse through the lapse rate's ``min``, or as NaN on a lapse rate of
     0, which that ``min`` would read as 1.
     """
-    if escalation() != "RPI" or policy_year(t) < 2:
+    if not is_escalating() or policy_year(t) < 2:
         return 1.0
     v = 1.0 + esc_lapse_slope * max(                                 # noqa: F821
         0.0, esc_prem_mult * esc_rate() - esc_lapse_threshold)       # noqa: F821
@@ -1671,9 +1704,10 @@ def pols_exit(t):
 
     Equal to :func:`pols_recovery` on the ``exit`` recovery basis and zero on
     ``return_to_h``, where the same lives reappear in :func:`pols_active`.  It exists so
-    that the population identity closes on both bases.
+    that the population identity closes on both bases.  The basis is
+    :func:`recovery_code`, compared as :mod:`~.IP_UK_S` compares the text.
     """
-    return pols_recovery(t) if recovery_basis() == "exit" else 0.0
+    return pols_recovery(t) if recovery_code() == EXIT else 0.0      # noqa: F821
 
 
 def pols_active(t):
@@ -1686,6 +1720,7 @@ def pols_active(t):
     mortality, lapse and inception, plus that month's recoveries where the recovery basis
     returns them.  One cell a month, reading no month before :func:`t_entry`.  Zero
     outside cover: before issue, and from ``t = proj_len()`` on, once cover has ceased.
+    The basis is :func:`recovery_code`, compared as :mod:`~.IP_UK_S` compares the text.
     """
     if not is_active(t):
         return 0.0
@@ -1694,7 +1729,7 @@ def pols_active(t):
     prev = pols_active(t - 1)
     stay = (prev * (1.0 - mort_rate_mth(t - 1)) * (1.0 - lapse_rate_mth(t - 1))
             * (1.0 - inception_rate_mth(t - 1)))
-    back = 0.0 if recovery_basis() == "exit" else pols_recovery(t - 1)
+    back = 0.0 if recovery_code() == EXIT else pols_recovery(t - 1)  # noqa: F821
     return stay + back
 
 
@@ -1803,13 +1838,14 @@ def pols_maturity(t):
     policy clock, the frame's last row ``t = proj_len() - 1``, at whose end all cover and
     any claim in payment terminate without value [S1][S3][S5][S7][S10].  Not a decrement
     and not a benefit - but without it the last month appears to lose lives with no
-    cause, and :func:`check_pols_roll_fwd` would not close.
+    cause, and :func:`check_pols_roll_fwd` would not close.  The basis is
+    :func:`recovery_code`, compared as :mod:`~.IP_UK_S` compares the text.
     """
     if duration_mth(t) != expiry_mth() - 1:
         return 0.0
     stay = (pols_active(t) * (1.0 - mort_rate_mth(t))
             * (1.0 - lapse_rate_mth(t)) * (1.0 - inception_rate_mth(t)))
-    back = 0.0 if recovery_basis() == "exit" else pols_recovery(t)
+    back = 0.0 if recovery_code() == EXIT else pols_recovery(t)     # noqa: F821
     return stay + back + pols_inception(t) + pols_sick_surv(t)
 
 
@@ -2288,6 +2324,10 @@ DEATH = 1
 LAPSE = 2
 
 ALL = 3
+
+RETURN_TO_H = 0
+
+EXIT = 1
 
 issue_age_min = 18.0
 
