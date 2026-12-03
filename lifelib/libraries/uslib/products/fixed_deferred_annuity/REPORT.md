@@ -315,6 +315,26 @@ excess is its prepared copy of each table cell's frame, made when the cell retur
 `model_points`, a copy of the point table with three columns (pandas about 16 MiB, prepared about 17 MiB). The pass
 adds 0.9 MiB at 20,000 and 2.3 MiB at 50,000 in all three (items are released).
 
+**B5. Recorder removal: modelx-cython `c04ca11` (r5/syntax-stack-on-64) against `f2eaeb6` (r5/reads-no-recorder),
+both with modelx `f83a55a`.** `c` with `sample_sec.py`, SECH with `sample_sech.py`, both with `spec_sec.py`.
+Generated `.py`/`.pyx`/`.pxd`/`.c` byte-identical between the two commits for each text; only `_mx_read_audit.json`
+and `_mx_table_reads.json` differ (`_mx_read_notes.json` still written at `f2eaeb6`). All four builds ok, `-O3`,
+translate warnings 0; `MX_CY_STRICT_TABLES=1` translate exits 0 for all four. Compiled = live on 210 projections,
+0 mismatches, warm = cold, GIL off.
+
+| text | `c04ca11` Ir / projection | `f2eaeb6` Ir / projection | translate / compile s |
+|---|---:|---:|---:|
+| `c` | 2,339,981 | 2,339,979 | 63 / 118 -> 58 / 117 |
+| SECH | 2,379,115; repeat 2,380,633 | 2,380,959; repeat 2,380,629 | 67 / 109 -> 65 / 106 |
+
+The SECH repeats ran on an otherwise idle machine and agree within 4 Ir; the first counts ran beside other jobs (up
+to 0.064% apart on identical C). Guarded (lowered) reads in `_mx_table_reads.json`, identical at both commits: `c` 6
+(Data: L5 5, L8 1); SECH 66 (Projection: L1 5, L2 50, L3 2, L6 2, L7 3; Data: L5 3, L8 1). Entries left on pandas
+("a key part selects several rows"): `c` 55 -> 24, SECH 52 -> 22; the 31 / 30 dropped are mask reads in Data
+validation cells and appear in neither report at `f2eaeb6`. Read-audit summary, `c04ca11` -> `f2eaeb6`: `c`
+left on pandas per policy 55 -> 1, pandas operations per policy 144 -> 88; SECH 54 -> 2 and 54 -> 30; per step 0
+throughout.
+
 **C. Ladder** (same sample throughout; `c` with that sample: 2,339,391):
 
 | step | Ir / projection | effect | Data lines | Projection lines |

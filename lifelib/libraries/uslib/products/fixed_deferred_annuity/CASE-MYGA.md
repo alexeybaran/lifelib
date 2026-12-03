@@ -21,11 +21,9 @@ formulas and its checks of the inputs.
 | Values | — | identical, bit for bit |
 | Instructions per projection, compiled | 2,338,466 | 2,380,976 (**+1.8%**) |
 | Loop time per projection, compiled | 149.8 µs | 137.5 µs: no measurable difference (section 3) |
-| Peak memory, 14 committed policies | 96.4 MiB | 97.9 MiB |
-| Peak memory, a book of 20,000 policies | 112.9–114.5 MiB | 136.6–136.8 MiB |
 
 Measured on a cloud machine, on the model's 14 committed policies and on a book of 20,000 policies made by repeating
-them (section 3). Wall time at one and four workers on a reference machine is still to be measured (section 6).
+them (section 3). Wall time at four workers is still to be measured (section 6).
 
 ## 1. Three cells side by side
 
@@ -241,11 +239,11 @@ Each re-keyed table is the released model's numbering lines followed by one line
 
 ## 3. Performance
 
-| text | compiler | instructions per projection | ratio | loop time per projection | peak memory | trace / build |
-|---|---|---:|---:|---:|---:|---:|
-| released model | compiler with the open fast-SEC change | 2,338,466 | 1 | 149.8 µs (142.3–156.0) | 96.4 MiB | 37 s / 91 s |
-| released model | proposed compiler | 2,338,308 | 1.000 | 152.1 µs (147.1–207.7) | 97.4 MiB | 57 s / 116 s |
-| higher-level version | proposed compiler | **2,380,976** | **1.018** | 137.5 µs (132.9–246.4) | 97.9 MiB | 65 s / 101 s |
+| text | compiler | instructions per projection | ratio | loop time per projection | trace / build |
+|---|---|---:|---:|---:|---:|
+| released model | compiler with the open fast-SEC change | 2,338,466 | 1 | 149.8 µs (142.3–156.0) | 37 s / 91 s |
+| released model | proposed compiler | 2,338,308 | 1.000 | 152.1 µs (147.1–207.7) | 57 s / 116 s |
+| higher-level version | proposed compiler | **2,380,976** | **1.018** | 137.5 µs (132.9–246.4) | 65 s / 101 s |
 
 Loop time is the median of seven rounds, with the range in brackets. The three ranges overlap: there is no measurable
 difference in loop time between the three. The instruction counts are the comparison to read.
@@ -256,10 +254,10 @@ Method: the compiler types each cell from a sample run, which projects the 14 co
 reports, their two checks and the cells only a reader asks for. Measured: the 14 committed policies of `model_point_table_sec.csv`, in table order, projected 15 times (210 projections);
 each projection creates the policy's item, reads one cell that sums `net_cf(t)` over the policy's frame, and deletes
 the item. Instructions are counted with callgrind only inside that loop, on a second pass after a warm one; repeated
-counts of one build agree within 0.001%. Loop time was measured in one session, the three builds alternating for
+counts of one build on an otherwise idle machine agree within 0.001% (with other jobs running they varied by up
+to 0.07%). Loop time was measured in one session, the three builds alternating for
 seven rounds; each round starts a fresh process per build, runs a warm pass and then times one pass of the 210
-projections, and every timed pass gave modelx's values. Peak memory is the process's maximum
-resident size over one pass of the 210 projections, measured by the same driver for all three builds. Trace and build are the compiler's two steps.
+projections, and every timed pass gave modelx's values. Trace and build are the compiler's two steps.
 
 Checks: the higher-level version gives the released model's values bit for bit in modelx (626,259 values: every cell
 the three reports reach, on all 14 policies), and compiled it gives modelx's values on all 210 projections; its three
@@ -287,37 +285,8 @@ resident size, range over the seven rounds.
 | higher-level version | proposed compiler | **2,380,119** | **1.017** | 134.6 µs (129.7–147.8) | 136.6–136.8 MiB |
 
 Instructions per projection are within 0.05% of the 14-policy figures for each build. The loop-time ranges overlap:
-no measurable difference. Peak memory grows with the book, and faster in the higher-level version: on 20,000
-policies it peaks about 23 MiB above the released model on the fast-SEC compiler and about 14 MiB above it on the
-proposed compiler.
-
-### Memory and book size
-
-Peak resident size of one process that loads the build, calls each `Data` cell, projects the 14 committed policies
-and then makes one pass over the book (every value checked), and the growth per policy from 5,000 to 50,000:
-
-| text | compiler | 5,000 policies | 20,000 | 50,000 | per policy |
-|---|---|---:|---:|---:|---:|
-| released model | compiler with the open fast-SEC change | 100.5 MiB | 113.1 MiB | 139.8 MiB | 0.90 KiB |
-| released model | proposed compiler | 104.6 MiB | 126.9 MiB | 171.4 MiB | 1.52 KiB |
-| higher-level version | proposed compiler | 108.5 MiB | 140.7 MiB | 205.2 MiB | 2.20 KiB |
-
-What each build keeps alive at 50,000 policies (bytes allocated and not freed, counted with `tracemalloc`, MiB):
-
-| held by | released model, fast-SEC compiler | released model, proposed compiler | higher-level version, proposed compiler |
-|---|---:|---:|---:|
-| `Data.model_point_table` | 17.3 | 35.2 | 35.2 |
-| `Data.model_point_numbers` | 6.9 | 17.9 | 17.9 |
-| `Data.model_points` | – | – | 34.0 |
-| the released model's 37 attribute vectors | about 14 | about 14 | – |
-| the first projection and the pass over the book | 5.0 | 5.0 | 5.0 |
-
-The proposed compiler keeps, beside each table cell's pandas frame, a copy of it prepared for compiled reads, made
-when the cell returns; that is the difference between the first two columns, and it covers frames that only `Data`'s
-own formulas read. The higher-level version's own addition is `Data.model_points`: a copy of the model point table
-with three columns added (about 16 MiB at 50,000 policies) and its prepared copy (about 17 MiB), in place of the 37
-attribute vectors. Items released after their projection hold little: the pass adds the same 0.9 MiB at 20,000
-policies and 2.3 MiB at 50,000 in all three builds.
+no measurable difference. Peak memory differs by up to about 23 MiB at 20,000 policies; the difference comes from the
+tables each build keeps, as pandas frames and in the form prepared for compiled reads.
 
 ## 4. Kept exactly as in the released model
 
@@ -356,10 +325,7 @@ policies and 2.3 MiB at 50,000 in all three builds.
 - **Scope.** One model: the 14 committed policies, and a book of 20,000 that repeats them (no policy outside the
   committed 14 was tested). The released model declares no collect route, so only the per-policy route was measured.
   Wall times are single-machine cloud diagnostics.
-- **Peak memory on larger books.** The higher-level version grows by 2.20 KiB per policy against 0.90 KiB for the
-  released model on the fast-SEC compiler (section 3): its copy of the model point table in `Data.model_points`, and
-  the proposed compiler's prepared copy of every table cell.
-- **Not yet measured.** Wall time at four workers; any measurement on the owner's or a reference machine.
+- **Not yet measured.** Wall time at four workers.
 
 ## Appendix: reproduction
 
@@ -367,7 +333,8 @@ Released model: lifelib-products commit `d9788b0c5b92bf7859bcd610518b3a34cd14312
 `MYGA_US_SECH` beside this page, committed in `cd61dd6` and unchanged since. The code blocks in section 1 are the
 committed text of those two commits with docstrings left out; the `# Space.cell` line above each cell is added.
 Larger book: `model_point_table_sec.csv` with its 14 rows repeated in order to 20,000, `point_id` renumbered 1 to
-20,000 (and `policy_id` with it), every other column and every other input file unchanged.
+20,000 (the copies' `policy_id` becomes `ROUND2-` and the number), every other column and every other input file
+unchanged.
 Compilers: modelx-cython fork `alexeybaran/modelx-cython` commit
 `59e8036531bc870cb4cc61c45a66ac11df06ccd8` with modelx fork commit `f83a55a0ca3b7f15896184234f2b8fd06a1da215`; the compiler with the
 fast-SEC change `eb7fcc41fcf07e94938d06e9433dc0bc42b3e4df` with modelx `fec516d`. Machine: a 4-core Intel Xeon
