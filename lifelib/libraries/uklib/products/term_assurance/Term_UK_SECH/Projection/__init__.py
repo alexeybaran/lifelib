@@ -929,16 +929,18 @@ def select_factor(t):
 
     It is the one cell that reads ``Data.select_factor_table``, and it reads it only in
     cover: before issue ``duration(t)`` is negative, where :mod:`~.Term_UK_S`'s lookup
-    raised ``KeyError``. A duration past the table's last, ``Data.select_last_duration``,
-    where ``select_period`` runs beyond it, raises ``ValueError``, naming the point.
+    raised ``KeyError``. A duration below 0, where ``select_period`` is negative, or past the
+    table's last, ``Data.select_last_duration``, where ``select_period`` runs beyond it,
+    raises ``ValueError``, naming the point, as the released model does; the factor is read
+    at ``int(d)``, so a fractional ``select_period`` reads the completed duration below it.
     """
     if not is_active(t):
         return 0.0
     d = min(duration(t), select_period)                              # noqa: F821
-    if d > data.select_last_duration():                              # noqa: F821
+    if d < 0 or d > data.select_last_duration():                     # noqa: F821
         raise ValueError(f"point_id {point_id}: select_factor_table.csv has no factor "  # noqa: F821
                          f"at duration {int(d)}")
-    return float(data.select_factor_table().loc[d, "factor"])        # noqa: F821
+    return float(data.select_factor_table().loc[int(d), "factor"])   # noqa: F821
 
 
 def mort_rate_base(t, life):
