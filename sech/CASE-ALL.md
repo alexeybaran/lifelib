@@ -11,13 +11,16 @@ recipe, the departure kinds and the harness are in `sech/ADAPT-RECIPE.md`; MYGA 
 - **Equality, warnings and gate.** All nineteen texts give values bit-identical to the released models'. They
   compile to the live values, leave no read on pandas and pass the strict check; the only translate warnings are
   spec cache-size warnings the released builds share. Instructions per projection run from 0.634 to 1.128 of the
-  released model: eight within 5% either way, MYGA at 1.050, Term_US at 0.946, and IP and PA about a third lower.
+  released model: eight within 5% either way, MYGA at 1.056, Term_US at 0.946, and IP and PA about a third lower.
+- **Domain.** Each text refuses where its released model refuses and returns the same value where it returns one,
+  on direct calls of its cells too. A scripted grid of direct calls over all nineteen models found differences in
+  five; each was fixed, and the grid now finds none (section 2).
 - **Size.**
-  - Data: SE 6,148 lines in 239 cells, released 12,016 in 1,072, higher-level 8,298 in 407.
-  - Projection: SE 13,626 in 2,460, released 15,802 in 2,579, higher-level 15,261 in 2,521.
+  - Data: SE 6,148 lines in 239 cells, released 12,016 in 1,072, higher-level 8,308 in 409.
+  - Projection: SE 13,626 in 2,460, released 15,802 in 2,579, higher-level 15,281 in 2,522.
 - **Lines changed from SE.**
   - The released compile step: Data +6,070/−202, Projection +5,037/−2,861.
-  - The higher-level texts: Data +2,243/−93, Projection +3,188/−1,553.
+  - The higher-level texts: Data +2,253/−93, Projection +3,219/−1,564.
 - **Departures.** Six models needed nothing beyond the four things every model takes (section 2). The other
   thirteen needed one or two further departures each. Six of those are already the adjusted `X_S` model's own
   forms: IP, FIA, RILA, MYGA, VUL and IUL.
@@ -31,31 +34,33 @@ recipe, the departure kinds and the harness are in `sech/ADAPT-RECIPE.md`; MYGA 
 
 ## 1. The models
 
-All figures come from one pass over the branch tip, `59fb5032`. Every model was built from its committed text on
-the proposed compiler, against the released model at main.
+All figures are for the committed texts at `2c1b77dc`. Every model was built from its committed text on the
+proposed compiler, against the released model at main. Ten models, unchanged since `59fb5032`, were measured in one
+pass there; the nine changed since (ULB, CI, Term_UK, WP, VUL, DIA, VA, RILA, MYGA) were measured again at their
+last commit.
 
 | model | Data lines/cells: SE · released · higher | Projection lines/cells: SE · released · higher | lines changed SE→SEC (Data; Projection) | lines changed SE→higher (Data; Projection) | values bit-identical | released, instructions per projection | higher, instructions per projection | ratio | translate warnings |
 |---|---|---|---|---|---|---:|---:|---:|---:|
 | Term_US | 55/6 · 242/29 · 201/17 | 242/62 · 268/64 · 269/63 | +188/−1; +66/−40 | +147/−1; +42/−15 | 118,669 of 118,669 | 999,151 | 945,502 | 0.946 | 0 |
-| ULB_UK | 192/8 · 297/28 · 231/12 | 472/82 · 546/89 · 502/83 | +117/−12; +171/−97 | +51/−12; +71/−41 | 218,099 of 218,099 | 1,019,790 | 938,198 | 0.920 | 0 |
-| CI_UK | 213/5 · 407/31 · 308/14 | 563/77 · 648/80 · 623/79 | +202/−8; +255/−170 | +103/−8; +174/−114 | 176,517 of 176,517 | 934,568 | 999,704 | 1.070 | 0 |
+| ULB_UK | 192/8 · 297/28 · 231/12 | 472/82 · 546/89 · 502/83 | +117/−12; +171/−97 | +51/−12; +72/−42 | 218,099 of 218,099 | 1,019,790 | 938,527 | 0.920 | 0 |
+| CI_UK | 213/5 · 407/31 · 308/14 | 563/77 · 648/80 · 623/79 | +202/−8; +255/−170 | +103/−8; +176/−116 | 176,517 of 176,517 | 934,568 | 999,483 | 1.069 | 0 |
 | WholeLife_US | 106/7 · 545/49 · 396/28 | 500/106 · 550/118 · 549/114 | +439/−0; +146/−96 | +290/−0; +104/−55 | 751,288 of 751,288 | 1,925,288 | 2,062,913 | 1.071 | 0 |
-| Term_UK | 329/12 · 543/45 · 409/17 | 458/83 · 531/91 · 513/90 | +221/−7; +178/−105 | +84/−4; +119/−64 | 154,904 of 154,904 | 833,532 | 857,717 | 1.029 | 0 |
+| Term_UK | 329/12 · 543/45 · 409/17 | 458/83 · 531/91 · 513/90 | +221/−7; +178/−105 | +84/−4; +121/−66 | 154,904 of 154,904 | 833,532 | 857,042 | 1.028 | 0 |
 | SPIA_US | 143/6 · 674/70 · 262/12 | 534/95 · 590/98 · 608/97 | +533/−2; +162/−106 | +120/−1; +106/−32 | 545,020 of 545,020 | 2,434,522 | 2,404,553 | 0.988 | 0 |
 | WOL_UK | 312/9 · 435/30 · 379/16 | 548/74 · 693/85 · 624/77 | +138/−15; +264/−119 | +82/−15; +136/−60 | 438,228 of 438,228 | 1,818,822 | 1,870,077 | 1.028 | 0 |
 | UL_US | 335/18 · 609/53 · 484/27 | 539/133 · 567/136 · 570/135 | +281/−7; +126/−98 | +151/−2; +91/−60 | 575,911 of 575,911 | 2,657,185 | 2,762,315 | 1.040 | 0 |
 | IP_UK | 384/14 · 562/41 · 431/21 | 668/84 · 772/89 · 720/85 | +204/−26; +272/−168 | +47/−0; +98/−46 | 1,020,326 of 1,020,326 | 12,725,707 | 8,066,084 | 0.634 | 0 |
 | PA_UK | 225/6 · 604/59 · 295/11 | 651/91 · 798/100 · 740/92 | +407/−28; +298/−151 | +92/−22; +146/−57 | 492,039 of 492,039 | 2,371,203 | 1,635,803 | 0.690 | 0 |
 | ULSG_US | 343/18 · 600/56 · 421/23 | 752/160 · 794/165 · 797/160 | +260/−3; +198/−156 | +78/−0; +141/−96 | 538,547 of 538,547 | 3,009,697 | 3,210,776 | 1.067 | 0 |
-| WP_UK | 275/9 · 399/33 · 322/15 | 938/112 · 1134/124 · 981/114 | +140/−16; +392/−196 | +63/−16; +114/−71 | 674,398 of 674,398 | 2,310,760 | 2,257,096 | 0.977 | 0 |
-| VUL_US | 448/23 · 787/65 · 620/36 | 821/176 · 897/181 · 869/181 | +358/−19; +262/−186 | +176/−4; +191/−143 | 821,263 of 821,263 | 5,856,114 | 6,116,817 | 1.045 | 2 ¹ |
-| DIA_US | 476/11 · 1093/93 · 622/18 | 910/149 · 1110/154 · 1108/153 | +620/−3; +372/−172 | +149/−3; +261/−63 | 846,029 of 846,029 | 2,359,215 | 2,634,313 | 1.117 | 0 |
-| IUL_US | 425/19 · 740/68 · 547/28 | 1041/198 · 1070/202 · 1072/201 | +323/−8; +250/−221 | +122/−0; +186/−155 | 1,708,114 of 1,708,114 | 9,322,954 | 9,391,699 | 1.007 | 0 |
-| FIA_US | 494/17 · 820/76 · 602/27 | 1100/198 · 1215/200 · 1223/199 | +327/−1; +305/−190 | +108/−0; +247/−124 | 1,257,766 of 1,257,766 | 2,855,135 | 2,877,732 | 1.008 | 0 |
-| VA_US | 559/20 · 1076/90 · 736/36 | 1219/231 · 1385/241 · 1356/238 | +556/−39; +375/−209 | +179/−2; +244/−107 | 1,863,260 of 1,863,260 | 4,002,176 | 4,514,273 | 1.128 | 0 |
-| RILA_US | 456/14 · 877/81 · 526/22 | 959/192 · 1436/202 · 1356/201 | +424/−3; +711/−234 | +73/−3; +561/−164 | 606,385 of 606,385 | 3,488,695 | 3,802,531 | 1.090 | 4 ¹ |
-| MYGA_US | 378/17 · 706/75 · 506/27 | 711/157 · 798/160 · 781/159 | +332/−4; +234/−147 | +128/−0; +156/−86 | 620,476 of 620,476 | 2,340,005 | 2,457,830 | 1.050 | 0 |
-| **all 19** | 6,148/239 · 12,016/1,072 · 8,298/407 | 13,626/2,460 · 15,802/2,579 · 15,261/2,521 | +6,070/−202; +5,037/−2,861 | +2,243/−93; +3,188/−1,553 | all | | | 0.634–1.128 | |
+| WP_UK | 275/9 · 399/33 · 322/15 | 938/112 · 1,134/124 · 981/114 | +140/−16; +392/−196 | +63/−16; +120/−77 | 674,398 of 674,398 | 2,310,760 | 2,257,068 | 0.977 | 0 |
+| VUL_US | 448/23 · 787/65 · 623/37 | 821/176 · 897/181 · 875/182 | +358/−19; +262/−186 | +179/−4; +197/−143 | 821,263 of 821,263 | 5,856,114 | 6,127,704 | 1.046 | 2 ¹ |
+| DIA_US | 476/11 · 1,093/93 · 628/19 | 910/149 · 1,110/154 · 1,116/153 | +620/−3; +372/−172 | +155/−3; +269/−63 | 846,029 of 846,029 | 2,359,215 | 2,646,207 | 1.122 | 0 |
+| IUL_US | 425/19 · 740/68 · 547/28 | 1,041/198 · 1,070/202 · 1,072/201 | +323/−8; +250/−221 | +122/−0; +186/−155 | 1,708,114 of 1,708,114 | 9,322,954 | 9,391,699 | 1.007 | 0 |
+| FIA_US | 494/17 · 820/76 · 602/27 | 1,100/198 · 1,215/200 · 1,223/199 | +327/−1; +305/−190 | +108/−0; +247/−124 | 1,257,766 of 1,257,766 | 2,855,135 | 2,877,732 | 1.008 | 0 |
+| VA_US | 559/20 · 1,076/90 · 736/36 | 1,219/231 · 1,385/241 · 1,360/238 | +556/−39; +375/−209 | +179/−2; +248/−107 | 1,863,260 of 1,863,260 | 4,002,176 | 4,515,303 | 1.128 | 0 |
+| RILA_US | 456/14 · 877/81 · 526/22 | 959/192 · 1,436/202 · 1,356/201 | +424/−3; +711/−234 | +73/−3; +561/−164 | 606,385 of 606,385 | 3,488,695 | 3,802,838 | 1.090 | 4 ¹ |
+| MYGA_US | 378/17 · 706/75 · 507/27 | 711/157 · 798/160 · 783/159 | +332/−4; +234/−147 | +129/−0; +158/−86 | 620,476 of 620,476 | 2,340,005 | 2,470,637 | 1.056 | 0 |
+| **all 19** | 6,148/239 · 12,016/1,072 · 8,308/409 | 13,626/2,460 · 15,802/2,579 · 15,281/2,522 | +6,070/−202; +5,037/−2,861 | +2,253/−93; +3,219/−1,564 | all | | | 0.634–1.128 | |
 
 How each figure was taken:
 - **Lines and cells.** These count code lines: docstrings, comments and blank lines are left out, and a cell's
@@ -133,7 +138,66 @@ message and written against the tables:
   - WholeLife's `div_round_digits` expression;
   - VA's `sa_pp_init` reading 0.0 for an id the fund set lacks;
   - VUL's last month capped at the horizon.
+- the first month and the past, against the released conditions:
+  - MYGA's `scenario_rate` refuses a month before the later of the scenario's first month and 0, and reads no month
+    past `Data.read_last_mth`, the released clamp;
+  - RILA's `mort_rate_base_at` refuses an age below 0;
+  - VA's `inv_return_mth` and `scenario_rate` check the read extent first, in the released order, and refuse a point
+    with no rate scenario;
+  - VUL's `gross_return_mth` refuses a month before its scenario's first.
 Values stayed bit-identical through every fix.
+
+**The domain grid.** The audit was then repeated by script for all nineteen models (`sech/harness/domaingrid.py`).
+It calls every Projection cell that reads a table, in both texts, directly, outside any projection, over a grid of
+keys, and compares the outcomes: the same value, both raise, or different. Each model is run on its committed tables
+and on doctored copies of each table it reads: a key below the first, one past the last, and a gap. The time grid
+takes each parameter's committed range, the released extents and their neighbours, and an in-force point's past:
+for a point `d` months in force, −d−1, −d, −d+1, −d//2, −2 and −1.
+
+| model | cells | calls | different before | different after | fix |
+|---|---:|---:|---:|---:|---|
+| Term_US | 37 | 94,707 | 0 | 0 | |
+| ULB_UK | 56 | 171,126 | 16 ² | 0 | `wd_cum_pp` before the valuation date sums back to issue (`d6b986c4`) |
+| CI_UK | 53 | 230,897 | 64 | 0 | `sex(2)` and `smoker(2)` on a single-life point return the blank column, NaN, not a refusal (`c8ca6ffe`) |
+| WholeLife_US | 72 | 470,315 | 0 | 0 | |
+| Term_UK | 65 | 240,062 | 64 | 0 | as CI_UK (`c8ca6ffe`) |
+| SPIA_US | 70 | 297,097 | 0 | 0 | |
+| WOL_UK | 60 | 151,433 | 0 | 0 | |
+| UL_US | 70 | 294,759 | 0 | 0 | |
+| IP_UK | 62 | 299,350 | 0 | 0 | |
+| PA_UK | 77 | 209,339 | 0 | 0 | |
+| ULSG_US | 73 | 386,204 | 0 | 0 | |
+| WP_UK | 86 | 367,123 | 384 | 0 | `guar_charge_cum_pp`, `smoothing_account` and their refusal cells sum back to issue before the valuation date (`9e518cf9`) |
+| VUL_US | 95 | 663,465 ³ | 0 | 0 | |
+| DIA_US | 112 | 541,797 | 36 | 0 | `premium_pm(k)` at a negative `k` reads as the released array index does, `k` + the schedule's width, and raises below it; 0.0 past month 1,439 (`2c1b77dc`) |
+| IUL_US | 109 | 464,902 | 0 | 0 | |
+| FIA_US | 111 | 668,122 | 0 | 0 | |
+| VA_US | 143 | 1,131,966 | 0 | 0 | |
+| RILA_US | 127 | 1,153,030 | 0 | 0 | |
+| MYGA_US | 115 | 666,149 | 0 | 0 | |
+
+² On the first grid, which went below zero at −3 and −1 only; 0 on the wider grid after the fix.
+³ 654,194 calls of 89 cells over every variant, and 9,271 calls of the six pricing-path cells (`sa_pricing_pp_at`,
+`sa_pricing_pp`, `fa_pricing_pp_at`, `av_pricing_pp_at`, `av_pricing_pp`, `db_pricing_pp`) on the committed tables
+only. Those six recurse at every negative month to modelx's limit of 100,000 calls, about 7 s a call, in both
+texts, which both then refuse; they were not run on the doctored tables.
+
+What the grid does not see:
+- callers more than one level above a table read;
+- points other than three a variant (the first committed, the first issued after the valuation date, the first in
+  force) and the doctored rows, so a branch only other points take is not probed, such as the joint-life path of CI
+  and Term_UK;
+- keys between the sampled ones; below zero, keys further back than −d−1 on an in-force point, or than −3 on any
+  other (DIA's −61 and −62 were found by direct calls);
+- more than one change to a table at a time, and any change to a column that is not a key;
+- which cell refuses, or with which message, when both texts refuse to load a doctored table: many below, beyond and
+  gap variants end there, for example WholeLife's cash value, mortality and single-premium tables, WOL's and
+  Term_UK's lapse and mortality tables, and WP's;
+- cells in one text only, unless mapped by name;
+- a parameter's role is read from its name: `d` is taken as months, and an age-like parameter takes the past in
+  policy years;
+- with two label parameters, special values are paired with labels at random;
+- at most 400 calls per cell and point.
 
 ## 3. Figures without each departure
 
@@ -160,8 +224,8 @@ Not taken: WP_UK's closed-form `guarantee_imminent` measured 2,143,428 (0.928) a
 was below the gate either way, so SE's text stays.
 
 MYGA was first made from the released text (`74afc43`, 2,360,083 instructions per projection, 1.009). It was redone
-from its SE text (`4641cce`) under the same recipe as the others. The redo measures 1.050: 1.042 of `74afc43`, the
-difference being the per-step range refusals the domain rule takes. `74afc43` remains in the history.
+from its SE text (`4641cce`) under the same recipe as the others. The redo measures 1.056: 1.047 of `74afc43`, the
+difference being the per-step range refusals and the month clamp the domain rule takes. `74afc43` remains in the history.
 
 ## 4. Constructs met beyond MYGA's
 
