@@ -1,7 +1,7 @@
 # CORE-1 — the reference core (REPORT)
 
-**Status:** 2026-12-02, revised after the independent review of `30e0f88` and four owner
-decisions. One session on a 4-core machine (Xeon 2.1 GHz, 15 GB); CPython 3.13 and
+**Status:** 2026-12-03, revised after two independent reviews (`30e0f88`, `28867b9`) and the
+owner's decisions. One session on a 4-core machine (Xeon 2.1 GHz, 15 GB); CPython 3.13 and
 free-threaded 3.14t, Cython 3.3.2, QuantLib 1.44 (oracle), modelx / modelx-cython at the
 owner's `claude/lifelib-asset-alm-library-s3l80l`. Builds outside the repository
 (`~/alm_build/core1`, `ALM_BUILD`). Interfaces: [`INTERFACES.md`](INTERFACES.md); build and
@@ -51,6 +51,28 @@ xo-based pool kernel is not used (the core's unit tables come from assetlib). Th
 policy is X-OPT4's predicate `use_optimiser(trial, k, as_of)` with `reproducibility` exact /
 fast; CORE-1's `optimiser_at` is gone.
 
+## Second review of 28867b9: response
+
+Each change has a test that fails on `28867b9` (checked in a scratch worktree) unless stated.
+
+| # | Finding | Change | Test (on 28867b9) |
+|---|---|---|---|
+| N1 | the default buffer was the pre-trade book's; derivative purchases unconstrained; gap reported 0 | the bracket is linear in the post-trade units: `DecisionInputs.window` + per-unit `wcf` (window receipts) + stress columns under `'cashflow'` too. LP: `buf ≥ −(window + wcf·post + agg_k(dvd_k·post))` per stress (`vm.b{k}`); rule: `_Margin` tracks the running window cash flow, derivative caps and sales sized on it (a bond paying out inside the window gives no relief); `post_buffer` measures `buffer_after` / `floor_gap`; funding after a decision raises floor + the post-trade buffer. The 2% term is the decision's number (trades change the total only by costs). Foreign cash counts at the sweep rate in the floor contract (`sweep_cost`), as the model measures it | `test_decision_holds_the_post_trade_buffer[0,9003]` (9003 run 30: 44,920 short, gap 0), `test_cashflow_bracket_on_post_trade_book` |
+| N2 | reinvestment into one issuer per bucket; no limits | (a) the pool holds per bucket the median-term row of the 4 issuers with most room (exempt first), the amount spread equally; (b) every purchase clipped by the issuer / rating / sector maxima on current holdings, the remainder re-spread over the bucket's rows with room, what none can take left in cash (`unplaced`); (c) investing received cash is not turnover (`reinvest_turnover` setting); (d) the rule's idle cash came from turnover: 360k of rebalancing sales spent the 25% cap, so nothing was bought. `turnover_basis='net'` (model default; one-sided, as a fund's turnover: sales ≤ cap, purchases ≤ cap + cash above the floor held) — 883k → 98k left at decision 11. Pending the owner with (c) | `test_reinvestment_within_limits[29,30]` (A003 46.5%), `test_rule_decision_does_not_leave_cash_idle`, `test_turnover_basis_net_does_not_count_investing_cash` |
+| N3 | `buy_names` rows dense, O(n²) | one auxiliary purchase total: 3 non-zeros per candidate (2.1M → 11k at 1,452 candidates). Same optimum: buy rows equal in 12 synthetic cases, objectives to 1e-12; W1 run 2 plans equal to ≤ 6e-8 units for five decisions, then a near-tie flips (end value 1.4e-5) | `test_lp_buy_names_is_sparse` |
+| N4 | vacuous `hasattr` | the month paid more liabilities than it received | in `test_buffer_used_as_cash_between_decisions` |
+| N5 | stale operating-cash base | the total portfolio, current every month (`operating_base='current'`, default); `'decision'` holds it for selective runs (W1 run 1) | `test_operating_cash_on_total_portfolio` |
+| N6 | tests restating code | liability window against the payments made; reinvestment split from what was bought; exact == fast on sales and FX; the replay compares every month on path 0, stress path 9001 and a forward view | `test_replay_exact[*]` (16 cases) |
+| N7 | EUR CSA call included FX translation | the call is `V_s − V·fx_s/fx` per netting set (`stress_fx_ratio`, per unit `unit_dvd`) | `test_foreign_csa_stressed_call_excludes_translation` (run 36) |
+| N8 | reinvestment + supplied rows + yearly supplier nodes failed late | refused at build, naming the runs | `test_reinvest_with_sparse_supplier_nodes_fails_at_build` |
+| N9 | FX cost of foreign reinvestment not sized | the plan converts the shortfall from reporting cash at `fx_cost`, sized in | `test_reinvest_plan_fx_clip_and_spread` |
+| Owner | 2% of the total portfolio incl. cash; derivative gains offset | `operating_base`; `bracket` without the cap (`buffer_cap_gains` setting) | `test_operating_cash_on_total_portfolio`, `test_buffer_derivative_gain_offsets` |
+| Q1 | LP sales pro rata, tenor spread | `sell_pro_rata` (one share across sell groups; within a group the LP already sells pro rata), `tenor_max_share` / `tenor_bands`; off by default | `test_lp_pro_rata_sales_and_tenor_spread_settings` |
+| Q2 | SAA over offered buckets, limits clipped | `reinvest_skipped='renormalise'` (default) or `'cash'`; clips as N2 | as N2 |
+
+Runs 24/25 now set 70% operating cash: with cash in the base, 80-90% plus the buffer exceeds
+what the book can raise (the units left pay out inside the window).
+
 ## Owner decisions after the review
 
 * **Buffer between decisions, option B** (default `buffer_use='cash'`): the buffer sized at a
@@ -59,14 +81,11 @@ fast; CORE-1's `optimiser_at` is gone.
   `test_buffer_used_as_cash_between_decisions`: an outflow covered by the buffer sells nothing
   (the reserved setting sells); the stress call is met from it, a later call with it spent
   forces a sale; the next decision rebuilds it as far as free units allow (gap reported).
-* **Monthly reinvestment in the SAA** (`between='reinvest'`; default off, results unchanged).
-  Choices made: buckets currency × family × tenor (3 bands); target = the operating cash +
-  the buffer below, recomputed monthly; the representative candidate per bucket
-  (pro rata a setting); the pool is the latest decision's template repriced monthly (one row per
-  bucket, not 1,006); a bucket the pool does not offer is skipped and the rest renormalised;
-  no derivatives; limits are enforced at decisions only. Tests:
-  `test_monthly_reinvestment_in_the_saa[29,30]`, `test_reinvestment_merged_equals_unmerged`,
-  identities and replay on runs 29-31.
+* **Monthly reinvestment in the SAA** (`between='reinvest'`; default off). Buckets currency ×
+  family × tenor (3 bands); target = operating cash + the buffer, recomputed monthly; the pool
+  is the latest decision's template repriced monthly (per bucket up to 4 issuers, N2); no
+  derivatives; limits clipped (N2). Tests: `test_monthly_reinvestment_in_the_saa[29,30]`,
+  `test_reinvestment_within_limits`, `test_reinvestment_merged_equals_unmerged`.
 * **The cash buffer** (owner's wording, as amended 2026-12-02):
   `buffer(v) = operating_cash × portfolio(v) + max(0, −[Σ 12 months' expected asset receipts
   (non-derivative legs) − liability payments + worst instantaneous stressed change of the
@@ -74,14 +93,10 @@ fast; CORE-1's `optimiser_at` is gone.
   gain under every stress offsets the shortfall (`buffer_cap_gains` restores the earlier cap).
   Liability payments: the product model's expected flows at the latest valuation close,
   shifted to the window. `portfolio(v)`: positions (derivatives' MTM included) + cash
-  (received collateral included) − collateral owed back, each counted once; recomputed monthly
-  under full valuation, held from the latest decision under selective valuation, which must
-  not value the book monthly (`operating_base` overrides). The operating cash is the cash
-  floor; the bracket is the decision's buffer and, recomputed monthly, the reinvestment
-  target's. `'stress'`, `'linear'`, `'none'` remain settings. Tests:
-  `test_net_outflow_buffer_rules`, `test_buffer_ignores_derivative_settlements`,
-  `test_buffer_no_lookahead`; `test_buffer_derivative_gain_offsets` and
-  `test_operating_cash_on_total_portfolio` fail on 28867b9.
+  (received collateral included) − collateral owed back, each counted once, after the month's
+  flows and before its trades; current every month (N5). The operating cash is the cash
+  floor; the bracket is held by the decision on its post-trade book (N1) and recomputed
+  monthly for the reinvestment target. `'stress'`, `'linear'`, `'none'` remain settings.
 * **Compilation on a designed sample, ranges declared** (below).
 * **Working answers**: W1 stays on the rule, with the LP as a second reference (run 2, and run 4
   with reinvestment); liability closes declared at build (a missing close raises); merging above
@@ -210,11 +225,8 @@ Not re-measured (unchanged code): decisions and liability compression (first rep
 
 ## Open questions for the owner
 
-1. **The LP on W1** sells whole sell groups when the ladder forces sales and buys best-carry
-   tenors: should W1's mandate sell pro rata and carry a tenor preference (live count 599)?
-2. **Reinvestment and the SAA's buckets**: the SAA holds families the candidate pool never
-   offers (asset swaps, FRNs, hedged EUR bonds in the opening book), so their weight is
-   redistributed and the allocation drifts (~0.22 on T = 36). Should the pool offer every
-   bucket, or the SAA be measured over offerable buckets only? Limits at reinvestment?
-3. **Liability closes on demand** (target) versus declared at build (now).
-4. **Pruning the product model** at build to the Cells the core reads (generated code −25%)?
+1. **Turnover**: investing cash already held is not turnover (`turnover_basis='net'`,
+   one-sided) at decisions and in reinvestment months (`reinvest_turnover=False`) — confirm.
+2. Answered by recommendation and built as settings: LP pro-rata sales and a tenor-spread
+   limit (off), the SAA over offered buckets (on); liability closes declared at build; pruning
+   the product model deferred to the platform milestone.

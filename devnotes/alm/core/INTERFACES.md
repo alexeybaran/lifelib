@@ -146,26 +146,34 @@ plan = s.fund(q, enc, books, vals, need, haircuts, as_of, C, rep) -> TradePlan  
 
 **Decision inputs.** `DecisionInputs(as_of, held, cand, cash[C], fx[C], liab_value_ccy[C],
 liab_kr[C*J], liab_lad[C, B], floor, buffer, buffer_mode, stresses, currencies, keys,
-settings, reporting)`. `held` and `cand` are unit tables (`dec.unit_table(att, uv, ctx,
+settings, reporting, window, cap_gains, sweep_cost)`. `held` and `cand` are unit tables (`dec.unit_table(att, uv, ctx,
 Settings, ...)`, stacked with `dec.stack`): `cohort, row, origin_cohort, origin_row, q, free,
 ccy, issuer, rating, sector, kind, deriv, netting, last, tenor, v, vcash, vccy[n, C], kr / krd
-[n, C*J], lad [n, C, B], carry, vd, notional, cost, live, dvd [n, S]` (derivative value change
-under each named stress, by revaluation)`, haircut, eligible, lot, min`. Attribute codes come
+[n, C*J], lad [n, C, B], carry, vd, notional, cost, live, dvd [n, S]` (each unit's margin
+change under each stress column: the named stresses revalued -- for a CSA in a foreign
+currency the change in that currency at the stressed rate, `V_s − V·fx_s/fx`, the translation
+of the existing value excluded (second review N7) -- or the linear estimate up / down)`,
+wcf` (each unit's expected receipts in the buffer window, reporting; non-derivative legs)`,
+haircut, eligible, lot, min`. Attribute codes come
 from `Settings.codes` (`Codes`: ratings, sectors, fixed issuers -- the model's
 `Universe.codes`; the core assumes no issuer names). `reporting` is the reporting currency's
 index (fx = 1); nothing assumes it is 0 or that there are two currencies.
 
 **The floor contract** (finding 6). `cash` is cash by currency **after the month's margin call
 on the held positions** (the model supplies it). `floor` is the minimum liquidity after the
-plan (every currency's cash at `fx`, reporting), **excluding** the margin buffer; the model's
-is the run's one cash floor, the operating cash `max(min_cash, operating_cash x total portfolio)` (`Run.cash_floor`, §6). The buffer comes on
-top: with named-stress columns (`stresses`, `dvd`) it is endogenous -- the stressed margin of
-the **post-plan** positions, net or gross by netting set (`buffer_mode`); without them it is
-the fixed `buffer` (the model's `Run.buffer`, e.g. the linear estimate x multiplier). Both the
-rule and the LP leave liquidity >= floor + buffer when the free units allow it, selling as
-needed (the LP: rows `mincash`, `vm.s{k}` / `vm.g{k}`, `vm.fixed`; the rule: cash targets,
-repeated shortfall sales, then other currencies' cash instruments converted; its FX hedge and
-swap overlay are capped by the cash above the floor). When they cannot, they sell every free
+plan (reporting; foreign cash at `fx × (1 − sweep_cost)`, the model's sweep rate), **excluding**
+the buffer; the model's is the run's one cash floor, the operating cash `max(min_cash,
+operating_cash x total portfolio)` (`Run.cash_floor`, §6). The buffer comes on top and is
+always that of the **post-plan** positions (`dec.post_buffer`; second review N1): with
+`window` (the cash-flow bracket, the model's default) `max(0, −[window + Σ wcf·q + min_k
+agg_k(Σ dvd_k·q)])` -- `window` the constant part (minus the window's liability payments),
+`agg` net or gross by netting set (`buffer_mode`), a stressed gain offsetting unless
+`cap_gains`; without `window` the stressed margin alone; with neither the fixed `buffer`. All
+of it is linear in the units, so both strategies size it on the book they end with: the LP
+rows `mincash`, `vm.b{k}` (`vm.n{k}` + calls when gross), `vm.cf`; the rule's running
+`_Margin` (cash targets, repeated shortfall sales sized on proceeds less the window receipts
+given up, then other currencies' cash instruments; its FX hedge and swap overlay capped by
+their stressed contribution). When they cannot, they sell every free
 unit that raises cash (the rule: cash instruments of every currency; the LP: its least
 relaxation) and report the gap in `plan.diagnostics['floor_gap']` (with `liquidity_after`,
 `buffer_after`; `dec.liquidity_after(inputs, plan)` checks any plan). No strategy applies
@@ -180,11 +188,18 @@ strategy parameters (the linear setting reaches the plan as the fixed buffer).
   names; remainder window `rest_tenor`); FX hedge of each foreign currency with the forward
   selected by its legs (long / short that currency against the reporting currency); par-swap
   overlay within the margin room;
-* the **optimiser** (`xmandate.Decider`): LP on units of tradable units, grouped (pro rata)
-  sells by default, `sell_granularity='unit'` per unit; `cash_drag` (strategy parameter, model
-  default 0.005) charges liquidity kept after the plan, so the LP reinvests above floor +
-  buffer instead of holding cash (W1, question 1); `buy_names` > 1 binds the LP as it does the
-  rule (no purchase above 1 / buy_names of the decision's purchases).
+* the **optimiser** (`xmandate.Decider`): LP on units of tradable units, grouped (pro rata
+  within each group) sells by default, `sell_granularity='unit'` per unit; `cash_drag`
+  (strategy parameter, model default 0.005) charges liquidity kept after the plan, so the LP
+  reinvests above floor + buffer instead of holding cash (W1, question 1); `buy_names` > 1
+  binds the LP as it does the rule (no purchase above 1 / buy_names of the decision's
+  purchases; one auxiliary purchase total, three non-zeros per candidate); settings
+  `sell_pro_rata` (every cash-instrument sell group at one share) and `tenor_max_share` /
+  `tenor_bands` (each tenor band at most that share of the purchases), off by default.
+* **turnover** (both): `turnover_basis='traded'` (X-OPT: buys + sales ≤ `turnover_max` ×
+  assets) or `'net'` (the model's default; one-sided, as a fund's turnover: sales ≤ cap and
+  purchases ≤ cap + the cash above the floor held at the decision -- investing cash held is
+  not turnover, a switch counts once).
 
 **Selection policy** (owner, 2026-12-02; X-OPT4's interface). Parameter `use_optimiser`: a
 preset -- 'optimiser' (default of kind 'mandate'), 'rule' (default of kind 'rule'),
@@ -292,14 +307,17 @@ before its trades): the positions at market value (cash instruments and the deri
 + cash in every currency at spot (cash collateral received included, as it sits in cash) − the
 collateral held (owed back; posted collateral, < 0, adds back as a claim). Each item counts
 once; the month's margin call moves cash and collateral equally and leaves the total
-unchanged. Between decisions (`operating_base`): `'current'` recomputes the total every month;
-`'decision'` holds the total at the latest decision (after its trades; before the first
-decision the opening value); `'auto'` (default) is `'current'` under `valuation='all'` and
-`'decision'` under selective valuation, which must not value the book monthly; it replaces
+unchanged. Between decisions (`operating_base`): `'current'` (default; second review N5)
+recomputes the total every month -- under selective valuation this values the book monthly,
+so selective and full valuation give the same run; `'decision'` holds the total at the latest
+decision (after its trades; before the first decision the opening value), for a selective
+run that must not value monthly (W1 run 1); `'auto'` picks by the valuation mode; it replaces
 `cash_floor_ratio` (× liability value) and `reinvest_cash_share` (× assets), and is the cash
-floor (`cash_floor`, with the absolute `min_cash`). The bracket is `Run.buffer` (the decision's
-`DecisionInputs.buffer`: the cash a decision leaves is floor + buffer) and, recomputed every
-month on the positions held (both parts), the reinvestment target's buffer. Settings: `buffer_method='stress'`
+floor (`cash_floor`, with the absolute `min_cash`). The decision receives the bracket's parts
+per unit (`DecisionInputs.window`, `wcf`, `dvd`) and holds it on its post-trade book; the
+model's own `Run.buffer_after(t)` (the post-trade cohorts revalued) agrees with the
+strategy's `buffer_after`, and the funding rule after a decision raises floor + that buffer.
+Recomputed every month on the positions held, it is the reinvestment target's buffer. Settings: `buffer_method='stress'`
 (the instantaneous call under the named stresses, net / gross; the LP then reads the stress
 columns), `'linear'` (× `buffer_mult`), `'none'`.
 
@@ -323,12 +341,22 @@ month without a decision, liquidity after the month's flows and margin call abov
 every month; with the other methods the buffer set at the latest decision)
 --
 beyond `reinvest_tol` × target and `reinvest_min_ticket` -- is invested that month in the SAA
-proportions: per bucket the representative candidate (the eligible row of median remaining
-term; `reinvest_mode='pro_rata'` spreads over `reinvest_pool_per_bucket` rows), from a small
-pool (`Run.reinvest_pool(t)`: the representatives of the latest decision's template, repriced
-to par on the month's market -- not the decision's full pool), proportional cost `bond_cost`;
-derivatives are not bought (`reinvest_derivatives`). A bucket the pool does not offer is
-skipped and the others renormalised (reported in the plan's diagnostics). Below the floor:
+proportions, from a small pool (`Run.reinvest_pool(t)`: per bucket the median-term row of
+each of the `reinvest_issuers` (4) issuers with most room under the issuer limit on the
+current holdings, exempt issuers first, from the latest decision's template, repriced to par
+on the month's market -- not the decision's full pool); a bucket's amount is spread equally
+over its rows; proportional cost `bond_cost`; derivatives are not bought
+(`reinvest_derivatives`). **Limits** (second review N2): every purchase is clipped by the
+mandate's maximum shares (`limits`: issuer, rating, sector by name; `Run.holdings_by_label`
+the current holdings, the base their value plus liquidity); what a clip leaves is spread again
+over the bucket's rows with room and what none can take stays in cash
+(`diagnostics['unplaced']`). Investing received cash is not turnover
+(`reinvest_turnover=False`; True caps a month at `turnover_max` × assets). A bucket the pool
+does not offer: its weight spread over the offered ones (`reinvest_skipped='renormalise'`) or
+kept in cash (`'cash'`). Foreign rows are paid from foreign cash, the rest converted from
+reporting cash in the plan at `fx_cost`, sized in (N9). With supplied rows (held or offered)
+and a supplier whose expectations exist only every `node_every` > 1 months, the build refuses
+`between='reinvest'` (`build.check_reinvest_supplier`, N8). Below the floor:
 the funding rule, unchanged. `Strategy.reinvest(...)` returns a `TradePlan` with
 `method='reinvest'`; the purchases are cohort `t + 1`. `Run.saa_drift(t)` reports the drift
 from the SAA (a read-back: it values the book). It runs in the months between decisions; at a
@@ -337,8 +365,8 @@ decision the selection policy (`use_optimiser`) still chooses between the LP and
 
 Month t, in order: accrual; receipts (less haircuts); the liability payment; the margin call
 on the held positions (`vm_pre`, `cash_call`: what the decision sees); trades — a decision's
-plan, then the funding rule if liquidity after it and the margin is below the cash floor
-(review finding 1), or the funding rule alone; variation margin on the positions after the
+plan, then the funding rule if liquidity after it and the margin is below the cash floor +
+the post-trade buffer by more than 1e-5 of it (review finding 1, second review N1), or the funding rule alone; variation margin on the positions after the
 trades; **the sweep of foreign cash to the reporting currency after the margin** (`sweep(t)`:
 a call in a foreign CSA currency is met at one FX cost, review finding 5); merging. Valuation modes: `RunSpec.valuation='all'` values every cohort every month;
 `'selective'` values derivative legs monthly (`dval`, through `book.deriv_view()`) and cash
