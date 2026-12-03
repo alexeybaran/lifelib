@@ -138,10 +138,9 @@ class Index:
         except KeyError:
             raise LabelError(f'index {self.name!r} has no attribute {attr!r}; it has '
                              f'{sorted(self.attrs)}') from None
-        hit = self._colcache.get(attr)
-        if hit is None or hit._src is not arr:
-            hit = self._colcache[attr] = Column(arr, self, attr)
-        return hit
+        # not cached on the index: a cache would make a cycle (index <-> column) that keeps
+        # every decision's arrays alive until the cyclic GC runs
+        return Column(arr, self, attr)
 
     def __getattr__(self, attr):
         # only reached for names that are not slots or methods: data columns (``bonds.price``)
@@ -237,12 +236,11 @@ class Column(np.ndarray):
     """
 
     def __new__(cls, arr, index=None, attr=None):
-        obj = np.asarray(arr).view(cls)
+        obj = (arr if type(arr) is np.ndarray else np.asarray(arr)).view(cls)
         obj.index, obj.attr, obj._src = index, attr, arr
         return obj
 
-    def __array_finalize__(self, obj):
-        self.index = self.attr = self._src = None
+    index = attr = _src = None             # a derived array (view, slice) carries no label
 
     def __reduce__(self):
         return self.view(np.ndarray).__reduce__()
@@ -255,14 +253,24 @@ class Column(np.ndarray):
         return self.view(np.ndarray)[_plain(key)]
 
     def __array_ufunc__(self, ufunc, method, *inputs, **kwargs):
-        ixs = {id(x.index): x.index for x in inputs if isinstance(x, Column)
-               and x.index is not None}
+        ix, mixed, args = None, False, []
+        for x in inputs:
+            if isinstance(x, Column):
+                if x.index is not None:
+                    if ix is None:
+                        ix = x.index
+                    elif x.index is not ix:
+                        mixed = True
+                x = x.view(np.ndarray)
+            args.append(x)
         if 'out' in kwargs:
             kwargs['out'] = _plain(kwargs['out'])
-        out = getattr(ufunc, method)(*_plain(inputs), **kwargs)
-        if method == '__call__' and len(ixs) == 1 and isinstance(out, np.ndarray) and out.ndim \
-                and out.shape[0] == next(iter(ixs.values())).n:
-            return Column(out, next(iter(ixs.values())))
+        out = getattr(ufunc, method)(*args, **kwargs)
+        if method == '__call__' and ix is not None and not mixed and type(out) is np.ndarray \
+                and out.ndim and out.shape[0] == ix.n:
+            c = out.view(Column)
+            c.index, c._src = ix, out
+            return c
         return out
 
     def __array_function__(self, func, types, args, kwargs):
@@ -321,8 +329,12 @@ class IndexUnion:
 
     def __getitem__(self, attr):
         hit = self._cache.get(attr)
-        if hit is None or any(c._src is not p.attrs.get(attr) for c, p in zip(hit.cols,
-                                                                                self.parts)):
+        if hit is not None:
+            for c, p in zip(hit.cols, self.parts):
+                if c._src is not p.attrs.get(attr):
+                    hit = None
+                    break
+        if hit is None:
             missing = [p.name for p in self.parts if attr not in p.attrs]
             if missing:
                 raise LabelError(f'{attr!r} is not an attribute of {missing}: every index of '

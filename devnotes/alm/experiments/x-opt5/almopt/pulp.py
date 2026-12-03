@@ -32,6 +32,7 @@ slow as Python loops are.  The fast forms are a few extensions, documented in MA
 """
 import numbers
 import warnings
+import weakref
 from collections.abc import Mapping
 from enum import IntEnum
 
@@ -40,7 +41,7 @@ import numpy as np
 from .errors import MandateError, LabelError, ShapeError, NonLinearError
 from .expr import Expr, Part, Term, Block, Constraint, INF, SCALAR, ONE, ROWS, KEYED, _num
 from .index import Index, Column, StackedColumn, IndexUnion
-from .model import Model, maximum as _maximum, pwl as _pwl
+from .model import Model, ConGroup, maximum as _maximum, pwl as _pwl
 
 # ============================================================================ constants (PuLP's)
 
@@ -206,11 +207,15 @@ class LpVariable:
         return None if np.isinf(v) else v
 
     def _set_bound(self, which, v):
-        from .lp import resolve_bound
-        arr = np.array(resolve_bound(getattr(self.blk, which), self.blk.ix, self.blk.n),
-                       float)
+        b = self.blk
+        if which in b.own:                       # the block's own array: set in place
+            arr = getattr(b, which)
+        else:                                    # first set: copy whatever was given
+            from .lp import resolve_bound
+            arr = np.array(resolve_bound(getattr(b, which), b.ix, b.n), float)
+            setattr(b, which, arr)
+            b.own = b.own + (which,)
         arr[self.j] = (-INF if which == 'lb' else INF) if v is None else float(v)
-        setattr(self.blk, which, arr)
 
     lowBound = property(lambda s: s._bound('lb'), lambda s, v: s._set_bound('lb', v))
     upBound = property(lambda s: s._bound('ub'), lambda s, v: s._set_bound('ub', v))
@@ -572,6 +577,11 @@ class LpAffineExpression(dict):
         if isinstance(o, (Expr, Column, StackedColumn, np.ndarray)):
             e = self._to_expr()
             return e <= o if sense < 0 else e >= o if sense > 0 else e == o
+        if _isnum(o):                            # the common case: no copy of a copy
+            c = LpConstraint(sense=sense)
+            dict.update(c, self)
+            c.constant = self.constant - o
+            return c
         return LpConstraint(self - o, sense)
 
     def __le__(self, o):
@@ -716,6 +726,12 @@ class LpVarDict(Expr):
                 pass
         if isinstance(k, (Column, StackedColumn, list, np.ndarray)):
             return Expr.__getitem__(self, k)
+        if b.dims == 1 and (lk is None or ('all',) not in lk):
+            self._key_table()                     # first access by key: all keys at once
+            try:
+                return b.views[('k', k)]
+            except (KeyError, TypeError):
+                pass
         if b.dims > 1 and not (isinstance(k, tuple) and len(k) == b.dims):
             sub = [(kk[1:] if len(kk) > 2 else kk[1], j) for j, kk in enumerate(b.keys)
                    if kk[0] == k]
@@ -730,8 +746,20 @@ class LpVarDict(Expr):
                     out[kk] = LpVariable._view(b, j)
             return out
         v = LpVariable._view(b, self._col(k))
+        if b.views is None:
+            b.views = {}
         b.views[('k', k)] = v
         return v
+
+    def _key_table(self):
+        b = self.var
+        if b.views is None:
+            b.views = {}
+        lk = b.views
+        view = LpVariable._view
+        for j, k in enumerate(self.keys()):
+            lk[('k', k)] = view(b, j)
+        lk[('all',)] = True
 
     def __repr__(self):
         return f'LpVarDict({self.var.name!r}, {self.var.n} variables over {self.var.ix.name!r})'
@@ -790,7 +818,7 @@ def lpDot(v1, v2, by=None):
         if isinstance(v2, Expr):
             out = v1 * v2
         elif isinstance(v2, (Column, StackedColumn)) and \
-                np.ndim(v2.cols[0] if isinstance(v2, StackedColumn) else v2) == 2:
+                (v2.cols[0] if isinstance(v2, StackedColumn) else v2).ndim == 2:
             if by is not None:
                 raise TypeError('lpDot(matrix column, e) already gives one row per column')
             return v1._dot(v2)
@@ -859,7 +887,7 @@ def expr_value(e):
 # ============================================================================ constraint views
 
 def _rows(g):
-    sol = g.sol
+    sol = None if g.sol is None else g.sol()
     if sol is None or g.start is None:
         return None
     return sol, g.start, g.start + g.R
@@ -1048,7 +1076,7 @@ class LpProblem(Model):
             raise PulpError(f'sense must be LpMinimize or LpMaximize, not {sense!r}')
         self.sense = float(sense)
         self.status, self.sol_status = LpStatusNotSolved, LpSolutionNoSolutionFound
-        self.solution = None
+        self._solution = None
         self.solver = None
         self._scalar = {}
         self._extra = {}                     # objective terms from elastic sub-problems
@@ -1095,6 +1123,13 @@ class LpProblem(Model):
         if constraint is True:
             return None
         scal = constraint if isinstance(constraint, LpConstraint) else None
+        if scal is not None and penalty is None and band is None and tier is None:
+            name = name or scal.name or self.unusedConstraintName()
+            if name in self.cons:
+                raise PulpError(f'overlapping constraint names: {name}')
+            scal.name, scal._g = name, self._add_row(name, scal, relax)
+            self._scalar[name] = scal
+            return scal
         if scal is not None:
             name = name or scal.name
             con = scal._engine()
@@ -1114,6 +1149,42 @@ class LpProblem(Model):
         return LpConstraintGroup(self, g)
 
     add = addConstraint                       # PuLP 4
+
+    def _add_row(self, name, scal, relax):
+        """One scalar row straight into a group (PuLP's one-``prob +=``-per-row idiom): the
+        same group ``subject_to`` makes, without the vector machinery."""
+        by = {}
+        for v, x in scal.items():
+            if x != 0.0:
+                c = by.get(v.blk)
+                if c is None:
+                    c = by[v.blk] = ([], [])
+                c[0].append(v.j)
+                c[1].append(x)
+        for b in by:
+            cur = self.blocks.get(b.name)
+            if cur is not b:
+                if cur is not None:
+                    raise MandateError(f'two different variable blocks are named {b.name!r}')
+                self._adopt_block(b)
+                self._lp = None
+        rhs = -float(scal.constant)
+        lo = -INF if scal.sense == LpConstraintLE else rhs
+        hi = INF if scal.sense == LpConstraintGE else rhs
+        if not by:                                # no variables: holds, or cannot hold
+            if lo > 1e-9 or hi < -1e-9:
+                raise MandateError(f'constraint {name!r}: rows [{name!r}] have no variables '
+                                   f'and cannot hold (0 must lie in [{lo:.6g}, {hi:.6g}])')
+            self.notes.append(f'{name}: 1 row(s) without variables were dropped')
+            return None
+        terms = [Term(b, 'coo', np.zeros(len(cols), np.int64), np.asarray(cols, np.int64),
+                      np.asarray(vals, float)) for b, (cols, vals) in by.items()]
+        part = Part(SCALAR, ONE, np.zeros(1, np.int64), None, None, terms, np.zeros(1))
+        g = ConGroup(name, part, np.array([lo]), np.array([hi]), None, None, relax, None)
+        g.sense = _SENSE[scal.sense]
+        self.cons[name] = g
+        self._lp = None
+        return g
 
     def setObjective(self, obj=None, *, name=None, **terms):
         """Set the objective (PuLP).  Extension: named terms, each reported separately
@@ -1240,10 +1311,17 @@ class LpProblem(Model):
 
     resolve = solve
 
-    def _take(self, sol):
+    @property
+    def solution(self):
+        """The Solution of the last solve (report, duals by label, soft rows, relaxation)."""
+        s = self._solution
+        return s() if isinstance(s, weakref.ref) else s
+
+    def _take(self, sol, strong=True):
         """Write a Solution into the problem's variables and constraints (PuLP's side
-        effects of ``solve``)."""
-        self.solution = sol
+        effects of ``solve``).  ``strong=False`` (sessions, decisions): the problem refers to
+        its solution weakly, so that the pair is freed as soon as the caller drops it."""
+        self._solution = sol if strong else weakref.ref(sol)
         st = sol.status
         if st == 'optimal':
             code, sc = LpStatusOptimal, (LpSolutionIntegerFeasible if self.isMIP()
@@ -1259,8 +1337,9 @@ class LpProblem(Model):
         for b in sol.lp.blocks:
             b.x = x[b.start:b.start + b.n]
             b.dj = self.sense * cd[b.start:b.start + b.n]
+        ref = weakref.ref(sol)
         for g in self.cons.values():
-            g.sol = sol
+            g.sol = ref
         return _SolveResult(code, self)
 
     def valid(self, eps=0):

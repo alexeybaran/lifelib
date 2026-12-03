@@ -388,9 +388,10 @@ def decide(mandate, state, cands, liab, mkt, *, method='lp', pricing=0, options=
     m, V = mandate.build(D)
     t2 = time.perf_counter()
     T.update(data=t1 - t0, model=t2 - t1)
-    m.solve(method=method, pricing=pricing_spec(D, p, pricing) if pricing else None,
-            options=options, timings=T, time_limit=time_limit, warm=warm)
-    sol = m.solution
+    from .solve import solve_model
+    sol = solve_model(m, method=method, pricing=pricing_spec(D, p, pricing) if pricing else None,
+                      options=options, timings=T, time_limit=time_limit, warm=warm)
+    m._take(sol, strong=False)              # PuLP's view, without a problem <-> solution cycle
     t3 = time.perf_counter()
     plan = to_tradeplan(sol, m, V, D, p)
     T['extract'] = time.perf_counter() - t3

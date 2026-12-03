@@ -198,7 +198,7 @@ class Session:
         self.lp = lp
         self.calls += 1
         if hasattr(m, '_take'):                      # an LpProblem: varValue, pi, status
-            m._take(sol)
+            m._take(sol, strong=False)
         return sol
 
     # ------------------------------------------------------------------ internals
@@ -242,7 +242,7 @@ class Session:
         sol.timings = T
         self.calls += 1
         if hasattr(m, '_take'):
-            m._take(sol)
+            m._take(sol, strong=False)
         return sol
 
     def _check_inputs(self, m, changing):

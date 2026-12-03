@@ -162,6 +162,13 @@ def part_attr(part, name, m):
     return arr if pos is None else arr[pos]
 
 
+def _same(a, b):
+    if a is b:
+        return True
+    return isinstance(a, tuple) and isinstance(b, tuple) and len(a) == len(b) and \
+        all(x is y for x, y in zip(a, b))
+
+
 def is_data(x):
     return isinstance(x, (Attr, Column, StackedColumn))
 
@@ -199,10 +206,21 @@ def data_for(x, part, m, what='data'):
 
 
 def data_key(x):
-    """(memo key, object to keep alive) of labelled data, for caching products."""
+    """(memo key, objects to keep alive and check by identity) of labelled data, for caching
+    products: a column of an index is named by (index, attribute array), so ``units.inv``
+    written in four rules is one product even though each access is a new Column object."""
     if isinstance(x, Attr):
         return x.desc, None
-    return ('col', id(x)), x
+    cols = x.cols if isinstance(x, StackedColumn) else (x,)
+    key, ref = ['col'], []
+    for c in cols:
+        ix, src = c.index, c._src
+        if ix is None or src is None or c.attr is None:
+            return ('obj', id(x)), (x,)
+        key.append((id(ix), c.attr, id(src)))
+        ref.append(ix)
+        ref.append(src)
+    return tuple(key), tuple(ref)
 
 
 def by_field(b):
@@ -262,7 +280,7 @@ class Block:
     without a model (``LpVariable.dicts``); a model adopts them when an expression that uses
     them is added, and orders its columns by creation (``seq``)."""
     __slots__ = ('name', 'ix', 'n', 'lb', 'ub', 'start', 'integer', 'expr', 'push', 'origin',
-                 'seq', 'pending', 'x', 'dj', 'views', 'keys', 'dims')
+                 'seq', 'pending', 'x', 'dj', 'views', 'keys', 'dims', 'own')
 
     def __init__(self, name, ix, lb, ub, integer=False, push=None, origin=None):
         self.name, self.ix, self.n = name, ix, ix.n
@@ -275,6 +293,7 @@ class Block:
         self.x = self.dj = None       # values after the last solve
         self.views = None             # LpVariable views by column (PuLP surface)
         self.keys, self.dims = None, 1   # PuLP keys of the columns (None: the index's labels)
+        self.own = ()                    # bounds held as this block's own arrays ('lb', 'ub')
 
     def __repr__(self):
         return f'Block({self.name!r}, n={self.n})'
@@ -611,7 +630,7 @@ class Expr:
         if self._memo is None:
             self._memo = {}
         hit = self._memo.get(key)
-        if hit is None or hit[0] is not ref:
+        if hit is None or not _same(hit[0], ref):
             hit = self._memo[key] = (ref, fn())
         return hit[1]
 
