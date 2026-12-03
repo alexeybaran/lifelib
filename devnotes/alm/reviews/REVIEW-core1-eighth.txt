@@ -1,0 +1,287 @@
+CORE-1 asset / ALM projection core -- eighth check (adversarial), diff f23970d -> 62db253
+=========================================================================================
+
+Reviewer's worktree: /home/user/alm_build/review-core1-adv at 62db253 (left clean; `git status
+--short` empty).  Scratch, scripts and logs: /home/user/alm_build/rev8-scratch.
+Fixture only (T=36; paths 0, 1, 9003, 9004; exported pure-Python model, tag 347478601f, under
+HOME=/home/user/alm_build/rev2home).  No cython compile, no W1, no rerun.sh, no parity build:
+another process was compiling on the machine throughout (about 3 GB resident).  Every heavy
+step ran alone through runmem.sh (peak RSS of the process tree): at most 1.9 GB (model tests).
+
+VERDICT: FIT TO MERGE -- no major finding.  One claim refuted (m5: the keyed third phase does
+not make relaxed decisions reproducible; it makes more of them move), one regression in the
+diff (m7 derivative group keys: a negative origin cohort decodes as a bond group and raises
+IndexError in every column-name path), and REPORT / INTERFACES statements to correct.  All are
+ranked minor because none changes a number the model produces on the fixture; the m7 crash is
+on diagnostic and error-explanation paths only (see m-1).
+
+-----------------------------------------------------------------------------------------
+1. Verdicts per claim
+-----------------------------------------------------------------------------------------
+
+M1  hold_back and the gap causes ............................................ PASS (minor points)
+  Reproduced: rule_scan8.py re-runs every rule decision (224 = 4 paths x rule runs; the REPORT's
+  228 counts the 4 LP decisions of run 19, lp_after_first) with logging patched in memory, no
+  logic change; all 224 re-decide bit-identically to the model's plans.
+  * Sum of gap_left over all rule decisions: a50f502 26,298,970 -> f23970d 39,697,071 ->
+    62db253 16,639,420 (REPORT: 16,639,420).  Run 13 1.73M -> 25,636 at turnover 1.6517 ->
+    1.6570 (REPORT matches).  Month 11 run 15 path 0: a50f502 57,651, now 60,408; the excess
+    over a50f502 is USD 2y 'ladder' (13,280 held at the ladder, a cause the test excludes).
+    Run 24 655,095 (notional + ladder); run 38 0.
+  * hold_back (rules.py:964-990, called :998): rounds per decision 1:194, 2:11, 3:3, 4:12,
+    7:4; never 8; exits 'fits' 216, 'nothing bought' 8.  Convergence ~22-28x per round
+    (3,437.88 -> 122.55 -> 4.43 -> 0.16 -> 0.01 -> 0).  30 decisions unbuy: 'rest' 31,380 and
+    'key' 11,577 (16 decisions undo purchases made for a key-rate gap).  Plan net purchases ==
+    bought - unbought exactly (max rel diff 0): no round trip, no bid-offer charged on unbuys.
+  * Independent cause check (causes8.py; caps recomputed from the simulated book: units the
+    key needs, ladder cap, derivative notional left, B.margin.cap): every key stated 'ladder',
+    'notional', 'no swap' or 'margin room' has that constraint binding (< 0.5 x need).
+  * 75 decisions leave more gap than a50f502; by stated cause 75 keys 'ladder', 1 'notional'.
+    This is the cost of m3 (the ladder now binds on the simulated book): nearly every swaps
+    run at month 11 leaves USD 2y 13,280 at the ladder (a50f502 11,837, f23970d 0).
+  * Accounting after hold_back: identities on 36 run/path pairs, id_cash/value <= 1.17e-16,
+    id_value/value <= 4.71e-16; replay cash 1.7e-14, collateral 1.5e-14, units 0; derivative
+    bid-offer incl. packages <= 1.75e-16 rel (identities8.out, bo_check8.out).
+  Minor points: m-4 (13 'other' keys in run 13; margin binding with purchases kept), m-6 (idle
+  cash after hold_back), m-7 (REPORT wording), the cut-branch label in m-5.
+
+m3  ladder simulated inside plan_swaps ..................................... PASS (one gap)
+  Ladder short at the end of the rule: 42 decisions, sum 25.43, worst 8.04 (REPORT 42 / 25.4 /
+  8.0); my independent ladder measure on the final book is identical (max |diff| 0).  'unbuy'
+  and 'unsell' are ladder-capped as claimed; the held-swap 'sell' unwind branch
+  (rules.py:~632-643) is not -- see m-5.
+
+m1  relative face, accept test, dual tolerance 1e-10 ...................... PARTLY
+  On the fixture (220 LP decisions; 204 optimal, 16 relaxed; lp_sweep8/lp_analyse8):
+  * 0 of 204 optimal plans differ under HiGHS seeds 7/13/99, two 1e-12 column perturbations,
+    candidate and holding shuffles -- the reproducibility claim holds on the fixture.
+  * BUT the pass is idle there: with the pass disabled (nolex) at dual 1e-10, and also at dual
+    1e-9, 0 optimal plans differ under the same seeds/perturbations, and lex vs nolex at the
+    same tolerance changes 0 of 204 optimal plans (7 relaxed ones change).  The fixture's
+    reproducibility comes from the solver tolerance, not from the face.  lex 'how': unique 187,
+    in place 17, none 16; pass rejected by the accept test on 3 decisions (run 21 month 11,
+    paths 0/9003/9004, dz 2.5e-5 bp).  Objective given up <= 4.2e-8 bp, <= 9.2e-9 of |z|.
+  * The sixth check's face (abs 1e-7) gives a different plan from this tree on 86 decisions
+    (dz up to 2.8 bp) -- the old face did trade bid-offer for keys.
+  * Face width (facescale8): LEX_TOL + LEX_RTOL |c_j| relative to the column's own bid-offer
+    per unit: median 5.4e-7, max 6.2e-6, 28% of columns above 1e-6.  c_j is carry-dominated
+    (mandate objective: bid-offer - 0.2 carry), so the face scales with carry, not with what
+    the tie-break may give up.
+  * Constructed problems (t_face8.py): (A) with a background objective (K/|c1| >= 1e3), a
+    bid-offer difference of 1e-6 relative (no carry) and up to 3e-5 (carry 40x bid-offer) is
+    overridden by the keys, stably.  Without background, accept blocks from d >= 1e-7: the
+    author's test (z = c0) is rejected by _accept, not kept out of the face -- it tests the
+    accept test, not the face.  (A2/B) when accept rejects, every tie-break is lost: a 20-column
+    exact tie became seed-dependent (4-5 distinct plans) at K/c0 = 0 or 1e2 with a 1e-6 pair.
+    (C) z ~ 0 (z/c0 <= 1e-3): exact ties and 1e-12 perturbations give seed-dependent plans
+    (the accept bound LEX_ACCEPT |z| collapses).  See m-3.
+  * Dual 1e-9 -> 1e-10: no status change on the fixture; time per lex pass 0.0075 vs 0.0078 s.
+
+m5  keyed third phase for relaxed decisions; presolve retry; warm vs cold .. FAIL (minor impact)
+  * Relaxed decisions that move under seeds / perturbations / shuffles: WITH the keyed phase 6
+    of 16 ((0,25,23), (1,25,23), (9003,10,23), (9003,25,23), (9004,10,23), (9004,25,23));
+    WITHOUT the pass (nolex) 1 of 16 ((1,25,23) only).  The phase makes relaxed plans less
+    stable, not more.  Worst: (1,25,23) seed 7, 2.48e-4 units (rel 2.8e-5); (9004,25,23)
+    pert1 2.9e-4 units.  These exceed the test's own bound 1e-5 + 1e-6|x| (~1.9e-5 at x~9 units).
+  * The test (test_model.py:1350-1401) is parametrized on paths 0 and 9003 only and runs
+    1/30/62/25 only; it misses path 1 / 9004 and run 10 (relaxed with no BBB).  On 9003 run 25
+    seed 7 it passes at 3.8e-5 against a ~4.4e-5 bound, i.e. by luck of the draw.
+  * The pass changes 7 relaxed plans vs nolex; (9003,10,23) and (9004,10,23) by 2.21 units at
+    dz = -0.0 bp.
+  * Presolve retry (solve.py:390-394): never fired on the fixture (cold and warm: 'None' x220);
+    untested path.
+  * Warm vs cold: run 16 month 23 differs up to 1.0e-3 units ((1,16,23)); within the author's
+    1e-9 of base value bound, as stated.
+
+m4 / m7  replaced assertions (mutation) and derivative group keys ......... PARTLY
+  Mutations (mutate8.py; the three tests on the exported fixture; each run alone, <1 GB):
+    mode (patch)                                  reinvest  one-dir/margin  M1 gaps
+    none (tree as is)                             PASS      PASS            PASS
+    target_current (next-decision target = now)   FAIL      PASS            PASS
+        (0,29,23): forced 18,906 of 94,228 reinvested, forced_need 90,657
+    noreinvest (nothing reinvested)               FAIL      PASS            PASS   ((0,46))
+    margin_x1.05 (sale 5% over need, give_back)   PASS      PASS            PASS   (give_back absorbs it: correct)
+    margin_x1.01_nogb (1% over, no give_back)     PASS      FAIL            PASS   ((0,3,29) excess 14.94)
+    margin_x1.5_nogb (50% over, no give_back)     PASS      FAIL            PASS   ((0,3,29) excess 865.9)
+    nohold (hold_back not called = f23970d)       PASS      PASS            FAIL   ((0,3,17) 'margin room' 75,980)
+    margin_x1.01_nogb_hide (rule's margin_excess  PASS      FAIL            PASS   ((0,31,23) idle 700.0 > 2e-4 x 180,937)
+      diagnostic forced to 0: only the independent idle check left)
+    margin_x1.5_nogb_hide                         PASS      FAIL            PASS   ((0,3,29) idle 879.0, req 172,604)
+  The replaced assertions bite on the defects they replace; the M1 test catches the removal of
+  hold_back.
+  m7: the new key DERIV0 + (oc << 24) + orow (xmandate.py:202, DERIV0 :346) is < DERIV0 for a
+  held derivative with negative origin cohort (opening book cohorts down to -3; 16 of 2,473
+  sellable derivative entries on the fixture).  _group_label (xmandate.py:373-380) then decodes
+  it as a bond group: divmod gives a currency index far out of CCY -> IndexError.  Reproduced
+  (grouplabel8b.py): decision (0,21,11), column 263's name raises; Model.to_lp() raises
+  IndexError.  See m-1.  No duplicate origins found (key uniqueness holds).
+
+prepare_books cache hashing ............................................... PARTLY
+  VERSION = sha1(universe.py, assetlib/books.py, assetlib/sched.py).  It covers the file that
+  made the 6af5ca9 book stale (universe.py).  Not hashed although they shape the cached book:
+  scenariolib/schema.py (month_of_date -> cf_month), legkern, portfoliolib CSA classes, the
+  external BondPortfolio modelx model (the sched cache is versioned by sched.py only), numpy
+  version, and w1_build constants (only the numeric arguments enter the file name).  See m-8.
+
+bench/fingerprint.py ...................................................... PARTLY
+  Run twice and once with PYTHONHASHSEED=123 (fp_all.sh; 259 MB each): 211 fixture items,
+  0 differ a vs b, 0 differ a vs c; against the author's fingerprint_4a80b64.jsonl 0 of the
+  211 common items differ (750 W1 items in the author's file only).  So the fixture's inputs
+  and pre-decision state are bit-identical across runs, hash seeds and the two machines.
+  Coverage gaps (code read + attribute listing of the fixture's opening book):
+  * templates are never hashed: get_templates returns a dict and fingerprint.py:143-146
+    then iterates [] (0 template items in the author's file) -- the docstring says they are.
+  * _book (:103-108) hashes book.a, lg_deriv, pk_lo, pk_leg, pk_ratio; _model hashes only
+    Attached.a.  Not hashed: contracts, pk_netting, pk_ccy, pk_cost, pk_cash_ratio,
+    pk_deriv_ratio, pk_origin, codes['netting'], csa_key (('CPTY1','USD','USD'),
+    ('CPTY2','USD','USD'), ('CPTY3','EUR','EUR')) -- i.e. exactly the netting/CSA fields the
+    6af5ca9 stale book got wrong would not show up.
+  * lists truncated to 64 elements, depth <= 4, object arrays skipped silently.
+  * compare (:160-176): a line with 'item' and 'error' (written by _line on an exception,
+    :83-85) has no 'sha256' -> KeyError in compare.
+  * the fixture stops at the first decision of runs 0/1/62: plans are not fingerprinted, so
+    a run-11-type divergence (identical inputs, different plans) is outside its reach.
+  See m-11.
+
+Run 11 face reading ("path-dependent on near-optimal choices") ........... PARTLY
+  (a) The author's run-11 json (W1; read, not re-run): month 11 has bit-identical bases but
+  the plans differ in 263 of 592 positions (sum |du| 9,428 units, max 2,239; turnover 1.83% vs
+  1.77%).  By month 35 sum |du| is 806k units at equal turnover shares (0.0432); the base's
+  relative difference grows from 3e-6 (month 23) to 5e-3 (month 467).  Turnover per decision
+  is bimodal (about 0 vs 22-39%, period about 3 decisions) and the mode flips on tiny state
+  differences: month 227 0.0017 vs 0.2045, month 251 0.218 vs 0.0014; 12 decisions above 20%
+  under the new face, 6 under the old.
+  (b) Fixture analogue (face_run8.py / face_analyse8.py; whole LP runs 42 annual and 65
+  6-monthly with reinvest_source 'decision', controls 62/64 'saa', 1, 44/66 'hybrid'; paths
+  0, 1, 9003; modes new / old (sixth face) / seed 7 / old seed 7 / nolex; <= 602 MB each):
+  * same face, different HiGHS seed: new 1 decision of 78 moves (run 65/66 path 1 month 29,
+    2.3e-6 units, lex 'unique'); old 2 (run 62/64 path 1, 3.4e-6).  No amplification: end
+    value rel diff <= 5.5e-14.  Seed noise does not grow over 36 months on the fixture.
+  * new vs old face: every run differs from its first decision (month 5 / 11: 1.4e5-2.8e5
+    units over 12-15 positions, max ~35k, at identical turnover and base -- two optimal plans
+    far apart).  The 'decision' source amplifies that more than the controls: end value rel
+    diff run 65 6.3e-6 / 2.2e-5 / 1.03e-4 (paths 0/1/9003) vs run 62 4.0e-7 / 1.1e-5 / 1.9e-6;
+    at month 17 run 65 turns over 2.04% vs 1.06% (paths 0 and 9003) where run 62 has 4.034%
+    vs 4.033%.  Annual run 42 is identical to runs 1 and 44 on the fixture (the reinvestment
+    does not reach the next decision at T=36), so it shows nothing.
+  * new vs nolex: identical in all 21 run/paths (all 78 decisions 'unique').
+  Reading: the author's "path-dependent on near-optimal choices" is right as far as it goes
+  -- which optimal plan is taken propagates, and the 'decision' source amplifies it roughly
+  10-50x relative to 'saa' -- but it understates W1: there the turnover regime flips on state
+  differences of order 1e-6, so a run total under 'decision' is not reproducible to the
+  precision of the inputs, whatever face is chosen.  It is a property of the setting (a
+  reinvestment pool chosen by the previous decision feeding back into the next one), not a
+  tie-break defect; the REPORT should say that the run is chaotic in this sense and not
+  present a per-run figure under 'decision' without a spread (e.g. over seeds / faces).
+
+Fast suites ............................................................... PASS
+  library (compiled) 57 passed; library pure 56 passed, 1 skipped; model 124 passed in 124.5 s
+  (peak 1.9 GB).  live 5 passed in 223.6 s (peak 741 MB).
+
+REPORT spot-checks (15+) .................................................. PASS with 3 errors
+  Matched: total gap 16,639,420; run 15 270,959 / 0.4916 / 0.4454 / 19,533; run 13 25,636 /
+  1.6517 / 1.6570; run 24 4,603,475; ladder 42 / 25.4 / 8.0; W1 run 11 7.85%, run 10 18.82%,
+  run 4 12.25% = run 14; run 5 8.70%, run 7 23.26%; run 0 swap notional 804,488, held back
+  157,647, gap 573,346; run 9 gap 5,382,016; run 10 27,455,530; tiebreak sweep 22 / 0 / 0
+  (rejected 1) / 73 at 9.49e-6 bp; compile 760 s / 4,285 MB, parity model 614 s; tests 57 /
+  25+1 / 124 / 5; W1 run 0 14.98 s (W1 / compile figures read from the committed results only,
+  not re-run).  Errors: see m-7.
+
+-----------------------------------------------------------------------------------------
+2. Findings, ranked (no major)
+-----------------------------------------------------------------------------------------
+
+m-1 (minor, highest) m7 key regression: negative origin cohort -> IndexError in names.
+  Where: xmandate.py:202 key = DERIV0 + (oc << 24) + orow; xmandate.py:373 `if k >= DERIV0`.
+  Repro: rev8-scratch/grouplabel8b.py (uses lp_inputs8.pkl from lp_dump8.py): decision
+  (0,21,11) -> lp.col_name(263) IndexError; Model.to_lp() IndexError (text.py:84 names every
+  column).  Also reachable: solve.unbounded_columns (solve.py:~420 col_name) -- the
+  explanation of an unbounded decision would itself crash and mask the real failure.
+  sol.binding(12) (xmandate.py:776) names rows only, so the production path is safe today
+  unless a row is ever indexed by sale group.  f23970d's positional keys did not have this.
+  Fix: offset the cohort, key = DERIV0 + ((oc + (1 << 20)) << 24) + orow and decode with the
+  same offset (or decode signed); add a fixture test that names every column of (0,21,11).
+
+m-2 (minor) m5 claim refuted: the keyed phase makes 6 of 16 relaxed plans noise-dependent
+  (nolex: 1 of 16), up to 2.9e-4 units, above the test's own 1e-5 + 1e-6|x| bound on paths
+  1 / 9004 and run 10, which the test does not cover.
+  Repro: lp_dump8.py, lp_sweep8.py, lp_analyse8.py ('relaxed 16 lex var differing 6').
+  Mechanism (solve.py:558-575): phase 3 minimises the keys subject to an objective row
+  c2.x <= z2 + LEX_ACCEPT|z2|, where z2 is phase 2's solved objective.  The keys push the plan
+  onto that row, so the keyed vertex sits on a constraint whose right-hand side carries the
+  solver noise of z2 (and the 1e-9 band); without phase 3 the plan is a vertex of the
+  noise-free constraints.  The phase converts objective noise into plan noise.
+  Fix: restrict phase 3 to phase 2's optimal face the way lex_pass does for optimal decisions
+  (fix the columns / rows with reduced cost beyond the face tolerance) instead of an objective
+  band, or drop phase 3 (nolex is more stable); the band row also lacks _accept's gross-cost
+  floor.  Parametrize the test over all four paths and add run 10; restate the REPORT claim.
+
+m-3 (minor) m1 face and accept test are scale-fragile, and idle on the fixture.
+  (a) face |d_j| <= 2e-10 + 1e-6 |c_j| with carry-dominated c_j admits columns whose bid-offer
+  differs by up to 6.2e-6 relative (28% above 1e-6); t_face8 case A shows keys overriding a
+  3e-5 bid-offer difference when carry is 40x bid-offer.  (b) accept relative to |z|: when it
+  rejects, all tie-breaking is lost (case B: 4-5 plans under seeds); at z ~ 0 it rejects
+  exact ties (case C).  (c) the pass changes no optimal plan on the fixture, so the fixture
+  cannot demonstrate it; the author's face test is decided by _accept (z = c0).
+  Fix: scale the relative part by the column's bid-offer (or by the cost terms the tie-break
+  may trade), make the accept floor absolute in bp of base (as the sixth-check test does),
+  and on rejection fall back to a keyed pass on the exact (absolute 2e-10) face instead of no
+  pass; add a test where the pass is needed (nolex differs under seeds) and one with z ~ 0.
+
+m-4 (minor) INTERFACES says 'margin room' is given only where no bond purchase is kept; in
+  run 13 ('bonds' mode, passes=1) 13 keys are labelled 'other', and in 5 of them the margin
+  cap binds while purchases are kept (about 2.3k of gap in total).  The test only checks keys
+  labelled 'margin room', so a binding margin hidden under 'other' passes.
+  Repro: causes8.py -> causes8.out.  Fix: give these keys their cause, or run hold_back in
+  'bonds' mode too; make the test check the recomputed cause, not the label.
+
+m-5 (minor) the ladder 'cut' branch (rules.py:625-629) labels a key 'ladder' without trying
+  the unwind of held swaps nearest the key (one direction per key), and the held-swap 'sell'
+  unwind (rules.py:~632-643) is not ladder-capped while 'unbuy' / 'unsell' are.  Runs 3/4
+  month 17: held swaps could close about 3.7k of an 11.2k 'ladder' gap within the ladder; 14
+  keys, ~43.9k closable over the fixture (run 13 included, where bonds mode never unwinds).
+  Fix: cap the 'sell' unwind by the ladder like the others, and try it before declaring
+  'ladder'.
+
+m-6 (minor) idle cash after hold_back.  hold_back undoes purchases for the first-round
+  overlay's margin; the re-made plan needed 590 less and nothing is given back: excess over
+  floor + post buffer in hold-back decisions sums 2,113 (a50f502 7,715), max 604.6 at
+  (1,15,23) where 9,444 was held back.  Below the m9 test's 2e-4 of requirement.
+  Fix: after the final plan_swaps, re-buy min(excess, held back) under the same caps.
+
+m-7 (minor) REPORT errors.  (a) The month-11 table copies path 0's f23970d values to path 1;
+  actual path 1 f23970d: run 15 2,457,048, run 24 3,435,472, run 38 326,335.  (b) '228 rule
+  decisions' includes 4 LP decisions of run 19 (lp_after_first): 224 rule decisions.  (c)
+  'every purchase was held back' for run 24 month 23 margin-room gaps: there were no
+  purchases (held back 0; margin sales were made); a50f502 left more gap there.
+  (d) the m5 paragraph (see m-2).
+
+m-8 (minor) prepare_books VERSION misses inputs that shape the book (list under
+  prepare_books above).  A change to schema.month_of_date or the CSA classes would serve a
+  stale book silently, the failure 6af5ca9 was about.  Fix: hash the modules' sources the
+  book builder actually imports (walk sys.modules after a build, under almcore and the
+  lifelib libraries), numpy.__version__, and the w1_build constants.
+
+m-9 (minor) dead guard: `raise AssertionError('rule: a margin sale after a bond purchase')`
+  (rules.py:779) cannot fire: raise_margin is only called before any purchase; the m9 test's
+  `tv['purchases'] <= 1e-6 base` guard and hold_back make it unreachable.  Not harmful;
+  either delete or keep as an internal assert with a comment.
+
+m-10 (minor) hold_back's 8-round cap: convergence is 22-28x per round, so a first-round
+  shortfall 30-50x larger than the fixture's would exhaust it and leave a small residual cut
+  (consequence mild: a tiny gap labelled as margin room).  Fix: iterate to a relative
+  tolerance with the cap as a safety net, and record 'rounds' in kr_rebalance diagnostics.
+
+m-11 (minor) fingerprint coverage (see the fingerprint section): templates never hashed,
+  netting / CSA / cost package fields not hashed, compare crashes on error lines.  Repro:
+  fp_all.sh, fp_compare.out; attribute listing in this file.  Fix: hash every ndarray / tuple
+  attribute of LegBook and Attached (vars() walk with the existing _arrays, strings encoded),
+  iterate templates' dict values, skip lines without 'sha256' in compare (report them).
+
+-----------------------------------------------------------------------------------------
+3. Not checked
+-----------------------------------------------------------------------------------------
+  * Anything W1 (600 months, 5,000 units), the cython build and parity: forbidden by the
+    memory constraint; the REPORT's W1 numbers were compared with the committed results only.
+  * The presolve retry path (never fired on the fixture).
+  * Run 11 itself (W1): read from the author's run-11 json only; the fixture analogue is above.
