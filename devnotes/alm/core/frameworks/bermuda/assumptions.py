@@ -115,9 +115,9 @@ SBA_PARAMS = (('operating_cash', 0.0), ('min_cash', 0.0), ('operating_base', 'de
 # remain selectable
 INNER = ('exact', 'rule', 'fast')
 
-# candidate modes (F3); 'predefined' needs the core's path-level pool (CORE-1)
+# candidate modes (F3); both available since the core shares the pool (Path.pool_struck)
 CANDIDATE_MODES = ('adhoc', 'predefined')
-CANDIDATE_MODES_AVAILABLE = ('adhoc',)
+CANDIDATE_MODES_AVAILABLE = ('adhoc', 'predefined')
 
 
 def inner_strategy(kind, base=(), llsba_code='1'):
@@ -150,11 +150,10 @@ class TrialConfig:
     on the path's market (the core's Decision Cells); 'predefined' -- the pool of each (path,
     decision month) defined once before the trials and shared by them.  In this core the ad hoc
     pool is already a function of (path, month, bid-offer settings) only, so the two give the
-    same results bit for bit (measured with the reverted core commit ec02c19, which was the
-    shared pool); the sharing itself is CORE-1's -- the Path Cell ``pool_struck(dm, key)``, one
-    pool per (path, decision month, bid-offer key) read by every run on the path -- so
-    'predefined' is refused at build until the core provides it (``model.extend``), never run
-    silently as ad hoc."""
+    same results bit for bit.  The core now strikes the pool once per (path, decision month,
+    bid-offer key) and every run on the path reads it (the Path Cell ``pool_struck(dm, key)``,
+    CORE-1 S3): that *is* the predefined mode, so both settings run the same code and give the
+    same results; the setting records which one a configuration asks for."""
     name: str = 'exact'
     control: str = 'scale'
     strategy: StrategySpec = field(default_factory=lambda: inner_strategy('exact'))

@@ -1,0 +1,2 @@
+{"run": 0, "run_s": 50.214379496999754, "checks_s": 0.186821607998354, "calls": {"take_plan": 49, "check_applied": 600}, "by_check": {"take_plan": 0.115, "check_applied": 0.0718}, "share": 0.003720480266205746}
+{"run": 2, "run_s": 10.748520369999824, "checks_s": 0.15005451300294226, "calls": {"take_plan": 49, "check_applied": 600}, "by_check": {"take_plan": 0.1098, "check_applied": 0.0402}, "share": 0.013960480869698042}

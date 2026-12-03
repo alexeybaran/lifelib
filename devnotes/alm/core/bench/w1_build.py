@@ -83,11 +83,23 @@ def specs():
                         label="W1 LP + reinvestment, target 'at_next_decision'")}
 
 
+def _explicit_saa(out):
+    """Runs measured with the SAA source before 'hybrid' became the default (owner,
+    2026-12-03) keep it explicitly: runs 4, 7, 8, 13, 14 ('saa'), 11 ('decision'), 12 ('hybrid')."""
+    from dataclasses import replace
+    for r, sp in out.items():
+        p = dict(sp.strategy.params)
+        if p.get('between') == 'reinvest' and 'reinvest_source' not in p:
+            out[r] = replace(sp, strategy=replace(sp.strategy, params=sp.strategy.params
+                                                  + (('reinvest_source', 'saa'),)))
+    return out
+
+
 def kw():
     book = pb.get_book(N_OPEN)
     # annual decisions: the supplier hands expectations and risk at yearly nodes
     return dict(opening_book=book, opening_weights=np.ones(book.npkg),
-                templates=pb.get_templates(T, N_ISSUERS), specs=specs(),
+                templates=pb.get_templates(T, N_ISSUERS), specs=_explicit_saa(specs()),
                 supplier=dict(node_every=12))
 
 

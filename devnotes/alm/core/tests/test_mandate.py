@@ -716,3 +716,85 @@ def test_tiebreak_skips_a_tiered_model():
     sol = m.solve()
     assert float(np.asarray(sol[x]).ravel()[0]) == pytest.approx(1.0)
     assert sol.diagnostics.get('lex', {}).get('how') == 'skipped: tiers'
+
+
+def _pair_plan(c1, c2, K, seed, pert):
+    """min K y + c1 x1 + c2 x2, y = 1, x1 + x2 = 1, x <= 1, keys preferring x2 (eighth check)."""
+    from almcore.mandate import Model, Index, A, lp as L
+    c = np.array([c1, c2, K])
+    if pert:
+        c = c * (1 + 1e-12 * np.random.default_rng(pert).standard_normal(3))
+    L.DEFAULT_OPTIONS['random_seed'] = seed
+    try:
+        m = Model('t')
+        x = m.var('x', Index('x', 3, attrs=dict(c=c, w=np.array([1.0, 1.0, 0.0]),
+                                                 y=np.array([0.0, 0.0, 1.0]))))
+        m.subject_to('need', (A.w * x).sum() >= 1.0)
+        m.subject_to('need_hi', (A.w * x).sum() <= 1.0)
+        m.subject_to('cap', x <= 1.0)
+        m.subject_to('fix', (A.y * x).sum() >= 1.0)
+        m.minimize(cost=(A.c * x).sum())
+        m.lexkey(x, np.array([1.9, 1.1, 1.5]))
+        return tuple(np.round(np.asarray(m.solve()[x]).ravel()[:2], 9))
+    finally:
+        L.DEFAULT_OPTIONS['random_seed'] = 0
+
+
+@pytest.mark.parametrize('c0', [1e-3, 1e-1, 10.0])
+def test_tiebreak_face_independent_of_carry_and_background(c0):
+    """Eighth check m-3: the face is the exact one (twice the solver's dual tolerance), so a
+    bid-offer difference of 1e-6 relative or more is never overridden by the keys -- with a
+    carry 40x the bid-offer in the column's cost, and beside a background objective 1e6 times
+    the column's cost (cases where the face relative to |c_j| let the keys override up to
+    3e-5).  At d = 0 (an exact tie) the keys choose x2, also when the objective is about 0
+    (the background cancels it: the accept bound is absolute as well as relative).  Seeds 0 / 7
+    / 13 and two 1e-12 perturbations of every cost."""
+    runs = ((0, 0), (7, 0), (13, 0), (0, 1), (0, 2))
+    for carry in (0.0, -40.0):
+        for kr in (0.0, 1e6):
+            c1 = c0 * (1 + carry)
+            for d in (1e-6, 1e-5, 3e-5):
+                K = -kr * abs(c1) if carry else kr * abs(c1)
+                plans = {_pair_plan(c1, c1 + c0 * d, K, sd, pr) for sd, pr in runs}
+                assert plans == {(1.0, 0.0)}, (c0, carry, kr, d, plans)
+            plans = {_pair_plan(c1, c1, kr * abs(c1), sd, 0) for sd, _ in runs}
+            assert plans == {(0.0, 1.0)}, (c0, carry, kr, plans)
+    # the objective about 0: an exact tie is still ordered by the keys
+    plans = {_pair_plan(c0, c0, -c0, sd, 0) for sd in (0, 7, 13)}
+    assert plans == {(0.0, 1.0)}, plans
+
+
+def test_tiebreak_rejected_pass_keeps_the_first_plan():
+    """Ninth check m1 (the reviewer's construction): a row with a tiny dual (|y| = cz / S below
+    the face's 2e-10 under a large coefficient S) is left free by the face, the keys drop the
+    column it holds, the objective rises by cz and the accept test rejects the pass.  The
+    first solve's plan is kept (no retry on a narrower face, which fell below the solver's
+    tolerance and was seed-dependent): the objective is the optimum's under every seed, and
+    the rejection is counted in the diagnostics."""
+    from almcore.mandate import Model, Index, A, lp as L
+    n, c0, cz, S = 20, 1e-3, 1e-5, 1e6
+    rng = np.random.default_rng(3)
+    c = np.r_[np.full(n, c0), -cz]
+    keys = np.r_[1.0 + rng.random(n), 3.0]
+    w, z = np.r_[np.ones(n), 0.0], np.r_[np.zeros(n), S]
+    icap = np.r_[np.full(n, 1 / 0.3), 0.0]
+    objs, rejected = [], []
+    try:
+        for sd in (0, 7, 13):
+            L.DEFAULT_OPTIONS['random_seed'] = sd
+            m = Model('t')
+            x = m.var('x', Index('x', n + 1, attrs=dict(c=c, w=w, z=z, icap=icap)))
+            m.subject_to('need', (A.w * x).sum() >= 1.0)
+            m.subject_to('zrow', (A.z * x).sum() <= S)
+            m.subject_to('cap', (A.icap * x) <= 1.0)
+            m.minimize(cost=(A.c * x).sum())
+            m.lexkey(x, keys)
+            sol = m.solve()
+            v = np.asarray(sol[x]).ravel()
+            objs.append(float(c @ v))
+            rejected.append(bool(sol.diagnostics.get('lex', {}).get('rejected')))
+            assert 'retry_of' not in sol.diagnostics.get('lex', {})
+    finally:
+        L.DEFAULT_OPTIONS['random_seed'] = 0
+    assert max(objs) - (c0 - cz) <= 1e-12            # nothing given up: the optimum
+    assert any(rejected)                              # the construction does reject

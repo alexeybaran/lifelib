@@ -134,10 +134,6 @@ Haircuts are run data (a regulatory projection applies default and downgrade cos
 projection none): a share of the scheduled receipts of the matched packages' cash legs is not
 received; a share of the value of cash legs sold is not received. The largest matching rule
 applies; `max_months_held` makes a rule depend on the time since purchase (`pk_origin`).
-A rule's rate may be a schedule by holding period (`rate[k]` while held in period k of
-`period_months`, the last entry after); `Haircuts(clock='run')` counts packages held before the
-run from the run's first month instead of as held for ever (FW-1: the BMA's cumulative D&D by
-projection year for initial assets, by year since purchase for reinvestments).
 
 ## 4. The strategy interface (one call; the mandate layer behind it)
 
@@ -206,14 +202,24 @@ strategy parameters (the linear setting reaches the plan as the fixed buffer).
   instruments of the reporting currency sold, once and exactly, for the swaps' stressed
   margin where the room is short: `margin_sales`; the margin the overlay after the
   purchases needs is held back from them -- the decision's own bond purchases undone, the
-  last first, until that overlay fits (`purchases_held_back`; seventh check M1); no margin
-  sale ever follows a bond purchase); before a swap is struck at a key, held
+  last first, until that overlay fits (`purchases_held_back`, `hold_back_rounds`, and
+  `hold_back_capped` should its safety cap of 40 rounds end it; seventh check M1), and what the
+  re-made overlay no longer needs is bought again (`purchases_given_back`; eighth check m-6);
+  the overlay is repeated while it still trades: at most `overlay_rounds` (6) rounds, and a
+  round that trades less than 1e-8 of the base in swap notional, gross, ends it
+  (`overlay_rounds`, `overlay_capped` reported; ninth check m2); no margin sale ever follows
+  a bond purchase); before a swap is struck at a key, held
   swaps there whose risk runs the other way are unwound (`swap_unwound`), before the
   liquidity sales are sized (fifth review F1b; 'swaps' only); the risk left beyond the band by
   key in `gap_left` (also `Run.kr_gap_left`) and why in `gap_cause` ('ladder', 'notional',
-  'no swap', 'margin room' -- only where no bond purchase is kept, `bond_purchases_kept` --
-  or 'other'); the swaps are capped by the cash ladder on the simulated book of the plan
-  (`ladder_short`: what the decision leaves the ladder short); bonds nearest the key are
+  'no swap', 'margin room' -- only where no bond purchase is kept, `bond_purchases_kept`; a key
+  the last plan closed on its simulated book through swaps at other keys, which the execution
+  then cut for the margin room, is 'margin room' too (`closed_by_cut_keys`; ninth check); a
+  key the last plan gave no reason for otherwise gets the cap that binds the par swap there on
+  the final book, eighth check m-4); every swap action -- strikes, unwinds of held swaps, undoing this
+  decision's own trades -- is capped by the cash ladder on the simulated book of the plan
+  (`ladder_short`: what the decision leaves the ladder short); a key whose own trade the ladder
+  holds gets no trade against it (one direction a key); bonds nearest the key are
   sold only for what the swaps cannot close (`bond_sales`, by key); `'bonds'` is the earlier
   rule (bonds sold first). Reported per decision in `plan.diagnostics['kr_rebalance']`
   (swap notional and bid-offer, bond and margin sales and their bid-offer). Then shortfall
@@ -296,16 +302,20 @@ bit-equal to the one-shot `lp_decide` on any rerun). One `Decisions` lives on th
 strategy object (`Run.strategy()`), so warm state never crosses runs or trials. In both, the
 plan does not depend on noise below the solver's tolerance (sixth check): the LP is solved to
 primal / dual feasibility tolerances 1e-9 / 1e-10 (`mandate.lp.DEFAULT_OPTIONS`; 1e-10 is
-HiGHS's least) and its optimal face -- columns whose reduced cost is within `solve.LEX_TOL` +
-`LEX_RTOL` |c_j| = 2e-10 + 1e-6 |c_j|, rows whose dual is within 2e-10 (seventh check m1: it
-was an absolute 1e-7) -- is ordered by stable keys of
+HiGHS's least) -- reproducibility rests on these first: on the fixture and W1 the plans are as
+stable without the pass -- and its exact optimal face -- columns whose reduced cost, rows whose
+dual is within `solve.LEX_TOL` = 2e-10, twice the dual tolerance (`LEX_RTOL`, a part relative
+to the column's cost, is 0: eighth check m-3) -- is ordered by stable keys of
 the units (`Model.lexkey`; candidates by issuer, kind, currency, term, netting set and pool row,
 sales by group id, FX by pair; `solve.lex_pass`, in place on column generation's HiGHS
 instance), so HiGHS's seed, a 1e-12 change of an input, exported against compiled or another
 machine give the same plan. The keyed plan is kept only if the first objective is within
-`LEX_ACCEPT` = 1e-9 (relative) of the first solve's (`diag['lex']['rejected']` otherwise); a
-relaxed decision gets the same order in a third phase of the relaxation, a presolve retry the
-pass itself; a model with lexicographic tiers is not passed. Mandate parameter `tiebreak_lex`
+`LEX_ACCEPT` |z| + `LEX_TOL` x (units moved) of the first solve's (absolute and relative); a
+rejected pass keeps the first solve's plan (`diag['lex']['rejected']`; ninth check m1: a retry
+on a narrower face fell below the solver's tolerance and was seed-dependent). A relaxed decision is solved in phases, each over the previous phase's
+optimal face (the least weighted relaxation, then the objective, then the keys; eighth check
+m-2: a row capping the relaxation at its solved value moved the plan with the solver's
+noise); a presolve retry gets the pass; a model with lexicographic tiers is not passed. Mandate parameter `tiebreak_lex`
 (default True); the perturbation `tiebreak_eps` is kept for the first solve.
 
 **Registry** (finding 8). `make(spec, defaults, registry=None)` looks the kind up in
@@ -342,6 +352,191 @@ nothing a framework does leaks into the core or into another model. Example:
 * Hedges: asset-level hedges are packages (bond + asset swap; EUR bond + cross-currency swap);
   portfolio-level hedges are candidate par swaps (payer and receiver, key tenors, each
   currency); FX hedging with one-year forwards (buy and sell).
+
+### 4a. Write your own strategy (eighth and ninth checks; owner: a prototype flexible enough for other strategies)
+
+A strategy is a class with a `kind` and one method. Three examples are in
+`tests/example_strategy.py`, run as fixture runs 68-70 and parity runs 4-5 (exported and
+compiled):
+* `EqualWeight` (30 lines): hold floor + buffer, invest the rest equally over the eligible
+  pool, sell pro rata on a shortfall;
+* `Barbell`: the shortest and the longest bond;
+* `BarbellSwap`: plus par swaps closing part of each key-rate gap.
+
+```python
+from almcore.portfoliolib import plan_from_units, liquidity, post_buffer
+from almcore.portfoliolib.strategy import Strategy
+
+class MyStrategy(Strategy):
+    kind = 'mine'
+    def decide(self, inp, trial=0, k=0):          # inp: DecisionInputs
+        ...                                       # choose units
+        return plan_from_units(inp, buy, sell, status='rule', method='mine')
+
+m = build.build_model(..., strategies={'mine': MyStrategy},
+                      specs={0: RunSpec(strategy=StrategySpec('mine', (('param', 1.0),)))})
+```
+
+**The call.** `decide(inp, trial, k)` runs at each decision month of a run:
+* `trial`: the run's id (`Run.trial_id()`: `r`, or a funding trial's key);
+* `k`: the decision's index within the run (0 for the first).
+* The decision months are the closes `t` with `v0 <= t < horizon - 1` and `(t + 1 - v0)` a
+  positive multiple of `RunSpec.decision_every` (12 by default: months 11, 23, ... from `v0 =
+  0`); `RunSpec.is_decision(t)`. The last month of the horizon is never a decision.
+
+**The object's lifecycle.**
+* `Run.strategy()` makes one strategy object per (path, run) when the run first needs it:
+  `make(spec, Strategy.defaults, registry)`, with `self.params` = the model's defaults updated
+  by `StrategySpec.params`.
+* The object lives while that run is evaluated on that path. State a strategy keeps on `self`
+  carries from one decision of the run to the next on the same path, and nowhere else.
+* Every path -- in a worker, every path the worker evaluates -- and every run has its own
+  object. It is released with the path's items (`Path.collect` releases a path after reading
+  it).
+* A strategy must be deterministic given its inputs and its own state: exported and compiled
+  runs, and replay, compare plans.
+
+**What `decide` may read** (`portfoliolib.decision.DecisionInputs`, all framework-neutral):
+* `held` and `cand`: unit tables (namespaces of arrays, length `.n`). `held` is None when
+  nothing is held. Per unit:
+  * `q`: held units, signed (a payer swap negative). `free`: units that may be sold, the
+    holding less encumbrance.
+  * `v`: value, reporting. `vcash`: the cash part, settlement currency. `ccy`: an index into
+    `currencies`.
+  * `cost`: bid-offer per unit, reporting, = `cost_cash` (the cash part, paid as a fee) +
+    `cost_deriv` (a derivative part: struck off-mid, posted through the margin). The core
+    charges it itself (below).
+  * `haircut`: the share of sale proceeds not received.
+  * Cash a sale of one unit raises, in its settlement currency: `vcash x (1 - haircut) -
+    cost_cash / fx[ccy]` (and its derivative part unwound at value, settled through its
+    margin). A purchase of one unit takes `vcash + cost_cash / fx[ccy]` (its derivative part
+    struck off-mid: no cash, its bid-offer `cost_deriv` posted as margin).
+  * `deriv` (a derivative or a package with one).
+  * `eligible`: the mandate's eligibility (`params['eligible']`) of a candidate. On held units
+    it is True throughout: what is held is held; a strategy that wants to sell what it may no
+    longer buy reads the attributes (`rating`, `sector`, ...).
+  * `live`: the unit still pays after the decision date (`last payment > as_of's date`); a
+    unit that does not is worth its last receipt only.
+  * `kind`: `decision.KIND_CASH` 0, `KIND_SWAP` 1, `KIND_XCCY` 2, `KIND_FXFWD` 3.
+  * `kr` [n, C x J]: the value change, reporting, for +1 bp on each key rate. Column
+    `c x J + j`: currency `c` of `currencies`, key `j` of `keys` ('2y', '5y', '10y', '20y',
+    '30y'). A long bond's entries are negative.
+  * `lad`: the expected cash-flow ladder. `wcf`: the cash flow in the buffer's window. `dvd`
+    [n, S]: the derivative value change under each named stress (`stresses`).
+  * `tenor`: months from the decision to the last payment. `last`: that month.
+  * `rating`: an index into `settings.codes.ratings`, ('GOV', 'AAA', 'AA', 'A', 'BBB', 'BB', 'B',
+    'NR'), higher is worse. `sector`: an index into `settings.codes.sectors`, ('GOV', 'CORP',
+    'FIN', 'SPV', 'DERIV'): 'GOV' is a code of both (a government bond has rating 0 and sector
+    0). Also `issuer_name` (`issuer` coded per decision), `notional`, `carry`.
+  * `cohort` / `row` identify a held unit; `row` a candidate.
+* `cash` [C] (local) after the month's margin call, and `fx` [C] (the value of one unit,
+  reporting).
+* `floor`: liquidity to keep after the plan, excluding the buffer.
+* `liab_value_ccy` [C]; `liab_kr` [C x J], the liabilities' key rates in the same convention.
+  The gap a key-rate overlay closes is `liab_kr - (q @ held.kr + bought @ cand.kr)`: positive
+  where the assets are more sensitive.
+* `liab_lad`; `settings` (codes; the mandate's units); `as_of`, `reporting`.
+* Helpers:
+  * `liquidity(inp, cash)`: the model's liquidity measure;
+  * `post_buffer(inp, q_held, q_cand)`: the margin buffer of a book given as unit LEVELS
+    after the trades -- `q_held` [held.n] the held units left (signed), `q_cand` [cand.n] the
+    units bought -- not as changes. The buffer depends on what is bought, so a strategy that
+    spends 'liquidity above floor + buffer' must allow for the buffer its purchases add:
+    iterate, or keep a margin. The examples spend `liquidity - (floor + buffer of the held
+    book) x (1 + 1e-3)`: one pass, a 0.1% margin for the buffer of the bonds bought (no
+    derivatives: a bond's buffer is its stressed window receipts, small); `BarbellSwap`'s swaps
+    add margin the model's funding rule tops up after the plan (``floor_gap`` if it cannot);
+  * `liquidity_after(inp, plan)`: the floor contract checked on a plan.
+* Limits: `self.params['limits']`, a tuple of `mandate.Limit(name, attr, max_share=...,
+  per_key=((key, min, max), ...), exempt=(...))`. Keys and exemptions are by name (ratings,
+  issuers) or code.
+
+**What it returns.** A `TradePlan`. `plan_from_units(inp, buy[n_cand], sell[n_held])` builds
+one from units bought (>= 0) and sold (>= 0, at most `free`):
+* it fills prices, settlement cash, currencies and the cash change from the unit tables;
+* it records `buffer_after` and `floor_gap`;
+* it makes no FX conversion: a purchase settles in its own currency.
+
+A strategy may build a TradePlan itself. The model reads only:
+* `buy_rows` / `buy_units` (a new cohort of the candidates bought);
+* `sell_cohort` / `sell_row` / `sell_dq`;
+* `fx_from` / `fx_to` / `fx_amount` / `fx_rate` / `fx_cost_rate`;
+* not `cost`, `fx_rate` / `fx_cost_rate` as given (checked below), nor
+  `diagnostics['buffer_after']`: the post-plan buffer the model holds is the core's
+  (`post_buffer` of the plan's post-trade units; a different number supplied is kept in
+  `diagnostics['buffer_after_supplied']`; tenth check m-4).
+
+`method` and `status` are reported strings. 'reinvest' and 'fund' are the core's monthly
+plans.
+
+**What the model checks** (`portfoliolib.plancheck`; ninth check M2), on every plan it takes --
+a decision's (the rule's, the optimiser's, a user strategy's), a funding sale, a reinvestment
+-- before anything changes:
+* errors (`PlanError`, naming the strategy, run, month, unit and amount), the plan would
+  corrupt the state:
+  * misaligned or non-vector fields; a non-finite number;
+  * a row outside the pool or bought twice; negative units;
+  * a sale of a unit not held, beyond its free (unencumbered) units, or a `sell_dq` that does
+    not reduce the holding (amounts beyond 1e-9 of the units, at least 1e-9: a whole holding
+    sold with a solver's rounding passes);
+  * an FX conversion between unknown currencies, with a negative amount, at a rate that is
+    not the market's `fx[from] / fx[to]` (1e-12 relative) or a cost rate that is not the
+    model's `fx_cost` (tenth check MAJOR-1(a));
+  * a funding or reinvestment plan (the base class's or an override's `fund` / `reinvest`)
+    whose cost is not the core's (1e-9 relative: units x cash-part value x the core's
+    half-spread), or a reinvestment row outside its pool (tenth check MAJOR-1(b, c), m-5);
+  * `plan_from_units` given vectors of the wrong length, non-finite or negative units, or a
+    sale beyond the free units (tenth check m-1; the model names the strategy, run and month);
+* a decision's bid-offer cost is the core's, from the unit tables: a purchase pays
+  `cost_cash`, a sale `cost`. A strategy's own `cost` is ignored (kept in
+  `diagnostics['cost_supplied']` where it differs). One tolerance for units,
+  `plancheck.TOL` = 1e-9 x max(1, units): `plan_from_units` and the checks agree, and a sale of
+  a whole holding within it leaves no units (tenth check m-2);
+* reported, not raised, because a strategy may be bad but may not corrupt the state:
+  * liquidity below floor + buffer after the plan: the funding rule tops it up, the rest is
+    `floor_gap`;
+  * the mandate's limit breaches (`Run.limit_breaches`); limits are not enforced on a custom
+    plan;
+  * turnover and bid-offer.
+
+**What the core does around it**, for every strategy alike:
+* it values every trade with its own valuation and cost; sale haircuts apply;
+* it settles margin calls and collateral;
+* it tops up liquidity after the plan;
+* between decisions it runs the funding rule and, with `between='reinvest'`, the monthly
+  reinvestment (the base class's `fund` and `reinvest`; override them to change those -- their
+  plans are checked as well: shapes, rows, units where applied, FX, and the cost):
+  * `fund(self, q, enc, books, vals, need, haircuts, as_of, C, rep, relief=None, fx=None,
+    ctx=None, relief_free=0.0) -> TradePlan` (sales only: `{cohort: units}` held `q` and
+    encumbered `enc`, attached `books` and unit values `vals` by cohort, `need` reporting);
+  * `reinvest(self, as_of, amount, saa, keys, price, cash_price, ccy, eligible, C, rep,
+    last_pay=None, *, labels=None, held_inv=None, base=None, fx=None, cash=None, costs=None,
+    posting=None, codes=None) -> TradePlan` (purchases of rows of the month's pool; `costs`
+    the core's half-spread per row);
+* it merges cohorts, and checks identities and replay. The tests and replay fail on a
+  non-finite number; the model's `id_*` Cells return numbers and NaN where a month is not
+  valued (`valuation='selective'`), so they are read by `test_identities`, not alone. A
+  non-finite number cannot enter through a plan: the checks refuse it.
+* The optimiser's tie-break reports a rejected pass per decision:
+  `Run.decision(t)['plan'].diagnostics['lex']['rejected']` (LP decisions).
+
+**What it leaves to the strategy:** which units to trade; the mandate's limits; key-rate
+matching; turnover; FX conversions.
+
+**Registration.**
+* Pass `build_model(strategies={kind: class})`, or `export(..., strategies=)` and
+  `compile_model(..., strategies=)`.
+* The class is pickled by reference, so its module must import where the model is loaded:
+  a class defined in `__main__` (a script) cannot be exported or compiled -- `export` and
+  `compile.strategy_env` raise naming it; put it in a module.
+* The compiler's subprocess gets the directory its dotted module name imports from on its
+  path (`compile.strategy_env`; a module in a package as well).
+
+**Where writing the examples touched the core:**
+* `portfoliolib.plan_from_units` is new: a strategy had to fill twenty TradePlan fields.
+* `compile.strategy_env` is new: the compiler could not import a strategy module outside the
+  core tree.
+* The checks and the core's cost (ninth check) are new.
 
 ## 5. The model (levels)
 
@@ -469,11 +664,19 @@ each of the `reinvest_issuers` (4) issuers with most room under the issuer limit
 current holdings, exempt issuers first, from the latest decision's template, repriced to par
 on the month's market -- not the decision's full pool); a bucket's amount is spread equally
 over its rows (`reinvest_issuers`; the earlier `reinvest_mode` / `reinvest_pool_per_bucket`
-are removed). `reinvest_source` (fourth round, a setting; default 'saa'): 'decision' -- the
+are removed). `reinvest_source` (fourth round, a setting; default 'hybrid' -- owner, 2026-12-03;
+'saa' the default before): 'saa' -- the SAA representatives above; 'decision' -- the
 latest decision's own purchases (its pool rows, repriced and struck) instead of the
 representatives, spread and clipped alike (the SAA pool when it bought none); 'hybrid' -- the
 decision's purchases first, the SAA representatives for what their clips leave unplaced (one
-merged plan, `Run.reinvest_pool_ndec`). Proportional
+merged plan, `Run.reinvest_pool_ndec`). **'decision' is not recommended** (eighth check): the
+pool a decision chose feeds the next decision, so a difference between two optimal plans
+propagates and grows -- on the fixture 10-50x more than under 'saa' (end value 1.0e-4 vs
+1.9e-6 relative; month-17 turnover 2.04% vs 1.06%), and on W1 run 11 a 2.2k-unit difference at
+the first decision took the run's turnover from 4.33% to 7.85% (the turnover per decision is
+bimodal, about 0 or 22-39%, and the mode flips on state differences of order 1e-6). A run
+total under 'decision' is not reproducible to the precision of its inputs; report it with a
+spread, not as one figure. Proportional
 cost: each row's half-spread (`bond_half_spread`); derivatives are not bought
 (`reinvest_derivatives`). **Limits** (second review N2): every purchase is clipped by the
 mandate's maximum shares (`limits`: issuer, rating, sector by name; `Run.holdings_by_label`
@@ -546,21 +749,22 @@ same contexts (same Cells): used to measure the asset / portfolio core in isolat
 | 1 | Build a scenario set from the market at a node | `views.forward_id(s, v)` (forward view, spreads per `SpreadView`, generated on demand); `views.shifted_views(views, first_id, base_id, v, H, shift, n)` and `views.register(views, s, fn)` for prescribed / any derived sets; `scenariolib.conditional / shifted / stressed / shocked`; instantaneous shocks as `Shock` lists in `Scenarios.shock_list` | **Offered** for deterministic, prescribed, stressed and shocked sets. **Not:** a stochastic set re-simulated from (s, v); relative rate shocks |
 | 2 | Run a joint projection on a path from a given opening portfolio under a given strategy; read back cash, shortfalls, values and state by month | `Path[s].Run[r]` with `run_spec()` (`RunSpec`: `v0`, `Position` / `Scaled` / `FromRun`, `StrategySpec`, horizon, haircuts); `build.derive_run` for a framework's own run Space (e.g. `Trial[b]`); read-backs `cash`, `shortfall`, `value`, `position`, `month_row` | **Offered** |
 | 3 | Revalue assets and liabilities at a node under a shock | assets: `assetlib.values / value_risk(att, Path[s].Market[v, j].context(), plan)` for any `Shock`; liabilities: `Path[s].Liabilities.value(c, j)` (close c = node c + 1) for any shock in `Scenarios.shock_list` on the named discount role | **Offered**; liabilities only for shocks registered in the list at build time |
-| 4 | Solve for a scalar over (2) or (3) | `solverlib.root / least_feasible / root_affine` over e.g. `lambda b: Path[s].Trial[b].min cash`; release of finished trials with `del Trial[b]` in a collect item | **Used**: FW-1's funding solve (`frameworks/bermuda`: `least_feasible` on the trial's predicate, `root` on its residual to narrow the bracket) and PREM-1's premium calibration (`frameworks/pricing`: `root`, `root_affine`) |
+| 4 | Solve for a scalar over (2) or (3) | `solverlib.root / least_feasible / root_affine` over e.g. `lambda b: Path[s].Trial[b].min cash`; release of finished trials with `del Trial[b]` in a collect item | **Offered** (FW-1 builds the funding solve on it) |
 | 5 | Aggregate across paths, shocks and blocks | `Path.collect()` with declared outputs (individual by path, sums); `almcore.aggregate.reduce(individual, name, 'mean'/'max'/'min'/'sum'/('quantile', q)/callable, blocks=)`; workers when `_mx_collect_workers` > 1 on free-threaded Python | **Offered** (no regulatory reductions in the core) |
 
 Generic mechanisms a framework plugs data into:
 
 | Mechanism | Status | Where |
 |---|---|---|
-| derived scenario sets, spread views, path registry | built | `scenariolib.derived`, `model/views.py` |
+| derived scenario sets, spread views, path registry | built; on `shifted` paths each currency's cash rate follows its shifted curve (C1), FX forwards those of the unshifted curves (`fx='flat'` holds spot) | `scenariolib.derived`, `model/views.py` |
 | shocks (`Shock`, compounding attribute, `RiskPlan`), named combined stresses | built | `marketlib.shocks`, `universe.shock_list / stresses` |
-| haircuts on receipts and on sale proceeds (by attribute, by time since purchase; a rate schedule by holding period, `HaircutRule(rate=(...), period_months=)`; the 'run' clock for packages held before the run, `Haircuts(clock='run')` -- FW-1) | built | `portfoliolib.haircuts`, `RunSpec.haircuts`, `Run.haircut_rates` |
+| haircuts on receipts and on sale proceeds (by attribute, by time since purchase) | built | `portfoliolib.haircuts`, `RunSpec.haircuts`, `Run.haircut_rates` |
 | eligibility and limit constraints for both strategies | built | strategy params `eligible`, `limits` |
 | a framework's own strategy kinds; selection policy predicates | built | `build_model(strategies=)` -> `Strategy.registry`; `use_optimiser` (§4) |
 | discount-curve role for liabilities | built (per build, not per call) | `liab_disc_role` |
 | book-value columns | reserved: `pk_cost` (price paid) carried on cohorts; no amortised-cost accounting | `LegBook.pk_cost` |
 | separate CSAs, thresholds, MTA, non-cash collateral | structure reserved (`CSA` fields, `CollateralUnits`, encumbered units); v1 is cash VM | `portfoliolib.csa` |
+| one compiled model per model structure: compiled once from a small model (the designed trace sample) with the ranges declared for the largest case; a large model's inputs bound at load | built (owner, 2026-12-03) | `model.compile.compile_model(folder, T, ranges_T=600)`, `bind(target, source)`, `load_bound(compiled_dir, export_dir)`; `model.export.load(DIR, 'core_model_cy')` binds when DIR has no compiled package (`$ALM_COMPILED`, default `~/alm_build/core1/small`) |
 
 ## 9. What changed relative to X-INT, and why
 

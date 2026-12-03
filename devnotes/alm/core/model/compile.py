@@ -47,8 +47,8 @@ every branch once on small data:
   held with no buffer (funding sales), a stress buffer reserved for margin (net) and the
   linear buffer (gross, used as cash);
   908 a forward view from node 12 (FromRun of 900); 909 the Scaled opening (the shared opening
-  book's unit economics on the path, one decision); 910 the LP with monthly reinvestment in the
-  SAA; 911 pro-rata reinvestment with monthly cohorts merged; 912 two months, aggregated by
+  book's unit economics on the path, one decision); 910 the LP with monthly reinvestment (the
+  default source, 'hybrid': the decision's purchases, then the SAA); 911 pro-rata reinvestment with monthly cohorts merged; 912 two months, aggregated by
   Path.collect (a collect recomputes its path: kept short);
 * months: every month of those runs: the opening, non-decision months, decision months
   (11, 23, 35), maturities, new cohorts, merges, margin calls with and without a buffer,
@@ -282,7 +282,8 @@ def spec(T, n_shocks, calibrate=False):
         # nested Spaces are declared inside their parent's 'spaces': everything per path is
         # a child of Path (released with the path item)
         'Path': {'cells_param_size': {'t': (-1, T + 1), 'j': (-1, n_shocks), 'v': (-1, T + 1),
-                                      'c': (-1, T + 1)},
+                                      'c': (-1, T + 1), 'dm': (-1, T + 1),
+                                      'key': (0, 4096)},    # mh.pool_key: strike-cost sets
                  'spaces': {
                      'Run': {'cells_param_size': {'t': (-1, T + 1), 'd': big, 'sign': (-1, 2),
                                                   'dm': (-1, T + 1), 'j': (-1, n_shocks),
@@ -304,11 +305,52 @@ def spec(T, n_shocks, calibrate=False):
     }}
 
 
-def compile_model(folder, T, python=None, **kw):
+def _import_root(cls):
+    """The directory from which ``cls``'s module imports by its dotted name (ninth check m4: a
+    strategy in a package, ``mypkg.strat``, needs the directory above ``mypkg``)."""
+    check_importable({getattr(cls, 'kind', cls.__name__): cls})
+    mod = sys.modules[cls.__module__]
+    f = Path(mod.__file__).resolve()
+    depth = cls.__module__.count('.') + (1 if f.name == '__init__.py' else 0)
+    return str(f.parents[depth])
+
+
+def check_importable(strategies):
+    """A registered strategy class is pickled by reference into the exported package: one
+    defined in ``__main__`` (a script) cannot be imported where the model is loaded or
+    compiled (tenth check: it failed late, in the compiler's subprocess)."""
+    for kind, cls in (strategies or {}).items():
+        if getattr(cls, '__module__', None) == '__main__':
+            raise ValueError(f'strategy {kind!r} ({cls.__name__}) is defined in __main__: a '
+                             'registered strategy must be importable by its module name -- '
+                             'move it to a module')
+
+
+def strategy_env(strategies):
+    """The environment of the trace / compile subprocess: the directories of the modules that
+    define the registered strategies (``build_model(strategies=)``) on its path -- a strategy
+    written outside the core tree is pickled by reference into the exported model (eighth
+    check: the example strategy under tests/ could not be imported by the compiler)."""
+    import os
+    env = dict(os.environ)
+    extra = sorted({_import_root(c) for c in (strategies or {}).values()})
+    if extra:
+        env['PYTHONPATH'] = os.pathsep.join(extra + [p for p in env.get('PYTHONPATH', '').split(
+            os.pathsep) if p])
+    return env
+
+
+def compile_model(folder, T, python=None, ranges_T=None, **kw):
     """Export the model with the trace runs registered (``trace_specs``), trace it on the
     designed sample (SAMPLE), compile with the declared ranges (``spec``) and check that no
     numeric range was inferred from the trace (``check_declared``).  Prints and returns the
-    timings and the peak memory of the trace + compile process."""
+    timings and the peak memory of the trace + compile process.
+
+    ``ranges_T``: the largest horizon the ranges are declared for (default ``T``).  A small
+    model (the parity model: T = 36, a toy book) compiled with ``ranges_T=600`` runs any model
+    of the same structure up to 600 months once that model's inputs are bound to it
+    (``bind`` / ``load_bound``): one compiled package per model structure (owner, 2026-12-03;
+    after ABS-3's ``absmodel/compile.py``)."""
     import resource
     folder = Path(folder).resolve()
     t0 = time.perf_counter()
@@ -321,7 +363,9 @@ def compile_model(folder, T, python=None, **kw):
     ex = export.export(folder, T, specs=specs, **kw)
     root = str(HERE.parent)
     n_shocks = build.N_RISK + 2
-    (folder / 'spec.py').write_text(repr(spec(T, n_shocks, float(kw.get('compression', 0)) > 1)) + '\n')
+    RT = int(ranges_T or T)
+    (folder / 'spec.py').write_text(repr(spec(RT, n_shocks, float(kw.get('compression', 0)) > 1))
+                                    + '\n')
     (folder / 'sample.py').write_text(SAMPLE.format(root=root, stress_id=build.STRESS_ID))
     t1 = time.perf_counter()
     start = time.time()
@@ -330,17 +374,111 @@ def compile_model(folder, T, python=None, **kw):
         done = subprocess.run([python or sys.executable, '-c', _ENTRY.format(root=root), export.PKG,
                                '--sample', 'sample.py', '--spec', 'spec.py',
                                '--log-level', 'INFO'],
-                              cwd=folder, stdout=stream, stderr=subprocess.STDOUT)
+                              cwd=folder, stdout=stream, stderr=subprocess.STDOUT,
+                              env=strategy_env(kw.get('strategies')))
     t2 = time.perf_counter()
     rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024.0
     trace_s = _trace_seconds(folder, start)
     bad = check_declared(folder / (export.PKG + '_cy')) if done.returncode == 0 else None
     out = dict(export_s=ex, trace_compile_s=t2 - t1, trace_s=trace_s, total_s=t2 - t0,
-               peak_rss_mb=rss, exit=done.returncode, undeclared=bad)
+               peak_rss_mb=rss, exit=done.returncode, undeclared=bad, T=T, ranges_T=RT,
+               # the modules of the registered strategies are pickled by reference into the
+               # package: a process loading it imports them from these directories
+               strategy_paths=sorted({_import_root(c) for c in (kw.get('strategies') or {}).values()}),
+               generated_lines=_generated_lines(folder / (export.PKG + '_cy')))
     (folder / 'compile_stats.json').write_text(__import__('json').dumps(out, indent=1))
     print(f'export {ex:.0f} s, trace+compile {t2 - t1:.0f} s (trace {trace_s}), peak RSS '
           f'{rss:.0f} MB, exit {done.returncode}, undeclared ranges {bad}')
     return done.returncode if not bad else 3
+
+
+def _generated_lines(pkg_dir):
+    """Lines of the generated sources (``.pyx`` / ``.py`` the compiler wrote, and the C files
+    Cython generated from them)."""
+    pkg_dir = Path(pkg_dir)
+    if not pkg_dir.is_dir():
+        return None
+    out = {}
+    for ext in ('pyx', 'py', 'c'):
+        n = 0
+        for f in pkg_dir.rglob(f'*.{ext}'):
+            with open(f, 'rb') as fh:
+                n += sum(1 for _ in fh)
+        out[ext] = n
+    return out
+
+
+def _is_data(v):
+    """A Reference value that is input data (not a modelx Space, a module or a class)."""
+    import types
+    if isinstance(v, (types.ModuleType, type)):
+        return False
+    return not hasattr(v, '_space') and not hasattr(v, '_mx_spaces')
+
+
+def bind(target, source):
+    """Give the compiled model ``target`` the inputs of ``source``, an exported model of the
+    same structure (``build.build_model``, e.g. W1): every Reference holding data -- horizon,
+    books, templates, run specs, closes, strategies, settings -- is set on each static Space of
+    ``target`` from the same Space of ``source``, before anything is calculated (items copy
+    their References from these Spaces when they are created).  References to Spaces, modules
+    and classes are left as they are.  Returns the number of References set.  (ABS-3's
+    ``absmodel.compile.bind``, made the core's.)"""
+    n = 0
+
+    def walk(t, s):
+        nonlocal n
+        names = [k for k in getattr(type(s), '__slots__', ()) if not k.startswith('_')]
+        kids = set(getattr(s, '_mx_spaces', {}) or {})
+        for k in names:
+            if k in kids or not hasattr(s, k):
+                continue
+            v = getattr(s, k)
+            if _is_data(v) and hasattr(t, k):
+                setattr(t, k, v)
+                n += 1
+        for k in kids:
+            walk(getattr(t, k), getattr(s, k))
+
+    for k in source._mx_spaces:
+        walk(getattr(target, k), getattr(source, k))
+    return n
+
+
+def load_bound(compiled_folder, source_folder, compiled_package=None, source_package=None):
+    """The compiled model of ``compiled_folder`` (compiled from a small model with ranges to
+    the largest horizon) with the inputs of the exported model in ``source_folder`` bound to
+    it.  The two packages must have different names (both are imported):
+    by default the compiled ``core_model_cy`` and the exported ``core_model``."""
+    cpkg = compiled_package or export.PKG + '_cy'
+    if not (Path(compiled_folder) / cpkg).is_dir():
+        raise FileNotFoundError(f'no compiled model {cpkg} in {compiled_folder}: build it with '
+                                f'python bench/parity.py build {compiled_folder}')
+    stats = _stats(compiled_folder)
+    for p in stats.get('strategy_paths', ()):
+        if p not in sys.path:
+            sys.path.append(p)
+    src = export.load(source_folder, source_package or export.PKG)
+    tgt = export.load(compiled_folder, cpkg)
+    T = int(src.Path.horizon)
+    declared = _declared_T(compiled_folder)
+    if declared is not None and T > declared:
+        raise ValueError(f'{source_folder}: horizon {T} > the {declared} months the compiled '
+                         f'model in {compiled_folder} declares its ranges for')
+    bind(tgt, src)
+    return tgt
+
+
+def _stats(folder):
+    import json
+    f = Path(folder) / 'compile_stats.json'
+    return json.loads(f.read_text()) if f.exists() else {}
+
+
+def _declared_T(folder):
+    """The horizon a compiled folder's ranges are declared for (``compile_stats.json``)."""
+    d = _stats(folder)
+    return d.get('ranges_T', d.get('T'))
 
 
 def _trace_seconds(folder, start):
@@ -362,7 +500,8 @@ def dry_run(folder, T, **kw):
     export.export(folder, T, specs=specs, **kw)
     (folder / 'sample.py').write_text(SAMPLE.format(root=str(HERE.parent), stress_id=build.STRESS_ID))
     t = time.perf_counter()
-    done = subprocess.run([sys.executable, 'sample.py'], cwd=folder)
+    done = subprocess.run([sys.executable, 'sample.py'], cwd=folder,
+                          env=strategy_env(kw.get('strategies')))
     return done.returncode, time.perf_counter() - t
 
 

@@ -1,95 +1,52 @@
 #!/usr/bin/env bash
-# FW-1 (Bermuda SBA funding solve) and PREM-1 (premium calibration): tests and the headline
-# numbers, from a clean clone.  Builds go to $ALM_BUILD (default ~/alm_build/fw1), never into
-# the repository.  4-core machine assumed (taskset 0-3).
+# FW-1, milestone 1: the Bermuda SBA BEL at W1 size, from one command.
 #
-# usage: bash rerun.sh            # tests, builds if missing, known answers, PREM-1, parity,
-#                                 # headline (exact 4 and 1 workers, rule 4; one repeat each),
-#                                 # fingerprint  (measured: 1,583 s with the builds present;
-#                                 # ~51 min from a clean clone: + compiles 758 s and 696 s)
-#        bash rerun.sh --full     # + the timing protocol (3 repeats, every inner strategy),
-#                                 # monotonicity scans, memory 1/9/27, order independence
-#                                 # (several hours: the LP strategies dominate)
-set -uo pipefail
+#   1. almcore's compiled kernels, named by a hash of almcore's sources;
+#   2. FW-1's compiled model: the framework-built model (the core's model + the Trial Space and
+#      the sba_* Path Cells) compiled ONCE from a small sample (T = 48, ranges declared for 600
+#      months), named by a hash of its build inputs (bench/src_hash.sh) -- a separate compiled
+#      model per framework is a known limitation (REPORT; remedy: a generic trial Space in the
+#      core's build and sample);
+#   3. W1's inputs exported (12 s) and bound to the compiled model at load;
+#   4. the nine SBA paths solved with the optimiser ('exact', the default) and then with the
+#      rule, each on 4 pinned worker processes (fresh processes);
+#   5. the table: required assets per path (trials), BEL and binding path, trials, wall time on
+#      4 workers, seconds per trial, peak worker memory.
+#
+# Builds go to $ALM_BUILD (default ~/alm_build/fw1), never into the repository; an existing
+# build of the same hash is reused.  4-core machine assumed.  The earlier full protocol (tests,
+# parity, known answers, PREM-1, F2, timing, scans): bench/rerun_full.sh.
+# usage: bash rerun.sh [OUT]
+set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 CORE=$(cd "$HERE/../.." && pwd)
 export ALM_BUILD=${ALM_BUILD:-~/alm_build/fw1}
 B=$ALM_BUILD
 PY=${PY:-~/.venv-alm/bin/python}
-FULL=${1:-}
-OUT="$B/rerun_$(date +%Y%m%d_%H%M%S)"
+OUT=${1:-$B/m1_$(date +%Y%m%d_%H%M%S)}
 mkdir -p "$OUT"
-uptime | tee "$OUT/uptime_start.txt"
 T0=$(date +%s)
-
-# builds named by a hash of the sources that make them (a stale build is never reused)
-H=$(bash "$HERE/bench/src_hash.sh")
-W1EXP="$B/w1exp_$H"; SMALLCMP="$B/smallcmp_$H"; SMALL="$B/small_$H"
-echo "sources $H"
+uptime | tee "$OUT/uptime.txt"
 
 cd "$CORE"
-[ -d "$B/pkg/almcore" ] || $PY build_ext.py "$B/pkg" > "$OUT/build_ext.log" 2>&1
-
-echo "== tests: framework (solver, model, pricing) and the core tests FW-1 added"
-$PY -m pytest -q frameworks/tests 2>&1 | tail -1
-$PY -m pytest -q tests/test_almcore.py -k haircut 2>&1 | tail -1
-$PY -m pytest -q tests/test_live.py -k no_units 2>&1 | tail -1
-echo "== tests can fail: the mutation batch"
-$PY frameworks/bermuda/bench/mutations.py 2>/dev/null | tail -1
-
+KH=$(find almcore -type f \( -name '*.py' -o -name '*.pyx' -o -name '*.pxd' \) | LC_ALL=C sort \
+     | xargs sha256sum | sha256sum | cut -c1-12)
+export ALMCORE_PATH="$B/pkg_$KH"
+[ -d "$ALMCORE_PATH/almcore" ] || $PY build_ext.py "$ALMCORE_PATH" > "$OUT/build_ext.log" 2>&1
 cd "$HERE"
-echo "== builds: W1 exported (inputs); the model compiled from a small build (T = 48, ranges for"
-echo "   T = 600; owner 2026-12-03), W1's inputs bound at load; the small parity fixture compiled"
+H=$(bash bench/src_hash.sh)
+W1EXP="$B/w1exp_$H"; CMP="$B/smallcmp_$H"
+echo "kernels $KH; sources $H; head $(git -C "$CORE" rev-parse --short HEAD)" | tee -a "$OUT/uptime.txt"
+
+echo "== compiled model (once per source hash) and W1's inputs"
+[ -d "$CMP/core_model_cy" ] || $PY bench/w1_fw1.py compile-small "$CMP" > "$OUT/compile.log" 2>&1
+cp "$CMP/compile_stats.json" "$OUT/compile_stats.json"
+$PY -c "import json; d=json.load(open('$OUT/compile_stats.json')); print({k: d[k] for k in ('T', 'ranges_T', 'trace_s', 'total_s', 'peak_rss_mb', 'exit', 'undeclared')})"
 [ -d "$W1EXP/fw1_w1" ] || $PY bench/w1_fw1.py build "$W1EXP" > "$OUT/w1_export.log" 2>&1
-[ -d "$SMALLCMP/core_model_cy" ] || $PY bench/w1_fw1.py compile-small "$SMALLCMP" > "$OUT/smallcmp.log" 2>&1
-cat "$SMALLCMP/compile_stats.json" 2>/dev/null | tr -d '\n'; echo
-[ -d "$SMALL/core_model_cy" ] || $PY bench/small.py compile "$SMALL" > "$OUT/small_compile.log" 2>&1
-cat "$SMALL/compile_stats.json" 2>/dev/null | tr -d '\n'; echo
 
-echo "== books with known answers (live; matched book, orderings) and PREM-1"
-$PY bench/known.py "$OUT/known.json" 2>/dev/null
-$PY ../pricing/bench_prem.py "$OUT/prem.json" 2>/dev/null
-
-echo "== live == exported == compiled (small fixture, T = 36, 9 paths x 3 inner strategies)"
-for rt in live export compiled; do
-  taskset -c 0 $PY bench/small.py solve $rt "$SMALL" "$OUT/parity_$rt.json" 2>/dev/null | tail -1
-done
-$PY bench/small.py compare "$OUT/parity_live.json" "$OUT/parity_export.json" "$OUT/parity_compiled.json" \
-  | tee "$OUT/parity_compare.json" | grep -E '"(a|b|max_dx|x_bit_equal|same_trials_and_predicates)"'
-
-echo "== the bound large case equals the exported one (W1 trials, every configuration)"
-$PY bench/bind_check.py "$W1EXP" fw1_w1 "$SMALLCMP" core_model_cy "$OUT/bind_check.json" | tail -1 | cut -c1-200
-
-echo "== F2 (fewer trials): small fixture before (close=0) / after; W1 paths 2000, 2004 (two"
-echo "   solves at a time, 2 workers each), order and worker count"
-$PY bench/fewer.py solve "$SMALL" core_model_cy 0,1,2 "$OUT/f2_small_before.json" close=0 2>/dev/null
-$PY bench/fewer.py solve "$SMALL" core_model_cy 0,1,2 "$OUT/f2_small_after.json" 2>/dev/null
-$PY bench/fewer.py compare "$OUT/f2_small_before.json" "$OUT/f2_small_after.json" > "$OUT/f2_small.json"
-bash bench/f2_w1.sh "$OUT/f2_w1" "$H" | tail -n 16
-
-echo "== headline: nine paths at W1 size, compiled (bound), the optimiser 'exact' (the default;"
-echo "   key 0), 4 workers and 1 worker (fresh processes); then rule (key 1) on 4 workers"
+echo "== nine paths at W1, 4 workers: exact (the default), then rule"
 BIND="--bind $W1EXP:fw1_w1"
-$PY bench/w1_fw1.py solve "$SMALLCMP" core_model_cy 0 --procs 4 --cpus 0,1,2,3 $BIND > "$OUT/w1_exact_4.json"
-taskset -c 0 $PY bench/w1_fw1.py solve "$SMALLCMP" core_model_cy 0 --procs 1 --cpus 0 $BIND > "$OUT/w1_exact_1.json"
-$PY bench/w1_fw1.py solve "$SMALLCMP" core_model_cy 1 --procs 4 --cpus 0,1,2,3 $BIND > "$OUT/w1_rule_4.json"
-$PY bench/report.py nine "$OUT/w1_exact_4.json" "$OUT/w1_rule_4.json"
-$PY bench/order.py repeats "$OUT/w1_exact_4.json" "$OUT/w1_exact_1.json" | head -c 300; echo
-
-echo "== input fingerprint (compare with: python bench/fingerprint.py compare A B)"
-$PY bench/fingerprint.py run "$W1EXP" fw1_w1 > "$OUT/fingerprint.jsonl" 2>/dev/null
-wc -l < "$OUT/fingerprint.jsonl"
-
-if [ "$FULL" = "--full" ]; then
-  echo "== timing protocol: 3 repeats per (strategy, workers)"
-  for key in 0 1 2; do
-    for rep in 1 2 3; do
-      taskset -c 0 $PY bench/w1_fw1.py solve "$SMALLCMP" core_model_cy $key --procs 1 --cpus 0 $BIND >> "$OUT/timing_${key}_1.jsonl"
-      $PY bench/w1_fw1.py solve "$SMALLCMP" core_model_cy $key --procs 4 --cpus 0,1,2,3 $BIND >> "$OUT/timing_${key}_4.jsonl"
-    done
-  done
-  $PY bench/report.py timing "$OUT"/timing_*.jsonl
-  echo "== monotonicity scans, memory, order independence (exact)"
-  W1EXP="$W1EXP" SMALLCMP="$SMALLCMP" bash bench/props.sh "$OUT"
-fi
+$PY bench/w1_fw1.py solve "$CMP" core_model_cy 0 --procs 4 --cpus 0,1,2,3 $BIND > "$OUT/w1_exact_4.json"
+$PY bench/w1_fw1.py solve "$CMP" core_model_cy 1 --procs 4 --cpus 0,1,2,3 $BIND > "$OUT/w1_rule_4.json"
+$PY bench/m1_table.py "$OUT/w1_exact_4.json" "$OUT/w1_rule_4.json" | tee "$OUT/table.md"
 echo "elapsed $(( $(date +%s) - T0 )) s; outputs in $OUT"

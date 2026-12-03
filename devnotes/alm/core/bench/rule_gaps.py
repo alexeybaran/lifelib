@@ -28,7 +28,7 @@ def main():
             for r in runs:
                 R = m.Path[s].Run[r]
                 for t in range(R.v0(), R.last() + 1):
-                    if not R.is_decision(t):
+                    if not R.is_decision(t) or R.decision(t)['plan'].method != 'rule':
                         continue
                     d = R.decision(t)['plan'].diagnostics
                     k, tv = d.get('kr_rebalance', {}), d['turnover']

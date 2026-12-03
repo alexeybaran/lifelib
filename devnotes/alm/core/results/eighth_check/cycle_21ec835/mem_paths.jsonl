@@ -1,0 +1,2 @@
+{"pkg": "core_model", "workers": 1, "paths": 4, "seconds": 14.363213512000584, "gil": true, "peak_rss_mb": 701.4453125, "checksum": 4501062.92569266, "shortfall_t_last": 0.0}
+{"pkg": "core_model", "workers": 1, "paths": 16, "seconds": 66.97236505000001, "gil": true, "peak_rss_mb": 719.890625, "checksum": 18147537.16371455, "shortfall_t_last": 0.0}

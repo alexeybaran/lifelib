@@ -283,18 +283,14 @@ def test_close_on_w1_residual(path):
 
 
 def test_candidate_modes():
-    """F3: the candidate mode is a configuration setting; 'predefined' is refused at build
-    (it needs the core's path-level pool, CORE-1), never run silently as 'adhoc'."""
-    from frameworks.bermuda import assumptions as A, model as FM
+    """F3: the candidate mode is a configuration setting; both modes are available since the
+    core shares the pool per path (Path.pool_struck); an unknown mode is refused."""
+    from frameworks.bermuda import assumptions as A
     assert A.TrialConfig().candidates == 'adhoc'
     with pytest.raises(ValueError, match='candidates'):
         A.TrialConfig(candidates='shared')
-    cfg = A.TrialConfig(candidates='predefined')
-
-    class _M:                       # extend refuses before touching the model
-        pass
-    with pytest.raises(NotImplementedError, match=r'Path\.pool_struck\(dm, key\)'):
-        FM.extend(_M(), (cfg,), 1.0)
+    assert A.TrialConfig(candidates='predefined').candidates == 'predefined'
+    assert set(A.CANDIDATE_MODES_AVAILABLE) == set(A.CANDIDATE_MODES)
 
 
 def test_no_decisions_is_a_diagnostic_only():

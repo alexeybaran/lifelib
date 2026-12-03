@@ -1,0 +1,18 @@
+raw output: /root/alm_build/core1/verify_s_20261203_183805
+== 18:38:05 parity model on the one compiled model
+worst rel {'live_vs_export': 0.0, 'export_vs_compiled': 9.102014478078439e-13} bit-equal {'live_vs_export': True, 'export_vs_compiled': False}
+== 18:42:35 W1 trading, all runs (bound)
+13
+W1 trading records differing from 721f2d7 (all fields, per decision too): [] of 13
+== 18:45:28 W1 bound vs exported, 600 months
+w1_bound.json worst rel 0.0 not bit-equal {} beyond: IndexError: Path.Run.cash: argument index out of range. Expe
+w1_bound_11_12.json worst rel 0.0 not bit-equal {} beyond: IndexError: Path.Run.cash: argument index out of range. Expe
+== 18:49:29 S4: perf_trial (runs 15, 16)
+== 18:49:54 fingerprint: W1 and the fixture
+0 items differ of 2992 in both; 0 in one only
+== 18:50:17 tests
+62 passed in 2.51s
+26 passed, 1 skipped in 1.14s
+154 passed in 90.76s (0:01:30)
+5 passed in 190.44s (0:03:10)
+== 18:55:06 done

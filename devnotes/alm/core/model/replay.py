@@ -20,6 +20,8 @@ those rebuilt from the spec (``open_abs``); no short holding of a package with a
 cash-instrument leg (``short_min``); no sale of more than the free (unencumbered) units
 (``oversold_max``).
 """
+import math
+
 import numpy as np
 
 
@@ -231,6 +233,18 @@ def _collateral(log, mtm, fxv):
     return out
 
 
+def _mx(*a):
+    """max that is +inf if any value is NaN (ninth check M2: the built-in max is NaN-blind, and
+    a run whose cash went NaN passed the replay)."""
+    vals = list(a[0]) if len(a) == 1 else list(a)
+    return math.inf if any(v != v for v in vals) else max(vals)
+
+
+def _mn(*a):
+    vals = list(a[0]) if len(a) == 1 else list(a)
+    return -math.inf if any(v != v for v in vals) else min(vals)
+
+
 def replay(log):
     C, REP, NS = log['C'], log['REP'], log['NS']
     books = log['books']
@@ -252,8 +266,8 @@ def replay(log):
             - sum(coll[n][k] * f0[k] for n in range(NS) for k in range(C)))
     open_abs = abs(net0 - op['stated']) if op['stated'] is not None else 0.0
     # the model's opening state against the one rebuilt from the spec
-    open_abs = max(open_abs, max(abs(cash[k] - op['model_cash'][k]) * f0[k] for k in range(C)),
-                   max(abs(coll[n][k] - op['model_coll'][n][k]) * f0[k]
+    open_abs = _mx(open_abs, _mx(abs(cash[k] - op['model_cash'][k]) * f0[k] for k in range(C)),
+                   _mx(abs(coll[n][k] - op['model_coll'][n][k]) * f0[k]
                        for n in range(NS) for k in range(C)))
     short_min, oversold = 0.0, 0.0
     worst_cash = worst_coll = worst_units = 0.0
@@ -278,9 +292,9 @@ def replay(log):
             e = enc.get(d, [0.0] * len(dq))
             for p in range(len(dq)):
                 if q[p] > 0 and dq[p] < 0:          # a sale: at most the free units
-                    oversold = max(oversold, -dq[p] - (q[p] - e[p]))
+                    oversold = _mx(oversold, -dq[p] - (q[p] - e[p]))
                 elif q[p] < 0 and dq[p] > 0:        # a close of a short derivative position
-                    oversold = max(oversold, dq[p] + q[p])
+                    oversold = _mx(oversold, dq[p] + q[p])
             qty[d] = [q[p] + dq[p] for p in range(len(dq))]
         for k in range(C):
             new[k] -= m['cost'][k]
@@ -295,7 +309,7 @@ def replay(log):
                 qty[d] = q
                 for p in range(len(q)):
                     if q[p] < 0 and _has_cash_leg(books[d], p):
-                        short_min = min(short_min, q[p])
+                        short_min = _mn(short_min, q[p])
             else:
                 del qty[d]
         for d in list(enc):
@@ -331,19 +345,19 @@ def replay(log):
                 enc.pop(d, None)
         st = m.get('state')
         if st is not None:                          # every month against the model's state
-            b_ = max(1.0, max(abs(x) for x in st['cash']))
-            worst_cash = max(worst_cash, max(abs(cash[k] - st['cash'][k]) for k in range(C)) / b_)
-            worst_coll = max(worst_coll, max(abs(coll[n][k] - st['coll'][n][k])
+            b_ = max([1.0] + [abs(x) for x in st['cash'] if x == x])
+            worst_cash = _mx(worst_cash, _mx(abs(cash[k] - st['cash'][k]) for k in range(C)) / b_)
+            worst_coll = _mx(worst_coll, _mx(abs(coll[n][k] - st['coll'][n][k])
                                              for n in range(NS) for k in range(C)) / b_)
             for d in set(qty) | set(st['q']):
                 a = qty.get(d) or [0.0] * len(st['q'].get(d, []))
                 b = st['q'].get(d) or [0.0] * len(a)
                 if len(a):
-                    worst_units = max(worst_units, max(abs(a[p] - b[p]) for p in range(len(a))))
+                    worst_units = _mx(worst_units, _mx(abs(a[p] - b[p]) for p in range(len(a))))
             months_checked += 1
     c = log['closing']
-    bal = max(1.0, max(abs(x) for x in c['cash']))
-    d_cash = max(abs(cash[k] - c['cash'][k]) for k in range(C))
+    bal = max([1.0] + [abs(x) for x in c['cash'] if x == x])
+    d_cash = _mx(abs(cash[k] - c['cash'][k]) for k in range(C))
     d_units = 0.0
     for d in set(qty) | set(c['q']):
         a = qty.get(d)
@@ -351,8 +365,8 @@ def replay(log):
         n = len(a if a is not None else b)
         a = a or [0.0] * n
         b = b or [0.0] * n
-        d_units = max(d_units, max(abs(a[p] - b[p]) for p in range(n)) if n else 0.0)
-    d_coll = max(abs(coll[n][k] - c['coll'][n][k]) for n in range(NS) for k in range(C))
+        d_units = _mx(d_units, _mx(abs(a[p] - b[p]) for p in range(n)) if n else 0.0)
+    d_coll = _mx(abs(coll[n][k] - c['coll'][n][k]) for n in range(NS) for k in range(C))
     return dict(cash_abs=d_cash, cash_rel=d_cash / bal, units_abs=d_units, coll_abs=d_coll,
                 coll_rel=d_coll / bal, open_abs=open_abs, open_rel=open_abs / bal,
                 short_min=short_min, oversold_max=oversold, cohorts=sorted(qty),

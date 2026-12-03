@@ -26,6 +26,9 @@ from .csa import CSA, CSATable, CollateralUnits, buffer, coll_matrix, vm_by_nett
 from .haircuts import HaircutRule, Haircuts, NO_HAIRCUTS
 from .spec import Position, Scaled, FromRun, RunSpec, MergePolicy, StrategySpec
 from .tradeplan import TradePlan, empty_plan, plan_dq
+from .decision import DecisionInputs, plan_from_units, liquidity, post_buffer  # strategy authors
+from .plancheck import PlanError, check_decision_plan, check_applied, take_plan
+from .plancheck import TOL as _TOL
 from . import saa, buffers  # noqa: E402,F401
 
 MERGE_BASE = 1_000_000          # cohort ids >= MERGE_BASE are merged cohorts
@@ -39,6 +42,24 @@ def by_ccy(book, leg_amounts, C):
     return np.bincount(book.lg_ccy, weights=leg_amounts, minlength=C)
 
 
+def _entries(book):
+    """(package of each package-leg entry, leg of each entry, entry's leg is a cash leg), built
+    once per book (S1: the haircut legs were found by a Python loop over packages and legs at
+    every call).  Cached on the book; the book's arrays are fixed once attached."""
+    e = getattr(book, '_pf_entries', None)
+    if e is None:
+        lo = np.asarray(book.pk_lo, np.int64)
+        pe = np.repeat(np.arange(len(lo) - 1), np.diff(lo))
+        le = np.asarray(book.pk_leg, np.int64)
+        cash = ~np.asarray(book.lg_deriv, bool)[le]
+        e = (pe, le, cash)
+        try:
+            object.__setattr__(book, '_pf_entries', e)
+        except (AttributeError, TypeError):
+            pass                                   # a book that takes no attribute: rebuilt
+    return e
+
+
 def receipts_ccy(book, R, q, m, C, haircut=None):
     """Cash received in month m by currency for package units q (R = unit receipts per leg),
     after the haircut on receipts (per package rate, cash legs only).  Returns (received,
@@ -49,12 +70,13 @@ def receipts_ccy(book, R, q, m, C, haircut=None):
     gross = by_ccy(book, lu, C)
     if haircut is None or not np.any(haircut):
         return gross, np.zeros(C)
+    # the rate of each cash leg (a leg of several packages: the last package's, as the loop
+    # over packages in order set it)
+    pe, le, cash_leg = _entries(book)
+    h = np.asarray(haircut, float)[pe]
+    sel = cash_leg & (h != 0.0)
     h_leg = np.zeros(book.nleg)
-    for p in np.nonzero(haircut)[0]:
-        for e in range(book.pk_lo[p], book.pk_lo[p + 1]):
-            l = book.pk_leg[e]
-            if not book.lg_deriv[l]:
-                h_leg[l] = haircut[p]
+    h_leg[le[sel]] = h[sel]
     lost = by_ccy(book, lu * h_leg, C)
     return gross - lost, lost
 
@@ -95,12 +117,12 @@ def trade_cash(book, dq, uv, C, haircut=None, fx=None, deriv_ccy=None, entry=Fal
     if haircut is None or not np.any(haircut):
         return cash, np.zeros(C)
     sold = np.minimum(dq, 0.0) * haircut
+    pe, le, cash_leg = _entries(book)
+    sp = np.asarray(sold, float)[pe]
+    sel = cash_leg & (sp != 0.0)
     lh = np.zeros(book.nleg)
-    for p in np.nonzero(sold)[0]:
-        for e in range(book.pk_lo[p], book.pk_lo[p + 1]):
-            l = book.pk_leg[e]
-            if not book.lg_deriv[l]:
-                lh[l] += sold[p] * book.pk_ratio[e]
+    # (entries in the loop's order, packages then legs: the same sums)
+    np.add.at(lh, le[sel], sp[sel] * np.asarray(book.pk_ratio, float)[sel])
     lost = by_ccy(book, -lh * uv.lv, C)
     return cash - lost, lost
 
@@ -148,6 +170,15 @@ def apply(prev, dq, books, date):
             u = u + prev[d]
         if d in dq:
             u = u + dq[d]
+            if d in prev:
+                # tenth check m-2: a sale that takes the whole holding, within the checks'
+                # tolerance (plancheck.TOL), leaves none -- not a residual short of 1e-9 x units
+                p0 = np.asarray(prev[d], float)
+                x = np.asarray(dq[d], float)
+                snap = (p0 != 0.0) & (np.sign(x) == -np.sign(p0)) \
+                    & (np.abs(u) <= _TOL * np.maximum(1.0, np.abs(p0)))
+                if snap.any():
+                    u[snap] = 0.0
         u[b.pk_last_pay <= date] = 0.0
         if np.any(u != 0.0):
             out[d] = u

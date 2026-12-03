@@ -1,0 +1,101 @@
+== 13:55:13 kernels
+== 13:55:30 kernels314t
+== 13:55:46 w1
+export 7 s, trace+compile 753 s (trace 265.3), peak RSS 4283 MB, exit 0, undeclared ranges []
+== 14:08:33 parity
+export 7 s, trace+compile 619 s (trace 151.0), peak RSS 1701 MB, exit 0, undeclared ranges []
+== 14:19:04 cohorts
+== 14:19:43 par
+== 14:19:51 par240
+== 14:20:02 rerun
+ 14:20:02 up 52 min,  0 user,  load average: 1.03, 1.01, 0.95
+== library tests: compiled kernels, then pure Python
+60 passed in 3.86s
+25 passed, 1 skipped in 1.14s
+== model tests (exported test model, T = 36) and live-modelx tests
+132 passed in 119.65s (0:01:59)
+5 passed in 213.87s (0:03:33)
+== live == exported == compiled (T = 36; 3 paths x 4 runs)
+worst rel {'live_vs_export': 0.0, 'export_vs_compiled': 9.102014478078439e-13} bit-equal {'live_vs_export': True, 'export_vs_compiled': False}
+== W1: 600 months, 5,000-unit sustained book, ~1,000 candidates x 49 decisions (one core)
+core_model_cy run 0 (7 repeats): market 0.52/0.63, liabilities 0.82/0.95, opening_R 0.04/0.04, run 9.30/10.10, report 3.13/3.60, total 14.56/15.37 s (min/median)
+   run phase by package (median s): decision.unit_table 2.22, assetlib.values 1.98, decision.expected_ladder 1.80, mandate.decide 0.79, assetlib.reprice 0.77, assetlib.value_risk 0.52, portfoliolib.receipts_ccy 0.24, portfoliolib.mtm_by_netting 0.17
+   live 3786-5068 (median 4170), created 7509, offered/decision 1006, decisions 49, cohorts max 31, peak RSS 1721 MB, id_cash 2.9e-11 id_value 2.6e-09 on 1.26e+06
+core_model_cy run 1 (1 repeats): market 0.52/0.52, liabilities 0.81/0.81, opening_R 0.04/0.04, run 12.05/12.05, report 0.93/0.93, total 14.35/14.35 s (min/median)
+   run phase by package (median s): decision.unit_table 2.91, decision.expected_ladder 2.41, assetlib.values 1.35, mandate.decide 1.06, assetlib.reprice 0.98, assetlib.value_risk 0.74, portfoliolib.receipts_ccy 0.30, portfoliolib.mtm_by_netting 0.23
+   live 3785-5068 (median 4168), created 7509, offered/decision 1006, decisions 49, cohorts max 31, peak RSS 1550 MB, id_cash 2.9e-11 id_value 3.9e-09 on 1.24e+06
+core_model_cy run 2 (1 repeats): market 0.76/0.76, liabilities 1.17/1.17, opening_R 0.04/0.04, run 13.05/13.05, report 1.67/1.67, total 16.70/16.70 s (min/median)
+   run phase by package (median s): mandate.decide 2.81, decision.unit_table 2.46, decision.expected_ladder 2.29, assetlib.values 1.77, assetlib.reprice 0.89, assetlib.value_risk 0.42, portfoliolib.receipts_ccy 0.29, portfoliolib.mtm_by_netting 0.20
+   live 322-5000 (median 773), created 10248, offered/decision 1006, decisions 49, cohorts max 31, peak RSS 1726 MB, id_cash 2.2e-11 id_value 5.9e-09 on 1.26e+06
+core_model_cy run 3 (1 repeats): market 0.72/0.72, liabilities 1.40/1.40, opening_R 0.04/0.04, run 15.46/15.46, report 4.29/4.29, total 21.90/21.90 s (min/median)
+   run phase by package (median s): assetlib.merge 4.70, assetlib.take 2.99, assetlib.values 1.70, decision.unit_table 1.53, decision.expected_ladder 1.38, assetlib.reprice 0.98, mandate.decide 0.94, assetlib.value_risk 0.54
+   live 3786-5068 (median 4170), created 7509, offered/decision 1006, decisions 49, cohorts max 1, peak RSS 3895 MB, id_cash 2.9e-11 id_value 4.3e-09 on 1.26e+06
+core_model_cy run 4 (1 repeats): market 0.71/0.71, liabilities 1.38/1.38, opening_R 0.05/0.05, run 13.89/13.89, report 1.29/1.29, total 17.31/17.31 s (min/median)
+   run phase by package (median s): decision.expected_ladder 4.47, mandate.decide 1.87, assetlib.values 1.33, assetlib.reprice 0.87, decision.unit_table 0.80, portfoliolib.funding_sale 0.49, assetlib.value_risk 0.24, assetlib.take 0.22
+   live 452-5000 (median 974), created 9889, offered/decision 1006, decisions 49, cohorts max 12, peak RSS 2518 MB, id_cash 1.2e-10 id_value 5.2e-09 on 1.26e+06
+== W1 trading (owner 2026-12-03): turnover, bid-offer, derivative notional; runs 0 2 4, LP at bid-offer x0 / x5 (5-8), rule key rates by swaps / bonds (9, 10), reinvestment source decision / hybrid (11, 12)
+run 0 W1 rule, all                             turnover 0.00% (max 0.1%) sales 5.15% purchases 6.25% forced 4.72% switches>5% 0 bid-offer 2.12bp (bonds 3297 derivs 195) all-months cost 3492 deriv notional traded 945491 held 128759 round trips 9427 reinvested 0 unplaced 0 cash 0.11828728444636627 drift None kr {'bond_sales': 0, 'margin_sales': 0, 'swap_notional': 809524, 'bond_bidoffer': 0, 'swap_bidoffer': 188, 'swap_unwound': 103174, 'purchases_held_back': 126019, 'ladder_short': 0, 'gap_left': 622854}
+run 2 W1 mandate                               turnover 1.68% (max 38.2%) sales 5.62% purchases 20.84% forced 3.78% switches>5% 2 bid-offer 4.71bp (bonds 6958 derivs 465) all-months cost 7434 deriv notional traded 7635868 held 258953 round trips 80750 reinvested 0 unplaced 0 cash 0.23650455128437578 drift None kr {'bond_sales': 0, 'margin_sales': 0, 'swap_notional': 0, 'bond_bidoffer': 0, 'swap_bidoffer': 0, 'swap_unwound': 0, 'purchases_held_back': 0, 'ladder_short': 0, 'gap_left': 0}
+run 4 W1 LP annually + monthly reinvestment    turnover 12.25% (max 51.1%) sales 16.18% purchases 15.36% forced 3.83% switches>5% 42 bid-offer 4.21bp (bonds 6222 derivs 486) all-months cost 7976 deriv notional traded 7060286 held 261981 round trips 47550 reinvested 2558014 unplaced 1 cash 0.05244711647338736 drift 0.047528531683965 kr {'bond_sales': 0, 'margin_sales': 0, 'swap_notional': 0, 'bond_bidoffer': 0, 'swap_bidoffer': 0, 'swap_unwound': 0, 'purchases_held_back': 0, 'ladder_short': 0, 'gap_left': 0}
+run 5 W1 mandate, bid-offer x0                 turnover 8.70% (max 58.9%) sales 12.15% purchases 21.76% forced 3.28% switches>5% 9 bid-offer 5.81bp (bonds 8716 derivs 624) all-months cost 9364 deriv notional traded 6564910 held 247810 round trips 562059 reinvested 0 unplaced 0 cash 0.15964447313081606 drift None kr {'bond_sales': 0, 'margin_sales': 0, 'swap_notional': 0, 'bond_bidoffer': 0, 'swap_bidoffer': 0, 'swap_unwound': 0, 'purchases_held_back': 0, 'ladder_short': 0, 'gap_left': 0}
+run 6 W1 mandate, bid-offer x5                 turnover 0.33% (max 12.5%) sales 5.70% purchases 10.90% forced 5.13% switches>5% 2 bid-offer 1.72bp (bonds 2119 derivs 248) all-months cost 2387 deriv notional traded 2191626 held 152204 round trips 51570 reinvested 0 unplaced 0 cash 0.21314682471995353 drift None kr {'bond_sales': 0, 'margin_sales': 0, 'swap_notional': 0, 'bond_bidoffer': 0, 'swap_bidoffer': 0, 'swap_unwound': 0, 'purchases_held_back': 0, 'ladder_short': 0, 'gap_left': 0}
+run 7 W1 LP + reinvestment, bid-offer x0       turnover 23.07% (max 58.8%) sales 26.62% purchases 26.15% forced 3.42% switches>5% 48 bid-offer 7.76bp (bonds 11948 derivs 640) all-months cost 13749 deriv notional traded 7059796 held 253559 round trips 909809 reinvested 1593235 unplaced 0 cash 0.05277735803805359 drift 0.03766874502300128 kr {'bond_sales': 0, 'margin_sales': 0, 'swap_notional': 0, 'bond_bidoffer': 0, 'swap_bidoffer': 0, 'swap_unwound': 0, 'purchases_held_back': 0, 'ladder_short': 0, 'gap_left': 0}
+run 8 W1 LP + reinvestment, bid-offer x5       turnover 0.24% (max 10.2%) sales 5.86% purchases 3.81% forced 5.14% switches>5% 1 bid-offer 1.12bp (bonds 1220 derivs 362) all-months cost 2643 deriv notional traded 2935558 held 189770 round trips 3670 reinvested 859882 unplaced 1 cash 0.07743014898293485 drift 0.032511860640900496 kr {'bond_sales': 0, 'margin_sales': 0, 'swap_notional': 0, 'bond_bidoffer': 0, 'swap_bidoffer': 0, 'swap_unwound': 0, 'purchases_held_back': 0, 'ladder_short': 0, 'gap_left': 0}
+run 9 W1 rule, key rates by swaps              turnover 1.52% (max 8.7%) sales 6.73% purchases 7.45% forced 5.09% switches>5% 6 bid-offer 2.60bp (bonds 3572 derivs 431) all-months cost 4006 deriv notional traded 2863519 held 233267 round trips 48443 reinvested 0 unplaced 0 cash 0.17009146833656424 drift None kr {'bond_sales': 232479, 'margin_sales': 1579, 'swap_notional': 2303924, 'bond_bidoffer': 362, 'swap_bidoffer': 420, 'swap_unwound': 511474, 'purchases_held_back': 43196, 'ladder_short': 0, 'gap_left': 5372956}
+run 10 W1 rule, key rates by bond sales         turnover 19.23% (max 81.2%) sales 23.93% purchases 27.28% forced 4.08% switches>5% 30 bid-offer 8.87bp (bonds 13532 derivs 386) all-months cost 13940 deriv notional traded 2126924 held 387992 round trips 2048970 reinvested 0 unplaced 0 cash 0.16060729516893343 drift None kr {'bond_sales': 3220390, 'margin_sales': 0, 'swap_notional': 2040656, 'bond_bidoffer': 5125, 'swap_bidoffer': 350, 'swap_unwound': 0, 'purchases_held_back': 182804, 'ladder_short': 0, 'gap_left': 28564942}
+run 11 W1 LP + reinvestment in the decision's purchases turnover 7.85% (max 39.4%) sales 11.28% purchases 11.96% forced 3.36% switches>5% 12 bid-offer 3.30bp (bonds 4823 derivs 469) all-months cost 8231 deriv notional traded 6449856 held 253587 round trips 75084 reinvested 2733531 unplaced 2008244 cash 0.07361649018467961 drift 0.04788979401720932 kr {'bond_sales': 0, 'margin_sales': 0, 'swap_notional': 0, 'bond_bidoffer': 0, 'swap_bidoffer': 0, 'swap_unwound': 0, 'purchases_held_back': 0, 'ladder_short': 0, 'gap_left': 0}
+run 12 W1 LP + reinvestment hybrid              turnover 5.71% (max 22.0%) sales 9.26% purchases 8.79% forced 3.55% switches>5% 23 bid-offer 2.72bp (bonds 3919 derivs 466) all-months cost 8197 deriv notional traded 6027634 held 252440 round trips 72639 reinvested 2978019 unplaced 6185 cash 0.05362370708030121 drift 0.03623671242742308 kr {'bond_sales': 0, 'margin_sales': 0, 'swap_notional': 0, 'bond_bidoffer': 0, 'swap_bidoffer': 0, 'swap_unwound': 0, 'purchases_held_back': 0, 'ladder_short': 0, 'gap_left': 0}
+run 13 W1 LP + reinvestment, target 'current'   turnover 12.32% (max 52.6%) sales 17.25% purchases 15.41% forced 4.84% switches>5% 42 bid-offer 4.17bp (bonds 6139 derivs 481) all-months cost 8514 deriv notional traded 7153218 held 263245 round trips 50407 reinvested 2940243 unplaced 1 cash 0.03977369700346453 drift 0.044845473119466725 kr {'bond_sales': 0, 'margin_sales': 0, 'swap_notional': 0, 'bond_bidoffer': 0, 'swap_bidoffer': 0, 'swap_unwound': 0, 'purchases_held_back': 0, 'ladder_short': 0, 'gap_left': 0}
+run 14 W1 LP + reinvestment, target 'at_next_decision' turnover 12.25% (max 51.1%) sales 16.18% purchases 15.36% forced 3.83% switches>5% 42 bid-offer 4.21bp (bonds 6222 derivs 486) all-months cost 7976 deriv notional traded 7060286 held 261981 round trips 47550 reinvested 2558014 unplaced 1 cash 0.05244711647338736 drift 0.047528531683965 kr {'bond_sales': 0, 'margin_sales': 0, 'swap_notional': 0, 'bond_bidoffer': 0, 'swap_bidoffer': 0, 'swap_unwound': 0, 'purchases_held_back': 0, 'ladder_short': 0, 'gap_left': 0}
+== compile (designed trace sample): W1 and the T = 36 parity model
+{"export_s":7.025357997000128,"trace_compile_s":752.6897964530001,"trace_s":265.3,"total_s":762.4236172440001,"peak_rss_mb":4283.49609375,"exit":0,"undeclared":[]}{"export_s":7.284723629999917,"trace_compile_s":619.3560705069999,"trace_s":151.0,"total_s":628.745853548,"peak_rss_mb":1700.94921875,"exit":0,"undeclared":[]}
+== W1 exported vs compiled, full horizon (600 months), runs 0-4, 11, 12; beyond a declared range
+w1_parity.json worst rel 0.0 not bit-equal {} beyond: IndexError: Path.Run.cash: argument index out of range. Expected t in [-1, 601). Sample the required indices or set 'cells_param_size' in the spec.
+w1_parity_11_12.json worst rel 0.0 not bit-equal {} beyond: IndexError: Path.Run.cash: argument index out of range. Expected t in [-1, 601). Sample the required indices or set 'cells_param_size' in the spec.
+== LP tie-break (sixth check): every LP decision of W1 runs 2, 4, 11, 12 alone under HiGHS seeds 0 / 7 / 13 and inputs x (1 + 1e-12 N); whole runs at seeds 0 / 7 / 13
+decisions alone, nolex,ftol:1e-7          196 decisions, plans differing 24, changed by the pass 0, pass rejected 0, objective given up mean 0.00e+00 max 0.00e+00 bp, optimiser 0.0382 s (same run without the pass 0.0358 s)
+decisions alone, nolex                    196 decisions, plans differing 0, changed by the pass 0, pass rejected 0, objective given up mean 0.00e+00 max 0.00e+00 bp, optimiser 0.0414 s (same run without the pass 0.0389 s)
+decisions alone, lex                      196 decisions, plans differing 0, changed by the pass 0, pass rejected 0, objective given up mean 0.00e+00 max 0.00e+00 bp, optimiser 0.0440 s (same run without the pass 0.0388 s)
+decisions alone, tol:1e-7,rtol:0,acc:1e9  196 decisions, plans differing 0, changed by the pass 75, pass rejected 0, objective given up mean -2.43e-07 max 9.49e-06 bp, optimiser 0.0440 s (same run without the pass 0.0405 s)
+book x (1 + 1e-07 N): inputs_r11   49 decisions, 1 jump, turnover share change max 4.297e-08 mean 4.941e-09, bid-offer change max 7.83e-05, objective change max 5.88e-08 (rel)
+book x (1 + 1e-07 N): inputs_r12   49 decisions, 0 jump, turnover share change max 4.297e-08 mean 4.772e-09, bid-offer change max 7.83e-05, objective change max 5.88e-08 (rel)
+book x (1 + 1e-07 N): inputs_r2    49 decisions, 0 jump, turnover share change max 4.297e-08 mean 8.816e-10, bid-offer change max 7.83e-05, objective change max 7.78e-08 (rel)
+book x (1 + 1e-07 N): inputs_r4    49 decisions, 2 jump, turnover share change max 4.297e-08 mean 6.889e-09, bid-offer change max 0.00995, objective change max 7.60e-08 (rel)
+book x (1 + 1e-07 N): inputs_r5    49 decisions, 5 jump, turnover share change max 5.835e-08 mean 2.713e-09, bid-offer change max 0.00808, objective change max 3.18e-08 (rel)
+book x (1 + 1e-07 N): inputs_r7    49 decisions, 13 jump, turnover share change max 2.753e-07 mean 1.070e-08, bid-offer change max 0.0391, objective change max 1.57e-07 (rel)
+book x (1 + 1e-09 N): inputs_r11   49 decisions, 1 jump, turnover share change max 4.297e-10 mean 4.941e-11, bid-offer change max 7.83e-07, objective change max 5.88e-10 (rel)
+book x (1 + 1e-09 N): inputs_r12   49 decisions, 0 jump, turnover share change max 4.297e-10 mean 4.772e-11, bid-offer change max 7.83e-07, objective change max 5.88e-10 (rel)
+book x (1 + 1e-09 N): inputs_r2    49 decisions, 0 jump, turnover share change max 4.297e-10 mean 8.816e-12, bid-offer change max 7.83e-07, objective change max 7.78e-10 (rel)
+book x (1 + 1e-09 N): inputs_r4    49 decisions, 0 jump, turnover share change max 4.297e-10 mean 6.749e-11, bid-offer change max 7.83e-07, objective change max 7.60e-10 (rel)
+book x (1 + 1e-09 N): inputs_r5    49 decisions, 1 jump, turnover share change max 4.288e-10 mean 2.124e-11, bid-offer change max 8.56e-07, objective change max 3.18e-10 (rel)
+book x (1 + 1e-09 N): inputs_r7    49 decisions, 4 jump, turnover share change max 4.805e-10 mean 6.524e-11, bid-offer change max 5.38e-07, objective change max 4.60e-10 (rel)
+book x (1 + 1e-12 N): inputs_r11   49 decisions, 0 jump, turnover share change max 4.279e-13 mean 4.938e-14, bid-offer change max 7.83e-10, objective change max 5.88e-13 (rel)
+book x (1 + 1e-12 N): inputs_r12   49 decisions, 0 jump, turnover share change max 4.279e-13 mean 4.781e-14, bid-offer change max 7.83e-10, objective change max 5.88e-13 (rel)
+book x (1 + 1e-12 N): inputs_r2    49 decisions, 0 jump, turnover share change max 4.279e-13 mean 8.800e-15, bid-offer change max 7.83e-10, objective change max 7.76e-13 (rel)
+book x (1 + 1e-12 N): inputs_r4    49 decisions, 0 jump, turnover share change max 4.279e-13 mean 6.751e-14, bid-offer change max 7.83e-10, objective change max 7.61e-13 (rel)
+book x (1 + 1e-12 N): inputs_r5    49 decisions, 1 jump, turnover share change max 4.290e-13 mean 1.992e-14, bid-offer change max 8.61e-10, objective change max 3.18e-13 (rel)
+book x (1 + 1e-12 N): inputs_r7    49 decisions, 1 jump, turnover share change max 4.801e-13 mean 6.503e-14, bid-offer change max 5.38e-10, objective change max 4.61e-13 (rel)
+whole run 2: 599 months; months differing at seed 7: 0, seed 13: 0
+whole run 4: 599 months; months differing at seed 7: 0, seed 13: 0
+whole run 11: 599 months; months differing at seed 7: 0, seed 13: 0
+whole run 12: 599 months; months differing at seed 7: 0, seed 13: 0
+== fingerprint (seventh check): inputs and pre-decision state of W1 (exported and compiled) and the fixture, to compare machines (bench/fingerprint.py compare)
+2992
+== memory per path (review finding 3): peak RSS collecting 4 vs 16 paths (T = 240, 2,000 units)
+4 paths: 701 MB, 14.4 s
+16 paths: 720 MB, 67.0 s
+== scenarios in parallel (exported, 3.14t, annuity liabilities): 1 / 4 workers, 4 paths
+core_model: 4 paths, 1 workers: 47.75 s, speed-up 1.00x, GIL False, peak RSS 2109 MB, checksum 1.619571e+07
+core_model: 4 paths, 4 workers: 17.87 s, speed-up 2.67x, GIL False, peak RSS 5416 MB, checksum 1.619571e+07
+== many small cohorts: monthly decisions, 240 months (merge off / every decision / >12 / >48)
+no merging                   run 60.11 s, cohorts max 203, end 201, live end 942, value end 45545.121748, peak RSS 1448 MB
+merge every decision         run 20.32 s, cohorts max 1, end 1, live end 943, value end 45545.121748, peak RSS 3811 MB
+merge above 12 cohorts       run 15.63 s, cohorts max 12, end 9, live end 942, value end 45545.121748, peak RSS 1561 MB
+merge above 48 cohorts       run 21.67 s, cohorts max 48, end 45, live end 942, value end 45545.121748, peak RSS 1432 MB
+ 14:57:17 up  1:29,  0 user,  load average: 1.06, 1.09, 1.03
+raw output: /root/alm_build/core1/rerun_20261203_142002
+
+real	37m15.098s
+user	36m51.227s
+sys	1m2.881s
+== 14:57:17 done

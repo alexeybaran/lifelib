@@ -8,10 +8,10 @@ from collections import defaultdict
 
 import numpy as np
 
-TIMED = defaultdict(float)     # per key: inclusive time (a call inside another key counts in both)
-COUNTS = defaultdict(int)
-OUTER = defaultdict(float)     # per key: time of the calls made outside every other wrapped call
-_DEPTH = [0]
+TIMED = defaultdict(float)       # inclusive: a wrapped call's time, nested wrapped calls included
+SELF = defaultdict(float)        # exclusive: less the time of the wrapped calls it makes (the
+COUNTS = defaultdict(int)        # tenth check's review: expected_ladder inside unit_table was
+_STACK = []                      # counted twice); the sum of SELF is the time inside the library
 
 
 def _wrap(mod, name, key):
@@ -20,37 +20,24 @@ def _wrap(mod, name, key):
         return
 
     def g(*a, **k):
-        _DEPTH[0] += 1
         t0 = time.perf_counter()
+        _STACK.append(0.0)
         try:
             return f(*a, **k)
         finally:
             dt = time.perf_counter() - t0
-            _DEPTH[0] -= 1
+            inner = _STACK.pop()
             TIMED[key] += dt
+            SELF[key] += dt - inner
             COUNTS[key] += 1
-            if _DEPTH[0] == 0:
-                OUTER[key] += dt
+            if _STACK:
+                _STACK[-1] += dt
     g._timed = True
     setattr(mod, name, g)
 
 
-def package_seconds():
-    """The time inside the package functions, each second counted once (outermost wrapped
-    calls only: ``decision.unit_table`` calls ``decision.expected_ladder``, ``assetlib.values``
-    calls ``marketlib.make_context``, ...; summing ``TIMED`` double-counts those)."""
-    return sum(OUTER.values())
-
-
-def reset():
-    TIMED.clear()
-    COUNTS.clear()
-    OUTER.clear()
-
-
 def instrument():
-    """Time the package functions the Cells call: per key inclusive (``TIMED``), and the
-    outermost calls only (``OUTER``, ``package_seconds``) for a total that counts once."""
+    """Time the package functions the Cells call (outermost call only counts once per key)."""
     import almcore.assetlib as al
     import almcore.marketlib as ml
     import almcore.marketlib.fixings as mf
@@ -107,6 +94,7 @@ def run_phased(m, s, r, T, liab_closes=None, decision_every=12):
     ph['liabilities'] = time.perf_counter() - t0
     mem['liabilities'] = rss_mb()
     pk0 = dict(TIMED)
+    sk0 = dict(SELF)
     t0 = time.perf_counter()
     if 0 in R.opening()['q'] and R.shared(0):
         P.opening_R()
@@ -117,6 +105,7 @@ def run_phased(m, s, r, T, liab_closes=None, decision_every=12):
         R.coll(t)
     ph['run'] = time.perf_counter() - t0
     ph['run_packages'] = {k: TIMED[k] - pk0.get(k, 0.0) for k in TIMED if TIMED[k] - pk0.get(k, 0.0) > 0}
+    ph['run_packages_self'] = {k: SELF[k] - sk0.get(k, 0.0) for k in SELF if SELF[k] - sk0.get(k, 0.0) > 0}
     mem['run'] = rss_mb()
     t0 = time.perf_counter()
     rows = [R.month_row(t) for t in range(R.v0(), R.last() + 1)]

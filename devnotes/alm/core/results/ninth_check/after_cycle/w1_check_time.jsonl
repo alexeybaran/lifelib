@@ -1,0 +1,4 @@
+{"pkg": "core_model", "run": 0, "run_s": 47.96689028499986, "checks_s": 0.06021280101140292, "calls": {"take_plan": 49, "check_applied": 600}, "by_check": {"take_plan": 0.0173, "check_applied": 0.0429}, "share": 0.0012552992419071322}
+{"pkg": "core_model", "run": 2, "run_s": 8.831245587999547, "checks_s": 0.05748788799428439, "calls": {"take_plan": 49, "check_applied": 600}, "by_check": {"take_plan": 0.0156, "check_applied": 0.0419}, "share": 0.006509601326499464}
+{"pkg": "core_model_cy", "run": 0, "run_s": 13.281280317999517, "checks_s": 0.06561908700587082, "calls": {"take_plan": 49, "check_applied": 600}, "by_check": {"take_plan": 0.0178, "check_applied": 0.0478}, "share": 0.004940719978399993}
+{"pkg": "core_model_cy", "run": 2, "run_s": 9.420444590999978, "checks_s": 0.059148624007320905, "calls": {"take_plan": 49, "check_applied": 600}, "by_check": {"take_plan": 0.018, "check_applied": 0.0412}, "share": 0.00627875079949303}

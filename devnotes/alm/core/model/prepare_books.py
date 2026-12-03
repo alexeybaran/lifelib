@@ -18,12 +18,28 @@ OUT = os.path.join(os.path.expanduser(os.environ.get('ALM_BUILD', '~/alm_build/c
 
 
 def _version():
+    """sha1 of what shapes a cached book (eighth check m-8: the universe, books and schedules
+    alone missed the schema's month mapping, the leg kernels, the CSA classes, the external
+    BondPortfolio model and numpy): the sources of the asset, scenario, market and portfolio
+    libraries (Python and kernel sources), the universe and this module, the BondPortfolio
+    model's files, and numpy's version."""
     import hashlib
-    from almcore.assetlib import books
-    h = hashlib.sha1()
-    for f in (U.__file__, books.__file__, sched.__file__):
-        with open(f.replace('.pyc', '.py'), 'rb') as fh:
-            h.update(fh.read())
+    import numpy as np
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    files = [Path(U.__file__), Path(__file__)]
+    for lib in ('assetlib', 'scenariolib', 'marketlib', 'portfoliolib'):
+        d = root / 'almcore' / lib
+        files += sorted(p for p in d.rglob('*') if p.suffix in ('.py', '.pyx', '.pxd', '.src')
+                        and '__pycache__' not in p.parts)
+    bp = Path(os.environ.get('BP_MODEL', os.path.expanduser(
+        '~/src/lifelib-assets/bond_portfolio/BondPortfolio')))
+    if bp.is_dir():
+        files += sorted(p for p in bp.rglob('*') if p.is_file() and '__pycache__' not in p.parts)
+    h = hashlib.sha1(np.__version__.encode())
+    for f in files:
+        h.update(str(f.relative_to(root) if root in f.parents else f.name).encode())
+        h.update(f.read_bytes())
     return h.hexdigest()[:10]
 
 

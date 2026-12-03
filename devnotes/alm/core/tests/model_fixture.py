@@ -4,6 +4,7 @@ Runs on one path share the path's market, liabilities and opening-book unit econ
 variant costs only its own recursion.  Built once per session under ~/alm_build/core1/test36
 (rebuilt when the model sources change)."""
 import hashlib
+from dataclasses import replace
 import os
 import sys
 from pathlib import Path
@@ -181,6 +182,13 @@ SPECS = {
                             Limit('rating', 'rating', per_key=((4, 0.0, 0.25), (3, 0.0, 0.50))),
                             Limit('ccy', 'ccy', per_key=((0, 0.40, 1.0),)))))),
                 label='run 29 with limits by integer codes'),
+    # eighth check: a strategy written outside the core (tests/example_strategy.py)
+    68: RunSpec(horizon=T, strategy=StrategySpec('equal_weight'),
+                label='equal weight (example strategy outside the core)'),
+    # ninth check: strategies outside the core that buy derivatives (par swaps)
+    69: RunSpec(horizon=T, strategy=StrategySpec('barbell'), label='barbell (outside the core)'),
+    70: RunSpec(horizon=T, strategy=StrategySpec('barbell_swap', (('hedge_share', 1.0),)),
+                label='barbell + par-swap overlay (outside the core)'),
     22: RunSpec(horizon=T, opening=Scaled(amount=2.0e6, cash=1.0e5), label='funding trial b = 2e6'),
     23: RunSpec(horizon=T, strategy=StrategySpec('none', (('operating_cash', 1.00),
                                                           ('buffer_method', 'none'))),
@@ -299,6 +307,18 @@ def specs():
                                                   cash=(('USD', 1.0e5), ('EUR', 2.0e4))),
                       strategy=StrategySpec('rule', (('min_cash', 2.0e5),)),
                       label='explicit position, encumbered')
+    return _explicit_saa(out)
+
+
+def _explicit_saa(out):
+    """Runs reinvesting monthly that were measured with the SAA source (the default until the
+    owner's decision of 2026-12-03, now 'hybrid') keep it explicitly, so the tables that compare
+    the sources and targets stay as they were."""
+    for r, sp in out.items():
+        p = dict(sp.strategy.params)
+        if p.get('between') == 'reinvest' and 'reinvest_source' not in p:
+            out[r] = replace(sp, strategy=replace(sp.strategy, params=sp.strategy.params
+                                                  + (('reinvest_source', 'saa'),)))
     return out
 
 
@@ -306,7 +326,7 @@ def _tag():
     h = hashlib.sha1()
     for f in (sorted((ROOT / 'model').glob('*.py')) + sorted((ROOT / 'almcore').rglob('*.py'))
               + sorted((ROOT / 'frameworks').glob('*.py'))
-              + [HERE / 'model_fixture.py']):
+              + [HERE / 'model_fixture.py', HERE / 'example_strategy.py']):
         h.update(f.read_bytes())
     return h.hexdigest()[:10]
 
@@ -316,10 +336,12 @@ def get():
     stamp = folder / 'tag.txt'
     pkg = 'core_test_model'
     from frameworks import bermuda_sba
+    import example_strategy
     if not (stamp.exists() and stamp.read_text() == _tag() and (folder / pkg).exists()):
         export.export(folder, T, package=pkg, specs=specs(), views_=views_(),
                       templates=U.template_books(T, every=6), closes=range(-1, T, 6),
                       supplier=dict(offer_months=(11, 23), cpr_beta=4.0),
-                      flow_candidates=True, strategies=bermuda_sba.STRATEGIES)
+                      flow_candidates=True,
+                      strategies={**bermuda_sba.STRATEGIES, **example_strategy.STRATEGIES})
         stamp.write_text(_tag())
     return export.load(folder, pkg)

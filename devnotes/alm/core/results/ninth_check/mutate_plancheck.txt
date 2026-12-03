@@ -1,0 +1,16 @@
+not finite                   caught
+lengths differ               caught
+not a vector                 caught
+cost shape / finite          caught
+fx cost rate                 caught
+fx currencies                caught
+negative purchase            caught
+negative sale                caught
+row bought twice             caught
+row not in pool              caught
+unit not held                caught
+sell_dq direction            caught
+beyond free units            caught
+applied: oversell            caught
+applied: encumbered          caught
+applied: cohort not held     caught
