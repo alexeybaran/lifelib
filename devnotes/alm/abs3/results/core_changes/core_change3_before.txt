@@ -1,0 +1,4 @@
+FAILED tests/test_supplier_contract.py::test_flowbook_tenor_at_a_node_is_its_expected_life
+1 failed, 3 passed in 0.73s
+E       AttributeError: 'FlowBook' object has no attribute 'expected_last'
+E          = array([[[nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan,

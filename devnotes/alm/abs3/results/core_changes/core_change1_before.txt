@@ -1,0 +1,4 @@
+=========================== short test summary info ============================
+FAILED tests/test_supplier_contract.py::test_dated_book_equals_the_contract_it_restates
+FAILED tests/test_supplier_contract.py::test_dated_book_packages_and_names - ...
+2 failed in 1.89s

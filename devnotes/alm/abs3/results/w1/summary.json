@@ -1,0 +1,274 @@
+[
+ {
+  "file": "w1abs_r0.jsonl",
+  "n": 7,
+  "phases": {
+   "abs": {
+    "min": 51.80167233699922,
+    "median": 55.91854959200009
+   },
+   "liabilities": {
+    "min": 1.0345972400000392,
+    "median": 1.2411395640001501
+   },
+   "market": {
+    "min": 0.6930667349997748,
+    "median": 0.7895943299999999
+   },
+   "report": {
+    "min": 3.990155466000033,
+    "median": 4.4055180320001455
+   },
+   "run": {
+    "min": 10.680453322000176,
+    "median": 11.816998794000028
+   },
+   "total": {
+    "min": 68.50301501899958,
+    "median": 73.73017281200009
+   }
+  },
+  "kernels_min": {
+   "marketlib.make_context": 0.022275469999840425,
+   "abs.loans": 38.98062596397813,
+   "abs.legbook": 3.732417777988303,
+   "assetlib.values": 0.7590600349858505,
+   "abs.legkernel.value": 1.5785062759732682,
+   "abs.legkernel.calibrate": 0.44489477499973873,
+   "assetlib.value_risk": 0.026682856007028022,
+   "run.marketlib.make_context": 0.030595971998991445,
+   "run.assetlib.values": 1.99598893100665,
+   "run.assetlib.value_risk": 0.5206762769985289,
+   "run.portfoliolib.mtm_by_netting": 0.19526516500263824,
+   "run.assetlib.receipts": 0.012850868000896298,
+   "run.portfoliolib.receipts_ccy": 0.27197324797361944,
+   "run.portfoliolib.apply": 0.1146138099984455,
+   "run.decision.expected_ladder": 1.857745442952364,
+   "run.decision.unit_table": 2.295180282045294,
+   "run.assetlib.reprice": 0.828029777003394,
+   "run.buffers.bracket": 0.002917791004620085,
+   "run.mandate.decide": 0.6977888879991951,
+   "run.assetlib.take": 0.07665852199897927,
+   "run.portfoliolib.trade_cash": 0.029600794015095744,
+   "run.portfoliolib.funding_sale": 0.02181359899987001
+  },
+  "peak_rss_mb": 2536.66015625,
+  "summary": {
+   "months": 600,
+   "balance": 1258162.6577923323,
+   "id_cash_max": 3.2741809263825417e-11,
+   "id_value_max": 1.4313169224171836e-09,
+   "shortfall_months": 0,
+   "sale_months": 41,
+   "live_min": 3740,
+   "live_max": 5100,
+   "live_median": 4295.0,
+   "cohorts_max": 31
+  },
+  "abs_value": [
+   58664.15152930312,
+   1235.916499062378,
+   0.0
+  ],
+  "deals": 32,
+  "loans_total": 20000
+ },
+ {
+  "file": "w1abs_r2.jsonl",
+  "n": 3,
+  "phases": {
+   "abs": {
+    "min": 55.95599351599958,
+    "median": 57.36779790499986
+   },
+   "liabilities": {
+    "min": 1.3229886279996208,
+    "median": 1.371156266000071
+   },
+   "market": {
+    "min": 0.6583250579997184,
+    "median": 0.7518835569999283
+   },
+   "report": {
+    "min": 1.642185241000334,
+    "median": 1.7400579679997463
+   },
+   "run": {
+    "min": 13.579888246999872,
+    "median": 13.583313869999984
+   },
+   "total": {
+    "min": 73.37052262799898,
+    "median": 74.96059613599937
+   }
+  },
+  "kernels_min": {
+   "marketlib.make_context": 0.022965344003750943,
+   "abs.loans": 42.12241379293664,
+   "abs.legbook": 4.002479921938175,
+   "assetlib.values": 0.7968663340434432,
+   "abs.legkernel.value": 1.6924297870182272,
+   "abs.legkernel.calibrate": 0.47334668800158397,
+   "assetlib.value_risk": 0.02911791399401409,
+   "run.marketlib.make_context": 0.03484174000277562,
+   "run.assetlib.values": 1.7132154280052418,
+   "run.assetlib.value_risk": 0.42162778100282594,
+   "run.portfoliolib.mtm_by_netting": 0.2101384560637598,
+   "run.assetlib.receipts": 0.014613291998102795,
+   "run.portfoliolib.receipts_ccy": 0.30161175596367684,
+   "run.portfoliolib.apply": 0.13255508999554877,
+   "run.decision.expected_ladder": 2.254434564967596,
+   "run.decision.unit_table": 2.3727092659828486,
+   "run.assetlib.reprice": 0.8957819730048868,
+   "run.buffers.bracket": 0.0034993349963770015,
+   "run.mandate.decide": 2.6587064049999753,
+   "run.assetlib.take": 0.10327847600547102,
+   "run.portfoliolib.trade_cash": 0.044785798994780635
+  },
+  "peak_rss_mb": 2695.8203125,
+  "summary": {
+   "months": 600,
+   "balance": 1258162.6577923323,
+   "id_cash_max": 1.4551915228366852e-11,
+   "id_value_max": 2.6551385497830768e-09,
+   "shortfall_months": 0,
+   "sale_months": 47,
+   "live_min": 394,
+   "live_max": 5032,
+   "live_median": 782.0,
+   "cohorts_max": 31
+  },
+  "abs_value": [
+   58664.15152930312,
+   15.491812405138555,
+   0.0
+  ],
+  "deals": 32,
+  "loans_total": 20000
+ },
+ {
+  "file": "w1core_r0.jsonl",
+  "n": 7,
+  "phases": {
+   "liabilities": {
+    "min": 1.1223095120003563,
+    "median": 1.2796403029997236
+   },
+   "market": {
+    "min": 0.5991496030001144,
+    "median": 0.6949416859997655
+   },
+   "opening_R": {
+    "min": 0.05799634899994999,
+    "median": 0.0654369139992923
+   },
+   "report": {
+    "min": 3.7043051529999502,
+    "median": 4.741797441000017
+   },
+   "run": {
+    "min": 10.987316265000118,
+    "median": 11.965147556000375
+   },
+   "total": {
+    "min": 16.926803081999424,
+    "median": 18.836704410000493
+   }
+  },
+  "kernels_min": {
+   "run.marketlib.make_context": 0.03492799000650848,
+   "run.assetlib.values": 2.247942016968409,
+   "run.assetlib.receipts": 0.01618286299981264,
+   "run.portfoliolib.mtm_by_netting": 0.19110019594609184,
+   "run.portfoliolib.receipts_ccy": 0.27098015198589565,
+   "run.portfoliolib.apply": 0.10807026099610084,
+   "run.assetlib.value_risk": 0.5503286899875093,
+   "run.decision.expected_ladder": 1.977668757003812,
+   "run.decision.unit_table": 2.3173394379846286,
+   "run.assetlib.reprice": 0.8572413439942466,
+   "run.buffers.bracket": 0.002885310989768186,
+   "run.mandate.decide": 0.6878874809990521,
+   "run.assetlib.take": 0.07580093399792531,
+   "run.portfoliolib.trade_cash": 0.031023961993923876,
+   "run.portfoliolib.funding_sale": 0.022309640000457875
+  },
+  "peak_rss_mb": 1691.4296875,
+  "summary": {
+   "months": 600,
+   "balance": 1258132.705491273,
+   "id_cash_max": 2.9103830456733704e-11,
+   "id_value_max": 2.306251242446615e-09,
+   "shortfall_months": 0,
+   "sale_months": 40,
+   "live_min": 3724,
+   "live_max": 5068,
+   "live_median": 4154.0,
+   "cohorts_max": 31
+  },
+  "abs_value": null,
+  "deals": null,
+  "loans_total": null
+ },
+ {
+  "file": "w1core_r2.jsonl",
+  "n": 3,
+  "phases": {
+   "liabilities": {
+    "min": 1.1422536230002152,
+    "median": 1.302777623000111
+   },
+   "market": {
+    "min": 0.6253997909998361,
+    "median": 0.6701416690002588
+   },
+   "opening_R": {
+    "min": 0.05919824900047388,
+    "median": 0.0604328829995211
+   },
+   "report": {
+    "min": 1.4158533720001287,
+    "median": 1.6570206759997745
+   },
+   "run": {
+    "min": 12.285536581000088,
+    "median": 13.291628410999692
+   },
+   "total": {
+    "min": 15.777439974001027,
+    "median": 17.18510421299834
+   }
+  },
+  "kernels_min": {
+   "run.marketlib.make_context": 0.03781804400114197,
+   "run.assetlib.values": 1.6949680890129457,
+   "run.assetlib.receipts": 0.024844467007824278,
+   "run.portfoliolib.mtm_by_netting": 0.19858265005132125,
+   "run.portfoliolib.receipts_ccy": 0.3098579090401472,
+   "run.portfoliolib.apply": 0.11626766899098584,
+   "run.assetlib.value_risk": 0.3972484210098628,
+   "run.decision.expected_ladder": 2.2391864939891093,
+   "run.decision.unit_table": 2.1813640449909144,
+   "run.assetlib.reprice": 0.9650490369986073,
+   "run.buffers.bracket": 0.0033893010013343883,
+   "run.mandate.decide": 2.449655921000158,
+   "run.assetlib.take": 0.10520869900301477,
+   "run.portfoliolib.trade_cash": 0.03780722898318345
+  },
+  "peak_rss_mb": 1701.71484375,
+  "summary": {
+   "months": 600,
+   "balance": 1258132.705491273,
+   "id_cash_max": 2.1827872842550278e-11,
+   "id_value_max": 5.9380712656336966e-09,
+   "shortfall_months": 0,
+   "sale_months": 46,
+   "live_min": 322,
+   "live_max": 5000,
+   "live_median": 773.0,
+   "cohorts_max": 31
+  },
+  "abs_value": null,
+  "deals": null,
+  "loans_total": null
+ }
+]
