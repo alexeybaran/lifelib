@@ -7,10 +7,9 @@
 
 The five input CSVs are read here, **once per model**, and referenced from
 :mod:`~.Term_UK_SEC.Projection` as ``data``. :mod:`~.Term_UK_SEC.Projection` is
-parameterized by ``point_id``, so each ``Projection[N]`` is a separate ItemSpace with
-its own cells cache; if the readers lived there, every model point would re-read every
-file. Holding them in an unparameterized Space reads each file once no matter how many
-policies are projected.
+parameterized by ``point_id``, so each ``Projection[n]`` is a separate ItemSpace with its
+own cells cache; if the readers lived there, every model point would re-read every file. Holding them in an unparameterized
+Space reads each file once no matter how many policies are projected.
 
 Inputs are **external files**: plain CSVs in the model folder's parent directory,
 ``products/term_assurance/``, rather than data stored inside the model. The model
@@ -44,11 +43,6 @@ select_factor_file      select_factor_table()       select_factor_table.csv
 lapse_table_file        lapse_table()               lapse_table.csv
 ======================  ==========================  ==============================
 
-``Projection`` reads its row of the model point table from :func:`model_points`, the
-checked table with each life's mortality group, :func:`mort_group` and
-:func:`joint_mort_group`, as columns; the mortality table is read by that group and the
-age through :func:`mort_table_by_number`.
-
 **The model point table is checked as it is read.** Nine of its columns are the
 in-force interface: ``policy_count`` and ``duration_mth``, as in
 ``basiclife.BasicTerm_SE``, and the opening state of a point in force, ``lapse_cum_init``,
@@ -59,21 +53,28 @@ repeats a ``point_id``, holds a count, a duration or a state no policy can have,
 policy to be issued more than ``future_horizon_mth`` months after the valuation date, 120
 as shipped: future new business is written over a stated horizon, so that no frame runs
 longer than cover from issue plus that horizon. Set to 0, the Reference refuses future new
-business altogether. It refuses, too, what :mod:`~.Term_UK_S` projects without a word or
-meets only when a projection reaches it: a flag that is not True or False, a code that
-names no shape, sex, smoker status, premium mode or mortality basis, an age, a term or an
-amount that is not a number in its range, a joint point with no second life, and
-indexation off the level shape. The checks run in turn, and the first that fails raises,
-naming the missing column or every point that fails it.
+business altogether. A longer horizon projects in modelx, but the compiled model's caches
+are sized for the shipped 120 months (``spec_sec.py``): it needs ``t`` there raised to
+12 x 50 + the horizon + 2 and a rebuild, or a frame longer than 720 months raises
+``IndexError`` compiled, naming nothing, at the first month past the caches. It refuses,
+too, what :mod:`~.Term_UK_S` projects without a word or meets only when a projection
+reaches it: a flag that is not True or False, a code that names no shape, sex, smoker
+status, premium mode or mortality basis, an age, a term or an amount that is not a number
+in its range, a joint point with no second life, indexation off the level shape, and an
+indexation history on a policy whose first anniversary falls in month 0 or later. The
+checks run in turn, and the first that fails raises, naming the missing column or every
+point that fails it.
 
 **The waiver pipeline is checked as it is read.** :func:`wop_pipeline` refuses a
 companion row for a point the table lacks, for a point without the waiver rider, at a lag
 that predates issue, twice for one point and lag, or with a deferred share that is not a
-share of the policies in force. How many lags a point holds is a rule of the product,
-since it is ``Projection.wop_defer_mths``, so ``Projection.proj_len`` checks it, from
-:func:`wop_pipeline_count` and :func:`wop_pipeline_last`. Whether a point is still in
-cover at the valuation date, and whether the contract issues it, are rules of the product
-too, and ``Projection.proj_len`` checks them, against its own References.
+share of the policies in force, and a point whose waived share and deferred shares sum
+past 1, which would open its active share below 0. How many lags a point holds is a rule
+of the product, since it is ``Projection.wop_defer_mths``, so ``Projection.proj_len``
+checks it, from :func:`wop_pipeline_count` and :func:`wop_pipeline_last`. Whether a point
+is still in cover at the valuation date, and whether the contract issues it, are rules of
+the product too, and ``Projection.proj_len`` checks them, against its own References, the
+contract the compiled model's caches are sized from as they are from the horizon.
 
 **Each assumption table is checked before a value of it is read.** Its keys are read by
 their value, so an age written ``35.0`` is age 35, and a key that is not whole, text among
@@ -96,7 +97,27 @@ TMNL16/TFNL16, which are subscriber-restricted and cannot be redistributed here 
 replace ``mort_table.csv`` and ``select_factor_table.csv`` with same-schema files, or
 point ``mort_table_file`` and ``select_factor_file`` at different names, then clear the
 cache. No formula changes. Replacing a file changes :mod:`~.Term_UK_S` too, which reads
-the same one.
+the same one. A compiled model clears no cache, so there the name is set on a package
+just imported, before anything is read.
+
+**The projection reads** :func:`model_points`, the table with each life's group of the
+mortality table as a column, and the tables at their keys, by ``.loc``. Each life's sex and
+smoker status is decoded here, for every point at once, as :mod:`~.Term_UK_S` reads each
+value, into its group of the mortality table, M N 0, M S 1, F N 2 and F S 3
+(:func:`mort_group` and :func:`joint_mort_group`, 0 off a joint point), so that a text key
+gives no cell a dictionary for a cache; ``Projection`` decodes the shape, the premium mode,
+the mortality basis and the True or False columns from the row. The mortality table,
+keyed by sex, smoker status and age, is keyed by the group and the age,
+:func:`mort_table_by_number`; the select factors, the lapse table and the waiver pipeline
+are read as they are, by duration, by policy year and by point and lag.
+
+**What cannot be held is refused** when the table is first read, naming every point at
+fault, beside the checks above: a ``point_id`` that is not a whole number below ``2**53``
+in size, by :func:`point_id`, which :func:`model_points` asks first; and an
+``age_at_entry``, a ``policy_term`` or, on a joint point, a ``joint_age`` that is not
+below ``2**53`` in size, by :func:`model_point_table` itself, which numpy would otherwise
+cast to the least int64 without a word. A fraction of a year truncates, as
+:mod:`~.Term_UK_S`'s ``int`` truncates it.
 """
 
 from modelx.serialize.jsonvalues import *
@@ -154,21 +175,26 @@ def model_point_table():
     7. a policy not yet in force, ``duration_mth`` 0 or less, holds the issue values: 0
        for the lapse ratio, the deaths, the streams, the waived share and the commission,
        an event of the issue month, and 1 for the factors;
-    8. each of ``joint_first_death``, ``indexation`` and ``wop`` is True or False. pandas
+    8. a policy in force 12 months or fewer holds indexation factors of 1: its first
+       anniversary, policy month 12, falls in month 0 or later, and an anniversary at the
+       valuation date is month 0's event, the projection's, not history
+       (USLIB-SEC-PLAN.md D6, precised at its M7), so no increase was given before it;
+    9. each of ``joint_first_death``, ``indexation`` and ``wop`` is True or False. pandas
        reads a column of them as booleans, but one blank or one other text leaves the
        whole column text or mixed, and ``bool("False")`` is True;
-    9. ``shape`` is level, decreasing or fib, ``sex`` M or F, ``smoker`` N or S,
-       ``premium_mode`` monthly or annual and ``mort_basis`` applied or select;
-    10. ``age_at_entry`` and ``policy_term`` are finite numbers, which
-        :mod:`~.Term_UK_S` reads with ``int``; ``sum_assured``, ``fib_income``,
-        ``premium_mth`` and ``sched_rate`` numbers, zero or more; and
+    10. ``shape`` is level, decreasing or fib, ``sex`` M or F, ``smoker`` N or S,
+        ``premium_mode`` monthly or annual and ``mort_basis`` applied or select;
+    11. ``age_at_entry`` and ``policy_term`` are finite numbers, which
+        :mod:`~.Term_UK_S` reads with ``int``, below ``2**53`` in size, which numpy would
+        otherwise cast to the least int64 without a word; ``sum_assured``,
+        ``fib_income``, ``premium_mth`` and ``sched_rate`` numbers, zero or more; and
         ``fib_commute_rate``, a share of the claims, from 0 to 1;
-    11. a joint first-death point has a second life: ``joint_age`` a finite number,
-        ``joint_sex`` M or F and ``joint_smoker`` N or S;
-    12. indexation is elected on the level shape only;
-    13. the factors are 1 without indexation, the waived share 0 without the waiver, and
+    12. a joint first-death point has a second life: ``joint_age`` a finite number below
+        ``2**53`` in size, ``joint_sex`` M or F and ``joint_smoker`` N or S;
+    13. indexation is elected on the level shape only;
+    14. the factors are 1 without indexation, the waived share 0 without the waiver, and
         the streams in payment 0 off the family income benefit;
-    14. the streams in payment are no more than the deaths since issue,
+    15. the streams in payment are no more than the deaths since issue,
         ``fib_streams_init`` at most ``fib_cum_init``: a commuted claim stops a stream, and
         nothing starts one but a death.
     """
@@ -198,15 +224,16 @@ def model_point_table():
                          f"point_id {bad}")
     horizon = future_horizon_mth                                     # noqa: F821
     if horizon < 0:
-        raise ValueError(f"future_horizon_mth must be 0 months or more, not {int(horizon)}")
+        raise ValueError(f"future_horizon_mth must be 0 months or more, not "
+                         f"{int(horizon)}")
     bad = table.index[months < -horizon].tolist()
     if bad and horizon == 0:
         raise ValueError(f"{name}: duration_mth must be 0 or more: this model takes no "
                          f"future new business; it is not at point_id {bad}")
     if bad:
-        raise ValueError(f"{name}: duration_mth must be -{int(horizon)} or more, a policy "
-                         f"issued at most {int(horizon)} months after the valuation date; it "
-                         f"is not at point_id {bad}")
+        raise ValueError(f"{name}: duration_mth must be -{int(horizon)} or more, a "
+                         f"policy issued at most {int(horizon)} months after the valuation "
+                         f"date; it is not at point_id {bad}")
     state = {}
     for column, low, high, rule in (
             ("lapse_cum_init", 0.0, 1.0,
@@ -235,9 +262,9 @@ def model_point_table():
     for column in ("idx_factor_init", "idx_prem_factor_init"):
         bad = table.index[(months > 0) & (months <= 12) & (state[column] != 1)].tolist()
         if bad:
-            raise ValueError(f"{name}: {column} must be 1 on a policy in force 12 months or "
-                             f"fewer, whose first anniversary falls in month 0 or later; it "
-                             f"is not at point_id {bad}")
+            raise ValueError(f"{name}: {column} must be 1 on a policy in force 12 months "
+                             f"or fewer, whose first anniversary falls in month 0 or "
+                             f"later; it is not at point_id {bad}")
     for column in ("joint_first_death", "indexation", "wop"):
         flag = table[column]
         bad = table.index[~flag.map(lambda v: str(v).lower() in ("true", "false"))].tolist()
@@ -528,7 +555,8 @@ def wop_pipeline_last():
     """The last lag *wop_pipeline_sec.csv* holds for each point, by ``point_id``.
 
     0 where the file holds none, read from :func:`wop_pipeline`, which checks the file
-    first.
+    first and refuses a lag below 1 or held twice.  So a point whose last lag equals its
+    count holds lags 1 to that count, one each, which is what ``Projection.proj_len`` asks.
     """
     lags = wop_pipeline().reset_index().groupby("point_id")["lag"].max()
     return lags.reindex(model_point_table().index, fill_value=0)
