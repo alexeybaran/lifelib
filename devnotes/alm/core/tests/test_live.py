@@ -229,3 +229,49 @@ def test_decision_with_no_units_held():
             assert R.shortfall(T_ - 1) < 1e-9 and R.value(T_ - 1) > 0.0
     finally:
         model.close()
+
+
+def test_decision_inputs_not_recomputed():
+    """FW-1 (orchestrator's measurement): when a decision leaves a funding need, ``Run.plan``
+    read ``Decision[t].inputs()`` after ``Run.decision`` had released ``Decision[t]`` -- the
+    item was made again and the candidate pool priced, the unit tables built and the stressed
+    values taken a second time (W1 trial: 90 pool pricings for 49 decisions).  The decision
+    now hands its inputs to the plan: one pricing per decision; the run is unchanged."""
+    from almcore.assetlib import books
+    from almcore.portfoliolib import Position
+    from model import helpers
+    T_ = 36
+    z = dict(type='BOND', ccy='USD', disc='USD.OIS', tenor='6M', dc='Thirty360.BondBasis',
+             coupon=0.0, zs=0.0, effective=U.serial(2024, 6, 28),
+             termination=U.serial(2034, 3, 28), liq_rank=4, issuer='UST', rating='GOV',
+             sector='GOV', par=('pvc', 1.0), label='zcb')
+    z.update(U.USD_KW)
+    b = books.prepare([z], U.conventions())
+    lean = (('operating_cash', 0.0), ('buffer_method', 'none'), ('ladder_buffer', -1.0))
+    # a long bond, payments from cash: the funding rule sells after decisions; the two runs
+    # strike their pools with different swap costs (their pools are not the same pool)
+    specs = {r: RunSpec(horizon=T_, opening=Position(books=((0, b),), units=(np.array([3000.0]),)),
+                        strategy=StrategySpec(kind, lean + extra), label=kind)
+             for r, kind, extra in ((0, 'rule', ()), (1, 'mandate', (('swap_cost_bp_yr', 0.3),)))}
+    model = build.build_model(model_name='CORE1inputs', horizon=T_, specs=specs,
+                              templates=U.template_books(T_, n_issuers=1), liabilities='annuity',
+                              annuity=dict(amount=100.0, decay=0.0, term=T_))
+    calls = []
+    real = helpers.struck_pool
+
+    def counted(*a, **k):
+        calls.append(1)
+        return real(*a, **k)
+    helpers.struck_pool = counted
+    try:
+        model.Path.path_ids = (0,)
+        model.Path.agg_runs = (0, 1)
+        model.Path.agg_months = (T_ - 1,)
+        res = model.Path.collect()              # released decisions, as a solve reads them
+        n_dec = 2 * len([t for t in range(T_) if specs[0].is_decision(t)])
+        assert len(calls) == n_dec, (len(calls), n_dec)
+        for r in (0, 1):
+            assert np.isfinite(res.individual[0].runs[r]['shortfall'][T_ - 1])
+    finally:
+        helpers.struck_pool = real
+        model.close()

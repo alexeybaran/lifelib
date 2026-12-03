@@ -453,7 +453,7 @@ def plan(t):
         # requirement on the book left (the decision's inputs) and sells what is still
         # missing, at most three passes; what remains is ``floor_gap``
         cashflow = param('buffer_method') in ('cashflow', 'stress')
-        inp = Decision[t].inputs()
+        inp = decision(t)['inputs']
         h = inp.held
         combined = dp
         pb0 = dec.post_buffer(inp, *dec.post_units(inp, dp))
@@ -859,7 +859,11 @@ def decision(t):
            'flow_book': D.new_flow_cohort(), 'flow_units': D.new_flow_units(),
            'buffer': D.buffer(), 'floor': D.floor(), 'n_offered': D.n_offered(),
            'gap_pre': D.gap_pre(), 'gap_post': D.gap_post(),
-           'reinvest_sold': mh.reinvested_sold(D.inputs(), pl, reinvest_born(t))}
+           'reinvest_sold': mh.reinvested_sold(D.inputs(), pl, reinvest_born(t)),
+           # the inputs the plan was decided on (computed above in any case), for the
+           # funding after the decision in ``plan(t)``: read from the released item, they
+           # were computed again -- the pool priced, the unit tables built twice (FW-1)
+           'inputs': D.inputs()}
     try:
         del Decision[t]
     except TypeError:          # a Direct item (inspection): kept
