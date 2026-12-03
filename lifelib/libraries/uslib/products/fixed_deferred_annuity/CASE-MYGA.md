@@ -2,28 +2,39 @@
 
 `MYGA_US_SEC` is fast because it was rewritten for the compiler: every policy attribute is copied into a `Data`
 vector read by row position, and every lookup table is rebuilt in `Data` as a padded NumPy array with its extents
-and bounds. Its notes record why (`model-sec.md`, *What compiling changed, and why*): compiled as it stood before that step, the model ran at about the speed of its
-export (314 ms a point against 341), because the typed cells still called pandas.
+and bounds. Its notes record why (`model-sec.md`, *What compiling changed, and why*): compiled before that rewrite,
+the model ran no faster than its export, 314 ms a point against 341, because the typed cells still called pandas.
+Those figures are the model runner's, `run_sec.py`, per point, building each point's frame of results; on that measure
+the released model compiled takes 1.47 ms a point. The loop times on this page time one cell, without the frame.
 
-**The proposal:** a compiler that makes those pandas reads fast, so the rewrite is not needed. This page shows the
-result on this one model. The **higher-level version** is the released model with only that syntax raised:
+Today the released model compiles fast only with an open pull request to modelx-cython, here **the fast-SEC change**
+(`eb7fcc4`). **The proposal:** a compiler that also makes the pandas reads fast, so the rewrite is not needed. The
+**proposed compiler** (`77d9b4d`) is the fast-SEC change, the open Collect pull request built on it, and the syntax
+extension. This page shows the result on this one model. The **higher-level version** is the released model with
+only that syntax raised:
 
-- the projection is keyed by `point_id`, and an attribute is read from the policy's row, `model_point()["x"]`;
+- the projection is keyed by the policy's label: `Projection[i]` was the row position (0-based `idx`), it is now
+  `Projection[point_id]`, and the `point_id()` cell is removed;
+- an attribute is read from the policy's row, `model_point()["x"]`; the 14 text decodes, the `is_*` cells, compare
+  the row's text in `Projection` (e.g. `model_point()["mva_cap_rule"] == "none"`), once per policy and never per
+  step, where the released model read 0/1 vectors that `Data` decoded;
 - a table is read where it is used, with `.loc`, `in index` and `index.asof`.
 
-Everything else is the released model, unchanged: its integer codes for labels, its numbering of identifiers, its
-formulas and its checks of the inputs.
+Everything else is the released model, unchanged: its integer codes for timings, kinds, scenario columns and
+surrender schedules, its numbering of identifiers, its formulas and its checks of the inputs.
 
 | | Released model | Higher-level version |
 |---|---:|---:|
 | `Data` | 706 code lines, 75 cells | **506 code lines, 27 cells** |
-| `Projection` | 798 code lines, 160 cells | 791 code lines, 161 cells |
+| `Projection` | 798 code lines, 160 cells | 793 code lines, 161 cells |
 | Values | — | identical, bit for bit |
-| Instructions per projection, compiled | 2,338,466 | 2,380,976 (**+1.8%**) |
-| Loop time per projection, compiled | 149.8 µs | 137.5 µs: no measurable difference (section 3) |
+| Instructions per projection, compiled | 2,338,451 | 2,360,083 (**+0.9%**) |
 
-Measured on a cloud machine, on the model's 14 committed policies and on a book of 20,000 policies made by repeating
-them (section 3). Threaded wall time is not part of this comparison (section 6).
+The two instruction columns are on different compilers: the released model on the compiler with the fast-SEC change,
+the higher-level version on the proposed compiler (the released model there: 2,339,610). Loop times were
+also taken; they make no timing claim (section 3). Measured on a cloud machine, on the model's 14 committed policies
+and on a book of 20,000 policies made by repeating them. Threaded wall time is not part of this comparison
+(section 6).
 
 ## 1. Three cells side by side
 
@@ -43,9 +54,9 @@ def premium():
     return values.to_numpy(dtype="float64")
 ```
 
-Higher-level version, 2 code lines. Both versions read the row through `Projection.model_point` (2 code lines:
-`.iloc[idx]` in the released model, `.loc[point_id]` in the higher-level version); in the higher-level version the row
-comes from `Data.model_points` (8 code lines, below), shared by every cell that reads the row.
+Higher-level version, 2 code lines. It reads the row through `Projection.model_point` (2 code lines,
+`data.model_points().loc[point_id]`), which comes from `Data.model_points` (8 code lines, below); both are shared by
+every cell that reads the row.
 
 ```python
 # Projection.premium_pp
@@ -200,12 +211,12 @@ space.
 | | `Data` | `Projection` |
 |---|---|---|
 | released model | 706 code lines, 75 cells | 798 code lines, 160 cells |
-| higher-level version | **506 code lines (−200), 27 cells** (22 identical to the released model, 5 new) | **791 code lines (−7), 161 cells** (110 identical, 49 changed, 2 new, 1 removed) |
+| higher-level version | **506 code lines (−200), 27 cells** (22 identical to the released model, 5 new) | **793 code lines (−5), 161 cells** (111 identical, 48 changed, 2 new, 1 removed) |
 
 `Projection` is almost the same size because the formulas are the released model's: the saving is in `Data`, which
 no longer holds a second copy of the inputs. What changes in `Projection` is what a line says: 37 attribute cells read
-the policy's row by column name instead of a `Data` vector by position, and each table read names the table and the
-key instead of an array and an offset. In all, 50 `Projection` cells read the policy's row (10 in the released model),
+the policy's row by column name instead of a `Data` vector by position (14 of them the text decodes, now comparing the
+row's text once per policy), and each table read names the table and the key instead of an array and an offset. In all, 50 `Projection` cells read the policy's row (10 in the released model),
 8 read a table by key (the row itself and seven lookups) and `proj_len` checks that a key is in a table; no cell reads
 a `Data` vector or array by position (48 in the released model).
 
@@ -215,10 +226,11 @@ By construct:
 |---|---|---|
 | projection keyed by `point_id`; attributes read from the row; per-policy numbers as model-point columns | −106 lines: 37 vector cells (114 lines) removed, `model_points` (8 lines) added | 44 cells changed (37 attributes, 3 number cells, the row, 3 refusal messages), `point_id()` removed; −2 lines |
 | padded arrays, extents and bounds replaced by table reads | −94 lines: 16 array, count and extent cells and one size constant (111 lines) removed, 4 re-keyed tables (17 lines) added | 7 cells changed, 2 added (`scenario_table`, `mva_factor_at`); −3 lines |
-| tuples split by hand restored (`lo, hi = ...`, `cr, mr = ...`) | – | 2 cells; −2 lines |
 | hand loops in place of `sum`/`all`/`any` | none in this model | – |
-| sample run for the compiler (28 lines) | the model run on its 14 committed policies | |
+| sample run that types each cell for the compiler | `sample_sech.py`, 28 code lines against the released model's 54: the same calls on the 14 committed policies, keyed by `point_id`, without the released sample's second run of the export on a copy of the table with blank and numeric labels | |
 | cache-size specification | unchanged | |
+
+A cell may appear in two rows.
 
 The released model replaces each text identifier (scenario, withdrawal programme, sex, surrender charge schedule) by a
 number. The higher-level version keeps that numbering and applies it in the same two places, the lookup table and the
@@ -239,54 +251,50 @@ Each re-keyed table is the released model's numbering lines followed by one line
 
 ## 3. Performance
 
-| text | compiler | instructions per projection | ratio | loop time per projection | trace / build |
-|---|---|---:|---:|---:|---:|
-| released model | compiler with the open fast-SEC change | 2,338,466 | 1 | 149.8 µs (142.3–156.0) | 37 s / 91 s |
-| released model | proposed compiler | 2,338,308 | 1.000 | 152.1 µs (147.1–207.7) | 57 s / 116 s |
-| higher-level version | proposed compiler | **2,380,976** | **1.018** | 137.5 µs (132.9–246.4) | 65 s / 101 s |
+| text | compiler | instructions per projection | ratio | trace / build |
+|---|---|---:|---:|---:|
+| released model | compiler with the fast-SEC change, `eb7fcc4` | 2,338,451 | 1 | 34 s / 88 s |
+| released model | proposed compiler, `77d9b4d` | 2,339,610 | 1.000 | 48 s / 112 s |
+| higher-level version | proposed compiler, `77d9b4d` | **2,360,083** | **1.009** | 54 s / 101 s |
 
-Loop time is the median of seven rounds, with the range in brackets. The three ranges overlap: there is no measurable
-difference in loop time between the three. The instruction counts are the comparison to read.
+These are single-machine cloud diagnostics; pins and machine are in the appendix. *Trace* is the compiler's first
+step, running the sample to type each cell; *build* is compiling the generated C.
 
-These are single-machine cloud diagnostics; pins and machine are in the appendix.
+Method: the 14 committed policies of `model_point_table_sec.csv`, in table order, projected 15 times (210
+projections), on the *per-policy route*: each projection creates the policy's item, reads one cell that sums
+`net_cf(t)` over the policy's frame, and deletes the item. (modelx's other route, *collect*, evaluates many items
+in one call; the released model declares none.) Instructions are counted with callgrind only inside that loop, on a
+second pass after a warm one. Counts of one build vary between processes by up to 0.07%; each figure is the count
+two runs gave exactly.
 
-Method: the compiler types each cell from a sample run, which projects the 14 committed policies and calls their
-reports, their two checks and the cells only a reader asks for. Measured: the 14 committed policies of `model_point_table_sec.csv`, in table order, projected 15 times (210 projections);
-each projection creates the policy's item, reads one cell that sums `net_cf(t)` over the policy's frame, and deletes
-the item. Instructions are counted with callgrind only inside that loop, on a second pass after a warm one; repeated
-counts of one build on an otherwise idle machine agree within 0.001% (with other jobs running they varied by up
-to 0.07%). Loop time was measured in one session, the three builds alternating for
-seven rounds; each round starts a fresh process per build, runs a warm pass and then times one pass of the 210
-projections, and every timed pass gave modelx's values. Trace and build are the compiler's two steps.
+Loop time was measured earlier, before the two tuple cells were reverted (higher-level text `cd61dd6`; the proposed
+compiler at `59e8036`, whose generated code for both texts is byte-identical to `77d9b4d`'s): seven alternating
+rounds in one session, median (range) per projection, released model 149.8 µs (142.3–156.0) on the fast-SEC
+compiler and 152.1 µs (147.1–207.7) on the proposed one, higher-level version 137.5 µs (132.9–246.4). The
+higher-level medians are lower, opposite to the instruction count; that is cloud noise, and no timing claim is made.
 
 Checks: the higher-level version gives the released model's values bit for bit in modelx (626,259 values: every cell
-the three reports reach, on all 14 policies), and compiled it gives modelx's values on all 210 projections; its three
-reports compiled equal the released model's. The compiler leaves no per-step read on pandas and no dictionary cache on
-the projection path, and no pandas function runs during the measured loop.
+the three reports reach, on all 14 policies), and compiled it gives modelx's values on all 210 projections. The
+compiler leaves no per-step read on pandas and no dictionary cache on the projection path, and no pandas function
+runs during the measured loop.
 
-Where the 1.8% comes from: a `.loc` read by key costs more than the released model's direct array index (about +66,000
-instructions per projection, net of the extent and clamp cells it no longer calls), and restoring
-`cr, mr = credit_rate(t), market_rate(t)` stops the compiler reusing a computed power in `lapse_dyn_market` (+21,000).
-Reading attributes from the row instead of `Data` vectors saves 45,000.
+Where the 0.9% comes from: a `.loc` read by key costs more than the released model's direct array index (about
++65,500 instructions per projection, net of the extent and clamp cells it no longer calls), and reading attributes
+from the row instead of `Data` vectors saves about 45,000.
 
 ### A larger book
 
-The 14 committed policies repeated to 20,000 (`point_id` 1 to 20,000, each row a copy of a committed policy, in
-turn), with the same tables. Each build first projects the 14 committed policies once (tables read and prepared),
-then makes one pass over the 20,000. Every value of that pass equals modelx's value for the committed policy it
-copies, in every run. Instructions: one pass under callgrind. Loop time: seven rounds in one session, the three
-builds alternating, a fresh process per build per round; median and range. Peak memory: the process's maximum
-resident size, range over the seven rounds.
+The 14 committed policies repeated to 20,000; one pass per build under callgrind after the 14 once, every value equal
+to modelx's for the policy it copies.
 
-| text | compiler | instructions per projection | ratio | loop time per projection | peak memory |
-|---|---|---:|---:|---:|---:|
-| released model | compiler with the open fast-SEC change | 2,339,425 | 1 | 150.3 µs (146.5–156.6) | 112.9–114.5 MiB |
-| released model | proposed compiler | 2,339,323 | 1.000 | 150.4 µs (147.4–159.5) | 122.7–123.3 MiB |
-| higher-level version | proposed compiler | **2,380,119** | **1.017** | 134.6 µs (129.7–147.8) | 136.6–136.8 MiB |
+| text | compiler | instructions per projection | ratio |
+|---|---|---:|---:|
+| released model | compiler with the fast-SEC change | 2,339,425 | 1 |
+| released model | proposed compiler | 2,339,323 | 1.000 |
+| higher-level version | proposed compiler | **2,359,470** | **1.009** |
 
-Instructions per projection are within 0.05% of the 14-policy figures for each build. The loop-time ranges overlap:
-no measurable difference. Peak memory differs by up to about 23 MiB at 20,000 policies; the difference comes from the
-tables each build keeps, as pandas frames and in the form prepared for compiled reads.
+Within 0.05% of the 14-policy figures. Loop times on this book, measured on the earlier text like those above, again
+put the higher-level version's median lower (134.6 µs against 150.3 and 150.4); no timing claim is made.
 
 ## 4. Kept exactly as in the released model
 
@@ -297,21 +305,26 @@ tables each build keeps, as pandas frames and in the form prepared for compiled 
 - The inlined formulas that replaced cells keyed by floating-point values (the geometric market value adjustment
   factor, the capped adjustment on a base), and the helper cell for whole years of the adjustment term.
 - The order of evaluation where operands are bound to names before `min` and `max`.
-- The actuarial logic, and every refusal about the inputs or the contract: the issue-age bounds, the checks of every
-  input table, the check that every numeric model point column holds numbers and that every point label is a whole
-  number (both now run when the model point table is loaded), the guards against division by zero.
+- The actuarial logic, and every refusal about the inputs or the contract except the two in section 5: the issue-age
+  bounds, the checks of every input table, the check that every numeric model point column holds numbers and that
+  every point label is a whole number (both now run when the model point table is loaded, in `Data.model_points`),
+  the guards against division by zero.
 
 ## 5. Guards that existed only for the arrays, and what happens instead
 
 | released model | higher-level version | input refused earlier? |
 |---|---|---|
-| `scenario_rate` raises when `t` is before the scenario's first month | removed; `index.asof` below the first key gives `KeyError` | yes: loading refuses a policy whose scenario sets no level by its first month on the books, and no cell reads an earlier month |
+| `Projection[i]` is the row position (0-based `idx`); an `idx` past the table raises `IndexError` at its first read | `Projection[point_id]`, the policy's label, the `point_id()` cell removed; a label the table lacks raises `KeyError` at the first read of the row | not a refusal |
+| `scenario_rate` raises a `ValueError` naming the policy and the month when `t` is before the scenario's first month | removed; `index.asof` below the first key gives a bare `KeyError` | yes: loading refuses a policy whose scenario sets no level by its first month on the books, and no cell reads an earlier month |
 | `scenario_rate` clamps `t` to the last month the array holds | removed; `index.asof` reads the last level after the last key | not a refusal |
 | `wd_scheduled_pp` returns 0 past the array's last month | `key in table.index`, else 0 | not a refusal |
 | `surr_charge_rate` returns 0 outside the schedule's years | `key not in table.index` returns 0 | not a refusal |
-| `mort_rate_at` raises outside the table's ages for the sex | removed; `.loc` raises `KeyError` | partly: loading checks the age in the first month, and `proj_len` checks age 99 (below) |
+| `mort_rate_at` raises a `ValueError` naming the policy and the age outside the table's ages for the sex | removed; `.loc` raises a bare `KeyError` | yes: loading checks the age in the policy's first month on the books and that each sex's ages run one row an age without a gap, and `proj_len` checks age 99 (below), so every age in cover has a row |
 | `Data.read_last_mth`, the arrays' width | removed | – |
 | `proj_len` refuses a policy whose mortality table stops before age 99, reading the table's last age from an extent array | kept, written as `(maturity_age - 1, mort_schedule()) not in data.mort_rates_by_number().index` | this is the check |
+
+None of these error paths was run, compiled or in modelx: the committed policies do not reach them, and no input was
+made to reach them.
 
 ## 6. Limits and open points
 
@@ -320,30 +333,31 @@ tables each build keeps, as pandas frames and in the form prepared for compiled 
   (+0.7 million instructions per projection). This is why the higher-level version is keyed by `point_id`.
 - **Re-keying spelling.** Keying a lookup table by the numbers uses one `.rename(index=number, level=...)` line per
   table; the spelling is open to review.
-- **Trace time.** The higher-level version takes longer to trace (65 s against 57 s for the released model on the same
-  compiler, 37 s on the compiler with the fast-SEC change); build times are similar.
-- **Scope.** One model: the 14 committed policies, and a book of 20,000 that repeats them (no policy outside the
-  committed 14 was tested). The released model declares no collect route, so only the per-policy route was measured.
-  Wall times are single-machine cloud diagnostics.
-- **Threads.** The per-policy route releases each policy after projecting it, and the documented threading contract
-  of modelx's export does not allow that release while other threads project, so threaded wall time is not part of
-  this comparison; both texts use the same route, so the syntax change does not affect it.
+- **Trace time.** The higher-level version takes longer to trace (54 s against 48 s for the released model on the same
+  compiler, 34 s on the compiler with the fast-SEC change); build times are similar.
+- **Size of the compiler change.** The proposed compiler adds 12,609 non-test lines to modelx-cython on top of the
+  Collect pull request (`0cb1cb7`), 12,472 of them Python and Cython; before the read recorder was removed
+  (`59e8036`), 13,070.
+- **Scope.** One model: the 14 committed policies, and a book of 20,000 that repeats them; only the per-policy route.
+- **Threads.** Not measured: the per-policy route releases each item while others project, which modelx's export does not allow across threads.
 
 ## Appendix: reproduction
 
-Released model: lifelib-products commit `d9788b0c5b92bf7859bcd610518b3a34cd143120`. Higher-level version: the folder
-`MYGA_US_SECH` beside this page, committed in `cd61dd6` and unchanged since. The code blocks in section 1 are the
-committed text of those two commits with docstrings left out; the `# Space.cell` line above each cell is added.
+Released model: lifelib-products commit `d9788b0c5b92bf7859bcd610518b3a34cd143120`. Higher-level version:
+`alexeybaran/lifelib`, branch `r5/myga-sec-readable`, folder
+`lifelib/libraries/uslib/products/fixed_deferred_annuity/MYGA_US_SECH`, commit `74afc43` (`cd61dd6` with its
+docstrings brought up to date and the two tuple cells reverted). The code blocks in section 1 are the committed text
+with docstrings left out; the `# Space.cell` line above each cell is added.
 Larger book: `model_point_table_sec.csv` with its 14 rows repeated in order to 20,000, `point_id` renumbered 1 to
 20,000 (the copies' `policy_id` becomes `COPY-` and the number), every other column and every other input file
 unchanged.
-Compilers: modelx-cython fork `alexeybaran/modelx-cython` commit
-`59e8036531bc870cb4cc61c45a66ac11df06ccd8` with modelx fork commit `f83a55a0ca3b7f15896184234f2b8fd06a1da215`; the compiler with the
-fast-SEC change `eb7fcc41fcf07e94938d06e9433dc0bc42b3e4df` with modelx `fec516d`. Machine: a 4-core Intel Xeon
+Compilers: the proposed compiler, modelx-cython fork `alexeybaran/modelx-cython` branch `r5/reads-no-recorder`, commit
+`77d9b4d7bffbbb8a716094ba02bd4346331b737e`, with modelx fork commit `f83a55a0ca3b7f15896184234f2b8fd06a1da215`; the
+compiler with the fast-SEC change `eb7fcc41fcf07e94938d06e9433dc0bc42b3e4df` with modelx `fec516d`. Machine: a 4-core Intel Xeon
 at 2.30 GHz cloud container, 16 GB, free-threaded CPython 3.14.6 with the GIL off, Cython 3.3.1, pandas 3.1.1, numpy
 2.5.4, every C file compiled at `-O3`.
-With the sample's read recorder removed from the proposed compiler (`alexeybaran/modelx-cython` commit
-`77d9b4d7bffbbb8a716094ba02bd4346331b737e`), both texts compile to byte-identical generated sources, build without
-warnings, pass the strict table-read switch, and give the same values and instructions per projection (within 0.001%).
+The proposed compiler before its sample read recorder was removed, `59e8036531bc870cb4cc61c45a66ac11df06ccd8`,
+generates byte-identical sources for both texts; `77d9b4d` builds both without warnings and passes the strict
+table-read switch.
 
 

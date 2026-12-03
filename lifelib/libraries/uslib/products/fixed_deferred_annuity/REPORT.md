@@ -355,6 +355,32 @@ instructions and loop times stand. One pass per build on the relabelled book: 0 
 / 141.5 µs (inside or near B3's ranges), peak 112.5 / 122.9 / 136.3 MiB (the label is two characters shorter;
 B3's peaks were measured with the old label).
 
+**B7. SECH with its docstrings brought up to date and the two tuple cells reverted (`74afc43`), after an
+independent review.** Code change: `surr_charge_age_cap_at` and `lapse_dyn_market` bind `lo`/`hi` and `cr`/`mr` one
+per line, as `c` does. No other code line changed; Data 506 code lines, 27 cells; Projection 793 code lines, 161
+cells (111 identical to `c`, 48 changed, 2 added, 1 removed). Live: 626,259 values against `c`, 0 unequal,
+max abs 0.0. All builds below use the same build script (`rpipe.py build`) and the same counting driver (`rpipe.py ir`,
+210 projections); repeated counts of one build vary between processes by up to 0.07%, so each figure is the count
+two concurrent runs gave exactly (other runs in brackets):
+
+| text | compiler | Ir / projection | vs first row | translate / compile s | values | strict |
+|---|---|---:|---:|---:|---|---|
+| `c` | Fast SEC `eb7fcc4` | 2,338,451 (2,339,915; 2,338,455) | 1 | 34 / 88 | 0 mismatches | exit 0 |
+| `c` | `77d9b4d` | 2,339,610 (2,339,986) | 1.000 | 48 / 112 | 0 mismatches | exit 0 |
+| SECH `74afc43` | `77d9b4d` | **2,360,083** (2,359,705; 2,360,070) | **1.009** | 54 / 101 | 0 mismatches | exit 0 |
+
+Warnings 0 for all; runtime pandas calls in the measured pass 0; admission report as for `cd61dd6` (the three engine
+cells keep native-numeric-key caches, off the projection path). 20,000-policy book (`COPY-` label), SECH `74afc43` on
+`77d9b4d`, one pass under callgrind, two concurrent runs: 47,189,404,527 Ir both, **2,359,470** per projection,
+0 mismatches; ratio 1.009 against B3's `c` on Fast SEC (2,339,425; `c`'s generated source is byte-identical at
+`59e8036` and `77d9b4d`, B6). The +20,473 against `c` on `77d9b4d` is the ladder's steps (1) and (2) (table C:
+-45,041 and +65,524). The page's earlier `c` figures (2,338,466 / 2,338,308, table B) came from the gate's driver;
+with `rpipe.py ir` the same builds count about 0.07% more.
+
+Compiler size (`git diff --shortstat` from the Collect head `0cb1cb7`, excluding `tests/`, `*/tests/` and
+`integration_tests/`): `59e8036` +13,070 / -191 in 38 files (Python and Cython: +13,029 / -187); `77d9b4d` +12,609 /
+-188 in 38 files (Python and Cython: +12,472 / -184).
+
 **C. Ladder** (same sample throughout; `c` with that sample: 2,339,391):
 
 | step | Ir / projection | effect | Data lines | Projection lines |
