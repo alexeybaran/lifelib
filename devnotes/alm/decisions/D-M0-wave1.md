@@ -1018,3 +1018,35 @@ is 1137189.1611777404 here and 1137189.7459492295 on the session's machine (5e-7
 every run. Runs 4/11/12/13 then differ in the third or fourth digit of turnover; runs 5 and 7
 by 2-4% relative. Sent to the session: locate the machine-dependent input (fingerprint script),
 and test plan sensitivity at 1e-7 perturbations.
+
+## CORE-1 accepted and merged (62db253) — 2026-12-03
+
+- Eighth independent check (`reviews/REVIEW-core1-eighth.txt`): fit to merge, no major. The
+  key-rate fix holds (fixture gap left 26.30M at a50f502, 39.70M at f23970d, 16.64M now; causes
+  recomputed independently), ladder shortfall 42 decisions / 25.4, new assertions fail under
+  mutation.
+- Orchestrator's rebuild (`reviews/quiet-rerun/core1-62db253.txt`): library 57, pure 25 + 1
+  skipped, model 124, live 5; T=36 exported vs compiled 9.1e-13; W1 exported = compiled (worst
+  relative 0); whole-run seeds 0 of 599 months differ on runs 2/4/11/12; `w1_trading.jsonl`
+  identical to the session's file; input fingerprint 0 of 233 common items differ.
+- Earlier W1 tables from the session (between 6af5ca9 and 4a80b64) used a stale cached opening
+  book (201 EUR swaps in the USD netting set) and are superseded.
+
+W1 (5,000 units, 600 months), compiled, this machine:
+
+| Run | Setting | Turnover | Forced sales | Cost | Reinvested | Mean cash |
+|---|---|---|---|---|---|---|
+| 9 | rule, key rates by swaps | 1.52% | 5.08% | 4,000 | – | 17.1% |
+| 10 | rule, key rates by bond sales | 18.82% | 3.84% | 13,601 | – | 16.0% |
+| 2 | LP, annual, no reinvestment | 1.68% | 3.78% | 7,434 | – | 23.7% |
+| 4 | LP + reinvestment, target next_decision (default), source saa | 12.25% | 3.83% | 7,976 | 2.56M | 5.2% |
+| 14 | target at_next_decision | 12.25% | 3.83% | 7,976 | 2.56M | 5.2% |
+| 13 | target current (owner's original) | 12.32% | 4.84% | 8,514 | 2.94M | 4.0% |
+| 12 | source hybrid | 5.71% | 3.55% | 8,197 | 2.98M | 5.4% |
+| 11 | source decision | 7.85% | 3.36% | 8,231 | 2.73M | 7.4% |
+
+Open after the merge (follow-up batch sent to the CORE-1 session): derivative key crash in a
+diagnostic path, seed-dependence of relaxed decisions (6 of 16 fixture plans, up to 2.9e-4
+units), tie-break face scaling, gap-cause labels, cache hash and fingerprint coverage, REPORT
+errors. `reinvest_source='decision'` amplifies plan differences (W1 turnover 4.33% vs 7.85%
+from a 2.2k difference at the first decision): to be documented as not recommended.

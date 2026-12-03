@@ -344,7 +344,7 @@ One modelx model, compiled, in which the building blocks interact and are checke
 | Solver (`root`, `least_feasible`, affine), premium calibration check | built, reviewed, merged | X-PREM, solverlib |
 | modelx: child release, nested collect, parent reference | built, independently reviewed, merged on the working branch | p-child |
 | ABS loan kernel, waterfall, per-loan output | merged; exact optimisations merged; sharing between loans reported, not yet re-run; project-once in progress | ABS-2 |
-| Core v1 (portfolio, collateral, cohorts, strategies, liabilities, aggregation) | built; **not accepted**: review found accounting errors that the identities and replay passed | `reviews/REVIEW-core1.txt` |
+| Core v1 (portfolio, collateral, cohorts, strategies, liabilities, aggregation) | built, **accepted and merged 2026-12-03** at 62db253 after eight independent checks and the orchestrator's rebuild (large-benchmark trading rows and input fingerprint identical on two machines; exported = compiled). Follow-up batch of minors open on the CORE-1 branch | `reviews/REVIEW-core1-eighth.txt`, `reviews/quiet-rerun/core1-62db253.txt`, `decisions/D-M0-wave1.md` |
 | ABS on the core's market context; tranche valuation by the leg kernel | not started | — |
 | Regulatory layer on the core (funding solve; risk margin and capital at future points) | not started (earlier prototypes X-SBA, X-LEVELS are scratch) | — |
 | Compiler: declared ranges, spec validation, generated-code size, compiled workers | partly known gaps, not started | CORE-1 repro scripts |
@@ -370,7 +370,7 @@ One modelx model, compiled, in which the building blocks interact and are checke
 Each milestone has a hypothesis that can fail, the work packages, and an exit gate. A and B
 run now; C and D start when A is accepted; E needs C and D; F and G close.
 
-**A. Core v1 accepted** (in progress, CORE-1 session)
+**A. Core v1 accepted** (done 2026-12-03, merged at 62db253; minors from the eighth check follow)
 * Hypothesis: the level layout `Path → Run → Decision` with released children carries the
   corrected accounting without loss of speed (W1 compiled stays within 10% of 11.3 s).
 * Work: review findings 1-9 fixed with failing-before tests; the replay recomputes margin
