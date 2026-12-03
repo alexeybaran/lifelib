@@ -1,0 +1,404 @@
+CORE-1 FOURTH REVIEW (adversarial), commit b11b219 against faaac4e
+=====================================================================
+Scope: the owner's decisions of 2026-12-03 on turnover and bid-offer, and the fix for the
+third review's F1. The checkout is /home/user/alm_build/review-core1-adv/devnotes/alm/core
+(paths below are relative to it).
+
+Method:
+- The exported T=36 fixture was re-exported from b11b219 and loaded through
+  rev4-scratch/common.py; HOME=/home/user/alm_build/rev2home.
+- Reviewer variants 41-47 and 55-57 are in rev4-scratch/my_fixture.py, exported to
+  rev4-scratch/model41.
+- Every script and output named below is in /home/user/alm_build/rev4-scratch/.
+- No modelx-cython compiles were run. Nothing under review was modified.
+
+Tags:
+- CONFIRMED means reproduced by a script, and the output file is named.
+- SUSPECTED means argued from the code but not constructed.
+
+---------------------------------------------------------------------------------------
+(1) VERDICTS
+---------------------------------------------------------------------------------------
+A  F1 fix (liquidity after each decision)
+   Verdict: PASS, minor findings.
+   - 9003/36/23 is met: liquidity 49,903 against a need of 21,911.
+   - Over 1,566 decisions there is no unreported feasible shortfall (worst = 0).
+   - The fix is a single pass, not an iteration, so convergence cannot fail.
+   - It oversells, by up to 27,992.
+   - It can undersell in one sign case (SUSPECTED).
+   - The test's first assertion is a tautology.
+
+B  Derivative bid-offer accounting
+   Verdict: PASS, minor findings.
+   - Swap, FX forward, hedged package and asset swap were each recomputed independently,
+     and every one agrees with the model.
+   - The identities hold to about 6e-10, and replay.py (numpy only) reproduces them.
+   - The cost bases are inconsistent between entry, unwind and funding.
+   - Packages deviate from rule 3, at 3.29 on 11,973.5 units.
+
+C  The penalty and its levels
+   Verdict: PASS, minor findings.
+   - The penalty is counted once, in both directions, and only in the objective.
+   - No instrument has a zero bid-offer.
+   - The REPORT's levels table is wrong in three cells.
+   - fx_cost is not scaled by the multiplier.
+   - The currencies are consistent per path, but the paths differ from each other.
+
+D  Turnover and round trips
+   Verdict: FAIL (M2, M3).
+   - Turnover = min(S, B) is reported correctly everywhere, and the caps on runs 39 and 40
+     bind exactly.
+   - The LP+reinvest round trip on runs 30-32 is a modelling defect: the sales are forced and
+     do not change with the multiplier.
+   - The default rule churns 12-45% a year.
+
+E  Relaxed 90% decision
+   Verdict: FAIL (M1).
+   - This is a defect, not a policy question.
+   - The relaxation measures the violation net of purchased derivative gains, and its
+     normalisation makes the multiplier inert by construction.
+   - Ordering the objectives lexicographically alone would not fix it.
+
+F  What the changes broke
+   Verdict: PASS, minor findings.
+   - pytest: 146 passed.
+   - Runs 39 and 40 are consistent, and the rule's and the LP's turnover agree with
+     min(S, B). Their forced-sales fields do not mean the same thing (m6).
+   - Nothing references a removed setting.
+   - REPORT line 62 names a deleted test.
+   - limit_breaches is incomplete.
+   - The LP raises on pledged over-limit issuers (this predates the change).
+
+There is no blocker. Fit to merge as the reference core: NO, not until M1-M3 are addressed
+(see the end of section 2).
+
+---------------------------------------------------------------------------------------
+(2) FINDINGS BY SEVERITY
+---------------------------------------------------------------------------------------
+
+=== MAJOR ===
+
+M1 (E). A relaxed decision buys derivatives that gain under every stress, to shrink its
+measured violation. The bid-offer multiplier has no effect there by construction.
+CONFIRMED.
+
+Location:
+- almcore/mandate/solve.py:281-286, _elastic:
+    big = 1e3 * max(1, max|cost|)
+    slack cost = big * relax weight
+- The buffer rows are xmandate.py:441-469 (vm.*), using the stressed change of the book held
+  after the trades.
+- decision.py:440, 461-465: purchase_gains=True (the default, build.py:69) lets purchased
+  gains count.
+
+Evidence (relax90.out), path 0, run 25, month 23, floor 90% of 1,234,645 = 1,111,181:
+- The decision is relaxed at multipliers 0, 1, 5 and 1000, and the plan is identical at all
+  four:
+  - derivative notional bought: 1,225,931;
+  - stressed change of what was bought: +12,198 and +16,207;
+  - turnover: 117,861;
+  - reported floor_gap: 44,897.
+- The same decision with the clip, or with no derivatives, reports floor_gap 57,739. So the
+  bought derivatives "cover" 12,842 (22%) of the gap with gains that are not cash.
+- The duals scale with the multiplier (mincash dual 1.10e8, 2.04e8, 6.20e8, 1.04e11), which
+  shows the slack penalty is renormalised by max|cost|. The bid-offer can therefore never
+  trade off against the violation.
+
+Policy or defect:
+- It is a defect. The relaxation's objective is to minimise the violation, and the
+  violation is mis-measured: a purchased unit's stressed gain is counted as if it were
+  liquidity.
+- Ordering the objectives lexicographically (violation first, then cost) would pick the
+  same plan, because the plan minimises the mis-measured violation.
+
+Consequence:
+- Relaxation is not exotic. The fixture's own run 25 at 70% relaxes (limit.ccy).
+- Any decision that relaxes on a buffer row is pushed toward buying derivatives under the
+  default settings.
+- The reported floor_gap understates the real shortfall by the purchased gain.
+- The authors' test (tests/test_model.py:760-797) asserts this behaviour as expected, and
+  REPORT.md:163-165 documents it.
+
+Fix: in _elastic, measure the buffer rows' violation with purchase_gains=False (or
+clip the purchased gains on relaxed solves), then optimise cost subject to that violation.
+
+M2 (D). LP + monthly reinvestment (runs 30-32): the reinvestment spends cash that the next
+decision's requirement needs. Each year the decision then force-sells what the reinvestment
+bought, paying the bid-offer twice. CONFIRMED.
+
+Evidence (churn.out, churn2.out, turnover_scan.jsonl), decision 23:
+
+  path  | reinvested m12-22 | sales / purchases (x1) | of which reinvested | forced (= need)
+  0     | 94,153            | 114,386 / 39,807       | 71,066             | 104,180
+  9003  | 94,153            | 161,455 / 83,496       | 78,290             | 119,226
+  1     | 90,215            | 111,373 / 42,234       | 66,387             | 102,260
+
+- Liquidity before decision 23 is 24-33k, against a decision requirement of 94-160k. In
+  months 20-22, liquidity is 31-36k after the reinvestment (churn2.out).
+- Sales of reinvested bonds at multiplier 5: 67.7k (path 0), 74.4k (path 9003).
+- At multiplier 20: 67.7k and 70.2k, with zero purchases.
+- The sales do not move with the multiplier; only the purchases (and therefore
+  min(S, B) = turnover) fall with it.
+- For comparison, run 1 (the same LP, no reinvestment) force-sells 12.8k (path 0) and 27.4k
+  (path 9003).
+
+Cause:
+- The reinvestment's cash target (cells_run cash_target, which uses the floor plus the
+  target buffer under option B 'cash' buffer use) is below what the next decision demands
+  (floor + post-trade buffer).
+- Each month's surplus is invested in SAA representatives, and the decision liquidates them.
+
+Consequence:
+- About 70k of a 94k annual reinvestment is round-tripped every year.
+- The REPORT's explanation for W1 run 4 (REPORT.md:183-186: "inferred: the objective's carry
+  gain of the switch exceeds two half-spreads") does not describe the fixture. In the
+  fixture the dominant mechanism is forced, and the multiplier cannot remove it. The W1
+  numbers themselves are compiled-only and were not reproduced (section 4).
+
+Fix: size the monthly reinvestment's target on the next decision's requirement (floor + the
+buffer the decision will hold), or reserve that buffer before reinvesting. The REPORT's
+proposal (reinvest in the latest decision's own purchases) would not remove the forced
+leg.
+
+M3 (D). The rule at its model default (rebalance=True, model/build.py:100) churns:
+12-45% of the base each year, with bid-offer never weighed. The REPORT's "no discretionary
+switch at all" (REPORT.md:201) holds only with W1's rebalance=False. CONFIRMED.
+
+Evidence (rule_churn.out, rule_sold.out, turnover_scan.jsonl):
+- Path 0, run 0, month 23: turnover 12.40%, all of it discretionary.
+  - It sells 153,965. Of that, 136,801 is what decision 11 bought: the 5y A/BBB lines,
+    8.8k each, sold on the 5y key-rate band, back to "over + half band"
+    (almcore/mandate/rules.py:346-373).
+  - It buys 181,459 of bonds up to 3y. Bid-offer paid: 657.
+- With rebalance=False the same decision sells 0 and buys 34,250.
+- Runs 29, 31 and 32: turnover 14-15%.
+- Run 15: 44.0-44.6%, with a 1.25-1.32M round trip and bid-offer of about 5.1-5.4k.
+- Run 22: 37.8-38.4%.
+- A note on the band: KR_SCALE is 1e4, so kr_tol_abs is negligible and the band is
+  effectively relative.
+
+Consequence:
+- The owner's rule ("all trading incurs penalty") is not applied to the rule strategy.
+- Every rule run at the model default buys at decision 11 what it sells at decision 23.
+- The REPORT presents the rule as churn-free.
+
+Fix: default rebalance=False, or weigh a rebalancing sale against its bid-offer (the
+REPORT's own proposal, REPORT.md:207-208). Correct REPORT.md:201.
+
+=== MINOR ===
+
+m1 (A). F1 is fixed by a single relief-netted pass, with no iteration. It oversells, and it
+can undersell when the sign is adverse.
+Location: model/cells_run.py:432-455 (plan); funding_sale(relief=) in portfoliolib.
+
+Evidence (f1_repro.out, scan4.jsonl/.log, analyse4.py, f1_counter*.out, fund_detail.py):
+- 9003/36/23: liquidity 49,903 against need 21,911 (post-trade buffer 0), so it is
+  oversold by 27,992. The relief is netted although the cash-flow bracket is not binding
+  after the trade.
+- 9004/36/23 is met exactly.
+- Path 1, runs 6/7, month 11: oversold by about 12.2k. Under the stress method, the sold
+  packages' derivative stress loss leaves the buffer as well (1,291,486 -> 1,279,243), and
+  relief ignores it.
+- Scan: 1,566 decisions on 18 paths and 41 runs, 48 of them short.
+  - All 48 have relief_left = 0 and free_val = 0, so the worst unreported-but-feasible
+    shortfall is 0.
+  - floor_gap = max(0, short) in every case.
+  - The 48 short decisions:
+    - run 33 (payer swap only), 36 cases, worst 3,193,897 at 9004/23;
+    - runs 6/7/8 on paths 9003, 9004, 1 and 2003;
+    - runs 27/28 on paths 9003 and 9004 (444-492k, already the decision's own relaxed gap).
+
+Convergence and overselling:
+- A single pass cannot fail to converge.
+- The bound on overselling is the relief netted where the bracket is slack.
+
+Undersell (SUSPECTED, not constructed): relief counts only window receipts. A sold package
+whose derivative part gains under the worst stress raises the post-trade buffer by more
+than the relief. Funding is then short, and floor_gap reports it. That is honest, but it
+was avoidable.
+
+The test is weak: floor_gap (cells_run.py:1043-1052) is defined as
+max(0, floor + buffer_after - liquidity). So the test's first assertion
+(liquidity >= floor + buffer_after - floor_gap) holds by definition.
+
+Consequence: small. The loop should iterate (resize on the realised buffer after) or bound
+the relief at the bracket's slack.
+
+m2 (B, C). Swap bid-offer has three different cost bases, so entry, unwind and funding
+charge different amounts for the same swap. CONFIRMED.
+
+The three bases:
+- Entry (struck_pool, model/helpers.py): 0.2bp x fixed-leg annuity.
+- Unwind (decision.py deriv_cost / unit_table): 0.2 x |key-rate DV01 sum|.
+- Funding (strategy.half_spreads): notional x years when no risk is available.
+
+Evidence:
+- bo_check.out: unwind of the USD receiver 2y at run 1 t23. Fee 1.498e-5 per unit on the
+  key-rate basis, against 2.965e-5 on the annuity basis, i.e. half.
+- levels.out: held key-rate cost / annuity basis = 0.38-1.13 (1.17y swaps: 0.38-0.50).
+- Funding basis: up to 1.45x the key-rate basis (30y: 5.83e-4 vs 4.03e-4).
+
+FX forward:
+- At entry the cost is 3bp x |F*| x DF.
+- Held, it is 3bp x 1.0 (3.0e-4).
+- The owner's "3bp x USD notional" would give 3.139e-4.
+
+Consequence: a few percent to 2x on small numbers. The LP sees a different cost from the
+one the books charge.
+
+m3 (B). Packages (hedged EUR bond + XCCY, asset swap) do not follow owner rule 3. Their
+derivative bid-offer is paid as a cash fee in the package's currency, not struck off-mid
+and posted as variation margin in the CSA currency. CONFIRMED.
+
+Evidence (bo_check2.out, identities.out):
+- Run 37, t11, hedged package (pool row 225), 11,973.5 units: fee 5.85, of which the XCCY
+  part is 3.29 (cost_deriv 2.745e-4 per unit = 0.5bp x 1.08 x 5.08y), charged in EUR
+  (cand_ccy = 1).
+- The XCCY's own MTM (-9.30) is posted as USD VM (CPTY1) in the same month.
+- Under rule 3 the EUR leg would be struck 0.548bp off-mid (EUR float annuity -5.005 USD per
+  unit). The day-one value would be -3.29, posted as USD VM, and there would be no fee.
+- The value is identical. The currency (EUR cash against USD collateral), the line (fee
+  against MTM) and therefore the liquidity and buffer bookkeeping differ.
+- The difference is 3.29 in 5.85 (56% of that trade's bid-offer). As a share of the base it
+  is about 0.03bp per decision.
+- Asset swap sold at run 1 t11, 3,237.9 units: the cash fee is 15bp + 1.351e-4 per unit
+  (0.2 x the swap part's DV01), 5.81 in total.
+
+Consequence: small amounts, but a booking inconsistency between the two families of
+derivative. The REPORT (line 133) says "derivative-only packages struck off-mid",
+which is accurate, but it does not say that packages break rule 3.
+
+m4 (C). The REPORT's levels table (REPORT.md:142-151) is wrong in three cells.
+CONFIRMED (levels.out).
+- EUR bonds and the hedged cash part: 2.0bp, not 2.1bp.
+- XCCY derivative part: 2.5-10.0bp of notional, not "5.1bp".
+- IRS: 0.38-4.28bp of notional for candidates and 0.15-4.09bp held, not "1.9-2.2bp".
+- Asset swap derivative part: 1.15-1.35bp, not 1.25bp.
+- Reinvestment pool: GOV 2, AA 10, A 15, BBB 25; hedged 6.6-12.1bp of PV.
+- There is no zero-cost row anywhere (bo_check.out, levels.out).
+- Latent: a standalone, derivative-only XCCY would be struck at zero cost. struck_pool covers
+  only IRS and FX forwards. None is a candidate today (model/universe.py has no such row).
+
+m5 (C). fx_cost is not scaled by bidoffer_mult (almcore/mandate/xmandate.py:581-584), even
+though the owner's rule is "all trading incurs penalty". At multiplier 20 the FX conversion
+is relatively 20x cheaper than any trade. CONFIRMED (by reading).
+
+Currencies (CONFIRMED, bo_check*.out):
+- Derivative-only entry is posted in the CSA currency.
+- Package fees are in the package currency.
+- Funding and reinvestment fees are in the reporting currency (strategy.plan_from_dq).
+
+m6 (D/F). The forced-sales classification differs between the rule and the LP. The rule
+reports forced 0 alongside forced_need 59,842 (path 0, run 29, month 23,
+turnover_scan.jsonl). The same report fields therefore mean different things by method.
+CONFIRMED.
+
+m7 (F). limit_breaches (model/cells_run.py:577-600) checks only issuer, rating and sector
+maximum shares. It omits minimum shares and the currency limit (limit.ccy, the one run 25
+relaxes on), and it uses a base (cash-instrument value + liquidity) unlike the mandate's.
+CONFIRMED (by reading).
+
+m8 (F, pre-existing). The LP raises MandateError ("constraint 'limit.issuer': rows have no
+variables") when an over-limit issuer is entirely pledged. Reviewer variant 44 (reproduced
+from model41) hits it at almcore/mandate/model.py _constant_rows. An infeasible constant row
+should be relaxed or reported, not raised. CONFIRMED.
+
+m9 (D). Dust and derivative round trips. CONFIRMED (trades_list.out, turnover_scan.jsonl).
+- Trades of 0.05 units (EUR payer 30y).
+- Run 37 buys 150,330 of the USD receiver 2y at t11 and sells all of it at t23.
+- Run 1 sells 230,996 of 320,414.
+- Run 40 sells 272k of 301k.
+- The bid-offer is charged on both legs. These are small, but there is no minimum trade
+  size.
+
+m10 (F). REPORT.md:62 cites test_turnover_basis_net_does_not_count_investing_cash, which was
+deleted. No code references a removed setting (grep). CONFIRMED.
+
+Not a finding (CONFIRMED):
+- turnover = min(S, B): own recomputation = reported on all 639 rule/LP decisions on 9
+  paths.
+- The caps on runs 39 and 40 bind exactly at the cap.
+- The multiplier sweep reproduces the REPORT's fixture table (turnover share at decision 23):
+
+    case               | x0     | x1    | x5    | x20
+    run 1, path 0      | 28.76% | 3.47% | 1.22% | 0%
+    run 30, path 0     | 30.36% | 3.20% | 1.65% | 0%
+
+What must change first, in order:
+1. M1: measure relaxed violation without purchased gains, then minimise cost.
+2. M2: align the reinvestment's cash target with the next decision's requirement.
+3. M3: rule rebalancing off by default, or weighed against bid-offer; correct the REPORT
+   (line 201, levels table, line 62).
+
+The minors can follow.
+
+---------------------------------------------------------------------------------------
+(3) WORKED EXAMPLE FOR THE OWNER: buying a swap, in plain words
+---------------------------------------------------------------------------------------
+The trade: at month 11 on the base path (run 1), the LP buys a 10-year USD payer swap of
+79,763.5 units, under the netting set with counterparty CPTY2, whose CSA collateral is in
+USD.
+
+1. The fair (mid) rate today is 2.403861%. A dealer will not give us mid; we pay the
+   offer. The model strikes our fixed rate 0.2bp worse, at 2.405861%.
+
+2. What that costs. Every year for ten years we pay 0.002% more on the fixed leg. Today's
+   value of that extra is 0.2bp x the annuity (8.9432 per unit), or 0.0001789 per unit.
+   Over 79,763.5 units that is 14.27.
+
+3. What happens on the trade date:
+   - No fee is paid in cash. The cash line for the trade is 0.
+   - Valued at mid, the swap is worth -14.27 the moment we buy it. That is the bid-offer,
+     in the value of the swap.
+   - Because the swap is under a CSA, the netting set's collateral follows its value. The
+     month's margin call includes those 14.27, so the collateral after the trade equals
+     the netting set's MTM (7,001.62).
+   - So 14.27 of cash does leave us, as variation margin in USD, not as a fee.
+   - Our net value drops by 14.27, the same amount a 14.27 fee would have taken.
+
+4. Over the following year the 14.27 is not lost twice:
+   - The extra fixed coupon is paid (-0.0000101 per unit in month 18).
+   - The remaining off-mid MTM at month 23 is -0.0001723 per unit.
+   - The two add to -0.0001824 per unit, which is the 0.0001789 cost carried at about 2%
+     interest.
+   - The model's MTM equals an independent pricer every month.
+
+5. Selling (unwinding) it later. A dealer pays us the swap's mid value less the
+   half-spread. For the 2-year receiver unwound at month 23:
+   - MTM 1,244.34 of termination cash comes back, and the collateral is returned;
+   - a fee of 3.46 is paid in cash.
+   That fee is measured on a different basis (key-rate risk) from the entry (annuity); it
+   is half what the entry formula would give (finding m2).
+
+6. A hedged EUR bond (bond + cross-currency swap) bought as a package is treated
+   differently (finding m3):
+   - Its swap's bid-offer (3.29 on 11,973.5 units) is charged as a cash fee in EUR, inside
+     the package price.
+   - It is not built into the swap's strike and posted as USD margin.
+   - The value lost is the same; the currency and the line it appears on are not.
+
+In one sentence: buying a derivative costs us its bid-offer once. On the trade date that
+shows as a negative value, paid away as collateral, not as a fee, and the cost unwinds
+through the coupons. Packages are the exception and pay it as a fee.
+
+---------------------------------------------------------------------------------------
+(4) WHAT COULD NOT BE CHECKED
+---------------------------------------------------------------------------------------
+- Compiled-only claims, because compiles were forbidden: the W1 tables (REPORT.md:169-208,
+  bench/w1_trading.py, including run 4's 12.37% switch and its "carry" inference), compile
+  times and RSS, parity, parallel and cohort timings. The pytest run used the existing
+  compiled kernels (146 passed, 321.8s, pytest_all.out) and built nothing.
+- The ALMCORE_PURE library test suite was not run.
+- Paths outside the 18 scanned in A, and the 9 scanned in D.
+- F1 with the adverse sign: a sold package whose derivative part gains under the worst
+  stress. Reviewer variants 41-47 and 55-57 produced no binding funding case of that sign,
+  so it remains SUSPECTED.
+- roundtrip.py (near-identical same-issuer switches) was not collected. The quiet-run lock
+  was held throughout by another agent's rerun.sh --full. Round trips are taken from
+  turnover_scan.jsonl instead (rt_prev, rt_reinv, same-issuer).
+- Independence of the pricer: own_pricer reuses the kernel's leg formula (assetlib). The
+  strike, cost and collateral algebra was derived independently, but a shared bug in the
+  leg valuation would not be caught.
+- replay.py mirrors the model's entry convention. It reproduces the cash and collateral
+  (relative error 1.7e-14 and 1.5e-14 over 36 months), but it cannot test rule 3
+  independently.
