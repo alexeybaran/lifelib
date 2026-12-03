@@ -28,7 +28,12 @@ parameterless Data cell of a text evaluated; both refusing is agreement (calls s
 One process per variant loads both models (modelx live, model.path pointed into the variant folder).
 
 Output: /tmp/claude-0/h/grid/MODEL.json (per variant and per cell counts, every DIFF with point, args and both
-outcomes) and the line ``MODEL: cells N, calls C, variants V, DIFF D (cells with DIFF: K)``.
+outcomes) and the line ``MODEL: cells N, calls C, variants V, DIFF D (cells with DIFF: K), array accidents A``.
+
+Array accidents: ``grid_accidents/MODEL.json`` lists, per cell and argument condition, the out-of-range direct calls
+whose released result exists only because of an array (a negative-index wraparound, a padding value, the array's
+width), which the domain rule (sech/ADAPT-RECIPE.md) does not ask the text to reproduce.  A DIFF that falls in a
+listed entry is counted there, not as a DIFF; every other call is still compared.
 Worker mode (internal): domaingrid.py --worker MODEL VARIANT_DIR META.json OUT.json
 """
 import ast
@@ -540,6 +545,27 @@ def pick_points(mpt_path):
     return pts
 
 
+def accidents(model):
+    """The listed calls whose released result is an array accident, from ``grid_accidents/<MODEL>.json``: a list of
+    {"cell", "when" (a Python condition over the cell's parameters), "released", "text", "why"}."""
+    f = Path(__file__).resolve().parent / "grid_accidents" / f"{model}.json"
+    return json.loads(f.read_text()) if f.exists() else []
+
+
+def accident_of(accepted, d, params):
+    """The index of the listed accident a DIFF falls in, or None."""
+    for i, a in enumerate(accepted):
+        if a["cell"] != d["cell"]:
+            continue
+        env = dict(zip(params.get(d["cell"], []), d["args"]))
+        try:
+            if eval(a["when"], {"__builtins__": {}}, env):      # noqa: S307 (a condition from the listed file)
+                return i
+        except Exception:                                        # noqa: BLE001
+            continue
+    return None
+
+
 def main(argv):
     import argparse
     ap = argparse.ArgumentParser()
@@ -622,6 +648,18 @@ def main(argv):
     with ThreadPoolExecutor(max(1, o.j)) as ex:
         rest = list(ex.map(lambda v: run(v, meta), variants[1:]))
     results = [first] + rest
+    params = {c["cell"]: c["params"] for c in cells}
+    accepted, acc_by = accidents(model), {}
+    for r in results:
+        keep = []
+        for d in r["diffs"]:
+            hit = accident_of(accepted, d, params)
+            if hit is None:
+                keep.append(d)
+            else:
+                acc_by.setdefault(hit, []).append(dict(variant=r["variant"], **d))
+        r["accidents"] = len(r["diffs"]) - len(keep)
+        r["diffs"] = keep
     diffs, by_cell = 0, {}
     for r in results:
         r_d = len(r["diffs"]) + (1 if r.get("load_status") in ("DIFF", "worker failed") else 0)
@@ -648,12 +686,18 @@ def main(argv):
                                                               "calls", "DIFF", "seconds", "error")} for r in results},
            "per_variant_cell": {r["variant"]: r["cells"] for r in results}, "per_cell": per_cell,
            "summary": {"cells": len(cells), "calls": calls, "variants": len(results), "DIFF": diffs,
-                       "cells_with_DIFF": sorted(by_cell)},
+                       "cells_with_DIFF": sorted(by_cell),
+                       "array_accidents": {accepted[i]["cell"] + ": " + accepted[i]["when"]: len(v)
+                                           for i, v in sorted(acc_by.items())}},
+           "array_accidents": [dict(accepted[i], calls=v) for i, v in sorted(acc_by.items())],
            "diffs": [dict(variant=r["variant"], **d) for r in results for d in r["diffs"]],
            "seconds": round(time.perf_counter() - t0, 1)}
     (GRID / f"{model}.json").write_text(json.dumps(out, indent=1, default=str))
+    n_acc = sum(len(v) for v in acc_by.values())
     print(f"{model}: cells {len(cells)}, calls {calls}, variants {len(results)}, DIFF {diffs} "
-          f"(cells with DIFF: {len(by_cell)})  [{out['seconds']} s]")
+          f"(cells with DIFF: {len(by_cell)}), array accidents {n_acc}  [{out['seconds']} s]")
+    for i, v in sorted(acc_by.items()):
+        print(f"  array accident, {accepted[i]['cell']} where {accepted[i]['when']}: {len(v)} calls")
     return 0
 
 

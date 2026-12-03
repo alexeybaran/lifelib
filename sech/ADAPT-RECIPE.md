@@ -8,6 +8,14 @@ with their extents and bounds, labels as integer constants, hand loops and hand-
 needs to make it fast, and as far as equality with the released model requires. The worked example is MYGA
 (`lifelib/libraries/uslib/products/fixed_deferred_annuity/`; `CASE-MYGA.md` shows cells side by side).
 
+**Current rule: tables only.** The owner has since narrowed the proposal. `X_SECH` is the released `X_SEC` text
+with table improvements only: buckets 1-6 of `sech/BLOCKS.md` (row reads and keying by `point_id`, decodes from the
+row, keyed `.loc`, membership, `asof`, per-policy sub-tables and loops over their index) take the higher-level form,
+and everything else takes the released text (its scalar cells and integer-range loops, its hand loops and adds, its
+spelling, its year-step chains and split cells). `sech/harness/tables_only.py` does the mechanical part from
+`blocks.py`'s classification. The checklist below is the SE-based procedure the texts were first made by; where it
+departs from tables only, tables only holds. The domain rule (step 1) holds for both.
+
 ## Checklist
 
 Start: copy the SE model folder (`c^`) to `X_SECH`, set its `_name` to `X_SECH`. Then:
@@ -16,10 +24,20 @@ Start: copy the SE model folder (`c^`) to `X_SECH`, set its `_name` to `X_SECH`.
    a cap, a refusal at the edge of the domain, a repaired value), every input refusal the released `Data` or
    `Projection` makes that SE does not, and the released model's messages where a refusal is kept. This includes
    range and overflow refusals (an age outside a rate table's range, a re-raise of Python's `OverflowError` where C
-   would give an infinity). Equality includes the released model's domain: leave a refusal out only if it exists
-   solely to protect a padded array the higher-level text no longer has **and**, without it, the higher-level text
-   still raises (a `KeyError` from `.loc`, say) or returns the same value; say so. Where the text would return a value,
-   or load a table, that the released model refuses, the refusal is taken.
+   would give an infinity). Equality includes the released model's domain:
+   - every deliberate released refusal stays, with its message;
+   - every call a projection of a valid point can make, and every in-range direct call, returns the released value;
+   - an out-of-range direct call whose released result exists only because of an array need not be reproduced: a
+     negative-index wraparound, a padding value, the array's width (a clamp to the last month an array holds). The
+     text refuses there, or reads the table as it is, and does not emulate the array. Each such case is listed, per
+     model, cell and argument range, with the released behaviour and what the text does; a borderline case is listed
+     and decided by the owner, not silently. A released result that is deliberate, such as a sum carried back to
+     issue before the valuation date, is not an array accident and stays;
+   - a refusal that exists solely to protect a padded array the text no longer has is left out only where, without
+     it, the text still raises (a `KeyError` from `.loc`, say) or returns the same value; say so. Where the text
+     would return a value, or load a table, that the released model refuses deliberately, the refusal is taken.
+   The domain grid (`sech/harness/domaingrid.py`) reports the array-accident calls as a class of their own; every
+   other call is 0 different.
 2. **Take from the released text what the compiler needs and nothing else:**
    - the integer constants that stand for labels (timings, kinds, columns, schedules) and every cell that passes or
      compares them, where SE passes text: a text argument keeps a dictionary cache;
