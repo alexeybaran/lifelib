@@ -23,7 +23,7 @@ formulas and its checks of the inputs.
 | Loop time per projection, compiled | 149.8 µs | 137.5 µs: no measurable difference (section 3) |
 
 Measured on a cloud machine, on the model's 14 committed policies and on a book of 20,000 policies made by repeating
-them (section 3). Wall time at four workers is still to be measured (section 6).
+them (section 3). Threaded wall time is not part of this comparison (section 6).
 
 ## 1. Three cells side by side
 
@@ -325,7 +325,9 @@ tables each build keeps, as pandas frames and in the form prepared for compiled 
 - **Scope.** One model: the 14 committed policies, and a book of 20,000 that repeats them (no policy outside the
   committed 14 was tested). The released model declares no collect route, so only the per-policy route was measured.
   Wall times are single-machine cloud diagnostics.
-- **Not yet measured.** Wall time at four workers.
+- **Threads.** The per-policy route releases each policy after projecting it, and the documented threading contract
+  of modelx's export does not allow that release while other threads project, so threaded wall time is not part of
+  this comparison; both texts use the same route, so the syntax change does not affect it.
 
 ## Appendix: reproduction
 
