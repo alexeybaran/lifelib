@@ -1275,6 +1275,116 @@ The same table for run 15 is in `perf_*.json`: receipts_ccy 2.56 -> 0.38, unit_t
     run on the path. Sharing them (`Run.shared(0)` already shares the opening's monthly
     economics) is the next step towards FW-1's 4.5 s.
 
+## Tenth check of 721f2d7, C1, and FW-1's core commits
+
+Order as directed: the tenth check's fixes (`da2b2e1`), C1 (`03979fd`), FW-1's three core
+commits cherry-picked (`2f5c3f7` = f66e82b, `1a67c8e` = 7764c24, `c74a504` = 4d9c8d8). These sit
+on top of the compile-once and S1-S3 commits (`64d3f36`, `6538c3b`, `2fadcd1`, `ec70688`).
+
+**What INTERFACES.md changes** (stated for the sessions building on the core):
+* Changed behaviour, each a plan that was taken and is now refused (`PlanError`):
+  * an FX conversion not at the market's rate `fx[from] / fx[to]` (1e-12 relative), or at a
+    cost rate other than the model's `fx_cost`;
+  * a funding or reinvestment plan (also from a `fund()` / `reinvest()` override) whose cost
+    is not the core's (1e-9 relative), or a reinvestment row outside its pool;
+  * `plan_from_units` given vectors of the wrong length, non-finite or negative units, or a
+    sale beyond the free units -- named by strategy, run and month;
+  * a strategy class defined in `__main__`, at export or compile.
+* Changed behaviour, not refused:
+  * the post-plan buffer the model holds is the core's (`buffer_after_supplied` keeps a
+    strategy's);
+  * a sale of a whole holding within `plancheck.TOL` leaves no units;
+  * on `shifted` paths each currency's cash rate follows its shifted curve (C1).
+* Additive:
+  * `plancheck.check_fx`, `check_cost`, `check_buy_rows`; `check_applied(..., fx=, fx_cost=)`;
+    `helpers.core_sale_cost` / `core_buy_cost` / `check_fund`; `compile.check_importable`;
+  * from FW-1: the haircut schedule (`HaircutRule.rate` a tuple, `period_months`,
+    `Haircuts.clock`); `decision.empty_held`; `Run.decision(t)['inputs']`.
+* Section 4a documents everything above, and the reviewer's twelve gaps.
+* No signature of the strategy interface or of the five framework calls changed.
+
+| # | Finding | Change | Test (each fails on its mutation: `mutate_plancheck_tenth.txt`, 25 of 25) |
+|---|---|---|---|
+| MAJOR-1(a) | FX rate and cost of a plan used as given (10x the market rate: +181,641) | checked where every plan is applied: the market's rate, the model's `fx_cost` | `test_fx_conversion_at_the_market_rate_and_cost[rate x10, no cost]` |
+| MAJOR-1(b) | a `fund()` override's cost used as given (-5x: +61,946) | the core's cost, units x cash-part value x the base class's half-spread, checked at both call sites | `test_funding_plan_cost_is_the_cores` |
+| MAJOR-1(c), m-5 | a `reinvest()` override's cost used as given (+172,867); row -1 failed deep in numpy | the core's cost; rows of the pool; the half-spreads handed to `reinvest()` are the core's | `test_reinvestment_plan_cost_and_rows_are_checked[cost, row -1]` |
+| m-1 | `plan_from_units` silently dropped NaN, accepted a short vector, failed in numpy otherwise | lengths, finiteness, signs, free units checked; `Decision.plan` names strategy, run, month | `test_plan_from_units_checks_its_inputs[short, long, nan, sell short]` |
+| m-2 | a whole holding x (1 + 0.9e-9) sold left -3.9e-4 units; two tolerances | one `plancheck.TOL`; `apply` snaps such a sale's residual to 0 | `test_whole_holding_sold_leaves_none` |
+| m-3 | 'increases a holding', new-cohort units, `overlay_capped` untested | tests | `test_applied_checks_increase_and_new_cohort`, `test_overlay_capped_is_reported` (run 24, month 11, one round) |
+| m-4 | a strategy's `buffer_after` (-1e12, NaN) trusted | the core's `post_buffer` of the plan | `test_post_plan_buffer_is_the_cores[-1e12, nan]` |
+| m-6, 4a | docs | codes (GOV a rating and a sector); `live`; `eligible` on held units; cash a sale raises; `post_buffer` takes levels and why strategies iterate (the examples' 1e-3 margin); decision months; `fund` / `reinvest` signatures; `__main__` strategies refused; where `lex.rejected` is read; NaN and the `id_*` Cells (they return NaN in unvalued months by design, so the tests and replay are the NaN check; a non-finite number cannot enter through a plan) | `test_strategy_in_main_is_refused` |
+| optional | `cut_effect` per key | not done | -- |
+
+**The reviewer's +20.6** (FX at the market rate, zero cost). Re-measured on this code, path 1,
+run 0, month 11: +14.52.
+* The injected fields *replaced* the rule's own two conversions: 29,207 USD -> EUR and 1,693
+  EUR -> USD, whose cost was 9.32.
+* With less foreign cash left, the month-end sweep cost 2.98 instead of 8.17.
+* (9.32 + 8.17) - 2.98 = 14.52, the value difference at month 11, which accrues to 14.56 by the
+  end. The 20.6 at 7a45005 should be the same decomposition with that commit's amounts; I did
+  not re-measure it there.
+
+**C1.**
+* `shifted` paths: the cash rate of each currency whose own discount curve is shifted is the
+  base's forward one-month rate plus the change of the one-month rate at the node curve's short
+  end. A zero shift adds nothing, so the base path is bit-identical.
+* FX forwards remain those of the unshifted curves (documented; `fx='flat'` holds spot).
+* Which results change: FW-1's nine-path results; none of the core's W1 runs (no shifted set;
+  fingerprint below).
+
+**FW-1's commits**, reviewed as my own:
+* `7764c24` is generic and right: an empty held table instead of None; the column count
+  explicit in the index and expression layers.
+* `f66e82b` is the haircut schedule FW-1 needs. S1's vectorisation reads the rates whatever
+  produced them, so FW-1's schedule works on this head.
+* `4d9c8d8` is right (the funding after a decision read a released item and priced the pool
+  again). Its cost is memory: every decision's inputs now stay alive in the cached
+  `Run.decision(t)` until the path is released (measured below).
+* `ec02c19` is not taken: S3's `Path.pool_struck(dm, key)` does the same. FW-1 reads
+  `Decision.pool_struck / pool_values / pool_risk` as before (unchanged names); the
+  path-level Cell is `Path.pool_struck(dm, mh.pool_key(swap_cost_bp_yr, fx_cost,
+  xccy_cost_bp_yr))`.
+
+**One more change of mine** (`66e9385`): `Run.plan(t)` takes the decision's inputs out of the
+record when it reads them, so they are released with the month. 4d9c8d8 had kept every
+decision's unit tables for the run's life: W1 peak RSS +40..117 MB.
+
+**Rerun and verification.** `rerun.sh --full` at `c74a504`, before the memory fix
+(`results/tenth_check/rerun_c74a504/`): every step passes in 34 min 27 s.
+* Tests: library 64, pure 28 + 1, model 170, live 7.
+* Parity model: compiled within 9.1e-13.
+* W1 bound against exported over 600 months, runs 0-4, 11, 12: bit-equal.
+* Tie-break: 0 of 196 differ; 0 months at seeds 7 / 13.
+* Fingerprint against f886184's cycle: 0 of 2,992 items differ, so W1's inputs and C1 change
+  nothing there.
+
+W1 trading against 721f2d7:
+* Runs 0, 2, 4, 5, 6, 9, 11 and 14 are identical in every field.
+* Runs 7, 8, 10, 12 and 13 differ, from one cause: m-2's residual snap. With it disabled,
+  run 10 is identical to 721f2d7.
+  * A whole-holding sale that left about 1e-14 units now leaves none, so the first difference
+    is at about 1e-15 relative (run 7 at month 299, run 8 at month 71, run 13 at month 131).
+  * Runs 10 and 12 end within 7e-12 relative.
+  * The optimiser's near-ties amplify it in the LP runs with monthly reinvestment: run 13's
+    trading cost 8,513.63 -> 8,512.08 (-0.02%), turnover 12.316% -> 12.319%; runs 7 and 8 end
+    within 1e-14 in totals.
+  * Identities and replay hold: the suites, and W1 bound = exported.
+
+At `66e9385`, after the recompile (`results/tenth_check/verify_66e9385/`):
+* W1 trading identical to c74a504 on all 13 runs: the memory fix changes no result.
+* Peak RSS: run 0 1,798 MB (1,776 before 4d9c8d8, 1,845 with the inputs held); run 2
+  1,816 MB (1,792 / 1,909).
+* Model and live tests pass. The compile: 576 s, no undeclared range.
+
+**The trial's agreed number** (`bench/perf_trial.py`, run 16, one core, min of 3; this session's
+machine varies 15-30% between repeats):
+* 9.84 s in total: run phase 6.14 s, plus 3.70 s reading back the 600 month rows (each
+  values the book).
+* Inside the run phase (exclusive times, `runlib` no longer counting a nested call twice):
+  expected_ladder 1.47, values 0.97, decide 0.61, unit_table 0.61, receipts_ccy 0.35,
+  value_risk 0.29, mtm_by_netting 0.15, apply 0.09, take 0.07, trade_cash 0.03. That is 4.67 s
+  in the library; the Cells and the rest take 1.48 s.
+
 ## Traceability: every item and owner decision
 
 | Item / decision | Implemented in | Tested by |
