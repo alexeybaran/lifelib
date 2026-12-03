@@ -548,3 +548,9 @@ kept. Work package **X-OPT5** (session_019ikg7LnsaVMBkGK4qMvaxQ, branch
 `claude/alm-xopt5-s3l80l`, directory `experiments/x-opt5/`); acceptance: total decision time
 within 5% of the current surface, bit-equal plans, the same source text running under real
 PuLP wherever the syntax is common. The core adopts the result after milestone A.
+
+Owner on X-OPT5, 2026-12-03: (1) about 0.5 ms per decision accepted as the price of the PuLP
+surface; (2) **PuLP 4's spelling** is the documented one (`prob.add_variable_dicts`, …);
+classic spelling keeps working; (3) `Index` is renamed **`Table`**, the engine's `Model` and
+`A` become private; (4) an infeasible mandate returns Infeasible with the relaxed plan left in
+the variables. Sent to the X-OPT5 session.
