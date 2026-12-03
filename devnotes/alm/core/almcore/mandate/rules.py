@@ -461,6 +461,7 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
             + float(B.sold @ h['notional'])
         sw = np.nonzero((c['kind'] == 1) & live)[0]
         tenor_c = D.cands.book.u_tenor[c['row']]
+        plan_ = []                                 # (swap, units wanted), keys from the longest
         for cc in range(C):
             for j in range(J - 1, -1, -1):
                 col = cc * J + j
@@ -477,29 +478,38 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                 i = int(cand[np.lexsort((c['hash'][cand], c['netting'][cand]))[0]])
                 want = min(gap / c['kr'][i, col], notional_left / max(c['notional'][i], 1e-12),
                            ladder_cap(i))
-                if over_only and B.margin.cap(c, i, room(), c['cost'][i]) < want:
-                    # raise the swap's margin (its stressed call + fee) by selling cash
-                    # instruments of the reporting currency: far less than the bonds the
-                    # key-rate gap would sell (reported as margin sales)
-                    tmp = B.margin.copy()
-                    tmp.add(c, np.array([i]), np.array([want]))
-                    short = tmp.buffer() + want * c['cost'][i] - room()
-                    if short > 0:
-                        s0 = B.sold.copy()
-                        _sell_for(B, np.nonzero(cashinst & (h['ccy'] == rep))[0],
-                                  short / fx[rep], sale_mode, hash_h)
-                        krs['margin_sales'] += float(np.maximum(B.sold - s0, 0.0) @ h['absinv'])
-                        krs['bond_bidoffer'] += float(np.maximum(B.sold - s0, 0.0)
-                                                      @ h['cost_cash'])
-                u = min(want, B.margin.cap(c, i, room(), c['cost'][i]))
-                if u > 1e-9:
-                    fee = u * c['cost'][i] / fx[cc]
-                    if B.cash[cc] < fee and cc != rep:              # pay the fee in its currency
-                        B.convert(rep, cc, (fee - B.cash[cc]) * fx[cc] / fx[rep] / (1 - p.fx_cost))
-                    B.buy(i, u)
-                    notional_left -= u * c['notional'][i]
-                    krs['swap_notional'] += u * c['notional'][i]
-                    krs['swap_bidoffer'] += u * c['cost_deriv'][i]
+                if want > 1e-9:
+                    plan_.append((cc, i, want))
+                    notional_left -= want * c['notional'][i]
+        fits = False
+        if over_only and plan_:
+            # raise the margin the swaps need together (their stressed calls net across the
+            # keys, plus fees) once, by selling cash instruments of the reporting currency:
+            # far less than the bonds the key-rate gaps would sell (``margin_sales``)
+            tmp = B.margin.copy()
+            for _, i, w in plan_:
+                tmp.add(c, np.array([i]), np.array([w]))
+            short = tmp.buffer() + sum(w * c['cost'][i] for _, i, w in plan_) - room()
+            if short > 0:
+                s0 = B.sold.copy()
+                _sell_for(B, np.nonzero(cashinst & (h['ccy'] == rep))[0], short / fx[rep],
+                          sale_mode, hash_h)
+                d_ = np.maximum(B.sold - s0, 0.0)
+                krs['margin_sales'] += float(d_ @ h['absinv'])
+                krs['bond_bidoffer'] += float(d_ @ h['cost_cash'])
+            # the set bought together fits the room (a swap's call may be netted by a later
+            # one's, so the swaps are not capped one by one)
+            fits = tmp.buffer() + sum(w * c['cost'][i] for _, i, w in plan_) \
+                <= room() * (1 + 1e-9) + 1e-9
+        for cc, i, want in plan_:
+            u = want if fits else min(want, B.margin.cap(c, i, room(), c['cost'][i]))
+            if u > 1e-9:
+                fee = u * c['cost'][i] / fx[cc]
+                if B.cash[cc] < fee and cc != rep:              # pay the fee in its currency
+                    B.convert(rep, cc, (fee - B.cash[cc]) * fx[cc] / fx[rep] / (1 - p.fx_cost))
+                B.buy(i, u)
+                krs['swap_notional'] += u * c['notional'][i]
+                krs['swap_bidoffer'] += u * c['cost_deriv'][i]
     if rebalance and not kr_by_bonds and p.allow_derivatives:
         # key-rate rebalancing by swaps (fourth round): where the assets are too sensitive,
         # payer / receiver swaps before any purchase (the earlier rule sold bonds here)
@@ -657,8 +667,9 @@ def _plan(B, D, p, state, mkt, sale_mode):
                      cost=B.cost, cash_delta=B.cash - D.ccys['cash0'],
                      diagnostics=dict(n_buy=len(rows), n_sell=len(hs), sale_mode=sale_mode,
                                       buy_keys=keys, sold=B.sold, trace=B.trace,
-                                      turnover=turnover_report(D, B.sold, bought,
-                                                               forced=B.forced_sold),
+                                      # one definition of forced sales for the rule and
+                                      # the LP: min(sales, forced_need) (fourth review m6)
+                                      turnover=turnover_report(D, B.sold, bought),
                                       kr_rebalance=getattr(B, 'kr_rebalance', {})),
                      inputs_digest=digest(state.q, state.cash, D.cands.ev.v, np.asarray(mkt.fx)))
     return plan

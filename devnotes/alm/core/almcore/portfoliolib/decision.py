@@ -199,6 +199,76 @@ def deriv_cost(att, notional, tenor_months, st, dv01=None):
     return np.where(has, out, 0.0)
 
 
+def deriv_annuity_cost(att, ctx, st):
+    """[npkg] the half-spread cost of trading one unit of each package's derivative part
+    (reporting), on the sensitivity its level is quoted on, from the remaining flows at
+    ``ctx`` -- one measure at entry, unwind and funding (fourth review m2):
+
+    * an interest-rate swap: ``swap_cost_bp_yr`` bp x its fixed leg's annuity
+      (sum |accrual x nominal| x DF);
+    * a cross-currency swap: ``xccy_cost_bp_yr`` bp x the annuity of its quoted floating leg
+      (the paid one where there is one -- the basis leg);
+    * an FX forward: ``fx_cost`` x the reporting-currency amount delivered x its DF (the
+      points on the forward amount; the reporting currency's leg, else the larger).
+    Each derivative part of a package counts (an asset swap's IRS, a hedged bond's XCCY)."""
+    from ..assetlib.books import FIXED, FLOAT
+    b = getattr(att, 'book', att)
+    n = b.npkg
+    out = np.zeros(n)
+    if getattr(b, 'kind', 'legs') != 'legs' or n == 0 or not np.any(b.pk_has_deriv):
+        return out
+    a = b.a
+    C = len(ctx.info.currencies)
+    fx = np.array([ctx.fx_today(k) for k in range(C)])
+    date = int(ctx.date)
+    rep = 0
+    disc = np.asarray(att.sa['lg_disc'])
+    lccy = np.asarray(att.lg_ccy)
+    der = np.asarray(b.lg_deriv, bool)
+    ty = deriv_type(b)
+    memo = {}
+
+    def df(curve, d):
+        k = (int(curve), int(d))
+        if k not in memo:
+            memo[k] = float(ctx.df(int(curve), max(d - date, 0) / 365.0))
+        return memo[k]
+    for p in np.nonzero(np.asarray(b.pk_has_deriv, bool))[0]:
+        legs = [(int(b.pk_leg[e]), float(b.pk_ratio[e])) for e in range(b.pk_lo[p], b.pk_lo[p + 1])
+                if der[b.pk_leg[e]]]
+        per_leg = []
+        for l, ratio in legs:
+            lo, hi = a['cf_lo'][l], a['cf_lo'][l + 1]
+            live = a['cf_date'][lo:hi] > date
+            kind = a['cf_kind'][lo:hi]
+            acc = a['cf_accrual_period'][lo:hi]
+            nom = a['cf_nominal'][lo:hi]
+            amt = a['cf_amount'][lo:hi]
+            dts = a['cf_date'][lo:hi]
+            f = fx[lccy[l]] * abs(ratio)
+            ann = sum(abs(acc[i] * nom[i]) * df(disc[l], dts[i])
+                      for i in np.nonzero(live & (acc != 0.0))[0]) * f
+            fixed = bool(np.any(kind[live] == FIXED)) if live.any() else False
+            flt = bool(np.any(kind[live] == FLOAT)) if live.any() else False
+            paid = bool(np.any(nom[live] < 0.0)) if live.any() else False
+            deliver = sum(abs(amt[i]) * df(disc[l], dts[i])        # an exchanged amount
+                          for i in np.nonzero(live & (kind == FIXED))[0]) * f
+            per_leg.append(dict(ann=ann, fixed=fixed, float=flt, paid=paid, deliver=deliver,
+                                rep=lccy[l] == rep))
+        if ty[p] == DERIV_FXFWD:
+            reps = [x['deliver'] for x in per_leg if x['rep']]
+            base = max(reps) if reps else max([x['deliver'] for x in per_leg] or [0.0])
+            out[p] = st.fx_cost * base
+        elif ty[p] == DERIV_XCCY:
+            fl = [x for x in per_leg if x['float']]
+            q = [x for x in fl if x['paid']] or fl
+            out[p] = getattr(st, 'xccy_cost_bp_yr', 0.5) * 1e-4 * (q[0]['ann'] if q else 0.0)
+        elif ty[p] == DERIV_IRS:
+            fx_l = [x for x in per_leg if x['fixed'] and x['ann'] > 0]
+            out[p] = st.swap_cost_bp_yr * 1e-4 * (fx_l[0]['ann'] if fx_l else 0.0)
+    return out
+
+
 def deriv_only(book):
     """[npkg] bool: packages whose legs are all derivative (swaps, FX forwards): struck at
     off-mid terms when bought, their bid-offer settled through margin (third review)."""
@@ -359,8 +429,7 @@ def unit_table(att, uv, ctx, st: Settings, *, issuers=None, t=0, q=None, free=No
     # cross-currency basis x notional x years, the swap half-spread x DV01); ``cost_deriv``
     # (e.g. the strike's exact cost of a candidate struck off-mid) overrides
     ns.cost_cash = bond_half_spread(b, st) * np.abs(np.asarray(uv.pvc, float)) if n else np.zeros(0)
-    dv01 = np.abs(ns.krd.sum(axis=1)) if n else np.zeros(0)
-    cd = deriv_cost(att, notional, ns.tenor, st, dv01=dv01) if n else np.zeros(0)
+    cd = deriv_annuity_cost(att, ctx, st) if n else np.zeros(0)
     if cost_deriv is not None:
         o = np.asarray(cost_deriv, float)
         cd = np.where(np.isnan(o), cd, o)
@@ -560,6 +629,37 @@ def post_buffer(inp: DecisionInputs, q_held, q_cand):
     if d is None:
         return float(inp.buffer)
     return csa.buffer(d, inp.buffer_mode)
+
+
+def post_bracket(inp: DecisionInputs, q_held, q_cand):
+    """(slack, worst stress index) of the buffer's bracket of positions: ``slack`` = the
+    bracket's argument when positive (the window's flows + the worst stressed change; the
+    buffer is 0 until that much relief is given up), 0 when it binds; the index of the named
+    stress that is worst (None without stresses).  Without a window the stressed margin alone
+    (no cash flows); (0, None) with neither."""
+    from . import buffers
+    tabs = [(x, u) for x, u in ((inp.held, q_held), (inp.cand, q_cand)) if x is not None and x.n]
+    S = tabs[0][0].dvd.shape[1] if tabs else 0
+    if inp.window is None and not S:
+        return 0.0, None
+    # the stressed margin alone (no window): the bracket with no cash flows
+    cf = 0.0 if inp.window is None else float(inp.window) + sum(
+        float(np.asarray(u, float) @ getattr(x, 'wcf', np.zeros(x.n))) for x, u in tabs)
+    worst, k = 0.0, None
+    if S:
+        NS = max(int(np.max(x.netting, initial=-1)) for x, _ in tabs) + 1
+        d = np.zeros((S, max(NS, 1)))
+        for x, u in tabs:
+            ok = x.netting >= 0
+            dv = cand_dvd(inp) if x is inp.cand else x.dvd
+            for j in range(S):
+                d[j] += np.bincount(x.netting[ok], u[ok] * dv[ok, j], minlength=d.shape[1])
+        vc = buffers.value_change(d, inp.buffer_mode)
+        k = int(np.argmin(vc))
+        worst = float(vc[k])
+        if inp.cap_gains:
+            worst = min(0.0, worst)
+    return max(0.0, cf + worst), k
 
 
 stressed_buffer = post_buffer            # the earlier name

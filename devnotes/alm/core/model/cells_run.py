@@ -445,21 +445,52 @@ def plan(t):
             return dp
         q = held_after_decision(t)
         q = {d: u for d, u in q.items() if d in qty(t - 1)}
-        # third review F1: each sale gives up its window receipts, by which the post-trade
-        # buffer rises -- funding is sized on proceeds less those (units paying out inside
-        # the window raise nothing net and are not sold); what remains is ``floor_gap``
-        relief = ({d: window_receipts(d, t) for d in q}
-                  if param('buffer_method') == 'cashflow' else None)
-        fp = strategy().fund(q, enc(t - 1), books(t - 1), vals(t), need, sale_haircuts(t),
-                             t, C, REP, relief=relief, fx=P.fxv(t))
-        return mh.with_funding(dp, fp) if len(fp.sell_units) else dp
+        # third review F1, fourth review m1: each sale gives up its window receipts and its
+        # derivative part's change under the worst stress, by which the post-trade buffer
+        # rises once the bracket binds -- funding is sized exactly: the bracket's slack after
+        # the decision absorbs relief first (``relief_free``), then each pass re-measures the
+        # requirement on the book left (the decision's inputs) and sells what is still
+        # missing, at most three passes; what remains is ``floor_gap``
+        cashflow = param('buffer_method') in ('cashflow', 'stress')
+        inp = Decision[t].inputs()
+        h = inp.held
+        combined = dp
+        pb0 = dec.post_buffer(inp, *dec.post_units(inp, dp))
+        raised = 0.0
+        for _pass in range(3):
+            relief, free = None, 0.0
+            if cashflow and h is not None and h.n:
+                qh, qc = dec.post_units(inp, combined)
+                free, k = dec.post_bracket(inp, qh, qc)
+                wcf_ = (np.asarray(h.wcf, float) if inp.window is not None
+                        else np.zeros(h.n))
+                r_unit = wcf_ + (np.asarray(h.dvd, float)[:, k] if k is not None else 0.0)
+                relief = {}
+                for i, (c_, w_) in enumerate(zip(h.cohort, h.row)):
+                    if int(c_) in q:
+                        relief.setdefault(int(c_), np.zeros(cohort(int(c_)).npkg))[int(w_)] = r_unit[i]
+            fp = strategy().fund(q, enc(t - 1), books(t - 1), vals(t), need, sale_haircuts(t),
+                                 t, C, REP, relief=relief, fx=P.fxv(t), ctx=ctx(t),
+                                 relief_free=free)
+            if not len(fp.sell_units):
+                break
+            combined = mh.with_funding(combined, fp)
+            raised += float(fp.diagnostics.get('proceeds', fp.diagnostics.get('raised', 0.0)))
+            for c_, w_, d_ in zip(fp.sell_cohort, fp.sell_row, fp.sell_dq):
+                q[int(c_)] = q[int(c_)].copy()
+                q[int(c_)][int(w_)] += d_
+            pb = dec.post_buffer(inp, *dec.post_units(inp, combined))
+            need = cash_floor(t) + post + (pb - pb0) - (liquidity_after_decision(t) + raised)
+            if need <= 1e-9 * max(cash_floor(t) + post, 1.0):
+                break
+        return combined
     need = funding_need(t)
     if need <= 0:
         if param('between') == 'reinvest':
             return reinvest(t)['plan']
         return pf.empty_plan(t, C, status='none', method='none')
     return strategy().fund(qty(t - 1), enc(t - 1), books(t - 1), vals(t), need,
-                           sale_haircuts(t), t, C, REP, fx=P.fxv(t))
+                           sale_haircuts(t), t, C, REP, fx=P.fxv(t), ctx=ctx(t))
 
 
 # ------------------------------------------------------------------------------ SAA, reinvestment
@@ -489,10 +520,58 @@ def target_buffer(t):
     on a rolling window), recomputed every month on the positions held before the month's
     trades: the window's cash flows and the stressed change of the derivatives' value at the
     month (the derivative legs revalued under the named stresses).  Methods other than
-    'cashflow': the buffer held since the latest decision."""
+    'cashflow': the buffer held since the latest decision.
+
+    ``reinvest_target='next_decision'`` (default; fourth review M2): the same requirement
+    function -- the decision's floor + buffer on the book held -- evaluated with this month's
+    information for every month u up to the next decision: the cash needed now so that the
+    requirement at u is met by the cash held plus the flows expected before u,
+    ``max_k [bracket(cf[k:k+H]) - sum cf[:k]]`` (k = 0: this month's buffer).  The window
+    rolling onto liability payments before the next decision no longer leaves the
+    reinvestment to spend cash the decision then raises by selling what it bought.
+    'current': this month's buffer only (the earlier target)."""
     if param('buffer_method') != 'cashflow':
         return held_buffer(t)
-    return buffer_on(t, False)
+    how = param('reinvest_target')
+    if how == 'current':
+        return buffer_on(t, False)
+    if how != 'next_decision':
+        raise ValueError(f"reinvest_target must be 'next_decision' or 'current', not {how!r}")
+    H = param('buffer_months')
+    nd = run_spec().next_decision(t)
+    K = max(0, min(nd - t, receipts_months() - H)) if nd >= 0 else 0
+    if K == 0:
+        return buffer_on(t, False)
+    cf = cf_extended(t, H + K)
+    sc = stressed_change(t, False)
+    need = [pf.buffers.bracket(cf[k:k + H], sc, param('buffer_mode'), param('buffer_cap_gains'))
+            - float(cf[:k].sum()) for k in range(K + 1)]
+    return float(max(need))
+
+
+def receipts_months():
+    """Months of expected receipts computed per cohort: the buffer's window, plus one
+    decision interval where the run reinvests monthly (the reserve to the next decision)."""
+    H = param('buffer_months')
+    if param('between') == 'reinvest' and param('reinvest_target') == 'next_decision':
+        return H + run_spec().decision_every
+    return H
+
+
+def cf_extended(t, n):
+    """[n]: the expected cash flow of each of the n months after close t (reporting):
+    receipts of the positions held before the month's trades less the liability payments
+    expected at the latest valuation close (the window's flows, ``buffer_cf``, extended)."""
+    q = qty(t - 1)
+    f = P.fxv(t)
+    cum = np.zeros(n)
+    for d in q:
+        cum = cum + np.einsum('p,pch,c->h', q[d], expected_receipts(d, t)[:, :, :n], f)
+    rec = np.diff(np.concatenate([[0.0], cum]))
+    c = floor_close(t)
+    fl = P.Liabilities.expected_flows(c)
+    liab = np.array([fl[k] if 0 <= k < len(fl) else 0.0 for k in range(t - c, t - c + n)])
+    return rec - liab * f[REP]
 
 
 def reinvest_pool(t):
@@ -892,8 +971,7 @@ def expected_receipts(d, t):
     month after close t, by currency: [npkg, C, H] cumulative (floating coupons
     forward-projected, supplied rows' expectations as of the node).  Derivative settlements
     are not included (owner)."""
-    H = param('buffer_months')
-    edges = np.arange(1, H + 1)
+    edges = np.arange(1, receipts_months() + 1)
     lad = dec.expected_ladder(cohort(d), ctx(t), edges, C)
     dv = deriv_cohort(d)
     if not isinstance(dv, int):
@@ -911,7 +989,7 @@ def buffer_cf(t, after):
     f = P.fxv(t)
     cum = np.zeros(H)
     for d in q:
-        cum = cum + np.einsum('p,pch,c->h', q[d], expected_receipts(d, t), f)
+        cum = cum + np.einsum('p,pch,c->h', q[d], expected_receipts(d, t)[:, :, :H], f)
     rec = np.diff(np.concatenate([[0.0], cum]))
     return rec - liab_window(t)
 
@@ -930,7 +1008,7 @@ def liab_window(t):
 def window_receipts(d, t):
     """[npkg]: each unit of cohort d's expected receipts over the whole buffer window after
     close t (reporting; non-derivative legs) -- the decision's per-unit ``wcf``."""
-    return expected_receipts(d, t)[:, :, -1] @ P.fxv(t)
+    return expected_receipts(d, t)[:, :, param('buffer_months') - 1] @ P.fxv(t)
 
 
 def deriv_cohort(d):

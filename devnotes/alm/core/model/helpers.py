@@ -82,7 +82,8 @@ def struck_pool(tpl, ctx, info, csas, par_rates, swap_bp, fx_cost, xccy_bp=0.5):
     priced at par, its bid-offer in its cash price) is struck the same way on its quoted
     floating spread (``assetlib.shift_float_spread``: a cross-currency swap's basis, an asset
     swap's spread): the spread at which the derivative legs are worth -cost at mid, cost
-    ``decision.deriv_cost`` (the XCCY basis ``xccy_bp`` x notional x years).  Returns
+    ``decision.deriv_annuity_cost`` (the XCCY basis ``xccy_bp`` x its quoted leg's annuity).
+    Returns
     (attached pool, the derivative part's cost per unit [npkg], reporting; 0 for cash-only
     packages)."""
     from types import SimpleNamespace
@@ -99,6 +100,12 @@ def struck_pool(tpl, ctx, info, csas, par_rates, swap_bp, fx_cost, xccy_bp=0.5):
     delta = np.where(kind == dec.KIND_FXFWD, fx_cost * np.abs(r), swap_bp * 1e-4)
     cost = np.where(do & (s != 0.0), delta * np.abs(s), 0.0)
     strike = np.where(cost > 0.0, r - cost / np.where(s != 0.0, s, 1.0), r)
+    # an FX forward's points are charged on the amount struck (one measure with the unwind,
+    # fourth review m2): cost = fx_cost x |r'| x |s| with r' = r* - cost / s, a fixed point
+    fxr = do & (kind == dec.KIND_FXFWD) & (s != 0.0)
+    for _ in range(4):
+        cost = np.where(fxr, fx_cost * np.abs(strike) * np.abs(s), cost)
+        strike = np.where(cost > 0.0, r - cost / np.where(s != 0.0, s, 1.0), r)
     book = assetlib.reprice(tpl, [float(x) for x in strike])
     pkg = np.asarray(tpl.pk_has_deriv, bool) & ~do
     if pkg.any():
@@ -106,8 +113,7 @@ def struck_pool(tpl, ctx, info, csas, par_rates, swap_bp, fx_cost, xccy_bp=0.5):
         C = len(info.currencies)
         fx = np.array([ctx.fx_today(k) for k in range(C)])
         st = SimpleNamespace(swap_cost_bp_yr=swap_bp, fx_cost=fx_cost, xccy_cost_bp_yr=xccy_bp)
-        ten = np.asarray(tpl.pk_last_month) - int(ctx.as_of) + 1
-        cd = dec.deriv_cost(att, dec.deriv_notional(att, fx), ten, st)
+        cd = dec.deriv_annuity_cost(att, ctx, st)    # the one measure (fourth review m2)
         v0 = np.asarray(assetlib.values(att, ctx).pvd, float)
         bump = np.where(pkg, 1e-4, 0.0)
         v1 = np.asarray(assetlib.values(assetlib.attach(assetlib.shift_float_spread(book, bump),

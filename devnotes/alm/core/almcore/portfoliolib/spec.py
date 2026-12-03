@@ -112,6 +112,12 @@ class RunSpec:
         n = (u - self.v0 + 1) // self.decision_every
         return self.v0 - 1 + n * self.decision_every if n >= 1 else -1
 
+    def next_decision(self, t):
+        """The first decision month after t (-1: none before the run's last month)."""
+        n = max(0, (t - self.v0 + 1) // self.decision_every)
+        u = self.v0 - 1 + (n + 1) * self.decision_every
+        return u if u < self.horizon - 1 else -1
+
     def is_decision(self, t):
         return self.v0 <= t < self.horizon - 1 and (t + 1 - self.v0) % self.decision_every == 0 \
             and t + 1 - self.v0 > 0

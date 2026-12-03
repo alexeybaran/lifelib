@@ -67,6 +67,9 @@ STRATEGY = dict(
     # derivative trade in the objective deters their use; the clip (purchased units' stressed
     # gains not reducing the buffer) is a setting, buffer_purchase_gains=False
     buffer_purchase_gains=True,
+    # fourth review M1 (pending the owner): a relaxed decision re-decided with the purchases'
+    # gains clipped ('clip') or as it is ('count')
+    relaxed_purchase_gains='count',
     buffer_mode='net', buffer_mult=1.0, stress_bp=150.0,
     buffer_at_open=True, buffer_use='cash',
     # between decisions: 'fund' (the funding rule only) or 'reinvest' (also invest liquidity
@@ -83,6 +86,10 @@ STRATEGY = dict(
     # purchases first, the SAA representatives for what their clips leave); spread and
     # clipped alike
     reinvest_source='saa',
+    # fourth review M2: the reinvestment's target reserves the requirement of every month up
+    # to the next decision, projected with the month's information ('next_decision'), or this
+    # month's buffer only ('current', the earlier target)
+    reinvest_target='next_decision',
     saa_attrs=('ccy', 'family', 'tenor'), saa_edges=(36, 120),
     stresses=('stress_up', 'stress_down'),
     eligible=(), ladder_edges=(12,),

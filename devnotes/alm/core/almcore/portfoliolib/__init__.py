@@ -162,7 +162,7 @@ def free_units(q, enc):
 
 
 def funding_sale(q, enc, books, vals, need, cost, mode='priority', haircuts=None, fx_cost=0.0,
-                 rep=None, relief=None):
+                 rep=None, relief=None, relief_free=0.0):
     """Sell free long units of packages with a cash-instrument part until ``need`` of net
     liquidity (reporting currency) is raised.  Net liquidity of a unit is its cash-part value
     net of the proportional cost and of the haircut on sale proceeds (``haircuts[d]``: per
@@ -174,10 +174,14 @@ def funding_sale(q, enc, books, vals, need, cost, mode='priority', haircuts=None
     sold.  ``fx_cost``, ``rep``: proceeds in a currency other than the reporting one ``rep`` are
     swept at that cost, so they raise that much less.  ``relief`` {cohort: per-unit amount,
     reporting} (third review F1): what selling a unit costs the requirement besides its
-    proceeds -- the window receipts it gives up, by which the cash-flow buffer rises; a unit
-    raises its net liquidity less that, units that raise nothing net are not sold, and
-    ``need`` is met in those terms.  Returns dq by cohort, liquidity raised (net of the
-    relief), cost, haircut loss (reporting)."""
+    proceeds -- the window receipts it gives up (and the stressed gain of its derivative part),
+    by which the cash-flow buffer rises; ``need`` is met net of it.  ``relief_free``
+    (fourth review m1): the bracket's slack after the decision -- the first ``relief_free`` of
+    relief given up does not raise the buffer (the bracket is not binding), so it is not
+    netted: the sale is sized exactly (priority: the row where the slack runs out is split;
+    pro rata: the kinked equation solved in closed form).  Returns dq by cohort, liquidity
+    raised (net of the relief that binds), cost, haircut loss (reporting).  The liquidity
+    before relief is ``funding_sale.last_proceeds``."""
     rows = []
     for d in sorted(q):
         b = books[d]
@@ -188,38 +192,74 @@ def funding_sale(q, enc, books, vals, need, cost, mode='priority', haircuts=None
         lq = pvc * (1.0 - cst - h)
         if rep is not None and fx_cost:
             lq = np.where(np.asarray(b.pk_ccy) != rep, lq - pvc * fx_cost, lq)
-        if relief is not None and d in relief:
-            lq = lq - np.asarray(relief[d], float)
+        rl = (np.asarray(relief[d], float) if relief is not None and d in relief
+              else np.zeros(b.npkg))
+        rl = np.broadcast_to(rl, (b.npkg,))
         org = b.pk_origin
-        for p in np.nonzero((free > 1e-15) & (pvc > 0) & (lq > 0))[0]:
+        ok = (free > 1e-15) & (pvc > 0) & (lq > 0)
+        if not relief_free:
+            ok &= lq - rl > 0          # units raising nothing net are not sold
+        for p in np.nonzero(ok)[0]:
             # ordered by the package's stable origin id, so merging cohorts changes nothing
             rows.append((int(b.pk_liq_rank[p]), (int(org[p, 0]), int(org[p, 1])), d, int(p),
                          float(free[p]), float(lq[p]), float(pvc[p]), float(h[p]),
-                         float(np.broadcast_to(cst, (b.npkg,))[p])))
+                         float(np.broadcast_to(cst, (b.npkg,))[p]), float(rl[p])))
     dq, raised, c, hl = {}, 0.0, 0.0, 0.0
+    funding_sale.last_proceeds = 0.0
     if need <= 0 or not rows:
         return dq, raised, c, hl
     rows.sort(key=lambda r: (r[0], r[1]))
+    free_left = max(float(relief_free), 0.0)
+
+    def take(d, p, x, l, v, h, k):
+        nonlocal raised, c, hl
+        dq.setdefault(d, np.zeros(books[d].npkg))[p] -= x
+        c += x * v * k
+        hl += x * v * h
+        funding_sale.last_proceeds += x * l
     if mode == 'pro_rata':
-        tot = sum(f * l for _, _, _, _, f, l, _, _, _ in rows)
-        frac = min(1.0, need / tot) if tot > 0 else 0.0
-        for _, _, d, p, f, l, v, h, k in rows:
-            x = f * frac
-            dq.setdefault(d, np.zeros(books[d].npkg))[p] -= x
-            raised += x * l
-            c += x * v * k
-            hl += x * v * h
+        A = sum(f * l for _, _, _, _, f, l, _, _, _, _ in rows)
+        Rt = sum(f * r for _, _, _, _, f, _, _, _, _, r in rows)
+        # raised(frac) = frac A - max(0, frac Rt - free): the kink at frac = free / Rt
+        k0 = free_left / Rt if Rt > 0 else np.inf
+        if A <= 0:
+            return dq, raised, c, hl
+        if need <= min(k0, 1.0) * A:
+            frac = need / A
+        else:
+            frac = (need - free_left) / (A - Rt) if A - Rt > 0 else 1.0
+        frac = float(min(max(frac, 0.0), 1.0))
+        for _, _, d, p, f, l, v, h, k, r in rows:
+            take(d, p, f * frac, l, v, h, k)
+        raised = frac * A - max(0.0, frac * Rt - free_left)
         return dq, raised, c, hl
     if mode != 'priority':
         raise ValueError(f'unknown sale mode {mode!r}')
-    for _, _, d, p, f, l, v, h, k in rows:
+    for _, _, d, p, f, l, v, h, k, r in rows:
         if raised >= need:
             break
-        x = min(f, (need - raised) / l)
-        dq.setdefault(d, np.zeros(books[d].npkg))[p] -= x
-        raised += x * l
-        c += x * v * k
-        hl += x * v * h
+        left = f
+        # segment 1: relief absorbed by the bracket's slack (not netted)
+        if free_left > 0 and r > 0:
+            x1 = min(left, free_left / r)
+            x1 = min(x1, (need - raised) / l)
+            take(d, p, x1, l, v, h, k)
+            raised += x1 * l
+            free_left -= x1 * r
+            left -= x1
+        elif free_left > 0:
+            x1 = min(left, (need - raised) / l)
+            take(d, p, x1, l, v, h, k)
+            raised += x1 * l
+            left -= x1
+        if left <= 1e-15 or raised >= need:
+            continue
+        ln = l - r                                    # segment 2: relief netted
+        if ln <= 0:
+            continue
+        x2 = min(left, (need - raised) / ln)
+        take(d, p, x2, l, v, h, k)
+        raised += x2 * ln
     return dq, raised, c, hl
 
 

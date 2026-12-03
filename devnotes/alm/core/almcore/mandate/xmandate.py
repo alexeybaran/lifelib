@@ -294,7 +294,8 @@ def turnover_limits(p, base, liq0, floor, pre_buffer):
 def turnover_report(D, sold, bought, forced=None, bidoffer=None):
     """Per decision (owner, 2026-12-03): sales, purchases (invested value of cash
     instruments, reporting; derivatives apart, with their traded notional), turnover =
-    min(sales, purchases), the sales forced by floor + buffer, the bid-offer paid (bonds and
+    min(sales, purchases), the sales forced by floor + buffer (min(sales, ``forced_need``),
+    one definition for the rule and the LP; fourth review m6), the bid-offer paid (bonds and
     derivatives), each also as a share of the base.  ``sold`` [n_held] units, ``bought``
     [n_cand] units."""
     tv = D.turnover
@@ -586,7 +587,8 @@ def standard_objective(m, D, p, V):
     k = p.cost_weight * p.bidoffer_mult
     terms = dict(bidoffer_bonds=k * (A.cost_cash * V.traded).sum(),
                  bidoffer_derivs=k * (A.cost_deriv * V.traded).sum(),
-                 fx_cost=p.cost_weight * (A.cost * V.fx).sum(),
+                 # FX conversion is a trade too (fourth review m5): scaled alike
+                 fx_cost=k * (A.cost * V.fx).sum(),
                  carry=-p.carry_weight * (A.carry * V.post).sum())
     if p.cash_drag:                              # CORE-1: liquidity kept costs its drag
         terms['cash_drag'] = p.cash_drag * (A.fx * V.cash).sum()

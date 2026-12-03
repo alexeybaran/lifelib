@@ -92,14 +92,14 @@ class Strategy:
                              cash=cash, skipped=self.params.get('reinvest_skipped', 'renormalise'),
                              posting=posting)
 
-    def half_spreads(self, books, q, vals=None, fx=None, as_of=None, on='pvc'):
+    def half_spreads(self, books, q, vals=None, fx=None, as_of=None, on='pvc', ctx=None):
         """{cohort: per-package half-spread on price}: each instrument's bid-offer (by rating;
         a contract's own ``half_spread``; ``bond_cost`` where unrated).  With ``vals`` (unit
         values), ``fx`` and ``as_of`` the derivative part's bid-offer (``decision.deriv_cost``:
         an asset swap's swap, a hedged bond's FX forward or cross-currency swap) is added as a
         rate on the value ``on`` ('pvc' for sales, 'pv' for purchases at par)."""
         from types import SimpleNamespace
-        from .decision import bond_half_spread, deriv_cost, deriv_notional
+        from .decision import bond_half_spread, deriv_cost, deriv_notional, deriv_annuity_cost
         st = SimpleNamespace(bond_cost=self.params.get('bond_cost', 0.001),
                              bond_half_spread=tuple(self.params.get('bond_half_spread', ())),
                              swap_cost_bp_yr=self.params.get('swap_cost_bp_yr', 0.2),
@@ -111,27 +111,32 @@ class Strategy:
             hs = bond_half_spread(b, st)
             if vals is not None and fx is not None and as_of is not None \
                     and getattr(b, 'kind', 'legs') == 'legs' and b.npkg:
-                bk = getattr(b, 'book', b)
-                ten = np.asarray(bk.pk_last_month) - int(as_of) + 1
-                cd = deriv_cost(b, deriv_notional(b, fx), ten, st)
+                if ctx is not None:                 # the one measure (fourth review m2)
+                    cd = deriv_annuity_cost(b, ctx, st)
+                else:
+                    bk = getattr(b, 'book', b)
+                    ten = np.asarray(bk.pk_last_month) - int(as_of) + 1
+                    cd = deriv_cost(b, deriv_notional(b, fx), ten, st)
                 base = np.abs(np.asarray(getattr(vals[d], on), float))
                 hs = hs + np.divide(cd, base, out=np.zeros(len(cd)), where=base > 0)
             out[d] = hs
         return out
 
-    def fund(self, q, enc, books, vals, need, haircuts, as_of, C, rep, relief=None, fx=None):
+    def fund(self, q, enc, books, vals, need, haircuts, as_of, C, rep, relief=None, fx=None,
+             ctx=None, relief_free=0.0):
         """Sales to raise ``need`` (reporting): a TradePlan.  ``relief``: per-unit window
         receipts given up by a sale (after a decision, the cash-flow buffer's).  ``fx``
         [C] (reporting per unit): with it a package's derivative part is unwound at its
         bid-offer too (``half_spreads``)."""
         from . import funding_sale
-        hs = self.half_spreads(books, q, vals, fx, as_of)
+        hs = self.half_spreads(books, q, vals, fx, as_of, ctx=ctx)
         dq, raised, cost, hl = funding_sale(q, enc, books, vals, need, hs,
                                             self.params.get('sale_mode', 'priority'), haircuts,
                                             fx_cost=self.params.get('fx_cost', 0.0), rep=rep,
-                                            relief=relief)
+                                            relief=relief, relief_free=relief_free)
         return plan_from_dq(dq, books, vals, as_of, C, rep, cost, status='fund',
                             diagnostics=dict(need=float(need), raised=float(raised),
+                                             proceeds=float(funding_sale.last_proceeds),
                                              haircut=float(hl)))
 
 
@@ -186,7 +191,23 @@ class MandateStrategy(Strategy):
 
     def decide(self, inputs, trial=0, k=0):
         codes = inputs.settings.codes if inputs.settings is not None else None
-        return self.decisions(codes).decide(inputs, trial=trial, k=k)
+        plan = self.decisions(codes).decide(inputs, trial=trial, k=k)
+        # fourth review M1 (a setting, pending the owner): a relaxed decision measures its
+        # buffer rows with purchased gains counting, so it may buy derivatives gaining under
+        # every stress to shrink its measured violation; 'clip' re-decides a relaxed decision
+        # with the purchases' gains clipped (``purchase_gains=False``)
+        how = self.params.get('relaxed_purchase_gains', 'count')
+        if how not in ('count', 'clip'):
+            raise ValueError(f"relaxed_purchase_gains must be 'count' or 'clip', not {how!r}")
+        if how == 'clip' and plan.status == 'relaxed' and getattr(inputs, 'purchase_gains', False):
+            from dataclasses import replace
+            first = plan
+            plan = self.decisions(codes).decide(replace(inputs, purchase_gains=False),
+                                                trial=trial, k=k)
+            plan.diagnostics['relaxed_clip'] = dict(
+                floor_gap_counting=float(first.diagnostics.get('floor_gap', 0.0)),
+                relaxation_counting=first.diagnostics.get('relaxation', []))
+        return plan
 
 
 class RuleStrategy(MandateStrategy):

@@ -383,7 +383,7 @@ def test_monthly_reinvestment_in_the_saa(m, r):
         elif pl.method != 'fund':
             assert R.liquidity_pre(t) <= tgt + tol + 1e-6        # nothing left to invest
         assert 0.0 <= R.saa_drift(t) <= 1.0
-    assert n >= {29: 2, 30: 1}[r]       # the LP invests to target at decisions: less left over
+    assert n >= {29: 1, 30: 1}[r]       # the LP invests to target at decisions: less left over
 
 
 def test_rule_decision_does_not_leave_cash_idle(m):
@@ -525,7 +525,9 @@ def test_reinvestment_within_limits(m, r):
         assert len({c.get('issuer') for c in pool.contracts}) >= 3
     # (fourth round: the rule closes key-rate gaps with swaps instead of selling bonds, so it
     # holds less cash above the target -- three reinvestment months in run 29, four before)
-    assert n >= {29: 3, 30: 1, 43: 1, 44: 1}[r]
+    # (fourth review M2: the target reserves the next decision's requirement, so the rule
+    # reinvests in two months of run 29)
+    assert n >= {29: 1, 30: 1, 43: 1, 44: 1}[r]
 
 
 def test_reinvestment_merged_equals_unmerged(m):
@@ -708,10 +710,36 @@ def test_every_decision_holds_floor_and_post_buffer_or_reports_gap(m, s):
             need = R.cash_floor(t) + R.buffer_after(t)
             gap = R.floor_gap(t)
             tol = 1e-5 * max(need, 1.0) + 1.0
-            assert liq >= need - gap - tol, (s, r, t, liq, need, gap)
             if gap > tol:
                 assert _relief_left(R, t) <= tol, (s, r, t, gap, _relief_left(R, t))
+            # fourth review m1 (in place of an assertion true by floor_gap's definition): the
+            # funding after a decision is sized exactly -- it never sells beyond the need
+            if 'fund' in R.plan(t).method and gap <= tol:
+                assert liq - need <= tol, (s, r, t, liq - need)
     assert n >= 40
+
+
+@pytest.mark.parametrize('s', [0, 1, F.STRESS_DEC_ID])
+def test_funding_after_decision_counts_package_gains_given_up(m, s):
+    """Fourth review m1: the reviewer's suspected undersell, constructed (run 45): the
+    funding after decision 23 sells asset swaps whose payer swap gains under the worst stress
+    (a receiver swap makes rates-up the worst), so each sale raises the buffer by its window
+    receipts and that gain.  The sale is sized on both, re-measured on the book left: the
+    requirement (floor + the buffer after) is met exactly, neither short nor oversold."""
+    from almcore.portfoliolib import decision as dec
+    R, P, t = m.Path[s].Run[45], m.Path[s], 23
+    pl = R.plan(t)
+    assert 'fund' in pl.method
+    inp = R.Decision[t].inputs()
+    slack, k = dec.post_bracket(inp, *dec.post_units(inp, R.decision(t)['plan']))
+    key = {(int(c), int(w)): i for i, (c, w) in enumerate(zip(inp.held.cohort, inp.held.row))}
+    gain = sum(u * inp.held.dvd[key[(int(c), int(w))], k]
+               for c, w, u in zip(pl.sell_cohort, pl.sell_row, pl.sell_units))
+    assert k is not None and gain > 1000.0            # gains under the worst stress sold
+    liq = float(R.mh.liquidity(R.cash(t), P.fxv(t), R.REP, R.param('fx_cost')))
+    need = R.cash_floor(t) + R.buffer_after(t)
+    assert R.floor_gap(t) == 0.0
+    assert abs(liq - need) <= 1e-6 * need + 1.0, (liq, need)
 
 
 @pytest.mark.parametrize('s', [0, 1, F.STRESS_DEC_ID])
@@ -760,14 +788,19 @@ def test_rule_rebalancing_sales_capped(m):
     assert tv['sales'] == pytest.approx(tv['discretionary_sales'] + tv['forced_sales'])
 
 
-def test_purchased_derivative_gains_do_not_cancel_the_buffer(m):
-    """Third review F3, as the owner decided (2026-12-03): what deters derivative use is the
-    bid-offer of every derivative trade in the objective (``bidoffer_derivs``), not a clip.
-    At the default (no clip, multiplier 1) the LP's feasible decisions (runs 1 and 30, month
-    23, paths 0 and 9003) buy no derivatives that gain under every named stress.  In the
-    reviewer's 90% variant of run 25 -- infeasible (the USD minimum share), so the LP
-    relaxes and the bid-offer carries no weight -- such purchases remain at every multiplier;
-    the clip (``purchase_gains=False``, a setting, default off) removes them."""
+def test_relaxed_decision_purchased_gains_under_each_setting(m):
+    """Fourth review M1 (the owner's choice, pending): what a relaxed decision does with
+    purchased derivatives' stressed gains, documented under each setting -- not asserted as
+    correct.  Feasible decisions at the default (runs 1 and 30, month 23, paths 0 and 9003)
+    buy no derivatives that gain under every named stress.  The reviewer's 90% variant of
+    run 25 (month 23) is relaxed under every setting:
+
+    * ``relaxed_purchase_gains='count'`` (default): the least relaxation buys derivatives
+      gaining under both stresses (about +12.2k / +16.2k), which lower the measured cash
+      shortfall to about 44.9k at the price of about 6.2M of key-rate breach;
+    * ``'clip'`` (clip when relaxed): no such purchase; shortfall about 57.7k, key-rate
+      breach about 1.1M.
+    The multiplier does not move either (the relaxation's weights choose)."""
     from dataclasses import replace
     from almcore.portfoliolib import StrategySpec, strategy as pfs
 
@@ -777,19 +810,30 @@ def test_purchased_derivative_gains_do_not_cancel_the_buffer(m):
     for s, r in ((0, 1), (0, 30), (F.STRESS_DEC_ID, 30)):
         R = m.Path[s].Run[r]
         inp = R.Decision[23].inputs()
-        assert inp.purchase_gains                        # the default: no clip
-        g = gains(inp, R.decision(23)['plan'])
-        assert min(g) <= 1.0, (s, r, g)
+        assert inp.purchase_gains                        # the default: gains count
+        assert min(gains(inp, R.decision(23)['plan'])) <= 1.0, (s, r)
     R = m.Path[0].Run[25]
-    base = replace(R.Decision[23].inputs(), floor=0.9 * R.value_pre(23))
+    inp = replace(R.Decision[23].inputs(), floor=0.9 * R.value_pre(23))
     out = {}
-    for pg in (True, False):
-        inp = replace(base, purchase_gains=pg)
-        sp = pfs.make(StrategySpec('mandate', (('operating_cash', 0.70),)), m.Strategy.defaults)
-        pl = sp.decide(inp)
-        out[pg] = (gains(inp, pl), pl.status)
-    assert out[True][1] == 'relaxed' and min(out[True][0]) > 1.0e3
-    assert min(out[False][0]) <= 1.0
+    for how in ('count', 'clip'):
+        for mult in (1.0, 5.0):
+            sp = pfs.make(StrategySpec('mandate', (('operating_cash', 0.70),
+                                                   ('relaxed_purchase_gains', how),
+                                                   ('bidoffer_mult', mult))),
+                          m.Strategy.defaults)
+            pl = sp.decide(inp)
+            assert pl.status == 'relaxed'
+            rel = pl.diagnostics['relaxation']
+            out[how, mult] = dict(gains=gains(inp, pl),
+                                  short=sum(v for n, _, v in rel if n.startswith('mincash')),
+                                  kr=sum(v for n, _, v in rel if n.startswith('kr[')))
+    for how in ('count', 'clip'):
+        assert out[how, 1.0]['short'] == pytest.approx(out[how, 5.0]['short'], rel=1e-6)
+    c, k = out['count', 1.0], out['clip', 1.0]
+    assert min(c['gains']) > 1.0e4 and c['short'] == pytest.approx(44_897, rel=0.01)
+    assert c['kr'] == pytest.approx(6.2e6, rel=0.02)
+    assert max(abs(x) for x in k['gains']) <= 1.0 and k['short'] == pytest.approx(57_739, rel=0.01)
+    assert k['kr'] == pytest.approx(1.08e6, rel=0.02)
 
 
 def test_swap_bought_off_mid_value_margin_no_fee(m):
@@ -867,9 +911,13 @@ def test_every_family_pays_a_bid_offer(m):
                 b = R.cohort(int(h.cohort[i]))
                 if getattr(b, 'kind', 'legs') == 'legs':
                     w = int(h.row[i])
+                    bk, dt = b.book, int(R.ctx(t).date)       # derivative flows left
+                    alive = any(bool(bk.lg_deriv[l]) and
+                                bk.a['cf_date'][bk.a['cf_lo'][l]:bk.a['cf_lo'][l + 1]].max() > dt
+                                for l in bk.pk_leg[bk.pk_lo[w]:bk.pk_lo[w + 1]])
                     seen.setdefault(str(b.pk_family[w]), []).append(
-                        (h.cost_cash[i], h.cost_deriv[i], h.deriv[i], bool(b.pk_has_deriv[w]),
-                         abs(h.vcash[i]) > 0))
+                        (h.cost_cash[i], h.cost_deriv[i], h.deriv[i],
+                         bool(b.pk_has_deriv[w]) and alive, abs(h.vcash[i]) > 0))
     assert {'BOND', 'FRN', 'IRS', 'FXFWD', 'HEDGED_FX_BOND', 'FX_FWD_BOND',
             'ASSET_SWAP'} <= set(seen), sorted(seen)
     for f, xs in seen.items():
@@ -886,12 +934,24 @@ def test_every_family_pays_a_bid_offer(m):
     t = 11
     pool = R.Decision[t].pool()
     hsb = R.strategy().half_spreads({0: pool}, (0,))[0]
-    hsd = R.strategy().half_spreads({0: pool}, (0,), {0: assetlib.values(pool, R.ctx(t))},
-                                    P.fxv(t), t)[0]
+    uv = assetlib.values(pool, R.ctx(t))
+    hsd = R.strategy().half_spreads({0: pool}, (0,), {0: uv}, P.fxv(t), t, ctx=R.ctx(t))[0]
     fam = np.array([str(x) for x in pool.pk_family])
     pkg = (fam == 'HEDGED_FX_BOND') | (fam == 'ASSET_SWAP')
     assert pkg.any() and np.all(hsd[pkg] > hsb[pkg])
     assert np.allclose(hsd[fam == 'BOND'], hsb[fam == 'BOND'])
+    # fourth review m2: one measure of a derivative's bid-offer -- the strike's cost at entry
+    # (``pool_dcost``), the unwind's (``deriv_annuity_cost``, the unit tables') and a funding
+    # sale's (the rate on the cash value) agree on every derivative candidate
+    st = R.Decision[t].settings()
+    st = st if not isinstance(st, dict) else dec.Settings(**st)
+    one = dec.deriv_annuity_cost(pool, R.ctx(t), st)
+    dc = R.Decision[t].pool_dcost()
+    hd = np.asarray(pool.book.pk_has_deriv, bool)
+    assert hd.sum() >= 10 and np.all(one[hd] > 0)
+    assert one[hd] == pytest.approx(dc[hd], rel=1e-9)
+    pvc = np.abs(np.asarray(uv.pvc, float))
+    assert ((hsd - hsb) * pvc)[pkg] == pytest.approx(one[pkg], rel=1e-9)
 
 
 def test_package_derivative_struck_off_mid(m):
@@ -986,6 +1046,65 @@ def test_rule_key_rates_by_swaps(m, t):
     bo = {k: v['turnover']['bidoffer_bonds'] + v['turnover']['bidoffer_derivs']
           for k, v in res.items()}
     assert bo['swaps'] < 0.8 * bo['bonds']
+
+
+@pytest.mark.parametrize('r', [29, 30, 31, 32, 41, 42, 43, 44])
+def test_reinvestment_target_is_the_decision_requirement(m, r):
+    """Fourth review M2: the monthly reinvestment's target and a decision's requirement are
+    one function -- floor + the cash-flow bracket on the book held -- and the target
+    reserves, with the month's information, the requirement of every month up to the next
+    decision (``reinvest_target='next_decision'``).  (1) At a decision m the forced need is
+    exactly floor + bracket on the book held - liquidity.  (2) The target at m - 1 projects
+    the requirement at m; the actual requirement differs from that projection only by the
+    month's information: the floor, the window's cash flows (the liability valuation close
+    when a close falls at m; the receipts expected -- the month's trades and fixings) and the
+    stressed change, with R_act - R_proj = dfloor - (dsum cf + dworst) exactly where both
+    brackets bind and |R_act - R_proj| <= |dfloor| + |dsum cf| + |dworst| always; without a
+    new close the window's flows move by less than 5% of the requirement."""
+    from almcore.portfoliolib import buffers as BF
+    R = m.Path[0].Run[r]
+    H = R.param('buffer_months')
+    mode, capg = R.param('buffer_mode'), R.param('buffer_cap_gains')
+
+    def worst(sc):
+        return float(BF.value_change(sc, mode).min()) if np.size(sc) else 0.0
+    checked = 0
+    for t in range(R.v0() + 1, R.last() + 1):
+        if not R.is_decision(t):
+            continue
+        tv = R.decision(t)['plan'].diagnostics['turnover']
+        req = R.cash_floor(t) + R.buffer_on(t, False)
+        assert tv['forced_need'] == pytest.approx(max(0.0, req - R.liquidity_pre(t)),
+                                                  rel=1e-9, abs=1e-6)
+        u = t - 1
+        if R.is_decision(u) or u < R.v0() or R.param('reinvest_target') != 'next_decision':
+            continue
+        cf_p = R.cf_extended(u, H + 1)
+        sc_p, sc_a = R.stressed_change(u, False), R.stressed_change(t, False)
+        b_p = BF.bracket(cf_p[1:H + 1], sc_p, mode, capg)
+        b_a = R.buffer_on(t, False)
+        r_proj = R.cash_floor(u) + b_p
+        r_act = R.cash_floor(t) + b_a
+        # the k = 1 term of the target at u is this projection, less the month's flow
+        assert R.target_buffer(u) >= b_p - float(cf_p[0]) - 1e-6
+        dfloor = R.cash_floor(t) - R.cash_floor(u)
+        cf_a = R.buffer_cf(t, False)
+        dsum = float(cf_a.sum() - cf_p[1:H + 1].sum())
+        dworst = worst(sc_a) - worst(sc_p)
+        if b_p > 0 and b_a > 0:
+            assert r_act - r_proj == pytest.approx(dfloor - (dsum + dworst), rel=1e-9, abs=1e-6)
+        assert abs(r_act - r_proj) <= abs(dfloor) + abs(dsum) + abs(dworst) + 1e-6
+        if R.floor_close(u) == R.floor_close(t):     # no new close: receipts and fixings only
+            assert abs(dsum) <= 0.05 * max(r_act, 1.0), (t, dsum, r_act)
+        checked += 1
+    assert checked >= 1 or R.param('reinvest_target') != 'next_decision'
+    # the decision no longer raises by selling what the month's reinvestment bought: the LP
+    # with monthly reinvestment force-sells as much as without it (run 1)
+    if r == 30:
+        for s in (0, 1, F.STRESS_DEC_ID):
+            a = m.Path[s].Run[30].decision(23)['plan'].diagnostics['turnover']
+            b = m.Path[s].Run[1].decision(23)['plan'].diagnostics['turnover']
+            assert a['forced_need'] == pytest.approx(b['forced_need'], rel=1e-6, abs=1e-6)
 
 
 def test_buffer_no_lookahead(m):

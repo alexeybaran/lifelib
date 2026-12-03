@@ -103,10 +103,16 @@ SPECS = {
     30: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('between', 'reinvest'),)),
                 label='LP annually, reinvestment monthly'),
     31: RunSpec(horizon=T, strategy=StrategySpec('rule', (('between', 'reinvest'),
-                                                          ('reinvest_issuers', 2))),
+                                                          ('reinvest_issuers', 2),
+                                                          # monthly cohorts to merge: the earlier
+                                                          # target (fourth review M2 reserves more)
+                                                          ('reinvest_target', 'current'))),
                 merge=MergePolicy(threshold=3), label='reinvestment over 2 issuers, merged above 3'),
     32: RunSpec(horizon=T, strategy=StrategySpec('rule', (('between', 'reinvest'),
-                                                          ('reinvest_issuers', 2))),
+                                                          ('reinvest_issuers', 2),
+                                                          # monthly cohorts to merge: the earlier
+                                                          # target (fourth review M2 reserves more)
+                                                          ('reinvest_target', 'current'))),
                 label='reinvestment over 2 issuers, not merged'),
     # third review m7: an issuer limit with no exemption -- reinvestment clips leave cash
     38: RunSpec(horizon=T, strategy=StrategySpec('rule', (('between', 'reinvest'),
@@ -201,6 +207,21 @@ def specs():
     out[28] = RunSpec(horizon=T, opening=hp, strategy=StrategySpec('rule', (('buffer_use', 'margin'),
                                                                         ('buffer_method', 'stress'))),
                       label='hedged, rule, stress buffer reserved for margin')
+    # fourth review m1: funding after a decision selling packages whose derivative part gains
+    # under the worst stress -- asset swaps (bond + payer IRS: a gain when rates rise) with a
+    # receiver swap that makes rates-up the worst stress; the decision holds ('none') and a
+    # 50% operating cash forces the funding rule to sell the asset swaps
+    ob = U.opening_book()
+    asw = np.array([c.get('family') == 'ASSET_SWAP' for c in ob.contracts], float)
+    from almcore.assetlib import books as _bk
+    rcv = _bk.prepare([U.irs('USD', U.serial(2024, 11, 15), 10, 0.040, False, 'CPTY1')],
+                      U.conventions())
+    out[45] = RunSpec(horizon=T, opening=Position(books=((0, ob), (-3, rcv)),
+                                                  units=(U.opening_weights() * asw * 4.0e5,
+                                                         np.array([1.5e6])),
+                                                  cash=(('USD', 2.0e5),)),
+                      strategy=StrategySpec('none', (('operating_cash', 0.50),)),
+                      label='asset swaps sold for funding, receiver swap: package gains removed')
     # the payer swap alone, the default (forward) buffer: settlements against margin (test iii)
     out[33] = RunSpec(horizon=T, opening=Position(books=((-3, hp.books[1][1]),),
                                                   units=(hp.units[1],)),
