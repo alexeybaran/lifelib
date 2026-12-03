@@ -886,6 +886,109 @@ dumped inputs, with the book scaled by 1 + REL N(0, 1) in two draws:
     no pass solve). Whole-run decision times with and without it (9.6-12.5 s) lie within the
     run-to-run spread.
 
+## Eighth check of 62db253 (merged): the follow-up batch
+
+Code at `21ec835`, on top of the merge (`b7fbf16`), with the owner's decisions of 2026-12-03 (the
+'hybrid' reinvestment source; strategy questions closed as settings; a "write your own
+strategy" contract). The cycle's raw output is in `results/eighth_check/cycle_21ec835/`. The fixture's rule decisions are in
+`results/eighth_check/gaps.jsonl` (`bench/rule_gaps.py`, rule decisions only).
+
+**What INTERFACES.md changes** (stated for the sessions building on the merged core).
+* Additive:
+  * `portfoliolib.plan_from_units` (also exported with `DecisionInputs`, `liquidity`,
+    `post_buffer`);
+  * `compile.strategy_env`;
+  * §4a, "Write your own strategy";
+  * new diagnostics in `kr_rebalance`: `hold_back_rounds`, `hold_back_capped`,
+    `purchases_given_back`.
+* Changed defaults or behaviour:
+  * **`reinvest_source` defaults to 'hybrid'** (was 'saa'; owner);
+  * the tie-break face and accept test;
+  * the phases of a relaxed decision;
+  * derivative sale-group codes (now `DERIV0 + ((cohort + 2^20) << 24) + row`).
+* No cell, signature or `TradePlan` field changed.
+
+| # | Finding | Change | Evidence / test |
+|---|---|---|---|
+| m-1 | an opening-book derivative (negative origin cohort) got a sale-group key below DERIV0 and decoded as a bond group: naming its column raised IndexError (`Model.to_lp`, the explanation of an unbounded decision) | the key offsets the cohort: DERIV0 + ((cohort + 2^20) << 24) + row, decoded alike; out-of-range ids raise | `test_every_lp_name_resolves_with_opening_derivatives` (decision path 0, run 21, month 11: every column and row named, `to_lp` writes) |
+| m-2 | the keyed third phase did not make relaxed decisions reproducible | the cause was phase 2, not the keys: it capped the relaxation at phase 1's solved value (+1e-9), a row whose right-hand side carries the solver's noise, and the plan sat on it. With or without keys, 12 of 16 relaxed fixture plans moved with the seed, by up to 4.3e-3 units. Each phase is now taken over the previous phase's optimal face, as the main pass does: columns with a reduced cost beyond 2e-10 fixed at their bound, rows with a dual beyond it held at theirs. A face that does not solve falls back to the capped row | relaxed plans under seeds 7 / 13 and two 1e-12 perturbations: at most 1.4e-6 units, no position appears or goes. `test_lp_plan_independent_of_solver_noise` now runs all four paths and runs 1, 30, 62, 25, 10 |
+| m-3 | the face (2e-10 + 1e-6 \|c_j\|) scaled with carry, not bid-offer, so the keys could override bid-offer differences up to 3e-5; a rejected pass lost every tie; the accept test failed at z ~ 0 | the face is exact, 2e-10 (twice the dual tolerance); the relative part `LEX_RTOL` is 0. The accept bound is LEX_ACCEPT \|z\| + 2e-10 x units moved. A rejected pass is retried on a face ten times narrower | `test_tiebreak_face_independent_of_carry_and_background[1e-3, 0.1, 10]` (the review's pair with carry 40x bid-offer and a background objective 1e6x: a 1e-6 to 3e-5 difference is never overridden; exact ties ordered by the keys, also at z ~ 0) |
+| m-4 | run 13 left 13 keys 'other', 5 of them with the margin binding while purchases were kept | the final overlay repeats while it still trades (hold back, give back, plan, execute; up to six rounds; in the 'bonds' setting the plan makes one pass). A key the last plan gave no reason for gets the cap that binds the par swap there on the final book | `test_rule_closes_key_rate_gaps_before_buying` now also asserts no 'other' and no capped hold-back; fixture: 0 'other' keys, no margin-room gap with purchases kept |
+| m-5 | held-swap unwinds were not ladder-capped; the ladder 'cut' branch did not try them | unwinds are capped by the simulated ladder like every other action (a cut is labelled 'ladder'). The cut branch still strikes nothing at its key: unwinding a held swap with the risk of the decision's own purchase there is the unwind-and-restrike pattern the sixth check removed (`test_rule_overlay_one_direction_per_key...`) | ladder short on the fixture: 44 decisions, sum 11.2 (62db253: 42, 25.4) |
+| m-6 | idle cash after the hold-back, up to 605 | what the re-made overlay no longer needs is bought again, the units undone last first, then held back again for what that moves (`purchases_given_back`) | idle above floor + post-trade buffer in the 30 hold-back decisions: sum 830, worst 91 (62db253: 2,113, worst 605); 1,772 given back |
+| m-7 | REPORT errors | the month-11 table now has path 1's own f23970d values (2,457,048 / 3,435,472 / 326,335); 224 rule decisions (the 4 LP decisions of run 19 were counted); the run 24 sentence corrected; the m5 row marked refuted | `bench/report_review7.py`, `results/seventh_check/tables.md` |
+| m-8 | the book cache's version missed the schema, kernels, CSA classes, the BondPortfolio model, numpy | the version hashes the asset, scenario, market and portfolio libraries' sources, the universe, `prepare_books`, the BondPortfolio model's files and numpy's version. The schedule cache's version adds the BondPortfolio model | -- |
+| m-9 | a dead guard (margin sale after a purchase) | removed, with a comment on why the order holds | -- |
+| m-10 | hold_back stopped silently after 8 rounds | runs until the plan fits, with a safety cap of 40; `hold_back_rounds`, `hold_back_capped` reported | the M1 test asserts it never caps (fixture: at most 7 rounds) |
+| m-11 | fingerprint missed the templates, netting / CSA / package fields; `compare` crashed on error lines | every attribute of each LegBook (contracts, names, package fields; strings as text) and of the attached opening book; templates by month; `compare` reports error items | fixture: 0 of 211 common items differ from `results/seventh_check/fingerprint_4a80b64.jsonl` |
+| owner | 'hybrid' the default reinvestment source; strategy questions closed as settings | `build.DEFAULTS['reinvest_source'] = 'hybrid'`; the fixture's and W1's runs measured with 'saa' keep it explicitly (`_explicit_saa`); REPORT's owner list closed | `test_owner_reinvestment_defaults` |
+| owner | a prototype flexible enough for other strategies | INTERFACES §4a: what a strategy reads, returns, and what the core does around it; `plan_from_units`; `tests/example_strategy.py` (equal weight, 30 lines) as fixture run 68 and parity run 4. Writing it touched the core in two places: `plan_from_units` (a strategy had to fill twenty TradePlan fields consistently with the unit tables) and `compile.strategy_env` (the compiler could not import a strategy module outside the core tree) | `test_strategy_written_outside_the_core`, `test_identities[68]`, `test_replay_exact[0-68, 9001-68]`; compiled in the parity model (live = exported, compiled within 9.1e-13) |
+| 8 | 'decision' as reinvestment source | documented in INTERFACES as not recommended, with the numbers (fixture 10-50x the amplification of 'saa'; W1 run 11 4.33% -> 7.85% from a 2.2k-unit difference at the first decision; turnover per decision bimodal) | -- |
+
+**The fixture** (`results/eighth_check/gaps.jsonl`, 224 rule decisions, 4 paths):
+* gap left 16,619,136 (62db253: 16,639,420; a50f502: 26,298,970);
+* by cause: ladder 2,458,294, notional 7,560,922, no swap 4,618,682, margin room 1,981,239;
+  'other' 0;
+* run 13 ('bonds') 22,653 (25,636) at the same turnover.
+
+**On the tie-break** (eighth check m-3, the orchestrator's note):
+* Reproducibility now rests on the solver's tolerances (dual 1e-10, primal 1e-9).
+* On the fixture and on W1 the plans are as stable with the pass disabled: on W1, 0 of 196
+  differ either way.
+* The pass is a backstop. It orders exact ties, which the solver's pivoting would otherwise
+  settle by seed.
+
+**The cycle** (`cycle_21ec835/fullcycle.log`):
+* Tests: library 60 (pure 25 + 1 skipped), model 132, live 5.
+* live == exported == compiled on the parity model, now with the example strategy as run 4:
+  live = exported, compiled within 9.1e-13.
+* W1 exported = compiled over 600 months on runs 0-4, 11 and 12: worst relative difference 0.
+* Compile: W1 753 s, 4,283 MB; parity model 619 s; no undeclared range. The trace runs follow
+  the new default source ('hybrid').
+* W1 run 0: 14.56 s (min of 7).
+* Tie-break on W1, 196 decisions alone:
+  * the earlier mechanism (tolerances 1e-7): 24 plans differ;
+  * the same tolerances as now without the pass: 0;
+  * with the pass: 0 differ, the pass changes no plan and rejects none.
+  * Whole runs at seeds 7 / 13: 0 of 599 months differ on runs 2, 4, 11, 12.
+* Sensitivity at 1e-7, as before: runs 2, 4, 11 and 12 change in proportion to the
+  perturbation; runs 5 and 7 (bid-offer x0) have near-tie switches, the largest a bid-offer
+  change of 0.039.
+* Fingerprint (`fingerprint_21ec835.jsonl`) against `fingerprint_4a80b64.jsonl`:
+  * every input and pre-decision item is identical. Four items of the opening book differ only
+    in the hashing format (same sums; the hash now includes the attribute name).
+  * Runs 5 and 7 change at month 11, their first decision: the bid-offer x0 plans follow the
+    exact face.
+
+**W1** (`cycle_21ec835/w1_trading.jsonl` against `results/seventh_check/cycle_4a80b64/`; runs
+labelled by setting):
+
+| run | label | source / target | turnover, 4a80b64 | now | trading cost, 4a80b64 | now | gap left (rule), 4a80b64 | now |
+|---|---|---|---|---|---|---|---|---|
+| 0 | W1 rule, all | -- (no reinvestment) | 0.00% | 0.00% | 3,488 | 3,492 | 573,346 | 622,854 |
+| 2 | W1 mandate | -- (no reinvestment) | 1.68% | 1.68% | 7,434 | 7,434 | 0 | 0 |
+| 4 | W1 LP annually + monthly reinvestment | saa / next_decision | 12.25% | 12.25% | 7,976 | 7,976 | 0 | 0 |
+| 9 | W1 rule, key rates by swaps | -- (no reinvestment) | 1.52% | 1.52% | 4,000 | 4,006 | 5,382,016 | 5,372,956 |
+| 10 | W1 rule, key rates by bond sales | -- (no reinvestment) | 18.82% | 19.23% | 13,601 | 13,940 | 27,455,530 | 28,564,942 |
+| 11 | W1 LP + reinvestment in the decision's purchases | decision / next_decision | 7.85% | 7.85% | 8,231 | 8,231 | 0 | 0 |
+| 12 | W1 LP + reinvestment hybrid | hybrid / next_decision | 5.71% | 5.71% | 8,197 | 8,197 | 0 | 0 |
+| 13 | W1 LP + reinvestment, target 'current' | saa / current | 12.32% | 12.32% | 8,514 | 8,514 | 0 | 0 |
+| 14 | W1 LP + reinvestment, target 'at_next_decision' | saa / at_next_decision | 12.25% | 12.25% | 7,976 | 7,976 | 0 | 0 |
+
+* The LP runs are unchanged to the digit. Their plans have no ties the exact face would order
+  differently.
+* The default source changed to 'hybrid', but the measured runs keep their settings explicitly:
+  run 4 'saa', run 12 'hybrid', run 11 'decision'.
+* The rule runs move by the follow-up's rule changes:
+  * held-swap unwinds are ladder-capped (m-5);
+  * the overlay repeats while it trades;
+  * the held-back cash is given back (m-6).
+  Specifically:
+  * run 10 ('bonds'): 18.82% -> 19.23%; its whole gap is held by the derivative notional limit;
+  * run 0: 3,488 -> 3,492; its gap by cause: notional 490k, margin room 133k (only in
+    decisions with no bond purchase kept), other 57;
+  * run 9: unchanged to 0.01%.
+
 ## Traceability: every item and owner decision
 
 | Item / decision | Implemented in | Tested by |
