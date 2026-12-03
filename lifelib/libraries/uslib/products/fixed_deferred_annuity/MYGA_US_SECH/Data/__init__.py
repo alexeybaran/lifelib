@@ -794,14 +794,16 @@ def rate_scenario_steps():
 
 
 def rate_scenario_by_number():
-    """:func:`rate_scenario_steps` keyed by the scenario's number.
+    """:func:`rate_scenario_steps` keyed by the scenario's number, sorted.
 
-    Numbered as :func:`scenario_number` numbers the scenarios.
+    Numbered as :func:`scenario_number` numbers the scenarios, and sorted by number and
+    month, so that each scenario's rows are in month order whatever the file's order, as
+    the released model sorts each scenario's (t, level) pairs.
     """
     number = {}
     for key, _ in rate_scenario_steps().groupby(level="scenario_id"):
         number[key] = len(number) + 1
-    return rate_scenario_steps().rename(index=number, level="scenario_id")
+    return rate_scenario_steps().rename(index=number, level="scenario_id").sort_index()
 
 
 def wd_schedules():
