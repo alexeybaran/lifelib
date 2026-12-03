@@ -51,8 +51,14 @@ naming the missing column or every point that fails it. It also refuses a policy
 issued more than ``future_horizon_mth`` months after the valuation date, 120 months as
 shipped: future new business is written over a stated horizon, so that no frame runs
 longer than cover from issue plus that horizon. Set to 0, the Reference refuses future
-new business altogether. Whether a point is still in cover at the valuation date is a
-rule of the product rather than of the table, and ``Projection.proj_len`` checks it.
+new business altogether. A longer horizon projects in modelx, but the compiled model's
+caches are sized for the shipped 120 months (``spec_sec.py``): it needs ``t`` there raised
+to 12 x 77 + the horizon + 2 and a rebuild, or a frame longer than 1,044 months raises
+``IndexError`` compiled, naming nothing, at the first month past the caches. Whether a
+point is still in cover at the valuation date, and whether the contract issues it, are
+rules of the product rather than of the table, and ``Projection.proj_len`` checks them,
+against three Projection References the caches are sized from as they are from the
+horizon: ``expiry_age``, ``issue_age_min`` and ``policy_term_min``.
 
 **The projection reads** :func:`model_points`, the table with each point's premium
 schedule number as a column, ``premium_schedule``, and the tables where it uses them:
@@ -74,9 +80,28 @@ rate that is not a finite number; a shock-lapse table with no bucket. A key writ
 float, a policy year ``1.0`` or an age ``35.0``, is read by its value, as ``Term_US_S``'s
 lookups match it.
 
+**A value a capped rate, a min or a max reads is a finite number,** or it is refused
+when its table is first read, naming the file, the column and every line or point at
+fault. ``Projection.mort_rate`` caps the annual rate with ``min``, and the notes' M(1)
+rule and the post-level-term grading bound theirs with ``min`` and ``max``. Each keeps
+its first argument unless a later one compares smaller, or larger, and no comparison
+with NaN holds, so each is written with the value first and the bound second, and a NaN
+would stay NaN; but an infinity is a number, which the cap reads as 1, certain death. So
+every value they read is checked, over its whole column, and a blank, text or infinite
+one is refused: a factor of *class_factor_table.csv*, by ``rate_class``, whether or not
+a point carries the class; a rate of *mort_table.csv*, by age; a premium of
+*premium_rates.csv*, by schedule and policy year, whether or not a point carries the
+schedule; an ``age_at_entry`` and a ``plt_mort_factor_override``, by ``point_id``. A blank
+override is the notes' rule, and is left so. ``Term_US_S`` met each only when a projection
+reached it: it raised on text and on a blank or infinite age, read an infinite factor, base
+rate or M(1) override as certain death at its cap and a negative infinite override as its
+grading's floor, 2.0, without a word, and projected NaN or an infinity from any other such
+value.
+
 To swap in a licensed mortality basis, replace ``mort_table.csv`` with a same-schema
 file, or point ``mort_table_file`` at a different name, then clear the cache. No
-formula changes.
+formula changes. A compiled model clears no cache, so there the name is set on a package
+just imported, before anything is read.
 """
 
 from modelx.serialize.jsonvalues import *
@@ -176,21 +201,19 @@ def mort_table():
 
 def class_factor_table():
     """The underwriting-class factors, read from *class_factor_table.csv*."""
-    return pd.read_csv(input_dir() / class_factor_file, index_col="rate_class")  # noqa: F821
+    return pd.read_csv(input_dir() / class_factor_file,             # noqa: F821
+                       index_col="rate_class")
 
 
 def shock_lapse_table():
-    """The shock-lapse buckets by jump ratio, read from *shock_lapse_table.csv*: one or
-    more, or the table is refused."""
-    table = pd.read_csv(input_dir() / shock_lapse_file)              # noqa: F821
-    if len(table) < 1:
-        raise ValueError(f"{shock_lapse_file} has no bucket")        # noqa: F821
-    return table
+    """The shock-lapse buckets by jump ratio, read from *shock_lapse_table.csv*."""
+    return pd.read_csv(input_dir() / shock_lapse_file)               # noqa: F821
 
 
 def model_points():
     """The model point table as the projection reads it: :func:`model_point_table`, with
-    the number :func:`premium_schedule` gives each point as a column, ``premium_schedule``.
+    each point's face-amount band, :func:`band`, and the number :func:`premium_schedule`
+    gives it as columns, ``band`` and ``premium_schedule``.
 
     The checks of the columns the projection reads run here, when the table is loaded:
     :func:`point_id`, :func:`age_at_entry`, :func:`policy_term`, :func:`prem_cycle`,
@@ -205,6 +228,7 @@ def model_points():
     class_factor()
     plt_mort_factor_override()
     table = model_point_table().copy()
+    table["band"] = band()
     table["premium_schedule"] = premium_schedule()
     return table
 
@@ -442,6 +466,30 @@ def premium_schedule():
     for i in range(len(plans)):
         out[i] = number.get((plans[i], sexes[i], classes[i], int(band()[i])), 0)
     return out
+
+
+def shock_lapse_buckets():
+    """The number of jump-ratio buckets in *shock_lapse_table.csv*: one or more, or the
+    table is refused."""
+    n = len(shock_lapse_table())
+    if n < 1:
+        raise ValueError(f"{shock_lapse_file} has no bucket")
+    return n
+
+
+def shock_lapse_jump_lo():
+    """Each bucket's lower bound on the jump ratio, exclusive: float64 [bucket]."""
+    return shock_lapse_table()["jump_lo"].to_numpy(dtype="float64")
+
+
+def shock_lapse_jump_hi():
+    """Each bucket's upper bound on the jump ratio, inclusive: float64 [bucket]."""
+    return shock_lapse_table()["jump_hi"].to_numpy(dtype="float64")
+
+
+def shock_lapse_bucket_rate():
+    """Each bucket's shock lapse rate **[std]**: float64 [bucket]."""
+    return shock_lapse_table()["shock_lapse_rate"].to_numpy(dtype="float64")
 
 
 

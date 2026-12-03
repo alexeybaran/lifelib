@@ -10,10 +10,17 @@ projecting model point 4, the anchor cell in force 126 months at the valuation d
 
     >>> Projection[4].result_cf()          # one row per month from the valuation date
     >>> Projection[4].result_pols()        # the counts behind it
-    >>> Projection.point_id = 2            # or switch the default
+    >>> Projection.point_id = 2            # or switch the default, before it computes
+
+Compiled, no cache is ever cleared: set ``point_id``, like every Reference, on a model
+just imported, before anything is computed, or project through ``Projection[n]``. modelx
+recomputes what a Reference reaches when it is set; a compiled ItemSpace takes the
+References when it is made and keeps every value it has computed until it is deleted,
+and the base ``Projection`` and ``Data`` keep theirs for good.
 
 This is :mod:`~.Term_US_S` taught to run in force at a valuation date, as lifelib's
-``basiclife.BasicTerm_SE`` extends ``basiclife.BasicTerm_S``. A formula of
+``basiclife.BasicTerm_SE`` extends ``basiclife.BasicTerm_S``, and then made to compile, as
+``basiclife.BasicTerm_SC`` is made from ``basiclife.BasicTerm_S``. A formula of
 :mod:`~.Term_US_S` is rewritten where it depends on where the projection starts, where it
 must answer for a month outside cover, or where it read a month far ahead of its own. The
 ``min`` of the notes' M(1) rule and the ``max`` of the PLT grading,
@@ -22,13 +29,12 @@ bounds second, as :func:`mort_rate` writes its cap, ``min(q, 1.0)``, in both mod
 that a NaN stays NaN; wherever its argument is a number, each is the float it would be
 with its bound first. Every other formula is :mod:`~.Term_US_S`'s own, :func:`mort_rate`
 among them. ``products/term_life/model-sec.md`` lists the rewritten cells with the reason
-for each.
-
-Each attribute is read from the point's row, :func:`model_point`, the row of
-``Data.model_points`` at ``point_id``; each table is read where it is used, by ``.loc``.
-The premium schedule is keyed by its number, ``premium_schedule``, a column of the row,
-and the timings and phases are int codes: ``BEF_NB`` 0 and ``BEF_DECR`` 1, ``PRE_ISSUE``
-0, ``LEVEL`` 1, ``PLT`` 2 and ``EXPIRED`` 3, each an int Reference.
+for each. Making it compile changed how each cell reads its inputs and spells its codes, and
+no number: every model point attribute a projection cell uses is read from the point's
+row, :func:`model_point`, the row of ``Data.model_points`` at ``point_id``; every table
+is read where it is used, by ``.loc``, the premium schedule keyed by its number,
+``premium_schedule``, a column of the row; and every timing and phase is an int code
+(*Codes*, below).
 
 .. rubric:: Input data
 
@@ -127,6 +133,29 @@ issue month. The recursion's base is :func:`t_entry`, the first month on the boo
 nothing is counted outside cover (:func:`is_active`): before issue every count, and so
 every cash flow, is zero.
 
+.. rubric:: Codes
+
+What :mod:`~.Term_US_S` spells as text, a timing or a phase, is here an int Reference
+named as the text it replaces, so that every cell takes and returns C numbers. A call
+site reads as it did, less the quotes: ``pols_if_at(t, BEF_DECR)``.
+
+=============  =====  ===========================================================
+Reference      Value  Meaning
+=============  =====  ===========================================================
+BEF_NB         0      :func:`pols_if_at`: the count carried in from month t - 1
+BEF_DECR       1      :func:`pols_if_at`: that count plus month t's new business
+PRE_ISSUE      0      :func:`phase`: before issue
+LEVEL          1      :func:`phase`: in the level period
+PLT            2      :func:`phase`: after the level period, before expiry
+EXPIRED        3      :func:`phase`: from the month cover has ended
+=============  =====  ===========================================================
+
+A code a cell takes indexes that cell's cache, a C array of two timings a month for
+``pols_if_at``, so codes are numbered densely from 0. Timings are numbered in the order of
+their instants within the month, ``BEF_NB`` before ``BEF_DECR``, as in every SEC model,
+and phases in their natural order. They are References, not cells, so the symbol map
+below does not list them.
+
 .. rubric:: Symbols
 
 The two-speed structure is the library's convention, asserted by
@@ -166,7 +195,8 @@ s(t)               pols_surv(t)                    Survivors to end of month t
 x(t)               pols_lapse(t)                   Lapses at end of month t
 c(t)               pols_conv(t)                    Conversions at end of month t
 (none)             pols_maturity(t)                Expiries at attained age 95
-q(t)               mort_rate(t)                    Annual mortality, all factors applied
+q(t)               mort_rate(t)                    Annual mortality, all factors applied,
+                                                   capped at 1
 q_m(t)             mort_rate_mth(t)                The monthly rate actually applied
 (q_base)           mort_rate_base(t)               Base table rate before factors
 w(t)               lapse_rate(t)                   Annual lapse rate, incl. the shock
@@ -201,7 +231,8 @@ E(t)               expenses(t)                     Acquisition + maintenance
 DC(t)              claims(t)                       Death claims
 CV(t)              conv_credits(t)                 Conversion credit outflow
 NetCF(t)           net_cf(t)                       Net cash flow
-phase(t)           phase(t)                        PRE_ISSUE / LEVEL / PLT / EXPIRED
+phase(t)           phase(t)                        PRE_ISSUE / LEVEL / PLT / EXPIRED, as
+                                                   codes
 (none)             result_cf_annual()              result_cf() summed into policy years
 (none)             result_pols()                   The counts, one row per month
 =================  ==============================  =========================================
@@ -286,7 +317,7 @@ def model_point():
 
 
 def age_at_entry():
-    """The issue age (ANB) of the selected model point.
+    """The issue age (ANB) of the selected model point, from the point's row.
 
     The age at issue, not at the valuation date: ``age(0)`` is the attained age then.
     """
@@ -294,7 +325,11 @@ def age_at_entry():
 
 
 def sex():
-    """The sex of the selected model point."""
+    """The sex of the selected model point, as the table spells it.
+
+    A reporting cell (the Space docstring): ``Data.premium_schedule`` joins the premium
+    schedule by the column, and no projection cell reads it here.
+    """
     return model_point()["sex"]
 
 
@@ -309,7 +344,7 @@ def plan():
 
 
 def sum_assured():
-    """The face amount of the selected model point."""
+    """The face amount of the selected model point, from the point's row."""
     return float(model_point()["sum_assured"])
 
 
@@ -319,7 +354,7 @@ def policy_count():
     A point in force at the valuation date counts the policies in force then, before any
     month-0 event; any other point counts the policies it issues. Either way the count
     enters the projection once: as :func:`pols_if_init` for the first, as
-    :func:`pols_new_biz` in the issue month for the second.
+    :func:`pols_new_biz` in the issue month for the second. Read from the point's row.
     """
     return float(model_point()["policy_count"])
 
@@ -342,14 +377,21 @@ def premium_mode():
 
 
 def band():
-    """Face-amount band 1-4: boundaries at $250,000 / $500,000 / $1,000,000 [S5], the
-    four-band choice **[std]**; the anchor cell is band 1."""
-    f = sum_assured()
-    return 1 if f < 250000 else 2 if f < 500000 else 3 if f < 1000000 else 4
+    """Face-amount band 1-4, from ``Data.band``: boundaries at $250,000 / $500,000 /
+    $1,000,000 [S5], the four-band choice **[std]**; the anchor cell is band 1.
+
+    ``Data`` joins the premium schedule by the band, so no projection cell reads this; it
+    is kept for a reader, and for the comparison with ``Term_US_S``, which has it.
+    ``Data.model_points`` holds it in the point's row.
+    """
+    return int(model_point()["band"])
 
 
 def policy_term():
-    """The level premium period in years, from the plan code."""
+    """The level premium period in years, from the plan code: ``T10`` is 10.
+
+    Decoded from the point's ``plan``, as ``Term_US_S`` reads it, ``int(plan[1:])``.
+    """
     return int(plan()[1:])
 
 
@@ -381,14 +423,15 @@ def proj_len():
       plan's (``product-spec.md``), such as ``T5`` or ``T0``;
     * one issued below ``issue_age_min``, 18, the youngest issue age of every plan.
 
-    The last two are refused because ``spec_sec.py`` sizes the compiled model's caches
-    from the contract, cover from 18 to ``expiry_age``, 95, the PLT years after the
-    shortest level period, and the shipped future horizon, and on such a point the
-    compiled model would run past them, where modelx reads on. Every report reads this
-    cell first, so modelx and the compiled model refuse such a point alike. The three
-    References are the contract the caches hold: lowering ``issue_age_min`` or
-    ``policy_term_min``, or raising ``expiry_age``, needs the spec's sizes raised and the
-    model rebuilt, as a longer ``Data.future_horizon_mth`` does.
+    The point's row holds the last two as ``Term_US_S`` reads its columns. They are refused here
+    because ``spec_sec.py`` sizes the compiled model's caches from the contract, cover from
+    18 to ``expiry_age``, 95, the PLT years after the shortest level period, and the
+    shipped future horizon, and on such a point the compiled model would run past them,
+    where modelx reads on. Every report reads this cell first, so modelx and the compiled
+    model refuse such a point alike. The three References are the contract the caches
+    hold: lowering ``issue_age_min`` or ``policy_term_min``, or raising ``expiry_age``,
+    needs the spec's sizes raised and the model rebuilt, as a longer
+    ``Data.future_horizon_mth`` does.
     """
     n = expiry_mth() - duration_mth_init()
     if n <= 0:
@@ -412,7 +455,7 @@ def duration_mth_init():
     valuation date, 0 for one issued at it, and -3 for one to be issued 3 months after
     it, which ``Data`` admits up to ``future_horizon_mth`` months ahead. It is read as
     ``basiclife.BasicTerm_SE`` reads it, and is the one fact the policy clock takes from
-    the model point.
+    the model point, from its row.
     """
     return int(model_point()["duration_mth"])
 
@@ -485,19 +528,20 @@ def modal_factor():
 
     Annual 1.0, semi-annual 0.52, quarterly 0.27, monthly 0.08333 — the specimen's own
     scale, so the modal loading is inside the factor. Each is its own Reference, so a
-    carrier's own scale drops in without a formula change.
+    carrier's own scale drops in without a formula change. The factor is selected by
+    :func:`prem_cycle`, which is one to one with the mode, 12, 6, 3 and 1 months for A,
+    SA, Q and M; ``Data.prem_cycle`` refuses any other mode, naming the point, so the
+    last branch is the monthly factor.
     """
-    m = premium_mode()
-    if m == "A":
+    c = prem_cycle()
+    if c == 12:
         return modal_factor_a                                        # noqa: F821
-    elif m == "SA":
+    elif c == 6:
         return modal_factor_sa                                       # noqa: F821
-    elif m == "Q":
+    elif c == 3:
         return modal_factor_q                                        # noqa: F821
-    elif m == "M":
-        return modal_factor_m                                        # noqa: F821
     else:
-        raise ValueError("invalid premium mode")
+        return modal_factor_m                                        # noqa: F821
 
 
 def prem_cycle():
@@ -546,17 +590,19 @@ def premium_schedule():
 
 
 def premium_pp_ann_py(y):
-    """AP of policy year y, looked up in ``premium_rates.csv``.
+    """AP of policy year y, read from the point's schedule of ``premium_rates.csv``.
 
-    The table is keyed by the contractual, 1-based policy year, so this is the cell that
-    reads it, for any year the contract has: :func:`premium_pp_ann` at
+    The schedule is keyed by the contractual, 1-based policy year, so this is the cell
+    that reads it, for any year the contract has: :func:`premium_pp_ann` at
     ``policy_year(t)``, and :func:`jump_ratio` at policy years ``n`` and ``n + 1``,
     which need not fall in the frame: the point in force 126 months is in year ``n + 1``
-    at the valuation date, with year ``n`` behind it. It reads the table keyed by the
-    schedule's number, ``Data.premium_rates_by_number``, at :func:`premium_schedule` and
-    ``y``. A year the point's schedule lacks, or any year of a point with no schedule,
-    raises ``ValueError``, naming the point and the year, where ``Term_US_S``'s lookup
-    raised ``KeyError``.
+    at the valuation date, with year ``n`` behind it.
+
+    It is the one cell that reads ``Data.premium_rates_by_number``, at
+    ``(premium_schedule(), y)``, and it checks the key is in the table first. A year the
+    point's schedule lacks, or any year of a point with no schedule, raises
+    ``ValueError``, naming the point and the year, where ``Term_US_S``'s lookup raised
+    ``KeyError``.
     """
     table = data.premium_rates_by_number()                           # noqa: F821
     key = (premium_schedule(), y)
@@ -600,7 +646,9 @@ def plt_mort_factor_init_formula():
 def plt_mort_factor_init():
     """M(1) actually used: the model point's override if given, else the formula."""
     o = model_point()["plt_mort_factor_override"]
-    return plt_mort_factor_init_formula() if pd.isna(o) else float(o)  # noqa: F821
+    if not pd.isna(o):                                               # noqa: F821
+        return float(o)
+    return plt_mort_factor_init_formula()
 
 
 def plt_mort_factor(d):
@@ -626,9 +674,9 @@ def mort_rate_base(t):
     """Base-table **annual** mortality rate at the attained age in month t, ``age(t)``.
 
     Zero outside cover, where ``age(t)`` is not an age the policy reaches in force.
-    Inside it, read from ``Data.mort_rates``, the table checked and keyed by the age
-    itself. An age the table lacks raises ``ValueError``, naming the point and the age,
-    where ``Term_US_S``'s lookup raised ``KeyError``.
+    Inside it, this is the one cell that reads ``Data.mort_rates``, which is keyed by the
+    age itself. An age the table lacks raises ``ValueError``, naming the point and the
+    age, where ``Term_US_S``'s lookup raised ``KeyError``.
     """
     if not is_active(t):
         return 0.0
@@ -681,12 +729,19 @@ def mort_rate_mth(t):
 
 
 def shock_lapse_rate():
-    """Shock lapse at the end of the level period, by jump-ratio bucket **[std]**."""
+    """Shock lapse at the end of the level period, by jump-ratio bucket **[std]**.
+
+    The rate of the first bucket of *shock_lapse_table.csv*, in the table's order, whose
+    range ``jump_lo < J <= jump_hi`` holds the jump ratio, and the last bucket's where
+    none does, as ``Term_US_S`` reads the table: a loop over ``Data``'s three bucket
+    vectors, which runs once for a point.
+    """
     j = jump_ratio()
-    for _, r in data.shock_lapse_table().iterrows():                        # noqa: F821
-        if r["jump_lo"] < j <= r["jump_hi"]:
-            return float(r["shock_lapse_rate"])
-    return float(data.shock_lapse_table().iloc[-1]["shock_lapse_rate"])     # noqa: F821
+    n = data.shock_lapse_buckets()                                         # noqa: F821
+    for i in range(n):
+        if data.shock_lapse_jump_lo()[i] < j <= data.shock_lapse_jump_hi()[i]:  # noqa: F821
+            return float(data.shock_lapse_bucket_rate()[i])                # noqa: F821
+    return float(data.shock_lapse_bucket_rate()[n - 1])                    # noqa: F821
 
 
 def lapse_rate(t):
@@ -776,7 +831,7 @@ def conv_rate_mth(t):
 
 def phase(t):
     """The phase of month t, as a code: PRE_ISSUE, LEVEL (``duration < n``), PLT (to
-    expiry) or EXPIRED, the int References 0 to 3.
+    expiry) or EXPIRED, the int References of the Space docstring's *Codes*.
 
     On the policy clock: ``PRE_ISSUE`` while ``duration_mth(t) < 0``, the months before a
     future point is issued, and ``EXPIRED`` from ``duration_mth(t) = expiry_mth()`` on,
@@ -816,9 +871,10 @@ def pols_if_at(t, timing):
         ``BEF_NB`` plus :func:`pols_new_biz`: the count that weights month t, which
         :func:`pols_if` returns.
 
-    These are ``basiclife.BasicTerm_SE``'s names, as int References, 0 and 1. Its
-    ``"BEF_MAT"`` is not adopted: here the policies expire at the end of the last covered
-    month, as ``Term_US_S`` has it, and any timing but these two raises.
+    These are ``basiclife.BasicTerm_SE``'s names, as int References, 0 and 1 (the Space
+    docstring's *Codes*). Its ``"BEF_MAT"`` is not adopted: here the policies expire at
+    the end of the last covered month, as ``Term_US_S`` has it, and any timing but these
+    two raises.
 
     ``BEF_NB`` forms month t - 1's ``BEF_DECR`` count itself, as ``BEF_NB`` plus
     :func:`pols_new_biz` at t - 1, the same sum in the same order, rather than calling for

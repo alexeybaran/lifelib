@@ -2,14 +2,7 @@
  "Data.premium_schedules": ["3", "schedule count and checks of the padded premium array; checks moved into premium_rates_by_number, one move"],
  "Data.premium_first_year": ["4", "first year per premium schedule; premium_pp_ann_py now tests key membership"],
  "Data.premium_last_year": ["4", "last year per premium schedule; premium_pp_ann_py now tests key membership"],
- "Data.shock_lapse_buckets": ["E", "bucket count of the shock lapse table; its refusal moved into shock_lapse_table, shock_lapse_rate iterates the table rows"],
- "Data.shock_lapse_jump_lo": ["E", "column vector of the shock lapse table; shock_lapse_rate iterates the table rows"],
- "Data.shock_lapse_jump_hi": ["E", "column vector of the shock lapse table; shock_lapse_rate iterates the table rows"],
- "Data.shock_lapse_bucket_rate": ["E", "column vector of the shock lapse table; shock_lapse_rate iterates the table rows"],
- "Data.shock_lapse_table": ["E", "empty-table refusal moved in from shock_lapse_buckets; one move with it"],
- "Projection.band": ["1", "band computed from the row's sum_assured as SE does, in place of Data.band()[idx]"],
+ "Projection.band": ["1", "the row's band column (Data.model_points holds Data.band), in place of Data.band()[idx]"],
  "Projection.policy_term": ["2", "decoded from the row's plan text, int(plan()[1:]), in place of Data.policy_term()[idx]"],
- "Projection.prem_cycle": ["2", "decoded from the row's premium_mode text in place of Data.prem_cycle()[idx]"],
- "Projection.modal_factor": ["2", "compares the row's premium_mode text in place of the prem_cycle code; adds SE's invalid-mode refusal (C)"],
- "Projection.shock_lapse_rate": ["E", "iterates the shock lapse table rows as SE does, in place of its column vectors and bucket count"]
+ "Projection.prem_cycle": ["2", "decoded from the row's premium_mode text in place of Data.prem_cycle()[idx]"]
 }
