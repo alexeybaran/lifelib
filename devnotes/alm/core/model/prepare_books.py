@@ -1,5 +1,9 @@
 """Prepare and pickle the W1 opening book and candidate templates (outside the model;
-BondPortfolio schedules are cached in ~/alm_build/core1/sched_cache.pkl).
+BondPortfolio schedules are cached in ~/alm_build/core1/sched_cache.pkl).  A pickle is named by
+the source that builds it (``VERSION``: the universe, the book preparation and the schedule
+generator), so a change there builds it afresh (seventh check: a book pickled before the EUR
+swaps moved to the EUR CSA, 6af5ca9, was still read here, and W1 differed from a fresh
+machine's by 5e-7 of its base before any trade).
 usage: python -m model.prepare_books N T N_ISSUERS [EVERY]"""
 import os
 import pickle
@@ -13,8 +17,21 @@ from . import universe as U
 OUT = os.path.join(os.path.expanduser(os.environ.get('ALM_BUILD', '~/alm_build/core1')), 'books')
 
 
+def _version():
+    import hashlib
+    from almcore.assetlib import books
+    h = hashlib.sha1()
+    for f in (U.__file__, books.__file__, sched.__file__):
+        with open(f.replace('.pyc', '.py'), 'rb') as fh:
+            h.update(fh.read())
+    return h.hexdigest()[:10]
+
+
+VERSION = _version()
+
+
 def path(name):
-    return os.path.join(OUT, name + '.pkl')
+    return os.path.join(OUT, f'{name}_{VERSION}.pkl')
 
 
 def get_book(n, rem=(12, 361)):

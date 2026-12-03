@@ -14,6 +14,15 @@ against compiled.
         lexicographic pass (``tiebreak_lex=False``), in bp of the decision's base, and the time
         of the optimiser call.  VARIANT: 'lex' (the default: the pass), 'nolex', 'eps:1e-4'
         (the perturbation alone at that size), 'tol:1e-6' (the pass at that tolerance).
+  sens  REL DIR [DIR ...]
+        sensitivity (orchestrator, seventh check): every decision of the dumped runs in DIR,
+        its plan against two draws of the book (candidate and holding columns) scaled by
+        (1 + REL N(0, 1)): per run, the decisions whose plan jumps (a position appears or goes,
+        or a unit moves by more than 1e-4 of the plan's largest), the change of the turnover
+        share, the bid-offer and the objective (relative), at their largest; with each jump
+        the objective's relative change (an LP's optimal value is continuous in its inputs,
+        so a jump at an objective change of order REL is a choice among plans the objective
+        cannot tell apart at that level).
   runs  MODEL_DIR PKG RUN [RUN ...]
         whole W1 runs (600 months) at HiGHS seeds 0, 7, 13: every month's plan (decision,
         reinvestment, funding) compared with seed 0's.
@@ -183,6 +192,52 @@ def sweep(out, variants):
                               optimiser_s_mean_without_pass=float(np.mean(t_off)))), flush=True)
 
 
+def _jump(a, b):
+    """Whether plan b jumped from a: a position (beyond dust) appears or goes, or a unit moves
+    by more than 1e-4 of the plan's largest position."""
+    big = max([abs(v) for x in a for v in x.values()] or [1.0])
+    for x, y in zip(a, b):
+        for k in set(x) | set(y):
+            if (k in x) != (k in y):
+                return True
+            if abs(x[k] - y[k]) > 1e-4 * big:
+                return True
+    return False
+
+
+def sens(rel, dirs):
+    for dr in dirs:
+        for f in sorted(Path(dr).glob('inputs_r*.pkl')):
+            data = pickle.load(open(f, 'rb'))
+            n, jumps, d_tv, d_bo, d_z = 0, [], [], [], []
+            for t, d in sorted(data.items()):
+                inp, params = d['inp'], d['params']
+                pl, _, z, base = _solve(inp, params, 0, {})
+                k = _plan_key(pl)
+                tv0 = pl.diagnostics['turnover']
+                n += 1
+                for draw in (1, 2):
+                    q, _, zq, _ = _solve(_perturb(inp, rel, draw), params, 0, {})
+                    tv = q.diagnostics['turnover']
+                    dt = abs(tv['turnover_share'] - tv0['turnover_share'])
+                    db = abs(tv['bidoffer_bonds'] + tv['bidoffer_derivs']
+                             - tv0['bidoffer_bonds'] - tv0['bidoffer_derivs'])
+                    dz = abs(zq - z) / max(abs(z), 1e-12)
+                    d_tv.append(dt)
+                    d_bo.append(db)
+                    d_z.append(dz)
+                    if _jump(k, _plan_key(q)):
+                        jumps.append(dict(t=t, draw=draw, turnover_share=tv0['turnover_share'],
+                                          d_turnover_share=dt, d_bidoffer=db, d_objective_rel=dz))
+            print(json.dumps(dict(rel=rel, run=f.stem, decisions=n,
+                                  decisions_jumping=len({j['t'] for j in jumps}),
+                                  d_turnover_share_max=float(np.max(d_tv)),
+                                  d_turnover_share_mean=float(np.mean(d_tv)),
+                                  d_bidoffer_max=float(np.max(d_bo)),
+                                  d_objective_rel_max=float(np.max(d_z)), jumps=jumps)),
+                  flush=True)
+
+
 def runs(folder, pkg, rs):
     from model import export
     for r in rs:
@@ -211,5 +266,7 @@ if __name__ == '__main__':
         dump(sys.argv[2], sys.argv[3], sys.argv[4], [int(a) for a in sys.argv[5:]])
     elif cmd == 'sweep':
         sweep(sys.argv[2], sys.argv[3:])
+    elif cmd == 'sens':
+        sens(float(sys.argv[2]), sys.argv[3:])
     elif cmd == 'runs':
         runs(sys.argv[2], sys.argv[3], [int(a) for a in sys.argv[4:]])
