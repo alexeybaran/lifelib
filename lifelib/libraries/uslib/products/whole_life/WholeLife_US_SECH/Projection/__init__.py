@@ -374,10 +374,10 @@ passes the name as a string.
 
 .. rubric:: Codes
 
-A timing or a kind, which :mod:`~.WholeLife_US_S` spells as text, is here an int
-Reference named as the text it replaces, so that the cells that take one cache by a
-number: a call site reads as it did, less the quotes, ``pols_if_at(t, BEF_DECR)``,
-``claim_pp(t, DEATH)``.
+What :mod:`~.WholeLife_US_S` spells as text, a timing, a kind, a premium period or a
+dividend option, is here an int Reference named as the text it replaces, so that every
+cell takes and returns C numbers. A call site reads as it did, less the quotes:
+``pols_if_at(t, BEF_DECR)``, ``claim_pp(t, DEATH)``, ``premium_period_code() == TO_100``.
 
 =============  =====  ===============================================================
 Reference      Value  Meaning
@@ -390,15 +390,26 @@ AFT_DECR       4      :func:`pols_if_at`: after its maturities, l_{t+1}
 DEATH          0      :func:`claim_pp`: the death benefit
 LAPSE          1      :func:`claim_pp`: the surrender value
 MATURITY       2      :func:`claim_pp`: the maturity benefit
+TO_100         0      :func:`premium_period_code`: premiums payable to maturity
+PAY_10         1      :func:`premium_period_code`: ten years' premiums
+PAY_20         2      :func:`premium_period_code`: twenty years' premiums
+TO_65          3      :func:`premium_period_code`: premiums payable to attained age 65
+PUA            0      :func:`dividend_option_code`: the dividend buys paid-up additions
+CASH           1      :func:`dividend_option_code`: paid in cash
+ACCUM          2      :func:`dividend_option_code`: left to accumulate at interest
+REDUCE_PREM    3      :func:`dividend_option_code`: offsets the next year's premium
+NONE           4      :func:`dividend_option_code`: none of the four, final expense's
 =============  =====  ===============================================================
 
-Codes are numbered densely from 0, the timings in the order of their instants within the
-month and the kinds in the order the month settles them. The premium period and the
-premium mode stay text, compared once a policy as :mod:`~.WholeLife_US_S` compares them.
-The product and the dividend option, which monthly cells branch on, are decoded once a
-policy from the point's row into flags, :func:`is_par`, :func:`is_graded`,
-:func:`is_div_pua`, :func:`is_div_cash`, :func:`is_div_accum` and
-:func:`is_reduce_prem`, and the monthly cells read the flags.
+A code a cell takes indexes that cell's cache, a C array of five timings a month for
+``pols_if_at``, and as wide for ``claim_pp``'s three kinds, since every 2-D cache of the
+model has one width (``spec_sec.py``), so codes are numbered densely from 0.
+Timings are numbered in the order of their instants within the month, ``BEF_NB`` before
+``BEF_DECR``, as in every SEC model, and kinds in the order the month settles them; the
+premium periods follow ``product-spec.md``'s list, and the dividend options the notes'.
+They are References, not cells, so the symbol map does not list them. Every other
+Reference is named in lower case, ``issue_age_min`` and ``maturity_age`` among them, the
+contract's bounds that the compiled model's caches are sized from (:func:`proj_len`).
 
 .. rubric:: The dividend is rounded to the cent
 
@@ -530,8 +541,30 @@ def is_graded():
 
 
 def premium_period():
-    """The premium period code: TO_100, PAY_10, PAY_20 or TO_65."""
+    """The premium period of the selected model point: TO_100, PAY_10, PAY_20 or TO_65.
+
+    A reporting cell: :func:`premium_period_code` is the column decoded, and ``Data``
+    joins the cash value schedule and the net level premium by the text, so no projection
+    cell reads it here.
+    """
     return model_point()["premium_period"]
+
+
+def premium_period_code():
+    """The premium period as its code, decoded once from the point's row.
+
+    ``TO_100``, ``PAY_10``, ``PAY_20`` or ``TO_65``, the int References of the names (the
+    Space docstring's *Codes*): :func:`policy_term` and :func:`mec_flag` branch on it where
+    ``WholeLife_US_S`` compares the text. ``Data`` refuses any other period.
+    """
+    p = model_point()["premium_period"]
+    if p == "TO_100":
+        return TO_100                                                # noqa: F821
+    elif p == "PAY_10":
+        return PAY_10                                                # noqa: F821
+    elif p == "PAY_20":
+        return PAY_20                                                # noqa: F821
+    return TO_65                                                     # noqa: F821
 
 
 def age_at_entry():
@@ -573,28 +606,32 @@ def sum_assured():
 
 
 def dividend_option():
-    """The elected dividend option: PUA, CASH, ACCUM, REDUCE_PREM, or NONE for non-par."""
+    """The elected dividend option: PUA, CASH, ACCUM, REDUCE_PREM, or NONE for non-par.
+
+    A reporting cell: :func:`dividend_option_code` is the column decoded, which every
+    projection cell reads instead.
+    """
     return model_point()["dividend_option"]
 
 
-def is_div_pua():
-    """True where the dividend option is PUA, decoded once a policy."""
-    return bool(model_point()["dividend_option"] == "PUA")
+def dividend_option_code():
+    """The dividend option as its code, decoded once from the point's row.
 
-
-def is_div_cash():
-    """True where the dividend option is CASH, decoded once a policy."""
-    return bool(model_point()["dividend_option"] == "CASH")
-
-
-def is_div_accum():
-    """True where the dividend option is ACCUM, decoded once a policy."""
-    return bool(model_point()["dividend_option"] == "ACCUM")
-
-
-def is_reduce_prem():
-    """True where the dividend option is REDUCE_PREM, decoded once a policy."""
-    return bool(model_point()["dividend_option"] == "REDUCE_PREM")
+    ``PUA``, ``CASH``, ``ACCUM``, ``REDUCE_PREM`` or ``NONE``, the int References of the
+    names (the Space docstring's *Codes*). ``NONE`` is also what the decode makes of any
+    text that is none of the four, as ``WholeLife_US_S`` reads it: such a point earns its
+    dividend, if participating, and applies it to nothing.
+    """
+    d = model_point()["dividend_option"]
+    if d == "PUA":
+        return PUA                                                   # noqa: F821
+    elif d == "CASH":
+        return CASH                                                  # noqa: F821
+    elif d == "ACCUM":
+        return ACCUM                                                 # noqa: F821
+    elif d == "REDUCE_PREM":
+        return REDUCE_PREM                                           # noqa: F821
+    return NONE                                                      # noqa: F821
 
 
 def premium_mode():
@@ -765,13 +802,33 @@ def term_blend_target():
     return float(model_point()["term_blend_target"])
 
 
+def annual_premium():
+    """G on the participating design: the model point's ``annual_premium``.
+
+    From the point's row. :func:`premium_pp_ann` reads it on the participating
+    design alone, where ``WholeLife_US_S`` reads the model point's column; final expense
+    leaves it blank, NaN here, and prices its premium from *premium_rates.csv*.
+    """
+    return float(model_point()["annual_premium"])
+
+
+def pua_rider_premium():
+    """The model point's annual paid-up-additions rider premium, ``pua_rider_premium``.
+
+    From the point's row: :func:`rider_premium_pp_ann` pays it while base
+    premiums are payable, and :func:`mec_flag` reads it, where ``WholeLife_US_S`` reads
+    the model point's column in both.
+    """
+    return float(model_point()["pua_rider_premium"])
+
+
 def is_blended():
     """True when the term-blend rider is active on this model point **[std]**.
 
     The blend needs the dividend to pay the one-year-term cost, so it is modelled only
     under the PUA dividend option and only on the participating design.
     """
-    return (is_par() and dividend_option() == "PUA"
+    return (is_par() and dividend_option_code() == PUA                    # noqa: F821
             and term_blend_target() > sum_assured())
 
 
@@ -833,22 +890,22 @@ def t_entry():
 
 
 def policy_term():
-    """m: the premium-paying period in **years**, from the premium period.
+    """m: the premium-paying period in **years**, from the premium period code.
 
     This is *not* the coverage period, which runs to :func:`maturity_mth` in every
     variant. It stays in years because the contract states it in years;
     :func:`premium_pp_ann` compares it against ``duration(t)``. Read off
-    :func:`premium_period`: ``"TO_100"`` to maturity, ``"PAY_10"`` and ``"PAY_20"`` their
-    years, and ``"TO_65"``, the one period left, since ``Data`` refuses any other, to
+    :func:`premium_period_code`: ``TO_100`` to maturity, ``PAY_10`` and ``PAY_20`` their
+    years, and ``TO_65``, the one code left, since ``Data`` refuses any other period, to
     attained age 65, a year at least. ``WholeLife_US_S`` raises ``invalid
     premium_period`` here on any other text; ``Data`` refuses it by name instead.
     """
-    p = premium_period()
-    if p == "TO_100":
+    c = premium_period_code()
+    if c == TO_100:                                                  # noqa: F821
         return maturity_age - age_at_entry()                         # noqa: F821
-    elif p == "PAY_10":
+    elif c == PAY_10:                                                # noqa: F821
         return 10
-    elif p == "PAY_20":
+    elif c == PAY_20:                                                # noqa: F821
         return 20
     else:
         return max(65 - age_at_entry(), 1)
@@ -946,7 +1003,7 @@ def mec_flag():
     silently projecting them **[std]**. Limited-pay designs sit near the 7-pay limit
     and paid-up-additions rider payments consume 7-pay room, so both raise the flag.
     """
-    return premium_period() != "TO_100" or float(model_point()["pua_rider_premium"]) > 0.0
+    return premium_period_code() != TO_100 or pua_rider_premium() > 0.0  # noqa: F821
 
 
 def premium_rate():
@@ -1016,8 +1073,9 @@ def premium_pp_ann(t):
 
     Level and guaranteed through the policy_term() premium-paying years
     ``duration(t) = 0 .. policy_term() - 1``, zero after, and zero outside cover, where
-    the policy has no policy year. The participating design takes G from the model point
-    (**[std illustrative]** — carrier rate books are not public); the final-expense
+    the policy has no policy year. The participating design takes G from the model point,
+    :func:`annual_premium` (**[std illustrative]** — carrier rate books are not public);
+    the final-expense
     variant computes it from the sourced rate table as
     ``(F / 1000) * rate(x, sex, class) + 36`` [S7].
 
@@ -1028,7 +1086,7 @@ def premium_pp_ann(t):
     if not is_active(t) or duration(t) >= policy_term():
         return 0.0
     elif is_par():
-        return float(model_point()["annual_premium"])
+        return annual_premium()
     else:
         return sum_assured() / 1000.0 * premium_rate() + fe_policy_fee  # noqa: F821
 
@@ -1049,7 +1107,7 @@ def premium_net_pp_ann(t):
     if g == 0.0:
         return 0.0
     d = div_prev_anniv(t)
-    if is_reduce_prem():
+    if dividend_option_code() == REDUCE_PREM:                        # noqa: F821
         return max(g - d, 0.0)
     elif prem_offset_on and d >= g:                                  # noqa: F821
         return g - prem_offset_share * min(d, g)                     # noqa: F821
@@ -1081,12 +1139,13 @@ def premium_net_pp(t):
 def rider_premium_pp_ann(t):
     """A_t: the **annual** paid-up-additions rider premium for the policy year of month t.
 
-    Level while base premiums are payable **[std]**; the notes set it within limits
-    fixed at issue and do not schedule it. Zero outside cover.
+    Level while base premiums are payable **[std]**, the model point's
+    :func:`pua_rider_premium`; the notes set it within limits fixed at issue and do not
+    schedule it. Zero outside cover.
     """
     if not is_par() or not is_active(t) or duration(t) >= policy_term():
         return 0.0
-    return float(model_point()["pua_rider_premium"])
+    return pua_rider_premium()
 
 
 def rider_premium_pp(t):
@@ -1534,9 +1593,9 @@ def div_to_pua(t):
     """
     if not is_active(t):
         return 0.0
-    elif is_div_pua():
+    elif dividend_option_code() == PUA:                              # noqa: F821
         return max(div_credited(t) - oyt_cost(t), 0.0)
-    elif (is_reduce_prem()
+    elif (dividend_option_code() == REDUCE_PREM                      # noqa: F821
           and duration_mth(t) == maturity_mth() - 1):
         return div_credited(t)
     else:
@@ -1545,7 +1604,7 @@ def div_to_pua(t):
 
 def div_cash(t):
     """D^cash_t: the cash dividend paid per surviving policy at the end of month t."""
-    return div_credited(t) if is_div_cash() else 0.0
+    return div_credited(t) if dividend_option_code() == CASH else 0.0  # noqa: F821
 
 
 def div_accum(t):
@@ -1562,7 +1621,7 @@ def div_accum(t):
     no separate figure is published. The balance adds to the death, surrender and
     maturity proceeds.
     """
-    if not is_active(t) or not is_div_accum():
+    if not is_active(t) or dividend_option_code() != ACCUM:          # noqa: F821
         return 0.0
     prev = div_accum(t - 1) if t > t_entry() else div_accum_init()
     return prev * (1 + int_rate_div) ** (1 / 12) + div_credited(t)   # noqa: F821
@@ -1612,7 +1671,7 @@ def pua_face_offset(t):
     dividend is routed through div_to_pua() instead — see its docstring. Zero outside
     cover.
     """
-    if (not is_reduce_prem() or not is_active(t)
+    if (dividend_option_code() != REDUCE_PREM or not is_active(t)    # noqa: F821
             or duration_mth(t) % 12):
         return 0.0
     excess = max(div_prev_anniv(t) - premium_pp_ann(t), 0.0)
@@ -2188,6 +2247,24 @@ DEATH = 0
 LAPSE = 1
 
 MATURITY = 2
+
+TO_100 = 0
+
+PAY_10 = 1
+
+PAY_20 = 2
+
+TO_65 = 3
+
+PUA = 0
+
+CASH = 1
+
+ACCUM = 2
+
+REDUCE_PREM = 3
+
+NONE = 4
 
 maturity_age = 100
 

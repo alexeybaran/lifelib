@@ -1,7 +1,7 @@
 {
  "Data.dividend_option_code": [
   "2",
-  "code vector decoded from the dividend_option text; Projection compares the row's text"
+  "code vector decoded from the dividend_option text; Projection.dividend_option_code decodes the row's text once per policy"
  ],
  "Data.has_premium_rate": [
   "4",
@@ -15,100 +15,8 @@
   "2",
   "compares product() text with WL_PAR in place of the decoded vector"
  ],
- "Projection.premium_period_code": [
-  "2",
-  "code accessor; callers compare premium_period() text"
- ],
- "Projection.dividend_option_code": [
-  "2",
-  "code accessor; callers use the is_div_* text decodes"
- ],
  "Projection.prem_cycle": [
   "2",
   "decodes premium_mode text in place of the Data code vector"
- ],
- "Projection.premium_net_pp_ann": [
-  "2",
-  "is_reduce_prem() in place of the dividend option code compare"
- ],
- "Projection.div_to_pua": [
-  "2",
-  "is_div_pua()/is_reduce_prem() in place of the dividend option code compares"
- ],
- "Projection.div_cash": [
-  "2",
-  "is_div_cash() in place of the dividend option code compare"
- ],
- "Projection.div_accum": [
-  "2",
-  "is_div_accum() in place of the dividend option code compare"
- ],
- "Projection.pua_face_offset": [
-  "2",
-  "is_reduce_prem() in place of the dividend option code compare"
- ],
- "Projection.is_blended": [
-  "2",
-  "dividend_option() text compare in place of the code"
- ],
- "Projection.policy_term": [
-  "2",
-  "premium_period() text compares in place of codes"
- ],
- "Projection.mec_flag": [
-  "2",
-  "premium_period() text compare in place of the code; pua_rider_premium read from the row (1)"
- ],
- "Projection.annual_premium": [
-  "1",
-  "accessor at [idx]; premium_pp_ann reads the row's column inline, one move with it"
- ],
- "Projection.pua_rider_premium": [
-  "1",
-  "accessor at [idx]; rider_premium_pp_ann and mec_flag read the row's column inline, one move with them"
- ],
- "Projection.premium_pp_ann": [
-  "1",
-  "reads annual_premium from the row inline; the removed accessor's move"
- ],
- "Projection.rider_premium_pp_ann": [
-  "1",
-  "reads pua_rider_premium from the row inline; the removed accessor's move"
- ],
- "Projection.TO_100": [
-  "2",
-  "integer code constant removed; premium_period text compared"
- ],
- "Projection.PAY_10": [
-  "2",
-  "integer code constant removed; premium_period text compared"
- ],
- "Projection.PAY_20": [
-  "2",
-  "integer code constant removed; premium_period text compared"
- ],
- "Projection.TO_65": [
-  "2",
-  "integer code constant removed; premium_period text compared"
- ],
- "Projection.PUA": [
-  "2",
-  "integer code constant removed; dividend_option text compared"
- ],
- "Projection.CASH": [
-  "2",
-  "integer code constant removed; dividend_option text compared"
- ],
- "Projection.ACCUM": [
-  "2",
-  "integer code constant removed; dividend_option text compared"
- ],
- "Projection.REDUCE_PREM": [
-  "2",
-  "integer code constant removed; dividend_option text compared"
- ],
- "Projection.NONE": [
-  "2",
-  "integer code constant removed; dividend_option text compared"
  ]
 }
