@@ -13,6 +13,55 @@ time goes; two core changes sharing the candidate pool across trials (bit-identi
 rule 226.5 → 180.7 s, LP 209.0 → 171.9 s); the no-decisions level 86.4 s; compile from a small
 model (T = 48, ranges for 600; 700 s, 1.6 GB) with W1 bound at load, bit-equal to the export.
 
+## Milestone 1 (owner: "deliver milestone 1 and stop"): the merged core, one command
+
+FW-1 on CORE-1's head 92a64b5 (merged into this branch at 3ac115d3; every file outside
+`frameworks/` is the core's). `bash rerun.sh` is the one command: almcore's kernels and FW-1's
+compiled model, each named by a hash of its sources and built once, W1's inputs exported and
+bound at load, the nine SBA paths solved with the optimiser ('exact', the default) and then the
+rule, each on 4 pinned worker processes, and this table (`results/m1/`; 245 s with the builds
+present, + 651 s for the compile and ~20 s for the kernels from scratch). Tests on the merged
+tree: framework 38, core 241.
+
+| path | name | exact: required assets (trials) | rule: required assets (trials) |
+|---|---|---|---|
+| 2000 | a_base | 546,142.3128 (7) | 541,593.9432 (8) |
+| 2001 | b_down | 540,635.2787 (8) | 476,653.2826 (9) |
+| 2002 | c_up | 551,002.5066 (7) | 603,773.6959 (7) |
+| 2003 | d_down_up | 533,528.7520 (9) | 443,589.0643 (9) |
+| 2004 | e_up_down | **557,935.8023** (8) | **630,252.1143** (7) |
+| 2005 | f_down_pos_twist | 545,420.2199 (7) | 505,629.4506 (10) |
+| 2006 | g_down_neg_twist | 539,713.5957 (7) | 491,209.3553 (7) |
+| 2007 | h_up_pos_twist | 552,419.4105 (7) | 588,680.9209 (6) |
+| 2008 | i_up_neg_twist | 546,543.9029 (7) | 577,914.7699 (6) |
+
+| inner | BEL | binding path | status | trials | wall, 4 workers (s) | s / trial | max worker RSS (MB) |
+|---|---|---|---|---|---|---|---|
+| exact | 557,935.8023 | 2004 | converged | 67 | 128.1 | 6.24 | 2,211 |
+| rule | 630,252.1143 | 2004 | converged | 69 | 115.9 | 5.82 | 2,435 |
+
+s / trial: the workers' summed path solve times over the trials (no loading, no idle time); wall: from the pool's start, loading and binding included.
+
+* **The core head moves every number** (CORE-1's C1: on shifted paths each currency's cash
+  rate follows its shifted curve). Base path a is unchanged to the tolerance (exact
+  546,142.3128, rule 541,593.9432, as at ec52174 after F2). On the eight shifted paths the
+  answers move by up to 4.8k (exact) and 1.7k (rule). Path e binds for both strategies: exact
+  557,935.80 (was 562,704.56), rule 630,252.11 (was 631,476.99).
+* **Seconds per trial** 6.2 (exact) and 5.8 (rule), against 9–11 s at 627ed12 (CORE-1's S1–S3:
+  receipts as array operations, unit-table inputs per cohort, the candidate pool once per path).
+  The nine paths take 128 s and 116 s on 4 workers. The ~4.5 s target for a trial is not met.
+* **The compile**: T = 48 traced, ranges declared for 600 months: trace 137 s, trace + compile
+  651 s, peak RSS 1.6 GB, nothing undeclared, the funding Cells traced (20 Trial Cells
+  unvisited: buffer / reinvestment / stress branches the SBA settings never take).
+* **Known limitation: a separate compiled model per framework.** FW-1 compiles its own model
+  (the core's model + the `Trial` Space and the `sba_*` Path Cells), because the core's one
+  compiled model has no trial Space and `bind` cannot add Spaces or Cells. Remedy, recorded as
+  a follow-up (orchestrator, 2026-12-03): a generic trial Space in every core build, traced by
+  the core's sample (`REBASE_PLAN.md` §2, item 1). The sba_* Cells then become plain Python
+  and FW-1 runs on the core's compiled model.
+* Since the core shares the candidate pool (`Path.pool_struck`), the 'predefined' candidate
+  mode is enabled. It runs the same code as 'adhoc' and gives the same results.
+
 ## Provenance: which head and which build produced each number
 
 A result file is committed with the head whose working tree produced it (the commit that first
@@ -35,6 +84,7 @@ at run time, not built in: a solve uses the solver of the head it ran at.
 | Review corrections: framework tests 33, core 188 | — | 84b14742 | live |
 | F2 small fixture; F2 on W1 paths 2000 / 2004; bind check; parity (second) | `results/f2_small/`, `results/f2_w1/`, `results/parity_f2/` | ec521742 (`*_v1` files and `f2_v1.md`: fb26d3f4's first closing rule, same builds) | `small_a7dfd171a1d2`, `smallcmp_a7dfd171a1d2` bound to `w1exp_a7dfd171a1d2` (built from ec52174's build inputs); "before F2" = the same builds with `close=0` |
 | Mutations 27 / 27; framework tests 38 | `results/mutations.json` | ec521742 | live |
+| **Milestone 1**: nine paths exact and rule, compile statistics; framework tests 38, core 241 | `results/m1/` | 3ac115d3 (the merge of CORE-1 92a64b5) | kernels `pkg_87082c5a6623`; `smallcmp_4b1eced58bd0` bound to `w1exp_4b1eced58bd0` |
 
 After ec52174 the only build-input change is the wording of the 'predefined' refusal
 (`model.extend`); the next `rerun.sh` rebuilds under the new hash.
@@ -104,8 +154,9 @@ function of (path, month, bid-offer settings) only, so the two agree bit for bit
 with the reverted `ec02c19`, which was the shared pool (`REPORT-followup.md` §5: every trial
 history identical, nine paths 209.0 → 171.9 s for exact). The sharing is CORE-1's, so
 'predefined' is refused at build with that reason until the core provides it, never run as
-ad hoc under another name; the refusal names the core feature it waits for, the Path Cell
-`pool_struck(dm, key)` (`test_candidate_modes`).
+ad hoc under another name; the refusal named the core feature it waited for, the Path Cell
+`pool_struck(dm, key)`. Since milestone 1 the core has it and 'predefined' is enabled
+(`test_candidate_modes`).
 
 **F4 — compile from a small model, W1 bound at load** (builds named by a hash of their
 sources: `bench/src_hash.sh`; these: `a7dfd171a1d2`). The model compiled is T = 48, the core's
