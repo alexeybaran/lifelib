@@ -49,26 +49,16 @@ def _reinvest_run(m, s, r):
             if np.ndim(row['receipts']) else float(row['receipts'])
         pl = R.plan(t)
         if pl.method == 'reinvest' and len(pl.buy_units):
-            reinv_month[t] = float(np.asarray(pl.buy_units, float) @ np.asarray(pl.buy_price, float))
+            reinv_month[t] = float(pl.diagnostics.get('spent', 0.0))   # reporting currency
     rows = []
     for k, t in enumerate(dec[1:], 1):
-        prev = dec[k - 1]
         pl = R.decision(t)['plan']
         tv = pl.diagnostics['turnover']
-        h = R.Decision[t].inputs().held
-        born = {u + 1 for u in reinv_month if prev < u < t}
-        sold_reinv = 0.0
-        if h is not None and h.n:
-            key = {(int(c), int(w)): i for i, (c, w) in enumerate(zip(h.cohort, h.row))}
-            oc = getattr(h, 'origin_cohort', h.cohort)
-            for c_, w_, u_ in zip(pl.sell_cohort, pl.sell_row, pl.sell_units):
-                i = key[(int(c_), int(w_))]
-                if int(oc[i]) in born and not h.deriv[i]:
-                    sold_reinv += abs(u_ * h.vcash[i])
-        rows.append(dict(t=t, reinvested_since=sum(v for u, v in reinv_month.items() if prev < u < t),
+        x = R.reinvest_sold(t)              # the model's measure, reporting currency (m4)
+        rows.append(dict(t=t, reinvested_since=x['reinvested'],
                          forced_need=tv['forced_need'], forced_sales=tv['forced_sales'],
                          sales=tv['sales'], purchases=tv['purchases'],
-                         sold_of_reinvested=sold_reinv))
+                         sold_of_reinvested=x['sold']))
     reinv = float(sum(reinv_month.values()))
     return dict(s=s, run=r, label=str(R.run_spec().label), target=str(R.param('reinvest_target')),
                 source=str(R.param('reinvest_source')), decision_every=R.run_spec().decision_every,

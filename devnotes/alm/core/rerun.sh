@@ -51,7 +51,7 @@ fi
 $PY bench/summarize.py w1 "$OUT"/w1_compiled*.jsonl
 if [ "${1:-}" = "--full" ]; then
   echo "== W1 trading (owner 2026-12-03): turnover, bid-offer, derivative notional; runs 0 2 4, LP at bid-offer x0 / x5 (5-8), rule key rates by swaps / bonds (9, 10), reinvestment source decision / hybrid (11, 12)"
-  $PY bench/w1_trading.py "$B/w1cmp" core_model_cy 0 2 4 5 6 7 8 9 10 11 12 2>/dev/null | grep '^{' > "$OUT/w1_trading.jsonl"
+  $PY bench/w1_trading.py "$B/w1cmp" core_model_cy 0 2 4 5 6 7 8 9 10 11 12 13 14 2>/dev/null | grep '^{' > "$OUT/w1_trading.jsonl"
   $PY -c "
 import json
 for l in open('$OUT/w1_trading.jsonl'):
@@ -66,9 +66,24 @@ fi
 echo "== compile (designed trace sample): W1 and the T = 36 parity model"
 cat "$B/w1cmp/compile_stats.json" "$B/parity/compile_stats.json" 2>/dev/null | tr -d '\n '; echo
 if [ "${1:-}" = "--full" ]; then
-  echo "== W1 exported vs compiled, full horizon (600 months), runs 0-4; beyond a declared range"
-  $PY bench/w1_parity.py "$B/w1cmp" 2>/dev/null > "$OUT/w1_parity.json"
+  echo "== W1 exported vs compiled, full horizon (600 months), runs 0-4, 11, 12; beyond a declared range"
+  $PY bench/w1_parity.py "$B/w1cmp" 0 1 2 3 4 11 12 2>/dev/null > "$OUT/w1_parity.json"
   $PY -c "import json; t=open('$OUT/w1_parity.json').read(); d=json.loads(t[t.index('{'):]); print('worst rel', d['worst_rel'], 'not bit-equal', d['not_bit_equal'], 'beyond:', d['beyond_declared_range'])"
+fi
+if [ "${1:-}" = "--full" ]; then
+  echo "== LP tie-break (sixth check): every LP decision of W1 runs 2, 4, 11, 12 alone under HiGHS seeds 0 / 7 / 13 and inputs x (1 + 1e-12 N); whole runs at seeds 0 / 7 / 13"
+  $PY bench/tiebreak.py dump "$B/w1cmp" core_model_cy "$B/tiebreak_inputs" 2 4 11 12 2>/dev/null | grep '^{' > "$OUT/tiebreak_dump.jsonl"
+  $PY bench/tiebreak.py sweep "$B/tiebreak_inputs" nolex,ftol:1e-7 lex 2>/dev/null | grep '^{' > "$OUT/tiebreak_sweep.jsonl"
+  $PY bench/tiebreak.py runs "$B/w1cmp" core_model_cy 2 4 11 12 2>/dev/null | grep '^{' > "$OUT/tiebreak_runs.jsonl"
+  $PY -c "
+import json
+for l in open('$OUT/tiebreak_sweep.jsonl'):
+    d = json.loads(l)
+    print('decisions alone, %-14s %d decisions, plans differing %d, objective given up mean %.2e max %.2e bp, optimiser %.4f s' % (d['variant'], d['decisions'], d['plans_differing'], d['loss_bp_mean'], d['loss_bp_max'], d['optimiser_s_mean']))
+for l in open('$OUT/tiebreak_runs.jsonl'):
+    d = json.loads(l)
+    print('whole run %d: %d months; months differing at seed 7: %d, seed 13: %d' % (d['run'], d['months'], d['seed 7']['months_differing'], d['seed 13']['months_differing']))
+"
 fi
 echo "== memory per path (review finding 3): peak RSS collecting 4 vs 16 paths (T = 240, 2,000 units)"
 for n in 4 16; do

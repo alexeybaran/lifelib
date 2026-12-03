@@ -467,7 +467,7 @@ What the target does, stated plainly:
   83,995 reinvested at months 12-16, with a forced need of 685. The sale is discretionary
   (the LP re-optimises over a new pool). By source: 'decision' and 'hybrid' sell 14,140 of
   it, and 'hybrid' still reinvests as much as 'saa' (203,677 against 203,069). The forced
-  sales at 6-monthly decisions (72,995 at month 23, 32,840 at 29 on path 0) are F6's.
+  needs at 6-monthly decisions (72,995 at month 23; at month 29 a need of 32,840, of which 30,204 sold -- sixth check m5: the need, not the sales; path 0) are F6's.
 
 **F6, a property of the owner's policy B** (no change). A decision holds floor + its own
 12-month bracket of the book it leaves. Between decisions that buffer is ordinary cash

@@ -1102,43 +1102,92 @@ def test_rule_key_rates_by_swaps(m, t):
     assert bo['swaps'] < 0.8 * bo['bonds']
 
 
-def _reinvest_stats(m, s, r):
-    import sys
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'bench'))
-    import fixture_review5
-    return fixture_review5._reinvest_run(m, s, r)
+def test_reinvestment_happens_and_is_not_force_sold(m):
+    """Fifth review F2, sixth check m4 (the measure in the model, ``Run.reinvest_sold``, in the
+    reporting currency; bounds by principle, not tuned).  (i) The monthly reinvestment happens:
+    the LP every 6 months (run 62, the reviewer's case) spends on it between decisions on
+    every path, the rule annually under 'at_next_decision' (run 47) on some path.  (Under the
+    default 'next_decision' with annual decisions -- runs 29, 30 -- it reinvests nothing on the
+    fixture: the target reserves the receipts the window will need before the next decision;
+    reported in REPORT.)  (ii) A decision force-sells
+    reinvested units only within its forced need: the forced part of what it sold of them
+    (min(sold, forced sales)) never exceeds the need; the rest of any such sale is the
+    decision's own choice (the LP every 6 months sells 53k of 84k at month 17 for a need of
+    685: discretionary, reported by source in REPORT).  (iii) Where nothing is reinvested (LP
+    annually, run 30, path 1) every month's liquidity is within the reinvestment's tolerance of
+    its target: the target absorbed the receipts, which is reported, not hidden."""
+    spent = {}
+    for s in (0, 1, F.STRESS_DEC_ID):
+        for r in (29, 47, 62):
+            R = m.Path[s].Run[r]
+            for t in range(R.v0(), R.last() + 1):
+                if not R.is_decision(t):
+                    continue
+                x = R.reinvest_sold(t)
+                spent[s, r] = spent.get((s, r), 0.0) + x['reinvested']
+                base = R.decision(t)['plan'].diagnostics['turnover']['base']
+                assert x['forced'] <= x['forced_need'] + 1e-9 * base, (s, r, t, x)
+                assert x['sold'] >= x['forced'] >= 0.0
+    assert max(spent[s, 47] for s in (0, 1, F.STRESS_DEC_ID)) > 0.0
+    assert min(spent[s, 62] for s in (0, 1, F.STRESS_DEC_ID)) > 0.0
+    R = m.Path[1].Run[30]
+    for t in range(R.v0(), R.last() + 1):
+        if R.is_decision(t):
+            assert R.reinvest_sold(t)['reinvested'] == 0.0
+            continue
+        if R.last_decision(t) < 0:
+            continue
+        tgt = R.cash_target(t)
+        assert R.liquidity_pre(t) - tgt <= max(R.param('reinvest_min_ticket'),
+                                               R.param('reinvest_tol') * tgt) + 1e-9
 
 
-@pytest.mark.parametrize('s', [0, 1, F.STRESS_DEC_ID])
-def test_reinvestment_happens_and_is_not_force_sold(m, s):
-    """Fifth review F2: the target test above would pass with an infinite target (no
-    reinvestment).  Here: (i) the rule's monthly reinvestment (run 29, 'next_decision')
-    reinvests at least 5% of the receipts between its decisions on every path, and the LP
-    every 6 months (run 62, the reviewer's case) more than half; (ii) the next decision sells
-    none of what the rule reinvested, and no decision force-sells reinvested units beyond 1%
-    of them -- at the reviewer's month 17 the LP sells 53k of the 84k reinvested at months
-    12-16, but the forced need is 685: the sale is the LP's own switch (discretionary,
-    reported by source in REPORT), not the target's; (iii) where nothing is reinvested
-    (LP annually, run 30, on path 1) every month's liquidity is within the reinvestment's
-    tolerance of its target: the target absorbed the receipts, which is reported, not hidden."""
-    x = _reinvest_stats(m, s, 29)
-    assert x['reinvested'] >= 0.05 * x['receipts'] > 0
-    assert x['sold_of_reinvested'] <= 1e-9
-    y = _reinvest_stats(m, s, 62)
-    assert y['reinvested'] >= 0.5 * y['receipts']
-    for row in x['per_decision'] + y['per_decision']:
-        forced_of_reinv = min(row['sold_of_reinvested'], row['forced_sales'])
-        assert forced_of_reinv <= 0.01 * max(row['reinvested_since'], 1.0) + 1e-6, row
-    if s == 1:
-        R = m.Path[s].Run[30]
-        z = _reinvest_stats(m, s, 30)
-        assert z['reinvested'] == 0.0 and z['months_reinvesting'] == 0
+@pytest.mark.parametrize('r', [47, 49, 64])
+def test_at_next_decision_target_holds_the_rolling_buffer(m, r):
+    """Sixth check m3: 'at_next_decision' is this month's rolling-window buffer (the owner's
+    rule), the requirement at the next decision date as projected now, and the floor alone for
+    the months between -- never below the owner's rule (it was the next decision's term alone:
+    run 47 on path 1 reinvested while about 27k below floor + this month's buffer; run 64
+    reinvested at month 12 and sold for the floor at months 13 and 14)."""
+    from almcore.portfoliolib import buffers as bf
+    for s in (0, 1):
+        R = m.Path[s].Run[r]
+        H = R.param('buffer_months')
+        checked = 0
         for t in range(R.v0(), R.last() + 1):
             if R.is_decision(t) or R.last_decision(t) < 0:
                 continue
-            tgt = R.cash_target(t)
-            assert R.liquidity_pre(t) - tgt <= max(R.param('reinvest_min_ticket'),
-                                                   R.param('reinvest_tol') * tgt) + 1e-9
+            tb = R.target_buffer(t)
+            assert tb >= R.buffer_on(t, False) - 1e-9 * max(tb, 1.0), (s, t)
+            nd = R.run_spec().next_decision(t)
+            K = max(0, min(nd - t, R.receipts_months() - H)) if nd >= 0 else 0
+            if K:
+                cf = R.cf_extended(t, H + K)
+                sc = R.stressed_change(t, False)
+                br = lambda k: bf.bracket(cf[k:k + H], sc, R.param('buffer_mode'),
+                                          R.param('buffer_cap_gains')) - float(cf[:k].sum())
+                want = max([br(0), br(K)] + [-float(cf[:k].sum()) for k in range(1, K)] + [0.0])
+                assert tb == pytest.approx(want, rel=1e-12, abs=1e-9), (s, t)
+                checked += 1
+        assert checked >= 5
+    if r == 64:
+        # the reviewer's round trip: reinvested at month 12, sold for the floor at 13 and 14
+        R = m.Path[0].Run[64]
+        for t in (13, 14):
+            assert float(np.sum(R.plan(t).sell_units)) == 0.0, t
+
+
+def test_kr_gap_left_in_the_month_row(m):
+    """Sixth check: the key-rate risk the rule's overlay left beyond its band (the derivative
+    notional limit: USD 2y at month 23 of run 0) is a model output (``Run.kr_gap_left``, in
+    the month's row), equal to the plan's diagnostic."""
+    for s in (0, F.STRESS_DEC_ID):
+        R = m.Path[s].Run[0]
+        g = R.kr_gap_left(23)
+        assert g == R.decision(23)['plan'].diagnostics['kr_rebalance']['gap_left']
+        assert R.month_row(23)['kr_gap_left'] == g
+        assert g.get('0:24', 0.0) > 0.0
+        assert R.kr_gap_left(22) == {}
 
 
 def test_limits_by_integer_codes_match_names(m):

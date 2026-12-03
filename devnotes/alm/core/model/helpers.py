@@ -257,3 +257,21 @@ def limit_label(attr, k, codes):
     if tab is not None and isinstance(k, int) and 0 <= k < len(tab):
         return tab[k]
     return k
+
+
+def reinvested_sold(inp, plan, born):
+    """Reporting value (cash value at the decision's FX) of the units a decision sold that the
+    monthly reinvestment bought since the previous decision -- held units whose origin cohort
+    is one of ``born`` (sixth check m4: measured in the model, in the reporting currency)."""
+    h = inp.held
+    if h is None or not h.n or not born:
+        return 0.0
+    key = {(int(c), int(r)): i for i, (c, r) in enumerate(zip(h.cohort, h.row))}
+    oc = getattr(h, 'origin_cohort', h.cohort)
+    fx = np.asarray(inp.fx, float)
+    out = 0.0
+    for c, r, u in zip(plan.sell_cohort, plan.sell_row, plan.sell_units):
+        i = key[(int(c), int(r))]
+        if int(oc[i]) in born and not h.deriv[i]:
+            out += abs(float(u) * float(h.vcash[i]) * fx[int(h.ccy[i])])
+    return out

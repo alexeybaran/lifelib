@@ -530,9 +530,10 @@ def target_buffer(t):
     rolling onto liability payments before the next decision no longer leaves the
     reinvestment to spend cash the decision then raises by selling what it bought.
     'current': this month's buffer only (the earlier target).  'at_next_decision' (fifth
-    review F5, a setting): only the requirement at the next decision date as projected now,
-    ``max(0, bracket(cf[K:K+H]) - sum cf[:K])`` with K the months to it -- not the maximum
-    over the months between."""
+    review F5, a setting; sixth check m3): this month's buffer, the requirement at the next
+    decision date as projected now, ``bracket(cf[K:K+H]) - sum cf[:K]`` with K the months to
+    it, and between them the floor only, ``-sum cf[:k]`` -- not the buffer of each month
+    between, which is ordinary cash under policy B."""
     if param('buffer_method') != 'cashflow':
         return held_buffer(t)
     how = param('reinvest_target')
@@ -548,9 +549,16 @@ def target_buffer(t):
         return buffer_on(t, False)
     cf = cf_extended(t, H + K)
     sc = stressed_change(t, False)
-    ks = range(K + 1) if how == 'next_decision' else (K,)
-    need = [pf.buffers.bracket(cf[k:k + H], sc, param('buffer_mode'), param('buffer_cap_gains'))
-            - float(cf[:k].sum()) for k in ks]
+    br = lambda k: pf.buffers.bracket(cf[k:k + H], sc, param('buffer_mode'),
+                                      param('buffer_cap_gains')) - float(cf[:k].sum())
+    if how == 'next_decision':
+        need = [br(k) for k in range(K + 1)]
+    else:
+        # this month's rolling-window buffer (the owner's rule), the requirement at the next
+        # decision date, and between them the floor alone (no flows may take the cash below
+        # it): sixth check m3 -- the term K alone fell below the owner's rule, and reinvested
+        # cash the next months then sold for the floor
+        need = [br(0), br(K)] + [-float(cf[:k].sum()) for k in range(1, K)]
     return float(max(max(need), 0.0))
 
 
@@ -849,12 +857,61 @@ def decision(t):
     out = {'plan': pl, 'book': D.new_cohort(), 'units': D.new_units(),
            'flow_book': D.new_flow_cohort(), 'flow_units': D.new_flow_units(),
            'buffer': D.buffer(), 'floor': D.floor(), 'n_offered': D.n_offered(),
-           'gap_pre': D.gap_pre(), 'gap_post': D.gap_post()}
+           'gap_pre': D.gap_pre(), 'gap_post': D.gap_post(),
+           'reinvest_sold': mh.reinvested_sold(D.inputs(), pl, reinvest_born(t))}
     try:
         del Decision[t]
     except TypeError:          # a Direct item (inspection): kept
         pass
     return out
+
+
+def reinvest_born(t):
+    """The cohorts the monthly reinvestment bought since the decision before t (cohort u + 1
+    of each reinvesting month u)."""
+    if param('between') != 'reinvest':
+        return frozenset()
+    d = last_decision(t - 1)
+    out = set()
+    for u in range(max(d + 1, v0()), t):
+        if not is_decision(u):
+            pl = plan(u)
+            if pl.method == 'reinvest' and len(pl.buy_rows):
+                out.add(u + 1)
+    return frozenset(out)
+
+
+def reinvest_sold(t):
+    """At a decision month (sixth check m4; reporting currency): ``reinvested`` -- what the
+    monthly reinvestment spent since the previous decision; ``sold`` -- the value of those
+    units this decision sold; ``forced`` -- the part of it within the decision's forced sales,
+    min(sold, forced sales); ``forced_need``.  Zeros in other months."""
+    if not is_decision(t):
+        return {'reinvested': 0.0, 'sold': 0.0, 'forced': 0.0, 'forced_need': 0.0}
+    d = last_decision(t - 1)
+    spent = 0.0
+    if param('between') == 'reinvest':
+        for u in range(max(d + 1, v0()), t):
+            if not is_decision(u):
+                pl = plan(u)
+                if pl.method == 'reinvest':
+                    spent += float(pl.diagnostics.get('spent', 0.0))
+    out = decision(t)
+    tv = out['plan'].diagnostics.get('turnover', {})
+    sold = float(out['reinvest_sold'])
+    return {'reinvested': spent, 'sold': sold,
+            'forced': min(sold, float(tv.get('forced_sales', 0.0))),
+            'forced_need': float(tv.get('forced_need', 0.0))}
+
+
+def kr_gap_left(t):
+    """{'currency:key': risk} the rule's key-rate overlay left beyond its band at the decision
+    of month t (the derivative notional limit, the margin room, no swap at the key; sixth
+    check: in a model output, not only in the plan's diagnostics); empty otherwise."""
+    if not is_decision(t):
+        return {}
+    k = decision(t)['plan'].diagnostics.get('kr_rebalance', {})
+    return dict(k.get('gap_left', {}))
 
 
 def decision_index(t):
@@ -1236,4 +1293,4 @@ def month_row(t):
             'live_packages': live_packages(t), 'cohorts': len(qty(t)),
             'id_cash': [float(x) for x in id_cash(t)], 'id_units': id_units(t),
             'id_value': id_value(t), 'floor_gap': floor_gap(t),
-            'limit_breaches': limit_breaches(t)}
+            'limit_breaches': limit_breaches(t), 'kr_gap_left': kr_gap_left(t)}
