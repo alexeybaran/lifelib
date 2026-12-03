@@ -4,6 +4,7 @@ with the framework's D&D haircuts and SBA strategy overrides.
 
 usage:
   python bench/w1_fw1.py build DIR                    # export (package fw1_w1)
+  python bench/w1_fw1.py compile DIR                  # compile (package core_model_cy)
   python bench/w1_fw1.py solve DIR PKG KEY [--workers N] [--procs N] [--paths a,b] [--order ...]
       KEY: 0 rule, 1 exact, 2 fast; --workers: collect workers (threads, 3.14t);
       --procs: worker processes (any Python); prints one JSON line
@@ -45,6 +46,9 @@ def main():
         s = FM.export(folder, T, package='fw1_w1', **kw())
         print(json.dumps({'export_s': s, 'total_s': time.perf_counter() - t0}))
         return
+    if cmd == 'compile':            # package core_model_cy (and the export core_model)
+        from frameworks.bermuda import compile as FC
+        sys.exit(FC.compile_model(folder, T, **kw()))
     pkg, key = sys.argv[3], int(sys.argv[4])
 
     def opt(name, conv, default):
