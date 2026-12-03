@@ -436,6 +436,11 @@ def plan(t):
     the holdings left (``mh.with_funding``).  Other months: the funding rule if needed."""
     if is_decision(t):
         dp = decision(t)['plan']
+        # the inputs the plan was decided on (FW-1, 4d9c8d8: not computed again for the
+        # funding below), taken out of the decision's record here so that they are released
+        # with this month instead of held for the run's life (+117 MB on W1's LP run); were
+        # plan(t) computed again they would be rebuilt from the decision's item
+        inp_kept = decision(t).pop('inputs', None)
         # the decision's requirement (second review N1): floor + the buffer of the book the
         # decision ends with (the strategy's post-plan number; the pre-trade one if absent)
         post = float(dp.diagnostics.get('buffer_after', decision(t)['buffer']))
@@ -453,7 +458,7 @@ def plan(t):
         # requirement on the book left (the decision's inputs) and sells what is still
         # missing, at most three passes; what remains is ``floor_gap``
         cashflow = param('buffer_method') in ('cashflow', 'stress')
-        inp = decision(t)['inputs']
+        inp = inp_kept if inp_kept is not None else Decision[t].inputs()
         h = inp.held
         combined = dp
         pb0 = dec.post_buffer(inp, *dec.post_units(inp, dp))
