@@ -1,0 +1,442 @@
+CORE-1 FIFTH REVIEW (adversarial), code 6265d8b / head c08e6f4, against the fourth review (b11b219)
+=====================================================================================================
+Checkout: /home/user/alm_build/review-core1-adv/devnotes/alm/core (detached at c08e6f4). Nothing in it
+was modified; `git status --short` is empty at the end.
+
+Method
+- HOME=/home/user/alm_build/rev2home. The authors' T=36 fixture was re-exported from c08e6f4.
+- The compiled kernels in rev2home/pkg were reused. legkern.py and context.py are byte-identical
+  to the source. All other modules are symlinks to the worktree.
+- Reviewer variants:
+  - runs 60-68 are in my_fixture.py, exported to rev5-scratch/model5;
+  - runs 70-89 are in my_fixture2.py, exported to rev5-scratch/model5b.
+- No modelx-cython compile was run, and no w1_build, parity build or rerun.sh.
+- At most 2 Python processes ran at once. Peak free memory stayed above 11 GB.
+- Every script and output named below is in /home/user/alm_build/rev5-scratch/.
+
+Tags
+- CONFIRMED: reproduced by a script, with the output named.
+- BY READING: argued from the code, not executed.
+
+---------------------------------------------------------------------------------------------------
+(0) TESTS RUN
+---------------------------------------------------------------------------------------------------
+  library, compiled kernels (test_almcore + test_mandate)   51 passed            pytest_lib.out
+  library, ALMCORE_PURE=1 (same files)                      50 passed, 1 skipped pytest_lib_pure.out
+                                                            (the skipped test is "compiled kernels in use")
+  model, exported T=36 fixture (test_model.py)              110 passed, 101 s    pytest_model.out
+  live modelx (test_live.py)                                5 passed, 223 s      pytest_live.out
+  Total: 216 passed, 0 failed.
+
+Identities and the independent replay (identities5.py -> identities5.out) were run on 14 run/path
+pairs, reviewer variants included:
+  0:0, 0:29, 0:30, 0:60, 0:62, 0:63, 0:66, 0:45, 9003:0, 9003:29, 9003:62, 0:4, 0:9, 0:37
+  - max |id_cash| / value <= 9.3e-17;
+  - max |id_value| / value <= 3.8e-16;
+  - replay monthly cash relative error <= 1.7e-14, collateral <= 1.5e-14, units 0;
+  - short_min = 0 and oversold_max = 0 everywhere.
+The identities and the replay HOLD.
+
+---------------------------------------------------------------------------------------------------
+(1) VERDICTS
+---------------------------------------------------------------------------------------------------
+M2  reinvest_target='next_decision'                 PARTLY
+    The formula is right and has no look-ahead. On the LP fixture runs it works by switching the
+    reinvestment off. The test would pass with reinvestment disabled entirely. With 6-monthly
+    decisions the round trip of reinvested bonds remains at 53k.
+M1  relaxed_purchase_gains 'count' / 'clip'          PARTLY
+    - The numbers reproduce (within 0.03%).
+    - Feasible decisions are bit-identical under both settings.
+    - The multiplier is still inert under 'clip'.
+    - 'clip' re-decides every relaxed decision, including ones relaxed only on currency or issuer
+      limits. There it removes hedges and adds key-rate breaches.
+M3  rule, kr_rebalance='swaps'                       FAIL
+    - The turnover numbers reproduce.
+    - The "101k sold for the margin of 653k of swaps" is a double count: the swaps needed about
+      6.4k. All 90.6k of turnover at path 0 run 0 month 23 is the resulting needless round trip.
+    - The swap overlay never unwinds or nets.
+m1  funding sized exactly, at most 3 passes          PASS, with one bug
+    - Oversell is now 0.15 at most.
+    - There is no unreported feasible shortfall.
+    - At most 2 passes were ever used.
+    - The pro-rata closed form undersells in one constructed sign case.
+m2  one bid-offer measure per derivative             PASS
+    Recomputed from flows: IRS, XCCY and FX forward; held/seasoned, candidates, day-one value and
+    accounts all agree to 1.2e-12 or better.
+Minors (m5, m6, m7, m8)                              PASS (by reading, plus one script)
+
+Fit to merge as the reference core: NO.
+- M3 is a real defect, and it produces the turnover the REPORT presents as residual.
+- M2's test and REPORT overstate what the fixture shows.
+- The 'clip' setting has an unintended scope.
+None of these is a blocker for the identities or the accounting, which are sound.
+
+---------------------------------------------------------------------------------------------------
+(2) FINDINGS BY SEVERITY
+---------------------------------------------------------------------------------------------------
+
+=== MAJOR ===
+
+F1 (M3). The rule's swap-overlay margin double-counts the liability ladder. It sells about 15x the
+margin the swaps need, then buys bonds with the excess. CONFIRMED.
+
+Location
+- almcore/mandate/rules.py, room() (about line 451):
+    max(B.cash[rep] - targets(vm=False)[rep], 0)
+- swap_overlay(True) (about lines 486-500):
+    short = tmp.buffer() + fees - room()
+
+Why it double-counts
+- targets(vm=False) is the ladder's 12-month liability shortfall (plus the floor).
+- B.margin.buffer() is the cash-flow bracket over the same 12 months.
+- targets() takes max(ladder, floor + buffer), but room() subtracts the ladder and then compares
+  the whole buffer against what is left. That is ladder + buffer, additive.
+
+Evidence (m3_margin.py, path 0 run 0 month 23; the plan is identical to the model's)
+- cash USD 170,040;
+- ladder target 104,119, so room = 65,921;
+- buffer now 156,692; buffer with the planned swaps (5y payer 64.9k, 10y payer 8.8k, EUR 5y payer
+  12.1k) 163,139;
+- the swaps add 6,447 (+ about 9 of fees) to the requirement;
+- short = 163,139 - 65,921 = 97,227, so the model sells 101,139 (margin_sales);
+- trace "after key-rate swaps": cash 271,151 against a target of 180,680. The 90.5k excess is then
+  spent: purchases 90,644 (bought bonds 25m-361m).
+- Path 9003: needs 3,362, sells 103,674, buys 97,057.
+
+Consequences
+- The REPORT's residual "7.30% turnover ... 101k of short government bonds sold for the margin of
+  653k of swap notional" (REPORT.md:282) is this artefact. Turnover = min(112,383, 90,644) =
+  90,644, all of it the round trip.
+- The bonds sold are USD GOV with 96 and 36 months left, so "short" is also inaccurate.
+- The same pattern is on every rule run at month 23 (m3_rule.out): runs 0, 12, 26, 29, 31, 32,
+  41 and 43 show margin_sales of 101-108k on paths 0 and 9003, against turnover of 7.3-7.7%.
+- Margin is not double-counted with the buffer's derivative stress term itself: tmp.buffer() is
+  the same bracket. The double count is ladder against bracket.
+
+Swap overlay never nets (m3_rule.out)
+- The rule only buys swaps.
+- Gross IRS notional on path 0 run 0: 54k (t0) -> 486k (t11) -> 1,138k (t23), flat to t35.
+- It buys offsetting positions instead of unwinding. At t23 it buys EUR receiver 2y and 10y (434
+  each) while holding EUR payer 2y 27.7k and 10y 14.2k. EUR 10y is then payer 14,229 against
+  receiver 13,992, a net of 237 on 28.2k gross.
+- On run 4 (6-monthly), the USD receiver 2y grows 377k -> 452k -> 478k alongside USD payers.
+- Gross accumulation eats deriv_notional_max. W1's "fallback bond sales 509k where the swaps could
+  not close a gap" (REPORT.md:322-324) is consistent with this; that is SUSPECTED, since W1 is
+  compiled-only.
+
+Fix
+- Size the margin sale on the increment:
+    short = max(0, floor + tmp.buffer() + fees - (B.cash @ fx - ladder cash already counted))
+  or simply:
+    short = targets_with(tmp)[rep] - B.cash[rep]
+  using the same max(ladder, floor + buffer) that targets() uses. Apply the same to the margin cap
+  in the FX-hedge and final-overlay steps.
+- Let the overlay unwind an opposite-direction swap at the same key before buying a new one, and
+  report gross and net notional per key.
+- Add a test: at path 0 run 0 month 23, margin_sales <= (buffer increase + fees) x (1 + tol), and
+  no bond purchases in a decision that sold for margin.
+
+F2 (M2). On the LP fixture runs the new target removes the round trip by removing the
+reinvestment. The test cannot tell the two apart, and the 6-monthly case still round-trips.
+CONFIRMED.
+
+Evidence: reinvestment over 36 months (m2_reserve.py -> m2.jsonl, sum_m2.py), with
+'next_decision' against 'current' (reviewer runs 60, 61):
+
+  run                 | path 0          | path 1          | path 9003
+  LP run 30 vs 60     | 2,024 vs 96,346 | 0 vs 90,696     | 1,333 vs 95,894
+  rule run 29 vs 61   | 57,830 vs 138,994 (path 0)
+
+- On LP runs 30, 42 and 44, nothing is reinvested in months 12-22. Run 30 is bit-for-bit run 1
+  through month 23.
+- So "run 30 force-sells at decision 23 exactly what run 1 does" holds because run 30 IS run 1
+  there.
+
+What the test checks (test_reinvestment_target_is_the_decision_requirement, test_model.py:1066-1122)
+- Part (1) compares two implementations of the PRE-trade requirement (xmandate._pre_buffer against
+  Run.buffer_on). That is a consistency check, not M2.
+- r_act - r_proj = dfloor - (dsum + dworst) where both brackets bind, and the |.| bound, are
+  algebraic identities of max(0, -x).
+- target_buffer(u) >= b_p - cf_p[0] is true by construction (it is one term of the max).
+- The run-30/run-1 equality would pass with target = +inf.
+- Only the 5% drift bound is empirical.
+- Nothing asserts that reinvestment still happens, or that the next decision sells none of the
+  reinvested cohorts.
+
+Where it does work: rule runs (m2_rt.py)
+- Sales at decision 23 of reinvested cohorts:
+  - path 0: 15,245 -> 0;
+  - path 9003: 21,686 -> 0;
+  - path 1: 11,832 -> 0.
+- Forced need at 23 on path 0 falls from 88,584 to 10,904.
+
+Where it does not: 6-monthly decisions (reviewer run 62 against 63)
+- At t17 the LP sells 53,052 of the 76k the reinvestment bought at t15 (71,139 under 'current').
+- forced_need is only 685, so the sale is DISCRETIONARY.
+- This is the W1 run-4 mechanism the REPORT describes, present on the fixture too.
+
+Fix
+- Replace or extend the test so that it asserts:
+  (i) a run with reinvestment reinvests more than 0 between decisions on at least one fixture path;
+  (ii) the next decision sells at most tol of the reinvested cohorts;
+  (iii) a run where it cannot reinvest is reported as such.
+- For the discretionary part, the REPORT's 'hybrid' or 'decision' sources, or a penalty on selling
+  cohorts younger than one decision interval.
+
+F3 (M1). relaxed_purchase_gains='clip' acts on every relaxed decision, not only on those relaxed on
+cash or buffer rows. It also clips each purchased unit's gain per stress, so a purchased hedge can
+no longer offset a held derivative's loss, against the owner's "gains offset". CONFIRMED.
+
+Location: almcore/portfoliolib/strategy.py:476-484 (re-decides whenever plan.status == 'relaxed');
+decision.cand_dvd (np.minimum(d, 0) per unit and per stress).
+
+Evidence (m1_run25.py; reviewer run 66 = run 25 with 'clip')
+- Run 25 (operating cash 70%) is relaxed at both decisions, only on limit.ccy / limit.issuer.
+- Its floor_gap is 0 and its buffer_after is 0. The buffer rows play no part.
+- Under 'clip', month 23 changes anyway:
+
+  path 0
+                            | count                   | clip
+    derivatives bought      | 377k (+10.7k / -10.9k)  | 0
+    new key-rate breach     | 0                       | 256k
+    bond bid-offer          | 140                     | 331
+    turnover                | 81k                     | 129k
+
+  path 9003
+                            | count                   | clip
+    derivatives bought      | 460k                    | 0
+    new key-rate breach     | 0                       | 297k
+    bond bid-offer          | 139                     | 242
+    turnover                | 86k                     | 125k
+
+- Month 11 is re-decided too, with the same result (the slack is large).
+
+Fix
+- Re-decide only when the relaxation includes mincash or vm.* rows.
+- Clip the PURCHASED SET's net gain per stress at 0 (Σ_purchased dvd_k ≤ 0 counted as is, > 0
+  clipped), not each unit's gain. That keeps hedges that offset held losses and removes gain-all
+  purchases.
+- Add a test on run 25 (count against clip are equal when no buffer row is relaxed).
+
+=== MINOR ===
+
+F4 (m1). The funding_sale pro-rata closed form undersells when the bracket's slack exceeds the
+total relief and the need exceeds the total proceeds. CONFIRMED (prorata_kink.py).
+
+Location: almcore/portfoliolib/__init__.py, funding_sale, pro_rata branch:
+    else: frac = (need - free_left) / (A - Rt)
+This applies even when k0 = free_left / Rt >= 1.
+
+Example: proceeds A = 10, relief Rt = 2, slack free = 5, need = 12.
+- pro rata sells 8.75 and raises 8.75;
+- selling everything raises 10 (priority does).
+
+The 3-pass loop does not recover it: the next pass's frac is <= 0.
+
+Fix: if need > A and k0 >= 1, frac = 1, i.e. frac = 1 whenever need > min(k0, 1) * A and
+k0 >= 1. Reachable in the model only with sale_mode='pro_rata' (fixture runs 12, 22) and an
+infeasible need.
+
+F5 (M2). The target over-reserves for intermediate months. CONFIRMED (m2.jsonl, sum_m2.py).
+
+- max_k includes the brackets of months strictly between t and the next decision.
+- Under buffer_use='cash' nothing is sold in those months for a buffer shortfall; only the floor
+  binds.
+- What is needed to avoid a forced sale at the next decision is the k = K term and the floor-only
+  terms.
+- The k = 0 term is the owner's rolling-window rule, so that one is in the spec.
+- The excess (target - that minimum) is up to 22.6k (LP), 27.0k (rule) and 31.4k (6-monthly).
+- It changed no reinvestment on the fixture: no month was blocked only by it.
+- The target also exceeds the owner's stated rule ("monthly reinvestment uses the buffer on a
+  rolling window as its target"). That is a spec deviation the owner should approve.
+
+Fix: max(term_0, term_K, max_{0<k<K} (-Σ cf[:k])), or document the deviation.
+
+F6 (M2 (f)). Forced sales at decisions persist, and the reserve cannot remove them, because a
+decision itself does not reserve for the next decision. CONFIRMED.
+
+Forced need at decision 23 with reinvestment on:
+
+  run                                   | path 0 | path 1 | path 9003
+  LP, run 30                            | 12,849 | 13,304 | 27,416
+  rule, run 29                          | 10,904 | 14,526 | 90,379
+
+- Path 9003 is the stress at close 23: the buffer jumps 141k -> 173k and is unforeseeable.
+- Run 62 (6-monthly), path 0: forced 72,995 at t23, identical under 'current' (73,047). The
+  decision at t17 held floor + its own 12-month bracket (21k), and by t23 the window had rolled
+  onto payments.
+- Run 62, t29: a sell-only decision (30,204 sold, 0 bought).
+- Run 30 months 12-14: funding sales right after decision 11 left exactly the floor with a 0
+  buffer. The bracket nets 12 months of receipts against earlier payments.
+
+This follows the owner's rule as written, but it is the same window-rolling mechanism M2 names,
+moved to the decision. Report it, or offer a "reserve to the next decision" setting for decisions.
+
+F7 (REPORT). Fixture numbers do not match the code at 6265d8b, and no result file backs them.
+
+  claim (REPORT)                     | measured at 6265d8b
+  forced 12,800 / 27,403 / 13,361    | 12,849 / 27,416 / 13,304
+  'current' 104,180 / 119,226 / 102,260 | 104,239 / 119,258 / 101,889
+  relaxed count 44,897               | 44,912
+  relaxed clip 57,739                | 57,754
+  key-rate 6.20M / 1.084M            | reproduces
+
+- The relaxed numbers are exactly the fourth review's on b11b219, so they look carried over rather
+  than re-measured.
+- The tests' 1-2% tolerances hide the drift.
+- No fixture output is stored under results/fourth_review (W1 only).
+
+Fix: store the fixture script output and print the numbers from it.
+
+F8 (m8, latent). limit_breaches matches per_key labels by the contract's own label value.
+
+- The model's limits use names ('BBB', 'A') and ccy code 0, so they are consistent.
+- xmandate.DEFAULT_LIMITS uses integer rating codes (3, 2). A run given those limits would report
+  no rating breach.
+- BY READING; not reachable with the model's defaults.
+
+---------------------------------------------------------------------------------------------------
+(3) EVIDENCE PER CLAIM
+---------------------------------------------------------------------------------------------------
+M2 (a) Reproduced. Forced need at decision 23, next_decision (current):
+  - path 0: 12,849 (104,239);
+  - path 9003: 27,416 (119,258);
+  - path 1: 13,304 (101,889);
+  - path 9004: 26,438 (107,585).
+  forced_need = floor + pre-trade bracket - liquidity, consistent between the decision and the
+  model on all reinvesting runs (pytest).
+
+M2 (b) Formula. The cash at month t+k is liquidity_pre(t) - x + Σ cf[:k]. The requirement there is
+  floor + bracket(cf[k:k+H]), giving x <= L - floor - max_k [bracket(cf[k:k+H]) - Σ cf[:k]].
+  - Signs are right.
+  - It includes the 2% floor (cash_target = cash_floor(t) + target_buffer) and the derivative stress
+    term (stressed_change(t), held constant over k).
+  - Receipts after payments within the window net inside bracket(), as the owner's rule says.
+  - Approximations:
+    - the floor and the stress are taken at t, not at t+k;
+    - the purchase's own receipts are ignored (conservative);
+    - the decision's POST-trade buffer is unknown, so the pre-trade bracket is reserved. At t23 run
+      30 that is 117.8k against a post-trade 85.3k.
+  - My recomputation from cf_extended equals target_buffer exactly (max |diff| = 0).
+  - cf_extended[:H] == buffer_cf(t) exactly.
+  - Latent: cf_extended treats liability flows beyond P.Liabilities.expected_flows as 0 (silently).
+
+M2 (c) Cash share, mean of months 12-22, next_decision against current:
+  - LP: 7.93% vs 2.44% (path 0), 7.67% vs 2.59% (path 1);
+  - rule: 8.00% vs 3.33%;
+  - 6-monthly: 3.52% vs 3.21%.
+  This cash is needed by decision 23: requirement 142.7k against liquidity 129.8k.
+  No decision invested cash the reserve had held. Liquidity before every decision was at or below
+  its pre-trade requirement, so there was no opposite round trip.
+
+M2 (d) No look-ahead (lookahead.py):
+  - path 9003 against 0: state first differs at t23, target at t24 (runs 29, 30, 41-44, 62);
+  - path 9004 against 0: both first differ at t15 (the stress month).
+
+M2 (e) See F2: largely tautological.
+
+M2 (f) See F6.
+
+M1 (m1_relax.py, m1_identical.py). Path 0 run 25 at month 23, floor 90%:
+
+                        | count                       | clip
+  shortfall             | 44,912                      | 57,754
+  key-rate breach       | 6.20M                       | 1.084M
+  bought gains          | +12,198 / +16,206           | 0 / 0
+  derivative notional   | 2.35M traded, 1.23M bought  | 1.08M traded, 0 bought
+
+- Under both settings, multipliers 0, 1, 5, 20 and 1000 give identical shortfall, key-rate,
+  sales (279,246), purchases and bid-offer (clip 493.1 / 63.6).
+- Why: the lexicographic phase 1 pins the plan, and phase 2 has no freedom left. The REPORT and the
+  test docstring say so; the M1 question "can the bid-offer trade off against the violation" stays
+  answered "no", by design.
+- Feasible decisions under count and clip: runs 1/67 and 30/68 on paths 0, 1, 9003 and 9004 have
+  bit-identical plans, and cash and value are bit-identical every month.
+
+M3 (m3_rule.py, m3_margin.py)
+- Path 0 run 0 month 23:
+  - turnover 7.30%;
+  - sales 112,383, all from cohort 0, none of decision 11's purchases;
+  - margin_sales 101,139;
+  - swap notional 652,544, of which a USD receiver 2y is 565,169;
+  - bid-offer 158.3 + 31.0 = 189.3.
+  All of this reproduces.
+- Month-23 turnover on paths 0 and 9003, all as claimed:
+  - runs 0, 12, 26, 29, 31, 32, 41, 43: 7.30-7.72%;
+  - run 9: 11.6 / 12.1%;
+  - run 13: 9.6 / 9.9%;
+  - run 19 (LP): 16.4 / 26.0%;
+  - runs 15, 22, 24, 39: about 0%.
+- Margin plausibility: see F1. The 653k is mostly the 2y receiver bought in the FINAL overlay,
+  whose stressed change (-14.4k / +14.9k) partly offsets the payers. The sale was sized for
+  something else.
+
+m1 (scan5.py -> scan5.jsonl, ana5.py; passes.py -> passes.out)
+- Scan: 484 decisions, 55 runs, paths 0, 1, 9003 and 9004.
+  - Max oversell after funding is 0.15 (path 1, runs 6/7, t11); it was 12.2k. 9003/36/23 is 0.00
+    (it was 27,992).
+  - 19 short decisions, all with relief_left = 0 and free value left = 0.
+  - floor_gap == max(0, short) on all 484.
+- Loop attack: 20 asset-swap + receiver/payer variants and 4 rule variants (my_fixture2.py), 160
+  decisions.
+  - Passes used: 0 (53), 1 (99), 2 (8). Never 3.
+  - Every shortfall left had no free cash instruments.
+  - No non-convergence was found. The pro-rata bug (F4) is the only way I found to leave a
+    feasible amount unsold.
+
+m2 (m2_bidoffer.py -> m2_bidoffer.out). My own leg pricer: IRS fixed-leg annuity, XCCY paid
+floating-leg annuity, FX forward delivered amount x DF. Compared on paths 0 and 9003, runs 0, 1
+and 37, months 11 and 23:
+- Held, including seasoned units: the 20y payer partly unwound (4,000,000 -> 651,808 units), the
+  EUR XCCY 7y, the FX forward and decision-11 IRS. unit-table (unwind/objective) =
+  deriv_annuity_cost(ctx) (funding) = own, to 2e-16.
+- Candidates: unit table = own = -(own day-one value of the struck derivative part at mid), to
+  1.2e-12.
+- Accounts: entry_cost = Σ bought units x own cost exactly, on every case:
+    8.2555; 95.2159; 37.0681; 31.0077; 14.7856; 36.4190.
+- Replay: holds on these runs (identities5.out).
+- A matured FX forward (held cohort 0 row 14 at t23) costs 0, which is correct.
+
+Minors
+- m5 (fx_cost x multiplier): xmandate.py:590, BY READING.
+- m6 (forced = min(S, forced_need)): both paths call turnover_report without `forced`, BY READING.
+  Observed: rule run 0, t23: forced 10,904 = min(112,383; 10,904).
+- m7 (limit_breaches every limit, min shares, ccy, the mandate's base): BY READING plus the
+  authors' test. See F8 for the latent label issue.
+- m8 (pledged over-limit issuer): hard_group.py.
+  - relax=1: the row is kept and the relaxation names it (violation 1.0).
+  - relax=inf: MandateError is still raised.
+
+New in the diff, untested or doubtful
+- funding_sale pro_rata with relief / relief_free: no test (F4).
+- relaxed_purchase_gains='clip' through a RunSpec: never run by the authors' tests; only decide()
+  is called directly.
+- reinvest_target='current' appears only in runs 31/32, where it is used to make merged cohorts,
+  not tested as a target.
+- receipts_months() doubles the receipt ladders for every cohort, every month, in reinvesting runs
+  (REPORT: W1 ladders 2.40 s -> 4.63 s), even when the reserve does not bind.
+- The REPORT fixture numbers are not backed by a result file (F7).
+
+---------------------------------------------------------------------------------------------------
+(4) WHAT COULD NOT BE CHECKED
+---------------------------------------------------------------------------------------------------
+- Compiled-only claims (compiles forbidden): every W1 table and remark (REPORT.md:294-324, incl.
+  run 4's 12.25%, 'hybrid' and 'decision', 1.83M swaps, 509k fallback sales), timings, compile
+  stats and parity.
+- I did not re-run the rule with F1's sizing fixed. Its effect (sales of about 17k, the round trip
+  gone) is an estimate from the instrumented numbers, not a run.
+- Paths other than 0, 1, 9003 and 9004 for the scans; SBA and forward paths only through pytest.
+- The 3-pass loop was attacked with 24 variants. A non-convergent case may exist outside them.
+- The REPORT/test values differ by up to 57 (0.4%) from mine. I cannot tell whether the authors
+  measured them on an earlier commit or in another environment; mine are from the code at 6265d8b.
+
+Scripts (all in /home/user/alm_build/rev5-scratch)
+- Setup: env.sh, common.py, common5.py, my_fixture.py, my_fixture2.py, run_tests.sh.
+- M2: m2_reserve.py, show_m2.py, sum_m2.py, lookahead.py, m2_rt.py, fn_check.py.
+- M1: m1_relax.py, m1_identical.py, m1_run25.py.
+- M3: m3_rule.py, m3_margin.py.
+- m1: scan5.py, ana5.py, passes.py, prorata_kink.py.
+- m2: m2_bidoffer.py.
+- Identities: identities5.py.
+- Minors: hard_group.py.
+- Outputs are next to the scripts: *.out, *.jsonl, pytest_*.out.

@@ -953,3 +953,19 @@ wholly pledged; `fx_cost` not scaled by the multiplier. Orchestrator's rebuild o
 pass, T=36 parity 5.2e-13, W1 runs 0–4 consistent with the session's. All sent to the session
 (now at 9003ff8, which already has packages struck off-mid, key rates by swaps, lexicographic
 relaxation and hybrid reinvestment — unverified); full compile cycle released after the fixes.
+
+## CORE-1 fifth review (c08e6f4, code 6265d8b), 2026-12-03 — not merged
+
+`reviews/REVIEW-core1-fifth.txt` (scripts in `reviews/core1-fifth-repro/`). 216 tests pass;
+identities and replay hold (1.7e-14); funding sized exactly (max oversell 0.15) and the single
+bid-offer measure per derivative confirmed from flows. Open: **F1** the rule adds the 12-month
+ladder to the whole buffer when sizing swap margin (elsewhere max of the two): 101k of bonds
+sold for 6.4k needed, then 90.6k bought back — the whole residual 7.3% turnover; the swap
+overlay never unwinds (gross notional 54k → 1,138k with offsetting positions). **F2** the new
+reinvestment target removes the LP round trip on the fixture by stopping reinvestment (0–2k
+against 96k), and its test would pass with reinvestment disabled; with 6-monthly decisions the LP
+still sells 53k of 76k reinvested, by choice. **F3** 'clip' re-decides every relaxed decision
+and clips per unit, so a bought hedge cannot offset a held derivative's loss. Minors F4–F8
+(pro-rata funding undersell in a corner; target reserves 23–31k beyond the owner's rolling
+buffer; REPORT fixture numbers not backed by result files; `limit_breaches` label matching).
+Sent to the session.
