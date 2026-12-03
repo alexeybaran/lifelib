@@ -490,7 +490,7 @@ def _shares(R, t, f):
     return {a: {k: v / base for k, v in d.items()} for a, d in inv.items()}, base
 
 
-@pytest.mark.parametrize('r', [29, 30])
+@pytest.mark.parametrize('r', [29, 30, 43, 44])
 def test_reinvestment_within_limits(m, r):
     """Second review N2: monthly reinvestment spreads each bucket over several issuers and
     clips every purchase by the mandate's issuer (3%, UST/BUND exempt) and rating (BBB 25%,
@@ -525,7 +525,7 @@ def test_reinvestment_within_limits(m, r):
         assert len({c.get('issuer') for c in pool.contracts}) >= 3
     # (fourth round: the rule closes key-rate gaps with swaps instead of selling bonds, so it
     # holds less cash above the target -- three reinvestment months in run 29, four before)
-    assert n >= {29: 3, 30: 1}[r]
+    assert n >= {29: 3, 30: 1, 43: 1, 44: 1}[r]
 
 
 def test_reinvestment_merged_equals_unmerged(m):
@@ -1225,6 +1225,7 @@ def test_opening_net_value_is_stated(m, r):
 
 
 @pytest.mark.parametrize('s,r', [(0, r) for r in (0, 1, 3, 5, 13, 14, 15, 21, 29, 30, 31)]
+                         + [(0, 43), (0, 44)]
                          + [(9001, 1), (9001, 27), (9001, 30), (F.FWD, 0), (F.FWD, 1)])
 def test_replay_exact(m, s, r):
     """The independent replay rebuilds cash, units and collateral from the trade log and

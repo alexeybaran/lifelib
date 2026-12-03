@@ -78,8 +78,10 @@ STRATEGY = dict(
     reinvest_issuers=4, reinvest_turnover=False, reinvest_skipped='renormalise',
     reinvest_min_ticket=1000.0, reinvest_derivatives=False,
     # fourth round: what monthly reinvestment buys -- 'saa' (per SAA bucket the
-    # representatives of up to reinvest_issuers issuers) or 'decision' (the latest decision's
-    # own purchases, repriced; the SAA pool when it bought none); spread and clipped alike
+    # representatives of up to reinvest_issuers issuers), 'decision' (the latest decision's
+    # own purchases, repriced; the SAA pool when it bought none) or 'hybrid' (the decision's
+    # purchases first, the SAA representatives for what their clips leave); spread and
+    # clipped alike
     reinvest_source='saa',
     saa_attrs=('ccy', 'family', 'tenor'), saa_edges=(36, 120),
     stresses=('stress_up', 'stress_down'),

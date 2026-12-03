@@ -513,20 +513,22 @@ def reinvest_pool(t):
     inv, base = holdings_by_label(t)
     room = {n: pf.saa.limit_caps(param('limits'), 'issuer', n, base) - inv['issuer'].get(n, 0.0)
             for n in set(map(str, iss))}
+    src = param('reinvest_source')
+    if src not in ('saa', 'decision', 'hybrid'):
+        raise ValueError(f"reinvest_source must be 'saa', 'decision' or 'hybrid', not {src!r}")
     rows = np.zeros(0, np.int64)
-    if param('reinvest_source') == 'decision':
+    if src in ('decision', 'hybrid'):
         # the latest decision's own purchases (the instruments it chose), repriced -- the
         # pool rows it bought, eligible ones only (fourth round)
         dp = decision(last_decision(t))['plan']
         br = np.unique(np.asarray(dp.buy_rows, np.int64))
         br = br[br < tpl.npkg]
         rows = br[ok[br]]
-    elif param('reinvest_source') != 'saa':
-        raise ValueError(f"reinvest_source must be 'saa' or 'decision', not "
-                         f"{param('reinvest_source')!r}")
-    if not len(rows):
-        rows = pf.saa.representatives(keys, tpl.pk_last_pay, ok, 1,
-                                      issuer=iss, issuers=param('reinvest_issuers'), room=room)
+    if src == 'saa' or not len(rows) or src == 'hybrid':
+        rep_rows = pf.saa.representatives(keys, tpl.pk_last_pay, ok, 1, issuer=iss,
+                                          issuers=param('reinvest_issuers'), room=room)
+        # 'hybrid': the SAA representatives after the decision's rows (what the clips leave)
+        rows = np.concatenate([rows, np.setdiff1d(rep_rows, rows)]).astype(np.int64)
     if not len(rows):
         return 0
     # struck like the decision's pool (fourth round): a package's derivative part worth
@@ -534,6 +536,21 @@ def reinvest_pool(t):
     return mh.struck_pool(assetlib.take(tpl, rows), ctx(t), Scenarios.set_info(), Universe.csas,
                           Universe.par_rates, param('swap_cost_bp_yr'), param('fx_cost'),
                           param('xccy_cost_bp_yr'))[0]
+
+
+def reinvest_pool_ndec(t):
+    """'hybrid' reinvestment: how many of ``reinvest_pool(t)``'s rows (the first) are the
+    latest decision's own purchases."""
+    if param('reinvest_source') != 'hybrid':
+        return 0
+    tpl = Universe.template(last_decision(t))
+    ok = mh.eligible(tpl, param('eligible'))
+    if not param('reinvest_derivatives'):
+        ok &= np.array([not tpl.lg_deriv[tpl.pk_leg[tpl.pk_lo[p]:tpl.pk_lo[p + 1]]].all()
+                        for p in range(tpl.npkg)], dtype=bool)
+    br = np.unique(np.asarray(decision(last_decision(t))['plan'].buy_rows, np.int64))
+    br = br[br < tpl.npkg]
+    return int(ok[br].sum())
 
 
 def reinvest(t):
@@ -562,11 +579,32 @@ def reinvest(t):
     # part (struck: worth -its bid-offer) posts that bid-offer as margin (fourth round)
     hd = np.asarray(pool.book.pk_has_deriv, bool)
     posting = np.where(hd, np.maximum(-np.asarray(v.pvd, float), 0.0), 0.0)
-    pl = strategy().reinvest(t, excess, saa(d), keys, v.pvc, v.pvc / f[pool.pk_ccy],
-                             pool.pk_ccy, np.ones(pool.npkg, dtype=bool), C, REP,
-                             last_pay=pool.book.pk_last_pay, labels=labels, held_inv=inv,
-                             base=base, fx=f, cash=cash_call(t),
-                             costs=strategy().half_spreads({0: pool}, (0,))[0], posting=posting)
+    costs = strategy().half_spreads({0: pool}, (0,))[0]
+
+    def one(amount, ok_rows, held_inv, cash):
+        return strategy().reinvest(t, amount, saa(d), keys, v.pvc, v.pvc / f[pool.pk_ccy],
+                                   pool.pk_ccy, ok_rows, C, REP, last_pay=pool.book.pk_last_pay,
+                                   labels=labels, held_inv=held_inv, base=base, fx=f, cash=cash,
+                                   costs=costs, posting=posting)
+    if param('reinvest_source') == 'hybrid':
+        # fourth round: the latest decision's purchases first; what their clips leave
+        # unplaced buys the SAA representatives (limits on the holdings after the first pass)
+        nd = reinvest_pool_ndec(t)
+        first = np.arange(pool.npkg) < nd
+        p1 = one(excess, first, inv, cash_call(t))
+        left = p1.diagnostics['unplaced']
+        if left > max(param('reinvest_min_ticket'), 0.0) and (~first).any():
+            inv2 = {a: dict(x) for a, x in inv.items()}
+            for r_, u_ in zip(p1.buy_rows, p1.buy_units):
+                for a, names in labels.items():
+                    inv2.setdefault(a, {})
+                    inv2[a][names[r_]] = inv2[a].get(names[r_], 0.0) + u_ * float(v.pvc[r_])
+            p2 = one(left, ~first, inv2, cash_call(t) + np.asarray(p1.cash_delta, float))
+            pl = mh.merge_reinvest(p1, p2, f)
+        else:
+            pl = p1
+    else:
+        pl = one(excess, np.ones(pool.npkg, dtype=bool), inv, cash_call(t))
     if not len(pl.buy_rows):
         return dict(empty, plan=pl)
     b = assetlib.take(pool, pl.buy_rows).with_origin(t + 1).with_cost(v.pv[pl.buy_rows])

@@ -157,6 +157,32 @@ def with_funding(dp, fp):
         diagnostics=diag)
 
 
+def merge_reinvest(p1, p2, fx):
+    """One reinvestment plan from two passes over one pool (disjoint rows; 'hybrid' source):
+    purchases, FX conversions, fees and cash added; ``unplaced`` what the second pass left."""
+    import dataclasses
+    cat = np.concatenate
+    rows = cat([p1.buy_rows, p2.buy_rows])
+    o = np.argsort(rows, kind='stable')
+    d1, d2 = p1.diagnostics, p2.diagnostics
+    spent = d1['spent'] + d2['spent']
+    by = dict(d1.get('by_bucket', {}))
+    for k, x in d2.get('by_bucket', {}).items():
+        by[k] = by.get(k, 0.0) + x
+    diag = dict(d1, bought=d1['bought'] + d2['bought'], spent=spent,
+                unplaced=float(max(d1['amount'] - spent, 0.0)),
+                clipped=d2['clipped'], by_bucket=by, first=dict(d1), second=dict(d2))
+    return dataclasses.replace(
+        p1, buy_rows=rows[o], buy_units=cat([p1.buy_units, p2.buy_units])[o],
+        buy_price=cat([p1.buy_price, p2.buy_price])[o],
+        buy_cash=cat([p1.buy_cash, p2.buy_cash])[o], buy_ccy=cat([p1.buy_ccy, p2.buy_ccy])[o],
+        fx_from=cat([p1.fx_from, p2.fx_from]), fx_to=cat([p1.fx_to, p2.fx_to]),
+        fx_amount=cat([p1.fx_amount, p2.fx_amount]), fx_rate=cat([p1.fx_rate, p2.fx_rate]),
+        cost=np.asarray(p1.cost, float) + np.asarray(p2.cost, float),
+        cash_delta=np.asarray(p1.cash_delta, float) + np.asarray(p2.cash_delta, float),
+        diagnostics=diag)
+
+
 def plan_trades(pl, t, new, cohort, val, haircut, held, C, fx=None, csa_ccy=None):
     """Units and trade cash of a plan in month t: dq by cohort (sales; ``new``: the decision's
     new cohorts {id: units}), trade cash by currency (legs at value, sale proceeds less the

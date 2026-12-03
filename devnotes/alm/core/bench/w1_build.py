@@ -64,7 +64,12 @@ def specs():
                                                                           ('reinvest_source',
                                                                            'decision'))),
                         merge=MergePolicy(threshold=12),
-                        label="W1 LP + reinvestment in the decision's purchases")}
+                        label="W1 LP + reinvestment in the decision's purchases"),
+            12: RunSpec(horizon=T, strategy=StrategySpec('mandate', W1 + (('between', 'reinvest'),
+                                                                          ('reinvest_source',
+                                                                           'hybrid'))),
+                        merge=MergePolicy(threshold=12),
+                        label='W1 LP + reinvestment hybrid')}
 
 
 def kw():
