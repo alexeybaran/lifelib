@@ -1050,3 +1050,13 @@ diagnostic path, seed-dependence of relaxed decisions (6 of 16 fixture plans, up
 units), tie-break face scaling, gap-cause labels, cache hash and fingerprint coverage, REPORT
 errors. `reinvest_source='decision'` amplifies plan differences (W1 turnover 4.33% vs 7.85%
 from a 2.2k difference at the first decision): to be documented as not recommended.
+
+### Owner's decisions, 2026-12-03 (after the CORE-1 merge)
+
+- **Reinvestment source: 'hybrid' becomes the default** (the decision's purchases first, the
+  allocation representatives for what the limits leave unplaced). 'saa' and 'decision' stay
+  as settings; 'decision' is documented as unstable and not recommended.
+- **Reinvestment target: 'next_decision' stays the default**; 'current' and
+  'at_next_decision' stay as settings.
+
+Sent to the CORE-1 session for the follow-up batch (same full compile cycle as the minors).
