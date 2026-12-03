@@ -240,8 +240,13 @@ helper cells SE does not have, and line breaks.
   - So the higher-level texts have 35 and 73 fewer refusal lines than the released ones. The released guard lines
     they no longer need (count and extent checks, index guards) outnumber the domain-rule refusals they carry.
 - **7, vectors: 3 models, −32 lines in all** (IP, WP, RILA).
-  - The vector compiler block lowers sites in six builds (section 4), mostly in list cells that are identical in both
-    texts. VUL's and VA's subaccount lists, for example, are released lines (A).
+  - The vector compiler block's 44 sites (section 4) are all in cells that changed, most classed in other buckets by
+    dominance:
+    - list-cell loops replacing the released integer-range loops over subaccounts (VUL, VA; buckets 8, 6 and 4);
+    - `horizon_mths`, a `min` over a list of one or two ages (SPIA, PA, DIA);
+    - IP's cohort vectors (7 and 8).
+  - In the released builds those loops are C integer ranges, with no list and no vector report. No figure isolates
+    the list form: not measured.
   - The one measured form choice is IP's, which went the other way: the SE form with lists built by comprehension
     and concatenation measured 29,635,850 (2.33); the adjusted model's form with a C loop, 8,065,795 (0.634)
     (CASE-ALL section 3).
