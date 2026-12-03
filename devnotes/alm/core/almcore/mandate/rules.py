@@ -533,7 +533,7 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
             return int(h['ccy'][i]) * J + int(near_h[i])
         return int(c['ccy'][i]) * J + int(near_c[i])
 
-    def plan_swaps(over_only, passes=6):
+    def plan_swaps(over_only, passes=None):
         """[(kind, index, units)] closing key-rate gaps beyond the band (``over_only``: only
         where the assets are too sensitive), keys from the longest, on a simulated book and
         repeated until no key needs a trade (a swap moves the other keys' risk too: the
@@ -543,6 +543,9 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
         purchase), then held swaps whose risk runs the other way are unwound (fifth review
         F1b), then par swaps at the key tenor are struck, within the derivative notional limit
         and the ladder.  The plan is netted per instrument."""
+        if passes is None:
+            # 'bonds' (the earlier rule): its final overlay planned each key once
+            passes = 1 if kr_by_bonds else 6
         sim_kr = B.kr.copy()
         sim_sold = B.sold.copy()
         sim_led = {k: [list(e) for e in v] for k, v in ledger.items()}
@@ -629,14 +632,16 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
             if not moved:
                 break
         out = []
-        for (base_, i), v in sorted(net.items(), key=lambda kv: (kv[0][0] == 'buy', kv[0][1])):
+        # in the order the keys first traded them (longest key first): where the plan does not
+        # fit the room, each swap is capped in turn, so the order is the priority
+        for (base_, i), v in net.items():
             if abs(v) <= 1e-12:
                 continue
             if base_ == 'sell':
                 out.append(('sell' if v > 0 else 'unsell', int(i), float(abs(v))))
             else:
                 out.append(('buy' if v > 0 else 'unbuy', int(i), float(abs(v))))
-        # undo and unwind (margin released) before striking
+        # undo and unwind (margin released) before striking (a stable sort: key order kept)
         out.sort(key=lambda x: x[0] == 'buy')
         return out
 
