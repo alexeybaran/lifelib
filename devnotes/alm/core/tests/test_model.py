@@ -2263,3 +2263,24 @@ def test_bind_sets_data_references_only():
     assert (top_t.np, top_t.cls, child_t.np, child_t.cls) == ('mine', float, 'mine', float)
     assert top_t.Child is child_t                     # a Space is not replaced
     assert not hasattr(top_t, '_private')
+
+
+def test_decision_pool_shared_per_path(m):
+    """S3 (orchestrator, 2026-12-03): the struck candidate pool of a decision month is computed
+    once per path (``Path.pool_struck(dm, key)``) and read by every run on the path with the
+    same strike costs -- a trial of a funding solve no longer re-prices it; runs with other
+    costs get their own; the plans are those of the unshared pool (the fixture's identities and
+    replay, W1 trading bit-identical, REPORT)."""
+    from model import helpers as mh
+    P = m.Path[0]
+    cost = lambda R: tuple(R.param(k) for k in ('swap_cost_bp_yr', 'fx_cost', 'xccy_cost_bp_yr'))
+    runs = [r for r in sorted(F.specs()) if P.Run[r].is_decision(11)]
+    same = [r for r in runs if cost(P.Run[r]) == cost(P.Run[runs[0]])]
+    assert len(same) >= 2
+    a, b = (P.Run[r].Decision[11].pool() for r in same[:2])
+    assert a is b
+    k0 = mh.pool_key(*cost(P.Run[same[0]]))
+    k1 = mh.pool_key(cost(P.Run[same[0]])[0] * 2, *cost(P.Run[same[0]])[1:])
+    assert k1 != k0 and mh.pool_costs(k1)[0] == 2 * cost(P.Run[same[0]])[0]
+    other = P.pool_struck(11, k1)[0]
+    assert other is not a and other.npkg == a.npkg

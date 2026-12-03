@@ -18,10 +18,10 @@ def pool_struck():
     """(pool, cost per unit): the candidate leg pool offered at close dm, repriced to par on
     this path's market (bonds at a par coupon), derivative-only packages (swaps, FX
     forwards) struck at the dealer's side so that each is worth -its bid-offer at mid
-    (``mh.struck_pool``; third review)."""
-    return mh.struck_pool(Universe.template(dm), ctx(), Scenarios.set_info(), Universe.csas,
-                          Universe.par_rates, R.param('swap_cost_bp_yr'), R.param('fx_cost'),
-                          R.param('xccy_cost_bp_yr'))
+    (``mh.struck_pool``; third review).  Computed once per path for the run's strike costs
+    (``Path.pool_struck``; S3)."""
+    return P.pool_struck(dm, mh.pool_key(R.param('swap_cost_bp_yr'), R.param('fx_cost'),
+                                         R.param('xccy_cost_bp_yr')))
 
 
 def pool():

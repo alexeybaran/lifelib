@@ -72,6 +72,31 @@ def par_pool(tpl, ctx, info, csas, par_rates):
                            label=f'candidates at node {ctx.as_of}')
 
 
+_POOL_KEYS = {}
+_POOL_LOCK = __import__('threading').Lock()
+
+
+def pool_key(swap_bp, fx_cost, xccy_bp):
+    """An int naming the strike costs of a struck pool (S3: the pool of a decision month is
+    computed once per path and read by every run with the same costs -- ``Path.pool_struck``;
+    a Cell argument must be an integer to have a declared range).  Interned for the process,
+    under a lock (workers on free-threaded Python)."""
+    k = (float(swap_bp), float(fx_cost), float(xccy_bp))
+    with _POOL_LOCK:
+        if k not in _POOL_KEYS:
+            _POOL_KEYS[k] = len(_POOL_KEYS)
+        return _POOL_KEYS[k]
+
+
+def pool_costs(key):
+    """The strike costs ``pool_key`` named ``key``."""
+    with _POOL_LOCK:
+        for k, v in _POOL_KEYS.items():
+            if v == key:
+                return k
+    raise KeyError(f'no pool key {key}')
+
+
 def struck_pool(tpl, ctx, info, csas, par_rates, swap_bp, fx_cost, xccy_bp=0.5):
     """The candidate template repriced to par, every derivative then struck at the dealer's
     side (owner 2026-12-03: the bid-offer of a derivative is not paid in cash; it is in the

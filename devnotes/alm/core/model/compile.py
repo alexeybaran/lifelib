@@ -282,7 +282,8 @@ def spec(T, n_shocks, calibrate=False):
         # nested Spaces are declared inside their parent's 'spaces': everything per path is
         # a child of Path (released with the path item)
         'Path': {'cells_param_size': {'t': (-1, T + 1), 'j': (-1, n_shocks), 'v': (-1, T + 1),
-                                      'c': (-1, T + 1)},
+                                      'c': (-1, T + 1), 'dm': (-1, T + 1),
+                                      'key': (0, 4096)},    # mh.pool_key: strike-cost sets
                  'spaces': {
                      'Run': {'cells_param_size': {'t': (-1, T + 1), 'd': big, 'sign': (-1, 2),
                                                   'dm': (-1, T + 1), 'j': (-1, n_shocks),

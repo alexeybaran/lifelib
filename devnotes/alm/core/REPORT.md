@@ -1176,6 +1176,96 @@ stats were completed by hand, as the field came after the compile.
 * ABS-3 builds the extension modules in parallel (`build_ext --parallel`). The core does not
   yet; the largest module would bound it at about 40% of gcc's time.
 
+## Trial cost: S1-S4 (orchestrator, 2026-12-03)
+
+FW-1 measured one Bermuda trial at W1 size at 9.0 s compiled, 7.2 s of it inside almcore. In a
+funding solve the same path is projected 6-10 times with only the opening scaled. The measure
+here is `bench/perf_trial.py`:
+* the W1 export with two runs, on the one compiled model with W1's inputs bound;
+* (a) run 15: W1's rule with haircuts on receipts (0.2%) and sale proceeds (1%) for every
+  non-government rating;
+* (b) run 16: the same with the opening scaled to 1.10 instead of 1.05, on the same path, after
+  run 15. Its time is a trial's cost: the path's market and liabilities are already computed.
+
+| | run 15 (a): run phase, s | run 16 (b, the trial): run phase, s | total, s (15 / 16) |
+|---|---|---|---|
+| HEAD 721f2d7 | 13.22 | 13.91 | 18.64 / 17.72 |
+| S1 | 12.36 | 10.02 | 18.54 / 13.92 |
+| S1 + S2 | 10.18 | 8.35 | 15.03 / 12.32 |
+| S1 + S2 + S3 | **9.36** | **5.98** | 14.53 / 9.46 |
+
+By function, run 16, seconds (calls; `results/perf/perf_*.json`):
+
+| function | calls | HEAD | S1 | S1+S2 | S1+S2+S3 |
+|---|---|---|---|---|---|
+| portfoliolib.receipts_ccy | 12,379 | 3.064 | 0.414 | 0.377 | 0.348 |
+| decision.unit_table | 1,049 | 2.617 | 2.349 | 1.273 | 1.052 |
+| decision.expected_ladder | 3,245 | 2.006 | 1.823 | 1.626 | 1.435 |
+| assetlib.values | 18,555 | 1.428 | 1.236 | 1.125 | 0.990 |
+| assetlib.reprice (the pool) | 147 | 0.963 | 0.876 | 0.759 | **0** |
+| mandate.decide | 49 | 0.832 | 0.728 | 0.701 | 0.613 |
+| assetlib.value_risk | 1,019 | 0.357 | 0.315 | 0.311 | 0.287 |
+| portfoliolib.mtm_by_netting | 34,028 | 0.200 | 0.179 | 0.164 | 0.158 |
+| portfoliolib.trade_cash | 590 | 0.104 | 0.040 | 0.037 | 0.034 |
+
+The same table for run 15 is in `perf_*.json`: receipts_ccy 2.56 -> 0.38, unit_table 2.15 ->
+1.27. Timings within ~10% are noise between processes. Peak memory 2.1 GB, unchanged.
+
+**What changed** (each step exact; W1 records bit-identical):
+* **S1** (`6538c3b`): `receipts_ccy` and `trade_cash` found the cash legs a package's haircut
+  applies to by a Python loop over packages and legs at every call. The entry arrays are now
+  built once per book and the per-leg haircut is an indexed assignment / `add.at` in the
+  loop's order. `test_haircut_legs_vectorised_equal_the_loops` (its mutation fails).
+  * The haircut rate itself (`Run.haircut_rates`, with FW-1's schedule by holding period in
+    f66e82b) is an input to these functions. f66e82b was not needed and not cherry-picked.
+  * The other per-month callers: `mtm_by_netting` (34,000 calls, 0.16 s) and `apply` are
+    already array operations; `funding_sale` ran once here.
+* **S2** (`2fadcd1`): what a unit table needs of a book is cached on the book, as
+  `attr_codes` / `deriv_type` already were: the package-leg entries, each derivative entry's
+  nominal (fx applied per call), the half-spread by rating, the flows' leg index. Per decision
+  only quantities, values, risk, ladders, carry and costs are computed.
+  * What remains of `expected_ladder` depends on the date: the live flows and the floating
+    coupons' forward projection.
+* **S3** (this commit): the struck candidate pool of a decision month is a Path Cell,
+  `Path.pool_struck(dm, key)`. `key` is an interned integer naming the three strike costs, so
+  every run (or derived trial) on the path with the same costs reads one pool; other costs get
+  their own. The pool is computed lazily and released with the path. `Decision.pool_struck`
+  reads it, so Run and Decision are unchanged.
+  * `test_decision_pool_shared_per_path`: the same object for two runs, another for other costs.
+  * The pool Cells cost 2.19 s of run 16 before. `pool_struck` (1.60 s) is now shared; its
+    values, risk and stress changes (0.59 s) are per decision (they depend on the run's stress
+    and buffer settings) and cheap.
+  * Supplied candidates (`flow_pool`, a Cell-modelled asset's rows per decision: the 'ad hoc'
+    mode) are unchanged and per decision.
+
+**Verification of the three** (`results/perf/verify/`, on the recompiled model):
+* W1 trading, all 13 runs: every record, down to each decision's, identical to 721f2d7.
+* W1 bound against exported over 600 months, runs 0-4, 11, 12: bit-equal. The exported side
+  predates S3, so it is the unshared reference.
+* Fingerprint against the ninth check's: 0 of 2,992 items differ.
+* Parity model: live = exported, compiled within 9.1e-13.
+* Tests: library 62, pure 26 + 1, model 154, live 5.
+* The recompile with the Path Cell: 593 s (trace 155 s), 1.7 GB, no undeclared range.
+
+**Not done, and why** (S3's second part):
+* **Purchased cohorts.** A purchased cohort is a subset of the struck pool's rows. Its per-unit
+  values could be read from a path-level table by (decision month, row): exact, because a
+  package's value sums its own legs in the same order in any subset. Merged cohorts keep their
+  rows' stable `(origin cohort, row)` ids, so a merged book could be served the same way.
+  * But it pays only when several runs buy from the same pool. Valuing the whole pool every
+    month to serve a subset costs more than valuing the subset when one run buys. And two
+    trials with different openings buy different units of mostly the same rows, so values per
+    unit, not per cohort, are what would be shared.
+  * It needs a per-path value table keyed by month and row, read by `Run.val` / `Run.rval`
+    for new cohorts. That changes Run's valuation Cells, so I stop here and describe it, as
+    asked, rather than restructure.
+* **Where the trial's remaining 6.0 s goes:** `expected_ladder` 1.4 s (cohort receipts at
+  decisions, the pool's window), `unit_table` 1.1 s, `values` 1.0 s, `decide` 0.6 s,
+  `receipts_ccy` 0.35 s; the rest is the Cells' own code.
+  * The opening cohort's expected receipts and values at each decision are the same for every
+    run on the path. Sharing them (`Run.shared(0)` already shares the opening's monthly
+    economics) is the next step towards FW-1's 4.5 s.
+
 ## Traceability: every item and owner decision
 
 | Item / decision | Implemented in | Tested by |
