@@ -1007,3 +1007,14 @@ Independent targeted check of the diff a50f502..f23970d on the fixture
 
 Sent back to the CORE-1 session; gate unchanged (fixes, one full compile cycle, the
 orchestrator's rebuild, a check of the new diff).
+
+### Orchestrator's rebuild of f23970d
+
+Output in `reviews/quiet-rerun/core1-f23970d.txt` (per-run trading rows in
+`core1-f23970d-w1_trading.jsonl`). Suites, parity, W1 exported = compiled and the tie-break
+seed check (0 months differing, runs 2/4/11/12) are green. The W1 trading figures are close to
+the session's but not equal, and the difference starts before any decision: `base` at month 11
+is 1137189.1611777404 here and 1137189.7459492295 on the session's machine (5e-7 relative), in
+every run. Runs 4/11/12/13 then differ in the third or fourth digit of turnover; runs 5 and 7
+by 2-4% relative. Sent to the session: locate the machine-dependent input (fingerprint script),
+and test plan sensitivity at 1e-7 perturbations.
