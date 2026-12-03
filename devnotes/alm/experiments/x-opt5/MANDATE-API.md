@@ -40,19 +40,20 @@ it (`tests/compat/models.py::keyrate`; it runs unchanged on real PuLP 3.3, and o
 
 The two columns are the same text wherever performance allows: problem, variables, `+=`,
 names, objective, solve, status, values, duals. Every difference is one of these, with its
-reason and its measured cost (§3 for each construct; `REPORT.md` §B for whole mandates):
+reason and its measured cost (median ms, 10,000 candidates, literal text on `almopt.pulp` →
+fast form; §3 for each construct, `REPORT.md` §B for whole mandates):
 
 | # | PuLP writes | `almopt.pulp` writes | Why | Measured (10,000 candidates) |
 |---|---|---|---|---|
-| D1 | data as lists and dicts keyed like the variables | data as an `Index`: a table whose columns are arrays (`bonds.price`, `bonds['price']`) and know their rows | one array per column instead of one Python number per key; a column is matched to an expression by label | an `Index` over 10,000 rows costs ~10 µs; columns are NumPy arrays (all NumPy arithmetic works) |
+| D1 | data as lists and dicts keyed like the variables | data as an `Index`: a table whose columns are arrays (`bonds.price`, `bonds['price']`) and know their rows | one array per column instead of one Python number per key; a column is matched to an expression by label | a column object costs 0.5 µs; columns are NumPy arrays (all NumPy arithmetic works) |
 | D2 | `LpVariable.dicts('buy', range(n))` | `LpVariable.dicts('buy', bonds)`: the Index in place of the list | the dict is one block of columns underneath, indexable by key as PuLP's (`buy[17]`) | both forms are one block here; PuLP 4.3.1 creates 10,000 objects |
-| D3 | `for i: x[i].upBound = q[i]` | `upBound=bonds.q` (also an array or a dict) | one array, no loop | see §3 |
-| D4 | `lpSum(price[i] * x[i] for i in I)` | `lpDot(bonds.price, x)` or `lpSum(bonds.price * x)` | `lpSum` and `lpDot` take a whole dict and a column | see §3 |
-| D5 | a loop over groups with one `prob +=` per group | `lpDot(..., by=bonds.issuer) <= cap, 'issuer'`: one statement, one named row per issuer (`issuer[74]`) | the grouping is one sort, not a Python pass over all rows per group | see §3 |
-| D6 | one row per key rate, `lpSum(kr[i, j] * x[i] ...)` | `lpDot(bonds.kr, x)`: a matrix column gives one row per key (`kr[EUR,10y]`) | one sparse product | see §3 |
-| D7 | a dict comparison is an error; rows are added one by one | `prob += e <= cap, 'name'` with `e` a dict of expressions adds the family `name[label]` | named families: duals and reports by business label | see §3 |
+| D3 | `for i: x[i].upBound = q[i]` | `upBound=bonds.q` (also an array or a dict) | one array, no loop | 12.2 ms → 0.6 ms |
+| D4 | `lpSum(price[i] * x[i] for i in I)` | `lpDot(bonds.price, x)` or `lpSum(bonds.price * x)` | `lpSum` and `lpDot` take a whole dict and a column | 18.8 ms → 0.9 ms |
+| D5 | a loop over groups with one `prob +=` per group | `lpDot(..., by=bonds.issuer) <= cap, 'issuer'`: one statement, one named row per issuer (`issuer[74]`) | the grouping is one sort, not a Python pass over all rows per group | 27.6 ms → 1.1 ms (200 issuers) |
+| D6 | one row per key rate, `lpSum(kr[i, j] * x[i] ...)` | `lpDot(bonds.kr, x)`: a matrix column gives one row per key (`kr[EUR,10y]`) | one sparse product | 77 ms → 1.8 ms (5 keys) |
+| D7 | a dict comparison is an error; rows are added one by one | `prob += e <= cap, 'name'` with `e` a dict of expressions adds the family `name[label]` | named families: duals and reports by business label | 177 ms → 0.9 ms (10,000 rows) |
 | D8 | elastic: `c.makeElasticSubProblem(penalty=, proportionFreeBound=)` + `prob.extend(...)`, or slack variables written by hand | `prob.addConstraint(c, name, penalty=, band=)` (both PuLP forms also work) | a soft row with a *limit* on the violation (the band) has no PuLP word | none (the same LP) |
-| D9 | `post = [q[i] + buy[i] - sell[i] ...]`, filters inside comprehensions, `sell[grp[u]]` | `bonds.q + buy - sell`; `value[bonds.rating == 'BBB']`; `sell[held.grp]` (one sell variable per group, read by every held unit) | dict arithmetic, masks and gathers are array operations | part of every row above |
+| D9 | `post = [q[i] + buy[i] - sell[i] ...]`, filters inside comprehensions, `sell[grp[u]]` | `bonds.q + buy - sell`; `value[bonds.rating == 'BBB']`; `sell[held.grp]` (one sell variable per group, read by every held unit) | dict arithmetic, masks and gathers are array operations | part of every row above; whole standard mandate: 290 ms → 5 ms (§3) |
 | D10 | several objective parts summed into one expression | `prob.setObjective(cost=..., carry=...)` (one expression with `prob +=` also works) | each part is reported separately (`value(prob.objective)` is their sum) | none |
 
 Everything else in the right column is literal PuLP.
@@ -96,11 +97,24 @@ cost. Each fast form below is one engine operation; the table gives the measurem
 justifies it (`bench/bench_constructs.py`, 10,000 candidates and 200 issuers, median ms, from
 nothing to an assembled model; `REPORT.md` §B3):
 
-CONSTRUCT_TABLE
+| Construct (10,000 candidates) | literal text on real PuLP 4.3.1 | the same literal text on `almopt.pulp` | fast form on `almopt.pulp` | Fast form |
+|---|---:|---:|---:|---|
+| a weighted sum, `lpSum(p[i] * x[i] for i in I)` | 21.8 | 18.8 | 0.89 | `lpDot(c.price, x)` |
+| 200 issuer caps, one `prob +=` per issuer | 26.6 | 27.6 | 1.12 | `lpDot(c.price, x, by=c.issuer) <= cap, 'issuer'` |
+| 5 key-rate rows, `lpSum(kr[i, j] * x[i] ...)` per key | 110.1 | 77.3 | 1.75 | `lpDot(c.kr, x) == t` |
+| one row per candidate, `prob +=` in a loop (10,000 rows) | 67.5 | 177.5 | 0.86 | `prob += x + y <= c.cap, 'cap'` |
+| per-variable bounds, `x[i].upBound = q[i]` | 10.1 | 12.2 | 0.58 | `LpVariable.dicts(..., upBound=c.q)` |
+| reading values, `[x[i].varValue for i in I]` | -- | 2.0 | 0.01 | `value(x)` (an array) |
+
+The literal text runs here at about PuLP 4's speed, except one `prob +=` per row, which is
+2.6x PuLP 4 (each row is a named group: 18 µs). Real PuLP's column excludes its hand-off to
+HiGHS (done inside `solve`); `almopt`'s includes the assembled matrix. At 1,000 candidates
+the ratios are the same (`REPORT.md` §B3).
 
 A whole mandate written element by element costs the same order: the standard X-OPT mandate
-in literal PuLP text (`bench/pulp_standard.py`) builds in ~250 ms here and ~275 ms on real
-PuLP 4.3.1 at 5,000 held / 1,000 candidates, against ~5 ms in the fast form (`REPORT.md` §B1).
+in literal PuLP text (`bench/pulp_standard.py`) builds in ~290 ms here, ~345 ms on real
+PuLP 4.3.1 and ~560 ms on PuLP 3.3 at 5,000 held / 1,000 candidates, against ~5 ms in the
+fast form (`REPORT.md` §B1).
 
 **Data columns** (D1). `Index(name, attrs={...}, key=, cols=, names=, label=)` is a table of
 rows. `bonds.price` and `bonds['price']` are its columns: NumPy arrays that also know their

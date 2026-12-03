@@ -956,6 +956,10 @@ class LpConstraintGroup:
         return self.g.R
 
     def __getitem__(self, label):
+        """One row, by its label as shown (``'EUR,10y'``, ``'74'``) or as codes/names."""
+        labels = self.labels
+        if isinstance(label, str) and label in labels:
+            return _RowView(self, labels.index(label))
         codes = self.prob.encode(self.g.part.space, [label])
         hit = np.nonzero(self.g.part.codes == codes[0])[0]
         if not len(hit):

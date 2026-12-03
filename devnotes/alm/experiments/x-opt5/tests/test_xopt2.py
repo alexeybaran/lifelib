@@ -127,6 +127,7 @@ def test_rule_respects_unsellable(inst):
 
 
 def test_short_portfolio_run_identities_and_replay():
+    pytest.importorskip('modelx')          # the portfolio is a modelx model
     import model
     import replay
     for method in ('lp', 'rule'):

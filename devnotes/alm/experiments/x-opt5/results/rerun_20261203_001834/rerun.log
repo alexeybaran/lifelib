@@ -1,0 +1,59 @@
+== tests (3.13; PuLP 3.3 runs in its own interpreter: PULP3_PY)
+=========================== short test summary info ============================
+SKIPPED [3] tests/test_speed_guard.py:22: timing under coverage
+290 passed, 3 skipped in 4.89s
+== speed guard: PuLP surface vs X-OPT4 surface, back to back (fails above 1.05)
+5000/1000 k0=0: new 12.5 ms, xopt4 11.8 ms, ratio 1.056
+5000/1000 k0=0: new 12.6 ms, xopt4 12.2 ms, ratio 1.034
+.10000/10000 k0=0: new 70.1 ms, xopt4 69.3 ms, ratio 1.012
+.10000/10000 k0=300: new 31.3 ms, xopt4 30.8 ms, ratio 1.016
+3 passed in 2.76s
+== tests on free-threaded 3.14t (no PuLP, no modelx there)
+1 failed, 285 passed, 7 skipped in 6.61s
+== one decision: (a) X-OPT4 surface, (b) PuLP surface, (c) real PuLP 4.3.1, (d) literal text on (b)
+5000/1000 k0=0 Python 3.13.18  (ms, median [min] of 60 / 12)  plans (a)=(b) bit-equal: True
+  (a) X-OPT4 surface         data 1.0 [0.9]  build 4.6 [4.0]  solve 6.3 [5.6]  extract 0.4 [0.4]  total 12.6 [11.0]
+  (b) PuLP surface           data 1.1 [0.9]  build 5.1 [4.3]  solve 6.3 [5.6]  extract 0.4 [0.4]  total 13.1 [11.4]
+  (c) real PuLP 4.3.1        data 1.4 [1.3]  build 345.1 [285.7]  solve 16.5 [13.4]  extract 0.2 [0.2]  total 363.6 [303.4]
+  (d) literal text on (b)    data 1.4 [1.3]  build 293.1 [237.9]  solve 7.8 [6.7]  extract 0.3 [0.2]  total 302.7 [246.2]
+  (b)/(a) total: median 1.044, min 1.037
+  literal objective vs (b): {'c': np.float64(1.4347073235511837e-15), 'd': np.float64(1.4347073235511837e-15)}
+10000/10000 k0=0 Python 3.13.18  (ms, median [min] of 20 / 4)  plans (a)=(b) bit-equal: True
+  (a) X-OPT4 surface         data 3.0 [2.6]  build 10.0 [8.9]  solve 58.8 [51.4]  extract 0.9 [0.8]  total 73.1 [64.9]
+  (b) PuLP surface           data 3.0 [2.7]  build 10.4 [8.9]  solve 58.5 [54.9]  extract 0.9 [0.8]  total 73.4 [67.5]
+  (c) real PuLP 4.3.1        data 3.3 [3.2]  build 1055.5 [1030.8]  solve 190.3 [170.7]  extract 1.6 [1.5]  total 1250.9 [1206.2]
+  (d) literal text on (b)    data 3.1 [3.1]  build 919.3 [815.0]  solve 58.9 [49.8]  extract 2.6 [2.3]  total 983.9 [870.5]
+  (b)/(a) total: median 1.005, min 1.040
+  literal objective vs (b): {'c': np.float64(5.086507878976905e-15), 'd': np.float64(4.679587248658753e-15)}
+10000/10000 k0=300 Python 3.13.18  (ms, median [min] of 30 / -)  plans (a)=(b) bit-equal: True
+  (a) X-OPT4 surface         data 2.6 [2.4]  build 9.4 [8.3]  solve 19.4 [18.6]  extract 0.7 [0.6]  total 32.7 [30.6]
+  (b) PuLP surface           data 2.7 [2.3]  build 10.2 [8.8]  solve 19.9 [18.3]  extract 0.7 [0.7]  total 34.2 [30.8]
+  (b)/(a) total: median 1.046, min 1.008
+== the same with real PuLP 3.3.0 as (c)
+5000/1000 k0=0 Python 3.13.18  (ms, median [min] of 20 / 4)  plans (a)=(b) bit-equal: True
+  (a) X-OPT4 surface         data 0.9 [0.8]  build 4.2 [4.1]  solve 5.9 [5.6]  extract 0.4 [0.4]  total 11.6 [11.2]
+  (b) PuLP surface           data 1.0 [0.8]  build 4.7 [4.4]  solve 5.9 [5.6]  extract 0.4 [0.4]  total 12.1 [11.5]
+  (c) real PuLP 3.3.0        data 1.5 [1.4]  build 559.7 [541.1]  solve 19.0 [19.0]  extract 0.1 [0.1]  total 580.5 [561.9]
+  (d) literal text on (b)    data 1.5 [1.4]  build 312.2 [308.1]  solve 8.2 [8.1]  extract 0.3 [0.3]  total 322.3 [318.2]
+  (b)/(a) total: median 1.050, min 1.033
+  literal objective vs (b): {'c': np.float64(1.2297491344724432e-15), 'd': np.float64(1.4347073235511837e-15)}
+== warm sequences (20 funding amounts at one date), (a) vs (b)
+== construct by construct (literal PuLP idiom vs fast form)
+weighted sum lpSum(p[i]*x[i] for i)           n=1000: literal on almopt     2.45 ms, literal on PuLP     2.34 ms, fast    0.24 ms  (lpDot(c.price, x))
+200 issuer caps, one prob += per issuer       n=1000: literal on almopt     4.95 ms, literal on PuLP     3.95 ms, fast    0.26 ms  (lpDot(c.price, x, by=c.issuer) <= cap, 'issuer')
+5 key-rate rows, lpSum per key                n=1000: literal on almopt    10.50 ms, literal on PuLP    10.96 ms, fast    0.49 ms  (lpDot(c.kr, x) == t)
+one row per candidate, prob += in a loop      n=1000: literal on almopt    12.83 ms, literal on PuLP     4.89 ms, fast    0.23 ms  (x + y <= c.cap, 'cap')
+per-variable bounds, x[i].upBound = q[i]      n=1000: literal on almopt     0.98 ms, literal on PuLP     0.71 ms, fast    0.15 ms  (LpVariable.dicts(..., upBound=c.q))
+reading values, [x[i].varValue for i]         n=1000: literal on almopt     0.15 ms, literal on PuLP      nan ms, fast    0.00 ms  (value(x))
+weighted sum lpSum(p[i]*x[i] for i)           n=10000: literal on almopt    18.77 ms, literal on PuLP    21.78 ms, fast    0.89 ms  (lpDot(c.price, x))
+200 issuer caps, one prob += per issuer       n=10000: literal on almopt    27.62 ms, literal on PuLP    26.60 ms, fast    1.12 ms  (lpDot(c.price, x, by=c.issuer) <= cap, 'issuer')
+5 key-rate rows, lpSum per key                n=10000: literal on almopt    77.26 ms, literal on PuLP   110.11 ms, fast    1.75 ms  (lpDot(c.kr, x) == t)
+one row per candidate, prob += in a loop      n=10000: literal on almopt   177.48 ms, literal on PuLP    67.46 ms, fast    0.86 ms  (x + y <= c.cap, 'cap')
+per-variable bounds, x[i].upBound = q[i]      n=10000: literal on almopt    12.23 ms, literal on PuLP    10.10 ms, fast    0.58 ms  (LpVariable.dicts(..., upBound=c.q))
+reading values, [x[i].varValue for i]         n=10000: literal on almopt     2.02 ms, literal on PuLP      nan ms, fast    0.01 ms  (value(x))
+== free-threaded 3.14t: (a) vs (b)
+5000/1000 k0=0 Python 3.14.6  (ms, median [min] of 40 / -)  plans (a)=(b) bit-equal: True
+  (a) X-OPT4 surface         data 1.1 [1.0]  build 5.1 [4.7]  solve 6.9 [6.2]  extract 0.5 [0.4]  total 13.7 [12.5]
+  (b) PuLP surface           data 1.1 [1.0]  build 5.7 [5.1]  solve 7.0 [6.2]  extract 0.5 [0.4]  total 14.6 [12.9]
+  (b)/(a) total: median 1.066, min 1.034
+raw JSON lines: results/rerun_20261203_001834/x5_*.jsonl

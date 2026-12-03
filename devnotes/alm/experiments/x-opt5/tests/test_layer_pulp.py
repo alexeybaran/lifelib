@@ -188,6 +188,8 @@ def test_masks_defaults_names_and_rows():
     assert prob.constraints['caps']['AAA'].slack == pytest.approx(8 - v['AAA'])
     assert len(prob.constraints['caps'].pi) == len(v)
     assert isinstance(prob.constraints['lowgrade'].pi, float)
+    byi = prob.addConstraint(lpDot(ix.price, x, by=ix.issuer) <= 100, 'issuer')
+    assert byi['2'].name == 'issuer[2]' and byi[2].name == 'issuer[2]'      # text or code
     txt = prob.show('caps')
     assert 'caps[AAA]' in txt and '<= 8' in txt
     # PuLP's element access on a dict of expressions

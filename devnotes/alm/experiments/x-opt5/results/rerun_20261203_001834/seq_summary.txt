@@ -1,0 +1,6 @@
+warm sequences: 20 decisions at one date, cash x 0.90 .. 1.10; ms per decision (decisions 2-20), (a) X-OPT4 surface, (b) PuLP surface, alternating whole sequences
+5000/1000  fast  (30 runs): (a) median 8.38  (b) 8.81   ratio median 1.052, best run 1.048   plans bit-equal
+5000/1000  exact (30 runs): (a) 12.58        (b) 13.07  ratio 1.039, best run 1.025         bit-equal
+10000/10000 fast  (5 runs): (a) 26.27        (b) 27.61  ratio 1.051, best run 1.087         bit-equal
+10000/10000 exact (5 runs): (a) 70.46        (b) 74.44  ratio 1.056, best run 1.075         bit-equal
+10000/10000 fast, pricing 300 (5 runs): (a) 24.79  (b) 24.47  ratio 0.987, best run 0.991  bit-equal
