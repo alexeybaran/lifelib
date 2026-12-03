@@ -3011,16 +3011,15 @@ def mort_rate_base_at(x):
     joins on the table: the rate at ``(x, mort_schedule())`` in
     ``Data.mort_table_by_number``, the table keyed by the number ``Data`` gives each sex.
     It asks ``Data.mort_table_count`` first, so a projection meets the table's checks
-    before it reads a rate, and an age the table does not rate for the sex, or one past
-    ``Data.read_last_age``, 121, the oldest age any projection reads, is refused,
-    ``ValueError`` naming the point and the age, as the released ``RILA_US_SEC`` refuses
-    it. :func:`mort_rate` calls it in cover only,
-    at the issue age or more.
+    before it reads a rate, and an age the table does not rate for the sex, one below 0,
+    or one past ``Data.read_last_age``, 121, the oldest age any projection reads, is
+    refused, ``ValueError`` naming the point and the age, as the released ``RILA_US_SEC``
+    refuses it. :func:`mort_rate` calls it in cover only, at the issue age or more.
     """
     data.mort_table_count()                                          # noqa: F821
     table = data.mort_table_by_number()                              # noqa: F821
     key = (x, mort_schedule())
-    if key not in table.index or x > data.read_last_age:             # noqa: F821
+    if x < 0 or key not in table.index or x > data.read_last_age:    # noqa: F821
         raise ValueError(
             f"point_id {point_id}: the mortality table holds no rate at age {x}")  # noqa
     return float(table.loc[key, "mort_rate"])

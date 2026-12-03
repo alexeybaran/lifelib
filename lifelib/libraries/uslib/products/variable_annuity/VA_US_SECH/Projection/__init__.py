@@ -1711,13 +1711,18 @@ def inv_return_mth(t, i):
     scenario sets no return for a subaccount of its fund set by its first month on the
     books, and no cell reads the return outside cover, so the raise is the guard behind
     that refusal. An id outside 1 to ``Data.read_last_sub_id``, 9, and a month past
-    ``Data.read_last_mth``, 1,141, the last any projection reads, raise too, naming the
-    point, as the released ``VA_US_SEC`` refuses them.
+    ``Data.read_last_mth``, 1,141, the last any projection reads, raise first, naming the
+    point, as the released ``VA_US_SEC`` refuses them, so a month past it is refused as
+    past it even where the subaccount's first row is later still.
     """
     if i < 1 or i > data.read_last_sub_id:                           # noqa: F821
         raise ValueError(f"point_id {point_id}: subaccount ids are held from 1 to "
                          f"{data.read_last_sub_id}, Data.read_last_sub_id; there is no "
                          f"subaccount {i}")
+    if t > data.read_last_mth:                                       # noqa: F821
+        raise ValueError(f"point_id {point_id}: the return scenarios are held to month "
+                         f"{data.read_last_mth}, Data.read_last_mth, and no projection "
+                         f"reads month {t}")
     sub = data.return_scenario_steps_by_number().loc[(return_scenario_number(), i)]  # noqa
     key = -1
     for m in sub.index:
@@ -1726,10 +1731,6 @@ def inv_return_mth(t, i):
     if key < 0:
         raise ValueError(f"point_id {point_id}: the return scenario sets no return "  # noqa
                          f"for subaccount {i} by month {t}")
-    if t > data.read_last_mth:                                       # noqa: F821
-        raise ValueError(f"point_id {point_id}: the return scenarios are held to month "
-                         f"{data.read_last_mth}, Data.read_last_mth, and no projection "
-                         f"reads month {t}")
     return float(sub.loc[key, "gross_return"])
 
 
@@ -1747,11 +1748,21 @@ def scenario_rate(t, name):
     :func:`rate_scenario_number`. A month with no row at or before it raises, naming the point: ``Data`` refuses
     a point on the ``vix`` fee or the ``cmt_linked`` roll-up whose scenario sets no level
     by its first month on the books, and only those read it. A month past
-    ``Data.read_last_mth``, 1,141, the last any projection reads, raises too, naming the
-    point, as the released ``VA_US_SEC`` refuses it. ``name``, ``"vix_sq"`` or
-    ``"cmt10"``, is the column read, a text parameter.
+    ``Data.read_last_mth``, 1,141, the last any projection reads, raises first, naming the
+    point, as the released ``VA_US_SEC`` refuses it, even where the scenario's first row
+    is later still. A point whose ``scenario_id`` the rate table lacks,
+    :func:`rate_scenario_number` 0, has no row at any month, and is refused so. ``name``,
+    ``"vix_sq"`` or ``"cmt10"``, is the column read, a text parameter.
     """
-    sub = data.rate_scenario_steps_by_number().loc[rate_scenario_number()]  # noqa: F821
+    if t > data.read_last_mth:                                       # noqa: F821
+        raise ValueError(f"point_id {point_id}: the rate scenarios are held to month "
+                         f"{data.read_last_mth}, Data.read_last_mth, and no projection "
+                         f"reads month {t}")
+    s = rate_scenario_number()
+    if s == 0:
+        raise ValueError(f"point_id {point_id}: the rate scenario sets no level by "  # noqa
+                         f"month {t}")
+    sub = data.rate_scenario_steps_by_number().loc[s]                # noqa: F821
     key = -1
     for m in sub.index:
         if key < m <= t:
@@ -1759,10 +1770,6 @@ def scenario_rate(t, name):
     if key < 0:
         raise ValueError(f"point_id {point_id}: the rate scenario sets no level by "  # noqa
                          f"month {t}")
-    if t > data.read_last_mth:                                       # noqa: F821
-        raise ValueError(f"point_id {point_id}: the rate scenarios are held to month "
-                         f"{data.read_last_mth}, Data.read_last_mth, and no projection "
-                         f"reads month {t}")
     return float(sub.loc[key, name])
 
 

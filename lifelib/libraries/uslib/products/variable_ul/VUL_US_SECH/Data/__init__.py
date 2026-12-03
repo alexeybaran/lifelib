@@ -105,8 +105,8 @@ surrender-charge schedules and the return scenarios are numbered from 1,
 :func:`scenario_number` giving every point the number of its own, a column of
 :func:`model_points`, and :func:`coi_rates_by_number`, :func:`coi_rate_last_years_by_number`,
 :func:`class_factors_by_number`, :func:`surr_charge_by_number`,
-:func:`scenario_table_by_number` and :func:`scenario_last_mths_by_number` holding the
-tables keyed by the same numbers; the subaccounts are numbered by their position in the
+:func:`scenario_table_by_number`, :func:`scenario_last_mths_by_number` and
+:func:`scenario_first_mths_by_number` holding the tables keyed by the same numbers; the subaccounts are numbered by their position in the
 lineup, from 0, :func:`subaccounts_by_number`. :func:`model_points` runs, at load,
 :func:`point_id`, which refuses a ``point_id`` that is not a whole number below ``2**53``
 in size, and the joins' refusals: a ``rate_class`` the class factors lack, a
@@ -1053,6 +1053,16 @@ def scenario_last_mths_by_number():
     last = last[last.index.get_level_values("subaccount_id").isin(list(accounts))]
     last = last.rename(index=scenarios, level="scenario_id")
     return last.rename(index=accounts, level="subaccount_id")
+
+
+def scenario_first_mths_by_number():
+    """The first month of each scenario and subaccount, keyed by ``(scenario, subaccount)``,
+    each by its number, as :func:`scenario_table_by_number` numbers them: the least ``t``
+    the table holds for the cell, 0 on a scenario that starts at the valuation date and
+    later on one re-based to a policy issued after it.  ``Projection.gross_return_mth``
+    refuses a month before it."""
+    keys = scenario_table_by_number().index.to_frame(index=False)
+    return keys.groupby(["scenario_id", "subaccount_id"])["t"].min()
 
 
 def coi_schedule():

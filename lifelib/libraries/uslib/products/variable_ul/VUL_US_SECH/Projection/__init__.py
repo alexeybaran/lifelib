@@ -259,8 +259,8 @@ keyed by the year, ``<cell>_py(y)``, or ``VUL_US_S``'s ``coi_rate_guar_at(y)``, 
 a table read at an attained age one keyed by the age, ``<cell>_at(a)``; the monthly cell
 keeps ``VUL_US_S``'s name and calls it inside cover. The surrender-charge schedule, keyed
 by its ID, has one reader for each of its two columns, :func:`surr_charge_rate_max` and
-:func:`surr_charge_runoff_years`, and the return scenario a reader of its extent,
-:func:`scenario_last_mth`. A check's residual in month t is ``<check>_resid(t)``. A
+:func:`surr_charge_runoff_years`, and the return scenario readers of its extent,
+:func:`scenario_first_mth` and :func:`scenario_last_mth`. A check's residual in month t is ``<check>_resid(t)``. A
 text column a monthly cell branches on is read through bool decodes, one for each value
 it branches on, named for the value: :func:`is_db_option_a` and :func:`is_db_option_b`,
 :func:`is_gpt`, and :func:`is_level_premium` and :func:`is_single_premium`. Each reads
@@ -317,6 +317,7 @@ e_i                        fund_expense_ann(i)             Fund expense ratio (a
 m                          me_rate_ann                     M&E rate (annual)
 r_{i,t}                    gross_return_mth(t, i)          Gross subaccount return
 (last scenario month)      scenario_last_mth(i)            The scenario's last month
+(first scenario month)     scenario_first_mth(i)           The scenario's first month
 (net unit-value return)    inv_return_mth(t, i)            (1+r)(1-e/12)(1-m/12) - 1
 i_fix                      crediting_rate_ann(t)           Declared fixed rate
 (monthly fixed rate)       fixed_return_mth(t)             (1+i_fix)^(1/12) - 1
@@ -1147,6 +1148,18 @@ def scenario_last_mth(i):
     return int(data.scenario_last_mths_by_number().loc[cell])        # noqa: F821
 
 
+def scenario_first_mth(i):
+    """The first month of this point's return scenario for subaccount i.
+
+    ``data.scenario_first_mths_by_number()`` at this point's :func:`scenario_number` and
+    subaccount ``i``: 0 for the shipped scenarios, and later on a path re-based to a
+    policy issued after the valuation date.  :func:`gross_return_mth` refuses a month
+    before it, as the released ``VUL_US_SEC`` refuses it.
+    """
+    cell = (scenario_number(), i)
+    return int(data.scenario_first_mths_by_number().loc[cell])       # noqa: F821
+
+
 def gross_return_mth(t, i):
     """r_{i,t}: the **gross** monthly return of subaccount i, a scenario input.
 
@@ -1161,10 +1174,11 @@ def gross_return_mth(t, i):
     -- which is exactly the shipped ``WE`` scenario, whose ``t = 0`` is the worked
     example's month (+1.00% equity, -0.50% bond).  A scenario whose months start after
     month 0, as a path re-based to a policy issued later does, holds no return before
-    them, and a read there raises.  So does a month past ``Data.return_horizon_mth``,
-    1,585, the last month a frame the contract allows can read, naming the point, the
-    scenario by its number, :func:`scenario_number`, the subaccount and the month, as the
-    released ``VUL_US_SEC`` refuses it.
+    them, and a read before :func:`scenario_first_mth` is refused, naming the point, the
+    subaccount and the month, as the released ``VUL_US_SEC`` refuses it.  So is a month
+    past ``Data.return_horizon_mth``, 1,585, the last month a frame the contract allows
+    can read, naming the point, the scenario by its number, :func:`scenario_number`, the
+    subaccount and the month, as the released ``VUL_US_SEC`` refuses it.
 
     Gross means before the fund expense ratio and before the M&E charge; both are
     applied in :func:`inv_return_mth`.  A stochastic set is more rows in this table,
@@ -1172,6 +1186,9 @@ def gross_return_mth(t, i):
     formula reads it.
     """
     last = scenario_last_mth(i)
+    if t < scenario_first_mth(i):
+        raise ValueError(f"point_id {point_id}: scenario_table.csv has no return for "
+                         f"subaccount_id {subaccount_id(i)} at t {t}")
     if t > data.return_horizon_mth:                                  # noqa: F821
         raise ValueError(f"point_id {point_id}: scenario_table.csv is read to "
                          f"return_horizon_mth, {data.return_horizon_mth}, so its "  # noqa
