@@ -49,15 +49,11 @@
  ],
  "Projection.is_blended": [
   "2",
-  "dividend_option() text compare in place of the code; line joined (B)"
+  "dividend_option() text compare in place of the code"
  ],
  "Projection.policy_term": [
   "2",
-  "premium_period() text compares in place of codes; adds an invalid-period refusal (C)"
- ],
- "Projection.modal_factor": [
-  "2",
-  "premium_mode() text compares in place of prem_cycle codes; adds an invalid-mode refusal (C)"
+  "premium_period() text compares in place of codes"
  ],
  "Projection.mec_flag": [
   "2",
@@ -78,42 +74,6 @@
  "Projection.rider_premium_pp_ann": [
   "1",
   "reads pua_rider_premium from the row inline; the removed accessor's move"
- ],
- "Projection.nsp_mth": [
-  "B",
-  "lo, hi = ... in one line as SE writes it, in place of two assignments"
- ],
- "Projection.pua_face_rider": [
-  "B",
-  "lo, hi = ... in one line as SE writes it, in place of two assignments"
- ],
- "Projection.claims": [
-  "B",
-  "one claims(t, kind) cell as SE writes it, the split claim cells inlined as kinds; ALL is a sum over the kinds (8)"
- ],
- "Projection.claims_death": [
-  "B",
-  "a released helper cell SE does not have, inlined as a kind of claims(t, kind), one move with claims"
- ],
- "Projection.claims_lapse": [
-  "B",
-  "a released helper cell SE does not have, inlined as a kind of claims(t, kind), one move with claims"
- ],
- "Projection.claims_maturity": [
-  "B",
-  "a released helper cell SE does not have, inlined as a kind of claims(t, kind), one move with claims"
- ],
- "Projection.liability_cf": [
-  "B",
-  "calls claims(t, kind) as SE writes it, in place of the split claim cells"
- ],
- "Projection.result_cf": [
-  "B",
-  "calls claims(t, kind) as SE writes it, in place of the split claim cells"
- ],
- "Projection.ALL": [
-  "B",
-  "the ALL kind of SE's claims(t, kind), with the split claim cells inlined"
  ],
  "Projection.TO_100": [
   "2",

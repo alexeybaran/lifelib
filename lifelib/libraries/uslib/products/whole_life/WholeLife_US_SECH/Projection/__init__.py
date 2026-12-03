@@ -288,7 +288,10 @@ E_t                        expenses(t)                   Acquisition + maintenan
 (none)                     premium_taxes(t)              Premium tax outgo
 (none)                     premiums(t)                   Premium income
 (none)                     rider_premiums(t)             PUA rider premium income
-(none)                     claims(t, kind)               Benefit outgo, by kind or ALL
+(none)                     claims(t)                     Benefit outgo, the three kinds
+(none)                     claims_death(t)               Death claims
+(none)                     claims_lapse(t)               Surrender claims
+(none)                     claims_maturity(t)            Maturity claims
 (none)                     div_cash_paid(t)              Cash dividend outgo
 (none)                     loan_draws(t)                 Net loan advances
 NetCF_t                    liability_cf(t)               Net liability CF, outgo +
@@ -363,8 +366,9 @@ maturities, where this model's, :mod:`~.WholeLife_US_S`'s, counts them at its **
 after its surrenders. The policies here mature at the end of the last covered month, as
 the S goldens have it, so the name keeps the S meaning and ``basiclife.BasicTerm_SE``'s
 timing is not adopted. ``claim_pp(t, kind)`` takes ``DEATH``, ``LAPSE`` and
-``MATURITY``, and :func:`claims` those three or ``ALL``, the three summed, where
-:mod:`~.WholeLife_US_S` passes ``None``. The two raise ``ValueError("invalid timing")`` / ``ValueError("invalid kind")`` on anything
+``MATURITY``, and :func:`claims_death`, :func:`claims_lapse` and
+:func:`claims_maturity` are the claims of each, :func:`claims` their total. The two
+raise ``ValueError("invalid timing")`` / ``ValueError("invalid kind")`` on anything
 else. Each is an int code, as *Codes* below sets out, where :mod:`~.WholeLife_US_S`
 passes the name as a string.
 
@@ -386,7 +390,6 @@ AFT_DECR       4      :func:`pols_if_at`: after its maturities, l_{t+1}
 DEATH          0      :func:`claim_pp`: the death benefit
 LAPSE          1      :func:`claim_pp`: the surrender value
 MATURITY       2      :func:`claim_pp`: the maturity benefit
-ALL            3      :func:`claims`: the three kinds summed
 =============  =====  ===============================================================
 
 Codes are numbered densely from 0, the timings in the order of their instants within the
@@ -768,7 +771,8 @@ def is_blended():
     The blend needs the dividend to pay the one-year-term cost, so it is modelled only
     under the PUA dividend option and only on the participating design.
     """
-    return is_par() and dividend_option() == "PUA" and term_blend_target() > sum_assured()
+    return (is_par() and dividend_option() == "PUA"
+            and term_blend_target() > sum_assured())
 
 
 def maturity_mth():
@@ -829,23 +833,25 @@ def t_entry():
 
 
 def policy_term():
-    """m: the premium-paying period in **years**, from the premium period code.
+    """m: the premium-paying period in **years**, from the premium period.
 
     This is *not* the coverage period, which runs to :func:`maturity_mth` in every
     variant. It stays in years because the contract states it in years;
-    :func:`premium_pp_ann` compares it against ``duration(t)``.
+    :func:`premium_pp_ann` compares it against ``duration(t)``. Read off
+    :func:`premium_period`: ``"TO_100"`` to maturity, ``"PAY_10"`` and ``"PAY_20"`` their
+    years, and ``"TO_65"``, the one period left, since ``Data`` refuses any other, to
+    attained age 65, a year at least. ``WholeLife_US_S`` raises ``invalid
+    premium_period`` here on any other text; ``Data`` refuses it by name instead.
     """
     p = premium_period()
     if p == "TO_100":
-        return maturity_age - age_at_entry()                          # noqa: F821
+        return maturity_age - age_at_entry()                         # noqa: F821
     elif p == "PAY_10":
         return 10
     elif p == "PAY_20":
         return 20
-    elif p == "TO_65":
-        return max(65 - age_at_entry(), 1)
     else:
-        raise ValueError("invalid premium_period")
+        return max(65 - age_at_entry(), 1)
 
 
 def duration_mth(t):
@@ -966,18 +972,21 @@ def modal_factor():
     loading inside the factor, so twelve monthly instalments come to 1.03 of the annual
     premium on the participating design and 1.068 on final expense. Each factor is its
     own Reference, so a carrier's own scale drops in without a formula change.
+
+    The mode is read as its cycle, :func:`prem_cycle`: 12 months annual, 6 semi-annual,
+    3 quarterly and, the one cycle left, since ``Data`` refuses any other mode, 1
+    monthly. ``WholeLife_US_S`` raises ``invalid premium mode`` here on any other text;
+    ``Data`` refuses it by name instead.
     """
-    m = premium_mode()
-    if m == "A":
+    c = prem_cycle()
+    if c == 12:
         return 1.0
-    elif m == "SA":
+    elif c == 6:
         return modal_factor_par_sa if is_par() else modal_factor_fe_sa   # noqa: F821
-    elif m == "Q":
+    elif c == 3:
         return modal_factor_par_q if is_par() else modal_factor_fe_q     # noqa: F821
-    elif m == "M":
-        return modal_factor_par_m if is_par() else modal_factor_fe_m     # noqa: F821
     else:
-        raise ValueError("invalid premium mode")
+        return modal_factor_par_m if is_par() else modal_factor_fe_m     # noqa: F821
 
 
 def prem_cycle():
@@ -1203,7 +1212,8 @@ def nsp_mth(t):
     """
     if not is_active(t):
         return 0.0
-    lo, hi = nsp(age(t)), nsp(age_anniv(t))
+    lo = nsp(age(t))
+    hi = nsp(age_anniv(t))
     return lo + (hi - lo) * (duration_mth(t) % 12 + 1) / 12
 
 
@@ -1395,14 +1405,19 @@ def div_exp(t):
 def div_base(t):
     """D_t: the base-block dividend credited at the anniversary ending month t.
 
-    ``max(D^int + D^mort + D^exp, 0)``, rounded to div_round_digits decimal places with
-    Python's ``round``, unrounded where div_round_digits is below -400, and zero in every
-    month that is not an anniversary — the declaration is annual [S1] — so zero outside
-    cover too. The floor is **[std]**: dividends are non-negative distributions of
+    ``max(D^int + D^mort + D^exp, 0)``, rounded to ``div_round_digits`` decimal places
+    with Python's ``round``, unrounded where ``div_round_digits`` is below -400, and zero
+    in every month that is not an anniversary — the declaration is annual [S1] — so zero
+    outside cover too. The floor is **[std]**: dividends are non-negative distributions of
     surplus, so adverse experience does not claw back. No dividend is credited before
     **policy year** div_first_year — that is, for ``duration(t) < div_first_year - 1`` —
     a real cross-carrier design split that the notes keep as a parameter, and none at all
     on the non-participating final-expense design.
+
+    ``round`` is the one Python call a projection cell keeps when the model compiles:
+    rounding a projected amount cannot be precomputed, and ``tests/us_registry.py``
+    admits it in this cell alone. Compiled, it is the same call, so the dividend is the
+    same float.
     """
     if (not is_anniv(t) or not is_par()
             or duration(t) < div_first_year - 1):                    # noqa: F821
@@ -1580,7 +1595,8 @@ def pua_face_rider(t):
     a = rider_premium_pp(t)
     if not a:
         return 0.0
-    lo, hi = nsp(age(t)), nsp(age_anniv(t))
+    lo = nsp(age(t))
+    hi = nsp(age_anniv(t))
     price = lo + (hi - lo) * (duration_mth(t) % 12) / 12
     return a * (1 - pua_rider_load) / price                          # noqa: F821
 
@@ -1700,11 +1716,14 @@ def claim_pp(t, kind):
         MAT = F + PUAF + DA - L at the end of the last covered month,
         ``duration_mth(t) = maturity_mth() - 1``, which is ``t = proj_len() - 1``, and
         zero in every other month. On the non-participating design this is F - L.
+
+    The kinds are int References, 0 to 2 (the Space docstring's *Codes*), and any other
+    raises ``ValueError("invalid kind")``.
     """
-    if kind == DEATH:
+    if kind == DEATH:                                                # noqa: F821
         if not is_active(t):
             return 0.0
-        if is_graded() and duration(t) < fe_graded_years:  # noqa: F821
+        if is_graded() and duration(t) < fe_graded_years:            # noqa: F821
             return ((1 - fe_accid_share) * fe_graded_factor * prem_cum(t)  # noqa: F821
                     + fe_accid_share * sum_assured())                # noqa: F821
         puaf = pua_face(t - 1) if t > t_entry() else pua_face_init()
@@ -1712,9 +1731,9 @@ def claim_pp(t, kind):
         loan = loan_bal(t - 1) if t > t_entry() else loan_bal_init()
         face = sum_assured() + puaf + oyt_face(t)
         return face + accum - loan
-    elif kind == LAPSE:
+    elif kind == LAPSE:                                              # noqa: F821
         return cv_pp(t) + pua_cv(t) + div_accum(t) - loan_bal(t)
-    elif kind == MATURITY:
+    elif kind == MATURITY:                                           # noqa: F821
         if duration_mth(t) != maturity_mth() - 1:
             return 0.0
         return sum_assured() + pua_face(t) + div_accum(t) - loan_bal(t)
@@ -1725,7 +1744,8 @@ def claim_pp(t, kind):
 def pols_if_at(t, timing):
     """The number of policies in force at a point inside month t.
 
-    The timings in processing order:
+    The timings in processing order, int References 0 to 4 (the Space docstring's
+    *Codes*):
 
     ``BEF_NB``
         the count carried in from month t - 1, before month t's new business: the
@@ -1743,7 +1763,7 @@ def pols_if_at(t, timing):
         credited to and the one surrenders are taken from.
     ``BEF_MAT``
         after surrenders, before maturity; the survivors of the month. It is
-        ``WholeLife_US_S``'s ``BEF_MAT``, at the end of the month, and not
+        ``WholeLife_US_S``'s ``"BEF_MAT"``, at the end of the month, and not
         ``basiclife.BasicTerm_SE``'s, which counts the policies at the start of a
         month, before that month's maturities: the name is shared, the instant is not.
     ``AFT_DECR``
@@ -1751,40 +1771,41 @@ def pols_if_at(t, timing):
         deaths, surrenders and — in the last covered month — the maturities have all
         been taken, so it is zero there and outside cover. It is
         ``pols_if_at(t + 1, BEF_NB)`` by construction, the count carried into the
-        next month before that month's new business. The string is added to
+        next month before that month's new business. The name is added to
         CashValue_SE's set because that model has no name for the point past the last
         decrement, which is where these notes keep their in-force probability.
 
     ``BEF_NB`` and ``BEF_DECR`` are ``basiclife.BasicTerm_SE``'s names, and any timing
-    but these five raises. ``BEF_NB`` forms the count left at the end of month t - 1
-    itself — month t - 1's ``BEF_NB`` plus its :func:`pols_new_biz`, after its deaths
-    and surrenders, the products ``BEF_MAT`` takes in the order it takes them — rather
+    but these five raises ``ValueError("invalid timing")``. ``BEF_NB`` forms the count
+    left at the end of month t - 1 itself — month t - 1's ``BEF_NB`` plus its
+    :func:`pols_new_biz`, after its deaths and surrenders, the products ``BEF_MAT``
+    takes in the order it takes them — rather
     than calling for it. So the chain of calls from month t back to :func:`t_entry` is
     one cell a month, where ``WholeLife_US_S``'s ran through five: a compiled model runs
     that chain on the C stack. Every count is zero outside cover, before any rate is
     read.
     """
-    if timing == BEF_NB:
+    if timing == BEF_NB:                                             # noqa: F821
         if not is_active(t):
             return 0.0
         if t == t_entry():
             return pols_if_init()
-        return ((pols_if_at(t - 1, BEF_NB) + pols_new_biz(t - 1))
+        return ((pols_if_at(t - 1, BEF_NB) + pols_new_biz(t - 1))       # noqa: F821
                 * (1 - mort_rate_mth(t - 1)) * (1 - lapse_rate_mth(t - 1)))
-    elif timing == BEF_DECR:
-        return pols_if_at(t, BEF_NB) + pols_new_biz(t)
-    elif timing == BEF_SURR:
+    elif timing == BEF_DECR:                                         # noqa: F821
+        return pols_if_at(t, BEF_NB) + pols_new_biz(t)                 # noqa: F821
+    elif timing == BEF_SURR:                                         # noqa: F821
         if not is_active(t):
             return 0.0
-        return pols_if_at(t, BEF_DECR) * (1 - mort_rate_mth(t))
-    elif timing == BEF_MAT:
+        return pols_if_at(t, BEF_DECR) * (1 - mort_rate_mth(t))         # noqa: F821
+    elif timing == BEF_MAT:                                          # noqa: F821
         if not is_active(t):
             return 0.0
-        return pols_if_at(t, BEF_SURR) * (1 - lapse_rate_mth(t))
-    elif timing == AFT_DECR:
+        return pols_if_at(t, BEF_SURR) * (1 - lapse_rate_mth(t))        # noqa: F821
+    elif timing == AFT_DECR:                                         # noqa: F821
         if not is_active(t) or duration_mth(t) == maturity_mth() - 1:
             return 0.0
-        return pols_if_at(t, BEF_MAT)
+        return pols_if_at(t, BEF_MAT)                                  # noqa: F821
     else:
         raise ValueError("invalid timing")
 
@@ -1806,7 +1827,7 @@ def pols_if(t):
     the count before maturity. The notes' end-of-period l_{t+1} is
     ``pols_if_at(t, AFT_DECR)``.
     """
-    return pols_if_at(t, BEF_DECR)
+    return pols_if_at(t, BEF_DECR)                                   # noqa: F821
 
 
 def pols_new_biz(t):
@@ -1824,7 +1845,8 @@ def pols_death(t):
 
     Zero outside cover.
     """
-    return pols_if_at(t, BEF_DECR) * mort_rate_mth(t) if is_active(t) else 0.0
+    return (pols_if_at(t, BEF_DECR) * mort_rate_mth(t)               # noqa: F821
+            if is_active(t) else 0.0)
 
 
 def pols_lapse(t):
@@ -1832,7 +1854,8 @@ def pols_lapse(t):
 
     Zero outside cover.
     """
-    return pols_if_at(t, BEF_SURR) * lapse_rate_mth(t) if is_active(t) else 0.0
+    return (pols_if_at(t, BEF_SURR) * lapse_rate_mth(t)              # noqa: F821
+            if is_active(t) else 0.0)
 
 
 def pols_maturity(t):
@@ -1842,7 +1865,7 @@ def pols_maturity(t):
     ``t = proj_len() - 1``. Not a decrement — the modelled contract simply ends — but
     the in-force roll-forward does not close without it.
     """
-    return (pols_if_at(t, BEF_MAT)
+    return (pols_if_at(t, BEF_MAT)                                   # noqa: F821
             if duration_mth(t) == maturity_mth() - 1 else 0.0)
 
 
@@ -1864,12 +1887,12 @@ def inflation_factor(t):
 
 def premiums(t):
     """Premium income at the start of month t (an inflow), net of any dividend offset."""
-    return premium_net_pp(t) * pols_if_at(t, BEF_DECR)
+    return premium_net_pp(t) * pols_if_at(t, BEF_DECR)               # noqa: F821
 
 
 def rider_premiums(t):
     """Paid-up-additions rider premium income at the start of month t (an inflow)."""
-    return rider_premium_pp(t) * pols_if_at(t, BEF_DECR)
+    return rider_premium_pp(t) * pols_if_at(t, BEF_DECR)             # noqa: F821
 
 
 def premium_taxes(t):
@@ -1897,26 +1920,47 @@ def expenses(t):
     acq = ((expense_acq_prem_rate * premium_pp_ann(t) + expense_acq)  # noqa: F821
            * pols_new_biz(t))
     return (acq + expense_maint / 12 * inflation_factor(t)           # noqa: F821
-            * pols_if_at(t, BEF_DECR))
+            * pols_if_at(t, BEF_DECR))                               # noqa: F821
 
 
-def claims(t, kind):
-    """Benefit outgo in month t, by kind; the three kinds summed when kind is ``ALL``."""
-    if kind == ALL:
-        return sum(claims(t, k) for k in (DEATH, LAPSE, MATURITY))
-    elif kind == DEATH:
-        return claim_pp(t, DEATH) * pols_death(t)
-    elif kind == LAPSE:
-        return claim_pp(t, LAPSE) * pols_lapse(t)
-    elif kind == MATURITY:
-        return claim_pp(t, MATURITY) * pols_maturity(t)
-    else:
-        raise ValueError("invalid kind")
+def claims(t):
+    """Benefit outgo in month t: death, surrender and maturity claims together.
+
+    :func:`claims_death`, :func:`claims_lapse` and :func:`claims_maturity`, summed left
+    to right from ``0.0``, the total :func:`liability_cf` carries. ``WholeLife_US_S``'s
+    ``claims(t, kind=None)`` is both the three kinds and their total, a generator summed
+    by Python's ``sum``, which compiles to neither a C parameter nor a C loop; here the
+    kinds are three cells, the ``result_cf`` columns, and this is their total. Python's
+    ``sum`` of floats is compensated, so a total written out is ``WholeLife_US_S``'s float
+    only where at most two of the three are non-zero, and that holds in every month:
+    maturities fall in the last covered month alone, where ``lapse_rate`` is 0. Its
+    ``0.0`` start keeps ``sum``'s, which turns three zeros' signs to ``0.0``.
+    """
+    return 0.0 + claims_death(t) + claims_lapse(t) + claims_maturity(t)
+
+
+def claims_death(t):
+    """Death claims in month t: :func:`pols_death` at the death benefit per policy,
+    ``claim_pp(t, DEATH)``. The ``claims_death`` column of :func:`result_cf`."""
+    return claim_pp(t, DEATH) * pols_death(t)                        # noqa: F821
+
+
+def claims_lapse(t):
+    """Surrender claims at the end of month t: :func:`pols_lapse` at the surrender value
+    per policy, ``claim_pp(t, LAPSE)``. The ``claims_lapse`` column of :func:`result_cf`."""
+    return claim_pp(t, LAPSE) * pols_lapse(t)                        # noqa: F821
+
+
+def claims_maturity(t):
+    """Maturity claims in month t, non-zero in the last covered month alone:
+    :func:`pols_maturity` at ``claim_pp(t, MATURITY)``. The ``claims_maturity`` column of
+    :func:`result_cf`."""
+    return claim_pp(t, MATURITY) * pols_maturity(t)                  # noqa: F821
 
 
 def div_cash_paid(t):
     """Cash dividends paid out at the end of month t, to the survivors of the month."""
-    return div_cash(t) * pols_if_at(t, BEF_SURR)
+    return div_cash(t) * pols_if_at(t, BEF_SURR)                     # noqa: F821
 
 
 def loan_draws(t):
@@ -1927,7 +1971,7 @@ def loan_draws(t):
     policies still in force; the balance is recovered through the death, surrender and
     maturity benefits, which are all net of the loan.
     """
-    return loan_draw(t) * pols_if_at(t, BEF_MAT)
+    return loan_draw(t) * pols_if_at(t, BEF_MAT)                     # noqa: F821
 
 
 def liability_cf(t):
@@ -1947,7 +1991,7 @@ def liability_cf(t):
     """
     return (-premiums(t) - rider_premiums(t)
             + expenses(t) + premium_taxes(t)
-            + claims(t, ALL) + div_cash_paid(t) + loan_draws(t))
+            + claims(t) + div_cash_paid(t) + loan_draws(t))
 
 
 def net_cf(t):
@@ -1981,9 +2025,9 @@ def result_cf():
             "rider_premiums": [rider_premiums(t) for t in ts],
             "expenses": [expenses(t) for t in ts],
             "premium_taxes": [premium_taxes(t) for t in ts],
-            "claims_death": [claims(t, DEATH) for t in ts],
-            "claims_lapse": [claims(t, LAPSE) for t in ts],
-            "claims_maturity": [claims(t, MATURITY) for t in ts],
+            "claims_death": [claims_death(t) for t in ts],
+            "claims_lapse": [claims_lapse(t) for t in ts],
+            "claims_maturity": [claims_maturity(t) for t in ts],
             "div_cash_paid": [div_cash_paid(t) for t in ts],
             "loan_draws": [loan_draws(t) for t in ts],
             "net_cf": [net_cf(t) for t in ts],
@@ -2064,8 +2108,8 @@ def result_cv():
             "pua_cv": [pua_cv(t) for t in ts],
             "div_accum": [div_accum(t) for t in ts],
             "loan_bal": [loan_bal(t) for t in ts],
-            "db_pp": [claim_pp(t, DEATH) for t in ts],
-            "surr_value_pp": [claim_pp(t, LAPSE) for t in ts],
+            "db_pp": [claim_pp(t, DEATH) for t in ts],                # noqa: F821
+            "surr_value_pp": [claim_pp(t, LAPSE) for t in ts],        # noqa: F821
         },
         index=pd.Index(ts, name="t"),                                # noqa: F821
     )
@@ -2081,7 +2125,7 @@ def check_pols_roll_fwd_resid(t):
     surrender: their contract ends. Without that term the last month appears to lose
     lives with no cause.
     """
-    return (pols_if(t) - pols_if_at(t + 1, BEF_NB)
+    return (pols_if(t) - pols_if_at(t + 1, BEF_NB)                    # noqa: F821
             - pols_death(t) - pols_lapse(t) - pols_maturity(t))
 
 
@@ -2144,8 +2188,6 @@ DEATH = 0
 LAPSE = 1
 
 MATURITY = 2
-
-ALL = 3
 
 maturity_age = 100
 
