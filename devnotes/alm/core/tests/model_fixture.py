@@ -110,6 +110,11 @@ SPECS = {
                                                           ('limits', (Limit('issuer', 'issuer',
                                                                             max_share=0.03),)))),
                 label='rule + reinvestment, issuer limit 3% without exemption'),
+    # the optional turnover cap (owner, 2026-12-03: none by default), linear form
+    39: RunSpec(horizon=T, strategy=StrategySpec('rule', (('turnover_max', 0.25),)),
+                label='rule, turnover cap 25% (setting)'),
+    40: RunSpec(horizon=T, strategy=StrategySpec('mandate', (('turnover_max', 0.25),)),
+                label='LP, turnover cap 25% (setting)'),
     22: RunSpec(horizon=T, opening=Scaled(amount=2.0e6, cash=1.0e5), label='funding trial b = 2e6'),
     23: RunSpec(horizon=T, strategy=StrategySpec('none', (('operating_cash', 1.00),
                                                           ('buffer_method', 'none'))),

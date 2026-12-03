@@ -451,7 +451,7 @@ def plan(t):
         relief = ({d: window_receipts(d, t) for d in q}
                   if param('buffer_method') == 'cashflow' else None)
         fp = strategy().fund(q, enc(t - 1), books(t - 1), vals(t), need, sale_haircuts(t),
-                             t, C, REP, relief=relief)
+                             t, C, REP, relief=relief, fx=P.fxv(t))
         return mh.with_funding(dp, fp) if len(fp.sell_units) else dp
     need = funding_need(t)
     if need <= 0:
@@ -459,7 +459,7 @@ def plan(t):
             return reinvest(t)['plan']
         return pf.empty_plan(t, C, status='none', method='none')
     return strategy().fund(qty(t - 1), enc(t - 1), books(t - 1), vals(t), need,
-                           sale_haircuts(t), t, C, REP)
+                           sale_haircuts(t), t, C, REP, fx=P.fxv(t))
 
 
 # ------------------------------------------------------------------------------ SAA, reinvestment
@@ -544,7 +544,9 @@ def reinvest(t):
     pl = strategy().reinvest(t, excess, saa(d), keys, v.pv, v.pv / f[pool.pk_ccy],
                              pool.pk_ccy, np.ones(pool.npkg, dtype=bool), C, REP,
                              last_pay=pool.book.pk_last_pay, labels=labels, held_inv=inv,
-                             base=base, fx=f, cash=cash_call(t))
+                             base=base, fx=f, cash=cash_call(t),
+                             costs=strategy().half_spreads({0: pool}, (0,), {0: v}, f, t,
+                                                           on='pv')[0])
     if not len(pl.buy_rows):
         return dict(empty, plan=pl)
     b = assetlib.take(pool, pl.buy_rows).with_origin(t + 1).with_cost(v.pv[pl.buy_rows])
@@ -623,8 +625,17 @@ def trades(t):
     cost = np.asarray(pl.cost, float)
     tc = tc - cost
     conv, fxc = mh.plan_fx(pl, C, P.fxv(t))
+    # the bid-offer of derivatives bought at off-mid terms: their day-one value at mid
+    # (-entry), lost in value at the trade, posted through the margin (third review)
+    entry = 0.0
+    for d, u in new_cohorts(t).items():
+        b = cohort(d)
+        do = dec.deriv_only(b)
+        if do.any():
+            entry -= float(np.asarray(u, float)[do] @ val(d, t).pv[do])
     return {'dq': dq, 'trade_cash': tc, 'haircut': hl, 'conv': conv, 'cost': cost,
-            'cost_rep': float(cost @ P.fxv(t)) + fxc, 'cash': tc + conv, 'plan': pl}
+            'cost_rep': float(cost @ P.fxv(t)) + fxc + entry, 'entry_cost': entry,
+            'cash': tc + conv, 'plan': pl}
 
 
 def sweep(t):
@@ -987,7 +998,8 @@ def id_cash(t):
         if getattr(b, 'kind', 'legs') == 'legs' and b.pk_netting is not None:
             ns = np.asarray(b.pk_netting, np.int64)
             dc = np.where(ns >= 0, cc[np.maximum(ns, 0)], -1)
-        tc = tc + pf.trade_cash(b, tr['dq'][d], val(d, t), C, None, fx=P.fxv(t), deriv_ccy=dc)[0]
+        tc = tc + pf.trade_cash(b, tr['dq'][d], val(d, t), C, None, fx=P.fxv(t), deriv_ccy=dc,
+                                entry=d in new_cohorts(t))[0]
     dcoll = (coll(t) - coll(t - 1) * P.acc(t)[csa_rate_ccy()][:, None]).sum(axis=0)
     expect = (cash(t - 1) * P.acc(t) + receipts(t) - P.liab_payment(t) + tc - tr['haircut']
               - tr['cost'] + tr['conv'] + sweep(t)[0] + dcoll)

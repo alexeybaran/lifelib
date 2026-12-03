@@ -71,6 +71,32 @@ def par_pool(tpl, ctx, info, csas, par_rates):
                            label=f'candidates at node {ctx.as_of}')
 
 
+def struck_pool(tpl, ctx, info, csas, par_rates, swap_bp, fx_cost):
+    """The candidate template repriced to par, derivative-only packages then struck at the
+    dealer's side (third review, owner 2026-12-03: the bid-offer of a derivative is not paid
+    in cash; it is in the terms).  A package's value is affine in its rate, v(r) = v0 + r s;
+    par is r* = -v0 / s; the strike r' = r* - cost / s values at -cost at mid -- against us
+    whichever side is traded.  The cost: a swap's half-spread ``swap_bp`` (bp of rate) x its
+    fixed-rate DV01 (|s| x 1bp); an FX forward's points, ``fx_cost`` x |r*| x |s|.  Returns
+    (attached pool, cost per unit [npkg], reporting; 0 for packages with a cash leg)."""
+    from almcore.portfoliolib import decision as dec
+    n = tpl.npkg
+    a0 = assetlib.attach(assetlib.reprice(tpl, [0.0] * n), info, csas)
+    a1 = assetlib.attach(assetlib.reprice(tpl, [1.0] * n), info, csas)
+    u0 = assetlib.values(a0, ctx)
+    u1 = assetlib.values(a1, ctx)
+    r = np.asarray(par_rates(tpl, u0, u1), float)
+    do = dec.deriv_only(tpl)
+    kind = np.array([dec._kind(c) for c in tpl.contracts], dtype=np.int64)
+    s = np.asarray(u1.pv, float) - np.asarray(u0.pv, float)
+    delta = np.where(kind == dec.KIND_FXFWD, fx_cost * np.abs(r), swap_bp * 1e-4)
+    cost = np.where(do & (s != 0.0), delta * np.abs(s), 0.0)
+    strike = np.where(cost > 0.0, r - cost / np.where(s != 0.0, s, 1.0), r)
+    pool = assetlib.attach(assetlib.reprice(tpl, [float(x) for x in strike]), info, csas,
+                           label=f'candidates at node {ctx.as_of}')
+    return pool, cost
+
+
 def stack_units(parts):
     """Units of merged cohorts in rowmap order: parts = [(q_of_part, rows)]."""
     return np.concatenate([np.asarray(q)[r] for q, r in parts]) if parts else np.zeros(0)
@@ -123,7 +149,7 @@ def plan_trades(pl, t, new, cohort, val, haircut, held, C, fx=None, csa_ccy=None
             ns = np.asarray(b.pk_netting, np.int64)
             dc = np.where(ns >= 0, np.asarray(csa_ccy)[np.maximum(ns, 0)], -1)
         cash_, lost = pf.trade_cash(b, dq[d], val(d), C, haircut(d) if d in held else 0.0,
-                                    fx=fx, deriv_ccy=dc)
+                                    fx=fx, deriv_ccy=dc, entry=d in new)
         tc = tc + cash_
         hl = hl + lost
     return dq, tc, hl

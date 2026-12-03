@@ -155,6 +155,7 @@ def reinvest_plan(as_of, amount, saa, keys, price, cash_price, ccy, eligible, co
     # reporting cash spent per unit of reporting value bought: cost, and the FX conversion
     conv_f = np.where(ccy != rep, 1.0 / (1.0 - fx_cost), 1.0) if len(ccy) else z
     budget = float(amount) if turnover_cap is None else min(float(amount), float(turnover_cap))
+    cost_a = np.broadcast_to(np.asarray(cost, float), (len(keys),))   # per row (bid-offer)
     inv = {a: dict(v) for a, v in (held_inv or {}).items()}
     buy = {}
     by_bucket = {}
@@ -170,7 +171,7 @@ def reinvest_plan(as_of, amount, saa, keys, price, cash_price, ccy, eligible, co
                     break
                 share, left, still = left / len(open_), 0.0, []
                 for p in open_:
-                    spend = price[p] * (conv_f[p] + cost)        # reporting cash per unit
+                    spend = price[p] * (conv_f[p] + cost_a[p])   # reporting cash per unit
                     want = share / spend                         # units
                     room = np.inf
                     if labels is not None and limits:
@@ -200,7 +201,7 @@ def reinvest_plan(as_of, amount, saa, keys, price, cash_price, ccy, eligible, co
     cp = np.asarray(cash_price, float)[rows] if len(rows) else z
     cc = ccy[rows] if len(rows) else zi
     c = np.zeros(C)
-    c[rep] = float(units @ pr) * cost if len(rows) else 0.0
+    c[rep] = float(units @ (pr * cost_a[rows])) if len(rows) else 0.0
     delta = np.zeros(C)
     for u, x, k in zip(units, cp, cc):
         delta[int(k)] -= u * x

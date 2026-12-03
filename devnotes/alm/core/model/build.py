@@ -56,16 +56,17 @@ STRATEGY = dict(
     # month ('current', default; second review N5) or held from the latest decision
     # ('decision': a selective-valuation run that must not value the book monthly)
     min_cash=0.0, operating_cash=0.02, operating_base='current',
-    bond_cost=0.001, fx_cost=0.0003, swap_cost_bp_yr=0.2,
+    bond_cost=0.001, fx_cost=0.0003, swap_cost_bp_yr=0.2, xccy_cost_bp_yr=0.5,
     sale_mode='priority', sweep=True,
     # the buffer above the operating cash (owner, 2026-12-02): the asset / liability cash flows
     # of buffer_months offset by the worst instantaneous stressed change of the derivatives'
     # value ('cashflow'; a gain offsets the shortfall, buffer_cap_gains=True counts it as 0);
     # 'stress' / 'linear' the instantaneous call alone; 'none'
     buffer_method='cashflow', buffer_months=12, buffer_margin='stress', buffer_cap_gains=False,
-    # third review F3 (pending the owner): a stressed gain of units BOUGHT at the decision
-    # does not reduce the buffer (False); the held book's gains offset as before
-    buffer_purchase_gains=False,
+    # third review F3 (owner, 2026-12-03): no clip by default -- the bid-offer of every
+    # derivative trade in the objective deters their use; the clip (purchased units' stressed
+    # gains not reducing the buffer) is a setting, buffer_purchase_gains=False
+    buffer_purchase_gains=True,
     buffer_mode='net', buffer_mult=1.0, stress_bp=150.0,
     buffer_at_open=True, buffer_use='cash',
     # between decisions: 'fund' (the funding rule only) or 'reinvest' (also invest liquidity
@@ -81,12 +82,17 @@ STRATEGY = dict(
     eligible=(), ladder_edges=(12,),
     # the mandate (rule and LP read the same parameters)
     kr_tol_rel=0.05, kr_tol_abs=50.0, ladder_buckets=1,
-    ladder_buffer=0.10, turnover_max=0.25, fx_exposure_max=0.02, deriv_notional_max=1.0,
-    # turnover (owner, 2026-12-03): sales <= cap; purchases <= cap + the cash held above the
-    # floor at the decision ('net'); forced sales (to floor + buffer) exempt; 'traded': buys +
-    # sales <= cap (X-OPT). free_cash_basis (pending the owner): 'cash' | 'excl_buffer' |
-    # 'excl_buffer_collateral'
-    turnover_basis='net', free_cash_basis='cash',
+    ladder_buffer=0.10, turnover_max=float('inf'), fx_exposure_max=0.02, deriv_notional_max=1.0,
+    # owner (2026-12-03): no turnover cap -- the bid-offer in the objective restrains
+    # trading (bidoffer_mult scales it for sensitivity); turnover (min(sales, purchases)) is
+    # reported; a cap remains possible as a setting (turnover_max, linear 'traded' form)
+    bidoffer_mult=1.0,
+    # bid-offer data (half-spreads): cash instruments on price by rating (a contract's own
+    # 'half_spread' overrides; bond_cost where unrated), swaps swap_cost_bp_yr bp of the
+    # fixed rate x DV01, FX forwards and conversions fx_cost x notional, cross-currency swaps
+    # xccy_cost_bp_yr bp of basis x notional x remaining years (decision.deriv_cost)
+    bond_half_spread=(('GOV', 0.0002), ('AAA', 0.0005), ('AA', 0.0010), ('A', 0.0015),
+                      ('BBB', 0.0025), ('BB', 0.0050), ('B', 0.0075), ('NR', 0.0050)),
     sell_granularity='group', carry_weight=0.2, cash_drag=0.005,
     limits=(Limit('issuer', 'issuer', max_share=0.03, exempt=('UST', 'BUND')),
             Limit('rating', 'rating', per_key=(('BBB', 0.0, 0.25), ('A', 0.0, 0.50))),

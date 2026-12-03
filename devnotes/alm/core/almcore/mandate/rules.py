@@ -67,8 +67,8 @@ class _Book:
         self.buys = {}
         self.fxconv = []
         self.cost = np.zeros(D.C)
-        # turnover (third review F2): the one definition, xmandate.turnover_limits; forced sales
-        # (shortfall to floor + buffer) are exempt, discretionary ones (rebalancing) capped
+        # turnover (third review F2, owner 2026-12-03): no cap by default; the optional cap
+        # is xmandate.turnover_limits' ('traded': discretionary sales + purchases)
         self.tv = D.turnover
         self.disc_sold = self.forced_sold = self.bought = 0.0
         self.inv = {lim.attr: {} for lim in p.limits}
@@ -82,19 +82,12 @@ class _Book:
 
     @property
     def turnover_left(self):
-        """Room for purchases: 'net' -- cap + the free cash held, less purchases; 'traded' --
-        cap less discretionary sales and purchases."""
-        tv = self.tv
-        if tv['basis'] == 'net':
-            return tv['cap'] + tv['free_cash'] - self.bought
-        return tv['cap'] - self.disc_sold - self.bought
+        """Room for purchases under the optional cap (INF without one)."""
+        return self.tv['cap'] - self.disc_sold - self.bought
 
     def sales_room(self):
-        """Room for discretionary sales: 'net' -- cap less discretionary sales; 'traded' -- cap
-        less discretionary sales and purchases."""
-        tv = self.tv
-        used = self.disc_sold + (self.bought if tv['basis'] == 'traded' else 0.0)
-        return max(tv['cap'] - used, 0.0)
+        """Room for discretionary sales under the optional cap (INF without one)."""
+        return max(self.tv['cap'] - self.disc_sold - self.bought, 0.0)
 
     # ------------------------------------------------------------------ trades
     def sell_discretionary(self, idx, units):
@@ -144,8 +137,9 @@ class _Book:
         D, c_ = self.D, self.D.cand
         c = int(c_['ccy'][i])
         self.buys[i] = self.buys.get(i, 0.0) + u
-        self.cash[c] -= u * c_['price'][i]
-        self.cost[c] += u * c_['cost'][i] / self.fx[c]
+        self.cash[c] -= u * c_['price'][i]          # a derivative-only unit: its margin posting
+        if not c_['deriv_only'][i]:                  # a fee only where it is paid as one
+            self.cost[c] += u * c_['cost'][i] / self.fx[c]
         self.kr += u * c_['kr'][i]
         self.lad += u * c_['lad'][i]
         self.vccy += u * c_['vccy'][i]

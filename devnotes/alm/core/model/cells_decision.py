@@ -14,11 +14,23 @@ def ctx():
     return P.ctx(dm)
 
 
+def pool_struck():
+    """(pool, cost per unit): the candidate leg pool offered at close dm, repriced to par on
+    this path's market (bonds at a par coupon), derivative-only packages (swaps, FX
+    forwards) struck at the dealer's side so that each is worth -its bid-offer at mid
+    (``mh.struck_pool``; third review)."""
+    return mh.struck_pool(Universe.template(dm), ctx(), Scenarios.set_info(), Universe.csas,
+                          Universe.par_rates, R.param('swap_cost_bp_yr'), R.param('fx_cost'))
+
+
 def pool():
-    """The candidate leg pool offered at close dm, repriced to par on this path's market
-    (bonds at a par coupon, swaps and FX forwards at their par rate), attached."""
-    return mh.par_pool(Universe.template(dm), ctx(), Scenarios.set_info(), Universe.csas,
-                       Universe.par_rates)
+    """The candidate pool, attached (struck; ``pool_struck``)."""
+    return pool_struck()[0]
+
+
+def pool_dcost():
+    """[n]: the bid-offer of each candidate derivative-only package, reporting (0 otherwise)."""
+    return pool_struck()[1]
 
 
 def pool_values():
@@ -128,7 +140,9 @@ def pool_window():
 def settings():
     return dict(kr_cols=np.asarray(kr_cols), J=5, edges=np.asarray(R.param('ladder_edges')),
                 bond_cost=R.param('bond_cost'), swap_cost_bp_yr=R.param('swap_cost_bp_yr'),
-                fx_cost=R.param('fx_cost'), codes=Universe.codes)
+                fx_cost=R.param('fx_cost'), xccy_cost_bp_yr=R.param('xccy_cost_bp_yr'),
+                codes=Universe.codes,
+                bond_half_spread=tuple(R.param('bond_half_spread')))
 
 
 def held():
@@ -159,9 +173,11 @@ def issuer_codes():
 def cands():
     st = dec.Settings(**settings())
     pb = pool()
+    dc = pool_dcost()
     t1 = dec.unit_table(pb, pool_risk(), ctx(), st, issuers=issuer_codes(), t=dm,
                         dvd=pool_dvd(), eligible=mh.eligible(pb, R.param('eligible')),
-                        wcf=pool_window() if bracket() else None)
+                        wcf=pool_window() if bracket() else None,
+                        cost_deriv=np.where(dc > 0.0, dc, np.nan))
     fp = flow_pool()
     if not fp:
         return t1

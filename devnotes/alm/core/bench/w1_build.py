@@ -19,7 +19,7 @@ T = 600
 N_OPEN = 5000
 N_ISSUERS = 36
 W1 = (('sale_mode', 'pro_rata'), ('buy_names', 200), ('rest_tenor', (230, 361)), ('rebalance', False), ('kr_tol_rel', 1.0e6),
-      ('turnover_max', 0.5),
+      # owner (2026-12-03): no turnover cap; trading is charged its bid-offer (bidoffer_mult)
       ('limits', (Limit('issuer', 'issuer', max_share=0.02, exempt=('UST', 'BUND')),
                   Limit('rating', 'rating', per_key=(('BBB', 0.0, 0.30), ('A', 0.0, 0.50))))))
 
@@ -37,7 +37,19 @@ def specs():
                        merge=MergePolicy(at_decisions=True), label='W1 rule, merged'),
             # owner (2026-12-02): the LP annually, reinvestment in its SAA monthly
             4: RunSpec(horizon=T, strategy=StrategySpec('mandate', W1 + (('between', 'reinvest'),)),
-                       merge=MergePolicy(threshold=12), label='W1 LP annually + monthly reinvestment')}
+                       merge=MergePolicy(threshold=12), label='W1 LP annually + monthly reinvestment'),
+            # owner (2026-12-03): the bid-offer penalty at multipliers 0 and 5 (1 = runs 2, 4);
+            # the rule (runs 0, 1, 3) does not read the multiplier
+            5: RunSpec(horizon=T, strategy=StrategySpec('mandate', W1 + (('bidoffer_mult', 0.0),)),
+                       merge=off, label='W1 mandate, bid-offer x0'),
+            6: RunSpec(horizon=T, strategy=StrategySpec('mandate', W1 + (('bidoffer_mult', 5.0),)),
+                       merge=off, label='W1 mandate, bid-offer x5'),
+            7: RunSpec(horizon=T, strategy=StrategySpec('mandate', W1 + (('between', 'reinvest'),
+                                                                         ('bidoffer_mult', 0.0))),
+                       merge=MergePolicy(threshold=12), label='W1 LP + reinvestment, bid-offer x0'),
+            8: RunSpec(horizon=T, strategy=StrategySpec('mandate', W1 + (('between', 'reinvest'),
+                                                                         ('bidoffer_mult', 5.0))),
+                       merge=MergePolicy(threshold=12), label='W1 LP + reinvestment, bid-offer x5')}
 
 
 def kw():

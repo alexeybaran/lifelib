@@ -152,7 +152,7 @@ def _receipts(b, q, t, C, fix, fix_base, h):
     return out
 
 
-def _trade_cash(b, dq, lv, h, C, fxv=None, csa_ccy=None):
+def _trade_cash(b, dq, lv, h, C, fxv=None, csa_ccy=None, entry=False):
     out = [0.0] * C
     if b['kind'] == 'flows':
         for p in range(len(dq)):
@@ -163,6 +163,9 @@ def _trade_cash(b, dq, lv, h, C, fxv=None, csa_ccy=None):
     for p in range(len(b['pk_lo']) - 1):
         if dq[p] == 0.0:
             continue
+        legs = [b['pk_leg'][e] for e in range(b['pk_lo'][p], b['pk_lo'][p + 1])]
+        if entry and legs and all(b['lg_deriv'][l] for l in legs):
+            continue      # bought at off-mid terms: no upfront exchange (its margin posts it)
         for e in range(b['pk_lo'][p], b['pk_lo'][p + 1]):
             l = b['pk_leg'][e]
             u = dq[p] * b['pk_ratio'][e]
@@ -268,7 +271,8 @@ def replay(log):
             new[k] -= m['liab'][k]
         for d, dq in m['dq'].items():
             h = m['hsale'].get(d)
-            tc = _trade_cash(books[d], dq, m['lv'][d], h, C, m['fxv'], log['csa_ccy'])
+            tc = _trade_cash(books[d], dq, m['lv'][d], h, C, m['fxv'], log['csa_ccy'],
+                             entry=d not in qty)
             for k in range(C):
                 new[k] += tc[k]
             q = qty.get(d, [0.0] * len(dq))

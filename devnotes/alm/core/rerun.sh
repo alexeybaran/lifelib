@@ -49,6 +49,19 @@ if [ "${1:-}" = "--full" ]; then
   done
 fi
 $PY bench/summarize.py w1 "$OUT"/w1_compiled*.jsonl
+if [ "${1:-}" = "--full" ]; then
+  echo "== W1 trading (owner 2026-12-03): turnover, bid-offer, derivative notional; runs 0 2 4, LP at bid-offer x0 / x5 (5-8)"
+  $PY bench/w1_trading.py "$B/w1cmp" core_model_cy 0 2 4 5 6 7 8 2>/dev/null | grep '^{' > "$OUT/w1_trading.jsonl"
+  $PY -c "
+import json
+for l in open('$OUT/w1_trading.jsonl'):
+    d = json.loads(l)
+    print('run %d %-40s turnover %.2f%% (max %.1f%%) sales %.2f%% purchases %.2f%% forced %.2f%% bid-offer %.2fbp (bonds %.0f derivs %.0f) deriv notional traded %.0f held %.0f round trips %.0f' % (
+        d['run'], d['label'], 100*d['turnover_share'], 100*d['turnover_share_max'], 100*d['sales_share'], 100*d['purchases_share'],
+        100*d['forced_share'], 1e4*d['bidoffer_share'], d['bidoffer_bonds'], d['bidoffer_derivs'], d['deriv_notional_traded'],
+        d['deriv_notional_held_mean'], d['round_trip']))
+"
+fi
 echo "== compile (designed trace sample): W1 and the T = 36 parity model"
 cat "$B/w1cmp/compile_stats.json" "$B/parity/compile_stats.json" 2>/dev/null | tr -d '\n '; echo
 if [ "${1:-}" = "--full" ]; then

@@ -1,0 +1,110 @@
+"""Trading at W1 decisions (owner, 2026-12-03): per run, the turnover (min of sales and
+purchases), sales, purchases and bid-offer paid at each decision as shares of the decision's
+base; derivative notional traded and held; round trips (value sold at a decision of units bought
+at the decision before it, as a share of those purchases: churn); and every month's trading
+cost (bond bid-offer in the price, derivatives' day-one value, FX conversion).  One JSON line per
+run.  usage: python bench/w1_trading.py MODEL_DIR PACKAGE RUN [RUN ...] [--s S] [--T T]"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+import almcore_path  # noqa: E402
+almcore_path.setup()
+
+from model import export  # noqa: E402
+
+
+def _opt(name, default):
+    return int(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
+
+
+def run_trading(m, s, r, T):
+    P = m.Path[s]
+    R = P.Run[r]
+    last = min(R.last(), R.v0() + T)
+    dec = [t for t in range(R.v0(), last + 1) if R.is_decision(t)]
+    rows, bought_prev = [], {}
+    cost_all = entry_all = 0.0
+    for t in range(R.v0() + 1, last + 1):
+        tr = R.trades(t)
+        cost_all += tr['cost_rep']
+        entry_all += tr['entry_cost']
+    for t in dec:
+        D = R.Decision[t]
+        pl = R.decision(t)['plan']
+        tv = pl.diagnostics.get('turnover')
+        if tv is None:
+            continue
+        h = D.inputs().held
+        dn_held = float(np.abs(h.q[h.deriv]) @ h.notional[h.deriv]) if h.n else 0.0
+        key = {(int(c), int(w)): i for i, (c, w) in enumerate(zip(h.cohort, h.row))} if h.n else {}
+        oc = getattr(h, 'origin_cohort', h.cohort)
+        prev = dec[dec.index(t) - 1] if dec.index(t) > 0 else None
+        # round trips: cash instruments sold now that were bought at the previous decision
+        # (origin cohort prev + 1); derivative notional sold (unwound)
+        rt = dn_sold = 0.0
+        for c_, w_, u_ in zip(pl.sell_cohort, pl.sell_row, pl.sell_units):
+            i = key[(int(c_), int(w_))]
+            if h.deriv[i]:
+                dn_sold += abs(u_) * h.notional[i]
+            elif prev is not None and int(oc[i]) == prev + 1:
+                rt += abs(u_ * h.vcash[i])
+        # derivative notional bought (struck)
+        c = D.inputs().cand
+        k = np.searchsorted(c.row, pl.buy_rows)
+        db = c.deriv[k] if len(k) else np.zeros(0, bool)
+        dn_bought = float(np.abs(np.asarray(pl.buy_units, float)[db]) @ c.notional[k][db]) \
+            if db.any() else 0.0
+        disc = tv['sales'] - tv['forced_sales']
+        rows.append(dict(t=t, base=tv['base'], dn_sold=dn_sold, dn_bought=dn_bought,
+                         discretionary_switch=min(disc, tv['purchases']),
+                         sales=tv['sales'], purchases=tv['purchases'],
+                         turnover=tv['turnover'], forced=tv['forced_sales'],
+                         bo_bonds=tv['bidoffer_bonds'], bo_derivs=tv['bidoffer_derivs'],
+                         dn_traded=tv['deriv_notional_traded'], dn_held=dn_held,
+                         round_trip=rt, round_trip_share=rt / bought_prev[prev]
+                         if prev is not None and bought_prev.get(prev, 0.0) > 0 else 0.0))
+        bought_prev[t] = tv['purchases']
+
+    def tot(k):
+        return float(sum(x[k] for x in rows))
+    base = tot('base')
+    sh = [x['turnover'] / x['base'] for x in rows if x['base'] > 0]
+    return dict(run=r, s=s, decisions=len(rows), label=str(R.run_spec().label),
+                sales_share=tot('sales') / base, purchases_share=tot('purchases') / base,
+                turnover_share=tot('turnover') / base,
+                turnover_share_max=max(sh) if sh else 0.0,
+                turnover_share_median=float(np.median(sh)) if sh else 0.0,
+                forced_share=tot('forced') / base,
+                bidoffer_bonds=tot('bo_bonds'), bidoffer_derivs=tot('bo_derivs'),
+                bidoffer_share=(tot('bo_bonds') + tot('bo_derivs')) / base,
+                deriv_notional_traded=tot('dn_traded'),
+                deriv_notional_held_mean=float(np.mean([x['dn_held'] for x in rows])) if rows else 0.0,
+                deriv_notional_held_last=rows[-1]['dn_held'] if rows else 0.0,
+                deriv_notional_sold=tot('dn_sold'), deriv_notional_bought=tot('dn_bought'),
+                discretionary_switch_share=tot('discretionary_switch') / base,
+                decisions_switch_over_5pct=int(sum(x['discretionary_switch'] > 0.05 * x['base']
+                                                   for x in rows)),
+                round_trip=tot('round_trip'),
+                round_trip_share_max=max([x['round_trip_share'] for x in rows], default=0.0),
+                trading_cost_all_months=cost_all, deriv_entry_cost_all_months=entry_all,
+                per_decision=rows)
+
+
+def main():
+    folder, pkg = sys.argv[1], sys.argv[2]
+    runs = [int(a) for a in sys.argv[3:] if a.lstrip('-').isdigit()
+            and sys.argv[sys.argv.index(a) - 1] not in ('--s', '--T')]
+    s = _opt('--s', 0)
+    m = export.load(folder, pkg)
+    T = _opt('--T', int(m.Path.horizon))
+    for r in runs:
+        print(json.dumps(run_trading(m, s, r, T), default=float), flush=True)
+
+
+if __name__ == '__main__':
+    main()

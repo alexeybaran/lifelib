@@ -71,14 +71,7 @@ class Params:
     limits: tuple = DEFAULT_LIMITS
     fx_exposure_max: float = 0.02
     deriv_notional_max: float = 1.0
-    turnover_max: float = 0.25
-    free_cash_basis: str = 'cash'      # CORE-1 (third review F2): 'cash' | 'excl_buffer' |
-                                       # 'excl_buffer_collateral' (turnover_limits)
-    turnover_basis: str = 'traded'     # 'traded': buys + sales <= cap (X-OPT); 'net' (CORE-1,
-                                       # second review N2): one-sided, as a fund's turnover --
-                                       # sales <= cap and purchases <= cap + the cash above
-                                       # the floor held at the decision (investing cash held
-                                       # is not turnover; a switch counts once)
+    turnover_max: float = 0.25          # X-OPT; CORE-1 model default: none (INF)
     allow_sales: bool = True
     sell_granularity: str = 'group'    # 'group' (pro rata by ccy x rating x 2y band; default)
                                        # | 'unit' (per held unit)
@@ -86,6 +79,8 @@ class Params:
     fx_conversion: bool = True
     fx_cost: float = 0.0003
     cost_weight: float = 1.0
+    bidoffer_mult: float = 1.0         # CORE-1 (owner, 2026-12-03): scales the bid-offer terms of
+                                       # the objective (sensitivity); cash is never scaled
     carry_weight: float = 0.2
     tiebreak: str = 'perturb'
     tiebreak_eps: float = 1e-6
@@ -146,6 +141,11 @@ def decision_data(p, state, cands, liab, mkt):
                     sector=take(at['sector']), deriv=take(at['deriv']),
                     netting=take(at['netting']), kind=take(at['kind']), vcash=vcash,
                     v=take(ev.v), inv=inv, absinv=np.abs(inv), cost=take(ev.cost),
+                    cost_cash=take(np.asarray(getattr(ev, 'cost_cash', ev.cost), float)),
+                    cost_deriv=take(np.asarray(getattr(ev, 'cost_deriv', np.zeros(len(ev.v))),
+                                               float)),
+                    deriv_only=take(np.asarray(getattr(ev, 'deriv_only',
+                                                       np.zeros(len(ev.v), bool)), bool)),
                     carry=take(ev.carry), notional=take(ev.notional), kr=take(ev.kr) * KR_SCALE,
                     lad=(take(ev.lad) if nb == B else take(ev.lad)[:, :, :nb]).reshape(n, C * nb),
                     vccy=take(ev.vccy), dvd=p.vm_stress_bp * take(ev.krd).sum(1),
@@ -225,8 +225,8 @@ def decision_data(p, state, cands, liab, mkt):
     fl = p.min_cash_share * base if floor is None else float(floor)
     liq0 = float(np.asarray(state.cash, float) @ fxliq)
     pre = _pre_buffer(at, S, liab)
-    tov = turnover_limits(p, base, liq0, fl, pre, float(getattr(liab, 'collateral_received', 0.0)))
-    return SimpleNamespace(free_cash=tov['free_cash'], forced_need=tov['forced_need'],
+    tov = turnover_limits(p, base, liq0, fl, pre)
+    return SimpleNamespace(forced_need=tov['forced_need'],
                            turnover=tov, pre_buffer=pre, cand=cand, held=held, sells=sells, ccys=ccys, krk=krk, lad=lad,
                            fxp=fxp, C=C, J=J, nb=nb, fx=fx, base=base, L_kr=L_kr, rep=rep, S=S,
                            # CORE-1: the decision's liquidity floor (excluding the buffer), the
@@ -267,52 +267,56 @@ def _pre_buffer(at, S, liab):
     return float(getattr(liab, 'buffer', 0.0))
 
 
-def turnover_limits(p, base, liq0, floor, pre_buffer, collateral_received=0.0):
-    """THE turnover definition (third review F2; one place, read by the LP's rows and the
-    rule's book alike).  ``cap`` = ``turnover_max`` x assets.
+def turnover_limits(p, base, liq0, floor, pre_buffer):
+    """THE turnover definition (third review F2, as the owner decided 2026-12-03; one place,
+    read by the LP's rows and the rule's book alike).
 
-    * ``forced_need``: what must be sold to bring liquidity up to floor + the buffer of the
-      book held, ``max(0, floor + pre_buffer - liquidity)``; sales forced by it are exempt
-      from the cap (reported as forced);
-    * ``free_cash``: the cash above the floor held at the decision, by ``free_cash_basis``
-      (pending the owner): 'cash' (default) liquidity - floor; 'excl_buffer' also less the
-      buffer of the book held; 'excl_buffer_collateral' also less the collateral received;
-    * ``turnover_basis='net'`` (the owner's wording, 2026-12-03: "sales are capped at the
-      turnover limit; purchases are capped at the limit plus the cash held above the floor at
-      the decision"): sales <= cap + forced_need, purchases <= cap + free_cash;
-    * 'traded' (X-OPT): sales + purchases <= cap + forced_need."""
+    * **turnover** of a decision is the matched part of its trades, ``min(sales, purchases)``
+      (the owner: "20$ sales with 15$ purchases means $15 turnover"), invested value in
+      reporting currency; it is REPORTED, not capped (``turnover_report``);
+    * what restrains trading is the bid-offer in the objective (bonds and derivatives, both
+      directions; ``standard_objective``), not a turnover limit;
+    * an optional cap, ``turnover_max`` (default: none), in the linear form 'traded':
+      discretionary sales + purchases <= ``turnover_max`` x assets; sales forced by the floor
+      + buffer (``forced_need`` = max(0, floor + buffer of the book held - liquidity)) are
+      exempt.  Derivatives do not count (their notional is governed by
+      ``deriv_notional_max``)."""
     cap = p.turnover_max * base if p.turnover_max < INF else INF
     forced = max(0.0, floor + pre_buffer - liq0)
-    basis = p.free_cash_basis
-    free = liq0 - floor
-    if basis in ('excl_buffer', 'excl_buffer_collateral'):
-        free -= pre_buffer
-    if basis == 'excl_buffer_collateral':
-        free -= collateral_received
-    if basis not in ('cash', 'excl_buffer', 'excl_buffer_collateral'):
-        raise ValueError(f"free_cash_basis must be 'cash', 'excl_buffer' or "
-                         f"'excl_buffer_collateral', not {basis!r}")
-    if p.turnover_basis not in ('net', 'traded'):
-        raise ValueError(f"turnover_basis must be 'traded' or 'net', not {p.turnover_basis!r}")
-    return dict(basis=p.turnover_basis, base=float(base), cap=float(cap),
-                forced_need=float(forced), free_cash=float(max(0.0, free)),
-                free_cash_basis=basis)
+    return dict(base=float(base), cap=float(cap), forced_need=float(forced))
 
 
-def turnover_report(D, sold, bought, forced=None):
-    """Per decision, for the owner (third review F2(c)): sales, purchases (invested value),
-    the sales forced by the floor + buffer (exempt), the cash above the floor used, each also
-    as a share of the base.  ``sold`` [n_held] units, ``bought`` [n_cand] units."""
+def turnover_report(D, sold, bought, forced=None, bidoffer=None):
+    """Per decision (owner, 2026-12-03): sales, purchases (invested value of cash
+    instruments, reporting; derivatives apart, with their traded notional), turnover =
+    min(sales, purchases), the sales forced by floor + buffer, the bid-offer paid (bonds and
+    derivatives), each also as a share of the base.  ``sold`` [n_held] units, ``bought``
+    [n_cand] units."""
     tv = D.turnover
-    s = float(np.asarray(sold, float) @ D.held['absinv']) if D.held.n else 0.0
-    b = float(np.asarray(bought, float) @ D.cand['absinv']) if D.cand.n else 0.0
-    f = min(s, tv['forced_need']) if forced is None else float(forced)
-    used = min(b, tv['free_cash']) if tv['basis'] == 'net' else 0.0
+    h, c = D.held, D.cand
+    sold = np.asarray(sold, float)
+    bought = np.asarray(bought, float)
+    hc = ~h['deriv'] if h.n else np.zeros(0, bool)
+    cc = ~c['deriv'] if c.n else np.zeros(0, bool)
+    s = float(sold[hc] @ h['absinv'][hc]) if h.n else 0.0
+    b = float(bought[cc] @ c['absinv'][cc]) if c.n else 0.0
+    dn = (float(sold @ h['notional']) if h.n else 0.0) + (float(bought @ c['notional'])
+                                                          if c.n else 0.0)
+    if bidoffer is None:
+        bo_b = (float(sold @ h['cost_cash']) if h.n else 0.0) + (float(bought @ c['cost_cash'])
+                                                                 if c.n else 0.0)
+        bo_d = (float(sold @ h['cost_deriv']) if h.n else 0.0) + (float(bought @ c['cost_deriv'])
+                                                                  if c.n else 0.0)
+    else:
+        bo_b, bo_d = bidoffer
+    f = min(s, tv['forced_need']) if forced is None else float(min(forced, s))
     base = max(tv['base'], 1e-300)
-    return dict(tv, sales=s, purchases=b, forced_sales=f, discretionary_sales=s - f,
-                free_cash_used=used, sales_share=s / base, purchases_share=b / base,
-                forced_share=f / base, free_cash_used_share=used / base,
-                traded_share=(s + b) / base)
+    to = min(s, b)
+    return dict(tv, sales=s, purchases=b, turnover=to, forced_sales=f,
+                discretionary_sales=s - f, deriv_notional_traded=dn,
+                bidoffer_bonds=bo_b, bidoffer_derivs=bo_d,
+                sales_share=s / base, purchases_share=b / base, turnover_share=to / base,
+                bidoffer_share=(bo_b + bo_d) / base)
 
 
 def _hash01(codes):
@@ -492,19 +496,14 @@ def r_fx_exposure(m, D, p, V):
 
 
 def r_turnover(m, D, p, V):
-    """Turnover rows from ``turnover_limits`` (``D.turnover``): 'net' -- sales <= cap +
-    forced (row ``turnover``), purchases <= cap + free cash (row ``turnover.buys``); 'traded'
-    -- sales + purchases <= cap + forced."""
+    """The optional turnover cap (``turnover_limits``; default none): discretionary sales +
+    purchases of cash instruments <= cap (forced sales exempt: the row's bound is cap +
+    ``forced_need``)."""
     if p.turnover_max >= INF:
         return
     tv = D.turnover                       # the one definition (turnover_limits)
-    if tv['basis'] == 'traded':
-        m.subject_to('turnover', (A.absinv * V.traded).sum() <= tv['cap'] + tv['forced_need'],
-                     relax=p.relax_weight('turnover'))
-        return
-    m.subject_to('turnover', (A.absinv * V.sold).sum() <= tv['cap'] + tv['forced_need'],
-                 relax=p.relax_weight('turnover'))
-    m.subject_to('turnover.buys', (A.absinv * V.buy).sum() <= tv['cap'] + tv['free_cash'],
+    # absinv is the cash-instrument value: a derivative-only unit adds nothing
+    m.subject_to('turnover', (A.absinv * V.traded).sum() <= tv['cap'] + tv['forced_need'],
                  relax=p.relax_weight('turnover'))
 
 
@@ -575,7 +574,14 @@ STANDARD_RULES = (('cash', r_cash), ('key rates', r_keyrates), ('ladder', r_ladd
 
 
 def standard_objective(m, D, p, V):
-    terms = dict(cost=p.cost_weight * ((A.cost * V.traded).sum() + (A.cost * V.fx).sum()),
+    # the bid-offer, bonds and derivatives separately, both directions (owner, 2026-12-03:
+    # "all trading incurs penalty"); each instrument's own half-spread, once: a bond's is also
+    # its cash (in the price paid / proceeds), a derivative's its off-mid strike or
+    # termination; FX conversions at their cost
+    k = p.cost_weight * p.bidoffer_mult
+    terms = dict(bidoffer_bonds=k * (A.cost_cash * V.traded).sum(),
+                 bidoffer_derivs=k * (A.cost_deriv * V.traded).sum(),
+                 fx_cost=p.cost_weight * (A.cost * V.fx).sum(),
                  carry=-p.carry_weight * (A.carry * V.post).sum())
     if p.cash_drag:                              # CORE-1: liquidity kept costs its drag
         terms['cash_drag'] = p.cash_drag * (A.fx * V.cash).sum()
@@ -630,7 +636,7 @@ def default_mandate(**kw):
 
 def pricing_spec(D, p, k0=300):
     c = D.cand
-    obj = p.cost_weight * c['cost'] - p.carry_weight * c['carry']
+    obj = p.cost_weight * p.bidoffer_mult * c['cost'] - p.carry_weight * c['carry']
     if p.tiebreak == 'perturb':
         obj = obj + p.tiebreak_eps * (1.0 + c['hash'])
     return {'buy': dict(k0=k0, score=obj / np.maximum(c['absinv'] + c['notional'], 1e-12),
@@ -723,7 +729,12 @@ def to_tradeplan(sol, m, V, D, p, tol=1e-9):
     C = D.C
     cost = np.zeros(C)
     cash = np.zeros(C)
-    np.add.at(cost, bc, bu * cand['cost'][nzb] / fx[bc])
+    # a derivative-only purchase pays no fee: it is struck off-mid and its bid-offer is
+    # posted as margin (the model's variation margin on its day-one value); the cash row
+    # carries the posting, the fee vector does not (third review)
+    post = cand['deriv_only'][nzb]
+    np.add.at(cost, bc[~post], bu[~post] * cand['cost'][nzb][~post] / fx[bc[~post]])
+    np.add.at(cash, bc[post], -bu[post] * cand['cost'][nzb][post] / fx[bc[post]])
     np.add.at(cost, sc, su * held['cost'][nzs] / fx[sc])
     np.add.at(cash, bc, -bu * cand['vcash'][nzb])
     np.add.at(cash, sc, -sdq * held['vcash'][nzs] * (1.0 - held['hc'][nzs]))   # CORE-1

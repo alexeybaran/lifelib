@@ -39,8 +39,7 @@ MANDATE_KEYS = ('kr_match', 'kr_tol_rel', 'kr_tol_abs', 'kr_penalty', 'ladder_bu
                 'deriv_notional_max', 'turnover_max', 'allow_sales', 'sell_granularity',
                 'allow_derivatives', 'fx_conversion', 'fx_cost', 'cost_weight', 'carry_weight',
                 'tiebreak', 'tiebreak_eps', 'buy_names', 'rest_tenor', 'cash_drag',
-                'turnover_basis', 'free_cash_basis', 'sell_pro_rata', 'tenor_max_share',
-                'tenor_bands')
+                'sell_pro_rata', 'tenor_max_share', 'tenor_bands', 'bidoffer_mult')
 
 REPRODUCIBILITY = ('exact', 'fast')     # passed to the optimiser (xmandate.Decider)
 
@@ -69,7 +68,8 @@ class Strategy:
         return Mandate(params=Params(**kw))
 
     def reinvest(self, as_of, amount, saa, keys, price, cash_price, ccy, eligible, C, rep,
-                 last_pay=None, *, labels=None, held_inv=None, base=None, fx=None, cash=None):
+                 last_pay=None, *, labels=None, held_inv=None, base=None, fx=None, cash=None,
+                 costs=None):
         """Monthly reinvestment (owner, 2026-12-02): ``amount`` of liquidity above the cash
         target bought in the SAA proportions from the month's small pool (``portfoliolib.saa``),
         spread over the pool's issuers in each bucket and clipped by the mandate's maximum
@@ -83,18 +83,48 @@ class Strategy:
         if self.params.get('reinvest_turnover', False) and base is not None:
             cap = self.params.get('turnover_max', 0.25) * base
         return reinvest_plan(as_of, amount, saa, keys, price, cash_price, ccy, eligible,
-                             self.params.get('bond_cost', 0.001), C, rep,
+                             self.params.get('bond_cost', 0.001) if costs is None else costs,
+                             C, rep,
                              last_pay=last_pay, labels=labels,
                              limits=self.params.get('limits', ()), held_inv=held_inv, base=base,
                              turnover_cap=cap, fx=fx, fx_cost=self.params.get('fx_cost', 0.0),
                              cash=cash, skipped=self.params.get('reinvest_skipped', 'renormalise'))
 
-    def fund(self, q, enc, books, vals, need, haircuts, as_of, C, rep, relief=None):
+    def half_spreads(self, books, q, vals=None, fx=None, as_of=None, on='pvc'):
+        """{cohort: per-package half-spread on price}: each instrument's bid-offer (by rating;
+        a contract's own ``half_spread``; ``bond_cost`` where unrated).  With ``vals`` (unit
+        values), ``fx`` and ``as_of`` the derivative part's bid-offer (``decision.deriv_cost``:
+        an asset swap's swap, a hedged bond's FX forward or cross-currency swap) is added as a
+        rate on the value ``on`` ('pvc' for sales, 'pv' for purchases at par)."""
+        from types import SimpleNamespace
+        from .decision import bond_half_spread, deriv_cost, deriv_notional
+        st = SimpleNamespace(bond_cost=self.params.get('bond_cost', 0.001),
+                             bond_half_spread=tuple(self.params.get('bond_half_spread', ())),
+                             swap_cost_bp_yr=self.params.get('swap_cost_bp_yr', 0.2),
+                             fx_cost=self.params.get('fx_cost', 0.0003),
+                             xccy_cost_bp_yr=self.params.get('xccy_cost_bp_yr', 0.5))
+        out = {}
+        for d in q:
+            b = books[d]
+            hs = bond_half_spread(b, st)
+            if vals is not None and fx is not None and as_of is not None \
+                    and getattr(b, 'kind', 'legs') == 'legs' and b.npkg:
+                bk = getattr(b, 'book', b)
+                ten = np.asarray(bk.pk_last_month) - int(as_of) + 1
+                cd = deriv_cost(b, deriv_notional(b, fx), ten, st)
+                base = np.abs(np.asarray(getattr(vals[d], on), float))
+                hs = hs + np.divide(cd, base, out=np.zeros(len(cd)), where=base > 0)
+            out[d] = hs
+        return out
+
+    def fund(self, q, enc, books, vals, need, haircuts, as_of, C, rep, relief=None, fx=None):
         """Sales to raise ``need`` (reporting): a TradePlan.  ``relief``: per-unit window
-        receipts given up by a sale (after a decision, the cash-flow buffer's)."""
+        receipts given up by a sale (after a decision, the cash-flow buffer's).  ``fx``
+        [C] (reporting per unit): with it a package's derivative part is unwound at its
+        bid-offer too (``half_spreads``)."""
         from . import funding_sale
-        dq, raised, cost, hl = funding_sale(q, enc, books, vals, need,
-                                            self.params.get('bond_cost', 0.001),
+        hs = self.half_spreads(books, q, vals, fx, as_of)
+        dq, raised, cost, hl = funding_sale(q, enc, books, vals, need, hs,
                                             self.params.get('sale_mode', 'priority'), haircuts,
                                             fx_cost=self.params.get('fx_cost', 0.0), rep=rep,
                                             relief=relief)

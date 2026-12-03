@@ -204,25 +204,6 @@ def test_cashflow_bracket_on_post_trade_book():
             assert pl.diagnostics['floor_gap'] == 0.0
 
 
-def test_turnover_basis_net_does_not_count_investing_cash():
-    """Second review N2(c,d): with ``turnover_basis='net'`` (one-sided, as a fund's turnover)
-    investing the cash above the floor held at the decision is not turnover: sales <= cap and
-    purchases <= cap + that cash.  A decision holding much cash invests it under 'net' and is
-    held back by the cap under 'traded' (X-OPT: buys + sales <= cap)."""
-    inp = inputs(C=1, cash=np.array([6.0e5]), floor=1.0e4)
-    out = {}
-    for basis in ('traded', 'net'):
-        for name, decide in (('rule', rule_decide), ('lp', lp_decide)):
-            md = mandate(kr_tol_rel=1e6, allow_derivatives=False, turnover_max=0.10,
-                         cash_drag=0.005, turnover_basis=basis)
-            pl = decide(md, inp)
-            out[basis, name] = float(np.sum(pl.buy_units * inp.cand.v[pl.buy_rows]))
-    base = float(inp.held.q @ inp.held.v + inp.cash @ inp.fx)
-    for name in ('rule', 'lp'):
-        assert out['traded', name] <= 0.10 * base * (1 + 1e-6)
-        assert out['net', name] > out['traded', name] + 2.0e5, (name, out)
-
-
 def test_lp_pro_rata_sales_and_tenor_spread_settings():
     """Owner's question 1 (settings; the recommendation pending the owner): ``sell_pro_rata``
     makes the LP sell every cash-instrument sell group at one common share (the rule's
@@ -255,26 +236,54 @@ def test_lp_pro_rata_sales_and_tenor_spread_settings():
     assert top > 0.40                                    # it binds: unconstrained buys concentrate
 
 
-def test_turnover_limits_one_definition_and_free_cash_setting():
-    """Third review F2: ``xmandate.turnover_limits`` is the one definition (LP rows and the
-    rule's book read it): 'net' -- sales <= cap + forced, purchases <= cap + free cash;
-    'traded' -- both together; forced = what floor + buffer needs; the free cash by
-    ``free_cash_basis`` (pending the owner)."""
-    from almcore.mandate.xmandate import turnover_limits
-    p = Params(turnover_max=0.25)
-    tv = turnover_limits(p, base=1.0e6, liq0=3.0e5, floor=2.0e4, pre_buffer=5.0e4,
-                         collateral_received=4.0e4)
-    assert tv['cap'] == 2.5e5 and tv['forced_need'] == 0.0
-    assert tv['free_cash'] == pytest.approx(2.8e5)
-    tv = turnover_limits(replace(p, free_cash_basis='excl_buffer'), 1.0e6, 3.0e5, 2.0e4, 5.0e4, 4.0e4)
-    assert tv['free_cash'] == pytest.approx(2.3e5)
-    tv = turnover_limits(replace(p, free_cash_basis='excl_buffer_collateral'), 1.0e6, 3.0e5,
-                         2.0e4, 5.0e4, 4.0e4)
-    assert tv['free_cash'] == pytest.approx(1.9e5)
-    tv = turnover_limits(p, 1.0e6, 1.0e4, 2.0e4, 5.0e4)
-    assert tv['forced_need'] == pytest.approx(6.0e4) and tv['free_cash'] == 0.0
-    with pytest.raises(ValueError):
-        turnover_limits(replace(p, free_cash_basis='all'), 1.0e6, 1.0, 0.0, 0.0)
+def test_turnover_is_the_matched_part_and_reported():
+    """Owner, 2026-12-03: "simultaneous sells and purchases should be defined as turn over.
+    E.g. 20$ sales with 15$ purchases means $15 turnover" -- reported per decision, not
+    capped; the cap (``turnover_max``) is an optional linear setting, default none."""
+    from almcore.mandate.xmandate import turnover_report, turnover_limits
+    inp = inputs(C=1, cash=np.array([1.0e5]))
+    md = mandate(kr_tol_rel=1e6)
+    D = xmandate.decision_data(md.params, *dec.to_mandate_objects(inp))
+    h, c = D.held, D.cand
+    i = int(np.nonzero(h['absinv'] > 0)[0][0])
+    j = int(np.nonzero(c['absinv'] > 0)[0][0])
+    sold = np.zeros(h.n)
+    bought = np.zeros(c.n)
+    sold[i] = 20.0 / h['absinv'][i]
+    bought[j] = 15.0 / c['absinv'][j]
+    rep = turnover_report(D, sold, bought, forced=0.0)
+    assert rep['sales'] == pytest.approx(20.0) and rep['purchases'] == pytest.approx(15.0)
+    assert rep['turnover'] == pytest.approx(15.0)
+    assert rep['turnover_share'] == pytest.approx(15.0 / D.base)
+    assert turnover_limits(Params(turnover_max=float('inf')), 1.0e6, 0.0, 0.0, 0.0)['cap'] == float('inf')
+    # the optional cap, linear: discretionary sales + purchases <= cap, both strategies
+    for decide in (rule_decide, lp_decide):
+        md = mandate(kr_tol_rel=1e6, allow_derivatives=False, turnover_max=0.05, cash_drag=0.005)
+        pl = decide(md, inputs(C=1, cash=np.array([4.0e5])))
+        tv = pl.diagnostics['turnover']
+        assert tv['discretionary_sales'] + tv['purchases'] <= tv['cap'] * (1 + 1e-6) + 1e-6
+
+
+def test_bidoffer_terms_once_and_scaled():
+    """Owner, 2026-12-03: the bid-offer restrains trading, bonds and derivatives in separate
+    named objective terms, both directions, from each instrument's half-spread; a bond's is
+    also its cash (counted once: the objective's bond term equals the fees paid); the
+    multiplier scales the objective only."""
+    inp = inputs(C=1, cash=np.array([4.0e5]))
+    out = {}
+    for mult in (0.0, 1.0, 5.0):
+        md = mandate(kr_tol_rel=1e6, allow_derivatives=False, cash_drag=0.005,
+                     bidoffer_mult=mult, carry_weight=0.2)
+        st, ca, li, mk = dec.to_mandate_objects(inp)
+        pl = xmandate.decide(md, st, ca, li, mk, keep=True)
+        m, V, D, sol = pl.diagnostics['_model']
+        parts = dict(sol.parts)
+        assert {'bidoffer_bonds', 'bidoffer_derivs', 'fx_cost'} <= set(parts)
+        fees = float(np.asarray(pl.cost) @ inp.fx)
+        if mult == 1.0:
+            assert parts['bidoffer_bonds'] == pytest.approx(fees, rel=1e-9, abs=1e-9)
+        out[mult] = (fees, pl.diagnostics['turnover']['purchases'])
+    assert out[0.0][0] >= out[5.0][0]
 
 
 def test_sale_haircut_in_proceeds():

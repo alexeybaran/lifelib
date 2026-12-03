@@ -81,8 +81,9 @@ Each change has a test that fails on `faaac4e` unless stated.
 | # | Finding | Change | Test (on faaac4e) |
 |---|---|---|---|
 | F1 | funding after a decision ended below floor + post-trade buffer, unreported | funding sized on proceeds less the window receipts each sale gives up (`funding_sale(relief=)`); `Run.floor_gap(t)` reports the requirement left after the month on the combined plan | `test_every_decision_holds_floor_and_post_buffer_or_reports_gap[6 paths]`: every decision of every fixture run either meets it or reports the gap with no relief left (9003 run 36 month 23: 12,080 short, unreported) |
-| F2 | rule's sales not capped by turnover; rule and LP read it differently | one definition, `xmandate.turnover_limits`, read by the LP rows and the rule's book: sales ≤ cap, purchases ≤ cap + free cash (owner's wording); sales forced by floor + buffer exempt and reported; the rule's rebalancing sales capped; `diagnostics['turnover']` per decision (sales, purchases, forced, free cash used, shares of base); `free_cash_basis` setting pending the owner | `test_turnover_read_identically_by_rule_and_lp[0,1,9003]`, `test_rule_rebalancing_sales_capped` (31.8%), `test_turnover_limits_one_definition_and_free_cash_setting` |
-| F3 | the LP bought derivatives gaining under every stress to cancel the buffer | `buffer_purchase_gains=False` (default, pending the owner): a purchase's stressed column enters as `min(0, dvd)` in the LP, the rule and the post-plan check alike; held gains offset as before | `test_purchased_derivative_gains_do_not_cancel_the_buffer` (the reviewer's 90% variant) |
+| F2 | rule's sales not capped by turnover; rule and LP read it differently | replaced by the owner's decision (2026-12-03, below): **no turnover cap** by default in either strategy; turnover = min(sales, purchases) **reported** per decision by one function for both (`xmandate.turnover_report`), with sales, purchases, forced sales, derivative notional traded and bid-offer paid, as shares of the base; trading restrained by the **bid-offer penalty** instead; an optional linear cap ('traded') remains, default off; 'net' and `free_cash_basis` removed | `test_turnover_is_the_matched_part_and_reported`, `test_turnover_reported_and_optional_cap[0,1,9003]` (ported: the cap via fixture runs 39 rule / 40 LP at 0.25), `test_rule_rebalancing_sales_capped` (run 39) |
+| F3 | the LP bought derivatives gaining under every stress to cancel the buffer | owner (2026-12-03): **no clip by default** (`buffer_purchase_gains=True`); the bid-offer penalty restrains such purchases; the clip remains a setting. Evidence below: no feasible fixture decision buys gain-all derivatives at multiplier 1; the infeasible 90% variant still does (only the clip removes them) | `test_purchased_derivative_gains_do_not_cancel_the_buffer` (rewritten: default and clip) |
+| F2b | (owner) bid-offer of all trading | half-spread × \|traded\| for bonds and derivatives, both directions, two named objective terms × `bidoffer_mult`; data per family; derivatives struck off-mid (day-one MTM −cost, no fee, posted as VM); unwinds at MTM less the half-spread; funding sales unwind a package's derivative part at that cost | `test_bidoffer_terms_once_and_scaled`, `test_swap_bought_off_mid_value_margin_no_fee`, `test_every_family_pays_a_bid_offer`, identities and replay |
 | m1 | cross-currency trade cash split differently by strategy and model | a derivative's value is booked in its CSA's currency at trade (the margin returns it there); strategy and model cash agree per currency; the post-decision funding tolerance back to 1e-9 (the 6.47 residual was this) | `test_optimiser_selection_policy` (run 19 was funded for 3.9), identities, replay |
 | m2 | `reinvest_mode`, `reinvest_pool_per_bucket` dead | removed; runs 31/32 use `reinvest_issuers=2` | merged = unmerged on them |
 | m3 | drift breaches between decisions unreported | `Run.limit_breaches(t)` monthly in the row, never sold for | `test_limit_breaches_from_drift_reported` |
@@ -121,6 +122,89 @@ Each change has a test that fails on `faaac4e` unless stated.
   12 cohorts is the `RunSpec` default; the model's outer runs value selectively (the `RunSpec`
   default stays `'all'`: `'selective'` reports NaN in months it does not value); FlowBook columns
   R, V required (attach raises), E, K optional; `derive_run` kept, the modelx limitation filed.
+
+## Owner decisions of 2026-12-03: turnover and bid-offer (replacing F2 / F3)
+
+**What was built.** No turnover cap (rule or LP); turnover = min(sales, purchases) reported
+per decision with sales, purchases, forced sales, derivative notional traded and the
+bid-offer paid, as shares of the base. The bid-offer of every trade is charged in the LP's
+objective (`bidoffer_bonds`, `bidoffer_derivs`, × `bidoffer_mult`, default 1) and paid once:
+bonds in cash in the price (the fee the objective charges); derivative-only packages struck
+off-mid (value at mid −cost on the trade date, no fee, the cost posted as variation margin in
+the CSA currency that month, carried by the LP's cash row); held derivatives sold at MTM less
+the half-spread; funding sales of a package unwind its derivative part at that cost. The
+purchased-gains clip is a setting, off. An optional linear turnover cap is a setting, off
+(fixture runs 39 rule / 40 LP keep the ported cap tests).
+
+**Bid-offer levels, every family** (fixture decisions 11 and 23, candidates and holdings;
+`test_every_family_pays_a_bid_offer`):
+
+| family | cash part (on price) | derivative part |
+|---|---|---|
+| government bonds (UST, BUND) | 2bp (EUR bonds 2.1bp of USD value) | -- |
+| corporate AA / A / BBB, FRN (A) | 10 / 15 / 25bp, FRN 15bp | -- |
+| asset swap (A bond + payer IRS) | 15bp | IRS 0.2bp × DV01 (1.25bp of notional) |
+| EUR bond + XCCY (hedged) | 2.1bp | XCCY 0.5bp × notional × years (5.1bp of notional) |
+| EUR bond + FX forward | 2.1bp | FX 3bp × notional |
+| IRS (USD, EUR) | -- | 0.2bp × DV01 (1.9-2.2bp of notional) |
+| FX forward | -- | 3bp × notional |
+
+**Fixture decisions** (`bidoffer_mult` 0 / 1 / 5; clip off; LP):
+
+| decision | turnover (share of base) | derivative notional traded | bought units' stressed change (two stresses) |
+|---|---|---|---|
+| path 0 run 1 month 23 | 28.8% / 3.5% / 1.2% | 728,490 / 283,203 / 74,625 | mixed at every multiplier (x1: −159, +240) |
+| path 0 run 30 month 23 | 30.4% / 3.2% / 1.7% | 732,029 / 263,749 / 88,429 | mixed (x1: +921, −906) |
+| path 9003 run 30 month 23 | 30.6% / 6.5% / 1.9% | 735,876 / 329,035 / 101,719 | mixed (x1: −3,796, +5,888) |
+| path 0 run 1 month 11 | 29.8% / 23.8% / 8.6% | 306,817 / 513,532 / 734,743 | mixed (swaps replace dearer bonds as k rises) |
+| run 25 month 23, floor 90% (relaxed) | 117,861 at every multiplier | 2,352,916 at every multiplier | **gain under both stresses: +12,198, +16,207** |
+
+No feasible decision buys derivatives gaining under every stress at multiplier 1 (or 0, 5).
+**The infeasible 90% variant still does, at multiplier 1 as at 0 and 5**: its decision is
+relaxed, and the relaxation's slack penalty dominates the bid-offer, so the multiplier has no
+effect. Only the clip (`buffer_purchase_gains=False`) removes them there (derivative notional
+held after the decision 54,366 against 1,234,645). At 80% and 70% the relaxed decisions buy
+mixed-sign derivatives without the clip (+13,426 / −12,656 at 80%) and none that move under
+the stresses with it.
+
+**W1, 600 months, path 0** (`bench/w1_trading.py`; shares of the summed decision bases;
+"switch" = min(discretionary sales, purchases); "round trips" = cash instruments sold at a
+decision that the previous decision bought):
+
+| run | turnover (max decision) | sales / purchases / forced | switch, decisions > 5% | bid-offer paid: bonds / derivs (bp of base) | derivative notional sold / bought / held (mean) | round trips |
+|---|---|---|---|---|---|---|
+| 0 rule | 0.01% (0.14%) | 5.07 / 6.53 / 5.07% | 0.00%, 0 | 3,342 / 8 (2.0) | 0 / 0 / 18,097 | 7,925 (pro-rata forced sales) |
+| 2 LP, x1 | 1.66% (38.3%) | 5.65 / 20.85 / 3.83% | 1.52%, 3 | 6,972 / 452 (4.7) | 3.30M / 4.80M / 253,837 | 77,514 |
+| 5 LP, x0 | 8.52% (59.3%) | 11.96 / 21.40 / 3.29% | 8.41%, 9 | 8,680 / 597 (5.7) | 2.50M / 3.90M / 251,342 | 549,911 |
+| 6 LP, x5 | 0.32% (12.7%) | 5.71 / 10.89 / 5.16% | 0.32%, 2 | 2,111 / 290 (1.8) | 1.08M / 2.07M / 147,906 | 54,106 |
+| 4 LP + reinvest, x1 | 12.52% (53.0%) | 17.50 / 15.61 / 4.90% | **12.37%, 42** | 6,186 / 469 (4.2) | 2.67M / 4.59M / 253,310 | 41,204 |
+| 7 LP + reinvest, x0 | 23.71% (64.9%) | 28.48 / 26.79 / 4.74% | 23.54%, 48 | 12,038 / 630 (7.9) | 2.83M / 4.14M / 253,345 | 959,797 |
+| 8 LP + reinvest, x5 | 0.63% (19.4%) | 7.39 / 4.04 / 5.94% | 0.63%, 3 | 1,648 / 359 (1.4) | 1.45M / 2.26M / 193,952 | 9,025 |
+
+* **Churn at multiplier 1: run 4 churns.** At 42 of 49 annual decisions the LP sells more
+  than 5% of the base at its discretion and buys as much: it sells what the monthly
+  reinvestment bought in the SAA's representatives (decision 107: 32,439 sold, 32,105
+  bought; 143: 44,142 / 43,581) and buys its own choice (inferred: the objective's carry gain of
+  the switch exceeds two half-spreads; the objective does not amortise the one-off cost). At multiplier 5 it stops (0.63%). Smallest
+  restraint proposed, **not built, flagged for the owner**: reinvest monthly in the latest
+  decision's own purchases (its rows repriced) instead of SAA representatives, so the LP
+  holds what it would have bought; or run the LP + reinvestment at a higher multiplier.
+* Run 2 (LP annually) does not churn at 1: 3 decisions switch more than 5%, the largest
+  (38%, month 71) rebuilding the book after month 59's forced sale of 53% of the base.
+* **Derivatives** trade at every multiplier: run 2 unwinds 3.30M and strikes 4.80M of
+  notional over 49 decisions against 254k held on average (about a quarter of the swaps
+  re-struck each year as they roll down the key tenors; liabilities run off). The swap
+  bid-offer (0.2bp × DV01) is small next to the key-rate terms: 452 in 600 months (0.3bp of
+  the base); at multiplier 5 the unwinds fall to a third (1.08M) and the held notional by 40%.
+  Day-one entry costs (struck off-mid, posted as VM): 324 over the run.
+* **The rule** (run 0): no discretionary switch at all. What limits it, by construction: it
+  sells at its own discretion only the excess over a group limit (exactly the excess) and
+  the key-rate risk beyond its band (back to half the band; W1 sets `rebalance=False` and a
+  wide band, so neither occurs); it buys only with cash above its target; it never sells to
+  buy something better. It pays the bid-offer (2.0bp of the base over the run, all on forced
+  sales and purchases) but does not weigh it; `bidoffer_mult` does not reach it. Proposed,
+  not built: weigh a key-rate rebalancing sale against its bid-offer (sell only when the
+  band breach's cost exceeds it) -- moot while W1 disables rebalancing.
 
 ## Traceability: every item and owner decision
 
@@ -241,9 +325,14 @@ Not re-measured (unchanged code): decisions and liability compression (first rep
 
 ## Open questions for the owner
 
-1. **Turnover** (agreed 2026-12-03, sales ≤ cap, purchases ≤ cap + cash above the floor):
-   does "cash above the floor" exclude the buffer about to be rebuilt and collateral
-   received (`free_cash_basis`)? **Purchased gains** (F3): kept out of the buffer by default.
+1. **Bid-offer** (decided 2026-12-03; levels are the build's defaults, to confirm): GOV 2bp,
+   AA 10, A 15, BBB 25 on price; IRS 0.2bp × DV01; FX forwards 3bp × notional; XCCY basis
+   0.5bp × notional × years. Open: (a) a package's derivative part (asset swap, hedged bond)
+   pays its bid-offer in the package's cash price, not struck off-mid -- acceptable?
+   (b) the rule does not weigh the bid-offer (by design it never switches for value; below):
+   add the "switch only when the benefit exceeds the bid-offer" restraint to its key-rate
+   rebalancing? (c) relaxed (infeasible) decisions ignore the multiplier -- the 90% variant
+   still buys gain-all derivatives at multiplier 1; keep the clip off there too?
 2. Answered by recommendation and built as settings: LP pro-rata sales and a tenor-spread
    limit (off), the SAA over offered buckets (on); liability closes declared at build; pruning
    the product model deferred to the platform milestone.

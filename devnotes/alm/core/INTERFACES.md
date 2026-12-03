@@ -168,11 +168,11 @@ always that of the **post-plan** positions (`dec.post_buffer`; second review N1)
 `window` (the cash-flow bracket, the model's default) `max(0, −[window + Σ wcf·q + min_k
 agg_k(Σ dvd_k·q)])` -- `window` the constant part (minus the window's liability payments),
 `agg` net or gross by netting set (`buffer_mode`), a stressed gain offsetting unless
-`cap_gains` -- but a gain of units **bought** at the decision does not reduce it unless
-`purchase_gains` (third review F3, model `buffer_purchase_gains=False`, pending the owner:
-each candidate's column enters as `min(0, dvd)`, `dec.cand_dvd`; losses of purchases count
-in full; the optimiser otherwise bought derivatives gaining under every named stress to
-cancel the buffer); without `window` the stressed margin alone; with neither the fixed `buffer`. All
+`cap_gains`; a gain of units **bought** at the decision offsets like any other
+(`purchase_gains=True`, model `buffer_purchase_gains=True`; owner, 2026-12-03: no clip by
+default -- the bid-offer penalty restrains such purchases). The clip remains a setting
+(`purchase_gains=False`: each candidate's column enters as `min(0, dvd)`, `dec.cand_dvd`;
+losses of purchases count in full); without `window` the stressed margin alone; with neither the fixed `buffer`. All
 of it is linear in the units, so both strategies size it on the book they end with: the LP
 rows `mincash`, `vm.b{k}` (`vm.n{k}` + calls when gross), `vm.cf`; the rule's running
 `_Margin` (cash targets, repeated shortfall sales sized on proceeds less the window receipts
@@ -201,20 +201,47 @@ strategy parameters (the linear setting reaches the plan as the fixed buffer).
   relaxation never loosens -- `relax=inf`, third review m6); settings
   `sell_pro_rata` (every cash-instrument sell group at one share) and `tenor_max_share` /
   `tenor_bands` (each tenor band at most that share of the purchases), off by default.
-* **turnover** (both strategies read one definition, `xmandate.turnover_limits`; third
-  review F2): cap = `turnover_max` × assets. `'net'` (the model's default; the owner,
-  2026-12-03: "sales are capped at the turnover limit; purchases are capped at the limit plus
-  the cash held above the floor at the decision"): discretionary sales ≤ cap, purchases ≤
-  cap + the free cash; `'traded'` (X-OPT): discretionary sales + purchases ≤ cap. **Sales
-  forced by the floor + buffer** -- what liquidity needs to reach floor + the buffer of the
-  book held, `forced_need` -- are **exempt and reported**: the LP's sales row is cap +
-  `forced_need`; the rule's rebalancing sales (to limits and key-rate bands) are capped by the
-  sales room and its shortfall sales are marked forced. The free cash (`free_cash_basis`,
-  pending the owner): `'cash'` (default) liquidity − floor; `'excl_buffer'` also less the
-  buffer of the book held; `'excl_buffer_collateral'` also less the cash collateral received
-  (`DecisionInputs.collateral_received`). Every plan reports `diagnostics['turnover']`:
-  sales, purchases, forced and discretionary sales, the free cash and the part used, each
-  also as a share of the base.
+* **turnover** (owner, 2026-12-03): **no cap by default**, in the LP or the rule
+  (`turnover_max` = no limit; the bid-offer below restrains trading instead). Turnover is
+  **reported**, one definition for both strategies (`xmandate.turnover_report`): per
+  decision, sales and purchases of cash instruments (invested value, reporting) and
+  **turnover = min(sales, purchases)** -- the matched part ("20$ sales with 15$ purchases
+  means $15 turnover"); the sales forced by floor + buffer (`forced_need`: what liquidity
+  needs to reach floor + the buffer of the book held) and the discretionary rest; the
+  derivative notional traded; the bid-offer paid (bonds, derivatives); each also as a share
+  of the base (assets + liquidity), in `plan.diagnostics['turnover']`. A cap remains an
+  **optional setting, default off**, in the linear 'traded' form only: `turnover_max` < inf
+  bounds discretionary sales + purchases by `turnover_max` × base (the LP row `turnover`,
+  cap + `forced_need`; the rule's rebalancing sales and purchases share the room, its
+  shortfall sales exempt). The earlier 'net' basis and the free-cash settings
+  (`turnover_basis`, `free_cash_basis`) are removed; min(S, P) is reported, not capped (its
+  disjunction is not solved).
+* **bid-offer** (owner, 2026-12-03: "all trading incurs penalty", both directions, bonds and
+  derivatives). Data per instrument (`dec.Settings`, model `STRATEGY`): a cash instrument's
+  half-spread on its price by rating (`bond_half_spread`: GOV 2bp, AAA 5, AA 10, A 15, BBB 25,
+  BB 50, B 75, NR 50; a contract's own `half_spread` overrides; `bond_cost` where unrated); a
+  package's derivative part by type (`dec.deriv_cost`): an interest-rate swap
+  `swap_cost_bp_yr` (0.2) bp of fixed rate × DV01, an FX forward `fx_cost` (3bp) × notional,
+  a cross-currency swap `xccy_cost_bp_yr` (0.5) bp of basis × notional × remaining years.
+  Unit tables carry `cost_cash` (bond) and `cost_deriv` per unit; the LP objective has two
+  named terms, `bidoffer_bonds` = k Σ cost_cash·|traded| and `bidoffer_derivs` = k Σ
+  cost_deriv·|traded|, k = `cost_weight` × `bidoffer_mult` (one multiplier, default 1.0;
+  `fx_cost` of conversions is its own term). No charge on notional merely held. Counted
+  once: a **bond's** bid-offer is real cash at the trade -- the plan's fee `cost[C]` is the
+  same Σ cost_cash·|units| the objective charges; a package with a cash part (asset swap,
+  hedged bond) pays its derivative part's bid-offer in that price too. A **derivative-only**
+  package (IRS, FX forward) pays no fee: it is **struck off-mid** (`helpers.struck_pool`:
+  the swap's fixed rate, the forward's rate shifted against us by the half-spread, so its
+  value at mid on the trade date is −cost); its day-one MTM is posted as variation margin in
+  its CSA currency in the decision month (`trade_cash(entry=True)` books no upfront cash;
+  the month's VM posts −MTM; the optimiser's cash row carries the posting, `cost_deriv` of
+  the candidate = the strike's exact cost); `Run.trades(t)['entry_cost']` enters the value
+  identity. **Unwinds**: a held derivative sold terminates at MTM less its half-spread (the
+  fee); a funding sale of a package unwinds its derivative part at that cost
+  (`Strategy.half_spreads` with values, a rate on the cash value; between decisions without
+  risk columns a swap leg's DV01 is approximated by notional × remaining years). The rule
+  pays the same costs but does not weigh them (`bidoffer_mult` does not reach it): its
+  discretionary trades are bounded by its rules (below, REPORT §bid-offer).
 
 **Selection policy** (owner, 2026-12-02; X-OPT4's interface). Parameter `use_optimiser`: a
 preset -- 'optimiser' (default of kind 'mandate'), 'rule' (default of kind 'rule'),
@@ -382,7 +409,7 @@ skipped buckets, a turnover cap and the FX sizing's leftover all show; third rev
 has positive amounts). Breaches that arise from drift between decisions (the base shrinks with
 liability outflows) are reported monthly, never sold for: `Run.limit_breaches(t)`
 {'attr:name': share}, in the month's row (third review m3). Investing received cash is not turnover
-(`reinvest_turnover=False`; True caps a month at `turnover_max` × assets). A bucket the pool
+(`reinvest_turnover=False`; True caps a month at `turnover_max` × assets when a cap is set). A bucket the pool
 does not offer: its weight spread over the offered ones (`reinvest_skipped='renormalise'`) or
 kept in cash (`'cash'`). Foreign rows are paid from foreign cash, the rest converted from
 reporting cash in the plan at `fx_cost`, sized in (N9). With supplied rows (held or offered)

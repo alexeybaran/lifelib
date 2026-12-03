@@ -59,7 +59,7 @@ def receipts_ccy(book, R, q, m, C, haircut=None):
     return gross - lost, lost
 
 
-def trade_cash(book, dq, uv, C, haircut=None, fx=None, deriv_ccy=None):
+def trade_cash(book, dq, uv, C, haircut=None, fx=None, deriv_ccy=None, entry=False):
     """Cash by currency for trading dq package units (negative = sale) at the legs' values;
     sale proceeds of cash legs are reduced by the haircut (per package rate).  Returns
     (cash, haircut amount by currency).
@@ -68,7 +68,15 @@ def trade_cash(book, dq, uv, C, haircut=None, fx=None, deriv_ccy=None):
     margin of its CSA, so the derivative legs' value of package p is booked in currency
     ``deriv_ccy[p]`` (its CSA's; -1: the legs' own currencies) at ``fx`` -- where the month's
     variation margin returns it -- not leg by leg (an FX forward at par exchanges no cash: its
-    two legs' values would otherwise open a spurious FX position the sweep pays for)."""
+    two legs' values would otherwise open a spurious FX position the sweep pays for).
+    ``entry`` (a new cohort, third review): a derivative-only package bought is struck at
+    off-mid terms with no upfront exchange -- its legs book no cash; its day-one value (-its
+    bid-offer) is posted through the month's variation margin."""
+    if entry and getattr(book, 'kind', 'legs') == 'legs':
+        from .decision import deriv_only
+        do = deriv_only(book)
+        if do.any():
+            dq = np.where(do, 0.0, np.asarray(dq, float))
     lu = book.leg_units(dq)
     if deriv_ccy is None or fx is None or getattr(book, 'kind', 'legs') != 'legs' \
             or not np.any(book.lg_deriv):
@@ -178,7 +186,8 @@ def funding_sale(q, enc, books, vals, need, cost, mode='priority', haircuts=None
         free = q[d] - (enc[d] if enc is not None and d in enc else 0.0)
         h = haircuts[d] if haircuts is not None and d in haircuts else np.zeros(b.npkg)
         pvc = vals[d].pvc
-        lq = pvc * (1.0 - cost - h)
+        cst = np.asarray(cost[d], float) if isinstance(cost, dict) else cost   # per package
+        lq = pvc * (1.0 - cst - h)
         if rep is not None and fx_cost:
             lq = np.where(np.asarray(b.pk_ccy) != rep, lq - pvc * fx_cost, lq)
         if relief is not None and d in relief:
@@ -187,30 +196,31 @@ def funding_sale(q, enc, books, vals, need, cost, mode='priority', haircuts=None
         for p in np.nonzero((free > 1e-15) & (pvc > 0) & (lq > 0))[0]:
             # ordered by the package's stable origin id, so merging cohorts changes nothing
             rows.append((int(b.pk_liq_rank[p]), (int(org[p, 0]), int(org[p, 1])), d, int(p),
-                         float(free[p]), float(lq[p]), float(pvc[p]), float(h[p])))
+                         float(free[p]), float(lq[p]), float(pvc[p]), float(h[p]),
+                         float(np.broadcast_to(cst, (b.npkg,))[p])))
     dq, raised, c, hl = {}, 0.0, 0.0, 0.0
     if need <= 0 or not rows:
         return dq, raised, c, hl
     rows.sort(key=lambda r: (r[0], r[1]))
     if mode == 'pro_rata':
-        tot = sum(f * l for _, _, _, _, f, l, _, _ in rows)
+        tot = sum(f * l for _, _, _, _, f, l, _, _, _ in rows)
         frac = min(1.0, need / tot) if tot > 0 else 0.0
-        for _, _, d, p, f, l, v, h in rows:
+        for _, _, d, p, f, l, v, h, k in rows:
             x = f * frac
             dq.setdefault(d, np.zeros(books[d].npkg))[p] -= x
             raised += x * l
-            c += x * v * cost
+            c += x * v * k
             hl += x * v * h
         return dq, raised, c, hl
     if mode != 'priority':
         raise ValueError(f'unknown sale mode {mode!r}')
-    for _, _, d, p, f, l, v, h in rows:
+    for _, _, d, p, f, l, v, h, k in rows:
         if raised >= need:
             break
         x = min(f, (need - raised) / l)
         dq.setdefault(d, np.zeros(books[d].npkg))[p] -= x
         raised += x * l
-        c += x * v * cost
+        c += x * v * k
         hl += x * v * h
     return dq, raised, c, hl
 

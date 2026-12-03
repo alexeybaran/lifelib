@@ -108,10 +108,107 @@ class Settings:
     kr_cols: np.ndarray                 # [C*J] plan column of (currency c, key j)
     J: int = 5
     edges: np.ndarray = field(default_factory=lambda: np.arange(12, 121, 12))
-    bond_cost: float = 0.001
-    swap_cost_bp_yr: float = 0.2
-    fx_cost: float = 0.0003
+    bond_cost: float = 0.001             # half-spread on a cash instrument's price where its
+                                         # rating has no entry below
+    swap_cost_bp_yr: float = 0.2         # a swap's half-spread in bp of its fixed rate (x DV01)
+    fx_cost: float = 0.0003              # FX points' half-spread, relative (x notional)
+    xccy_cost_bp_yr: float = 0.5         # a cross-currency swap's basis half-spread, bp a year
+                                         # (x notional x remaining years)
     codes: Codes = Codes()
+    # third review (owner, 2026-12-03): the bid-offer of each instrument -- a cash
+    # instrument's half-spread on its price by rating (a contract's own ``half_spread``
+    # overrides it)
+    bond_half_spread: tuple = (('GOV', 0.0002), ('AAA', 0.0005), ('AA', 0.0010),
+                               ('A', 0.0015), ('BBB', 0.0025), ('BB', 0.0050),
+                               ('B', 0.0075), ('NR', 0.0050))
+
+
+def bond_half_spread(book, st):
+    """[npkg]: each package's half-spread on the price of its cash instruments: the
+    contract's ``half_spread``, else by its rating (``Settings.bond_half_spread``), else
+    ``bond_cost``."""
+    table = dict(st.bond_half_spread)
+    con = getattr(book, 'contracts', None) or [{}] * book.npkg
+    return np.array([float(c.get('half_spread', table.get(c.get('rating'), st.bond_cost)))
+                     for c in con[:book.npkg]] + [st.bond_cost] * max(0, book.npkg - len(con)))
+
+
+DERIV_NONE, DERIV_IRS, DERIV_XCCY, DERIV_FXFWD = 0, 1, 2, 3
+
+
+def _deriv_type(c):
+    t = c.get('type')
+    if t == 'IRS':
+        return DERIV_IRS
+    if t == 'XCCY':
+        return DERIV_XCCY
+    if t == 'FXFWD':
+        return DERIV_FXFWD
+    return max([_deriv_type(p[0]) for p in c.get('parts', ())] or [DERIV_NONE])
+
+
+def deriv_type(book):
+    """[npkg]: the type of a package's derivative part, which sets its bid-offer (FX forward
+    > cross-currency swap > interest-rate swap where a package holds several; 0: none)."""
+    cache = book.__dict__.setdefault('_codes', {})
+    hit = cache.get('deriv_type')
+    if hit is None:
+        con = getattr(book, 'contracts', None) or []
+        hit = np.array([_deriv_type(c) for c in con[:book.npkg]]
+                       + [DERIV_NONE] * max(0, book.npkg - len(con)), dtype=np.int64)
+        cache['deriv_type'] = hit
+    return hit
+
+
+def deriv_notional(att, fx):
+    """[npkg] notional of each package's derivative legs (reporting; the largest leg)."""
+    b = getattr(att, 'book', att)
+    n = b.npkg
+    out = np.zeros(n)
+    if getattr(b, 'kind', 'legs') != 'legs' or n == 0:
+        return out
+    a = b.a
+    nf = np.diff(a['cf_lo'])
+    leg_nom = np.zeros(b.nleg)
+    np.maximum.at(leg_nom, np.repeat(np.arange(b.nleg), nf), np.abs(a['cf_nominal']))
+    pe = np.repeat(np.arange(n), np.diff(b.pk_lo))
+    le = np.asarray(b.pk_leg)
+    ke = np.asarray(att.lg_ccy)[le]
+    der = np.asarray(b.lg_deriv)[le]
+    np.maximum.at(out, pe[der], np.abs(b.pk_ratio[der]) * leg_nom[le[der]] * np.asarray(fx)[ke[der]])
+    return out
+
+
+def deriv_cost(att, notional, tenor_months, st, dv01=None):
+    """[npkg] half-spread cost of trading one unit of each package's derivative part (reporting;
+    owner, 2026-12-03: all trading incurs its bid-offer): an FX forward ``fx_cost`` x notional;
+    a cross-currency swap ``xccy_cost_bp_yr`` bp x notional x remaining years (the basis
+    annuity, undiscounted); an interest-rate swap ``swap_cost_bp_yr`` bp x its DV01 (``dv01``,
+    the derivative legs' parallel key-rate risk), or x notional x remaining years where no risk
+    was computed (a funding sale between decisions)."""
+    b = getattr(att, 'book', att)
+    ty = deriv_type(b)
+    nt = np.asarray(notional, float)
+    yrs = np.maximum(np.asarray(tenor_months, float), 0.0) / 12.0
+    irs = (st.swap_cost_bp_yr * np.asarray(dv01, float) if dv01 is not None
+           else st.swap_cost_bp_yr * 1e-4 * nt * yrs)
+    out = np.where(ty == DERIV_FXFWD, st.fx_cost * nt,
+                   np.where(ty == DERIV_XCCY, getattr(st, 'xccy_cost_bp_yr', 0.5) * 1e-4 * nt * yrs,
+                            np.where(ty == DERIV_IRS, irs, 0.0)))
+    has = np.asarray(b.pk_has_deriv, bool) if b.npkg else np.zeros(0, bool)
+    return np.where(has, out, 0.0)
+
+
+def deriv_only(book):
+    """[npkg] bool: packages whose legs are all derivative (swaps, FX forwards): struck at
+    off-mid terms when bought, their bid-offer settled through margin (third review)."""
+    n = book.npkg
+    if getattr(book, 'kind', 'legs') != 'legs' or n == 0:
+        return np.zeros(n, bool)
+    der = np.asarray(book.lg_deriv, bool)[np.asarray(book.pk_leg)]
+    pe = np.repeat(np.arange(n), np.diff(book.pk_lo))
+    cash_legs = np.bincount(pe, ~der, minlength=n)
+    return (cash_legs == 0) & np.asarray(book.pk_has_deriv, bool)
 
 
 def expected_ladder(att, ctx, edges, C):
@@ -189,7 +286,8 @@ def expected_ladder(att, ctx, edges, C):
 
 
 def unit_table(att, uv, ctx, st: Settings, *, issuers=None, t=0, q=None, free=None,
-               cohort=-1, dvd=None, haircut=None, eligible=None, months=None, wcf=None):
+               cohort=-1, dvd=None, haircut=None, eligible=None, months=None, wcf=None,
+               cost_deriv=None):
     """One unit table (SimpleNamespace of arrays) for the packages of ``att`` valued at
     ``ctx`` with ``uv`` (UnitValues with risk on the plan's columns).  ``dvd`` [n, S]: change
     of each unit's derivative value under each named stress; ``wcf`` [n]: each unit's expected
@@ -235,15 +333,11 @@ def unit_table(att, uv, ctx, st: Settings, *, issuers=None, t=0, q=None, free=No
     ns.lad = expected_ladder(att, ctx, st.edges, C)
     ns.vd = np.asarray(uv.pvd, float)
     # notional of derivative legs (reporting) and carry of cash legs
-    notional = np.zeros(n)
+    notional = deriv_notional(att, fx)
     carry = np.zeros(n)
     if b.kind == 'legs' and n:
         a = b.a
-        nf = np.diff(a['cf_lo'])
-        leg_nom = np.zeros(b.nleg)
-        np.maximum.at(leg_nom, np.repeat(np.arange(b.nleg), nf), np.abs(a['cf_nominal']))
         der = np.asarray(b.lg_deriv)[le]
-        np.maximum.at(notional, pe[der], np.abs(b.pk_ratio[der]) * leg_nom[le[der]] * fx[ke[der]])
         cash = ~der
         disc = np.asarray(att.sa['lg_disc'])[le[cash]]
         ten = np.minimum(np.maximum(ns.tenor[pe[cash]] / 12.0, 0.25), 10.0)
@@ -260,10 +354,19 @@ def unit_table(att, uv, ctx, st: Settings, *, issuers=None, t=0, q=None, free=No
         np.add.at(carry, pe[cash], b.pk_ratio[cash] * lv[le[cash]] * fx[ke[cash]] * sp)
     ns.notional = notional
     ns.carry = carry
-    years = ns.tenor / 12.0
-    ns.cost = (st.bond_cost * np.abs(np.asarray(uv.pvc, float))
-               + np.where(ns.kind == KIND_FXFWD, st.fx_cost,
-                          st.swap_cost_bp_yr * 1e-4 * years) * notional)
+    # bid-offer (third review, owner 2026-12-03): cash instruments -- the half-spread on the
+    # price (by rating); derivative parts by type (``deriv_cost``: FX points x notional, the
+    # cross-currency basis x notional x years, the swap half-spread x DV01); ``cost_deriv``
+    # (e.g. the strike's exact cost of a candidate struck off-mid) overrides
+    ns.cost_cash = bond_half_spread(b, st) * np.abs(np.asarray(uv.pvc, float)) if n else np.zeros(0)
+    dv01 = np.abs(ns.krd.sum(axis=1)) if n else np.zeros(0)
+    cd = deriv_cost(att, notional, ns.tenor, st, dv01=dv01) if n else np.zeros(0)
+    if cost_deriv is not None:
+        o = np.asarray(cost_deriv, float)
+        cd = np.where(np.isnan(o), cd, o)
+    ns.cost_deriv = cd
+    ns.cost = ns.cost_cash + ns.cost_deriv
+    ns.deriv_only = deriv_only(b)
     ns.live = (b.pk_last_pay > int(ctx.date)) if n else np.zeros(0, bool)
     S = 0 if dvd is None else np.asarray(dvd).shape[1]
     ns.dvd = np.zeros((n, S)) if dvd is None else np.asarray(dvd, float)
@@ -334,9 +437,10 @@ class DecisionInputs:
     window: object = None                # cash-flow bracket: constant part of the window's
                                          # cash flows (reporting; None: no bracket)
     cap_gains: bool = False              # bracket: a stressed gain counts as 0
-    purchase_gains: bool = False         # third review F3: a PURCHASED unit's stressed gain
-                                         # reduces the buffer (False: each candidate's stress
-                                         # column enters as min(0, dvd); losses in full)
+    purchase_gains: bool = True          # third review F3: a PURCHASED unit's stressed gain
+                                         # reduces the buffer (default; False -- the clip, a
+                                         # setting: each candidate's column enters as
+                                         # min(0, dvd), losses in full)
     collateral_received: float = 0.0     # cash collateral held from counterparties after the
                                          # month's call (reporting; turnover's free cash)
     sweep_cost: float = 0.0              # liquidity values foreign cash at fx x (1 - cost)
@@ -372,7 +476,10 @@ def to_mandate_objects(inp: DecisionInputs):
         return SimpleNamespace(v=x.v, vcash=x.vcash, vccy=x.vccy, kr=x.kr, krd=x.krd, lad=x.lad,
                                carry=x.carry, vd=x.vd, notional=x.notional, cost=x.cost,
                                live=x.live, dvd=x.dvd, haircut=x.haircut,
-                               wcf=getattr(x, 'wcf', np.zeros(len(x.v))))
+                               wcf=getattr(x, 'wcf', np.zeros(len(x.v))),
+                               cost_cash=getattr(x, 'cost_cash', x.cost),
+                               cost_deriv=getattr(x, 'cost_deriv', np.zeros(len(x.v))),
+                               deriv_only=getattr(x, 'deriv_only', np.zeros(len(x.v), bool)))
 
     def attrs(x):
         return dict(issuer=x.issuer, rating=x.rating, sector=x.sector, ccy=x.ccy,
@@ -387,7 +494,8 @@ def to_mandate_objects(inp: DecisionInputs):
                             vccy=np.zeros((0, C)), kr=np.zeros((0, c.kr.shape[1])),
                             krd=np.zeros((0, c.kr.shape[1])), lad=np.zeros((0, C, B)), carry=z,
                             vd=z, notional=z, cost=z, live=np.zeros(0, bool),
-                            dvd=np.zeros((0, c.dvd.shape[1])), haircut=z, wcf=z, issuer=zi,
+                            dvd=np.zeros((0, c.dvd.shape[1])), haircut=z, wcf=z, cost_cash=z,
+                            cost_deriv=z, deriv_only=np.zeros(0, bool), issuer=zi,
                             rating=zi,
                             sector=zi, ccy=zi, deriv=np.zeros(0, bool), netting=zi, kind=zi,
                             last=zi)

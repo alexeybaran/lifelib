@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 import model_fixture as F
+from almcore import assetlib
 from almcore.portfoliolib import decision as dec  # noqa: E402
 
 T = F.T
@@ -363,10 +364,12 @@ def test_monthly_reinvestment_in_the_saa(m, r):
                                  tuple(R.param('saa_attrs')))
             px = pl.buy_price
             got = {}
-            fc, bc = R.param('fx_cost'), R.param('bond_cost')
+            fc = R.param('fx_cost')
+            hs = R.strategy().half_spreads({0: pool}, (0,), {0: assetlib.values(pool, R.ctx(t))},
+                                           f(t), t, on='pv')[0]      # each row's bid-offer
             for p_, u_, x_ in zip(pl.buy_rows, pl.buy_units, px):
                 k_ = '|'.join(map(str, kp[p_]))
-                per = (1.0 / (1.0 - fc) if int(pool.pk_ccy[p_]) != R.REP else 1.0) + bc
+                per = (1.0 / (1.0 - fc) if int(pool.pk_ccy[p_]) != R.REP else 1.0) + hs[p_]
                 got[k_] = got.get(k_, 0.0) + u_ * x_ * per       # reporting cash spent
             assert set(got) <= set(want)
             if pl.diagnostics['unplaced'] <= 1e-9 * pl.diagnostics['budget']:
@@ -384,8 +387,8 @@ def test_monthly_reinvestment_in_the_saa(m, r):
 def test_rule_decision_does_not_leave_cash_idle(m):
     """Second review N2(d): the rule at decision 11 of run 0 sold 360k to rebalance, bought
     nothing (the 25% turnover was spent on the sales) and left 883,501 of cash against a cash
-    target of ~23k on 28867b9.  With turnover counted one-sided (``turnover_basis='net'``:
-    investing the cash held is not turnover) it reinvests: cash after the decision exceeds
+    target of ~23k on 28867b9.  With no turnover cap (owner, 2026-12-03: trading is charged
+    its bid-offer, not capped) it reinvests: cash after the decision exceeds
     floor + buffer by less than 10% of the assets (98k against 23k at 11; at 23 the buffer
     itself is 131k)."""
     R = m.Path[0].Run[0]
@@ -708,14 +711,14 @@ def test_every_decision_holds_floor_and_post_buffer_or_reports_gap(m, s):
 
 
 @pytest.mark.parametrize('s', [0, 1, F.STRESS_DEC_ID])
-def test_turnover_read_identically_by_rule_and_lp(m, s):
-    """Third review F2 (owner, 2026-12-03: "sales are capped at the turnover limit; purchases
-    are capped at the limit plus the cash held above the floor at the decision"): one
-    definition (``xmandate.turnover_limits``) for both strategies.  At every rule and LP
-    decision of every fixture run: discretionary sales <= cap, purchases <= cap + the free
-    cash, sales forced by the floor + buffer reported apart; the report (sales, purchases,
-    free cash used, shares of the base) is in every plan.  On faaac4e the rule sold 31.8% of
-    the base at path 0 run 0 month 11 against a 25% cap."""
+def test_turnover_reported_and_optional_cap(m, s):
+    """Owner, 2026-12-03: turnover = the matched part of a decision's trades, min(sales,
+    purchases) ("20$ sales with 15$ purchases means $15 turnover"), reported in every rule and
+    LP plan with sales, purchases and the bid-offer paid (shares of the base); no cap by
+    default -- the bid-offer restrains trading.  The optional cap (runs 39 rule, 40 LP:
+    ``turnover_max`` 0.25, the linear form) holds in both strategies alike: discretionary
+    sales + purchases <= cap (forced sales to floor + buffer exempt); on faaac4e the rule sold
+    31.8% of the base at path 0 run 0 month 11 with a 25% cap."""
     P = m.Path[s]
     n = {'rule': 0, 'lp': 0}
     for r in sorted(F.specs()):
@@ -727,57 +730,164 @@ def test_turnover_read_identically_by_rule_and_lp(m, s):
             if pl.method not in ('rule', 'lp'):
                 continue
             tv = pl.diagnostics['turnover']
-            relaxed = pl.status == 'relaxed' and any(
-                'turnover' in str(b[0]) for b in pl.diagnostics.get('binding', ()))
-            if relaxed:
-                continue
-            tol = 1e-6 * tv['base'] + 1e-6
-            assert tv['discretionary_sales'] <= tv['cap'] + tol, (s, r, t, tv)
-            if tv['basis'] == 'net':
-                assert tv['purchases'] <= tv['cap'] + tv['free_cash'] + tol, (s, r, t, tv)
-                assert tv['free_cash_used'] <= tv['free_cash'] + tol
+            assert tv['turnover'] == pytest.approx(min(tv['sales'], tv['purchases']))
+            assert tv['turnover_share'] == pytest.approx(tv['turnover'] / tv['base'])
+            assert tv['bidoffer_bonds'] >= 0 and tv['bidoffer_derivs'] >= 0
+            if r in (39, 40):
+                relaxed = pl.status == 'relaxed' and any(
+                    'turnover' in str(b[0]) for b in pl.diagnostics.get('binding', ()))
+                assert tv['cap'] == pytest.approx(0.25 * tv['base'])
+                if not relaxed:
+                    assert (tv['discretionary_sales'] + tv['purchases']
+                            <= tv['cap'] * (1 + 1e-6) + 1e-6), (s, r, t, tv)
             else:
-                assert tv['discretionary_sales'] + tv['purchases'] <= tv['cap'] + tol
-            for k in ('sales_share', 'purchases_share', 'forced_share', 'free_cash_used_share'):
-                assert 0.0 <= tv[k] <= 10.0
+                assert tv['cap'] == float('inf')
             n[pl.method] += 1
     assert n['rule'] >= 10 and n['lp'] >= 10, n
 
 
 def test_rule_rebalancing_sales_capped(m):
-    """Third review F2(a): the rule's rebalancing sales respect the sales cap (path 0 run 0
-    month 11: 31.8% of the base on faaac4e, under both bases); its shortfall sales (to the
-    floor + buffer) are exempt and reported as forced."""
-    pl = m.Path[0].Run[0].decision(11)['plan']
+    """Third review F2(a), under the optional cap (run 39, ``turnover_max`` 0.25): the rule's
+    rebalancing sales are limited by it (path 0 month 11: 31.8% of the base on faaac4e); its
+    shortfall sales (to floor + buffer) are exempt and reported as forced."""
+    pl = m.Path[0].Run[39].decision(11)['plan']
     tv = pl.diagnostics['turnover']
-    assert tv['discretionary_sales'] <= tv['cap'] * (1 + 1e-9)
+    assert tv['discretionary_sales'] + tv['purchases'] <= tv['cap'] * (1 + 1e-9)
     assert tv['sales'] == pytest.approx(tv['discretionary_sales'] + tv['forced_sales'])
-    assert tv['sales_share'] <= 0.25 + tv['forced_share'] + 1e-9
 
 
 def test_purchased_derivative_gains_do_not_cancel_the_buffer(m):
-    """Third review F3 (setting ``buffer_purchase_gains``, default False, pending the owner):
-    in the reviewer's variant -- run 25's decision of 23 with the floor at 90% of the total --
-    the LP, when purchased gains count, buys derivatives that gain under EVERY named stress
-    and so cancels the window's shortfall (the reviewer: bought +11,991 / +16,469, bracket
-    0); by default a purchase's stressed gain does not reduce the buffer (its column enters
-    as min(0, dvd)), so it does not.  The held book's gains offset as before."""
+    """Third review F3, as the owner decided (2026-12-03): what deters derivative use is the
+    bid-offer of every derivative trade in the objective (``bidoffer_derivs``), not a clip.
+    At the default (no clip, multiplier 1) the LP's feasible decisions (runs 1 and 30, month
+    23, paths 0 and 9003) buy no derivatives that gain under every named stress.  In the
+    reviewer's 90% variant of run 25 -- infeasible (the USD minimum share), so the LP
+    relaxes and the bid-offer carries no weight -- such purchases remain at every multiplier;
+    the clip (``purchase_gains=False``, a setting, default off) removes them."""
     from dataclasses import replace
     from almcore.portfoliolib import StrategySpec, strategy as pfs
+
+    def gains(inp, pl):
+        hq, cq = dec.post_units(inp, pl)
+        return [float(cq @ inp.cand.dvd[:, k]) for k in range(inp.cand.dvd.shape[1])]
+    for s, r in ((0, 1), (0, 30), (F.STRESS_DEC_ID, 30)):
+        R = m.Path[s].Run[r]
+        inp = R.Decision[23].inputs()
+        assert inp.purchase_gains                        # the default: no clip
+        g = gains(inp, R.decision(23)['plan'])
+        assert min(g) <= 1.0, (s, r, g)
     R = m.Path[0].Run[25]
-    t = 23
-    base = replace(R.Decision[t].inputs(), floor=0.9 * R.value_pre(t))
+    base = replace(R.Decision[23].inputs(), floor=0.9 * R.value_pre(23))
     out = {}
     for pg in (True, False):
         inp = replace(base, purchase_gains=pg)
-        s = pfs.make(StrategySpec('mandate', (('operating_cash', 0.70),)), m.Strategy.defaults)
-        pl = s.decide(inp)
-        hq, cq = dec.post_units(inp, pl)
-        bought = [float(cq @ inp.cand.dvd[:, k]) for k in range(inp.cand.dvd.shape[1])]
-        out[pg] = (bought, pl.diagnostics['buffer_after'])
-    assert min(out[True][0]) > 1.0e3                 # gains under every stress, bought
-    assert min(out[False][0]) <= 1.0                 # not bought for its gains
-    assert out[False][1] > out[True][1]              # the buffer is held, not cancelled
+        sp = pfs.make(StrategySpec('mandate', (('operating_cash', 0.70),)), m.Strategy.defaults)
+        pl = sp.decide(inp)
+        out[pg] = (gains(inp, pl), pl.status)
+    assert out[True][1] == 'relaxed' and min(out[True][0]) > 1.0e3
+    assert min(out[False][0]) <= 1.0
+
+
+def test_swap_bought_off_mid_value_margin_no_fee(m):
+    """Owner, 2026-12-03: the bid-offer of a derivative is not paid in cash; it is in the
+    terms.  A swap bought at a decision (path 0, run 1, month 11) is struck at the dealer's
+    side: at mid it is worth -h x DV01 on the trade date (h = ``swap_cost_bp_yr`` bp of rate;
+    DV01 computed here by repricing the template row's fixed rate), no fee is paid for it (the
+    plan's fees are the cash instruments' and the sales' alone), and that day-one value is
+    what the month's margin posts (``entry_cost``, in the value identity)."""
+    from almcore import assetlib
+    P = m.Path[0]
+    R = P.Run[1]
+    t = 11
+    D = R.Decision[t]
+    pl = R.decision(t)['plan']
+    pool = D.pool()
+    sel = pl.buy_rows < pool.npkg
+    rows, units = pl.buy_rows[sel], pl.buy_units[sel]
+    do = dec.deriv_only(pool)[rows]
+    assert do.sum() >= 3
+    h = R.param('swap_cost_bp_yr')
+    tpl = m.Universe.template(t)
+    info, csas, ctx = m.Scenarios.set_info(), m.Universe.csas, P.ctx(t)
+    vnew = R.val(t + 1, t).pv
+    entry = 0.0
+    for k in np.nonzero(do)[0]:
+        one = assetlib.take(tpl, np.array([rows[k]]))
+        v = [assetlib.values(assetlib.attach(assetlib.reprice(one, [x]), info, csas), ctx).pv[0]
+             for x in (0.0, 1.0)]
+        dv01 = abs(v[1] - v[0]) * 1e-4
+        assert vnew[k] == pytest.approx(-h * dv01, rel=1e-6)      # -h x DV01 at mid
+        entry += units[k] * h * dv01
+    tr = R.trades(t)
+    assert tr['entry_cost'] == pytest.approx(entry, rel=1e-6)
+    q = R.new_cohorts(t)[t + 1]
+    assert float(q[do] @ R.dval(t + 1, t)[do]) == pytest.approx(-entry, rel=1e-6)  # posted
+    inp = D.inputs()
+    f, cand, held = inp.fx, inp.cand, inp.held
+    fee = np.zeros(len(f))
+    for p_, u_ in zip(np.searchsorted(cand.row, pl.buy_rows), pl.buy_units):
+        if not cand.deriv_only[p_]:
+            fee[cand.ccy[p_]] += u_ * cand.cost[p_] / f[cand.ccy[p_]]
+    key = {(int(c), int(r)): i for i, (c, r) in enumerate(zip(held.cohort, held.row))}
+    for c_, r_, u_ in zip(pl.sell_cohort, pl.sell_row, pl.sell_units):
+        i = key[(int(c_), int(r_))]
+        fee[held.ccy[i]] += u_ * held.cost[i] / f[held.ccy[i]]
+    assert np.allclose(np.asarray(pl.cost, float), fee, rtol=1e-9, atol=1e-9)   # no swap fee
+    assert abs(R.id_value(t)) < 1e-6 * abs(R.value(t))
+
+
+def test_every_family_pays_a_bid_offer(m):
+    """Owner, 2026-12-03: all trading incurs its bid-offer, for every instrument family -- a
+    package's cash part its half-spread on price (by rating), its derivative part by type
+    (``decision.deriv_cost``): an interest-rate swap bp x DV01, an FX forward points x
+    notional, a cross-currency swap (the hedged EUR bond's) basis bp x notional x years.  On
+    the fixture's decision candidates and holdings every family is charged, and a funding sale
+    of a package unwinds its derivative part at that cost too."""
+    P = m.Path[0]
+    seen = {}
+    for r in (1, 2, 4, 30):
+        R = P.Run[r]
+        for t in (11, 23):
+            if not R.is_decision(t):
+                continue
+            D = R.Decision[t]
+            c, pool = D.inputs().cand, D.pool()
+            for i, row in enumerate(c.row):
+                if row < pool.npkg:
+                    f = str(pool.pk_family[row])
+                    seen.setdefault(f, []).append((c.cost_cash[i], c.cost_deriv[i], c.deriv[i],
+                                                   bool(pool.pk_has_deriv[row]),
+                                                   abs(c.vcash[i]) > 0))
+            h = D.inputs().held
+            for i in range(h.n):
+                b = R.cohort(int(h.cohort[i]))
+                if getattr(b, 'kind', 'legs') == 'legs':
+                    w = int(h.row[i])
+                    seen.setdefault(str(b.pk_family[w]), []).append(
+                        (h.cost_cash[i], h.cost_deriv[i], h.deriv[i], bool(b.pk_has_deriv[w]),
+                         abs(h.vcash[i]) > 0))
+    assert {'BOND', 'FRN', 'IRS', 'FXFWD', 'HEDGED_FX_BOND', 'FX_FWD_BOND',
+            'ASSET_SWAP'} <= set(seen), sorted(seen)
+    for f, xs in seen.items():
+        for cc, cd, _, has_d, has_c in xs:
+            if not (has_c or has_d):
+                continue                  # nothing left to trade (a matured unit)
+            assert cc + cd > 0, f
+            if has_d:
+                assert cd > 0, f          # the derivative part is charged
+            if has_c:
+                assert cc > 0, f          # the cash part is charged
+    # a funding sale's rate on the cash value includes the derivative part's unwind
+    R = P.Run[1]
+    t = 11
+    pool = R.Decision[t].pool()
+    hsb = R.strategy().half_spreads({0: pool}, (0,))[0]
+    hsd = R.strategy().half_spreads({0: pool}, (0,), {0: assetlib.values(pool, R.ctx(t))},
+                                    P.fxv(t), t)[0]
+    fam = np.array([str(x) for x in pool.pk_family])
+    pkg = (fam == 'HEDGED_FX_BOND') | (fam == 'ASSET_SWAP')
+    assert pkg.any() and np.all(hsd[pkg] > hsb[pkg])
+    assert np.allclose(hsd[fam == 'BOND'], hsb[fam == 'BOND'])
 
 
 def test_buffer_no_lookahead(m):
