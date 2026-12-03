@@ -275,3 +275,45 @@ def test_decision_inputs_not_recomputed():
     finally:
         helpers.struck_pool = real
         model.close()
+
+
+def test_pool_priced_once_per_path():
+    """FW-1 (orchestrator, owner: instrument valuation not repeated per trial): the candidate
+    pool offered at a decision month is struck on the path's market from the month's template
+    with the run's bid-offer costs only -- nothing of the run's state -- so it is priced once
+    per (path, month, costs) and shared by every run (and funding trial) on the path:
+    ``Path.pool_struck_at`` / ``pool_values_at`` / ``pool_risk_at``.  Two runs with the same
+    costs price each month's pool once; a run with other costs prices its own; the runs'
+    results equal those of runs priced separately (another model, one run each)."""
+    from model import helpers
+    T_ = 36
+    lean = (('operating_cash', 0.0), ('buffer_method', 'none'), ('ladder_buffer', -1.0))
+    sp = {0: RunSpec(horizon=T_, strategy=StrategySpec('rule', lean), label='rule'),
+          1: RunSpec(horizon=T_, strategy=StrategySpec('mandate', lean), label='mandate'),
+          2: RunSpec(horizon=T_, strategy=StrategySpec('rule', lean + (('swap_cost_bp_yr', 0.3),)),
+                     label='rule, other swap cost')}
+    n_dec = len([t for t in range(T_) if sp[0].is_decision(t)])
+    calls = []
+    real = helpers.struck_pool
+
+    def counted(*a, **k):
+        calls.append(1)
+        return real(*a, **k)
+    tpl = U.template_books(T_, n_issuers=1)
+    model = build.build_model(model_name='CORE1pool', horizon=T_, specs=sp, templates=tpl)
+    helpers.struck_pool = counted
+    try:
+        P = model.Path[0]
+        rows = {r: [float(P.Run[r].cash(t) @ P.fxv(t)) for t in range(T_)] for r in sp}
+        assert len(calls) == 2 * n_dec, (len(calls), n_dec)      # runs 0 and 1 share
+    finally:
+        helpers.struck_pool = real
+        model.close()
+    for r in sp:                                    # each run alone in its own model
+        m1 = build.build_model(model_name=f'CORE1pool{r}', horizon=T_, specs={0: sp[r]},
+                               templates=tpl)
+        try:
+            P1 = m1.Path[0]
+            assert [float(P1.Run[0].cash(t) @ P1.fxv(t)) for t in range(T_)] == rows[r]
+        finally:
+            m1.close()

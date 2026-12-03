@@ -129,3 +129,27 @@ def liab_ladder(c, edges):
         out[REP, b] = cum[min(int(e), len(f))]
     return out
 
+
+
+# ------------------------------------------------------------------ the candidate pool, shared
+
+def pool_struck_at(t, costs):
+    """(attached pool, derivative cost per unit) offered at the close of month t: the
+    candidate template of t struck on this path's market with the bid-offer ``costs`` =
+    (swap bp a year, FX, cross-currency bp a year) (``helpers.struck_pool``).  Nothing of a
+    run's state enters it, so it is priced once per (path, month, costs) and shared by every
+    run on the path -- the funding trials of a framework included (FW-1; owner: instrument
+    valuation is not repeated per trial).  Released with the path item."""
+    return mh.struck_pool(Universe.template(t), ctx(t), Scenarios.set_info(), Universe.csas,
+                          Universe.par_rates, costs[0], costs[1], costs[2])
+
+
+def pool_values_at(t, costs):
+    """Unit values of the pool offered at close t (``pool_struck_at``), at close t."""
+    return assetlib.values(pool_struck_at(t, costs)[0], ctx(t))
+
+
+def pool_risk_at(t, costs):
+    """Unit values and risk of the pool offered at close t on the path's risk columns."""
+    return assetlib.value_risk(pool_struck_at(t, costs)[0], ctx(t), risk_plan(),
+                               shocked=lambda j: ctx_shock(t, j))
