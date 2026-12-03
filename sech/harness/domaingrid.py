@@ -12,10 +12,13 @@ Cells: every Projection cell of the released text that is in the higher-level te
 beside sample_sech.py) whose formula, in either text, reads Data (``data.`` in the code, docstrings and comments
 excluded) or calls a cell that does (one level).  Cells with no parameters are called once.  Cells in one text only
 are listed as skipped.  Arguments: a grid per parameter, its role from its name and spec_sec.py (time-like: below the
-first key, the committed range, every released extent +-1 and 2x, the spec size +-, 5000, and the doctored keys of
-the variant; label: 0 .. spec size, and -1), the cross product sampled deterministically to --cap calls (400) per
-cell and point.  Points: the first committed point, the first future-issued (duration_mth < 0) and the first in-force
-(duration_mth > 0) point, by point_id; the released Projection is keyed by row position in the variant's table.
+first key, the committed range, every released extent +-1 and 2x, the spec size +-, 5000, the doctored keys of
+the variant, and, on an in-force point of duration_mth d > 0, the point's past: -d-1, -d, -d+1, -d//2, -2, -1 for a
+month-like parameter, the same in policy years (Y = d//12 and ceil(d/12): -Y-1, -Y, -Y+1, -Y//2, -2, -1) for a
+year- or age-like one, YEAR_NAMES and AGE_NAMES; label: 0 .. spec size, and -1), the cross product sampled
+deterministically to --cap calls (400) per cell and point.  Points: the first committed point, the first
+future-issued (duration_mth < 0) and the first in-force (duration_mth > 0) point, by point_id; the released
+Projection is keyed by row position in the variant's table.
 
 Variants: the committed tables, then for each CSV the Data spaces read, a copy with (a) ``below`` a row keyed below
 the first numeric key (-1; and ``below1``, first - 1, when that is 0 or more), (b) ``beyond`` a row keyed one past
@@ -55,6 +58,22 @@ NOTE_COLS = {"provenance", "source", "note", "notes", "comment", "comments", "ro
              "source_refs", "policy_id"}
 EXTENT_RE = re.compile(r"(^|_)(first|last|horizon|max|min|extent|len|size)(_|$)|^read_last")
 FAR = 5000
+YEAR_NAMES = {"y", "year", "years", "dur", "duration", "n"}
+AGE_NAMES = {"age", "x", "a"}
+
+
+def past_keys(p, d):
+    """The negative keys of time-like parameter p that reach back into an in-force point's past (duration_mth d)."""
+    if not d or d <= 0:
+        return set()
+    if p in YEAR_NAMES or p in AGE_NAMES:
+        spans = {d // 12, -(-d // 12)} - {0}
+    else:
+        spans = {d}
+    out = {-2, -1}
+    for n in spans:
+        out |= {-n - 1, -n, -n + 1, -(n // 2)}
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -347,7 +366,7 @@ def show(o):
     return f"VALUE({type(v).__name__} {repr(v)[:100]})"
 
 
-def param_grid(cell, meta, var_keys):
+def param_grid(cell, meta, var_keys, dur=None):
     spec, extents = meta["spec"], meta["extents"]
     grids, roles = [], []
     for p in cell["params"]:
@@ -366,13 +385,14 @@ def param_grid(cell, meta, var_keys):
                 special |= {e - 1, e, e + 1, 2 * e}
         for k in var_keys:
             special |= {k - 1, k, k + 1}
+        special |= past_keys(p, dur)
         grids.append((sorted(special), sorted(dense - special)))
         roles.append("time")
     return grids, roles
 
 
-def sample_args(cell, meta, var_keys, cap):
-    grids, roles = param_grid(cell, meta, var_keys)
+def sample_args(cell, meta, var_keys, cap, dur=None):
+    grids, roles = param_grid(cell, meta, var_keys, dur)
     if not grids:
         return [()]
     rng = random.Random(zlib.crc32(cell["cell"].encode()))
@@ -456,6 +476,11 @@ def worker(model, vdir, meta_path, out_path):
         order = [int(k) for k in table.index]
         pids = [p for p in meta["points"] + vinfo.get("extra_points", []) if p in order]
         res["points"] = pids
+        durs = {}
+        if "duration_mth" in table.columns:
+            for pid, x in zip(order, pd.to_numeric(table["duration_mth"], errors="coerce").tolist()):
+                durs[pid] = int(x) if x == x and x > 0 else None
+        res["durations"] = {pid: durs.get(pid) for pid in pids}
         for pid in pids:
             a, b = rel.Projection[order.index(pid)], hi.Projection[pid]
             for cell in meta["cells"]:
@@ -465,7 +490,7 @@ def worker(model, vdir, meta_path, out_path):
                                                             "raise_pairs": {}})
                 fa, fb = a.cells[cell["cell"]], b.cells[cell["hcell"]]
                 extra = tuple(getattr(b, r) for r in cell["extra"])
-                for args in sample_args(cell, meta, vinfo.get("keys", []), meta["cap"]):
+                for args in sample_args(cell, meta, vinfo.get("keys", []), meta["cap"], durs.get(pid)):
                     oa = outcome(fa, args)
                     ob = outcome(fb, tuple(args) + extra)
                     st["calls"] += 1
@@ -619,8 +644,8 @@ def main(argv):
            "points": meta["points"], "cap": o.cap, "extents": meta["extents"], "spec": meta["spec"],
            "tables": shapes, "values_map": vmap,
            "cells": [{k: c[k] for k in ("cell", "hcell", "extra", "params")} for c in cells], "skipped": skipped,
-           "variants": {r["variant"]: {k: r.get(k) for k in ("note", "load_status", "load", "points", "calls", "DIFF",
-                                                              "seconds", "error")} for r in results},
+           "variants": {r["variant"]: {k: r.get(k) for k in ("note", "load_status", "load", "points", "durations",
+                                                              "calls", "DIFF", "seconds", "error")} for r in results},
            "per_variant_cell": {r["variant"]: r["cells"] for r in results}, "per_cell": per_cell,
            "summary": {"cells": len(cells), "calls": calls, "variants": len(results), "DIFF": diffs,
                        "cells_with_DIFF": sorted(by_cell)},
