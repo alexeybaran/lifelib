@@ -9,9 +9,11 @@ Algorithm (``funding_solve``):
 1. **Bracket.**  Evaluate ``b0`` (the path's liability value at the opening, unless given).
    Move towards the root by the trial's *residual* -- the deflated terminal surplus, a
    continuous guide that is negative below the answer and positive above it when the binding
-   event is the run-off of the assets -- with a growing safety step, until one infeasible and
-   one feasible trial bracket the answer (``bracket_not_found`` after ``max_bracket`` trials
-   or when b would leave ``(b_min, b_max)``).
+   event is the run-off of the assets: to the secant (or, from one trial, slope-1) estimate
+   overshot by 1e-4 (x10 at each further move), at most ``max_step`` from the bound; without
+   a usable estimate by a geometric step -- until one infeasible and one feasible trial
+   bracket the answer (``bracket_not_found`` after ``max_bracket`` trials or when b would
+   leave ``(b_min, b_max)``).
 2. **Narrow** (``narrow=True``): Brent (``solverlib.root``) on the residual inside the
    bracket, to ``max(narrow_rtol * b, xtol)`` -- a few trials, superlinear -- then the
    tightest bracket of the *predicate* is read back from every trial made so far; if it is
@@ -98,7 +100,8 @@ def _sign_ok(s):
     return (s.residual >= 0.0) == s.feasible and math.isfinite(s.residual)
 
 
-def funding_solve(trial, b0, *, xtol, b_min=0.0, b_max=math.inf, step=0.02, max_bracket=12,
+def funding_solve(trial, b0, *, xtol, b_min=0.0, b_max=math.inf, step=0.02, max_step=0.5,
+                  max_bracket=12,
                   narrow=True, narrow_rtol=0.0, narrow_maxiter=10, max_trials=80,
                   maxiter=200, verify=(), lo=None, hi=None):
     """The least feasible b of ``trial`` (see the module docstring).  ``lo``/``hi`` given: an
@@ -174,17 +177,20 @@ def funding_solve(trial, b0, *, xtol, b_min=0.0, b_max=math.inf, step=0.02, max_
                         est = x2 - s2.residual * (x2 - x1) / (s2.residual - s1.residual)
                     else:
                         est = pts[-1][0] - pts[-1][1].residual
-                pad = step * (2.0 ** (k - 1))      # the safeguard: a geometric step
-                eps = 1e-3 * (4.0 ** (k - 1))      # how far past the estimate to aim
+                # to the estimate, overshot by eps (x10 each further move: a miss means the
+                # residual is not linear there), at most max_step from the bound; without a
+                # usable estimate a geometric step (step, doubling)
+                eps = 1e-4 * (10.0 ** (k - 1))
+                pad = step * (2.0 ** (k - 1))
                 ok = est is not None and math.isfinite(est)
                 if hi_ is not None:               # only feasible so far: go down
                     b = hi_ * (1.0 - pad)
                     if ok and est < hi_:
-                        b = max(b, est * (1.0 - eps))
+                        b = max(est * (1.0 - eps), hi_ * (1.0 - max_step))
                 else:                             # only infeasible so far: go up
                     b = lo_ * (1.0 + pad)
                     if ok and est > lo_:
-                        b = min(b, est * (1.0 + eps))
+                        b = min(est * (1.0 + eps), lo_ * (1.0 + max_step))
                 if not (b_min < b < b_max):
                     return result(math.nan, lo_, 'bracket_not_found')
         lo_, hi_ = best()

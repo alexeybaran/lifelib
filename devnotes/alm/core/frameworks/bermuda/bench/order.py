@@ -4,6 +4,8 @@
                                                  # other workers): x and histories compared
   python bench/order.py cold A.json DIR PKG PATH I   # trial I of PATH's history in A, run cold
                                                      # in a fresh process: summary compared
+  python bench/order.py repeats F.jsonl ...      # repeated solves: position in the worker's
+                                                 # queue vs identical history, per path
 """
 import json
 import subprocess
@@ -45,8 +47,35 @@ def cold(fa, folder, pkg, path, i):
     return res
 
 
+def repeats(files):
+    """Across repeated solves (dynamic pool: a path is solved first in its worker in one run,
+    after other paths in another): per path, its position in its worker's queue in each run
+    and whether its trial history (b, feasible, residual, phase, digest) equals the first
+    run's."""
+    runs = [json.loads(ln) for f in files for ln in open(f) if ln.startswith('{')]
+    first = runs[0]
+    rows = {}
+    for r in runs:
+        info = r.get('workers_info') or []
+        pos = {}
+        for w in {i['worker'] for i in info}:
+            q = sorted((i for i in info if i['worker'] == w and 'start' in i), key=lambda i: i['start'])
+            for j, i in enumerate(q):
+                pos[str(i['path'])] = j
+        for s, v in r['per_path'].items():
+            rows.setdefault(s, []).append(dict(position=pos.get(s), same_history=v['history'] ==
+                                               first['per_path'][s]['history'], x=v['x']))
+    out = dict(runs=len(runs), bel=[r['bel'] for r in runs],
+               all_same=all(x['same_history'] for v in rows.values() for x in v),
+               paths={s: v for s, v in sorted(rows.items())})
+    print(json.dumps(out))
+    return out
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'cold':
         cold(*sys.argv[2:7])
+    elif sys.argv[1] == 'repeats':
+        repeats(sys.argv[2:])
     else:
         compare(sys.argv[1], sys.argv[2])

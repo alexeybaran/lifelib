@@ -86,8 +86,8 @@ def solve_processes(folder, package, paths, keys=(0,), workers=4, cpus=None, ord
         done = list(pool.imap_unordered(_task, [(s, tuple(keys)) for s in queue]))
     wall = time.perf_counter() - t0
     out = {d['path']: d['result'] for d in done}
-    info = [{k: d[k] for k in ('path', 'worker', 'pid', 'solve_s', 'load_s', 'peak_rss_mb')}
-            for d in done]
+    info = [{k: d[k] for k in ('path', 'worker', 'pid', 'solve_s', 'load_s', 'peak_rss_mb',
+                               'start')} for d in done]
     return out, wall, info
 
 

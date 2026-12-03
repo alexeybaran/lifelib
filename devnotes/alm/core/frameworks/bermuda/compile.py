@@ -123,6 +123,16 @@ def sample(n_keys, first=FM.FIRST_ID):
         'cov = cmp.check_coverage(m, calibrate=CAL)' + tail
 
 
+def _real_dict(pkg_dir, cell, arg):
+    """A ``double`` argument of a Cell with a dictionary cache: there is no range to declare
+    (and none is inferred from the trace -- the hazard ``check_declared`` guards against)."""
+    d = json.loads((Path(pkg_dir) / '_mx_admission.json').read_text())
+    for k, v in d.items():
+        if k.split('._mx_classes.')[-1] == cell:
+            return v['arguments'].get(arg) == 'double' and v['cache'] == 'dictionary'
+    return False
+
+
 def compile_model(folder, T, python=None, **kw):
     """Export (with the core's trace runs and the trace configurations), trace, compile,
     check declared ranges.  ``kw``: ``frameworks.bermuda.model.build_model`` inputs."""
@@ -161,6 +171,8 @@ def compile_model(folder, T, python=None, **kw):
     rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024.0
     trace_s = cc._trace_seconds(folder, start)
     bad = cc.check_declared(folder / (PKG + '_cy')) if done.returncode == 0 else None
+    if bad:      # a real-valued argument (sba_trial's b) has a dictionary cache: no range
+        bad = [x for x in bad if not _real_dict(folder / (PKG + '_cy'), *x)] or None
     cov = folder / 'fw_trace_coverage.json'
     out = dict(export_s=ex, trace_compile_s=t2 - t1, trace_s=trace_s, total_s=t2 - t0,
                peak_rss_mb=rss, exit=done.returncode, undeclared=bad,
