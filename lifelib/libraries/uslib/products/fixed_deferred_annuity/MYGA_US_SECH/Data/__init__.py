@@ -60,11 +60,7 @@ contract to be issued more than ``future_horizon_mth`` months after the valuatio
 frame runs longer than cover from issue plus that horizon. Set to 0, the Reference
 refuses future new business altogether. Whether a point is still in cover at the
 valuation date is a rule of the product rather than of the table, and
-``Projection.proj_len`` checks it. ``read_last_mth``, 1,321 as shipped, is the released
-model's last month any read of the rate scenario reaches, ``12 x (maturity_age -
-issue_age_min) + future_horizon_mth + 1``: ``Projection.scenario_rate`` reads the level in
-force at that month for any later ``t``, as the released model does, so a row past it
-changes no value. It needs recomputing with the spec if one of those References changes.
+``Projection.proj_len`` checks it.
 
 **So are the keys of the six assumption tables.** Each table's reader above is
 ``MYGA_US_S``'s, unchanged, and beside it a cell reads the table's keys by value, once,
@@ -393,11 +389,13 @@ def model_point_table():
         raise ValueError(f"{name}: interest_credited_pp_prev_anniv_init must be 0 in the "
                          f"first policy year, duration_mth 1 to 11, which opened at issue "
                          f"with no interest credited; it is not at point_id {bad}")
+    # The locals are named apart from the model's cells (gmir among them): the export keeps
+    # a local of a cell's name a local, but a reader would take it for the cell.
     rate = pd.to_numeric(table["free_wd_rate"], errors="coerce")     # noqa: F821
-    premium = pd.to_numeric(table["premium"], errors="coerce")       # noqa: F821
+    paid = pd.to_numeric(table["premium"], errors="coerce")          # noqa: F821
     pct_av = table["free_wd_rule"] == "pct_av"
     interest_only = table["free_wd_rule"] == "interest_only"
-    issue = (rate * premium).where(pct_av, 0.0)
+    issue = (rate * paid).where(pct_av, 0.0)
     bad = table.index[first_year & ~((allow - issue).abs() <= cent)].tolist()
     if bad:
         raise ValueError(f"{name}: free_wd_allow_init must be the issue allowance in the "
@@ -449,8 +447,8 @@ def model_point_table():
             raise ValueError(f"{name}: entering a month of the initial guarantee period, "
                              f"duration_mth 1 to 12 x guar_period, {column} must equal "
                              f"{issued}; it does not at point_id {bad}")
-    gmir = pd.to_numeric(table["gmir"], errors="coerce")             # noqa: F821
-    bad = table.index[(months > n12) & (values["credit_rate_init"] < gmir)].tolist()
+    floor = pd.to_numeric(table["gmir"], errors="coerce")            # noqa: F821
+    bad = table.index[(months > n12) & (values["credit_rate_init"] < floor)].tolist()
     if bad:
         raise ValueError(f"{name}: credit_rate_init must be gmir or more, the guaranteed "
                          f"minimum interest rate; it is not at point_id {bad}")
@@ -493,9 +491,13 @@ def model_point_table():
 
 
 def model_points():
-    """The model point table as the projection reads it: :func:`model_point_table`, checked, with the numbers
-    :func:`scenario_number`, :func:`wd_schedule_number` and :func:`mort_schedule` give each point as columns. The
-    numeric columns' and the point labels' checks, :func:`model_point_numbers` and :func:`point_id`, run here, at load."""
+    """The model point table as the projection reads it, indexed by ``point_id``.
+
+    :func:`model_point_table`, checked, with the numbers :func:`scenario_number`,
+    :func:`wd_schedule_number` and :func:`mort_schedule` give each point as columns. The
+    numeric columns' and the point labels' checks, :func:`model_point_numbers` and
+    :func:`point_id`, run here, at load.
+    """
     model_point_numbers()
     point_id()
     table = model_point_table().copy()
@@ -675,7 +677,10 @@ def surr_charge_scales():
 
 
 def surr_charge_scales_by_number():
-    """:func:`surr_charge_scales` keyed by the schedule's number, initial 1 and renewal 2, as Projection's codes."""
+    """:func:`surr_charge_scales` keyed by ``Projection``'s schedule codes.
+
+    ``initial`` is 1 and ``renewal`` 2, as ``Projection.INITIAL`` and ``RENEWAL``.
+    """
     return surr_charge_scales().rename(index={"initial": 1, "renewal": 2}, level="schedule")
 
 
@@ -789,7 +794,10 @@ def rate_scenario_steps():
 
 
 def rate_scenario_by_number():
-    """:func:`rate_scenario_steps` keyed by the scenario's number, as :func:`scenario_number` numbers it."""
+    """:func:`rate_scenario_steps` keyed by the scenario's number.
+
+    Numbered as :func:`scenario_number` numbers the scenarios.
+    """
     number = {}
     for key, _ in rate_scenario_steps().groupby(level="scenario_id"):
         number[key] = len(number) + 1
@@ -843,7 +851,10 @@ def wd_schedules():
 
 
 def wd_schedules_by_number():
-    """:func:`wd_schedules` keyed by the programme's number, as :func:`wd_schedule_number` numbers it."""
+    """:func:`wd_schedules` keyed by the programme's number.
+
+    Numbered as :func:`wd_schedule_number` numbers the programmes.
+    """
     number = {}
     for key, _ in wd_schedules().groupby(level="wd_schedule_id"):
         number[key] = len(number) + 1
@@ -1039,8 +1050,6 @@ withdrawal_file = "withdrawal_table.csv"
 mva_factor_file = "mva_factor_table.csv"
 
 future_horizon_mth = 120
-
-read_last_mth = 1321
 
 
 pd = ("Module", "pandas")

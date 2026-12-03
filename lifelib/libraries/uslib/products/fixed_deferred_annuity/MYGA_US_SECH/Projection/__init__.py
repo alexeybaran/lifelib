@@ -11,16 +11,29 @@ its first contract anniversary::
 
     >>> Projection[8].result_cf()          # one row per month from the valuation date
     >>> Projection[8].result_av()          # its account value and Model #805 floor
-    >>> Projection.point_id = 2            # or switch the default
+    >>> Projection.point_id = 2            # or switch the default, before it computes
 
-Switch the default, as any Reference, before the model computes anything.
+Compiled, no cache is ever cleared: set ``point_id``, like every Reference, on a model
+just imported, before anything is computed, or project through ``Projection[n]``. modelx
+recomputes what a Reference reaches when it is set; a compiled ItemSpace takes the
+References when it is made and keeps every value it has computed until it is deleted,
+and the base ``Projection`` and ``Data`` keep theirs for good. And it holds each Reference
+as a C variable of its shipped value's type: a float set on an int Reference truncates
+toward zero, and an int set on a float Reference reads as a float
+(``products/fixed_deferred_annuity/model-sec.md``, *What it refuses*).
+
+Any ``point_id`` makes an ItemSpace, and none is refused here. A ``point_id`` the table
+lacks raises ``KeyError`` at its first read of the row, :func:`model_point`, which modelx
+reports inside its ``FormulaError``.
 
 This is :mod:`~.MYGA_US_S` taught to run in force at a valuation date, as lifelib's
-``basiclife.BasicTerm_SE`` extends ``basiclife.BasicTerm_S``. A formula of
+``basiclife.BasicTerm_SE`` extends ``basiclife.BasicTerm_S``, and then made to compile, as
+``basiclife.BasicTerm_SC`` is made from ``basiclife.BasicTerm_S``. A formula of
 :mod:`~.MYGA_US_S` is rewritten where it depends on where the projection starts, where it
-must answer for a month outside cover, or where it passed a policy month as ``t``; every
-other is :mod:`~.MYGA_US_S`'s own. ``products/fixed_deferred_annuity/model-sec.md`` lists
-the rewritten cells with the reason for each.
+must answer for a month outside cover, where it passed a policy month as ``t``, or where
+it reads a table or text the compiled model holds as numbers; every other is
+:mod:`~.MYGA_US_S`'s own. ``products/fixed_deferred_annuity/model-sec.md`` lists the
+rewritten cells with the reason for each.
 
 .. rubric:: Input data
 
@@ -55,14 +68,17 @@ withdrawal_file            data.wd_schedules_by_number()          withdrawal_tab
 mva_factor_file            data.mva_factors()                     mva_factor_table.csv
 =========================  =====================================  ==========================
 
-:func:`model_point`, :func:`mort_rate`, :func:`surr_charge_rate`,
-:func:`surr_charge_age_cap_at`, :func:`scenario_rate`, :func:`wd_scheduled_pp` and
-:func:`mva_factor_at` are those cells, in that order. The age cap and the duration
-factors are read through cells keyed by the age and the year; the mortality, the
-scenario and the withdrawals are read per month at the number ``Data`` gives the model
-point's ``sex``, ``scenario_id`` or ``wd_schedule_id`` (:func:`mort_schedule`,
-:func:`scenario_number`, :func:`wd_schedule_number`), and the surrender charge at the
-schedule code :func:`surr_charge_id` returns.
+The model point's attributes are read from its row, :func:`model_point`, by an accessor
+of the column's name, ``premium_pp`` reading ``model_point()["premium"]``.
+:func:`mort_rate`, :func:`surr_charge_rate`, :func:`surr_charge_age_cap_at`,
+:func:`scenario_rate`, :func:`wd_scheduled_pp` and :func:`mva_factor_at` are the tables'
+readers, in that order. The age cap is read through a cell keyed by the attained age,
+the duration factors through one keyed by the whole years of the MVA term, and the
+mortality, the surrender charge, the scenario and the withdrawals at the month; the
+mortality, the scenario and the withdrawals at the number ``Data`` gives the point's
+``sex``, ``scenario_id`` or ``wd_schedule_id``, and the surrender charge at the schedule
+code :func:`surr_charge_id` returns (``Data``'s docstring, *What the projection
+reads*).
 
 .. rubric:: Two clocks
 
@@ -189,7 +205,7 @@ consideration to the floor through :func:`prem_to_mgsv_pp` [R1 4.A(2)].
 
 .. rubric:: Naming
 
-Cells names follow lifelib's ``basiclife.BasicTerm_S`` and ``savings.CashValue_SE``
+Cell names follow lifelib's ``basiclife.BasicTerm_S`` and ``savings.CashValue_SE``
 wherever those models have an analogue — ``pols_*`` for policy counts, ``av_*`` for
 account values, plural nouns for cash flows, ``*_rate`` for rates, ``*_pp`` for
 per-contract amounts, ``*_at(t, timing)`` for a quantity read at a point inside the
@@ -204,15 +220,15 @@ anniversary on or before the valuation date adds ``_prev_anniv_init`` instead,
 ``interest_credited_pp_prev_anniv_init``. ``t_entry`` and ``maturity_mth`` are this
 model's own, and ``surr_charge_age_cap_at`` is the age-keyed reader the library spells
 ``_at``, as ``WholeLife_US_S``'s ``mort_rate_guar_at``, and so is ``mva_factor_at``,
-keyed by whole years remaining. The ``is_*`` cells decode the model point's text
-columns, once a point, into the flags the projection branches on, so that no monthly
-cell compares a column's text and none calls a label accessor (``renewal_architecture``,
-``free_wd_rule``, ``mva_family``, ...), which is left to reporting. ``scenario_number``,
-``wd_schedule_number`` and ``mort_schedule`` are the numbers by which ``Data``'s tables
-key a point's scenario, programme and sex. ``MYGA_US_S``'s timing, kind and scenario column
-strings and the schedule :func:`surr_charge_id` names are int codes here (*Codes*,
-below), so no monthly cell compares or passes text. The technical notes use compact
-actuarial symbols instead.
+keyed by whole years remaining. ``scenario_number``, ``wd_schedule_number`` and
+``mort_schedule`` are the numbers by which ``Data``'s tables key a point's scenario,
+programme and sex, and ``mva_term_years`` the whole years of ``mva_term``. The ``is_*``
+cells decode the model point's text columns into the flags the projection branches on,
+so that no monthly cell compares a column's text and none calls a label accessor
+(``renewal_architecture``, ``free_wd_rule``, ``mva_family``, ...), which is left to
+reporting. No monthly cell compares text at all: ``MYGA_US_S``'s timing and kind strings
+and the schedule :func:`surr_charge_id` names are int codes here (*Codes*, below). The
+technical notes use compact actuarial symbols instead.
 The notes' month index is this model's ``duration_mth(t)``, so the notes' ``t`` in the
 left-hand column is ``duration_mth(t)`` throughout, but in the rows marked *valuation
 clock*, where it is this model's ``t``. The mapping is:
@@ -340,6 +356,7 @@ M(t)                    mva_pp(t)                             Capped MVA on a fu
 M(t) on a withdrawal    wd_mva_pp(t)                          Capped MVA on a partial
                                                               withdrawal
 T(t)                    mva_term(t)                           MVA duration in years
+(whole years of T)      mva_term_years(t)                     Its whole years, an int
 (period index)          gp_index(t)                           Guarantee period containing
                                                               month t
 (period start)          gp_start_month(t)                     First policy month of that
@@ -356,6 +373,8 @@ F_s                     mva_duration_factor(t)                Declared-different
                                                               factor
 F_s at k years          mva_factor_at(k, column)              The same, read at k whole
                                                               years remaining
+(term rounded up)       mva_ref_term_years(tau)               Whole-year maturity of the
+                                                              distribution yield
 P_accum@GMIR            prem_accum_gmir_pp(t)                 Premium less prior withdrawals
                                                               at the GMIR
 (P_accum entering)      prem_accum_gmir_pp_init               P_accum@GMIR entering month 0
@@ -379,12 +398,15 @@ l(t-1)                  pols_if(t)                            In force weighting
 (opening l)             pols_if_init                          In force at the valuation
                                                               date; 0 for new business
 (none)                  pols_new_biz(t)                       Contracts issued in month t
-l(t)                    pols_if_at(t, AFT_DECR)             In force at the end of month t
+l(t)                    pols_if_at(t, AFT_DECR)               In force at the end of month t
 (intra-month l)         pols_if_at(t, timing)                 BEF_NB / BEF_DECR / BEF_MORT /
                                                               BEF_LAPSE / AFT_DECR
 q(t)                    mort_rate_mth(t)                      Monthly mortality rate
 (annual q_x)            mort_rate(t)                          Annual mortality at the
                                                               attained age
+(table keys)            scenario_number                       Its scenario's number
+                        wd_schedule_number                    Its programme's number
+                        mort_schedule                         Its sex's number
 w(t)                    lapse_rate_mth(t)                     Monthly total surrender rate
 w_annual(t)             lapse_rate(t)                         Annual total surrender rate
 Base(y)                 lapse_rate_base(t)                    Prescribed base lapse by
@@ -519,16 +541,38 @@ this product has no timing of that name, and its contracts mature at the end of 
 covered month, as the S goldens have it.
 
 Benefit ``kind`` arguments are ``DEATH``, ``LAPSE``, ``ANNUITIZATION`` and
-``MATURITY``, and ``ALL``, the four kinds' total, for :func:`claims` and
-:func:`claims_over_av`. Any other value of any of these raises ``ValueError``.
+``MATURITY``, and ``ALL`` for the total of :func:`claims` and :func:`claims_over_av`. Any
+other value of any of these raises ``ValueError``.
+
+.. rubric:: pols_maturity and the projection horizon
+
+The technical notes state no projection horizon: a MYGA under the ``rollover``
+architecture renews indefinitely, and the notes' own base-lapse pattern is written as a
+repeating five-year cycle with no terminal date. The model runs to the contract
+anniversary at attained age ``maturity_age`` = 100 **[std]** — the last attained age in
+the sourced cap band on the renewal surrender charge, which the notes tabulate as 4% at
+94, 3% at 95, 2% at 96, 1% at 97 and 0% at 98-100 [S1][S2]. The cap *reaches* zero at 98;
+100 is where the sourced band stops, and it is past the statutory deemed maturity date of
+Model #805 section 8 [R1]. That anniversary is policy month :func:`maturity_mth`. The
+survivors there are annuitized out through :func:`pols_maturity`, zero in every month but
+the last covered one, ``duration_mth(t) = maturity_mth() - 1``, which is
+``t = proj_len() - 1``, so that::
+
+    pols_if(t) - pols_if_at(t + 1, BEF_NB) = pols_annuitization(t) + pols_death(t)
+                                               + pols_lapse(t) + pols_maturity(t)
+
+holds for every ``t`` — the start-of-month count opens the row, the four exits are taken
+during it and the next month opens on what is left, before its own new business.
+Including the last covered month, where the block would otherwise appear to lose lives
+with no cause. The name follows ``BasicTerm_S.pols_maturity`` and the construction follows
+:mod:`.Term_US_S`.
 
 .. rubric:: Codes
 
 What :mod:`~.MYGA_US_S` spells as text, a timing, a kind, a scenario column or a
 surrender charge schedule, is here an int Reference named as the text it replaces, so
-that every cell takes and returns numbers. A call site reads as it did, less the quotes:
-``pols_if_at(t, BEF_DECR)``, ``av_pp_at(t, BEF_WD)``, ``claims(t, DEATH)``,
-``scenario_rate(t, MARKET_RATE)``.
+that every cell takes and returns C numbers. A call site reads as it did, less the
+quotes: ``pols_if_at(t, BEF_DECR)``, ``av_pp_at(t, BEF_WD)``, ``claims(t, DEATH)``.
 
 ==============  =====  ==============================================================
 Reference       Value  Meaning
@@ -553,32 +597,57 @@ INITIAL         1      :func:`surr_charge_id`: the ``initial`` schedule
 RENEWAL         2      :func:`surr_charge_id`: the ``renewal`` schedule
 ==============  =====  ==============================================================
 
-The two families of timing, the count's and the account value's, are numbered as one,
-so no two timings share a code, and a code of one family passed to the other's cell is
-refused as any timing the cell does not take.
+The model has two families of timing, the count's and the account value's, passed to
+different cells, and they are numbered as one: ``BEF_NB`` 0 and ``BEF_DECR`` 1, as in
+every SEC model, then the count's others, then the account value's, each family in the
+order of its instants within the month. So no two timings share a code, and a code of
+one family passed to the other's cell, ``av_pp_at(t, BEF_NB)``, is refused as any timing
+the cell does not take is, ``ValueError("invalid timing")``, in both engines, rather than
+read as a timing of the cell's own. Kinds are numbered in ``result_cf``'s order, which is
+the order ``MYGA_US_S`` adds them in its total, and ``ALL``, ``MYGA_US_S``'s
+``kind=None``, after them; the claim cells but :func:`claims` and :func:`claims_over_av`
+refuse it, ``ValueError("invalid kind")``. ``INITIAL`` and ``RENEWAL`` are also the keys
+of ``Data.surr_charge_scales_by_number``, which holds the two schedules there. A code a
+cell takes indexes that cell's cache, a C array of eight codes a month for each of the
+ten cells that take one, since every 2-D cache of the model has one width
+(``spec_sec.py``), so codes are numbered densely from 0, and a code a cell does not
+take but below 8 is refused inside the cache. They are References, not cells, so the
+symbol map does not list them. Every other Reference is named in lower case,
+``issue_age_min`` and ``issue_age_max`` among them, the product's issue ages, the first
+of which, with ``maturity_age``, the compiled model's caches are sized from
+(:func:`proj_len`).
 
-.. rubric:: pols_maturity and the projection horizon
+.. rubric:: Reporting cells
 
-The technical notes state no projection horizon: a MYGA under the ``rollover``
-architecture renews indefinitely, and the notes' own base-lapse pattern is written as a
-repeating five-year cycle with no terminal date. The model runs to the contract
-anniversary at attained age ``maturity_age`` = 100 **[std]** — the last attained age in
-the sourced cap band on the renewal surrender charge, which the notes tabulate as 4% at
-94, 3% at 95, 2% at 96, 1% at 97 and 0% at 98-100 [S1][S2]. The cap *reaches* zero at 98;
-100 is where the sourced band stops, and it is past the statutory deemed maturity date of
-Model #805 section 8 [R1]. That anniversary is policy month :func:`maturity_mth`. The
-survivors there are annuitized out through :func:`pols_maturity`, zero in every month but
-the last covered one, ``duration_mth(t) = maturity_mth() - 1``, which is
-``t = proj_len() - 1``, so that::
+The label accessors :func:`policy_id`, :func:`sex`,
+:func:`tax_status`, :func:`mgsv_wd_convention`, :func:`renewal_architecture`,
+:func:`free_wd_rule`, :func:`mva_family`, :func:`mva_cap_rule`, :func:`scenario_id` and
+:func:`wd_schedule_id`, the reports :func:`result_cf`, :func:`result_pols` and
+:func:`result_av`, and the checks :func:`check_av_roll_fwd` and
+:func:`check_pols_roll_fwd` are written for a reader and for the comparison with
+:mod:`~.MYGA_US_S`, which has every one of them: a table row, text, DataFrames and two
+verdicts. No other cell calls them: each reads what it needs from the row,
+:func:`model_point`, instead, the decodes' flags and the numbers the keys are given. So
+the text and the frames stay Python when the model compiles. A label accessor returns its column as
+read, text or not: ``Data`` accepts, and the model projects, a point whose
+``tax_status`` or ``policy_id`` is blank or a number, which no cell reads, or whose
+``sex``, ``scenario_id`` or ``wd_schedule_id`` is a number, where its table's keys are
+numbers, and the compiled accessor returns what modelx returns, NaN or an int. Every
+other cell returns a C ``bint``, ``long long`` or ``double``, and so do the two checks,
+which may stay Python but compile to a ``bint``, their verdict, as their per-month
+residuals, ``*_resid``, compile to a ``double``.
 
-    pols_if(t) - pols_if_at(t + 1, BEF_NB) = pols_annuitization(t) + pols_death(t)
-                                               + pols_lapse(t) + pols_maturity(t)
-
-holds for every ``t`` — the start-of-month count opens the row, the four exits are taken
-during it and the next month opens on what is left, before its own new business.
-Including the last covered month, where the block would otherwise appear to lose lives
-with no cause. The name follows ``BasicTerm_S.pols_maturity`` and the construction follows
-:mod:`.Term_US_S`.
+Three cells of float parameters compile with C signatures and dict caches, their
+bodies Python, the engine cells :func:`mgsv_rate_statutory`,
+:func:`mgsv_rate_is_compliant` and :func:`mva_ref_term_years`: ``MYGA_US_S``'s own,
+``math`` included, kept for a user checking a contract rate against the statute and for
+the comparison with :mod:`~.MYGA_US_S`. No projection cell calls them, and a cell keyed
+by a float compiles with a Python dict for a cache, so the registry admits them by name.
+Compiled, :func:`mva_ref_term_years` returns a C ``long long``, so a term below
+``-2**63``, outside any term, overflows there, where modelx returns Python's int. The
+two others of ``MYGA_US_S``'s float-parameter cells, ``mva_pp_on`` and
+``mva_factor_geometric``, which the projection does call, are written inline in the cells
+that call them, :func:`mva_pp`, :func:`wd_mva_pp` and :func:`mva_rate`.
 """
 
 from modelx.serialize.jsonvalues import *
@@ -604,7 +673,10 @@ def model_point():
 
 
 def policy_id():
-    """The contract identifier of the selected model point."""
+    """The contract identifier of the selected model point.
+
+    A reporting cell (the Space docstring), which no projection cell reads.
+    """
     return model_point()["policy_id"]
 
 
@@ -617,14 +689,19 @@ def age_at_entry():
 
 
 def sex():
-    """The sex of the selected model point, M or F."""
+    """The sex of the selected model point, M or F.
+
+    A reporting cell (the Space docstring): ``Data`` joins the mortality table by it,
+    through :func:`mort_schedule`, and no projection cell reads it here.
+    """
     return model_point()["sex"]
 
 
 def tax_status():
     """Tax status of the contract: NQ, IRA, Roth or inherited.
 
-    Reported only. The base run is non-qualified **[std]**; no RMD module is implemented.
+    Reported only, a reporting cell (the Space docstring). The base run is non-qualified
+    **[std]**; no RMD module is implemented.
     """
     return model_point()["tax_status"]
 
@@ -702,7 +779,9 @@ def mgsv_wd_convention():
 
     ``gross`` [S11] deducts W(t) itself; ``net_of_charges`` [S9] deducts the cash actually
     paid, W(t) + M(t) - C(t), keeping the floor higher. Both are live in the market and
-    the difference compounds at i_nf for the rest of the contract.
+    the difference compounds at i_nf for the rest of the contract. A reporting cell (the
+    Space docstring): :func:`is_wd_gross` and :func:`is_wd_net_of_charges` decode the
+    column from the row, and no projection cell reads it here.
     """
     return model_point()["mgsv_wd_convention"]
 
@@ -710,10 +789,11 @@ def mgsv_wd_convention():
 def is_wd_gross():
     """Whether the floor deducts each withdrawal gross, ``mgsv_wd_convention`` ``gross``.
 
-    A decode of the model point's column, made once a point, as each ``is_*`` cell decodes
-    its own, so that the projection branches on a flag and no projection cell compares
-    the column's text or calls the label accessor, :func:`mgsv_wd_convention`, which is
-    left to reporting. :func:`mgsv_wd_deduct_pp` reads it.
+    A decode of the model point's column, made from the row once a point, as each
+    ``is_*`` cell's is, so that the projection branches on a flag and no projection cell
+    compares the column's text or calls the label accessor, :func:`mgsv_wd_convention`,
+    which is left to reporting. It compares the text exactly, as ``MYGA_US_S`` does, so
+    ``Gross`` or `` gross`` is no flag. :func:`mgsv_wd_deduct_pp` reads it.
     """
     return bool(model_point()["mgsv_wd_convention"] == "gross")
 
@@ -734,7 +814,9 @@ def renewal_architecture():
     at each boundary [S1] (no MVA on that form) [S2] [S5] [S11], so the shock lapse
     repeats every n years.
     ``annual_redeclare`` redeclares the rate each anniversary with no further surrender
-    charge and no MVA [S13], so the shock happens once.
+    charge and no MVA [S13], so the shock happens once. A reporting cell (the Space
+    docstring), decoded from the row by :func:`is_rollover` and
+    :func:`is_annual_redeclare`.
     """
     return model_point()["renewal_architecture"]
 
@@ -765,7 +847,9 @@ def free_wd_rule():
 
     ``pct_av`` [S10] is the representative 10%-of-base allowance; ``interest_only``
     [S5][S6] is the prior contract year's credited interest. The notes' third value,
-    ``greatest_of`` [S13], is **not implemented**: no formula is given for it.
+    ``greatest_of`` [S13], is **not implemented**: no formula is given for it. A reporting
+    cell (the Space docstring), decoded from the row by :func:`is_pct_av` and
+    :func:`is_interest_only`.
     """
     return model_point()["free_wd_rule"]
 
@@ -801,12 +885,19 @@ def free_wd_mva_exempt():
     gives ``E(t) = AV(t)``, collapsing the surrender benefit to the multiplicative form
     ``max(AV(t) x (1 + mu(t) - sc(y)), MGSV(t))``. The notes apply the flag to both the
     charge and the adjustment; in the market it strictly concerns the adjustment.
+
+    ``MYGA_US_S``'s ``bool()`` of the row's value, so a blank, read as NaN, and any text
+    are True, as there.
     """
     return bool(model_point()["free_wd_mva_exempt"])
 
 
 def mva_family():
-    """``linear_duration``, ``geometric`` or ``declared_differential``. All implemented."""
+    """``linear_duration``, ``geometric`` or ``declared_differential``. All implemented.
+
+    A reporting cell (the Space docstring), decoded from the row by
+    :func:`is_linear_duration`, :func:`is_geometric` and :func:`is_declared_differential`.
+    """
     return model_point()["mva_family"]
 
 
@@ -840,7 +931,8 @@ def mva_cap_rule():
     """``sym_sc``, ``min_sc_interest``, ``asym_sc_snfl``, ``gmir_floor`` or ``none``.
 
     The cap, not the formula family, is the largest cross-carrier divergence in the source
-    set, so it is a first-class model parameter. See :func:`mva_pp`.
+    set, so it is a first-class model parameter. See :func:`mva_pp`. A reporting cell (the
+    Space docstring), decoded from the row by the five ``is_cap_*`` flags.
     """
     return model_point()["mva_cap_rule"]
 
@@ -850,7 +942,7 @@ def is_cap_none():
 
     One of five decodes of the ``mva_cap_rule`` column (:func:`is_wd_gross`), read by
     :func:`mva_pp` and :func:`wd_mva_pp`, which raise on a rule that is none of them, as
-    ``MYGA_US_S`` does.
+    ``MYGA_US_S``'s ``mva_pp_on`` does.
     """
     return bool(model_point()["mva_cap_rule"] == "none")
 
@@ -1045,12 +1137,20 @@ def mva_ref_yield_locked_init():
 
 
 def scenario_id():
-    """The rate scenario the model point runs on, a key into *rate_scenario.csv*."""
+    """The rate scenario the model point runs on, a key into *rate_scenario.csv*.
+
+    A reporting cell (the Space docstring): ``Data`` joins the scenario by it, through
+    :func:`scenario_number`, and no projection cell reads it here.
+    """
     return model_point()["scenario_id"]
 
 
 def wd_schedule_id():
-    """The withdrawal programme, a key into *withdrawal_table.csv*."""
+    """The withdrawal programme, a key into *withdrawal_table.csv*.
+
+    A reporting cell (the Space docstring): ``Data`` joins the programme by it, through
+    :func:`wd_schedule_number`, and no projection cell reads it here.
+    """
     return model_point()["wd_schedule_id"]
 
 
@@ -1115,21 +1215,32 @@ def proj_len():
     :func:`result_cf`, and ``proj_len() - 1`` is the last covered month, the one ending
     at the contract anniversary at ``maturity_age``.
 
-    Four kinds of point raise here, naming the point, in this order: one issued below
-    ``issue_age_min``, 0, or above ``issue_age_max``, 85, the issue ages
-    ``product-spec.md`` admits; one at or past maturity at the valuation date, which has
-    no frame and which an in-force extract should not carry; and one whose sex the
-    mortality table rates only to an attained age below ``maturity_age - 1``, the last
-    covered month's. ``Data`` cannot check the last, ``maturity_age`` being a Reference
-    of this Space, so the age is checked against ``Data.mort_rates_by_number`` here,
-    where ``MYGA_US_S`` raises its ``KeyError`` at the first month past the table. The
-    shipped table runs to 120.
+    Four kinds of point have no frame the contract issues or the tables can project, and
+    each raises here, naming the point, rather than projecting what the contract does not
+    hold, in this order:
+
+    * one issued below ``issue_age_min``, 0, the youngest issue age ``product-spec.md``
+      admits. ``MYGA_US_S`` projects any age its tables rate, but the compiled model's
+      caches are sized from the contract (``spec_sec.py``): a younger point, whose frame
+      and contract years run longer, would read past them;
+    * one issued above ``issue_age_max``, 85, the oldest issue age ``product-spec.md``
+      admits. No cache is sized from it, since an older issue only shortens every frame,
+      and ``MYGA_US_S`` projects such a point; it is refused as a contract the product
+      does not issue, and set higher it projects as there;
+    * one at or past maturity at the valuation date, which an in-force extract should not
+      carry;
+    * one whose sex the mortality table rates only to an attained age below
+      ``maturity_age - 1``, the last covered month's, every issue age reaching that age in
+      its last covered month. ``Data`` cannot check it, ``maturity_age`` being a
+      Reference of this Space, so it checks that ``Data.mort_rates_by_number`` holds that
+      age for the point's sex here, where ``MYGA_US_S`` raises its ``KeyError`` at the
+      first month past the table. The shipped table runs to 120.
     """
     if age_at_entry() < issue_age_min:                               # noqa: F821
-        raise ValueError(f"point_id {point_id}: issue age {age_at_entry()} is below "
+        raise ValueError(f"point_id {point_id}: issue age {age_at_entry()} is below "  # noqa: F821
                          f"issue_age_min, {issue_age_min}")           # noqa: F821
     if age_at_entry() > issue_age_max:                               # noqa: F821
-        raise ValueError(f"point_id {point_id}: issue age {age_at_entry()} is above "
+        raise ValueError(f"point_id {point_id}: issue age {age_at_entry()} is above "  # noqa: F821
                          f"issue_age_max, {issue_age_max}")           # noqa: F821
     n = maturity_mth() - duration_mth_init()
     if n <= 0:
@@ -1137,9 +1248,9 @@ def proj_len():
             f"point_id {point_id}: duration_mth {duration_mth_init()} "  # noqa: F821
             f"is at or past maturity, policy month {maturity_mth()}")
     if (maturity_age - 1, mort_schedule()) not in data.mort_rates_by_number().index:  # noqa: F821
-        raise ValueError(f"point_id {point_id}: the mortality table gives no rate at "
-                         f"attained age {maturity_age - 1}, the last before the "  # noqa: F821
-                         f"deemed maturity")
+        raise ValueError(
+            f"point_id {point_id}: the mortality table gives no rate at attained age "  # noqa
+            f"{maturity_age - 1}, the last before the deemed maturity")  # noqa: F821
     return n
 
 
@@ -1295,37 +1406,32 @@ def scenario_table():
 def scenario_rate(t, name):
     """Step-function lookup of column ``name`` in the model point's rate scenario.
 
-    ``name`` is the column's code, ``MVA_REF_YIELD`` for ``mva_ref_yield`` and
-    ``MARKET_RATE`` for ``market_rate``; any other raises ``ValueError``.
-
     Each row of *rate_scenario.csv* states the level that holds from its own
     **valuation** month ``t`` until the next row of the same scenario, so a flat path is
     one row at ``t = 0``. The scenario is a path in calendar time, shared by every point
-    of a block, so it is read at ``t`` and never on the policy clock. The table is read
-    with its months checked, keyed by the scenario's number, through
-    :func:`scenario_table`, and the level in force at ``t`` is the row at
-    ``sub.index.asof(t)``, the last month at or before ``t``, so a ``t`` past the
-    scenario's last month reads its last level. As in the released model, no read reaches
-    past ``Data.read_last_mth``: a ``t`` past it reads the level at that month, whatever
-    rows lie beyond. A ``t`` before the scenario's first month,
-    or before month 0 where that month is negative, is refused, naming the point and the
-    month, where ``MYGA_US_S``'s ``max()`` of no months raised. ``Data`` refuses a point
-    whose scenario is not in the table, or sets no level by the first month the point is
-    on the books, and no cell reads the scenario before that month, so a projection never
-    meets the refusal.
+    of a block, so it is read at ``t`` and never on the policy clock. ``name`` is a code,
+    ``MVA_REF_YIELD`` or ``MARKET_RATE`` (the Space docstring's *Codes*), for
+    ``MYGA_US_S``'s column names; any other raises ``ValueError("invalid name")``.
+
+    The table's one reader. The point's scenario, :func:`scenario_table`, is the checked
+    table keyed by the point's :func:`scenario_number`, and the level at a month is the
+    row at ``index.asof``, the scenario's latest row at or before it, a row before month 0
+    included, as ``MYGA_US_S``'s step function finds it. Past the scenario's last month
+    the last level holds, as the step function holds it. Before the scenario's first
+    month, or 0 where that is negative, it sets no level, and the read is refused, naming
+    the point and the month, where ``MYGA_US_S``'s ``max()`` of no months raised. ``Data`` refuses a point whose scenario is not in the table, or
+    sets no level by the first month the point is on the books, and no cell reads the
+    scenario before that month, so a projection never meets the refusal.
     """
     sub = scenario_table()
     if t < max(sub.index[0], 0):
-        raise ValueError(f"point_id {point_id}: the rate scenario sets no level of the "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: the rate scenario sets no level of the "  # noqa
                          f"point's scenario at t = {t}")
-    if t > data.read_last_mth:                                       # noqa: F821
-        return scenario_rate(data.read_last_mth, name)               # noqa: F821
-    if name == MVA_REF_YIELD:
+    if name == MVA_REF_YIELD:                                        # noqa: F821
         return float(sub.loc[sub.index.asof(t), "mva_ref_yield"])
-    elif name == MARKET_RATE:
+    elif name == MARKET_RATE:                                        # noqa: F821
         return float(sub.loc[sub.index.asof(t), "market_rate"])
-    else:
-        raise ValueError("invalid name")
+    raise ValueError("invalid name")
 
 
 def market_rate(t):
@@ -1335,7 +1441,7 @@ def market_rate(t):
     50% A / 50% AA spread less the pricing spread [R2 6.B.5]; the model takes it as an
     exogenous input because the index is a state-filed variable **[std]**.
     """
-    return scenario_rate(t, MARKET_RATE)
+    return scenario_rate(t, MARKET_RATE)                             # noqa: F821
 
 
 def mva_ref_yield(t):
@@ -1344,7 +1450,7 @@ def mva_ref_yield(t):
     The source design is Barclay's US Credit Index with a state-varying formula [S8]; the
     model takes a scalar series rather than hard-coding an index.
     """
-    return scenario_rate(t, MVA_REF_YIELD)
+    return scenario_rate(t, MVA_REF_YIELD)                           # noqa: F821
 
 
 def credit_rate(t):
@@ -1366,7 +1472,9 @@ def credit_rate(t):
     m = redeclare_month(t) - duration_mth_init()
     if m < t_entry():
         return credit_rate_init()
-    return max(gmir(), market_rate(m) - renewal_spread)            # noqa: F821
+    floor_rate = gmir()
+    renewal = market_rate(m) - renewal_spread                       # noqa: F821
+    return max(floor_rate, renewal)
 
 
 def credit_rate_mth(t):
@@ -1390,8 +1498,15 @@ def mgsv_rate_statutory(cmt5):
     call out: the floor is **15 basis points, not the widely repeated 1%**; and the
     statute *defines* the minimum rate, it does not cap the contract rate — the contract
     must satisfy ``mgsv_rate() >= mgsv_rate_statutory(cmt5)``, which is what
-    :func:`mgsv_rate_is_compliant` tests, not the reverse inequality. A step of zero
-    raises ``ZeroDivisionError`` with Python's message, tested before the division.
+    :func:`mgsv_rate_is_compliant` tests, not the reverse inequality.
+
+    An engine cell, ``MYGA_US_S``'s formula, ``math`` included: no projection cell calls
+    it, so it compiles with a C signature and a dict cache, its body Python, admitted by
+    name (the Space docstring's *Reporting cells*), for a user checking a contract rate
+    against the statute and for the comparison with ``MYGA_US_S``. A ``mgsv_stat_step``
+    of zero raises ``ZeroDivisionError`` with Python's message, ``float division by
+    zero``, tested here, as ``MYGA_US_S`` raises it, which compiled division would word
+    otherwise.
     """
     step = mgsv_stat_step                                            # noqa: F821
     if step == 0.0:
@@ -1404,7 +1519,8 @@ def mgsv_rate_statutory(cmt5):
 def mgsv_rate_is_compliant(cmt5):
     """True when the contract GMSV rate meets the statutory minimum [R1 4.B].
 
-    At a 5-year CMT level ``cmt5``: ``mgsv_rate() >= mgsv_rate_statutory(cmt5)``.
+    At a 5-year CMT level ``cmt5``: ``mgsv_rate() >= mgsv_rate_statutory(cmt5)``. An
+    engine cell, as :func:`mgsv_rate_statutory` is, which it alone calls.
     """
     return mgsv_rate() >= mgsv_rate_statutory(cmt5)
 
@@ -1439,21 +1555,24 @@ def prem_to_av_pp(t):
 def wd_scheduled_pp(t):
     """The gross withdrawal scheduled for month t in *withdrawal_table.csv*, else zero.
 
-    An exact-key lookup on ``(wd_schedule_number(), duration_mth(t))``: the table's ``t`` is a
+    The amount at ``(wd_schedule_id, duration_mth(t))``: the table's ``t`` is a
     **policy** month, so a withdrawal programme stays where the contract has it, however
     old the contract is at the valuation date. The anchor's $4,000 at policy month 12
     falls at ``t = 12`` on a contract issued at ``t = 0`` and at ``t = 0`` on one valued
-    on its first anniversary. The table is read with its months checked, keyed by the
-    programme's number, ``data.wd_schedules_by_number()``, at the point's
-    :func:`wd_schedule_number`. ``Data`` refuses a programme the table lacks, so a key
-    that misses is a month the programme takes nothing in, never a misspelt programme.
-    0.0 outside cover.
+    on its first anniversary. The table's one reader: ``data.wd_schedules_by_number()``
+    holds each programme by policy month, from the table checked, keyed by the point's
+    :func:`wd_schedule_number`, and a key that misses is no withdrawal, as
+    ``MYGA_US_S``'s. ``Data`` refuses a programme the table lacks, so a month without a
+    row is a month the programme takes nothing in, never a misspelt programme. 0.0
+    outside cover, where the policy month may be negative.
     """
     if not is_active(t):
         return 0.0
-    table = data.wd_schedules_by_number()                            # noqa: F821
     key = (wd_schedule_number(), duration_mth(t))
-    return float(table.loc[key, "wd_amount"]) if key in table.index else 0.0
+    table = data.wd_schedules_by_number()                            # noqa: F821
+    if key not in table.index:
+        return 0.0
+    return float(table.loc[key, "wd_amount"])
 
 
 def wd_pp(t):
@@ -1623,7 +1742,9 @@ def free_wd_avail(t):
 
 def wd_free_pp(t):
     """The portion of W(t) covered by the free allowance, hence free of charge and MVA."""
-    return min(wd_pp(t), free_wd_avail(t))
+    withdrawal = wd_pp(t)
+    allowance = free_wd_avail(t)
+    return min(withdrawal, allowance)
 
 
 def free_wd_remain(t):
@@ -1660,16 +1781,17 @@ def surr_charge_id(t):
 
     Under ``rollover`` a fresh renewal schedule attaches at each guarantee-period boundary
     [S1][S2][S11]; under ``annual_redeclare`` no charge applies after the initial term
-    [S13]. Getting this clock wrong relocates the shock lapse by years. An int code, the
-    key into ``data.surr_charge_scales_by_number()``, which keys *surr_charge_table.csv*'s
-    ``initial`` and ``renewal`` schedules by ``INITIAL`` and ``RENEWAL``; ``Data`` refuses
-    a table that lacks either.
+    [S13]. Getting this clock wrong relocates the shock lapse by years. ``MYGA_US_S``
+    returns the schedule's key in *surr_charge_table.csv*, ``initial`` or ``renewal``, or
+    ``none``; here each is a code (the Space docstring's *Codes*), and ``INITIAL`` and
+    ``RENEWAL`` are the keys of ``data.surr_charge_scales_by_number()`` that hold the two
+    schedules. ``Data`` refuses a table that lacks ``initial`` or ``renewal``.
     """
     if gp_index(t) <= 1:
-        return INITIAL
+        return INITIAL                                               # noqa: F821
     if is_annual_redeclare():
-        return NONE
-    return RENEWAL
+        return NONE                                                  # noqa: F821
+    return RENEWAL                                                   # noqa: F821
 
 
 def surr_charge_year(t):
@@ -1704,13 +1826,14 @@ def surr_charge_age_cap_at(a):
     keyed by age: :func:`surr_charge_age_cap` calls it at ``age(t)``, inside cover only.
     The band's first and last ages are ``data.surr_charge_age_cap_first()`` and
     ``data.surr_charge_age_cap_last()``, taken from the ages ``Data`` has checked before
-    a cap is read, and the cap from ``data.surr_charge_age_caps()``, the same checked
-    table.
+    a cap is read, and the cap is read by age from ``data.surr_charge_age_caps()``, the
+    same checked table.
     """
-    lo, hi = data.surr_charge_age_cap_first(), data.surr_charge_age_cap_last()  # noqa
+    lo = data.surr_charge_age_cap_first()                            # noqa: F821
+    hi = data.surr_charge_age_cap_last()                             # noqa: F821
     if a < lo:
         return 1.0
-    return float(data.surr_charge_age_caps().loc[min(a, hi), "surr_charge_cap"])  # noqa
+    return float(data.surr_charge_age_caps().loc[min(a, hi), "surr_charge_cap"])  # noqa: F821
 
 
 def surr_charge_rate(t):
@@ -1718,23 +1841,26 @@ def surr_charge_rate(t):
 
     9/8/7/6/5 over the initial term [S10] and 5/4/3/2/1 over a renewal term [S2], capped
     by the attained-age scale [S1][S2], zero once a schedule runs out, and zero in the
-    30-day guarantee-period-end window [S1][S2]. The schedules are read with their years
-    checked, keyed by the code :func:`surr_charge_id` returns,
-    ``data.surr_charge_scales_by_number()``, the one cell that reads them, where each runs
-    from year 1 without a gap and both the schedules :func:`surr_charge_id` names are
-    present, so a key the table lacks is a year past its schedule's last. 0.0 outside
-    cover, before any schedule is read.
+    30-day guarantee-period-end window [S1][S2]. The schedules' one reader:
+    ``data.surr_charge_scales_by_number()`` holds the table checked, by schedule code and
+    contract year, where each schedule runs from year 1 without a gap. So the rate is
+    read at the code :func:`surr_charge_id` returns and the year of the schedule's clock,
+    and a year past the schedule's last, a key the table lacks, has no charge, where
+    ``MYGA_US_S``'s lookup missed and returned 0.0. 0.0 outside cover, before any
+    schedule is read.
     """
     if not is_active(t):
         return 0.0
     schedule = surr_charge_id(t)
-    if schedule == NONE or in_gp_window(t):
+    if schedule == NONE or in_gp_window(t):                          # noqa: F821
         return 0.0
     key = (schedule, surr_charge_year(t))
     table = data.surr_charge_scales_by_number()                      # noqa: F821
     if key not in table.index:
         return 0.0
-    return min(float(table.loc[key, "surr_charge_rate"]), surr_charge_age_cap(t))
+    rate = float(table.loc[key, "surr_charge_rate"])
+    cap = surr_charge_age_cap(t)
+    return min(rate, cap)
 
 
 def mva_term(t):
@@ -1746,7 +1872,9 @@ def mva_term(t):
     from the end of month ``t`` to the end of the current MVA period, ``k = gp_index(t)``
     — and the same quantity serves as the geometric branch's ``tau``, which the notes
     define as days to maturity / 365.25. The two divisors differ in the sources; on exact
-    twelfths they cannot. 0.0 outside cover, as once the MVA period has run out.
+    twelfths they cannot. 0.0 outside cover, as once the MVA period has run out. The
+    whole years remaining are :func:`mva_term_years`, an int, as ``MYGA_US_S``'s local
+    ``whole_years_left`` is, so the sum is ``MYGA_US_S``'s.
     """
     if not is_active(t):
         return 0.0
@@ -1754,8 +1882,24 @@ def mva_term(t):
     if is_annual_redeclare() and d >= 12 * guar_period():
         return 0.0
     months_to_year_end = 12 * policy_year(t) - (d + 1)
-    whole_years_left = guar_period() * gp_index(t) - policy_year(t)
-    return months_to_year_end / 12.0 + whole_years_left
+    return months_to_year_end / 12.0 + mva_term_years(t)
+
+
+def mva_term_years(t):
+    """The whole years of T(t): the MVA period's years left after the current one, an int.
+
+    ``n k - y`` with ``k = gp_index(t)`` and ``y = policy_year(t)``, 0 or more in cover,
+    where :func:`mva_term` adds the months to the end of the current contract year, at
+    most 11/12. So ``int(mva_term(t))`` is this wherever :func:`mva_duration_factor`
+    reads it, which reads it here instead: an ``int()`` of a float compiles to Python
+    arithmetic, and this to C. 0 outside cover and once the MVA period has run out, where
+    :func:`mva_term` is 0.0.
+    """
+    if not is_active(t):
+        return 0
+    if is_annual_redeclare() and duration_mth(t) >= 12 * guar_period():
+        return 0
+    return guar_period() * gp_index(t) - policy_year(t)
 
 
 def mva_in_force(t):
@@ -1796,6 +1940,11 @@ def mva_ref_term_years(tau):
     reads a 3-year yield for 985/365.25 = 2.69 years remaining while the exponent keeps
     the exact day count. With a single scalar reference yield per scenario this selection
     determines nothing; it is carried so a curve-valued extension has the rule in place.
+
+    An engine cell, ``MYGA_US_S``'s formula unchanged, ``math`` included, as
+    :func:`mgsv_rate_statutory` is: no projection cell calls it. Compiled, it returns a C
+    ``long long``, so a term below ``-2**63``, outside any term, overflows there, where
+    modelx returns Python's int.
     """
     return min(guar_period(), int(math.ceil(tau)))                   # noqa: F821
 
@@ -1806,16 +1955,16 @@ def mva_duration_factor(t):
     A contractual table of modified durations, read on the ``Ic < 6%`` or ``Ic >= 6%``
     column and linearly interpolated between whole years, flat beyond the last row,
     ``data.mva_factor_last_year()``, taken from the years ``Data`` has checked. Each
-    factor is read by :func:`mva_factor_at`, the table's one reader, at a whole year;
-    ``int`` of the MVA term is its whole years, the term being 0 or more in cover. 0.0
-    outside cover, before the table is read.
+    factor is read by :func:`mva_factor_at`, the table's one reader, at the whole years
+    :func:`mva_term_years`, 0 or more in cover, and the year after, read only below the
+    last. 0.0 outside cover, before the table is read.
     """
     if not is_active(t):
         return 0.0
     column = 0 if credit_rate(t) < mva_factor_rate_split else 1    # noqa: F821
     years = mva_term(t)
     last = data.mva_factor_last_year()                               # noqa: F821
-    lower = int(years)
+    lower = mva_term_years(t)
     if lower >= last:
         return mva_factor_at(last, column)
     f0 = mva_factor_at(lower, column)
@@ -1841,14 +1990,21 @@ def mva_rate(t):
 
     ``linear_duration`` **[std]**: ``(i0 - it) x T(t)`` [S8][S9] — the first-order
     approximation of the geometric form, always in the contract holder's disfavour when
-    rates rise. ``geometric``: ``Phi(t) - 1`` [S3][S4], with the geometric factor
-    ``Phi(t) = ((1 + i0) / (1 + it + s_adm))^T(t)`` written here, where ``s_adm`` is
+    rates rise. ``geometric``: ``Phi(t) - 1`` [S3][S4], where the factor
+    ``Phi = ((1 + i0) / (1 + it + s_adm)) ** T(t)``, with ``s_adm`` the
     ``mva_admin_spread``, 25 bp in one registered contract [S4], covering the cost of
     liquidating fixed-income investments and structurally biasing the adjustment against
-    the owner; the other registered variant sets it to zero [S3]. A divisor
-    ``1 + it + s_adm`` of zero raises ``ZeroDivisionError`` with Python's message, tested
-    before the division. ``declared_differential``: ``(Ic - In) x F_s`` on the insurer's
-    own new-money rate [S14], with ``In`` taken as the market rate **[std]**.
+    the owner; the other registered variant sets it to zero [S3]. ``MYGA_US_S`` computes
+    the factor in a cell of three float parameters, ``mva_factor_geometric``, which here
+    is written inline, the same expression in the same order, since a cell keyed by
+    floats compiles to a Python dict. ``declared_differential``: ``(Ic - In) x F_s`` on
+    the insurer's own new-money rate [S14], with ``In`` taken as the market rate
+    **[std]**.
+
+    The geometric factor's numerator and divisor are bound to locals in ``MYGA_US_S``'s
+    order, and a divisor of zero, a reference yield of ``-1 - s_adm``, raises
+    ``ZeroDivisionError`` here with Python's message, ``float division by zero``, as
+    ``MYGA_US_S`` raises it, which compiled division would word otherwise.
     """
     if not mva_in_force(t):
         return 0.0
@@ -1872,10 +2028,10 @@ def surr_charge_pp(t):
 
 
 def mva_pp(t):
-    """M(t): the capped MVA on a full surrender at the end of month t, on its base,
-    :func:`surr_excess_pp`.
+    """M(t): the capped MVA on a full surrender at the end of month t.
 
-    Five cap rules, all first-class parameters because the cap is the largest single
+    The MVA rate on the surrender's base, :func:`surr_excess_pp`, capped by one of five
+    rules, all first-class parameters because the cap is the largest single
     cross-carrier divergence in the source set:
 
     ``sym_sc`` **[std]**
@@ -1890,6 +2046,11 @@ def mva_pp(t):
         an extension of the source.
     ``none``
         Uncapped and fully two-sided [S3][S4].
+
+    ``MYGA_US_S`` caps an MVA on any currency base in one cell, ``mva_pp_on(t, base)``,
+    which this and :func:`wd_mva_pp` call. A cell keyed by a float compiles to a Python
+    dict, so here each writes the cap inline on its own base, the same expressions in
+    the same order. A rule none of the five raises, as there.
     """
     base = surr_excess_pp(t)
     raw = mva_rate(t) * base
@@ -1916,24 +2077,10 @@ def wd_charge_pp(t):
 
 
 def wd_mva_pp(t):
-    """The capped MVA on month t's partial withdrawal, on its base, :func:`wd_excess_pp`,
-    under the cap rules of :func:`mva_pp`.
+    """The capped MVA on month t's partial withdrawal.
 
-    Five cap rules, all first-class parameters because the cap is the largest single
-    cross-carrier divergence in the source set:
-
-    ``sym_sc`` **[std]**
-        ``clamp(M_raw, -C, +C)`` [S2].
-    ``min_sc_interest``
-        ``clamp(M_raw, -K, +K)`` with ``K = min(C, interest credited to date)`` [S8][S9].
-    ``asym_sc_snfl``
-        ``M <= +C`` with no downside cap; only ``SB >= MGSV`` binds below [S12].
-    ``gmir_floor``
-        ``AV + M >=`` premium less prior withdrawals accumulated at the GMIR [S13]. The
-        floor is stated for a full surrender; applying it to a partial withdrawal base is
-        an extension of the source.
-    ``none``
-        Uncapped and fully two-sided [S3][S4].
+    :func:`mva_pp`'s cap, on the withdrawal's base, :func:`wd_excess_pp`, written inline
+    as there.
     """
     base = wd_excess_pp(t)
     raw = mva_rate(t) * base
@@ -1977,7 +2124,9 @@ def surr_benefit_pp(t):
     A binding floor is **not** a separate cash flow: it raises SB(t), and
     ``MGSV(t) - SV(t)`` is a reconciliation quantity only.
     """
-    return max(surr_value_pp(t), mgsv_pp(t))
+    cash = surr_value_pp(t)
+    guaranteed = mgsv_pp(t)
+    return max(cash, guaranteed)
 
 
 def mgsv_pp_init():
@@ -2106,7 +2255,7 @@ def mort_rate(t):
     a = age(t)
     key = (a, mort_schedule())
     if key not in data.mort_rates_by_number().index:                 # noqa: F821
-        raise ValueError(f"point_id {point_id}: the mortality table gives no rate at "  # noqa: F821
+        raise ValueError(f"point_id {point_id}: the mortality table gives no rate at "  # noqa
                          f"attained age {a}")
     return float(data.mort_rates_by_number().loc[key, "mort_rate"])  # noqa: F821
 
@@ -2184,7 +2333,8 @@ def lapse_dyn_market(t):
     """
     if not is_active(t):
         return 0.0
-    cr, mr = credit_rate(t), market_rate(t)
+    cr = credit_rate(t)
+    mr = market_rate(t)
     power = lapse_dyn_exponent(t)
     if cr >= mr:
         return -lapse_slope * (cr - mr) ** power                     # noqa: F821
@@ -2202,8 +2352,12 @@ def lapse_dyn_rate(t):
     The ITM factor is 1 for an Accumulation contract with no guaranteed living or death
     benefit, which the guideline states explicitly. 0.0 outside cover, where the
     surrender benefit and the account value are both 0.0 and their ratio would be 0/0.
-    An account value of zero in cover raises ``ZeroDivisionError`` with Python's message,
-    as ``MYGA_US_S`` does, tested before the division.
+
+    In cover, an account value of zero, which a scheduled withdrawal of the whole account
+    value reaches, raises ``ZeroDivisionError``, as ``MYGA_US_S`` does: the divisor is
+    tested and the error raised here, with Python's message, ``float division by zero``,
+    which compiled division would word otherwise. The two operands are read in
+    ``MYGA_US_S``'s order, the surrender benefit first.
     """
     if not is_active(t):
         return 0.0
@@ -2452,13 +2606,17 @@ def claim_pp(t, kind):
     ``MATURITY`` is the account value floored at MGSV at the projection horizon.
     """
     if kind == DEATH:
-        return max(av_pp(t), surr_benefit_pp(t))
+        account = av_pp(t)
+        benefit = surr_benefit_pp(t)
+        return max(account, benefit)
     elif kind == LAPSE:
         return surr_benefit_pp(t)
     elif kind == ANNUITIZATION:
         return annuitization_pp(t)
     elif kind == MATURITY:
-        return max(av_pp(t), mgsv_pp(t))
+        account = av_pp(t)
+        guaranteed = mgsv_pp(t)
+        return max(account, guaranteed)
     else:
         raise ValueError("invalid kind")
 
@@ -2472,7 +2630,7 @@ def claim_from_av_pp(t, kind):
     """
     if kind == ANNUITIZATION:
         return av_pp_at(t, BEF_INV)
-    elif kind in (DEATH, LAPSE, MATURITY):
+    elif kind == DEATH or kind == LAPSE or kind == MATURITY:
         return av_pp(t)
     else:
         raise ValueError("invalid kind")
@@ -2508,8 +2666,15 @@ def withdrawals(t):
 
 
 def claims(t, kind):
-    """Benefit outgo in month t, for one ``kind`` or, with ``kind`` ``ALL``, all four."""
-    if kind == ALL:
+    """Benefit outgo in month t, for one ``kind`` or, with ``ALL``, all four.
+
+    ``ALL`` is ``MYGA_US_S``'s ``kind=None``, its total, a code here (the Space
+    docstring's *Codes*), since a parameter that is sometimes ``None`` compiles to a
+    Python object. The total is ``MYGA_US_S``'s expression, the four kinds added left to
+    right, so it is ``MYGA_US_S``'s bit for bit, a negative zero included. ``ALL`` is the
+    one code this takes that :func:`claim_pp` and :func:`pols_decr` refuse.
+    """
+    if kind == ALL:                                                  # noqa: F821
         return (claims(t, DEATH) + claims(t, LAPSE)
                 + claims(t, ANNUITIZATION) + claims(t, MATURITY))
     return claim_pp(t, kind) * pols_decr(t, kind)
@@ -2528,10 +2693,10 @@ def claims_over_av(t, kind):
     positive exactly when the Model #805 floor binds and SB(t) exceeds AV(t). Either way
     it is a reconciliation quantity, not a cash flow of its own — a binding floor raises
     SB(t), it does not add a separate top-up line, and the charge and the MVA are
-    internal accounting entries rather than ledger lines. ``kind`` ``ALL`` is the four
-    kinds' total.
+    internal accounting entries rather than ledger lines. With ``ALL``, all four, as
+    :func:`claims` totals them.
     """
-    if kind == ALL:
+    if kind == ALL:                                                  # noqa: F821
         return (claims_over_av(t, DEATH) + claims_over_av(t, LAPSE)
                 + claims_over_av(t, ANNUITIZATION) + claims_over_av(t, MATURITY))
     return claims(t, kind) - claims_from_av(t, kind)
