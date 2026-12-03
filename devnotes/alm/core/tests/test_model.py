@@ -2231,3 +2231,35 @@ def test_strategy_env_finds_a_strategy_in_a_package(tmp_path):
         assert out.returncode == 0 and out.stdout.strip() == 'mine', out.stderr
     finally:
         sys.path.remove(str(tmp_path))
+
+
+def test_bind_sets_data_references_only():
+    """One compiled model per structure (owner, 2026-12-03): ``model.compile.bind`` gives a
+    compiled model the inputs of an exported one -- every Reference holding data, on every static
+    Space, recursively -- and leaves References to Spaces, modules and classes alone (the
+    compiled model keeps its own).  On W1: ``bench/w1_bound.py`` (bit-equal over 600 months)."""
+    import types
+    from model import compile as cmp
+
+    class Src:
+        __slots__ = ('horizon', 'book', 'np', 'cls', 'Child', '_mx_spaces', '_private')
+
+    class Tgt:
+        pass
+
+    child_s, child_t = Src(), Tgt()
+    child_s.horizon, child_s.book, child_s.np, child_s.cls = 600, (1, 2), types, int
+    child_s.Child, child_s._mx_spaces, child_s._private = None, {}, 'x'
+    child_t.horizon, child_t.book, child_t.np, child_t.cls = 36, (), 'mine', float
+    top_s, top_t = Src(), Tgt()
+    top_s.horizon, top_s.book, top_s.np, top_s.cls = 600, 'w1', types, int
+    top_s.Child, top_s._mx_spaces, top_s._private = child_s, {'Child': child_s}, 'y'
+    top_t.horizon, top_t.book, top_t.np, top_t.cls, top_t.Child = 36, 'small', 'mine', float, child_t
+    model_s = types.SimpleNamespace(_mx_spaces={'Top': top_s}, Top=top_s)
+    model_t = types.SimpleNamespace(Top=top_t)
+    n = cmp.bind(model_t, model_s)
+    assert n == 4                                     # horizon and book, on both Spaces
+    assert (top_t.horizon, top_t.book, child_t.horizon, child_t.book) == (600, 'w1', 600, (1, 2))
+    assert (top_t.np, top_t.cls, child_t.np, child_t.cls) == ('mine', float, 'mine', float)
+    assert top_t.Child is child_t                     # a Space is not replaced
+    assert not hasattr(top_t, '_private')

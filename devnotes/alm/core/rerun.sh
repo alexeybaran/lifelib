@@ -4,9 +4,11 @@
 # Builds (outside the repository, ~/alm_build/core1), made once (README "Build"):
 #   python build_ext.py                                   # kernels, 3.13 (~1 min)
 #   ~/.venv-alm-ft/bin/python build_ext.py ~/alm_build/core1/pkg314t   # kernels, 3.14t
-#   python bench/w1_build.py ~/alm_build/core1/w1cmp compile  # W1 export + compile (designed
-#                                                             # trace sample; compile_stats.json)
-#   python bench/parity.py build ~/alm_build/core1/parity     # T = 36 parity model, compiled
+#   python bench/parity.py build ~/alm_build/core1/small      # THE compiled model: the T = 36
+#       # parity model on the designed trace sample, ranges declared to 600 months (~10 min);
+#       # every other model is exported only and runs compiled with its inputs bound
+#       # (model.export.load(DIR, 'core_model_cy') -> model.compile.load_bound)
+#   python bench/w1_build.py ~/alm_build/core1/w1             # W1 export (T = 600, 5,000 units)
 #   python bench/cohorts.py build ~/alm_build/core1/cohorts   # many small cohorts
 #   python bench/parallel.py build ~/alm_build/core1/par 600 5000     # scenarios in parallel
 #   python bench/parallel.py build ~/alm_build/core1/par240 240 2000  # memory: 4 vs 16 paths
@@ -31,8 +33,8 @@ $PY -m pytest -q tests/test_model.py 2>&1 | tail -1
 $PY -m pytest -q tests/test_live.py 2>&1 | tail -1
 
 echo "== live == exported == compiled (T = 36; 3 paths x 4 runs)"
-if [ -d "$B/parity/core_model_cy" ]; then
-  $PY bench/parity.py check "$B/parity" > "$OUT/parity.json" 2>/dev/null
+if [ -d "$B/small/core_model_cy" ]; then
+  $PY bench/parity.py check "$B/small" > "$OUT/parity.json" 2>/dev/null
   # (HiGHS prints a banner on stdout: the JSON starts at the first '{')
   $PY -c "import json; t=open('$OUT/parity.json').read(); d=json.loads(t[t.index('{'):]); print('worst rel', d['worst_rel'], 'bit-equal', d['bit_equal'])"
 fi
@@ -40,18 +42,18 @@ fi
 echo "== W1: 600 months, 5,000-unit sustained book, ~1,000 candidates x 49 decisions (one core)"
 N=1; [ "${1:-}" = "--full" ] && N=7
 for i in $(seq "$N"); do
-  taskset -c 0 $PY bench/w1.py "$B/w1cmp" core_model_cy 0 2>/dev/null | grep '^{' >> "$OUT/w1_compiled.jsonl"
+  taskset -c 0 $PY bench/w1.py "$B/w1" core_model_cy 0 2>/dev/null | grep '^{' >> "$OUT/w1_compiled.jsonl"
 done
-taskset -c 0 $PY bench/w1.py "$B/w1cmp" core_model_cy 1 2>/dev/null | grep '^{' >> "$OUT/w1_compiled_selective.jsonl"
+taskset -c 0 $PY bench/w1.py "$B/w1" core_model_cy 1 2>/dev/null | grep '^{' >> "$OUT/w1_compiled_selective.jsonl"
 if [ "${1:-}" = "--full" ]; then
   for r in 2 3 4; do      # LP; rule merged at decisions; LP + monthly reinvestment (merged > 12)
-    taskset -c 0 $PY bench/w1.py "$B/w1cmp" core_model_cy $r 2>/dev/null | grep '^{' >> "$OUT/w1_compiled_r$r.jsonl"
+    taskset -c 0 $PY bench/w1.py "$B/w1" core_model_cy $r 2>/dev/null | grep '^{' >> "$OUT/w1_compiled_r$r.jsonl"
   done
 fi
 $PY bench/summarize.py w1 "$OUT"/w1_compiled*.jsonl
 if [ "${1:-}" = "--full" ]; then
   echo "== W1 trading (owner 2026-12-03): turnover, bid-offer, derivative notional; runs 0 2 4, LP at bid-offer x0 / x5 (5-8), rule key rates by swaps / bonds (9, 10), reinvestment source decision / hybrid (11, 12)"
-  $PY bench/w1_trading.py "$B/w1cmp" core_model_cy 0 2 4 5 6 7 8 9 10 11 12 13 14 2>/dev/null | grep '^{' > "$OUT/w1_trading.jsonl"
+  $PY bench/w1_trading.py "$B/w1" core_model_cy 0 2 4 5 6 7 8 9 10 11 12 13 14 2>/dev/null | grep '^{' > "$OUT/w1_trading.jsonl"
   $PY -c "
 import json
 for l in open('$OUT/w1_trading.jsonl'):
@@ -63,27 +65,27 @@ for l in open('$OUT/w1_trading.jsonl'):
         d['unplaced'], d['cash_share_mean'], d['saa_drift_mean'], {k: round(v) for k, v in d['kr_rebalance'].items()}))
 "
 fi
-echo "== compile (designed trace sample): W1 and the T = 36 parity model"
-cat "$B/w1cmp/compile_stats.json" "$B/parity/compile_stats.json" 2>/dev/null | tr -d '\n '; echo
+echo "== compile (designed trace sample, once): the T = 36 parity model, ranges to 600 months; W1 runs on it, inputs bound"
+cat "$B/small/compile_stats.json" 2>/dev/null | tr -d '\n '; echo
 if [ "${1:-}" = "--full" ]; then
-  echo "== W1 exported vs compiled, full horizon (600 months), runs 0-4, 11, 12; beyond a declared range"
+  echo "== W1 exported vs compiled (the small model, W1 inputs bound), full horizon (600 months), runs 0-4, 11, 12; beyond a declared range"
   # two processes (seven runs of both packages in one did not fit in memory)
-  $PY bench/w1_parity.py "$B/w1cmp" 0 1 2 3 4 2>/dev/null > "$OUT/w1_parity.json"
-  $PY bench/w1_parity.py "$B/w1cmp" 11 12 2>/dev/null > "$OUT/w1_parity_11_12.json"
+  $PY bench/w1_parity.py "$B/w1" 0 1 2 3 4 2>/dev/null > "$OUT/w1_parity.json"
+  $PY bench/w1_parity.py "$B/w1" 11 12 2>/dev/null > "$OUT/w1_parity_11_12.json"
   for f in w1_parity.json w1_parity_11_12.json; do
     $PY -c "import json; t=open('$OUT/$f').read(); d=json.loads(t[t.index('{'):]); print('$f', 'worst rel', d['worst_rel'], 'not bit-equal', d['not_bit_equal'], 'beyond:', d['beyond_declared_range'])"
   done
 fi
 if [ "${1:-}" = "--full" ]; then
   echo "== LP tie-break (sixth check): every LP decision of W1 runs 2, 4, 11, 12 alone under HiGHS seeds 0 / 7 / 13 and inputs x (1 + 1e-12 N); whole runs at seeds 0 / 7 / 13"
-  $PY bench/tiebreak.py dump "$B/w1cmp" core_model_cy "$B/tiebreak_inputs" 2 4 11 12 2>/dev/null | grep '^{' > "$OUT/tiebreak_dump.jsonl"
+  $PY bench/tiebreak.py dump "$B/w1" core_model_cy "$B/tiebreak_inputs" 2 4 11 12 2>/dev/null | grep '^{' > "$OUT/tiebreak_dump.jsonl"
   # the earlier mechanism (tolerances 1e-7, no pass), the same tolerances without the pass, the
   # pass; and the sixth check's face (absolute 1e-7, no accept test) for comparison
   $PY bench/tiebreak.py sweep "$B/tiebreak_inputs" nolex,ftol:1e-7 nolex lex 'tol:1e-7,rtol:0,acc:1e9' 2>/dev/null | grep '^{' > "$OUT/tiebreak_sweep.jsonl"
-  $PY bench/tiebreak.py runs "$B/w1cmp" core_model_cy 2 4 11 12 2>/dev/null | grep '^{' > "$OUT/tiebreak_runs.jsonl"
+  $PY bench/tiebreak.py runs "$B/w1" core_model_cy 2 4 11 12 2>/dev/null | grep '^{' > "$OUT/tiebreak_runs.jsonl"
   # sensitivity (seventh check): the book scaled by 1 + 1e-7 N(0, 1) (and 1e-9 / 1e-12), every
   # LP decision of runs 2, 4, 11, 12 and of the bid-offer x0 runs 5 and 7
-  $PY bench/tiebreak.py dump "$B/w1cmp" core_model_cy "$B/tiebreak_inputs_57" 5 7 2>/dev/null | grep '^{' >> "$OUT/tiebreak_dump.jsonl"
+  $PY bench/tiebreak.py dump "$B/w1" core_model_cy "$B/tiebreak_inputs_57" 5 7 2>/dev/null | grep '^{' >> "$OUT/tiebreak_dump.jsonl"
   for rel in 1e-7 1e-9 1e-12; do
     $PY bench/tiebreak.py sens $rel "$B/tiebreak_inputs" "$B/tiebreak_inputs_57" 2>/dev/null | grep '^{' >> "$OUT/tiebreak_sens.jsonl"
   done
@@ -102,12 +104,12 @@ for l in open('$OUT/tiebreak_runs.jsonl'):
 fi
 if [ "${1:-}" = "--full" ]; then
   echo "== fingerprint (seventh check): inputs and pre-decision state of W1 (exported and compiled) and the fixture, to compare machines (bench/fingerprint.py compare)"
-  $PY bench/fingerprint.py run w1 "$B/w1cmp" fixture 2>/dev/null | grep '^{' > "$OUT/fingerprint.jsonl"
+  $PY bench/fingerprint.py run w1 "$B/w1" fixture 2>/dev/null | grep '^{' > "$OUT/fingerprint.jsonl"
   grep -c sha256 "$OUT/fingerprint.jsonl"
 fi
 if [ "${1:-}" = "--full" ]; then
   echo "== the model's checks on a plan (ninth check M2): their time inside W1 runs 0 (rule) and 2 (LP), exported"
-  $PY bench/w1_check_time.py "$B/w1cmp" core_model 0 2 2>/dev/null | grep '^{' > "$OUT/w1_check_time.jsonl"
+  $PY bench/w1_check_time.py "$B/w1" core_model 0 2 2>/dev/null | grep '^{' > "$OUT/w1_check_time.jsonl"
   cat "$OUT/w1_check_time.jsonl"
 fi
 echo "== memory per path (review finding 3): peak RSS collecting 4 vs 16 paths (T = 240, 2,000 units)"

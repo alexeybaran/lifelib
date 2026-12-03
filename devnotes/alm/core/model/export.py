@@ -28,8 +28,26 @@ def export(folder, T, package=PKG, **kw):
     return time.perf_counter() - t0
 
 
+def compiled_dir():
+    """The folder of the one compiled model (compiled from the small parity model with ranges
+    declared to 600 months, ``bench/parity.py build``): ``$ALM_COMPILED``, else
+    ``$ALM_BUILD/small`` (``~/alm_build/core1/small``)."""
+    import os
+    if os.environ.get('ALM_COMPILED'):
+        return Path(os.environ['ALM_COMPILED']).expanduser().resolve()
+    return Path(os.path.expanduser(os.environ.get('ALM_BUILD', '~/alm_build/core1'))) / 'small'
+
+
 def load(folder, package=PKG):
-    folder = str(Path(folder).resolve())
+    """The model exported (or compiled) in ``folder``.  A compiled package (``*_cy``) the
+    folder does not have is the one compiled model (``compiled_dir``) with the folder's
+    exported inputs bound to it (``compile.load_bound``): one compiled package per model
+    structure, a large model's inputs bound at load (owner, 2026-12-03)."""
+    path = Path(folder).resolve()
+    if package.endswith('_cy') and not (path / package).is_dir():
+        from . import compile as cmp
+        return cmp.load_bound(compiled_dir(), path, package, package[:-3])
+    folder = str(path)
     if folder not in sys.path:
         sys.path.insert(0, folder)
     mod = importlib.import_module(package)

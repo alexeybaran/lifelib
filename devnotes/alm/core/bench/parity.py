@@ -1,5 +1,7 @@
 """live == exported == compiled: the same runs in the three runtimes, month rows compared.
-usage: python bench/parity.py build DIR   (export + compile, ~15 min)
+usage: python bench/parity.py build DIR [RANGES_T]   (export + compile, ~15 min; the ranges
+       declared for RANGES_T months, default 600: the one compiled model, W1 runs on it with
+       its inputs bound, model.compile.load_bound)
        python bench/parity.py check DIR   (live, exported, compiled; prints the differences)"""
 import json
 import math
@@ -74,7 +76,8 @@ def diff(a, b):
 if __name__ == '__main__':
     folder = Path(sys.argv[2]).expanduser()
     if sys.argv[1] == 'build':
-        sys.exit(cmp.compile_model(folder, T, **kw()))
+        rt = int(sys.argv[3]) if len(sys.argv) > 3 else 600
+        sys.exit(cmp.compile_model(folder, T, ranges_T=rt, **kw()))
     live = build.build_model(model_name='PARLIVE', horizon=T, **kw())
     out = {'live': collect(live)}
     for pkg in ('core_model', 'core_model_cy'):

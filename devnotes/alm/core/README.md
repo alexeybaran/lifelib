@@ -92,10 +92,22 @@ the core does around it, what the model checks) is INTERFACES.md §4a; three exa
 ## Run the measurements
 
 ```bash
-python bench/w1_build.py ~/alm_build/core1/w1exp              # export W1 (T = 600)
-python bench/w1_build.py ~/alm_build/core1/w1cmp compile      # compile W1 (~17 min)
-taskset -c 0 python bench/w1.py ~/alm_build/core1/w1cmp core_model_cy 0
+python bench/parity.py build ~/alm_build/core1/small         # THE compiled model (~10 min):
+                                                              # the T = 36 parity model, ranges
+                                                              # declared to 600 months
+python bench/w1_build.py ~/alm_build/core1/w1                 # export W1 (T = 600; no compile)
+taskset -c 0 python bench/w1.py ~/alm_build/core1/w1 core_model_cy 0   # W1 compiled: the small
+                                                              # model with W1's inputs bound
 python bench/cohorts.py build ~/alm_build/core1/cohorts; python bench/cohorts.py run ... R
 python bench/parallel.py build ~/alm_build/core1/par 600 5000  # then, under 3.14t:
 ALMCORE_PATH=~/alm_build/core1/pkg314t python bench/parallel.py run DIR core_model W N
 ```
+
+**One compiled model per model structure.** A model is compiled once, from a small model (the
+parity model: 36 months, a toy book, the designed trace sample) with every range declared for
+the largest case (600 months, any book size, any number of cohorts or decisions). A large model
+of the same structure is exported only; `model.export.load(DIR, 'core_model_cy')` loads the one
+compiled model (`$ALM_COMPILED`, default `~/alm_build/core1/small`) and binds the large model's
+inputs to it -- every Reference holding data: horizon, books, templates, run specs, closes
+(`model.compile.bind` / `load_bound`). A month beyond the declared ranges raises naming the Cell
+and the range.

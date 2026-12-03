@@ -1,0 +1,5 @@
+cython+gcc 380.058741803 s exit 0
+gcc only 358.397588771 s exit 0
+gcc.log:0
+full.log:14
+SPLIT DONE

@@ -719,6 +719,7 @@ Generic mechanisms a framework plugs data into:
 | discount-curve role for liabilities | built (per build, not per call) | `liab_disc_role` |
 | book-value columns | reserved: `pk_cost` (price paid) carried on cohorts; no amortised-cost accounting | `LegBook.pk_cost` |
 | separate CSAs, thresholds, MTA, non-cash collateral | structure reserved (`CSA` fields, `CollateralUnits`, encumbered units); v1 is cash VM | `portfoliolib.csa` |
+| one compiled model per model structure: compiled once from a small model (the designed trace sample) with the ranges declared for the largest case; a large model's inputs bound at load | built (owner, 2026-12-03) | `model.compile.compile_model(folder, T, ranges_T=600)`, `bind(target, source)`, `load_bound(compiled_dir, export_dir)`; `model.export.load(DIR, 'core_model_cy')` binds when DIR has no compiled package (`$ALM_COMPILED`, default `~/alm_build/core1/small`) |
 
 ## 9. What changed relative to X-INT, and why
 

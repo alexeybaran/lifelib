@@ -1122,6 +1122,60 @@ workers, cohorts.
 * W1 parity runs 0-4, 11, 12: worst relative difference 0.
 * Mutations: plan checks 16 of 16 caught; rule paths 5 of 5 caught.
 
+## One compiled model, from a small model (owner, 2026-12-03)
+
+**What changed.** The core compiled twice: the T = 36 parity model, and W1 (T = 600, 5,000
+units) on its own export. Each size had its own compiled package. Now there is one compiled
+model per model structure:
+* it is the parity model (36 months, the toy book, the designed trace sample), compiled with
+  every range declared for 600 months (`compile_model(..., ranges_T=600)`;
+  `bench/parity.py build DIR`);
+* a large model of the same structure is exported only. `model.export.load(DIR,
+  'core_model_cy')` loads the one compiled model (`$ALM_COMPILED`, default
+  `~/alm_build/core1/small`) and binds DIR's inputs to it at load (`model.compile.bind` /
+  `load_bound`): every Reference holding data, on every static Space, before anything is
+  calculated -- horizon, books, templates, run specs, closes, strategies, settings;
+* every W1 bench script runs unchanged on the export-only W1 folder; `rerun.sh` compiles once.
+
+The idea and `bind` are ABS-3's (`absmodel/compile.py`). The generic part is now the core's
+(`model/compile.py`), for ABS-3 and FW-1 to call. One addition: the registered strategies'
+modules are pickled into the package by reference, so the compile records their import roots
+(`strategy_paths` in `compile_stats.json`) and `load_bound` puts them on the path. This build's
+stats were completed by hand, as the field came after the compile.
+
+**Proof** (`results/compile_once/`):
+* W1 on the small-compiled model with W1's inputs bound, against W1 exported, every month of
+  600 (cash, value, collateral, units; liability values and key rates at every close):
+  * runs 0-4: worst relative difference 0, bit-equal (`w1_bound.json`);
+  * runs 11 and 12: bit-equal (`w1_bound_11_12.json`).
+* No range was inferred from the trace (`undeclared: []`).
+* A month beyond the declared ranges (610) raises: `IndexError: Path.Run.cash: argument index
+  out of range. Expected t in [-1, 601)`.
+* The parity model on the same package: live = exported, compiled within 9.1e-13 (unchanged).
+* Binding takes 0.02 s. Runs 0-4 take 54 s compiled (bound) against 89 s exported.
+* Before the build, the same bind on the old T = 36 package (ranges to 36) gave W1 run 0
+  bit-equal over months 0-35, and month 46 raised the range error. Nothing in modelx-cython
+  froze a Reference or baked in an array size; no reproducer was needed.
+
+**The builds, one core each:**
+
+| build | trace, s | translate, s | Cython, s | gcc, s | total, s | peak RSS, MB | generated C lines |
+|---|---|---|---|---|---|---|---|
+| W1 on its own export (f886184) | 265 | | | | 759 | 4,310 | 961,385 |
+| parity model, ranges to 36 (f886184) | 163 | | | | 678 | 1,730 | 963,430 |
+| **the one model**: parity, ranges to 600 | 152 | ~72 | 22 | 358 | 604 | 1,732 | 960,936 |
+
+* Translate (modelx-cython's type analysis and code writing) is the total less the others.
+* Cython and gcc were timed on a copy of the build: Cython + gcc 380 s, gcc alone on the
+  existing C 358 s (`cython_gcc_split.txt`).
+* **What dominates is fixed:** the generated C is 0.96M lines whatever the sample (W1's 600
+  months and 5,000 units, or the 36-month toy book, within 0.2%). gcc on it is 358 s of the
+  604, about 60%. By module: Liabilities (the product model) 369k lines, the model root 254k,
+  Path 201k, Run 78k, sys 33k. This part goes to the platform work.
+* The sample-dependent part is the trace: 152 s here against 265 s on W1's export.
+* ABS-3 builds the extension modules in parallel (`build_ext --parallel`). The core does not
+  yet; the largest module would bound it at about 40% of gcc's time.
+
 ## Traceability: every item and owner decision
 
 | Item / decision | Implemented in | Tested by |
