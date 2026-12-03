@@ -602,3 +602,19 @@ to match with rate swaps" — the rule closes key-rate gaps with swaps, not bond
   defaults decided (source 'hybrid', target 'next_decision'); the other pending strategy
   questions are closed as settings. Added to F: a small user-written strategy implemented
   against the Strategy interface with no change to the core, as the test of flexibility.
+
+### 13.10 Status 2026-12-03, evening
+
+* **E started** on the owner's go-ahead ("Start compiler work"): PLAT-1, branch
+  `claude/alm-plat1-s3l80l` in modelx-cython (and modelx). Order: build cost (code per Cell,
+  one class for identical Spaces, unreachable Cells, parallel and incremental builds, trace);
+  compile small / run large with bound inputs and range errors; exported stale Reference;
+  compiled models on free-threaded workers; derived Spaces inheriting children; helper inlining.
+  Target: W1 compiles in under 5 minutes and 4 GB.
+* **Owner's decisions for D**: optimiser is the default inner strategy, rule allowed; no
+  replayed-decision proxy; control 'scale' by default, 'cash' allowed; full D&D cost, no phase-in;
+  speed-ups proceed except more workers.
+* **FW-1 627ed12**: independent review fit with conditions; my rebuild reproduces the rule BEL
+  631,476.9921 (75 trials). Major: `scenariolib.derived.shifted` leaves the cash rate unshifted
+  on derived paths (core; sent to CORE-1 as C1). Speed-ups S1-S4 sent to CORE-1.
+* **CORE-1 721f2d7** (ninth-check fixes): under review and rebuild.
