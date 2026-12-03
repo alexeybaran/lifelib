@@ -612,8 +612,11 @@ def chassis():
 
 
 def is_unitised():
-    """True on the unitised bond chassis, where the guaranteed benefit is a unit value."""
-    return chassis() == "UWP_bond"
+    """True on the unitised bond chassis, where the guaranteed benefit is a unit value.
+
+    The chassis is :func:`chassis_code`, compared as :mod:`~.WP_UK_S` compares the text.
+    """
+    return chassis_code() == UWP_BOND                                # noqa: F821
 
 
 def age_at_entry():
@@ -643,10 +646,13 @@ def sex():
 
 
 def chassis_code():
-    """The chassis as its code: ``UWP_BOND`` or ``CWP_ENDOWMENT``, 0 or 1.
+    """The chassis as its code, from the point's row: ``UWP_BOND`` or ``CWP_ENDOWMENT``.
 
-    ``Data.chassis_code``'s number of the point's chassis, from its row: the key the
-    lapse table is read by, ``Data.lapse_table_by_number``.
+    The int References of the names (the Space docstring's *Codes*), UWP_BOND 0 and
+    CWP_ENDOWMENT 1, which :func:`is_unitised` compares as :mod:`~.WP_UK_S` compares the
+    text, and the key the lapse table is read by, ``Data.lapse_table_by_number``.  A code,
+    not the quantities it selects, because the rules of a chassis are this Space's formulas
+    and References, which ``Data`` cannot read.  ``Data`` refuses any other chassis.
     """
     return int(model_point()["chassis_code"])
 

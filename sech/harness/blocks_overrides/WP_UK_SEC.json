@@ -15,10 +15,6 @@
   "3",
   "the chassis's last year read from Data.lapse_last_year by .loc at the chassis code, in place of the array element"
  ],
- "Projection.is_unitised": [
-  "2",
-  "compares the row's chassis text in place of the chassis code against the UWP_BOND constant"
- ],
  "Projection.guar_charge_cum_refusal": [
   "1",
   "point_id() read as the point_id Reference only"
