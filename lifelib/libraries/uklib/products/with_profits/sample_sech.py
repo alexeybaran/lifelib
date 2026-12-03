@@ -3,8 +3,7 @@
 mx2cy compiles the model's export, and it types each cell from the values this run passes
 it and gets back: a cell it never calls compiles as a Python object, with a dict cache,
 and the typing guard fails on it (USLIB-SEC-PLAN.md F3, C3).  So the run calls every
-``Projection`` cell at least once, on every point of the committed table, each keyed by
-its ``point_id``, twice: at the
+``Projection`` cell at least once, on every point of the committed table, keyed by ``point_id``, twice: at the
 shipped References, the bonus rule off, and again with the rule on, each point's
 ItemSpace made afresh, as an ItemSpace takes the References when it is made.  The three
 reports and the seven checks reach all but these: ``model_point`` and the three label
@@ -38,16 +37,25 @@ What the compiled model computes on those branches is not traced but tested: the
 tests run it there and compare it with modelx, C4 on the splice grid, at the contract's
 extremes and where each cap and bound binds, and the refusal test on the overflows.
 
-The three label accessors return text alone: ``chassis`` and ``tax_basis`` refuse any
-value but their column's codes, ``invalid chassis; ...`` or ``invalid tax_basis``, as
-``WP_UK_S``'s do, and ``sex`` returns the column, which ``Data`` holds to M or F.
+The three label accessors return text alone.  Each refuses any value but its column's
+codes, ``invalid chassis; ...``, ``invalid sex`` or ``invalid tax_basis``, as
+``WP_UK_S``'s ``chassis`` and ``tax_basis`` do, so a label that is not text, a blank or a
+number, raises in modelx as compiled, and none need be traced on one: each compiles to
+``str``, which the typing guard admits of a label that refuses its column blank and as a
+number.
 """
 import sys
 
-# The export does not raise the recursion limit as modelx does (F7).  The reports and
-# checks below run in ascending t, and need 128 from a script's top level (measured at
-# M14 on the released text).  Each chain here is one cell a month, so a cold call in a late
-# month runs one frame a month back to the first on the books; the run makes none.
+# The export does not raise the recursion limit as modelx does (F7).  The deepest call the
+# contract allows, a cold net_cf in the last month of the longest cover, the endowment
+# issued at 18 for 103 years to 121, the longest cover proj_len admits, now or 120 months
+# on, with the bonus rule and the estate's distribution on, needs a limit of 490 in the
+# export, the guarantee's and the unit price's 489, and the reports and checks below,
+# which run in ascending t, need 128 from a script's top level (measured at M14).
+# The eight chains are blocked by policy year, so a cold call runs one cell a month within
+# its year and two cells a year before it.  So the build itself needs 128, and the rest is
+# margin for an edit that calls a cell cold.  The limit is four times the first, rounded
+# up to the thousand, 2,000, which a test holds to this comment.
 sys.setrecursionlimit(2_000)
 
 from WP_UK_SECH_nomx import mx_model  # noqa: E402

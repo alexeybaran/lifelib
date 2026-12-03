@@ -88,7 +88,7 @@ bounds the surrender rate with :mod:`~.WP_UK_S`'s ``min(1.0, ...)``, its bound f
 reads a NaN as certain surrender. The check of each table is in the cell the projection
 takes the table's extent from, which it asks before it reads the table:
 :func:`mort_age_first` and :func:`mort_age_last` for the mortality table, and
-:func:`lapse_last_year` for the lapse table. Each refusal names the table's lines, the
+:func:`lapse_last_year_by_chassis` for the lapse table. Each refusal names the table's lines, the
 header line 1: the check reads the file as it stands, :func:`mort_table_rows` and
 :func:`lapse_table_rows`, where :mod:`~.WP_UK_S`'s readers, :func:`mort_table` and
 :func:`lapse_table`, sort the tables, and with the order would lose the lines.
@@ -383,7 +383,7 @@ def lapse_table():
 
     The ``policy_year`` key is the **contractual 1-based label**, not the projection's
     month: ``Projection.surr_rate_base(t)`` reads row ``policy_year(t)``, on the policy
-    clock, and takes the chassis's last row beyond it, :func:`lapse_last_year`.
+    clock, and takes the chassis's last row beyond it, :func:`lapse_last_year_by_chassis`.
 
     Flat on the bond chassis and duration-declining on the endowment.  Both are **[std]**
     drafting constructions - no public UK with-profits lapse experience was retrieved -
@@ -391,7 +391,7 @@ def lapse_table():
     than the levels do, because anti-selective exit when guarantees are in the money is
     the dominant behavioural risk on this product.  :mod:`~.WP_UK_S`'s reader, indexed and
     sorted as it is, from the one read of the file, :func:`lapse_table_rows`;
-    :func:`lapse_last_year` checks the table.
+    :func:`lapse_last_year_by_chassis` checks the table.
     """
     return lapse_table_rows().set_index(["chassis", "policy_year"]).sort_index()
 
@@ -399,7 +399,7 @@ def lapse_table():
 def lapse_table_rows():
     """*lapse_table.csv* as the file holds it: one row a line, in the file's order.
 
-    The one read of the file.  :func:`lapse_last_year` checks it here, so that each
+    The one read of the file.  :func:`lapse_last_year_by_chassis` checks it here, so that each
     refusal names the lines at fault, the header line 1, which the sort of
     :func:`lapse_table` would lose.
     """
@@ -483,13 +483,14 @@ def mort_age_last():
     return int(ages.max())
 
 
-def lapse_last_year():
+def lapse_last_year_by_chassis():
     """The last policy year *lapse_table.csv* gives each chassis's rate for, the table checked.
 
     A table indexed by ``chassis``, the chassis's code, UWP_bond 0 and CWP_endowment 1, as
     :func:`chassis_code` numbers each point's and :func:`lapse_table_by_number` keys the
-    lapse table, with the year in its column ``policy_year``.  ``Projection.surr_rate_base``
-    asks it before it reads the table, and reads every later policy year at it,
+    lapse table, with the year in its column ``policy_year``.  ``Projection.lapse_last_year``
+    reads it at the point's chassis, before ``Projection.surr_rate_base`` reads the table,
+    which reads every later policy year at it,
     :mod:`~.WP_UK_S`'s ``tbl.index.max()`` on the chassis's own rows.  The check reads the
     file as it stands, :func:`lapse_table_rows`, so that each refusal names the lines at
     fault, the header line 1, and runs over the whole table.  The rules, the first that
@@ -599,7 +600,7 @@ def chassis_code():
     """The chassis of every model point, as its code: int64 [point].
 
     UWP_bond 0 and CWP_endowment 1, ``Projection``'s References ``UWP_BOND`` and
-    ``CWP_ENDOWMENT``, the key :func:`lapse_table_by_number` and :func:`lapse_last_year`
+    ``CWP_ENDOWMENT``, the key :func:`lapse_table_by_number` and :func:`lapse_last_year_by_chassis`
     read a chassis by.  :func:`model_point_table` has refused any other chassis, naming
     the point.
     """
@@ -621,6 +622,55 @@ def mort_schedule():
     for i in range(len(sexes)):
         out[i] = ("M", "F").index(sexes[i])
     return out
+
+
+def guarantee_year_last():
+    """The last policy year :func:`guarantee_flags` holds: :func:`mort_age_last` plus 2.
+
+    The year after the last a cover can reach.  ``Projection.proj_len`` admits a limiting
+    age, ``omega_age``, of at most a year past the mortality table's last age, and an
+    issue age of ``issue_age_min``, 0 or more, so no cover runs past policy year
+    ``mort_age_last() + 1``; and the guarantee-imminent window of a cover's last month, the
+    twelfth of its last policy year, reads the date a year on.  A later guarantee date is
+    one no frame reads, and is not tabled.  122 as shipped.  The array is read by value,
+    not cached, so it may run past the policy years ``Projection``'s caches hold, to 104,
+    the year a cover of 1,236 months, the longest ``Projection.proj_len`` admits, reads
+    last.
+    """
+    return mort_age_last() + 2
+
+
+def guarantee_flags():
+    """Whether each policy anniversary of every model point is a guarantee date: a table
+    keyed by ``point_id`` and policy year, its one column ``flag`` int64 1 or 0.
+
+    Row ``(p, y)`` is 1 where point ``p``'s ``guarantee_dates`` name policy year
+    ``y``, whose anniversary, the end of its twelfth month, is then a date an exit is
+    MVR-free, and 0 elsewhere: year 0, no policy year, every year a point names no date
+    at, and every policy year of a conventional endowment, which carries none.  As wide
+    as :func:`guarantee_year_last` plus one, every year a frame can read, and a date
+    named past it is not tabled, no frame reading it.  Each value is read as
+    :mod:`~.WP_UK_S`'s ``guarantee_years`` reads it, and as :func:`model_point_table`'s
+    eighth rule checks it, ``str()`` of it split at each ``;``, each part stripped and
+    read by its value, a blank part skipped: so ``10``, ``10.0``, `` 10`` and ``10;`` name
+    year 10.  :func:`model_point_table` has refused a value whose parts are not whole
+    numbers, 1 or more, below ``2**53``, and a date on an endowment.
+    """
+    dates = model_point_table()["guarantee_dates"].tolist()
+    last = guarantee_year_last()
+    out = np.zeros((len(dates), last + 1), dtype="int64")            # noqa: F821
+    for i in range(len(dates)):
+        if pd.isna(dates[i]):                                        # noqa: F821
+            continue
+        for s in str(dates[i]).split(";"):
+            if not s.strip():
+                continue
+            y = int(pd.to_numeric(s.strip()))                        # noqa: F821
+            if y <= last:
+                out[i, y] = 1
+    flags = pd.DataFrame(out, index=model_point_table().index)       # noqa: F821
+    flags.columns.name = "policy_year"
+    return flags.stack().rename("flag").to_frame()
 
 
 def mort_table_by_number():

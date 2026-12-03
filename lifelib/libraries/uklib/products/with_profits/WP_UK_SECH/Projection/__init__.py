@@ -181,20 +181,40 @@ force carries none of them; its seed price and its first year's bonus rate are i
 values. No balance is needed at a second instant: a declaration costs the month's own
 opening values, and no annual quantity reads the balance entering the policy year.
 
-.. rubric:: Each chain one cell a month
+.. rubric:: Each chain one cell a month within its policy year
 
-Four chains carry the state forward and are coupled: the count, the asset share, the
-smoothed payout, which reads the asset share and feeds the withdrawal's share of it back,
-and the endowment's guarantee. :mod:`~.WP_UK_S` runs the asset share through seven cells a
-month, its :func:`asset_share_at` timings, the payout through three and the guarantee
-through two, so that a cold read of the asset share in a late month ran thousands of
-cells deep. Here each chain's month is written in the cell that carries it, reading that
-chain's own month before first and the month's other cells after, :func:`asset_share`,
-:func:`smoothed_payout`, :func:`guar_benefit_pp` and ``pols_if_at(t, BEF_NB)``, in
-:mod:`~.WP_UK_S`'s order and its floats, so that a chain of calls from month ``t`` back to
-:func:`t_entry` is one cell a month (USLIB-SEC-PLAN.md D5), whichever chain a call meets
-first; :func:`asset_share_at` reads it, a step at a time, as :mod:`~.WP_UK_S`'s does. The
-units, the unit price and the two cumulants were one cell a month already.
+Eight chains carry the state forward, coupled: the count, the asset share, the smoothed
+payout, which reads the asset share and feeds the withdrawal's share of it back, the
+endowment's guarantee, the bond's units and unit price, and the two cumulants, the
+guarantee charges taken and the smoothing account. :mod:`~.WP_UK_S` runs the asset share
+through seven cells a month, its :func:`asset_share_at` timings, the payout through three
+and the guarantee through two, so that a cold read of the asset share in a late month ran
+thousands of cells deep. Here each chain's month is written in the cell that carries it,
+reading that chain's own month before first and the month's other cells after,
+:func:`asset_share`, :func:`smoothed_payout`, :func:`guar_benefit_pp` and
+``pols_if_at(t, BEF_NB)``, in :mod:`~.WP_UK_S`'s order and its floats;
+:func:`asset_share_at` reads it, a step at a time, as :mod:`~.WP_UK_S`'s does.
+
+And each chain is blocked by policy year (UKLIB-SEC-PLAN.md K12), as ``ULB_UK_SEC``'s fund
+and ``WOL_UK_SEC``'s counts are. In the first month of a policy year after :func:`t_entry`
+a chain reads the year's opening, :func:`pols_if_py`, :func:`asset_share_py`,
+:func:`smoothed_payout_py`, :func:`guar_benefit_pp_py`, :func:`units_py`,
+:func:`unit_price_py`, :func:`guar_charge_cum_pp_py` or :func:`smoothing_account_py`, each
+of which walks the months of the year before in ascending order, asking the monthly cell
+of each, so that each finds the month before cached, and returns the value the year's last
+month closes on, bit for bit. So a chain of calls from month ``t`` back to :func:`t_entry`
+is one cell a month within its policy year and two cells a year before it (USLIB-SEC-PLAN.md
+D5), 215 at the contract's longest cover, where one cell a month ran 1,236, which a
+compiled model runs on the C stack: one cell a month, a cold call there needed 292 KiB of
+it, and blocked 64 (``products/with_profits/model-sec.md``, *What a compiled run needs*).
+The bonus rule's own chain, each year's rate declared from the year before's, runs one
+cell a year. No cell a chain recurses through formats a message: where the asset share,
+the unit price, the units, the guarantee or a cumulant leaves the floats, its cell calls a
+refusal cell of its own, :func:`asset_share_refusal`, :func:`unit_price_refusal`,
+:func:`units_refusal`, :func:`guar_benefit_refusal`, :func:`guar_charge_cum_refusal` or
+:func:`smoothing_account_refusal`, which computes the value again from the same cells and
+names what made it, since a compiled cell's frame holds the code of every message it
+could format, run or not.
 
 .. rubric:: The frame ends where the units do
 
@@ -229,6 +249,9 @@ The mapping is:
 Notes symbol               Cells                           Meaning
 =========================  ==============================  ==========================
 chassis                    chassis()                       UWP_bond or CWP_endowment
+(chassis, coded)           chassis_code()                  The chassis's code
+(none)                     mort_schedule()                 Its row of the mortality table
+(none)                     lapse_last_year()               Its chassis's last lapse year
 t                          (the cells argument)            Months from the valuation
 (none)                     duration_mth(t)                 Policy months at time t
 (none)                     duration_mth_init()             Policy months at t = 0
@@ -256,16 +279,21 @@ c_g                        guar_charge_rate(t)             Guarantee/smoothing c
 (monthly)                  guar_charge_rate_mth(t)         The same, monthly
 CumGC(t)                   guar_charge_cum_pp(t)           Cumulative guarantee charge
 (CumGC at t = 0)           guar_charge_cum_pp_init()       Charges taken before t = 0
+(CumGC entering year y)    guar_charge_cum_pp_py(y)        Its year's opening
 AS(t)                      asset_share(t)                  Asset share at the end of month t
 (the steps)                asset_share_at(t, timing)       The asset share inside month t
-AS(t-1)                    asset_share_at(t, BEF_PREM)   The balance month t opens with
+AS(t-1)                    asset_share_at(t, BEF_PREM)     The balance month t opens with
+(AS entering year y)       asset_share_py(y)               Its year's opening
 (AS at t = 0)              asset_share_init()              Asset share at the valuation
 M(t)                       misc_surplus_pp(t)              Estate distributions; 0 in base
 Q(t)                       unit_price(t)                   With-profits unit price
 (Q at t = 0)               unit_price_init()               Unit price at the valuation
+(Q entering year y)        unit_price_py(y)                Its year's opening
 U(t)                       units(t)                        Units held
 (U at t = 0)               units_init()                    Units held at the valuation
+(U entering year y)        units_py(y)                     Its year's opening
 FV(t), G(t)                guar_benefit_pp(t)              Guaranteed benefit
+(FV, G entering year y)    guar_benefit_pp_py(y)           Its year's opening
 FV(t-1), G(t-1)            guar_benefit_open(t)            The guarantee month t opens with
 G - SA                     attaching_bonus_init()          Reversionary bonus at t = 0
 (pre-MVR value)            policy_value_pp(t)              Guaranteed benefit + final bonus
@@ -290,16 +318,19 @@ sigma                      smooth_cap                      Year-on-year smoothin
 S(t)                       smoothed_payout(t)              Smoothed target payout
 S(t-1)                     smoothed_payout_open(t)         The payout month t opens with
 (S at t = 0)               smoothed_payout_init()          The payout at the valuation
+(S entering year y)        smoothed_payout_py(y)           Its year's opening
 (cap step)                 smoothed_payout_capped(t)       After the cap, before the corridor
 FB(t), TB(t)               final_bonus_pp(t)               Final or terminal bonus
 MVR(t)                     mvr_pp(t)                       Market value reduction, unapplied
 (applied)                  mvr_applied_pp(t)               Zero where the exit is MVR-free
 (guarantee dates)          is_guarantee_date(t)            MVR-free anniversary month
+(guarantee years)          is_guarantee_year(y)            Whether year y closes on one
 g_db                       death_benefit_factor            Bond death uplift, 1.01
 i_sv, v_sv                 surr_disc_rate                  Endowment surrender discount
 (none)                     policy_count()                  Policies the point stands for
 l(t)                       pols_if(t)                      In force at the start of month t
 (l at t = 0)               pols_if_init()                  Count in force at t = 0
+(l entering year y)        pols_if_py(y)                   Its year's opening
 (none)                     pols_new_biz(t)                 Policies issued in month t
 (none)                     pols_if_at(t, timing)           BEF_NB / BEF_DECR / BEF_SURR / AFT_DECR
 (none)                     pols_death(t)                   Deaths in month t
@@ -308,6 +339,7 @@ l(t)                       pols_if(t)                      In force at the start
 (payouts)                  claim_pp(t, kind)               Payout per claim by kind
 SM(t)                      smoothing_account(t)            Cumulative smoothing cost
 (SM at t = 0)              smoothing_account_init()        The same before t = 0, per policy
+(SM entering year y)       smoothing_account_py(y)         Its year's opening
 (cash flows)               premiums, claims, withdrawals   Probability-weighted flows
 E(t)                       expenses(t)                     Maintenance expense
 (none)                     inflation_factor(t)             Expense inflation factor
@@ -525,10 +557,19 @@ point to: an issue age of ``issue_age_min``, 18, or more, the youngest the morta
 rates, though the bond admits issue from 3 months; the bond's cover from issue to
 ``omega_age`` and the endowment's to a maturity no later than it, so that every attained
 age in cover is one the table rates; and a policy still in cover at the valuation date.
-``Data`` bounds future new business by ``future_horizon_mth``, 120 months. And
-:func:`proj_len` holds every Reference a formula reads through a bound, a power or a
-product to its domain, NaN and the infinities outside each, its docstring naming each
-domain and its reason.
+``Data`` bounds future new business by ``future_horizon_mth``, 120 months. The compiled
+model's caches are sized from the shipped References and table (``spec_sec.py``): a cover
+of at most 1,236 months, from issue at 18 to 121, the table's last age plus one, and a
+frame of at most 1,356, issued at most 120 months after the valuation date. Each
+Reference keeps its domain, and :func:`proj_len` refuses, by point and in both engines, a
+cover or a frame longer than the caches are sized for, so that no point is projected whose
+reads would pass a cache, raising ``IndexError`` where modelx projects, and every point
+whose cover and frame they hold projects, whatever the References. The cover's bound is
+conservative: it refuses a cover past 1,236 months even where a bond's units would run
+out within the caches, a departure from the in-force step reachable only through a
+lowered ``issue_age_min`` or a longer table. And :func:`proj_len` holds every Reference a
+formula reads through a bound, a power or a product to its domain, NaN and the infinities
+outside each, its docstring naming each domain and its reason.
 """
 
 from modelx.serialize.jsonvalues import *
@@ -585,8 +626,20 @@ def age_at_entry():
 
 
 def sex():
-    """The sex (M / F) of the model point."""
-    return model_point()["sex"]
+    """The sex (M / F) of the model point, as the table spells it.
+
+    A reporting cell (the Space docstring), which returns the ``sex`` column as read: no
+    projection cell reads it here, and :func:`mort_rate` reads the point's row of the
+    mortality table, :func:`mort_schedule`, instead.  It refuses any value but M and F, as
+    :mod:`~.WP_UK_S`'s :func:`chassis` and :func:`tax_basis` refuse theirs, so that it
+    returns text or raises, in either engine.  ``Data`` refuses any other sex as the table
+    is read, so the refusal here is met only past ``Data``'s checks; :mod:`~.WP_UK_S`'s
+    returns the column as read.
+    """
+    v = model_point()["sex"]
+    if v not in ("M", "F"):
+        raise ValueError("invalid sex")
+    return v
 
 
 def chassis_code():
@@ -699,16 +752,27 @@ def smoothed_payout_init():
     return float(model_point()["smoothed_payout_init"])
 
 
-def guarantee_years():
-    """The policy anniversaries at which an exit is MVR-free, as a tuple of years.
+def is_guarantee_year(y):
+    """Whether the anniversary closing policy year y is a guarantee date, an exit there
+    MVR-free.
 
-    Read from a semicolon-separated model point column, empty on the endowment chassis,
-    which ``Data`` requires, as it requires each year to be a whole number, 1 or more.
+    The one cell that reads ``Data.guarantee_flags``, the point's ``guarantee_dates``
+    decoded by policy year, where :mod:`~.WP_UK_S` parses the column into a tuple of years,
+    ``guarantee_years``, and tests a year's membership of it: 1 at each year the column
+    names, so that ``is_guarantee_year(y)`` is ``y in guarantee_years()``.  False below year
+    1, which no column names, and past ``Data.guarantee_year_last``, a year no cover
+    reaches, which the table does not hold, so that no read meets either end of it.
+    :func:`is_guarantee_date` reads it at the policy year of a declaration month, and
+    :func:`guarantee_imminent` at the year whose date is the next a month's window waits
+    for, so ``y`` runs from 1 to the year after the longest cover's last, 104 at the longest
+    cover :func:`proj_len` admits, 1,236 months (``spec_sec.py``).  Never True on the
+    endowment chassis, which ``Data`` holds to no guarantee dates.
     """
-    v = model_point()["guarantee_dates"]
-    if pd.isna(v):                                                   # noqa: F821
-        return ()
-    return tuple(int(float(s)) for s in str(v).split(";") if str(s).strip())
+    if y < 1 or y > data.guarantee_year_last():                      # noqa: F821
+        return False
+    return bool(data.guarantee_flags().loc[(point_id, y), "flag"] == 1)  # noqa: F821
+
+
 
 
 def wd_rate():
@@ -1272,7 +1336,7 @@ def is_guarantee_date(t):
     policy year the window is shut and an exit bears the market value reduction like any
     other - a distinction an annual grid could not draw.  False outside cover.
     """
-    return is_declaration_month(t) and policy_year(t) in guarantee_years()
+    return is_declaration_month(t) and is_guarantee_year(policy_year(t))
 
 
 def premium_pp(t):
@@ -1407,20 +1471,56 @@ def guar_charge_cum_pp(t):
 
     Since issue: :func:`guar_charge_cum_pp_init`, the charges taken before the valuation
     date, at :func:`t_entry`, and the month's charge added in each month after, one cell a
-    month.  Before :func:`t_entry`, on a policy in force, each month adds its charge to the
-    month before's from issue, as ``WP_UK_SEC`` carries it.  :mod:`~.WP_UK_S` opens at nil where its frame opens, so on a policy it reopens
+    month.  :mod:`~.WP_UK_S` opens at nil where its frame opens, so on a policy it reopens
     in force the cap's test reads only the charges since, and the charge runs on where
     the policy's own history has stopped it.  0 outside cover.  A cumulative that leaves
     the floats is refused in the month it first does, by
     :func:`guar_charge_cum_refusal`.
+
+    In the first month of a policy year after :func:`t_entry` the cumulative carried in is
+    the year's opening, :func:`guar_charge_cum_pp_py`, which is
+    ``guar_charge_cum_pp(t - 1)``, bit for bit: the chain blocked by policy year
+    (UKLIB-SEC-PLAN.md K12), so that a cold read runs one cell a month within its year and
+    two cells a year before it.
     """
     if not is_active(t):
         return 0.0
-    prev = guar_charge_cum_pp_init() if t == t_entry() else guar_charge_cum_pp(t - 1)
+    if t == t_entry():
+        prev = guar_charge_cum_pp_init()
+    elif duration_mth(t) % 12 == 0:
+        prev = guar_charge_cum_pp_py(policy_year(t))
+    else:
+        prev = guar_charge_cum_pp(t - 1)
     v = prev + guar_charge_pp(t)
     if not v - v == 0.0:
         return guar_charge_cum_refusal(t)
     return v
+
+
+def guar_charge_cum_pp_py(y):
+    """CumGC entering policy year y: the guarantee charges taken per policy to the end
+    of policy year y - 1.
+
+    The recursion blocked by policy year (UKLIB-SEC-PLAN.md K12), as ``ULB_UK_SEC``'s fund
+    and ``WOL_UK_SEC``'s counts are (*Record -- M10*, *Record -- M6*): it walks the months
+    of policy year ``y - 1`` on the books in ascending order, from the later of
+    :func:`t_entry` and the year's first month, asking :func:`guar_charge_cum_pp` of each,
+    so that each finds the month before cached and none runs a chain, and returns the year's
+    last month's, :func:`guar_charge_cum_pp`'s own value, bit for bit.  So a cold read runs
+    one cell a month back to its year's first month and two cells a year before it, where
+    one cell a month back to :func:`t_entry` would run the contract's longest cover, 1,236
+    months, on the compiled model's C stack.  :func:`guar_charge_cum_pp` and its refusal,
+    :func:`guar_charge_cum_refusal` read it in the first month of policy year ``y``, in
+    cover and after :func:`t_entry`, so ``y`` runs from 2 to the policy year of the longest
+    cover's last month, 103 at the longest cover :func:`proj_len` admits, 1,236 months
+    (``spec_sec.py``); no other cell reads it.
+    """
+    d = duration_mth_init()
+    first = max(t_entry(), 12 * (y - 2) - d)
+    last = 12 * (y - 1) - 1 - d
+    for s in range(first, last):
+        guar_charge_cum_pp(s)
+    return guar_charge_cum_pp(last)
 
 
 def guar_charge_cum_refusal(t):
@@ -1438,7 +1538,12 @@ def guar_charge_cum_refusal(t):
     """
     if not is_active(t):
         return 0.0
-    prev = guar_charge_cum_pp_init() if t == t_entry() else guar_charge_cum_pp(t - 1)
+    if t == t_entry():
+        prev = guar_charge_cum_pp_init()
+    elif duration_mth(t) % 12 == 0:
+        prev = guar_charge_cum_pp_py(policy_year(t))
+    else:
+        prev = guar_charge_cum_pp(t - 1)
     v = prev + guar_charge_pp(t)
     if not v - v == 0.0:
         raise ValueError(
@@ -1564,10 +1669,20 @@ def asset_share(t):
 
     A balance whose month leaves the floats is refused there, before its floor, which
     would read ``-inf`` or a NaN as an exhausted share, by :func:`asset_share_refusal`.
+
+    In the first month of a policy year after :func:`t_entry` the balance carried in is the
+    year's opening, :func:`asset_share_py`, which is ``asset_share(t - 1)``, bit for bit:
+    the chain blocked by policy year (UKLIB-SEC-PLAN.md K12), so that a cold read runs one
+    cell a month within its year and two cells a year before it.
     """
     if not is_active(t):
         return 0.0
-    opened = asset_share_init() if t == t_entry() else asset_share(t - 1)
+    if t == t_entry():
+        opened = asset_share_init()
+    elif duration_mth(t) % 12 == 0:
+        opened = asset_share_py(policy_year(t))
+    else:
+        opened = asset_share(t - 1)
     before = opened + premium_pp(t) - wd_as_pp(t)
     after_return = before * (1.0 + fund_return_mth())
     after_charge = after_return * (1.0 - amc_rate_mth() - guar_charge_rate_mth(t))
@@ -1576,6 +1691,30 @@ def asset_share(t):
     if not after_mc - after_mc == 0.0:
         return asset_share_refusal(t)
     return max(0.0, after_mc)
+
+
+def asset_share_py(y):
+    """AS entering policy year y: the asset share policy year y - 1 closes on.
+
+    The recursion blocked by policy year (UKLIB-SEC-PLAN.md K12), as ``ULB_UK_SEC``'s fund
+    and ``WOL_UK_SEC``'s counts are (*Record -- M10*, *Record -- M6*): it walks the months
+    of policy year ``y - 1`` on the books in ascending order, from the later of
+    :func:`t_entry` and the year's first month, asking :func:`asset_share` of each, so that
+    each finds the month before cached and none runs a chain, and returns the year's last
+    month's, :func:`asset_share`'s own value, bit for bit.  So a cold read runs one cell a
+    month back to its year's first month and two cells a year before it, where one cell a
+    month back to :func:`t_entry` would run the contract's longest cover, 1,236 months, on
+    the compiled model's C stack.  :func:`asset_share` read it in the first month of policy
+    year ``y``, in cover and after :func:`t_entry`, so ``y`` runs from 2 to the policy year
+    of the longest cover's last month, 103 at the longest cover :func:`proj_len` admits,
+    1,236 months (``spec_sec.py``); no other cell reads it.
+    """
+    d = duration_mth_init()
+    first = max(t_entry(), 12 * (y - 2) - d)
+    last = 12 * (y - 1) - 1 - d
+    for s in range(first, last):
+        asset_share(s)
+    return asset_share(last)
 
 
 def asset_share_refusal(t):
@@ -1615,14 +1754,49 @@ def unit_price(t):
     one cell a month after it.  The endowment carries its guarantee as an amount rather
     than a price, and no formula reads this on it.  0 outside cover.  A price that leaves
     the floats is refused in the month it first does, by :func:`unit_price_refusal`.
+
+    In the first month of a policy year after :func:`t_entry` the price carried in is the
+    year's opening, :func:`unit_price_py`, which is ``unit_price(t - 1)``, bit for bit: the
+    chain blocked by policy year (UKLIB-SEC-PLAN.md K12), so that a cold read runs one
+    cell a month within its year and two cells a year before it.
     """
     if not is_active(t):
         return 0.0
-    q = unit_price_init() if t == t_entry() else unit_price(t - 1)
+    if t == t_entry():
+        q = unit_price_init()
+    elif duration_mth(t) % 12 == 0:
+        q = unit_price_py(policy_year(t))
+    else:
+        q = unit_price(t - 1)
     v = q * (1.0 + bonus_rate(t)) if is_declaration_month(t) else q
     if not v - v == 0.0:
         return unit_price_refusal(t)
     return v
+
+
+def unit_price_py(y):
+    """Q entering policy year y: the unit price policy year y - 1 closes on.
+
+    The recursion blocked by policy year (UKLIB-SEC-PLAN.md K12), as ``ULB_UK_SEC``'s fund
+    and ``WOL_UK_SEC``'s counts are (*Record -- M10*, *Record -- M6*): it walks the months
+    of policy year ``y - 1`` on the books in ascending order, from the later of
+    :func:`t_entry` and the year's first month, asking :func:`unit_price` of each, so that
+    each finds the month before cached and none runs a chain, and returns the year's last
+    month's, :func:`unit_price`'s own value, bit for bit.  So a cold read runs one cell a
+    month back to its year's first month and two cells a year before it, where one cell a
+    month back to :func:`t_entry` would run the contract's longest cover, 1,236 months, on
+    the compiled model's C stack.  :func:`unit_price` and its refusal,
+    :func:`unit_price_refusal` read it in the first month of policy year ``y``, in cover and
+    after :func:`t_entry`, so ``y`` runs from 2 to the policy year of the longest cover's
+    last month, 103 at the longest cover :func:`proj_len` admits, 1,236 months
+    (``spec_sec.py``); no other cell reads it.
+    """
+    d = duration_mth_init()
+    first = max(t_entry(), 12 * (y - 2) - d)
+    last = 12 * (y - 1) - 1 - d
+    for s in range(first, last):
+        unit_price(s)
+    return unit_price(last)
 
 
 def unit_price_refusal(t):
@@ -1636,7 +1810,12 @@ def unit_price_refusal(t):
     """
     if not is_active(t):
         return 0.0
-    q = unit_price_init() if t == t_entry() else unit_price(t - 1)
+    if t == t_entry():
+        q = unit_price_init()
+    elif duration_mth(t) % 12 == 0:
+        q = unit_price_py(policy_year(t))
+    else:
+        q = unit_price(t - 1)
     v = q * (1.0 + bonus_rate(t)) if is_declaration_month(t) else q
     if not v - v == 0.0:
         raise ValueError(
@@ -1656,10 +1835,20 @@ def units(t):
     month after it.  Nil on the endowment chassis, which carries its guarantee as an
     amount rather than as units at a price, and outside cover.  Units that leave the
     floats are refused in the month they first do, by :func:`units_refusal`.
+
+    In the first month of a policy year after :func:`t_entry` the units carried in is the
+    year's opening, :func:`units_py`, which is ``units(t - 1)``, bit for bit: the
+    chain blocked by policy year (UKLIB-SEC-PLAN.md K12), so that a cold read runs one
+    cell a month within its year and two cells a year before it.
     """
     if not is_unitised() or not is_active(t):
         return 0.0
-    u = units_init() if t == t_entry() else units(t - 1)
+    if t == t_entry():
+        u = units_init()
+    elif duration_mth(t) % 12 == 0:
+        u = units_py(policy_year(t))
+    else:
+        u = units(t - 1)
     q = unit_price_init() if t == t_entry() else unit_price(t - 1)
     if q <= 0.0:
         return u
@@ -1667,6 +1856,30 @@ def units(t):
     if not v - v == 0.0:
         return units_refusal(t)
     return v
+
+
+def units_py(y):
+    """U entering policy year y: the units policy year y - 1 closes on.
+
+    The recursion blocked by policy year (UKLIB-SEC-PLAN.md K12), as ``ULB_UK_SEC``'s fund
+    and ``WOL_UK_SEC``'s counts are (*Record -- M10*, *Record -- M6*): it walks the months
+    of policy year ``y - 1`` on the books in ascending order, from the later of
+    :func:`t_entry` and the year's first month, asking :func:`units` of each, so that each
+    finds the month before cached and none runs a chain, and returns the year's last
+    month's, :func:`units`'s own value, bit for bit.  So a cold read runs one cell a month
+    back to its year's first month and two cells a year before it, where one cell a month
+    back to :func:`t_entry` would run the contract's longest cover, 1,236 months, on the
+    compiled model's C stack.  :func:`units` and its refusal, :func:`units_refusal` read it
+    in the first month of policy year ``y``, in cover and after :func:`t_entry`, so ``y``
+    runs from 2 to the policy year of the longest cover's last month, 103 at the longest
+    cover :func:`proj_len` admits, 1,236 months (``spec_sec.py``); no other cell reads it.
+    """
+    d = duration_mth_init()
+    first = max(t_entry(), 12 * (y - 2) - d)
+    last = 12 * (y - 1) - 1 - d
+    for s in range(first, last):
+        units(s)
+    return units(last)
 
 
 def units_refusal(t):
@@ -1680,7 +1893,12 @@ def units_refusal(t):
     """
     if not is_unitised() or not is_active(t):
         return 0.0
-    u = units_init() if t == t_entry() else units(t - 1)
+    if t == t_entry():
+        u = units_init()
+    elif duration_mth(t) % 12 == 0:
+        u = units_py(policy_year(t))
+    else:
+        u = units(t - 1)
     q = unit_price_init() if t == t_entry() else unit_price(t - 1)
     if q <= 0.0:
         return u
@@ -1708,18 +1926,54 @@ def guar_benefit_pp(t):
     after it, so that its chain is one cell a month, where :mod:`~.WP_UK_S`'s runs through
     :func:`guar_benefit_open`, two.  0 outside cover.  A guarantee that leaves the floats
     is refused in the month it first does, by :func:`guar_benefit_refusal`.
+
+    In the first month of a policy year after :func:`t_entry` the endowment's guarantee
+    carried in is the year's opening, :func:`guar_benefit_pp_py`, which is
+    ``guar_benefit_pp(t - 1)``, bit for bit: the chain blocked by policy year
+    (UKLIB-SEC-PLAN.md K12), so that a cold read runs one cell a month within its year and
+    two cells a year before it.
     """
     if not is_active(t):
         return 0.0
     if is_unitised():
         v = units(t) * unit_price(t)
     else:
-        g = (sum_assured() + attaching_bonus_init()) if t == t_entry() else (
-            guar_benefit_pp(t - 1))
+        if t == t_entry():
+            g = sum_assured() + attaching_bonus_init()
+        elif duration_mth(t) % 12 == 0:
+            g = guar_benefit_pp_py(policy_year(t))
+        else:
+            g = guar_benefit_pp(t - 1)
         v = g * (1.0 + bonus_rate(t)) if is_declaration_month(t) else g
     if not v - v == 0.0:
         return guar_benefit_refusal(t)
     return v
+
+
+def guar_benefit_pp_py(y):
+    """G entering policy year y, on the endowment: the guarantee policy year y - 1 closes
+    on.
+
+    The recursion blocked by policy year (UKLIB-SEC-PLAN.md K12), as ``ULB_UK_SEC``'s fund
+    and ``WOL_UK_SEC``'s counts are (*Record -- M10*, *Record -- M6*): it walks the months
+    of policy year ``y - 1`` on the books in ascending order, from the later of
+    :func:`t_entry` and the year's first month, asking :func:`guar_benefit_pp` of each, so
+    that each finds the month before cached and none runs a chain, and returns the year's
+    last month's, :func:`guar_benefit_pp`'s own value, bit for bit.  So a cold read runs one
+    cell a month back to its year's first month and two cells a year before it, where one
+    cell a month back to :func:`t_entry` would run the contract's longest cover, 1,236
+    months, on the compiled model's C stack.  :func:`guar_benefit_pp` and its refusal,
+    :func:`guar_benefit_refusal` read it in the first month of policy year ``y``, in cover
+    and after :func:`t_entry`, so ``y`` runs from 2 to the policy year of the longest
+    cover's last month, 103 at the longest cover :func:`proj_len` admits, 1,236 months
+    (``spec_sec.py``); no other cell reads it.
+    """
+    d = duration_mth_init()
+    first = max(t_entry(), 12 * (y - 2) - d)
+    last = 12 * (y - 1) - 1 - d
+    for s in range(first, last):
+        guar_benefit_pp(s)
+    return guar_benefit_pp(last)
 
 
 def guar_benefit_refusal(t):
@@ -1742,8 +1996,12 @@ def guar_benefit_refusal(t):
                 f"point_id {point_id}: the guaranteed benefit guar_benefit_pp({t}) is {v}, "  # noqa: F821
                 f"not a finite number, from {units(t)} units at the price {unit_price(t)}")
         return v
-    g = (sum_assured() + attaching_bonus_init()) if t == t_entry() else (
-        guar_benefit_pp(t - 1))
+    if t == t_entry():
+        g = sum_assured() + attaching_bonus_init()
+    elif duration_mth(t) % 12 == 0:
+        g = guar_benefit_pp_py(policy_year(t))
+    else:
+        g = guar_benefit_pp(t - 1)
     v = g * (1.0 + bonus_rate(t)) if is_declaration_month(t) else g
     if not v - v == 0.0:
         raise ValueError(
@@ -1820,16 +2078,22 @@ def bonus_supportable(t):
     only when ``bonus_rule_on`` is set.
 
     The growth factor ``(1 + r_e)^m`` is raised once and read twice, the float
-    :mod:`~.WP_UK_S` raises twice, and ``bonus_horizon`` is read as the ``int`` it is.  A
-    factor past the largest float, which only a return or a horizon past every bond's
-    makes, is refused, naming the point and the References: Python's power raises
-    ``OverflowError`` there, naming neither, and C's gives an infinity
-    (``PA_UK_SEC``'s form, *Record — M11*).  So is a factor below the smallest float, which
-    a horizon long enough makes of a return net of charges below 0, and which would read as
-    no asset share at the horizon.  So is a rate past the floats, which a
-    projected asset share or a target past them makes.
+    :mod:`~.WP_UK_S` raises twice.  ``bonus_horizon`` is read as it is, an integer, which
+    :func:`proj_len` holds it to be, so that ``m`` is a C integer compiled, and printed as
+    the ``int`` it is: a whole number written as a float, ``10.0``, raises and divides as
+    ``10`` does.  A factor past the largest float, which only a return or a horizon past
+    every bond's makes, is refused, naming the point and the References: Python's power
+    raises ``OverflowError`` there, naming neither, and C's gives an infinity, so where the
+    power is infinite from a finite base the cell calls Python's own, uslib's M22 form
+    (USLIB-SEC-PLAN.md, *Record -- M22*), which raises the same ``OverflowError`` in the
+    compiled model as in modelx, and the one ``except`` around both turns it into the
+    refusal, in either engine, ``PA_UK_SEC``'s form (*Record — M11*, *Record — M12*);
+    modelx never reaches the call, its own power raising first.  So is a factor below the
+    smallest float, which a horizon long enough makes of a return net of charges below 0,
+    and which would read as no asset share at the horizon.  So is a rate past the floats,
+    which a projected asset share or a target past them makes.
     """
-    m = (int(bonus_horizon) if is_unitised()                         # noqa: F821
+    m = (bonus_horizon if is_unitised()                              # noqa: F821
          else max(1, policy_term() - policy_year(t)))
     r_e = fund_return() - amc_rate - guar_charge_rate(t)             # noqa: F821
     base = 1.0 + r_e
@@ -2012,7 +2276,7 @@ def mort_rate(t):
     """
     if not is_active(t):
         return 0.0
-    x = min(age(t), int(omega_age))                                  # noqa: F821
+    x = min(age(t), omega_age)                                  # noqa: F821
     if x < data.mort_age_first() or x > data.mort_age_last():        # noqa: F821
         raise ValueError(f"point_id {point_id}: mort_table.csv has no rate at "  # noqa: F821
                          f"attained age {x}")
@@ -2129,7 +2393,12 @@ def smoothed_payout(t):
     """
     if not is_active(t):
         return 0.0
-    prev = smoothed_payout_init() if t == t_entry() else smoothed_payout(t - 1)
+    if t == t_entry():
+        prev = smoothed_payout_init()
+    elif duration_mth(t) % 12 == 0:
+        prev = smoothed_payout_py(policy_year(t))
+    else:
+        prev = smoothed_payout(t - 1)
     as_t = asset_share(t)
     if prev <= 0.0:
         capped = as_t
@@ -2139,6 +2408,30 @@ def smoothed_payout(t):
     lo = corridor_lo * as_t                                          # noqa: F821
     hi = corridor_hi * as_t                                          # noqa: F821
     return max(lo, min(hi, capped))
+
+
+def smoothed_payout_py(y):
+    """S entering policy year y: the smoothed payout policy year y - 1 closes on.
+
+    The recursion blocked by policy year (UKLIB-SEC-PLAN.md K12), as ``ULB_UK_SEC``'s fund
+    and ``WOL_UK_SEC``'s counts are (*Record -- M10*, *Record -- M6*): it walks the months
+    of policy year ``y - 1`` on the books in ascending order, from the later of
+    :func:`t_entry` and the year's first month, asking :func:`smoothed_payout` of each, so
+    that each finds the month before cached and none runs a chain, and returns the year's
+    last month's, :func:`smoothed_payout`'s own value, bit for bit.  So a cold read runs one
+    cell a month back to its year's first month and two cells a year before it, where one
+    cell a month back to :func:`t_entry` would run the contract's longest cover, 1,236
+    months, on the compiled model's C stack.  :func:`smoothed_payout` read it in the first
+    month of policy year ``y``, in cover and after :func:`t_entry`, so ``y`` runs from 2 to
+    the policy year of the longest cover's last month, 103 at the longest cover
+    :func:`proj_len` admits, 1,236 months (``spec_sec.py``); no other cell reads it.
+    """
+    d = duration_mth_init()
+    first = max(t_entry(), 12 * (y - 2) - d)
+    last = 12 * (y - 1) - 1 - d
+    for s in range(first, last):
+        smoothed_payout(s)
+    return smoothed_payout(last)
 
 
 def smoothed_payout_open(t):
@@ -2283,16 +2576,25 @@ def surr_rate_base(t):
     Read from the chassis's own row of the lapse table, ``Data.lapse_table_by_number`` at
     :func:`chassis_code`, whose key is the **contractual policy year** - a 1-based label,
     so month t reads row ``policy_year(t)``, on the policy clock; policy years beyond the
-    table take its last row, ``Data.lapse_last_year``, which checks the table first.  A drafting construction: no
-    public UK with-profits lapse experience was retrieved.  0 outside cover, where no
-    policy year is read.
+    table take its last row, ``Data.lapse_last_year_by_chassis``, which checks the table first.  A
+    drafting construction: no public UK with-profits lapse experience was retrieved.  0
+    outside cover, where no policy year is read.
     """
     if not is_active(t):
         return 0.0
-    last = int(data.lapse_last_year().loc[chassis_code(), "policy_year"])  # noqa: F821
-    y = min(policy_year(t), last)
-    return float(data.lapse_table_by_number().loc[                   # noqa: F821
-        (chassis_code(), y), "lapse_rate"])
+    y = min(policy_year(t), lapse_last_year())
+    return float(data.lapse_table_by_number().loc[(chassis_code(), y), "lapse_rate"])  # noqa: F821
+
+
+def lapse_last_year():
+    """The last policy year the lapse table gives the point's chassis a rate for.
+
+    ``Data.lapse_last_year_by_chassis`` at the point's chassis, :func:`chassis_code`: the extent of
+    the chassis's own rows, which :func:`surr_rate_base` reads every later policy year at,
+    as :mod:`~.WP_UK_S`'s ``tbl.index.max()`` does on the chassis's rows, and which
+    ``Data`` asks the table's check of before it is read.
+    """
+    return int(data.lapse_last_year_by_chassis().loc[chassis_code(), "policy_year"])  # noqa: F821
 
 
 def mvr_deterrent(t):
@@ -2339,8 +2641,18 @@ def guarantee_imminent(t):
     put the window in the wrong months of a policy in force.  On the annual grid this was
     the single period before a guarantee-date period, which is the same window counted in
     years.
+
+    One year meets the test in any month, the window being twelve months long:
+    ``g = (duration_mth(t) + 13) // 12``, floor division, the policy year of the month
+    itself in its first eleven months and the year after in its twelfth, whose own date
+    falls at its end, a month the window does not hold.  So the cell asks
+    :func:`is_guarantee_year` of that year alone, where :mod:`~.WP_UK_S` asks ``any()``
+    over a generator of its tuple of years, which compiles to no C: the same answer, in
+    every month, before issue and past cover among them.  A year below 1 is no guarantee
+    date, and is not asked.
     """
-    if any(0 < 12 * g - 1 - duration_mth(t) <= 12 for g in guarantee_years()):
+    g = (duration_mth(t) + 13) // 12
+    if g >= 1 and is_guarantee_year(g):
         return guarantee_imminent_factor                             # noqa: F821
     return 1.0
 
@@ -2427,7 +2739,9 @@ def pols_if_at(t, timing):
             return 0.0
         if t == t_entry():
             return pols_if_init()
-        return ((pols_if_at(t - 1, BEF_NB) + pols_new_biz(t - 1))
+        if duration_mth(t) % 12 == 0:
+            return pols_if_py(policy_year(t))
+        return ((pols_if_at(t - 1, BEF_NB) + pols_new_biz(t - 1))       # noqa: F821
                 * (1.0 - mort_rate_mth(t - 1)) * (1.0 - surr_rate_mth(t - 1)))
     if timing == BEF_DECR:
         return pols_if_at(t, BEF_NB) + pols_new_biz(t)
@@ -2440,6 +2754,30 @@ def pols_if_at(t, timing):
             return 0.0
         return pols_if_at(t + 1, BEF_NB)
     raise ValueError("invalid timing")
+
+
+def pols_if_py(y):
+    """The count carried into policy year y: the survivors of policy year y - 1.
+
+    The count's recursion blocked by policy year (UKLIB-SEC-PLAN.md K12), as
+    ``ULB_UK_SEC``'s and ``WOL_UK_SEC``'s counts are (*Record -- M10*, *Record -- M6*): it
+    walks the months of policy year ``y - 1`` on the books in ascending order, from the
+    later of :func:`t_entry` and the year's first month, asking the count carried into each,
+    ``pols_if_at(s, BEF_NB)``, so that each finds the month before cached, and returns the
+    count carried out of the year's last month, ``BEF_NB`` plus :func:`pols_new_biz` there,
+    less its deaths and surrenders: the product ``pols_if_at(t, BEF_NB)`` forms at the next
+    month, in the same order, bit for bit.  ``pols_if_at(t, BEF_NB)`` reads it in the first
+    month of policy year ``y``, in cover, in the frame and after :func:`t_entry`, so ``y``
+    runs from 2 to the policy year of the longest cover's last month, 103 at the longest
+    cover :func:`proj_len` admits, 1,236 months (``spec_sec.py``); no other cell reads it.
+    """
+    d = duration_mth_init()
+    first = max(t_entry(), 12 * (y - 2) - d)
+    last = 12 * (y - 1) - 1 - d
+    for s in range(first, last):
+        pols_if_at(s, BEF_NB)                                        # noqa: F821
+    return ((pols_if_at(last, BEF_NB) + pols_new_biz(last))           # noqa: F821
+            * (1.0 - mort_rate_mth(last)) * (1.0 - surr_rate_mth(last)))
 
 
 def pols_new_biz(t):
@@ -2548,23 +2886,40 @@ def withdrawals(t):
 
 
 def claims(t, kind):
-    """Benefit outgo in month t, by kind; the total at ``ALL``.
+    """Benefit outgo in month t, by kind; the total when kind is omitted.
 
     ``DEATH``, ``SURRENDER`` and ``MATURITY`` weight :func:`claim_pp` by the
     corresponding decrement.  ``GUARANTEE`` is not a separate outgo: a guarantee-date
-    exit *is* a surrender, paid MVR-free, so it is already inside the surrender line.
-    ``ALL`` is the sum of the three.  A claim of a kind, or the total, past the largest
-    float is refused in the month it first is, naming what makes it.
+    exit *is* a surrender, paid MVR-free, so it is already inside the surrender line.  A
+    claim of a kind, or the total, past the largest float is refused in the month it
+    first is, naming what makes it.
     """
     if kind == ALL:                                                  # noqa: F821
-        v = sum(claims(t, k) for k in (DEATH, SURRENDER, MATURITY))  # noqa: F821
-        if not v - v == 0.0:
+        f = 0.0 + claims(t, DEATH)                                   # noqa: F821
+        c = 0.0
+        x = claims(t, SURRENDER)                                     # noqa: F821
+        s = f + x
+        if abs(f) >= abs(x):
+            c = c + ((f - s) + x)
+        else:
+            c = c + ((x - s) + f)
+        f = s
+        x = claims(t, MATURITY)                                      # noqa: F821
+        s = f + x
+        if abs(f) >= abs(x):
+            c = c + ((f - s) + x)
+        else:
+            c = c + ((x - s) + f)
+        f = s
+        if c != 0.0 and abs(c) <= 1.7976931348623157e308:
+            f = f + c
+        if not f - f == 0.0:
             raise ValueError(
-                f"point_id {point_id}: the claims claims({t}, ALL) are {v}, not a finite "  # noqa: F821
+                f"point_id {point_id}: the claims claims({t}, ALL) are {f}, not a finite "
                 f"number, from the death, surrender and maturity claims "
                 f"{claims(t, DEATH)}, {claims(t, SURRENDER)} and "     # noqa: F821
                 f"{claims(t, MATURITY)}")                            # noqa: F821
-        return v
+        return f
     if kind == DEATH:
         n = pols_death(t)
     elif kind == SURRENDER:
@@ -2652,24 +3007,57 @@ def smoothing_account(t):
 
     Since issue: at :func:`t_entry` the cost of the exits before the valuation date,
     :func:`smoothing_account_init` per policy times :func:`pols_if_init`, the policies in
-    force at it, and each month's cost added after, one cell a month.  Before
-    :func:`t_entry`, on a policy in force, each month adds its cost to the month before's
-    from issue, as ``WP_UK_SEC`` carries it.  :mod:`~.WP_UK_S` opens at nil where its frame opens.  A sum over the exits of the count, it is 0
+    force at it, and each month's cost added after, one cell a month.  :mod:`~.WP_UK_S`
+    opens at nil where its frame opens.  A sum over the exits of the count, it is 0
     outside the frame, as the count is: before issue, and from ``t = proj_len()`` on.  It
     asks for the frame before it reads the month before, so that a cold call meets the
     frame's search for the units' exhaustion at its own month, not at the foot of the
     account's chain, where the search's reads of the asset share for the bonus rule would
     run beneath every month of it.  An account that leaves the floats is refused in the
     month it first does, by :func:`smoothing_account_refusal`.
+
+    In the first month of a policy year after :func:`t_entry` the account carried in is the
+    year's opening, :func:`smoothing_account_py`, which is ``smoothing_account(t - 1)``, bit
+    for bit: the chain blocked by policy year (UKLIB-SEC-PLAN.md K12), so that a cold read
+    runs one cell a month within its year and two cells a year before it.
     """
     if not is_active(t) or t >= proj_len():
         return 0.0
-    prev = (smoothing_account_init() * pols_if_init() if t == t_entry()
-            else smoothing_account(t - 1))
+    if t == t_entry():
+        prev = smoothing_account_init() * pols_if_init()
+    elif duration_mth(t) % 12 == 0:
+        prev = smoothing_account_py(policy_year(t))
+    else:
+        prev = smoothing_account(t - 1)
     v = prev + smoothing_cost(t)
     if not v - v == 0.0:
         return smoothing_account_refusal(t)
     return v
+
+
+def smoothing_account_py(y):
+    """SM entering policy year y: the smoothing account policy year y - 1 closes on.
+
+    The recursion blocked by policy year (UKLIB-SEC-PLAN.md K12), as ``ULB_UK_SEC``'s fund
+    and ``WOL_UK_SEC``'s counts are (*Record -- M10*, *Record -- M6*): it walks the months
+    of policy year ``y - 1`` on the books in ascending order, from the later of
+    :func:`t_entry` and the year's first month, asking :func:`smoothing_account` of each, so
+    that each finds the month before cached and none runs a chain, and returns the year's
+    last month's, :func:`smoothing_account`'s own value, bit for bit.  So a cold read runs
+    one cell a month back to its year's first month and two cells a year before it, where
+    one cell a month back to :func:`t_entry` would run the contract's longest cover, 1,236
+    months, on the compiled model's C stack.  :func:`smoothing_account` and its refusal,
+    :func:`smoothing_account_refusal` read it in the first month of policy year ``y``, in
+    cover and after :func:`t_entry`, so ``y`` runs from 2 to the policy year of the longest
+    cover's last month, 103 at the longest cover :func:`proj_len` admits, 1,236 months
+    (``spec_sec.py``); no other cell reads it.
+    """
+    d = duration_mth_init()
+    first = max(t_entry(), 12 * (y - 2) - d)
+    last = 12 * (y - 1) - 1 - d
+    for s in range(first, last):
+        smoothing_account(s)
+    return smoothing_account(last)
 
 
 def smoothing_account_refusal(t):
@@ -2684,8 +3072,12 @@ def smoothing_account_refusal(t):
     """
     if not is_active(t) or t >= proj_len():
         return 0.0
-    prev = (smoothing_account_init() * pols_if_init() if t == t_entry()
-            else smoothing_account(t - 1))
+    if t == t_entry():
+        prev = smoothing_account_init() * pols_if_init()
+    elif duration_mth(t) % 12 == 0:
+        prev = smoothing_account_py(policy_year(t))
+    else:
+        prev = smoothing_account(t - 1)
     v = prev + smoothing_cost(t)
     if not v - v == 0.0:
         raise ValueError(
@@ -2732,8 +3124,12 @@ def check_pols_roll_fwd():
     force at the valuation date or issued after it, since the residual accumulates
     rounding on that many policies.
     """
-    return all(abs(check_pols_roll_fwd_resid(t)) <= 1e-10 * max(policy_count(), 1.0)
-               for t in range(proj_len()))
+    end = proj_len()
+    tol = 1e-10 * max(policy_count(), 1.0)
+    for t in range(end):
+        if not abs(check_pols_roll_fwd_resid(t)) <= tol:
+            return False
+    return True
 
 
 def check_asset_share_roll_fwd_resid(t):
@@ -2760,8 +3156,11 @@ def check_asset_share_roll_fwd_resid(t):
 
 def check_asset_share_roll_fwd():
     """True when the asset share recursion closes in every month of the frame."""
-    return all(abs(check_asset_share_roll_fwd_resid(t)) <= 1e-8
-               for t in range(proj_len()))
+    end = proj_len()
+    for t in range(end):
+        if not abs(check_asset_share_roll_fwd_resid(t)) <= 1e-8:
+            return False
+    return True
 
 
 def check_fb_mvr_exclusive():
@@ -2772,8 +3171,11 @@ def check_fb_mvr_exclusive():
     produce both, and would then pay a final bonus and deduct a reduction on the same
     exit.
     """
-    return all(min(final_bonus_pp(t), mvr_pp(t)) <= 1e-9
-               for t in range(proj_len()))
+    end = proj_len()
+    for t in range(end):
+        if not min(final_bonus_pp(t), mvr_pp(t)) <= 1e-9:
+            return False
+    return True
 
 
 def check_mvr_bound():
@@ -2782,8 +3184,11 @@ def check_mvr_bound():
     It may not exceed the excess of the unit value over the underlying asset value,
     ``max(0, GB - AS)``.  The bound is a conduct rule, not a modelling nicety.
     """
-    return all(mvr_pp(t) <= max(0.0, guar_benefit_pp(t) - asset_share(t)) + 1e-9
-               for t in range(proj_len()))
+    end = proj_len()
+    for t in range(end):
+        if not mvr_pp(t) <= max(0.0, guar_benefit_pp(t) - asset_share(t)) + 1e-9:
+            return False
+    return True
 
 
 def check_fund_nonneg():
@@ -2796,8 +3201,11 @@ def check_fund_nonneg():
     enough to read past.  :func:`wd_pp` caps the withdrawal at the fund and
     :func:`proj_len` stops at exhaustion; this asserts that they worked.
     """
-    return all(units(t) >= -1e-9 and asset_share(t) >= -1e-9
-               for t in range(proj_len()))
+    end = proj_len()
+    for t in range(end):
+        if not (units(t) >= -1e-9 and asset_share(t) >= -1e-9):
+            return False
+    return True
 
 
 def check_payout_corridor():

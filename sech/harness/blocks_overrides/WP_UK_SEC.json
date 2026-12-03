@@ -1,18 +1,114 @@
 {
- "Data.lapse_last_year": ["3", "per-chassis last lapse year as a frame keyed by chassis, read by .loc, not a 2-slot array; Projection.lapse_last_year folded into surr_rate_base, one move"],
- "Data.guarantee_flags": ["7", "padded policy x year flag array replaced by the list-valued Projection.guarantee_years read from the row"],
- "Projection.guarantee_years": ["7", "list-valued cell, the row's guarantee years as a tuple, in place of the padded Data.guarantee_flags"],
- "Projection.is_guarantee_year": ["8", "flag lookup with its year-range guard removed; the test moved into guarantee_imminent as any() over guarantee_years, one move"],
- "Projection.guarantee_imminent": ["8", "any() over guarantee_years in place of the is_guarantee_year flag test, moved in from the removed is_guarantee_year"],
- "Projection.lapse_last_year": ["3", "the 2-slot array read removed; surr_rate_base reads data.lapse_last_year by .loc, one move with Data.lapse_last_year"],
- "Projection.is_unitised": ["2", "compares the row's chassis text in place of the chassis code against the UWP_BOND constant"],
- "Projection.guar_charge_cum_pp": ["B", "year-step call to the removed guar_charge_cum_pp_py dropped, if/else to a conditional as SE writes it"],
- "Projection.guar_charge_cum_refusal": ["B", "year-step call to the removed guar_charge_cum_pp_py dropped, if/else to a conditional as SE writes it"],
- "Projection.smoothing_account": ["B", "year-step call to the removed smoothing_account_py dropped, if/else to a conditional as SE writes it"],
- "Projection.smoothing_account_refusal": ["B", "year-step call to the removed smoothing_account_py dropped, if/else to a conditional as SE writes it"],
- "Projection.check_pols_roll_fwd": ["8", "all() over a generator in place of a hand loop, as SE writes it (B)"],
- "Projection.check_asset_share_roll_fwd": ["8", "all() over a generator in place of a hand loop, as SE writes it (B)"],
- "Projection.check_fb_mvr_exclusive": ["8", "all() over a generator in place of a hand loop, as SE writes it (B)"],
- "Projection.check_mvr_bound": ["8", "all() over a generator in place of a hand loop, as SE writes it (B)"],
- "Projection.check_fund_nonneg": ["8", "all() over a generator in place of a hand loop, as SE writes it (B)"]
+ "Data.lapse_last_year": [
+  "3",
+  "per-chassis last-year array removed for the table keyed by chassis, lapse_last_year_by_chassis (a new name: modelx-cython prepares a Data table only when no Projection cell shares its name), one move with it"
+ ],
+ "Data.guarantee_flags": [
+  "3",
+  "the padded policy x year flag array as a table keyed by (point_id, policy year), in place of a row by position"
+ ],
+ "Projection.is_guarantee_year": [
+  "3",
+  "keyed .loc read of Data.guarantee_flags at (point_id, y), in place of the [idx, y] array read"
+ ],
+ "Projection.lapse_last_year": [
+  "3",
+  "the chassis's last year read from Data.lapse_last_year_by_chassis by .loc at the chassis code, in place of the 2-slot array element"
+ ],
+ "Projection.is_unitised": [
+  "2",
+  "compares the row's chassis text in place of the chassis code against the UWP_BOND constant"
+ ],
+ "Projection.guar_charge_cum_refusal": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.smoothing_account_refusal": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.premium_pp": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.wd_as_pp": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.misc_surplus_pp": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.asset_share_refusal": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.unit_price_refusal": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.units_refusal": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.guar_benefit_refusal": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.guar_benefit_open": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.bonus_supportable": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.cost_of_bonus_pp": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.shareholder_transfer_pp": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.death_guar_pp": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.claim_pp": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.inflation_factor": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.premiums": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.withdrawals": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.expenses": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.shareholder_transfers": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.smoothing_cost": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Projection.net_cf": [
+  "1",
+  "point_id() read as the point_id Reference only"
+ ],
+ "Data.lapse_last_year_by_chassis": [
+  "3",
+  "the per-chassis last year as a table keyed by chassis, read by .loc in Projection.lapse_last_year; moved from the removed Data.lapse_last_year with its table check"
+ ]
 }
