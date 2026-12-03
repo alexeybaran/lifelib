@@ -181,11 +181,13 @@ the same name on both sides of the Atlantic. What running in force adds is named
 policy months completed at the valuation date, takes ``UL_US_S``'s name, and each
 opening-state column is ``<cell>_init``, the cell it opens with ``_init`` added.
 ``t_entry`` and ``stop_mth`` are the SEC family's own. A cell keyed by policy month carries
-``_pm``, and a table reader keyed by attained age ``_at``. The ``is_*`` decodes turn the
-model point's text columns into the flags the projection branches on, each reading and
-validating its column as :mod:`~.PA_UK_S`'s label accessor does, so that no other
-projection cell compares text and none calls a label accessor (``payment_timing``,
-``escalation_type``, ``vp_basis``, ``mort_basis``, ``sex``), which is left to reporting.
+``_pm``, a table reader keyed by attained age ``_at``, a chain's opening of a policy year
+``_py``, as ``ULB_UK_SEC``'s, and a refusal moved off a chain ``_refusal``. The ``is_*``
+decodes turn the model point's text columns into the flags the projection branches on,
+each reading and validating its column as :mod:`~.PA_UK_S`'s label accessor does, so that
+no other projection cell compares text and none calls a label accessor
+(``payment_timing``, ``escalation_type``, ``vp_basis``, ``mort_basis``, ``sex``), which is
+left to reporting.
 The technical notes use compact actuarial symbols instead. The mapping is:
 
 =========================  ==============================  ==========================
@@ -206,6 +208,7 @@ P                          purchase_price()                Purchase price
 x_a, x_d                   age_at_entry(life)              Entry ages (ALB), life 1 or 2
 (none)                     age(t, life)                    Attained age (ALB)
 (none)                     sex(life)                       Sex of each covered life
+(none)                     mort_schedule(life)             Its number in the table, by sex
 theta_a, theta_d           rating_factor(life)             Enhanced/impaired multiplier
 delta                      dependant_pct()                 Dependant's percentage
 (dependant_present)        is_joint()                      Contract covers a dependant
@@ -213,6 +216,7 @@ overlap                    overlap()                       Dependant runs during
 A(1)                       annual_income_first()           Starting annualized income
 A(y0)                      annual_income_init()            Income of the year under way
 A(y)                       annual_income(y)                Annualized income in year y
+(none)                     annual_income_refusal(y)        Its refusal past the floats
 g                          escalation_rate()               Fixed escalation rate
 escalation_type            escalation_type()               level / fixed / rpi_catchup / lpi5
 (none)                     is_level()                      escalation_type decoded: level
@@ -233,6 +237,7 @@ inst(t)                    annuity_pp(t)                   Scheduled instalment
 n                          guarantee_mths()                Guarantee period in months
 C(t)                       certain_floor(t)                Floor 1{duration_mth(t) < n}
 l_a(t), l_d(t)             lives_if(t, life)               Survival probability to time t
+(l at a year's start)      lives_if_py(y, life)            Survival opening policy year y
 (l at t_entry)             lives_if_init(life)             Survival at t = 0, or 1 later
 d_a(t), d_d(t)             lives_death(t, life)            Death density of month t
 d_last(t)                  lives_death_last(t)             Last-death density of month t
@@ -242,8 +247,11 @@ max(C, l_a)                payment_factor(t)               Annuitant payment fac
 w(t)                       overlap_gate(t)                 Dependant-stream availability
 delta(1-l_a)l_d w          dependant_factor(t)             Dependant payment factor
 G(k)                       cum_annuity_pp(k, kind)         Instalments to policy time k
+(G at a year's start)      cum_annuity_pp_py(y)            G opening policy year y
 (G at t = 0)               cum_annuity_pp_init()           Annuitant's paid at t = 0
+(G, kind ALL)              cum_annuity_pp_all(k)           G_all read at policy time k
 G_all(t)                   cum_annuity_all(t)              Paid on every stream to time t
+(G_all at a year's start)  cum_annuity_all_py(y)           G_all opening policy year y
 (G_all at t = 0)           cum_annuity_all_init()          The same at t = 0
 v                          vp_pct()                        Value-protection percentage
 vp_basis                   vp_basis()                      first_death or last_survivor
@@ -274,11 +282,14 @@ IF(t)                      pols_if(t)                      Any payment obligatio
 (none)                     pols_if_at(t, timing)           Contracts on the books at time t
 (none)                     pols_new_biz(t)                 Annuities starting in month t
 E[ANN(t)]                  annuity_payments(t)             Expected annuity outgo
-E[VP(t)]                   claims(t, VP)                 Value-protection lump sum
-E[PROP(t)]                 claims(t, PROP)               Proportionate final payment
+E[VP(t)]                   claims(t, VP)                   Value-protection lump sum
+E[PROP(t)]                 claims(t, PROP)                 Proportionate final payment
+(none)                     claims(t, ALL)                  The two kinds' total
 E[EXP(t)]                  expenses(t)                     Maintenance expense
 c_e, pi                    expense_maint, inflation_rate   Expense level and inflation
 (none)                     inflation_factor(t)             Expense inflation, valuation clock
+(none)                     cum_annuity_all_refusal(t)      G_all's refusal past the floats
+(none)                     cum_annuity_pp_refusal(k)       G's refusal past the floats
 CF(t)                      liability_cf(t)                 Total gross liability outgo
 (none)                     net_cf(t)                       -liability_cf(t), insurer sign
 =========================  ==============================  ==========================
@@ -416,16 +427,86 @@ model in the library. There is no premium income in the projection at all: the p
 price is a pricing input paid at outset, before the first projected month, not a projected
 cash flow.
 
+.. rubric:: Chains blocked by policy year
+
+Three cells recurse month by month: survival, :func:`lives_if`, on the table basis; the
+payments to date on every stream, :func:`cum_annuity_all`; and the annuitant's,
+``cum_annuity_pp(k, ANNUITANT)``. Called cold in the last month of the longest cover, at the
+shipped limiting age, 115, one cell a month ran 1,380 cells back to :func:`t_entry` or the
+valuation date's key, and at the contract's largest, ``omega_age_max``, 116, it would run
+1,392; and a compiled model runs such a chain on the C stack, which the interpreter's
+recursion limit does not count: it needed 244 to 276 KiB of it, compiled with gcc, past the
+256 KiB the C step allows itself (UKLIB-SEC-PLAN.md K12). So each is blocked by policy year,
+in ``ULB_UK_SEC``'s form: within a policy year it runs one cell a month, as before, and at
+the time point or key that opens a year it reads the year's opening, :func:`lives_if_py`,
+:func:`cum_annuity_all_py` or :func:`cum_annuity_pp_py`, which walks the year before in
+ascending order, asking the monthly cell of each of its months, so that each finds the month
+before cached, and returns the year's last month's step, the cell's own float, so no number
+moves. A cold read then runs one cell a month back to its year's first time point and two
+cells a year before that: at the shipped limiting age 239 cells and at most 12 more,
+and 52 to 76 KiB of C stack, and at 116, 241 and at most 12 more. And no
+cell such a chain recurses through formats a message: a compiled cell's C frame holds the
+code of every message it formats, whether its branch runs or not, so a refusal that names
+values sits in a cell of its own, which the chain's cell calls on its error path alone,
+:func:`annual_income_refusal`, :func:`cum_annuity_all_refusal` and
+:func:`cum_annuity_pp_refusal`, and ``cum_annuity_pp(k, ALL)``'s refusal of a key before the
+valuation date's sits in :func:`cum_annuity_pp_all`.
+
+.. rubric:: Codes
+
+What :mod:`~.PA_UK_S` spells as text, a timing or a kind, is here an int Reference named as
+the text it replaces, so that every cell takes and returns C numbers. A call site reads as
+it did, less the quotes: ``pols_if_at(t, BEF_DECR)``, ``claims(t, VP)``,
+``cum_annuity_pp(k, ANNUITANT)``.
+
+=============  =====  ===============================================================
+Reference      Value  Meaning
+=============  =====  ===============================================================
+BEF_NB         0      :func:`pols_if_at`: the count carried in from month t - 1
+BEF_DECR       1      :func:`pols_if_at`: that count plus month t's new business
+VP             0      :func:`claims`: the value-protection lump sum
+PROP           1      :func:`claims`: the proportionate final payment
+ANNUITANT      2      :func:`cum_annuity_pp`: the annuitant's as-if-alive instalments
+ALL            3      :func:`claims`: the two kinds' total; :func:`cum_annuity_pp`: the
+                      payments on every stream
+=============  =====  ===============================================================
+
+The timings are numbered by instant, ``BEF_NB`` 0 and ``BEF_DECR`` 1, as in every SEC
+model. The kinds of the two cells that take one are numbered as one family, the claims'
+two and the annuitant's stream, so that a kind of one cell is refused by the other's, as
+``ULB_UK_SEC`` numbers its two families of timing; ``ALL``, the total, comes last, and
+names the total of either cell, which :mod:`~.PA_UK_S` spells ``claims(t)`` and
+``cum_annuity_pp(k, "ALL")``. A code a cell takes indexes that cell's cache, a C array four
+codes wide, since every 2-D cache of the model has one inner width (``spec_sec.py``), so
+codes are numbered densely from 0, and any other code a cell is given raises, as
+:mod:`~.PA_UK_S`'s text does. They are References, not cells, so the symbol map does not
+list them. Every other Reference is named in lower case, ``issue_age_min`` and
+``omega_age`` among them, the contract's bounds that :func:`proj_len` checks and that the
+compiled model's caches are sized from, with ``Data.future_horizon_mth``.
+
 .. rubric:: The contract's bounds
 
 What running in force adds is the contract's own bounds, which :func:`proj_len` holds a
 point to: every covered life issued at ``issue_age_min``, 0, or more, the youngest age
-:mod:`~.PA_UK_S` projects; a guarantee of at most ``12 x (omega_age - issue_age_min)``
-months, the longest frame from the start date; a contract still owing a payment at the
-valuation date, short of the stop rule. ``Data`` bounds future new business by
-``future_horizon_mth``, 120 months. And :func:`proj_len` holds every Reference a formula
-reads through a bound or a power to its domain, NaN and the infinities outside each, its
-docstring naming each domain and its reason.
+:mod:`~.PA_UK_S` projects; on the table basis a limiting age of at most
+``omega_age_max``, 116, the shipped table's last age plus one; a guarantee of at most
+``12 x (omega_age - issue_age_min)`` months, the longest frame from the start date; on
+either basis a frame of at most ``12 x (omega_age_max - issue_age_min)`` months, 1,392,
+from the start date, the longest the table basis projects; a contract still owing a
+payment at the valuation date, short of the stop rule. ``Data`` bounds future new business
+by ``future_horizon_mth``, 120 months. And :func:`proj_len` holds every Reference a
+formula reads through a bound or a power to its domain, NaN and the infinities outside
+each, its docstring naming each domain and its reason. Those bounds are the contract the
+compiled model's caches are sized from (``spec_sec.py``): a frame of at most 1,392 months
+from the start date, starting at most 120 months after the valuation date. The scenario
+basis reads no mortality table, and :func:`proj_len` holds its limiting age to no bound,
+as the in-force step held it to none, but holds its frame to the table basis's longest:
+a limiting age above ``omega_age_max`` projects, in both engines alike, where every
+covered life was issued at ``omega_age - omega_age_max`` or older under a guarantee of at
+most 1,392 months, and a longer frame, which :mod:`~.PA_UK_S` and the in-force step
+projected, is refused, naming the point, where the caches would not hold it (model-sec.md,
+*Departures from PA_UK_S*). Raising ``omega_age_max`` or the horizon needs the caches
+derived again and the model rebuilt; :func:`proj_len` refuses an ``issue_age_min`` below 0.
 """
 
 from modelx.serialize.jsonvalues import *
@@ -664,9 +745,9 @@ def payment_freq():
     :mod:`~.PA_UK_S` builds a tuple of them, which a compiled cell cannot hold.
     """
     v = int(float(model_point()["frequency"]))
-    if v != 12 and v != 4 and v != 2 and v != 1:
-        raise ValueError(f"point_id {point_id}: invalid frequency")  # noqa: F821
-    return v
+    if v == 12 or v == 4 or v == 2 or v == 1:
+        return v
+    raise ValueError(f"point_id {point_id}: invalid frequency")      # noqa: F821
 
 
 def payment_timing():
@@ -737,9 +818,9 @@ def is_level():
     first meets it.
     """
     v = model_point()["escalation_type"]
-    if v not in ("level", "fixed", "rpi_catchup", "lpi5"):
-        raise ValueError(f"point_id {point_id}: invalid escalation_type")  # noqa: F821
-    return bool(v == "level")
+    if v == "level" or v == "fixed" or v == "rpi_catchup" or v == "lpi5":
+        return bool(v == "level")
+    raise ValueError(f"point_id {point_id}: invalid escalation_type")  # noqa: F821
 
 
 def is_fixed():
@@ -749,9 +830,9 @@ def is_fixed():
     validates it.
     """
     v = model_point()["escalation_type"]
-    if v not in ("level", "fixed", "rpi_catchup", "lpi5"):
-        raise ValueError(f"point_id {point_id}: invalid escalation_type")  # noqa: F821
-    return bool(v == "fixed")
+    if v == "level" or v == "fixed" or v == "rpi_catchup" or v == "lpi5":
+        return bool(v == "fixed")
+    raise ValueError(f"point_id {point_id}: invalid escalation_type")  # noqa: F821
 
 
 def is_lpi5():
@@ -761,9 +842,9 @@ def is_lpi5():
     validates it.
     """
     v = model_point()["escalation_type"]
-    if v not in ("level", "fixed", "rpi_catchup", "lpi5"):
-        raise ValueError(f"point_id {point_id}: invalid escalation_type")  # noqa: F821
-    return bool(v == "lpi5")
+    if v == "level" or v == "fixed" or v == "rpi_catchup" or v == "lpi5":
+        return bool(v == "lpi5")
+    raise ValueError(f"point_id {point_id}: invalid escalation_type")  # noqa: F821
 
 
 def is_rpi_catchup():
@@ -773,9 +854,9 @@ def is_rpi_catchup():
     validates it.
     """
     v = model_point()["escalation_type"]
-    if v not in ("level", "fixed", "rpi_catchup", "lpi5"):
-        raise ValueError(f"point_id {point_id}: invalid escalation_type")  # noqa: F821
-    return bool(v == "rpi_catchup")
+    if v == "level" or v == "fixed" or v == "rpi_catchup" or v == "lpi5":
+        return bool(v == "rpi_catchup")
+    raise ValueError(f"point_id {point_id}: invalid escalation_type")  # noqa: F821
 
 
 def escalation_rate():
@@ -891,14 +972,18 @@ def death_mth(life):
             raise ValueError(f"point_id {point_id}: death_mth_1 must be blank or below "  # noqa: F821
                              f"2**53 months in size; it is not")
         v = model_point()["death_mth_1"]
-    elif life == 2:
+        if not v == v:
+            return -1
+        return int(v)
+    if life == 2:
         if model_point()["death_mth_2_ok"] == 0:
             raise ValueError(f"point_id {point_id}: death_mth_2 must be blank or below "  # noqa: F821
                              f"2**53 months in size; it is not")
         v = model_point()["death_mth_2"]
-    else:
-        raise ValueError("invalid life")
-    return -1 if pd.isna(v) else int(v)                              # noqa: F821
+        if not v == v:
+            return -1
+        return int(v)
+    raise ValueError("invalid life")
 
 
 def start_year():
@@ -1126,16 +1211,16 @@ def horizon_mths():
     younger dependant's tail.  Counted from the start date, so the last month it admits is
     policy month ``horizon_mths() - 1``.  The notes' other stop test, ``IF(t) < 1e-6``, is
     not implemented, because a stopping rule that depends on the projection it bounds is
-    harder to reason about than one that does not.  The two-element list is
-    :mod:`~.PA_UK_S`'s, which the C step makes one comparison.  ``omega_age`` is read
-    through ``int()``, which :func:`proj_len` has held to a whole number, so that a whole
-    float, ``115.0``, gives the int frame every report counts its months in, as
-    ``Term_UK_SEC`` reads one.
+    harder to reason about than one that does not.  The younger of the two ages is found by
+    one comparison, where :mod:`~.PA_UK_S` takes the ``min`` of a list, which a compiled
+    cell cannot hold.  ``omega_age`` is read through ``int()``, which :func:`proj_len` has
+    held to a whole number, so that a whole float, ``115.0``, gives the int frame every
+    report counts its months in, as ``Term_UK_SEC`` reads one.
     """
-    ages = [age_at_entry(1)]
-    if is_joint():
-        ages.append(age_at_entry(2))
-    return 12 * (int(omega_age) - min(ages))                         # noqa: F821
+    youngest = age_at_entry(1)
+    if is_joint() and age_at_entry(2) < youngest:
+        youngest = age_at_entry(2)
+    return 12 * (int(omega_age) - youngest)                          # noqa: F821
 
 
 def proj_len():
@@ -1283,8 +1368,8 @@ def proj_len():
         raise ValueError(
             f"point_id {point_id}: duration_mth {d} is at or past the end of the "  # noqa: F821
             f"projection, policy month {stop_mth()}")
-    alive = lives_if_init(1) > 0.0 or (is_joint() and lives_if_init(2) > 0.0)
-    if d > 0 and d >= guarantee_mths() and not alive:
+    if (d > 0 and d >= guarantee_mths() and not lives_if_init(1) > 0.0
+            and not (is_joint() and lives_if_init(2) > 0.0)):
         if guarantee_mths() > 0:
             raise ValueError(
                 f"point_id {point_id}: duration_mth {d}: no payment is owed after the "  # noqa: F821
@@ -1398,10 +1483,15 @@ def rpi_index(a):
     the zero floor, the catch-up ratchet or the LPI cap - all of them inflation options -
     and values them at intrinsic only; a market-consistent value needs stochastic
     inflation.  :func:`proj_len` holds ``rpi_rate`` above -1, where the level stays above 0.
+
     A level past the largest float, which only an ``rpi_rate`` past every rate of inflation
-    makes, is refused at the anniversary it first is, naming the point and the Reference,
-    where Python's power raises ``OverflowError``, naming neither, and C's gives an
-    infinity.
+    makes, is refused at the anniversary it first is, naming the point and the Reference.
+    Python's float power raises ``OverflowError`` there, naming neither, where C's ``pow``
+    gives an infinity; so where the power is infinite from a finite base the cell calls
+    Python's own, uslib's M22 form (USLIB-SEC-PLAN.md, *Record -- M22*), which raises the
+    same ``OverflowError`` in the compiled model as in modelx, and the one ``except``
+    around both turns it into the refusal, in either engine.  modelx never reaches the
+    call, its own power raising first.
     """
     base = 1.0 + rpi_rate                                            # noqa: F821
     n = a - (policy_year_init() - 1)
@@ -1411,11 +1501,11 @@ def rpi_index(a):
             raise float.__pow__(base, n)
     except OverflowError:
         raise ValueError(
-            f"point_id {point_id}: the index rpi_index({a}) is past the largest float, "  # noqa: F821
+            f"point_id {point_id}: the index rpi_index({a}) is past the largest float, "
             f"under rpi_rate {float(rpi_rate)}") from None            # noqa: F821
     if not index <= 1.7976931348623157e308:
         raise ValueError(
-            f"point_id {point_id}: the index rpi_index({a}) is past the largest float, "  # noqa: F821
+            f"point_id {point_id}: the index rpi_index({a}) is past the largest float, "
             f"under rpi_rate {float(rpi_rate)}")                      # noqa: F821
     return index
 
@@ -1458,7 +1548,43 @@ def annual_income(y):
     year before ``y0`` is history, which no cell reads.  An income that is not a finite
     number, which only a rate or a peak past every amount of money makes, is refused in
     the year it first is, naming the References, where the payments to date would carry it
-    on.
+    on: by :func:`annual_income_refusal`, since the cell recurses by the year, and a
+    compiled chain holds a C frame of each cell it recurses through, with the code of every
+    message it formats, whether its branch runs or not.
+    """
+    if y <= 1:
+        return annual_income_first()
+    if is_level():
+        return annual_income_first()
+    if y == policy_year_init():
+        return annual_income_init()
+    if is_fixed():
+        income = annual_income(y - 1) * (1.0 + escalation_rate())
+    elif is_lpi5():
+        step = min(esc_lpi_cap, max(0.0, rpi_rate))                  # noqa: F821
+        income = annual_income(y - 1) * (1.0 + step)
+    else:
+        income = annual_income_init() * rpi_peak(y - 1) / rpi_peak_init()
+    if not income <= 1.7976931348623157e308:
+        return annual_income_refusal(y)
+    return income
+
+
+def annual_income_refusal(y):
+    """The refusal of an income past the floats in policy year y, :func:`annual_income`'s,
+    in a cell of its own.
+
+    :func:`annual_income` recurses by the year, and a compiled chain holds a frame of each
+    cell it recurses through at each level, with the code of every message the cell
+    formats, so it calls this cell only where the income it computes is not a finite
+    number, and the message is formatted in this cell's frame, which no chain holds on a
+    run that does not raise.  It takes the year alone, as the cell does: it computes the
+    income as :func:`annual_income` does, from the same cells, the same float, and refuses
+    it where it is not a finite number, naming the References of its basis, in
+    :func:`annual_income`'s words at stage ``E``.  Where it is finite, it returns it, as
+    the sample asks for it in every year, to type the cell; so it answers a year
+    :func:`annual_income` answers without computing, the first, a level income's and
+    ``y0``'s, as :func:`annual_income` does.
     """
     if y <= 1:
         return annual_income_first()
@@ -1470,7 +1596,7 @@ def annual_income(y):
         income = annual_income(y - 1) * (1.0 + escalation_rate())
         if not income <= 1.7976931348623157e308:
             raise ValueError(
-                f"point_id {point_id}: the income annual_income({y}) is {income}, not "  # noqa: F821
+                f"point_id {point_id}: the income annual_income({y}) is {income}, not "
                 f"a finite number, under escalation_rate {escalation_rate()}")
         return income
     if is_lpi5():
@@ -1478,15 +1604,15 @@ def annual_income(y):
         income = annual_income(y - 1) * (1.0 + step)
         if not income <= 1.7976931348623157e308:
             raise ValueError(
-                f"point_id {point_id}: the income annual_income({y}) is {income}, not "  # noqa: F821
-                f"a finite number, under rpi_rate {float(rpi_rate)} and esc_lpi_cap "  # noqa: F821
+                f"point_id {point_id}: the income annual_income({y}) is {income}, not "
+                f"a finite number, under rpi_rate {float(rpi_rate)} and esc_lpi_cap "  # noqa
                 f"{float(esc_lpi_cap)}")                              # noqa: F821
         return income
     income = annual_income_init() * rpi_peak(y - 1) / rpi_peak_init()
     if not income <= 1.7976931348623157e308:
         raise ValueError(
-            f"point_id {point_id}: the income annual_income({y}) is {income}, not a "  # noqa: F821
-            f"finite number, under rpi_rate {float(rpi_rate)}, annual_income_init "  # noqa: F821
+            f"point_id {point_id}: the income annual_income({y}) is {income}, not a "
+            f"finite number, under rpi_rate {float(rpi_rate)}, annual_income_init "  # noqa
             f"{annual_income_init()} and rpi_peak_init {rpi_peak_init()}")
     return income
 
@@ -1582,8 +1708,7 @@ def mort_rate_base_at(x, life):
     if x < data.mort_age_first() or x > data.mort_age_last():        # noqa: F821
         raise ValueError(f"point_id {point_id}: mort_table.csv has no rate at "  # noqa: F821
                          f"attained age {x}")
-    table = data.mort_rates_by_number()                              # noqa: F821
-    return float(table.loc[(s, x), "mort_rate"])
+    return float(data.mort_rates_by_number().loc[(s, x), "mort_rate"])  # noqa: F821
 
 
 def mort_rate_base(t, life):
@@ -1632,11 +1757,15 @@ def improve_factor(t, life):
     (:func:`calendar_year`), and ``c0`` the base table's data mid-year, so the basis is
     **generational**: each attained age in each future calendar year carries its own
     improved rate, and a contract in payment reads the calendar years it reaches, whatever
-    the valuation date.  Zero outside the frame, before the calendar year is read.  A
-    factor past the largest float, which a negative rate far below any improvement makes,
+    the valuation date.  Zero outside the frame, before the calendar year is read.
+
+    A factor past the largest float, which a negative rate far below any improvement makes,
     or a rate near 1 with ``mort_table_year`` years after the contract's, is refused in the
-    month it first is, naming the point and the References, where Python's power raises
-    ``OverflowError``, naming neither, and C's gives an infinity.
+    month it first is, naming the point and the References.  Python's float power raises
+    ``OverflowError`` there, naming neither, where C's ``pow`` gives an infinity; so where
+    the power is infinite from a finite base the cell calls Python's own, uslib's M22 form,
+    and the one ``except`` around both turns it into the refusal, in either engine, as
+    :func:`rpi_index` does.
     """
     if not is_active(t):
         return 0.0
@@ -1649,13 +1778,13 @@ def improve_factor(t, life):
             raise float.__pow__(base, k)
     except OverflowError:
         raise ValueError(
-            f"point_id {point_id}: the improvement factor improve_factor({t}, {life}) is "  # noqa: F821
+            f"point_id {point_id}: the improvement factor improve_factor({t}, {life}) is "
             f"past the largest float, (1 - {rate}) to the power {int(k)}, under "
             f"improve_rate_base {float(improve_rate_base)} and mort_table_year "  # noqa: F821
             f"{int(mort_table_year)}") from None                      # noqa: F821
     if not factor <= 1.7976931348623157e308:
         raise ValueError(
-            f"point_id {point_id}: the improvement factor improve_factor({t}, {life}) is "  # noqa: F821
+            f"point_id {point_id}: the improvement factor improve_factor({t}, {life}) is "
             f"past the largest float, (1 - {rate}) to the power {int(k)}, under "
             f"improve_rate_base {float(improve_rate_base)} and mort_table_year "  # noqa: F821
             f"{int(mort_table_year)}")                                # noqa: F821
@@ -1711,6 +1840,14 @@ def lives_if(t, life):
     month 16 reads ``lives_if(17, 1) = 0`` on a point starting at the valuation date, as in
     the notes, and ``lives_if(0, 1) = 0`` on a point in payment 17 months.  Returns 0 for
     life = 2 on a single-life contract.
+
+    On the table basis, at a time point that opens a policy year after :func:`t_entry`,
+    survival is the year's opening, :func:`lives_if_py`, which is ``l(t-1)(1 - q_m(t-1))``,
+    the same product in the same order, bit for bit: the recursion blocked by policy year
+    (UKLIB-SEC-PLAN.md K12), so that a cold read runs one cell a month back to its year's
+    first time point and two cells a year from there, where one cell a month back to
+    :func:`t_entry` would run the contract's longest cover, 1,392 months at its largest
+    limiting age, on the compiled model's C stack.
     """
     if life == 2 and not is_joint():
         return 0.0
@@ -1721,7 +1858,37 @@ def lives_if(t, life):
     if is_scenario():
         d = death_mth(life)
         return 0.0 if (d >= 0 and duration_mth(t) > d) else 1.0
+    if duration_mth(t) % 12 == 0:
+        return lives_if_py(policy_year(t), life)
     return lives_if(t - 1, life) * (1.0 - mort_rate_mth(t - 1, life))
+
+
+def lives_if_py(y, life):
+    """l at the start of policy year y: the survival policy year y - 1 closes on.
+
+    The survival recursion blocked by policy year, as K12 of UKLIB-SEC-PLAN.md blocks a
+    long chain whose margin on the stack is gone, in ``ULB_UK_SEC``'s form: it walks the
+    time points of policy year ``y - 1`` on the books in ascending order, from the later of
+    :func:`t_entry` and the year's first, asking :func:`lives_if` of each, so that each
+    finds the time point before cached and none runs a chain, and returns survival across
+    the year's last month, ``l(last)(1 - q_m(last))``, the inline step of :func:`lives_if`,
+    bit for bit.  So the values are :func:`lives_if`'s own, and the chain of a cold read is
+    one cell a month within its year and two cells a year before it: :func:`lives_if` of
+    the year's first time point on the books, and the opening of the year before that.
+
+    :func:`lives_if` reads it on the table basis at a time point that opens policy year
+    ``y``, after :func:`t_entry` and up to the frame's closing time point, ``t =
+    proj_len()``, so ``y`` runs from 2 to the policy year of that point, 117 at the
+    contract's longest cover, 1,392 months from issue at ``issue_age_min``, 0, to its
+    largest limiting age, ``omega_age_max``, 116 (``spec_sec.py``); no other cell reads
+    it.
+    """
+    d = duration_mth_init()
+    first = max(t_entry(), 12 * (y - 2) - d)
+    last = 12 * (y - 1) - 1 - d
+    for s in range(first, last):
+        lives_if(s, life)
+    return lives_if(last, life) * (1.0 - mort_rate_mth(last, life))
 
 
 def lives_death(t, life):
@@ -1837,21 +2004,70 @@ def cum_annuity_all(t):
     every month that has closed by time ``t``.  At :func:`t_entry` it is the opening state,
     :func:`cum_annuity_all_init`, the payments made before the valuation date, path-
     dependent, and 0 on a contract starting at or after it; then ``G_all(t) = G_all(t-1) +
-    inst(t-1) [max(C, l_a) + delta (1 - l_a) l_d w](t-1)``, :mod:`~.PA_UK_S`'s ``ALL``
+    inst(t-1) [max(C, l_a) + delta (1 - l_a) l_d w](t-1)``, :mod:`~.PA_UK_S`'s ``"ALL"``
     recursion in its order, one cell a month.  0 before the contract is on the books.
     This is the column the notes' worked-example table prints, and the balance the
     last-survivor basis nets against.  A total past the floats, which only an income near
-    the largest float makes, is refused where it first is, naming the month.
+    the largest float makes, is refused where it first is, naming the month, by
+    :func:`cum_annuity_all_refusal`, since a compiled chain holds a frame of each cell it
+    recurses through, with the code of every message it formats.
     """
     if t < t_entry():
         return 0.0
     if t == t_entry():
         return cum_annuity_all_init()
+    if duration_mth(t) % 12 == 0:
+        total = cum_annuity_all_py(policy_year(t))
+    else:
+        paid = annuity_pp(t - 1) * (payment_factor(t - 1) + dependant_factor(t - 1))
+        total = cum_annuity_all(t - 1) + paid
+    if not total <= 1.7976931348623157e308:
+        return cum_annuity_all_refusal(t)
+    return total
+
+
+def cum_annuity_all_py(y):
+    """G_all at the start of policy year y: the payments to date policy year y - 1 closes
+    on.
+
+    The payments to date blocked by policy year, as :func:`lives_if_py` blocks survival:
+    it walks the time points of policy year ``y - 1`` on the books in ascending order,
+    asking :func:`cum_annuity_all` of each, so that each finds the time point before
+    cached, and returns the total across the year's last month, ``G_all(last) +
+    inst(last) [max(C, l_a) + delta (1 - l_a) l_d w](last)``, the inline step of
+    :func:`cum_annuity_all`, bit for bit; :func:`cum_annuity_all` refuses it where it is not
+    a finite number.  :func:`cum_annuity_all` reads it at a time point that opens policy
+    year ``y`` after :func:`t_entry`, so ``y`` runs from 2 to 117 at the contract's longest
+    cover, as :func:`lives_if_py`'s does; no other cell reads it.
+    """
+    d = duration_mth_init()
+    first = max(t_entry(), 12 * (y - 2) - d)
+    last = 12 * (y - 1) - 1 - d
+    for s in range(first, last):
+        cum_annuity_all(s)
+    paid = annuity_pp(last) * (payment_factor(last) + dependant_factor(last))
+    return cum_annuity_all(last) + paid
+
+
+def cum_annuity_all_refusal(t):
+    """The refusal of the payments to date on every stream past the floats at time t,
+    :func:`cum_annuity_all`'s, in a cell of its own.
+
+    :func:`cum_annuity_all` recurses month by month, so it formats no message itself: it
+    calls this cell only where the total it computes is not a finite number, and the
+    message is formatted in this cell's frame, which no chain holds on a run that does not
+    raise.  It takes the time point alone, computes the total as :func:`cum_annuity_all`
+    does, from the same cells, the same float, and refuses it, naming the point and the
+    time, in :func:`cum_annuity_all`'s words at stage ``E``.  Where it is finite, it
+    returns it, as the sample asks for it at every time point, to type the cell.
+    """
+    if t <= t_entry():
+        return cum_annuity_all(t)
     paid = annuity_pp(t - 1) * (payment_factor(t - 1) + dependant_factor(t - 1))
     total = cum_annuity_all(t - 1) + paid
     if not total <= 1.7976931348623157e308:
         raise ValueError(
-            f"point_id {point_id}: the payments to date cum_annuity_all({t}) are "  # noqa: F821
+            f"point_id {point_id}: the payments to date cum_annuity_all({t}) are "
             f"{total}, not a finite number")
     return total
 
@@ -1864,7 +2080,7 @@ def cum_annuity_pp(k, kind):
     so the instalment of policy month ``m`` enters at ``G(m + 1)`` whether it falls at the
     month's start or at its end.  That index does not move with the valuation date, which
     is why the notes' ``G(16) = 6,790.50`` reads unchanged on a point in payment 17
-    months as on its twin.
+    months as on its twin.  ``kind`` is an int code (the Space docstring's *Codes*):
 
     ``ANNUITANT``
         the **deterministic as-if-alive** annuitant schedule, which the first-death
@@ -1877,41 +2093,109 @@ def cum_annuity_pp(k, kind):
         which no flat rate re-derives, so the base is the opening state,
         :func:`cum_annuity_pp_init`.  Later keys recurse back to the base, and a contract
         valued late in life reads its balance without recursing back to the start date.
+        A total past the floats, which only an income near the largest float makes, is
+        refused where it first is, by :func:`cum_annuity_pp_refusal`, since the cell
+        recurses month by month and a compiled chain holds a frame of each cell it recurses
+        through, with the code of every message it formats.
 
     ``ALL``
         the same plus the expected dependant instalments and the guaranteed ones, weighted
-        by survival: :func:`cum_annuity_all`, which runs on the valuation clock, read at
-        the time point ``k - duration_mth_init()`` there.  The payments before the
-        valuation date are the opening state's, held as one total, so a key before the
-        valuation date's, which no cell asks, raises.
+        by survival: :func:`cum_annuity_pp_all`, which reads :func:`cum_annuity_all`, on
+        the valuation clock, at the time point ``k - duration_mth_init()`` there, and
+        refuses a key before the valuation date's.
 
-    A total past the floats, which only an income near the largest float makes, is
-    refused where it first is.
+    Any other kind raises, as :mod:`~.PA_UK_S`'s does.
     """
     if k <= 0:
         return 0.0
-    if kind == ANNUITANT:
+    if kind == ANNUITANT:                                            # noqa: F821
         if k == max(duration_mth_init(), 0):
             if is_lpi5() or is_rpi_catchup():
                 return cum_annuity_pp_init()
             total = 0.0
             for j in range(k):
                 total += annuity_pp_pm(j)
+        elif k % 12 == 0:
+            total = cum_annuity_pp_py(k // 12 + 1)
         else:
             total = cum_annuity_pp(k - 1, kind) + annuity_pp_pm(k - 1)
         if not total <= 1.7976931348623157e308:
-            raise ValueError(
-                f"point_id {point_id}: the payments to date cum_annuity_pp({k}, "  # noqa: F821
-                f"'ANNUITANT') are {total}, not a finite number")
+            return cum_annuity_pp_refusal(k)
         return total
-    if kind == ALL:
-        if k < duration_mth_init():
-            raise ValueError(
-                f"point_id {point_id}: cum_annuity_pp({k}, 'ALL') is before the "  # noqa: F821
-                f"valuation date, policy time {duration_mth_init()}, where the payments "
-                f"to date are cum_annuity_all_init, one total")
-        return cum_annuity_all(k - duration_mth_init())
+    if kind == ALL:                                                  # noqa: F821
+        return cum_annuity_pp_all(k)
     raise ValueError("invalid kind")
+
+
+def cum_annuity_pp_py(y):
+    """G at policy time ``12 (y - 1)``, the start of policy year y: the annuitant's
+    as-if-alive instalments policy year y - 1 closes on.
+
+    ``cum_annuity_pp(k, ANNUITANT)`` blocked by policy year, as :func:`lives_if_py` blocks
+    survival: it walks the keys of policy year ``y - 1`` in ascending order, asking
+    :func:`cum_annuity_pp` of each, so that each finds the key before cached, and returns
+    the total across the year's last policy month, ``G(last) + inst(last)``, the inline
+    step of :func:`cum_annuity_pp`, bit for bit; :func:`cum_annuity_pp` refuses it where it
+    is not a finite number.  The walk starts at the year's first key, or where the
+    valuation date's key, the static base ``max(duration_mth_init(), 0)``, falls inside
+    the year, at the base, below which the payments to date are the loop's or the opening
+    state's.  :func:`cum_annuity_pp` reads it at a key that opens a policy year, other than
+    the base, so ``y`` runs from 2 to 117, the policy year of the stop rule's key, 1,392 at
+    the contract's longest cover; no other cell reads it.
+    """
+    base = max(duration_mth_init(), 0)
+    first = 12 * (y - 2)
+    if first < base < 12 * (y - 1):
+        first = base
+    last = 12 * (y - 1) - 1
+    for j in range(first, last):
+        cum_annuity_pp(j, ANNUITANT)                                 # noqa: F821
+    return cum_annuity_pp(last, ANNUITANT) + annuity_pp_pm(last)     # noqa: F821
+
+
+def cum_annuity_pp_refusal(k):
+    """The refusal of the annuitant's payments to date past the floats at policy time k,
+    ``cum_annuity_pp(k, ANNUITANT)``'s, in a cell of its own.
+
+    As :func:`cum_annuity_all_refusal` is :func:`cum_annuity_all`'s: it computes the total
+    as :func:`cum_annuity_pp` does at ``ANNUITANT``, from the same cells, the same float,
+    and refuses it where it is not a finite number, naming the point and the key, in
+    :func:`cum_annuity_pp`'s words at stage ``E``; where it is finite, it returns it, as the
+    sample asks for it at every key, to type the cell.
+    """
+    if k <= 0:
+        return 0.0
+    if k == max(duration_mth_init(), 0):
+        if is_lpi5() or is_rpi_catchup():
+            return cum_annuity_pp_init()
+        total = 0.0
+        for j in range(k):
+            total += annuity_pp_pm(j)
+    else:
+        total = cum_annuity_pp(k - 1, ANNUITANT) + annuity_pp_pm(k - 1)  # noqa: F821
+    if not total <= 1.7976931348623157e308:
+        raise ValueError(
+            f"point_id {point_id}: the payments to date cum_annuity_pp({k}, "
+            f"'ANNUITANT') are {total}, not a finite number")
+    return total
+
+
+def cum_annuity_pp_all(k):
+    """``cum_annuity_pp(k, ALL)``: the expected payments on every stream by policy time k.
+
+    :func:`cum_annuity_all`, which runs on the valuation clock, read at the time point
+    ``k - duration_mth_init()`` there, so that the notes' printed column keeps its name on
+    the policy clock.  The payments before the valuation date are the opening state's,
+    held as one total, so a key before the valuation date's, which no cell asks, raises,
+    naming the point and the key.  A cell of its own, apart from :func:`cum_annuity_pp`,
+    which recurses month by month and so formats no message.
+    """
+    if k < duration_mth_init():
+        raise ValueError(
+            f"point_id {point_id}: cum_annuity_pp({k}, 'ALL') is before the "
+            f"valuation date, policy time {duration_mth_init()}, where the payments "
+            f"to date are cum_annuity_all_init, one total")
+    return cum_annuity_all(k - duration_mth_init())
 
 
 def vp_balance(t):
@@ -1927,7 +2211,7 @@ def vp_balance(t):
     if vp_pct() <= 0.0 or t < t_entry():
         return 0.0
     if is_first_death():
-        paid = cum_annuity_pp(duration_mth(t), ANNUITANT)
+        paid = cum_annuity_pp(duration_mth(t), ANNUITANT)            # noqa: F821
     else:
         paid = cum_annuity_all(t)
     return max(0.0, vp_pct() * purchase_price() - paid)
@@ -1940,13 +2224,12 @@ def annuity_payments(t):
     books, ``pols_if_at(t, BEF_DECR)``: the annuitant stream with its guarantee floor,
     plus the dependant's stream.
     """
-    return (pols_if_at(t, BEF_DECR) * annuity_pp(t)
+    return (pols_if_at(t, BEF_DECR) * annuity_pp(t)                  # noqa: F821
             * (payment_factor(t) + dependant_factor(t)))
 
 
 def claims(t, kind):
-    """Expected lump-sum outgo in month t, by kind; the total, ``sum`` of the two, at
-    ``ALL``.
+    """Expected lump-sum outgo in month t, by ``kind``, an int code; ``ALL`` the total.
 
     ``VP``
         the value-protection lump sum, ``d(t) x VPbal``.  The trigger is the
@@ -1968,25 +2251,34 @@ def claims(t, kind):
         payment falls past the stop rule.  Zero on the representative default,
         where nothing is paid for the final partial period.
 
+    ``ALL``
+        the total, which :mod:`~.PA_UK_S` spells ``claims(t)``, its ``kind`` defaulted
+        to ``None``, with Python's ``sum``: here ``0.0 + claims(t, VP) + claims(t,
+        PROP)``, written left to right, which is ``sum``'s float wherever at most two
+        kinds are non-zero in a month, and there are only two (USLIB-SEC-PLAN.md R12).
+        The twin identity reaches :mod:`~.PA_UK_S`'s ``(t, None)`` through the spec's
+        ``twin_arg_map``.
+
     Each on the contracts on the books, ``pols_if_at(t, BEF_DECR)``, and zero outside
-    the frame.
+    the frame.  Any other kind raises, as :mod:`~.PA_UK_S`'s does.
     """
-    if kind == ALL:
-        return sum(claims(t, k) for k in (VP, PROP))
-    if kind == VP:
+    if kind == ALL:                                                  # noqa: F821
+        return 0.0 + claims(t, VP) + claims(t, PROP)                 # noqa: F821
+    if kind == VP:                                                   # noqa: F821
         if not is_active(t) or vp_pct() <= 0.0:
             return 0.0
         density = lives_death(t, 1) if is_first_death() else lives_death_last(t)
         measured_at = t + 1 if (not is_arrears() and is_payment_mth(t)) else t
-        return pols_if_at(t, BEF_DECR) * density * vp_balance(measured_at)
-    if kind == PROP:
+        return pols_if_at(t, BEF_DECR) * density * vp_balance(measured_at)  # noqa: F821
+    if kind == PROP:                                                 # noqa: F821
         if not is_active(t) or not proportion():
             return 0.0
         if next_payment_mth(t) < 0:
             return 0.0
         accrual = (mths_since_payment(t) + 0.5) / (12.0 / payment_freq())
         instalment = annual_income(policy_year(t)) / payment_freq()
-        return pols_if_at(t, BEF_DECR) * lives_death(t, 1) * accrual * instalment
+        return (pols_if_at(t, BEF_DECR) * lives_death(t, 1) * accrual  # noqa: F821
+                * instalment)
     raise ValueError("invalid kind")
 
 
@@ -2010,7 +2302,7 @@ def pols_if(t):
     obligation = max(certain_floor(t), la)
     if dependant_pct() > 0.0:
         obligation += (1.0 - la) * lives_if(t + 1, 2)
-    return pols_if_at(t, BEF_DECR) * min(1.0, obligation)
+    return pols_if_at(t, BEF_DECR) * min(1.0, obligation)            # noqa: F821
 
 
 def pols_if_at(t, timing):
@@ -2067,10 +2359,16 @@ def inflation_factor(t):
     moved onto ``t``, so that the maintenance charge it inflates is in valuation-date
     pounds, whatever the contract's age, and every point of a block inflates alike,
     stepping on each anniversary of the valuation date.  On a point starting at ``t = 0``
-    the two are the same.  A factor past the largest float, which only an
-    ``inflation_rate`` past every rate of inflation makes, is refused in the month it first
-    is, naming the point and the Reference: Python's power raises ``OverflowError``
-    there, naming neither, and C's gives an infinity.
+    the two are the same.
+
+    The exponent is a whole number of years, 0 or more, so the power is real whatever the
+    base, and :func:`proj_len` holds the base to 0 or more.  A factor past the largest
+    float, which only an ``inflation_rate`` past every rate of inflation makes, is refused
+    in the month it first is, naming the point and the Reference.  Python's float power
+    raises ``OverflowError`` there, naming neither, where C's ``pow`` gives an infinity; so
+    where the power is infinite from a finite base the cell calls Python's own, uslib's M22
+    form, and the one ``except`` around both turns it into the refusal, in either engine,
+    as :func:`rpi_index` does.
     """
     base = 1.0 + inflation_rate                                      # noqa: F821
     n = t // 12
@@ -2080,11 +2378,11 @@ def inflation_factor(t):
             raise float.__pow__(base, n)
     except OverflowError:
         raise ValueError(
-            f"point_id {point_id}: the inflation factor inflation_factor({t}) is past the "  # noqa: F821
-            f"largest float, under inflation_rate {float(inflation_rate)}") from None  # noqa: F821
+            f"point_id {point_id}: the inflation factor inflation_factor({t}) is past the "
+            f"largest float, under inflation_rate {float(inflation_rate)}") from None  # noqa
     if not factor <= 1.7976931348623157e308:
         raise ValueError(
-            f"point_id {point_id}: the inflation factor inflation_factor({t}) is past the "  # noqa: F821
+            f"point_id {point_id}: the inflation factor inflation_factor({t}) is past the "
             f"largest float, under inflation_rate {float(inflation_rate)}")  # noqa: F821
     return factor
 
@@ -2106,8 +2404,8 @@ def expenses(t):
     cost = expense_maint / 12.0 * inflation_factor(t) * pols_if(t)   # noqa: F821
     if not cost <= 1.7976931348623157e308:
         raise ValueError(
-            f"point_id {point_id}: the expense expenses({t}) is {cost}, not a finite "  # noqa: F821
-            f"number, under expense_maint {float(expense_maint)} and inflation_rate "  # noqa: F821
+            f"point_id {point_id}: the expense expenses({t}) is {cost}, not a finite "
+            f"number, under expense_maint {float(expense_maint)} and inflation_rate "  # noqa
             f"{float(inflation_rate)}")                               # noqa: F821
     return cost
 
@@ -2120,7 +2418,7 @@ def liability_cf(t):
     paid at outset, before the first projected month - and no surrender outgo, because
     the contract has no surrender value at any time.
     """
-    return annuity_payments(t) + claims(t, ALL) + expenses(t)
+    return annuity_payments(t) + claims(t, ALL) + expenses(t)        # noqa: F821
 
 
 def net_cf(t):
@@ -2240,8 +2538,8 @@ def result_cf():
         {
             "pols_if": [pols_if(t) for t in ts],
             "annuity_payments": [annuity_payments(t) for t in ts],
-            "claims_vp": [claims(t, VP) for t in ts],
-            "claims_prop": [claims(t, PROP) for t in ts],
+            "claims_vp": [claims(t, VP) for t in ts],                # noqa: F821
+            "claims_prop": [claims(t, PROP) for t in ts],            # noqa: F821
             "expenses": [expenses(t) for t in ts],
             "liability_cf": [liability_cf(t) for t in ts],
             "net_cf": [net_cf(t) for t in ts],

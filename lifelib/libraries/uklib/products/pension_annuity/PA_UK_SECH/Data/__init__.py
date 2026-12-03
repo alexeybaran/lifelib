@@ -370,7 +370,7 @@ def model_point_table():
                              f"the life survives to the valuation date, death_mth_{life} "
                              f"blank or duration_mth or later, and 0 once it has died; "
                              f"it is not at point_id {bad}")
-    return table.assign(death_mth_1=deaths[1], death_mth_2=deaths[2])
+    return table.assign(**{"death_mth_1": deaths[1], "death_mth_2": deaths[2]})
 
 
 def model_point_rows():
