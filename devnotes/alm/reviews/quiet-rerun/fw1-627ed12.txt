@@ -1,0 +1,103 @@
+Orchestrator's rebuild of FW-1 627ed12 (clean ALM_BUILD, rerun.sh, 2026-12-03 17:18-18:17 UTC; two reviewers ran concurrently under nice, so timings are NOT clean)
+ 17:18:52 up 0 min,  0 user,  load average: 0.42, 0.11, 0.04
+== tests: framework (solver, model, pricing) and the core tests FW-1 added
+27 passed in 135.76s (0:02:15)
+2 passed, 25 deselected in 1.27s
+1 passed, 5 deselected in 3.41s
+== builds (W1 framework model compiled; small fixture compiled)
+{ "export_s": 11.441770647000027, "trace_compile_s": 854.7882278040001, "trace_s": 207.4, "total_s": 869.1043468720001, "peak_rss_mb": 3033.484375, "exit": 0, "undeclared": null, "fw_coverage": {  "trial_unvisited": [   "buffer_cf",   "cash_target",   "cf_extended",   "deriv_cohort",   "expected_receipts",   "floor_close",   "held_buffer",   "holdings_by_label",   "liab_window",   "linear_dmtm",   "liquidity_before_call",   "receipts_months",   "reinvest",   "reinvest_pool",   "reinvest_pool_ndec",   "stress_dmtm",   "stress_fx_ratio",   "stressed_change",   "target_buffer",   "window_receipts"  ],  "trial_decision_unvisited": [] }}
+{ "export_s": 10.458755767999946, "trace_compile_s": 781.0693581099999, "trace_s": 156.4, "total_s": 794.880930738, "peak_rss_mb": 1602.12890625, "exit": 0, "undeclared": null, "fw_coverage": {  "trial_unvisited": [   "buffer_cf",   "cash_target",   "cf_extended",   "deriv_cohort",   "expected_receipts",   "floor_close",   "held_buffer",   "holdings_by_label",   "liab_window",   "linear_dmtm",   "liquidity_before_call",   "receipts_months",   "reinvest",   "reinvest_pool",   "reinvest_pool_ndec",   "stress_dmtm",   "stress_fx_ratio",   "stressed_change",   "target_buffer",   "window_receipts"  ],  "trial_decision_unvisited": [] }}
+== books with known answers (live; matched book, orderings) and PREM-1
+
+short: BEL 87335.3380 (path 2003), liability value 87349.7035; shift averaged over months (36, 96)
+| path | name | required | vs base | 1y shift | 10y shift |
+|---|---|---|---|---|---|
+| 2003 | d_down_up | 87,335.3380 | +173.10 | -111 bp | -111 bp |
+| 2006 | g_down_neg_twist | 87,233.5658 | +71.33 | -27 bp | -55 bp |
+| 2001 | b_down | 87,219.3241 | +57.09 | -82 bp | -82 bp |
+| 2005 | f_down_pos_twist | 87,167.3238 | +5.09 | -82 bp | -55 bp |
+| 2000 | a_base | 87,162.2365 | +0.00 | +0 bp | +0 bp |
+| 2008 | i_up_neg_twist | 87,153.2282 | -9.01 | +82 bp | +55 bp |
+| 2002 | c_up | 87,101.7441 | -60.49 | +82 bp | +82 bp |
+| 2007 | h_up_pos_twist | 87,090.8621 | -71.37 | +27 bp | +55 bp |
+| 2004 | e_up_down | 86,983.6830 | -178.55 | +111 bp | +111 bp |
+
+long: BEL 60689.4526 (path 2004), liability value 56380.4842; shift averaged over months (0, 60)
+| path | name | required | vs base | 1y shift | 10y shift |
+|---|---|---|---|---|---|
+| 2004 | e_up_down | 60,689.4526 | +4,341.13 | +74 bp | +74 bp |
+| 2007 | h_up_pos_twist | 58,486.7168 | +2,138.39 | +12 bp | +25 bp |
+| 2002 | c_up | 58,478.0191 | +2,129.70 | +37 bp | +37 bp |
+| 2008 | i_up_neg_twist | 57,040.9016 | +692.58 | +37 bp | +25 bp |
+| 2000 | a_base | 56,348.3239 | +0.00 | +0 bp | +0 bp |
+| 2005 | f_down_pos_twist | 55,663.8908 | -684.43 | -37 bp | -25 bp |
+| 2001 | b_down | 54,297.4123 | -2,050.91 | -37 bp | -37 bp |
+| 2006 | g_down_neg_twist | 54,289.8467 | -2,058.48 | -12 bp | -25 bp |
+| 2003 | d_down_up | 52,322.4332 | -4,025.89 | -74 bp | -74 bp |
+
+matched: market value 42788.45555536624, closed form np.float64(42788.455555366236)
+0 max |x - MV| 5.264817446004599e-06 trials [9, 9, 9, 9, 9, 9, 9, 9, 9] {'converged'}
+1 max |x - MV| 3.187086258549243e-05 trials [9, 7, 9, 10, 9, 7, 10, 9, 9] {'converged'}
+Running HiGHS 1.16.0 (git hash: f3f113d): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+| configuration | premium | status | evaluations | residual at answer |
+|---|---|---|---|---|
+| hold/npv/root | 91,340.958980 | converged | 4 | 1.82e-12 |
+| hold/npv/affine | 91,340.958980 | converged | 3 | 1.36e-11 |
+| rule/npv/root | 91,238.366593 | converged | 7 | -1.00e-11 |
+| rule/npv/affine | 91,237.580164 | affine_check_failed | 3 | -4.13e-01 |
+| lp/npv/root | 91,105.365481 | converged | 6 | 1.24e-08 |
+| lp/npv/affine | 91,105.780255 | affine_check_failed | 3 | 2.18e-01 |
+| rule/margin/root | 97,896.800065 | converged | 6 | 5.73e-11 |
+| rule/irr/root | 91,238.366593 | converged | 11 | -3.47e-15 |
+BEL (FW-1, nine paths) 87,335.3380 (path 2003); BEL x 1.05 = 91,702.1048; liability value 87,349.7035; K0 4,367.4852
+== live == exported == compiled (small fixture, T = 36, 9 paths x 3 inner strategies)
+live load 3.0 solve 271.2
+export load 0.4 solve 54.7
+compiled load 0.4 solve 10.9
+  "a": "live",
+  "b": "export",
+  "max_dx": 0.0,
+  "x_bit_equal": true,
+  "same_trials_and_predicates": true,
+  "a": "live",
+  "b": "compiled",
+  "max_dx": 0.0,
+  "x_bit_equal": true,
+  "same_trials_and_predicates": true,
+== headline: nine paths at W1 size, compiled, rule inner loop (fresh processes)
+
+/root/alm_build/fw1_review/rerun_20261203_171852/w1_rule_1.json: inner rule, procs 1, wall 880.1 s, trials 75, BEL 631476.9921 (path 2004), all converged True, peak RSS parent 34 MB
+| path | name | required assets | status | trials | xtol |
+|---|---|---|---|---|---|
+| 2000 | a_base | 541,593.9318 | converged | 9 | 0.0584 |
+| 2001 | b_down | 475,750.1626 | converged | 7 | 0.0584 |
+| 2002 | c_up | 604,083.0872 | converged | 10 | 0.0584 |
+| 2003 | d_down_up | 441,933.8536 | converged | 9 | 0.0584 |
+| 2004 | e_up_down | 631,476.9921 ** | converged | 9 | 0.0584 |
+| 2005 | f_down_pos_twist | 504,813.4732 | converged | 7 | 0.0584 |
+| 2006 | g_down_neg_twist | 490,932.6418 | converged | 6 | 0.0584 |
+| 2007 | h_up_pos_twist | 588,821.5410 | converged | 9 | 0.0584 |
+| 2008 | i_up_neg_twist | 578,346.4758 | converged | 9 | 0.0584 |
+per path (worker, solve s): 2000:0/101.0, 2001:0/84.2, 2002:0/110.3, 2003:0/102.7, 2004:0/105.5, 2005:0/84.4, 2006:0/75.2, 2007:0/111.5, 2008:0/104.3 | max worker RSS 2391 MB
+
+/root/alm_build/fw1_review/rerun_20261203_171852/w1_rule_4.json: inner rule, procs 4, wall 319.1 s, trials 75, BEL 631476.9921 (path 2004), all converged True, peak RSS parent 33 MB
+| path | name | required assets | status | trials | xtol |
+|---|---|---|---|---|---|
+| 2000 | a_base | 541,593.9318 | converged | 9 | 0.0584 |
+| 2001 | b_down | 475,750.1626 | converged | 7 | 0.0584 |
+| 2002 | c_up | 604,083.0872 | converged | 10 | 0.0584 |
+| 2003 | d_down_up | 441,933.8536 | converged | 9 | 0.0584 |
+| 2004 | e_up_down | 631,476.9921 ** | converged | 9 | 0.0584 |
+| 2005 | f_down_pos_twist | 504,813.4732 | converged | 7 | 0.0584 |
+| 2006 | g_down_neg_twist | 490,932.6418 | converged | 6 | 0.0584 |
+| 2007 | h_up_pos_twist | 588,821.5410 | converged | 9 | 0.0584 |
+| 2008 | i_up_neg_twist | 578,346.4758 | converged | 9 | 0.0584 |
+per path (worker, solve s): 2000:2/127.9, 2001:1/103.2, 2002:3/128.1, 2003:0/124.2, 2004:1/123.7, 2005:0/98.6, 2006:2/86.3, 2007:3/115.0, 2008:2/103.7 | max worker RSS 2285 MB
+{"runs": 2, "bel": [631476.9921211231, 631476.9921211231], "all_same": true, "paths": {"2000": [{"position": 0, "same_history": true, "x": 541593.9318158139}, {"position": 0, "same_history": true, "x": 541593.9318158139}], "2001": [{"position": 0, "same_history": true, "x": 475750.16262607183}, {"po
+== input fingerprint (compare with: python bench/fingerprint.py compare A B)
+674
+elapsed 3510 s; outputs in /root/alm_build/fw1_review/rerun_20261203_171852
+
+fingerprint compare with the session's results/fingerprint_w1.jsonl:
+0 items differ of 674 in both; 0 in one only
