@@ -164,6 +164,14 @@ def _copy(b, rows=None, origin=None, cost=None):
     return out
 
 
+def restate(book, like):
+    """``book`` (the same rows re-supplied, e.g. on another path) with the stable ids and the
+    price paid of ``like`` (core change 4, ABS-3)."""
+    if book.npkg != like.npkg:
+        raise ValueError(f'restate: {book.npkg} rows supplied for {like.npkg} carried')
+    return _copy(book, origin=like.pk_origin, cost=like.pk_cost)
+
+
 def take(book, rows):
     return _copy(book, rows)
 

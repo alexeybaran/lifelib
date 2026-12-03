@@ -137,3 +137,22 @@ def test_flowbook_tenor_at_a_node_is_its_expected_life():
     assert u.last.tolist() == [20] and u.tenor.tolist() == [11]
     key = saa.bucket_keys(fb, ctx.date, edges=(36, 120), attrs=('tenor',))
     assert key == [(0,)]                                 # bucket of < 36 months
+
+
+def test_flowbook_restate_keeps_ids_and_price():
+    """4. A run opening on one path from a run on another re-supplies its carried supplied
+    rows on its own path (``Run.resupplied``: rows with a ``supply_key``, through
+    ``Supplier.resupply``), keeping their stable ids and the price paid
+    (``flowbook.restate``).  The model-level test is ABS-3's ``tests/test_forward_view.py``
+    (fails before: the forward view of a G2++ path held its base path's rows, whose receipts
+    after the node are that path's future)."""
+    from almcore.assetlib import flowbook as fbm
+    sset, info, path, fix, labels = os_.setup()
+    a, b = _twin_flowbooks(labels, last=np.array([359]))
+    a = a.with_origin(7).with_cost(np.array([0.98]))
+    r = fbm.restate(b, a)
+    assert np.array_equal(r.pk_origin, a.pk_origin) and np.array_equal(r.pk_cost, a.pk_cost)
+    assert np.array_equal(r.R, b.R)
+    import pytest
+    with pytest.raises(ValueError):
+        fbm.restate(fbm.concat([b, b]), a)
