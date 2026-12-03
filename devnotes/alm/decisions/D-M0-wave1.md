@@ -933,3 +933,23 @@ below floor + post-trade buffer unreported (12,080 short, 7.1%, with free units 
 traded in the example), and the rule's sales are not capped by turnover under either setting;
 **F3** the LP buys derivatives that gain under both named stresses to cancel the buffer.
 Sent to the session; F2's reach and F3 put to the owner.
+
+## CORE-1 fourth review (b11b219), 2026-12-03 — not merged, three major points open
+
+`reviews/REVIEW-core1-fourth.txt` (scripts in `reviews/core1-fourth-repro/`). Passed: F1 (1,566
+decisions on 18 paths, no unreported shortfall where something could be sold), the derivative
+accounting under the owner's bid-offer rule (off-mid terms, day-one value, margin; swap, FX
+forward, hedged package and asset swap recomputed independently; identities to 6e-10), and the
+bid-offer penalty (once, both directions, objective only). Open: **M1** an infeasible decision
+is relaxed with a slack penalty scaled on the costs, so the bid-offer multiplier has no effect
+and gains on newly bought derivatives still cancel the buffer (owner's choice pending; clip
+kept off); **M2** LP with monthly reinvestment sells at the next decision about 70k of the 94k
+reinvested in the year, at every multiplier, because the monthly cash target is below the
+decision's requirement (31–36k held against 94–160k required); **M3** the rule churns 12–45% a
+year at the model default `rebalance=True` (REPORT.md:201 holds only for W1). Minors: funding
+pass oversells by up to 28k; one swap's bid-offer measured three ways; REPORT levels table
+wrong; forced sales defined differently in rule and LP; LP raises when an over-limit issuer is
+wholly pledged; `fx_cost` not scaled by the multiplier. Orchestrator's rebuild of b11b219: tests
+pass, T=36 parity 5.2e-13, W1 runs 0–4 consistent with the session's. All sent to the session
+(now at 9003ff8, which already has packages struck off-mid, key rates by swaps, lexicographic
+relaxation and hybrid reinvestment — unverified); full compile cycle released after the fixes.
