@@ -159,6 +159,11 @@ def model_point_table():
     Whether the contract still owes a payment at the valuation date needs the certain
     period, which an installment refund derives in ``Projection``, so
     ``Projection.proj_len`` checks it.
+
+    The file is read whole, ``low_memory=False``, so that pandas types each column once,
+    not chunk by chunk, which on a large extract warned and changed nothing.  The two
+    death columns are returned through ``**{...}``, since their names are cells of this
+    Space, which the export would rewrite as keywords.
     """
     name = model_point_file                                          # noqa: F821
     table = pd.read_csv(input_dir() / name, index_col="point_id",    # noqa: F821
@@ -261,7 +266,7 @@ def model_point_table():
                          f"could have been taken before the valuation date: the right "
                          f"held, the issue state allowing it, a certain period, and "
                          f"duration_mth 13 or more; it is not at point_id {bad}")
-    return table.assign(death_mth_1=deaths[1], death_mth_2=deaths[2])
+    return table.assign(**{"death_mth_1": deaths[1], "death_mth_2": deaths[2]})
 
 
 def mort_table():
@@ -318,23 +323,25 @@ def surr_charge_scale():
 
 
 def point_id():
-    """The labels of the model point table, checked: whole numbers below ``2**53`` in size.
+    """The model points' labels, int64 by position: the table's ``point_id`` index.
 
-    Read by value, as ``pd.to_numeric`` reads the index, so that a label written ``3.0`` is
-    3. A label that is not a whole number, or one of ``2**53`` or more in size, is refused,
-    naming every such label. :func:`model_points` calls it, so the check runs when the
-    projection first reads the table; ``Projection`` is keyed by these labels.
+    The label ``Projection.point_id`` reports for a position, and the one every refusal
+    names.  Read by value, so that a label written ``3.0`` is 3, and refused when a label
+    is first read, naming every label at fault, where one is not a whole number, text and
+    a blank among them, or is ``2**53`` or more in size: the labels are the table's keys,
+    as in the family's other compiled models.  A projection that names no point reads no
+    label, and runs.
     """
     table = model_point_table()
     labels = pd.to_numeric(pd.Series(table.index), errors="coerce")  # noqa: F821
     bad = table.index[~(labels % 1 == 0).to_numpy()].tolist()
     if bad:
-        raise ValueError(f"{model_point_file}: point_id must be a whole number; "  # noqa: F821
-                         f"{bad} is not")
+        raise ValueError(f"{model_point_file}: point_id must be a whole "  # noqa: F821
+                         f"number; {bad} is not")
     bad = table.index[~(labels.abs() < 2.0 ** 53).to_numpy()].tolist()
     if bad:
-        raise ValueError(f"{model_point_file}: point_id must be below 2**53 in size; "  # noqa: F821
-                         f"{bad} is not")
+        raise ValueError(f"{model_point_file}: point_id must be below 2**53 "  # noqa: F821
+                         f"in size; {bad} is not")
     return labels.to_numpy(dtype="int64")
 
 

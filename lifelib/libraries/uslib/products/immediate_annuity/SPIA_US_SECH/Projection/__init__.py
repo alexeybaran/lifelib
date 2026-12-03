@@ -582,7 +582,9 @@ def pols_if_init():
 def form():
     """The payout form: one of the five forms of [S1][S2][S4][S5].
 
-    life_only, life_certain, cash_refund, installment_refund, certain_only.
+    life_only, life_certain, cash_refund, installment_refund, certain_only.  A label
+    accessor, which no projection cell calls: it returns the ``form`` column, compared
+    exactly, or raises.
     """
     v = model_point()["form"]
     if v not in ("life_only", "life_certain", "cash_refund",
@@ -680,8 +682,8 @@ def sex(life):
 
     A label accessor, which no projection cell calls: it returns the ``primary_sex`` or
     ``joint_sex`` column as read, a single-life contract's blank second life as NaN.  The
-    two age readers join on the sex's number in each table instead
-    (:func:`mort_rate_base_at`).
+    two age readers join on the sex through :func:`mort_schedule` and
+    :func:`improvement_schedule` instead.
     """
     if life == 1:
         return model_point()["primary_sex"]
@@ -708,7 +710,8 @@ def reduction_trigger():
     """trig: whether the reduction is triggered by *either* death or the *primary*'s.
 
     A switch, not a parameter: the two conventions coincide on the primary's death and
-    differ only on the secondary's [S1][S2][S3][S7].
+    differ only on the secondary's [S1][S2][S3][S7].  A label accessor, which no
+    projection cell calls.
     """
     v = model_point()["reduction_trigger"]
     if v not in ("either", "primary"):
@@ -749,24 +752,28 @@ def certain_mths():
 def payment_freq():
     """m: payments per year, in {12, 4, 2, 1} [S1][S2].
 
-    ``int()`` of the column, so 12.5 is monthly, as in ``SPIA_US_S``; one ``int()`` cannot
-    read, or of ``2**53`` or more in size, is refused, naming the point (``frequency_ok``),
-    and any other number raises ``SPIA_US_S``'s ``ValueError("invalid frequency")``.
+    Read from the ``frequency`` column, ``int()`` of it, so 12.5 is monthly, as in
+    ``SPIA_US_S``; one ``int()`` cannot read, or of ``2**53`` or more in size, is refused,
+    naming the point (``frequency_ok``), and any other number raises ``SPIA_US_S``'s
+    ``ValueError("invalid frequency")``.  The element is compared, never held in a local,
+    so the compiled cell keeps no Python object.
     """
     if model_point()["frequency_ok"] == 0:
         raise ValueError(f"point_id {point_id}: frequency must be a number int() reads, "  # noqa: F821
                          f"below 2**53 in size; it is not")
-    v = int(model_point()["frequency"])
-    if v not in (12, 4, 2, 1):
-        raise ValueError("invalid frequency")
-    return v
+    if (model_point()["frequency"] == 12 or model_point()["frequency"] == 4
+            or model_point()["frequency"] == 2 or model_point()["frequency"] == 1):
+        return int(model_point()["frequency"])
+    raise ValueError("invalid frequency")
 
 
 def payment_timing():
     """Whether instalments fall in *arrears* (the **[std]** default) or in *advance*.
 
     No product document states the convention; VM-V's prescribed weight-table cash flow
-    model assumes payments at the end of each period, so arrears is the default [R1].
+    model assumes payments at the end of each period, so arrears is the default [R1].  A
+    label accessor, which no projection cell calls: it returns the ``timing`` column,
+    compared exactly, or raises.
     """
     v = model_point()["timing"]
     if v not in ("arrears", "advance"):
@@ -878,7 +885,8 @@ def mort_basis():
     **[std]** replaces it with the step function ``1{duration_mth(t) <= death_mth(life)}``
     on the policy clock - alive at every time point up to the start of the month of death,
     dead from its end - so the notes' worked example, which is a scenario and not an
-    expectation, reproduces exactly.  See the Space docstring.
+    expectation, reproduces exactly.  See the Space docstring.  A label accessor, which
+    no projection cell calls.
     """
     v = model_point()["mort_basis"]
     if v not in ("table", "scenario"):
@@ -905,31 +913,33 @@ def is_scenario():
 def death_mth(life):
     """The scenario month of death of ``life``, a **policy month**; -1 if it survives.
 
-    Read only when ``mort_basis() == "scenario"``.  A blank cell in the model point table
-    means the life never dies in the scenario and is returned as -1, because month 0 is a
-    projectable month of death like any other.  The month counts from the annuity date,
+    Read only on the scenario basis, :func:`is_scenario`.  A blank cell in the model point
+    table means the life never dies in the scenario and is returned as -1, because month 0
+    is a projectable month of death like any other.  The month counts from the annuity date,
     on the clock :func:`duration_mth` counts, whatever the valuation date: a death "during
     policy month m" is decremented at the end of that month, so ``lives_if(t, life)`` is 1
     while ``duration_mth(t) <= m`` and 0 from the next time point on.  The model point
     table's ``death_mth_1`` / ``death_mth_2`` are month indices on this 0-based grid: the
     notes' "dies during month 14" is ``death_mth = 13``, which falls at ``t = 13`` on a
     point commencing at the valuation date and before it, at ``t = -1``, on point 16, in
-    payment 14 months.  A month of ``2**53`` or more in size is refused here, naming the
-    point (``death_mth_1_ok``, ``death_mth_2_ok``), and any other life raises.
+    payment 14 months.  Read from the ``death_mth_1`` and ``death_mth_2`` columns, the
+    blank as -1; a month of ``2**53`` or more in size is refused here, naming the point.
+    Any other life raises, where stage ``E`` read the joint annuitant's column for any life
+    but 1.
     """
     if life == 1:
         if model_point()["death_mth_1_ok"] == 0:
             raise ValueError(f"point_id {point_id}: death_mth_1 must be blank or below "  # noqa: F821
                              f"2**53 months in size; it is not")
         v = model_point()["death_mth_1"]
-    elif life == 2:
+        return -1 if pd.isna(v) else int(v)                          # noqa: F821
+    if life == 2:
         if model_point()["death_mth_2_ok"] == 0:
             raise ValueError(f"point_id {point_id}: death_mth_2 must be blank or below "  # noqa: F821
                              f"2**53 months in size; it is not")
         v = model_point()["death_mth_2"]
-    else:
-        raise ValueError("invalid life")
-    return -1 if pd.isna(v) else int(v)                              # noqa: F821
+        return -1 if pd.isna(v) else int(v)                          # noqa: F821
+    raise ValueError("invalid life")
 
 
 def duration_mth_init():
@@ -1098,12 +1108,13 @@ def horizon_mths():
     every covered life, ``m`` the policy month, and stopping on the primary's age alone
     would truncate a younger joint annuitant's tail.  Counted from the annuity date, so
     the last month it admits is policy month ``horizon_mths() - 1``, in which the youngest
-    life is still ``omega_age - 1`` - see :func:`proj_len`.
+    life is still ``omega_age - 1`` - see :func:`proj_len`.  The younger of the two ages is
+    found by one comparison, with no list.
     """
-    ages = [age_at_entry(1)]
-    if is_joint():
-        ages.append(age_at_entry(2))
-    return 12 * (omega_age - min(ages))                              # noqa: F821
+    youngest = age_at_entry(1)
+    if is_joint() and age_at_entry(2) < youngest:
+        youngest = age_at_entry(2)
+    return 12 * (omega_age - youngest)                               # noqa: F821
 
 
 def proj_len():
@@ -1249,15 +1260,17 @@ def annual_income(y):
 
     Keyed by policy year, on the policy clock, and a deterministic schedule, so it needs no
     opening state.  Its recursion is based where the valuation date falls: for the policy
-    year containing it, ``policy_year(t_entry())``, one loop compounds ``B(1)`` year by
-    year, the same products in the same order as the recursion, so ``B`` is
-    ``SPIA_US_S``'s to the last bit, and a contract valued late in life reads its income
-    without recursing back to the annuity date.  Later years recurse back to that one, and
-    earlier years back to ``B(1)``, as in ``SPIA_US_S``.
+    year containing it, ``max(duration_mth_init(), 0) // 12 + 1``, the policy year of
+    :func:`t_entry`, one loop compounds ``B(1)`` year by year, the same products in the
+    same order as the recursion, so ``B`` is ``SPIA_US_S``'s to the last bit, and a
+    contract valued late in life reads its income without recursing back to the annuity
+    date.  Later years recurse back to that one, and earlier years back to ``B(1)``, as in
+    ``SPIA_US_S``.  The base year is read from the model point, not from the clock, so
+    reading it reads no month.
     """
     if y <= 1:
         return annual_income_first()
-    if y == policy_year(t_entry()):
+    if y == max(duration_mth_init(), 0) // 12 + 1:
         b = annual_income_first()
         for _ in range(y - 1):
             b *= 1.0 + cola_rate()
@@ -1307,7 +1320,8 @@ def cum_annuity_pp(k):
 
     The recursion ``G(k) = G(k-1) + inst(k-1)`` is ``SPIA_US_S``'s, but it is based where
     the valuation date falls: at the policy month of :func:`t_entry`,
-    ``duration_mth(t_entry())``, one loop sums the instalments scheduled before it, the
+    ``max(duration_mth_init(), 0)``, read from the model point rather than the clock, one
+    loop sums the instalments scheduled before it, the
     same additions in the same order as the recursion, so ``G`` is ``SPIA_US_S``'s to the
     last bit.  The refunds read ``G`` from there on and recurse back to it; the
     installment-refund search reads it upward from the first payment point and recurses
@@ -1317,7 +1331,7 @@ def cum_annuity_pp(k):
     """
     if k <= 0:
         return 0.0
-    if k == duration_mth(t_entry()):
+    if k == max(duration_mth_init(), 0):
         total = 0.0
         for j in range(k):
             total += annuity_pp_sched_pm(j)
@@ -1508,7 +1522,10 @@ def mort_rate(t, life):
     improvement of the calendar years it reaches, and nothing is re-based.  The A/E factor
     belongs on the *projected* basis, matching the study's measurement convention - on
     the unprojected table the study's own answer is 99.6% [R9], and applying 1.084 there
-    misstates the mortality level by about 8%.  The two caps keep ``q_rated`` at most 1,
+    misstates the mortality level by about 8%.  An improvement rate of exactly 1 at a
+    calendar year before ``mort_table_year`` raises ``0.0`` to a negative power, which
+    modelx refuses with ``ZeroDivisionError`` and the compiled model, whose power is C's,
+    reads as an infinity; no shipped rate is 1.  The two caps keep ``q_rated`` at most 1,
     so :func:`mort_rate_mth` stays real at any rating, and the code writes each with its
     float bound second, ``min(q, 1.0)``, as ``SPIA_US_S`` does, so that a missing input,
     a NaN, stays NaN, where ``min(1.0, q)`` would read it as 1.  Zero outside the frame,
@@ -1842,9 +1859,12 @@ def commuted_value(t):
         simple   (per [S7]):           v = max(0, 1 - j*(s-m)/12)
 
     Only the certain tail is discounted; the life-contingent payments after the certain
-    period are untouched by a commutation [S1][S2][S5].  The instalments are read from the
-    schedule by policy month, :func:`annuity_pp_sched_pm`, in one loop, so that no month of
-    the frame ahead of t is read.  Zero outside the frame.
+    period are untouched by a commutation [S1][S2][S5].  A rate ``j`` below -100%, a
+    change in the CMT of more than about -104%, raises a negative number to a fractional
+    power under the compound convention, which modelx returns as a complex number and the
+    compiled model, whose power is C's, as NaN; no rate reaches it.  The instalments are
+    read from the schedule by policy month, :func:`annuity_pp_sched_pm`, in one loop, so
+    that no month of the frame ahead of t is read.  Zero outside the frame.
     """
     if not is_active(t):
         return 0.0
@@ -1941,13 +1961,15 @@ def surr_charge_rate(y):
     surrender-charge schedule found.  Contract years below and above the table's range
     take its first and last rows; year 1 is barred from withdrawing at all, so its rate
     is never reached through :func:`commute_amount`.  The years, the first and last among
-    them, and the rates are read from the scale ``Data`` has checked,
-    ``data.surr_charge_scale()``, where ``SPIA_US_S`` takes the first and last years from
-    the raw table.
+    them, and the rates are read from the scale ``Data`` has checked: the year is clamped
+    to the first and last years of ``Data.surr_charge_scale``, and the rate read from the
+    scale at it, where ``SPIA_US_S`` takes the first
+    and last years from the raw table.
     """
     scale = data.surr_charge_scale()                                 # noqa: F821
-    lo, hi = int(scale.index.min()), int(scale.index.max())
-    return float(scale.loc[min(max(int(y), lo), hi), "surr_charge_rate"])
+    lo = int(scale.index.min())
+    hi = int(scale.index.max())
+    return float(scale.loc[min(max(y, lo), hi), "surr_charge_rate"])
 
 
 def surr_charge(t):
