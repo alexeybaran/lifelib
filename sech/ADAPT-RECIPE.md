@@ -44,6 +44,11 @@ otherwise the same calls, **on the committed model point table only**: drop any 
 doctored copy of the table (blank or odd-kind columns). A second traced frame whose columns differ in kind keeps the
 row's reads on pandas.
 
+**Per-policy decode** (an allowed departure kind): a cell that compares the row's text once per policy,
+`is_level()` returning `model_point()["shape"] == "level"`, read by the per-step cells in place of the text
+comparison, as MYGA's `is_*` cells are. Only where a per-step cell compares text and the model measures above the
+gate without it; report the figure without it beside the accepted one.
+
 Per-life label accessors (`sex(life)`) and cells that take a text column name (`scenario_rate(t, "market_rate")`)
 stay as SE writes them unless the model measures above the gate.
 
