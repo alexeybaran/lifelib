@@ -335,6 +335,26 @@ validation cells and appear in neither report at `f2eaeb6`. Read-audit summary, 
 left on pandas per policy 55 -> 1, pandas operations per policy 144 -> 88; SECH 54 -> 2 and 54 -> 30; per step 0
 throughout.
 
+**B6. Recorder deleted: modelx-cython `77d9b4d` (r5/reads-no-recorder; `4f89c46` removes `read_notes.py`) against
+`59e8036`, both with modelx `f83a55a`.** Same texts, samples and spec as B5, built with the same script.
+Generated `.py`/`.pyx`/`.pxd`/`.c` byte-identical to the `59e8036` builds for both texts (and to the gate's
+`59e8036` build of `c`); the reports differ from `59e8036` (no `_mx_read_notes.json`; `_mx_read_audit.json` and
+`_mx_table_reads.json` as at `f2eaeb6`, B5) and are identical to `f2eaeb6`'s. All builds ok, `-O3`, warnings 0;
+`MX_CY_STRICT_TABLES=1` translate exits 0. Compiled = live on 210 projections, 0 mismatches, warm = cold, GIL off.
+
+| text | `59e8036` Ir / projection | `77d9b4d` Ir / projection | translate / compile s (`77d9b4d`) |
+|---|---:|---:|---:|
+| `c` (same build script) | 2,339,982 | 2,339,986 | 48 / 112 |
+| SECH | 2,380,976 | 2,380,964 | 57 / 100 |
+
+(`c`'s 2,338,308 in table B is the gate's build and driver of the same generated source.)
+
+Book label: the copies' `policy_id` in the larger book is now `COPY-nnnnnn` (was `ROUND2-nnnnnn` from the toolkit's
+generator); no other byte of the book changes, and no cell the measured pass reaches reads `policy_id`, so B3's
+instructions and loop times stand. One pass per build on the relabelled book: 0 mismatches, loop time 148.3 / 147.4
+/ 141.5 µs (inside or near B3's ranges), peak 112.5 / 122.9 / 136.3 MiB (the label is two characters shorter;
+B3's peaks were measured with the old label).
+
 **C. Ladder** (same sample throughout; `c` with that sample: 2,339,391):
 
 | step | Ir / projection | effect | Data lines | Projection lines |

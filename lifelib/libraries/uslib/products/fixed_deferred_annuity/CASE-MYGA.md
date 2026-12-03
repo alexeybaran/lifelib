@@ -335,12 +335,15 @@ Released model: lifelib-products commit `d9788b0c5b92bf7859bcd610518b3a34cd14312
 `MYGA_US_SECH` beside this page, committed in `cd61dd6` and unchanged since. The code blocks in section 1 are the
 committed text of those two commits with docstrings left out; the `# Space.cell` line above each cell is added.
 Larger book: `model_point_table_sec.csv` with its 14 rows repeated in order to 20,000, `point_id` renumbered 1 to
-20,000 (the copies' `policy_id` becomes `ROUND2-` and the number), every other column and every other input file
+20,000 (the copies' `policy_id` becomes `COPY-` and the number), every other column and every other input file
 unchanged.
 Compilers: modelx-cython fork `alexeybaran/modelx-cython` commit
 `59e8036531bc870cb4cc61c45a66ac11df06ccd8` with modelx fork commit `f83a55a0ca3b7f15896184234f2b8fd06a1da215`; the compiler with the
 fast-SEC change `eb7fcc41fcf07e94938d06e9433dc0bc42b3e4df` with modelx `fec516d`. Machine: a 4-core Intel Xeon
 at 2.30 GHz cloud container, 16 GB, free-threaded CPython 3.14.6 with the GIL off, Cython 3.3.1, pandas 3.1.1, numpy
 2.5.4, every C file compiled at `-O3`.
+With the sample's read recorder removed from the proposed compiler (`alexeybaran/modelx-cython` commit
+`77d9b4d7bffbbb8a716094ba02bd4346331b737e`), both texts compile to byte-identical generated sources, build without
+warnings, pass the strict table-read switch, and give the same values and instructions per projection (within 0.001%).
 
 
