@@ -618,3 +618,42 @@ to match with rate swaps" — the rule closes key-rate gaps with swaps, not bond
   631,476.9921 (75 trials). Major: `scenariolib.derived.shifted` leaves the cash rate unshifted
   on derived paths (core; sent to CORE-1 as C1). Speed-ups S1-S4 sent to CORE-1.
 * **CORE-1 721f2d7** (ninth-check fixes): under review and rebuild.
+
+### 13.11 Reassessment, 2026-12-03 night: integrate first
+
+**What went wrong.** Since the core was merged at `62db253`, three sessions have each changed
+the core on their own branches (core 11 commits ahead, Bermuda 21, ABS 17), and nothing has
+been merged: every gate ended "fit with conditions" and I asked for another round instead of
+merging and tracking the conditions. The owner has no single branch that runs end to end.
+
+**Changes to how the rest is run.**
+- A head is merged when no result-affecting defect is open. Minors go to a tracked list in the
+  report; they do not cause another round.
+- One gate per head (my rebuild + one independent review), not a numbered series.
+- Only the core session changes the core. Other sessions' core changes are handed to it once.
+- Work that does not serve the next milestone is deferred, not run in parallel.
+
+**Milestone I — integrated prototype (next).** One branch, one command (`rerun.sh`):
+1. builds the one compiled model from the small sample (target under 5 minutes, under 4 GB);
+2. core tests, live = exported = compiled;
+3. W1 projection (600 months, 5,000 instruments, 1,000 policies) with rule and LP strategies;
+4. ABS tranches from loan-level deals held, sold and bought by the same strategies;
+5. Bermuda SBA best estimate over nine paths, rule and LP inner strategy;
+6. a short example script: a user-written strategy plugged in without touching the core;
+7. a one-page results sheet: build time, trial time, BEL, known limitations, open minors.
+Inputs: core head with MAJOR-1 + C1 + the Bermuda and ABS core changes; ABS-3 rebased;
+FW-1 rebased with the nine-path W1 tables; compiler pinned at PLAT-1's f + d with corrections.
+
+**Milestone II — speed.** Structural change of the monthly step (compiled array kernels over a
+stacked book, direct kernel calls from compiled Cells). Targets: trial <= 1.5 s rule,
+<= 3 s LP; nine paths on 4 workers under 2 minutes. Starts when the core head for I is
+delivered; lands on the integrated branch with the same `rerun.sh` showing before / after.
+
+**Milestone III — Solvency II example** (small; shows the regulatory layer is not Bermuda-shaped).
+
+**Milestone IV — documentation and the proposal for fumitoh**, with the owner. Includes the
+modelx changes (stale Reference in exported models; derived Spaces inheriting child Spaces).
+
+**Deferred until after II** (PLAT-1): incremental builds beyond marking experimental, one class
+for Actual / Valuation, pruning unreachable Cells, compiled models on free-threaded workers,
+helper inlining. Dropped unless asked: `almopt.pulp` adoption in the core.
