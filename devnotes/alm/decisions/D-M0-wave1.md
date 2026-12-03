@@ -1110,3 +1110,17 @@ and replay pass on NaN). Strategy interface rated "yes, with listed gaps": two s
 (barbell; barbell with a par-swap overlay) were written from the documentation alone with no
 core change, live = exported bit for bit, identities 4.5e-17, replay 1e-14; nine undocumented
 points listed. Sent back to the CORE-1 session.
+
+### Owner's requirements for nested calculations, 2026-12-03
+
+- Liability valuation is per path, not per trial (already so in the model).
+- **Instrument valuation must not be repeated per trial**: per-unit receipts, values and risk
+  depend on path, instrument and month only. Today only the opening book is shared per path;
+  purchased cohorts and decision candidate pools are recomputed per run.
+- **Options, precise and simplified**: candidates created ad hoc inside each run (precise) or
+  a predefined set of future candidates per path (shareable); decisions inside the trial loop
+  at full precision, replayed from a reference run, or none. Cost of decisions in the trial
+  loop to be reported. Precise modes stay the defaults until the owner decides on numbers.
+
+Sent to the FW-1 session as requirements for the funding solve, to be built as generic core
+settings.
