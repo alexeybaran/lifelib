@@ -60,7 +60,11 @@ contract to be issued more than ``future_horizon_mth`` months after the valuatio
 frame runs longer than cover from issue plus that horizon. Set to 0, the Reference
 refuses future new business altogether. Whether a point is still in cover at the
 valuation date is a rule of the product rather than of the table, and
-``Projection.proj_len`` checks it.
+``Projection.proj_len`` checks it. ``read_last_mth``, 1,321 as shipped, is the released
+model's last month any read of the rate scenario reaches, ``12 x (maturity_age -
+issue_age_min) + future_horizon_mth + 1``: ``Projection.scenario_rate`` reads the level in
+force at that month for any later ``t``, as the released model does, so a row past it
+changes no value. It needs recomputing with the spec if one of those References changes.
 
 **So are the keys of the six assumption tables.** Each table's reader above is
 ``MYGA_US_S``'s, unchanged, and beside it a cell reads the table's keys by value, once,
@@ -1035,6 +1039,8 @@ withdrawal_file = "withdrawal_table.csv"
 mva_factor_file = "mva_factor_table.csv"
 
 future_horizon_mth = 120
+
+read_last_mth = 1321
 
 
 pd = ("Module", "pandas")

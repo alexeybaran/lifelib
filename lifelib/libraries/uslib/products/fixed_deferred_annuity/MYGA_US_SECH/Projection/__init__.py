@@ -1305,7 +1305,9 @@ def scenario_rate(t, name):
     with its months checked, keyed by the scenario's number, through
     :func:`scenario_table`, and the level in force at ``t`` is the row at
     ``sub.index.asof(t)``, the last month at or before ``t``, so a ``t`` past the
-    scenario's last month reads its last level. A ``t`` before the scenario's first month,
+    scenario's last month reads its last level. As in the released model, no read reaches
+    past ``Data.read_last_mth``: a ``t`` past it reads the level at that month, whatever
+    rows lie beyond. A ``t`` before the scenario's first month,
     or before month 0 where that month is negative, is refused, naming the point and the
     month, where ``MYGA_US_S``'s ``max()`` of no months raised. ``Data`` refuses a point
     whose scenario is not in the table, or sets no level by the first month the point is
@@ -1316,6 +1318,8 @@ def scenario_rate(t, name):
     if t < max(sub.index[0], 0):
         raise ValueError(f"point_id {point_id}: the rate scenario sets no level of the "  # noqa: F821
                          f"point's scenario at t = {t}")
+    if t > data.read_last_mth:                                       # noqa: F821
+        return scenario_rate(data.read_last_mth, name)               # noqa: F821
     if name == MVA_REF_YIELD:
         return float(sub.loc[sub.index.asof(t), "mva_ref_yield"])
     elif name == MARKET_RATE:
