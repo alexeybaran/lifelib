@@ -12,7 +12,8 @@ corrupt the state:
 * a sale of a unit the book does not hold, negative units, a ``sell_dq`` that does not reduce
   the holding (-sign(q) x units), more than the unit's free (unencumbered) units -- the free
   units are the decision's ``held.free``, and where the plan is applied the model's own
-  holdings less encumbrance;
+  holdings less encumbrance (each beyond 1e-9 of the units, at least 1e-9: a whole holding
+  sold with a solver's rounding passes);
 * an FX conversion between unknown currencies, a negative amount, a rate that is not positive,
   a cost rate outside [0, 1).
 
@@ -104,20 +105,25 @@ def check_decision_plan(inp, plan, where):
     if len(su):
         if h is None or not h.n:
             raise PlanError(f'{where}: sales without held units')
-        key = {(int(a), int(b)): i for i, (a, b) in enumerate(zip(h.cohort, h.row))}
-        sold = np.zeros(h.n)
-        idx = np.empty(len(su), np.int64)
-        for k, (a, b, u, d) in enumerate(zip(plan.sell_cohort, plan.sell_row, su, plan.sell_dq)):
-            i = key.get((int(a), int(b)))
-            if i is None:
-                raise PlanError(f'{where}: sale of (cohort {int(a)}, row {int(b)}), {u} units: '
-                                'not held')
-            want = -np.sign(h.q[i]) * u
-            if abs(float(d) - want) > TOL * max(1.0, abs(u)):
-                raise PlanError(f'{where}: sale of (cohort {int(a)}, row {int(b)}): sell_dq {d} '
-                                f'does not reduce the holding {h.q[i]} by {u} units')
-            sold[i] += u
-            idx[k] = i
+        # (cohort, row) -> held index, vectorised (W1: 4,234 sales of 5,207 units a decision)
+        hk = (np.asarray(h.cohort, np.int64) << 32) + np.asarray(h.row, np.int64)
+        sk = (np.asarray(plan.sell_cohort, np.int64) << 32) + np.asarray(plan.sell_row, np.int64)
+        order = np.argsort(hk, kind='stable')
+        idx = order[np.minimum(np.searchsorted(hk, sk, sorter=order), h.n - 1)]
+        miss = hk[idx] != sk
+        if miss.any():
+            k = int(np.nonzero(miss)[0][0])
+            raise PlanError(f'{where}: sale of (cohort {int(plan.sell_cohort[k])}, row '
+                            f'{int(plan.sell_row[k])}), {su[k]} units: not held')
+        want = -np.sign(np.asarray(h.q, float)[idx]) * su
+        d = np.asarray(plan.sell_dq, float)
+        bad = np.abs(d - want) > TOL * np.maximum(1.0, np.abs(su))
+        if bad.any():
+            k = int(np.nonzero(bad)[0][0])
+            raise PlanError(f'{where}: sale of (cohort {int(plan.sell_cohort[k])}, row '
+                            f'{int(plan.sell_row[k])}): sell_dq {d[k]} does not reduce the '
+                            f'holding {h.q[idx[k]]} by {su[k]} units')
+        sold = np.bincount(idx, su, minlength=h.n)
         over = sold - np.asarray(h.free, float)
         bad = over > TOL * np.maximum(1.0, np.abs(h.free))
         if bad.any():
@@ -133,18 +139,26 @@ def check_applied(plan, held, enc, new, C, where):
     {cohort: units} less encumbrance {cohort: units}, and the new cohorts {id: units}."""
     check_shapes(plan, C, where)
     dq = {}
-    for a, b, d in zip(plan.sell_cohort, plan.sell_row, plan.sell_dq):
-        a, b = int(a), int(b)
+    sc = np.asarray(plan.sell_cohort, np.int64)
+    sr = np.asarray(plan.sell_row, np.int64)
+    sd = np.asarray(plan.sell_dq, float)
+    for a in np.unique(sc).tolist():                     # by cohort, vectorised within one
         if a not in held:
             raise PlanError(f'{where}: sale from cohort {a}, which the run does not hold')
-        if not 0 <= b < len(held[a]):
-            raise PlanError(f'{where}: sale of row {b} of cohort {a} ({len(held[a])} rows)')
-        dq.setdefault(a, np.zeros(len(held[a])))[b] += float(d)
+        m = sc == a
+        rows, n = sr[m], len(held[a])
+        bad = (rows < 0) | (rows >= n)
+        if bad.any():
+            raise PlanError(f'{where}: sale of row {int(rows[bad][0])} of cohort {a} ({n} rows)')
+        dq[a] = np.bincount(rows, sd[m], minlength=n)
     for a, d in dq.items():
         q = np.asarray(held[a], float)
         e = np.asarray(enc.get(a, np.zeros(len(q))), float)
         after = q + d
-        flip = (np.sign(after) * np.sign(q) < 0) | ((q == 0) & (d != 0))
+        # beyond the rounding of a whole holding sold (W1 run 7, month 287: 200.10114906531166
+        # held, 200.10114906531172 sold)
+        noise = TOL * np.maximum(1.0, np.abs(q))
+        flip = ((np.sign(after) * np.sign(q) < 0) | (q == 0)) & (np.abs(after) > noise)
         short = np.abs(after) < np.abs(e) - TOL * np.maximum(1.0, np.abs(e))
         grow = np.abs(after) > np.abs(q) + TOL * np.maximum(1.0, np.abs(q))
         for name, m in (('sells more than held', flip), ('sells encumbered units', short),

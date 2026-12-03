@@ -1,0 +1,63 @@
+raw output: /root/alm_build/core1/post_20261203_170021
+== 17:00:21 library tests: compiled kernels, then pure Python
+61 passed in 2.70s
+25 passed, 1 skipped in 1.42s
+== 17:00:26 model tests and live-modelx tests
+........................................................................ [ 94%]
+........                                                                 [100%]
+152 passed in 131.51s (0:02:11)
+5 passed in 195.05s (0:03:15)
+== 17:05:58 live == exported == compiled (T = 36)
+worst rel {'live_vs_export': 0.0, 'export_vs_compiled': 9.102014478078439e-13} bit-equal {'live_vs_export': True, 'export_vs_compiled': False}
+== 17:10:48 W1 timings (run 0 x 7, selective, runs 2 3 4)
+core_model_cy run 0 (7 repeats): market 0.52/0.60, liabilities 0.86/1.03, opening_R 0.04/0.04, run 9.96/10.85, report 3.62/3.99, total 15.43/16.76 s (min/median)
+   run phase by package (median s): decision.unit_table 2.39, assetlib.values 2.09, decision.expected_ladder 1.93, mandate.decide 0.84, assetlib.reprice 0.82, assetlib.value_risk 0.54, portfoliolib.receipts_ccy 0.25, portfoliolib.mtm_by_netting 0.18
+   live 3786-5068 (median 4170), created 7509, offered/decision 1006, decisions 49, cohorts max 31, peak RSS 1721 MB, id_cash 2.9e-11 id_value 2.6e-09 on 1.26e+06
+core_model_cy run 1 (1 repeats): market 0.58/0.58, liabilities 1.12/1.12, opening_R 0.06/0.06, run 10.46/10.46, report 0.98/0.98, total 13.20/13.20 s (min/median)
+   run phase by package (median s): decision.unit_table 2.54, decision.expected_ladder 2.09, assetlib.values 1.19, mandate.decide 0.88, assetlib.reprice 0.85, assetlib.value_risk 0.63, portfoliolib.receipts_ccy 0.25, portfoliolib.mtm_by_netting 0.19
+   live 3785-5068 (median 4168), created 7509, offered/decision 1006, decisions 49, cohorts max 31, peak RSS 1546 MB, id_cash 2.9e-11 id_value 3.9e-09 on 1.24e+06
+core_model_cy run 2 (1 repeats): market 0.53/0.53, liabilities 0.84/0.84, opening_R 0.05/0.05, run 10.38/10.38, report 1.33/1.33, total 13.12/13.12 s (min/median)
+   run phase by package (median s): mandate.decide 2.24, decision.unit_table 1.89, decision.expected_ladder 1.78, assetlib.values 1.42, assetlib.reprice 0.74, assetlib.value_risk 0.34, portfoliolib.receipts_ccy 0.23, portfoliolib.mtm_by_netting 0.16
+   live 322-5000 (median 773), created 10248, offered/decision 1006, decisions 49, cohorts max 31, peak RSS 1725 MB, id_cash 2.2e-11 id_value 5.9e-09 on 1.26e+06
+core_model_cy run 3 (1 repeats): market 0.58/0.58, liabilities 0.91/0.91, opening_R 0.04/0.04, run 14.76/14.76, report 3.96/3.96, total 20.25/20.25 s (min/median)
+   run phase by package (median s): assetlib.merge 4.32, assetlib.take 2.76, assetlib.values 1.66, decision.unit_table 1.52, decision.expected_ladder 1.40, assetlib.reprice 0.90, mandate.decide 0.87, assetlib.value_risk 0.54
+   live 3786-5068 (median 4170), created 7509, offered/decision 1006, decisions 49, cohorts max 1, peak RSS 3893 MB, id_cash 2.9e-11 id_value 4.3e-09 on 1.26e+06
+core_model_cy run 4 (1 repeats): market 0.63/0.63, liabilities 1.01/1.01, opening_R 0.04/0.04, run 15.27/15.27, report 1.82/1.82, total 18.78/18.78 s (min/median)
+   run phase by package (median s): decision.expected_ladder 4.88, mandate.decide 2.01, assetlib.values 1.43, assetlib.reprice 0.96, decision.unit_table 0.87, portfoliolib.funding_sale 0.57, assetlib.value_risk 0.25, assetlib.take 0.23
+   live 452-5000 (median 974), created 9889, offered/decision 1006, decisions 49, cohorts max 12, peak RSS 2519 MB, id_cash 1.2e-10 id_value 5.2e-09 on 1.26e+06
+== 17:14:03 W1 trading, all runs
+5
+== 17:15:43 W1 exported vs compiled, runs 0-4, 11, 12
+w1_parity.json worst rel 0.0 not bit-equal {} beyond: IndexError: Path.Run.cash: argument index out of range. Expected t in [-1, 601). Sample the required indices or set 'cells_param_size' in the spec.
+w1_parity_11_12.json worst rel 0.0 not bit-equal {} beyond: IndexError: Path.Run.cash: argument index out of range. Expected t in [-1, 601). Sample the required indices or set 'cells_param_size' in the spec.
+== 17:19:53 the model's checks: time inside W1 runs 0 and 2, exported and compiled
+{"pkg": "core_model", "run": 0, "run_s": 47.123133797000264, "checks_s": 0.0835731749966726, "calls": {"take_plan": 49, "check_applied": 600}, "by_check": {"take_plan": 0.0158, "check_applied": 0.0678}, "share": 0.0017735063070443047}
+{"pkg": "core_model", "run": 2, "run_s": 8.57898044600006, "checks_s": 0.05135530898496654, "calls": {"take_plan": 49, "check_applied": 600}, "by_check": {"take_plan": 0.0159, "check_applied": 0.0355}, "share": 0.005986178580102825}
+{"pkg": "core_model_cy", "run": 0, "run_s": 11.57617391399981, "checks_s": 0.08308243001556548, "calls": {"take_plan": 49, "check_applied": 600}, "by_check": {"take_plan": 0.0141, "check_applied": 0.069}, "share": 0.007177019854123699}
+{"pkg": "core_model_cy", "run": 2, "run_s": 10.245258101000218, "checks_s": 0.06130865499289939, "calls": {"take_plan": 49, "check_applied": 600}, "by_check": {"take_plan": 0.0195, "check_applied": 0.0418}, "share": 0.005984100584729436}
+== 17:21:13 mutations: plan checks, rule paths
+not finite                   caught
+lengths differ               caught
+not a vector                 caught
+cost shape / finite          caught
+fx cost rate                 caught
+fx currencies                caught
+negative purchase            caught
+negative sale                caught
+row bought twice             caught
+row not in pool              caught
+unit not held                caught
+sell_dq direction            caught
+beyond free units            caught
+applied: oversell            caught
+applied: encumbered          caught
+applied: cohort not held     caught
+cause_now (a key without a reason stays other)     caught
+closed by swaps the room cut (stays other)         caught
+give-back off                                      caught
+held-swap unwind not ladder-capped                 caught
+overlay does not stop on a quiet round             caught
+ M almcore/mandate/rules.py
+ M almcore/portfoliolib/plancheck.py
+ M tests/test_model.py
+== 17:28:46 done

@@ -205,14 +205,18 @@ strategy parameters (the linear setting reaches the plan as the fixed buffer).
   last first, until that overlay fits (`purchases_held_back`, `hold_back_rounds`, and
   `hold_back_capped` should its safety cap of 40 rounds end it; seventh check M1), and what the
   re-made overlay no longer needs is bought again (`purchases_given_back`; eighth check m-6);
-  the overlay is repeated while it still trades (up to six rounds); no margin sale ever follows
+  the overlay is repeated while it still trades: at most `overlay_rounds` (6) rounds, and a
+  round that trades less than 1e-8 of the base in swap notional, gross, ends it
+  (`overlay_rounds`, `overlay_capped` reported; ninth check m2); no margin sale ever follows
   a bond purchase); before a swap is struck at a key, held
   swaps there whose risk runs the other way are unwound (`swap_unwound`), before the
   liquidity sales are sized (fifth review F1b; 'swaps' only); the risk left beyond the band by
   key in `gap_left` (also `Run.kr_gap_left`) and why in `gap_cause` ('ladder', 'notional',
   'no swap', 'margin room' -- only where no bond purchase is kept, `bond_purchases_kept`; a key
-  the last plan gave no reason for gets the cap that binds the par swap there on the final
-  book, eighth check m-4); every swap action -- strikes, unwinds of held swaps, undoing this
+  the last plan closed on its simulated book through swaps at other keys, which the execution
+  then cut for the margin room, is 'margin room' too (`closed_by_cut_keys`; ninth check); a
+  key the last plan gave no reason for otherwise gets the cap that binds the par swap there on
+  the final book, eighth check m-4); every swap action -- strikes, unwinds of held swaps, undoing this
   decision's own trades -- is capped by the cash ladder on the simulated book of the plan
   (`ladder_short`: what the decision leaves the ladder short); a key whose own trade the ladder
   holds gets no trade against it (one direction a key); bonds nearest the key are
@@ -451,7 +455,8 @@ a decision's (the rule's, the optimiser's, a user strategy's), a funding sale, a
   * misaligned or non-vector fields; a non-finite number;
   * a row outside the pool or bought twice; negative units;
   * a sale of a unit not held, beyond its free (unencumbered) units, or a `sell_dq` that does
-    not reduce the holding;
+    not reduce the holding (amounts beyond 1e-9 of the units, at least 1e-9: a whole holding
+    sold with a solver's rounding passes);
   * an FX conversion between unknown currencies or with a negative amount or rate;
 * the bid-offer cost is the core's, from the unit tables: a purchase pays `cost_cash`, a sale
   `cost`. A strategy's own `cost` is ignored (kept in `diagnostics['cost_supplied']` where it

@@ -1,8 +1,8 @@
 # CORE-1 — the reference core (REPORT)
 
 **Status:** 2026-12-03, revised after five reviews (`30e0f88`, `28867b9`, `faaac4e`,
-`b11b219`, `c08e6f4`) and the owner's decisions; the fifth review's fixes are measured on the
-exported model (fast suites; the compile cycle held). One session on a 4-core machine (Xeon 2.1 GHz, 15 GB); CPython 3.13 and
+`b11b219`, `c08e6f4`), four checks (sixth to ninth, the last of `7a45005`) and the owner's
+decisions; the latest full cycle is the ninth check's (`results/ninth_check/`). One session on a 4-core machine (Xeon 2.1 GHz, 15 GB); CPython 3.13 and
 free-threaded 3.14t, Cython 3.3.2, QuantLib 1.44 (oracle), modelx / modelx-cython at the
 owner's `claude/lifelib-asset-alm-library-s3l80l`. Builds outside the repository
 (`~/alm_build/core1`, `ALM_BUILD`). Interfaces: [`INTERFACES.md`](INTERFACES.md); build and
@@ -988,6 +988,139 @@ labelled by setting):
   * run 0: 3,488 -> 3,492; its gap by cause: notional 490k, margin room 133k (only in
     decisions with no bond purchase kept), other 57;
   * run 9: unchanged to 0.01%.
+
+## Ninth check of 7a45005: a strategy's plan checked, its cost the core's
+
+Code: the commit that adds this section, on top of `f886184` (the full cycle,
+`results/ninth_check/cycle_f886184/`), which is on top of `7a45005`. The changes after the
+cycle:
+* the rule's overlay: its stop counts the swap notional traded gross; a gap is labelled 'margin
+  room' where the plan closed the key through swaps the room then cut (W1's 'other' 57);
+* the model's checks: a whole holding sold with a solver's rounding is no longer refused (the
+  cycle's W1 trading stopped at run 7 on it); the sale checks vectorised.
+
+No trade changes on the fixture (224 rule decisions, `gaps_f886184.jsonl` and `gaps_final.jsonl`
+identical) or on W1 (all 13 runs, table below). The affected steps were re-run on the
+final code (`results/ninth_check/after_cycle/`).
+
+**What INTERFACES.md changes** (stated for the sessions building on the merged core).
+* Additive:
+  * `portfoliolib.PlanError`, `check_decision_plan`, `check_applied`, `take_plan` (the
+    model's checks, `almcore/portfoliolib/plancheck.py`);
+  * the rule's `overlay_rounds` parameter (default 6);
+  * diagnostics in `kr_rebalance`: `overlay_rounds`, `overlay_capped`, `closed_by_cut_keys`;
+  * `cost_supplied` in a plan's diagnostics, where a strategy's own cost differed from the core's;
+  * §4a rewritten: the call and its lifecycle, inputs and conventions, the return value, what
+    the model checks (errors vs reported), and what the core does and leaves to the strategy;
+  * two more examples: `Barbell`, `BarbellSwap` (a strategy that buys swaps).
+* Changed behaviour:
+  * **a decision's `plan.cost` is computed by the core** from the unit tables (purchases: the
+    cash part's bid-offer; sales: the whole bid-offer). A strategy's own number is not used;
+  * **a plan that would corrupt the state raises `PlanError`** (it was taken silently);
+  * `plan_from_units` charges a purchase's `cost_cash` as the fee, not `cost` (M1);
+  * identities and replay fail on a number that is not finite;
+  * the tie-break's retry on a narrower face is gone (no `retry_of` in `diagnostics['lex']`);
+  * `compile.strategy_env` puts a strategy's package root on the path.
+* No cell, signature or `TradePlan` field changed.
+
+| # | Finding | Change | Evidence / test |
+|---|---|---|---|
+| M1 | `plan_from_units` charged a purchase's whole bid-offer (`cost` = `cost_cash` + `cost_deriv`) as the fee. The model also books the derivative at its day-one value, which already carries the bid-offer through the margin, so a strategy's swaps paid it twice (reviewer: 1,081.72 for 960.21) | the fee is the cash part's bid-offer (`cost_cash`); the derivative part's is posted through the margin, as in `xmandate.to_tradeplan` and the rule. The model no longer uses a supplied cost at all (M2) | `test_user_strategy_derivative_bid_offer_charged_once`: run 70 (`BarbellSwap`, buys par swaps) on paths 0 and 1, at every decision: the cost = sum(units x `cost_cash`), recomputed from the candidate table; the entry cost = sum(units x `cost_deriv`); the month's cost = their sum; the helper's cost equals the core's (no `cost_supplied`) |
+| M2 | the model took any plan: oversells, encumbered sales, NaN / inf, misaligned vectors, negative or zero costs -- identities and replay passed or were blind to NaN | (a) `portfoliolib.plancheck`: every plan is checked where the model takes it, before it changes state -- a decision's (`take_plan` in `Decision.plan`) and every applied plan, including funding sales and reinvestments (`check_applied` in `Run.trades`). Errors (`PlanError`, naming strategy, run, setting, month, unit and amount) are what would corrupt the state: shapes and alignment; finite numbers; rows in the pool, each bought once; units >= 0; sales of held units only, `sell_dq` reducing the holding, at most the free (unencumbered) units; on the model's book, no sale beyond the holding or into its encumbrance and no flip; FX fields. Reported, not raised: liquidity below floor + buffer (`floor_gap`), limit breaches, turnover -- a strategy may be bad, not corrupting. (b) the cost is the core's, from the unit tables; a different supplied cost is kept in `diagnostics['cost_supplied']`. (c) identities and replay fail on a number that is not finite (NaN-aware comparisons) | one test per misbehaviour: `test_plan_check_{oversell, sale_of_unit_not_held, sell_dq_against_the_holding, nan_and_inf, negative_units, misaligned_vectors, rows_outside_the_pool_or_twice, fx, where_applied_encumbered_and_flip}`, each asserting its error; `test_plan_check_on_the_models_path` (a strategy that oversells raises through the model, path 9004 run 69); `test_plan_cost_is_the_cores`; `test_plan_check_accepts_a_valid_plan`. Mutation: each of the 16 checks removed in turn -- every one caught (`bench/mutate_plancheck.py`, `results/ninth_check/mutate_plancheck.txt`). Time on W1: see below. **The cycle found a false positive**: W1 run 7 (LP, bid-offer x0), month 287 sold a whole holding of 200.10114906531166 units as 200.10114906531172, and the check that a sale does not flip a holding had no tolerance. It now has the others' (1e-9 of the units, at least 1e-9); the case is in `test_plan_check_where_applied_encumbered_and_flip` |
+| m1 | the tie-break retried a rejected pass on a face of 2e-11, below the solver's dual tolerance (1e-10): seed-dependent | the retry is removed: a rejected pass keeps the first solve's plan and is counted (`diagnostics['lex']['rejected']`) | `test_tiebreak_rejected_pass_keeps_the_first_plan` (the reviewer's construction, n = 20, c0 = 1e-3, cz = 1e-5, S = 1e6: rejected, the objective the optimum's under every seed, no retry) |
+| m2 | the final overlay repeated no-op rounds (run 24, month 23: six rounds of 0.001 units) | a round that trades less than 1e-8 of the base in swap notional, gross, ends the overlay; at most `overlay_rounds` (6) rounds; `overlay_rounds` and `overlay_capped` reported | `test_rule_new_paths_exercised` (d): no fixture decision ends at the cap; run 24, month 23 stops after at most two rounds on all four paths |
+| m3 | the eighth check's new rule paths survived their mutations; W1 run 0 reported 'other' 57 | tests for each path (`test_rule_new_paths_exercised` (a)-(e)). **'other' 57**: W1 run 0, month 35, key 1:24 (currency 1, the 2-year key). The last plan's par swaps at 10y and 20y also move the 2y key, so on its simulated book the key closed (gap -5.6 against a band of 50). The execution then cut those swaps for the margin room (cut keys 1:120, 1:240), so on the real book the 2y gap stayed at -107 (57 beyond the band). A par swap at 2y itself is capped by nothing, so `cause_now` found no cap. More rounds do not help: each re-plans the same cut swaps. Such a key is now 'margin room' (`closed_by_cut_keys`) | mutations (`bench/mutate_rules.py`, `results/ninth_check/mutate_rules.txt`): each of the five paths disabled in turn -- `cause_now`, the 'closed by cut' label, the give-back, the ladder cap on held-swap unwinds, the overlay's stop -- makes the test fail (5 of 5 caught). (e) is constructed (path 0, run 28, month 11, the floor raised by 90% of the room: keys 1:24 and 1:60); the fixture as it is has no such key. W1 run 0 now: margin room 132,731 (132,673 + 57), notional 490,123, 'other' 0. The "at most 7 rounds" in REPORT was wrong: the recorded maximum is 6 (corrected in the eighth-check row) |
+| m4 | `compile.strategy_env` added a strategy module's own directory: a strategy in a package did not import | the path entry is the directory above the top package (from the module's dotted name and file) | `test_strategy_env_finds_a_strategy_in_a_package` (a package `mypkg_ninth.strat` imported in a subprocess with the environment the compiler uses) |
+| m5 | §4a omitted conventions (table sizes, key-rate columns and signs, `cost_cash` / `cost_deriv`, kind codes, tenor and rating codes, limits, `trial` / `k`, status / method, lifecycle, what the model checks, package modules); INTERFACES said every trade is valued by the core (false for cost); `compile.py` docstring stale | §4a rewritten: the call and lifecycle (one object per path and run; state on it carries from one decision to the next on that path), inputs and conventions, the return value, what the model checks (errors / reported), what the core does and leaves to the strategy, registration, core touchpoints. The cost sentence is now true (M2). Docstring fixed (trace run 910 reinvests 'hybrid'). The reviewer's barbell and barbell + par-swap overlay as `tests/example_strategy.py` `Barbell`, `BarbellSwap`: fixture runs 69 and 70, parity run 5 (exported and compiled) | `test_identities[68, 69, 70]`, `test_replay_exact[0-69, 0-70, 9001-70]`, `test_strategy_written_outside_the_core`; parity model: live = exported, compiled within 9.1e-13 with the user strategies as runs 4 and 5 |
+
+**The checks' time on W1** (`after_cycle/w1_check_time.jsonl`; 49 decisions and 600 months
+per run):
+
+| run | model | run, s | checks, s | of which `take_plan` / `check_applied` | share |
+|---|---|---|---|---|---|
+| 0 (rule) | compiled | 13.28 | 0.066 | 0.018 / 0.048 | 0.49% |
+| 2 (LP) | compiled | 9.42 | 0.059 | 0.018 / 0.041 | 0.63% |
+| 0 (rule) | exported | 47.97 | 0.060 | 0.017 / 0.043 | 0.13% |
+| 2 (LP) | exported | 8.83 | 0.057 | 0.016 / 0.042 | 0.65% |
+
+* At the cycle the checks took 0.19 s of run 0, mostly a Python loop over the 4,234 sales of a
+  decision; they are now vectorised.
+* W1 run 0 takes 14.67 s (min of 7; median 15.71) against 14.56 s at 21ec835: within the spread
+  of repeated runs, so not measurable.
+
+**W1** (`after_cycle/w1_trading.jsonl`, final code, against `cycle_21ec835/w1_trading.jsonl`):
+
+| run | label | turnover, 21ec835 | now | trading cost, 21ec835 | now | gap left (rule), 21ec835 | now | gap by cause, now |
+|---|---|---|---|---|---|---|---|---|
+| 0 | W1 rule, all | 0.00% | 0.00% | 3,492 | 3,492 | 622,854 | 622,854 | margin room 132,731, notional 490,123 |
+| 2 | W1 mandate | 1.68% | 1.68% | 7,434 | 7,434 | 0 | 0 | -- |
+| 4 | W1 LP annually + monthly reinvestment | 12.25% | 12.25% | 7,976 | 7,976 | 0 | 0 | -- |
+| 9 | W1 rule, key rates by swaps | 1.52% | 1.52% | 4,006 | 4,006 | 5,372,956 | 5,372,956 | notional 5,372,956 |
+| 10 | W1 rule, key rates by bond sales | 19.23% | 19.23% | 13,940 | 13,940 | 28,564,942 | 28,564,942 | notional 28,564,942 |
+| 11 | W1 LP + reinvestment in the decision's purchases | 7.85% | 7.85% | 8,231 | 8,231 | 0 | 0 | -- |
+| 12 | W1 LP + reinvestment hybrid | 5.71% | 5.71% | 8,197 | 8,197 | 0 | 0 | -- |
+| 13 | W1 LP + reinvestment, target 'current' | 12.32% | 12.32% | 8,514 | 8,514 | 0 | 0 | -- |
+
+* Runs 2-14 are identical to 21ec835 in every recorded field (runs 5-8 and 14 too, not shown).
+* Run 0 differs only at rounding, relative 1e-13 or less, from month 359 on; this was already
+  so at f886184.
+* Run 0's 'other' 57 is now 'margin room' (132,673 + 57 = 132,731).
+* W1 parity, exported against compiled over 600 months: runs 0-4, 11 and 12 equal
+  (`after_cycle/w1_parity*.json`).
+
+**The W1 increases of the eighth check, explained** (`results/ninth_check/w1_attribution.txt`).
+Method: runs 0, 9 and 10 re-run with each of the eighth check's rule changes switched off in
+turn, through a patched copy of `rules.py` outside the tree.
+* With all four off (ladder-capped held-swap unwinds, the repeated overlay, the give-back,
+  hold-back cap 40 instead of 8), 4a80b64 is reproduced to the unit: run 0 gap 573,346, cost
+  3,488; run 9 gap 5,382,016; run 10 18.82%, 27,455,530, 13,601.
+* The give-back (m-6) accounts for nearly all of it.
+  * It buys back bonds that the hold-back undid but the re-made overlay no longer needs. Net
+    held back: run 0 157,647 -> 126,019; run 10 224,384 -> 182,804.
+  * Those bonds add key-rate risk at keys where the overlay cannot offset it: where the
+    derivative notional limit binds, or (run 0) the margin room.
+  * Run 0: gap 573,126 -> 622,854 (+49,728). Of this, +41,557 is at notional-bound keys and
+    +8,171 at margin-room keys; cost +4.
+  * Run 10: turnover 18.77% -> 19.23% (the bought-back bonds are purchases against its bond
+    sales); gap 27,291,292 -> 28,564,942; cost 13,570 -> 13,940.
+* The other three are small or nil:
+
+  | change switched off | run 0 gap | run 9 gap | run 10 turnover / gap |
+  |---|---|---|---|
+  | none (the code as it is) | 622,854 | 5,372,956 | 19.23% / 28,564,942 |
+  | ladder cap on held-swap unwinds | +24 | -724 | 0 |
+  | overlay repeated (one round only) | +185 | -7 | +0.05 pp / +138,518 |
+  | give-back | -49,728 | +10,647 | -0.46 pp / -1,273,650 |
+  | hold-back cap 40 (8 instead) | 0 | 0 | 0 |
+  | all four | -49,508 | +9,060 | -0.41 pp / -1,109,412 |
+
+  The effects add up to within 11 on run 0 and within 2.5% on run 10.
+
+**The cycle** (at `f886184`, `cycle_f886184/fullcycle.log`):
+* Tests: library 61 (pure 25 + 1 skipped), model 152, live 5.
+* live == exported == compiled on the parity model, with the user strategies as runs 4
+  (`EqualWeight`) and 5 (`BarbellSwap`): live = exported, compiled within 9.1e-13.
+* Compile: W1 759 s, 4,310 MB; parity model 678 s; no undeclared range.
+* W1 run 0: 14.89 s (min of 7; 21ec835: 14.56 s, measured without other work on the machine).
+* Tie-break on W1, 196 LP decisions alone: 0 plans differ with or without the pass, the pass
+  changes none and rejects none; whole runs 2, 4, 11, 12 at seeds 7 / 13: 0 of 599 months
+  differ. Sensitivity at 1e-7 / 1e-9 / 1e-12 as at the eighth check.
+* Fingerprint against `fingerprint_21ec835.jsonl`: 0 of 2,992 items differ.
+* Memory, parallel workers and cohorts as before (`mem_paths`, `parallel`, `cohorts`).
+* Two steps of the cycle did not finish:
+  * W1 trading stopped at run 7, on the checks' false positive (M2 row);
+  * W1 parity of runs 0-4 was killed for memory while I ran the W1 attribution beside it.
+  Both were re-run on the final code, alone (`after_cycle/`).
+
+**After the cycle, on the final code** (`after_cycle/postcycle.log`): the two rule changes above,
+the sale checks vectorised (below), the new tests. Re-run: library, model and live tests;
+the parity model; W1 timings; W1 trading, all runs; W1 parity; the checks' time; both mutation
+suites. Not re-run, as nothing they depend on changed: compiles, tie-break, fingerprint, memory,
+workers, cohorts.
+* Tests: library 61 (pure 25 + 1 skipped), model 152, live 5.
+* Parity model: live = exported, compiled within 9.1e-13.
+* W1 parity runs 0-4, 11, 12: worst relative difference 0.
+* Mutations: plan checks 16 of 16 caught; rule paths 5 of 5 caught.
 
 ## Traceability: every item and owner decision
 

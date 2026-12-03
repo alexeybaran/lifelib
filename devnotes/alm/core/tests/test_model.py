@@ -2106,6 +2106,11 @@ def test_plan_check_where_applied_encumbered_and_flip(m):
         pf.check_applied(pl2, q, {}, {}, 2, 'test')
     with pytest.raises(pf.PlanError, match='does not hold'):
         pf.check_applied(replace(pl, sell_cohort=np.array([999_999])), q, e, {}, 2, 'test')
+    # a whole holding sold with the rounding of a solver's units is not a flip (W1 run 7, month
+    # 287: 200.10114906531166 held, 200.10114906531172 sold)
+    whole = abs(float(q[d][i])) * (1 + 3e-16) + 1e-14
+    pf.check_applied(replace(pl, sell_units=np.array([whole]),
+                             sell_dq=np.array([-np.sign(q[d][i]) * whole])), q, {}, {}, 2, 'test')
 
 
 def test_plan_check_on_the_models_path(m):
@@ -2143,7 +2148,14 @@ def test_rule_new_paths_exercised(m):
         given back somewhere, and in every hold-back decision the cash above floor + post-trade
         buffer is at most 1e-3 of it (without the give-back: 3.4e-3, path 1 run 15 month 23).
     (c) Unwinds of held swaps are capped by the ladder: path 1, runs 3 / 4, month 11 leave a
-        USD 2y gap of 3,201 at the ladder (without the cap: closed, the ladder 8.0 short)."""
+        USD 2y gap of 3,201 at the ladder (without the cap: closed, the ladder 8.0 short).
+    (d) The final overlay stops when a round trades less than 1e-8 of the base (ninth check m2):
+        no fixture decision ends at the cap of 6 rounds; run 24, month 23 (6 rounds of 0.001
+        units before) stops after its first.
+    (e) A key the last plan closed on its simulated book through swaps at other keys, which the
+        execution then cut for the margin room, is left for the margin room (ninth check: W1
+        run 0, month 35, key 1:24 was 'other'): path 0, run 28, month 11 with the floor raised
+        by 90% of the room above it -- keys 1:24 and 1:60."""
     from almcore.portfoliolib import StrategySpec, strategy as pfs
     keep = lambda R: tuple((k, v) for k, v in R.strategy().params.items()
                            if k in pfs.MANDATE_KEYS or k in ('sale_mode', 'rebalance'))
@@ -2171,6 +2183,7 @@ def test_rule_new_paths_exercised(m):
                     continue
                 k = R.decision(t)['plan'].diagnostics['kr_rebalance']
                 given += k['purchases_given_back']
+                assert not k['overlay_capped'], (s, r, t, k['overlay_rounds'])     # (d)
                 if k['purchases_held_back'] > 0:
                     req = R.cash_floor(t) + R.buffer_after(t)
                     worst = max(worst, (R.liquidity_after_decision(t) - req) / req)
@@ -2181,6 +2194,19 @@ def test_rule_new_paths_exercised(m):
         # the unwind stops at the ladder (unwound 23,045; uncapped 25,656 and the ladder 8.0
         # short, the gap closed); the 0.8 left short is from the decision's other trades
         assert 'ladder' in k['gap_cause'].values() and k['ladder_short'] < 1.0, (r, k)
+    # (e)
+    from dataclasses import replace
+    from almcore.portfoliolib import liquidity
+    R = m.Path[0].Run[28]
+    inp = R.Decision[11].inputs()
+    tight = replace(inp, floor=inp.floor + 0.9 * (liquidity(inp, inp.cash) - inp.floor))
+    k = R.strategy().decide(tight).diagnostics['kr_rebalance']
+    assert {'1:24', '1:60'} <= set(k['closed_by_cut_keys']), k['closed_by_cut_keys']
+    assert all(k['gap_cause'][a] == 'margin room' for a in k['closed_by_cut_keys'])
+    # (d)
+    for s in (0, 1, F.STRESS_DEC_ID, F.STRESS_MID_ID):
+        k = m.Path[s].Run[24].decision(23)['plan'].diagnostics['kr_rebalance']
+        assert 1 <= k['overlay_rounds'] <= 2, (s, k['overlay_rounds'])
 
 
 def test_strategy_env_finds_a_strategy_in_a_package(tmp_path):

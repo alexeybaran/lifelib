@@ -527,6 +527,11 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
     # why the last plan left a key's gap open ('ladder', 'notional', 'no swap'), and the keys
     # whose swaps the last execution cut for the margin room: the gap left is reported by cause
     plan_why, room_cut = {}, set()
+    # the key rates of the last plan's simulated book (ninth check: a key that plan closed
+    # through swaps at other keys, which the execution cut for the margin room, is left for
+    # the margin room -- W1 run 0, month 35, key 1:24 was labelled 'other')
+    plan_kr = [None]
+    traded = [0.0]                              # swap notional traded, gross (the overlay stop)
     bought = []                                 # this decision's bond purchases, in order
     unbought = []                               # and what hold_back undid of them, in order
 
@@ -687,6 +692,7 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                 out.append(('buy' if v > 0 else 'unbuy', int(i), float(abs(v))))
         # undo and unwind (margin released) before striking (a stable sort: key order kept)
         out.sort(key=lambda x: x[0] == 'buy')
+        plan_kr[0] = sim_kr.copy()
         return out
 
     def effect(kind, i, x):
@@ -739,6 +745,7 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
         """Execute one action and keep the ledger."""
         col = col_of(kind_, i)
         led = ledger.setdefault(col, [])
+        traded[0] += u * (h['notional'][i] if kind_ in ('sell', 'unsell') else c['notional'][i])
         if kind_ == 'sell':
             B.sell(np.array([i]), np.array([u]))
             krs['swap_unwound'] += u * h['notional'][i]
@@ -1039,9 +1046,10 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
     if p.allow_derivatives:
         # within the room, no sale after a purchase; repeated while the overlay still trades
         # (a swap moves the other keys too: in the 'bonds' setting the plan makes one pass)
-        # ninth check m2: a round that trades less than 1e-8 of the base in notional ends it (run
-        # 24 month 23 traded 0.001 units in each of rounds 2-6); the rounds are reported, and
-        # ``overlay_capped`` if the last round still traded
+        # ninth check m2: a round that trades less than 1e-8 of the base in swap notional, gross
+        # (struck, unwound and undone alike), ends it (run 24 month 23 traded 0.001 units in each
+        # of rounds 2-6); the rounds are reported, and ``overlay_capped`` if the last round still
+        # traded
         rounds = int(getattr(p, 'overlay_rounds', 6))
         for rnd in range(rounds):
             hold_back()
@@ -1049,10 +1057,10 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
             plan_ = plan_swaps(False)
             if not plan_:
                 break
-            n0 = krs['swap_notional'] + krs['swap_unwound']
+            n0 = traded[0]
             execute(plan_)
             krs['overlay_rounds'] = rnd + 1
-            if abs(krs['swap_notional'] + krs['swap_unwound'] - n0) <= 1e-8 * base:
+            if traded[0] - n0 <= 1e-8 * base:       # the round traded (gross) below 1e-8 x base
                 break
         else:
             krs['overlay_capped'] = bool(rounds)
@@ -1098,12 +1106,17 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
         return tight[0][1] if tight else 'other'
 
     krs['gap_cause'] = {}
+    krs['closed_by_cut_keys'] = []      # 'margin room' through the swaps at other keys
     for cc in range(C):
         for j in range(J):
             col = cc * J + j
             if beyond[col] <= 1e-9:
                 continue
             why = 'margin room' if col in room_cut else plan_why.get(col, 'other')
+            if why == 'other' and room_cut and plan_kr[0] is not None \
+                    and abs(D.L_kr[col] - plan_kr[0][col]) <= band[col]:
+                why = 'margin room'     # closed by swaps at other keys the room cut
+                krs['closed_by_cut_keys'].append(f'{cc}:{int(KEY_MONTHS[j])}')
             krs['gap_cause'][f'{cc}:{int(KEY_MONTHS[j])}'] = why if why != 'other' \
                 else cause_now(cc, j)
     # the bond purchases the decision kept (reporting): with a gap left for the margin room

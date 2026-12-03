@@ -1,0 +1,5 @@
+cause_now (a key without a reason stays other)     caught
+closed by swaps the room cut (stays other)         caught
+give-back off                                      caught
+held-swap unwind not ladder-capped                 caught
+overlay does not stop on a quiet round             caught
