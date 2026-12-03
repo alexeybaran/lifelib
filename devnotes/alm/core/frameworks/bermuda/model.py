@@ -27,7 +27,7 @@ from almcore.portfoliolib import RunSpec, Scaled, MergePolicy, Position
 
 from .. import bermuda_sba
 from . import solve as fws
-from .assumptions import TrialConfig, default_configs
+from .assumptions import CANDIDATE_MODES_AVAILABLE, TrialConfig, default_configs
 
 FIRST_ID = 2000
 N_PATHS = len(bermuda_sba.SBA_SCENARIOS)
@@ -200,6 +200,12 @@ def extend(m, configs, xtol, solve_opts=(), keys=None):
     for c in configs:
         if not isinstance(c, TrialConfig):
             raise TypeError('configs are TrialConfig')
+        if c.candidates not in CANDIDATE_MODES_AVAILABLE:     # (F3)
+            raise NotImplementedError(
+                f"configuration {c.name!r}: candidates {c.candidates!r} needs the core's "
+                f"path-level candidate pool (CORE-1); in this core the ad hoc pool is already "
+                f"a function of (path, month, bid-offer) only -- the results would be the "
+                f"same; use 'adhoc'")
     core_build.derive_run(m, 'Trial', _trial_key, _trial_run_spec,
                           refs=dict(fwm=sys.modules[__name__]), trial_id='lambda: b')
     P = m.Path

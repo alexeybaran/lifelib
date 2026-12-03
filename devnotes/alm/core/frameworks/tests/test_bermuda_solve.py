@@ -205,6 +205,98 @@ def test_probe_below_borrowing_tolerance():
         assert r.trials <= 10, (kw, r.trials, r.phases)
 
 
+def test_close_fewer_trials():
+    """F2: a curved residual like W1's (slope 1.2 at the root, rising away from it) and a
+    switch a borrowing tolerance below the root.  By default the narrowing stops on the
+    predicate's bracket and closes it with one trial across a settled root estimate: fewer
+    trials in total than Brent to its own tolerance (``close=False``), never more on any
+    start, the same answer to xtol, and the predicate bracketed within xtol."""
+    bstar = 546_142.295
+    delta = 1e-9 * bstar
+    xtol = 1e-7 * 583_978.18
+
+    def trial(b):
+        d = b - bstar
+        r = d * (1.2 + 0.3 * d / bstar) * (1.0 + 0.05 * math.tanh(d / 1e3))
+        f = b >= bstar - delta
+        return TrialSummary(b=b, feasible=bool(f), first_fail=-1 if f else 5,
+                            peak_shortfall=0.0, min_liquidity=0.0, end_value=r,
+                            end_liability=0.0, residual=r)
+    n_on = n_off = 0
+    for b0 in (583_978.18, 560_000.0, 530_000.0, 600_000.0, 547_000.0):
+        on = funding_solve(trial, b0, xtol=xtol, probe_min=delta)
+        off = funding_solve(trial, b0, xtol=xtol, probe_min=delta, close=False)
+        for r in (on, off):
+            assert r.status == 'converged'
+            assert bstar - delta <= r.x <= bstar - delta + xtol and r.x - r.lo <= xtol
+        assert on.trials <= off.trials, (b0, on.history, off.history)
+        # no trial once the predicate's bracket is within xtol
+        lo_, hi_ = -math.inf, math.inf
+        for i, (b, f, *_) in enumerate(on.history):
+            assert hi_ - lo_ > xtol, (b0, i, on.history)
+            lo_, hi_ = (lo_, min(hi_, b)) if f else (max(lo_, b), hi_)
+        n_on += on.trials
+        n_off += off.trials
+    assert n_on < n_off, (n_on, n_off)
+
+
+# W1 (exact) paths 2000 and 2004: the (b, residual) of every trial of a solve before F2
+W1_RESIDUALS = {
+    2000: [(536206.650318, -11600.81732), (545549.211568, -752.7535472),
+           (546140.779901, -1.941467076), (546142.257326, -0.04838785485),
+           (546142.295058, -4.611756038e-05), (546142.309658, 0.01978695837),
+           (546187.42947, 59.3602233), (583978.177772, 47717.90143)],
+    2004: [(556432.042749, -7658.435769), (562433.942484, -350.4711591),
+           (562703.587657, -1.259559286), (562704.496289, -0.06944837911),
+           (562704.549118, -0.0002519455303), (562704.563717, 0.01993556253),
+           (562718.154766, 18.93359135), (583978.177772, 27490.48625)]}
+
+
+@pytest.mark.parametrize('path', sorted(W1_RESIDUALS))
+def test_close_on_w1_residual(path):
+    """F2 on W1's own residual (piecewise linear through the trials of a solve before F2; 8
+    trials each then): the narrowing stops when the predicate's bracket is within xtol, and
+    the solve takes 7 trials; without ``close``, 8 and 9."""
+    import bisect
+    pts = W1_RESIDUALS[path]
+    xs, rs = [x for x, _ in pts], [r for _, r in pts]
+
+    def res(b):
+        i = min(max(bisect.bisect(xs, b), 1), len(xs) - 1)
+        return rs[i - 1] + (rs[i] - rs[i - 1]) * (b - xs[i - 1]) / (xs[i] - xs[i - 1])
+    lo, hi = xs[0], xs[-1]
+    for _ in range(200):
+        lo, hi = ((lo + hi) / 2, hi) if res((lo + hi) / 2) < 0 else (lo, (lo + hi) / 2)
+    root, b0 = hi, 583978.177772
+    xtol, delta = 1e-7 * b0, 1e-9 * hi
+
+    def trial(b):
+        f = b >= root - delta
+        return TrialSummary(b=b, feasible=bool(f), first_fail=-1 if f else 5,
+                            peak_shortfall=0.0, min_liquidity=0.0, end_value=res(b),
+                            end_liability=0.0, residual=res(b))
+    on = funding_solve(trial, b0, xtol=xtol, probe_min=delta)
+    off = funding_solve(trial, b0, xtol=xtol, probe_min=delta, close=False)
+    assert on.status == off.status == 'converged'
+    assert root - delta <= on.x <= root - delta + xtol
+    assert on.trials == 7 and off.trials > on.trials, (on.trials, off.trials, on.phases)
+
+
+def test_candidate_modes():
+    """F3: the candidate mode is a configuration setting; 'predefined' is refused at build
+    (it needs the core's path-level pool, CORE-1), never run silently as 'adhoc'."""
+    from frameworks.bermuda import assumptions as A, model as FM
+    assert A.TrialConfig().candidates == 'adhoc'
+    with pytest.raises(ValueError, match='candidates'):
+        A.TrialConfig(candidates='shared')
+    cfg = A.TrialConfig(candidates='predefined')
+
+    class _M:                       # extend refuses before touching the model
+        pass
+    with pytest.raises(NotImplementedError, match='CORE-1'):
+        FM.extend(_M(), (cfg,), 1.0)
+
+
 def test_bel_table_incomplete():
     """Review m6: a path that did not converge makes the BEL 'incomplete' (a lower bound over
     the converged paths), named, never NaN-poisoned or order-dependent; ties bind the lowest

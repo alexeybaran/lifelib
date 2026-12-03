@@ -105,12 +105,18 @@ def _sign_ok(s):
 def funding_solve(trial, b0, *, xtol, b_min=0.0, b_max=math.inf, step=0.02, max_step=0.5,
                   max_bracket=12,
                   narrow=True, narrow_rtol=0.0, narrow_maxiter=10, max_trials=80,
-                  maxiter=200, verify=(), lo=None, hi=None, probe_min=0.0):
+                  maxiter=200, verify=(), lo=None, hi=None, probe_min=0.0, close=True):
     """The least feasible b of ``trial`` (see the module docstring).  ``lo``/``hi`` given: an
     explicit bracket (both are evaluated; it must bracket).  ``probe_min``: the least distance
     of the narrowing probes from the residual's root (currency units; the model passes the
     borrowing tolerance, by which the predicate's switch can lie below that root).  Never
     raises on a numerical outcome: the status says what happened.
+
+    ``close`` (F2, fewer trials): Brent stops as soon as the *predicate's* bracket is within
+    xtol (it used to go on to its own tolerance on the residual), or when a trial's estimate of
+    the residual's root lies within 0.45 xtol of it (less the borrowing tolerance on the
+    feasible side): one closing trial 0.9 xtol across then brackets the switch within xtol.
+    Deterministic (it reads only this path's trials); ``least_feasible`` still certifies.
 
     ``monotonicity_verified`` is True only when ``verify`` held a step below the answer and
     every verification trial agreed: 'converged' certifies the points visited, not the
@@ -125,6 +131,11 @@ def funding_solve(trial, b0, *, xtol, b_min=0.0, b_max=math.inf, step=0.02, max_
 
     class _Budget(Exception):
         pass
+
+    class _Stop(Exception):         # (close) the narrowing has done what it is for
+        pass
+
+    closing = []
 
     def ev(b):
         b = float(b)
@@ -156,6 +167,30 @@ def funding_solve(trial, b0, *, xtol, b_min=0.0, b_max=math.inf, step=0.02, max_
                              trials=len(cache), xtol=xtol, history=list(order),
                              flags=tuple(sorted(flags)), phases=dict(counts),
                              monotonicity_verified=bool(verified and status == 'converged'))
+
+    def _closing_point(x, s, a, c):
+        # the residual's root estimated from trial x and the trial nearest it (secant);
+        # x infeasible: a point 0.9 xtol above x is above the switch if the estimate is
+        # within 0.45 xtol; x feasible: 0.9 xtol below x is below the switch if the estimate
+        # is within 0.45 xtol - probe_min (the switch can lie below the root by the borrowing
+        # tolerance).  None unless that point lies inside the predicate's bracket (a, c).
+        if not _sign_ok(s):
+            return None
+        others = [(abs(bb - x), bb) for bb, ss in cache.items() if bb != x and _sign_ok(ss)]
+        if not others:
+            return None
+        x2 = min(others)[1]
+        r1, r2 = s.residual, cache[x2].residual
+        if r1 == r2:
+            return None
+        e = x - r1 * (x - x2) / (r1 - r2)
+        if not s.feasible and abs(e - x) <= 0.45 * xtol:
+            cp = x + 0.9 * xtol
+        elif s.feasible and abs(e - x) + probe_min <= 0.45 * xtol:
+            cp = x - 0.9 * xtol
+        else:
+            return None
+        return cp if a < cp < c else None
 
     try:
         # ---------------------------------------------------------------- 1. bracket
@@ -213,10 +248,25 @@ def funding_solve(trial, b0, *, xtol, b_min=0.0, b_max=math.inf, step=0.02, max_
             phase[0] = 'narrow'
             sl, sh = cache[lo_], cache[hi_]
             if _sign_ok(sl) and _sign_ok(sh) and sl.residual < 0.0 < sh.residual:
-                solverlib.root(lambda x: ev(x).residual, lo_, hi_, flo=sl.residual,
-                               fhi=sh.residual,
-                               xtol=max(narrow_rtol * abs(hi_), 0.5 * xtol),
-                               maxiter=narrow_maxiter, ftol=0.0)
+                def fres(x):
+                    s = ev(x)
+                    if close:
+                        a, c = best()
+                        if c - a <= xtol:
+                            raise _Stop()
+                        c = _closing_point(x, s, a, c)
+                        if c is not None:
+                            closing.append(c)
+                            raise _Stop()
+                    return s.residual
+                try:
+                    solverlib.root(fres, lo_, hi_, flo=sl.residual, fhi=sh.residual,
+                                   xtol=max(narrow_rtol * abs(hi_), 0.5 * xtol),
+                                   maxiter=narrow_maxiter, ftol=0.0)
+                except _Stop:
+                    pass
+                for c in closing:
+                    ev(c)
             lo_, hi_ = best()
             if lo_ > hi_:
                 return result(hi_, lo_, 'non_monotone')

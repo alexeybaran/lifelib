@@ -115,6 +115,10 @@ SBA_PARAMS = (('operating_cash', 0.0), ('min_cash', 0.0), ('operating_base', 'de
 # remain selectable
 INNER = ('exact', 'rule', 'fast')
 
+# candidate modes (F3); 'predefined' needs the core's path-level pool (CORE-1)
+CANDIDATE_MODES = ('adhoc', 'predefined')
+CANDIDATE_MODES_AVAILABLE = ('adhoc',)
+
 
 def inner_strategy(kind, base=(), llsba_code='1'):
     """The trial's strategy: 'rule' (kind 'llsba' -- the core's rule, sale order by LLSBA
@@ -140,7 +144,15 @@ class TrialConfig:
     strategy, haircuts, valuation mode, horizon (None: the model's), cohort merging, the
     borrowing tolerance (``cash_tol_rel`` x b: a month end below -that fails; the funding rule
     restores cash to exactly 0, so round-off must not count) and the terminal condition ('runoff': net value >= the liability
-    value then owed; 'none': no-borrowing only)."""
+    value then owed; 'none': no-borrowing only).
+
+    ``candidates`` (F3): 'adhoc' -- the candidate pool struck at each decision of each trial
+    on the path's market (the core's Decision Cells); 'predefined' -- the pool of each (path,
+    decision month) defined once before the trials and shared by them.  In this core the ad hoc
+    pool is already a function of (path, month, bid-offer settings) only, so the two give the
+    same results bit for bit (measured with the reverted core commit ec02c19, which was the
+    shared pool); the sharing itself is CORE-1's, so 'predefined' is refused at build until the
+    core provides it (``model.extend``), never run silently as ad hoc."""
     name: str = 'exact'
     control: str = 'scale'
     strategy: StrategySpec = field(default_factory=lambda: inner_strategy('exact'))
@@ -151,6 +163,7 @@ class TrialConfig:
     cash_tol_rel: float = 1e-9
     terminal: str = 'runoff'
     position: object = None
+    candidates: str = 'adhoc'
 
     def __post_init__(self):
         if self.control not in ('scale', 'cash', 'position'):
@@ -159,6 +172,8 @@ class TrialConfig:
             raise ValueError("control 'position' needs position=(book, weights), and only it")
         if self.terminal not in ('runoff', 'none'):
             raise ValueError("terminal must be 'runoff' or 'none'")
+        if self.candidates not in CANDIDATE_MODES:
+            raise ValueError(f'candidates must be one of {CANDIDATE_MODES}')
 
     def with_(self, **kw):
         return replace(self, **kw)
