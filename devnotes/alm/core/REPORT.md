@@ -59,7 +59,7 @@ Each change has a test that fails on `28867b9` (checked in a scratch worktree) u
 | # | Finding | Change | Test (on 28867b9) |
 |---|---|---|---|
 | N1 | the default buffer was the pre-trade book's; derivative purchases unconstrained; gap reported 0 | the bracket is linear in the post-trade units: `DecisionInputs.window` + per-unit `wcf` (window receipts) + stress columns under `'cashflow'` too. LP: `buf ≥ −(window + wcf·post + agg_k(dvd_k·post))` per stress (`vm.b{k}`); rule: `_Margin` tracks the running window cash flow, derivative caps and sales sized on it (a bond paying out inside the window gives no relief); `post_buffer` measures `buffer_after` / `floor_gap`; funding after a decision raises floor + the post-trade buffer. The 2% term is the decision's number (trades change the total only by costs). Foreign cash counts at the sweep rate in the floor contract (`sweep_cost`), as the model measures it | `test_decision_holds_the_post_trade_buffer[0,9003]` (9003 run 30: 44,920 short, gap 0), `test_cashflow_bracket_on_post_trade_book` |
-| N2 | reinvestment into one issuer per bucket; no limits | (a) the pool holds per bucket the median-term row of the 4 issuers with most room (exempt first), the amount spread equally; (b) every purchase clipped by the issuer / rating / sector maxima on current holdings, the remainder re-spread over the bucket's rows with room, what none can take left in cash (`unplaced`); (c) investing received cash is not turnover (`reinvest_turnover` setting); (d) the rule's idle cash came from turnover: 360k of rebalancing sales spent the 25% cap, so nothing was bought. `turnover_basis='net'` (model default; one-sided, as a fund's turnover: sales ≤ cap, purchases ≤ cap + cash above the floor held) — 883k → 98k left at decision 11. Pending the owner with (c) | `test_reinvestment_within_limits[29,30]` (A003 46.5%), `test_rule_decision_does_not_leave_cash_idle`, `test_turnover_basis_net_does_not_count_investing_cash` |
+| N2 | reinvestment into one issuer per bucket; no limits | (a) the pool holds per bucket the median-term row of the 4 issuers with most room (exempt first), the amount spread equally; (b) every purchase clipped by the issuer / rating / sector maxima on current holdings, the remainder re-spread over the bucket's rows with room, what none can take left in cash (`unplaced`); (c) investing received cash is not turnover (`reinvest_turnover` setting); (d) the rule's idle cash came from turnover: 360k of rebalancing sales spent the 25% cap, so nothing was bought. `turnover_basis='net'` (model default; one-sided, as a fund's turnover: sales ≤ cap, purchases ≤ cap + cash above the floor held) — 883k → 98k left at decision 11. Pending the owner with (c) | `test_reinvestment_within_limits[29,30]` (A003 46.5%), `test_rule_decision_does_not_leave_cash_idle` (the 'net' turnover basis and its test were removed with the owner's 2026-12-03 decision: no cap) |
 | N3 | `buy_names` rows dense, O(n²) | one auxiliary purchase total: 3 non-zeros per candidate (2.1M → 11k at 1,452 candidates). Same optimum: buy rows equal in 12 synthetic cases, objectives to 1e-12; W1 run 2 plans equal to ≤ 6e-8 units for five decisions, then a near-tie flips (end value 1.4e-5) | `test_lp_buy_names_is_sparse` |
 | N4 | vacuous `hasattr` | the month paid more liabilities than it received | in `test_buffer_used_as_cash_between_decisions` |
 | N5 | stale operating-cash base | the total portfolio, current every month (`operating_base='current'`, default); `'decision'` holds it for selective runs (W1 run 1) | `test_operating_cash_on_total_portfolio` |
@@ -136,18 +136,29 @@ the half-spread; funding sales of a package unwind its derivative part at that c
 purchased-gains clip is a setting, off. An optional linear turnover cap is a setting, off
 (fixture runs 39 rule / 40 LP keep the ported cap tests).
 
-**Bid-offer levels, every family** (fixture decisions 11 and 23, candidates and holdings;
-`test_every_family_pays_a_bid_offer`):
+**Bid-offer levels, every family**, printed from the data (fourth review m4:
+`bench/levels.py` -- fixture decisions 11 and 23 on paths 0, 1 and 9003, every run, the
+candidates and the holdings with flows left; the cash part's half-spread on price, the
+derivative part's cost per notional on the one measure of m2; `test_every_family_pays_a_bid_offer`):
 
-| family | cash part (on price) | derivative part |
-|---|---|---|
-| government bonds (UST, BUND) | 2bp (EUR bonds 2.1bp of USD value) | -- |
-| corporate AA / A / BBB, FRN (A) | 10 / 15 / 25bp, FRN 15bp | -- |
-| asset swap (A bond + payer IRS) | 15bp | IRS 0.2bp × DV01 (1.25bp of notional) |
-| EUR bond + XCCY (hedged) | 2.1bp | XCCY 0.5bp × notional × years (5.1bp of notional) |
-| EUR bond + FX forward | 2.1bp | FX 3bp × notional |
-| IRS (USD, EUR) | -- | 0.2bp × DV01 (1.9-2.2bp of notional) |
-| FX forward | -- | 3bp × notional |
+| family | units seen | cash part, bp of price | derivative part, bp of notional |
+|---|---|---|---|
+| ASSET_SWAP | 261 | 15.00 | 1.12-1.32 |
+| BOND A USD | 21292 | 15.00 | -- |
+| BOND AA USD | 20152 | 10.00 | -- |
+| BOND BBB USD | 21155 | 25.00 | -- |
+| BOND GOV USD | 3797 | 2.00 | -- |
+| FRN A USD | 522 | 15.00 | -- |
+| FXFWD | 622 | -- | 3.08-3.53 |
+| FX_FWD_BOND | 261 | 2.00 | 3.30 |
+| HEDGED_FX_BOND | 1093 | 2.00 | 1.99-8.05 |
+| IRS | 7144 | -- | 0.20-5.25 |
+
+The rates behind them: bonds by rating (GOV 2bp, AA 10, A 15, BBB 25 on price); an IRS
+0.2bp × its fixed leg's annuity, so per notional it grows with the term (0.2bp a year: about
+0.2bp at one year, 5bp at thirty); an XCCY 0.5bp × its quoted leg's annuity (2-8bp of
+notional over the hedged bonds' 5-20 years); an FX forward 3bp × the delivered amount × DF
+(3.1-3.5bp of the notional measured on the other leg).
 
 **Fixture decisions** (`bidoffer_mult` 0 / 1 / 5; clip off; LP):
 
@@ -185,11 +196,13 @@ numbers, `results/third_review/w1_trading.jsonl`):
 * **Churn at multiplier 1: run 4 churns.** At 42 of 49 annual decisions the LP sells more
   than 5% of the base at its discretion and buys as much: it sells what the monthly
   reinvestment bought in the SAA's representatives (decision 107: 32,439 sold, 32,105
-  bought; 143: 44,142 / 43,581) and buys its own choice (inferred: the objective's carry gain of
-  the switch exceeds two half-spreads; the objective does not amortise the one-off cost). At multiplier 5 it stops (0.63%). Smallest
-  restraint proposed, **not built, flagged for the owner**: reinvest monthly in the latest
-  decision's own purchases (its rows repriced) instead of SAA representatives, so the LP
-  holds what it would have bought; or run the LP + reinvestment at a higher multiplier.
+  bought; 143: 44,142 / 43,581). **Corrected by the fourth review (M2)**: the 'carry'
+  explanation given here was wrong; the dominant mechanism is forced -- the monthly target
+  (floor + this month's bracket) let the reinvestment spend cash that the window, rolling
+  onto liability payments, required by the next decision, which then sold the reinvested
+  bonds to rebuild it (fixture run 30: 94k reinvested in month 15, 104k forced at month 23,
+  at every multiplier). Fixed by the target's reserve (fourth review section); W1 re-measured
+  there.
 * Run 2 (LP annually) does not churn at 1: 3 decisions switch more than 5%, the largest
   (38%, month 71) rebuilding the book after month 59's forced sale of 53% of the base.
 * **Derivatives** trade at every multiplier: run 2 unwinds 3.30M and strikes 4.80M of
@@ -198,14 +211,14 @@ numbers, `results/third_review/w1_trading.jsonl`):
   bid-offer (0.2bp × DV01) is small next to the key-rate terms: 452 in 600 months (0.3bp of
   the base); at multiplier 5 the unwinds fall to a third (1.08M) and the held notional by 40%.
   Day-one entry costs (struck off-mid, posted as VM): 324 over the run.
-* **The rule** (run 0): no discretionary switch at all. What limits it, by construction: it
-  sells at its own discretion only the excess over a group limit (exactly the excess) and
-  the key-rate risk beyond its band (back to half the band; W1 sets `rebalance=False` and a
-  wide band, so neither occurs); it buys only with cash above its target; it never sells to
-  buy something better. It pays the bid-offer (2.0bp of the base over the run, all on forced
-  sales and purchases) but does not weigh it; `bidoffer_mult` does not reach it. Proposed,
-  not built: weigh a key-rate rebalancing sale against its bid-offer (sell only when the
-  band breach's cost exceeds it) -- moot while W1 disables rebalancing.
+* **The rule** (W1 run 0): no discretionary switch -- **true only with W1's
+  `rebalance=False`** (fourth review M3; at the model default `rebalance=True` the rule sold
+  at month 23 what decision 11 bought: 12-45% of the base a year on the fixture). What
+  limits it: it sells at its own discretion only the excess over a group limit (exactly the
+  excess) and the key-rate risk beyond its band; it buys only with cash above its target;
+  it never sells to buy something better. Since the fourth round key-rate gaps are closed
+  with swaps, not bond sales (default `kr_rebalance='swaps'`); the rule's turnover with
+  rebalancing on is measured in the fourth review section.
 
 ## Fourth round (owner's answers, orchestrator's rulings, 2026-12-03)
 
