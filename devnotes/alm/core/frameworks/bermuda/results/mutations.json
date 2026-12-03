@@ -6,8 +6,8 @@
    "frameworks/tests/test_bermuda_solve.py::test_non_monotone_hole_found_by_verify_below"
   ],
   "caught": true,
-  "pytest": "1 failed in 0.03s",
-  "seconds": 0.3
+  "pytest": "1 failed in 0.02s",
+  "seconds": 0.2
  },
  {
   "id": "solve-no-cache",
@@ -16,8 +16,8 @@
    "frameworks/tests/test_bermuda_solve.py::test_each_b_once"
   ],
   "caught": true,
-  "pytest": "1 failed in 0.03s",
-  "seconds": 0.3
+  "pytest": "1 failed in 0.02s",
+  "seconds": 0.2
  },
  {
   "id": "solve-residual-answer",
@@ -56,8 +56,8 @@
    "frameworks/tests/test_bermuda_model.py::test_trials_released"
   ],
   "caught": true,
-  "pytest": "1 failed in 9.80s",
-  "seconds": 10.4
+  "pytest": "1 failed in 8.54s",
+  "seconds": 9.2
  },
  {
   "id": "state-leak",
@@ -66,8 +66,8 @@
    "frameworks/tests/test_bermuda_model.py::test_trial_order_independence"
   ],
   "caught": true,
-  "pytest": "1 failed in 31.39s",
-  "seconds": 32.4
+  "pytest": "1 failed in 29.59s",
+  "seconds": 30.2
  },
  {
   "id": "dd-clock",
@@ -76,7 +76,7 @@
    "frameworks/tests/test_bermuda_model.py::test_dd_haircuts_applied"
   ],
   "caught": true,
-  "pytest": "1 failed in 2.37s",
+  "pytest": "1 failed in 2.40s",
   "seconds": 3.1
  },
  {
@@ -86,8 +86,8 @@
    "frameworks/tests/test_bermuda_model.py::test_matched_book_bel_is_market_value"
   ],
   "caught": true,
-  "pytest": "1 failed in 36.91s",
-  "seconds": 37.5
+  "pytest": "1 failed in 9.59s",
+  "seconds": 10.2
  },
  {
   "id": "prem-affine-unchecked",
@@ -96,8 +96,8 @@
    "frameworks/tests/test_pricing.py::test_affine_only_where_affine"
   ],
   "caught": true,
-  "pytest": "1 failed in 10.85s",
-  "seconds": 11.7
+  "pytest": "1 failed in 10.31s",
+  "seconds": 10.9
  },
  {
   "id": "prem-premium-dropped",
@@ -106,8 +106,8 @@
    "frameworks/tests/test_pricing.py::test_root_hits_the_target"
   ],
   "caught": true,
-  "pytest": "1 failed in 5.60s",
-  "seconds": 6.2
+  "pytest": "1 failed in 5.20s",
+  "seconds": 5.8
  },
  {
   "id": "prem-irr-annual",
@@ -116,8 +116,108 @@
    "frameworks/tests/test_pricing.py::test_irr_and_npv_same_root"
   ],
   "caught": true,
-  "pytest": "1 failed in 11.80s",
-  "seconds": 12.5
+  "pytest": "1 failed in 11.16s",
+  "seconds": 11.8
+ },
+ {
+  "id": "solve-unverified-claim",
+  "what": "(m2) 'converged' claimed monotonicity-verified without a probe below",
+  "tests": [
+   "frameworks/tests/test_bermuda_solve.py::test_non_monotone_hole_found_by_verify_below"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 0.02s",
+  "seconds": 0.2
+ },
+ {
+  "id": "solve-probe-xtol-only",
+  "what": "(m3) narrowing probes sized by xtol only, no step-down",
+  "tests": [
+   "frameworks/tests/test_bermuda_solve.py::test_probe_below_borrowing_tolerance"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 0.02s",
+  "seconds": 0.2
+ },
+ {
+  "id": "model-xtol-below-tolerance",
+  "what": "(m3) the model's xtol not clamped to the borrowing tolerance",
+  "tests": [
+   "frameworks/tests/test_bermuda_model.py::test_solve_xtol_at_least_borrowing_tolerance"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 5.21s",
+  "seconds": 5.9
+ },
+ {
+  "id": "cash-control-as-scale",
+  "what": "(m4) the 'cash' control replaced by scaling",
+  "tests": [
+   "frameworks/tests/test_bermuda_model.py::test_cash_control_differs_from_scale"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 8.05s",
+  "seconds": 8.7
+ },
+ {
+  "id": "dd-coverage-off",
+  "what": "(m5) packages without a D&D cost accepted silently",
+  "tests": [
+   "frameworks/tests/test_bermuda_solve.py::test_dd_coverage_and_eligibility"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 0.60s",
+  "seconds": 1.0
+ },
+ {
+  "id": "dd-gov-by-label",
+  "what": "(m5) zero cost keyed on the label 'GOV' whatever the issuer",
+  "tests": [
+   "frameworks/tests/test_bermuda_solve.py::test_dd_coverage_and_eligibility"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 0.59s",
+  "seconds": 0.9
+ },
+ {
+  "id": "dd-investment-grade-only",
+  "what": "(m5) D&D rules for AAA-BBB only (BB and below at zero cost)",
+  "tests": [
+   "frameworks/tests/test_bermuda_solve.py::test_dd_coverage_and_eligibility"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 0.59s",
+  "seconds": 1.0
+ },
+ {
+  "id": "bel-max-all",
+  "what": "(m6) the BEL taken over every path whatever its status",
+  "tests": [
+   "frameworks/tests/test_bermuda_solve.py::test_bel_table_incomplete"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 0.10s",
+  "seconds": 0.3
+ },
+ {
+  "id": "prem-horizon-not-closed",
+  "what": "(m1) the pricing horizon's last month not added to the closes",
+  "tests": [
+   "frameworks/tests/test_pricing.py::test_horizon_short_of_runoff_keeps_liabilities_owed"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 2.64s",
+  "seconds": 3.5
+ },
+ {
+  "id": "prem-owed-dropped",
+  "what": "(m1) the liabilities owed at a horizon off the closes dropped silently",
+  "tests": [
+   "frameworks/tests/test_pricing.py::test_horizon_short_of_runoff_keeps_liabilities_owed"
+  ],
+  "caught": true,
+  "pytest": "1 failed in 4.67s",
+  "seconds": 5.4
  },
  {
   "id": "core-haircut-schedule",
@@ -126,8 +226,8 @@
    "tests/test_almcore.py::test_haircut_schedule_by_holding_period"
   ],
   "caught": true,
-  "pytest": "1 failed in 0.78s",
-  "seconds": 1.2
+  "pytest": "1 failed in 0.84s",
+  "seconds": 1.3
  },
  {
   "id": "core-empty-book",
@@ -136,7 +236,7 @@
    "tests/test_live.py::test_decision_with_no_units_held"
   ],
   "caught": true,
-  "pytest": "1 failed in 2.76s",
-  "seconds": 3.5
+  "pytest": "1 failed in 2.71s",
+  "seconds": 3.7
  }
 ]

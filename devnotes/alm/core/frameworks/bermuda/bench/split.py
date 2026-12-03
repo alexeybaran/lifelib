@@ -36,15 +36,19 @@ def main(folder, pkg, key, path):
     out['liab_end_s'] = time.perf_counter() - t
     phases = []
     for i, f in enumerate((1.0, 0.97, 1.03)):
-        RL.TIMED.clear()
-        RL.COUNTS.clear()
+        RL.reset()
         t = time.perf_counter()
         s = TrialSummary.from_tuple(P.sba_trial(L * f, int(key)))
         dt = time.perf_counter() - t
         inside = dict(sorted(((k, round(v, 3)) for k, v in RL.TIMED.items()),
                              key=lambda kv: -kv[1])[:12])
         phases.append(dict(trial=i, b=L * f, feasible=s.feasible, seconds=dt,
-                           package_s=round(sum(RL.TIMED.values()), 3), top=inside,
+                           # (review m7) each second once: outermost package calls only
+                           package_s=round(RL.package_seconds(), 3),
+                           package_outer=dict(sorted(((k, round(v, 3))
+                                                      for k, v in RL.OUTER.items()),
+                                                     key=lambda kv: -kv[1])),
+                           top=inside,
                            calls=dict(RL.COUNTS)))
     out['trials'] = phases
     out['peak_rss_mb'] = peak_rss_mb()

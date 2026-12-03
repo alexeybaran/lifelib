@@ -52,8 +52,9 @@ class TrialSummary:
     the least cash at a month end; ``end_value``: net value after the last month;
     ``end_liability``: the liability value then owed (0 when the liabilities have run off);
     ``residual``: (end_value - end_liability) deflated to the opening by the path's
-    reporting-currency cash account (the solver's guide); ``sales``: value of units sold over
-    the run; ``digest``: a hash of the run's monthly cash (bit-identity checks); ``seconds``."""
+    reporting-currency cash account (the solver's guide); ``sale_months``: the number of months
+    with a sale; ``digest``: a hash of the run's monthly cash (bit-identical within one almcore
+    build: the pure-Python and compiled kernels differ by ~1e-10); ``seconds``."""
     b: float
     feasible: bool
     first_fail: int
@@ -62,7 +63,7 @@ class TrialSummary:
     end_value: float
     end_liability: float
     residual: float
-    sales: float = 0.0
+    sale_months: float = 0.0
     digest: str = ''
     seconds: float = 0.0
 
@@ -88,6 +89,7 @@ class FundingResult:
     history: list = field(default_factory=list)
     flags: tuple = ()
     phases: dict = field(default_factory=dict)
+    monotonicity_verified: bool = False
 
     def as_dict(self):
         d = asdict(self)
@@ -103,10 +105,16 @@ def _sign_ok(s):
 def funding_solve(trial, b0, *, xtol, b_min=0.0, b_max=math.inf, step=0.02, max_step=0.5,
                   max_bracket=12,
                   narrow=True, narrow_rtol=0.0, narrow_maxiter=10, max_trials=80,
-                  maxiter=200, verify=(), lo=None, hi=None):
+                  maxiter=200, verify=(), lo=None, hi=None, probe_min=0.0):
     """The least feasible b of ``trial`` (see the module docstring).  ``lo``/``hi`` given: an
-    explicit bracket (both are evaluated; it must bracket).  Never raises on a numerical
-    outcome: the status says what happened."""
+    explicit bracket (both are evaluated; it must bracket).  ``probe_min``: the least distance
+    of the narrowing probes from the residual's root (currency units; the model passes the
+    borrowing tolerance, by which the predicate's switch can lie below that root).  Never
+    raises on a numerical outcome: the status says what happened.
+
+    ``monotonicity_verified`` is True only when ``verify`` held a step below the answer and
+    every verification trial agreed: 'converged' certifies the points visited, not the
+    predicate between them (review m2)."""
     if not xtol > 0:
         raise ValueError('xtol (currency units) must be > 0')
     cache = {}
@@ -137,7 +145,7 @@ def funding_solve(trial, b0, *, xtol, b_min=0.0, b_max=math.inf, step=0.02, max_
         fea = [b for b, s in cache.items() if s.feasible]
         return (max(inf) if inf else None), (min(fea) if fea else None)
 
-    def result(x, lo_, status):
+    def result(x, lo_, status, verified=False):
         # monotonicity on every point seen
         if status == 'converged':
             for b, s in cache.items():
@@ -146,7 +154,8 @@ def funding_solve(trial, b0, *, xtol, b_min=0.0, b_max=math.inf, step=0.02, max_
                     break
         return FundingResult(x=x, lo=lo_ if lo_ is not None else math.nan, status=status,
                              trials=len(cache), xtol=xtol, history=list(order),
-                             flags=tuple(sorted(flags)), phases=dict(counts))
+                             flags=tuple(sorted(flags)), phases=dict(counts),
+                             monotonicity_verified=bool(verified and status == 'converged'))
 
     try:
         # ---------------------------------------------------------------- 1. bracket
@@ -217,11 +226,23 @@ def funding_solve(trial, b0, *, xtol, b_min=0.0, b_max=math.inf, step=0.02, max_
                 inf_r = [(abs(s.residual), b) for b, s in cache.items() if _sign_ok(s)]
                 if inf_r:
                     _, bc = min(inf_r)
-                    d = 4.0 * max(narrow_rtol * abs(bc), xtol)
+                    d = 4.0 * max(narrow_rtol * abs(bc), xtol, probe_min)
                     for bb in (bc - d, bc + d):
                         if lo_ < bb < hi_:
                             ev(bb)
                     lo_, hi_ = best()
+                    # the lower probe feasible (the switch lies further below the residual's
+                    # root, e.g. by the borrowing tolerance): step down x4 until infeasible
+                    # rather than bisect the whole bracket (review m3)
+                    k = 0
+                    while hi_ - lo_ > 8.0 * max(narrow_rtol * abs(hi_), xtol) and k < 8 \
+                            and cache.get(bc - d) is not None and cache[bc - d].feasible:
+                        d *= 4.0
+                        k += 1
+                        if not lo_ < bc - d < hi_:
+                            break
+                        ev(bc - d)
+                        lo_, hi_ = best()
                     if lo_ > hi_:
                         return result(hi_, lo_, 'non_monotone')
 
@@ -239,7 +260,7 @@ def funding_solve(trial, b0, *, xtol, b_min=0.0, b_max=math.inf, step=0.02, max_
         phase[0] = 'verify'
         for rel in verify:
             ev(x * (1.0 + rel))
-        return result(x, lo_x, 'converged')
+        return result(x, lo_x, 'converged', verified=any(rel < 0 for rel in verify))
     except _Budget:
         lo_, hi_ = best()
         return result(hi_ if hi_ is not None else math.nan, lo_, 'max_iter')

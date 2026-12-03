@@ -91,9 +91,14 @@ def test_non_monotone_hole_found_by_verify_below():
         return b >= 100.0 and not (150.0 < b <= 160.0)
     t = make_trial(100.0, pred=pred)
     r0 = funding_solve(t, 155.0, xtol=1e-6)
-    assert r0.status == 'converged' and abs(r0.x - 160.0) < 1e-5     # wrong, undetected
+    # 'converged' on the points visited -- a wrong answer, and the result says it is not
+    # certified (review m2): no step below the answer was verified
+    assert r0.status == 'converged' and abs(r0.x - 160.0) < 1e-5
+    assert r0.monotonicity_verified is False
     r = funding_solve(t, 155.0, xtol=1e-6, verify=(-0.3,))
-    assert r.status == 'non_monotone'
+    assert r.status == 'non_monotone' and r.monotonicity_verified is False
+    ok = funding_solve(make_trial(100.0), 155.0, xtol=1e-6, verify=(-0.3, -0.01, 0.01))
+    assert ok.status == 'converged' and ok.monotonicity_verified is True
 
 
 def test_bracket_not_found():
@@ -178,3 +183,70 @@ def test_predicate_terminal_condition():
     assert not s.feasible and s.first_fail == 3 and s.residual == -1.0
     assert _summ(run, liab_end=9.0, terminal='none').feasible
     assert _summ(run, liab_end=7.5).feasible
+
+
+def test_probe_below_borrowing_tolerance():
+    """Review m3: the predicate switches delta = 1e-6 b below the residual's root (a
+    borrowing tolerance of 1e-6 b): with xtol = 1e-9 b the narrowing probes at +-4 xtol landed
+    feasible and the whole bracket was bisected (27 trials in the review's case).  Now the
+    probes step down until infeasible (or start at ``probe_min``); inside the tolerance band
+    the residual carries no information, so ~log2(delta / xtol) bisections remain -- the model
+    therefore never asks for xtol below the borrowing tolerance (``sba_solve``), where the
+    solve takes 9 trials."""
+    bstar = 541_593.93
+    delta = 1e-6 * bstar
+    t = make_trial(bstar, pred=lambda b: b >= bstar - delta)
+    for kw in ({}, {'probe_min': delta}):
+        r = funding_solve(t, 583_978.18, xtol=1e-9 * bstar, **kw)
+        assert r.status == 'converged' and bstar - delta <= r.x <= bstar - delta + 1e-9 * bstar
+        assert r.trials <= 23, (kw, r.trials, r.phases)
+        r = funding_solve(t, 583_978.18, xtol=delta, **kw)        # the model's clamp
+        assert r.status == 'converged' and bstar - delta <= r.x <= bstar
+        assert r.trials <= 10, (kw, r.trials, r.phases)
+
+
+def test_bel_table_incomplete():
+    """Review m6: a path that did not converge makes the BEL 'incomplete' (a lower bound over
+    the converged paths), named, never NaN-poisoned or order-dependent; ties bind the lowest
+    path id."""
+    from frameworks.bermuda import run as RUN
+    def r(x, st='converged'):
+        return {'sba': {0: {'x': x, 'status': st, 'trials': 5, 'xtol': 0.1}}}
+    for order in ((2000, 2001, 2002, 2003), (2003, 2002, 2001, 2000)):
+        per = {s: v for s, v in zip(order, [None] * 4)}
+        base = {2000: r(10.0), 2001: r(math.nan, 'bracket_not_found'), 2002: r(12.0),
+                2003: r(12.0)}
+        per = {s: base[s] for s in order}
+        tab = RUN.bel_table(per)
+        assert tab['bel'] == 12.0 and tab['binding'] == 2002
+        assert tab['status'] == 'incomplete' and tab['not_converged'] == [2001]
+        assert tab['monotonicity_verified'] is False
+    tab = RUN.bel_table({2000: r(10.0), 2001: r(11.0)})
+    assert tab['status'] == 'converged' and tab['bel'] == 11.0
+
+
+def test_dd_coverage_and_eligibility():
+    """Review m5: every rating of the BMA table has a cost (BB and below too); a package the
+    table does not cover and that is not local-currency government of a listed issuer is
+    refused; AAA is eligible (investment grade)."""
+    import numpy as np
+    import pytest as _pt
+    from almcore.assetlib import books
+    from model import universe as U
+    from frameworks.bermuda import assumptions as A
+    hc = A.dd_haircuts()
+    def bond(rating, issuer):
+        return dict(type='BOND', ccy='USD', disc='USD.OIS', tenor='6M', dc='Thirty360.BondBasis',
+                    coupon=0.05, zs=0.0, effective=U.serial(2024, 6, 28),
+                    termination=U.serial(2030, 6, 28), liq_rank=4, issuer=issuer, rating=rating,
+                    sector='CORP', par=('pvc', 1.0), label=f'{rating} bond', **U.USD_KW)
+    bk = books.prepare([bond(r, 'X') for r in A.RATINGS_DD] + [bond('GOV', 'UST')],
+                       U.conventions())
+    A.check_dd_coverage(bk)
+    rates = hc.rates(bk, 'receipts', held=np.full(bk.npkg, 13))
+    assert np.all(rates[:-1] > 0) and rates[-1] == 0.0
+    assert rates[A.RATINGS_DD.index('BB')] == _pt.approx(A.dd_cumulative('BB')[1])
+    for bad in (bond('GOV', 'ITALY'), bond('NR', 'X'), bond(None, 'X')):
+        with _pt.raises(ValueError, match='no default'):
+            A.check_dd_coverage(books.prepare([bad], U.conventions()))
+    assert 'AAA' in dict(A.SBA_PARAMS)['eligible'][0][1]

@@ -1,5 +1,16 @@
 # FW-1 follow-up: valuation shared across trials, decision levels, compile from a small model
 
+> **Superseded in part (orchestrator / owner, 2026-12-03, after this was written):**
+> * The two core commits of §2 (`4d9c8d8`, `ec02c19`) are **reverted** (`ac22238`): the core's
+>   speed-ups (pool sharing, receipts, unit-table caching) are CORE-1's work. The numbers of §2,
+>   §4 and §5 measured with them stand as a record of what the sharing gave, not as this
+>   branch's state.
+> * The 'no decisions' level (level 3) and the replayed level (level 2) are **dropped** by the
+>   owner and removed from the code (`no_decisions`, `levels`, key 3).
+> * The optimiser ('exact') is the default inner strategy; tables lead with it.
+> * Profiled shares in §1 / §4 sum package calls per function; the corrected outermost-only
+>   split is in REPORT (review m7: 72–76% of a later trial in the package).
+
 The orchestrator's three requests of 2026-12-03 (owner: instrument valuation not repeated per
 trial; candidate modes × decision levels; compile on a small model with declared ranges).
 Raw outputs: `results/w1/profile_trial*.json`, `results/w1_after/`, `results/w1/bind_check.json`.

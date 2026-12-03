@@ -6,7 +6,7 @@ usage:
   python bench/w1_fw1.py build DIR                    # export (package fw1_w1)
   python bench/w1_fw1.py compile DIR                  # compile (package core_model_cy)
   python bench/w1_fw1.py solve DIR PKG KEY [--workers N] [--procs N] [--paths a,b] [--order ...]
-      KEY: 0 rule, 1 exact, 2 fast; --workers: collect workers (threads, 3.14t);
+      KEY: 0 exact (default), 1 rule, 2 fast; --workers: collect workers (threads, 3.14t);
       --procs: worker processes (any Python; --cpus a,b,..: pin them); prints one JSON line
       --bind SRC_DIR:SRC_PKG: PKG (compiled from the small model) bound to the exported
       W1 inputs at load
@@ -39,7 +39,7 @@ def kw():
     book = pb.get_book(w1_build.N_OPEN)
     return dict(opening_book=book, opening_weights=np.ones(book.npkg),
                 templates=pb.get_templates(T, w1_build.N_ISSUERS), supplier=dict(node_every=12),
-                configs=A.default_configs(base=w1_build.W1, levels=True), xtol=-XTOL_REL)
+                configs=A.default_configs(base=w1_build.W1), xtol=-XTOL_REL)
 
 
 def small_kw():
@@ -49,7 +49,7 @@ def small_kw():
     import w1_build
     from model import universe as U
     return dict(templates=U.template_books(48, every=12, n_issuers=2),
-                configs=A.default_configs(base=w1_build.W1, levels=True), xtol=-XTOL_REL,
+                configs=A.default_configs(base=w1_build.W1), xtol=-XTOL_REL,
                 supplier=dict(node_every=12))
 
 
@@ -93,7 +93,7 @@ def main():
         workers_info = None
     tab = RUN.bel_table(out, key)
     trials = {s: out[s]['sba'][key]['trials'] for s in out}
-    res = dict(pkg=pkg, key=key, inner=(A.INNER + ('none',))[key], workers=workers, procs=procs,
+    res = dict(pkg=pkg, key=key, inner=A.INNER[key], workers=workers, procs=procs,
                paths=paths, load_s=load, solve_s=wall, total_s=time.perf_counter() - t0,
                bel=tab['bel'], binding=tab['binding'], rows=tab['rows'],
                all_converged=tab['all_converged'], trials=trials,

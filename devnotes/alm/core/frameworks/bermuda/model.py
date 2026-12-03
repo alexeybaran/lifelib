@@ -94,7 +94,7 @@ def summarise(R, b, cfg, fxv, acc, liab_end, t_start):
     s = fws.TrialSummary(b=float(b), feasible=bool(feasible), first_fail=int(first_fail),
                          peak_shortfall=float(peak), min_liquidity=float(minliq),
                          end_value=end_value, end_liability=end_liab,
-                         residual=(end_value - end_liab) * defl, sales=float(sale_months),
+                         residual=(end_value - end_liab) * defl, sale_months=float(sale_months),
                          digest=digest, seconds=time.perf_counter() - t_start)
     return s.as_tuple()
 
@@ -154,9 +154,15 @@ def sba_solve(k):
     (``solve.FundingResult.as_dict``) with the least feasible opening value ``x``.  The
     tolerance ``sba_xtol``: currency units, or (< 0) relative to the liability value at the
     opening (the result's ``xtol`` is in currency units)."""
+    # (review m3) the answer cannot be finer than the borrowing tolerance: within it the
+    # predicate's switch is not where the residual's root is, and the residual says nothing
+    # -- xtol is at least the borrowing tolerance at b0, and the probes start there
+    btol = sba_configs[k].cash_tol_rel * sba_b0()
+    opts = dict(probe_min=btol)
+    opts.update(dict(sba_solve_opts))
+    xt = sba_xtol if sba_xtol > 0 else -sba_xtol * sba_b0()
     res = fws.funding_solve(lambda bb: fws.TrialSummary.from_tuple(sba_trial(bb, k)), sba_b0(),
-                            xtol=sba_xtol if sba_xtol > 0 else -sba_xtol * sba_b0(),
-                            **dict(sba_solve_opts))
+                            xtol=max(xt, btol), **opts)
     return res.as_dict()
 
 
@@ -227,7 +233,17 @@ def build_model(T, *, configs=None, xtol=1.0, solve_opts=(), first_id=FIRST_ID, 
     cl = set(cl) if cl is not None else {12 * d - 1 for d in range(0, (T - 1) // 12 + 1)}
     core_kw['closes'] = tuple(sorted(cl | {T - 1}))
     m = core_build.build_model(horizon=T, views_=vw, strategies=st, **core_kw)
-    extend(m, configs if configs is not None else default_configs(), xtol, solve_opts)
+    configs = configs if configs is not None else default_configs()
+    if any(c.haircuts is not None for c in configs):     # D&D: every package covered (m5)
+        from .assumptions import check_dd_coverage
+        try:
+            check_dd_coverage(m.Universe.opening_book, 'opening book')
+            for t_, tpl in sorted(dict(m.Universe.templates).items()):
+                check_dd_coverage(tpl, f'candidate template {t_}')
+        except BaseException:
+            m.close()
+            raise
+    extend(m, configs, xtol, solve_opts)
     return m
 
 

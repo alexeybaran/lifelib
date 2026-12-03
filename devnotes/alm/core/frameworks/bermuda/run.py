@@ -12,6 +12,7 @@ Every function returns plain data: {path id: solve dict}, with timings."""
 from __future__ import annotations
 
 import json
+import math
 import os
 import subprocess
 import sys
@@ -98,8 +99,12 @@ def solve_processes(folder, package, paths, keys=(0,), workers=4, cpus=None, ord
 
 
 def bel_table(per_path, key=0):
-    """{'bel', 'binding', 'rows': [(path id, name, x, status, trials, xtol)]} -- the BEL is
-    the largest requirement (``aggregate.reduce(..., 'max')``)."""
+    """{'bel', 'binding', 'status', 'rows': [(path id, name, x, status, trials, xtol)], ...}:
+    the BEL is the largest requirement (``aggregate.reduce(..., 'max')``) over the paths that
+    converged; if any did not, ``status`` is 'incomplete' and ``not_converged`` names them --
+    the number is then a lower bound, never silently a BEL (review m6).  The binding path is
+    the largest x, ties to the lowest path id (deterministic).  ``monotonicity_verified``:
+    every path's solve verified a step below its answer (review m2)."""
     from almcore import aggregate
     from . import model as FM
     rows = []
@@ -107,8 +112,11 @@ def bel_table(per_path, key=0):
         r = per_path[s]['sba'][key]
         rows.append((s, FM.PATH_NAMES[(s - FM.FIRST_ID) % FM.N_PATHS], r['x'], r['status'],
                      r['trials'], r['xtol']))
-    xs = {s: {'x': x} for s, _, x, *_ in rows}
-    b = aggregate.reduce(xs, 'x', 'max')
-    binding = max(rows, key=lambda r: (r[2], -r[0]))[0]
-    return {'bel': b, 'binding': binding, 'rows': rows,
-            'all_converged': all(r[3] == 'converged' for r in rows)}
+    ok = [row for row in rows if row[3] == 'converged']
+    bad = [row[0] for row in rows if row[3] != 'converged']
+    b = aggregate.reduce({row[0]: {'x': row[2]} for row in ok}, 'x', 'max') if ok else math.nan
+    binding = max(ok, key=lambda r: (r[2], -r[0]))[0] if ok else None
+    verified = all(per_path[s]['sba'][key].get('monotonicity_verified', False) for s in per_path)
+    return {'bel': b, 'binding': binding, 'rows': rows, 'all_converged': not bad,
+            'status': 'converged' if not bad else 'incomplete', 'not_converged': bad,
+            'monotonicity_verified': verified}

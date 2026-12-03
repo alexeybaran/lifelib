@@ -8,7 +8,7 @@ import pytest
 import fw1_fixture as F
 from almcore.portfoliolib import StrategySpec
 from frameworks.pricing import model as PM, targets as TG
-from frameworks.bermuda import run as RUN
+from frameworks.bermuda import model as FM, run as RUN
 from model import universe as U
 
 LEAN = (('operating_cash', 0.0), ('buffer_method', 'none'), ('ladder_buffer', -1.0))
@@ -88,3 +88,37 @@ def test_bel_based_price(priced):
     assert p == pytest.approx(tab['bel'] * 1.05, rel=1e-15)
     # the BEL-based price pays for the worst path; the NPV target on the base path asks less
     assert p > res[K['rule/npv/root']]['x']
+
+
+def test_horizon_short_of_runoff_keeps_liabilities_owed():
+    """Review m1: a pricing horizon that does not end on a valuation close silently dropped the
+    liabilities still owed (horizon 30 of a 96-month annuity: 66 payments).  The build now
+    values the liabilities at every configuration's last close, and the surplus is net of
+    them."""
+    T, ann, book, w = F.case_book('short')
+    cfg = PM.PricingConfig('rule/npv/h30', RULE, horizon=30, lo=0.01)
+    m = PM.build_model(T, pricing=(cfg,), sba=F.configs(), xtol=1e-4, opening_book=book,
+                       opening_weights=w, templates=U.template_books(T, n_issuers=1),
+                       liabilities='annuity', annuity=ann, model_name='PREM1h30')
+    try:
+        P = m.Path[PM.BASE_PATH]
+        assert 29 in m.Path.closes
+        owed = P.liab_value(29)
+        assert owed > 60 * 1000 * 0.8
+        p = 1.2 * P.liab_value(-1)
+        S_T, peak, end = P.prem_case(p, 0)
+        assert S_T == pytest.approx(end - owed, rel=1e-12)
+    finally:
+        m.close()
+    # the pricing layer on a model whose closes miss the horizon: refused, never dropped
+    m = PM.extend(FM.build_model(T, configs=F.configs(), xtol=1e-4, opening_book=book,
+                                 opening_weights=w, templates=U.template_books(T, n_issuers=1),
+                                 liabilities='annuity', annuity=ann, model_name='PREM1h30b'),
+                  (cfg,))
+    try:
+        P = m.Path[PM.BASE_PATH]
+        assert 29 not in m.Path.closes
+        with pytest.raises(Exception, match='needed at close 29'):     # (modelx wraps it)
+            P.prem_case(1.2 * P.liab_value(-1), 0)
+    finally:
+        m.close()

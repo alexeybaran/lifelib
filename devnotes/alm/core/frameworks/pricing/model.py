@@ -77,7 +77,10 @@ def prem_case(p, k):
     last = R.last()
     peak = max(R.shortfall(t) for t in range(R.v0(), last + 1))
     end = float(R.value(last))
-    lend = float(liab_value(last)) if last in closes else 0.0
+    if last not in closes:          # review m1: never drop the liabilities still owed
+        raise ValueError(f'pricing: the liability value is needed at close {last} (the '
+                         f'horizon of configuration {k}); build with it among the closes')
+    lend = float(liab_value(last))
     try:
         del Pricing[p, k]
     except TypeError:            # a Direct item (inspection): kept
@@ -148,6 +151,9 @@ def extend(m, configs):
 
 def build_model(T, *, pricing=(), sba=None, xtol=1.0, **core_kw):
     """FW-1's model (``sba``: its TrialConfigs) + the pricing layer (``pricing``)."""
+    cl = core_kw.get('closes')
+    cl = set(cl) if cl is not None else {12 * d - 1 for d in range(0, (T - 1) // 12 + 1)}
+    core_kw['closes'] = tuple(sorted(cl | {int(c.horizon) - 1 for c in pricing if c.horizon}))
     m = FM.build_model(T, configs=sba, xtol=xtol, **core_kw)
     return extend(m, pricing)
 

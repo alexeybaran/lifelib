@@ -159,6 +159,22 @@ def test_status_reporting_in_model(matched):
     m.Path.sba_solve_opts = ()
 
 
+def test_solve_xtol_at_least_borrowing_tolerance(matched):
+    """Review m3: asked for an xtol far below the borrowing tolerance, the model solves to the
+    borrowing tolerance (below it the residual says nothing about the switch) -- in about as
+    many trials as at its own xtol, not a long bisection."""
+    m = matched
+    xt0 = m.Path.sba_xtol
+    try:
+        m.Path.sba_xtol = -1e-15
+        r = _solve(m, paths=(2000,))[2000]['sba'][0]
+        btol = m.Path.sba_configs[0].cash_tol_rel * m.Path[2000].sba_b0()
+        assert r['status'] == 'converged'
+        assert r['xtol'] == btol and r['trials'] <= 12, (r['xtol'], btol, r['trials'])
+    finally:
+        m.Path.sba_xtol = xt0
+
+
 def test_dd_haircuts_applied():
     """The BMA D&D costs through the core's haircut schedule: a BBB coupon bond's receipts in
     projection year k lose 1 - (1 - c_k)^k (year 1: 0.28%, year 2: 0.62% -- the BMA's
@@ -196,5 +212,26 @@ def test_dd_haircuts_applied():
         out = _solve(m, paths=(2000,), keys=(0, 1))
         x0, x1 = out[2000]['sba'][0]['x'], out[2000]['sba'][1]['x']
         assert x1 > x0
+    finally:
+        m.close()
+
+
+def test_cash_control_differs_from_scale():
+    """Review m4: the 'cash' control keeps the opening book as it is and adds cash b - V0;
+    with one bond maturing at month 35 under a 96-month annuity, scaling the bond and adding
+    cash need different amounts.  A trial of the cash control holds the book's own units."""
+    m = F.build('short', configs_=F.configs('scale') + F.configs('cash'), model_name='FW1ctl')
+    try:
+        out = _solve(m, paths=(2000, 2004), keys=(0, 1))
+        for s in (2000, 2004):
+            xs, xc = out[s]['sba'][0]['x'], out[s]['sba'][1]['x']
+            assert out[s]['sba'][1]['status'] == 'converged'
+            assert abs(xs - xc) > 10.0, (s, xs, xc)
+        P = m.Path[2000]
+        R = P.Trial[1.1 * P.sba_b0(), 1]
+        # (the core scales the book to b - cash by its own V0, which agrees with sba_v0 to ~1e-11)
+        np.testing.assert_allclose(R.qty(-1)[0], np.asarray(m.Universe.opening_weights, float),
+                                   rtol=1e-9, atol=0)
+        assert float(R.opening_cash() @ P.fxv(-1)) == pytest.approx(1.1 * P.sba_b0() - P.sba_v0())
     finally:
         m.close()

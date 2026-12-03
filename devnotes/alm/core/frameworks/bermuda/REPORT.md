@@ -1,7 +1,7 @@
 # FW-1 (Bermuda SBA funding solve) and PREM-1 (premium calibration) — REPORT
 
 Code: `frameworks/bermuda/` (FW-1), `frameworks/pricing/` (PREM-1), tests in
-`frameworks/tests/` (27); raw outputs in `frameworks/bermuda/results/`; `rerun.sh` re-creates
+`frameworks/tests/` (33); raw outputs in `frameworks/bermuda/results/`; `rerun.sh` re-creates
 the headline numbers: 1,583 s with the builds present (run 16:49, `results/rerun_check.log`:
 BEL bit-equal, parity bit-equal, fingerprint 0 of 674 items differ), about 51 min from a clean
 clone (+ the two compiles, 758 s and 696 s, and the kernels). Machine: 4 cores, 15 GB, CPython 3.13, modelx / modelx-cython at the
@@ -13,6 +13,24 @@ time goes; two core changes sharing the candidate pool across trials (bit-identi
 rule 226.5 → 180.7 s, LP 209.0 → 171.9 s); the no-decisions level 86.4 s; compile from a small
 model (T = 48, ranges for 600; 700 s, 1.6 GB) with W1 bound at load, bit-equal to the export.
 
+## Review corrections (review of 627ed12; each with a test)
+
+The W1 tables below were measured at 627ed12, before these corrections; AAA now eligible (m5)
+changes the purchases, so they are re-measured with F2–F4 (`REPORT-followup.md`).
+
+| Item | Correction | Test |
+|---|---|---|
+| M1 (CORE-1's) | **Stated, not fixed here**: the core's `scenariolib.derived.shifted` shifts the discount and projection zero curves only; cash accumulates at the base path's rate on all nine paths (and FX forwards come from unshifted curves). A cash-heavy book needs the same assets on every path. After CORE-1's fix: rebase, a cash-heavy known-answer book ordered by path, the nine-path tables re-run (every W1 BEL moves) | — (assumptions table) |
+| m1 | PREM-1: a horizon not ending on a valuation close raised nothing and dropped the liabilities still owed; `build_model` now adds H − 1 to the closes and `prem_case` raises if the last month is not a close | `test_horizon_short_of_runoff_keeps_liabilities_owed` |
+| m2 | `FundingResult.monotonicity_verified` (True only when `verify` probed below the answer and agreed); `bel_table` carries it. **'converged' certifies the points visited**, not the predicate between them; the W1 solves run without `verify`, so their BELs are converged, not monotonicity-verified — the scans (below) are the evidence of monotonicity. The hole test now expects the hole's answer reported as converged and unverified, and a verified case finds it | `test_non_monotone_hole_*` |
+| m3 | Narrowing probes at least `probe_min` = the borrowing tolerance from the residual's root, stepping down ×4 while the lower probe is feasible; and the model's xtol is at least the borrowing tolerance (inside it the residual carries no information about the switch). Synthetic case of the review (switch 1e-6 b below the root): 27 → 9 trials at the model's xtol; with xtol forced to 1e-9 b, 21–23 (≈ log2(δ / xtol) bisections are inherent). W1 (xtol 0.0584 ≫ 5.8e-4): unchanged | `test_probe_below_borrowing_tolerance` |
+| m4 | The 'cash' control tested: a bond maturing at month 35 under a 96-month annuity, the two controls' answers differ (> 10 on both paths); a cash-control trial holds the book's own units (to 1e-9: the core scales by its own V0) and cash b − V0 | `test_cash_control_differs_from_scale` |
+| m5 | D&D for every rating of the BMA table (AAA … CC/C); AAA eligible (investment grade = GOV, AAA, AA, A, BBB); zero cost only for rating 'GOV' issued by `ZERO_COST_ISSUERS` (UST, BUND), any other package with a cash leg and no table rating refused (`check_dd_coverage`, at build). Statements below (assumptions) | `test_dd_coverage_and_eligibility` |
+| m6 | `bel_table`: the BEL is the max over **converged** paths only; any other status makes the BEL status 'incomplete' and lists the paths (`not_converged`); NaN never enters the max; the binding path's ties go to the lowest path id (deterministic) | `test_bel_table_incomplete` |
+| m7 | The package-time split double-counted nested calls (`decision.unit_table` calls `expected_ladder`, `assetlib.values` calls `make_context`): the core's `bench/runlib.instrument` now keeps per-key inclusive times and an outermost-only total (`package_seconds`). Corrected: **72–74% (rule), 75–76% (exact)** of a later W1 trial is inside the core's package functions, not 80% (`results/w1/split_outer_compiled_*_2000.json`) | the split re-measured |
+| m8 | Reach-ins listed (below, "Known reach-ins into the core") | — |
+| notes | `TrialSummary.sales` renamed `sale_months` (it counts months with a funding sale); "bit-identical" holds **within one almcore build**: the pure-Python and the compiled kernels differ by ~1e-10 | — |
+
 ## Verdicts
 
 | Hypothesis | Verdict | Evidence |
@@ -22,9 +40,11 @@ model (T = 48, ranges for 600; 700 s, 1.6 GB) with W1 bound at load, bit-equal t
 | Gate: the matched book's BEL is its market value | **Holds** on all nine paths, both controls | `results/known.md` |
 
 **Why two minutes is missed.** A W1 trial costs 9.0–9.4 s compiled (rule; LP 8.2–10.7 s),
-80% of it inside the core's package functions (receipts 2.2 s, decision unit tables 1.6 s,
-candidate repricing 0.8 s, funding sales 0.6 s, ladders 0.55 s; the LP's decisions 1.8 s —
-`results/w1/split_compiled_*.json`). A path takes 6–10 trials; nine paths on four workers
+72–74% of it inside the core's package functions, each second counted once (rule: receipts
+2.1–2.2 s, decision unit tables 1.6–1.7 s including their ladders, candidate repricing 0.8 s,
+funding sales 0.7 s; the LP: its decisions 1.5–1.6 s, 75–76% in the package —
+`results/w1/split_outer_compiled_*.json`; review m7: the first split summed nested calls
+twice and said 80%). A path takes 6–10 trials; nine paths on four workers
 leave one worker three paths. The 1-worker solve is 730.9 s; four workers give 3.2x. Under
 two minutes needs a trial below ~4.5 s: candidate repricing and candidate unit tables depend
 on the path and the decision date only, not on b — shareable across trials (a core change,
@@ -35,7 +55,7 @@ not made; open question 1). The compiled model is not faster than the export per
 
 | Item | Implemented | Tested / measured |
 |---|---|---|
-| Funding solve per path, `least_feasible`, statuses | `solve.py` (`funding_solve`, `scan`) | `test_bermuda_solve.py` (16), `test_status_reporting_in_model` |
+| Funding solve per path, `least_feasible`, statuses | `solve.py` (`funding_solve`, `scan`) | `test_bermuda_solve.py` (19), `test_status_reporting_in_model` |
 | Trials as released child Spaces (`del Trial[b, k]`) | `model.py` (`Trial` derived from `Run`; `sba_trial`) | `test_trials_released`; memory bench |
 | Three inner strategies selectable | `assumptions.inner_strategy`, `TrialConfig`, keys 0 / 1 / 2 | W1 timing per strategy; parity; scans |
 | Control: scale (default) / cash | `model.trial_spec` | matched book, both controls |
@@ -44,7 +64,7 @@ not made; open question 1). The compiled model is not faster than the export per
 | BEL = max over the nine paths | `run.bel_table` (`aggregate.reduce`) | `test_known_ordering`; W1 table |
 | 1 and 4 workers | `run.solve_processes` (process pool, pinned) | `results/w1/timing_*` |
 | Compile (declared ranges, designed trace) | `compile.py` | `compile_stats.json` (W1, small) |
-| PREM-1: targets, `root`, `root_affine`, BEL-based | `frameworks/pricing/` | `test_pricing.py` (4), `results/prem.md` |
+| PREM-1: targets, `root`, `root_affine`, BEL-based | `frameworks/pricing/` | `test_pricing.py` (5), `results/prem.md` |
 | Deferred: free-threaded (3.14t) collect workers | time; kernels built (`pkg314t`) | not measured |
 | Deferred: the cash control and PREM-1 at W1 size | time (the W1 package carries the scale configurations) | small fixtures only |
 | Deferred: more than 2 + 1 repeats for the LP timings | time | 2 (4 workers) + 1 (1 worker) |
@@ -135,7 +155,7 @@ with three paths. Before the bracket used the residual's estimate (3–5 bracket
 | live == exported == compiled | `bench/small.py` → `results/parity/`; W1 digests | small fixture (T = 36, the core's 18-unit book, MYGA, D&D; 9 paths × 3 strategies): **bit-equal** — every answer, every trial, every residual (difference 0.0); solve 243.2 / 44.8 / 9.6 s; compiled: trace 138 s, total 696 s, 1.6 GB. W1: the b0 trial of path 2000 (600 months), exported vs compiled: every summary field bit-equal, cash digest `6f920ef05e800359` (`results/w1/trial_b0_2000_*.json`; 46.7 s vs 11.5 s cold). Tolerance stated: 0 |
 | Declared ranges; designed trace | `compile.py`; `compile_stats.json` | W1: trace 185 s, trace + compile 747 s, peak 3.0 GB; no range inferred (`sba_trial`'s real `b` has a dictionary cache: nothing to declare; this build's `compile_stats.json` still lists it, written before `compile.py` learned to accept that case — the small build's lists nothing); Trial Cells not traced: 20, all buffer / reinvestment branches the SBA settings never take |
 | Input fingerprint | `bench/fingerprint.py` → `results/fingerprint_w1.jsonl` | 674 items: the D&D file, the configurations, the W1 book and templates, per SBA path the liability payments and values, contexts, FX and accumulation (months 0–12, 120, 599) and two trials; `compare A B` lists the first difference |
-| Tests can fail | `bench/mutations.py` → `results/mutations.json` | 14 of 14 mutations caught. The first batch caught 13: the release test counted Trial items after the collect, when the path item is gone anyway; it now counts after every trial during the solve (`results/mutations_first_batch.json`) |
+| Tests can fail | `bench/mutations.py` → `results/mutations.json` | 24 of 24 mutations caught (14 before the review; 10 for its corrections m1–m6, one of which — the PREM-1 silent drop — first survived, the test now also builds a model whose closes miss the horizon). The first batch caught 13: the release test counted Trial items after the collect, when the path item is gone anyway; it now counts after every trial during the solve (`results/mutations_first_batch.json`) |
 
 ## PREM-1 (`frameworks/pricing/`; `results/prem.md`)
 
@@ -176,6 +196,17 @@ term product (the core's liabilities are the annuity and the MYGA block).
    2, found here. Core suite after it: 188 passed.
 3. `43a0a92` INTERFACES §3, §8 (call 4 used; the haircut mechanism).
 
+## Known reach-ins into the core (review m8; to go once CORE-1 provides hooks)
+
+* `Path.set_collect` redeclared by the framework to add its outputs to the core's declared
+  outputs (PREM-1's `extend` then replaces FW-1's if both are built into one model).
+* `frameworks/bermuda/compile.py` splices the core's `compile.SAMPLE` text (FW_SAMPLE) and uses
+  the private `compile._ENTRY`, `_trace_seconds`, `check_declared` and `export.PKG`.
+* `m._mx_collect_workers` set directly for the collect workers.
+* New Cells and References added to the core's `Path` (`sba_*`, `prem_*`) and a derived
+  `Trial` space, rather than a framework Space of their own.
+* `model.summarise` reads `R.plan(t).sell_units` (months with a funding sale).
+
 ## What the five calls lacked
 
 Call 2: the empty-book decision (fixed). Collect: no way to add outputs to the core's declared
@@ -186,9 +217,16 @@ a framework's Spaces, spec and sample; `frameworks/bermuda/compile.py` wraps the
 ## Framework assumptions and sources
 
 `assumptions.py` holds the table, each item sourced or marked **[assumed]**. The nine paths
-(¶28(7)–(8)). D&D from the BMA senior-unsecured table (S8; sha256 in the data file), on
-receipts and sale proceeds; initial assets by projection year, purchases by year since
-purchase; government zero (E10.3–10.20); full downgrade cost, no phase-in **[assumed]**.
+(¶28(7)–(8)); **on every path cash accumulates at the base path's rate and FX forwards come
+from unshifted curves** (the core's `shifted` moves the zero curves only; review M1, CORE-1).
+D&D from the BMA senior-unsecured table (S8; sha256 in the data file), every rating AAA … CC/C,
+the rates read as annualised (the workbook's "p.a." and its example: BBB year 2, 0.31% →
+0.62%), cumulative 1 − (1 − c_k)^k; on receipts; **on a sale, the cumulative rate of the year
+of sale applied to the whole sale value [unconfirmed against the BMA text]**; initial assets by
+projection year, purchases by year since purchase; zero only for local-currency government
+debt of UST / BUND (E10.20), any other uncovered package refused; **assets still held at a
+horizon short of run-off are valued without D&D** (W1 runs off, so this does not arise there);
+full downgrade cost, no phase-in (owner, 2026-12-03; a parameter, default off).
 Sales only for shortfalls: no operating cash, buffer or ladder pre-sales (¶28(34)(a)); the
 core's rebalancing kept (¶28(34)(b)). Investment-grade purchases only, no new derivatives
 (¶28(12)–(15); E8 **[assumed: none approved]**). The core's bid-offer (¶28(30)–(32)). Graded
@@ -206,9 +244,10 @@ LTIC, lapse cost, phase-in by vintage, more than one fungible block.
 
 ## Open questions for the owner
 
-1. Share trial-independent decision work (candidate repricing and unit tables, ~20% of a
-   trial) across trials at the path level? It is the lever for the two-minute target.
-2. The rule or the optimiser as the SBA inner strategy? On W1 they differ by 10.9% of BEL.
-3. Control variable: proportional scaling (default) or the book as it is plus cash (both
-   built; identical on the matched book)?
-4. D&D downgrade phase-in (20% for valuation dates in 2024): apply it?
+1. Sharing trial-independent decision work across trials at the path level: assigned to
+   CORE-1 (owner, 2026-12-03); FW-1 re-measures when it lands.
+2. ~~The rule or the optimiser~~ decided (owner, 2026-12-03): the optimiser ('exact') is the
+   default; rule and fast stay selectable.
+3. ~~Control variable~~ decided (owner, 2026-12-03): 'scale' the default, both kept.
+4. ~~D&D downgrade phase-in~~ decided (owner, 2026-12-03): full downgrade cost; phase-in only
+   as the parameter `dd_haircuts(downgrade=)`, default off.
