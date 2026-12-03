@@ -1,0 +1,642 @@
+Running HiGHS 1.16.0 (git hash: f3f113d): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+{
+ "worst_rel": {
+  "live_vs_export": 0.0,
+  "export_vs_compiled": 5.237007983749794e-13
+ },
+ "bit_equal": {
+  "live_vs_export": true,
+  "export_vs_compiled": false
+ },
+ "detail": {
+  "live_vs_export": {
+   "0/0": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/1": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/2": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "0/3": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/0": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/1": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/2": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "9001/3": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "1/0": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "1/1": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "1/2": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "1/3": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": true,
+     "rel": 0.0
+    }
+   }
+  },
+  "export_vs_compiled": {
+   "0/0": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": false,
+     "rel": 5.237007983749794e-13
+    }
+   },
+   "0/1": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": false,
+     "rel": 5.237007983749794e-13
+    }
+   },
+   "0/2": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": false,
+     "rel": 5.237007983749794e-13
+    }
+   },
+   "0/3": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": false,
+     "rel": 5.237007983749794e-13
+    }
+   },
+   "9001/0": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": false,
+     "rel": 5.237007983749794e-13
+    }
+   },
+   "9001/1": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": false,
+     "rel": 5.237007983749794e-13
+    }
+   },
+   "9001/2": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": false,
+     "rel": 5.237007983749794e-13
+    }
+   },
+   "9001/3": {
+    "cash": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": false,
+     "rel": 5.237007983749794e-13
+    }
+   },
+   "1/0": {
+    "cash": {
+     "equal": false,
+     "rel": 4.514292085917734e-17
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "1/1": {
+    "cash": {
+     "equal": false,
+     "rel": 4.514292085917734e-17
+    },
+    "value": {
+     "equal": false,
+     "rel": 1.7945037682283913e-16
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "1/2": {
+    "cash": {
+     "equal": false,
+     "rel": 4.514292085917734e-17
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": false,
+     "rel": 1.9818051335093812e-16
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": true,
+     "rel": 0.0
+    }
+   },
+   "1/3": {
+    "cash": {
+     "equal": false,
+     "rel": 1.1285730214794334e-17
+    },
+    "value": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "coll": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "units": {
+     "equal": false,
+     "rel": 1.8419995854569466e-16
+    },
+    "liab": {
+     "equal": true,
+     "rel": 0.0
+    },
+    "kr": {
+     "equal": true,
+     "rel": 0.0
+    }
+   }
+  }
+ }
+}

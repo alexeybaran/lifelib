@@ -169,7 +169,8 @@ the stresses with it.
 
 **W1, 600 months, path 0** (`bench/w1_trading.py`; shares of the summed decision bases;
 "switch" = min(discretionary sales, purchases); "round trips" = cash instruments sold at a
-decision that the previous decision bought):
+decision that the previous decision bought; the compiled model in the full cycle gives the same
+numbers, `results/third_review/w1_trading.jsonl`):
 
 | run | turnover (max decision) | sales / purchases / forced | switch, decisions > 5% | bid-offer paid: bonds / derivs (bp of base) | derivative notional sold / bought / held (mean) | round trips |
 |---|---|---|---|---|---|---|
@@ -251,15 +252,21 @@ One core (`taskset`) unless stated; min / median. **W1**: 600 months, 5,000-unit
 (government, AA-BBB corporates of 60 issuers per rating, FRNs, asset swaps, FX-hedged EUR bonds,
 swaps), 1,006 candidates at 49 annual decisions, 1,000 MYGA policies at 50 annual closes.
 
-**W1 compiled** (total s, min / median; 30e0f88, 28867b9, now):
+**W1 compiled** (total s, min / median; 30e0f88, 28867b9, faaac4e, now = dbcb245):
 
-| Run | 30e0f88 | 28867b9 | Now | Run phase now | Live median / created now | Cohorts max |
-|---|---|---|---|---|---|---|
-| 0 rule, all (7 repeats) | 11.26 / 12.78 | 10.50 / 10.58 | 7.97 / 8.69 | 7.10 (decisions 0.29) | 5,182 / 9,800 | 31 |
-| 1 rule, selective (base held) | 9.10 / 10.02 | 8.91 | 7.77 | 6.13 | 5,182 / 9,800 | 31 |
-| 2 LP | 10.68 | 52.28 | **8.13** | 6.62 (LP 1.76; was 42.3) | 747 / 10,180 | 31 |
-| 3 rule, merged at decisions | 15.47 | 14.86 | 11.90 | 10.56 | 5,182 / 9,800 | 1 |
-| 4 LP + monthly reinvestment, merged > 12 | — | 40.64 | **10.64** | 9.10 (LP 1.23, ladders 2.6) | 937 / 10,019 | 12 |
+| Run | 30e0f88 | 28867b9 | faaac4e | Now | Run / report phase now | Live median / created now | Cohorts max |
+|---|---|---|---|---|---|---|---|
+| 0 rule, all (7 repeats) | 11.26 / 12.78 | 10.50 / 10.58 | 7.97 / 8.69 | 11.63 / 12.47 | 7.32 / 2.67 | 5,182 / 9,800 | 31 |
+| 1 rule, selective (base held) | 9.10 / 10.02 | 8.91 | 7.77 | 8.33 | 6.31 / 0.45 | 5,182 / 9,800 | 31 |
+| 2 LP | 10.68 | 52.28 | 8.13 | 10.62 | 8.07 (LP 1.92) / 0.93 | 776 / 10,250 | 31 |
+| 3 rule, merged at decisions | 15.47 | 14.86 | 11.90 | 16.78 | 11.83 / 3.41 | 5,182 / 9,800 | 1 |
+| 4 LP + monthly reinvestment, merged > 12 | — | 40.64 | 10.64 | 14.31 | 11.74 (funding 1.74) / 0.90 | 960 / 9,870 | 12 |
+
+Now: the run phases are within 0.2-2.6 s of faaac4e; run 4's funding sales cost 1.7 s more
+(each sale now prices its packages' derivative unwind, `Strategy.half_spreads` with values);
+the report phase grew (2.7 s in runs 0 and 3: the month row's `floor_gap` and
+`limit_breaches`, third review F1 / m3). Identities hold to 5.8e-11 (cash) and 3.3e-9 (value)
+on 1.26e6 in every W1 run. Raw output: `results/third_review/`.
 
 Runs 2 and 4 are the N3 fix (the LP's time 42 s → 1.8 s). The phases no change touched
 (market, liabilities) also ran ~20% faster than on 28867b9: the machine's load differed, so
@@ -274,9 +281,11 @@ run.
 | T = 36, before | every month of 4 runs | — | 1,018-1,037 s | 3.0 GB | 1.24 M lines | not checked |
 | T = 36, after | designed (13 trace runs, 6 policies) | 192 s | 689 s | 1.7 GB | 0.94 M | none |
 | T = 36, now | designed | 130 s | 504 s | 1.7 GB | — | none |
+| T = 36, dbcb245 | designed | 132 s | 517 s | 1.7 GB | — | none |
 | W1, before | 72 months of runs 0, 1, 3 (600 killed at ~6 GB) | — | 1,051 s | ~6 GB | 1.17 M | `d` missed (run 3 failed) |
 | W1, after | designed | 318 s | 813 s | 4.2 GB | 0.94 M | none |
 | W1, now | designed | 224 s | 611 s | 4.2 GB | — | none |
+| W1, dbcb245 (runs 0-8) | designed | 232 s | 623 s | 4.2 GB | — | none |
 
 The sample (`model/compile.py`, coverage argument in its docstring) runs registered trace runs
 (ids 900-912, 37 months, small books) on the base, stress and forward paths, the supplier,
@@ -303,13 +312,14 @@ the calibration pair only with compression (−30% of the product's code); furth
 Cells no core output calls could be left out at build (about a quarter of it).
 
 **Memory per path** (finding 3; exported, T = 240, 2,000 units): peak RSS collecting 4 paths
-792 MB, 16 paths 800 MB (flat; 30e0f88 kept every path's markets and liabilities).
+796 MB, 16 paths 802 MB (flat; 30e0f88 kept every path's markets and liabilities).
 
 **Scenarios in parallel** (3.14t, GIL off, exported W1-size model, annuity liabilities, 4
 paths, identical checksums): 1 worker 26.1 s, 4 workers 11.4 s (2.29×; 2.90× on 28867b9 with
-1 worker at 34.2 s — the serial part shrank, the parallel one did not).
-**Cohorts** (240 monthly decisions, identical end values): no merging 14.9 s (240 cohorts),
-at every decision 12.1 s, above 12 **6.6 s**, above 48 7.4 s: merging above 12 is the default.
+1 worker at 34.2 s — the serial part shrank, the parallel one did not; dbcb245: 31.9 s / 12.3 s,
+2.59×).
+**Cohorts** (240 monthly decisions, identical end values; dbcb245): no merging 17.9 s (240
+cohorts), at every decision 13.3 s, above 12 **6.6 s**, above 48 8.6 s: merging above 12 is the default.
 
 Not re-measured (unchanged code): decisions and liability compression (first report).
 
