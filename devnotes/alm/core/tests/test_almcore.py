@@ -451,3 +451,47 @@ def test_reinvest_plan_fx_clip_and_spread():
     assert pl.cash_delta[1] == pytest.approx(0.0, abs=1e-9)        # EUR bought, not overdrawn
     assert len(pl.fx_from) == 1 and pl.fx_from[0] == 0 and pl.fx_to[0] == 1
     assert -pl.cash_delta[0] == pytest.approx(20_000.0, rel=1e-6)
+
+
+def test_haircut_legs_vectorised_equal_the_loops():
+    """S1 (orchestrator, 2026-12-03): the cash legs' haircut in ``receipts_ccy`` and
+    ``trade_cash`` were found by a Python loop over packages and legs at every call (W1 with
+    haircuts: 12,000 calls, 2.6 s); they are now array operations built once per book.  The
+    results equal the loops' bit for bit (the same values, sums in the same order)."""
+    from types import SimpleNamespace
+    sset, info, path, fix, raw = _book()
+    book = assetlib_attach(raw, info)
+    rng = np.random.default_rng(5)
+    C = len(info.currencies)
+
+    def receipts_loop(R, q, m, haircut):
+        lu = book.leg_units(q) * R[:, m]
+        gross = pf.by_ccy(book, lu, C)
+        h_leg = np.zeros(book.nleg)
+        for p in np.nonzero(haircut)[0]:
+            for e in range(book.pk_lo[p], book.pk_lo[p + 1]):
+                if not book.lg_deriv[book.pk_leg[e]]:
+                    h_leg[book.pk_leg[e]] = haircut[p]
+        lost = pf.by_ccy(book, lu * h_leg, C)
+        return gross - lost, lost
+
+    def sale_loss_loop(dq, uv, haircut):
+        sold = np.minimum(dq, 0.0) * haircut
+        lh = np.zeros(book.nleg)
+        for p in np.nonzero(sold)[0]:
+            for e in range(book.pk_lo[p], book.pk_lo[p + 1]):
+                if not book.lg_deriv[book.pk_leg[e]]:
+                    lh[book.pk_leg[e]] += sold[p] * book.pk_ratio[e]
+        return pf.by_ccy(book, -lh * uv.lv, C)
+
+    for k in range(20):
+        hc = np.where(rng.random(book.npkg) < 0.6, rng.random(book.npkg) * 0.1, 0.0)
+        R = rng.normal(size=(book.nleg, 6))
+        q = rng.normal(size=book.npkg) * 100
+        got = pf.receipts_ccy(book, R, q, k % 6, C, hc)
+        ref = receipts_loop(R, q, k % 6, hc)
+        assert all(np.array_equal(a, b) for a, b in zip(got, ref))
+        uv = SimpleNamespace(lv=rng.normal(size=book.nleg))
+        dq = rng.normal(size=book.npkg) * 50
+        _, lost = pf.trade_cash(book, dq, uv, C, hc)
+        assert np.array_equal(lost, sale_loss_loop(dq, uv, hc))
