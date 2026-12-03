@@ -99,8 +99,10 @@ def _solve(inp, params, seed, extra):
 
 
 def _variant(v):
-    """'lex' | 'nolex' | 'eps:X' | 'tol:X' | 'ftol:X' (HiGHS primal / dual feasibility
-    tolerance), combined with commas: (extra strategy parameters, lex tolerance, ftol)."""
+    """'lex' | 'nolex' | 'eps:X' | 'tol:X' (the face's absolute part) | 'rtol:X' (its part
+    relative to the column's cost) | 'acc:X' (the accept test, relative) | 'ftol:X' (HiGHS
+    primal / dual feasibility tolerance), combined with commas: (extra strategy parameters,
+    lex tolerance, ftol); 'rtol' / 'acc' are set on the module."""
     extra, tol, ftol = {}, None, None
     for part in v.split(','):
         if part == 'nolex':
@@ -111,6 +113,10 @@ def _variant(v):
             tol = float(part[4:])
         elif part.startswith('ftol:'):
             ftol = float(part[5:])
+        elif part.startswith('rtol:'):
+            SV.LEX_RTOL = float(part[5:])
+        elif part.startswith('acc:'):
+            SV.LEX_ACCEPT = float(part[4:])
     return extra, tol, ftol
 
 
@@ -131,14 +137,16 @@ def dump(folder, pkg, out, runs):
 
 def sweep(out, variants):
     files = sorted(Path(out).glob('inputs_r*.pkl'))
+    keep_r, keep_a = SV.LEX_RTOL, SV.LEX_ACCEPT
     for v in variants:
+        SV.LEX_RTOL, SV.LEX_ACCEPT = keep_r, keep_a
         extra, tol, ftol = _variant(v)
         SV.LEX_TOL, keep_tol = (tol if tol is not None else SV.LEX_TOL), SV.LEX_TOL
         keep_opts = dict(LPM.DEFAULT_OPTIONS)
         if ftol is not None:
             LPM.DEFAULT_OPTIONS.update(primal_feasibility_tolerance=ftol,
                                        dual_feasibility_tolerance=ftol)
-        n, unstable, loss, t_on, t_off = 0, [], [], [], []
+        n, unstable, loss, t_on, t_off, rejected, changed = 0, [], [], [], [], 0, 0
         for f in files:
             data = pickle.load(open(f, 'rb'))
             for t, d in sorted(data.items()):
@@ -146,6 +154,9 @@ def sweep(out, variants):
                 ref, dt0, z0, base = _solve(inp, params, 0, {'tiebreak_lex': False})
                 pl, dt, z, _ = _solve(inp, params, 0, extra)
                 k = _plan_key(pl)
+                lx = pl.diagnostics['_model'][3].diagnostics.get('lex', {})
+                rejected += bool(lx.get('rejected'))
+                changed += not _same(k, _plan_key(ref))
                 n += 1
                 t_on.append(dt)
                 t_off.append(dt0)
@@ -165,6 +176,7 @@ def sweep(out, variants):
         LPM.DEFAULT_OPTIONS.clear()
         LPM.DEFAULT_OPTIONS.update(keep_opts)
         print(json.dumps(dict(variant=v, decisions=n, plans_differing=len(unstable),
+                              pass_rejected=rejected, plans_changed_by_pass=changed,
                               which=unstable, loss_bp_mean=float(np.mean(loss)),
                               loss_bp_max=float(np.max(loss)),
                               optimiser_s_mean=float(np.mean(t_on)),

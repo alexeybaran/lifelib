@@ -1109,25 +1109,30 @@ def test_reinvestment_happens_and_is_not_force_sold(m):
     every path, the rule annually under 'at_next_decision' (run 47) on some path.  (Under the
     default 'next_decision' with annual decisions -- runs 29, 30 -- it reinvests nothing on the
     fixture: the target reserves the receipts the window will need before the next decision;
-    reported in REPORT.)  (ii) A decision force-sells
-    reinvested units only within its forced need: the forced part of what it sold of them
-    (min(sold, forced sales)) never exceeds the need; the rest of any such sale is the
-    decision's own choice (the LP every 6 months sells 53k of 84k at month 17 for a need of
-    685: discretionary, reported by source in REPORT).  (iii) Where nothing is reinvested (LP
+    reported in REPORT.)  (ii) Under the targets that hold the next decision's requirement
+    ('next_decision', 'at_next_decision': runs 29, 47, 62, 64) the next decision force-sells
+    at most 5% of what the reinvestment bought since the previous one (measured: 0-3%; the LP
+    every 6 months sells 53k of 84k at month 17 for a need of 685 -- discretionary, reported
+    by source in REPORT); under 'current' (this month's buffer: runs 46, 48, 63) it force-sells
+    more than that on every path (15-75%): the assertion separates the targets (seventh check
+    m4: the earlier bound, forced <= forced need, held by definition).  (iii) Where nothing is reinvested (LP
     annually, run 30, path 1) every month's liquidity is within the reinvestment's tolerance of
     its target: the target absorbed the receipts, which is reported, not hidden."""
-    spent = {}
+    spent, forced = {}, {}
     for s in (0, 1, F.STRESS_DEC_ID):
-        for r in (29, 47, 62):
+        for r in (29, 47, 62, 64, 46, 48, 63):
             R = m.Path[s].Run[r]
             for t in range(R.v0(), R.last() + 1):
                 if not R.is_decision(t):
                     continue
                 x = R.reinvest_sold(t)
                 spent[s, r] = spent.get((s, r), 0.0) + x['reinvested']
-                base = R.decision(t)['plan'].diagnostics['turnover']['base']
-                assert x['forced'] <= x['forced_need'] + 1e-9 * base, (s, r, t, x)
-                assert x['sold'] >= x['forced'] >= 0.0
+                forced[s, r] = forced.get((s, r), 0.0) + x['forced']
+                if r in (29, 47, 62, 64):
+                    assert x['forced'] <= 0.05 * x['reinvested'] + 1e-9, (s, r, t, x)
+    for s in (0, 1, F.STRESS_DEC_ID):
+        for r in (46, 48, 63):
+            assert forced[s, r] > 0.05 * spent[s, r] > 0.0, (s, r)
     assert max(spent[s, 47] for s in (0, 1, F.STRESS_DEC_ID)) > 0.0
     assert min(spent[s, 62] for s in (0, 1, F.STRESS_DEC_ID)) > 0.0
     R = m.Path[1].Run[30]
@@ -1349,15 +1354,20 @@ def test_lp_plan_independent_of_solver_noise(m, s):
     perturbation tie-break (1e-6 a unit) sat at HiGHS's tolerance, so among plans it could not
     tell apart its pivoting picked one (W1 run 11 moved with HiGHS's seed and between
     machines).  The lexicographic pass (``solve.lex_pass``) orders the optimal face by stable
-    keys: every LP decision of runs 1, 2, 30 and 62 gives the same plan under HiGHS seeds 0, 7
-    and 13 and with every input column scaled by 1 + 1e-12 N(0, 1); the objective it gives up
-    is below 1e-6 of the base."""
+    keys: every LP decision of runs 1, 30, 62 and 25 (its decisions at a 70% operating cash
+    are relaxed: the keyed phase of the relaxation, seventh check m5) gives the same plan
+    under HiGHS seeds 0, 7 and 13 and with every input column scaled by 1 + 1e-12 N(0, 1) (two
+    draws); the objective it gives up is below 1e-6 of the base.  A relaxed decision's phases
+    hold the relaxation and the objective within 1e-9 of their optimum (relative), so its plan
+    moves with the input continuously: the same positions, units within 1e-5 (run 25 month 23:
+    1.3e-6 of a 0.016-unit sale under one draw; plans of 6e5 units).  (Seventh check m11: run
+    2, listed before, is a rule run.)"""
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'bench'))
     import tiebreak as TB
-    seen = 0
+    seen = relaxed = 0
     try:
-        for r in (1, 2, 30, 62):
+        for r in (1, 30, 62, 25):
             R = m.Path[s].Run[r]
             for t in range(R.v0(), R.last() + 1):
                 if not R.is_decision(t) or R.decision(t)['plan'].method == 'rule':
@@ -1365,17 +1375,65 @@ def test_lp_plan_independent_of_solver_noise(m, s):
                 inp, params = R.Decision[t].inputs(), dict(R.strategy().params)
                 pl, _, z, base = TB._solve(inp, params, 0, {})
                 k = TB._plan_key(pl)
+                rel = pl.status == 'relaxed'
+
+                def same(q):
+                    if not rel:
+                        return TB._same(k, TB._plan_key(q))
+                    b = TB._plan_key(q)
+                    return all(set(x) == set(y) and all(abs(x[i] - y[i]) <= 1e-5 + 1e-6 * abs(x[i])
+                                                        for i in x) for x, y in zip(k, b))
                 for sd in (7, 13):
-                    assert TB._same(k, TB._plan_key(TB._solve(inp, params, sd, {})[0])), (r, t, sd)
-                assert TB._same(k, TB._plan_key(TB._solve(TB._perturb(inp, 1e-12, 1), params, 0,
-                                                          {})[0])), (r, t)
+                    assert same(TB._solve(inp, params, sd, {})[0]), (r, t, sd)
+                for draw in (1, 2):
+                    assert same(TB._solve(TB._perturb(inp, 1e-12, draw), params, 0, {})[0]), \
+                        (r, t, draw)
+                seen += 1
+                if pl.status == 'relaxed':
+                    relaxed += 1
+                    continue
                 _, _, z0, _ = TB._solve(inp, params, 0, {'tiebreak_lex': False})
                 assert z - z0 <= 1e-6 * base, (r, t, z - z0)
                 assert pl.diagnostics['lex']['status'] == 'Optimal'
-                seen += 1
     finally:
         TB.LPM.DEFAULT_OPTIONS['random_seed'] = 0
-    assert seen >= 8
+    assert seen >= 8 and relaxed >= 1
+
+
+def test_lp_warm_plan_within_value_bound_of_cold(m):
+    """Seventh check m5: a decision solved warm (the model's column-generation session, from
+    the previous decision's basis) and cold (a one-shot solve) both end on the keyed optimum,
+    but at a near-degenerate vertex the solver's primal tolerance (1e-9) leaves the units a
+    hair apart -- run 16 month 23 by up to 1e-3 units of a 2,513-unit position, with no pass
+    iteration in either.  The bound: the units' difference, valued at their price, is at most
+    1e-9 of the decision's base on runs 1, 16 and 62 (paths 0, 1, 9003, 9004); 'exact'
+    reproducibility (run 18: every decision cold) gives the cold plan itself."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'bench'))
+    import tiebreak as TB
+    worst = 0.0
+    for r in (1, 16, 62, 18):
+        for s in (0, 1, F.STRESS_DEC_ID, F.STRESS_MID_ID):
+            R = m.Path[s].Run[r]
+            for t in range(R.v0(), R.last() + 1):
+                if not R.is_decision(t) or R.decision(t)['plan'].method == 'rule':
+                    continue
+                inp, params = R.Decision[t].inputs(), dict(R.strategy().params)
+                cold, _, _, base = TB._solve(inp, params, 0, {})
+                a, b = TB._plan_key(R.decision(t)['plan']), TB._plan_key(cold)
+                if r == 18:
+                    assert TB._same(a, b), (s, r, t)
+                    continue
+                c, h = inp.cand, inp.held
+                hix = {(int(x), int(y)): i for i, (x, y) in enumerate(zip(h.cohort, h.row))}
+                dv = sum(abs(a[0].get(k, 0.0) - b[0].get(k, 0.0))
+                         * abs(float(c.v[int(np.searchsorted(c.row, k))]))
+                         for k in set(a[0]) | set(b[0]))
+                dv += sum(abs(a[1].get(k, 0.0) - b[1].get(k, 0.0)) * abs(float(h.v[hix[k]]))
+                          for k in set(a[1]) | set(b[1]))
+                worst = max(worst, dv / base)
+                assert dv <= 1e-9 * base, (s, r, t, dv, base)
+    assert worst > 0.0
 
 
 def _swap_directions(R, t):
@@ -1430,12 +1488,58 @@ def test_rule_overlay_one_direction_per_key_and_margin_sized_on_the_plan(m):
                     assert len(ds) == 1, (s, r, t, col)
                 d = R.decision(t)['plan'].diagnostics
                 k, tv = d.get('kr_rebalance', {}), d['turnover']
-                assert k.get('margin_sales_after_purchases', 0) == 0, (s, r, t)
                 if k.get('margin_sales', 0.0) > 0:
                     sold += 1
                     assert k['margin_excess'] <= 1e-6 * tv['base'], (s, r, t, k['margin_excess'])
                     assert tv['purchases'] <= 1e-6 * tv['base'], (s, r, t)
+                    # measured independently of the rule (seventh check m9): the liquidity the
+                    # model carries after the decision above the floor and the post-trade
+                    # buffer is within the rule's safety factors (1e-4 of floor + buffer, in
+                    # ``targets`` / ``room``) -- not the cash of a sale beyond the margin
+                    req = float(R.cash_floor(t)) + float(R.buffer_after(t))
+                    idle = float(R.liquidity_after_decision(t)) - req
+                    assert idle <= 2e-4 * req + 1e-6 * tv['base'], (s, r, t, idle, req)
     assert seen >= 200 and sold >= 10
+
+
+# the gap the rule left beyond the band at month 11 at a50f502 (before the sixth check's
+# margin sizing; bench/rule_gaps.py, results/seventh_check/gaps_a50f502.jsonl)
+GAP_A50F502 = {(0, 15): 57650.7, (0, 24): 667167.0, (0, 38): 159.0, (1, 15): 63122.7,
+               (1, 24): 655962.5, (1, 38): 157.8}
+
+
+def test_rule_closes_key_rate_gaps_before_buying(m):
+    """Seventh check M1: the purchases spent the margin room, the bonds they bought moved the
+    key rates, and the overlay that followed had its swaps capped to nothing for want of a few
+    units of margin -- run 15 month 11 left 2.3M of key-rate gap (a50f502: 58k).  Now the
+    margin of that overlay is held back from the purchases (``hold_back``: this decision's own
+    purchases undone, no sale).  Over every rule decision of the fixture (paths 0, 1, 9003,
+    9004): no key-rate gap is left for the margin room while the decision keeps bond
+    purchases; a gap left otherwise has a cause the overlay cannot pass (the ladder, the
+    derivative notional limit, no swap at the key); and at month 11 of runs 15 / 24 / 38 (same
+    inputs as at a50f502) the gap not explained by the ladder or the notional limit is at most
+    a50f502's."""
+    specs = F.specs()
+    runs = [r for r, sp in sorted(specs.items()) if sp.strategy.kind == 'rule']
+    seen = 0
+    for s in (0, 1, F.STRESS_DEC_ID, F.STRESS_MID_ID):
+        for r in runs:
+            R = m.Path[s].Run[r]
+            for t in range(R.v0(), R.last() + 1):
+                if not R.is_decision(t) or R.decision(t)['plan'].method != 'rule':
+                    continue
+                seen += 1
+                k = R.decision(t)['plan'].diagnostics['kr_rebalance']
+                gl, why = k['gap_left'], k['gap_cause']
+                assert set(gl) == set(why), (s, r, t)
+                if 'margin room' in why.values():
+                    assert k['bond_purchases_kept'] <= 1e-9, (s, r, t, why, k['bond_purchases_kept'])
+                assert R.kr_gap_left(t) == gl
+                if t == 11 and r in (15, 24, 38):
+                    free = sum(v for key, v in gl.items() if why[key] not in ('ladder', 'notional'))
+                    ref = GAP_A50F502[1 if s == 1 else 0, r]   # 9003 / 9004 share 0 to 11
+                    assert free <= ref + 1.0, (s, r, free, ref, gl, why)
+    assert seen >= 200
 
 
 def test_buffer_no_lookahead(m):

@@ -77,13 +77,15 @@ fi
 if [ "${1:-}" = "--full" ]; then
   echo "== LP tie-break (sixth check): every LP decision of W1 runs 2, 4, 11, 12 alone under HiGHS seeds 0 / 7 / 13 and inputs x (1 + 1e-12 N); whole runs at seeds 0 / 7 / 13"
   $PY bench/tiebreak.py dump "$B/w1cmp" core_model_cy "$B/tiebreak_inputs" 2 4 11 12 2>/dev/null | grep '^{' > "$OUT/tiebreak_dump.jsonl"
-  $PY bench/tiebreak.py sweep "$B/tiebreak_inputs" nolex,ftol:1e-7 lex 2>/dev/null | grep '^{' > "$OUT/tiebreak_sweep.jsonl"
+  # the earlier mechanism (tolerances 1e-7, no pass), the same tolerances without the pass, the
+  # pass; and the sixth check's face (absolute 1e-7, no accept test) for comparison
+  $PY bench/tiebreak.py sweep "$B/tiebreak_inputs" nolex,ftol:1e-7 nolex lex 'tol:1e-7,rtol:0,acc:1e9' 2>/dev/null | grep '^{' > "$OUT/tiebreak_sweep.jsonl"
   $PY bench/tiebreak.py runs "$B/w1cmp" core_model_cy 2 4 11 12 2>/dev/null | grep '^{' > "$OUT/tiebreak_runs.jsonl"
   $PY -c "
 import json
 for l in open('$OUT/tiebreak_sweep.jsonl'):
     d = json.loads(l)
-    print('decisions alone, %-14s %d decisions, plans differing %d, objective given up mean %.2e max %.2e bp, optimiser %.4f s' % (d['variant'], d['decisions'], d['plans_differing'], d['loss_bp_mean'], d['loss_bp_max'], d['optimiser_s_mean']))
+    print('decisions alone, %-24s %d decisions, plans differing %d, changed by the pass %s, pass rejected %s, objective given up mean %.2e max %.2e bp, optimiser %.4f s (same run without the pass %.4f s)' % (d['variant'], d['decisions'], d['plans_differing'], d.get('plans_changed_by_pass'), d.get('pass_rejected'), d['loss_bp_mean'], d['loss_bp_max'], d['optimiser_s_mean'], d['optimiser_s_mean_without_pass']))
 for l in open('$OUT/tiebreak_runs.jsonl'):
     d = json.loads(l)
     print('whole run %d: %d months; months differing at seed 7: %d, seed 13: %d' % (d['run'], d['months'], d['seed 7']['months_differing'], d['seed 13']['months_differing']))

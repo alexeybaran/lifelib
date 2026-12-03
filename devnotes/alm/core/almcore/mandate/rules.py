@@ -432,7 +432,7 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                     krs['by_key'][k] = krs['by_key'].get(k, 0.0) + v
     krs = dict(by_key={}, mode='bonds' if kr_by_bonds else 'swaps', bond_sales=0.0, bond_bidoffer=0.0,
                swap_notional=0.0, swap_bidoffer=0.0, margin_sales=0.0, swap_unwound=0.0,
-               margin_sales_after_purchases=0)
+               purchases_held_back=0.0)
 
     def _kr_sold(before):
         d = np.maximum(B.sold - before, 0.0)
@@ -477,12 +477,16 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
     lim = p.fx_exposure_max * base
     fwd = np.nonzero((c['kind'] == 3) & live)[0]
 
-    def ladder_cap(i):
-        """Most units of i that keep cash + receipts >= the ladder need in every bucket."""
-        room = (np.repeat(B.cash, nb) + B.lad - need.ravel())
-        li = c['lad'][i]
+    def lad_cap(li, cash, lad):
+        """Most units of an action changing the ladder's receipts by ``li`` a unit that keep
+        cash + receipts >= the ladder need in every bucket of the book ``cash`` / ``lad``."""
+        room = (np.repeat(cash, nb) + lad - need.ravel())
         neg = li < -1e-15
         return float(np.min(np.maximum(room[neg], 0.0) / -li[neg])) if neg.any() else np.inf
+
+    def ladder_cap(i):
+        """Most units of candidate i that keep cash + receipts >= the ladder need."""
+        return lad_cap(c['lad'][i], B.cash, B.lad)
 
     def hedges():
         """[(forward, units)] for each foreign currency whose exposure exceeds its limit."""
@@ -519,6 +523,10 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
     # 'sell' (an unwind) or 'buy' -- the overlay nets against them (sixth check m1)
     ledger = {}
     margin_sold = np.zeros(h.n)                   # units sold for margin in this decision
+    # why the last plan left a key's gap open ('ladder', 'notional', 'no swap'), and the keys
+    # whose swaps the last execution cut for the margin room: the gap left is reported by cause
+    plan_why, room_cut = {}, set()
+    bought = []                                 # this decision's bond purchases, in order
 
     def risk(kind, i, col):
         """Change of key-rate risk at ``col`` per unit of an action."""
@@ -548,6 +556,9 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
             passes = 1 if kr_by_bonds else 6
         sim_kr = B.kr.copy()
         sim_sold = B.sold.copy()
+        # the ladder on the simulated book (seventh check m3: each pass re-applied the ladder
+        # cap of the real book, so a capped key re-bought its cap every pass)
+        sim_cash, sim_lad = B.cash.copy(), B.lad.copy()
         sim_led = {k: [list(e) for e in v] for k, v in ledger.items()}
         net = {}                                         # ('sell' | 'buy', index) -> units
         notional_left = p.deriv_notional_max * base - float(h['absq'] @ h['notional']) \
@@ -564,9 +575,13 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                 sim_kr[:] += sg * v * (-h['sgn'][i] * h['kr'][i])
                 sim_sold[i] += sg * v
                 notional_left += sg * v * h['notional'][i]
+                sim_lad[:] -= sg * v * h['sgn'][i] * h['lad'][i]
+                sim_cash[int(h['ccy'][i])] += sg * v * h['proceeds'][i]
             else:
                 sim_kr[:] += sg * v * c['kr'][i]
                 notional_left -= sg * v * c['notional'][i]
+                sim_lad[:] += sg * v * c['lad'][i]
+                sim_cash[int(c['ccy'][i])] -= sg * v * c['price'][i]
             led = sim_led.setdefault(col, [])
             if sg > 0:
                 led.append([base_, i, v])
@@ -577,15 +592,18 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                         e[2] -= d_
                         v -= d_
 
+        plan_why.clear()
         for _ in range(passes):
             moved = False
             for cc in range(C):
                 for j in range(J - 1, -1, -1):
                     col = cc * J + j
+                    plan_why.pop(col, None)
                     gap = D.L_kr[col] - sim_kr[col]
                     if abs(gap) <= band[col] or (over_only and gap <= band[col]):
                         continue
                     # purchases undone before unwinds: a held swap goes before a new one
+                    cut = False
                     for kind_, i, u in sorted(sim_led.get(col, []),
                                               key=lambda e: (e[0] != 'buy', -e[2])):
                         if abs(gap) <= 1e-9 or u <= 1e-12:
@@ -594,11 +612,22 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                         e = risk(back, i, col)
                         if np.sign(e) != np.sign(gap) or e == 0:
                             continue
-                        v = min(u, gap / e)
+                        # within the ladder (seventh check m3): undoing a trade changes the
+                        # receipts too
+                        li = (h['sgn'][i] * h['lad'][i] if back == 'unsell'
+                              else -c['lad'][i])
+                        full = min(u, gap / e)
+                        v = min(full, lad_cap(li, sim_cash, sim_lad))
+                        cut |= v < full * (1 - 1e-9)
                         if v > 1e-12:
                             act(back, i, v, col)
                             gap -= v * e
                             moved = True
+                    if cut:
+                        # the ladder holds this decision's own trade: nothing struck against it
+                        # at the key (one direction a key)
+                        plan_why[col] = 'ladder'
+                        continue
                     if abs(gap) <= 0.5 * band[col]:
                         continue
                     if len(held_irs) and not kr_by_bonds:
@@ -615,17 +644,25 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                                 act('sell', int(k), float(u), col)
                                 gap -= u * ek
                                 moved = True
-                    if abs(gap) <= 0.5 * band[col] or notional_left <= 0:
+                    if abs(gap) <= 0.5 * band[col]:
+                        continue
+                    if notional_left <= 0:
+                        plan_why[col] = 'notional'
                         continue
                     # the par swap at the key tenor (within six months: a candidate starts at
                     # the node's spot date, so its term in months may differ from the key)
                     cand = sw[(c['ccy'][sw] == cc) & (np.abs(tenor_c[sw] - KEY_MONTHS[j]) <= 6)]
                     cand = cand[np.sign(c['kr'][cand, col]) == np.sign(gap)]
                     if not len(cand):
+                        plan_why[col] = 'no swap'
                         continue
                     i = int(cand[np.lexsort((c['hash'][cand], c['netting'][cand]))[0]])
-                    want = min(gap / c['kr'][i, col],
-                               notional_left / max(c['notional'][i], 1e-12), ladder_cap(i))
+                    full = gap / c['kr'][i, col]
+                    b_not = notional_left / max(c['notional'][i], 1e-12)
+                    b_lad = lad_cap(c['lad'][i], sim_cash, sim_lad)
+                    want = min(full, b_not, b_lad)
+                    if want < full * (1 - 1e-9):
+                        plan_why[col] = 'ladder' if b_lad <= b_not else 'notional'
                     if want > 1e-9:
                         act('buy', i, float(want), col)
                         moved = True
@@ -738,8 +775,8 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
         for _ in range(3):
             if short <= 0:
                 break
-            if B.bought > 0:
-                krs['margin_sales_after_purchases'] += 1
+            if bought:                        # structural (seventh check m9): never
+                raise AssertionError('rule: a margin sale after a bond purchase')
             s0 = B.sold.copy()
             _sell_for(B, np.nonzero(cashinst & (h['ccy'] == rep))[0], (short + eps) / fx[rep],
                       sale_mode, hash_h)
@@ -773,10 +810,14 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
         if fits is None:
             fits = plan_margin(plan_)[0] <= 0
         short_cols = set()                  # a key whose unwinds the room cut short
+        room_cut.clear()
         for kind_, i, u in plan_:
             u0 = u
             u = u if fits else action_cap(kind_, i, u)
+            if u < u0 * (1 - 1e-9):
+                room_cut.add(col_of(kind_, i))
             if kind_ == 'buy' and col_of(kind_, i) in short_cols:
+                room_cut.add(col_of(kind_, i))
                 continue                    # no new swap where a held one could still go
             if kind_ in ('sell', 'unsell', 'unbuy') and u < u0 * (1 - 1e-9):
                 short_cols.add(col_of(kind_, i))
@@ -904,6 +945,7 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                 u = size(i, gap / per / max(n_left, 1))
                 if u > 1e-9:
                     B.buy(i, u)
+                    bought.append([int(i), float(u)])
                     n_left = max(n_left - 1, 1)
         lo_t, hi_t = getattr(p, 'rest_tenor', (36, 84))
         rest = pref(cb[(tenor[cb] >= lo_t) & (tenor[cb] <= hi_t)])
@@ -915,8 +957,37 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
                      if k_names > 1 else np.inf)
             if u > 1e-9:
                 B.buy(i, u)
+                bought.append([int(i), float(u)])
                 n_left = max(n_left - 1, 1)
     trace.append(('after purchases', B.cash.copy(), target.copy()))
+
+    def hold_back():
+        """The margin of the overlay that follows the purchases, held back from them (seventh
+        check M1: the purchases spent the room, the bonds they bought moved the key rates, and
+        the overlay's swaps were then capped to nothing -- a few units of margin left key-rate
+        gaps of millions open): while the post-purchase plan needs more than the cash above
+        the floor, this decision's own bond purchases are undone, the last first, for that
+        cash (an 'unbuy': no sale, no bid-offer -- the decision buys that much less), and the
+        plan is re-made on the book they leave (undoing a purchase moves the key rates too)."""
+        for _ in range(8):                    # converges geometrically (~20x a round)
+            short, _ = plan_margin(plan_swaps(False))
+            if short <= 0 or not bought:
+                return
+            want = short * (1 + 1e-6) + 1e-9 * max(room(), 1.0)
+            for e in reversed(bought):
+                i, u = e
+                if u <= 1e-12:
+                    continue
+                per = c['price'][i] * fx[int(c['ccy'][i])]      # reporting cash a unit returns
+                x = min(u, want / max(per, 1e-12))
+                B.unbuy(i, x)
+                e[1] -= x
+                krs['purchases_held_back'] += x * per
+                want -= x * per
+                if want <= 0:
+                    break
+            while bought and bought[-1][1] <= 1e-12:
+                bought.pop()
 
     # ------------------------------------------------------------------ 5. FX hedge, swaps
     for i, u in hedges():
@@ -924,6 +995,7 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
         if u > 1e-9:
             B.buy(i, u)
     if p.allow_derivatives:
+        hold_back()
         execute(plan_swaps(False))              # within the room: no sale after a purchase
     # what the margin sales left above the requirement (sixth check m2: they are sized on the
     # decision's netted plan, so ~0 whenever they happened)
@@ -933,10 +1005,25 @@ def decide(mandate, state, cands, liab, mkt, *, sale_mode='priority', rebalance=
     trace.append(('after overlay', B.cash.copy(), target.copy()))
     # the key-rate risk left beyond the band (the swaps limited by the notional limit, the
     # ladder's cash or the margin room; no swap at the key), by key -- reported
+    # the ladder the plan leaves short (cash + receipts below the need, worst bucket of each
+    # currency, reporting): the swaps are capped by it (seventh check m3)
+    lad_room = (np.repeat(B.cash, nb) + B.lad - need.ravel()).reshape(C, nb)
+    krs['ladder_short'] = float(np.maximum(-lad_room.min(1), 0.0) @ fx)
     gap = D.L_kr - B.kr
     beyond = np.maximum(np.abs(gap) - band, 0.0)
     krs['gap_left'] = {f'{cc}:{int(KEY_MONTHS[j])}': float(beyond[cc * J + j])
                        for cc in range(C) for j in range(J) if beyond[cc * J + j] > 1e-9}
+    # and why (seventh check M1): the margin room (the last overlay's swaps cut by it), the
+    # ladder, the notional limit, no swap at the key, or 'other' (not planned: a key the
+    # overlay does not trade in this setting, or one closed within its band and moved since)
+    krs['gap_cause'] = {f'{cc}:{int(KEY_MONTHS[j])}':
+                        ('margin room' if cc * J + j in room_cut
+                         else plan_why.get(cc * J + j, 'other'))
+                        for cc in range(C) for j in range(J) if beyond[cc * J + j] > 1e-9}
+    # the bond purchases the decision kept (reporting): with a gap left for the margin room
+    # there are none -- they were held back for it (``hold_back``)
+    krs['bond_purchases_kept'] = float(sum(u * c['price'][i] * fx[int(c['ccy'][i])]
+                                           for i, u in bought))
     B.kr_rebalance = krs
     B.trace = trace
     return _plan(B, D, p, state, mkt, sale_mode)

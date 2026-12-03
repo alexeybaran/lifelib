@@ -159,28 +159,63 @@ def solve_model(m, *, method='lp', pricing=None, options=None, time_limit=60.0, 
     return sol
 
 
-LEX_TOL = 1e-7          # reduced costs / duals below this are ties (HiGHS's default dual tolerance;
-                        # the first solve is to 1e-9, so 100x its noise; measured in bench/tiebreak.py)
+# The optimal face of the tie-break (seventh check m1: it was an absolute 1e-7 per unit, and on
+# columns costing 1e-3 a unit it took 1e-4-relative differences for ties).  A column's reduced
+# cost (a row's dual) is a tie below LEX_TOL + LEX_RTOL |c_j|: the absolute part is twice the
+# solver's dual feasibility tolerance (1e-10, ``lp.DEFAULT_OPTIONS``), the noise a seed or the
+# last bit of an input moves a reduced cost by; the relative part scales it to the column's
+# cost.  A difference below the solver's tolerance (1e-10 a unit) cannot be resolved by any
+# tie-break (the first solve itself stops anywhere within it).  Whatever the face, the keyed plan is kept only if the first objective is within
+# LEX_ACCEPT of the first solve's (relative to |z|; plus rounding, 1e-15 of the gross cost),
+# else the first solve stands
+# (``diag['lex']['rejected']``).  Measured in bench/tiebreak.py.
+LEX_TOL = 2e-10
+LEX_RTOL = 1e-6
+LEX_ACCEPT = 1e-9
 
 
-def lex_pass(m, lp, res, options=None, tol=None, diag=None):
+def _face_tol(cost, tol, rtol):
+    return tol + rtol * np.abs(cost)
+
+
+def _accept(cost, x, x2, info):
+    """Whether the keyed plan ``x2`` keeps the first objective (``LEX_ACCEPT``)."""
+    z, z2 = float(cost @ x), float(cost @ x2)
+    info['objective_change'] = z2 - z
+    info['moved'] = float(np.abs(x2 - x).sum())
+    gross = float(np.abs(cost) @ (np.abs(x) + np.abs(x2)))
+    ok = z2 - z <= LEX_ACCEPT * abs(z) + 1e-15 * gross
+    if not ok:
+        info['rejected'] = True
+    return ok
+
+
+def lex_pass(m, lp, res, options=None, tol=None, diag=None, rtol=None):
     """The lexicographic tie-break (CORE-1, sixth check): among the optimal plans, the one
     minimising ``sum lex x`` (``Model.lexkey``: stable keys of the units).  The optimal face is
-    taken within the solver's own tolerance: a column whose reduced cost exceeds ``tol`` in
-    size is fixed at its value, a row whose dual does is held at its activity, every other
+    taken within the solver's own tolerance: a column whose reduced cost exceeds ``tol + rtol
+    |c_j|`` in size is fixed at its value, a row whose dual exceeds ``tol`` is held at its
+    activity, every other
     column (including a priced-out column of a restricted master whose reduced cost is within
     ``tol``) stays free; the keyed sum is minimised over that set, which holds the first
     solution, so it is feasible.  Plans the solver cannot tell apart (objectives within its
     tolerance; HiGHS's pivoting, a seed or the last bit of an input otherwise picks one) are
-    ordered by the keys instead.  The objective given up is at most ``tol`` per unit moved.
-    Returns the result with ``x`` / ``row_act`` replaced (duals are the first solve's); the
-    first result when the pass fails (recorded in ``diag['lex']``)."""
+    ordered by the keys instead.  The keyed plan is kept only if it gives up at most
+    ``LEX_ACCEPT`` of the first objective (relative).  Returns the result with ``x`` /
+    ``row_act`` replaced (duals are the first solve's); the first result when the pass fails
+    or is rejected (recorded in ``diag['lex']``).  A model with lexicographic tiers is not
+    passed (its tier rows are not in the compiled matrix; seventh check m10)."""
     lex = getattr(lp, 'lex', None)
     if lex is None or not np.any(lex) or res.status != 'Optimal':
         return res
+    if any(g.tier is not None for g in m.cons.values()):
+        if diag is not None:
+            diag['lex'] = dict(how='skipped: tiers', status='Optimal')
+        return res
     tol = LEX_TOL if tol is None else tol
+    rtol = LEX_RTOL if rtol is None else rtol
     if getattr(res, 'highs', None) is not None and getattr(res, 'cols', None) is not None:
-        return _lex_inplace(lp, res, lex, tol, diag)
+        return _lex_inplace(lp, res, lex, tol, rtol, diag)
     t0 = time.perf_counter()
     n, mrow = lp.ncol, lp.nrow
     x = np.asarray(res.x, float)
@@ -205,7 +240,8 @@ def lex_pass(m, lp, res, options=None, tol=None, diag=None):
         dd = reduced_costs(lp, blk, cost, y)
         mask = np.asarray(a[0], bool)
         d[blk.start:blk.start + blk.n] = np.where(mask, d[blk.start:blk.start + blk.n], dd)
-        use = np.nonzero(mask | (np.abs(dd) <= tol))[0]
+        tv = _face_tol(cost[blk.start:blk.start + blk.n], tol, rtol)
+        use = np.nonzero(mask | (np.abs(dd) <= tv))[0]
         if len(use):
             ip, ii, dv = columns(lp, blk, use)
             parts.append(sp_.csc_matrix((dv, ii, ip), shape=(mrow, len(use))))
@@ -216,7 +252,7 @@ def lex_pass(m, lp, res, options=None, tol=None, diag=None):
     extra = [len(u) for u in ix]
     lb, ub = lp.col_lb[cols].copy(), lp.col_ub[cols].copy()
     xc = x[cols]
-    fix = np.abs(d[cols]) > tol
+    fix = np.abs(d[cols]) > _face_tol(cost[cols], tol, rtol)
     lb[fix] = ub[fix] = _snap(xc[fix], lb[fix], ub[fix])
     act = np.asarray(res.row_act, float)
     rlo, rhi = lp.row_lo.copy(), lp.row_hi.copy()
@@ -233,16 +269,17 @@ def lex_pass(m, lp, res, options=None, tol=None, diag=None):
         return res
     x2 = np.zeros(n)
     x2[cols] = r2.x
-    info['objective_change'] = float(cost @ x2 - cost @ x)
-    info['moved'] = float(np.abs(x2 - x).sum())
+    ok = _accept(cost, x, x2, info)
     if diag is not None:
         diag['lex'] = info
+    if not ok:
+        return res
     res.x = x2
     res.row_act = np.asarray(r2.row_act, float)
     return res
 
 
-def _lex_inplace(lp, res, lex, tol, diag):
+def _lex_inplace(lp, res, lex, tol, rtol, diag):
     """``lex_pass`` on a restricted master's HiGHS instance, in place: its costs become the
     keys, the columns and rows off the face are fixed / held, the priced-out columns within the
     tolerance are added, and the simplex continues from the optimal basis."""
@@ -267,7 +304,7 @@ def _lex_inplace(lp, res, lex, tol, diag):
         g = np.arange(blk.start, blk.start + blk.n)
         out = ~inh[g]
         d[g[out]] = dd[out]
-        near = np.nonzero(out & (np.abs(dd) <= tol))[0]
+        near = np.nonzero(out & (np.abs(dd) <= _face_tol(cost[g], tol, rtol)))[0]
         if len(near):
             ip, ii, dv = columns(lp, blk, near)
             gn = blk.start + near
@@ -284,14 +321,15 @@ def _lex_inplace(lp, res, lex, tol, diag):
     cb = np.fromiter((st == basic for st in b0.col_status), bool, count=k)
     rb = np.fromiter((st == basic for st in b0.row_status), bool, count=lp.nrow)
     loose = lp.row_lo < lp.row_hi
-    alt = int(((~cb) & (np.abs(d[hc]) <= tol) & (lp.col_lb[hc] < lp.col_ub[hc])).sum()
+    tv = _face_tol(cost[hc], tol, rtol)
+    alt = int(((~cb) & (np.abs(d[hc]) <= tv) & (lp.col_lb[hc] < lp.col_ub[hc])).sum()
               + ((~rb) & (np.abs(y) <= tol) & loose).sum())
     if not add and alt == 0:
         if diag is not None:
             diag['lex'] = dict(how='unique', time=time.perf_counter() - t0, status='Optimal')
         return res
     h.changeColsCost(k, np.arange(k, dtype=np.int32), clip(lex[hc]))
-    fix = np.nonzero(np.abs(d[hc]) > tol)[0]
+    fix = np.nonzero(np.abs(d[hc]) > tv)[0]
     if len(fix):
         lb, ub = lp.col_lb[hc[fix]], lp.col_ub[hc[fix]]
         v = _snap(x[hc[fix]], lb, ub)
@@ -307,6 +345,7 @@ def _lex_inplace(lp, res, lex, tol, diag):
     info = dict(build=t1 - t0, solve=time.perf_counter() - t1,
                 iters=dict(simplex=h.getInfo().simplex_iteration_count), free=int(len(cols) - len(fix)),
                 cols=int(len(cols)), priced=int(sum(len(a) for a in add)), status=status, how='in place')
+    res.highs = None                          # its costs and bounds are no longer the model's
     if status != 'Optimal':
         info['time'] = time.perf_counter() - t0
         if diag is not None:
@@ -315,14 +354,14 @@ def _lex_inplace(lp, res, lex, tol, diag):
     sol = h.getSolution()
     x2 = np.zeros(n)
     x2[cols] = np.asarray(sol.col_value)
-    info['objective_change'] = float(cost @ x2 - cost @ x)
-    info['moved'] = float(np.abs(x2 - x).sum())
+    ok = _accept(cost, x, x2, info)
     info['time'] = time.perf_counter() - t0
     if diag is not None:
         diag['lex'] = info
+    if not ok:
+        return res
     res.x = x2
     res.row_act = np.asarray(sol.row_value, float)
-    res.highs = None                          # its costs and bounds are no longer the model's
     return res
 
 
@@ -354,7 +393,7 @@ def outcome(m, lp, res, diag, options, explain):
         res = lp_run(lp, options={**(options or {}), 'presolve': 'on'})
         diag['presolve_retry'] = res.status
         if res.status == 'Optimal':
-            return 'optimal', res
+            return 'optimal', lex_pass(m, lp, res, options, diag=diag)
         if res.status not in ('Infeasible', 'Unbounded', 'Primal infeasible or unbounded'):
             res.status = 'Infeasible'
     if res.status == 'Infeasible' and explain:
@@ -443,7 +482,7 @@ def solve_tiers(m, lp, tiers, options, time_limit, diag, rtol=1e-9):
 
 # ============================================================================ relaxation, checks
 
-def _elastic(m, lp, fix=None, weight_obj=0.0, options=None, rtol=1e-9, obj2=None):
+def _elastic(m, lp, fix=None, weight_obj=0.0, options=None, rtol=1e-9, obj2=None, lex=None):
     """Elastic LP: one non-negative slack per finite row bound, weighted by its group's
     ``relax`` (``relax=inf``: a hard group, no slack); ``fix`` = {Block: values} fixes those
     columns.  **Lexicographic** (CORE-1, fourth round): phase 1 minimises the weighted
@@ -454,6 +493,9 @@ def _elastic(m, lp, fix=None, weight_obj=0.0, options=None, rtol=1e-9, obj2=None
     slacks at 1e3 x the largest cost coefficient: the bid-offer terms were numerically
     ignored -- a relaxed decision bought the same plan at every ``bidoffer_mult``.)
     ``obj2`` (over the model's columns) replaces phase 2's objective (``relaxed_range``).
+    ``lex`` (the model's keys, ``Model.lexkey``): phase 3, the tie-break of a relaxed decision
+    (seventh check m5) -- phase 2's objective kept within ``LEX_ACCEPT`` of its optimum as one
+    more row, the keyed sum minimised.
     Returns (result restricted to the model's columns, violations by named row)."""
     mrow, n = lp.nrow, lp.ncol
     pen = np.empty(mrow)
@@ -498,6 +540,10 @@ def _elastic(m, lp, fix=None, weight_obj=0.0, options=None, rtol=1e-9, obj2=None
         r2 = highs_run(np.concatenate([c2, np.zeros(ns)]), lbx, ub2,
                        np.concatenate([lo, [-INF]]), np.concatenate([hi, [cap]]),
                        (ip2, ix2, da2), options=options)
+        if r2.status == 'Optimal' and lex is not None and np.any(lex):
+            r3 = _keyed(r2, c2, lex, ns, lbx, ub2, lo, hi, cap, (ip2, ix2, da2), mrow, options)
+            if r3 is not None:
+                r2 = r3
         if r2.status == 'Optimal':
             r2.row_act, r2.row_dual = r2.row_act[:mrow], r2.row_dual[:mrow]
             r = r2
@@ -509,8 +555,28 @@ def _elastic(m, lp, fix=None, weight_obj=0.0, options=None, rtol=1e-9, obj2=None
     return r, viol
 
 
+def _keyed(r2, c2, lex, ns, lb, ub, lo, hi, cap, A, mrow, options):
+    """Phase 3 of ``_elastic``: the keyed minimum among phase 2's plans (its objective within
+    ``LEX_ACCEPT`` of the optimum, the relaxation held), or None when the pass fails."""
+    import scipy.sparse as sp_
+    n = len(c2)
+    z2 = float(c2 @ r2.x[:n])
+    ip, ix, da = A
+    A2 = sp_.csc_matrix((da, ix, ip), shape=(mrow + 1, n + ns))
+    obj_row = sp_.csr_matrix(np.concatenate([c2, np.zeros(ns)])[None, :])
+    A3 = sp_.vstack([A2, obj_row]).tocsc()
+    r3 = highs_run(np.concatenate([np.asarray(lex, float), np.zeros(ns)]), lb, ub,
+                   np.concatenate([lo, [-INF, -INF]]),
+                   np.concatenate([hi, [cap, z2 + LEX_ACCEPT * abs(z2)]]), A3,
+                   options=options)
+    if r3.status != 'Optimal':
+        return None
+    r3.row_act, r3.row_dual = r3.row_act[:mrow + 1], r3.row_dual[:mrow + 1]
+    return r3
+
+
 def relax(m, lp, options=None):
-    return _elastic(m, lp, weight_obj=1.0, options=options)
+    return _elastic(m, lp, weight_obj=1.0, options=options, lex=getattr(lp, 'lex', None))
 
 
 def relaxed_range(m, lp, vec, options=None):

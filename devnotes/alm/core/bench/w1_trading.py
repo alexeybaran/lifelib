@@ -87,16 +87,24 @@ def run_trading(m, s, r, T):
                 unplaced += float(pl_.diagnostics.get('unplaced', 0.0))
         cash_share.append(float(R.cash(t) @ m.Path[s].fxv(t)) / max(abs(R.value(t)), 1e-9))
     krt = dict(bond_sales=0.0, margin_sales=0.0, swap_notional=0.0, bond_bidoffer=0.0,
-               swap_bidoffer=0.0, swap_unwound=0.0)
+               swap_bidoffer=0.0, swap_unwound=0.0, purchases_held_back=0.0, ladder_short=0.0,
+               gap_left=0.0)
+    gap_cause = {}                       # seventh check M1: the gap left by cause, all decisions
     for t in dec:
         D = R.Decision[t]
         pl = R.decision(t)['plan']
         tv = pl.diagnostics.get('turnover')
         if tv is None:
             continue
-        for k_, v_ in pl.diagnostics.get('kr_rebalance', {}).items():
-            if k_ in krt:
+        kr_ = pl.diagnostics.get('kr_rebalance', {})
+        for k_, v_ in kr_.items():
+            if k_ in krt and k_ != 'gap_left':
                 krt[k_] += float(v_)
+        gl_ = kr_.get('gap_left', {})
+        krt['gap_left'] += float(sum(gl_.values()))
+        for key_, v_ in gl_.items():
+            c_ = kr_.get('gap_cause', {}).get(key_, 'other')
+            gap_cause[c_] = gap_cause.get(c_, 0.0) + float(v_)
         h = D.inputs().held
         dn_held = float(np.abs(h.q[h.deriv]) @ h.notional[h.deriv]) if h.n else 0.0
         key = {(int(c), int(w)): i for i, (c, w) in enumerate(zip(h.cohort, h.row))} if h.n else {}
@@ -156,7 +164,7 @@ def run_trading(m, s, r, T):
                 round_trip=tot('round_trip'),
                 round_trip_share_max=max([x['round_trip_share'] for x in rows], default=0.0),
                 trading_cost_all_months=cost_all, deriv_entry_cost_all_months=entry_all,
-                kr_rebalance=krt, reinvested=reinv, unplaced=unplaced,
+                kr_rebalance=krt, gap_cause=gap_cause, reinvested=reinv, unplaced=unplaced,
                 cash_share_mean=float(np.mean(cash_share)) if cash_share else None,
                 saa_drift_mean=float(np.mean(drift)) if drift else None,
                 saa_drift_max=float(np.max(drift)) if drift else None,

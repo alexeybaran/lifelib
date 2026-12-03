@@ -461,15 +461,16 @@ def test_relaxation_is_lexicographic():
 
 
 def test_lexicographic_tiebreak_orders_the_optimal_face():
-    """Sixth check: twenty columns whose costs differ only below the solver's tolerance (1e-11)
-    and many optimal vertices.  Without keys HiGHS's pivoting picks one (it moves with the
+    """Sixth check: twenty columns whose costs differ only below the solver's tolerance (1e-13
+    of 1e-3: 1e-10 relative, a tie under ``LEX_ACCEPT``; seventh check m1 -- a 1e-8-relative
+    difference is no longer one) and many optimal vertices.  Without keys HiGHS's pivoting picks one (it moves with the
     seed); with ``Model.lexkey`` the plan is the keyed minimum over the optimal face -- the
     three lowest keys at their cap and the fourth for the rest -- under every seed, and the
     objective given up is below the tolerance."""
     from almcore.mandate import Model, Index, A, lp as L
     rng = np.random.default_rng(3)
     n = 20
-    c = 1e-3 + 1e-11 * rng.standard_normal(n)
+    c = 1e-3 + 1e-13 * rng.standard_normal(n)
     keys = 1.0 + rng.random(n)
     ix = Index('x', n, attrs=dict(c=c))
     picks, objs = {}, []
@@ -500,7 +501,7 @@ def test_lexicographic_tiebreak_orders_the_optimal_face():
     assert np.allclose(next(iter(picks[True])), want, atol=1e-9)
     cs = np.sort(c)
     best = 0.3 * cs[:3].sum() + 0.1 * cs[3]
-    assert max(objs) - best <= 1e-10                    # what the keys cost: below tolerance
+    assert max(objs) - best <= 1e-12                    # what the keys cost: below tolerance
 
 
 @pytest.mark.parametrize('gran', ['unit', 'group'])
@@ -668,3 +669,50 @@ def test_fx_hedge_three_currencies_permuted_reporting(name):
             sides[f] = float(np.sign(v[f]))
             assert np.sign(v[rep]) == -sides[f]           # against the reporting currency
         assert sides == {0: -1.0, 2: 1.0}
+
+
+@pytest.mark.parametrize('c0', [1e-3, 1e-1, 10.0])
+def test_tiebreak_does_not_override_a_relative_difference(c0):
+    """Seventh check m1: two columns, x1 + x2 >= 1, x <= 1, c2 = c0 (1 + d), the keys
+    preferring x2.  A difference of 1e-6 relative (or more) is not a tie: the cheaper x1 is
+    the plan from a bond's bid-offer per unit (1e-3) up, under seeds 0 / 7 / 13 and two 1e-12
+    perturbations of the costs (the face is relative to the column's cost, a keyed plan that
+    gives up more than ``LEX_ACCEPT`` of the objective is rejected, and the solver resolves
+    1e-10 a unit).  At d = 0 the keys choose x2.  (Below 1e-10 a unit -- c0 = 1e-4, d = 1e-6
+    -- the first solve itself cannot tell the columns apart.)"""
+    from almcore.mandate import Model, Index, A, lp as L
+    keys = np.array([1.9, 1.1])
+    try:
+        for d, want in ((1e-6, [1.0, 0.0]), (1e-5, [1.0, 0.0]), (0.0, [0.0, 1.0])):
+            plans = set()
+            for sd, pr in ((0, 0), (7, 0), (13, 0), (0, 1), (0, 2)):
+                c = np.array([c0, c0 * (1 + d)])
+                if pr and d:
+                    c = c * (1 + 1e-12 * np.random.default_rng(pr).standard_normal(2))
+                L.DEFAULT_OPTIONS['random_seed'] = sd
+                m = Model('t')
+                x = m.var('x', Index('x', 2, attrs=dict(c=c)))
+                m.subject_to('need', x.sum() >= 1.0)
+                m.subject_to('cap', x <= 1.0)
+                m.minimize(cost=(A.c * x).sum())
+                m.lexkey(x, keys)
+                plans.add(tuple(np.round(np.asarray(m.solve()[x]), 9)))
+            assert plans == {tuple(want)}, (c0, d, plans)
+    finally:
+        L.DEFAULT_OPTIONS['random_seed'] = 0
+
+
+def test_tiebreak_skips_a_tiered_model():
+    """Seventh check m10: a model with lexicographic tiers is not passed (its tier rows are not
+    in the compiled matrix, so a keyed pass would drop them): the tier goal holds."""
+    from almcore.mandate import Model, Index, A
+    ix = Index('x', 3, attrs=dict(c=np.array([1.0, 1.0, 1.0]), w=np.array([1.0, 0.0, 0.0])))
+    m = Model('t')
+    x = m.var('x', ix)
+    m.subject_to('need', x.sum() >= 1.0)
+    m.subject_to('goal', (A.w * x).sum() >= 1.0, soft=1.0, tier=1)      # prefer x0
+    m.minimize(cost=(A.c * x).sum())
+    m.lexkey(x, np.array([1.9, 1.1, 1.5]))
+    sol = m.solve()
+    assert float(np.asarray(sol[x]).ravel()[0]) == pytest.approx(1.0)
+    assert sol.diagnostics.get('lex', {}).get('how') == 'skipped: tiers'

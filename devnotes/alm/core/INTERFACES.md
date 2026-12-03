@@ -200,11 +200,16 @@ strategy parameters (the linear setting reaches the plan as the fixed buffer).
   par swaps at the key tenor close the gap before any purchase, within the derivative
   notional limit and the margin room -- the cash above the floor, the ladders held (cash
   instruments of the reporting currency sold, once and exactly, for the swaps' stressed
-  margin where the room is short: `margin_sales`; the margin the remaining gaps' swaps need
-  is held back from the purchases; fifth review F1); before a swap is struck at a key, held
+  margin where the room is short: `margin_sales`; the margin the overlay after the
+  purchases needs is held back from them -- the decision's own bond purchases undone, the
+  last first, until that overlay fits (`purchases_held_back`; seventh check M1); no margin
+  sale ever follows a bond purchase); before a swap is struck at a key, held
   swaps there whose risk runs the other way are unwound (`swap_unwound`), before the
   liquidity sales are sized (fifth review F1b; 'swaps' only); the risk left beyond the band by
-  key in `gap_left`; bonds nearest the key are
+  key in `gap_left` (also `Run.kr_gap_left`) and why in `gap_cause` ('ladder', 'notional',
+  'no swap', 'margin room' -- only where no bond purchase is kept, `bond_purchases_kept` --
+  or 'other'); the swaps are capped by the cash ladder on the simulated book of the plan
+  (`ladder_short`: what the decision leaves the ladder short); bonds nearest the key are
   sold only for what the swaps cannot close (`bond_sales`, by key); `'bonds'` is the earlier
   rule (bonds sold first). Reported per decision in `plan.diagnostics['kr_rebalance']`
   (swap notional and bid-offer, bond and margin sales and their bid-offer). Then shortfall
@@ -286,13 +291,18 @@ model in place, warm from the previous basis and active columns: plans equal the
 bit-equal to the one-shot `lp_decide` on any rerun). One `Decisions` lives on the run's
 strategy object (`Run.strategy()`), so warm state never crosses runs or trials. In both, the
 plan does not depend on noise below the solver's tolerance (sixth check): the LP is solved to
-feasibility tolerances 1e-9 (`mandate.lp.DEFAULT_OPTIONS`) and its optimal face -- columns whose
-reduced cost, rows whose dual is within `solve.LEX_TOL` = 1e-7 -- is ordered by stable keys of
+primal / dual feasibility tolerances 1e-9 / 1e-10 (`mandate.lp.DEFAULT_OPTIONS`; 1e-10 is
+HiGHS's least) and its optimal face -- columns whose reduced cost is within `solve.LEX_TOL` +
+`LEX_RTOL` |c_j| = 2e-10 + 1e-6 |c_j|, rows whose dual is within 2e-10 (seventh check m1: it
+was an absolute 1e-7) -- is ordered by stable keys of
 the units (`Model.lexkey`; candidates by issuer, kind, currency, term, netting set and pool row,
 sales by group id, FX by pair; `solve.lex_pass`, in place on column generation's HiGHS
 instance), so HiGHS's seed, a 1e-12 change of an input, exported against compiled or another
-machine give the same plan. Mandate parameter `tiebreak_lex` (default True); the perturbation
-`tiebreak_eps` is kept for the first solve.
+machine give the same plan. The keyed plan is kept only if the first objective is within
+`LEX_ACCEPT` = 1e-9 (relative) of the first solve's (`diag['lex']['rejected']` otherwise); a
+relaxed decision gets the same order in a third phase of the relaxation, a presolve retry the
+pass itself; a model with lexicographic tiers is not passed. Mandate parameter `tiebreak_lex`
+(default True); the perturbation `tiebreak_eps` is kept for the first solve.
 
 **Registry** (finding 8). `make(spec, defaults, registry=None)` looks the kind up in
 `registry` (a `pfs.Registry`: the core's kinds plus a framework's, `{kind: class}`), default

@@ -622,8 +622,13 @@ Code at `ead1416`. The full compile cycle (kernels; W1, parity, cohorts and para
 | 12 | next_decision | hybrid | 2,983,607 | 4,825 | 5.34% | 3.53% | 5.49% | 23 | 8,162 | 0.036 |
 
 On W1, 'at_next_decision' with the owner's rolling buffer and the floor terms (m3) gives run 4
-to the last digit: the requirement of the months between never exceeds both this month's
-buffer and the next decision's. 'current' reinvests 15% more, holds 1.3 points less cash and is
+to the last digit. (Corrected at the seventh check, m8: the two targets do differ in most
+months -- on the fixture in 338 of 512 months with a decision ahead, by up to 11 months'
+requirement -- but a month reinvests differently only when its liquidity lies above
+floor + 'at_next_decision' and below floor + 'next_decision'. On the fixture that happens in 6
+months, all on the rule run 47, and never on the LP runs, whose liquidity after a decision
+sits at its requirement; on W1 runs 4 and 14 it evidently never happens. The formulas agree
+with the code exactly: 0 difference on the fixture's 512 months.) 'current' reinvests 15% more, holds 1.3 points less cash and is
 forced to sell 1.0 point more of the base, at 525 more in trading cost.
 
 **The fixture, path 0** (`fixture_reinvest.json`; paths 1 and 9003 there). Reinvested counts

@@ -197,7 +197,9 @@ def decision_data(p, state, cands, liab, mkt):
     if p.sell_granularity == 'group':
         band = np.maximum(state.attrs['last'] - mkt.as_of, 0) // 24
         key = (at['ccy'] * 100 + np.maximum(at['rating'], 0)) * 1000 + band
-        key = np.where(at['deriv'], DERIV0 + np.arange(N), key)      # derivatives: one each
+        # derivatives: one group each, keyed by the unit's identity (its origin cohort and
+        # row; seventh check m7: it was its position in the held table)
+        key = np.where(at['deriv'], DERIV0 + (oc << 24) + orow, key)
         u, g = np.unique(key[sellable], return_inverse=True)
         grp = np.full(N, -1, np.int64)
         grp[sellable] = g
@@ -339,7 +341,9 @@ def _hash01(codes):
     return (h >> np.uint64(11)).astype(np.float64) / float(1 << 53)
 
 
-DERIV0 = 500000                      # group codes of derivatives (each its own group)
+# group codes of derivatives (each its own group): DERIV0 + (origin cohort << 24) + origin row,
+# above every bond group code ((ccy x 100 + rating) x 1000 + band)
+DERIV0 = 1 << 60
 
 
 def _n_stress(ev):
@@ -368,7 +372,8 @@ def _haircut(ev, n):
 
 def _group_label(k):
     if k >= DERIV0:
-        return f'deriv{k - DERIV0}'
+        oc, orow = divmod(int(k) - DERIV0, 1 << 24)
+        return f'deriv c{oc}r{orow}'
     c, rest = divmod(int(k), 100000)
     r, band = divmod(rest, 1000)
     return f'{CCY[c]},r{r},{2 * band}-{2 * band + 2}y'

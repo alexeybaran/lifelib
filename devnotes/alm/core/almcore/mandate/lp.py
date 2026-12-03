@@ -18,9 +18,11 @@ from .index import Index
 _HINF = highspy.kHighsInf
 # CORE-1, sixth check: feasibility tolerances 1e-9 (HiGHS's default 1e-7 left optima a few
 # 1e-7 of the objective apart between pivoting paths, and their duals too loose to find the
-# optimal face from); the lexicographic tie-break then orders that face (solve.lex_pass)
+# optimal face from); the lexicographic tie-break then orders that face (solve.lex_pass).
+# Seventh check m1: the dual tolerance 1e-10 (HiGHS's least): it is absolute, and at 1e-9 a
+# bond's bid-offer of 1e-3 a unit could not be told from one 1e-6 dearer
 DEFAULT_OPTIONS = dict(solver='simplex', presolve='off', threads=1, random_seed=0,
-                       primal_feasibility_tolerance=1e-9, dual_feasibility_tolerance=1e-9)
+                       primal_feasibility_tolerance=1e-9, dual_feasibility_tolerance=1e-10)
 
 
 def clip(a):
