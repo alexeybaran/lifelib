@@ -8,6 +8,7 @@ usage:
                                                    core's Scaled default) -> results/w1abs_opening.json
   python bench/w1abs.py build DIR [compile]        export (and compile) W1-ABS
   python bench/w1abs.py run DIR PACKAGE RUN        one run, phased, one JSON line (fresh process)
+  python bench/w1abs.py abs-only DIR PACKAGE on|off the ABS phase alone, risk at decision nodes or not
   python bench/w1abs.py par-build DIR              W1-ABS with annuity liabilities (workers)
   python bench/w1abs.py par-run DIR PACKAGE WORKERS N_PATHS
 
@@ -55,10 +56,10 @@ def deals():
     return B.make_deals(T, opening=opening, offers=offers, n_new=N_NEW)
 
 
-def position():
+def position(V0=None):
     o = json.loads(OPENING_JSON.read_text())
     book = pb.get_book(w1().N_OPEN)
-    V0 = o['opening_value']
+    V0 = o['opening_value'] if V0 is None else V0
     k = (1.0 - ABS_SHARE) * V0 / o['book_value_ones']
     share = np.array(AP.DEAL['tr_share'])
     per_face = float(share @ np.array(PRICES))           # value of 1 of deal face at node 0
@@ -67,8 +68,8 @@ def position():
     return Position(books=((0, book), (-1, 'supplier')), units=(np.full(book.npkg, k), units)), book
 
 
-def specs():
-    pos, _ = position()
+def specs(V0=None):
+    pos, _ = position(V0)
     off = MergePolicy()
     W1 = w1().W1
     return {0: RunSpec(horizon=T, opening=pos, strategy=StrategySpec('rule', W1), merge=off,
@@ -77,10 +78,10 @@ def specs():
                        label='W1-ABS mandate')}
 
 
-def kw(liabilities='product'):
-    pos, book = position()
+def kw(liabilities='product', V0=None):
+    pos, book = position(V0)
     return dict(opening_book=book, opening_weights=np.ones(book.npkg),
-                templates=pb.get_templates(T, w1().N_ISSUERS), specs=specs(),
+                templates=pb.get_templates(T, w1().N_ISSUERS), specs=specs(V0),
                 flow_candidates=True, deals=deals(), liabilities=liabilities)
 
 
@@ -163,6 +164,29 @@ def run(folder, pkg, r):
     print(json.dumps(res, default=float))
 
 
+def abs_only(folder, pkg, risk):
+    """The ABS phase alone (every deal of path 0), with the risk nodes of the build ('on') or
+    risk only at each deal's cut-off ('off': the K of the decision nodes is not computed) --
+    the difference is the cost of the prepayment-adjusted risk.  One JSON line."""
+    RL = instrument()
+    m = cmp.load(folder, pkg)
+    P = m.Path[0]
+    if risk == 'off':
+        absp = m.Path.Supplier.absp
+        absp['risk_nodes'] = ()                   # one dict shared by the Supplier's Spaces
+        assert m.Path.Supplier.Deal.Node.absp['risk_nodes'] == ()
+    for a in range(T + 1):
+        P.Market[a, -1].context()
+    t0 = time.perf_counter()
+    tabs = P.Supplier.tables()
+    dt = time.perf_counter() - t0
+    nk = sum(int(np.isfinite(tabs[i].K[0, :, 0]).sum()) for i in tabs)
+    print(json.dumps(dict(pkg=pkg, risk=risk, abs_s=dt, risk_nodes_valued=nk,
+                          kernels={k: v for k, v in RL.TIMED.items() if k.startswith('abs.')},
+                          calls={k: v for k, v in RL.COUNTS.items() if k.startswith('abs.')},
+                          peak_rss_mb=RL.peak_rss_mb())))
+
+
 def par_run(folder, pkg, workers, n_paths):
     import runlib as RL
     m = cmp.load(folder, pkg)
@@ -189,8 +213,17 @@ if __name__ == '__main__':
         print('export s', cmp.export(a[2], T, **kw()))
     elif a[1] == 'run':
         run(a[2], a[3], int(a[4]))
+    elif a[1] == 'abs-only':
+        abs_only(a[2], a[3], a[4])
     elif a[1] == 'par-build':
-        k = kw('annuity')
+        # the annuity liabilities' value at node 0 (the same on every path): open at 1.05 x it,
+        # as the core's parallel benchmark (Scaled) does
+        from model import build as core_build
+        cm = core_build.build_model(horizon=T, liabilities='annuity', specs={})
+        V0 = 1.05 * float(cm.Path[0].liab_value(-1))
+        cm.close()
+        print('annuity opening value', V0)
+        k = kw('annuity', V0)
         k['specs'] = {0: k['specs'][0]}
         print('export s', cmp.export(a[2], T, agg_runs=(0,), agg_months=tuple(range(11, T, 12)), **k))
     elif a[1] == 'par-run':

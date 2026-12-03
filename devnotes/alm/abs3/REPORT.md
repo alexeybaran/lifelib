@@ -77,7 +77,41 @@ no undeclared range. Fingerprint exported vs compiled: 219 items identical.
 
 ## W1 with 10 % ABS
 
-W1_TABLE_PLACEHOLDER
+W1 (`bench/w1abs.py`; the core's large benchmark: T = 600, path 0, the 5,000-unit book,
+~1,000 candidates per annual decision, two currencies, the product liabilities) with **8
+opening deals of 1,000 loans** (10 % of the opening value, 61k of 613k; 1.25 % per deal, under
+W1's 2 % issuer limit) and **a new deal of 500 loans offered every second decision** (24
+deals): **32 deals, 20,000 loans**, each valued at every month of its life (monthly V and E,
+K at the 50 decision nodes). Compiled, one thread (`taskset -c 0`), fresh process per run,
+alternating with the core's W1 compiled on this machine (`bench/measure_w1.sh`; raw
+`results/w1/*.jsonl`, summary `results/w1/summary.json`). Seconds, **min / median**:
+
+| | runs | total | ABS supplier | portfolio + decisions | of which decisions (`mandate.decide`) | liabilities | market | read-back | peak RSS |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| W1 rule, no ABS | 7 | 16.9 / 18.8 | — | 11.0 / 12.0 | 0.69 | 1.12 | 0.60 | 3.7 | 1,691 MB |
+| W1 rule, ABS | 7 | 68.5 / 73.7 | 51.8 / 55.9 | 10.7 / 11.8 | 0.70 | 1.03 | 0.69 | 4.0 | 2,537 MB |
+| W1 LP, no ABS | 3 | 15.8 / 17.2 | — | 12.3 / 13.3 | 2.45 | 1.14 | 0.63 | 1.4 | 1,702 MB |
+| W1 LP, ABS | 3 | 73.4 / 75.0 | 56.0 / 57.4 | 13.6 / 13.6 | 2.66 | 1.32 | 0.66 | 1.6 | 2,696 MB |
+
+**The ABS supplier** (run 0, min of 7): loan projection (ABS-2's kernel) **39.0 s** in 5,906
+calls (a base view at every month of each deal's life; base + 6 rate views at risk nodes);
+leg books 3.7 s; leg-kernel valuation 2.0 s (incl. calibration 0.4 s); the rest (waterfall
+Cells, views, tables) about 7 s. RISK_SPLIT_PLACEHOLDER Memory: +1.0 GB at the ABS phase
+(32 FlowBooks; E alone is 32 × 11.5 MB). The portfolio and decisions cost the same with and
+without ABS (10.7 vs 11.0 s rule; 13.6 vs 12.3 s LP).
+
+**Compile** (`results/w1/compile_stats_*.json`): W1-ABS 1,249 s (trace 593 s), peak 7.2 GB;
+the core's W1 875 s (trace 330 s), 4.3 GB. No undeclared range in either.
+
+**Workers** (3.14t, exported, annuity liabilities, 4 G2++ paths, `bench/measure_workers.sh`;
+the core's compiled models are not run on workers, platform item E): WORKERS_PLACEHOLDER
+
+**What W1 does with the ABS.** W1's month-0 premiums double the portfolio (value 613k at node
+0, 1.26M after month 0, in the core's W1 as well), so ABS is 4.7 % after month 0; W1's rule
+(purchases by key tenor, rest window 230-361 months) buys no tranche and the LP 316 units in
+49 decisions: the ABS runs off (value 58.7k at month 0, 1.2k at 119, 0 at 299). The
+supplier's cost does not depend on that: every offered deal is valued at every month of its
+life whether bought or not (open question 4).
 
 ## Core changes (separate commits under `core/`; failing-before outputs in `results/core_changes/`)
 
