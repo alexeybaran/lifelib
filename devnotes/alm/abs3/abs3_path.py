@@ -45,7 +45,11 @@ def loanlib_sources():
 
 
 def core_dir():
-    return BUILD / f'core-{TAG}-{src_hash(core_sources())}'
+    """Named by the kernel sources and by the list of the core's modules: the compiled copy
+    links each module of the source tree, so a module added there needs a new copy."""
+    mods = sorted(str(p.relative_to(CORE)) for p in (CORE / 'almcore').rglob('*.py'))
+    h = hashlib.sha256((src_hash(core_sources()) + '\n'.join(mods)).encode()).hexdigest()[:12]
+    return BUILD / f'core-{TAG}-{h}'
 
 
 def loanlib_dir():
