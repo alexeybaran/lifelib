@@ -179,6 +179,7 @@ def select_cells(model, rel_prod, hi_prod):
     hc, hrefs = cell_info(hi_prod / (model + "H") / "Projection" / "__init__.py")
     vmap_path = hi_prod / "values_map.json"
     vmap = json.loads(vmap_path.read_text()) if vmap_path.exists() else {}
+    vmap.pop("__removed__", None)                     # declared removals: listed by values_live.py, not remapped
 
     def readers(cells):
         direct = {n for n, (_, r, _) in cells.items() if r}

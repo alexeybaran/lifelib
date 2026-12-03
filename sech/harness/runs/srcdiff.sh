@@ -2,12 +2,12 @@
 # compare the generated sources file by file. The four translate-only models take their d4f15ac builds, which are
 # byte-identical to ea86cae's.
 source $SECH_WORK/env.sh
-PK=$SECH_TREES/ca9fb25e-mf83a55a-l04d69db
+PK=${TREE:?set TREE to the compiler tree}
 for M in "$@"; do
   B=$SECH_WORK/tc2; for d in tc3 tc2 tc; do [ -d $SECH_WORK/$d/w/$M ] && { B=$SECH_WORK/$d; break; }; done; RB=$SECH_WORK/tc2; [ -d $RB/rel/$M ] || RB=$SECH_WORK/tc
   for kind in hi rel; do
     if [ $kind = hi ]; then W=$B/w/$M; N=${M}H; else W=$RB/rel/$M; N=$M; fi
-    T=$SECH_WORK/pk/$M.$kind; rm -rf $T; mkdir -p $T
+    T=${OUTDIR:-$SECH_WORK/pk}/$M.$kind; rm -rf $T; mkdir -p $T
     cp -r $W/${N}_nomx $W/stage $W/setup.py $T/; cp $W/*.csv $T/
     ( cd $T && PYTHONPATH=$PK/modelx-cython:$PK/modelx PYTHON_GIL=0 PYTHONHASHSEED=0 \
         $SECH_PY -P -m modelx_cython $T/${N}_nomx --sample $T/stage/sample_run.py --spec $T/stage/spec_run.py \
