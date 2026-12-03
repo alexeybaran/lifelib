@@ -1060,3 +1060,20 @@ from a 2.2k difference at the first decision): to be documented as not recommend
   'at_next_decision' stay as settings.
 
 Sent to the CORE-1 session for the follow-up batch (same full compile cycle as the minors).
+
+### Owner's direction, 2026-12-03: no fine-tuning of investment strategies
+
+"Don't spend time on fine tuning investment strategies. The objective is to have a prototype
+which is flexible enough to implement different strategies."
+
+Consequences (orchestrator's reading):
+- No further strategy measurement or tuning work: outcome measures across strategies, several
+  scenarios for the strategy table and the "reserve for the next decision" variant are dropped.
+- Existing alternatives stay as settings with their current defaults; open strategy questions
+  (gains on newly bought derivatives in infeasible decisions; decisions reserving for the next
+  one) are closed as "setting exists / not built", not brought back to the owner.
+- The built strategies are examples. What is to be demonstrated instead is flexibility: a new
+  strategy can be written against the Strategy interface without changing the core. A small
+  user-written strategy becomes part of the end-to-end milestone (F) and of the user guide (G).
+- Reviews of strategy code check correctness, reproducibility and the interface, not the
+  quality of the investment outcome.

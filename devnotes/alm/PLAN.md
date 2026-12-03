@@ -597,3 +597,8 @@ to match with rate swaps" — the rule closes key-rate gaps with swaps, not bond
 * E (platform) not started: to be briefed from CORE-1's reproducers (`core/repro/`).
 * Owner decisions pending, with the W1 table in D-M0-wave1.md: reinvestment target,
   reinvestment source, gains on newly bought derivatives in infeasible decisions.
+* Owner's direction 2026-12-03: no fine-tuning of investment strategies; the prototype must be
+  flexible enough to implement different ones (record in D-M0-wave1.md). Reinvestment
+  defaults decided (source 'hybrid', target 'next_decision'); the other pending strategy
+  questions are closed as settings. Added to F: a small user-written strategy implemented
+  against the Strategy interface with no change to the core, as the test of flexibility.
