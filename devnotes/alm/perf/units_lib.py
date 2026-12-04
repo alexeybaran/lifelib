@@ -34,6 +34,7 @@ MIN_LOOP = 0.02
 FAM = ('BOND', 'FRN', 'IRS', 'ASSET_SWAP', 'HEDGED_FX_BOND', 'FXFWD')
 SIZES = (1, 10, 100, 1000, 5000)
 CAPTURE = {}
+DONE = {}          # benches already on disk (resume)
 
 
 # ------------------------------------------------------------------ capture
@@ -223,6 +224,9 @@ def family_rows(book):
 def sweep(key, book, info, csas, a, k, wrapped, out, label, cold=False, sizes=SIZES,
           families=True, cache=None, incl=False):
     """Time ``wrapped(*cut(a), **cut(k))`` at each size, in the mix and by family."""
+    if label in DONE:
+        out[label] = DONE[label]
+        return out[label]
     res = {}
     groups = {'MIX': np.arange(getattr(book, 'npkg'))}
     if families:
@@ -317,7 +321,17 @@ def main():
     plan = P.risk_plan()
     out = dict(folder=folder, cap=cap, repeats=REPEATS, min_loop_s=MIN_LOOP, sizes=SIZES,
                families=FAM, benches={})
+    # resume: benches already on disk (written after each one) are kept and not re-timed
+    try:
+        with open(outp) as f:
+            prev = json.load(f)
+        if prev.get('folder') == folder and prev.get('cap') == cap:
+            out['benches'] = prev.get('benches', {})
+            print('resuming with', len(out['benches']), 'benches on disk', file=sys.stderr, flush=True)
+    except (OSError, ValueError):
+        pass
     B = out['benches']
+    DONE.update(B)
     cache = {}
 
     def save():
@@ -386,7 +400,7 @@ def main():
             save()
     # struck pool per decision: candidates N (the template's rows)
     for (key, sel), (a, k) in CAPTURE.items():
-        if key != 'struck_pool':
+        if key != 'struck_pool' or f'struck_pool/dm{sel}' in DONE:
             continue
         tpl = a[0]
         res = []
@@ -419,7 +433,7 @@ def main():
     # (stateless for the rule; for the LP the Decider's state is that of the last decision
     # captured -- a warm start from another decision) and on its candidates cut to N rows
     for (key, sel), (a, k) in sorted(CAPTURE.items(), key=lambda x: str(x[0])):
-        if key != 'decide':
+        if key != 'decide' or any(l.startswith('decide/') and l.endswith(f'/dm{sel[1]}') for l in DONE):
             continue
         dobj, inp = a[0], a[1]
         kind = 'lp' if dobj.loop.__class__.__name__ and getattr(
