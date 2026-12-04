@@ -40,4 +40,4 @@ echo "== measurements: W1 with ABS (builds ABS-3's kernels and its compiled smal
 bash "$HERE/measure_abs.sh"
 
 echo "== attribution"
-(cd "$HERE" && $PY attribute.py)
+(cd "$HERE" && $PY attribute.py && ATTR_MERGE=min $PY attribute.py)

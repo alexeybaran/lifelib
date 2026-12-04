@@ -31,7 +31,7 @@ job() {
 cp "$A/w1small/compile_stats.json" "$R/w1small_compile_stats.json" 2>/dev/null
 
 for r in 0 2; do
-  for i in 1 2 3; do
+  for i in 1 2 3 4 5; do     # five: the host's slow spells (results/probe.jsonl)
     job $R/w1abs_cy_r${r}_plain_$i.json $PY abs_run.py $A/w1small abs_model_cy $r plain --bind $A/w1abs
   done
   job $R/w1abs_cy_r${r}_lib_1.json $PY abs_run.py $A/w1small abs_model_cy $r lib --bind $A/w1abs

@@ -153,3 +153,43 @@ expected_ladder_pool/('pool', 12)/buckets12 IRS {'a': 0.0001118748078029876, 'b'
 expected_ladder_pool/('pool', 12)/buckets12 ASSET_SWAP {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
 expected_ladder_pool/('pool', 12)/buckets12 HEDGED_FX_BOND {'a': 0.00016262024366690586, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
 expected_ladder_pool/('pool', 12)/buckets12 FXFWD {'a': 1.5114095993340016e-05, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+expected_ladder_pool/('pool', 120)/buckets12 MIX {'a': 2.2755903131874765e-05, 'b': 6.481496470665477e-07, 'r2': 0.8297887891902481, 'max_rel_resid': 0.3424201413410334, 'points': 4}
+expected_ladder_pool/('pool', 120)/buckets12 BOND {'a': 2.116673337998583e-05, 'b': 4.904912030142069e-07, 'r2': 0.9972518698363475, 'max_rel_resid': 0.055771946774141476, 'points': 3}
+expected_ladder_pool/('pool', 120)/buckets12 FRN {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+expected_ladder_pool/('pool', 120)/buckets12 IRS {'a': 0.00013754075080103749, 'b': 8.050569859445748e-06, 'r2': 1.0, 'max_rel_resid': 9.308609259526591e-16, 'points': 2}
+expected_ladder_pool/('pool', 120)/buckets12 ASSET_SWAP {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+expected_ladder_pool/('pool', 120)/buckets12 HEDGED_FX_BOND {'a': 0.00019531554543657811, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+expected_ladder_pool/('pool', 120)/buckets12 FXFWD {'a': 1.878940600727219e-05, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+expected_ladder_pool/('pool', 300)/buckets12 MIX {'a': 2.0188281690182126e-05, 'b': 6.833827614447985e-07, 'r2': 0.871676598428443, 'max_rel_resid': 0.2975223984075859, 'points': 4}
+expected_ladder_pool/('pool', 300)/buckets12 BOND {'a': 2.079697801609768e-05, 'b': 5.017785378871908e-07, 'r2': 0.9999528053892074, 'max_rel_resid': 0.007585805781614775, 'points': 3}
+expected_ladder_pool/('pool', 300)/buckets12 FRN {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+expected_ladder_pool/('pool', 300)/buckets12 IRS {'a': 0.00013817098195526814, 'b': 8.105972262567545e-06, 'r2': 1.0, 'max_rel_resid': 1.236371263046777e-16, 'points': 2}
+expected_ladder_pool/('pool', 300)/buckets12 ASSET_SWAP {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+expected_ladder_pool/('pool', 300)/buckets12 HEDGED_FX_BOND {'a': 0.00020019583508215386, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+expected_ladder_pool/('pool', 300)/buckets12 FXFWD {'a': 1.506856800551759e-05, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+mtm_by_netting/any MIX {'a': 1.6332145204757903e-06, 'b': 4.612527175574844e-09, 'r2': 0.9766675888557861, 'max_rel_resid': 0.31777695150174107, 'points': 5}
+receipts_ccy/0 MIX {'a': 6.408472475080933e-06, 'b': 8.312970575801708e-09, 'r2': 0.9481551974284271, 'max_rel_resid': 0.18737325218229858, 'points': 5}
+receipts_ccy/120 MIX {'a': 6.270854719509405e-06, 'b': 8.271880005681493e-09, 'r2': 0.8884279977632981, 'max_rel_resid': 0.2584738153473457, 'points': 5}
+receipts_ccy/299 MIX {'a': 6.306711743350904e-06, 'b': 8.548588391226589e-09, 'r2': 0.9293087311262153, 'max_rel_resid': 0.20641561778852838, 'points': 5}
+unit_table/11 MIX {'a': 6.44936518006095e-05, 'b': 3.8587573776377364e-07, 'r2': 0.9851189492567871, 'max_rel_resid': 0.2718087403591686, 'points': 5}
+unit_table/119 MIX {'a': 6.519802657938326e-05, 'b': 3.7447676318970866e-07, 'r2': 0.9840549242737269, 'max_rel_resid': 0.20073326329541183, 'points': 5}
+unit_table/299 MIX {'a': 6.367240010633363e-05, 'b': 2.8355651269039e-07, 'r2': 0.9899249241567339, 'max_rel_resid': 0.136642944880668, 'points': 5}
+unit_table_p/(119, 12) MIX {'a': 5.836391252397797e-05, 'b': 5.588049494522761e-07, 'r2': 0.9862300851066642, 'max_rel_resid': 0.07152965824745823, 'points': 4}
+unit_table_p/(239, 12) MIX {'a': 5.906460595608831e-05, 'b': 5.655136024631554e-07, 'r2': 0.9896108469178905, 'max_rel_resid': 0.0701554290241365, 'points': 4}
+unit_table_pool/('pool', 11) MIX {'a': 7.553824648139253e-05, 'b': 4.595992411814895e-07, 'r2': 0.9946995239756131, 'max_rel_resid': 0.15024335280106976, 'points': 4}
+unit_table_pool/('pool', 119) MIX {'a': 7.825061019991266e-05, 'b': 6.837620361489299e-07, 'r2': 0.9939072310209585, 'max_rel_resid': 0.10307796838302216, 'points': 4}
+unit_table_pool/('pool', 299) MIX {'a': 6.601226098780448e-05, 'b': 6.020744676895215e-07, 'r2': 0.981181585989852, 'max_rel_resid': 0.2258009712047993, 'points': 4}
+value_risk_p/(120, 12) MIX {'a': 1.1204008129489703e-05, 'b': 1.4118372508105968e-06, 'r2': 0.9977560116827665, 'max_rel_resid': 0.03412369639421161, 'points': 4}
+value_risk_p/(240, 12) MIX {'a': 1.7794205346156087e-05, 'b': 6.030661873619245e-07, 'r2': 0.9930243189562492, 'max_rel_resid': 0.08299045399957923, 'points': 4}
+values_p/(181, 96) MIX {'a': 1.1181143831182341e-05, 'b': 3.1713560803360476e-07, 'r2': 0.9999197222444701, 'max_rel_resid': 0.023798842052626303, 'points': 4}
+values_p/(291, 192) MIX {'a': 1.1433091966212929e-05, 'b': 2.81890022194276e-07, 'r2': 0.992344118843063, 'max_rel_resid': 0.05700997625672744, 'points': 4}
+values_p/(61, 12) MIX {'a': 1.0223127410501041e-05, 'b': 3.2233326416996397e-07, 'r2': 0.9999786894824632, 'max_rel_resid': 0.013044886262628336, 'points': 4}
+struck_pool 11 {'a': 0.0004543857157432189, 'b': 4.658636284271825e-05, 'r2': 0.9877648457754604, 'max_rel_resid': 0.14560381685783633, 'points': 4}
+struck_pool 119 {'a': 0.00039813350894828614, 'b': 4.0089181142204184e-05, 'r2': 0.940006004916743, 'max_rel_resid': 0.2051882827273864, 'points': 4}
+struck_pool 299 {'a': 0.000690704838528598, 'b': 3.341352908451792e-05, 'r2': 0.9991875080682528, 'max_rel_resid': 0.1677977692890993, 'points': 4}
+decide run0_rule (34464, 11) [(10, 0.011631467999904999), (100, 0.011428367500229797), (1000, 0.020435854000425024), (1006, 0.016901376499845355)]
+decide run0_rule (34464, 119) [(10, 0.009559101000074103), (100, 0.013209900999754609), (1000, 0.023412628000187397), (1006, 0.02531905799969536)]
+decide run0_rule (34464, 299) [(10, 0.008428475666732993), (100, 0.009322060999996514), (1000, 0.019262497500221798), (1006, 0.011815769999884651)]
+decide run2_lp (62256, 11) [(10, 0.011790583000220067), (100, 0.01328753149982731), (1000, 0.022416024999984074), (1006, 0.025844466999842552)]
+decide run2_lp (62256, 119) [(10, 0.01531259949933883), (100, 0.015011192499969184), (1000, 0.015809900000022026), (1006, 0.019093449000138207)]
+decide run2_lp (62256, 299) [(10, 0.012819425000088813), (100, 0.01452838450040872), (1000, 0.04093837200070993), (1006, 0.042325018999690656)]

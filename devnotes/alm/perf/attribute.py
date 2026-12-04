@@ -216,10 +216,96 @@ def has_bins_for(rec, rid, ph, calls):
 
 # ================================================================== unit costs: direct calls
 
+def fit_min(ns, ts):
+    """units_lib.fit: t = a + b N, weighted by 1 / t."""
+    n, t = np.asarray(ns, float), np.asarray(ts, float)
+    if len(n) < 2 or np.ptp(n) == 0:
+        return dict(a=float(t.mean()) if len(t) else NAN, b=0.0, r2=None, max_rel_resid=None, points=len(n))
+    w = 1.0 / np.maximum(t, 1e-12)
+    A = np.column_stack([np.ones_like(n), n]) * w[:, None]
+    (a, b), *_ = np.linalg.lstsq(A, t * w, rcond=None)
+    pred = a + b * n
+    ss = ((t - t.mean()) ** 2).sum()
+    r2 = 1.0 - ((t - pred) ** 2).sum() / ss if ss > 0 else None
+    return dict(a=float(a), b=float(b), r2=float(r2) if r2 is not None else None,
+                max_rel_resid=float(np.max(np.abs(pred - t) / t)), points=len(n))
+
+
+MERGE = os.environ.get('ATTR_MERGE', 'median')  # 'min': the sensitivity run (results/min_units/)
+
+
+def pick(alts, key):
+    """The middle run of three (MERGE = 'median': as the full-size runs' median), or the
+    minimum over the runs (MERGE = 'min')."""
+    alts = sorted(alts, key=key)
+    return alts[0] if MERGE == 'min' else alts[(len(alts) - 1) // 2]
+
+
+def merge_benches(files):
+    """The direct-call benches of several units_lib runs (fresh processes): per point the
+    minimum over the runs (or the median run: ATTR_MERGE), the fits redone on them. Also the
+    spread between the runs (per point: max / min - 1) for the report."""
+    Bs = [json.load(open(f))['benches'] for f in files]
+    if len(Bs) == 1:
+        return Bs[0], {}
+    out, spread = {}, []
+    for lab in Bs[0]:
+        recs = [B[lab] for B in Bs if lab in B]
+        r0 = recs[0]
+        if lab.startswith('decide/'):
+            pts = []
+            for i, p in enumerate(r0['points']):
+                alts = [r['points'][i] for r in recs if i < len(r['points']) and 'warm' in r['points'][i]]
+                if alts:
+                    best = pick(alts, key=lambda q: q['warm']['min'])
+                    spread.append(max(q['warm']['min'] for q in alts) / best['warm']['min'] - 1)
+                    pts.append(best)
+                else:
+                    pts.append(p)
+            out[lab] = dict(points=pts)
+        elif lab.startswith('make_context/'):
+            ws = [r['warm']['min'] for r in recs]
+            spread.append(max(ws) / min(ws) - 1)
+            out[lab] = pick(recs, key=lambda r: r['warm']['min'])
+        elif lab.startswith('struck_pool/'):
+            def val(q):
+                return q['warm']['min'] + sum(q.get('nested_per_call', {}).values())
+            pts = []
+            for i, p in enumerate(r0['points']):
+                alts = [r['points'][i] for r in recs if i < len(r['points']) and 'warm' in r['points'][i]]
+                if alts:
+                    spread.append(max(val(q) for q in alts) / min(val(q) for q in alts) - 1)
+                    pts.append(pick(alts, key=val))
+            ok = [q for q in pts if 'warm' in q]
+            out[lab] = dict(points=pts, fit_warm=fit_min([q['n'] for q in ok], [val(q) for q in ok]))
+        else:
+            g_out = {}
+            for g, gr in r0.items():
+                pts = []
+                for i, p in enumerate(gr['points']):
+                    alts = [r[g]['points'][i] for r in recs
+                            if g in r and i < len(r[g]['points']) and 'warm' in r[g]['points'][i]]
+                    if alts:
+                        spread.append(max(q['warm']['min'] for q in alts) / min(q['warm']['min'] for q in alts) - 1)
+                        pts.append(pick(alts, key=lambda q: q['warm']['min']))
+                ok = [q for q in pts if 'warm' in q]
+                g_out[g] = dict(points=pts, fit_warm=fit_min([q['n'] for q in ok], [q['warm']['min'] for q in ok]))
+                if 'fit_cold' in gr:
+                    g_out[g]['fit_cold'] = gr['fit_cold']
+            out[lab] = g_out
+    sp = np.array(spread) if spread else np.zeros(1)
+    return out, dict(runs=len(Bs), points=len(spread), median_pct=float(100 * np.median(sp)),
+                     p90_pct=float(100 * np.quantile(sp, 0.9)), max_pct=float(100 * sp.max()))
+
+
 class Units:
     def __init__(self):
-        p = Path(os.environ.get('ATTR_UNITS_LIB', RES / 'units' / 'lib_w1.raw.json'))
-        self.B = json.load(open(p))['benches'] if p.exists() else {}
+        env = os.environ.get('ATTR_UNITS_LIB')
+        files = [Path(env)] if env else \
+            [p for p in [RES / 'units' / 'lib_w1.raw.json'] + sorted((RES / 'units').glob('lib_w1_rep*.raw.json'))
+             if p.exists()]
+        self.B, self.repeat_spread = merge_benches(files) if files else ({}, {})
+        self.files = [str(f.relative_to(RES)) if RES in f.parents else str(f) for f in files]
 
     def fitw(self, label, group='MIX'):
         g = self.B.get(label, {}).get(group)
@@ -289,7 +375,7 @@ def purchased_grid(prefix, shift=0):
     labs = [l for l in U.B if l.startswith(prefix + '/(')]
     xs = []
     for l in labs:
-        m, o = (int(v) for v in re.findall(r'-?\d+', l.split('/', 1)[1]))
+        m, o = (int(v) for v in re.search(r'\((-?\d+), (-?\d+)\)', l).groups())
         xs.append(m - o + shift)
     g = U.grid(labs, xs)
     return {'MIX': g} if len(g[0]) else None
@@ -1233,7 +1319,27 @@ def abs_units():
     if not p.exists():
         return None
     u = json.load(open(p))
-    out = dict(fits=u.get('fits', {}),
+    # refit without weights: the run's calls are large (about 130,000 loan-months each), so
+    # the large points should carry the fit; the 1 / t weighting of units_abs.py lets the
+    # one- and ten-loan points (a different cost per loan: chunks of 256 loans, prepayment
+    # keys shared by more loans in a larger call) pull the slope up
+    fits = {}
+    for kind in ('deal', 'node'):
+        P_ = [p for c in u['calls'] if c['kind'] == kind for p in c['points']]
+        if not P_:
+            continue
+        X = np.array([[1.0, p['loan_months']] + ([] if kind == 'deal' else [p['loan_view_months']])
+                      for p in P_])
+        t = np.array([p['t']['min'] for p in P_])
+        coef, *_ = np.linalg.lstsq(X, t, rcond=None)
+        rel = (X @ coef - t) / t
+        big = np.array([p['n'] >= 100 for p in P_])
+        fits[kind] = dict(coef=[float(c) for c in coef], points=len(t),
+                          r2=float(1 - ((X @ coef - t) ** 2).sum() / ((t - t.mean()) ** 2).sum()),
+                          max_rel_resid_100_loans_or_more=float(np.abs(rel[big]).max()) if big.any() else None,
+                          max_rel_resid_all=float(np.abs(rel).max()),
+                          weighted_fit_units_abs=u.get('fits', {}).get(kind))
+    out = dict(fits=fits,
                calls=[dict(kind=c['kind'], views=c['views'], v0=c['v0'], loans=c['loans'],
                            points=[(q['n'], q['loan_months'], q['t']['min']) for q in c['points']])
                       for c in u['calls']])
@@ -1254,7 +1360,8 @@ def loan_kernel_predict(rec, UA):
     an, c1, c2 = fn['coef']
     parts = dict(deal=dc * ad + dlm * cd, node_one_view=n1c * an + n1lm * (c1 + c2),
                  node_several_views=nmc * an + nmlm * c1 + nmlvm * c2)
-    return dict(pred=sum(parts.values()), parts=parts, deal_calls=dc, node_calls=n1c + nmc,
+    return dict(pred=sum(parts.values()), parts=parts, fixed=dc * ad + (n1c + nmc) * an,
+                deal_calls=dc, node_calls=n1c + nmc,
                 risk_node_calls=nmc, loan_months=dlm + n1lm + nmlm, loan_view_months=dlm + n1lm + nmlvm)
 
 
@@ -1314,7 +1421,8 @@ def abs_table(r, w1tab):
     if lk:
         x = recs['abs.loans']
         pred['ABS: loan kernel'] = dict(pred=lk['pred'], calls=x['calls'], items=lk['loan_view_months'],
-                                        a=lk['pred'] / x['calls'], b=lk['pred'] / lk['loan_view_months'],
+                                        a=lk['fixed'] / x['calls'],
+                                        b=(lk['pred'] - lk['fixed']) / lk['loan_view_months'],
                                         src='direct calls (captured deal and node runs, loans cut to 1-1,000)',
                                         detail=lk)
     for k, c, u in (('abs.legbook', 'ABS: tranche leg books', 'book'),
@@ -1398,6 +1506,9 @@ def abs_table(r, w1tab):
         oc = o.get(mk.get(c, ''), p.get('calls'))
         if c.startswith('ABS: supplier Cells'):
             oc = p.get('calls')
+        if c in ('ABS: spread risk at risk nodes', 'ABS: market contexts of the views', 'ABS: spread calibration') \
+                and p.get('pred') is not None and oc:
+            p = dict(p, a=p['pred'] / oc)      # all its keys' seconds per call of the main key
         it = (o.get(mk[c] + '#items', 0) / oc) if c in mk and oc else None
         if c == 'ABS: loan kernel' and 'abs.loans' in recs:
             it = recs['abs.loans']['x'] / recs['abs.loans']['calls']
@@ -1431,6 +1542,7 @@ def main():
     global WC, U, SMALL, BENCHED, DEC, LIAB, RB, SIZEFIT
     WC = wrapper_cost()
     U = Units()
+    OUT['direct_call_runs'] = dict(files=U.files, spread_between_runs=U.repeat_spread)
     BENCHED = build_benched()
     DEC = decide_units()
     SMALL = small_model()
@@ -1520,8 +1632,11 @@ def main():
     for t in T.values():
         t.pop('_st', None)
     OUT['tables'] = T
-    json.dump(OUT, open(RES / 'attribution.json', 'w'), indent=1, default=float)
-    with open(RES / 'tables.md', 'w') as f:
+    dest = RES if MERGE == 'median' else RES / 'min_units'
+    dest.mkdir(exist_ok=True)
+    OUT['unit_costs_merged_by'] = MERGE
+    json.dump(OUT, open(dest / 'attribution.json', 'w'), indent=1, default=float)
+    with open(dest / 'tables.md', 'w') as f:
         f.write('\n'.join(md))
     for k, t in T.items():
         print(f"{k:28s} predicted {t['predicted_total_s']:7.2f}  measured {t['measured_total']['median']:7.2f}  "

@@ -1,0 +1,195 @@
+captured ["('decide', (23728, 11))", "('decide', (23728, 119))", "('decide', (23728, 299))", "('decide', (79552, 11))", "('decide', (79552, 119))", "('decide', (79552, 299))", "('expected_ladder', 12)", "('expected_ladder', 120)", "('expected_ladder', 300)", "('expected_ladder_p', (120, 12))", "('expected_ladder_p', (240, 12))", "('expected_ladder_pool', ('pool', 12))", "('expected_ladder_pool', ('pool', 120))", "('expected_ladder_pool', ('pool', 300))", "('make_context', (1, True))", "('make_context', (12, True))", "('make_context', (120, True))", "('make_context', (300, True))", "('mtm_by_netting', 'any')", "('receipts_ccy', 0)", "('receipts_ccy', 120)", "('receipts_ccy', 299)", "('struck_pool', 11)", "('struck_pool', 119)", "('struck_pool', 299)", "('unit_table', 11)", "('unit_table', 119)", "('unit_table', 299)", "('unit_table_p', (119, 12))", "('unit_table_p', (239, 12))", "('unit_table_pool', ('pool', 11))", "('unit_table_pool', ('pool', 119))", "('unit_table_pool', ('pool', 299))", "('value_risk_p', (120, 12))", "('value_risk_p', (240, 12))", "('values_p', (181, 96))", "('values_p', (291, 192))", "('values_p', (61, 12))"]
+values/opening/t0 MIX {'a': 1.2894136312921817e-05, 'b': 5.094033122598432e-07, 'r2': 0.9996365258668249, 'max_rel_resid': 0.16900113724213642, 'points': 5}
+values/opening/t0 BOND {'a': 9.334714483449205e-06, 'b': 5.623951543704199e-07, 'r2': 0.985544064899024, 'max_rel_resid': 0.17984383131145662, 'points': 4}
+values/opening/t0 FRN {'a': 9.297278597192089e-06, 'b': 1.218015419516529e-06, 'r2': 0.9598875771611219, 'max_rel_resid': 0.18875809743536465, 'points': 3}
+values/opening/t0 IRS {'a': 1.0369693448583317e-05, 'b': 6.800828860391988e-07, 'r2': 0.9999857660578064, 'max_rel_resid': 0.005338781064483773, 'points': 3}
+values/opening/t0 ASSET_SWAP {'a': 9.805549782476863e-06, 'b': 9.661430608364142e-07, 'r2': 0.9994068816371716, 'max_rel_resid': 0.03322514605779668, 'points': 3}
+values/opening/t0 HEDGED_FX_BOND {'a': 1.1466044903325856e-05, 'b': 1.3433984153837303e-06, 'r2': 0.9999736488762401, 'max_rel_resid': 0.006580060872914318, 'points': 3}
+/home/user/alm_build/perf-attrib/devnotes/alm/perf/units_lib.py:207: RuntimeWarning: Mean of empty slice
+  return dict(a=float(t.mean()), b=0.0, r2=None, max_rel_resid=None, points=len(n))
+/root/.venv-alm/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+values/opening/t0 FXFWD {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+values/opening/t120 MIX {'a': 9.5662481366151e-06, 'b': 2.718727495446427e-07, 'r2': 0.9929700116465701, 'max_rel_resid': 0.10313444673665578, 'points': 5}
+values/opening/t120 BOND {'a': 9.8432057105031e-06, 'b': 2.7261699723839486e-07, 'r2': 0.9854396064968464, 'max_rel_resid': 0.10237360004051616, 'points': 4}
+values/opening/t120 FRN {'a': 1.0659430070909152e-05, 'b': 4.1724180976451706e-07, 'r2': 0.9992898730274847, 'max_rel_resid': 0.036029219225187654, 'points': 3}
+values/opening/t120 IRS {'a': 1.0380015971364162e-05, 'b': 3.7520795402233914e-07, 'r2': 0.9999994850359287, 'max_rel_resid': 0.0009584196601937556, 'points': 3}
+values/opening/t120 ASSET_SWAP {'a': 1.3374442797275317e-05, 'b': 4.719987305494558e-07, 'r2': 0.999612921574617, 'max_rel_resid': 0.026118494019558538, 'points': 3}
+values/opening/t120 HEDGED_FX_BOND {'a': 1.1513647825642099e-05, 'b': 6.870885630995827e-07, 'r2': 0.999987418551907, 'max_rel_resid': 0.00501879664743921, 'points': 3}
+values/opening/t120 FXFWD {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+values/opening/t300 MIX {'a': 1.0053012545025969e-05, 'b': 8.059925603411566e-08, 'r2': 0.9354170015400366, 'max_rel_resid': 0.21537914484687096, 'points': 5}
+values/opening/t300 BOND {'a': 1.4141447484070734e-05, 'b': 6.098443989080421e-08, 'r2': 0.9933737012265638, 'max_rel_resid': 0.11655090307352331, 'points': 4}
+values/opening/t300 FRN {'a': 1.0673477176095928e-05, 'b': 7.791506964027242e-08, 'r2': 0.9984286014316154, 'max_rel_resid': 0.015967691697546353, 'points': 3}
+values/opening/t300 IRS {'a': 1.2804832229192286e-05, 'b': 5.585463681390973e-08, 'r2': 0.5009673271891899, 'max_rel_resid': 0.19703041407105543, 'points': 3}
+values/opening/t300 ASSET_SWAP {'a': 1.0095272510351108e-05, 'b': 1.2181323935227e-07, 'r2': 0.9999822377492579, 'max_rel_resid': 0.002715491529550224, 'points': 3}
+values/opening/t300 HEDGED_FX_BOND {'a': 1.0568706407312023e-05, 'b': 1.4718069901358383e-07, 'r2': 0.9999717773719247, 'max_rel_resid': 0.0038792926523998363, 'points': 3}
+values/opening/t300 FXFWD {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+values/opening/t480 MIX {'a': 1.0400876552430916e-05, 'b': 5.6602710445493644e-08, 'r2': 0.9996042961669499, 'max_rel_resid': 0.01629035700386496, 'points': 5}
+values/opening/t480 BOND {'a': 1.048294341021104e-05, 'b': 5.404670975422944e-08, 'r2': 0.9997347736736674, 'max_rel_resid': 0.02431388494670049, 'points': 4}
+values/opening/t480 FRN {'a': 1.638928195730449e-05, 'b': 8.003695049107496e-08, 'r2': 0.9969489959306416, 'max_rel_resid': 0.015075832907877285, 'points': 3}
+values/opening/t480 IRS {'a': 1.567806575954709e-05, 'b': 1.3516278731221746e-07, 'r2': 0.9990105261707134, 'max_rel_resid': 0.014898974627806502, 'points': 3}
+values/opening/t480 ASSET_SWAP {'a': 1.691494314369819e-05, 'b': 4.7673891458924074e-08, 'r2': 0.9746165451322509, 'max_rel_resid': 0.02578795873539586, 'points': 3}
+values/opening/t480 HEDGED_FX_BOND {'a': 1.2607571305139179e-05, 'b': 1.2335607486352967e-07, 'r2': 0.9993387247543584, 'max_rel_resid': 0.013668618200291522, 'points': 3}
+values/opening/t480 FXFWD {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+values/opening/t599 MIX {'a': 1.0215419999065735e-05, 'b': 5.81364112822419e-08, 'r2': 0.9955140239587119, 'max_rel_resid': 0.05514099166728681, 'points': 5}
+values/opening/t599 BOND {'a': 1.041251536299447e-05, 'b': 5.4531196323505e-08, 'r2': 0.9999305166412364, 'max_rel_resid': 0.018703284378487006, 'points': 4}
+values/opening/t599 FRN {'a': 1.0456403207768405e-05, 'b': 4.8775236341372834e-08, 'r2': 0.9999300879114084, 'max_rel_resid': 0.0021900243337295905, 'points': 3}
+values/opening/t599 IRS {'a': 1.0358491557547043e-05, 'b': 7.639365509837849e-08, 'r2': 0.9998390016027148, 'max_rel_resid': 0.005183179819790753, 'points': 3}
+values/opening/t599 ASSET_SWAP {'a': 1.0340224719652779e-05, 'b': 1.0609673995733148e-07, 'r2': 0.9979635192856597, 'max_rel_resid': 0.02508717598428954, 'points': 3}
+values/opening/t599 HEDGED_FX_BOND {'a': 1.0300128514562109e-05, 'b': 1.2501635323295333e-07, 'r2': 0.9998451713157502, 'max_rel_resid': 0.00805813816345062, 'points': 3}
+values/opening/t599 FXFWD {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+values/pool11/t12 MIX {'a': 1.0963767964677123e-05, 'b': 1.9945507706494564e-07, 'r2': 0.9989532676979566, 'max_rel_resid': 0.05597715529285158, 'points': 4}
+values/pool11/t12 BOND {'a': 1.4667583308838555e-05, 'b': 3.3823472898613437e-07, 'r2': 0.9958174194602195, 'max_rel_resid': 0.06858574239845824, 'points': 3}
+values/pool11/t12 FRN {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+values/pool11/t12 IRS {'a': 1.5187695350202064e-05, 'b': 1.4621666499200117e-07, 'r2': 1.0, 'max_rel_resid': 6.104792560429074e-16, 'points': 2}
+values/pool11/t12 ASSET_SWAP {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+values/pool11/t12 HEDGED_FX_BOND {'a': 1.0863162013265538e-05, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+values/pool11/t12 FXFWD {'a': 1.0342905994548345e-05, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+values/pool11/t120 MIX {'a': 9.953617735635962e-06, 'b': 1.2119403452350489e-07, 'r2': 0.9993946554260367, 'max_rel_resid': 0.027016905095439026, 'points': 4}
+values/pool11/t120 BOND {'a': 9.954287222048032e-06, 'b': 1.4408699264646548e-07, 'r2': 0.9981368045004869, 'max_rel_resid': 0.03245620294555679, 'points': 3}
+values/pool11/t120 FRN {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+values/pool11/t120 IRS {'a': 1.590376353629431e-05, 'b': -1.2526955429671544e-07, 'r2': 1.0, 'max_rel_resid': 4.294619997171941e-16, 'points': 2}
+values/pool11/t120 ASSET_SWAP {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+values/pool11/t120 HEDGED_FX_BOND {'a': 1.6978658024527247e-05, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+values/pool11/t120 FXFWD {'a': 1.4183185978254188e-05, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+values/pool11/t300 MIX {'a': 1.3687425413575255e-05, 'b': 3.379483785994046e-08, 'r2': 0.9697189844677043, 'max_rel_resid': 0.19625877987806464, 'points': 4}
+values/pool11/t300 BOND {'a': 1.0048972007012745e-05, 'b': 1.1922036787567908e-07, 'r2': 0.9987901301099595, 'max_rel_resid': 0.022014998672236344, 'points': 3}
+values/pool11/t300 FRN {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+values/pool11/t300 IRS {'a': 1.4968452450880755e-05, 'b': 2.9555755504083573e-07, 'r2': 1.0, 'max_rel_resid': 2.2196865618554975e-16, 'points': 2}
+values/pool11/t300 ASSET_SWAP {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+values/pool11/t300 HEDGED_FX_BOND {'a': 1.562346796526981e-05, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+values/pool11/t300 FXFWD {'a': 1.037560401709925e-05, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+values/pool11/t480 MIX {'a': 1.2682432325353288e-05, 'b': 3.1018071471973885e-08, 'r2': 0.9275927765211497, 'max_rel_resid': 0.2286687032717305, 'points': 4}
+values/pool11/t480 BOND {'a': 1.0285126040194882e-05, 'b': 2.756103443131074e-08, 'r2': 0.9997542306266216, 'max_rel_resid': 0.002378621105987178, 'points': 3}
+values/pool11/t480 FRN {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+values/pool11/t480 IRS {'a': 1.0218796240830368e-05, 'b': 7.472577575147908e-08, 'r2': 1.0, 'max_rel_resid': 0.0, 'points': 2}
+values/pool11/t480 ASSET_SWAP {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+values/pool11/t480 HEDGED_FX_BOND {'a': 1.0349632022553124e-05, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+values/pool11/t480 FXFWD {'a': 1.023656999313971e-05, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+dval/opening/t0 MIX {'a': 2.3669567960505765e-07, 'b': 2.8521847498268165e-07, 'r2': 0.93037373644427, 'max_rel_resid': 0.8059641215749006, 'points': 5}
+dval/opening/t0 BOND {'a': 2.0446370543529347e-07, 'b': 3.208347280869686e-07, 'r2': 0.9306035108283468, 'max_rel_resid': 0.788262938425129, 'points': 4}
+dval/opening/t0 FRN {'a': 5.076894127317762e-07, 'b': -9.42115376186595e-11, 'r2': 0.8054896595709169, 'max_rel_resid': 0.005215669125971608, 'points': 3}
+dval/opening/t0 IRS {'a': 1.567696830357056e-05, 'b': 6.870291857450996e-07, 'r2': 0.9999998142835448, 'max_rel_resid': 0.0006022742823778383, 'points': 3}
+dval/opening/t0 ASSET_SWAP {'a': 1.543094634401308e-05, 'b': 7.227533025451916e-07, 'r2': 0.9996696998464139, 'max_rel_resid': 0.025826807543854545, 'points': 3}
+dval/opening/t0 HEDGED_FX_BOND {'a': 1.6979435915988146e-05, 'b': 1.2427132073772707e-06, 'r2': 0.9999945845027053, 'max_rel_resid': 0.0032320736634161434, 'points': 3}
+dval/opening/t0 FXFWD {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+dval/opening/t300 MIX {'a': 4.860316068854629e-07, 'b': 4.655027176811954e-08, 'r2': 0.9532788721543125, 'max_rel_resid': 0.9400798081036512, 'points': 5}
+dval/opening/t300 BOND {'a': 4.839827795185003e-07, 'b': 5.3828592204150955e-08, 'r2': 0.5597760956956591, 'max_rel_resid': 0.9360094608305807, 'points': 4}
+dval/opening/t300 FRN {'a': 5.1020371094543e-07, 'b': -1.3364429381712065e-11, 'r2': 0.017968926005889507, 'max_rel_resid': 0.011979520822231356, 'points': 3}
+dval/opening/t300 IRS {'a': 1.575053752164399e-05, 'b': 2.4053688727627726e-07, 'r2': 0.9996499323236309, 'max_rel_resid': 0.014750152269260294, 'points': 3}
+dval/opening/t300 ASSET_SWAP {'a': 2.4651743815075e-05, 'b': 1.5296043390121023e-07, 'r2': 0.9981159253899178, 'max_rel_resid': 0.015044509882817704, 'points': 3}
+dval/opening/t300 HEDGED_FX_BOND {'a': 2.5399239455014355e-05, 'b': 1.7161581056803447e-07, 'r2': 0.9972427272956266, 'max_rel_resid': 0.019753882489230157, 'points': 3}
+dval/opening/t300 FXFWD {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+dval/pool11/t11 MIX {'a': 6.520741891749482e-07, 'b': 2.1814805499211196e-09, 'r2': -0.20076704155249758, 'max_rel_resid': 0.932572194681847, 'points': 4}
+dval/pool11/t11 BOND {'a': 7.730832446759229e-07, 'b': -3.608634091207063e-11, 'r2': 0.12683705952895064, 'max_rel_resid': 0.007161289038589207, 'points': 3}
+dval/pool11/t11 FRN {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+dval/pool11/t11 IRS {'a': 1.4853003139150035e-05, 'b': 7.343728822080364e-07, 'r2': 1.0, 'max_rel_resid': 2.1736383239710968e-16, 'points': 2}
+dval/pool11/t11 ASSET_SWAP {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+dval/pool11/t11 HEDGED_FX_BOND {'a': 1.6074643992396887e-05, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+dval/pool11/t11 FXFWD {'a': 1.5622409993738985e-05, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+receipts_table/opening MIX {'a': 7.323919433727464e-07, 'b': 2.3768965559816707e-07, 'r2': 0.34540449577253807, 'max_rel_resid': 0.7002918220179465, 'points': 5}
+receipts_table/opening BOND {'a': 8.149402676011046e-07, 'b': 2.1460932882394152e-07, 'r2': 0.49720594042193633, 'max_rel_resid': 0.6054002097654851, 'points': 4}
+receipts_table/opening FRN {'a': 1.1345699331815073e-06, 'b': 1.8732510023085222e-07, 'r2': 0.99483798263074, 'max_rel_resid': 0.07617117856358528, 'points': 3}
+receipts_table/opening IRS {'a': 9.212216814974964e-07, 'b': 3.0880473227274315e-07, 'r2': 0.9997551237774228, 'max_rel_resid': 0.01568829247094051, 'points': 3}
+receipts_table/opening ASSET_SWAP {'a': 6.616570048919897e-07, 'b': 5.023544658053015e-07, 'r2': 0.9787570971928248, 'max_rel_resid': 0.11224189616266472, 'points': 3}
+receipts_table/opening HEDGED_FX_BOND {'a': 1.0313544935818714e-06, 'b': 5.817755301988231e-07, 'r2': 0.9616713709969433, 'max_rel_resid': 0.15080456874996814, 'points': 3}
+receipts_table/opening FXFWD {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+months_held/opening MIX {'a': 7.715900662371627e-06, 'b': 5.038349714300479e-09, 'r2': 0.9991363334746347, 'max_rel_resid': 0.03533038748309123, 'points': 5}
+value_risk/opening/dm11 MIX {'a': 8.940374988166548e-06, 'b': 2.479377463791518e-06, 'r2': 0.9869077973134395, 'max_rel_resid': 0.20170995971014996, 'points': 5}
+value_risk/opening/dm11 BOND {'a': 9.378485158968574e-06, 'b': 2.3865007128509267e-06, 'r2': 0.9703962903211819, 'max_rel_resid': 0.17727453886680034, 'points': 4}
+value_risk/opening/dm11 FRN {'a': 1.4222257628377628e-05, 'b': 4.155959995922602e-06, 'r2': 0.9881259016534856, 'max_rel_resid': 0.09768918981849467, 'points': 3}
+value_risk/opening/dm11 IRS {'a': 1.268806465655304e-05, 'b': 4.93110308763449e-06, 'r2': 0.9865237100041606, 'max_rel_resid': 0.09852667082871175, 'points': 3}
+value_risk/opening/dm11 ASSET_SWAP {'a': 6.697323231469403e-06, 'b': 5.519118462849279e-06, 'r2': 0.997484999907809, 'max_rel_resid': 0.050170320240876, 'points': 3}
+value_risk/opening/dm11 HEDGED_FX_BOND {'a': 1.7851371826916193e-05, 'b': 8.564511868112776e-06, 'r2': 0.9997883838687504, 'max_rel_resid': 0.013885737836137176, 'points': 3}
+value_risk/opening/dm11 FXFWD {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+value_risk/opening/dm119 MIX {'a': 9.558188905692037e-06, 'b': 1.3347605894121906e-06, 'r2': 0.9973463829544149, 'max_rel_resid': 0.12664567021068326, 'points': 5}
+value_risk/opening/dm119 BOND {'a': 9.795509276380518e-06, 'b': 1.3060784631491858e-06, 'r2': 0.9863242423399872, 'max_rel_resid': 0.11547898948434439, 'points': 4}
+value_risk/opening/dm119 FRN {'a': 1.375010180095901e-05, 'b': 1.9133847411717272e-06, 'r2': 0.9900974583327767, 'max_rel_resid': 0.10568200672527761, 'points': 3}
+value_risk/opening/dm119 IRS {'a': 9.503926274316494e-06, 'b': 2.307782647703438e-06, 'r2': 0.9971377033020934, 'max_rel_resid': 0.06334616718670008, 'points': 3}
+value_risk/opening/dm119 ASSET_SWAP {'a': 8.80765187104138e-06, 'b': 2.7641718554472578e-06, 'r2': 0.9964409245841833, 'max_rel_resid': 0.06819672450687359, 'points': 3}
+value_risk/opening/dm119 HEDGED_FX_BOND {'a': 1.6834473509593716e-05, 'b': 4.256472681034276e-06, 'r2': 0.9998422284359241, 'max_rel_resid': 0.013287941168311335, 'points': 3}
+value_risk/opening/dm119 FXFWD {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+value_risk/opening/dm299 MIX {'a': 1.0707805949130426e-05, 'b': 2.1920213455936062e-07, 'r2': 0.9823653653764304, 'max_rel_resid': 0.11337889376999868, 'points': 5}
+value_risk/opening/dm299 BOND {'a': 1.0749550270829006e-05, 'b': 2.0485173719900294e-07, 'r2': 0.9995099442061746, 'max_rel_resid': 0.021401318198295466, 'points': 4}
+value_risk/opening/dm299 FRN {'a': 1.1157880390511993e-05, 'b': 2.4112028800055414e-07, 'r2': 0.997890750339932, 'max_rel_resid': 0.04701833573724035, 'points': 3}
+value_risk/opening/dm299 IRS {'a': 1.128528873870481e-05, 'b': 2.9289814676003e-07, 'r2': 0.9977465827083501, 'max_rel_resid': 0.05421416214019233, 'points': 3}
+value_risk/opening/dm299 ASSET_SWAP {'a': 1.1249427302774883e-05, 'b': 2.907318837052417e-07, 'r2': 0.9991388181454944, 'max_rel_resid': 0.03362197566779153, 'points': 3}
+value_risk/opening/dm299 HEDGED_FX_BOND {'a': 1.1775242307355461e-05, 'b': 5.851964027370927e-07, 'r2': 0.9997551744518413, 'max_rel_resid': 0.022359278351499767, 'points': 3}
+value_risk/opening/dm299 FXFWD {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+value_risk/pool/dm11 MIX {'a': 9.25768800508783e-06, 'b': 1.0358746282011176e-06, 'r2': 0.9905795873320068, 'max_rel_resid': 0.14162601899777014, 'points': 4}
+value_risk/pool/dm11 BOND {'a': 9.54207632587674e-06, 'b': 9.637319809634258e-07, 'r2': 0.9896883139003583, 'max_rel_resid': 0.11639098341829877, 'points': 3}
+value_risk/pool/dm11 FRN {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+value_risk/pool/dm11 IRS {'a': 7.293050637125813e-06, 'b': 4.532459365255828e-06, 'r2': 1.0, 'max_rel_resid': 5.730208318008844e-16, 'points': 2}
+value_risk/pool/dm11 ASSET_SWAP {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+value_risk/pool/dm11 HEDGED_FX_BOND {'a': 1.99242499875254e-05, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+value_risk/pool/dm11 FXFWD {'a': 1.4644884013250703e-05, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+expected_ladder/12/buckets12 MIX {'a': 1.3225389751134827e-05, 'b': 3.835534527764951e-06, 'r2': 0.997964140079967, 'max_rel_resid': 0.6075785329839658, 'points': 5}
+expected_ladder/12/buckets12 BOND {'a': 1.3081334838966803e-05, 'b': 3.874194923920112e-06, 'r2': 0.9333576039122156, 'max_rel_resid': 0.5976208834905894, 'points': 4}
+expected_ladder/12/buckets12 FRN {'a': 0.00011657722375382828, 'b': 5.569082931543512e-06, 'r2': 0.9999798843296197, 'max_rel_resid': 0.006319671719473821, 'points': 3}
+expected_ladder/12/buckets12 IRS {'a': 0.00011749058762886289, 'b': 7.75134863870614e-06, 'r2': 0.9924154198514666, 'max_rel_resid': 0.13055828587379972, 'points': 3}
+expected_ladder/12/buckets12 ASSET_SWAP {'a': 0.00011071117465719193, 'b': 7.745227622893288e-06, 'r2': 0.9998953836778797, 'max_rel_resid': 0.014473616574051341, 'points': 3}
+expected_ladder/12/buckets12 HEDGED_FX_BOND {'a': 0.00016419686484778597, 'b': 1.254946104198665e-05, 'r2': 0.9999741829317578, 'max_rel_resid': 0.007071377520888177, 'points': 3}
+expected_ladder/12/buckets12 FXFWD {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+expected_ladder/120/buckets12 MIX {'a': 1.497219306120108e-05, 'b': 2.2951273730121087e-06, 'r2': 0.9901955673346108, 'max_rel_resid': 0.6996245184924225, 'points': 5}
+expected_ladder/120/buckets12 BOND {'a': 1.4630487812327237e-05, 'b': 2.3799557519013716e-06, 'r2': 0.9191366882056838, 'max_rel_resid': 0.6905605622034136, 'points': 4}
+expected_ladder/120/buckets12 FRN {'a': 0.00011627853909341445, 'b': 3.094643312592963e-06, 'r2': 0.9996288866798696, 'max_rel_resid': 0.0225168878282318, 'points': 3}
+expected_ladder/120/buckets12 IRS {'a': 0.00012235957538718088, 'b': 3.990555281524237e-06, 'r2': 0.9788932496887549, 'max_rel_resid': 0.1763669939632273, 'points': 3}
+expected_ladder/120/buckets12 ASSET_SWAP {'a': -3.4829666199609018e-06, 'b': 5.977374359239448e-06, 'r2': 0.8607016864735633, 'max_rel_resid': 0.631644390724839, 'points': 3}
+expected_ladder/120/buckets12 HEDGED_FX_BOND {'a': 0.0001588203782892479, 'b': 7.082389208786821e-06, 'r2': 0.9999055650282166, 'max_rel_resid': 0.013551526545391514, 'points': 3}
+expected_ladder/120/buckets12 FXFWD {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+expected_ladder/300/buckets12 MIX {'a': 1.9170407189012584e-06, 'b': 5.926222685130801e-07, 'r2': 0.8922390648760246, 'max_rel_resid': 0.9335424403431639, 'points': 5}
+expected_ladder/300/buckets12 BOND {'a': 1.735835287313329e-06, 'b': 8.138344702402742e-07, 'r2': 0.8069724983839417, 'max_rel_resid': 0.9164870553099691, 'points': 4}
+expected_ladder/300/buckets12 FRN {'a': 0.00011400813504822607, 'b': 4.794020117157119e-07, 'r2': 0.9991169471916591, 'max_rel_resid': 0.007048879255266628, 'points': 3}
+expected_ladder/300/buckets12 IRS {'a': 1.9496124866365746e-07, 'b': 2.306114129364633e-06, 'r2': 0.15724641951026563, 'max_rel_resid': 0.8571209269846531, 'points': 3}
+expected_ladder/300/buckets12 ASSET_SWAP {'a': 4.805038550320596e-07, 'b': 1.9967046112971533e-06, 'r2': 0.33861997338920324, 'max_rel_resid': 0.8335069277363064, 'points': 3}
+expected_ladder/300/buckets12 HEDGED_FX_BOND {'a': 0.00015735457409377714, 'b': 9.696625544449268e-07, 'r2': 0.9988340918035988, 'max_rel_resid': 0.011752341503871595, 'points': 3}
+expected_ladder/300/buckets12 FXFWD {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+expected_ladder_p/(120, 12)/buckets12 MIX {'a': 1.4570158779956149e-05, 'b': 6.453567431782749e-07, 'r2': 0.6856210730894094, 'max_rel_resid': 0.426004225992975, 'points': 4}
+expected_ladder_p/(240, 12)/buckets12 MIX {'a': 1.4389175255348901e-05, 'b': 4.796806790820625e-07, 'r2': 0.66590876933121, 'max_rel_resid': 0.4322494198977966, 'points': 4}
+expected_ladder_pool/('pool', 12)/buckets12 MIX {'a': 1.4170100052855608e-05, 'b': 5.495632001387539e-07, 'r2': 0.8681653517087211, 'max_rel_resid': 0.3024547190634057, 'points': 4}
+expected_ladder_pool/('pool', 12)/buckets12 BOND {'a': 1.5411578755650953e-05, 'b': 4.313688494980592e-07, 'r2': 0.9981397597992142, 'max_rel_resid': 0.05143826747626968, 'points': 3}
+expected_ladder_pool/('pool', 12)/buckets12 FRN {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+expected_ladder_pool/('pool', 12)/buckets12 IRS {'a': 0.0001139004578750069, 'b': 6.783959817515324e-06, 'r2': 1.0, 'max_rel_resid': 2.9828376749984745e-16, 'points': 2}
+expected_ladder_pool/('pool', 12)/buckets12 ASSET_SWAP {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+expected_ladder_pool/('pool', 12)/buckets12 HEDGED_FX_BOND {'a': 0.00018275869812021242, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+expected_ladder_pool/('pool', 12)/buckets12 FXFWD {'a': 2.0540788007565426e-05, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+expected_ladder_pool/('pool', 120)/buckets12 MIX {'a': 1.916394467276426e-05, 'b': 5.632782710709721e-07, 'r2': 0.8209947421337127, 'max_rel_resid': 0.3514838980255428, 'points': 4}
+expected_ladder_pool/('pool', 120)/buckets12 BOND {'a': 1.558096163408254e-05, 'b': 4.390862229627873e-07, 'r2': 0.9997226122277071, 'max_rel_resid': 0.020057408748983808, 'points': 3}
+expected_ladder_pool/('pool', 120)/buckets12 FRN {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+expected_ladder_pool/('pool', 120)/buckets12 IRS {'a': 0.00010957833266489243, 'b': 8.100704355480754e-06, 'r2': 1.0, 'max_rel_resid': 2.8444002210213513e-16, 'points': 2}
+expected_ladder_pool/('pool', 120)/buckets12 ASSET_SWAP {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+expected_ladder_pool/('pool', 120)/buckets12 HEDGED_FX_BOND {'a': 0.0001668070775661457, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+expected_ladder_pool/('pool', 120)/buckets12 FXFWD {'a': 1.5048576013214188e-05, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+expected_ladder_pool/('pool', 300)/buckets12 MIX {'a': 1.444889517282803e-05, 'b': 6.058740985921442e-07, 'r2': 0.879512941117779, 'max_rel_resid': 0.28928680214921176, 'points': 4}
+expected_ladder_pool/('pool', 300)/buckets12 BOND {'a': 1.5372845496276163e-05, 'b': 4.2738348193035106e-07, 'r2': 0.9992800275900868, 'max_rel_resid': 0.0320276924226456, 'points': 3}
+expected_ladder_pool/('pool', 300)/buckets12 FRN {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+expected_ladder_pool/('pool', 300)/buckets12 IRS {'a': 0.00011626678180142021, 'b': 6.429033968438067e-06, 'r2': 1.0, 'max_rel_resid': 2.2091262152719886e-16, 'points': 2}
+expected_ladder_pool/('pool', 300)/buckets12 ASSET_SWAP {'a': nan, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 0}
+expected_ladder_pool/('pool', 300)/buckets12 HEDGED_FX_BOND {'a': 0.0001597721901974686, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+expected_ladder_pool/('pool', 300)/buckets12 FXFWD {'a': 1.5031034008643473e-05, 'b': 0.0, 'r2': None, 'max_rel_resid': None, 'points': 1}
+mtm_by_netting/any MIX {'a': 1.6100018561561901e-06, 'b': 4.580808748943829e-09, 'r2': 0.9768073164718297, 'max_rel_resid': 0.3132798761796144, 'points': 5}
+receipts_ccy/0 MIX {'a': 6.401755430587469e-06, 'b': 8.501147694306203e-09, 'r2': 0.9779908815283809, 'max_rel_resid': 0.13064416252463265, 'points': 5}
+receipts_ccy/120 MIX {'a': 6.222737805969276e-06, 'b': 8.017217631434736e-09, 'r2': 0.9316298967312419, 'max_rel_resid': 0.20668446294563242, 'points': 5}
+receipts_ccy/299 MIX {'a': 6.180029683964752e-06, 'b': 7.527838444788569e-09, 'r2': 0.9388119390060508, 'max_rel_resid': 0.20289956461466724, 'points': 5}
+unit_table/11 MIX {'a': 6.530730887594307e-05, 'b': 3.81903104740284e-07, 'r2': 0.9806925261781916, 'max_rel_resid': 0.278316555717057, 'points': 5}
+unit_table/119 MIX {'a': 6.436670797856796e-05, 'b': 3.6690785833001426e-07, 'r2': 0.9883638006823647, 'max_rel_resid': 0.20467346209849008, 'points': 5}
+unit_table/299 MIX {'a': 6.487172617533323e-05, 'b': 2.9408763464042584e-07, 'r2': 0.9896611260444196, 'max_rel_resid': 0.14204519580958397, 'points': 5}
+unit_table_p/(119, 12) MIX {'a': 5.7061923761963375e-05, 'b': 6.491982113695012e-07, 'r2': 0.9201920134607858, 'max_rel_resid': 0.15441372623085314, 'points': 4}
+unit_table_p/(239, 12) MIX {'a': 5.9692019185593134e-05, 'b': 4.936093315204337e-07, 'r2': 0.9962012397525113, 'max_rel_resid': 0.06013150600375886, 'points': 4}
+unit_table_pool/('pool', 11) MIX {'a': 5.18684209894077e-05, 'b': 4.6433579845572325e-07, 'r2': 0.9996008787031884, 'max_rel_resid': 0.06993066068100558, 'points': 4}
+unit_table_pool/('pool', 119) MIX {'a': 5.7776156230734706e-05, 'b': 4.438166981405955e-07, 'r2': 0.9992702970065817, 'max_rel_resid': 0.07102429455710907, 'points': 4}
+unit_table_pool/('pool', 299) MIX {'a': 5.345488249846266e-05, 'b': 4.97705527344407e-07, 'r2': 0.9761584174909448, 'max_rel_resid': 0.24700963581096066, 'points': 4}
+value_risk_p/(120, 12) MIX {'a': 1.1045910852165567e-05, 'b': 1.383934601756414e-06, 'r2': 0.9994521122217014, 'max_rel_resid': 0.020709567443834568, 'points': 4}
+value_risk_p/(240, 12) MIX {'a': 1.1135040328016953e-05, 'b': 6.36856324961659e-07, 'r2': 0.9991969928247965, 'max_rel_resid': 0.02488949482821543, 'points': 4}
+values_p/(181, 96) MIX {'a': 1.0235176372425817e-05, 'b': 2.865800016882472e-07, 'r2': 0.999884934361393, 'max_rel_resid': 0.007782176713433932, 'points': 4}
+values_p/(291, 192) MIX {'a': 1.0153047610638497e-05, 'b': 2.7153867478293634e-07, 'r2': 0.9999643639141619, 'max_rel_resid': 0.0037522782103808078, 'points': 4}
+values_p/(61, 12) MIX {'a': 1.0288776158892247e-05, 'b': 4.2904018343322666e-07, 'r2': 0.7756079831256764, 'max_rel_resid': 0.3693643850941508, 'points': 4}
+struck_pool 11 {'a': 0.00034286403047013647, 'b': 2.4075912635689117e-05, 'r2': 0.8503432255485817, 'max_rel_resid': 0.347669595992903, 'points': 4}
+struck_pool 119 {'a': 0.0003234960695175265, 'b': 2.64562365707398e-05, 'r2': 0.8514645703570063, 'max_rel_resid': 0.32392879854586487, 'points': 4}
+struck_pool 299 {'a': 0.0006802940202112744, 'b': 2.658096845395379e-05, 'r2': 0.8793803626625677, 'max_rel_resid': 0.2889069860245331, 'points': 4}
+decide run2_lp (23728, 11) [(10, 0.020653732000027958), (100, 0.021921667999777128), (1000, 0.015777223499753745), (1006, 0.023877991500285134)]
+decide run2_lp (23728, 119) [(10, 0.010325686999294703), (100, 0.013321534499937115), (1000, 0.015816494999853603), (1006, 0.023192127999209333)]
+decide run2_lp (23728, 299) [(10, 0.010703797000132909), (100, 0.011260489500273252), (1000, 0.043115870999827166), (1006, 0.04515825699945708)]
+decide run0_rule (79552, 11) [(10, 0.012026231000163534), (100, 0.015802316999725008), (1000, 0.02569435900022654), (1006, 0.019667556499825878)]
+decide run0_rule (79552, 119) [(10, 0.01141547899987927), (100, 0.010502620499664772), (1000, 0.014106549000189261), (1006, 0.0157845419998921)]
+decide run0_rule (79552, 299) [(10, 0.005559425499995996), (100, 0.006010983250234858), (1000, 0.011465546999716025), (1006, 0.012652604500090092)]

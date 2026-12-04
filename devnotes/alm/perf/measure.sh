@@ -64,6 +64,11 @@ if [ "$WHAT" = core ] || [ "$WHAT" = all ]; then
   done
   # -- unit costs of the library (direct calls) and of the liabilities
   job $R/units/lib_w1.json bash -c "$PY units_lib.py $B/w1 $R/units/lib_w1.raw.json --cap 300 >/dev/null && echo '{\"done\": true}'"
+  # two more repeats in fresh processes (the host has slow spells of seconds: the minimum per
+  # point over the three runs is kept by attribute.py)
+  for i in 2 3; do
+    job $R/units/lib_w1_rep$i.json bash -c "$PY units_lib.py $B/w1 $R/units/lib_w1_rep$i.raw.json --cap 300 >/dev/null && echo '{\"done\": true}'"
+  done
   for i in 1 2 3; do
     job $R/units/liab_cy_$i.json $PY units_liab.py time $B/w1 core_model_cy
   done
