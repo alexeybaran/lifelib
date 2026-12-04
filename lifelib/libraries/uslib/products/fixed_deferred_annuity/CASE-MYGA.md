@@ -362,14 +362,16 @@ that `asof` and `sub.index[0]` do not depend on the order of the rows in the fil
 `MYGA_US_SEC`, run by `run_dv01_sech.py`. It values the shipped book on ESG path 1 at the closes before years 0, 1 and
 2, on the base curve and on twelve key-rate curves, and reports DV01 and CS01 by tenor.
 
-**Equality with `dv01_sec`.** On the shipped book of 14 policies, on the tables-only compiler `ea86cae`:
+**Equality with `dv01_sec`.** On the shipped book of 14 policies, on the tables-only compiler `bc55fdd`
+(`sech/harness/runs/dv01_equal.sh`):
 - live modelx: every DV01 and CS01 entry and both totals bit-identical to `dv01_sec`'s;
-- compiled, one worker, on the Direct route and through Collect: bit-identical to `dv01_sec`'s and to live;
+- compiled, one worker, Direct and through Collect: bit-identical to `dv01_sec`'s and to live;
 - compiled, four workers, Direct: bit-identical;
 - compiled, four workers, Collect: worker subtotals change the order of the sums, as `dv01-sec.md` describes. Against
-  live, the largest relative difference of a DV01 entry is 9.7e-11 for `dv01_sech` and 1.59e-9 for `dv01_sec`; the
-  DV01 total differs by 1.9e-13 and 3.4e-12, the CS01 total by 1.5e-13 and 4.4e-12. Every entry of both is within
-  `dv01-sec.md`'s tolerance (relative 1e-10 or absolute 1e-7).
+  live, the largest difference of an entry is 4.7e-10 (relative 1.6e-9); the DV01 total differs by 1.4e-9 and the
+  CS01 total by 2.3e-9. Every entry is within `dv01-sec.md`'s tolerance (relative 1e-10 or absolute 1e-7). At 1,050
+  policies, four workers through Collect differ from one worker by up to about 9e-8 an entry, in `dv01_sec`'s builds
+  as in `dv01_sech`'s.
 
 Compiled, the model gives live modelx's values, with no read warning, and passes the strict table-read switch.
 
@@ -402,7 +404,8 @@ Every changed line is one of three things:
 `tests/test_fixed_deferred_annuity_us_sech_dv01.py` is `dv01_sec`'s test module ported the same way (the item of the
 policy at position 7 is the item of `point_id` 8).
 
-**Wall time** at 1,050 policies, Direct and Collect, 1 and 4 workers: being measured; added here when done.
+**Wall time.** Not given: two measurements of the Direct route at one worker on 1,050 policies disagree (1.26 and 1.04
+times `dv01_sec`'s), and the cause is not found.
 
 ## 7. Limits
 
