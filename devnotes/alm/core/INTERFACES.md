@@ -513,7 +513,11 @@ a decision's (the rule's, the optimiser's, a user strategy's), a funding sale, a
 * it tops up liquidity after the plan;
 * between decisions it runs the funding rule and, with `between='reinvest'`, the monthly
   reinvestment (the base class's `fund` and `reinvest`; override them to change those -- their
-  plans are checked as well: shapes, rows, units where applied, FX, and the cost):
+  plans are checked as well: shapes, rows, units where applied, each sale's `sell_dq` =
+  -sign(holding) x `sell_units` (the units its bid-offer is priced on; final review M-1), FX,
+  and the cost; a reinvestment's `buy_units` are both the new cohort's units and the units its
+  cost is priced on. A `fund` plan may sell more than `need`: the core sets no upper bound, the
+  proceeds stay in cash and the bid-offer is charged):
   * `fund(self, q, enc, books, vals, need, haircuts, as_of, C, rep, relief=None, fx=None,
     ctx=None, relief_free=0.0) -> TradePlan` (sales only: `{cohort: units}` held `q` and
     encumbered `enc`, attached `books` and unit values `vals` by cohort, `need` reporting);

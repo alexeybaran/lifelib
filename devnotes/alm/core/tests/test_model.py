@@ -2358,6 +2358,31 @@ def test_funding_plan_cost_is_the_cores(m):
         _restore(m, s, st, name, orig)
 
 
+def test_funding_plan_sales_match_the_holding_change(m):
+    """Final review M-1: a ``fund`` override returning the core's plan with ``sell_units`` x 0
+    and cost x 0, ``sell_dq`` kept, sold with no bid-offer (end value 1,090,104.5143 against the
+    rule's 1,090,103.9289) -- refused: each sale's ``sell_dq`` is ``-sign(q) x sell_units``."""
+    from dataclasses import replace
+    from almcore import portfoliolib as pf
+    s = 9001
+
+    def wrap(orig):
+        def fund(*a, **k):
+            fp = orig(*a, **k)
+            if not len(fp.sell_units):
+                return fp
+            return replace(fp, sell_units=0.0 * np.asarray(fp.sell_units, float),
+                           cost=0.0 * np.asarray(fp.cost, float))
+        return fund
+    R, st, name, orig = _patched(m, s, 15, 'fund', wrap)
+    try:
+        with pytest.raises(pf.PlanError, match=r'funding plan at month .*sell_dq .* is not '
+                           r'-sign\(held'):
+            _run_all(R)
+    finally:
+        _restore(m, s, st, name, orig)
+
+
 @pytest.mark.parametrize('how', ['cost', 'row -1'])
 def test_reinvestment_plan_cost_and_rows_are_checked(m, how):
     """MAJOR-1(c), m-5: a ``reinvest`` override with a negative cost (the reviewer: +172,867,
@@ -2455,7 +2480,9 @@ def test_whole_holding_sold_leaves_none():
 
 def test_applied_checks_increase_and_new_cohort(m):
     """m-3: where the model applies a plan, a ``sell_dq`` that increases a holding and a new
-    cohort with negative or non-finite units are refused."""
+    cohort with negative or non-finite units are refused.  Since final review M-1 the sale is
+    refused by its direction (``sell_dq`` = -sign(q) x ``sell_units``, ``sell_units`` >= 0), which
+    leaves no well-formed plan that increases a holding; the later check stays as a guard."""
     from dataclasses import replace
     from almcore import portfoliolib as pf
     R = m.Path[0].Run[15]
@@ -2464,7 +2491,7 @@ def test_applied_checks_increase_and_new_cohort(m):
     i = int(np.nonzero(q[d])[0][0])
     pl = replace(pf.empty_plan(11, 2), sell_cohort=np.array([d]), sell_row=np.array([i]),
                  sell_units=np.array([1.0]), sell_dq=np.array([np.sign(q[d][i]) * 1.0]))
-    with pytest.raises(pf.PlanError, match='increases a holding'):
+    with pytest.raises(pf.PlanError, match=r'sell_dq 1.0 is not -sign\(held'):
         pf.check_applied(pl, q, {}, {}, 2, 'test')
     for bad in (np.array([1.0, -2.0]), np.array([np.nan, 1.0])):
         with pytest.raises(pf.PlanError, match='new cohort'):

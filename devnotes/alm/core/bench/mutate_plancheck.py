@@ -27,7 +27,8 @@ MUTS = {
     'applied: oversell': ("        for name, m in (('sells more than held', flip), ", "        for name, m in (('sells more than held', flip & False), "),
     'applied: encumbered': ("('sells encumbered units', short),", "('sells encumbered units', short & False),"),
     'applied: cohort not held': ("        if a not in held:", "        if False:"),
-    'applied: increases a holding': ("('increases a holding', grow)", "('increases a holding', grow & False)"),
+    # 'applied: increases a holding' is no longer a mutation: since final review M-1 a sale
+    # that would increase a holding is refused earlier by its direction (sell_units >= 0)
     'applied: new cohort units': ("        if not np.all(np.isfinite(u)) or (u < 0).any():", "        if False:"),
     # tenth check
     'fx rate': ("    bad = np.abs(got - want) > FX_RTOL * np.abs(want)", "    bad = np.abs(got - want) > np.inf"),
@@ -36,6 +37,9 @@ MUTS = {
     'fund / reinvest cost': ("    bad = np.abs(got - want) > tol", "    bad = np.abs(got - want) > np.inf"),
     'reinvest rows': ("        raise PlanError(f'{where}: row {int(rows[i])} ({plan.buy_units[i]} units) is not in the '\n                        f'pool of {n} rows')",
                       "        pass"),
+    'sell_dq = -sign(q) sell_units (fund, applied)': (
+        "        off = np.abs(sd[k] - want) > TOL * np.maximum(1.0, np.abs(su[k]))",
+        "        off = np.abs(sd[k] - want) > np.inf"),
     'buffer_after the core\'s': ("    if sup is None or not (float(sup) == buf):", "    if False:"),
 }
 OTHER = {     # (file, old, new): the checks outside plancheck.py
@@ -49,7 +53,7 @@ OTHER = {     # (file, old, new): the checks outside plancheck.py
 
 
 TESTS = ('plan_check or plan_cost or market_rate or funding_plan_cost or reinvestment_plan '
-         'or plan_from_units_checks or post_plan_buffer or whole_holding or increase_and_new')
+         'or funding_plan_sales or plan_from_units_checks or post_plan_buffer or whole_holding or increase_and_new')
 
 
 def main():
