@@ -2,16 +2,16 @@
  {
   "cell": "sex",
   "when": "life == 2",
-  "released": "the row's blank joint_sex column, NaN, on a single-life point",
-  "text": "refuses on a single-life point, ValueError('invalid life'), as CI_UK_S does; a joint point returns joint_sex as released",
-  "why": "the released NaN is the blank second-life column read as if the point had a second life; the owner's decision: the text refuses"
+  "released": "NaN: the single-life point's blank second-life column, read as if the point had a second life",
+  "text": "refuses",
+  "why": "the released model returns NaN from a blank column; the text refuses the second life of a single-life point"
  },
  {
   "cell": "smoker",
   "when": "life == 2",
-  "released": "the row's blank joint_smoker column, NaN, on a single-life point",
-  "text": "refuses on a single-life point, ValueError('invalid life'), as CI_UK_S does; a joint point returns joint_smoker as released",
-  "why": "as sex: the blank second-life column; the owner's decision: the text refuses"
+  "released": "NaN: the single-life point's blank second-life column, read as if the point had a second life",
+  "text": "refuses",
+  "why": "the released model returns NaN from a blank column; the text refuses the second life of a single-life point"
  },
  {
   "class": "declared",
