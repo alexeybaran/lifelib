@@ -657,3 +657,9 @@ modelx changes (stale Reference in exported models; derived Spaces inheriting ch
 **Deferred until after II** (PLAT-1): incremental builds beyond marking experimental, one class
 for Actual / Valuation, pruning unreachable Cells, compiled models on free-threaded workers,
 helper inlining. Dropped unless asked: `almopt.pulp` adoption in the core.
+
+### 13.12 Milestone I delivered, 2026-12-04
+
+Integrated branch at `f7f104a`; results and limitations in `RESULTS-M1.md`; one command
+`rerun.sh`. Work stopped here on the owner's instruction. Milestones II-IV of §13.11 are not
+started.
