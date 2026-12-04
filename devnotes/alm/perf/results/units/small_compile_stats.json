@@ -1,0 +1,19 @@
+{
+ "export_s": 8.199638289999996,
+ "trace_compile_s": 241.39375370099998,
+ "trace_s": 64.9,
+ "total_s": 253.606664648,
+ "peak_rss_mb": 1033.984375,
+ "exit": 0,
+ "undeclared": [],
+ "T": 36,
+ "ranges_T": 600,
+ "strategy_paths": [
+  "/home/user/alm_build/perf-attrib/devnotes/alm/core/tests"
+ ],
+ "generated_lines": {
+  "pyx": 346,
+  "py": 31025,
+  "c": 967847
+ }
+}

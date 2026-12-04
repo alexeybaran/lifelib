@@ -1,0 +1,6 @@
+{"source": "devnotes/alm/results-m1/rerun_sections_1-3.txt, section 3 (Bermuda SBA, nine paths at W1 size, 4 workers), copied here so that REPORT.md's per-best-estimate seconds cite a file under results/",
+ "paths": 9,
+ "workers": 4,
+ "exact": {"inner": "optimiser (LP)", "trials": 67, "wall_s_4_workers": 118.0, "s_per_trial": 5.73},
+ "rule": {"inner": "rule", "trials": 69, "wall_s_4_workers": 110.5, "s_per_trial": 5.46},
+ "note": "s / trial: the workers' summed path solve times over the trials (no loading, no idle time); wall: from the pool's start, loading and binding included. A trial reads cash, shortfall and plan per month and value at the end (frameworks/bermuda/model.py), not month_row."}
