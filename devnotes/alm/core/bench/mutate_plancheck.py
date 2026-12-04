@@ -27,7 +27,8 @@ MUTS = {
     'applied: oversell': ("        for name, m in (('sells more than held', flip), ", "        for name, m in (('sells more than held', flip & False), "),
     'applied: encumbered': ("('sells encumbered units', short),", "('sells encumbered units', short & False),"),
     'applied: cohort not held': ("        if a not in held:", "        if False:"),
-    'applied: increases a holding': ("('increases a holding', grow)", "('increases a holding', grow & False)"),
+    # 'applied: increases a holding' is no longer a mutation: since final review M-1 a sale
+    # that would increase a holding is refused earlier by its direction (sell_units >= 0)
     'applied: new cohort units': ("        if not np.all(np.isfinite(u)) or (u < 0).any():", "        if False:"),
     # tenth check
     'fx rate': ("    bad = np.abs(got - want) > FX_RTOL * np.abs(want)", "    bad = np.abs(got - want) > np.inf"),

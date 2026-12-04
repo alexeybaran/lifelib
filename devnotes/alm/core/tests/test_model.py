@@ -2480,7 +2480,9 @@ def test_whole_holding_sold_leaves_none():
 
 def test_applied_checks_increase_and_new_cohort(m):
     """m-3: where the model applies a plan, a ``sell_dq`` that increases a holding and a new
-    cohort with negative or non-finite units are refused."""
+    cohort with negative or non-finite units are refused.  Since final review M-1 the sale is
+    refused by its direction (``sell_dq`` = -sign(q) x ``sell_units``, ``sell_units`` >= 0), which
+    leaves no well-formed plan that increases a holding; the later check stays as a guard."""
     from dataclasses import replace
     from almcore import portfoliolib as pf
     R = m.Path[0].Run[15]
@@ -2489,7 +2491,7 @@ def test_applied_checks_increase_and_new_cohort(m):
     i = int(np.nonzero(q[d])[0][0])
     pl = replace(pf.empty_plan(11, 2), sell_cohort=np.array([d]), sell_row=np.array([i]),
                  sell_units=np.array([1.0]), sell_dq=np.array([np.sign(q[d][i]) * 1.0]))
-    with pytest.raises(pf.PlanError, match='increases a holding'):
+    with pytest.raises(pf.PlanError, match=r'sell_dq 1.0 is not -sign\(held'):
         pf.check_applied(pl, q, {}, {}, 2, 'test')
     for bad in (np.array([1.0, -2.0]), np.array([np.nan, 1.0])):
         with pytest.raises(pf.PlanError, match='new cohort'):
