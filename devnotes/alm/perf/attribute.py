@@ -1543,6 +1543,18 @@ def main():
     WC = wrapper_cost()
     U = Units()
     OUT['direct_call_runs'] = dict(files=U.files, spread_between_runs=U.repeat_spread)
+    fq = defaultdict(list)
+    for lab, rec in U.B.items():
+        fam = lab.split('/')[0]
+        groups = [rec] if 'fit_warm' in rec else [g for g in rec.values() if isinstance(g, dict) and 'fit_warm' in g]
+        for g in groups[:1]:                       # the mix (first group)
+            f = g['fit_warm']
+            if f.get('points', 0) >= 3 and f.get('r2') is not None:
+                fq[fam].append((f['r2'], f['max_rel_resid'], f['points']))
+    OUT['direct_call_fit_quality'] = {
+        k: dict(fits=len(v), r2_min=min(x[0] for x in v), r2_median=float(np.median([x[0] for x in v])),
+                worst_rel_resid=max(x[1] for x in v), median_worst_rel_resid=float(np.median([x[1] for x in v])))
+        for k, v in sorted(fq.items())}
     BENCHED = build_benched()
     DEC = decide_units()
     SMALL = small_model()

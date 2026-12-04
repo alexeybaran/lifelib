@@ -35,19 +35,19 @@ host's slow spells (W1-ABS run 2 noise).
 
 ## Done
 
-* W1 runs 0 and 2 (compiled: plain x3, instrumented x3; exported: plain x3, Cell counts),
-  trial proxy runs 15 -> 16 (same), sizes n2500_t600 / n5000_t240 / n1000_t120 (runs 0, 2)
-* unit costs: liabilities, read-back Cells, tiny model, gc, cold-cache bracket
-* W1-ABS run 0 plain x3; exported supplier Cell counts; run 0 instrumented (new loan-kernel
-  item: loan-months projected, split deal / node)
-* W1-ABS run 2 plain x3 rerun (first set kept in `results/abs/noisy_first_set/`), instrumented
+* All measurements (W1 runs 0 and 2 compiled and exported; trial proxy runs 15 -> 16; three
+  other sizes; direct-call benches x3; liabilities, read-back, tiny model, gc, cold bracket;
+  W1 with ABS runs 0 and 2 x5 plain + instrumented; ABS supplier counts; loan-kernel unit
+  costs; small W1-ABS)
+* `attribute.py` (default: the middle of three bench runs) and `ATTR_MERGE=min attribute.py`
+  (sensitivity, `results/min_units/`); `report.py` -> `REPORT.md`
 
-## Running / next
+## To refresh after a change
 
-1. `measure_abs.sh`: the small W1-ABS supplier (exported counts, compiled x3), `units_abs`
-   (loan kernel over the whole supplier, node months 0-240)
-2. `measure.sh core`: `results/units/lib_w1.json` (direct calls, now with the purchased
-   cohorts' captures and the haircut clock `helpers.months_held`)
-3. `attribute.py`, then `REPORT.md` (headline tables per run, scaling, ranked conclusions,
-   method, limits), commit and push
-4. Possibly: repeat the noisy W1-ABS runs when the probe shows a quiet machine
+    $PY attribute.py && ATTR_MERGE=min $PY attribute.py && $PY report.py
+
+## Open
+
+* W1 with ABS at another size (not run); the exact (LP) Bermuda trial (not run)
+* Pushes after the first commit were refused by the session's permission check; the later
+  commits are local on `alm/perf-attrib` only
