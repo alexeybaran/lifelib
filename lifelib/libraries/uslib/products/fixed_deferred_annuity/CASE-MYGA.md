@@ -8,8 +8,9 @@ Those figures are the model runner's, `run_sec.py`, per point, building each poi
 the released model compiled takes 1.47 ms a point. The figures on this page count one cell, without the frame.
 
 **The proposal:** a compiler that makes the pandas table reads fast, so that the tables need not be rebuilt as
-arrays. The **tables-only compiler** (`ea86cae`, branch `r5/tables-only`) is the compiler with the fast-SEC change and
-the Collect pull request, with native table reads added.
+arrays. The **tables-only compiler** (modelx-cython `bc55fdd`; the branch `pr/tables`, `f4b9416c`, carries its code on
+the Collect commit) is the compiler with the fast-SEC change and the Collect pull request, with native table reads
+added.
 
 **The tables-only version**, `MYGA_US_SECH`, is the released `MYGA_US_SEC` text with **table improvements only**. Its
 baseline is the released text. It changes only:
@@ -31,10 +32,10 @@ formulas, its spelling and its refusals (section 4). The rule and the other eigh
 | `Projection` | 798 code lines, 160 cells | 802 code lines, 161 cells |
 | Values | | identical to the released model's, bit for bit |
 | Instructions per projection, released text on `eb7fcc4` | 2,340,005 | |
-| Instructions per projection, on `ea86cae` | 2,340,125 | 2,410,710 (**+3.0%**) |
+| Instructions per projection, on `bc55fdd` | 2,340,289 | 2,409,375 (**+3.0%**, ratio (b) 1.030) |
 
-Measured on a cloud machine, on the model's 14 committed policies. The DV01 and CS01 model on this text, with its
-timings at one and four workers, is in section 6.
+Measured on a cloud machine, on the model's 14 committed policies. The DV01 and CS01 model on this text is in
+section 6.
 
 ## 1. Three cells side by side
 
@@ -279,36 +280,37 @@ unchanged.
 | text | compiler | instructions per projection | ratio |
 |---|---|---:|---:|
 | released model | compiler with the fast-SEC change, `eb7fcc4` | 2,340,005 | 1 |
-| released model | tables-only compiler, `ea86cae` | 2,340,125 | 1.000 |
-| tables-only version | tables-only compiler, `ea86cae` | **2,410,710** | **1.030** |
+| released model | tables-only compiler, `bc55fdd` | 2,340,289 | 1.000 |
+| tables-only version | tables-only compiler, `bc55fdd` | **2,409,375** | **1.030** |
 
-These are single-machine cloud diagnostics; pins and machine are in the appendix.
+Ratio (b), the tables-only version over the released model on the same compiler, is 1.030. These are single-machine
+cloud diagnostics; pins and machine are in the appendix.
 
 Method: the 14 committed policies of `model_point_table_sec.csv`, in table order, projected 15 times (210
 projections), on the *per-policy route*: each projection creates the policy's item, reads one cell that sums
 `net_cf(t)` over the policy's frame, and deletes the item. Instructions are counted with callgrind only inside that
 loop, on a second pass after a warm one; each figure is the mean of two concurrent counts (`sech/harness/sech.py ir`).
-The released text's figure was taken on `d4f15ac`, the tables-only compiler before `ea86cae`; translated again on
-`ea86cae`, it generates byte-identical sources, so the build is the same.
 
 Checks: the tables-only version gives the released model's values bit for bit in modelx (626,189 of 626,189 values:
 every value the released model caches when its sample runs, on all 14 policies, against the tables-only version's
-value for the same cell and arguments). Compiled, it gives modelx's values on all 14 policies. The build has no
-translate warning, the strict table-read switch passes, no pandas function runs during the measured loop, and no
-cell has a vector site or a lowered reduction (the released build has none either).
+value for the same cell and arguments). Compiled, it gives the live text's values bit for bit, cell by cell (626,234
+values compared by `sech/harness/cellwise.py`). The build has no translate warning, the strict table-read switch
+passes, no pandas function runs during the measured loop, and no cell has a vector site or a lowered reduction (the
+released build has none either).
 
-Where the 3.0% comes from, in one callgrind dump of each build on `ea86cae` (`sech/harness/cellcost.py`), +14.8
+Where the 3.0% comes from, in one callgrind dump of each build on `bc55fdd` (`sech/harness/cellcost.py`), +14.5
 million instructions in all:
-- the compiled table-read helper, +14.1M (`PreparedTable.code_ll` 10.7M, `asof_at` 9.0M, `position` 5.0M, some of it
-  inlined into the class module, +11.0M);
-- `mort_rate_at`, 0.85M: the mortality table read by key (bucket 3), once per age as the released cell reads its
-  array; `mort_rate` is the released cell, at the released cost;
-- `wd_scheduled_pp`, +2.3M (bucket 3), and `scenario_rate`, +1.4M (bucket 5, `asof`);
+- the compiled table-read helper, +14.1M, and the class module, +10.5M (the prepared table's code lookups 10.1M,
+  `asof_at` 9.0M, `position` 5.0M);
+- `wd_scheduled_pp`, +2.6M (bucket 3), and `scenario_rate`, +1.4M (bucket 5, `asof`);
 - `redeclare_month`, +3.8M: an unchanged cell that is no longer inlined;
-- less in the removed extents: `Data.scenario_last_mth` −4.5M and `Data.wd_last_mth` −2.5M.
+- `mort_rate_at`, −0.6M: the mortality table read by key (bucket 3), once per age as the released cell reads its
+  array; `mort_rate` is the released cell;
+- less in the removed extents: `Data.scenario_last_mth` −4.5M and `Data.wd_last_mth` −2.5M; `pols_annuitization`
+  −3.3M.
 
-An earlier tables-only text read the table in `mort_rate(t)` itself, once a month, with no `mort_rate_at`: 2,455,753
-instructions per projection, 1.049. Keeping the released per-age cell brought it to 1.030.
+An earlier tables-only text read the table in `mort_rate(t)` itself, once a month, with no `mort_rate_at`: 1.049 on
+the compiler `ea86cae`. Keeping the released per-age cell brought it to 1.030.
 
 ## 4. Kept exactly as in the released model
 
@@ -342,14 +344,17 @@ Everything that is not a table read:
 | `proj_len` refuses a policy whose mortality table stops before age 99, reading the table's last age from an extent array | kept, written as `(maturity_age - 1, mort_schedule()) not in data.mort_rates_by_number().index` |
 
 The committed policies reach none of these error paths. The domain grid (`sech/harness/domaingrid.py`) calls every
-`Projection` cell that reads a table, in both texts, directly, on the committed and doctored tables: 116 cells and
-678,293 calls with no difference. Its far variant adds a month-keyed row 1,500 months past each group's last and
+`Projection` cell that reads a table, in both texts, directly, on the committed tables and doctored copies of each (a
+key below the first, one past the last, a gap, the rows in reverse order): 116 cells and 972,237 calls with no
+difference. Every call where both texts raise raises the same exception type in both. Its far variant adds a month-keyed row 1,500 months past each group's last and
 raises its rates by 0.01. It finds no difference beyond the clamp: 60 calls of `scenario_rate`, `market_rate` and
 `mva_ref_yield` at `t > 1321`, where the released model returns the rate at month 1,321 and the text the table's
 row. They are listed in `sech/harness/grid_accidents/MYGA_US_SEC.json`. No projection of a valid point reaches them:
 month 1,321 is the last month a projection of a valid point reads, so a later month is only a direct call.
 
-Borderline, for the owner: whether the floor at 0 in `max(first, 0)` is itself an array accident. The text keeps it.
+The floor at 0 in `max(first, 0)` is kept from the released text. The rate scenario table is built in `Data` sorted
+by scenario and month (`.sort_index()` after the released numbering), as the released text sorts what it reads, so
+that `asof` and `sub.index[0]` do not depend on the order of the rows in the file.
 
 ## 6. DV01 and CS01 on the tables-only version
 
@@ -399,31 +404,36 @@ policy at position 7 is the item of `point_id` 8).
 
 **Wall time** at 1,050 policies, Direct and Collect, 1 and 4 workers: being measured; added here when done.
 
-## 7. Limits and open points
+## 7. Limits
 
 - **Row selection by position.** The compiler reads `model_point()["x"]` natively when the row is selected with
-  `.loc[point_id]`, not with `.iloc[idx]`. The tables-only version keys the projection by `point_id`.
+  `.loc[point_id]`, not with `.iloc[idx]`. The tables-only version keys the projection by `point_id`, default 1, where
+  the released model keys it by `idx`, default 0.
 - **Re-keying spelling.** Keying a lookup table by the numbers uses one `.rename(index=number, level=...)` line per
-  table; the spelling is open to review.
-- **Scope.** One model, instructions on the 14 committed policies, on the per-policy route; the DV01 model's wall
-  times on a book of 1,050 policies (section 6).
+  table.
+- **The sample that types the cells.** The build is typed from `sample_sech.py` on the committed policies. With a
+  second, doctored instance added to the model point table (a numeric or blank label), the committed build's label
+  accessors raise `TypeError` where live modelx returns a value; no value is wrong. Built from a sample that includes
+  that instance, the build takes 3,128,080 instructions per projection, 1.337 times the released build's, and 750
+  pandas calls run in the measured loop (on the compiler `ea86cae`).
+- **Accepted limits of the compiler** (`sech/CASE-ALL.md`, section 5): 64-bit integers, tables fixed for the run,
+  and a raise where live modelx returns NaN after a failed typed fallback.
+- **Scope.** One model, instructions on the 14 committed policies, on the per-policy route.
 
 ## Appendix: reproduction
 
 Released model: lifelib-products main `4de4d352`, whose `MYGA_US_SEC` is the text of the compile-step commit
-`d9788b0c5b92bf7859bcd610518b3a34cd143120`. Tables-only version: `alexeybaran/lifelib`, branch
-`r5/myga-sec-readable`, folder `lifelib/libraries/uslib/products/fixed_deferred_annuity/MYGA_US_SECH`, commit
-`8707b007`; `dv01_sech` and `run_dv01_sech.py` at `44e246e2`. The code blocks in section 1 are the committed text with
-docstrings left out; the `# Space.cell` line above each cell is added. Harness: `sech/harness/` (`sech.py count`,
-`values`, `build`, `check`, `ir`; `blocks.py`; `cellcost.py`; `domaingrid.py`).
+`d9788b0c5b92bf7859bcd610518b3a34cd143120`. Tables-only version: this branch, folder
+`lifelib/libraries/uslib/products/fixed_deferred_annuity/MYGA_US_SECH`, with `dv01_sech` and `run_dv01_sech.py`. The
+code blocks in section 1 are the committed text with docstrings left out; the `# Space.cell` line above each cell is
+added. Harness: `sech/harness/` (`sech.py count`, `values`, `build`, `check`, `ir`; `cellwise.py`; `blocks.py`;
+`cellcost.py`; `domaingrid.py`).
 
-Compilers: the tables-only compiler, modelx-cython fork `alexeybaran/modelx-cython` branch `r5/tables-only`, commit
-`ea86caebe9c71830c3bf9acfa1c04c95c1d66c98` (and `d4f15ac295c93731f54ab7d5ed3954a500d2f334` before it, which generates
-byte-identical sources for this text), with modelx fork commit `f83a55a0ca3b7f15896184234f2b8fd06a1da215`; the
-compiler with the fast-SEC change `eb7fcc41fcf07e94938d06e9433dc0bc42b3e4df` with modelx
-`fec516d7e9b5813e7d40819a72731bd35fc2972f`; for `dv01_sec`'s own figure, the Collect compiler
-`0cb1cb7f9dfeac4bff45df4ff0b96780f2cd725f`. Machine: a 4-core Intel Xeon at 2.30 GHz cloud container, free-threaded
+Compilers: the tables-only compiler, modelx-cython fork `alexeybaran/modelx-cython` commit
+`bc55fdd56ad992984c1b45dca4c5b7f7d89c3d26` (its code is on the branch `pr/tables`, commit
+`f4b9416c31578c34e8d03eada71d16fb347da8e0`, with comments, documentation and test names changed), with modelx fork
+commit `f83a55a0ca3b7f15896184234f2b8fd06a1da215`; the compiler with the fast-SEC change
+`eb7fcc41fcf07e94938d06e9433dc0bc42b3e4df` with modelx `fec516d7e9b5813e7d40819a72731bd35fc2972f`; for `dv01_sec`'s
+own figures, the Collect compiler `0cb1cb7f9dfeac4bff45df4ff0b96780f2cd725f`. Machine: a 4-core Intel Xeon at 2.30 GHz cloud container, free-threaded
 CPython 3.14.6 with the GIL off, Cython 3.3.1, pandas 3.1.1, numpy 2.5.4, every C file compiled at `-O3`.
 
-The text made earlier from the model's SE text (`4641cce`), measured on the proposed compiler `e23959e`, is in the
-history of this file and of `MYGA_US_SECH` before `3053fb56`.
