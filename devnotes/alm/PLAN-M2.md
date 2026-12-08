@@ -1,9 +1,10 @@
-# Milestone II plan: selecting the target architecture (v5)
+# Milestone II plan: selecting the target architecture (v6)
 
-Status: DRAFT v5 (2026-12-08), for independent critique. Nothing in it has been started.
+Status: DRAFT v6 (2026-12-08): v5 with the findings of its critique worked in
+(`reviews/CRITIQUE-M2-plan-v5.md`; §12 lists them). Nothing in it has been started.
 Earlier versions are in the git history (v1 c57f3d3d, v2 adf80c68, v3 44c6ac5d, v4 cff740ba);
-critiques: `reviews/CRITIQUE-M2-plan.md` (v1), `reviews/CRITIQUE-M2-plan-v3.md` (v3). v5 is a
-clean rewrite: nothing in it is superseded by a later section.
+v5 d0dd3f6c; critiques: `reviews/CRITIQUE-M2-plan.md` (v1), `-v3.md`, `-v5.md`. Nothing in this
+document is superseded by a later section.
 
 ## 0. The owner's direction (binding)
 
@@ -172,32 +173,57 @@ Requirements:
 
 ## 6. Cross-cutting choices: alternatives
 
-Lead candidate, stated as a claim to test: **A2, B2 with B4 for large detail, C1, D1, E2, F1, G1,
-I1, and J2 or J3 depending on the P0 spike.**
+Lead candidate, stated as a claim to test: **the step contract of axis A with the loop placement
+that X1 selects, B2 with B3, C1, D1 or D3 as the gap test decides, E by X12, F1, I1, and J2, J3
+or J4 by S0 and X14.**
 
-### A. How the granular monthly calculation is organised
+### A. How the granular monthly calculation is organised (the central choice)
+
+Common to every option but A1: a **step contract**
+
+    step(carry, month inputs, policies, strategy) -> (carry, emitted)
+
+- `carry` is an explicit record of everything one month hands to the next: holdings by lot with
+  purchase month, encumbrance, cash, collateral and margin-call state, instruments struck during
+  the run, the last decision, and any policy or strategy state. Nothing else may pass between
+  months.
+- `emitted` is what the output specification asks for from that month (axis B).
+- The step computes every instrument row in one call to the identity kernels, applies policies,
+  and reduces rows to `emitted`.
+
+A checkpoint is a saved `carry`; a re-run starts from one. The choice is **where the month loop
+lives**:
 
 | | Option | Pros | Cons |
 |---|---|---|---|
-| A1 | Per-cohort Cells and library calls (Milestone I), with its cheap fixes ("A1+": no duplicate ladders, stacked decision inputs, outputs from computed values) | exists; each cohort-month is a Cell | about 12,000 small calls per run; 62,000 Cell evaluations |
-| A2 | **One stacked book, one state Cell per month**: every instrument (every lot where needed) is a row; identity kernels compute all rows in one call; policies act on the results; outputs are reduced from the rows in the same pass | granular; call overhead gone; lot identity available to policies; live runs at full size | a state layout to design and keep stable; per-cohort Cells become views |
-| A3 | A2 plus per-path tables of per-unit figures shared by all runs on a path | saves valuation when many runs share a path (nested solves) | memory (risk tables about 400 MB at W1 size); instruments bought during a run are not per-path; no gain for a single run |
-| A4 | Groups of instruments treated as one composite instrument | fewest rows | **not granular; excluded by the owner's direction** |
-| A5 | Engine outside modelx | fastest | transparency; only if A2 fails |
+| A1 | Per-cohort Cells and library calls (Milestone I). Not rebuilt: represented by the measured component model, which reproduces runs to within 7 % | exists; each cohort-month is a Cell | about 12,000 small calls and 62,000 Cell evaluations per run |
+| A2c | **Months as Cells**: `Run.state(t)` returns `step(Run.state(t-1), …)` | each month's carry is a Cell a user can open; modelx-native | modelx keeps every month's Cell value and has no eviction, so memory grows with months (estimated about 150 MB per run at W1 size; a trial measured 31.5 MiB of holdings vectors alone); flat memory would need a modelx feature that was specified earlier and never built |
+| A2s | **Months in a loop inside one function**: `Run.result()` iterates `step` and returns the emitted outputs and requested checkpoints; any month's carry is available by re-running from the nearest checkpoint, exposed as a Cell `Run.state(t)` computed on demand | memory flat in months; identical in live, exported, compiled; trivially parallel; no dependence on modelx thread safety | the month chain is not a chain of Cells; inspection goes through checkpoints and re-runs |
+| A3 | Either of the above plus per-path tables of per-unit figures shared by runs on a path | saves valuation when many runs share a path | memory; instruments bought during a run are not per-path; no gain for a single run |
+| A4 | Groups of instruments as one composite instrument | fewest rows | not granular; excluded by the owner's direction |
 
-A3 is an optional layer on A2, decided separately (it matters for hard assemblies such as R4).
+A2s is the old "engine outside modelx" made honest: the engine is a plain, readable step function
+and modelx holds inputs, checkpoints, outputs and on-demand views. Whether that is transparent
+enough, against A2c's memory and threading costs, is what X1 measures and the owner sees at
+Gate 1.
 
 ### B. Outputs: what a run keeps and exports
 
 | | Option | Pros | Cons |
 |---|---|---|---|
 | B1 | Keep everything every month (Milestone I) | any figure available afterwards | memory and page-fault cost in every run; slowest |
-| B2 | **Output specification**: the assembly declares the outputs it wants (default: aggregated monthly totals by currency and class). The monthly step computes granular rows, reduces them to the declared outputs and drops the rows. Levels: portfolio, class, cohort, instrument; any subset of months. Always kept: the trade record and holdings at decision dates | fast path keeps little; detail is the same calculation keeping more, so reconciliation holds by construction; cost proportional to the request | outputs must be declared before the run; undeclared detail needs a re-run |
-| B3 | Detail after the fact by re-running from the nearest kept holdings with a wider specification | no need to foresee what will be asked | a re-run costs time; needs the kept holdings and trades to reproduce the run exactly |
+| B2 | **Output specification**: the assembly declares the outputs it wants (default: aggregated monthly totals by currency and class). The step computes granular rows, reduces them with a fixed set of reducers (sum, weighted mean, maximum, count; ratios and durations defined as ratios of sums) and drops the rows. Levels: portfolio, class, cohort, instrument; any subset of months. Always kept: the trade record and checkpoints of the carry at chosen months | fast path keeps little; detail is the same calculation keeping more; sums reconcile by construction | outputs are declared before the run; undeclared detail needs a re-run; non-additive figures reconcile only through their defining sums |
+| B3 | Detail after the fact by re-running from the nearest checkpoint with a wider specification, **replaying the recorded trades** and not re-deciding them | no need to foresee what will be asked; exact, because a re-solved optimisation can differ from the original by about 1e-9 | a re-run costs time; checkpoints cost memory in proportion to their number |
 | B4 | Detail streamed to disk (columnar files) as the run proceeds | very large detail without memory | file dependency; slower |
 | B5 | Lazy view Cells recomputing a requested figure from kept state | modelx-native | needs state kept (B1) or the B3 machinery underneath |
 
-B2 and B3 combine: B2 for foreseen outputs, B3 for unforeseen ones.
+B2 and B3 combine: B2 for foreseen outputs, B3 for unforeseen ones. Two rules from how modelx
+works: the output specification is fixed when a run is created (it is part of the run's
+arguments, not a Reference changed afterwards, because exported models do not clear values when a
+Reference changes); and what a strategy needs at a decision (ladders, risk) is requested by the
+strategy through the step, separately from the output specification. Comparable designs
+considered: output selection with re-run in actuarial projection systems; carry-and-emit scans;
+checkpoint and restart; observers called by the loop.
 
 ### C. Rebalancing without optimisation
 
@@ -214,11 +240,17 @@ B2 and B3 combine: B2 for foreseen outputs, B3 for unforeseen ones.
 | D1 | The existing layer with PuLP syntax (owner's decision), extended to quadratic and integer problems through HiGHS | familiar syntax; fast model building; already built for linear problems | quadratic and integer support to be written and proven |
 | D2 | CVXPY in its place | mature; broad problem classes; free-threaded build exists | heavier; slower model building per decision; a second syntax |
 | D3 | D1 by default with CVXPY as an optional back end | widest | two things to maintain and explain |
+| D4 | D1 with a second solver behind it for what HiGHS cannot do | one syntax | another dependency; which solver is itself a choice |
 
-Decided by a gap test (X4), not a new bake-off: six problems (cash-flow matching; key-rate
+Known limits (checked by the reviewer on HiGHS 1.16): HiGHS solves quadratic problems but not
+quadratic problems with integer variables, and PuLP's syntax has no quadratic terms, so any
+quadratic statement is this project's own extension of it.
+
+Decided by a gap test (X4), not a new bake-off: seven problems (cash-flow matching; key-rate
 matching with limits; maximum yield under rating and concentration limits; minimum turnover to
 restore limits; tracking a strategic allocation with a quadratic penalty; a lot-size or
-cardinality problem needing integers) stated in D1-extended and in CVXPY, with a friction log,
+cardinality problem needing integers; a two-period problem where this year's trade anticipates
+next year's cash need) stated in D1-extended and in CVXPY, with a friction log,
 build and solve time per decision, and several solves on threads. Measures use expected cash
 flows, never realised future ones.
 
@@ -245,6 +277,13 @@ flows, never realised future ones.
 | G2 | The solve library drives runs as plain function calls outside modelx Spaces (a run is a function of its inputs; modelx holds inputs and results) | simplest parallelism; no dynamic Spaces | trials are not inspectable as Spaces |
 | G3 | Threads, or worker processes | measured, not assumed | |
 
+Already measured (experiment X-LEVELS, `decisions/D-M0-wave1.md`) for nested solves on Spaces
+under free-threaded Python, and not to be repeated: 2.5x at best and 1.85x median on 4 workers;
+memory growing with workers (836 → 3,164 MB); runs silently serial when a child Space's formula
+binds References; a relative Reference resolving differently live and exported; compiled runs
+refusing 4 workers when a formula reads its parent. Under A2s a run is a function call and none of
+these apply; that is measured in X9.
+
 ### I. Kernel technology
 
 I1 Cython pure-Python mode (today); I2 `.pyx`; I3 C or C++ for the hottest loops; I4 Numba.
@@ -257,6 +296,7 @@ Criteria: speed; one-source debugging; behaviour on free-threaded Python.
 | J1 | The whole assembled model (Milestone I) | one artefact | a 4-minute rebuild per assembly or Cell change |
 | J2 | Only blocks of numerous scalar Cells, as reusable components inside an uncompiled assembly | assemblies change freely | not available in modelx today; may need compiler work |
 | J3 | Compiled blocks run separately and hand over arrays (liabilities as cash-flow arrays) | works today; simplest | two steps; liabilities cannot react to the asset side within a run |
+| J4 | Liabilities as a step component: a compiled block with its own `step` that exchanges a small state with the asset step each month (credited rate in, cash flows and reserves out) | handles liabilities that react to assets (crediting from book yield, bonuses, management actions) | a second contract to define; per-month call into a compiled block |
 
 ## 7. Reference assemblies (examples; none is a target)
 
@@ -275,19 +315,19 @@ Thresholds marked (P0) are fixed from the component budget before P1 starts.
 
 | # | Hypothesis | Experiment | Passes if | Decides |
 |---|---|---|---|---|
-| S0 | A compiled block can sit inside a live and an exported assembly; 4 threads work on exported and compiled runs | P0 spike on a toy model | works, or the needed change is identified and sized | J, G3, the role of each runtime |
-| H1 | One stacked monthly step is several times faster than A1+ with the same granular results | X1: on the real W1 instruments and one path, A1+ and A2 on identical inputs, valuation included, same aggregated outputs; compare with Milestone I's run | results equal to T-1; A2 ≥ 2x faster than A1+ at the (P0) threshold | A |
+| S0 | A compiled block can sit inside a live and an exported assembly | P0 spike on a toy model | works, or the needed change is identified and sized | J, the role of each runtime |
+| H1 | The step contract reproduces Milestone I's granular results; its monthly loop is several times cheaper than Milestone I's; with the loop in a function memory is flat in months, with months as Cells it is not | X1: the step on the real W1 instruments and one path, valuation included, run both ways (A2c, A2s) in live, exported and compiled form; time of the monthly loop, whole-run time, peak memory at 120, 300 and 600 months, and scaling in instruments (1,000 to 20,000) | results equal to T-1; monthly loop ≥ 3x cheaper than the component model of Milestone I; memory as hypothesised | A, and with it B, G, J |
 | H2 | Every monthly rule in Milestone I can be stated on the stacked book | X2: inventory from the code (priority funding sale, gross stressed buffer, reinvestment struck on the month's market, order-dependent receipts haircut, netting, encumbrance, holding-period haircuts), each implemented on the harness | each reproduces Milestone I's figures | A |
 | H3 | Aggregated output costs clearly less than full detail, and each level costs in proportion | X3: X1 harness with output at portfolio, class, cohort and instrument level, in memory and streamed; time and peak memory at each | aggregated run within (P0) of the no-output floor; memory flat in months; detail sums equal aggregates to T-1 | B |
-| H4 | Detail after the fact can be had by re-running from kept holdings | X6: re-run one decision period with instrument output; compare with a full detail run | equal to T-1; cost about one period's share of a run | B3 |
+| H4 | Detail after the fact can be had by re-running from a checkpoint with recorded trades | X6 (in P1, on the X1 harness): re-run a period containing a funding sale, a reinvestment and an optimised decision; compare with a full detail run | equal to T-1; cost about one period's share of a run | B3, the carry definition |
 | H5 | Per-path tables pay only when runs share a path | X7: R4-style repeated runs with and without A3; time and memory | measured; adopted only if the gain exceeds (P0) at acceptable memory | A3 |
 | H6 | The existing optimiser layer extends to quadratic and integer problems and states all six problems plainly | X4 gap test | all six stated without workarounds; build time per decision within (P0); otherwise D3 | D |
 | H7 | Fixed proportions is closed form and negligible in cost | X10 | under 1 ms per decision at W1 size; passes the existing plan checks | C |
-| H8 | Builder functions are the easiest assembly style | X12: one worker writes R1 three ways (E1, E2, E3) and one variant of each | fewest lines and wrong turns; variant cost | E |
+| H8 | Builder functions are the easiest assembly style | X12, **before the skeleton fixes a style**: three workers, one style each (E1, E2, E3), write R1 and one variant on stub libraries | fewest lines, tokens and wrong turns; variant cost | E |
 | H9 | The supplier contract is general | X5: a second irregular asset of a different nature (a prepayable mortgage pool with path-dependent behaviour, modelled with a small kernel where ABS uses Cells) | no core edit; R3-style run reconciles | F |
 | H10 | A nested solve is a short assembly; runs as functions (G2) parallelise better than runs as Spaces (G1) | X8, X9: R4 both ways; threads and processes; scaling and memory | measured; choice by scaling, memory and what stays inspectable | G |
-| H11 | Existing kernels behave on free-threaded Python; no other technology is worth a switch | X13: kernels on a free-threaded build with 4 threads; one kernel in Numba | scale as measured in S0; Numba not ≥ 1.5x faster | I |
-| H12 | Liabilities as Cells in the same model are worth their cost against arrays from a separate run | X14: both on R1; rebuild cost, run time, what the user loses | measured | J, liabilities |
+| H11 | Existing kernels behave on free-threaded Python; no other technology is worth a switch | X13: kernels alone on a free-threaded build with 4 threads; one kernel in Numba | ≥ 3.5x on 4 threads for the kernels alone; Numba not ≥ 1.5x faster | I |
+| H12 | Liabilities that react to assets need a per-month exchange; arrays from a separate run suffice otherwise | X14: R1 with fixed liabilities (J1, J3) and a toy participating product whose credited rate follows the asset yield (J1, J4, and J3 with a fixed-point loop); rebuild cost, run time, what the user loses | measured | J, liabilities |
 | H13 | Monthly policies are best as plain functions passed to the run, not Cells | X15: both on the X1 harness; cost per month, what a change needs, inspectability | measured | portfolio policies |
 | H14 | The libraries are easy to assemble | X11: R5 by an independent worker; change scenarios on both code bases | no library change for R5; no scenario materially harder than on Milestone I | the whole |
 
@@ -295,12 +335,12 @@ Evidence class per component (how each firm choice is justified):
 
 | Component | Justified by |
 |---|---|
-| Monthly calculation (A), outputs (B) | X1–X3, X6, X7 |
+| Step contract, loop placement (A), outputs (B) | X1–X3, X6, X7 |
 | Rebalancing | owner's direction + X10 |
 | Optimisation | prior evidence + X4 |
 | Assembly | X12, X11 |
 | Irregular assets | X5 |
-| Solve, parallelism | S0, X8, X9 |
+| Solve, parallelism | prior evidence (X-LEVELS) + X8, X9 |
 | Kernels | prior evidence + X13 |
 | What is compiled; liabilities | S0, X14 |
 | Portfolio policies | X15 |
@@ -314,8 +354,10 @@ policies); scalar-Cell assets (rejected by earlier measurement); a new optimiser
 ## 9. How choices are made
 
 - Per component, a table of options against §3's measures, filled from the experiments.
-- Fixed in advance: the tolerance of T-1 and T-3; "A2 must beat A1+ by 2x on R1 or the stacked
-  book is not worth a migration"; an option fails outright if it breaks T-1, T-2 or T-3, or if
+- Fixed in advance: the tolerance of T-1 and T-3; "the step's monthly loop must be at least 3x
+  cheaper than Milestone I's, measured against its component model, or a migration is not worth
+  it" (whole-run time is reported too but does not decide, since load, scenarios and liabilities
+  are common to all options); an option fails outright if it breaks T-1, T-2 or T-3, or if
   changing an assembly forces a rebuild of anything but a compiled Cell block.
 - Flexibility is decided by G-3 and G-4 carried out on both code bases.
 - I make each choice and write its justification; the owner accepts or sends it back at two gates.
@@ -325,10 +367,10 @@ policies); scalar-Cell assets (rejected by earlier measurement); a new optimiser
 | Phase | Content | Workers |
 |---|---|---|
 | P0 | Prior-evidence table; component budget and thresholds; code inventory for X2; spike S0 | 1 |
-| P1 | X1, X2, X3 and X15 on one harness (one worker); X4 gap test and X10 (second worker) | 2 at most |
-| **Gate 1** | Choices made and written up for: monthly calculation, outputs, optimisation layer, what is compiled | — |
-| P2 | Skeleton for R1, R1d, R2, R3, R4 in three runtimes; X6, X7, X8, X9, X13, X14 | 1–2 |
-| P3 | X5, X12, X11, by workers who built nothing | 2 |
+| P1 | X1, X2, X3, X6 and X15 on one harness (one worker); X4 gap test and X10 (second worker); then X12 with three short-lived workers on stubs | 2 at most at a time |
+| **Gate 1** | Choices made and written up for: the step contract and where the loop lives, outputs, optimisation layer, assembly style, what is compiled. The owner reads the step function, R1 in the chosen style, and the seven stated problems | — |
+| P2 | Skeleton for R1, R1d, R2, R3, R4. Each is run live and exported; compiled form is built once, for R3 (the only one whose Cells need it), about 4 minutes per build. X7, X8, X9, X13, X14 | 1–2 |
+| P3 | X5; X11 (R5 with peak memory over 1,000 scenarios; change scenarios), by workers who built nothing | 2 |
 | **Gate 2** | Every component: choice and complete justification; migration plan; one independent review | 1 reviewer |
 
 Rules: at most two workers at once; one review of the result, at Gate 2; interim results
@@ -337,8 +379,11 @@ no strategy behaviour tuned; no pull requests, nothing upstream.
 
 ## 11. Risks
 
-1. **The stacked book may gain less than expected**, because valuation is real arithmetic and
-   stays. X1 includes it; the 2x rule decides.
+1. **A month as a Cell cannot be at once granular, flat in memory, inspectable, parallel and
+   identical in three runtimes** with modelx as it is. The plan no longer assumes it can: X1
+   measures both loop placements and the owner sees the trade at Gate 1.
+1a. **The step may gain less than expected**, because valuation is real arithmetic and stays. X1
+   includes it; the 3x rule on the monthly loop decides.
 2. **Output declared in advance may not match how users work.** If people usually want detail
    after seeing a result, B3 carries the load and its re-run cost matters more. X6.
 3. **Mixing compiled and uncompiled blocks may need compiler work.** Fallback J3. S0 first.
@@ -347,3 +392,17 @@ no strategy behaviour tuned; no pull requests, nothing upstream.
 5. **Examples can still shape the libraries.** R5 and X5 are the guard.
 6. **"Easy" and "plain" are judged by agents, not users.** The owner's own reading of R1 and of
    the six stated problems is asked for at Gate 1.
+
+## 12. What the critique of v5 changed
+
+| Finding | Change in v6 |
+|---|---|
+| A state Cell per month cannot keep memory flat: modelx keeps every month and has no eviction | Axis A rebuilt around an explicit step contract, with two loop placements (months as Cells; months in a loop inside one function) measured against each other in X1 |
+| The 2x rule against an optimised Milestone I depended on what the timing counted, and that comparator did not exist | Comparator is the measured component model; the rule is 3x on the monthly loop; whole-run time and scaling in instruments are reported |
+| Holdings at decision dates cannot reproduce a run; re-solved optimisations differ by about 1e-9 | An explicit carry; checkpoints of it; re-runs replay recorded trades; X6 moved to P1 on a period with a funding sale, a reinvestment and an optimised decision |
+| The outputs library ignored how modelx computes | Output specification fixed at run creation; fixed reducers; strategy inputs requested separately; comparable designs listed |
+| "Runs as functions" was the engine-outside-modelx option under another name; earlier thread measurements were ignored | Stated openly as A2s; the earlier measurements are cited and not repeated; S0 reduced to the mixing question |
+| Liabilities that react to assets were untestable under the fallback | J4 (liabilities as a step component) added; X14 uses a toy participating product |
+| HiGHS cannot solve quadratic problems with integers; PuLP syntax has no quadratic terms; multi-period problems missing | Stated; D4 added; a seventh, two-period problem added to the gap test |
+| Order biased two choices; a circular threshold; scale memory unmeasured; P2 uncosted | X12 before the skeleton with one worker per style; X13's threshold fixed; R5 measures memory over 1,000 scenarios; P2 builds compiled form once |
+| Minor: fixed proportions did not say what is bought when bonds mature | C1's definition, to be written in X10: proceeds are reinvested to target weights in each group's current candidates, pro rata |
