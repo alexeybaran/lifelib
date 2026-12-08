@@ -48,8 +48,13 @@ What this changes against v1/v2:
    instruments, irregular assets, portfolio identities, portfolio policies, rebalancing,
    optimisation, solve, report, liabilities, assembly; plus the cross-cutting choices: fast-path
    computation, detail and retention, kernels, what is compiled). For each component, in plain
-   language and the same layout: the alternatives; pros and cons of each; the experiments done
-   and what they measured; the recommended choice and why; what remains uncertain.
+   language and the same layout: **the choice made**, stated first and without hedging; the
+   alternatives considered; pros and cons of each; the experiments done and what they measured;
+   the complete justification for the choice (why it wins and why each alternative loses, on
+   the evidence). The milestone is not finished while any component is left as "to be decided"
+   or as a shortlist: a choice that the evidence cannot yet support gets another experiment, not
+   a caveat. Anything genuinely outside the milestone's reach is listed separately with the
+   reason.
 2. **A walking skeleton of the libraries** and **four small reference assemblies** built from
    them (§7), each running in live modelx, exported Python and compiled form, with the checks of
    §3 measured.
