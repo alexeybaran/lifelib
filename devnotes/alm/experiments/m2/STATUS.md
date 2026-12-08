@@ -1,6 +1,6 @@
 # Milestone II execution log
 
-Plan: `../../PLAN-M2.md` (v7). Owner approved proceeding on 2026-12-08.
+Plan: `../../PLAN-M2.md` (v7). Owner approved proceeding on 2026-12-08. Layout of this record: `README.md`.
 
 | Item | Worker | State | Result |
 |---|---|---|---|
