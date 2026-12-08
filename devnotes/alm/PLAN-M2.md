@@ -1,6 +1,8 @@
-# Milestone II plan: selecting the target architecture (v3)
+# Milestone II plan: selecting the target architecture (v4)
 
-Status: DRAFT v3 (2026-12-08), for independent critique. Nothing in it has been started.
+Status: DRAFT v4 (2026-12-08). v3 was critiqued independently (`reviews/CRITIQUE-M2-plan-v3.md`);
+its accepted findings are worked into axes A and D below and into §13, which **supersedes §8 and
+§10 where they differ**. Nothing in the plan has been started.
 v1 and v2 are in the git history (c57f3d3d, adf80c68); the first critique is
 `reviews/CRITIQUE-M2-plan.md` and its accepted findings are carried into this version (§12).
 
@@ -175,25 +177,34 @@ Requirements on the architecture:
 
 ## 6. Alternatives, by axis
 
-The lead candidate, stated as a claim to attack: **A3, B2 with B3 as an option, C1 default,
-D3 over an existing solver interface, E2, F1, G1, H2, I1, J2.**
+The lead candidate, stated as a claim to test: **A4 (cohort level) with A3 as the detail level,
+B2 with holdings kept at decision dates, C1 default, D1 extended (the existing layer plus
+quadratic and integer problems), E2, F1, G1, H2, I1, and J2 or J3 depending on the P0 spike.**
 
-### A. What the fast path computes each month (the main choice)
+### A. How fine-grained the monthly state is (the main choice)
 
-| | Option | Sketch | Concern |
-|---|---|---|---|
-| A1 | Per-cohort Cells and library calls (Milestone I), with its cheap fixes applied ("A1+": no duplicate ladders, stacked decision inputs, shared unit values, report from computed values) | baseline | 12,000 small calls remain |
-| A2 | One stacked book; one monthly state Cell computed by identity kernels; policies in Python on the results | `core/STRUCTURAL-DESIGN.md`, minus the block kernel | still per-instrument arithmetic every month |
-| A3 | **Aggregate-first**: per path, unit-economics tables are computed once (value, receipts, risk per unit of each instrument, by month). A run carries a holdings vector `q`. Monthly aggregates are products of `q` with table columns; policies act on aggregates; trades change `q`. Per-instrument figures are never formed in the fast path | the original "unit economics, then the portfolio" structure of `ARCHITECTURE.md` §3, made the organising principle | table memory; whatever is not linear in holdings (see below) |
-| A4 | Pre-aggregation by class: instruments grouped into buckets before the run; the fast path projects buckets | fastest | a modelling approximation unless groups are exactly homogeneous; detail no longer reconciles exactly |
-| A5 | Engine outside modelx | | transparency; rejected unless A2 and A3 both fail |
+Milestone I already follows "unit economics, then the portfolio" (`ARCHITECTURE.md` §3): cohorts,
+per-unit values, decision cohorts owned by the run. Its cost is about 12,000 small per-cohort
+calls plus per-instrument valuation each month. The real choice is the level at which a month is
+computed.
 
-What is not linear in holdings and must be handled by A3 explicitly: netting and margin (a
-maximum per netting set — on aggregates per set, so still cheap); haircuts that depend on how long
-a lot has been held (needs lots or cohorts, not just `q`); encumbrance; sale rules that pick
-specific lots; instruments bought during the run (the candidate pool per decision date per path
-becomes rows of the tables, possibly lazily); defaults or behaviour that depend on the holder's
-actions (none known). A3 degrades to A2 for the parts that need lot identity.
+| | Level | Sketch | Pros | Cons |
+|---|---|---|---|---|
+| A1 | Per cohort, per instrument inside each call (Milestone I, with its cheap fixes: "A1+") | baseline | exists; every figure available | many small calls; per-instrument arithmetic every month |
+| A2 | Per instrument, one stacked book, one call per month | `core/STRUCTURAL-DESIGN.md` without the block kernel | removes call overhead; lot identity available | still per-instrument arithmetic every month |
+| A3 | Per instrument on per-path tables (v3's lead) | holdings x table columns | valuation done once per path | still per-instrument work every month; tables help only when several runs share a path; risk tables about 400 MB at W1 size; purchases during a run make tables depend on the run |
+| A4 | **Per cohort as one composite instrument** (class x vintage) | a cohort bought together and traded pro rata keeps its internal mix, so one unit of the cohort has fixed per-unit value, receipts and risk by month; the month works on a few hundred cohort rows, not thousands of instruments | exact (not an approximation) whenever trades within a cohort are pro rata, which fixed proportions are; holding-period haircuts come free because a cohort has one purchase date; detail = cohort units x its instruments' per-unit figures | not exact once a strategy picks instruments inside a cohort (an optimiser, a priority sale): that cohort must then be opened to instrument level (A2/A3) |
+| A5 | Engine outside modelx | | fastest | transparency; considered only if all above fail |
+
+The architecture therefore needs **two levels with an exact bridge**: cohort level by default,
+instrument level for the cohorts a strategy opens, and a rule for when a cohort is opened.
+
+Items in Milestone I that need more than cohort units, each to be resolved in X2 (list from the
+code, second critique M2): funding sale in priority order (per-instrument ordering); the gross
+stressed buffer (per-instrument); reinvestment into instruments struck on the month's market with
+issuer room from current holdings (tables depend on the run); the receipts haircut taking the
+last package's rate (order-dependent); margin netting per netting set; encumbrance;
+instrument-level optimisation.
 
 ### B. How detail is obtained
 
@@ -214,17 +225,26 @@ actions (none known). A3 degrades to A2 for the parts that need lot identity.
 
 ### D. Optimisation: how a problem is stated
 
-| | Option | Notes |
-|---|---|---|
-| D1 | The existing mandate layer (`mandate/expr.py`, `text.py`, `xmandate.py`, `lp.py`, `solve.py`; about 3,000 lines) | to be assessed for intuitiveness, not assumed |
-| D2 | An existing modelling library directly: cvxpy, linopy, Pyomo, PuLP, OR-Tools, or `highspy` / `scipy.optimize` | mature, documented; each brings its own weight and model-build cost per decision |
-| D3 | A thin layer of **portfolio measures**: named linear expressions in the trade variables, derived automatically from the unit tables (value, cash flow by bucket, key-rate sensitivity, weight by class, turnover, cost). The user writes objective and constraints in measures; the layer hands the matrices to a solver through one of D2's interfaces | the intuitive part is ours, the solving is not |
-| D4 | Problem classes to support | LP; QP (tracking error, variance); mixed-integer (lot sizes, cardinality); multi-period. Decide which are in scope by writing the examples |
+Already decided and built in the first milestone, and not to be repeated: a bake-off of modelling
+layers (X-OPT3: an own layer recommended; about 60x faster to build than PuLP at this size); a
+friction log from eight worked mandates (X-OPT4); and the owner's decision "use pulp syntax
+unless it has performance implications", delivered as a PuLP-compatible layer (X-OPT5, merged at
+2d50a1b, not yet part of the core). See `decisions/D-M0-wave1.md`. The existing layer is in effect
+a measures layer already, but supports **linear problems only**.
 
-Judged by writing the same six problems in each candidate (H4): cash-flow matching; key-rate
-matching with limits; maximum yield under rating and concentration limits; minimum turnover to
-restore limits; tracking a strategic allocation with a quadratic penalty; minimum assets to meet
-liabilities on a path (the Bermuda example).
+| | Option | Pros | Cons |
+|---|---|---|---|
+| D1 | Keep the existing layer with PuLP syntax; extend it to quadratic and integer problems through the same solver (HiGHS) | honours the standing decision; fast builds; users already know the syntax | quadratic and integer support has to be written and proven |
+| D2 | Replace it with CVXPY (the one outside library with native quadratic support and a free-threaded build) | mature; broad problem classes | heavier; slower model building per decision; a second syntax |
+| D3 | Both: PuLP syntax by default, CVXPY as an optional back end for problems D1 cannot state | widest | two things to maintain and explain |
+
+Decided by a **gap test**, not a new bake-off (X4): state six problems (cash-flow matching;
+key-rate matching with limits; maximum yield under rating and concentration limits; minimum
+turnover to restore limits; tracking a strategic allocation with a quadratic penalty; a
+lot-size or cardinality problem needing integers) in D1-extended and in CVXPY; keep a friction
+log (what could not be said, what was awkward, what the error messages were); measure build and
+solve time per decision and behaviour with several solves on threads. Measures must use expected
+cash flows, never realised future ones.
 
 ### E. Assembly: how a user puts blocks together
 
@@ -361,3 +381,66 @@ kernel dropped (M4); retention is an axis (M5); an optimised status quo is the c
 flexibility is measured on both code bases (M6); compile and trace costs drive axis J (M7);
 valuation is inside every timing (M8); fewer experiments, owner's answers first (M9); live Cell
 cost and one fixed tolerance (its minor findings).
+
+---------------------------------------------------------------------------------------------
+
+## 13. Changes after the second critique (supersedes §8 and §10 where they differ)
+
+Accepted in substance. I checked two of its claims myself: the earlier optimiser work and the
+owner's PuLP decision exist as stated (`decisions/D-M0-wave1.md`, commit 2d50a1b), and v3's lead
+option was per-instrument work on tables, not aggregate work. I did not check its memory and
+timing estimates (it marks them as estimated) or its reading of modelx's threading limits beyond
+the quotations it gives.
+
+### 13.1 What changes
+
+| Finding | Change |
+|---|---|
+| v3's "aggregate-first" still did per-instrument work each month; the cohort level is exact under fixed proportions and was never tested | Axis A redefined by level; A4 (cohort as a composite instrument) is the lead; two levels with an exact bridge |
+| The list of items needing more than quantities was incomplete | Completed from the code under axis A; X2 resolves each |
+| Milestone I already implements the unit-economics structure | Stated; the plan no longer claims a return to it |
+| Optimiser work already done and decided was ignored | Axis D rewritten around it; X4 is a gap test |
+| Detail cannot reconcile to a purely relative 1e-12 where aggregates net to near zero; detail without stored holdings needs a replay from the start | T-1 tolerance is 1e-12 of the **gross** terms summed; holdings are kept at decision dates so any month is reachable within one decision period; the detail path must call the same kernels as the fast path |
+| Using a compiled package as a component of a live model, and threads on live modelx, rest on features the modelx fork documents as missing (live models cannot run threads; exported shared Spaces take one model-wide lock) | A **spike in P0** settles both before anything depends on them. J3 (liabilities delivered as arrays from a separate run) becomes a measured option. Thread scaling threshold is set from measurement (earlier runs reached 2.7–3.3x on 4 threads), and threads are compared with processes |
+| Under "a firm choice for every component", about half the components had no alternatives or no experiment | Every component gets an **evidence class** now (13.2) and five cheap experiments are added (13.3) |
+| Minor: compiled Cell cost was also measured at about 91 ns; thresholds left as "(budget)"; H1 worded unfairly to A1+ and A2 | §2 figure read as 14–91 ns; thresholds are fixed in P0 before P1 starts; X1 times all levels on identical inputs with valuation included |
+
+### 13.2 Evidence class per component (how each firm choice will be justified)
+
+| Component | Choice justified by | Experiment |
+|---|---|---|
+| Monthly state level (axis A) | experiment | X1, X2, X3 |
+| Detail and retention (B, H) | experiment | X6 |
+| Rebalancing default (C) | owner's direction + experiment | X10 |
+| Optimisation layer and problem classes (D) | prior evidence + gap test | X4 |
+| Assembly style (E) | experiment | X12 (new) |
+| Irregular assets (F) | experiment | X5 |
+| Solve and parallelism (G) | experiment | X8, X9 (threads against processes) |
+| Kernels (I) | prior evidence + experiment | X13 (new) |
+| What is compiled (J) | experiment | P0 spike, X7 |
+| Report | experiment | X14 (new) |
+| Portfolio policies (form: Cells or plain functions) | experiment | X15 (new) |
+| Instruments, market | prior evidence (existing kernels, measured) | none; the outline states the evidence |
+| Scenario | argument, for the owner's acceptance at Gate 1: scenario sets are plain arrays with labels, generators are outside the hot path | none |
+| Liabilities | experiment | X7 (as Cells in the same model against arrays from a separate run) |
+
+### 13.3 Added experiments (each small)
+
+| # | Question | Experiment |
+|---|---|---|
+| X12 | Which assembly style is easiest | the same worker writes R1 three ways (Space inheritance, builder functions, configuration file); lines, wrong turns, what a variant costs |
+| X13 | Kernel technology under free-threaded Python | the existing kernels on a free-threaded build with 4 threads; one kernel in Numba for comparison |
+| X14 | Report as an accumulator filled during the run, or as Cells read afterwards | both in the X1 harness; time and memory |
+| X15 | Monthly policies as Cells or as plain functions passed to the run | both in the X1 harness; cost per month, readability, what a change needs |
+| X9 (extended) | threads or processes | same workload both ways; scaling and memory |
+
+### 13.4 Revised order
+
+| Phase | Content |
+|---|---|
+| P0 | Prior-evidence table; component budget and thresholds; the code inventory for X2 and X6; **spike: a compiled block inside a live and an exported model, and 4 threads on each runtime** |
+| P1 | X1–X3 with A4 and A2/A3 on one harness, with X14 and X15; X4 gap test; X10 |
+| Gate 1 | Monthly state level, optimisation layer, what is compiled: chosen, with the outline sections written |
+| P2 | Skeleton for R1–R4; X6, X7, X8, X9, X13 |
+| P3 | X5, X12, X11 (R5 and change scenarios by workers who built nothing) |
+| Gate 2 | The outline complete: a choice and its justification for every component; migration plan; one independent review |
