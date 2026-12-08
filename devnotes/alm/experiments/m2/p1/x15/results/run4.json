@@ -1,0 +1,72 @@
+{
+ "run": "run4",
+ "L": 13,
+ "checkpoint_month": 220,
+ "period": [
+  221,
+  233
+ ],
+ "methods": {
+  "221": "none",
+  "222": "reinvest",
+  "223": "none",
+  "224": "none",
+  "225": "none",
+  "226": "none",
+  "227": "lp",
+  "228": "reinvest",
+  "229": "none",
+  "230": "none",
+  "231": "none",
+  "232": "none",
+  "233": "fund"
+ },
+ "full_run_s": 12.731808357999398,
+ "second_full_run_vs_first": [
+  0.0,
+  0
+ ],
+ "checkpoint_bytes": 13077330,
+ "checkpoint_parts_bytes": {
+  "books": 2851069,
+  "receipts_tables": 10210133,
+  "rest": 18731
+ },
+ "strategy_bytes": null,
+ "strategy_pickle_error": [
+  "AttributeError: Can't get local object 'decision_data.<locals>.<lambda>'",
+  "deepcopy: TypeError: cannot pickle 'highspy._core.HighsBasis' object"
+ ],
+ "strategy_attr_bytes": {
+  "params": 1560,
+  "_loops": "AttributeError: Can't get local object 'decision_data.<locals>.<lambda>'",
+  "solver_bases": [
+   [
+    "S._loops.Codes(ratings=('GOV'.loop.decider.session._cg.[2]",
+    598,
+    1136,
+    1734
+   ]
+  ]
+ },
+ "restarts": {
+  "replay": {
+   "worst_rel": 0.0,
+   "months_differing": 0,
+   "period_s": 0.10808329099927505,
+   "share_of_full": 0.0084892332620893
+  },
+  "cold": {
+   "worst_rel": 0.0,
+   "months_differing": 0,
+   "period_s": 0.15305624999928114,
+   "share_of_full": 0.012021564077589643
+  },
+  "warm": {
+   "worst_rel": 0.0,
+   "months_differing": 0,
+   "period_s": 0.16161015500074427,
+   "share_of_full": 0.012693417184464968
+  }
+ }
+}

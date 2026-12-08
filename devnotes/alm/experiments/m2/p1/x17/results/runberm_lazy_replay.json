@@ -1,0 +1,62 @@
+{
+ "run": "runberm",
+ "variant": "lazy",
+ "mode": "replay",
+ "loadavg_start": [
+  1.58251953125,
+  1.96630859375,
+  1.869140625
+ ],
+ "loop_s": 3.3778106390000175,
+ "kernel": {
+  "t_values": 0.41632417497385177,
+  "t_receipts": 0.0,
+  "t_mtm": 0.0,
+  "n_values": 1137,
+  "rows_values": 577470,
+  "n_receipts": 3881,
+  "n_mtm": 7762
+ },
+ "package_months_valued": 577470,
+ "values_s": null,
+ "vs_floor_1_04": null,
+ "identity": {
+  "months": 600,
+  "worst": {
+   "cash_rel": 0.0,
+   "cash_gross": 0.0,
+   "coll_rel": 0.0,
+   "coll_mtm": 0.0,
+   "units_abs": 0.0,
+   "units_rel": 0.0,
+   "value_rel": "not computed outside decisions",
+   "value_pre_rel": "not computed outside decisions",
+   "floor_rel": 0.0,
+   "need_rel": 0.0,
+   "receipts_rel": 0.0,
+   "plan_units_rel": 0.0,
+   "enc_abs": 0.0
+  },
+  "worst_month": {
+   "cash_rel": 0,
+   "cash_gross": 0,
+   "coll_rel": 0,
+   "coll_mtm": 0,
+   "units_abs": 0,
+   "units_rel": 0,
+   "value_rel": 599,
+   "value_pre_rel": 599,
+   "floor_rel": 0,
+   "need_rel": 0,
+   "receipts_rel": 0,
+   "plan_units_rel": 0,
+   "enc_abs": 0
+  },
+  "plan_mismatch_months": [],
+  "n_plan_mismatch": 0,
+  "cohort_mismatch": [],
+  "n_cohort_mismatch": 0,
+  "merge_mismatch": []
+ },
+ "final_carry_equal": true
+}

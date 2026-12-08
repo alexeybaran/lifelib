@@ -1,0 +1,146 @@
+{
+ "run": "2",
+ "exercised": {
+  "months": 600,
+  "plan_methods": {
+   "none": 551,
+   "lp": 49
+  },
+  "receipts_haircut_months": 0,
+  "sale_haircut_months": 0,
+  "funding_months": 0,
+  "funding_after_decision": 0,
+  "reinvest_buy_months": 0,
+  "merge_months": 0,
+  "sweep_months": 598,
+  "vm_months": 600,
+  "encumbered_months": 0,
+  "shortfall_months": 0,
+  "limit_breach_months": 89,
+  "matured_drop_months": 125,
+  "matured_rows": 9743,
+  "sale_mode": "pro_rata",
+  "operating_base": "current",
+  "buffer_use": "cash",
+  "buffer_method": "cashflow",
+  "buffer_mode": "net",
+  "between": "fund",
+  "merge": "MergePolicy(at_decisions=False, threshold=0)",
+  "haircuts": null,
+  "opening": "Scaled",
+  "strategy": "mandate",
+  "reproducibility": "fast"
+ },
+ "identity": {
+  "months": 600,
+  "worst": {
+   "cash_rel": 0.0,
+   "cash_gross": 0.0,
+   "coll_rel": 0.0,
+   "coll_mtm": 0.0,
+   "units_abs": 0.0,
+   "units_rel": 0.0,
+   "value_rel": 0.0,
+   "value_pre_rel": 0.0,
+   "floor_rel": 0.0,
+   "need_rel": 0.0,
+   "receipts_rel": 0.0,
+   "plan_units_rel": 0.0,
+   "enc_abs": 0.0
+  },
+  "worst_month": {
+   "cash_rel": 0,
+   "cash_gross": 0,
+   "coll_rel": 0,
+   "coll_mtm": 0,
+   "units_abs": 0,
+   "units_rel": 0,
+   "value_rel": 0,
+   "value_pre_rel": 0,
+   "floor_rel": 0,
+   "need_rel": 0,
+   "receipts_rel": 0,
+   "plan_units_rel": 0,
+   "enc_abs": 0
+  },
+  "plan_mismatch_months": [],
+  "n_plan_mismatch": 0,
+  "cohort_mismatch": [],
+  "n_cohort_mismatch": 0,
+  "merge_mismatch": []
+ },
+ "shortfall_worst_rel": 0.0,
+ "limit_breach_key_mismatch_months": 0,
+ "limit_breach_share_worst_abs": 0.0,
+ "decision_records_worst_rel": {
+  "buffer": 0.0,
+  "floor": 0.0,
+  "n_offered": 0.0,
+  "liquidity_after_decision": 0.0,
+  "buffer_after": 0.0,
+  "reinvest_sold": 0.0
+ },
+ "n_decisions": 49,
+ "decision_inputs": {
+  "11": {
+   "as_of": 0.0,
+   "cash": 0.0,
+   "fx": 0.0,
+   "liab_value_ccy": 0.0,
+   "liab_kr": 0.0,
+   "liab_lad": 0.0,
+   "floor": 0.0,
+   "buffer": 0.0,
+   "window": 0.0,
+   "collateral_received": 0.0,
+   "held": {
+    "worst_rel": 0.0,
+    "differing": []
+   },
+   "cand": {
+    "worst_rel": 0.0,
+    "differing": []
+   }
+  },
+  "299": {
+   "as_of": 0.0,
+   "cash": 0.0,
+   "fx": 0.0,
+   "liab_value_ccy": 0.0,
+   "liab_kr": 0.0,
+   "liab_lad": 0.0,
+   "floor": 0.0,
+   "buffer": 0.0,
+   "window": 0.0,
+   "collateral_received": 0.0,
+   "held": {
+    "worst_rel": 0.0,
+    "differing": []
+   },
+   "cand": {
+    "worst_rel": 0.0,
+    "differing": []
+   }
+  },
+  "587": {
+   "as_of": 0.0,
+   "cash": 0.0,
+   "fx": 0.0,
+   "liab_value_ccy": 0.0,
+   "liab_kr": 0.0,
+   "liab_lad": 0.0,
+   "floor": 0.0,
+   "buffer": 0.0,
+   "window": 0.0,
+   "collateral_received": 0.0,
+   "held": {
+    "worst_rel": 0.0,
+    "differing": []
+   },
+   "cand": {
+    "worst_rel": 0.0,
+    "differing": []
+   }
+  }
+ }
+}

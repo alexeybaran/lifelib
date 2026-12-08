@@ -1,0 +1,96 @@
+{
+ "run": "run4",
+ "L": 37,
+ "checkpoint_month": 196,
+ "period": [
+  197,
+  233
+ ],
+ "methods": {
+  "197": "none",
+  "198": "reinvest",
+  "199": "none",
+  "200": "none",
+  "201": "none",
+  "202": "none",
+  "203": "lp",
+  "204": "reinvest",
+  "205": "none",
+  "206": "none",
+  "207": "none",
+  "208": "none",
+  "209": "none",
+  "210": "reinvest",
+  "211": "none",
+  "212": "none",
+  "213": "none",
+  "214": "none",
+  "215": "lp",
+  "216": "reinvest",
+  "217": "none",
+  "218": "none",
+  "219": "none",
+  "220": "none",
+  "221": "none",
+  "222": "reinvest",
+  "223": "none",
+  "224": "none",
+  "225": "none",
+  "226": "none",
+  "227": "lp",
+  "228": "reinvest",
+  "229": "none",
+  "230": "none",
+  "231": "none",
+  "232": "none",
+  "233": "fund"
+ },
+ "full_run_s": 10.633261455999673,
+ "second_full_run_vs_first": [
+  0.0,
+  0
+ ],
+ "checkpoint_bytes": 10389147,
+ "checkpoint_parts_bytes": {
+  "books": 2373924,
+  "receipts_tables": 8001995,
+  "rest": 15063
+ },
+ "strategy_bytes": null,
+ "strategy_pickle_error": [
+  "AttributeError: Can't get local object 'decision_data.<locals>.<lambda>'",
+  "deepcopy: TypeError: cannot pickle 'highspy._core.HighsBasis' object"
+ ],
+ "strategy_attr_bytes": {
+  "params": 1560,
+  "_loops": "AttributeError: Can't get local object 'decision_data.<locals>.<lambda>'",
+  "solver_bases": [
+   [
+    "S._loops.Codes(ratings=('GOV'.loop.decider.session._cg.[2]",
+    622,
+    1136,
+    1758
+   ]
+  ]
+ },
+ "restarts": {
+  "replay": {
+   "worst_rel": 0.0,
+   "months_differing": 0,
+   "period_s": 0.29111551200003305,
+   "share_of_full": 0.02737781942113114
+  },
+  "cold": {
+   "worst_rel": 0.0,
+   "months_differing": 0,
+   "period_s": 0.46037325099860027,
+   "share_of_full": 0.0432955827244181
+  },
+  "warm": {
+   "worst_rel": 0.0,
+   "months_differing": 0,
+   "period_s": 0.5152429179997853,
+   "share_of_full": 0.04845577437664401
+  }
+ }
+}

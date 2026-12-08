@@ -1,0 +1,116 @@
+{
+ "run": "runberm",
+ "mode": "strategy",
+ "factors": [
+  0.8,
+  0.9,
+  1.0,
+  1.1,
+  1.2
+ ],
+ "stats": {
+  "config": "lockstep",
+  "n_runs": 5,
+  "total_s": 27.067467672999555,
+  "values_s": 2.8750779779384175,
+  "rows_served": 10099115,
+  "n_values": 16319,
+  "receipts_s": 0.9425179720146843,
+  "mtm_s": 0.2342701132838556,
+  "per_run": [],
+  "universe": {
+   "rows_computed": 3156381,
+   "rows_served": 10074115,
+   "tables": 30,
+   "sources": 50,
+   "table_bytes": 2889230,
+   "peak_bytes": 2898041,
+   "slots_pkg": 17309,
+   "slots_leg": 19314,
+   "source_pkg": 54294
+  },
+  "shared_decisions": 49
+ },
+ "indep_stats": {
+  "config": "indep",
+  "n_runs": 5,
+  "total_s": 30.92478160399878,
+  "values_s": 4.085327863025668,
+  "rows_served": 10099115,
+  "n_values": 16319,
+  "receipts_s": 0.976669647898234,
+  "mtm_s": 0.32227196508938505,
+  "per_run": [
+   {
+    "loop_s": 5.910405976999755,
+    "values_s": 0.33499552798457444,
+    "rows": 382926
+   },
+   {
+    "loop_s": 6.429619833999823,
+    "values_s": 0.9232523799328192,
+    "rows": 2259589
+   },
+   {
+    "loop_s": 6.2016431230003946,
+    "values_s": 0.9189296470085537,
+    "rows": 2454801
+   },
+   {
+    "loop_s": 6.121965370000908,
+    "values_s": 0.9443041870090383,
+    "rows": 2493372
+   },
+   {
+    "loop_s": 6.261125586999697,
+    "values_s": 0.9638461210906826,
+    "rows": 2508427
+   }
+  ]
+ },
+ "vs_indep": [
+  {
+   "factor": 0.8,
+   "worst_abs": 0.0,
+   "months_differing": 0
+  },
+  {
+   "factor": 0.9,
+   "worst_abs": 0.0,
+   "months_differing": 0
+  },
+  {
+   "factor": 1.0,
+   "worst_abs": 0.0,
+   "months_differing": 0
+  },
+  {
+   "factor": 1.1,
+   "worst_abs": 0.0,
+   "months_differing": 0
+  },
+  {
+   "factor": 1.2,
+   "worst_abs": 0.0,
+   "months_differing": 0
+  }
+ ],
+ "capture_identity_factor1": {
+  "worst": {
+   "cash_rel": 0.0,
+   "cash_gross": 0.0,
+   "coll_rel": 0.0,
+   "coll_mtm": 0.0,
+   "units_abs": 0.0,
+   "units_rel": 0.0,
+   "value_rel": 0.0,
+   "value_pre_rel": 0.0,
+   "floor_rel": 0.0,
+   "need_rel": 0.0,
+   "receipts_rel": 0.0,
+   "plan_units_rel": 0.0,
+   "enc_abs": 0.0
+  },
+  "n_plan_mismatch": 0
+ }
+}

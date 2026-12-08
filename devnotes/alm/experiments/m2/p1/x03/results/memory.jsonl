@@ -1,0 +1,12 @@
+{"run": 0, "level": "none", "sink": "memory", "months": 120, "loop_peak_mb": 13.279431343078613, "end_retained_mb": 3.1186141967773438, "out_mb": 0.0, "maxrss_mb": 340.36328125}
+{"run": 0, "level": "class", "sink": "memory", "months": 120, "loop_peak_mb": 13.465808868408203, "end_retained_mb": 3.486967086791992, "out_mb": 0.07598876953125, "maxrss_mb": 341.04296875}
+{"run": 0, "level": "instrument", "sink": "memory", "months": 120, "loop_peak_mb": 45.284690856933594, "end_retained_mb": 40.68474578857422, "out_mb": 37.29945373535156, "maxrss_mb": 373.8828125}
+{"run": 0, "level": "instrument", "sink": "stream", "months": 120, "loop_peak_mb": 13.410310745239258, "end_retained_mb": 3.264370918273926, "out_mb": 37.352477073669434, "maxrss_mb": 340.74609375}
+{"run": 0, "level": "none", "sink": "memory", "months": 300, "loop_peak_mb": 33.03248119354248, "end_retained_mb": 14.864336967468262, "out_mb": 0.0, "maxrss_mb": 360.4453125}
+{"run": 0, "level": "class", "sink": "memory", "months": 300, "loop_peak_mb": 33.696255683898926, "end_retained_mb": 15.60179615020752, "out_mb": 0.189971923828125, "maxrss_mb": 360.5703125}
+{"run": 0, "level": "instrument", "sink": "memory", "months": 300, "loop_peak_mb": 121.4692611694336, "end_retained_mb": 103.04379272460938, "out_mb": 87.6526107788086, "maxrss_mb": 452.421875}
+{"run": 0, "level": "instrument", "sink": "stream", "months": 300, "loop_peak_mb": 34.23823070526123, "end_retained_mb": 15.061930656433105, "out_mb": 87.78455448150635, "maxrss_mb": 361.50390625}
+{"run": 0, "level": "none", "sink": "memory", "months": 600, "loop_peak_mb": 53.904022216796875, "end_retained_mb": 24.205357551574707, "out_mb": 0.0, "maxrss_mb": 382.953125}
+{"run": 0, "level": "class", "sink": "memory", "months": 600, "loop_peak_mb": 55.08459949493408, "end_retained_mb": 29.22444438934326, "out_mb": 0.37994384765625, "maxrss_mb": 383.375}
+{"run": 0, "level": "instrument", "sink": "memory", "months": 600, "loop_peak_mb": 227.79064083099365, "end_retained_mb": 202.53513050079346, "out_mb": 173.62891387939453, "maxrss_mb": 562.390625}
+{"run": 0, "level": "instrument", "sink": "stream", "months": 600, "loop_peak_mb": 55.11630439758301, "end_retained_mb": 24.31704807281494, "out_mb": 173.89308834075928, "maxrss_mb": 383.9375}

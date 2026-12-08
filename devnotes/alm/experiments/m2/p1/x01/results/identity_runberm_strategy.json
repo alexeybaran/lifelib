@@ -1,0 +1,458 @@
+{
+ "run": "runberm",
+ "mode": "strategy",
+ "capture": "/root/alm_build/m2/capture",
+ "opening": {
+  "q_abs": 0.0,
+  "cohorts_equal": true,
+  "cash_abs": 0.0,
+  "coll_abs": 0.0,
+  "value_rel": 0.0
+ },
+ "summary": {
+  "months": 600,
+  "worst": {
+   "cash_rel": 0.0,
+   "cash_gross": 0.0,
+   "coll_rel": 0.0,
+   "coll_mtm": 0.0,
+   "units_abs": 0.0,
+   "units_rel": 0.0,
+   "value_rel": 0.0,
+   "value_pre_rel": 0.0,
+   "floor_rel": 0.0,
+   "need_rel": 0.0,
+   "receipts_rel": 0.0,
+   "plan_units_rel": 0.0,
+   "enc_abs": 0.0
+  },
+  "worst_month": {
+   "cash_rel": 0,
+   "cash_gross": 0,
+   "coll_rel": 0,
+   "coll_mtm": 0,
+   "units_abs": 0,
+   "units_rel": 0,
+   "value_rel": 0,
+   "value_pre_rel": 0,
+   "floor_rel": 0,
+   "need_rel": 0,
+   "receipts_rel": 0,
+   "plan_units_rel": 0,
+   "enc_abs": 0
+  },
+  "plan_mismatch_months": [],
+  "n_plan_mismatch": 0,
+  "cohort_mismatch": [],
+  "n_cohort_mismatch": 0,
+  "merge_mismatch": []
+ },
+ "seconds": {
+  "setup": 0.24913256100080616,
+  "loop": 6.513756119000391
+ },
+ "kernel": {
+  "t_values": 0.0,
+  "t_receipts": 0.0,
+  "t_mtm": 0.0,
+  "n_values": 3931,
+  "rows_values": 3253543,
+  "n_receipts": 3881,
+  "n_mtm": 7763
+ },
+ "note": "functional run, not a timing measurement",
+ "decisions": {
+  "11": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 1.2064991699908464e-09,
+   "method": "rule"
+  },
+  "23": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 1.1798153477439497e-10,
+   "method": "rule"
+  },
+  "35": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -1.6212593206277326e-06,
+   "method": "rule+fund"
+  },
+  "47": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 2.555758029941328e-11,
+   "method": "rule"
+  },
+  "59": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 0.20004384359880012,
+   "method": "rule"
+  },
+  "71": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -5.244351302877148e-07,
+   "method": "rule+fund"
+  },
+  "83": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -3.785860513971784e-13,
+   "method": "rule"
+  },
+  "95": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -2.0455897764802555e-06,
+   "method": "rule+fund"
+  },
+  "107": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 3.1072218633781174e-11,
+   "method": "rule"
+  },
+  "119": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 2.122570085874758e-12,
+   "method": "rule"
+  },
+  "131": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -9.960969046436674e-07,
+   "method": "rule+fund"
+  },
+  "143": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -4.949809061238764e-07,
+   "method": "rule+fund"
+  },
+  "155": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 2.951483382376675e-11,
+   "method": "rule"
+  },
+  "167": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 3.86533226740401e-12,
+   "method": "rule"
+  },
+  "179": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 2.1823590544720984e-11,
+   "method": "rule"
+  },
+  "191": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -3.410125888449862e-12,
+   "method": "rule"
+  },
+  "203": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 6.1327804284846396e-12,
+   "method": "rule"
+  },
+  "215": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 7.366179815839133e-12,
+   "method": "rule"
+  },
+  "227": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -2.5202494322781785e-11,
+   "method": "rule"
+  },
+  "239": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 2.7950970863613083e-11,
+   "method": "rule"
+  },
+  "251": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 1.0654910925452554e-11,
+   "method": "rule"
+  },
+  "263": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -3.116540210453431e-11,
+   "method": "rule"
+  },
+  "275": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 1.5454430476966684e-10,
+   "method": "rule"
+  },
+  "287": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -4.34633162793574e-11,
+   "method": "rule"
+  },
+  "299": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -3.73188403430612e-11,
+   "method": "rule"
+  },
+  "311": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 6.220849602436489e-12,
+   "method": "rule"
+  },
+  "323": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 6.108842945384829e-11,
+   "method": "rule"
+  },
+  "335": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -5.3743354618036e-12,
+   "method": "rule"
+  },
+  "347": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -3.6391098630603405e-11,
+   "method": "rule"
+  },
+  "359": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -2.0246915255484055e-11,
+   "method": "rule"
+  },
+  "371": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 5.044853423896711e-13,
+   "method": "rule"
+  },
+  "383": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 1.1723955140041653e-13,
+   "method": "rule"
+  },
+  "395": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -5.574918304773746e-11,
+   "method": "rule"
+  },
+  "407": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -4.298783551348606e-11,
+   "method": "rule"
+  },
+  "419": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 1.5158008181970217e-10,
+   "method": "rule"
+  },
+  "431": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 5.858424856342026e-11,
+   "method": "rule"
+  },
+  "443": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -4.907008133159252e-11,
+   "method": "rule"
+  },
+  "455": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 1.8339108009968186e-11,
+   "method": "rule"
+  },
+  "467": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -8.565592679588008e-11,
+   "method": "rule"
+  },
+  "479": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 7.052136652418994e-11,
+   "method": "rule"
+  },
+  "491": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -1.346975864180422e-10,
+   "method": "rule"
+  },
+  "503": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 2.8123281481384765e-11,
+   "method": "rule"
+  },
+  "515": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -8.844835974741727e-11,
+   "method": "rule"
+  },
+  "527": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 5.989875262457645e-11,
+   "method": "rule"
+  },
+  "539": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 8.169109833033872e-11,
+   "method": "rule"
+  },
+  "551": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -5.943689984633238e-11,
+   "method": "rule"
+  },
+  "563": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -2.843592028511921e-11,
+   "method": "rule"
+  },
+  "575": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": -1.6721202200642438e-10,
+   "method": "rule"
+  },
+  "587": {
+   "buffer": 0.0,
+   "floor": 0.0,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 6.588152245967649e-11,
+   "method": "rule"
+  }
+ }
+}
