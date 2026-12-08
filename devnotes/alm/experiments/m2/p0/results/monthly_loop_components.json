@@ -1,0 +1,270 @@
+{
+ "0": {
+  "components": [
+   {
+    "component": "Monthly valuation of the book",
+    "cls": "monthly",
+    "share": 1.0,
+    "measured_s": 1.4836040887819057,
+    "counted_measured_s": 1.4836040887819057,
+    "counted_predicted_s": 1.1756738467036847,
+    "why": "assetlib.values per held cohort per month (val(d, t)); every cohort every month under valuation all"
+   },
+   {
+    "component": "Receipts per cohort per month",
+    "cls": "monthly",
+    "share": 1.0,
+    "measured_s": 0.22394966193705662,
+    "counted_measured_s": 0.22394966193705662,
+    "counted_predicted_s": 0.13169561939649535,
+    "why": "portfoliolib.receipts_ccy"
+   },
+   {
+    "component": "Collateral and netting",
+    "cls": "share",
+    "share": 0.8319,
+    "measured_s": 0.18163320080391074,
+    "counted_measured_s": 0.15110258713557345,
+    "counted_predicted_s": 0.08059173735439833,
+    "why": "mtm_by_netting: mtm(t, False) and mtm(t, True) per cohort per month are monthly; the rest (stress revaluation at decisions) is not"
+   },
+   {
+    "component": "Trade application",
+    "cls": "share",
+    "share": 0.9245,
+    "measured_s": 0.24195939044739445,
+    "counted_measured_s": 0.22369127005922446,
+    "counted_predicted_s": 0.12183389495393895,
+    "why": "portfoliolib.apply in qty_pre every month; once more per decision (held_after_decision)"
+   },
+   {
+    "component": "Plan checks",
+    "cls": "share",
+    "share": 0.9231,
+    "measured_s": 0.05683357113214975,
+    "counted_measured_s": 0.052461757968138234,
+    "counted_predicted_s": 0.05254889451571802,
+    "why": "check_applied every month; take_plan at decisions"
+   },
+   {
+    "component": "Funding sale",
+    "cls": "monthly",
+    "share": 1.0,
+    "measured_s": 0.024372162304776127,
+    "counted_measured_s": 0.024372162304776127,
+    "counted_predicted_s": 0.00594488262503234,
+    "why": "strategy.fund in funding months"
+   },
+   {
+    "component": "Model code in the run (Cells)",
+    "cls": "share",
+    "share": 0.8939,
+    "measured_s": 0.630609589363196,
+    "counted_measured_s": 0.5637215022607011,
+    "counted_predicted_s": 0.5767835678732137,
+    "why": "Cell evaluations of the run phase: monthly 52531 + path per month 2764 of 61856 (decision Cells 6561); read-back Cells (7200) are in the report phase"
+   },
+   {
+    "component": "Derivative valuation (margin, stresses)",
+    "cls": "decision",
+    "share": 0.0,
+    "measured_s": 0.4293488719256013,
+    "counted_measured_s": 0.0,
+    "counted_predicted_s": 0.0,
+    "why": "helpers.dval: in valuation all only the stresses at decisions call it (bins: 4 calls per 12-month block on the opening cohort); monthly margin reads val.pvd"
+   },
+   {
+    "component": "Cohort creation and merging",
+    "cls": "decision",
+    "share": 0.0,
+    "measured_s": 0.01352002904644271,
+    "counted_measured_s": 0.0,
+    "counted_predicted_s": 0.0,
+    "why": "new cohort per decision"
+   },
+   {
+    "component": "Scenario path, fixings, market Cells",
+    "cls": "path",
+    "share": 0.0,
+    "measured_s": 0.48681172268652034,
+    "counted_measured_s": 0.0,
+    "counted_predicted_s": 0.0,
+    "why": "per path; an input of the step"
+   },
+   {
+    "component": "Market contexts",
+    "cls": "path",
+    "share": 0.0,
+    "measured_s": 0.1760256382972562,
+    "counted_measured_s": 0.0,
+    "counted_predicted_s": 0.0,
+    "why": "per node / shock; an input of the step"
+   },
+   {
+    "component": "Read-back: Cells (limit check and the rest)",
+    "cls": "readback",
+    "share": 0.0,
+    "measured_s": 3.3869508490094327,
+    "counted_measured_s": 0.0,
+    "counted_predicted_s": 0.0,
+    "why": "month_row after the run; reported beside"
+   },
+   {
+    "component": "Read-back: library",
+    "cls": "readback",
+    "share": 0.0,
+    "measured_s": 0.19815940799056372,
+    "counted_measured_s": 0.0,
+    "counted_predicted_s": 0.0,
+    "why": "month_row after the run"
+   }
+  ],
+  "monthly_loop_measured_s": 2.722903030447376,
+  "monthly_loop_predicted_s": 2.1450724434224813,
+  "run_phase_s": 8.561508424999829,
+  "readback_s": 3.5851102569999966,
+  "whole_run_median_s": 13.929956967999715,
+  "cells": {
+   "monthly": 52531,
+   "decision": 6561,
+   "readback": 7200,
+   "path_monthly": 2764
+  },
+  "cohort_months": 11987,
+  "package_months": 2528121
+ },
+ "2": {
+  "components": [
+   {
+    "component": "Monthly valuation of the book",
+    "cls": "monthly",
+    "share": 1.0,
+    "measured_s": 1.1804004102533807,
+    "counted_measured_s": 1.1804004102533807,
+    "counted_predicted_s": 1.3121779461931777,
+    "why": "assetlib.values per held cohort per month (val(d, t)); every cohort every month under valuation all"
+   },
+   {
+    "component": "Receipts per cohort per month",
+    "cls": "monthly",
+    "share": 1.0,
+    "measured_s": 0.252883196120208,
+    "counted_measured_s": 0.252883196120208,
+    "counted_predicted_s": 0.1338315938742046,
+    "why": "portfoliolib.receipts_ccy"
+   },
+   {
+    "component": "Collateral and netting",
+    "cls": "share",
+    "share": 0.832,
+    "measured_s": 0.1771005851710951,
+    "counted_measured_s": 0.14734200788715066,
+    "counted_predicted_s": 0.08325788440496047,
+    "why": "mtm_by_netting: mtm(t, False) and mtm(t, True) per cohort per month are monthly; the rest (stress revaluation at decisions) is not"
+   },
+   {
+    "component": "Trade application",
+    "cls": "share",
+    "share": 0.9245,
+    "measured_s": 0.17874451035397013,
+    "counted_measured_s": 0.1652491621146103,
+    "counted_predicted_s": 0.1256780290384165,
+    "why": "portfoliolib.apply in qty_pre every month; once more per decision (held_after_decision)"
+   },
+   {
+    "component": "Plan checks",
+    "cls": "share",
+    "share": 0.9245,
+    "measured_s": 0.06294265854760907,
+    "counted_measured_s": 0.058190439335231804,
+    "counted_predicted_s": 0.05255256618213915,
+    "why": "check_applied every month; take_plan at decisions"
+   },
+   {
+    "component": "Funding sale",
+    "cls": "monthly",
+    "share": 1.0,
+    "measured_s": 0.0001522000390173533,
+    "counted_measured_s": 0.0001522000390173533,
+    "counted_predicted_s": 0.00012210335948156955,
+    "why": "strategy.fund in funding months"
+   },
+   {
+    "component": "Model code in the run (Cells)",
+    "cls": "share",
+    "share": 0.8938,
+    "measured_s": 0.6595022177674534,
+    "counted_measured_s": 0.5894720127867452,
+    "counted_predicted_s": 0.6078061291548456,
+    "why": "Cell evaluations of the run phase: monthly 52044 + path per month 2728 of 61279 (decision Cells 6507); read-back Cells (7200) are in the report phase"
+   },
+   {
+    "component": "Derivative valuation (margin, stresses)",
+    "cls": "decision",
+    "share": 0.0,
+    "measured_s": 0.5361972802540951,
+    "counted_measured_s": 0.0,
+    "counted_predicted_s": 0.0,
+    "why": "helpers.dval: in valuation all only the stresses at decisions call it (bins: 4 calls per 12-month block on the opening cohort); monthly margin reads val.pvd"
+   },
+   {
+    "component": "Cohort creation and merging",
+    "cls": "decision",
+    "share": 0.0,
+    "measured_s": 0.01696309096718455,
+    "counted_measured_s": 0.0,
+    "counted_predicted_s": 0.0,
+    "why": "new cohort per decision"
+   },
+   {
+    "component": "Scenario path, fixings, market Cells",
+    "cls": "path",
+    "share": 0.0,
+    "measured_s": 0.48039254128335007,
+    "counted_measured_s": 0.0,
+    "counted_predicted_s": 0.0,
+    "why": "per path; an input of the step"
+   },
+   {
+    "component": "Market contexts",
+    "cls": "path",
+    "share": 0.0,
+    "measured_s": 0.17339585845845762,
+    "counted_measured_s": 0.0,
+    "counted_predicted_s": 0.0,
+    "why": "per node / shock; an input of the step"
+   },
+   {
+    "component": "Read-back: Cells (limit check and the rest)",
+    "cls": "readback",
+    "share": 0.0,
+    "measured_s": 0.996155743218319,
+    "counted_measured_s": 0.0,
+    "counted_predicted_s": 0.0,
+    "why": "month_row after the run; reported beside"
+   },
+   {
+    "component": "Read-back: library",
+    "cls": "readback",
+    "share": 0.0,
+    "measured_s": 0.1675699157816463,
+    "counted_measured_s": 0.0,
+    "counted_predicted_s": 0.0,
+    "why": "month_row after the run"
+   }
+  ],
+  "monthly_loop_measured_s": 2.393689428536344,
+  "monthly_loop_predicted_s": 2.3154262522072253,
+  "run_phase_s": 9.724008979000018,
+  "readback_s": 1.1637256589999652,
+  "whole_run_median_s": 12.817397677999907,
+  "cells": {
+   "monthly": 52044,
+   "decision": 6507,
+   "readback": 7200,
+   "path_monthly": 2728
+  },
+  "cohort_months": 11831,
+  "package_months": 675155
+ }
+}

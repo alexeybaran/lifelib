@@ -4,7 +4,8 @@ Plan: `../../PLAN-M2.md` (v7). Owner approved proceeding on 2026-12-08. Layout o
 
 | Item | Worker | State | Result |
 |---|---|---|---|
-| P0 A1 prior-evidence table | A | started 2026-12-08 | |
-| P0 A2 specification of X1 | A | started 2026-12-08 | |
-| P0 A3 capture of comparator runs | A | started 2026-12-08 | |
+| P0 A1 prior-evidence table | A | done, reviewed | `p0/PRIOR-EVIDENCE.md`; seven scope corrections |
+| P0 A2 specification of X1 | A | done, reviewed | `p0/X1-SPEC.md`; speed rule restated; thresholds fixed |
+| P0 A3 capture of comparator runs | A | done: pass, reviewed | `p0/RECORD.md`; replay reproduces both runs |
 | P0 B1 platform spike (PC1, PC2+PC3, PC5) | B | started 2026-12-08 | |
+| P1-A step harness: identities with replayed plans, X2, X1, X17, X3, X6, X15 | A2 | started 2026-12-08 | |

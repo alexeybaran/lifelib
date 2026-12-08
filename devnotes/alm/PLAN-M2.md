@@ -423,10 +423,10 @@ Thresholds marked (P0) are fixed from the component budget before P1 starts.
 | S0 | A compiled block can sit inside a live and an exported assembly | P0 spike on a toy model | works, or the needed change is identified and sized | J, the role of each runtime |
 | H1 | The step contract reproduces Milestone I's granular results; its monthly loop is several times cheaper than Milestone I's; with the loop in a function memory is flat in months, with months as Cells it is not | X1: the step on the real W1 instruments and one path, valuation included, run both ways (A2c, A2s) in live, exported and compiled form; time of the monthly loop, whole-run time, peak memory at 120, 300 and 600 months, and scaling in instruments (1,000 to 20,000) | results equal to T-1; monthly loop ≥ 3x cheaper than the component model of Milestone I; memory as hypothesised | A, and with it B, G, J |
 | H2 | Every monthly rule in Milestone I can be stated on the stacked book | X2: inventory from the code (priority funding sale, gross stressed buffer, reinvestment struck on the month's market, order-dependent receipts haircut, netting, encumbrance, holding-period haircuts), each implemented on the harness | each reproduces Milestone I's figures | A |
-| H3 | Aggregated output costs clearly less than full detail, and each level costs in proportion | X3: X1 harness with output at portfolio, class, cohort and instrument level, in memory and streamed; time and peak memory at each | aggregated run within (P0) of the same run emitting nothing; memory flat in months; detail sums equal aggregates to T-1 | B |
+| H3 | Aggregated output costs clearly less than full detail, and each level costs in proportion | X3: X1 harness with output at portfolio, class, cohort and instrument level, in memory and streamed; time and peak memory at each | default aggregated output adds ≤ 10 % to the step's monthly loop and ≤ 0.10 s per 600-month run; memory flat in months; detail sums equal aggregates to T-1 | B |
 | H4 | Detail after the fact can be had by re-running from a checkpoint with recorded trades | X6 (in P1, on the X1 harness): re-run a period containing a funding sale, a reinvestment and an optimised decision; compare with a full detail run | equal to T-1; cost about one period's share of a run | B3, the carry definition |
-| H5 | Per-path tables pay only when runs share a path | X7: R4-style repeated runs with and without A3; time and memory | measured; adopted only if the gain exceeds (P0) at acceptable memory | A3 |
-| H6 | The existing optimiser layer extends to quadratic and integer problems and states all six problems plainly | X4 gap test | all six stated without workarounds; build time per decision within (P0); otherwise D3 | D |
+| H5 | Per-path tables pay only when runs share a path | X7: R4-style repeated runs with and without A3; time and memory | adopted only if a nine-path nested example needs ≥ 15 % less CPU with ≤ 150 MB more per worker | A3 |
+| H6 | The existing optimiser layer extends to quadratic and integer problems and states all six problems plainly | X4 gap test | all seven stated without workarounds; linear build ≤ 10 ms per decision at about 5,000 held and 1,000 candidates, quadratic and integer builds ≤ 2x that, build always below solve time; otherwise D3 or D4 | D |
 | H7 | Fixed proportions is closed form and negligible in cost | X10 | under 1 ms per decision at W1 size; passes the existing plan checks | C |
 | H8 | Builder functions are the easiest assembly style | X12, **before the skeleton fixes a style**: three workers, one style each (E1, E2, E3), write R1 and one variant on stub libraries | fewest lines, tokens and wrong turns; variant cost | E |
 | H9 | The supplier contract is general | X5: a second irregular asset of a different nature (a prepayable mortgage pool with path-dependent behaviour, modelled with a small kernel where ABS uses Cells) | no core edit; R3-style run reconciles | F |
@@ -437,6 +437,7 @@ Thresholds marked (P0) are fixed from the component budget before P1 starts.
 | H15 | A retention window keeps memory flat with months as Cells and re-reads of evicted months are exact | PC1 on a toy recursion, then inside X1 | memory flat from 120 to 600 months; evicted re-reads bit-equal exported and within tolerance compiled; fork suites pass | A2w, K |
 | H16 | A compiled block works as a component of a live and an exported model | PC2 + PC3 on a toy liability block stepped monthly | equal to the block compiled whole; changed inputs give fresh values | J, K |
 | H17 | A back-end protocol costs little and makes solvers interchangeable | X16, X4 through the protocol on two back ends | all seven problems on at least one back end; protocol overhead under 5 % of solve time; repeated solves identical | S-opt, D |
+| H18 | Valuation, the largest part of the monthly loop, can be cut several times without touching policies | X17 on the X1 harness: block valuation of per-unit values, month discount table, zero-unit rows skipped, value on demand | each measured against 1.04 s per run; results equal to T-1 | instruments, A3, outputs |
 | H14 | The libraries are easy to assemble | X11: R5 by an independent worker; change scenarios on both code bases | no library change for R5; no scenario materially harder than on Milestone I | the whole |
 
 Evidence class per component (how each firm choice is justified):
@@ -462,10 +463,17 @@ policies); scalar-Cell assets (rejected by earlier measurement); a new optimiser
 ## 9. How choices are made
 
 - Per component, a table of options against §3's measures, filled from the experiments.
-- Fixed in advance: the tolerance of T-1 and T-3; "the step's monthly loop must be at least 3x
-  cheaper than Milestone I's, measured against its component model, or a migration is not worth
-  it" (whole-run time is reported too but does not decide, since load, scenarios and liabilities
-  are common to all options); an option fails outright if it breaks T-1, T-2 or T-3, or if
+- Fixed in advance: the tolerance of T-1 and T-3, and the speed rule. The speed rule was restated
+  after P0 (`experiments/m2/p0/RECORD.md`): Milestone I's monthly loop costs 2.72 s (rule run) and
+  2.39 s (optimiser run); the same kernel calls with no model around them cost 1.36 s and 0.95 s,
+  of which valuation is 1.04 s on the rule run, so 3x on the whole loop is out of reach with
+  today's valuation kernel whatever the architecture. The rule is therefore in two parts.
+  **(a) Architecture:** the part of the monthly loop outside the kernels must be at least 3x
+  cheaper (≤ 0.45 s on the rule run, ≤ 0.48 s on the optimiser run), with kernel time per
+  instrument-month no worse and no more rows valued. **(b) Valuation (X17, independent of loop
+  placement):** per-unit values computed for a block of months in one call, a per-month
+  discount table, skipping rows with zero units, and valuing only in months where an output or a
+  policy needs a value; each measured against the 1.04 s. Whole-run time is reported alongside; an option fails outright if it breaks T-1, T-2 or T-3, or if
   changing an assembly forces a rebuild of anything but a compiled Cell block.
 - Flexibility is decided by G-3 and G-4 carried out on both code bases.
 - I make each choice and write its justification; the owner accepts or sends it back at two gates.
@@ -516,6 +524,20 @@ passing; no strategy behaviour tuned; no pull requests, nothing upstream.
 | HiGHS cannot solve quadratic problems with integers; PuLP syntax has no quadratic terms; multi-period problems missing | Stated; D4 added; a seventh, two-period problem added to the gap test |
 | Order biased two choices; a circular threshold; scale memory unmeasured; P2 uncosted | X12 before the skeleton with one worker per style; X13's threshold fixed; R5 measures memory over 1,000 scenarios; P2 builds compiled form once |
 | Minor: fixed proportions did not say what is bought when bonds mature | C1's definition, to be written in X10: proceeds are reinvested to target weights in each group's current candidates, pro rata |
+
+## 14. What P0 (worker A) changed
+
+Reviewed in `experiments/m2/REVIEWS.md`; evidence in `experiments/m2/p0/`.
+
+| Finding | Change |
+|---|---|
+| The 3x rule on the whole monthly loop cannot be met with today's valuation kernel | Speed rule restated in two parts (§9); X17 and H18 added |
+| The optimiser run reuses the solver's basis between decisions; that state lives outside Cells and cannot be pickled | The carry stores the basis as arrays, or a restart from a checkpoint solves cold; re-runs replay recorded trades in any case |
+| With the step making its own optimiser decisions, a 1e-16 input difference can change the solution by about 1e-9 | T-1 holds at 1e-12 for the rule run and for the optimiser run with captured plans replayed; the optimiser run deciding for itself is compared against a recapture in exact (cold) mode |
+| Month order: the code sweeps foreign cash after variation margin (the docstring says before) | The step follows the code (`p0/X1-SPEC.md` §2) |
+| Scope corrections | The linear optimiser engine is already in the core; only the PuLP-syntax layer is outside it. Limits and allocation buckets are strategy parameters. Reinvestment between decisions goes to the weights measured after the latest decision and is off by default. Merging covers regular instruments only, not supplied rows. The least-feasible search is in the core; the Bermuda search and the driver over paths are in the framework. Per-path tables already exist for the opening book. More collateral fields are reserved than listed (eligibility, haircuts, settlement lag, re-use) |
+| Thresholds | The "(P0)" placeholders of §8 are filled (H3, H5, H6) |
+| Budget | Reference assembly R1 with aggregated output: about 3.5 s per run against 13.93 s, of which the monthly loop 1.55 s (three lines are estimates) |
 
 ## 13. What the final critique and the last two owner directions changed (v7)
 
