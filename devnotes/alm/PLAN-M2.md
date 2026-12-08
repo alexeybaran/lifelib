@@ -1,6 +1,7 @@
 # Milestone II plan: selecting the target architecture
 
-Status: DRAFT for independent critique (2026-12-08). Nothing in this plan has been started.
+Status: DRAFT v2 (2026-12-08). Critiqued independently (`reviews/CRITIQUE-M2-plan.md`); §11 is my
+response and **supersedes §3.1, §7's order and §9** where they differ. Nothing has been started.
 Scope set by the owner: *"Next milestone should focus on selecting target architecture for the
 asset, portfolio and optimization libraries. The goal is high performance, flexibility and
 transparency. Assess which components are more static, which ones require iterative prototyping
@@ -360,3 +361,80 @@ changes, unless X6 shows one is required.
 6. **Questions for the owner**: must required assets be reported for every path; is a C compiler
    (or installing wheels) acceptable for users; is free-threaded Python an acceptable production
    target; which of the three calculations matters most.
+
+---------------------------------------------------------------------------------------------
+
+## 11. Response to the independent critique (v2; supersedes §3.1, the order of §7, and §9)
+
+The critique (`reviews/CRITIQUE-M2-plan.md`, 9 major and 16 minor findings) is accepted in
+substance. I spot-checked three of its claims against the code and they hold: the Bermuda
+default inner strategy is the optimiser, not the rule (`frameworks/bermuda/assumptions.py:25,114`);
+block receipts are realised cash on the path's fixings while ladders are expected values
+(`assetlib/risk.py:192`, `portfoliolib/decision.py:326`); and the rule already has an incremental
+book (`mandate/rules.py:54-210`). I did not re-derive its other figures.
+
+### 11.1 What was wrong in v1
+
+| Finding | Consequence for the plan |
+|---|---|
+| M1 Targets sit at or below the sum of components no experiment touches (trial 1.35 s; single projection 3.25 s untouched against a 3.5 s target; Bermuda path set-up about 4.95 s per path, three paths on one worker; ABS 11.7 s outside the loan kernel). The Bermuda targets were set on the rule, but the default is the optimiser. | **§3.1 is withdrawn.** Targets will be the column sums of a component budget (11.2), per calculation, with the optimiser as the Bermuda basis. |
+| M2 Several "new" options and experiments already exist or were already answered: scalar Cells for standard assets rejected in the first milestone (3.4–8.4x slower); call-boundary costs measured; compiled real-valued trial spaces and their release working; the rule's incremental book; a persistent warm solver model (`mandate/session.py`, strategy `fast`) that measured no gain; the loan kernel already profiled and threaded (run with `threads=1`). | A5/H3, H6 as a separate experiment, D5, X16 as designed are dropped. D2 is restated: profile the existing `_Book`, do not build one. A prior-evidence table goes into P0. |
+| M3 H10 would give decisions realised future fixings (look-ahead). The ladder is computed about 3.2 times per cohort per decision. | H10 is replaced by removing the duplicate ladder calls and stacking the held cohorts per decision. |
+| M4 The monthly chain is the most-changed code in the project (`core/model/cells_run.py`, 38 commits, nine owner policy decisions), so it is not static. | §4 is corrected: accounting **identities** are static (kernel candidates); monthly **policies** (buffer, floor, reinvestment, haircut schedule, funding, sweep) are iterative and stay in Python or Cells. A3 (block kernel) is ruled out at the desk: it would freeze them. |
+| M5 A missing axis: what state is retained and for how long. Keeping each month's arrays dominated the compiled monthly cost in an earlier experiment, and a retained trial costs about 450 MB. | New axis H (state retention and lifetimes), decided together with axis A; lazy views must be designed against it. |
+| M6 No optimised status quo was on the list, so the plan could not show a migration is needed; flexibility was measured on one side only. | New option **A1+** (11.3). Migration criterion: the new architecture must beat A1+ by at least 2x on the prioritised calculation. Change scenarios are chosen from the project's own history of changes to the monthly chain and are carried out on both code bases. |
+| M7 Compile and trace costs were left out: any Cell change is a full 4-minute rebuild and the trace sample must cover every new Cell; compiling the asset side gains nothing. | New option G4: compile only the liabilities (and ABS Cells); leave the asset and portfolio side uncompiled. §4.1's claim that policy changes never need a rebuild holds only for code outside Cells. |
+| M8 Monthly valuation is about 89 % arithmetic, so the "overhead, not arithmetic" premise is false for the largest monthly component, and X1 could pass by leaving it out. | X1 must include valuation, or is not run. Sharing per-unit values per path (A1+) is the lever for it. |
+| M9 Too many experiments (21) for a token-economy rule; the owner's answers come too late. | Experiments cut to the list in 11.4. Owner's questions first. |
+
+A fact the critique added: live modelx costs about 2.9 µs per Cell evaluation (measured by the
+reviewer on modelx 0.33.0), roughly 6x exported. §5's "not measured" is replaced by that figure.
+
+### 11.2 Revised first phase (P0): decide whether a migration is needed at all
+
+1. **Owner's answers** (§10 point 6), plus: which Bermuda inner strategy is the basis (the
+   default is the optimiser).
+2. **Component budget**, a desk exercise: for each prioritised calculation one row per measured
+   component of `perf/REPORT.md`, including path set-up and the worker that carries three paths;
+   for each row today's seconds, the change that addresses it, and a justified after-figure.
+   Targets are the column sums. Components under 5 % of a prioritised calculation get no
+   experiment.
+3. **Prior-evidence table**: every question on axes A–H already answered by an earlier
+   experiment or by existing code, with the reference, so nothing is re-tested.
+4. **X0 profiles** that are still missing: inside the rule and its shared steps; path set-up;
+   the 17 s outside the trials.
+
+### 11.3 A1+: the optimised status quo (measured on the real model, results bit-equal or explained)
+
+- remove the duplicate ladder calls; one stacked unit table, valuation-with-risk and ladder call
+  for all held cohorts per decision;
+- per-unit values of purchased cohorts shared per path instead of recomputed per trial (the
+  original design intent in `ARCHITECTURE.md` §3);
+- a lower cohort-merge threshold (an existing setting), keeping the shared opening cohort out;
+- report read-back from values already computed in the run;
+- month discount-factor tables in valuation where flows fall on whole months;
+- loan kernel on 4 threads;
+- cheaper bookkeeping in the existing rule book, after the profile.
+
+### 11.4 Revised experiment list and order
+
+| Order | Experiment | Kept from v1 as |
+|---|---|---|
+| 1 | P0: answers, budget, prior evidence, missing profiles | X0, X19 (folded in) |
+| 2 | A1+ measured on the real model, per item | new |
+| **Gate 1** | Is the remaining gap to the budget worth a new architecture? If not, the milestone ends with A1+ and a decision record. | |
+| 3 | Only if yes: stacked state + monthly identities kernel **including valuation**, numpy and compiled in one experiment, policies left in Python | X1 + X5 |
+| 4 | Walking skeleton in three runtimes with state retention measured; lazy views | X4, X6, X15 (folded in) |
+| 5 | Funding solve: roll-forward guess checked offline against the eighteen known answers, then one real run; monotonicity scan | X12, X13 |
+| 6 | Change scenarios on both code bases, by a worker that built neither | X20 |
+| **Gate 2** | Decision record, migration plan, one independent review | |
+
+Dropped: X2 (A3 ruled out), X3 (answered), X7, X9's readability panel, X14, X16 and X17 as
+designed (the kernel is already profiled; what remains for ABS is the waterfall Cells and
+tranche books, which go into the budget first), X18.
+
+### 11.5 What I do not accept without checking
+
+The critique's estimate that a full migration is capped at 2–3x is its inference from the same
+table, not a measurement; the component budget in P0 is where it is confirmed or not. The other
+figures I did not re-derive are marked [V] or [R] in the critique itself.
