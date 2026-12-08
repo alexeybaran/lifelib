@@ -32,6 +32,9 @@ milestone. Evidence is in `experiments/m2/` (index: `README.md`; learnings L1 to
       fixed-proportions operation as simple rebalancing, for every policy, and takes no
       noticeable time. Milestone I's priority funding sale remains only as an option for
       showing identity with the captured runs.
+   f. With the simple policy, work at decisions and the rest of the monthly loop take no
+      noticeable time: a repeated run on a path is table look-ups and a few vector operations
+      per month. Analytics a policy or an output does not ask for are not computed.
    d. Run time is to be reported as a breakdown of one whole run into meaningful parts, each
       with what can and will be done; parts 5 (path and market) and 6 (load) are in scope; the
       number of instruments in the monthly loop is to be reduced.
@@ -67,6 +70,10 @@ milestone. Evidence is in `experiments/m2/` (index: `README.md`; learnings L1 to
   explain part by part; a part that misses is reported with its floor and the reason.
 - T-3 Simple rebalancing: under 2 % of the run's monthly-loop time in total, linear or better in
   rows held and in candidates, book size bounded over the horizon.
+  A repeated run on a path with the simple policy: at most 0.3 s in total, of which decisions,
+  funding and the rest of the loop under 0.15 s (to be tested in `p1/f8`; this tightens the 1 s
+  of T-2). For rule and optimiser the policy's own analytics and solves are reported as a
+  separate residual.
   Funding between decisions meets the same test: under 2 % of the monthly loop, linear in
   rows held (`p1/f8`).
 - T-4 Memory flat in months for the default aggregated output; detail on request reconciles.
