@@ -20,13 +20,18 @@ Updated: 2026-12-08 (kept current after each step).
 - m2opt skeleton: protocol, six adapters, quadratic word; first agreement check on a toy QP
   (HiGHS, Clarabel, OSQP, CVXPY agree to 1e-9 on the objective; SCIP to 3e-7, x to 3e-4).
 
+- X10 (as dispatched: least-feasible search, N1–N3) — `x10/RECORD.md`: N2 chosen; N3 a setting.
+- X12 (as dispatched: fixed points, interface) — `x12/RECORD.md`: Anderson default; the stop
+  rule must bound the error in x, not the residual (fix proposed, not run).
+
 ## Running
 
-- X16 measurements.
+- X16 measurements (`x16/bench_x16.py`, parts a b c e f d in that order, logs in
+  `x16/results/log_*.txt`).
 
 ## Next
 
-X16 record → X4 (seven problems, CVXPY statements as the independent formulation) → X10, X12.
+X16 record → X4 run (`x04/bench_x04.py`, all problems + threads) and record → final message.
 
 ## Open questions / conflicts found
 
@@ -35,5 +40,5 @@ X16 record → X4 (seven problems, CVXPY statements as the independent formulati
    as assembly styles with three workers (H8); S-num is assigned to P2 within X8/X14 (§6 S).
    Decision taken here: the `x10/` and `x12/` folders hold the S-num work the dispatch describes
    (x10: least-feasible scalar search N1–N3; x12: fixed point and the user interface), each record
-   stating the conflict. The plan's H7 (fixed proportions) and H8 (assembly styles) are **not**
-   done by this worker and need an owner.
+   stating the conflict. The plan's H7 (fixed proportions) is done by worker A2 (`p1/x06`); the
+   plan's H8 (assembly styles, three workers) is **not** done by anyone yet and needs an owner.
