@@ -1,7 +1,8 @@
-# Milestone II plan: selecting the target architecture (v6)
+# Milestone II plan: selecting the target architecture (v7)
 
-Status: DRAFT v6 (2026-12-08): v5 with the findings of its critique worked in
-(`reviews/CRITIQUE-M2-plan-v5.md`; §12 lists them). Nothing in it has been started.
+Status: v7 (2026-12-08), **approved by the owner to proceed** after a final critique
+(`reviews/CRITIQUE-M2-plan-v6.md`), whose findings and two further owner directions are worked in
+(§12, §13). Execution log: `experiments/m2/STATUS.md`.
 Earlier versions are in the git history (v1 c57f3d3d, v2 adf80c68, v3 44c6ac5d, v4 cff740ba);
 v5 d0dd3f6c; critiques: `reviews/CRITIQUE-M2-plan.md` (v1), `-v3.md`, `-v5.md`. Nothing in this
 document is superseded by a later section.
@@ -28,6 +29,11 @@ Clarifications the same day:
 
 > My point about aggregated focus was just a way to limit amount of data exported: calculations
 > should still be granular.
+
+> Also modelx and modelx-cython libraries can be changed as part of your recommendations. It may
+> include memory management proposals.
+
+> Solver architecture and interface is another choice to be included in the milestone.
 
 Standing: the milestone selects the architecture of the asset, portfolio and optimisation
 libraries; goals are high performance, flexibility, transparency; say which components are static
@@ -79,9 +85,9 @@ designed in detail nor built. "Exists" means Milestone I has it and the skeleton
 |---|---|---|---|
 | **Assets** | Any instrument that is a set of dated cash flows per unit, in any currency: fixed, floating, zero-coupon, amortising, index-linked. Instruments with optionality or behaviour (callable bonds, prepayable mortgages, ABS) and assets without contractual flows (equity, property, funds) through the irregular-asset contract. Instruments bought during a run. Credit cost as haircuts on receipts and sales, by rating and holding period | Fixed bonds and floating-rate notes (exists). ABS tranches from loan-level deals through the supplier contract (exists). One second irregular asset of a different kind: a prepayable mortgage pool (new, X5) | Stochastic default and rating migration; book-value and amortised-cost accounting (a column is reserved); tax; any new regular instrument family beyond the one added as a change scenario |
 | **Derivatives** | Linear derivatives as dated flows: interest-rate swaps, cross-currency swaps, FX forwards; packages (a bond with its swap); any number of netting sets. Options (swaptions, caps, floors) through the irregular-asset contract. Derivatives entered or unwound by a strategy | Interest-rate swaps, cross-currency swaps, FX forwards, packages (all exist) | Options; futures and their exchange margining; initial margin models; counterparty credit adjustments |
-| **Collateral** | Per netting set: agreement currency, threshold, minimum transfer amount, settlement lag, eligible collateral with haircuts, re-use. Cash and non-cash collateral; posted assets encumbered (cannot be sold); margin calls as part of the monthly step and its carried state | Cash variation margin per netting set with threshold and minimum transfer amount, monthly, in the agreement's currency (exists); a stress buffer for margin (exists). Non-cash collateral is carried out as one of the change scenarios, to test that the carried state holds it | Initial margin; intra-month margining; collateral optimisation (which asset to post) |
+| **Collateral** | Per netting set: agreement currency, threshold, minimum transfer amount, settlement lag, eligible collateral with haircuts, re-use. Cash and non-cash collateral; posted assets encumbered (cannot be sold); margin calls as part of the monthly step and its carried state | Cash variation margin per netting set, fully collateralised, monthly, in the agreement's currency (exists); a stress buffer for margin (exists). Threshold and minimum transfer amount are **new** (Milestone I only reserves the fields: `portfoliolib/csa.py`), built in X2 against a hand-built fixture. Non-cash collateral is a design check: a field-level walk-through of the carried state, not a build | Initial margin; intra-month margining; collateral optimisation (which asset to post) |
 | **Cash** | One cash account per currency; interest at the path's cash rate; FX conversion at the path's rates with a cost; a cash floor and buffers as policies; a shortfall flag when cash would go negative; optional borrowing or repo as a policy | Multi-currency cash, interest, FX conversion, floor, shortfall flag (exist) | Borrowing facilities and repo; intra-month liquidity |
-| **Portfolio actions** | Each month, per instrument and per lot: receive coupons and redemptions; settle derivative flows; meet margin calls; pay liability cash flows; then policies in a stated order (sweep, sell to fund a shortfall, reinvest surplus). At decision dates: rebalance or optimise. Trades: buy from a candidate list, sell pro rata or in a priority order, convert currency, enter or unwind derivatives; transaction costs; lot identity kept. A run can start from any month and any position | All monthly identities on one stacked book; policies as replaceable functions: funding sale pro rata and by priority, reinvestment to target proportions, cash floor, haircut schedules; **fixed-proportions rebalancing** at decision dates; costs; starting from a scaled opening position | The Milestone I rule's logic inside the core (it becomes an example strategy); tax-lot or accounting-driven sale rules; intra-month trading |
+| **Portfolio actions** | Each month, per instrument and per lot: receive coupons and redemptions; settle derivative flows; meet margin calls; pay liability cash flows; then policies in a stated order (sweep, sell to fund a shortfall, reinvest surplus). At decision dates: rebalance or optimise. Trades: buy from a candidate list, sell pro rata or in a priority order, convert currency, enter or unwind derivatives; transaction costs; lot identity kept. A run can start from any month and any position | All monthly identities on one stacked book; policies as replaceable functions: funding sale pro rata and by priority, reinvestment to target proportions, cash floor, haircut schedules; **fixed-proportions rebalancing** at decision dates; costs; starting from a scaled opening position; issuer, rating and sector limits and allocation buckets as run data (exist: `portfoliolib/saa.py`); merging of lots bought at different dates when rules allow (exists), so rows do not grow without bound under monthly reinvestment | The Milestone I rule's logic inside the core (it becomes an example strategy); tax-lot or accounting-driven sale rules; intra-month trading |
 | **Optimiser** | A problem stated in PuLP syntax over named portfolio measures: value, expected cash flow by time bucket, key-rate sensitivity, weight by any grouping, turnover, cost, margin need. Decision variables at instrument level: units bought, sold, converted, derivatives entered. Called through the same strategy slot as fixed proportions. Explains its result: binding constraints and their shadow prices | Linear problems (exists, to be brought into the core). The gap test of seven problems, which decides whether quadratic, integer and two-period problems are supported and through which solver | Stochastic or robust optimisation over many scenarios at once; non-convex problems; tuning what any example problem decides |
 | **Bermuda EBS** | Used as the example of a hard assembly. The core must supply what it needs and nothing specific to it: a run from a scaled opening position; data shared by all runs on a path; repeated runs with different starting assets; haircut schedules as run data; a generic search for the least starting assets that never borrow; a maximum over paths | Reference assembly R4: the scenario-based best estimate over the nine prescribed paths, built only from the libraries, with fixed proportions or an optimiser as the inner strategy. Agreement with Milestone I's figures is checked where the two overlap (runs without decisions) | Anything new in the framework: risk margin, capital requirement, spread adjustment to market value, limited-basis asset caps, long-term investment credit, verification of the rule statements against the regulations; speeding up the solve; Solvency II |
 
@@ -101,6 +107,12 @@ designed in detail nor built. "Exists" means Milestone I has it and the skeleton
 | portfolio step → next month | the carried state: lots, pledged amounts, cash, collateral, instruments bought, last decision | per month | the only thing that passes between months; a saved copy is a checkpoint |
 | portfolio step → outputs | the figures the assembly declared, reduced from the per-instrument rows | per month | aggregated by default; detail on request |
 | solve → runs | a starting position (scaled or carried from another run), a path, an output request | per run | drives nested and repeated runs; reads only their outputs |
+| market → liabilities | base and shocked market contexts for liability valuation and sensitivities | per decision or close | |
+| market → portfolio step | FX rates and cash accrual rates of the month | per month | |
+| liabilities → strategy | expected liability cash flows and sensitivities as of the decision date | per decision | through the step's request, never realised future values |
+| instruments → strategy measures | expected cash flows and risk per instrument as of the decision date | per decision, on request | |
+| candidate universe → strategy | instruments available to buy at this date on this path, struck on the month's market | per decision; per month for reinvestment | a block of its own |
+| run specification → everything in a run | the calendar, decision dates, collateral agreements, haircut schedules, limits, output request | once per run | the calendar has one owner |
 | assembly | wires the blocks, chooses instruments, policies, strategy, outputs, the outer loop | once | the only file a user writes for a new purpose |
 
 Rules that hold across all interactions: a block reads another only through what is listed here;
@@ -126,7 +138,7 @@ Measured on the Milestone I build (`perf/REPORT.md`, `RESULTS-M1.md`, `decisions
 | A compiled rebuild is 238–273 s; any Cell change is a full rebuild | A rebuild per assembly is not "easy to assemble" |
 | Optimiser: a bake-off of modelling layers was done (own layer about 60x faster to build than PuLP at this size), a friction log from eight worked mandates exists, and a PuLP-compatible layer was built on the owner's decision (merged at 2d50a1b, not yet in the core). The layer supports linear problems only | Not repeated; the gap is quadratic and integer problems |
 | The modelx fork documents: live models cannot run on threads; exported shared Spaces take one model-wide lock; a compiled package binds only to its own model | Threads and mixing compiled with uncompiled blocks cannot be assumed |
-| Earlier thread runs reached 2.7–3.3x on 4 threads | Scaling thresholds come from measurement |
+| Nested solves on Spaces under free-threaded Python reached 2.5x at best and 1.85x median on 4 workers, with memory growing with workers and several conditions under which runs go serial (experiment X-LEVELS) | Scaling thresholds come from measurement; conditions are stated wherever threads are claimed |
 
 P0 adds a table of every prior experiment that already answers a question below.
 
@@ -197,7 +209,7 @@ P0 adds a table of every prior experiment that already answers a question below.
 |---|---|---|---|
 | Role in the target | assembling, inspecting, prototyping; full-size runs when the hot path is kernel calls | distribution without modelx; threads | blocks of numerous scalar Cells (liabilities, Cell-modelled irregular assets) |
 | Cost per Cell | about 2.9 µs | about 0.5 µs | 14–91 ns |
-| Threads | not supported | supported, with a model-wide lock on shared Spaces | supported |
+| Threads | not supported | supported, with a model-wide lock on shared Spaces | supported under conditions (refused when a formula reads its parent; serial when a child Space's formula binds References) |
 
 Requirements:
 1. One source for Cells, kernels, policies in all three; kernels one binary.
@@ -213,7 +225,7 @@ Requirements:
 ## 6. Cross-cutting choices: alternatives
 
 Lead candidate, stated as a claim to test: **the step contract of axis A with the loop placement
-that X1 selects, B2 with B3, C1, D1 or D3 as the gap test decides, E by X12, F1, I1, and J2, J3
+that X1 selects (A2w if platform change PC1 proves sound, else A2s), B2 with B3, C1, D1 or D3 as the gap test decides, E by X12, F1, I1, and J2, J3
 or J4 by S0 and X14.**
 
 ### A. How the granular monthly calculation is organised (the central choice)
@@ -223,8 +235,9 @@ Common to every option but A1: a **step contract**
     step(carry, month inputs, policies, strategy) -> (carry, emitted)
 
 - `carry` is an explicit record of everything one month hands to the next: holdings by lot with
-  purchase month, encumbrance, cash, collateral and margin-call state, instruments struck during
-  the run, the last decision, and any policy or strategy state. Nothing else may pass between
+  origin and purchase month, encumbrance, cash, collateral and margin-call state, the books
+  including merged lots and instruments struck during the run, the last decision, and named
+  policy and strategy state (reinvestment template, allocation weights, solver basis). Nothing else may pass between
   months.
 - `emitted` is what the output specification asks for from that month (axis B).
 - The step computes every instrument row in one call to the identity kernels, applies policies,
@@ -238,6 +251,7 @@ lives**:
 | A1 | Per-cohort Cells and library calls (Milestone I). Not rebuilt: represented by the measured component model, which reproduces runs to within 7 % | exists; each cohort-month is a Cell | about 12,000 small calls and 62,000 Cell evaluations per run |
 | A2c | **Months as Cells**: `Run.state(t)` returns `step(Run.state(t-1), …)` | each month's carry is a Cell a user can open; modelx-native | modelx keeps every month's Cell value and has no eviction, so memory grows with months (estimated about 150 MB per run at W1 size; a trial measured 31.5 MiB of holdings vectors alone); flat memory would need a modelx feature that was specified earlier and never built |
 | A2s | **Months in a loop inside one function**: `Run.result()` iterates `step` and returns the emitted outputs and requested checkpoints; any month's carry is available by re-running from the nearest checkpoint, exposed as a Cell `Run.state(t)` computed on demand | memory flat in months; identical in live, exported, compiled; trivially parallel; no dependence on modelx thread safety | the month chain is not a chain of Cells; inspection goes through checkpoints and re-runs |
+| A2w | **Months as Cells with a retention window** (needs platform change PC1, axis K): a recursive Cell keeps the latest month and declared checkpoints; older months are recomputed on read | modelx-native inspection *and* flat memory; re-run from a checkpoint is built into modelx | a modelx and compiler change to build and maintain; decisions must sit in a Cell that is always kept, or a recomputed month re-solves and differs by about 1e-9 |
 | A3 | Either of the above plus per-path tables of per-unit figures shared by runs on a path | saves valuation when many runs share a path | memory; instruments bought during a run are not per-path; no gain for a single run |
 | A4 | Groups of instruments as one composite instrument | fewest rows | not granular; excluded by the owner's direction |
 
@@ -285,7 +299,7 @@ Known limits (checked by the reviewer on HiGHS 1.16): HiGHS solves quadratic pro
 quadratic problems with integer variables, and PuLP's syntax has no quadratic terms, so any
 quadratic statement is this project's own extension of it.
 
-Decided by a gap test (X4), not a new bake-off: seven problems (cash-flow matching; key-rate
+Decided by a gap test (X4), not a new bake-off, run through the back-end protocol of axis S: seven problems (cash-flow matching; key-rate
 matching with limits; maximum yield under rating and concentration limits; minimum turnover to
 restore limits; tracking a strategic allocation with a quadratic penalty; a lot-size or
 cardinality problem needing integers; a two-period problem where this year's trade anticipates
@@ -337,6 +351,58 @@ Criteria: speed; one-source debugging; behaviour on free-threaded Python.
 | J3 | Compiled blocks run separately and hand over arrays (liabilities as cash-flow arrays) | works today; simplest | two steps; liabilities cannot react to the asset side within a run |
 | J4 | Liabilities as a step component: a compiled block with its own `step` that exchanges a small state with the asset step each month (credited rate in, cash flows and reserves out) | handles liabilities that react to assets (crediting from book yield, bonuses, management actions) | a second contract to define; per-month call into a compiled block |
 
+### K. Platform changes to modelx and modelx-cython (allowed by the owner)
+
+Each is a candidate recommendation. Those marked *prototype* are tried in this milestone on fork
+branches, because the architecture choice depends on them; the rest are assessed and recommended
+or not. Sizes are the reviewer's rough estimates from reading the code.
+
+| | Change | What it enables | Size and risk | In this milestone |
+|---|---|---|---|---|
+| PC1 | Retention window for a recursive Cell: keep the latest value and declared checkpoints, recompute evicted values on read | flat memory with months as Cells (A2w) | exported about 50 lines; compiled 200–400; live modelx harder (dependency graph) | *prototype* in exported and compiled; live assessed |
+| PC2 | A compiled package usable as a component of a live or exported model, inputs bound from a mapping | compile only where it pays (J2); liabilities as a step component (J4) | 100–300 lines | *prototype* |
+| PC3 | Exported models clear dependent values when a Reference changes | correctness of PC2 and of changing run data | about 50 lines | *prototype* with PC2 |
+| PC5 | Safe incremental compile (exists on the compiler fork at 4b79c6b, unsafe as reviewed) | short rebuilds; weakens the case against compiling everything (J1) | fix known: reuse must account for changed imported declarations | *measure* rebuild time; fix recommended |
+| PC4 | Finer locking of shared Spaces in exported models | thread scaling | medium | only if X9 shows lock contention |
+| PC6 | Thread-safe live modelx | parallel runs in live models | large | recommend or not, from evidence |
+| PC7 | Direct typed kernel calls from compiled Cells; typed state records | call cost about 10 ns | exists unadopted (aa2867b) | only if X1 shows call cost matters |
+
+Every adopted platform change must leave the forks' own test suites passing and is written up as
+a proposal with its evidence; nothing goes upstream.
+
+### S. Solver architecture and interface
+
+Two things carry the name; both get a choice.
+
+**S-opt: between the problem statement and an optimisation solver.** Today `mandate/lp.py` calls
+HiGHS directly; `mandate/solve.py` reports duals and binding rows by name, relaxations and runaway
+columns; `mandate/session.py` reuses a model between decisions (matches a cold solve to about
+1e-9).
+
+| | Option | Pros | Cons |
+|---|---|---|---|
+| S1 | HiGHS hard-wired, extended to quadratic problems | least code | no quadratic problems with integers; one solver |
+| S2 | A neutral back-end protocol: the layer produces a standard form (objective, constraint matrices, bounds, integrality, names) and receives a result record (status, values, duals, binding rows, diagnosis); adapters for HiGHS and one solver that handles quadratic problems with integers | solvers pluggable; reporting uniform; the protocol is the documented interface | adapters to write and test |
+| S3 | Delegate to CVXPY's solver interface | many solvers at once | model-building cost per decision; a second syntax leaks in |
+| S4 | Solvers as executables in subprocesses | isolates crashes and licences | slow per decision; awkward on threads |
+
+Decided by X16 (per adapter: determinism of repeated solves, behaviour on threads, whether it
+releases the interpreter lock, status and infeasibility reporting) and by the gap test X4 run
+through the protocol on two back ends.
+
+**S-num: numerical solves around the model.** Today `solverlib/core.py` has Brent, certified
+bisection and affine roots; `frameworks/bermuda/solve.py` adds bracketing, narrowing,
+certification and a monotonicity check. Missing: maps over paths and trial values, parallel
+execution, fixed-point iteration.
+
+| | Option | Pros | Cons |
+|---|---|---|---|
+| N1 | Keep the pieces; add maps and fixed points as plain functions over a "run this" callable | small; no model knowledge | each framework still writes its own bracket logic |
+| N2 | A least-feasible search as a library function with pluggable first guess, slope and certification | frameworks state the problem, not the search | must stay generic |
+| N3 | Parallel search: several trial values per round on threads (k-section) | about 2.3x fewer rounds on 4 threads than bisection | more trials in total; needs cheap parallel runs |
+
+Decided in P2 within X8 (nested example) and X14 (fixed point for liabilities that react).
+
 ## 7. Reference assemblies (examples; none is a target)
 
 | | Assembly | Exercises |
@@ -357,17 +423,20 @@ Thresholds marked (P0) are fixed from the component budget before P1 starts.
 | S0 | A compiled block can sit inside a live and an exported assembly | P0 spike on a toy model | works, or the needed change is identified and sized | J, the role of each runtime |
 | H1 | The step contract reproduces Milestone I's granular results; its monthly loop is several times cheaper than Milestone I's; with the loop in a function memory is flat in months, with months as Cells it is not | X1: the step on the real W1 instruments and one path, valuation included, run both ways (A2c, A2s) in live, exported and compiled form; time of the monthly loop, whole-run time, peak memory at 120, 300 and 600 months, and scaling in instruments (1,000 to 20,000) | results equal to T-1; monthly loop ≥ 3x cheaper than the component model of Milestone I; memory as hypothesised | A, and with it B, G, J |
 | H2 | Every monthly rule in Milestone I can be stated on the stacked book | X2: inventory from the code (priority funding sale, gross stressed buffer, reinvestment struck on the month's market, order-dependent receipts haircut, netting, encumbrance, holding-period haircuts), each implemented on the harness | each reproduces Milestone I's figures | A |
-| H3 | Aggregated output costs clearly less than full detail, and each level costs in proportion | X3: X1 harness with output at portfolio, class, cohort and instrument level, in memory and streamed; time and peak memory at each | aggregated run within (P0) of the no-output floor; memory flat in months; detail sums equal aggregates to T-1 | B |
+| H3 | Aggregated output costs clearly less than full detail, and each level costs in proportion | X3: X1 harness with output at portfolio, class, cohort and instrument level, in memory and streamed; time and peak memory at each | aggregated run within (P0) of the same run emitting nothing; memory flat in months; detail sums equal aggregates to T-1 | B |
 | H4 | Detail after the fact can be had by re-running from a checkpoint with recorded trades | X6 (in P1, on the X1 harness): re-run a period containing a funding sale, a reinvestment and an optimised decision; compare with a full detail run | equal to T-1; cost about one period's share of a run | B3, the carry definition |
 | H5 | Per-path tables pay only when runs share a path | X7: R4-style repeated runs with and without A3; time and memory | measured; adopted only if the gain exceeds (P0) at acceptable memory | A3 |
 | H6 | The existing optimiser layer extends to quadratic and integer problems and states all six problems plainly | X4 gap test | all six stated without workarounds; build time per decision within (P0); otherwise D3 | D |
 | H7 | Fixed proportions is closed form and negligible in cost | X10 | under 1 ms per decision at W1 size; passes the existing plan checks | C |
 | H8 | Builder functions are the easiest assembly style | X12, **before the skeleton fixes a style**: three workers, one style each (E1, E2, E3), write R1 and one variant on stub libraries | fewest lines, tokens and wrong turns; variant cost | E |
 | H9 | The supplier contract is general | X5: a second irregular asset of a different nature (a prepayable mortgage pool with path-dependent behaviour, modelled with a small kernel where ABS uses Cells) | no core edit; R3-style run reconciles | F |
-| H10 | A nested solve is a short assembly; runs as functions (G2) parallelise better than runs as Spaces (G1) | X8, X9: R4 both ways; threads and processes; scaling and memory | measured; choice by scaling, memory and what stays inspectable | G |
+| H10 | A nested solve is a short assembly; runs as functions (G2) parallelise better than runs as Spaces (G1) | X8, X9: R4 both ways; threads and processes; scaling and memory | G2 is chosen if it scales ≥ 1.3x better on 4 threads or keeps memory from multiplying with workers, and any trial can still be opened as a Space on request; otherwise G1 | G, S-num |
 | H11 | Existing kernels behave on free-threaded Python; no other technology is worth a switch | X13: kernels alone on a free-threaded build with 4 threads; one kernel in Numba | ≥ 3.5x on 4 threads for the kernels alone; Numba not ≥ 1.5x faster | I |
-| H12 | Liabilities that react to assets need a per-month exchange; arrays from a separate run suffice otherwise | X14: R1 with fixed liabilities (J1, J3) and a toy participating product whose credited rate follows the asset yield (J1, J4, and J3 with a fixed-point loop); rebuild cost, run time, what the user loses | measured | J, liabilities |
-| H13 | Monthly policies are best as plain functions passed to the run, not Cells | X15: both on the X1 harness; cost per month, what a change needs, inspectability | measured | portfolio policies |
+| H12 | Liabilities that react to assets need a per-month exchange; arrays from a separate run suffice otherwise | X14: R1 with fixed liabilities (J1, J3) and a toy participating product whose credited rate follows the asset yield (J1, J4, and J3 with a fixed-point loop); rebuild cost, run time, what the user loses | J3 for fixed liabilities if within 5 % of J1's run time; for reacting liabilities J4 if it reproduces J1 to tolerance at under 2x its run time, else J1 | J, liabilities |
+| H13 | Monthly policies are best as plain functions passed to the run, not Cells | X15: both on the X1 harness; cost per month, what a change needs, inspectability | plain functions unless Cells cost under 5 % more per run and a policy's intermediate values cannot otherwise be inspected | portfolio policies |
+| H15 | A retention window keeps memory flat with months as Cells and re-reads of evicted months are exact | PC1 on a toy recursion, then inside X1 | memory flat from 120 to 600 months; evicted re-reads bit-equal exported and within tolerance compiled; fork suites pass | A2w, K |
+| H16 | A compiled block works as a component of a live and an exported model | PC2 + PC3 on a toy liability block stepped monthly | equal to the block compiled whole; changed inputs give fresh values | J, K |
+| H17 | A back-end protocol costs little and makes solvers interchangeable | X16, X4 through the protocol on two back ends | all seven problems on at least one back end; protocol overhead under 5 % of solve time; repeated solves identical | S-opt, D |
 | H14 | The libraries are easy to assemble | X11: R5 by an independent worker; change scenarios on both code bases | no library change for R5; no scenario materially harder than on Milestone I | the whole |
 
 Evidence class per component (how each firm choice is justified):
@@ -405,16 +474,18 @@ policies); scalar-Cell assets (rejected by earlier measurement); a new optimiser
 
 | Phase | Content | Workers |
 |---|---|---|
-| P0 | Prior-evidence table; component budget and thresholds; code inventory for X2; spike S0 | 1 |
-| P1 | X1, X2, X3, X6 and X15 on one harness (one worker); X4 gap test and X10 (second worker); then X12 with three short-lived workers on stubs | 2 at most at a time |
-| **Gate 1** | Choices made and written up for: the step contract and where the loop lives, outputs, optimisation layer, assembly style, what is compiled. The owner reads the step function, R1 in the chosen style, and the seven stated problems | — |
-| P2 | Skeleton for R1, R1d, R2, R3, R4. Each is run live and exported; compiled form is built once, for R3 (the only one whose Cells need it), about 4 minutes per build. X7, X8, X9, X13, X14 | 1–2 |
+| P0 | **A1** prior-evidence table (every "exists" in §1a cites file and function; solver inventory). **A2** specification of X1: carry fields mapped to every recursive Cell of Milestone I (`qty`, `enc`, `cash`, `coll`, `books`, `last_decision`), inputs to capture, comparator runs (W1 rule and optimiser runs on the Milestone I build), the list of Milestone I components that count as the monthly loop for the 3x rule, tolerance, timing protocol (minimum of 3), thresholds, and a one-page solver back-end protocol. **A3** capture: the two comparator runs once, saving trade log, per-unit values, liability payments and monthly closing state; passes when the existing replay reproduces the run from the capture. **B1** platform spike on fork branches: PC1, PC2 with PC3, PC5 rebuild time | A and B |
+| P1, worker A | (1) step with identities only, captured plans replayed: cash, units, collateral equal for 600 months of both runs; (2) X2 item by item (reinvestment, pro-rata sale, priority sale, holding-period haircuts, encumbrance, gross buffer, receipts-haircut rule, merging, limits; then threshold and minimum transfer on a fixture), recording which need lot identity; (3) X1 with A2c, A2w if B1 passed, A2s, in three runtimes: time, memory at 120/300/600 months, rows over time, scaling from 1,000 to 20,000 instruments; (4) X3, X6, X15 | A |
+| P1, worker B | (1) X16 solver adapters; (2) X4 gap test through the protocol; (3) X10 fixed proportions including purchases at maturity and limits; (4) X12 assembly styles, one short-lived worker per style, one at a time | B |
+| **Gate 1** | Choices made and written up for: the step contract and loop placement, outputs, optimiser layer and solver interface, assembly style, what is compiled, and each platform change (adopt, reject or defer, with evidence). The owner reads the step function, R1 in the chosen style, and the seven stated problems | — |
+| P2 | Skeleton for R1, R1d, R2, R3, R4, live and exported; compiled where a block needs it. X7, X8, X9, X13, X14; numerical solve library | 1–2 |
 | P3 | X5; X11 (R5 with peak memory over 1,000 scenarios; change scenarios), by workers who built nothing | 2 |
-| **Gate 2** | Every component: choice and complete justification; migration plan; one independent review | 1 reviewer |
+| **Gate 2** | Every component: choice and complete justification, including "designed for" items shown by a field-level walk-through; platform proposals; migration plan; one independent review | 1 reviewer |
 
 Rules: at most two workers at once; one review of the result, at Gate 2; interim results
-committed as they appear; Milestone I's code is not modified (the skeleton is built beside it);
-no strategy behaviour tuned; no pull requests, nothing upstream.
+committed as they appear; Milestone I's code is not modified (the skeleton is built beside it, in
+`devnotes/alm/m2/`); platform changes are made on fork branches and keep the forks' suites
+passing; no strategy behaviour tuned; no pull requests, nothing upstream.
 
 ## 11. Risks
 
@@ -445,3 +516,16 @@ no strategy behaviour tuned; no pull requests, nothing upstream.
 | HiGHS cannot solve quadratic problems with integers; PuLP syntax has no quadratic terms; multi-period problems missing | Stated; D4 added; a seventh, two-period problem added to the gap test |
 | Order biased two choices; a circular threshold; scale memory unmeasured; P2 uncosted | X12 before the skeleton with one worker per style; X13's threshold fixed; R5 measures memory over 1,000 scenarios; P2 builds compiled form once |
 | Minor: fixed proportions did not say what is bought when bonds mature | C1's definition, to be written in X10: proceeds are reinvested to target weights in each group's current candidates, pro rata |
+
+## 13. What the final critique and the last two owner directions changed (v7)
+
+| Source | Change |
+|---|---|
+| Critique: collateral threshold and minimum transfer do not exist in Milestone I | §1a corrected; they are built new in X2 on a fixture; non-cash collateral is a design check |
+| Critique: limits with allocation buckets, and merging of lots, were dropped from scope | Added to §1a; X1 measures rows over time |
+| Critique: five interactions missing; carry lacked policy and strategy state | Interaction table and carry definition completed; candidate universe and run specification named as blocks |
+| Critique: X1 was ambiguous | P0 item A2 pins comparator, capture, carry fields, component list and protocol before code |
+| Critique: three experiments passed if merely "measured" | Decision rules written for H10, H12, H13 |
+| Critique: leftovers from v5 | Unsourced scaling figure replaced by the measured one; thread conditions stated; "no-output floor" defined |
+| Owner: modelx and modelx-cython may be changed | Axis K; option A2w (months as Cells with a retention window); spike B1 in P0; H15, H16 |
+| Owner: solver architecture and interface is a choice | Axis S (optimisation back-end protocol; numerical solve library); X16; H17 |
