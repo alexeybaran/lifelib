@@ -1,0 +1,10 @@
+[full] loadavg before: 1.16 0.89 0.66
+[full] wall 323.065375901 s; loadavg after: 2.05 1.72 1.10
+Elapsed wall 323.0 s; Maximum resident (largest child) 3197 MB; exit 0
+243c243
+<         return self.R.cash_floor(self.dm)
+---
+>         return self.R.cash_floor(self.dm) * 1.0
+[incr_run_cell] loadavg before: 2.05 1.72 1.10
+[incr_run_cell] wall 196.991466271 s; loadavg after: 2.33 2.07 1.37
+Elapsed wall 197.0 s; Maximum resident (largest child) 3196 MB; exit 0

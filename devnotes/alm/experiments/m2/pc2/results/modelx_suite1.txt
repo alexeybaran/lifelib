@@ -1,0 +1,374 @@
+............s.FFFF...........FF........s................................ [  3%]
+........................................................................ [  6%]
+..........................s.....................F....................... [ 10%]
+.F...................................................................... [ 13%]
+........................................................................ [ 16%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 30%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+.....s.................................................................. [ 40%]
+........................................................................ [ 43%]
+..........................................................s............. [ 46%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+........................................................................ [ 66%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+.........................ss............................................. [ 93%]
+........................................................................ [ 97%]
+..............................................................E          [100%]
+==================================== ERRORS ====================================
+_______________ ERROR at teardown of test_copy_file[False-False] _______________
+  + Exception Group Traceback (most recent call last):
+  |   File "/root/.venv-alm/lib/python3.13/site-packages/_pytest/runner.py", line 361, in from_call
+  |     result: TResult | None = func()
+  |                              ~~~~^^
+  |   File "/root/.venv-alm/lib/python3.13/site-packages/_pytest/runner.py", line 250, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds),
+  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/root/.venv-alm/lib/python3.13/site-packages/pluggy/_caller.py", line 197, in __call__
+  |     return self._hookexec(
+  |            ~~~~~~~~~~~~~~^
+  |         self.name, self._hookimpls.copy(), call_kwargs, firstresult
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |     )
+  |     ^
+  |   File "/root/.venv-alm/lib/python3.13/site-packages/pluggy/_manager.py", line 183, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/root/.venv-alm/lib/python3.13/site-packages/_pytest/logging.py", line 886, in pytest_runtest_teardown
+  |     yield
+  |   File "/root/.venv-alm/lib/python3.13/site-packages/_pytest/capture.py", line 911, in pytest_runtest_teardown
+  |     return (yield)
+  |             ^^^^^
+  |   File "/root/.venv-alm/lib/python3.13/site-packages/_pytest/runner.py", line 199, in pytest_runtest_teardown
+  |     item.session._setupstate.teardown_exact(nextitem)
+  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  |   File "/root/.venv-alm/lib/python3.13/site-packages/_pytest/runner.py", line 579, in teardown_exact
+  |     raise exceptions[0]
+  | ExceptionGroup: errors while tearing down <Session  exitstatus=<ExitCode.OK: 0> testsfailed=8 testscollected=2150> (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/home/user/alm_build/m2-modelx/modelx/tests/export/test_export.py", line 162, in sample_params
+    |     m.close()
+    |     ~~~~~~~^^
+    |   File "/home/user/alm_build/m2-modelx/modelx/core/model.py", line 348, in close
+    |     self._impl.system.close_model(self._impl)
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+    |   File "/home/user/alm_build/m2-modelx/modelx/core/system.py", line 238, in close_model
+    |     del self.models[model.name]
+    |         ~~~~~~~~~~~^^^^^^^^^^^^
+    | KeyError: 'Params_BAK2'
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/home/user/alm_build/m2-modelx/modelx/tests/export/test_lifelib.py", line 43, in basiclife_and_savings
+    |     model.close()
+    |     ~~~~~~~~~~~^^
+    |   File "/home/user/alm_build/m2-modelx/modelx/core/model.py", line 348, in close
+    |     self._impl.system.close_model(self._impl)
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+    |   File "/home/user/alm_build/m2-modelx/modelx/core/system.py", line 238, in close_model
+    |     del self.models[model.name]
+    |         ~~~~~~~~~~~^^^^^^^^^^^^
+    | KeyError: 'CashValue_ME_EX4'
+    +------------------------------------
+=================================== FAILURES ===================================
+_______________ test_export_collect_error_allows_retry[1-False] ________________
+
+workers = 1, gil_enabled = False, model = <Model CollectExport>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-280/test_export_collect_error_allo0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f59d05a41d0>
+
+    @pytest.mark.parametrize(('workers', 'gil_enabled'), [(1, False), (4, True), (4, False)])
+    def test_export_collect_error_allows_retry(workers, gil_enabled, model, tmp_path, monkeypatch):
+        monkeypatch.setattr(sys, '_is_gil_enabled', lambda: gil_enabled, raising=False)
+        e = export(model, tmp_path, monkeypatch)
+        e._mx_collect_workers = workers
+        direct = e.P[3]
+        space_type = type(e.P)
+        make_item = space_type._mx_collect_item
+        original_outputs = space_type._f_collect_outputs
+        roots = []
+    
+        def item(space, i, scen=1):
+            root = make_item(space, i, scen)
+            roots.append(root)
+            return root
+    
+        def outputs(item):
+            if item.i == 3:
+                raise ValueError('bad output')
+            return original_outputs(item)
+    
+        monkeypatch.setattr(space_type, '_mx_collect_item', item)
+        monkeypatch.setattr(space_type, '_f_collect_outputs', outputs)
+>       with pytest.raises(ValueError, match='bad output'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+modelx/tests/export/test_collect_export.py:387: Failed
+________________ test_export_collect_error_allows_retry[4-True] ________________
+
+workers = 4, gil_enabled = True, model = <Model CollectExport>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-280/test_export_collect_error_allo1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f59d0a45e90>
+
+    @pytest.mark.parametrize(('workers', 'gil_enabled'), [(1, False), (4, True), (4, False)])
+    def test_export_collect_error_allows_retry(workers, gil_enabled, model, tmp_path, monkeypatch):
+        monkeypatch.setattr(sys, '_is_gil_enabled', lambda: gil_enabled, raising=False)
+        e = export(model, tmp_path, monkeypatch)
+        e._mx_collect_workers = workers
+        direct = e.P[3]
+        space_type = type(e.P)
+        make_item = space_type._mx_collect_item
+        original_outputs = space_type._f_collect_outputs
+        roots = []
+    
+        def item(space, i, scen=1):
+            root = make_item(space, i, scen)
+            roots.append(root)
+            return root
+    
+        def outputs(item):
+            if item.i == 3:
+                raise ValueError('bad output')
+            return original_outputs(item)
+    
+        monkeypatch.setattr(space_type, '_mx_collect_item', item)
+        monkeypatch.setattr(space_type, '_f_collect_outputs', outputs)
+>       with pytest.raises(ValueError, match='bad output'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+modelx/tests/export/test_collect_export.py:387: Failed
+_______________ test_export_collect_error_allows_retry[4-False] ________________
+
+workers = 4, gil_enabled = False, model = <Model CollectExport>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-280/test_export_collect_error_allo2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f59d0a455a0>
+
+    @pytest.mark.parametrize(('workers', 'gil_enabled'), [(1, False), (4, True), (4, False)])
+    def test_export_collect_error_allows_retry(workers, gil_enabled, model, tmp_path, monkeypatch):
+        monkeypatch.setattr(sys, '_is_gil_enabled', lambda: gil_enabled, raising=False)
+        e = export(model, tmp_path, monkeypatch)
+        e._mx_collect_workers = workers
+        direct = e.P[3]
+        space_type = type(e.P)
+        make_item = space_type._mx_collect_item
+        original_outputs = space_type._f_collect_outputs
+        roots = []
+    
+        def item(space, i, scen=1):
+            root = make_item(space, i, scen)
+            roots.append(root)
+            return root
+    
+        def outputs(item):
+            if item.i == 3:
+                raise ValueError('bad output')
+            return original_outputs(item)
+    
+        monkeypatch.setattr(space_type, '_mx_collect_item', item)
+        monkeypatch.setattr(space_type, '_f_collect_outputs', outputs)
+>       with pytest.raises(ValueError, match='bad output'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+modelx/tests/export/test_collect_export.py:387: Failed
+________ test_parallel_export_collect_does_not_wait_with_the_model_lock ________
+
+model = <Model CollectExport>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-280/test_parallel_export_collect_d0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f59d0a9fe30>
+
+    def test_parallel_export_collect_does_not_wait_with_the_model_lock(model, tmp_path, monkeypatch):
+        monkeypatch.setattr(sys, '_is_gil_enabled', lambda: False, raising=False)
+        shared = model.new_space('Shared')
+        shared.new_cells('value', lambda i: i)
+        model.P.shared = shared
+        model.P.collect_outputs.formula = lambda: {'sum': {'value': shared.value(i)}}
+        e = export(model, tmp_path, monkeypatch, locked_spaces=['Shared'])
+        e._mx_collect_workers = 4
+        entered = threading.Event()
+        ready_to_read = threading.Event()
+        reading = threading.Event()
+        original_outputs = type(e.P)._f_collect_outputs
+        original_value = type(e.Shared).value
+    
+        def outputs(item):
+            if item.i == 3:
+                entered.set()
+                assert ready_to_read.wait(5)
+            return original_outputs(item)
+    
+        def value(space, i):
+            if i == 3:
+                reading.set()
+            return original_value(space, i)
+    
+        monkeypatch.setattr(futures, 'Future', TimedFuture)
+        monkeypatch.setattr(type(e.P), '_f_collect_outputs', outputs)
+        monkeypatch.setattr(type(e.Shared), 'value', value)
+        with futures.ThreadPoolExecutor(max_workers=1) as pool:
+            running = pool.submit(e.P.collect)
+>           assert entered.wait(5)
+E           assert False
+E            +  where False = wait(5)
+E            +    where wait = <threading.Event at 0x7f59d05229c0: unset>.wait
+
+modelx/tests/export/test_collect_export.py:431: AssertionError
+_______ test_a_repeated_read_of_the_same_domain_tuple_is_not_normalized ________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-280/test_a_repeated_read_of_the_sa0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f59d09b6ba0>
+
+    def test_a_repeated_read_of_the_same_domain_tuple_is_not_normalized(tmp_path, monkeypatch):
+        """A cached result is read again without normalizing the domain only when the arguments are
+        equal and the domain is the same tuple object; an equal but new tuple, or another domain, is
+        normalized and gives its own result."""
+        m = mx.new_model()
+        P = m.new_space('P', formula=lambda i, s=1: None, refs={'keys': (2, 4)})
+        P.set_collect(over={'i': 'keys'}, outputs=lambda: {'sum': {'v': i * s}})
+        e = export(m, tmp_path, monkeypatch)
+        collect_module = importlib.import_module(type(e).__module__.rsplit('.', 1)[0] + '._mx_collect')
+        calls = []
+        normalize = collect_module.normalize_domain
+        monkeypatch.setattr(collect_module, 'normalize_domain', lambda value: calls.append(value) or normalize(value))
+        r = e.P.collect()
+        assert r.sum.v == 6 and len(calls) == 1
+        assert e.P.collect() is r and e.P.collect(1) is r and len(calls) == 1     # the same tuple, equal args
+        assert e.P.collect(2).sum.v == 12 and len(calls) == 2                       # other args
+        e.P.keys = e.P.keys                                      # the same object again
+>       assert e.P.collect() is r and len(calls) == 2
+E       assert (CollectResult(sum) is CollectResult(sum))
+E        +  where CollectResult(sum) = _mx_collect_run()
+E        +    where _mx_collect_run = <collect_export_25._mx_classes._c_P object at 0x7f59d05bccc0>.collect
+E        +      where <collect_export_25._mx_classes._c_P object at 0x7f59d05bccc0> = <collect_export_25._mx_model._c_Model5 object at 0x7f59d05c82f0>.P
+
+modelx/tests/export/test_collect_export.py:603: AssertionError
+________ test_reassigned_domain_does_not_clear_dependents_of_an_export _________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-280/test_reassigned_domain_does_no0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f59d0df5940>
+
+    def test_reassigned_domain_does_not_clear_dependents_of_an_export(tmp_path, monkeypatch):
+        """The documented contract of an export (export_model): no dependency tracking.
+    
+        Live modelx clears ``collect()`` and the Cells that read it when the domain Reference is
+        reassigned. In an export, ``collect()`` follows the domain it reads, a Cells that read an
+        earlier result keeps it, and a new model instance calculates with the inputs assigned to it.
+        """
+        m = mx.new_model()
+        P = m.new_space('P', formula=lambda i: None, refs={'keys': (2, 4)})
+        P.set_collect(over={'i': 'keys'}, outputs=lambda: {'sum': {'v': i * 1.0}})
+        S = m.new_space('S', refs={'P': P})
+        S.new_cells('total', lambda: P.collect().sum.v)
+        assert S.total() == 6.0
+        P.keys = (2, 4, 5)
+        assert S.total() == 11.0                                 # live: cleared
+        P.keys = (2, 4)
+        e = export(m, tmp_path, monkeypatch)
+        m.close()
+        assert e.S.total() == 6.0
+        e.P.keys = (2, 4, 5)
+        assert e.P.collect().sum.v == 11.0                       # collect() follows the domain
+>       assert e.S.total() == 6.0                                # its dependent is not cleared
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 11.0 == 6.0
+E        +  where 11.0 = total()
+E        +    where total = <collect_export_26._mx_classes._c_S object at 0x7f59d0db49c0>.total
+E        +      where <collect_export_26._mx_classes._c_S object at 0x7f59d0db49c0> = <collect_export_26._mx_model._c_Model6 object at 0x7f59d08abcb0>.S
+
+modelx/tests/export/test_collect_export.py:635: AssertionError
+____________________ test_inherited_parameters_are_declared ____________________
+
+kitchen_sink_exports = (<module 'SlotsSample_noslots' from '/tmp/pytest-of-root/pytest-280/slots0/SlotsSample_noslots/__init__.py'>, <module 'SlotsSample_slots' from '/tmp/pytest-of-root/pytest-280/slots0/SlotsSample_slots/__init__.py'>)
+
+    def test_inherited_parameters_are_declared(kitchen_sink_exports):
+        """The parameters of every parameterized ancestor need a slot.
+    
+        ``__call__`` assigns them through ``_mx_assign_params`` and
+        ``_mx_copy_params`` on every Space in the subtree, not just on the Space
+        that owns the formula.
+        """
+        _, slots = kitchen_sink_exports
+        child = type(slots.mx_model.Parent.Child)
+        grandchild = type(slots.mx_model.Parent.Child.GrandChild)
+    
+>       assert 'x' in child.__slots__
+E       AssertionError: assert 'x' in ()
+E        +  where () = <class 'SlotsSample_slots._m_Parent._mx_classes._c_Child'>.__slots__
+
+modelx/tests/export/test_slots.py:302: AssertionError
+____________________ test_private_parameter_name_is_mangled ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-280/test_private_parameter_name_is0')
+
+    def test_private_parameter_name_is_mangled(tmp_path):
+        """A private parameter is written under the owning class's mangled name.
+    
+        ``_mx_assign_params`` is compiled in the body of the Space that owns the
+        parameter, so ``__x`` reaches a descendant as ``_c_<Owner>__x``. A
+        ``__slots__`` string is mangled with the class that declares it, so the
+        descendant has to name the owner's form.
+        """
+        m = mx.new_model('SlotsPrivate')
+        try:
+            parent = m.new_space('Parent')
+            parent.new_space('Child')
+            parent.parameters = ('__x',)
+    
+            no_slots, slots = export_both(m, tmp_path, 'SlotsPrivate')
+>           assert '_c_Parent__x' in type(slots.mx_model.Parent.Child).__slots__
+E           AssertionError: assert '_c_Parent__x' in ()
+E            +  where () = <class 'SlotsPrivate_slots._m_Parent._mx_classes._c_Child'>.__slots__
+E            +    where <class 'SlotsPrivate_slots._m_Parent._mx_classes._c_Child'> = type(<SlotsPrivate_slots._m_Parent._mx_classes._c_Child object at 0x7f59a5d8a960>)
+E            +      where <SlotsPrivate_slots._m_Parent._mx_classes._c_Child object at 0x7f59a5d8a960> = <SlotsPrivate_slots._mx_classes._c_Parent object at 0x7f59a10ee440>.Child
+E            +        where <SlotsPrivate_slots._mx_classes._c_Parent object at 0x7f59a10ee440> = <SlotsPrivate_slots._mx_model._c_SlotsPrivate object at 0x7f599f3e86e0>.Parent
+E            +          where <SlotsPrivate_slots._mx_model._c_SlotsPrivate object at 0x7f599f3e86e0> = <module 'SlotsPrivate_slots' from '/tmp/pytest-of-root/pytest-280/test_private_parameter_name_is0/SlotsPrivate_slots/__init__.py'>.mx_model
+
+modelx/tests/export/test_slots.py:541: AssertionError
+=============================== warnings summary ===============================
+modelx/tests/export/test_lifelib.py::test_economic
+  <unknown>:22: SyntaxWarning: invalid escape sequence '\s'
+
+modelx/tests/export/test_lifelib.py::test_economic
+  <unknown>:72: SyntaxWarning: invalid escape sequence '\{'
+
+modelx/tests/export/test_lifelib.py::test_economic
+modelx/tests/export/test_lifelib.py::test_economic
+  <unknown>:6: SyntaxWarning: invalid escape sequence '\{'
+
+modelx/tests/export/test_lifelib.py::test_economic
+  <string>:6: SyntaxWarning: invalid escape sequence '\{'
+
+modelx/tests/export/test_lifelib.py::test_economic
+  <string>:37: SyntaxWarning: invalid escape sequence '\{'
+
+modelx/tests/export/test_lifelib.py::test_economic
+  /tmp/pytest-of-root/pytest-280/nomx_models8/BasicHullWhite_nomx/_mx_classes.py:149: SyntaxWarning: invalid escape sequence '\{'
+    Calculated as :math:`E\{r(t_i) | \mathcal{F}_{0}\}`.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED modelx/tests/export/test_collect_export.py::test_export_collect_error_allows_retry[1-False]
+FAILED modelx/tests/export/test_collect_export.py::test_export_collect_error_allows_retry[4-True]
+FAILED modelx/tests/export/test_collect_export.py::test_export_collect_error_allows_retry[4-False]
+FAILED modelx/tests/export/test_collect_export.py::test_parallel_export_collect_does_not_wait_with_the_model_lock
+FAILED modelx/tests/export/test_collect_export.py::test_a_repeated_read_of_the_same_domain_tuple_is_not_normalized
+FAILED modelx/tests/export/test_collect_export.py::test_reassigned_domain_does_not_clear_dependents_of_an_export
+FAILED modelx/tests/export/test_slots.py::test_inherited_parameters_are_declared
+FAILED modelx/tests/export/test_slots.py::test_private_parameter_name_is_mangled
+ERROR modelx/tests/serialize/test_ziputil.py::test_copy_file[False-False] - E...
+8 failed, 2135 passed, 7 skipped, 7 warnings, 1 error in 288.09s (0:04:48)

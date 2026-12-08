@@ -1,0 +1,123 @@
+........s............................................................... [ 16%]
+........................................................................ [ 32%]
+........................................................................ [ 49%]
+........................................................................ [ 65%]
+........................ss...sss.F.s.s.................................. [ 81%]
+........................................................................ [ 98%]
+........                                                                 [100%]
+=================================== FAILURES ===================================
+______________________ test_locked_spaces[locked_spaces] _______________________
+
+sample_dir = PosixPath('/tmp/pytest-of-root/pytest-283/temp9/samples/locked_spaces')
+
+    @pytest.mark.parametrize("sample_dir", ["locked_spaces"], indirect=True)
+    def test_locked_spaces(sample_dir):
+        """A model exported with ``locked_spaces`` compiles and runs from threads.
+    
+        The locked classes keep the double-checked locking of the export: the
+        ``_has_`` flags go through the acquire/release accessors of
+        ``_mx_sys.pxd``, dict caches are created in ``__init__``, and the
+        unlocked export of the same model translates without any of it.
+        """
+        if not export_has_locked_spaces():
+            pytest.skip("modelx export() has no locked_spaces parameter")
+    
+        work_dir = sample_dir
+        env = get_env(work_dir)
+        assert subprocess.run(
+            [sys.executable, str(work_dir / "build_model.py")], env=env
+        ).returncode == 0
+    
+        for pkg, sample in (("LockedSpaces_nomx", "sample.py"),
+                            ("LockedSpacesU_nomx", "sample_unlocked.py")):
+            assert subprocess.run(
+                [sys.executable, "-m", "modelx_cython", str(work_dir / pkg),
+                 "--spec", str(work_dir / "spec.py"),
+                 "--sample", str(work_dir / sample),
+                 "--translate-only"], env=env).returncode == 0
+    
+        locked = work_dir / "LockedSpaces_nomx_cy"
+        unlocked = work_dir / "LockedSpacesU_nomx_cy"
+    
+        top = (locked / "_mx_classes.py").read_text(encoding="utf-8")
+        import ast
+        lines = top.splitlines(keepends=True)
+        classes = {node.name: ''.join(lines[node.lineno - 1:node.end_lineno])
+                   for node in ast.parse(top).body if isinstance(node, ast.ClassDef)}
+        data, proj, table = (classes[name] for name in ('_c_Data', '_c_Projection', '_c_Table'))
+        child = (locked / "_m_Table" / "_mx_classes.py").read_text(encoding="utf-8")
+    
+        # locked classes: atomic flag accessors on the fast path, the model
+        # lock on the miss path, and the value stored before the flag
+        for src, name in [(data, "scale"), (data, "table_arr"),
+                          (table, "key_weight"), (child, "child_val")]:
+            body = src.split(f"def {name}(self)")[1].split("\n    def ")[0]
+            assert f"_mx_sys._mx_load_flag(_mx_cy.address(self._has_{name}))" in body
+            assert "with self._mx_lock:" in body
+            assert body.index(f"self._v_{name} = val") < body.index(
+                f"_mx_sys._mx_store_flag(_mx_cy.address(self._has_{name}), True)")
+        for src, name in [(data, "rate"), (table, "rec")]:
+            body = src.split(f"def {name}(self")[1].split("\n    def ")[0]
+            assert f"_mx_load_flag(_mx_cy.address(self._has_{name}[" in body
+            assert "with self._mx_lock:" in body
+        # a dict-cached cells keeps the exported body and its dict in __init__
+        assert "self._v_lookup = {}" in data.split("def _mx_assign_refs")[0]
+        assert "if self._v_lookup is None" not in data
+        assert "if name in self._v_lookup:" in data
+        assert "self._mx_lock = self._model._mx_lock" in data
+        # __call__ keeps the exported body
+        assert "_mx_root = self._mx_itemspaces.get(_mx_key)" in table
+    
+        # the per-thread Space is untouched
+        assert "_mx_lock" not in proj
+        assert "if self._v_pv is None:" not in proj      # arrayable, no dict
+        # the unlocked export carries no lock at all
+        for path in unlocked.rglob("*.py*"):
+            if path.name != "_mx_sys.pxd":
+>               assert "_mx_lock" not in path.read_text(encoding="utf-8"), path
+E               AssertionError: PosixPath('/tmp/pytest-of-root/pytest-283/temp9/samples/locked_spaces/LockedSpacesU_nomx_cy/_mx_sys.py')
+E               assert '_mx_lock' not in 'import sys\...sData\n}\n\n'
+E                 
+E                 '_mx_lock' is contained here:
+E                   r(space, '_mx_lock', None)
+E                 ?           ++++++++
+E                           if lock is not None:
+E                               lock.acquire()
+E                           try:...
+E                 
+E                 ...Full output truncated, use '-vv' to show
+
+modelx_cython/tests/test_samples.py:238: AssertionError
+=============================== warnings summary ===============================
+modelx_cython/tests/test_annuallife.py::test_mx2cy_with_annuallife[tradlife_a-TradLife_A-True]
+  /home/user/alm_build/m2-modelx/modelx/core/system.py:207: UserWarning: Existing model 'TradLife_A' renamed to 'TradLife_A_BAK1'
+    warnings.warn(
+
+modelx_cython/tests/test_samples.py::test_translate_is_same_for_both_export_styles[ref_space-RefSpace]
+  /home/user/alm_build/m2-modelx/modelx/core/system.py:207: UserWarning: Existing model 'RefSpace' renamed to 'RefSpace_BAK2'
+    warnings.warn(
+
+modelx_cython/tests/test_samples.py::test_no_spec[False-mx2cy-no_spec-NoSpec]
+  /home/user/alm_build/m2-modelx/modelx/core/system.py:207: UserWarning: Existing model 'NoSpec' renamed to 'NoSpec_BAK3'
+    warnings.warn(
+
+modelx_cython/tests/test_samples.py::test_various_types[no_sample.py-assert_cy_no_sample.py-various_types-VariousTypes]
+  /home/user/alm_build/m2-modelx/modelx/core/system.py:207: UserWarning: Existing model 'VariousTypes' renamed to 'VariousTypes_BAK4'
+    warnings.warn(
+
+modelx_cython/tests/test_samples.py::test_array_size[spec1-array_size-ArraySize]
+  /home/user/alm_build/m2-modelx/modelx/core/system.py:207: UserWarning: Existing model 'ArraySize' renamed to 'ArraySize_BAK5'
+    warnings.warn(
+
+modelx_cython/tests/test_samples.py::test_array_size[spec2-array_size-ArraySize]
+  /home/user/alm_build/m2-modelx/modelx/core/system.py:207: UserWarning: Existing model 'ArraySize' renamed to 'ArraySize_BAK6'
+    warnings.warn(
+
+modelx_cython/tests/test_samples.py::test_size_spec_change[spec_new.py-size_spec_change-SizeSpecChange]
+  /home/user/alm_build/m2-modelx/modelx/core/system.py:207: UserWarning: Existing model 'SizeSpecChange' renamed to 'SizeSpecChange_BAK7'
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED modelx_cython/tests/test_samples.py::test_locked_spaces[locked_spaces]
+1 failed, 431 passed, 8 skipped, 7 warnings in 566.81s (0:09:26)

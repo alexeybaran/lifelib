@@ -1,0 +1,149 @@
+{
+  "W12_nomx_cy._mx_classes._c_Run._f_state": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": null,
+    "return_type": "object",
+    "arguments": {
+      "t": "long long"
+    },
+    "cache": "dictionary",
+    "automatic_policy": true,
+    "dense_window": [],
+    "dense_logical_domain": [],
+    "associative_logical_domain": {
+      "t": [
+        0,
+        601
+      ]
+    },
+    "declared_sizes": {
+      "t": "model"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dictionary",
+      "hash_reason": "return or parameter types are not native numbers"
+    },
+    "slow_paths": [
+      {
+        "kind": "hash-cache",
+        "detail": "dictionary cache: the arguments are not all sampled C integers in a bounded range",
+        "per_step": true
+      },
+      {
+        "kind": "object-return",
+        "detail": "returns a Python object on every call (boxed at the cell boundary)",
+        "per_step": true
+      }
+    ],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "W12_nomx_cy._mx_classes._c_Run._f_decision": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_0",
+    "return_type": "double",
+    "arguments": {
+      "d": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        601
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        601
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "d": "model"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          601
+        ]
+      ],
+      "entries": 601,
+      "bytes": 7212
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  },
+  "W12_nomx_cy._mx_classes._c_Run._f_total": {
+    "formula": "cython-cfunction",
+    "public_entry": "cython-cpdef",
+    "inline_entry": "_mx_cache_entry_1",
+    "return_type": "double",
+    "arguments": {
+      "t": "long long"
+    },
+    "cache": "dense",
+    "automatic_policy": true,
+    "dense_window": [
+      [
+        0,
+        601
+      ]
+    ],
+    "dense_logical_domain": [
+      [
+        0,
+        601
+      ]
+    ],
+    "associative_logical_domain": {},
+    "declared_sizes": {
+      "t": "model"
+    },
+    "numeric_primary_capacity": 0,
+    "power_memo": false,
+    "dense_offsets": [
+      0
+    ],
+    "exact_spill": false,
+    "guarded_integer_ops": 0,
+    "object_locals": [],
+    "cache_detail": {
+      "kind": "dense",
+      "window": [
+        [
+          0,
+          601
+        ]
+      ],
+      "entries": 601,
+      "bytes": 7212
+    },
+    "slow_paths": [],
+    "reasons": [
+      "original Cython representation"
+    ]
+  }
+}

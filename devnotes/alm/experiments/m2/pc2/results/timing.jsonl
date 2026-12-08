@@ -1,0 +1,18 @@
+{"mode": "whole", "seconds": 0.7241166180001528, "asset600": 529557613.2048936}
+{"mode": "blockonly", "seconds": 0.7306782559999192, "liab_cf_bit_equal": true}
+{"mode": "loop", "seconds": 0.7647352949998094, "asset_bit_equal": true, "asset_max_rel_diff": 0.0, "liab_cf_bit_equal": true, "liab_cf_max_rel_diff": 0.0, "cred_bit_equal": true, "cred_max_rel_diff": 0.0, "reserve600_equal": true}
+{"mode": "live", "seconds": 0.9073877920000086, "asset_bit_equal": true, "asset_max_rel_diff": 0.0, "liab_cf_bit_equal": true, "liab_cf_max_rel_diff": 0.0, "cred_bit_equal": true, "cred_max_rel_diff": 0.0, "resets": 0}
+{"mode": "exported", "seconds": 0.7962591920004343, "asset_bit_equal": true, "asset_max_rel_diff": 0.0, "liab_cf_bit_equal": true, "liab_cf_max_rel_diff": 0.0, "cred_bit_equal": true, "cred_max_rel_diff": 0.0, "resets": 0}
+{"mode": "stepcost", "step_us": 0.8333549991827265, "bare_us": 0.036440001167648006, "resets": 0}
+{"mode": "whole", "seconds": 0.6610201949997645, "asset600": 529557613.2048936}
+{"mode": "blockonly", "seconds": 0.7021376539996709, "liab_cf_bit_equal": true}
+{"mode": "loop", "seconds": 0.6896706530005758, "asset_bit_equal": true, "asset_max_rel_diff": 0.0, "liab_cf_bit_equal": true, "liab_cf_max_rel_diff": 0.0, "cred_bit_equal": true, "cred_max_rel_diff": 0.0, "reserve600_equal": true}
+{"mode": "live", "seconds": 0.6949468250004429, "asset_bit_equal": true, "asset_max_rel_diff": 0.0, "liab_cf_bit_equal": true, "liab_cf_max_rel_diff": 0.0, "cred_bit_equal": true, "cred_max_rel_diff": 0.0, "resets": 0}
+{"mode": "exported", "seconds": 0.7862778160006201, "asset_bit_equal": true, "asset_max_rel_diff": 0.0, "liab_cf_bit_equal": true, "liab_cf_max_rel_diff": 0.0, "cred_bit_equal": true, "cred_max_rel_diff": 0.0, "resets": 0}
+{"mode": "stepcost", "step_us": 0.8329683335735656, "bare_us": 0.03681833277369151, "resets": 0}
+{"mode": "whole", "seconds": 0.5497435769993899, "asset600": 529557613.2048936}
+{"mode": "blockonly", "seconds": 0.6326202959999137, "liab_cf_bit_equal": true}
+{"mode": "loop", "seconds": 0.755172763999326, "asset_bit_equal": true, "asset_max_rel_diff": 0.0, "liab_cf_bit_equal": true, "liab_cf_max_rel_diff": 0.0, "cred_bit_equal": true, "cred_max_rel_diff": 0.0, "reserve600_equal": true}
+{"mode": "live", "seconds": 0.6137568829999509, "asset_bit_equal": true, "asset_max_rel_diff": 0.0, "liab_cf_bit_equal": true, "liab_cf_max_rel_diff": 0.0, "cred_bit_equal": true, "cred_max_rel_diff": 0.0, "resets": 0}
+{"mode": "exported", "seconds": 0.597438687000249, "asset_bit_equal": true, "asset_max_rel_diff": 0.0, "liab_cf_bit_equal": true, "liab_cf_max_rel_diff": 0.0, "cred_bit_equal": true, "cred_max_rel_diff": 0.0, "resets": 0}
+{"mode": "stepcost", "step_us": 0.8531650003836452, "bare_us": 0.03508833439506513, "resets": 0}

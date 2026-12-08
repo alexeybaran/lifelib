@@ -1,13 +1,13 @@
 # Milestone II: handover note (kept current)
 
-Last updated: 2026-12-08, P0 worker A reviewed and merged; P1 worker A started; P0 worker B still running.
+Last updated: 2026-12-08, P0 worker A reviewed and merged; P1 worker A started; P0 worker B reviewed and merged; P1 worker C (optimiser, cloud session) started.
 
 ## State
 - Plan v7 approved by the owner to proceed (`../../PLAN-M2.md`). Four plan critiques are in `../../reviews/CRITIQUE-M2-plan*.md`.
 - P0 worker A done and merged: `p0/PRIOR-EVIDENCE.md`, `p0/X1-SPEC.md` (the build specification for the step harness), `p0/RECORD.md` (capture; data at `/root/alm_build/m2/capture`, 842 MB, regenerate with `p0/capture/capture.py`).
-- P0 worker B running: platform spike PC1, PC2+PC3, PC5.
+- P0 worker B done and merged: `p0/platform/REPORT.md`, records `pc1/`, `pc2/`, `pc5/`. Platform code on branch `alm/m2-platform` of modelx (worktree `/home/user/alm_build/m2-modelx`) and modelx-cython (`/home/user/alm_build/m2-mxcy`), also pushed to `claude/lifelib-asset-alm-library-s3l80l` in each fork.
 - P1 worker A running on this machine: step harness in `devnotes/alm/m2/` and experiments x01, x02, x17, x03, x06, x15 (worktree `/home/user/alm_build/m2-a2`, branch `alm/m2-a2`).
-- Not started: optimiser and solver work (X16, X4, X10, X12), to go to a separate cloud session when worker B finishes.
+- P1 worker C (optimiser and solver: X16, X4, X10, X12) runs in a separate cloud session and pushes to this branch under `experiments/m2/p1/x16, x04, x10, x12` and `devnotes/alm/m2opt/`.
 
 ## Where things live
 | Thing | Location |

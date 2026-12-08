@@ -1,0 +1,11 @@
+{
+ "mode": "live",
+ "seconds": 0.6137568829999509,
+ "asset_bit_equal": true,
+ "asset_max_rel_diff": 0.0,
+ "liab_cf_bit_equal": true,
+ "liab_cf_max_rel_diff": 0.0,
+ "cred_bit_equal": true,
+ "cred_max_rel_diff": 0.0,
+ "resets": 0
+}

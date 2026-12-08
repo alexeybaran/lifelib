@@ -1,0 +1,4 @@
+{"tag": "base1", "modelx": "/home/user/modelx/modelx/__init__.py", "min_s": 0.041651247999652696, "us_per_item": 2.082562399982635, "has_hook": false}
+{"tag": "pc31", "modelx": "/home/user/alm_build/m2-modelx/modelx/__init__.py", "min_s": 0.10737950099974114, "us_per_item": 5.368975049987057, "has_hook": true}
+{"tag": "base2", "modelx": "/home/user/modelx/modelx/__init__.py", "min_s": 0.039217680999172444, "us_per_item": 1.9608840499586222, "has_hook": false}
+{"tag": "pc32", "modelx": "/home/user/alm_build/m2-modelx/modelx/__init__.py", "min_s": 0.11033551400032593, "us_per_item": 5.5167757000162965, "has_hook": true}

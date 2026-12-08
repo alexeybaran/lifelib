@@ -1,0 +1,4 @@
+[quiet-run] loadavg at start: 0.78 0.48 0.22
+{"pkg": "SmallFull_nomx", "python": "3.13.18", "min_s": 0.001262198999938846, "us_per_month": 2.100164725355817}
+[quiet-run] loadavg at start: 0.78 0.48 0.22
+{"pkg": "SmallW12_nomx", "python": "3.13.18", "min_s": 0.0015312630002881633, "us_per_month": 2.5478585695310536}

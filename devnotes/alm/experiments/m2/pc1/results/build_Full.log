@@ -1,0 +1,17 @@
+Compiling Full_nomx_cy/_mx_sys.py because it changed.
+Compiling Full_nomx_cy/_mx_classes.py because it changed.
+[1/2] Cythonizing Full_nomx_cy/_mx_classes.py
+[2/2] Cythonizing Full_nomx_cy/_mx_sys.py
+running build_ext
+building 'Full_nomx_cy._mx_classes' extension
+building 'Full_nomx_cy._mx_sys' extension
+cc -pthread -fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -fstack-protector -fstack-clash-protection -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fPIC -fPIC -I/root/.venv-alm/include -I/usr/local/include/python3.13 -c Full_nomx_cy/_mx_sys.c -o build/temp.linux-x86_64-cpython-313/Full_nomx_cy/_mx_sys.o -ffp-contract=off -g0 -w
+cc -pthread -fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -fstack-protector -fstack-clash-protection -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fPIC -fPIC -I/root/.venv-alm/include -I/usr/local/include/python3.13 -c Full_nomx_cy/_mx_classes.c -o build/temp.linux-x86_64-cpython-313/Full_nomx_cy/_mx_classes.o -ffp-contract=off -g0 -w
+cc -pthread -shared -Wl,-z,noexecstack -Wl,-z,relro -Wl,-z,now -Wl,--build-id=sha1 -Wl,--exclude-libs,ALL build/temp.linux-x86_64-cpython-313/Full_nomx_cy/_mx_classes.o -L/usr/local/lib -o build/lib.linux-x86_64-cpython-313/Full_nomx_cy/_mx_classes.cpython-313-x86_64-linux-gnu.so
+cc -pthread -shared -Wl,-z,noexecstack -Wl,-z,relro -Wl,-z,now -Wl,--build-id=sha1 -Wl,--exclude-libs,ALL build/temp.linux-x86_64-cpython-313/Full_nomx_cy/_mx_sys.o -L/usr/local/lib -o build/lib.linux-x86_64-cpython-313/Full_nomx_cy/_mx_sys.cpython-313-x86_64-linux-gnu.so
+copying build/lib.linux-x86_64-cpython-313/Full_nomx_cy/_mx_sys.cpython-313-x86_64-linux-gnu.so -> Full_nomx_cy
+copying build/lib.linux-x86_64-cpython-313/Full_nomx_cy/_mx_classes.cpython-313-x86_64-linux-gnu.so -> Full_nomx_cy
+
+real	0m6.632s
+user	0m9.596s
+sys	0m0.453s

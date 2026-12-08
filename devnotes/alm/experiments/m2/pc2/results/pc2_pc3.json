@@ -1,0 +1,13 @@
+{
+ "mode": "pc3",
+ "set_error": null,
+ "before": 529557613.2048936,
+ "after_change": -81675242.66036204,
+ "fresh_with_new_a0": -81675242.66036204,
+ "stale": false,
+ "fresh_equal": true,
+ "component_resets": 1,
+ "after_block_change": -175094493.5772331,
+ "block_change_fresh": true,
+ "block_change_stale": false
+}

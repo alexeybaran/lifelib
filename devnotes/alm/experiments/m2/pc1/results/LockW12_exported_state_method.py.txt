@@ -1,0 +1,27 @@
+    def state(self, t):
+        try:
+            return self._v_state[t]
+        except KeyError:
+            pass
+        with self._mx_lock:
+            if t in self._v_state:
+                return self._v_state[t]
+            val = self._f_state(t)
+            _mx_c = self._v_state
+            _mx_c[t] = val
+            _mx_e = (t - 1)
+            if ((t - 1) - 0) % 12 != 0 and _mx_e in _mx_c:
+                del _mx_c[_mx_e]
+            _mx_m = _mx_c.get(None)
+            if _mx_m is None:
+                _mx_m = (t, t)
+            else:
+                _mx_p, _mx_h = _mx_m
+                if t > _mx_h:
+                    _mx_h = t
+                if (_mx_p != _mx_h and (_mx_p - 0) % 12 != 0 and not (t - 1 < _mx_p <= t)
+                        and not (_mx_h - 1 < _mx_p <= _mx_h) and _mx_p in _mx_c):
+                    del _mx_c[_mx_p]
+                _mx_m = (t, _mx_h)
+            _mx_c[None] = _mx_m
+            return val

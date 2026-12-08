@@ -1,0 +1,240 @@
+F...F                                                                    [100%]
+=================================== FAILURES ===================================
+_________________________ test_compile_small_run_large _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-286/test_compile_small_run_large0')
+
+    def test_compile_small_run_large(tmp_path):
+        for name, months, folder in (('Small', 5, 'small'), ('Big', 40, 'big')):
+            m = _model(name, months)
+            try:
+                m.export(tmp_path / folder)
+            finally:
+                m.close()
+        (tmp_path / 'sample.py').write_text('from small import mx_model as m\nm.Proj.pv(0)\n'
+                                            'm.Proj[1].first()\nm.Proj.Sub.twice()\n')
+        (tmp_path / 'spec.py').write_text(repr({'spaces': {'Proj': {'cells_param_size': {'t': 51}}}}))
+        done = subprocess.run([sys.executable, '-B', '-m', 'modelx_cython', 'small'], cwd=tmp_path,
+                              capture_output=True, text=True)
+        assert done.returncode == 0, done.stderr[-3000:]
+        refs = json.loads((tmp_path / 'small_cy' / '_mx_refs.json').read_text())
+        assert refs['Proj']['rates'] == {'kind': 'array', 'type': 'numpy.ndarray', 'dtype': '<f8', 'ndim': 1}
+        assert refs['Proj']['T']['kind'] == 'int' and refs['Proj']['np']['kind'] == 'module'
+        probe = subprocess.run([sys.executable, '-B', '-c', PROBE], cwd=tmp_path, capture_output=True,
+                               text=True)
+        assert probe.returncode == 0, probe.stderr
+        out = json.loads(probe.stdout)
+>       assert out['values'] == out['expected']
+E       assert [17.990824647...4140259, 4, 5] == [11269847.427...210817, 4, 40]
+E         
+E         At index 0 diff: 17.990824647134197 != 11269847.42736939
+E         Use -v to get more diff
+
+modelx_cython/tests/compiled/test_bind.py:88: AssertionError
+__________________ test_exported_contract_on_the_direct_route __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-286/test_exported_contract_on_the_0')
+
+    def test_exported_contract_on_the_direct_route(tmp_path):
+        model = mx.new_model('CompiledContract')
+        try:
+            base = model.new_space('Base', refs={'offset': 10.0})
+            base.new_cells('value', 'lambda t=0.5: offset + t')
+            derived = model.new_space('Derived', bases=base)
+            derived.offset = 30.0
+            rows = {'a': {'value': 7.0}, 'b': {'value': 2.5}}
+            keys = tuple(rows)
+            policies = model.new_space('Policies', formula='lambda key: None',
+                                       refs={'rows': rows, 'keys': keys, 'adjust': float})
+            policies.new_cells('row', 'lambda: rows[key]')
+            policies.new_cells('total', 'lambda: adjust(row()["value"])')
+            policies.new_cells('uncached', 'lambda: adjust(1.0)').is_cached = False
+            shared = model.new_space('Shared', refs={'adjust': float})
+            shared.new_cells('value', 'lambda: adjust(10.0)')
+            # an ItemSpace formula returning References is development modelx's: the Cell computes it
+            nested = model.new_space('Nested', refs={'Shared': shared, 'keys': (7, 3)},
+                                     formula='lambda date, key: None')
+            nested.new_cells('state', 'lambda: [Shared.value() + date + key]')
+            caller = model.new_space('Caller', refs={'Nested': nested, 'keys': (7, 3)})
+            caller.new_cells('total', 'lambda date: sum(Nested(date, key).state()[0] for key in keys)')
+            model.export(tmp_path / 'exported', locked_spaces=['Shared', 'Caller'])
+        finally:
+            model.close()
+        (tmp_path / 'sample.py').write_text(
+            'from exported import mx_model as m\n'
+            'm.Base.value(); m.Derived.value()\n'
+            'for key in m.Policies.keys: m.Policies[key].total()\n'
+            'm.Policies["a"].uncached(); m.Nested(2, 7).state(); m.Nested(2, 3).state(); m.Caller.total(2)\n',
+            encoding='utf-8')
+        subprocess.run([sys.executable, '-m', 'modelx_cython', 'exported', '--sample', 'sample.py', '--no-spec'],
+                       cwd=tmp_path, env=dict(os.environ), check=True)
+        admission = json.loads((tmp_path / 'exported_cy/_mx_admission.json').read_text())
+        assert admission['exported_cy._mx_classes._c_Base._f_value']['return_type'] == 'double'
+        assert admission['exported_cy._mx_classes._c_Derived._f_value']['return_type'] == 'double'
+        assert admission['exported_cy._mx_classes._c_Policies._f_uncached']['cache'] == 'none'
+        probe = textwrap.dedent('''\
+            import sys
+            from importlib import import_module
+            gil = getattr(sys, '_is_gil_enabled', lambda: True)
+            before = gil()
+            m = import_module(sys.argv[1]).mx_model
+            assert gil() == before
+            for space, initial in ((m.Base, 10.0), (m.Derived, 30.0)):
+                assert space.value(t=0.5) == initial + 0.5
+                space.offset = 99.0
+                assert space.value(0.5) == initial + 0.5
+                assert space.value(1.5) == 100.5
+            p = m.Policies['a']
+            assert p is m.Policies['a']
+            assert p.row() is p.row()
+            assert p.total() == 7.0
+            p.row()['value'] = 25.0
+            assert p.row()['value'] == 25.0
+            assert p.total() == 7.0  # No live dependency invalidation.
+            m.Policies.rows['new'] = {'value': 5.0}
+            assert m.Policies['new'].total() == 5.0
+            calls = []
+            p.adjust = lambda v: calls.append(v) or v + 1.0
+            assert p.uncached() == p.uncached() == 2.0
+            assert calls == [1.0, 1.0]
+            del m.Policies['a']
+            assert m.Policies['a'] is not p
+            assert m.Policies['a'].total() == 25.0
+            b = m.Policies['b']
+            failure = LookupError('retry')
+            def fail(value):
+                raise failure
+            b.adjust = fail
+            try:
+                b.total()
+            except LookupError as error:
+                assert error is failure
+            else:
+                raise AssertionError('missing exception')
+            b.adjust = lambda v: v + 2.0
+            assert b.total() == 4.5
+            # the items as they now are (b's own adjust)
+            assert sum(m.Policies[key].total() for key in m.Policies.keys) == 25.0 + 4.5
+            calls = []
+            m.Shared.adjust = lambda v: calls.append(v) or v
+            assert [m.Nested(2, key).state() for key in (7, 3)] == [[19.0], [15.0]]
+            # A compiled vector cell value is read-only; live modelx lets a caller
+            # mutate the cached list. Callers copy first and the cached value stays as it was.
+            state = list(m.Nested(2, 7).state())
+            state[0] = -1.0
+            assert state == [-1.0] and m.Nested(2, 7).state() == [19.0]
+            assert m.Caller.total(2) == 34.0
+            assert calls == [10.0]
+            assert gil() == before
+            ''')
+        for package in ('exported', 'exported_cy'):
+>           subprocess.run([sys.executable, '-c', probe, package],
+                           cwd=tmp_path, env=dict(os.environ), check=True, timeout=90)
+
+modelx_cython/tests/compiled/test_compiled_contract.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = False, timeout = 90, check = True
+popenargs = (['/root/.venv-alm/bin/python', '-c', "import sys\nfrom importlib import import_module\ngil = getattr(sys, '_is_gil_en...).state() == [19.0]\nassert m.Caller.total(2) == 34.0\nassert calls == [10.0]\nassert gil() == before\n", 'exported'],)
+kwargs = {'cwd': PosixPath('/tmp/pytest-of-root/pytest-286/test_exported_contract_on_the_0'), 'env': {'HOME': '/root', 'PYTHONPATH': '/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-mxcy', 'IS_SANDBOX': '1', 'SHELL': '/bin/bash', ...}}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['/root/.venv-alm/bin/python', '-c', "import sys\nfrom importlib import import_module\ngil = getattr(sys, '_is_gil_enabled', lambda: True)\nbefore = gil()\nm = import_module(sys.argv[1]).mx_model\nassert gil() == before\nfor space, initial in ((m.Base, 10.0), (m.Derived, 30.0)):\n    assert space.value(t=0.5) == initial + 0.5\n    space.offset = 99.0\n    assert space.value(0.5) == initial + 0.5\n    assert space.value(1.5) == 100.5\np = m.Policies['a']\nassert p is m.Policies['a']\nassert p.row() is p.row()\nassert p.total() == 7.0\np.row()['value'] = 25.0\nassert p.row()['value'] == 25.0\nassert p.total() == 7.0  # No live dependency invalidation.\nm.Policies.rows['new'] = {'value': 5.0}\nassert m.Policies['new'].total() == 5.0\ncalls = []\np.adjust = lambda v: calls.append(v) or v + 1.0\nassert p.uncached() == p.uncached() == 2.0\nassert calls == [1.0, 1.0]\ndel m.Policies['a']\nassert m.Policies['a'] is not p\nassert m.Policies['a'].total() == 25.0\nb = m.Policies['b']\nfailure = LookupError('retry')\ndef fail(value):\n    raise failure\nb.adjust = fail\ntry:\n    b.total()\nexcept LookupError as error:\n    assert error is failure\nelse:\n    raise AssertionError('missing exception')\nb.adjust = lambda v: v + 2.0\nassert b.total() == 4.5\n# the items as they now are (b's own adjust)\nassert sum(m.Policies[key].total() for key in m.Policies.keys) == 25.0 + 4.5\ncalls = []\nm.Shared.adjust = lambda v: calls.append(v) or v\nassert [m.Nested(2, key).state() for key in (7, 3)] == [[19.0], [15.0]]\n# A compiled vector cell value is read-only; live modelx lets a caller\n# mutate the cached list. Callers copy first and the cached value stays as it was.\nstate = list(m.Nested(2, 7).state())\nstate[0] = -1.0\nassert state == [-1.0] and m.Nested(2, 7).state() == [19.0]\nassert m.Caller.total(2) == 34.0\nassert calls == [10.0]\nassert gil() == before\n", 'exported']' returned non-zero exit status 1.
+
+/usr/local/lib/python3.13/subprocess.py:578: CalledProcessError
+----------------------------- Captured stdout call -----------------------------
+Compiling exported_cy/_mx_sys.py because it changed.
+Compiling exported_cy/_mx_classes.py because it changed.
+Compiling exported_cy/_mx_helper_5aa328e4121d.pyx because it changed.
+[1/3] Cythonizing exported_cy/_mx_classes.py
+[3/3] Cythonizing exported_cy/_mx_sys.py
+[2/3] Cythonizing exported_cy/_mx_helper_5aa328e4121d.pyx
+running build_ext
+building 'exported_cy._mx_classes' extension
+building 'exported_cy._mx_sys' extension
+building 'exported_cy._mx_helper_5aa328e4121d' extension
+cc -pthread -fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -fstack-protector -fstack-clash-protection -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fPIC -fPIC -I/root/.venv-alm/include -I/usr/local/include/python3.13 -c exported_cy/_mx_sys.c -o build/temp.linux-x86_64-cpython-313/exported_cy/_mx_sys.o -ffp-contract=off -g0 -w
+cc -pthread -fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -fstack-protector -fstack-clash-protection -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fPIC -fPIC -I/root/.venv-alm/include -I/usr/local/include/python3.13 -c exported_cy/_mx_helper_5aa328e4121d.c -o build/temp.linux-x86_64-cpython-313/exported_cy/_mx_helper_5aa328e4121d.o
+cc -pthread -fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -fstack-protector -fstack-clash-protection -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fPIC -fPIC -I/root/.venv-alm/include -I/usr/local/include/python3.13 -c exported_cy/_mx_classes.c -o build/temp.linux-x86_64-cpython-313/exported_cy/_mx_classes.o -ffp-contract=off -g0 -w
+cc -pthread -shared -Wl,-z,noexecstack -Wl,-z,relro -Wl,-z,now -Wl,--build-id=sha1 -Wl,--exclude-libs,ALL build/temp.linux-x86_64-cpython-313/exported_cy/_mx_helper_5aa328e4121d.o -L/usr/local/lib -o build/lib.linux-x86_64-cpython-313/exported_cy/_mx_helper_5aa328e4121d.cpython-313-x86_64-linux-gnu.so
+cc -pthread -shared -Wl,-z,noexecstack -Wl,-z,relro -Wl,-z,now -Wl,--build-id=sha1 -Wl,--exclude-libs,ALL build/temp.linux-x86_64-cpython-313/exported_cy/_mx_sys.o -L/usr/local/lib -o build/lib.linux-x86_64-cpython-313/exported_cy/_mx_sys.cpython-313-x86_64-linux-gnu.so
+cc -pthread -shared -Wl,-z,noexecstack -Wl,-z,relro -Wl,-z,now -Wl,--build-id=sha1 -Wl,--exclude-libs,ALL build/temp.linux-x86_64-cpython-313/exported_cy/_mx_classes.o -L/usr/local/lib -o build/lib.linux-x86_64-cpython-313/exported_cy/_mx_classes.cpython-313-x86_64-linux-gnu.so
+copying build/lib.linux-x86_64-cpython-313/exported_cy/_mx_sys.cpython-313-x86_64-linux-gnu.so -> exported_cy
+copying build/lib.linux-x86_64-cpython-313/exported_cy/_mx_classes.cpython-313-x86_64-linux-gnu.so -> exported_cy
+copying build/lib.linux-x86_64-cpython-313/exported_cy/_mx_helper_5aa328e4121d.cpython-313-x86_64-linux-gnu.so -> exported_cy
+----------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+    assert space.value(0.5) == initial + 0.5
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+=========================== short test summary info ============================
+FAILED modelx_cython/tests/compiled/test_bind.py::test_compile_small_run_large
+FAILED modelx_cython/tests/compiled/test_compiled_contract.py::test_exported_contract_on_the_direct_route
+2 failed, 3 passed in 57.61s

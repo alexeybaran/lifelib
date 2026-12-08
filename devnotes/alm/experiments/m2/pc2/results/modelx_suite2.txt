@@ -1,0 +1,110 @@
+............s..........................s................................ [  3%]
+........................................................................ [  6%]
+..........................s............................................. [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 16%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 30%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+.....s.................................................................. [ 40%]
+........................................................................ [ 43%]
+..........................................................s............. [ 46%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+........................................................................ [ 66%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+.........................ss............................................. [ 93%]
+........................................................................ [ 97%]
+..............................................................E          [100%]
+==================================== ERRORS ====================================
+_______________ ERROR at teardown of test_copy_file[False-False] _______________
+  + Exception Group Traceback (most recent call last):
+  |   File "/root/.venv-alm/lib/python3.13/site-packages/_pytest/runner.py", line 361, in from_call
+  |     result: TResult | None = func()
+  |                              ~~~~^^
+  |   File "/root/.venv-alm/lib/python3.13/site-packages/_pytest/runner.py", line 250, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds),
+  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/root/.venv-alm/lib/python3.13/site-packages/pluggy/_caller.py", line 197, in __call__
+  |     return self._hookexec(
+  |            ~~~~~~~~~~~~~~^
+  |         self.name, self._hookimpls.copy(), call_kwargs, firstresult
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |     )
+  |     ^
+  |   File "/root/.venv-alm/lib/python3.13/site-packages/pluggy/_manager.py", line 183, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/root/.venv-alm/lib/python3.13/site-packages/_pytest/logging.py", line 886, in pytest_runtest_teardown
+  |     yield
+  |   File "/root/.venv-alm/lib/python3.13/site-packages/_pytest/capture.py", line 911, in pytest_runtest_teardown
+  |     return (yield)
+  |             ^^^^^
+  |   File "/root/.venv-alm/lib/python3.13/site-packages/_pytest/runner.py", line 199, in pytest_runtest_teardown
+  |     item.session._setupstate.teardown_exact(nextitem)
+  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  |   File "/root/.venv-alm/lib/python3.13/site-packages/_pytest/runner.py", line 579, in teardown_exact
+  |     raise exceptions[0]
+  | ExceptionGroup: errors while tearing down <Session  exitstatus=<ExitCode.OK: 0> testsfailed=0 testscollected=2150> (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/home/user/alm_build/m2-modelx/modelx/tests/export/test_export.py", line 162, in sample_params
+    |     m.close()
+    |     ~~~~~~~^^
+    |   File "/home/user/alm_build/m2-modelx/modelx/core/model.py", line 348, in close
+    |     self._impl.system.close_model(self._impl)
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+    |   File "/home/user/alm_build/m2-modelx/modelx/core/system.py", line 238, in close_model
+    |     del self.models[model.name]
+    |         ~~~~~~~~~~~^^^^^^^^^^^^
+    | KeyError: 'Params_BAK2'
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/home/user/alm_build/m2-modelx/modelx/tests/export/test_lifelib.py", line 43, in basiclife_and_savings
+    |     model.close()
+    |     ~~~~~~~~~~~^^
+    |   File "/home/user/alm_build/m2-modelx/modelx/core/model.py", line 348, in close
+    |     self._impl.system.close_model(self._impl)
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+    |   File "/home/user/alm_build/m2-modelx/modelx/core/system.py", line 238, in close_model
+    |     del self.models[model.name]
+    |         ~~~~~~~~~~~^^^^^^^^^^^^
+    | KeyError: 'CashValue_ME_EX4'
+    +------------------------------------
+=============================== warnings summary ===============================
+modelx/tests/export/test_lifelib.py::test_economic
+  <unknown>:22: SyntaxWarning: invalid escape sequence '\s'
+
+modelx/tests/export/test_lifelib.py::test_economic
+  <unknown>:72: SyntaxWarning: invalid escape sequence '\{'
+
+modelx/tests/export/test_lifelib.py::test_economic
+modelx/tests/export/test_lifelib.py::test_economic
+  <unknown>:6: SyntaxWarning: invalid escape sequence '\{'
+
+modelx/tests/export/test_lifelib.py::test_economic
+  <string>:6: SyntaxWarning: invalid escape sequence '\{'
+
+modelx/tests/export/test_lifelib.py::test_economic
+  <string>:37: SyntaxWarning: invalid escape sequence '\{'
+
+modelx/tests/export/test_lifelib.py::test_economic
+  /tmp/pytest-of-root/pytest-282/nomx_models8/BasicHullWhite_nomx/_mx_classes.py:149: SyntaxWarning: invalid escape sequence '\{'
+    Calculated as :math:`E\{r(t_i) | \mathcal{F}_{0}\}`.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR modelx/tests/serialize/test_ziputil.py::test_copy_file[False-False] - E...
+2143 passed, 7 skipped, 7 warnings, 1 error in 280.87s (0:04:40)

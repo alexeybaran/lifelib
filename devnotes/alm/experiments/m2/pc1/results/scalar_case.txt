@@ -1,0 +1,3 @@
+Scal_nomx kept x: [0, 12, 13, 24, 36]
+Scal_nomx_cy kept x: not visible
+compiled == exported: True

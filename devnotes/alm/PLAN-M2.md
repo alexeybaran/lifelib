@@ -551,3 +551,14 @@ Reviewed in `experiments/m2/REVIEWS.md`; evidence in `experiments/m2/p0/`.
 | Critique: leftovers from v5 | Unsourced scaling figure replaced by the measured one; thread conditions stated; "no-output floor" defined |
 | Owner: modelx and modelx-cython may be changed | Axis K; option A2w (months as Cells with a retention window); spike B1 in P0; H15, H16 |
 | Owner: solver architecture and interface is a choice | Axis S (optimisation back-end protocol; numerical solve library); X16; H17 |
+
+## 15. What the platform spike (worker B) and later owner directions changed
+
+| Finding or direction | Change |
+|---|---|
+| PC1 passes for exported and compiled models | Option A2w is measured in X1, with its conditions: object-valued carry, decisions in their own Cell, checkpoint interval chosen from the carry's size |
+| PC2 passes | J2 and J4 stay open; the step call costs under 1 us |
+| PC3 passes for exports; not for compiled models | Adopt for exports if a scenario loop on an export is chosen; the compiled gap is recorded |
+| PC5: trace and translate dominate a rebuild | The edit cycle of a compiled model is a criterion for axis J: blocks compiled separately against the whole model |
+| Owner: reuse instrument valuations across runs on a path; reuse earlier instruments in place of new ones at each decision | X17 extended: (v) a fixed instrument universe per path with a shared table of per-unit values, runs holding only units and purchase lots, including repeated runs on one path (the Bermuda trial case); (vi) the candidate set as a selection from the universe: new issues only (identity), new issues plus seasoned instruments at market price, new issues only where no seasoned instrument fits |
+| Owner: are batched calls needed when compiled models call kernels natively? | X1 extended: the same valuation as an array call, a native call per cohort-month and a native call per instrument-month in the compiled runtime, and at the same granularity live and exported; call overhead reported separately from shared work |
