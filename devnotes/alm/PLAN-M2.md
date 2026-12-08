@@ -1,183 +1,220 @@
-# Milestone II plan, version 8: target architecture of the asset, portfolio and optimisation libraries
+# Milestone II plan, version 9: target architecture of the asset, portfolio and optimisation libraries
 
-Version 8, 2026-12-09. Replaces version 7 (`PLAN-M2-v7.md`, kept for its axis definitions, which
-this version cites and does not repeat). Version 8 is written after phase P0 and most of P1: it
-states what is settled, what each remaining choice still needs, and the work to the end of the
-milestone. Evidence is in `experiments/m2/` (index: `README.md`; learnings L1 to L22:
-`LEARNINGS.md`; reviews: `REVIEWS.md`); the run-time table is `experiments/m2/RUNTIME-BUDGET.md`.
+Version 9, 2026-12-09. Version 8 revised after an independent critique
+(`reviews/CRITIQUE-M2-plan-v8.md`, 2 blockers and 13 major findings, all taken) and two owner
+directions given since. Earlier versions: `PLAN-M2-v8.md`, `PLAN-M2-v7.md` (axis definitions,
+cited here and not repeated). Evidence: `experiments/m2/` (`README.md`, `LEARNINGS.md`,
+`REVIEWS.md`, `RUNTIME-BUDGET.md`).
 
 ## 0. Owner directions (binding)
 
 1. Goal: fast, flexible, transparent libraries that are easy to assemble for different purposes,
    working in live modelx, exported Python and compiled models. ABS and the Bermuda balance sheet
-   are examples of an irregular asset and of a hard assembly, not targets. Default optimiser and
-   rebalancing choices are not important; the optimiser must let users define various problems
-   intuitively (PuLP syntax unless it costs performance).
-2. Deliverable: clear choices made for each component, with complete justification
-   (alternatives, pros and cons, experiments, choice).
-3. Calculations stay granular (per instrument). Aggregation only limits what is exported;
-   aggregated reporting is the fast path, detail is available on request and may be slower.
+   are examples, not targets. Default optimiser and rebalancing choices are not important; the
+   optimiser must let users define various problems intuitively (PuLP syntax unless it costs
+   performance).
+2. Deliverable: clear choices made for each component, with complete justification.
+3. Calculations stay granular. Aggregation only limits what is exported; detail on request.
 4. modelx and modelx-cython may be changed, including memory management. Solver architecture and
    interface is a choice of this milestone. C compiler, prebuilt binaries and free-threaded
    Python must work.
-5. Added during P1:
-   a. Instrument valuations should be reused across runs on a path (Bermuda trials), and
-      instruments created at earlier decisions reused in place of a new set at each decision;
+5. Given during P1:
+   a. Reuse instrument valuations across runs on a path; reuse instruments of earlier decisions;
       seasoned instruments can be part of a fixed reinvestment universe.
    b. Establish how far batched calls are needed when compiled models call kernels natively.
-   c. Simple rebalancing sells as well as buys, preserving fixed proportions; it should take no
-      noticeable time, and its time must not grow disproportionately with the number of
-      candidates.
-   e. Funding between decisions (selling when cash is short) uses the same simple
-      fixed-proportions operation as simple rebalancing, for every policy, and takes no
-      noticeable time. Milestone I's priority funding sale remains only as an option for
-      showing identity with the captured runs.
+   c. Simple rebalancing sells and buys, preserving fixed proportions; no noticeable time; time
+      not disproportionate in the number of candidates.
+   d. Run time is reported as a breakdown of one whole run into meaningful parts, each with what
+      can and will be done; path, market and load are in scope; fewer instruments in the loop.
+   e. Funding between decisions uses the same fixed-proportions operation, for every policy,
+      and takes no noticeable time.
    f. With the simple policy, work at decisions and the rest of the monthly loop take no
-      noticeable time: a repeated run on a path is table look-ups and a few vector operations
-      per month. Analytics a policy or an output does not ask for are not computed.
-   d. Run time is to be reported as a breakdown of one whole run into meaningful parts, each
-      with what can and will be done; parts 5 (path and market) and 6 (load) are in scope; the
-      number of instruments in the monthly loop is to be reduced.
-6. Process: the orchestrator plans, assigns, reviews and gives feedback; at most two workers at
-   once, not waiting on each other; a structured record of experiments and learnings; one
-   independent review at the final gate; token economy over elapsed time; nothing upstream, no
-   pull requests.
+      noticeable time; analytics nobody asks for are not computed.
+6. Process: the orchestrator plans, assigns, reviews, gives feedback; at most two workers at once
+   (a reviewer counts as one), not waiting on each other; a structured record; one independent
+   review at the final gate; token economy; nothing upstream, no pull requests.
 
 ## 1. What the milestone delivers
 
-1. `decisions/M2-architecture.md`: for every component of section 3, the choice, the
-   alternatives with pros and cons, the experiments with their figures and result files, the
-   limits of the evidence, and what was only designed and not built.
-2. `experiments/m2/RUNTIME-BUDGET.md`: one run in six parts, Milestone I against the chosen
-   architecture, measured, for three policies (simple rebalancing, rule, optimiser), first run on
-   a path and repeated run on a path.
-3. A working skeleton in `devnotes/alm/m2/` (step function, native kernels, instrument table,
-   outputs, simple rebalancing) and `devnotes/alm/m2opt/` (problem layer, solver protocol,
-   numerical solves), with the reference assemblies of section 5 that Gate 1 selects.
-4. Platform proposals for modelx and modelx-cython (branch `claude/lifelib-asset-alm-library-s3l80l`
-   of each fork), each adopt, reject or defer with evidence, and a migration plan from
-   Milestone I.
+1. `decisions/M2-architecture.md`: per component, the choice, alternatives with pros and cons,
+   experiments with figures and result files, limits of the evidence, what was designed and not
+   built. Written by the orchestrator.
+2. `experiments/m2/RUNTIME-BUDGET.md`: one run in the nine parts of section 4, measured.
+3. A working skeleton in `devnotes/alm/m2/` and `devnotes/alm/m2opt/` with the reference
+   assemblies of section 5, and user documentation sufficient for an outsider to write R5.
+4. Platform proposals for modelx and modelx-cython, each adopt, reject or defer with evidence,
+   the fallback without platform changes, and a migration plan from Milestone I. Written by the
+   orchestrator from the records.
 
 ## 2. Targets
 
-- T-1 Results: the chosen architecture reproduces Milestone I bit for bit on the captured runs
-  where it uses the same instruments and trades; variants that change the candidate set or the
-  policy are checked by the accounting identities (cash, value, book value roll-forward).
-- T-2 Run time (one path, 600 months, about 5,000 instruments at opening, 49 decisions,
-  compiled, one core; Milestone I 14 s): first run on a path at most 3 s with simple
-  rebalancing and at most 5 s with the rule or the optimiser (solver time reported separately);
-  each further run on the same path at most 1 s and 3 s. These are the figures to beat or to
-  explain part by part; a part that misses is reported with its floor and the reason.
-- T-3 Simple rebalancing: under 2 % of the run's monthly-loop time in total, linear or better in
-  rows held and in candidates, book size bounded over the horizon.
-  A repeated run on a path with the simple policy: at most 0.3 s in total, of which decisions,
-  funding and the rest of the loop under 0.15 s (to be tested in `p1/f8`; this tightens the 1 s
-  of T-2). For rule and optimiser the policy's own analytics and solves are reported as a
-  separate residual.
-  Funding between decisions meets the same test: under 2 % of the monthly loop, linear in
-  rows held (`p1/f8`).
-- T-4 Memory flat in months for the default aggregated output; detail on request reconciles.
-- T-5 Three runtimes: the same assembly runs live, exported and compiled with equal results;
-  live and exported are for prototyping (their time is reported, not targeted).
-- T-6 Assembly: the simplest useful assembly (R1) is a page of user code; an optimisation
-  problem is stated in PuLP syntax without workarounds.
+Reference for every timing: one path, 600 months, the W1 book (about 5,000 instruments at
+opening), 49 decisions, one core. Policies and their fixed settings:
+- **simple**: fixed proportions with top-up at the wanted tenor, fixed-proportions funding
+  (`p1/f4` settings); baseline is the Milestone I rule run, since Milestone I has no simple policy;
+- **rule** and **optimiser**: Milestone I's strategies unchanged, candidate set "new issues"
+  (Milestone I's), fixed-proportions funding by direction 5e; Milestone I's own funding is shown
+  beside it. The candidate set is not changed to meet a target.
+Statistic: worst of three paths, each the median of at least 5 processes run in turn under the
+measurement protocol of section 7; minimum and CPU time are reported too.
+
+- T-1 Results: bit-equal to Milestone I where instruments, trades and funding are the same;
+  otherwise the accounting identities (cash, value, book value roll-forward) and a statement of
+  what differs.
+- T-2 Run time, by part (section 4), in seconds:
+
+  | Part | simple, first run | simple, repeat on path | rule / optimiser |
+  |---|---|---|---|
+  | 1 Decisions (49) | 0.03 | 0.03 | measured and reported as the policy's own cost, split into instrument-level work (moved to the table) and the residual |
+  | 2 Monthly kernels (values, receipts, margin) | 0.9 | 0.15 by look-up | as measured; no more rows valued than held with nonzero units |
+  | 3 Monthly loop outside kernels | 0.10 | 0.10 | 0.15 |
+  | 4 Funding between decisions | 0.02 | 0.02 | 0.05 |
+  | 5 Outputs (default aggregated) | 0.10 | 0.05 | 0.10 |
+  | 6 Liabilities | 0.2 (no sensitivities) | 0 | 0.85 with sensitivities |
+  | 7 Path and market, incl. context memo | 0.4 | 0 | 0.5 |
+  | 8 Load, incl. interpreter start and imports | 0.3 | 0 | 0.3 |
+  | 9 Checkpoints, when asked for | reported | reported | reported |
+  | Solver | — | — | reported per problem class |
+  | **Total** | **about 2.0** | **at most 0.3** | first run to be at most 5 s excluding solver, or explained part by part |
+
+  Milestone I: 14 s for the rule run. A part that misses is reported with its floor and the
+  reason; no part is "no change planned" without a measured breakdown.
+- T-3 Simple rebalancing and funding, absolute: a decision at most 0.3 ms + 60 ns per held row +
+  0.1 us per candidate; a funding month at most 0.1 ms + 60 ns per held row; book size bounded
+  over the horizon. (Measured so far: 1.05 ms per decision of which about 0.5 ms is a fixed
+  new-issue cost, to be removed; 0.41 ms per funding month.)
+- T-4 Memory: output memory flat in months. Run memory bounded by the held book plus the
+  per-path tables, with a measured figure per path and per worker (today about 160 MB of table
+  and about 900 MB of prebuilt contexts per path process: the latter is to be reduced or
+  explained).
+- T-5 Three runtimes, as defined in section 2a: live equals exported bit for bit; compiled
+  within 1e-12; shown for R1 and R2.
+- T-6 Assembly: R1 is a page of user code; an optimisation problem is stated in PuLP syntax
+  without workarounds; a new instrument type can be added by a user (component 18).
+
+### 2a. What "live, exported, compiled" mean here
+
+The libraries have two layers. **Kernels** (valuation, receipts, margin, the month step, the
+instrument table) are compiled extension modules shipped prebuilt; they are the same in all three
+runtimes and have plain array entries for any caller and native entries for compiled callers.
+The **assembly** (which instruments, policies, outputs, liabilities, the loop or the Cells
+around it) is what the user writes; it is the part that runs as a live modelx model, as an
+exported Python package, or compiled with modelx-cython. Timing targets are for the compiled
+kernels with the assembly in its fastest supported form; live and exported assemblies are for
+prototyping and are timed and reported. Before P2a the orchestrator fixes, for R1 and R2, a
+table of every piece of code and where it runs in each runtime (policy functions, simple
+rebalancing, output reducers, problem statement, solver call, liabilities), and component 10
+decides whether the assembly needs compiling at all.
 
 ## 3. Components: state and what closes each choice
 
-"Leaning" is the orchestrator's reading of the evidence so far and is not a decision; decisions
-are made at the gates. Alternatives are defined in `PLAN-M2-v7.md` section 6.
+"Leaning" is the orchestrator's reading and not a decision. "Decided at" names the gate.
 
-| # | Component | Alternatives | Evidence so far | Leaning | Still needed to decide |
-|---|---|---|---|---|---|
-| 1 | Monthly calculation and where the loop sits | A2s loop in one function; A2c a Cell per month; A2w a Cell per month with a retention window | Step function bit-equal on 8 captures (L15). Loop 2.07 s against 2.72 (L16); with the native entry 1.41 / 0.80 s (`p1/f2`). A2c grows 83 MB; A2w flat, re-reads exact, decisions in their own Cell (L11, L20) | Step function as the contract; A2s as the fast host; A2w where users want months as Cells | Loop cost of A2w against A2s with the native entry; live modelx host; other paths (F5) |
-| 2 | Instruments, valuation and the candidate set | Cohort per decision (today); fixed universe per path with shared per-unit tables; candidate set: new issues, seasoned, tenor-matched | Universe bit-equal, 5 runs 2.25 against 3.40 s (L19); 8 Bermuda trials: valuation 3.31 to 1.70 s but trials only 33.3 to 32.2 s because the funding rule dominates (`p1/f3`). Block and month-table valuation do not pay; zero-unit skip 0.82x / 0.51x (L18). 80 % of candidates never bought; seasoned candidates make rule decisions 5x dearer (L19) | Fixed universe per path; runs hold units and lots; candidate set a user choice, tenor-matched top-up as the default for simple rebalancing | Decision-time analytics moved to the table (F6); rows held and loop time under each candidate set for rule and optimiser; memory of the table over nine paths; lots and book-value accounting shown end to end |
-| 3 | Kernel technology and calls | Cython pure-Python mode with array entries (today); native entries with `.pxd`; other technology (Numba) | Native call per instrument 209 ns against 210 per cohort; Python entry costs 20 % (L17); native entry built, compiled host equals Python host (`p1/f2`) | Cython; native entries; arrays kept as the interface for live and exported | X13: kernels on free-threaded Python with 4 threads; prebuilt binaries (wheel build on a clean machine, no compiler present); one kernel in Numba only if X13 leaves a reason |
-| 4 | Outputs, retention, checkpoints | Reducers in the loop with detail by re-run from a checkpoint (B3); keep everything | Class-level output 0.13 s (10 % rule passes, 0.10 s misses); memory flat; restart bit-equal; checkpoint 10 to 13 MB, 78 % receipts tables; strategy object and solver basis do not pickle (L9, L22, `p1/x03`, `p1/x15`) | B3 | Output specification as the user writes it; checkpoint without receipts tables; policies picklable or re-created by name; detail for one year reconciled (R1d) |
-| 5 | Simple rebalancing | Fixed proportions buying every candidate; fixed proportions that sells and buys, tops up holdings | First version 1.6 ms and grew the book to 24 to 30k rows (L21). Reworked to owner direction 5c: 24 user lines, 1.05 ms per decision (48 to 57 ns per held row + 0.5 ms for a new issue), rows at most 5,044, loop 1.22 s against the rule's 8.28 (`p1/f4`) | The reworked version | Scaling table to 50k rows and 10k candidates read against T-3; the 0.5 ms new-issue cost; owner's view on concentration (the book falls to 1 or 2 issues per class after the opening book runs off) |
-| 6 | Optimisation problem layer | D1 existing layer with PuLP syntax extended to quadratic and integer; D3 CVXPY; D4 other | Prior decisions X-OPT3/4/5; `m2opt` has the quadratic word and the seven problems stated | D1 | X4 results: lines of user code, build time against H6, equality with independent formulations |
-| 7 | Solver back-end protocol | S1 to S4 (v7 section 6 S) | Six adapters; raw results for adapters by class, warm start across decisions, checkpoint and resume; fixes found (HiGHS thread retry, basis as arrays on demand, conflicting rows reported) (`p1/x16`, in progress) | A thin protocol with native warm state and arrays on demand | X16 record and review; protocol overhead against 5 %; MIQP route |
-| 8 | Numerical solves (funding search, fixed points) | N1 to N3 | Least-feasible search: N2 chosen by the worker; fixed point: Anderson, with a stop rule on the error in x (fix proposed, not run) (`p1/x10`, `p1/x12`); stand-in functions only | N2 | Review of both records; the stop-rule fix run; re-check on the real Bermuda trial sequence of `p1/f3`; trial count against Milestone I's 69 |
-| 9 | Hard assemblies and parallel runs | G1 runs as Spaces; G2 runs as functions; threads or processes | Milestone I: 2.5x best on 4 threads with a model-wide lock. A trial is dominated by the funding rule (2.2 s of about 4 s, `p1/f3`) | G2 on the step function | X8/X9: nine-path nested solve on the step with the shared table, threads (free-threaded) against processes, memory per worker; the funding rule's cost removed or explained |
-| 10 | What is compiled, and liabilities | J1 whole model; J2 compiled block as component; J3 liabilities as arrays; J4 liabilities stepped | PC2 passes on a toy: block stepped from loop, live and exported hosts, equal values, under 1 us (L12). Rebuild dominated by trace and translate (L14) | J2/J3: kernels and liabilities compiled as blocks, the assembly itself not compiled | X14: fixed liabilities as arrays against a participating product stepped monthly; edit-to-run time of each option |
-| 11 | Platform changes | PC1 retention window; PC2 component; PC3 clear on Reference change; PC5 incremental compile | PC1, PC2, PC3 pass on toys; PC3 not for compiled models; PC5 measured, reuse defect open (L11 to L14) | Adopt PC2; PC1 if component 1 keeps A2w; PC3 if a scenario loop on an export is chosen; defer PC5 | Code review of each adopted change; PC1 live; PC3 compiled; decision recorded per change |
-| 12 | Assembly style and policies | E1 to E3 (v7 section 6 E); policies as plain functions or Cells | None: the three-style comparison (v7 X12) was not run; policies are plain functions in the harness | — | X12s: R1 and one variant written in each style on the real skeleton by workers who did not build it; policies as functions against Cells (cost, inspectability) |
-| 13 | Irregular assets | Supplier contract (F) | Milestone I ABS only | Supplier contract on the step: a supplier gives rows of cash flows and values per month | X5: a second irregular asset of a different nature on the step, no core edit |
-| 14 | Path-level work and load | Today's path Cells and per-instrument binding; contexts on demand, array binding | Fitted only: 0.16 s fixed + 0.38 ms a month + 909 contexts; load 0.2 s + 18 us per instrument | — | F7 breakdown and floor |
-| 15 | Collateral, derivatives, cash | As Milestone I inside the step | 19 of 19 items reproduce; threshold and minimum transfer on a fixture only (`p1/x02`) | Keep | Threshold and minimum transfer on a captured run; reserved fields listed as designed, not built |
+| # | Component | Alternatives | Evidence so far | Leaning | Still needed (phase) | Decided at |
+|---|---|---|---|---|---|---|
+| 1 | Monthly calculation and loop placement | A2s loop in one function; A2c a Cell per month; A2w Cells with a retention window | Step bit-equal on 8 captures (L15). Loop, minimum, plans replayed: 2.07 s against 2.72 (L16); with the native entry 1.41 / 0.80 s, kernels 1.01 / 0.45 s (`p1/f2`). Deciding for itself the rule run's kernel is 1.27 s: gap unexplained. A2c +83 MB over 480 months; A2w equal time and exact re-reads (L11, L20). Output memory is flat; run memory grows with the held book (+38 MB) | A2s the default and the only fast host. A2w kept only if a live-model host with months as Cells is wanted; otherwise dropped with PC1 | A2w against A2s with the native entry; a live modelx host run; the replay against own-decision kernel gap (P1c). Three paths (F5) | Gate 1 |
+| 2 | Instruments, valuation, candidate set | Cohort per decision; fixed universe per path with shared per-unit tables; candidates: new issues, seasoned, tenor-matched | Table bit-equal; 5 runs 2.25 against 3.40 s of valuation (L19). 8 Bermuda trials under Milestone I's policies: valuation 3.31 to 1.70 s, total 33.3 to 32.2 s (4 %), +164 MB (`p1/f3`): fails v7's adoption rule (15 % less CPU for at most 150 MB). In that series decisions are 36 % of a trial; the funding sale was timed only in a slower series at about 37 %. Zero-unit skip 0.82x / 0.51x; block and month-table valuation do not pay (L18). 80 % of candidates never bought; all seasoned as candidates makes rule decisions 5x dearer, tenor-matched 2.5x and +0.3 GB (L19) | Undecided. Adoption rule restated: the table is adopted if a repeated run on a path costs at least 30 % less in total at no more than 200 MB per path, measured with fixed-proportions funding and on-demand analytics. Default candidate set: new issues for rule and optimiser, tenor-matched top-up for the simple policy | `p1/f8` (simple policy, funding, on-demand analytics, receipts and margin inputs in the table), F6 (decision-time work in the table), rows held under each candidate set (P1b). Table memory over nine paths (P2b) | Gate 1; memory confirmed at Gate 2 |
+| 3 | Kernel technology and calls | Cython with array entries; native entries with `.pxd`; Numba | Native call per instrument 209 against 210 ns per cohort; Python entry costs 20 % (L17); native entry in the loop, compiled host equals Python host; exported and live hosts not run (`p1/f2`) | Cython with native entries | X13 as widened in section 6 (P1c kernels; P2b whole run and wheels) | Gate 2 |
+| 4 | Outputs, retention, checkpoints | B3 reducers in the loop, detail by re-run from a checkpoint; keep everything | Class-level output 0.13 s; restart bit-equal on rule decisions; checkpoint 10 to 13 MB, 78 % receipts tables; carry pickled 36 to 81 MB; strategy object and solver basis do not pickle (L9, L20, L22). On the optimiser stack a cold restart differs by 6.8e-8 and warm against cold by up to 1e-6; resume with basis arrays is exact (`p1/x16` raw logs) | B3; the basis as arrays is mandatory in checkpoints of optimiser policies | Output specification as the user writes it; checkpoint without receipts tables; policies re-created by name; R1d reconciled (P2a) | Gate 1 provisional; reopened if R1d fails to reconcile or a checkpoint exceeds 5 MB + the held book |
+| 5 | Simple rebalancing | Buy every candidate; sell and buy with top-up | First version grew the book to 24 to 30k rows (L21). Reworked: 24 user lines, 1.05 ms per decision, 48 to 57 ns per held row, scaling measured to 50k rows and 10k candidates, rows at most 5,044, loop median 1.22 s against the rule's 8.28 on the same path (`p1/f4`). Against T-3: fails by the 0.5 ms new-issue constant; decisions plus funding are 8 % of that loop | The reworked version | Remove the new-issue constant; owner's view on concentration (1 or 2 issues per class after run-off) or a minimum issue count (P1b, `p1/f8`) | Gate 1 |
+| 6 | Optimisation problem layer | D1 PuLP syntax extended; D3 CVXPY; D4 other | Seven problems stated in `m2opt`; synthetic data only | D1 | X4 (P1b, worker C); the optimiser run's 49 real decisions stated and solved through the layer (P1c) | Gate 1 |
+| 7 | Solver back-end protocol | S1 to S4 | Six adapters. Raw: protocol overhead 4.5 % without verification and 8.1 % with, against the 5 % rule; an integer problem at 21 s per solve on HiGHS (`p1/x16` logs; record not yet written) | Thin protocol, native warm state, arrays on demand, verification optional | X16 record and review (P1b); real decisions (P1c) | Gate 1 |
+| 8 | Numerical solves | N1 to N3 | N2 6.9 against 9.8 trials on stand-in functions; fixed point: Anderson with a stop rule on the error in x, fix proposed and not run (`p1/x10`, `p1/x12`) | N2 | Stop-rule fix run; noise case rerun at 1e-6 (worker C, P1b); N2 in the real trial sequence of `p1/f3` (P1c) | Gate 2 |
+| 9 | Hard assemblies and parallel runs | G1 runs as Spaces; G2 runs as functions; threads or processes | Milestone I, Spaces on free-threaded Python: 2.5x best, 1.85x median on 4 workers, memory 836 to 3,164 MB (`p0/PRIOR-EVIDENCE.md`). A trial on the step is about 4 s under Milestone I's policies | G2 on the step function | X8/X9 nine-path nested solve, threads against processes, memory per worker, shared caches under threads (P2b, after the skeleton) | Gate 2 |
+| 10 | What is compiled; liabilities | J1 whole model; J2 compiled block as component; J3 liabilities as arrays; J4 stepped | PC2 on a toy (L12); rebuild dominated by trace and translate (L14); compiled host of the loop equals the Python host in time (`p1/f2`) | Kernels and liabilities as compiled blocks; the assembly not compiled unless section 2a's table shows a need. Fallback without platform changes: J3 | Section 2a table (before P2a); X14 (P2b) | Gate 2 |
+| 11 | Platform changes | PC1, PC2, PC3, PC5 | Pass on toys; PC3 produced one silent wrong number, fixed; PC3 not for compiled; PC5 reuse defect open (L11 to L14) | PC2 adopt; PC1 follows component 1; PC3 only if a scenario loop on an export is chosen; PC5 defer | Code review of each change proposed for adoption (platform review) | Gate 1 provisional; final after the review |
+| 12 | Assembly style | E1 to E3 | None | — | One worker writes R1 and one variant in the three styles on stubs before the skeleton fixes one (P1c) | Gate 1 |
+| 13 | Irregular assets | Supplier contract | Milestone I ABS only | Supplier contract on the step | X5 second irregular asset, no core edit (P3) | Gate 2 |
+| 14 | Path, market and load | Today's path Cells and per-instrument binding; contexts on demand, array binding, lazy import | Fitted only. Context memo fill 0.26 s per path sits inside today's kernel time (`p1/f1`); about 900 MB of prebuilt contexts per path process (`p1/f3`) | — | F7 breakdown, reductions and floor; interpreter start and imports timed (P1b) | Gate 1 |
+| 15 | Collateral, derivatives, cash | As Milestone I inside the step | 19 of 19 items reproduce; threshold and minimum transfer on a fixture only | Keep | Threshold and minimum transfer on a captured run (P2a); reserved fields listed as designed | Gate 2 |
+| 16 | Between-decision policies (funding, sweep, buffer, haircut schedule, encumbrance, reinvestment) | Milestone I's per-row rules; array-level policies declared by the assembly; plain functions or Cells | Milestone I's funding sale is a Python loop per row: 2.6 s of a 4.0 s loop when cash sits at the floor (`p1/f4`), 1.3 to 2.7 s per Bermuda trial; array-level pro-rata funding 0.41 ms per funding month | Array-level policies as plain functions, fixed-proportions funding the default (direction 5e) | `p1/f8`; functions against Cells: cost and inspectability (P1c, with the style comparison) | Gate 1 |
+| 17 | Market and scenario input | As Milestone I | None in this milestone | Scope proposal to the owner at Gate 1: design note only (how scenario sets and curves enter, what a path object holds), nothing built beyond component 14 | Design note (orchestrator) | Gate 1 scope; Gate 2 |
+| 18 | A user adds a regular instrument type | Kernel contract with a compiler; numpy fallback kernels; both | Milestone I has numpy references for each kernel | Both: a contract for compiled user kernels and a numpy fallback that needs no compiler | One instrument type added both ways on the skeleton, time and results (P3, with X5) | Gate 2 |
+| 19 | Credit events and accounting basis | — | Lots for purchases at market price (`p1/x17`) | Scope proposal at Gate 1: lots, book value and realised gains built (needed by seasoned purchases); defaults, downgrades and amortised cost as a field-level design walk-through | Lots end to end (P2a); walk-through (orchestrator) | Gate 1 scope; Gate 2 |
+| 20 | Many scenarios | Processes; threads | None on the step | — | Throughput and peak memory over 1,000 scenarios with aggregation across scenarios (P3, R5) | Gate 2 |
 
 ## 4. Run-time convergence
 
-The table in `experiments/m2/RUNTIME-BUDGET.md` is the single statement of run time. Rules:
-- every expected figure is replaced by a measurement before Gate 2 or marked "estimate" with the
-  reason it could not be measured;
-- the six parts are reported for three policies, first and repeated run on a path, on three
-  paths;
-- a part above its share of T-2 gets one named action and one owner, or a recorded reason why it
-  stays;
-- solver time is a seventh line once component 7 is measured on real decisions.
+`experiments/m2/RUNTIME-BUDGET.md` is rebuilt on the nine parts of T-2. Rules:
+- each part is defined by named timers in the harness; the parts sum to wall-clock time within
+  3 %, and whatever is not attributed is shown as its own line;
+- part 5 is counted inside the run (reducers run in the loop); Milestone I's read-back is its
+  comparison;
+- the context memo fill belongs to part 7; shocked contexts belong to the decision or the
+  liability sensitivities that ask for them;
+- Milestone I figures are regrouped once into the same parts from `perf/REPORT.md`, without
+  double counting stresses and margin, and frozen;
+- every expected figure becomes a measurement before Gate 2 or is marked as an estimate with the
+  reason.
 
-Largest open amounts, in order: decision-time analytics for rule and optimiser (5.8 s in
-Milestone I, F6); the funding rule inside Bermuda trials (about 2.2 s per trial, `p1/f3`); kernel
-arithmetic (about 1.3 s, floor known from `p1/f1`); path and load (1.1 s, F7).
+Largest open amounts: decisions for rule and optimiser (about 6 s in Milestone I; F6); funding
+and decisions in a Bermuda trial (`p1/f8`); liability sensitivities (0.63 s, on demand not built);
+path, market and load (about 1.1 s, F7); solver time (about 1 s per optimiser run; 21 s per solve
+for one integer problem).
 
-## 5. Reference assemblies (examples; Gate 1 selects which are built)
+## 5. Reference assemblies
 
-R1 bonds and swaps, liability cash flows, simple rebalancing, aggregated output; R1d with detail
-for a chosen year; R2 with an optimisation at each decision; R3 with an irregular asset; R4 a
-nested solve over paths; R5 written by an independent worker from the documentation.
+R1 (simple policy, aggregated output), R1d (detail for a chosen year) and R2 (an optimisation at
+each decision) are built in P2a in three runtimes. R4 (nested solve over nine paths) is built in
+P2b. R3 (an irregular asset) and R5 (an allocation study over many scenarios, written from the
+documentation by a worker who built nothing) are built in P3. None is a target.
 
 ## 6. Remaining work
 
-| Phase | Work | Closes components | Worker |
+At most two workers at any time, the platform reviewer included.
+
+| Phase | Work | Closes | Worker |
 |---|---|---|---|
-| P1 finish (running) | A3: F5 other paths; F6 decision-time analytics on the instrument table, whole-run budget for three policies, rows held under each candidate set; F7 path and load. C: X16 record, X4 gap test | 1, 2, 5, 14; 6, 7 | A3 (this machine), C (cloud) |
-| Review | Orchestrator reviews A3 and C against raw results, merges, updates the record and the run-time table; label map of section 8 applied | — | orchestrator |
-| **Gate 1** | Decisions written in `decisions/M2-architecture.md` for components 1 to 8, 11 and 14, each with its justification; open items listed. The owner reads: the step function, simple rebalancing, the seven problems, the run-time table | — | orchestrator, owner |
-| P2a | Skeleton on the chosen options: instrument table with lots, native kernels, outputs and checkpoints, policies by name; R1, R1d, R2 run live, exported and compiled with equal results (T-5); run-time table measured | 1 to 5, 10 | one worker, this machine |
-| P2b | Numerical solves on real trials; R4 nine paths: threads against processes, memory per worker (X8/X9); kernels on free-threaded Python and a prebuilt wheel on a clean machine (X13); liabilities as arrays against stepped (X14) | 3, 8, 9, 10 | one worker; X13 wheel on a cloud machine |
-| P3 | By workers who built nothing: X12s three assembly styles on R1 and a variant; X5 second irregular asset (R3); R5 from documentation with peak memory over 1,000 scenarios; change scenarios against Milestone I | 12, 13, T-6 | short-lived workers, one or two at a time |
-| Platform review | Code review of each adopted platform change; PC1 live and PC3 compiled only if chosen | 11 | one reviewer |
-| **Gate 2** | `decisions/M2-architecture.md` complete; run-time table final; migration plan; one independent review of the whole; owner's decision | all | independent reviewer |
+| P1b (running) | A3: F5 other paths; `p1/f8` funding by fixed proportions, on-demand analytics, receipts and margin inputs in the table, the new-issue constant, per-month fixed cost and a native month step; F6 decision-time work in the table and the nine-part budget for three policies; F7 path, market, load. C: X16 record; X4; the stop-rule fix; the noise case at 1e-6; a requirements file in the repository | 2, 5, 14, 16; 6, 7 | A3 (this machine); C (cloud) |
+| Review | Orchestrator reviews A3 and C against raw results, merges, rebuilds the run-time table | — | orchestrator |
+| P1c | One worker on this machine, after A3: A2w against A2s with the native entry and a live host; the replay against own-decision kernel gap; the optimiser run's 49 real decisions through `m2opt` and the protocol; N2 in the real trial sequence; kernels on free-threaded Python with 4 threads (at least 3.5x; GIL asserted off). One short-lived worker in parallel, on stubs: R1 and a variant in three assembly styles, and a between-decision policy as a function and as Cells | 1, 6, 7, 8 (evidence), 12, 16 | A4; S1 |
+| **Gate 1** | Decisions written with justification for components 1, 2, 5, 6, 7, 12, 14, 16; provisional for 4 and 11; scope proposals 17 and 19; the section 2a table. The owner reads the step function, the simple policy and funding, the seven problems, the chosen assembly style, the run-time table | | orchestrator, owner |
+| P2a | Skeleton on the chosen options: instrument table with lots, native kernels, policies by name, outputs and checkpoints (with basis arrays); R1, R1d, R2 in three runtimes to T-5; threshold and minimum transfer on a captured run; user documentation; the run-time table measured on three paths | 1 to 5, 15, 16, 19 | A5 (this machine) |
+| P2b part 1 (with P2a) | Work that does not touch the step: a wheel of the kernels built once and installed on a clean machine with no compiler and no source tree, then a model compiled against the wheel's `.pxd` files; the import list of a whole run checked for free-threading compatibility (solvers and generated modules included) | 3 | C2 (cloud) |
+| P2b part 2 (after P2a passes T-5) | R4 on nine paths: G2, threads against processes, memory per worker, shared caches (context memo, table fill) under threads; X14 liabilities as arrays against stepped; table memory over nine paths | 2 (memory), 9, 10 | A6 |
+| Platform review | Code review of each platform change proposed for adoption | 11 | one reviewer, when a slot is free after Gate 1 |
+| P3 (after P2b) | By workers who built nothing, one at a time: X5 a second irregular asset and a user-added instrument type both ways; R5 from the documentation with throughput and peak memory over 1,000 scenarios and one change scenario | 13, 18, 20, T-6 | short-lived workers |
+| **Gate 2** | `decisions/M2-architecture.md` complete; run-time table final; platform proposals and migration plan; one independent review of the whole; owner's decision | all | orchestrator; independent reviewer |
 
-Order and independence: P2a and P2b start together after Gate 1 and touch different directories
-(`m2/` against `m2opt/` and `experiments/m2/p2/`); P3 starts when P2a's skeleton passes T-5;
-the platform review can run at any time after Gate 1.
+Not testable in this environment: Windows and macOS builds. The deliverable states this and
+proposes a build matrix for the owner to run or authorise; Linux is tested with and without a
+compiler present.
 
-## 7. Decision rules
+## 7. Decision and measurement rules
 
-- A choice is made on the measured figures against the targets of section 2 and on what the user
-  writes and can inspect; where two options are within 10 % on time, the simpler one for the user
-  wins.
-- A choice may rest on a toy only if the record says so and names what must be re-checked on the
-  real step.
-- Nothing is chosen on a single path: every timing used at Gate 2 is on three paths.
-- A variant that changes results (candidate set, policy) is never compared by identity; it is
-  compared by the accounting identities and reported with what differs.
-- No strategy is tuned to meet a target.
+- A choice is made on measured figures against section 2 and on what the user writes and can
+  inspect; within the noise band, the simpler option for the user wins.
+- Gate figures follow one protocol: no other worker running on the machine; at least 5 processes
+  per configuration, configurations taken in turn; minimum, median and CPU time reported; the
+  noise band is the spread of the reference configuration, and differences inside it are ties.
+- Every figure states whether plans were replayed or decided by the policy.
+- A choice may rest on a toy only if the record says so and names the re-check on the real step.
+- Nothing is chosen on one path: gate timings are on three paths.
+- A variant that changes results is compared by the accounting identities and reported with what
+  differs, never by identity.
+- No strategy and no candidate set is tuned to meet a target.
 
 ## 8. Labels
 
-Workers used some experiment numbers differently from version 7. The record keeps the folder
-names; this table is the map.
-
 | Folder | Content | Version 7 label |
 |---|---|---|
-| `p1/x06` | Fixed proportions, first version | X10 |
-| `p1/f4` | Fixed proportions reworked (sells, tops up) | X10 |
+| `p1/x06`, `p1/f4` | Fixed proportions, first and reworked | X10 |
 | `p1/x15` | Checkpoint and restart | X6 |
-| `p1/x10` | Least-feasible scalar search (numerical solves) | part of S-num |
-| `p1/x12` | Fixed point and the numerical-solve interface | part of S-num |
-| not run | Assembly styles by three workers | X12, here X12s |
-| not run | Policies as functions against Cells | X15 |
+| `p1/x10`, `p1/x12` | Numerical solves: scalar search; fixed point and interface | S-num |
+| `p1/f1` to `p1/f8` | Follow-ups to the step harness | — |
+| P1c, stubs | Assembly styles; policies as functions against Cells | X12, X15 |
 
 ## 9. Risks
 
 | Risk | Mitigation |
 |---|---|
-| The largest part of run time (decision-time analytics) has no measured answer yet | F6 before Gate 1; if the table does not remove it, the part is reported with its floor and the rule's own analytics are named as the cost of that policy |
-| Evidence is on one path and one book size | F5; three paths required at Gate 2; scaling tables to 20k to 50k rows |
-| Platform changes pass on toys and fail on real models; one silent wrong number already occurred with PC3 | Fork suites, the bind regression test, and a code review before adoption; PC3 only if needed |
-| The cloud worker and local workers diverge on one branch | Disjoint directories; merge before every push; the orchestrator merges and reviews |
-| A bit-equal harness hides a slower design because Milestone I's summation order is kept | Order kept only where identity is claimed; variants compared by identities |
-| The skeleton becomes a second product | It contains only what the reference assemblies need; migration plan decides what is carried into the libraries |
-| Assembly ease is judged by those who built it | P3 uses workers who built nothing |
+| Decisions for rule and optimiser stay the largest part and cannot go to a table (the rule's own analytics, unit tables that depend on holdings) | F6 splits instrument-level work from the residual; the residual is reported as the cost of that policy, not hidden |
+| Timing noise on a shared machine exceeds the differences being judged | The protocol of section 7; workers scheduled so gate figures run alone |
+| Evidence on one path and one book | F5; three paths at the gates; scaling tables |
+| Platform changes pass on toys and fail on real models (one silent wrong number already) | Fork suites, regression tests, code review before adoption; fallback J3 needs no platform change |
+| Users would depend on forked modelx and modelx-cython while nothing goes upstream | Each platform change carries its fallback; the deliverable says what works on released versions |
+| Evidence lives on paths that do not last (cloud scratch environment, `/root/alm_build`) | Requirements files and regeneration scripts in the repository; raw results committed; captures regenerable by script |
+| Free-threaded Python is defeated by one incompatible extension or a locked shared cache | X13 asserts the GIL is off for a whole run and tests the shared caches under threads |
+| The bit-equal harness keeps Milestone I's summation order and hides a better design | Order kept only where identity is claimed |
+| The skeleton becomes a second product | It holds only what the reference assemblies need; the migration plan decides what is carried over |
+| Assembly ease judged by those who built it | The style comparison and P3 use workers who built nothing |

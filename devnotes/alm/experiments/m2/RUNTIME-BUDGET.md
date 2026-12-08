@@ -1,3 +1,5 @@
+> Superseded in structure by PLAN-M2 version 9 section 4 (nine parts defined by timers). The table below is the first, six-part version; the independent critique found that part 3's sub-items sum to 2.95 s, not 2.7 s, and that stresses and margin are double counted between parts 1 and 3. It is rebuilt when workers A3's F6 and F7 are reviewed.
+
 # Run-time budget: where one projection's time goes and what is done about each part
 
 The reference is one projection on one scenario path: 600 months, about 5,000 to 9,000
