@@ -1,0 +1,10 @@
+{
+ "checkpoint_bytes_npz": 6993,
+ "basis_arrays_bytes": 6467,
+ "n_cols": 6029,
+ "n_rows": 438,
+ "resumed_bit_equal_to_uninterrupted": true,
+ "resumed_max_abs_diff": 0.0,
+ "cold_restart_max_abs_diff": 6.784102879464626e-08,
+ "cold_restart_bit_equal": false
+}
