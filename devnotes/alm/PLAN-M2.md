@@ -43,8 +43,13 @@ What this changes against v1/v2:
 
 ## 1. What the milestone produces
 
-1. **A decision record** (`decisions/M2-architecture.md`): per axis of §6, the option chosen, the
-   options rejected and the measurement that decided it.
+1. **An architecture outline** (`decisions/M2-architecture.md`), the milestone's main deliverable
+   (owner, 2026-12-08), organised **by component** (the libraries of §4: scenario, market,
+   instruments, irregular assets, portfolio identities, portfolio policies, rebalancing,
+   optimisation, solve, report, liabilities, assembly; plus the cross-cutting choices: fast-path
+   computation, detail and retention, kernels, what is compiled). For each component, in plain
+   language and the same layout: the alternatives; pros and cons of each; the experiments done
+   and what they measured; the recommended choice and why; what remains uncertain.
 2. **A walking skeleton of the libraries** and **four small reference assemblies** built from
    them (§7), each running in live modelx, exported Python and compiled form, with the checks of
    §3 measured.
