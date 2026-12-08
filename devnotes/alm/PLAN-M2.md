@@ -68,6 +68,45 @@ How v5 reads this:
    what is retired.
 5. **An experiment log** (`experiments/m2/`), committed as results appear.
 
+## 1a. Scope, area by area
+
+Three columns throughout. **Designed for**: the architecture chosen in this milestone must be
+able to hold it without redesign, and the decision record says how. **Built in the skeleton**:
+actually implemented and run in this milestone, as evidence. **Not in this milestone**: neither
+designed in detail nor built. "Exists" means Milestone I has it and the skeleton reuses it.
+
+| Area | Designed for | Built in the skeleton | Not in this milestone |
+|---|---|---|---|
+| **Assets** | Any instrument that is a set of dated cash flows per unit, in any currency: fixed, floating, zero-coupon, amortising, index-linked. Instruments with optionality or behaviour (callable bonds, prepayable mortgages, ABS) and assets without contractual flows (equity, property, funds) through the irregular-asset contract. Instruments bought during a run. Credit cost as haircuts on receipts and sales, by rating and holding period | Fixed bonds and floating-rate notes (exists). ABS tranches from loan-level deals through the supplier contract (exists). One second irregular asset of a different kind: a prepayable mortgage pool (new, X5) | Stochastic default and rating migration; book-value and amortised-cost accounting (a column is reserved); tax; any new regular instrument family beyond the one added as a change scenario |
+| **Derivatives** | Linear derivatives as dated flows: interest-rate swaps, cross-currency swaps, FX forwards; packages (a bond with its swap); any number of netting sets. Options (swaptions, caps, floors) through the irregular-asset contract. Derivatives entered or unwound by a strategy | Interest-rate swaps, cross-currency swaps, FX forwards, packages (all exist) | Options; futures and their exchange margining; initial margin models; counterparty credit adjustments |
+| **Collateral** | Per netting set: agreement currency, threshold, minimum transfer amount, settlement lag, eligible collateral with haircuts, re-use. Cash and non-cash collateral; posted assets encumbered (cannot be sold); margin calls as part of the monthly step and its carried state | Cash variation margin per netting set with threshold and minimum transfer amount, monthly, in the agreement's currency (exists); a stress buffer for margin (exists). Non-cash collateral is carried out as one of the change scenarios, to test that the carried state holds it | Initial margin; intra-month margining; collateral optimisation (which asset to post) |
+| **Cash** | One cash account per currency; interest at the path's cash rate; FX conversion at the path's rates with a cost; a cash floor and buffers as policies; a shortfall flag when cash would go negative; optional borrowing or repo as a policy | Multi-currency cash, interest, FX conversion, floor, shortfall flag (exist) | Borrowing facilities and repo; intra-month liquidity |
+| **Portfolio actions** | Each month, per instrument and per lot: receive coupons and redemptions; settle derivative flows; meet margin calls; pay liability cash flows; then policies in a stated order (sweep, sell to fund a shortfall, reinvest surplus). At decision dates: rebalance or optimise. Trades: buy from a candidate list, sell pro rata or in a priority order, convert currency, enter or unwind derivatives; transaction costs; lot identity kept. A run can start from any month and any position | All monthly identities on one stacked book; policies as replaceable functions: funding sale pro rata and by priority, reinvestment to target proportions, cash floor, haircut schedules; **fixed-proportions rebalancing** at decision dates; costs; starting from a scaled opening position | The Milestone I rule's logic inside the core (it becomes an example strategy); tax-lot or accounting-driven sale rules; intra-month trading |
+| **Optimiser** | A problem stated in PuLP syntax over named portfolio measures: value, expected cash flow by time bucket, key-rate sensitivity, weight by any grouping, turnover, cost, margin need. Decision variables at instrument level: units bought, sold, converted, derivatives entered. Called through the same strategy slot as fixed proportions. Explains its result: binding constraints and their shadow prices | Linear problems (exists, to be brought into the core). The gap test of seven problems, which decides whether quadratic, integer and two-period problems are supported and through which solver | Stochastic or robust optimisation over many scenarios at once; non-convex problems; tuning what any example problem decides |
+| **Bermuda EBS** | Used as the example of a hard assembly. The core must supply what it needs and nothing specific to it: a run from a scaled opening position; data shared by all runs on a path; repeated runs with different starting assets; haircut schedules as run data; a generic search for the least starting assets that never borrow; a maximum over paths | Reference assembly R4: the scenario-based best estimate over the nine prescribed paths, built only from the libraries, with fixed proportions or an optimiser as the inner strategy. Agreement with Milestone I's figures is checked where the two overlap (runs without decisions) | Anything new in the framework: risk margin, capital requirement, spread adjustment to market value, limited-basis asset caps, long-term investment credit, verification of the rule statements against the regulations; speeding up the solve; Solvency II |
+
+### Interaction between components
+
+| From → to | What crosses | How often | Notes |
+|---|---|---|---|
+| scenario → market | curves, FX rates, fixings, spreads for each path, as arrays | once per path | no behaviour in the scenario set |
+| market → instruments, irregular assets | a market context for a path and month (and for each shock) | per month; per shock at decisions | the same context object for both |
+| instruments → portfolio step | per instrument: value, receipts due this month, risk if asked | per month, one call for all rows | computed in kernels |
+| irregular assets → portfolio step | the same per-instrument figures as rows, plus expected views at decision dates if the asset has them | per month | the portfolio cannot tell a regular row from a supplied one |
+| liabilities → portfolio step | cash flows due this month; liability value and sensitivities at decision dates | per month; per decision | one-way by default; for liabilities that react to assets the step hands back the earned or credited rate each month (option J4) |
+| portfolio step: identities → policies | aggregated and per-row results of the month (cash by currency, margin by netting set, shortfall) | per month | policies are plain functions in a stated order |
+| policies → strategy | at decision dates only: current holdings, the candidate list, the measures the strategy asks for | per decision | inputs are computed only when requested |
+| strategy → portfolio step | a trade plan (buys, sells, FX, derivatives), checked before it is applied | per decision | the same slot holds fixed proportions, an optimiser, or a user's strategy |
+| optimiser ↔ strategy | the strategy states a problem over measures; the optimiser returns trades and the binding constraints | per decision | the optimiser never reads the model directly |
+| portfolio step → next month | the carried state: lots, pledged amounts, cash, collateral, instruments bought, last decision | per month | the only thing that passes between months; a saved copy is a checkpoint |
+| portfolio step → outputs | the figures the assembly declared, reduced from the per-instrument rows | per month | aggregated by default; detail on request |
+| solve → runs | a starting position (scaled or carried from another run), a path, an output request | per run | drives nested and repeated runs; reads only their outputs |
+| assembly | wires the blocks, chooses instruments, policies, strategy, outputs, the outer loop | once | the only file a user writes for a new purpose |
+
+Rules that hold across all interactions: a block reads another only through what is listed here;
+kernels hold no state; nothing a strategy sees may contain realised future values; every figure
+exported can be traced to the per-instrument rows it was reduced from.
+
 ## 2. Evidence the plan starts from
 
 Measured on the Milestone I build (`perf/REPORT.md`, `RESULTS-M1.md`, `decisions/D-M0-wave1.md`):
