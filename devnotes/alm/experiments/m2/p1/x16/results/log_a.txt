@@ -744,3 +744,4 @@ Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
 Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
 Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
 Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+p5i scip time_limit 0.012695228097073283 240.06840479799985
