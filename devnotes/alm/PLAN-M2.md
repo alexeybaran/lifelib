@@ -1,440 +1,353 @@
-# Milestone II plan: selecting the target architecture
+# Milestone II plan: selecting the target architecture (v3)
 
-Status: DRAFT v2 (2026-12-08). Critiqued independently (`reviews/CRITIQUE-M2-plan.md`); §11 is my
-response and **supersedes §3.1, §7's order and §9** where they differ. Nothing has been started.
-Scope set by the owner: *"Next milestone should focus on selecting target architecture for the
-asset, portfolio and optimization libraries. The goal is high performance, flexibility and
-transparency. Assess which components are more static, which ones require iterative prototyping
-and how it will be facilitated. Think through the way target architecture will work for live
-modelx, exported Python and compiled models. List alternatives available, hypotheses and
-experiments required to verify them."*
+Status: DRAFT v3 (2026-12-08), for independent critique. Nothing in it has been started.
+v1 and v2 are in the git history (c57f3d3d, adf80c68); the first critique is
+`reviews/CRITIQUE-M2-plan.md` and its accepted findings are carried into this version (§12).
 
-The milestone **selects** an architecture on evidence. It does not migrate the code base to it
-(that is the following milestone) and it does not change what any strategy decides.
+## 0. The owner's direction (binding; v3 is rewritten around it)
 
-Read with: `RESULTS-M1.md` (what exists), `perf/REPORT.md` (where time goes, measured),
-`core/STRUCTURAL-DESIGN.md` (one candidate design, unbuilt), `core/INTERFACES.md` (interfaces
-as built), `ARCHITECTURE.md` (the earlier target architecture), `core/frameworks/bermuda/REPORT.md`
-(funding solve).
+2026-12-08, after v2:
 
----------------------------------------------------------------------------------------------
+> ABS is an example of irregular asset, potentially mixing different architectures. Bermuda EBS
+> is an example of very challenging model architecture. None of these are target by itself: the
+> target is to build flexible, transparent, fast libraries, which are easy to assemble for
+> different purposes.
+> Default optimizer and rebalancing choices aren't important. Again, these are just examples. The
+> goal is flexibility of optimizer to define various optimization problems in intuitive way.
+> Without optimization rebalancing should be simple and fast: e.g. maintain fixed proportions.
+> Performance should be best, when reporting aggregated figures. There should be a way to get
+> detailed numbers, if needed (likely slower).
+> C compiler, prebuilt binaries and free-threaded Python work.
 
-## 1. What the milestone must produce
+Earlier, still binding: the milestone *selects* an architecture for the asset, portfolio and
+optimisation libraries; goals are high performance, flexibility and transparency; say which
+components are static and which need iterative prototyping and how that is supported; think
+through live modelx, exported Python and compiled models; list alternatives, hypotheses and
+experiments. Token economy over elapsed time; no repeated review rounds; no strategy tuning;
+nothing upstream.
 
-1. **A decision record** (`decisions/M2-architecture.md`): for each architectural axis in §5 the
-   option chosen, the options rejected, and the measurement that decided it.
-2. **A walking skeleton** of the chosen architecture inside the real model: one path, one run,
-   600 months, W1 size, the existing rule unchanged in behaviour, running in all three runtimes
-   (live modelx, exported Python, compiled) with the equality checks of §3.3 passing and the
-   timings of §3.1 measured. A skeleton, not a migration: only the monthly chain and the decision
-   inputs go through the new structure; everything else is left as it is.
-3. **A migration plan** for the following milestone, with steps, order and expected numbers.
-4. **An experiment log** (`experiments/m2/`): one folder per experiment of §7, each with the
-   script, raw results and a half-page finding, committed as soon as it exists.
+What this changes against v1/v2:
 
-Exit condition: the owner can read the decision record and say yes or no to the migration.
+1. **The product is a set of libraries and the ease of assembling them**, not a faster Bermuda
+   run. Bermuda, ABS, the 1,236-line rule and the mandate optimiser are *examples*: they stay as
+   regression material and as stress tests of the architecture, and nothing is optimised for
+   their own sake.
+2. **The default strategy is trivial**: keep fixed proportions. The elaborate rule leaves the
+   core and becomes an example strategy. Its cost stops being an architectural concern.
+3. **The optimiser's job is expressiveness**: a user states an optimisation problem in an
+   intuitive form. Which problem is the default does not matter.
+4. **Aggregate-first performance**: the fast path computes what aggregated reports need and no
+   more. Detail is a separate, slower way to get the same run's numbers, and must reconcile.
+5. **Toolchain is free**: compiled kernels, wheels and free-threaded Python are acceptable, so no
+   numpy fallback is required and threads can replace worker processes.
 
-## 2. Evidence the plan starts from (measured, Milestone I build)
+## 1. What the milestone produces
 
-| Fact | Source |
+1. **A decision record** (`decisions/M2-architecture.md`): per axis of §6, the option chosen, the
+   options rejected and the measurement that decided it.
+2. **A walking skeleton of the libraries** and **four small reference assemblies** built from
+   them (§7), each running in live modelx, exported Python and compiled form, with the checks of
+   §3 measured.
+3. **A fifth assembly built by a worker who did not build the libraries**, from the
+   documentation only: the test of "easy to assemble".
+4. **A migration plan** for the following milestone: what of Milestone I's code moves into the
+   libraries, what becomes an example, what is retired.
+5. **An experiment log** (`experiments/m2/`), each experiment committed as soon as it has results.
+
+## 2. Evidence the plan starts from
+
+Measured on the Milestone I build (`perf/REPORT.md`, `RESULTS-M1.md`), corrected by the first
+critique:
+
+| Fact | Bearing on the architecture |
 |---|---|
-| A funding trial is 5.5 s; 69 trials per Bermuda best estimate; 110.5 s on 4 workers | `RESULTS-M1.md`, `perf/REPORT.md` §3 |
-| Inside a trial: work at the 49 decisions 55 %, monthly per-cohort work 24 %, Cell code 12 % | `perf/REPORT.md` §3 |
-| The monthly work is about 12,000 cohort-month calls of 4–10 µs fixed cost each; the arithmetic is a small part | `perf/REPORT.md` §1 |
-| Compiling the model speeds the liabilities 40x (35.5 s to 0.9 s, 65 M Cell evaluations, about 14 ns each) and the portfolio not at all (8.61 s vs 8.56 s) | `perf/REPORT.md` |
-| Reading back 600 monthly report rows costs 3.4 s because each row revalues the book | `perf/REPORT.md` §1 |
-| The rule costs 8–12 ms per decision; it is 1,236 lines of interpreted Python with about 100 loops, booking one trade at a time (not profiled inside) | `core/almcore/mandate/rules.py`; unit bench |
-| With ABS, the loan kernel is 32.7 s of 59.5 s: 1.19 billion loan-months at about 27 ns; supplier Cells 7.2 s for 80 M evaluations (54 ns each) | `perf/REPORT.md` |
-| Two kernels already exist as Cython in pure-Python mode (`assetlib/legkern.py`, `marketlib/context.py` + `.pxd`), built by `core/build_ext.py`; the same binary is called from live, exported and compiled models, and live = exported bit-equal, compiled within 9.1e-13 | `RESULTS-M1.md` |
-| Three separately compiled packages (core, Bermuda, ABS), 238–273 s and about 1 GB each | `RESULTS-M1.md` |
-| With the present solver a first guess within 0.01 % still takes 5 trials (7 from today's start); replay on stored residual curves of two paths, optimiser only | this session, 2026-12-04 |
-| The 17 s (15 %) of a Bermuda run outside the trials is not broken down | `perf/REPORT.md` §6 |
+| The portfolio side runs at the same speed compiled and uncompiled (8.61 s vs 8.56 s); its time is in library calls. Compiling pays only where Cells are numerous and scalar: liabilities 35.5 s → 0.9 s | Compile only where it pays; the asset and portfolio libraries need not be compiled Cells at all |
+| A Cell evaluation costs about 2.9 µs live, 0.5 µs exported, 14–54 ns compiled (scalar Cells) | The fast path must be a few hundred Cells per run, or compiled |
+| Monthly work is about 12,000 cohort-month calls per run. Valuation is about 89 % arithmetic (289 ns per instrument per call); receipts, collateral and haircut calls are mostly fixed overhead | Valuation needs to be done once per path and shared; the rest needs fewer, larger calls |
+| Work at decisions is over half of a run, and most of it prepares inputs for an elaborate rule (ladders computed about 3.2 times per cohort per decision, unit tables, candidate valuation) | With a simple default strategy most of this is not needed by default; inputs should be computed only when a strategy asks |
+| Reading back 600 monthly report rows costs 3.4 s because each row revalues the book | Reports must read what the run already computed |
+| Scalar Cells per instrument were rejected for standard assets in the first milestone (3.4–8.4x slower than a kernel) | Not re-tested |
+| Kernels written as Cython in pure-Python mode already serve all three runtimes from one binary; live = exported bit-equal, compiled within 9.1e-13 | The kernel mechanism is proven |
+| Retaining every month's arrays dominated the compiled monthly cost in an earlier experiment; a retained trial costs about 450 MB | What is retained, and for how long, is an architectural axis |
+| `core/model/cells_run.py` is the most-changed file (38 commits, nine owner policy decisions) | Monthly **policies** are iterative; only the accounting **identities** are static |
+| A compiled model rebuild is 238–273 s; any Cell change needs a full rebuild; the trace sample must cover every Cell | An architecture that needs a rebuild per assembly is not "easy to assemble" |
+| Compiled trial spaces with a real-valued index, created and released, work today | Nested solves are feasible in all three runtimes |
 
-Not known, and material: the cost split inside the rule; the cost split inside the loan kernel;
-how a user without a C compiler would run any of this; whether per-path required assets must be
-reported (decides whether non-binding paths can be certified with one trial).
+P0 (§10) adds a table of every prior experiment that already answers a question below, so nothing
+is tested twice.
 
-## 3. The three goals, made measurable
+## 3. The goals, made measurable
 
-### 3.1 Performance (targets are hypotheses to test, not commitments)
+**Flexibility and ease of assembly**
+- G-1 Each reference assembly is a short file: target under 100 lines of assembly code for R1,
+  with every other line being a choice the user would recognise (instruments, proportions,
+  scenarios, report).
+- G-2 Swapping one block (strategy, an asset type, the report, the outer loop) touches only the
+  assembly file. No library edit, and no rebuild unless a compiled Cell block changed.
+- G-3 A worker who did not build the libraries assembles R5 from the documentation; recorded:
+  tokens, wrong turns, library changes it needed (target: none).
+- G-4 Change scenarios taken from this project's own history (a new monthly policy, a haircut
+  schedule change, a new buffer definition, quarterly decisions, a new instrument family), each
+  carried out on the skeleton **and** on Milestone I's code by a worker that built neither.
 
-| Calculation | Milestone I | Target | Stretch |
+**Transparency**
+- T-1 Any aggregated figure can be decomposed on demand into the per-instrument (or per-cohort)
+  figures that sum to it, to 1e-12 relative, with zero cost when not requested.
+- T-2 Kernels are pure functions; all state is held by Cells or objects that Cells hold.
+- T-3 Live = exported bit-equal; compiled within 1e-12 relative; zero flipped decisions. One
+  tolerance, fixed now, for every option.
+- T-4 A strategy's output can be explained: for fixed proportions, the target and the trade; for
+  an optimisation, the problem as stated, the binding constraints and their shadow prices.
+- T-5 An independent replay of a run from its recorded trades reproduces its aggregates.
+- T-6 Judgement (strategies, assumptions, framework rules, monthly policies) is in formulas or
+  short Python; kernels hold only mechanical arithmetic.
+
+**Performance**
+- No numeric targets are set here. v1's were shown to be below the floor of components no
+  experiment touched. P0 produces a **component budget** for R1 (the aggregate-first minimal
+  assembly) and for a many-scenario run of it; targets are the budget's column sums.
+- The shape of the requirement: an aggregated run should cost (a) per-path work that does not
+  depend on the strategy, done once and shared, plus (b) per-month work on aggregates that is
+  small and independent of the number of instruments where the accounting allows. Detail mode may
+  cost more, in proportion to what is asked.
+
+## 4. The libraries and what kind of thing each is
+
+"Static" = settled arithmetic or contract; kernel candidates. "Iterative" = judgement, differs by
+user or regulator; must stay easy to change.
+
+| Library | Content | Class | Home |
 |---|---|---|---|
-| Funding trial (rule), one core | 5.5 s | 1.35 s | 1.0 s (rule's bookkeeping made cheap) |
-| Bermuda best estimate, 4 workers | 110.5 s | 15 s | 11 s |
-| Single projection, one core | 13.9 s | 3.5 s | 2.0 s |
-| Projection with ABS, one core | 59.5 s | 10 s | 6.5 s (4 threads on the loan kernel) |
-| Compile, per package | 238–273 s | not worse | one package for all three |
-| Peak memory per worker | 1.7–1.8 GB | not worse | |
+| scenario | scenario sets as arrays; generators | Static per generator | arrays, off the hot path |
+| market | curves, contexts, fixings, shocks | Static | kernel (exists) |
+| instruments | contracts → dated flows; valuation and analytic risk per unit; **unit economics per path** (per unit of each instrument: value, receipts, risk by month) | Static | kernel (exists) + per-path tables |
+| irregular assets | anything not a set of dated flows; supplies the same per-unit tables through a contract, built however it likes inside (scalar Cells, own kernel, external engine). ABS is the example | Contract static; inside iterative | supplier contract |
+| portfolio: identities | holdings; receipts, cash roll, value, margin and collateral netting, applying trades | Static | kernel or matrix algebra on holdings x unit tables |
+| portfolio: policies | buffer, floor, sweep, funding sale, reinvestment, haircut schedule, encumbrance rules | **Iterative** | short Python or Cells, operating on aggregates |
+| rebalancing | fixed proportions (default); other simple rules | Simple by design | Python, closed form |
+| optimisation | a problem-definition layer over portfolio "measures"; solver back ends | Layer static once chosen; problems **iterative** | Python |
+| solve | root finding, outer loops, scenario maps, parallel execution | Static | Python |
+| report | aggregated tables (fast path); detail views (on demand) | Aggregates static; views **iterative** | Cells over run state |
+| liabilities | lifelib models | Static mechanics, user products | modelx Cells, compiled |
+| assemblies | Bermuda EBS, an ABS portfolio, an SAA study … | **Iterative**; examples, not core | a short model file each |
 
-Also measured for every alternative: the uncompiled (live and exported) times, because a
-prototype is run that way.
-
-### 3.2 Flexibility (measured by doing the change, not by argument)
-
-Five change scenarios, each carried out on the walking skeleton and, for comparison, estimated
-on the Milestone I code:
-
-- F-a add an instrument family (for example an inflation-linked bond);
-- F-b add a step to the rule (for example a concentration limit by issuer);
-- F-c write a new user strategy from the documented interface;
-- F-d add a second regulatory framework's trial definition (a stub of Solvency II matching adjustment);
-- F-e change the decision frequency from annual to quarterly.
-
-Recorded for each: files and lines touched, whether a rebuild is needed and how long it takes,
-time from edit to first full-size result, and whether the change can be developed and debugged
-entirely in live modelx.
-
-### 3.3 Transparency
-
-- T-1 **Every reported number is traceable**: from a monthly report row a user can reach, by
-  reading Cells in live modelx, the holdings, unit values, receipts and trades that produced it.
-- T-2 **No hidden state**: a kernel is a function of its arguments; all state lives in Cells
-  (or in objects held by Cells) and can be inspected and compared.
-- T-3 **Three runtimes agree**: live = exported bit-equal; compiled within a stated tolerance,
-  with every difference explained (summation order, fused operations).
-- T-4 **Decisions are explainable**: for each trade the rule records which step made it and
-  why (the rule has cause labels today; they must survive).
-- T-5 **Independent replay stays independent** (`core/model/replay.py` recomputes a run from
-  plans and unit tables without the run's own state).
-- T-6 **Readable by an actuary**: the logic that carries judgement (strategy, framework rules,
-  assumptions) is in formulas or short Python a reviewer can read; only mechanical arithmetic is
-  in kernels.
-
-## 4. Which components are static and which need iterative prototyping
-
-"Static" = the semantics are settled, defined by contracts or accounting identities, and unlikely
-to change with a new user or framework. "Iterative" = carries judgement, differs by user or
-regulator, or is still unverified.
-
-| Component | Today | Class | Why | Proposed home |
-|---|---|---|---|---|
-| Calendar, schedules, day counts | `assetlib/sched.py` | Static | contract conventions | typed kernel or precomputed tables |
-| Leg cash flows, discounting, analytic risk | `assetlib/legkern.py` (compiled) | Static | arithmetic of dated flows | typed kernel (exists) |
-| Curves, interpolation, market context, shocks | `marketlib/` (context compiled) | Static | arithmetic | typed kernel (exists) |
-| Scenario generation | `scenariolib/` | Static per generator; set of generators grows | inputs to everything | arrays; outside the hot path |
-| Monthly accounting: receipts, cash roll, margin and collateral, haircuts, trade application | `portfoliolib/` + Run Cells, per cohort | Static | accounting identities | typed kernel over one stacked book (new) |
-| Book representation (holdings, cohorts) | per-cohort books, `assetlib/books.py` | Static once chosen; the central choice of this milestone | | §5 axis C |
-| Decision inputs: unit tables, ladders, candidate tables | `portfoliolib/decision.py` | Semi-static: mechanics fixed, content (what a strategy may see) evolves | | tables from the stacked book; schema versioned |
-| Plan checks, trade plan | `portfoliolib/plancheck.py`, `tradeplan.py` | Static | interface contract | Python (called 49–650 times) |
-| The built-in rule | `mandate/rules.py` | **Iterative** in logic; static in its bookkeeping primitives | eight rounds of behaviour fixes so far | logic in Python or annotated Python; primitives in a kernel (§5 axis D) |
-| Optimiser strategy (LP) | `mandate/lp.py`, `solve.py`, `expr.py` | **Iterative** in objective and constraints; static in assembly | | Python assembling a persistent solver model |
-| Mandate definition (limits, text, expressions) | `mandate/xmandate.py`, `text.py`, `expr.py` | **Iterative**, user-specific | | data + small interpreted layer |
-| User strategies | `examples/user_strategy.py` | **Iterative** by definition | | Python against a stable interface |
-| Instrument universe, reinvestment candidates | `model/universe.py` | **Iterative** | assumptions | data + Python |
-| Liabilities | lifelib-style Cells | Static mechanics, user-specific products | lifelib's home ground | modelx Cells, compiled |
-| Loan projection | `abs3/abslib` kernel | Static arithmetic; **iterative** behavioural assumptions (prepayment, default) | | kernel with assumption tables as inputs |
-| Deal waterfalls | scalar Cells per month and tranche | **Iterative**: every deal structure differs | | Cells (transparent), or a small waterfall kernel fed by a deal description |
-| Regulatory framework (Bermuda; later Solvency II) | `frameworks/bermuda/` | **Iterative**: rule statements unverified, will be revised | | Python + Cells outside the core |
-| Funding solve | `frameworks/bermuda/solve.py`, `solverlib` | Root-finding static; starting guess and trial economy **iterative** | | Python |
-| Reports, read-back | Run Cells (`month_row`) | **Iterative** (every user wants different columns) | | lazy view Cells over stored state |
-
-### 4.1 How iterative prototyping is facilitated (proposal, to be tested by §3.2)
-
-A three-tier rule, with a defined path between tiers:
-
-- **Tier 1, kernels**: typed, loop-style, Cython in pure-Python mode. Stateless. One source file
-  that also runs uncompiled (slowly) for debugging. Changed rarely; each has a reference
-  implementation in plain numpy and a test that the two agree.
-- **Tier 2, model Cells**: orchestration and everything a user should be able to read month by
-  month. Coarse on the hot path (one state Cell per month), fine-grained as lazy views off it.
-- **Tier 3, policy code**: strategies, frameworks, assumptions. Plain Python against a small set
-  of fast primitives exposed by Tier 1 (for example a `Book` with incremental `sell`, `buy`,
-  `unsell` that keeps cash, ladder, key-rate position and margin up to date in O(changed rows)).
-  A prototype is written here first.
-
-**Graduation path** for a piece of Tier 3 logic that has stabilised and is hot: (1) capture its
-inputs and outputs on the reference runs as golden files; (2) rewrite it loop-style with
-annotations; (3) check bit-equal plans uncompiled, then compiled; (4) move it to Tier 1. The
-golden-file harness is the facility; without it graduation is not safe.
-
-**Fast iteration loop**: a small fixture model (seconds to build and run, already exists for the
-tests) on which every tier runs uncompiled; a single kernel module rebuilds in seconds; the full
-compiled model is rebuilt only when Cell structure changes (minutes), never for a Tier 3 change.
-
-Hypotheses behind this are H5, H8, H9 and H20 in §6.
+**How iterative work is supported**
+- Policy, strategy, problem and assembly code is plain Python or Cells outside any compiled
+  block, so changing it needs no rebuild (this holds only if §6 axis J comes out as proposed).
+- Every kernel has a small pure-numpy reference used in tests.
+- A small fixture (seconds to run, live) exists for every assembly.
+- Hot policy code that has stabilised can be moved into a kernel through a recorded-inputs
+  harness (golden plans, bit-equal uncompiled then compiled). This is a path, not a requirement.
+- What would make this fail: policy logic that needs per-instrument state every month (it then
+  cannot work on aggregates); assemblies whose Cells must be compiled to be usable.
 
 ## 5. The three runtimes
 
-| | Live modelx | Exported Python | Compiled (modelx-cython) |
+| | Live modelx | Exported Python | Compiled |
 |---|---|---|---|
-| What it is | dynamic model; Cells cached; spaces created on demand | generated plain Python classes; no modelx needed | generated typed Cython; declared ranges; inputs bound at load |
-| Used for | building, inspecting, debugging, prototyping | distribution without modelx; mid speed | production runs |
-| Cost of one Cell evaluation | highest (not measured in this project) | about 0.5 µs (liabilities: 35.5 s / 65 M) | about 14 ns for scalar Cells; about 10 µs when the Cell's work is a library call |
-| What it cannot do | run full size in reasonable time when Cells are fine-grained | — | change structure without recompiling; untyped objects are slow paths |
+| Role in the target | assembling, inspecting, prototyping, **and running at full size** when the hot path is library calls | distribution without modelx | blocks of numerous scalar Cells (liabilities; Cell-modelled irregular assets) |
+| Cost per Cell | about 2.9 µs | about 0.5 µs | 14–54 ns |
 
-What the target architecture has to guarantee in all three:
-
-1. **One source.** Cells, kernels and policy code are the same files in all three runtimes.
-   Kernels are one binary (or one uncompiled module) shared by all three.
-2. **Same values.** §3.3 T-3.
-3. **Cost per Cell evaluation must not matter.** If the hot path is about 600 state Cells per
-   run plus a few thousand view Cells, the three runtimes differ by milliseconds, and the live
-   model runs at full size at nearly compiled speed. If the hot path is tens of thousands of
-   Cells (today: about 62,000 per run) the runtimes differ by seconds; if it is millions
-   (liabilities, ABS waterfalls) only the compiled runtime is usable at full size.
-4. **State objects cross the boundary cleanly.** A month's state is a record of arrays. It has
-   to be: returned by a Cell in live modelx; held in an exported class attribute; typed as an
-   object (or, better, as typed fields) in a compiled Cell; picklable if workers are processes;
-   safely shared if workers are threads.
-5. **Kernel calls.** From live and exported: an ordinary Python call (about 0.1 µs plus
-   argument handling). From compiled: the same today; a direct C-level call (about 10 ns) exists
-   in a later, unadopted compiler change (`native_kernels`, modelx-cython aa2867b). It matters
-   only if kernels are called per instrument or per cohort-month, which the architecture should
-   avoid anyway.
-6. **Dynamic structure.** Live modelx creates item spaces on demand (`Path[s].Run[r]`,
-   `Trial[b, k]`); the compiled model needs declared ranges and releases trials explicitly.
-   The architecture must not need a new space per trial value if trial counts or values are
-   unknown in advance (they are: `b` is a float found by the solver).
-7. **A user without a C compiler.** lifelib libraries are copied to the user's folder as source.
-   Either kernels ship as wheels for the common platforms, or every kernel has a numpy fallback
-   fast enough to be useful, or both. This is an adoption constraint for the upstream proposal and
-   is undecided.
+Requirements on the architecture:
+1. One source for Cells, kernels and policies in all three; kernels one binary.
+2. T-3 equality.
+3. An aggregated run evaluates few Cells (hundreds per path), so live, exported and compiled
+   differ by milliseconds on the asset side.
+4. Run state is a record of arrays: returned by a live Cell, held by an exported object, an
+   object-typed value in a compiled Cell, shareable between threads without copying.
+5. **Mixing**: an assembly may combine a compiled block (liabilities, an ABS deal) with
+   uncompiled asset and portfolio Cells. Whether a compiled package can be used as a component
+   of a live or exported model, and how its inputs are bound, is not established (H7).
+6. Dynamic structure (paths, runs, trials with real-valued indices) must work without declaring
+   in advance what the outer loop will ask for.
+7. Detail views are Cells or functions evaluated only when read; they must not force retention
+   in the fast path (axis B, axis H).
 
 ## 6. Alternatives, by axis
 
-A complete architecture is one option per axis. The lead candidate, **stated here as a hypothesis
-to attack and not as a conclusion**, is A2 → A3, B1 with numpy fallback, C2, D2 graduating to
-D3 step by step, E2 + E3, F2 + F4, G2.
+The lead candidate, stated as a claim to attack: **A3, B2 with B3 as an option, C1 default,
+D3 over an existing solver interface, E2, F1, G1, H2, I1, J2.**
 
-### Axis A. Where the time-stepping lives (the main choice)
+### A. What the fast path computes each month (the main choice)
 
-| | Option | Expected performance | Flexibility | Transparency | Three runtimes |
-|---|---|---|---|---|---|
-| A1 | **Status quo**: per-cohort, per-month Cells calling library functions | baseline | high | high: every cohort-month is a Cell | equal speed in all three (library-bound) |
-| A2 | **Coarse state Cell + kernels**: one `Run.state(t)` per month computed by 3–5 kernels over a stacked book; per-cohort Cells become lazy views (`core/STRUCTURAL-DESIGN.md`) | trial about 1.3 s | high if the state schema is stable | high if views reproduce today's Cells | nearly equal speed in all three; live usable at full size |
-| A3 | **Block kernel**: one kernel call projects a whole inter-decision block (12 months) for all cohorts; Cells exist at decisions and blocks; monthly detail read from stored block arrays by views | better than A2 by the remaining per-month overhead | lower: anything that happens inside a block (funding sale, margin call, haircut clock, monthly trades) has to be in the kernel | medium: monthly values are stored outputs, not formulas | as A2 |
-| A4 | **Engine outside modelx**: a compiled projection engine with strategy callbacks; modelx holds inputs, liabilities and reports | best | lowest for anything in the engine; strategies via callbacks | low: the model is a wrapper | trivially equal; little reason to compile the model |
-| A5 | **Everything as scalar Cells, compiled**: per-instrument (or per-leg) scalar Cells collected by modelx-cython, as the liabilities and the ABS waterfalls are today; no hand-written kernels | unknown; 14–54 ns per evaluation suggests valuations of 5,000 instruments x 600 months x a few Cells is seconds, not milliseconds | highest: everything is a formula | highest | compiled only at full size; exported 30–40x slower, live slower still |
-
-Notes. A2 and A3 are not exclusive: A2 first, A3 for the parts of the month that never interact
-with a decision. A5 is the opposite philosophy to A2–A4 (make the compiler the engine instead of
-writing kernels); it is the natural lifelib style and must be tested, not dismissed.
-
-### Axis B. Kernel technology
-
-| | Option | For | Against |
+| | Option | Sketch | Concern |
 |---|---|---|---|
-| B1 | Cython, pure-Python mode (`.py` + `.pxd`) — used today | one source runs uncompiled; same toolchain as modelx-cython; free-threading flag already set | uncompiled loop-style code is very slow; needs a C compiler or wheels |
-| B2 | Cython `.pyx` | full Cython features | does not run uncompiled |
-| B3 | Numba | no build step for the user; JIT on first call | heavy dependency; first-call latency; interplay with a compiled model and with free-threaded Python unverified |
-| B4 | C, C++ or Rust extension | fastest, SIMD | least readable; separate toolchain; not prototypable |
-| B5 | numpy only, on the stacked book | no build; readable; no compiler for the user | per-call overhead remains (a few µs per array operation); temporaries |
-| B6 | Let modelx-cython compile library "spaces" (kernels written as Cells) | one compiler for everything | needs compiler work; unproven |
+| A1 | Per-cohort Cells and library calls (Milestone I), with its cheap fixes applied ("A1+": no duplicate ladders, stacked decision inputs, shared unit values, report from computed values) | baseline | 12,000 small calls remain |
+| A2 | One stacked book; one monthly state Cell computed by identity kernels; policies in Python on the results | `core/STRUCTURAL-DESIGN.md`, minus the block kernel | still per-instrument arithmetic every month |
+| A3 | **Aggregate-first**: per path, unit-economics tables are computed once (value, receipts, risk per unit of each instrument, by month). A run carries a holdings vector `q`. Monthly aggregates are products of `q` with table columns; policies act on aggregates; trades change `q`. Per-instrument figures are never formed in the fast path | the original "unit economics, then the portfolio" structure of `ARCHITECTURE.md` §3, made the organising principle | table memory; whatever is not linear in holdings (see below) |
+| A4 | Pre-aggregation by class: instruments grouped into buckets before the run; the fast path projects buckets | fastest | a modelling approximation unless groups are exactly homogeneous; detail no longer reconciles exactly |
+| A5 | Engine outside modelx | | transparency; rejected unless A2 and A3 both fail |
 
-### Axis C. Book and state representation
+What is not linear in holdings and must be handled by A3 explicitly: netting and margin (a
+maximum per netting set — on aggregates per set, so still cheap); haircuts that depend on how long
+a lot has been held (needs lots or cohorts, not just `q`); encumbrance; sale rules that pick
+specific lots; instruments bought during the run (the candidate pool per decision date per path
+becomes rows of the tables, possibly lazily); defaults or behaviour that depend on the holder's
+actions (none known). A3 degrades to A2 for the parts that need lot identity.
 
-| | Option | Notes |
-|---|---|---|
-| C1 | Per-cohort books (today) | natural for cohorts; the cause of the 12,000 small calls |
-| C2 | One stacked structure of arrays, append-only, with a cohort index column | merge = re-index; rows never re-sorted |
-| C3 | C2 with fixed capacity allocated from declared ranges | no reallocation; friendliest to compiled and no-GIL code; capacity must be bounded up front |
-| C4 | Columnar frame (pandas or Arrow) | inspection for free; per-call overhead and dependency |
-
-Sub-choices: unit tables per (path, cohort, block) shared across trials for the opening cohort;
-whether encumbrance, haircut clocks and netting sets are columns or side tables.
-
-### Axis D. Strategy and optimisation
+### B. How detail is obtained
 
 | | Option | Notes |
 |---|---|---|
-| D1 | Today: Python rule and Python LP assembly behind one interface | 8–12 ms and about 26 ms per decision |
-| D2 | Same rule logic in Python, on a typed `Book` of incremental primitives | targets the per-trade array updates; logic untouched, plans must be bit-equal |
-| D3 | Rule steps rewritten loop-style with annotations and compiled, one step at a time | the graduation path of §4.1 applied to the rule |
-| D4 | Declarative rule: an ordered list of steps and parameters interpreted by a compiled engine (the mandate layer already has text and expression forms: `mandate/text.py`, `expr.py`, `xmandate.py`) | most transparent to a reviewer; least flexible for a step nobody foresaw |
-| D5 | Persistent solver model for the LP: build once per run, update coefficients per decision, reuse the basis between consecutive decisions of the same run | targets 6.7 ms build + 19.7 ms solve; this reuses within one run and is not the "warm start from a previous valuation" the owner declined |
+| B1 | Retain full state every month; views read it | simplest views; pays memory and time in the fast path |
+| B2 | Retain only aggregates and the trade record; **detail views recompute** the requested month or instrument from `q` and the per-path tables | zero fast-path cost; detail cost proportional to the request |
+| B3 | A detail *mode*: re-run with retention switched on (replay from the recorded trades, `core/model/replay.py`) | exact by construction if replay is exact; doubles run time when used |
+| B4 | Retention levels chosen per run (none / aggregates / cohorts / instruments) | most flexible; more surface |
 
-Constraint on every option: the strategy interface (`INTERFACES.md` §4, §4a) stays a Python
-interface, so a user strategy needs no compiler.
-
-### Axis E. Outer solve and parallelism (framework layer, outside the core)
+### C. Rebalancing without optimisation
 
 | | Option | Notes |
 |---|---|---|
-| E1 | Today: start from the risk-free liability value, bracket, Brent, closing trial | 7.7 trials per path |
-| E2 | First guess and slope from a cash-flow roll-forward per path; base path solved first and its answer/guess ratio applied to the others | owner's direction of 2026-12-04; about 4 trials per path estimated |
-| E3 | Solve one path fully; certify the others with one trial each at the running maximum | needs the owner's decision on per-path reporting; depends on monotonic feasibility |
-| E4 | Reuse within a path: everything before the first decision is the same for every trial up to scale; checkpoint it | `Run` can already start anywhere (`INTERFACES.md` §6) |
-| E5 | Several trial values in one pass (a trial axis in the kernels) | speculative: trials diverge at decisions |
-| E6 | Threads on free-threaded Python with no-GIL kernels instead of worker processes | removes 1.7 GB per worker and the per-worker load; kernels are already flagged compatible |
+| C1 | **Fixed proportions**: target weights by asset class (or any grouping key); trade to target pro rata within a class; optional no-trade band and cash floor | closed form; default |
+| C2 | A short ordered list of simple steps (sell to fund, reinvest to target, hedge to a duration) written by the user as Python functions over aggregates | for users who need a little more |
+| C3 | The Milestone I rule | moved to examples; not core |
 
-### Axis F. ABS
+### D. Optimisation: how a problem is stated
 
 | | Option | Notes |
 |---|---|---|
-| F1 | Today: loan-level projection for the realised path and for every view at every node | 1.19 billion loan-months |
-| F2 | Faster kernel: layout, branch removal, vector instructions, threads | not profiled yet |
-| F3 | Loan-level on the realised path; grouped loans in forward views | a modelling change; owner's decision |
-| F4 | Reuse between views and nodes: a forward view under deterministic assumptions is largely the tail of the previous node's view | to be checked against the view definitions; could cut the count several times with no modelling change |
-| F5 | Waterfall as one kernel call per view instead of scalar Cells per month and tranche | 7.2 s; costs the waterfall's transparency (conflicts with A5's philosophy) |
+| D1 | The existing mandate layer (`mandate/expr.py`, `text.py`, `xmandate.py`, `lp.py`, `solve.py`; about 3,000 lines) | to be assessed for intuitiveness, not assumed |
+| D2 | An existing modelling library directly: cvxpy, linopy, Pyomo, PuLP, OR-Tools, or `highspy` / `scipy.optimize` | mature, documented; each brings its own weight and model-build cost per decision |
+| D3 | A thin layer of **portfolio measures**: named linear expressions in the trade variables, derived automatically from the unit tables (value, cash flow by bucket, key-rate sensitivity, weight by class, turnover, cost). The user writes objective and constraints in measures; the layer hands the matrices to a solver through one of D2's interfaces | the intuitive part is ours, the solving is not |
+| D4 | Problem classes to support | LP; QP (tracking error, variance); mixed-integer (lot sizes, cardinality); multi-period. Decide which are in scope by writing the examples |
 
-### Axis G. Packaging
+Judged by writing the same six problems in each candidate (H4): cash-flow matching; key-rate
+matching with limits; maximum yield under rating and concentration limits; minimum turnover to
+restore limits; tracking a strategic allocation with a quadratic penalty; minimum assets to meet
+liabilities on a path (the Bermuda example).
+
+### E. Assembly: how a user puts blocks together
+
+| | Option | Notes |
+|---|---|---|
+| E1 | modelx Spaces as blocks, composed by inheritance and references, lifelib style | most familiar to lifelib users; composition by inheritance gets intricate |
+| E2 | Builder functions: each library offers `add_...(model, ...)` that creates its Spaces and wires references from a small spec; an assembly is a short script | what `core/model/build.py` does today, generalised |
+| E3 | A declarative configuration file interpreted by one builder | least code for the user; least flexible |
+
+### F. Irregular assets (ABS is the example)
+
+| | Option | Notes |
+|---|---|---|
+| F1 | A supplier contract: the asset delivers the same per-unit tables as a regular instrument (and, if it needs them, expected-view tables at decision nodes); the inside is its own business | exists in outline (`INTERFACES.md` §2, "rows supplied by a Cell-modelled asset") |
+| F2 | Irregular assets as first-class Spaces the portfolio knows about | more coupling |
+
+Generality is tested with a second irregular asset of a different nature (H5).
+
+### G. Hard assemblies (Bermuda is the example)
+
+| | Option | Notes |
+|---|---|---|
+| G1 | The core offers: a run that can start anywhere, scaling of an opening portfolio, per-path data shared by all runs on the path, explicit release, and a generic `solve` library (root finding and maps over paths and trial values, on threads). A framework is an assembly using these | |
+| G2 | Framework-specific Spaces inside the core | rejected by the owner's earlier requirement that frameworks sit outside the core |
+
+### H. State retention and lifetimes
 
 | | Option |
 |---|---|
-| G1 | Three compiled packages (today) |
-| G2 | One compiled package containing core, frameworks and ABS, with unused spaces costing nothing at run time |
-| G3 | Core compiled once; frameworks and ABS as pure Python on top (possible only if their Cells are off the hot path) |
+| H1 | Everything retained for the life of the run (today) |
+| H2 | Per-path tables live as long as the path; a run retains aggregates and its trade record; month state is transient unless a retention level asks for it |
+| H3 | Streaming: nothing retained; reports accumulate as the run proceeds |
 
-Plus, for all: kernels distributed as wheels, built from source, or with numpy fallbacks (§5 point 7).
+### I. Kernel technology (toolchain now unconstrained)
 
-## 7. Hypotheses and the experiments that test them
+I1 Cython in pure-Python mode (today); I2 `.pyx`; I3 C or C++ for the few hottest loops;
+I4 Numba. With a compiler allowed, the criteria are speed, one-source debugging, and behaviour
+under free-threaded Python.
 
-Each experiment is time-boxed, runs outside the model where possible (a **replay harness**: the
-inputs and outputs of one W1 run and one trial captured to disk once, then replayed through
-candidate code), states its pass threshold in advance, and commits its raw results before its
-finding is written.
+### J. What is compiled, and packaging
+
+| | Option | Notes |
+|---|---|---|
+| J1 | The whole assembled model compiled (today) | a 4-minute rebuild per assembly or Cell change |
+| J2 | Compile only blocks of numerous scalar Cells (liabilities; Cell-modelled irregular assets) as reusable components; asset, portfolio, strategy and report run uncompiled | needs the mixing of §5 point 5 to work |
+| J3 | Nothing compiled except kernels; liabilities supplied as cash-flow arrays from a separate run | simplest; loses the single model |
+
+## 7. Reference assemblies (examples that exercise the architecture; none is a target)
+
+| | Assembly | Exercises |
+|---|---|---|
+| R1 | Bonds and swaps, liabilities' cash flows, **fixed proportions**, aggregated monthly report | the default path; the performance budget; assembly size |
+| R2 | R1 with an optimisation at each decision, stated in the problem layer | axis D |
+| R3 | R1 with an irregular asset (ABS deals) | axis F; mixing a compiled Cell block with uncompiled portfolio |
+| R4 | A nested solve over paths on R1 or R2 (Bermuda-style required assets) | axis G; shared per-path data; threads |
+| R5 | Built by an independent worker from the documentation: a strategic-allocation study over many scenarios with a quadratic tracking objective and an aggregated report | G-3; aggregate-first at scale |
+
+Milestone I's Bermuda and ABS results remain the regression reference where the assemblies
+overlap them.
+
+## 8. Hypotheses and experiments
+
+Each states its pass threshold in advance; thresholds marked (budget) are filled by P0.
 
 | # | Hypothesis | Experiment | Passes if | Decides |
 |---|---|---|---|---|
-| H0 | The unexplained parts are small enough to plan around | X0: profile inside the rule (49 captured decisions), inside the loan kernel, and the 17 s outside Bermuda trials | each is attributed to within 15 % | baseline for H8, H16, H19 |
-| H1 | A stacked book with one monthly step cuts monthly work from 2.3 s to 0.4 s per run | X1: harness replays a W1 run through stacked k1–k3 (numpy first); totals vs recorded month rows | ≤ 0.4 s; differences ≤ 1e-12 relative and explained | A1 vs A2 |
-| H2 | A block kernel gains at least 2x more on the monthly part and removes most Cell overhead (0.63 s → 0.1 s) | X2: extend X1 to 12-month blocks; list what inside a block had to move into the kernel | ≥ 2x over X1, and the list is acceptable against T-1, T-6 | A2 vs A3 |
-| H3 | Scalar Cells compiled reach the same order of time as kernels for asset valuation | X3: micro-model, 5,000 bonds x 600 months as per-instrument Cells; time live, exported, compiled | compiled within 3x of the kernel; records live and exported times | A5 in or out |
-| H4 | Lazy view Cells reproduce every Cell value read today, at no cost unless read | X4: list every Cell read by the Bermuda layer (`CORE_USES.md`), the tests and `month_row`; build five representative views on the harness | values equal to tolerance; zero time when unread; read-back of 600 rows ≤ 0.1 s | A2/A3 transparency |
-| H5 | A numpy fallback is within 3x of the compiled kernel on the stacked monthly step; uncompiled loop-style code is at least 50x slower | X5: k1–k3 four ways (numpy; pure-mode Cython compiled; the same file uncompiled; Numba) | measured | axis B, §5 point 7 |
-| H6 | A record-of-arrays state works identically from live, exported and compiled Cells, pickles, and costs under 1 ms per run in call overhead | X6: three-space toy model with `state(t)` returning the record; three runtimes; process and thread workers; trial spaces created and released | bit-equal live = exported; compiled within tolerance; no compiler change required | A2 feasibility; whether `native_kernels` is needed |
-| H7 | Fixed capacity is not needed: appending cohorts costs under 1 % of a run | X7: in the harness, append vs preallocate | measured | C2 vs C3 |
-| H8 | Incremental `Book` primitives make the unchanged rule at least 5x faster with bit-equal plans | X8: after X0's profile, implement the top three primitives; re-decide the 49 W1 decisions and a trial's decisions | ≥ 5x; every plan bit-equal | D1 vs D2 |
-| H9 | One rule step rewritten loop-style and compiled is at least 20x faster on that step and is still readable | X9: rewrite `shortfall_sales`; independent reader rates readability against the original | ≥ 20x; bit-equal; reader's verdict recorded | D2 vs D3 |
-| H10 | Ladders and unit tables taken from stacked block receipts equal today's and cost ≤ 0.2 s per run (today 2.5 s) | X10: in the harness | equal to 1e-12; ≤ 0.2 s | decision inputs design |
-| H11 | Candidate valuation batched per decision falls from 1.5 s to 0.4 s per run | X11: in the harness | ≤ 0.4 s | single-projection target |
-| H12 | A roll-forward first guess is within 0.5 % (optimiser) and 5 % (rule) of the answer on all nine paths, and with its slope the solve takes ≤ 4 trials per path | X12: (a) compute the guess from stored path arrays against the eighteen known answers, no trials; (b) solver replay on stored residual curves; (c) one real nine-path run | (a) and (b) pass before (c) is run | E1 vs E2 |
-| H13 | Feasibility is monotonic in the starting assets on every path, so one trial certifies a non-binding path | X13: scan stored trials; add a scan at ±1 %, ±5 % on two paths | no violation | E3 (with the owner's reporting decision) |
-| H14 | A trial axis in the kernels is not worth it | X14: desk analysis only | — | E5 dropped or kept |
-| H15 | Threads on free-threaded Python with no-GIL kernels scale ≥ 3.4x on 4 cores and remove per-worker memory | X15: harness monthly step and one real trial under threads | ≥ 3.4x; RSS not multiplied by workers | E6 |
-| H16 | The loan kernel can reach ≤ 5 ns per loan-month on one core | X16: profile, then layout and branch changes on a copy | ≤ 5 ns; results bit-equal or differences explained | F1 vs F2 |
-| H17 | Forward views share tails, cutting loan-months at least 3x with no modelling change | X17: read the view definitions; if they allow it, prototype and compare | ≥ 3x; values equal | F4 |
-| H18 | One compiled package for core, Bermuda and ABS compiles in ≤ 300 s with no run-time penalty | X18 | measured | G1 vs G2 |
-| H19 | The work outside the trials can fall from 17 s to 5 s | X19: after X0, remove or share what repeats per worker | ≤ 5 s | Bermuda target |
-| H20 | The chosen architecture is at least as easy to change as today's | X20: the five change scenarios of §3.2 on the walking skeleton | none materially harder; any that is, recorded with the reason | the decision itself |
+| H1 | Aggregate-first reproduces a Milestone I run's monthly aggregates and is several times faster than A1+ and A2 on R1 | X1: on the real W1 instruments and one path, build the per-path tables (valuation included in the timing), run holdings x tables with fixed proportions and with no decisions; compare the no-decision aggregates with Milestone I's no-decision run; time A1+, A2 (stacked, per-instrument each month) and A3 on the same inputs | aggregates equal to 1e-12; A3 ≥ 2x faster than the better of A1+ and A2 at the (budget) | axis A |
+| H2 | The non-linear items (margin netting, holding-period haircuts, encumbrance, lot-specific sales, purchases during the run) can be handled without leaving the aggregate path for everything | X2: implement each on the X1 harness; record which need lot identity and what that costs | each handled; the fast path stays within 1.5x of X1 | A3 viable or falls back to A2 |
+| H3 | Table memory is acceptable: per-path tables for the opening book and for candidates bought during the run fit a stated bound, with candidates built lazily | X3: measure on W1 (5,000 instruments, 600 months, about 1,000 candidates per decision) | within the (budget) memory; no table built that no run reads | A3, H |
+| H4 | A measures layer states the six problems more plainly than the existing mandate layer and than raw modelling libraries, at acceptable build and solve cost | X4: write the six problems in D1, D3 and two D2 libraries; an independent reader ranks them blind for clarity; record lines, build time, solve time, explanation of binding constraints, behaviour on free-threaded Python | D3 ranked first or second by the reader; per-decision build under the (budget) | axis D |
+| H5 | The supplier contract is general: a second irregular asset of a different nature plugs in with no core change | X5: a callable or prepayable mortgage pool with path-dependent behaviour, modelled a different way from the ABS (for example a small kernel, where ABS uses Cells) | no core edit; R3-style run reconciles | axis F |
+| H6 | Detail on demand reconciles and costs nothing when off | X6: per-instrument and per-cohort views for a requested month under B2, and a full detail run under B3; compare with aggregates and with Milestone I's Cells | equal to 1e-12; fast path timing unchanged with views unread | axis B, T-1 |
+| H7 | A compiled block can serve as a component of a live or exported assembly, so assemblies do not need a rebuild | X7: compiled liabilities package + live R1; then exported R1; inputs bound at load; check equality and call cost | works without compiler changes, or the needed change is small and identified | axis J, §5 point 5 |
+| H8 | A nested solve is a short assembly over R1 and its trials share all per-path work | X8: R4; count lines; time a trial as a fraction of a first run on the path | trial cost excludes table building; assembly under a stated size | axis G |
+| H9 | Threads on free-threaded Python scale across paths and scenarios without duplicating per-path tables | X9: R1 over many scenarios, and R4, on 4 threads | ≥ 3.4x on 4 cores; memory not multiplied by threads | G, H, solve library |
+| H10 | Fixed proportions is closed form and negligible in cost | X10: implement C1; check plans against the existing plan checks | under 1 ms per decision at W1 size; passes plan checks | axis C |
+| H11 | The libraries are easy to assemble | X11: R5 by an independent worker from documentation (G-3); change scenarios on both code bases (G-4) | no library change needed for R5; no scenario materially harder than on Milestone I | the decision itself |
 
-## 8. How the decision is made
+Dropped from v1 and why: block kernel (freezes monthly policies); scalar-Cell assets (already
+rejected by measurement); persistent solver model (exists, measured no gain); making the
+Milestone I rule fast (it is an example now); roll-forward first guess and trial certification
+for the Bermuda solve (example-specific; they belong to the Bermuda example and can be done
+there later); the loan kernel's speed (inside an irregular asset; its own business under F1);
+one compiled package for everything (replaced by J2).
 
-- One scoring table per axis: options against performance (measured), flexibility (X20, lines and
-  rebuild times), transparency (T-1 to T-6, pass or fail with the evidence), and behaviour in each
-  of the three runtimes (measured).
-- **Kill rules** stated before measuring: an option is dropped if it fails T-2 or T-3; if it
-  cannot run the small fixture uncompiled in under a minute (no prototyping loop); or if a user
-  strategy would need a compiler.
-- Performance alone does not select: between two options within 30 % of each other the more
-  transparent one wins.
-- The owner decides at two gates (§9); I recommend, with the table.
+## 9. How the decision is made
 
-## 9. Work plan
+- Per axis, a table of options against the measures of §3, filled from the experiments.
+- Fixed in advance: T-3's tolerance; "A3 must beat the better of A1+ and A2 by 2x on R1 or it is
+  not worth its complexity"; an option fails outright if it breaks T-1, T-2 or T-3, or if an
+  assembly change forces a rebuild of anything but a compiled Cell block.
+- Flexibility is decided by G-3 and G-4 carried out on both code bases, not by argument.
+- The owner decides at two gates; I recommend with the tables.
 
-| Phase | Content | Output | Agents |
-|---|---|---|---|
-| P0 Baseline | Freeze the Milestone I build as the reference; build the replay harness (capture one W1 run and one trial); X0 profiles | harness + three profiles | 1 |
-| P1 Cheap experiments | X1, X3, X5, X6, X7, X10, X11 (architecture core); X12a, X12b, X13 (solve); X16 profile part, X17 reading part (ABS) | findings, each committed on completion | 2 in parallel at most |
-| **Gate 1** | Shortlist: at most two complete architectures; owner's decisions on per-path reporting, the no-compiler user, and priorities among Bermuda / single projection / ABS | one-page shortlist | — |
-| P2 Walking skeleton | The shortlisted architecture(s) inside the real model: stacked state, monthly step, views, decision inputs from blocks; three runtimes; X2, X4, X15, X18 | skeleton + timings + equality report | 1–2 |
-| P3 Strategy and solve | X8, X9 (rule), D5 measurement, X12c (real nine-path run with the new start), X19 | measurements | 1 |
-| P4 Flexibility | X20, the five change scenarios | effort table | 1 |
-| **Gate 2** | Decision record, migration plan; one independent review of the record and the skeleton | owner's yes or no | 1 reviewer |
+## 10. Work plan
 
-Working rules (from the owner's standing instructions): token economy over elapsed time, so at
-most two workers at once; one independent review, at Gate 2; every experiment commits interim
-results as it goes; no strategy behaviour changes (every plan bit-equal to Milestone I unless a
-summation-order difference is documented); nothing upstream; no pull requests.
-
-Out of scope: migrating the whole code base; Solvency II beyond the stub in F-d; tuning what the
-rule or the optimiser decide; documentation for the upstream proposal; the compiler's unadopted
-changes, unless X6 shows one is required.
-
-## 10. Risks and open questions
-
-1. **Transparency of a coarse state Cell.** If views cannot reproduce today's per-cohort Cells
-   cheaply, A2 trades away what makes a modelx model worth having. X4 is the test; A5 is the
-   alternative that keeps it.
-2. **The no-compiler user** (§5 point 7) may rule out loop-style kernels without wheels, which
-   would push the choice toward B5 or A5.
-3. **Summation order.** A stacked book sums in a different order from per-cohort books; results
-   move in the last digits. Bit-equality with Milestone I is then replaced by a documented
-   tolerance, and decisions near a threshold could flip. X1 must count flipped decisions, not only
-   value differences.
-4. **Dynamic trials in a compiled model.** Trial values are floats found at run time; the
-   present design creates and releases trial spaces. Any architecture must be checked against
-   that (X6).
-5. **The targets are estimates.** The 1.35 s trial is an addition of per-row guesses (shown in
-   the run-time breakdown page); P1 exists to replace them with measurements.
-6. **Questions for the owner**: must required assets be reported for every path; is a C compiler
-   (or installing wheels) acceptable for users; is free-threaded Python an acceptable production
-   target; which of the three calculations matters most.
-
----------------------------------------------------------------------------------------------
-
-## 11. Response to the independent critique (v2; supersedes §3.1, the order of §7, and §9)
-
-The critique (`reviews/CRITIQUE-M2-plan.md`, 9 major and 16 minor findings) is accepted in
-substance. I spot-checked three of its claims against the code and they hold: the Bermuda
-default inner strategy is the optimiser, not the rule (`frameworks/bermuda/assumptions.py:25,114`);
-block receipts are realised cash on the path's fixings while ladders are expected values
-(`assetlib/risk.py:192`, `portfoliolib/decision.py:326`); and the rule already has an incremental
-book (`mandate/rules.py:54-210`). I did not re-derive its other figures.
-
-### 11.1 What was wrong in v1
-
-| Finding | Consequence for the plan |
-|---|---|
-| M1 Targets sit at or below the sum of components no experiment touches (trial 1.35 s; single projection 3.25 s untouched against a 3.5 s target; Bermuda path set-up about 4.95 s per path, three paths on one worker; ABS 11.7 s outside the loan kernel). The Bermuda targets were set on the rule, but the default is the optimiser. | **§3.1 is withdrawn.** Targets will be the column sums of a component budget (11.2), per calculation, with the optimiser as the Bermuda basis. |
-| M2 Several "new" options and experiments already exist or were already answered: scalar Cells for standard assets rejected in the first milestone (3.4–8.4x slower); call-boundary costs measured; compiled real-valued trial spaces and their release working; the rule's incremental book; a persistent warm solver model (`mandate/session.py`, strategy `fast`) that measured no gain; the loan kernel already profiled and threaded (run with `threads=1`). | A5/H3, H6 as a separate experiment, D5, X16 as designed are dropped. D2 is restated: profile the existing `_Book`, do not build one. A prior-evidence table goes into P0. |
-| M3 H10 would give decisions realised future fixings (look-ahead). The ladder is computed about 3.2 times per cohort per decision. | H10 is replaced by removing the duplicate ladder calls and stacking the held cohorts per decision. |
-| M4 The monthly chain is the most-changed code in the project (`core/model/cells_run.py`, 38 commits, nine owner policy decisions), so it is not static. | §4 is corrected: accounting **identities** are static (kernel candidates); monthly **policies** (buffer, floor, reinvestment, haircut schedule, funding, sweep) are iterative and stay in Python or Cells. A3 (block kernel) is ruled out at the desk: it would freeze them. |
-| M5 A missing axis: what state is retained and for how long. Keeping each month's arrays dominated the compiled monthly cost in an earlier experiment, and a retained trial costs about 450 MB. | New axis H (state retention and lifetimes), decided together with axis A; lazy views must be designed against it. |
-| M6 No optimised status quo was on the list, so the plan could not show a migration is needed; flexibility was measured on one side only. | New option **A1+** (11.3). Migration criterion: the new architecture must beat A1+ by at least 2x on the prioritised calculation. Change scenarios are chosen from the project's own history of changes to the monthly chain and are carried out on both code bases. |
-| M7 Compile and trace costs were left out: any Cell change is a full 4-minute rebuild and the trace sample must cover every new Cell; compiling the asset side gains nothing. | New option G4: compile only the liabilities (and ABS Cells); leave the asset and portfolio side uncompiled. §4.1's claim that policy changes never need a rebuild holds only for code outside Cells. |
-| M8 Monthly valuation is about 89 % arithmetic, so the "overhead, not arithmetic" premise is false for the largest monthly component, and X1 could pass by leaving it out. | X1 must include valuation, or is not run. Sharing per-unit values per path (A1+) is the lever for it. |
-| M9 Too many experiments (21) for a token-economy rule; the owner's answers come too late. | Experiments cut to the list in 11.4. Owner's questions first. |
-
-A fact the critique added: live modelx costs about 2.9 µs per Cell evaluation (measured by the
-reviewer on modelx 0.33.0), roughly 6x exported. §5's "not measured" is replaced by that figure.
-
-### 11.2 Revised first phase (P0): decide whether a migration is needed at all
-
-1. **Owner's answers** (§10 point 6), plus: which Bermuda inner strategy is the basis (the
-   default is the optimiser).
-2. **Component budget**, a desk exercise: for each prioritised calculation one row per measured
-   component of `perf/REPORT.md`, including path set-up and the worker that carries three paths;
-   for each row today's seconds, the change that addresses it, and a justified after-figure.
-   Targets are the column sums. Components under 5 % of a prioritised calculation get no
-   experiment.
-3. **Prior-evidence table**: every question on axes A–H already answered by an earlier
-   experiment or by existing code, with the reference, so nothing is re-tested.
-4. **X0 profiles** that are still missing: inside the rule and its shared steps; path set-up;
-   the 17 s outside the trials.
-
-### 11.3 A1+: the optimised status quo (measured on the real model, results bit-equal or explained)
-
-- remove the duplicate ladder calls; one stacked unit table, valuation-with-risk and ladder call
-  for all held cohorts per decision;
-- per-unit values of purchased cohorts shared per path instead of recomputed per trial (the
-  original design intent in `ARCHITECTURE.md` §3);
-- a lower cohort-merge threshold (an existing setting), keeping the shared opening cohort out;
-- report read-back from values already computed in the run;
-- month discount-factor tables in valuation where flows fall on whole months;
-- loan kernel on 4 threads;
-- cheaper bookkeeping in the existing rule book, after the profile.
-
-### 11.4 Revised experiment list and order
-
-| Order | Experiment | Kept from v1 as |
+| Phase | Content | Workers |
 |---|---|---|
-| 1 | P0: answers, budget, prior evidence, missing profiles | X0, X19 (folded in) |
-| 2 | A1+ measured on the real model, per item | new |
-| **Gate 1** | Is the remaining gap to the budget worth a new architecture? If not, the milestone ends with A1+ and a decision record. | |
-| 3 | Only if yes: stacked state + monthly identities kernel **including valuation**, numpy and compiled in one experiment, policies left in Python | X1 + X5 |
-| 4 | Walking skeleton in three runtimes with state retention measured; lazy views | X4, X6, X15 (folded in) |
-| 5 | Funding solve: roll-forward guess checked offline against the eighteen known answers, then one real run; monotonicity scan | X12, X13 |
-| 6 | Change scenarios on both code bases, by a worker that built neither | X20 |
-| **Gate 2** | Decision record, migration plan, one independent review | |
+| P0 Desk | Prior-evidence table; component budget for R1 and a many-scenario R1; the list of every non-linear item in Milestone I's monthly chain (input to X2); the list of Cells Milestone I's examples read (input to X6) | 1 |
+| P1 Core experiments | X1, X2, X3 (one harness, one worker); X4 (optimiser bake-off, separate worker); X10 | 2 at most |
+| **Gate 1** | Axis A and D decided or narrowed to two; budget confirmed or revised | — |
+| P2 Skeleton | Libraries to the chosen shape, enough for R1–R4; X6, X7, X8, X9; three runtimes | 1–2 |
+| P3 Generality | X5 (second irregular asset); X11 (R5 by an independent worker; change scenarios) | 2, neither built the libraries |
+| **Gate 2** | Decision record; migration plan; one independent review | 1 reviewer |
 
-Dropped: X2 (A3 ruled out), X3 (answered), X7, X9's readability panel, X14, X16 and X17 as
-designed (the kernel is already profiled; what remains for ABS is the waterfall Cells and
-tranche books, which go into the budget first), X18.
+Rules: at most two workers at once; one review, at Gate 2; interim results committed as they
+appear; Milestone I's code is not modified (the skeleton is built beside it); no strategy
+behaviour is tuned; no pull requests, nothing upstream.
 
-### 11.5 What I do not accept without checking
+Out of scope: migrating Milestone I; speeding up the Bermuda or ABS examples for their own sake;
+Solvency II; documentation for the upstream proposal beyond what R5's worker needs.
 
-The critique's estimate that a full migration is capped at 2–3x is its inference from the same
-table, not a measurement; the component budget in P0 is where it is confirmed or not. The other
-figures I did not re-derive are marked [V] or [R] in the critique itself.
+## 11. Risks and open points
+
+1. **Aggregate-first may not survive the non-linear items.** If most policies need lot identity,
+   A3 collapses into A2 and the gain is smaller. X2 is early for this reason.
+2. **Table memory and build time** for instruments bought during the run could exceed the
+   saving. X3.
+3. **Mixing compiled and uncompiled blocks** may need compiler work. If it does, J2 falls back
+   to J1 for assemblies with liabilities in Cells, and "easy to assemble" is weakened. X7.
+4. **A measures layer is a new thing to design.** The existing mandate layer or a standard
+   library may simply be better; X4 is a bake-off, not a confirmation.
+5. **Examples can still steer the design.** With Bermuda and ABS as the only hard cases, the
+   libraries may fit them and nothing else; R5 and X5 are the guard.
+6. **"Intuitive" and "easy" are judged by agents, not users.** The independent-worker tests are
+   a proxy; the owner's own reading of R1 and of the six stated problems is the real test and is
+   asked for at Gate 1.
+
+## 12. Findings of the first critique carried into v3
+
+Targets replaced by a budget (its M1); prior evidence not re-tested (M2); no look-ahead: expected
+ladders are not taken from realised receipts (M3); identities separated from policies, block
+kernel dropped (M4); retention is an axis (M5); an optimised status quo is the comparator and
+flexibility is measured on both code bases (M6); compile and trace costs drive axis J (M7);
+valuation is inside every timing (M8); fewer experiments, owner's answers first (M9); live Cell
+cost and one fixed tolerance (its minor findings).
