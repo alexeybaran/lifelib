@@ -1,0 +1,458 @@
+{
+ "run": "run2x",
+ "mode": "strategy",
+ "capture": "/root/alm_build/m2/capture",
+ "opening": {
+  "q_abs": 0.0,
+  "cohorts_equal": true,
+  "cash_abs": 0.0,
+  "coll_abs": 0.0,
+  "value_rel": 0.0
+ },
+ "summary": {
+  "months": 600,
+  "worst": {
+   "cash_rel": 0.0,
+   "cash_gross": 0.0,
+   "coll_rel": 0.0,
+   "coll_mtm": 0.0,
+   "units_abs": 0.0,
+   "units_rel": 0.0,
+   "value_rel": 0.0,
+   "value_pre_rel": 0.0,
+   "floor_rel": 0.0,
+   "need_rel": 0.0,
+   "receipts_rel": 0.0,
+   "plan_units_rel": 0.0,
+   "enc_abs": 0.0
+  },
+  "worst_month": {
+   "cash_rel": 0,
+   "cash_gross": 0,
+   "coll_rel": 0,
+   "coll_mtm": 0,
+   "units_abs": 0,
+   "units_rel": 0,
+   "value_rel": 0,
+   "value_pre_rel": 0,
+   "floor_rel": 0,
+   "need_rel": 0,
+   "receipts_rel": 0,
+   "plan_units_rel": 0,
+   "enc_abs": 0
+  },
+  "plan_mismatch_months": [],
+  "n_plan_mismatch": 0,
+  "cohort_mismatch": [],
+  "n_cohort_mismatch": 0,
+  "merge_mismatch": []
+ },
+ "seconds": {
+  "setup": 0.23637219100055518,
+  "loop": 9.475639395000144
+ },
+ "kernel": {
+  "t_values": 0.0,
+  "t_receipts": 0.0,
+  "t_mtm": 0.0,
+  "n_values": 11852,
+  "rows_values": 4009030,
+  "n_receipts": 11802,
+  "n_mtm": 23634
+ },
+ "note": "functional run, not a timing measurement",
+ "decisions": {
+  "11": {
+   "buffer": 0.0,
+   "floor": 22743.783223554812,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 22743.783223553786,
+   "method": "lp"
+  },
+  "23": {
+   "buffer": 190720.11584055785,
+   "floor": 24888.196309947107,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 192401.8098207477,
+   "method": "lp"
+  },
+  "35": {
+   "buffer": 0.0,
+   "floor": 21908.23969026381,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 21908.239690265276,
+   "method": "lp"
+  },
+  "47": {
+   "buffer": 0.0,
+   "floor": 21264.850902627557,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 21264.85090262738,
+   "method": "lp"
+  },
+  "59": {
+   "buffer": 655006.2180174725,
+   "floor": 19526.325070487477,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 720795.3004924357,
+   "method": "lp"
+  },
+  "71": {
+   "buffer": 0.0,
+   "floor": 5910.049619909644,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 5910.049619909563,
+   "method": "lp"
+  },
+  "83": {
+   "buffer": 2958.0435158490923,
+   "floor": 4222.591175161868,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 6371.87939849828,
+   "method": "lp"
+  },
+  "95": {
+   "buffer": 0.0,
+   "floor": 4000.0745795635385,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 4000.0745795635353,
+   "method": "lp"
+  },
+  "107": {
+   "buffer": 0.0,
+   "floor": 4028.485837567724,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 4028.485837567624,
+   "method": "lp"
+  },
+  "119": {
+   "buffer": 51656.51398390372,
+   "floor": 3904.3709068566636,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 55148.66522674824,
+   "method": "lp"
+  },
+  "131": {
+   "buffer": 0.0,
+   "floor": 2810.4772271051233,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 2810.4772271051397,
+   "method": "lp"
+  },
+  "143": {
+   "buffer": 0.0,
+   "floor": 2696.3244447130874,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 2696.3244447133525,
+   "method": "lp"
+  },
+  "155": {
+   "buffer": 0.0,
+   "floor": 2735.834744828326,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 2735.834744828318,
+   "method": "lp"
+  },
+  "167": {
+   "buffer": 0.0,
+   "floor": 2808.903478910032,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 2808.9034789100924,
+   "method": "lp"
+  },
+  "179": {
+   "buffer": 0.0,
+   "floor": 2857.170888163964,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 2857.170888164076,
+   "method": "lp"
+  },
+  "191": {
+   "buffer": 0.0,
+   "floor": 2810.2569446767325,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 2810.2569446768407,
+   "method": "lp"
+  },
+  "203": {
+   "buffer": 0.0,
+   "floor": 2862.7697020549863,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 2862.769702054995,
+   "method": "lp"
+  },
+  "215": {
+   "buffer": 0.0,
+   "floor": 2924.5576454148413,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 2924.557645414818,
+   "method": "lp"
+  },
+  "227": {
+   "buffer": 0.0,
+   "floor": 2991.374509907434,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 2991.3745099074545,
+   "method": "lp"
+  },
+  "239": {
+   "buffer": 0.0,
+   "floor": 3065.2855400596973,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 3065.2855400595317,
+   "method": "lp"
+  },
+  "251": {
+   "buffer": 0.0,
+   "floor": 3134.1511048357265,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 3134.1511048358793,
+   "method": "lp"
+  },
+  "263": {
+   "buffer": 0.0,
+   "floor": 3217.8951586131975,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 3217.8951586132266,
+   "method": "lp"
+  },
+  "275": {
+   "buffer": 0.0,
+   "floor": 3309.984800983976,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 3309.984800983996,
+   "method": "lp"
+  },
+  "287": {
+   "buffer": 0.0,
+   "floor": 3409.1523242319586,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 3409.1523242319845,
+   "method": "lp"
+  },
+  "299": {
+   "buffer": 0.0,
+   "floor": 3513.251665147272,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 3513.2516651470582,
+   "method": "lp"
+  },
+  "311": {
+   "buffer": 0.0,
+   "floor": 3624.5489655463484,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 3624.5489655463853,
+   "method": "lp"
+  },
+  "323": {
+   "buffer": 0.0,
+   "floor": 3744.27491416904,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 3744.2749141692,
+   "method": "lp"
+  },
+  "335": {
+   "buffer": 0.0,
+   "floor": 3869.2665030281646,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 3869.266503028289,
+   "method": "lp"
+  },
+  "347": {
+   "buffer": 0.0,
+   "floor": 4002.843870058976,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 4002.843870059318,
+   "method": "lp"
+  },
+  "359": {
+   "buffer": 0.0,
+   "floor": 4144.833545643328,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 4144.833545643507,
+   "method": "lp"
+  },
+  "371": {
+   "buffer": 0.0,
+   "floor": 4292.841284831059,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 4292.841284831051,
+   "method": "lp"
+  },
+  "383": {
+   "buffer": 0.0,
+   "floor": 4449.977213190456,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 4449.977213190125,
+   "method": "lp"
+  },
+  "395": {
+   "buffer": 0.0,
+   "floor": 4616.866795323038,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 4616.86679532291,
+   "method": "lp"
+  },
+  "407": {
+   "buffer": 0.0,
+   "floor": 4791.967652081082,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 4791.967652081232,
+   "method": "lp"
+  },
+  "419": {
+   "buffer": 0.0,
+   "floor": 4975.669849746158,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 4975.6698497464495,
+   "method": "lp"
+  },
+  "431": {
+   "buffer": 0.0,
+   "floor": 5171.44125147863,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 5171.441251478449,
+   "method": "lp"
+  },
+  "443": {
+   "buffer": 0.0,
+   "floor": 5375.250156613443,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 5375.250156613349,
+   "method": "lp"
+  },
+  "455": {
+   "buffer": 0.0,
+   "floor": 5584.758357526602,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 5584.758357526218,
+   "method": "lp"
+  },
+  "467": {
+   "buffer": 0.0,
+   "floor": 5813.334045517778,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 5813.334045517833,
+   "method": "lp"
+  },
+  "479": {
+   "buffer": 0.0,
+   "floor": 6045.678852612285,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 6045.678852612391,
+   "method": "lp"
+  },
+  "491": {
+   "buffer": 0.0,
+   "floor": 6295.988609339218,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 6295.988609339162,
+   "method": "lp"
+  },
+  "503": {
+   "buffer": 0.0,
+   "floor": 6558.400919310871,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 6558.400919310765,
+   "method": "lp"
+  },
+  "515": {
+   "buffer": 0.0,
+   "floor": 6834.066714022558,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 6834.066714022306,
+   "method": "lp"
+  },
+  "527": {
+   "buffer": 0.0,
+   "floor": 7120.901597552329,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 7120.901597552668,
+   "method": "lp"
+  },
+  "539": {
+   "buffer": 0.0,
+   "floor": 7421.142965457614,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 7421.142965457542,
+   "method": "lp"
+  },
+  "551": {
+   "buffer": 0.0,
+   "floor": 7733.201117078113,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 7733.2011170782935,
+   "method": "lp"
+  },
+  "563": {
+   "buffer": 0.0,
+   "floor": 8059.629723106815,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 8059.629723107002,
+   "method": "lp"
+  },
+  "575": {
+   "buffer": 0.0,
+   "floor": 8398.738631925798,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 8398.738631925551,
+   "method": "lp"
+  },
+  "587": {
+   "buffer": 0.0,
+   "floor": 8753.383143909808,
+   "n_offered": 1006,
+   "reinvest_sold": 0.0,
+   "liquidity_after_decision": 8753.3831439094,
+   "method": "lp"
+  }
+ }
+}

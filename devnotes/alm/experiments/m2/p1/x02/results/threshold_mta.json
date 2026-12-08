@@ -1,0 +1,85 @@
+{
+ "hand": [
+  {
+   "mtm": [
+    25.0,
+    -7.0,
+    11.0
+   ],
+   "balance": [
+    12.0,
+    -6.0,
+    4.8
+   ],
+   "expected": [
+    15.0,
+    -6.0,
+    4.8
+   ],
+   "got": [
+    15.0,
+    -6.0,
+    4.8
+   ],
+   "max_abs": 0.0
+  },
+  {
+   "mtm": [
+    8.0,
+    -9.0,
+    -6.6
+   ],
+   "balance": [
+    12.0,
+    -6.0,
+    0.2
+   ],
+   "expected": [
+    0.0,
+    -9.0,
+    -1.0
+   ],
+   "got": [
+    0.0,
+    -9.0,
+    -0.9999999999999991
+   ],
+   "max_abs": 8.881784197001252e-16
+  }
+ ],
+ "zero_threshold_identity": {
+  "cash_rel": 0.0,
+  "cash_gross": 0.0,
+  "coll_rel": 0.0,
+  "coll_mtm": 0.0,
+  "units_abs": 0.0,
+  "units_rel": 0.0,
+  "value_rel": 0.0,
+  "value_pre_rel": 0.0,
+  "floor_rel": 0.0,
+  "need_rel": 0.0,
+  "receipts_rel": 0.0,
+  "plan_units_rel": 0.0,
+  "enc_abs": 0.0
+ },
+ "threshold": [
+  210.68562183567067,
+  71.32786528283434,
+  37.726120731503286
+ ],
+ "mta": [
+  52.67140545891767,
+  17.831966320708585,
+  9.431530182875822
+ ],
+ "with_threshold_mta": {
+  "worst": {
+   "rule": 0.0,
+   "cash": 0.0,
+   "value": 2.5432935759179143e-15,
+   "carry": 0.0
+  },
+  "netting_set_months_mta_suppressed": 913,
+  "netting_set_months_threshold_reduced": 912
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "run": 2,
+ "months": 600,
+ "worst_rel": {
+  "instrument_vs_class": 1.0031664718962136e-14,
+  "class_vs_portfolio": 2.688522389596442e-15,
+  "cohort_vs_portfolio": 0.0,
+  "value_identity": 2.1531447973202482e-15
+ },
+ "note": "units (measure 0) are not summed across instruments; book value uses the price paid of each lot (pk_cost; opening lots: the opening valuation per unit)"
+}

@@ -1,0 +1,509 @@
+{
+ "run": 0,
+ "strategy": "rule",
+ "loop_s": 7.252776502000415,
+ "decisions": 49,
+ "decide_ms_min": 9.085472998776822,
+ "decide_ms_median": 12.550269000712433,
+ "decide_ms_max": 24.495906000083778,
+ "decide_s_total": 0.6471553719948133,
+ "decision_month_s_total": 5.215338071999213,
+ "loadavg_start": [
+  0.57421875,
+  0.74169921875,
+  1.1845703125
+ ],
+ "plans": [
+  {
+   "t": 11,
+   "n_cand": 1006,
+   "n_held": 5000,
+   "bought": 205,
+   "sold": 98,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 23,
+   "n_cand": 1006,
+   "n_held": 5205,
+   "bought": 2,
+   "sold": 4386,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 35,
+   "n_cand": 1006,
+   "n_held": 5207,
+   "bought": 1,
+   "sold": 4234,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 47,
+   "n_cand": 1006,
+   "n_held": 5208,
+   "bought": 17,
+   "sold": 4078,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 59,
+   "n_cand": 1006,
+   "n_held": 5225,
+   "bought": 203,
+   "sold": 3926,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 71,
+   "n_cand": 1006,
+   "n_held": 5428,
+   "bought": 2,
+   "sold": 3963,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 83,
+   "n_cand": 1006,
+   "n_held": 5430,
+   "bought": 2,
+   "sold": 3805,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 95,
+   "n_cand": 1006,
+   "n_held": 5432,
+   "bought": 201,
+   "sold": 9,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 107,
+   "n_cand": 1006,
+   "n_held": 5633,
+   "bought": 2,
+   "sold": 3705,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 119,
+   "n_cand": 1006,
+   "n_held": 5635,
+   "bought": 2,
+   "sold": 3551,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 131,
+   "n_cand": 1006,
+   "n_held": 5637,
+   "bought": 149,
+   "sold": 11,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 143,
+   "n_cand": 1006,
+   "n_held": 5786,
+   "bought": 202,
+   "sold": 5,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 155,
+   "n_cand": 1006,
+   "n_held": 5988,
+   "bought": 202,
+   "sold": 5,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 167,
+   "n_cand": 1006,
+   "n_held": 6190,
+   "bought": 201,
+   "sold": 4,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 179,
+   "n_cand": 1006,
+   "n_held": 6391,
+   "bought": 201,
+   "sold": 3,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 191,
+   "n_cand": 1006,
+   "n_held": 6592,
+   "bought": 202,
+   "sold": 5,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 203,
+   "n_cand": 1006,
+   "n_held": 6794,
+   "bought": 203,
+   "sold": 5,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 215,
+   "n_cand": 1006,
+   "n_held": 6995,
+   "bought": 203,
+   "sold": 5,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 227,
+   "n_cand": 1006,
+   "n_held": 7197,
+   "bought": 203,
+   "sold": 2,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 239,
+   "n_cand": 1006,
+   "n_held": 7400,
+   "bought": 202,
+   "sold": 7,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 251,
+   "n_cand": 1006,
+   "n_held": 7602,
+   "bought": 202,
+   "sold": 3,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 263,
+   "n_cand": 1006,
+   "n_held": 7804,
+   "bought": 196,
+   "sold": 3,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 275,
+   "n_cand": 1006,
+   "n_held": 8000,
+   "bought": 193,
+   "sold": 2,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 287,
+   "n_cand": 1006,
+   "n_held": 8193,
+   "bought": 203,
+   "sold": 8,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 299,
+   "n_cand": 1006,
+   "n_held": 8396,
+   "bought": 201,
+   "sold": 4,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 311,
+   "n_cand": 1006,
+   "n_held": 8597,
+   "bought": 201,
+   "sold": 3,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 323,
+   "n_cand": 1006,
+   "n_held": 8796,
+   "bought": 185,
+   "sold": 0,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 335,
+   "n_cand": 1006,
+   "n_held": 8979,
+   "bought": 183,
+   "sold": 1,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 347,
+   "n_cand": 1006,
+   "n_held": 9162,
+   "bought": 183,
+   "sold": 1,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 359,
+   "n_cand": 1006,
+   "n_held": 9343,
+   "bought": 1,
+   "sold": 1,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 371,
+   "n_cand": 1006,
+   "n_held": 4342,
+   "bought": 190,
+   "sold": 0,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 383,
+   "n_cand": 1006,
+   "n_held": 4327,
+   "bought": 167,
+   "sold": 0,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 395,
+   "n_cand": 1006,
+   "n_held": 4494,
+   "bought": 166,
+   "sold": 0,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 407,
+   "n_cand": 1006,
+   "n_held": 4660,
+   "bought": 165,
+   "sold": 0,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 419,
+   "n_cand": 1006,
+   "n_held": 4808,
+   "bought": 106,
+   "sold": 0,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 431,
+   "n_cand": 1006,
+   "n_held": 4711,
+   "bought": 160,
+   "sold": 0,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 443,
+   "n_cand": 1006,
+   "n_held": 4871,
+   "bought": 160,
+   "sold": 0,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 455,
+   "n_cand": 1006,
+   "n_held": 5031,
+   "bought": 149,
+   "sold": 1,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 467,
+   "n_cand": 1006,
+   "n_held": 4979,
+   "bought": 155,
+   "sold": 1,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 479,
+   "n_cand": 1006,
+   "n_held": 5134,
+   "bought": 144,
+   "sold": 1,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 491,
+   "n_cand": 1006,
+   "n_held": 5278,
+   "bought": 242,
+   "sold": 1,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 503,
+   "n_cand": 1006,
+   "n_held": 5371,
+   "bought": 273,
+   "sold": 0,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 515,
+   "n_cand": 1006,
+   "n_held": 5442,
+   "bought": 143,
+   "sold": 0,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 527,
+   "n_cand": 1006,
+   "n_held": 5383,
+   "bought": 159,
+   "sold": 1,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 539,
+   "n_cand": 1006,
+   "n_held": 5341,
+   "bought": 159,
+   "sold": 1,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 551,
+   "n_cand": 1006,
+   "n_held": 5299,
+   "bought": 150,
+   "sold": 1,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 563,
+   "n_cand": 1006,
+   "n_held": 5247,
+   "bought": 158,
+   "sold": 1,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 575,
+   "n_cand": 1006,
+   "n_held": 5202,
+   "bought": 158,
+   "sold": 1,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  },
+  {
+   "t": 587,
+   "n_cand": 1006,
+   "n_held": 5157,
+   "bought": 152,
+   "sold": 1,
+   "floor_gap": 0.0,
+   "target": [],
+   "held": []
+  }
+ ],
+ "final_value": 86793.00406739932
+}

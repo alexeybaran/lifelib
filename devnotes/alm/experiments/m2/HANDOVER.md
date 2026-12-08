@@ -6,7 +6,8 @@ Last updated: 2026-12-08, P0 worker A reviewed and merged; P1 worker A started; 
 - Plan v7 approved by the owner to proceed (`../../PLAN-M2.md`). Four plan critiques are in `../../reviews/CRITIQUE-M2-plan*.md`.
 - P0 worker A done and merged: `p0/PRIOR-EVIDENCE.md`, `p0/X1-SPEC.md` (the build specification for the step harness), `p0/RECORD.md` (capture; data at `/root/alm_build/m2/capture`, 842 MB, regenerate with `p0/capture/capture.py`).
 - P0 worker B done and merged: `p0/platform/REPORT.md`, records `pc1/`, `pc2/`, `pc5/`. Platform code on branch `alm/m2-platform` of modelx (worktree `/home/user/alm_build/m2-modelx`) and modelx-cython (`/home/user/alm_build/m2-mxcy`), also pushed to `claude/lifelib-asset-alm-library-s3l80l` in each fork.
-- P1 worker A running on this machine: step harness in `devnotes/alm/m2/` and experiments x01, x02, x17, x03, x06, x15 (worktree `/home/user/alm_build/m2-a2`, branch `alm/m2-a2`).
+- P1 worker A2 done and merged: step harness in `devnotes/alm/m2/`; records `p1/x01` (loop placement, A2w, native calls), `x02`, `x17` (valuation, instrument universe, candidate sets), `x03`, `x06` (fixed proportions; the plan's X10), `x15` (checkpoint/restart; the plan's X6). Extra captures at `/root/alm_build/m2/capture`.
+- Next on this machine: reconcile in-loop kernel time with the bare floor; the kernel entry for native calls; other paths; then P2 (reference assemblies).
 - P1 worker C (optimiser and solver: X16, X4, X10, X12) runs in a separate cloud session and pushes to this branch under `experiments/m2/p1/x16, x04, x10, x12` and `devnotes/alm/m2opt/`.
 
 ## Where things live

@@ -1,0 +1,142 @@
+{
+ "run": "runberm",
+ "mode": "strategy",
+ "factors": [
+  0.8,
+  0.9,
+  1.0,
+  1.1,
+  1.2
+ ],
+ "stats": {
+  "config": "shared",
+  "n_runs": 5,
+  "total_s": 24.482324040000094,
+  "values_s": 2.3860034659046505,
+  "rows_served": 10099115,
+  "n_values": 16319,
+  "receipts_s": 0.7878714449143445,
+  "mtm_s": 0.19830032912068418,
+  "per_run": [
+   {
+    "loop_s": 5.385447635999299,
+    "values_s": 0.3242136289991322,
+    "rows": 382926
+   },
+   {
+    "loop_s": 4.786324204000266,
+    "values_s": 0.8304952229937044,
+    "rows": 2259589
+   },
+   {
+    "loop_s": 4.378115409001111,
+    "values_s": 0.4301068739423499,
+    "rows": 2454801
+   },
+   {
+    "loop_s": 5.039896411000882,
+    "values_s": 0.43988125597934413,
+    "rows": 2493372
+   },
+   {
+    "loop_s": 4.892519975001051,
+    "values_s": 0.3613064839901199,
+    "rows": 2508427
+   }
+  ],
+  "universe": {
+   "rows_computed": 3156381,
+   "rows_served": 10074115,
+   "tables": 12849,
+   "sources": 50,
+   "table_bytes": 176039236,
+   "peak_bytes": 176039236,
+   "slots_pkg": 17309,
+   "slots_leg": 19314,
+   "source_pkg": 54294
+  },
+  "shared_decisions": 49
+ },
+ "indep_stats": {
+  "config": "indep",
+  "n_runs": 5,
+  "total_s": 30.010483953999938,
+  "values_s": 3.920873674122049,
+  "rows_served": 10099115,
+  "n_values": 16319,
+  "receipts_s": 0.9849446319039998,
+  "mtm_s": 0.33215057298730244,
+  "per_run": [
+   {
+    "loop_s": 6.070836987000803,
+    "values_s": 0.3498433240056329,
+    "rows": 382926
+   },
+   {
+    "loop_s": 6.21335900899976,
+    "values_s": 0.8789017330127535,
+    "rows": 2259589
+   },
+   {
+    "loop_s": 5.363549277999482,
+    "values_s": 0.8096519440605334,
+    "rows": 2454801
+   },
+   {
+    "loop_s": 6.231733799999347,
+    "values_s": 0.9418092730593344,
+    "rows": 2493372
+   },
+   {
+    "loop_s": 6.130981893000353,
+    "values_s": 0.9406673999837949,
+    "rows": 2508427
+   }
+  ]
+ },
+ "vs_indep": [
+  {
+   "factor": 0.8,
+   "worst_abs": 0.0,
+   "months_differing": 0
+  },
+  {
+   "factor": 0.9,
+   "worst_abs": 0.0,
+   "months_differing": 0
+  },
+  {
+   "factor": 1.0,
+   "worst_abs": 0.0,
+   "months_differing": 0
+  },
+  {
+   "factor": 1.1,
+   "worst_abs": 0.0,
+   "months_differing": 0
+  },
+  {
+   "factor": 1.2,
+   "worst_abs": 0.0,
+   "months_differing": 0
+  }
+ ],
+ "capture_identity_factor1": {
+  "worst": {
+   "cash_rel": 0.0,
+   "cash_gross": 0.0,
+   "coll_rel": 0.0,
+   "coll_mtm": 0.0,
+   "units_abs": 0.0,
+   "units_rel": 0.0,
+   "value_rel": 0.0,
+   "value_pre_rel": 0.0,
+   "floor_rel": 0.0,
+   "need_rel": 0.0,
+   "receipts_rel": 0.0,
+   "plan_units_rel": 0.0,
+   "enc_abs": 0.0
+  },
+  "n_plan_mismatch": 0
+ }
+}
