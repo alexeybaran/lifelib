@@ -1,0 +1,145 @@
+{
+ "p2": {
+  "cvxpy": {
+   "status": "optimal",
+   "wall": {
+    "min": 0.17584462199988593,
+    "median": 0.18143512999995437,
+    "n": 3
+   },
+   "solver": {
+    "min": 0.17084150699997736,
+    "median": 0.17584873099985998,
+    "n": 3
+   },
+   "first_call_wall": 0.19068683600016811,
+   "diagnosis": {
+    "cvxpy_build": 0.003807385000072827,
+    "cvxpy_status": "optimal",
+    "solver_seconds": 0.11567229599995699,
+    "canonicalise": 0.0607493049999448,
+    "kkt_seconds": 0.0004272050000508898
+   },
+   "obj_rel_diff_to_highs": 4.998209075120217e-16
+  },
+  "subprocess_persistent": {
+   "status": "optimal",
+   "wall": {
+    "min": 0.058687309000106325,
+    "median": 0.06025603099988075,
+    "n": 3
+   },
+   "solver": {
+    "min": 0.04550261899998986,
+    "median": 0.0469822899999599,
+    "n": 3
+   },
+   "first_call_wall": 0.9824079540001094,
+   "diagnosis": {
+    "model_status": "Optimal",
+    "kkt_seconds": 0.0011246569999912026,
+    "ipc_bytes": 1358039,
+    "pickle_seconds": 0.0005039059999489837,
+    "inner_wall": 0.056515715000159616
+   },
+   "obj_rel_diff_to_highs": 0.0
+  },
+  "subprocess_spawn": {
+   "status": "optimal",
+   "wall": {
+    "min": 0.7698289709999244,
+    "median": 0.8656479199999012,
+    "n": 3
+   },
+   "solver": {
+    "min": 0.034937312000010934,
+    "median": 0.03607744900000398,
+    "n": 3
+   },
+   "first_call_wall": 0.8352918520001822,
+   "diagnosis": {
+    "model_status": "Optimal",
+    "kkt_seconds": 0.0008548460000383784,
+    "ipc_bytes": 1358039,
+    "pickle_seconds": 0.000620226999899387,
+    "inner_wall": 0.03979028100002324
+   },
+   "obj_rel_diff_to_highs": 0.0
+  },
+  "highs_in_process_wall": 0.04321887900005095
+ },
+ "p5": {
+  "cvxpy": {
+   "status": "optimal",
+   "wall": {
+    "min": 0.5239691639999364,
+    "median": 0.5544401240001662,
+    "n": 3
+   },
+   "solver": {
+    "min": 0.5198248859999239,
+    "median": 0.5497745879999911,
+    "n": 3
+   },
+   "first_call_wall": 0.5626733880001211,
+   "diagnosis": {
+    "cvxpy_build": 0.0029954220001400245,
+    "cvxpy_status": "optimal",
+    "solver_seconds": 0.556616422,
+    "canonicalise": 0.05227412899983119,
+    "objective_scale": 7944334.940288795,
+    "kkt_seconds": 0.00025986800005739497
+   },
+   "obj_rel_diff_to_highs": 2.3062221576886088e-10
+  },
+  "subprocess_persistent": {
+   "status": "inaccurate",
+   "wall": {
+    "min": 1.3871809940001185,
+    "median": 1.414288822999879,
+    "n": 3
+   },
+   "solver": {
+    "min": 1.3806429750000007,
+    "median": 1.4073744180000176,
+    "n": 3
+   },
+   "first_call_wall": 2.2296228540001266,
+   "diagnosis": {
+    "model_status": "Optimal",
+    "kkt_seconds": 0.0007635980000486597,
+    "solver_status": "optimal",
+    "ipc_bytes": 1094587,
+    "pickle_seconds": 0.0003089120000367984,
+    "inner_wall": 1.5029269869999098,
+    "objective_scale": 7944334.940288795
+   },
+   "obj_rel_diff_to_highs": 0.0
+  },
+  "subprocess_spawn": {
+   "status": "inaccurate",
+   "wall": {
+    "min": 2.1927424789998895,
+    "median": 2.311146466000082,
+    "n": 3
+   },
+   "solver": {
+    "min": 1.4699865289999252,
+    "median": 1.5135223260001567,
+    "n": 3
+   },
+   "first_call_wall": 2.2525857529999485,
+   "diagnosis": {
+    "model_status": "Optimal",
+    "kkt_seconds": 0.0010136829998828034,
+    "solver_status": "optimal",
+    "ipc_bytes": 1094587,
+    "pickle_seconds": 0.00036859600004390813,
+    "inner_wall": 1.4752837380001438,
+    "objective_scale": 7944334.940288795
+   },
+   "obj_rel_diff_to_highs": 0.0
+  },
+  "highs_in_process_wall": 1.4182753630000207
+ }
+}

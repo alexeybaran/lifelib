@@ -28,6 +28,7 @@ from m2opt.numsolve import fixed_point            # noqa: E402
 TOL = 1e-7
 METHODS = dict(picard=dict(method='picard'), picard_damped=dict(method='picard', damping=0.5),
                anderson=dict(method='anderson', m=3), secant=dict(method='secant'))
+STOP = sys.argv[1] if len(sys.argv) > 1 else 'error'     # 'error' (fixed rule) | 'residual'
 
 
 def exact(T, n):
@@ -40,7 +41,7 @@ def exact(T, n):
 
 
 def main():
-    out = dict(tol=TOL, trial_seconds=TRIAL_SECONDS, cases=[])
+    out = dict(tol=TOL, trial_seconds=TRIAL_SECONDS, stop=STOP, cases=[])
     for n in (1, 5, 10):
         for c in (0.5, 0.9, 0.98, -1.3):
             for mname, kw in METHODS.items():
@@ -53,7 +54,7 @@ def main():
                         T.A = -T.A                        # oscillating, expanding
                     ref = exact(T, n)
                     T.calls = 0
-                    r = fixed_point(T, np.full(n, 0.03), tol=TOL, max_iter=300, **kw)
+                    r = fixed_point(T, np.full(n, 0.03), tol=TOL, max_iter=300, stop=STOP, **kw)
                     err = (float(np.max(np.abs(np.array(r.x) - ref))) if ref is not None
                            else None)
                     rows.append(dict(seed=seed, status=r.status, trials=r.trials,
@@ -64,11 +65,17 @@ def main():
                            trials_mean=float(np.mean(t)), trials_max=int(np.max(t)),
                            wall_s_mean=float(np.mean(t) * TRIAL_SECONDS),
                            max_err=max((r['err_vs_reference'] or 0) for r in rows),
-                           n_converged=sum(r['status'] == 'converged' for r in rows), rows=rows)
+                           n_converged=sum(r['status'] == 'converged' for r in rows),
+                           n_converged_within_tol=sum(
+                               r['status'] == 'converged' and r['err_vs_reference'] is not None
+                               and r['err_vs_reference'] <= TOL * 1.05 for r in rows),
+                           rows=rows)
                 out['cases'].append(rec)
-                print(n, c, mname, rec['statuses'], rec['n_converged'], rec['trials_mean'], rec['max_err'], flush=True)
+                print(n, c, mname, rec['statuses'], rec['n_converged'], rec['n_converged_within_tol'],
+                      rec['trials_mean'], rec['max_err'], flush=True)
     os.makedirs(os.path.join(HERE, 'results'), exist_ok=True)
-    with open(os.path.join(HERE, 'results', 'x12_fixed_point.json'), 'w') as fh:
+    name = 'x12_fixed_point.json' if STOP == 'residual' else 'x12_fixed_point_stop_error.json'
+    with open(os.path.join(HERE, 'results', name), 'w') as fh:
         json.dump(out, fh, indent=1, default=float)
 
 

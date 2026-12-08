@@ -22,5 +22,12 @@ flat N1b 10.555555555555555 10.555555555555555 9
 flat N2 11.333333333333334 11.333333333333334 9
 flat N3a 31.77777777777778 8.666666666666666 9
 flat N3b 46.0 12.0 9
+noise_1e6 N0 26.0 26.0 9
+noise_1e6 N1a 13.555555555555555 13.555555555555555 9
+noise_1e6 N1b 10.444444444444445 10.444444444444445 9
+noise_1e6 N2 9.11111111111111 9.11111111111111 9
+noise_1e6 N3a 20.666666666666668 5.555555555555555 9
+noise_1e6 N3b 46.0 12.0 9
 max kinked 62 15 30 {'independent': True, 'max_aware': True, 'probe': True}
 max noise 62 15 30 {'independent': True, 'max_aware': True, 'probe': True}
+max noise_1e6 82 17 36 {'independent': False, 'max_aware': False, 'probe': True}

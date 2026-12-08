@@ -34,7 +34,10 @@ from almcore.solverlib import core as slc             # noqa: E402
 from frameworks.bermuda.solve import funding_solve, TrialSummary  # noqa: E402
 
 XTOL = 1e-7
-SCEN = dict(kinked={}, jump=dict(jump=1e-3), noise=dict(noise=1e-8), flat=dict(flat=True))
+SCEN = dict(kinked={}, jump=dict(jump=1e-3), noise=dict(noise=1e-8), flat=dict(flat=True),
+            noise_1e6=dict(noise=1e-6))
+# noise_1e6 (orchestrator, plan v9): X16 measured plans of a warm solve differing from a cold
+# one by up to 1e-6 (units), so an inner optimiser can move the margin by about that much
 
 
 def n0(f):
@@ -135,7 +138,7 @@ def main():
         out['scenarios'][sname] = rows
     # maximum over 9 paths
     mx = {}
-    for sname in ('kinked', 'noise'):
+    for sname in ('kinked', 'noise', 'noise_1e6'):
         runs = [InnerRun(s, **SCEN[sname]) for s in range(9)]
         truth = max(f.root_exact() for f in runs)
         ind = [least_feasible(f, margin=lambda g: g, x0=1.0, xtol=XTOL) for f in runs]

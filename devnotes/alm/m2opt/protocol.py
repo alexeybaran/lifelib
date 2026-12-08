@@ -244,6 +244,13 @@ class Backend:
               want_warm=True, explain=True, verify=True) -> SolverResult:
         self.check(sf)
         t0 = time.perf_counter()
+        bad = invalid_input(sf)
+        if bad:
+            # X16 E5: HiGHS 1.16 did not return (time limit ignored) on a NaN cost
+            r = SolverResult('error', diagnosis=dict(invalid_input=bad))
+            r.wall = time.perf_counter() - t0
+            r.solver, r.version = self.name, self.version
+            return r
         s = objective_scale(sf) if (self.scale_qp_objective and sf.Q is not None) else 1.0
         sfs = sf if s == 1.0 else dc.replace(sf, c=sf.c * s, Q=sf.Q * s, c0=sf.c0 * s)
         try:
@@ -307,6 +314,28 @@ def route(sf: StandardForm, backend='auto', **options) -> Backend:
     b = BACKENDS[backend](**options)
     b.check(sf)
     return b
+
+
+def invalid_input(sf, top=5):
+    """Names of the columns and rows whose data cannot be solved: NaN or infinite cost or
+    coefficient, NaN bound, lower bound above upper.  Empty when the form is valid.
+    ~0.2 ms at W1 size."""
+    out = []
+    nm_c = sf.col_name or (lambda j: f'col {j}')
+    nm_r = sf.row_name or (lambda i: f'row {i}')
+    bad = np.nonzero(~np.isfinite(sf.c))[0]
+    out += [f'cost of {nm_c(int(j))} is {sf.c[j]}' for j in bad[:top]]
+    if not np.all(np.isfinite(sf.A.data)):
+        k = np.nonzero(~np.isfinite(sf.A.data))[0][:top]
+        cols = np.searchsorted(sf.A.indptr, k, side='right') - 1
+        out += [f'coefficient of {nm_c(int(j))} in {nm_r(int(sf.A.indices[i]))} is '
+                f'{sf.A.data[i]}' for i, j in zip(k, cols)]
+    if sf.Q is not None and not np.all(np.isfinite(sf.Q.data)):
+        out.append('quadratic objective has a non-finite entry')
+    for what, lo, hi, nm in (('row', sf.row_lo, sf.row_hi, nm_r), ('column', sf.col_lo, sf.col_hi, nm_c)):
+        k = np.nonzero(np.isnan(lo) | np.isnan(hi) | (lo > hi))[0]
+        out += [f'{what} {nm(int(i))}: bounds [{lo[i]}, {hi[i]}]' for i in k[:top]]
+    return out
 
 
 def objective_scale(sf):

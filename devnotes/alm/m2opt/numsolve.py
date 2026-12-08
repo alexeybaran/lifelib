@@ -260,17 +260,24 @@ class FPResult:
 
 
 def fixed_point(T, x0, *, tol=1e-7, method='anderson', m=3, damping=1.0, max_iter=100,
-                safeguard=True):
+                safeguard=True, stop='error'):
     """x = T(x) for a small vector x (a list or array).  ``method``: 'picard' (x <- (1-d)x +
     d T(x)), 'anderson' (type II, memory m, with a fall-back to a damped Picard step when the
-    residual grows -- the safeguard), 'secant' (scalar only: Steffensen-free secant on
-    x - T(x)).  Converged when ||T(x) - x||_inf <= tol (1 + ||x||_inf).  Each T call is a trial."""
+    residual grows -- the safeguard), 'secant' (scalar only).  Each T call is a trial.
+
+    ``stop='error'`` (default; X12): converged when the *estimated error in x* is at most
+    tol (1 + ||x||_inf), and the residual ||T(x) - x||_inf is too.  The error estimate is
+    ||r|| / (1 - L), with L the largest ratio ||T(x_i) - T(x_j)|| / ||x_i - x_j|| seen on
+    consecutive trials (capped at 0.99), and for Anderson and secant at least the length of
+    the next step their model predicts.  ``stop='residual'``: the residual test alone
+    (X12 first run: |x - x*| up to 4.6e-7 at tol 1e-7)."""
     import numpy as np
     x = np.atleast_1d(np.asarray(x0, float)).copy()
     hist, trials = [], 0
     X, G = [], []                              # Anderson memory: iterates and residuals
     best = (math.inf, x.copy())
-    prev_x = prev_r = None
+    prev_x = prev_r = prev_tx = None
+    L = 0.0
     for it in range(max_iter):
         tx = np.atleast_1d(np.asarray(T(x if len(x) > 1 else float(x[0])), float))
         trials += 1
@@ -281,34 +288,50 @@ def fixed_point(T, x0, *, tol=1e-7, method='anderson', m=3, damping=1.0, max_ite
             return FPResult(best[1].tolist(), 'diverged', trials, best[0], hist)
         if rn < best[0]:
             best = (rn, x.copy())
-        if rn <= tol * (1 + float(np.max(np.abs(x)))):
-            return FPResult(x.tolist(), 'converged', trials, rn, hist)
+        tolx = tol * (1 + float(np.max(np.abs(x))))
+        if prev_x is not None:
+            dx = float(np.max(np.abs(x - prev_x)))
+            if dx > 0:
+                L = max(L, float(np.max(np.abs(tx - prev_tx))) / dx)
+        # ---- the next iterate
         if method == 'picard':
-            x = x + damping * r
-            continue
-        if method == 'secant':
+            nx = x + damping * r
+        elif method == 'secant':
             if prev_x is None or len(x) != 1 or float(r[0] - prev_r[0]) == 0.0:
                 nx = x + damping * r
             else:
                 nx = x - r * (x - prev_x) / (r - prev_r)
-            prev_x, prev_r = x, r
-            x = nx
-            continue
-        # Anderson type II
-        if safeguard and len(hist) >= 2 and rn > 2.0 * hist[-2][1]:
-            X, G = [], []                      # restart the memory, damped step
-            x = x + 0.5 * damping * r
-            continue
-        X.append(x.copy())
-        G.append(r.copy())
-        if len(X) > m + 1:
-            X.pop(0)
-            G.pop(0)
-        if len(X) == 1:
-            x = x + damping * r
-            continue
-        dG = np.array([G[i + 1] - G[i] for i in range(len(G) - 1)]).T
-        dX = np.array([X[i + 1] - X[i] for i in range(len(X) - 1)]).T
-        gamma, *_ = np.linalg.lstsq(dG, r, rcond=None)
-        x = x + damping * r - (dX + damping * dG) @ gamma
+        else:
+            if safeguard and len(hist) >= 2 and rn > 2.0 * hist[-2][1]:
+                X, G = [], []                  # restart the memory, damped step
+                nx = x + 0.5 * damping * r
+            else:
+                X.append(x.copy())
+                G.append(r.copy())
+                if len(X) > m + 1:
+                    X.pop(0)
+                    G.pop(0)
+                if len(X) == 1:
+                    nx = x + damping * r
+                else:
+                    dG = np.array([G[i + 1] - G[i] for i in range(len(G) - 1)]).T
+                    dX = np.array([X[i + 1] - X[i] for i in range(len(X) - 1)]).T
+                    gamma, *_ = np.linalg.lstsq(dG, r, rcond=None)
+                    nx = x + damping * r - (dX + damping * dG) @ gamma
+        # ---- stop
+        if stop == 'residual':
+            done = rn <= tolx
+        else:
+            if method == 'picard' or (method == 'anderson' and len(X) <= 1) or \
+                    (method == 'secant' and prev_x is None):
+                est = rn / (1.0 - min(L, 0.99)) if it > 0 else math.inf
+            else:
+                # the model's step, but never less than the Lipschitz bound: X12 found the
+                # step alone too optimistic for Anderson on 3 of 60 vector cases
+                est = max(float(np.max(np.abs(nx - x))), rn / (1.0 - min(L, 0.99)))
+            done = rn <= tolx and est <= tolx
+        if done:
+            return FPResult(x.tolist(), 'converged', trials, rn, hist)
+        prev_x, prev_r, prev_tx = x, r, tx
+        x = nx
     return FPResult(best[1].tolist(), 'max_iter', trials, best[0], hist)

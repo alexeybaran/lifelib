@@ -1,0 +1,168 @@
+{
+ "E1_highs": {
+  "status": "infeasible",
+  "seconds": 0.05508172000008926,
+  "names": [
+   [
+    "duration hi",
+    "multiplier -1"
+   ],
+   [
+    "duration stress",
+    "multiplier +1"
+   ]
+  ],
+  "n_names": 2,
+  "explain_s": 0.00026352500003667956,
+  "how": "farkas"
+ },
+ "E1_clarabel": {
+  "status": "infeasible",
+  "seconds": 0.14787533700018685,
+  "names": [
+   [
+    "duration hi",
+    "multiplier -1"
+   ],
+   [
+    "duration stress",
+    "multiplier +1"
+   ]
+  ],
+  "n_names": 2,
+  "explain_s": 0.0338283019998471,
+  "how": "farkas"
+ },
+ "E1_osqp": {
+  "status": "infeasible",
+  "seconds": 0.04684101199995894,
+  "names": [
+   [
+    "duration hi",
+    "multiplier -1"
+   ],
+   [
+    "duration stress",
+    "multiplier +1"
+   ]
+  ],
+  "n_names": 2,
+  "explain_s": 0.03264829400018243,
+  "how": "farkas"
+ },
+ "E1_scip": {
+  "status": "infeasible",
+  "seconds": 1.0790354169998864,
+  "names": [
+   [
+    "duration stress",
+    "in IIS"
+   ],
+   [
+    "duration hi",
+    "in IIS"
+   ]
+  ],
+  "n_names": 2,
+  "explain_s": 8.752900021136156e-05,
+  "how": "iis"
+ },
+ "E1_cvxpy": {
+  "status": "infeasible",
+  "seconds": 0.158760250999876,
+  "names": [
+   [
+    "duration hi",
+    "multiplier -1"
+   ],
+   [
+    "duration stress",
+    "multiplier +1"
+   ]
+  ],
+  "n_names": 2,
+  "explain_s": 0.035948069999903964,
+  "how": "fallback LP IIS"
+ },
+ "E2_highs": {
+  "status": "infeasible",
+  "names": [
+   [
+    "big purchase",
+    "multiplier +40.3"
+   ],
+   [
+    "self-financing",
+    "multiplier -20.2"
+   ],
+   [
+    "turnover",
+    "multiplier -20.2"
+   ]
+  ],
+  "n_names": 3
+ },
+ "E2_clarabel": {
+  "status": "infeasible",
+  "names": [
+   [
+    "big purchase",
+    "multiplier +40.3"
+   ],
+   [
+    "self-financing",
+    "multiplier -20.2"
+   ],
+   [
+    "turnover",
+    "multiplier -20.2"
+   ]
+  ],
+  "n_names": 3
+ },
+ "E3_highs": {
+  "status": "unbounded"
+ },
+ "E3_clarabel": {
+  "status": "unbounded"
+ },
+ "E3_osqp": {
+  "status": "unbounded"
+ },
+ "E4_highs": {
+  "status": "time_limit",
+  "has_x": true,
+  "obj": -375887.9404297271,
+  "mip_gap": 0.0739702460865541,
+  "wall": 2.0164720230000057
+ },
+ "E4_scip": {
+  "status": "time_limit",
+  "has_x": true,
+  "obj": -403526.333711741,
+  "mip_gap": 0.00042291498223991585,
+  "wall": 2.1598789969998506
+ },
+ "E5_highs": {
+  "status": "error",
+  "diagnosis": {
+   "invalid_input": "['cost of buy[5] is nan']"
+  }
+ },
+ "E5_clarabel": {
+  "status": "error",
+  "diagnosis": {
+   "invalid_input": "['cost of buy[5] is nan']"
+  }
+ },
+ "E5_osqp": {
+  "status": "error",
+  "diagnosis": {
+   "invalid_input": "['cost of buy[5] is nan']"
+  }
+ },
+ "E6": {
+  "refused": true,
+  "message": "back end 'highs' cannot solve a MIQP (it declares ['lp', 'qp', 'milp']); back ends that can: scip, cvxpy, subprocess. Choose one with solve(..., backend=...), or backend=\"auto\"; or reformulate (m2opt.reform.outer_approx for a separable quadratic objective)."
+ }
+}

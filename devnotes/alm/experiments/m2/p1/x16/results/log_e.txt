@@ -1,0 +1,15 @@
+E1 highs infeasible [('duration hi', 'multiplier -1'), ('duration stress', 'multiplier +1')]
+E1 clarabel infeasible [('duration hi', 'multiplier -1'), ('duration stress', 'multiplier +1')]
+E1 osqp infeasible [('duration hi', 'multiplier -1'), ('duration stress', 'multiplier +1')]
+E1 scip infeasible [('duration stress', 'in IIS'), ('duration hi', 'in IIS')]
+E1 cvxpy infeasible [('duration hi', 'multiplier -1'), ('duration stress', 'multiplier +1')]
+E2 highs infeasible [('big purchase', 'multiplier +40.3'), ('self-financing', 'multiplier -20.2'), ('turnover', 'multiplier -20.2')]
+E2 clarabel infeasible [('big purchase', 'multiplier +40.3'), ('self-financing', 'multiplier -20.2'), ('turnover', 'multiplier -20.2')]
+E3 highs unbounded
+E3 clarabel unbounded
+E3 osqp unbounded
+E4 highs time_limit -375887.9404297271 0.0739702460865541
+E4 scip time_limit -403526.333711741 0.00042291498223991585
+E5 highs error
+E5 clarabel error
+E5 osqp error

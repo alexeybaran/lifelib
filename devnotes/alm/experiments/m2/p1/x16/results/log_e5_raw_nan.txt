@@ -1,0 +1,4 @@
+Terminated
+highs: no return within 90 s (time_limit 30 s set)
+clarabel error 0.1 {'clarabel_status': 'NumericalError'}
+osqp iteration_limit 7.94 {'osqp_status': 'maximum iterations reached', 'warm': 'None', 'polish': '0'}

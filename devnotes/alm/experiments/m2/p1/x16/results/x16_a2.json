@@ -1,0 +1,56 @@
+{
+ "s1_cold": {
+  "min": 0.03002019799998834,
+  "median": 0.033842304000017975,
+  "n": 10
+ },
+ "s1_keep_basis": {
+  "min": 0.029968015000008563,
+  "median": 0.03392931850004288,
+  "n": 10
+ },
+ "s2_full": {
+  "min": 0.03179633299998841,
+  "median": 0.03327372699999387,
+  "n": 10
+ },
+ "s2_no_verify": {
+  "min": 0.031316738000100486,
+  "median": 0.03326108299995667,
+  "n": 10
+ },
+ "s2_no_warm_no_verify": {
+  "min": 0.030670239000073707,
+  "median": 0.033733796500030166,
+  "n": 10
+ },
+ "solver": {
+  "min": 0.029407375999994656,
+  "median": 0.03071207499999673,
+  "n": 10
+ },
+ "overhead_full_vs_solver": 0.08123665980923242,
+ "overhead_full_vs_s1_keep": 0.06100897907249855,
+ "overhead_noverify_vs_s1_keep": 0.04500541661139509,
+ "overhead_bare_vs_s1_cold": 0.021653454786861124,
+ "p5i_scip": {
+  "status": "time_limit",
+  "obj": 0.012695262095934492,
+  "wall": 120.28102341800002,
+  "solver": 120.0024091900001,
+  "mip_gap": 0.0003505515374211653,
+  "diagnosis": {
+   "scip_status": "timelimit",
+   "load_seconds": 0.05556908900007329,
+   "warm": null,
+   "polish": {
+    "backend": "clarabel",
+    "status": "optimal",
+    "seconds": 0.17566706899992823,
+    "obj_before": 103.73237180895583,
+    "max_change": 0.0003592062877260105
+   },
+   "objective_scale": 8170.973456780187
+  }
+ }
+}

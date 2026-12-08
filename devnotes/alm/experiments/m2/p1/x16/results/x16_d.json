@@ -1,0 +1,42 @@
+{
+ "p2_highs": {
+  "serial_s": 1.1075633640000433,
+  "threads_s": 0.4649034599999595,
+  "speedup": 2.3823513036451476,
+  "solves": 24,
+  "threads": 4,
+  "gil_enabled": true
+ },
+ "p2_clarabel": {
+  "serial_s": 28.12408221900023,
+  "threads_s": 9.13297820300022,
+  "speedup": 3.0793988109772727,
+  "solves": 24,
+  "threads": 4,
+  "gil_enabled": true
+ },
+ "p5_highs": {
+  "serial_s": 37.81841764900037,
+  "threads_s": 12.286453907999658,
+  "speedup": 3.078057992337151,
+  "solves": 24,
+  "threads": 4,
+  "gil_enabled": true
+ },
+ "p5_clarabel": {
+  "serial_s": 16.6741831610002,
+  "threads_s": 5.010771138000109,
+  "speedup": 3.327668077783168,
+  "solves": 24,
+  "threads": 4,
+  "gil_enabled": true
+ },
+ "p2_scip": {
+  "serial_s": 14.894720249999864,
+  "threads_s": 14.924576612000237,
+  "speedup": 0.997999516986206,
+  "solves": 24,
+  "threads": 4,
+  "gil_enabled": true
+ }
+}
