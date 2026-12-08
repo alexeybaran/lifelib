@@ -214,17 +214,41 @@ class Backend:
             raise CapabilityError(self.name, pc, [n for n, b in BACKENDS.items()
                                                   if b.caps.accepts(pc)])
 
+    #: scale the objective of a QP so that max|c| = 1 (or max|Q| = 1 when c = 0) before the
+    #: solver sees it; obj and duals are scaled back.  X16: HiGHS's QP solver returned
+    #: "optimal" 2 % away from the optimum on P5 as stated (costs 1e-7, Hessian 1e2).
+    scale_qp_objective = True
+
     def solve(self, sf: StandardForm, warm: Optional[WarmStart] = None, *, time_limit=60.0,
-              want_warm=True, explain=True) -> SolverResult:
+              want_warm=True, explain=True, verify=True) -> SolverResult:
         self.check(sf)
         t0 = time.perf_counter()
+        s = objective_scale(sf) if (self.scale_qp_objective and sf.Q is not None) else 1.0
+        sfs = sf if s == 1.0 else dc.replace(sf, c=sf.c * s, Q=sf.Q * s, c0=sf.c0 * s)
         try:
-            r = self._solve(sf, warm, time_limit=time_limit, want_warm=want_warm,
+            r = self._solve(sfs, warm, time_limit=time_limit, want_warm=want_warm,
                             explain=explain)
         except CapabilityError:
             raise
         except Exception as e:           # a solver crash is an outcome, not an exception
             r = SolverResult('error', diagnosis=dict(exception=repr(e)))
+        if s != 1.0:
+            r.diagnosis['objective_scale'] = s
+            if r.obj is not None:
+                r.obj = r.obj / s
+            for k in ('row_dual', 'col_dual'):
+                if getattr(r, k) is not None:
+                    setattr(r, k, getattr(r, k) / s)
+            if r.warm is not None and r.warm.y is not None:
+                r.warm.y = r.warm.y / s
+        if verify and r.x is not None and r.status in ('optimal', 'inaccurate'):
+            t1 = time.perf_counter()
+            kk = kkt(sf, r)
+            r.diagnosis['kkt'] = kk
+            r.diagnosis['kkt_seconds'] = time.perf_counter() - t1
+            if r.status == 'optimal' and not kk['ok']:
+                r.diagnosis['solver_status'] = r.status
+                r.status = 'inaccurate'
         r.wall = time.perf_counter() - t0
         r.solver, r.version = self.name, self.version
         return r
@@ -262,6 +286,54 @@ def route(sf: StandardForm, backend='auto', **options) -> Backend:
     b = BACKENDS[backend](**options)
     b.check(sf)
     return b
+
+
+def objective_scale(sf):
+    cm = float(np.max(np.abs(sf.c))) if len(sf.c) else 0.0
+    if cm > 0:
+        return 1.0 / cm
+    qm = float(np.max(np.abs(sf.Q.data))) if sf.Q is not None and sf.Q.nnz else 0.0
+    return 1.0 / qm if qm > 0 else 1.0
+
+
+def kkt(sf, r, tol_feas=1e-6, tol_gap=1e-6):
+    """Solver-independent check of a returned solution, from the standard form alone:
+    primal violation (relative), and -- for continuous problems with duals -- the relative
+    duality gap computed from the returned duals.  ``ok`` is False when a bound is exceeded.
+
+    Dual objective (min sense, duals as d objective / d active bound):
+        D = c0 - 1/2 x'Qx + sum_i y_i b_i + sum_j z_j l_j
+    with b_i the row bound on the side the dual points to (lo for y > 0, hi for y < 0) and
+    l_j likewise; gap = |P - D| / max(1, |P|).  A dual on an infinite bound counts as a gap."""
+    x = r.x
+    pv = sf.check(x)
+    out = dict(primal_violation=max(pv['rows'], pv['cols']), integrality=pv['integrality'])
+    ok = out['primal_violation'] <= tol_feas and pv['integrality'] <= 1e-6
+    integer = sf.integrality is not None and bool(np.any(sf.integrality))
+    if not integer and r.row_dual is not None and r.col_dual is not None:
+        y, z = r.row_dual, r.col_dual
+        Qx = sf.Q @ x if sf.Q is not None else np.zeros_like(x)
+        P = float(sf.c @ x + 0.5 * x @ Qx + sf.c0)
+
+        def side(d, lo, hi):
+            b = np.where(d > 0, lo, np.where(d < 0, hi, 0.0))
+            bad = (d != 0) & ~np.isfinite(b)
+            return np.where(np.isfinite(b), b, 0.0), bad
+
+        br, badr = side(y, sf.row_lo, sf.row_hi)
+        bc, badc = side(z, sf.col_lo, sf.col_hi)
+        D = float(sf.c0 - 0.5 * x @ Qx + y @ br + z @ bc)
+        stat = sf.c + Qx - sf.A.T @ y - z
+        scale = max(1.0, float(np.max(np.abs(sf.c))) if len(sf.c) else 1.0)
+        out.update(primal_obj=P, dual_obj=D, rel_gap=abs(P - D) / max(1.0, abs(P)),
+                   stationarity=float(np.max(np.abs(stat), initial=0)) / scale,
+                   # what the dual residual can hide: sum |residual_j x_j|, relative to |P|
+                   residual_effect=float(np.abs(stat) @ np.abs(x)) / max(1.0, abs(P)),
+                   dual_on_infinite_bound=int(badr.sum() + badc.sum()))
+        ok = ok and out['rel_gap'] <= tol_gap and out['residual_effect'] <= tol_gap \
+            and out['dual_on_infinite_bound'] == 0
+    out['ok'] = bool(ok)
+    return out
 
 
 def check_psd(Q, tol=1e-9):

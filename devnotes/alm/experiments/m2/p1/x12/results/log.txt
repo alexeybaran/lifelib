@@ -1,0 +1,40 @@
+1 0.5 picard ['converged'] 5 11.6 8.027774080557326e-08
+1 0.5 picard_damped ['converged'] 5 22.2 1.4414699517698026e-07
+1 0.5 anderson ['converged'] 5 3.0 6.938893903907228e-18
+1 0.5 secant ['converged'] 5 3.0 6.938893903907228e-18
+1 0.9 picard ['converged'] 5 35.4 2.110780900621556e-07
+1 0.9 picard_damped ['converged'] 5 34.0 2.1283268986788118e-07
+1 0.9 anderson ['converged'] 5 3.0 1.3877787807814457e-17
+1 0.9 secant ['converged'] 5 3.0 1.3877787807814457e-17
+1 0.98 picard ['converged', 'max_iter'] 4 76.8 6.152478048818133e-06
+1 0.98 picard_damped ['converged'] 5 38.0 2.4823486258207517e-07
+1 0.98 anderson ['converged'] 5 3.0 2.0816681711721685e-17
+1 0.98 secant ['converged'] 5 3.0 2.0816681711721685e-17
+1 -1.3 picard ['converged', 'max_iter'] 1 249.0 0.004100243937271167
+1 -1.3 picard_damped ['converged'] 5 24.4 4.570530045475141e-07
+1 -1.3 anderson ['converged'] 5 3.0 2.7755575615628914e-17
+1 -1.3 secant ['converged'] 5 3.0 2.7755575615628914e-17
+5 0.5 picard ['converged'] 5 12.2 7.321475724297866e-08
+5 0.5 picard_damped ['converged'] 5 25.0 1.3163732109217063e-07
+5 0.5 anderson ['converged'] 5 9.2 9.040333264626055e-08
+5 0.9 picard ['converged'] 5 27.0 1.7695946261109263e-07
+5 0.9 picard_damped ['converged'] 5 36.2 1.9583932759498213e-07
+5 0.9 anderson ['converged'] 5 12.6 5.1001639418679634e-08
+5 0.98 picard ['converged'] 5 37.6 2.2421013874673879e-07
+5 0.98 picard_damped ['converged'] 5 39.2 2.3484908481113953e-07
+5 0.98 anderson ['converged'] 5 13.8 1.924186910327863e-07
+5 -1.3 picard ['max_iter'] 0 300.0 0.03147580253998718
+5 -1.3 picard_damped ['converged', 'max_iter'] 2 203.8 0.041488820901468326
+5 -1.3 anderson ['converged', 'max_iter'] 4 80.2 1.9414664993548658e-07
+10 0.5 picard ['converged'] 5 13.6 1.443098667577858e-07
+10 0.5 picard_damped ['converged'] 5 30.0 1.4283651528224084e-07
+10 0.5 anderson ['converged'] 5 11.6 1.473090471930394e-07
+10 0.9 picard ['converged'] 5 41.4 2.5234417463590453e-07
+10 0.9 picard_damped ['converged'] 5 55.6 2.7857100680026003e-07
+10 0.9 anderson ['converged'] 5 21.8 4.588278144021518e-07
+10 0.98 picard ['converged'] 5 65.8 4.53688653857115e-07
+10 0.98 picard_damped ['converged'] 5 66.2 3.433446359012854e-07
+10 0.98 anderson ['converged'] 5 24.8 3.64963209764646e-07
+10 -1.3 picard ['max_iter'] 0 300.0 0.021586415632463316
+10 -1.3 picard_damped ['converged', 'max_iter'] 3 166.6 0.019175577208382616
+10 -1.3 anderson ['converged'] 5 49.4 2.9991822400946e-07
