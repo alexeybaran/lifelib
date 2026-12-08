@@ -237,10 +237,13 @@ def part_e():
     """Infeasible and failing decisions: what comes back from each adapter, and the names."""
     U = data.universe()
     out = {}
-    # E1: P2 with conflicting requirements: duration at least 1.3x the liabilities' within 10% turnover
+    # E1: P2 with conflicting requirements, stated as a user would: total DV01 at least 1.3x
+    # the liabilities' (the mandate allows 0.98-1.02x) within 10 % turnover
+    from m2opt.pulp import lpDot
+    held, cand, ccys, keys, years, total, horizon = problems.tables(U)
     prob, V = problems.p2_keyrate(U)
-    prob.cons['duration lo'].lo[:] = 1.3 * U.ldv01
-    prob._lp = None
+    prob += (lpDot(held.dv01 * held.fx, held.q - V['sell'])
+             + lpDot(cand.dv01 * cand.fx, V['buy']) >= 1.3 * U.ldv01), 'duration stress'
     sf = prob.to_standard_form()
     for bname in ('highs', 'clarabel', 'osqp', 'scip', 'cvxpy'):
         t0 = time.perf_counter()
@@ -252,10 +255,10 @@ def part_e():
                                   how=('iis' if 'iis' in r.diagnosis else 'farkas'
                                        if 'farkas' in r.diagnosis else 'fallback LP IIS'))
         print('E1', bname, r.status, names[:6], flush=True)
-    # E2: QP infeasible (P5 with turnover 0.1%): HiGHS QP gives no certificate -> fallback
-    prob, V = problems.p5_tracking(U, turnover=0.001)
-    prob.cons['issuer'].hi[:] = 0.005 * prob.cons['issuer'].hi.max()
-    prob._lp = None
+    # E2: QP infeasible (P5 with a purchase of half the portfolio inside 15 % turnover): HiGHS's
+    # QP solver gives no certificate -> the protocol's fall-back (IIS of the feasibility LP)
+    prob, V = problems.p5_tracking(U)
+    prob += lpDot(cand.price * cand.fx, V['buy']) >= 0.5 * total, 'big purchase'
     sf = prob.to_standard_form()
     for bname in ('highs', 'clarabel'):
         r = BACKENDS[bname]().solve(sf)
@@ -327,6 +330,41 @@ def part_f(reps=3):
         res['highs_in_process_wall'] = ref.wall
         out[pname] = res
     save('f', out)
+
+
+def part_a2(reps=10):
+    """After the fixes (basis kept as the solver's object, arrays on demand; SCIP polish by
+    Clarabel; HiGHS thread retry): protocol overhead on P2, back to back with S1, both with and
+    without returning the warm state; and P5i on SCIP again."""
+    from almopt.lp import lp_run
+    U = data.universe()
+    prob, sf, _ = build('p2', U)
+    lp = prob.compile()
+    be = BACKENDS['highs']()
+    t = dict(s1_cold=[], s1_keep_basis=[], s2_full=[], s2_no_verify=[], s2_no_warm_no_verify=[],
+             solver=[])
+    for _ in range(reps):
+        t0 = time.perf_counter(); lp_run(lp); t['s1_cold'].append(time.perf_counter() - t0)
+        t0 = time.perf_counter(); lp_run(lp, keep=True); t['s1_keep_basis'].append(time.perf_counter() - t0)
+        t0 = time.perf_counter(); r = be.solve(sf); t['s2_full'].append(time.perf_counter() - t0)
+        t['solver'].append(r.seconds)
+        t0 = time.perf_counter(); be.solve(sf, verify=False); t['s2_no_verify'].append(time.perf_counter() - t0)
+        t0 = time.perf_counter(); be.solve(sf, verify=False, want_warm=False)
+        t['s2_no_warm_no_verify'].append(time.perf_counter() - t0)
+    out = {k: stats(v) for k, v in t.items()}
+    sol = out['solver']['min']
+    out['overhead_full_vs_solver'] = (out['s2_full']['min'] - sol) / sol
+    out['overhead_full_vs_s1_keep'] = (out['s2_full']['min'] - out['s1_keep_basis']['min']) / out['s1_keep_basis']['min']
+    out['overhead_noverify_vs_s1_keep'] = (out['s2_no_verify']['min'] - out['s1_keep_basis']['min']) / out['s1_keep_basis']['min']
+    out['overhead_bare_vs_s1_cold'] = (out['s2_no_warm_no_verify']['min'] - out['s1_cold']['min']) / out['s1_cold']['min']
+    print({k: (round(v['min'] * 1e3, 2) if isinstance(v, dict) else round(v, 4)) for k, v in out.items()}, flush=True)
+    _, sf5, _ = build('p5i', U)
+    r = BACKENDS['scip'](gap=1e-4).solve(sf5, time_limit=120.0)
+    out['p5i_scip'] = dict(status=r.status, obj=r.obj, wall=r.wall, solver=r.seconds,
+                           mip_gap=r.mip_gap, diagnosis={k: v for k, v in r.diagnosis.items()
+                                                         if k != 'farkas'})
+    print('p5i', r.status, r.obj, r.wall, r.mip_gap, flush=True)
+    save('a2', out)
 
 
 if __name__ == '__main__':

@@ -298,40 +298,55 @@ def _solution(prob, sf, r):
 
 
 def explain(r, sf, top=20):
-    """[(name, how)] of the conflicting rows / bounds.  IIS when the back end gives one (exact
-    and minimal); else the Farkas certificate: the rows with non-zero multipliers, largest
-    first (a conflicting set, not necessarily minimal)."""
+    """[(name, how)] of the conflicting rows of an infeasible decision.
+
+    Order (X16): (1) an IIS the back end gave (SCIP; HiGHS with ``iis=True``); (2) a dual ray
+    from HiGHS's simplex: from the back end's own run when it is HiGHS on an LP, otherwise
+    from HiGHS on the same rows and bounds (quadratic part and integrality dropped: they do
+    not change whether the rows can hold; a feasible relaxation is said).  The rows with
+    non-zero multipliers form a conflicting set; X16 found it minimal in both test cases (2
+    and 3 rows); (3) only if HiGHS gives nothing, the back end's own certificate (interior-
+    point rays are dense: X16 E2, Clarabel put the tracking rows first)."""
     if r is None:
         return []
     d = r.diagnosis
-    if 'iis' in d and 'rows' in d['iis']:
-        iis = d['iis']
+    iis = d.get('iis') or {}
+    if iis.get('rows') or iis.get('cols'):
         out = [(sf.row_name(int(i)), _bound_txt(b)) for i, b in zip(iis['rows'], iis['row_bound'])]
-        out += [(sf.col_name(int(j)) + ' (bound)', _bound_txt(b))
-                for j, b in zip(iis['cols'], iis['col_bound'])]
+        cols = list(iis.get('cols', []))
+        if cols:
+            ex = ', '.join(sf.col_name(int(j)) for j in cols[:3])
+            out.append((f'({len(cols)} column bounds, e.g. {ex})', 'bounds'))
         return out
-    if 'iis' in d and 'row_names' in d['iis']:
-        return [(nm, 'in IIS') for nm in d['iis']['row_names']]
-    if 'farkas' in d:
-        y = np.asarray(d['farkas'])
-        idx = np.argsort(-np.abs(y), kind='stable')
-        tol = 1e-7 * max(1.0, float(np.abs(y).max(initial=0)))
-        return [(sf.row_name(int(i)), f'multiplier {y[i]:+.3g}') for i in idx[:top]
-                if abs(y[i]) > tol]
+    if iis.get('row_names'):
+        def nm(s):        # SCIP reads the model as HiGHS wrote it: rows r0, r1, ...
+            return sf.row_name(int(s[1:])) if s[:1] == 'r' and s[1:].isdigit() else s
+        return [(nm(s), 'in IIS') for s in iis['row_names']]
+    if 'farkas' in d and (r.solver == 'highs' and sf.pclass == 'lp' or d.get('_feas_check')):
+        return _ray_names(d['farkas'], sf, top)
     if r.status in ('infeasible', 'infeasible_or_unbounded') and not d.get('_feas_check'):
-        # the back end gave no certificate (HiGHS's QP and MIP solvers, OSQP without one):
-        # infeasibility is a property of the rows and bounds alone, so ask HiGHS for an IIS
-        # of the feasibility LP (objective and integrality dropped)
         import dataclasses as dc
         from .backends.highs import HighsBackend
-        feas = dc.replace(sf, c=np.zeros_like(sf.c), Q=None, integrality=None)
-        rf = HighsBackend().solve(feas, explain=True, want_warm=False)
+        feas = dc.replace(sf, Q=None, integrality=None)
+        rf = HighsBackend().solve(feas, explain=True, want_warm=False, verify=False)
         rf.diagnosis['_feas_check'] = True
-        if rf.status == 'optimal':
+        if rf.status in ('optimal', 'unbounded'):
             return [('(the continuous relaxation is feasible: no integer point satisfies the '
                      'rows)', 'integrality')]
-        return explain(rf, sf, top)
+        out = explain(rf, sf, top)
+        if out:
+            return out
+    if 'farkas' in d:
+        return _ray_names(d['farkas'], sf, top)
     return []
+
+
+def _ray_names(y, sf, top):
+    y = np.asarray(y)
+    idx = np.argsort(-np.abs(y), kind='stable')
+    tol = 1e-7 * max(1.0, float(np.abs(y).max(initial=0)))
+    return [(sf.row_name(int(i)), f'multiplier {y[i]:+.3g}') for i in idx[:top]
+            if abs(y[i]) > tol]
 
 
 def _bound_txt(b):

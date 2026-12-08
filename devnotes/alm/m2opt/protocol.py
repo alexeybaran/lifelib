@@ -86,9 +86,30 @@ class WarmStart:
     y: Optional[np.ndarray] = None            # float64[m] dual start (QP)
     col_labels: Optional[np.ndarray] = None   # optional: labels so a basis survives a change
     row_labels: Optional[np.ndarray] = None   #   of structure (mapped by ``remap``)
+    native: object = dc.field(default=None, repr=False, compare=False)
+    # ``native``: the solver's own basis object, kept so that consecutive decisions do not
+    # pay for the conversion; arrays are made from it only when asked (checkpoint, pickle).
+    # X16: the conversion costs ~0.4 ms of a ~25 ms decision.
+
+    def materialize(self):
+        if self.native is not None and self.col_status is None:
+            n = self.native
+            self.col_status = np.fromiter((int(s) for s in n.col_status), np.int8,
+                                          len(n.col_status))
+            self.row_status = np.fromiter((int(s) for s in n.row_status), np.int8,
+                                          len(n.row_status))
+        return self
+
+    def __getstate__(self):
+        self.materialize()
+        st = dict(self.__dict__)
+        st['native'] = None
+        return st
 
     def arrays(self):
-        return {k: v for k, v in dc.asdict(self).items() if v is not None}
+        self.materialize()
+        return {f.name: getattr(self, f.name) for f in dc.fields(self)
+                if f.name != 'native' and getattr(self, f.name) is not None}
 
     def to_npz(self, path):
         np.savez(path, **self.arrays())

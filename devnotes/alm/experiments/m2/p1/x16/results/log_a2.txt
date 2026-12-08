@@ -1,0 +1,1 @@
+{'s1_cold': 30.02, 's1_keep_basis': 29.97, 's2_full': 31.8, 's2_no_verify': 31.32, 's2_no_warm_no_verify': 30.67, 'solver': 29.41, 'overhead_full_vs_solver': 0.0812, 'overhead_full_vs_s1_keep': 0.061, 'overhead_noverify_vs_s1_keep': 0.045, 'overhead_bare_vs_s1_cold': 0.0217}

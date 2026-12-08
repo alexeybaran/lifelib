@@ -122,8 +122,11 @@ class ScipBackend(Backend):
         lo, hi = sf.col_lo.copy(), sf.col_hi.copy()
         lo[k] = hi[k] = xi
         fixed = dc.replace(sf, col_lo=lo, col_hi=hi, integrality=None)
-        p = HighsBackend().solve(fixed, time_limit=time_limit, explain=False, want_warm=False)
-        r.diagnosis['polish'] = dict(status=p.status, seconds=p.seconds,
+        # X16: HiGHS's QP solver ran 120 s on P5i's fixed problem; Clarabel takes ~0.4 s
+        from ..protocol import BACKENDS
+        name = 'clarabel' if (sf.Q is not None and BACKENDS['clarabel'].available()) else 'highs'
+        p = BACKENDS[name]().solve(fixed, time_limit=time_limit, explain=False, want_warm=False)
+        r.diagnosis['polish'] = dict(backend=name, status=p.status, seconds=p.seconds,
                                      obj_before=sf.objective(x),
                                      max_change=float(np.max(np.abs(p.x - x))) if p.ok else None)
         if p.ok:
