@@ -37,6 +37,8 @@ models, C9 complexity). "Outside the pilot" is what still has to be assessed, an
 | 16 | **Migration and incremental adoption** (checklist: evaluate greenfield and incremental; needs: open to change) | Reuse of the existing Python formulas as model source (seen in five of six prototypes) | Cost of moving 19 US and 7 UK SEC models, the DV01 model, the Milestone I and II asset models and their tests; whether the existing models stay the source of truth; coexistence during migration; what of the milestone's work carries over |
 | 17 | **Complexity of what is owned** (owner, 2026-12-09) | C9, from the coordinator's code review | How that machinery grows with the full range of models and features in rows 3 and 4 |
 
+| 18 | **Potential use of GPUs** (owner, 2026-12-09: to be included in the comparison, not critical and not to be overweighted) | Not covered | Whether and how each platform can run these models on a GPU: the libraries and their maturity; which GPU vendors; whether the relationship-style model can be kept or must be restructured (memoised recursion per policy does not run on a GPU as it is; a GPU needs each relationship evaluated for all policies at once in a fixed order, so this row is tied to the question of the platform turning recursion into loops); double precision and agreement with the CPU results within tolerance; what part of a valuation batch would gain. Evidence: a desk assessment for all six, then a small GPU pilot on the owner's local machine for the leading candidates |
+
 Not weighed, on the owner's instruction: the availability of human programmers for a platform.
 
 ## 2. How the final decision is made
@@ -60,6 +62,21 @@ Not weighed, on the owner's instruction: the availability of human programmers f
    candidates are taken through what no pilot task covered: the nested DV01 model at full size, the
    real asset step with decisions and the funding solve, and one batch of valuations end to end, each
    against the current stack's measured figures.
+
+### GPU pilot (owner's local machine; low weight)
+
+Rated like the other rows outside the pilot (strong, adequate, weak), never blocking, and used at most as
+a late tie-breaker. Plan:
+1. Desk assessment for all six platforms: the GPU route each offers, its maturity, and what would have to
+   change in the model layer.
+2. A small pilot for the two or three leading candidates, run by the owner on a local GPU machine from a
+   self-contained package: one liability model (the MYGA timing book, scaled up to a book large enough
+   for a GPU to matter, for example 1,000,000 policies) written so that each relationship is evaluated
+   for all policies at once; results checked against the CPU references within tolerance in double
+   precision; time and memory on the GPU against the same code on all CPU cores of that machine;
+   lines changed relative to the CPU model and whether the relationship style survives.
+3. Needed from the owner before the package is prepared: the GPU's vendor and model, its memory, the
+   operating system, and whether a C compiler and the vendor's toolkit are installed.
 
 ## 3. What is already known outside the pilot, in brief
 
