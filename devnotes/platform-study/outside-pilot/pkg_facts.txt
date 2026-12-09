@@ -1,0 +1,60 @@
+PyPI mojo: latest 1.2.0; licence 'LicenseRef-MAX-Platform-Software-License'; 10 releases, first ('2025-09-22T16:15:12', '0.25.6.0'), last ('2026-10-22T16:38:27', '1.2.0'); files ['macosx_13_0_arm64.whl', 'manylinux_2_34_aarch64.whl', 'manylinux_2_34_x86_64.whl']
+PyPI mojo-compiler: latest 1.2.0; licence 'LicenseRef-MAX-Platform-Software-License'; 10 releases, first ('2025-09-22T16:15:15', '0.25.6.0'), last ('2026-10-22T16:39:14', '1.2.0'); files ['macosx_13_0_arm64.whl', 'manylinux_2_34_aarch64.whl', 'manylinux_2_34_x86_64.whl']
+PyPI codon-jit: latest 0.5.8; licence 'Apache License 2.0'; 28 releases, first ('2022-12-13T22:57:03', '0.1'), last ('2026-11-23T19:24:03', '0.5.8'); files ['0.5.8.tar.gz']
+PyPI modelx: latest 0.33.0; licence 'LGPLv3'; 69 releases, first ('2017-10-29T09:35:04', '0.0.1'), last ('2026-09-05T03:06:19', '0.33.0'); files ['0.33.0.tar.gz', 'any.whl']
+PyPI modelx-cython: latest 0.1.0; licence 'LGPLv3'; 10 releases, first ('2023-10-22T03:38:56', '0.0.1'), last ('2026-09-05T04:17:43', '0.1.0'); files ['0.1.0.tar.gz', 'any.whl']
+PyPI juliacall: latest 0.9.37; licence ''; 46 releases, first ('2021-10-23T15:07:13', '0.4.1'), last ('2026-10-19T19:03:29', '0.9.37'); files ['0.9.37.tar.gz', 'any.whl']
+PyPI highspy: latest 1.16.1; licence 'MIT'; 21 releases, first ('2022-09-04T20:55:14', '1.1.2.dev3'), last ('2026-12-02T22:39:11', '1.16.1'); files ['1.16.1.tar.gz', 'macosx_10_13_x86_64.whl', 'macosx_10_15_x86_64.whl', 'macosx_10_9_x86_64.whl', 'macosx_11_0_arm64.whl', 'manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl', 'manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl', 'manylinux_2_26_i686.manylinux_2_28_i686.whl', 'musllinux_1_2_aarch64.whl', 'musllinux_1_2_i686.whl', 'musllinux_1_2_x86_64.whl', 'win32.whl', 'win_amd64.whl', 'win_arm64.whl']
+PyPI pythonnet: latest 3.2.1; licence 'MIT'; 36 releases, first ('2014-03-14T23:10:21', '2.0.0.dev1'), last ('2026-10-08T12:23:34', '3.2.1'); files ['3.2.1.tar.gz', 'any.whl']
+PyPI Cython: latest 3.3.2; licence 'Apache-2.0'; 158 releases, first ('2007-08-31T10:44:22', '0.9.6.5'), last ('2026-11-25T05:44:53', '3.3.2'); files ['3.3.2.tar.gz', 'any.whl', 'macosx_10_9_x86_64.whl', 'macosx_11_0_arm64.whl', 'manylinux1_i686.manylinux_2_28_i686.manylinux_2_5_i686.whl', 'manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl', 'manylinux2014_armv7l.manylinux_2_17_armv7l.manylinux_2_31_armv7l.whl', 'manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl', 'musllinux_1_2_aarch64.whl', 'musllinux_1_2_armv7l.whl', 'musllinux_1_2_i686.whl', 'musllinux_1_2_x86_64.whl', 'win32.whl', 'win_amd64.whl', 'win_arm64.whl']
+PyPI PuLP: latest 4.3.1; licence 'MIT'; 67 releases, first ('2009-11-06T00:30:24', '1.4.1'), last ('2026-11-19T11:07:51', '4.3.1'); files ['4.3.1.tar.gz', 'macosx_10_12_x86_64.whl', 'macosx_11_0_arm64.whl', 'manylinux1_i686.manylinux_2_5_i686.whl', 'manylinux2014_aarch64.manylinux_2_17_aarch64.whl', 'manylinux2014_armv7l.manylinux_2_17_armv7l.whl', 'manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl', 'manylinux2014_s390x.manylinux_2_17_s390x.whl', 'manylinux2014_x86_64.manylinux_2_17_x86_64.whl', 'musllinux_1_2_aarch64.whl', 'musllinux_1_2_armv7l.whl', 'musllinux_1_2_i686.whl', 'musllinux_1_2_x86_64.whl', 'win32.whl', 'win_amd64.whl', 'win_arm64.whl']
+PyPI cvxpy: latest 1.9.4; licence 'Apache-2.0'; 150 releases, first ('2014-05-05T21:49:17', '0.1'), last ('2026-11-28T22:23:40', '1.9.4'); files ['1.9.4.tar.gz', 'macosx_10_13_universal2.whl', 'macosx_10_13_x86_64.whl', 'macosx_10_15_universal2.whl', 'macosx_10_15_x86_64.whl', 'macosx_10_9_universal2.whl', 'macosx_10_9_x86_64.whl', 'manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl', 'manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl', 'win_amd64.whl']
+PyPI linopy: latest 0.10.1; licence ''; 71 releases, first ('2021-03-23T18:36:37', '0.0.2'), last ('2026-10-21T12:19:49', '0.10.1'); files ['0.10.1.tar.gz', 'any.whl']
+PyPI polars: latest 2.2.0; licence 'Copyright (c) 2025 Ritchie Vink\n        Copyright (c) 2024 ('; 434 releases, first ('2021-03-15T08:46:37', '0.0.1'), last ('2026-11-24T18:15:56', '2.2.0'); files ['2.2.0.tar.gz', 'any.whl']
+PyPI pyarrow: latest 26.0.1; licence 'Apache-2.0'; 66 releases, first ('2017-03-16T22:17:57', '0.2.0'), last ('2026-11-03T09:54:01', '26.0.1'); files ['26.0.1.tar.gz', 'macosx_12_0_arm64.whl', 'macosx_12_0_x86_64.whl', 'manylinux_2_28_aarch64.whl', 'manylinux_2_28_x86_64.whl', 'musllinux_1_2_aarch64.whl', 'musllinux_1_2_x86_64.whl', 'win_amd64.whl']
+PyPI jax: latest 0.12.1; licence 'Apache-2.0'; 199 releases, first ('2018-12-07T19:13:36', '0.0'), last ('2026-11-18T13:57:38', '0.12.1'); files ['0.12.1.tar.gz', 'any.whl']
+crates.io highs: 2.4.0, created 2021-02-26, updated 2026-07-09, downloads 1439161
+crates.io good_lp: 1.16.0, created 2021-02-12, updated 2026-12-08, downloads 4704805
+crates.io clarabel: 0.11.1, created 2022-07-30, updated 2025-06-11, downloads 2752469
+crates.io pyo3: 0.30.1, created 2017-07-23, updated 2026-10-14, downloads 331377163
+crates.io polars: 0.55.2, created 2020-06-18, updated 2026-08-06, downloads 18784229
+crates.io arrow: 60.2.0, created 2018-03-29, updated 2026-11-21, downloads 110714674
+crates.io parquet: 60.2.0, created 2018-04-01, updated 2026-11-21, downloads 105087727
+crates.io faer: 0.24.4, created 2022-11-22, updated 2026-06-24, downloads 6783492
+crates.io statrs: 0.19.1, created 2016-08-11, updated 2026-08-11, downloads 52130741
+crates.io rayon: 1.12.0, created 2015-12-10, updated 2026-04-14, downloads 735775433
+crates.io cudarc: 0.19.10, created 2022-09-16, updated 2026-09-24, downloads 13687684
+NuGet Google.OrTools: 50 versions, latest stable 9.15.6755
+NuGet HiGHS.Native: 27 versions, latest stable 1.16.1
+NuGet Gurobi.Optimizer: 25 versions, latest stable 14.0.0
+NuGet pythonnet: 59 versions, latest stable 3.2.1
+NuGet CSnakes.Runtime: 361 versions, latest stable 1.2.1
+NuGet ILGPU: 56 versions, latest stable 1.5.3
+NuGet Microsoft.Data.Analysis: 37 versions, latest stable 0.24.0
+NuGet Parquet.Net: 360 versions, latest stable 6.1.0
+NuGet Apache.Arrow: 45 versions, latest stable 23.0.0
+NuGet MathNet.Numerics: 116 versions, latest stable 5.0.0
+Julia binaries: 113 stable versions downloadable, oldest 0.1.2, newest 1.13.4; platforms of newest [('freebsd', 'x86_64'), ('linux', 'aarch64'), ('linux', 'i686'), ('linux', 'x86_64'), ('mac', 'aarch64'), ('mac', 'x86_64'), ('winnt', 'i686'), ('winnt', 'x86_64')]
+Julia General JuMP: 86 versions, last listed 1.32.1
+Julia General HiGHS: 80 versions, last listed 1.29.0
+Julia General Clarabel: 18 versions, last listed 0.11.1
+Julia General SCIP: 45 versions, last listed 0.12.8
+Julia General Gurobi: 76 versions, last listed 1.9.3
+Julia General DataFrames: 71 versions, last listed 1.8.3
+Julia General Arrow: 48 versions, last listed 2.8.1
+Julia General Parquet2: 51 versions, last listed 0.2.37
+Julia General ForwardDiff: 61 versions, last listed 1.5.0
+Julia General Enzyme: 332 versions, last listed 0.13.221
+Julia General PythonCall: 52 versions, last listed 0.9.37
+Julia General CUDA: 139 versions, last listed 6.6.0
+Julia General AMDGPU: 137 versions, last listed 2.13.1
+Julia General Metal: 41 versions, last listed 1.13.0
+Julia General JuliaC: 18 versions, last listed 0.3.12
+Julia General PackageCompiler: 85 versions, last listed 2.4.5
+Julia General Oxygen: 67 versions, last listed 1.12.0
+Julia General Genie: 257 versions, last listed 6.4.1
+Julia General Dash: 15 versions, last listed 1.5.0
+Julia General JET: 168 versions, last listed 0.13.7
+Julia General MortalityTables: 45 versions, last listed 3.0.0
+Julia General ActuaryUtilities: 92 versions, last listed 6.1.0
+Julia General FinanceModels: 52 versions, last listed 7.6.0
