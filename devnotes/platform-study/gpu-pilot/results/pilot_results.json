@@ -1,15 +1,15 @@
 {
  "environment": {
-  "date_utc": "2026-12-09T22:22:24+00:00",
+  "date_utc": "2026-12-09T22:29:32+00:00",
   "os": "Linux-6.18.44-fc-v1422-x86_64-with-glibc2.39",
   "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "logical_cpus": 4,
   "python": "3.13.18",
   "numpy": "2.5.3",
   "load_average_at_start": [
-   0.8486328125,
-   0.8076171875,
-   0.73583984375
+   0.86962890625,
+   1.16845703125,
+   0.98291015625
   ],
   "dotnet_sdk": "10.0.405",
   "dotnet_runtimes": [
@@ -32,9 +32,9 @@
     },
     "problems": [],
     "type_warnings": {},
-    "schedule_s": 0.06680194599994138,
-    "emit_loop_s": 0.015297075000034965,
-    "emit_recursive_s": 0.03515586399998938,
+    "schedule_s": 0.08547099200040975,
+    "emit_loop_s": 0.014535253999383713,
+    "emit_recursive_s": 0.034297179000532196,
     "lines": {
      "loop": 2537,
      "recursive": 3865
@@ -43,7 +43,7 @@
      "loop": 38,
      "recursive": 255
     },
-    "total_s": 0.11725488499996573
+    "total_s": 0.13430342500032566
    },
    "state": {
     "cells": 12,
@@ -59,12 +59,12 @@
    },
    "build": {
     "loop": {
-     "build_s": 2.3149389220002377,
-     "peak_rss_mb": 187.30078125
+     "build_s": 2.5739071380003224,
+     "peak_rss_mb": 187.5390625
     },
     "recursive": {
-     "build_s": 2.4919924579999133,
-     "peak_rss_mb": 187.24609375
+     "build_s": 2.8779807239998263,
+     "peak_rss_mb": 187.2109375
     }
    },
    "verify": {
@@ -118,13 +118,13 @@
      "timing": {
       "values": 7920,
       "within_tolerance": 7920,
-      "bit_equal": 2966,
-      "max_abs_diff": 0.0005578994750976562,
+      "bit_equal": 2967,
+      "max_abs_diff": 0.0005636215209960938,
       "pass": true,
       "checker": {
        "pass": true,
        "output": [
-        "myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2966 bit-equal; max abs difference 5.579e-04",
+        "myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2967 bit-equal; max abs difference 5.636e-04",
         "timing_myga.json: missing (information)",
         "timing: PASS"
        ]
@@ -188,12 +188,12 @@
       "values": 7920,
       "within_tolerance": 7920,
       "bit_equal": 2965,
-      "max_abs_diff": 0.0005550384521484375,
+      "max_abs_diff": 0.0005578994750976562,
       "pass": true,
       "checker": {
        "pass": true,
        "output": [
-        "myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2965 bit-equal; max abs difference 5.550e-04",
+        "myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2965 bit-equal; max abs difference 5.579e-04",
         "timing_myga.json: missing (information)",
         "timing: PASS"
        ]
@@ -211,14 +211,14 @@
     "cell": "av_pp",
     "before": "return (opening + prem_to_av_pp(t) - wd_pp(t)) * (1.0 + credit_rate_mth(t))",
     "after": "return (opening + prem_to_av_pp(t) - wd_pp(t) - 2.5) * (1.0 + credit_rate_mth(t))",
-    "edit_s": 0.0006185080001159804,
-    "regenerate_s": 0.11491326899977139,
-    "build_loop_s": 2.3934923920000983,
-    "build_loop_peak_rss_mb": 178.2265625,
-    "rerun_loop_process_s": 1.8145078519996787,
-    "build_recursive_s": 2.9399277180000354,
-    "build_recursive_peak_rss_mb": 177.84375,
-    "rerun_recursive_process_s": 6.230106961000274,
+    "edit_s": 0.0004666340000767377,
+    "regenerate_s": 0.11233707100018364,
+    "build_loop_s": 2.167979003000255,
+    "build_loop_peak_rss_mb": 178.234375,
+    "rerun_loop_process_s": 1.7164001210003335,
+    "build_recursive_s": 2.243986032999601,
+    "build_recursive_peak_rss_mb": 178.046875,
+    "rerun_recursive_process_s": 5.340435742000409,
     "loop_vs_recursive": {
      "values": 7920,
      "within_tolerance": 7920,
@@ -227,8 +227,8 @@
      "pass": true
     },
     "totals_moved": 4873,
-    "cycle_loop_s": 4.323532020999664,
-    "cycle_recursive_s": 9.285566456000197
+    "cycle_loop_s": 3.997182829000849,
+    "cycle_recursive_s": 7.69722548000027
    },
    "jit": {
     "loop": {
@@ -283,20 +283,20 @@
      "threads": 1,
      "T": 495,
      "policy_months": 4850400,
-     "load_inputs_s": 0.0095782,
-     "first_run_s": 2.1107662,
+     "load_inputs_s": 0.0119903,
+     "first_run_s": 2.1054536,
      "warm_runs_s": [
-      0.8148957,
-      0.756664,
-      0.7696341,
-      0.7539816,
-      0.749694
+      0.8216244,
+      0.8117353,
+      0.9261981,
+      0.7868776,
+      0.7747647
      ],
      "runs_per_sample": 1,
-     "best_s": 0.749694,
+     "best_s": 0.7747647,
      "bytes_allocated_per_warm_run": 88,
-     "bytes_allocated_by_load": 3896560,
-     "peak_working_set_mb": 42.015625,
+     "bytes_allocated_by_load": 3896576,
+     "peak_working_set_mb": 41.8828125,
      "errors": [
       0,
       0,
@@ -306,11 +306,11 @@
      "gc_server": false,
      "tiered_pgo": "1",
      "runtime": ".NET 10.0.16",
-     "process_s": 6.0045434,
-     "process_wall_s": 6.077548666999974,
+     "process_s": 6.283074,
+     "process_wall_s": 6.363668132999919,
      "pinned_cpu": 2,
      "pgo": true,
-     "ns_per_nominal_cell_value": 1.2170341337219042
+     "ns_per_nominal_cell_value": 1.2577332691775724
     },
     {
      "model": "myga",
@@ -320,20 +320,20 @@
      "threads": 4,
      "T": 495,
      "policy_months": 4850400,
-     "load_inputs_s": 0.0115278,
-     "first_run_s": 0.388532,
+     "load_inputs_s": 0.0128898,
+     "first_run_s": 0.3831982,
      "warm_runs_s": [
-      0.2137573,
-      0.22228625,
-      0.22059545,
-      0.25604125,
-      0.2264473
+      0.2210104,
+      0.221695,
+      0.2249731,
+      0.24969945,
+      0.2369705
      ],
      "runs_per_sample": 2,
-     "best_s": 0.2137573,
+     "best_s": 0.2210104,
      "bytes_allocated_per_warm_run": 1060,
-     "bytes_allocated_by_load": 3895888,
-     "peak_working_set_mb": 43.47265625,
+     "bytes_allocated_by_load": 3895904,
+     "peak_working_set_mb": 43.52734375,
      "errors": [
       0,
       0,
@@ -343,11 +343,11 @@
      "gc_server": true,
      "tiered_pgo": "1",
      "runtime": ".NET 10.0.16",
-     "process_s": 2.7183816,
-     "process_wall_s": 2.789049019000231,
+     "process_s": 2.7494407,
+     "process_wall_s": 2.8227641840003344,
      "pinned_cpu": null,
      "pgo": true,
-     "ns_per_nominal_cell_value": 0.34700815323616463
+     "ns_per_nominal_cell_value": 0.35878265093162215
     },
     {
      "model": "myga",
@@ -357,20 +357,20 @@
      "threads": 1,
      "T": 495,
      "policy_months": 4850400,
-     "load_inputs_s": 0.0096875,
-     "first_run_s": 4.1091302,
+     "load_inputs_s": 0.0091895,
+     "first_run_s": 4.2042888,
      "warm_runs_s": [
-      4.163557,
-      2.4683173,
-      2.4213925,
-      2.4198758,
-      3.2112807
+      3.5598186,
+      3.3278716,
+      3.4247891,
+      3.0579755,
+      2.7180049
      ],
      "runs_per_sample": 1,
-     "best_s": 2.4198758,
+     "best_s": 2.7180049,
      "bytes_allocated_per_warm_run": 88,
      "bytes_allocated_by_load": 3896608,
-     "peak_working_set_mb": 43.4921875,
+     "peak_working_set_mb": 43.71875,
      "errors": [
       0,
       0,
@@ -380,11 +380,11 @@
      "gc_server": false,
      "tiered_pgo": "1",
      "runtime": ".NET 10.0.16",
-     "process_s": 18.8415095,
-     "process_wall_s": 18.92206238300014,
+     "process_s": 20.3361775,
+     "process_wall_s": 20.41119703200002,
      "pinned_cpu": 2,
      "pgo": true,
-     "ns_per_nominal_cell_value": 3.928364703422463
+     "ns_per_nominal_cell_value": 4.4123398865715755
     },
     {
      "model": "myga",
@@ -394,20 +394,20 @@
      "threads": 4,
      "T": 495,
      "policy_months": 4850400,
-     "load_inputs_s": 0.0098519,
-     "first_run_s": 1.3283411,
+     "load_inputs_s": 0.0095286,
+     "first_run_s": 1.0013897,
      "warm_runs_s": [
-      0.9333484,
-      0.8328507,
-      0.792114,
-      0.7143916,
-      0.6881299
+      0.7772635,
+      0.7448314,
+      0.7281846,
+      0.7125707,
+      0.7195978
      ],
      "runs_per_sample": 1,
-     "best_s": 0.6881299,
+     "best_s": 0.7125707,
      "bytes_allocated_per_warm_run": 1104,
      "bytes_allocated_by_load": 3895936,
-     "peak_working_set_mb": 47.1484375,
+     "peak_working_set_mb": 47.1796875,
      "errors": [
       0,
       0,
@@ -417,11 +417,11 @@
      "gc_server": true,
      "tiered_pgo": "1",
      "runtime": ".NET 10.0.16",
-     "process_s": 5.3350273,
-     "process_wall_s": 5.398991690000003,
+     "process_s": 4.7291824,
+     "process_wall_s": 4.799642584999674,
      "pinned_cpu": null,
      "pgo": true,
-     "ns_per_nominal_cell_value": 1.1170925427369576
+     "ns_per_nominal_cell_value": 1.1567691145855654
     },
     {
      "model": "myga",
@@ -431,20 +431,20 @@
      "threads": 1,
      "T": 495,
      "policy_months": 4850400,
-     "load_inputs_s": 0.006199,
-     "first_run_s": 2.1849594,
+     "load_inputs_s": 0.0065817,
+     "first_run_s": 2.0850659,
      "warm_runs_s": [
-      1.0017057,
-      0.9351741,
-      0.9710007,
-      0.9213174,
-      0.9362515
+      0.9171351,
+      0.9115574,
+      0.9190873,
+      0.9170875,
+      0.9480259
      ],
      "runs_per_sample": 1,
-     "best_s": 0.9213174,
+     "best_s": 0.9115574,
      "bytes_allocated_per_warm_run": 88,
-     "bytes_allocated_by_load": 3896600,
-     "peak_working_set_mb": 38.9453125,
+     "bytes_allocated_by_load": 3896616,
+     "peak_working_set_mb": 38.85546875,
      "errors": [
       0,
       0,
@@ -454,11 +454,11 @@
      "gc_server": false,
      "tiered_pgo": "0",
      "runtime": ".NET 10.0.16",
-     "process_s": 6.9824092,
-     "process_wall_s": 7.046787010000116,
+     "process_s": 6.7332362,
+     "process_wall_s": 6.807418792000135,
      "pinned_cpu": 2,
      "pgo": false,
-     "ns_per_nominal_cell_value": 1.4956431874763798
+     "ns_per_nominal_cell_value": 1.4797990522090232
     },
     {
      "model": "myga",
@@ -468,20 +468,20 @@
      "threads": 4,
      "T": 495,
      "policy_months": 4850400,
-     "load_inputs_s": 0.0064508,
-     "first_run_s": 0.3653064,
+     "load_inputs_s": 0.0076871,
+     "first_run_s": 0.3646554,
      "warm_runs_s": [
-      0.2622282,
-      0.28091325,
-      0.2632648,
-      0.30548105,
-      0.31033845
+      0.2700871,
+      0.2489918,
+      0.2526868,
+      0.2388254,
+      0.25192455
      ],
      "runs_per_sample": 2,
-     "best_s": 0.2622282,
+     "best_s": 0.2388254,
      "bytes_allocated_per_warm_run": 1060,
-     "bytes_allocated_by_load": 3895928,
-     "peak_working_set_mb": 40.56640625,
+     "bytes_allocated_by_load": 3895944,
+     "peak_working_set_mb": 40.47265625,
      "errors": [
       0,
       0,
@@ -491,11 +491,11 @@
      "gc_server": true,
      "tiered_pgo": "0",
      "runtime": ".NET 10.0.16",
-     "process_s": 3.2430785,
-     "process_wall_s": 3.3103830899999593,
+     "process_s": 2.9284377,
+     "process_wall_s": 3.013373750000028,
      "pinned_cpu": null,
      "pgo": false,
-     "ns_per_nominal_cell_value": 0.4256945770200299
+     "ns_per_nominal_cell_value": 0.3877030679180936
     },
     {
      "model": "myga",
@@ -505,20 +505,20 @@
      "threads": 1,
      "T": 495,
      "policy_months": 4850400,
-     "load_inputs_s": 0.0084401,
-     "first_run_s": 5.1613705,
+     "load_inputs_s": 0.0071156,
+     "first_run_s": 4.3182687,
      "warm_runs_s": [
-      3.336199,
-      3.3908626,
-      3.2818041,
-      3.6186034,
-      3.2859001
+      3.2695758,
+      3.314701,
+      3.3153013,
+      3.3659846,
+      3.2966384
      ],
      "runs_per_sample": 1,
-     "best_s": 3.2818041,
+     "best_s": 3.2695758,
      "bytes_allocated_per_warm_run": 88,
      "bytes_allocated_by_load": 3896648,
-     "peak_working_set_mb": 39.30078125,
+     "peak_working_set_mb": 39.35546875,
      "errors": [
       0,
       0,
@@ -528,11 +528,11 @@
      "gc_server": false,
      "tiered_pgo": "0",
      "runtime": ".NET 10.0.16",
-     "process_s": 22.1182904,
-     "process_wall_s": 22.18478336599992,
+     "process_s": 20.9185892,
+     "process_wall_s": 20.989233629999944,
      "pinned_cpu": 2,
      "pgo": false,
-     "ns_per_nominal_cell_value": 5.327597139484235
+     "ns_per_nominal_cell_value": 5.307746028901261
     },
     {
      "model": "myga",
@@ -542,20 +542,20 @@
      "threads": 4,
      "T": 495,
      "policy_months": 4850400,
-     "load_inputs_s": 0.006356,
-     "first_run_s": 1.2962135,
+     "load_inputs_s": 0.0076678,
+     "first_run_s": 1.0315803,
      "warm_runs_s": [
-      1.1999821,
-      1.1487932,
-      1.0949473,
-      1.1186475,
-      1.0631366
+      0.9263186,
+      0.9028665,
+      0.8934555,
+      0.9043556,
+      0.9275177
      ],
      "runs_per_sample": 1,
-     "best_s": 1.0631366,
+     "best_s": 0.8934555,
      "bytes_allocated_per_warm_run": 1104,
      "bytes_allocated_by_load": 3895976,
-     "peak_working_set_mb": 42.76953125,
+     "peak_working_set_mb": 42.921875,
      "errors": [
       0,
       0,
@@ -565,11 +565,11 @@
      "gc_server": true,
      "tiered_pgo": "0",
      "runtime": ".NET 10.0.16",
-     "process_s": 6.9553003,
-     "process_wall_s": 7.022472584999832,
+     "process_s": 5.6241768,
+     "process_wall_s": 5.696338712000397,
      "pinned_cpu": null,
      "pgo": false,
-     "ns_per_nominal_cell_value": 1.7258688625079708
+     "ns_per_nominal_cell_value": 1.45041288907417
     }
    ]
   }

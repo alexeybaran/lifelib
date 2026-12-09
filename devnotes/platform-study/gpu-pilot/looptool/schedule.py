@@ -121,10 +121,31 @@ def build(cfg, base_dir):
         return r
     for k in insts: is_pure(k)
 
-    # ---- stateless Cells that can raise (directly, or through the stateless Cells they read) are evaluated where
-    # they are read, as functions, not every month: their checks then fire exactly where the model evaluates them
-    # (a check on data that holds only from some month on must not fire in months the model never evaluates)
-    raises_own = {k: any(isinstance(n, ast.Raise) for n in ast.walk(i.fdef)) for k, i in insts.items()}
+    # ---- stateless Cells that can raise on a condition of the month (directly, or through the stateless Cells they
+    # read) are evaluated where they are read, as functions computed once per month on first read, not every month:
+    # their checks then fire exactly where the model evaluates them (a check on data that holds only from some
+    # month on must not fire in months the model never evaluates)
+    def month_raise(inst):
+        """A raise whose condition depends on the month (a check that can hold in some months and not in others,
+        such as 'no scenario rate before month X'). A check on the data alone fails in every month the model
+        evaluates, so evaluating it in more months changes nothing."""
+        dep = {tp}
+        for _ in range(4):                     # locals computed from the month
+            for n in ast.walk(inst.fdef):
+                if isinstance(n, ast.Assign) and any(isinstance(m, ast.Name) and m.id in dep for m in ast.walk(n.value)):
+                    dep.update(tg.id for tg in n.targets if isinstance(tg, ast.Name))
+
+        def walk(stmts, conds):
+            for st in stmts:
+                if isinstance(st, ast.Raise):
+                    if any(isinstance(m, ast.Name) and m.id in dep for c in conds for m in ast.walk(c)):
+                        return True
+                elif isinstance(st, ast.If):
+                    if walk(st.body, conds + [st.test]) or walk(st.orelse, conds + [st.test]):
+                        return True
+            return False
+        return walk(inst.fdef.body, [])
+    raises_own = {k: month_raise(i) for k, i in insts.items()}
     raising = {}
 
     def can_raise(k, seen=frozenset()):

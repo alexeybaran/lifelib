@@ -1,277 +1,306 @@
-# Loop-GPU pilot: from relationships to a fixed loop, on CPU and GPU
+# Loop pilot: relationship-style formulas to a fixed loop, three products, C# on the CPU
 
-Date: 2026-12-09. Model: the standalone MYGA liability model (`MYGA_US_SEC`, 127 Cells), inputs and references as
-verified in `../round2/myga-inputs/` (copied to `inputs/`). The GPU figures are **empty** until the owner runs
-`run_pilot.ps1` on the laptop (see [README.md](README.md)). Every figure below was measured; where something
-was not measured, this report says so.
+Date: 2026-12-09.
 
-## 1. Question and answer so far
+**Models.** MYGA (`MYGA_US_SEC`, 127 Cells), ULSG (`ULSG_US_SEC`, 134 Cells) and VA (`VA_US_SEC`, 196 Cells), from
+the verified inputs in `../round2/*-inputs/`.
 
-Can a tool take the same relationship-style formulas (each Cell defined by its relation to other Cells, e.g.
-`av_pp(t)` from `av_pp(t - 1)`) and produce a fixed schedule, without the modeller writing the sequential form?
-That schedule is one loop over months in which every Cell is computed in dependency order. The follow-up
-questions are how much faster that is than memoised recursion on a CPU, and whether it runs on a GPU.
+**Machine.** A 4-core cloud Xeon at 2.30 GHz, with no other job running.
 
-- **The conversion: yes, for this model, with no hand-written rule.** The tool converts all 127 Cells of MYGA
-  automatically. That covers state chains, data-dependent branches per policy, Cells keyed by policy year with a
-  13-month look-back, table lookups and interpolation, scenario rates read at data-dependent months, and
-  per-policy projection lengths. It needs only a 10-line declaration (`model_config.json`). The generated code
-  keeps one block per Cell, with the original formula as a comment above it.
-- **CPU, loop against memoised recursion:** same machine, same compiler, same generator, results checked. The
-  loop form is **4.3–4.5 times faster** on one thread and on all four cores, at every book size (section 5).
-- **GPU:** the same kernel body compiles for the owner's GPU (sm_86) with the real NVRTC 13.5, using 166 registers
-  per thread and a 624-byte stack frame, with no spills. Its driver logic runs and is verified on the CPU. **The
-  real GPU run and its speed are not yet measured.**
+**Scope, as set by the coordinator during the pilot.**
+- Three products.
+- C# for .NET as the target. The first route's C back ends are in `legacy-c/`.
+- CPU only. The GPU part is parked: unverified, and never run on a GPU.
+- Formula adjustments allowed.
+- Each model's own timing book only.
 
-## 2. What the scheduler does
+Every figure below was measured unless it says otherwise.
 
-`looptool/` (Python, 1,657 lines including comments) reads `formulas.json`, one Python `def` per Cell, and
-`model_config.json`. Nothing in the tool names a MYGA Cell.
+## 1. Answer
 
-1. **Parse** each Cell with Python's `ast`, then classify it by signature. There are four kinds:
-   - constant per policy: no argument;
-   - function of the month: first argument `t`;
-   - keyed by another index: e.g. `free_wd_allow(y)` by policy year, `mort_rate_at(a)` by age;
-   - two-argument: `t` plus a constant, e.g. `claims(t, kind)`, `av_pp_at(t, timing)`.
-2. **Fold** scalar References into constants (`free_wd_util = 0` removes a branch). Each two-argument Cell is
-   **specialised** on the constant it is called with: `claims(t, DEATH)` becomes an instance `claims_DEATH(t)`,
-   and its constant tests fold away. 127 Cells become 143 instances.
-3. **Infer** the scalar type of each instance (integer, boolean or double) by a fixed-point pass.
-4. **Find every reference and the month it reads** (`absint.py`). An abstract interpretation runs over integer
-   affine forms. A value is `Σ c·symbol + [lo, hi]`, where the symbols are `t` and integer per-policy constants
-   such as `duration_mth_init`. It handles `//` and `%` exactly where a branch test proves divisibility
-   (`duration_mth(t) % 12 == 0`). It looks through integer Cells (`policy_year(t)`) and interprets keyed Cells at
-   their call sites. A read is therefore classified as:
-   - `t`: this month;
-   - `t − k`: history, with a proven bound `k`;
-   - pure: a stateless Cell at any month, evaluated on demand as a function;
-   - unschedulable, with the reason.
-5. **Order**:
-   - constants per policy, topologically (47 instances);
-   - one month, topologically over same-month dependencies (92 assignments per month);
-   - the **carried state**: every Cell read at `t − k`, with its deepest look-back, kept in a ring of the next
-     power of two (12 Cells, rings of 1–16 slots).
-6. **Detect and explain** what it cannot schedule (section 3).
-7. **Emit** C99 (`emit_c.py`): a kernel body with `pol_init` (the constants) and `pol_month` (one month), every
-   Cell one block with its formula as a comment. From the same parsed formulas, it also emits the memoised-recursion
-   baseline: one function per Cell, a dense cache and a cache check per call.
+The question: can a tool take the same relationship-style formulas and produce a fixed loop over months, with every
+Cell computed in dependency order, without the modeller writing the sequential form? And how much faster is that
+loop than memoised recursion on a CPU?
 
-The model-specific declaration (`model_config.json`) contains:
-- the model files;
-- the Space;
-- the time parameter (`t`) and the policy parameter (`idx`);
-- the Cell giving each policy's projection length (`proj_len`);
-- an empty `lookback_bounds`, which would declare a bound the analysis cannot prove (MYGA needs none).
+- **Yes, for all three products.** The same tool converts all three. The modeller's source stays relationship-style
+  formulas, and the loop is generated:
+  - MYGA converts as written.
+  - ULSG needed 3 Cells adjusted and 1 added.
+  - VA needed 11 adjusted, 5 added and one Reference added.
+  - No Cell needed a hand-written rule in the tool, and no Cell was left unconverted.
+  - Every adjustment is exact. An independent plain-Python evaluator reproduces every reference value bit for bit
+    with the adjusted formulas.
+- **Faster than recursion, by a factor that depends on the model's structure** (sections 6 and 7). Same machine,
+  same compiler and settings, both forms generated by the same tool, both reproducing every reference bit for bit,
+  each model's timing book. The loop form is faster by:
+  - MYGA: RATIO_MYGA;
+  - ULSG: RATIO_ULSG;
+  - VA: RATIO_VA.
 
-The `perturbation` block in the same file is read only by the benchmark harness.
+  VA gains least: the loop computes every Cell every month, while recursion computes only the Cells a month needs,
+  and VA has much logic that matters only at anniversaries or quarter starts, plus nine subaccount positions.
+- **Build cost** (section 5). Generating takes 0.1–1.9 s per model. A clean `dotnet build` takes 2.3–3.0 s per
+  form. The full cycle from editing one formula to a verified result takes CYCLE_RANGE.
+- **The main output for modellers** is a short set of writing rules (section 4). Follow them, and a model of this
+  family converts without adjustment.
 
-### How each MYGA construct was converted
+## 2. What the tool does
 
-| construct in MYGA | where | how the loop form handles it |
-|---|---|---|
-| Recursion in `t` (state chains) | `av_pp`, `interest_credited_pp`, `prem_accum_gmir_pp`, `mgsv_pp`, `free_wd_avail`/`wd_free_pp`, `pols_if_at(t, BEF_NB)` | Each value is computed once per month, in order. The previous month is read from a 2-slot ring. The test `t > t_entry()` is kept as written: before entry, the opening value is the init constant. |
-| Extra constant argument | `av_pp_at(t, timing)`, `pols_if_at`, `pols_decr`, `claim_pp`, `claims(t, kind)`, `scenario_rate(t, name)` | One instance per constant (e.g. `claims_DEATH`). Constant tests are folded and dead branches removed. |
-| Constants per policy | 47 zero-argument Cells, including `proj_len` with its validity checks | Computed once per policy, before the month loop (`pol_init`). |
-| Data-dependent branches per policy | product flags: rollover, cap rule (5 kinds), MVA family (3), withdrawal convention, free-withdrawal rule | Kept as `if`/`else` inside the Cell's block; only the taken branch runs. On a GPU, policies of different variants in one warp diverge. |
-| Keyed by policy year, 13-month look-back | `free_wd_allow(y)`, `free_wd_base(y)`, called from `free_wd_avail(t)` on anniversaries | Evaluated at the call site. Under the call's test `duration_mth(t) % 12 == 0`, the analysis proves `12·(y − 1) − duration_mth_init = t`, so the reads `interest_credited_pp(start − 13)` and `(start − 1)` are `t − 13` and `t − 1`: a 16-slot ring. The read is also checked at run time (error flag if outside the kept window). |
-| Keyed by attained age | `mort_rate_at(a)`, `surr_charge_age_cap_at(a)` | Plain functions with no state, called at the call site. |
-| Table lookups, interpolation | mortality [3 × 121], surrender charges, MVA factors with linear interpolation, withdrawal schedule [4 × 30] | Column-major array reads with Python's negative-index rule and a bounds check (error flag). Interpolation is ordinary arithmetic. |
-| Scenario rates from 2-D tables, read at data-dependent months | `credit_rate(t)` reads `market_rate(m)` at the last redeclaration month; `mva_ref_yield_locked(t)` reads `mva_ref_yield(m)` at the guarantee-period start | The analysis finds these Cells pure: no state, a function of the month and the policy data only. They are evaluated on demand at month `m` (`fn_market_rate`), so no history is kept. |
-| Per-policy projection length | `proj_len` = 1 … 495; one policy issued 15 months after the valuation date | `pol_init` returns the horizon and the month loop stops there; later months are 0. On the GPU, the threads of a block step together to the block's longest horizon, and threads past their own horizon add zeros. |
-| `raise` (invalid data or rule) | 13 Cells | An error flag and the Cell's id per policy, counted by the driver; the value is 0. |
-| Python semantics | `**`, `//`, `%`, `min`/`max` argument order, `int()` | Hand-written helpers in `runtime/pyrt.h`, the same for C and CUDA. There is no fused multiply-add (`-ffp-contract=off`, `--fmad=false`). |
+`looptool/` is Python, LOC_TOOL lines. It reads `formulas.json` (one Python `def` per Cell) and a small per-model
+`model_config.json`. Nothing in the tool names a Cell of any model.
 
-**No MYGA Cell needed a hand-written rule, and none failed to convert.** The full per-instance listing (kind, type,
-ring size, constructs) is `build/generated/schedule_report.md`, written by every build.
+1. **Parse and classify** each Cell. A Cell is one of:
+   - constant per policy;
+   - a function of the month `t`;
+   - keyed by another index (policy year, age, policy month, a quarter, a subaccount id);
+   - a function of the month and further arguments (timing stage, claim kind, position).
+2. **Fold** the scalar References into constants. **Unroll** `for` loops whose range folds to a constant.
+   **Specialise** a Cell on the constant arguments it is called with: `claims(t, DEATH)` becomes `claims_DEATH(t)`,
+   and its constant tests and dead branches go. A month Cell called with an argument known only at run time stays
+   generic, and must then carry no state.
+3. **Infer** the type of each instance (int, bool or double).
+4. **Find the month of every reference** by abstract interpretation over affine forms:
+   - forms like `t`, `t − 1`, `t − 13` (proved through `policy_year(t)` under a test `duration_mth(t) % 12 == 0`),
+     and `t + [0, 11]` (`anniv_mth(t)`);
+   - a one-sided bound where `min` or `max` mixes the month with a per-policy constant;
+   - a per-policy constant month (`t_entry()`) is reported.
+5. **Schedule.** Each reference is classified:
+   - **this month**: ordered within the month;
+   - **an earlier month**: kept in a history ring;
+   - **a stateless Cell**: evaluated on demand as a function;
+   - **a later month of a Cell that carries state**: handled by retiming. The reader gets a delay, and each Cell
+     of the month is computed in loop iteration `t0` for its own month `t0 − d`. A cycle with a positive total
+     across months is a true circularity and is reported.
+   - Stateless Cells with checks that depend on the month (such as "no scenario rate before month X") are
+     evaluated where they are read, once per month on first read, so their checks fire only in months the model
+     evaluates.
+6. **Carried state.** The tool keeps the Cells read at earlier months, each with its deepest look-back, in rings.
+   It keeps the per-policy constants in a per-thread object. There is no allocation in the run.
+7. **Diagnose** what cannot be scheduled, with the reason. `looptool/tests/` holds a toy model with one Cell of
+   each kind; `python -m looptool.tests.run_diagnostics` prints the reports (`results/scheduler_diagnostics_toy.txt`).
+8. **Emit C#** for both forms from the same parse (`emit_cs.py`):
+   - `loop`: `PolInit` (the constants), then `Month`, split into parts of at most 100 Cells (section 5). Every Cell
+     is one block, with its original Python formula as the comment above it.
+   - `recursive`: one method per Cell, as written, with a dense cache and a stamp check per call.
 
-## 3. Limits of the scheduler
+   The hand-written run time (`dotnet/Runtime/Py.cs`) holds Python's `//`, `%`, `**`, `round`, `min`/`max`
+   argument order and negative indices. Errors are per-policy flags, not exceptions.
 
-The tool refuses, with a reason, anything it cannot schedule statically. `looptool/tests/` holds a toy model
-with one Cell of each kind. `python -m looptool.tests.run_diagnostics` reports all seven
-(`results/cloud_cpu/scheduler_diagnostics_toy.txt`), and shows that a declared bound turns the data-dependent
-look-back into a scheduled ring.
+**Model-specific configuration** (`models/<name>/model_config.json`):
+
+| model | what it declares |
+|---|---|
+| all | where the inputs are, the Space, the time parameter `t`, the policy parameter `idx`, the Cell giving each policy's horizon (`proj_len`), the model's checker, and the formula-change demonstration. The harness also reads a perturbation for MYGA. |
+| MYGA | nothing else |
+| ULSG | `adjustments.json` (section 3) |
+| VA | `adjustments.json` (section 3). `lookback_bounds: {wd_in_year: 0}`: the analysis proves that `wd_in_year` is read at most 11 months ahead, and this declares that it is never read before the reader's own month; checked at run time. `extra_arg_ranges` for the recursive form's dense caches of Cells called with a run-time subaccount id (ids 0–9). |
+
+**How each construct was handled:**
+
+| construct | where | handled by | how |
+|---|---|---|---|
+| recursion in `t` (state chains) | all; e.g. account value, policies in force, shadow account, status latch | tool | computed once per month; the previous months are read from rings of 2–32 slots |
+| a second argument that is a constant at every call: timing stage, claim kind, scenario column | all (`av_pp_at(t, BEF_WD)`, `claims(t, DEATH)`, `pols_if_at`, `scenario_rate(t, NAME)`) | tool | one instance per constant; constant tests folded |
+| a third argument (`sa_pp_at(t, i, timing)`) | VA | adjustment + tool | re-keyed by position (below), then specialised on position and timing |
+| subaccount index known only at run time (`sa_pp(t, subaccount_id(j))`) on a state chain | VA | adjustment | the chain keyed by fund-set position `j`, a constant after unrolling; the id is looked up inside |
+| keyed by policy year, 13-month look-back | MYGA (`free_wd_allow(y)`) | tool | evaluated at the call site; the analysis proves that the reads are `t − 1` and `t − 13` under the caller's test |
+| keyed by age, policy month or anniversary (stateless) | all (`mort_rate_at(a)`, `t_of_month(m)`, `is_rop_anniv(y)`) | tool | plain functions at the call site |
+| recursion on a key other than the month (`phi_glwb_vix(k − 1)` by quarter) | VA | adjustment | restated as a monthly carried chain |
+| a stateless month Cell with a run-time argument (`inv_return_mth(t, i)`, `unit_growth(t, i)`) | VA | tool | a generic function with the argument kept |
+| `for` loops with a constant range (`range(1, 4)` in `stepup_base_pp`) | VA | tool | unrolled |
+| `for` loops over a run-time count (`range(subaccount_count())`) | VA | adjustment | over a fixed number of positions (a Reference), with a guard; unrolled |
+| a loop over the months of the contract year, months after `t` included (`is_wd_year`) | VA | adjustment + tool | a carried year-to-date flag (`wd_in_year`). The lapse factor's look-ahead to the year's closing month is scheduled by delaying the decrements and cash flows 10–11 months behind the account chain (retiming). |
+| a read of a later month of a state chain (`is_lapsed(t + 1)`) | ULSG | adjustment | restated from this month's values (exact under the Cell's own guards) |
+| a read of a fixed month (`mort_improve_factor(240)`, `rb_pp_at(t_entry(), BEF_WD)`) | ULSG, VA | adjustment | two bounded look-backs (ULSG); a carried value (VA) |
+| data-dependent branches per policy (product flags, cap rules, fee rules, MVA family) | all | tool | `if`/`else` inside the Cell's block; only the taken side runs |
+| table lookups: 1-, 2- and 3-D, per-policy tables `[idx, i]`, interpolation | all | tool | column-major reads with Python's negative-index rule and a bounds check; per-policy tables materialised per policy of the book |
+| data read without a call (`data.read_last_mth`) | VA | tool | a data scalar |
+| per-policy horizons; policies issued after the valuation date | all | tool | the month loop stops at the horizon; months before issue run, giving zeros |
+| `raise` on invalid data, including `raise float.__pow__(...)` | all | tool | a per-policy error flag and the Cell's id. Month-dependent checks in stateless Cells are evaluated only where read. |
+| `round(x, n)` with `n` from the data | ULSG | tool | Python's correctly rounded decimal rounding |
+| float idioms: `v != v`, `v - v != 0.0`, `v // 1.0` | VA | tool | Python semantics in `Py.cs` |
+
+## 3. Formula adjustments
+
+The full record, with original and adjusted formulas side by side, is in [ADJUSTMENTS.md](ADJUSTMENTS.md).
+Exactness was checked independently of the generated code by `pilot/ref_eval.py`, a plain-Python evaluator built
+from the coordinator's `eval_myga.py` and `eval_va.py`, reading only the neutral files. It reproduces the
+unadjusted models bit for bit. With each model's adjustments it reproduces bit for bit:
+- every shipped value;
+- every timing-book total, summed in policy order;
+- every debugging value of `cells_Projection.bin`, thousands of them from the adjusted Cells
+  (`results/<model>/ref_eval.txt`).
+
+| model | Cells as written | adjusted | added | hand-written rule in the tool | not converted | References added |
+|---|---|---|---|---|---|---|
+| MYGA | 127 of 127 | 0 | 0 | 0 | 0 | 0 |
+| ULSG | 131 of 134 | 3 | 1 | 0 | 0 | 0 |
+| VA | 185 of 196 | 11 | 5 | 0 | 0 | 1 (`subaccount_positions = 9`) |
+
+**ULSG**
+
+| Cell(s) | why it could not be scheduled as written | kind of change | exact? | readability |
+|---|---|---|---|---|
+| `pols_lapse_grace`, `is_lapsed`, new `grace_expired` | reads `is_lapsed(t + 1)`, a later month of a state chain | the event restated from this month's values: under the Cell's guards, `is_lapsed(t + 1)` equals `grace_expired(t)`. The lapse rule gets a name of its own, used by both Cells. | yes | equal or better |
+| `mort_improve_factor` | past the cap, reads the fixed month 240: a look-back that grows with `t` | the cap restated as two bounded look-backs (`t − 12 − t % 12`, then `t − 12`) | yes (by induction) | slightly worse |
+
+**VA**
+
+| Cell(s) | why | kind of change | exact? | readability |
+|---|---|---|---|---|
+| new `sa_pos`, `sa_pos_at`; `sa_pp`, `sa_pp_at` | a state chain called at a run-time subaccount id | chain keyed by fund-set position (constant once unrolled); by-id Cells kept as selectors | yes | a little worse |
+| `av_pp`, `av_pp_at`, `av_pp_init`, `fund_expense_pp`, `asset_charge_pp` | `for j in range(subaccount_count())`, a run-time count | a fixed number of positions (Reference `subaccount_positions = 9`), with a guard; the same terms in the same order | yes | a little worse (a constant that must track the fund table's width) |
+| new `wd_in_year`; `bonus_pp`, `lapse_wd_factor` | `is_wd_year` scans the whole contract year, later months included. `bonus_pp` feeds the account chain that those months read, a static cycle; `lapse_wd_factor` reads up to 11 months ahead. | a carried year-to-date flag. `bonus_pp` reads it at its anniversary month; `lapse_wd_factor` reads it at the year's closing month, which the tool schedules by delaying the decrements. | yes | better for `wd_in_year`; equal for the readers |
+| new `rb_entry_bef_wd`; `rb_prior_anniv_pp` | reads the fixed month `t_entry()` | that month's value carried forward | yes | equal |
+| new `phi_glwb_vix_at`; `phi_glwb` | `phi_glwb_vix(k − 1)` recursion by quarter, read every month | the quarter's rate carried by month | yes | slightly worse |
+
+## 4. Writing rules
+
+Formulas written this way convert to loops without adjustment:
+
+1. **Read only this month or a bounded earlier month:** `x(t)`, `x(t − 1)`, `x(t − 12)`, or a month computed from `t`
+   by arithmetic with a bounded result, such as `t − 1 − duration_mth(t) % 12`. Don't read a month fixed per policy
+   (`x(t_entry())`, `x(12 * max_years)`) from later months; give that value a Cell of its own and carry it forward.
+2. **Don't read later months of a Cell that carries state.** If a rule really depends on the rest of the year (a
+   decrement depending on withdrawals later in the year), read a carried accumulator (year-to-date) at a month that
+   is provably at most a few months ahead (`anniv_mth(t)`). The tool then computes the reader that many months
+   later. Never let such a reader feed back into the chain it looks ahead in: that is a circularity, not a schedule.
+3. **Recurse on the month only.** A chain over another key (quarter `k − 1`, policy year `y − 1`) is better written
+   as a monthly chain that carries the value and changes it at the period's first month.
+4. **Pass extra arguments as constants**, such as timing stages, claim kinds and scenario columns. If a Cell must be
+   called with a value known only at run time (an id from the data), it must carry no state. Key per-item state
+   chains (subaccounts, funds, lives) by a position up to a declared maximum, a named Reference, not by an id
+   looked up at run time.
+5. **Loops inside a Cell:** only `for v in range(...)` with a range that is constant once References are folded,
+   with guards inside for items past the policy's count. No `while`, no search, no `break`; no ranges from the data.
+6. **Make checks on data stateless.** A Cell that raises on data that only holds from some month on is evaluated
+   where read. Don't raise inside a state chain on a condition of the month.
+7. **Use the policy index only to index data:** `data.x()[idx]`, `data.t()[idx, i]`. Never as a value, never to
+   reach another policy.
+8. **No two Cells may need each other in the same month.**
+9. **Keep per-policy chains (account, guarantees) independent of in-force chains (policies, decrements).** A
+   dependence from per-policy values on decrements turns any look-ahead into a cycle.
+10. **Cheap tests first.** The loop computes every Cell every month. Logic that matters only at anniversaries
+    should start with its cheap test (`if not is_anniv(t): return 0.0`) and avoid expensive work otherwise. This
+    is about speed, not correctness: it is why VA gains least.
+11. **Use only the supported built-ins:** `int`, `float`, `bool`, `min`, `max`, `abs`, `round`, and `**`, `//`, `%`
+    with Python's semantics. Use no methods, no comprehensions and no other modules.
+
+## 5. Build cost and compiler limits
+
+BUILD_TABLE
+
+- **The loop form builds about as fast as the recursive form,** within ±0.4 s. Both are one project of the same
+  run time and driver. The loop form is a few large methods (`PolInit`, the `Month` parts, plus stateless and
+  keyed functions); the recursive form is two methods per Cell (body and cached wrapper). Roslyn compiles either
+  in well under a second. The ~2–3 s is mostly MSBuild and the SDK, measured with the compiler server and node
+  reuse off, as the .NET prototype measured.
+- **The edit-to-verified-result cycle** is edit, regenerate, incremental rebuild, then a re-run of the timing book
+  in a new process. The loop form's cycle is shorter because its re-run is.
+- **A compiler limit was met.** VA's month as one method had 175 Cells, about 400 locals plus the JIT's own
+  temporaries. The .NET JIT keeps at most 1,024 locals in registers (tracked), so the method compiled at Tier 1
+  (35.6 kB of IL) but ran slowly. Its timing-book run took 2.44–2.57 s, against 1.35 s with the knob
+  `DOTNET_JitMaxLocalsToTrack=8192` (measured).
+  - The generator now splits the month into parts of at most 100 Cells, passing values needed by a later part
+    through the per-thread state. VA's loop then runs at the speed shown in section 6 **without any runtime knob**.
+  - MYGA and ULSG (79–95 Cells per month) stay one method.
+  - No method came near the JIT's IL size limit.
+- **Two run-time lessons, both fixed in the hand-written driver or run time.**
+  - The loop form scaled only 2.4× on 4 threads until each thread created its own worker. They had been allocated
+    together on the main thread, and one thread's output array shared cache lines with another's state.
+  - ULSG allocated 50 MB per run until `round` stopped building its format string per call.
+
+## 6. CPU results: loop against recursive
+
+RESULTS_TABLE
+
+- **Measurement.** Each model's timing book, in a warm process. Each figure is the best of 5 samples; a sample
+  repeats a short run until it lasts 0.5 s, then divides by the count. The 1-thread runs are pinned to one CPU.
+  Both forms run with the same runtime configuration: Release, JIT, server GC, with dynamic PGO (on by default)
+  and also off.
+- **Allocation.** Both forms allocate nothing in a warm 1-thread run, apart from 88 bytes of driver bookkeeping.
+- **Recursive form against the prototypes.** Its 1-thread times are of the same order as the six prototypes'
+  2.5–5.4 s (MYGA), 2.8–4.1 s (ULSG) and 3.0–5.2 s (VA) on other machines; this is context only, not a
+  comparison.
+- **Why the gain varies.** The loop form computes every month Cell of every month: 92 (MYGA), 95 (ULSG) and 175
+  (VA, nine subaccount positions included). Recursion computes only what each month's results need. The difference
+  is small in MYGA and ULSG, where nearly every Cell matters every month, and large in VA, where much logic
+  matters only at anniversaries and quarter starts, and two of nine positions are held.
+  - What recursion pays per value: a cache check, a call, and on a miss a store.
+  - What the loop saves: those costs, and better code. Locals and straight-line blocks give the JIT room to
+    optimise.
+- **Lazy checks.** In MYGA, the scenario-rate chain is evaluated lazily, because its checks depend on the month
+  ("no rate before the scenario's first month"). In an earlier measurement that cost MYGA's loop form about 15%:
+  0.75 s lazy against 0.65 s eager. Eager evaluation raised no false errors on MYGA's data, but it did on VA's,
+  where a policy issued after the valuation date would otherwise be flagged.
+
+## 7. The three conversions compared
+
+FACTS_TABLE
+
+What the differences imply for other products of the family:
+- A product of MYGA's or ULSG's shape (one account, one in-force chain, product flags, tables, scalar state chains)
+  converts essentially as written. Expect the larger gain over memoised recursion.
+- Products with **items inside the policy** (funds, subaccounts, lives, riders) need the position-keyed form
+  (writing rule 4). The tool would handle a declared item dimension better: computing a Cell as a small array
+  over items, with sums written as `sum()`. That was not built; it would remove most of VA's adjustments.
+- Products with **look-ahead rules** (a decrement depending on later events in the year) are scheduled by retiming
+  as long as the look-ahead does not feed back into the chain it reads. If it does, the model itself is circular.
+- Products with **much periodic logic** (anniversary, quarterly) gain less, because the loop runs every Cell every
+  month. Cheap guards help. The tool could also go further: Cells it can prove matter only at anniversaries could
+  run in a separate yearly pass. That was not built.
+
+## 8. Formula change: the relationship style survives
+
+For each model, a charge of 2.5 per month is subtracted from the account value (`av_pp`). The edit is made as an
+adjustment of that one formula. The tool then:
+1. regenerates both forms;
+2. rebuilds them incrementally;
+3. re-runs the timing book with each.
+
+Times are in section 5. After the change, the two forms agree bit for bit on every total in all three models, and
+the totals moved (MOVED). In the generated loop code the change is the same line: the formula comment and the one
+assignment.
+
+## 9. Limits of the tool
 
 | case | status |
 |---|---|
-| **Data-dependent recursion depth or look-back** (`x(t − lag())`, `lag` from the data) | **Not done, reachable.** It is detected ("reads a month that is not t plus a bounded offset"). With a declared bound (`lookback_bounds`) it is scheduled with a ring of that size and checked at run time; the toy shows this. A bound derived from the data range (e.g. the maximum `lag` in the book) would be a small addition. |
-| **Searches and iterations inside a month** (a goal-seek, a `while` loop) | **Not done.** It is detected ("loop or search inside a Cell"). The loop form could carry such a Cell as an opaque per-month function when it reads only this and earlier months. The generator does not translate loops today, and on a GPU a per-policy iteration count diverges. |
-| **Dynamic references between items** (one policy reading another's values, or a whole-book aggregate feeding back) | **Out of reach** of a per-policy kernel. It is detected where the policy index is used as a value. It needs a two-level schedule: all policies for one month, then the aggregate, then the next month. That is the array form (section 7) or a kernel launch per month. |
-| **Nested valuations** (an inner projection at each outer month, e.g. stochastic-on-stochastic reserves) | **Out of reach** of this design as built. An inner valuation would be a schedule of its own, called per policy and month. The cost is multiplicative, and on a GPU the per-thread state and time grow with the inner horizon. |
-| **Growing books** (new policies created during the projection) | **Not done.** The book is fixed at the start. New business, or policies spawned by the model, would need generated policies appended between months, which is a driver change rather than a scheduler one. |
-| Reading a later month of a state chain (`x(t + 1)`) | It is rejected. It could be scheduled by lagging the reader one month; not done. |
-| A cycle within one month (`p` needs `q`, `q` needs `p`) | It is rejected, naming the cycle. It is a modelling error or an equation to solve. |
-| More than one Space, or Cells with several non-constant arguments | Not done. The tool handles one Space, one policy parameter, one time parameter, and arguments that fold to constants. |
+| **Data-dependent recursion depth or look-back** (`x(t − lag())`) | **Not done, reachable.** It is detected; with a declared bound it is scheduled with a ring and checked at run time (toy model). A bound taken from the data range is a small addition. |
+| **Searches and iterations inside a month** (`while`, a goal seek, a loop over a data range) | **Not done.** They are detected and reported. A loop with a constant range is unrolled. VA's year scan was restated as an accumulator. A real in-month iteration would need translating loops into C# loops, which is simple for straight-line bodies and not built. |
+| **Dynamic references between items** (one policy reading another's values; whole-book aggregates fed back) | **Out of reach** of a per-policy loop. Detected where the policy index is used as a value. It needs a schedule month by month across all policies. |
+| **Nested valuations** (an inner projection per outer month) | **Out of reach** as built: an inner schedule per policy and month, with multiplicative cost. |
+| **Growing books** (policies created during the projection) | **Not done.** The book is fixed at the start; new policies between months would be a change to the driver, not the scheduler. |
+| **Items inside a policy, with ids known only at run time** | **Not done in the tool.** Handled by adjustment (position keying, rule 4). |
+| **A read of a later month that feeds back into its own chain** | **Out of reach.** Reported as a cycle. |
+| **Several Spaces, or Cells with several non-constant arguments on state** | Not done. |
 
-## 4. Size of the tool and of the generated code
+## 10. What was and was not verified
 
-| part | lines |
-|---|---|
-| scheduler `looptool/` (parse, fold, types 415; reference analysis 286; schedule and diagnostics 292; C generator 664) | 1,657 |
-| hand-written run time `runtime/` (Python semantics 102; drivers for loop CPU 38, recursive 38, GPU 94, GPU-on-CPU shim 100, head 14) | 386 |
-| harness, GPU routes, orchestrator `pilot/` | 1,558 |
-| **generated** loop kernel body (`kernel_body.h`): 147 Cell blocks, about half of the lines being the formulas as comments | 2,297 |
-| **generated** memoised-recursion baseline (`recursive.h`) | 4,014 |
-| assembled CUDA source (`loop_gpu.cu` = run time + kernel body + GPU driver) | 2,493 |
+- **Verified here.** Both C# forms of all three models were checked on the shipped books (per policy) and on the
+  timing books (totals), on 1 thread and 4, against each model's references, with each model's own checker. Single
+  thread, every value is bit-equal; on 4 threads the totals are summed in another order and are within tolerance.
+  - The formula-change cycle gives the same results in both forms.
+  - Every formula adjustment is exact, by the independent evaluator.
+  - MYGA's perturbed book was checked on the C route only (`legacy-c/`).
+- **Not verified.** The C# route on Windows. The same SDK and code should work there; only Linux was run. The GPU
+  material is parked and was never run on a GPU.
+- **Untested branches.** Branches the shipped data leaves untaken are not checked by any reference, in either form.
+  This includes VA's three-subaccount fund set, the reason the position count is 9 not 2.
 
-Generating takes about 0.12 s (schedule 0.06 s, emit 0.05 s). Compiling with gcc -O2 takes 0.34 s for the loop
-library and 0.65–0.75 s for the recursive one. NVRTC takes 0.3 s (ptxas time for the kernel).
+## 11. What this pilot shows and does not show
 
-## 5. CPU results measured here: loop against recursive
-
-RESULTS_PLACEHOLDER
-
-## 6. Did the relationship style survive? A formula change, end to end
-
-CHANGE_PLACEHOLDER
-
-## 7. What was and was not verified
-
-Tolerance is that of `check_myga.py`: `1e-6 + 1e-10 × |reference|`. Each back end's output was written in
-`check_myga.py`'s format and checked by it (`results/cloud_cpu/check/`).
-
-| back end (gcc 13.3 -O2; the same with clang 18.1) | 14 shipped policies, per policy: bit-equal of 110,880 | 11,200-policy totals: bit-equal of 7,920 | check_myga.py |
-|---|---|---|---|
-| recursive, 1 thread | 110,880 | 7,920 (summed in policy order, as the reference) | PASS, PASS |
-| loop_cpu, 1 thread | 110,880 | 7,920 | PASS, PASS |
-| recursive / loop_cpu, 4 threads | — | 2,966 (other summation order; max abs diff 5.6e-4) | PASS |
-| loop_gpu_sim: the GPU driver logic on the CPU | 110,880 | 2,960 (block-tree summation order) | PASS, PASS |
-
-- **Repeated books of 100,000 and 1,000,000 policies.** Every benchmark run's totals, on every back end and
-  thread count, were checked against the exact totals of the references (`math.fsum` over the shipped values
-  times their counts). All are within tolerance.
-- **Perturbed book**, with the recursive form as reference. Per policy, on 2,000 policies of the perturbed book:
-  loop_cpu and loop_gpu_sim give 19,680,000 of 19,680,000 values bit-equal (16 quantities × 615 months × 2,000).
-  Totals on 100,000 policies: loop_cpu is bit-equal (9,840 of 9,840); loop_gpu_sim is within tolerance (max abs
-  diff 4.6e-5). Error counts are equal (none).
-- **The perturbed book found a real bug** in the inherited GPU kernel. A block wrote its partial sums only up to
-  its own longest horizon, so later months summed stale partials from the previous chunk. The repeated book
-  cannot show this, because every block contains a 495-month policy. It is fixed in the kernel and the shim.
-
-**How the GPU kernel's logic was checked here:**
-1. The identical kernel body is compiled as plain C into a shim (`runtime/drv_gpu_shim.c`). The shim exposes
-   `shim_kernel` and `shim_reduce`, with the signatures and semantics of the two CUDA kernels: blocks of 128
-   "threads" stepping together, the warp-shuffle reduction order, partials per block, the reduction over blocks,
-   and error flags.
-2. `pilot/gpu.py`'s real host code drives the shim through a CPU stand-in device (`SimDev`): Book image with
-   device pointers, uploads, chunk calibration, launches, per-chunk reduction, and copies back. Only the two
-   launches are replaced.
-3. The CUDA source itself was compiled for sm_86 by NVRTC 13.5.79 through `cuda-bindings`, and through CuPy 14.2.0's
-   compile path.
-
-No CPU simulator exists for CUDA C kernels in these libraries. Numba's simulator runs Python kernels only.
-
-**Portability checks for the Microsoft compiler:**
-- The generated C passes `-std=c99 -pedantic-errors -Wall -Wextra -Wvla` with gcc 13.3 and with clang 18.1,
-  with zero warnings.
-- It uses no GNU extensions in model code, no variable-length arrays, and no constant division by zero (NaN and
-  infinity come from `NAN`/`HUGE_VAL`).
-- `static __inline` is used under MSVC.
-- clang-built libraries give the same bit-equal results.
-- `cl.exe` is invoked with `/std:c11 /O2 /fp:precise`; in VS 2022, `/fp:precise` does not contract to FMA.
-
-**Not verified here:**
-- **The real GPU run.** Loading the cubin, launching, results, speed and device memory on the RTX 3070 Laptop
-  GPU; CuPy's and cuda-pathfinder's discovery of the NVRTC DLL on Windows; and the Windows display watchdog with
-  the chosen chunk size. There is no GPU here. The GPU results are expected to be within tolerance but not all
-  bit-equal: CUDA's `pow` may differ from glibc's in the last bit, and the summation order differs.
-- **The Microsoft compiler.** `cl.exe` 19.44 was not available here. Its `pow` may also differ in the last bit
-  from glibc's, which would make some values within tolerance rather than bit-equal.
-- **`run_pilot.ps1` itself on Windows.** Only parsed here with PowerShell 7 on Linux (section 10). The NuGet
-  Python, venv, pip with hashes, vswhere/vcvars and the DLL loading of the generated libraries are exercised only
-  by the owner's run.
-
-## 8. Technology choice and the GPU route
-
-**Choice (confirmed from the previous worker's draft):** generated C for the CPU forms, compiled by the system
-compiler (gcc or clang here, Microsoft `cl.exe` there). The *same* kernel body is compiled as CUDA C at run time
-by NVRTC, the CUDA run-time compiler, which NVIDIA ships in pip wheels, so no CUDA Toolkit install is needed.
-The reasons:
-- one kernel body for all forms, so the GPU's results can be compared one-for-one with the CPU's;
-- the C compiler is already on the owner's machine;
-- NVRTC needs only wheels and the display driver.
-
-**Not Numba:**
-- CUDA support is now the separate `numba-cuda` package (0.30.4), which is in maintenance mode; NVIDIA points to
-  `numba-cuda-mlir` (0.6.1).
-- It would need a second generator, producing Python for Numba, so the CPU C and the GPU kernel would no longer
-  be the same body.
-- Its CUDA simulator runs only Python kernels.
-
-The C route has its own CPU check of the GPU logic: the identical body through the C shim, below.
-
-Documentation checked on 2026-12-09:
-- PyPI metadata, and the wheels' own file lists, for every package named below.
-- CuPy `v14.2.0` `docs/source/install.rst`, `cupy/cuda/compiler.py` and `cupy/_core/core.pyx`.
-- NVIDIA cuda-python `cuda-core-v1.3.1` install and 1.0.0 release notes.
-- numba-cuda `v0.30.4` installation and simulator docs.
-- uv `0.13.13` installation docs and environment variables.
-- The NuGet `python` package index.
-- NVIDIA's CUDA 13 compatibility and release notes, through search excerpts only.
-
-The documentation sites `docs.cupy.dev`, `docs.nvidia.com`, `nvidia.github.io`, `docs.astral.sh`, `astral.sh`
-and `python.org` are refused by this environment's network policy, and so are GitHub release downloads (HTTP
-403). The same documents were read at their release tags on `raw.githubusercontent.com`.
-
-| item | finding | effect on the package |
-|---|---|---|
-| CuPy for CUDA 13 | `cupy-cuda13x` 14.2.0 (2026-08-20), wheel `cupy_cuda13x-14.2.0-cp313-cp313-win_amd64.whl`. With NVIDIA's pip wheels "only the CUDA driver is needed". `RawModule` always adds the cudart include directory and fails without it. Since CUDA 13, `crt/host_defines.h` is in a separate wheel, `nvidia-cuda-crt` | Route 1 pins `cupy-cuda13x==14.2.0`, `nvidia-cuda-nvrtc==13.5.79`, `nvidia-cuda-runtime==13.5.76`, `nvidia-cuda-crt==13.5.79` and `cuda-pathfinder==1.9.1`, not the 1 GB `[ctk]` extra (cuBLAS and other libraries are not needed). |
-| NVIDIA cuda-python | `cuda-bindings` 13.5.1 (2026-12-08); `cuda-core` 1.3.1 is stable (the `experimental` namespace was removed in 1.0). The NVRTC wheel is `nvidia-cuda-nvrtc` 13.5.79; `nvidia-cuda-nvrtc-cu13` is an empty placeholder | Route 2 (fallback) pins `cuda-bindings==13.5.1` with `nvidia-cuda-nvrtc==13.5.79`: NVRTC and the driver API directly, with no CuPy. |
-| Driver compatibility | Under CUDA 13 minor-version compatibility, a driver reporting 13.5 runs cubins from NVRTC 13.0–13.5. PTX from a newer NVRTC than the driver will not load. CUDA 13 dropped offline compilation only below compute capability 7.5, so sm_86 is supported. Windows needs driver 580.88 or later for CUDA 13 | NVRTC is pinned at 13.5, the driver's version, and the kernel is compiled to a cubin for the device's own architecture on both routes. **Risk:** CuPy 14.2.0 lists toolkits tested up to 13.2; if route 1 fails for that reason, route 2 has no such dependence. |
-| Python | 3.12 is security-only; its last Windows binary is 3.12.10. The NuGet package `python` 3.13.17 (2026-10-21) is the official CPython build as a zip, with `venv`, `ctypes`, `ssl` and pip | Python 3.13, from NuGet (14.8 MB, SHA-256 pinned), unpacked into `.pilot_env\`. The fallback is an installed `py -3.13`/`3.12`/`3.11`. |
-| uv | 0.13.13. Its installer and Python downloads come from `releases.astral.sh` by default | Not used: NuGet plus `venv` and pip need only `api.nuget.org` and PyPI. |
-
-Every wheel is pinned with its SHA-256 (`windows/requirements-*.txt`), resolved for CPython 3.13 on Windows x64
-from PyPI metadata. The resolved dependency closure equals the pinned set. With another Python version, the
-same versions are installed without hashes, and the log says so. Downloads total about 120 MB.
-
-**What was compiled here with the real tools:**
-- NVRTC 13.5.79, through `cuda-bindings` 13.5.1, compiles the exact `loop_gpu.cu` for sm_86. ptxas reports
-  166 registers and a 624-byte stack frame per thread, no spills, 544 bytes of shared memory per block.
-- CuPy 14.2.0's own compile path also compiles it, with its option assembly and header discovery from the
-  wheels. This needed CuPy's device query bypassed, since there is no GPU here.
-
-**GPU kernel design.** One thread per policy, double precision, blocks of 128 threads (64 and 256 also measured).
-1. A block's threads step through the months together, up to the block's longest horizon.
-2. Each month, the 16 result quantities are summed over the block: a warp shuffle tree, then the warps in order.
-   This gives one partial per block, month and quantity.
-3. A second kernel adds a chunk's partials over the blocks, in block order, into the device totals.
-4. Chunks are sized so that one launch takes about 0.25 s, well under the Windows display watchdog of about 2 s.
-
-Nothing per policy and month is kept.
-
-**Device memory** for N policies in chunks of C, block K, 16 quantities, T = 495 months:
-`N × 320 B` (per-policy data: 40 fields of 8 bytes) + tables (5.2 kB) + `⌈C/K⌉ × 16 × T × 8 B` (one chunk's partials) +
-`16 × T × 8 B` (totals) + driver-reserved local memory for the 624-byte per-thread stack. For 1,000,000 policies
-with C = 262,144 and K = 128, that is 320 MB + 130 MB + 63 kB, plus local memory: well within 8 GB. Beyond about
-20 million policies the policy data would be streamed by chunk too (not done).
-
-**Which GPU form should win, kernel or array.** This is an expectation, not measured: the array form was not
-built. In the array form, each Cell is computed for all policies at once per month. It would launch about 100
-element-wise kernels per month, about 50,000 per run, and move every intermediate array through device memory.
-For 1,000,000 policies that is of the order of 1 TB of memory traffic per run: 92 Cells × 495 months × about
-three 8 MB arrays read or written. At the laptop GPU's specified 448 GB/s, that is seconds of traffic before any
-arithmetic, and every branch would be computed on both sides under a mask. The kernel form keeps the state in
-registers and local memory and writes only block partials, so it should win. Its limit is double-precision
-arithmetic: the GA104 chip's FP64 rate is 1/64 of its FP32 rate, and the model calls `pow` several times per
-policy-month.
-
-## 9. What this pilot shows and does not show
-
-- **It shows** that one model of this family can be scheduled automatically from its relationship form: a real
-  model, with branches per policy, a 13-month policy-year look-back, data-dependent table months and per-policy
-  horizons. The modeller keeps the relationship form; a change is one line of a formula, about 1.6 s from edit
-  to new results here, and the change is visible in the generated code as the same line.
-- **It shows** that on a CPU the fixed schedule removes most of memoised recursion's cost: 4.3–4.5 times faster
-  on the same machine, compiler and code generator, with identical results.
-- **It will show**, after the owner's run, whether the same kernel body runs correctly on one laptop GPU, how
-  fast, and with how much device memory.
-- **It does not show** that every model of the family converts. Section 3 lists what is out of reach or not
-  done: dynamic references between policies, nested valuations, searches inside a month, and growing books are
-  the important ones.
-- **It does not show** behaviour on diverse real books. The repeated book has 14 distinct policies, and the
-  perturbed book varies numeric attributes only.
-- **It does not show** data-centre GPUs, multi-GPU, or the cost of moving larger inputs. One laptop GPU stands for
-  one point in that space, and its double-precision rate is low by design.
-- **The technology** (generated C and CUDA C through NVRTC, driven from Python) **is a vehicle for the experiment,
-  not a platform recommendation.** The conversion is the portable result. The same schedule could be emitted as
-  Julia, Rust, C# or Numba code.
+- **It shows** that three real liability models of one family can be put on a fixed monthly schedule by a generic
+  tool:
+  - one as written, two with a handful of exact formula adjustments in the same relationship style;
+  - with a modeller's cycle of seconds from editing a formula to a verified result;
+  - and a CPU gain over compiled memoised recursion on the same machine, compiler and generator (section 6).
+- **It shows** where the gain shrinks (periodic logic, items within a policy) and which formula habits cause
+  adjustments (section 4).
+- **It does not show** behaviour on diverse real books. The timing books repeat the shipped policies.
+- **It does not show** other families: stochastic nested valuations, asset models with dynamic references, or
+  growing books.
+- **It does not show** GPU performance (parked).
+- **It does not make a platform recommendation.** C# was the vehicle the coordinator chose. The schedule is
+  language-neutral, and emitting another language (Rust, Julia) would be a second emitter of about 800 lines; that
+  was not done.
