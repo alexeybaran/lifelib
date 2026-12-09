@@ -1,0 +1,10 @@
+== formulas as shipped
+results_shipped: 102195 of 102195 bit-equal
+expected_timing (9000 policies): 11355 of 11355 bit-equal
+cells_Projection: 74712 of 74712 bit-equal; adjusted Cells among them: {}
+formulas as shipped: ALL REFERENCE VALUES REPRODUCED BIT FOR BIT
+== with models/ulsg/adjustments.json
+results_shipped: 102195 of 102195 bit-equal
+expected_timing (9000 policies): 11355 of 11355 bit-equal
+cells_Projection: 74712 of 74712 bit-equal; adjusted Cells among them: {'is_lapsed': 783, 'mort_improve_factor': 783, 'pols_lapse_grace': 783}
+adjusted formulas mort_improve_factor, grace_expired, is_lapsed, pols_lapse_grace: ALL REFERENCE VALUES REPRODUCED BIT FOR BIT

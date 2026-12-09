@@ -31,3 +31,26 @@
 [22:32:14] bench ulsg loop x4 pgo on: first 0.524 s, best 0.1911 s (5 samples x 1), 0.306 ns/cell, working set 41 MB, allocated per warm run 1104 B
 [22:32:32] bench ulsg recursive x1 pgo on: first 5.083 s, best 2.5904 s (5 samples x 1), 4.152 ns/cell, working set 39 MB, allocated per warm run 88 B
 [22:32:37] bench ulsg recursive x4 pgo on: first 1.101 s, best 0.6968 s (5 samples x 1), 1.117 ns/cell, working set 45 MB, allocated per warm run 1104 B
+[22:32:44] bench ulsg loop x1 pgo off: first 1.685 s, best 0.8289 s (5 samples x 1), 1.329 ns/cell, working set 38 MB, allocated per warm run 88 B
+[22:32:47] bench ulsg loop x4 pgo off: first 0.350 s, best 0.2445 s (5 samples x 2), 0.392 ns/cell, working set 40 MB, allocated per warm run 1060 B
+[22:33:10] bench ulsg recursive x1 pgo off: first 4.694 s, best 3.5090 s (5 samples x 1), 5.624 ns/cell, working set 39 MB, allocated per warm run 88 B
+[22:33:17] bench ulsg recursive x4 pgo off: first 1.360 s, best 1.0711 s (5 samples x 1), 1.717 ns/cell, working set 44 MB, allocated per warm run 1104 B
+[22:33:17] ===== va
+[22:33:19] va: generated in 1.83 s: {'cells': 201, 'instances': 246, 'constants_per_policy': 54, 'assignments_per_month': 175, 'pure_functions': 6, 'keyed_functions': 11}; lines {'loop': 6310, 'recursive': 6751}
+[22:33:22] va: clean build loop 2.41 s, peak 187 MB
+[22:33:24] va: clean build recursive 2.46 s, peak 187 MB
+[22:33:27] verify va loop_1thread: shipped 338,100 of 338,100 bit-equal (PASS); timing 14,700 of 14,700 bit-equal (PASS); errors [0, 0, -1, 0]
+[22:33:29] verify va loop_4threads: shipped -; timing 3,528 of 14,700 bit-equal (PASS); errors [0, 0, -1, 0]
+[22:33:35] verify va recursive_1thread: shipped 338,100 of 338,100 bit-equal (PASS); timing 14,700 of 14,700 bit-equal (PASS); errors [0, 0, -1, 0]
+[22:33:37] verify va recursive_4threads: shipped -; timing 3,521 of 14,700 bit-equal (PASS); errors [0, 0, -1, 0]
+[22:34:01] change va (av_pp): edit 0.001 s, regenerate 1.80 s, rebuild loop 2.43 s / recursive 3.17 s, re-run loop 2.90 s / recursive 7.07 s; loop vs recursive 14,700 of 14,700 bit-equal; 11,015 totals moved; cycle loop 7.1 s, recursive 12.0 s
+[22:34:11] va: JIT {"loop": {"methods_compiled": 30, "largest": {"Month0": {"tier": "Tier1 with Dynamic PGO", "il": 19086, "code": 34944}, "Month1": {"tier": "Tier1 with Synthesized PGO", "il": 11983, "code": 15095}, "PolInit": {"tier": "Tier1 with Synthesized PGO", "il": 2345, "code": 4340}}, "minopts": []}, "recursive": {"methods_compiled": 394, "largest": {"Ctx:.ctor": {"tier": "Tier0", "il": 5194, "code": 17282}, "Book:.ctor": {"tier": "Tier0", "il": 2013, "code": 4711}, "rb_asset_charge_pp": {"tier": "Tier1 with Dynamic PGO", "il": 908, "code": 2216}}, "minopts": []}}
+[22:34:21] bench va loop x1 pgo on: first 2.720 s, best 1.2921 s (5 samples x 1), 1.584 ns/cell, working set 53 MB, allocated per warm run 88 B
+[22:34:24] bench va loop x4 pgo on: first 0.703 s, best 0.4222 s (5 samples x 1), 0.518 ns/cell, working set 54 MB, allocated per warm run 1104 B
+[22:34:44] bench va recursive x1 pgo on: first 5.086 s, best 2.6940 s (5 samples x 1), 3.303 ns/cell, working set 44 MB, allocated per warm run 88 B
+[22:34:49] bench va recursive x4 pgo on: first 0.993 s, best 0.6897 s (5 samples x 1), 0.846 ns/cell, working set 55 MB, allocated per warm run 1104 B
+[22:35:00] bench va loop x1 pgo off: first 2.915 s, best 1.7142 s (5 samples x 1), 2.102 ns/cell, working set 52 MB, allocated per warm run 88 B
+[22:35:04] bench va loop x4 pgo off: first 0.709 s, best 0.5334 s (5 samples x 1), 0.654 ns/cell, working set 53 MB, allocated per warm run 1104 B
+[22:35:29] bench va recursive x1 pgo off: first 4.759 s, best 3.8088 s (5 samples x 1), 4.670 ns/cell, working set 44 MB, allocated per warm run 88 B
+[22:35:36] bench va recursive x4 pgo off: first 1.325 s, best 1.0610 s (5 samples x 1), 1.301 ns/cell, working set 53 MB, allocated per warm run 1104 B
+[22:35:36] done in 364 s

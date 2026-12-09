@@ -1,0 +1,5 @@
+== formulas as shipped
+results_shipped: 110880 of 110880 bit-equal
+expected_timing (11200 policies): 7920 of 7920 bit-equal
+cells_Projection: 43177 of 43177 bit-equal; adjusted Cells among them: {}
+formulas as shipped: ALL REFERENCE VALUES REPRODUCED BIT FOR BIT

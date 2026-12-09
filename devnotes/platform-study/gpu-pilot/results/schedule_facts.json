@@ -1,0 +1,119 @@
+{
+ "myga": {
+  "cells_shipped": 127,
+  "cells_as_written": 127,
+  "cells_adjusted": 0,
+  "cells_added": 0,
+  "share_as_written": 1.0,
+  "references_added": [],
+  "instances": 143,
+  "constants_per_policy": 47,
+  "cells_per_month": 92,
+  "evaluated_on_demand": 22,
+  "lazy_checked": [
+   "credit_rate",
+   "credit_rate_mth",
+   "lapse_dyn_market",
+   "market_rate",
+   "mva_duration_factor",
+   "mva_rate",
+   "mva_ref_yield",
+   "mva_ref_yield_locked",
+   "scenario_rate_MARKET_RATE",
+   "scenario_rate_MVA_REF_YIELD"
+  ],
+  "keyed_functions": 4,
+  "generic_functions": [],
+  "schedule_depth": 21,
+  "max_delay_months": 0,
+  "delayed_cells": 0,
+  "state_chains": 7,
+  "carried_cells": 12,
+  "carried_slots": 37,
+  "carried_bytes_per_policy": 296,
+  "deepest_lookback_months": 13,
+  "declared": {},
+  "problems": []
+ },
+ "ulsg": {
+  "cells_shipped": 134,
+  "cells_as_written": 131,
+  "cells_adjusted": 3,
+  "cells_added": 1,
+  "share_as_written": 0.978,
+  "references_added": [],
+  "instances": 143,
+  "constants_per_policy": 41,
+  "cells_per_month": 95,
+  "evaluated_on_demand": 0,
+  "lazy_checked": [],
+  "keyed_functions": 7,
+  "generic_functions": [],
+  "schedule_depth": 23,
+  "max_delay_months": 0,
+  "delayed_cells": 0,
+  "state_chains": 26,
+  "carried_cells": 24,
+  "carried_slots": 92,
+  "carried_bytes_per_policy": 708,
+  "deepest_lookback_months": 23,
+  "declared": {},
+  "problems": []
+ },
+ "va": {
+  "cells_shipped": 196,
+  "cells_as_written": 185,
+  "cells_adjusted": 11,
+  "cells_added": 5,
+  "share_as_written": 0.944,
+  "references_added": [
+   "subaccount_positions"
+  ],
+  "instances": 246,
+  "constants_per_policy": 54,
+  "cells_per_month": 181,
+  "evaluated_on_demand": 6,
+  "lazy_checked": [
+   "cmt10",
+   "inflation_factor",
+   "inv_return_mth_any",
+   "scenario_rate_CMT10",
+   "scenario_rate_VIX_SQ",
+   "unit_growth_any"
+  ],
+  "keyed_functions": 11,
+  "generic_functions": [
+   "inv_return_mth_any",
+   "unit_growth_any"
+  ],
+  "schedule_depth": 28,
+  "max_delay_months": 11,
+  "delayed_cells": 30,
+  "state_chains": 92,
+  "carried_cells": 57,
+  "carried_slots": 394,
+  "carried_bytes_per_policy": 2900,
+  "deepest_lookback_months": 12,
+  "declared": {
+   "lookback_bounds": {
+    "wd_in_year": 0
+   },
+   "extra_arg_ranges": {
+    "inv_return_mth": [
+     10
+    ],
+    "unit_growth": [
+     10
+    ],
+    "sa_pp": [
+     10
+    ],
+    "sa_pp_at": [
+     10,
+     10
+    ]
+   }
+  },
+  "problems": []
+ }
+}
