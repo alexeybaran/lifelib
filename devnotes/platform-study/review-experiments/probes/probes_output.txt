@@ -1,0 +1,42 @@
+1. t used as a number (duration, calendar month)
+    trace: FAILS (TypeError: unsupported operand type(s) for /: 'Time' and 'float')
+    live: ok
+2. per-policy horizon: where(t == term, ...)
+    trace: FAILS (TypeError: a model value cannot be used in a Python 'if'; use where(cond, a, b))
+    live: ok
+3. an event at a fixed month: if t == 12
+    trace: FAILS (TypeError: only 't == 0' is supported on the time argument)
+    live: ok
+4. backward recursion: pv(t) from pv(t+1)
+    trace: FAILS (TypeError: only 't == 0' is supported on the time argument)
+    live: ok
+5. a lag of two months
+    trace: FAILS (ValueError: x: y(t-2) is outside the window t-1..t)
+    live: FAILS (RecursionError: unbounded recursion)
+6. a second argument besides t
+    trace: FAILS (TypeError: p6.<locals>.claims() missing 1 required positional argument: 'kind')
+    live: FAILS (TypeError: Var.__call__() takes 2 positional arguments but 3 were given)
+7. a variable with no t (constant per policy)
+    trace: FAILS (TypeError: p7.<locals>.loading() takes 0 positional arguments but 1 was given)
+    live: FAILS (TypeError: Var.__call__() missing 1 required positional argument: 't')
+8. table lookup by a state variable (mortality by age)
+    trace: FAILS (AttributeError: 'Expr' object has no attribute 'astype')
+    live: ok
+9. a series read at t-1
+    trace: FAILS (ValueError: series r is read at t only)
+    live: ok
+10. a Python branch on a model value
+    trace: FAILS (TypeError: a model value cannot be used in a Python 'if'; use where(cond, a, b))
+    live: ok
+11. numpy/math functions in a formula (exp, power)
+    trace: FAILS (TypeError: loop of ufunc does not support argument 0 of type Expr which has no callable exp method)
+    live: ok
+12. a solve by bisection inside a month
+    trace: FAILS (TypeError: a model value cannot be used in a Python 'if'; use where(cond, a, b))
+    live: ok
+13. a sum by key
+    trace: FAILS (TypeError: sum_over() got an unexpected keyword argument 'by')
+    live: FAILS (KeyError: 'fund')
+14. opening value from another variable at t = 0
+    trace: ok
+    live: ok

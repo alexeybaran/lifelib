@@ -1,0 +1,6 @@
+name = "LiabApp"
+uuid = "7b1f4c3e-2a54-4f0e-9d0b-6f3a51c2d901"
+version = "0.1.0"
+
+[deps]
+PrecompileTools = "aea7be01-6a6a-4083-8856-8a6e6704d82a"
