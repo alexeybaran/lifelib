@@ -46,8 +46,8 @@ class CapabilityError(ProtocolError):
                f'(it declares {BACKENDS[backend].caps.classes() if backend in BACKENDS else "?"})')
         if routes:
             msg += f'; back ends that can: {", ".join(routes)}'
-        msg += ('. Choose one with solve(..., backend=...), or backend="auto"; or reformulate '
-                '(m2opt.reform.outer_approx for a separable quadratic objective).')
+        msg += ('. Choose one with solve(..., backend=...) or backend="auto", or state the '
+                'problem without the integer or the quadratic part.')
         super().__init__(msg)
 
 
@@ -294,9 +294,12 @@ def register(cls):
 
 
 # preference order for 'auto' per class (fast, deterministic, exact first)
+# X16: QP -> Clarabel (0.37 s and exact duals against HiGHS 0.97 s with duals off by 3.5e-6 on
+# P5); MILP -> SCIP (2.2 s against HiGHS 20.8 s on P6, same objective; but SCIP holds the
+# interpreter lock: on threads use processes or HiGHS); LP -> HiGHS.
 PREFERENCE = dict(lp=['highs', 'scip', 'clarabel', 'osqp'],
-                  qp=['highs', 'clarabel', 'scip', 'osqp'],
-                  milp=['highs', 'scip'],
+                  qp=['clarabel', 'highs', 'osqp', 'scip'],
+                  milp=['scip', 'highs'],
                   miqp=['scip'])
 
 

@@ -1,0 +1,135 @@
+{
+ "problem": "p3",
+ "lines": {
+  "pulp": 14,
+  "pulp_tokens": 254,
+  "pulp_shared": {
+   "limits": 6,
+   "tables": 20
+  },
+  "cvxpy": 9,
+  "cvxpy_tokens": 231,
+  "cvxpy_shared": {
+   "common": 7,
+   "limits": 11
+  }
+ },
+ "code_pulp": [
+  "    prob = LpProblem('maximum yield', LpMaximize)",
+  "    buy = prob.add_variable_dicts('buy', cand, lowBound=0)",
+  "    sell = prob.add_variable_dicts('sell', held, lowBound=0, upBound=held.q)",
+  "    prob += (lpDot((cand.price + cand.cost) * cand.fx, buy)",
+  "             <= lpDot((held.price - held.cost) * held.fx, sell)), 'self-financing'",
+  "    _limits(prob, held, cand, sell, buy, L)",
+  "    prob += (lpDot(held.price * held.fx, held.q - sell, by=held.rating)",
+  "             + lpDot(cand.price * cand.fx, buy, by=cand.rating)).sel(['AAA', 'AA']).sum() \\",
+  "        >= 0.25 * total, 'high grade floor'",
+  "    prob += (lpDot(cand.price * cand.fx, buy) + lpDot(held.price * held.fx, sell)",
+  "             <= turnover * total), 'turnover'",
+  "    prob += (lpDot(held.yld * held.price * held.fx, held.q - sell)",
+  "             + lpDot(cand.yld * cand.price * cand.fx, buy)), 'yield'",
+  "    prob.tieBreak(buy, -1e-9 * cand.hash)"
+ ],
+ "code_cvxpy": [
+  "    buy, sell = cp.Variable(nc, nonneg=True), cp.Variable(nh, nonneg=True)",
+  "    vh, vc = h['price'] * h['fx'], c['price'] * c['fx']",
+  "    cons = [sell <= h['q'],",
+  "            ((c['price'] + c['cost']) * c['fx']) @ buy <= ((h['price'] - h['cost']) * h['fx']) @ sell]",
+  "    cons += limits(U, h, c, sell, buy, total, G)",
+  "    hg_h, hg_c = h['rating'] <= 1, c['rating'] <= 1",
+  "    cons.append(vh[hg_h] @ (h['q'][hg_h] - sell[hg_h]) + vc[hg_c] @ buy[hg_c] >= 0.25 * total)",
+  "    cons.append(vc @ buy + vh @ sell <= turnover * total)",
+  "    prob = cp.Problem(cp.Maximize((h['yld'] * vh) @ (h['q'] - sell) + (c['yld'] * vc) @ buy), cons)"
+ ],
+ "build": {
+  "statement": {
+   "min": 0.006926217000000179,
+   "median": 0.008209982000153104,
+   "n": 5
+  },
+  "compile": {
+   "min": 0.0019124939999528578,
+   "median": 0.001953899000000092,
+   "n": 5
+  },
+  "total": {
+   "min": 0.008838710999953037,
+   "median": 0.010256130000016128,
+   "n": 5
+  }
+ },
+ "shape": [
+  424,
+  6000
+ ],
+ "nnz": 45293,
+ "pclass": "lp",
+ "q_nnz": 0,
+ "n_integer": 0,
+ "solve": {
+  "highs": {
+   "options": {},
+   "status": "optimal",
+   "wall": {
+    "min": 0.049963750999722834,
+    "median": 0.050754609999785316,
+    "n": 3
+   },
+   "solver": 0.048493938999854436,
+   "objective_user": 2347159.912986336,
+   "mip_gap": null,
+   "kkt": {
+    "primal_violation": 6.438884156835608e-15,
+    "integrality": 0.0,
+    "primal_obj": -156811.98810981982,
+    "dual_obj": -156811.98810982006,
+    "rel_gap": 1.4847757908075995e-15,
+    "stationarity": 1.255868384656635e-16,
+    "residual_effect": 1.3529227037139363e-16,
+    "dual_on_infinite_bound": 0,
+    "ok": true
+   },
+   "objective_scale": null,
+   "obj_rel_diff_vs_cvxpy": 1.983935072899526e-16
+  },
+  "scip": {
+   "options": {},
+   "status": "optimal",
+   "wall": {
+    "min": 0.4456119689998559,
+    "median": 0.45466147399974943,
+    "n": 3
+   },
+   "solver": 0.30136090199994214,
+   "objective_user": 2347159.912986336,
+   "mip_gap": 0.0,
+   "kkt": {
+    "primal_violation": 2.1979114790230482e-16,
+    "integrality": 0.0,
+    "ok": true
+   },
+   "objective_scale": null,
+   "obj_rel_diff_vs_cvxpy": 1.983935072899526e-16
+  }
+ },
+ "cvxpy": {
+  "solver": "HIGHS",
+  "status": "optimal",
+  "objective": 2347159.9129863363,
+  "construct": {
+   "min": 0.0058333770002718666,
+   "median": 0.007245013999636285,
+   "n": 3
+  },
+  "solve_wall": 0.19129651100001865,
+  "solver_time": 0.12345108599993182,
+  "canonicalise": 0.06784542500008683
+ },
+ "h6": {
+  "build_ms": 8.838710999953037,
+  "limit_ms": 10.0,
+  "build_ok": true,
+  "build_below_solve": true,
+  "fastest_solve_ms": 49.96375099972283
+ }
+}

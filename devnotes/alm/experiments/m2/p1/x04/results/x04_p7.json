@@ -1,0 +1,157 @@
+{
+ "problem": "p7",
+ "lines": {
+  "pulp": 26,
+  "pulp_tokens": 451,
+  "pulp_shared": {
+   "limits": 6,
+   "tables": 20
+  },
+  "cvxpy": 19,
+  "cvxpy_tokens": 446,
+  "cvxpy_shared": {
+   "common": 7,
+   "limits": 11
+  }
+ },
+ "code_pulp": [
+  "    roll = lambda T: T.price * (1 + T.yld) * T.fx - T.cf[:, 0]  # noqa: E731  expected price, y1",
+  "    prob = LpProblem('two periods', LpMaximize)",
+  "    buy0 = prob.add_variable_dicts('buy0', cand, lowBound=0)",
+  "    sell0 = prob.add_variable_dicts('sell0', held, lowBound=0, upBound=held.q)",
+  "    buy1 = prob.add_variable_dicts('buy1', cand, lowBound=0,",
+  "                                   upBound=np.where(cand.tenor > 1, np.inf, 0.0))  # not matured",
+  "    sellh1 = prob.add_variable_dicts('sell1_held', held, lowBound=0,",
+  "                                     upBound=np.where(held.tenor > 1, np.inf, 0.0))",
+  "    sellc1 = prob.add_variable_dicts('sell1_cand', cand, lowBound=0,",
+  "                                     upBound=np.where(cand.tenor > 1, np.inf, 0.0))",
+  "    cash0 = float(U.cash0 @ ccys.fx)",
+  "    spend0 = lpDot((cand.price + cand.cost) * cand.fx, buy0) \\",
+  "        - lpDot((held.price - held.cost) * held.fx, sell0)",
+  "    prob += spend0 <= cash0 - floor * total, 'cash now'",
+  "    prob += sellh1 <= held.q - sell0, 'held after trades'",
+  "    prob += sellc1 <= buy0, 'bought after trades'",
+  "    receipts1 = lpDot(held.cf[:, 0], held.q - sell0) + lpDot(cand.cf[:, 0], buy0)",
+  "    sales1 = (1 - haircut) * (lpDot(roll(held), sellh1) + lpDot(roll(cand), sellc1))",
+  "    cash1 = cash0 - spend0 + receipts1 + sales1 - lpDot(roll(cand) * 1.001, buy1)",
+  "    prob += cash1 >= years.need[0] + floor * total, 'cash next year'",
+  "    _limits(prob, held, cand, sell0, buy0, L)",
+  "    prob += (lpDot(held.carry * held.fx, 2 * (held.q - sell0) - sellh1)",
+  "             + lpDot(cand.carry * cand.fx, 2 * buy0 - sellc1 + buy1)",
+  "             + cash1 - lpDot(cand.cost * cand.fx, buy0) - lpDot(held.cost * held.fx, sell0)), \\",
+  "        'two-year carry and cash'",
+  "    prob.tieBreak(buy0, -1e-9 * cand.hash)"
+ ],
+ "code_cvxpy": [
+  "    def roll(d):",
+  "        return d['price'] * (1 + d['yld']) * d['fx'] - d['cf'][:, 0] * d['fx']",
+  "    buy0, sell0 = cp.Variable(nc, nonneg=True), cp.Variable(nh, nonneg=True)",
+  "    buy1, sellh1, sellc1 = (cp.Variable(nc, nonneg=True), cp.Variable(nh, nonneg=True),",
+  "                            cp.Variable(nc, nonneg=True))",
+  "    cash0 = float(U.cash0 @ FX)",
+  "    spend0 = ((c['price'] + c['cost']) * c['fx']) @ buy0 - ((h['price'] - h['cost']) * h['fx']) @ sell0",
+  "    cons = [sell0 <= h['q'], spend0 <= cash0 - floor * total, sellh1 <= h['q'] - sell0,",
+  "            sellc1 <= buy0, buy1[c['tenor'] <= 1] == 0, sellh1[h['tenor'] <= 1] == 0,",
+  "            sellc1[c['tenor'] <= 1] == 0]",
+  "    receipts1 = (h['cf'][:, 0] * h['fx']) @ (h['q'] - sell0) + (c['cf'][:, 0] * c['fx']) @ buy0",
+  "    sales1 = (1 - haircut) * (roll(h) @ sellh1 + roll(c) @ sellc1)",
+  "    cash1 = cash0 - spend0 + receipts1 + sales1 - (roll(c) * 1.001) @ buy1",
+  "    cons.append(cash1 >= U.lcf[0] + floor * total)",
+  "    cons += limits(U, h, c, sell0, buy0, total, G)",
+  "    obj = ((h['carry'] * h['fx']) @ (2 * (h['q'] - sell0) - sellh1)",
+  "           + (c['carry'] * c['fx']) @ (2 * buy0 - sellc1 + buy1)",
+  "           + cash1 - (c['cost'] * c['fx']) @ buy0 - (h['cost'] * h['fx']) @ sell0)",
+  "    prob = cp.Problem(cp.Maximize(obj), cons)"
+ ],
+ "build": {
+  "statement": {
+   "min": 0.008979478999663115,
+   "median": 0.009124844999860215,
+   "n": 5
+  },
+  "compile": {
+   "min": 0.003964429999996355,
+   "median": 0.004463397000108671,
+   "n": 5
+  },
+  "total": {
+   "min": 0.01294390899965947,
+   "median": 0.01417358399976365,
+   "n": 5
+  }
+ },
+ "shape": [
+  6423,
+  13000
+ ],
+ "nnz": 60880,
+ "pclass": "lp",
+ "q_nnz": 0,
+ "n_integer": 0,
+ "solve": {
+  "highs": {
+   "options": {},
+   "status": "optimal",
+   "wall": {
+    "min": 0.31189144200016017,
+    "median": 0.33866053599967927,
+    "n": 3
+   },
+   "solver": 0.33236943100018834,
+   "objective_user": 61393232.87449145,
+   "mip_gap": null,
+   "kkt": {
+    "primal_violation": 1.057869323974495e-14,
+    "integrality": 0.0,
+    "primal_obj": -51673204.70769166,
+    "dual_obj": -51673204.70769166,
+    "rel_gap": 0.0,
+    "stationarity": 1.0217474844352336e-16,
+    "residual_effect": 1.9556611844163255e-17,
+    "dual_on_infinite_bound": 0,
+    "ok": true
+   },
+   "objective_scale": null,
+   "obj_rel_diff_vs_cvxpy": 0.0
+  },
+  "scip": {
+   "options": {},
+   "status": "optimal",
+   "wall": {
+    "min": 0.440767722000146,
+    "median": 0.4764161560001412,
+    "n": 3
+   },
+   "solver": 0.22833539099974587,
+   "objective_user": 61393232.87449145,
+   "mip_gap": 0.0,
+   "kkt": {
+    "primal_violation": 3.370774722586564e-16,
+    "integrality": 0.0,
+    "ok": true
+   },
+   "objective_scale": null,
+   "obj_rel_diff_vs_cvxpy": 0.0
+  }
+ },
+ "cvxpy": {
+  "solver": "HIGHS",
+  "status": "optimal",
+  "objective": 61393232.87449145,
+  "construct": {
+   "min": 0.005835146000208624,
+   "median": 0.009166545999960363,
+   "n": 3
+  },
+  "solve_wall": 0.24165152300020054,
+  "solver_time": 0.13481472200010103,
+  "canonicalise": 0.10683680100009951
+ },
+ "h6": {
+  "build_ms": 12.94390899965947,
+  "limit_ms": 10.0,
+  "build_ok": false,
+  "build_below_solve": true,
+  "fastest_solve_ms": 311.89144200016017
+ }
+}

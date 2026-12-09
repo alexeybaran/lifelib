@@ -1,0 +1,35 @@
+p1 highs optimal -16226933.331359774 0.027007154000330047
+p1 scip optimal -16226933.331359789 0.8154199870000411
+p1 cvxpy optimal -16226933.33135967
+p2 highs optimal 2073890.889907205 0.06209539300016331
+p2 scip optimal 2073890.8899072052 0.4933778700001312
+p2 cvxpy optimal 2073890.8899072052
+p3 highs optimal 2347159.912986336 0.049963750999722834
+p3 scip optimal 2347159.912986336 0.4456119689998559
+p3 cvxpy optimal 2347159.9129863363
+p4 highs optimal 227361.41644938718 0.008903251999981876
+p4 scip optimal 227361.4164493872 0.17368638200014175
+p4 cvxpy optimal 227361.4164493872
+p5 highs inaccurate -0.15426985927055079 1.679372351999973
+p5 clarabel optimal -0.15426985929753623 0.6679969320002783
+p5 cvxpy optimal -0.15429829237062254
+p6 highs optimal 2523140.6356917317 37.180231569999705
+p6 scip optimal 2523140.6356917336 4.3370919179997145
+/home/user/lifelib/devnotes/alm/experiments/m2/p1/x04/bench_x04.py:148: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  cprob.solve(solver=solver, **kw)
+p6 cvxpy optimal_inaccurate 2523140.635691735
+p7 highs optimal 61393232.87449145 0.31189144200016017
+p7 scip optimal 61393232.87449145 0.440767722000146
+p7 cvxpy optimal 61393232.87449145
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+[solve.c:4216] ERROR: (node 31) unresolved numerical troubles in LP 37 cannot be dealt with
+[solve.c:4507] ERROR: Error <-6> in function call
+[solve.c:5333] ERROR: Error <-6> in function call
+[scip_solve.c:2763] ERROR: Error <-6> in function call
+[heur_rins.c:344] ERROR: Error <-6> in function call
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.

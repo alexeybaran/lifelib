@@ -1,0 +1,35 @@
+{
+ "reference": {
+  "backend": "clarabel (scaled, verified)",
+  "status": "optimal",
+  "obj": 0.19324601201603056
+ },
+ "factor_1": {
+  "status_reported": "error",
+  "model_status": "Solve error",
+  "obj": null,
+  "rel_err": null,
+  "seconds": 0.29249969299962686
+ },
+ "factor_100": {
+  "status_reported": "optimal",
+  "model_status": "Optimal",
+  "obj": 0.19734835357966177,
+  "rel_err": 0.021228596237685363,
+  "seconds": 8.708626004000052
+ },
+ "factor_10000": {
+  "status_reported": "optimal",
+  "model_status": "Optimal",
+  "obj": 0.19340350931388078,
+  "rel_err": 0.0008150093044981342,
+  "seconds": 1.7977762219998112
+ },
+ "factor_1e+06": {
+  "status_reported": "optimal",
+  "model_status": "Optimal",
+  "obj": 0.1932460128921593,
+  "rel_err": 4.5337481676338845e-09,
+  "seconds": 1.9297973769998862
+ }
+}

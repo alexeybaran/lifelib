@@ -1,0 +1,140 @@
+{
+ "problem": "p6",
+ "lines": {
+  "pulp": 17,
+  "pulp_tokens": 269,
+  "pulp_shared": {
+   "limits": 6,
+   "tables": 20
+  },
+  "cvxpy": 13,
+  "cvxpy_tokens": 270,
+  "cvxpy_shared": {
+   "common": 7,
+   "limits": 11
+  }
+ },
+ "code_pulp": [
+  "    prob = LpProblem('lots and names', LpMaximize)",
+  "    lots = prob.add_variable_dicts('lots', cand, lowBound=0, upBound=max_lots, cat='Integer')",
+  "    pick = prob.add_variable_dicts('pick', cand, cat='Binary')",
+  "    sell = prob.add_variable_dicts('sell', held, lowBound=0, upBound=held.q)",
+  "    buy = lot * lots",
+  "    prob += lots <= max_lots * pick, 'only picked'",
+  "    prob += lots >= min_lots * pick, 'minimum ticket'",
+  "    prob += lpSum(pick) <= K, 'names'",
+  "    prob += (lpDot((cand.price + cand.cost) * cand.fx, buy)",
+  "             <= lpDot((held.price - held.cost) * held.fx, sell)",
+  "             + float(U.cash0 @ ccys.fx) - 0.01 * total), 'cash floor'",
+  "    dv01 = lpDot(held.dv01 * held.fx, held.q - sell) + lpDot(cand.dv01 * cand.fx, buy)",
+  "    prob += dv01 >= 0.97 * U.ldv01, 'duration lo'",
+  "    prob += dv01 <= 1.03 * U.ldv01, 'duration hi'",
+  "    _limits(prob, held, cand, sell, buy, L)",
+  "    prob += (lpDot((held.carry - held.cost) * held.fx, held.q - sell)",
+  "             + lpDot((cand.carry - cand.cost) * cand.fx, buy)), 'carry net of costs'"
+ ],
+ "code_cvxpy": [
+  "    lots = cp.Variable(nc, integer=True)",
+  "    pick = cp.Variable(nc, boolean=True)",
+  "    sell = cp.Variable(nh, nonneg=True)",
+  "    buy = lot * lots",
+  "    cons = [lots >= 0, lots <= max_lots, sell <= h['q'], lots <= max_lots * pick,",
+  "            lots >= min_lots * pick, cp.sum(pick) <= K,",
+  "            ((c['price'] + c['cost']) * c['fx']) @ buy",
+  "            <= ((h['price'] - h['cost']) * h['fx']) @ sell + float(U.cash0 @ FX) - 0.01 * total]",
+  "    dv01 = (h['dv01'] * h['fx']) @ (h['q'] - sell) + (c['dv01'] * c['fx']) @ buy",
+  "    cons += [dv01 >= 0.97 * U.ldv01, dv01 <= 1.03 * U.ldv01]",
+  "    cons += limits(U, h, c, sell, buy, total, G)",
+  "    prob = cp.Problem(cp.Maximize(((h['carry'] - h['cost']) * h['fx']) @ (h['q'] - sell)",
+  "                                  + ((c['carry'] - c['cost']) * c['fx']) @ buy), cons)"
+ ],
+ "build": {
+  "statement": {
+   "min": 0.008039169999847218,
+   "median": 0.008176397000170255,
+   "n": 5
+  },
+  "compile": {
+   "min": 0.002287783000156196,
+   "median": 0.002442156999677536,
+   "n": 5
+  },
+  "total": {
+   "min": 0.010385105999830557,
+   "median": 0.010570703000212234,
+   "n": 5
+  }
+ },
+ "shape": [
+  2425,
+  7000
+ ],
+ "nnz": 53000,
+ "pclass": "milp",
+ "q_nnz": 0,
+ "n_integer": 2000,
+ "solve": {
+  "highs": {
+   "options": {
+    "mip_rel_gap": 0.0001
+   },
+   "status": "optimal",
+   "wall": {
+    "min": 37.180231569999705,
+    "median": 37.180231569999705,
+    "n": 1
+   },
+   "solver": 37.17635647800034,
+   "objective_user": 2523140.6356917317,
+   "mip_gap": 7.809767658167213e-06,
+   "kkt": {
+    "primal_violation": 3.296918293926865e-12,
+    "integrality": 7.105427357601002e-15,
+    "ok": true
+   },
+   "objective_scale": null,
+   "obj_rel_diff_vs_cvxpy": 1.2918935096380494e-15
+  },
+  "scip": {
+   "options": {
+    "gap": 0.0001
+   },
+   "status": "optimal",
+   "wall": {
+    "min": 4.3370919179997145,
+    "median": 4.3370919179997145,
+    "n": 1
+   },
+   "solver": 4.111453560999962,
+   "objective_user": 2523140.6356917336,
+   "mip_gap": 9.674483422636406e-05,
+   "kkt": {
+    "primal_violation": 5.916004860079442e-15,
+    "integrality": 0.0,
+    "ok": true
+   },
+   "objective_scale": null,
+   "obj_rel_diff_vs_cvxpy": 5.536686469877355e-16
+  }
+ },
+ "cvxpy": {
+  "solver": "SCIP",
+  "status": "optimal_inaccurate",
+  "objective": 2523140.635691735,
+  "construct": {
+   "min": 0.0047986899999159505,
+   "median": 0.005041495000114082,
+   "n": 3
+  },
+  "solve_wall": 3.8070497769999747,
+  "solver_time": 3.31977,
+  "canonicalise": 0.4872797769999746
+ },
+ "h6": {
+  "build_ms": 10.385105999830557,
+  "limit_ms": 20.0,
+  "build_ok": true,
+  "build_below_solve": true,
+  "fastest_solve_ms": 4337.0919179997145
+ }
+}

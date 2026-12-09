@@ -1,0 +1,156 @@
+{
+ "problem": "p5",
+ "lines": {
+  "pulp": 22,
+  "pulp_tokens": 438,
+  "pulp_shared": {
+   "limits": 6,
+   "tables": 20
+  },
+  "cvxpy": 17,
+  "cvxpy_tokens": 426,
+  "cvxpy_shared": {
+   "common": 7
+  }
+ },
+ "code_pulp": [
+  "    saa = Table('saa', columns=dict(cls=np.arange(4), target=np.array([.40, .35, .15, .10])),",
+  "                key='cls', names=N)",
+  "    ccy_t = Table('ccyt', columns=dict(ccy=np.arange(3), target=np.array([.65, .27, .08])),",
+  "                  key='ccy', names=N)",
+  "    prob = LpProblem('tracking', LpMaximize)",
+  "    buy = prob.add_variable_dicts('buy', cand, lowBound=0)",
+  "    sell = prob.add_variable_dicts('sell', held, lowBound=0, upBound=held.q)",
+  "    def weight(attr):",
+  "        return (lpDot(held.price * held.fx, held.q - sell, by=held[attr])",
+  "                + lpDot(cand.price * cand.fx, buy, by=cand[attr])) / total",
+  "    prob += (lpDot((cand.price + cand.cost) * cand.fx, buy)",
+  "             <= lpDot((held.price - held.cost) * held.fx, sell)), 'self-financing'",
+  "    prob += (lpDot(held.price * held.fx, held.q - sell, by=held.issuer)",
+  "             + lpDot(cand.price * cand.fx, buy, by=cand.issuer) <= iss.hi), 'issuer'",
+  "    prob += (lpDot(cand.price * cand.fx, buy) + lpDot(held.price * held.fx, sell)",
+  "             <= turnover * total), 'turnover'",
+  "    kr_rel = (lpDot(held.kr, held.q - sell) + lpDot(cand.kr, buy)) / keys.target - 1.0",
+  "    carry = (lpDot(held.carry * held.fx, held.q - sell) + lpDot(cand.carry * cand.fx, buy)) / total",
+  "    prob += (carry - lam * lpSumSquares(weight('cls') - saa.target)",
+  "             - lam * lpSumSquares(weight('ccy') - ccy_t.target)",
+  "             - lam * lpSumSquares(kr_rel, weights=0.1)), 'carry less tracking'",
+  "    prob.tieBreak(buy, -1e-9 * cand.hash)"
+ ],
+ "code_cvxpy": [
+  "    buy, sell = cp.Variable(nc, nonneg=True), cp.Variable(nh, nonneg=True)",
+  "    vh, vc = h['price'] * h['fx'], c['price'] * c['fx']",
+  "    def weight(attr, k):",
+  "        return (G(h[attr], k) @ cp.multiply(vh, h['q'] - sell) + G(c[attr], k) @ cp.multiply(vc, buy)) / total",
+  "    iss_cap = np.where(np.arange(400) < 9, 0.30, 0.02) * total",
+  "    cons = [sell <= h['q'],",
+  "            ((c['price'] + c['cost']) * c['fx']) @ buy <= ((h['price'] - h['cost']) * h['fx']) @ sell,",
+  "            G(h['issuer'], 400) @ cp.multiply(vh, h['q'] - sell)",
+  "            + G(c['issuer'], 400) @ cp.multiply(vc, buy) <= iss_cap,",
+  "            vc @ buy + vh @ sell <= turnover * total]",
+  "    krh, krc = h['kr'] * h['fx'][:, None], c['kr'] * c['fx'][:, None]",
+  "    kr_rel = cp.multiply(krh.T @ (h['q'] - sell) + krc.T @ buy, 1 / U.lkr) - 1.0",
+  "    carry = ((h['carry'] * h['fx']) @ (h['q'] - sell) + (c['carry'] * c['fx']) @ buy) / total",
+  "    obj = (carry - lam * cp.sum_squares(weight('cls', 4) - np.array([.40, .35, .15, .10]))",
+  "           - lam * cp.sum_squares(weight('ccy', 3) - np.array([.65, .27, .08]))",
+  "           - lam * 0.1 * cp.sum_squares(kr_rel))",
+  "    prob = cp.Problem(cp.Maximize(obj), cons)"
+ ],
+ "build": {
+  "statement": {
+   "min": 0.006636792000335845,
+   "median": 0.007156332999784354,
+   "n": 5
+  },
+  "compile": {
+   "min": 0.004335542000262649,
+   "median": 0.004949057999965589,
+   "n": 5
+  },
+  "total": {
+   "min": 0.011585850000301434,
+   "median": 0.012886249000075622,
+   "n": 5
+  }
+ },
+ "shape": [
+  419,
+  6034
+ ],
+ "nnz": 74429,
+ "pclass": "qp",
+ "q_nnz": 34,
+ "n_integer": 0,
+ "solve": {
+  "highs": {
+   "options": {},
+   "status": "inaccurate",
+   "wall": {
+    "min": 1.679372351999973,
+    "median": 1.851522477999879,
+    "n": 3
+   },
+   "solver": 1.8433977419999792,
+   "objective_user": -0.15426985927055079,
+   "mip_gap": null,
+   "kkt": {
+    "primal_violation": 1.4210854715202004e-14,
+    "integrality": 0.0,
+    "primal_obj": 0.19324601202749978,
+    "dual_obj": 0.19324956271447555,
+    "rel_gap": 3.5506869757728765e-06,
+    "stationarity": 1.3898032608511163e-10,
+    "residual_effect": 3.5506869757832455e-06,
+    "dual_on_infinite_bound": 0,
+    "ok": false
+   },
+   "objective_scale": 7944334.940288795,
+   "obj_rel_diff_vs_cvxpy": 2.8433100071750816e-05
+  },
+  "clarabel": {
+   "options": {},
+   "status": "optimal",
+   "wall": {
+    "min": 0.6679969320002783,
+    "median": 0.741222378999737,
+    "n": 3
+   },
+   "solver": 0.6837321450002491,
+   "objective_user": -0.15426985929753623,
+   "mip_gap": null,
+   "kkt": {
+    "primal_violation": 1.0994689166488687e-15,
+    "integrality": 0.0,
+    "primal_obj": 0.19324601201603056,
+    "dual_obj": 0.1932460120134483,
+    "rel_gap": 2.5822677329756516e-12,
+    "stationarity": 2.4424906541753444e-15,
+    "residual_effect": 3.176084446011861e-13,
+    "dual_on_infinite_bound": 0,
+    "ok": true
+   },
+   "objective_scale": 7944334.940288795,
+   "obj_rel_diff_vs_cvxpy": 2.8433073086309157e-05
+  }
+ },
+ "cvxpy": {
+  "solver": "CLARABEL",
+  "status": "optimal",
+  "objective": -0.15429829237062254,
+  "construct": {
+   "min": 0.005170432999875629,
+   "median": 0.0056311979997190065,
+   "n": 3
+  },
+  "solve_wall": 1.6648839950003094,
+  "solver_time": 1.568081208,
+  "canonicalise": 0.09680278700030942
+ },
+ "h6": {
+  "build_ms": 11.585850000301434,
+  "limit_ms": 20.0,
+  "build_ok": true,
+  "build_below_solve": true,
+  "fastest_solve_ms": 667.9969320002783
+ }
+}

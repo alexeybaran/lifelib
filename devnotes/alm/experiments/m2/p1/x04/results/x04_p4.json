@@ -1,0 +1,128 @@
+{
+ "problem": "p4",
+ "lines": {
+  "pulp": 9,
+  "pulp_tokens": 155,
+  "pulp_shared": {
+   "limits": 6,
+   "tables": 20
+  },
+  "cvxpy": 7,
+  "cvxpy_tokens": 161,
+  "cvxpy_shared": {
+   "common": 7,
+   "limits": 11
+  }
+ },
+ "code_pulp": [
+  "    prob = LpProblem('minimum turnover', LpMinimize)",
+  "    buy = prob.add_variable_dicts('buy', cand, lowBound=0)",
+  "    sell = prob.add_variable_dicts('sell', held, lowBound=0, upBound=held.q)",
+  "    prob += (lpDot((cand.price + cand.cost) * cand.fx, buy)",
+  "             <= lpDot((held.price - held.cost) * held.fx, sell)",
+  "             + float(U.cash0 @ ccys.fx) - 0.01 * total), 'self-financing'",
+  "    _limits(prob, held, cand, sell, buy, L)",
+  "    prob += lpDot(cand.price * cand.fx, buy) + lpDot(held.price * held.fx, sell), 'turnover'",
+  "    prob.tieBreak(buy, 1e-9 * cand.hash)"
+ ],
+ "code_cvxpy": [
+  "    buy, sell = cp.Variable(nc, nonneg=True), cp.Variable(nh, nonneg=True)",
+  "    cons = [sell <= h['q'],",
+  "            ((c['price'] + c['cost']) * c['fx']) @ buy",
+  "            <= ((h['price'] - h['cost']) * h['fx']) @ sell + float(U.cash0 @ FX) - 0.01 * total]",
+  "    cons += limits(U, h, c, sell, buy, total, G, issuer_cap=0.012, bbb=0.22, sub_ig=0.03)",
+  "    prob = cp.Problem(cp.Minimize((c['price'] * c['fx']) @ buy + (h['price'] * h['fx']) @ sell),",
+  "                      cons)"
+ ],
+ "build": {
+  "statement": {
+   "min": 0.006127822999587806,
+   "median": 0.006326129000171932,
+   "n": 5
+  },
+  "compile": {
+   "min": 0.001469510999868362,
+   "median": 0.0015026000000943895,
+   "n": 5
+  },
+  "total": {
+   "min": 0.007773240999995323,
+   "median": 0.007846717999655084,
+   "n": 5
+  }
+ },
+ "shape": [
+  422,
+  6000
+ ],
+ "nnz": 36000,
+ "pclass": "lp",
+ "q_nnz": 0,
+ "n_integer": 0,
+ "solve": {
+  "highs": {
+   "options": {},
+   "status": "optimal",
+   "wall": {
+    "min": 0.008903251999981876,
+    "median": 0.00952250099999219,
+    "n": 3
+   },
+   "solver": 0.005507026999566733,
+   "objective_user": 227361.41644938718,
+   "mip_gap": null,
+   "kkt": {
+    "primal_violation": 0.0,
+    "integrality": 0.0,
+    "primal_obj": 227361.41644938718,
+    "dual_obj": 227361.4164493872,
+    "rel_gap": 1.2800690157211653e-16,
+    "stationarity": 0.0,
+    "residual_effect": 0.0,
+    "dual_on_infinite_bound": 0,
+    "ok": true
+   },
+   "objective_scale": null,
+   "obj_rel_diff_vs_cvxpy": 1.2800690157211653e-16
+  },
+  "scip": {
+   "options": {},
+   "status": "optimal",
+   "wall": {
+    "min": 0.17368638200014175,
+    "median": 0.17713243900016096,
+    "n": 3
+   },
+   "solver": 0.04591177100019195,
+   "objective_user": 227361.4164493872,
+   "mip_gap": 0.0,
+   "kkt": {
+    "primal_violation": 1.2800633856393086e-16,
+    "integrality": 0.0,
+    "ok": true
+   },
+   "objective_scale": null,
+   "obj_rel_diff_vs_cvxpy": 0.0
+  }
+ },
+ "cvxpy": {
+  "solver": "HIGHS",
+  "status": "optimal",
+  "objective": 227361.4164493872,
+  "construct": {
+   "min": 0.005797454999992624,
+   "median": 0.007253989000219008,
+   "n": 3
+  },
+  "solve_wall": 0.09342148899986569,
+  "solver_time": 0.0375959929997407,
+  "canonicalise": 0.055825496000124986
+ },
+ "h6": {
+  "build_ms": 7.773240999995323,
+  "limit_ms": 10.0,
+  "build_ok": true,
+  "build_below_solve": true,
+  "fastest_solve_ms": 8.903251999981876
+ }
+}
