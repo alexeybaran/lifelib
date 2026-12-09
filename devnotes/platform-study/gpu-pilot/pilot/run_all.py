@@ -251,6 +251,19 @@ def table(res):
                          f"{r['per_policy']['values']}) | {'pass' if r['totals']['pass'] else 'FAIL'} "
                          f"({r['totals']['bit_equal']} / {r['totals']['values']}) | {r['errors_match']} |")
         L.append("")
+    cd = res.get("change_demo") or {}
+    if "edit_s" in cd:
+        L += ["## Formula change (relationship style kept): av_pp gets a charge of 2.5 per month", "",
+              "| step | seconds |", "|---|---|", f"| edit one line of the av_pp formula | {cd['edit_s']:.3f} |",
+              f"| regenerate (schedule + emit) | {cd['regenerate_s']:.2f} |"]
+        for k, v in cd["compile_s"].items():
+            L.append(f"| compile {k} | {v:.2f} |")
+        L += [f"| re-run the 11,200-policy book, loop_cpu 1 thread | {cd['rerun_loop_cpu_s']:.2f} |",
+              f"| re-run, recursive 1 thread | {cd['rerun_recursive_s']:.2f} |", "",
+              f"Generated kernel: {cd['generated_diff_lines']} lines changed (the formula comment and the one "
+              f"assignment). Loop against recursive after the change: {cd['loop_vs_recursive_after_change']['bit_equal']}"
+              f" of {cd['loop_vs_recursive_after_change']['values']} totals bit-equal; "
+              f"{cd['moved_vs_original_reference']['values_changed']} totals differ from the unchanged model.", ""]
     rows = res.get("benchmark") or []
     if rows:
         L += ["## Benchmark", "",
@@ -349,6 +362,10 @@ def main():
         from pilot.harness import verify
         names = ["recursive", "loop_cpu", "loop_gpu_sim"] + (["loop_gpu"] if groute and groute != "sim" else [])
         step("verify", lambda: verify(a.build, names, os.path.join(a.out, "check"), route=groute, log=log), res)
+        from pilot import change_demo
+        step("change_demo", lambda: {k: v for k, v in change_demo.run(os.path.join(a.build, "change_demo"),
+                                                                      a.compiler, log=log).items()
+                                     if k != "generated_diff"}, res)
         if not a.skip_bench:
             step("benchmark", lambda: benchmark(a.build, a, groute, os.cpu_count() or 1), res)
     res["total_s"] = time.perf_counter() - t_all

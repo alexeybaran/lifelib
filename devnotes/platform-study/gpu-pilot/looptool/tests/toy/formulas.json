@@ -1,0 +1,22 @@
+{
+ "S": {
+  "n_init": "def n_init():\n    return int(data.n()[idx])\n",
+  "lag": "def lag():\n    \"\"\"months of look-back, from the policy data\"\"\"\n    return int(data.lag()[idx])\n",
+  "proj_len": "def proj_len():\n    return 12\n",
+  "x": "def x(t):\n    \"\"\"a state chain\"\"\"\n    return x(t - 1) + 1.0 if t > 0 else 0.0\n",
+  "y": "def y(t):\n    \"\"\"reads a LATER month of a state chain\"\"\"\n    return x(t + 1)\n",
+  "z": "def z(t):\n    \"\"\"look-back by a number of months taken from the policy data\"\"\"\n    return x(t - lag()) if t >= lag() else 0.0\n",
+  "d": "def d(t):\n    \"\"\"recursion whose depth depends on the data\"\"\"\n    return d(t - lag()) + 1.0 if t >= lag() and lag() > 0 else 0.0\n",
+  "p": "def p(t):\n    return q(t) + 1.0\n",
+  "q": "def q(t):\n    \"\"\"p and q need each other in the same month\"\"\"\n    return p(t) * 2.0\n",
+  "s": "def s(t):\n    \"\"\"a search inside the month\"\"\"\n    k = 0\n    while x(k) < t:\n        k = k + 1\n    return float(k)\n",
+  "w": "def w(t):\n    \"\"\"the policy index used as a value\"\"\"\n    return x(t) + float(idx)\n",
+  "r": "def r(t, kind):\n    return x(t) * kind\n",
+  "rr": "def rr(t):\n    \"\"\"an extra argument that is not a constant\"\"\"\n    return r(t, n_init())\n"
+ },
+ "_params": {
+  "S": [
+   "idx"
+  ]
+ }
+}

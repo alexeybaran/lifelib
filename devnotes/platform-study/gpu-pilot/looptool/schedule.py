@@ -32,6 +32,50 @@ def _sccs(nodes, edges):
     return out
 
 
+SUPPORTED_STMTS = (ast.Return, ast.Assign, ast.If, ast.Raise, ast.Pass, ast.Expr)
+BUILTINS = {"int", "float", "bool", "min", "max", "abs"}
+
+
+def unsupported(inst, model):
+    """Constructs outside the subset the generator turns into straight-line code: loops and searches inside a
+    Cell, comprehensions, lambdas, calls of unknown functions, Cells called without a time argument where one is
+    needed, the item parameter used other than as a data index. Each is reported with the Cell's name."""
+    out = []
+    in_raise = {id(m) for r in ast.walk(inst.fdef) if isinstance(r, ast.Raise) for m in ast.walk(r) if m is not r}
+    for n in ast.walk(inst.fdef):
+        if id(n) in in_raise:
+            continue                                  # the message of a raise: becomes an error flag
+        if isinstance(n, ast.stmt) and n is not inst.fdef and not isinstance(n, SUPPORTED_STMTS):
+            kind = type(n).__name__
+            why = ("loop or search inside a Cell" if kind in ("While", "For", "AsyncFor") else
+                   f"statement {kind}")
+            out.append(f"{why} (line {n.lineno} of the formula): not one assignment per month")
+        elif isinstance(n, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp, ast.Lambda)):
+            out.append(f"{type(n).__name__} (an iteration inside the Cell): not supported")
+        elif isinstance(n, ast.Call):
+            f = n.func
+            if isinstance(f, ast.Name) and f.id not in BUILTINS and f.id not in model.cells:
+                out.append(f"call of {f.id}(): not a Cell, a data table or a supported built-in")
+            elif isinstance(f, ast.Attribute) and not (isinstance(f.value, ast.Name) and f.value.id == "data"):
+                out.append(f"method call .{f.attr}(): not supported")
+            elif isinstance(f, ast.Name) and f.id in model.cells:
+                c = model.cells[f.id]
+                if len(n.args) != len(c.params) or n.keywords:
+                    out.append(f"call of Cell {f.id} with {len(n.args)} positional arguments for "
+                               f"{len(c.params)} parameters")
+    for n in ast.walk(inst.fdef):
+        if isinstance(n, ast.Subscript):
+            for m in ast.walk(n.value):
+                if isinstance(m, ast.Name) and m.id == model.item_param:
+                    out.append(f"item parameter {model.item_param} used inside a subscripted expression")
+    data_index_uses = {id(n.slice) for n in ast.walk(inst.fdef) if isinstance(n, ast.Subscript)}
+    for n in ast.walk(inst.fdef):
+        if isinstance(n, ast.Name) and n.id == model.item_param and id(n) not in data_index_uses:
+            out.append(f"item parameter {model.item_param} used as a value, not only as the policy's data index "
+                       "(a reference to another policy is out of scope)")
+    return sorted(set(out))
+
+
 def build(cfg, base_dir):
     m = Model(cfg, base_dir)
     problems = []
@@ -40,6 +84,10 @@ def build(cfg, base_dir):
     an = Analyzer(m, insts)
     tp = m.time_param
     lookback_bounds = cfg.get("lookback_bounds", {})
+
+    for k, inst in insts.items():
+        for what in unsupported(inst, m):
+            problems.append({"cell": inst.name, "what": what, "handled": "not schedulable (needs a hand-written rule)"})
 
     refs = {k: an.analyse(inst) for k, inst in insts.items()}
 
