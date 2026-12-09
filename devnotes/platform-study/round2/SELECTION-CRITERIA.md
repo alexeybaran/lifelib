@@ -101,3 +101,10 @@ evaluator reports these notes beside the scores; they enter the decision only as
 - **Mojo**: very young, vendor-controlled compiler distributed as package-index wheels needing a recent
   glibc; old versions stay installable only as long as the vendor keeps them; syntax changed quickly
   before 1.x; its own `**` and `exp` differ from the C library's (measured before the pilot). [M/J]
+
+## Additions of 2026-12-09 (late)
+
+- Data preparation is done inside each platform, with no reliance on live modelx (`PILOT-TASK-P.md`). The
+  front end counts in C5 (preparation time), C8 (no code per model) and C9 (machinery and dependencies).
+- An EBS BEL case with monthly interaction of liability and portfolio (task E, `ebs/`) is added to C1, C4
+  (fifth measured case, equal weight within C4) and C9. Details in `PILOT-EVALUATION.md`.

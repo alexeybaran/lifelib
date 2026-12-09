@@ -381,3 +381,36 @@ models). Counting lines as they stand would compare unlike things in both direct
    model, obtain a verified result, on the harmonised versions.
 7. Complexity is assessed on the **harmonised** versions where harmonisation changed the machinery.
 The scores are the coordinator's; the tables behind them are published with the scores.
+
+## Owner's rules of 2026-12-09 (late): data preparation without modelx; EBS BEL case added
+
+These govern over anything earlier in this file that conflicts.
+
+**1. Data preparation inside each platform.** Owner: "All data preparation should be handled within each
+platform without any reliance on live modelx." Until now the five challengers started from files written
+by a live modelx run (`formulas.json`, `refs.json`, `data.json`, `data/*.bin`, `types.json`, and a Cell set
+pruned to what that run evaluated). That made every challenger depend on the modelx front end without
+paying for it. From now on:
+
+- A platform starts from the stored model folder and its CSV inputs (`pilot-package/models/`) and from
+  nothing a modelx run wrote. Task text: `PILOT-TASK-P.md` (90 minutes; branches `pilot/prep-<platform>`).
+- The front end is scored like everything else: its code is machinery the platform owns (C9), code written
+  for one model is model code (C9, and it weakens C8 because a new model should need none), each outside
+  dependency at prepare or run time is an operational dependency (C9), and preparation time is part of
+  the edit, build, run measurements (C5), reported apart from build time.
+- For the incumbent modelx is the platform: it may read the model with modelx, and that reading, the
+  sample run its type learning needs, and their time are counted the same way.
+- Reference results made with modelx remain the yardstick for checking only.
+- Sizes, complexity evidence and the independent benchmark are taken on the code with the front ends
+  merged, not on the code that reads modelx-written inputs.
+
+**2. EBS BEL case with monthly portfolio interaction (task E).** Owner: "I want to add to platform
+selection EBS BEL case with portfolio interaction on monthly basis." Taken to mean: the liability and
+the asset portfolio advance together month by month and each needs the other's result (the portfolio pays
+the month's liability cash flow by selling or reinvesting; the portfolio's earned rate enters the
+liability's credited rate for the next month), and the BEL is the opening asset amount that just funds
+the liabilities, solved per scenario. Specification, inputs, a reference that does not use modelx and a
+checker are being prepared under `round2/ebs/`; the task is reviewed independently before it goes to the
+platforms. Scoring: its result joins correctness (C1), its run time joins performance (C4) as a fifth
+measured case, and its code joins the complexity sizes (C9). The weights of the criteria do not change
+unless the owner says so; within C4 the cases are averaged with equal weight.
