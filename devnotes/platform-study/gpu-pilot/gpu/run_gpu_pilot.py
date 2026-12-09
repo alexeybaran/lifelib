@@ -268,13 +268,16 @@ def table(res):
                 okc = ok(cn) if prec == "float64" else "-"
                 L.append(f"| {model.upper()} | {N:,} | {prec} | {fmt(c1)} | {fmt(cn)} | {fmt(rn)} | {fmt(ga)} | {fmt(gb)} | "
                          f"{pa} | {pb} | {sp_(ga)} / {sp_(gb)} | {okc} / {ok(ga)} / {ok(gb)} |")
-    L += ["", "## Transfers, compile and device memory (route a)", "",
-          "| model | policies | precision | NVRTC compile s | host-to-device s | kernel s | device-to-host s | chunk | "
-          "device data MB | peak device allocation MB |", "|---|---|---|---|---|---|---|---|---|---|"]
+    L += ["", "## Compile, transfers and device memory", "",
+          "Route a: compile = NVRTC; route b: compile = ILGPU kernel load (IL to PTX and module load).", "",
+          "| model | policies | precision | route | compile s | host-to-device s | kernel s | device-to-host s | chunk | "
+          "device data MB | peak device allocation MB |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     for c in cases:
-        if c["route"] == "gpu_a_cupy" and "error" not in c:
-            L.append(f"| {c['model'].upper()} | {c['size']:,} | {c['precision']} | {c['compile_s']:.2f} | {c['h2d_s']:.3f} | "
-                     f"{c['best_s']:.3f} | {c['d2h_s']:.4f} | {c['chunk']} | {c['device_data_mb']:.1f} | {c['peak_device_alloc_mb']:.0f} |")
+        if c["route"] in ("gpu_a_cupy", "gpu_b_ilgpu") and "error" not in c:
+            dd = c.get("device_data_mb", c.get("data_bytes", 0) / 2 ** 20)
+            L.append(f"| {c['model'].upper()} | {c['size']:,} | {c['precision']} | {'a' if c['route'] == 'gpu_a_cupy' else 'b'} | "
+                     f"{c['compile_s']:.2f} | {c['h2d_s']:.3f} | {c['best_s']:.3f} | {c['d2h_s']:.4f} | {c['chunk']} | "
+                     f"{dd:.1f} | {c['peak_device_alloc_mb']:.0f} |")
     errs = [c for c in cases if "error" in c]
     if errs:
         L += ["", "## Errors", ""] + [f"- {c['model']} {c['size']} {c['route']} {c.get('precision', '')}: {c['error'][:500]}"

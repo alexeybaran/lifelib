@@ -60,5 +60,67 @@
    "max_rel_diff": 0.00013958486073356943,
    "max_rel_diff_significant": 2.4613925831887283e-05
   }
+ },
+ "ulsg/double": {
+  "build_s": 1.3866628129999299,
+  "shipped": {
+   "run_s": 31.1222005,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "values": 102195,
+   "within_tolerance": 102195,
+   "bit_equal": 102195,
+   "max_rel_diff": 0.0,
+   "max_rel_diff_significant": 0.0
+  },
+  "256": {
+   "run_s": 62.0484161,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "values": 11355,
+   "within_tolerance": 11355,
+   "bit_equal": 9494,
+   "max_rel_diff": 1.8921562475624374e-14,
+   "max_rel_diff_significant": 2.461136856228144e-15
+  }
+ },
+ "ulsg/float": {
+  "build_s": 1.2603691209997123,
+  "shipped": {
+   "run_s": 34.1805047,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "values": 102195,
+   "within_tolerance": 85336,
+   "bit_equal": 81834,
+   "max_rel_diff": 0.0397281489749983,
+   "max_rel_diff_significant": 0.006713456865286885
+  },
+  "256": {
+   "run_s": 58.1517906,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "values": 11355,
+   "within_tolerance": 6658,
+   "bit_equal": 6184,
+   "max_rel_diff": 0.0007443381835657547,
+   "max_rel_diff_significant": 0.0004964284064160142
+  }
  }
 }
