@@ -424,3 +424,12 @@ layer is either translated automatically from the `Data` formulas or written nat
 one model counts as model code, with lines and working time per model reported. The task P results are
 kept as a record only and are not scored. Open for the owner: whether the Python-written formula
 translators themselves are acceptable as a build dependency.
+
+**Correction to rule 2 (same day): task E is the existing prototype, not a new design.** Owner: "Don't
+make anything up for EBS: implement existing prototype in various platforms." The design drafted under
+`round2/ebs/` is withdrawn (never sent). Task E is the port of the existing Milestone II prototype: the
+Bermuda BEL solve on the base asset model (work package W0: `devnotes/alm/m2/w0alm.py`, `w0path.py`, the
+kernel-held book, the simple fixed-proportions policy stepped monthly, the liability link, the solver and
+its trials), with the prototype's own inputs frozen to neutral files and its own results as the reference.
+No rule, parameter or input is to be invented; where the port needs a choice the prototype does not make,
+it is listed for the owner instead of decided. Package under `round2/ebs-port/`.
