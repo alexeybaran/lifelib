@@ -114,10 +114,12 @@ cores, and keep memory bounded. Savings specific to a test set-up do not count.
     recomputation, streaming of results, querying of detail on request).
   - *Deployability*: installing and running on a user's machine and on a server or cloud
     without a toolchain; packaging; operating-system coverage; operational complexity.
-  - *Reproducing a past run*: a run made some time ago (for example a year) can be reproduced
-    exactly later. That needs the model, inputs, assumptions, engine and dependency versions
-    to be pinned and recoverable, results that do not depend on the machine, thread count or
-    library build, and a platform whose old versions stay installable and runnable.
+  - *Reproducing a past run* (clarified by the owner, 2026-12-09): results of an older version
+    of a model can be reproduced later, to within a tolerance, possibly in a different
+    environment set-up (for a Python platform, by installing the older packages). Exact bits
+    are not the requirement. This is a qualitative assessment of each platform's portability
+    over time (can old versions of the language, packages and model still be installed and
+    run), not something to measure in a pilot.
 - **Open to change underneath**: the modelling framework, its compiler and its memory
   management may be modified or replaced if that serves the objective.
 
