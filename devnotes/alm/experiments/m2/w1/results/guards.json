@@ -1,0 +1,53 @@
+{
+ "not_attached_nomx": {
+  "item": [
+   "ValueError",
+   "WBook: the WTab Reference is None: an exported or compiled model needs the path table attached before an item is made (nalm_w1.attach)"
+  ]
+ },
+ "not_attached_cy": {
+  "item": [
+   "ValueError",
+   "WBook: the WTab Reference is None: an exported or compiled model needs the path table attached before an item is made (nalm_w1.attach)"
+  ]
+ },
+ "shared_book_cy": {
+  "shared": [
+   "RuntimeError",
+   "kreal: this kernel book belongs to the item 1.0, not to 2.0: two items cannot share one book (a copied or reassigned book Reference); each item makes its own"
+  ],
+  "a_still": 1167210.097768892
+ },
+ "pickle": {
+  "book": [
+   "TypeError",
+   "WBook is one run's kernel state: a new item makes a new book; it is not pickled"
+  ],
+  "table": [
+   "TypeError",
+   "WTab is path-level kernel state (contexts, books, the value table): rebuild it from the path and tape (nalm_w1.path_tab), do not pickle it"
+  ]
+ },
+ "month_order": {
+  "pre_before_open": [
+   "RuntimeError",
+   "kreal: month 0 entered after month -2 closed (the months run in order from the opening, each once)"
+  ],
+  "close_before_plan": [
+   "RuntimeError",
+   "kreal: month 0 closed before its plan (k_plan, k_fund or k_none)"
+  ],
+  "pre_skipping": [
+   "RuntimeError",
+   "kreal: month 2 entered after month -1 closed (the months run in order from the opening, each once)"
+  ],
+  "wrong_key": [
+   "RuntimeError",
+   "kreal: this kernel book belongs to the item 7.0, not to 8.0: two items cannot share one book (a copied or reassigned book Reference); each item makes its own"
+  ],
+  "month_range": [
+   "IndexError",
+   "kreal: month 600 outside [0, 600)"
+  ]
+ }
+}

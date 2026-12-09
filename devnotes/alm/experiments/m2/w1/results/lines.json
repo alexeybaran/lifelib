@@ -1,0 +1,12 @@
+{
+ "pyx_total_lines": 2105,
+ "pyx_code_lines": 1754,
+ "parts": {
+  "order_emulation": 163,
+  "valuation_from_N2": 183,
+  "timers": 22,
+  "real_state": 1386,
+  "order_inline_in_real_state": 30
+ },
+ "pxd_code_lines": 170
+}
