@@ -1,0 +1,95 @@
+{
+ "n": 100,
+ "hidden": {
+  "kbook_blas": false,
+  "kreal_plain": 1,
+  "dot2": "-0x1.1c37937e08000p+53",
+  "plain": "-0x1.1c37937e08000p+53",
+  "A": {
+   "A:base": {
+    "x": "0x1.09a8c850ddde6p+19",
+    "status": "converged",
+    "trials": 8
+   },
+   "A:ir_up": {
+    "x": "0x1.e6731bb4db0a9p+18",
+    "status": "converged",
+    "trials": 8
+   },
+   "A:ir_down": {
+    "x": "0x1.214209aed2819p+19",
+    "status": "converged",
+    "trials": 8
+   },
+   "A:spread": {
+    "x": "0x1.009c98538f10fp+19",
+    "status": "converged",
+    "trials": 9
+   },
+   "A:fx": {
+    "x": "0x1.0990fdf50b9e2p+19",
+    "status": "converged",
+    "trials": 8
+   },
+   "A:lapse_up": {
+    "x": "0x1.1de3c448d5f6cp+19",
+    "status": "converged",
+    "trials": 11
+   }
+  }
+ },
+ "shown": {
+  "kbook_blas": true,
+  "kreal_plain": 0,
+  "dot2": "-0x1.1c37937e08000p+53",
+  "plain": "-0x1.1c37937e08000p+53",
+  "A": {
+   "A:base": {
+    "x": "0x1.09a8c850ddde8p+19",
+    "status": "converged",
+    "trials": 8
+   },
+   "A:ir_up": {
+    "x": "0x1.e6731bb4db0acp+18",
+    "status": "converged",
+    "trials": 8
+   },
+   "A:ir_down": {
+    "x": "0x1.214209aed2818p+19",
+    "status": "converged",
+    "trials": 8
+   },
+   "A:spread": {
+    "x": "0x1.009c98538f10fp+19",
+    "status": "converged",
+    "trials": 9
+   },
+   "A:fx": {
+    "x": "0x1.0990fdf50b9e3p+19",
+    "status": "converged",
+    "trials": 8
+   },
+   "A:lapse_up": {
+    "x": "0x1.1de3c448d5f6cp+19",
+    "status": "converged",
+    "trials": 11
+   }
+  }
+ },
+ "kbookb_hidden": {
+  "kbookb": "/root/alm_build/m2/w15/native_w6/nkern/kbookb.cpython-313-x86_64-linux-gnu.so",
+  "kbook_blas": false
+ },
+ "kbookb_imports": true,
+ "hidden_plain": true,
+ "hidden_converged": true,
+ "shown_blas": true,
+ "shown_equal_w14": true,
+ "hidden_differs_from_w14": [
+  "A:base",
+  "A:ir_up",
+  "A:ir_down",
+  "A:fx"
+ ],
+ "ok": true
+}

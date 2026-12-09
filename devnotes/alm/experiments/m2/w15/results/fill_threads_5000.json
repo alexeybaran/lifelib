@@ -1,0 +1,157 @@
+{
+ "n": 5000,
+ "reps": 3,
+ "rows": [
+  {
+   "nth": 1,
+   "rep": 0,
+   "base_s": 0.3547844700005953,
+   "base_digest": "a479176c961d88cfc0d851b9aadd7e059b4c94df",
+   "ir_up_s": 0.3418556019969401,
+   "ir_up_digest": "9a972f40afd4bc7cda7a5b7fd5ab4df389acc37d",
+   "spread_s": 0.10765491699930863,
+   "spread_digest": "4f48326de22096c946fede8ad11160cf9335c098"
+  },
+  {
+   "nth": 1,
+   "rep": 1,
+   "base_s": 0.3277983160005533,
+   "base_digest": "a479176c961d88cfc0d851b9aadd7e059b4c94df",
+   "ir_up_s": 0.32019945299907704,
+   "ir_up_digest": "9a972f40afd4bc7cda7a5b7fd5ab4df389acc37d",
+   "spread_s": 0.09573033600099734,
+   "spread_digest": "4f48326de22096c946fede8ad11160cf9335c098"
+  },
+  {
+   "nth": 1,
+   "rep": 2,
+   "base_s": 0.3110837740023271,
+   "base_digest": "a479176c961d88cfc0d851b9aadd7e059b4c94df",
+   "ir_up_s": 0.3142951219997485,
+   "ir_up_digest": "9a972f40afd4bc7cda7a5b7fd5ab4df389acc37d",
+   "spread_s": 0.09542854800019995,
+   "spread_digest": "4f48326de22096c946fede8ad11160cf9335c098"
+  },
+  {
+   "nth": 2,
+   "rep": 0,
+   "base_s": 0.22051095900314976,
+   "base_digest": "a479176c961d88cfc0d851b9aadd7e059b4c94df",
+   "ir_up_s": 0.25162812900089193,
+   "ir_up_digest": "9a972f40afd4bc7cda7a5b7fd5ab4df389acc37d",
+   "spread_s": 0.09882690400263527,
+   "spread_digest": "4f48326de22096c946fede8ad11160cf9335c098"
+  },
+  {
+   "nth": 2,
+   "rep": 1,
+   "base_s": 0.22513389599771472,
+   "base_digest": "a479176c961d88cfc0d851b9aadd7e059b4c94df",
+   "ir_up_s": 0.23206239999854006,
+   "ir_up_digest": "9a972f40afd4bc7cda7a5b7fd5ab4df389acc37d",
+   "spread_s": 0.0868886759999441,
+   "spread_digest": "4f48326de22096c946fede8ad11160cf9335c098"
+  },
+  {
+   "nth": 2,
+   "rep": 2,
+   "base_s": 0.23657522999928915,
+   "base_digest": "a479176c961d88cfc0d851b9aadd7e059b4c94df",
+   "ir_up_s": 0.19850298399978783,
+   "ir_up_digest": "9a972f40afd4bc7cda7a5b7fd5ab4df389acc37d",
+   "spread_s": 0.08807574700040277,
+   "spread_digest": "4f48326de22096c946fede8ad11160cf9335c098"
+  },
+  {
+   "nth": 4,
+   "rep": 0,
+   "base_s": 0.22501298299903283,
+   "base_digest": "a479176c961d88cfc0d851b9aadd7e059b4c94df",
+   "ir_up_s": 0.20019615999990492,
+   "ir_up_digest": "9a972f40afd4bc7cda7a5b7fd5ab4df389acc37d",
+   "spread_s": 0.08161776300039492,
+   "spread_digest": "4f48326de22096c946fede8ad11160cf9335c098"
+  },
+  {
+   "nth": 4,
+   "rep": 1,
+   "base_s": 0.20187275699936436,
+   "base_digest": "a479176c961d88cfc0d851b9aadd7e059b4c94df",
+   "ir_up_s": 0.2101229649997549,
+   "ir_up_digest": "9a972f40afd4bc7cda7a5b7fd5ab4df389acc37d",
+   "spread_s": 0.08724003400129732,
+   "spread_digest": "4f48326de22096c946fede8ad11160cf9335c098"
+  },
+  {
+   "nth": 4,
+   "rep": 2,
+   "base_s": 0.20457258499664022,
+   "base_digest": "a479176c961d88cfc0d851b9aadd7e059b4c94df",
+   "ir_up_s": 0.20832228300059796,
+   "ir_up_digest": "9a972f40afd4bc7cda7a5b7fd5ab4df389acc37d",
+   "spread_s": 0.07706758299900685,
+   "spread_digest": "4f48326de22096c946fede8ad11160cf9335c098"
+  }
+ ],
+ "summary": {
+  "1": {
+   "base_s": {
+    "median": 0.3277983160005533,
+    "lo": 0.3110837740023271,
+    "hi": 0.3547844700005953
+   },
+   "ir_up_s": {
+    "median": 0.32019945299907704,
+    "lo": 0.3142951219997485,
+    "hi": 0.3418556019969401
+   },
+   "spread_s": {
+    "median": 0.09573033600099734,
+    "lo": 0.09542854800019995,
+    "hi": 0.10765491699930863
+   },
+   "same_tables": true
+  },
+  "2": {
+   "base_s": {
+    "median": 0.22513389599771472,
+    "lo": 0.22051095900314976,
+    "hi": 0.23657522999928915
+   },
+   "ir_up_s": {
+    "median": 0.23206239999854006,
+    "lo": 0.19850298399978783,
+    "hi": 0.25162812900089193
+   },
+   "spread_s": {
+    "median": 0.08807574700040277,
+    "lo": 0.0868886759999441,
+    "hi": 0.09882690400263527
+   },
+   "same_tables": true
+  },
+  "4": {
+   "base_s": {
+    "median": 0.20457258499664022,
+    "lo": 0.20187275699936436,
+    "hi": 0.22501298299903283
+   },
+   "ir_up_s": {
+    "median": 0.20832228300059796,
+    "lo": 0.20019615999990492,
+    "hi": 0.2101229649997549
+   },
+   "spread_s": {
+    "median": 0.08161776300039492,
+    "lo": 0.07706758299900685,
+    "hi": 0.08724003400129732
+   },
+   "same_tables": true
+  }
+ },
+ "loadavg": [
+  3.46484375,
+  3.07373046875,
+  2.69482421875
+ ]
+}

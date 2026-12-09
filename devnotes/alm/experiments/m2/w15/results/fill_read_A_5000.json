@@ -1,0 +1,29 @@
+[
+ {
+  "id": "A:base",
+  "filled": 935314,
+  "copied": 0,
+  "lazy_after_fill": 14960,
+  "lazy_only": 950274,
+  "unread": 0,
+  "same_x": true
+ },
+ {
+  "id": "A:ir_up",
+  "filled": 935314,
+  "copied": 0,
+  "lazy_after_fill": 10246,
+  "lazy_only": 945560,
+  "unread": 0,
+  "same_x": true
+ },
+ {
+  "id": "A:spread",
+  "filled": 935314,
+  "copied": 0,
+  "lazy_after_fill": 11426,
+  "lazy_only": 946740,
+  "unread": 0,
+  "same_x": true
+ }
+]

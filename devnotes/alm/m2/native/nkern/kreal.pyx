@@ -36,8 +36,8 @@ month t truncates the registry and the order to the state before month t (later 
 records become stale; Cells are not recomputed in a compiled model).
 """
 from libc.stdlib cimport malloc, calloc, realloc, free, qsort
-from libc.string cimport memset, memcpy
-from libc.math cimport fabs, exp, fma, isfinite
+from libc.string cimport memset, memcpy, memcmp, memchr
+from libc.math cimport fabs, exp, fma, isfinite, log, pow, NAN
 from libc.limits cimport INT_MIN
 from posix.time cimport clock_gettime, timespec, CLOCK_MONOTONIC
 from cpython.pycapsule cimport PyCapsule_GetPointer, PyCapsule_GetName
@@ -348,6 +348,8 @@ cdef void _bkc(BkC *c, NBook nb) noexcept:
 
 cdef void _cxc(CxC *c, MarketContext mk):
     c.obj = <void *>mk
+    c.nz = NULL
+    c.ni = NULL
     c.date = mk.date
     c.spot_day = mk.spot_day
     c.rep = mk.rep
@@ -370,6 +372,427 @@ cdef void _cxc(CxC *c, MarketContext mk):
     c.fix_n = mk.fix_n
 
 
+# ------------------------------------------------------------------ W15: markets from plain arrays
+# marketlib/context.py's discount factors (``MarketContext.df``: ``_lnp_plain``, ``_spread_value``,
+# ``df_spread``, ``implied_rate``, ``compound_factor``, ``locate``), statement for statement, on a
+# node's zero-rate rows read in place: the per-node slopes and log discount factors the context
+# stores are the same expressions, recomputed where they are used (no per-node arrays).
+
+cdef inline double _cfac(double r, int comp, int freq, double t) noexcept nogil:
+    cdef double f = freq
+    if comp == 0:
+        return 1.0 + r * t
+    elif comp == 1:
+        return pow(1.0 + r / f, f * t)
+    return exp(r * t)
+
+
+cdef inline double _irate(double compound, int comp, int freq, double t) noexcept nogil:
+    cdef double f = freq
+    if compound == 1.0:
+        return 0.0
+    if comp == 0:
+        return (compound - 1.0) / t
+    elif comp == 1:
+        return (pow(compound, 1.0 / (f * t)) - 1.0) * f
+    return log(compound) / t
+
+
+cdef inline int _locate(const double *grid, int n, double tau) noexcept nogil:
+    cdef int lo, hi, mid
+    if tau < grid[0]:
+        return 0
+    if tau > grid[n - 1]:
+        return n - 2
+    lo = 0
+    hi = n - 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if tau < grid[mid]:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo - 1
+
+
+cdef inline double _nslope(const NInfo *ni, const double *zc, int c, int g) noexcept nogil:
+    cdef const double *gv = ni.grid
+    if ni.interp == 0 or ni.kind[c] == 2:
+        return (zc[g + 1] - zc[g]) / (gv[g + 1] - gv[g])
+    return ((-zc[g + 1] * gv[g + 1]) - (-zc[g] * gv[g])) / (gv[g + 1] - gv[g])
+
+
+cdef inline double _nlnp(const NInfo *ni, const double *z, int c, double tau) noexcept nogil:
+    cdef int n = ni.G, i
+    cdef const double *zc = z + <long long>c * n
+    cdef const double *gv = ni.grid
+    cdef double r, tl, zmax, inst
+    if tau < 0.0:
+        return NAN
+    if tau == 0.0:
+        return 0.0
+    tl = gv[n - 1]
+    if ni.interp == 0:
+        if tau <= tl:
+            i = _locate(gv, n, tau)
+            r = zc[i] + (tau - gv[i]) * _nslope(ni, zc, c, i)
+        else:
+            zmax = zc[n - 1]
+            inst = zmax + tl * _nslope(ni, zc, c, n - 2)
+            r = (zmax * tl + inst * (tau - tl)) / tau
+        return -r * tau
+    if tau <= tl:
+        i = _locate(gv, n, tau)
+        return -zc[i] * gv[i] + (tau - gv[i]) * _nslope(ni, zc, c, i)
+    return -zc[n - 1] * gv[n - 1] + (tau - tl) * _nslope(ni, zc, c, n - 2)
+
+
+cdef inline double _nspread(const NInfo *ni, const double *z, int c, double tau) noexcept nogil:
+    cdef int n = ni.G, i
+    cdef const double *zc = z + <long long>c * n
+    if tau >= ni.grid[n - 1]:
+        return zc[n - 1]
+    i = _locate(ni.grid, n, tau)
+    return zc[i] + (tau - ni.grid[i]) * _nslope(ni, zc, c, i)
+
+
+cdef double _ndf_spread(const NInfo *ni, const double *z, int c, double tau, double extra,
+                        int comp, int freq) noexcept nogil:
+    cdef int b = c
+    cdef double s = extra, zr, rc
+    if tau < 0.0:
+        return NAN
+    if tau == 0.0:
+        return 1.0
+    if ni.kind[c] == 2:
+        b = ni.base[c]
+        s = _nspread(ni, z, c, tau) + extra
+        if comp < 0:
+            comp = ni.scomp[c]
+            freq = ni.sfreq[c]
+    elif comp < 0:
+        comp = 2
+    zr = _irate(1.0 / exp(_nlnp(ni, z, b, tau)), comp, freq, tau) + s
+    rc = _irate(_cfac(zr, comp, freq, tau), 2, -1, tau)
+    return exp(-rc * tau)
+
+
+cdef double ndf(const NInfo *ni, const double *z, int c, double tau) noexcept nogil:
+    """``MarketContext.df(c, tau)`` of the node whose zero rates are ``z`` [roles, grid]."""
+    if ni.kind[c] == 2:
+        return _ndf_spread(ni, z, c, tau, 0.0, -1, 0)
+    return exp(_nlnp(ni, z, c, tau))
+
+
+cdef inline double _cdf(CxC *m, int c, double tau) noexcept nogil:
+    if m.obj == NULL:
+        return ndf(m.ni, m.nz, c, tau)
+    return DF(m.obj, c, tau, 0)
+
+
+cdef inline double _clnp(const double *gv, int n, const double *z, double tau,
+                         int interp) noexcept nogil:
+    """``scenariolib.curves.lnp`` of one tau (NumPy's elementwise arithmetic, in C)."""
+    cdef int lo = 0, hi = n, mid, i
+    cdef double tl = gv[n - 1], r, inst, s
+    if tau == 0.0:
+        return 0.0
+    while lo < hi:                      # searchsorted(grid, tau, 'right')
+        mid = (lo + hi) // 2
+        if gv[mid] <= tau:
+            lo = mid + 1
+        else:
+            hi = mid
+    i = lo - 1
+    if i < 0:
+        i = 0
+    if i > n - 2:
+        i = n - 2
+    if interp == 0:
+        if tau <= tl:
+            r = z[i] + (tau - gv[i]) * ((z[i + 1] - z[i]) / (gv[i + 1] - gv[i]))
+        else:
+            inst = z[n - 1] + tl * ((z[n - 1] - z[n - 2]) / (gv[n - 1] - gv[n - 2]))
+            r = (z[n - 1] * tl + inst * (tau - tl)) / tau
+        return -r * tau
+    if tau <= tl:
+        s = ((-z[i + 1] * gv[i + 1]) - (-z[i] * gv[i])) / (gv[i + 1] - gv[i])
+        return (-z[i] * gv[i]) + (tau - gv[i]) * s
+    s = ((-z[n - 1] * gv[n - 1]) - (-z[n - 2] * gv[n - 2])) / (gv[n - 1] - gv[n - 2])
+    return (-z[n - 1] * gv[n - 1]) + (tau - tl) * s
+
+
+cdef class NMarket:
+    """W15: one scenario's market for the kernel, built from plain arrays with no Python object
+    per node: the zero curves [nodes, roles, grid] (read in place), FX [nodes, currencies], the
+    nodes' dates and FX spot lags, the fixing table [index, day] from ``fix_base``.  Node i is
+    what ``marketlib.make_context(info, path, i, Shock('none'), n_table, fixings)`` gives on the
+    same arrays: the same discount factors (``ndf``), the quote for the spot date (``fxq``, set by
+    ``set_fxq`` from ``quote_logdiff``: NumPy's ``exp`` is applied by the caller, as ``_quote``
+    applies it) and the fixing table seen up to the node's date."""
+
+    def __init__(self, zero, fx, grid, kind, base, scomp, sfreq, disc_of, int rep, int interp,
+                 int memo_days, date, spot, fix_table, int fix_base):
+        cdef const double[:, :, ::1] zv = zero
+        cdef const double[:, ::1] fv = fx
+        cdef const double[::1] gv = grid
+        cdef const int[::1] kv = kind, bv = base, cv = scomp, qv = sfreq, dv = date, sv = spot
+        cdef const int[:, ::1] dov = disc_of
+        cdef const double[:, ::1] xv
+        self.N, self.R, self.G = zv.shape[0], zv.shape[1], zv.shape[2]
+        self.K = fv.shape[1]
+        if (fv.shape[0] != self.N or gv.shape[0] != self.G or kv.shape[0] != self.R
+                or bv.shape[0] != self.R or cv.shape[0] != self.R or qv.shape[0] != self.R
+                or dov.shape[0] != self.K or dov.shape[1] != self.K or dv.shape[0] != self.N
+                or sv.shape[0] != self.N or self.G < 2):
+            raise ValueError('kreal.NMarket: zero [N, R, G], fx [N, K], grid [G], role codes [R], '
+                             'disc_of [K, K], date and spot [N]')
+        self.keep = (zero, fx, grid, kind, base, scomp, sfreq, disc_of, date, spot, fix_table)
+        self.z = &zv[0, 0, 0]
+        self.fxa = &fv[0, 0]
+        self.ni.grid = &gv[0]
+        self.ni.G = self.G
+        self.ni.interp = interp
+        self.ni.kind = &kv[0]
+        self.ni.base = &bv[0]
+        self.ni.scomp = &cv[0]
+        self.ni.sfreq = &qv[0]
+        self.disc_of = &dov[0, 0]
+        self.date = &dv[0]
+        self.spot = &sv[0]
+        self.rep = rep
+        self.rep_curve = dov[rep, rep]
+        self.interp = interp
+        self.memo_days = memo_days
+        if fix_table is None:
+            self.fix = NULL
+            self.fix_s0 = 0
+            self.fix_cols = 0
+            self.fix_base = 0
+        else:
+            xv = fix_table
+            self.fix = &xv[0, 0] if xv.shape[0] > 0 and xv.shape[1] > 0 else NULL
+            self.fix_s0 = xv.strides[0]
+            self.fix_cols = xv.shape[1]
+            self.fix_base = fix_base
+        self.fxq = <double *>calloc(max(self.N * self.K, 1), sizeof(double))
+        if self.fxq == NULL:
+            raise MemoryError()
+        self.has_fxq = 0
+
+    def __dealloc__(self):
+        free(self.fxq)
+
+    def __reduce__(self):
+        raise TypeError('NMarket is path-level kernel state: rebuild it from the arrays')
+
+    def quote_logdiff(self, int quote_convention=0):
+        """(d, use) [N, K]: ``_quote``'s exponent l_k - l_rep (``curves.lnp`` at the spot lag on
+        the curve of k collateralised in the reporting currency, and on the reporting curve) and
+        where ``_quote`` applies it (not the reporting currency, a curve defined, a spot lag)."""
+        d = np.zeros((self.N, self.K))
+        use = np.zeros((self.N, self.K), np.bool_)
+        cdef double[:, ::1] dv = d
+        cdef unsigned char[:, ::1] uv = use.view(np.uint8)
+        cdef int i, k, ck
+        cdef double tau, lrep
+        cdef long long RG = <long long>self.R * self.G
+        for i in range(self.N):
+            if quote_convention or self.spot[i] == 0:
+                continue
+            tau = self.spot[i] / 365.0
+            lrep = _clnp(self.ni.grid, self.G, self.z + i * RG + self.rep_curve * self.G, tau,
+                         self.interp)
+            for k in range(self.K):
+                ck = self.disc_of[k * self.K + self.rep]
+                if k == self.rep or ck < 0:
+                    continue
+                dv[i, k] = _clnp(self.ni.grid, self.G, self.z + i * RG + ck * self.G, tau,
+                                 self.interp) - lrep
+                uv[i, k] = 1
+        return d, use
+
+    def set_fxq(self, q):
+        """The quotes for the spot date [N, K] (``_quote``)."""
+        cdef const double[:, ::1] qv = q
+        cdef int i, k
+        if qv.shape[0] != self.N or qv.shape[1] != self.K:
+            raise ValueError('kreal.NMarket.set_fxq: [N, K]')
+        for i in range(self.N):
+            for k in range(self.K):
+                self.fxq[i * self.K + k] = qv[i, k]
+        self.has_fxq = 1
+
+    def fxq_array(self):
+        return np.array([[self.fxq[i * self.K + k] for k in range(self.K)]
+                         for i in range(self.N)])
+
+    def fx_today(self):
+        """``MarketContext.fx_today(k)`` of every node [N, K]."""
+        if not self.has_fxq:
+            raise ValueError('kreal.NMarket: set_fxq first')
+        out = np.empty((self.N, self.K))
+        cdef double[:, ::1] ov = out
+        cdef int i, k
+        cdef double a, tau
+        cdef long long RG = <long long>self.R * self.G
+        cdef const double *zi
+        for i in range(self.N):
+            zi = self.z + i * RG
+            tau = self.spot[i] / 365.0
+            for k in range(self.K):
+                if k == self.rep:
+                    ov[i, k] = 1.0
+                    continue
+                a = self.fxq[i * self.K + k] * ndf(&self.ni, zi, self.rep_curve, tau)
+                ov[i, k] = a / ndf(&self.ni, zi, self.disc_of[k * self.K + self.rep], tau)
+        return out
+
+    def df(self, int i, int c, double tau):
+        """``MarketContext.df(c, tau)`` of node i (checks)."""
+        if not (0 <= i < self.N and 0 <= c < self.R):
+            raise IndexError((i, c))
+        return ndf(&self.ni, self.z + i * <long long>self.R * self.G, c, tau)
+
+    cdef void cxc(self, CxC *c, int i) noexcept:
+        cdef int n
+        c.obj = NULL
+        c.nz = self.z + i * <long long>self.R * self.G
+        c.ni = &self.ni
+        c.date = self.date[i]
+        c.spot_day = self.spot[i]
+        c.rep = self.rep
+        c.rep_curve = self.rep_curve
+        c.memo_days = self.memo_days
+        c.memo = NULL
+        c.memo_stride = 0
+        c.fxq = &self.fxq[i * self.K]
+        n = self.date[i] - self.fix_base + 1
+        if n > self.fix_cols:
+            n = self.fix_cols
+        if n < 0 or self.fix == NULL:
+            n = 0
+        c.fix = <const char *>self.fix if n > 0 else NULL
+        c.fix_s0 = self.fix_s0
+        c.fix_s1 = sizeof(double)
+        c.fix_base = self.fix_base
+        c.fix_n = n
+
+
+def fixing_logdiff(zero, grid, const long long[::1] nd, int start, int ndays, roles, lags,
+                   tenors, int interp):
+    """``marketlib.fixings.build``'s exponent for every index and day start .. start + ndays - 1:
+    l1 - l2 = lnp(t1) - lnp(t2) on the projection curve of the last node on or before the day
+    (``curves.lnp``, NumPy's elementwise arithmetic in C); the caller applies ``np.expm1`` and
+    the index's year fraction, as ``build`` does."""
+    cdef const double[:, :, ::1] zv = zero
+    cdef const double[::1] gv = grid
+    cdef int nix = len(roles), ix, c, lag, N = nd.shape[0], G = gv.shape[0], i, lo, hi, mid
+    cdef long long d, day
+    cdef double t1, t2, tdy
+    out = np.empty((nix, ndays))
+    cdef double[:, ::1] ov = out
+    cdef const double *z
+    for ix in range(nix):
+        c = roles[ix]
+        lag = lags[ix]
+        tdy = tenors[ix] / 365.0
+        i = 0
+        for d in range(ndays):
+            day = start + d
+            lo = 0                      # clip(searchsorted(nd, day, 'right') - 1, 0, N - 1)
+            hi = N
+            while lo < hi:
+                mid = (lo + hi) // 2
+                if nd[mid] <= day:
+                    lo = mid + 1
+                else:
+                    hi = mid
+            i = lo - 1
+            if i < 0:
+                i = 0
+            if i > N - 1:
+                i = N - 1
+            t1 = <double>(day + lag - nd[i]) / 365.0
+            t2 = t1 + tdy
+            z = &zv[i, c, 0]
+            ov[ix, d] = _clnp(&gv[0], G, z, t1, interp) - _clnp(&gv[0], G, z, t2, interp)
+    return out
+
+
+def sparse_receipts(const long long[::1] cf_lo, const int[::1] cf_month, const int[::1] cf_kind,
+                    const double[::1] cf_amount, const int[::1] cf_fixing_date,
+                    const double[::1] cf_gearing, const double[::1] cf_spread,
+                    const double[::1] cf_accrual_period, const double[::1] cf_nominal,
+                    const int[::1] lg_index, fix_table, int fix_base, int m0, int nm,
+                    int shift):
+    """``kbook.sparse_rows(assetlib.receipts(att, fix, m0, nm))`` without the dense table:
+    per leg, the cash per unit paid in model months m0 .. m0 + nm - 1 (``legkern.leg_receipts``:
+    flows added in their order to 0.0), its nonzero months ascending (+ ``shift``) and values."""
+    cdef const double[:, ::1] fx = fix_table
+    cdef long long nleg = cf_lo.shape[0] - 1, l, q, k = 0, cap = 1024
+    cdef int m, mn, mx, ix, fi, nf = fx.shape[1], err = 0
+    cdef double F
+    cdef double *acc = <double *>calloc(max(nm, 1), sizeof(double))
+    cdef int *bm = <int *>malloc(cap * sizeof(int))
+    cdef double *bv = <double *>malloc(cap * sizeof(double))
+    lo = np.zeros(nleg + 1, np.int64)
+    cdef long long[::1] lov = lo
+    if acc == NULL or bm == NULL or bv == NULL:
+        free(acc); free(bm); free(bv)
+        raise MemoryError()
+    try:
+        for l in range(nleg):
+            ix = lg_index[l]
+            mn = nm
+            mx = -1
+            for q in range(cf_lo[l], cf_lo[l + 1]):
+                m = cf_month[q] - m0
+                if m < 0 or m >= nm:
+                    continue
+                if cf_kind[q] == FIXED:
+                    acc[m] += cf_amount[q]
+                else:
+                    fi = cf_fixing_date[q] - fix_base
+                    if fi < 0 or fi >= nf:
+                        err = 1
+                        continue
+                    F = fx[ix, fi]
+                    if F != F:
+                        err = 1
+                        continue
+                    acc[m] += (cf_gearing[q] * F + cf_spread[q]) * cf_accrual_period[q] * cf_nominal[q]
+                if m < mn:
+                    mn = m
+                if m > mx:
+                    mx = m
+            for m in range(mn, mx + 1):
+                if acc[m] != 0.0:
+                    if k == cap:
+                        cap *= 2
+                        bm = <int *>realloc(bm, cap * sizeof(int))
+                        bv = <double *>realloc(bv, cap * sizeof(double))
+                        if bm == NULL or bv == NULL:
+                            raise MemoryError()
+                    bm[k] = m + shift
+                    bv[k] = acc[m]
+                    k += 1
+                acc[m] = 0.0
+            lov[l + 1] = k
+        if err:
+            raise ValueError('missing fixing in receipts')
+        mo = np.empty(k, np.int32)
+        va = np.empty(k)
+        if k:
+            memcpy(<void *><size_t>mo.ctypes.data, bm, k * sizeof(int))
+            memcpy(<void *><size_t>va.ctypes.data, bv, k * sizeof(double))
+    finally:
+        free(acc)
+        free(bm)
+        free(bv)
+    return lo, mo, va
+
+
 cdef inline double _dfd_c(CxC *m, int c, int day, Scr *sc) noexcept nogil:
     cdef double x
     cdef long long k
@@ -377,12 +800,12 @@ cdef inline double _dfd_c(CxC *m, int c, int day, Scr *sc) noexcept nogil:
         k = c * m.memo_days + day
         x = sc.m[k]
         if x == 0.0:
-            x = DF(m.obj, c, day / 365.0, 0)
+            x = _cdf(m, c, day / 365.0)
             sc.m[k] = x
             sc.used[sc.nused] = k
             sc.nused += 1
         return x
-    return DF(m.obj, c, day / 365.0, 0)
+    return _cdf(m, c, day / 365.0)
 
 
 cdef inline void _sc_clear(Scr *sc) noexcept nogil:
@@ -447,6 +870,7 @@ cdef class WTab:
         cdef long long nb_
         cdef NBook nb
         cdef MarketContext mk
+        cdef NMarket nm_
         cdef Src *S
         self.keep = d
         self.T, self.C, self.NS, self.REP, self.v0 = d['T'], d['C'], d['NS'], d['REP'], d['v0']
@@ -454,7 +878,8 @@ cdef class WTab:
             raise ValueError('kreal: fewer than 16 currencies and netting sets')
         T = self.T
         self.books = list(d['books'])
-        self.ctxs = list(d['ctxs'])
+        self.market = d.get('market')
+        self.ctxs = None if self.market is not None else list(d['ctxs'])
         self.nsrc = len(self.books)
         m0 = np.ascontiguousarray(d['m0'], np.int64)
         rmaj = np.ascontiguousarray(d.get('rowmaj', np.zeros(len(d['books']), np.int32)), np.int32)
@@ -481,6 +906,7 @@ cdef class WTab:
             S.pvc = <double *>calloc(max(nb_, 1), sizeof(double))
             S.pvd = <double *>calloc(max(nb_, 1), sizeof(double))
             S.has = <unsigned char *>calloc(max(nb_, 1), 1)
+            S.full = <unsigned char *>calloc(max(T - S.m0, 1), 1)
             S.lv = <double *>calloc(max((T - S.m0) * <long long>S.nleg, 1), sizeof(double))
             lo_, mo_, va_ = Rlo[s], Rm[s], Rv[s]
             if not (lo_.dtype == np.int64 and mo_.dtype == np.int32 and va_.dtype == np.float64
@@ -494,15 +920,25 @@ cdef class WTab:
                 self.rsrc[S.roff + i] = s
         self.cx = <CxC *>calloc(T + 1, sizeof(CxC))
         self.memo_n = 0
-        for i in range(T + 1):
-            mk = <MarketContext>self.ctxs[i]
-            _cxc(&self.cx[i], mk)
-            self.memo_n = max(self.memo_n, mk.n_curves * max(mk.memo_days, 1))
+        if self.market is not None:     # W15: the market from plain arrays (NMarket)
+            nm_ = <NMarket?>self.market
+            if nm_.N != T + 1 or not nm_.has_fxq:
+                raise ValueError(f'kreal: the market has {nm_.N} nodes (T + 1 = {T + 1}) '
+                                 'and needs its FX quotes (set_fxq)')
+            for i in range(T + 1):
+                nm_.cxc(&self.cx[i], i)
+            self.memo_n = nm_.R * max(nm_.memo_days, 1)
+        else:
+            for i in range(T + 1):
+                mk = <MarketContext>self.ctxs[i]
+                _cxc(&self.cx[i], mk)
+                self.memo_n = max(self.memo_n, mk.n_curves * max(mk.memo_days, 1))
         self.sc.m = <double *>calloc(self.memo_n, sizeof(double))
         self.sc.used = <long long *>malloc(self.memo_n * sizeof(long long))
         self.sc.nused = 0
         self.sc_t = INT_MIN
-        _check_df(self)
+        if self.market is None:
+            _check_df(self)
         for k in ('lp', 'liq', 'dtype', 'pkccy', 'net', 'dc', 'hprec', 'hpsal', 'org0', 'org1',
                   'cls'):
             if len(d[k]) != self.nrow:
@@ -609,6 +1045,8 @@ cdef class WTab:
                 free(self.src[s].dn_p)
                 free(self.src[s].mt_lo)
                 free(self.src[s].mt_p)
+                free(self.src[s].dr_p)
+                free(self.src[s].full)
             free(self.src)
         free(self.rsrc)
         free(self.cx)
@@ -646,6 +1084,24 @@ cdef class WTab:
                 self.cur[S.loff + i] = S.bk.cf_lo[i]
                 self.curd[S.loff + i] = INT_MIN
         self.n_valued = 0
+
+    def table_digest(self):
+        """sha1 of the value table (per source: flags, pv, pvc, pvd, leg values; W15 checks)."""
+        import hashlib
+        cdef int s
+        cdef Src *S
+        cdef long long n, nl
+        h = hashlib.sha1()
+        for s in range(self.nsrc):
+            S = &self.src[s]
+            n = (self.T - S.m0) * <long long>S.npkg
+            nl = (self.T - S.m0) * <long long>S.nleg
+            h.update((<char *>S.has)[:n] if n else b'')
+            h.update((<char *>S.pv)[:n * 8] if n else b'')
+            h.update((<char *>S.pvc)[:n * 8] if n else b'')
+            h.update((<char *>S.pvd)[:n * 8] if n else b'')
+            h.update((<char *>S.lv)[:nl * 8] if nl else b'')
+        return h.hexdigest()
 
     def pvc_of(self, long long g, int t):
         """Per-unit value of the cash part of global row g at month t (valued if needed)."""
@@ -716,6 +1172,23 @@ cdef int _build_lists(WTab tb, int s) except -1:
             if tb.net[S.roff + p] >= 0:
                 S.dn_p[k] = p
                 k += 1
+        # W15: rows with a derivative leg, ascending
+        S.ndr = 0
+        for p in range(S.npkg):
+            for e in range(b.pk_lo[p], b.pk_lo[p + 1]):
+                if tb.lder[S.loff + b.pk_leg[e]]:
+                    S.ndr += 1
+                    break
+        S.dr_p = <int *>malloc(max(S.ndr, 1) * sizeof(int))
+        if S.dr_p == NULL:
+            raise MemoryError()
+        k = 0
+        for p in range(S.npkg):
+            for e in range(b.pk_lo[p], b.pk_lo[p + 1]):
+                if tb.lder[S.loff + b.pk_leg[e]]:
+                    S.dr_p[k] = p
+                    k += 1
+                    break
         # maturity month: the first t in [0, T) with lp <= date[t + 1] (dates rise), T if none
         S.mt_p = <int *>malloc(max(S.npkg, 1) * sizeof(int))
         if S.mt_p == NULL:
@@ -855,11 +1328,63 @@ cdef int _val(WTab tb, long long g, int t) except -1:
     return 0
 
 
+cdef inline void _copy_row(Src *S, const Src *B, long long p, long long ti,
+                           long long ix) noexcept nogil:
+    """W15: row p's values at table month ti copied from the base table B (same book)."""
+    cdef BkC *nb = &S.bk
+    cdef long long e, lx
+    S.pv[ix] = B.pv[ix]
+    S.pvc[ix] = B.pvc[ix]
+    S.pvd[ix] = B.pvd[ix]
+    for e in range(nb.pk_lo[p], nb.pk_lo[p + 1]):
+        lx = _lx(S, ti, nb.pk_leg[e])
+        S.lv[lx] = B.lv[lx]
+    S.has[ix] = 1
+
+
+cdef inline void _conv_row(Src *S, const Src *B, CxC *mk, long long p, long long ti,
+                           long long ix, Scr *sc) noexcept nogil:
+    """W15: row p at table month ti from the base table's leg values (its curves and fixings
+    unchanged): ``_val_core``'s conversion to the reporting currency on this market (its quotes
+    for the spot date), statement for statement."""
+    cdef BkC *nb = &S.bk
+    cdef long long e, l
+    cdef int c, sd = mk.spot_day
+    cdef double v, Prep, x0 = 0.0, x1 = 0.0, x2 = 0.0, w0, w1, w2, dfc
+    Prep = _dfd_c(mk, mk.rep_curve, sd, sc)
+    for e in range(nb.pk_lo[p], nb.pk_lo[p + 1]):
+        l = nb.pk_leg[e]
+        v = B.lv[_lx(S, ti, l)]
+        if nb.lg_ccy[l] == mk.rep:
+            x0 += nb.pk_ratio[e] * v
+            x1 += nb.pk_cash_ratio[e] * v
+            x2 += nb.pk_deriv_ratio[e] * v
+            continue
+        c = nb.lg_disc[l]
+        dfc = _dfd_c(mk, c, sd, sc)
+        w0 = nb.pk_ratio[e] * mk.fxq[nb.lg_ccy[l]] * Prep / dfc
+        w1 = nb.pk_cash_ratio[e] * mk.fxq[nb.lg_ccy[l]] * Prep / dfc
+        w2 = nb.pk_deriv_ratio[e] * mk.fxq[nb.lg_ccy[l]] * Prep / dfc
+        x0 += w0 * v
+        x1 += w1 * v
+        x2 += w2 * v
+    S.pv[ix] = x0
+    S.pvc[ix] = x1
+    S.pvd[ix] = x2
+    for e in range(nb.pk_lo[p], nb.pk_lo[p + 1]):
+        S.lv[_lx(S, ti, nb.pk_leg[e])] = B.lv[_lx(S, ti, nb.pk_leg[e])]
+    S.has[ix] = 1
+
+
 cdef long long _fill_src0(Src *S, CxC *cx, const double *w, const int *om, int t0, int t1,
-                          long long *cur, int *curd, Scr *sc, int *err) noexcept nogil:
+                          long long *cur, int *curd, Scr *sc, int *err, const Src *B,
+                          const unsigned char *cls, long long *nre) noexcept nogil:
     """Opening rows a run can hold (month -1: every row; later: rows with a weight, not matured
     before month t), months t0 .. t1 - 1 in order (the cursors move forward); discount factors in
-    the thread's scratch memo, cleared after each month."""
+    the thread's scratch memo, cleared after each month.  W15: with a base table B (same book,
+    ``_reuse_classes``), a row the market change does not reach is copied from it (class 0) and
+    a row reached only through FX is converted from its leg values there (class 1), where B has
+    the row valued; every other row is valued."""
     cdef int t, r
     cdef long long n = 0, ix
     for t in range(t0, t1):
@@ -867,21 +1392,39 @@ cdef long long _fill_src0(Src *S, CxC *cx, const double *w, const int *om, int t
             if t < 0 or (w[r] != 0.0 and om[r] >= t):
                 ix = _ix(S, t - S.m0, r)
                 if not S.has[ix]:
-                    err[0] |= _val_core(S, &cx[t + 1], r, t - S.m0, cur, curd, sc)
+                    if B != NULL and cls[r] < 2 and B.has[ix]:
+                        if cls[r] == 0:
+                            _copy_row(S, B, r, t - S.m0, ix)
+                            nre[0] += 1
+                        else:
+                            _conv_row(S, B, &cx[t + 1], r, t - S.m0, ix, sc)
+                            nre[1] += 1
+                    else:
+                        err[0] |= _val_core(S, &cx[t + 1], r, t - S.m0, cur, curd, sc)
                     n += 1
         _sc_clear(sc)
     return n
 
 
-def _fill_range(WTab tb, int t0, int t1):
+def _fill_range(WTab tb, int t0, int t1, WTab base=None, cls=None):
     """One thread's share of fill_open: months t0 .. t1 - 1 without the GIL, own cursors and
-    scratch memo (the contexts are read only)."""
+    scratch memo (the contexts are read only); W15: ``base`` and ``cls`` as ``_fill_src0``."""
     cdef Src *S = &tb.src[0]
+    cdef const Src *B = NULL
+    cdef const unsigned char[::1] cv
+    cdef const unsigned char *cp = NULL
     cdef long long[::1] cur = np.array([S.bk.cf_lo[i] for i in range(S.nleg)] or [0], np.int64)
     cdef int[::1] curd = np.full(max(S.nleg, 1), INT_MIN, np.int32)
     cdef long long nval = 0
+    cdef long long nre[2]
     cdef int err = 0
     cdef Scr sc
+    nre[0] = 0
+    nre[1] = 0
+    if base is not None and cls is not None:
+        B = &base.src[0]
+        cv = cls
+        cp = &cv[0]
     sc.m = <double *>calloc(tb.memo_n, sizeof(double))
     sc.used = <long long *>malloc(tb.memo_n * sizeof(long long))
     sc.nused = 0
@@ -890,10 +1433,90 @@ def _fill_range(WTab tb, int t0, int t1):
         free(sc.used)
         raise MemoryError()
     with nogil:
-        nval = _fill_src0(S, tb.cx, &tb.wopen[0], tb.o_mat, t0, t1, &cur[0], &curd[0], &sc, &err)
+        nval = _fill_src0(S, tb.cx, &tb.wopen[0], tb.o_mat, t0, t1, &cur[0], &curd[0], &sc, &err,
+                          B, cp, nre)
     free(sc.m)
     free(sc.used)
-    return nval, err
+    return nval, err, nre[0], nre[1]
+
+
+def _reuse_classes(WTab tb, WTab base, int t_from):
+    """W15: per opening row, what a fill from month ``t_from`` on this table can take from the
+    table ``base`` (another market on the same book): 0 copy (none of the row's curves,
+    fixings or conversion inputs differ), 1 convert from the base's leg values (only its
+    conversion differs: the reporting curve or the quote of a leg's currency), 2 value.  The
+    markets are compared bit for bit at the nodes the fill reads (t_from + 1 ..): each role's
+    zero rates (a spread role also through its base curve), each currency's quote, the fixing
+    table.  None: no reuse (not the same book and grid, or a market made of contexts)."""
+    cdef Src *S = &tb.src[0]
+    cdef Src *B = &base.src[0]
+    cdef NMarket m, q
+    cdef int n0 = t_from + 1, i, c, k, R, K, G, lc
+    cdef long long p, e, l, f
+    cdef unsigned char rc[64]
+    cdef unsigned char kc[16]
+    cdef unsigned char fixc, full, conv
+    if base is tb or tb.market is None or base.market is None:
+        return None
+    if (tb.T != base.T or tb.nsrc != base.nsrc or tb.nrow != base.nrow or tb.nleg != base.nleg
+            or len(tb.books) != len(base.books)
+            or any(a is not b for a, b in zip(tb.books, base.books))
+            or S.m0 != -1 or B.m0 != -1 or S.rmaj != B.rmaj
+            or not np.array_equal(np.asarray(tb.date), np.asarray(base.date))):
+        return None
+    m = <NMarket>tb.market
+    q = <NMarket>base.market
+    R, K, G = m.R, m.K, m.G
+    if (q.R != R or q.K != K or q.G != G or q.N != m.N or R > 64 or K > 16 or m.rep != q.rep
+            or m.interp != q.interp or m.memo_days != q.memo_days
+            or not np.array_equal(m.keep[2], q.keep[2])
+            or not np.array_equal(m.keep[3], q.keep[3]) or not np.array_equal(m.keep[4], q.keep[4])
+            or not np.array_equal(m.keep[5], q.keep[5]) or not np.array_equal(m.keep[6], q.keep[6])
+            or not np.array_equal(m.keep[7], q.keep[7]) or not np.array_equal(m.keep[8], q.keep[8])
+            or not np.array_equal(m.keep[9], q.keep[9])):
+        return None
+    for c in range(R):
+        rc[c] = 0
+        for i in range(n0, m.N):
+            if memcmp(m.z + (<long long>i * R + c) * G, q.z + (<long long>i * R + c) * G,
+                      G * sizeof(double)) != 0:
+                rc[c] = 1
+                break
+    for c in range(R):
+        if m.ni.kind[c] == 2 and rc[m.ni.base[c]]:
+            rc[c] = 1
+    for k in range(K):
+        kc[k] = 0
+        for i in range(n0, m.N):
+            if memcmp(&m.fxq[i * K + k], &q.fxq[i * K + k], sizeof(double)) != 0:
+                kc[k] = 1
+                break
+    fixc = 0
+    if m.fix != q.fix:
+        fa, fb = m.keep[10], q.keep[10]
+        if (fa is None) != (fb is None) or m.fix_base != q.fix_base or (
+                fa is not None and (fa.shape != fb.shape or fa.tobytes() != fb.tobytes())):
+            fixc = 1
+    cls = np.empty(S.npkg, np.uint8)
+    cdef unsigned char[::1] cv = cls
+    cdef BkC *nb = &S.bk
+    for p in range(S.npkg):
+        full = 0
+        conv = 0
+        for e in range(nb.pk_lo[p], nb.pk_lo[p + 1]):
+            l = nb.pk_leg[e]
+            if rc[nb.lg_disc[l]] or (nb.lg_proj[l] >= 0 and rc[nb.lg_proj[l]]):
+                full = 1
+            if fixc:
+                for f in range(nb.cf_lo[l], nb.cf_lo[l + 1]):
+                    if nb.cf_kind[f] != FIXED:
+                        full = 1
+                        break
+            lc = nb.lg_ccy[l]
+            if lc != m.rep and (rc[m.rep_curve] or kc[lc]):
+                conv = 1
+        cv[p] = 2 if full else (1 if conv else 0)
+    return cls
 
 
 cdef int _omat(WTab tb) except -1:
@@ -935,13 +1558,16 @@ def fill_need(WTab tb):
     return out
 
 
-def fill_open(WTab tb, int nthreads=1, int t_from=-1):
+def fill_open(WTab tb, int nthreads=1, int t_from=-1, WTab base=None):
     """N2's table fill on the real-state table: value every opening row a run can hold, for
     months -1 .. T - 1, into the table before the first run, in ``nthreads`` threads that split
     the months (balanced by row count; each thread its own cursors and scratch memo, the GIL
     released).  The same values as the runs' lazy valuation.  A Scaled opening only (the rows a
     run can hold follow from the weights).  ``t_from`` (W14): months t_from .. T - 1 only (a
-    forward valuation from month t_from).  Returns the row-months valued."""
+    forward valuation from month t_from).  W15: ``base``, a table of another market on the same
+    book (its opening values filled): rows the market change does not reach are copied from it,
+    rows it reaches only through FX converted from its leg values (``_reuse_classes``; the same
+    values as valuing them).  Returns the row-months filled."""
     import threading, time
     cdef int t, k, T = tb.T
     if tb.op_kind != 0:
@@ -962,13 +1588,14 @@ def fill_open(WTab tb, int nthreads=1, int t_from=-1):
             cuts.append(t + 1)
             k += 1
     cuts.append(T)
+    cls = None if base is None else _reuse_classes(tb, base, t_from)
     if nthreads <= 1:
-        out = [_fill_range(tb, t_from, T)]
+        out = [_fill_range(tb, t_from, T, base, cls)]
     else:
         out = [None] * (len(cuts) - 1)
 
         def work(i):
-            out[i] = _fill_range(tb, cuts[i], cuts[i + 1])
+            out[i] = _fill_range(tb, cuts[i], cuts[i + 1], base, cls)
         th = [threading.Thread(target=work, args=(i,)) for i in range(len(cuts) - 1)]
         for x in th:
             x.start()
@@ -976,6 +1603,8 @@ def fill_open(WTab tb, int nthreads=1, int t_from=-1):
             x.join()
     nv = sum(o[0] for o in out)
     err = max(o[1] for o in out)
+    tb.n_copied += sum(o[2] for o in out)
+    tb.n_conv += sum(o[3] for o in out)
     tb.n_valued += nv
     tb.filled = T + 1
     tb.fill_s = time.perf_counter() - t0_
@@ -1094,7 +1723,7 @@ cdef double _cd(WTab tb, long long g, int t) noexcept:
         for q in range(b.cf_lo[l], b.cf_lo[l + 1]):
             if b.cf_date[q] <= date:
                 continue
-            df = DF(mk.obj, c, (b.cf_date[q] - date) / 365.0, 0)
+            df = _cdf(mk, c, (b.cf_date[q] - date) / 365.0)
             w = fxl * ratio * df
             acc = b.cf_accrual_period[q]
             nom = b.cf_nominal[q]
@@ -1334,6 +1963,9 @@ cdef int _new_coh(WBook bk, long long cid, int n, int born) except -1:
     c.ws = -1
     c.vd_t = INT_MIN
     c.vd_u = NULL
+    c.nz_t = INT_MIN
+    c.nz_u = NULL
+    c.nz = 0
     c.g = <int *>_alloc(bk, (n + 1) // 2 + 1)
     c.u = <double **>_alloc(bk, bk.T + 1)
     c.e = <double **>_alloc(bk, bk.T + 1)
@@ -1453,6 +2085,24 @@ cdef inline const double *_vrow(WBook bk, int ci, int t, int which, double *out)
         return &S.pvd[ix]
     _gather(bk, ci, t, which, out)
     return out
+
+
+cdef inline int _full(Src *S, int t) noexcept:
+    """1 if every row of the whole opening source S that a run can hold at month t is valued
+    at t: the rows not matured before t (maturity month >= t, the path's lists), the only rows
+    with units after t - 1 or after t's trades (k_close zeroes a row in its maturity month).
+    The table's flags once set stay set, so the answer 1 is kept."""
+    cdef int ti = t - S.m0
+    cdef long long q
+    cdef const unsigned char *hs
+    if S.full[ti]:
+        return 1
+    hs = &S.has[_ix(S, ti, 0)]
+    for q in range(S.mt_lo[t], S.mt_lo[S.nt]):
+        if not hs[S.mt_p[q]]:
+            return 0
+    S.full[ti] = 1
+    return 1
 
 
 cdef int _whole(WBook bk, int ci, int s) except -1:
@@ -1732,11 +2382,19 @@ cdef int _k_pre(WBook bk, long long path, double key, int t) except -1:
             b = &S.bk
             base = _ix(S, t - S.m0, 0)
             hs = &S.has[base]
-            for r in range(c.n):
-                if U[r] != 0.0:
-                    nh += 1
-                    if not hs[r]:
-                        _val(tb, S.roff + r, t)
+            if c.nz_t == t and c.nz_u == U and _full(S, t):
+                nh += c.nz                  # W15: the count k_close kept; every row valued
+            else:
+                q = 0
+                for r in range(c.n):
+                    if U[r] != 0.0:
+                        q += 1
+                        if not hs[r]:
+                            _val(tb, S.roff + r, t)
+                nh += q
+                c.nz_t = t
+                c.nz_u = U
+                c.nz = q
             hp = -1
             h = 0.0
             for q in range(S.rc_lo[t], S.rc_lo[t + 1]):
@@ -1896,6 +2554,7 @@ cdef int _trade_cash(WBook bk, int ci, const double *dq, int t, int held, int en
     cdef double sm[16]
     cdef double ls[16]
     cdef Src *S
+    cdef Src *Sw
     cdef BkC *b
     cdef const double *fx = &tb.fxv[(t + 1) * C]
     cdef const unsigned char *hs
@@ -1941,7 +2600,11 @@ cdef int _trade_cash(WBook bk, int ci, const double *dq, int t, int held, int en
     for k in range(C):
         cash[k] = -sm[k]
     if not entry and c.hasder:
-        for r in range(c.n):
+        # W15: a whole opening source visits its rows with a derivative leg only (the others
+        # add nothing here): the same terms in the same order
+        Sw = &tb.src[c.ws] if c.ws >= 0 else NULL
+        for k in range(Sw.ndr if Sw != NULL else c.n):
+            r = Sw.dr_p[k] if Sw != NULL else k
             x = dq[r]
             if x == 0.0:
                 continue
@@ -2740,6 +3403,8 @@ cdef int _k_close(WBook bk, long long path, double key, int t) except -1:
                 mat = _matq(tb, c, U0, t, date)
                 if not mat:
                     c.u[t + 1] = U0
+                    if c.nz_t == t and c.nz_u == U0:
+                        c.nz_t = t + 1          # W15: the same units, the same count
                     kept[nk] = ci
                     nk += 1
                     continue
@@ -2759,11 +3424,15 @@ cdef int _k_close(WBook bk, long long path, double key, int t) except -1:
                     U1[r] = 0.0
                 keep = nz > 0
                 c.u[t + 1] = U1 if keep else NULL
+                c.nz_t = t + 1
+                c.nz_u = U1
+                c.nz = nz
                 if keep:
                     kept[nk] = ci
                     nk += 1
                 continue
             keep = 0
+            nz = 0
             for r in range(c.n):
                 u = 0.0
                 if inp:
@@ -2781,7 +3450,11 @@ cdef int _k_close(WBook bk, long long path, double key, int t) except -1:
                 U1[r] = u
                 if u != 0.0:
                     keep = 1
+                    nz += 1
             c.u[t + 1] = U1 if keep else NULL
+            c.nz_t = t + 1
+            c.nz_u = U1
+            c.nz = nz
             if keep:
                 kept[nk] = ci
                 nk += 1
@@ -2886,8 +3559,8 @@ cdef int _k_close(WBook bk, long long path, double key, int t) except -1:
                     for q in range(bk.tr_n[t]):
                         if bk.tr_ci[bk.tr_lo[t] + q] == ci:
                             trd = 1
-                    if trd:                     # rows bought at t valued (else held at k_pre)
-                        for r in range(c.n):
+                    if trd and not _full(S, t):     # rows bought at t valued (else held at
+                        for r in range(c.n):            # k_pre); W15: none to value if all are
                             if U1[r] != 0.0 and not S.has[base + r]:
                                 _val(tb, S.roff + r, t)
                     for q in range(S.ndn):

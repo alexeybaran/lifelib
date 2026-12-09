@@ -1,0 +1,182 @@
+[
+ {
+  "file": "w14_gil_1.json",
+  "build": "/root/alm_build/m2/w14/liab_O3",
+  "workers": 1,
+  "gil_enabled": true,
+  "python": "3.13.18",
+  "values_differing": {
+   "-1": 0,
+   "0": 0,
+   "1": 0,
+   "2": 0
+  },
+  "equal": true,
+  "seconds": {
+   "-1": 0.025901060002070153,
+   "0": 0.003582293000363279,
+   "1": 0.0034752869978547096,
+   "2": 0.0084915320003347
+  }
+ },
+ {
+  "file": "w15_gil_1.json",
+  "build": "/root/alm_build/m2/w15/liab_O3",
+  "workers": 1,
+  "gil_enabled": true,
+  "python": "3.13.18",
+  "values_differing": {
+   "-1": 0,
+   "0": 0,
+   "1": 0,
+   "2": 0
+  },
+  "equal": true,
+  "seconds": {
+   "-1": 0.028108900001825532,
+   "0": 0.0034901110011560377,
+   "1": 0.0033951069999602623,
+   "2": 0.0039785230001143645
+  }
+ },
+ {
+  "file": "w15_gil_4.json",
+  "build": "/root/alm_build/m2/w15/liab_O3",
+  "workers": 4,
+  "gil_enabled": true,
+  "python": "3.13.18",
+  "values_differing": {
+   "-1": 0,
+   "0": 0,
+   "1": 0,
+   "2": 0
+  },
+  "equal": true,
+  "seconds": {
+   "-1": 0.024357040001632413,
+   "0": 0.008019366003281903,
+   "1": 0.0037433059987961315,
+   "2": 0.004531135000434006
+  }
+ },
+ {
+  "file": "w15_ft_1.json",
+  "build": "/root/alm_build/m2/w15/liab_O3_ft",
+  "workers": 1,
+  "gil_enabled": false,
+  "python": "3.14.6",
+  "values_differing": {
+   "-1": 0,
+   "0": 0,
+   "1": 0,
+   "2": 0
+  },
+  "equal": true,
+  "seconds": {
+   "-1": 0.02959580199967604,
+   "0": 0.007013814996753354,
+   "1": 0.0037110449993633665,
+   "2": 0.0066691900028672535
+  }
+ },
+ {
+  "file": "w15_ft_2.json",
+  "build": "/root/alm_build/m2/w15/liab_O3_ft",
+  "workers": 2,
+  "gil_enabled": false,
+  "python": "3.14.6",
+  "values_differing": {
+   "-1": 0,
+   "0": 0,
+   "1": 0,
+   "2": 0
+  },
+  "equal": true,
+  "seconds": {
+   "-1": 0.033286620000581024,
+   "0": 0.006883509999170201,
+   "1": 0.006233992000488797,
+   "2": 0.006960085000173422
+  }
+ },
+ {
+  "file": "w15_ft_4.json",
+  "build": "/root/alm_build/m2/w15/liab_O3_ft",
+  "workers": 4,
+  "gil_enabled": false,
+  "python": "3.14.6",
+  "values_differing": {
+   "-1": 0,
+   "0": 0,
+   "1": 0,
+   "2": 0
+  },
+  "equal": true,
+  "seconds": {
+   "-1": 0.04023325599700911,
+   "0": 0.009705566997581627,
+   "1": 0.012699934999545803,
+   "2": 0.015796767998836003
+  }
+ },
+ {
+  "file": "w14_ft_4_1.json",
+  "build": "/root/alm_build/m2/w14/liab_O3_ft",
+  "workers": 4,
+  "gil_enabled": false,
+  "python": "3.14.6",
+  "values_differing": {
+   "-1": 279,
+   "0": 192,
+   "1": 0,
+   "2": 0
+  },
+  "equal": false,
+  "seconds": {
+   "-1": 0.04133900399756385,
+   "0": 0.011499848998937523,
+   "1": 0.007513200001994846,
+   "2": 0.012022902999888174
+  }
+ },
+ {
+  "file": "w14_ft_4_2.json",
+  "build": "/root/alm_build/m2/w14/liab_O3_ft",
+  "workers": 4,
+  "gil_enabled": false,
+  "python": "3.14.6",
+  "values_differing": {
+   "-1": 254,
+   "0": 0,
+   "1": 0,
+   "2": 0
+  },
+  "equal": false,
+  "seconds": {
+   "-1": 0.0378198340004019,
+   "0": 0.0078109930000209715,
+   "1": 0.007403034000162734,
+   "2": 0.01589914500073064
+  }
+ },
+ {
+  "file": "w14_ft_4_3.json",
+  "build": "/root/alm_build/m2/w14/liab_O3_ft",
+  "workers": 4,
+  "gil_enabled": false,
+  "python": "3.14.6",
+  "values_differing": {
+   "-1": 245,
+   "0": 0,
+   "1": 0,
+   "2": 0
+  },
+  "equal": false,
+  "seconds": {
+   "-1": 0.03666436600178713,
+   "0": 0.02784679700198467,
+   "1": 0.020447552000405267,
+   "2": 0.011222740999073721
+  }
+ }
+]

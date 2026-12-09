@@ -43,8 +43,20 @@ cdef struct BkC:
     const int *lccy
     const long long *netting
 
+# W15: the curve data of a market built from plain arrays (``NMarket``): shared by every node
+cdef struct NInfo:
+    const double *grid
+    int G
+    int interp
+    const int *kind
+    const int *base
+    const int *scomp
+    const int *sfreq
+
 cdef struct CxC:
-    void *obj
+    void *obj           # a MarketContext (NULL: the node's curves are nz under ni, W15)
+    const double *nz    # W15: zero rates [roles, grid] of the node (NMarket)
+    const NInfo *ni
     int date
     int spot_day
     int rep
@@ -91,6 +103,11 @@ cdef struct Src:
     long long ndn
     long long *mt_lo
     int *mt_p
+    # W15: the rows with a derivative leg (ascending; trade_cash's derivative branch), and per
+    # table month 1 once every row of the source is valued (k_pre / k_close then skip the check)
+    int *dr_p
+    long long ndr
+    unsigned char *full
 
 cdef struct Coh:
     long long id
@@ -105,11 +122,33 @@ cdef struct Coh:
     int vd_t            # W0: u @ pv of month vd_t on the units vd_u (k_vpre's term), reused
     double *vd_u        #   by k_close's closing value when the units are unchanged
     double vd
+    int nz_t            # W15: the rows held (units != 0) of the units nz_u at month nz_t (k_pre's
+    double *nz_u        #   count of instrument-months; kept by k_close, which computes it)
+    long long nz
+
+
+cdef class NMarket:
+    cdef readonly int N, R, G, K, rep, rep_curve, interp, memo_days, fix_base, fix_cols
+    cdef readonly object keep
+    cdef NInfo ni
+    cdef const double *z
+    cdef const double *fxa
+    cdef const int *date
+    cdef const int *spot
+    cdef const int *disc_of
+    cdef const double *fix
+    cdef long long fix_s0
+    cdef double *fxq
+    cdef int has_fxq
+    cdef void cxc(self, CxC *c, int i) noexcept
+
+
+cdef double ndf(const NInfo *ni, const double *z, int c, double tau) noexcept nogil
 
 
 cdef class WTab:
     cdef readonly int T, C, NS, REP, v0, nsrc, nrow, nleg
-    cdef readonly object books, ctxs, keep
+    cdef readonly object books, ctxs, keep, market
     cdef Src *src
     cdef CxC *cx
     cdef int *rsrc                      # [rows] source of a global row
@@ -156,6 +195,8 @@ cdef class WTab:
     cdef int sc_t
     cdef long long memo_n
     cdef readonly long long n_valued
+    cdef readonly long long n_copied    # W15: row-months copied from a base table (fill_open)
+    cdef readonly long long n_conv      #   and converted from its leg values (FX changed only)
     cdef readonly double t_val          # seconds spent valuing rows (table fills)
 
 

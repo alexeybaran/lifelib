@@ -1,0 +1,17 @@
+[
+ {
+  "case": "gil build, its kernel",
+  "returncode": 0,
+  "message": "imported /root/alm_build/m2/w15/b_O3/cy/W15_nomx_cy/__init__.py"
+ },
+ {
+  "case": "free-threaded build, GIL interpreter",
+  "returncode": 1,
+  "message": "ImportError: compiled model 'W15_nomx_cy' was built for cpython 3.14 free-threaded (.cpython-314t-x86_64-linux-gnu.so); this interpreter is cpython 3.13 (.cpython-313-x86_64-linux-gnu.so) (python, ext_suffix, gil_disabled differ): rebuild the model with this interpreter"
+ },
+ {
+  "case": "gil build, W14 kernel (other kreal.pxd)",
+  "returncode": 1,
+  "message": "ImportError: compiled model 'W15_nomx_cy' was compiled against another nkern.kreal.pxd than the one at /root/alm_build/m2/w14/native/nkern/kreal.pxd (the layout of its classes and structs may differ): rebuild the model against this kernel"
+ }
+]

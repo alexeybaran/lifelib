@@ -63,15 +63,29 @@ def _ddot_address():
     d = os.path.join(os.path.dirname(numpy.__file__), os.pardir, 'numpy.libs')
     libs = sorted(glob.glob(os.path.join(d, 'libscipy_openblas*.so')))
     if not libs:
-        raise ImportError('NumPy\'s bundled OpenBLAS not found')
+        return 0                        # no bundled OpenBLAS: plain sequential dots (as kreal)
     lib = ctypes.CDLL(libs[0])
     for name in ('scipy_cblas_ddot64_', 'cblas_ddot64_', 'cblas_ddot'):
         if hasattr(lib, name):
             return ctypes.cast(getattr(lib, name), ctypes.c_void_p).value
-    raise ImportError('no cblas ddot in NumPy\'s OpenBLAS')
+    return 0
 
 
 cdef ddot_t DDOT = <ddot_t><size_t>_ddot_address()
+
+
+def has_blas():
+    """True when ``_dot``/``dot2`` call NumPy's bundled OpenBLAS ddot (NumPy's order); False:
+    no bundled OpenBLAS, they add the products left to right (plain order)."""
+    return DDOT != NULL
+
+
+cdef inline double _plain_dot(long long n, const double *x, const double *y) noexcept:
+    cdef long long i
+    cdef double s = 0.0
+    for i in range(n):
+        s += x[i] * y[i]
+    return s
 
 
 cdef dfday_t _dfday_slot():
@@ -147,6 +161,8 @@ cdef inline double _dot(long long n, const double *x, const double *y) noexcept:
     """``float(x @ y)`` as NumPy computes it (DOUBLE_dot: 0. + cblas_ddot)."""
     if n <= 0:
         return 0.0
+    if DDOT == NULL:
+        return _plain_dot(n, x, y)
     return 0.0 + DDOT(n, x, 1, y, 1)
 
 
@@ -1137,6 +1153,8 @@ cpdef double dot2(double a0, double a1, double b0, double b1) noexcept:
     a[1] = a1
     b[0] = b0
     b[1] = b1
+    if DDOT == NULL:
+        return _plain_dot(2, a, b)
     return 0.0 + DDOT(2, a, 1, b, 1)
 
 

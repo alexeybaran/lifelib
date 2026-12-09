@@ -1,0 +1,153 @@
+[quiet-run] loadavg at start: 0.69 1.71 2.61
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000", "total": 5.854, "before": 0.54, "vals": 6, "maxrss_mb": 779}
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000", "total": 5.641, "before": 0.47, "vals": 6, "maxrss_mb": 779}
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000", "total": 6.078, "before": 0.517, "vals": 6, "maxrss_mb": 769}
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000", "total": 5.6, "before": 0.492, "vals": 6, "maxrss_mb": 778}
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000", "total": 5.527, "before": 0.476, "vals": 6, "maxrss_mb": 778}
+[quiet-run] loadavg at start: 1.17 1.71 2.58
+{"wl": "A", "n": 100, "nth": 1, "tag": "A100", "total": 2.372, "before": 0.458, "vals": 6, "maxrss_mb": 557}
+{"wl": "A", "n": 100, "nth": 1, "tag": "A100", "total": 2.384, "before": 0.491, "vals": 6, "maxrss_mb": 557}
+{"wl": "A", "n": 100, "nth": 1, "tag": "A100", "total": 2.33, "before": 0.541, "vals": 6, "maxrss_mb": 556}
+{"wl": "A", "n": 100, "nth": 1, "tag": "A100", "total": 2.34, "before": 0.528, "vals": 6, "maxrss_mb": 557}
+{"wl": "A", "n": 100, "nth": 1, "tag": "A100", "total": 2.851, "before": 0.533, "vals": 6, "maxrss_mb": 558}
+[quiet-run] loadavg at start: 1.20 1.69 2.55
+{"wl": "B", "n": 5000, "nth": 1, "tag": "B5000", "total": 7.119, "before": 0.652, "vals": 9, "maxrss_mb": 754}
+{"wl": "B", "n": 5000, "nth": 1, "tag": "B5000", "total": 6.348, "before": 0.479, "vals": 9, "maxrss_mb": 754}
+{"wl": "B", "n": 5000, "nth": 1, "tag": "B5000", "total": 6.636, "before": 0.536, "vals": 9, "maxrss_mb": 755}
+{"wl": "B", "n": 5000, "nth": 1, "tag": "B5000", "total": 6.433, "before": 0.527, "vals": 9, "maxrss_mb": 755}
+{"wl": "B", "n": 5000, "nth": 1, "tag": "B5000", "total": 6.667, "before": 0.455, "vals": 9, "maxrss_mb": 754}
+[quiet-run] loadavg at start: 1.56 1.73 2.53
+{"wl": "B", "n": 100, "nth": 1, "tag": "B100", "total": 2.441, "before": 0.544, "vals": 9, "maxrss_mb": 570}
+{"wl": "B", "n": 100, "nth": 1, "tag": "B100", "total": 2.288, "before": 0.48, "vals": 9, "maxrss_mb": 549}
+{"wl": "B", "n": 100, "nth": 1, "tag": "B100", "total": 2.5, "before": 0.498, "vals": 9, "maxrss_mb": 550}
+{"wl": "B", "n": 100, "nth": 1, "tag": "B100", "total": 2.231, "before": 0.49, "vals": 9, "maxrss_mb": 560}
+{"wl": "B", "n": 100, "nth": 1, "tag": "B100", "total": 2.236, "before": 0.486, "vals": 9, "maxrss_mb": 551}
+[quiet-run] loadavg at start: 1.59 1.73 2.52
+{"wl": "C", "n": 5000, "nth": 1, "tag": "C5000", "total": 21.364, "before": 0.258, "vals": 30, "maxrss_mb": 1149}
+{"wl": "C", "n": 5000, "nth": 1, "tag": "C5000", "total": 21.834, "before": 0.283, "vals": 30, "maxrss_mb": 1248}
+{"wl": "C", "n": 5000, "nth": 1, "tag": "C5000", "total": 19.747, "before": 0.264, "vals": 30, "maxrss_mb": 1244}
+[quiet-run] loadavg at start: 1.53 1.70 2.45
+{"wl": "C", "n": 100, "nth": 1, "tag": "C100", "total": 8.269, "before": 0.264, "vals": 30, "maxrss_mb": 1015}
+{"wl": "C", "n": 100, "nth": 1, "tag": "C100", "total": 8.158, "before": 0.3, "vals": 30, "maxrss_mb": 1098}
+{"wl": "C", "n": 100, "nth": 1, "tag": "C100", "total": 8.236, "before": 0.294, "vals": 30, "maxrss_mb": 866}
+[quiet-run] loadavg at start: 1.57 1.69 2.43
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000", "total": 3.499, "before": 0.481, "vals": 6, "maxrss_mb": 613}
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000", "total": 3.323, "before": 0.491, "vals": 6, "maxrss_mb": 615}
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000", "total": 4.22, "before": 0.644, "vals": 6, "maxrss_mb": 612}
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000", "total": 3.464, "before": 0.58, "vals": 6, "maxrss_mb": 612}
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000", "total": 4.263, "before": 0.537, "vals": 6, "maxrss_mb": 613}
+[quiet-run] loadavg at start: 1.72 1.72 2.42
+{"wl": "A", "n": 100, "nth": 1, "tag": "A100", "total": 1.262, "before": 0.55, "vals": 6, "maxrss_mb": 396}
+{"wl": "A", "n": 100, "nth": 1, "tag": "A100", "total": 1.026, "before": 0.535, "vals": 6, "maxrss_mb": 396}
+{"wl": "A", "n": 100, "nth": 1, "tag": "A100", "total": 1.015, "before": 0.478, "vals": 6, "maxrss_mb": 396}
+{"wl": "A", "n": 100, "nth": 1, "tag": "A100", "total": 1.014, "before": 0.45, "vals": 6, "maxrss_mb": 396}
+{"wl": "A", "n": 100, "nth": 1, "tag": "A100", "total": 1.007, "before": 0.501, "vals": 6, "maxrss_mb": 396}
+[quiet-run] loadavg at start: 1.76 1.73 2.41
+{"wl": "B", "n": 5000, "nth": 1, "tag": "B5000", "total": 3.562, "before": 0.542, "vals": 9, "maxrss_mb": 606}
+{"wl": "B", "n": 5000, "nth": 1, "tag": "B5000", "total": 3.594, "before": 0.546, "vals": 9, "maxrss_mb": 624}
+{"wl": "B", "n": 5000, "nth": 1, "tag": "B5000", "total": 3.769, "before": 0.546, "vals": 9, "maxrss_mb": 606}
+{"wl": "B", "n": 5000, "nth": 1, "tag": "B5000", "total": 3.65, "before": 0.468, "vals": 9, "maxrss_mb": 606}
+{"wl": "B", "n": 5000, "nth": 1, "tag": "B5000", "total": 3.71, "before": 0.541, "vals": 9, "maxrss_mb": 606}
+[quiet-run] loadavg at start: 1.83 1.75 2.40
+{"wl": "B", "n": 100, "nth": 1, "tag": "B100", "total": 0.993, "before": 0.483, "vals": 9, "maxrss_mb": 389}
+{"wl": "B", "n": 100, "nth": 1, "tag": "B100", "total": 1.058, "before": 0.481, "vals": 9, "maxrss_mb": 384}
+{"wl": "B", "n": 100, "nth": 1, "tag": "B100", "total": 1.055, "before": 0.521, "vals": 9, "maxrss_mb": 386}
+{"wl": "B", "n": 100, "nth": 1, "tag": "B100", "total": 1.067, "before": 0.534, "vals": 9, "maxrss_mb": 387}
+{"wl": "B", "n": 100, "nth": 1, "tag": "B100", "total": 1.069, "before": 0.534, "vals": 9, "maxrss_mb": 384}
+[quiet-run] loadavg at start: 1.70 1.72 2.39
+{"wl": "C", "n": 5000, "nth": 1, "tag": "C5000", "total": 12.903, "before": 0.263, "vals": 30, "maxrss_mb": 833}
+{"wl": "C", "n": 5000, "nth": 1, "tag": "C5000", "total": 13.246, "before": 0.296, "vals": 30, "maxrss_mb": 831}
+{"wl": "C", "n": 5000, "nth": 1, "tag": "C5000", "total": 11.417, "before": 0.288, "vals": 30, "maxrss_mb": 833}
+[quiet-run] loadavg at start: 1.36 1.63 2.33
+{"wl": "C", "n": 100, "nth": 1, "tag": "C100", "total": 3.042, "before": 0.253, "vals": 30, "maxrss_mb": 563}
+{"wl": "C", "n": 100, "nth": 1, "tag": "C100", "total": 3.243, "before": 0.251, "vals": 30, "maxrss_mb": 563}
+{"wl": "C", "n": 100, "nth": 1, "tag": "C100", "total": 3.258, "before": 0.261, "vals": 30, "maxrss_mb": 563}
+[quiet-run] loadavg at start: 1.30 1.61 2.31
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000_warm", "total": 3.466, "before": 0.488, "vals": 6, "maxrss_mb": 613}
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000_warm", "total": 3.528, "before": 0.538, "vals": 6, "maxrss_mb": 612}
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000_warm", "total": 3.497, "before": 0.534, "vals": 6, "maxrss_mb": 613}
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000_warm", "total": 3.607, "before": 0.526, "vals": 6, "maxrss_mb": 613}
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000_warm", "total": 3.654, "before": 0.532, "vals": 6, "maxrss_mb": 612}
+[quiet-run] loadavg at start: 1.22 1.57 2.28
+{"wl": "B", "n": 5000, "nth": 1, "tag": "B5000_warm", "total": 3.432, "before": 0.544, "vals": 9, "maxrss_mb": 609}
+{"wl": "B", "n": 5000, "nth": 1, "tag": "B5000_warm", "total": 3.304, "before": 0.465, "vals": 9, "maxrss_mb": 609}
+{"wl": "B", "n": 5000, "nth": 1, "tag": "B5000_warm", "total": 3.304, "before": 0.486, "vals": 9, "maxrss_mb": 610}
+[quiet-run] loadavg at start: 1.17 1.54 2.26
+{"wl": "A", "n": 5000, "nth": 4, "tag": "A5000_nth4", "total": 3.517, "before": 0.53, "vals": 6, "maxrss_mb": 614}
+{"wl": "A", "n": 5000, "nth": 4, "tag": "A5000_nth4", "total": 3.45, "before": 0.487, "vals": 6, "maxrss_mb": 614}
+{"wl": "A", "n": 5000, "nth": 4, "tag": "A5000_nth4", "total": 3.493, "before": 0.486, "vals": 6, "maxrss_mb": 615}
+{"wl": "A", "n": 5000, "nth": 4, "tag": "A5000_nth4", "total": 3.5, "before": 0.498, "vals": 6, "maxrss_mb": 615}
+{"wl": "A", "n": 5000, "nth": 4, "tag": "A5000_nth4", "total": 3.587, "before": 0.512, "vals": 6, "maxrss_mb": 614}
+[quiet-run] loadavg at start: 1.19 1.52 2.24
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000_noreuse", "total": 4.124, "before": 0.565, "vals": 6, "maxrss_mb": 614}
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000_noreuse", "total": 4.029, "before": 0.477, "vals": 6, "maxrss_mb": 613}
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000_noreuse", "total": 4.13, "before": 0.477, "vals": 6, "maxrss_mb": 614}
+[quiet-run] loadavg at start: 1.23 1.51 2.22
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000_w14scen", "total": 6.415, "before": 0.572, "vals": 6, "maxrss_mb": 813}
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000_w14scen", "total": 5.424, "before": 0.609, "vals": 6, "maxrss_mb": 815}
+{"wl": "A", "n": 5000, "nth": 1, "tag": "A5000_w14scen", "total": 5.925, "before": 0.562, "vals": 6, "maxrss_mb": 819}
+[quiet-run] loadavg at start: 1.45 1.54 2.22
+{"mode": "proc", "workers": 1, "n": 5000, "valuations": 24, "wall_s": 23.147863361002237, "vals_per_s": 1.0368127557048474, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "proc", "workers": 1, "n": 5000, "valuations": 24, "wall_s": 11.970936928999436, "vals_per_s": 2.004855605066327, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "thread", "workers": 1, "n": 5000, "valuations": 24, "wall_s": 22.039222499999596, "vals_per_s": 1.0889676348610047, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "thread", "workers": 1, "n": 5000, "valuations": 24, "wall_s": 12.11620248199688, "vals_per_s": 1.980818662915292, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 1, "n": 5000, "valuations": 24, "wall_s": 22.379449926000234, "vals_per_s": 1.072412417613403, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 1, "n": 5000, "valuations": 24, "wall_s": 14.744071501998405, "vals_per_s": 1.6277728981948474, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 2, "n": 5000, "valuations": 24, "wall_s": 12.850451965001412, "vals_per_s": 1.8676385908732793, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "proc", "workers": 2, "n": 5000, "valuations": 24, "wall_s": 9.134691022998595, "vals_per_s": 2.6273466655385187, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "thread", "workers": 2, "n": 5000, "valuations": 24, "wall_s": 14.113508854999964, "vals_per_s": 1.7004984548188786, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "thread", "workers": 2, "n": 5000, "valuations": 24, "wall_s": 7.090048205998755, "vals_per_s": 3.3850263499892788, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 2, "n": 5000, "valuations": 24, "wall_s": 12.117006407999725, "vals_per_s": 1.9806872417064207, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 2, "n": 5000, "valuations": 24, "wall_s": 9.490992553997785, "vals_per_s": 2.528713394669217, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 4, "n": 5000, "valuations": 24, "wall_s": 9.213035976001265, "vals_per_s": 2.6050044808808748, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "proc", "workers": 4, "n": 5000, "valuations": 24, "wall_s": 4.316854025000794, "vals_per_s": 5.559604253700839, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "thread", "workers": 4, "n": 5000, "valuations": 24, "wall_s": 12.254176622001978, "vals_per_s": 1.9585159199442888, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "thread", "workers": 4, "n": 5000, "valuations": 24, "wall_s": 4.1210518479965685, "vals_per_s": 5.8237558966086524, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 4, "n": 5000, "valuations": 24, "wall_s": 8.911213100000168, "vals_per_s": 2.6932360084621414, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 4, "n": 5000, "valuations": 24, "wall_s": 5.357256028000847, "vals_per_s": 4.479905360983095, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 1, "n": 5000, "valuations": 24, "wall_s": 25.35099367699877, "vals_per_s": 0.9467084527647317, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "proc", "workers": 1, "n": 5000, "valuations": 24, "wall_s": 12.450730100998044, "vals_per_s": 1.9275978039292792, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "thread", "workers": 1, "n": 5000, "valuations": 24, "wall_s": 21.767174241002067, "vals_per_s": 1.102577658187347, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "thread", "workers": 1, "n": 5000, "valuations": 24, "wall_s": 13.974918774001708, "vals_per_s": 1.7173623967424045, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 1, "n": 5000, "valuations": 24, "wall_s": 19.445110087999637, "vals_per_s": 1.234243462309394, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 1, "n": 5000, "valuations": 24, "wall_s": 11.974417825000273, "vals_per_s": 2.004272804803306, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 2, "n": 5000, "valuations": 24, "wall_s": 10.432031395001104, "vals_per_s": 2.300606573279725, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "proc", "workers": 2, "n": 5000, "valuations": 24, "wall_s": 7.578873754999222, "vals_per_s": 3.166697424425229, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "thread", "workers": 2, "n": 5000, "valuations": 24, "wall_s": 13.832399517999875, "vals_per_s": 1.7350568835702869, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "thread", "workers": 2, "n": 5000, "valuations": 24, "wall_s": 5.734972269998252, "vals_per_s": 4.1848502259640945, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 2, "n": 5000, "valuations": 24, "wall_s": 10.56710279100298, "vals_per_s": 2.271199634817031, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 2, "n": 5000, "valuations": 24, "wall_s": 6.594395813997835, "vals_per_s": 3.639453966208022, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 4, "n": 5000, "valuations": 24, "wall_s": 11.173021225000412, "vals_per_s": 2.148031362036468, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "proc", "workers": 4, "n": 5000, "valuations": 24, "wall_s": 5.500102505000541, "vals_per_s": 4.363555038870614, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "thread", "workers": 4, "n": 5000, "valuations": 24, "wall_s": 11.072601760999532, "vals_per_s": 2.1675122539432414, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "thread", "workers": 4, "n": 5000, "valuations": 24, "wall_s": 4.0519945889973314, "vals_per_s": 5.923008896697173, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 4, "n": 5000, "valuations": 24, "wall_s": 7.500293193999823, "vals_per_s": 3.199874908783541, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 4, "n": 5000, "valuations": 24, "wall_s": 5.89987773699977, "vals_per_s": 4.067880907004113, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 1, "n": 5000, "valuations": 24, "wall_s": 20.043066108999483, "vals_per_s": 1.197421585573867, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "proc", "workers": 1, "n": 5000, "valuations": 24, "wall_s": 13.542965796998033, "vals_per_s": 1.7721376808999916, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "thread", "workers": 1, "n": 5000, "valuations": 24, "wall_s": 19.335624644001655, "vals_per_s": 1.2412322043831845, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "thread", "workers": 1, "n": 5000, "valuations": 24, "wall_s": 12.838205307001772, "vals_per_s": 1.8694201740885656, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 1, "n": 5000, "valuations": 24, "wall_s": 21.897449144998973, "vals_per_s": 1.0960180722913662, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 1, "n": 5000, "valuations": 24, "wall_s": 13.307893623998098, "vals_per_s": 1.8034409259719997, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 2, "n": 5000, "valuations": 24, "wall_s": 10.835665788003098, "vals_per_s": 2.2149077379787805, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "proc", "workers": 2, "n": 5000, "valuations": 24, "wall_s": 6.507597800999065, "vals_per_s": 3.687996820626415, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "thread", "workers": 2, "n": 5000, "valuations": 24, "wall_s": 14.737145953000436, "vals_per_s": 1.6285378509882829, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "thread", "workers": 2, "n": 5000, "valuations": 24, "wall_s": 6.214021929998125, "vals_per_s": 3.862232909758534, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 2, "n": 5000, "valuations": 24, "wall_s": 10.845351640000445, "vals_per_s": 2.2129296307444593, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 2, "n": 5000, "valuations": 24, "wall_s": 8.558752592998644, "vals_per_s": 2.8041469523996794, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 4, "n": 5000, "valuations": 24, "wall_s": 8.136363497000275, "vals_per_s": 2.9497207209152285, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "proc", "workers": 4, "n": 5000, "valuations": 24, "wall_s": 4.7973961960015, "vals_per_s": 5.002713767940065, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "thread", "workers": 4, "n": 5000, "valuations": 24, "wall_s": 11.827637694997975, "vals_per_s": 2.0291456856300085, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "thread", "workers": 4, "n": 5000, "valuations": 24, "wall_s": 3.8504679840007157, "vals_per_s": 6.233008584858692, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 4, "n": 5000, "valuations": 24, "wall_s": 11.16072414899827, "vals_per_s": 2.1503980995851526, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 4, "n": 5000, "valuations": 24, "wall_s": 4.370869205002236, "vals_per_s": 5.49089869185132, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 1, "n": 100, "valuations": 24, "wall_s": 7.662005240999861, "vals_per_s": 3.1323392826168437, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "proc", "workers": 1, "n": 100, "valuations": 24, "wall_s": 2.3564672009997594, "vals_per_s": 10.184737555361565, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "thread", "workers": 1, "n": 100, "valuations": 24, "wall_s": 7.40272269399793, "vals_per_s": 3.2420503903866362, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "thread", "workers": 1, "n": 100, "valuations": 24, "wall_s": 1.989958108002611, "vals_per_s": 12.06055539736443, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "proc", "workers": 4, "n": 100, "valuations": 24, "wall_s": 3.426819129999785, "vals_per_s": 7.003579438988805, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "proc", "workers": 4, "n": 100, "valuations": 24, "wall_s": 1.2322071379967383, "vals_per_s": 19.477244742323126, "all_equal_serial": true, "errors": [], "gil_enabled": true}
+{"mode": "thread", "workers": 4, "n": 100, "valuations": 24, "wall_s": 7.198548121003114, "vals_per_s": 3.334005635105154, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "thread", "workers": 4, "n": 100, "valuations": 24, "wall_s": 1.3040469690022292, "vals_per_s": 18.404245069764027, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "thread", "workers": 4, "n": 5000, "valuations": 24, "wall_s": 5.616471804998582, "vals_per_s": 4.27314528288744, "all_equal_serial": true, "errors": [], "gil_enabled": false}
+{"mode": "thread", "workers": 4, "n": 5000, "valuations": 24, "wall_s": 5.105082867998135, "vals_per_s": 4.701196948329099, "all_equal_serial": true, "errors": [], "gil_enabled": false}

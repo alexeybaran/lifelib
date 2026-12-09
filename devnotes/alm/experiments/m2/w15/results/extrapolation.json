@@ -1,0 +1,100 @@
+{
+ "inputs": {
+  "once_s": 1.135070229000121,
+  "base_s": 0.6598135610001918,
+  "rate_stress_s": 0.6794661294970865,
+  "asset_stress_s": 0.4323636400004034,
+  "liability_only_s": 0.13468339199971524,
+  "forward_rate_extra_s": 0.24710248949668312,
+  "fwd_base_points": [
+   [
+    12,
+    0.2933018690018798
+   ],
+   [
+    60,
+    0.24573073799911072
+   ],
+   [
+    120,
+    0.1302696550010296
+   ]
+  ],
+  "fwd_stress_points": [
+   [
+    12,
+    0.39071116850027465
+   ],
+   [
+    60,
+    0.3546195175003959
+   ],
+   [
+    120,
+    0.22253833650029264
+   ]
+  ],
+  "outer_s": 0.8783494100025564,
+  "proc_eff_4": 0.6488274885121741,
+  "ft_thread_eff_4": 0.7920917109478787,
+  "rates": {
+   "proc_1": 1.9275978039292792,
+   "proc_4": 5.002713767940065,
+   "ft_thread_1": 1.8694201740885656,
+   "ft_thread_4": 5.923008896697173
+  },
+  "peak_mb_per_worker_above_shared": 194.296875,
+  "shared_setup_mb": 400.68359375
+ },
+ "one_date_1p10": {
+  "valuations": 11,
+  "serial_s": 6.511569651989703,
+  "composition": "base, 4 rate, 4 asset-only, 2 liability-only"
+ },
+ "table": [
+  {
+   "case": "1 + 10 stresses at one date",
+   "valuations": 11,
+   "serial_s": 6.511569651989703,
+   "wall_4_cores_s": 3.2066915452140923,
+   "wall_32_cores_s": 1.8883870712597468,
+   "wall_128_cores_s": 1.8883870712597468
+  },
+  {
+   "case": "30 annual dates x (1 + 2 asset stresses (as WL-B)) x 100 outer",
+   "valuations": 9000,
+   "per_outer_s": 18.074921225536855,
+   "serial_s": 1808.6271927826856,
+   "wall_4_cores_s": 696.8829252788162,
+   "mem_4_cores_gb": 1.1502647399902344,
+   "wall_32_cores_s": 87.11036565985202,
+   "mem_32_cores_gb": 6.463069915771484,
+   "wall_128_cores_s": 21.777591414963005,
+   "mem_128_cores_gb": 24.678401947021484
+  },
+  {
+   "case": "30 annual dates x (1 + 10 stresses (4 rate, 6 asset or liability)) x 100 outer",
+   "valuations": 33000,
+   "per_outer_s": 90.71597713892353,
+   "serial_s": 9072.732784121354,
+   "wall_4_cores_s": 3495.818589979145,
+   "mem_4_cores_gb": 1.1502647399902344,
+   "wall_32_cores_s": 436.97732374739314,
+   "mem_32_cores_gb": 6.463069915771484,
+   "wall_128_cores_s": 109.24433093684829,
+   "mem_128_cores_gb": 24.678401947021484
+  },
+  {
+   "case": "30 annual dates x (1 + 10 stresses (4 rate, 6 asset or liability)) x 1,000 outer",
+   "valuations": 330000,
+   "per_outer_s": 90.71597713892353,
+   "serial_s": 90717.11220915255,
+   "wall_4_cores_s": 34954.24971018718,
+   "mem_4_cores_gb": 1.1502647399902344,
+   "wall_32_cores_s": 4369.281213773397,
+   "mem_32_cores_gb": 6.463069915771484,
+   "wall_128_cores_s": 1092.3203034433493,
+   "mem_128_cores_gb": 24.678401947021484
+  }
+ ]
+}
