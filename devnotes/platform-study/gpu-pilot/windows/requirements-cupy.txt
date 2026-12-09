@@ -1,0 +1,15 @@
+# GPU route 1 (primary): CuPy with NVRTC, CUDA run-time headers and crt headers from NVIDIA's wheels
+# Windows x64, CPython 3.13; hash-locked (pip --require-hashes). Resolved 2026-12-09 from PyPI metadata.
+
+cupy-cuda13x==14.2.0 \
+    --hash=sha256:f9a2a55abf889f6df68b5f62cd5f3ec4a2f305ac57ed09becd52e16201edcd86    # cupy_cuda13x-14.2.0-cp313-cp313-win_amd64.whl, 34.3 MB
+cuda-pathfinder==1.9.1 \
+    --hash=sha256:b743c132f90ad2d1e71d43fd28f31ebcde518f943e50fd44aca62b2a80d5230d    # cuda_pathfinder-1.9.1-py3-none-any.whl, 0.1 MB
+numpy==2.5.3 \
+    --hash=sha256:71cad2b2a7451ab79d8f5e71b453485b6775963d5cf794179144a7463fe6e8ec    # numpy-2.5.3-cp313-cp313-win_amd64.whl, 12.0 MB
+nvidia-cuda-nvrtc==13.5.79 \
+    --hash=sha256:2c0103d6359b7e4cc772545e61cc0e0c7eb2cc5c20065bd6439293f20eea969f    # nvidia_cuda_nvrtc-13.5.79-py3-none-win_amd64.whl, 47.9 MB
+nvidia-cuda-runtime==13.5.76 \
+    --hash=sha256:424d690b162ede9cfca058fb9f48a195d34cd67a424040a75fceb467b5caf9c8    # nvidia_cuda_runtime-13.5.76-py3-none-win_amd64.whl, 2.7 MB
+nvidia-cuda-crt==13.5.79 \
+    --hash=sha256:15ad3405784bd9aa7bd29cffc043a50de6a10da70c82018007ed703f5b8dce1f    # nvidia_cuda_crt-13.5.79-py3-none-win_amd64.whl, 0.2 MB

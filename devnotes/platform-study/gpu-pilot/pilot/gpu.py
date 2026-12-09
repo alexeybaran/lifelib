@@ -8,7 +8,7 @@ Two routes to the same .cu source, chosen at run time:
 Neither needs a CUDA Toolkit install: the NVIDIA display driver supplies the CUDA driver (nvcuda.dll).
 
 Device memory (bytes) for a book of N policies run in chunks of C policies, block size K, NQ quantities, T months:
-    N * P                       per-policy input data (P = 8 bytes x per-policy fields; 304 for MYGA)
+    N * P                       per-policy input data (P = 8 bytes x per-policy fields; 320 for MYGA: 40 fields)
   + tables                      (a few kB)
   + ceil(C / K) * NQ * T * 8    per-block partial sums of one chunk (one value per block, quantity and month)
   + NQ * T * 8                  totals (63 kB for MYGA)

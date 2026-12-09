@@ -304,6 +304,38 @@ def table(res):
     return "\n".join(L) + "\n"
 
 
+def scrub_text(text):
+    """Remove what could identify the person or machine: this folder's path, the home folder, the user and
+    computer names (CPU/GPU models and versions stay)."""
+    pairs = [(ROOT, "<pilot>"), (os.path.expanduser("~"), "<home>")]
+    for k in ("USERNAME", "USER", "COMPUTERNAME", "HOSTNAME", "USERDOMAIN"):
+        v = os.environ.get(k)
+        if v and len(v) >= 3:
+            pairs.append((v, f"<{k.lower()}>"))
+    try:
+        import socket
+        h = socket.gethostname()
+        if h and len(h) >= 3:
+            pairs.append((h, "<hostname>"))
+    except Exception:
+        pass
+    for old, new in pairs:
+        if not old:
+            continue
+        for variant in {old, old.replace("\\", "/"), old.replace("/", "\\"), old.replace("\\", "\\\\")}:
+            text = text.replace(variant, new)
+    import re
+    return re.sub(r"(?i)([A-Z]:[\\/]+Users[\\/]+)[^\\/\"'\s]+", r"\1<user>", text)
+
+
+def scrub_files(paths):
+    for p in paths:
+        if os.path.isfile(p):
+            t = open(p, encoding="utf-8-sig", errors="replace").read()
+            with open(p, "w", encoding="utf-8") as f:
+                f.write(scrub_text(t))
+
+
 def main():
     global LOG
     import argparse
@@ -320,6 +352,8 @@ def main():
     ap.add_argument("--max-rep-s", type=float, default=0.0)
     ap.add_argument("--quick", action="store_true", help="sizes 11200 and 100000, 3 reps, no block sweep")
     ap.add_argument("--skip-bench", action="store_true")
+    ap.add_argument("--setup-log", default=None, help="log of the set-up script, copied into pilot_log.txt")
+    ap.add_argument("--setup-json", default=None, help="set-up record of the set-up script, kept in the results")
     a = ap.parse_args()
     a.sizes = [int(x) for x in a.sizes.split(",") if x]
     a.block_sweep = [int(x) for x in a.block_sweep.split(",") if x]
@@ -330,6 +364,15 @@ def main():
     open(LOG, "w").close()
     res = {"args": {k: v for k, v in vars(a).items()}}
     t_all = time.perf_counter()
+    if a.setup_log and os.path.isfile(a.setup_log):
+        with open(LOG, "a", encoding="utf-8") as f:
+            f.write("=== set-up (run_pilot.ps1) ===\n" + open(a.setup_log, encoding="utf-8-sig", errors="replace").read()
+                    + "\n=== pilot ===\n")
+    if a.setup_json and os.path.isfile(a.setup_json):
+        try:
+            res["setup"] = json.load(open(a.setup_json, encoding="utf-8-sig"))
+        except Exception as e:
+            res["setup"] = {"error": f"unreadable: {e}"}
     log(f"loop-GPU pilot: out {a.out}")
     env = step("environment", environment, res)
     log(json.dumps(env, indent=1))
@@ -343,7 +386,8 @@ def main():
             if not v["strict"]["ok"] or v["strict"]["warnings"]:
                 log(f"strict check {k}:\n{v['strict']['messages']}")
     if not b:
-        log("build failed: nothing else can run")
+        log("build failed: nothing else can run (the C compiler builds the CPU back ends and the helper library "
+            "that gives the policies' horizons; see the build error above)")
     else:
         if a.second_compiler:
             b2dir = a.build + "_" + a.second_compiler
@@ -374,6 +418,9 @@ def main():
     with open(os.path.join(a.out, "pilot_table.md"), "w", encoding="utf-8") as f:
         f.write(table(res))
     log(f"done in {res['total_s']:.0f} s: {a.out}/pilot_results.json, pilot_table.md, pilot_log.txt")
+    scrub_files([os.path.join(a.out, f) for f in ("pilot_results.json", "pilot_table.md", "pilot_log.txt",
+                                                  "pilot_setup_log.txt", "pilot_setup.json")] +
+                ([a.setup_log] if a.setup_log else []) + ([a.setup_json] if a.setup_json else []))
 
 
 if __name__ == "__main__":
