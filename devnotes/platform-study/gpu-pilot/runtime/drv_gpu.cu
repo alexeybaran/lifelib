@@ -4,11 +4,15 @@
  * summed over the block (warp shuffles, then the warps in order) into one partial per block, month and quantity;
  * pilot_reduce then adds the partials of a chunk over blocks in block order into the totals on the device.
  * Device memory per chunk of C policies: C * (bytes of policy data) + (C/128) * NQ * T * 8 (partials)
- * + NQ * T * 8 (totals) + tables; nothing per policy and month is kept unless per-policy output is requested. */
+ * + NQ * T * 8 (totals) + tables; nothing per policy and month is kept unless per-policy output is requested.
+ * errinfo (4 x i64) must be set to {0, 0, INT64_MAX, 0} by the caller: [0] policies with an error, [1] OR of their
+ * error bits, [2] lowest such policy index (atomicMin), [3] the first raising Cell of one of them. */
 #define PILOT_DEV static __device__ __inline__
 /*@INCLUDE pyrt.h@*/
 /*@GENERATED kernel_body.h@*/
-#define PILOT_BLOCK 128
+#ifndef PILOT_BLOCK
+#define PILOT_BLOCK 128   /* threads per block; a multiple of 32, overridable at compile time */
+#endif
 #define PILOT_WARPS (PILOT_BLOCK / 32)
 
 extern "C" __global__ void __launch_bounds__(PILOT_BLOCK)
@@ -60,11 +64,15 @@ pilot_kernel(const Book* __restrict__ B, long long n0, int count, int T, double*
         }
         __syncthreads();
     }
+    /* months past the block's longest horizon: zero partials (the buffer is reused from chunk to chunk) */
+    for (long long t = Lmax + tid; t < T; t += PILOT_BLOCK) {
+        for (int q = 0; q < PILOT_NQ; ++q) partials[((size_t)blockIdx.x * PILOT_NQ + q) * T + t] = 0.0;
+    }
     if (i < count && s.err) {
         atomicAdd((unsigned long long*)&errinfo[0], 1ULL);
         atomicOr((unsigned long long*)&errinfo[1], (unsigned long long)s.err);
         atomicMin(&errinfo[2], n);
-        errinfo[3] = s.err_cell;
+        if (s.err_cell) errinfo[3] = s.err_cell;
     }
 }
 

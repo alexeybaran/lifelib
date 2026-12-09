@@ -60,6 +60,7 @@ class Book:
             elif role.startswith("dim"):
                 vals[nm] = int(meta["shape"][int(role[3:])])
         self.struct = self.Struct(**vals)
+        self.policy_fields = sum(1 for f in layout if f["role"] == "policy")
         self.policy_bytes = sum(a.nbytes // self.N for f, a in self.host.items()
                                 if next(x for x in layout if x["name"] == f)["role"] == "policy")
 
@@ -68,26 +69,31 @@ def repeated_rows(N, P=14):
     return np.arange(N, dtype=np.int64) % P
 
 
-def perturbed(inp, N, seed=12345):
-    """N policies drawn from the 14 shipped ones with numeric attributes perturbed within valid ranges:
-    amounts scaled together by a factor in [0.5, 2], rates shifted within +-0.5 percentage point (not below 0),
-    issue age shifted by -5..+5 years within [40, 85] (the mortality table starts at 40)."""
-    rng = np.random.default_rng(seed)
+def perturbed(inp, N, spec):
+    """N policies drawn from the shipped ones (row n mod P) with numeric attributes perturbed within valid ranges,
+    as declared in model_config.json "perturbation". Returns (rows, overrides)."""
+    rng = np.random.default_rng(spec.get("seed", 12345))
     rows = repeated_rows(N, inp.P)
-    a = {k: v[rows].copy() for k, v in inp.arrays.items() if inp.data_meta[k]["shape"] == [inp.P]}
-    scale = rng.uniform(0.5, 2.0, N)
-    for k in ("premium", "av_pp_init", "mgsv_pp_init", "prem_accum_gmir_pp_init", "interest_credited_pp_init",
-              "interest_credited_pp_prev_anniv_init", "free_wd_allow_init", "free_wd_remain_init"):
-        if k in a: a[k] = a[k] * scale
-    for k in ("declared_rate_initial", "gmir", "mgsv_rate"):
-        if k in a: a[k] = np.maximum(0.0, a[k] + rng.uniform(-0.005, 0.005, N))
-    if "credit_rate_init" in a:
-        nz = a["credit_rate_init"] > 0
-        a["credit_rate_init"] = np.where(nz, np.maximum(0.0, a["credit_rate_init"] + rng.uniform(-0.005, 0.005, N)), 0.0)
-    if "age_at_entry" in a and "duration_mth" in a:
-        # keep the policy before maturity at 100: age <= 100 - (duration_mth + 1) / 12, rounded down
-        hi = np.minimum(85, 100 - (a["duration_mth"] + 12) // 12)
-        a["age_at_entry"] = np.clip(a["age_at_entry"] + rng.integers(-5, 6, N), 40, hi)
+    a = {}
+    get = lambda k: a[k] if k in a else inp.arrays[k][rows].copy()
+    sc = spec.get("scale_together")
+    if sc:
+        f = rng.uniform(sc["range"][0], sc["range"][1], N)
+        for k in sc["fields"]:
+            a[k] = get(k) * f
+    for key in ("shift", "shift_nonzero"):
+        sh = spec.get(key)
+        if not sh:
+            continue
+        for k in sh["fields"]:
+            v = get(k)
+            nv = np.maximum(sh.get("min", -np.inf), v + rng.uniform(sh["range"][0], sh["range"][1], N))
+            a[k] = np.where(v != 0, nv, v) if key == "shift_nonzero" else nv
+    ag = spec.get("age")
+    if ag:
+        age, dur = get(ag["field"]), get(ag["duration_field"])
+        hi = np.minimum(ag["age_max"], ag["maturity_age"] - (dur + 12) // 12)
+        a[ag["field"]] = np.clip(age + rng.integers(ag["shift"][0], ag["shift"][1] + 1, N), ag["age_min"], hi)
     return rows, a
 
 
@@ -183,24 +189,31 @@ def peak_rss_mb():
             h = ctypes.windll.kernel32.GetCurrentProcess()
             ctypes.windll.psapi.GetProcessMemoryInfo(h, ctypes.byref(pmc), pmc.cb)
             return pmc.PeakWorkingSetSize / 2 ** 20
+        if os.path.exists("/proc/self/status"):            # VmHWM: this process image only (ru_maxrss
+            for ln in open("/proc/self/status"):           # is carried over from the parent across exec)
+                if ln.startswith("VmHWM:"):
+                    return int(ln.split()[1]) / 1024.0
         import resource
         return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
     except Exception:
         return None
 
 
-def pin_to_one_core():
-    """Pin this process to one core (the last one). Returns a description."""
+def pin_to_one_core(cpu=2):
+    """Pin this process to one logical CPU: number 2 when there are at least 3 (not CPU 0, which takes more
+    interrupts; on Intel hybrid laptops the performance cores come first). Returns a description."""
     try:
         if hasattr(os, "sched_setaffinity"):
             cpus = sorted(os.sched_getaffinity(0))
-            os.sched_setaffinity(0, {cpus[-1]})
-            return f"pinned to cpu {cpus[-1]}"
+            c = cpus[cpu] if len(cpus) > cpu else cpus[-1]
+            os.sched_setaffinity(0, {c})
+            return f"pinned to logical cpu {c}"
         if os.name == "nt":
             n = os.cpu_count() or 1
-            mask = 1 << (n - 1)
-            ok = ctypes.windll.kernel32.SetProcessAffinityMask(ctypes.windll.kernel32.GetCurrentProcess(), ctypes.c_size_t(mask))
-            return f"pinned to cpu {n - 1}" if ok else "pinning failed"
+            c = cpu if n > cpu else n - 1
+            ok = ctypes.windll.kernel32.SetProcessAffinityMask(ctypes.windll.kernel32.GetCurrentProcess(),
+                                                               ctypes.c_size_t(1 << c))
+            return f"pinned to logical cpu {c}" if ok else "pinning failed"
     except Exception as e:
         return f"pinning failed: {e}"
     return "not pinned"
