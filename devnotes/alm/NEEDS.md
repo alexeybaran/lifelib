@@ -43,8 +43,9 @@ mechanics, guarantees and riders, lags, and nested or scenario-dependent calcula
 
 Also part of the representative set (owner, 2026-12-09):
 - **The UK models** under `lifelib/libraries/uklib/products/` (with-profits, unit-linked bond,
-  pension annuity, whole of life, term assurance, critical illness, income protection), in
-  their scalar and SEC forms. With-profits in particular carries bonus mechanics, smoothing,
+  pension annuity, whole of life, term assurance, critical illness, income protection). This
+  repository holds them only in scalar form (`*_UK_S`); no `*_UK_SEC` model is on any branch
+  here, so the UK SEC models the owner refers to are still to be located or supplied. With-profits in particular carries bonus mechanics, smoothing,
   guarantees and management discretion.
 - **The DV01 model** (`uslib/products/fixed_deferred_annuity/dv01_sec`): a nested model, with
   valuations at several dates under shocked curves on top of a policy projection, a market
