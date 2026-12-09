@@ -42,6 +42,32 @@ def generate(model, prec, out):
     return d, meta
 
 
+def generate_ilgpu(model, prec, out):
+    """Route b: the ILGPU project of one model and precision (Model.g.cs + a project file)."""
+    from pilot.models import spec
+    from looptool.schedule import build
+    from looptool.emit_cs import Gen
+    from looptool.emit_ilgpu import ilgpu
+    sp = spec(model)
+    t0 = time.perf_counter()
+    S = build(sp.cfg, sp.base_dir)
+    text, meta = ilgpu(Gen(S), prec)
+    gen_s = time.perf_counter() - t0
+    d = os.path.join(out, model, prec, "ilgpu")
+    os.makedirs(d, exist_ok=True)
+    p = os.path.join(d, "Model.g.cs")
+    if not os.path.exists(p) or open(p).read() != text:
+        with open(p, "w", newline="\n") as f:
+            f.write(text)
+    tmpl = open(os.path.join(HERE, "ilgpu", "PilotGpu.csproj.template")).read()
+    proj = tmpl.replace("@ROOT@", ROOT.replace("\\", "/")).replace("@DEFINES@", "REAL_FLOAT" if prec == "float" else "")
+    pj = os.path.join(d, "PilotGpu.csproj")
+    if not os.path.exists(pj) or open(pj).read() != proj:
+        with open(pj, "w", newline="\n") as f:
+            f.write(proj)
+    return d, {"generate_s": gen_s, "lines": text.count("\n")}
+
+
 def build_shim(d, cxx=None):
     """The CPU shim: kernel.cu's model code as plain C++ (shim.cpp includes py.cuh and model.cuh)."""
     cxx = cxx or shutil.which("g++") or shutil.which("clang++")

@@ -6,3 +6,5 @@ results/tmp/
 results/**/check*/
 gpu/build/
 gpu/results-*/tmp/
+gpu/.venv/
+gpu/build-run/
