@@ -65,5 +65,11 @@
    "age_max": 85,
    "maturity_age": 100
   }
+ },
+ "change": {
+  "cell": "av_pp",
+  "old": "    return (opening + prem_to_av_pp(t) - wd_pp(t)) * (1.0 + credit_rate_mth(t))",
+  "new": "    return (opening + prem_to_av_pp(t) - wd_pp(t) - 2.5) * (1.0 + credit_rate_mth(t))",
+  "_comment": "the formula-change demonstration: a charge of 2.5 per month taken from the account value"
  }
 }

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- One generated form of one model: the hand-written runtime and driver, and the generated Model.g.cs. -->
+  <Import Project="@DOTNET@/Directory.Build.props" />
+  <ItemGroup>
+    <Compile Include="@DOTNET@/Runtime/*.cs" />
+    <Compile Include="@DOTNET@/Driver/*.cs" />
+  </ItemGroup>
+</Project>
