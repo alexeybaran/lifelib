@@ -11,8 +11,9 @@ It is written from what exists. Nothing in it is built unless it says so. Regist
   - Scenarios arrive as plain arrays.
   - One market object per scenario is built from them.
   - Shocks and stresses are defined once, on that layer.
-  - Assets read it through kernels. Liability models read it through their Market Cells, which
-    become a thin reading layer.
+  - Assets read it through kernels, as a typed object (`NMarket`) built from the arrays.
+    Liability models read it through their Market Cells, which become a thin reading layer over
+    the same arrays: they read array rows, not the asset side's object.
   - The DV01 model keeps its own economic scenario generator (ESG, a G2++ model) only as one
     supplier of arrays and for its existing test.
 - **Most of it exists.**
@@ -36,6 +37,10 @@ It is written from what exists. Nothing in it is built unless it says so. Regist
   - Whether the DV01 test constant must stay bit-equal on the new route. It cannot, because of
     a logarithm and exponential round trip. It should stay within the test's tolerance.
   - The regulator's stress list.
+  - The extension points of section 10, which the layer does not yet cover: equity indices,
+    volatility and inflation for the SEC products other than fixed annuities; a real-world or
+    risk-neutral label on a scenario set; lapse and other non-market stresses; memory per
+    scenario at large outer counts.
 
 Marks used: **[M]** measured, **[R]** read from code, **[I]** inferred. Sizes: **S** up to about
 60 lines, **M** about 60 to 300, **L** more. These follow W7's usage (`w7` summary table). Record
@@ -175,7 +180,7 @@ Both sides then read the same shocked arrays.
 [R, `grep Market(` in `dv01_sec`]. So they do not change.
 
 **The test constant.**
-- `tests/test_fixed_deferred_annuity_us_sec_dv01.py` pins `DV01_TOTAL = 1213.0078861005604` and
+- `lifelib/libraries/uslib/tests/test_fixed_deferred_annuity_us_sec_dv01.py` pins `DV01_TOTAL = 1213.0078861005604` and
   `CS01_TOTAL = 1532.7233241095673`, with `RTOL = 1e-10` and `ATOL = 1e-7`.
 - It runs on the default route, so it does not move.
 - A new test builds arrays from the same ESG (through `scenariolib/g2pp.py`, already checked
@@ -222,9 +227,9 @@ definitions. A lapse stress shares the whole base scenario item, as it does toda
 | # | Question | Who | Why it matters |
 |---|---|---|---|
 | Q1 | Which role the liabilities discount on and read their crediting and competitor rates from. Milestone I used `USD.OIS` for both | Owner or actuary | Sets the liability's sensitivity to spreads |
-| Q2 | Is tolerance-equality of the DV01 constant on the arrays route enough, given that the default route stays bit-equal? | Owner (in line with the 2026-12-09 tolerance standard) | Test design |
+| Q2 | Is tolerance-equality of the DV01 constant on the arrays route enough, given that the default route stays bit-equal? | Owner (in line with D8, decided 2026-12-09: results checked to a stated tolerance) | Test design |
 | Q3 | The regulator's stress list: sizes, compounding (annual or continuous), key tenors, and whether spread stresses touch liabilities | Owner | WL-A definition; `w14` item 5 says the stresses are unverified |
-| Q4 | Tenor grid for many scenarios: the monthly grid (23 MB per scenario) or a coarser one with interpolation on the liability side | Orchestrator, with a measurement | Memory against exactness |
+| Q4 | Tenor grid for many scenarios: the monthly grid (23 MB per scenario) or a coarser one with interpolation on the liability side | Orchestrator, with a measurement | Memory against exactness; options in section 10, E4 |
 | Q5 | Liabilities in force at a forward date v: the layer gives the market at v; the liability's state at v is still the base flows (`w14` item 4) | Owner (D12) | Separate gap; the layer does not close it |
 | Q6 | Is the fixing history on the liability side needed (rates before the cut read past nodes, not a fixing table)? | Orchestrator | Small; affects the reading layer only |
 
@@ -242,11 +247,30 @@ definitions. A lapse stress shares the whole base scenario item, as it does toda
 
 Expected cost per valuation [I, from W15]:
 - The liability collect at 14 policies is 0.023 s per scenario.
-- WL-C would add one liability collect per outer, about 0.02 s against 0.88 s of outer run at
-  5,000 [M, `w15` summary for both parts].
+- WL-C today projects no liabilities at all: its outers carry captured liability flows and the
+  liability package is not loaded [R, `w15/batch_w15.py:91-98`]. L7 would add one liability
+  collect per outer, about 0.02 s against 0.88 s of outer run at 5,000 [I, from `w15` summary
+  for both parts], and one per forward valuation if the liabilities are re-projected there (D12).
 - At 1,050 policies the lite collect is 0.181 s [M, `w7` §5].
 
 Not in this work:
 - liabilities re-projected in force at a forward date (Q5, D12);
 - reacting liabilities (#15, D5);
 - calibration of any generator.
+
+## 10. Extension points: open design items
+
+The layer as designed carries rates, spreads, FX and fixings, which is what the fixed deferred
+annuity and the asset side read. The following are not designed. Each is open, with options;
+none is sized.
+
+| # | Gap | Why it matters | Options |
+|---|---|---|---|
+| E1 | **Equity indices, volatility and inflation.** The representative SEC products in `../NEEDS.md` (variable annuity, fixed indexed annuity, registered index-linked annuity, indexed and variable universal life) need equity index levels or returns, volatility surfaces for option-style crediting and guarantees, and inflation for expenses or indexed benefits | Without them the layer serves only rate-driven products, and the platform question is to be analysed on the SEC models | (a) More roles in the same `zero`-style arrays: an index level array `[s, i, k]` and a volatility array `[s, i, tenor, strike]`, read by the same layer; (b) a separate array family per risk driver with its own `source(s)`; (c) leave each product's own generator in place and only align rates (narrower than D1's "align market source and definitions") |
+| E2 | **Real-world against risk-neutral.** A scenario set carries no label of its measure | Valuation (risk-neutral) and projection of outer paths (real-world) must not be mixed silently; nested runs use both | (a) A required `measure` field in `info` (`"real_world"`, `"risk_neutral"`), checked by the validator (L1) and by each reader; (b) separate set types; (c) a convention only, documented |
+| E3 | **Lapse and other liability stresses relative to the layer.** Market shocks move to the layer (section 4); lapse ×1.5 stays a liability assumption keyed by the stress name. Mortality, expense and other non-market stresses have no home | A regulator's stress list mixes market and non-market stresses; both sides must read one list | (a) A stress registry beside the layer: each named stress is a market `Shock` plus liability assumption multipliers, read by both sides; (b) the liability model keeps its own assumption axis, keyed by the same names; (c) non-market stresses outside the library |
+| E4 | **Memory per scenario at large outer counts.** On the monthly grid `zero[601, 8, 601]` is 23.1 MB per scenario [I]. 100 outers held at once is 2.3 GB, 1,000 (the 330,000-valuation case) 23 GB; each forward stress derives a further scenario from v | Memory, not time, may bound many-scenario batches; the extrapolated memory column of the run-time budget counts workers, not arrays | (a) Generate or memory-map per scenario through `source(s)`, holding only the scenarios in flight; (b) a coarser tenor grid with interpolation (30 tenors: 1.2 MB) (Q4); (c) float32 storage (halves it, breaks bit-equality with the capture); (d) share nodes before v with the outer path, as W14's derived scenario already does |
+
+Smallest steps: E2 and E3 are small additions to L1 and L2 (S each) once their option is chosen;
+E4 needs one measurement, the resident memory of WL-C with 100 generated outers held at once
+against generated per scenario; E1 needs a design note per risk driver before any build.

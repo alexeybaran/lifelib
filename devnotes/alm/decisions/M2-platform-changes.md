@@ -46,13 +46,16 @@ owner decision D6 (`M2-owner-decisions.md`).
   - PC4, finer locking: the lock is not a bottleneck.
 - **Not sized: 4 assembly proposals** from worker S1, and two smaller items: `noexcept`
   typed-array accessors and the exporter's `top` bug.
-- **Without any fork change** the library still runs:
-  - compiled models with the fork's earlier compiler (PLAT-1, section 5);
-  - or exported or live modelx with kernel wheels, at 46.6 and 302 ms per run at 5,000 against
-    32.0 ms compiled [M, `w7` §1c].
-
-  What is lost is mainly item-creation speed, free-threaded scaling and multi-worker
-  reproducibility.
+- **What runs on released versions** (section 8). Nothing has been run on released modelx and
+  modelx-cython.
+  - Compiled models need the fork. Even without any Milestone II change, they rest on PLAT-1's
+    `native_kernels` (aa2867b) and the fork's compiler (section 5), which are themselves fork
+    changes, not upstream.
+  - The nearest case to released versions is live or exported modelx with kernel wheels, at
+    46.6 and 302 ms per run at 5,000 against 32.0 ms compiled [M, `w7` §1c]. That ran on the
+    fork's modelx 0.33.0 wheel; whether released modelx runs it is untested.
+  - Without the Milestone II changes alone (keeping PLAT-1), what is lost is mainly
+    item-creation speed, free-threaded scaling and multi-worker reproducibility.
 
 Marks: **[M]** measured, **[R]** read from code or git, **[I]** inferred. Sizes as in W7: **S**
 up to about 60 lines, **M** about 60 to 300, **L** more. Record names such as `w7` mean
@@ -67,7 +70,7 @@ Branch `claude/lifelib-asset-alm-library-s3l80l` on origin. W7's three changes a
 |---|---|---|---|---|---|---|
 | **c2** guard objects in C globals | 55fb389 | The `native_kernels` guard module is held in a C global, instead of a module-dict lookup per kernel call | 21 insertions, 3 files | Python self share 3.3 % → 0.21 % (form K at 100) [M, `n1`; plan E12] | Made, pushed, used | A module-dict lookup per call: 3.3 % of instructions |
 | **Zero-page item allocation** | c941d7e (0fb47b4) | On Linux, ranges of 256 KiB or more of a compiled item's dense caches and flag arrays are replaced by zero-fill-on-demand pages (`madvise(MADV_DONTNEED)`) instead of `memset`; other systems keep `memset`. Pages never written are never touched | 26 lines, 1 file | Item creation: C 19.7 → 0.02 ms, K+ 22.6 → 1.07 ms, DV01 `Valuation` item 0.41 → 0.042 ms. RSS per item: C 44.1 → 0.04 MB. Repeat run at 100: C 33.0 → 16.2 ms, K+ 24.0 → 2.6 ms. At 5,000: C 566 → 467 ms, K+ 53.2 → 29.5 ms [M, `w7` §2] | Made, pushed, used | Each item zero-fills its caches: tens of ms and MB per item |
-| **Incremental-build fix** | 6669a87 (0fb47b4) | `--incremental` rebuilds every module when any generated `.pxd` changes; the fingerprint includes the compiler's own sources | 53 lines (28 code, 30 test) | Reproduced defect (SIGSEGV after adding a Cell) is gone; both reproducers pass [M, `w7` §7c] | Made, pushed | Full builds only. PC5: full 323 s against incremental 197 s on W1 [M, `pc5`] |
+| **Incremental-build fix** | 6669a87 (0fb47b4) | `--incremental` rebuilds every module when any generated `.pxd` changes; the fingerprint includes the compiler's own sources | 53 insertions, 5 deletions (`incremental.py` 28 lines changed, test 30) | Reproduced defect (SIGSEGV after adding a Cell) is gone; both reproducers pass [M, `w7` §7c] | Made, pushed | Full builds only. PC5: full 323 s against incremental 197 s on W1 [M, `pc5`] |
 | **Warning for indexed array References** | 7fd7f33 (0fb47b4) | One warning per Reference that holds a NumPy array that formulas index, whose elements are then read as Python objects | 50 lines with test | Names the Reference. L42: using a zero-argument Cell instead takes form C from 2.96 to 0.94 s [M, `w7` §7b; L42] | Made, pushed | Silent slow reads |
 | **Release clears self-reference** | 2ff4ea4 (3d1d955) | On `del` of an item, References that `_mx_copy_refs` bound to the item itself (`self.PathS = self`) are set to None, so the item is freed without `gc.collect()` | 87 insertions with test | `gc.collect()` after each release no longer needed. At 4 free-threaded threads, putting it back costs 5.92 → 4.27 valuations/s. Peak memory A at 5,000 778 → 613 MB (with other W15 levers) [M, `w15` §4, §6] | Made, pushed, used | A `gc.collect()` after each release, which stops every thread; about 130 MB of table held per path until then |
 | **Deterministic native collect** | 44a88f3 (3d1d955) | With more than one worker, float sums are kept by row and added in coordinate order in `finish`, so results equal the one-worker left fold | 94 insertions with test | Liability pv and cash flows of base and 3 stresses equal across 1, 2 and 4 workers on 3.14t. Before: 245 to 279 of the base's 601 values differed at 4 workers in each of 3 runs [M, `w15` §5] | Made, pushed, used | Liability collect at one worker, or results that differ by up to 1.8e-14 between runs [M, `w7` §4] |
@@ -116,16 +119,17 @@ Branch `claude/lifelib-asset-alm-library-s3l80l` on origin, ending at 1b82902.
 ## 5. Earlier fork changes Milestone II relies on (PLAT-1, 2026-12-03)
 
 Made before Milestone II, reported in modelx-cython `devnotes/plat1/REPORT.md` (13f065a) [R].
-Milestone I pins modelx-cython dbca747.
+Milestone I pins modelx-cython dbca747. None of these is upstream; they are fork changes like
+those of sections 1 and 2, and the reference model depends on them.
 
-| Commit | What | Size (insertions) | Effect reported there |
-|---|---|---|---|
-| aa2867b | `native_kernels`: guarded C calls of declared Cython kernels through a Reference | 511 | Two doubles per call 44 → 10 ns; ndarray Reference and index 139 → 110 ns |
-| 8386340 | `bind(compiled, source)`: a model compiled on a small sample runs a large book; `require_declared_ranges` | 463 | W1 results bit-identical to the core's own bind; 212 References set |
-| eb7a971 | Spec key `final_spaces` | 74 | −10 % C lines, −12 % gcc time on the liability module |
-| 25392e7, 8ce5e4c | Parallel build, no debug information or warnings; tracer on `sys.monitoring` | 491, 353 | W1-size build 626 → 259.5 s; trace 229 → 96 s |
-| 4b79c6b | `--incremental` | 260 | Defective until 6669a87 (section 1) |
-| dbca747, e10f164, af2cbe3 | Clearer out-of-range error; spec error for a misplaced Space; export's stale-ItemSpace check left out of compiled runtime | 75, 133, 274 | — |
+| Commit | What | Size (insertions) | Effect reported there | Reference model (W0/W15) |
+|---|---|---|---|---|
+| aa2867b | `native_kernels`: guarded C calls of declared Cython kernels through a Reference | 511 | Two doubles per call 44 → 10 ns; ndarray Reference and index 139 → 110 ns | **Depends on it**: every compiled call to a kernel (`m2/w15alm.py` spec, `native_kernels`) |
+| 8386340 | `bind(compiled, source)`: a model compiled on a small sample runs a large book; `require_declared_ranges` | 463 | W1 results bit-identical to the core's own bind; 212 References set | In the compiler used; the W15 model's own `attach` does not call it [R] |
+| eb7a971 | Spec key `final_spaces` | 74 | −10 % C lines, −12 % gcc time on the liability module | In the compiler used; not set by the W14/W15 build scripts [R] |
+| 25392e7, 8ce5e4c | Parallel build, no debug information or warnings; tracer on `sys.monitoring` | 491, 353 | W1-size build 626 → 259.5 s; trace 229 → 96 s | Build: `build_w15.py` uses `--jobs 2` |
+| 4b79c6b | `--incremental` | 260 | Defective until 6669a87 (section 1) | Build only, when used |
+| dbca747, e10f164, af2cbe3 | Clearer out-of-range error; spec error for a misplaced Space; export's stale-ItemSpace check left out of compiled runtime | 75, 133, 274 | — | In the compiled runtime used; not tested one by one |
 
 Open from PLAT-1 and still open:
 - the exporter rewrites the parameters of a Cell named `top` into a SyntaxError;
@@ -151,3 +155,25 @@ enough.
 | Plain-order fallback in `kbook` | lifelib 9aa24b94 | Kernels import and run when NumPy has no bundled OpenBLAS; `has_blas()` says which order is used [M, `w15` §5]. Needed for prebuilt wheels on conda, macOS or Windows (`w7` §1b) |
 | `freethreading_compatible` directive in every kernel build | Kernel build scripts (W7, W15) | Without it the GIL is turned on at import on 3.14t [M, `w7` §4] |
 | Kernel wheels with shipped `.pxd` | W7 staging scripts, about 250 lines | Clean environment without a compiler runs K live, exported and compiled, bit-equal [M, `w7` §1] |
+
+## 8. What runs on released versions
+
+The plan's risk row asks this document to state what works on released modelx and
+modelx-cython. Every fork dependency of the reference model (W0/W15), from the record:
+
+| Dependency | Where | Needed for |
+|---|---|---|
+| The fork's modelx-cython compiler, with PLAT-1's `native_kernels` (aa2867b) and c2 (55fb389) | modelx-cython, before and during Milestone II | Building and running any compiled model that calls kernels natively |
+| PLAT-1's build changes (25392e7, 8ce5e4c, 4b79c6b with 6669a87) | modelx-cython | Build time only |
+| PLAT-1's runtime fixes (dbca747, e10f164, af2cbe3) | modelx-cython | In the compiled runtime used; not tested one by one |
+| Zero pages (c941d7e), self-reference release (2ff4ea4), deterministic collect (44a88f3), ABI check (74bf872) | modelx-cython, Milestone II | The measured item-creation speed, memory release without `gc.collect()`, equal results across workers, the import check |
+| The fork's modelx 0.33.0 wheel | modelx | Every environment measured, including W7's clean environment |
+
+So:
+- **Compiled models need the fork.** None of the changes above is upstream.
+- **Live or exported modelx with kernel wheels** is the only route that might run on released
+  versions: the exported model is plain Python and the kernels are ordinary Cython modules. It
+  was measured (46.6 and 302 ms per run at 5,000 [M, `w7` §1c]) only on the fork's modelx
+  wheel, so it is untested on released modelx.
+- Smallest check: W7's `nocc` run of form K live and exported, with released modelx from PyPI
+  in place of the fork's wheel.

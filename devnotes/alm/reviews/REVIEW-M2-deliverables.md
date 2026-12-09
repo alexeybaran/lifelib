@@ -318,3 +318,55 @@ in W14/W15 records (M3).
   consistency only, not estimated independently.
 - No figure was re-measured; the per-trial analysis in M1 used W15's raw JSONL from one process.
 - `devnotes/platform-study/` was not read, as instructed.
+
+---
+
+## Dispositions (orchestrator)
+
+Applied 2026-12-09 to the six reviewed documents (`decisions/M2-architecture.md`,
+`M2-market-layer.md`, `M2-platform-changes.md`, `M2-owner-decisions.md`, `M2-remaining-work.md`,
+`experiments/m2/RUNTIME-BUDGET.md`), and kept consistent with `PLAN-M2.md`'s last section,
+including "Further owner decisions, 2026-12-09". Figures changed were re-read from the raw files
+the review cites. Status counts after the changes: **Decided 14, Recommended 13, Open 9** (36
+rows).
+
+| Finding | Disposition | What changed |
+|---|---|---|
+| B1 | Accepted, then overtaken | Only the owner's own words are quoted. The recommendation's text is labelled as the orchestrator's everywhere. After the review, the owner answered D8 ("Agreed with recommendation") and D2 ("Agreed": solve to 1e-7 relative) in "Further owner decisions, 2026-12-09", so #29 and #12 are **Decided** on those answers, with the recommendation quoted as the basis. Consequences stated: workloads to be re-run under plain order (R4); per-quantity tolerance still to state (proposal 1e-10 relative; 1e-7 on the BEL) |
+| B2 | Partly | Premise not accepted: the owner's "Agreed with recommendation" answered the recommendation put that day ("Build book value and realised gains ... Leave defaults and downgrades as a written design for the next milestone"), which replaced the plan's earlier default; the owner has since confirmed it ("Agreed"). D4 stays Decided, quoting that recommendation as basis. Second half accepted: "lots already carry purchase price" removed; every document says the native book holds no purchase price, a per-row field must be added, and nothing is built natively |
+| M1 | Accepted | #7 and RUNTIME-BUDGET §3 rewritten from `kreal.pyx` (`tm[1]` holds `k_none`, `k_plan`, `k_fund`, `k_decide`; `_k_fund2` scans every row incl. zero-unit rows, twice when s > 0) and `time_w15_A.jsonl` per trial (9.3; 12.4 to 20.3; lapse 3.4 to 5.8 ms; range 3.4 to 27.8). "Simpler state" removed; differences named (amount, funding months, kernel, native vs replayed decisions). #7 Recommended with "no noticeable time" marked NOT met. R5 is now a concrete cut (skip zero rows, scan once), estimate 5 to 8 ms a trial saved [I]. Funding months and rows scanned are not in the raw data; stated so |
+| M2 | Accepted | "The load differed" replaced by run-to-run spread; serial "conflict" dropped. Memory made like for like (W15 processes about 401 MB + 194 MB per worker, about 1,180 MB at 4, against 1,365 MB FT threads). Extrapolation given an efficiency band 0.57 to 0.79, carried into every multi-core figure; "18 %" now "about 15 to 18 %". Summary says the parallel rate excludes set-up |
+| M3 | Accepted | WL-C and every extrapolation of 9,000+ labelled "no liability projection (captured flows; package not loaded)" wherever they appear; WL-B described precisely (one projection on path 0 at t0, base flows re-discounted forward). Expected liability cost per outer added [I]: about 1.2 s (14 policies) or 9.4 s (1,050) against 90.7 s. Outers' liabilities corrected. The W14/W15 records were not edited (outside the six files); the documents carry the correction |
+| M4 | Accepted | Summary and #1 scope everything to the simple policy, with other strategies' decisions replayed from recordings; the line "stack choices #2 to #7 are tested on the simple policy only; rule and optimiser policies may change #6 and #7" added. #10/#11 marked synthetic in a new owner-decisions table of rows to confirm |
+| M5 | Accepted | #3, #4, #6, #21 now Recommended, each with missing evidence and smallest experiment. #2 and #17 kept Decided (owner decisions D3 and D1) with open conditions listed beside them. Path-table guard added to remaining work (R9) |
+| M6 | Accepted | Market note section 10 "Extension points": equity, volatility and inflation (E1); real-world vs risk-neutral label (E2); lapse and other non-market stresses (E3); memory per scenario at large outer counts (E4), each with options. "Same object" corrected to "same arrays" |
+| M7 | Accepted | Platform-changes summary and new section 8 state that nothing ran on released versions; compiled models need the fork (PLAT-1 `native_kernels` and compiler); live/exported ran only on the fork's modelx 0.33.0 wheel. Section 5 marks each PLAT-1 commit's use by the reference model. D6 lists the PLAT-1 dependency |
+| M8 | Accepted | Warm-start batch gain no longer claimed: A 3.50 cold vs 3.53 warm (no gain) and B 3.65 vs 3.30 quoted with run counts and loads; trial count 91 → 76 kept as the measured effect |
+| Minor 1 | Accepted | Parts ratios now 8.6 to 32.7x, with where K's trade cash is counted (dec+fund 8.6 or 13.5x, book update 9.9 or 11.9x) |
+| Minor 2 | Accepted | C trial 0.58 s and 8-trial solve 4.6 s [I] |
+| Minor 3 | Accepted, corrected further | Loads now 0.69 to 1.73 (rerun) and 1.33 to 1.83 (W15). "Gain understated" holds for A **and B** (rerun 1.20 to 1.59 vs W15 1.70 to 1.83), not A only; C's rerun was at the same or higher load |
+| Minor 4 | Accepted | 142.2 s labelled gcc −O0 in all three documents |
+| Minor 5 | Partly | `git show --stat 6669a87`: 53 insertions, 5 deletions; 28 and 30 are changed lines per file. 53 was right as insertions; the parenthetical now says so |
+| Minor 6 | Accepted | 0.66 s marked [I] |
+| Minor 7 | Accepted | 1 unit is 1.8e-6 at x ≈ 545,900, 1.1e-5 at v = 120 (x ≈ 90,000 to 92,800) |
+| Minor 8 | Accepted | "Rest ≈ 2 ms" flagged as a difference of medians |
+| Minor 9 | Accepted | (b) bit-equal across worker counts marked expected, not measured |
+| Minor 10 | Accepted | W0's −O3 46.7 s carries the check-suite caveat |
+| Minor 11 | Accepted | Fill check covered 3 of WL-A's 6 valuations |
+| Minor 12 | Accepted | Counts recomputed; #24 counted Decided with an open condition; #22, #35 counted Open with their settled parts named |
+| Minor 13 | Not applied | `STATUS.md` and `HANDOVER.md` are outside the six documents this edit may touch |
+| Minor 14 | Accepted | Full path `lifelib/libraries/uslib/tests/test_fixed_deferred_annuity_us_sec_dv01.py` |
+| Fig. 1 | Accepted | As minor 1 |
+| Fig. 2 | Accepted | As minor 2 |
+| Fig. 3 | Accepted | As minor 3 |
+| Fig. 4 | Accepted | As M2 |
+| Fig. 5 | Accepted | As M2 |
+| Fig. 6 | Accepted | 194 MB per worker (W15) in architecture #20, RUNTIME-BUDGET §4 and D11 |
+| Fig. 7 | Accepted | As minor 4 |
+| Fig. 8 | Partly | As minor 5: 53 insertions is correct; wording fixed |
+| Fig. 9 | Accepted | As minor 6 |
+
+Also added at the orchestrator's request: a "Comparability" paragraph near the top of
+`M2-architecture.md` listing the comparisons that are not like for like; D13's answer ("No
+target, evaluate results") applied, with proposed batch targets removed and results reported as
+they are.
