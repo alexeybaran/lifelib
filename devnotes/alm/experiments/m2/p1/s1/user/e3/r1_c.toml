@@ -1,0 +1,19 @@
+[book]
+file = "../../data/book.csv"
+
+[liabilities]
+cash_flows = "../../data/liab.npy"
+
+[market]
+seed = 7
+
+[strategy]
+name = "optimised"
+problem = "user_code:max_yield"
+
+[[policies]]
+name = "prorata_funding"
+
+[[outputs]]
+name = "aggregated"
+by = "cls"

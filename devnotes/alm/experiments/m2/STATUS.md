@@ -11,4 +11,4 @@ Plan: `../../PLAN-M2.md` (v7). Owner approved proceeding on 2026-12-08. Layout o
 | P1-A step harness: identity, X2, X1 (+A2w, native calls), X17 (i)-(vi), X3, fixed proportions, checkpoint/restart | A2 | done, reviewed | `p1/x01`..`x17`; harness in `devnotes/alm/m2/`; see REVIEWS |
 | P1-C optimiser and solver: X16, X4, numerical solves | C (cloud session) | done, reviewed | `p1/x16`, `x04`, `x10`, `x12`; `m2opt/` |
 | P1b follow-ups F1 to F9 (kernel floor, native entry, trials, simple policy, paths, funding, decision-time work, path and load, kernel breakdown) | A3 | running; F1 to F4 done, not yet reviewed | worktree `/home/user/alm_build/m2-a3` |
-| P1c assembly styles and policies as functions against Cells, on stubs | S1 | started 2026-12-09 | |
+| P1c assembly styles and policies as functions against Cells, on stubs | S1 | done, reviewed | `p1/s1`; builders recommended |

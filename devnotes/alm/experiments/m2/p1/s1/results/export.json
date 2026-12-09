@@ -1,0 +1,50 @@
+{
+ "e1/r1": {
+  "exported": true,
+  "identical": true
+ },
+ "e2/r1": {
+  "exported": true,
+  "identical": true
+ },
+ "e3/r1": {
+  "exported": true,
+  "identical": true
+ },
+ "e1/r1_a": {
+  "exported": true,
+  "identical": true
+ },
+ "e2/r1_a": {
+  "exported": true,
+  "identical": true
+ },
+ "e3/r1_a": {
+  "exported": true,
+  "identical": true
+ },
+ "e1/r1_c": {
+  "exported": true,
+  "identical": true
+ },
+ "e2/r1_c": {
+  "exported": true,
+  "identical": true
+ },
+ "e3/r1_c": {
+  "exported": true,
+  "identical": true
+ },
+ "e1/r1_d": {
+  "exported": true,
+  "identical": true
+ },
+ "e2/r1_d": {
+  "exported": true,
+  "identical": true
+ },
+ "e3/r1_d": {
+  "exported": true,
+  "identical": true
+ }
+}

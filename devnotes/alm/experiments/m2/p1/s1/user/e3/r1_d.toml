@@ -1,0 +1,19 @@
+[book]
+file = "../../data/book.csv"
+
+[liabilities]
+cash_flows = "../../data/liab.npy"
+
+[market]
+seed = 7
+paths = 9
+
+[strategy]
+name = "fixed_proportions"
+
+[[policies]]
+name = "prorata_funding"
+
+[[outputs]]
+name = "aggregated"
+by = "cls"

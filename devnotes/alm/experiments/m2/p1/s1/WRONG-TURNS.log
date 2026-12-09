@@ -1,0 +1,27 @@
+E2 r1, r1_a..d: none; all ran first time (builder library written by me just before, so this is
+  an optimistic reading: I knew every add_ name).
+E1 r1: none.
+E1 r1_a: wrote R1.new_cells('between', formula=...) to override the inherited block's list;
+  modelx refuses: "ValueError: Cannot create cells 'between'" (an inherited Cells exists).
+  Fix: R1.between.formula = lambda: [...]  (needs knowing modelx's derived-cells rule).
+E3 builder (mine, while writing the mistake cases): the model was named after the config file;
+  a file named "_mistake_wrong_column.toml" gave "ValueError: Invalid name '_mistake_wrong_column'."
+  from mx.new_model, before anything about the actual mistake.  A user naming a config
+  "r1-v2.toml" would hit the same.  Fixed in the builder (name sanitised).
+E1 missing input: the base Run block declares no default for liab_cf, so the user sees modelx's
+  NameError inside result(); E2 sets None and the core says "liabilities: not given".  This is
+  a library-writing choice, not forced by the style, but lifelib-style blocks tend to leave
+  inputs undeclared (they are refs the user sets).
+Core (shared, mine): the first aggregated reducer emitted value_by as a bare array; when writing
+  the inspection step the user could not tell which column is which class (the group names sat
+  in a closure).  Added res['labels'] = {'value_by': [...]}.  Same in all styles.
+Policy as Cells: dq(t) returning None (no funding this month, as the plain function does) raised
+  "modelx.core.errors.NoneReturnedError: PolicyCells.Funding.dq(t=17)".  Fix: Space.allow_none = True.
+Policy as Cells, exported: wrote getattr(space, 'dq').clear() to reset between runs; exported
+  Cells are plain methods ("AttributeError: 'function' object has no attribute 'clear'") with
+  private caches _v_<name>; there is no public clear, and re-assigning the ref clears nothing.
+Core / export (mine): reducers were closures.  E1 builds them inside Cells, so its model exported
+  and matched; E2 and E3 keep them in References, and mx.export_model failed with
+  "AttributeError: Can't get local object 'aggregated.<locals>.reduce'" (pickling the refs).
+  Reducers made classes; rule for any builder library: whatever goes into a Reference must pickle
+  (or the builder stores a spec and a Cell constructs the object).

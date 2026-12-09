@@ -1,0 +1,5 @@
+{
+ "multipath_after_run_paths_identical": true,
+ "multipath_after_run_rates_cell_from": "def rates():",
+ "aggregated_and_detail_listed_detail_present": false
+}

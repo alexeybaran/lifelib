@@ -1,0 +1,51 @@
+{
+ "identical_function_vs_cells": true,
+ "stale_cache_path1_max_abs_cash_diff": 20.571277345874933,
+ "timing_function": {
+  "run_median_ms": 21.86539099966467,
+  "run_min_ms": 18.81607699988308,
+  "policy_calls": 551,
+  "policy_us_per_call": 0.7757205032691116,
+  "run_us_per_month": 36.44231833277445
+ },
+ "timing_cells_live": {
+  "run_median_ms": 38.468769999781216,
+  "run_min_ms": 33.95637599987822,
+  "policy_calls": 551,
+  "policy_us_per_call": 16.033762245031856,
+  "run_us_per_month": 64.11461666630203
+ },
+ "cells_memory_months_kept": 551,
+ "cells_values_kept": 1183,
+ "identical_exported": true,
+ "timing_cells_exported": {
+  "run_median_ms": 23.82094600034179,
+  "run_min_ms": 19.8056579997683,
+  "policy_calls": 551,
+  "policy_us_per_call": 4.530411976707405,
+  "run_us_per_month": 39.70157666723632
+ },
+ "exported_stale_after_ref_reassign_max_abs_cash_diff": 20.571277345874933,
+ "inspect_month": 85,
+ "funding_months": 27,
+ "inspection": [
+  "# Cells, after the run (month 85):",
+  ">>> F.need(85), F.net(85), F.s(85)",
+  "(np.float64(1.4141097682241934), np.float64(26956.25689275022), np.float64(5.2459426167752265e-05))",
+  ">>> F.s.precedents(85)",
+  "[PolicyCells.Funding.net(t=85)=np.float64(26956.25689275022), PolicyCells.Funding.need(t=85)=np.float64(1.4141097682241934)]",
+  ">>> F.need(137)   # a month without funding",
+  "np.float64(-132.52694282458418)",
+  "# plain function: m = core.month(..., 85) (re-run to month 85); then",
+  ">>> core.prorata_funding(m)[:6]",
+  "array([-0.        , -0.        , -0.        , -0.        , -0.        ,\n       -0.06031853])",
+  "# intermediate s: pdb, breakpoint after s is computed:",
+  "> /home/user/alm_build/m2-s1/devnotes/alm/experiments/m2/p1/s1/stubcore.py(249)prorata_funding()",
+  "-> need = m.floor - m.cash",
+  "(Pdb) Breakpoint 1 at /home/user/alm_build/m2-s1/devnotes/alm/experiments/m2/p1/s1/stubcore.py:255",
+  "(Pdb) > /home/user/alm_build/m2-s1/devnotes/alm/experiments/m2/p1/s1/stubcore.py(255)prorata_funding()",
+  "-> return -s * np.where(sellable > 0, m.qty, 0.0)",
+  "(Pdb) (np.float64(1.4141097682241934), np.float64(26956.25689275022), np.float64(5.2459426167752265e-05))",
+  "(Pdb) "
+ ]
+}

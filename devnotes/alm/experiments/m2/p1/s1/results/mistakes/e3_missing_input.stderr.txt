@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/user/alm_build/m2-s1/devnotes/alm/experiments/m2/p1/s1/user/e3/run.py", line 4, in <module>
+    res = lib_e3.run(sys.argv[1] if len(sys.argv) > 1 else 'user/e3/r1.toml')
+  File "/home/user/alm_build/m2-s1/devnotes/alm/experiments/m2/p1/s1/lib_e3.py", line 56, in run
+    m = build(path)
+  File "/home/user/alm_build/m2-s1/devnotes/alm/experiments/m2/p1/s1/lib_e3.py", line 39, in build
+    e2.add_liabilities(m, np.load(file(cfg['liabilities']['cash_flows'])))
+                                       ~~~^^^^^^^^^^^^^^^
+KeyError: 'liabilities'
