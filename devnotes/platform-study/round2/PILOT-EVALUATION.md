@@ -349,3 +349,35 @@ The current stack's pilot work was wrapped up on the owner's instruction before 
 (ULSG and the variable annuity model): the evaluator builds and times those two models through the
 agent's generic route, without profile guidance, and the elapsed-time part of C8 is scored as not done
 for this platform (it already has both models, so that part measured only its build time).
+
+## C9 on a like-for-like basis (owner's instruction, 2026-12-09)
+
+The complexity comparison must compare the same thing on every platform. The six prototypes do not
+have the same scope: five are generators and small runtimes written in a few hours that cover the
+pilot's four liability models and one asset step; the current stack is a general model framework and
+compiler that also provides things the others did not build (a live interpreted mode, the explanation
+path, inheritance, dynamic references, the collect mechanism, input validation, the whole range of SEC
+models). Counting lines as they stand would compare unlike things in both directions. Rules:
+
+1. **One counting rule** for every platform: non-blank, non-comment lines; third-party code excluded;
+   generated code counted separately and never as owned machinery; the same script for all.
+2. **One scope.** A fixed list of capabilities is written down first (the pilot's own scope): translate a
+   single-Space SEC model from the neutral formulas; items per policy; memoisation of every Cell;
+   nested Spaces with references between items (DV01); table and data access; error raises; a driver
+   that runs a book on one and on several workers and gathers totals; the change of one relationship;
+   the re-run after a parameter change; explain one number; the build. For each platform the lines,
+   files and special cases are counted **per capability**, so that the totals compared cover the same
+   capabilities. A capability a prototype lacks is shown as missing, not as zero lines.
+3. **The current stack is counted twice:** (a) the part of its framework and compiler that the pilot's
+   scope actually exercises (established by tracing which modules and passes run for these models),
+   which is the figure compared with the others; (b) its whole size, shown beside it with the list of
+   capabilities it has that are outside the pilot's scope.
+4. **Parity estimate.** For each challenger, the capabilities the current stack has and the prototype
+   lacks are listed, with an estimate of the machinery needed to reach them, labelled as an estimate
+   and with its basis; the comparison is shown both at pilot scope (measured) and at parity (estimated).
+5. **Model code** is compared on the same Cells in every platform (same three Cells shown side by side
+   and the same count: lines a modeller writes or keeps in step per Cell beyond the formula).
+6. **Operational complexity** is compared on the same scenario for all: edit one formula of the MYGA
+   model, obtain a verified result, on the harmonised versions.
+7. Complexity is assessed on the **harmonised** versions where harmonisation changed the machinery.
+The scores are the coordinator's; the tables behind them are published with the scores.
