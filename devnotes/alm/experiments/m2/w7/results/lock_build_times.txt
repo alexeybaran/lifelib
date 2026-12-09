@@ -1,0 +1,5 @@
+lite_lock exit 0 88 s
+lite_nolock exit 0 78 s
+full_lock exit 0 268 s
+full_nolock exit 0 238 s
+full_zp exit 0 262 s

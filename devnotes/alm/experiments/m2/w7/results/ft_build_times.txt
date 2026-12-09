@@ -1,0 +1,3 @@
+liab_ft exit 1 6 s
+attempt 1 failed: openpyxl missing in venv-ft-build
+liab_ft exit 0 54 s

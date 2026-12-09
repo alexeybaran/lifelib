@@ -1,0 +1,2 @@
+[quiet-run] loadavg at start: 1.53 1.83 2.00
+{"collect": {"dv01_total": 1213.0078861005604, "cs01_total": 1532.7233241098002, "dv01_equals_reference": true}, "pooled": {"dv01_total": 1213.0078861005604, "cs01_total": 1532.7233241098002, "dv01_equals_reference": true}}

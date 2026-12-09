@@ -1,0 +1,5 @@
+[quiet-run] loadavg at start: 4.73 3.07 1.99
+C modelx_cython exit 0 seconds 61.5 log /root/alm_build/m2/w7/zp/C_zp/build.log
+C modelx_cython exit 0 seconds 48.0 log /root/alm_build/m2/w7/zp/C_nozp/build.log
+KP modelx_cython exit 0 seconds 36.0 log /root/alm_build/m2/w7/zp/KP_zp/build.log
+KP modelx_cython exit 0 seconds 30.9 log /root/alm_build/m2/w7/zp/KP_nozp/build.log

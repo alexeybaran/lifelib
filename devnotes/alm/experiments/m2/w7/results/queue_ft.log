@@ -1,0 +1,96 @@
+[quiet-run] loadavg at start: 1.34 1.23 1.45
++ [ ! -f /root/alm_build/m2/w7/wheels/models/ft_done ]
++ /root/alm_build/m2/w7/venv-ft-build/bin/python /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/wheels/model_wheel.py /root/alm_build/m2/w7/models/K_ft/cy/W6K_nomx_cy /root/alm_build/m2/w7/wheels/models w6k-model
+/root/alm_build/m2/w7/venv-ft-build/lib/python3.14t/site-packages/setuptools/_distutils/cmd.py:90: SetuptoolsDeprecationWarning: setup.py install is deprecated.
+!!
+
+        ********************************************************************************
+        Please avoid running ``setup.py`` directly.
+        Instead, use pypa/build, pypa/installer or other
+        standards-based tools.
+
+        This deprecation is overdue, please update your project and remove deprecated
+        calls to avoid build errors in the future.
+
+        See https://blog.ganssle.io/articles/2021/10/setup-py-deprecated.html for details.
+        ********************************************************************************
+
+!!
+  self.initialize_options()
+['w6k_model-0.1.0-cp313-cp313-linux_x86_64.whl', 'w6k_model-0.1.0-cp314-cp314t-linux_x86_64.whl']
++ uv pip install -q --python /root/alm_build/m2/w7/venv-ft/bin/python --reinstall-package w6k-model /root/alm_build/m2/w7/wheels/models/w6k_model-0.1.0-cp314-cp314t-linux_x86_64.whl
++ touch /root/alm_build/m2/w7/wheels/models/ft_done
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-ft /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 100 1
+{"n": 100, "threads": 1, "gil_after_imports": false, "gil_at_end": false, "first_equal_ref": true, "four_runs_s": 0.008566595000957022, "errors": [], "digests": {"613178.0866604636": "f5dda073fdbe9bfb", "613179.0866604636": "263db9279c9551c0", "613180.0866604636": "7ae1795f61c2feb2", "613181.0866604636": "bf0a32d7431884fb"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-nocc /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 100 1
+{"n": 100, "threads": 1, "gil_after_imports": true, "gil_at_end": true, "first_equal_ref": true, "four_runs_s": 0.007610873999510659, "errors": [], "digests": {"613178.0866604636": "f5dda073fdbe9bfb", "613179.0866604636": "263db9279c9551c0", "613180.0866604636": "7ae1795f61c2feb2", "613181.0866604636": "bf0a32d7431884fb"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-ft /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 100 4
+{"n": 100, "threads": 4, "gil_after_imports": false, "gil_at_end": false, "first_equal_ref": true, "four_runs_s": 0.013219836999269319, "errors": [], "digests": {"613178.0866604636": "f5dda073fdbe9bfb", "613179.0866604636": "263db9279c9551c0", "613180.0866604636": "7ae1795f61c2feb2", "613181.0866604636": "bf0a32d7431884fb"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-nocc /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 100 4
+{"n": 100, "threads": 4, "gil_after_imports": true, "gil_at_end": true, "first_equal_ref": true, "four_runs_s": 0.013329325998711283, "errors": [], "digests": {"613178.0866604636": "f5dda073fdbe9bfb", "613179.0866604636": "263db9279c9551c0", "613180.0866604636": "7ae1795f61c2feb2", "613181.0866604636": "bf0a32d7431884fb"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-ft /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 5000 1
+{"n": 5000, "threads": 1, "gil_after_imports": false, "gil_at_end": false, "first_equal_ref": true, "four_runs_s": 0.13210409299972525, "errors": [], "digests": {"613178.0866604636": "b2bbe7d0de78c810", "613179.0866604636": "d154b0bea9670a0d", "613180.0866604636": "5fe402c275b0a794", "613181.0866604636": "71bcba5e4f71956c"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-nocc /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 5000 1
+{"n": 5000, "threads": 1, "gil_after_imports": true, "gil_at_end": true, "first_equal_ref": true, "four_runs_s": 0.12055816199972469, "errors": [], "digests": {"613178.0866604636": "b2bbe7d0de78c810", "613179.0866604636": "d154b0bea9670a0d", "613180.0866604636": "5fe402c275b0a794", "613181.0866604636": "71bcba5e4f71956c"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-ft /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 5000 4
+{"n": 5000, "threads": 4, "gil_after_imports": false, "gil_at_end": false, "first_equal_ref": true, "four_runs_s": 0.039897512999232276, "errors": [], "digests": {"613178.0866604636": "b2bbe7d0de78c810", "613179.0866604636": "d154b0bea9670a0d", "613180.0866604636": "5fe402c275b0a794", "613181.0866604636": "71bcba5e4f71956c"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-nocc /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 5000 4
+{"n": 5000, "threads": 4, "gil_after_imports": true, "gil_at_end": true, "first_equal_ref": true, "four_runs_s": 0.12790267600030347, "errors": [], "digests": {"613178.0866604636": "b2bbe7d0de78c810", "613179.0866604636": "d154b0bea9670a0d", "613180.0866604636": "5fe402c275b0a794", "613181.0866604636": "71bcba5e4f71956c"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-ft /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 100 1
+{"n": 100, "threads": 1, "gil_after_imports": false, "gil_at_end": false, "first_equal_ref": true, "four_runs_s": 0.008826829000099679, "errors": [], "digests": {"613178.0866604636": "f5dda073fdbe9bfb", "613179.0866604636": "263db9279c9551c0", "613180.0866604636": "7ae1795f61c2feb2", "613181.0866604636": "bf0a32d7431884fb"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-nocc /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 100 1
+{"n": 100, "threads": 1, "gil_after_imports": true, "gil_at_end": true, "first_equal_ref": true, "four_runs_s": 0.009633267000026535, "errors": [], "digests": {"613178.0866604636": "f5dda073fdbe9bfb", "613179.0866604636": "263db9279c9551c0", "613180.0866604636": "7ae1795f61c2feb2", "613181.0866604636": "bf0a32d7431884fb"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-ft /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 100 4
+{"n": 100, "threads": 4, "gil_after_imports": false, "gil_at_end": false, "first_equal_ref": true, "four_runs_s": 0.011904873999810661, "errors": [], "digests": {"613178.0866604636": "f5dda073fdbe9bfb", "613179.0866604636": "263db9279c9551c0", "613180.0866604636": "7ae1795f61c2feb2", "613181.0866604636": "bf0a32d7431884fb"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-nocc /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 100 4
+{"n": 100, "threads": 4, "gil_after_imports": true, "gil_at_end": true, "first_equal_ref": true, "four_runs_s": 0.012990821000130381, "errors": [], "digests": {"613178.0866604636": "f5dda073fdbe9bfb", "613179.0866604636": "263db9279c9551c0", "613180.0866604636": "7ae1795f61c2feb2", "613181.0866604636": "bf0a32d7431884fb"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-ft /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 5000 1
+{"n": 5000, "threads": 1, "gil_after_imports": false, "gil_at_end": false, "first_equal_ref": true, "four_runs_s": 0.12134871099988231, "errors": [], "digests": {"613178.0866604636": "b2bbe7d0de78c810", "613179.0866604636": "d154b0bea9670a0d", "613180.0866604636": "5fe402c275b0a794", "613181.0866604636": "71bcba5e4f71956c"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-nocc /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 5000 1
+{"n": 5000, "threads": 1, "gil_after_imports": true, "gil_at_end": true, "first_equal_ref": true, "four_runs_s": 0.1539453470013541, "errors": [], "digests": {"613178.0866604636": "b2bbe7d0de78c810", "613179.0866604636": "d154b0bea9670a0d", "613180.0866604636": "5fe402c275b0a794", "613181.0866604636": "71bcba5e4f71956c"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-ft /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 5000 4
+{"n": 5000, "threads": 4, "gil_after_imports": false, "gil_at_end": false, "first_equal_ref": true, "four_runs_s": 0.039224378000653815, "errors": [], "digests": {"613178.0866604636": "b2bbe7d0de78c810", "613179.0866604636": "d154b0bea9670a0d", "613180.0866604636": "5fe402c275b0a794", "613181.0866604636": "71bcba5e4f71956c"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-nocc /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 5000 4
+{"n": 5000, "threads": 4, "gil_after_imports": true, "gil_at_end": true, "first_equal_ref": true, "four_runs_s": 0.12965871300002618, "errors": [], "digests": {"613178.0866604636": "b2bbe7d0de78c810", "613179.0866604636": "d154b0bea9670a0d", "613180.0866604636": "5fe402c275b0a794", "613181.0866604636": "71bcba5e4f71956c"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-ft /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 100 1
+{"n": 100, "threads": 1, "gil_after_imports": false, "gil_at_end": false, "first_equal_ref": true, "four_runs_s": 0.010045709999758401, "errors": [], "digests": {"613178.0866604636": "f5dda073fdbe9bfb", "613179.0866604636": "263db9279c9551c0", "613180.0866604636": "7ae1795f61c2feb2", "613181.0866604636": "bf0a32d7431884fb"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-nocc /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 100 1
+{"n": 100, "threads": 1, "gil_after_imports": true, "gil_at_end": true, "first_equal_ref": true, "four_runs_s": 0.01747822300058033, "errors": [], "digests": {"613178.0866604636": "f5dda073fdbe9bfb", "613179.0866604636": "263db9279c9551c0", "613180.0866604636": "7ae1795f61c2feb2", "613181.0866604636": "bf0a32d7431884fb"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-ft /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 100 4
+{"n": 100, "threads": 4, "gil_after_imports": false, "gil_at_end": false, "first_equal_ref": true, "four_runs_s": 0.01071309899998596, "errors": [], "digests": {"613178.0866604636": "f5dda073fdbe9bfb", "613179.0866604636": "263db9279c9551c0", "613180.0866604636": "7ae1795f61c2feb2", "613181.0866604636": "bf0a32d7431884fb"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-nocc /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 100 4
+{"n": 100, "threads": 4, "gil_after_imports": true, "gil_at_end": true, "first_equal_ref": true, "four_runs_s": 0.012207845000375528, "errors": [], "digests": {"613178.0866604636": "f5dda073fdbe9bfb", "613179.0866604636": "263db9279c9551c0", "613180.0866604636": "7ae1795f61c2feb2", "613181.0866604636": "bf0a32d7431884fb"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-ft /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 5000 1
+{"n": 5000, "threads": 1, "gil_after_imports": false, "gil_at_end": false, "first_equal_ref": true, "four_runs_s": 0.11895526899934339, "errors": [], "digests": {"613178.0866604636": "b2bbe7d0de78c810", "613179.0866604636": "d154b0bea9670a0d", "613180.0866604636": "5fe402c275b0a794", "613181.0866604636": "71bcba5e4f71956c"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-nocc /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 5000 1
+{"n": 5000, "threads": 1, "gil_after_imports": true, "gil_at_end": true, "first_equal_ref": true, "four_runs_s": 0.12979205200099386, "errors": [], "digests": {"613178.0866604636": "b2bbe7d0de78c810", "613179.0866604636": "d154b0bea9670a0d", "613180.0866604636": "5fe402c275b0a794", "613181.0866604636": "71bcba5e4f71956c"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-ft /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 5000 4
+{"n": 5000, "threads": 4, "gil_after_imports": false, "gil_at_end": false, "first_equal_ref": true, "four_runs_s": 0.03680047699890565, "errors": [], "digests": {"613178.0866604636": "b2bbe7d0de78c810", "613179.0866604636": "d154b0bea9670a0d", "613180.0866604636": "5fe402c275b0a794", "613181.0866604636": "71bcba5e4f71956c"}, "import_warnings": []}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-nocc /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 5000 4
+{"n": 5000, "threads": 4, "gil_after_imports": true, "gil_at_end": true, "first_equal_ref": true, "four_runs_s": 0.1259213510002155, "errors": [], "digests": {"613178.0866604636": "b2bbe7d0de78c810", "613179.0866604636": "d154b0bea9670a0d", "613180.0866604636": "5fe402c275b0a794", "613181.0866604636": "71bcba5e4f71956c"}, "import_warnings": []}
++ [ ! -d /root/alm_build/m2/w7/venv-ft-nofree ]
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/wheels/build_wheels.sh /root/.venv-alm-ft/bin/python /root/alm_build/m2/w7/wheels/cp314t nofree
+staged /root/alm_build/m2/w7/wheels/cp314t/stage_nofree/nkern ABI 8868730694571f60 variant nofree
+total 4676
+drwxr-xr-x 2 root root    4096 Dec  9 13:52 .
+drwxr-xr-x 7 root root    4096 Dec  9 13:52 ..
+-rw-r--r-- 1 root root 4777242 Dec  9 13:52 nkern-0.2.0.dev0-cp314-cp314t-linux_x86_64.whl
++ uv venv -q --python /root/alm_build/m2/w7/venv-ft/bin/python /root/alm_build/m2/w7/venv-ft-nofree
++ uv pip install -q --python /root/alm_build/m2/w7/venv-ft-nofree/bin/python numpy==2.5.5 pandas==3.1.2 scipy==1.18.1 highspy==1.16.0 cython==3.3.2 /root/alm_build/m2/w7/wheels/py/modelx-0.33.0-py3-none-any.whl /root/alm_build/m2/w7/wheels/cp314t/dist/almcore-0.2.0.dev0-cp314-cp314t-linux_x86_64.whl /root/alm_build/m2/w7/wheels/cp314t/dist/k17-0.2.0.dev0-cp314-cp314t-linux_x86_64.whl /root/alm_build/m2/w7/wheels/cp314t/dist_nofree/nkern-0.2.0.dev0-cp314-cp314t-linux_x86_64.whl /root/alm_build/m2/w7/wheels/models/w6k_model-0.1.0-cp314-cp314t-linux_x86_64.whl
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-ft-nofree /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 100 1
+{"n": 100, "threads": 1, "gil_after_imports": true, "gil_at_end": true, "first_equal_ref": true, "four_runs_s": 0.005929057000685134, "errors": [], "digests": {"613178.0866604636": "f5dda073fdbe9bfb", "613179.0866604636": "263db9279c9551c0", "613180.0866604636": "7ae1795f61c2feb2", "613181.0866604636": "bf0a32d7431884fb"}, "import_warnings": ["The global interpreter lock (GIL) has been enabled to load module 'nkern.nstep', which has not declared that it can run safely without the GIL. To override this behavior and keep the GIL disabled (at your own risk), run with PYTHON_GIL=0 or -Xgil=0."]}
++ sh /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/nocc.sh /root/alm_build/m2/w7/venv-ft-nofree /home/user/alm_build/m2-w7/devnotes/alm/experiments/m2/w7/ftrun.py 100 4
+{"n": 100, "threads": 4, "gil_after_imports": true, "gil_at_end": true, "first_equal_ref": true, "four_runs_s": 0.015126755999517627, "errors": [], "digests": {"613178.0866604636": "f5dda073fdbe9bfb", "613179.0866604636": "263db9279c9551c0", "613180.0866604636": "7ae1795f61c2feb2", "613181.0866604636": "bf0a32d7431884fb"}, "import_warnings": ["The global interpreter lock (GIL) has been enabled to load module 'nkern.nstep', which has not declared that it can run safely without the GIL. To override this behavior and keep the GIL disabled (at your own risk), run with PYTHON_GIL=0 or -Xgil=0."]}
++ SP313=/root/alm_build/m2/w7/venv-nocc/lib/python3.13/site-packages
++ mkdir -p /root/alm_build/m2/w7/tie313
++ rm -rf /root/alm_build/m2/w7/tie313/W6K_nomx_cy
++ cp -r /root/alm_build/m2/w7/venv-nocc/lib/python3.13/site-packages/W6K_nomx_cy /root/alm_build/m2/w7/tie313/
++ env -i HOME=/root PATH=/root/alm_build/m2/w7/venv-ft/bin LANG=C.UTF-8 /root/alm_build/m2/w7/venv-ft/bin/python -c 
+import sys; sys.path.insert(0, '/root/alm_build/m2/w7/tie313')
+import importlib
+try:
+    m = importlib.import_module('W6K_nomx_cy._mx_classes'); print('imported', m.__file__)
+except BaseException as e:
+    print('error', type(e).__name__, str(e)[:300])
+print('extension suffixes', importlib.machinery.EXTENSION_SUFFIXES)
+

@@ -1,0 +1,47 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+____ test_incremental_build_compiles_everything_when_a_declaration_changes _____
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-307/test_incremental_build_compile0')
+
+    def test_incremental_build_compiles_everything_when_a_declaration_changes(tmp_path):
+        (tmp_path / 'sample.py').write_text('from exported import mx_model as m\nm.A.a(2)\n')
+        (tmp_path / 'spec.py').write_text(repr({'cells_param_size': {'t': 10}}))
+        _export(tmp_path, 2)
+        first, values, _ = _build(tmp_path)
+        assert values == ['7', '6']
+    
+        # a Cell added to the child Space after c: the parent's source is unchanged, the child's
+        # vtable is not (review M1: the reused parent read z for c and gave 301)
+        _export(tmp_path, 2, extra=True)
+>       second, values, log = _build(tmp_path)
+                              ^^^^^^^^^^^^^^^^
+
+modelx_cython/tests/compiled/test_incremental_build.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-307/test_incremental_build_compile0')
+options = ()
+
+    def _build(tmp_path, *options):
+        done = subprocess.run([sys.executable, '-B', '-m', 'modelx_cython', 'exported',
+                               '--incremental', '--log-level', 'INFO', *options],
+                              cwd=tmp_path, capture_output=True, text=True)
+        assert done.returncode == 0, done.stderr[-3000:]
+        package = tmp_path / 'exported_cy'
+        times = {}
+        for path in package.rglob('*'):
+            if path.suffix in ('.so', '.pyd', '.c'):
+                times[path.relative_to(package).as_posix()] = path.stat().st_mtime_ns
+        probe = subprocess.run([sys.executable, '-B', '-c', PROBE], cwd=tmp_path, capture_output=True,
+                               text=True)
+>       assert probe.returncode == 0, probe.stderr
+E       AssertionError: <frozen importlib._bootstrap>:488: RuntimeWarning: exported_cy._m_A._mx_classes._c_C size changed, may indicate binary incompatibility. Expected 208 from C header, got 216 from PyObject
+E         
+E       assert -11 == 0
+E        +  where -11 = CompletedProcess(args=['/root/.venv-alm/bin/python', '-B', '-c', 'from exported_cy import mx_model as m\nprint(m.A.a(3...x_classes._c_C size changed, may indicate binary incompatibility. Expected 208 from C header, got 216 from PyObject\n').returncode
+
+modelx_cython/tests/compiled/test_incremental_build.py:46: AssertionError
+=========================== short test summary info ============================
+FAILED modelx_cython/tests/compiled/test_incremental_build.py::test_incremental_build_compiles_everything_when_a_declaration_changes
+1 failed, 1 passed in 38.51s

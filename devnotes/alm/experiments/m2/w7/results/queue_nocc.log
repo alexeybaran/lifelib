@@ -1,0 +1,123 @@
+[quiet-run] loadavg at start: 0.87 1.14 1.61
+loadavg at start: 0.87 1.14 1.61 2/151 7127
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.87', '1.14', '1.61']
+{"form": "K", "kind": "live", "n": 100, "stages": {"start": 0.0067, "imports": 0.179, "path": 0.6921, "arrays": 0.1734, "load": 0.2618, "fill": 0.0383, "first": 0.4658, "repeat": 0.4855, "to_repeat_en
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.88', '1.14', '1.61']
+{"form": "K", "kind": "live", "n": 100, "stages": {"start": 0.0022, "imports": 0.1619, "path": 0.5151, "arrays": 0.0955, "load": 0.1114, "fill": 0.0213, "first": 0.233, "repeat": 0.2451, "to_repeat_en
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.89', '1.14', '1.61']
+{"form": "K", "kind": "ex", "n": 100, "stages": {"start": 0.0085, "imports": 0.2041, "path": 0.8884, "arrays": 0.1573, "load": 0.0037, "fill": 0.0304, "first": 0.046, "repeat": 0.0202, "to_repeat_end"
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.89', '1.14', '1.61']
+{"form": "K", "kind": "ex", "n": 100, "stages": {"start": 0.0035, "imports": 0.2508, "path": 0.5952, "arrays": 0.0943, "load": 0.0019, "fill": 0.0217, "first": 0.0305, "repeat": 0.0168, "to_repeat_end
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.90', '1.14', '1.60']
+{"form": "K", "kind": "cy", "n": 100, "stages": {"start": 0.0069, "imports": 0.1639, "path": 0.5278, "arrays": 0.1021, "load": 0.0023, "fill": 0.0214, "first": 0.0149, "repeat": 0.0026, "to_repeat_end
+[waitq] cpu3 busy 0.01 waited 1 s load ['0.90', '1.14', '1.60']
+{"form": "K", "kind": "cy", "n": 100, "stages": {"start": 0.0022, "imports": 0.1603, "path": 0.5231, "arrays": 0.0934, "load": 0.0022, "fill": 0.0228, "first": 0.0148, "repeat": 0.0026, "to_repeat_end
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.83', '1.12', '1.59']
+{"form": "K", "kind": "live", "n": 5000, "stages": {"start": 0.0071, "imports": 0.1726, "path": 0.5332, "arrays": 0.1678, "load": 0.1157, "fill": 0.3255, "first": 0.2583, "repeat": 0.3029, "to_repeat_
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.83', '1.12', '1.59']
+{"form": "K", "kind": "live", "n": 5000, "stages": {"start": 0.0031, "imports": 0.1713, "path": 0.5248, "arrays": 0.1698, "load": 0.1186, "fill": 0.342, "first": 0.2708, "repeat": 0.2849, "to_repeat_e
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.84', '1.12', '1.59']
+{"form": "K", "kind": "ex", "n": 5000, "stages": {"start": 0.0093, "imports": 0.1768, "path": 0.5591, "arrays": 0.1556, "load": 0.0022, "fill": 0.3367, "first": 0.0679, "repeat": 0.0466, "to_repeat_en
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.77', '1.10', '1.58']
+{"form": "K", "kind": "ex", "n": 5000, "stages": {"start": 0.0034, "imports": 0.1707, "path": 0.5662, "arrays": 0.1952, "load": 0.0022, "fill": 0.3784, "first": 0.0602, "repeat": 0.0454, "to_repeat_en
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.77', '1.10', '1.58']
+{"form": "K", "kind": "cy", "n": 5000, "stages": {"start": 0.0078, "imports": 0.159, "path": 0.5231, "arrays": 0.1704, "load": 0.0024, "fill": 0.3608, "first": 0.043, "repeat": 0.0303, "to_repeat_end"
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.79', '1.10', '1.58']
+{"form": "K", "kind": "cy", "n": 5000, "stages": {"start": 0.0036, "imports": 0.1841, "path": 0.5283, "arrays": 0.1668, "load": 0.0023, "fill": 0.3506, "first": 0.0416, "repeat": 0.0302, "to_repeat_en
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.79', '1.10', '1.58']
+{"form": "K", "kind": "live", "n": 100, "stages": {"start": 0.007, "imports": 0.163, "path": 0.5455, "arrays": 0.0939, "load": 0.1107, "fill": 0.0212, "first": 0.2291, "repeat": 0.2422, "to_repeat_end
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.81', '1.09', '1.58']
+{"form": "K", "kind": "live", "n": 100, "stages": {"start": 0.0032, "imports": 0.1987, "path": 0.5713, "arrays": 0.1235, "load": 0.13, "fill": 0.022, "first": 0.2479, "repeat": 0.2686, "to_repeat_end"
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.74', '1.08', '1.57']
+{"form": "K", "kind": "ex", "n": 100, "stages": {"start": 0.0069, "imports": 0.1686, "path": 0.5175, "arrays": 0.0969, "load": 0.0021, "fill": 0.0247, "first": 0.045, "repeat": 0.0213, "to_repeat_end"
+[waitq] cpu3 busy 0.01 waited 1 s load ['0.74', '1.08', '1.57']
+{"form": "K", "kind": "ex", "n": 100, "stages": {"start": 0.003, "imports": 0.1963, "path": 0.5513, "arrays": 0.0946, "load": 0.0018, "fill": 0.0215, "first": 0.0298, "repeat": 0.0159, "to_repeat_end"
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.68', '1.06', '1.56']
+{"form": "K", "kind": "cy", "n": 100, "stages": {"start": 0.0068, "imports": 0.1603, "path": 0.5245, "arrays": 0.0917, "load": 0.0022, "fill": 0.0209, "first": 0.0145, "repeat": 0.0025, "to_repeat_end
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.68', '1.06', '1.56']
+{"form": "K", "kind": "cy", "n": 100, "stages": {"start": 0.0022, "imports": 0.1733, "path": 0.5625, "arrays": 0.1247, "load": 0.0028, "fill": 0.0216, "first": 0.0154, "repeat": 0.0032, "to_repeat_end
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.68', '1.06', '1.56']
+{"form": "K", "kind": "live", "n": 5000, "stages": {"start": 0.0066, "imports": 0.182, "path": 0.5572, "arrays": 0.1967, "load": 0.1361, "fill": 0.3988, "first": 0.2676, "repeat": 0.302, "to_repeat_en
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.71', '1.06', '1.55']
+{"form": "K", "kind": "live", "n": 5000, "stages": {"start": 0.0022, "imports": 0.167, "path": 0.5061, "arrays": 0.1541, "load": 0.1223, "fill": 0.4084, "first": 0.2992, "repeat": 0.3182, "to_repeat_e
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.73', '1.06', '1.55']
+{"form": "K", "kind": "ex", "n": 5000, "stages": {"start": 0.0077, "imports": 0.178, "path": 0.5498, "arrays": 0.1866, "load": 0.0024, "fill": 0.4025, "first": 0.0648, "repeat": 0.0505, "to_repeat_end
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.67', '1.04', '1.54']
+{"form": "K", "kind": "ex", "n": 5000, "stages": {"start": 0.0022, "imports": 0.1631, "path": 0.5334, "arrays": 0.1879, "load": 0.0022, "fill": 0.3575, "first": 0.0595, "repeat": 0.0443, "to_repeat_en
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.67', '1.04', '1.54']
+{"form": "K", "kind": "cy", "n": 5000, "stages": {"start": 0.0071, "imports": 0.1655, "path": 0.5218, "arrays": 0.1486, "load": 0.0022, "fill": 0.3347, "first": 0.0402, "repeat": 0.0333, "to_repeat_en
+[waitq] cpu3 busy 0.04 waited 1 s load ['0.62', '1.02', '1.53']
+{"form": "K", "kind": "cy", "n": 5000, "stages": {"start": 0.0025, "imports": 0.1711, "path": 0.542, "arrays": 0.1626, "load": 0.0031, "fill": 0.3401, "first": 0.0409, "repeat": 0.0299, "to_repeat_end
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.62', '1.02', '1.53']
+{"form": "K", "kind": "live", "n": 100, "stages": {"start": 0.007, "imports": 0.1645, "path": 0.5368, "arrays": 0.1061, "load": 0.1167, "fill": 0.0216, "first": 0.2667, "repeat": 0.3359, "to_repeat_en
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.65', '1.02', '1.53']
+{"form": "K", "kind": "live", "n": 100, "stages": {"start": 0.0022, "imports": 0.2143, "path": 0.5446, "arrays": 0.0934, "load": 0.1198, "fill": 0.025, "first": 0.2297, "repeat": 0.2493, "to_repeat_en
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.65', '1.02', '1.53']
+{"form": "K", "kind": "ex", "n": 100, "stages": {"start": 0.0076, "imports": 0.1772, "path": 0.5588, "arrays": 0.1196, "load": 0.0023, "fill": 0.0214, "first": 0.0325, "repeat": 0.0158, "to_repeat_end
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.68', '1.02', '1.53']
+{"form": "K", "kind": "ex", "n": 100, "stages": {"start": 0.0026, "imports": 0.1852, "path": 0.5372, "arrays": 0.0972, "load": 0.0019, "fill": 0.0211, "first": 0.0293, "repeat": 0.0166, "to_repeat_end
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.68', '1.02', '1.53']
+{"form": "K", "kind": "cy", "n": 100, "stages": {"start": 0.0068, "imports": 0.1635, "path": 0.5225, "arrays": 0.0928, "load": 0.0023, "fill": 0.0212, "first": 0.0153, "repeat": 0.0029, "to_repeat_end
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.62', '1.00', '1.52']
+{"form": "K", "kind": "cy", "n": 100, "stages": {"start": 0.0021, "imports": 0.1665, "path": 0.5186, "arrays": 0.0869, "load": 0.0022, "fill": 0.0209, "first": 0.0138, "repeat": 0.0023, "to_repeat_end
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.62', '1.00', '1.52']
+{"form": "K", "kind": "live", "n": 5000, "stages": {"start": 0.0069, "imports": 0.1604, "path": 0.4946, "arrays": 0.1574, "load": 0.108, "fill": 0.342, "first": 0.2612, "repeat": 0.2652, "to_repeat_en
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.65', '1.00', '1.52']
+{"form": "K", "kind": "live", "n": 5000, "stages": {"start": 0.0025, "imports": 0.1842, "path": 0.5384, "arrays": 0.1794, "load": 0.1295, "fill": 0.4039, "first": 0.29, "repeat": 0.32, "to_repeat_end"
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.60', '0.98', '1.51']
+{"form": "K", "kind": "ex", "n": 5000, "stages": {"start": 0.0077, "imports": 0.1902, "path": 0.5474, "arrays": 0.1893, "load": 0.0022, "fill": 0.4083, "first": 0.0651, "repeat": 0.0501, "to_repeat_en
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.60', '0.98', '1.51']
+{"form": "K", "kind": "ex", "n": 5000, "stages": {"start": 0.0023, "imports": 0.1701, "path": 0.5154, "arrays": 0.1507, "load": 0.0019, "fill": 0.3307, "first": 0.0713, "repeat": 0.0452, "to_repeat_en
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.63', '0.98', '1.51']
+{"form": "K", "kind": "cy", "n": 5000, "stages": {"start": 0.0066, "imports": 0.1625, "path": 0.5149, "arrays": 0.1516, "load": 0.0023, "fill": 0.352, "first": 0.0517, "repeat": 0.0352, "to_repeat_end
+[waitq] cpu3 busy 0.03 waited 1 s load ['0.63', '0.98', '1.51']
+{"form": "K", "kind": "cy", "n": 5000, "stages": {"start": 0.0026, "imports": 0.1834, "path": 0.5436, "arrays": 0.1875, "load": 0.0026, "fill": 0.3722, "first": 0.0425, "repeat": 0.03, "to_repeat_end"
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.66', '0.99', '1.50']
+{"form": "K", "kind": "live", "n": 100, "stages": {"start": 0.0074, "imports": 0.1658, "path": 0.5486, "arrays": 0.1022, "load": 0.1206, "fill": 0.0227, "first": 0.2492, "repeat": 0.2704, "to_repeat_e
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.61', '0.97', '1.49']
+{"form": "K", "kind": "live", "n": 100, "stages": {"start": 0.0027, "imports": 0.186, "path": 0.5591, "arrays": 0.1193, "load": 0.1287, "fill": 0.0233, "first": 0.2443, "repeat": 0.268, "to_repeat_end
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.61', '0.97', '1.49']
+{"form": "K", "kind": "ex", "n": 100, "stages": {"start": 0.0067, "imports": 0.154, "path": 0.5251, "arrays": 0.1171, "load": 0.0022, "fill": 0.0214, "first": 0.0316, "repeat": 0.0163, "to_repeat_end"
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.56', '0.95', '1.49']
+{"form": "K", "kind": "ex", "n": 100, "stages": {"start": 0.0025, "imports": 0.176, "path": 0.5396, "arrays": 0.1067, "load": 0.0019, "fill": 0.021, "first": 0.0305, "repeat": 0.0154, "to_repeat_end":
+[waitq] cpu3 busy 0.04 waited 1 s load ['0.56', '0.95', '1.49']
+{"form": "K", "kind": "cy", "n": 100, "stages": {"start": 0.0073, "imports": 0.1736, "path": 0.5571, "arrays": 0.118, "load": 0.0026, "fill": 0.0213, "first": 0.0149, "repeat": 0.0032, "to_repeat_end"
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.56', '0.95', '1.49']
+{"form": "K", "kind": "cy", "n": 100, "stages": {"start": 0.0025, "imports": 0.2005, "path": 0.5371, "arrays": 0.0965, "load": 0.0021, "fill": 0.0208, "first": 0.014, "repeat": 0.0025, "to_repeat_end"
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.68', '0.97', '1.49']
+{"form": "K", "kind": "live", "n": 5000, "stages": {"start": 0.0067, "imports": 0.1617, "path": 0.5389, "arrays": 0.1712, "load": 0.114, "fill": 0.3368, "first": 0.2746, "repeat": 0.2855, "to_repeat_e
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.62', '0.95', '1.48']
+{"form": "K", "kind": "live", "n": 5000, "stages": {"start": 0.0022, "imports": 0.1759, "path": 0.5599, "arrays": 0.1971, "load": 0.1268, "fill": 0.3966, "first": 0.2897, "repeat": 0.3185, "to_repeat_
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.62', '0.95', '1.48']
+{"form": "K", "kind": "ex", "n": 5000, "stages": {"start": 0.0067, "imports": 0.1534, "path": 0.5078, "arrays": 0.1518, "load": 0.002, "fill": 0.3468, "first": 0.0587, "repeat": 0.0457, "to_repeat_end
+[waitq] cpu3 busy 0.01 waited 1 s load ['0.65', '0.95', '1.48']
+{"form": "K", "kind": "ex", "n": 5000, "stages": {"start": 0.0023, "imports": 0.1624, "path": 0.5069, "arrays": 0.1468, "load": 0.0019, "fill": 0.3216, "first": 0.0563, "repeat": 0.0422, "to_repeat_en
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.65', '0.95', '1.48']
+{"form": "K", "kind": "cy", "n": 5000, "stages": {"start": 0.0066, "imports": 0.1564, "path": 0.5315, "arrays": 0.1883, "load": 0.0026, "fill": 0.3991, "first": 0.0443, "repeat": 0.032, "to_repeat_end
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.68', '0.96', '1.47']
+{"form": "K", "kind": "cy", "n": 5000, "stages": {"start": 0.0023, "imports": 0.1659, "path": 0.546, "arrays": 0.1539, "load": 0.0021, "fill": 0.3339, "first": 0.04, "repeat": 0.0289, "to_repeat_end":
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.63', '0.94', '1.47']
+{"form": "K", "kind": "live", "n": 100, "stages": {"start": 0.0069, "imports": 0.1584, "path": 0.5103, "arrays": 0.1094, "load": 0.1254, "fill": 0.0229, "first": 0.261, "repeat": 0.2831, "to_repeat_en
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.63', '0.94', '1.47']
+{"form": "K", "kind": "live", "n": 100, "stages": {"start": 0.0022, "imports": 0.1635, "path": 0.5245, "arrays": 0.1078, "load": 0.1174, "fill": 0.0213, "first": 0.2353, "repeat": 0.2518, "to_repeat_e
+[waitq] cpu3 busy 0.09 waited 1 s load ['0.66', '0.94', '1.46']
+{"form": "K", "kind": "ex", "n": 100, "stages": {"start": 0.0066, "imports": 0.1633, "path": 0.5365, "arrays": 0.1042, "load": 0.002, "fill": 0.0212, "first": 0.0301, "repeat": 0.016, "to_repeat_end":
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.66', '0.94', '1.46']
+{"form": "K", "kind": "ex", "n": 100, "stages": {"start": 0.0024, "imports": 0.1689, "path": 0.5312, "arrays": 0.1012, "load": 0.0019, "fill": 0.021, "first": 0.0298, "repeat": 0.0152, "to_repeat_end"
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.60', '0.93', '1.46']
+{"form": "K", "kind": "cy", "n": 100, "stages": {"start": 0.0068, "imports": 0.1601, "path": 0.5337, "arrays": 0.1066, "load": 0.0023, "fill": 0.0212, "first": 0.0149, "repeat": 0.0027, "to_repeat_end
+[waitq] cpu3 busy 0.01 waited 3 s load ['0.60', '0.93', '1.46']
+{"form": "K", "kind": "cy", "n": 100, "stages": {"start": 0.0021, "imports": 0.1586, "path": 0.5118, "arrays": 0.1014, "load": 0.0023, "fill": 0.021, "first": 0.0142, "repeat": 0.0024, "to_repeat_end"
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.72', '0.94', '1.46']
+{"form": "K", "kind": "live", "n": 5000, "stages": {"start": 0.0067, "imports": 0.1634, "path": 0.5181, "arrays": 0.1907, "load": 0.1169, "fill": 0.3586, "first": 0.2726, "repeat": 0.3073, "to_repeat_
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.74', '0.94', '1.46']
+{"form": "K", "kind": "live", "n": 5000, "stages": {"start": 0.0024, "imports": 0.1774, "path": 0.5433, "arrays": 0.1635, "load": 0.1245, "fill": 0.3855, "first": 0.2817, "repeat": 0.2897, "to_repeat_
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.74', '0.94', '1.46']
+{"form": "K", "kind": "ex", "n": 5000, "stages": {"start": 0.0071, "imports": 0.161, "path": 0.5323, "arrays": 0.1977, "load": 0.0019, "fill": 0.3352, "first": 0.058, "repeat": 0.043, "to_repeat_end":
+[waitq] cpu3 busy 0.01 waited 14 s load ['0.88', '0.96', '1.45']
+{"form": "K", "kind": "ex", "n": 5000, "stages": {"start": 0.0024, "imports": 0.1735, "path": 0.5235, "arrays": 0.1498, "load": 0.002, "fill": 0.3617, "first": 0.0659, "repeat": 0.0505, "to_repeat_end
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.88', '0.96', '1.45']
+{"form": "K", "kind": "cy", "n": 5000, "stages": {"start": 0.0077, "imports": 0.1822, "path": 0.5549, "arrays": 0.2016, "load": 0.0026, "fill": 0.3847, "first": 0.0436, "repeat": 0.0314, "to_repeat_en
+[waitq] cpu3 busy 0.00 waited 1 s load ['0.97', '0.98', '1.45']
+{"form": "K", "kind": "cy", "n": 5000, "stages": {"start": 0.0023, "imports": 0.1741, "path": 0.5248, "arrays": 0.1541, "load": 0.0023, "fill": 0.3347, "first": 0.0395, "repeat": 0.0279, "to_repeat_en
+loadavg at end: 0.97 0.98 1.45 2/158 7713

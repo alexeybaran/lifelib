@@ -1,0 +1,2 @@
+{"build": "liab_ft", "book": "own", "python": "3.14.6", "gil": false, "runs": [{"max_rel": 4.3060172284656604e-16, "n_differ": 253, "n": 601}, {"max_rel": 4.3060172284656604e-16, "n_differ": 259, "n": 601}, {"max_rel": 4.3060172284656604e-16, "n_differ": 238, "n": 601}]}
+{"build": "liab_ft", "book": "book1050", "python": "3.14.6", "gil": false, "runs": [{"max_rel": 1.7907252952299246e-14, "n_differ": 476, "n": 601}, {"max_rel": 1.7755496571347557e-14, "n_differ": 471, "n": 601}, {"max_rel": 1.7755496571347557e-14, "n_differ": 476, "n": 601}]}

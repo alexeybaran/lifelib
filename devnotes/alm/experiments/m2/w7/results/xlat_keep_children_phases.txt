@@ -1,0 +1,8 @@
+INFO:modelx_cython.cli:phase trace: 6.6 s
+INFO:modelx_cython.cli:phase parse and build: 4.7 s
+INFO:modelx_cython.cli:phase usage analysis: 0.9 s
+INFO:modelx_cython.cli:phase transform: 6.6 s
+INFO:modelx_cython.cli:phase cache entries: 3.6 s
+INFO:modelx_cython.cli:phase formula passes: 11.0 s
+INFO:modelx_cython.cli:phase setup: 1.7 s
+translate-only {'rc': 0, 'seconds': 35.302947766000216, 'VmHWM_MB': 516}

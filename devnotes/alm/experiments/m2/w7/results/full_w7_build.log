@@ -1,0 +1,25 @@
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.345033882998905,
+  "export": 4.304020700001274,
+  "spec": 0.0010889089990087086,
+  "compiler": 185.64581973299937,
+  "total": 191.29596322499856
+ },
+ "split": {
+  "startup": 0.08214616775512695,
+  "trace": 113.03756523132324,
+  "translate": 54.643725633621216,
+  "cythonize": 10.542728424072266,
+  "cc_wall": 6.753027439117432,
+  "compile_tail": 0.17136502265930176
+ },
+ "c_lines": {
+  "_mx_classes.c": 548301,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36944
+ }
+}
+full_w7 exit 0 192 s 7fd7f33 ENH: Warn when a formula indexes a Reference that holds a numpy array

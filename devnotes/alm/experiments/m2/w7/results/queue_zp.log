@@ -1,0 +1,83 @@
+[quiet-run] loadavg at start: 1.86 1.22 1.51
+loadavg at start: 1.86 1.22 1.51 5/162 7844
+[waitq] cpu3 busy 0.00 waited 8 s load ['2.19', '1.31', '1.54']
+{"form": "C", "build": "/root/alm_build/m2/w7/zp/C_zp", "n": 100, "loadavg": ["2.19", "1.31", "1.54"], "cpus": [3], "item": {"median": 1.7902999388752505e-05, "
+[waitq] cpu3 busy 0.00 waited 1 s load ['2.19', '1.31', '1.54']
+{"form": "C", "build": "/root/alm_build/m2/w7/zp/C_nozp", "n": 100, "loadavg": ["2.02", "1.29", "1.53"], "cpus": [3], "item": {"median": 0.01812804099972709, "m
+[waitq] cpu3 busy 0.00 waited 1 s load ['2.02', '1.29', '1.53']
+{"form": "KP", "build": "/root/alm_build/m2/w7/zp/KP_zp", "n": 100, "loadavg": ["2.02", "1.29", "1.53"], "cpus": [3], "item": {"median": 0.0012009709989797557, 
+[waitq] cpu3 busy 0.00 waited 1 s load ['2.02', '1.29', '1.53']
+{"form": "KP", "build": "/root/alm_build/m2/w7/zp/KP_nozp", "n": 100, "loadavg": ["1.94", "1.28", "1.52"], "cpus": [3], "item": {"median": 0.021628870001222822,
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.94', '1.28', '1.52']
+{"form": "C", "build": "/root/alm_build/m2/w7/zp/C_zp", "n": 5000, "loadavg": ["1.94", "1.28", "1.52"], "cpus": [3], "item": {"median": 1.9340001017553732e-05, 
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.86', '1.28', '1.52']
+{"form": "C", "build": "/root/alm_build/m2/w7/zp/C_nozp", "n": 5000, "loadavg": ["1.86", "1.28", "1.52"], "cpus": [3], "item": {"median": 0.019942635000916198, 
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.79', '1.27', '1.52']
+{"form": "KP", "build": "/root/alm_build/m2/w7/zp/KP_zp", "n": 5000, "loadavg": ["1.79", "1.27", "1.52"], "cpus": [3], "item": {"median": 0.0011379560000932543,
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.73', '1.27', '1.52']
+{"form": "KP", "build": "/root/alm_build/m2/w7/zp/KP_nozp", "n": 5000, "loadavg": ["1.73", "1.27", "1.52"], "cpus": [3], "item": {"median": 0.021606813001199043
+[waitq] cpu3 busy 0.01 waited 1 s load ['1.59', '1.25', '1.51']
+{"form": "C", "build": "/root/alm_build/m2/w7/zp/C_zp", "n": 100, "loadavg": ["1.59", "1.25", "1.51"], "cpus": [3], "item": {"median": 1.8106000425177626e-05, "
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.59', '1.25', '1.51']
+{"form": "C", "build": "/root/alm_build/m2/w7/zp/C_nozp", "n": 100, "loadavg": ["1.59", "1.25", "1.51"], "cpus": [3], "item": {"median": 0.017386215999067645, "
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.59', '1.25', '1.51']
+{"form": "KP", "build": "/root/alm_build/m2/w7/zp/KP_zp", "n": 100, "loadavg": ["1.54", "1.24", "1.50"], "cpus": [3], "item": {"median": 0.0010257079993607476, 
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.54', '1.24', '1.50']
+{"form": "KP", "build": "/root/alm_build/m2/w7/zp/KP_nozp", "n": 100, "loadavg": ["1.54", "1.24", "1.50"], "cpus": [3], "item": {"median": 0.02260874000057811, 
+[waitq] cpu3 busy 0.01 waited 1 s load ['1.54', '1.24', '1.50']
+{"form": "C", "build": "/root/alm_build/m2/w7/zp/C_zp", "n": 5000, "loadavg": ["1.54", "1.24", "1.50"], "cpus": [3], "item": {"median": 1.9312999938847497e-05, 
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.38', '1.22', '1.49']
+{"form": "C", "build": "/root/alm_build/m2/w7/zp/C_nozp", "n": 5000, "loadavg": ["1.38", "1.22", "1.49"], "cpus": [3], "item": {"median": 0.01646518699999433, "
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.27', '1.20', '1.48']
+{"form": "KP", "build": "/root/alm_build/m2/w7/zp/KP_zp", "n": 5000, "loadavg": ["1.27", "1.20", "1.48"], "cpus": [3], "item": {"median": 0.0010518170001887484,
+[waitq] cpu3 busy 0.09 waited 2 s load ['1.27', '1.20', '1.48']
+{"form": "KP", "build": "/root/alm_build/m2/w7/zp/KP_nozp", "n": 5000, "loadavg": ["1.27", "1.20", "1.48"], "cpus": [3], "item": {"median": 0.02106566099973861,
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.25', '1.19', '1.48']
+{"form": "C", "build": "/root/alm_build/m2/w7/zp/C_zp", "n": 100, "loadavg": ["1.25", "1.19", "1.48"], "cpus": [3], "item": {"median": 2.0694000340881757e-05, "
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.25', '1.19', '1.48']
+{"form": "C", "build": "/root/alm_build/m2/w7/zp/C_nozp", "n": 100, "loadavg": ["1.23", "1.19", "1.48"], "cpus": [3], "item": {"median": 0.019732347000172012, "
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.23', '1.19', '1.48']
+{"form": "KP", "build": "/root/alm_build/m2/w7/zp/KP_zp", "n": 100, "loadavg": ["1.23", "1.19", "1.48"], "cpus": [3], "item": {"median": 0.0011799909989349544, 
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.23', '1.19', '1.48']
+{"form": "KP", "build": "/root/alm_build/m2/w7/zp/KP_nozp", "n": 100, "loadavg": ["1.21", "1.19", "1.48"], "cpus": [3], "item": {"median": 0.021628899999996065,
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.21', '1.19', '1.48']
+{"form": "C", "build": "/root/alm_build/m2/w7/zp/C_zp", "n": 5000, "loadavg": ["1.21", "1.19", "1.48"], "cpus": [3], "item": {"median": 1.8569000530987978e-05, 
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.19', '1.18', '1.47']
+{"form": "C", "build": "/root/alm_build/m2/w7/zp/C_nozp", "n": 5000, "loadavg": ["1.19", "1.18", "1.47"], "cpus": [3], "item": {"median": 0.016552592998777982, 
+[waitq] cpu3 busy 0.01 waited 1 s load ['1.17', '1.18', '1.47']
+{"form": "KP", "build": "/root/alm_build/m2/w7/zp/KP_zp", "n": 5000, "loadavg": ["1.17", "1.18", "1.47"], "cpus": [3], "item": {"median": 0.0010537460002524313,
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.16', '1.18', '1.47']
+{"form": "KP", "build": "/root/alm_build/m2/w7/zp/KP_nozp", "n": 5000, "loadavg": ["1.16", "1.18", "1.47"], "cpus": [3], "item": {"median": 0.02209847400081344,
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.16', '1.18', '1.47']
+{"form": "C", "build": "/root/alm_build/m2/w7/zp/C_zp", "n": 100, "loadavg": ["1.23", "1.19", "1.47"], "cpus": [3], "item": {"median": 2.048099850071594e-05, "m
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.23', '1.19', '1.47']
+{"form": "C", "build": "/root/alm_build/m2/w7/zp/C_nozp", "n": 100, "loadavg": ["1.23", "1.19", "1.47"], "cpus": [3], "item": {"median": 0.02004051400035678, "m
+[waitq] cpu3 busy 0.07 waited 1 s load ['1.23', '1.19', '1.47']
+{"form": "KP", "build": "/root/alm_build/m2/w7/zp/KP_zp", "n": 100, "loadavg": ["1.13", "1.17", "1.46"], "cpus": [3], "item": {"median": 0.001038162001350429, "
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.13', '1.17', '1.46']
+{"form": "KP", "build": "/root/alm_build/m2/w7/zp/KP_nozp", "n": 100, "loadavg": ["1.13", "1.17", "1.46"], "cpus": [3], "item": {"median": 0.023881566999989445,
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.13', '1.17', '1.46']
+{"form": "C", "build": "/root/alm_build/m2/w7/zp/C_zp", "n": 5000, "loadavg": ["1.13", "1.17", "1.46"], "cpus": [3], "item": {"median": 1.847600105975289e-05, "
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.03', '1.15', '1.45']
+{"form": "C", "build": "/root/alm_build/m2/w7/zp/C_nozp", "n": 5000, "loadavg": ["1.03", "1.15", "1.45"], "cpus": [3], "item": {"median": 0.01899681299983058, "
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.03', '1.15', '1.45']
+{"form": "KP", "build": "/root/alm_build/m2/w7/zp/KP_zp", "n": 5000, "loadavg": ["1.03", "1.15", "1.45"], "cpus": [3], "item": {"median": 0.001195050999740488, 
+[waitq] cpu3 busy 0.01 waited 1 s load ['1.03', '1.15', '1.45']
+{"form": "KP", "build": "/root/alm_build/m2/w7/zp/KP_nozp", "n": 5000, "loadavg": ["1.03", "1.15", "1.45"], "cpus": [3], "item": {"median": 0.02367325399973197,
+[waitq] cpu3 busy 0.08 waited 1 s load ['1.02', '1.14', '1.45']
+{"form": "C", "build": "/root/alm_build/m2/w7/zp/C_zp", "n": 100, "loadavg": ["1.02", "1.14", "1.45"], "cpus": [3], "item": {"median": 1.9400000383029692e-05, "
+[waitq] cpu3 busy 0.04 waited 1 s load ['1.02', '1.14', '1.44']
+{"form": "C", "build": "/root/alm_build/m2/w7/zp/C_nozp", "n": 100, "loadavg": ["1.02", "1.14", "1.44"], "cpus": [3], "item": {"median": 0.019685977000335697, "
+[waitq] cpu3 busy 0.09 waited 1 s load ['1.02', '1.14', '1.44']
+{"form": "KP", "build": "/root/alm_build/m2/w7/zp/KP_zp", "n": 100, "loadavg": ["1.02", "1.14", "1.44"], "cpus": [3], "item": {"median": 0.0010749009998107795, 
+[waitq] cpu3 busy 0.00 waited 1 s load ['1.02', '1.14', '1.44']
+{"form": "KP", "build": "/root/alm_build/m2/w7/zp/KP_nozp", "n": 100, "loadavg": ["1.02", "1.14", "1.44"], "cpus": [3], "item": {"median": 0.02349810499981686, 
+[waitq] cpu3 busy 0.03 waited 1 s load ['1.02', '1.14', '1.44']
+{"form": "C", "build": "/root/alm_build/m2/w7/zp/C_zp", "n": 5000, "loadavg": ["1.02", "1.14", "1.44"], "cpus": [3], "item": {"median": 1.783500010787975e-05, "
+[waitq] cpu3 busy 0.03 waited 8 s load ['1.08', '1.15', '1.44']
+{"form": "C", "build": "/root/alm_build/m2/w7/zp/C_nozp", "n": 5000, "loadavg": ["1.08", "1.15", "1.44"], "cpus": [3], "item": {"median": 0.017074474000764894, 
+[waitq] cpu3 busy 0.02 waited 1 s load ['1.24', '1.18', '1.45']
+{"form": "KP", "build": "/root/alm_build/m2/w7/zp/KP_zp", "n": 5000, "loadavg": ["1.24", "1.18", "1.45"], "cpus": [3], "item": {"median": 0.0010739559984358493,
+[waitq] cpu3 busy 0.01 waited 8 s load ['1.35', '1.21', '1.45']
+{"form": "KP", "build": "/root/alm_build/m2/w7/zp/KP_nozp", "n": 5000, "loadavg": ["1.35", "1.21", "1.45"], "cpus": [3], "item": {"median": 0.020146902999840677
+loadavg at end: 1.35 1.21 1.45 2/164 8332

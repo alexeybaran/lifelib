@@ -1,0 +1,29 @@
+Traceback (most recent call last):
+  File "<string>", line 6, in <module>
+    m = importlib.import_module('W6K_nomx_cy._mx_classes'); print('imported', m.__file__)
+  File "/root/.local/share/uv/python/cpython-3.14.6+freethreaded-linux-x86_64-gnu/lib/python3.14t/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1314, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "/root/alm_build/m2/w7/tie313/W6K_nomx_cy/__init__.py", line 1, in <module>
+    from ._mx_model import (mx_model, W6K)
+  File "/root/alm_build/m2/w7/tie313/W6K_nomx_cy/_mx_model.py", line 2, in <module>
+    from . import _mx_classes
+  File "/root/alm_build/m2/w7/tie313/W6K_nomx_cy/_mx_classes.py", line 3, in <module>
+    from cython.cimports.W6K_nomx_cy import _mx_sys
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1325, in _find_and_load_unlocked
+  File "/root/alm_build/m2/w7/venv-ft/lib/python3.14t/site-packages/Cython/Shadow.py", line 839, in __getattr__
+    raise AttributeError(item)
+AttributeError: __spec__. Did you mean: '__doc__'?
+extension suffixes ['.cpython-314t-x86_64-linux-gnu.so', '.abi3.so', '.so']
+error AttributeError __spec__

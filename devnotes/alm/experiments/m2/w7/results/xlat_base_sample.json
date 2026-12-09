@@ -1,0 +1,1168 @@
+{
+"samples": 4545,
+"seconds": 36.102527172999544,
+"per_phase": {
+"trace": 993,
+"parse and build": 589,
+"usage analysis": 119,
+"transform": 906,
+"cache entries": 519,
+"formula passes": 1302,
+"setup": 116,
+"end": 1
+},
+"inclusive": [
+[
+"formula passes",
+"cli.py:main_handler",
+0.2864686468646865
+],
+[
+"formula passes",
+"cli.py:main",
+0.2864686468646865
+],
+[
+"formula passes",
+"cli.py:_translate",
+0.2864686468646865
+],
+[
+"trace",
+"cli.py:main_handler",
+0.21848184818481847
+],
+[
+"trace",
+"cli.py:main",
+0.21848184818481847
+],
+[
+"trace",
+"cli.py:_translate",
+0.21848184818481847
+],
+[
+"trace",
+"cli.py:run_sample",
+0.2162816281628163
+],
+[
+"transform",
+"cli.py:main_handler",
+0.19933993399339933
+],
+[
+"transform",
+"cli.py:main",
+0.19933993399339933
+],
+[
+"transform",
+"cli.py:_translate",
+0.19933993399339933
+],
+[
+"transform",
+"transformer.py:transformed",
+0.19757975797579758
+],
+[
+"formula passes",
+"formula_passes.py:lower_formula_semantics",
+0.16831683168316833
+],
+[
+"parse and build",
+"cli.py:_translate",
+0.1295929592959296
+],
+[
+"parse and build",
+"cli.py:main_handler",
+0.1295929592959296
+],
+[
+"parse and build",
+"cli.py:main",
+0.1295929592959296
+],
+[
+"parse and build",
+"parser.py:__init__",
+0.12915291529152914
+],
+[
+"cache entries",
+"cli.py:main",
+0.11419141914191419
+],
+[
+"cache entries",
+"cli.py:main_handler",
+0.11419141914191419
+],
+[
+"cache entries",
+"cli.py:_translate",
+0.11419141914191419
+],
+[
+"cache entries",
+"entry_pipeline.py:lower_entries",
+0.11375137513751375
+],
+[
+"trace",
+"tracer.py:_on_return",
+0.09284928492849286
+],
+[
+"formula passes",
+"locked_entries.py:lower_locked_entries",
+0.09262926292629263
+],
+[
+"formula passes",
+"formula_passes.py:lower",
+0.09042904290429044
+],
+[
+"cache entries",
+"entry_pipeline.py:_emit",
+0.08822882288228823
+],
+[
+"formula passes",
+"scopes.py:__init__",
+0.08536853685368537
+],
+[
+"transform",
+"transformer.py:update_method",
+0.07568756875687568
+],
+[
+"formula passes",
+"locked_entries.py:lower_held_hits",
+0.06886688668866886
+],
+[
+"transform",
+"transformer.py:_rewrite_powers",
+0.06424642464246424
+],
+[
+"trace",
+"tracer.py:log",
+0.0638063806380638
+],
+[
+"cache entries",
+"scopes.py:__init__",
+0.052805280528052806
+],
+[
+"formula passes",
+"cell_entries.py:names",
+0.0429042904290429
+],
+[
+"transform",
+"transformer.py:leave_Module",
+0.04114411441144115
+],
+[
+"cache entries",
+"entry_pipeline.py:_bounds",
+0.04114411441144115
+],
+[
+"formula passes",
+"formula_passes.py:_unbound_locals",
+0.04114411441144115
+],
+[
+"formula passes",
+"formula_passes.py:_python_locals",
+0.03850385038503851
+],
+[
+"trace",
+"tracer.py:_on_start",
+0.03806380638063806
+],
+[
+"formula passes",
+"syntax.py:children",
+0.036743674367436745
+],
+[
+"formula passes",
+"syntax.py:walk",
+0.03476347634763476
+],
+[
+"transform",
+"scopes.py:__init__",
+0.033003300330033
+],
+[
+"transform",
+"inline_entries.py:add_inline_entries",
+0.03278327832783278
+],
+[
+"formula passes",
+"formula_passes.py:<genexpr>",
+0.03256325632563256
+],
+[
+"cache entries",
+"entry_pipeline.py:_formula_ranges",
+0.029042904290429043
+],
+[
+"cache entries",
+"syntax.py:walk",
+0.027722772277227723
+],
+[
+"transform",
+"ordered_arguments.py:preserve_argument_order",
+0.026842684268426842
+],
+[
+"cache entries",
+"entry_pipeline.py:_sibling_accessor_uses",
+0.026842684268426842
+],
+[
+"cache entries",
+"entry_pipeline.py:<genexpr>",
+0.026402640264026403
+],
+[
+"usage analysis",
+"cli.py:main",
+0.026182618261826184
+],
+[
+"usage analysis",
+"cli.py:main_handler",
+0.026182618261826184
+],
+[
+"usage analysis",
+"cli.py:_translate",
+0.026182618261826184
+],
+[
+"cache entries",
+"entry_pipeline.py:_attribute_counts",
+0.026182618261826184
+],
+[
+"usage analysis",
+"usage.py:classify_module",
+0.025962596259625964
+],
+[
+"usage analysis",
+"usage.py:analyze_usage",
+0.025962596259625964
+],
+[
+"transform",
+"syntax.py:children",
+0.02574257425742574
+],
+[
+"cache entries",
+"cell_entries.py:facts",
+0.02574257425742574
+],
+[
+"setup",
+"cli.py:_translate",
+0.02552255225522552
+],
+[
+"setup",
+"cli.py:main_handler",
+0.02552255225522552
+],
+[
+"setup",
+"cli.py:main",
+0.02552255225522552
+],
+[
+"formula passes",
+"reparse_check.py:check",
+0.024862486248624863
+],
+[
+"setup",
+"build.py:create_setup",
+0.024862486248624863
+],
+[
+"transform",
+"syntax.py:walk",
+0.022442244224422443
+],
+[
+"setup",
+"syntax.py:walk",
+0.022222222222222223
+],
+[
+"cache entries",
+"syntax.py:children",
+0.02156215621562156
+],
+[
+"formula passes",
+"scopes.py:maybe_unbound",
+0.02024202420242024
+],
+[
+"setup",
+"syntax.py:children",
+0.019801980198019802
+],
+[
+"trace",
+"tracer.py:_add_arg_vals",
+0.01914191419141914
+],
+[
+"transform",
+"inline_entries.py:_referenced_entries",
+0.0187018701870187
+],
+[
+"cache entries",
+"cell_entries.py:names",
+0.018481848184818482
+],
+[
+"usage analysis",
+"usage.py:handle_call",
+0.01738173817381738
+],
+[
+"usage analysis",
+"usage.py:visit_Call",
+0.01738173817381738
+],
+[
+"usage analysis",
+"usage.py:_mark_unsafe",
+0.017161716171617162
+],
+[
+"usage analysis",
+"usage.py:position",
+0.017161716171617162
+],
+[
+"transform",
+"powers.py:rewrite_powers",
+0.01628162816281628
+],
+[
+"trace",
+"tracer.py:add",
+0.015841584158415842
+],
+[
+"formula passes",
+"scopes.py:lexical_nodes",
+0.014081408140814081
+],
+[
+"formula passes",
+"scopes.py:current",
+0.014081408140814081
+],
+[
+"parse and build",
+"parser.py:collect_methods",
+0.013861386138613862
+],
+[
+"trace",
+"tracer.py:_entry",
+0.01144114411441144
+],
+[
+"formula passes",
+"formula_passes.py:_fold_isinstance",
+0.01078107810781078
+],
+[
+"transform",
+"powers.py:_double_accumulator_powers",
+0.01012101210121012
+],
+[
+"transform",
+"powers.py:_assigned_local_kinds",
+0.009900990099009901
+],
+[
+"parse and build",
+"parser.py:_collect_kwarg_called_names",
+0.009680968096809682
+],
+[
+"trace",
+"monkeytype_tracing.py:__init__",
+0.007920792079207921
+],
+[
+"trace",
+"tracer.py:_traced",
+0.006820682068206821
+],
+[
+"formula passes",
+"scopes.py:block",
+0.006820682068206821
+],
+[
+"formula passes",
+"scopes.py:statement",
+0.006820682068206821
+],
+[
+"transform",
+"scopes.py:lexical_nodes",
+0.006600660066006601
+],
+[
+"transform",
+"scopes.py:current",
+0.006600660066006601
+],
+[
+"transform",
+"space_results.py:lower",
+0.006160616061606161
+],
+[
+"formula passes",
+"scopes.py:read",
+0.006160616061606161
+],
+[
+"formula passes",
+"scopes.py:<genexpr>",
+0.006160616061606161
+],
+[
+"cache entries",
+"entry_pipeline.py:_eligible",
+0.005940594059405941
+],
+[
+"parse and build",
+"parser.py:collect_param_rebinds",
+0.00572057205720572
+],
+[
+"parse and build",
+"parser.py:_collect_rebinds",
+0.00572057205720572
+],
+[
+"parse and build",
+"syntax.py:parse_source",
+0.005280528052805281
+],
+[
+"formula passes",
+"scopes.py:small_statement",
+0.00506050605060506
+],
+[
+"transform",
+"transformer.py:leave_ClassDef",
+0.0046204620462046205
+],
+[
+"cache entries",
+"scopes.py:bindings",
+0.0046204620462046205
+],
+[
+"formula passes",
+"reparse_check.py:_first_difference",
+0.0044004400440044
+],
+[
+"transform",
+"inline_entries.py:allows_exact_receiver",
+0.004180418041804181
+],
+[
+"transform",
+"native_collect.py:field_reads",
+0.004180418041804181
+],
+[
+"cache entries",
+"syntax.py:same_expression",
+0.004180418041804181
+],
+[
+"cache entries",
+"syntax.py:semantic_key",
+0.004180418041804181
+],
+[
+"parse and build",
+"parser.py:_is_generator",
+0.0039603960396039604
+],
+[
+"parse and build",
+"parser.py:_has_closure",
+0.0039603960396039604
+],
+[
+"cache entries",
+"syntax.py:<genexpr>",
+0.0039603960396039604
+],
+[
+"cache entries",
+"entry_pipeline.py:_exact_calls",
+0.0035203520352035203
+],
+[
+"transform",
+"held_arrays.py:lower",
+0.0033003300330033004
+],
+[
+"transform",
+"powers.py:<genexpr>",
+0.0030803080308030805
+],
+[
+"transform",
+"collect.py:member_specs",
+0.0030803080308030805
+],
+[
+"transform",
+"collect.py:_reads_parents",
+0.0030803080308030805
+],
+[
+"transform",
+"native_math.py:lower",
+0.00286028602860286
+],
+[
+"transform",
+"ordered_arguments.py:_rewrites",
+0.00286028602860286
+],
+[
+"transform",
+"ordered_arguments.py:<genexpr>",
+0.00286028602860286
+],
+[
+"transform",
+"scopes.py:<genexpr>",
+0.0026402640264026403
+],
+[
+"transform",
+"scopes.py:has_scope_effects",
+0.0024202420242024204
+],
+[
+"formula passes",
+"scopes.py:suite",
+0.0024202420242024204
+],
+[
+"formula passes",
+"reparse_check.py:_children",
+0.0024202420242024204
+],
+[
+"trace",
+"cli.py:_strip_export_hooks",
+0.0019801980198019802
+],
+[
+"cache entries",
+"entry_pipeline.py:_expose_hits",
+0.0019801980198019802
+],
+[
+"cache entries",
+"entry_pipeline.py:leave_Call",
+0.0019801980198019802
+],
+[
+"trace",
+"tracer.py:trace_calls",
+0.0017601760176017601
+],
+[
+"trace",
+"tracer.py:flush",
+0.0017601760176017601
+],
+[
+"transform",
+"powers.py:_declared_c_kinds",
+0.0017601760176017601
+],
+[
+"transform",
+"ordered_arguments.py:on_leave",
+0.0017601760176017601
+],
+[
+"cache entries",
+"entry_pipeline.py:expose",
+0.0017601760176017601
+],
+[
+"trace",
+"tracer.py:__init__",
+0.0015401540154015402
+],
+[
+"trace",
+"tracer.py:_init_arg_types",
+0.0013201320132013201
+],
+[
+"transform",
+"ordered_arguments.py:on_visit",
+0.0013201320132013201
+],
+[
+"formula passes",
+"locked_entries.py:_same_receiver_calls",
+0.0013201320132013201
+],
+[
+"transform",
+"powers.py:on_leave",
+0.0011001100110011
+],
+[
+"transform",
+"ordered_arguments.py:leave_BinaryOperation",
+0.0011001100110011
+],
+[
+"transform",
+"powers.py:kind",
+0.0011001100110011
+],
+[
+"transform",
+"transformer.py:get",
+0.0011001100110011
+],
+[
+"transform",
+"powers.py:formula_local_kinds",
+0.0011001100110011
+],
+[
+"transform",
+"transformer.py:<lambda>",
+0.0011001100110011
+],
+[
+"transform",
+"transformer.py:remove_cache_assigns",
+0.0008800880088008801
+],
+[
+"transform",
+"powers.py:_binop_kind",
+0.0008800880088008801
+],
+[
+"transform",
+"native_math.py:on_visit",
+0.0008800880088008801
+],
+[
+"transform",
+"inline_entries.py:leave_Call",
+0.0008800880088008801
+],
+[
+"transform",
+"inline_entries.py:_entry_call",
+0.0008800880088008801
+],
+[
+"transform",
+"builder.py:has_args",
+0.0006600660066006601
+],
+[
+"transform",
+"held_arrays.py:leave_Subscript",
+0.0006600660066006601
+],
+[
+"transform",
+"exceptions.py:leave_FunctionDef",
+0.0006600660066006601
+],
+[
+"transform",
+"transformer.py:a_class_def",
+0.0006600660066006601
+],
+[
+"transform",
+"transformer.py:code",
+0.0006600660066006601
+],
+[
+"transform",
+"transformer.py:class_defs",
+0.0006600660066006601
+],
+[
+"cache entries",
+"entry_pipeline.py:leave_Comparison",
+0.0006600660066006601
+],
+[
+"formula passes",
+"locked_entries.py:_entry",
+0.0006600660066006601
+],
+[
+"formula passes",
+"reparse_check.py:_role",
+0.0006600660066006601
+],
+[
+"transform",
+"transformer.py:__init__",
+0.00044004400440044003
+]
+],
+"top": [
+[
+"parse and build",
+"parser.py:__init__",
+0.10033003300330033
+],
+[
+"formula passes",
+"scopes.py:__init__",
+0.08492849284928493
+],
+[
+"trace",
+"cli.py:run_sample",
+0.08360836083608361
+],
+[
+"formula passes",
+"formula_passes.py:lower_formula_semantics",
+0.07788778877887789
+],
+[
+"transform",
+"transformer.py:transformed",
+0.06578657865786579
+],
+[
+"cache entries",
+"scopes.py:__init__",
+0.052585258525852586
+],
+[
+"formula passes",
+"syntax.py:children",
+0.036743674367436745
+],
+[
+"transform",
+"scopes.py:__init__",
+0.03278327832783278
+],
+[
+"trace",
+"tracer.py:log",
+0.028822882288228824
+],
+[
+"transform",
+"syntax.py:children",
+0.02574257425742574
+],
+[
+"formula passes",
+"locked_entries.py:lower_held_hits",
+0.025082508250825083
+],
+[
+"trace",
+"tracer.py:_on_start",
+0.02442244224422442
+],
+[
+"trace",
+"tracer.py:_on_return",
+0.022222222222222223
+],
+[
+"cache entries",
+"syntax.py:children",
+0.02156215621562156
+],
+[
+"transform",
+"ordered_arguments.py:preserve_argument_order",
+0.020902090209020903
+],
+[
+"formula passes",
+"reparse_check.py:check",
+0.02046204620462046
+],
+[
+"setup",
+"syntax.py:children",
+0.019801980198019802
+],
+[
+"trace",
+"tracer.py:_add_arg_vals",
+0.01914191419141914
+],
+[
+"usage analysis",
+"usage.py:position",
+0.017161716171617162
+],
+[
+"cache entries",
+"entry_pipeline.py:_emit",
+0.016941694169416942
+],
+[
+"trace",
+"tracer.py:add",
+0.015841584158415842
+],
+[
+"trace",
+"tracer.py:_entry",
+0.01144114411441144
+],
+[
+"formula passes",
+"formula_passes.py:_fold_isinstance",
+0.01078107810781078
+],
+[
+"transform",
+"transformer.py:update_method",
+0.01012101210121012
+],
+[
+"parse and build",
+"parser.py:_collect_kwarg_called_names",
+0.009680968096809682
+],
+[
+"usage analysis",
+"usage.py:classify_module",
+0.008580858085808581
+],
+[
+"trace",
+"monkeytype_tracing.py:__init__",
+0.007920792079207921
+],
+[
+"formula passes",
+"scopes.py:current",
+0.007700770077007701
+],
+[
+"transform",
+"transformer.py:leave_Module",
+0.0070407040704070405
+],
+[
+"cache entries",
+"syntax.py:walk",
+0.006160616061606161
+],
+[
+"parse and build",
+"parser.py:collect_param_rebinds",
+0.005500550055005501
+],
+[
+"parse and build",
+"syntax.py:parse_source",
+0.005280528052805281
+],
+[
+"formula passes",
+"scopes.py:maybe_unbound",
+0.00506050605060506
+],
+[
+"cache entries",
+"scopes.py:bindings",
+0.0046204620462046205
+],
+[
+"formula passes",
+"syntax.py:walk",
+0.0044004400440044
+],
+[
+"transform",
+"native_collect.py:field_reads",
+0.004180418041804181
+],
+[
+"parse and build",
+"parser.py:_is_generator",
+0.0039603960396039604
+],
+[
+"parse and build",
+"parser.py:_has_closure",
+0.0039603960396039604
+],
+[
+"formula passes",
+"formula_passes.py:<genexpr>",
+0.0035203520352035203
+],
+[
+"transform",
+"collect.py:_reads_parents",
+0.0030803080308030805
+],
+[
+"cache entries",
+"syntax.py:semantic_key",
+0.0030803080308030805
+],
+[
+"transform",
+"held_arrays.py:lower",
+0.0026402640264026403
+],
+[
+"formula passes",
+"scopes.py:<genexpr>",
+0.0026402640264026403
+],
+[
+"setup",
+"build.py:create_setup",
+0.0026402640264026403
+],
+[
+"formula passes",
+"reparse_check.py:_children",
+0.0024202420242024204
+],
+[
+"setup",
+"syntax.py:walk",
+0.0024202420242024204
+],
+[
+"trace",
+"cli.py:_strip_export_hooks",
+0.0019801980198019802
+],
+[
+"transform",
+"syntax.py:walk",
+0.0019801980198019802
+],
+[
+"cache entries",
+"entry_pipeline.py:<genexpr>",
+0.0019801980198019802
+],
+[
+"transform",
+"native_math.py:lower",
+0.0017601760176017601
+],
+[
+"transform",
+"inline_entries.py:add_inline_entries",
+0.0017601760176017601
+],
+[
+"cache entries",
+"entry_pipeline.py:_exact_calls",
+0.0017601760176017601
+],
+[
+"transform",
+"powers.py:rewrite_powers",
+0.0015401540154015402
+],
+[
+"transform",
+"inline_entries.py:_referenced_entries",
+0.0015401540154015402
+],
+[
+"trace",
+"tracer.py:_init_arg_types",
+0.0013201320132013201
+],
+[
+"transform",
+"scopes.py:current",
+0.0013201320132013201
+],
+[
+"transform",
+"ordered_arguments.py:on_visit",
+0.0013201320132013201
+],
+[
+"formula passes",
+"reparse_check.py:_first_difference",
+0.0013201320132013201
+],
+[
+"trace",
+"tracer.py:_traced",
+0.0011001100110011
+],
+[
+"transform",
+"scopes.py:<genexpr>",
+0.0011001100110011
+],
+[
+"cache entries",
+"syntax.py:<genexpr>",
+0.0011001100110011
+],
+[
+"transform",
+"powers.py:on_leave",
+0.0008800880088008801
+],
+[
+"transform",
+"transformer.py:leave_ClassDef",
+0.0008800880088008801
+],
+[
+"transform",
+"native_math.py:on_visit",
+0.0008800880088008801
+],
+[
+"transform",
+"space_results.py:lower",
+0.0008800880088008801
+],
+[
+"transform",
+"inline_entries.py:_entry_call",
+0.0008800880088008801
+],
+[
+"cache entries",
+"entry_pipeline.py:expose",
+0.0008800880088008801
+],
+[
+"formula passes",
+"locked_entries.py:_same_receiver_calls",
+0.0008800880088008801
+],
+[
+"transform",
+"transformer.py:remove_cache_assigns",
+0.0006600660066006601
+],
+[
+"transform",
+"builder.py:has_args",
+0.0006600660066006601
+],
+[
+"transform",
+"ordered_arguments.py:on_leave",
+0.0006600660066006601
+],
+[
+"transform",
+"held_arrays.py:leave_Subscript",
+0.0006600660066006601
+],
+[
+"transform",
+"exceptions.py:leave_FunctionDef",
+0.0006600660066006601
+],
+[
+"cache entries",
+"entry_pipeline.py:leave_Comparison",
+0.0006600660066006601
+],
+[
+"cache entries",
+"entry_pipeline.py:_eligible",
+0.0006600660066006601
+],
+[
+"formula passes",
+"reparse_check.py:_role",
+0.0006600660066006601
+],
+[
+"transform",
+"cli.py:_translate",
+0.00044004400440044003
+],
+[
+"transform",
+"powers.py:on_visit",
+0.00044004400440044003
+],
+[
+"transform",
+"ordered_arguments.py:<genexpr>",
+0.00044004400440044003
+],
+[
+"transform",
+"inline_entries.py:_entry_function",
+0.00044004400440044003
+]
+]
+}
