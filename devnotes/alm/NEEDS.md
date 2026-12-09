@@ -1,0 +1,96 @@
+# Needs, objective and use cases that drive the platform and architecture choices
+
+Written 2026-12-09 from the owner's directions during Milestones I and II. It is deliberately
+not tied to modelx: the platform itself is open to reconsideration. Points marked (assumed) are
+inferred, not stated by the owner, and need confirmation.
+
+## Objective
+
+Be able to assemble new financial models quickly, with Claude doing most of the assembly, and
+to put interactive dashboards on top of them that guide investment strategy for an insurance
+balance sheet. A model is a means: the product is the answer to "what happens to capital,
+solvency and earnings if we invest this way", obtained fast enough to explore alternatives
+interactively.
+
+## What the models compute
+
+- **Asset–liability projections**: assets, liabilities, cash, FX, collateral and derivatives
+  month by month over long horizons (50 years), with management actions (rebalancing,
+  reinvestment, funding of shortfalls) at set dates.
+- **Liabilities** of long-term insurance business, policy by policy (fixed deferred annuities
+  today), including sensitivities to rates and spreads.
+- **Assets** instrument by instrument: bonds, floating and structured instruments (ABS as the
+  irregular example), derivatives with collateral, new issues and seasoned instruments in a
+  reinvestment universe.
+- **Portfolio decisions**: from fixed-proportion rules to rule-based strategies to optimisation
+  (linear, quadratic, integer), with the optimisation problem written in an intuitive algebraic
+  syntax.
+- **Regulatory balance sheets**: best-estimate liabilities by a scenario-based approach
+  (finding the asset amount that funds the liabilities), risk margin and capital requirement.
+  The Bermuda economic balance sheet is the worked example, not the only target; other regimes
+  must fit the same building blocks.
+
+## Workloads that define performance
+
+Speed matters as throughput of many valuations, end to end, not as one run:
+
+1. **Capital at one date**: the best estimate under the base scenario and under every capital
+   stress.
+2. **Forward balance sheet**: best estimate and capital at future dates inside a projection,
+   each starting from the projected state at that date.
+3. **Outer scenarios**: many such projections over stochastic scenarios.
+4. **Strategy exploration**: the same batches repeated for alternative investment strategies,
+   ideally at interactive speed behind a dashboard.
+
+These nest, so the count of underlying projections is large (scenarios × dates × stresses ×
+solve trials × 600 months × thousands of instruments and policies). The architecture must
+share what does not depend on the scenario, pay per valuation only for what does, use all
+cores, and keep memory bounded. Savings specific to a test set-up do not count.
+
+## Requirements on the platform
+
+- **Fast**: native execution of the whole calculation, with no interpreter in the inner
+  loops; compiled kernels wherever they are clearly faster; parallel across scenarios.
+- **Transparent**: every reported number can be traced to the formula and inputs that
+  produced it; calculations stay granular (per instrument, per policy); aggregation only
+  limits what is exported, and detail is available on request.
+- **Composable**: models are assembled from library building blocks by ordinary means of the
+  platform, not through a bespoke construction layer; a new instrument type, liability
+  product, strategy or regulatory regime is added without editing the core.
+- **Assemblable by Claude**: the building blocks, their interfaces and their conventions must
+  be regular and explicit enough that an AI assistant can assemble, modify and check a model
+  reliably, and that a person can review what was assembled. Short edit–build–run cycles
+  (seconds, not minutes) (assumed).
+- **Usable interactively**: results that a dashboard can query, with fast re-runs when a
+  strategy parameter changes, and partial recomputation where possible (assumed).
+- **Correct and reproducible**: results reproducible across runs, machines and platforms under
+  a defined numerical contract; each block testable against an independent reference.
+- **Deployable**: works with a C compiler, with prebuilt binaries where no compiler is
+  available, and with free-threaded Python; modest hardware (a few cores) should already be
+  useful, with scaling to more.
+- **Open to change underneath**: the modelling framework, its compiler and its memory
+  management may be modified or replaced if that serves the objective.
+
+## What is open
+
+- **The platform itself.** The work so far uses modelx (formulas as cached cells in spaces),
+  compiled with modelx-cython, calling Cython kernels. Measured so far: a compiled model can
+  run with no interpreter calls per month; kernels holding per-instrument state run about 17x
+  faster than the same logic as cells per instrument; the compiled route has costs (long
+  builds, fixed sizes set at build time, no cache invalidation, state hidden inside kernels).
+  Whether this remains the right base, against alternatives such as array or dataframe engines,
+  a purpose-built projection engine with a thin modelling layer, JIT-compiled Python, or a
+  compiled language with Python bindings, is to be reconsidered against the needs above.
+- **Where transparency is delivered**: in the calculation engine itself, or by a separate
+  explain-on-request path over a fast engine.
+- **The dashboard layer** and how it talks to the engine (precomputed batches, on-demand
+  recomputation, proxies fitted to nested results) (assumed scope).
+- **Scenario and market input**: one market source for assets and liabilities; how scenario
+  sets enter.
+- **Liabilities that react to assets** (for example crediting linked to asset yield), which
+  need month-by-month coupling.
+
+## Out of scope for now (assumed)
+
+Production data pipelines, accounting ledgers, regulatory filing formats, and tuning of any
+particular investment strategy.
