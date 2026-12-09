@@ -1,0 +1,202 @@
+{
+ "check": "link",
+ "feed": "cap",
+ "kind": "live",
+ "n": 100,
+ "setup_parts": {
+  "book": 0.545516078998844,
+  "contexts": 0.07806316999995033,
+  "scenario_arrays": 0.000722486998711247,
+  "wtab": 0.01416275100018538,
+  "lists": 9.978699927160051e-05,
+  "liab_load": 8.374299977731425e-05,
+  "total": 0.6389901909988112
+ },
+ "fill": null,
+ "vs_n3_dump": {
+  "run0": {
+   "cash_rep": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "value": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "cash": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "coll": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "mv": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "liab": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "liab_pv": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   }
+  },
+  "run1": {
+   "cash_rep": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "value": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "cash": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "coll": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "mv": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "liab": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "liab_pv": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   }
+  },
+  "Liab_cf": {
+   "bit_equal": true,
+   "n_differ": 0,
+   "first": -1,
+   "max_abs": 0.0,
+   "max_rel": 0.0
+  },
+  "Liab_pv": {
+   "bit_equal": true,
+   "n_differ": 0,
+   "first": -1,
+   "max_abs": 0.0,
+   "max_rel": 0.0
+  }
+ },
+ "vs_reference": {
+  "run0": {
+   "cash_rep": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "value": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "cash": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "coll": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   }
+  },
+  "run1": {
+   "cash_rep": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "value": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "cash": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "coll": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "first": -1,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   }
+  }
+ },
+ "reference": "/root/alm_build/m2/n1/ref_100.pkl",
+ "all_bit_equal": true,
+ "summary": {},
+ "plain": 0,
+ "nthreads": 0,
+ "openblas_threads": "1"
+}

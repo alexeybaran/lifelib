@@ -46,6 +46,7 @@ from nkern.nstep cimport NBook
 import numpy as np
 
 cdef double TOL = 1e-9
+cdef double DPM = 365.25 / 12
 cdef long long MERGE_BASE = 1000000
 cdef long long FLOW_BASE = 500000
 cdef int FIXED = 0
@@ -132,6 +133,35 @@ cpdef double fma3(double x, double y, double s) noexcept:
     if PLAIN:
         return s + x * y
     return fma(x, y, s)
+
+
+cdef double _pw(const double *a, long long n) noexcept:
+    """``x.sum()`` of a contiguous float64 vector as NumPy computes it (pairwise; kbook's
+    ``_pw``); plain order: left to right."""
+    cdef double r[8]
+    cdef double res
+    cdef long long i, j, n2
+    if PLAIN or n < 8:
+        res = 0.0
+        for i in range(n):
+            res += a[i]
+        return res
+    if n <= 128:
+        for j in range(8):
+            r[j] = a[j]
+        i = 8
+        while i < n - (n % 8):
+            for j in range(8):
+                r[j] += a[i + j]
+            i += 8
+        res = ((r[0] + r[1]) + (r[2] + r[3])) + ((r[4] + r[5]) + (r[6] + r[7]))
+        while i < n:
+            res += a[i]
+            i += 1
+        return res
+    n2 = n // 2
+    n2 -= n2 % 8
+    return _pw(a, n2) + _pw(a + n2, n - n2)
 
 
 # ------------------------------------------------------------------ CPython set order (3.13)
@@ -427,6 +457,7 @@ cdef class WTab:
         self.ctxs = list(d['ctxs'])
         self.nsrc = len(self.books)
         m0 = np.ascontiguousarray(d['m0'], np.int64)
+        rmaj = np.ascontiguousarray(d.get('rowmaj', np.zeros(len(d['books']), np.int32)), np.int32)
         roff = np.ascontiguousarray(d['roff'], np.int64)
         loff = np.ascontiguousarray(d['loff'], np.int64)
         self.nrow = int(roff[self.nsrc])
@@ -441,6 +472,8 @@ cdef class WTab:
             S.npkg = <int>nb.npkg
             S.nleg = <int>nb.nleg
             S.m0 = <int>m0[s]
+            S.nt = T - S.m0
+            S.rmaj = int(rmaj[s])
             S.roff = roff[s]
             S.loff = loff[s]
             nb_ = (T - S.m0) * <long long>S.npkg
@@ -489,7 +522,10 @@ cdef class WTab:
         self.hasderp = d['hasderp']
         self.lder = d['lder']
         self.fxv = d['fxv']
-        self.fxt = d['fxt']
+        # Milestone I's funding inputs (trade FX, derivative types, bond half-spreads): a path
+        # table of the simple policy (fund mode 2) may leave them out (ms_inputs 0)
+        self.ms_inputs = int(d.get('ms_inputs', 1))
+        self.fxt = d['fxt'] if self.ms_inputs else np.zeros(max((T + 1) * self.C, 1))
         self.date = d['date']
         self.cur = np.zeros(max(self.nleg, 1), np.int64)
         self.curd = np.full(max(self.nleg, 1), INT_MIN, np.int32)
@@ -519,6 +555,43 @@ cdef class WTab:
         self.op_id, self.op_src, self.op_ulo = d['op_id'], d['op_src'], d['op_ulo']
         self.op_u, self.op_e, self.op_hase, self.op_cash = d['op_u'], d['op_e'], d['op_hase'], d['op_cash']
         self.n_valued = 0
+        # W0: the simple policy (native decisions, pro-rata funding)
+        self.fmode = int(d.get('fund_mode', self.sale_mode))
+        if self.fmode not in (0, 1, 2):
+            raise ValueError(f'kreal: fund mode {self.fmode} (0 Milestone I pro rata, 1 by '
+                             'priority, 2 the simple policy\'s pro rata)')
+        self.nd = int(d.get('nd', 0))
+        if self.nd:
+            self.dec_of = np.ascontiguousarray(d['dec_of'], np.int32)
+            self.dsrc = np.ascontiguousarray(d['dsrc'], np.int32)
+            self.cand_lo = np.ascontiguousarray(d['cand_lo'], np.int64)
+            self.cand = np.ascontiguousarray(d['cand'], np.int64)
+            self.fcls = np.ascontiguousarray(d['fcls'], np.int64)
+            self.fhs = np.ascontiguousarray(d['fhs'], float)
+            self.cashi = np.ascontiguousarray(d['cashi'], np.uint8)
+            if (len(self.dec_of) != T or len(self.dsrc) != self.nd
+                    or len(self.cand_lo) != self.nd + 1 or len(self.fcls) != self.nrow
+                    or len(self.fhs) != self.nrow or len(self.cashi) != self.nrow):
+                raise ValueError('kreal: decision arrays (dec_of [T], dsrc [nd], cand_lo [nd + 1], '
+                                 'fcls / fhs / cashi [rows])')
+            for i in range(self.nd):
+                if not 0 <= self.dsrc[i] < self.nsrc:
+                    raise ValueError(f'kreal: decision {i}: pool source {self.dsrc[i]}')
+        else:
+            self.dec_of = np.full(max(T, 1), -1, np.int32)
+            self.dsrc = np.zeros(1, np.int32)
+            self.cand_lo = np.zeros(1, np.int64)
+            self.cand = np.zeros(1, np.int64)
+            self.fcls = np.zeros(max(self.nrow, 1), np.int64)
+            self.fhs = np.zeros(max(self.nrow, 1))
+            self.cashi = np.zeros(max(self.nrow, 1), np.uint8)
+        self.fast_hold = int(d.get('fast_hold', 0))
+        if not self.ms_inputs and self.fmode != 2:
+            raise ValueError('kreal: Milestone I funding (fund mode 0 or 1) needs its inputs '
+                             '(ms_inputs 1: fxt, dtype, hs0)')
+        self.o_mat = NULL
+        self.filled = 0
+        self.fill_s = 0.0
 
     def __dealloc__(self):
         cdef int s
@@ -529,9 +602,17 @@ cdef class WTab:
                 free(self.src[s].pvd)
                 free(self.src[s].has)
                 free(self.src[s].lv)
+                free(self.src[s].rc_lo)
+                free(self.src[s].rc_p)
+                free(self.src[s].rc_e)
+                free(self.src[s].rc_v)
+                free(self.src[s].dn_p)
+                free(self.src[s].mt_lo)
+                free(self.src[s].mt_p)
             free(self.src)
         free(self.rsrc)
         free(self.cx)
+        free(self.o_mat)
         free(self.sc.m)
         free(self.sc.used)
 
@@ -556,6 +637,9 @@ cdef class WTab:
         for s in range(self.nsrc):
             S = &self.src[s]
             memset(S.has, 0, (self.T - S.m0) * <long long>S.npkg)
+            memset(S.pv, 0, (self.T - S.m0) * <long long>S.npkg * sizeof(double))
+            memset(S.pvc, 0, (self.T - S.m0) * <long long>S.npkg * sizeof(double))
+            memset(S.pvd, 0, (self.T - S.m0) * <long long>S.npkg * sizeof(double))
         for s in range(self.nsrc):
             S = &self.src[s]
             for i in range(S.nleg):
@@ -570,7 +654,113 @@ cdef class WTab:
 
     def cd_of(self, long long g, int t):
         """The derivative part's annuity cost of global row g at month t (checks)."""
+        if not self.ms_inputs:
+            raise ValueError('kreal.cd_of: the path table has no Milestone I funding inputs')
         return _cd(self, g, t)
+
+
+cdef int _build_lists(WTab tb, int s) except -1:
+    """The opening source's per-path lists (receipts by month, netting rows, maturities by
+    month; see Src), once: a whole cohort of the source then reads them and the table's rows in
+    place (N2's lists for the opening cohort).  Sources not month-major from month -1: none."""
+    cdef Src *S = &tb.src[s]
+    cdef BkC *b = &S.bk
+    cdef int T = tb.T, p, m, lo_, hi_, mid
+    cdef long long e, l, q, k, n
+    cdef long long *pos
+    if S.lists or S.rmaj or S.m0 != -1:
+        return 0
+    S.rc_lo = <long long *>calloc(T + 1, sizeof(long long))
+    S.mt_lo = <long long *>calloc(T + 2, sizeof(long long))
+    pos = <long long *>calloc(T + 1, sizeof(long long))
+    if S.rc_lo == NULL or S.mt_lo == NULL or pos == NULL:
+        free(pos)
+        raise MemoryError()
+    try:
+        for p in range(S.npkg):
+            for e in range(b.pk_lo[p], b.pk_lo[p + 1]):
+                l = b.pk_leg[e]
+                for q in range(S.rlo[l], S.rlo[l + 1]):
+                    m = S.rm[q]
+                    if 0 <= m < T:
+                        S.rc_lo[m + 1] += 1
+        for m in range(T):
+            S.rc_lo[m + 1] += S.rc_lo[m]
+            pos[m] = S.rc_lo[m]
+        n = S.rc_lo[T]
+        S.rc_p = <int *>malloc(max(n, 1) * sizeof(int))
+        S.rc_e = <int *>malloc(max(n, 1) * sizeof(int))
+        S.rc_v = <double *>malloc(max(n, 1) * sizeof(double))
+        if S.rc_p == NULL or S.rc_e == NULL or S.rc_v == NULL:
+            raise MemoryError()
+        for p in range(S.npkg):             # rows ascending, entries ascending: k_pre's order
+            for e in range(b.pk_lo[p], b.pk_lo[p + 1]):
+                l = b.pk_leg[e]
+                for q in range(S.rlo[l], S.rlo[l + 1]):
+                    m = S.rm[q]
+                    if 0 <= m < T:
+                        k = pos[m]
+                        S.rc_p[k] = p
+                        S.rc_e[k] = <int>e
+                        S.rc_v[k] = S.rv[q]
+                        pos[m] = k + 1
+        S.ndn = 0
+        for p in range(S.npkg):
+            if tb.net[S.roff + p] >= 0:
+                S.ndn += 1
+        S.dn_p = <int *>malloc(max(S.ndn, 1) * sizeof(int))
+        if S.dn_p == NULL:
+            raise MemoryError()
+        k = 0
+        for p in range(S.npkg):
+            if tb.net[S.roff + p] >= 0:
+                S.dn_p[k] = p
+                k += 1
+        # maturity month: the first t in [0, T) with lp <= date[t + 1] (dates rise), T if none
+        S.mt_p = <int *>malloc(max(S.npkg, 1) * sizeof(int))
+        if S.mt_p == NULL:
+            raise MemoryError()
+        memset(pos, 0, (T + 1) * sizeof(long long))
+        for p in range(S.npkg):
+            lo_ = 0
+            hi_ = T
+            while lo_ < hi_:
+                mid = (lo_ + hi_) // 2
+                if tb.lp[S.roff + p] <= tb.date[mid + 1]:
+                    hi_ = mid
+                else:
+                    lo_ = mid + 1
+            S.mt_lo[lo_ + 1] += 1
+        for m in range(T + 1):
+            S.mt_lo[m + 1] += S.mt_lo[m]
+            pos[m] = S.mt_lo[m]
+        for p in range(S.npkg):
+            lo_ = 0
+            hi_ = T
+            while lo_ < hi_:
+                mid = (lo_ + hi_) // 2
+                if tb.lp[S.roff + p] <= tb.date[mid + 1]:
+                    hi_ = mid
+                else:
+                    lo_ = mid + 1
+            S.mt_p[pos[lo_]] = p
+            pos[lo_] += 1
+    finally:
+        free(pos)
+    S.lists = 1
+    return 0
+
+
+def build_lists(WTab tb):
+    """Build the opening sources' lists (per path, read only afterwards; set-up).  Returns
+    the receipt entries listed."""
+    cdef int s
+    cdef long long n = 0
+    for s in range(tb.nsrc):
+        _build_lists(tb, s)
+        if tb.src[s].lists:
+            n += tb.src[s].rc_lo[tb.T]
+    return n
 
 
 cdef void _check_df(WTab tb) except *:
@@ -584,45 +774,35 @@ cdef void _check_df(WTab tb) except *:
                 raise ImportError('kreal: MarketContext vtable slot 5 is not df')
 
 
-cdef int _val(WTab tb, long long g, int t) except -1:
-    """Per-unit values of global row g at month t in the table (valued now if not there):
-    N2's ``_ensure_c`` (the leg kernel per leg from its cursor, then nstep's package
-    conversion, statement for statement)."""
-    cdef int s = tb.rsrc[g], ti, k, c, sd, date, err = 0
-    cdef Src *S = &tb.src[s]
-    cdef long long p = g - S.roff, e, e0, e1, l, gl, hi, ix
-    cdef CxC *mk
+cdef int _val_core(Src *S, CxC *mk, long long p, int ti, long long *cur, int *curd,
+                   Scr *sc) noexcept nogil:
+    """Per-unit values of row p of source S at table month ti (= t - m0) into the table: N2's
+    ``_ensure_c`` (the leg kernel per leg from its cursor, then nstep's package conversion,
+    statement for statement).  ``cur``/``curd``: the source's per-leg cursors (by local leg);
+    discount factors through the scratch memo ``sc`` (df(c, day / 365), the double df_day
+    keeps: the contexts' own memos are not touched, so threads can share contexts).  Returns
+    1 if a fixing is missing, 2 if the package has more than 32 legs."""
+    cdef int k, c, sd, date, err = 0
+    cdef long long e, e0, e1, l, hi, ix = _ix(S, ti, p)
     cdef BkC *nb = &S.bk
     cdef double lvl[32]
-    cdef double v, Prep, x0 = 0.0, x1 = 0.0, x2 = 0.0, w0, w1, w2, dfc, c0
-    ti = t - S.m0
-    if ti < 0 or t >= tb.T:
-        raise IndexError(f'kreal: row {g} valued at month {t}, before its book exists ({S.m0})')
-    ix = ti * S.npkg + p
-    if S.has[ix]:
-        return 0
-    c0 = _now()
-    if tb.sc_t != t:
-        _sc_clear(&tb.sc)
-        tb.sc_t = t
-    mk = &tb.cx[t + 1]
+    cdef double v, Prep, x0 = 0.0, x1 = 0.0, x2 = 0.0, w0, w1, w2, dfc
     date = mk.date
     sd = mk.spot_day
-    Prep = DFDAY(mk.obj, mk.rep_curve, sd, 0)
+    Prep = _dfd_c(mk, mk.rep_curve, sd, sc)
     e0 = nb.pk_lo[p]
     e1 = nb.pk_lo[p + 1]
     if e1 - e0 > 32:
-        raise ValueError('kreal: more than 32 legs in a package')
+        return 2
     for e in range(e0, e1):
         l = nb.pk_leg[e]
-        gl = S.loff + l
-        if date < tb.curd[gl]:
-            tb.cur[gl] = nb.cf_lo[l]
-        tb.curd[gl] = date
+        if date < curd[l]:
+            cur[l] = nb.cf_lo[l]
+        curd[l] = date
         hi = nb.cf_lo[l + 1]
-        while tb.cur[gl] < hi and nb.cf_date[tb.cur[gl]] <= date:
-            tb.cur[gl] += 1
-        lvl[e - e0] = _leg_value_c(nb, mk, l, tb.cur[gl], &err, &tb.sc)
+        while cur[l] < hi and nb.cf_date[cur[l]] <= date:
+            cur[l] += 1
+        lvl[e - e0] = _leg_value_c(nb, mk, l, cur[l], &err, sc)
     for e in range(e0, e1):
         l = nb.pk_leg[e]
         v = lvl[e - e0]
@@ -632,7 +812,7 @@ cdef int _val(WTab tb, long long g, int t) except -1:
             x2 += nb.pk_deriv_ratio[e] * v
             continue
         c = nb.lg_disc[l]
-        dfc = DFDAY(mk.obj, c, sd, 0)
+        dfc = _dfd_c(mk, c, sd, sc)
         w0 = nb.pk_ratio[e] * mk.fxq[nb.lg_ccy[l]] * Prep / dfc
         w1 = nb.pk_cash_ratio[e] * mk.fxq[nb.lg_ccy[l]] * Prep / dfc
         w2 = nb.pk_deriv_ratio[e] * mk.fxq[nb.lg_ccy[l]] * Prep / dfc
@@ -643,18 +823,182 @@ cdef int _val(WTab tb, long long g, int t) except -1:
     S.pvc[ix] = x1
     S.pvd[ix] = x2
     for e in range(e0, e1):
-        S.lv[ti * S.nleg + nb.pk_leg[e]] = lvl[e - e0]
+        S.lv[_lx(S, ti, nb.pk_leg[e])] = lvl[e - e0]
     S.has[ix] = 1
+    return err
+
+
+cdef int _val(WTab tb, long long g, int t) except -1:
+    """Per-unit values of global row g at month t in the table (valued now if not there, on
+    the run's thread: the table's cursors and scratch memo, which holds one month at a time)."""
+    cdef int s = tb.rsrc[g], ti, err
+    cdef Src *S = &tb.src[s]
+    cdef long long p = g - S.roff, ix
+    cdef double c0
+    ti = t - S.m0
+    if ti < 0 or t >= tb.T:
+        raise IndexError(f'kreal: row {g} valued at month {t}, before its book exists ({S.m0})')
+    ix = _ix(S, ti, p)
+    if S.has[ix]:
+        return 0
+    c0 = _now()
+    if tb.sc_t != t:
+        _sc_clear(&tb.sc)
+        tb.sc_t = t
+    err = _val_core(S, &tb.cx[t + 1], p, ti, &tb.cur[S.loff], &tb.curd[S.loff], &tb.sc)
     tb.n_valued += 1
     tb.t_val += _now() - c0
+    if err == 2:
+        raise ValueError('kreal: more than 32 legs in a package')
     if err:
         raise ValueError(f'kreal: a fixing on or before the date is missing (row {g}, month {t})')
     return 0
 
 
+cdef long long _fill_src0(Src *S, CxC *cx, const double *w, const int *om, int t0, int t1,
+                          long long *cur, int *curd, Scr *sc, int *err) noexcept nogil:
+    """Opening rows a run can hold (month -1: every row; later: rows with a weight, not matured
+    before month t), months t0 .. t1 - 1 in order (the cursors move forward); discount factors in
+    the thread's scratch memo, cleared after each month."""
+    cdef int t, r
+    cdef long long n = 0, ix
+    for t in range(t0, t1):
+        for r in range(S.npkg):
+            if t < 0 or (w[r] != 0.0 and om[r] >= t):
+                ix = _ix(S, t - S.m0, r)
+                if not S.has[ix]:
+                    err[0] |= _val_core(S, &cx[t + 1], r, t - S.m0, cur, curd, sc)
+                    n += 1
+        _sc_clear(sc)
+    return n
+
+
+def _fill_range(WTab tb, int t0, int t1):
+    """One thread's share of fill_open: months t0 .. t1 - 1 without the GIL, own cursors and
+    scratch memo (the contexts are read only)."""
+    cdef Src *S = &tb.src[0]
+    cdef long long[::1] cur = np.array([S.bk.cf_lo[i] for i in range(S.nleg)] or [0], np.int64)
+    cdef int[::1] curd = np.full(max(S.nleg, 1), INT_MIN, np.int32)
+    cdef long long nval = 0
+    cdef int err = 0
+    cdef Scr sc
+    sc.m = <double *>calloc(tb.memo_n, sizeof(double))
+    sc.used = <long long *>malloc(tb.memo_n * sizeof(long long))
+    sc.nused = 0
+    if sc.m == NULL or sc.used == NULL:
+        free(sc.m)
+        free(sc.used)
+        raise MemoryError()
+    with nogil:
+        nval = _fill_src0(S, tb.cx, &tb.wopen[0], tb.o_mat, t0, t1, &cur[0], &curd[0], &sc, &err)
+    free(sc.m)
+    free(sc.used)
+    return nval, err
+
+
+cdef int _omat(WTab tb) except -1:
+    """Maturity month of each opening row: the first t with last payment <= date[t + 1] (T if
+    none); dates rise with t."""
+    cdef Src *S = &tb.src[0]
+    cdef int r, lo_, hi_, mid, T = tb.T
+    if tb.o_mat != NULL:
+        return 0
+    tb.o_mat = <int *>malloc(max(S.npkg, 1) * sizeof(int))
+    for r in range(S.npkg):
+        lo_ = 0
+        hi_ = T
+        while lo_ < hi_:
+            mid = (lo_ + hi_) // 2
+            if tb.lp[S.roff + r] <= tb.date[mid + 1]:
+                hi_ = mid
+            else:
+                lo_ = mid + 1
+        tb.o_mat[r] = lo_
+    return 0
+
+
+def fill_need(WTab tb):
+    """Row-months the opening fill values, per month t = -1 .. T - 1."""
+    cdef int t, r, k
+    cdef Src *S = &tb.src[0]
+    _omat(tb)
+    out = []
+    for t in range(-1, tb.T):
+        if t < 0:
+            out.append(S.npkg)
+            continue
+        k = 0
+        for r in range(S.npkg):
+            if tb.wopen[r] != 0.0 and tb.o_mat[r] >= t:
+                k += 1
+        out.append(k)
+    return out
+
+
+def fill_open(WTab tb, int nthreads=1):
+    """N2's table fill on the real-state table: value every opening row a run can hold, for
+    months -1 .. T - 1, into the table before the first run, in ``nthreads`` threads that split
+    the months (balanced by row count; each thread its own cursors and scratch memo, the GIL
+    released).  The same values as the runs' lazy valuation.  A Scaled opening only (the rows a
+    run can hold follow from the weights).  Returns the row-months valued."""
+    import threading, time
+    cdef int t, k, T = tb.T
+    if tb.op_kind != 0:
+        raise ValueError('kreal.fill_open: a Scaled opening only (opening weights)')
+    t0_ = time.perf_counter()
+    need = fill_need(tb)
+    tot = float(sum(need))
+    cuts = [-1]
+    acc = 0.0
+    k = 1
+    for t in range(-1, T):
+        acc += need[t + 1]
+        if k < nthreads and acc >= tot * k / nthreads:
+            cuts.append(t + 1)
+            k += 1
+    cuts.append(T)
+    if nthreads <= 1:
+        out = [_fill_range(tb, -1, T)]
+    else:
+        out = [None] * (len(cuts) - 1)
+
+        def work(i):
+            out[i] = _fill_range(tb, cuts[i], cuts[i + 1])
+        th = [threading.Thread(target=work, args=(i,)) for i in range(len(cuts) - 1)]
+        for x in th:
+            x.start()
+        for x in th:
+            x.join()
+    nv = sum(o[0] for o in out)
+    err = max(o[1] for o in out)
+    tb.n_valued += nv
+    tb.filled = T + 1
+    tb.fill_s = time.perf_counter() - t0_
+    if err & 2:
+        raise ValueError('kreal.fill_open: more than 32 legs in a package')
+    if err:
+        raise ValueError('kreal.fill_open: a fixing on or before a date is missing')
+    return nv
+
+
+cdef inline long long _ix(const Src *S, long long ti, long long p) noexcept nogil:
+    """Index of row p at table month ti (= t - m0): month-major (the opening, the tape's
+    cohorts: a month's rows contiguous) or row-major (the simple policy's pools: a bought row's
+    months contiguous, the rows never bought not touched)."""
+    if S.rmaj:
+        return p * S.nt + ti
+    return ti * <long long>S.npkg + p
+
+
+cdef inline long long _lx(const Src *S, long long ti, long long l) noexcept nogil:
+    if S.rmaj:
+        return l * S.nt + ti
+    return ti * <long long>S.nleg + l
+
+
 cdef inline double _pvg(WTab tb, long long g, int t, int which) noexcept:
     cdef Src *S = &tb.src[tb.rsrc[g]]
-    cdef long long ix = (t - S.m0) * S.npkg + (g - S.roff)
+    cdef long long ix = _ix(S, t - S.m0, g - S.roff)
     if which == 0:
         return S.pv[ix]
     if which == 1:
@@ -668,7 +1012,7 @@ cdef inline double _pvq(WTab tb, long long g, int t, int which) noexcept:
     cdef long long ix
     if t < S.m0:
         return 0.0
-    ix = (t - S.m0) * S.npkg + (g - S.roff)
+    ix = _ix(S, t - S.m0, g - S.roff)
     if not S.has[ix]:
         return 0.0
     if which == 0:
@@ -676,6 +1020,14 @@ cdef inline double _pvq(WTab tb, long long g, int t, int which) noexcept:
     if which == 1:
         return S.pvc[ix]
     return S.pvd[ix]
+
+
+cdef inline int _valq(WTab tb, long long g, int t) except -1:
+    """_val with the table's flag read inline (a row valued already: no call)."""
+    cdef Src *S = &tb.src[tb.rsrc[g]]
+    if t >= S.m0 and t < tb.T and S.has[_ix(S, t - S.m0, g - S.roff)]:
+        return 0
+    return _val(tb, g, t)
 
 
 cdef inline double _hrate(WTab tb, long long g, int t, int sales) noexcept:
@@ -778,16 +1130,19 @@ cdef class WBook:
     """One run's book (kernel-owned state): the cohort registry, units and encumbered units
     after every month, the cohort order, the month's trades and results."""
 
-    def __cinit__(self, WTab tb, double key=0.0):
+    def __cinit__(self, WTab tb, long long path=0, double key=0.0):
         cdef int T
         if tb is None:
-            raise ValueError('WBook: the WTab Reference is None: an exported or compiled model '
-                             'needs the path table attached before an item is made '
-                             '(nalm_w1.attach)')
+            raise ValueError('WBook: the path table is None: an exported or compiled model '
+                             'needs the path registry attached before an item is made '
+                             '(w0alm.attach)')
         T = tb.T
         self.tb = tb
         self.owner = key
+        self.owner_p = path
         self.opened = 0
+        self.w_month = -1
+        self.xg = <double *>calloc(T * 16, sizeof(double))
         self.last = -2
         self.T, self.C, self.NS = tb.T, tb.C, tb.NS
         self.capc = 64
@@ -856,7 +1211,7 @@ cdef class WBook:
         free(self.tr_n)
         free(self.rec); free(self.lost); free(self.tcs); free(self.conv); free(self.hl)
         free(self.mtm_pre); free(self.mtm_post); free(self.vpre); free(self.mv)
-        free(self.raised); free(self.fcost); free(self.kind); free(self.mtm0)
+        free(self.raised); free(self.fcost); free(self.kind); free(self.mtm0); free(self.xg)
         free(self.s1); free(self.s2); free(self.s3); free(self.s4); free(self.fidx)
 
     def __reduce__(self):
@@ -902,7 +1257,7 @@ cdef class WBook:
         for j in range(self.tr_n[t]):
             q = self.tr_lo[t] + j
             ci = self.tr_ci[q]
-            _trade_cash(self, ci, self.tr_dq[q], t, not self.tr_new[q], self.tr_new[q], cs, ls)
+            _trade_cash(self, ci, self.tr_dq[q], t, not self.tr_new[q], self.tr_new[q] == 1, cs, ls)
             out.append((self.coh[ci].id,
                         np.array([self.tr_dq[q][r] for r in range(self.coh[ci].n)]),
                         int(self.tr_new[q]), [cs[k] for k in range(self.C)],
@@ -921,6 +1276,20 @@ cdef class WBook:
 
 cdef double *_alloc(WBook bk, long long n) except NULL:
     cdef double *x = <double *>calloc(max(n, 1), sizeof(double))
+    if x == NULL:
+        raise MemoryError()
+    if bk.nblk == bk.capblk:
+        bk.capblk *= 2
+        bk.blk = <double **>realloc(bk.blk, bk.capblk * sizeof(double *))
+    bk.blk[bk.nblk] = x
+    bk.nblk += 1
+    bk.nblk_bytes += max(n, 1) * 8
+    return x
+
+
+cdef double *_allocw(WBook bk, long long n) except NULL:
+    """_alloc for a block the caller writes in full (not zeroed)."""
+    cdef double *x = <double *>malloc(max(n, 1) * sizeof(double))
     if x == NULL:
         raise MemoryError()
     if bk.nblk == bk.capblk:
@@ -957,6 +1326,9 @@ cdef int _new_coh(WBook bk, long long cid, int n, int born) except -1:
     c.n = n
     c.born = born
     c.hasder = 0
+    c.ws = -1
+    c.vd_t = INT_MIN
+    c.vd_u = NULL
     c.g = <int *>_alloc(bk, (n + 1) // 2 + 1)
     c.u = <double **>_alloc(bk, bk.T + 1)
     c.e = <double **>_alloc(bk, bk.T + 1)
@@ -1031,20 +1403,20 @@ cdef long long _tr_push(WBook bk, int t, int ci, double *dq, int new) noexcept:
     return bk.ntr - 1
 
 
-cdef int _owned(WBook bk, double key) except -1:
+cdef int _owned(WBook bk, long long path, double key) except -1:
     if bk is None:
         raise ValueError('kreal: no kernel book (the Space is not an item, or its book '
                          'Reference is None)')
-    if bk.owner != key:
-        raise RuntimeError(f'kreal: this kernel book belongs to the item {bk.owner!r}, not to '
-                           f'{key!r}: two items cannot share one book (a copied or reassigned '
-                           'book Reference); each item makes its own')
+    if bk.owner != key or bk.owner_p != path:
+        raise RuntimeError(f'kreal: this kernel book belongs to the item {(bk.owner_p, bk.owner)!r}, '
+                           f'not to {(path, key)!r}: two items cannot share one book (a copied or '
+                           'reassigned book Reference); each item (path, key) makes its own')
     return 0
 
 
-cdef inline int _chk(WBook bk, double key, int t) except -1:
-    if bk is None or bk.owner != key:
-        return _owned(bk, key)
+cdef inline int _chk(WBook bk, long long path, double key, int t) except -1:
+    if bk is None or bk.owner != key or bk.owner_p != path:
+        return _owned(bk, path, key)
     if <unsigned int>t >= <unsigned int>bk.T:
         raise IndexError(f'kreal: month {t} outside [0, {bk.T})')
     return 0
@@ -1060,14 +1432,41 @@ cdef int _gather(WBook bk, int ci, int t, int which, double *out) except -1:
     return 0
 
 
+cdef inline const double *_vrow(WBook bk, int ci, int t, int which, double *out) except NULL:
+    """_gather's values: a whole opening cohort's row of the table in place (the same values:
+    the table holds 0.0 where a row is not valued), else gathered into ``out``."""
+    cdef Coh *c = &bk.coh[ci]
+    cdef Src *S
+    cdef long long ix
+    if c.ws >= 0:
+        S = &bk.tb.src[c.ws]
+        ix = _ix(S, t - S.m0, 0)
+        if which == 0:
+            return &S.pv[ix]
+        if which == 1:
+            return &S.pvc[ix]
+        return &S.pvd[ix]
+    _gather(bk, ci, t, which, out)
+    return out
+
+
+cdef int _whole(WBook bk, int ci, int s) except -1:
+    """Mark cohort ci as the whole opening source s when its lists are built."""
+    cdef WTab tb = bk.tb
+    _build_lists(tb, s)
+    if tb.src[s].lists:
+        bk.coh[ci].ws = s
+    return 0
+
+
 # ------------------------------------------------------------------ opening
 
-cpdef int k_open(WBook bk, double key, double target, double cash0) except -1:
+cpdef int k_open(WBook bk, long long path, double key, double target, double cash0) except -1:
     """The opening carry (step.opening_carry): Scaled -- the opening book valued at month -1,
     units w * ((target - cash) / (w @ pv)); Position -- the tape's cohorts, units and
     encumbered units (min(enc, max(q, 0))).  Derivative MTM per netting set and the opening
     holdings' value.  Resets the run."""
-    _owned(bk, key)
+    _owned(bk, path, key)
     cdef WTab tb = bk.tb
     cdef int ci, r, n, j, NS = bk.NS, s
     cdef long long g, nn, k
@@ -1093,10 +1492,10 @@ cpdef int k_open(WBook bk, double key, double target, double cash0) except -1:
         c = &bk.coh[ci]
         for r in range(n):
             c.g[r] = <int>(S.roff + r)
-            _val(tb, S.roff + r, -1)
+            _valq(tb, S.roff + r, -1)
         _set_hasder(bk, ci)
-        _gather(bk, ci, -1, 0, bk.s1)
-        scale = (target - cash0) / _dot(n, &tb.wopen[0], bk.s1)
+        _whole(bk, ci, 0)
+        scale = (target - cash0) / _dot(n, &tb.wopen[0], _vrow(bk, ci, -1, 0, bk.s1))
         u = _alloc(bk, n)
         for r in range(n):
             u[r] = tb.wopen[r] * scale
@@ -1111,8 +1510,9 @@ cpdef int k_open(WBook bk, double key, double target, double cash0) except -1:
             c = &bk.coh[ci]
             for r in range(n):
                 c.g[r] = <int>(S.roff + r)
-                _val(tb, S.roff + r, -1)
+                _valq(tb, S.roff + r, -1)
             _set_hasder(bk, ci)
+            _whole(bk, ci, s)
             u = _alloc(bk, n)
             k = tb.op_ulo[j]
             for r in range(n):
@@ -1138,27 +1538,26 @@ cpdef int k_open(WBook bk, double key, double target, double cash0) except -1:
                 mt[nn] += c.u[0][r] * _pvg(tb, g, -1, 2)
         for r in range(NS):
             bk.mtm0[r] = bk.mtm0[r] + mt[r]
-        _gather(bk, ci, -1, 0, bk.s1)
-        bk.vopen_mv = bk.vopen_mv + _dot(c.n, c.u[0], bk.s1)
+        bk.vopen_mv = bk.vopen_mv + _dot(c.n, c.u[0], _vrow(bk, ci, -1, 0, bk.s1))
     bk.reg_lo[0] = bk.ncoh
     bk.cash0 = cash0
     return 0
 
 
-cpdef double k_mtm_open(WBook bk, double key, int n) except? -1:
-    _chk(bk, key, 0)
+cpdef double k_mtm_open(WBook bk, long long path, double key, int n) except? -1:
+    _chk(bk, path, key, 0)
     return bk.mtm0[n]
 
 
-cpdef double k_mv_open(WBook bk, double key) except? -1:
-    _chk(bk, key, 0)
+cpdef double k_mv_open(WBook bk, long long path, double key) except? -1:
+    _chk(bk, path, key, 0)
     return bk.vopen_mv
 
 
-cpdef double k_cash_open(WBook bk, double key, int k) except? -1:
+cpdef double k_cash_open(WBook bk, long long path, double key, int k) except? -1:
     """The opening cash before collateral: Scaled -- cash0 in the reporting currency;
     Position -- the position's cash by currency."""
-    _chk(bk, key, 0)
+    _chk(bk, path, key, 0)
     if bk.tb.op_kind == 0:
         return bk.cash0 if k == bk.tb.REP else 0.0
     return bk.tb.op_cash[k]
@@ -1166,18 +1565,20 @@ cpdef double k_cash_open(WBook bk, double key, int k) except? -1:
 
 # ------------------------------------------------------------------ month t before trades
 
-cdef int _k_pre(WBook bk, double key, int t) except -1:
+cdef int _k_pre(WBook bk, long long path, double key, int t) except -1:
     """Month t before trades on the units after t - 1: per cohort in order, the rows held valued
     (table), receipts by currency less the haircut on receipts (portfoliolib.receipts_ccy), the
     haircut lost, derivative MTM per netting set (mtm_by_netting); each cohort's sums added to
     the month's."""
-    _chk(bk, key, t)
+    _chk(bk, path, key, t)
     if not bk.opened or bk.last != t - 1:
         raise RuntimeError(f'kreal: month {t} entered after month {bk.last} closed (the months '
                            'run in order from the opening, each once)')
     cdef WTab tb = bk.tb
     cdef int C = bk.C, NS = bk.NS, j, ci, r, k, s, hk
-    cdef long long g, e, l, nn, p, nh = 0, gl, q, qh
+    cdef long long g, e, l, nn, p, nh = 0, gl, q, qh, base, hp
+    cdef const unsigned char *hs
+    cdef const double *pd
     cdef double *U
     cdef double u, lu, a, h, Rv
     cdef double rc[16]
@@ -1200,13 +1601,60 @@ cdef int _k_pre(WBook bk, double key, int t) except -1:
             lc[k] = 0.0
         for k in range(NS):
             mt[k] = 0.0
+        if c.ws >= 0:
+            # the whole opening source (N2's opening cohort): the rows held valued (the table's
+            # flags read in place), then the month's receipts and the netting rows from the
+            # path's lists, in row then entry order -- the same terms in the same order
+            S = &tb.src[c.ws]
+            b = &S.bk
+            base = _ix(S, t - S.m0, 0)
+            hs = &S.has[base]
+            for r in range(c.n):
+                if U[r] != 0.0:
+                    nh += 1
+                    if not hs[r]:
+                        _val(tb, S.roff + r, t)
+            hp = -1
+            h = 0.0
+            for q in range(S.rc_lo[t], S.rc_lo[t + 1]):
+                p = S.rc_p[q]
+                u = U[p]
+                if u == 0.0:
+                    continue
+                e = S.rc_e[q]
+                l = b.pk_leg[e]
+                lu = 0.0 + b.pk_ratio[e] * u
+                a = lu * S.rc_v[q]
+                rc[b.lccy[l]] += a
+                if tb.lder[S.loff + l]:
+                    continue
+                if p != hp:
+                    h = _hrate(tb, S.roff + p, t, 0)
+                    hp = p
+                    if h < 0.0:
+                        raise ValueError(f'kreal: months held of row {S.roff + p} outside the '
+                                         'haircut table')
+                if h != 0.0:
+                    lc[b.lccy[l]] += a * h
+            pd = &S.pvd[base]
+            for q in range(S.ndn):
+                p = S.dn_p[q]
+                u = U[p]
+                if u != 0.0:
+                    mt[tb.net[S.roff + p]] += u * pd[p]
+            for k in range(C):
+                bk.rec[t * C + k] = bk.rec[t * C + k] + (rc[k] - lc[k])
+                bk.lost[t * C + k] = bk.lost[t * C + k] + lc[k]
+            for k in range(NS):
+                bk.mtm_pre[t * NS + k] = bk.mtm_pre[t * NS + k] + mt[k]
+            continue
         for r in range(c.n):
             u = U[r]
             if u == 0.0:
                 continue
             nh += 1
             g = c.g[r]
-            _val(tb, g, t)
+            _valq(tb, g, t)
             S = &tb.src[tb.rsrc[g]]
             b = &S.bk
             p = g - S.roff
@@ -1251,43 +1699,49 @@ cdef int _k_pre(WBook bk, double key, int t) except -1:
     bk.pre_t = t
     return 0
 
-cpdef int k_pre(WBook bk, double key, int t) except -1:
+cpdef int k_pre(WBook bk, long long path, double key, int t) except -1:
     cdef double c0 = _now(), v0 = bk.tb.t_val if bk is not None else 0.0
-    cdef int r = _k_pre(bk, key, t)
+    cdef int r = _k_pre(bk, path, key, t)
     bk.tm[0] += (_now() - c0) - (bk.tb.t_val - v0)
     return r
 
 
-cpdef double k_rec(WBook bk, double key, int t, int k) except? -1:
-    _chk(bk, key, t)
+cpdef double k_rec(WBook bk, long long path, double key, int t, int k) except? -1:
+    _chk(bk, path, key, t)
     return bk.rec[t * bk.C + k]
 
 
-cpdef double k_lost(WBook bk, double key, int t, int k) except? -1:
-    _chk(bk, key, t)
+cpdef double k_lost(WBook bk, long long path, double key, int t, int k) except? -1:
+    _chk(bk, path, key, t)
     return bk.lost[t * bk.C + k]
 
 
-cpdef double k_mtm_pre(WBook bk, double key, int t, int n) except? -1:
-    _chk(bk, key, t)
+cpdef double k_mtm_pre(WBook bk, long long path, double key, int t, int n) except? -1:
+    _chk(bk, path, key, t)
     return bk.mtm_pre[t * bk.NS + n]
 
 
-cdef double _k_vpre(WBook bk, double key, int t, double start) except? -1:
+cdef double _k_vpre(WBook bk, long long path, double key, int t, double start) except? -1:
     """value_pre: ``start`` (cash and collateral) plus each cohort's ``u @ pv`` in order."""
-    _chk(bk, key, t)
+    _chk(bk, path, key, t)
     cdef int j, ci
-    cdef double vp = start
+    cdef double vp = start, d
+    cdef Coh *c
     for j in range(_on(bk, t - 1)):
         ci = _oc(bk, t - 1, j)
-        _gather(bk, ci, t, 0, bk.s1)
-        vp += _dot(bk.coh[ci].n, bk.coh[ci].u[t], bk.s1)
+        c = &bk.coh[ci]
+        d = _dot(c.n, c.u[t], _vrow(bk, ci, t, 0, bk.s1))
+        if bk.pre_t == t:                   # the rows held valued: the term k_close may reuse
+            c.vd = d
+            c.vd_t = t
+            c.vd_u = c.u[t]
+        vp += d
     bk.vpre[t] = vp
     return vp
 
-cpdef double k_vpre(WBook bk, double key, int t, double start) except? -1:
+cpdef double k_vpre(WBook bk, long long path, double key, int t, double start) except? -1:
     cdef double c0 = _now(), v0 = bk.tb.t_val if bk is not None else 0.0
-    cdef double r = _k_vpre(bk, key, t, start)
+    cdef double r = _k_vpre(bk, path, key, t, start)
     bk.tm[0] += (_now() - c0) - (bk.tb.t_val - v0)
     return r
 
@@ -1320,16 +1774,38 @@ cdef int _trade_cash(WBook bk, int ci, const double *dq, int t, int held, int en
     cdef double ls[16]
     cdef Src *S
     cdef BkC *b
-    cdef double *fx = &tb.fxv[(t + 1) * C]
+    cdef const double *fx = &tb.fxv[(t + 1) * C]
+    cdef const unsigned char *hs
+    cdef const unsigned char *ld
+    cdef const double *lvr
     for k in range(C):
         sm[k] = 0.0
         ls[k] = 0.0
-    for r in range(c.n):
+    if c.ws >= 0:
+        # the whole opening source: its rows, flags and leg values read in place (the same terms)
+        S = &tb.src[c.ws]
+        b = &S.bk
+        hs = &S.has[_ix(S, t - S.m0, 0)]
+        lvr = &S.lv[_lx(S, t - S.m0, 0)]
+        ld = &tb.lder[S.loff]
+        for r in range(c.n):
+            x = dq[r]
+            if x == 0.0:
+                continue
+            if not hs[r]:
+                _val(tb, S.roff + r, t)
+            for e in range(b.pk_lo[r], b.pk_lo[r + 1]):
+                l = b.pk_leg[e]
+                if ld[l]:
+                    continue
+                lu = 0.0 + b.pk_ratio[e] * x
+                sm[b.lccy[l]] += lu * lvr[l]
+    for r in range(0 if c.ws >= 0 else c.n):   # any other cohort: row by row
         x = dq[r]
         if x == 0.0:
             continue
         g = c.g[r]
-        _val(tb, g, t)
+        _valq(tb, g, t)
         S = &tb.src[tb.rsrc[g]]
         b = &S.bk
         p = g - S.roff
@@ -1338,7 +1814,7 @@ cdef int _trade_cash(WBook bk, int ci, const double *dq, int t, int held, int en
             if tb.lder[S.loff + l]:
                 continue
             lu = 0.0 + b.pk_ratio[e] * x
-            sm[b.lccy[l]] += lu * S.lv[(t - S.m0) * S.nleg + l]
+            sm[b.lccy[l]] += lu * S.lv[_lx(S, t - S.m0, l)]
     for k in range(C):
         cash[k] = -sm[k]
     if not entry and c.hasder:
@@ -1355,7 +1831,7 @@ cdef int _trade_cash(WBook bk, int ci, const double *dq, int t, int held, int en
                 if not tb.lder[S.loff + l]:
                     continue
                 lc = b.lccy[l]
-                vrep = x * b.pk_ratio[e] * S.lv[(t - S.m0) * S.nleg + l] * fx[lc]
+                vrep = x * b.pk_ratio[e] * S.lv[_lx(S, t - S.m0, l)] * fx[lc]
                 d = <int>tb.dc[g]
                 if d < 0:
                     d = <int>lc
@@ -1380,7 +1856,7 @@ cdef int _trade_cash(WBook bk, int ci, const double *dq, int t, int held, int en
                 if tb.lder[S.loff + l]:
                     continue
                 lh = 0.0 + sp * b.pk_ratio[e]
-                ls[b.lccy[l]] += -lh * S.lv[(t - S.m0) * S.nleg + l]
+                ls[b.lccy[l]] += -lh * S.lv[_lx(S, t - S.m0, l)]
     for k in range(C):
         cash[k] = cash[k] - ls[k]
         lost[k] = ls[k]
@@ -1466,9 +1942,9 @@ cdef int _apply(WBook bk, int t, long long ns, const long long *sc, const long l
     return 0
 
 
-cdef int _k_none(WBook bk, double key, int t) except -1:
+cdef int _k_none(WBook bk, long long path, double key, int t) except -1:
     """Month t without a plan (the step's empty plan)."""
-    _chk(bk, key, t)
+    _chk(bk, path, key, t)
     cdef double z[16]
     cdef int k
     for k in range(16):
@@ -1476,16 +1952,16 @@ cdef int _k_none(WBook bk, double key, int t) except -1:
     return _apply(bk, t, 0, NULL, NULL, NULL, 0, NULL, NULL, NULL, NULL, z, 0, NULL, NULL,
                   NULL, NULL, 0.0, 0)
 
-cpdef int k_none(WBook bk, double key, int t) except -1:
+cpdef int k_none(WBook bk, long long path, double key, int t) except -1:
     cdef double c0 = _now(), v0 = bk.tb.t_val if bk is not None else 0.0
-    cdef int r = _k_none(bk, key, t)
+    cdef int r = _k_none(bk, path, key, t)
     bk.tm[1] += (_now() - c0) - (bk.tb.t_val - v0)
     return r
 
 
-cdef int _k_plan(WBook bk, double key, int t) except -1:
+cdef int _k_plan(WBook bk, long long path, double key, int t) except -1:
     """Month t's decision or reinvestment plan, replayed from the tape and applied."""
-    _chk(bk, key, t)
+    _chk(bk, path, key, t)
     cdef WTab tb = bk.tb
     cdef long long s0 = tb.tp_slo[t], s1 = tb.tp_slo[t + 1], n0 = tb.tp_nlo[t], n1 = tb.tp_nlo[t + 1]
     cdef long long f0 = tb.tp_flo[t], f1 = tb.tp_flo[t + 1]
@@ -1500,9 +1976,9 @@ cdef int _k_plan(WBook bk, double key, int t) except -1:
                   &tb.tp_fa[f0] if f1 > f0 else NULL, &tb.tp_fr[f0] if f1 > f0 else NULL,
                   tb.tp_fcr[t], tb.tp_kind[t])
 
-cpdef int k_plan(WBook bk, double key, int t) except -1:
+cpdef int k_plan(WBook bk, long long path, double key, int t) except -1:
     cdef double c0 = _now(), v0 = bk.tb.t_val if bk is not None else 0.0
-    cdef int r = _k_plan(bk, key, t)
+    cdef int r = _k_plan(bk, path, key, t)
     bk.tm[1] += (_now() - c0) - (bk.tb.t_val - v0)
     return r
 
@@ -1530,7 +2006,7 @@ cdef int _frow_cmp(const void *a, const void *b) noexcept nogil:
     return 0
 
 
-cdef double _k_fund(WBook bk, double key, int t, double need) except? -1:
+cdef double _k_fund(WBook bk, long long path, double key, int t, double need) except? -1:
     """Milestone I's funding sale of month t (strategy.fund -> portfoliolib.funding_sale ->
     plan_from_dq), sized here: every free long unit (units less encumbered) of a package with
     a positive cash part; net liquidity pvc (1 - cost - haircut) (less pvc x fx_cost outside the
@@ -1539,9 +2015,11 @@ cdef double _k_fund(WBook bk, double key, int t, double need) except? -1:
     priority (whole rows in order until the need is met, the last split).  The sales are then
     applied as the plan's (cohorts in id order, rows ascending), cost in the reporting
     currency.  Returns the liquidity raised."""
-    _chk(bk, key, t)
+    _chk(bk, path, key, t)
     if bk.pre_t != t:
         raise RuntimeError(f'kreal: month {t}\'s plan before its k_pre')
+    if bk.tb.fmode == 2:
+        return _k_fund2(bk, t, need)
     cdef WTab tb = bk.tb
     cdef int REP = tb.REP, j, jj, ci, r, nc = _on(bk, t - 1), k, w
     cdef long long g, i, nr = 0, m = 0, ns = 0
@@ -1626,7 +2104,7 @@ cdef double _k_fund(WBook bk, double key, int t, double need) except? -1:
                 m += 1
         if need > 0 and m > 0:
             qsort(fr, m, sizeof(FRow), _frow_cmp)
-            if tb.sale_mode == 0:                       # pro rata
+            if tb.fmode == 0:                           # pro rata
                 # [ORDER] (O4) Python's built-in ``sum`` of floats (funding_sale's A): CPython
                 # 3.12+ sums floats with Neumaier's compensation; plain order: left to right
                 A = 0.0
@@ -1697,58 +2175,374 @@ cdef double _k_fund(WBook bk, double key, int t, double need) except? -1:
         free(sd)
     return raised
 
-cpdef double k_fund(WBook bk, double key, int t, double need) except? -1:
+cpdef double k_fund(WBook bk, long long path, double key, int t, double need) except? -1:
     cdef double c0 = _now(), v0 = bk.tb.t_val if bk is not None else 0.0
-    cdef double r = _k_fund(bk, key, t, need)
+    cdef double r = _k_fund(bk, path, key, t, need)
     bk.tm[1] += (_now() - c0) - (bk.tb.t_val - v0)
     return r
 
 
-cpdef double k_tc(WBook bk, double key, int t, int k) except? -1:
+cpdef double k_tc(WBook bk, long long path, double key, int t, int k) except? -1:
     """Trade cash of month t in currency k, after the plan's cost."""
-    _chk(bk, key, t)
+    _chk(bk, path, key, t)
     return bk.tcs[t * bk.C + k]
 
 
-cpdef double k_conv(WBook bk, double key, int t, int k) except? -1:
+cpdef double k_conv(WBook bk, long long path, double key, int t, int k) except? -1:
     """The plan's FX conversions: change of cash in currency k."""
-    _chk(bk, key, t)
+    _chk(bk, path, key, t)
     return bk.conv[t * bk.C + k]
 
 
-cpdef double k_hl(WBook bk, double key, int t, int k) except? -1:
+cpdef double k_hl(WBook bk, long long path, double key, int t, int k) except? -1:
     """Haircut on sale proceeds lost in month t, currency k."""
-    _chk(bk, key, t)
+    _chk(bk, path, key, t)
     return bk.hl[t * bk.C + k]
 
 
-cpdef int k_kind(WBook bk, double key, int t) except -1:
+cpdef int k_kind(WBook bk, long long path, double key, int t) except -1:
     """Month t's plan: 0 none, 1 decision, 2 reinvestment, 3 funding."""
-    _chk(bk, key, t)
+    _chk(bk, path, key, t)
     return bk.kind[t]
 
 
-cpdef double k_fcost(WBook bk, double key, int t) except? -1:
-    _chk(bk, key, t)
+cpdef double k_fcost(WBook bk, long long path, double key, int t) except? -1:
+    _chk(bk, path, key, t)
     return bk.fcost[t]
+
+
+
+# ------------------------------------------------------------------ the simple policy (W0)
+
+cdef int _plan_begin(WBook bk, int t, int kind) except -1:
+    """Month t's plan starts: the registry as before the month, no trades yet."""
+    cdef int k, C = bk.C
+    if bk.pre_t != t:
+        raise RuntimeError(f'kreal: month {t}\'s plan before its k_pre')
+    bk.ncoh = bk.reg_lo[t]
+    _tr_begin(bk, t)
+    bk.kind[t] = kind
+    bk.plan_t = t
+    bk.raised[t] = 0.0
+    bk.fcost[t] = 0.0
+    for k in range(C):
+        bk.tcs[t * C + k] = 0.0
+        bk.conv[t * C + k] = 0.0
+        bk.hl[t * C + k] = 0.0
+    return 0
+
+
+cdef int _tc_sum(WBook bk, int t, double cost) except -1:
+    """Trade cash of month t's trades (cohorts in the trades' order; a new issue of the simple
+    policy with its derivative legs, as fixedprop2.apply_array_plan), less the plan's cost in
+    the reporting currency."""
+    cdef int C = bk.C, j, k
+    cdef long long q
+    cdef double cs[16]
+    cdef double ls[16]
+    cdef double tc[16]
+    for k in range(C):
+        tc[k] = 0.0
+    for j in range(bk.tr_n[t]):
+        q = bk.tr_lo[t] + j
+        _trade_cash(bk, bk.tr_ci[q], bk.tr_dq[q], t, 0, 0, cs, ls)
+        for k in range(C):
+            tc[k] = tc[k] + cs[k]
+    for k in range(C):
+        bk.tcs[t * C + k] = tc[k] - (cost if k == bk.tb.REP else 0.0)
+    return 0
+
+
+cdef int _k_decide(WBook bk, long long path, double key, int t, double L, double F) except -1:
+    """The simple policy's decision of month t (fixedprop2.FixedProportions2.plan + rebalance +
+    apply_array_plan; kbook.k_decide statement for statement on the real-state registry):
+    target shares and tenors by rating class fixed at the first decision; class factors on the
+    rows held (cash part, long, not matured), new issues from the decision's pool (the row of
+    each class nearest the class's tenor), four rebalance iterations for cost and FX; the
+    trades are the month's (cohorts held in order, then the new cohort, id t + 1)."""
+    _chk(bk, path, key, t)
+    cdef WTab tb = bk.tb
+    cdef int G = LP, C = bk.C, j, ci, r, g, k, it, i, a2, nb_new, ncand, kk, nc
+    cdef int date = tb.date[t + 1]
+    cdef long long gg, q, rp, m = 0, tot = 0
+    cdef double *U
+    cdef double *dq
+    cdef double u, cost = 0.0, X, S, d, tol = 12.0
+    cdef const double *pc
+    cdef double H[16]
+    cdef double hsv[16]
+    cdef double hsbar[16]
+    cdef double lvs[16]
+    cdef double fr[16]
+    cdef double x[16]
+    cdef double f[16]
+    cdef double hsk[16]
+    cdef double ax[16]
+    cdef double dmin[16]
+    cdef int at[16]
+    cdef int newc[16]
+    cdef int buy[16]
+    cdef int sel[16]
+    cdef long long srow[16]
+    cdef Coh *c
+    if tb.nd == 0:
+        raise ValueError('kreal: k_decide on a path table without the simple policy\'s pools '
+                         '(a tape replay decides with k_plan)')
+    j = tb.dec_of[t]
+    if j < 0:
+        raise ValueError(f'kreal: month {t} is not a decision month of the simple policy')
+    _plan_begin(bk, t, 1)
+    nc = _on(bk, t - 1)
+    for i in range(nc):
+        tot += bk.coh[_oc(bk, t - 1, i)].n
+    _scratch(bk, tot + 16)
+    rp = tb.src[tb.dsrc[j]].roff
+    for g in range(G):
+        H[g] = 0.0
+        hsv[g] = 0.0
+        lvs[g] = 0.0
+        fr[g] = 0.0
+        at[g] = 0
+        newc[g] = -1
+        dmin[g] = 0.0
+    # gather: rows that can trade, in cohort order
+    for i in range(nc):
+        ci = _oc(bk, t - 1, i)
+        c = &bk.coh[ci]
+        U = c.u[t]
+        pc = _vrow(bk, ci, t, 1, bk.s4)
+        for r in range(c.n):
+            gg = c.g[r]
+            u = U[r]
+            if tb.cashi[gg] and u > 0 and tb.lp[gg] > date:
+                bk.fidx[m] = <int>tb.fcls[gg]
+                bk.s1[m] = u * pc[r]
+                bk.s2[m] = (tb.lp[gg] - date) / DPM
+                bk.s3[m] = tb.fhs[gg]
+                m += 1
+    if bk.w_month < 0 or bk.w_month == t:
+        for k in range(m):
+            H[bk.fidx[k]] += bk.s1[k]
+        S = _pw(H, G)
+        for g in range(G):
+            bk.w[g] = H[g] / S
+        for k in range(m):
+            lvs[bk.fidx[k]] += bk.s1[k] * bk.s2[k]
+        for g in range(G):
+            bk.tau[g] = lvs[g] / H[g] if H[g] > 0 else 0.0
+            H[g] = 0.0
+        bk.w_month = t
+    # rebalance (fixedprop2.rebalance)
+    for k in range(m):
+        g = bk.fidx[k]
+        H[g] += bk.s1[k]
+        hsv[g] += bk.s1[k] * bk.s3[k]
+        if fabs(bk.s2[k] - bk.tau[g]) <= tol and bk.s1[k] > 0:
+            at[g] = 1
+        fr[g] += bk.s1[k]
+    for g in range(G):
+        hsbar[g] = hsv[g] / H[g] if H[g] > 0 else 0.0
+    ncand = <int>(tb.cand_lo[j + 1] - tb.cand_lo[j])
+    for kk in range(ncand):
+        q = tb.cand[tb.cand_lo[j] + kk]
+        g = <int>tb.fcls[rp + q]
+        d = fabs((tb.lp[rp + q] - date) / DPM - bk.tau[g])
+        if newc[g] < 0 or d < dmin[g]:
+            newc[g] = kk
+            dmin[g] = d
+    X = L - F
+    for it in range(4):
+        S = _pw(H, G)
+        for g in range(G):
+            x[g] = bk.w[g] * (S + X) - H[g]
+            buy[g] = x[g] > 0 and not at[g] and newc[g] >= 0
+            if buy[g]:
+                hsk[g] = tb.fhs[rp + tb.cand[tb.cand_lo[j] + newc[g]]] if ncand else 0.0
+            else:
+                hsk[g] = hsbar[g]
+            ax[g] = fabs(x[g])
+        X = L - F - _dot(G, hsk, ax) - tb.fx_cost * fabs(X)
+    S = _pw(H, G)
+    for g in range(G):
+        x[g] = bk.w[g] * (S + X) - H[g]
+        if x[g] < -fr[g]:
+            x[g] = -fr[g]
+        buy[g] = x[g] > 0 and not at[g] and newc[g] >= 0
+        f[g] = 1.0 + x[g] / H[g] if (H[g] > 0 and not buy[g]) else 1.0
+        bk.xg[t * 16 + g] = x[g]
+    # per cohort unit changes and costs (cohorts held, in order)
+    for i in range(nc):
+        ci = _oc(bk, t - 1, i)
+        c = &bk.coh[ci]
+        U = c.u[t]
+        a2 = 0
+        for r in range(c.n):
+            gg = c.g[r]
+            u = U[r]
+            if tb.cashi[gg] and u > 0 and tb.lp[gg] > date:
+                bk.s1[r] = f[tb.fcls[gg]] - 1.0
+            else:
+                bk.s1[r] = 0.0
+            if bk.s1[r] != 0.0:
+                a2 = 1
+        if not a2:
+            continue
+        dq = _allocw(bk, c.n)
+        pc = _vrow(bk, ci, t, 1, bk.s4)
+        for r in range(c.n):
+            gg = c.g[r]
+            dq[r] = U[r] * bk.s1[r]
+            bk.s2[r] = fabs((U[r] * pc[r]) * bk.s1[r])
+            bk.s3[r] = tb.fhs[gg]
+        cost += _dot(c.n, bk.s2, bk.s3)
+        _tr_push(bk, t, ci, dq, 0)
+    # new issues (rows of the pool in order), units = purchase / price
+    nb_new = 0
+    for g in range(G):
+        if buy[g]:
+            sel[nb_new] = g
+            srow[nb_new] = tb.cand[tb.cand_lo[j] + newc[g]]
+            nb_new += 1
+    for i in range(1, nb_new):           # insertion sort by pool row (rows are distinct)
+        k = i
+        while k > 0 and srow[k - 1] > srow[k]:
+            srow[k - 1], srow[k] = srow[k], srow[k - 1]
+            sel[k - 1], sel[k] = sel[k], sel[k - 1]
+            k -= 1
+    if nb_new:
+        ci = _new_coh(bk, t + 1, nb_new, t)
+        c = &bk.coh[ci]
+        dq = _alloc(bk, nb_new)
+        for i in range(nb_new):
+            gg = rp + srow[i]
+            c.g[i] = <int>gg
+            _val(tb, gg, t)
+            dq[i] = x[sel[i]] / _pvg(tb, gg, t, 1)
+            bk.s1[i] = fabs(x[sel[i]])
+            bk.s2[i] = tb.fhs[gg]
+        cost += _dot(nb_new, bk.s1, bk.s2)
+        _set_hasder(bk, ci)
+        _tr_push(bk, t, ci, dq, 2)
+    _tc_sum(bk, t, cost)
+    bk.fcost[t] = cost
+    return 1
+
+cpdef int k_decide(WBook bk, long long path, double key, int t, double L, double F) except -1:
+    """The simple policy's decision of month t, given the liquidity before trades L and the
+    floor F (Cells); returns 1 (the month's plan kind)."""
+    cdef double c0 = _now(), v0 = bk.tb.t_val if bk is not None else 0.0
+    cdef int r = _k_decide(bk, path, key, t, L, F)
+    bk.tm[1] += (_now() - c0) - (bk.tb.t_val - v0)
+    return r
+
+
+cdef double _k_fund2(WBook bk, int t, double need) except? -1:
+    """The simple policy's pro-rata funding of month t (fixedprop2.prorata_funding +
+    apply_array_plan; kbook.k_fund): one factor s on every row with a positive cash part held
+    long (net of the bond half-spread), every cohort held a trade in order; cost in the
+    reporting currency.  Returns s."""
+    cdef WTab tb = bk.tb
+    cdef int i, ci, r, nc, date = tb.date[t + 1]
+    cdef long long m, gg, tot = 0
+    cdef double *U
+    cdef double *dq
+    cdef double net = 0.0, s, ks, kr, cost = 0.0, u, pvc
+    cdef const double *pc
+    cdef Coh *c
+    _plan_begin(bk, t, 3)
+    nc = _on(bk, t - 1)
+    for i in range(nc):
+        tot = max(tot, bk.coh[_oc(bk, t - 1, i)].n)
+    _scratch(bk, tot + 16)
+    for i in range(nc):
+        ci = _oc(bk, t - 1, i)
+        c = &bk.coh[ci]
+        U = c.u[t]
+        pc = _vrow(bk, ci, t, 1, bk.s4)
+        m = 0
+        for r in range(c.n):
+            gg = c.g[r]
+            u = U[r]
+            pvc = pc[r]
+            if u > 0 and tb.lp[gg] > date and pvc > 0:
+                bk.s1[m] = u * pvc
+                bk.s2[m] = 1.0 - tb.fhs[gg]
+                m += 1
+        net += _dot(m, bk.s1, bk.s2) - 0.0
+    s = need * (1.0 + tb.fx_cost) / net if net > 0 else 0.0
+    if s > 0:
+        ks = s if s <= 1.0 else 1.0
+        for i in range(nc):
+            ci = _oc(bk, t - 1, i)
+            c = &bk.coh[ci]
+            U = c.u[t]
+            dq = _allocw(bk, c.n)
+            pc = _vrow(bk, ci, t, 1, bk.s4)
+            for r in range(c.n):
+                gg = c.g[r]
+                u = U[r]
+                pvc = pc[r]
+                kr = ks if (u > 0 and tb.lp[gg] > date and pvc > 0) else 0.0
+                dq[r] = -kr * u
+                bk.s1[r] = kr * (u * pvc)
+                bk.s2[r] = tb.fhs[gg]
+            cost += _dot(c.n, bk.s1, bk.s2)
+            _tr_push(bk, t, ci, dq, 0)
+    _tc_sum(bk, t, cost)
+    bk.raised[t] = s
+    bk.fcost[t] = cost
+    return s
+
+
+cpdef double k_x(WBook bk, long long path, double key, int t, int g) except? -1:
+    """The simple policy's net purchase of rating class g at decision month t."""
+    _chk(bk, path, key, t)
+    return bk.xg[t * 16 + g]
+
+
+cpdef double k_raised(WBook bk, long long path, double key, int t) except? -1:
+    """Month t's funding: the liquidity raised (Milestone I's sale) or the factor s (the
+    simple policy's pro rata)."""
+    _chk(bk, path, key, t)
+    return bk.raised[t]
 
 
 # ------------------------------------------------------------------ closing the month
 
-cdef int _k_close(WBook bk, double key, int t) except -1:
+cdef inline int _matq(WTab tb, Coh *c, const double *U, int t, int date) noexcept:
+    """1 if a row held (U != 0) matures at month t (last payment on or before date[t + 1]).
+    A whole opening cohort reads the rows maturing at t from the path's list: a row held after
+    t - 1 has not matured by date[t] (k_close zeroed it, or the opening's month 0 lists it)."""
+    cdef Src *S
+    cdef long long q
+    cdef int r
+    if c.ws >= 0:
+        S = &tb.src[c.ws]
+        for q in range(S.mt_lo[t], S.mt_lo[t + 1]):
+            if U[S.mt_p[q]] != 0.0:
+                return 1
+        return 0
+    for r in range(c.n):
+        if U[r] != 0.0 and tb.lp[c.g[r]] <= date:
+            return 1
+    return 0
+
+
+cdef int _k_close(WBook bk, long long path, double key, int t) except -1:
     """Units after month t (portfoliolib.apply: units before plus the trade, a sale of the
     whole holding within the checks' tolerance snapped to 0, matured rows zeroed, empty cohorts
     dropped, the cohorts in set order), encumbrance after (min(enc, max(q, 0)), dropped when
     none is left), the merge policy (step.merge_ids / _merge: every cohort held folded into
     cohort MERGE_BASE + t + 1, its rows the parts' rows held, in id order), the post-trade MTM
     per netting set and the closing holdings' value.  Returns the cohorts held."""
-    _chk(bk, key, t)
+    _chk(bk, path, key, t)
     if bk.last < t - 1:
         raise RuntimeError(f'kreal: month {t} closed before month {t - 1}')
     cdef WTab tb = bk.tb
     cdef int NS = bk.NS, i, j, ci, r, n, k, date = tb.date[t + 1], na, nb_, inp, keep, nk = 0
-    cdef int thr, merge = 0, mi_, nm, any_e
-    cdef long long m, q, g, nn, tot
+    cdef int thr, merge = 0, mi_, nm, any_e, hold, same, trd
+    cdef long long m, q, g, nn, tot, base, nz
+    cdef Src *S
     cdef long long *a
     cdef long long *b
     cdef long long *o
@@ -1775,7 +2569,19 @@ cdef int _k_close(WBook bk, double key, int t) except -1:
             a[i] = bk.coh[_oc(bk, t - 1, i)].id
         for i in range(nb_):
             b[i] = bk.coh[bk.tr_ci[bk.tr_lo[t] + i]].id
-        if PLAIN:                           # library order: held ones, then the new ones
+        hold = 0
+        if tb.fast_hold and nb_ == 0:       # f8's fast hold: no trade and no row maturing,
+            hold = 1                        # the order of month t - 1 kept
+            for i in range(na):
+                c = &bk.coh[_oc(bk, t - 1, i)]
+                if _matq(tb, c, c.u[t], t, date):
+                    hold = 0
+                    break
+        if hold:
+            m = na
+            for i in range(na):
+                o[i] = a[i]
+        elif PLAIN:                         # library order: held ones, then the new ones
             m = 0
             for i in range(na):
                 o[m] = a[i]
@@ -1808,17 +2614,32 @@ cdef int _k_close(WBook bk, double key, int t) except -1:
             c = &bk.coh[ci]
             U0 = c.u[t] if inp else NULL
             if x == NULL:
-                mat = False
-                for r in range(c.n):
-                    if U0[r] != 0.0 and tb.lp[c.g[r]] <= date:
-                        mat = True
-                        break
+                mat = _matq(tb, c, U0, t, date)
                 if not mat:
                     c.u[t + 1] = U0
                     kept[nk] = ci
                     nk += 1
                     continue
-            U1 = _alloc(bk, c.n)
+            U1 = _allocw(bk, c.n)
+            if x == NULL and c.ws >= 0:
+                # no trade, a row maturing: 0.0 + U0 (the general loop's sum), then the rows
+                # maturing at t zeroed from the path's list (rows that matured before t are
+                # not held: 0.0 + 0.0 is 0.0 as the loop's u = 0.0)
+                S = &tb.src[c.ws]
+                nz = 0
+                for r in range(c.n):
+                    U1[r] = 0.0 + U0[r]
+                    nz += U1[r] != 0.0
+                for q in range(S.mt_lo[t], S.mt_lo[t + 1]):
+                    r = S.mt_p[q]
+                    nz -= U1[r] != 0.0
+                    U1[r] = 0.0
+                keep = nz > 0
+                c.u[t + 1] = U1 if keep else NULL
+                if keep:
+                    kept[nk] = ci
+                    nk += 1
+                continue
             keep = 0
             for r in range(c.n):
                 u = 0.0
@@ -1852,7 +2673,7 @@ cdef int _k_close(WBook bk, double key, int t) except -1:
             if U1 == c.u[t]:
                 c.e[t + 1] = E0
                 continue
-            E1 = _alloc(bk, c.n)
+            E1 = _allocw(bk, c.n)
             any_e = 0
             for r in range(c.n):
                 ee = U1[r] if U1[r] > 0.0 else 0.0
@@ -1910,28 +2731,61 @@ cdef int _k_close(WBook bk, double key, int t) except -1:
         else:
             for i in range(nk):
                 _ord_push(bk, t, kept[i])
-        # post-trade MTM per netting set, closing value of the holdings
-        for k in range(NS):
-            bk.mtm_post[t * NS + k] = 0.0
+        # post-trade MTM per netting set, closing value of the holdings.  Nothing moved (the
+        # order and every cohort's units those of t - 1): the post-trade MTM is k_pre's, the
+        # same terms in the same order (N2); a cohort's units unchanged: its rows held are
+        # valued (k_pre) and its value term is k_vpre's
+        same = (not merge) and _on(bk, t) == na
+        if same:
+            for i in range(na):
+                ci = _oc(bk, t, i)
+                if ci != _oc(bk, t - 1, i) or bk.coh[ci].u[t + 1] != bk.coh[ci].u[t]:
+                    same = 0
+                    break
+        if same:
+            for k in range(NS):
+                bk.mtm_post[t * NS + k] = bk.mtm_pre[t * NS + k]
+        else:
+            for k in range(NS):
+                bk.mtm_post[t * NS + k] = 0.0
         mv = 0.0
         for i in range(_on(bk, t)):
             ci = _oc(bk, t, i)
             c = &bk.coh[ci]
             U1 = c.u[t + 1]
-            for k in range(NS):
-                mt[k] = 0.0
-            for r in range(c.n):
-                if U1[r] == 0.0:
-                    continue
-                g = c.g[r]
-                _val(tb, g, t)
-                nn = tb.net[g]
-                if nn >= 0:
-                    mt[nn] += U1[r] * _pvg(tb, g, t, 2)
-            for k in range(NS):
-                bk.mtm_post[t * NS + k] = bk.mtm_post[t * NS + k] + mt[k]
-            _gather(bk, ci, t, 0, bk.s1)
-            mv = mv + _dot(c.n, U1, bk.s1)
+            if not same:
+                for k in range(NS):
+                    mt[k] = 0.0
+                if c.ws >= 0:
+                    S = &tb.src[c.ws]
+                    base = _ix(S, t - S.m0, 0)
+                    trd = c.born >= t
+                    for q in range(bk.tr_n[t]):
+                        if bk.tr_ci[bk.tr_lo[t] + q] == ci:
+                            trd = 1
+                    if trd:                     # rows bought at t valued (else held at k_pre)
+                        for r in range(c.n):
+                            if U1[r] != 0.0 and not S.has[base + r]:
+                                _val(tb, S.roff + r, t)
+                    for q in range(S.ndn):
+                        r = S.dn_p[q]
+                        if U1[r] != 0.0:
+                            mt[tb.net[S.roff + r]] += U1[r] * S.pvd[base + r]
+                else:
+                    for r in range(c.n):
+                        if U1[r] == 0.0:
+                            continue
+                        g = c.g[r]
+                        _valq(tb, g, t)
+                        nn = tb.net[g]
+                        if nn >= 0:
+                            mt[nn] += U1[r] * _pvg(tb, g, t, 2)
+                for k in range(NS):
+                    bk.mtm_post[t * NS + k] = bk.mtm_post[t * NS + k] + mt[k]
+            if c.vd_t == t and c.vd_u == U1:
+                mv = mv + c.vd
+            else:
+                mv = mv + _dot(c.n, U1, _vrow(bk, ci, t, 0, bk.s1))
         bk.mv[t] = mv
         bk.reg_lo[t + 1] = bk.ncoh
         bk.last = t
@@ -1940,20 +2794,20 @@ cdef int _k_close(WBook bk, double key, int t) except -1:
         free(kept)
     return _on(bk, t)
 
-cpdef int k_close(WBook bk, double key, int t) except -1:
+cpdef int k_close(WBook bk, long long path, double key, int t) except -1:
     cdef double c0 = _now(), v0 = bk.tb.t_val if bk is not None else 0.0
-    cdef int r = _k_close(bk, key, t)
+    cdef int r = _k_close(bk, path, key, t)
     bk.tm[2] += (_now() - c0) - (bk.tb.t_val - v0)
     return r
 
 
-cpdef double k_mtm_post(WBook bk, double key, int t, int n) except? -1:
-    _chk(bk, key, t)
+cpdef double k_mtm_post(WBook bk, long long path, double key, int t, int n) except? -1:
+    _chk(bk, path, key, t)
     return bk.mtm_post[t * bk.NS + n]
 
 
-cpdef double k_mv(WBook bk, double key, int t) except? -1:
-    _chk(bk, key, t)
+cpdef double k_mv(WBook bk, long long path, double key, int t) except? -1:
+    _chk(bk, path, key, t)
     return bk.mv[t]
 
 
@@ -1965,16 +2819,16 @@ cdef int _closed(WBook bk, int t) except -1:
     return 0
 
 
-cpdef int k_ncoh(WBook bk, double key, int t) except -1:
+cpdef int k_ncoh(WBook bk, long long path, double key, int t) except -1:
     """Cohorts held after month t."""
-    _chk(bk, key, t)
+    _chk(bk, path, key, t)
     _closed(bk, t)
     return _on(bk, t)
 
 
-cpdef long long k_nrows(WBook bk, double key, int t) except -1:
+cpdef long long k_nrows(WBook bk, long long path, double key, int t) except -1:
     """Rows of the cohorts held after month t (held or sold out, not yet dropped)."""
-    _chk(bk, key, t)
+    _chk(bk, path, key, t)
     _closed(bk, t)
     cdef int j
     cdef long long n = 0
@@ -1983,9 +2837,9 @@ cpdef long long k_nrows(WBook bk, double key, int t) except -1:
     return n
 
 
-cpdef long long k_nheld(WBook bk, double key, int t) except -1:
+cpdef long long k_nheld(WBook bk, long long path, double key, int t) except -1:
     """Rows with units after month t."""
-    _chk(bk, key, t)
+    _chk(bk, path, key, t)
     _closed(bk, t)
     cdef int j, r
     cdef long long n = 0
@@ -1998,10 +2852,10 @@ cpdef long long k_nheld(WBook bk, double key, int t) except -1:
     return n
 
 
-cpdef double k_class_value(WBook bk, double key, int t, int g) except? -1:
+cpdef double k_class_value(WBook bk, long long path, double key, int t, int g) except? -1:
     """Value after month t of the rows of rating class g (0..7; 8 unrated), cohorts in order,
     rows held in order."""
-    _chk(bk, key, t)
+    _chk(bk, path, key, t)
     _closed(bk, t)
     cdef WTab tb = bk.tb
     cdef int j, r
@@ -2015,9 +2869,9 @@ cpdef double k_class_value(WBook bk, double key, int t, int g) except? -1:
     return v
 
 
-cpdef double k_ccy_value(WBook bk, double key, int t, int k) except? -1:
+cpdef double k_ccy_value(WBook bk, long long path, double key, int t, int k) except? -1:
     """Value after month t of the packages of currency k (reporting currency)."""
-    _chk(bk, key, t)
+    _chk(bk, path, key, t)
     _closed(bk, t)
     cdef WTab tb = bk.tb
     cdef int j, r
@@ -2031,9 +2885,9 @@ cpdef double k_ccy_value(WBook bk, double key, int t, int k) except? -1:
     return v
 
 
-cpdef double k_enc_value(WBook bk, double key, int t) except? -1:
+cpdef double k_enc_value(WBook bk, long long path, double key, int t) except? -1:
     """Value after month t of the encumbered units."""
-    _chk(bk, key, t)
+    _chk(bk, path, key, t)
     _closed(bk, t)
     cdef WTab tb = bk.tb
     cdef int j, r
@@ -2049,9 +2903,9 @@ cpdef double k_enc_value(WBook bk, double key, int t) except? -1:
     return v
 
 
-cpdef double k_sold(WBook bk, double key, int t) except? -1:
+cpdef double k_sold(WBook bk, long long path, double key, int t) except? -1:
     """Cash-part value (pvc) of the units sold in month t."""
-    _chk(bk, key, t)
+    _chk(bk, path, key, t)
     _closed(bk, t)
     cdef WTab tb = bk.tb
     cdef int j, r, ci
@@ -2070,35 +2924,35 @@ cpdef double k_sold(WBook bk, double key, int t) except? -1:
     return v
 
 
-cpdef long long k_coh_id(WBook bk, double key, int t, int j) except? -1:
+cpdef long long k_coh_id(WBook bk, long long path, double key, int t, int j) except? -1:
     """Id of the j-th cohort held after month t."""
-    _chk(bk, key, t)
+    _chk(bk, path, key, t)
     _closed(bk, t)
     if j < 0 or j >= _on(bk, t):
         raise IndexError(f'kreal: cohort {j} of {_on(bk, t)} after month {t}')
     return bk.coh[_oc(bk, t, j)].id
 
 
-cpdef int k_coh_n(WBook bk, double key, int t, int j) except -1:
-    _chk(bk, key, t)
+cpdef int k_coh_n(WBook bk, long long path, double key, int t, int j) except -1:
+    _chk(bk, path, key, t)
     _closed(bk, t)
     if j < 0 or j >= _on(bk, t):
         raise IndexError(f'kreal: cohort {j} of {_on(bk, t)} after month {t}')
     return bk.coh[_oc(bk, t, j)].n
 
 
-cpdef double k_units(WBook bk, double key, int t, int j, int r) except? -1:
+cpdef double k_units(WBook bk, long long path, double key, int t, int j, int r) except? -1:
     """Units of row r of the j-th cohort held after month t."""
-    _chk(bk, key, t)
+    _chk(bk, path, key, t)
     _closed(bk, t)
     if j < 0 or j >= _on(bk, t) or r < 0 or r >= bk.coh[_oc(bk, t, j)].n:
         raise IndexError(f'kreal: cohort {j}, row {r} after month {t}')
     return bk.coh[_oc(bk, t, j)].u[t + 1][r]
 
 
-cpdef double k_value_i(WBook bk, double key, int t, int j, int r) except? -1:
+cpdef double k_value_i(WBook bk, long long path, double key, int t, int j, int r) except? -1:
     """Value of row r of the j-th cohort held after month t."""
-    _chk(bk, key, t)
+    _chk(bk, path, key, t)
     _closed(bk, t)
     if j < 0 or j >= _on(bk, t) or r < 0 or r >= bk.coh[_oc(bk, t, j)].n:
         raise IndexError(f'kreal: cohort {j}, row {r} after month {t}')

@@ -1,0 +1,87 @@
+{
+ "total_ir": 9249801224,
+ "by_object": {
+  "kreal.cpython-313-x86_64-linux-gnu.so": 5344498144,
+  "libm.so.6": 3345275472,
+  "???": 253824494,
+  "context.cpython-313-x86_64-linux-gnu.so": 236730207,
+  "libc.so.6": 61723004,
+  "libscipy_openblas64_-4b78795a.so": 5008380,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so": 2739870,
+  "python3.13": 1580
+ },
+ "python_self_share": 1.7081448149398631e-07,
+ "watched_total": 10,
+ "watched": {
+  "PyDict_GetItemRef": 4,
+  "PyErr_Occurred": 2,
+  "PyFloat_FromDouble": 1,
+  "_PyObject_GenericGetAttrWithDict": 1,
+  "_Py_module_getattro": 1,
+  "PyNumber_Add": 1,
+  "_PyEval_EvalFrameDefault": 0
+ },
+ "watched_callers": {
+  "PyDict_GetItemRef <- _PyEval_EvalFrameDefault": 3,
+  "PyErr_Occurred <- 0x000000000c22b1d0": 2,
+  "PyFloat_FromDouble <- 0x000000000c22b030": 1,
+  "_PyObject_GenericGetAttrWithDict <- _Py_module_getattro": 1,
+  "PyDict_GetItemRef <- _PyObject_GenericGetAttrWithDict": 1,
+  "_Py_module_getattro <- _PyEval_EvalFrameDefault": 1,
+  "PyNumber_Add <- _PyEval_EvalFrameDefault": 1,
+  "_PyEval_EvalFrameDefault <- _PyEval_Vector": 0
+ },
+ "into_python_total": 12411,
+ "into_python": {
+  "scipy_cblas_ddot64_": 12406,
+  "PyErr_Occurred": 2,
+  "PyUnicode_AsEncodedString": 1,
+  "PyFloat_FromDouble": 1,
+  "_PyUnicode_AsUTF8String": 1,
+  "main": 0,
+  "(below main)": 0
+ },
+ "into_python_pairs": {
+  "__pyx_f_5nkern_5kreal_k_vpre -> scipy_cblas_ddot64_": 10992,
+  "__pyx_f_5nkern_5kreal_k_close -> scipy_cblas_ddot64_": 1414,
+  "0x000000000c22b1d0 -> PyErr_Occurred": 2,
+  "0x00000000093bc6e0 -> PyUnicode_AsEncodedString": 1,
+  "0x000000000c22b030 -> PyFloat_FromDouble": 1,
+  "PyUnicode_AsEncodedString.warm -> _PyUnicode_AsUTF8String": 1,
+  "(below main) -> main": 0,
+  "0x000000000001f530 -> (below main)": 0
+ },
+ "cell_self_ir": {
+  "Run.value": 176
+ },
+ "kernel_self_ir": {
+  "_val_core": 4694411081,
+  "_val": 249486740,
+  "_k_pre": 237028166,
+  "k_close": 95150674,
+  "_trade_cash": 5553133,
+  "_cd": 3851747,
+  "_apply": 1593458,
+  "k_fund": 730410,
+  "k_vpre": 666042,
+  "_union_order": 659456,
+  "_frow_cmp": 492084,
+  "_ps_resize": 148558,
+  "k_none": 58194,
+  "k_mtm_post": 53910,
+  "k_mtm_pre": 49500,
+  "_ps_merge": 46186,
+  "k_pre": 37737,
+  "k_conv": 35940,
+  "k_tc": 35940,
+  "k_rec": 35940,
+  "_chk": 27577,
+  "k_plan": 8076,
+  "_ps_add": 8050,
+  "_new_coh": 5537,
+  "fma3": 5510,
+  "_alloc": 4851,
+  "_scratch": 245,
+  "k_mv": 26
+ }
+}

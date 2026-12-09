@@ -1,0 +1,607 @@
+{
+ "not_attached_cy": {
+  "item": [
+   "ValueError",
+   "w0path.make: the path registry (Path.inputs) is None: an exported or compiled model needs it attached before an item is made (w0alm.attach(m, inputs))"
+  ],
+  "path": [
+   "ValueError",
+   "w0path.make: the path registry (Path.inputs) is None: an exported or compiled model needs it attached before an item is made (w0alm.attach(m, inputs))"
+  ],
+  "cells": {
+   "acc": "ok",
+   "buy_x": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "cash": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "cash_call": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "cash_open": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "cash_pre": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "cash_prev": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "cash_rep": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "cashf_pre": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "ccy_value": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "class_value": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "closed": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "coh_id": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "coh_n": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "cohorts": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "coll": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "coll0": "ok",
+   "coll_open": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "coll_pre": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "coll_prev": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "collf": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "collf_pre": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "conv": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "csa_ccy": "ok",
+   "csa_rate": "ok",
+   "enc_value": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "floor": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "fund_cost": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "fund_s": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "fxf": "ok",
+   "hb": "ok",
+   "hbd": "ok",
+   "held": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "isdec": "ok",
+   "kind": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "lastdec": "ok",
+   "liab": [
+    "IndexError",
+    "Out of bounds on buffer access (axis 0)"
+   ],
+   "liab_pv": "ok",
+   "liq_before": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "liq_pre": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "lpay": "ok",
+   "mtm_open": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "mtm_post": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "mtm_pre": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "mv": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "need": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "need_reported": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "op_base": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "opened": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "plan": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "pre": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "pre_sweep": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "rec_lost": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "receipts": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "rows": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "sale_haircut": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "sold": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "sweep": [
+    "IndexError",
+    "Out of bounds on buffer access (axis 0)"
+   ],
+   "target": "ok",
+   "tcash": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "tpk": "ok",
+   "units": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "value": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "value_i": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "value_open": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "value_pre": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "vm": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ],
+   "vm_pre": [
+    "ValueError",
+    "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+   ]
+  }
+ },
+ "not_attached_nomx": {
+  "item": [
+   "ValueError",
+   "w0path.make: the path registry (Path.inputs) is None: an exported or compiled model needs it attached before an item is made (w0alm.attach(m, inputs))"
+  ],
+  "path": [
+   "ValueError",
+   "w0path.make: the path registry (Path.inputs) is None: an exported or compiled model needs it attached before an item is made (w0alm.attach(m, inputs))"
+  ],
+  "cells": {
+   "acc": "ok",
+   "buy_x": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "cash": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "cash_call": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "cash_open": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "cash_pre": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "cash_prev": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "cash_rep": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "cashf_pre": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "ccy_value": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "class_value": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "closed": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "coh_id": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "coh_n": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "cohorts": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "coll": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "coll0": "ok",
+   "coll_open": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "coll_pre": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "coll_prev": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "collf": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "collf_pre": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "conv": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "csa_ccy": "ok",
+   "csa_rate": "ok",
+   "enc_value": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "floor": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "fund_cost": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "fund_s": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "fxf": "ok",
+   "hb": "ok",
+   "hbd": "ok",
+   "held": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "isdec": "ok",
+   "kind": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "lastdec": "ok",
+   "liab": [
+    "IndexError",
+    "index 5 is out of bounds for axis 0 with size 1"
+   ],
+   "liab_pv": "ok",
+   "liq_before": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "liq_pre": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "lpay": "ok",
+   "mtm_open": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "mtm_post": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "mtm_pre": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "mv": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "need": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "need_reported": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "op_base": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "opened": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "plan": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "pre": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "pre_sweep": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "rec_lost": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "receipts": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "rows": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "sale_haircut": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "sold": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "sweep": [
+    "IndexError",
+    "index 1 is out of bounds for axis 0 with size 1"
+   ],
+   "target": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'b'"
+   ],
+   "tcash": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "tpk": "ok",
+   "units": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "value": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "value_i": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "value_open": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "value_pre": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "vm": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ],
+   "vm_pre": [
+    "AttributeError",
+    "'W0_nomx._mx_classes._c_Run' object has no attribute 'p'"
+   ]
+  }
+ },
+ "shared_book_kernel": {
+  "owner": [
+   0,
+   1.0
+  ],
+  "open_other": [
+   "RuntimeError",
+   "kreal: this kernel book belongs to the item (0, 1.0), not to (0, 2.0): two items cannot share one book (a copied or reassigned book Reference); each item (path, key) makes its own"
+  ],
+  "pre_other": [
+   "RuntimeError",
+   "kreal: this kernel book belongs to the item (0, 1.0), not to (0, 2.0): two items cannot share one book (a copied or reassigned book Reference); each item (path, key) makes its own"
+  ],
+  "pre_other_path": [
+   "RuntimeError",
+   "kreal: this kernel book belongs to the item (0, 1.0), not to (1, 1.0): two items cannot share one book (a copied or reassigned book Reference); each item (path, key) makes its own"
+  ],
+  "pickle": [
+   "TypeError",
+   "WBook is one run's kernel state: a new item makes a new book; it is not pickled"
+  ],
+  "copy": [
+   "TypeError",
+   "WBook is one run's kernel state: a new item makes a new book; it is not pickled"
+  ],
+  "table_pickle": [
+   "TypeError",
+   "WTab is path-level kernel state (contexts, books, the value table): rebuild it from the path and tape (nalm_w1.path_tab), do not pickle it"
+  ],
+  "table_copy": [
+   "TypeError",
+   "WTab is path-level kernel state (contexts, books, the value table): rebuild it from the path and tape (nalm_w1.path_tab), do not pickle it"
+  ],
+  "none_book": [
+   "ValueError",
+   "kreal: no kernel book (the Space is not an item, or its book Reference is None)"
+  ],
+  "none_table": [
+   "ValueError",
+   "WBook: the path table is None: an exported or compiled model needs the path registry attached before an item is made (w0alm.attach)"
+  ]
+ },
+ "shared_book_model_cy": {
+  "second": [
+   "RuntimeError",
+   "kreal: this kernel book belongs to the item (0, 1.0), not to (0, 2.0): two items cannot share one book (a copied or reassigned book Reference); each item (path, key) makes its own"
+  ],
+  "other_path": [
+   "RuntimeError",
+   "kreal: this kernel book belongs to the item (0, 1.0), not to (1, 1.0): two items cannot share one book (a copied or reassigned book Reference); each item (path, key) makes its own"
+  ],
+  "first_again": true
+ },
+ "shared_book_model_nomx": {
+  "second": [
+   "RuntimeError",
+   "kreal: this kernel book belongs to the item (0, 1.0), not to (0, 2.0): two items cannot share one book (a copied or reassigned book Reference); each item (path, key) makes its own"
+  ],
+  "other_path": [
+   "RuntimeError",
+   "kreal: this kernel book belongs to the item (0, 1.0), not to (1, 1.0): two items cannot share one book (a copied or reassigned book Reference); each item (path, key) makes its own"
+  ],
+  "first_again": true
+ },
+ "month_order": {
+  "pre_before_open": [
+   "RuntimeError",
+   "kreal: month 0 entered after month -2 closed (the months run in order from the opening, each once)"
+  ],
+  "close_before_plan": [
+   "RuntimeError",
+   "kreal: month 0 closed before its plan (k_plan, k_fund or k_none)"
+  ],
+  "pre_skipping": [
+   "RuntimeError",
+   "kreal: month 2 entered after month -1 closed (the months run in order from the opening, each once)"
+  ],
+  "decide_before_pre": [
+   "RuntimeError",
+   "kreal: month 11's plan before its k_pre"
+  ],
+  "wrong_key": [
+   "RuntimeError",
+   "kreal: this kernel book belongs to the item (0, 7.0), not to (0, 8.0): two items cannot share one book (a copied or reassigned book Reference); each item (path, key) makes its own"
+  ],
+  "month_range": [
+   "IndexError",
+   "kreal: month 600 outside [0, 600)"
+  ]
+ },
+ "read_only_arrays": {
+  "acc_a": [
+   "ValueError",
+   "assignment destination is read-only"
+  ],
+  "fxf_a": [
+   "ValueError",
+   "assignment destination is read-only"
+  ],
+  "isdec_a": [
+   "ValueError",
+   "assignment destination is read-only"
+  ],
+  "csa_ccy_a": [
+   "ValueError",
+   "assignment destination is read-only"
+  ],
+  "run_acc": [
+   "ValueError",
+   "assignment destination is read-only"
+  ]
+ }
+}

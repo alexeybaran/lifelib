@@ -1,0 +1,92 @@
+{
+ "total_ir": 385765602,
+ "by_object": {
+  "kreal.cpython-313-x86_64-linux-gnu.so": 356669868,
+  "context.cpython-313-x86_64-linux-gnu.so": 11341376,
+  "libc.so.6": 6050157,
+  "libscipy_openblas64_-4b78795a.so": 5008380,
+  "libm.so.6": 3473696,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so": 2739870,
+  "???": 480443,
+  "python3.13": 1739
+ },
+ "python_self_share": 4.507918774987097e-06,
+ "watched_total": 12,
+ "watched": {
+  "PyDict_GetItemRef": 3,
+  "PyErr_Occurred": 2,
+  "_Py_dict_lookup": 2,
+  "_PyDict_LookupIndex": 2,
+  "_PyEval_EvalFrameDefault'2": 1,
+  "PyFloat_FromDouble": 1,
+  "_PyEval_EvalFrameDefault.warm'2": 1,
+  "_PyEval_EvalFrameDefault.warm": 0,
+  "_PyEval_EvalFrameDefault": 0
+ },
+ "watched_callers": {
+  "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+  "PyErr_Occurred <- 0x000000000c22b1d0": 2,
+  "_Py_dict_lookup <- _PyDict_LookupIndex": 2,
+  "_PyDict_LookupIndex <- _PyEval_EvalFrameDefault'2": 2,
+  "_PyEval_EvalFrameDefault'2 <- _PyEval_EvalFrameDefault.warm'2": 1,
+  "PyFloat_FromDouble <- 0x000000000c22b030": 1,
+  "_PyEval_EvalFrameDefault.warm'2 <- _PyEval_EvalFrameDefault'2": 1,
+  "_PyEval_EvalFrameDefault'2 <- _PyEval_EvalFrameDefault.warm": 0,
+  "_PyEval_EvalFrameDefault.warm <- _PyEval_EvalFrameDefault": 0,
+  "_PyEval_EvalFrameDefault <- _PyEval_Vector": 0
+ },
+ "into_python_total": 12412,
+ "into_python": {
+  "scipy_cblas_ddot64_": 12406,
+  "PyErr_Occurred": 2,
+  "_PyEval_EvalFrameDefault'2": 1,
+  "PyUnicode_AsEncodedString": 1,
+  "PyFloat_FromDouble": 1,
+  "_PyUnicode_AsUTF8String": 1,
+  "(below main)": 0,
+  "main": 0
+ },
+ "into_python_pairs": {
+  "__pyx_f_5nkern_5kreal_k_vpre -> scipy_cblas_ddot64_": 10992,
+  "__pyx_f_5nkern_5kreal_k_close -> scipy_cblas_ddot64_": 1414,
+  "0x000000000c22b1d0 -> PyErr_Occurred": 2,
+  "_PyEval_EvalFrameDefault.warm'2 -> _PyEval_EvalFrameDefault'2": 1,
+  "0x00000000093bc6e0 -> PyUnicode_AsEncodedString": 1,
+  "0x000000000c22b030 -> PyFloat_FromDouble": 1,
+  "PyUnicode_AsEncodedString.warm -> _PyUnicode_AsUTF8String": 1,
+  "0x000000000001f530 -> (below main)": 0,
+  "(below main) -> main": 0,
+  "_PyEval_EvalFrameDefault.warm -> _PyEval_EvalFrameDefault'2": 0
+ },
+ "cell_self_ir": {
+  "Run.value": 176
+ },
+ "kernel_self_ir": {
+  "_k_pre": 193232873,
+  "k_close": 95150674,
+  "_trade_cash": 5417971,
+  "_cd": 3851747,
+  "_apply": 1593458,
+  "k_fund": 730410,
+  "k_vpre": 666042,
+  "_union_order": 659456,
+  "_frow_cmp": 492084,
+  "_ps_resize": 148558,
+  "k_none": 58194,
+  "k_mtm_post": 53910,
+  "k_mtm_pre": 49500,
+  "_ps_merge": 46186,
+  "k_pre": 37737,
+  "k_rec": 35940,
+  "k_conv": 35940,
+  "k_tc": 35940,
+  "_chk": 27577,
+  "k_plan": 8076,
+  "_ps_add": 8050,
+  "_new_coh": 5537,
+  "fma3": 5510,
+  "_alloc": 4851,
+  "_scratch": 245,
+  "k_mv": 26
+ }
+}

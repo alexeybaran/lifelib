@@ -1,0 +1,105 @@
+{
+ "nomx_vs_live": {
+  "first_cash_rep": 0,
+  "first_value": 0,
+  "first_cash": 0,
+  "first_coll": 0,
+  "first_mv": 0,
+  "first_value_pre": 0,
+  "first_need": 0,
+  "first_tc": 0,
+  "repeat_cash_rep": 0,
+  "repeat_value": 0,
+  "repeat_cash": 0,
+  "repeat_coll": 0,
+  "repeat_mv": 0,
+  "repeat_value_pre": 0,
+  "repeat_need": 0,
+  "repeat_tc": 0
+ },
+ "cy_vs_live": {
+  "first_cash_rep": 0,
+  "first_value": 0,
+  "first_cash": 0,
+  "first_coll": 0,
+  "first_mv": 0,
+  "first_value_pre": 0,
+  "first_need": 0,
+  "first_tc": 0,
+  "repeat_cash_rep": 0,
+  "repeat_value": 0,
+  "repeat_cash": 0,
+  "repeat_coll": 0,
+  "repeat_mv": 0,
+  "repeat_value_pre": 0,
+  "repeat_need": 0,
+  "repeat_tc": 0
+ },
+ "plain_vs_milestone_order": {
+  "first_cash_rep": {
+   "max_rel_to_value": 5.548199992203088e-16,
+   "months_differing": 578
+  },
+  "first_value": {
+   "max_rel_to_value": 3.812083118619109e-15,
+   "months_differing": 585
+  },
+  "first_cash": {
+   "max_rel_to_value": 5.548199992203088e-16,
+   "months_differing": 578
+  },
+  "first_coll": {
+   "max_rel_to_value": 5.9011203658736335e-18,
+   "months_differing": 333
+  },
+  "first_mv": {
+   "max_rel_to_value": 3.83166586369765e-15,
+   "months_differing": 589
+  },
+  "first_value_pre": {
+   "max_rel_to_value": 3.726780221598204e-15,
+   "months_differing": 580
+  },
+  "first_need": {
+   "max_rel_to_value": 5.254495644541023e-16,
+   "months_differing": 566
+  },
+  "first_tc": {
+   "max_rel_to_value": 6.204043742953719e-16,
+   "months_differing": 107
+  },
+  "repeat_cash_rep": {
+   "max_rel_to_value": 5.548199992203088e-16,
+   "months_differing": 578
+  },
+  "repeat_value": {
+   "max_rel_to_value": 3.812083118619109e-15,
+   "months_differing": 585
+  },
+  "repeat_cash": {
+   "max_rel_to_value": 5.548199992203088e-16,
+   "months_differing": 578
+  },
+  "repeat_coll": {
+   "max_rel_to_value": 5.9011203658736335e-18,
+   "months_differing": 333
+  },
+  "repeat_mv": {
+   "max_rel_to_value": 3.83166586369765e-15,
+   "months_differing": 589
+  },
+  "repeat_value_pre": {
+   "max_rel_to_value": 3.726780221598204e-15,
+   "months_differing": 580
+  },
+  "repeat_need": {
+   "max_rel_to_value": 5.254495644541023e-16,
+   "months_differing": 566
+  },
+  "repeat_tc": {
+   "max_rel_to_value": 6.204043742953719e-16,
+   "months_differing": 107
+  }
+ },
+ "all_kinds_bit_equal": true
+}

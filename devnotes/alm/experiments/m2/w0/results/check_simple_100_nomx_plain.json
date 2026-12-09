@@ -1,0 +1,555 @@
+{
+ "check": "simple",
+ "kind": "nomx",
+ "n": 100,
+ "setup_parts": {
+  "book": 0.6274192119999498,
+  "contexts": 0.08179342499897757,
+  "scenario_arrays": 0.0009287370012316387,
+  "wtab": 0.01629542000046058,
+  "lists": 0.00010970000039378647,
+  "liab_load": 9.911499910231214e-05,
+  "total": 0.7270689199995104
+ },
+ "fill": null,
+ "reference": "/root/alm_build/m2/n1/ref_100.pkl",
+ "first": {
+  "cash_rep": {
+   "bit_equal": false,
+   "n_differ": 578,
+   "first": 10,
+   "max_abs": 2.9103830456733704e-10,
+   "max_rel": 1.4545235689396575e-14
+  },
+  "value": {
+   "bit_equal": false,
+   "n_differ": 585,
+   "first": 0,
+   "max_abs": 1.4551915228366852e-09,
+   "max_rel": 3.812083118619109e-15
+  },
+  "cash": {
+   "bit_equal": false,
+   "n_differ": 578,
+   "first": 10,
+   "max_abs": 2.9103830456733704e-10,
+   "max_rel": 1.4545235689396575e-14
+  },
+  "value_pre": {
+   "bit_equal": false,
+   "n_differ": 580,
+   "first": 0,
+   "max_abs": 1.3969838619232178e-09,
+   "max_rel": 3.726780221598204e-15
+  },
+  "liq": {
+   "bit_equal": false,
+   "n_differ": 582,
+   "first": 10,
+   "max_abs": 2.9103830456733704e-10,
+   "max_rel": 1.2108114724517285e-13
+  },
+  "floor": {
+   "bit_equal": false,
+   "n_differ": 578,
+   "first": 0,
+   "max_abs": 2.8194335754960775e-11,
+   "max_rel": 3.737179538446036e-15
+  },
+  "need": {
+   "bit_equal": false,
+   "n_differ": 566,
+   "first": 10,
+   "max_abs": 3.019522409886122e-10,
+   "max_rel": 4.497047238211998e-13
+  },
+  "receipts": {
+   "bit_equal": false,
+   "n_differ": 461,
+   "first": 0,
+   "max_abs": 2.255546860396862e-10,
+   "max_rel": 8.435410566103834e-15
+  },
+  "mtm_pre": {
+   "bit_equal": false,
+   "n_differ": 555,
+   "first": 0,
+   "max_abs": 2.7284841053187847e-12,
+   "max_rel": 6.191693439686204e-14
+  },
+  "mtm_post": {
+   "bit_equal": false,
+   "n_differ": 557,
+   "first": 0,
+   "max_abs": 3.637978807091713e-12,
+   "max_rel": 6.191693439686204e-14
+  },
+  "tc": {
+   "bit_equal": false,
+   "n_differ": 159,
+   "first": 11,
+   "max_abs": 2.9103830456733704e-10,
+   "max_rel": 2.759816105922023e-13
+  },
+  "coll": {
+   "bit_equal": false,
+   "n_differ": 557,
+   "first": 0,
+   "max_abs": 3.637978807091713e-12,
+   "max_rel": 6.191693439686204e-14
+  },
+  "order": {
+   "bit_equal": false,
+   "n_differ": 565,
+   "first": 35
+  },
+  "seconds": 0.11535461099992972
+ },
+ "repeat": {
+  "cash_rep": {
+   "bit_equal": false,
+   "n_differ": 578,
+   "first": 10,
+   "max_abs": 2.9103830456733704e-10,
+   "max_rel": 1.4545235689396575e-14
+  },
+  "value": {
+   "bit_equal": false,
+   "n_differ": 585,
+   "first": 0,
+   "max_abs": 1.4551915228366852e-09,
+   "max_rel": 3.812083118619109e-15
+  },
+  "cash": {
+   "bit_equal": false,
+   "n_differ": 578,
+   "first": 10,
+   "max_abs": 2.9103830456733704e-10,
+   "max_rel": 1.4545235689396575e-14
+  },
+  "value_pre": {
+   "bit_equal": false,
+   "n_differ": 580,
+   "first": 0,
+   "max_abs": 1.3969838619232178e-09,
+   "max_rel": 3.726780221598204e-15
+  },
+  "liq": {
+   "bit_equal": false,
+   "n_differ": 582,
+   "first": 10,
+   "max_abs": 2.9103830456733704e-10,
+   "max_rel": 1.2108114724517285e-13
+  },
+  "floor": {
+   "bit_equal": false,
+   "n_differ": 578,
+   "first": 0,
+   "max_abs": 2.8194335754960775e-11,
+   "max_rel": 3.737179538446036e-15
+  },
+  "need": {
+   "bit_equal": false,
+   "n_differ": 566,
+   "first": 10,
+   "max_abs": 3.019522409886122e-10,
+   "max_rel": 4.497047238211998e-13
+  },
+  "receipts": {
+   "bit_equal": false,
+   "n_differ": 461,
+   "first": 0,
+   "max_abs": 2.255546860396862e-10,
+   "max_rel": 8.435410566103834e-15
+  },
+  "mtm_pre": {
+   "bit_equal": false,
+   "n_differ": 555,
+   "first": 0,
+   "max_abs": 2.7284841053187847e-12,
+   "max_rel": 6.191693439686204e-14
+  },
+  "mtm_post": {
+   "bit_equal": false,
+   "n_differ": 557,
+   "first": 0,
+   "max_abs": 3.637978807091713e-12,
+   "max_rel": 6.191693439686204e-14
+  },
+  "tc": {
+   "bit_equal": false,
+   "n_differ": 159,
+   "first": 11,
+   "max_abs": 2.9103830456733704e-10,
+   "max_rel": 2.759816105922023e-13
+  },
+  "coll": {
+   "bit_equal": false,
+   "n_differ": 557,
+   "first": 0,
+   "max_abs": 3.637978807091713e-12,
+   "max_rel": 6.191693439686204e-14
+  },
+  "order": {
+   "bit_equal": false,
+   "n_differ": 565,
+   "first": 35
+  },
+  "seconds": 0.03151015000003099
+ },
+ "bermuda": [
+  {
+   "b": 583978.17777187,
+   "cash_rep": {
+    "bit_equal": false,
+    "n_differ": 535,
+    "first": 11,
+    "max_abs": 1.2369127944111824e-10,
+    "max_rel": 1.344143092440556e-14
+   },
+   "value": {
+    "bit_equal": false,
+    "n_differ": 559,
+    "first": 2,
+    "max_abs": 5.820766091346741e-10,
+    "max_rel": 1.2495625793468433e-15
+   }
+  },
+  {
+   "b": 531308.9016637105,
+   "cash_rep": {
+    "bit_equal": false,
+    "n_differ": 596,
+    "first": 0,
+    "max_abs": 8.076312951743603e-10,
+    "max_rel": 1.0808515106338656e-12
+   },
+   "value": {
+    "bit_equal": false,
+    "n_differ": 586,
+    "first": 2,
+    "max_abs": 8.076312951743603e-10,
+    "max_rel": 1.0836265595506618e-12
+   }
+  },
+  {
+   "b": 544128.2339779444,
+   "cash_rep": {
+    "bit_equal": false,
+    "n_differ": 586,
+    "first": 11,
+    "max_abs": 4.0745362639427185e-10,
+    "max_rel": 2.258844911134977e-12
+   },
+   "value": {
+    "bit_equal": false,
+    "n_differ": 577,
+    "first": 3,
+    "max_abs": 6.984919309616089e-10,
+    "max_rel": 1.605616523724107e-12
+   }
+  },
+  {
+   "b": 545981.9522573239,
+   "cash_rep": {
+    "bit_equal": false,
+    "n_differ": 585,
+    "first": 11,
+    "max_abs": 2.473825588822365e-10,
+    "max_rel": 1.2503816111325504e-13
+   },
+   "value": {
+    "bit_equal": false,
+    "n_differ": 580,
+    "first": 0,
+    "max_abs": 6.311893230304122e-10,
+    "max_rel": 5.848365198053878e-14
+   }
+  },
+  {
+   "b": 545869.6120681991,
+   "cash_rep": {
+    "bit_equal": false,
+    "n_differ": 581,
+    "first": 11,
+    "max_abs": 2.9467628337442875e-10,
+    "max_rel": 1.1277308256923072e-13
+   },
+   "value": {
+    "bit_equal": false,
+    "n_differ": 584,
+    "first": 1,
+    "max_abs": 6.984919309616089e-10,
+    "max_rel": 5.1549650129572756e-14
+   }
+  },
+  {
+   "b": 545878.1168731804,
+   "cash_rep": {
+    "bit_equal": false,
+    "n_differ": 570,
+    "first": 14,
+    "max_abs": 3.2378011383116245e-10,
+    "max_rel": 2.794017279383337e-13
+   },
+   "value": {
+    "bit_equal": false,
+    "n_differ": 584,
+    "first": 2,
+    "max_abs": 1.36969902087003e-09,
+    "max_rel": 1.332106966509018e-13
+   }
+  },
+  {
+   "b": 545879.0668731803,
+   "cash_rep": {
+    "bit_equal": false,
+    "n_differ": 583,
+    "first": 11,
+    "max_abs": 1.7462298274040222e-10,
+    "max_rel": 3.245246591946169e-14
+   },
+   "value": {
+    "bit_equal": false,
+    "n_differ": 569,
+    "first": 8,
+    "max_abs": 6.984919309616089e-10,
+    "max_rel": 1.2171118830020812e-14
+   }
+  },
+  {
+   "b": 546424.9459400534,
+   "cash_rep": {
+    "bit_equal": false,
+    "n_differ": 578,
+    "first": 11,
+    "max_abs": 2.3283064365386963e-10,
+    "max_rel": 7.680601874586765e-14
+   },
+   "value": {
+    "bit_equal": false,
+    "n_differ": 574,
+    "first": 0,
+    "max_abs": 5.238689482212067e-10,
+    "max_rel": 3.929323412002752e-14
+   }
+  }
+ ],
+ "n_valued": 36703,
+ "all_bit_equal": false,
+ "summary": {
+  "first/cash_rep": [
+   578,
+   10,
+   1.4545235689396575e-14
+  ],
+  "first/value": [
+   585,
+   0,
+   3.812083118619109e-15
+  ],
+  "first/cash": [
+   578,
+   10,
+   1.4545235689396575e-14
+  ],
+  "first/value_pre": [
+   580,
+   0,
+   3.726780221598204e-15
+  ],
+  "first/liq": [
+   582,
+   10,
+   1.2108114724517285e-13
+  ],
+  "first/floor": [
+   578,
+   0,
+   3.737179538446036e-15
+  ],
+  "first/need": [
+   566,
+   10,
+   4.497047238211998e-13
+  ],
+  "first/receipts": [
+   461,
+   0,
+   8.435410566103834e-15
+  ],
+  "first/mtm_pre": [
+   555,
+   0,
+   6.191693439686204e-14
+  ],
+  "first/mtm_post": [
+   557,
+   0,
+   6.191693439686204e-14
+  ],
+  "first/tc": [
+   159,
+   11,
+   2.759816105922023e-13
+  ],
+  "first/coll": [
+   557,
+   0,
+   6.191693439686204e-14
+  ],
+  "first/order": [
+   565,
+   35,
+   null
+  ],
+  "repeat/cash_rep": [
+   578,
+   10,
+   1.4545235689396575e-14
+  ],
+  "repeat/value": [
+   585,
+   0,
+   3.812083118619109e-15
+  ],
+  "repeat/cash": [
+   578,
+   10,
+   1.4545235689396575e-14
+  ],
+  "repeat/value_pre": [
+   580,
+   0,
+   3.726780221598204e-15
+  ],
+  "repeat/liq": [
+   582,
+   10,
+   1.2108114724517285e-13
+  ],
+  "repeat/floor": [
+   578,
+   0,
+   3.737179538446036e-15
+  ],
+  "repeat/need": [
+   566,
+   10,
+   4.497047238211998e-13
+  ],
+  "repeat/receipts": [
+   461,
+   0,
+   8.435410566103834e-15
+  ],
+  "repeat/mtm_pre": [
+   555,
+   0,
+   6.191693439686204e-14
+  ],
+  "repeat/mtm_post": [
+   557,
+   0,
+   6.191693439686204e-14
+  ],
+  "repeat/tc": [
+   159,
+   11,
+   2.759816105922023e-13
+  ],
+  "repeat/coll": [
+   557,
+   0,
+   6.191693439686204e-14
+  ],
+  "repeat/order": [
+   565,
+   35,
+   null
+  ],
+  "bermuda[0]/cash_rep": [
+   535,
+   11,
+   1.344143092440556e-14
+  ],
+  "bermuda[0]/value": [
+   559,
+   2,
+   1.2495625793468433e-15
+  ],
+  "bermuda[1]/cash_rep": [
+   596,
+   0,
+   1.0808515106338656e-12
+  ],
+  "bermuda[1]/value": [
+   586,
+   2,
+   1.0836265595506618e-12
+  ],
+  "bermuda[2]/cash_rep": [
+   586,
+   11,
+   2.258844911134977e-12
+  ],
+  "bermuda[2]/value": [
+   577,
+   3,
+   1.605616523724107e-12
+  ],
+  "bermuda[3]/cash_rep": [
+   585,
+   11,
+   1.2503816111325504e-13
+  ],
+  "bermuda[3]/value": [
+   580,
+   0,
+   5.848365198053878e-14
+  ],
+  "bermuda[4]/cash_rep": [
+   581,
+   11,
+   1.1277308256923072e-13
+  ],
+  "bermuda[4]/value": [
+   584,
+   1,
+   5.1549650129572756e-14
+  ],
+  "bermuda[5]/cash_rep": [
+   570,
+   14,
+   2.794017279383337e-13
+  ],
+  "bermuda[5]/value": [
+   584,
+   2,
+   1.332106966509018e-13
+  ],
+  "bermuda[6]/cash_rep": [
+   583,
+   11,
+   3.245246591946169e-14
+  ],
+  "bermuda[6]/value": [
+   569,
+   8,
+   1.2171118830020812e-14
+  ],
+  "bermuda[7]/cash_rep": [
+   578,
+   11,
+   7.680601874586765e-14
+  ],
+  "bermuda[7]/value": [
+   574,
+   0,
+   3.929323412002752e-14
+  ]
+ },
+ "plain": 1,
+ "nthreads": 0,
+ "openblas_threads": "1"
+}
