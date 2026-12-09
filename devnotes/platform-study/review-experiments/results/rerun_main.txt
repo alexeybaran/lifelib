@@ -1,0 +1,67 @@
+# Wed Dec  9 14:36:16 UTC 2026 load: load average: 0.37, 1.80, 2.29
+## liability toy, 1,000 policies x 64 scenarios x 600 months, 1 thread unless stated
+relproj-engine N=1000 S=64 T=600 threads=1 compute_s=0.3280
+relproj-engine N=1000 S=64 T=600 threads=1 compute_s=0.3049
+relproj-engine N=1000 S=64 T=600 threads=1 compute_s=0.3191
+relproj-engine N=1000 S=64 T=600 threads=4 compute_s=0.0860
+relproj-engine N=1000 S=64 T=600 threads=4 compute_s=0.0862
+relproj-engine N=1000 S=64 T=600 threads=4 compute_s=0.0861
+liab-seq N=1000 S=64 T=600 threads=1 compute_s=0.2436 ns_per_variable_value=0.33
+liab-seq N=1000 S=64 T=600 threads=1 compute_s=0.2405 ns_per_variable_value=0.33
+liab-seq N=1000 S=64 T=600 threads=1 compute_s=0.2391 ns_per_variable_value=0.33
+liab-seq N=1000 S=64 T=600 threads=4 compute_s=0.0733 ns_per_variable_value=0.10
+liab-memo N=1000 S=64 T=600 threads=1 compute_s=1.6802 ns_per_variable_value=2.30
+liab-memo N=1000 S=64 T=600 threads=1 compute_s=2.0111 ns_per_variable_value=2.76
+liab-memo N=1000 S=64 T=600 threads=4 compute_s=0.4995 ns_per_variable_value=0.68
+liab-blocked N=1000 S=64 T=600 threads=1 block=256 compute_s=0.1169 ns_per_variable_value=0.160
+liab-blocked N=1000 S=64 T=600 threads=1 block=256 compute_s=0.1362 ns_per_variable_value=0.187
+liab-blocked N=1000 S=64 T=600 threads=1 block=256 compute_s=0.1103 ns_per_variable_value=0.151
+liab-blocked N=1000 S=64 T=600 threads=4 block=256 compute_s=0.0361 ns_per_variable_value=0.049
+liab-blocked N=1000 S=64 T=600 threads=1 block=256 compute_s=0.0818 ns_per_variable_value=0.112
+liab-numba-fused N=1000 S=64 T=600 threads=1 compute_s=0.1588 ns_per_variable_value=0.218 trace_and_generate_s=0.0011 jit_s=0.94 generated_lines=64
+  against liab_eng.bin: 0 of 76800 values differ, max relative difference 0.0e+00
+liab-numba-fused N=1000 S=64 T=600 threads=4 compute_s=0.0463 ns_per_variable_value=0.063 trace_and_generate_s=0.0016 jit_s=1.18 generated_lines=64
+liab-jax N=1000 S=64 T=600 threads=1 compute_s=0.2063 ns_per_variable_value=0.283 jit_s=0.38
+  against liab_eng.bin: 64351 of 76800 values differ, max relative difference 3.6e-15
+liab-jax N=1000 S=64 T=600 threads=4 compute_s=0.0253 ns_per_variable_value=0.035 jit_s=0.15
+liab-live-numpy-2d N=1000 S=64 T=600 procs=1 compute_s=1.0526 ns_per_variable_value=1.443
+  against liab_eng.bin: 0 of 76800 values differ, max relative difference 0.0e+00
+liab-live-numpy-2d N=1000 S=64 T=600 procs=4 compute_s=0.3088 ns_per_variable_value=0.423
+liab-seq-pythran N=1000 S=64 T=600 threads=1 compute_s=0.2136 ns_per_variable_value=0.293
+  against liab_eng.bin: 0 of 76800 values differ, max relative difference 0.0e+00
+liab-seq-python N=1000 S=64 T=600 threads=1 compute_s=1.0543 ns_per_variable_value=1.44
+  mypyc: same bits as the engine
+liab-seq-python N=1000 S=8 T=600 threads=1 compute_s=1.0965 ns_per_variable_value=12.02  (plain CPython, 8 scenarios; x8 for 64)
+java-liab-seq N=1000 S=64 T=600 threads=1 compute_s=0.2217 first_run_s=0.2392 ns_per_variable_value=0.304
+  java seq: same bits as the engine
+java-liab-seq N=1000 S=64 T=600 threads=4 compute_s=0.0576 first_run_s=0.2639 ns_per_variable_value=0.079
+java-liab-memo N=1000 S=64 T=600 threads=1 compute_s=1.5831 first_run_s=1.5991 ns_per_variable_value=2.170
+  java memo: same bits as the engine
+go-liab-seq N=1000 S=64 T=600 threads=1 compute_s=0.2282 ns_per_variable_value=0.313
+  go: same bits as the engine
+go-liab-seq N=1000 S=64 T=600 threads=4 compute_s=0.0595 ns_per_variable_value=0.082
+julia-liab-seq N=1000 S=64 T=600 threads=1 compute_s=0.2648 ns_per_variable_value=0.363 first_call_s=0.09 load_to_first_result_s=2.27 allocated_MB=1 maxrss_MB=306
+  same bits as the engine
+julia-liab-blocked N=1000 S=64 T=600 threads=1 compute_s=0.0793 ns_per_variable_value=0.109 first_call_s=0.16 load_to_first_result_s=2.61 allocated_MB=2 maxrss_MB=307
+  same bits as the engine
+julia-liab-cells N=1000 S=64 T=600 threads=1 compute_s=2.0717 ns_per_variable_value=2.839 first_call_s=0.24 load_to_first_result_s=2.62 allocated_MB=6 maxrss_MB=316
+  same bits as the engine
+julia-liab-vcells N=1000 S=64 T=600 threads=1 compute_s=0.7576 ns_per_variable_value=1.038 first_call_s=1.69 load_to_first_result_s=3.78 allocated_MB=4771 maxrss_MB=378
+  same bits as the engine
+julia-liab-vcells_all N=1000 S=64 T=600 threads=1 compute_s=1.1291 ns_per_variable_value=1.548 first_call_s=1.7 load_to_first_result_s=4.23 allocated_MB=4755 maxrss_MB=533
+  same bits as the engine
+julia-liab-fused N=1000 S=64 T=600 threads=1 compute_s=0.1011 ns_per_variable_value=0.139 first_call_s=0.11 load_to_first_result_s=2.51 allocated_MB=6 maxrss_MB=310
+  same bits as the engine
+julia-liab-seq N=1000 S=64 T=600 threads=4 compute_s=0.0659 ns_per_variable_value=0.09 first_call_s=0.06 load_to_first_result_s=2.26 allocated_MB=1 maxrss_MB=303
+  same bits as the engine
+julia-liab-blocked N=1000 S=64 T=600 threads=4 compute_s=0.0201 ns_per_variable_value=0.028 first_call_s=0.11 load_to_first_result_s=2.52 allocated_MB=2 maxrss_MB=306
+  same bits as the engine
+julia-liab-cells N=1000 S=64 T=600 threads=4 compute_s=0.5383 ns_per_variable_value=0.738 first_call_s=0.12 load_to_first_result_s=2.52 allocated_MB=6 maxrss_MB=320
+  same bits as the engine
+julia-liab-vcells N=1000 S=64 T=600 threads=4 compute_s=0.4174 ns_per_variable_value=0.572 first_call_s=0.82 load_to_first_result_s=2.86 allocated_MB=4771 maxrss_MB=494
+  same bits as the engine
+julia-liab-vcells_all N=1000 S=64 T=600 threads=4 compute_s=0.5514 ns_per_variable_value=0.756 first_call_s=0.84 load_to_first_result_s=2.97 allocated_MB=4755 maxrss_MB=1092
+  same bits as the engine
+julia-liab-fused N=1000 S=64 T=600 threads=4 compute_s=0.0263 ns_per_variable_value=0.036 first_call_s=0.09 load_to_first_result_s=2.38 allocated_MB=6 maxrss_MB=311
+  same bits as the engine
+# load: load average: 1.61, 1.79, 2.24

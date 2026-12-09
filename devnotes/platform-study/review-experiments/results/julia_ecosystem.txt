@@ -1,0 +1,27 @@
+julia-liab-Memoize.jl N=1000 S=4 T=600 threads=1 compute_s=3.276 ns_per_variable_value=71.8 (x16 for S=64: 52.4 s) package_load_s=0.02 first_call_s=0.38
+jl_liab_memoize_s4.bin vs liab_eng_s4.bin: 0 of 4800 values differ; max relative difference 0.00e+00
+ForwardDiff load 0.14 s; one valuation 1.55 ms; derivative by AD 6.28 ms (first call 0.52 s); AD = -1.3410320853279775e8, central difference = -1.3410001674294472e8, relative gap 2.3800995427009374e-5
+12 key-rate sensitivities in one pass: 20.62 ms (bump-and-revalue would be 24 valuations = 37.2 ms); sum of key rates = -1.3410320853279804e8
+JuMP+HiGHS load 1.39 s; LP (200 assets) first solve 2.75 s, repeat 1.87 ms, (0.04905750329431827, OPTIMAL)
+MIP first 0.16 s, repeat 11.3 ms, (0.04905750329431827, OPTIMAL); QP first 0.01 s, repeat 6.0 ms, (0.03865039890588111, OPTIMAL)
+using MortalityTables: 0.08 s
+using ActuaryUtilities: 1.69 s
+using LifeContingencies: 0.0 s
+using FinanceModels: 0.0 s
+ActuaryUtilities.present_value(0.03, [10, 10, 110]) = 119.80027948426276
+ActuaryUtilities.duration(0.03, [10, 10, 110]) = 2.6788711968967993
+MortalityTables: bundled table loaded, q at age 65 = 0.008106
+Status `~/alm_build/platform-review/julia/env/Project.toml`
+  [bdd23359] ActuaryUtilities v6.1.0
+  [77f2ae65] FinanceModels v7.6.0
+  [f6369f11] ForwardDiff v1.5.0
+  [87dc4568] HiGHS v1.29.0
+  [c3a54625] JET v0.13.7
+  [4076af6c] JuMP v1.32.1
+  [c8f0d631] LifeContingencies v3.0.0
+  [c03570c3] Memoize v0.4.4
+  [4780e19d] MortalityTables v3.0.0
+  [9b87118b] PackageCompiler v2.4.5
+  [aea7be01] PrecompileTools v1.4.0
+  [295af30f] Revise v3.18.0
+packages in the depot: 156; depot size: 843M

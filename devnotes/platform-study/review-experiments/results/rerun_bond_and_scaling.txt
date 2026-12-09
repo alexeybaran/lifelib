@@ -1,0 +1,73 @@
+# Wed Dec  9 14:38:05 UTC 2026 load: load average: 1.15, 1.68, 2.19
+## bond toy, 2,000 bonds x 64 scenarios x 600 months
+rust N=2000 S=64 T=600 threads=1 compute_s=2.0204 checksum=130935427204.53214
+cpp N=2000 S=64 T=600 threads=1 compute_s=1.4885 checksum=130935427204.53214
+relproj-engine N=2000 S=64 T=600 threads=1 compute_s=2.7782
+numba N=2000 S=64 T=600 threads=1 compute_s=1.7353 jit_s=1.59 checksum=130935427204.53214
+julia-bond-direct exp=libm N=2000 S=64 T=600 threads=1 compute_s=1.6945 first_call_s=0.09 load_to_first_result_s=1.86
+julia-bond-rel exp=libm N=2000 S=64 T=600 threads=1 compute_s=2.1403 first_call_s=0.14 load_to_first_result_s=2.1
+rust N=2000 S=64 T=600 threads=4 compute_s=0.4606 checksum=130935427204.53214
+cpp N=2000 S=64 T=600 threads=4 compute_s=0.4327 checksum=130935427204.53214
+relproj-engine N=2000 S=64 T=600 threads=4 compute_s=0.7277
+numba N=2000 S=64 T=600 threads=4 compute_s=0.4171 jit_s=1.43 checksum=130935427204.53214
+julia-bond-direct exp=libm N=2000 S=64 T=600 threads=4 compute_s=0.4275 first_call_s=0.08 load_to_first_result_s=1.83
+julia-bond-rel exp=libm N=2000 S=64 T=600 threads=4 compute_s=0.6542 first_call_s=0.12 load_to_first_result_s=1.95
+jl_bond_direct_1.bin vs rust_1.bin: 0 of 76800 values differ; max relative difference 0.00e+00
+jl_bond_direct_4.bin vs rust_1.bin: 0 of 76800 values differ; max relative difference 0.00e+00
+jl_bond_rel_1.bin vs rel_eng_1.bin: 0 of 76800 values differ; max relative difference 0.00e+00
+jl_bond_rel_4.bin vs rel_eng_1.bin: 0 of 76800 values differ; max relative difference 0.00e+00
+jax N=2000 S=64 T=600 threads=1 compute_s=4.7512 jit_s=1.66 checksum=130935427204.53212
+cpp N=2000 S=64 T=600 threads=1 compute_s=1.4507 checksum=130935427204.53214
+cpp_native_nocontract.bin vs rust_1.bin: 0 of 76800 values differ; max relative difference 0.00e+00
+cppn_1.bin vs rust_1.bin: 48697 of 76800 values differ; max relative difference 7.62e-15
+## book size: liability toy, 600 months, 1 thread: engine / per-policy loop / blocked loop / Numba fused / Julia fused
+N=1000 S=64
+relproj-engine N=1000 S=64 T=600 threads=1 compute_s=0.3123
+liab-seq N=1000 S=64 T=600 threads=1 compute_s=0.2483 ns_per_variable_value=0.34
+liab-blocked N=1000 S=64 T=600 threads=1 block=256 compute_s=0.1061 ns_per_variable_value=0.145
+liab-numba-fused N=1000 S=64 T=600 threads=1 compute_s=0.1604 ns_per_variable_value=0.220
+julia-liab-fused N=1000 S=64 T=600 threads=1 compute_s=0.1034 ns_per_variable_value=0.142
+N=4000 S=16
+relproj-engine N=4000 S=16 T=600 threads=1 compute_s=0.4877
+liab-seq N=4000 S=16 T=600 threads=1 compute_s=0.2432 ns_per_variable_value=0.33
+liab-blocked N=4000 S=16 T=600 threads=1 block=256 compute_s=0.1294 ns_per_variable_value=0.177
+liab-numba-fused N=4000 S=16 T=600 threads=1 compute_s=0.1606 ns_per_variable_value=0.220
+julia-liab-fused N=4000 S=16 T=600 threads=1 compute_s=0.1031 ns_per_variable_value=0.141
+N=16000 S=4
+relproj-engine N=16000 S=4 T=600 threads=1 compute_s=0.8679
+liab-seq N=16000 S=4 T=600 threads=1 compute_s=0.2392 ns_per_variable_value=0.33
+liab-blocked N=16000 S=4 T=600 threads=1 block=256 compute_s=0.1086 ns_per_variable_value=0.149
+liab-numba-fused N=16000 S=4 T=600 threads=1 compute_s=0.1677 ns_per_variable_value=0.230
+julia-liab-fused N=16000 S=4 T=600 threads=1 compute_s=0.1123 ns_per_variable_value=0.154
+N=64000 S=4
+relproj-engine N=64000 S=4 T=600 threads=1 compute_s=4.2095
+liab-seq N=64000 S=4 T=600 threads=1 compute_s=0.9592 ns_per_variable_value=0.33
+liab-blocked N=64000 S=4 T=600 threads=1 block=256 compute_s=0.4935 ns_per_variable_value=0.169
+liab-numba-fused N=64000 S=4 T=600 threads=1 compute_s=0.7004 ns_per_variable_value=0.240
+julia-liab-fused N=64000 S=4 T=600 threads=1 compute_s=0.7628 ns_per_variable_value=0.261
+N=256000 S=4
+relproj-engine N=256000 S=4 T=600 threads=1 compute_s=24.1971
+liab-seq N=256000 S=4 T=600 threads=1 compute_s=3.8908 ns_per_variable_value=0.33
+liab-blocked N=256000 S=4 T=600 threads=1 block=256 compute_s=2.2246 ns_per_variable_value=0.191
+liab-numba-fused N=256000 S=4 T=600 threads=1 compute_s=3.2788 ns_per_variable_value=0.281
+julia-liab-fused N=256000 S=4 T=600 threads=1 compute_s=3.9767 ns_per_variable_value=0.341
+## model size: the toy declared 13 times (247 variables, interleaved), 1 thread
+engine 247 variables N=1000 S=16: 2.071 s = 0.873 ns per variable value
+liab-numba-fused N=1000 S=16 T=600 threads=1 compute_s=0.4279 ns_per_variable_value=0.180 trace_and_generate_s=0.0100 jit_s=6.76 generated_lines=736
+julia-relmodel-big variables=247 N=1000 S=16 T=600: macro 1.72 s, eval 0.05 s, first call (compile + run) 3.29 s, run 0.676 s = 0.285 ns per variable value
+julia-relmodel-big variables=247 N=1000 S=16 T=600: macro 1.28 s, eval 0.07 s, first call (compile + run) 3.99 s, run 1.094 s = 0.461 ns per variable value
+engine 247 variables N=5000 S=4: 3.488 s = 1.177 ns per variable value
+liab-numba-fused N=5000 S=4 T=600 threads=1 compute_s=0.7644 ns_per_variable_value=0.258 trace_and_generate_s=0.0083 jit_s=5.21 generated_lines=736
+julia-relmodel-big variables=247 N=5000 S=4 T=600: macro 1.32 s, eval 0.04 s, first call (compile + run) 3.66 s, run 1.186 s = 0.4 ns per variable value
+julia-relmodel-big variables=247 N=5000 S=4 T=600: macro 1.38 s, eval 0.07 s, first call (compile + run) 6.48 s, run 2.237 s = 0.755 ns per variable value
+# load: load average: 1.07, 1.40, 1.97
+## 494 variables (the toy declared 26 times), 1,000 policies, 16 scenarios, 1 thread
+liab-numba-fused N=1000 S=16 T=600 threads=1 compute_s=1.1229 ns_per_variable_value=0.237 trace_and_generate_s=0.0223 jit_s=14.93 generated_lines=1464
+julia-relmodel-big variables=494 N=1000 S=16 T=600: macro 1.38 s, eval 0.09 s, first call (compile + run) 11.24 s, run 1.913 s = 0.403 ns per variable value
+engine 494 variables N=1000 S=16: 4.328 s = 0.913 ns per variable value
+## peak memory (maxrss) of the study's engine and baselines, 4 threads
+relproj-engine N=1000 S=64 T=600 threads=4 compute_s=0.0832 plan_load_s=0.00004 checksum=1435650627478.4592 | maxrss_MB 13
+relproj-engine N=64000 S=4 T=600 threads=4 compute_s=0.9181 plan_load_s=0.00004 checksum=5827206895211.989 | maxrss_MB 120
+relproj-engine N=5000 S=4 T=600 threads=4 compute_s=0.9749 plan_load_s=0.00021 checksum=448928162359.3484 | maxrss_MB 120
+liab-seq N=64000 S=4 T=600 threads=4 compute_s=0.2543 ns_per_variable_value=0.09 | maxrss_MB 13
+liab-blocked N=64000 S=4 T=600 threads=4 block=256 compute_s=0.1237 ns_per_variable_value=0.042 | maxrss_MB 13

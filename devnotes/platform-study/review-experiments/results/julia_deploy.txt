@@ -1,0 +1,14 @@
+bare julia start:                 .211605032 s (exit 0): 
+1 script (include sources, run):  1.956083326 s (exit 0): 2.018638367506442e8
+2 package, first use (precompiles): 4.964172521 s (exit 0): 2.018638367506442e8
+2 package, precompiled:           .260046070 s (exit 0): 2.018638367506442e8
+2 package, precompiled (again):   .266962783 s (exit 0): 2.018638367506442e8
+3 building a system image:        1.747307265 s (exit 1):    @ Base ./client.jl:577
+   system image size: 200.842 MB
+3 from the system image:          .162932758 s (exit 0): 2.018638367506442e8
+4 installing JuliaC:              4.866138984 s (exit 0): [ Info: For package: JuliaC installed apps juliac
+4 juliac --trim executable build: 17.660067461 s (exit 0):   Total library file size: 94.967 MiB
+   executable size: 3.85747 MB
+   bundle size: 99M
+4 running the executable:         .031113420 s (exit 0): sum of pv = 2.018638367506442e8
+4 running the executable (again): .029094465 s (exit 0): sum of pv = 2.018638367506442e8

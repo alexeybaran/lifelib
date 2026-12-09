@@ -1,0 +1,4 @@
+juliacall: import (starts Julia) 2.70 s; load model sources 2.53 s; first call 0.18 s
+re-run after a parameter change (1,000 policies x 600 months), Python -> Julia -> NumPy: median 1.64 ms, max 178.11 ms
+same with inputs passed as NumPy arrays from Python: median 3.05 ms; result type ndarray(600,)
+study's hybrid from Python (its wheel, its clean venv): import 0.06 s; trace + run 1,000 policies x 600 months x 1 scenario: median 5.21 ms (run() takes no input arrays: the data is generated inside the engine)

@@ -1,0 +1,11 @@
+load of the sources: 1.76 s (of which expanding @relmodel for 19 variables: 1.335 s)
+cells (memoised, scalar): first call 0.204 s, second call 0.0326 s, pv = 4.539499498142754e7
+vcells (memoised, vectors): first call 1.569 s, second call 0.0124 s, pv = 4.539499498142754e7
+fused (@relmodel): first call 0.082 s, second call 0.0015 s, pv = 4.539499498142754e7
+cells: edit one relationship -> new result in 0.151 s, pv = 4.535658486480778e7
+vcells: edit one relationship -> new result in 0.748 s, pv = 4.535658486480778e7
+fused: edit one relationship (whole model re-expanded and recompiled) -> new result in 0.092 s, pv = 4.535658486480778e7
+1. circular definition inside a month: caught at definition: LoadError: circular definition within one month: interest -> av_pp -> interest
+3. lag outside the window: caught at definition: LoadError: deaths: pols_if(t-2) is outside the window t-1..t
+4. misspelt variable name: caught at definition: LoadError: lapses: unknown variable `death`
+5. missing opening value: caught at definition: LoadError: av_pp(0) needs av_pp(-1), which does not exist

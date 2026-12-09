@@ -1,0 +1,40 @@
+live modelx: load 0.30 s; 23 points, 14398 policy-months, 1567366 cached scalar cell values in 31.25 s = 2170 us per policy-month, 19938 ns per cell value
+data values skipped: {'model_point_table': 'DataFrame'}
+string codes: {'2026-04-27': 1}
+241 formulas in the space; 194 exercised by the sample with a scalar type; 194 translated, 0 failed: {}
+called but not ported (never evaluated in the sample): ['sum_wd_pp_ytd_init']
+803 Python formula lines -> 2630 Julia lines; t cache range -2..736
+check against live modelx: 1567366 values of 194 cells over 23 points: 1567366 bit-equal, 0 differ, max relative difference 0.0
+julia VA_US_SEC: include+compile of the generated file 0.7 s, first projection 0.0 s; 23 points, 14398 policy-months in 10.21 ms on one thread = 0.71 us per policy-month
+  net_cf only: 8.43 ms = 0.59 us per policy-month
+  book x400 on 1 threads: 4293.3 ms = 0.75 us per policy-month; maxrss 456 MB
+check against live modelx: 1567366 values of 194 cells over 23 points: 1567366 bit-equal, 0 differ, max relative difference 0.0
+julia VA_US_SEC: include+compile of the generated file 0.8 s, first projection 0.0 s; 23 points, 14398 policy-months in 10.52 ms on one thread = 0.73 us per policy-month
+  net_cf only: 8.61 ms = 0.6 us per policy-month
+  book x400 on 4 threads: 1651.6 ms = 0.29 us per policy-month; maxrss 428 MB
+compiled modelx-cython VA_US_SEC: load 0.29 s; 23 points, 14398 policy-months in 0.124 s = 8.6 us per policy-month (result tables included); sum of net_cf -865045.7729535273
+building VA_US_SEC in /root/alm_build/platform-review/sec/va_cy, which takes a minute or more; the compiler's output goes to /root/alm_build/platform-review/sec/va_cy/build/build_sec_cy.log
+compiled: /root/alm_build/platform-review/sec/va_cy/VA_US_SEC_nomx_cy
+build wall 99 s
+first projection of point 2 (compiles): 2.94 s; again: 1.03 ms; sum of net_cf = -105112.23236974727
+edit one relationship (maint_fee_pp) -> new result in 0.1 s; sum of net_cf = -105065.61398000408
+misspelt name: accepted at definition (no error until the formula runs)
+misspelt name: reported when run: UndefVarError: `C_maint_fee_pp_duex` not defined in `Main`
+    B_maint_fee_pp at line 2
+    C_maint_fee_pp at line 2515
+    B_maint_fees at line 3641
+    C_maint_fees at line 3646
+JET on the whole model with the mistake in place: 1 report(s) in 0.8 s
+    SubString{String}["UndefVarErrorReport(`Main.C_maint_fee_pp_duex` is not defined: C_maint_fee_pp_duex)"]
+JET on the correct model: 0 report(s) in 0.0 s
+JET optimisation analysis (runtime dispatch = type instability): 0 report(s) in 1.2 s
+  duration_mth    14398 reference values,  14398 bit-equal
+  duration        14383 reference values,  14383 bit-equal
+  age             14383 reference values,  14383 bit-equal
+  is_active       14398 reference values,  14398 bit-equal
+  mort_rate       14383 reference values,  14383 bit-equal
+  mort_rate_mth   14383 reference values,  13663 bit-equal
+slice of VA_US_SEC on the extended traced layer: 7 variables for 13 formulas of the model; 85608 of 86328 reference values bit-equal, max relative difference 9.8e-14
+evaluated 23 policies x 740 months x 7 variables = 119140 values; the scalar model asked for 86328 of them (policy-months inside the cover: 14398 of 17020)
+  the 35 output cells read one by one from Python (no tables): 7.13 us per policy-month; net_cf only: 3.04 us per policy-month
+compiled modelx-cython VA_US_SEC: load 0.22 s; 23 points, 14398 policy-months in 0.123 s = 8.6 us per policy-month (result tables included); sum of net_cf -865045.7729535273

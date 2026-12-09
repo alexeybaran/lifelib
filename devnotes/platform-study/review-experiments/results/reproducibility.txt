@@ -1,0 +1,29 @@
+# reproducibility checks, Wed Dec  9 14:44:26 UTC 2026
+## Julia: CPU target generic x86-64 (no AVX, no FMA) against native
+julia-liab-fused N=1000 S=64 T=600 threads=1 compute_s=0.1274 ns_per_variable_va
+julia-bond-rel exp=julia N=200 S=8 T=600 threads=4 compute_s=0.0146 fi
+julia-bond-rel exp=libm N=200 S=8 T=600 threads=1 compute_s=0.0541 fir
+julia-liab-fused N=1000 S=64 T=600 threads=1 compute_s=0.101 ns_per_variable_val
+julia-bond-rel exp=julia N=200 S=8 T=600 threads=4 compute_s=0.0132 fi
+julia-bond-rel exp=libm N=200 S=8 T=600 threads=1 compute_s=0.051 firs
+liability toy (arithmetic only):
+repro_liab_x86-64.bin vs repro_liab_native.bin: 0 of 76800 values differ; max relative difference 0.00e+00
+bond toy with Julia's own exp:
+repro_bond_jexp_x86-64.bin vs repro_bond_jexp_native.bin: 129 of 9600 values differ; max relative difference 4.27e-16
+bond toy with the C library's exp:
+repro_bond_libm_x86-64.bin vs repro_bond_libm_native.bin: 0 of 9600 values differ; max relative difference 0.00e+00
+## Julia VA_US_SEC under the generic CPU target, against live modelx
+check against live modelx: 1567366 values of 194 cells over 23 points: 1567366 bit-equal, 0 differ, max relative difference 0.0
+## Rust engine: 4 threads against 1
+equal bytes
+## Numba backend: 4 threads, and a generic CPU target, against the engine's output
+  against liab_eng.bin: 0 of 76800 values differ, max relative difference 0.0e+00
+  against liab_eng.bin: 0 of 76800 values differ, max relative difference 0.0e+00
+## NumPy exp: default against NPY_DISABLE_CPU_FEATURES=X86_V4 (the study's check, its script)
+exp_default.bin vs exp_t.bin: 93619 of 2000000 values differ; max relative difference 2.22e-16
+## NumPy vector pow against the C library (seen in sec/relproj_x.py): see results/sec_va_port.txt
+## old versions still downloadable (HTTP status)
+julia 1.0.0 (2018) official linux binary: 200
+rust 1.30.0 (2018) channel manifest: 200
+numba 0.50.0 (2020) on PyPI: 200
+Julia Manifest.toml entries with a content hash (git-tree-sha1): 144 of 193 packages (the rest are standard libraries shipped with Julia)

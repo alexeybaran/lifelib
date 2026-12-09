@@ -1,0 +1,4 @@
+Re-run of two of the study's own checks, and of probes/probes.py (2026-12-09):
+experiments/relproj/mistakes.py: 5 of 5 planted mistakes "caught at model build"
+experiments/relproj/polars_backend.py 1000 64 600: liab-polars N=1000 S=64 T=600 threads=4 compute_s=3.3806 (study: 2.74 s)
+probes/probes.py: 13 of 14 constructs fail to trace; 10 of the 14 run in the layer's live mode (see probes/probes_output.txt)
