@@ -1,0 +1,915 @@
+{
+ "K": {
+  "not_attached_cy": {
+   "item": [
+    "ValueError",
+    "KBookB: the PathTab Reference is None: an exported or compiled model needs the path table attached before an item is made (w6alm.attach)"
+   ],
+   "base": {
+    "ok": [
+     "acc",
+     "csa_ccy",
+     "csa_rate",
+     "fxf",
+     "isdec",
+     "oal",
+     "oal_lo",
+     "pay",
+     "target",
+     "trades"
+    ],
+    "errors": {
+     "ValueError": [
+      "buy_x",
+      "cash",
+      "cash_call",
+      "cash_open",
+      "cash_pre",
+      "cash_prev",
+      "cash_rep",
+      "cash_rep_pre",
+      "class_value",
+      "closed",
+      "cohorts",
+      "coll",
+      "coll_open",
+      "coll_pre",
+      "coll_prev",
+      "collf",
+      "collf_pre",
+      "floor",
+      "fund",
+      "liq_pre",
+      "mtm_post",
+      "mtm_pre",
+      "mv",
+      "need",
+      "opened",
+      "pre",
+      "pre_sweep",
+      "receipts",
+      "sold",
+      "sweep",
+      "tcash",
+      "trade_i",
+      "units",
+      "value",
+      "value_i",
+      "value_pre",
+      "vm",
+      "vm_pre",
+      "vsum_pre"
+     ]
+    },
+    "messages": [
+     "kbookb: no kernel book (the Space is not an item, or its book Reference is None)"
+    ]
+   }
+  },
+  "not_attached_ex": {
+   "item": [
+    "ValueError",
+    "KBookB: the PathTab Reference is None: an exported or compiled model needs the path table attached before an item is made (w6alm.attach)"
+   ],
+   "base": {
+    "ok": [
+     "acc",
+     "csa_ccy",
+     "csa_rate",
+     "fxf",
+     "isdec",
+     "oal",
+     "oal_lo",
+     "pay",
+     "trades"
+    ],
+    "errors": {
+     "AttributeError": [
+      "buy_x",
+      "cash",
+      "cash_call",
+      "cash_open",
+      "cash_pre",
+      "cash_prev",
+      "cash_rep",
+      "cash_rep_pre",
+      "class_value",
+      "closed",
+      "cohorts",
+      "coll",
+      "coll_open",
+      "coll_pre",
+      "coll_prev",
+      "collf",
+      "collf_pre",
+      "floor",
+      "fund",
+      "liq_pre",
+      "mtm_post",
+      "mtm_pre",
+      "mv",
+      "need",
+      "opened",
+      "pre",
+      "pre_sweep",
+      "receipts",
+      "sold",
+      "sweep",
+      "target",
+      "tcash",
+      "trade_i",
+      "units",
+      "value",
+      "value_i",
+      "value_pre",
+      "vm",
+      "vm_pre",
+      "vsum_pre"
+     ]
+    },
+    "messages": [
+     "'W6K_nomx._mx_classes._c_Run' object has no attribute 'b'"
+    ]
+   }
+  },
+  "shared_book_cy": {
+   "set_bk": "ok",
+   "second_run": [
+    "RuntimeError",
+    "kbookb: this kernel book belongs to the item 1.0, not to 2.0: two items cannot share one book (a copied or reassigned book Reference); each item makes its own"
+   ],
+   "first_item_unharmed": true
+  },
+  "shared_book_ex": {
+   "set_bk": "ok",
+   "second_run": [
+    "RuntimeError",
+    "kbookb: this kernel book belongs to the item 1.0, not to 2.0: two items cannot share one book (a copied or reassigned book Reference); each item makes its own"
+   ],
+   "first_item_unharmed": true
+  },
+  "pickle_copy": {
+   "pickle_book": [
+    "TypeError",
+    "KBookB is one run's kernel state: a new item makes a new book; it is not pickled"
+   ],
+   "copy_book": [
+    "TypeError",
+    "KBookB is one run's kernel state: a new item makes a new book; it is not pickled"
+   ],
+   "pickle_table": [
+    "TypeError",
+    "PathTab is path-level kernel state (contexts, books, the value table): rebuild it from the path (nalm2.path_arrays), do not pickle it"
+   ],
+   "copy_table": [
+    "TypeError",
+    "PathTab is path-level kernel state (contexts, books, the value table): rebuild it from the path (nalm2.path_arrays), do not pickle it"
+   ]
+  },
+  "out_of_order": {
+   "units_300_equal_reference": true,
+   "value_i_300_equal_in_order_item": true,
+   "value_599_equal_reference": true,
+   "all_months_equal": true
+  },
+  "write_live": {
+   "write_model": [
+    "TypeError",
+    "PathTab is path-level kernel state (contexts, books, the value table): rebuild it from the path (nalm2.path_arrays), do not pickle it"
+   ],
+   "zip_model": [
+    "TypeError",
+    "PathTab is path-level kernel state (contexts, books, the value table): rebuild it from the path (nalm2.path_arrays), do not pickle it"
+   ],
+   "values_after": true
+  }
+ },
+ "C": {
+  "not_attached_cy": {
+   "item": {
+    "ok": [
+     "acc",
+     "book",
+     "buy_x",
+     "cand",
+     "cand_lo",
+     "csa_ccy",
+     "csa_rate",
+     "date",
+     "dec",
+     "dmon",
+     "fxf",
+     "gcash",
+     "gcls",
+     "gdc",
+     "ge_ccy",
+     "ge_der",
+     "ge_ratio",
+     "ghs",
+     "glp",
+     "gnet",
+     "gpk_lo",
+     "grow",
+     "isdec",
+     "newc",
+     "nq",
+     "oal",
+     "oal_lo",
+     "pay",
+     "prow",
+     "qlo",
+     "roff",
+     "target",
+     "wopen"
+    ],
+    "errors": {
+     "ValueError": [
+      "at",
+      "buy",
+      "buyit",
+      "cash",
+      "cash_call",
+      "cash_open",
+      "cash_pre",
+      "cash_prev",
+      "cash_rep",
+      "cash_rep_pre",
+      "class_value",
+      "coll",
+      "coll_open",
+      "coll_pre",
+      "coll_prev",
+      "collf",
+      "collf_pre",
+      "cost",
+      "fct",
+      "floor",
+      "fnet",
+      "fs",
+      "hcls",
+      "hsbar",
+      "hsk",
+      "hsum",
+      "hsv",
+      "liq_pre",
+      "lvs",
+      "mtm_post",
+      "mtm_pre",
+      "mv",
+      "nbuy",
+      "need",
+      "pre_sweep",
+      "pv_u",
+      "pvc_u",
+      "pvd_u",
+      "qcls",
+      "qdec",
+      "qrow",
+      "receipts",
+      "scale",
+      "sold",
+      "sweep",
+      "tau",
+      "tcash",
+      "trade",
+      "trade_i",
+      "units",
+      "units0",
+      "value",
+      "value_i",
+      "value_pre",
+      "vm",
+      "vm_pre",
+      "vsum_pre",
+      "w",
+      "wpv",
+      "xf",
+      "xit",
+      "xx"
+     ],
+     "IndexError": [
+      "birth"
+     ]
+    },
+    "messages": [
+     "Run.qdec: argument index out of range. Expected q in [0, 441), got q=-100. The range is fixed when t",
+     "kbookb: the PathTab Reference is None: an exported or compiled model needs the path table attached f"
+    ]
+   },
+   "base": {
+    "ok": [
+     "acc",
+     "book",
+     "buy_x",
+     "cand",
+     "cand_lo",
+     "csa_ccy",
+     "csa_rate",
+     "date",
+     "dec",
+     "dmon",
+     "fxf",
+     "gcash",
+     "gcls",
+     "gdc",
+     "ge_ccy",
+     "ge_der",
+     "ge_ratio",
+     "ghs",
+     "glp",
+     "gnet",
+     "gpk_lo",
+     "grow",
+     "isdec",
+     "newc",
+     "nq",
+     "oal",
+     "oal_lo",
+     "pay",
+     "prow",
+     "qlo",
+     "roff",
+     "target",
+     "wopen"
+    ],
+    "errors": {
+     "ValueError": [
+      "at",
+      "buy",
+      "buyit",
+      "cash",
+      "cash_call",
+      "cash_open",
+      "cash_pre",
+      "cash_prev",
+      "cash_rep",
+      "cash_rep_pre",
+      "class_value",
+      "coll",
+      "coll_open",
+      "coll_pre",
+      "coll_prev",
+      "collf",
+      "collf_pre",
+      "cost",
+      "fct",
+      "floor",
+      "fnet",
+      "fs",
+      "hcls",
+      "hsbar",
+      "hsk",
+      "hsum",
+      "hsv",
+      "liq_pre",
+      "lvs",
+      "mtm_post",
+      "mtm_pre",
+      "mv",
+      "nbuy",
+      "need",
+      "pre_sweep",
+      "pv_u",
+      "pvc_u",
+      "pvd_u",
+      "qcls",
+      "qdec",
+      "qrow",
+      "receipts",
+      "scale",
+      "sold",
+      "sweep",
+      "tau",
+      "tcash",
+      "trade",
+      "trade_i",
+      "units",
+      "units0",
+      "value",
+      "value_i",
+      "value_pre",
+      "vm",
+      "vm_pre",
+      "vsum_pre",
+      "w",
+      "wpv",
+      "xf",
+      "xit",
+      "xx"
+     ],
+     "IndexError": [
+      "birth"
+     ]
+    },
+    "messages": [
+     "Run.qdec: argument index out of range. Expected q in [0, 441), got q=-100. The range is fixed when t",
+     "kbookb: the PathTab Reference is None: an exported or compiled model needs the path table attached f"
+    ]
+   }
+  },
+  "not_attached_ex": {
+   "item": {
+    "ok": [
+     "acc",
+     "book",
+     "buy_x",
+     "cand",
+     "cand_lo",
+     "csa_ccy",
+     "csa_rate",
+     "date",
+     "dec",
+     "dmon",
+     "fxf",
+     "gcash",
+     "gcls",
+     "gdc",
+     "ge_ccy",
+     "ge_der",
+     "ge_ratio",
+     "ghs",
+     "glp",
+     "gnet",
+     "gpk_lo",
+     "grow",
+     "isdec",
+     "newc",
+     "nq",
+     "oal",
+     "oal_lo",
+     "pay",
+     "prow",
+     "qlo",
+     "roff",
+     "target",
+     "wopen"
+    ],
+    "errors": {
+     "ValueError": [
+      "at",
+      "birth",
+      "buy",
+      "buyit",
+      "cash",
+      "cash_call",
+      "cash_open",
+      "cash_pre",
+      "cash_prev",
+      "cash_rep",
+      "cash_rep_pre",
+      "class_value",
+      "coll",
+      "coll_open",
+      "coll_pre",
+      "coll_prev",
+      "collf",
+      "collf_pre",
+      "cost",
+      "fct",
+      "floor",
+      "fnet",
+      "fs",
+      "hcls",
+      "hsbar",
+      "hsk",
+      "hsum",
+      "hsv",
+      "liq_pre",
+      "lvs",
+      "mtm_post",
+      "mtm_pre",
+      "mv",
+      "nbuy",
+      "need",
+      "pre_sweep",
+      "pv_u",
+      "pvc_u",
+      "pvd_u",
+      "qcls",
+      "qdec",
+      "qrow",
+      "receipts",
+      "scale",
+      "sold",
+      "sweep",
+      "tau",
+      "tcash",
+      "trade",
+      "trade_i",
+      "units",
+      "units0",
+      "value",
+      "value_i",
+      "value_pre",
+      "vm",
+      "vm_pre",
+      "vsum_pre",
+      "w",
+      "wpv",
+      "xf",
+      "xit",
+      "xx"
+     ]
+    },
+    "messages": [
+     "kbookb: the PathTab Reference is None: an exported or compiled model needs the path table attached f"
+    ]
+   },
+   "base": {
+    "ok": [
+     "acc",
+     "book",
+     "buy_x",
+     "cand",
+     "cand_lo",
+     "csa_ccy",
+     "csa_rate",
+     "date",
+     "dec",
+     "dmon",
+     "fxf",
+     "gcash",
+     "gcls",
+     "gdc",
+     "ge_ccy",
+     "ge_der",
+     "ge_ratio",
+     "ghs",
+     "glp",
+     "gnet",
+     "gpk_lo",
+     "grow",
+     "isdec",
+     "newc",
+     "nq",
+     "oal",
+     "oal_lo",
+     "pay",
+     "prow",
+     "qlo",
+     "roff",
+     "wopen"
+    ],
+    "errors": {
+     "AttributeError": [
+      "at",
+      "birth",
+      "buy",
+      "buyit",
+      "cash",
+      "cash_call",
+      "cash_open",
+      "cash_pre",
+      "cash_prev",
+      "cash_rep",
+      "cash_rep_pre",
+      "class_value",
+      "coll",
+      "coll_open",
+      "coll_pre",
+      "coll_prev",
+      "collf",
+      "collf_pre",
+      "cost",
+      "fct",
+      "floor",
+      "fnet",
+      "fs",
+      "hcls",
+      "hsbar",
+      "hsk",
+      "hsum",
+      "hsv",
+      "liq_pre",
+      "lvs",
+      "mtm_post",
+      "mtm_pre",
+      "mv",
+      "nbuy",
+      "need",
+      "pre_sweep",
+      "qcls",
+      "qdec",
+      "qrow",
+      "receipts",
+      "scale",
+      "sold",
+      "sweep",
+      "target",
+      "tau",
+      "tcash",
+      "trade",
+      "trade_i",
+      "units",
+      "units0",
+      "value",
+      "value_i",
+      "value_pre",
+      "vm",
+      "vm_pre",
+      "vsum_pre",
+      "w",
+      "xf",
+      "xit",
+      "xx"
+     ],
+     "ValueError": [
+      "pv_u",
+      "pvc_u",
+      "pvd_u",
+      "wpv"
+     ]
+    },
+    "messages": [
+     "'W6C_nomx._mx_classes._c_Run' object has no attribute 'b'",
+     "kbookb: the PathTab Reference is None: an exported or compiled model needs the path table attached f"
+    ]
+   }
+  },
+  "pickle_copy": {
+   "pickle_table": [
+    "TypeError",
+    "PathTab is path-level kernel state (contexts, books, the value table): rebuild it from the path (nalm2.path_arrays), do not pickle it"
+   ],
+   "copy_table": [
+    "TypeError",
+    "PathTab is path-level kernel state (contexts, books, the value table): rebuild it from the path (nalm2.path_arrays), do not pickle it"
+   ]
+  },
+  "out_of_order": {
+   "units_300_equal_reference": true,
+   "value_i_300_equal_in_order_item": true,
+   "value_599_equal_reference": true,
+   "all_months_equal": true
+  },
+  "write_live": {
+   "write_model": [
+    "TypeError",
+    "PathTab is path-level kernel state (contexts, books, the value table): rebuild it from the path (nalm2.path_arrays), do not pickle it"
+   ],
+   "zip_model": [
+    "TypeError",
+    "PathTab is path-level kernel state (contexts, books, the value table): rebuild it from the path (nalm2.path_arrays), do not pickle it"
+   ],
+   "values_after": true
+  }
+ },
+ "KP": {
+  "not_attached_cy": {
+   "item": [
+    "ValueError",
+    "KBookB: the PathTab Reference is None: an exported or compiled model needs the path table attached before an item is made (w6alm.attach)"
+   ],
+   "base": {
+    "ok": [
+     "acc",
+     "book",
+     "csa_ccy",
+     "csa_rate",
+     "date",
+     "dec",
+     "dmon",
+     "fxf",
+     "gcash",
+     "gcls",
+     "ge_ccy",
+     "ge_ratio",
+     "glp",
+     "gpk_lo",
+     "grow",
+     "isdec",
+     "nq",
+     "oal",
+     "oal_lo",
+     "pay",
+     "prow",
+     "qlo",
+     "roff",
+     "target",
+     "trades",
+     "wopen"
+    ],
+    "errors": {
+     "IndexError": [
+      "birth"
+     ],
+     "ValueError": [
+      "buy_x",
+      "cash",
+      "cash_call",
+      "cash_open",
+      "cash_pre",
+      "cash_prev",
+      "cash_rep",
+      "cash_rep_pre",
+      "class_value",
+      "closed",
+      "cohorts",
+      "coll",
+      "coll_open",
+      "coll_pre",
+      "coll_prev",
+      "collf",
+      "collf_pre",
+      "fctk",
+      "floor",
+      "fsk",
+      "fund",
+      "liq_pre",
+      "mtm_post",
+      "mtm_pre",
+      "mv",
+      "nbuy",
+      "need",
+      "opened",
+      "pre",
+      "pre_sweep",
+      "pv_u",
+      "pvc_u",
+      "qcls",
+      "qdec",
+      "qrow",
+      "receipt",
+      "receipts",
+      "scale",
+      "sold",
+      "sweep",
+      "tcash",
+      "trade",
+      "trade_i",
+      "units",
+      "units0",
+      "units_k",
+      "value",
+      "value_d",
+      "value_i",
+      "value_pre",
+      "vm",
+      "vm_pre",
+      "vsum_pre",
+      "wpv",
+      "xfk"
+     ]
+    },
+    "messages": [
+     "Run.qdec: argument index out of range. Expected q in [0, 441), got q=-100. The range is fixed when t",
+     "kbookb: no kernel book (the Space is not an item, or its book Reference is None)",
+     "kbookb: the PathTab Reference is None: an exported or compiled model needs the path table attached f"
+    ]
+   }
+  },
+  "not_attached_ex": {
+   "item": [
+    "ValueError",
+    "KBookB: the PathTab Reference is None: an exported or compiled model needs the path table attached before an item is made (w6alm.attach)"
+   ],
+   "base": {
+    "ok": [
+     "acc",
+     "book",
+     "csa_ccy",
+     "csa_rate",
+     "date",
+     "dec",
+     "dmon",
+     "fxf",
+     "gcash",
+     "gcls",
+     "ge_ccy",
+     "ge_ratio",
+     "glp",
+     "gpk_lo",
+     "grow",
+     "isdec",
+     "nq",
+     "oal",
+     "oal_lo",
+     "pay",
+     "prow",
+     "qlo",
+     "roff",
+     "trades",
+     "wopen"
+    ],
+    "errors": {
+     "AttributeError": [
+      "birth",
+      "buy_x",
+      "cash",
+      "cash_call",
+      "cash_open",
+      "cash_pre",
+      "cash_prev",
+      "cash_rep",
+      "cash_rep_pre",
+      "class_value",
+      "closed",
+      "cohorts",
+      "coll",
+      "coll_open",
+      "coll_pre",
+      "coll_prev",
+      "collf",
+      "collf_pre",
+      "fctk",
+      "floor",
+      "fsk",
+      "fund",
+      "liq_pre",
+      "mtm_post",
+      "mtm_pre",
+      "mv",
+      "nbuy",
+      "need",
+      "opened",
+      "pre",
+      "pre_sweep",
+      "qcls",
+      "qdec",
+      "qrow",
+      "receipt",
+      "receipts",
+      "scale",
+      "sold",
+      "sweep",
+      "target",
+      "tcash",
+      "trade",
+      "trade_i",
+      "units",
+      "units0",
+      "units_k",
+      "value",
+      "value_d",
+      "value_i",
+      "value_pre",
+      "vm",
+      "vm_pre",
+      "vsum_pre",
+      "xfk"
+     ],
+     "ValueError": [
+      "pv_u",
+      "pvc_u",
+      "wpv"
+     ]
+    },
+    "messages": [
+     "'W6KP_nomx._mx_classes._c_Run' object has no attribute 'b'",
+     "kbookb: the PathTab Reference is None: an exported or compiled model needs the path table attached f"
+    ]
+   }
+  },
+  "shared_book_cy": {
+   "set_bk": "ok",
+   "second_run": [
+    "RuntimeError",
+    "kbookb: this kernel book belongs to the item 1.0, not to 2.0: two items cannot share one book (a copied or reassigned book Reference); each item makes its own"
+   ],
+   "first_item_unharmed": true
+  },
+  "shared_book_ex": {
+   "set_bk": "ok",
+   "second_run": [
+    "RuntimeError",
+    "kbookb: this kernel book belongs to the item 1.0, not to 2.0: two items cannot share one book (a copied or reassigned book Reference); each item makes its own"
+   ],
+   "first_item_unharmed": true
+  },
+  "pickle_copy": {
+   "pickle_book": [
+    "TypeError",
+    "KBookB is one run's kernel state: a new item makes a new book; it is not pickled"
+   ],
+   "copy_book": [
+    "TypeError",
+    "KBookB is one run's kernel state: a new item makes a new book; it is not pickled"
+   ],
+   "pickle_table": [
+    "TypeError",
+    "PathTab is path-level kernel state (contexts, books, the value table): rebuild it from the path (nalm2.path_arrays), do not pickle it"
+   ],
+   "copy_table": [
+    "TypeError",
+    "PathTab is path-level kernel state (contexts, books, the value table): rebuild it from the path (nalm2.path_arrays), do not pickle it"
+   ]
+  },
+  "out_of_order": {
+   "units_300_equal_reference": true,
+   "value_i_300_equal_in_order_item": true,
+   "value_599_equal_reference": true,
+   "all_months_equal": true
+  },
+  "write_live": {
+   "write_model": [
+    "TypeError",
+    "PathTab is path-level kernel state (contexts, books, the value table): rebuild it from the path (nalm2.path_arrays), do not pickle it"
+   ],
+   "zip_model": [
+    "TypeError",
+    "PathTab is path-level kernel state (contexts, books, the value table): rebuild it from the path (nalm2.path_arrays), do not pickle it"
+   ],
+   "values_after": true
+  }
+ }
+}

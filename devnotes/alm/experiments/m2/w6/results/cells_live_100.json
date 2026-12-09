@@ -1,0 +1,59 @@
+{
+ "K": {
+  "cells": 49,
+  "values": 31164,
+  "per_month": 51.94,
+  "top": {
+   "coll": 1800,
+   "coll_pre": 1800,
+   "coll_prev": 1800,
+   "mtm_post": 1800,
+   "mtm_pre": 1800,
+   "vm": 1800,
+   "vm_pre": 1800,
+   "cash": 1200,
+   "cash_call": 1200,
+   "cash_pre": 1200,
+   "cash_prev": 1200,
+   "pre_sweep": 1200
+  }
+ },
+ "KP": {
+  "cells": 82,
+  "values": 31164,
+  "per_month": 51.94,
+  "top": {
+   "coll": 1800,
+   "coll_pre": 1800,
+   "coll_prev": 1800,
+   "mtm_post": 1800,
+   "mtm_pre": 1800,
+   "vm": 1800,
+   "vm_pre": 1800,
+   "cash": 1200,
+   "cash_call": 1200,
+   "cash_pre": 1200,
+   "cash_prev": 1200,
+   "pre_sweep": 1200
+  }
+ },
+ "C": {
+  "cells": 96,
+  "values": 158887,
+  "per_month": 264.81166666666667,
+  "top": {
+   "pv_u": 35756,
+   "units": 35576,
+   "trade": 35488,
+   "pvc_u": 7530,
+   "pvd_u": 4808,
+   "xit": 2205,
+   "coll": 1800,
+   "coll_pre": 1800,
+   "coll_prev": 1800,
+   "mtm_post": 1800,
+   "mtm_pre": 1800,
+   "vm": 1800
+  }
+ }
+}

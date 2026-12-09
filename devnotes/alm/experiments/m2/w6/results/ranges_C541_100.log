@@ -1,0 +1,2 @@
+C cy 100 all_equal True {'first': {}, 'repeat': {}} run s 0.03 0.018
+exit 0

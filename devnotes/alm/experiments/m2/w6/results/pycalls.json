@@ -1,0 +1,1342 @@
+{
+ "K/100/first/m1_599": {
+  "total_ir": 81051759,
+  "python_self_share": 2.0949576183781526e-05,
+  "cross_per_month": {
+   "PyErr_Occurred": 0.00333889816360601,
+   "_PyUnicode_AsUTF8String": 0.001669449081803005,
+   "object_dealloc": 0.001669449081803005,
+   "PyUnicode_AsEncodedString": 0.001669449081803005,
+   "PyFloat_FromDouble": 0.001669449081803005
+  },
+  "watched_per_month": {
+   "_Py_module_getattro": 0.001669449081803005,
+   "PyDict_GetItemRef": 0.00667779632721202,
+   "PyNumber_Add": 0.001669449081803005,
+   "PyErr_Occurred": 0.00333889816360601,
+   "PyFloat_FromDouble": 0.001669449081803005
+  },
+  "watched_callers": {
+   "_Py_module_getattro <- _PyEval_EvalFrameDefault'2": 1,
+   "PyDict_GetItemRef <- _PyObject_GenericGetAttrWithDict": 1,
+   "PyNumber_Add <- _PyEval_EvalFrameDefault'2": 1,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "PyErr_Occurred <- 0x00000000249e81d0": 2,
+   "PyFloat_FromDouble <- 0x00000000249e8030": 1
+  },
+  "cross_total": 6,
+  "kernel_self_ir": {
+   "_ensure_c": 16546453,
+   "k_pre": 2535171,
+   "k_close": 1531421,
+   "k_decide": 1410451,
+   "t_pv": 1140327,
+   "_slot_for": 507190,
+   "_trade_cash": 467075,
+   "k_fund": 409639,
+   "k_mtm_post": 50316,
+   "k_mtm_pre": 50316,
+   "k_tc": 33544,
+   "k_rec": 33544,
+   "_chk": 27447,
+   "k_vsum": 14376,
+   "t_pvc": 5255,
+   "k_mv": 24
+  },
+  "cell_self_ir": {
+   "value": 346
+  }
+ },
+ "K/100/first/m0": {
+  "total_ir": 954584,
+  "python_self_share": 0.8872838849174091,
+  "cross_per_month": {
+   "PyType_GenericAlloc": 6.0,
+   "PyLong_FromLong": 6.0,
+   "PyObject_GetBuffer": 6.0,
+   "PyErr_Occurred": 2.0,
+   "_PyUnicode_AsUTF8String": 1.0,
+   "PyUnicode_AsEncodedString": 1.0,
+   "PyFloat_FromDouble": 1.0
+  },
+  "watched_per_month": {
+   "_PyDict_GetItemRef_KnownHash": 3.0,
+   "PyDict_GetItemRef": 4.0,
+   "_Py_module_getattro": 1.0,
+   "PyNumber_Add": 1.0,
+   "PyLong_FromLong": 6.0,
+   "PyErr_Occurred": 2.0,
+   "PyObject_GetBuffer": 6.0,
+   "PyFloat_FromDouble": 1.0
+  },
+  "watched_callers": {
+   "_PyDict_GetItemRef_KnownHash <- _PyObject_GenericGetAttrWithDict": 2,
+   "PyDict_GetItemRef <- _PyObject_GenericGetAttrWithDict": 1,
+   "_Py_module_getattro <- _PyEval_EvalFrameDefault'2": 1,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "PyNumber_Add <- _PyEval_EvalFrameDefault'2": 1,
+   "_PyDict_GetItemRef_KnownHash <- _PyEval_EvalFrameDefault'2": 1,
+   "PyLong_FromLong <- 0x00000000249e8050": 6,
+   "PyErr_Occurred <- 0x00000000249e81d0": 2,
+   "PyObject_GetBuffer <- 0x00000000249e8380": 6,
+   "PyFloat_FromDouble <- 0x00000000249e8030": 1
+  },
+  "cross_total": 23,
+  "kernel_self_ir": {
+   "k_pre": 4242,
+   "k_open": 2372,
+   "k_close": 163,
+   "k_mtm_post": 84,
+   "k_mtm_pre": 84,
+   "k_mtm_open": 78,
+   "k_tc": 56,
+   "k_rec": 56,
+   "_chk": 42,
+   "k_vsum": 24,
+   "k_mv": 24,
+   "_owned": 20
+  },
+  "cell_self_ir": {
+   "acc": 420,
+   "pay": 420,
+   "csa_ccy": 420,
+   "isdec": 420,
+   "csa_rate": 420,
+   "fxf": 420,
+   "value": 342
+  }
+ },
+ "K/100/repeat/m1_599": {
+  "total_ir": 9457254,
+  "python_self_share": 0.00020449910724614143,
+  "cross_per_month": {
+   "PyErr_Occurred": 0.00333889816360601,
+   "_PyEval_EvalFrameDefault'2": 0.001669449081803005,
+   "object_dealloc": 0.001669449081803005,
+   "_PyUnicode_AsUTF8String": 0.001669449081803005,
+   "PyUnicode_AsEncodedString": 0.001669449081803005,
+   "PyFloat_FromDouble": 0.001669449081803005
+  },
+  "watched_per_month": {
+   "_Py_dict_lookup": 0.00333889816360601,
+   "_PyEval_EvalFrameDefault.warm'2": 0.001669449081803005,
+   "_PyEval_EvalFrameDefault'2": 0.001669449081803005,
+   "_PyDict_LookupIndex": 0.00333889816360601,
+   "PyDict_GetItemRef": 0.005008347245409015,
+   "PyErr_Occurred": 0.00333889816360601,
+   "PyFloat_FromDouble": 0.001669449081803005
+  },
+  "watched_callers": {
+   "_Py_dict_lookup <- _PyDict_LookupIndex": 2,
+   "_PyEval_EvalFrameDefault.warm'2 <- _PyEval_EvalFrameDefault'2": 1,
+   "_PyEval_EvalFrameDefault'2 <- _PyEval_EvalFrameDefault.warm'2": 1,
+   "_PyDict_LookupIndex <- _PyEval_EvalFrameDefault'2": 2,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "PyErr_Occurred <- 0x00000000249e81d0": 2,
+   "PyFloat_FromDouble <- 0x00000000249e8030": 1
+  },
+  "cross_total": 7,
+  "kernel_self_ir": {
+   "k_pre": 2401091,
+   "k_close": 1531421,
+   "k_decide": 1410451,
+   "_trade_cash": 467075,
+   "k_fund": 409639,
+   "k_mtm_post": 50316,
+   "k_mtm_pre": 50316,
+   "k_tc": 33544,
+   "k_rec": 33544,
+   "_chk": 27447,
+   "k_vsum": 14376,
+   "t_pvc": 6394,
+   "_ensure_c": 5000,
+   "_slot_for": 3500,
+   "k_mv": 24
+  },
+  "cell_self_ir": {
+   "value": 346
+  }
+ },
+ "K/100/repeat/m0": {
+  "total_ir": 29853,
+  "python_self_share": 0.14343617056912203,
+  "cross_per_month": {
+   "PyType_GenericAlloc": 6.0,
+   "PyLong_FromLong": 6.0,
+   "PyObject_GetBuffer": 6.0,
+   "PyErr_Occurred": 2.0,
+   "_PyEval_EvalFrameDefault'2": 1.0,
+   "_PyUnicode_AsUTF8String": 1.0,
+   "PyUnicode_AsEncodedString": 1.0,
+   "PyFloat_FromDouble": 1.0
+  },
+  "watched_per_month": {
+   "_Py_dict_lookup": 2.0,
+   "_PyEval_EvalFrameDefault.warm'2": 1.0,
+   "PyDict_GetItemRef": 3.0,
+   "_PyDict_LookupIndex": 2.0,
+   "_PyEval_EvalFrameDefault'2": 1.0,
+   "PyLong_FromLong": 6.0,
+   "PyErr_Occurred": 2.0,
+   "PyObject_GetBuffer": 6.0,
+   "PyFloat_FromDouble": 1.0
+  },
+  "watched_callers": {
+   "_Py_dict_lookup <- _PyDict_LookupIndex": 2,
+   "_PyEval_EvalFrameDefault.warm'2 <- _PyEval_EvalFrameDefault'2": 1,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "_PyDict_LookupIndex <- _PyEval_EvalFrameDefault'2": 2,
+   "_PyEval_EvalFrameDefault'2 <- _PyEval_EvalFrameDefault.warm'2": 1,
+   "PyLong_FromLong <- 0x00000000249e8050": 6,
+   "PyErr_Occurred <- 0x00000000249e81d0": 2,
+   "PyObject_GetBuffer <- 0x00000000249e8380": 6,
+   "PyFloat_FromDouble <- 0x00000000249e8030": 1
+  },
+  "cross_total": 24,
+  "kernel_self_ir": {
+   "k_pre": 4242,
+   "k_open": 2372,
+   "k_close": 163,
+   "k_mtm_post": 84,
+   "k_mtm_pre": 84,
+   "k_mtm_open": 78,
+   "k_rec": 56,
+   "k_tc": 56,
+   "_chk": 42,
+   "k_mv": 24,
+   "k_vsum": 24,
+   "_owned": 20
+  },
+  "cell_self_ir": {
+   "fxf": 420,
+   "acc": 420,
+   "pay": 420,
+   "csa_ccy": 420,
+   "isdec": 420,
+   "csa_rate": 420,
+   "value": 342
+  }
+ },
+ "K/5000/first/m1_599": {
+  "total_ir": 213537816,
+  "python_self_share": 7.829994852059366e-06,
+  "cross_per_month": {
+   "PyErr_Occurred": 0.00333889816360601,
+   "_PyUnicode_AsUTF8String": 0.001669449081803005,
+   "object_dealloc": 0.001669449081803005,
+   "PyFloat_FromDouble": 0.001669449081803005,
+   "PyUnicode_AsEncodedString": 0.001669449081803005
+  },
+  "watched_per_month": {
+   "PyDict_GetItemRef": 0.00667779632721202,
+   "_Py_module_getattro": 0.001669449081803005,
+   "PyNumber_Add": 0.001669449081803005,
+   "PyErr_Occurred": 0.00333889816360601,
+   "PyFloat_FromDouble": 0.001669449081803005
+  },
+  "watched_callers": {
+   "PyDict_GetItemRef <- _PyObject_GenericGetAttrWithDict": 1,
+   "_Py_module_getattro <- _PyEval_EvalFrameDefault'2": 1,
+   "PyNumber_Add <- _PyEval_EvalFrameDefault'2": 1,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "PyErr_Occurred <- 0x000000002f56a1d0": 2,
+   "PyFloat_FromDouble <- 0x000000002f56a030": 1
+  },
+  "cross_total": 6,
+  "kernel_self_ir": {
+   "k_close": 54337040,
+   "k_pre": 36625909,
+   "_trade_cash": 18197548,
+   "k_fund": 17735902,
+   "_ensure_c": 15437316,
+   "k_decide": 7748584,
+   "t_pv": 1027856,
+   "_slot_for": 439361,
+   "k_mtm_post": 50316,
+   "k_mtm_pre": 50316,
+   "k_tc": 33544,
+   "k_rec": 33544,
+   "_chk": 27447,
+   "k_vsum": 14376,
+   "t_pvc": 4289,
+   "k_mv": 24
+  },
+  "cell_self_ir": {
+   "value": 346
+  }
+ },
+ "K/5000/first/m0": {
+  "total_ir": 1309458,
+  "python_self_share": 0.6890392819013669,
+  "cross_per_month": {
+   "PyLong_FromLong": 6.0,
+   "PyObject_GetBuffer": 6.0,
+   "PyType_GenericAlloc": 6.0,
+   "PyErr_Occurred": 2.0,
+   "_PyUnicode_AsUTF8String": 1.0,
+   "PyFloat_FromDouble": 1.0,
+   "PyUnicode_AsEncodedString": 1.0
+  },
+  "watched_per_month": {
+   "_Py_module_getattro": 1.0,
+   "PyDict_GetItemRef": 4.0,
+   "_PyDict_GetItemRef_KnownHash": 3.0,
+   "PyNumber_Add": 1.0,
+   "PyLong_FromLong": 6.0,
+   "PyErr_Occurred": 2.0,
+   "PyFloat_FromDouble": 1.0,
+   "PyObject_GetBuffer": 6.0
+  },
+  "watched_callers": {
+   "_Py_module_getattro <- _PyEval_EvalFrameDefault'2": 1,
+   "PyDict_GetItemRef <- _PyObject_GenericGetAttrWithDict": 1,
+   "_PyDict_GetItemRef_KnownHash <- _PyObject_GenericGetAttrWithDict": 2,
+   "PyNumber_Add <- _PyEval_EvalFrameDefault'2": 1,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "_PyDict_GetItemRef_KnownHash <- _PyEval_EvalFrameDefault'2": 1,
+   "PyLong_FromLong <- 0x000000002f56a050": 6,
+   "PyErr_Occurred <- 0x000000002f56a1d0": 2,
+   "PyFloat_FromDouble <- 0x000000002f56a030": 1,
+   "PyObject_GetBuffer <- 0x000000002f56a380": 6
+  },
+  "cross_total": 23,
+  "kernel_self_ir": {
+   "k_pre": 198490,
+   "k_open": 107708,
+   "k_close": 163,
+   "k_mtm_post": 84,
+   "k_mtm_pre": 84,
+   "k_mtm_open": 78,
+   "k_tc": 56,
+   "k_rec": 56,
+   "_chk": 42,
+   "k_vsum": 24,
+   "k_mv": 24,
+   "_owned": 20
+  },
+  "cell_self_ir": {
+   "fxf": 420,
+   "acc": 420,
+   "pay": 420,
+   "csa_ccy": 420,
+   "isdec": 420,
+   "csa_rate": 420,
+   "value": 342
+  }
+ },
+ "K/5000/repeat/m1_599": {
+  "total_ir": 144881460,
+  "python_self_share": 1.3997650216942871e-05,
+  "cross_per_month": {
+   "PyErr_Occurred": 0.00333889816360601,
+   "_PyUnicode_AsUTF8String": 0.001669449081803005,
+   "object_dealloc": 0.001669449081803005,
+   "_PyEval_EvalFrameDefault'2": 0.001669449081803005,
+   "PyFloat_FromDouble": 0.001669449081803005,
+   "PyUnicode_AsEncodedString": 0.001669449081803005
+  },
+  "watched_per_month": {
+   "_PyEval_EvalFrameDefault.warm'2": 0.001669449081803005,
+   "PyDict_GetItemRef": 0.005008347245409015,
+   "_PyDict_LookupIndex": 0.00333889816360601,
+   "_Py_dict_lookup": 0.00333889816360601,
+   "_PyEval_EvalFrameDefault'2": 0.001669449081803005,
+   "PyErr_Occurred": 0.00333889816360601,
+   "PyFloat_FromDouble": 0.001669449081803005
+  },
+  "watched_callers": {
+   "_PyEval_EvalFrameDefault.warm'2 <- _PyEval_EvalFrameDefault'2": 1,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "_PyDict_LookupIndex <- _PyEval_EvalFrameDefault'2": 2,
+   "_Py_dict_lookup <- _PyDict_LookupIndex": 2,
+   "_PyEval_EvalFrameDefault'2 <- _PyEval_EvalFrameDefault.warm'2": 1,
+   "PyErr_Occurred <- 0x000000002f56a1d0": 2,
+   "PyFloat_FromDouble <- 0x000000002f56a030": 1
+  },
+  "cross_total": 7,
+  "kernel_self_ir": {
+   "k_close": 54337040,
+   "k_pre": 36509493,
+   "_trade_cash": 18197548,
+   "k_fund": 17735902,
+   "k_decide": 7748584,
+   "k_mtm_post": 50316,
+   "k_mtm_pre": 50316,
+   "k_tc": 33544,
+   "k_rec": 33544,
+   "_chk": 27447,
+   "k_vsum": 14376,
+   "t_pvc": 5538,
+   "_ensure_c": 4080,
+   "_slot_for": 2856,
+   "k_mv": 24
+  },
+  "cell_self_ir": {
+   "value": 346
+  }
+ },
+ "K/5000/repeat/m0": {
+  "total_ir": 329554,
+  "python_self_share": 0.01334834351881634,
+  "cross_per_month": {
+   "PyType_GenericAlloc": 6.0,
+   "PyLong_FromLong": 6.0,
+   "PyObject_GetBuffer": 6.0,
+   "PyErr_Occurred": 2.0,
+   "_PyEval_EvalFrameDefault'2": 1.0,
+   "_PyUnicode_AsUTF8String": 1.0,
+   "PyFloat_FromDouble": 1.0,
+   "PyUnicode_AsEncodedString": 1.0
+  },
+  "watched_per_month": {
+   "_PyEval_EvalFrameDefault.warm'2": 1.0,
+   "_PyEval_EvalFrameDefault'2": 1.0,
+   "_Py_dict_lookup": 2.0,
+   "_PyDict_LookupIndex": 2.0,
+   "PyDict_GetItemRef": 3.0,
+   "PyLong_FromLong": 6.0,
+   "PyErr_Occurred": 2.0,
+   "PyFloat_FromDouble": 1.0,
+   "PyObject_GetBuffer": 6.0
+  },
+  "watched_callers": {
+   "_PyEval_EvalFrameDefault.warm'2 <- _PyEval_EvalFrameDefault'2": 1,
+   "_PyEval_EvalFrameDefault'2 <- _PyEval_EvalFrameDefault.warm'2": 1,
+   "_Py_dict_lookup <- _PyDict_LookupIndex": 2,
+   "_PyDict_LookupIndex <- _PyEval_EvalFrameDefault'2": 2,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "PyLong_FromLong <- 0x000000002f56a050": 6,
+   "PyErr_Occurred <- 0x000000002f56a1d0": 2,
+   "PyFloat_FromDouble <- 0x000000002f56a030": 1,
+   "PyObject_GetBuffer <- 0x000000002f56a380": 6
+  },
+  "cross_total": 24,
+  "kernel_self_ir": {
+   "k_pre": 198490,
+   "k_open": 107708,
+   "k_close": 163,
+   "k_mtm_post": 84,
+   "k_mtm_pre": 84,
+   "k_mtm_open": 78,
+   "k_tc": 56,
+   "k_rec": 56,
+   "_chk": 42,
+   "k_vsum": 24,
+   "k_mv": 24,
+   "_owned": 20
+  },
+  "cell_self_ir": {
+   "acc": 420,
+   "pay": 420,
+   "csa_ccy": 420,
+   "isdec": 420,
+   "csa_rate": 420,
+   "fxf": 420,
+   "value": 342
+  }
+ },
+ "C/100/first/m1_599": {
+  "total_ir": 204685134,
+  "python_self_share": 2.6548093131179716e-05,
+  "cross_per_month": {
+   "PyObject_GetBuffer": 0.01669449081803005,
+   "PyLong_FromLong": 0.01669449081803005,
+   "PyType_GenericAlloc": 0.01669449081803005,
+   "PyErr_Occurred": 0.00333889816360601,
+   "_PyUnicode_AsUTF8String": 0.001669449081803005,
+   "PyFloat_FromDouble": 0.001669449081803005,
+   "object_dealloc": 0.001669449081803005,
+   "PyUnicode_AsEncodedString": 0.001669449081803005
+  },
+  "watched_per_month": {
+   "_Py_module_getattro": 0.001669449081803005,
+   "PyErr_Occurred": 0.00333889816360601,
+   "PyDict_GetItemRef": 0.00667779632721202,
+   "PyNumber_Add": 0.001669449081803005,
+   "PyFloat_FromDouble": 0.001669449081803005,
+   "PyObject_GetBuffer": 0.01669449081803005,
+   "PyLong_FromLong": 0.01669449081803005
+  },
+  "watched_callers": {
+   "_Py_module_getattro <- _PyEval_EvalFrameDefault'2": 1,
+   "PyErr_Occurred <- 0x00000000249d7140": 2,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "PyDict_GetItemRef <- _PyObject_GenericGetAttrWithDict": 1,
+   "PyNumber_Add <- _PyEval_EvalFrameDefault'2": 1,
+   "PyFloat_FromDouble <- 0x00000000249d6fb0": 1,
+   "PyObject_GetBuffer <- 0x00000000249d72f0": 10,
+   "PyLong_FromLong <- 0x00000000249d6fd0": 10
+  },
+  "cross_total": 36,
+  "kernel_self_ir": {
+   "_ensure_c": 16546453,
+   "t_R": 3739698,
+   "t_pv": 2722874,
+   "t_lv": 575374,
+   "_slot_for": 507190,
+   "t_pvc": 437687,
+   "t_pvd": 209352
+  },
+  "cell_self_ir": {
+   "gdc": 418,
+   "dmon": 418,
+   "roff": 418,
+   "gcash": 418,
+   "cand": 418,
+   "dec": 418,
+   "cand_lo": 418,
+   "ge_der": 418,
+   "gcls": 418,
+   "ghs": 418,
+   "value": 320
+  }
+ },
+ "C/100/first/m0": {
+  "total_ir": 1274802,
+  "python_self_share": 0.666671373279929,
+  "cross_per_month": {
+   "PyObject_GetBuffer": 15.0,
+   "PyLong_FromLong": 15.0,
+   "PyType_GenericAlloc": 15.0,
+   "PyErr_Occurred": 2.0,
+   "_PyUnicode_AsUTF8String": 1.0,
+   "PyFloat_FromDouble": 1.0,
+   "PyUnicode_AsEncodedString": 1.0
+  },
+  "watched_per_month": {
+   "_Py_module_getattro": 1.0,
+   "PyNumber_Add": 1.0,
+   "_PyDict_GetItemRef_KnownHash": 3.0,
+   "PyDict_GetItemRef": 4.0,
+   "PyErr_Occurred": 2.0,
+   "PyFloat_FromDouble": 1.0,
+   "PyObject_GetBuffer": 15.0,
+   "PyLong_FromLong": 15.0
+  },
+  "watched_callers": {
+   "_Py_module_getattro <- _PyEval_EvalFrameDefault'2": 1,
+   "PyNumber_Add <- _PyEval_EvalFrameDefault'2": 1,
+   "_PyDict_GetItemRef_KnownHash <- _PyEval_EvalFrameDefault'2": 1,
+   "_PyDict_GetItemRef_KnownHash <- _PyObject_GenericGetAttrWithDict": 2,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "PyDict_GetItemRef <- _PyObject_GenericGetAttrWithDict": 1,
+   "PyErr_Occurred <- 0x00000000249d7140": 2,
+   "PyFloat_FromDouble <- 0x00000000249d6fb0": 1,
+   "PyObject_GetBuffer <- 0x00000000249d72f0": 15,
+   "PyLong_FromLong <- 0x00000000249d6fd0": 15
+  },
+  "cross_total": 50,
+  "kernel_self_ir": {
+   "t_R": 11480,
+   "t_pv": 8800,
+   "t_pvd": 2200
+  },
+  "cell_self_ir": {
+   "wopen": 19118,
+   "oal": 418,
+   "fxf": 418,
+   "pay": 418,
+   "isdec": 418,
+   "date": 418,
+   "gnet": 418,
+   "gpk_lo": 418,
+   "ge_ccy": 418,
+   "ge_ratio": 418,
+   "csa_rate": 418,
+   "csa_ccy": 418,
+   "oal_lo": 418,
+   "acc": 418,
+   "glp": 418,
+   "value": 316
+  }
+ },
+ "C/100/repeat/m1_599": {
+  "total_ir": 133206745,
+  "python_self_share": 4.6011183592842837e-05,
+  "cross_per_month": {
+   "PyType_GenericAlloc": 0.01669449081803005,
+   "PyObject_GetBuffer": 0.01669449081803005,
+   "PyLong_FromLong": 0.01669449081803005,
+   "PyErr_Occurred": 0.00333889816360601,
+   "_PyEval_EvalFrameDefault'2": 0.001669449081803005,
+   "_PyUnicode_AsUTF8String": 0.001669449081803005,
+   "PyFloat_FromDouble": 0.001669449081803005,
+   "_PyObject_Malloc'2": 0.001669449081803005,
+   "object_dealloc": 0.001669449081803005,
+   "PyUnicode_AsEncodedString": 0.001669449081803005
+  },
+  "watched_per_month": {
+   "_Py_dict_lookup": 0.00333889816360601,
+   "_PyEval_EvalFrameDefault.warm'2": 0.001669449081803005,
+   "_PyEval_EvalFrameDefault'2": 0.001669449081803005,
+   "PyDict_GetItemRef": 0.005008347245409015,
+   "_PyDict_LookupIndex": 0.00333889816360601,
+   "PyErr_Occurred": 0.00333889816360601,
+   "PyFloat_FromDouble": 0.001669449081803005,
+   "PyObject_GetBuffer": 0.01669449081803005,
+   "PyLong_FromLong": 0.01669449081803005
+  },
+  "watched_callers": {
+   "_Py_dict_lookup <- _PyDict_LookupIndex": 2,
+   "_PyEval_EvalFrameDefault.warm'2 <- _PyEval_EvalFrameDefault'2": 1,
+   "_PyEval_EvalFrameDefault'2 <- _PyEval_EvalFrameDefault.warm'2": 1,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "_PyDict_LookupIndex <- _PyEval_EvalFrameDefault'2": 2,
+   "PyErr_Occurred <- 0x00000000249d7140": 2,
+   "PyFloat_FromDouble <- 0x00000000249d6fb0": 1,
+   "PyObject_GetBuffer <- 0x00000000249d72f0": 10,
+   "PyLong_FromLong <- 0x00000000249d6fd0": 10
+  },
+  "cross_total": 38,
+  "kernel_self_ir": {
+   "t_R": 3739698,
+   "t_pv": 1642764,
+   "t_lv": 575374,
+   "t_pvc": 339695,
+   "t_pvd": 209352
+  },
+  "cell_self_ir": {
+   "gcash": 418,
+   "cand": 418,
+   "dec": 418,
+   "cand_lo": 418,
+   "dmon": 418,
+   "ge_der": 418,
+   "gcls": 418,
+   "ghs": 418,
+   "gdc": 418,
+   "roff": 418,
+   "value": 320
+  }
+ },
+ "C/100/repeat/m0": {
+  "total_ir": 351566,
+  "python_self_share": 0.022869105658681443,
+  "cross_per_month": {
+   "PyType_GenericAlloc": 15.0,
+   "PyObject_GetBuffer": 15.0,
+   "PyLong_FromLong": 15.0,
+   "PyErr_Occurred": 2.0,
+   "_PyEval_EvalFrameDefault'2": 1.0,
+   "PyFloat_FromDouble": 1.0,
+   "_PyUnicode_AsUTF8String": 1.0,
+   "PyUnicode_AsEncodedString": 1.0
+  },
+  "watched_per_month": {
+   "_Py_dict_lookup": 2.0,
+   "_PyEval_EvalFrameDefault.warm'2": 1.0,
+   "_PyEval_EvalFrameDefault'2": 1.0,
+   "PyDict_GetItemRef": 3.0,
+   "PyErr_Occurred": 2.0,
+   "PyFloat_FromDouble": 1.0,
+   "_PyDict_LookupIndex": 2.0,
+   "PyObject_GetBuffer": 15.0,
+   "PyLong_FromLong": 15.0
+  },
+  "watched_callers": {
+   "_Py_dict_lookup <- _PyDict_LookupIndex": 2,
+   "_PyEval_EvalFrameDefault.warm'2 <- _PyEval_EvalFrameDefault'2": 1,
+   "_PyEval_EvalFrameDefault'2 <- _PyEval_EvalFrameDefault.warm'2": 1,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "PyErr_Occurred <- 0x00000000249d7140": 2,
+   "PyFloat_FromDouble <- 0x00000000249d6fb0": 1,
+   "_PyDict_LookupIndex <- _PyEval_EvalFrameDefault'2": 2,
+   "PyObject_GetBuffer <- 0x00000000249d72f0": 15,
+   "PyLong_FromLong <- 0x00000000249d6fd0": 15
+  },
+  "cross_total": 51,
+  "kernel_self_ir": {
+   "t_R": 11480,
+   "t_pv": 8800,
+   "t_pvd": 2200
+  },
+  "cell_self_ir": {
+   "wopen": 19118,
+   "oal_lo": 418,
+   "glp": 418,
+   "acc": 418,
+   "ge_ratio": 418,
+   "csa_rate": 418,
+   "csa_ccy": 418,
+   "pay": 418,
+   "oal": 418,
+   "fxf": 418,
+   "isdec": 418,
+   "date": 418,
+   "gnet": 418,
+   "gpk_lo": 418,
+   "ge_ccy": 418,
+   "value": 316
+  }
+ },
+ "C/5000/first/m1_599": {
+  "total_ir": 2999107407,
+  "python_self_share": 1.8098718263076865e-06,
+  "cross_per_month": {
+   "PyType_GenericAlloc": 0.01669449081803005,
+   "PyObject_GetBuffer": 0.01669449081803005,
+   "PyLong_FromLong": 0.01669449081803005,
+   "PyErr_Occurred": 0.00333889816360601,
+   "_PyUnicode_AsUTF8String": 0.001669449081803005,
+   "PyUnicode_AsEncodedString": 0.001669449081803005,
+   "PyFloat_FromDouble": 0.001669449081803005,
+   "object_dealloc": 0.001669449081803005
+  },
+  "watched_per_month": {
+   "_Py_module_getattro": 0.001669449081803005,
+   "PyDict_GetItemRef": 0.00667779632721202,
+   "PyNumber_Add": 0.001669449081803005,
+   "PyObject_GetBuffer": 0.01669449081803005,
+   "PyErr_Occurred": 0.00333889816360601,
+   "PyFloat_FromDouble": 0.001669449081803005,
+   "PyLong_FromLong": 0.01669449081803005
+  },
+  "watched_callers": {
+   "_Py_module_getattro <- _PyEval_EvalFrameDefault'2": 1,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "PyNumber_Add <- _PyEval_EvalFrameDefault'2": 1,
+   "PyDict_GetItemRef <- _PyObject_GenericGetAttrWithDict": 1,
+   "PyObject_GetBuffer <- 0x000000002f56b2f0": 10,
+   "PyErr_Occurred <- 0x000000002f56b140": 2,
+   "PyFloat_FromDouble <- 0x000000002f56afb0": 1,
+   "PyLong_FromLong <- 0x000000002f56afd0": 10
+  },
+  "cross_total": 36,
+  "kernel_self_ir": {
+   "t_R": 106872160,
+   "t_pv": 42399774,
+   "t_lv": 27564816,
+   "_ensure_c": 15437316,
+   "t_pvc": 13116171,
+   "t_pvd": 9922044,
+   "_slot_for": 439361
+  },
+  "cell_self_ir": {
+   "cand_lo": 418,
+   "ge_der": 418,
+   "ghs": 418,
+   "dmon": 418,
+   "cand": 418,
+   "gcash": 418,
+   "dec": 418,
+   "roff": 418,
+   "gdc": 418,
+   "gcls": 418,
+   "value": 320
+  }
+ },
+ "C/5000/first/m0": {
+  "total_ir": 16653547,
+  "python_self_share": 0.054361152011640525,
+  "cross_per_month": {
+   "PyType_GenericAlloc": 15.0,
+   "PyObject_GetBuffer": 15.0,
+   "PyLong_FromLong": 15.0,
+   "PyErr_Occurred": 2.0,
+   "_PyUnicode_AsUTF8String": 1.0,
+   "PyUnicode_AsEncodedString": 1.0,
+   "PyFloat_FromDouble": 1.0
+  },
+  "watched_per_month": {
+   "_Py_module_getattro": 1.0,
+   "PyDict_GetItemRef": 4.0,
+   "PyNumber_Add": 1.0,
+   "_PyDict_GetItemRef_KnownHash": 3.0,
+   "PyObject_GetBuffer": 15.0,
+   "PyErr_Occurred": 2.0,
+   "PyFloat_FromDouble": 1.0,
+   "PyLong_FromLong": 15.0
+  },
+  "watched_callers": {
+   "_Py_module_getattro <- _PyEval_EvalFrameDefault'2": 1,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "PyNumber_Add <- _PyEval_EvalFrameDefault'2": 1,
+   "_PyDict_GetItemRef_KnownHash <- _PyEval_EvalFrameDefault'2": 1,
+   "PyDict_GetItemRef <- _PyObject_GenericGetAttrWithDict": 1,
+   "_PyDict_GetItemRef_KnownHash <- _PyObject_GenericGetAttrWithDict": 2,
+   "PyObject_GetBuffer <- 0x000000002f56b2f0": 15,
+   "PyErr_Occurred <- 0x000000002f56b140": 2,
+   "PyFloat_FromDouble <- 0x000000002f56afb0": 1,
+   "PyLong_FromLong <- 0x000000002f56afd0": 15
+  },
+  "cross_total": 50,
+  "kernel_self_ir": {
+   "t_R": 574410,
+   "t_pv": 440000,
+   "t_pvd": 109912
+  },
+  "cell_self_ir": {
+   "wopen": 935418,
+   "isdec": 418,
+   "oal": 418,
+   "date": 418,
+   "gnet": 418,
+   "fxf": 418,
+   "gpk_lo": 418,
+   "ge_ccy": 418,
+   "csa_rate": 418,
+   "csa_ccy": 418,
+   "oal_lo": 418,
+   "ge_ratio": 418,
+   "acc": 418,
+   "glp": 418,
+   "pay": 418,
+   "value": 316
+  }
+ },
+ "C/5000/repeat/m1_599": {
+  "total_ir": 2930549324,
+  "python_self_share": 2.0818622467928817e-06,
+  "cross_per_month": {
+   "PyObject_GetBuffer": 0.01669449081803005,
+   "PyType_GenericAlloc": 0.01669449081803005,
+   "PyLong_FromLong": 0.01669449081803005,
+   "PyErr_Occurred": 0.00333889816360601,
+   "_PyEval_EvalFrameDefault'2": 0.001669449081803005,
+   "_PyUnicode_AsUTF8String": 0.001669449081803005,
+   "PyUnicode_AsEncodedString": 0.001669449081803005,
+   "_PyObject_Malloc'2": 0.001669449081803005,
+   "PyFloat_FromDouble": 0.001669449081803005,
+   "object_dealloc": 0.001669449081803005
+  },
+  "watched_per_month": {
+   "_PyEval_EvalFrameDefault.warm'2": 0.001669449081803005,
+   "_Py_dict_lookup": 0.00333889816360601,
+   "_PyEval_EvalFrameDefault'2": 0.001669449081803005,
+   "PyErr_Occurred": 0.00333889816360601,
+   "PyObject_GetBuffer": 0.01669449081803005,
+   "_PyDict_LookupIndex": 0.00333889816360601,
+   "PyDict_GetItemRef": 0.005008347245409015,
+   "PyFloat_FromDouble": 0.001669449081803005,
+   "PyLong_FromLong": 0.01669449081803005
+  },
+  "watched_callers": {
+   "_PyEval_EvalFrameDefault.warm'2 <- _PyEval_EvalFrameDefault'2": 1,
+   "_Py_dict_lookup <- _PyDict_LookupIndex": 2,
+   "_PyEval_EvalFrameDefault'2 <- _PyEval_EvalFrameDefault.warm'2": 1,
+   "PyErr_Occurred <- 0x000000002f56b140": 2,
+   "PyObject_GetBuffer <- 0x000000002f56b2f0": 10,
+   "_PyDict_LookupIndex <- _PyEval_EvalFrameDefault'2": 2,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "PyFloat_FromDouble <- 0x000000002f56afb0": 1,
+   "PyLong_FromLong <- 0x000000002f56afd0": 10
+  },
+  "cross_total": 38,
+  "kernel_self_ir": {
+   "t_R": 106872160,
+   "t_pv": 41426864,
+   "t_lv": 27564816,
+   "t_pvc": 13028648,
+   "t_pvd": 9922044
+  },
+  "cell_self_ir": {
+   "gdc": 418,
+   "roff": 418,
+   "dec": 418,
+   "gcls": 418,
+   "cand_lo": 418,
+   "ge_der": 418,
+   "ghs": 418,
+   "gcash": 418,
+   "cand": 418,
+   "dmon": 418,
+   "value": 320
+  }
+ },
+ "C/5000/repeat/m0": {
+  "total_ir": 15674876,
+  "python_self_share": 0.0005127313287837174,
+  "cross_per_month": {
+   "PyObject_GetBuffer": 15.0,
+   "PyType_GenericAlloc": 15.0,
+   "PyLong_FromLong": 15.0,
+   "PyErr_Occurred": 2.0,
+   "_PyEval_EvalFrameDefault'2": 1.0,
+   "_PyUnicode_AsUTF8String": 1.0,
+   "PyUnicode_AsEncodedString": 1.0,
+   "PyFloat_FromDouble": 1.0
+  },
+  "watched_per_month": {
+   "_PyEval_EvalFrameDefault.warm'2": 1.0,
+   "_Py_dict_lookup": 2.0,
+   "_PyEval_EvalFrameDefault'2": 1.0,
+   "PyObject_GetBuffer": 15.0,
+   "_PyDict_LookupIndex": 2.0,
+   "PyDict_GetItemRef": 3.0,
+   "PyErr_Occurred": 2.0,
+   "PyFloat_FromDouble": 1.0,
+   "PyLong_FromLong": 15.0
+  },
+  "watched_callers": {
+   "_PyEval_EvalFrameDefault.warm'2 <- _PyEval_EvalFrameDefault'2": 1,
+   "_Py_dict_lookup <- _PyDict_LookupIndex": 2,
+   "_PyEval_EvalFrameDefault'2 <- _PyEval_EvalFrameDefault.warm'2": 1,
+   "PyObject_GetBuffer <- 0x000000002f56b2f0": 15,
+   "_PyDict_LookupIndex <- _PyEval_EvalFrameDefault'2": 2,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "PyErr_Occurred <- 0x000000002f56b140": 2,
+   "PyFloat_FromDouble <- 0x000000002f56afb0": 1,
+   "PyLong_FromLong <- 0x000000002f56afd0": 15
+  },
+  "cross_total": 51,
+  "kernel_self_ir": {
+   "t_R": 574410,
+   "t_pv": 440000,
+   "t_pvd": 109912
+  },
+  "cell_self_ir": {
+   "wopen": 935418,
+   "csa_rate": 418,
+   "date": 418,
+   "oal_lo": 418,
+   "gpk_lo": 418,
+   "glp": 418,
+   "isdec": 418,
+   "fxf": 418,
+   "gnet": 418,
+   "oal": 418,
+   "ge_ccy": 418,
+   "pay": 418,
+   "ge_ratio": 418,
+   "csa_ccy": 418,
+   "acc": 418,
+   "value": 316
+  }
+ },
+ "KP/100/first/m1_599": {
+  "total_ir": 81032813,
+  "python_self_share": 2.069532005509916e-05,
+  "cross_per_month": {
+   "PyErr_Occurred": 0.00333889816360601,
+   "PyFloat_FromDouble": 0.001669449081803005,
+   "object_dealloc": 0.001669449081803005,
+   "PyUnicode_AsEncodedString": 0.001669449081803005,
+   "_PyUnicode_AsUTF8String": 0.001669449081803005
+  },
+  "watched_per_month": {
+   "_Py_module_getattro": 0.001669449081803005,
+   "PyNumber_Add": 0.001669449081803005,
+   "PyDict_GetItemRef": 0.00667779632721202,
+   "PyErr_Occurred": 0.00333889816360601,
+   "PyFloat_FromDouble": 0.001669449081803005
+  },
+  "watched_callers": {
+   "_Py_module_getattro <- _PyEval_EvalFrameDefault'2": 1,
+   "PyNumber_Add <- _PyEval_EvalFrameDefault'2": 1,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "PyDict_GetItemRef <- _PyObject_GenericGetAttrWithDict": 1,
+   "PyErr_Occurred <- 0x00000000249d71d0": 2,
+   "PyFloat_FromDouble <- 0x00000000249d7030": 1
+  },
+  "cross_total": 6,
+  "kernel_self_ir": {
+   "_ensure_c": 16546453,
+   "k_pre": 2535171,
+   "k_close": 1531421,
+   "k_decide": 1410451,
+   "t_pv": 1140327,
+   "_slot_for": 507190,
+   "_trade_cash": 467075,
+   "k_fund": 409639,
+   "k_mtm_post": 50316,
+   "k_mtm_pre": 50316,
+   "k_tc": 33544,
+   "k_rec": 33544,
+   "_chk": 27447,
+   "k_vsum": 14376,
+   "t_pvc": 5255,
+   "k_mv": 24
+  },
+  "cell_self_ir": {
+   "value": 346
+  }
+ },
+ "KP/100/first/m0": {
+  "total_ir": 954574,
+  "python_self_share": 0.8873204172751405,
+  "cross_per_month": {
+   "PyType_GenericAlloc": 6.0,
+   "PyLong_FromLong": 6.0,
+   "PyObject_GetBuffer": 6.0,
+   "PyErr_Occurred": 2.0,
+   "PyFloat_FromDouble": 1.0,
+   "PyUnicode_AsEncodedString": 1.0,
+   "_PyUnicode_AsUTF8String": 1.0
+  },
+  "watched_per_month": {
+   "_Py_module_getattro": 1.0,
+   "PyNumber_Add": 1.0,
+   "PyDict_GetItemRef": 4.0,
+   "_PyDict_GetItemRef_KnownHash": 3.0,
+   "PyErr_Occurred": 2.0,
+   "PyFloat_FromDouble": 1.0,
+   "PyLong_FromLong": 6.0,
+   "PyObject_GetBuffer": 6.0
+  },
+  "watched_callers": {
+   "_Py_module_getattro <- _PyEval_EvalFrameDefault'2": 1,
+   "PyNumber_Add <- _PyEval_EvalFrameDefault'2": 1,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "_PyDict_GetItemRef_KnownHash <- _PyEval_EvalFrameDefault'2": 1,
+   "PyDict_GetItemRef <- _PyObject_GenericGetAttrWithDict": 1,
+   "_PyDict_GetItemRef_KnownHash <- _PyObject_GenericGetAttrWithDict": 2,
+   "PyErr_Occurred <- 0x00000000249d71d0": 2,
+   "PyFloat_FromDouble <- 0x00000000249d7030": 1,
+   "PyLong_FromLong <- 0x00000000249d7050": 6,
+   "PyObject_GetBuffer <- 0x00000000249d7380": 6
+  },
+  "cross_total": 23,
+  "kernel_self_ir": {
+   "k_pre": 4242,
+   "k_open": 2372,
+   "k_close": 163,
+   "k_mtm_post": 84,
+   "k_mtm_pre": 84,
+   "k_mtm_open": 78,
+   "k_tc": 56,
+   "k_rec": 56,
+   "_chk": 42,
+   "k_mv": 24,
+   "k_vsum": 24,
+   "_owned": 20
+  },
+  "cell_self_ir": {
+   "pay": 419,
+   "acc": 419,
+   "csa_rate": 419,
+   "csa_ccy": 419,
+   "fxf": 419,
+   "isdec": 419,
+   "value": 342
+  }
+ },
+ "KP/100/repeat/m1_599": {
+  "total_ir": 9439005,
+  "python_self_share": 0.00019419419737567677,
+  "cross_per_month": {
+   "PyErr_Occurred": 0.00333889816360601,
+   "_PyEval_EvalFrameDefault'2": 0.001669449081803005,
+   "PyFloat_FromDouble": 0.001669449081803005,
+   "object_dealloc": 0.001669449081803005,
+   "PyUnicode_AsEncodedString": 0.001669449081803005,
+   "_PyUnicode_AsUTF8String": 0.001669449081803005
+  },
+  "watched_per_month": {
+   "_PyEval_EvalFrameDefault.warm'2": 0.001669449081803005,
+   "_PyEval_EvalFrameDefault'2": 0.001669449081803005,
+   "PyFloat_FromDouble": 0.001669449081803005,
+   "PyDict_GetItemRef": 0.005008347245409015,
+   "_PyDict_LookupIndex": 0.00333889816360601,
+   "_Py_dict_lookup": 0.00333889816360601,
+   "PyErr_Occurred": 0.00333889816360601
+  },
+  "watched_callers": {
+   "_PyEval_EvalFrameDefault.warm'2 <- _PyEval_EvalFrameDefault'2": 1,
+   "_PyEval_EvalFrameDefault'2 <- _PyEval_EvalFrameDefault.warm'2": 1,
+   "PyFloat_FromDouble <- 0x00000000249d7030": 1,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "_PyDict_LookupIndex <- _PyEval_EvalFrameDefault'2": 2,
+   "_Py_dict_lookup <- _PyDict_LookupIndex": 2,
+   "PyErr_Occurred <- 0x00000000249d71d0": 2
+  },
+  "cross_total": 7,
+  "kernel_self_ir": {
+   "k_pre": 2401091,
+   "k_close": 1531421,
+   "k_decide": 1410451,
+   "_trade_cash": 467075,
+   "k_fund": 409639,
+   "k_mtm_post": 50316,
+   "k_mtm_pre": 50316,
+   "k_tc": 33544,
+   "k_rec": 33544,
+   "_chk": 27447,
+   "k_vsum": 14376,
+   "t_pvc": 6394,
+   "_ensure_c": 5000,
+   "_slot_for": 3500,
+   "k_mv": 24
+  },
+  "cell_self_ir": {
+   "value": 346
+  }
+ },
+ "KP/100/repeat/m0": {
+  "total_ir": 29732,
+  "python_self_share": 0.14116103861159693,
+  "cross_per_month": {
+   "PyType_GenericAlloc": 6.0,
+   "PyLong_FromLong": 6.0,
+   "PyObject_GetBuffer": 6.0,
+   "PyErr_Occurred": 2.0,
+   "_PyEval_EvalFrameDefault'2": 1.0,
+   "PyFloat_FromDouble": 1.0,
+   "PyUnicode_AsEncodedString": 1.0,
+   "_PyUnicode_AsUTF8String": 1.0
+  },
+  "watched_per_month": {
+   "_PyEval_EvalFrameDefault.warm'2": 1.0,
+   "PyDict_GetItemRef": 3.0,
+   "_PyDict_LookupIndex": 2.0,
+   "_Py_dict_lookup": 2.0,
+   "_PyEval_EvalFrameDefault'2": 1.0,
+   "PyErr_Occurred": 2.0,
+   "PyFloat_FromDouble": 1.0,
+   "PyLong_FromLong": 6.0,
+   "PyObject_GetBuffer": 6.0
+  },
+  "watched_callers": {
+   "_PyEval_EvalFrameDefault.warm'2 <- _PyEval_EvalFrameDefault'2": 1,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "_PyDict_LookupIndex <- _PyEval_EvalFrameDefault'2": 2,
+   "_Py_dict_lookup <- _PyDict_LookupIndex": 2,
+   "_PyEval_EvalFrameDefault'2 <- _PyEval_EvalFrameDefault.warm'2": 1,
+   "PyErr_Occurred <- 0x00000000249d71d0": 2,
+   "PyFloat_FromDouble <- 0x00000000249d7030": 1,
+   "PyLong_FromLong <- 0x00000000249d7050": 6,
+   "PyObject_GetBuffer <- 0x00000000249d7380": 6
+  },
+  "cross_total": 24,
+  "kernel_self_ir": {
+   "k_pre": 4242,
+   "k_open": 2372,
+   "k_close": 163,
+   "k_mtm_post": 84,
+   "k_mtm_pre": 84,
+   "k_mtm_open": 78,
+   "k_rec": 56,
+   "k_tc": 56,
+   "_chk": 42,
+   "k_vsum": 24,
+   "k_mv": 24,
+   "_owned": 20
+  },
+  "cell_self_ir": {
+   "csa_ccy": 419,
+   "fxf": 419,
+   "pay": 419,
+   "acc": 419,
+   "csa_rate": 419,
+   "isdec": 419,
+   "value": 342
+  }
+ },
+ "KP/5000/first/m1_599": {
+  "total_ir": 213519298,
+  "python_self_share": 8.406734270922902e-06,
+  "cross_per_month": {
+   "PyErr_Occurred": 0.00333889816360601,
+   "PyUnicode_AsEncodedString": 0.001669449081803005,
+   "object_dealloc": 0.001669449081803005,
+   "_PyUnicode_AsUTF8String": 0.001669449081803005,
+   "PyFloat_FromDouble": 0.001669449081803005
+  },
+  "watched_per_month": {
+   "_Py_module_getattro": 0.001669449081803005,
+   "PyDict_GetItemRef": 0.00667779632721202,
+   "PyNumber_Add": 0.001669449081803005,
+   "PyErr_Occurred": 0.00333889816360601,
+   "PyFloat_FromDouble": 0.001669449081803005
+  },
+  "watched_callers": {
+   "_Py_module_getattro <- _PyEval_EvalFrameDefault'2": 1,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "PyNumber_Add <- _PyEval_EvalFrameDefault'2": 1,
+   "PyErr_Occurred <- 0x000000002f56b1d0": 2,
+   "PyDict_GetItemRef <- _PyObject_GenericGetAttrWithDict": 1,
+   "PyFloat_FromDouble <- 0x000000002f56b030": 1
+  },
+  "cross_total": 6,
+  "kernel_self_ir": {
+   "k_close": 54337040,
+   "k_pre": 36625909,
+   "_trade_cash": 18197548,
+   "k_fund": 17735902,
+   "_ensure_c": 15437316,
+   "k_decide": 7748584,
+   "t_pv": 1027856,
+   "_slot_for": 439361,
+   "k_mtm_post": 50316,
+   "k_mtm_pre": 50316,
+   "k_rec": 33544,
+   "k_tc": 33544,
+   "_chk": 27447,
+   "k_vsum": 14376,
+   "t_pvc": 4289,
+   "k_mv": 24
+  },
+  "cell_self_ir": {
+   "value": 346
+  }
+ },
+ "KP/5000/first/m0": {
+  "total_ir": 1309616,
+  "python_self_share": 0.6891042870581912,
+  "cross_per_month": {
+   "PyType_GenericAlloc": 6.0,
+   "PyLong_FromLong": 6.0,
+   "PyObject_GetBuffer": 6.0,
+   "PyErr_Occurred": 2.0,
+   "_PyUnicode_AsUTF8String": 1.0,
+   "PyUnicode_AsEncodedString": 1.0,
+   "PyFloat_FromDouble": 1.0
+  },
+  "watched_per_month": {
+   "_Py_module_getattro": 1.0,
+   "PyNumber_Add": 1.0,
+   "PyDict_GetItemRef": 4.0,
+   "_PyDict_GetItemRef_KnownHash": 3.0,
+   "PyLong_FromLong": 6.0,
+   "PyErr_Occurred": 2.0,
+   "PyFloat_FromDouble": 1.0,
+   "PyObject_GetBuffer": 6.0
+  },
+  "watched_callers": {
+   "_Py_module_getattro <- _PyEval_EvalFrameDefault'2": 1,
+   "PyNumber_Add <- _PyEval_EvalFrameDefault'2": 1,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "_PyDict_GetItemRef_KnownHash <- _PyEval_EvalFrameDefault'2": 1,
+   "PyDict_GetItemRef <- _PyObject_GenericGetAttrWithDict": 1,
+   "_PyDict_GetItemRef_KnownHash <- _PyObject_GenericGetAttrWithDict": 2,
+   "PyLong_FromLong <- 0x000000002f56b050": 6,
+   "PyErr_Occurred <- 0x000000002f56b1d0": 2,
+   "PyFloat_FromDouble <- 0x000000002f56b030": 1,
+   "PyObject_GetBuffer <- 0x000000002f56b380": 6
+  },
+  "cross_total": 23,
+  "kernel_self_ir": {
+   "k_pre": 198490,
+   "k_open": 107708,
+   "k_close": 163,
+   "k_mtm_pre": 84,
+   "k_mtm_post": 84,
+   "k_mtm_open": 78,
+   "k_rec": 56,
+   "k_tc": 56,
+   "_chk": 42,
+   "k_mv": 24,
+   "k_vsum": 24,
+   "_owned": 20
+  },
+  "cell_self_ir": {
+   "csa_ccy": 419,
+   "fxf": 419,
+   "isdec": 419,
+   "pay": 419,
+   "acc": 419,
+   "csa_rate": 419,
+   "value": 342
+  }
+ },
+ "KP/5000/repeat/m1_599": {
+  "total_ir": 144862486,
+  "python_self_share": 1.3467945041340793e-05,
+  "cross_per_month": {
+   "PyErr_Occurred": 0.00333889816360601,
+   "_PyUnicode_AsUTF8String": 0.001669449081803005,
+   "object_dealloc": 0.001669449081803005,
+   "PyUnicode_AsEncodedString": 0.001669449081803005,
+   "_PyEval_EvalFrameDefault'2": 0.001669449081803005,
+   "PyFloat_FromDouble": 0.001669449081803005
+  },
+  "watched_per_month": {
+   "_PyEval_EvalFrameDefault.warm'2": 0.001669449081803005,
+   "_Py_dict_lookup": 0.00333889816360601,
+   "PyDict_GetItemRef": 0.005008347245409015,
+   "_PyDict_LookupIndex": 0.00333889816360601,
+   "_PyEval_EvalFrameDefault'2": 0.001669449081803005,
+   "PyErr_Occurred": 0.00333889816360601,
+   "PyFloat_FromDouble": 0.001669449081803005
+  },
+  "watched_callers": {
+   "_PyEval_EvalFrameDefault.warm'2 <- _PyEval_EvalFrameDefault'2": 1,
+   "_Py_dict_lookup <- _PyDict_LookupIndex": 2,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "_PyDict_LookupIndex <- _PyEval_EvalFrameDefault'2": 2,
+   "_PyEval_EvalFrameDefault'2 <- _PyEval_EvalFrameDefault.warm'2": 1,
+   "PyErr_Occurred <- 0x000000002f56b1d0": 2,
+   "PyFloat_FromDouble <- 0x000000002f56b030": 1
+  },
+  "cross_total": 7,
+  "kernel_self_ir": {
+   "k_close": 54337040,
+   "k_pre": 36509493,
+   "_trade_cash": 18197548,
+   "k_fund": 17735902,
+   "k_decide": 7748584,
+   "k_mtm_post": 50316,
+   "k_mtm_pre": 50316,
+   "k_rec": 33544,
+   "k_tc": 33544,
+   "_chk": 27447,
+   "k_vsum": 14376,
+   "t_pvc": 5538,
+   "_ensure_c": 4080,
+   "_slot_for": 2856,
+   "k_mv": 24
+  },
+  "cell_self_ir": {
+   "value": 346
+  }
+ },
+ "KP/5000/repeat/m0": {
+  "total_ir": 329464,
+  "python_self_share": 0.013188087317582498,
+  "cross_per_month": {
+   "PyType_GenericAlloc": 6.0,
+   "PyLong_FromLong": 6.0,
+   "PyObject_GetBuffer": 6.0,
+   "PyErr_Occurred": 2.0,
+   "PyUnicode_AsEncodedString": 1.0,
+   "_PyEval_EvalFrameDefault'2": 1.0,
+   "_PyUnicode_AsUTF8String": 1.0,
+   "PyFloat_FromDouble": 1.0
+  },
+  "watched_per_month": {
+   "_PyEval_EvalFrameDefault.warm'2": 1.0,
+   "_Py_dict_lookup": 2.0,
+   "PyDict_GetItemRef": 3.0,
+   "_PyDict_LookupIndex": 2.0,
+   "PyErr_Occurred": 2.0,
+   "PyLong_FromLong": 6.0,
+   "_PyEval_EvalFrameDefault'2": 1.0,
+   "PyFloat_FromDouble": 1.0,
+   "PyObject_GetBuffer": 6.0
+  },
+  "watched_callers": {
+   "_PyEval_EvalFrameDefault.warm'2 <- _PyEval_EvalFrameDefault'2": 1,
+   "_Py_dict_lookup <- _PyDict_LookupIndex": 2,
+   "PyDict_GetItemRef <- _PyEval_EvalFrameDefault'2": 3,
+   "_PyDict_LookupIndex <- _PyEval_EvalFrameDefault'2": 2,
+   "PyErr_Occurred <- 0x000000002f56b1d0": 2,
+   "PyLong_FromLong <- 0x000000002f56b050": 6,
+   "_PyEval_EvalFrameDefault'2 <- _PyEval_EvalFrameDefault.warm'2": 1,
+   "PyFloat_FromDouble <- 0x000000002f56b030": 1,
+   "PyObject_GetBuffer <- 0x000000002f56b380": 6
+  },
+  "cross_total": 24,
+  "kernel_self_ir": {
+   "k_pre": 198490,
+   "k_open": 107708,
+   "k_close": 163,
+   "k_mtm_post": 84,
+   "k_mtm_pre": 84,
+   "k_mtm_open": 78,
+   "k_tc": 56,
+   "k_rec": 56,
+   "_chk": 42,
+   "k_vsum": 24,
+   "k_mv": 24,
+   "_owned": 20
+  },
+  "cell_self_ir": {
+   "isdec": 419,
+   "pay": 419,
+   "acc": 419,
+   "csa_rate": 419,
+   "csa_ccy": 419,
+   "fxf": 419,
+   "value": 342
+  }
+ }
+}

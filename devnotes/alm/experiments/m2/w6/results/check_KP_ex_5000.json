@@ -1,0 +1,170 @@
+{
+ "form": "KP",
+ "kind": "ex",
+ "n": 5000,
+ "first_run_s": 0.05639149700027701,
+ "first": {
+  "cash": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "coll": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "value": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "value_pre": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "receipts": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "mtm_pre": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "mtm_post": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "need": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "liq": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "floor": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "tc": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "cash_pre": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "mv": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "vsum_pre": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "units": {
+   "equal": true,
+   "checked": 96276,
+   "max_abs": 0.0
+  },
+  "units_formula_vs_kernel_row": {
+   "equal": true,
+   "checked": 96276
+  }
+ },
+ "repeat_run_s": 0.04550276599957215,
+ "repeat": {
+  "cash": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "coll": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "value": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "value_pre": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "receipts": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "mtm_pre": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "mtm_post": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "need": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "liq": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "floor": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "tc": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "cash_pre": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "mv": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "vsum_pre": {
+   "equal": true,
+   "ndiff": 0,
+   "max_abs": 0.0
+  },
+  "units": {
+   "equal": true,
+   "checked": 96276,
+   "max_abs": 0.0
+  },
+  "units_formula_vs_kernel_row": {
+   "equal": true,
+   "checked": 96276
+  }
+ },
+ "all_equal": true
+}

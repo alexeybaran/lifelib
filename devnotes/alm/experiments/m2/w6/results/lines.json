@@ -1,0 +1,85 @@
+{
+ "files": {
+  "kbookb_pyx": 954,
+  "kbookb_pxd": 62,
+  "nform_kb": 184,
+  "nform_cb": 554,
+  "nform_kpb": 308
+ },
+ "cells": {
+  "K": 49,
+  "C": 96,
+  "KP": 82
+ },
+ "month_layer": {
+  "cells": 22,
+  "lines": 88
+ },
+ "parts": {
+  "valuation_receipts_margin": {
+   "K_kernel_lines": 128,
+   "K_formula_lines": 18,
+   "K_cells": 5,
+   "C_formula_lines": 52,
+   "C_cells": 7,
+   "missing": []
+  },
+  "decision_funding": {
+   "K_kernel_lines": 281,
+   "K_formula_lines": 14,
+   "K_cells": 3,
+   "C_formula_lines": 194,
+   "C_cells": 20,
+   "missing": []
+  },
+  "book_update": {
+   "K_kernel_lines": 134,
+   "K_formula_lines": 4,
+   "K_cells": 1,
+   "C_formula_lines": 44,
+   "C_cells": 5,
+   "missing": []
+  },
+  "closing_sums": {
+   "K_kernel_lines": 6,
+   "K_formula_lines": 6,
+   "K_cells": 2,
+   "C_formula_lines": 25,
+   "C_cells": 2,
+   "missing": []
+  }
+ },
+ "K_kernel_other": {
+  "clock_ns": 3,
+  "_slot": 4,
+  "_tbad": 4,
+  "_tchk": 9,
+  "t_pv": 7,
+  "t_pvc": 7,
+  "t_pvd": 7,
+  "t_lv": 11,
+  "t_R": 10,
+  "cnt_add": 4,
+  "cnt_get": 2,
+  "cnt_reset": 4,
+  "KBookB": 98,
+  "_owned": 9,
+  "_chk": 6,
+  "k_open": 33,
+  "k_nbuy": 6,
+  "k_qcls": 6,
+  "k_qrow": 6,
+  "_locate": 28,
+  "k_units": 7,
+  "k_value_i": 8,
+  "k_trade_i": 29,
+  "k_class_value": 15,
+  "k_sold": 18,
+  "k_ncoh": 3,
+  "held_after": 21
+ },
+ "C_index_cells": {
+  "cells": 10,
+  "lines": 46
+ }
+}

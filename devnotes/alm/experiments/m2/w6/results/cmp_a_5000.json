@@ -1,0 +1,111 @@
+{
+ "n": 5000,
+ "funding_months_equal": true,
+ "funding_months": 60,
+ "new_issues_equal": true,
+ "new_issues": 102,
+ "quantities": {
+  "cash": {
+   "max_rel": 6.706674552461228e-14,
+   "max_abs": 1.280568540096283e-09,
+   "zero_mismatch": 0,
+   "bit_equal_entries": 605,
+   "entries": 1200
+  },
+  "coll": {
+   "max_rel": 2.3037774346690234e-14,
+   "max_abs": 1.1141310096718371e-11,
+   "zero_mismatch": 0,
+   "bit_equal_entries": 806,
+   "entries": 1800
+  },
+  "value": {
+   "max_rel": 2.822224485000644e-14,
+   "max_abs": 1.0477378964424133e-08,
+   "zero_mismatch": 0,
+   "bit_equal_entries": 7,
+   "entries": 600
+  },
+  "value_pre": {
+   "max_rel": 2.822224485000644e-14,
+   "max_abs": 1.0477378964424133e-08,
+   "zero_mismatch": 0,
+   "bit_equal_entries": 7,
+   "entries": 600
+  },
+  "receipts": {
+   "max_rel": 3.139362505904382e-14,
+   "max_abs": 9.89530235528946e-10,
+   "zero_mismatch": 0,
+   "bit_equal_entries": 701,
+   "entries": 1200
+  },
+  "mtm_pre": {
+   "max_rel": 2.3037774346690234e-14,
+   "max_abs": 1.1141310096718371e-11,
+   "zero_mismatch": 0,
+   "bit_equal_entries": 804,
+   "entries": 1800
+  },
+  "mtm_post": {
+   "max_rel": 2.3037774346690234e-14,
+   "max_abs": 1.1141310096718371e-11,
+   "zero_mismatch": 0,
+   "bit_equal_entries": 803,
+   "entries": 1800
+  },
+  "need": {
+   "max_rel": 1.6624624586809966e-11,
+   "max_abs": 1.0841176845133305e-09,
+   "zero_mismatch": 0,
+   "bit_equal_entries": 6,
+   "entries": 600
+  },
+  "liq": {
+   "max_rel": 3.960126438984856e-12,
+   "max_abs": 1.280568540096283e-09,
+   "zero_mismatch": 0,
+   "bit_equal_entries": 6,
+   "entries": 600
+  },
+  "floor": {
+   "max_rel": 2.8242063842176387e-14,
+   "max_abs": 2.1009327610954642e-10,
+   "zero_mismatch": 0,
+   "bit_equal_entries": 7,
+   "entries": 600
+  },
+  "tc": {
+   "max_rel": 2.948394701929037e-13,
+   "max_abs": 1.0477378964424133e-09,
+   "zero_mismatch": 0,
+   "bit_equal_entries": 1031,
+   "entries": 1200
+  },
+  "cash_pre": {
+   "max_rel": 8.143627152505584e-12,
+   "max_abs": 1.280568540096283e-09,
+   "zero_mismatch": 0,
+   "bit_equal_entries": 492,
+   "entries": 1200
+  },
+  "cash_rep": {
+   "max_rel": 6.706674552461228e-14,
+   "max_abs": 1.280568540096283e-09,
+   "zero_mismatch": 0,
+   "bit_equal_entries": 5,
+   "entries": 600
+  }
+ },
+ "held_sets_equal": true,
+ "units": {
+  "max_rel": 6.164694889715742e-14,
+  "held_instrument_months": 939912
+ },
+ "identity_value_max_rel_residual": {
+  "a": 5.355493949624986e-16,
+  "b": 4.7608404820775656e-15
+ },
+ "identity_funding_max_rel_residual_b": 5.2873343395272466e-15,
+ "identity_funding_months": 60
+}

@@ -1,0 +1,64 @@
+Traceback (most recent call last):
+  File "/home/user/alm_build/m2-w6/devnotes/alm/experiments/m2/w6/wrun.py", line 129, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/alm_build/m2-w6/devnotes/alm/experiments/m2/w6/wrun.py", line 93, in main
+    s.value(t)
+    ~~~~~~~^^^
+  File "/home/user/alm_build/m2-modelx/modelx/core/cells.py", line 295, in __call__
+    return self._impl.get_value(args, kwargs)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/user/alm_build/m2-modelx/modelx/core/cells.py", line 1075, in get_value
+    return self.system.executor.eval_node(node)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/user/alm_build/m2-modelx/modelx/core/execution/executor.py", line 76, in eval_node
+    value = self._start_exec(node)
+  File "/home/user/alm_build/m2-modelx/modelx/core/execution/executor.py", line 152, in _start_exec
+    raise err
+modelx.core.errors.FormulaError: Error raised during formula execution
+MemoryError
+
+Formula traceback:
+0: W6C.Run[0.0].value(t=275), line 2
+1: W6C.Run[0.0].cash_rep(t=275), line 4
+2: W6C.Run[0.0].cash(k=0, t=275), line 2
+3: W6C.Run[0.0].pre_sweep(k=0, t=275), line 6
+4: W6C.Run[0.0].tcash(k=0, t=275), line 24
+5: W6C.Run[0.0].cost(t=275), line 11
+
+Formula source:
+def cost(t):
+    lo = oal_lo()[t]
+    no = oal_lo()[t + 1] - lo
+    s = 0.0
+    if isdec()[t]:
+        for m in range(no + nq(t - 1)):
+            i = oal()[lo + m] if m < no else nopen + m - no
+            r = grow(i)
+            if i >= nopen and glp()[r] <= date()[t]:
+                continue
+            u = units(i, t - 1)
+            if u > 0 and gcash()[r] and glp()[r] > date()[t + 1]:
+                y = (u * pvc_u(i, t)) * (fct(gcls()[r], t) - 1.0)
+                s += (y if y >= 0.0 else -y) * ghs()[r]
+        for q in range(nq(t - 1), nq(t)):
+            x = xf(qcls(q), t)
+            s += (x if x >= 0.0 else -x) * ghs()[qrow(q)]
+        return s
+    f = fs(t)
+    if f <= 0:
+        return 0.0
+    ks = f if f <= 1.0 else 1.0
+    for m in range(no + nq(t - 1)):
+        i = oal()[lo + m] if m < no else nopen + m - no
+        r = grow(i)
+        if i >= nopen and glp()[r] <= date()[t]:
+            continue
+        u = units(i, t - 1)
+        if u > 0 and glp()[r] > date()[t + 1]:
+            pc = pvc_u(i, t)
+            if pc > 0:
+                s += (ks * (u * pc)) * ghs()[r]
+    return s
+
+exit 1 wall 275.244645262

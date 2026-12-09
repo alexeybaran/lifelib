@@ -1,0 +1,150 @@
+{
+ "K/100/first": {
+  "parts_ms": {
+   "valuation, receipts and margin before trades": 11.450844,
+   "decision (fixed proportions)": 1.352764,
+   "decision trade cash": 0.058976,
+   "funding (pro rata)": 0.079407,
+   "funding trade cash": 0.040121,
+   "book update (units)": 0.14958,
+   "closing sums (MTM, value)": 0.105407,
+   "month layer and Cell calls (run - kernel counters)": 1.9355750001827783
+  },
+  "run_timing_build_ms": 15.206244000182778,
+  "run_plain_build_ms": 14.096926000092935,
+  "range_run_timing_ms": [
+   14.80267199985974,
+   15.429970999321085
+  ]
+ },
+ "C/100/first": {
+  "parts_ms": {
+   "valuation before trades (pv, pvd of held instruments)": 13.285846,
+   "receipts, margin and holdings sums before trades": 4.718671,
+   "month layer before trades (need)": 0.364019,
+   "decision and funding": 2.497862,
+   "book update, trade cash, cost": 4.37003,
+   "closing sums (MTM, value)": 2.209877,
+   "month layer after trades (value)": 0.188988,
+   "item, driver loop, clock reads (run - counters)": 19.373152999479437
+  },
+  "run_timing_build_ms": 46.943935999479436,
+  "run_ct_value599_ms": 44.532136999805516,
+  "run_plain_build_ms": 41.63214199979848,
+  "range_run_timing_ms": [
+   45.14661600023828,
+   47.80190200017387
+  ]
+ },
+ "K/100/repeat": {
+  "parts_ms": {
+   "valuation, receipts and margin before trades": 0.695581,
+   "decision (fixed proportions)": 0.434767,
+   "decision trade cash": 0.082798,
+   "funding (pro rata)": 0.070139,
+   "funding trade cash": 0.042486,
+   "book update (units)": 0.138964,
+   "closing sums (MTM, value)": 0.128833,
+   "month layer and Cell calls (run - kernel counters)": 1.585741000127226
+  },
+  "run_timing_build_ms": 3.198708000127226,
+  "run_plain_build_ms": 2.2973129998717923,
+  "range_run_timing_ms": [
+   3.0041909994906746,
+   3.3064480003304197
+  ]
+ },
+ "C/100/repeat": {
+  "parts_ms": {
+   "valuation before trades (pv, pvd of held instruments)": 2.287341,
+   "receipts, margin and holdings sums before trades": 4.834992,
+   "month layer before trades (need)": 0.374935,
+   "decision and funding": 2.596567,
+   "book update, trade cash, cost": 3.374429,
+   "closing sums (MTM, value)": 2.270954,
+   "month layer after trades (value)": 0.172484,
+   "item, driver loop, clock reads (run - counters)": 19.210169999377786
+  },
+  "run_timing_build_ms": 35.082089999377786,
+  "run_ct_value599_ms": 31.796315999599756,
+  "run_plain_build_ms": 30.085153999607428,
+  "range_run_timing_ms": [
+   33.92944400002307,
+   35.32612799972412
+  ]
+ },
+ "K/5000/first": {
+  "parts_ms": {
+   "valuation, receipts and margin before trades": 16.761267,
+   "decision (fixed proportions)": 2.490531,
+   "decision trade cash": 0.474589,
+   "funding (pro rata)": 1.98418,
+   "funding trade cash": 1.685089,
+   "book update (units)": 10.548005,
+   "closing sums (MTM, value)": 3.818783,
+   "month layer and Cell calls (run - kernel counters)": 2.292496000731269
+  },
+  "run_timing_build_ms": 40.05213000073127,
+  "run_plain_build_ms": 39.165139999568055,
+  "range_run_timing_ms": [
+   39.299539999774424,
+   42.95028100023046
+  ]
+ },
+ "C/5000/first": {
+  "parts_ms": {
+   "valuation before trades (pv, pvd of held instruments)": 81.566139,
+   "receipts, margin and holdings sums before trades": 156.795631,
+   "month layer before trades (need)": 0.922225,
+   "decision and funding": 49.263553,
+   "book update, trade cash, cost": 126.122473,
+   "closing sums (MTM, value)": 59.696409,
+   "month layer after trades (value)": 0.410085,
+   "item, driver loop, clock reads (run - counters)": 17.41540800023199
+  },
+  "run_timing_build_ms": 491.293971000232,
+  "run_ct_value599_ms": 527.8478520003773,
+  "run_plain_build_ms": 499.60822699995333,
+  "range_run_timing_ms": [
+   452.8083010000046,
+   533.6300760000086
+  ]
+ },
+ "K/5000/repeat": {
+  "parts_ms": {
+   "valuation, receipts and margin before trades": 6.989014,
+   "decision (fixed proportions)": 1.714067,
+   "decision trade cash": 0.503496,
+   "funding (pro rata)": 1.965797,
+   "funding trade cash": 1.600124,
+   "book update (units)": 10.439991,
+   "closing sums (MTM, value)": 3.506167,
+   "month layer and Cell calls (run - kernel counters)": 1.78147100026003
+  },
+  "run_timing_build_ms": 28.99395500026003,
+  "run_plain_build_ms": 27.79179800018028,
+  "range_run_timing_ms": [
+   27.60725600001024,
+   30.33332699942548
+  ]
+ },
+ "C/5000/repeat": {
+  "parts_ms": {
+   "valuation before trades (pv, pvd of held instruments)": 71.668392,
+   "receipts, margin and holdings sums before trades": 156.943102,
+   "month layer before trades (need)": 0.987334,
+   "decision and funding": 49.482164,
+   "book update, trade cash, cost": 124.433296,
+   "closing sums (MTM, value)": 61.612053,
+   "month layer after trades (value)": 0.478694,
+   "item, driver loop, clock reads (run - counters)": 18.355153000444716
+  },
+  "run_timing_build_ms": 483.31435100044473,
+  "run_ct_value599_ms": 436.9620309998936,
+  "run_plain_build_ms": 486.8506580005487,
+  "range_run_timing_ms": [
+   437.4068650004119,
+   529.1227259995139
+  ]
+ }
+}

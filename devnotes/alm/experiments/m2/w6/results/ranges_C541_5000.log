@@ -1,0 +1,63 @@
+Traceback (most recent call last):
+  File "/home/user/alm_build/m2-w6/devnotes/alm/experiments/m2/w6/check.py", line 108, in <module>
+    main(sys.argv[1], sys.argv[2], int(sys.argv[3]))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/alm_build/m2-w6/devnotes/alm/experiments/m2/w6/check.py", line 94, in main
+    w6alm.run_months(s)
+    ~~~~~~~~~~~~~~~~^^^
+  File "/home/user/alm_build/m2-w6/devnotes/alm/m2/w6alm.py", line 255, in run_months
+  File "W6C_nomx_cy/_mx_classes.py", line 1894, in W6C_nomx_cy._mx_classes._c_Run.value
+  File "W6C_nomx_cy/_mx_classes.py", line 1900, in W6C_nomx_cy._mx_classes._c_Run.value
+    val = self._f_value(t)
+  File "W6C_nomx_cy/_mx_classes.py", line 859, in W6C_nomx_cy._mx_classes._c_Run._f_value
+    return _mx_dense_formula_60(self, t, type(self) is _c_Run)
+  File "W6C_nomx_cy/_mx_classes.py", line 4081, in W6C_nomx_cy._mx_classes._mx_dense_formula_60
+    return (self._v_cash_rep[t - (-1)] if self._has_cash_rep[t - (-1)] else _mx_cache_entry_11_inbounds(self, t, True)) + (self._v_mv[t - (-1)] if self._has_mv[t - (-1)] else _mx_cache_entry_35_inbounds(self, t, True)) - (self._v_collf[t - (-1)] if self._has_collf[t - (-1)] else _mx_cache_entry_18_inbounds(self, t, True))
+  File "W6C_nomx_cy/_mx_classes.py", line 4208, in W6C_nomx_cy._mx_classes._mx_cache_entry_11_inbounds
+    val = _mx_dense_formula_11(self, t, True)
+  File "W6C_nomx_cy/_mx_classes.py", line 3541, in W6C_nomx_cy._mx_classes._mx_dense_formula_11
+    s += (_mx_cache_entry_6(self, k, t, 2) if _mx_exact_receiver else _mx_cy.cast(_mx_cy.double, self.cash(k, t))) * _mx_held__c_Run_mx_ta_11(self, (t + 1) * self.C + k)
+  File "W6C_nomx_cy/_mx_classes.py", line 2195, in W6C_nomx_cy._mx_classes._mx_cache_entry_6
+    val = _mx_dense_formula_6(self, k, t, True)
+  File "W6C_nomx_cy/_mx_classes.py", line 3505, in W6C_nomx_cy._mx_classes._mx_dense_formula_6
+    return _mx_cache_entry_40(self, k, t, 3) + _mx_cache_entry_52(self, k, t, 3)
+  File "W6C_nomx_cy/_mx_classes.py", line 2609, in W6C_nomx_cy._mx_classes._mx_cache_entry_40
+    val = _mx_dense_formula_40(self, k, t, True)
+  File "W6C_nomx_cy/_mx_classes.py", line 3875, in W6C_nomx_cy._mx_classes._mx_dense_formula_40
+    s = s + (_mx_cache_entry_63(self, n, t, 2) if _mx_exact_receiver else _mx_cy.cast(_mx_cy.double, self.vm(n, t)))
+  File "W6C_nomx_cy/_mx_classes.py", line 2910, in W6C_nomx_cy._mx_classes._mx_cache_entry_63
+    val = _mx_dense_formula_63(self, n, t, True)
+  File "W6C_nomx_cy/_mx_classes.py", line 4100, in W6C_nomx_cy._mx_classes._mx_dense_formula_63
+    return _mx_cache_entry_14(self, n, t, 3) - _mx_cache_entry_16(self, n, t, 3)
+  File "W6C_nomx_cy/_mx_classes.py", line 2297, in W6C_nomx_cy._mx_classes._mx_cache_entry_14
+    val = _mx_dense_formula_14(self, n, t, True)
+  File "W6C_nomx_cy/_mx_classes.py", line 3571, in W6C_nomx_cy._mx_classes._mx_dense_formula_14
+    return (_mx_cache_entry_33(self, n, t, 3) if _mx_exact_receiver else _mx_cy.cast(_mx_cy.double, self.mtm_post(n, t))) / _mx_held__c_Run_mx_ta_11(self, (t + 1) * self.C + _mx_held__c_Run_mx_ta_8(self, n))
+  File "W6C_nomx_cy/_mx_classes.py", line 2522, in W6C_nomx_cy._mx_classes._mx_cache_entry_33
+    val = _mx_dense_formula_33(self, n, t, True)
+  File "W6C_nomx_cy/_mx_classes.py", line 3786, in W6C_nomx_cy._mx_classes._mx_dense_formula_33
+    u = (_mx_cache_entry_58(self, i, t, 2) if _mx_exact_receiver else _mx_cy.cast(_mx_cy.double, self.units(i, t)))
+  File "W6C_nomx_cy/_mx_classes.py", line 2847, in W6C_nomx_cy._mx_classes._mx_cache_entry_58
+    val = _mx_dense_formula_58(self, i, t, True)
+  File "W6C_nomx_cy/_mx_classes.py", line 4062, in W6C_nomx_cy._mx_classes._mx_dense_formula_58
+    p0 = 0.0 if (i >= self.nopen and t == ((self._v_birth[i] if self._has_birth[i] else _mx_cache_entry_1_inbounds(self, i, True)) if _mx_exact_receiver else _mx_cy.cast(_mx_cy.longlong, self.birth(i)))) else (_mx_cache_entry_58(self, i, t - 1, 1) if _mx_exact_receiver else _mx_cy.cast(_mx_cy.double, self.units(i, t - 1)))
+  File "W6C_nomx_cy/_mx_classes.py", line 2847, in W6C_nomx_cy._mx_classes._mx_cache_entry_58
+    val = _mx_dense_formula_58(self, i, t, True)
+  File "W6C_nomx_cy/_mx_classes.py", line 4056, in W6C_nomx_cy._mx_classes._mx_dense_formula_58
+    return ((self._v_units0[i] if self._has_units0[i] else _mx_cache_entry_59_inbounds(self, i, True)) if _mx_exact_receiver else _mx_cy.cast(_mx_cy.double, self.units0(i)))
+  File "W6C_nomx_cy/_mx_classes.py", line 4436, in W6C_nomx_cy._mx_classes._mx_cache_entry_59_inbounds
+    val = _mx_dense_formula_59(self, i, True)
+  File "W6C_nomx_cy/_mx_classes.py", line 4075, in W6C_nomx_cy._mx_classes._mx_dense_formula_59
+    return _mx_held__c_Run_mx_ta_24(self, i) * ((self._v_scale if self._has_scale else _mx_cache_entry_50(self)) if _mx_exact_receiver else _mx_cy.cast(_mx_cy.double, self.scale())) if i < self.nopen else 0.0
+  File "W6C_nomx_cy/_mx_classes.py", line 2740, in W6C_nomx_cy._mx_classes._mx_cache_entry_50
+    val = self._v_scale = _mx_dense_formula_50(self, True)
+  File "W6C_nomx_cy/_mx_classes.py", line 3954, in W6C_nomx_cy._mx_classes._mx_dense_formula_50
+    return (((self._v_target if self._has_target else _mx_cache_entry_53(self)) if _mx_exact_receiver else _mx_cy.cast(_mx_cy.double, self.target())) - self.cash0) / ((self._v_wpv if self._has_wpv else _mx_cache_entry_67(self)) if _mx_exact_receiver else _mx_cy.cast(_mx_cy.double, self.wpv()))
+  File "W6C_nomx_cy/_mx_classes.py", line 2957, in W6C_nomx_cy._mx_classes._mx_cache_entry_67
+    val = self._v_wpv = _mx_dense_formula_67(self, True)
+  File "W6C_nomx_cy/_mx_classes.py", line 4133, in W6C_nomx_cy._mx_classes._mx_dense_formula_67
+    s += self.wopen()[i] * (_mx_cache_entry_42(self, i, -1, 0) if _mx_exact_receiver else _mx_cy.cast(_mx_cy.double, self.pv_u(i, -1)))
+  File "W6C_nomx_cy/_mx_classes.py", line 2638, in W6C_nomx_cy._mx_classes._mx_cache_entry_42
+    raise _mx_sys._mx_out_of_range('Run.pv_u', 'i in [0, 541), t in [-1, 600)', ('i', 't', ), (i, t, ))
+IndexError: Run.pv_u: argument index out of range. Expected i in [0, 541), t in [-1, 600), got i=541, t=-1. The range is fixed when the model is compiled: declare it in 'cells_param_size' in the spec and rebuild, or sample the required indices.
+exit 1
