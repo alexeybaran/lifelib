@@ -495,3 +495,13 @@ Outside Milestone II:
 - Windows and macOS builds: not testable here; the document proposes a build matrix for the owner.
 - Tuning of strategies or candidate sets; ABS and Bermuda as targets in themselves.
 - Anything upstream; pull requests; pushes by workers.
+
+## Owner decisions taken on 2026-12-09 (after version 11; these govern)
+
+| Decision | Owner's answer | What follows |
+|---|---|---|
+| D3, what "clearly faster" is measured on (#2) | "Kernel including integrated call to it from the model." The comparison is the projection as run from the compiled model: the kernel together with its native call from the Cells | Measured: 27.8 ms against 487 ms per run at 5,000 instruments (W6, L53). The kernel form is chosen for per-instrument asset state. Formula-backed per-instrument Cells on request (48.2 ms) are kept as the transparency route |
+| D1, single market source (#16, #17) | "Align market source and definitions. Judge yourself which generic approach is best long term." | Orchestrator's choice: one market layer that belongs to neither side. Scenario input arrives as plain arrays (curves, spreads, FX, fixings by month). One market object per scenario is built from them; shocks and stresses are defined once, on that layer. Assets read it through kernels; liability models read it through their Market Cells, which become a thin reading layer over the same object. The DV01 model keeps its own generator only as one supplier of scenario arrays and for its existing test configuration. Reasons: both sides then see the same curve by construction on every path; stresses mean the same thing for assets and liabilities; scenario generators stay replaceable; W15 already builds the asset market natively from arrays, and Milestone I already fed liabilities from the asset-side market through an adapter. To do: a design note, then the liability Market Cells reading the shared object, with the outer-scenario workload re-run with liabilities on stochastic paths |
+| D4, scope of credit events and accounting (#28) | Agreed with the recommendation | Book value and realised gains are built in this milestone (lots already carry purchase price). Defaults and downgrades are a written design for the next milestone |
+| D2, D8 | Superseded in part by the owner's clarification that reproducibility means re-running an older model to within a tolerance, not exact bits | A library-defined plain summation order checked to tolerance is sufficient; emulation of Milestone I's arithmetic order remains only as a test mode. The solve runs to its stated tolerance |
+| D9 | Superseded by direction 5q (performance is batches of valuations) | — |
