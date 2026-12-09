@@ -14,4 +14,4 @@ Plan: `../../PLAN-M2.md` (v7). Owner approved proceeding on 2026-12-08. Layout o
 | P1c assembly styles and policies as functions against Cells, on stubs | S1 | done, reviewed | `p1/s1`; builders recommended |
 | P1c assembly with modelx's own interfaces (N1, N2, N3), on stubs | S1 | done, reviewed | `p1/s2`; template built from base Spaces recommended |
 | P1c assembly by `import_module`, `new_space`, `copy` only, on stubs | S1 | done, reviewed | `p1/s3`; block modules plus `bases` recommended |
-| Native-execution analysis and plan from the DV01 SEC model (owner direction) | analyst | started 2026-12-09 | `devnotes/alm/NATIVE-EXECUTION-ANALYSIS.md` when done |
+| Native-execution analysis and plan from the DV01 SEC model (owner direction) | analyst | done, reviewed | `devnotes/alm/NATIVE-EXECUTION-ANALYSIS.md`; samples in `experiments/m2/native/` |
