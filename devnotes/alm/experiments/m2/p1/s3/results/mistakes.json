@@ -1,0 +1,60 @@
+{
+ "bases/wrong_column": {
+  "lines": 23,
+  "message": "KeyError: \"instrument table has no column 'clss'; columns are ['cls', 'coupon', 'id', 'maturity', 'units']\"",
+  "formula_traceback": [
+   "0: R1.R1[0].result(), line 2"
+  ]
+ },
+ "bases/policy_shape": {
+  "lines": 23,
+  "message": "stubcore.PolicyError: sweep_bad at month 1 returned shape (); expected (50,) (one unit change per instrument row)",
+  "formula_traceback": [
+   "0: R1.R1[0].result(), line 2"
+  ]
+ },
+ "bases/missing_input": {
+  "lines": 25,
+  "message": "stubcore.InputError: required References not set: liab_file",
+  "formula_traceback": [
+   "0: R1.R1[0].result(), line 2",
+   "1: R1.R1[0].liab_cf(), line 2"
+  ]
+ },
+ "bases/forgot_refs": {
+  "lines": 23,
+  "message": "NameError: name 'core' is not defined",
+  "formula_traceback": [
+   "0: R1.R1[0].result(), line 2"
+  ]
+ },
+ "copy/wrong_column": {
+  "lines": 23,
+  "message": "KeyError: \"instrument table has no column 'clss'; columns are ['cls', 'coupon', 'id', 'maturity', 'units']\"",
+  "formula_traceback": [
+   "0: R1.R1[0].result(), line 2"
+  ]
+ },
+ "copy/policy_shape": {
+  "lines": 23,
+  "message": "stubcore.PolicyError: sweep_bad at month 1 returned shape (); expected (50,) (one unit change per instrument row)",
+  "formula_traceback": [
+   "0: R1.R1[0].result(), line 2"
+  ]
+ },
+ "copy/missing_input": {
+  "lines": 25,
+  "message": "stubcore.InputError: required References not set: liab_file",
+  "formula_traceback": [
+   "0: R1.R1[0].result(), line 2",
+   "1: R1.R1[0].liab_cf(), line 2"
+  ]
+ },
+ "copy/forgot_refs": {
+  "lines": 23,
+  "message": "NameError: name 'core' is not defined",
+  "formula_traceback": [
+   "0: R1.R1[0].result(), line 2"
+  ]
+ }
+}

@@ -1,0 +1,18 @@
+===== bases
+>>> R1[0].result()["cash"][137]
+np.float64(423.7226798550473)
+>>> R1[0].result()["value_by"][137], R1[0].result()["labels"]["value_by"]
+(array([9384.69, 9743.02, 8856.55, 1135.31]), ['A', 'BBB', 'GOV', 'SWAP'])
+>>> R1[0].state(600).last_decision
+(576, array([233.5 , 227.28, 353.88, ...,   0.  ,   0.  ,   0.  ], shape=(50,)))
+>>> list(R1.cells)
+['month', 'policies', 'result', 'state', 'outputs', 'strategy', 'liab_cf', 'rates', 'book']
+===== copy
+>>> R1[0].result()["cash"][137]
+np.float64(423.7226798550473)
+>>> R1[0].result()["value_by"][137], R1[0].result()["labels"]["value_by"]
+(array([9384.69, 9743.02, 8856.55, 1135.31]), ['A', 'BBB', 'GOV', 'SWAP'])
+>>> R1[0].state(600).last_decision
+(576, array([233.5 , 227.28, 353.88, ...,   0.  ,   0.  ,   0.  ], shape=(50,)))
+>>> list(R1.cells)
+['M', 'book', 'dq', 'liab_cf', 'month', 'need', 'net', 'outputs', 'policies', 'rates', 'result', 's', 'sellable', 'state', 'strategy']

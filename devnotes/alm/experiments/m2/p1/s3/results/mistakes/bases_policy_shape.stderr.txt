@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "/home/user/alm_build/m2-s1/devnotes/alm/experiments/m2/p1/s3/results/mistakes/bases_policy_shape.py", line 12, in <module>
+    res = R1[0].result()
+  File "/home/user/modelx/modelx/core/cells.py", line 295, in __call__
+    return self._impl.get_value(args, kwargs)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/user/modelx/modelx/core/cells.py", line 998, in get_value
+    return self.system.executor.eval_node(node)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/user/modelx/modelx/core/execution/executor.py", line 76, in eval_node
+    value = self._start_exec(node)
+  File "/home/user/modelx/modelx/core/execution/executor.py", line 152, in _start_exec
+    raise err
+modelx.core.errors.FormulaError: Error raised during formula execution
+stubcore.PolicyError: sweep_bad at month 1 returned shape (); expected (50,) (one unit change per instrument row)
+
+Formula traceback:
+0: R1.R1[0].result(), line 2
+
+Formula source:
+def result():
+    return core.run(book(), rates(), liab_cf(), policies(), strategy(), months)[0]
+

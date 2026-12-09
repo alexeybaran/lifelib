@@ -1,0 +1,34 @@
+{
+ "modelx": "/home/user/modelx/modelx",
+ "reversed_bases_identical": true,
+ "check_bases_library_blocks": "no collision",
+ "user_block_after_Outputs_used": false,
+ "check_bases_user_block": "ERROR ValueError: C: names defined by more than one base (the first listed wins): {'outputs': ['Outputs', 'MyOutputs']}",
+ "star_composed_module_cells": [],
+ "copy_of_derived_bases_cells": [
+  [],
+  []
+ ],
+ "copy_of_derived_result": "ERROR AttributeError: Attribute 'result' is not in space <ItemSpace H.Acopy[0]>",
+ "copy_itemspaces_source_copy": [
+  1,
+  0
+ ],
+ "copy_independent_after_ref_change": true,
+ "source_after_setting_same_value_identical": true,
+ "cells_policy_two_paths_equal_function": true,
+ "cells_inspect_need_net_s_85": [
+  1.4141097682241934,
+  26956.25689275022,
+  5.2459426167752265e-05
+ ],
+ "live_input_change_itemspaces_before_after": [
+  1,
+  0
+ ],
+ "live_input_change_correct": true,
+ "exported_set_ref_after_items": "no error",
+ "exported_result_after_ref_change": "stale (old numbers)",
+ "exported_max_abs_cash_diff_vs_correct": 296.07556740643736,
+ "exported_fresh_instance_correct": true
+}

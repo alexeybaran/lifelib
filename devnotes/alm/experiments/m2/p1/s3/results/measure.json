@@ -1,0 +1,103 @@
+{
+ "identical_across": {
+  "r1_c_beside: R1c equals r1_c": true,
+  "r1": true,
+  "r1_a": true,
+  "r1_b": true,
+  "r1_c": true,
+  "r1_d": true,
+  "r1_f": true
+ },
+ "identical_to_s1_e2": {
+  "r1": true,
+  "r1_a": true,
+  "r1_b": true,
+  "r1_c": true,
+  "r1_d": true,
+  "r1_f": true
+ },
+ "identical_to_s2_n3": {
+  "r1": true,
+  "r1_a": true,
+  "r1_b": true,
+  "r1_c": true,
+  "r1_d": true,
+  "r1_f": true
+ },
+ "exported_identical": {
+  "bases/r1": true,
+  "bases/r1_a": true,
+  "bases/r1_b": true,
+  "bases/r1_c": true,
+  "bases/r1_d": true,
+  "bases/r1_f": true,
+  "copy/r1": true,
+  "copy/r1_a": true,
+  "copy/r1_b": true,
+  "copy/r1_c": true,
+  "copy/r1_d": true,
+  "copy/r1_f": true,
+  "copy/r1_c_beside": true,
+  "copy/r1_c_beside (R1c)": true
+ },
+ "user_code": {
+  "bases": {
+   "lines": 8,
+   "tokens": 97
+  },
+  "copy": {
+   "lines": 7,
+   "tokens": 61
+  }
+ },
+ "variant_changes": {
+  "bases": {
+   "r1_a": {
+    "added": 3,
+    "removed": 0
+   },
+   "r1_b": {
+    "added": 1,
+    "removed": 0
+   },
+   "r1_c": {
+    "added": 2,
+    "removed": 0
+   },
+   "r1_d": {
+    "added": 2,
+    "removed": 1
+   },
+   "r1_f": {
+    "added": 4,
+    "removed": 2
+   }
+  },
+  "copy": {
+   "r1_a": {
+    "added": 3,
+    "removed": 0
+   },
+   "r1_b": {
+    "added": 1,
+    "removed": 0
+   },
+   "r1_c": {
+    "added": 2,
+    "removed": 0
+   },
+   "r1_d": {
+    "added": 2,
+    "removed": 1
+   },
+   "r1_f": {
+    "added": 1,
+    "removed": 0
+   },
+   "r1_c_beside": {
+    "added": 4,
+    "removed": 0
+   }
+  }
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "modelx": "/home/user/modelx/modelx",
+ "cells_from_module": [
+  "f",
+  "g",
+  "h",
+  "helper",
+  "lam"
+ ],
+ "refs_from_module": [],
+ "source_recorded": "pm",
+ "call f(4) before setting refs": "ERROR FormulaError: NameError: name 'np' is not defined",
+ "call g() before setting refs": "ERROR FormulaError: NameError: name 'sqrt' is not defined",
+ "call h(1) before setting refs": 2.0,
+ "call helper(1) before setting refs": 2.0,
+ "call lam before setting refs": "<Cells P.pm.lam()>",
+ "f(4) after setting np, X as refs": 5.0,
+ "g() after setting sqrt": 2.0,
+ "second import of the same module, default name": "ERROR ValueError: Cannot create space 'pm'",
+ "second import with name=": "pm2",
+ "import with bases= and formula=": "pm3",
+ "copy_cells": [
+  "f",
+  "g",
+  "h",
+  "helper",
+  "k",
+  "lam"
+ ],
+ "copy_refs": [
+  "X",
+  "np",
+  "sqrt"
+ ],
+ "copy independent of source (copy.f(4), src.f(4))": [
+  102.0,
+  5.0
+ ],
+ "formula changed in source after copy (copy.k(), src.k())": [
+  1000,
+  3000
+ ],
+ "copy_of_derived_bases": [],
+ "copy_of_derived_formula": "lambda path: None",
+ "copy_of_derived_cells": [],
+ "copy_of_derived_itemspaces": [
+  0,
+  1
+ ],
+ "copy of derived: item f(4)": "ERROR AttributeError: Attribute 'f' is not in space <ItemSpace P.Dcopy[1]>",
+ "base ref changed: derived D[1].f(4), copy-of-derived Dcopy[1].f(4)": "ERROR AttributeError: Attribute 'f' is not in space <ItemSpace P.Dcopy[1]>",
+ "copy to another model": "pm",
+ "copy of derived to another model": "D",
+ "write_model": "ok",
+ "read_model then f(4)": 9.0,
+ "written np Reference": "# modelx: pseudo-python\n# This file is part of a modelx model.\n# It can be imported as a Python module, but functions defined herein\n# are model formulas and may not be executable as standard Python.\n\n\"\"\"Probe module for import_module: functions, imports, constants, a lambda, a private name.\"\"\"\n\nfrom modelx.serialize.jsonvalues import *\n\n_formula = None\n\n_bases = []\n\n",
+ "export_model": "ok",
+ "exported f(4)": 9.0,
+ "exported np reference line": [
+  "self.np = _mx_sys.import_module('numpy')",
+  "self.np = base.np"
+ ]
+}
