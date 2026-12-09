@@ -1,0 +1,68 @@
+[21:33:57] loop-GPU pilot: out results/cloud_cpu
+[21:33:57] --- environment
+[21:33:57] environment: 0.1 s
+[21:33:57] {
+ "date_utc": "2026-12-09T21:33:57+00:00",
+ "os": "Linux-6.18.44-fc-v1422-x86_64-with-glibc2.39",
+ "machine": "x86_64",
+ "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "logical_cpus": 4,
+ "versions": {
+  "python": "3.13.18",
+  "python_impl": "CPython",
+  "numpy": "2.5.5",
+  "psutil": "7.1.3",
+  "cupy": "14.2.0",
+  "cuda.bindings": "13.5.1",
+  "cuda.pathfinder": "1.9.1",
+  "pkg:nvidia-cuda-nvrtc": "13.5.79",
+  "pkg:nvidia-cuda-runtime": "13.5.76",
+  "pkg:nvidia-cuda-crt": "13.5.79",
+  "pkg:cuda-toolkit": "13.5.1",
+  "pkg:cupy-cuda13x": "14.2.0",
+  "pkg:cuda-bindings": "13.5.1"
+ },
+ "physical_cores": 4,
+ "memory_gb": 15.71023941040039,
+ "cpu_freq_mhz": {
+  "current": 2300.0,
+  "max": 0.0
+ },
+ "on_ac_power": null,
+ "nvidia_smi": "not available (FileNotFoundError)"
+}
+[21:33:57] --- build
+[21:33:59] build: 1.6 s
+[21:33:59] build: generate 0.13 s; loop_cpu compile 0.31 s, strict ok (0 warnings); recursive compile 0.68 s, strict ok (0 warnings); gpu_shim compile 0.39 s, strict ok (0 warnings)
+[21:33:59] --- build_second_compiler
+[21:34:00] build_second_compiler: 1.6 s
+[21:34:00] --- verify_second_compiler
+[21:34:02] verify recursive: shipped 110880 bit-equal of 110880 (PASS); timing 7920 bit-equal of 7920 (PASS)
+[21:34:02] verify recursive_4threads: shipped - bit-equal of - (PASS); timing 2966 bit-equal of 7920 (PASS)
+[21:34:03] verify loop_cpu: shipped 110880 bit-equal of 110880 (PASS); timing 7920 bit-equal of 7920 (PASS)
+[21:34:03] verify loop_cpu_4threads: shipped - bit-equal of - (PASS); timing 2966 bit-equal of 7920 (PASS)
+[21:34:05] verify loop_gpu_sim: shipped 110880 bit-equal of 110880 (PASS); timing 2960 bit-equal of 7920 (PASS)
+[21:34:06] verify perturbed loop_cpu: per policy 19680000 bit-equal of 19680000 (pass); totals 9840 of 9840 (pass), max abs diff 0.000e+00
+[21:34:09] verify perturbed loop_gpu_sim: per policy 19680000 bit-equal of 19680000 (pass); totals 5134 of 9840 (pass), max abs diff 5.722e-06
+[21:34:09] verify_second_compiler: 9.1 s
+[21:34:09] --- verify
+[21:34:12] verify recursive: shipped 110880 bit-equal of 110880 (PASS); timing 7920 bit-equal of 7920 (PASS)
+[21:34:12] verify recursive_4threads: shipped - bit-equal of - (PASS); timing 2966 bit-equal of 7920 (PASS)
+[21:34:13] verify loop_cpu: shipped 110880 bit-equal of 110880 (PASS); timing 7920 bit-equal of 7920 (PASS)
+[21:34:13] verify loop_cpu_4threads: shipped - bit-equal of - (PASS); timing 2966 bit-equal of 7920 (PASS)
+[21:34:15] verify loop_gpu_sim: shipped 110880 bit-equal of 110880 (PASS); timing 2960 bit-equal of 7920 (PASS)
+[21:34:22] verify perturbed loop_cpu: per policy 19680000 bit-equal of 19680000 (pass); totals 9840 of 9840 (pass), max abs diff 0.000e+00
+[21:34:29] verify perturbed loop_gpu_sim: per policy 19680000 bit-equal of 19680000 (pass); totals 4356 of 9840 (pass), max abs diff 4.578e-05
+[21:34:29] verify: 20.1 s
+[21:34:29] --- change_demo
+[21:34:34] change demo: edit 0.001 s, regenerate 0.12 s, compile loop_cpu 0.30 s, recursive 0.72 s, re-run loop 0.49 s / recursive 2.18 s; generated code: 4 lines changed; loop vs recursive after the change: 7920 of 7920 bit-equal; 4873 totals moved
+[21:34:34] change_demo: 5.0 s
+[21:34:34] --- benchmark
+[21:34:49] bench recursive repeated 11200 x1: first 2.177 s, best 2.154 s of 5, 5200 pol/s, 3.497 ns/cell, rss 43 MB, check pass (14 s)
+[21:34:53] bench recursive repeated 11200 x4: first 0.608 s, best 0.564 s of 5, 19867 pol/s, 0.915 ns/cell, rss 48 MB, check pass (5 s)
+[21:34:57] bench loop_cpu repeated 11200 x1: first 0.491 s, best 0.492 s of 5, 22754 pol/s, 0.799 ns/cell, rss 43 MB, check pass (4 s)
+[21:34:59] bench loop_cpu repeated 11200 x4: first 0.146 s, best 0.127 s of 5, 88275 pol/s, 0.206 ns/cell, rss 45 MB, check pass (2 s)
+[21:36:57] bench recursive repeated 100000 x1: first 19.415 s, best 19.256 s of 5, 5193 pol/s, 3.501 ns/cell, rss 72 MB, check pass (118 s)
+[21:37:28] bench recursive repeated 100000 x4: first 4.920 s, best 4.840 s of 5, 20660 pol/s, 0.880 ns/cell, rss 77 MB, check pass (31 s)
+[21:37:56] bench loop_cpu repeated 100000 x1: first 4.430 s, best 4.361 s of 5, 22933 pol/s, 0.793 ns/cell, rss 72 MB, check pass (28 s)
+[21:38:03] bench loop_cpu repeated 100000 x4: first 1.141 s, best 1.108 s of 5, 90248 pol/s, 0.201 ns/cell, rss 74 MB, check pass (8 s)
