@@ -1,0 +1,26 @@
+{
+ "form": "K",
+ "kind": "live",
+ "n": 5000,
+ "run0": {
+  "cash_maxabs": 0.0,
+  "value_maxabs": 0.0,
+  "months_differing": 0,
+  "value_maxrel": 0.0,
+  "item_s": 0.0019076899989158846,
+  "run_s": 0.9426512139998522,
+  "wall_s": 0.9445589039987681,
+  "cpu_s": 0.943436889
+ },
+ "run1": {
+  "cash_maxabs": 0.0,
+  "value_maxabs": 0.0,
+  "months_differing": 0,
+  "value_maxrel": 0.0,
+  "item_s": 0.0019215129996155156,
+  "run_s": 0.3288663800012728,
+  "wall_s": 0.3307878930008883,
+  "cpu_s": 0.3306099709999999
+ },
+ "note": "max abs difference of (cash in reporting currency, value) by month against ref.py (f8 table host); run0 first run on the path, run1 a repeat (new item)"
+}

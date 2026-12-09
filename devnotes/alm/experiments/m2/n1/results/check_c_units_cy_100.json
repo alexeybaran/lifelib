@@ -1,0 +1,14 @@
+{
+ "kind": "cy",
+ "n": 100,
+ "funding_months_ref": 60,
+ "funding_months_c": 60,
+ "funding_same": true,
+ "cohort_shape_mismatch": 0,
+ "held_pattern_mismatch": 0,
+ "held_instrument_months": 35476,
+ "months_units_bit_equal": 0,
+ "units_maxabs": 1.737134880386293e-10,
+ "units_maxrel": 1.3857560196213058e-13,
+ "new_issues": 125
+}

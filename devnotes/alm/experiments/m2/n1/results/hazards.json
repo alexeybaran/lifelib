@@ -1,0 +1,64 @@
+{
+ "out_of_order": {
+  "did": "fresh item: units(i, 300) for every i, then value(599), before any other read",
+  "units_300_equal_in_order_item": true,
+  "value_599_equal_reference": true,
+  "all_months_equal_reference": true
+ },
+ "interleaved_items": {
+  "did": "Run[5] and Run[6] (Bermuda amounts b1, b2) evaluated alternately month by month, sharing the PathTab; compared with the same items computed one after the other in another process (hazards.py seq)",
+  "run5_equal": true,
+  "run6_equal": true
+ },
+ "shared_book": {
+  "did": "Run[10] computed to month 299; Run[11].bk set to Run[10].bk (a copied Reference); Run[11] computed to month 299; then Run[10] read on to month 599",
+  "run10_first_300_equal": true,
+  "run11_equal": true,
+  "run11_months_differing": 0,
+  "run10_rest_equal": false,
+  "run10_rest_months_differing": 300,
+  "run10_rest_max_rel": 0.0005157879046759296
+ },
+ "reference_change_compiled": {
+  "did": "Run[2] computed to month 299; Run.min_cash set from 0.0 to 1000000.0; Run[2] read on to 599; a new item Run[3] computed",
+  "run2_first_300_still_cached": true,
+  "run2_equal_reference_all_months": true,
+  "run3_new_item_differs_from_reference": true
+ },
+ "live_clear_recompute": {
+  "did": "live model: full run, Run[0].floor.clear() (modelx clears floor and its dependents: need, fund, closed, everything after), value(t) read again for every month",
+  "first_equal_reference": true,
+  "recomputed_equal_reference": true,
+  "months_differing": 0
+ },
+ "live_reference_change": {
+  "did": "live model: Run.min_cash re-set (same value) after a run",
+  "items_left": 0
+ },
+ "kernel_reentry": {
+  "did": "after a full compiled run: month t re-entered (k_decide / k_fund then k_close) without k_pre, then the full sequence k_pre, k_vpre, k_decide / k_fund, k_close",
+  "decision": {
+   "month": 11,
+   "second_entry_without_k_pre_equal": true,
+   "max_abs_diff_without_k_pre": 0.0,
+   "full_sequence_again_equal": true,
+   "next_month_cells_cached_unchanged": true
+  },
+  "funding": {
+   "month": 30,
+   "second_entry_without_k_pre_equal": true,
+   "max_abs_diff_without_k_pre": 0.0,
+   "full_sequence_again_equal": true,
+   "next_month_cells_cached_unchanged": true
+  }
+ },
+ "export_pickle": {
+  "KBook": "TypeError: no default __reduce__ due to non-trivial __cinit__",
+  "PathTab": "TypeError: self.slots cannot be converted to a Python object for pickling",
+  "exported_without_attach": {
+   "did": "the exported model imported and Run[0].value(0) read without nalm.attach (PathTab Reference None, as exported)",
+   "returncode": -11,
+   "stderr_tail": []
+  }
+ }
+}

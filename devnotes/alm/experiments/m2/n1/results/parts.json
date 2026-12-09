@@ -1,0 +1,98 @@
+{
+ "K/100/first": {
+  "wall_s": 0.16017598600046767,
+  "total_ir": 720428995,
+  "ms": {
+   "valuation": 153.64877178190295,
+   "receipts_margin": 0.9940071813616703,
+   "book_update": 0.8260254860457629,
+   "decision_funding": 0.8846401115124424,
+   "month_layer": 0.4469343792169999,
+   "runtime_and_unattributed": 3.375607060427847
+  }
+ },
+ "K/100/repeat": {
+  "wall_s": 0.0038854334998177364,
+  "total_ir": 16123747,
+  "ms": {
+   "valuation": 0.2813990568411401,
+   "receipts_margin": 1.0773499722065312,
+   "book_update": 0.8952838079240109,
+   "decision_funding": 0.9562241884552178,
+   "month_layer": 0.4844077085720593,
+   "runtime_and_unattributed": 0.19076876581877716
+  }
+ },
+ "C/100/first": {
+  "wall_s": 0.21657146399957128,
+  "total_ir": 977442266,
+  "ms": {
+   "valuation": 155.93415467598163,
+   "receipts_margin": 14.462720463962855,
+   "book_update": 28.430775781173967,
+   "decision_funding": 3.854546349864111,
+   "month_layer": 4.164096766752388,
+   "runtime_and_unattributed": 9.725169961836349
+  }
+ },
+ "C/100/repeat": {
+  "wall_s": 0.03197080600057234,
+  "total_ir": 269122779,
+  "ms": {
+   "valuation": 1.6452092176167974,
+   "receipts_margin": 7.754307176014413,
+   "book_update": 15.243395542971498,
+   "decision_funding": 2.0666469005957415,
+   "month_layer": 2.232614916433151,
+   "runtime_and_unattributed": 3.028632246940737
+  }
+ },
+ "K/5000/first": {
+  "wall_s": 0.6839778550001938,
+  "total_ir": 4198093121,
+  "ms": {
+   "valuation": 649.0068808078477,
+   "receipts_margin": 12.863204230922362,
+   "book_update": 9.138379953696845,
+   "decision_funding": 10.044957012300815,
+   "month_layer": 0.32825581698876527,
+   "runtime_and_unattributed": 2.5961771784373724
+  }
+ },
+ "K/5000/repeat": {
+  "wall_s": 0.0629773535001732,
+  "total_ir": 228156901,
+  "ms": {
+   "valuation": 7.915769610738015,
+   "receipts_margin": 21.792647239643276,
+   "book_update": 15.482105943245438,
+   "decision_funding": 17.011311587790008,
+   "month_layer": 0.5561260705789256,
+   "runtime_and_unattributed": 0.21939304817752878
+  }
+ },
+ "C/5000/first": {
+  "wall_s": 1.7222268839996104,
+  "total_ir": 8218726672,
+  "ms": {
+   "valuation": 915.0448361110563,
+   "receipts_margin": 195.8051368226836,
+   "book_update": 313.26942391152227,
+   "decision_funding": 29.13497545735619,
+   "month_layer": 97.5989496630729,
+   "runtime_and_unattributed": 171.3735620339192
+  }
+ },
+ "C/5000/repeat": {
+  "wall_s": 0.9386518379997142,
+  "total_ir": 4245607641,
+  "ms": {
+   "valuation": 91.08083937324274,
+   "receipts_margin": 206.58697331389467,
+   "book_update": 330.5193273671635,
+   "decision_funding": 30.73926708450144,
+   "month_layer": 102.97314941113224,
+   "runtime_and_unattributed": 176.75228144977962
+  }
+ }
+}

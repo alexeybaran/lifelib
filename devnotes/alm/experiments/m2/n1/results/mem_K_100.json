@@ -1,0 +1,154 @@
+{
+ "form": "K",
+ "n": 100,
+ "rss_mb": {
+  "start": 94.5703125,
+  "loaded": 402.7890625,
+  "item0_made": 402.9140625,
+  "item0_run": 588.08203125,
+  "item1_run": 588.08203125
+ },
+ "item_basicsize_mb": 0.40338134765625,
+ "table_bytes_mb": 5.01131534576416,
+ "kbook_mb": 2.8956985473632812,
+ "maxrss_mb": 588.0546875,
+ "fixed_caches": {
+  "buy_x": {
+   "entries": 5400,
+   "bytes": 54000
+  },
+  "class_value": {
+   "entries": 5400,
+   "bytes": 54000
+  },
+  "coll": {
+   "entries": 1800,
+   "bytes": 18000
+  },
+  "coll_pre": {
+   "entries": 1800,
+   "bytes": 18000
+  },
+  "coll_prev": {
+   "entries": 1800,
+   "bytes": 18000
+  },
+  "mtm_post": {
+   "entries": 1800,
+   "bytes": 18000
+  },
+  "mtm_pre": {
+   "entries": 1800,
+   "bytes": 18000
+  },
+  "vm": {
+   "entries": 1800,
+   "bytes": 18000
+  },
+  "vm_pre": {
+   "entries": 1800,
+   "bytes": 18000
+  },
+  "cash": {
+   "entries": 1200,
+   "bytes": 12000
+  },
+  "cash_call": {
+   "entries": 1200,
+   "bytes": 12000
+  },
+  "cash_pre": {
+   "entries": 1200,
+   "bytes": 12000
+  },
+  "cash_prev": {
+   "entries": 1200,
+   "bytes": 12000
+  },
+  "pre_sweep": {
+   "entries": 1200,
+   "bytes": 12000
+  },
+  "receipts": {
+   "entries": 1200,
+   "bytes": 12000
+  },
+  "sweep": {
+   "entries": 1200,
+   "bytes": 12000
+  },
+  "tcash": {
+   "entries": 1200,
+   "bytes": 12000
+  },
+  "cash_rep": {
+   "entries": 600,
+   "bytes": 6000
+  },
+  "closed": {
+   "entries": 600,
+   "bytes": 6000
+  },
+  "cohorts": {
+   "entries": 600,
+   "bytes": 6000
+  },
+  "collf": {
+   "entries": 600,
+   "bytes": 6000
+  },
+  "collf_pre": {
+   "entries": 600,
+   "bytes": 6000
+  },
+  "floor": {
+   "entries": 600,
+   "bytes": 6000
+  },
+  "fund": {
+   "entries": 600,
+   "bytes": 6000
+  },
+  "liq_pre": {
+   "entries": 600,
+   "bytes": 6000
+  },
+  "mv": {
+   "entries": 600,
+   "bytes": 6000
+  },
+  "need": {
+   "entries": 600,
+   "bytes": 6000
+  },
+  "pre": {
+   "entries": 600,
+   "bytes": 6000
+  },
+  "sold": {
+   "entries": 600,
+   "bytes": 6000
+  },
+  "trades": {
+   "entries": 600,
+   "bytes": 6000
+  },
+  "value": {
+   "entries": 600,
+   "bytes": 6000
+  },
+  "value_pre": {
+   "entries": 600,
+   "bytes": 6000
+  },
+  "coll_open": {
+   "entries": 3,
+   "bytes": 30
+  },
+  "cash_open": {
+   "entries": 2,
+   "bytes": 20
+  }
+ },
+ "fixed_cache_mb": 0.4005908966064453
+}

@@ -1,0 +1,246 @@
+{
+ "form": "C",
+ "n": 100,
+ "rss_mb": {
+  "start": 94.59375,
+  "loaded": 406.38671875,
+  "item0_made": 409.7890625,
+  "item0_run": 605.1328125,
+  "item1_run": 616.6640625
+ },
+ "item_basicsize_mb": 16.944168090820312,
+ "table_bytes_mb": 5.01131534576416,
+ "kbook_mb": null,
+ "maxrss_mb": 616.6484375,
+ "fixed_caches": {
+  "pv_u": {
+   "entries": 325141,
+   "bytes": 3251410
+  },
+  "pvc_u": {
+   "entries": 325141,
+   "bytes": 3251410
+  },
+  "pvd_u": {
+   "entries": 325141,
+   "bytes": 3251410
+  },
+  "trade": {
+   "entries": 325141,
+   "bytes": 3251410
+  },
+  "units": {
+   "entries": 325141,
+   "bytes": 3251410
+  },
+  "hsk": {
+   "entries": 27045,
+   "bytes": 270450
+  },
+  "xit": {
+   "entries": 27045,
+   "bytes": 270450
+  },
+  "at": {
+   "entries": 5409,
+   "bytes": 54090
+  },
+  "buy_x": {
+   "entries": 5409,
+   "bytes": 54090
+  },
+  "class_value": {
+   "entries": 5409,
+   "bytes": 54090
+  },
+  "fct": {
+   "entries": 5409,
+   "bytes": 54090
+  },
+  "hcls": {
+   "entries": 5409,
+   "bytes": 54090
+  },
+  "hsbar": {
+   "entries": 5409,
+   "bytes": 54090
+  },
+  "hsv": {
+   "entries": 5409,
+   "bytes": 54090
+  },
+  "lvs": {
+   "entries": 5409,
+   "bytes": 54090
+  },
+  "newc": {
+   "entries": 5409,
+   "bytes": 54090
+  },
+  "newsel": {
+   "entries": 5409,
+   "bytes": 54090
+  },
+  "xf": {
+   "entries": 5409,
+   "bytes": 54090
+  },
+  "xx": {
+   "entries": 3005,
+   "bytes": 30050
+  },
+  "coll": {
+   "entries": 1803,
+   "bytes": 18030
+  },
+  "coll_pre": {
+   "entries": 1803,
+   "bytes": 18030
+  },
+  "coll_prev": {
+   "entries": 1803,
+   "bytes": 18030
+  },
+  "mtm_post": {
+   "entries": 1803,
+   "bytes": 18030
+  },
+  "mtm_pre": {
+   "entries": 1803,
+   "bytes": 18030
+  },
+  "vm": {
+   "entries": 1803,
+   "bytes": 18030
+  },
+  "vm_pre": {
+   "entries": 1803,
+   "bytes": 18030
+  },
+  "cash": {
+   "entries": 1202,
+   "bytes": 12020
+  },
+  "cash_call": {
+   "entries": 1202,
+   "bytes": 12020
+  },
+  "cash_pre": {
+   "entries": 1202,
+   "bytes": 12020
+  },
+  "cash_prev": {
+   "entries": 1202,
+   "bytes": 12020
+  },
+  "pre_sweep": {
+   "entries": 1202,
+   "bytes": 12020
+  },
+  "receipts": {
+   "entries": 1202,
+   "bytes": 12020
+  },
+  "sweep": {
+   "entries": 1202,
+   "bytes": 12020
+  },
+  "tcash": {
+   "entries": 1202,
+   "bytes": 12020
+  },
+  "cash_rep": {
+   "entries": 601,
+   "bytes": 6010
+  },
+  "collf": {
+   "entries": 601,
+   "bytes": 6010
+  },
+  "cost": {
+   "entries": 601,
+   "bytes": 6010
+  },
+  "floor": {
+   "entries": 601,
+   "bytes": 6010
+  },
+  "fnet": {
+   "entries": 601,
+   "bytes": 6010
+  },
+  "fs": {
+   "entries": 601,
+   "bytes": 6010
+  },
+  "hsum": {
+   "entries": 601,
+   "bytes": 6010
+  },
+  "liq_pre": {
+   "entries": 601,
+   "bytes": 6010
+  },
+  "mv": {
+   "entries": 601,
+   "bytes": 6010
+  },
+  "need": {
+   "entries": 601,
+   "bytes": 6010
+  },
+  "sold": {
+   "entries": 601,
+   "bytes": 6010
+  },
+  "value": {
+   "entries": 601,
+   "bytes": 6010
+  },
+  "value_pre": {
+   "entries": 601,
+   "bytes": 6010
+  },
+  "vsum_pre": {
+   "entries": 601,
+   "bytes": 6010
+  },
+  "birth": {
+   "entries": 541,
+   "bytes": 5410
+  },
+  "book": {
+   "entries": 541,
+   "bytes": 5410
+  },
+  "grow": {
+   "entries": 541,
+   "bytes": 5410
+  },
+  "prow": {
+   "entries": 541,
+   "bytes": 5410
+  },
+  "units0": {
+   "entries": 541,
+   "bytes": 5410
+  },
+  "tau": {
+   "entries": 9,
+   "bytes": 90
+  },
+  "w": {
+   "entries": 9,
+   "bytes": 90
+  },
+  "coll_open": {
+   "entries": 3,
+   "bytes": 30
+  },
+  "cash_open": {
+   "entries": 2,
+   "bytes": 20
+  }
+ },
+ "fixed_cache_mb": 16.934185028076172
+}
