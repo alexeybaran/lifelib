@@ -41,6 +41,19 @@ and `dv01_sec` built on one of them. They carry what real liability models conta
 of interdependent variables, policy-level heterogeneity, data-dependent branches, account
 mechanics, guarantees and riders, lags, and nested or scenario-dependent calculations.
 
+Also part of the representative set (owner, 2026-12-09):
+- **The UK models** under `lifelib/libraries/uklib/products/` (with-profits, unit-linked bond,
+  pension annuity, whole of life, term assurance, critical illness, income protection), in
+  their scalar and SEC forms. With-profits in particular carries bonus mechanics, smoothing,
+  guarantees and management discretion.
+- **The DV01 model** (`uslib/products/fixed_deferred_annuity/dv01_sec`): a nested model, with
+  valuations at several dates under shocked curves on top of a policy projection, a market
+  Space, items per policy, date, scenario and shock, and collection of results across items.
+- **The Bermuda EBS models** (`devnotes/alm/core/frameworks/bermuda/` on the `almcore`
+  libraries, and the Milestone II asset model `devnotes/alm/m2/`): asset–liability projection
+  with a book that grows and merges, collateral and FX, decisions and funding inside the time
+  loop, a best-estimate solve over funding trials, and stresses.
+
 ## Workloads that define performance
 
 Speed matters as throughput of many valuations, end to end, not as one run:
