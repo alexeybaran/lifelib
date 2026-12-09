@@ -54,6 +54,13 @@ cores, and keep memory bounded. Savings specific to a test set-up do not count.
 - **Transparent**: every reported number can be traced to the formula and inputs that
   produced it; calculations stay granular (per instrument, per policy); aggregation only
   limits what is exported, and detail is available on request.
+- **Declarative, recursive model definition** (owner, 2026-12-09): complex projection models
+  such as liabilities are much easier to maintain when each variable is defined by its
+  relationship to other variables (for example `x(t)` in terms of `x(t-1)` and `y(t)`), with
+  the order of calculation worked out by the platform. Sequential code, which can only be
+  understood and changed as a whole, is what to avoid. The owner is not sure whether another
+  form gives the same maintainability; any alternative must show that a single relationship
+  can be read, changed and tested on its own.
 - **Composable**: models are assembled from library building blocks by ordinary means of the
   platform, not through a bespoke construction layer; a new instrument type, liability
   product, strategy or regulatory regime is added without editing the core.
