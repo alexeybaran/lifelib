@@ -64,6 +64,10 @@ def unsupported(inst, model):
                     out.append(f"call of Cell {f.id} with {len(n.args)} positional arguments for "
                                f"{len(c.params)} parameters")
     for n in ast.walk(inst.fdef):
+        if isinstance(n, ast.Assign) and any(isinstance(tg, ast.Name) and tg.id == model.time_param
+                                             for tg in n.targets) and inst.kind == TIME:
+            out.append(f"assignment to the month parameter {model.time_param} inside a Cell of the month")
+    for n in ast.walk(inst.fdef):
         if isinstance(n, ast.Subscript):
             for m in ast.walk(n.value):
                 if isinstance(m, ast.Name) and m.id == model.item_param:

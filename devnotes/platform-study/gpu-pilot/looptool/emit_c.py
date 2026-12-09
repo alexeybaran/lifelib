@@ -289,7 +289,11 @@ class Trans:
                     raise Unsupported("assignment target")
                 nm = s.targets[0].id
                 c, t = self.ex(s.value)
-                out.append(f"{ind}l_{nm} = {cast(c, t, self.inst.locals[nm])};")
+                if nm in self.inst.locals:
+                    out.append(f"{ind}l_{nm} = {cast(c, t, self.inst.locals[nm])};")
+                else:                              # a parameter reassigned (keyed Cells): the C argument
+                    tgt, tt = self.ex(ast.Name(id=nm, ctx=ast.Load()))
+                    out.append(f"{ind}{tgt} = {cast(c, t, tt)};")
                 continue
             if isinstance(s, (ast.Pass, ast.Expr)):
                 continue
