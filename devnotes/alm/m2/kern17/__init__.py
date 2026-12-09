@@ -3,8 +3,9 @@
 
 
 def load():
+    import os
     import sys
-    b = '/root/alm_build/m2/a2/kern17'
+    b = os.environ.get('ALM_KERN17', '/root/alm_build/m2/a2/kern17')
     if b not in sys.path:
         sys.path.insert(0, b)
     import importlib

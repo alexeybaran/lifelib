@@ -1,0 +1,58 @@
+{
+ "kind": "live",
+ "n": 100,
+ "nthreads": 1,
+ "shared": {
+  "receipts_nonzero": 5617,
+  "maturing": 100,
+  "netting_rows": 25,
+  "derivative_rows": 25
+ },
+ "fill": [
+  18871,
+  0
+ ],
+ "fill_s": 0.02499245999933919,
+ "first": {
+  "months_differing": 0,
+  "value_maxabs": 0.0,
+  "cash_maxabs": 0.0
+ },
+ "repeat": {
+  "months_differing": 0,
+  "value_maxabs": 0.0,
+  "cash_maxabs": 0.0
+ },
+ "bermuda": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "table_vs_lazy": {
+  "o_pv": {
+   "common": 18871,
+   "lazy_only": 0,
+   "this_only": 0,
+   "differing": 0
+  },
+  "o_pvc": {
+   "common": 18871,
+   "lazy_only": 0,
+   "this_only": 0,
+   "differing": 0
+  },
+  "o_pvd": {
+   "common": 18871,
+   "lazy_only": 0,
+   "this_only": 0,
+   "differing": 0
+  }
+ },
+ "n_valued": 36703,
+ "all_equal": true
+}

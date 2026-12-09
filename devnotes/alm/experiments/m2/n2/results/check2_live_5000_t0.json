@@ -1,0 +1,33 @@
+{
+ "kind": "live",
+ "n": 5000,
+ "nthreads": 0,
+ "shared": {
+  "receipts_nonzero": 275056,
+  "maturing": 5000,
+  "netting_rows": 1249,
+  "derivative_rows": 1249
+ },
+ "first": {
+  "months_differing": 0,
+  "value_maxabs": 0.0,
+  "cash_maxabs": 0.0
+ },
+ "repeat": {
+  "months_differing": 0,
+  "value_maxabs": 0.0,
+  "cash_maxabs": 0.0
+ },
+ "bermuda": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "n_valued": 950274,
+ "all_equal": true
+}

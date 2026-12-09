@@ -1,0 +1,8 @@
+
+test_guards.py::test_not_attached_raises[cy] PASSED                      [ 20%]
+test_guards.py::test_not_attached_raises[exported] PASSED                [ 40%]
+test_guards.py::test_shared_book_kernel PASSED                           [ 60%]
+test_guards.py::test_shared_book_model[cy] PASSED                        [ 80%]
+test_guards.py::test_shared_book_model[exported] PASSED                  [100%]
+
+============================== 5 passed in 3.36s ===============================

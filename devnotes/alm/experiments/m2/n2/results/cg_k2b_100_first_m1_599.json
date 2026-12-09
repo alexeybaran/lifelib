@@ -1,0 +1,80 @@
+{
+ "total_ir": 82323316,
+ "by_object": {
+  "context.cpython-313-x86_64-linux-gnu.so": 30292693,
+  "kbook.cpython-313-x86_64-linux-gnu.so": 25047693,
+  "libm.so.6": 18213714,
+  "libc.so.6": 3652614,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so": 2663942,
+  "???": 1394576,
+  "libscipy_openblas64_-4b78795a.so": 1056283,
+  "python3.13": 1703
+ },
+ "python_self_share": 2.0686727439404894e-05,
+ "watched_calls": {
+  "PyNumber_Add": 1,
+  "PyFloat_FromDouble": 1
+ },
+ "watched_callers": {
+  "PyNumber_Add <- _PyEval_EvalFrameDefault'2": 1,
+  "PyFloat_FromDouble <- 0x000000000c1a1030": 1
+ },
+ "cross_into_python": {
+  "scipy_cblas_ddot64_": 14576,
+  "PyErr_Occurred": 2,
+  "_PyUnicode_AsUTF8String": 1,
+  "PyUnicode_AsEncodedString": 1,
+  "PyFloat_FromDouble": 1,
+  "object_dealloc": 1
+ },
+ "cell_self_ir": {
+  "value": 288
+ },
+ "kernel_self_ir": {
+  "_ensure_c": 16378273,
+  "k_pre": 3150293,
+  "k_close": 2051509,
+  "k_decide": 1341444,
+  "k_vpre": 603350,
+  "_trade_cash": 585034,
+  "k_fund": 356514,
+  "_ps_from": 82290,
+  "_union_order": 70610,
+  "_ps_resize": 55332,
+  "k_mtm_pre": 50316,
+  "k_mtm_post": 50316,
+  "_slot_for": 37550,
+  "k_tc": 33544,
+  "k_rec": 33544,
+  "_chk": 27552,
+  "dot2": 10800,
+  "k_mv": 24
+ },
+ "other_self_ir": {
+  "context.cpython-313-x86_64-linux-gnu.so:__pyx_f_7almcore_9marketlib_7context_13MarketContext__lnp_plain": 14551811,
+  "context.cpython-313-x86_64-linux-gnu.so:__pyx_f_7almcore_9marketlib_7context_13MarketContext__spread_value": 9668128,
+  "libm.so.6:__ieee754_exp_fma": 7657992,
+  "libm.so.6:__ieee754_log_fma": 5881324,
+  "context.cpython-313-x86_64-linux-gnu.so:__pyx_f_7almcore_9marketlib_7context_13MarketContext_df_spread.part.0": 4745100,
+  "libm.so.6:exp@GLIBC_2.2.5": 4041718,
+  "libc.so.6:__memset_avx2_unaligned_erms": 3189311,
+  "context.cpython-313-x86_64-linux-gnu.so:__pyx_f_7almcore_9marketlib_7context_13MarketContext_df": 1327654,
+  "libscipy_openblas64_-4b78795a.so:dot_compute": 747688,
+  "libm.so.6:log@GLIBC_2.2.5": 632680,
+  "???:0x000000000988f190": 425444,
+  "???:0x000000000486b400": 425444,
+  "libc.so.6:_int_malloc": 334105,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_f_11NK2_nomx_cy_11_mx_classes__mx_dense_formula_12": 258768,
+  "???:0x000000000486b340": 253072,
+  "???:0x000000000988f2f0": 253072,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_f_11NK2_nomx_cy_11_mx_classes__mx_dense_formula_2'2": 242604,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_f_11NK2_nomx_cy_11_mx_classes__mx_dense_formula_25'2": 223054,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_f_11NK2_nomx_cy_11_mx_classes__mx_dense_formula_4": 210848,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_f_11NK2_nomx_cy_11_mx_classes__mx_cache_entry_10'2": 197433,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_f_11NK2_nomx_cy_11_mx_classes__mx_cache_entry_12": 145557,
+  "libscipy_openblas64_-4b78795a.so:scipy_cblas_ddot64_": 131184,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_f_11NK2_nomx_cy_11_mx_classes__mx_held__c_Run_mx_ta_3": 123000,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_f_11NK2_nomx_cy_11_mx_classes__mx_cache_entry_1'2": 120782,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_f_11NK2_nomx_cy_11_mx_classes__mx_cache_entry_15_inbounds.constprop.0": 111414
+ }
+}

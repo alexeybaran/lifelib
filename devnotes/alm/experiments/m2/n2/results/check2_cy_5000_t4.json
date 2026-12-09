@@ -1,0 +1,58 @@
+{
+ "kind": "cy",
+ "n": 5000,
+ "nthreads": 4,
+ "shared": {
+  "receipts_nonzero": 275056,
+  "maturing": 5000,
+  "netting_rows": 1249,
+  "derivative_rows": 1249
+ },
+ "fill": [
+  935314,
+  0
+ ],
+ "fill_s": 0.10549457299930509,
+ "first": {
+  "months_differing": 0,
+  "value_maxabs": 0.0,
+  "cash_maxabs": 0.0
+ },
+ "repeat": {
+  "months_differing": 0,
+  "value_maxabs": 0.0,
+  "cash_maxabs": 0.0
+ },
+ "bermuda": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "table_vs_lazy": {
+  "o_pv": {
+   "common": 935314,
+   "lazy_only": 0,
+   "this_only": 0,
+   "differing": 0
+  },
+  "o_pvc": {
+   "common": 935314,
+   "lazy_only": 0,
+   "this_only": 0,
+   "differing": 0
+  },
+  "o_pvd": {
+   "common": 935314,
+   "lazy_only": 0,
+   "this_only": 0,
+   "differing": 0
+  }
+ },
+ "n_valued": 950274,
+ "all_equal": true
+}

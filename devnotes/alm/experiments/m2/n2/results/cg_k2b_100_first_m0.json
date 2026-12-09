@@ -1,0 +1,85 @@
+{
+ "total_ir": 947545,
+ "by_object": {
+  "python3.13": 840390,
+  "_multiarray_umath.cpython-313-x86_64-linux-gnu.so": 84445,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so": 12829,
+  "libc.so.6": 5109,
+  "kbook.cpython-313-x86_64-linux-gnu.so": 4023,
+  "libscipy_openblas64_-4b78795a.so": 620,
+  "cgctl.cpython-313-x86_64-linux-gnu.so": 73,
+  "???": 56
+ },
+ "python_self_share": 0.8869130226005097,
+ "watched_calls": {
+  "PyLong_FromLong": 6,
+  "PyNumber_Add": 1,
+  "PyFloat_FromDouble": 1
+ },
+ "watched_callers": {
+  "PyLong_FromLong <- 0x000000000c1a1050": 6,
+  "PyNumber_Add <- _PyEval_EvalFrameDefault'2": 1,
+  "PyFloat_FromDouble <- 0x000000000c1a1030": 1
+ },
+ "cross_into_python": {
+  "PyLong_FromLong": 6,
+  "PyObject_GetBuffer": 6,
+  "PyType_GenericAlloc": 6,
+  "scipy_cblas_ddot64_": 5,
+  "PyErr_Occurred": 2,
+  "PyUnicode_AsEncodedString": 1,
+  "_PyUnicode_AsUTF8String": 1,
+  "PyFloat_FromDouble": 1
+ },
+ "cell_self_ir": {
+  "fxf": 426,
+  "isdec": 426,
+  "csa_rate": 426,
+  "pay": 426,
+  "csa_ccy": 426,
+  "acc": 426,
+  "value": 284
+ },
+ "kernel_self_ir": {
+  "k_pre": 1900,
+  "k_open": 1322,
+  "k_close": 230,
+  "k_vpre": 91,
+  "k_mtm_post": 84,
+  "k_mtm_pre": 84,
+  "k_mtm_open": 78,
+  "k_tc": 56,
+  "k_rec": 56,
+  "_chk": 42,
+  "dot2": 36,
+  "k_mv": 24,
+  "_owned": 20
+ },
+ "other_self_ir": {
+  "python3.13:PyType_GenericAlloc": 802879,
+  "_multiarray_umath.cpython-313-x86_64-linux-gnu.so:_buffer_get_info": 49150,
+  "python3.13:PyUnicode_Concat": 34126,
+  "_multiarray_umath.cpython-313-x86_64-linux-gnu.so:_buffer_format_string": 27244,
+  "_multiarray_umath.cpython-313-x86_64-linux-gnu.so:_buffer_info_cmp": 7439,
+  "libc.so.6:__memset_avx2_unaligned_erms": 5023,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_memoryview___cinit__.constprop.0": 810,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__Pyx_ValidateAndInit_memviewslice.constprop.0": 768,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__Pyx_BufFmt_ProcessTypeChunk": 699,
+  "python3.13:_PyEval_EvalFrameDefault'2": 687,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_f_11NK2_nomx_cy_11_mx_classes__mx_dense_formula_12": 570,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_f_11NK2_nomx_cy_11_mx_classes__mx_dense_formula_4": 555,
+  "python3.13:_PyObject_Malloc": 544,
+  "_multiarray_umath.cpython-313-x86_64-linux-gnu.so:array_getbuffer": 540,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_f_11NK2_nomx_cy_11_mx_classes__mx_held__c_Run_mx_ta_3": 420,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__Pyx_BufFmt_CheckString": 420,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_f_11NK2_nomx_cy_11_mx_classes__mx_dense_formula_2": 414,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_memoryview_new": 402,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_f_11NK2_nomx_cy_11_mx_classes__mx_dense_formula_25": 384,
+  "python3.13:PyDict_GetItemRef": 374,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_f_11NK2_nomx_cy_11_mx_classes__mx_cache_entry_10": 324,
+  "libscipy_openblas64_-4b78795a.so:dot_compute": 273,
+  "libscipy_openblas64_-4b78795a.so:ddot_kernel_8.constprop.0": 267,
+  "python3.13:PyType_IsSubtype": 264,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_tp_vectorcall_memoryview": 264
+ }
+}
