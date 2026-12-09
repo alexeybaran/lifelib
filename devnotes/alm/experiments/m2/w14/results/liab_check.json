@@ -1,0 +1,33 @@
+{
+ "-1": {
+  "pv": 583978.17777187,
+  "pv_live_equal": true,
+  "cf_live_equal": true,
+  "collect_s": 0.02604893000170705,
+  "cf_sum": -738030.9123975437,
+  "n3_pv_equal": true,
+  "n3_cf_equal": true
+ },
+ "0": {
+  "pv": 535907.8094485773,
+  "pv_live_equal": true,
+  "cf_live_equal": true,
+  "collect_s": 0.0037375510000856593,
+  "cf_sum": -752441.4413354696
+ },
+ "1": {
+  "pv": 634945.6005664271,
+  "pv_live_equal": true,
+  "cf_live_equal": true,
+  "collect_s": 0.0035917780005547684,
+  "cf_sum": -725265.105344627
+ },
+ "2": {
+  "pv": 618187.8271290553,
+  "pv_live_equal": true,
+  "cf_live_equal": true,
+  "collect_s": 0.007156077999752597,
+  "cf_sum": -740905.9672095757
+ },
+ "load_s": 0.27760849700098333
+}

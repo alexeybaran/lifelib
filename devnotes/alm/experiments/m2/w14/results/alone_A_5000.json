@@ -1,0 +1,62 @@
+{
+ "wl": "A",
+ "n": 5000,
+ "all_equal": true,
+ "rows": [
+  {
+   "id": "A:base",
+   "equal": true,
+   "x_batch": "0x1.0a8ae223d3394p+19",
+   "x_alone": "0x1.0a8ae223d3394p+19",
+   "status": "converged",
+   "n_trials": 8
+  },
+  {
+   "id": "A:ir_up",
+   "equal": true,
+   "x_batch": "0x1.e856cc665c0c6p+18",
+   "x_alone": "0x1.e856cc665c0c6p+18",
+   "status": "converged",
+   "n_trials": 8
+  },
+  {
+   "id": "A:ir_down",
+   "equal": true,
+   "x_batch": "0x1.223876f37b967p+19",
+   "x_alone": "0x1.223876f37b967p+19",
+   "status": "converged",
+   "n_trials": 8
+  },
+  {
+   "id": "A:spread",
+   "equal": true,
+   "x_batch": "0x1.019619580048cp+19",
+   "x_alone": "0x1.019619580048cp+19",
+   "status": "converged",
+   "n_trials": 9
+  },
+  {
+   "id": "A:fx",
+   "equal": true,
+   "x_batch": "0x1.0a7478ac342fdp+19",
+   "x_alone": "0x1.0a7478ac342fdp+19",
+   "status": "converged",
+   "n_trials": 8
+  },
+  {
+   "id": "A:lapse_up",
+   "equal": true,
+   "x_batch": "0x1.1eb6789e395dbp+19",
+   "x_alone": "0x1.1eb6789e395dbp+19",
+   "status": "converged",
+   "n_trials": 8
+  }
+ ],
+ "env": {
+  "W14_BUILD": null,
+  "W14_MAXTR": null,
+  "W14_GEN": null,
+  "MALLOC_MMAP_THRESHOLD_": "131072",
+  "W14_TRIM": "1"
+ }
+}

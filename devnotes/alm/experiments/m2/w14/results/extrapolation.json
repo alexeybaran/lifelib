@@ -1,0 +1,93 @@
+{
+ "inputs": {
+  "once_s": 1.1364494150002429,
+  "base_s": 0.8550018280002405,
+  "rate_stress_s": 1.062584505501036,
+  "asset_stress_s": 0.8733205140006248,
+  "liability_only_s": 0.15961919800065516,
+  "forward_rate_extra_s": 0.23453647299993463,
+  "fwd_base_points": [
+   [
+    12,
+    0.352806677999979
+   ],
+   [
+    60,
+    0.27950692100057495
+   ],
+   [
+    120,
+    0.14184159400065255
+   ]
+  ],
+  "fwd_stress_points": [
+   [
+    12,
+    0.8475940319995061
+   ],
+   [
+    60,
+    0.6474046679995809
+   ],
+   [
+    120,
+    0.4588475440004913
+   ]
+  ],
+  "outer_s": 0.9919470050008385,
+  "proc_eff_4": 0.7833896926734247,
+  "peak_mb_per_worker_above_shared": 353.61328125,
+  "shared_setup_mb": 401.296875
+ },
+ "one_date_1p10": {
+  "valuations": 11,
+  "serial_s": 10.054309717008437,
+  "composition": "base, 4 rate, 4 asset-only, 2 liability-only"
+ },
+ "table": [
+  {
+   "case": "1 + 10 stresses at one date",
+   "valuations": 11,
+   "serial_s": 10.054309717008437,
+   "wall_4_cores_s": 3.982370284719237,
+   "wall_32_cores_s": 2.1990339205012788,
+   "wall_128_cores_s": 2.1990339205012788
+  },
+  {
+   "case": "30 annual dates x (1 + 2 asset stresses (as WL-B)) x 100 outer",
+   "valuations": 9000,
+   "per_outer_s": 32.003133122026156,
+   "serial_s": 3201.449761617616,
+   "wall_4_cores_s": 1021.6657787174316,
+   "mem_4_cores_gb": 1.773193359375,
+   "wall_32_cores_s": 127.70822233967895,
+   "mem_32_cores_gb": 11.442306518554688,
+   "wall_128_cores_s": 31.92705558491974,
+   "mem_128_cores_gb": 44.59355163574219
+  },
+  {
+   "case": "30 annual dates x (1 + 10 stresses (4 rate, 6 asset or liability)) x 100 outer",
+   "valuations": 33000,
+   "per_outer_s": 165.5623098180631,
+   "serial_s": 16557.36743122131,
+   "wall_4_cores_s": 5283.886035925819,
+   "mem_4_cores_gb": 1.773193359375,
+   "wall_32_cores_s": 660.4857544907273,
+   "mem_32_cores_gb": 11.442306518554688,
+   "wall_128_cores_s": 165.12143862268184,
+   "mem_128_cores_gb": 44.59355163574219
+  },
+  {
+   "case": "30 annual dates x (1 + 10 stresses (4 rate, 6 asset or liability)) x 1,000 outer",
+   "valuations": 330000,
+   "per_outer_s": 165.5623098180631,
+   "serial_s": 165563.4462674781,
+   "wall_4_cores_s": 52835.59632450299,
+   "mem_4_cores_gb": 1.773193359375,
+   "wall_32_cores_s": 6604.449540562874,
+   "mem_32_cores_gb": 11.442306518554688,
+   "wall_128_cores_s": 1651.1123851407185,
+   "mem_128_cores_gb": 44.59355163574219
+  }
+ ]
+}

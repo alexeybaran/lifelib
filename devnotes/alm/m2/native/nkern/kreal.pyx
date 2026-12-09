@@ -935,30 +935,35 @@ def fill_need(WTab tb):
     return out
 
 
-def fill_open(WTab tb, int nthreads=1):
+def fill_open(WTab tb, int nthreads=1, int t_from=-1):
     """N2's table fill on the real-state table: value every opening row a run can hold, for
     months -1 .. T - 1, into the table before the first run, in ``nthreads`` threads that split
     the months (balanced by row count; each thread its own cursors and scratch memo, the GIL
     released).  The same values as the runs' lazy valuation.  A Scaled opening only (the rows a
-    run can hold follow from the weights).  Returns the row-months valued."""
+    run can hold follow from the weights).  ``t_from`` (W14): months t_from .. T - 1 only (a
+    forward valuation from month t_from).  Returns the row-months valued."""
     import threading, time
     cdef int t, k, T = tb.T
     if tb.op_kind != 0:
         raise ValueError('kreal.fill_open: a Scaled opening only (opening weights)')
+    if not -1 <= t_from < T:
+        raise ValueError(f'kreal.fill_open: t_from {t_from}')
     t0_ = time.perf_counter()
     need = fill_need(tb)
+    for t in range(-1, t_from):
+        need[t + 1] = 0
     tot = float(sum(need))
-    cuts = [-1]
+    cuts = [t_from]
     acc = 0.0
     k = 1
-    for t in range(-1, T):
+    for t in range(t_from, T):
         acc += need[t + 1]
         if k < nthreads and acc >= tot * k / nthreads:
             cuts.append(t + 1)
             k += 1
     cuts.append(T)
     if nthreads <= 1:
-        out = [_fill_range(tb, -1, T)]
+        out = [_fill_range(tb, t_from, T)]
     else:
         out = [None] * (len(cuts) - 1)
 
@@ -1542,6 +1547,124 @@ cpdef int k_open(WBook bk, long long path, double key, double target, double cas
     bk.reg_lo[0] = bk.ncoh
     bk.cash0 = cash0
     return 0
+
+
+cpdef int k_open_from(WBook bk, long long path, double key, WBook src, int v,
+                      double lam) except -1:
+    """W14: start this run at month v from the state of the run ``src`` after its month v - 1
+    (a forward valuation: the outer run's book held at v), every cohort's units (and encumbered
+    units) times ``lam`` (the trial's scale; 1.0 copies the bits), the cohort order and ids, and
+    the simple policy's target shares and tenors.  The table may be another path's (a stressed
+    market from v) but must hold the same source books (rows), checked.  Cash and collateral
+    after month v - 1 are Cells' state: the run's Cells read them scaled the same way.  Months
+    before v are not this run's (reading them raises in the Cells; the kernel holds nothing)."""
+    _owned(bk, path, key)
+    cdef WTab tb = bk.tb
+    cdef WTab ts
+    cdef int j, ci, si, r, n, s
+    cdef double *u
+    cdef double *e
+    cdef double x
+    cdef Coh *c
+    cdef Coh *d
+    if src is None or src is bk:
+        raise ValueError('kreal.k_open_from: the source run book is None or this book')
+    ts = src.tb
+    if not 1 <= v < bk.T or src.last < v - 1:
+        raise ValueError(f'kreal.k_open_from: month {v}: the source run must have closed month '
+                         f'{v - 1} (it closed {src.last})')
+    if ts is not tb:
+        if ts.nsrc != tb.nsrc or ts.nrow != tb.nrow or ts.T != tb.T or ts.C != tb.C:
+            raise ValueError('kreal.k_open_from: the source run\'s table holds other books')
+        for s in range(tb.nsrc):
+            if ts.books[s] is not tb.books[s] or ts.src[s].roff != tb.src[s].roff:
+                raise ValueError('kreal.k_open_from: the source run\'s table holds other books '
+                                 '(the same book item is needed: rows are global)')
+    if tb.op_kind != 0 or ts.op_kind != 0:
+        raise ValueError('kreal.k_open_from: the simple policy\'s tables only')
+    bk.ncoh = 0
+    bk.opened = 1
+    bk.held_months = 0
+    for j in range(bk.NS):
+        bk.mtm0[j] = 0.0
+    bk.ord_lo[v] = 0
+    bk.ord_n[v] = 0
+    bk.nord = 0
+    for j in range(src.ord_n[v]):
+        si = src.ordv[src.ord_lo[v] + j]
+        d = &src.coh[si]
+        n = d.n
+        ci = _new_coh(bk, d.id, n, d.born)
+        c = &bk.coh[ci]
+        for r in range(n):
+            c.g[r] = d.g[r]
+        c.hasder = d.hasder
+        if d.ws >= 0:
+            _whole(bk, ci, d.ws)
+        u = _alloc(bk, n)
+        for r in range(n):
+            u[r] = d.u[v][r] * lam
+        c.u[v] = u
+        if d.e[v] != NULL:
+            e = _alloc(bk, n)
+            for r in range(n):
+                x = u[r] if u[r] > 0.0 else 0.0
+                e[r] = d.e[v][r] * lam
+                if e[r] > x:
+                    e[r] = x
+            c.e[v] = e
+        if bk.nord == bk.capord:
+            bk.capord *= 2
+            bk.ordv = <int *>realloc(bk.ordv, bk.capord * sizeof(int))
+        bk.ordv[bk.nord] = ci
+        bk.nord += 1
+        bk.ord_n[v] += 1
+    bk.reg_lo[v] = bk.ncoh
+    for j in range(16):
+        bk.w[j] = src.w[j]
+        bk.tau[j] = src.tau[j]
+    bk.w_month = src.w_month
+    bk.tr_lo[v - 1] = 0
+    bk.tr_n[v - 1] = 0
+    bk.last = v - 1
+    bk.pre_t = v - 1
+    bk.plan_t = v - 1
+    bk.cash0 = 0.0
+    bk.vopen_mv = 0.0
+    return 0
+
+
+def state_mv(WTab tb, WBook src, int v):
+    """W14: the value at month v - 1, on the table ``tb`` (a forward valuation's market), of the
+    units the run ``src`` holds after its month v - 1: each cohort's ``u @ pv`` in the run's
+    order, as k_close sums its closing value (rows held valued on ``tb`` if needed)."""
+    cdef int j, ci, r, t = v - 1
+    cdef double mv = 0.0
+    cdef double *buf
+    cdef const double *row
+    cdef Coh *c
+    cdef Src *S
+    if src is None or src.last < t or not 1 <= v < tb.T:
+        raise ValueError(f'kreal.state_mv: month {v}: the run must have closed month {t}')
+    for j in range(src.ord_n[v]):
+        ci = src.ordv[src.ord_lo[v] + j]
+        c = &src.coh[ci]
+        for r in range(c.n):
+            if c.u[v][r] != 0.0:
+                _val(tb, c.g[r], t)
+        buf = <double *>malloc(max(c.n, 1) * sizeof(double))
+        try:
+            if c.ws >= 0:
+                S = &tb.src[c.ws]
+                row = &S.pv[_ix(S, t - S.m0, 0)]
+            else:
+                for r in range(c.n):
+                    buf[r] = _pvq(tb, c.g[r], t, 0)
+                row = buf
+            mv = mv + _dot(c.n, c.u[v], row)
+        finally:
+            free(buf)
+    return mv
 
 
 cpdef double k_mtm_open(WBook bk, long long path, double key, int n) except? -1:

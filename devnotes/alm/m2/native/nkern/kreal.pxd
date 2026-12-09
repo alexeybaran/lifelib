@@ -204,6 +204,7 @@ cdef class WBook:
 
 cpdef double fma3(double x, double y, double s) noexcept
 cpdef int k_open(WBook bk, long long path, double key, double target, double cash0) except -1
+cpdef int k_open_from(WBook bk, long long path, double key, WBook src, int v, double lam) except -1
 cpdef double k_mtm_open(WBook bk, long long path, double key, int n) except? -1
 cpdef double k_mv_open(WBook bk, long long path, double key) except? -1
 cpdef double k_cash_open(WBook bk, long long path, double key, int k) except? -1

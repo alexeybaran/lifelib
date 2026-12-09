@@ -17,7 +17,7 @@ inc = [%r, numpy.get_include()]
 exts = [Extension('k17.vkern', ['k17/vkern.py'], extra_compile_args=['-O3'], include_dirs=inc)]
 setup(name='k17', ext_modules=cythonize(exts, language_level=3, include_path=inc,
       compiler_directives=dict(boundscheck=False, wraparound=False, cdivision=True,
-                               initializedcheck=False)),
+                               initializedcheck=False, freethreading_compatible=True)),
       script_args=['build_ext', '--inplace', '-q'])
 '''
 

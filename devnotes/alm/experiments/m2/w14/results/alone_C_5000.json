@@ -1,0 +1,62 @@
+{
+ "wl": "C",
+ "n": 5000,
+ "all_equal": true,
+ "rows": [
+  {
+   "id": "C:o0:v60:spread",
+   "equal": true,
+   "x_batch": "0x1.afd69b23b73abp+19",
+   "x_alone": "0x1.afd69b23b73abp+19",
+   "status": "converged",
+   "n_trials": 9
+  },
+  {
+   "id": "C:o1:v120:fx",
+   "equal": true,
+   "x_batch": "0x1.6bfb5c7c2aa07p+16",
+   "x_alone": "0x1.6bfb5c7c2aa07p+16",
+   "status": "converged",
+   "n_trials": 7
+  },
+  {
+   "id": "C:o2:v60:base",
+   "equal": true,
+   "x_batch": "0x1.be9e9fa248b03p+19",
+   "x_alone": "0x1.be9e9fa248b03p+19",
+   "status": "converged",
+   "n_trials": 6
+  },
+  {
+   "id": "C:o3:v60:spread",
+   "equal": true,
+   "x_batch": "0x1.afd092e7776edp+19",
+   "x_alone": "0x1.afd092e7776edp+19",
+   "status": "converged",
+   "n_trials": 9
+  },
+  {
+   "id": "C:o3:v120:fx",
+   "equal": true,
+   "x_batch": "0x1.5fb506914e8a1p+16",
+   "x_alone": "0x1.5fb506914e8a1p+16",
+   "status": "converged",
+   "n_trials": 9
+  },
+  {
+   "id": "C:o4:v120:base",
+   "equal": true,
+   "x_batch": "0x1.6dfe5c75f27c4p+16",
+   "x_alone": "0x1.6dfe5c75f27c4p+16",
+   "status": "converged",
+   "n_trials": 7
+  }
+ ],
+ "env": {
+  "W14_BUILD": null,
+  "W14_MAXTR": null,
+  "W14_GEN": null,
+  "MALLOC_MMAP_THRESHOLD_": "131072",
+  "W14_TRIM": "1"
+ }
+}
