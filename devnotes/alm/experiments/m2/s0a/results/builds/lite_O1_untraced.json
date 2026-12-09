@@ -1,0 +1,98 @@
+{
+ "args": {
+  "folder": "/root/alm_build/m2/s0a/b/lite_O1",
+  "model": "lite",
+  "book": "shipped",
+  "shocks": "",
+  "spec": "small",
+  "sample": "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_lite.py",
+  "locked": "ESG,Market,Data,Actual"
+ },
+ "compiler_args": [
+  "--log-level",
+  "INFO"
+ ],
+ "python": "/root/.venv-alm/bin/python",
+ "pythonpath": "/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a",
+ "modelx": "/home/user/alm_build/m2-modelx/modelx/__init__.py",
+ "modelx_cython": "/home/user/alm_build/m2-mxcy/modelx_cython/__init__.py",
+ "locked": [
+  "ESG",
+  "Market",
+  "Data"
+ ],
+ "cells_by_space_live": {
+  "Data": 70,
+  "ESG": 27,
+  "Market": 6,
+  "Valuation": 140
+ },
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.7452508710011898,
+  "export": 2.539529779998702,
+  "spec": 0.02675018599984469,
+  "compiler": 69.22099198100113,
+  "total": 73.53252281800087
+ },
+ "marks": {
+  "entry_start": 1796782663.9162672,
+  "trace_start": 1796782664.0191505,
+  "trace_end": 1796782664.2611206,
+  "compile_start": 1796782683.0957398,
+  "compile_end": 1796782732.5864575,
+  "entry_end": 1796782732.5866065
+ },
+ "cc": [
+  {
+   "start": 1796782686.9598064,
+   "end": 1796782690.6551325,
+   "rc": 0,
+   "what": "cc model_cy/_mx_sys.c",
+   "seconds": 3.695326089859009
+  },
+  {
+   "start": 1796782690.6592953,
+   "end": 1796782690.6803243,
+   "rc": 0,
+   "what": "link build/lib.linux-x86_64-cpython-313/model_cy/_mx_sys.cpython-313-x86_64-linux-gnu.so",
+   "seconds": 0.021028995513916016
+  },
+  {
+   "start": 1796782686.9592743,
+   "end": 1796782732.4218826,
+   "rc": 0,
+   "what": "cc model_cy/_mx_classes.c",
+   "seconds": 45.462608337402344
+  },
+  {
+   "start": 1796782732.4260185,
+   "end": 1796782732.4608908,
+   "rc": 0,
+   "what": "link build/lib.linux-x86_64-cpython-313/model_cy/_mx_classes.cpython-313-x86_64-linux-gnu.so",
+   "seconds": 0.03487229347229004
+  }
+ ],
+ "split": {
+  "startup": 0.10288333892822266,
+  "trace": 0.24197006225585938,
+  "translate": 18.834619283676147,
+  "cythonize": 3.863534450531006,
+  "cc_wall": 45.50161647796631,
+  "compile_tail": 0.12556672096252441
+ },
+ "c_lines": {
+  "_mx_classes.c": 252397,
+  "_mx_sys.c": 36918
+ },
+ "py_lines": {
+  "_mx_classes.py": 8619
+ },
+ "admitted_cells": {
+  "_c_Data": 70,
+  "_c_ESG": 27,
+  "_c_Market": 6,
+  "_c_Valuation": 140
+ },
+ "wall_start": 1796782659.129454
+}

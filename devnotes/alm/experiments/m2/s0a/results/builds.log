@@ -1,0 +1,700 @@
+== lite_O1 2026-12-09T02:17:38Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O1 S0A_ROUTES= args=--model lite --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_lite.py -- --log-level INFO
+[quiet-run] loadavg at start: 1.28 1.33 0.95
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.7452508710011898,
+  "export": 2.539529779998702,
+  "spec": 0.02675018599984469,
+  "compiler": 69.22099198100113,
+  "total": 73.53252281800087
+ },
+ "split": {
+  "startup": 0.10288333892822266,
+  "trace": 0.24197006225585938,
+  "translate": 18.834619283676147,
+  "cythonize": 3.863534450531006,
+  "cc_wall": 45.50161647796631,
+  "compile_tail": 0.12556672096252441
+ },
+ "c_lines": {
+  "_mx_classes.c": 252397,
+  "_mx_sys.c": 36918
+ }
+}
+== lite_O1 exit 0
+== full 2026-12-09T02:18:53Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O= S0A_ROUTES= args= -- --log-level INFO
+[quiet-run] loadavg at start: 1.88 1.51 1.04
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.611612906001028,
+  "export": 4.461408535000373,
+  "spec": 0.0010997519984812243,
+  "compiler": 395.87034874100027,
+  "total": 401.94446993400015
+ },
+ "split": {
+  "startup": 0.09392189979553223,
+  "trace": 129.26292943954468,
+  "translate": 60.48605012893677,
+  "cythonize": 12.487521648406982,
+  "cc_wall": 192.9104027748108,
+  "compile_tail": 0.14440107345581055
+ },
+ "c_lines": {
+  "_mx_classes.c": 548275,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== full exit 0
+== small_O3 2026-12-09T02:25:35Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O= S0A_ROUTES= args=--spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_small.py -- --log-level INFO
+[quiet-run] loadavg at start: 2.78 2.26 1.54
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.6582013689985615,
+  "export": 4.353755730000557,
+  "spec": 0.0011072199995396659,
+  "compiler": 323.95451035600126,
+  "total": 329.9675746749999
+ },
+ "split": {
+  "startup": 0.09166240692138672,
+  "trace": 50.4790472984314,
+  "translate": 56.60084581375122,
+  "cythonize": 14.717135906219482,
+  "cc_wall": 201.38796544075012,
+  "compile_tail": 0.13864469528198242
+ },
+ "c_lines": {
+  "_mx_classes.c": 532635,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== small_O3 exit 0
+== small_O1 2026-12-09T02:31:06Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O1 S0A_ROUTES= args=--spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_small.py -- --log-level INFO
+[quiet-run] loadavg at start: 3.99 3.87 2.54
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.73675044599986,
+  "export": 4.447495350999816,
+  "spec": 0.0012414730008458719,
+  "compiler": 242.16494565599896,
+  "total": 248.35043292599948
+ },
+ "split": {
+  "startup": 0.09985232353210449,
+  "trace": 44.249911069869995,
+  "translate": 54.77013659477234,
+  "cythonize": 10.150118350982666,
+  "cc_wall": 132.21622776985168,
+  "compile_tail": 0.14602351188659668
+ },
+ "c_lines": {
+  "_mx_classes.c": 532635,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== small_O1 exit 0
+== small_O0 2026-12-09T02:35:15Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O0 S0A_ROUTES= args=--spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_small.py -- --log-level INFO
+[quiet-run] loadavg at start: 4.02 3.95 2.89
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.7825493339987588,
+  "export": 4.622438897000393,
+  "spec": 0.0012286450000829063,
+  "compiler": 202.28535502500017,
+  "total": 208.6915719009994
+ },
+ "split": {
+  "startup": 0.1669309139251709,
+  "trace": 44.46223711967468,
+  "translate": 55.49439001083374,
+  "cythonize": 10.89210033416748,
+  "cc_wall": 90.52682542800903,
+  "compile_tail": 0.14274263381958008
+ },
+ "c_lines": {
+  "_mx_classes.c": 532635,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== small_O0 exit (driver stopped before writing this line; build finished, returncode in s0a_build.json)
+== lite_O0 2026-12-09T02:47:38Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O0 S0A_ROUTES= args=--shocks 60 --model lite --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_lite.py -- --log-level INFO
+[quiet-run] loadavg at start: 2.58 3.20 3.17
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.81526209599906,
+  "export": 2.2179201189992455,
+  "spec": 0.023309559001063462,
+  "compiler": 80.35543998200046,
+  "total": 84.41193175599983
+ },
+ "split": {
+  "startup": 0.09031081199645996,
+  "trace": 6.704155206680298,
+  "translate": 30.001451015472412,
+  "cythonize": 7.0167555809021,
+  "cc_wall": 35.87725377082825,
+  "compile_tail": 0.11569523811340332
+ },
+ "c_lines": {
+  "_mx_classes.c": 300161,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== lite_O0 exit 0
+== lite_O3 2026-12-09T02:49:03Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O= S0A_ROUTES= args=--shocks 60 --model lite --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_lite.py -- --log-level INFO
+[quiet-run] loadavg at start: 3.55 3.38 3.24
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.8523561169986351,
+  "export": 2.3265607290013577,
+  "spec": 0.02704234199882194,
+  "compiler": 127.86027407599977,
+  "total": 132.06623326399858
+ },
+ "split": {
+  "startup": 0.0867910385131836,
+  "trace": 6.569751977920532,
+  "translate": 30.703880310058594,
+  "cythonize": 5.73758339881897,
+  "cc_wall": 84.10545682907104,
+  "compile_tail": 0.13194656372070312
+ },
+ "c_lines": {
+  "_mx_classes.c": 300161,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== lite_O3 exit 0
+== lite_O1 2026-12-09T02:51:16Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O1 S0A_ROUTES= args=--shocks 60 --model lite --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_lite.py -- --log-level INFO
+[quiet-run] loadavg at start: 2.00 2.25 2.71
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.8464511099991796,
+  "export": 2.405953331001001,
+  "spec": 0.02784029399845167,
+  "compiler": 101.99339294900165,
+  "total": 106.27363768400028
+ },
+ "split": {
+  "startup": 0.0715184211730957,
+  "trace": 6.890308856964111,
+  "translate": 31.606926202774048,
+  "cythonize": 6.492388486862183,
+  "cc_wall": 56.306565284729004,
+  "compile_tail": 0.1443328857421875
+ },
+ "c_lines": {
+  "_mx_classes.c": 300161,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== lite_O1 exit 0
+== s1_O0 2026-12-09T02:59:38Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O0 S0A_ROUTES= args=--shocks 60 --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_small.py -- --log-level INFO
+[quiet-run] loadavg at start: 1.00 1.22 1.90
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.5047369690000778,
+  "export": 4.539004277999993,
+  "spec": 0.0013207960000727326,
+  "compiler": 156.0163937340003,
+  "total": 162.06145577700045
+ },
+ "split": {
+  "startup": 0.08125019073486328,
+  "trace": 7.282514810562134,
+  "translate": 52.456371545791626,
+  "cythonize": 9.463737964630127,
+  "cc_wall": 86.10582089424133,
+  "compile_tail": 0.140333890914917
+ },
+ "c_lines": {
+  "_mx_classes.c": 532635,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== s1_O0 exit 0
+== s1_O3 2026-12-09T03:11:29Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O= S0A_ROUTES= args=--shocks 60 --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_small.py -- --log-level INFO
+[quiet-run] loadavg at start: 1.08 1.16 1.76
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.6046358539988432,
+  "export": 4.539496068000517,
+  "spec": 0.001269762000447372,
+  "compiler": 261.3390896839992,
+  "total": 267.484491367999
+ },
+ "split": {
+  "startup": 0.09980297088623047,
+  "trace": 7.354748249053955,
+  "translate": 54.64140319824219,
+  "cythonize": 10.262082576751709,
+  "cc_wall": 188.39474964141846,
+  "compile_tail": 0.14714407920837402
+ },
+ "c_lines": {
+  "_mx_classes.c": 532635,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== s1_O3 exit 0
+== lite_j1_O0 2026-12-09T03:15:57Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O0 S0A_ROUTES= args=--shocks 60 --model lite --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_lite.py -- --log-level INFO -j 1
+[quiet-run] loadavg at start: 1.01 1.08 1.57
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.7990011149995553,
+  "export": 2.585204393000822,
+  "spec": 0.030742103999727988,
+  "compiler": 88.36099350400036,
+  "total": 92.77594111600047
+ },
+ "split": {
+  "startup": 0.09347939491271973,
+  "trace": 7.149868726730347,
+  "translate": 32.17972731590271,
+  "cythonize": 6.586500406265259,
+  "cc_wall": 40.535815715789795,
+  "compile_tail": 1.318340539932251
+ },
+ "c_lines": {
+  "_mx_classes.c": 300161,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== lite_j1_O0 exit 0
+== lite_collect_O0 2026-12-09T03:17:30Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O0 S0A_ROUTES=collect args=--shocks 60 --model lite --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_lite.py -- --log-level INFO
+[quiet-run] loadavg at start: 1.17 1.14 1.55
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.7543095910004922,
+  "export": 2.603551685999264,
+  "spec": 0.02506442200137826,
+  "compiler": 78.57602122099888,
+  "total": 82.95894692000002
+ },
+ "split": {
+  "startup": 0.09334564208984375,
+  "trace": 4.034459829330444,
+  "translate": 30.984877347946167,
+  "cythonize": 5.98137092590332,
+  "cc_wall": 36.86094641685486,
+  "compile_tail": 0.13832998275756836
+ },
+ "c_lines": {
+  "_mx_classes.c": 300077,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== lite_collect_O0 exit 0
+== lite_twins_O0 2026-12-09T03:18:54Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O0 S0A_ROUTES= args=--shocks 60 --model lite --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_lite.py --book twins -- --log-level INFO
+[quiet-run] loadavg at start: 1.23 1.18 1.53
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.6934313849997125,
+  "export": 2.455340331000116,
+  "spec": 0.025720273000843008,
+  "compiler": 79.59665206199861,
+  "total": 83.77114405099928
+ },
+ "split": {
+  "startup": 0.0951542854309082,
+  "trace": 4.192317724227905,
+  "translate": 31.25802445411682,
+  "cythonize": 5.975718259811401,
+  "cc_wall": 37.44532585144043,
+  "compile_tail": 0.15015530586242676
+ },
+ "c_lines": {
+  "_mx_classes.c": 300124,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== lite_twins_O0 exit 0
+== liteA_O0 2026-12-09T03:20:19Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O0 S0A_ROUTES= args=--shocks 60 --model liteA --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_small.py -- --log-level INFO
+[quiet-run] loadavg at start: 1.19 1.18 1.49
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.6820873430006031,
+  "export": 3.521754035999038,
+  "spec": 0.03501651900114666,
+  "compiler": 136.91278842999964,
+  "total": 142.15164632800042
+ },
+ "split": {
+  "startup": 0.09868717193603516,
+  "trace": 7.407566070556641,
+  "translate": 47.01310324668884,
+  "cythonize": 9.165166854858398,
+  "cc_wall": 72.6746072769165,
+  "compile_tail": 0.12508797645568848
+ },
+ "c_lines": {
+  "_mx_classes.c": 450144,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== liteA_O0 exit 0
+== lite_nolock_O0 2026-12-09T03:22:42Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O0 S0A_ROUTES= args=--shocks 60 --model lite --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_lite.py --locked none -- --log-level INFO
+[quiet-run] loadavg at start: 1.02 1.11 1.42
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 2.00154365599883,
+  "export": 2.6736770250008703,
+  "spec": 0.023293080999792437,
+  "compiler": 87.87463045199911,
+  "total": 92.5731442139986
+ },
+ "split": {
+  "startup": 0.09198713302612305,
+  "trace": 7.0126307010650635,
+  "translate": 32.84028220176697,
+  "cythonize": 7.516102075576782,
+  "cc_wall": 39.7480194568634,
+  "compile_tail": 0.14783453941345215
+ },
+ "c_lines": {
+  "_mx_classes.c": 296177,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== lite_nolock_O0 exit 0
+== s1_collect_O0 2026-12-09T03:24:15Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O0 S0A_ROUTES=collect args=--shocks 60 --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_small.py -- --log-level INFO
+[quiet-run] loadavg at start: 1.05 1.09 1.38
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.7054935850010224,
+  "export": 5.193099258000075,
+  "spec": 0.0016007569993234938,
+  "compiler": 159.57936769700063,
+  "total": 166.47956129700106
+ },
+ "split": {
+  "startup": 0.10353469848632812,
+  "trace": 4.151715517044067,
+  "translate": 55.97845149040222,
+  "cythonize": 10.498659610748291,
+  "cc_wall": 88.23909640312195,
+  "compile_tail": 0.15100407600402832
+ },
+ "c_lines": {
+  "_mx_classes.c": 532473,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== s1_collect_O0 exit 0
+== s1_fullspec_O0 2026-12-09T03:27:02Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O0 S0A_ROUTES= args=--shocks 60 --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_small.py -- --log-level INFO
+[quiet-run] loadavg at start: 1.00 1.04 1.31
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.5997223630001827,
+  "export": 4.2654463140006555,
+  "spec": 0.001057643999956781,
+  "compiler": 158.2140368019991,
+  "total": 164.0802631229999
+ },
+ "split": {
+  "startup": 0.07879447937011719,
+  "trace": 7.015425682067871,
+  "translate": 54.76951479911804,
+  "cythonize": 9.495441436767578,
+  "cc_wall": 86.21672081947327,
+  "compile_tail": 0.14054441452026367
+ },
+ "c_lines": {
+  "_mx_classes.c": 532637,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== s1_fullspec_O0 exit 0
+== s1_twins_O0 2026-12-09T03:29:47Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O0 S0A_ROUTES= args=--shocks 60 --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_small.py --book twins -- --log-level INFO
+[quiet-run] loadavg at start: 1.03 1.04 1.26
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.4638511730008759,
+  "export": 4.226625926999986,
+  "spec": 0.001181317000373383,
+  "compiler": 161.2595579429999,
+  "total": 166.95121636000113
+ },
+ "split": {
+  "startup": 0.10538601875305176,
+  "trace": 4.3363261222839355,
+  "translate": 52.58785581588745,
+  "cythonize": 11.212129592895508,
+  "cc_wall": 92.40538120269775,
+  "compile_tail": 0.18438363075256348
+ },
+ "c_lines": {
+  "_mx_classes.c": 532815,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== s1_twins_O0 exit 0
+== s1_nolock_O0 2026-12-09T03:32:35Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O0 S0A_ROUTES= args=--shocks 60 --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_small.py --locked none -- --log-level INFO
+[quiet-run] loadavg at start: 1.05 1.06 1.23
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.9354430610001145,
+  "export": 5.221662727999501,
+  "spec": 0.0013243630000943085,
+  "compiler": 157.4219473459998,
+  "total": 164.5803774979995
+ },
+ "split": {
+  "startup": 0.08771371841430664,
+  "trace": 8.192619800567627,
+  "translate": 57.560961961746216,
+  "cythonize": 10.363237619400024,
+  "cc_wall": 80.6261146068573,
+  "compile_tail": 0.1412982940673828
+ },
+ "c_lines": {
+  "_mx_classes.c": 506411,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== s1_nolock_O0 exit 0
+== s1_noactlock_O0 2026-12-09T03:35:20Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O0 S0A_ROUTES= args=--shocks 60 --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_small.py --locked ESG,Market,Data -- --log-level INFO
+[quiet-run] loadavg at start: 1.00 1.03 1.18
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.590261293000367,
+  "export": 4.525130107000223,
+  "spec": 0.0011417480000091018,
+  "compiler": 152.714052497,
+  "total": 158.8305856450006
+ },
+ "split": {
+  "startup": 0.10478425025939941,
+  "trace": 7.408486366271973,
+  "translate": 55.56426000595093,
+  "cythonize": 9.574245929718018,
+  "cc_wall": 79.41252565383911,
+  "compile_tail": 0.13448882102966309
+ },
+ "c_lines": {
+  "_mx_classes.c": 511748,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== s1_noactlock_O0 exit 0
+== lite_clangO0 2026-12-09T03:38:06Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O0 cc=clang S0A_ROUTES= args=--shocks 60 --model lite --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_lite.py -- --log-level INFO
+[quiet-run] loadavg at start: 0.92 0.99 1.14
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.613147026999286,
+  "export": 2.3729041410006175,
+  "spec": 0.02345578299900808,
+  "compiler": 48.782470563999595,
+  "total": 52.79197751499851
+ },
+ "split": {
+  "startup": 0.07846808433532715,
+  "trace": 6.883254289627075,
+  "translate": 31.677128314971924,
+  "cythonize": 5.936431884765625,
+  "cc_wall": 3.6549007892608643,
+  "compile_tail": 0.1329052448272705
+ },
+ "c_lines": {
+  "_mx_classes.c": 300161,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== lite_clangO0 exit 0
+== s1_clangO0 2026-12-09T03:39:00Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O0 cc=clang S0A_ROUTES= args=--shocks 60 --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_small.py -- --log-level INFO
+[quiet-run] loadavg at start: 1.53 1.15 1.19
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.5856209110006603,
+  "export": 4.300212948999615,
+  "spec": 0.0012114189994463231,
+  "compiler": 79.1795370510008,
+  "total": 85.06658233000053
+ },
+ "split": {
+  "startup": 0.10929346084594727,
+  "trace": 7.026871204376221,
+  "translate": 54.50743222236633,
+  "cythonize": 9.518282651901245,
+  "cc_wall": 7.417457342147827,
+  "compile_tail": 0.12035560607910156
+ },
+ "c_lines": {
+  "_mx_classes.c": 532635,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== s1_clangO0 exit 0
+== full_clangO0 2026-12-09T03:40:25Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O0 cc=clang S0A_ROUTES= args= -- --log-level INFO
+[quiet-run] loadavg at start: 1.27 1.16 1.18
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.6042112040013308,
+  "export": 4.305984707998505,
+  "spec": 0.0011619920005614404,
+  "compiler": 203.39175138800056,
+  "total": 209.30310929200095
+ },
+ "split": {
+  "startup": 0.11341691017150879,
+  "trace": 124.30286264419556,
+  "translate": 60.51465821266174,
+  "cythonize": 10.537785768508911,
+  "cc_wall": 7.321005821228027,
+  "compile_tail": 0.13857746124267578
+ },
+ "c_lines": {
+  "_mx_classes.c": 548275,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== full_clangO0 exit 0
+== lite_collect_clangO0 2026-12-09T03:44:18Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O0 cc=clang S0A_ROUTES=collect args=--shocks 60 --model lite --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_lite.py -- --log-level INFO
+[quiet-run] loadavg at start: 1.00 1.07 1.14
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.9637363139991066,
+  "export": 2.5687756709994574,
+  "spec": 0.029815275000146357,
+  "compiler": 45.23203994800133,
+  "total": 49.79436720800004
+ },
+ "split": {
+  "startup": 0.09484291076660156,
+  "trace": 3.8457741737365723,
+  "translate": 31.281531810760498,
+  "cythonize": 5.700833320617676,
+  "cc_wall": 3.651373863220215,
+  "compile_tail": 0.13826632499694824
+ },
+ "c_lines": {
+  "_mx_classes.c": 300077,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== lite_collect_clangO0 exit 0
+== lite_twins_clangO0 2026-12-09T03:45:36Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O0 cc=clang S0A_ROUTES= args=--shocks 60 --model lite --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_lite.py --book twins -- --log-level INFO
+[quiet-run] loadavg at start: 1.00 1.05 1.13
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.8371921029993246,
+  "export": 2.233635734000927,
+  "spec": 0.024690229000043473,
+  "compiler": 52.88154438899983,
+  "total": 56.97706245500012
+ },
+ "split": {
+  "startup": 0.08562397956848145,
+  "trace": 4.203289031982422,
+  "translate": 36.51608943939209,
+  "cythonize": 7.309325218200684,
+  "cc_wall": 4.050824880599976,
+  "compile_tail": 0.1645960807800293
+ },
+ "c_lines": {
+  "_mx_classes.c": 300124,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== lite_twins_clangO0 exit 0
+== lite_nolock_clangO0 2026-12-09T03:47:00Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a extra-O=-O0 cc=clang S0A_ROUTES= args=--shocks 60 --model lite --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_lite.py --locked none -- --log-level INFO
+[quiet-run] loadavg at start: 1.00 1.04 1.11
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.7682222570001613,
+  "export": 2.391096392999316,
+  "spec": 0.03042866400028288,
+  "compiler": 50.6478472660001,
+  "total": 54.83759457999986
+ },
+ "split": {
+  "startup": 0.08649182319641113,
+  "trace": 7.006137371063232,
+  "translate": 33.323440074920654,
+  "cythonize": 5.947241544723511,
+  "cc_wall": 3.630864381790161,
+  "compile_tail": 0.15365123748779297
+ },
+ "c_lines": {
+  "_mx_classes.c": 296177,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== lite_nolock_clangO0 exit 0

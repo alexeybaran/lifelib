@@ -1,0 +1,19 @@
+[quiet-run] loadavg at start: 1.24 1.92 2.54
+model_cy/_mx_classes.c:424043:18: warning: '__pyx_f_8model_cy_11_mx_classes__mx_release_item__c_Valuation' defined but not used [-Wunused-function]
+424043 | static PyObject *__pyx_f_8model_cy_11_mx_classes__mx_release_item__c_Valuation(PyObject *__pyx_v_removed) {
+       |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+model_cy/_mx_classes.c:423852:63: warning: '__pyx_f_8model_cy_11_mx_classes__mx_new_root__c_Valuation' defined but not used [-Wunused-function]
+423852 | static struct __pyx_obj_8model_cy_11_mx_classes__c_Valuation *__pyx_f_8model_cy_11_mx_classes__mx_new_root__c_Valuation(struct __pyx_obj_8model_cy_11_mx_classes__c_Valuation *__pyx_v_base) {
+       |                                                               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+model_cy/_mx_classes.c:423709:18: warning: '__pyx_f_8model_cy_11_mx_classes__mx_release_item__c_Market' defined but not used [-Wunused-function]
+423709 | static PyObject *__pyx_f_8model_cy_11_mx_classes__mx_release_item__c_Market(PyObject *__pyx_v_removed) {
+       |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+model_cy/_mx_classes.c:423518:60: warning: '__pyx_f_8model_cy_11_mx_classes__mx_new_root__c_Market' defined but not used [-Wunused-function]
+423518 | static struct __pyx_obj_8model_cy_11_mx_classes__c_Market *__pyx_f_8model_cy_11_mx_classes__mx_new_root__c_Market(struct __pyx_obj_8model_cy_11_mx_classes__c_Market *__pyx_v_base) {
+       |                                                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+model_cy/_mx_classes.c:423375:18: warning: '__pyx_f_8model_cy_11_mx_classes__mx_release_item__c_Actual' defined but not used [-Wunused-function]
+423375 | static PyObject *__pyx_f_8model_cy_11_mx_classes__mx_release_item__c_Actual(PyObject *__pyx_v_removed) {
+       |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+model_cy/_mx_classes.c:423184:60: warning: '__pyx_f_8model_cy_11_mx_classes__mx_new_root__c_Actual' defined but not used [-Wunused-function]
+423184 | static struct __pyx_obj_8model_cy_11_mx_classes__c_Actual *__pyx_f_8model_cy_11_mx_classes__mx_new_root__c_Actual(struct __pyx_obj_8model_cy_11_mx_classes__c_Actual *__pyx_v_base) {
+       |                                                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

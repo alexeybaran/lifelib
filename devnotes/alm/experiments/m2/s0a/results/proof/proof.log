@@ -1,0 +1,526 @@
+== full /root/alm_build/m2/s0a/b/full 2026-12-09T02:48:10Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 7130 (1710583 values, 181 distinct Cells), only in ref 0, only in other 0, skipped 126, differ 0
+== small_O3 /root/alm_build/m2/s0a/b/small_O3 2026-12-09T02:48:16Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 7130 (1710583 values, 181 distinct Cells), only in ref 0, only in other 0, skipped 126, differ 23
+     11 A lapse_dyn_market
+     11 A lapse_dyn_rate
+      1 A lapse_rate
+== small_O1 /root/alm_build/m2/s0a/b/small_O1 2026-12-09T02:48:19Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 7130 (1710583 values, 181 distinct Cells), only in ref 0, only in other 0, skipped 126, differ 23
+     11 A lapse_dyn_market
+     11 A lapse_dyn_rate
+      1 A lapse_rate
+== small_O0 /root/alm_build/m2/s0a/b/small_O0 2026-12-09T02:48:23Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 7130 (1710583 values, 181 distinct Cells), only in ref 0, only in other 0, skipped 126, differ 23
+     11 A lapse_dyn_market
+     11 A lapse_dyn_rate
+      1 A lapse_rate
+== lite_O0 /root/alm_build/m2/s0a/b/lite_O0 2026-12-09T02:49:30Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL (no Actual)
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL (no Actual)
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL (no Actual)
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 3840 (1306146 values, 139 distinct Cells), only in ref 3290, only in other 0, skipped 0, differ 30
+     14 V free_wd_allow_init
+     16 V free_wd_remain_init
+== cc_lite_clangO0 /root/alm_build/m2/s0a/cc/lite/clangO0 2026-12-09T03:01:19Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL (no Actual)
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL (no Actual)
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL (no Actual)
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 3840 (1306146 values, 139 distinct Cells), only in ref 3290, only in other 0, skipped 0, differ 30
+     14 V free_wd_allow_init
+     16 V free_wd_remain_init
+== cc_lite_clangO1 /root/alm_build/m2/s0a/cc/lite/clangO1 2026-12-09T03:01:22Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL (no Actual)
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL (no Actual)
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL (no Actual)
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 3840 (1306146 values, 139 distinct Cells), only in ref 3290, only in other 0, skipped 0, differ 30
+     14 V free_wd_allow_init
+     16 V free_wd_remain_init
+== cc_lite_clangO3 /root/alm_build/m2/s0a/cc/lite/clangO3 2026-12-09T03:01:25Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL (no Actual)
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL (no Actual)
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL (no Actual)
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 3840 (1306146 values, 139 distinct Cells), only in ref 3290, only in other 0, skipped 0, differ 30
+     14 V free_wd_allow_init
+     16 V free_wd_remain_init
+== cc_lite_O3 /root/alm_build/m2/s0a/cc/lite/O3 2026-12-09T03:01:28Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL (no Actual)
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL (no Actual)
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL (no Actual)
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 3840 (1306146 values, 139 distinct Cells), only in ref 3290, only in other 0, skipped 0, differ 30
+     14 V free_wd_allow_init
+     16 V free_wd_remain_init
+== cc_lite_O1 /root/alm_build/m2/s0a/cc/lite/O1 2026-12-09T03:01:30Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL (no Actual)
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL (no Actual)
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL (no Actual)
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 3840 (1306146 values, 139 distinct Cells), only in ref 3290, only in other 0, skipped 0, differ 30
+     14 V free_wd_allow_init
+     16 V free_wd_remain_init
+== cc_lite_py9599 /root/alm_build/m2/s0a/cc/lite/py9599 2026-12-09T03:01:33Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL (no Actual)
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL (no Actual)
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL (no Actual)
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 3840 (1306146 values, 139 distinct Cells), only in ref 3290, only in other 0, skipped 0, differ 30
+     14 V free_wd_allow_init
+     16 V free_wd_remain_init
+== s1_O0 /root/alm_build/m2/s0a/b/s1_O0 2026-12-09T03:16:13Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 7130 (1710583 values, 181 distinct Cells), only in ref 0, only in other 0, skipped 126, differ 23
+     11 A lapse_dyn_market
+     11 A lapse_dyn_rate
+      1 A lapse_rate
+== s1_O3 /root/alm_build/m2/s0a/b/s1_O3 2026-12-09T03:16:18Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 7130 (1710583 values, 181 distinct Cells), only in ref 0, only in other 0, skipped 126, differ 23
+     11 A lapse_dyn_market
+     11 A lapse_dyn_rate
+      1 A lapse_rate
+== lite_O3 /root/alm_build/m2/s0a/b/lite_O3 2026-12-09T03:16:21Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL (no Actual)
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL (no Actual)
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL (no Actual)
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 3840 (1306146 values, 139 distinct Cells), only in ref 3290, only in other 0, skipped 0, differ 30
+     14 V free_wd_allow_init
+     16 V free_wd_remain_init
+== lite_O1 /root/alm_build/m2/s0a/b/lite_O1 2026-12-09T03:16:24Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL (no Actual)
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL (no Actual)
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL (no Actual)
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 3840 (1306146 values, 139 distinct Cells), only in ref 3290, only in other 0, skipped 0, differ 30
+     14 V free_wd_allow_init
+     16 V free_wd_remain_init
+== lite_j1_O0 /root/alm_build/m2/s0a/b/lite_j1_O0 2026-12-09T03:38:13Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL (no Actual)
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL (no Actual)
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL (no Actual)
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 3840 (1306146 values, 139 distinct Cells), only in ref 3290, only in other 0, skipped 0, differ 30
+     14 V free_wd_allow_init
+     16 V free_wd_remain_init
+== lite_collect_O0 /root/alm_build/m2/s0a/b/lite_collect_O0 2026-12-09T03:38:16Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL (no Actual)
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL (no Actual)
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL (no Actual)
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 3840 (1306146 values, 139 distinct Cells), only in ref 3290, only in other 0, skipped 0, differ 30
+     14 V free_wd_allow_init
+     16 V free_wd_remain_init
+== lite_twins_O0 /root/alm_build/m2/s0a/b/lite_twins_O0 2026-12-09T03:38:20Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL (no Actual)
+Exception in thread Thread-1 (main):
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/threading.py", line 1044, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/usr/local/lib/python3.13/threading.py", line 995, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/run_cfg.py", line 76, in main
+    res[m, s] = valuation.collect(m, 1, s)
+                ~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "model_cy/_mx_classes.py", line 6678, in model_cy._mx_classes._c_Valuation._mx_collect_run
+  File "model_cy/_mx_sys.py", line 372, in model_cy._mx_sys.collect_from_space
+  File "model_cy/_mx_classes.py", line 6772, in model_cy._mx_classes._c_Valuation._mx_collect_hook.lambda2
+    return _mx_collect_evaluate(self, _mx_coords, lambda _mx_spare, _mx_c, _mx_target = None, _mx_pos = 0, _mx_worker = 0: _mx_outputs(_mx_spare, valuation_month, _mx_c, scen_id, shock, _mx_target, _mx_pos, _mx_worker),
+  File "model_cy/_mx_classes.py", line 8608, in model_cy._mx_classes._mx_collect_evaluate
+    return _mx_collect_native_evaluate(coords, outputs_at, checks,
+  File "model_cy/_mx_classes.py", line 8561, in model_cy._mx_classes._mx_collect_native_evaluate
+    outputs_at(spare, coordinate, result, i, 0)
+  File "model_cy/_mx_classes.py", line 6772, in model_cy._mx_classes._c_Valuation._mx_collect_hook.lambda2
+    return _mx_collect_evaluate(self, _mx_coords, lambda _mx_spare, _mx_c, _mx_target = None, _mx_pos = 0, _mx_worker = 0: _mx_outputs(_mx_spare, valuation_month, _mx_c, scen_id, shock, _mx_target, _mx_pos, _mx_worker),
+  File "model_cy/_mx_classes.py", line 6747, in model_cy._mx_classes._c_Valuation._mx_collect_hook._mx_outputs
+    _mx_out = _mx_gather__c_Valuation(_mx_fast, _mx_target, _mx_pos, _mx_worker, _mx_prepare_output, _mx_live_types)
+  File "model_cy/_mx_classes.py", line 8661, in model_cy._mx_classes._mx_gather__c_Valuation
+    root.cashflow_at_offset(_mx_key))
+  File "model_cy/_mx_classes.py", line 5033, in model_cy._mx_classes._c_Valuation.cashflow_at_offset
+    raise _mx_sys._mx_out_of_range('Valuation.cashflow_at_offset', 'k in [-1, 482)', ('k', ), (k, ))
+IndexError: Valuation.cashflow_at_offset: argument index out of range. Expected k in [-1, 482), got k=482. The range is fixed when the model is compiled: declare it in 'cells_param_size' in the spec and rebuild, or sample the required indices.
+run failed
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "<stdin>", line 2, in <genexpr>
+FileNotFoundError: [Errno 2] No such file or directory: '/root/alm_build/m2/s0a/proof/lite_twins_O0/run_shipped_p60.json'
+Exception in thread Thread-1 (main):
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/threading.py", line 1044, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/usr/local/lib/python3.13/threading.py", line 995, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/run_cfg.py", line 76, in main
+    res[m, s] = valuation.collect(m, 1, s)
+                ~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "model_cy/_mx_classes.py", line 6678, in model_cy._mx_classes._c_Valuation._mx_collect_run
+  File "model_cy/_mx_sys.py", line 372, in model_cy._mx_sys.collect_from_space
+  File "model_cy/_mx_classes.py", line 6772, in model_cy._mx_classes._c_Valuation._mx_collect_hook.lambda2
+    return _mx_collect_evaluate(self, _mx_coords, lambda _mx_spare, _mx_c, _mx_target = None, _mx_pos = 0, _mx_worker = 0: _mx_outputs(_mx_spare, valuation_month, _mx_c, scen_id, shock, _mx_target, _mx_pos, _mx_worker),
+  File "model_cy/_mx_classes.py", line 8608, in model_cy._mx_classes._mx_collect_evaluate
+    return _mx_collect_native_evaluate(coords, outputs_at, checks,
+  File "model_cy/_mx_classes.py", line 8561, in model_cy._mx_classes._mx_collect_native_evaluate
+    outputs_at(spare, coordinate, result, i, 0)
+  File "model_cy/_mx_classes.py", line 6772, in model_cy._mx_classes._c_Valuation._mx_collect_hook.lambda2
+    return _mx_collect_evaluate(self, _mx_coords, lambda _mx_spare, _mx_c, _mx_target = None, _mx_pos = 0, _mx_worker = 0: _mx_outputs(_mx_spare, valuation_month, _mx_c, scen_id, shock, _mx_target, _mx_pos, _mx_worker),
+  File "model_cy/_mx_classes.py", line 6747, in model_cy._mx_classes._c_Valuation._mx_collect_hook._mx_outputs
+    _mx_out = _mx_gather__c_Valuation(_mx_fast, _mx_target, _mx_pos, _mx_worker, _mx_prepare_output, _mx_live_types)
+  File "model_cy/_mx_classes.py", line 8661, in model_cy._mx_classes._mx_gather__c_Valuation
+    root.cashflow_at_offset(_mx_key))
+  File "model_cy/_mx_classes.py", line 5033, in model_cy._mx_classes._c_Valuation.cashflow_at_offset
+    raise _mx_sys._mx_out_of_range('Valuation.cashflow_at_offset', 'k in [-1, 482)', ('k', ), (k, ))
+IndexError: Valuation.cashflow_at_offset: argument index out of range. Expected k in [-1, 482), got k=482. The range is fixed when the model is compiled: declare it in 'cells_param_size' in the spec and rebuild, or sample the required indices.
+run failed
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "<stdin>", line 2, in <genexpr>
+FileNotFoundError: [Errno 2] No such file or directory: '/root/alm_build/m2/s0a/proof/lite_twins_O0/run_shipped_k12.json'
+Exception in thread Thread-1 (main):
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/threading.py", line 1044, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/usr/local/lib/python3.13/threading.py", line 995, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/sweep.py", line 124, in main
+    sweep_cells(item, vcells, m, a.detail, out, f'V[{m},{i},1,{s}].')
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/sweep.py", line 87, in sweep_cells
+    dom = domains(item, params, m, t_hi)
+  File "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/sweep.py", line 73, in domains
+    years = range(int(item.policy_year(t_lo)), int(item.policy_year(max(t_lo, t_hi - 1))) + 1)
+                                                   ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "model_cy/_mx_classes.py", line 5642, in model_cy._mx_classes._c_Valuation.policy_year
+  File "model_cy/_mx_classes.py", line 5653, in model_cy._mx_classes._c_Valuation.policy_year
+    raise _mx_sys._mx_out_of_range('Valuation.policy_year', 't in [0, 482)', ('t', ), (t, ))
+IndexError: Valuation.policy_year: argument index out of range. Expected t in [0, 482), got t=494. The range is fixed when the model is compiled: declare it in 'cells_param_size' in the spec and rebuild, or sample the required indices.
+sweep failed
+sweep shipped_p60 (Actual to t=0):
+Traceback (most recent call last):
+  File "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/compare_sweeps.py", line 8, in <module>
+    other = json.load(open(sys.argv[2]))['cells']
+                      ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/root/alm_build/m2/s0a/proof/lite_twins_O0/sweep_shipped_p60.json'
+== liteA_O0 /root/alm_build/m2/s0a/b/liteA_O0 2026-12-09T03:38:22Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 5996 (1345927 values, 154 distinct Cells), only in ref 1134, only in other 0, skipped 0, differ 23
+     11 A lapse_dyn_market
+     11 A lapse_dyn_rate
+      1 A lapse_rate
+== lite_nolock_O0 /root/alm_build/m2/s0a/b/lite_nolock_O0 2026-12-09T03:38:26Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL (no Actual)
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL (no Actual)
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL (no Actual)
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 3840 (1306146 values, 139 distinct Cells), only in ref 3290, only in other 0, skipped 0, differ 30
+     14 V free_wd_allow_init
+     16 V free_wd_remain_init
+== s1_collect_O0 /root/alm_build/m2/s0a/b/s1_collect_O0 2026-12-09T03:38:29Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 7130 (1710583 values, 181 distinct Cells), only in ref 0, only in other 0, skipped 126, differ 23
+     11 A lapse_dyn_market
+     11 A lapse_dyn_rate
+      1 A lapse_rate
+== s1_fullspec_O0 /root/alm_build/m2/s0a/b/s1_fullspec_O0 2026-12-09T03:38:33Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 7130 (1710583 values, 181 distinct Cells), only in ref 0, only in other 0, skipped 126, differ 23
+     11 A lapse_dyn_market
+     11 A lapse_dyn_rate
+      1 A lapse_rate
+== s1_twins_O0 /root/alm_build/m2/s0a/b/s1_twins_O0 2026-12-09T03:38:38Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL
+Exception in thread Thread-1 (main):
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/threading.py", line 1044, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/usr/local/lib/python3.13/threading.py", line 995, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/run_cfg.py", line 72, in main
+    act = actual.collect(1)
+  File "model_cy/_mx_classes.py", line 10114, in model_cy._mx_classes._c_Actual._mx_collect_run
+  File "model_cy/_mx_sys.py", line 372, in model_cy._mx_sys.collect_from_space
+  File "model_cy/_mx_classes.py", line 10218, in model_cy._mx_classes._c_Actual._mx_collect_hook.lambda3
+    return _mx_collect_evaluate(self, _mx_coords, lambda _mx_spare, _mx_c, _mx_target = None, _mx_pos = 0, _mx_worker = 0: _mx_outputs(_mx_spare, _mx_c, scen_id, _mx_target, _mx_pos, _mx_worker),
+  File "model_cy/_mx_classes.py", line 16577, in model_cy._mx_classes._mx_collect_evaluate
+    return _mx_collect_native_evaluate(coords, outputs_at, checks,
+  File "model_cy/_mx_classes.py", line 16530, in model_cy._mx_classes._mx_collect_native_evaluate
+    outputs_at(spare, coordinate, result, i, 0)
+  File "model_cy/_mx_classes.py", line 10218, in model_cy._mx_classes._c_Actual._mx_collect_hook.lambda3
+    return _mx_collect_evaluate(self, _mx_coords, lambda _mx_spare, _mx_c, _mx_target = None, _mx_pos = 0, _mx_worker = 0: _mx_outputs(_mx_spare, _mx_c, scen_id, _mx_target, _mx_pos, _mx_worker),
+  File "model_cy/_mx_classes.py", line 10193, in model_cy._mx_classes._c_Actual._mx_collect_hook._mx_outputs
+    _mx_out = _mx_gather__c_Actual(_mx_fast, _mx_target, _mx_pos, _mx_worker, _mx_prepare_output, _mx_live_types)
+  File "model_cy/_mx_classes.py", line 16647, in model_cy._mx_classes._mx_gather__c_Actual
+    root.free_wd_allow_open(_mx_key))
+  File "model_cy/_mx_classes.py", line 7919, in model_cy._mx_classes._c_Actual.free_wd_allow_open
+    with self._mx_lock:
+  File "model_cy/_mx_classes.py", line 7922, in model_cy._mx_classes._c_Actual.free_wd_allow_open
+    val = (_mx_held_formula__c_Actual_free_wd_allow_open(self, t) if type(self) is _c_Actual else self._f_free_wd_allow_open(t))
+  File "model_cy/_mx_classes.py", line 19650, in model_cy._mx_classes._mx_held_formula__c_Actual_free_wd_allow_open
+    return _mx_held_cache__c_Actual_free_wd_allow(self, _mx_held_cache__c_Actual_policy_year(self, t))
+  File "model_cy/_mx_classes.py", line 19842, in model_cy._mx_classes._mx_held_cache__c_Actual_free_wd_allow
+    raise _mx_sys._mx_out_of_range('Actual.free_wd_allow', 'y in [0, 102)', ('y', ), (y, ))
+IndexError: Actual.free_wd_allow: argument index out of range. Expected y in [0, 102), got y=-1. The range is fixed when the model is compiled: declare it in 'cells_param_size' in the spec and rebuild, or sample the required indices.
+run failed
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "<stdin>", line 2, in <genexpr>
+FileNotFoundError: [Errno 2] No such file or directory: '/root/alm_build/m2/s0a/proof/s1_twins_O0/run_shipped_p60.json'
+Exception in thread Thread-1 (main):
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/threading.py", line 1044, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/usr/local/lib/python3.13/threading.py", line 995, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/run_cfg.py", line 72, in main
+    act = actual.collect(1)
+  File "model_cy/_mx_classes.py", line 10114, in model_cy._mx_classes._c_Actual._mx_collect_run
+  File "model_cy/_mx_sys.py", line 372, in model_cy._mx_sys.collect_from_space
+  File "model_cy/_mx_classes.py", line 10218, in model_cy._mx_classes._c_Actual._mx_collect_hook.lambda3
+    return _mx_collect_evaluate(self, _mx_coords, lambda _mx_spare, _mx_c, _mx_target = None, _mx_pos = 0, _mx_worker = 0: _mx_outputs(_mx_spare, _mx_c, scen_id, _mx_target, _mx_pos, _mx_worker),
+  File "model_cy/_mx_classes.py", line 16577, in model_cy._mx_classes._mx_collect_evaluate
+    return _mx_collect_native_evaluate(coords, outputs_at, checks,
+  File "model_cy/_mx_classes.py", line 16530, in model_cy._mx_classes._mx_collect_native_evaluate
+    outputs_at(spare, coordinate, result, i, 0)
+  File "model_cy/_mx_classes.py", line 10218, in model_cy._mx_classes._c_Actual._mx_collect_hook.lambda3
+    return _mx_collect_evaluate(self, _mx_coords, lambda _mx_spare, _mx_c, _mx_target = None, _mx_pos = 0, _mx_worker = 0: _mx_outputs(_mx_spare, _mx_c, scen_id, _mx_target, _mx_pos, _mx_worker),
+  File "model_cy/_mx_classes.py", line 10193, in model_cy._mx_classes._c_Actual._mx_collect_hook._mx_outputs
+    _mx_out = _mx_gather__c_Actual(_mx_fast, _mx_target, _mx_pos, _mx_worker, _mx_prepare_output, _mx_live_types)
+  File "model_cy/_mx_classes.py", line 16647, in model_cy._mx_classes._mx_gather__c_Actual
+    root.free_wd_allow_open(_mx_key))
+  File "model_cy/_mx_classes.py", line 7919, in model_cy._mx_classes._c_Actual.free_wd_allow_open
+    with self._mx_lock:
+  File "model_cy/_mx_classes.py", line 7922, in model_cy._mx_classes._c_Actual.free_wd_allow_open
+    val = (_mx_held_formula__c_Actual_free_wd_allow_open(self, t) if type(self) is _c_Actual else self._f_free_wd_allow_open(t))
+  File "model_cy/_mx_classes.py", line 19650, in model_cy._mx_classes._mx_held_formula__c_Actual_free_wd_allow_open
+    return _mx_held_cache__c_Actual_free_wd_allow(self, _mx_held_cache__c_Actual_policy_year(self, t))
+  File "model_cy/_mx_classes.py", line 19842, in model_cy._mx_classes._mx_held_cache__c_Actual_free_wd_allow
+    raise _mx_sys._mx_out_of_range('Actual.free_wd_allow', 'y in [0, 102)', ('y', ), (y, ))
+IndexError: Actual.free_wd_allow: argument index out of range. Expected y in [0, 102), got y=-1. The range is fixed when the model is compiled: declare it in 'cells_param_size' in the spec and rebuild, or sample the required indices.
+run failed
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "<stdin>", line 2, in <genexpr>
+FileNotFoundError: [Errno 2] No such file or directory: '/root/alm_build/m2/s0a/proof/s1_twins_O0/run_shipped_k12.json'
+Exception in thread Thread-1 (main):
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/threading.py", line 1044, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/usr/local/lib/python3.13/threading.py", line 995, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/sweep.py", line 124, in main
+    sweep_cells(item, vcells, m, a.detail, out, f'V[{m},{i},1,{s}].')
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/sweep.py", line 87, in sweep_cells
+    dom = domains(item, params, m, t_hi)
+  File "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/sweep.py", line 73, in domains
+    years = range(int(item.policy_year(t_lo)), int(item.policy_year(max(t_lo, t_hi - 1))) + 1)
+                                                   ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "model_cy/_mx_classes.py", line 12768, in model_cy._mx_classes._c_Valuation.policy_year
+  File "model_cy/_mx_classes.py", line 12779, in model_cy._mx_classes._c_Valuation.policy_year
+    raise _mx_sys._mx_out_of_range('Valuation.policy_year', 't in [0, 482)', ('t', ), (t, ))
+IndexError: Valuation.policy_year: argument index out of range. Expected t in [0, 482), got t=494. The range is fixed when the model is compiled: declare it in 'cells_param_size' in the spec and rebuild, or sample the required indices.
+sweep failed
+sweep shipped_p60 (Actual to t=0):
+Traceback (most recent call last):
+  File "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/compare_sweeps.py", line 8, in <module>
+    other = json.load(open(sys.argv[2]))['cells']
+                      ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/root/alm_build/m2/s0a/proof/s1_twins_O0/sweep_shipped_p60.json'
+== s1_nolock_O0 /root/alm_build/m2/s0a/b/s1_nolock_O0 2026-12-09T03:38:42Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 7130 (1710583 values, 181 distinct Cells), only in ref 0, only in other 0, skipped 126, differ 23
+     11 A lapse_dyn_market
+     11 A lapse_dyn_rate
+      1 A lapse_rate
+== s1_noactlock_O0 /root/alm_build/m2/s0a/b/s1_noactlock_O0 2026-12-09T03:38:46Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 7130 (1710583 values, 181 distinct Cells), only in ref 0, only in other 0, skipped 126, differ 23
+     11 A lapse_dyn_market
+     11 A lapse_dyn_rate
+      1 A lapse_rate
+== lite_clangO0 /root/alm_build/m2/s0a/b/lite_clangO0 2026-12-09T03:40:01Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL (no Actual)
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL (no Actual)
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL (no Actual)
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 3840 (1306146 values, 139 distinct Cells), only in ref 3290, only in other 0, skipped 0, differ 30
+     14 V free_wd_allow_init
+     16 V free_wd_remain_init
+== s1_clangO0 /root/alm_build/m2/s0a/b/s1_clangO0 2026-12-09T03:50:21Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 7130 (1710583 values, 181 distinct Cells), only in ref 0, only in other 0, skipped 126, differ 23
+     11 A lapse_dyn_market
+     11 A lapse_dyn_rate
+      1 A lapse_rate
+== full_clangO0 /root/alm_build/m2/s0a/b/full_clangO0 2026-12-09T03:50:26Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 7130 (1710583 values, 181 distinct Cells), only in ref 0, only in other 0, skipped 126, differ 0
+== lite_collect_clangO0 /root/alm_build/m2/s0a/b/lite_collect_clangO0 2026-12-09T03:50:30Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL (no Actual)
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL (no Actual)
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL (no Actual)
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 3840 (1306146 values, 139 distinct Cells), only in ref 3290, only in other 0, skipped 0, differ 30
+     14 V free_wd_allow_init
+     16 V free_wd_remain_init
+== lite_twins_clangO0 /root/alm_build/m2/s0a/b/lite_twins_clangO0 2026-12-09T03:50:33Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL (no Actual)
+Exception in thread Thread-1 (main):
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/threading.py", line 1044, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/usr/local/lib/python3.13/threading.py", line 995, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/run_cfg.py", line 76, in main
+    res[m, s] = valuation.collect(m, 1, s)
+                ~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "model_cy/_mx_classes.py", line 6678, in model_cy._mx_classes._c_Valuation._mx_collect_run
+  File "model_cy/_mx_sys.py", line 372, in model_cy._mx_sys.collect_from_space
+  File "model_cy/_mx_classes.py", line 6772, in model_cy._mx_classes._c_Valuation._mx_collect_hook.lambda2
+    return _mx_collect_evaluate(self, _mx_coords, lambda _mx_spare, _mx_c, _mx_target = None, _mx_pos = 0, _mx_worker = 0: _mx_outputs(_mx_spare, valuation_month, _mx_c, scen_id, shock, _mx_target, _mx_pos, _mx_worker),
+  File "model_cy/_mx_classes.py", line 8608, in model_cy._mx_classes._mx_collect_evaluate
+    return _mx_collect_native_evaluate(coords, outputs_at, checks,
+  File "model_cy/_mx_classes.py", line 8561, in model_cy._mx_classes._mx_collect_native_evaluate
+    outputs_at(spare, coordinate, result, i, 0)
+  File "model_cy/_mx_classes.py", line 6772, in model_cy._mx_classes._c_Valuation._mx_collect_hook.lambda2
+    return _mx_collect_evaluate(self, _mx_coords, lambda _mx_spare, _mx_c, _mx_target = None, _mx_pos = 0, _mx_worker = 0: _mx_outputs(_mx_spare, valuation_month, _mx_c, scen_id, shock, _mx_target, _mx_pos, _mx_worker),
+  File "model_cy/_mx_classes.py", line 6747, in model_cy._mx_classes._c_Valuation._mx_collect_hook._mx_outputs
+    _mx_out = _mx_gather__c_Valuation(_mx_fast, _mx_target, _mx_pos, _mx_worker, _mx_prepare_output, _mx_live_types)
+  File "model_cy/_mx_classes.py", line 8661, in model_cy._mx_classes._mx_gather__c_Valuation
+    root.cashflow_at_offset(_mx_key))
+  File "model_cy/_mx_classes.py", line 5033, in model_cy._mx_classes._c_Valuation.cashflow_at_offset
+    raise _mx_sys._mx_out_of_range('Valuation.cashflow_at_offset', 'k in [-1, 482)', ('k', ), (k, ))
+IndexError: Valuation.cashflow_at_offset: argument index out of range. Expected k in [-1, 482), got k=482. The range is fixed when the model is compiled: declare it in 'cells_param_size' in the spec and rebuild, or sample the required indices.
+run failed
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "<stdin>", line 2, in <genexpr>
+FileNotFoundError: [Errno 2] No such file or directory: '/root/alm_build/m2/s0a/proof/lite_twins_clangO0/run_shipped_p60.json'
+Exception in thread Thread-1 (main):
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/threading.py", line 1044, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/usr/local/lib/python3.13/threading.py", line 995, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/run_cfg.py", line 76, in main
+    res[m, s] = valuation.collect(m, 1, s)
+                ~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "model_cy/_mx_classes.py", line 6678, in model_cy._mx_classes._c_Valuation._mx_collect_run
+  File "model_cy/_mx_sys.py", line 372, in model_cy._mx_sys.collect_from_space
+  File "model_cy/_mx_classes.py", line 6772, in model_cy._mx_classes._c_Valuation._mx_collect_hook.lambda2
+    return _mx_collect_evaluate(self, _mx_coords, lambda _mx_spare, _mx_c, _mx_target = None, _mx_pos = 0, _mx_worker = 0: _mx_outputs(_mx_spare, valuation_month, _mx_c, scen_id, shock, _mx_target, _mx_pos, _mx_worker),
+  File "model_cy/_mx_classes.py", line 8608, in model_cy._mx_classes._mx_collect_evaluate
+    return _mx_collect_native_evaluate(coords, outputs_at, checks,
+  File "model_cy/_mx_classes.py", line 8561, in model_cy._mx_classes._mx_collect_native_evaluate
+    outputs_at(spare, coordinate, result, i, 0)
+  File "model_cy/_mx_classes.py", line 6772, in model_cy._mx_classes._c_Valuation._mx_collect_hook.lambda2
+    return _mx_collect_evaluate(self, _mx_coords, lambda _mx_spare, _mx_c, _mx_target = None, _mx_pos = 0, _mx_worker = 0: _mx_outputs(_mx_spare, valuation_month, _mx_c, scen_id, shock, _mx_target, _mx_pos, _mx_worker),
+  File "model_cy/_mx_classes.py", line 6747, in model_cy._mx_classes._c_Valuation._mx_collect_hook._mx_outputs
+    _mx_out = _mx_gather__c_Valuation(_mx_fast, _mx_target, _mx_pos, _mx_worker, _mx_prepare_output, _mx_live_types)
+  File "model_cy/_mx_classes.py", line 8661, in model_cy._mx_classes._mx_gather__c_Valuation
+    root.cashflow_at_offset(_mx_key))
+  File "model_cy/_mx_classes.py", line 5033, in model_cy._mx_classes._c_Valuation.cashflow_at_offset
+    raise _mx_sys._mx_out_of_range('Valuation.cashflow_at_offset', 'k in [-1, 482)', ('k', ), (k, ))
+IndexError: Valuation.cashflow_at_offset: argument index out of range. Expected k in [-1, 482), got k=482. The range is fixed when the model is compiled: declare it in 'cells_param_size' in the spec and rebuild, or sample the required indices.
+run failed
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "<stdin>", line 2, in <genexpr>
+FileNotFoundError: [Errno 2] No such file or directory: '/root/alm_build/m2/s0a/proof/lite_twins_clangO0/run_shipped_k12.json'
+Exception in thread Thread-1 (main):
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/threading.py", line 1044, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/usr/local/lib/python3.13/threading.py", line 995, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/sweep.py", line 124, in main
+    sweep_cells(item, vcells, m, a.detail, out, f'V[{m},{i},1,{s}].')
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/sweep.py", line 87, in sweep_cells
+    dom = domains(item, params, m, t_hi)
+  File "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/sweep.py", line 73, in domains
+    years = range(int(item.policy_year(t_lo)), int(item.policy_year(max(t_lo, t_hi - 1))) + 1)
+                                                   ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "model_cy/_mx_classes.py", line 5642, in model_cy._mx_classes._c_Valuation.policy_year
+  File "model_cy/_mx_classes.py", line 5653, in model_cy._mx_classes._c_Valuation.policy_year
+    raise _mx_sys._mx_out_of_range('Valuation.policy_year', 't in [0, 482)', ('t', ), (t, ))
+IndexError: Valuation.policy_year: argument index out of range. Expected t in [0, 482), got t=494. The range is fixed when the model is compiled: declare it in 'cells_param_size' in the spec and rebuild, or sample the required indices.
+sweep failed
+sweep shipped_p60 (Actual to t=0):
+Traceback (most recent call last):
+  File "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/compare_sweeps.py", line 8, in <module>
+    other = json.load(open(sys.argv[2]))['cells']
+                      ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/root/alm_build/m2/s0a/proof/lite_twins_clangO0/sweep_shipped_p60.json'
+== lite_nolock_clangO0 /root/alm_build/m2/s0a/b/lite_nolock_clangO0 2026-12-09T03:50:36Z
+run twins_p60: valuation sums EQUAL (482 values), actual openings EQUAL (no Actual)
+run shipped_p60: valuation sums EQUAL (497 values), actual openings EQUAL (no Actual)
+run shipped_k12: valuation sums EQUAL (508 values), actual openings EQUAL (no Actual)
+sweep shipped_p60 (Actual to t=0):
+item-cells: common 3840 (1306146 values, 139 distinct Cells), only in ref 3290, only in other 0, skipped 0, differ 30
+     14 V free_wd_allow_init
+     16 V free_wd_remain_init

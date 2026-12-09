@@ -1,0 +1,26 @@
+total Ir 184593780
+   63.9%   118,017,678  _mx_classes.cpython-313-x86_64-linux-gnu.so
+   22.9%    42,280,541  python3.13
+    5.7%    10,493,867  _multiarray_umath.cpython-313-x86_64-linux-gnu.so
+    2.1%     3,820,778  libm.so.6
+    2.0%     3,722,854  libc.so.6
+    1.2%     2,157,017  _mx_helper_5aa328e4121d.cpython-313-x86_64-linux-gnu.so
+    0.9%     1,716,689  ???
+    0.4%       648,853  _mx_helper_29eb028515d4.cpython-313-x86_64-linux-gnu.so
+C-API calls from extension code into python: 422190
+     62,415  _PyUnicode_InternMortal
+     42,544  _PyObject_Malloc
+     40,539  PyErr_Occurred
+     30,402  _PyEval_EvalFrameDefault'2
+     19,440  gentype_dealloc
+     17,875  float_dealloc
+     16,183  PyGILState_Ensure
+     16,183  PyGILState_Release
+     15,307  PyFloat_FromDouble
+     15,148  PyDict_GetItemWithError'2
+      7,691  tupledealloc
+      6,476  _Py_module_getattro
+total Ir 184,593,780
+^rlock_acquire$: calls 0, inclusive Ir 0 (0.0 %)
+^rlock_release$: calls 0, inclusive Ir 0 (0.0 %)
+_mx_collect_evaluate: calls 5, inclusive Ir 184,594,085 (100.0 %)

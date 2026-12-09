@@ -1,0 +1,22 @@
+total Ir 1016798791
+   57.3%   583,096,926  _mx_classes.cpython-313-x86_64-linux-gnu.so
+   19.2%   195,403,059  python3.13
+    8.6%    87,144,481  libc.so.6
+    4.3%    44,218,617  libm.so.6
+    4.0%    40,533,012  _generator.cpython-313-x86_64-linux-gnu.so
+    2.2%    22,545,742  _multiarray_umath.cpython-313-x86_64-linux-gnu.so
+    2.0%    20,287,263  _pcg64.cpython-313-x86_64-linux-gnu.so
+    1.6%    16,366,478  ???
+C-API calls from extension code into python: 2420757
+    438,551  PyErr_Occurred
+    161,945  float_dealloc
+    158,034  _PyType_LookupRef
+    155,335  meth_dealloc
+    155,217  cfunction_call
+    155,104  method_get
+    154,507  PyFloat_FromDouble
+    146,983  PyLong_FromLong
+total Ir 1,016,798,791
+^rlock_acquire$: calls 82,251, inclusive Ir 27,826,257 (2.7 %)
+^rlock_release$: calls 82,251, inclusive Ir 3,673,035 (0.4 %)
+_mx_collect_hook: calls 360, inclusive Ir 2,033,265,863 (200.0 %)

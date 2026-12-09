@@ -1,0 +1,46 @@
+== s1_O0
+total Ir 199202016
+   61.8%   123,038,497  _mx_classes.cpython-313-x86_64-linux-gnu.so
+   24.9%    49,570,209  python3.13
+total Ir 199202016
+total Ir 199,202,016
+^rlock_acquire$: calls 11,018, inclusive Ir 2,011,923 (1.0 %)
+^rlock_release$: calls 11,018, inclusive Ir 264,945 (0.1 %)
+_mx_collect_evaluate: calls 7, inclusive Ir 199,202,430 (100.0 %)
+== s1_nolock_O0
+total Ir 186357733
+   63.5%   118,386,503  _mx_classes.cpython-313-x86_64-linux-gnu.so
+   23.2%    43,156,986  python3.13
+total Ir 186357733
+total Ir 186,357,733
+^rlock_acquire$: calls 0, inclusive Ir 0 (0.0 %)
+^rlock_release$: calls 0, inclusive Ir 0 (0.0 %)
+_mx_collect_evaluate: calls 7, inclusive Ir 186,358,147 (100.0 %)
+== s1_noactlock_O0
+total Ir 198680506
+   61.8%   122,874,194  _mx_classes.cpython-313-x86_64-linux-gnu.so
+   24.9%    49,377,844  python3.13
+total Ir 198680506
+total Ir 198,680,506
+^rlock_acquire$: calls 10,829, inclusive Ir 1,957,049 (1.0 %)
+^rlock_release$: calls 10,829, inclusive Ir 257,731 (0.1 %)
+_mx_collect_evaluate: calls 7, inclusive Ir 198,680,920 (100.0 %)
+== lite_O0
+total Ir 196878327
+   62.2%   122,507,751  _mx_classes.cpython-313-x86_64-linux-gnu.so
+   24.6%    48,424,035  python3.13
+total Ir 196878327
+total Ir 196,878,327
+^rlock_acquire$: calls 10,813, inclusive Ir 1,950,371 (1.0 %)
+^rlock_release$: calls 10,813, inclusive Ir 256,849 (0.1 %)
+_mx_collect_evaluate: calls 5, inclusive Ir 196,878,632 (100.0 %)
+== lite_nolock_O0
+total Ir 184593780
+   63.9%   118,017,678  _mx_classes.cpython-313-x86_64-linux-gnu.so
+   22.9%    42,280,541  python3.13
+total Ir 184593780
+total Ir 184,593,780
+^rlock_acquire$: calls 0, inclusive Ir 0 (0.0 %)
+^rlock_release$: calls 0, inclusive Ir 0 (0.0 %)
+_mx_collect_evaluate: calls 5, inclusive Ir 184,594,085 (100.0 %)
+cgdone

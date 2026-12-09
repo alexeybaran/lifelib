@@ -1,0 +1,16 @@
+[quiet-run] loadavg at start: 2.29 2.97 3.11
+model_cy/_mx_classes.c:220113:18: warning: '__pyx_f_8model_cy_11_mx_classes__mx_collect_factory_guard' defined but not used [-Wunused-function]
+220113 | static PyObject *__pyx_f_8model_cy_11_mx_classes__mx_collect_factory_guard(PyObject *__pyx_v_space) {
+       |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+model_cy/_mx_classes.c:219970:18: warning: '__pyx_f_8model_cy_11_mx_classes__mx_release_item__c_Valuation' defined but not used [-Wunused-function]
+219970 | static PyObject *__pyx_f_8model_cy_11_mx_classes__mx_release_item__c_Valuation(PyObject *__pyx_v_removed) {
+       |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+model_cy/_mx_classes.c:219779:63: warning: '__pyx_f_8model_cy_11_mx_classes__mx_new_root__c_Valuation' defined but not used [-Wunused-function]
+219779 | static struct __pyx_obj_8model_cy_11_mx_classes__c_Valuation *__pyx_f_8model_cy_11_mx_classes__mx_new_root__c_Valuation(struct __pyx_obj_8model_cy_11_mx_classes__c_Valuation *__pyx_v_base) {
+       |                                                               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+model_cy/_mx_classes.c:219636:18: warning: '__pyx_f_8model_cy_11_mx_classes__mx_release_item__c_Market' defined but not used [-Wunused-function]
+219636 | static PyObject *__pyx_f_8model_cy_11_mx_classes__mx_release_item__c_Market(PyObject *__pyx_v_removed) {
+       |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+model_cy/_mx_classes.c:219445:60: warning: '__pyx_f_8model_cy_11_mx_classes__mx_new_root__c_Market' defined but not used [-Wunused-function]
+219445 | static struct __pyx_obj_8model_cy_11_mx_classes__c_Market *__pyx_f_8model_cy_11_mx_classes__mx_new_root__c_Market(struct __pyx_obj_8model_cy_11_mx_classes__c_Market *__pyx_v_base) {
+       |                                                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

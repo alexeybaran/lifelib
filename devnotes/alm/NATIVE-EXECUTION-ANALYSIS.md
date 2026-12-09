@@ -449,6 +449,8 @@ Rules for every stage:
 | Proof | The small configuration's results equal the full model's for the same policies, months and shocks, for every Cell that is kept |
 | Target | Liability side under 0.05 s per run and not rebuilt on an asset edit; prototyping build of the liability side under 60 s [both to be confirmed] |
 
+**Stage 0a result (2026-12-09, record `experiments/m2/s0a/RECORD.md`).** Prototyping build 52.8 s (from 757.9 s): newer compiler defaults 401.9 s, valuation month −1 only and small spec 330.0 s, one parallel shock 267.5 s, gcc `-O0` 162.1 s, clang `-O0` 85.1 s, the cut-down model `dv01_sec_lite` (495 → 243 Cells, no Actual, no report) 52.8 s. Run 0.041 s on 7 policies and 0.055 s on 14 at clang `-O0`; 0.022–0.032 s with optimised code. An asset package builds against the compiled liability in about 4 s and the liability files are unchanged. All builds bit-equal on the outputs kept. The lock costs 1–3 % of instructions in the small run (6 % with the `with` overhead); wall time within noise, so stage 0b is low priority. Next lever on build time is the translation step (31.7 s of the 52.8 s).
+
 ### Stage 0b: the lock on locked-Space misses (compiler change c7)
 
 | | |

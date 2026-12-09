@@ -1,0 +1,168 @@
+# config ref twins_p60
+# 2026-12-09T03:40:25Z PYTHONPATH=/home/user/alm_build/m2-s0a args: /root/alm_build/m2/native-analysis/dv01-9599 --input /root/alm_build/m2/s0a/inputs/twins_p60 --shocks=-1,0
+{"load": 0.32624390499950096, "run": 0.02283763800005545, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.31864635399870167, "run": 0.02475318500000867, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.32776586200088786, "run": 0.023867242000051192, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3392721239997627, "run": 0.02424902500024473, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3361021860000619, "run": 0.02542244999858667, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+# config ref shipped_p60
+# 2026-12-09T03:44:23Z PYTHONPATH=/home/user/alm_build/m2-s0a args: /root/alm_build/m2/native-analysis/dv01-9599 --input /root/alm_build/m2/s0a/inputs/shipped_p60 --shocks=-1,0
+{"load": 0.3188352630004374, "run": 0.0259677220001322, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.2934191380008997, "run": 0.031499585000347, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3492044349986827, "run": 0.024251934000858455, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3497350750003534, "run": 0.028639389000090887, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.2938751180008694, "run": 0.02799943100035307, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+# config full twins_p60
+# 2026-12-09T03:45:40Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/full --input /root/alm_build/m2/s0a/inputs/twins_p60 --shocks=-1,0
+{"load": 0.2775991819999035, "run": 0.021575365999524365, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.33007816600002116, "run": 0.025700759999381262, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.32635982099964167, "run": 0.02518552700166765, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.2793010269997467, "run": 0.021611862001009285, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3214998729999934, "run": 0.022888325000167242, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+# config full shipped_p60
+# 2026-12-09T03:47:03Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/full --input /root/alm_build/m2/s0a/inputs/shipped_p60 --shocks=-1,0
+{"load": 0.3113730310014944, "run": 0.027332294999723672, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3596742469999299, "run": 0.03291993000129878, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3741487839997717, "run": 0.02534598899910634, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.37361034599962295, "run": 0.02983740600029705, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.4051737839999987, "run": 0.03793333899920981, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+# config s1_O3 twins_p60
+# 2026-12-09T03:48:26Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/s1_O3 --input /root/alm_build/m2/s0a/inputs/twins_p60 --shocks=-1,0
+{"load": 0.43246652699963306, "run": 0.033053799999834155, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.4837118159994134, "run": 0.035759373000473715, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.41262589700090757, "run": 0.02765881300001638, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3689976209989254, "run": 0.0322246069990797, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3657649299984769, "run": 0.0362001749999763, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+# config s1_O3 shipped_p60
+# 2026-12-09T03:48:52Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/s1_O3 --input /root/alm_build/m2/s0a/inputs/shipped_p60 --shocks=-1,0
+{"load": 0.332024855999407, "run": 0.0420199189993582, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3522878980002133, "run": 0.02906432599957043, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.2809697060001781, "run": 0.023428032000083476, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.31245461300022725, "run": 0.027473551001094165, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.31063345599977765, "run": 0.027095540001027985, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+# config s1_O0 twins_p60
+# 2026-12-09T03:48:54Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/s1_O0 --input /root/alm_build/m2/s0a/inputs/twins_p60 --shocks=-1,0
+{"load": 0.34317768900109513, "run": 0.04813284100055171, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3707746909985872, "run": 0.03989951399853453, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.5038967470009084, "run": 0.05210622900085582, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.29945442200005346, "run": 0.037763909000204876, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.39303616100005456, "run": 0.05057858300096996, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+# config s1_O0 shipped_p60
+# 2026-12-09T03:48:57Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/s1_O0 --input /root/alm_build/m2/s0a/inputs/shipped_p60 --shocks=-1,0
+{"load": 0.32054079699992144, "run": 0.047106781999900704, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.29268481800136215, "run": 0.04887157900157035, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3358924990006926, "run": 0.05838032399879012, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.29624237500138406, "run": 0.046350775000973954, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3068438519985648, "run": 0.052799848999711685, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+# config s1_nolock_O0 twins_p60
+# 2026-12-09T03:49:00Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/s1_nolock_O0 --input /root/alm_build/m2/s0a/inputs/twins_p60 --shocks=-1,0
+{"load": 0.333053051999741, "run": 0.037925435999568435, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.33794168699932925, "run": 0.0378524469997501, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3492610760004027, "run": 0.03932548800003133, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.34522602899960475, "run": 0.03218032699987816, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.32456190199991397, "run": 0.03663185799996427, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+# config s1_nolock_O0 shipped_p60
+# 2026-12-09T03:49:02Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/s1_nolock_O0 --input /root/alm_build/m2/s0a/inputs/shipped_p60 --shocks=-1,0
+{"load": 0.3357366489999549, "run": 0.05127292099859915, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.2889720020011737, "run": 0.04147107499920821, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.28631319499982055, "run": 0.043951807001576526, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3206249980012217, "run": 0.04878606700003729, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3396974989991577, "run": 0.052563126000677585, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+# config s1_noactlock_O0 twins_p60
+# 2026-12-09T03:49:05Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/s1_noactlock_O0 --input /root/alm_build/m2/s0a/inputs/twins_p60 --shocks=-1,0
+{"load": 0.3385313569997379, "run": 0.03894428500098002, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3880118110009789, "run": 0.045053034999000374, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3189643280002201, "run": 0.035989926000183914, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3464356409986067, "run": 0.03209268099999463, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3267165279994515, "run": 0.03361197400045057, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+# config s1_noactlock_O0 shipped_p60
+# 2026-12-09T03:49:07Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/s1_noactlock_O0 --input /root/alm_build/m2/s0a/inputs/shipped_p60 --shocks=-1,0
+{"load": 0.33647793999989517, "run": 0.057279093998658936, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.28065483099999256, "run": 0.05875050999929954, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3801128710001649, "run": 0.044201011000041035, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.37775609999880544, "run": 0.06438741400052095, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.33534730000064883, "run": 0.055354205000185175, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+# config lite_O3 twins_p60
+# 2026-12-09T03:49:10Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/lite_O3 --input /root/alm_build/m2/s0a/inputs/twins_p60 --shocks=-1,0
+{"load": 0.3640015940000012, "run": 0.02505281699995976, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.4618130789986026, "run": 0.022315839001748827, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.35041838899996947, "run": 0.022316825999951106, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3558336240002973, "run": 0.022835417001260794, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.32720461200005957, "run": 0.022230028998819762, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+# config lite_O3 shipped_p60
+# 2026-12-09T03:49:12Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/lite_O3 --input /root/alm_build/m2/s0a/inputs/shipped_p60 --shocks=-1,0
+{"load": 0.35437034200003836, "run": 0.032439883001643466, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.4529086200000165, "run": 0.035185079999791924, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3314390209998237, "run": 0.024536523000278976, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3525818699999945, "run": 0.026265053000315675, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.33248788799937756, "run": 0.03461973199955537, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+# config lite_O1 twins_p60
+# 2026-12-09T03:49:15Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/lite_O1 --input /root/alm_build/m2/s0a/inputs/twins_p60 --shocks=-1,0
+{"load": 0.38999007399979746, "run": 0.023601824999786913, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.32461255000089295, "run": 0.020176350999463466, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3272719779997715, "run": 0.019824760000119568, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3198899189992517, "run": 0.020316300999184023, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.38188731700029166, "run": 0.02407451600083732, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+# config lite_O1 shipped_p60
+# 2026-12-09T03:49:17Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/lite_O1 --input /root/alm_build/m2/s0a/inputs/shipped_p60 --shocks=-1,0
+{"load": 0.31647023200093827, "run": 0.02461850100007723, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.34392436900088796, "run": 0.03238183800021943, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3433193239998218, "run": 0.05153498100116849, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.28336048900018795, "run": 0.024810432998492615, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.333022732000245, "run": 0.03299793699989095, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+# config lite_O0 twins_p60
+# 2026-12-09T03:49:20Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/lite_O0 --input /root/alm_build/m2/s0a/inputs/twins_p60 --shocks=-1,0
+{"load": 0.3293195360001846, "run": 0.03759532600088278, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3363089320009749, "run": 0.03248678999989352, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.27462722299969755, "run": 0.03257560399833892, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3085583170013706, "run": 0.03528327499952866, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.27302676899853395, "run": 0.031568505999530316, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+# config lite_O0 shipped_p60
+# 2026-12-09T03:49:22Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/lite_O0 --input /root/alm_build/m2/s0a/inputs/shipped_p60 --shocks=-1,0
+{"load": 0.3389613300005294, "run": 0.057200481000108994, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.40812630700020236, "run": 0.0660961599987786, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3229020010003296, "run": 0.04803320200153394, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.2889570970000932, "run": 0.04814684600023611, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3106783640014328, "run": 0.04957156499949633, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+# config lite_clangO0 twins_p60
+# 2026-12-09T03:49:25Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/lite_clangO0 --input /root/alm_build/m2/s0a/inputs/twins_p60 --shocks=-1,0
+{"load": 0.4155148730005749, "run": 0.04192907899960119, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.32444177199977275, "run": 0.05063136099852272, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.29437916499955463, "run": 0.04027576400039834, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.32863267399989127, "run": 0.040733953999733785, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.28351443899919104, "run": 0.03446912599974894, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+# config lite_clangO0 shipped_p60
+# 2026-12-09T03:49:27Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/lite_clangO0 --input /root/alm_build/m2/s0a/inputs/shipped_p60 --shocks=-1,0
+{"load": 0.29356855399964843, "run": 0.05520117800006119, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3248787510001421, "run": 0.05801175699889427, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.31895011699998577, "run": 0.05184054399978777, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.37467470100091305, "run": 0.044747371999619645, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3370621370013396, "run": 0.054706941000404186, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+# config lite_nolock_O0 twins_p60
+# 2026-12-09T03:49:30Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/lite_nolock_O0 --input /root/alm_build/m2/s0a/inputs/twins_p60 --shocks=-1,0
+{"load": 0.3179413639991253, "run": 0.03411711499938974, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.30613966300006723, "run": 0.02991023400136328, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.301128830999005, "run": 0.03287840099983441, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.31726647000141384, "run": 0.03540188200167904, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3119629350003379, "run": 0.0420968719990924, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+# config lite_nolock_O0 shipped_p60
+# 2026-12-09T03:49:32Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/lite_nolock_O0 --input /root/alm_build/m2/s0a/inputs/shipped_p60 --shocks=-1,0
+{"load": 0.29299337600059516, "run": 0.04143828099950042, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.2607362769995234, "run": 0.03812725100033276, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.25478311799997755, "run": 0.037750821000372525, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.2782128509988979, "run": 0.04255543700128328, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3376665649993811, "run": 0.052997810000306345, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+# config liteA_O0 twins_p60
+# 2026-12-09T03:49:35Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/liteA_O0 --input /root/alm_build/m2/s0a/inputs/twins_p60 --shocks=-1,0
+{"load": 0.35490301200115937, "run": 0.052580870000383584, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.29287863500030653, "run": 0.035072517001026426, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.30371496500083595, "run": 0.03413019900108338, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3088480249989516, "run": 0.033601811999687925, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3764226220009732, "run": 0.03469810600108758, "policies": 7, "months": [-1], "shocks": [-1, 0]}
+# config liteA_O0 shipped_p60
+# 2026-12-09T03:49:37Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a args: /root/alm_build/m2/s0a/b/liteA_O0 --input /root/alm_build/m2/s0a/inputs/shipped_p60 --shocks=-1,0
+{"load": 0.4155044679991988, "run": 0.055085648000385845, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.4282054280010925, "run": 0.06731868499991833, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.4481096819999948, "run": 0.08604757899956894, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3336022520015831, "run": 0.05745835299967439, "policies": 14, "months": [-1], "shocks": [-1, 0]}
+{"load": 0.3231152899970766, "run": 0.05733130299995537, "policies": 14, "months": [-1], "shocks": [-1, 0]}

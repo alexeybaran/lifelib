@@ -1,0 +1,5 @@
+full: _c_Data 77; _c_Market 7; _c_ESG 56; _c_Actual 177; 
+s1_O0: _c_Data 77; _c_Market 7; _c_ESG 56; _c_Actual 177; 
+lite_O0: _c_Data 70; _c_Market 7; _c_ESG 27; 
+lite_nolock_O0: 
+s1_noactlock_O0: _c_Data 77; _c_Market 7; _c_ESG 56; 

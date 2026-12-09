@@ -1,0 +1,128 @@
+{
+ "args": {
+  "folder": "/root/alm_build/m2/s0a/b/lite_collect_O0",
+  "model": "lite",
+  "book": "shipped",
+  "shocks": "60",
+  "spec": "small",
+  "sample": "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_lite.py",
+  "locked": "ESG,Market,Data,Actual"
+ },
+ "compiler_args": [
+  "--log-level",
+  "INFO"
+ ],
+ "python": "/root/.venv-alm/bin/python",
+ "pythonpath": "/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a",
+ "modelx": "/home/user/alm_build/m2-modelx/modelx/__init__.py",
+ "modelx_cython": "/home/user/alm_build/m2-mxcy/modelx_cython/__init__.py",
+ "locked": [
+  "ESG",
+  "Market",
+  "Data"
+ ],
+ "cells_by_space_live": {
+  "Data": 70,
+  "ESG": 27,
+  "Market": 6,
+  "Valuation": 140
+ },
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.7543095910004922,
+  "export": 2.603551685999264,
+  "spec": 0.02506442200137826,
+  "compiler": 78.57602122099888,
+  "total": 82.95894692000002
+ },
+ "marks": {
+  "entry_start": 1796786256.088229,
+  "trace_start": 1796786256.1815746,
+  "trace_end": 1796786260.2160344,
+  "compile_start": 1796786291.2009118,
+  "compile_end": 1796786334.181559,
+  "entry_end": 1796786334.1816757
+ },
+ "cc": [
+  {
+   "start": 1796786297.1859949,
+   "end": 1796786297.7044935,
+   "rc": 0,
+   "what": "cc model_cy/_mx_helper_5aa328e4121d.c",
+   "seconds": 0.5184986591339111
+  },
+  {
+   "start": 1796786297.7074587,
+   "end": 1796786297.7308447,
+   "rc": 0,
+   "what": "link build/lib.linux-x86_64-cpython-313/model_cy/_mx_helper_5aa328e4121d.cpython-313-x86_64-linux-gnu.so",
+   "seconds": 0.023386001586914062
+  },
+  {
+   "start": 1796786297.185473,
+   "end": 1796786298.6561027,
+   "rc": 0,
+   "what": "cc model_cy/_mx_helper_29eb028515d4.c",
+   "seconds": 1.4706296920776367
+  },
+  {
+   "start": 1796786298.659117,
+   "end": 1796786298.6811516,
+   "rc": 0,
+   "what": "link build/lib.linux-x86_64-cpython-313/model_cy/_mx_helper_29eb028515d4.cpython-313-x86_64-linux-gnu.so",
+   "seconds": 0.022034645080566406
+  },
+  {
+   "start": 1796786297.1822827,
+   "end": 1796786299.0948155,
+   "rc": 0,
+   "what": "cc model_cy/_mx_sys.c",
+   "seconds": 1.9125328063964844
+  },
+  {
+   "start": 1796786299.0982559,
+   "end": 1796786299.1241813,
+   "rc": 0,
+   "what": "link build/lib.linux-x86_64-cpython-313/model_cy/_mx_sys.cpython-313-x86_64-linux-gnu.so",
+   "seconds": 0.025925397872924805
+  },
+  {
+   "start": 1796786297.1867676,
+   "end": 1796786334.0034335,
+   "rc": 0,
+   "what": "cc model_cy/_mx_classes.c",
+   "seconds": 36.81666588783264
+  },
+  {
+   "start": 1796786334.0071871,
+   "end": 1796786334.043229,
+   "rc": 0,
+   "what": "link build/lib.linux-x86_64-cpython-313/model_cy/_mx_classes.cpython-313-x86_64-linux-gnu.so",
+   "seconds": 0.036041975021362305
+  }
+ ],
+ "split": {
+  "startup": 0.09334564208984375,
+  "trace": 4.034459829330444,
+  "translate": 30.984877347946167,
+  "cythonize": 5.98137092590332,
+  "cc_wall": 36.86094641685486,
+  "compile_tail": 0.13832998275756836
+ },
+ "c_lines": {
+  "_mx_classes.c": 300077,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ },
+ "py_lines": {
+  "_mx_classes.py": 11714
+ },
+ "admitted_cells": {
+  "_c_Data": 70,
+  "_c_ESG": 27,
+  "_c_Market": 6,
+  "_c_Valuation": 140
+ },
+ "wall_start": 1796786251.2853057
+}

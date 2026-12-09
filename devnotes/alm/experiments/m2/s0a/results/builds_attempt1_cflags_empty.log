@@ -1,0 +1,48 @@
+== lite_O1 2026-12-09T02:09:06Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a CFLAGS=-O1 S0A_ROUTES= args=--model lite --spec small --sample /home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/samples/sample_lite.py -- --log-level INFO
+[quiet-run] loadavg at start: 0.33 0.75 0.52
+Traceback (most recent call last):
+  File "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/build_cfg.py", line 182, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/user/alm_build/m2-s0a/devnotes/alm/experiments/m2/s0a/build_cfg.py", line 115, in main
+    model.export(folder / compiled.PACKAGE, locked_spaces=locked)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/alm_build/m2-modelx/modelx/core/model.py", line 590, in export
+    locked_spaces=locked_spaces).export()
+                                 ~~~~~~^^
+  File "/home/user/alm_build/m2-modelx/modelx/export/exporter.py", line 358, in export
+    space.collect_runner.check()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/user/alm_build/m2-modelx/modelx/core/collect.py", line 361, in check
+    raise type(exc)(prefix + "is stale: " + str(exc) + fix) from None
+ValueError: the collect declaration of MYGASECDV01Lite.Valuation is stale: the Space has no zero-argument collect_outputs Cells; call set_collect again, or set_collect(None) to remove it
+== lite_O1 exit 1
+== full9599 2026-12-09T02:09:09Z PYTHONPATH=/home/user/alm_build/m2-s0a CFLAGS= S0A_ROUTES= args= -- 
+[quiet-run] loadavg at start: 0.39 0.75 0.53
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.594045173998893,
+  "export": 4.4264946520015656,
+  "spec": 0.0010470719989825739,
+  "compiler": 445.4952446290008,
+  "total": 451.51683152700025
+ },
+ "split": {
+  "startup": 0.008678436279296875,
+  "trace": 341.20379304885864,
+  "translate": 62.01073741912842,
+  "cythonize": 15.444145679473877,
+  "cc_wall": 23.48895263671875,
+  "compile_tail": 2.1995041370391846
+ },
+ "c_lines": {
+  "_mx_classes.c": 547249,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 32708
+ }
+}
+== full9599 exit 0
+== full 2026-12-09T02:16:41Z PYTHONPATH=/home/user/alm_build/m2-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-s0a CFLAGS= S0A_ROUTES= args= -- --log-level INFO
+[quiet-run] loadavg at start: 1.22 1.32 0.92

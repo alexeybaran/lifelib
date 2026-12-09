@@ -1,0 +1,72 @@
+/root/alm_build/m2/s0a/runs.txt # config ref twins_p60
+  run: n=5 median 0.0242 min 0.0228 max 0.0254
+  load: n=5 median 0.3278 min 0.3186 max 0.3393
+/root/alm_build/m2/s0a/runs.txt # config ref shipped_p60
+  run: n=5 median 0.0280 min 0.0243 max 0.0315
+  load: n=5 median 0.3188 min 0.2934 max 0.3497
+/root/alm_build/m2/s0a/runs.txt # config full twins_p60
+  run: n=5 median 0.0229 min 0.0216 max 0.0257
+  load: n=5 median 0.3215 min 0.2776 max 0.3301
+/root/alm_build/m2/s0a/runs.txt # config full shipped_p60
+  run: n=5 median 0.0298 min 0.0253 max 0.0379
+  load: n=5 median 0.3736 min 0.3114 max 0.4052
+/root/alm_build/m2/s0a/runs.txt # config s1_O3 twins_p60
+  run: n=5 median 0.0331 min 0.0277 max 0.0362
+  load: n=5 median 0.4126 min 0.3658 max 0.4837
+/root/alm_build/m2/s0a/runs.txt # config s1_O3 shipped_p60
+  run: n=5 median 0.0275 min 0.0234 max 0.0420
+  load: n=5 median 0.3125 min 0.2810 max 0.3523
+/root/alm_build/m2/s0a/runs.txt # config s1_O0 twins_p60
+  run: n=5 median 0.0481 min 0.0378 max 0.0521
+  load: n=5 median 0.3708 min 0.2995 max 0.5039
+/root/alm_build/m2/s0a/runs.txt # config s1_O0 shipped_p60
+  run: n=5 median 0.0489 min 0.0464 max 0.0584
+  load: n=5 median 0.3068 min 0.2927 max 0.3359
+/root/alm_build/m2/s0a/runs.txt # config s1_nolock_O0 twins_p60
+  run: n=5 median 0.0379 min 0.0322 max 0.0393
+  load: n=5 median 0.3379 min 0.3246 max 0.3493
+/root/alm_build/m2/s0a/runs.txt # config s1_nolock_O0 shipped_p60
+  run: n=5 median 0.0488 min 0.0415 max 0.0526
+  load: n=5 median 0.3206 min 0.2863 max 0.3397
+/root/alm_build/m2/s0a/runs.txt # config s1_noactlock_O0 twins_p60
+  run: n=5 median 0.0360 min 0.0321 max 0.0451
+  load: n=5 median 0.3385 min 0.3190 max 0.3880
+/root/alm_build/m2/s0a/runs.txt # config s1_noactlock_O0 shipped_p60
+  run: n=5 median 0.0573 min 0.0442 max 0.0644
+  load: n=5 median 0.3365 min 0.2807 max 0.3801
+/root/alm_build/m2/s0a/runs.txt # config lite_O3 twins_p60
+  run: n=5 median 0.0223 min 0.0222 max 0.0251
+  load: n=5 median 0.3558 min 0.3272 max 0.4618
+/root/alm_build/m2/s0a/runs.txt # config lite_O3 shipped_p60
+  run: n=5 median 0.0324 min 0.0245 max 0.0352
+  load: n=5 median 0.3526 min 0.3314 max 0.4529
+/root/alm_build/m2/s0a/runs.txt # config lite_O1 twins_p60
+  run: n=5 median 0.0203 min 0.0198 max 0.0241
+  load: n=5 median 0.3273 min 0.3199 max 0.3900
+/root/alm_build/m2/s0a/runs.txt # config lite_O1 shipped_p60
+  run: n=5 median 0.0324 min 0.0246 max 0.0515
+  load: n=5 median 0.3330 min 0.2834 max 0.3439
+/root/alm_build/m2/s0a/runs.txt # config lite_O0 twins_p60
+  run: n=5 median 0.0326 min 0.0316 max 0.0376
+  load: n=5 median 0.3086 min 0.2730 max 0.3363
+/root/alm_build/m2/s0a/runs.txt # config lite_O0 shipped_p60
+  run: n=5 median 0.0496 min 0.0480 max 0.0661
+  load: n=5 median 0.3229 min 0.2890 max 0.4081
+/root/alm_build/m2/s0a/runs.txt # config lite_clangO0 twins_p60
+  run: n=5 median 0.0407 min 0.0345 max 0.0506
+  load: n=5 median 0.3244 min 0.2835 max 0.4155
+/root/alm_build/m2/s0a/runs.txt # config lite_clangO0 shipped_p60
+  run: n=5 median 0.0547 min 0.0447 max 0.0580
+  load: n=5 median 0.3249 min 0.2936 max 0.3747
+/root/alm_build/m2/s0a/runs.txt # config lite_nolock_O0 twins_p60
+  run: n=5 median 0.0341 min 0.0299 max 0.0421
+  load: n=5 median 0.3120 min 0.3011 max 0.3179
+/root/alm_build/m2/s0a/runs.txt # config lite_nolock_O0 shipped_p60
+  run: n=5 median 0.0414 min 0.0378 max 0.0530
+  load: n=5 median 0.2782 min 0.2548 max 0.3377
+/root/alm_build/m2/s0a/runs.txt # config liteA_O0 twins_p60
+  run: n=5 median 0.0347 min 0.0336 max 0.0526
+  load: n=5 median 0.3088 min 0.2929 max 0.3764
+/root/alm_build/m2/s0a/runs.txt # config liteA_O0 shipped_p60
+  run: n=5 median 0.0575 min 0.0551 max 0.0860
+  load: n=5 median 0.4155 min 0.3231 max 0.4481
