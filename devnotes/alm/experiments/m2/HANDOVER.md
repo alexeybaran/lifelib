@@ -1,6 +1,6 @@
 # Milestone II: handover note (kept current)
 
-Last updated: 2026-12-08, P0 worker A reviewed and merged; P1 worker A started; P0 worker B reviewed and merged; P1 worker C (optimiser, cloud session) started.
+Last updated: 2026-12-09 (plan version 9; worker C done and reviewed; A3 running F8, F9, F6, F7, F5; S1 started). Earlier note: 2026-12-08, P0 worker A reviewed and merged; P1 worker A started; P0 worker B reviewed and merged; P1 worker C (optimiser, cloud session) started.
 
 ## State
 - Plan v7 approved by the owner to proceed (`../../PLAN-M2.md`). Four plan critiques are in `../../reviews/CRITIQUE-M2-plan*.md`.
