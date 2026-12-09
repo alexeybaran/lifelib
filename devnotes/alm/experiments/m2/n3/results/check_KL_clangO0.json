@@ -1,0 +1,492 @@
+{
+ "a/100": {
+  "vs_n1_form_k": {
+   "r0_cash_rep": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "r0_value": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "r0_cash": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "r0_coll": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "r0_mv": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "r1_cash_rep": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "r1_value": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "r1_cash": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "r1_coll": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "r1_mv": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   }
+  },
+  "vs_n1_reference": {
+   "run0": {
+    "cash_rep": {
+     "bit_equal": true,
+     "n_differ": 0,
+     "max_abs": 0.0,
+     "max_rel": 0.0
+    },
+    "value": {
+     "bit_equal": true,
+     "n_differ": 0,
+     "max_abs": 0.0,
+     "max_rel": 0.0
+    },
+    "cash": {
+     "bit_equal": true,
+     "n_differ": 0,
+     "max_abs": 0.0,
+     "max_rel": 0.0
+    },
+    "coll": {
+     "bit_equal": true,
+     "n_differ": 0,
+     "max_abs": 0.0,
+     "max_rel": 0.0
+    }
+   },
+   "run1": {
+    "cash_rep": {
+     "bit_equal": true,
+     "n_differ": 0,
+     "max_abs": 0.0,
+     "max_rel": 0.0
+    },
+    "value": {
+     "bit_equal": true,
+     "n_differ": 0,
+     "max_abs": 0.0,
+     "max_rel": 0.0
+    },
+    "cash": {
+     "bit_equal": true,
+     "n_differ": 0,
+     "max_abs": 0.0,
+     "max_rel": 0.0
+    },
+    "coll": {
+     "bit_equal": true,
+     "n_differ": 0,
+     "max_abs": 0.0,
+     "max_rel": 0.0
+    }
+   }
+  },
+  "all_bit_equal": true
+ },
+ "b/sec7/100": {
+  "run0": {
+   "cash_rep": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "value": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "cash": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "coll": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   }
+  },
+  "run1": {
+   "cash_rep": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "value": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "cash": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "coll": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   }
+  },
+  "liab_vs_fed_vector": {
+   "bit_equal": true,
+   "n_differ": 0,
+   "max_abs": 0.0,
+   "max_rel": 0.0
+  },
+  "liab_pv_vs_fed": true,
+  "ref_liab_build": "liab_clangO0",
+  "all_bit_equal": true
+ },
+ "b/sec14/100": {
+  "run0": {
+   "cash_rep": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "value": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "cash": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "coll": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   }
+  },
+  "run1": {
+   "cash_rep": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "value": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "cash": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "coll": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   }
+  },
+  "liab_vs_fed_vector": {
+   "bit_equal": true,
+   "n_differ": 0,
+   "max_abs": 0.0,
+   "max_rel": 0.0
+  },
+  "liab_pv_vs_fed": true,
+  "ref_liab_build": "liab_clangO0",
+  "all_bit_equal": true
+ },
+ "a/5000": {
+  "vs_n1_form_k": {
+   "r0_cash_rep": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "r0_value": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "r0_cash": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "r0_coll": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "r0_mv": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "r1_cash_rep": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "r1_value": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "r1_cash": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "r1_coll": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "r1_mv": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   }
+  },
+  "vs_n1_reference": {
+   "run0": {
+    "cash_rep": {
+     "bit_equal": true,
+     "n_differ": 0,
+     "max_abs": 0.0,
+     "max_rel": 0.0
+    },
+    "value": {
+     "bit_equal": true,
+     "n_differ": 0,
+     "max_abs": 0.0,
+     "max_rel": 0.0
+    },
+    "cash": {
+     "bit_equal": true,
+     "n_differ": 0,
+     "max_abs": 0.0,
+     "max_rel": 0.0
+    },
+    "coll": {
+     "bit_equal": true,
+     "n_differ": 0,
+     "max_abs": 0.0,
+     "max_rel": 0.0
+    }
+   },
+   "run1": {
+    "cash_rep": {
+     "bit_equal": true,
+     "n_differ": 0,
+     "max_abs": 0.0,
+     "max_rel": 0.0
+    },
+    "value": {
+     "bit_equal": true,
+     "n_differ": 0,
+     "max_abs": 0.0,
+     "max_rel": 0.0
+    },
+    "cash": {
+     "bit_equal": true,
+     "n_differ": 0,
+     "max_abs": 0.0,
+     "max_rel": 0.0
+    },
+    "coll": {
+     "bit_equal": true,
+     "n_differ": 0,
+     "max_abs": 0.0,
+     "max_rel": 0.0
+    }
+   }
+  },
+  "all_bit_equal": true
+ },
+ "b/sec7/5000": {
+  "run0": {
+   "cash_rep": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "value": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "cash": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "coll": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   }
+  },
+  "run1": {
+   "cash_rep": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "value": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "cash": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "coll": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   }
+  },
+  "liab_vs_fed_vector": {
+   "bit_equal": true,
+   "n_differ": 0,
+   "max_abs": 0.0,
+   "max_rel": 0.0
+  },
+  "liab_pv_vs_fed": true,
+  "ref_liab_build": "liab_O3",
+  "all_bit_equal": true
+ },
+ "b/sec14/5000": {
+  "run0": {
+   "cash_rep": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "value": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "cash": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "coll": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   }
+  },
+  "run1": {
+   "cash_rep": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "value": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "cash": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   },
+   "coll": {
+    "bit_equal": true,
+    "n_differ": 0,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+   }
+  },
+  "liab_vs_fed_vector": {
+   "bit_equal": true,
+   "n_differ": 0,
+   "max_abs": 0.0,
+   "max_rel": 0.0
+  },
+  "liab_pv_vs_fed": true,
+  "ref_liab_build": "liab_O3",
+  "all_bit_equal": true
+ }
+}

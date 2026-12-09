@@ -493,6 +493,25 @@ Rules for every stage:
 | Limits stated | Liabilities that react to assets are not covered by collect and need month-by-month coupling; Market items per month cost 0.96 MB each unless shared |
 | Risk | Lock cost on Actual (stage 0b); memory of per-month Market items |
 
+**Stage 3 result (2026-12-09, record `experiments/m2/n3/RECORD.md`).**
+- **Built.** `dv01_sec_lite` with `cf_horizon=600`: Valuation's `set_collect` is declared again,
+  so `sum.cf` covers months 0..599 (the book ends at 495, the twins at 480; the months after the
+  book are 0). N1's form K gets a `Liab` Space and `Run.liab(t)`, all ordinary modelx. `liab(t)`
+  compiles to a held typed-memoryview element read: 0 interpreter calls per month, 1 per run (an
+  exception check), at 100 and 5,000 instruments. No compiler change.
+- **Proofs.** Bit-equal to N1's form K through the link (captured arrays). Bit-equal to the
+  plain reference fed the SEC vector (7 and 14 policies, 100 and 5,000 instruments). The
+  liability vector is bit-equal to the full `dv01_sec`.
+- **Time.** Liability + link is 19-22 ms per path optimised (25-40 ms at clang −O0), 9-15 µs per
+  repeat run. Asset: 140-160 / 590-620 ms first, 3.5-3.9 / 51-60 ms repeat. Builds: liability
+  50.5 s once (clang −O0) or 130.1 s (−O3); asset after an edit 12.1 s (clang −O0) or 25.4 s
+  (−O3), with the liability files unchanged.
+- **Market sources.** The run uses two market sources, which agree to 2 ulp on path 0 (the
+  deterministic forward path) only. Recommendation: MarketContext as the single source, with
+  the lite Market Cells reading it as Milestone I's adapter did, and Actual kept for stochastic
+  paths.
+- **Limit.** One-way only.
+
 ### Stage 4: rule and optimiser policies
 
 | | |

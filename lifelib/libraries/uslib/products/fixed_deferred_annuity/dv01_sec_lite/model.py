@@ -16,7 +16,14 @@ those results do not need:
   ``collect_history`` References are deleted, and its ItemSpace formula admits
   ``valuation_month`` -1 alone.  At the valuation date, Actual's openings are the model point's
   own opening state; whether the results stay equal is checked, not assumed (S0a RECORD);
-* every Cell of the remaining Spaces that no kept formula can reach.  Reachability is by name:
+* every Cell of the remaining Spaces that no kept formula can reach.
+
+With ``cf_horizon`` (an asset model's horizon in months, e.g. 600), ``Valuation``'s collect is
+declared again (``set_collect``) with the base-curve cash flows ``cf`` over the months
+``0 .. cf_horizon - 1`` after the close, in place of the months of the book's projection:
+``cashflow_at_offset`` is 0 past a policy's end, so the months after the book's end read 0, and a
+book longer than the horizon has its later months left out of ``cf`` (``pv`` covers them all).
+The Reference ``cf_horizon`` of ``Valuation`` holds the horizon.  Reachability is by name:
   from the roots below, a Cell is kept if its name occurs (as a name or an attribute) in the
   formula of a kept Cell, the ItemSpace formulas or the collect output formulas, in whichever
   Space it is.  This over-keeps (a name shared by two Spaces keeps both) but never drops a Cell
@@ -61,6 +68,13 @@ def _valuation_point_at_issue(valuation_month, idx, scen_id, shock=-1):
     return None
 
 
+def _valuation_collect_outputs_horizon():
+    """Sum liability PV and the base-curve cash flows of the months 0 .. cf_horizon - 1."""
+    return {'sum': {'pv': liability_pv(), 'cf': {
+        k: cashflow_at_offset(k) for k in range(cf_horizon)
+    } if shock == -1 else {}}}
+
+
 def _names(source):
     """Every name and attribute name in a formula's source."""
     found = set()
@@ -103,7 +117,8 @@ def _sec_init_formulas():
         source.close()
 
 
-def build_model(*, model_name='MYGASECDV01Lite', input_dir=None, keep_actual=False):
+def build_model(*, model_name='MYGASECDV01Lite', input_dir=None, keep_actual=False,
+                cf_horizon=None):
     """The cut-down model; see the module docstring."""
     inits = None if keep_actual else _sec_init_formulas()
     model = dv01.build_model(model_name=model_name, input_dir=input_dir)
@@ -125,6 +140,11 @@ def build_model(*, model_name='MYGASECDV01Lite', input_dir=None, keep_actual=Fal
             for name, source in inits.items():
                 valuation.cells[name].formula = source
             sources.append(inspect.getsource(_valuation_point_at_issue))
+        if cf_horizon is not None:
+            valuation.cf_horizon = int(cf_horizon)
+            valuation.set_collect(over={'idx': valuation.point_indices},
+                                  outputs=_valuation_collect_outputs_horizon)
+            sources.append(inspect.getsource(_valuation_collect_outputs_horizon))
         kept = reachable(model, roots, extra_sources=sources)
         for sname, names in kept.items():
             space = model.spaces[sname]

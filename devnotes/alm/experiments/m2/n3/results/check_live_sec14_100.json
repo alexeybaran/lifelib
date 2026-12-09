@@ -1,0 +1,18 @@
+{
+ "feed": "sec14",
+ "n": 100,
+ "kind": "live modelx",
+ "run0": {
+  "months_differing": 0,
+  "value_maxabs": 0.0
+ },
+ "run1": {
+  "months_differing": 0,
+  "value_maxabs": 0.0
+ },
+ "liab_cells": {
+  "Liab_pv": 583978.17777187,
+  "liab_0": -642904.9955484086,
+  "liab_pv": 583978.17777187
+ }
+}

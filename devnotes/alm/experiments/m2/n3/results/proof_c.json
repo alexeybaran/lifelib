@@ -1,0 +1,124 @@
+{
+ "7/liab_O3": {
+  "book_projection_end": 480,
+  "full_collect_keys": [
+   0,
+   479,
+   480
+  ],
+  "pv_equal_full_collect": true,
+  "pv_equal_full_direct": true,
+  "cf_bits_equal_full_direct_0_599": true,
+  "cf_bits_equal_full_collect_within_book": true,
+  "cf_after_book_all_zero": true,
+  "cf_after_book_signs": [
+   false
+  ],
+  "vs_actual_path_projection": {
+   "months_equal": 121,
+   "max_abs": 1027.8405251496588,
+   "max_rel_nonzero": 0.1414490010907062,
+   "first_month_differing": 1
+  }
+ },
+ "7/liab_clangO0": {
+  "book_projection_end": 480,
+  "full_collect_keys": [
+   0,
+   479,
+   480
+  ],
+  "pv_equal_full_collect": true,
+  "pv_equal_full_direct": true,
+  "cf_bits_equal_full_direct_0_599": true,
+  "cf_bits_equal_full_collect_within_book": true,
+  "cf_after_book_all_zero": true,
+  "cf_after_book_signs": [
+   false
+  ],
+  "vs_actual_path_projection": {
+   "months_equal": 121,
+   "max_abs": 1027.8405251496588,
+   "max_rel_nonzero": 0.1414490010907062,
+   "first_month_differing": 1
+  }
+ },
+ "14/liab_O3": {
+  "book_projection_end": 495,
+  "full_collect_keys": [
+   0,
+   494,
+   495
+  ],
+  "pv_equal_full_collect": true,
+  "pv_equal_full_direct": true,
+  "cf_bits_equal_full_direct_0_599": true,
+  "cf_bits_equal_full_collect_within_book": true,
+  "cf_after_book_all_zero": true,
+  "cf_after_book_signs": [
+   false
+  ],
+  "vs_actual_path_projection": {
+   "months_equal": 106,
+   "max_abs": 1074.620192740127,
+   "max_rel_nonzero": 0.1651226320759527,
+   "first_month_differing": 1
+  },
+  "vs_captured_payments": {
+   "months_bit_equal": 250,
+   "months_value_equal": 250,
+   "max_abs": 2.1827872842550278e-11,
+   "max_rel_nonzero": 4.41053309458252e-15,
+   "pv_equal_captured_value": true,
+   "within_book_months": 495,
+   "within_book_bit_equal": 145,
+   "after_book_value_equal": 105,
+   "after_book_bit_equal": 105,
+   "captured_after_book_signbit": [
+    true
+   ],
+   "link_pay_after_book_signbit": [
+    true
+   ]
+  }
+ },
+ "14/liab_clangO0": {
+  "book_projection_end": 495,
+  "full_collect_keys": [
+   0,
+   494,
+   495
+  ],
+  "pv_equal_full_collect": true,
+  "pv_equal_full_direct": true,
+  "cf_bits_equal_full_direct_0_599": true,
+  "cf_bits_equal_full_collect_within_book": true,
+  "cf_after_book_all_zero": true,
+  "cf_after_book_signs": [
+   false
+  ],
+  "vs_actual_path_projection": {
+   "months_equal": 106,
+   "max_abs": 1074.620192740127,
+   "max_rel_nonzero": 0.1651226320759527,
+   "first_month_differing": 1
+  },
+  "vs_captured_payments": {
+   "months_bit_equal": 250,
+   "months_value_equal": 250,
+   "max_abs": 2.1827872842550278e-11,
+   "max_rel_nonzero": 4.41053309458252e-15,
+   "pv_equal_captured_value": true,
+   "within_book_months": 495,
+   "within_book_bit_equal": 145,
+   "after_book_value_equal": 105,
+   "after_book_bit_equal": 105,
+   "captured_after_book_signbit": [
+    true
+   ],
+   "link_pay_after_book_signbit": [
+    true
+   ]
+  }
+ }
+}

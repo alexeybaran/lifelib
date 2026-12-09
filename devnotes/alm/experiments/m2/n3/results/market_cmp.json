@@ -1,0 +1,37 @@
+{
+ "price_months": 559,
+ "price_bit_equal": 429,
+ "price_max_rel": 5.118181251564223e-16,
+ "rate_points": 82,
+ "rate_bit_equal": 81,
+ "rate_max_rel": 1.002426487164273e-14,
+ "rate_max_abs": 2.220446049250313e-16,
+ "asset_context": {
+  "type": "MarketContext",
+  "roles": {
+   "USD.OIS": 0,
+   "USD.IDX3M": 1,
+   "EUR.OIS": 2,
+   "EUR.USDcsa": 3,
+   "EUR.IDX3M": 4,
+   "AA.CORP.USD": 5,
+   "A.CORP.USD": 6,
+   "BBB.CORP.USD": 7
+  },
+  "currencies": [
+   "USD",
+   "EUR"
+  ],
+  "date_node0": 45657
+ },
+ "sample": {
+  "price_120": [
+   0.7894003684101575,
+   0.7894003684101575
+  ],
+  "rate60_f0": [
+   0.023230000000000084,
+   0.023230000000000084
+  ]
+ }
+}

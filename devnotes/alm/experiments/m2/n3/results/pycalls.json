@@ -1,0 +1,518 @@
+{
+ "KL_cap_100/liability": {
+  "total_ir": 528380,
+  "python_self_share": 0.9994795412392596,
+  "cross_per_run": 6,
+  "cross_per_month": 0.01,
+  "watched_per_month": {
+   "_PyEval_EvalFrameDefault'2": 0.0016666666666666668,
+   "PyObject_VectorcallMethod": 0.0016666666666666668,
+   "PyLong_FromLong": 0.0016666666666666668
+  },
+  "cross_from_link": {
+   "__pyx_f_11NKL_nomx_cy_11_mx_classes_7_c_Liab__f_res -> PyObject_GenericGetAttr": 1
+  }
+ },
+ "KL_cap_100/link_path": {
+  "total_ir": 10344652,
+  "python_self_share": 0.6905018167841702,
+  "cross_per_run": 3958,
+  "cross_per_month": 6.596666666666667,
+  "watched_per_month": {
+   "PyGILState_Ensure": 0.0033333333333333335,
+   "PyGILState_Release": 0.0033333333333333335,
+   "PyObject_VectorcallMethod": 0.0016666666666666668,
+   "PyLong_FromSsize_t": 1.0,
+   "PyFloat_FromDouble": 1.0016666666666667,
+   "PyLong_FromLong": 0.0016666666666666668,
+   "PyNumber_Float": 1.0
+  },
+  "cross_from_link": {
+   "__pyx_f_11NKL_nomx_cy_11_mx_classes_7_c_Liab__f_pay_vec -> array_assign_item": 600,
+   "__pyx_f_11NKL_nomx_cy_11_mx_classes_7_c_Liab__f_pay_vec -> PyObject_GenericGetAttr": 600,
+   "__pyx_f_11NKL_nomx_cy_11_mx_classes_7_c_Liab__f_pv -> PyObject_GenericGetAttr": 1
+  }
+ },
+ "KL_cap_100/first": {
+  "total_ir": 277062626,
+  "python_self_share": 0.007708051536333883,
+  "cross_per_run": 16971,
+  "cross_per_month": 28.285,
+  "watched_per_month": {
+   "PyGILState_Ensure": 4.006666666666667,
+   "PyGILState_Release": 4.006666666666667,
+   "PyFloat_FromDouble": 1.0983333333333334,
+   "PyLong_FromLong": 3.015
+  },
+  "cross_from_link": {}
+ },
+ "KL_cap_100/repeat": {
+  "total_ir": 15285417,
+  "python_self_share": 0.0020766198265968145,
+  "cross_per_run": 1345,
+  "cross_per_month": 2.2416666666666667,
+  "watched_per_month": {
+   "PyFloat_FromDouble": 1.0983333333333334,
+   "PyLong_FromLong": 0.01
+  },
+  "cross_from_link": {}
+ },
+ "KL_sec14_100/liability": {
+  "total_ir": 139339146,
+  "python_self_share": 0.47281146677904856,
+  "cross_per_run": 235963,
+  "cross_per_month": 393.27166666666665,
+  "watched_per_month": {
+   "PyLong_FromSsize_t": 1.3516666666666666,
+   "PyObject_Vectorcall'2": 2.765,
+   "PyObject_VectorcallMethod'2": 11.238333333333333,
+   "PyLong_FromLong": 7.94,
+   "PyObject_Vectorcall": 3.8016666666666667,
+   "PyObject_VectorcallDict": 0.705,
+   "PyLong_FromSize_t": 0.39666666666666667,
+   "PyNumber_Index": 0.5683333333333334,
+   "PyObject_CallMethod": 0.26166666666666666,
+   "PyNumber_Long": 0.6116666666666667,
+   "PyNumber_Float": 1.3633333333333333,
+   "PyObject_CallFunctionObjArgs": 0.3416666666666667,
+   "PyFloat_FromDouble": 24.435,
+   "PyNumber_Subtract": 2.5233333333333334,
+   "PyNumber_TrueDivide": 5.82,
+   "PyNumber_Add": 3.405,
+   "PyObject_CallObject": 0.006666666666666667,
+   "_PyEval_EvalFrameDefault'2": 20.545,
+   "PyNumber_Remainder'2": 0.006666666666666667,
+   "_PyObject_CallFunctionVa.warm": 0.02666666666666667,
+   "PyObject_CallOneArg'2": 0.33666666666666667,
+   "PyObject_CallOneArg": 4.131666666666667,
+   "PyObject_CallMethodObjArgs": 0.056666666666666664,
+   "_PyObject_Call": 0.006666666666666667,
+   "_PyObject_VectorcallDictTstate": 0.7183333333333334,
+   "PyNumber_AsSsize_t": 1.21,
+   "PyNumber_And.warm": 0.2833333333333333,
+   "PyNumber_And.warm'2": 0.02,
+   "PyThread_acquire_lock_timed": 8.368333333333334,
+   "PyObject_CallFunction": 0.03166666666666667,
+   "PyNumber_Index.warm": 0.2633333333333333,
+   "PyNumber_Multiply": 0.13666666666666666,
+   "_PyObject_Calloc": 0.8233333333333334,
+   "_PyObject_VectorcallDictTstate'2": 0.011666666666666667,
+   "_PyEval_EvalFrameDefault.warm'2": 6.555,
+   "PyNumber_FloorDivide": 0.01,
+   "PyNumber_And'2": 0.3233333333333333,
+   "PyNumber_Or": 0.05,
+   "PyNumber_And": 0.2916666666666667,
+   "PyNumber_InPlaceAdd": 0.02666666666666667,
+   "_PyEval_EvalFrameDefault.cold'2": 0.0033333333333333335,
+   "_PyEval_EvalFrameDefault.cold": 0.01,
+   "rlock_acquire": 12.52,
+   "PyNumber_Long.warm": 0.07333333333333333,
+   "_PyObject_CallFunctionVa": 0.29333333333333333,
+   "_PyObject_CallFunctionVa'2": 0.0033333333333333335,
+   "PyObject_CallFunction'2": 0.0033333333333333335,
+   "PyNumber_AsOff_t": 0.0016666666666666668,
+   "PyObject_Call'2": 0.015,
+   "rlock_acquire.warm": 4.156666666666666,
+   "PyThread_acquire_lock_timed_with_retries": 8.363333333333333,
+   "PyNumber_Invert'2": 0.016666666666666666,
+   "PyNumber_Add.warm": 3.3116666666666665,
+   "PyObject_VectorcallMethod.warm": 0.20333333333333334,
+   "PyNumber_Add'2": 3.3216666666666668,
+   "_PyObject_VectorcallTstate.794": 0.02666666666666667,
+   "PyObject_VectorcallDict'2": 0.005,
+   "PyGILState_Ensure": 11.931666666666667,
+   "PyGILState_Release": 11.931666666666667,
+   "PyNumber_Index'2": 0.2633333333333333,
+   "PyNumber_Invert": 0.02,
+   "PyNumber_Long.warm'2": 0.07333333333333333,
+   "PyNumber_Long'2": 0.07333333333333333,
+   "PyObject_CallFinalizerFromDealloc": 0.0016666666666666668,
+   "PyObject_VectorcallMethod": 0.0016666666666666668,
+   "PyNumber_Remainder": 0.006666666666666667,
+   "PyNumber_Power": 0.006666666666666667,
+   "rlock_acquire'2": 4.156666666666666,
+   "PyNumber_Negative": 1.6533333333333333
+  },
+  "cross_from_link": {
+   "__pyx_f_11NKL_nomx_cy_11_mx_classes_7_c_Liab__f_res -> _Py_slot_tp_getattr_hook": 1
+  }
+ },
+ "KL_sec14_100/link_path": {
+  "total_ir": 2020485,
+  "python_self_share": 0.8372806529125433,
+  "cross_per_run": 5190,
+  "cross_per_month": 8.65,
+  "watched_per_month": {
+   "_PyEval_EvalFrameDefault.warm'2": 0.006666666666666667,
+   "PyNumber_Float": 1.0,
+   "_PyEval_EvalFrameDefault'2": 1.0083333333333333,
+   "PyObject_Vectorcall": 1.0016666666666667,
+   "PyGILState_Ensure": 0.0033333333333333335,
+   "PyGILState_Release": 0.0033333333333333335,
+   "PyLong_FromLong": 0.0033333333333333335,
+   "PyFloat_FromDouble": 2.0033333333333334,
+   "PyObject_VectorcallMethod": 0.0016666666666666668,
+   "PyLong_FromSsize_t": 1.0
+  },
+  "cross_from_link": {
+   "__pyx_f_11NKL_nomx_cy_11_mx_classes_7_c_Liab__f_pay_vec -> array_assign_item": 600,
+   "__pyx_f_11NKL_nomx_cy_11_mx_classes_7_c_Liab__f_pay_vec -> _Py_slot_tp_getattr_hook": 600,
+   "__pyx_f_11NKL_nomx_cy_11_mx_classes_7_c_Liab__f_pv -> _Py_slot_tp_getattr_hook": 1
+  }
+ },
+ "KL_sec14_100/first": {
+  "total_ir": 267533176,
+  "python_self_share": 0.004075692653534678,
+  "cross_per_run": 16370,
+  "cross_per_month": 27.283333333333335,
+  "watched_per_month": {
+   "PyGILState_Ensure": 4.006666666666667,
+   "PyGILState_Release": 4.006666666666667,
+   "PyLong_FromLong": 3.015,
+   "PyFloat_FromDouble": 1.0983333333333334
+  },
+  "cross_from_link": {}
+ },
+ "KL_sec14_100/repeat": {
+  "total_ir": 15284042,
+  "python_self_share": 0.0020682356146364948,
+  "cross_per_run": 1345,
+  "cross_per_month": 2.2416666666666667,
+  "watched_per_month": {
+   "PyLong_FromLong": 0.01,
+   "PyFloat_FromDouble": 1.0983333333333334
+  },
+  "cross_from_link": {}
+ },
+ "KL_sec14_5000/liability": {
+  "total_ir": 140762794,
+  "python_self_share": 0.471584593582307,
+  "cross_per_run": 235984,
+  "cross_per_month": 393.3066666666667,
+  "watched_per_month": {
+   "PyLong_FromLong": 7.94,
+   "PyObject_VectorcallMethod'2": 11.238333333333333,
+   "PyNumber_Index": 0.5683333333333334,
+   "PyNumber_Long": 0.6116666666666667,
+   "PyNumber_Long.warm'2": 0.07333333333333333,
+   "PyNumber_Long'2": 0.07333333333333333,
+   "PyNumber_Index'2": 0.2633333333333333,
+   "PyNumber_TrueDivide": 5.82,
+   "PyNumber_Invert": 0.02,
+   "PyNumber_Power": 0.006666666666666667,
+   "_PyEval_EvalFrameDefault'2": 20.58,
+   "PyNumber_Add'2": 3.3216666666666668,
+   "PyObject_VectorcallDict": 0.705,
+   "PyObject_VectorcallDict'2": 0.005,
+   "_PyObject_VectorcallDictTstate": 0.7183333333333334,
+   "_PyObject_VectorcallDictTstate'2": 0.011666666666666667,
+   "PyObject_CallFinalizerFromDealloc": 0.0016666666666666668,
+   "_PyObject_VectorcallTstate.794": 0.02666666666666667,
+   "_PyEval_EvalFrameDefault.warm'2": 6.59,
+   "PyObject_Vectorcall": 3.8016666666666667,
+   "PyObject_CallOneArg": 4.131666666666667,
+   "PyNumber_And": 0.2916666666666667,
+   "PyNumber_FloorDivide": 0.01,
+   "PyNumber_And'2": 0.3233333333333333,
+   "rlock_acquire'2": 4.156666666666666,
+   "PyNumber_Remainder": 0.006666666666666667,
+   "PyLong_FromSsize_t": 1.3516666666666666,
+   "PyLong_FromSize_t": 0.39666666666666667,
+   "PyFloat_FromDouble": 24.435,
+   "PyNumber_Add": 3.405,
+   "PyGILState_Ensure": 11.931666666666667,
+   "PyGILState_Release": 11.931666666666667,
+   "PyNumber_Subtract": 2.5233333333333334,
+   "PyObject_VectorcallMethod": 0.0016666666666666668,
+   "PyNumber_Negative": 1.6533333333333333,
+   "PyObject_Vectorcall'2": 2.765,
+   "PyObject_CallMethod": 0.26166666666666666,
+   "PyObject_CallFunctionObjArgs": 0.3416666666666667,
+   "PyNumber_Float": 1.3633333333333333,
+   "PyObject_CallObject": 0.006666666666666667,
+   "_PyObject_CallFunctionVa": 0.29333333333333333,
+   "_PyObject_CallFunctionVa'2": 0.0033333333333333335,
+   "PyObject_CallOneArg'2": 0.33666666666666667,
+   "PyObject_CallMethodObjArgs": 0.056666666666666664,
+   "PyNumber_Remainder'2": 0.006666666666666667,
+   "rlock_acquire": 12.52,
+   "PyNumber_AsSsize_t": 1.21,
+   "PyNumber_Long.warm": 0.07333333333333333,
+   "PyObject_VectorcallMethod.warm": 0.20333333333333334,
+   "PyThread_acquire_lock_timed": 8.368333333333334,
+   "PyObject_Call'2": 0.015,
+   "PyNumber_Multiply": 0.13666666666666666,
+   "PyNumber_Or": 0.05,
+   "PyNumber_InPlaceAdd": 0.02666666666666667,
+   "_PyObject_Calloc": 0.8233333333333334,
+   "_PyEval_EvalFrameDefault.cold'2": 0.0033333333333333335,
+   "_PyEval_EvalFrameDefault.cold": 0.01,
+   "rlock_acquire.warm": 4.156666666666666,
+   "PyThread_acquire_lock_timed_with_retries": 8.363333333333333,
+   "PyObject_CallFunction": 0.03166666666666667,
+   "_PyObject_CallFunctionVa.warm": 0.02666666666666667,
+   "_PyObject_Call": 0.006666666666666667,
+   "PyNumber_And.warm": 0.2833333333333333,
+   "PyNumber_And.warm'2": 0.02,
+   "PyNumber_Index.warm": 0.2633333333333333,
+   "PyNumber_Invert'2": 0.016666666666666666,
+   "PyNumber_Add.warm": 3.3116666666666665,
+   "PyObject_CallFunction'2": 0.0033333333333333335,
+   "PyNumber_AsOff_t": 0.0016666666666666668
+  },
+  "cross_from_link": {
+   "__pyx_f_11NKL_nomx_cy_11_mx_classes_7_c_Liab__f_res -> _Py_slot_tp_getattr_hook": 1
+  }
+ },
+ "KL_sec14_5000/link_path": {
+  "total_ir": 2020299,
+  "python_self_share": 0.8372537926316848,
+  "cross_per_run": 5191,
+  "cross_per_month": 8.651666666666667,
+  "watched_per_month": {
+   "_PyEval_EvalFrameDefault.warm'2": 0.006666666666666667,
+   "_PyEval_EvalFrameDefault'2": 1.0083333333333333,
+   "PyObject_Vectorcall": 1.0016666666666667,
+   "PyLong_FromLong": 0.0033333333333333335,
+   "PyFloat_FromDouble": 2.0033333333333334,
+   "PyLong_FromSsize_t": 1.0,
+   "PyGILState_Ensure": 0.0033333333333333335,
+   "PyGILState_Release": 0.0033333333333333335,
+   "PyObject_VectorcallMethod": 0.0016666666666666668,
+   "PyNumber_Float": 1.0
+  },
+  "cross_from_link": {
+   "__pyx_f_11NKL_nomx_cy_11_mx_classes_7_c_Liab__f_pv -> _Py_slot_tp_getattr_hook": 1,
+   "__pyx_f_11NKL_nomx_cy_11_mx_classes_7_c_Liab__f_pay_vec -> array_assign_item": 600,
+   "__pyx_f_11NKL_nomx_cy_11_mx_classes_7_c_Liab__f_pay_vec -> _Py_slot_tp_getattr_hook": 600
+  }
+ },
+ "KL_sec14_5000/first": {
+  "total_ir": 3743042516,
+  "python_self_share": 0.0002953164425129923,
+  "cross_per_run": 16498,
+  "cross_per_month": 27.496666666666666,
+  "watched_per_month": {
+   "PyFloat_FromDouble": 1.205,
+   "PyGILState_Release": 4.006666666666667,
+   "PyGILState_Ensure": 4.006666666666667,
+   "PyLong_FromLong": 3.015
+  },
+  "cross_from_link": {}
+ },
+ "KL_sec14_5000/repeat": {
+  "total_ir": 224126617,
+  "python_self_share": 0.0001534088206935279,
+  "cross_per_run": 1473,
+  "cross_per_month": 2.455,
+  "watched_per_month": {
+   "PyFloat_FromDouble": 1.205,
+   "PyLong_FromLong": 0.01
+  },
+  "cross_from_link": {}
+ },
+ "KL_sec7_100/liability": {
+  "total_ir": 119303251,
+  "python_self_share": 0.5096820622264518,
+  "cross_per_run": 190420,
+  "cross_per_month": 317.3666666666667,
+  "watched_per_month": {
+   "PyLong_FromLong": 7.748333333333333,
+   "PyObject_VectorcallMethod'2": 11.045,
+   "PyObject_Vectorcall'2": 2.7516666666666665,
+   "PyObject_Vectorcall": 3.7683333333333335,
+   "PyLong_FromSsize_t": 1.3316666666666668,
+   "PyObject_VectorcallDict": 0.6933333333333334,
+   "PyObject_VectorcallDict'2": 0.005,
+   "PyNumber_And": 0.285,
+   "PyNumber_Invert": 0.02,
+   "PyObject_VectorcallMethod": 0.0016666666666666668,
+   "PyObject_CallFinalizerFromDealloc": 0.0016666666666666668,
+   "PyObject_CallOneArg": 4.111666666666666,
+   "PyNumber_Long.warm'2": 0.05,
+   "PyNumber_Long'2": 0.05,
+   "PyNumber_Add'2": 3.295,
+   "PyNumber_Index'2": 0.25666666666666665,
+   "PyNumber_Negative": 1.64,
+   "PyNumber_TrueDivide": 5.773333333333333,
+   "PyNumber_Index": 0.5616666666666666,
+   "_PyObject_VectorcallTstate.794": 0.02666666666666667,
+   "_PyEval_EvalFrameDefault'2": 20.426666666666666,
+   "_PyEval_EvalFrameDefault.warm'2": 6.533333333333333,
+   "PyNumber_And'2": 0.31666666666666665,
+   "PyNumber_Power": 0.006666666666666667,
+   "PyNumber_Add": 3.3783333333333334,
+   "PyLong_FromSize_t": 0.38333333333333336,
+   "_PyObject_VectorcallDictTstate": 0.7066666666666667,
+   "_PyObject_VectorcallDictTstate'2": 0.011666666666666667,
+   "PyNumber_Long": 0.5533333333333333,
+   "PyNumber_FloorDivide": 0.01,
+   "PyFloat_FromDouble": 24.02,
+   "PyGILState_Ensure": 11.891666666666667,
+   "PyGILState_Release": 11.891666666666667,
+   "rlock_acquire'2": 4.123333333333333,
+   "PyNumber_Subtract": 2.5033333333333334,
+   "PyNumber_Remainder": 0.006666666666666667,
+   "PyObject_CallFunctionObjArgs": 0.3416666666666667,
+   "PyObject_CallMethod": 0.255,
+   "PyObject_CallObject": 0.006666666666666667,
+   "PyNumber_Float": 1.1466666666666667,
+   "PyObject_Call'2": 0.015,
+   "PyObject_CallMethodObjArgs": 0.056666666666666664,
+   "PyNumber_Multiply": 0.13666666666666666,
+   "PyNumber_AsSsize_t": 1.2033333333333334,
+   "_PyObject_CallFunctionVa": 0.2866666666666667,
+   "_PyObject_CallFunctionVa'2": 0.0033333333333333335,
+   "PyObject_VectorcallMethod.warm": 0.19166666666666668,
+   "PyNumber_Index.warm": 0.25666666666666665,
+   "PyObject_CallOneArg'2": 0.33666666666666667,
+   "rlock_acquire": 7.2316666666666665,
+   "rlock_acquire.warm": 4.123333333333333,
+   "PyThread_acquire_lock_timed_with_retries": 3.1083333333333334,
+   "PyNumber_Add.warm": 3.285,
+   "PyNumber_Long.warm": 0.05,
+   "PyThread_acquire_lock_timed": 3.1133333333333333,
+   "_PyObject_Calloc": 0.8166666666666667,
+   "PyNumber_Or": 0.05,
+   "PyNumber_InPlaceAdd": 0.02666666666666667,
+   "_PyEval_EvalFrameDefault.cold": 0.0033333333333333335,
+   "_PyObject_CallFunctionVa.warm": 0.02666666666666667,
+   "PyObject_CallFunction": 0.03166666666666667,
+   "PyNumber_And.warm": 0.27666666666666667,
+   "PyNumber_And.warm'2": 0.02,
+   "PyObject_CallFunction'2": 0.0033333333333333335,
+   "PyNumber_AsOff_t": 0.0016666666666666668,
+   "PyNumber_Invert'2": 0.016666666666666666,
+   "PyNumber_Remainder'2": 0.006666666666666667,
+   "_PyObject_Call": 0.006666666666666667
+  },
+  "cross_from_link": {
+   "__pyx_f_11NKL_nomx_cy_11_mx_classes_7_c_Liab__f_res -> _Py_slot_tp_getattr_hook": 1
+  }
+ },
+ "KL_sec7_100/link_path": {
+  "total_ir": 2020899,
+  "python_self_share": 0.8373011219264298,
+  "cross_per_run": 5191,
+  "cross_per_month": 8.651666666666667,
+  "watched_per_month": {
+   "_PyEval_EvalFrameDefault'2": 1.0083333333333333,
+   "PyObject_VectorcallMethod": 0.0016666666666666668,
+   "PyFloat_FromDouble": 2.0033333333333334,
+   "PyLong_FromSsize_t": 1.0,
+   "PyLong_FromLong": 0.0033333333333333335,
+   "_PyEval_EvalFrameDefault.warm'2": 0.006666666666666667,
+   "PyGILState_Ensure": 0.0033333333333333335,
+   "PyGILState_Release": 0.0033333333333333335,
+   "PyNumber_Float": 1.0,
+   "PyObject_Vectorcall": 1.0016666666666667
+  },
+  "cross_from_link": {
+   "__pyx_f_11NKL_nomx_cy_11_mx_classes_7_c_Liab__f_pay_vec -> array_assign_item": 600,
+   "__pyx_f_11NKL_nomx_cy_11_mx_classes_7_c_Liab__f_pay_vec -> _Py_slot_tp_getattr_hook": 600,
+   "__pyx_f_11NKL_nomx_cy_11_mx_classes_7_c_Liab__f_pv -> _Py_slot_tp_getattr_hook": 1
+  }
+ },
+ "KL_sec7_100/first": {
+  "total_ir": 267261958,
+  "python_self_share": 0.004180677296392478,
+  "cross_per_run": 16370,
+  "cross_per_month": 27.283333333333335,
+  "watched_per_month": {
+   "PyFloat_FromDouble": 1.0983333333333334,
+   "PyLong_FromLong": 3.015,
+   "PyGILState_Ensure": 4.006666666666667,
+   "PyGILState_Release": 4.006666666666667
+  },
+  "cross_from_link": {}
+ },
+ "KL_sec7_100/repeat": {
+  "total_ir": 14633178,
+  "python_self_share": 0.0021633714836244047,
+  "cross_per_run": 1345,
+  "cross_per_month": 2.2416666666666667,
+  "watched_per_month": {
+   "PyFloat_FromDouble": 1.0983333333333334,
+   "PyLong_FromLong": 0.01
+  },
+  "cross_from_link": {}
+ },
+ "K_cap_100/first": {
+  "total_ir": 284280519,
+  "python_self_share": 0.02977182196575348,
+  "cross_per_run": 16970,
+  "cross_per_month": 28.283333333333335,
+  "watched_per_month": {
+   "PyGILState_Ensure": 4.006666666666667,
+   "PyGILState_Release": 4.006666666666667,
+   "PyFloat_FromDouble": 1.0983333333333334,
+   "PyLong_FromLong": 3.015
+  },
+  "cross_from_link": {}
+ },
+ "K_cap_100/repeat": {
+  "total_ir": 15280971,
+  "python_self_share": 0.002078336514086703,
+  "cross_per_run": 1344,
+  "cross_per_month": 2.24,
+  "watched_per_month": {
+   "PyFloat_FromDouble": 1.0983333333333334,
+   "PyLong_FromLong": 0.01
+  },
+  "cross_from_link": {}
+ },
+ "K_cap_5000/first": {
+  "total_ir": 3762781089,
+  "python_self_share": 0.0023460004159705184,
+  "cross_per_run": 17098,
+  "cross_per_month": 28.496666666666666,
+  "watched_per_month": {
+   "PyGILState_Release": 4.006666666666667,
+   "PyGILState_Ensure": 4.006666666666667,
+   "PyLong_FromLong": 3.015,
+   "PyFloat_FromDouble": 1.205
+  },
+  "cross_from_link": {}
+ },
+ "K_cap_5000/repeat": {
+  "total_ir": 227205142,
+  "python_self_share": 0.00015137421493744186,
+  "cross_per_run": 1472,
+  "cross_per_month": 2.453333333333333,
+  "watched_per_month": {
+   "PyLong_FromLong": 0.01,
+   "PyFloat_FromDouble": 1.205
+  },
+  "cross_from_link": {}
+ },
+ "diff_KL_sec14_vs_K_100/first": {
+  "ir_diff": -16747343,
+  "cross_diff_per_run": {
+   "PyErr_Occurred": 1,
+   "hamt_find'2": -601
+  },
+  "cross_diff_total": -600
+ },
+ "diff_KL_sec14_vs_K_100/repeat": {
+  "ir_diff": 3071,
+  "cross_diff_per_run": {
+   "PyErr_Occurred": 1
+  },
+  "cross_diff_total": 1
+ },
+ "diff_KL_sec14_vs_K_5000/first": {
+  "ir_diff": -19738573,
+  "cross_diff_per_run": {
+   "PyErr_Occurred": 1,
+   "hamt_find'2": -601
+  },
+  "cross_diff_total": -600
+ },
+ "diff_KL_sec14_vs_K_5000/repeat": {
+  "ir_diff": -3078525,
+  "cross_diff_per_run": {
+   "PyErr_Occurred": 1
+  },
+  "cross_diff_total": 1
+ }
+}

@@ -1,0 +1,54 @@
+== liab_clangO0 2026-12-09T04:00:44Z PYTHONPATH=/home/user/alm_build/m2-n3-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-n3 extra-O=-O0 cc=clang args=--shocks 60 --model lite --spec small --sample /home/user/alm_build/m2-n3/devnotes/alm/experiments/m2/n3/samples/sample_liab.py
+[quiet-run] loadavg at start: 0.20 0.21 0.58
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.7249597279987938,
+  "export": 2.3913542840018636,
+  "spec": 0.030029517998627853,
+  "compiler": 46.35779411600015,
+  "total": 50.504137645999435
+ },
+ "split": {
+  "startup": 0.08359003067016602,
+  "trace": 6.682054042816162,
+  "translate": 29.52737259864807,
+  "cythonize": 5.846574783325195,
+  "cc_wall": 3.596508741378784,
+  "compile_tail": 0.1316077709197998
+ },
+ "c_lines": {
+  "_mx_classes.c": 300407,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== liab_clangO0 exit 0
+== liab_O3 2026-12-09T04:01:50Z PYTHONPATH=/home/user/alm_build/m2-n3-mxcy:/home/user/alm_build/m2-modelx:/home/user/alm_build/m2-n3 extra-O= cc=gcc args=--shocks 60 --model lite --spec small --sample /home/user/alm_build/m2-n3/devnotes/alm/experiments/m2/n3/samples/sample_liab.py
+[quiet-run] loadavg at start: 1.20 0.54 0.67
+{
+ "returncode": 0,
+ "seconds": {
+  "build_model": 1.718779574999644,
+  "export": 2.4154406579982606,
+  "spec": 0.02708246000111103,
+  "compiler": 125.93144959300116,
+  "total": 130.09275228600018
+ },
+ "split": {
+  "startup": 0.08831620216369629,
+  "trace": 6.536086797714233,
+  "translate": 30.283490896224976,
+  "cythonize": 5.836048364639282,
+  "cc_wall": 82.57068395614624,
+  "compile_tail": 0.14796209335327148
+ },
+ "c_lines": {
+  "_mx_classes.c": 300407,
+  "_mx_helper_29eb028515d4.c": 27681,
+  "_mx_helper_5aa328e4121d.c": 13110,
+  "_mx_sys.c": 36918
+ }
+}
+== liab_O3 exit 0

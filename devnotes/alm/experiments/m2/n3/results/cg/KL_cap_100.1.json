@@ -1,0 +1,71 @@
+{
+ "total_ir": 528380,
+ "by_object": {
+  "python3.13": 528105,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so": 150,
+  "cgctl.cpython-313-x86_64-linux-gnu.so": 72,
+  "???": 28,
+  "libc.so.6": 25
+ },
+ "python_self_share": 0.9994795412392596,
+ "watched_calls": {
+  "_PyEval_EvalFrameDefault'2": 1,
+  "PyObject_VectorcallMethod": 1,
+  "PyLong_FromLong": 1
+ },
+ "cross_into_python": {
+  "PyObject_VectorcallMethod": 1,
+  "_PyUnicode_AsUTF8String": 1,
+  "PyLong_FromLong": 1,
+  "tuplerichcompare'2": 1,
+  "PyUnicode_AsEncodedString": 1,
+  "PyObject_GenericGetAttr": 1
+ },
+ "cell_self_ir": {},
+ "kernel_self_ir": {},
+ "other_self_ir": {
+  "python3.13:_PyFunction_Vectorcall'2": 525278,
+  "python3.13:_PyEval_EvalFrameDefault'2": 1128,
+  "python3.13:_PyDict_GetItemRef_KnownHash": 320,
+  "python3.13:PyObject_GenericGetAttr": 253,
+  "python3.13:_PyObject_GenericGetAttrWithDict": 237,
+  "python3.13:_PyObject_GetMethod": 188,
+  "python3.13:_PyUnicode_AsUTF8String": 124,
+  "python3.13:_PyObject_Free": 105,
+  "python3.13:PyDict_GetItemRef": 98,
+  "python3.13:tupledealloc": 83,
+  "python3.13:PyObject_VectorcallMethod": 63,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_f_11NKL_nomx_cy_11_mx_classes_7_c_Liab__f_res": 61,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_f_11NKL_nomx_cy_11_mx_classes_7_c_Liab_res": 59,
+  "python3.13:unicode_dealloc": 48,
+  "python3.13:tuplerichcompare": 45,
+  "cgctl.cpython-313-x86_64-linux-gnu.so:__pyx_pw_5cgctl_3dump": 40,
+  "python3.13:_PyObject_Malloc": 40,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__Pyx_CyFunction_Vectorcall_FASTCALL_KEYWORDS": 27,
+  "python3.13:_Py_module_getattro": 23,
+  "cgctl.cpython-313-x86_64-linux-gnu.so:__pyx_pw_5cgctl_1zero": 21,
+  "python3.13:PyLong_FromLong": 20,
+  "python3.13:PyUnicode_AsEncodedString": 15,
+  "???:PyUnicode_AsEncodedString.warm": 14,
+  "_mx_classes.cpython-313-x86_64-linux-gnu.so:__pyx_pw_11NKL_nomx_cy_11_mx_classes_7_c_Liab_13res": 14,
+  "libc.so.6:__memcpy_avx_unaligned_erms": 13
+ },
+ "cross_by_caller": {
+  "0x000000002ed563a0 -> PyObject_VectorcallMethod": 1,
+  "PyUnicode_AsEncodedString.warm -> _PyUnicode_AsUTF8String": 1,
+  "0x000000002ed56050 -> PyLong_FromLong": 1,
+  "tuplerichcompare.warm -> tuplerichcompare'2": 1,
+  "0x0000000004f326e0 -> PyUnicode_AsEncodedString": 1,
+  "__pyx_f_11NKL_nomx_cy_11_mx_classes_7_c_Liab__f_res -> PyObject_GenericGetAttr": 1,
+  "_PyEval_EvalFrameDefault.warm'2 -> _PyEval_EvalFrameDefault'2": 0,
+  "(below main) -> main": 0,
+  "_PyEval_EvalFrameDefault.warm -> _PyEval_EvalFrameDefault'2": 0,
+  "start_thread -> pythread_wrapper": 0,
+  "thread_run.cold -> thread_run'2": 0,
+  "_PyFunction_Vectorcall.warm -> _PyFunction_Vectorcall'2": 0,
+  "0x000000000001f530 -> (below main)": 0
+ },
+ "cross_from_link": {
+  "__pyx_f_11NKL_nomx_cy_11_mx_classes_7_c_Liab__f_res -> PyObject_GenericGetAttr": 1
+ }
+}

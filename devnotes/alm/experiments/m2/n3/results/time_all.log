@@ -1,0 +1,101 @@
+[quiet-run] loadavg at start: 0.92 0.85 0.78
+{"feed": "cap", "n": 100, "liability": 0.0, "link_path": 6.5e-05, "first": 0.146, "repeat": [0.0033, 0.003, 0.0037, 0.0038]}
+[quiet-run] loadavg at start: 0.92 0.85 0.78
+{"feed": "sec7", "n": 100, "liability": 0.0192, "link_path": 0.000152, "first": 0.1558, "repeat": [0.0045, 0.0041, 0.0039, 0.0038]}
+[quiet-run] loadavg at start: 1.01 0.87 0.79
+{"feed": "sec14", "n": 100, "liability": 0.0183, "link_path": 0.00017, "first": 0.1307, "repeat": [0.0039, 0.0037, 0.0033, 0.0037]}
+[quiet-run] loadavg at start: 1.01 0.87 0.79
+{"feed": "cap", "n": 5000, "liability": 0.0, "link_path": 9.8e-05, "first": 0.5775, "repeat": [0.0498, 0.0514, 0.054, 0.0618]}
+[quiet-run] loadavg at start: 1.09 0.89 0.80
+{"feed": "sec7", "n": 5000, "liability": 0.0169, "link_path": 0.000144, "first": 0.5466, "repeat": [0.0435, 0.0441, 0.044, 0.0435]}
+[quiet-run] loadavg at start: 1.09 0.89 0.80
+{"feed": "sec14", "n": 5000, "liability": 0.0229, "link_path": 0.000162, "first": 0.5808, "repeat": [0.0608, 0.0674, 0.07, 0.0672]}
+[quiet-run] loadavg at start: 1.09 0.89 0.80
+{"feed": "sec7", "n": 100, "liability": 0.0245, "link_path": 0.000219, "first": 0.1349, "repeat": [0.0043, 0.0043, 0.0039, 0.0039]}
+[quiet-run] loadavg at start: 1.16 0.91 0.80
+{"feed": "sec14", "n": 100, "liability": 0.0393, "link_path": 0.000326, "first": 0.1632, "repeat": [0.0052, 0.0049, 0.0048, 0.0046]}
+[quiet-run] loadavg at start: 1.16 0.91 0.80
+{"feed": "sec7", "n": 5000, "liability": 0.029, "link_path": 0.000274, "first": 0.6284, "repeat": [0.0675, 0.0671, 0.067, 0.07]}
+[quiet-run] loadavg at start: 1.23 0.93 0.81
+{"feed": "sec14", "n": 5000, "liability": 0.0407, "link_path": 0.000243, "first": 0.6609, "repeat": [0.0548, 0.0556, 0.0629, 0.0658]}
+[quiet-run] loadavg at start: 1.23 0.93 0.81
+{"feed": "cap", "n": 100, "liability": 0.0, "link_path": 5.1e-05, "first": 0.1392, "repeat": [0.0036, 0.0032, 0.0036, 0.0034]}
+[quiet-run] loadavg at start: 1.23 0.93 0.81
+{"feed": "sec7", "n": 100, "liability": 0.0227, "link_path": 0.000167, "first": 0.1638, "repeat": [0.0039, 0.004, 0.0035, 0.0033]}
+[quiet-run] loadavg at start: 1.29 0.95 0.82
+{"feed": "sec14", "n": 100, "liability": 0.0215, "link_path": 0.000183, "first": 0.1404, "repeat": [0.0035, 0.0033, 0.003, 0.0032]}
+[quiet-run] loadavg at start: 1.29 0.95 0.82
+{"feed": "cap", "n": 5000, "liability": 0.0, "link_path": 9.5e-05, "first": 0.677, "repeat": [0.0605, 0.0531, 0.0527, 0.051]}
+[quiet-run] loadavg at start: 1.35 0.96 0.82
+{"feed": "sec7", "n": 5000, "liability": 0.0171, "link_path": 0.000135, "first": 0.6996, "repeat": [0.0508, 0.05, 0.0506, 0.0507]}
+[quiet-run] loadavg at start: 1.35 0.96 0.82
+{"feed": "sec14", "n": 5000, "liability": 0.0179, "link_path": 0.000137, "first": 0.5939, "repeat": [0.0516, 0.052, 0.0542, 0.0556]}
+[quiet-run] loadavg at start: 1.32 0.97 0.82
+{"feed": "sec7", "n": 100, "liability": 0.0247, "link_path": 0.000239, "first": 0.1343, "repeat": [0.0044, 0.0039, 0.0036, 0.0036]}
+[quiet-run] loadavg at start: 1.32 0.97 0.82
+{"feed": "sec14", "n": 100, "liability": 0.0378, "link_path": 0.000237, "first": 0.1675, "repeat": [0.0055, 0.005, 0.0047, 0.0045]}
+[quiet-run] loadavg at start: 1.32 0.97 0.82
+{"feed": "sec7", "n": 5000, "liability": 0.0298, "link_path": 0.000248, "first": 0.6043, "repeat": [0.0531, 0.0576, 0.0557, 0.0561]}
+[quiet-run] loadavg at start: 1.29 0.97 0.83
+{"feed": "sec14", "n": 5000, "liability": 0.0402, "link_path": 0.000264, "first": 0.6601, "repeat": [0.0653, 0.066, 0.0659, 0.0643]}
+[quiet-run] loadavg at start: 1.29 0.97 0.83
+{"feed": "cap", "n": 100, "liability": 0.0, "link_path": 6.8e-05, "first": 0.1624, "repeat": [0.0037, 0.0035, 0.0037, 0.0035]}
+[quiet-run] loadavg at start: 1.29 0.97 0.83
+{"feed": "sec7", "n": 100, "liability": 0.0167, "link_path": 0.00019, "first": 0.1579, "repeat": [0.0053, 0.0043, 0.0039, 0.0039]}
+[quiet-run] loadavg at start: 1.27 0.97 0.83
+{"feed": "sec14", "n": 100, "liability": 0.022, "link_path": 0.000171, "first": 0.1602, "repeat": [0.004, 0.004, 0.0035, 0.0034]}
+[quiet-run] loadavg at start: 1.27 0.97 0.83
+{"feed": "cap", "n": 5000, "liability": 0.0, "link_path": 9.7e-05, "first": 0.6113, "repeat": [0.059, 0.0603, 0.064, 0.0607]}
+[quiet-run] loadavg at start: 1.25 0.97 0.83
+{"feed": "sec7", "n": 5000, "liability": 0.0207, "link_path": 0.000176, "first": 0.6049, "repeat": [0.0521, 0.0486, 0.0452, 0.0501]}
+[quiet-run] loadavg at start: 1.25 0.97 0.83
+{"feed": "sec14", "n": 5000, "liability": 0.0217, "link_path": 0.000165, "first": 0.6126, "repeat": [0.0598, 0.0564, 0.0654, 0.0573]}
+[quiet-run] loadavg at start: 1.23 0.97 0.83
+{"feed": "sec7", "n": 100, "liability": 0.0242, "link_path": 0.000194, "first": 0.1345, "repeat": [0.0045, 0.0039, 0.0039, 0.0038]}
+[quiet-run] loadavg at start: 1.23 0.97 0.83
+{"feed": "sec14", "n": 100, "liability": 0.0361, "link_path": 0.000216, "first": 0.1553, "repeat": [0.0052, 0.0045, 0.0044, 0.0043]}
+[quiet-run] loadavg at start: 1.23 0.97 0.83
+{"feed": "sec7", "n": 5000, "liability": 0.0247, "link_path": 0.00018, "first": 0.6776, "repeat": [0.0609, 0.0591, 0.0586, 0.06]}
+[quiet-run] loadavg at start: 1.21 0.97 0.83
+{"feed": "sec14", "n": 5000, "liability": 0.0366, "link_path": 0.000295, "first": 0.6333, "repeat": [0.0646, 0.062, 0.0623, 0.0618]}
+[quiet-run] loadavg at start: 1.21 0.97 0.83
+{"feed": "cap", "n": 100, "liability": 0.0, "link_path": 0.000128, "first": 0.1517, "repeat": [0.0035, 0.0036, 0.0037, 0.0036]}
+[quiet-run] loadavg at start: 1.19 0.97 0.83
+{"feed": "sec7", "n": 100, "liability": 0.0204, "link_path": 0.000163, "first": 0.1601, "repeat": [0.0045, 0.0042, 0.0035, 0.0034]}
+[quiet-run] loadavg at start: 1.19 0.97 0.83
+{"feed": "sec14", "n": 100, "liability": 0.02, "link_path": 0.00019, "first": 0.1477, "repeat": [0.0039, 0.004, 0.0037, 0.0034]}
+[quiet-run] loadavg at start: 1.19 0.97 0.83
+{"feed": "cap", "n": 5000, "liability": 0.0, "link_path": 8.3e-05, "first": 0.6015, "repeat": [0.0609, 0.0628, 0.0627, 0.0635]}
+[quiet-run] loadavg at start: 1.18 0.97 0.83
+{"feed": "sec7", "n": 5000, "liability": 0.0231, "link_path": 0.000173, "first": 0.6837, "repeat": [0.058, 0.0552, 0.0544, 0.0551]}
+[quiet-run] loadavg at start: 1.18 0.97 0.83
+{"feed": "sec14", "n": 5000, "liability": 0.0227, "link_path": 0.000164, "first": 0.5883, "repeat": [0.0511, 0.0535, 0.0573, 0.0605]}
+[quiet-run] loadavg at start: 1.16 0.97 0.83
+{"feed": "sec7", "n": 100, "liability": 0.027, "link_path": 0.000205, "first": 0.1455, "repeat": [0.0047, 0.0043, 0.0039, 0.0038]}
+[quiet-run] loadavg at start: 1.16 0.97 0.83
+{"feed": "sec14", "n": 100, "liability": 0.0409, "link_path": 0.000231, "first": 0.1795, "repeat": [0.006, 0.0056, 0.0054, 0.0073]}
+[quiet-run] loadavg at start: 1.16 0.97 0.83
+{"feed": "sec7", "n": 5000, "liability": 0.0259, "link_path": 0.000207, "first": 0.6469, "repeat": [0.0585, 0.0563, 0.0566, 0.0547]}
+[quiet-run] loadavg at start: 1.15 0.97 0.83
+{"feed": "sec14", "n": 5000, "liability": 0.0377, "link_path": 0.000255, "first": 0.6552, "repeat": [0.0645, 0.0628, 0.0583, 0.0568]}
+[quiet-run] loadavg at start: 1.15 0.97 0.83
+{"feed": "cap", "n": 100, "liability": 0.0, "link_path": 7e-05, "first": 0.1509, "repeat": [0.0037, 0.0034, 0.0035, 0.0033]}
+[quiet-run] loadavg at start: 1.14 0.97 0.83
+{"feed": "sec7", "n": 100, "liability": 0.0204, "link_path": 0.000194, "first": 0.1686, "repeat": [0.004, 0.004, 0.0037, 0.0035]}
+[quiet-run] loadavg at start: 1.14 0.97 0.83
+{"feed": "sec14", "n": 100, "liability": 0.0177, "link_path": 0.000141, "first": 0.1416, "repeat": [0.0045, 0.0039, 0.0036, 0.0037]}
+[quiet-run] loadavg at start: 1.14 0.97 0.83
+{"feed": "cap", "n": 5000, "liability": 0.0, "link_path": 0.000104, "first": 0.6941, "repeat": [0.0589, 0.0615, 0.061, 0.0626]}
+[quiet-run] loadavg at start: 1.12 0.97 0.84
+{"feed": "sec7", "n": 5000, "liability": 0.0192, "link_path": 0.000159, "first": 0.6188, "repeat": [0.049, 0.0552, 0.0549, 0.0544]}
+[quiet-run] loadavg at start: 1.12 0.97 0.84
+{"feed": "sec14", "n": 5000, "liability": 0.0182, "link_path": 0.000137, "first": 0.5593, "repeat": [0.0511, 0.0504, 0.05, 0.0502]}
+[quiet-run] loadavg at start: 1.11 0.97 0.84
+{"feed": "sec7", "n": 100, "liability": 0.0282, "link_path": 0.000221, "first": 0.1525, "repeat": [0.0048, 0.0047, 0.0043, 0.0048]}
+[quiet-run] loadavg at start: 1.11 0.97 0.84
+{"feed": "sec14", "n": 100, "liability": 0.0354, "link_path": 0.000246, "first": 0.1495, "repeat": [0.0044, 0.0046, 0.0042, 0.0043]}
+[quiet-run] loadavg at start: 1.11 0.97 0.84
+{"feed": "sec7", "n": 5000, "liability": 0.0287, "link_path": 0.00026, "first": 0.6491, "repeat": [0.0577, 0.0588, 0.058, 0.0578]}
+[quiet-run] loadavg at start: 1.19 0.99 0.84
+{"feed": "sec14", "n": 5000, "liability": 0.0407, "link_path": 0.000274, "first": 0.6751, "repeat": [0.0659, 0.0564, 0.0587, 0.057]}
+TIMEALL done

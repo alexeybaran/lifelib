@@ -1,0 +1,47 @@
+{
+ "ref_100_cap.pkl": {
+  "feed": "cap",
+  "liab_build": "liab_clangO0",
+  "first_equals_repeat": true,
+  "funding_months": 60,
+  "decision_months": 49,
+  "end_value": 392499.19406083087,
+  "end_cash_rep": 39189.317713691235
+ },
+ "ref_100_sec14.pkl": {
+  "feed": "sec14",
+  "liab_build": "liab_clangO0",
+  "first_equals_repeat": true,
+  "funding_months": 60,
+  "decision_months": 49,
+  "end_value": 392499.1940608303,
+  "end_cash_rep": 39189.31771369127
+ },
+ "ref_100_sec7.pkl": {
+  "feed": "sec7",
+  "liab_build": "liab_clangO0",
+  "first_equals_repeat": true,
+  "funding_months": 30,
+  "decision_months": 49,
+  "end_value": 164244.00133713946,
+  "end_cash_rep": 16159.118920851795
+ },
+ "ref_5000_sec14.pkl": {
+  "feed": "sec14",
+  "liab_build": "liab_O3",
+  "first_equals_repeat": true,
+  "funding_months": 60,
+  "decision_months": 49,
+  "end_value": 378150.07223867136,
+  "end_cash_rep": 27519.618631519126
+ },
+ "ref_5000_sec7.pkl": {
+  "feed": "sec7",
+  "liab_build": "liab_O3",
+  "first_equals_repeat": true,
+  "funding_months": 30,
+  "decision_months": 49,
+  "end_value": 154618.46726193166,
+  "end_cash_rep": 11226.668205885397
+ }
+}
