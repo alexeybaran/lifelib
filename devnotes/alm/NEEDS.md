@@ -30,6 +30,17 @@ interactively.
   The Bermuda economic balance sheet is the worked example, not the only target; other regimes
   must fit the same building blocks.
 
+## Representative models for any platform comparison (owner, 2026-12-09)
+
+Platform selection must be analysed on the complex SEC models, not on toys: the `*_US_SEC`
+product models under `lifelib/libraries/uslib/products/` (variable annuity, fixed indexed
+annuity, registered index-linked annuity, indexed and variable universal life, guaranteed
+universal life, universal life, whole life, term life, immediate, deferred income and fixed
+deferred annuities), each with its own model point table, specification, sample and tests,
+and `dv01_sec` built on one of them. They carry what real liability models contain: hundreds
+of interdependent variables, policy-level heterogeneity, data-dependent branches, account
+mechanics, guarantees and riders, lags, and nested or scenario-dependent calculations.
+
 ## Workloads that define performance
 
 Speed matters as throughput of many valuations, end to end, not as one run:
