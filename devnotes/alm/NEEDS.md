@@ -107,6 +107,17 @@ cores, and keep memory bounded. Savings specific to a test set-up do not count.
 - **Deployable**: works with a C compiler, with prebuilt binaries where no compiler is
   available, and with free-threaded Python; modest hardware (a few cores) should already be
   useful, with scaling to more.
+- **Selection criteria named by the owner for the calculation platform** (2026-12-09), each to
+  be assessed for every candidate:
+  - *Integration with the dashboard*: how the engine is called from and feeds an interactive
+    front end (in-process or as a service, latency of a re-run on a parameter change, partial
+    recomputation, streaming of results, querying of detail on request).
+  - *Deployability*: installing and running on a user's machine and on a server or cloud
+    without a toolchain; packaging; operating-system coverage; operational complexity.
+  - *Reproducing a past run*: a run made some time ago (for example a year) can be reproduced
+    exactly later. That needs the model, inputs, assumptions, engine and dependency versions
+    to be pinned and recoverable, results that do not depend on the machine, thread count or
+    library build, and a platform whose old versions stay installable and runnable.
 - **Open to change underneath**: the modelling framework, its compiler and its memory
   management may be modified or replaced if that serves the objective.
 
