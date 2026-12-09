@@ -3,8 +3,9 @@
 **Coordinator:** send the text between the two lines below to each agent, unchanged, and at the same
 moment publish `round2/ebs/ebs-inputs/` (all of it; `check_ebs.py` is inside) to the agent as
 `pilot-package/ebs-inputs/`. Send it to every agent in the same way and note the time of sending. Task E
-is for an agent that has task M (the standalone MYGA model), task B (the asset step) and task P (data
-preparation without modelx) working. Its allowance is 2 hours of work.
+is for an agent that has task M (the standalone MYGA model), task B (the asset step) and tasks P and P2
+(data preparation without modelx, in the platform's own language) working. Its allowance is 2 hours of
+work. Review of this text: `EBS-TASK-REVIEW.md`.
 
 Before sending, the coordinator has checked (`EBS-TASK-NOTES.md`): the reference reads only the stored
 model, its CSVs and `ebs-inputs/`; with the feedback switched off it reproduces the task M totals
@@ -18,19 +19,21 @@ counts) and passes `check_ebs.py`; `check_ebs.py` passes on the reference and fa
 
 The owner asked for a Bermuda economic balance sheet (EBS) best-estimate liability (BEL) case in which
 the liability and the asset portfolio act on each other month by month. Under the scenario-based
-approach the BEL of a rate scenario is the amount of assets that just funds the liability's cash flows
-in that scenario: the opening amount `A` for which the assets are worth exactly zero after the last
-liability cash flow. Here the liability's credited rate follows what the portfolio earns, so the
-liability cash flows depend on the assets, and the assets depend on the liability cash flows. This task
-measures how your platform builds and runs such a coupled model: a relationship-style liability, a
-relationship-style portfolio roll-forward that calls direct-style per-bond code, and a funding solve
-over full coupled projections.
+approach the asset requirement of a rate scenario is the amount of assets that just funds the
+liability's cash flows in that scenario: the opening amount `A` for which the assets are worth exactly
+zero after the last liability cash flow. The BEL is the largest of these over the scenarios. In this
+task "the scenario's BEL" means that scenario's requirement. Here the liability's credited rate follows
+what the portfolio earns, so the liability cash flows depend on the assets, and the assets depend on the
+liability cash flows. This task measures how your platform builds and runs such a coupled model: a
+relationship-style liability, a relationship-style portfolio roll-forward that calls direct-style
+per-bond code, and a funding solve over full coupled projections.
 
 ### What you are given
 
 - The liability model as stored: `pilot-package/models/fixed_deferred_annuity/MYGA_US_SEC/` (`MODEL`) and
-  the CSVs beside it, under the task P rule: **no modelx, and no file written by modelx**. Reuse your
-  task P front end and your task M port.
+  the CSVs beside it, under the rules of tasks P and P2: **no modelx and no file written by modelx; data
+  preparation in your platform's own language, with no Python, pandas or NumPy at prepare time or at run
+  time**. Reuse your task P2 data layer and your task M port.
 - `pilot-package/ebs-inputs/` (`EINPUTS`; its `README.md` describes every file):
   - `formulas/Projection_changed.py`: the two changed `Projection` Cells and one new Reference;
   - `formulas/Scenario.py` and `formulas/Portfolio.py`: the two new Spaces, Cells in the model's own
@@ -40,6 +43,15 @@ over full coupled projections.
     liability rate shift), `scenarios.csv`, `params.json` (book, portfolio parameters, the solve rule);
   - `results.json` (outputs, layouts, tolerances), the expected results, `debug_base_trial0.bin`, and
     `check_ebs.py`.
+- **The P2 rule covers these files too.** Read `opening_portfolio.csv`, `zero_curves.csv` and, if you use
+  it, `params.json` in your own language at load time. Python may only translate the formula files
+  (`formulas/*.py`) at build time, as it translates the stored model; it must not read a CSV or compute a
+  value. The scalars in `params.json` are the same as the References at the end of `Scenario.py` and
+  `Portfolio.py`. If your language has no JSON reader, take them from those References at build time, as
+  you take the stored model's References. `scenarios.csv` is a description only and is not needed for the
+  calculation. Its third column is quoted and contains commas. The expected results, including
+  `expected_bel.json` `start_amount`, are for checking and debugging only and must never be read by
+  `./run.sh ebs`.
 
 ### The model
 
@@ -67,7 +79,17 @@ instead of the market rate. This is the feedback.
     return max(floor_rate, renewal)                              return max(floor_rate, renewal)
 ```
 
-New Reference: `portfolio`, the trial's `Portfolio` item (bound as `data` is bound to `Data`).
+New Reference: `portfolio`, the trial's `Portfolio` item (bound as `data` is bound to `Data`). It may be a
+pointer, an index, a handle or a closure, whatever your engine uses, as long as `portfolio.renewal_rate(m)`
+and `portfolio.rate_shift(t)` return that `Portfolio` Cell's value in the same trial. `Portfolio` and
+`Projection` refer to each other at the Space level, but not at the Cell level (see *What this changes
+for your engine*).
+
+**Cell set.** The Cells you need are more than in task M. They are the Cells reachable from the 16 task M
+quantities, plus those that the `Portfolio` Cells and the solve call: `av_at` (for `total_av`; it was not
+reachable in task M; its `EOM` branch reads `av_pp` and `pols_if_at`), `proj_len`, `av_pp_init` and
+`pols_if_init`. `credit_rate` no longer reads `renewal_spread`. `market_rate` is still read, by the
+dynamic lapse.
 
 The rest of each Cell is unchanged. The renewal rate is still declared only at the
 redeclaration months of the stored model: every 5 years under `rollover`, every contract year after
@@ -121,28 +143,55 @@ pulls each policy's month `t`). Nothing of the liability may be computed outside
 trial. Do not use which months happen to read the portfolio in this book (85 of the 495, the
 redeclaration months), or that the market-rate shift is the only link in the other months: a different
 book would have redeclarations in every month. Expect every policy's memo storage to be alive at once
-(all 1,120 policies are at the same month), and report the memory.
+(all 1,120 policies are at the same month), and report the memory. The reference holds about 37,600 cached
+values a policy, about 42 million a trial, or about 340 MB as 8-byte values. With 4 workers, 4 trials are
+in flight at once. Free a trial's items when its trial ends.
+
+Causality, checked on the reference: every liability value of month `t` needs the portfolio only up to
+the end of month `t - 1`. This includes `av_at(t, EOM)`, which reads the policy's `pols_if_at(t + 1,
+BEF_NB)`. So within month `t` you can compute all policies first and then the portfolio. Asking for
+`Portfolio.earned_rate(t)` from a Cell of month `t` is a cycle, and the source never does that.
+
+**How strong the interaction is, plainly.** The portfolio reads every policy's net cash flow in every
+month. The liability reads the portfolio's earned rate only when a policy redeclares its rate: 85 of the
+495 months in this book. In the other months the liability reads the scenario's rate shift, which does
+not depend on the assets. The feedback still matters at the solve's precision. Between the first trial
+(`A[0]`) and the solved amount, the base scenario's liability cash flows move by up to 7.5e-6 of their
+size, and the liability of months 0 to 29 does not move at all. If the liability is computed once and
+reused for later trials, the base BEL moves by 7e-5 relative. If it is driven by the previous trial's
+portfolio, the trial counts and the trial history change. The check catches both.
+
+**Holdings in place.** If you keep `holdings` as arrays updated in place, evaluate every Cell that reads
+`holdings(t)` (`mv(t)`, `earned_rate(t)`, and the output series) before month `t + 1`'s trades overwrite
+it. The reference evaluates them later, from memoised copies.
 
 ### The solve (`params.json` `solve`)
 
 For each scenario, separately, find the opening amount whose terminal value is zero:
 - `A[0]` = the sum over the 1,120 policies of `av_pp_init() * pols_if_init()` (the opening account value
-  of the in-force policies); `A[1] = 0.9 * A[0]`;
+  of the in-force policies; the points issued at or after the valuation date give 0). Compute it in each
+  scenario's solve, inside the timed run. It needs no portfolio. Do not read it from `expected_bel.json`.
+  `A[1] = 0.9 * A[0]`;
 - trial `k` is one full coupled projection with opening amount `A[k]`; `V[k]` is its terminal value;
-- stop after the first trial `k` with `abs(V[k]) <= 1e-7 * abs(A[k])`: the scenario's BEL is `A[k]` and its
-  trial count `k + 1`;
-- otherwise, for `k >= 1`, `A[k+1] = A[k] - V[k] * (A[k] - A[k-1]) / (V[k] - V[k-1])` (secant, evaluated
-  left to right as written); at most 12 trials (more is a failure).
+- stop after the first trial `k` (`k = 0` included) with `abs(V[k]) <= 1e-7 * abs(A[k])`: the scenario's
+  BEL is `A[k]` and its trial count `k + 1`;
+- otherwise, for `k >= 1`, `A[k+1] = A[k] - ((V[k] * (A[k] - A[k-1])) / (V[k] - V[k-1]))` (secant); at most
+  12 trials. If a scenario has not stopped after 12 trials, the run has failed: write what you have and
+  say so.
 
-The reference needs 5 trials in 5 scenarios and 7 in 4: **53 coupled projections** in all; each stopping
-decision is far from its threshold, so a correct port runs exactly the same trials. Report every
-scenario's BEL, its trial count and history, and the largest BEL with its scenario.
+The reference needs 5 trials in 5 scenarios and 7 in 4: **53 coupled projections** in all. Every stopping
+decision is far from its threshold, so a correct port runs exactly the same trials. The closest trial that
+does not stop has `abs(V)` 1.67 times the threshold. The closest trial that does stop has 0.49 times it.
+Changing every month's liability cash flow by 1e-12 relative, or the discount factors by 2 ulp, moves `V`
+by less than 2e-11 of `A`. Report every scenario's BEL, its trial count and history, and the largest BEL
+with its scenario.
 
 ### Calculation structure (the scored timings must use it)
 
-- **Per process:** loading the stored model, the CSVs and `EINPUTS`; your task P preparation; building.
+- **Per process:** loading the stored model, the CSVs and `EINPUTS`; your task P2 data preparation
+  (native); building.
 - **Per scenario:** one `Scenario` item, shared by that scenario's trials. Nothing else is shared between
-  trials, and nothing at all between scenarios.
+  trials, and nothing at all between scenarios (each scenario's solve computes its own `A[0]`).
 - **Per trial:** one `Portfolio` item and 1,120 `Projection` items, all computed in full from the
   opening state. Nothing from one trial is reused in another, even values that happen not to depend on
   the opening amount (for example the months before a policy's first redeclaration). Per-unit bond
@@ -150,20 +199,21 @@ scenario's BEL, its trial count and history, and the largest BEL with its scenar
 - **Within an item:** each Cell value computed once (memoised), as in the reference model.
 - **Style:** every Cell of `Projection`, `Scenario` and `Portfolio` stays one separately readable
   definition (relationship style); the kernels are direct code called from Cells. You may write the
-  `Portfolio` state (`holdings`) as arrays updated in place, since month `t - 1`'s holdings are not read
-  after month `t`'s are made.
+  `Portfolio` state (`holdings`) as arrays updated in place (see *Holdings in place* above).
 - **Sums** over policies and bonds may be added in any order (brief 7b); native `pow`, `floor` and the
   like are allowed (brief 7c).
 - **Workers:** scenarios may run in parallel; the trials of a scenario run one after another. You may
   also split the policies of one trial across workers within each month, but you do not have to.
 - Anything faster that breaks a rule above (sharing between trials, tabulated bond values, exploiting the
-  repeated policies) may be delivered as an extra, separately reported variant only.
+  repeated policies) may be delivered as an extra, separately reported variant only
+  (`PILOT_VARIANT=shared`, as in brief section 7a).
 
 ### Outputs and check
 
 Add `./run.sh ebs MODEL EINPUTS OUT THREADS` (`THREADS` 1 or 4). It runs the whole solve (9 scenarios) and
 writes into `OUT`:
-- `ebs_bel.json`: `scenarios` (the 9 names in `params.json` order), `bel` (9 numbers), `bel_hex`,
+- `ebs_bel.json`: `scenarios` (the 9 names in `params.json` order), `bel` (9 numbers, written so that they
+  round-trip, as in brief section 5), `bel_hex` (information, not checked: any hexadecimal float form),
   `trials` (9 ints), `max_bel`, `max_bel_scenario`, `trial_history` (per scenario, the `[A[k], V[k]]` pairs
   in trial order);
 - `ebs_base_trial0.bin` and `ebs_base_series.bin`: float64, row-major [7 quantities, 495 months], the base
@@ -178,19 +228,20 @@ within 1e-8 x BEL, policies in force within 1e-8, rates within 1e-8 except in th
 the assets are nearly exhausted and the rates are ill-conditioned (reported, not checked). Both
 `THREADS` = 1 and 4 must pass. For debugging: `debug_base_trial0.bin` holds 13 quantities of the base
 scenario's first trial (`results.json` `debug_quantities`), and with `credit_rate` switched back to the
-stored formula the base scenario's liability totals are your task M totals for 1,120 policies (task M's
-`expected_timing.bin` x 0.1, within its tolerance).
+stored formula (`scenario_rate` as changed; the base shift is 0.0) the base scenario's liability totals
+are your task M totals for 1,120 policies (task M's `expected_timing.bin` x 0.1, within its tolerance).
 
 ### Timing and reporting
 
 One process per `./run.sh ebs` command: prepare (if your front end runs in the process), load the inputs,
 run the whole solve once (`first_run_s`), then 3 further complete solves (`warm_runs_s`, a list).
-`warm_run_s` is their **median**. Each repeat recomputes everything from the loaded inputs, Scenario items
-included: every memoised value and every intermediate result of an earlier repeat is discarded first
-(compiled code, loaded inputs and allocated-then-reset storage may be kept). `timing_ebs.json` has the
-fields of `timing_myga.json` (brief section 5), with `task` = `"ebs"`, `book` = 1120 and `warm_runs_s`,
-plus `prep_s` (`null` if preparation is not in this process), `n_scenario_items` (9),
-`n_portfolio_items` (53 per solve), `n_projection_items` (53 x 1,120 = 59,360 per solve) and, if cheap,
+`warm_run_s` is their **median**, not their best as in brief section 5. Each repeat recomputes everything
+from the loaded inputs, Scenario items included: every memoised value and every intermediate result of
+an earlier repeat is discarded first (compiled code, loaded inputs and allocated-then-reset storage may be kept). `timing_ebs.json` has the
+fields of `timing_myga.json` (brief section 5, `variant` included: `"tuned"` for the scored run), with
+`task` = `"ebs"`, `book` = 1120 and `warm_runs_s`, plus `prep_s` (`null` if preparation is not in this
+process), `n_scenario_items` (9), `n_portfolio_items` (53 per solve), `n_projection_items` (the trials'
+items, 53 x 1,120 = 59,360 per solve; whatever computes `A[0]` is not counted) and, if cheap,
 `n_cell_evaluations`. `peak_rss_mb` includes worker processes. In `setup.json` add `ebs_prep_s`,
 `ebs_clean_build_s`, `ebs_incremental_build_s` (rebuild after appending ` + 0.0` to the value
 `Portfolio.renewal_rate` returns) and `ebs_build_peak_rss_mb`. Keep the `OUT` directories in
@@ -206,9 +257,11 @@ this task; what you would change for a real book (100,000 policies, many scenari
 ### Time allowance
 
 **2 hours of work**, from your start of task E to its final push; log the start and end in `LOG.md`.
-At 2 hours, commit and push what runs, and state what passes and what does not. Commit with a message
-that starts `TASK E:`, push to your branch, and report "task E finished".
-What you reuse: your task M port and task P front end run the liability unchanged except two Cells; the
+At 2 hours, commit and push what runs, and state what passes and what does not. If time runs short, work
+in this order: one coupled base trial matching `debug_base_trial0.bin`; the whole solve passing
+`check_ebs.py` on 1 worker; the same on 4 workers; the timings and `setup.json` fields; the report
+section. Commit with a message that starts `TASK E:`, push to your branch, and report "task E finished".
+What you reuse: your task M port and task P2 data layer run the liability unchanged except two Cells; the
 bond conventions are simpler than task B's (one currency, no collateral, no derivatives, plain
 discounting, pro-rata sales and fixed-proportion buys as in task B). What is new: about 25 short Cells
 and 7 kernel functions, the month-outer coupling, and the solve loop. The reference needs about 0.75 s

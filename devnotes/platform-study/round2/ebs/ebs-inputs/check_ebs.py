@@ -114,7 +114,7 @@ if a is not None:
                f"max difference {e[sel].max():.3e}; {int((a[q] == ref[q]).sum())} bit-equal{extra}")
 
 t = os.path.join(out, "timing_ebs.json")
-FIELDS = ("platform", "task", "book", "threads", "workers_kind", "cores", "load_average_at_start", "process_s", "prep_s",
+FIELDS = ("platform", "variant", "task", "book", "threads", "workers_kind", "cores", "load_average_at_start", "process_s", "prep_s",
           "load_inputs_s", "first_run_s", "warm_runs_s", "warm_run_s", "peak_rss_mb", "n_scenario_items", "n_portfolio_items",
           "n_projection_items")
 if os.path.isfile(t):

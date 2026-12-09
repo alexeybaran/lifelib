@@ -29,7 +29,7 @@
   },
   "ebs_base_trial0.bin": "float64 [7 series_quantities, T] row-major: the base scenario's first trial (opening amount A0)",
   "ebs_base_series.bin": "float64 [7 series_quantities, T] row-major: the base scenario's last trial (opening amount = BEL)",
-  "timing_ebs.json": ["platform", "task", "book", "threads", "workers_kind", "cores", "load_average_at_start", "process_s", "prep_s", "load_inputs_s", "first_run_s", "warm_runs_s", "warm_run_s", "peak_rss_mb", "n_scenario_items", "n_portfolio_items", "n_projection_items", "n_cell_evaluations"]
+  "timing_ebs.json": ["platform", "variant", "task", "book", "threads", "workers_kind", "cores", "load_average_at_start", "process_s", "prep_s", "load_inputs_s", "first_run_s", "warm_runs_s", "warm_run_s", "peak_rss_mb", "n_scenario_items", "n_portfolio_items", "n_projection_items", "n_cell_evaluations"]
  },
  "tolerances": {
   "bel": "within 1e-9 * abs(reference), every scenario; max_bel likewise and max_bel_scenario equal",
