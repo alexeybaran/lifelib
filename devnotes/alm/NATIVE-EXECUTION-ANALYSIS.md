@@ -1,25 +1,20 @@
 # Native execution of the ALM model: analysis and staged plan
 
-> **Orchestrator's review (2026-12-09).** Written by an analyst agent on the owner's direction to
-> build on the DV01 SEC model's native execution. Checked by me: the DV01 result file (DV01
-> bit-equal to the test constant), the 1,050-policy timing file, the presence of the toy
-> samples and callgrind outputs (copied to `experiments/m2/native/`). Not checked by me: the
-> callgrind attributions, the generated-code readings, the toy timings. Every stage 1 to 6
-> time is inferred, not measured.
+> **Revision 2 (2026-12-09), after independent review.** The review
+> (`reviews/CRITIQUE-native-plan.md`, 16 findings, dispositions there) found two errors of fact
+> that the first version depended on; I checked both against the generated code and the
+> callgrind tree before changing the plan.
+> 1. The largest Python cost left in DV01 is a Python lock taken on every cache miss in a locked
+>    Space (317 sites), not the arithmetic in `market.py`. The fix is in the compiler, not the model.
+> 2. A compiled model has no invalidation: nothing clears a cache when a Reference changes. The
+>    only reset is a new ItemSpace item. Every stateful Space therefore gets a new item per run.
 >
-> **The decision this analysis leaves open** (section B3) is where per-instrument state lives:
-> 1. *Cells per instrument-month* (`units(i, t)`, `value(i, t)` ... as ordinary scalar Cells with
->    dense caches, the way DV01 SEC holds its per-policy values; the kernel is called only for
->    the arithmetic over an instrument's cash flows). Everything is a Cell value and the logic
->    is in formulas. Cost measured on a toy: 15 to 20 ns per Cell evaluation, 30 MB per Cell at
->    5,000 instruments by 600 months.
-> 2. *Kernel-owned state with scalar month Cells* (the analyst's recommendation): Cells hold the
->    monthly aggregates and call the kernel; per-instrument figures live in kernel arrays and
->    are read through detail Cells on request. Fastest (0.3 us per month of model overhead on
->    the toy), but the update logic sits in the kernel and its state is outside modelx's cache.
-> 3. *Array-valued Cells with a dense cache* (compiler change c1): arrays are Cell values owned
->    by modelx; needs a new cache kind in modelx-cython (medium to large).
-> Stage 1 below is therefore run in forms 1 and 2 on the real kernel before one is chosen.
+> **Default changed.** The DV01 pattern (scalar Cells with dense caches, ItemSpace items, collect)
+> is now the default for the asset side as well. State held inside a kernel is admitted only
+> where a measurement shows the DV01 pattern cannot meet a target, and that choice goes to the
+> owner with the table in section B3a. Stage 1 runs both forms on the real kernel.
+>
+> Every stage 1 to 8 time is still inferred, not measured.
 
 | | |
 |---|---|
@@ -84,7 +79,7 @@ What modelx-cython generates [read, `NA/dv01-9599/model_cy/_mx_classes.py`]:
 - Typed held arrays `_mx_ta_0.._mx_ta_7`: Data arrays bound once per item as const memoryviews.
 - Pinned held items for locked Market results (`_mx_pin_held_item_0`, `_mx_pinned_hit__c_Market_rate`).
 - Openings read through `read_individual(self.act, k, 'name', month, True, False)`.
-- A native collect plan. `_mx_collect_hook` (line 10388) builds `NativeCollect(..., (('pv', None, 0), ('cf', keys, 0)), workers, _native_result)` and gathers through `_mx_gather__c_Valuation`. Items are reused from a spare and released after gathering.
+- A native collect plan. Valuation's `_mx_collect_hook` (line 14364; line 10388 is Actual's hook with 11 individual outputs) builds `NativeCollect(..., (('pv', None, 0), ('cf', keys, 0)), workers, _native_result)` and gathers through `_mx_gather__c_Valuation`. Items are reused from a spare and released after gathering.
 
 Compiler line [read, `git log` in `/home/user/modelx-cython`]:
 - Upstream main `d22426f`.
@@ -112,14 +107,14 @@ Time per run [measured, `quiet-run sh NA/time_dv01.sh`, fresh process each round
 | 7 twin policies | 0.25–0.27 s | 0.12–0.16 s | `NA/dv01_time7.txt` |
 | 1,050 policies, 3 rounds | 22.0 / 22.35 / 22.63 s | 8.53 / 8.39 / 9.08 s | `NA/dv01_time1050.txt` |
 
-The Ryzen figures in `dv01-sec.md` (direct 11.1 s, collect 9.85 s for 1,050) come from another machine. The ratio of direct to collect is not reproduced here: direct is 2.6x slower on this machine.
+The Ryzen figures in `dv01-sec.md` (direct 11.1 s, collect 9.85 s for 1,050) come from another machine and another interpreter (free-threaded 3.14t, GIL off; 3.12 s with 4 workers). That free-threaded configuration is the one documented as DV01's native run; it has not been rebuilt here (stage 0). The ratio of direct to collect is not reproduced here: direct is 2.6x slower on this machine.
 
 Evaluation counts [measured, exported model, `NA/dv01_run.py py count`]:
 
 | Book | Cell evaluations | Valuation | Market | Actual | ESG |
 |---|---|---|---|---|---|
 | 14 policies | 20.51 M | 20.24 M | 245 k | 16 k | 7.7 k |
-| 7 twins | 11.35 M | 11.21 M | — | 9 k | — |
+| 7 twins | 11.35 M | 11.21 M | 123 k | 9 k | 7.1 k |
 
 Top Cells: `claims` 1.15 M; `claim_pp`, `pols_decr` and `pols_if_at` about 0.92 M each; about 230 k for every other per-month Cell.
 
@@ -129,7 +124,7 @@ Time per Cell evaluation [inferred from the two rows above]:
 |---|---|---|
 | collect, 1,050 policies | about 5.0 (marginal) | (8.53 − 0.15 s) / (1,050/7) blocks / 11.22 M evaluations per block |
 | collect, 14 policies | about 11 | 0.22 s / 20.5 M, fixed costs included |
-| direct, 1,050 policies | about 13 | The driver calls `v.cashflow_at_offset(k)` in a Python loop (`report.py:81`) |
+| direct, 1,050 policies | about 13 | Cause not established. The Python loop over `cashflow_at_offset` (`report.py:81`, about 3.8 M calls) explains about 0.4 s of the 13.5 s gap; a fresh 1.5 MB item per Valuation, against spare-item reuse on the collect route, is the untested alternative |
 
 ### A3. What is native and what touches Python
 
@@ -151,26 +146,28 @@ Callgrind [measured]:
 | libc | 2.3 % |
 | numpy | 2.0 % |
 
-About 2.2 M C-API calls go from the extension into python3.13. Where the Python share comes from [read, generated code and `market.py`]:
+About 2.2 M C-API calls go from the extension into python3.13. Where the Python share comes from [read: generated code and `NA/cg_dv01_tree.txt`; corrected in revision 2]:
 
 | Source | Mechanism | Cost |
 |---|---|---|
+| Lock on every cache miss in a locked Space | `with self._mx_lock:` is a Python RLock (`_mx_classes.py:4663-4670` for `Market.rate`); 317 such sites (Actual 177, ESG 56, the rest Market) | `rlock_acquire` 82 k calls, 27.4 M Ir inclusive; with `method_get` 15.8 M, `meth_dealloc` 12.0 M and argument parsing, about 7 % of the region, roughly 40 % of the Python share |
 | `isinstance(maturity_month, (int, np.integer))` (`market.py:5,56,59`) | `self.np.integer` attribute lookup kept in C | `_Py_module_getattro` 122 k calls; 103,594 from `Market_rate` |
-| `base ** (-12.0 / tenor)` and `(…) ** (12.0 / tenor_month)` (`market.py:50-51,68,72`) | compiled as `_mx_cy.cast(object, base) ** …` (object power) | `PyNumber_TrueDivide` from `Market_price`: 83.8 M Ir (10.2 %) |
 | `unshocked().rate()` / `.base_price()` (`market.py:9,71`) | Python method call on another Market item | `PyObject_VectorcallMethod` 75 k calls, 51 M Ir |
-| `shock_weight` (`market.py:24`) | Python list | small |
+| numpy scalar arithmetic in `ESG.P_t_T_path` (`float(x(i)[scen_id-1])`) | ufunc call and numpy scalar per element | numpy 2.0 % |
+| Object powers and divisions in `market.py` | `PyNumber_Power` 4,176 calls; `PyNumber_TrueDivide` 27 k calls | 1.2 M Ir; small. (The first version misread an 83.8 M inclusive figure as this.) |
 
 - Inclusive costs: `Market_rate` 16.4 %, `Market_price` 13.4 %, `ESG.P_t_T_path` 6.7 %.
 - The Valuation projection itself is native. The pv loop is `_mx_dense_formula_16`. Pinned Market hits and typed held arrays read without Python.
+- Actual is locked too, so it pays the lock on every miss; callgrind has not been run on Actual. Any Space shared by parallel workers must be locked, so it pays as well.
 
-**The Python that remains in DV01 is in the curve context (Market), not in the projection.** Model-side fixes are listed in Part B, element 1.
+**The Python that remains in DV01 is the lock on locked-Space misses and the curve context (Market, ESG), not the projection.** The lock is a compiler matter (change c7 below).
 
 ### A4. Features DV01 relies on, and the constraints they impose
 
 | Feature | What it gives | Constraint on the model |
 |---|---|---|
 | `cells_param_size` + dense caches | `double[N]` + `short[N]` per Cell inline; no hashing | Integer parameters with ranges declared in the spec. An undeclared range becomes the sampled max + 1 (seen in toy `Outer.solve`). Above `max_dense_entries` (default 65,536) a native hash store is used |
-| `locked_spaces` | Typed References (`_c_Market Market`), pinned held items | Locked Spaces must not change after build. A Reference change clears the whole model (PC3) |
+| `locked_spaces` | Typed References (`_c_Market Market`), pinned held items | Locked Spaces must not change after build. Every miss takes a Python lock (A3). A compiled model has **no invalidation**: setting a Reference is a plain attribute store (`_mx_sys.pxd:39-40`), no cache is cleared, and there is no clear method. The only reset is deleting or recreating an item |
 | Typed held arrays | Data arrays as const memoryviews, bound once per item | Data must be numpy arrays of fixed dtype |
 | Sample tracing | Result types for every Cell | Every Cell on the hot path must be called by the sample with representative types. An unsampled Cell stays `object`; the toy Trial Cells did |
 | ItemSpace formula with `refs` | Dynamic Reference `act` per item | `act` is `object`; its reads go through `read_individual` |
@@ -179,7 +176,7 @@ About 2.2 M C-API calls go from the extension into python3.13. Where the Python 
 
 ### A5. Transparency kept
 
-- **Reading after a run.** On the direct route the Valuation items stay in the model. `v.net_cf(20)`, `v.av_pp(20)` and so on can be read after the run, from the compiled cache [measured, `NA/dv01_mem.py`]. On the collect route items are released after gathering (`_mx_release_root__c_Valuation`, `_mx_classes.py` after line 10388). Only the collected outputs remain.
+- **Reading after a run.** On the direct route the Valuation items stay in the model. `v.net_cf(20)`, `v.av_pp(20)` and so on can be read after the run, from the compiled cache [measured, `NA/dv01_mem.py`]. On the collect route items are released after gathering (`_mx_release_root__c_Valuation`, `_mx_classes.py:16686`). Only the collected outputs remain.
 - **Memory per item** [measured, `sys.getsizeof` on compiled items]:
 
   | Item | Bytes |
@@ -188,8 +185,8 @@ About 2.2 M C-API calls go from the extension into python3.13. Where the Python 
   | Actual | 2,023,024 |
   | Market | 959,312 |
 
-  These are fixed: inline caches sized by the declared ranges (1323 entries per Cell × about 137 Cells × 10 bytes, whether used or not). At 1,050 policies on the direct route that is about 1.6 GB of Valuation items per (month, shock) [inferred]. This is why the collect route exists.
-- **Clearing.** Dense caches are cleared with the item (delete the item or clear the Space). The PC1 retention window (`devnotes/alm/experiments/m2/p1/pc1`, L11) works only on dict-cached Cells; it is ignored on dense caches. A Reference change clears the model (PC3).
+  These are fixed: inline caches sized by the declared ranges (Valuation has 85 dense, 68 scalar and 18 dict caches per `_mx_admission.json`; a dense cache is 1323 entries × 10 bytes, whether used or not). At 1,050 policies on the direct route that is about 1.6 GB of Valuation items per (month, shock) [inferred]. This is why the collect route exists.
+- **Clearing.** A compiled model cannot be cleared (A4). Caches go only with their item. A Reference changed after a run leaves stale values silently, so the rule is a new item per run for every Space that holds run state. The PC1 retention window (`devnotes/alm/experiments/m2/pc1`, L11) works only on dict-cached Cells of the live and exported models.
 
 ---
 
@@ -237,7 +234,7 @@ Size: S under 50 lines, M 50–400, L over 400.
 
 - **Today.** Two forms.
   - DV01: Market Cells `price(m)`, `rate(tenor, fwd)` on a locked ItemSpace; scalar float results; dense caches of 1202 and 73,322 entries.
-  - ALM M2: `MarketContext` cdef class in `m2/native/nkern/context.pxd`, one per month (600), holding curve arrays and a per-day discount memo; built in Python (path-level work 0.50–0.65 s, f8).
+  - ALM M2: `MarketContext` cdef class in `core/almcore/marketlib/context.pxd`, one per month (600), holding curve arrays and a per-day discount memo; built in Python (path-level work 0.50–0.65 s, f8).
 - **Needed.**
   - Contexts reachable from Cells without Python.
   - For the ALM: the kernel takes a `MarketContext` held by a Market item, or Market Cells that return scalars.
@@ -257,8 +254,8 @@ Size: S under 50 lines, M 50–400, L over 400.
   - No entry without arrays: the current entries take numpy arrays per call [L17].
   - The Holder indexing `self.B[k]` is Python.
 - **Options.**
-  - (b) A cpdef entry on the book object, `value_month(t)`, that writes into kernel-owned rows and returns the total as a double. This is the toy S pattern: 0.291 µs per month at N=100, 11.6 µs at N=5000, of which about 0.77 ns per element-op is kernel. Size M (wrap the existing `nstep` loops). Risk low, because the arithmetic is unchanged and can be bit-equal.
-  - (a) A Cell per instrument-month (`val_by_i`): 15–20 ns per Cell dense but 30 MB per Cell at 5,000 × 600; 302 ns with a hash cache. Not for the hot path.
+  - (b) A top-level cpdef function taking the book, `value_month(Book b, t)` (`native_kernels` lowers only top-level cpdef functions reached through a module Reference; a method call `self.bk.value_month(t)` would be a Python call), that writes into kernel-owned rows and returns the total as a double. This is the toy S pattern: 0.291 µs per month at N=100, 11.6 µs at N=5000, of which about 0.77 ns per element-op is kernel. Size M (wrap the existing `nstep` loops). Risk low, because the arithmetic is unchanged and can be bit-equal.
+  - (a) A Cell per instrument-month (`val_by_i`): 15–20 ns per Cell dense but 30 MB per Cell at 5,000 × 600; 302 ns with a hash cache (the default `max_dense_entries` of 65,536 must be raised in the spec for a 5,000 × 600 Cell). Compared fairly in B3a.
 
 ### 3. Book state
 
@@ -268,8 +265,34 @@ Size: S under 50 lines, M 50–400, L over 400.
   - Array-valued Cells (toy A) are `object` with dict caches. They pay buffer acquisition and boxing per call: 31.8 % Python. They retain 600 arrays per Cell (2,150 blocks), about 24 MB per Cell at 5,000 instruments.
   - Ordering: a kernel-owned state needs month t−1 written before month t is read. In the toy this is a statement call `traded(t-1)` in the Cell body.
 - **Options.**
-  - (b) Kernel-owned state (the `NBook` rows, `(T, n)`), with scalar Cells per month that call it (toy S). Ordering comes through the Cell precedents. Row views (toy B) are available on request. Size M. Risk: the kernel state is outside modelx's cache. Clearing a Cell does not undo a kernel write, so a recompute of month t must overwrite row t. This has to be a written contract of the kernel, and it is tested by clear-and-recompute giving bit-equal results.
+  - (b) Kernel-owned state (the `NBook` rows, `(T, n)`), with scalar Cells per month that call it (toy S). Ordering comes through the Cell precedents. Row views (toy B) are available on request. Size M. Risk: the kernel state is outside modelx's cache. Clearing a Cell does not undo a kernel write, so a recompute of month t must overwrite row t. Since a compiled model cannot be cleared (A4), the contract is a new item, and so a new kernel book, per run; the hazards are listed in B3a.
   - (c1) A dense array-valued Cell cache: a 2-D C buffer per Cell, `(T, n)`, returning a memoryview row. It gives modelx-visible arrays with no dict and no retention of objects. Size M–L, risk medium (new cache kind, sizes from spec, memory 24 MB per Cell at 5,000 × 600).
+
+### 3a. Where per-instrument state lives: the two forms compared (revision 2)
+
+Form C is the DV01 pattern: a handful of scalar Cells per instrument-month (`units(i,t)`, `value(i,t)`, `receipt(i,t)` ...), logic in formulas, the kernel called only for the arithmetic over an instrument's cash flows. Form K holds per-instrument rows inside the kernel and exposes monthly aggregates as Cells.
+
+| | Form C (Cells per instrument-month) | Form K (kernel-owned rows) |
+|---|---|---|
+| What is a formula | Every per-instrument quantity, with precedents | Monthly aggregates only; per-instrument figures are reads of kernel memory with no formula behind them |
+| First run, cost added to 372 ns of valuation arithmetic per instrument-month | 5 Cells × 15–20 ns = 75–100 ns, +20–30 % [inferred from toy] | about 0 |
+| 100 instruments, 600 months | about 5 ms per run [inferred] | about 0.2 ms [toy] |
+| 5,000 instruments, repeat on a path (valuation is a table look-up) | about 0.26 s [inferred: 5,000 × 600 × 5 × 17 ns] | 0.01–0.02 s [inferred] |
+| Memory at 5,000 × 600 | 30 MB per Cell, inline in each item | 24 MB per array, once |
+| Books that grow (24–30 k rows, L21) | Ranges declared at build time must cover the maximum | Kernel container must grow; new code |
+| Reset between runs | New item | New item and new book; hazards below |
+
+Hazards specific to form K, each needing a test before it is adopted:
+- a copied Space or copied Reference shares one mutable book (copying Spaces is the owner's assembly method);
+- export and pickle rebuild the book empty;
+- rows of months not recomputed stay readable and stale; a detail Cell that reads rows without calling the writer returns them silently;
+- appends (new cohorts, lots) are not idempotent after an exception or a recompute inside a month;
+- mutable state hidden in the kernels: the `NBook.cur` cursor (`nstep.pyx:145-156`) and the `MarketContext` memo (`context.pxd:34-35,48-49`) race when shared across Trial items or collect workers, and out-of-order month reads reset the cursor;
+- kernel reads of market data are invisible to modelx dependencies.
+
+The toy behind the form K numbers is one book of fixed size with one double per element. The real kernel has a cohort registry that grows at decisions and reinvestment months (about 9 cohorts per month, merges), `bind(NBook, double[::1])` taking an array per call, and accumulators by currency and netting set. A dense `(T, n)` store assumes fixed n; a container with a dynamic row count is new kernel code, probably size L, not a wrapper.
+
+**Decision rule.** Form C is the default. Form K is proposed to the owner only for a part where stage 1 measures form C missing a target (the likely case: repeats on a path at 5,000 or more rows).
 
 ### 4. Receipts, margin and netting
 
@@ -312,8 +335,14 @@ Size: S under 50 lines, M 50–400, L over 400.
 - **Gaps.**
   - `read_sum` goes through a Python-level collect object per call (538 ns). That is acceptable at 600 months (0.3 ms per run). A native typed read of the collected array would be about 10 ns [inferred].
   - Cross-ItemSpace calls `Pol[i].cf(t)` are Python: 101.9 ns.
+- **Further gaps found in review.**
+  - Actual's collect outputs only openings at months 0, 12 and 24 (`model.py:54-69,208`); a 600-month cash-flow output means changing DV01's `set_collect`.
+  - Actual's `market(t)` is one Market item per month, 0.96 MB each: about 575 MB per path at 600 months.
+  - Two market sources: DV01 uses a G2++ ESG, the ALM uses `MarketContext` from Milestone I captures. One source for both sides has to be chosen (element 11).
+  - M2's liabilities are captured one-way arrays (`m2/pathdata.py:143`), so there is no existing reference for a linked run.
+  - A pre-collected sum cannot express liabilities that react to the assets (crediting from asset yield); that needs month-by-month coupling.
 - **Options.**
-  - (a) Liability sums through `set_collect` on Actual (or on a Projection Space), read by the asset side. Size S.
+  - (a) Liability sums through `set_collect` on Actual (or on a Projection Space), read by the asset side. Size S. One-way only.
   - (c3) Native calls into `Space[key].cell()`, extending pinned held items to non-locked ItemSpaces. Size M, risk medium (item lifetime, invalidation).
 
 ### 8. Outputs and detail on request
@@ -348,7 +377,7 @@ Size: S under 50 lines, M 50–400, L over 400.
 | Scalar dense month Cell | 601 × 10 B = 6 KB | [inferred from the cache layout] |
 | Kernel-owned `(T, n)` float64 at 600 × 5,000 | 24 MB per array | [inferred] |
 | Array Cell with dict cache | 600 arrays + dict, 24 MB at n = 5,000, 2,150 retained blocks | [measured at N=100] |
-| Dense `val_by_i` at 5,000 × 600 | 30 MB per Cell, inline in the item | [measured] |
+| Dense `val_by_i` at 5,000 × 600 | 30 MB per Cell, inline in the item | [arithmetic: 5,000 × 600 × 10 B] |
 | f8 process RSS | 662 MB, of which table 53 MB | [f8/RECORD.md] |
 | DV01 Valuation item | 1.5 MB fixed | [measured] |
 
@@ -356,16 +385,33 @@ Size: S under 50 lines, M 50–400, L over 400.
 - For kernel-owned rows, a window is a kernel option: keep K rows and recompute from the nearest kept row. It is not needed at 24 MB.
 - (c4) matters for DV01-sized items: fixed 1.5 MB each, whether used or not.
 
+### 11–18. Elements missing from the first version (revision 2)
+
+| # | Element | Today | Gap | Option |
+|---|---|---|---|---|
+| 11 | Single market source for assets and liabilities | G2++ ESG in DV01; `MarketContext` from captures in the ALM | Two curve sources | Decide in stage 1: Market Space Cells feed both, with `MarketContext` built from them, or the reverse |
+| 12 | Haircuts with holding-period clocks | f2 compiled host falls back to Python (`f2/RECORD.md:46`); used in Bermuda trials | Python in the monthly loop | Scalar Cells per position (form C) or a kernel function |
+| 13 | Encumbrance | In the step | Not placed | As 12 |
+| 14 | FX: valuation, sweep, trade FX (X1-SPEC:174-177) | In the step | Not placed | Scalar Cells per currency per month |
+| 15 | Priority funding sale over lots | Element 5 covers pro rata only | Ordered sale | Kernel function over lots; scalar result Cells |
+| 16 | Decision tables (`dectab`, 166–181 MB per path) | Python object per path | Where it lives; sharing across trials needs a locked Space, which pays the lock | Path-level item held by Reference; built once per path |
+| 17 | Variable book size | Ranges declared at build time | A book that outgrows the range | `require_declared_ranges` with a stated maximum; `bind` to compile small and run large |
+| 18 | Derivatives margin; liabilities reacting to assets | One line; absent | Not designed | Margin as element 4; reacting liabilities out of scope until the one-way link works, and stated as such |
+
 ### Compiler changes, summary
 
 | Id | Change | Mechanism | Size | Risk | Needed by stage |
 |---|---|---|---|---|---|
 | c2 | Cache the `native_kernels` guard module in a C global | Replace `__Pyx_GetModuleGlobalName(_mx_km_0)` per call with a module-level `cdef object` set at import; or compare a C pointer | about 20 lines | low | 1 (removes the 6.6 % Python of the S loop) |
 | c5 | Typed kernel Reference | Spec key giving a Reference's cdef type (for example `bk: nak.bk.Book`), so calls skip the type test and INCREF/DECREF | S–M | low | 1 (optional) |
-| c1 | Dense array-valued Cell cache | 2-D C buffer per Cell, memoryview rows | M–L | medium | not required by the plan (option b covers it) |
-| c3 | Native cross-ItemSpace calls | Extend pinned held items to unlocked ItemSpaces | M | medium | not required (collect covers the liability link) |
-| c4 | Heap-sized dense caches | Size from bound sizes; allocate on first use | M | medium | stage 6 for detail; DV01 memory |
-| — | Market residue | Model-side (a) is preferred; compiler-side typed `**` and `isinstance` elimination is the alternative | S | low | 0b |
+| c4 | Heap-sized dense caches | Size from bound sizes; allocate on first use. Adds an indirection on every read, so opt-in per Cell | M | medium | 6 for detail; DV01 memory |
+| c6 | Native calls to cpdef methods on a typed Reference | Only if kernels are to be written as methods; needs c5 | M | medium | not planned; kernels are top-level functions |
+| c7 | Lock on locked-Space misses | A C-level lock, or none when the model is built single-threaded | S–M | medium (thread safety) | 0b |
+| c8 | Sample coverage of decision and optimiser Cells; recursion limit and thread stack for 600-month chains | Checks at build | S | low | 2, 4 |
+
+- c2 removes only part of the toy's 6.6 % Python: `cg_S.out` also shows 2,406 `PyErr_Occurred` and 639 eval-frame calls.
+- Dropped from the list: c1 (array-valued Cell cache) and c3 (native cross-ItemSpace calls). Neither is required, and c1 cannot be inline (the toy's item is already 60 MB).
+- To verify before adding `(i, t)` caches beside DV01's `(t, 8)`: `spec_sec.py` records a one-inner-width rule for 2-D caches.
 
 ---
 
@@ -376,8 +422,11 @@ Rules for every stage:
 - Proving tests:
   - bit-equal to the M2 reference (`m2/step.py` plain-Python step, or the f2/f8 hosts) on the same path, instruments and trades;
   - ns or µs per unit, under quiet-run on core 3, 5 processes;
-  - no Python in the hot path, verified by callgrind on the monthly loop region with `NA/cgsum.py`. Pass: python3.13 self Ir below 5 %, and every C-API call site named and accounted for;
+  - no Python in the hot path, verified by callgrind on the monthly loop region at 100 instruments. Pass: zero calls per month to `PyObject_Call*`, `PyNumber_*`, `PyFloat_FromDouble`, `PyLong_From*`, `_PyEval_EvalFrameDefault` and lock functions, and the count does not grow with the number of instruments. (A percentage passes at 5,000 instruments with Python in every month and fails at 100 for one fixed call.) Bit-equality is checked in ordinary runs, never under valgrind, which changes floating-point results;
+  - free-threaded gate: the stage also builds and runs on 3.14t with 1 and 4 workers; every kernel carries the `freethreading_compatible` directive;
+  - a new item per run for every Space holding run state (A4);
   - transparency: after the run, the month Cells and the kernel rows are read and match the reference.
+- Build practice: DV01 is built once and reused (stage 0a); parallel builds (626 → 260 s measured in PLAT-1); `bind` to compile small and run large; ranges declared with `require_declared_ranges`. `--incremental` has an open reuse defect and is not relied on. Prebuilt binaries are not possible as things stand: compiled sizes depend on the book, `native_kernels` ties the model to the kernel's `.pxd`, and the build stamp includes the interpreter; kernel wheels with a versioned `.pxd` are the part that can ship prebuilt.
 
 ### Stage 0: DV01 SEC native baseline (exists)
 
@@ -385,7 +434,8 @@ Rules for every stage:
 |---|---|
 | Added | Nothing. Build with `compiled.build` on `9599e52` |
 | Native | Valuation and Actual projection; collect |
-| Not native | Market residue (A3), Python driver of the direct route |
+| Not native | Lock on locked-Space misses and Market/ESG residue (A3), Python driver of the direct route |
+| Still to do | Rebuild and time on free-threaded 3.14t with 1 and 4 workers (the documented native configuration); callgrind on Actual |
 | Proof | `NA/dv01_runner_w1.json` bit-equal DV01; 5 ns per Cell evaluation marginal on collect at 1,050 policies |
 
 ### Stage 0a: a stripped-down DV01 SEC for asset prototyping (owner direction, 2026-12-09)
@@ -399,28 +449,26 @@ Rules for every stage:
 | Proof | The small configuration's results equal the full model's for the same policies, months and shocks, for every Cell that is kept |
 | Target | Liability side under 0.05 s per run and not rebuilt on an asset edit; prototyping build of the liability side under 60 s [both to be confirmed] |
 
-### Stage 0b: remove the Market residue (model-side)
+### Stage 0b: the lock on locked-Space misses (compiler change c7)
 
 | | |
 |---|---|
-| Added | `market.py` without `isinstance`/`np.integer` checks in hot Cells; typed powers; a held unshocked reference |
-| Compiler | none |
-| Proof | DV01/CS01 against the test constants (rtol 1e-10). Callgrind python3.13 share in the liability_pv region from 18.5 % to below 5 %. Time at 1,050 policies (collect, today 8.5 s) |
-| Expected | Up to 30 % less on the region [inferred from the inclusive Market share] |
-| Risk | Last-bit changes from `pow` vs object power. Fallback: keep powers as they are; remove only the attribute lookups and method calls |
+| Added | Nothing in the model. Stage 0a first measures what the lock costs (run with and without locked Spaces, single-threaded). If material, c7: a C-level lock, or none in a single-threaded build |
+| Proof | DV01/CS01 bit-equal; zero `rlock_acquire` in the region; results equal with 4 workers on 3.14t |
+| Dropped | The model-side rewrite of `market.py` powers proposed in the first version: it targeted 1.2 M Ir, not 83.8 M. Removing the `np.integer` lookups and the `unshocked()` method calls stays as an optional model-side clean-up |
 
-### Stage 1: kernel-owned book with scalar month Cells (assets only, no decisions)
+### Stage 1: book and valuation as compiled Cells, in both forms (assets only, no decisions)
 
 | | |
 |---|---|
-| Added | A Space `Book` (or `Trial`, see stage 6) with Reference `nk` (the kernel module) and an item formula creating the kernel book from the opening carry. Month Cells `value(t)`, `receipts(t)`, `margin(t)`, `cash(t)`, each one cpdef call into the kernel returning a double |
-| Kernel | `nstep` / `nlegkern` wrapped as cdef class methods with a `.pxd`: no array arguments per call, state in `(T, n)` rows (option b, elements 2–4) |
-| Compiler | c2 (about 20 lines); c5 optional |
-| Native | Whole monthly loop |
-| Not native | Item creation (Python constructor of the kernel book) |
-| Proof | Bit-equal against the f2 `CompiledHost` and `m2/step.py` with fixed trades (opening book run off). Per month: µs per month and ns per held instrument-month. Callgrind python share below 5 % |
-| Expected | Loop outside the kernel: about 0.3 µs per month, 0.2 ms per run [measured toy S]. Kernel per month as f8's floor, 15–25 µs [inferred]. Reference run 5,000 instruments: 0.01–0.02 s loop, plus valuation (first run 0.78 s table fill, f8); 100 instruments: under 0.01 s loop [inferred] |
-| Risk | Kernel writes and modelx clears out of step. Fallback: f2's Holder pattern (works, 1.41 / 0.80 s) |
+| Added | A Space with Reference `nk` (the kernel module), a new item per run. Form C: per-instrument-month scalar Cells calling the kernel for cash-flow arithmetic. Form K: month Cells `value(t)`, `receipts(t)`, `margin(t)`, `cash(t)`, each one call of a top-level cpdef function taking the book |
+| Also decided here | The single market source (element 11); captured liability arrays stay as the liability input until stage 3 |
+| Kernel | Top-level cpdef functions with a `.pxd`. Form K needs a row store for cohorts and new rows; if the real cohort registry is not covered, the stage says so. Size M for form C, L for form K |
+| Compiler | c2; c5 optional |
+| Not native | Item creation |
+| Proof | Bit-equal against `m2/step.py` and the f2 host with fixed trades, at 5,000 instruments and on a new 100-instrument reference capture. The B3a table filled with measurements: both forms, 100 and 5,000 instruments, first run and repeat. The form K hazard tests. Python call counts per month |
+| Expected | As B3a [all inferred] |
+| Risk | Form K: state outside modelx. Form C: time on repeats at 5,000 rows and above |
 
 ### Stage 2: funding and the simple policy
 
@@ -428,27 +476,27 @@ Rules for every stage:
 |---|---|
 | Added | `fund(t)` (scalar Cells plus kernel `rebalance`), `trades(t)` for the simple policy at the 49 decision months, in their own Cell |
 | Compiler | none |
-| Native | Funding and simple decisions |
+| Native | Funding and simple decisions, including the assembly of decision inputs; no Python at decision months for the simple policy |
 | Proof | Bit-equal to f8 table host, simple policy, run 0 (0.218 s today) |
-| Expected | Repeat on a path 0.05–0.07 s [f8 floor estimate, inferred]; first run about 1.6–1.8 s (path work 0.5–0.65 s, table 0.78 s, load 0.3 s) [inferred]. 100 instruments: repeat under 0.02 s [inferred] |
+| Expected | Repeat on a path 0.02–0.04 s once the 0.03 s of Python decisions is native [f8 floor estimate, inferred]; first run about 1.6–1.8 s (path work 0.5–0.65 s, table 0.78 s, load 0.3 s) [inferred]. 100 instruments: repeat under 0.02 s [inferred] |
 | Risk | Funding search loops in Python. Fallback: funding as a kernel entry |
 
-### Stage 3: liability link
+### Stage 3: liability link (one-way)
 
 | | |
 |---|---|
-| Added | Liability Space (DV01 SEC Actual or the SEC projection) with `set_collect` sum of cash flow; asset `liab(t) = Liab.collect(...).sum.cf[t]` |
-| Compiler | none (`read_sum` exists); c3 later if wanted |
-| Proof | Bit-equal liability cash flows against the SEC projection; 538 ns per month read (toy) |
-| Expected | Liability collect per run as DV01's Actual (16 k evaluations for 14 policies) plus 0.3 ms reads [inferred] |
-| Risk | Collect not re-run on a new path without clearing. Fallback: liability as an ItemSpace per path |
+| Added | The stage 0a liability model with a monthly cash-flow output added to its collect; asset `liab(t)` reads the collected sum. One market source (decided in stage 1) |
+| Compiler | none (`read_sum` exists) |
+| Proof | A new plain-Python reference fed with the SEC cash flows (no M2 reference exists for a linked run); liability cash flows bit-equal to the SEC projection; 538 ns per month read (toy) |
+| Limits stated | Liabilities that react to assets are not covered by collect and need month-by-month coupling; Market items per month cost 0.96 MB each unless shared |
+| Risk | Lock cost on Actual (stage 0b); memory of per-month Market items |
 
 ### Stage 4: rule and optimiser policies
 
 | | |
 |---|---|
 | Added | `trades(t)` for the rule and optimiser policies, Python inside the Cell, using `m2opt` |
-| Native | Everything outside the 49 decision Cells |
+| Native | Everything outside the solver call. Gathering decision inputs and tables (about 0.6 s of Python per run today: 0.26 + 0.34, f6) moves into compiled Cells; only the rule logic over candidate sets and the solver call stay Python |
 | Proof | Bit-equal to Milestone I rule and optimiser runs; the decision Cell's own time reported |
 | Expected | Rule/optimiser first run: today's decision cost plus stage-2 loop [inferred] |
 | Risk | Strategy state (HiGHS basis) held across Cells. Fallback: the basis held in the decision Cell's object cache |
@@ -468,8 +516,15 @@ Rules for every stage:
 |---|---|
 | Added | `Trial[k]` with `b` from a table; `Outer.terminal(k)`; solver in Python over k |
 | Proof | Same solved b (545,879.07) and trial digests as f10 |
-| Expected | First trial 0.98 s (table fill unchanged); trials 2–8 at the stage-2 repeat, 0.05–0.1 s each; solve about 1.4–1.7 s [inferred]. Below 1 s needs the f10 levers 3–5 as well |
-| Risk | Item creation at 5,000 instruments: 2.7–3.5 ms each (negligible). Fallback: reuse one Trial with reset |
+| Expected | Table fill 0.71 s (`f10/RECORD.md:61`), then 8 trials at 0.03–0.1 s each: about 0.95–1.5 s [inferred]. Below 1 s reliably needs stage 6a |
+| Risk | Item creation at 5,000 instruments: 2.7–3.5 ms each (negligible). No reuse of a Trial item with reset: a compiled model cannot be cleared (A4) |
+
+### Stage 6a: what the Bermuda target still needs
+
+| | |
+|---|---|
+| Added | Parallel fill of the value table across threads (needs the free-threaded gate); fewer trials (early stop, better bracket); path contexts built natively (0.5–0.65 s of Python per path today, f8) |
+| Proof | Same solved b; solve under 1 s on the reference book and at 100 instruments |
 
 ### Stage 7: memory over 600 months
 
@@ -482,7 +537,7 @@ Rules for every stage:
 
 | Item | Status |
 |---|---|
-| `m2/native/nkern` (`nstep.pyx/.pxd`, `nlegkern.pxd`, `context.pxd`) | Reused as is; wrapped with no-array entries |
+| `m2/native/nkern` (`nstep.pyx/.pxd`, `nlegkern.pxd`) and `core/almcore/marketlib/context.pxd` | Reused as is; wrapped with no-array entries |
 | `fixedprop2` arithmetic, f6/f8 per-path tables | Reused as is |
 | `m2/step.py` plain step | Reference only (bit-equal target) |
 | f10 solve driver, `m2opt` | Reused as is (Python by design) |
@@ -494,7 +549,9 @@ Rules for every stage:
 
 ### What could not be established
 
-- Free-threaded Python (3.14t): not run here [unverified].
+- Free-threaded Python (3.14t): not run here [unverified]; now a gate on every stage.
+- No raw file behind: the N=100 toy figures (only `n5000/{dense,hash}/bench.json` were saved), the t45 and t6 numbers, memory per item (`dv01_mem.py` has no saved output), and "load 0.3 s". Stage 1 re-measures the toy figures it relies on.
+- Not checked by the reviewer: whether collect with spare-item reuse re-runs an ItemSpace formula that creates a per-item book; whether the one-inner-width rule for 2-D caches still applies on `52ed2a8`.
 - Live (unexported) runtime numbers for the toy: not measured beyond exported/compiled.
 - Callgrind on Actual: not run [unverified].
 - A real ALM kernel inside compiled Cells: not built. Every stage 1–6 time is [inferred] from the toy and f8/f10.
