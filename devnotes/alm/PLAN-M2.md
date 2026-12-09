@@ -30,6 +30,10 @@ cited here and not repeated). Evidence: `experiments/m2/` (`README.md`, `LEARNIN
       and takes no noticeable time.
    f. With the simple policy, work at decisions and the rest of the monthly loop take no
       noticeable time; analytics nobody asks for are not computed.
+   g. No self-made interface to construct models: assembly uses the existing modelx
+      interfaces (Spaces, Cells, References, inheritance, ItemSpaces, read/write, export) and
+      imported native modules where necessary. Builder functions and configuration layers are
+      not the user interface.
 6. Process: the orchestrator plans, assigns, reviews, gives feedback; at most two workers at once
    (a reviewer counts as one), not waiting on each other; a structured record; one independent
    review at the final gate; token economy; nothing upstream, no pull requests.
@@ -123,7 +127,7 @@ decides whether the assembly needs compiling at all.
 | 9 | Hard assemblies and parallel runs | G1 runs as Spaces; G2 runs as functions; threads or processes | Milestone I, Spaces on free-threaded Python: 2.5x best, 1.85x median on 4 workers, memory 836 to 3,164 MB (`p0/PRIOR-EVIDENCE.md`). A trial on the step is about 4 s under Milestone I's policies | G2 on the step function | X8/X9 nine-path nested solve, threads against processes, memory per worker, shared caches under threads (P2b, after the skeleton) | Gate 2 |
 | 10 | What is compiled; liabilities | J1 whole model; J2 compiled block as component; J3 liabilities as arrays; J4 stepped | PC2 on a toy (L12); rebuild dominated by trace and translate (L14); compiled host of the loop equals the Python host in time (`p1/f2`) | Kernels and liabilities as compiled blocks; the assembly not compiled unless section 2a's table shows a need. Fallback without platform changes: J3 | Section 2a table (before P2a); X14 (P2b) | Gate 2 |
 | 11 | Platform changes | PC1, PC2, PC3, PC5 | Pass on toys; PC3 produced one silent wrong number, fixed; PC3 not for compiled; PC5 reuse defect open (L11 to L14) | PC2 adopt; PC1 follows component 1; PC3 only if a scenario loop on an export is chosen; PC5 defer | Code review of each change proposed for adoption (platform review) | Gate 1 provisional; final after the review |
-| 12 | Assembly style | E1 to E3 | None | — | One worker writes R1 and one variant in the three styles on stubs before the skeleton fixes one (P1c) | Gate 1 |
+| 12 | Assembly with modelx's own interfaces | N1 inheritance from library base Spaces; N2 composition by References to library Spaces and imported modules; N3 a shipped template model changed in place. (Builder functions E2 and a configuration layer E3 are excluded by direction 5g) | On stubs, three earlier styles gave identical numbers; builders were shortest, but are excluded; Spaces with inheritance gave two silently wrong results from base-Space order; policies as Cells silently reused cached months on a second path (L27, L28) | modelx-native, option open | `p1/s2`: N1 to N3 on the stubs with paths as ItemSpace parameters, what makes the silent errors loud, which modelx features compiled models support | Gate 1 |
 | 13 | Irregular assets | Supplier contract | Milestone I ABS only | Supplier contract on the step | X5 second irregular asset, no core edit (P3) | Gate 2 |
 | 14 | Path, market and load | Today's path Cells and per-instrument binding; contexts on demand, array binding, lazy import | Fitted only. Context memo fill 0.26 s per path sits inside today's kernel time (`p1/f1`); about 900 MB of prebuilt contexts per path process (`p1/f3`) | — | F7 breakdown, reductions and floor; interpreter start and imports timed (P1b) | Gate 1 |
 | 15 | Collateral, derivatives, cash | As Milestone I inside the step | 19 of 19 items reproduce; threshold and minimum transfer on a fixture only | Keep | Threshold and minimum transfer on a captured run (P2a); reserved fields listed as designed | Gate 2 |
