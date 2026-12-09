@@ -115,10 +115,14 @@ the shipped data row n mod P, and the per-policy data on the device is nil.
   - float32: largest relative differences of 1.4e-4 (MYGA), 4.0e-2 (ULSG) and 2.6e-2 (VA), over all values.
 - **Route b, the logic.** Every model and precision was built for ILGPU 1.5.3 and run on ILGPU's CPU accelerator,
   shaped like the GPU (warps of 32, groups of 128). It was checked on the shipped book policy by policy, and on a
-  256-policy book (two groups) as totals. Results are in `gpu\ilgpu_cpu_check.json`.
+  256-policy book (two groups) as totals. Results are in `gpu\ilgpu_cpu_check.json`:
+  - float64: every shipped value bit-equal (MYGA 110,880, ULSG 102,195, VA 338,100); the 256-policy totals within
+    tolerance (largest relative difference 3.7e-14); no error flags;
+  - float32: largest relative differences of 1.4e-4 (MYGA), 4.0e-2 (ULSG) and 2.6e-2 (VA).
 - **Route b, the GPU translation.** ILGPU's CUDA back end was run directly, with no GPU or driver, by
   `gpu\check_ilgpu_ptx.py` (results in `gpu\ilgpu_ptx_check.json`). It translated every model and precision to PTX
-  for sm_86, and NVIDIA's nvJitLink 13.5 (a pip wheel) assembled that PTX to sm_86 machine code. Two problems
+  for sm_86, and NVIDIA's nvJitLink 13.5 (a pip wheel) assembled that PTX to sm_86 machine code: 199–255 registers,
+  0.2–3.2 kB stack, no spills; translation 0.8–8.8 s per kernel (VA the longest). Two problems
   surfaced and were fixed before the laptop run; as first written, route b would have failed on the GPU:
   - `Math.Pow` has no GPU intrinsic in ILGPU. Route b now uses ILGPU.Algorithms 1.5.3, whose GPU Pow is a
     software exp/log. Its C# implementation, run on the CPU against `Math.Pow`, gave relative errors of:
