@@ -1,0 +1,178 @@
+{
+ "age_at_entry": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   14
+  ]
+ },
+ "av_pp_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   14
+  ]
+ },
+ "credit_rate_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   14
+  ]
+ },
+ "declared_rate_initial": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   14
+  ]
+ },
+ "duration_mth": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   14
+  ]
+ },
+ "gmir": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   14
+  ]
+ },
+ "guar_period": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   14
+  ]
+ },
+ "is_annual_redeclare": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   14
+  ]
+ },
+ "is_rollover": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   14
+  ]
+ },
+ "mort_age_firsts": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   3
+  ]
+ },
+ "mort_age_lasts": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   3
+  ]
+ },
+ "mort_schedule": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   14
+  ]
+ },
+ "mort_table_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   3,
+   121
+  ]
+ },
+ "point_id": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   14
+  ]
+ },
+ "policy_count": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   14
+  ]
+ },
+ "premium": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   14
+  ]
+ },
+ "premium_tax_rate": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   14
+  ]
+ },
+ "shock_key_months": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   12
+  ]
+ },
+ "surr_charge_age_cap_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   101
+  ]
+ },
+ "surr_charge_age_cap_first": {
+  "kind": "scalar",
+  "value": 94
+ },
+ "surr_charge_age_cap_last": {
+  "kind": "scalar",
+  "value": 100
+ },
+ "surr_charge_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   3,
+   6
+  ]
+ },
+ "surr_charge_last_years": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   3
+  ]
+ },
+ "wd_amount_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   4,
+   30
+  ]
+ },
+ "wd_last_mth": {
+  "kind": "scalar",
+  "value": 29
+ },
+ "wd_schedule_number": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   14
+  ]
+ }
+}

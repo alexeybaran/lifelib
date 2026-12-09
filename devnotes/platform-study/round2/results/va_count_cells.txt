@@ -1,0 +1,2 @@
+net_cf only: 1383297 cell values over 14398 policy-months = 96.1 per policy-month; item size 1.75 MB
+reset! of one item: 4.1 us

@@ -1,0 +1,25 @@
+load average 1.43 1.23 1.37
+## translation
+Market: 6 Cells; translated 6 typed + 0 never evaluated by the sample (untyped); non-scalar, left out: []
+Actual: 176 Cells; translated 121 typed + 49 never evaluated by the sample (untyped); non-scalar, left out: []
+Valuation: 171 Cells; translated 134 typed + 31 never evaluated by the sample (untyped); non-scalar, left out: []
+failed: {'Actual.point_indices': 'call tuple', 'Actual.model_point': 'Attribute', 'Actual.result_cf': 'call list', 'Actual.result_pols': 'call list', 'Actual.result_av': 'call list', 'Actual.collect_outputs': 'Dict', 'Valuation.point_indices': 'call tuple', 'V
+called but not ported: []
+generated 6618 Julia lines; hand-written header about 45 lines
+## Julia, 14 shipped policies, with the cell-by-cell check against live modelx
+DV01 report against live modelx (14 policies, 3 closes, 12 keys): dv01 36 of 36 values bit-equal, total 1213.0078861005604 live; cs01 max absolute difference 9.313225746154785e-10, totals 1532.7233241091017 here, 1532.7233241095673 live (live uses BLAS ddot, here a sequential sum)
+  dv01 total, summed row by row as numpy does: 1213.0078861005604   test constant 1213.0078861005604
+  Market: 244963 values of 5 cells over 61 items: 244963 bit-equal, 0 differ, max relative difference 0.0
+  Actual: 15951 values of 120 cells over 14 items: 15951 bit-equal, 0 differ, max relative difference 0.0
+  Valuation: 3116227 values of 133 cells over 84 items: 3116227 bit-equal, 0 differ, max relative difference 0.0
+book totals: dv01 1213.0078861005604 cs01 1532.7233241091017   (incumbent, 1,050 twins: 129960.61614055187, 157856.97087213397); reset! of a Valuation item 3.1 us
+julia DV01: include 0.8 s; first report (compiles) 0.15 s; 14 policies, 546 Valuation items, 1 thread(s): 0.142 s = 259.7 us per Valuation item; equal to the 1-thread report: true; item sizes: Valuation 0.51 MB, Actual 0.02 MB; maxrss 663 MB; GC time total 0.73 s
+## Julia, the incumbent's 1,050-policy timing book, 1 thread
+book totals: dv01 129960.61614055187 cs01 157856.97087273374   (incumbent, 1,050 twins: 129960.61614055187, 157856.97087213397); reset! of a Valuation item 3.1 us
+julia DV01: include 0.77 s; first report (compiles) 0.2 s; 1050 policies, 40950 Valuation items, 1 thread(s): 11.178 s = 273.0 us per Valuation item; equal to the 1-thread report: true; item sizes: Valuation 0.51 MB, Actual 0.02 MB; maxrss 397 MB; GC time total 0.21 s
+## incumbent (compiled modelx-cython build dv01-9599), same book, 1 worker, same hour
+  incumbent --collect 7.21 s; dv01_total 129960.61614055187 cs01_total 157856.97087213397 policies 1050
+  incumbent direct (pooled) 23.6 s; dv01_total 129960.61614055187 cs01_total 157856.97087213397 policies 1050
+  incumbent --collect 6.95 s; dv01_total 129960.61614055187 cs01_total 157856.97087213397 policies 1050
+  incumbent direct (pooled) 22.77 s; dv01_total 129960.61614055187 cs01_total 157856.97087213397 policies 1050
+load average 1.04 1.14 1.32

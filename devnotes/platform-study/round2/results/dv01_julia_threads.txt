@@ -1,0 +1,11 @@
+ 15:35:16 up  4:59,  0 user,  load average: 0.84, 2.25, 2.93
+== julia -t 1, 1,050 twins
+book totals: dv01 129960.61614055187 cs01 157856.97087273374   (incumbent, 1,050 twins: 129960.61614055187, 157856.97087213397); reset! of a Valuation item 3.1 us
+julia DV01: include 0.77 s; first report (compiles) 0.18 s; 1050 policies, 40950 Valuation items, 1 thread(s): 11.044 s = 269.7 us per Valuation item; equal to the 1-thread report: true; item sizes: Valuation 0.51 MB, Actual 0.02 MB; maxrss 402 MB; GC time total 0.22 s
+== julia -t 2, 1,050 twins
+book totals: dv01 129960.61614055187 cs01 157856.97087273374   (incumbent, 1,050 twins: 129960.61614055187, 157856.97087213397); reset! of a Valuation item 3.4 us
+julia DV01: include 0.76 s; first report (compiles) 0.16 s; 1050 policies, 40950 Valuation items, 2 thread(s): 6.615 s = 161.6 us per Valuation item; equal to the 1-thread report: true; item sizes: Valuation 0.51 MB, Actual 0.02 MB; maxrss 423 MB; GC time total 0.17 s
+== julia -t 4, 1,050 twins
+book totals: dv01 129960.61614055187 cs01 157856.97087273374   (incumbent, 1,050 twins: 129960.61614055187, 157856.97087213397); reset! of a Valuation item 3.1 us
+julia DV01: include 0.77 s; first report (compiles) 0.16 s; 1050 policies, 40950 Valuation items, 4 thread(s): 3.153 s = 77.0 us per Valuation item; equal to the 1-thread report: true; item sizes: Valuation 0.51 MB, Actual 0.02 MB; maxrss 509 MB; GC time total 0.13 s
+ 15:37:04 up  5:01,  0 user,  load average: 2.06, 2.13, 2.80

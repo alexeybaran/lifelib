@@ -1,0 +1,24 @@
+load average: 1.16 1.50 2.23
+1 live modelx on the changed model (the reference; needed by both routes for types / tests):
+  54.204434464 s (exit 0)
+      data values skipped: {'model_point_table': 'DataFrame'}
+      string codes: {'2026-04-27': 1}
+2a Julia route: translate the changed formulas:
+  .079843048 s (exit 0)
+      244 formulas in the space; 197 exercised by the sample with a scalar type, 197 of them translated
+        never evaluated by the sample: 47; translated untyped: 41: ['av_at', 'av_change', 'cdsc_schedule', 'charge_income_pp', 'charges_from_av', 'check_av_roll_fwd', 'check_av_roll_fwd_resid', 'check_charge_split', 'check_charge_split_resid', 'check_pols_roll_fwd', 'check_pols_roll_fwd_resid', 'claim_from_av_pp', 'claims_from_av', 'c
+        not translated, non-scalar result (0): 
+        failed (6): {'model_point': 'Attribute', 'sub_ids': 'List', 'result_cf': 'call list', 'result_pols': 'call list', 'result_av': 'call list', 'result_bases': 'call list'}
+      called but not ported (never evaluated in the sample): []
+      906 Python formula lines -> 3161 Julia lines; t cache range -2..736
+2b Julia route: compile, check every cached value against live modelx, time:
+  9.702558304 s (exit 0)
+      check against live modelx: 1605671 values of 197 cells over 23 points: 1605671 bit-equal, 0 differ, max relative difference 0.0
+      include 0.87 s; first driver run (compiles) 0.02 s; net_cf over 23 points, 14398 policy-months: 8.85 ms = 0.61 us per policy-month, 1 thread; sum -807634.9574753545; maxrss 426 MB
+3a incumbent: build the changed model (export, trace, translate, C compile):
+  101.235051406 s (exit 0)
+      compiled: /root/alm_build/platform-review2/change/va_cy/VA_US_SEC_nomx_cy
+      build wall 101 s
+3b incumbent: check the changed and new cells against live modelx:
+  .915635289 s (exit 0)
+      compiled against live modelx: 129567 of 129567 values of 9 cells bit-equal

@@ -1,0 +1,29 @@
+julia    1e8aea189dc0b10e  cpu=native threads=1
+openlibm 4230e76e7639831b  cpu=native threads=1
+system   da1a9fd7bd0584ca  cpu=native threads=1
+julia    1e8aea189dc0b10e  cpu=native threads=4
+openlibm 4230e76e7639831b  cpu=native threads=4
+system   da1a9fd7bd0584ca  cpu=native threads=4
+julia    1557aa4d9a0a9b75  cpu=generic threads=1
+openlibm 4230e76e7639831b  cpu=generic threads=1
+system   da1a9fd7bd0584ca  cpu=generic threads=1
+julia    1557aa4d9a0a9b75  cpu=generic threads=4
+openlibm 4230e76e7639831b  cpu=generic threads=4
+system   da1a9fd7bd0584ca  cpu=generic threads=4
+julia    1e8aea189dc0b10e  cpu=haswell threads=1
+openlibm 4230e76e7639831b  cpu=haswell threads=1
+system   da1a9fd7bd0584ca  cpu=haswell threads=1
+julia    1e8aea189dc0b10e  cpu=haswell threads=4
+openlibm 4230e76e7639831b  cpu=haswell threads=4
+system   da1a9fd7bd0584ca  cpu=haswell threads=4
+julia native vs generic CPU target: values that differ (exp, log, pow): [176, 0, 0] of 1000000
+openlibm native vs generic CPU target: values that differ (exp, log, pow): [0, 0, 0] of 1000000
+system native vs generic CPU target: values that differ (exp, log, pow): [0, 0, 0] of 1000000
+openlibm vs system libm: [97177, 49718, 97469] ; julia vs system libm: [9646, 785, 9882]
+## the machine's libm with its FMA/AVX2 code paths masked (GLIBC_TUNABLES), as on an older CPU
+julia    1557aa4d9a0a9b75  cpu=generic threads=1
+openlibm 4230e76e7639831b  cpu=generic threads=1
+system   a0258e2723fadc66  cpu=generic threads=1
+julia this CPU vs FMA masked: values that differ (exp, log, pow): [176, 0, 0] of 1000000
+openlibm this CPU vs FMA masked: values that differ (exp, log, pow): [0, 0, 0] of 1000000
+system this CPU vs FMA masked: values that differ (exp, log, pow): [687, 25, 687] of 1000000

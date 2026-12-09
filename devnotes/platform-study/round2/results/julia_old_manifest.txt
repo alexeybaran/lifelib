@@ -1,0 +1,19 @@
+1 resolve and install the pinned 2023 versions (fresh depot 1):
+  140.262159628 s (exit 0): Info Packages marked with ⌅ have new versions available but compatibility constraints restrict them from upgrading. To see why use `status --outdated`
+  packages in the Manifest: 91
+  with a content hash: 49
+
+2 run in depot 1:
+  4.563815288 s (exit 0): julia 1.9.4: LP status OPTIMAL, objective 0.04, d/dx exp(2x) at 0.5 = 5.43656365691809
+3 instantiate the same Manifest.toml in an empty depot 2 (no resolution: versions and hashes from the file):
+  139.201039707 s (exit 0): Info Packages marked with ⌅ have new versions available but compatibility constraints restrict them from upgrading. To see why use `status --outdated`
+4 run in depot 2:
+  3.302922205 s (exit 0): julia 1.9.4: LP status OPTIMAL, objective 0.04, d/dx exp(2x) at 0.5 = 5.43656365691809
+5 the same Manifest under today's Julia (1.13.4):
+  1.553276873 s (exit 1): in expression starting at /root/alm_build/platform-review2/julia-old/work/lp.jl:1
+  depot size: 279M	/root/alm_build/platform-review2/julia-old/work/depot1
+│    !!! This code will error in future versions of Julia.
+│  Hint: Add an appropriate `invokelatest` around the access to this binding.
+│  To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+└  
+julia 1.13.4: LP status OPTIMAL, objective 0.04, d/dx exp(2x) at 0.5 = 5.43656365691809

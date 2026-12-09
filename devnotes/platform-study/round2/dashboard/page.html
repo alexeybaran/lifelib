@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Asset step: funding ratio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { --bg:#fff; --fg:#1b1f24; --muted:#5b6672; --line:#1f6feb; --grid:#d8dee4; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1318; --fg:#e6edf3; --muted:#9aa7b4; --line:#6ea8fe; --grid:#2b333c; } }
+body { background:var(--bg); color:var(--fg); font:15px/1.4 system-ui, sans-serif; margin:16px; max-width:900px; }
+label { display:block; margin:12px 0 4px; } input[type=range] { width:100%; }
+svg { width:100%; height:auto; border:1px solid var(--grid); } .muted { color:var(--muted); } td { padding:2px 12px 2px 0; }
+</style></head><body>
+<h1 style="font-size:20px">Asset value by month for an opening funding ratio</h1>
+<p class="muted">Milestone II asset step (5,000 instruments, 600 months, decisions and funding in the loop). Engine: <span id="engine">?</span>.</p>
+<label for="ratio">Opening assets as a share of liabilities: <b id="rv">1.05</b></label>
+<input id="ratio" type="range" min="0.90" max="1.20" step="0.005" value="1.05">
+<svg id="chart" viewBox="0 0 800 300" role="img" aria-label="Asset value by month"><polyline id="pl" fill="none" stroke="var(--line)" stroke-width="2"/>
+<line x1="0" y1="299" x2="800" y2="299" stroke="var(--grid)"/></svg>
+<table><tr><td>Value after month 600</td><td id="final">–</td></tr><tr><td>Months with a funding sale</td><td id="fund">–</td></tr>
+<tr><td>Engine time</td><td id="eng">–</td></tr><tr><td>Round trip seen by the page</td><td id="rt">–</td></tr></table>
+<pre id="autotest" class="muted"></pre>
+<script>
+const $ = id => document.getElementById(id);
+async function run(ratio) {
+  const t0 = performance.now();
+  const r = await (await fetch('/run?ratio=' + ratio)).json();
+  const pts = r.value, mx = Math.max(...pts, 1), n = pts.length;
+  $('pl').setAttribute('points', pts.map((v, i) => (i * 800 / (n - 1)).toFixed(1) + ',' + (295 - 290 * Math.max(v, 0) / mx).toFixed(1)).join(' '));
+  const rt = performance.now() - t0;
+  $('engine').textContent = r.engine; $('rv').textContent = (+ratio).toFixed(3);
+  $('final').textContent = r.final.toFixed(2); $('fund').textContent = r.funding_months;
+  $('eng').textContent = r.engine_ms.toFixed(1) + ' ms'; $('rt').textContent = rt.toFixed(1) + ' ms (fetch, parse and redraw)';
+  return {rt, engine_ms: r.engine_ms, final: r.final};
+}
+$('ratio').addEventListener('input', e => run(e.target.value));
+(async () => {
+  await run(1.05);
+  if (location.search.includes('autotest')) {            // move the control 40 times, as a user dragging it
+    const rts = [], eng = []; let last;
+    for (let k = 0; k < 40; k++) { const r = 0.95 + 0.005 * k; $('ratio').value = r; last = await run(r); rts.push(last.rt); eng.push(last.engine_ms); }
+    const med = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
+    const rep = JSON.stringify({moves: 40, page_round_trip_ms_median: +med(rts).toFixed(1), page_round_trip_ms_max: +Math.max(...rts).toFixed(1), engine_ms_median: +med(eng).toFixed(1), last_final: last.final});
+    $('autotest').textContent = 'AUTOTEST ' + rep; await fetch('/report?r=' + encodeURIComponent(rep));
+  }
+})();
+</script></body></html>

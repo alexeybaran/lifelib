@@ -1,0 +1,562 @@
+{
+ "adj_pp_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "age_at_entry": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "alloc_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   2,
+   10
+  ],
+  "access": "call"
+ },
+ "bb_pp_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "bonus_end_init": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "cdsc_last_years": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   3
+  ],
+  "access": "call"
+ },
+ "cdsc_number": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "cmt10_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   18,
+   1142
+  ],
+  "access": "call"
+ },
+ "duration_mth": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "free_wd_used_cum_pp_ytd_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "fund_expense_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   2,
+   10
+  ],
+  "access": "call"
+ },
+ "fund_held": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   2,
+   10
+  ],
+  "access": "call"
+ },
+ "fund_set_number": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "fund_sub_count": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   2
+  ],
+  "access": "call"
+ },
+ "fund_sub_id_last": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   2
+  ],
+  "access": "call"
+ },
+ "fund_sub_ids": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   2,
+   9
+  ],
+  "access": "call"
+ },
+ "gawa_grid_number": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "gawa_last_band": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   2
+  ],
+  "access": "call"
+ },
+ "gawa_pct_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   2,
+   121
+  ],
+  "access": "call"
+ },
+ "gawa_pct_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "gawa_pct_zero_by_point": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "gawa_pp_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "gmdb_dfd_acc_pp_ytd_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "gmdb_factor_acc_ytd_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "gwb_pp_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "has_wd_init": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "is_fee_reset_none": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "is_fee_reset_quinquennial": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "is_fee_reset_vix": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "is_gmdb_basic": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "is_gmdb_ratchet": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "is_gmdb_rollup": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "is_rollup_cmt_linked": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "is_rollup_fixed": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "is_stepup_annual": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "is_stepup_highest_quarterly": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "mort_age_base": {
+  "kind": "scalar",
+  "value": 40,
+  "access": "call"
+ },
+ "mort_age_firsts": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   3
+  ],
+  "access": "call"
+ },
+ "mort_age_lasts": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   3
+  ],
+  "access": "call"
+ },
+ "mort_last_age": {
+  "kind": "scalar",
+  "value": 120,
+  "access": "call"
+ },
+ "mort_schedule": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "mort_table_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   3,
+   81
+  ],
+  "access": "call"
+ },
+ "np_pp_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "phi_glwb_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "point_id": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "policy_count": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "prem_amount_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   3,
+   1142
+  ],
+  "access": "call"
+ },
+ "premium": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "premium_tax_rate": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "rate_first_mths": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   18
+  ],
+  "access": "call"
+ },
+ "rate_scenario_number": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "rb_pp_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "rb_pp_prev_anniv_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "read_last_age": {
+  "kind": "scalar",
+  "value": 120,
+  "access": "attribute"
+ },
+ "read_last_mth": {
+  "kind": "scalar",
+  "value": 1141,
+  "access": "attribute"
+ },
+ "read_last_sub_id": {
+  "kind": "scalar",
+  "value": 9,
+  "access": "attribute"
+ },
+ "return_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   18,
+   10,
+   1142
+  ],
+  "access": "call"
+ },
+ "return_first_mths": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   18,
+   10
+  ],
+  "access": "call"
+ },
+ "return_scenario_number": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "rp_pp_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "sa_pp_init_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   23,
+   10
+  ],
+  "access": "call"
+ },
+ "stepup_base_pp_ytd_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "sum_wd_pp_ytd_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "surr_charge_rate_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   3,
+   96
+  ],
+  "access": "call"
+ },
+ "txn_number": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "vix_sq_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   18,
+   1142
+  ],
+  "access": "call"
+ },
+ "wd_amount_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   3,
+   1142
+  ],
+  "access": "call"
+ },
+ "wd_intensity": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "wd_start_age": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ },
+ "wd_this_year_init": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   23
+  ],
+  "access": "call"
+ }
+}

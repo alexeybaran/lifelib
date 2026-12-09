@@ -1,0 +1,12 @@
+load average 0.73 1.86 2.30
+engine julia ready 8.06 s after start
+julia: 60 sequential parameter changes: HTTP round trip median 38.8 ms, p95 48.6, max 175.6; engine median 36.7 ms; final value at ratio 1.186: 824025.289411188
+  8 concurrent clients x 15 requests: 25.1 requests per second; round trip median 276.8 ms, max 1461.5 ms (requests are served one at a time by the engine thread)
+  headless Chrome driving the page (real time): {"moves":40,"page_round_trip_ms_median":83.8,"page_round_trip_ms_max":92.1,"engine_ms_median":37.4,"last_final":689628.7425923824}
+  server process peak memory: VmHWM:	 2453944 kB
+load average 0.80 1.79 2.27
+engine incumbent ready 1.41 s after start
+incumbent: 60 sequential parameter changes: HTTP round trip median 36.6 ms, p95 39.5, max 41.7; engine median 34.6 ms; final value at ratio 1.186: 824025.289411188
+  8 concurrent clients x 15 requests: 30.6 requests per second; round trip median 220.6 ms, max 1360.7 ms (requests are served one at a time by the engine thread)
+  headless Chrome driving the page (real time): {"moves":40,"page_round_trip_ms_median":72.1,"page_round_trip_ms_max":95.7,"engine_ms_median":28,"last_final":689628.7425923824}
+  server process peak memory: VmHWM:	  573080 kB

@@ -1,0 +1,7 @@
+## Julia models under --cpu-target=generic (no AVX, no FMA), 4 threads
+  dv01 total, summed row by row as numpy does: 1213.0078861005604   test constant 1213.0078861005604
+book totals: dv01 129960.61614055187 cs01 157856.97087273374   (incumbent, 1,050 twins: 129960.61614055187, 157856.97087213397); reset! of a Valuation item 3.4 us
+julia DV01: include 0.72 s; first report (compiles) 0.16 s; 1050 policies, 40950 Valuation items, 4 thread(s): 4.169 s = 101.8 us per Valuation item; equal to the 1-thread report: true; item sizes: Valuation 0.51 MB, Actual 0.02 MB; maxrss 466 MB; GC time total 0.15 s
+W6 asset step, 5000 opening instruments, 600 months, 5 trial amounts: 102000 of 102000 monthly values bit-equal to the Python reference (max relative difference 0.0); final units 25507 of 25507 bit-equal; instruments after the run (trial 1): 5102
+  load average 2.40 2.18 2.27; include 0.16 s, load inputs 3.5 s, first run (compiles) 1284.9 ms
+  repeat run, recording 34 quantities per month: 33.73 ms; without recording: 33.75 ms; allocated per run 871.1 KB

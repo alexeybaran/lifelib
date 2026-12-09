@@ -1,0 +1,24 @@
+== julia -t 1, 100 instruments
+W6 asset step, 100 opening instruments, 600 months, 5 trial amounts: 102000 of 102000 monthly values bit-equal to the Python reference (max relative difference 0.0); final units 1117 of 1117 bit-equal; instruments after the run (trial 1): 225
+  load average 1.60 1.70 2.43; include 0.11 s, load inputs 3.09 s, first run (compiles) 1387.2 ms
+  repeat run, recording 34 quantities per month: 0.99 ms; without recording: 0.93 ms; allocated per run 21.0 KB
+  funding solve by bisection, 12 trials: 12.2 ms = 1.01 ms per trial; amount with final value 0: 544069.9179084316 (base 613177.0866604636)
+  64 runs: 0.143 s serial, 0.152 s on 1 thread(s) (shared read-only inputs); maxrss 1994 MB; GC time in the parallel part 0.0 ms
+== julia -t 4, 100 instruments
+W6 asset step, 100 opening instruments, 600 months, 5 trial amounts: 102000 of 102000 monthly values bit-equal to the Python reference (max relative difference 0.0); final units 1117 of 1117 bit-equal; instruments after the run (trial 1): 225
+  load average 1.64 1.70 2.43; include 0.11 s, load inputs 2.95 s, first run (compiles) 1398.9 ms
+  repeat run, recording 34 quantities per month: 1.18 ms; without recording: 1.13 ms; allocated per run 21.0 KB
+  funding solve by bisection, 12 trials: 14.3 ms = 1.19 ms per trial; amount with final value 0: 544069.9179084316 (base 613177.0866604636)
+  64 runs: 0.074 s serial, 0.041 s on 4 thread(s) (shared read-only inputs); maxrss 1994 MB; GC time in the parallel part 0.0 ms
+== julia -t 1, 5000 instruments
+W6 asset step, 5000 opening instruments, 600 months, 5 trial amounts: 102000 of 102000 monthly values bit-equal to the Python reference (max relative difference 0.0); final units 25507 of 25507 bit-equal; instruments after the run (trial 1): 5102
+  load average 1.76 1.73 2.41; include 0.15 s, load inputs 2.96 s, first run (compiles) 1433.6 ms
+  repeat run, recording 34 quantities per month: 37.02 ms; without recording: 46.22 ms; allocated per run 871.1 KB
+  funding solve by bisection, 12 trials: 425.5 ms = 35.46 ms per trial; amount with final value 0: 545878.5518334124 (base 613177.0866604636)
+  64 runs: 2.306 s serial, 2.481 s on 1 thread(s) (shared read-only inputs); maxrss 2188 MB; GC time in the parallel part 26.2 ms
+== julia -t 4, 5000 instruments
+W6 asset step, 5000 opening instruments, 600 months, 5 trial amounts: 102000 of 102000 monthly values bit-equal to the Python reference (max relative difference 0.0); final units 25507 of 25507 bit-equal; instruments after the run (trial 1): 5102
+  load average 1.83 1.75 2.40; include 0.11 s, load inputs 3.17 s, first run (compiles) 1352.5 ms
+  repeat run, recording 34 quantities per month: 35.25 ms; without recording: 32.22 ms; allocated per run 871.1 KB
+  funding solve by bisection, 12 trials: 437.5 ms = 36.46 ms per trial; amount with final value 0: 545878.5518334124 (base 613177.0866604636)
+  64 runs: 2.089 s serial, 0.753 s on 4 thread(s) (shared read-only inputs); maxrss 2189 MB; GC time in the parallel part 15.2 ms

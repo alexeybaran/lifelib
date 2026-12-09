@@ -1,0 +1,1086 @@
+{
+ "types": {
+  "point_id": [],
+  "age_at_entry": [
+   "int"
+  ],
+  "mort_schedule": [
+   "int"
+  ],
+  "policy_count": [
+   "float"
+  ],
+  "pols_if_init": [
+   "float"
+  ],
+  "premium_tax_rate": [
+   "float"
+  ],
+  "premium_single": [
+   "float"
+  ],
+  "fund_set_number": [
+   "int"
+  ],
+  "subaccount_count": [
+   "int"
+  ],
+  "subaccount_id": [
+   "int"
+  ],
+  "alloc": [
+   "float"
+  ],
+  "fund_expense_rate": [
+   "float"
+  ],
+  "gawa_grid_number": [
+   "int"
+  ],
+  "is_stepup_annual": [
+   "bool"
+  ],
+  "is_stepup_highest_quarterly": [
+   "bool"
+  ],
+  "is_gmdb_rollup": [
+   "bool"
+  ],
+  "is_gmdb_ratchet": [
+   "bool"
+  ],
+  "is_gmdb_basic": [
+   "bool"
+  ],
+  "cdsc_number": [
+   "int"
+  ],
+  "is_fee_reset_none": [
+   "bool"
+  ],
+  "is_fee_reset_quinquennial": [
+   "bool"
+  ],
+  "is_fee_reset_vix": [
+   "bool"
+  ],
+  "is_rollup_fixed": [
+   "bool"
+  ],
+  "is_rollup_cmt_linked": [
+   "bool"
+  ],
+  "wd_start_age": [
+   "int"
+  ],
+  "wd_intensity": [
+   "float"
+  ],
+  "return_scenario_number": [
+   "int"
+  ],
+  "rate_scenario_number": [
+   "int"
+  ],
+  "txn_number": [
+   "int"
+  ],
+  "duration_mth_init": [
+   "int"
+  ],
+  "is_inforce": [
+   "bool"
+  ],
+  "av_pp_init": [
+   "float"
+  ],
+  "sa_pp_init": [
+   "float"
+  ],
+  "gwb_pp_init": [
+   "float"
+  ],
+  "gawa_pp_init": [
+   "float"
+  ],
+  "gawa_pct_init": [
+   "float"
+  ],
+  "has_wd_init": [
+   "bool"
+  ],
+  "bb_pp_init": [
+   "float"
+  ],
+  "rb_pp_init": [
+   "float"
+  ],
+  "np_pp_init": [
+   "float"
+  ],
+  "rp_pp_init": [
+   "float"
+  ],
+  "adj_pp_init": [
+   "float"
+  ],
+  "bonus_end_init": [
+   "int"
+  ],
+  "sum_wd_pp_ytd_init": [],
+  "free_wd_used_cum_pp_ytd_init": [
+   "float"
+  ],
+  "gmdb_dfd_acc_pp_ytd_init": [
+   "float"
+  ],
+  "gmdb_factor_acc_ytd_init": [
+   "float"
+  ],
+  "wd_this_year_init": [
+   "bool"
+  ],
+  "rb_pp_prev_anniv_init": [
+   "float"
+  ],
+  "stepup_base_pp_ytd_init": [
+   "float"
+  ],
+  "phi_glwb_init": [
+   "float"
+  ],
+  "policy_term": [
+   "int"
+  ],
+  "maturity_mth": [
+   "int"
+  ],
+  "proj_len": [
+   "int"
+  ],
+  "duration_mth": [
+   "int"
+  ],
+  "t_entry": [
+   "int"
+  ],
+  "is_active": [
+   "bool"
+  ],
+  "policy_year": [
+   "int"
+  ],
+  "duration": [
+   "int"
+  ],
+  "age": [
+   "int"
+  ],
+  "age_at_anniv": [
+   "int"
+  ],
+  "contract_quarter": [
+   "int"
+  ],
+  "is_anniv": [
+   "bool"
+  ],
+  "is_quarterly_anniv": [
+   "bool"
+  ],
+  "is_year_start": [
+   "bool"
+  ],
+  "anniv_mth": [
+   "int"
+  ],
+  "year_open_mth": [
+   "int"
+  ],
+  "t_of_month": [
+   "int"
+  ],
+  "inv_return_mth": [
+   "float"
+  ],
+  "scenario_rate": [
+   "float"
+  ],
+  "vix_sq": [
+   "float"
+  ],
+  "cmt10": [
+   "float"
+  ],
+  "unit_growth": [
+   "float"
+  ],
+  "sa_pp_at": [
+   "float"
+  ],
+  "sa_pp": [
+   "float"
+  ],
+  "av_pp_at": [
+   "float"
+  ],
+  "av_pp": [
+   "float"
+  ],
+  "fund_expense_pp": [
+   "float"
+  ],
+  "asset_charge_pp": [
+   "float"
+  ],
+  "prem_scheduled_pm": [
+   "float"
+  ],
+  "prem_scheduled_pp": [
+   "float"
+  ],
+  "premium_pp": [
+   "float"
+  ],
+  "prem_to_av_pp": [
+   "float"
+  ],
+  "wd_scheduled_pm": [
+   "float"
+  ],
+  "wd_scheduled_pp": [
+   "float"
+  ],
+  "is_wd_month": [
+   "bool"
+  ],
+  "is_wd_taken": [
+   "bool"
+  ],
+  "has_wd_by": [
+   "bool"
+  ],
+  "is_first_wd": [
+   "bool"
+  ],
+  "is_wd_year": [
+   "bool"
+  ],
+  "gawa_pct_at_age": [
+   "float"
+  ],
+  "wd_limit_pp": [
+   "float"
+  ],
+  "wd_glwb_pp": [
+   "float"
+  ],
+  "wd_pp_due": [
+   "float"
+  ],
+  "wd_pp": [
+   "float"
+  ],
+  "sum_wd_pp": [
+   "float"
+  ],
+  "wd_excess_pp": [
+   "float"
+  ],
+  "wd_nonexcess_pp": [
+   "float"
+  ],
+  "cv_pre_excess_pp": [
+   "float"
+  ],
+  "excess_factor": [
+   "float"
+  ],
+  "free_wd_allow": [
+   "float"
+  ],
+  "free_wd_avail": [
+   "float"
+  ],
+  "wd_free_pp": [
+   "float"
+  ],
+  "free_wd_used_cum_pp": [
+   "float"
+  ],
+  "wd_exempt_pp": [
+   "float"
+  ],
+  "wd_chargeable_pp": [
+   "float"
+  ],
+  "surr_charge_rate_at": [
+   "float"
+  ],
+  "surr_charge_rate": [
+   "float"
+  ],
+  "wd_charge_pp": [
+   "float"
+  ],
+  "wd_payment_pp": [
+   "float"
+  ],
+  "surr_free_pp": [
+   "float"
+  ],
+  "surr_chargeable_pp": [
+   "float"
+  ],
+  "surr_charge_pp": [
+   "float"
+  ],
+  "surr_benefit_pp": [
+   "float"
+  ],
+  "phi_glwb": [
+   "float"
+  ],
+  "phi_glwb_vix": [
+   "float"
+  ],
+  "phi_gmdb": [
+   "float"
+  ],
+  "rollup_pct": [
+   "float"
+  ],
+  "rollup_rate": [
+   "float"
+  ],
+  "fee_glwb_pp_due": [
+   "float"
+  ],
+  "fee_gmdb_pp_due": [
+   "float"
+  ],
+  "maint_fee_pp_due": [
+   "float"
+  ],
+  "charge_pp_due": [
+   "float"
+  ],
+  "charge_scale": [
+   "float"
+  ],
+  "fee_glwb_pp": [
+   "float"
+  ],
+  "fee_gmdb_pp": [
+   "float"
+  ],
+  "maint_fee_pp": [
+   "float"
+  ],
+  "charge_pp": [
+   "float"
+  ],
+  "gwb_pp_at": [
+   "float"
+  ],
+  "bb_pp_bef_anniv": [
+   "float"
+  ],
+  "bonus_pp": [
+   "float"
+  ],
+  "gwb_pp_aft_bonus": [
+   "float"
+  ],
+  "stepup_base_pp": [
+   "float"
+  ],
+  "is_stepup": [
+   "bool"
+  ],
+  "gwb_pp_aft_stepup": [
+   "float"
+  ],
+  "gwb_adj_year": [
+   "int"
+  ],
+  "is_gwb_adj_date": [
+   "bool"
+  ],
+  "adj_pp_bef_anniv": [
+   "float"
+  ],
+  "adj_pp": [
+   "float"
+  ],
+  "gwb_pp": [
+   "float"
+  ],
+  "bb_pp": [
+   "float"
+  ],
+  "bonus_end": [
+   "int"
+  ],
+  "gawa_pct_fixed": [
+   "float"
+  ],
+  "gawa_pp_at": [
+   "float"
+  ],
+  "gawa_pp": [
+   "float"
+  ],
+  "np_pp": [
+   "float"
+  ],
+  "rp_reduction_pp": [
+   "float"
+  ],
+  "rp_pp": [
+   "float"
+  ],
+  "rb_prior_anniv_pp": [
+   "float"
+  ],
+  "gmdb_allow_pp": [
+   "float"
+  ],
+  "gmdb_wd_dfd_pp": [
+   "float"
+  ],
+  "gmdb_wd_excess_pp": [
+   "float"
+  ],
+  "gmdb_wd_factor": [
+   "float"
+  ],
+  "gmdb_dfd_acc_pp": [
+   "float"
+  ],
+  "gmdb_factor_acc": [
+   "float"
+  ],
+  "rb_pp_at": [
+   "float"
+  ],
+  "rb_pp": [
+   "float"
+  ],
+  "gmdb_guarantee_pp": [
+   "float"
+  ],
+  "db_pp": [
+   "float"
+  ],
+  "gmdb_claim_pp": [
+   "float"
+  ],
+  "forlife_flag": [
+   "bool"
+  ],
+  "depleted_open": [
+   "bool"
+  ],
+  "depleted_flag": [
+   "bool"
+  ],
+  "glwb_payment_pp": [
+   "float"
+  ],
+  "mort_rate_base_at": [
+   "float"
+  ],
+  "mort_rate": [
+   "float"
+  ],
+  "mort_rate_mth": [
+   "float"
+  ],
+  "lapse_rate_base": [
+   "float"
+  ],
+  "moneyness_glwb": [
+   "float"
+  ],
+  "moneyness_gmdb": [
+   "float"
+  ],
+  "lapse_dyn_mult": [
+   "float"
+  ],
+  "lapse_wd_factor": [
+   "float"
+  ],
+  "lapse_rate": [
+   "float"
+  ],
+  "lapse_rate_mth": [
+   "float"
+  ],
+  "pols_if": [
+   "float"
+  ],
+  "pols_if_at": [
+   "float"
+  ],
+  "pols_new_biz": [
+   "float"
+  ],
+  "pols_death": [
+   "float"
+  ],
+  "pols_lapse": [
+   "float"
+  ],
+  "pols_maturity": [
+   "float"
+  ],
+  "pols_decr": [
+   "float"
+  ],
+  "claim_pp": [
+   "float"
+  ],
+  "premiums": [
+   "float"
+  ],
+  "asset_charges": [
+   "float"
+  ],
+  "fees_glwb": [
+   "float"
+  ],
+  "fees_gmdb": [
+   "float"
+  ],
+  "maint_fees": [
+   "float"
+  ],
+  "charge_income": [
+   "float"
+  ],
+  "withdrawals": [
+   "float"
+  ],
+  "glwb_payments": [
+   "float"
+  ],
+  "claims": [
+   "float"
+  ],
+  "commissions": [
+   "float"
+  ],
+  "premium_taxes": [
+   "float"
+  ],
+  "inflation_factor": [
+   "float"
+  ],
+  "expenses": [
+   "float"
+  ],
+  "net_cf": [
+   "float"
+  ]
+ },
+ "argkinds": {
+  "point_id": null,
+  "age_at_entry": [],
+  "mort_schedule": [],
+  "policy_count": [],
+  "pols_if_init": [],
+  "premium_tax_rate": [],
+  "premium_single": [],
+  "fund_set_number": [],
+  "subaccount_count": [],
+  "subaccount_id": [
+   "int"
+  ],
+  "alloc": [
+   "int"
+  ],
+  "fund_expense_rate": [
+   "int"
+  ],
+  "gawa_grid_number": [],
+  "is_stepup_annual": [],
+  "is_stepup_highest_quarterly": [],
+  "is_gmdb_rollup": [],
+  "is_gmdb_ratchet": [],
+  "is_gmdb_basic": [],
+  "cdsc_number": [],
+  "is_fee_reset_none": [],
+  "is_fee_reset_quinquennial": [],
+  "is_fee_reset_vix": [],
+  "is_rollup_fixed": [],
+  "is_rollup_cmt_linked": [],
+  "wd_start_age": [],
+  "wd_intensity": [],
+  "return_scenario_number": [],
+  "rate_scenario_number": [],
+  "txn_number": [],
+  "duration_mth_init": [],
+  "is_inforce": [],
+  "av_pp_init": [],
+  "sa_pp_init": [
+   "int"
+  ],
+  "gwb_pp_init": [],
+  "gawa_pp_init": [],
+  "gawa_pct_init": [],
+  "has_wd_init": [],
+  "bb_pp_init": [],
+  "rb_pp_init": [],
+  "np_pp_init": [],
+  "rp_pp_init": [],
+  "adj_pp_init": [],
+  "bonus_end_init": [],
+  "sum_wd_pp_ytd_init": null,
+  "free_wd_used_cum_pp_ytd_init": [],
+  "gmdb_dfd_acc_pp_ytd_init": [],
+  "gmdb_factor_acc_ytd_init": [],
+  "wd_this_year_init": [],
+  "rb_pp_prev_anniv_init": [],
+  "stepup_base_pp_ytd_init": [],
+  "phi_glwb_init": [],
+  "policy_term": [],
+  "maturity_mth": [],
+  "proj_len": [],
+  "duration_mth": [
+   "int"
+  ],
+  "t_entry": [],
+  "is_active": [
+   "int"
+  ],
+  "policy_year": [
+   "int"
+  ],
+  "duration": [
+   "int"
+  ],
+  "age": [
+   "int"
+  ],
+  "age_at_anniv": [
+   "int"
+  ],
+  "contract_quarter": [
+   "int"
+  ],
+  "is_anniv": [
+   "int"
+  ],
+  "is_quarterly_anniv": [
+   "int"
+  ],
+  "is_year_start": [
+   "int"
+  ],
+  "anniv_mth": [
+   "int"
+  ],
+  "year_open_mth": [
+   "int"
+  ],
+  "t_of_month": [
+   "int"
+  ],
+  "inv_return_mth": [
+   "int",
+   "int"
+  ],
+  "scenario_rate": [
+   "int",
+   "int"
+  ],
+  "vix_sq": [
+   "int"
+  ],
+  "cmt10": [
+   "int"
+  ],
+  "unit_growth": [
+   "int",
+   "int"
+  ],
+  "sa_pp_at": [
+   "int",
+   "int",
+   "int"
+  ],
+  "sa_pp": [
+   "int",
+   "int"
+  ],
+  "av_pp_at": [
+   "int",
+   "int"
+  ],
+  "av_pp": [
+   "int"
+  ],
+  "fund_expense_pp": [
+   "int"
+  ],
+  "asset_charge_pp": [
+   "int"
+  ],
+  "prem_scheduled_pm": [
+   "int"
+  ],
+  "prem_scheduled_pp": [
+   "int"
+  ],
+  "premium_pp": [
+   "int"
+  ],
+  "prem_to_av_pp": [
+   "int"
+  ],
+  "wd_scheduled_pm": [
+   "int"
+  ],
+  "wd_scheduled_pp": [
+   "int"
+  ],
+  "is_wd_month": [
+   "int"
+  ],
+  "is_wd_taken": [
+   "int"
+  ],
+  "has_wd_by": [
+   "int"
+  ],
+  "is_first_wd": [
+   "int"
+  ],
+  "is_wd_year": [
+   "int"
+  ],
+  "gawa_pct_at_age": [
+   "int"
+  ],
+  "wd_limit_pp": [
+   "int"
+  ],
+  "wd_glwb_pp": [
+   "int"
+  ],
+  "wd_pp_due": [
+   "int"
+  ],
+  "wd_pp": [
+   "int"
+  ],
+  "sum_wd_pp": [
+   "int"
+  ],
+  "wd_excess_pp": [
+   "int"
+  ],
+  "wd_nonexcess_pp": [
+   "int"
+  ],
+  "cv_pre_excess_pp": [
+   "int"
+  ],
+  "excess_factor": [
+   "int"
+  ],
+  "free_wd_allow": [
+   "int"
+  ],
+  "free_wd_avail": [
+   "int"
+  ],
+  "wd_free_pp": [
+   "int"
+  ],
+  "free_wd_used_cum_pp": [
+   "int"
+  ],
+  "wd_exempt_pp": [
+   "int"
+  ],
+  "wd_chargeable_pp": [
+   "int"
+  ],
+  "surr_charge_rate_at": [
+   "int"
+  ],
+  "surr_charge_rate": [
+   "int"
+  ],
+  "wd_charge_pp": [
+   "int"
+  ],
+  "wd_payment_pp": [
+   "int"
+  ],
+  "surr_free_pp": [
+   "int"
+  ],
+  "surr_chargeable_pp": [
+   "int"
+  ],
+  "surr_charge_pp": [
+   "int"
+  ],
+  "surr_benefit_pp": [
+   "int"
+  ],
+  "phi_glwb": [
+   "int"
+  ],
+  "phi_glwb_vix": [
+   "int"
+  ],
+  "phi_gmdb": [
+   "int"
+  ],
+  "rollup_pct": [],
+  "rollup_rate": [
+   "int"
+  ],
+  "fee_glwb_pp_due": [
+   "int"
+  ],
+  "fee_gmdb_pp_due": [
+   "int"
+  ],
+  "maint_fee_pp_due": [
+   "int"
+  ],
+  "charge_pp_due": [
+   "int"
+  ],
+  "charge_scale": [
+   "int"
+  ],
+  "fee_glwb_pp": [
+   "int"
+  ],
+  "fee_gmdb_pp": [
+   "int"
+  ],
+  "maint_fee_pp": [
+   "int"
+  ],
+  "charge_pp": [
+   "int"
+  ],
+  "gwb_pp_at": [
+   "int",
+   "int"
+  ],
+  "bb_pp_bef_anniv": [
+   "int"
+  ],
+  "bonus_pp": [
+   "int"
+  ],
+  "gwb_pp_aft_bonus": [
+   "int"
+  ],
+  "stepup_base_pp": [
+   "int"
+  ],
+  "is_stepup": [
+   "int"
+  ],
+  "gwb_pp_aft_stepup": [
+   "int"
+  ],
+  "gwb_adj_year": [],
+  "is_gwb_adj_date": [
+   "int"
+  ],
+  "adj_pp_bef_anniv": [
+   "int"
+  ],
+  "adj_pp": [
+   "int"
+  ],
+  "gwb_pp": [
+   "int"
+  ],
+  "bb_pp": [
+   "int"
+  ],
+  "bonus_end": [
+   "int"
+  ],
+  "gawa_pct_fixed": [
+   "int"
+  ],
+  "gawa_pp_at": [
+   "int",
+   "int"
+  ],
+  "gawa_pp": [
+   "int"
+  ],
+  "np_pp": [
+   "int"
+  ],
+  "rp_reduction_pp": [
+   "int"
+  ],
+  "rp_pp": [
+   "int"
+  ],
+  "rb_prior_anniv_pp": [
+   "int"
+  ],
+  "gmdb_allow_pp": [
+   "int"
+  ],
+  "gmdb_wd_dfd_pp": [
+   "int"
+  ],
+  "gmdb_wd_excess_pp": [
+   "int"
+  ],
+  "gmdb_wd_factor": [
+   "int"
+  ],
+  "gmdb_dfd_acc_pp": [
+   "int"
+  ],
+  "gmdb_factor_acc": [
+   "int"
+  ],
+  "rb_pp_at": [
+   "int",
+   "int"
+  ],
+  "rb_pp": [
+   "int"
+  ],
+  "gmdb_guarantee_pp": [
+   "int"
+  ],
+  "db_pp": [
+   "int"
+  ],
+  "gmdb_claim_pp": [
+   "int"
+  ],
+  "forlife_flag": [],
+  "depleted_open": [
+   "int"
+  ],
+  "depleted_flag": [
+   "int"
+  ],
+  "glwb_payment_pp": [
+   "int"
+  ],
+  "mort_rate_base_at": [
+   "int"
+  ],
+  "mort_rate": [
+   "int"
+  ],
+  "mort_rate_mth": [
+   "int"
+  ],
+  "lapse_rate_base": [
+   "int"
+  ],
+  "moneyness_glwb": [
+   "int"
+  ],
+  "moneyness_gmdb": [
+   "int"
+  ],
+  "lapse_dyn_mult": [
+   "int"
+  ],
+  "lapse_wd_factor": [
+   "int"
+  ],
+  "lapse_rate": [
+   "int"
+  ],
+  "lapse_rate_mth": [
+   "int"
+  ],
+  "pols_if": [
+   "int"
+  ],
+  "pols_if_at": [
+   "int",
+   "int"
+  ],
+  "pols_new_biz": [
+   "int"
+  ],
+  "pols_death": [
+   "int"
+  ],
+  "pols_lapse": [
+   "int"
+  ],
+  "pols_maturity": [
+   "int"
+  ],
+  "pols_decr": [
+   "int",
+   "int"
+  ],
+  "claim_pp": [
+   "int",
+   "int"
+  ],
+  "premiums": [
+   "int"
+  ],
+  "asset_charges": [
+   "int"
+  ],
+  "fees_glwb": [
+   "int"
+  ],
+  "fees_gmdb": [
+   "int"
+  ],
+  "maint_fees": [
+   "int"
+  ],
+  "charge_income": [
+   "int"
+  ],
+  "withdrawals": [
+   "int"
+  ],
+  "glwb_payments": [
+   "int"
+  ],
+  "claims": [
+   "int",
+   "int"
+  ],
+  "commissions": [
+   "int"
+  ],
+  "premium_taxes": [
+   "int"
+  ],
+  "inflation_factor": [
+   "int"
+  ],
+  "expenses": [
+   "int"
+  ],
+  "net_cf": [
+   "int"
+  ]
+ },
+ "n_points": 23,
+ "months": 14398
+}

@@ -1,0 +1,17 @@
+load average: 3.34 3.29 2.39
+bare julia start:                       .144943481 s (exit 0): 
+1 script (include generated file, run): 4.809314624 s (exit 0): -865045.7729535254
+1 script again:                         4.379771164 s (exit 0): -865045.7729535254
+2 package, first use (precompiles):     10.854593179 s (exit 0): (14398, -865045.7729535254)
+2 package, precompiled:                 .257094264 s (exit 0): (14398, -865045.7729535254)
+2 package, precompiled (again):         .270905394 s (exit 0): (14398, -865045.7729535254)
+3 building a system image:              368.783712704 s (exit 0): - PackageCompiler: compiling incremental system image
+   system image size: 205.507 MB
+3 from the system image:                .317877029 s (exit 0): (14398, -865045.7729535254)
+3 from the system image (again):        .214692990 s (exit 0): (14398, -865045.7729535254)
+4 juliac --trim executable build:       50.132657362 s (exit 0):   Total library file size: 94.967 MiB
+   executable size: 8.90498 MB
+   bundle size: 104M
+4 running the executable:               .033272532 s (exit 0): VA_US_SEC net_cf: 14398 policy-months, sum -865045.7729535254
+4 running the executable (again):       .034008663 s (exit 0): VA_US_SEC net_cf: 14398 policy-months, sum -865045.7729535254
+4 executable with no Julia on PATH, empty environment: .032053073 s (exit 0): VA_US_SEC net_cf: 14398 policy-months, sum -865045.7729535254

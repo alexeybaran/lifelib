@@ -1,0 +1,115 @@
+{
+ "model": "MYGA_US_SEC (lifelib fork, branch claude/lifelib-asset-alm-library-s3l80l)",
+ "provenance": "live modelx (sec/dump_model.py), myga/make_myga_inputs.py",
+ "points": 14,
+ "proj_len": [
+  480,
+  480,
+  480,
+  480,
+  480,
+  480,
+  480,
+  468,
+  450,
+  450,
+  420,
+  419,
+  1,
+  495
+ ],
+ "T": 495,
+ "quantities": [
+  "pols_if",
+  "premiums",
+  "withdrawals",
+  "claims_death",
+  "claims_lapse",
+  "claims_annuitization",
+  "claims_maturity",
+  "commissions",
+  "expenses",
+  "premium_taxes",
+  "net_cf",
+  "av_pp",
+  "mgsv_pp",
+  "mva_pp",
+  "surr_value_pp",
+  "pols_lapse"
+ ],
+ "calls": {
+  "pols_if": [
+   "pols_if"
+  ],
+  "premiums": [
+   "premiums"
+  ],
+  "withdrawals": [
+   "withdrawals"
+  ],
+  "claims_death": [
+   "claims",
+   "DEATH"
+  ],
+  "claims_lapse": [
+   "claims",
+   "LAPSE"
+  ],
+  "claims_annuitization": [
+   "claims",
+   "ANNUITIZATION"
+  ],
+  "claims_maturity": [
+   "claims",
+   "MATURITY"
+  ],
+  "commissions": [
+   "commissions"
+  ],
+  "expenses": [
+   "expenses"
+  ],
+  "premium_taxes": [
+   "premium_taxes"
+  ],
+  "net_cf": [
+   "net_cf"
+  ],
+  "av_pp": [
+   "av_pp"
+  ],
+  "mgsv_pp": [
+   "mgsv_pp"
+  ],
+  "mva_pp": [
+   "mva_pp"
+  ],
+  "surr_value_pp": [
+   "surr_value_pp"
+  ],
+  "pols_lapse": [
+   "pols_lapse"
+  ]
+ },
+ "timing_policies": 11200,
+ "shipped_layout": "float64 [points, quantities, T] row-major; zero where t >= proj_len(point)",
+ "timing_layout": "float64 [quantities, T] row-major: sum over policies n = 0..N-1 (shipped point n mod 14), in index order",
+ "totals_shipped": {
+  "pols_if": 697.8546860285085,
+  "premiums": 800000.0,
+  "withdrawals": 28853.678416131486,
+  "claims_death": 70073.32714270346,
+  "claims_lapse": 1426444.6279674657,
+  "claims_annuitization": 14486.899641621698,
+  "claims_maturity": 1770.192917021168,
+  "commissions": 16000.0,
+  "expenses": 3136.2947932583525,
+  "premium_taxes": 0.0,
+  "net_cf": -760765.0208782018,
+  "av_pp": 1656627714.1736689,
+  "mgsv_pp": 942628905.445286,
+  "mva_pp": -4803371.362632419,
+  "surr_value_pp": 1617952342.43155,
+  "pols_lapse": 11.92302115157402
+ }
+}

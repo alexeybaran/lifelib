@@ -1,0 +1,143 @@
+{
+ "model": "VA_US_SEC (lifelib fork, branch claude/lifelib-asset-alm-library-s3l80l)",
+ "provenance": "live modelx (sec/dump_model.py), va/make_va_inputs.py",
+ "points": 23,
+ "proj_len": [
+  720,
+  694,
+  720,
+  720,
+  720,
+  720,
+  720,
+  720,
+  720,
+  714,
+  600,
+  589,
+  576,
+  660,
+  655,
+  680,
+  679,
+  160,
+  1,
+  680,
+  595,
+  620,
+  735
+ ],
+ "T": 735,
+ "quantities": [
+  "pols_if",
+  "pols_lapse",
+  "premiums",
+  "asset_charges",
+  "fees_glwb",
+  "fees_gmdb",
+  "maint_fees",
+  "withdrawals",
+  "glwb_payments",
+  "claims_death",
+  "claims_lapse",
+  "surr_benefit_pp",
+  "expenses",
+  "net_cf",
+  "av_pp",
+  "sa_pp_1",
+  "fund_expense_pp",
+  "gwb_pp",
+  "gawa_pp",
+  "db_pp"
+ ],
+ "calls": {
+  "pols_if": [
+   "pols_if"
+  ],
+  "pols_lapse": [
+   "pols_lapse"
+  ],
+  "premiums": [
+   "premiums"
+  ],
+  "asset_charges": [
+   "asset_charges"
+  ],
+  "fees_glwb": [
+   "fees_glwb"
+  ],
+  "fees_gmdb": [
+   "fees_gmdb"
+  ],
+  "maint_fees": [
+   "maint_fees"
+  ],
+  "withdrawals": [
+   "withdrawals"
+  ],
+  "glwb_payments": [
+   "glwb_payments"
+  ],
+  "claims_death": [
+   "claims",
+   "DEATH"
+  ],
+  "claims_lapse": [
+   "claims",
+   "LAPSE"
+  ],
+  "surr_benefit_pp": [
+   "surr_benefit_pp"
+  ],
+  "expenses": [
+   "expenses"
+  ],
+  "net_cf": [
+   "net_cf"
+  ],
+  "av_pp": [
+   "av_pp"
+  ],
+  "sa_pp_1": [
+   "sa_pp",
+   1
+  ],
+  "fund_expense_pp": [
+   "fund_expense_pp"
+  ],
+  "gwb_pp": [
+   "gwb_pp"
+  ],
+  "gawa_pp": [
+   "gawa_pp"
+  ],
+  "db_pp": [
+   "db_pp"
+  ]
+ },
+ "timing_policies": 6647,
+ "shipped_layout": "float64 [points, quantities, T] row-major; zero where t >= proj_len(point)",
+ "timing_layout": "float64 [quantities, T] row-major: sum over policies n = 0..N-1 (shipped point n mod 23), in index order",
+ "totals_shipped": {
+  "pols_if": 2806.149200528055,
+  "pols_lapse": 9.831122465123283,
+  "premiums": 957973.9232268535,
+  "asset_charges": 202771.8278370258,
+  "fees_glwb": 301347.14286955935,
+  "fees_gmdb": 181715.0199659388,
+  "maint_fees": 866.8979112213124,
+  "withdrawals": 600367.8732933658,
+  "glwb_payments": 551382.2497696382,
+  "claims_death": 395046.1348628002,
+  "claims_lapse": 911542.8368042074,
+  "surr_benefit_pp": 401885725.25948113,
+  "expenses": 51381.490034107876,
+  "net_cf": -865045.7729535272,
+  "av_pp": 406629303.28205615,
+  "sa_pp_1": 280777392.4006839,
+  "fund_expense_pp": 292032.3423090568,
+  "gwb_pp": 1500340044.7888656,
+  "gawa_pp": 106852424.33655857,
+  "db_pp": 743660899.0647981
+ }
+}

@@ -1,0 +1,12 @@
+load average 0.60 1.65 2.20
+single: start 2.63 s, ready 9.07 s; 300 calls: median 7.68 ms, p99 14.98, max 71.83 ms
+  (single: exit code 0)
+queue: 4 Python threads through one Julia-owning thread: 200 calls in 2.27 s; median wait 36.93 ms, max 100.88 ms
+  (queue: exit code 0)
+threads: 4 Python threads calling Julia directly: no call returned; the process was killed by the 300 s timeout and printed nothing
+  (threads: the exit code shown by the script is that of the output filter, not of the killed process)
+4 processes at once, each with its own Julia:
+process 22133: ready 8.89 s; 101 calls per second; peak memory 575 MB
+process 22137: ready 9.24 s; 99 calls per second; peak memory 579 MB
+process 22139: ready 9.74 s; 110 calls per second; peak memory 573 MB
+process 22135: ready 9.94 s; 113 calls per second; peak memory 583 MB

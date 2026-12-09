@@ -1,0 +1,19 @@
+load average 1.12 1.03 1.33   (liability toy: 1,000 policies, 64 scenarios, 600 months, 19 variables)
+## .NET 10.0.405 (official SDK tarball, SHA-512 checked); build 5 s
+dotnet-liab-seq N=1000 S=64 T=600 threads=1 compute_s=0.2271 first_run_s=0.2385 ns_per_variable_value=0.311 gc_gen0=0 peak_MB=46
+seq.bin vs java_seq.bin: 0 of 76800 values differ; max relative difference 0.00e+00
+dotnet-liab-blocked N=1000 S=64 T=600 threads=1 compute_s=0.1904 first_run_s=0.2247 ns_per_variable_value=0.261 gc_gen0=0 peak_MB=61
+blocked.bin vs java_seq.bin: 0 of 76800 values differ; max relative difference 0.00e+00
+dotnet-liab-memo N=1000 S=64 T=600 threads=1 compute_s=1.5097 first_run_s=1.5841 ns_per_variable_value=2.069 gc_gen0=0 peak_MB=82
+memo.bin vs java_seq.bin: 0 of 76800 values differ; max relative difference 0.00e+00
+dotnet-liab-seq N=1000 S=64 T=600 threads=4 compute_s=0.0884 first_run_s=0.1175 ns_per_variable_value=0.121 gc_gen0=0 peak_MB=48
+dotnet-liab-memo N=1000 S=64 T=600 threads=4 compute_s=0.5733 first_run_s=0.6779 ns_per_variable_value=0.786 gc_gen0=0 peak_MB=85
+## Mojo Mojo 1.2.0 (2016d0cd) (pip install mojo; licence on the index: LicenseRef-MAX-Platform-Software-License); build 4.5 to 5.4 s; first attempt, not tuned
+mojo-liab-seq N= 1000  S= 64  T= 600  threads=1 compute_s= 0.23779997000000003  sum_pv= 3289091188.4879665
+mojo-liab-memo N= 1000  S= 64  T= 600  threads=1 compute_s= 7.36901497  sum_pv= 3289091188.4879665
+   reference sum of final PVs from the .NET output: 3289091188.487966
+## Codon: pip install codon-jit fails: 'Cannot find Codon. Please install the Codon SDK: https://docs.exaloop.io/start/install/' (needs exaloop.io or github.com releases, both refused)
+## Not run in round 2: PyPy, Zig, Fortran (hosts reachable; no time)
+## Rust toolchain on a clean directory (checked 2026-12-09 16:17, then removed to free disk): rustup-init from static.rust-lang.org, SHA-256 checked,
+##   `-y --profile minimal --default-toolchain stable`: 9 s, rustc 1.100.1 (2026-11-25), 620 MB; a one-crate build fetching `libm` from crates.io: 1.6 s;
+##   libm::pow(1.0001, 12.5) == powf: true. sh.rustup.rs is not reachable (HTTP 000).

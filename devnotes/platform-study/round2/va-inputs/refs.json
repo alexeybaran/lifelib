@@ -1,0 +1,293 @@
+{
+ "refs": {
+  "issue_age_min": {
+   "kind": "int",
+   "value": 35
+  },
+  "issue_age_max": {
+   "kind": "int",
+   "value": 85
+  },
+  "glwb_issue_age_max": {
+   "kind": "int",
+   "value": 80
+  },
+  "gmdb_issue_age_max": {
+   "kind": "int",
+   "value": 79
+  },
+  "subaccount_id_max": {
+   "kind": "int",
+   "value": 9
+  },
+  "omega_age": {
+   "kind": "int",
+   "value": 120
+  },
+  "asset_charge_me": {
+   "kind": "float",
+   "value": "0x1.47ae147ae147bp-7"
+  },
+  "asset_charge_admin": {
+   "kind": "float",
+   "value": "0x1.89374bc6a7efap-9"
+  },
+  "phi_glwb_curr": {
+   "kind": "float",
+   "value": "0x1.999999999999ap-7"
+  },
+  "phi_glwb_max": {
+   "kind": "float",
+   "value": "0x1.eb851eb851eb8p-6"
+  },
+  "phi_gmdb_curr": {
+   "kind": "float",
+   "value": "0x1.26e978d4fdf3bp-7"
+  },
+  "fee_increase_max": {
+   "kind": "float",
+   "value": "0x1.47ae147ae147bp-9"
+  },
+  "fee_reset_years": {
+   "kind": "int",
+   "value": 5
+  },
+  "maint_fee": {
+   "kind": "float",
+   "value": "0x1.1800000000000p+5"
+  },
+  "maint_fee_waiver_av": {
+   "kind": "float",
+   "value": "0x1.86a0000000000p+15"
+  },
+  "free_wd_rate": {
+   "kind": "float",
+   "value": "0x1.999999999999ap-4"
+  },
+  "surr_charge_years": {
+   "kind": "int",
+   "value": 7
+  },
+  "bonus_pct": {
+   "kind": "float",
+   "value": "0x1.eb851eb851eb8p-5"
+  },
+  "bonus_period_years": {
+   "kind": "int",
+   "value": 10
+  },
+  "bonus_restart_age": {
+   "kind": "int",
+   "value": 81
+  },
+  "gwb_cap": {
+   "kind": "float",
+   "value": "0x1.312d000000000p+23"
+  },
+  "gwb_adj_pct": {
+   "kind": "float",
+   "value": "0x1.0cccccccccccdp+0"
+  },
+  "gwb_adj_age": {
+   "kind": "int",
+   "value": 70
+  },
+  "gwb_adj_min_year": {
+   "kind": "int",
+   "value": 12
+  },
+  "rollup_pct_young": {
+   "kind": "float",
+   "value": "0x1.eb851eb851eb8p-5"
+  },
+  "rollup_pct_old": {
+   "kind": "float",
+   "value": "0x1.999999999999ap-5"
+  },
+  "rollup_age_split": {
+   "kind": "int",
+   "value": 70
+  },
+  "gmdb_growth_cutoff_age": {
+   "kind": "int",
+   "value": 80
+  },
+  "forlife_age": {
+   "kind": "int",
+   "value": 60
+  },
+  "av_depletion_threshold": {
+   "kind": "float",
+   "value": "0x1.47ae147ae147bp-8"
+  },
+  "lapse_rate_sc": {
+   "kind": "float",
+   "value": "0x1.47ae147ae147bp-5"
+  },
+  "lapse_rate_shock": {
+   "kind": "float",
+   "value": "0x1.0000000000000p-2"
+  },
+  "lapse_rate_ult": {
+   "kind": "float",
+   "value": "0x1.3333333333333p-3"
+  },
+  "lapse_itm_upper": {
+   "kind": "float",
+   "value": "0x1.0000000000000p+0"
+  },
+  "lapse_itm_lower": {
+   "kind": "float",
+   "value": "0x1.0000000000000p-1"
+  },
+  "lapse_itm_mult_coef": {
+   "kind": "float",
+   "value": "0x1.4000000000000p+0"
+  },
+  "lapse_itm_threshold": {
+   "kind": "float",
+   "value": "0x1.199999999999ap+0"
+  },
+  "lapse_wd_year_factor": {
+   "kind": "float",
+   "value": "0x1.3333333333333p-1"
+  },
+  "vix_fee_coef": {
+   "kind": "float",
+   "value": "0x1.0624dd2f1a9fcp-11"
+  },
+  "vix_divisor": {
+   "kind": "float",
+   "value": "0x1.0800000000000p+5"
+  },
+  "vix_offset": {
+   "kind": "float",
+   "value": "0x1.4000000000000p+3"
+  },
+  "vix_band": {
+   "kind": "float",
+   "value": "0x1.0624dd2f1a9fcp-8"
+  },
+  "vix_corridor_lo": {
+   "kind": "float",
+   "value": "0x1.89374bc6a7efap-8"
+  },
+  "vix_corridor_hi": {
+   "kind": "float",
+   "value": "0x1.999999999999ap-6"
+  },
+  "cmt_spread": {
+   "kind": "float",
+   "value": "0x1.47ae147ae147bp-7"
+  },
+  "cmt_spread_predraw": {
+   "kind": "float",
+   "value": "0x1.eb851eb851eb8p-7"
+  },
+  "cmt_round_step": {
+   "kind": "float",
+   "value": "0x1.0624dd2f1a9fcp-10"
+  },
+  "cmt_floor": {
+   "kind": "float",
+   "value": "0x1.47ae147ae147bp-5"
+  },
+  "cmt_cap": {
+   "kind": "float",
+   "value": "0x1.47ae147ae147bp-4"
+  },
+  "expense_maint": {
+   "kind": "float",
+   "value": "0x1.9000000000000p+6"
+  },
+  "expense_base_year": {
+   "kind": "int",
+   "value": 2015
+  },
+  "valuation_year": {
+   "kind": "int",
+   "value": 2026
+  },
+  "expense_av_rate": {
+   "kind": "float",
+   "value": "0x1.6f0068db8bac7p-11"
+  },
+  "inflation_rate": {
+   "kind": "float",
+   "value": "0x1.999999999999ap-6"
+  },
+  "expense_acq": {
+   "kind": "float",
+   "value": "0x0.0p+0"
+  },
+  "comm_rate_acq": {
+   "kind": "float",
+   "value": "0x0.0p+0"
+  },
+  "BEF_NB": {
+   "kind": "int",
+   "value": 0
+  },
+  "BEF_DECR": {
+   "kind": "int",
+   "value": 1
+  },
+  "BEF_LAPSE": {
+   "kind": "int",
+   "value": 2
+  },
+  "AFT_DECR": {
+   "kind": "int",
+   "value": 3
+  },
+  "BEF_PREM": {
+   "kind": "int",
+   "value": 4
+  },
+  "BEF_WD": {
+   "kind": "int",
+   "value": 5
+  },
+  "BEF_INV": {
+   "kind": "int",
+   "value": 6
+  },
+  "BEF_FEE": {
+   "kind": "int",
+   "value": 7
+  },
+  "EOM": {
+   "kind": "int",
+   "value": 8
+  },
+  "BEF_ANNIV": {
+   "kind": "int",
+   "value": 9
+  },
+  "DEATH": {
+   "kind": "int",
+   "value": 0
+  },
+  "LAPSE": {
+   "kind": "int",
+   "value": 1
+  },
+  "MATURITY": {
+   "kind": "int",
+   "value": 2
+  },
+  "ALL": {
+   "kind": "int",
+   "value": 3
+  },
+  "VIX_SQ": {
+   "kind": "int",
+   "value": 0
+  },
+  "CMT10": {
+   "kind": "int",
+   "value": 1
+  }
+ },
+ "strings": {}
+}

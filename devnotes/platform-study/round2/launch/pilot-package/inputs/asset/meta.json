@@ -1,0 +1,404 @@
+{
+ "n": 100,
+ "T": 600,
+ "scalars": {
+  "C": 2,
+  "NS": 3,
+  "REP": 0,
+  "G": 9,
+  "nopen": 100,
+  "fx_cost": 0.0003,
+  "DPM": 30.4375,
+  "tol": 12.0,
+  "min_cash": 0.0,
+  "operating_cash": 0.02,
+  "sweep_on": true,
+  "ratio": 1.05,
+  "liab0": 583978.17777187,
+  "cash0": 0.0
+ },
+ "arrays": {
+  "fxf": {
+   "dtype": "float64",
+   "shape": [
+    1202
+   ]
+  },
+  "acc": {
+   "dtype": "float64",
+   "shape": [
+    1200
+   ]
+  },
+  "pay": {
+   "dtype": "float64",
+   "shape": [
+    1200
+   ]
+  },
+  "isdec": {
+   "dtype": "int64",
+   "shape": [
+    600
+   ]
+  },
+  "dec": {
+   "dtype": "int64",
+   "shape": [
+    600
+   ]
+  },
+  "date": {
+   "dtype": "int64",
+   "shape": [
+    601
+   ]
+  },
+  "csa_ccy": {
+   "dtype": "int64",
+   "shape": [
+    3
+   ]
+  },
+  "csa_rate": {
+   "dtype": "int64",
+   "shape": [
+    3
+   ]
+  },
+  "gcls": {
+   "dtype": "int64",
+   "shape": [
+    49394
+   ]
+  },
+  "ghs": {
+   "dtype": "float64",
+   "shape": [
+    49394
+   ]
+  },
+  "glp": {
+   "dtype": "int64",
+   "shape": [
+    49394
+   ]
+  },
+  "gcash": {
+   "dtype": "int64",
+   "shape": [
+    49394
+   ]
+  },
+  "gdc": {
+   "dtype": "int64",
+   "shape": [
+    49394
+   ]
+  },
+  "gnet": {
+   "dtype": "int64",
+   "shape": [
+    49394
+   ]
+  },
+  "gpk_lo": {
+   "dtype": "int64",
+   "shape": [
+    49395
+   ]
+  },
+  "ge_ratio": {
+   "dtype": "float64",
+   "shape": [
+    50806
+   ]
+  },
+  "ge_ccy": {
+   "dtype": "int64",
+   "shape": [
+    50806
+   ]
+  },
+  "ge_der": {
+   "dtype": "int64",
+   "shape": [
+    50806
+   ]
+  },
+  "roff": {
+   "dtype": "int64",
+   "shape": [
+    51
+   ]
+  },
+  "cand": {
+   "dtype": "int64",
+   "shape": [
+    48069
+   ]
+  },
+  "cand_lo": {
+   "dtype": "int64",
+   "shape": [
+    50
+   ]
+  },
+  "dmon": {
+   "dtype": "int64",
+   "shape": [
+    49
+   ]
+  },
+  "wopen": {
+   "dtype": "float64",
+   "shape": [
+    100
+   ]
+  }
+ },
+ "compact": {
+  "rows_kept": 247,
+  "legs_kept": 287,
+  "amounts": "0.80..1.30 x base in steps of 0.01"
+ },
+ "tables": {
+  "NROW": 49394,
+  "NLEG": 50806,
+  "seconds_to_read": 35.63968671800103
+ },
+ "reference": {
+  "trials": [
+   0.0,
+   551859.3779944172,
+   582518.2323274404,
+   643835.9409934868,
+   674494.79532651
+  ],
+  "trials_hex": [
+   "0x0.0p+0",
+   "0x1.0d766c1887bf8p+19",
+   "0x1.1c6ec76f39f4dp+19",
+   "0x1.3a5f7e1c9e5f7p+19",
+   "0x1.4957d9735094cp+19"
+  ],
+  "quantities": [
+   "kind",
+   "vsum_pre",
+   "liq",
+   "value_pre",
+   "floor",
+   "need",
+   "fs",
+   "cost",
+   "mv",
+   "cash_rep",
+   "value",
+   "n_held",
+   "receipts[0]",
+   "receipts[1]",
+   "cash_pre[0]",
+   "cash_pre[1]",
+   "tc[0]",
+   "tc[1]",
+   "cash[0]",
+   "cash[1]",
+   "sweep[0]",
+   "sweep[1]",
+   "mtm_pre[0]",
+   "mtm_pre[1]",
+   "mtm_pre[2]",
+   "coll_pre[0]",
+   "coll_pre[1]",
+   "coll_pre[2]",
+   "mtm_post[0]",
+   "mtm_post[1]",
+   "mtm_post[2]",
+   "coll[0]",
+   "coll[1]",
+   "coll[2]"
+  ],
+  "python_seconds": [
+   0.05703336599981412,
+   0.05622674000187544,
+   0.058257174998288974,
+   0.053164422999543604,
+   0.05924718499954906
+  ],
+  "n_inst": [
+   225,
+   218,
+   224,
+   225,
+   225
+  ],
+  "NINST": 225
+ },
+ "solve": {
+  "rule": "bisection, 40 halvings, lo = 0.80*b0, hi = 1.30*b0, b0 = ratio*liab0; mid = 0.5*(lo+hi); if value(599) at mid < 0: lo = mid else hi = mid; answer 0.5*(lo+hi)",
+  "answer": 544069.9179081807,
+  "answer_hex": "0x1.09a8bd5f80fa2p+19",
+  "trace_hex": [
+   [
+    "0x1.3a5f7e1c9e5f7p+19",
+    "0x1.149a437237f70p+19"
+   ],
+   [
+    "0x1.14f299c3e0da3p+19",
+    "0x1.00b662be347acp+17"
+   ],
+   [
+    "0x1.023c279782179p+19",
+    "-0x1.195b7b69d5e4bp+16"
+   ],
+   [
+    "0x1.0b9760adb178ep+19",
+    "0x1.6043bcd2ecb50p+14"
+   ],
+   [
+    "0x1.06e9c42299c84p+19",
+    "-0x1.b5e436e5b9a66p+14"
+   ],
+   [
+    "0x1.0940926825a09p+19",
+    "-0x1.1261cbee57d16p+12"
+   ],
+   [
+    "0x1.0a6bf98aeb8ccp+19",
+    "0x1.1630c7ac6e54ap+13"
+   ],
+   [
+    "0x1.09d645f98896ap+19",
+    "0x1.03b70cbfd3429p+11"
+   ],
+   [
+    "0x1.098b6c30d71bap+19",
+    "-0x1.39ad7d4d1095cp+10"
+   ],
+   [
+    "0x1.09b0d9152fd92p+19",
+    "0x1.725a82609505ap+8"
+   ],
+   [
+    "0x1.099e22a3037a6p+19",
+    "-0x1.c8ec0ff297f97p+8"
+   ],
+   [
+    "0x1.09a77ddc19a9cp+19",
+    "-0x1.ae2b4343719cap+5"
+   ],
+   [
+    "0x1.09ac2b78a4c17p+19",
+    "0x1.396888285cb9bp+7"
+   ],
+   [
+    "0x1.09a9d4aa5f35ap+19",
+    "0x1.8ec2ea6cd16f1p+5"
+   ],
+   [
+    "0x1.09a8a9433c6fbp+19",
+    "-0x1.b134330242245p+1"
+   ],
+   [
+    "0x1.09a93ef6cdd2ap+19",
+    "0x1.720be94f046cep+4"
+   ],
+   [
+    "0x1.09a8f41d05212p+19",
+    "0x1.389e7b63b04cdp+3"
+   ],
+   [
+    "0x1.09a8ceb020c86p+19",
+    "0x1.8b87d7701fdf2p+1"
+   ],
+   [
+    "0x1.09a8bbf9ae9c0p+19",
+    "-0x1.e1beba9c9caf0p-3"
+   ],
+   [
+    "0x1.09a8c554e7b23p+19",
+    "0x1.6b96c2e24d7d4p+0"
+   ],
+   [
+    "0x1.09a8c0a74b272p+19",
+    "0x1.2bb49dc5570ddp-1"
+   ],
+   [
+    "0x1.09a8be507ce19p+19",
+    "0x1.57de671befb25p-3"
+   ],
+   [
+    "0x1.09a8bd2515becp+19",
+    "-0x1.3a99b9e93b43ep-5"
+   ],
+   [
+    "0x1.09a8bdbac9502p+19",
+    "0x1.047e167131d3ap-4"
+   ],
+   [
+    "0x1.09a8bd6fef877p+19",
+    "0x1.771ee4840b8dep-7"
+   ],
+   [
+    "0x1.09a8bd4a82a32p+19",
+    "-0x1.c436548d76791p-7"
+   ],
+   [
+    "0x1.09a8bd5d39154p+19",
+    "-0x1.88f032364e753p-10"
+   ],
+   [
+    "0x1.09a8bd66944e6p+19",
+    "0x1.4309516a9fd23p-8"
+   ],
+   [
+    "0x1.09a8bd61e6b1dp+19",
+    "0x1.b5bc6dfb9518fp-10"
+   ],
+   [
+    "0x1.09a8bd5f8fe38p+19",
+    "0x1.50f79ee11a078p-15"
+   ],
+   [
+    "0x1.09a8bd5e647c6p+19",
+    "-0x1.7eff114bd4953p-11"
+   ],
+   [
+    "0x1.09a8bd5efa2ffp+19",
+    "-0x1.6b22ed28e2a33p-12"
+   ],
+   [
+    "0x1.09a8bd5f4509cp+19",
+    "-0x1.43690260e32f8p-13"
+   ],
+   [
+    "0x1.09a8bd5f6a76ap+19",
+    "-0x1.e7e4c535caee4p-15"
+   ],
+   [
+    "0x1.09a8bd5f7d2d1p+19",
+    "-0x1.544367341bb32p-17"
+   ],
+   [
+    "0x1.09a8bd5f86884p+19",
+    "0x1.ed71f249478dep-17"
+   ],
+   [
+    "0x1.09a8bd5f81daap+19",
+    "0x1.091be55d65644p-19"
+   ],
+   [
+    "0x1.09a8bd5f7f83ep+19",
+    "-0x1.15a3236744be6p-18"
+   ],
+   [
+    "0x1.09a8bd5f80af4p+19",
+    "-0x1.30c69f4c66f4dp-20"
+   ],
+   [
+    "0x1.09a8bd5f8144fp+19",
+    "0x1.9b2d005e37e05p-22"
+   ]
+  ]
+ }
+}

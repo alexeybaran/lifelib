@@ -1,0 +1,241 @@
+{
+ "refs": {
+  "BEF_NB": {
+   "kind": "int",
+   "value": 0
+  },
+  "BEF_DECR": {
+   "kind": "int",
+   "value": 1
+  },
+  "BEF_MAT": {
+   "kind": "int",
+   "value": 2
+  },
+  "BEF_PREM": {
+   "kind": "int",
+   "value": 3
+  },
+  "BEF_WD": {
+   "kind": "int",
+   "value": 4
+  },
+  "BEF_FEE": {
+   "kind": "int",
+   "value": 5
+  },
+  "BEF_COI": {
+   "kind": "int",
+   "value": 6
+  },
+  "BEF_INV": {
+   "kind": "int",
+   "value": 7
+  },
+  "EOM": {
+   "kind": "int",
+   "value": 8
+  },
+  "BEF_INT": {
+   "kind": "int",
+   "value": 9
+  },
+  "DEATH": {
+   "kind": "int",
+   "value": 0
+  },
+  "LAPSE": {
+   "kind": "int",
+   "value": 1
+  },
+  "REFUND": {
+   "kind": "int",
+   "value": 2
+  },
+  "GRACE": {
+   "kind": "int",
+   "value": 3
+  },
+  "WITHDRAWAL": {
+   "kind": "int",
+   "value": 4
+  },
+  "MATURITY": {
+   "kind": "int",
+   "value": 5
+  },
+  "PRE_ISSUE": {
+   "kind": "int",
+   "value": 0
+  },
+  "IN_FORCE": {
+   "kind": "int",
+   "value": 1
+  },
+  "IN_FORCE_GUARANTEE": {
+   "kind": "int",
+   "value": 2
+  },
+  "LAPSED": {
+   "kind": "int",
+   "value": 4
+  },
+  "CEASED": {
+   "kind": "int",
+   "value": 5
+  },
+  "issue_age_min": {
+   "kind": "int",
+   "value": 18
+  },
+  "charges_cease_age": {
+   "kind": "int",
+   "value": 121
+  },
+  "lifetime_guarantee_age": {
+   "kind": "int",
+   "value": 121
+  },
+  "guar_rate_ann": {
+   "kind": "float",
+   "value": "0x1.47ae147ae147bp-6"
+  },
+  "crediting_rate_curr": {
+   "kind": "float",
+   "value": "0x1.1eb851eb851ecp-5"
+  },
+  "sg_rate_ann": {
+   "kind": "float",
+   "value": "0x1.c28f5c28f5c29p-5"
+  },
+  "coi_curr_factor": {
+   "kind": "float",
+   "value": "0x1.4cccccccccccdp-1"
+  },
+  "coi_sg_factor": {
+   "kind": "float",
+   "value": "0x1.199999999999ap-1"
+  },
+  "load_prem_rate_sg": {
+   "kind": "float",
+   "value": "0x1.47ae147ae147bp-4"
+  },
+  "expense_pol_mth": {
+   "kind": "float",
+   "value": "0x1.6000000000000p+2"
+  },
+  "expense_unit_mth": {
+   "kind": "float",
+   "value": "0x1.999999999999ap-3"
+  },
+  "expense_unit_mth_sg": {
+   "kind": "float",
+   "value": "0x1.999999999999ap-5"
+  },
+  "loan_rate_ann": {
+   "kind": "float",
+   "value": "0x1.999999999999ap-5"
+  },
+  "loan_cr_rate_ann": {
+   "kind": "float",
+   "value": "0x1.eb851eb851eb8p-6"
+  },
+  "wd_fee": {
+   "kind": "float",
+   "value": "0x1.9000000000000p+4"
+  },
+  "wd_first_year": {
+   "kind": "int",
+   "value": 1
+  },
+  "ten_pay_years": {
+   "kind": "int",
+   "value": 10
+  },
+  "prem_persistency_ann": {
+   "kind": "float",
+   "value": "0x1.f5c28f5c28f5cp-1"
+  },
+  "grace_months": {
+   "kind": "int",
+   "value": 2
+  },
+  "rop_cap_rate": {
+   "kind": "float",
+   "value": "0x1.999999999999ap-2"
+  },
+  "mort_ae_factor": {
+   "kind": "float",
+   "value": "0x1.0000000000000p+0"
+  },
+  "mort_improve_rate_init": {
+   "kind": "float",
+   "value": "0x1.47ae147ae147bp-7"
+  },
+  "mort_improve_full_age": {
+   "kind": "int",
+   "value": 85
+  },
+  "mort_improve_end_age": {
+   "kind": "int",
+   "value": 95
+  },
+  "mort_improve_max_years": {
+   "kind": "int",
+   "value": 20
+  },
+  "lapse_guar_mult": {
+   "kind": "float",
+   "value": "0x1.199999999999ap-1"
+  },
+  "lapse_pattern_mult_single": {
+   "kind": "float",
+   "value": "0x1.3333333333333p-1"
+  },
+  "lapse_pattern_mult_ten_pay": {
+   "kind": "float",
+   "value": "0x1.999999999999ap-1"
+  },
+  "lapse_dyn_mult_guar_only": {
+   "kind": "float",
+   "value": "0x1.3333333333333p-1"
+  },
+  "lapse_dyn_mult_guar_failed": {
+   "kind": "float",
+   "value": "0x1.0000000000000p+1"
+  },
+  "lapse_rate_floor": {
+   "kind": "float",
+   "value": "0x1.89374bc6a7efap-9"
+  },
+  "lapse_rate_cap": {
+   "kind": "float",
+   "value": "0x1.0000000000000p-1"
+  },
+  "expense_acq": {
+   "kind": "float",
+   "value": "0x1.2c00000000000p+8"
+  },
+  "expense_acq_prem_rate": {
+   "kind": "float",
+   "value": "0x1.ccccccccccccdp-1"
+  },
+  "expense_maint": {
+   "kind": "float",
+   "value": "0x1.2c00000000000p+6"
+  },
+  "expense_claim": {
+   "kind": "float",
+   "value": "0x1.2c00000000000p+8"
+  },
+  "inflation_rate": {
+   "kind": "float",
+   "value": "0x1.999999999999ap-6"
+  },
+  "premium_tax_rate": {
+   "kind": "float",
+   "value": "0x0.0p+0"
+  }
+ },
+ "strings": {}
+}

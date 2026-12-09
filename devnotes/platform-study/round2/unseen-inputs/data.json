@@ -1,0 +1,286 @@
+{
+ "age_at_entry": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   9
+  ]
+ },
+ "av_pp_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   9
+  ]
+ },
+ "class_factor": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   9
+  ]
+ },
+ "coi_rate_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   2,
+   122
+  ]
+ },
+ "coi_rate_dp": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   9
+  ]
+ },
+ "coi_rate_first_ages": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   2
+  ]
+ },
+ "coi_rate_last_ages": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   2
+  ]
+ },
+ "coi_schedule": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   9
+  ]
+ },
+ "corridor_age_first": {
+  "kind": "scalar",
+  "value": 18
+ },
+ "corridor_age_last": {
+  "kind": "scalar",
+  "value": 121
+ },
+ "corridor_factor_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   122
+  ]
+ },
+ "cum_prem_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   9
+  ]
+ },
+ "duration_mth": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   9
+  ]
+ },
+ "grace_mth_init": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   9
+  ]
+ },
+ "guarantee_age": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   9
+  ]
+ },
+ "has_prem_persistency_override": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   9
+  ]
+ },
+ "has_surr_charge": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   9
+  ]
+ },
+ "has_surr_charge_schedule": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   9
+  ]
+ },
+ "is_level_premium": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   9
+  ]
+ },
+ "is_single_premium": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   9
+  ]
+ },
+ "is_ten_pay_premium": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   9
+  ]
+ },
+ "lapse_last_year": {
+  "kind": "scalar",
+  "value": 21
+ },
+ "lapse_rate_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   22
+  ]
+ },
+ "load_prem_rate": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   9
+  ]
+ },
+ "loan_bal_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   9
+  ]
+ },
+ "mort_age_first": {
+  "kind": "scalar",
+  "value": 45
+ },
+ "mort_age_last": {
+  "kind": "scalar",
+  "value": 120
+ },
+ "mort_table_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   121
+  ]
+ },
+ "point_id": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   9
+  ]
+ },
+ "policy_count": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   9
+  ]
+ },
+ "prem_persistency_override": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   9
+  ]
+ },
+ "premium_freq": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   9
+  ]
+ },
+ "premium_pp_ann": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   9
+  ]
+ },
+ "rop_anniv_flags": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   26
+  ]
+ },
+ "rop_elected": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   9
+  ]
+ },
+ "rop_last_anniv": {
+  "kind": "scalar",
+  "value": 25
+ },
+ "rop_rate_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   26
+  ]
+ },
+ "rop_ratio_array": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   26
+  ]
+ },
+ "sg_pp_init": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   9
+  ]
+ },
+ "sum_assured": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   9
+  ]
+ },
+ "surr_charge_rate_max": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   9
+  ]
+ },
+ "surr_charge_runoff_years": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   9
+  ]
+ },
+ "wd_pp": {
+  "kind": "array",
+  "dtype": "float64",
+  "shape": [
+   9
+  ]
+ }
+}

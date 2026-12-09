@@ -1,0 +1,16 @@
+== /root/alm_build/platform-review/sec/va_cy
+23 points, 14398 policy-months
+create item + proj_len + delete: 1.00 ms = 0.044 ms per item
+net_cf, fresh item per point:    53.97 ms = 3.75 us per policy-month
+  of which item creation/deletion 2 %; calculation only 3.68 us per policy-month
+  a cached read from Python (second pass): -312 ns per call
+maxrss MB 93
+== /root/alm_build/platform-review2/va/va_cy_locked
+23 points, 14398 policy-months
+create item + proj_len + delete: 1.29 ms = 0.056 ms per item
+net_cf, fresh item per point:    41.76 ms = 2.90 us per policy-month
+  of which item creation/deletion 3 %; calculation only 2.81 us per policy-month
+  a cached read from Python (second pass): -17 ns per call
+maxrss MB 93
+net_cf pass: 42.9 ms, 1103 minor page faults = 48 per item (0.2 MB touched per item); 2.98 us per policy-month
+item object size (tp_basicsize): 3.2800979614257812 MB

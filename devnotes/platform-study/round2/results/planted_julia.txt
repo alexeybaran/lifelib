@@ -1,0 +1,8 @@
+0 unchanged model         : at load accepted; JET: nothing; runs; sum of net_cf for point 2 = 10244.182851752512
+1 misspelt cell name      : at load accepted; JET: 1 report(s) in 0.2 s, first: UndefVarErrorReport(`Main.V.C_maint_fee_pp_duex` is not defined: Main.V.C_maint_fee_pp_duex); fails at run: UndefVarError: `C_maint_fee_pp_duex` not defined in `Main.V`
+2 missing argument        : at load accepted; JET: 1 report(s) in 0.2 s, first: MethodErrorReport(no matching method found `C_av_pp_at(::Main.V.Proj, ::Int64)`: v_base = Main.V.C_av_pp_at(p:; fails at run: MethodError: no method matching C_av_pp_at(::Main.V.Proj, ::Int64)
+3 wrong time offset (t-1)  : at load accepted; JET: nothing; runs; sum of net_cf for point 2 = 10101.626621557849
+4 integer where a rate is  : at load accepted; JET: nothing; runs; sum of net_cf for point 2 = 10101.626621557849
+5 string where a number is : at load accepted; JET: 1 report(s) in 0.1 s, first: MethodErrorReport(no matching method found `convert(::Type{Float64}, ::String)`: convert(Float64, _8::String)); fails at run: MethodError: Cannot `convert` an object of type String to an object of type Float64
+6 misspelt field of the item: at load accepted; JET: 1 report(s) in 0.2 s, first: BuiltinErrorReport(FieldError: type Main.V.Proj has no field `h_maint_fee_ppx`, available fields: `idx`, `c_ag; fails at run: FieldError: type Main.V.Proj has no field `h_maint_fee_ppx`, available fields: `idx`, `c_age_at_entry`, `h_age_at_entry`
+7 read past the cache (t+2000): at load accepted; JET: nothing; fails at run: BoundsError: attempt to access 739-element Vector{Bool} at index [2003]

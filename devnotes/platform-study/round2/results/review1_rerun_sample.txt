@@ -1,0 +1,14 @@
+ 16:19:23 up  5:43,  0 user,  load average: 1.07, 0.98, 1.33
+julia-liab-fused N=1000 S=64 T=600 threads=1 compute_s=0.1016 ns_per_variable_value=0.139 first_call_s=0.11 load_to_first_result_s=2.31 allo
+julia-liab-cells N=1000 S=64 T=600 threads=1 compute_s=2.1166 ns_per_variable_value=2.901 first_call_s=0.25 load_to_first_result_s=2.71 allo
+julia-liab-seq N=1000 S=64 T=600 threads=1 compute_s=0.2648 ns_per_variable_value=0.363 first_call_s=0.1 load_to_first_result_s=2.2 allocate
+liab-numba-fused N=1000 S=64 T=600 threads=1 compute_s=0.1594 ns_per_variable_value=0.218 trace_and_generate_s=0.0012 jit_s=1.73 generated_lines=64
+  against liab_eng.bin: 0 of 76800 values differ, max relative difference 0.0e+00
+
+thread 'main' (22742) panicked at src/lib.rs:376:54:
+build
+deps
+examples
+incremental
+liab_direct
+liab-blocked N=1000 S=64 T=600 threads=1 block=256 compute_s=0.0974 ns_per_variable_value=0.134

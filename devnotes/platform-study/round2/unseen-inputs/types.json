@@ -1,0 +1,733 @@
+{
+ "types": {
+  "point_id": [],
+  "age_at_entry": [
+   "int"
+  ],
+  "sum_assured": [
+   "float"
+  ],
+  "guarantee_age": [
+   "int"
+  ],
+  "is_level_premium": [
+   "bool"
+  ],
+  "is_single_premium": [
+   "bool"
+  ],
+  "is_ten_pay_premium": [
+   "bool"
+  ],
+  "premium_pp_ann": [
+   "float"
+  ],
+  "load_prem_rate": [
+   "float"
+  ],
+  "av_pp_init": [
+   "float"
+  ],
+  "sg_pp_init": [
+   "float"
+  ],
+  "loan_bal_init": [
+   "float"
+  ],
+  "cum_prem_init": [
+   "float"
+  ],
+  "grace_mth_init": [
+   "int"
+  ],
+  "policy_count": [
+   "float"
+  ],
+  "pols_if_init": [
+   "float"
+  ],
+  "duration_mth_init": [
+   "int"
+  ],
+  "has_surr_charge": [
+   "bool"
+  ],
+  "surr_charge_rate_max": [
+   "float"
+  ],
+  "surr_charge_runoff_years": [
+   "float"
+  ],
+  "rop_elected": [
+   "bool"
+  ],
+  "prem_persistency_override": [
+   "float"
+  ],
+  "has_prem_persistency_override": [
+   "bool"
+  ],
+  "coi_rate_dp": [
+   "int"
+  ],
+  "duration_mth": [
+   "int"
+  ],
+  "duration": [
+   "int"
+  ],
+  "policy_year": [
+   "int"
+  ],
+  "age": [
+   "int"
+  ],
+  "charges_cease_mth": [
+   "int"
+  ],
+  "proj_len": [
+   "int"
+  ],
+  "t_entry": [
+   "int"
+  ],
+  "is_active": [
+   "bool"
+  ],
+  "sum_assured_at": [
+   "float"
+  ],
+  "units": [
+   "float"
+  ],
+  "crediting_rate_ann": [
+   "float"
+  ],
+  "inv_return_mth": [
+   "float"
+  ],
+  "guar_rate_mth": [
+   "float"
+  ],
+  "sg_rate_mth": [
+   "float"
+  ],
+  "naar_factor": [
+   "float"
+  ],
+  "sg_naar_factor": [
+   "float"
+  ],
+  "loan_rate_mth": [
+   "float"
+  ],
+  "loan_cr_rate_mth": [
+   "float"
+  ],
+  "premium_freq": [
+   "int"
+  ],
+  "is_premium_mth": [
+   "bool"
+  ],
+  "prem_persistency": [
+   "float"
+  ],
+  "premium_pp": [
+   "float"
+  ],
+  "prem_to_av_pp": [
+   "float"
+  ],
+  "prem_to_sg_pp": [
+   "float"
+  ],
+  "premiums": [
+   "float"
+  ],
+  "cum_prem_pp": [
+   "float"
+  ],
+  "wd_pp_mth": [
+   "float"
+  ],
+  "wd_pp": [
+   "float"
+  ],
+  "wd_fee_pp": [
+   "float"
+  ],
+  "corridor_factor_at": [
+   "float"
+  ],
+  "corridor_factor": [
+   "float"
+  ],
+  "db_pp": [
+   "float"
+  ],
+  "net_amt_at_risk": [
+   "float"
+  ],
+  "sg_net_amt_at_risk": [
+   "float"
+  ],
+  "coi_schedule": [
+   "int"
+  ],
+  "coi_rate_last_age": [
+   "int"
+  ],
+  "coi_rate_first_age": [
+   "int"
+  ],
+  "coi_rate_guar_at": [
+   "float"
+  ],
+  "coi_rate_guar": [
+   "float"
+  ],
+  "coi_rate": [
+   "float"
+  ],
+  "sg_coi_rate": [
+   "float"
+  ],
+  "coi_pp": [
+   "float"
+  ],
+  "sg_coi_pp": [
+   "float"
+  ],
+  "rider_charge_pp": [
+   "float"
+  ],
+  "maint_fee_pp": [
+   "float"
+  ],
+  "sg_maint_fee_pp": [
+   "float"
+  ],
+  "mth_deduction_pp": [
+   "float"
+  ],
+  "sg_deduction_pp": [
+   "float"
+  ],
+  "maint_fee_taken_pp": [
+   "float"
+  ],
+  "coi_taken_pp": [
+   "float"
+  ],
+  "mth_deduction_taken_pp": [
+   "float"
+  ],
+  "mth_deduction_forgone_pp": [
+   "float"
+  ],
+  "mth_deduction_forgone": [
+   "float"
+  ],
+  "av_pp_at": [
+   "float"
+  ],
+  "inv_income_pp": [
+   "float"
+  ],
+  "av_pp": [
+   "float"
+  ],
+  "loan_bal_pp_at": [
+   "float"
+  ],
+  "loan_bal_pp": [
+   "float"
+  ],
+  "sg_pp_at": [
+   "float"
+  ],
+  "sg_inv_income_pp": [
+   "float"
+  ],
+  "sg_pp": [
+   "float"
+  ],
+  "sg_net_pp": [
+   "float"
+  ],
+  "is_guar_active": [
+   "bool"
+  ],
+  "is_guar_supported": [
+   "bool"
+  ],
+  "catch_up_prem_pp": [
+   "float"
+  ],
+  "surr_charge_rate": [
+   "float"
+  ],
+  "surr_charge_pp": [
+   "float"
+  ],
+  "csv_pp": [
+   "float"
+  ],
+  "ncsv_pp": [
+   "float"
+  ],
+  "is_shortfall": [
+   "bool"
+  ],
+  "grace_mth": [
+   "int"
+  ],
+  "is_lapsed": [
+   "bool"
+  ],
+  "status": [
+   "int"
+  ],
+  "rop_anniversary": [
+   "int"
+  ],
+  "rop_ratio": [
+   "float"
+  ],
+  "rop_rate": [
+   "float"
+  ],
+  "is_rop_anniv": [
+   "bool"
+  ],
+  "rop_ratio_anniv": [
+   "float"
+  ],
+  "rop_rate_anniv": [
+   "float"
+  ],
+  "class_factor": [
+   "float"
+  ],
+  "mort_improve_rate": [
+   "float"
+  ],
+  "mort_improve_factor": [
+   "float"
+  ],
+  "mort_rate": [
+   "float"
+  ],
+  "mort_rate_base_at": [
+   "float"
+  ],
+  "mort_rate_mth": [
+   "float"
+  ],
+  "lapse_rate_base": [
+   "float"
+  ],
+  "lapse_rate_base_py": [
+   "float"
+  ],
+  "lapse_rate_guar_mult": [
+   "float"
+  ],
+  "lapse_rate_pattern_mult": [
+   "float"
+  ],
+  "lapse_rate_dyn_mult": [
+   "float"
+  ],
+  "lapse_rate": [
+   "float"
+  ],
+  "lapse_rate_mth": [
+   "float"
+  ],
+  "pols_if": [
+   "float"
+  ],
+  "pols_if_at": [
+   "float"
+  ],
+  "pols_new_biz": [
+   "float"
+  ],
+  "pols_death": [
+   "float"
+  ],
+  "pols_lapse": [
+   "float"
+  ],
+  "pols_rop": [
+   "float"
+  ],
+  "pols_lapse_grace": [
+   "float"
+  ],
+  "pols_maturity": [
+   "float"
+  ],
+  "claim_pp": [
+   "float"
+  ],
+  "claims": [
+   "float"
+  ],
+  "claims_death": [
+   "float"
+  ],
+  "claims_lapse": [
+   "float"
+  ],
+  "claims_refund": [
+   "float"
+  ],
+  "withdrawals": [
+   "float"
+  ],
+  "inflation_factor": [
+   "float"
+  ],
+  "expenses": [
+   "float"
+  ],
+  "premium_taxes": [
+   "float"
+  ],
+  "net_cf": [
+   "float"
+  ]
+ },
+ "argkinds": {
+  "point_id": null,
+  "age_at_entry": [],
+  "sum_assured": [],
+  "guarantee_age": [],
+  "is_level_premium": [],
+  "is_single_premium": [],
+  "is_ten_pay_premium": [],
+  "premium_pp_ann": [],
+  "load_prem_rate": [],
+  "av_pp_init": [],
+  "sg_pp_init": [],
+  "loan_bal_init": [],
+  "cum_prem_init": [],
+  "grace_mth_init": [],
+  "policy_count": [],
+  "pols_if_init": [],
+  "duration_mth_init": [],
+  "has_surr_charge": [],
+  "surr_charge_rate_max": [],
+  "surr_charge_runoff_years": [],
+  "rop_elected": [],
+  "prem_persistency_override": [],
+  "has_prem_persistency_override": [],
+  "coi_rate_dp": [],
+  "duration_mth": [
+   "int"
+  ],
+  "duration": [
+   "int"
+  ],
+  "policy_year": [
+   "int"
+  ],
+  "age": [
+   "int"
+  ],
+  "charges_cease_mth": [],
+  "proj_len": [],
+  "t_entry": [],
+  "is_active": [
+   "int"
+  ],
+  "sum_assured_at": [
+   "int"
+  ],
+  "units": [
+   "int"
+  ],
+  "crediting_rate_ann": [
+   "int"
+  ],
+  "inv_return_mth": [
+   "int"
+  ],
+  "guar_rate_mth": [],
+  "sg_rate_mth": [],
+  "naar_factor": [],
+  "sg_naar_factor": [],
+  "loan_rate_mth": [],
+  "loan_cr_rate_mth": [],
+  "premium_freq": [],
+  "is_premium_mth": [
+   "int"
+  ],
+  "prem_persistency": [
+   "int"
+  ],
+  "premium_pp": [
+   "int"
+  ],
+  "prem_to_av_pp": [
+   "int"
+  ],
+  "prem_to_sg_pp": [
+   "int"
+  ],
+  "premiums": [
+   "int"
+  ],
+  "cum_prem_pp": [
+   "int"
+  ],
+  "wd_pp_mth": [],
+  "wd_pp": [
+   "int"
+  ],
+  "wd_fee_pp": [
+   "int"
+  ],
+  "corridor_factor_at": [
+   "int"
+  ],
+  "corridor_factor": [
+   "int"
+  ],
+  "db_pp": [
+   "int"
+  ],
+  "net_amt_at_risk": [
+   "int"
+  ],
+  "sg_net_amt_at_risk": [
+   "int"
+  ],
+  "coi_schedule": [],
+  "coi_rate_last_age": [],
+  "coi_rate_first_age": [],
+  "coi_rate_guar_at": [
+   "int"
+  ],
+  "coi_rate_guar": [
+   "int"
+  ],
+  "coi_rate": [
+   "int"
+  ],
+  "sg_coi_rate": [
+   "int"
+  ],
+  "coi_pp": [
+   "int"
+  ],
+  "sg_coi_pp": [
+   "int"
+  ],
+  "rider_charge_pp": [
+   "int"
+  ],
+  "maint_fee_pp": [
+   "int"
+  ],
+  "sg_maint_fee_pp": [
+   "int"
+  ],
+  "mth_deduction_pp": [
+   "int"
+  ],
+  "sg_deduction_pp": [
+   "int"
+  ],
+  "maint_fee_taken_pp": [
+   "int"
+  ],
+  "coi_taken_pp": [
+   "int"
+  ],
+  "mth_deduction_taken_pp": [
+   "int"
+  ],
+  "mth_deduction_forgone_pp": [
+   "int"
+  ],
+  "mth_deduction_forgone": [
+   "int"
+  ],
+  "av_pp_at": [
+   "int",
+   "int"
+  ],
+  "inv_income_pp": [
+   "int"
+  ],
+  "av_pp": [
+   "int"
+  ],
+  "loan_bal_pp_at": [
+   "int",
+   "int"
+  ],
+  "loan_bal_pp": [
+   "int"
+  ],
+  "sg_pp_at": [
+   "int",
+   "int"
+  ],
+  "sg_inv_income_pp": [
+   "int"
+  ],
+  "sg_pp": [
+   "int"
+  ],
+  "sg_net_pp": [
+   "int"
+  ],
+  "is_guar_active": [
+   "int"
+  ],
+  "is_guar_supported": [
+   "int"
+  ],
+  "catch_up_prem_pp": [
+   "int"
+  ],
+  "surr_charge_rate": [
+   "int"
+  ],
+  "surr_charge_pp": [
+   "int"
+  ],
+  "csv_pp": [
+   "int"
+  ],
+  "ncsv_pp": [
+   "int"
+  ],
+  "is_shortfall": [
+   "int"
+  ],
+  "grace_mth": [
+   "int"
+  ],
+  "is_lapsed": [
+   "int"
+  ],
+  "status": [
+   "int"
+  ],
+  "rop_anniversary": [
+   "int"
+  ],
+  "rop_ratio": [
+   "int"
+  ],
+  "rop_rate": [
+   "int"
+  ],
+  "is_rop_anniv": [
+   "int"
+  ],
+  "rop_ratio_anniv": [
+   "int"
+  ],
+  "rop_rate_anniv": [
+   "int"
+  ],
+  "class_factor": [],
+  "mort_improve_rate": [
+   "int"
+  ],
+  "mort_improve_factor": [
+   "int"
+  ],
+  "mort_rate": [
+   "int"
+  ],
+  "mort_rate_base_at": [
+   "int"
+  ],
+  "mort_rate_mth": [
+   "int"
+  ],
+  "lapse_rate_base": [
+   "int"
+  ],
+  "lapse_rate_base_py": [
+   "int"
+  ],
+  "lapse_rate_guar_mult": [],
+  "lapse_rate_pattern_mult": [],
+  "lapse_rate_dyn_mult": [
+   "int"
+  ],
+  "lapse_rate": [
+   "int"
+  ],
+  "lapse_rate_mth": [
+   "int"
+  ],
+  "pols_if": [
+   "int"
+  ],
+  "pols_if_at": [
+   "int",
+   "int"
+  ],
+  "pols_new_biz": [
+   "int"
+  ],
+  "pols_death": [
+   "int"
+  ],
+  "pols_lapse": [
+   "int"
+  ],
+  "pols_rop": [
+   "int"
+  ],
+  "pols_lapse_grace": [
+   "int"
+  ],
+  "pols_maturity": [
+   "int"
+  ],
+  "claim_pp": [
+   "int",
+   "int"
+  ],
+  "claims": [
+   "int"
+  ],
+  "claims_death": [
+   "int"
+  ],
+  "claims_lapse": [
+   "int"
+  ],
+  "claims_refund": [
+   "int"
+  ],
+  "withdrawals": [
+   "int"
+  ],
+  "inflation_factor": [
+   "int"
+  ],
+  "expenses": [
+   "int"
+  ],
+  "premium_taxes": [
+   "int"
+  ],
+  "net_cf": [
+   "int"
+  ]
+ },
+ "n_points": 9,
+ "months": 4656
+}

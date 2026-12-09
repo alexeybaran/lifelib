@@ -1,0 +1,27 @@
+== WP_UK_SEC
+124 formulas in the space; 97 exercised by the sample with a scalar type, 97 of them translated
+  never evaluated by the sample: 27; translated untyped: 23: ['asset_share_refusal', 'bonus_supportable', 'chassis', 'check_asset_share_roll_fwd', 'check_asset_share_roll_fwd_resid', 'check_declaration_is_annual', 'check_fb_mvr_exclusive', 'check_fund_nonneg', 'check_mvr_bound', 'check_payout_corridor', 'check_pols_roll_fwd', 'check_pols_roll_fwd_resid', 'declaration_month', 'guar_benefit_refusal'
+  not translated, non-scalar result (0): 
+  failed (4): {'model_point': 'Attribute', 'result_cf': 'call list', 'result_payout': 'call list', 'result_pols': 'call list'}
+called but not ported (never evaluated in the sample): []
+720 Python formula lines -> 1982 Julia lines; t cache range -2..721
+check against live modelx: 659569 values of 97 cells over 24 points: 659569 bit-equal, 0 differ, max relative difference 0.0
+include 0.58 s; first driver run (compiles) 0.02 s; net_cf over 24 points, 9561 policy-months: 4.3 ms = 0.45 us per policy-month, 1 thread; sum -644540.6467294745; maxrss 348 MB
+== UL_US_SEC
+136 formulas in the space; 92 exercised by the sample with a scalar type, 92 of them translated
+  never evaluated by the sample: 44; translated untyped: 40: ['av_at', 'av_change', 'check_av_roll_fwd', 'check_av_roll_fwd_resid', 'check_margin', 'check_margin_resid', 'claims_from_av', 'claims_over_av', 'coi', 'cum_prem_init', 'cum_prem_pp', 'cure_premium_pp', 'db_option', 'glp', 'gpt_limit', 'gpt_ok', 'gsp', 'inv_income', 'is_mec', 'is_mec_init', 'is_shortfall', 'is_target_premium', 'maint_fee
+  not translated, non-scalar result (0): 
+  failed (4): {'model_point': 'Attribute', 'result_cf': 'call list', 'result_pols': 'call list', 'result_av': 'call list'}
+called but not ported (never evaluated in the sample): []
+311 Python formula lines -> 1490 Julia lines; t cache range -2..1058
+check against live modelx: 460025 values of 92 cells over 9 points: 460025 bit-equal, 0 differ, max relative difference 0.0
+include 0.45 s; first driver run (compiles) 0.02 s; net_cf over 9 points, 7258 policy-months: 2.34 ms = 0.32 us per policy-month, 1 thread; sum -221820.9065396304; maxrss 327 MB
+== MYGA_US_SEC
+160 formulas in the space; 126 exercised by the sample with a scalar type, 126 of them translated
+  never evaluated by the sample: 34; translated untyped: 30: ['av_at', 'av_change', 'check_av_roll_fwd', 'check_av_roll_fwd_resid', 'check_pols_roll_fwd', 'check_pols_roll_fwd_resid', 'claim_from_av_pp', 'claims_from_av', 'claims_over_av', 'free_wd_rule', 'gp_end', 'inv_income', 'mgsv_rate_is_compliant', 'mgsv_rate_statutory', 'mgsv_wd_convention', 'mva_cap_rule', 'mva_family', 'mva_ref_term_years
+  not translated, non-scalar result (0): 
+  failed (4): {'model_point': 'Attribute', 'result_cf': 'call list', 'result_pols': 'call list', 'result_av': 'call list'}
+called but not ported (never evaluated in the sample): []
+504 Python formula lines -> 1922 Julia lines; t cache range -2..496
+check against live modelx: 529009 values of 126 cells over 14 points: 529009 bit-equal, 0 differ, max relative difference 0.0
+include 0.61 s; first driver run (compiles) 0.01 s; net_cf over 14 points, 6063 policy-months: 2.54 ms = 0.42 us per policy-month, 1 thread; sum -760765.0208782039; maxrss 339 MB
