@@ -1,0 +1,47 @@
+{
+ "task": "E: EBS best-estimate liability with monthly asset-liability interaction (PILOT-EBS-TASK.md)",
+ "model": "pilot-package/models/fixed_deferred_annuity/MYGA_US_SEC (stored), Projection.credit_rate and Projection.scenario_rate replaced by formulas/Projection_changed.py; new Spaces formulas/Scenario.py and formulas/Portfolio.py; direct code formulas/portfolio_kernels.py",
+ "book_size": 1120,
+ "book_rule": "policy n = 0 .. 1119 is shipped model point n mod 14 (Projection item with idx = n mod 14); every policy computed as if all were different",
+ "T": 495,
+ "months": "t = 0 .. T-1; month t runs from time t to time t+1",
+ "scenarios": ["base", "down", "up", "down_up", "up_down", "down_steepen", "down_flatten", "up_steepen", "up_flatten"],
+ "series_quantities": ["liab_cf", "mv", "cash", "earned_rate", "renewal_rate", "total_av", "total_pols"],
+ "series_definitions": {
+  "liab_cf": "Portfolio.liab_cf(t): sum over the policies with t < proj_len() of net_cf(t)",
+  "mv": "Portfolio.mv(t): market value at time t+1 of the bonds held after month t's trades",
+  "cash": "Portfolio.cash(t): cash after month t's trades",
+  "earned_rate": "Portfolio.earned_rate(t): book yield of the bonds held after month t's trades",
+  "renewal_rate": "Portfolio.renewal_rate(t) = earned_rate(t-1) - crediting_spread: the renewal credited rate a policy redeclaring in month t is offered before its GMIR floor",
+  "total_av": "Portfolio.total_av(t): sum over the policies with t < proj_len() of av_at(t, EOM)",
+  "total_pols": "Portfolio.total_pols(t): sum over the policies with t < proj_len() of pols_if(t)"
+ },
+ "debug_quantities": ["liab_cf", "mv", "cash", "earned_rate", "renewal_rate", "total_av", "total_pols", "receipts", "cash_pre", "mv_pre", "sell_frac", "reinvest", "value"],
+ "outputs": {
+  "ebs_bel.json": {
+   "scenarios": "list of the 9 scenario names, in the order above",
+   "bel": "list of 9 numbers: the solved opening amount of each scenario (the last trial's amount)",
+   "bel_hex": "the same as float.hex() strings (information)",
+   "trials": "list of 9 ints: the number of coupled trials each scenario's solve ran",
+   "max_bel": "the largest of bel",
+   "max_bel_scenario": "its scenario name",
+   "trial_history": "list of 9 lists of [amount, terminal value] pairs, one per trial, in trial order"
+  },
+  "ebs_base_trial0.bin": "float64 [7 series_quantities, T] row-major: the base scenario's first trial (opening amount A0)",
+  "ebs_base_series.bin": "float64 [7 series_quantities, T] row-major: the base scenario's last trial (opening amount = BEL)",
+  "timing_ebs.json": ["platform", "task", "book", "threads", "workers_kind", "cores", "load_average_at_start", "process_s", "prep_s", "load_inputs_s", "first_run_s", "warm_runs_s", "warm_run_s", "peak_rss_mb", "n_scenario_items", "n_portfolio_items", "n_projection_items", "n_cell_evaluations"]
+ },
+ "tolerances": {
+  "bel": "within 1e-9 * abs(reference), every scenario; max_bel likewise and max_bel_scenario equal",
+  "trials": "equal, every scenario",
+  "trial_history": "same number of trials; each amount within 1e-9 * abs(reference amount); each terminal value within 1e-7 * abs(reference amount)",
+  "ebs_base_trial0.bin": "every value within 1e-9 * (largest abs reference value of that quantity over the months)",
+  "ebs_base_series.bin": "liab_cf, mv, cash, total_av within 1e-8 * base BEL; total_pols within 1e-8; earned_rate, renewal_rate within 1e-8 in every month except expected_bel.json base_tail_months (reported only)"
+ },
+ "expected": {
+  "expected_bel.json": "bel, bel_hex, trials, max_bel, max_bel_scenario, trial_history (as ebs_bel.json); margins, start_amount (A0, also as hex), tail_fraction, base_tail_months, reference_wall_s",
+  "expected_base_trial0.bin": "as ebs_base_trial0.bin",
+  "expected_base_series.bin": "as ebs_base_series.bin",
+  "debug_base_trial0.bin": "float64 [13 debug_quantities, T] row-major: the base scenario's first trial, for debugging a port"
+ }
+}

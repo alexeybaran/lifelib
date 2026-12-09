@@ -1,0 +1,10 @@
+scen_id,scenario,description
+0,base,"no change to the base curve"
+1,down,"parallel -1.5% reached linearly over 10 years, then held"
+2,up,"parallel +1.5% reached linearly over 10 years, then held"
+3,down_up,"parallel -1.5% reached over 5 years, back to base over the next 5"
+4,up_down,"parallel +1.5% reached over 5 years, back to base over the next 5"
+5,down_steepen,"-1.5% at 1 year to -1.0% at 30 years (linear in term), reached over 10 years"
+6,down_flatten,"-1.0% at 1 year to -1.5% at 30 years, reached over 10 years"
+7,up_steepen,"+1.0% at 1 year to +1.5% at 30 years, reached over 10 years"
+8,up_flatten,"+1.5% at 1 year to +1.0% at 30 years, reached over 10 years"

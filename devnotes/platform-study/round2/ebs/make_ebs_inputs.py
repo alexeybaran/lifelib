@@ -94,7 +94,7 @@ def main():
         "solve": {
             "unknown": "opening amount A",
             "A0": "sum over the book's policies of av_pp_init() * pols_if_init()",
-            "A1": "1.1 * A0",
+            "A1": "0.9 * A0",
             "update": "A[k+1] = A[k] - V[k] * (A[k] - A[k-1]) / (V[k] - V[k-1])  (secant, left to right as written)",
             "V": "Portfolio.terminal_value() of the trial with opening amount A[k]",
             "stop": "after the trial k with abs(V[k]) <= tol * abs(A[k]); BEL = A[k]; trials = k + 1",
