@@ -414,3 +414,13 @@ checker are being prepared under `round2/ebs/`; the task is reviewed independent
 platforms. Scoring: its result joins correctness (C1), its run time joins performance (C4) as a fifth
 measured case, and its code joins the complexity sizes (C9). The weights of the criteria do not change
 unless the owner says so; within C4 the cases are averaged with equal weight.
+
+**Correction to rule 1 (same day): no Python in data preparation.** Task P let each platform choose how to
+prepare data, and the four challengers that reported (Mojo, .NET, Julia, Rust) all ran the model's `Data`
+formulas in CPython with pandas and numpy. The owner questioned this. Task P2 (`PILOT-TASK-P2.md`) replaces
+the open choice: CSV reading and table building are done in the platform's own language, with no Python at
+prepare time or run time; Python remains allowed only as the build-time translator of formulas. The data
+layer is either translated automatically from the `Data` formulas or written natively; code written for
+one model counts as model code, with lines and working time per model reported. The task P results are
+kept as a record only and are not scored. Open for the owner: whether the Python-written formula
+translators themselves are acceptable as a build dependency.
