@@ -106,5 +106,6 @@ evaluator reports these notes beside the scores; they enter the decision only as
 
 - Data preparation is done inside each platform, with no reliance on live modelx (`PILOT-TASK-P.md`). The
   front end counts in C5 (preparation time), C8 (no code per model) and C9 (machinery and dependencies).
-- An EBS BEL case with monthly interaction of liability and portfolio (task E, `ebs/`) is added to C1, C4
-  (fifth measured case, equal weight within C4) and C9. Details in `PILOT-EVALUATION.md`.
+- The EBS BEL case announced here was dropped by the owner the same day; the pilot scope is unchanged.
+- Data preparation must be in the platform's own language, with no Python at prepare or run time
+  (`PILOT-TASK-P2.md`).

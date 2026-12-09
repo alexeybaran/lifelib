@@ -433,3 +433,9 @@ kernel-held book, the simple fixed-proportions policy stepped monthly, the liabi
 its trials), with the prototype's own inputs frozen to neutral files and its own results as the reference.
 No rule, parameter or input is to be invented; where the port needs a choice the prototype does not make,
 it is listed for the owner instead of decided. Package under `round2/ebs-port/`.
+
+**EBS dropped from the pilot (2026-12-09, late).** Owner: "No, forget EBS. I want to use continue with
+existing pilot scope and drive platform selection." Rule 2 above and its correction are void: there is no
+task E, no fifth measured case, and nothing about EBS was sent to a platform agent. The pilot scope is the
+existing one: asset step, MYGA, ULSG and VA scored (nested DV01 reported, not scored), the change and
+explain tasks, and data preparation in the platform's own language (task P2), which stands.
