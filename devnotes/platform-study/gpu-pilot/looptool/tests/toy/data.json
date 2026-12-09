@@ -1,0 +1,16 @@
+{
+ "n": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   2
+  ]
+ },
+ "lag": {
+  "kind": "array",
+  "dtype": "int64",
+  "shape": [
+   2
+  ]
+ }
+}

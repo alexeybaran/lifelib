@@ -1,0 +1,75 @@
+{
+ "_comment": "MYGA_US_SEC. The only model-specific input of the tool besides the model files: where they are, the Space, which parameter is the month and which the policy, which Cell gives each policy's projection length. 'adjustments' (none here) would name a file of rewritten Cells; 'checker' and 'perturbation' are read by the harness only.",
+ "name": "myga",
+ "model_dir": "../../../round2/myga-inputs",
+ "horizon_cell": "proj_len",
+ "space": "Projection",
+ "time_param": "t",
+ "item_param": "idx",
+ "fold_references": true,
+ "lookback_bounds": {},
+ "checker": {
+  "script": "check_myga.py",
+  "shipped_out": "myga_results.bin",
+  "timing_out": "myga_totals.bin"
+ },
+ "perturbation": {
+  "_comment": "Numeric attributes only; product flags and tables unchanged. Amounts scaled together (the model is linear in them), rates shifted (not below 0; credit_rate_init only where non-zero), issue age moved within [age_min, age_max] and kept before maturity (age <= maturity_age - (duration_mth + 12) // 12).",
+  "seed": 12345,
+  "scale_together": {
+   "fields": [
+    "premium",
+    "av_pp_init",
+    "mgsv_pp_init",
+    "prem_accum_gmir_pp_init",
+    "interest_credited_pp_init",
+    "interest_credited_pp_prev_anniv_init",
+    "free_wd_allow_init",
+    "free_wd_remain_init"
+   ],
+   "range": [
+    0.5,
+    2.0
+   ]
+  },
+  "shift": {
+   "fields": [
+    "declared_rate_initial",
+    "gmir",
+    "mgsv_rate"
+   ],
+   "range": [
+    -0.005,
+    0.005
+   ],
+   "min": 0.0
+  },
+  "shift_nonzero": {
+   "fields": [
+    "credit_rate_init"
+   ],
+   "range": [
+    -0.005,
+    0.005
+   ],
+   "min": 0.0
+  },
+  "age": {
+   "field": "age_at_entry",
+   "duration_field": "duration_mth",
+   "shift": [
+    -10,
+    10
+   ],
+   "age_min": 40,
+   "age_max": 85,
+   "maturity_age": 100
+  }
+ },
+ "change": {
+  "cell": "av_pp",
+  "old": "    return (opening + prem_to_av_pp(t) - wd_pp(t)) * (1.0 + credit_rate_mth(t))",
+  "new": "    return (opening + prem_to_av_pp(t) - wd_pp(t) - 2.5) * (1.0 + credit_rate_mth(t))",
+  "_comment": "the formula-change demonstration: a charge of 2.5 per month taken from the account value"
+ }
+}

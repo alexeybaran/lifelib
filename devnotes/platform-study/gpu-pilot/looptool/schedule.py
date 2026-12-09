@@ -32,6 +32,61 @@ def _sccs(nodes, edges):
     return out
 
 
+SUPPORTED_STMTS = (ast.Return, ast.Assign, ast.If, ast.Raise, ast.Pass, ast.Expr)
+BUILTINS = {"int", "float", "bool", "min", "max", "abs", "round"}
+
+
+def unsupported(inst, model):
+    """Constructs outside the subset the generator turns into straight-line code: loops and searches inside a
+    Cell, comprehensions, lambdas, calls of unknown functions, Cells called without a time argument where one is
+    needed, the item parameter used other than as a data index. Each is reported with the Cell's name."""
+    out = []
+    in_raise = {id(m) for r in ast.walk(inst.fdef) if isinstance(r, ast.Raise) for m in ast.walk(r) if m is not r}
+    for n in ast.walk(inst.fdef):
+        if id(n) in in_raise:
+            continue                                  # the message of a raise: becomes an error flag
+        if isinstance(n, ast.stmt) and n is not inst.fdef and not isinstance(n, SUPPORTED_STMTS):
+            kind = type(n).__name__
+            why = ("loop or search inside a Cell (a for loop whose range is not constant, or a while loop)"
+                   if kind in ("While", "For", "AsyncFor") else f"statement {kind}")
+            out.append(f"{why} (line {n.lineno} of the formula): not one assignment per month")
+        elif isinstance(n, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp, ast.Lambda)):
+            out.append(f"{type(n).__name__} (an iteration inside the Cell): not supported")
+        elif isinstance(n, ast.Call):
+            f = n.func
+            if isinstance(f, ast.Name) and f.id == "range":
+                continue                               # the range of a loop (reported with the loop)
+            if isinstance(f, ast.Name) and f.id not in BUILTINS and f.id not in model.cells:
+                out.append(f"call of {f.id}(): not a Cell, a data table or a supported built-in")
+            elif isinstance(f, ast.Attribute) and not (isinstance(f.value, ast.Name) and f.value.id == "data"):
+                out.append(f"method call .{f.attr}(): not supported")
+            elif isinstance(f, ast.Name) and f.id in model.cells:
+                c = model.cells[f.id]
+                if len(n.args) != len(c.params) or n.keywords:
+                    out.append(f"call of Cell {f.id} with {len(n.args)} positional arguments for "
+                               f"{len(c.params)} parameters")
+    for n in ast.walk(inst.fdef):
+        if isinstance(n, ast.Assign) and any(isinstance(tg, ast.Name) and tg.id == model.time_param
+                                             for tg in n.targets) and inst.kind == TIME:
+            out.append(f"assignment to the month parameter {model.time_param} inside a Cell of the month")
+    for n in ast.walk(inst.fdef):
+        if isinstance(n, ast.Subscript):
+            for m in ast.walk(n.value):
+                if isinstance(m, ast.Name) and m.id == model.item_param:
+                    out.append(f"item parameter {model.item_param} used inside a subscripted expression")
+    data_index_uses = set()
+    for n in ast.walk(inst.fdef):
+        if isinstance(n, ast.Subscript):
+            data_index_uses.add(id(n.slice))
+            if isinstance(n.slice, ast.Tuple):
+                data_index_uses.update(id(e) for e in n.slice.elts)
+    for n in ast.walk(inst.fdef):
+        if isinstance(n, ast.Name) and n.id == model.item_param and id(n) not in data_index_uses:
+            out.append(f"item parameter {model.item_param} used as a value, not only as the policy's data index "
+                       "(a reference to another policy is out of scope)")
+    return sorted(set(out))
+
+
 def build(cfg, base_dir):
     m = Model(cfg, base_dir)
     problems = []
@@ -40,6 +95,10 @@ def build(cfg, base_dir):
     an = Analyzer(m, insts)
     tp = m.time_param
     lookback_bounds = cfg.get("lookback_bounds", {})
+
+    for k, inst in insts.items():
+        for what in unsupported(inst, m):
+            problems.append({"cell": inst.name, "what": what, "handled": "not schedulable (needs a hand-written rule)"})
 
     refs = {k: an.analyse(inst) for k, inst in insts.items()}
 
@@ -62,10 +121,49 @@ def build(cfg, base_dir):
         return r
     for k in insts: is_pure(k)
 
-    # ---- classify every reference
+    # ---- stateless Cells that can raise on a condition of the month (directly, or through the stateless Cells they
+    # read) are evaluated where they are read, as functions computed once per month on first read, not every month:
+    # their checks then fire exactly where the model evaluates them (a check on data that holds only from some
+    # month on must not fire in months the model never evaluates)
+    def month_raise(inst):
+        """A raise whose condition depends on the month (a check that can hold in some months and not in others,
+        such as 'no scenario rate before month X'). A check on the data alone fails in every month the model
+        evaluates, so evaluating it in more months changes nothing."""
+        dep = {tp}
+        for _ in range(4):                     # locals computed from the month
+            for n in ast.walk(inst.fdef):
+                if isinstance(n, ast.Assign) and any(isinstance(m, ast.Name) and m.id in dep for m in ast.walk(n.value)):
+                    dep.update(tg.id for tg in n.targets if isinstance(tg, ast.Name))
+
+        def walk(stmts, conds):
+            for st in stmts:
+                if isinstance(st, ast.Raise):
+                    if any(isinstance(m, ast.Name) and m.id in dep for c in conds for m in ast.walk(c)):
+                        return True
+                elif isinstance(st, ast.If):
+                    if walk(st.body, conds + [st.test]) or walk(st.orelse, conds + [st.test]):
+                        return True
+            return False
+        return walk(inst.fdef.body, [])
+    raises_own = {k: month_raise(i) for k, i in insts.items()}
+    raising = {}
+
+    def can_raise(k, seen=frozenset()):
+        if k in raising: return raising[k]
+        if k in seen: return False
+        r = raises_own[k] or any(can_raise(c, seen | {k}) for c in edges.get(k, ()) if pure.get(c))
+        raising[k] = r
+        return r
+    lazy = {k for k, i in insts.items() if i.kind == TIME and pure[k] and can_raise(k)}
+
+    # ---- classify every reference. A read of a later month of a Cell that carries state is scheduled by DELAYING
+    # the reader (retiming): each Cell of the month gets a delay d >= 0 and is computed, in the loop's iteration t0,
+    # for its own month t0 - d; a read by X of Y at month t + o needs d(X) >= d(Y) + o (longest path; a cycle
+    # with a positive total is a true circularity across months). Its look-back is then d(X) - d(Y) - o months.
     hist_depth = {}                  # time instance -> deepest look-back (months) read through history
     same_month = {k: set() for k in insts}
     func_needed = set()
+    timed = []                       # (reader, ref) to place with delays
     for k, rs in refs.items():
         inst = insts[k]
         for r in rs:
@@ -73,6 +171,15 @@ def build(cfg, base_dir):
             if callee.kind == CONST:
                 r.mode = "const"; continue
             if callee.kind != TIME:
+                continue
+            if callee.generic:
+                if pure[r.callee]:
+                    r.mode = "func"; func_needed.add(r.callee)
+                else:
+                    problems.append({"cell": inst.name, "what": f"calls {callee.cell.name} with a value for "
+                                     f"{', '.join(callee.generic)} known only at run time, and {callee.cell.name} "
+                                     "carries state", "handled": "not schedulable"})
+                    r.mode = "unschedulable"
                 continue
             if inst.kind == CONST:
                 if pure[r.callee]:
@@ -85,13 +192,18 @@ def build(cfg, base_dir):
                 # standalone analysis of a keyed Cell: its references are classified at each call site
                 r.mode = "keyed-own"; continue
             off = offset_of(r.when, tp)
+            if off is not None and off[0] is None and off[1] is not None and \
+                    (callee.cell.name in lookback_bounds or callee.name in lookback_bounds):
+                # the analysis proves the latest month read; the configuration declares the earliest
+                bnd = lookback_bounds.get(callee.name, lookback_bounds.get(callee.cell.name))
+                off = (-bnd, off[1])
+                r.declared_bound = bnd
             r.offset = off
-            if off == (0, 0) and r.via is None:
-                r.mode = "cur"; same_month[k].add(r.callee)
-            elif off is not None and off[0] is not None and off[1] is not None and off[1] <= 0:
-                r.mode = "hist"
-                hist_depth[r.callee] = max(hist_depth.get(r.callee, 0), -off[0])
-                if off[1] == 0: same_month[k].add(r.callee)
+            bounded = off is not None and off[0] is not None and off[1] is not None
+            if r.callee in lazy:
+                r.mode = "func"; func_needed.add(r.callee)
+            elif bounded and (off[1] <= 0 or not pure[r.callee]):
+                timed.append((k, r))
             elif pure[r.callee]:
                 r.mode = "func"; func_needed.add(r.callee)
             elif callee.cell.name in lookback_bounds or callee.name in lookback_bounds:
@@ -100,11 +212,36 @@ def build(cfg, base_dir):
                 hist_depth[r.callee] = max(hist_depth.get(r.callee, 0), d)
                 same_month[k].add(r.callee)
             else:
-                why = ("reads a later month" if off is not None and off[1] is not None and off[1] > 0
-                       else "reads a month that is not t plus a bounded offset")
-                problems.append({"cell": inst.name, "what": f"{why} of {callee.name}, which carries state "
-                                 f"(month read: {r.when})", "handled": "not schedulable statically"})
+                problems.append({"cell": inst.name, "what": f"reads a month that is not t plus a bounded offset "
+                                 f"of {callee.name}, which carries state (month read: {r.when})",
+                                 "handled": "not schedulable statically"})
                 r.mode = "unschedulable"
+    delay = {k: 0 for k, i in insts.items() if i.kind == TIME}
+    for it in range(len(delay) + 2):
+        changed = False
+        for k, r in timed:
+            need = delay[r.callee] + r.offset[1]
+            if need > delay[k]:
+                delay[k] = need; changed = True
+        if not changed:
+            break
+        if it == len(delay) + 1 or max(delay.values()) > 10000:
+            cyc = sorted({insts[k].name for k, r in timed if r.offset[1] > 0})
+            problems.append({"cell": ", ".join(cyc), "what": "reads a later month on a cycle of references across "
+                             "months (no delay of the readers can order it)", "handled": "not schedulable"})
+            delay = {k: 0 for k in delay}
+            break
+    for k, r in timed:
+        kmin = delay[k] - delay[r.callee] - r.offset[1]
+        kmax = delay[k] - delay[r.callee] - r.offset[0]
+        r.k = (kmin, kmax)
+        if kmax == 0 and r.via is None:
+            r.mode = "cur"; same_month[k].add(r.callee)
+        else:
+            r.mode = "hist"
+            hist_depth[r.callee] = max(hist_depth.get(r.callee, 0), kmax)
+            if kmin == 0: same_month[k].add(r.callee)
+    delayed = {insts[k].name: d for k, d in delay.items() if d}
 
     # pure functions needed transitively
     stack = list(func_needed)
@@ -158,6 +295,9 @@ def build(cfg, base_dir):
     S.type_warnings = type_warnings
     S.horizon = (m.horizon_cell, ())
     S.same_month = same_month
+    S.delay = delay
+    S.lazy = lazy
+    S.delayed = delayed
     return S
 
 

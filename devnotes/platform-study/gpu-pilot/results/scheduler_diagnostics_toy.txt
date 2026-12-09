@@ -1,0 +1,14 @@
+== toy_config.json: 6 problem(s)
+  s: loop or search inside a Cell (a for loop whose range is not constant, or a while loop) (line 4 of the formula): not one assignment per month [not schedulable (needs a hand-written rule)]
+  w: item parameter idx used as a value, not only as the policy's data index (a reference to another policy is out of scope) [not schedulable (needs a hand-written rule)]
+  z: reads a month that is not t plus a bounded offset of x, which carries state (month read: -1*lag + t + [0, 0]) [not schedulable statically]
+  d: reads a month that is not t plus a bounded offset of d, which carries state (month read: -1*lag + t + [0, 0]) [not schedulable statically]
+  rr: calls r with a value for kind known only at run time, and r carries state [not schedulable]
+  p: cycle within one month: p -> q -> p [not schedulable]
+  scheduled by delaying the reader: {'y': 1}
+== toy_config_declared.json: 0 problem(s)
+  month order: x -> z
+  history: {'x': 6}
+every planted case that cannot be scheduled is reported: True 
+y (reads a later month of a state chain) scheduled by a delay of one month: True
+declared bound schedules z: True

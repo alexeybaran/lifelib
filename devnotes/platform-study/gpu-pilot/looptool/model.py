@@ -59,16 +59,28 @@ class Model:
         f = J(cfg.get("formulas", "formulas.json"))
         space = cfg["space"]
         self.time_param, self.item_param = cfg["time_param"], cfg["item_param"]
-        self.cells = {n: Cell(n, s, self.time_param) for n, s in f[space].items()}
-        self.order = list(f[space].keys())
+        srcs = dict(f[space])
+        # adjusted Cells: a file of {cell: new source} beside the configuration, replacing those Cells' formulas
+        self.adjusted = {}
+        if cfg.get("adjustments"):
+            adj = json.load(open(os.path.join(base_dir, cfg["adjustments"])))
+            for n, src in adj["cells"].items():
+                self.adjusted[n] = {"original": srcs.get(n), "adjusted": src}
+                srcs[n] = src
+            self.added_refs = adj.get("refs", {})
+        self.sources = srcs
+        self.cells = {n: Cell(n, s, self.time_param) for n, s in srcs.items()}
+        self.order = list(srcs.keys())
         self.refs = {}
         for k, v in J("refs.json")["refs"].items():
             kind, val = v["kind"], v["value"]
-            self.refs[k] = {"int": int, "bool": bool, "float": float.fromhex}[kind](val)
+            self.refs[k] = {"int": int, "bool": bool, "float": float.fromhex, "inttuple": tuple}[kind](val)
+        for k, v in getattr(self, "added_refs", {}).items():           # References added by the adjustments
+            self.refs[k] = {"int": int, "bool": bool, "float": float.fromhex, "inttuple": tuple}[v["kind"]](v["value"])
         self.data = J("data.json")
         res = J(cfg.get("results", "results.json"))
         self.quantities = res["quantities"]
-        self.calls = res["calls"]
+        self.calls = res.get("calls") or {q: [q] for q in self.quantities}
         self.T = res["T"]
         self.horizon_cell = cfg["horizon_cell"]
 
@@ -164,10 +176,37 @@ class Folder(ast.NodeTransformer):
             return node.body if _truth(node.test.value) else node.orelse
         return node
 
+    def unroll(self, s):
+        """A `for v in range(...)` whose range folds to constants: the body once per value, v bound to it.
+        Returns the statements, or None when the loop is not of that form (left for the diagnostics)."""
+        it = s.iter
+        if not (isinstance(it, ast.Call) and isinstance(it.func, ast.Name) and it.func.id == "range"
+                and isinstance(s.target, ast.Name) and not s.orelse and 1 <= len(it.args) <= 3):
+            return None
+        if any(isinstance(n, (ast.Break, ast.Continue)) for n in ast.walk(s)):
+            return None
+        args = [self.visit(a) for a in it.args]
+        if not all(isinstance(a, ast.Constant) and isinstance(a.value, int) and not isinstance(a.value, bool)
+                   for a in args):
+            return None
+        rng = range(*[a.value for a in args])
+        if len(rng) > 64:
+            return None
+        out = []
+        for v in rng:
+            sub = Folder(self.refs, dict(self.bind, **{s.target.id: (v, str(v))}), self.shadow - {s.target.id})
+            body = sub.fold_block(copy.deepcopy(s.body))
+            out.extend(body)
+            if body and terminates(body[-1:]):
+                break
+        return out
+
     def fold_block(self, stmts):
         out = []
         for s in stmts:
-            if isinstance(s, ast.If):
+            if isinstance(s, ast.For) and (u := self.unroll(s)) is not None:
+                out.extend(u)
+            elif isinstance(s, ast.If):
                 s.test = self.visit(s.test)
                 if isinstance(s.test, ast.Constant):
                     out.extend(self.fold_block(s.body if _truth(s.test.value) else s.orelse))
@@ -211,12 +250,22 @@ class Instance:
         self.kind = cell.kind
         self.type = None
         self.calls = []                      # (ast.Call node, callee key)
+        self.generic = []                    # extra parameters kept (values known only at run time)
 
 
 def cell_calls(fdef, cells):
     for n in ast.walk(fdef):
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in cells:
             yield n
+
+
+class _Generic:
+    def __repr__(self): return "*"
+    def __lt__(self, o): return False
+    def __gt__(self, o): return True
+
+
+GENERIC = _Generic()
 
 
 def specialise(model, problems):
@@ -231,9 +280,10 @@ def specialise(model, problems):
             vals, labels = [], []
             for p, a in zip(c.params[1:], argnodes[1:]):
                 if not isinstance(a, ast.Constant):
-                    problems.append({"cell": where, "what": f"call {callee}(...) passes a non-constant "
-                                     f"value for {p}", "handled": "not schedulable"})
-                    return None
+                    # a value known only at run time: a generic instance, which keeps the parameter; the
+                    # schedule accepts it only where the Cell carries no state (evaluated as a function)
+                    vals.append(GENERIC); labels.append("any")
+                    continue
                 vals.append(a.value); labels.append(getattr(a, "_label", None) or str(a.value))
             return (callee, tuple(vals), tuple(labels))
         return (callee, (), ())
@@ -243,10 +293,11 @@ def specialise(model, problems):
         kk = (callee, vals)
         if kk not in insts:
             c = cells[callee]
-            bind = {p: (v, l) for p, v, l in zip(c.params[1:], vals, labels)}
+            bind = {p: (v, l) for p, v, l in zip(c.params[1:], vals, labels) if v is not GENERIC}
             name = callee + "".join("_" + l for l in labels)
             fdef = fold_cell(c, refs, bind)
             insts[kk] = Instance(kk, c, name, bind, fdef)
+            insts[kk].generic = [p for p, v in zip(c.params[1:], vals) if v is GENERIC]
             work.append(kk)
         return kk
 
@@ -254,7 +305,8 @@ def specialise(model, problems):
     for q in model.quantities:
         call = model.calls[q]
         callee, extra = call[0], call[1:]
-        nodes = [None] + [Folder.const(model.refs[e], e) for e in extra]
+        nodes = [None] + [Folder.const(model.refs[e], e) if isinstance(e, str) else Folder.const(e, str(e))
+                          for e in extra]
         k = key_for(callee, nodes, "results")
         roots[q] = ensure(k)
     ensure((model.horizon_cell, (), ()))
@@ -352,6 +404,7 @@ class TypeInfer:
                     for a in n.args: r = join(r, T(a))
                     return r
                 if f.id == "abs": return T(n.args[0])
+                if f.id == "round": return F if len(n.args) == 2 else I
                 if f.id in self.m.cells:
                     k = getattr(n, "_inst", None)
                     if k is not None and k in self.insts:
@@ -394,6 +447,8 @@ class TypeInfer:
                     pts = self.key_param_types.get(inst.cell.name) or [I] * len(inst.cell.params)
                     env = {p: t for p, t in zip(inst.cell.params, pts)}
                     inst.param_types = pts
+                elif inst.generic:
+                    env = {p: I for p in inst.generic}
                 rets = []
                 self.block(inst.fdef.body, env, inst, rets)
                 inst.locals = {k: v for k, v in env.items() if k not in inst.cell.params}

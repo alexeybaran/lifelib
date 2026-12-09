@@ -1,0 +1,15 @@
+<Project>
+  <!-- Settings of every generated project, both forms (the same as the .NET platform prototype's
+       src/Directory.Build.props, alexeybaran/modelx-benchmark-toolkit, branch pilot/dotnet): Release, optimised, JIT. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Optimize>true</Optimize>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <NoWarn>CS8981;CS0162;CS0164;CS0219;CS0168;IDE0059;CS0108;CS8632</NoWarn>
+    <AssemblyName>Driver</AssemblyName>
+  </PropertyGroup>
+</Project>

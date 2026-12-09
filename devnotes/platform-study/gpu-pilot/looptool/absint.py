@@ -106,7 +106,17 @@ def join(a, b):
     return Aff(a.c, lo, hi)
 
 
+def _one_sided(a, b, upper):
+    """min / max of a month form (coefficient 1 on one symbol, the month) and anything else: only one side is known,
+    min(a, b) <= a and max(a, b) >= a (the other side is left open: a declared bound may close it)."""
+    for x in (a, b):
+        if x is not None and len(x.c) == 1 and list(x.c.values())[0] == 1:
+            return Aff(x.c, None, x.hi) if upper else Aff(x.c, x.lo, None)
+    return None
+
+
 def amin(a, b):
+    if a is not None and b is not None and a.c != b.c: return _one_sided(a, b, True)
     if a is None or b is None or a.c != b.c: return None
     lo = None if a.lo is None or b.lo is None else min(a.lo, b.lo)
     hi = min(x for x in (a.hi, b.hi) if x is not None) if (a.hi is not None or b.hi is not None) else None
@@ -114,6 +124,7 @@ def amin(a, b):
 
 
 def amax(a, b):
+    if a is not None and b is not None and a.c != b.c: return _one_sided(a, b, False)
     if a is None or b is None or a.c != b.c: return None
     hi = None if a.hi is None or b.hi is None else max(a.hi, b.hi)
     lo = max(x for x in (a.lo, b.lo) if x is not None) if (a.lo is not None or b.lo is not None) else None

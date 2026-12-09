@@ -1,0 +1,9 @@
+# GPU route 2 (fallback): NVIDIA cuda-bindings (NVRTC + driver API) with the NVRTC wheel
+# Windows x64, CPython 3.13; hash-locked (pip --require-hashes). Resolved 2026-12-09 from PyPI metadata.
+
+cuda-bindings==13.5.1 \
+    --hash=sha256:7d3f100fc74b05d0d9cb5ae85f6f9f59871a7eb665313f4c73aafbc88f2bb3bb    # cuda_bindings-13.5.1-cp313-cp313-win_amd64.whl, 8.0 MB
+cuda-pathfinder==1.9.1 \
+    --hash=sha256:b743c132f90ad2d1e71d43fd28f31ebcde518f943e50fd44aca62b2a80d5230d    # cuda_pathfinder-1.9.1-py3-none-any.whl, 0.1 MB
+nvidia-cuda-nvrtc==13.5.79 \
+    --hash=sha256:2c0103d6359b7e4cc772545e61cc0e0c7eb2cc5c20065bd6439293f20eea969f    # nvidia_cuda_nvrtc-13.5.79-py3-none-win_amd64.whl, 47.9 MB

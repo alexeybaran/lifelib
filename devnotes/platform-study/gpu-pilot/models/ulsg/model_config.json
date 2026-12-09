@@ -1,0 +1,23 @@
+{
+ "_comment": "ULSG_US_SEC (universal life with secondary guarantee).",
+ "name": "ulsg",
+ "model_dir": "../../../round2/unseen-inputs",
+ "horizon_cell": "proj_len",
+ "space": "Projection",
+ "time_param": "t",
+ "item_param": "idx",
+ "fold_references": true,
+ "lookback_bounds": {},
+ "checker": {
+  "script": "check_unseen.py",
+  "shipped_out": "unseen_results.bin",
+  "timing_out": "unseen_totals.bin"
+ },
+ "adjustments": "adjustments.json",
+ "change": {
+  "cell": "av_pp",
+  "old": "return av_pp_at(t, BEF_INV) + inv_income_pp(t)",
+  "new": "return av_pp_at(t, BEF_INV) + inv_income_pp(t) - 2.5",
+  "_comment": "the formula-change demonstration: a charge of 2.5 per month taken from the account value"
+ }
+}

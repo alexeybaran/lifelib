@@ -1,0 +1,42 @@
+{
+ "_comment": "VA_US_SEC (variable annuity with GLWB and GMDB).",
+ "name": "va",
+ "model_dir": "../../../round2/va-inputs",
+ "horizon_cell": "proj_len",
+ "space": "Projection",
+ "time_param": "t",
+ "item_param": "idx",
+ "fold_references": true,
+ "lookback_bounds": {
+  "wd_in_year": 0
+ },
+ "checker": {
+  "script": "check_va.py",
+  "shipped_out": "va_results.bin",
+  "timing_out": "va_totals.bin"
+ },
+ "adjustments": "adjustments.json",
+ "_lookback_comment": "wd_in_year is read at min(anniv_mth(t), proj_len() - 1): never before the reader's own month (t < proj_len() wherever it is read); the analysis proves the upper end (t + 11) and this declares the lower; checked at run time",
+ "extra_arg_ranges": {
+  "inv_return_mth": [
+   10
+  ],
+  "unit_growth": [
+   10
+  ],
+  "sa_pp": [
+   10
+  ],
+  "sa_pp_at": [
+   10,
+   10
+  ]
+ },
+ "_ranges_comment": "the recursive form's dense caches for Cells called with a subaccount id known only at run time: ids 0..9 (and timings 0..9)",
+ "change": {
+  "_comment": "the formula-change demonstration: a charge of 2.5 per month taken from the account value",
+  "cell": "av_pp",
+  "old": "    return total\n",
+  "new": "    return total - 2.5\n"
+ }
+}

@@ -1,0 +1,10 @@
+== formulas as shipped
+results_shipped: 338100 of 338100 bit-equal
+expected_timing (6647 policies): 14700 of 14700 bit-equal
+cells_Projection: 71605 of 71605 bit-equal; adjusted Cells among them: {}
+formulas as shipped: ALL REFERENCE VALUES REPRODUCED BIT FOR BIT
+== with models/va/adjustments.json
+results_shipped: 338100 of 338100 bit-equal
+expected_timing (6647 policies): 14700 of 14700 bit-equal
+cells_Projection: 71605 of 71605 bit-equal; adjusted Cells among them: {'asset_charge_pp': 679, 'av_pp': 679, 'av_pp_at': 1358, 'av_pp_init': 1, 'bonus_pp': 164, 'fund_expense_pp': 679, 'lapse_wd_factor': 163, 'phi_glwb': 55, 'rb_prior_anniv_pp': 7, 'sa_pp': 1358, 'sa_pp_at': 3044}
+adjusted formulas sa_pos, sa_pos_at, sa_pp, sa_pp_at, av_pp, av_pp_at, av_pp_init, fund_expense_pp, asset_charge_pp, wd_in_year, bonus_pp, lapse_wd_factor, rb_entry_bef_wd, rb_prior_anniv_pp, phi_glwb_vix_at, phi_glwb: ALL REFERENCE VALUES REPRODUCED BIT FOR BIT

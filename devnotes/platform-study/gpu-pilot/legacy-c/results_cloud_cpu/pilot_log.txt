@@ -1,0 +1,87 @@
+[21:47:57] loop pilot: models myga,ulsg; out results/cloud_cpu
+[21:47:57] --- environment
+[21:47:58] environment: 0.1 s
+[21:47:58] {
+ "date_utc": "2026-12-09T21:47:57+00:00",
+ "os": "Linux-6.18.44-fc-v1422-x86_64-with-glibc2.39",
+ "machine": "x86_64",
+ "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "logical_cpus": 4,
+ "versions": {
+  "python": "3.13.18",
+  "python_impl": "CPython",
+  "numpy": "2.5.5",
+  "psutil": "7.1.3",
+  "cupy": "14.2.0",
+  "cuda.bindings": "13.5.1",
+  "cuda.pathfinder": "1.9.1",
+  "pkg:nvidia-cuda-nvrtc": "13.5.79",
+  "pkg:nvidia-cuda-runtime": "13.5.76",
+  "pkg:nvidia-cuda-crt": "13.5.79",
+  "pkg:cuda-toolkit": "13.5.1",
+  "pkg:cupy-cuda13x": "14.2.0",
+  "pkg:cuda-bindings": "13.5.1"
+ },
+ "physical_cores": 4,
+ "memory_gb": 15.71023941040039,
+ "cpu_freq_mhz": {
+  "current": 2300.0,
+  "max": 0.0
+ },
+ "on_ac_power": null,
+ "nvidia_smi": "not available (FileNotFoundError)"
+}
+[21:47:58] ===== myga: MYGA_US_SEC. The only model-specific input of the tool besides the model files: where they are, the Space, which parameter is the month and which the policy, which Cell gives each policy's projection length. 'adjustments' (none here) would name a file of rewritten Cells; 'checker' and 'perturbation' are read by the harness only.
+[21:47:58] --- myga: build
+[21:47:59] myga: build: 1.7 s
+[21:47:59] myga: generate 0.13 s; loop_cpu compile 0.30 s, strict ok (0 warnings); recursive compile 0.71 s, strict ok (0 warnings); gpu_shim compile 0.44 s, strict ok (0 warnings); {'cells': 127, 'instances': 143, 'constants_per_policy': 47, 'assignments_per_month': 92, 'pure_functions': 4, 'keyed_functions': 4}
+[21:47:59] --- myga: build (clang)
+[21:48:00] myga: build (clang): 1.1 s
+[21:48:00] --- myga: verify (clang)
+[21:48:02] verify recursive: shipped 110880 bit-equal of 110880 (PASS); timing 7920 bit-equal of 7920 (PASS)
+[21:48:03] verify recursive_4threads: shipped - bit-equal of - (PASS); timing 2966 bit-equal of 7920 (PASS)
+[21:48:03] verify loop_cpu: shipped 110880 bit-equal of 110880 (PASS); timing 7920 bit-equal of 7920 (PASS)
+[21:48:04] verify loop_cpu_4threads: shipped - bit-equal of - (PASS); timing 2966 bit-equal of 7920 (PASS)
+[21:48:05] verify perturbed loop_cpu: per policy 19680000 bit-equal of 19680000 (pass); totals 9840 of 9840 (pass), max abs diff 0.000e+00
+[21:48:05] myga: verify (clang): 4.7 s
+[21:48:05] --- myga: verify
+[21:48:07] verify recursive: shipped 110880 bit-equal of 110880 (PASS); timing 7920 bit-equal of 7920 (PASS)
+[21:48:08] verify recursive_4threads: shipped - bit-equal of - (PASS); timing 2966 bit-equal of 7920 (PASS)
+[21:48:09] verify loop_cpu: shipped 110880 bit-equal of 110880 (PASS); timing 7920 bit-equal of 7920 (PASS)
+[21:48:09] verify loop_cpu_4threads: shipped - bit-equal of - (PASS); timing 2966 bit-equal of 7920 (PASS)
+[21:48:11] verify perturbed loop_cpu: per policy 19680000 bit-equal of 19680000 (pass); totals 9840 of 9840 (pass), max abs diff 0.000e+00
+[21:48:11] myga: verify: 5.6 s
+[21:48:11] --- myga: change_demo
+[21:48:16] change demo: edit 0.001 s, regenerate 0.14 s, compile loop_cpu 0.41 s, recursive 0.73 s, re-run loop 0.50 s / recursive 2.20 s; generated code: 4 lines changed; loop vs recursive after the change: 7920 of 7920 bit-equal; 4873 totals moved
+[21:48:16] myga: change_demo: 5.2 s
+[21:48:16] --- myga: benchmark
+[21:48:30] bench myga recursive 11200 policies x1: first 2.118 s, best 2.1055 s of 5 samples x 1 runs, 5319 pol/s, 3.418 ns/cell, rss 37 MB, check pass (14 s)
+[21:48:34] bench myga recursive 11200 policies x4: first 0.552 s, best 0.5456 s of 5 samples x 1 runs, 20527 pol/s, 0.886 ns/cell, rss 41 MB, check pass (4 s)
+[21:48:41] bench myga loop_cpu 11200 policies x1: first 0.491 s, best 0.4840 s of 5 samples x 2 runs, 23138 pol/s, 0.786 ns/cell, rss 36 MB, check pass (7 s)
+[21:48:45] bench myga loop_cpu 11200 policies x4: first 0.154 s, best 0.1280 s of 5 samples x 4 runs, 87498 pol/s, 0.208 ns/cell, rss 39 MB, check pass (4 s)
+[21:48:45] myga: benchmark: 28.8 s
+[21:48:45] ===== ulsg: ULSG_US_SEC (universal life with secondary guarantee).
+[21:48:45] --- ulsg: build
+[21:48:47] ulsg: build: 2.0 s
+[21:48:47] ulsg: generate 0.55 s; loop_cpu compile 0.26 s, strict ok (0 warnings); recursive compile 0.71 s, strict ok (0 warnings); gpu_shim compile 0.38 s, strict ok (0 warnings); {'cells': 135, 'instances': 143, 'constants_per_policy': 41, 'assignments_per_month': 95, 'pure_functions': 0, 'keyed_functions': 7}
+[21:48:47] --- ulsg: build (clang)
+[21:48:48] ulsg: build (clang): 1.6 s
+[21:48:48] --- ulsg: verify (clang)
+[21:48:50] verify recursive: shipped 102195 bit-equal of 102195 (PASS); timing 11355 bit-equal of 11355 (PASS)
+[21:48:51] verify recursive_4threads: shipped - bit-equal of - (PASS); timing 6212 bit-equal of 11355 (PASS)
+[21:48:52] verify loop_cpu: shipped 102195 bit-equal of 102195 (PASS); timing 11355 bit-equal of 11355 (PASS)
+[21:48:52] verify loop_cpu_4threads: shipped - bit-equal of - (PASS); timing 6212 bit-equal of 11355 (PASS)
+[21:48:52] ulsg: verify (clang): 3.9 s
+[21:48:52] --- ulsg: verify
+[21:48:55] verify recursive: shipped 102195 bit-equal of 102195 (PASS); timing 11355 bit-equal of 11355 (PASS)
+[21:48:56] verify recursive_4threads: shipped - bit-equal of - (PASS); timing 6212 bit-equal of 11355 (PASS)
+[21:48:56] verify loop_cpu: shipped 102195 bit-equal of 102195 (PASS); timing 11355 bit-equal of 11355 (PASS)
+[21:48:57] verify loop_cpu_4threads: shipped - bit-equal of - (PASS); timing 6212 bit-equal of 11355 (PASS)
+[21:48:57] ulsg: verify: 4.5 s
+[21:48:57] --- ulsg: benchmark
+[21:49:13] bench ulsg recursive 9000 policies x1: first 2.568 s, best 2.5604 s of 5 samples x 1 runs, 3515 pol/s, 4.104 ns/cell, rss 36 MB, check pass (17 s)
+[21:49:18] bench ulsg recursive 9000 policies x4: first 0.661 s, best 0.6554 s of 5 samples x 1 runs, 13732 pol/s, 1.050 ns/cell, rss 42 MB, check pass (5 s)
+[21:49:23] bench ulsg loop_cpu 9000 policies x1: first 0.596 s, best 0.5801 s of 5 samples x 1 runs, 15515 pol/s, 0.930 ns/cell, rss 35 MB, check pass (5 s)
+[21:49:27] bench ulsg loop_cpu 9000 policies x4: first 0.160 s, best 0.1507 s of 5 samples x 4 runs, 59730 pol/s, 0.242 ns/cell, rss 38 MB, check pass (4 s)
+[21:49:27] ulsg: benchmark: 30.7 s
+[21:49:27] done in 90 s: results/cloud_cpu/pilot_results.json, pilot_table.md, pilot_log.txt

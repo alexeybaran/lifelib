@@ -1,0 +1,7 @@
+# always: numpy and psutil
+# Windows x64, CPython 3.13; hash-locked (pip --require-hashes). Resolved 2026-12-09 from PyPI metadata.
+
+numpy==2.5.3 \
+    --hash=sha256:71cad2b2a7451ab79d8f5e71b453485b6775963d5cf794179144a7463fe6e8ec    # numpy-2.5.3-cp313-cp313-win_amd64.whl, 12.0 MB
+psutil==7.2.2 \
+    --hash=sha256:eb7e81434c8d223ec4a219b5fc1c47d0417b12be7ea866e24fb5ad6e84b3d988    # psutil-7.2.2-cp37-abi3-win_amd64.whl, 0.1 MB
