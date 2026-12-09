@@ -61,6 +61,13 @@ cores, and keep memory bounded. Savings specific to a test set-up do not count.
   understood and changed as a whole, is what to avoid. The owner is not sure whether another
   form gives the same maintainability; any alternative must show that a single relationship
   can be read, changed and tested on its own.
+- **Recursion only where it earns its keep** (owner, 2026-12-09): not every calculation
+  should be recursive. Straightforward, self-contained calculations such as bond or derivative
+  pricing have no need of it and must not pay its performance price; they belong in direct
+  code (kernels). The recursive form is for models whose difficulty is the web of
+  relationships between variables over time (liability projections, balance-sheet roll-forward,
+  management rules). The platform must let the two coexist, with recursive definitions
+  calling direct code cheaply.
 - **Composable**: models are assembled from library building blocks by ordinary means of the
   platform, not through a bespoke construction layer; a new instrument type, liability
   product, strategy or regulatory regime is added without editing the core.
