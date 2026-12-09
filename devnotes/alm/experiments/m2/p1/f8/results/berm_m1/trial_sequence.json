@@ -1,0 +1,211 @@
+{
+ "run": "runberm",
+ "b0": 583978.17777187,
+ "xtol": 1.0,
+ "max_trials": 8,
+ "result": {
+  "x": 541594.5625472137,
+  "lo": 541593.6125472138,
+  "status": "converged",
+  "trials": 8,
+  "xtol": 1.0,
+  "history": [
+   [
+    583978.17777187,
+    true,
+    65592.5052097155,
+    "bracket",
+    "60466b0c4bf8a25c"
+   ],
+   [
+    518333.8339948983,
+    false,
+    -26214.014474141848,
+    "bracket",
+    "db5e1f290a7cfd61"
+   ],
+   [
+    537077.6202079123,
+    false,
+    -5392.671726748446,
+    "narrow",
+    "3c2ddd62f62e895b"
+   ],
+   [
+    541563.4121039928,
+    false,
+    -41.25098692307616,
+    "narrow",
+    "2484bcddbc9577ae"
+   ],
+   [
+    541597.3887446768,
+    true,
+    5.157933313285356,
+    "narrow",
+    "aa39a227dbc6b04e"
+   ],
+   [
+    541593.6125472138,
+    false,
+    -0.4054106061434908,
+    "narrow",
+    "66360859cab23e2d"
+   ],
+   [
+    541594.5625472137,
+    true,
+    0.9623673868224959,
+    "narrow",
+    "68c470735dbcad82"
+   ],
+   [
+    542136.1571097609,
+    true,
+    815.1729621095427,
+    "verify",
+    "4566ebdb07f635e6"
+   ]
+  ],
+  "flags": [],
+  "phases": {
+   "bracket": 2,
+   "narrow": 5,
+   "verify": 1
+  },
+  "monotonicity_verified": false
+ },
+ "trials": [
+  {
+   "summary": {
+    "b": 583978.17777187,
+    "feasible": true,
+    "first_fail": -1,
+    "peak_shortfall": 2.014530764427036e-10,
+    "min_liquidity": -2.014530764427036e-10,
+    "end_value": 266953.5008811862,
+    "end_liability": 0.0,
+    "residual": 65592.5052097155,
+    "sale_months": 97.0,
+    "digest": "60466b0c4bf8a25c"
+   },
+   "seconds": 5.525004090000948
+  },
+  {
+   "summary": {
+    "b": 518333.8339948983,
+    "feasible": false,
+    "first_fail": 135,
+    "peak_shortfall": 106687.843582863,
+    "min_liquidity": -106687.843582863,
+    "end_value": -106687.843582863,
+    "end_liability": 0.0,
+    "residual": -26214.014474141848,
+    "sale_months": 85.0,
+    "digest": "db5e1f290a7cfd61"
+   },
+   "seconds": 3.3971290760000556
+  },
+  {
+   "summary": {
+    "b": 537077.6202079123,
+    "feasible": false,
+    "first_fail": 272,
+    "peak_shortfall": 21947.516594399847,
+    "min_liquidity": -21947.516594399847,
+    "end_value": -21947.516594399847,
+    "end_liability": 0.0,
+    "residual": -5392.671726748446,
+    "sale_months": 175.0,
+    "digest": "3c2ddd62f62e895b"
+   },
+   "seconds": 3.3798207990002993
+  },
+  {
+   "summary": {
+    "b": 541563.4121039928,
+    "feasible": false,
+    "first_fail": 479,
+    "peak_shortfall": 167.88648853570714,
+    "min_liquidity": -167.88648853570714,
+    "end_value": -167.88648853570714,
+    "end_liability": 0.0,
+    "residual": -41.25098692307616,
+    "sale_months": 226.0,
+    "digest": "2484bcddbc9577ae"
+   },
+   "seconds": 4.194156477000433
+  },
+  {
+   "summary": {
+    "b": 541597.3887446768,
+    "feasible": true,
+    "first_fail": -1,
+    "peak_shortfall": 5.2523319027386606e-11,
+    "min_liquidity": -5.2523319027386606e-11,
+    "end_value": 20.992159864771754,
+    "end_liability": 0.0,
+    "residual": 5.157933313285356,
+    "sale_months": 225.0,
+    "digest": "aa39a227dbc6b04e"
+   },
+   "seconds": 4.645340610000858
+  },
+  {
+   "summary": {
+    "b": 541593.6125472138,
+    "feasible": false,
+    "first_fail": 479,
+    "peak_shortfall": 1.6499717499483202,
+    "min_liquidity": -1.6499717499483202,
+    "end_value": -1.6499717499483202,
+    "end_liability": 0.0,
+    "residual": -0.4054106061434908,
+    "sale_months": 225.0,
+    "digest": "66360859cab23e2d"
+   },
+   "seconds": 4.537092990998644
+  },
+  {
+   "summary": {
+    "b": 541594.5625472137,
+    "feasible": true,
+    "first_fail": -1,
+    "peak_shortfall": 1.8270204793502387e-11,
+    "min_liquidity": -1.8270204793502387e-11,
+    "end_value": 3.9167179577109845,
+    "end_liability": 0.0,
+    "residual": 0.9623673868224959,
+    "sale_months": 225.0,
+    "digest": "68c470735dbcad82"
+   },
+   "seconds": 4.849652451999646
+  },
+  {
+   "summary": {
+    "b": 542136.1571097609,
+    "feasible": true,
+    "first_fail": -1,
+    "peak_shortfall": 1.7757884052116424e-10,
+    "min_liquidity": -1.7757884052116424e-10,
+    "end_value": 3317.6545912229662,
+    "end_liability": 0.0,
+    "residual": 815.1729621095427,
+    "sale_months": 196.0,
+    "digest": "4566ebdb07f635e6"
+   },
+   "seconds": 4.8493101530002605
+  }
+ ],
+ "b_sequence": [
+  583978.17777187,
+  518333.8339948983,
+  537077.6202079123,
+  541563.4121039928,
+  541597.3887446768,
+  541593.6125472138,
+  541594.5625472137,
+  542136.1571097609
+ ],
+ "capture_b": 642375.9955490571
+}

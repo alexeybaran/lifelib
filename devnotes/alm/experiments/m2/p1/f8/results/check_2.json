@@ -1,0 +1,61 @@
+{
+ "run": 2,
+ "m1": {
+  "funding": "m1",
+  "loop_s": 9.489822658000321,
+  "funding_s": 0.0,
+  "funding_calls": 0,
+  "identities": {
+   "cash_rollforward": 2.433447617034132e-17,
+   "units_rollforward": 0.0
+  },
+  "differs": {
+   "funding_months": 0,
+   "value_sold": 0.0,
+   "rows_sold": 0,
+   "realised_gain": 0.0,
+   "haircut": 0.0,
+   "cost": 0.0,
+   "min_gap_rel": Infinity,
+   "max_gap_rel": -Infinity,
+   "below_floor_months": 0,
+   "decision_value_sold": 885316.1928843311,
+   "sold_value_no_cost": 0.0,
+   "max_over_rel_need": -Infinity
+  },
+  "end_value": 456045.74155637634,
+  "rows_held_mean": 1125.2583333333334,
+  "rows_held_max": 5000,
+  "rows_held_end": 775,
+  "note": "functional run (timers informational)"
+ },
+ "prorata": {
+  "funding": "prorata",
+  "loop_s": 9.158056828000099,
+  "funding_s": 0.0,
+  "funding_calls": 0,
+  "identities": {
+   "cash_rollforward": 2.433447617034132e-17,
+   "units_rollforward": 0.0
+  },
+  "differs": {
+   "funding_months": 0,
+   "value_sold": 0.0,
+   "rows_sold": 0,
+   "realised_gain": 0.0,
+   "haircut": 0.0,
+   "cost": 0.0,
+   "min_gap_rel": Infinity,
+   "max_gap_rel": -Infinity,
+   "below_floor_months": 0,
+   "decision_value_sold": 885316.1928843311,
+   "sold_value_no_cost": 0.0,
+   "max_over_rel_need": -Infinity
+  },
+  "end_value": 456045.74155637634,
+  "rows_held_mean": 1125.2583333333334,
+  "rows_held_max": 5000,
+  "rows_held_end": 775,
+  "note": "functional run (timers informational)"
+ }
+}

@@ -35,6 +35,7 @@ cdef class PBook:
     cdef readonly int err
 
 cdef double leg_value(PBook b, MarketContext mk, Py_ssize_t l) noexcept
+cdef double leg_value_from(PBook b, MarketContext mk, Py_ssize_t l, long long lo) noexcept
 cpdef int cohort_values(PBook b, MarketContext mk, double[::1] pv, double[::1] pvc,
                         double[::1] pvd) noexcept
 cpdef double pkg_value(PBook b, MarketContext mk, Py_ssize_t p) noexcept

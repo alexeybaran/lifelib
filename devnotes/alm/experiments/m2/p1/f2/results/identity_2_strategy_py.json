@@ -1,0 +1,58 @@
+{
+ "run": 2,
+ "mode": "strategy",
+ "host": "py",
+ "capture": "/root/alm_build/m2/capture",
+ "summary": {
+  "months": 600,
+  "worst": {
+   "cash_rel": 0.0,
+   "cash_gross": 0.0,
+   "coll_rel": 0.0,
+   "coll_mtm": 0.0,
+   "units_abs": 0.0,
+   "units_rel": 0.0,
+   "value_rel": 0.0,
+   "value_pre_rel": 0.0,
+   "floor_rel": 0.0,
+   "need_rel": 0.0,
+   "receipts_rel": 0.0,
+   "plan_units_rel": 0.0,
+   "enc_abs": 0.0
+  },
+  "worst_month": {
+   "cash_rel": 0,
+   "cash_gross": 0,
+   "coll_rel": 0,
+   "coll_mtm": 0,
+   "units_abs": 0,
+   "units_rel": 0,
+   "value_rel": 0,
+   "value_pre_rel": 0,
+   "floor_rel": 0,
+   "need_rel": 0,
+   "receipts_rel": 0,
+   "plan_units_rel": 0,
+   "enc_abs": 0
+  },
+  "plan_mismatch_months": [],
+  "n_plan_mismatch": 0,
+  "cohort_mismatch": [],
+  "n_cohort_mismatch": 0,
+  "merge_mismatch": []
+ },
+ "kernel": {
+  "t_values": 0.0,
+  "t_receipts": 0.0,
+  "t_mtm": 0.0,
+  "n_values": 11851,
+  "rows_values": 689628,
+  "n_receipts": 11802,
+  "n_mtm": 23633
+ },
+ "seconds": {
+  "loop": 7.984947060000195
+ },
+ "fallback_months": null,
+ "note": "functional run, not a timing measurement"
+}

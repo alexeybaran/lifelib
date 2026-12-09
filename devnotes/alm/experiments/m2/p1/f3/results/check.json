@@ -1,0 +1,109 @@
+{
+ "run": "runberm",
+ "b": [
+  583978.17777187,
+  518333.8339948983,
+  537077.6202079123,
+  541563.4121039928,
+  541597.3887446768,
+  541593.6125472138,
+  541594.5625472137,
+  542136.1571097609
+ ],
+ "vs_indep": [
+  {
+   "b": 583978.17777187,
+   "worst_abs": 0.0,
+   "months_differing": 0,
+   "summary_equal": true,
+   "feasible": true,
+   "residual": 65592.5052097155,
+   "digest": "60466b0c4bf8a25c"
+  },
+  {
+   "b": 518333.8339948983,
+   "worst_abs": 0.0,
+   "months_differing": 0,
+   "summary_equal": true,
+   "feasible": false,
+   "residual": -26214.014474141848,
+   "digest": "db5e1f290a7cfd61"
+  },
+  {
+   "b": 537077.6202079123,
+   "worst_abs": 0.0,
+   "months_differing": 0,
+   "summary_equal": true,
+   "feasible": false,
+   "residual": -5392.671726748446,
+   "digest": "3c2ddd62f62e895b"
+  },
+  {
+   "b": 541563.4121039928,
+   "worst_abs": 0.0,
+   "months_differing": 0,
+   "summary_equal": true,
+   "feasible": false,
+   "residual": -41.25098692307616,
+   "digest": "2484bcddbc9577ae"
+  },
+  {
+   "b": 541597.3887446768,
+   "worst_abs": 0.0,
+   "months_differing": 0,
+   "summary_equal": true,
+   "feasible": true,
+   "residual": 5.157933313285356,
+   "digest": "aa39a227dbc6b04e"
+  },
+  {
+   "b": 541593.6125472138,
+   "worst_abs": 0.0,
+   "months_differing": 0,
+   "summary_equal": true,
+   "feasible": false,
+   "residual": -0.4054106061434908,
+   "digest": "66360859cab23e2d"
+  },
+  {
+   "b": 541594.5625472137,
+   "worst_abs": 0.0,
+   "months_differing": 0,
+   "summary_equal": true,
+   "feasible": true,
+   "residual": 0.9623673868224959,
+   "digest": "68c470735dbcad82"
+  },
+  {
+   "b": 542136.1571097609,
+   "worst_abs": 0.0,
+   "months_differing": 0,
+   "summary_equal": true,
+   "feasible": true,
+   "residual": 815.1729621095427,
+   "digest": "4566ebdb07f635e6"
+  }
+ ],
+ "digests_equal_to_sequence_run": [
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true
+ ],
+ "universe": {
+  "rows_computed": 2677421,
+  "rows_served": 8024960,
+  "tables": 12280,
+  "sources": 50,
+  "table_bytes": 161801914,
+  "peak_bytes": 161801914,
+  "slots_pkg": 18872,
+  "slots_leg": 20877,
+  "source_pkg": 54294
+ },
+ "note": "functional run, not a timing measurement"
+}

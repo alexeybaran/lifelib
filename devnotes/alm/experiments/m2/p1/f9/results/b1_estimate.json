@@ -1,0 +1,86 @@
+{
+ "rule": {
+  "monthly.warm": {
+   "months_full": 600,
+   "seconds": 0.702452930923755,
+   "all_full_seconds": 0.702452930923755
+  },
+  "quarterly.warm": {
+   "months_full": 200,
+   "seconds": 0.3549279258709944,
+   "all_full_seconds": 0.702452930923755
+  },
+  "annual.warm": {
+   "months_full": 51,
+   "seconds": 0.22483043857200521,
+   "all_full_seconds": 0.702452930923755
+  },
+  "none.warm": {
+   "months_full": 50,
+   "seconds": 0.22397601148072546,
+   "all_full_seconds": 0.702452930923755
+  },
+  "monthly.cold": {
+   "months_full": 600,
+   "seconds": 0.8342144310063304,
+   "all_full_seconds": 0.8342144310063304
+  },
+  "quarterly.cold": {
+   "months_full": 200,
+   "seconds": 0.43101556173062894,
+   "all_full_seconds": 0.8342144310063304
+  },
+  "annual.cold": {
+   "months_full": 51,
+   "seconds": 0.2800388823367742,
+   "all_full_seconds": 0.8342144310063304
+  },
+  "none.cold": {
+   "months_full": 50,
+   "seconds": 0.27902749057715714,
+   "all_full_seconds": 0.8342144310063304
+  }
+ },
+ "simple": {
+  "monthly.warm": {
+   "months_full": 600,
+   "seconds": 0.3492890060233549,
+   "all_full_seconds": 0.3492890060233549
+  },
+  "quarterly.warm": {
+   "months_full": 244,
+   "seconds": 0.26812871339198396,
+   "all_full_seconds": 0.3492890060233549
+  },
+  "annual.warm": {
+   "months_full": 110,
+   "seconds": 0.2378918675538921,
+   "all_full_seconds": 0.3492890060233549
+  },
+  "none.warm": {
+   "months_full": 109,
+   "seconds": 0.23788437043523858,
+   "all_full_seconds": 0.3492890060233549
+  },
+  "monthly.cold": {
+   "months_full": 600,
+   "seconds": 0.3904440509841151,
+   "all_full_seconds": 0.39044405098411517
+  },
+  "quarterly.cold": {
+   "months_full": 244,
+   "seconds": 0.3054542365744315,
+   "all_full_seconds": 0.39044405098411517
+  },
+  "annual.cold": {
+   "months_full": 110,
+   "seconds": 0.27381010278678797,
+   "all_full_seconds": 0.39044405098411517
+  },
+  "none.cold": {
+   "months_full": 109,
+   "seconds": 0.2738017223186733,
+   "all_full_seconds": 0.39044405098411517
+  }
+ }
+}

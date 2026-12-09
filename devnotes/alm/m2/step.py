@@ -142,6 +142,14 @@ class Policies:
     csa_threshold: np.ndarray = None    # [NS] threshold per CSA (its currency); None: 0 (M1)
     csa_mta: np.ndarray = None          # [NS] minimum transfer amount per CSA; None: 0 (M1)
     reinvest_policy: object = None      # callable(carry, mi, M, policies) -> (plan, new) or None
+    month_kernel: object = None         # F2: callable(carry, mi, policies) -> (receipts, lost,
+                                        # vals, mtm_pre): the pre-trade kernels in one hook
+    margin_post: object = None          # F2: callable(qty, books, vals, NS) -> post-trade mtm
+    checks: bool = True                 # F8: plan checks of array-level plans (on in tests; the
+                                        # timed runs of p1/f8 switch them off and say so)
+    funding_mode: str = 'prorata'       # F8 (owner): 'prorata' (default, every policy: one factor
+                                        # on every tradeable row, fixedprop2.prorata_funding) |
+                                        # 'm1' (Milestone I's funding sale: identity with captures)
 
     def param(self, k):
         return self.params[k]
@@ -158,11 +166,25 @@ class Policies:
                 object.__setattr__(book, '_m2_hc_masks', masks)
             except (AttributeError, TypeError):
                 pass
+        last = masks.get(('t', on))           # F8: the month's rates, reused within the month
+        if last is not None and last[0] == t:
+            return last[1]
         m = masks.get(on)
         if m is None:
             m = masks[on] = hc.masks(book, on)
-        return hc.apply(m, book.npkg, mh.months_held(book, t, self.spec.v0 if hc.clock == 'run'
-                                                     else None))
+        held = mh.months_held(book, t, self.spec.v0 if hc.clock == 'run' else None)
+        tab = masks.get(('tab', on))
+        if tab is None:
+            tab = masks[('tab', on)] = _haircut_table(m, book.npkg)
+        pid, grid, lo, table = tab
+        hi = lo + len(grid) - 2
+        if held.size and (held.min() >= lo and (held <= hi) | (held == grid[-1])).all():
+            hidx = np.where(held == grid[-1], len(grid) - 1, held - lo)
+            h = table[pid, hidx]                      # F8: one look-up (exact: same rule values)
+        else:
+            h = hc.apply(m, book.npkg, held)
+        masks[('t', on)] = (t, h)
+        return h
 
     # -- cash floor (operating base) and funding need ---------------------------------------
     def operating_base(self, c, mi, M):
@@ -206,6 +228,9 @@ class Policies:
         return (f'strategy {S.kind!r}, run {self.trial} ({self.spec.label}), {what} at month {t}')
 
     def funding(self, c, mi, M, need, relief=None, relief_free=0.0, q=None):
+        if self.funding_mode == 'prorata' and relief is None and q is None:
+            import fixedprop2
+            return fixedprop2.prorata_funding(c, mi, M, need, self)
         S = self.fund_strategy
         t = mi.t
         qq = c.qty if q is None else q
@@ -278,6 +303,27 @@ class Month:
 
 # ------------------------------------------------------------------------------ the step
 
+def _haircut_table(masks, npkg, lo=-1, hi=1300, pre=10**6):
+    """F8: Milestone I's haircut rates (``Haircuts.apply``) as a table over (rule pattern, months
+    held): ``pid`` the pattern of each package (which rules' attribute masks it is in), ``table``
+    [pattern, months held lo..hi, then ``pre``] by ``Haircuts.apply`` itself on the grid.  The
+    rate of a package depends only on its pattern and its months held, so a look-up returns
+    the same numbers; months held outside the grid fall back to ``Haircuts.apply``."""
+    from almcore.portfoliolib.haircuts import Haircuts
+    if masks:
+        M = np.array([m for _, m, _ in masks], dtype=bool).reshape(len(masks), npkg)
+        pats, pid = np.unique(M, axis=1, return_inverse=True)
+    else:
+        pats, pid = np.zeros((0, 1), bool), np.zeros(npkg, np.int64)
+    grid = np.r_[np.arange(lo, hi + 1), pre].astype(np.int64)
+    G = len(grid)
+    table = np.zeros((pats.shape[1], G))
+    for p in range(pats.shape[1]):
+        mk = tuple((r, np.full(G, bool(pats[j, p])), mx) for j, (r, _, mx) in enumerate(masks))
+        table[p] = Haircuts.apply(mk, G, grid)
+    return np.asarray(pid, np.int64).ravel(), grid, lo, table
+
+
 def step(c: Carry, mi, P: Policies, strategy):
     """Month ``mi.t`` from the state after month t - 1.  Returns (carry after month t, emitted)."""
     t = mi.t
@@ -288,22 +334,26 @@ def step(c: Carry, mi, P: Policies, strategy):
     q0 = c.qty
     books = c.books
     # 1-3. accrual, receipts (less the haircut on receipts), liability payment
-    rec = np.zeros(C)
-    lost = np.zeros(C)
-    for d, u in q0.items():
-        a, l = kreceipts(books[d], c.R[d], u, t, C, P.haircut_rates(d, books[d], t, 'receipts'))
-        rec = rec + a
-        lost = lost + l
+    if P.month_kernel is not None:      # F2: receipts, values and pre-trade margin in one hook
+        rec, lost, vals, mtm = P.month_kernel(c, mi, P)
+    else:
+        rec = np.zeros(C)
+        lost = np.zeros(C)
+        for d, u in q0.items():
+            a, l = kreceipts(books[d], c.R[d], u, t, C, P.haircut_rates(d, books[d], t, 'receipts'))
+            rec = rec + a
+            lost = lost + l
     M.receipts, M.rec_lost = rec, lost
     M.cash_pre = cash_pre = c.cash * mi.acc + rec - mi.pay
     M.coll_pre = coll_pre = c.coll * mi.acc[P.csa_rate_ccy][:, None]
     # 4. value the held book at close t; margin call on unchanged positions
-    vals = {}
-    mtm = np.zeros(NS)
-    for d, u in q0.items():
-        v = kvalues(books[d], ctx) if P.valuer is None else P.valuer(d, books[d], u, mi)
-        vals[d] = v
-        mtm = mtm + kmtm(books[d], u, v.pvd, NS)
+    if P.month_kernel is None:
+        vals = {}
+        mtm = np.zeros(NS)
+        for d, u in q0.items():
+            v = kvalues(books[d], ctx) if P.valuer is None else P.valuer(d, books[d], u, mi)
+            vals[d] = v
+            mtm = mtm + kmtm(books[d], u, v.pvd, NS)
     M.vals = vals
     M.mtm_pre = mtm
     fc = f[P.csa_ccy]
@@ -361,6 +411,8 @@ def step(c: Carry, mi, P: Policies, strategy):
     # units, in Milestone I's order)
     if qty is q0:
         mtm_post = M.mtm_pre
+    elif P.margin_post is not None:
+        mtm_post = P.margin_post(qty, nb, vals, NS)
     else:
         mtm_post = np.zeros(NS)
         for d, u in qty.items():
@@ -443,6 +495,9 @@ def _enc_after(prev, q):
 
 
 def _apply_plan(c, mi, M, P, plan, new_units, bk, vals):
+    if getattr(plan, 'array_level', False):     # F4: trades as arrays (fixedprop2.ArrayPlan)
+        import fixedprop2
+        return fixedprop2.apply_array_plan(c, mi, M, P, plan, new_units, bk, vals)
     t = mi.t
     C = P.C
     f = mi.fxv
@@ -626,10 +681,12 @@ class Replay:
 
 # ------------------------------------------------------------------------------ the loop (A2s)
 
-def make_policies(path, spec, params, strategy_obj, trial=0, emit=None):
+def make_policies(path, spec, params, strategy_obj, trial=0, emit=None, funding='prorata'):
+    """``funding``: 'prorata' (default since F8) or 'm1' (Milestone I's sale; identity runs)."""
     return Policies(spec=spec, params=params, fund_strategy=strategy_obj, C=path.C, REP=path.REP,
                     NS=path.NS, csa_ccy=path.csa_ccy, csa_rate_ccy=path.csa_rate_ccy,
-                    sweep_on=bool(path.defaults['sweep']), trial=trial, emit=emit)
+                    sweep_on=bool(path.defaults['sweep']), trial=trial, emit=emit,
+                    funding_mode=funding)
 
 
 def run_loop(carry, months_inputs, P, strategy, keep=None, checkpoints=()):

@@ -1,0 +1,358 @@
+{
+ "run0.before.first": {
+  "processes": 5,
+  "items": {
+   "after the decision (trades, margin)": 0.061424520003129146,
+   "buffer (cash-flow window)": 0.07435390301543521,
+   "buffer (rest)": 0.0021245959896987188,
+   "buffer (stresses, margin)": 0.02897898902756424,
+   "decision (rest: shared steps)": 0.008699116001480434,
+   "decision inputs (rest)": 0.19109040702824132,
+   "decision state (after)": 0.010846237002624548,
+   "drop shocked contexts": 0.0015988789982657181,
+   "expected ladders": 2.664698920973933,
+   "held valuation with risk": 0.4325019439938842,
+   "liabilities at the decision": 0.0012394010091156815,
+   "new cohort (book, price)": 0.1537699220025388,
+   "plan checks (take_plan)": 0.08821535600418429,
+   "pool valuation with risk": 0.06953868100208638,
+   "rule / optimiser (strategy.decide)": 0.7512360099999569,
+   "shocked contexts": 0.03127080199556076,
+   "stresses (derivative values, shocked)": 0.47292237197871145,
+   "strike (capture, replayed)": 0.3365442550020816,
+   "unit tables": 0.9722008889884819
+  },
+  "decision_total": {
+   "median": 6.398612008000782,
+   "min": 6.072747746005007
+  },
+  "wall": {
+   "median": 7.988173705999543,
+   "min": 7.572417192000103,
+   "spread": 0.9608902770005443
+  },
+  "cpu": 7.911540661999999,
+  "kernel": 1.2604513489877718,
+  "dectab": {
+   "rows_gathered": 0,
+   "rows_computed": 0,
+   "verify_mismatch": 0,
+   "verify_tables": 0,
+   "fill_s": 0.0,
+   "gather_s": 0.0,
+   "tables": 0,
+   "table_bytes": 0
+  }
+ },
+ "run0.before.repeat": {
+  "processes": 5,
+  "items": {
+   "after the decision (trades, margin)": 0.06659532400408352,
+   "buffer (cash-flow window)": 0.07634656299342168,
+   "buffer (rest)": 0.002181282002311491,
+   "buffer (stresses, margin)": 0.02904310402664123,
+   "decision (rest: shared steps)": 0.008447031992545817,
+   "decision inputs (rest)": 0.17950346300858655,
+   "decision state (after)": 0.010208960999989358,
+   "drop shocked contexts": 0.0015671810042476864,
+   "expected ladders": 2.3809291409897924,
+   "held valuation with risk": 0.4196443210094003,
+   "liabilities at the decision": 0.00282306499502738,
+   "new cohort (book, price)": 0.15626083300139726,
+   "plan checks (take_plan)": 0.09515212499718473,
+   "rule / optimiser (strategy.decide)": 0.7092220850036028,
+   "shocked contexts": 0.030311432999042154,
+   "stresses (derivative values, shocked)": 0.25216148699291807,
+   "strike (capture, replayed)": 0.00017967999883694574,
+   "unit tables": 0.690282028997899
+  },
+  "decision_total": {
+   "median": 5.108588053996755,
+   "min": 4.962693731998115
+  },
+  "wall": {
+   "median": 6.4685635300002104,
+   "min": 6.249813379999978,
+   "spread": 0.808100724999349
+  },
+  "cpu": 6.387314156999999,
+  "kernel": 1.0718006020151734,
+  "dectab": {
+   "rows_gathered": 0,
+   "rows_computed": 0,
+   "verify_mismatch": 0,
+   "verify_tables": 0,
+   "fill_s": 0.0,
+   "gather_s": 0.0,
+   "tables": 0,
+   "table_bytes": 0
+  }
+ },
+ "run0.tab.first": {
+  "processes": 5,
+  "items": {
+   "after the decision (trades, margin)": 0.06661436899958062,
+   "buffer (cash-flow window)": 0.03926810899247357,
+   "buffer (rest)": 0.001812716001040826,
+   "buffer (stresses, margin)": 0.027787660001195036,
+   "decision (rest: shared steps)": 0.008758738003962208,
+   "decision inputs (rest)": 0.1578278609968038,
+   "decision state (after)": 0.004586180004480411,
+   "drop shocked contexts": 0.0017011709960570442,
+   "expected ladders": 1.881749299990588,
+   "held valuation with risk": 0.6090175810440996,
+   "liabilities at the decision": 0.0013080469907436054,
+   "new cohort (book, price)": 0.16400974600219342,
+   "plan checks (take_plan)": 0.08774676999928488,
+   "pool valuation with risk": 0.0735181769969131,
+   "rule / optimiser (strategy.decide)": 0.7835488240034465,
+   "shocked contexts": 0.034383750985398365,
+   "stresses (derivative values, shocked)": 0.397402452953429,
+   "strike (capture, replayed)": 0.34528770000179065,
+   "table gather (dectab)": 0.2983666949894541,
+   "unit tables": 1.0018128499887098
+  },
+  "decision_total": {
+   "median": 5.996641643005205,
+   "min": 5.537373670004854
+  },
+  "wall": {
+   "median": 7.6986998219999805,
+   "min": 7.107585714000379,
+   "spread": 0.9170045669998217
+  },
+  "cpu": 7.559417531999999,
+  "kernel": 1.3379842460108193,
+  "dectab": {
+   "rows_gathered": 1193288,
+   "rows_computed": 298322,
+   "verify_mismatch": 0,
+   "verify_tables": 0,
+   "fill_s": 3.3130947570061835,
+   "gather_s": 3.4915090340045936,
+   "tables": 965,
+   "table_bytes": 165568710
+  }
+ },
+ "run0.tab.repeat": {
+  "processes": 5,
+  "items": {
+   "after the decision (trades, margin)": 0.07003326699668833,
+   "buffer (cash-flow window)": 0.04301508200569515,
+   "buffer (rest)": 0.002391081005043816,
+   "buffer (stresses, margin)": 0.03857775896904059,
+   "decision (rest: shared steps)": 0.01259066900365724,
+   "decision inputs (rest)": 0.13120999703369307,
+   "decision state (after)": 0.004367488001662423,
+   "drop shocked contexts": 0.0017916230035552871,
+   "liabilities at the decision": 0.0032914100056586904,
+   "new cohort (book, price)": 0.001410833000591083,
+   "plan checks (take_plan)": 0.09704638800030807,
+   "rule / optimiser (strategy.decide)": 0.771980066998367,
+   "shocked contexts": 0.029816447003213398,
+   "stresses (derivative values, shocked)": 0.010149581050427514,
+   "strike (capture, replayed)": 0.00018311800340597983,
+   "table gather (dectab)": 0.26045301699741685,
+   "unit tables": 0.10680606400001125
+  },
+  "decision_total": {
+   "median": 1.5987266689971875,
+   "min": 1.5243503239935308
+  },
+  "wall": {
+   "median": 3.0425721060000797,
+   "min": 2.931320894000237,
+   "spread": 0.22352759099976538
+  },
+  "cpu": 2.991340983999999,
+  "kernel": 1.1315274899907308,
+  "dectab": {
+   "rows_gathered": 2386576,
+   "rows_computed": 298322,
+   "verify_mismatch": 0,
+   "verify_tables": 0,
+   "fill_s": 3.3130947570061835,
+   "gather_s": 3.7044765060145437,
+   "tables": 965,
+   "table_bytes": 165568710
+  }
+ },
+ "run2.before.first": {
+  "processes": 5,
+  "items": {
+   "after the decision (trades, margin)": 0.04161290699721576,
+   "buffer (cash-flow window)": 0.08037306002734113,
+   "buffer (rest)": 0.0020699239994428353,
+   "buffer (stresses, margin)": 0.028872675020465977,
+   "decision (rest: shared steps)": 0.006774798996048048,
+   "decision inputs (rest)": 0.201666545010994,
+   "decision state (after)": 0.009953836993190635,
+   "drop shocked contexts": 0.0014947300023777643,
+   "expected ladders": 2.8770281000097384,
+   "held valuation with risk": 0.28131801301788073,
+   "liabilities at the decision": 0.0012544380015242496,
+   "new cohort (book, price)": 0.1857649199955631,
+   "plan checks (take_plan)": 0.10048441499566252,
+   "pool valuation with risk": 0.07335735899778228,
+   "rule / optimiser (strategy.decide)": 2.208210116002192,
+   "shocked contexts": 0.030819912018159812,
+   "stresses (derivative values, shocked)": 0.4980687479628614,
+   "strike (capture, replayed)": 0.28788765400349803,
+   "unit tables": 0.9850784619884507
+  },
+  "decision_total": {
+   "median": 7.916627849004726,
+   "min": 7.56518348499867
+  },
+  "wall": {
+   "median": 8.73787482699936,
+   "min": 8.361798441000246,
+   "spread": 1.3130084679996799
+  },
+  "cpu": 8.669406751,
+  "kernel": 0.5249121559845662,
+  "dectab": {
+   "rows_gathered": 0,
+   "rows_computed": 0,
+   "verify_mismatch": 0,
+   "verify_tables": 0,
+   "fill_s": 0.0,
+   "gather_s": 0.0,
+   "tables": 0,
+   "table_bytes": 0
+  }
+ },
+ "run2.before.repeat": {
+  "processes": 5,
+  "items": {
+   "after the decision (trades, margin)": 0.04212443900087237,
+   "buffer (cash-flow window)": 0.0850368080291446,
+   "buffer (rest)": 0.002268872999593441,
+   "buffer (stresses, margin)": 0.0320711660078814,
+   "decision (rest: shared steps)": 0.0077553980099764885,
+   "decision inputs (rest)": 0.2089324120161109,
+   "decision state (after)": 0.010897745994952857,
+   "drop shocked contexts": 0.0017082199947253685,
+   "expected ladders": 2.7638385089549047,
+   "held valuation with risk": 0.2853880569919056,
+   "liabilities at the decision": 0.003367296000760689,
+   "new cohort (book, price)": 0.18764491400088446,
+   "plan checks (take_plan)": 0.10988210699906631,
+   "rule / optimiser (strategy.decide)": 2.284200176000013,
+   "shocked contexts": 0.031016371967780287,
+   "stresses (derivative values, shocked)": 0.289668991005783,
+   "strike (capture, replayed)": 0.0001787590008461848,
+   "unit tables": 0.8089860839954781
+  },
+  "decision_total": {
+   "median": 7.149610769999526,
+   "min": 6.821516163004162
+  },
+  "wall": {
+   "median": 7.75463809699977,
+   "min": 7.41419774499991,
+   "spread": 0.9362112469998465
+  },
+  "cpu": 7.692709364000001,
+  "kernel": 0.3651066560059917,
+  "dectab": {
+   "rows_gathered": 0,
+   "rows_computed": 0,
+   "verify_mismatch": 0,
+   "verify_tables": 0,
+   "fill_s": 0.0,
+   "gather_s": 0.0,
+   "tables": 0,
+   "table_bytes": 0
+  }
+ },
+ "run2.tab.first": {
+  "processes": 5,
+  "items": {
+   "after the decision (trades, margin)": 0.04514987700531492,
+   "buffer (cash-flow window)": 0.043448498008729075,
+   "buffer (rest)": 0.001781431998097105,
+   "buffer (stresses, margin)": 0.02606419997937337,
+   "decision (rest: shared steps)": 0.007750985984785075,
+   "decision inputs (rest)": 0.1657923489665336,
+   "decision state (after)": 0.004724413999610988,
+   "drop shocked contexts": 0.001663948998611886,
+   "expected ladders": 1.993636397022783,
+   "held valuation with risk": 0.45757581299130834,
+   "liabilities at the decision": 0.0013134980108588934,
+   "new cohort (book, price)": 0.19715154100140353,
+   "plan checks (take_plan)": 0.10761099200044555,
+   "pool valuation with risk": 0.07777633599926048,
+   "rule / optimiser (strategy.decide)": 2.3473349419928127,
+   "shocked contexts": 0.03381201400407008,
+   "stresses (derivative values, shocked)": 0.41949385206407896,
+   "strike (capture, replayed)": 0.335963969999284,
+   "table gather (dectab)": 0.3219426869727613,
+   "unit tables": 1.045337781998569
+  },
+  "decision_total": {
+   "median": 7.664569436005877,
+   "min": 7.284381802999633
+  },
+  "wall": {
+   "median": 8.563648285999989,
+   "min": 8.1373179229995,
+   "spread": 0.6712429110002631
+  },
+  "cpu": 8.431203717999999,
+  "kernel": 0.5877226709753813,
+  "dectab": {
+   "rows_gathered": 1302620,
+   "rows_computed": 325655,
+   "verify_mismatch": 0,
+   "verify_tables": 0,
+   "fill_s": 3.469781951004734,
+   "gather_s": 3.674268955007392,
+   "tables": 952,
+   "table_bytes": 180738525
+  }
+ },
+ "run2.tab.repeat": {
+  "processes": 5,
+  "items": {
+   "after the decision (trades, margin)": 0.046575340003073507,
+   "buffer (cash-flow window)": 0.044163183994896826,
+   "buffer (rest)": 0.0023484960038331337,
+   "buffer (stresses, margin)": 0.038915152025765565,
+   "decision (rest: shared steps)": 0.011399942994103185,
+   "decision inputs (rest)": 0.13445256899467495,
+   "decision state (after)": 0.004933095003252674,
+   "drop shocked contexts": 0.0018363469971518498,
+   "liabilities at the decision": 0.0034093089943780797,
+   "new cohort (book, price)": 0.001653903998885653,
+   "plan checks (take_plan)": 0.15620787400166591,
+   "rule / optimiser (strategy.decide)": 2.3146318309982234,
+   "shocked contexts": 0.03026549099558906,
+   "stresses (derivative values, shocked)": 0.010182216996327043,
+   "strike (capture, replayed)": 0.00020007499824714614,
+   "table gather (dectab)": 0.27013978798458993,
+   "unit tables": 0.12105793199771142
+  },
+  "decision_total": {
+   "median": 3.194616475998373,
+   "min": 3.00254791399675
+  },
+  "wall": {
+   "median": 3.813732513999639,
+   "min": 3.5915921929999968,
+   "spread": 0.3692971589998706
+  },
+  "cpu": 3.770128131,
+  "kernel": 0.3678421830009029,
+  "dectab": {
+   "rows_gathered": 2605240,
+   "rows_computed": 325655,
+   "verify_mismatch": 0,
+   "verify_tables": 0,
+   "fill_s": 3.469781951004734,
+   "gather_s": 3.9004825150032048,
+   "tables": 952,
+   "table_bytes": 180738525
+  }
+ }
+}

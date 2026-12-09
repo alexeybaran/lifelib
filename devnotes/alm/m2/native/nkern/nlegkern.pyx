@@ -51,9 +51,25 @@ cdef class PBook:
         self.err = 0
 
 
+cdef inline double _dfd(MarketContext mk, int c, int day) noexcept:
+    """F10: ``mk.df_day(c, day)`` with the memo read inline when the day is already in it (the
+    same double: the memo holds what df_day computed); otherwise the call (which fills it)."""
+    cdef double x
+    if mk._has_memo and 0 <= day < mk.memo_days:
+        x = mk._memo[c, day]
+        if x != 0.0:
+            return x
+    return mk.df_day(c, day)
+
+
 cdef double leg_value(PBook b, MarketContext mk, Py_ssize_t l) noexcept:
+    return leg_value_from(b, mk, l, b.cf_lo[l])
+
+
+cdef double leg_value_from(PBook b, MarketContext mk, Py_ssize_t l, long long lo) noexcept:
     """The value per unit of leg l at the context date: legkern.leg_value_risk's loop body
-    without risk, statement for statement."""
+    without risk, statement for statement, from flow ``lo`` on (F10: flows before ``lo`` are
+    paid at the context date; the caller's cursor), discount factors read inline (``_dfd``)."""
     cdef Py_ssize_t q
     cdef int c = b.lg_disc[l]
     cdef int p = b.lg_proj[l]
@@ -63,12 +79,12 @@ cdef double leg_value(PBook b, MarketContext mk, Py_ssize_t l) noexcept:
     cdef int day, fi
     cdef double tp, Pp, R, F, amt
     cdef double v = 0.0
-    for q in range(b.cf_lo[l], b.cf_lo[l + 1]):
+    for q in range(lo, b.cf_lo[l + 1]):
         day = b.cf_date[q] - date
         if day <= 0:
             continue
         tp = day / 365.0
-        Pp = mk.df_day(c, day)
+        Pp = _dfd(mk, c, day)
         if zs != 0.0:
             Pp = Pp * exp(-zs * tp)
         if b.cf_kind[q] == FIXED:
@@ -88,7 +104,7 @@ cdef double leg_value(PBook b, MarketContext mk, Py_ssize_t l) noexcept:
             amt = (b.cf_gearing[q] * F + b.cf_spread[q]) * b.cf_accrual_period[q] * b.cf_nominal[q]
             v += amt * Pp
             continue
-        R = mk.df_day(p, b.cf_index_start[q] - date) / mk.df_day(p, b.cf_index_end[q] - date)
+        R = _dfd(mk, p, b.cf_index_start[q] - date) / _dfd(mk, p, b.cf_index_end[q] - date)
         F = (R - 1.0) / b.cf_index_tau[q]
         amt = (b.cf_gearing[q] * F + b.cf_spread[q]) * b.cf_accrual_period[q] * b.cf_nominal[q]
         v += amt * Pp

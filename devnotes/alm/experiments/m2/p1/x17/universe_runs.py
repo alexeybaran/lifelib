@@ -55,7 +55,7 @@ def make_run(path, spec, run_id, factor, mode, emit):
     o = spec.opening
     sp = dataclasses.replace(spec, opening=dataclasses.replace(o, amount=o.amount * factor))
     S = st.strategy_object(path, sp)
-    P = st.make_policies(path, sp, S.params, S, trial=run_id, emit=emit)
+    P = st.make_policies(path, sp, S.params, S, trial=run_id, emit=emit, funding='m1')  # F8
     import reinvest
     P.reinvest_policy = reinvest.reinvest
     if mode == 'replay':

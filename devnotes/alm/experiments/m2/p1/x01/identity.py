@@ -10,6 +10,7 @@ Writes one JSON object (opening check, comparison summary, worst months, timings
 functional run -- not a timing measurement) to --out (default results/identity_run<RUN>_<mode>.json).
 """
 import json
+import os
 import pickle
 import sys
 import time
@@ -33,7 +34,8 @@ def setup_run(root, run, mode, exact_override=None):
     run = int(path.cap.manifest['run'])     # the run id Milestone I ran (the strategy's trial)
     if exact_override:
         S.params['reproducibility'] = 'exact'
-    P = st.make_policies(path, spec, S.params, S, trial=run)
+    P = st.make_policies(path, spec, S.params, S, trial=run,
+                         funding=os.environ.get('M2_FUNDING', 'm1'))   # identity: M1's sale (F8)
     if mode == 'replay':
         plans = path.cap.plans
         strat = st.Replay({t: plans[t] for t in path.cap.manifest['decisions']})

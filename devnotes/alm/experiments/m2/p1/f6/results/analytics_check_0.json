@@ -1,0 +1,36 @@
+{
+ "tab=False run=first": {
+  "max_abs_diff_cash_value": 0.0,
+  "plans_differing": 0,
+  "months": 600,
+  "records_equal": true
+ },
+ "tab=False run=repeat": {
+  "max_abs_diff_cash_value": 0.0,
+  "plans_differing": 0,
+  "months": 600,
+  "records_equal": true
+ },
+ "tab=True run=first": {
+  "max_abs_diff_cash_value": 0.0,
+  "plans_differing": 0,
+  "months": 600,
+  "records_equal": true
+ },
+ "tab=True run=repeat": {
+  "max_abs_diff_cash_value": 0.0,
+  "plans_differing": 0,
+  "months": 600,
+  "records_equal": true
+ },
+ "dectab_stats": {
+  "rows_gathered": 3579864,
+  "rows_computed": 298322,
+  "verify_mismatch": 0,
+  "verify_tables": 98,
+  "fill_s": 3.1990089259952583,
+  "gather_s": 3.589602442989417,
+  "tables": 965,
+  "table_bytes": 165568710
+ }
+}

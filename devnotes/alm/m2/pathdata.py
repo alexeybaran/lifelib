@@ -177,7 +177,15 @@ class PathData:
         return self._opening_R
 
     def receipts_table(self, book):
-        return assetlib.receipts(book, self.fixings, 0, self.T)
+        # F8: cached on the attached book (a path-level table: instrument and path only)
+        R = getattr(book, '_m2_R', None)
+        if R is None:
+            R = assetlib.receipts(book, self.fixings, 0, self.T)
+            try:
+                object.__setattr__(book, '_m2_R', R)
+            except (AttributeError, TypeError):
+                pass
+        return R
 
     def pool(self, dm):
         """(attached struck pool, derivative strike cost per unit) at decision dm."""

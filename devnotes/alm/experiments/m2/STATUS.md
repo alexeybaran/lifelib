@@ -10,7 +10,8 @@ Plan: `../../PLAN-M2.md` (v7). Owner approved proceeding on 2026-12-08. Layout o
 | P0 B1 platform spike (PC1, PC2+PC3, PC5) | B | done, reviewed | `p0/platform/REPORT.md`; PC1, PC2, PC3 pass; PC5 measured |
 | P1-A step harness: identity, X2, X1 (+A2w, native calls), X17 (i)-(vi), X3, fixed proportions, checkpoint/restart | A2 | done, reviewed | `p1/x01`..`x17`; harness in `devnotes/alm/m2/`; see REVIEWS |
 | P1-C optimiser and solver: X16, X4, numerical solves | C (cloud session) | done, reviewed | `p1/x16`, `x04`, `x10`, `x12`; `m2opt/` |
-| P1b follow-ups F1 to F9 (kernel floor, native entry, trials, simple policy, paths, funding, decision-time work, path and load, kernel breakdown) | A3 | running; F1 to F4 done, not yet reviewed | worktree `/home/user/alm_build/m2-a3` |
+| P1b follow-ups F1 to F9 (kernel floor, native entry, trials, simple policy, paths, funding, decision-time work, path and load, kernel breakdown) | A3 | stopped: F1 to F5, F8, F9 done; F6 part 1 done; F10 partly; budget, book sizes and F7 not done; merged | `p1/f1` to `f10` |
 | P1c assembly styles and policies as functions against Cells, on stubs | S1 | done, reviewed | `p1/s1`; builders recommended |
 | P1c assembly with modelx's own interfaces (N1, N2, N3), on stubs | S1 | done, reviewed | `p1/s2`; template built from base Spaces recommended |
 | P1c assembly by `import_module`, `new_space`, `copy` only, on stubs | S1 | done, reviewed | `p1/s3`; block modules plus `bases` recommended |
+| Native-execution analysis and plan from the DV01 SEC model (owner direction) | analyst | started 2026-12-09 | `devnotes/alm/NATIVE-EXECUTION-ANALYSIS.md` when done |

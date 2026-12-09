@@ -1,0 +1,9 @@
+{
+ "table_first_vs_py": 0.0,
+ "table_repeat_vs_py": 0.0,
+ "py_fast_hold_off_vs_on": 1.1641532182693481e-10,
+ "py_repeat_vs_py": 0.0,
+ "months": 600,
+ "table_bytes": 52988534,
+ "note": "max abs difference of (month, cash, value) over 600 months; checks on"
+}
