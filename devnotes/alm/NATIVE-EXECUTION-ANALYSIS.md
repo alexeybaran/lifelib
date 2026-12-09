@@ -388,6 +388,16 @@ Rules for every stage:
 | Not native | Market residue (A3), Python driver of the direct route |
 | Proof | `NA/dv01_runner_w1.json` bit-equal DV01; 5 ns per Cell evaluation marginal on collect at 1,050 policies |
 
+### Stage 0a: a stripped-down DV01 SEC for asset prototyping (owner direction, 2026-12-09)
+
+| | |
+|---|---|
+| Added | A small configuration of the same model: few policies (the 7 twin policies or the 14 shipped ones), one scenario, and only the shocks and valuation months the asset side reads (base only where no sensitivity is asked for). Same Spaces and formulas; only the book, the shock list, the valuation months and the declared ranges in the spec change |
+| Purpose | Liabilities must not dominate run time or build time while the asset elements are prototyped. Measured today: 14 policies 0.21 to 0.23 s (collect), 7 policies 0.12 to 0.16 s, against 8.4 to 9.1 s for 1,050; build 758 s |
+| To measure | Run time and build time of the small configuration; how far smaller declared ranges and fewer sampled routes cut the build; whether the compiled liability package can be built once and reused unchanged while the asset Spaces are rebuilt (separate packages), so that an asset edit does not pay the liability build |
+| Proof | The small configuration's results equal the full model's for the same policies, months and shocks |
+| Target | Liability side under 0.05 s per run and not rebuilt on an asset edit [to be confirmed] |
+
 ### Stage 0b: remove the Market residue (model-side)
 
 | | |

@@ -45,6 +45,11 @@ cited here and not repeated). Evidence: `experiments/m2/` (`README.md`, `LEARNIN
    k. The simple-policy Bermuda solve on one path is to take under 1 second (`p1/f10`).
    l. Assembly is settled as plain modelx (5i); no further work is spent on it in this milestone
       beyond building the skeleton that way.
+   m. The work builds on the existing fully native execution of the DV01 SEC model: the question
+      is how the other elements are added to it so they execute natively. Analysis and staged
+      plan: `NATIVE-EXECUTION-ANALYSIS.md`, which supersedes sections 3 to 6 of this plan where
+      they differ. The DV01 example is stripped down (fewer policies and shocks) so liabilities
+      do not dominate run time in asset prototyping.
    h. Benchmarks are also run with smaller books, 100 instruments as the starting point.
 6. Process: the orchestrator plans, assigns, reviews, gives feedback; at most two workers at once
    (a reviewer counts as one), not waiting on each other; a structured record; one independent
