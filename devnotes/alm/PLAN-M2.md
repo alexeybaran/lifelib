@@ -245,3 +245,5 @@ compiler present.
 | The bit-equal harness keeps Milestone I's summation order and hides a better design | Order kept only where identity is claimed |
 | The skeleton becomes a second product | It holds only what the reference assemblies need; the migration plan decides what is carried over |
 | Assembly ease judged by those who built it | The style comparison and P3 use workers who built nothing |
+
+5n. (2026-12-09) Kernels for assets are used where they are clearly faster than modelx calculations; calls to kernels are native. Recorded as the decision rule in NATIVE-EXECUTION-ANALYSIS.md section B3a.

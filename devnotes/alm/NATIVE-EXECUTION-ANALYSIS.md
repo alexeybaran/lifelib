@@ -9,10 +9,10 @@
 > 2. A compiled model has no invalidation: nothing clears a cache when a Reference changes. The
 >    only reset is a new ItemSpace item. Every stateful Space therefore gets a new item per run.
 >
-> **Default changed.** The DV01 pattern (scalar Cells with dense caches, ItemSpace items, collect)
-> is now the default for the asset side as well. State held inside a kernel is admitted only
-> where a measurement shows the DV01 pattern cannot meet a target, and that choice goes to the
-> owner with the table in section B3a. Stage 1 runs both forms on the real kernel.
+> **Rule for kernels (owner direction).** Kernels are used for asset parts where they are
+> clearly faster than modelx calculations, measured side by side; calls to them are native.
+> Parts where they are not clearly faster stay as modelx Cells in the DV01 pattern. Stage 1
+> measures both forms on the real kernel (section B3a).
 >
 > Every stage 1 to 8 time is still inferred, not measured.
 
@@ -292,7 +292,7 @@ Hazards specific to form K, each needing a test before it is adopted:
 
 The toy behind the form K numbers is one book of fixed size with one double per element. The real kernel has a cohort registry that grows at decisions and reinvestment months (about 9 cohorts per month, merges), `bind(NBook, double[::1])` taking an array per call, and accumulators by currency and netting set. A dense `(T, n)` store assumes fixed n; a container with a dynamic row count is new kernel code, probably size L, not a wrapper.
 
-**Decision rule.** Form C is the default. Form K is proposed to the owner only for a part where stage 1 measures form C missing a target (the likely case: repeats on a path at 5,000 or more rows).
+**Decision rule (owner direction, 2026-12-09).** "Kernels for assets should be used, if they are clearly faster than modelx calcs. Calls to kernels should be native." So each asset part (valuation, book update, receipts and margin, funding, simple decisions) is measured in both forms in stage 1 and 2, and the kernel form is adopted for a part where it is clearly faster in the side-by-side measurement; otherwise the part stays as modelx Cells. Every kernel call is a native call from a compiled Cell (top-level cpdef function through `native_kernels`), verified by the call counts. A kernel that holds state must still pass the hazard tests above; where one fails, the fix or the limit is stated with the measurement.
 
 ### 4. Receipts, margin and netting
 
