@@ -505,3 +505,15 @@ Outside Milestone II:
 | D4, scope of credit events and accounting (#28) | "Agreed with recommendation". The recommendation put to the owner in the session on 2026-12-09, which this answers, was: "Build book value and realised gains, because your stated objective includes earnings and because seasoned purchases are already in scope. Leave defaults and downgrades as a written design for the next milestone." (It replaced the earlier default in section 5 of this plan, which was not to build them.) | Book value and realised gains are built in this milestone (the kernel-held book needs a purchase-price field per row; none exists natively yet). Defaults and downgrades are a written design for the next milestone |
 | D2, D8 | NOT decided by the owner. The owner's clarification (reproducibility means re-running an older model to within a tolerance, not exact bits) was given as a criterion for platform selection | Orchestrator's recommendation, for the owner to confirm: a library-defined plain summation order checked to tolerance; emulation of Milestone I's arithmetic order only as a test mode; the solve run to a stated tolerance. Until confirmed, rows #29 and #12 are Recommended, not Decided |
 | D9 | Superseded by direction 5q (performance is batches of valuations) | — |
+
+### Further owner decisions, 2026-12-09 (later the same day; these govern)
+
+| Decision | Owner's answer | What follows |
+|---|---|---|
+| D8, numerical contract (#29) | "Agreed with recommendation". The recommendation put to the owner: the library defines its own plain summation order, results are checked to a stated tolerance, and Milestone I's exact arithmetic order is kept only as a test mode | #29 Decided |
+| D2, solve tolerance (#12) | "Agreed". The recommendation: the best-estimate funding solve runs to 1e-7 relative | #12 Decided |
+| D4, book value (#28) | "Agreed", confirming: build book value and realised gains in this milestone; defaults and downgrades as a written design | #28 Decided, confirmed |
+| D13, reference batch and target | "No target, evaluate results" | No pass mark is set for batch performance; results are reported and evaluated as they are |
+| Platform pilot: switching-cost handicap | "Agreed: no handicap" | Totals compared as they are; migration cost stated separately |
+| Platform pilot: weights after removing deployability | "Ok" | C1 17, C2 17, C3 12, C4 20, C5 6, C7 12, C8 16 |
+| Platform pilot: task M (standalone MYGA conversion) | "Not counted or reported" | A rehearsal for the agents only; the evaluator neither scores nor reports it |
