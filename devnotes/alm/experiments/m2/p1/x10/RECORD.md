@@ -5,7 +5,7 @@
 | Plan reference | axis S-num (PLAN-M2 §6 S, options N1–N3), axis G (G1 "generic solve library"); H10 in part. **Label conflict**: PLAN-M2 §8 calls X10 the fixed-proportions test (H7); that one is done by worker A2 in `p1/x06`. This folder holds the S-num work the dispatch to worker C named "X10" |
 | Worker, dates | C, 2026-12-08 |
 | Branches and commits | lifelib `claude/lifelib-asset-alm-library-s3l80l`: code 819ff93 (`m2opt/numsolve.py`, `x10/standin.py`, `x10/bench_x10.py`), record this commit |
-| State | done: pass with limits (stand-in only; real model not run) |
+| State | done: pass with limits (stand-in only; real model not run); noise case at 1e-6 added 2026-12-09 at the orchestrator's request (plan v9) |
 
 ## Question
 
@@ -67,6 +67,24 @@ Wall time at 5 s per trial (mean, kinked): N1b 49 s, N2 34 s; N3a 25 s with perf
 runs, 54 s if 4 parallel runs scale as X-LEVELS measured for Spaces (1.85x on 4 workers,
 `decisions/D-M0-wave1.md`) [inferred from the trial counts].
 
+**Noise at 1e-6** (added after X16 measured warm plans differing from cold ones by up to
+1.05e-6 units; plan v9 critique): the same 9 paths with the margin moved by an x-dependent
+1e-6 (`noise_1e6` in `results/x10_search.json`):
+
+| Method | trials mean / max | rounds | statuses | largest distance of the answer from the noise-free switch |
+|---|---|---|---|---|
+| N0 | 26 / 26 | 26 | converged | 4.3e-7 |
+| N1a | 13.6 | 13.6 | converged; **one `jump`** | 1.9e-7 |
+| N1b | 10.4 | 10.4 | converged | 4.8e-7 |
+| **N2** | **9.1** | 9.1 | converged | 4.4e-7 |
+| N3a | 20.7 | 5.6 | converged; **one `non_monotone`** | 1.3e-7 |
+| N3b | 46 | 12 | converged | 4.0e-7 |
+
+Every answer is certified to 1e-7 *for the noisy predicate*, but lies up to **4.8e-7 from the
+noise-free answer**: at this noise the 1e-7 tolerance is not meaningful. Max over paths: 29.3
+trials (17–49) against 82 independent; both answers 3–5e-7 from the noise-free maximum
+(`ok` false at 1.01 × 1e-7 in the json).
+
 **Maximum over paths** (the Bermuda-type answer is the maximum of the nine least-feasible
 values): `numsolve.max_least_feasible` solves one path fully and runs **one** trial at the
 current maximum on each other path (feasible there ⇒ that path does not bind; otherwise it is
@@ -114,6 +132,12 @@ did not help (30 calls including the 9 probes).
   `feasible=` may be given when the predicate is not `margin >= 0` (Bermuda: the terminal
   condition as well); the margin then only guides.
 
+- **Consequence for the inner optimiser** (with X16 B, C): a Bermuda-type outer solve at 1e-7
+  needs inner decisions that do not depend on the solver's history -- the exact mode of
+  D-M0 (cold solves, or a basis restored from the same checkpoint for every trial) -- or a
+  tolerance of about 5e-7. In fast (warm) mode the outer search still terminates and
+  certifies, with ~30 % more trials (9.1 against 6.9).
+
 ## Not done, limits
 
 - **Stand-in only.** The real nested Bermuda run is not in this container. To be re-checked by
@@ -137,6 +161,6 @@ did not help (30 calls including the 9 probes).
 
 ```
 cd devnotes/alm/experiments/m2/p1/x10
-python bench_x10.py      # ~5 s; writes results/x10_search.json
+python bench_x10.py      # ~10 s; writes results/x10_search.json (all five scenarios)
 ```
 Environment as in `../PROGRESS-C.md` (venv; numpy, scipy only needed here).

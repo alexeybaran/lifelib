@@ -5,7 +5,7 @@
 | Plan reference | axis S-num (PLAN-M2 §6 S: "Missing: maps over paths and trial values, parallel execution, fixed-point iteration"), axis G (G1 "generic solve library"), H12 in part (J3's fixed-point loop). **Label conflict**: PLAN-M2 §8 calls X12 the assembly-style test (H8, three workers E1–E3 on stub libraries). That test is **not done** by this worker and has no owner on STATUS; this folder holds the S-num work the dispatch named "X12" |
 | Worker, dates | C, 2026-12-08 |
 | Branches and commits | lifelib `claude/lifelib-asset-alm-library-s3l80l`: code 819ff93 (`m2opt/numsolve.py` `fixed_point`, `x10/standin.py` `CreditedRate`, `x12/bench_x12.py`), stand-in made harder before the recorded run (this commit) |
-| State | done: partial (stand-in only; stopping rule needs a fix, below) |
+| State | done: pass after the stop-rule fix (run 2026-12-09, plan v9); stand-in only |
 
 ## Question
 
@@ -60,14 +60,37 @@ At 5 s per run: n = 10, factor 0.98: Picard 5.5 min, Anderson 2.1 min per fixed 
 The one non-converged Anderson solve (n = 5, −1.3) ended `max_iter` with its best x, not
 `converged` (pass 2).
 
+**Stop rule fixed and run** (2026-12-09; `stop='error'`, now the default of
+`numsolve.fixed_point`): converged when the residual and the estimated error in x are both
+within 1e-7 (1 + |x|); error estimate ||r|| / (1 − L), L the largest ratio |T(x_i) − T(x_j)| /
+|x_i − x_j| seen on consecutive trials (capped at 0.99), and for Anderson at least its
+model's next step. Same cases (`results/x12_fixed_point_stop_error.json`,
+`log_stop_error.txt`; the residual rule re-run alongside in `log_stop_residual_rerun.txt`):
+
+Counted over the 58 solves per method whose case has a reference fixed point (2 expanding
+cases have none: SciPy found no point with residual below 1e-12) — computed from the two
+json files:
+
+| Method | Residual rule: converged / of which within 1e-7 | Error rule: converged / of which within 1e-7 |
+|---|---|---|
+| Picard | 45 / 27 | 45 / **45** |
+| Picard ½ | 55 / 14 | 55 / **55** |
+| Anderson | 58 / 49 | 58 / **58** |
+| secant (scalar, 20 solves) | 20 / 20 | 20 / 20 |
+
+Runs per Anderson solve, error rule against residual rule: n = 1 unchanged (3); n = 5: 9.6 /
+13.8 / 16.6 against 9.2 / 12.6 / 13.8 (factor 0.5 / 0.9 / 0.98); n = 10: 12.4 / 29.0 / 32.2
+against 11.6 / 21.8 / 24.8; expanding n = 10: 68.0 against 49.4. The guarantee costs 0–8 runs on
+contracting cases and up to 19 on the expanding one. A first version using Anderson's step
+length alone still left 3 Anderson solves outside 1e-7 (n = 10; its output was overwritten by
+the run above, the counts are from its console log); the Lipschitz floor fixed it.
+
 ## Result against the pass condition
 
-1. **Fail as stated, for every method**: the stop rule bounds the *residual*, and |x − x*| ≤
+1. **Fail with the first stop rule, pass with the fixed one** (above): the first rule bounded the *residual*, and |x − x*| ≤
    residual / (1 − L) with L the local contraction. Converged Anderson solves reach |x − x*|
    up to 4.6e-7 (n = 10, 0.9). The method converges; the stop rule promises the wrong
-   quantity. Fix (not run): stop when the estimated error ‖x_{k+1} − x_k‖ · L̂/(1 − L̂) ≤ tol,
-   with L̂ from successive residuals (capped at 0.99), or tighten the residual tolerance to
-   tol (1 − L̂). Expected cost: 1–3 more runs (Anderson's convergence is superlinear here).
+   quantity. With the error rule every converged solve that has a reference is within 1e-7.
 2. **Pass**: no method reports `converged` with a wrong x on the oscillating case; Anderson
    converges on 9 of 10 vector cases and all scalar ones, Picard on 1 of 15.
 3. **Pass** for Anderson: fewer runs than Picard in every case (3 vs 12–77 scalar; 9–25 vs
@@ -101,7 +124,6 @@ The one non-converged Anderson solve (n = 5, −1.3) ended `max_iter` with its b
   contraction factor of the real credited-rate map (it sets everything above); whether the
   map is kinked where the stand-in is; whether an inner optimiser's 1e-8 noise stalls
   Anderson near 1e-7 (not tested here: no noise in `CreditedRate`).
-- The stop-rule fix is proposed, not implemented or measured.
 - Nested solves (a fixed point inside each trial of a least-feasible search) were not run;
   their cost is the product of the two trial counts unless warm-started across trials (warm
   starts between iterations of one solve are allowed; across valuations they are not).
@@ -118,5 +140,6 @@ The one non-converged Anderson solve (n = 5, −1.3) ended `max_iter` with its b
 
 ```
 cd devnotes/alm/experiments/m2/p1/x12
-python bench_x12.py      # ~10 s; writes results/x12_fixed_point.json
+python bench_x12.py error      # ~15 s; results/x12_fixed_point_stop_error.json
+python bench_x12.py residual   # the first rule; results/x12_fixed_point.json
 ```

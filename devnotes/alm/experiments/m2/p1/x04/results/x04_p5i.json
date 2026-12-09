@@ -1,0 +1,112 @@
+{
+ "problem": "p5i",
+ "lines": {
+  "pulp": 17,
+  "pulp_tokens": 309,
+  "pulp_shared": {
+   "tables": 20
+  },
+  "cvxpy": 12,
+  "cvxpy_tokens": 274,
+  "cvxpy_shared": {
+   "common": 7
+  }
+ },
+ "code_pulp": [
+  "    saa = Table('saa', columns=dict(cls=np.arange(4), target=np.array([.40, .35, .15, .10])),",
+  "                key='cls', names=N)",
+  "    prob = LpProblem('tracking with lots', LpMaximize)",
+  "    lots = prob.add_variable_dicts('lots', cand, lowBound=0, upBound=max_lots, cat='Integer')",
+  "    pick = prob.add_variable_dicts('pick', cand, cat='Binary')",
+  "    sell = prob.add_variable_dicts('sell', held, lowBound=0, upBound=held.q)",
+  "    buy = lot * lots",
+  "    prob += lots <= max_lots * pick, 'only picked'",
+  "    prob += lpSum(pick) <= K, 'names'",
+  "    prob += (lpDot((cand.price + cand.cost) * cand.fx, buy)",
+  "             <= lpDot((held.price - held.cost) * held.fx, sell)), 'self-financing'",
+  "    prob += (lpDot(cand.price * cand.fx, buy) + lpDot(held.price * held.fx, sell)",
+  "             <= 0.15 * total), 'turnover'",
+  "    w = (lpDot(held.price * held.fx, held.q - sell, by=held.cls)",
+  "         + lpDot(cand.price * cand.fx, buy, by=cand.cls)) / total",
+  "    carry = (lpDot(held.carry * held.fx, held.q - sell) + lpDot(cand.carry * cand.fx, buy)) / total",
+  "    prob += carry - lam * lpSumSquares(w - saa.target), 'carry less tracking'"
+ ],
+ "code_cvxpy": [
+  "    lots = cp.Variable(nc, integer=True)",
+  "    pick = cp.Variable(nc, boolean=True)",
+  "    sell = cp.Variable(nh, nonneg=True)",
+  "    buy = lot * lots",
+  "    vh, vc = h['price'] * h['fx'], c['price'] * c['fx']",
+  "    cons = [lots >= 0, lots <= max_lots * pick, cp.sum(pick) <= K, sell <= h['q'],",
+  "            ((c['price'] + c['cost']) * c['fx']) @ buy <= ((h['price'] - h['cost']) * h['fx']) @ sell,",
+  "            vc @ buy + vh @ sell <= 0.15 * total]",
+  "    w = (G(h['cls'], 4) @ cp.multiply(vh, h['q'] - sell) + G(c['cls'], 4) @ cp.multiply(vc, buy)) / total",
+  "    carry = ((h['carry'] * h['fx']) @ (h['q'] - sell) + (c['carry'] * c['fx']) @ buy) / total",
+  "    prob = cp.Problem(cp.Maximize(carry - lam * cp.sum_squares(w - np.array([.40, .35, .15, .10]))),",
+  "                      cons)"
+ ],
+ "build": {
+  "statement": {
+   "min": 0.004540851000001567,
+   "median": 0.005672601999776816,
+   "n": 5
+  },
+  "compile": {
+   "min": 0.0018938510002044495,
+   "median": 0.00204900299968358,
+   "n": 5
+  },
+  "total": {
+   "min": 0.006589853999685147,
+   "median": 0.007807150000189722,
+   "n": 5
+  }
+ },
+ "shape": [
+  1007,
+  7008
+ ],
+ "nnz": 21008,
+ "pclass": "miqp",
+ "q_nnz": 8,
+ "n_integer": 2000,
+ "solve": {
+  "scip": {
+   "options": {
+    "gap": 0.0001
+   },
+   "status": "time_limit",
+   "wall": {
+    "min": 120.45603808499982,
+    "median": 120.45603808499982,
+    "n": 1
+   },
+   "solver": 120.00298940199991,
+   "objective_user": 0.026289911312824932,
+   "mip_gap": 0.0003505515374211653,
+   "kkt": {},
+   "objective_scale": 8170.973456780187,
+   "obj_rel_diff_vs_cvxpy": 4.655639602245409e-06
+  }
+ },
+ "cvxpy": {
+  "solver": "SCIP",
+  "status": "optimal",
+  "objective": 0.026285255673222686,
+  "construct": {
+   "min": 0.003092751999702159,
+   "median": 0.003688485000111541,
+   "n": 3
+  },
+  "solve_wall": 49.797056772999895,
+  "solver_time": 49.50089,
+  "canonicalise": 0.29616677299989647
+ },
+ "h6": {
+  "build_ms": 6.589853999685147,
+  "limit_ms": 20.0,
+  "build_ok": true,
+  "build_below_solve": true,
+  "fastest_solve_ms": 120456.03808499982
+ }
+}
