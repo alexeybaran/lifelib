@@ -232,6 +232,11 @@ class Trans:
             for c, ta in args[1:]:
                 acc = f"{fn}({acc}, {cast(c, ta, t)})"
             return acc, (I if t == B else t)
+        if nm == "round":
+            c, t = args[0]
+            if len(args) == 2:      # round(x, n): Python's correctly rounded decimal rounding, a float
+                return f"py_round_n({cast(c, t, F)}, {cast(args[1][0], args[1][1], I)}, {self.err})", F
+            return f"py_round_i({cast(c, t, F)}, {self.err})", I     # round(x): half to even, an int
         if nm == "abs":
             c, t = args[0]; return (f"py_abs_f({c})" if t == F else f"py_abs_i({c})"), (I if t == B else t)
         if nm in self.m.cells:
@@ -656,7 +661,7 @@ class Gen:
         L.append("static void rec_month(Ctx* c, i64 t, double* out) {")
         for q, qn in enumerate(m.quantities):
             call = m.calls[qn]
-            extra = ", ".join(str(m.refs[e]) for e in call[1:])
+            extra = ", ".join(str(int(m.refs[e] if isinstance(e, str) else e)) for e in call[1:])
             ty = self.rec_types[call[0]]
             L.append(f"    out[{q}] = {cast(f'r_{call[0]}(c, t' + (', ' + extra if extra else '') + ')', ty, F)};")
         L.append("}")

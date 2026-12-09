@@ -1,5 +1,6 @@
 /* Common head of the C drivers (hand-written, model independent). */
 #include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #ifdef _WIN32

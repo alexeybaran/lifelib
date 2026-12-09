@@ -6,11 +6,10 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-INPUTS = os.path.join(ROOT, "inputs")
 
 
 class Inputs:
-    def __init__(self, idir=INPUTS):
+    def __init__(self, idir):
         J = lambda f: json.load(open(os.path.join(idir, f)))
         self.dir = idir
         self.data_meta = J("data.json")

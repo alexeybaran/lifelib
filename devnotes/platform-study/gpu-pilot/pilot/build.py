@@ -15,7 +15,7 @@ def generate(gen_dir, cfg_path=None):
     """formulas -> schedule -> generated C. Returns timings and statistics."""
     from looptool.schedule import build, report_md, constructs
     from looptool.emit_c import Gen
-    cfg_path = cfg_path or os.path.join(ROOT, "model_config.json")
+    cfg_path = cfg_path or os.path.join(ROOT, "models", "myga", "model_config.json")
     cfg = json.load(open(cfg_path))
     os.makedirs(gen_dir, exist_ok=True)
     t0 = time.perf_counter()
@@ -31,7 +31,7 @@ def generate(gen_dir, cfg_path=None):
     for k, v in files.items():
         with open(os.path.join(gen_dir, k), "w", newline="\n") as f:
             f.write(v)
-    meta = {"stats": g.stats(), "book_layout": g.book_layout(), "quantities": S.model.quantities,
+    meta = {"model": cfg.get("name"), "adjusted_cells": sorted(S.model.adjusted), "stats": g.stats(), "book_layout": g.book_layout(), "quantities": S.model.quantities,
             "problems": S.problems, "type_warnings": S.type_warnings, "constructs": constructs(S),
             "cell_ids": g.ids, "T": S.model.T,
             "lines": {k: v.count("\n") for k, v in files.items() if k.endswith(".h")},
@@ -137,9 +137,11 @@ if __name__ == "__main__":
     ap.add_argument("--out", default=os.path.join(ROOT, "build"))
     ap.add_argument("--compiler", default=None)
     ap.add_argument("--config", default=None)
+    ap.add_argument("--model", default=None, help="myga | ulsg | va (models/<name>/model_config.json)")
     ap.add_argument("--strict", action="store_true")
     a = ap.parse_args()
-    r = build_all(a.out, a.compiler, cfg_path=a.config, strict=a.strict)
+    cfgp = a.config or (os.path.join(ROOT, "models", a.model, "model_config.json") if a.model else None)
+    r = build_all(a.out, a.compiler, cfg_path=cfgp, strict=a.strict)
     print(json.dumps({k: v for k, v in r.items() if k != "backends"}, indent=1))
     for k, v in r["backends"].items():
         print(k, f"compile {v['compile_s']:.2f} s", v["compiler_messages"][:500],

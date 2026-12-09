@@ -20,35 +20,33 @@ def block_of(text, cell):
     return m.group(1) if m else ""
 
 
-def run(out, compiler=None, log=print):
+def run(out, compiler=None, log=print, model="myga"):
     from pilot.build import build_all, LIBEXT
     from pilot.harness import make_book, CpuBackend
     from pilot.core import Inputs, tolerance_check
+    from pilot.models import spec
+    sp = spec(model)
     os.makedirs(out, exist_ok=True)
     work = os.path.join(out, "changed_model")
-    if os.path.exists(work):
-        shutil.rmtree(work)
-    mdir = os.path.join(work, "model")
-    os.makedirs(mdir)
-    src_dir = os.path.join(ROOT, "inputs")
-    for f in ("refs.json", "data.json", "results.json"):
-        shutil.copy(os.path.join(src_dir, f), mdir)
-    cfg = json.load(open(os.path.join(ROOT, "model_config.json")))
-    cfg["model_dir"] = "model"
-    json.dump(cfg, open(os.path.join(work, "model_config.json"), "w"), indent=1)
+    os.makedirs(work, exist_ok=True)
     res = {"change": {"cell": "av_pp", "before": OLD.strip(), "after": NEW.strip()}}
-    # 1. the edit (what the modeller does: one line of one formula)
+    # 1. the edit (what the modeller does: one line of one formula), kept as an adjustment of that Cell
     t0 = time.perf_counter()
-    f = json.load(open(os.path.join(src_dir, "formulas.json")))
-    space = cfg["space"]
-    assert OLD in f[space]["av_pp"], "av_pp formula not as expected"
-    f[space]["av_pp"] = f[space]["av_pp"].replace(OLD, NEW)
-    json.dump(f, open(os.path.join(mdir, "formulas.json"), "w"), indent=1)
+    cfg = dict(sp.cfg)
+    cfg["model_dir"] = sp.input_dir
+    f = json.load(open(os.path.join(sp.input_dir, "formulas.json")))
+    src = f[cfg["space"]]["av_pp"]
+    assert OLD in src, "av_pp formula not as expected"
+    adj = {"cells": dict((sp.adjustments or {}).get("cells", {}))}
+    adj["cells"]["av_pp"] = src.replace(OLD, NEW)
+    json.dump(adj, open(os.path.join(work, "adjustments.json"), "w"), indent=1)
+    cfg["adjustments"] = "adjustments.json"
+    json.dump(cfg, open(os.path.join(work, "model_config.json"), "w"), indent=1)
     res["edit_s"] = time.perf_counter() - t0
     # 2. regenerate and rebuild (original build alongside, for the diff and the comparison)
     b_new = build_all(os.path.join(out, "build_changed"), compiler, which=("loop_cpu", "recursive"),
                       cfg_path=os.path.join(work, "model_config.json"))
-    b_old = build_all(os.path.join(out, "build_original"), compiler, which=("loop_cpu", "recursive"))
+    b_old = build_all(os.path.join(out, "build_original"), compiler, which=("loop_cpu", "recursive"), cfg_path=sp.cfg_path)
     res["regenerate_s"] = b_new["generate_s"]
     res["compile_s"] = {k: v["compile_s"] for k, v in b_new["backends"].items()}
     k_old = open(os.path.join(out, "build_original", "generated", "kernel_body.h")).read()
@@ -59,9 +57,9 @@ def run(out, compiler=None, log=print):
     res["generated_diff"] = diff
     res["av_pp_block_after"] = block_of(k_new, "av_pp")
     # 3. re-run the timing book with both forms
-    inp = Inputs()
+    inp = Inputs(sp.input_dir)
     meta = json.load(open(os.path.join(out, "build_changed", "generated", "schedule.json")))
-    book = make_book(inp, meta["book_layout"], "repeated", 11200)
+    book = make_book(inp, meta["book_layout"], "repeated", sp.timing_policies)
     tots = {}
     for nm in ("loop_cpu", "recursive"):
         be = CpuBackend(os.path.join(out, "build_changed"), nm)

@@ -96,6 +96,27 @@ PILOT_DEV i64 py_hist(i64 t, i64 tt, i64 D, i64 M, int* err) {
     if (tt < 0 || tt > t || t - tt > D) { *err |= ERR_HIST; return 0; }
     return tt & M;
 }
+/* Python round(x, n) on a float, n >= 0: the decimal value of x correctly rounded to n places (CPython uses
+ * dtoa mode 3, then strtod), here printf's correctly rounded %.*f, then strtod. Not on the GPU (no stdio). */
+#define ERR_ROUND  64    /* round() not available or n out of range */
+PILOT_DEV double py_round_n(double x, i64 n, int* err) {
+#ifdef __CUDACC_RTC__
+    *err |= ERR_ROUND; return x;
+#else
+    char buf[400];
+    if (x != x || x - x != 0.0 || n > 323) return x;       /* nan, inf, or more places than a double has */
+    if (n < 0) { *err |= ERR_ROUND; return x; }
+    snprintf(buf, sizeof buf, "%.*f", (int)n, x);
+    return strtod(buf, 0);
+#endif
+}
+/* Python round(x): nearest integer, ties to even */
+PILOT_DEV i64 py_round_i(double x, int* err) {
+    double f = floor(x), d = x - f;
+    if (x != x || x - x != 0.0) { *err |= ERR_ROUND; return 0; }
+    if (d > 0.5 || (d == 0.5 && fmod(f, 2.0) != 0.0)) f += 1.0;
+    return (i64)f;
+}
 PILOT_DEV void py_raise(int* err, int* cell, int id) {
     *err |= ERR_RAISE;
     if (*cell == 0) *cell = id;

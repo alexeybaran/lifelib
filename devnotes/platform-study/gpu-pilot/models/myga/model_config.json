@@ -1,14 +1,18 @@
 {
- "_comment": "The only model-specific input of the tool besides the model files: which Space, which parameter is the month and which the policy, which Cell gives each policy's projection length, and where the result calls are. lookback_bounds would declare a bound for a look-back the analysis cannot prove (none needed for MYGA). 'perturbation' is read by the benchmark harness only (not by the tool): which per-policy attributes the perturbed book varies, and within which ranges.",
- "model_dir": "inputs",
+ "_comment": "MYGA_US_SEC. The only model-specific input of the tool besides the model files: where they are, the Space, which parameter is the month and which the policy, which Cell gives each policy's projection length. 'adjustments' (none here) would name a file of rewritten Cells; 'checker' and 'perturbation' are read by the harness only.",
+ "name": "myga",
+ "model_dir": "../../../round2/myga-inputs",
+ "horizon_cell": "proj_len",
  "space": "Projection",
- "formulas": "formulas.json",
- "results": "results.json",
  "time_param": "t",
  "item_param": "idx",
- "horizon_cell": "proj_len",
  "fold_references": true,
  "lookback_bounds": {},
+ "checker": {
+  "script": "check_myga.py",
+  "shipped_out": "myga_results.bin",
+  "timing_out": "myga_totals.bin"
+ },
  "perturbation": {
   "_comment": "Numeric attributes only; product flags and tables unchanged. Amounts scaled together (the model is linear in them), rates shifted (not below 0; credit_rate_init only where non-zero), issue age moved within [age_min, age_max] and kept before maturity (age <= maturity_age - (duration_mth + 12) // 12).",
   "seed": 12345,

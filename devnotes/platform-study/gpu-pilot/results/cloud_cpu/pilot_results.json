@@ -1,0 +1,751 @@
+{
+ "args": {
+  "out": "results/cloud_cpu",
+  "build": "/tmp/claude-0/s/828239865521/scratchpad/bfin",
+  "models": "myga",
+  "compiler": null,
+  "second_compiler": "clang",
+  "gpu_route": "none",
+  "reps": 5,
+  "min_sample_s": 0.5,
+  "skip_bench": false,
+  "setup_log": null,
+  "setup_json": null
+ },
+ "models": {
+  "myga": {
+   "build": {
+    "generate_s": 0.1276422379999076,
+    "schedule_s": 0.06019758500019634,
+    "emit_s": 0.04403173999980936,
+    "compiler": "gcc",
+    "compiler_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "backends": {
+     "loop_cpu": {
+      "compile_s": 0.31229203999987476,
+      "command": "gcc -std=c11 -O2 -ffp-contract=off -fno-fast-math -shared -fPIC -o /tmp/claude-0/s/828239865521/scratchpad/bfin/myga/loop_cpu.so /tmp/claude-0/s/828239865521/scratchpad/bfin/myga/loop_cpu.c -lm",
+      "lib": "/tmp/claude-0/s/828239865521/scratchpad/bfin/myga/loop_cpu.so",
+      "source_lines": 2473,
+      "compiler_messages": "",
+      "strict": {
+       "command": "gcc -std=c99 -pedantic-errors -Wall -Wextra -Wvla -Wno-unused-function -Wno-unused-parameter -fsyntax-only /tmp/claude-0/s/828239865521/scratchpad/bfin/myga/loop_cpu.c",
+       "ok": true,
+       "warnings": 0,
+       "messages": ""
+      }
+     },
+     "recursive": {
+      "compile_s": 0.6583623280000666,
+      "command": "gcc -std=c11 -O2 -ffp-contract=off -fno-fast-math -shared -fPIC -o /tmp/claude-0/s/828239865521/scratchpad/bfin/myga/recursive.so /tmp/claude-0/s/828239865521/scratchpad/bfin/myga/recursive.c -lm",
+      "lib": "/tmp/claude-0/s/828239865521/scratchpad/bfin/myga/recursive.so",
+      "source_lines": 4190,
+      "compiler_messages": "",
+      "strict": {
+       "command": "gcc -std=c99 -pedantic-errors -Wall -Wextra -Wvla -Wno-unused-function -Wno-unused-parameter -fsyntax-only /tmp/claude-0/s/828239865521/scratchpad/bfin/myga/recursive.c",
+       "ok": true,
+       "warnings": 0,
+       "messages": ""
+      }
+     },
+     "gpu_shim": {
+      "compile_s": 0.39542360099994767,
+      "command": "gcc -std=c11 -O2 -ffp-contract=off -fno-fast-math -shared -fPIC -o /tmp/claude-0/s/828239865521/scratchpad/bfin/myga/gpu_shim.so /tmp/claude-0/s/828239865521/scratchpad/bfin/myga/gpu_shim.c -lm",
+      "lib": "/tmp/claude-0/s/828239865521/scratchpad/bfin/myga/gpu_shim.so",
+      "source_lines": 2535,
+      "compiler_messages": "",
+      "strict": {
+       "command": "gcc -std=c99 -pedantic-errors -Wall -Wextra -Wvla -Wno-unused-function -Wno-unused-parameter -fsyntax-only /tmp/claude-0/s/828239865521/scratchpad/bfin/myga/gpu_shim.c",
+       "ok": true,
+       "warnings": 0,
+       "messages": ""
+      }
+     }
+    },
+    "stats": {
+     "cells": 127,
+     "instances": 143,
+     "constants_per_policy": 47,
+     "assignments_per_month": 92,
+     "pure_functions": 4,
+     "keyed_functions": 4
+    },
+    "lines": {
+     "kernel_body.h": 2297,
+     "recursive.h": 4014
+    },
+    "gen_dir": "/tmp/claude-0/s/828239865521/scratchpad/bfin/myga/generated",
+    "gpu_source": "/tmp/claude-0/s/828239865521/scratchpad/bfin/myga/loop_gpu.cu",
+    "gpu_source_lines": 2514
+   },
+   "schedule": {
+    "state_cells": 12,
+    "state_slots": 37,
+    "state_bytes": 296,
+    "adjusted": 0,
+    "adjusted_cells": []
+   },
+   "myga: build (clang)": {
+    "generate_s": 0.12425698400011242,
+    "schedule_s": 0.061654556999883425,
+    "emit_s": 0.041859466999994766,
+    "compiler": "clang",
+    "compiler_version": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+    "backends": {
+     "loop_cpu": {
+      "compile_s": 0.2816908659999626,
+      "command": "clang -std=c11 -O2 -ffp-contract=off -fno-fast-math -shared -fPIC -o /tmp/claude-0/s/828239865521/scratchpad/bfin/myga_clang/loop_cpu.so /tmp/claude-0/s/828239865521/scratchpad/bfin/myga_clang/loop_cpu.c -lm",
+      "lib": "/tmp/claude-0/s/828239865521/scratchpad/bfin/myga_clang/loop_cpu.so",
+      "source_lines": 2473,
+      "compiler_messages": "",
+      "strict": {
+       "command": "clang -std=c99 -pedantic-errors -Wall -Wextra -Wvla -Wno-unused-function -Wno-unused-parameter -fsyntax-only /tmp/claude-0/s/828239865521/scratchpad/bfin/myga_clang/loop_cpu.c",
+       "ok": true,
+       "warnings": 0,
+       "messages": ""
+      }
+     },
+     "recursive": {
+      "compile_s": 0.6367130860000998,
+      "command": "clang -std=c11 -O2 -ffp-contract=off -fno-fast-math -shared -fPIC -o /tmp/claude-0/s/828239865521/scratchpad/bfin/myga_clang/recursive.so /tmp/claude-0/s/828239865521/scratchpad/bfin/myga_clang/recursive.c -lm",
+      "lib": "/tmp/claude-0/s/828239865521/scratchpad/bfin/myga_clang/recursive.so",
+      "source_lines": 4190,
+      "compiler_messages": "",
+      "strict": {
+       "command": "clang -std=c99 -pedantic-errors -Wall -Wextra -Wvla -Wno-unused-function -Wno-unused-parameter -fsyntax-only /tmp/claude-0/s/828239865521/scratchpad/bfin/myga_clang/recursive.c",
+       "ok": true,
+       "warnings": 0,
+       "messages": ""
+      }
+     }
+    },
+    "stats": {
+     "cells": 127,
+     "instances": 143,
+     "constants_per_policy": 47,
+     "assignments_per_month": 92,
+     "pure_functions": 4,
+     "keyed_functions": 4
+    },
+    "lines": {
+     "kernel_body.h": 2297,
+     "recursive.h": 4014
+    },
+    "gen_dir": "/tmp/claude-0/s/828239865521/scratchpad/bfin/myga_clang/generated",
+    "gpu_source": "/tmp/claude-0/s/828239865521/scratchpad/bfin/myga_clang/loop_gpu.cu",
+    "gpu_source_lines": 2514
+   },
+   "myga: verify (clang)": {
+    "recursive": {
+     "threads": 1,
+     "shipped": {
+      "values": 110880,
+      "within_tolerance": 110880,
+      "bit_equal": 110880,
+      "max_abs_diff": 0.0,
+      "pass": true,
+      "errors": [
+       0,
+       0,
+       -1,
+       0
+      ],
+      "checker": {
+       "pass": true,
+       "output": [
+        "pols_if: 6930 of 6930 within tolerance, 6930 bit-equal, max abs difference 0.000e+00",
+        "myga_results.bin: 110880 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 110880 bit-equal; max abs difference 0.000e+00",
+        "timing_myga.json: missing (information)",
+        "shipped: PASS"
+       ]
+      }
+     },
+     "timing": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 7920,
+      "max_abs_diff": 0.0,
+      "pass": true,
+      "errors": [
+       0,
+       0,
+       -1,
+       0
+      ],
+      "checker": {
+       "pass": true,
+       "output": [
+        "pols_if: 495 of 495 within tolerance, 495 bit-equal, max abs difference 0.000e+00",
+        "myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 7920 bit-equal; max abs difference 0.000e+00",
+        "timing_myga.json: missing (information)",
+        "timing: PASS"
+       ]
+      }
+     }
+    },
+    "recursive_4threads": {
+     "threads": 4,
+     "timing": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2966,
+      "max_abs_diff": 0.000560760498046875,
+      "pass": true,
+      "errors": [
+       0,
+       0,
+       -1,
+       0
+      ],
+      "checker": {
+       "pass": true,
+       "output": [
+        "pols_if: 495 of 495 within tolerance, 0 bit-equal, max abs difference 1.184e-09",
+        "myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2966 bit-equal; max abs difference 5.608e-04",
+        "timing_myga.json: missing (information)",
+        "timing: PASS"
+       ]
+      }
+     }
+    },
+    "loop_cpu": {
+     "threads": 1,
+     "shipped": {
+      "values": 110880,
+      "within_tolerance": 110880,
+      "bit_equal": 110880,
+      "max_abs_diff": 0.0,
+      "pass": true,
+      "errors": [
+       0,
+       0,
+       -1,
+       0
+      ],
+      "checker": {
+       "pass": true,
+       "output": [
+        "pols_if: 6930 of 6930 within tolerance, 6930 bit-equal, max abs difference 0.000e+00",
+        "myga_results.bin: 110880 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 110880 bit-equal; max abs difference 0.000e+00",
+        "timing_myga.json: missing (information)",
+        "shipped: PASS"
+       ]
+      }
+     },
+     "timing": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 7920,
+      "max_abs_diff": 0.0,
+      "pass": true,
+      "errors": [
+       0,
+       0,
+       -1,
+       0
+      ],
+      "checker": {
+       "pass": true,
+       "output": [
+        "pols_if: 495 of 495 within tolerance, 495 bit-equal, max abs difference 0.000e+00",
+        "myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 7920 bit-equal; max abs difference 0.000e+00",
+        "timing_myga.json: missing (information)",
+        "timing: PASS"
+       ]
+      }
+     }
+    },
+    "loop_cpu_4threads": {
+     "threads": 4,
+     "timing": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2966,
+      "max_abs_diff": 0.000560760498046875,
+      "pass": true,
+      "errors": [
+       0,
+       0,
+       -1,
+       0
+      ],
+      "checker": {
+       "pass": true,
+       "output": [
+        "pols_if: 495 of 495 within tolerance, 0 bit-equal, max abs difference 1.184e-09",
+        "myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2966 bit-equal; max abs difference 5.608e-04",
+        "timing_myga.json: missing (information)",
+        "timing: PASS"
+       ]
+      }
+     }
+    },
+    "perturbed": {
+     "book": {
+      "per_policy_check": 2000,
+      "totals_check": 11200,
+      "T": [
+       615,
+       615
+      ],
+      "horizon_range": [
+       1,
+       615
+      ],
+      "policies_with_error_in_reference": 0
+     },
+     "loop_cpu": {
+      "per_policy": {
+       "values": 19680000,
+       "within_tolerance": 19680000,
+       "bit_equal": 19680000,
+       "max_abs_diff": 0.0,
+       "pass": true
+      },
+      "totals": {
+       "values": 9840,
+       "within_tolerance": 9840,
+       "bit_equal": 9840,
+       "max_abs_diff": 0.0,
+       "pass": true
+      },
+      "errors_match": true
+     }
+    }
+   },
+   "verify": {
+    "recursive": {
+     "threads": 1,
+     "shipped": {
+      "values": 110880,
+      "within_tolerance": 110880,
+      "bit_equal": 110880,
+      "max_abs_diff": 0.0,
+      "pass": true,
+      "errors": [
+       0,
+       0,
+       -1,
+       0
+      ],
+      "checker": {
+       "pass": true,
+       "output": [
+        "pols_if: 6930 of 6930 within tolerance, 6930 bit-equal, max abs difference 0.000e+00",
+        "myga_results.bin: 110880 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 110880 bit-equal; max abs difference 0.000e+00",
+        "timing_myga.json: missing (information)",
+        "shipped: PASS"
+       ]
+      }
+     },
+     "timing": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 7920,
+      "max_abs_diff": 0.0,
+      "pass": true,
+      "errors": [
+       0,
+       0,
+       -1,
+       0
+      ],
+      "checker": {
+       "pass": true,
+       "output": [
+        "pols_if: 495 of 495 within tolerance, 495 bit-equal, max abs difference 0.000e+00",
+        "myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 7920 bit-equal; max abs difference 0.000e+00",
+        "timing_myga.json: missing (information)",
+        "timing: PASS"
+       ]
+      }
+     }
+    },
+    "recursive_4threads": {
+     "threads": 4,
+     "timing": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2966,
+      "max_abs_diff": 0.000560760498046875,
+      "pass": true,
+      "errors": [
+       0,
+       0,
+       -1,
+       0
+      ],
+      "checker": {
+       "pass": true,
+       "output": [
+        "pols_if: 495 of 495 within tolerance, 0 bit-equal, max abs difference 1.184e-09",
+        "myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2966 bit-equal; max abs difference 5.608e-04",
+        "timing_myga.json: missing (information)",
+        "timing: PASS"
+       ]
+      }
+     }
+    },
+    "loop_cpu": {
+     "threads": 1,
+     "shipped": {
+      "values": 110880,
+      "within_tolerance": 110880,
+      "bit_equal": 110880,
+      "max_abs_diff": 0.0,
+      "pass": true,
+      "errors": [
+       0,
+       0,
+       -1,
+       0
+      ],
+      "checker": {
+       "pass": true,
+       "output": [
+        "pols_if: 6930 of 6930 within tolerance, 6930 bit-equal, max abs difference 0.000e+00",
+        "myga_results.bin: 110880 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 110880 bit-equal; max abs difference 0.000e+00",
+        "timing_myga.json: missing (information)",
+        "shipped: PASS"
+       ]
+      }
+     },
+     "timing": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 7920,
+      "max_abs_diff": 0.0,
+      "pass": true,
+      "errors": [
+       0,
+       0,
+       -1,
+       0
+      ],
+      "checker": {
+       "pass": true,
+       "output": [
+        "pols_if: 495 of 495 within tolerance, 495 bit-equal, max abs difference 0.000e+00",
+        "myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 7920 bit-equal; max abs difference 0.000e+00",
+        "timing_myga.json: missing (information)",
+        "timing: PASS"
+       ]
+      }
+     }
+    },
+    "loop_cpu_4threads": {
+     "threads": 4,
+     "timing": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2966,
+      "max_abs_diff": 0.000560760498046875,
+      "pass": true,
+      "errors": [
+       0,
+       0,
+       -1,
+       0
+      ],
+      "checker": {
+       "pass": true,
+       "output": [
+        "pols_if: 495 of 495 within tolerance, 0 bit-equal, max abs difference 1.184e-09",
+        "myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2966 bit-equal; max abs difference 5.608e-04",
+        "timing_myga.json: missing (information)",
+        "timing: PASS"
+       ]
+      }
+     }
+    },
+    "perturbed": {
+     "book": {
+      "per_policy_check": 2000,
+      "totals_check": 11200,
+      "T": [
+       615,
+       615
+      ],
+      "horizon_range": [
+       1,
+       615
+      ],
+      "policies_with_error_in_reference": 0
+     },
+     "loop_cpu": {
+      "per_policy": {
+       "values": 19680000,
+       "within_tolerance": 19680000,
+       "bit_equal": 19680000,
+       "max_abs_diff": 0.0,
+       "pass": true
+      },
+      "totals": {
+       "values": 9840,
+       "within_tolerance": 9840,
+       "bit_equal": 9840,
+       "max_abs_diff": 0.0,
+       "pass": true
+      },
+      "errors_match": true
+     }
+    }
+   },
+   "change_demo": {
+    "change": {
+     "cell": "av_pp",
+     "before": "return (opening + prem_to_av_pp(t) - wd_pp(t)) * (1.0 + credit_rate_mth(t))",
+     "after": "return (opening + prem_to_av_pp(t) - wd_pp(t) - 2.5) * (1.0 + credit_rate_mth(t))"
+    },
+    "edit_s": 0.00040992100002767984,
+    "regenerate_s": 0.12163824200001727,
+    "compile_s": {
+     "loop_cpu": 0.2933399300000019,
+     "recursive": 0.6542265740001767
+    },
+    "generated_diff_lines": 4,
+    "av_pp_block_after": "    /* def av_pp(t):\n     *     if not is_active(t):\n     *         return 0.0\n     *     opening = av_pp(t - 1) if t > t_entry() else av_pp_init()\n     *     return (opening + prem_to_av_pp(t) - wd_pp(t) - 2.5) * (1.0 + credit_rate_mth(t))\n     */\n    double c_av_pp;\n    {\n        double l_opening;\n        if (!c_is_active) {\n            c_av_pp = 0.0;\n        } else {\n            l_opening = ((t > s->k_t_entry) ? s->h_av_pp[py_hist(t, (t - 1), 1, 1, &s->err)] : s->k_av_pp_init);\n            c_av_pp = ((((l_opening + c_prem_to_av_pp) - c_wd_pp) - 2.5) * (1.0 + c_credit_rate_mth));\n        }\n    }\n    s->h_av_pp[t & 1] = c_av_pp;",
+    "rerun_loop_cpu_s": 0.4973269039999195,
+    "rerun_recursive_s": 2.195600789000082,
+    "loop_vs_recursive_after_change": {
+     "values": 7920,
+     "within_tolerance": 7920,
+     "bit_equal": 7920,
+     "max_abs_diff": 0.0,
+     "pass": true
+    },
+    "moved_vs_original_reference": {
+     "values_changed": 4873,
+     "of": 7920,
+     "av_pp_total_month_120_before": 1649812067.694241,
+     "av_pp_total_month_120_after": 1645881945.589011
+    },
+    "edit_to_new_results_s": 1.566941571000143
+   },
+   "benchmark": [
+    {
+     "model": "myga",
+     "backend": "recursive",
+     "book": "repeated",
+     "size": 11200,
+     "threads": 1,
+     "pin": "pinned to logical cpu 2",
+     "T": 495,
+     "load_inputs_s": 0.0036424289999104076,
+     "policy_months": 4850400,
+     "cpu_busy_percent_1s": 3.8,
+     "load_average": [
+      0.5224609375,
+      0.48876953125,
+      0.46923828125
+     ],
+     "backend_open_s": 0.00016497300021001138,
+     "first_run_s": 2.177977447999865,
+     "warm_runs_s": [
+      2.161676562000139,
+      2.155694755000013,
+      2.113027871999975,
+      2.1424513419999585,
+      2.2016999760001
+     ],
+     "reps": 5,
+     "runs_per_sample": 1,
+     "best_s": 2.113027871999975,
+     "policies_per_s": 5300.450670061077,
+     "nominal_cells": 127,
+     "ns_per_nominal_cell_value": 3.430235597096587,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ],
+     "peak_rss_mb": 37.09765625,
+     "rss_after_imports_mb": 29.6953125,
+     "check_vs_reference": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 7920,
+      "max_abs_diff": 0.0,
+      "pass": true
+     },
+     "process_s": 13.974441322000075
+    },
+    {
+     "model": "myga",
+     "backend": "recursive",
+     "book": "repeated",
+     "size": 11200,
+     "threads": 4,
+     "pin": "not pinned",
+     "T": 495,
+     "load_inputs_s": 0.00318190300004062,
+     "policy_months": 4850400,
+     "cpu_busy_percent_1s": 5.2,
+     "load_average": [
+      0.56103515625,
+      0.498046875,
+      0.47216796875
+     ],
+     "backend_open_s": 0.00012303299990890082,
+     "first_run_s": 0.5681789889999891,
+     "warm_runs_s": [
+      0.5540487420000773,
+      0.5490413729999091,
+      0.5517771459999494,
+      0.5652025640001739,
+      0.5560481590000563
+     ],
+     "reps": 5,
+     "runs_per_sample": 1,
+     "best_s": 0.5490413729999091,
+     "policies_per_s": 20399.191301020324,
+     "nominal_cells": 127,
+     "ns_per_nominal_cell_value": 0.8912997726624853,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ],
+     "peak_rss_mb": 41.36328125,
+     "rss_after_imports_mb": 29.66796875,
+     "check_vs_reference": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2966,
+      "max_abs_diff": 0.000560760498046875,
+      "pass": true
+     },
+     "process_s": 4.356960809999919
+    },
+    {
+     "model": "myga",
+     "backend": "loop_cpu",
+     "book": "repeated",
+     "size": 11200,
+     "threads": 1,
+     "pin": "pinned to logical cpu 2",
+     "T": 495,
+     "load_inputs_s": 0.0034000420000666054,
+     "policy_months": 4850400,
+     "cpu_busy_percent_1s": 5.0,
+     "load_average": [
+      0.83642578125,
+      0.556640625,
+      0.4912109375
+     ],
+     "backend_open_s": 7.771699984004954e-05,
+     "first_run_s": 0.4752804140000535,
+     "warm_runs_s": [
+      0.4893668999999363,
+      0.4958982724999714,
+      0.4816232709999895,
+      0.4906168009999874,
+      0.4863606944999219
+     ],
+     "reps": 5,
+     "runs_per_sample": 2,
+     "best_s": 0.4816232709999895,
+     "policies_per_s": 23254.69028260523,
+     "nominal_cells": 127,
+     "ns_per_nominal_cell_value": 0.7818549440195361,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ],
+     "peak_rss_mb": 36.4921875,
+     "rss_after_imports_mb": 29.68359375,
+     "check_vs_reference": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 7920,
+      "max_abs_diff": 0.0,
+      "pass": true
+     },
+     "process_s": 6.376196416999846
+    },
+    {
+     "model": "myga",
+     "backend": "loop_cpu",
+     "book": "repeated",
+     "size": 11200,
+     "threads": 4,
+     "pin": "not pinned",
+     "T": 495,
+     "load_inputs_s": 0.0032804929999201704,
+     "policy_months": 4850400,
+     "cpu_busy_percent_1s": 5.5,
+     "load_average": [
+      0.849609375,
+      0.564453125,
+      0.494140625
+     ],
+     "backend_open_s": 6.770799996047572e-05,
+     "first_run_s": 0.13077574499993716,
+     "warm_runs_s": [
+      0.12576221200004056,
+      0.1253669445000014,
+      0.12533543350002674,
+      0.1237764017499785,
+      0.12384603350000134
+     ],
+     "reps": 5,
+     "runs_per_sample": 4,
+     "best_s": 0.1237764017499785,
+     "policies_per_s": 90485.74559974187,
+     "nominal_cells": 127,
+     "ns_per_nominal_cell_value": 0.2009354561714506,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ],
+     "peak_rss_mb": 39.06640625,
+     "rss_after_imports_mb": 29.734375,
+     "check_vs_reference": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2966,
+      "max_abs_diff": 0.000560760498046875,
+      "pass": true
+     },
+     "process_s": 3.6399678299999323
+    }
+   ]
+  }
+ },
+ "environment": {
+  "date_utc": "2026-12-09T21:45:55+00:00",
+  "os": "Linux-6.18.44-fc-v1422-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cpus": 4,
+  "versions": {
+   "python": "3.13.18",
+   "python_impl": "CPython",
+   "numpy": "2.5.5",
+   "psutil": "7.1.3",
+   "cupy": "14.2.0",
+   "cuda.bindings": "13.5.1",
+   "cuda.pathfinder": "1.9.1",
+   "pkg:nvidia-cuda-nvrtc": "13.5.79",
+   "pkg:nvidia-cuda-runtime": "13.5.76",
+   "pkg:nvidia-cuda-crt": "13.5.79",
+   "pkg:cuda-toolkit": "13.5.1",
+   "pkg:cupy-cuda13x": "14.2.0",
+   "pkg:cuda-bindings": "13.5.1"
+  },
+  "physical_cores": 4,
+  "memory_gb": 15.71023941040039,
+  "cpu_freq_mhz": {
+   "current": 2300.0,
+   "max": 0.0
+  },
+  "on_ac_power": null,
+  "nvidia_smi": "not available (FileNotFoundError)"
+ },
+ "total_s": 46.383903076000024
+}

@@ -1,0 +1,17 @@
+{
+ "_comment": "ULSG_US_SEC (universal life with secondary guarantee).",
+ "name": "ulsg",
+ "model_dir": "../../../round2/unseen-inputs",
+ "horizon_cell": "proj_len",
+ "space": "Projection",
+ "time_param": "t",
+ "item_param": "idx",
+ "fold_references": true,
+ "lookback_bounds": {},
+ "checker": {
+  "script": "check_unseen.py",
+  "shipped_out": "unseen_results.bin",
+  "timing_out": "unseen_totals.bin"
+ },
+ "adjustments": "adjustments.json"
+}

@@ -1,0 +1,16 @@
+{
+ "_comment": "VA_US_SEC (variable annuity with GLWB and GMDB).",
+ "name": "va",
+ "model_dir": "../../../round2/va-inputs",
+ "horizon_cell": "proj_len",
+ "space": "Projection",
+ "time_param": "t",
+ "item_param": "idx",
+ "fold_references": true,
+ "lookback_bounds": {},
+ "checker": {
+  "script": "check_va.py",
+  "shipped_out": "va_results.bin",
+  "timing_out": "va_totals.bin"
+ }
+}

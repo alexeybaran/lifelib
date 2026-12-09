@@ -1,9 +1,13 @@
-"""The whole pilot in one command: environment, build (generate + compile), GPU set-up and self-test, correctness,
-benchmark; writes OUT/pilot_results.json, OUT/pilot_table.md, OUT/pilot_log.txt. Fails soft: a step that fails is
-recorded with its error text and the rest still runs.
+"""The whole pilot in one command, per model (MYGA, ULSG, VA): build (generate + compile, strict checks), correctness
+of every back end against the model's references (with its own checker), the formula-change demonstration (MYGA),
+and the benchmark on the model's timing book (recursive and loop, 1 thread and all cores). Writes
+OUT/pilot_results.json, OUT/pilot_table.md (one table per model and a summary across them), OUT/pilot_log.txt.
+Fails soft: a step that fails is recorded with its error text and the rest still runs.
 
-    python -m pilot.run_all [--out results] [--compiler cl|gcc|clang] [--gpu-route auto|cupy|driver|sim|none]
-                            [--sizes 11200,100000,1000000] [--reps 5] [--max-rep-s 0] [--quick]"""
+    python -m pilot.run_all [--out results] [--models myga,ulsg,va] [--compiler cl|gcc|clang]
+                            [--second-compiler clang] [--reps 5] [--min-sample-s 0.5]
+
+The GPU part is parked (see README.md): --gpu-route cupy|driver|sim runs it, default none."""
 import datetime, json, os, platform, subprocess, sys, time, traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -137,11 +141,10 @@ def gpu_setup(build, routes):
     return out
 
 
-def measure_sub(build, backend, size, threads, a, book="repeated", route=None, block=128):
-    cmd = [sys.executable, "-m", "pilot.harness", "measure", "--build", build, "--backend", backend, "--size",
-           str(size), "--threads", str(threads), "--reps", str(a.reps), "--book", book, "--block", str(block)]
-    if a.max_rep_s:
-        cmd += ["--max-rep-s", str(a.max_rep_s)]
+def measure_sub(sp, build, backend, threads, a, book="repeated", route=None, block=128):
+    cmd = [sys.executable, "-m", "pilot.harness", "measure", "--model", sp.name, "--build", build, "--backend",
+           backend, "--threads", str(threads), "--reps", str(a.reps), "--book", book, "--block", str(block),
+           "--min-sample-s", str(a.min_sample_s)]
     if route:
         cmd += ["--route", route]
     t0 = time.perf_counter()
@@ -151,157 +154,167 @@ def measure_sub(build, backend, size, threads, a, book="repeated", route=None, b
         if ln.startswith("RESULT: "):
             res = json.loads(ln[8:])
     if res is None:
-        res = {"backend": backend, "size": size, "threads": threads, "book": book,
+        res = {"model": sp.name, "backend": backend, "threads": threads, "book": book,
                "error": f"no result (exit {p.returncode})", "stderr": p.stderr[-3000:]}
     if "error" in res:
-        log(f"bench {backend} {book} {size} x{threads}: ERROR {res['error']}\n{res.get('traceback', res.get('stderr', ''))}")
+        log(f"bench {sp.name} {backend} x{threads}: ERROR {res['error']}\n{res.get('traceback', res.get('stderr', ''))}")
     else:
-        g = res.get("gpu", {})
-        log(f"bench {backend} {book} {size} x{threads}{' block ' + str(block) if backend == 'loop_gpu' else ''}: "
-            f"first {res['first_run_s']:.3f} s, best {res['best_s']:.3f} s of {res['reps']}, "
+        log(f"bench {sp.name} {backend} {res['size']} policies x{threads}: first {res['first_run_s']:.3f} s, best "
+            f"{res['best_s']:.4f} s of {res['reps']} samples x {res['runs_per_sample']} runs, "
             f"{res['policies_per_s']:.0f} pol/s, {res['ns_per_nominal_cell_value']:.3f} ns/cell, "
-            f"rss {res['peak_rss_mb']:.0f} MB" + (f", device {g.get('device_alloc_mb', 0):.0f} MB allocated, "
-                                                   f"{g.get('device_used_mb', 0):.0f} MB used" if g else "") +
-            (f", check {'pass' if res['check_vs_reference']['pass'] else 'FAIL'}" if 'check_vs_reference' in res else "")
-            + f" ({time.perf_counter() - t0:.0f} s)")
+            f"rss {res['peak_rss_mb']:.0f} MB, check {'pass' if res['check_vs_reference']['pass'] else 'FAIL'} "
+            f"({time.perf_counter() - t0:.0f} s)")
     return res
 
 
-def benchmark(build, a, gpu_route, ncpu):
+def benchmark(sp, build, a, gpu_route, ncpu):
     rows = []
     thr = [1] + ([ncpu] if ncpu > 1 else [])
-    for size in a.sizes:
-        for be in ("recursive", "loop_cpu"):
-            for th in thr:
-                rows.append(measure_sub(build, be, size, th, a))
-        if gpu_route:
-            rows.append(measure_sub(build, "loop_gpu", size, 1, a, route=gpu_route))
-    if a.perturbed_size:
-        n = a.perturbed_size
-        for be in ("recursive", "loop_cpu"):
-            rows.append(measure_sub(build, be, n, ncpu, a, book="perturbed"))
-        if gpu_route:
-            rows.append(measure_sub(build, "loop_gpu", n, 1, a, book="perturbed", route=gpu_route))
-    if gpu_route and gpu_route != "sim" and a.block_sweep:
-        big = max(a.sizes)
-        for blk in a.block_sweep:
-            r = measure_sub(build, "loop_gpu", big, 1, a, route=gpu_route, block=blk)
-            r["block_sweep"] = True
-            rows.append(r)
+    for be in ("recursive", "loop_cpu"):
+        for th in thr:
+            rows.append(measure_sub(sp, build, be, th, a))
+    if gpu_route:
+        rows.append(measure_sub(sp, build, "loop_gpu", 1, a, route=gpu_route))
     return rows
 
 
-def table(res):
-    L = ["# Loop-GPU pilot: results", ""]
-    env = res.get("environment", {})
-    L += [f"Machine: {env.get('cpu_model')}, {env.get('logical_cpus')} logical CPUs"
-          f"{', ' + str(env.get('physical_cores')) + ' physical cores' if env.get('physical_cores') else ''}; "
-          f"{env.get('os')}; Python {env.get('versions', {}).get('python')}; run {env.get('date_utc')}.", ""]
-    gs = res.get("gpu_setup") or {}
-    if gs.get("route"):
-        d = gs["tried"][gs["route"]]["device"]
-        L.append(f"GPU: {d.get('gpu')} (compute capability {d.get('compute_capability')}, "
-                 f"{d.get('device_memory_mb', 0):.0f} MB), route `{gs['route']}`, NVRTC {d.get('nvrtc_version')}, "
-                 f"driver CUDA {d.get('driver_cuda_version')}. nvidia-smi: {env.get('nvidia_smi')}")
-    else:
-        L.append("GPU: not used. " + "; ".join(f"{k}: {v.get('error', '')}" for k, v in gs.get("tried", {}).items()))
+def model_table(name, r):
+    """Tables for one model."""
+    L = [f"## {name.upper()}", ""]
+    b = r.get("build") or {}
+    if "error" in b:
+        L += [f"Build FAILED: {b['error']}", ""]
+        return L
+    st = b.get("stats", {})
+    sch = r.get("schedule") or {}
+    L += [f"Cells {st.get('cells')} ({sch.get('adjusted', 0)} adjusted, {sch.get('added', 0)} added), "
+          f"instances after specialisation {st.get('instances')}: {st.get('constants_per_policy')} constant per "
+          f"policy, {st.get('assignments_per_month')} assigned per month, {st.get('pure_functions')} pure "
+          f"functions evaluated on demand, {st.get('keyed_functions')} keyed functions. Carried state: "
+          f"{sch.get('state_cells')} Cells, {sch.get('state_slots')} slots ({sch.get('state_bytes')} bytes per policy). "
+          f"Generated: kernel body {b.get('lines', {}).get('kernel_body.h')} lines, recursive "
+          f"{b.get('lines', {}).get('recursive.h')} lines.", "",
+          "| build step | seconds |", "|---|---|",
+          f"| schedule (parse, analyse, order) | {b['schedule_s']:.3f} |",
+          f"| emit C (loop kernel body + recursive baseline) | {b['emit_s']:.3f} |"]
+    for k, v in b.get("backends", {}).items():
+        L.append(f"| compile {k} ({b['compiler']}) | {v['compile_s']:.2f} |")
     L.append("")
-    b = res.get("build") or {}
-    if "backends" in b:
-        L += ["## Build cost (the loop route's generate and compile steps)", "",
-              "| step | seconds |", "|---|---|",
-              f"| schedule (parse, analyse, order) | {b['schedule_s']:.3f} |",
-              f"| emit C (kernel body + recursive baseline) | {b['emit_s']:.3f} |"]
-        for k, v in b["backends"].items():
-            L.append(f"| compile {k} ({b['compiler']}) | {v['compile_s']:.2f} |")
-        if gs.get("route"):
-            L.append(f"| NVRTC compile of the CUDA kernel (route {gs['route']}) | "
-                     f"{gs['tried'][gs['route']].get('model_kernel_compile_s', float('nan')):.2f} |")
-        L.append("")
-    v = res.get("verify") or {}
+    v = r.get("verify") or {}
     if v:
-        L += ["## Correctness (check_myga.py tolerance: 1e-6 + 1e-10 x |reference|)", "",
-              "| back end | 14 shipped policies, per policy (bit-equal / values) | 11,200-policy totals (bit-equal / values) |",
+        L += ["| correctness (model's checker; tolerance 1e-6 + 1e-10 x abs(ref)) | shipped book, per policy: bit-equal / values | timing book totals: bit-equal / values |",
               "|---|---|---|"]
-        for k, r in v.items():
+        for k, x in v.items():
             if k == "perturbed":
                 continue
-            if "error" in r:
-                L.append(f"| {k} | ERROR: {r['error']} | |")
+            if "error" in x:
+                L.append(f"| {k} | ERROR: {x['error']} | |")
                 continue
-            sh = r.get("shipped")
-            s1 = (f"{'PASS' if sh['check_myga']['pass'] else 'FAIL'} ({sh['bit_equal']} / {sh['values']})" if sh else "(run at 1 thread)")
-            tm = r["timing"]
-            L.append(f"| {k} | {s1} | {'PASS' if tm['check_myga']['pass'] else 'FAIL'} ({tm['bit_equal']} / {tm['values']}, "
-                     f"max abs diff {tm['max_abs_diff']:.2e}) |")
+            sh = x.get("shipped")
+            s1 = (f"{'PASS' if sh["checker"]['pass'] else 'FAIL'} ({sh['bit_equal']:,} / {sh['values']:,})"
+                  if sh else "(run at 1 thread)")
+            tm = x["timing"]
+            L.append(f"| {k} | {s1} | {'PASS' if tm["checker"]['pass'] else 'FAIL'} ({tm['bit_equal']:,} / "
+                     f"{tm['values']:,}; max abs diff {tm['max_abs_diff']:.1e}) |")
         p = v.get("perturbed", {})
         if p and "book" in p:
-            L += ["", f"Perturbed book (reference: the recursive form): per policy on {p['book']['per_policy_check']} "
-                  f"policies, totals on {p['book']['totals_check']}; horizons {p['book']['horizon_range']}; "
-                  f"policies with an error in the reference: {p['book']['policies_with_error_in_reference']}.", "",
-                  "| back end | per policy (bit-equal / values) | totals (bit-equal / values) | error counts match |",
-                  "|---|---|---|---|"]
-            for k, r in p.items():
+            L += ["", f"Perturbed book (reference: the recursive form): per policy on {p['book']['per_policy_check']:,} "
+                  f"policies, totals on {p['book']['totals_check']:,}; horizons {p['book']['horizon_range']}."]
+            for k, x in p.items():
                 if k == "book":
                     continue
-                if "error" in r:
-                    L.append(f"| {k} | ERROR: {r['error']} | | |")
-                    continue
-                L.append(f"| {k} | {'pass' if r['per_policy']['pass'] else 'FAIL'} ({r['per_policy']['bit_equal']} / "
-                         f"{r['per_policy']['values']}) | {'pass' if r['totals']['pass'] else 'FAIL'} "
-                         f"({r['totals']['bit_equal']} / {r['totals']['values']}) | {r['errors_match']} |")
+                if "error" in x:
+                    L.append(f"- {k}: ERROR {x['error']}")
+                else:
+                    L.append(f"- {k}: per policy {'pass' if x['per_policy']['pass'] else 'FAIL'} "
+                             f"({x['per_policy']['bit_equal']:,} / {x['per_policy']['values']:,} bit-equal), totals "
+                             f"{'pass' if x['totals']['pass'] else 'FAIL'} ({x['totals']['bit_equal']:,} / "
+                             f"{x['totals']['values']:,}), error counts equal: {x['errors_match']}")
         L.append("")
-    cd = res.get("change_demo") or {}
-    if "edit_s" in cd:
-        L += ["## Formula change (relationship style kept): av_pp gets a charge of 2.5 per month", "",
-              "| step | seconds |", "|---|---|", f"| edit one line of the av_pp formula | {cd['edit_s']:.3f} |",
-              f"| regenerate (schedule + emit) | {cd['regenerate_s']:.2f} |"]
-        for k, v in cd["compile_s"].items():
-            L.append(f"| compile {k} | {v:.2f} |")
-        L += [f"| re-run the 11,200-policy book, loop_cpu 1 thread | {cd['rerun_loop_cpu_s']:.2f} |",
-              f"| re-run, recursive 1 thread | {cd['rerun_recursive_s']:.2f} |", "",
-              f"Generated kernel: {cd['generated_diff_lines']} lines changed (the formula comment and the one "
-              f"assignment). Loop against recursive after the change: {cd['loop_vs_recursive_after_change']['bit_equal']}"
-              f" of {cd['loop_vs_recursive_after_change']['values']} totals bit-equal; "
-              f"{cd['moved_vs_original_reference']['values_changed']} totals differ from the unchanged model.", ""]
-    rows = res.get("benchmark") or []
+    rows = r.get("benchmark") or []
     if rows:
-        L += ["## Benchmark", "",
-              "Time of one run over the book (inputs loaded, library built). best = best of the warm runs; "
-              "ns/cell = best time / (Cells in formulas x policy-months), the nominal count (the loop form "
-              "computes fewer values; see REPORT.md). Speed-up: recursive time / this time, same book and threads.", "",
-              "| book | policies | back end | threads | load s | first run s | best s (reps) | policies/s | ns/cell | "
-              "speed-up | peak host MB | device MB (alloc / used) |",
-              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
-        ref = {(r["book"], r["size"], r["threads"]): r["best_s"] for r in rows
-               if r.get("backend") == "recursive" and "best_s" in r}
-        ref1 = {(r["book"], r["size"]): r["best_s"] for r in rows
-                if r.get("backend") == "recursive" and "best_s" in r and r["threads"] == 1}
-        for r in rows:
-            if "error" in r:
-                L.append(f"| {r.get('book')} | {r.get('size')} | {r.get('backend')} | {r.get('threads')} | ERROR: "
-                         f"{r['error']} |||||||")
+        L += ["| timing book | back end | threads | load s | first run s | best s (samples x runs) | policies/s | "
+              "ns / nominal Cell value | loop speed-up | peak host MB |", "|---|---|---|---|---|---|---|---|---|---|"]
+        ref = {x["threads"]: x["best_s"] for x in rows if x.get("backend") == "recursive" and "best_s" in x}
+        for x in rows:
+            if "error" in x:
+                L.append(f"| | {x.get('backend')} | {x.get('threads')} | ERROR: {x['error']} ||||||")
                 continue
-            be = r["backend"] + (f" (block {r['block']})" if r["backend"] == "loop_gpu" else "")
-            if r["backend"] == "loop_gpu":
-                base = ref.get((r["book"], r["size"], max([k[2] for k in ref if k[:2] == (r["book"], r["size"])] or [1])))
-                sp = (f"{base / r['best_s']:.1f} vs all-core recursive" if base else "")
-                if (r["book"], r["size"]) in ref1:
-                    sp += f"; {ref1[(r['book'], r['size'])] / r['best_s']:.1f} vs 1-thread"
-            else:
-                base = ref.get((r["book"], r["size"], r["threads"]))
-                sp = f"{base / r['best_s']:.2f}" if base else ""
-            g = r.get("gpu", {})
-            dev = f"{g['device_alloc_mb']:.0f} / {g['device_used_mb']:.0f}" if g else ""
-            L.append(f"| {r['book']} | {r['size']:,} | {be} | {r['threads'] if r['backend'] != 'loop_gpu' else 'GPU'} | "
-                     f"{r['load_inputs_s']:.3f} | {r['first_run_s']:.3f} | {r['best_s']:.3f} ({r['reps']}) | "
-                     f"{r['policies_per_s']:,.0f} | {r['ns_per_nominal_cell_value']:.3f} | {sp} | "
-                     f"{r['peak_rss_mb']:.0f} | {dev} |")
+            sp_ = f"{ref[x['threads']] / x['best_s']:.2f}" if x["threads"] in ref and x["backend"] != "recursive" else ""
+            L.append(f"| {x['size']:,} | {x['backend']} | {x['threads']} | {x['load_inputs_s']:.3f} | "
+                     f"{x['first_run_s']:.3f} | {x['best_s']:.4f} ({x['reps']} x {x['runs_per_sample']}) | "
+                     f"{x['policies_per_s']:,.0f} | {x['ns_per_nominal_cell_value']:.3f} | {sp_} | {x['peak_rss_mb']:.0f} |")
         L.append("")
-        bad = [r for r in rows if "check_vs_reference" in r and not r["check_vs_reference"]["pass"]]
-        L.append("Every repeated-book run's totals were checked against the exact totals of the references: " +
-                 ("all within tolerance." if not bad else f"{len(bad)} FAILED."))
+    cd = r.get("change_demo") or {}
+    if "edit_s" in cd:
+        L += [f"Formula change ({cd['change']['cell']}: `{cd['change']['before']}` -> `{cd['change']['after']}`): "
+              f"edit {cd['edit_s']:.3f} s, regenerate {cd['regenerate_s']:.2f} s, compile "
+              + ", ".join(f"{k} {w:.2f} s" for k, w in cd["compile_s"].items())
+              + f", re-run the timing book loop_cpu {cd['rerun_loop_cpu_s']:.2f} s (recursive "
+              f"{cd['rerun_recursive_s']:.2f} s). Generated kernel: {cd['generated_diff_lines']} lines changed. Loop "
+              f"against recursive after the change: {cd['loop_vs_recursive_after_change']['bit_equal']:,} of "
+              f"{cd['loop_vs_recursive_after_change']['values']:,} totals bit-equal; "
+              f"{cd['moved_vs_original_reference']['values_changed']:,} totals moved.", ""]
+    return L
+
+
+def summary_table(res):
+    L = ["## Summary across the models (timing books, this machine)", "",
+         "| model | Cells (adjusted) | per month / constants | carried state, bytes per policy | generated loop lines | "
+         "generate s | compile loop / recursive s | recursive 1 thread s | loop 1 thread s | ratio 1 thread | "
+         "recursive all cores s | loop all cores s | ratio all cores | loop ns / Cell value (1 thread) | peak MB loop / recursive |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for name, r in res.get("models", {}).items():
+        b, rows, sch = r.get("build") or {}, r.get("benchmark") or [], r.get("schedule") or {}
+        if "stats" not in b:
+            L.append(f"| {name} | build failed |||||||||||||| ")
+            continue
+        g = {(x["backend"], x["threads"]): x for x in rows if "best_s" in x}
+        th = sorted({x["threads"] for x in rows if "best_s" in x})
+        hi = th[-1] if th else 1
+        def bs(k, t):
+            return f"{g[(k, t)]['best_s']:.3f}" if (k, t) in g else ""
+        def ratio(t):
+            return f"{g[('recursive', t)]['best_s'] / g[('loop_cpu', t)]['best_s']:.2f}" if ("recursive", t) in g and ("loop_cpu", t) in g else ""
+        st = b["stats"]
+        L.append(f"| {name} | {st['cells']} ({sch.get('adjusted', 0)}) | {st['assignments_per_month']} / "
+                 f"{st['constants_per_policy']} | {sch.get('state_bytes')} | {b['lines'].get('kernel_body.h')} | "
+                 f"{b['generate_s']:.2f} | {b['backends'].get('loop_cpu', {}).get('compile_s', 0):.2f} / "
+                 f"{b['backends'].get('recursive', {}).get('compile_s', 0):.2f} | {bs('recursive', 1)} | {bs('loop_cpu', 1)} | "
+                 f"{ratio(1)} | {bs('recursive', hi)} | {bs('loop_cpu', hi)} | {ratio(hi)} | "
+                 + (f"{g[('loop_cpu', 1)]['ns_per_nominal_cell_value']:.3f}" if ("loop_cpu", 1) in g else "")
+                 + " | " + (f"{g[('loop_cpu', 1)]['peak_rss_mb']:.0f} / {g[('recursive', 1)]['peak_rss_mb']:.0f}"
+                            if ("loop_cpu", 1) in g and ("recursive", 1) in g else "") + " |")
+    return L
+
+
+def table(res):
+    env = res.get("environment", {})
+    L = ["# Loop pilot: results", "",
+         f"Machine: {env.get('cpu_model')}, {env.get('logical_cpus')} logical CPUs"
+         f"{', ' + str(env.get('physical_cores')) + ' physical cores' if env.get('physical_cores') else ''}; "
+         f"{env.get('os')}; Python {env.get('versions', {}).get('python')}; compiler "
+         f"{next(iter(res.get('models', {}).values()), {}).get('build', {}).get('compiler_version')}; run {env.get('date_utc')}.",
+         "",
+         "Times are of one run over the book, inputs loaded and library built; best of the timed samples, a sample "
+         "repeating a short run until it lasts at least the minimum sample time, divided by the count. ns / nominal "
+         "Cell value = best time / (Cells in the model's formulas x policy-months): the nominal count (the loop form "
+         "computes fewer values: see REPORT.md). Loop speed-up = recursive time / loop time, same threads.", ""]
+    L += summary_table(res) + [""]
+    for name, r in res.get("models", {}).items():
+        L += model_table(name, r)
     return "\n".join(L) + "\n"
+
+
+def schedule_facts(build):
+    """Carried state and adjustments, from the generated schedule.json."""
+    m = json.load(open(os.path.join(build, "generated", "schedule.json")))
+    rows = [c for c in m["constructs"] if c.get("history")]
+    slots = sum(c["history"] for c in rows)
+    return {"state_cells": len(rows), "state_slots": slots,
+            "state_bytes": sum(c["history"] * (1 if c["type"] == "b" else 8) for c in rows),
+            "adjusted": len([c for c in m.get("adjusted_cells", []) if c in m.get("original_cells", m.get("adjusted_cells"))]),
+            "adjusted_cells": m.get("adjusted_cells", [])}
 
 
 def scrub_text(text):
@@ -339,87 +352,96 @@ def scrub_files(paths):
 def main():
     global LOG
     import argparse
+    from pilot.models import spec, MODELS
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "results"))
     ap.add_argument("--build", default=os.path.join(ROOT, "build"))
+    ap.add_argument("--models", default=",".join(MODELS))
     ap.add_argument("--compiler", default=None)
     ap.add_argument("--second-compiler", default=None, help="also build and verify with this compiler")
-    ap.add_argument("--gpu-route", default="auto")
-    ap.add_argument("--sizes", default="11200,100000,1000000")
-    ap.add_argument("--perturbed-size", type=int, default=100000)
-    ap.add_argument("--block-sweep", default="64,256")
+    ap.add_argument("--gpu-route", default="none", help="parked: cupy | driver | sim | auto")
     ap.add_argument("--reps", type=int, default=5)
-    ap.add_argument("--max-rep-s", type=float, default=0.0)
-    ap.add_argument("--quick", action="store_true", help="sizes 11200 and 100000, 3 reps, no block sweep")
+    ap.add_argument("--min-sample-s", type=float, default=0.5)
     ap.add_argument("--skip-bench", action="store_true")
-    ap.add_argument("--setup-log", default=None, help="log of the set-up script, copied into pilot_log.txt")
-    ap.add_argument("--setup-json", default=None, help="set-up record of the set-up script, kept in the results")
+    ap.add_argument("--setup-log", default=None)
+    ap.add_argument("--setup-json", default=None)
     a = ap.parse_args()
-    a.sizes = [int(x) for x in a.sizes.split(",") if x]
-    a.block_sweep = [int(x) for x in a.block_sweep.split(",") if x]
-    if a.quick:
-        a.sizes, a.reps, a.block_sweep = [s for s in a.sizes if s <= 100000], 3, []
     os.makedirs(a.out, exist_ok=True)
     LOG = os.path.join(a.out, "pilot_log.txt")
     open(LOG, "w").close()
-    res = {"args": {k: v for k, v in vars(a).items()}}
-    t_all = time.perf_counter()
+    res = {"args": {k: v for k, v in vars(a).items()}, "models": {}}
     if a.setup_log and os.path.isfile(a.setup_log):
         with open(LOG, "a", encoding="utf-8") as f:
-            f.write("=== set-up (run_pilot.ps1) ===\n" + open(a.setup_log, encoding="utf-8-sig", errors="replace").read()
-                    + "\n=== pilot ===\n")
+            f.write("=== set-up ===\n" + open(a.setup_log, encoding="utf-8-sig", errors="replace").read() + "\n=== pilot ===\n")
     if a.setup_json and os.path.isfile(a.setup_json):
         try:
             res["setup"] = json.load(open(a.setup_json, encoding="utf-8-sig"))
         except Exception as e:
             res["setup"] = {"error": f"unreadable: {e}"}
-    log(f"loop-GPU pilot: out {a.out}")
+    t_all = time.perf_counter()
+    log(f"loop pilot: models {a.models}; out {a.out}")
     env = step("environment", environment, res)
     log(json.dumps(env, indent=1))
     from pilot.build import build_all
-    b = step("build", lambda: build_all(a.build, a.compiler, strict=True), res)
-    if b:
-        log(f"build: generate {b['generate_s']:.2f} s; " + "; ".join(
+    from pilot.harness import verify
+    ncpu = os.cpu_count() or 1
+    for name in [m for m in a.models.split(",") if m]:
+        sp = spec(name)
+        r = res["models"].setdefault(name, {})
+        bdir = os.path.join(a.build, name)
+        odir = os.path.join(a.out, name)
+        log(f"===== {name}: {sp.cfg.get('_comment', '')}")
+        b = step(f"{name}: build", lambda: build_all(bdir, a.compiler, cfg_path=sp.cfg_path, strict=True), r)
+        r["build"] = r.pop(f"{name}: build")
+        if not b or "error" in r["build"]:
+            log(f"{name}: build failed; next model")
+            continue
+        r["schedule"] = schedule_facts(bdir)
+        if sp.adjustments:
+            orig = set(json.load(open(os.path.join(sp.input_dir, "formulas.json")))[sp.cfg["space"]])
+            adj = set(sp.adjustments["cells"])
+            r["schedule"]["adjusted"] = len(adj & orig)
+            r["schedule"]["added"] = len(adj - orig)
+        log(f"{name}: generate {b['generate_s']:.2f} s; " + "; ".join(
             f"{k} compile {v['compile_s']:.2f} s, strict {'ok' if v['strict']['ok'] else 'FAILED'} "
-            f"({v['strict']['warnings']} warnings)" for k, v in b["backends"].items()))
+            f"({v['strict']['warnings']} warnings)" for k, v in b["backends"].items()) + f"; {b['stats']}")
         for k, v in b["backends"].items():
             if not v["strict"]["ok"] or v["strict"]["warnings"]:
                 log(f"strict check {k}:\n{v['strict']['messages']}")
-    if not b:
-        log("build failed: nothing else can run (the C compiler builds the CPU back ends and the helper library "
-            "that gives the policies' horizons; see the build error above)")
-    else:
+        names = ["recursive", "loop_cpu"]
         if a.second_compiler:
-            b2dir = a.build + "_" + a.second_compiler
-            b2 = step("build_second_compiler", lambda: build_all(b2dir, a.second_compiler, strict=True), res)
-            if b2:
-                from pilot.harness import verify
-                step("verify_second_compiler", lambda: verify(b2dir, ["recursive", "loop_cpu", "loop_gpu_sim"],
-                                                              os.path.join(a.out, "check_" + a.second_compiler),
-                                                              log=log, perturbed_tot=20000), res)
-        routes = {"auto": ["cupy", "driver"], "none": []}.get(a.gpu_route, [a.gpu_route])
-        gs = step("gpu_setup", lambda: gpu_setup(a.build, routes), res) if routes else {"tried": {}, "route": None}
-        res["gpu_setup"] = gs
-        groute = gs["route"] if gs else None
-        if routes and not groute:
-            log("GPU route could not be set up: the CPU back ends still run; see gpu_setup in the results")
-        from pilot.harness import verify
-        names = ["recursive", "loop_cpu", "loop_gpu_sim"] + (["loop_gpu"] if groute and groute != "sim" else [])
-        step("verify", lambda: verify(a.build, names, os.path.join(a.out, "check"), route=groute, log=log), res)
-        from pilot import change_demo
-        step("change_demo", lambda: {k: v for k, v in change_demo.run(os.path.join(a.build, "change_demo"),
-                                                                      a.compiler, log=log).items()
-                                     if k != "generated_diff"}, res)
+            b2dir = bdir + "_" + a.second_compiler
+            b2 = step(f"{name}: build ({a.second_compiler})", lambda: build_all(b2dir, a.second_compiler, cfg_path=sp.cfg_path,
+                                                                                 which=("loop_cpu", "recursive"), strict=True), r)
+            if b2 and "error" not in b2:
+                step(f"{name}: verify ({a.second_compiler})", lambda: verify(sp, b2dir, names, os.path.join(odir, "check_" + a.second_compiler),
+                                                                             log=log, perturbed_tot=sp.timing_policies), r)
+        groute = None
+        if a.gpu_route != "none":
+            routes = {"auto": ["cupy", "driver"]}.get(a.gpu_route, [a.gpu_route])
+            gs = step(f"{name}: gpu_setup (parked)", lambda: gpu_setup(bdir, routes), r)
+            groute = gs["route"] if gs else None
+            names = names + (["loop_gpu"] if groute and groute != "sim" else ["loop_gpu_sim"])
+        r["verify"] = step(f"{name}: verify", lambda: verify(sp, bdir, names, os.path.join(odir, "check"), route=groute,
+                                                             log=log, perturbed_tot=sp.timing_policies), r)
+        r.pop(f"{name}: verify", None)
+        if name == "myga":
+            from pilot import change_demo
+            r["change_demo"] = step(f"{name}: change_demo", lambda: {k: v for k, v in change_demo.run(
+                os.path.join(bdir, "change_demo"), a.compiler, log=log).items() if k != "generated_diff"}, r)
+            r.pop(f"{name}: change_demo", None)
         if not a.skip_bench:
-            step("benchmark", lambda: benchmark(a.build, a, groute, os.cpu_count() or 1), res)
+            r["benchmark"] = step(f"{name}: benchmark", lambda: benchmark(sp, bdir, a, groute, ncpu), r)
+            r.pop(f"{name}: benchmark", None)
+        with open(os.path.join(a.out, "pilot_results.json"), "w") as f:
+            json.dump(res, f, indent=1, default=str)
     res["total_s"] = time.perf_counter() - t_all
     with open(os.path.join(a.out, "pilot_results.json"), "w") as f:
         json.dump(res, f, indent=1, default=str)
     with open(os.path.join(a.out, "pilot_table.md"), "w", encoding="utf-8") as f:
         f.write(table(res))
     log(f"done in {res['total_s']:.0f} s: {a.out}/pilot_results.json, pilot_table.md, pilot_log.txt")
-    scrub_files([os.path.join(a.out, f) for f in ("pilot_results.json", "pilot_table.md", "pilot_log.txt",
-                                                  "pilot_setup_log.txt", "pilot_setup.json")] +
+    scrub_files([os.path.join(a.out, f) for f in ("pilot_results.json", "pilot_table.md", "pilot_log.txt")] +
                 ([a.setup_log] if a.setup_log else []) + ([a.setup_json] if a.setup_json else []))
 
 

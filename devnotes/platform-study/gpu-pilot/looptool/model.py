@@ -59,16 +59,25 @@ class Model:
         f = J(cfg.get("formulas", "formulas.json"))
         space = cfg["space"]
         self.time_param, self.item_param = cfg["time_param"], cfg["item_param"]
-        self.cells = {n: Cell(n, s, self.time_param) for n, s in f[space].items()}
-        self.order = list(f[space].keys())
+        srcs = dict(f[space])
+        # adjusted Cells: a file of {cell: new source} beside the configuration, replacing those Cells' formulas
+        self.adjusted = {}
+        if cfg.get("adjustments"):
+            adj = json.load(open(os.path.join(base_dir, cfg["adjustments"])))
+            for n, src in adj["cells"].items():
+                self.adjusted[n] = {"original": srcs.get(n), "adjusted": src}
+                srcs[n] = src
+        self.sources = srcs
+        self.cells = {n: Cell(n, s, self.time_param) for n, s in srcs.items()}
+        self.order = list(srcs.keys())
         self.refs = {}
         for k, v in J("refs.json")["refs"].items():
             kind, val = v["kind"], v["value"]
-            self.refs[k] = {"int": int, "bool": bool, "float": float.fromhex}[kind](val)
+            self.refs[k] = {"int": int, "bool": bool, "float": float.fromhex, "inttuple": tuple}[kind](val)
         self.data = J("data.json")
         res = J(cfg.get("results", "results.json"))
         self.quantities = res["quantities"]
-        self.calls = res["calls"]
+        self.calls = res.get("calls") or {q: [q] for q in self.quantities}
         self.T = res["T"]
         self.horizon_cell = cfg["horizon_cell"]
 
@@ -254,7 +263,8 @@ def specialise(model, problems):
     for q in model.quantities:
         call = model.calls[q]
         callee, extra = call[0], call[1:]
-        nodes = [None] + [Folder.const(model.refs[e], e) for e in extra]
+        nodes = [None] + [Folder.const(model.refs[e], e) if isinstance(e, str) else Folder.const(e, str(e))
+                          for e in extra]
         k = key_for(callee, nodes, "results")
         roots[q] = ensure(k)
     ensure((model.horizon_cell, (), ()))
@@ -352,6 +362,7 @@ class TypeInfer:
                     for a in n.args: r = join(r, T(a))
                     return r
                 if f.id == "abs": return T(n.args[0])
+                if f.id == "round": return F if len(n.args) == 2 else I
                 if f.id in self.m.cells:
                     k = getattr(n, "_inst", None)
                     if k is not None and k in self.insts:
