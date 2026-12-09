@@ -1,6 +1,6 @@
 # Milestone II execution log
 
-Plan: `../../PLAN-M2.md` (v7). Owner approved proceeding on 2026-12-08. Layout of this record: `README.md`.
+Plan: `../../PLAN-M2.md` (version 11, 2026-12-09; work packages W0 to W13). Owner approved proceeding on 2026-12-08. Layout of this record: `README.md`.
 
 | Item | Worker | State | Result |
 |---|---|---|---|
@@ -15,3 +15,10 @@ Plan: `../../PLAN-M2.md` (v7). Owner approved proceeding on 2026-12-08. Layout o
 | P1c assembly with modelx's own interfaces (N1, N2, N3), on stubs | S1 | done, reviewed | `p1/s2`; template built from base Spaces recommended |
 | P1c assembly by `import_module`, `new_space`, `copy` only, on stubs | S1 | done, reviewed | `p1/s3`; block modules plus `bases` recommended |
 | Native-execution analysis and plan from the DV01 SEC model (owner direction) | analyst | done, reviewed | `devnotes/alm/NATIVE-EXECUTION-ANALYSIS.md`; samples in `experiments/m2/native/` |
+| Stage 0a stripped-down DV01 (`dv01_sec_lite`) | S0a | done, reviewed | `s0a/RECORD.md`; build 52.8 s, run 0.022 to 0.055 s |
+| Native stage 1: kernel-held book and per-instrument Cells on the real kernel | N1 | done, reviewed | `n1/RECORD.md` |
+| Bermuda solve as item trials, guards, no Python per month | N2 | done, reviewed | `n2/RECORD.md`; 0.861 s one core, path given |
+| One-way liability link to the compiled lite DV01 | N3 | done, reviewed | `n3/RECORD.md` |
+| Plan version 10, independent critique, version 11 | drafter, critic, editor | done | `PLAN-M2.md`, `reviews/CRITIQUE-M2-plan-v10.md` |
+| W1a/W1b kernel book on the real state | W1 | running | `w1/` |
+| W6 fair comparison of forms K, C and K+ | W6 | running | `w6/` |

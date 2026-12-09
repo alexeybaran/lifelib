@@ -168,3 +168,30 @@ figures (`parts.json`); E15, E16, E19, E20 (n2); E21 to E26 (n3); E29 (f8); row 
 
 `p1` raw files other than f8; `pc*` raw files; E30 to E33, E36, E37; `m2opt`; whether compiled items can be
 deleted; OpenBLAS on other CPUs; RESULTS-M1 in depth.
+
+## Dispositions (orchestrator)
+
+Applied in `PLAN-M2.md` version 11 (2026-12-09). Rows #1 to #28 keep v10's numbers; #29 to #36 are new.
+
+| Finding | Disposition | What changed in the plan |
+|---|---|---|
+| B1 | Accepted | New row #29 "Numerical contract" with options (a) Milestone I's order exactly (set-order emulation, OpenBLAS `ddot` by path, vtable slot; `kbook.pyx:18-84`) and (b) a library-defined plain-loop order. States that (a) conflicts with direction 4 and biases #2. New D8; recommendation (b), (a) as a test mode; default: proofs through Gate 1 stay on (a) where built, W6 runs both forms under (b) with its own plain reference, Gate 1 presents both. Risk added; section 7 proof rules per contract; W7 builds a (b) mode of the real kernel |
+| B2 | Accepted | #2 options K, C, K+ (formula-backed detail Cells on request); part-by-part limit stated. W6 rewritten (size L): all of form C native, no evaluation of unheld slots, rebuild per book size stated, maximum ranges tried; one quiet campaign (machine idle, load recorded), compiled, exported, live, 100 and 5,000, first run and repeat, whole run with path and load; parts by counters or labelled instruction shares; scorecard. W1's head start stated as a known bias; #2 not closed before W6 reports. E8 marked apportioned (A), 21x repeat, 34x first run |
+| M1 | Accepted | D3 rewritten as a proposal: kernel form wins only if the whole run is at least 2x faster on the repeat at 5,000 and saves at least 5 % of first-run wall, in the W6 campaign; scorecard beside it; owner confirms. Section 7 "for #2, D3 applies" |
+| M2 | Accepted | #9 options add the rule as compiled Cells or kernel (Python callable for prototyping, 5j); #8 marks Python functions as prototyping. W3 builds the rule both ways and measures both; solver call stays Python; problem assembly measured natively and in Python |
+| M3 | Accepted | Bermuda reported path given (0.861 s, N2) and fresh process (not measured; 1.3 to 1.6 s marked inferred). New D9; default: path given reported as met, W2 works on the fresh-process figure. K1 restated as a difference of scope. Parts 7 and 8 defined by named steps (section 6) |
+| M4 | Accepted | W5 method: per-part counters in a timing build (overhead reported), wall total from an untimed build, inseparable parts merged, never apportioned. Section 7 timing rule rewritten |
+| M5 | Accepted | "No Python" list adds `PyTuple_New`, `PyDict_*`, `_Py_dict_lookup`, `PyErr_Occurred`, attribute lookups, `PyObject_GetBuffer`; any other libpython call listed and justified |
+| M6 | Accepted | New rows #30 public interface, #31 item lifecycle and memory release (spike in W2), #32 time grid, #33 data model, #34 no C compiler (W7, W10), #35 testing, debugging, versioning, #36 revaluation at a node. #20 adds scenario axis in kernels and native collect over path items. New W13 (design notes by the orchestrator) |
+| M7 | Accepted | Table "Earlier findings and their status" in section 2: v9 adoption rule restated in #6; native critique 13 and B3a restored via #2, W6, D3; section 6 targets reset after W5 Gate 1, part 8 flagged probably out of reach with the reason |
+| M8 | Accepted | #4 and #5 Provisional; #4 depends on wheels (W7); #5 lists a compiler clear operation sized in W7 |
+| M9 | Accepted | New W0 merges N1 form K, N2 K2 and N3 link; `kbook.pyx` owned by W1 until merged, then W2; W2 depends on W0. W1 split into W1a (running) and W1b (same worker, one brief). W2, W7 sized L. W5 owns the 1,000 sample. Four-core jobs only while the other slot is not timing. Gate failure table added. Sequencing updated (W0 step 3, W6 slot B first, W13 step 7) |
+| m1 | Accepted | E8: 21x on the repeat, 34x on the first run |
+| m2 | Accepted | Simple repeat total target set to 0.35 s (sum of the parts), with the reason |
+| m3 | Accepted | Old K4 removed, K5 to K10 renumbered K4 to K9; K2 corrected (N2 allocates no context memos) |
+| m4 | Accepted | #3, E16 and section 7 state that no kernel carries the free-threading directive yet and E16 ran with `-X gil=0`; W7 adds it |
+| m5 | Accepted | D2 reframed: trials bit-equal at given amounts either way; recommendation and default the 1e-7 solve, f10's digits reported beside it; #12 updated |
+| m6 | Accepted | D4 default states that it narrows v9 #19 and that the owner can restore it |
+| m7 | Accepted | New D10; default: a small outsider test stays in W10 as v9 had it; documentation and allocation study proposed for Milestone III |
+| m8 | Accepted | Section 1: `STATUS.md` and the `decisions/M2-architecture.md` skeleton to be brought in line by the orchestrator (not done in this edit) |
+| m9 | Accepted | E8 and N1-based part figures in section 6 marked "A" (apportioned); legend added |
