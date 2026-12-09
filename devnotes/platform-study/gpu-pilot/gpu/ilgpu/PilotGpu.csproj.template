@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Route b: one model and precision for ILGPU. ILGPU compiles the kernels at run time (PTX for the GPU); it needs
+       the NVIDIA driver only, no CUDA Toolkit. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Optimize>true</Optimize>
+    <AssemblyName>PilotGpu</AssemblyName>
+    <NoWarn>CS8981;CS0162;CS0164;CS0219;CS0168;IDE0059;CS0108;CS8632;CS0649</NoWarn>
+    <DefineConstants>$(DefineConstants);@DEFINES@</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ILGPU" Version="1.5.3" />
+    <PackageReference Include="ILGPU.Algorithms" Version="1.5.3" />
+    <Compile Include="@ROOT@/dotnet/Runtime/Data.cs" />
+    <Compile Include="@ROOT@/gpu/ilgpu/PyG.cs" />
+    <Compile Include="@ROOT@/gpu/ilgpu/Kernel.cs" />
+    <Compile Include="@ROOT@/gpu/ilgpu/Program.cs" />
+  </ItemGroup>
+</Project>

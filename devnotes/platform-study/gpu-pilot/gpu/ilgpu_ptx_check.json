@@ -1,0 +1,155 @@
+{
+ "note": "No GPU: ILGPU's PTX back end run directly (PTXBackend), PTX assembled by nvJitLink.",
+ "cases": [
+  {
+   "model": "myga",
+   "precision": "float64",
+   "arch": "sm_86",
+   "MainKernel_compile_s": 1.4912415,
+   "MainKernel_ptx_lines": 18084,
+   "ReduceKernel_compile_s": 0.004295,
+   "ReduceKernel_ptx_lines": 77,
+   "MainKernel": {
+    "assembled": true,
+    "cubin_bytes": 238880,
+    "stack_bytes": 424,
+    "spill_stores": 0,
+    "spill_loads": 0,
+    "registers": 255
+   },
+   "ReduceKernel": {
+    "assembled": true,
+    "cubin_bytes": 4008,
+    "stack_bytes": 0,
+    "spill_stores": 0,
+    "spill_loads": 0,
+    "registers": 16
+   }
+  },
+  {
+   "model": "myga",
+   "precision": "float32",
+   "arch": "sm_86",
+   "MainKernel_compile_s": 1.8139952,
+   "MainKernel_ptx_lines": 12824,
+   "ReduceKernel_compile_s": 0.0059995,
+   "ReduceKernel_ptx_lines": 77,
+   "MainKernel": {
+    "assembled": true,
+    "cubin_bytes": 163040,
+    "stack_bytes": 216,
+    "spill_stores": 0,
+    "spill_loads": 0,
+    "registers": 208
+   },
+   "ReduceKernel": {
+    "assembled": true,
+    "cubin_bytes": 4008,
+    "stack_bytes": 0,
+    "spill_stores": 0,
+    "spill_loads": 0,
+    "registers": 16
+   }
+  },
+  {
+   "model": "ulsg",
+   "precision": "float64",
+   "arch": "sm_86",
+   "MainKernel_compile_s": 0.8367545,
+   "MainKernel_ptx_lines": 8305,
+   "ReduceKernel_compile_s": 0.0046265,
+   "ReduceKernel_ptx_lines": 77,
+   "MainKernel": {
+    "assembled": true,
+    "cubin_bytes": 113056,
+    "stack_bytes": 872,
+    "spill_stores": 0,
+    "spill_loads": 0,
+    "registers": 232
+   },
+   "ReduceKernel": {
+    "assembled": true,
+    "cubin_bytes": 4136,
+    "stack_bytes": 0,
+    "spill_stores": 0,
+    "spill_loads": 0,
+    "registers": 18
+   }
+  },
+  {
+   "model": "ulsg",
+   "precision": "float32",
+   "arch": "sm_86",
+   "MainKernel_compile_s": 0.8562913,
+   "MainKernel_ptx_lines": 4405,
+   "ReduceKernel_compile_s": 0.0053854,
+   "ReduceKernel_ptx_lines": 77,
+   "MainKernel": {
+    "assembled": true,
+    "cubin_bytes": 61472,
+    "stack_bytes": 472,
+    "spill_stores": 0,
+    "spill_loads": 0,
+    "registers": 199
+   },
+   "ReduceKernel": {
+    "assembled": true,
+    "cubin_bytes": 4136,
+    "stack_bytes": 0,
+    "spill_stores": 0,
+    "spill_loads": 0,
+    "registers": 18
+   }
+  },
+  {
+   "model": "va",
+   "precision": "float64",
+   "arch": "sm_86",
+   "MainKernel_compile_s": 8.0616574,
+   "MainKernel_ptx_lines": 46397,
+   "ReduceKernel_compile_s": 0.0074698,
+   "ReduceKernel_ptx_lines": 77,
+   "MainKernel": {
+    "assembled": true,
+    "cubin_bytes": 506784,
+    "stack_bytes": 3168,
+    "spill_stores": 0,
+    "spill_loads": 0,
+    "registers": 255
+   },
+   "ReduceKernel": {
+    "assembled": true,
+    "cubin_bytes": 4136,
+    "stack_bytes": 0,
+    "spill_stores": 0,
+    "spill_loads": 0,
+    "registers": 18
+   }
+  },
+  {
+   "model": "va",
+   "precision": "float32",
+   "arch": "sm_86",
+   "MainKernel_compile_s": 8.7761919,
+   "MainKernel_ptx_lines": 42491,
+   "ReduceKernel_compile_s": 0.0068336,
+   "ReduceKernel_ptx_lines": 77,
+   "MainKernel": {
+    "assembled": true,
+    "cubin_bytes": 446496,
+    "stack_bytes": 1800,
+    "spill_stores": 0,
+    "spill_loads": 0,
+    "registers": 255
+   },
+   "ReduceKernel": {
+    "assembled": true,
+    "cubin_bytes": 4136,
+    "stack_bytes": 0,
+    "spill_stores": 0,
+    "spill_loads": 0,
+    "registers": 18
+   }
+  }
+ ]
+}
