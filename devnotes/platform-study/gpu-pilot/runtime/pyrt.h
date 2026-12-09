@@ -6,6 +6,14 @@
 #define PILOT_DEV static inline
 #endif
 typedef long long i64;
+/* NaN and infinity literals without a header and without a constant division by zero (which MSVC rejects) */
+#ifdef __CUDACC_RTC__
+#define PILOT_NAN __longlong_as_double(0x7ff8000000000000LL)
+#define PILOT_INF __longlong_as_double(0x7ff0000000000000LL)
+#else
+#define PILOT_NAN NAN
+#define PILOT_INF HUGE_VAL
+#endif
 
 #define ERR_INDEX   1    /* table index out of range              */
 #define ERR_DIV0    2    /* division or modulo by zero            */

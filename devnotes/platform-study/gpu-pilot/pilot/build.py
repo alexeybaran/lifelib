@@ -1,6 +1,8 @@
-"""Run the scheduler, write the generated code, assemble the full sources of each back end and compile the CPU ones.
+"""Run the scheduler, write the generated code, assemble the full source of each back end and compile the CPU ones.
 
-python -m pilot.build [--out BUILD_DIR] [--compiler gcc|cl]"""
+    python -m pilot.build [--out BUILD_DIR] [--compiler gcc|clang|cl] [--config model_config.json] [--strict]
+
+Model independent: everything model-specific comes from the configuration file and the model files it names."""
 import json, os, re, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -40,15 +42,10 @@ def generate(gen_dir, cfg_path=None):
 
 
 def assemble(driver, gen_dir, out_path):
+    """Driver text with the run-time helpers and the generated code pasted in (one self-contained source file)."""
     src = open(os.path.join(RUNTIME, driver)).read()
-
-    def inc(m):
-        return open(os.path.join(RUNTIME, m.group(1))).read()
-
-    def gen(m):
-        return open(os.path.join(gen_dir, m.group(1))).read()
-    src = re.sub(r"/\*@INCLUDE ([\w.]+)@\*/", inc, src)
-    src = re.sub(r"/\*@GENERATED ([\w.]+)@\*/", gen, src)
+    src = re.sub(r"/\*@INCLUDE ([\w.]+)@\*/", lambda m: open(os.path.join(RUNTIME, m.group(1))).read(), src)
+    src = re.sub(r"/\*@GENERATED ([\w.]+)@\*/", lambda m: open(os.path.join(gen_dir, m.group(1))).read(), src)
     with open(out_path, "w", newline="\n") as f:
         f.write(src)
     return out_path
@@ -59,21 +56,38 @@ def find_compiler(pref=None):
         return pref
     if os.name == "nt":
         return "cl"
-    return "gcc"
+    return "gcc" if shutil.which("gcc") else "cc"
 
 
 def compile_c(src, lib, compiler):
+    """Shared library from one C file. No fused multiply-add contraction (results comparable bit for bit)."""
     if compiler == "cl":
-        objdir = os.path.dirname(lib)
-        cmd = ["cl", "/nologo", "/O2", "/fp:precise", "/LD", "/TC", src, "/Fe:" + lib, "/Fo:" + objdir + os.sep]
+        objdir = os.path.dirname(os.path.abspath(lib))
+        # /fp:precise: no contraction by default in VS 2022 (no /fp:contract given); /std:c11: ISO C11 mode
+        cmd = ["cl", "/nologo", "/std:c11", "/O2", "/fp:precise", "/LD", "/TC", src, "/Fe:" + lib,
+               "/Fo:" + objdir + os.sep]
     else:
-        cmd = [compiler, "-O2", "-ffp-contract=off", "-fno-fast-math", "-shared", "-fPIC", "-o", lib, src, "-lm"]
+        cmd = [compiler, "-std=c11", "-O2", "-ffp-contract=off", "-fno-fast-math", "-shared", "-fPIC", "-o", lib,
+               src, "-lm"]
     t0 = time.perf_counter()
-    p = subprocess.run(cmd, capture_output=True, text=True)
+    p = subprocess.run(cmd, capture_output=True, text=True, cwd=os.path.dirname(os.path.abspath(lib)))
     dt = time.perf_counter() - t0
     if p.returncode != 0:
         raise RuntimeError(f"compile failed ({' '.join(cmd)}):\n{p.stdout}\n{p.stderr}")
     return dt, " ".join(cmd), (p.stdout + p.stderr).strip()
+
+
+def strict_check(src, compiler):
+    """Syntax-only pass with ISO C flags and every warning: returns (ok, messages)."""
+    if compiler == "cl":
+        cmd = ["cl", "/nologo", "/std:c11", "/Zs", "/W4", "/TC", src]
+    else:
+        cmd = [compiler, "-std=c99", "-pedantic-errors", "-Wall", "-Wextra", "-Wvla", "-Wno-unused-function",
+               "-Wno-unused-parameter", "-fsyntax-only", src]
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    msg = (p.stdout + p.stderr).strip()
+    return {"command": " ".join(cmd), "ok": p.returncode == 0,
+            "warnings": len(re.findall(r"warning", msg)), "messages": msg[:3000]}
 
 
 def compiler_version(compiler):
@@ -91,22 +105,27 @@ LIBEXT = ".dll" if os.name == "nt" else ".so"
 CPU_DRIVERS = {"loop_cpu": "drv_loop_cpu.c", "recursive": "drv_rec_cpu.c", "gpu_shim": "drv_gpu_shim.c"}
 
 
-def build_all(out, compiler=None, which=("loop_cpu", "recursive", "gpu_shim")):
+def build_all(out, compiler=None, which=("loop_cpu", "recursive", "gpu_shim"), cfg_path=None, strict=False):
     compiler = find_compiler(compiler)
+    os.makedirs(out, exist_ok=True)
     gen_dir = os.path.join(out, "generated")
     t0 = time.perf_counter()
-    meta = generate(gen_dir)
+    meta = generate(gen_dir, cfg_path)
     tgen = time.perf_counter() - t0
     res = {"generate_s": tgen, "schedule_s": meta["schedule_s"], "emit_s": meta["emit_s"], "compiler": compiler,
            "compiler_version": compiler_version(compiler), "backends": {}, "stats": meta["stats"],
-           "lines": meta["lines"]}
+           "lines": meta["lines"], "gen_dir": gen_dir}
     for name in which:
         src = assemble(CPU_DRIVERS[name], gen_dir, os.path.join(out, name + ".c"))
         lib = os.path.join(out, name + LIBEXT)
         dt, cmd, msg = compile_c(src, lib, compiler)
         res["backends"][name] = {"compile_s": dt, "command": cmd, "lib": lib, "source_lines":
                                  open(src).read().count("\n"), "compiler_messages": msg[:2000]}
-    assemble("drv_gpu.cu", gen_dir, os.path.join(out, "loop_gpu.cu"))
+        if strict:
+            res["backends"][name]["strict"] = strict_check(src, compiler)
+    cu = assemble("drv_gpu.cu", gen_dir, os.path.join(out, "loop_gpu.cu"))
+    res["gpu_source"] = cu
+    res["gpu_source_lines"] = open(cu).read().count("\n")
     with open(os.path.join(out, "build.json"), "w") as f:
         json.dump(res, f, indent=1)
     return res
@@ -117,8 +136,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "build"))
     ap.add_argument("--compiler", default=None)
+    ap.add_argument("--config", default=None)
+    ap.add_argument("--strict", action="store_true")
     a = ap.parse_args()
-    r = build_all(a.out, a.compiler)
+    r = build_all(a.out, a.compiler, cfg_path=a.config, strict=a.strict)
     print(json.dumps({k: v for k, v in r.items() if k != "backends"}, indent=1))
     for k, v in r["backends"].items():
-        print(k, f"compile {v['compile_s']:.2f} s", v["compiler_messages"][:500])
+        print(k, f"compile {v['compile_s']:.2f} s", v["compiler_messages"][:500],
+              ("strict: ok, %d warnings" % v["strict"]["warnings"] if v.get("strict", {}).get("ok") else
+               ("strict: FAILED\n" + v["strict"]["messages"] if "strict" in v else "")))

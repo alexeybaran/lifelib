@@ -24,12 +24,25 @@ def lit(v):
     if isinstance(v, int):
         return (str(v) + ("LL" if abs(v) >= 2 ** 31 else "")), I
     if isinstance(v, float):
-        if v != v: return "(0.0/0.0)", F
-        if v in (float("inf"), float("-inf")): return ("(1.0/0.0)" if v > 0 else "(-1.0/0.0)"), F
+        if v != v: return "PILOT_NAN", F
+        if v in (float("inf"), float("-inf")): return ("PILOT_INF" if v > 0 else "(-PILOT_INF)"), F
         r = repr(v)
         if "e" not in r and "." not in r: r += ".0"
         return r, F
     raise Unsupported(f"constant {v!r}")
+
+
+def strip_parens(code):
+    """Drop one pair of parentheses enclosing the whole expression (an if test needs none of its own)."""
+    if not (code.startswith("(") and code.endswith(")")):
+        return code
+    depth = 0
+    for i, ch in enumerate(code):
+        depth += ch == "("
+        depth -= ch == ")"
+        if depth == 0 and i < len(code) - 1:
+            return code
+    return code[1:-1]
 
 
 def truth(code, t):
@@ -291,7 +304,7 @@ class Trans:
 
     def if_lines(self, s, then, els, ind):
         c, tc = self.ex(s.test)
-        out = [f"{ind}if ({truth(c, tc)}) {{"] + self.block(then, ind + "    ")
+        out = [f"{ind}if ({strip_parens(truth(c, tc))}) {{"] + self.block(then, ind + "    ")
         if els:
             if len(els) == 1 and isinstance(els[0], ast.If) and \
                     any(isinstance(x, (ast.Return, ast.Raise)) for x in ast.walk(els[0])):
