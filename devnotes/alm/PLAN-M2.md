@@ -37,6 +37,12 @@ cited here and not repeated). Evidence: `experiments/m2/` (`README.md`, `LEARNIN
    i. Narrowing g: a model is assembled with the normal modelx commands only: importing a
       module as a Space, `new_space` and copying a Space, with native modules imported and
       held in References. The library ships importable modules, not template model files.
+   j. No Python calls in the run: with library policies the whole projection (months,
+      look-ups, decisions, funding, reducers) is native code. User policies reach the fast path
+      by being compiled; a Python callable is for prototyping and its cost is stated.
+   k. The simple-policy Bermuda solve on one path is to take under 1 second (`p1/f10`).
+   l. Assembly is settled as plain modelx (5i); no further work is spent on it in this milestone
+      beyond building the skeleton that way.
    h. Benchmarks are also run with smaller books, 100 instruments as the starting point.
 6. Process: the orchestrator plans, assigns, reviews, gives feedback; at most two workers at once
    (a reviewer counts as one), not waiting on each other; a structured record; one independent
