@@ -1,38 +1,25 @@
-[22:03:18] {"date_utc": "2026-12-09T22:03:18+00:00", "os": "Linux-6.18.44-fc-v1422-x86_64-with-glibc2.39", "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz", "logical_cpus": 4, "python": "3.13.18", "numpy": "2.5.3", "load_average_at_start": [0.57421875, 0.5927734375, 0.5166015625], "dotnet_sdk": "10.0.405", "dotnet_runtimes": ["Microsoft.AspNetCore.App 10.0.16", "Microsoft.NETCore.App 10.0.16"]}
-[22:03:18] ===== myga
-[22:03:18] myga: generated in 0.10 s: {'cells': 127, 'instances': 143, 'constants_per_policy': 47, 'assignments_per_month': 92, 'pure_functions': 4, 'keyed_functions': 4}; lines {'loop': 2263, 'recursive': 3865}
-[22:03:21] myga: clean build loop 2.20 s, peak 187 MB
-[22:03:23] myga: clean build recursive 2.49 s, peak 187 MB
-[22:03:25] verify myga loop_1thread: shipped 110,880 of 110,880 bit-equal (PASS); timing 7,920 of 7,920 bit-equal (PASS); errors [0, 0, -1, 0]
-[22:03:26] verify myga loop_4threads: shipped -; timing 2,965 of 7,920 bit-equal (PASS); errors [0, 0, -1, 0]
-[22:03:31] verify myga recursive_1thread: shipped 110,880 of 110,880 bit-equal (PASS); timing 7,920 of 7,920 bit-equal (PASS); errors [0, 0, -1, 0]
-[22:03:33] verify myga recursive_4threads: shipped -; timing 2,965 of 7,920 bit-equal (PASS); errors [0, 0, -1, 0]
-[22:03:49] change myga (av_pp): edit 0.001 s, regenerate 0.11 s, rebuild loop 2.45 s / recursive 2.32 s, re-run loop 1.55 s / recursive 5.03 s; loop vs recursive 7,920 of 7,920 bit-equal; 4,873 totals moved; cycle loop 4.1 s, recursive 7.5 s
-[22:03:55] myga: JIT {"loop": {"methods_compiled": 14, "largest": {"Month": {"tier": "Tier1 with Synthesized PGO", "il": 5209, "code": 9795}, "Book:.ctor": {"tier": "Tier0", "il": 1371, "code": 3227}, "PolInit": {"tier": "Tier1 with Synthesized PGO", "il": 1120, "code": 1913}}, "minopts": []}, "recursive": {"methods_compiled": 257, "largest": {"Ctx:.ctor": {"tier": "Tier0", "il": 3282, "code": 9826}, "Book:.ctor": {"tier": "Tier0", "il": 1371, "code": 3227}, "rb_mva_duration_factor": {"tier": "Tier1 with Synthesized PGO", "il": 371, "code": 1848}}, "minopts": []}}
-[22:04:01] bench myga loop x1 pgo on: first 1.572 s, best 0.6527 s (5 samples x 1), 1.060 ns/cell, working set 42 MB, allocated per warm run 88 B
-[22:04:05] bench myga loop x4 pgo on: first 0.359 s, best 0.2734 s (5 samples x 2), 0.444 ns/cell, working set 43 MB, allocated per warm run 1060 B
-[22:04:21] bench myga recursive x1 pgo on: first 3.831 s, best 2.4097 s (5 samples x 1), 3.912 ns/cell, working set 43 MB, allocated per warm run 88 B
-[22:04:25] bench myga recursive x4 pgo on: first 0.943 s, best 0.6531 s (5 samples x 1), 1.060 ns/cell, working set 48 MB, allocated per warm run 1104 B
-[22:04:31] bench myga loop x1 pgo off: first 1.564 s, best 0.7258 s (5 samples x 1), 1.178 ns/cell, working set 40 MB, allocated per warm run 88 B
-[22:04:34] bench myga loop x4 pgo off: first 0.380 s, best 0.2656 s (5 samples x 2), 0.431 ns/cell, working set 42 MB, allocated per warm run 1060 B
-[22:04:56] bench myga recursive x1 pgo off: first 4.427 s, best 3.3009 s (5 samples x 1), 5.359 ns/cell, working set 39 MB, allocated per warm run 88 B
-[22:05:01] bench myga recursive x4 pgo off: first 1.029 s, best 0.8870 s (5 samples x 1), 1.440 ns/cell, working set 44 MB, allocated per warm run 1104 B
-[22:05:01] ===== ulsg
-[22:05:02] ulsg: generated in 0.49 s: {'cells': 135, 'instances': 143, 'constants_per_policy': 41, 'assignments_per_month': 95, 'pure_functions': 0, 'keyed_functions': 7}; lines {'loop': 2066, 'recursive': 3773}
-[22:05:04] ulsg: clean build loop 2.31 s, peak 187 MB
-[22:05:07] ulsg: clean build recursive 2.43 s, peak 187 MB
-[22:05:09] verify ulsg loop_1thread: shipped 102,195 of 102,195 bit-equal (PASS); timing 11,355 of 11,355 bit-equal (PASS); errors [0, 0, -1, 0]
-[22:05:10] verify ulsg loop_4threads: shipped -; timing 6,213 of 11,355 bit-equal (PASS); errors [0, 0, -1, 0]
-[22:05:16] verify ulsg recursive_1thread: shipped 102,195 of 102,195 bit-equal (PASS); timing 11,355 of 11,355 bit-equal (PASS); errors [0, 0, -1, 0]
-[22:05:18] verify ulsg recursive_4threads: shipped -; timing 6,224 of 11,355 bit-equal (PASS); errors [0, 0, -1, 0]
-[22:05:36] change ulsg (av_pp): edit 0.001 s, regenerate 0.48 s, rebuild loop 2.15 s / recursive 2.17 s, re-run loop 1.69 s / recursive 5.59 s; loop vs recursive 11,355 of 11,355 bit-equal; 1,381 totals moved; cycle loop 4.3 s, recursive 8.2 s
-[22:05:43] ulsg: JIT {"loop": {"methods_compiled": 14, "largest": {"Month": {"tier": "Tier1 with Synthesized PGO", "il": 4793, "code": 9786}, "PolInit": {"tier": "Tier1 with Synthesized PGO", "il": 1314, "code": 1775}, "Book:.ctor": {"tier": "Tier0", "il": 994, "code": 2317}}, "minopts": []}, "recursive": {"methods_compiled": 266, "largest": {"Ctx:.ctor": {"tier": "Tier0", "il": 3412, "code": 10248}, "Book:.ctor": {"tier": "Tier0", "il": 994, "code": 2317}, "rb_av_pp_at": {"tier": "Tier1 with Dynamic PGO", "il": 400, "code": 699}}, "minopts": []}}
-[22:05:51] bench ulsg loop x1 pgo on: first 1.657 s, best 0.6640 s (5 samples x 1), 1.064 ns/cell, working set 39 MB, allocated per warm run 88 B
-[22:05:53] bench ulsg loop x4 pgo on: first 0.556 s, best 0.2916 s (5 samples x 1), 0.467 ns/cell, working set 41 MB, allocated per warm run 1104 B
-[22:06:12] bench ulsg recursive x1 pgo on: first 5.135 s, best 2.6376 s (5 samples x 1), 4.228 ns/cell, working set 40 MB, allocated per warm run 88 B
-[22:06:16] bench ulsg recursive x4 pgo on: first 1.189 s, best 0.6874 s (5 samples x 1), 1.102 ns/cell, working set 44 MB, allocated per warm run 1104 B
-[22:06:23] bench ulsg loop x1 pgo off: first 1.652 s, best 0.8166 s (5 samples x 1), 1.309 ns/cell, working set 38 MB, allocated per warm run 88 B
-[22:06:27] bench ulsg loop x4 pgo off: first 0.497 s, best 0.3551 s (5 samples x 2), 0.569 ns/cell, working set 39 MB, allocated per warm run 1060 B
-[22:06:50] bench ulsg recursive x1 pgo off: first 4.986 s, best 3.5438 s (5 samples x 1), 5.680 ns/cell, working set 38 MB, allocated per warm run 88 B
-[22:06:56] bench ulsg recursive x4 pgo off: first 1.117 s, best 0.9079 s (5 samples x 1), 1.455 ns/cell, working set 43 MB, allocated per warm run 1104 B
-[22:06:56] done in 218 s
+[22:22:24] {"date_utc": "2026-12-09T22:22:24+00:00", "os": "Linux-6.18.44-fc-v1422-x86_64-with-glibc2.39", "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz", "logical_cpus": 4, "python": "3.13.18", "numpy": "2.5.3", "load_average_at_start": [0.8486328125, 0.8076171875, 0.73583984375], "dotnet_sdk": "10.0.405", "dotnet_runtimes": ["Microsoft.AspNetCore.App 10.0.16", "Microsoft.NETCore.App 10.0.16"]}
+[22:22:24] ===== myga
+[22:22:24] myga: generated in 0.12 s: {'cells': 127, 'instances': 143, 'constants_per_policy': 47, 'assignments_per_month': 79, 'pure_functions': 22, 'keyed_functions': 4}; lines {'loop': 2537, 'recursive': 3865}
+[22:22:26] myga: clean build loop 2.31 s, peak 187 MB
+[22:22:29] myga: clean build recursive 2.49 s, peak 187 MB
+[22:22:31] verify myga loop_1thread: shipped 110,880 of 110,880 bit-equal (PASS); timing 7,920 of 7,920 bit-equal (PASS); errors [0, 0, -1, 0]
+[22:22:31] verify myga loop_4threads: shipped -; timing 2,966 of 7,920 bit-equal (PASS); errors [0, 0, -1, 0]
+[22:22:38] verify myga recursive_1thread: shipped 110,880 of 110,880 bit-equal (PASS); timing 7,920 of 7,920 bit-equal (PASS); errors [0, 0, -1, 0]
+[22:22:39] verify myga recursive_4threads: shipped -; timing 2,965 of 7,920 bit-equal (PASS); errors [0, 0, -1, 0]
+[22:22:58] change myga (av_pp): edit 0.001 s, regenerate 0.11 s, rebuild loop 2.39 s / recursive 2.94 s, re-run loop 1.81 s / recursive 6.23 s; loop vs recursive 7,920 of 7,920 bit-equal; 4,873 totals moved; cycle loop 4.3 s, recursive 9.3 s
+[22:23:08] myga: JIT {"loop": {"methods_compiled": 41, "largest": {"Month": {"tier": "Tier1 with Synthesized PGO", "il": 3869, "code": 8027}, "Book:.ctor": {"tier": "Tier0", "il": 1371, "code": 3227}, "PolInit": {"tier": "Tier1 with Synthesized PGO", "il": 1200, "code": 2023}}, "minopts": []}, "recursive": {"methods_compiled": 257, "largest": {"Ctx:.ctor": {"tier": "Tier0", "il": 3282, "code": 9826}, "Book:.ctor": {"tier": "Tier0", "il": 1371, "code": 3227}, "rb_mva_duration_factor": {"tier": "Tier1 with Synthesized PGO", "il": 371, "code": 1848}}, "minopts": []}}
+[22:23:14] bench myga loop x1 pgo on: first 2.111 s, best 0.7497 s (5 samples x 1), 1.217 ns/cell, working set 42 MB, allocated per warm run 88 B
+[22:23:17] bench myga loop x4 pgo on: first 0.389 s, best 0.2138 s (5 samples x 2), 0.347 ns/cell, working set 43 MB, allocated per warm run 1060 B
+[22:23:36] bench myga recursive x1 pgo on: first 4.109 s, best 2.4199 s (5 samples x 1), 3.928 ns/cell, working set 43 MB, allocated per warm run 88 B
+[22:23:41] bench myga recursive x4 pgo on: first 1.328 s, best 0.6881 s (5 samples x 1), 1.117 ns/cell, working set 47 MB, allocated per warm run 1104 B
+[22:23:48] bench myga loop x1 pgo off: first 2.185 s, best 0.9213 s (5 samples x 1), 1.496 ns/cell, working set 39 MB, allocated per warm run 88 B
+[22:23:51] bench myga loop x4 pgo off: first 0.365 s, best 0.2622 s (5 samples x 2), 0.426 ns/cell, working set 41 MB, allocated per warm run 1060 B
+[22:24:14] bench myga recursive x1 pgo off: first 5.161 s, best 3.2818 s (5 samples x 1), 5.328 ns/cell, working set 39 MB, allocated per warm run 88 B
+[22:24:21] bench myga recursive x4 pgo off: first 1.296 s, best 1.0631 s (5 samples x 1), 1.726 ns/cell, working set 43 MB, allocated per warm run 1104 B
+[22:24:21] ===== ulsg
+[22:24:21] ulsg: generated in 0.55 s: {'cells': 135, 'instances': 143, 'constants_per_policy': 41, 'assignments_per_month': 88, 'pure_functions': 11, 'keyed_functions': 7}; lines {'loop': 2220, 'recursive': 3773}
+[22:24:24] ulsg: clean build loop 2.61 s, peak 187 MB
+[22:24:26] ulsg: clean build recursive 2.51 s, peak 187 MB
+[22:24:29] verify ulsg loop_1thread: shipped 102,195 of 102,195 bit-equal (PASS); timing 11,355 of 11,355 bit-equal (PASS); errors [0, 0, -1, 0]
+[22:24:30] verify ulsg loop_4threads: shipped -; timing 6,221 of 11,355 bit-equal (PASS); errors [0, 0, -1, 0]

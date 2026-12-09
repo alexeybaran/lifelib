@@ -29,7 +29,7 @@ av_pp, free_wd_avail, interest_credited_pp, mgsv_pp, pols_if_at_BEF_NB, prem_acc
 
 ## Evaluated on demand (pure Cells read at data-dependent months)
 
-market_rate, mva_ref_yield, scenario_rate_MARKET_RATE, scenario_rate_MVA_REF_YIELD
+credit_rate, credit_rate_mth, duration, duration_mth, gp_index, gp_start_month, in_gp_window, is_active, lapse_dyn_exponent, lapse_dyn_market, market_rate, mva_duration_factor, mva_in_force, mva_rate, mva_ref_yield, mva_ref_yield_locked, mva_term, mva_term_years, policy_year, redeclare_month, scenario_rate_MARKET_RATE, scenario_rate_MVA_REF_YIELD
 
 ## Order: constants per policy
 
@@ -101,17 +101,17 @@ duration_mth -> is_active -> duration -> policy_year -> age -> gp_index -> gp_st
 | redeclare_month | function of the month (pure) | i |  | 2 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
 | scenario_rate_MARKET_RATE | function of the month (pure) | f |  | 1 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>raise -> error flag for the policy (value 0), reported by the driver<br>table lookup market_rate_array, scenario_first_mths -> bounds-checked array read<br>specialised on name=MARKET_RATE (constant argument folded, dead branches removed) |
 | scenario_rate_MVA_REF_YIELD | function of the month (pure) | f |  | 1 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>raise -> error flag for the policy (value 0), reported by the driver<br>table lookup mva_ref_yield_array, scenario_first_mths -> bounds-checked array read<br>specialised on name=MVA_REF_YIELD (constant argument folded, dead branches removed) |
-| market_rate | function of the month (pure) | f |  |  |
-| mva_ref_yield | function of the month (pure) | f |  |  |
+| market_rate | function of the month (pure) | f |  | reads scenario_rate_MARKET_RATE at a data-dependent month (t + [0, 0]) -> scenario_rate_MARKET_RATE is pure (no state), evaluated on demand as a function |
+| mva_ref_yield | function of the month (pure) | f |  | reads scenario_rate_MVA_REF_YIELD at a data-dependent month (t + [0, 0]) -> scenario_rate_MVA_REF_YIELD is pure (no state), evaluated on demand as a function |
 | credit_rate | function of the month (pure) | f |  | 3 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>reads market_rate at a data-dependent month (None) -> market_rate is pure (no state), evaluated on demand as a function |
-| credit_rate_mth | function of the month (pure) | f |  | ** -> C pow |
+| credit_rate_mth | function of the month (pure) | f |  | ** -> C pow<br>reads credit_rate at a data-dependent month (t + [0, 0]) -> credit_rate is pure (no state), evaluated on demand as a function |
 | prem_to_av_pp | function of the month (pure) | f |  | 1 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
 | wd_scheduled_pp | function of the month (pure) | f |  | 2 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>table lookup wd_amount_array -> bounds-checked array read |
 | wd_pp | function of the month (pure) | f |  | 1 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
-| av_pp | function of the month (state chain) | f | 2 | 2 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>reads av_pp(t-1) -> ring buffer of 2 |
+| av_pp | function of the month (state chain) | f | 2 | 2 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>reads av_pp(t-1) -> ring buffer of 2<br>reads credit_rate_mth at a data-dependent month (t + [0, 0]) -> credit_rate_mth is pure (no state), evaluated on demand as a function |
 | av_pp_at_BEF_WD | function of the month | f | 1 | 2 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>reads av_pp(t-1) -> ring buffer of 2<br>specialised on timing=BEF_WD (constant argument folded, dead branches removed) |
 | av_pp_at_BEF_INV | function of the month | f |  | specialised on timing=BEF_INV (constant argument folded, dead branches removed) |
-| inv_income_pp | function of the month | f |  |  |
+| inv_income_pp | function of the month | f |  | reads credit_rate_mth at a data-dependent month (t + [0, 0]) -> credit_rate_mth is pure (no state), evaluated on demand as a function |
 | interest_credited_pp | function of the month (state chain) | f | 16 | 2 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>reads interest_credited_pp(t-1) -> ring buffer of 16 |
 | prem_accum_gmir_pp | function of the month (state chain) | f | 2 | 3 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>** -> C pow<br>reads prem_accum_gmir_pp(t-1) -> ring buffer of 2 |
 | free_wd_avail | function of the month (state chain) | f | 2 | 3 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>reads av_pp_at_BEF_WD(t+0) via free_wd_allow -> ring buffer of 1<br>reads interest_credited_pp(t-13) via free_wd_allow -> ring buffer of 16<br>reads interest_credited_pp(t-1) via free_wd_allow -> ring buffer of 16<br>reads free_wd_avail(t-1) -> ring buffer of 2<br>reads wd_free_pp(t-1) -> ring buffer of 2 |
@@ -127,12 +127,12 @@ duration_mth -> is_active -> duration -> policy_year -> age -> gp_index -> gp_st
 | mva_term | function of the month (pure) | f |  | 2 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
 | mva_in_force | function of the month (pure) | b |  | 1 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
 | mva_ref_yield_locked | function of the month (pure) | f |  | 3 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>reads mva_ref_yield at a data-dependent month (None) -> mva_ref_yield is pure (no state), evaluated on demand as a function |
-| mva_duration_factor | function of the month (pure) | f |  | 3 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>table lookup mva_factor_array -> bounds-checked array read |
-| mva_rate | function of the month (pure) | f |  | 5 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>raise -> error flag for the policy (value 0), reported by the driver<br>** -> C pow |
+| mva_duration_factor | function of the month (pure) | f |  | 3 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>table lookup mva_factor_array -> bounds-checked array read<br>reads credit_rate at a data-dependent month (t + [0, 0]) -> credit_rate is pure (no state), evaluated on demand as a function |
+| mva_rate | function of the month (pure) | f |  | 5 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>raise -> error flag for the policy (value 0), reported by the driver<br>** -> C pow<br>reads mva_ref_yield_locked at a data-dependent month (t + [0, 0]) -> mva_ref_yield_locked is pure (no state), evaluated on demand as a function<br>reads mva_ref_yield at a data-dependent month (t + [0, 0]) -> mva_ref_yield is pure (no state), evaluated on demand as a function<br>reads mva_ref_yield_locked at a data-dependent month (t + [0, 0]) -> mva_ref_yield_locked is pure (no state), evaluated on demand as a function<br>reads mva_ref_yield at a data-dependent month (t + [0, 0]) -> mva_ref_yield is pure (no state), evaluated on demand as a function<br>reads credit_rate at a data-dependent month (t + [0, 0]) -> credit_rate is pure (no state), evaluated on demand as a function<br>reads market_rate at a data-dependent month (t + [0, 0]) -> market_rate is pure (no state), evaluated on demand as a function<br>reads mva_duration_factor at a data-dependent month (t + [0, 0]) -> mva_duration_factor is pure (no state), evaluated on demand as a function |
 | surr_charge_pp | function of the month | f |  |  |
-| mva_pp | function of the month | f |  | 5 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>raise -> error flag for the policy (value 0), reported by the driver |
+| mva_pp | function of the month | f |  | 5 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>raise -> error flag for the policy (value 0), reported by the driver<br>reads mva_rate at a data-dependent month (t + [0, 0]) -> mva_rate is pure (no state), evaluated on demand as a function |
 | wd_charge_pp | function of the month | f |  |  |
-| wd_mva_pp | function of the month | f |  | 5 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>raise -> error flag for the policy (value 0), reported by the driver |
+| wd_mva_pp | function of the month | f |  | 5 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>raise -> error flag for the policy (value 0), reported by the driver<br>reads mva_rate at a data-dependent month (t + [0, 0]) -> mva_rate is pure (no state), evaluated on demand as a function |
 | wd_payment_pp | function of the month | f |  |  |
 | surr_value_pp | function of the month | f |  |  |
 | prem_to_mgsv_pp | function of the month (pure) | f |  | 1 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
@@ -144,8 +144,8 @@ duration_mth -> is_active -> duration -> policy_year -> age -> gp_index -> gp_st
 | mort_rate_mth | function of the month (pure) | f | 2 | ** -> C pow |
 | lapse_rate_base | function of the month (pure) | f |  | 7 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
 | lapse_dyn_exponent | function of the month (pure) | f |  | 2 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
-| lapse_dyn_market | function of the month (pure) | f |  | 3 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>** -> C pow |
-| lapse_dyn_rate | function of the month | f |  | 2 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>raise -> error flag for the policy (value 0), reported by the driver |
+| lapse_dyn_market | function of the month (pure) | f |  | 3 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>** -> C pow<br>reads credit_rate at a data-dependent month (t + [0, 0]) -> credit_rate is pure (no state), evaluated on demand as a function<br>reads market_rate at a data-dependent month (t + [0, 0]) -> market_rate is pure (no state), evaluated on demand as a function |
+| lapse_dyn_rate | function of the month | f |  | 2 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>raise -> error flag for the policy (value 0), reported by the driver<br>reads lapse_dyn_market at a data-dependent month (t + [0, 0]) -> lapse_dyn_market is pure (no state), evaluated on demand as a function |
 | mva_lapse_factor_at | function of the month (pure) | f |  | 1 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
 | lapse_rate | function of the month | f |  | 1 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
 | lapse_rate_mth | function of the month | f | 2 | ** -> C pow |

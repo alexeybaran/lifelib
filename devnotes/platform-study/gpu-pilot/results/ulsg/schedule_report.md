@@ -11,8 +11,6 @@ None.
 | time Cell | deepest look-back (months) | ring size | why |
 |---|---|---|---|
 | inv_return_mth | 1 | 2 | read by av_pp_at_BEF_PREM |
-| prem_to_av_pp | 1 | 2 | read by av_pp_at_BEF_PREM |
-| prem_to_sg_pp | 1 | 2 | read by sg_pp_at_BEF_PREM |
 | is_lapsed | 1 | 2 | read by is_lapsed |
 | pols_if_at_BEF_NB | 1 | 2 | read by pols_if_at_BEF_NB |
 | pols_new_biz | 1 | 2 | read by pols_if_at_BEF_NB |
@@ -41,7 +39,7 @@ av_pp_at_BEF_COI, av_pp_at_BEF_FEE, av_pp_at_BEF_PREM, av_pp_at_BEF_WD, coi_pp, 
 
 ## Evaluated on demand (pure Cells read at data-dependent months)
 
-
+age, duration, duration_mth, is_active, is_premium_mth, prem_persistency, prem_to_av_pp, prem_to_sg_pp, premium_pp, surr_charge_pp, surr_charge_rate
 
 ## Order: constants per policy
 
@@ -107,30 +105,30 @@ duration_mth -> duration -> policy_year -> age -> is_active -> sum_assured_at ->
 | inv_return_mth | function of the month (pure) | f | 2 | ** -> C pow |
 | is_premium_mth | function of the month (pure) | b |  | 5 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>raise -> error flag for the policy (value 0), reported by the driver |
 | prem_persistency | function of the month (pure) | f |  | 3 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
-| premium_pp | function of the month (pure) | f |  | 3 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
-| prem_to_av_pp | function of the month (pure) | f | 2 |  |
-| prem_to_sg_pp | function of the month (pure) | f | 2 |  |
+| premium_pp | function of the month (pure) | f |  | 3 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>reads is_premium_mth at a data-dependent month (t + [0, 0]) -> is_premium_mth is pure (no state), evaluated on demand as a function |
+| prem_to_av_pp | function of the month (pure) | f |  | reads premium_pp at a data-dependent month (t + [0, 0]) -> premium_pp is pure (no state), evaluated on demand as a function |
+| prem_to_sg_pp | function of the month (pure) | f |  | reads premium_pp at a data-dependent month (t + [0, 0]) -> premium_pp is pure (no state), evaluated on demand as a function |
 | is_lapsed | function of the month (state chain) | b | 2 | 2 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>reads is_lapsed(t-1) -> ring buffer of 2<br>reads grace_expired(t-1) -> ring buffer of 2 |
 | pols_if_at_BEF_NB | function of the month (state chain) | f | 2 | 3 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>reads pols_if_at_BEF_NB(t-1) -> ring buffer of 2<br>reads pols_new_biz(t-1) -> ring buffer of 2<br>reads pols_death(t-1) -> ring buffer of 2<br>reads pols_lapse(t-1) -> ring buffer of 2<br>reads pols_rop(t-1) -> ring buffer of 2<br>reads pols_lapse_grace(t-1) -> ring buffer of 2<br>specialised on timing=BEF_NB (constant argument folded, dead branches removed) |
 | pols_new_biz | function of the month (pure) | f | 2 | 1 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
 | pols_if_at_BEF_DECR | function of the month (state chain) | f |  | specialised on timing=BEF_DECR (constant argument folded, dead branches removed) |
 | pols_if | function of the month (state chain) | f |  |  |
-| premiums | function of the month | f |  |  |
-| cum_prem_pp | function of the month (state chain) | f | 2 | 2 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>reads cum_prem_pp(t-1) -> ring buffer of 2 |
+| premiums | function of the month | f |  | reads premium_pp at a data-dependent month (t + [0, 0]) -> premium_pp is pure (no state), evaluated on demand as a function |
+| cum_prem_pp | function of the month (state chain) | f | 2 | 2 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>reads cum_prem_pp(t-1) -> ring buffer of 2<br>reads premium_pp at a data-dependent month (t + [0, 0]) -> premium_pp is pure (no state), evaluated on demand as a function |
 | wd_pp | function of the month (pure) | f | 2 | 3 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
 | wd_fee_pp | function of the month (pure) | f | 2 | 1 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
 | corridor_factor | function of the month (pure) | f |  | 1 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
 | rider_charge_pp | function of the month (pure) | f |  |  |
 | maint_fee_pp | function of the month (pure) | f | 2 | 1 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
-| av_pp_at_BEF_PREM | function of the month (state chain) | f | 2 | 2 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>reads av_pp_at_BEF_PREM(t-1) -> ring buffer of 2<br>reads prem_to_av_pp(t-1) -> ring buffer of 2<br>reads wd_pp(t-1) -> ring buffer of 2<br>reads wd_fee_pp(t-1) -> ring buffer of 2<br>reads maint_fee_pp(t-1) -> ring buffer of 2<br>reads coi_pp(t-1) -> ring buffer of 2<br>reads loan_bal_pp_at_BEF_INT(t-1) -> ring buffer of 2<br>reads inv_return_mth(t-1) -> ring buffer of 2<br>specialised on timing=BEF_PREM (constant argument folded, dead branches removed) |
-| av_pp_at_BEF_WD | function of the month (state chain) | f |  | 1 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>specialised on timing=BEF_WD (constant argument folded, dead branches removed) |
+| av_pp_at_BEF_PREM | function of the month (state chain) | f | 2 | 2 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>reads av_pp_at_BEF_PREM(t-1) -> ring buffer of 2<br>reads prem_to_av_pp at a data-dependent month (t + [-1, -1]) -> prem_to_av_pp is pure (no state), evaluated on demand as a function<br>reads wd_pp(t-1) -> ring buffer of 2<br>reads wd_fee_pp(t-1) -> ring buffer of 2<br>reads maint_fee_pp(t-1) -> ring buffer of 2<br>reads coi_pp(t-1) -> ring buffer of 2<br>reads loan_bal_pp_at_BEF_INT(t-1) -> ring buffer of 2<br>reads inv_return_mth(t-1) -> ring buffer of 2<br>specialised on timing=BEF_PREM (constant argument folded, dead branches removed) |
+| av_pp_at_BEF_WD | function of the month (state chain) | f |  | 1 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>reads prem_to_av_pp at a data-dependent month (t + [0, 0]) -> prem_to_av_pp is pure (no state), evaluated on demand as a function<br>specialised on timing=BEF_WD (constant argument folded, dead branches removed) |
 | av_pp_at_BEF_FEE | function of the month (state chain) | f |  | specialised on timing=BEF_FEE (constant argument folded, dead branches removed) |
 | av_pp_at_BEF_COI | function of the month (state chain) | f |  | specialised on timing=BEF_COI (constant argument folded, dead branches removed) |
 | db_pp | function of the month (state chain) | f |  | 1 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
 | net_amt_at_risk | function of the month (state chain) | f |  |  |
 | sg_maint_fee_pp | function of the month (pure) | f | 2 | 1 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
-| sg_pp_at_BEF_PREM | function of the month (state chain) | f | 2 | 2 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>reads sg_pp_at_BEF_PREM(t-1) -> ring buffer of 2<br>reads prem_to_sg_pp(t-1) -> ring buffer of 2<br>reads wd_pp(t-1) -> ring buffer of 2<br>reads sg_maint_fee_pp(t-1) -> ring buffer of 2<br>reads sg_coi_pp(t-1) -> ring buffer of 2<br>specialised on timing=BEF_PREM (constant argument folded, dead branches removed) |
-| sg_pp_at_BEF_WD | function of the month (state chain) | f |  | 1 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>specialised on timing=BEF_WD (constant argument folded, dead branches removed) |
+| sg_pp_at_BEF_PREM | function of the month (state chain) | f | 2 | 2 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>reads sg_pp_at_BEF_PREM(t-1) -> ring buffer of 2<br>reads prem_to_sg_pp at a data-dependent month (t + [-1, -1]) -> prem_to_sg_pp is pure (no state), evaluated on demand as a function<br>reads wd_pp(t-1) -> ring buffer of 2<br>reads sg_maint_fee_pp(t-1) -> ring buffer of 2<br>reads sg_coi_pp(t-1) -> ring buffer of 2<br>specialised on timing=BEF_PREM (constant argument folded, dead branches removed) |
+| sg_pp_at_BEF_WD | function of the month (state chain) | f |  | 1 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>reads prem_to_sg_pp at a data-dependent month (t + [0, 0]) -> prem_to_sg_pp is pure (no state), evaluated on demand as a function<br>specialised on timing=BEF_WD (constant argument folded, dead branches removed) |
 | sg_pp_at_BEF_FEE | function of the month (state chain) | f |  | specialised on timing=BEF_FEE (constant argument folded, dead branches removed) |
 | sg_pp_at_BEF_COI | function of the month (state chain) | f |  | specialised on timing=BEF_COI (constant argument folded, dead branches removed) |
 | sg_net_amt_at_risk | function of the month (state chain) | f |  |  |
@@ -156,8 +154,8 @@ duration_mth -> duration -> policy_year -> age -> is_active -> sum_assured_at ->
 | is_guar_active | function of the month | b |  |  |
 | is_guar_supported | function of the month | b |  |  |
 | surr_charge_rate | function of the month (pure) | f |  | 1 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
-| surr_charge_pp | function of the month (pure) | f |  |  |
-| csv_pp | function of the month | f |  |  |
+| surr_charge_pp | function of the month (pure) | f |  | reads surr_charge_rate at a data-dependent month (t + [0, 0]) -> surr_charge_rate is pure (no state), evaluated on demand as a function |
+| csv_pp | function of the month | f |  | reads surr_charge_pp at a data-dependent month (t + [0, 0]) -> surr_charge_pp is pure (no state), evaluated on demand as a function |
 | ncsv_pp | function of the month | f |  |  |
 | is_shortfall | function of the month | b |  |  |
 | grace_mth | function of the month (state chain) | i | 2 | 4 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>reads grace_mth(t-1) -> ring buffer of 2 |
@@ -188,7 +186,7 @@ duration_mth -> duration -> policy_year -> age -> is_active -> sum_assured_at ->
 | claims | function of the month | f |  | 3 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
 | withdrawals | function of the month | f |  |  |
 | inflation_factor | function of the month (pure) | f |  | ** -> C pow |
-| expenses | function of the month | f |  | 3 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs) |
+| expenses | function of the month | f |  | 3 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>reads premium_pp at a data-dependent month (t + [0, 0]) -> premium_pp is pure (no state), evaluated on demand as a function |
 | premium_taxes | function of the month | f |  |  |
 | net_cf | function of the month | f |  |  |
 | coi_rate_guar_at | keyed by a | f |  | 1 branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)<br>raise -> error flag for the policy (value 0), reported by the driver<br>table lookup coi_rate_array -> bounds-checked array read |
