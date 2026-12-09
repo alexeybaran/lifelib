@@ -40,9 +40,9 @@ static class Program
         for (long n = 0; n < N; n++) { long L = w0.Horizon(n); if (L > 0) { polMonths += L; maxL = Math.Max(maxL, L); } }
         int T = (int)Math.Max(Tref, maxL);
 
-        // one worker per thread, created once (each holds its state or caches)
+        // one worker per thread, created by that thread on its first run (its state and caches then lie in that
+        // thread's own allocation area, not next to another thread's: no false sharing of cache lines)
         var workers = new Gen.Worker[threads];
-        for (int i = 0; i < threads; i++) workers[i] = threads == 1 ? w0 : new Gen.Worker(book, T);
         if (threads == 1) workers[0] = new Gen.Worker(book, T);
         bool perpol = a.ContainsKey("perpol");
         double[] pp = perpol ? new double[N * Gen.NQ * T] : null;
@@ -69,6 +69,7 @@ static class Program
                     int k = i;
                     ths[i] = new Thread(() =>
                     {
+                        if (workers[k] == null) { workers[k] = new Gen.Worker(book, T); partTot[k] = new double[Gen.NQ * T]; }
                         while (true)
                         {
                             long n0 = Interlocked.Add(ref next, task) - task;

@@ -30,6 +30,8 @@ def refval(v):
 
 
 REFS = {k: refval(v) for k, v in refs.items()}
+if ADJ:                                       # References added by the adjustments
+    REFS.update({k: refval(v) for k, v in json.load(open(ADJ)).get("refs", {}).items()})
 
 
 class Arr:                                   # column-major N-d array of Python numbers

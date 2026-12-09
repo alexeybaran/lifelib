@@ -121,6 +121,20 @@ def build(cfg, base_dir):
         return r
     for k in insts: is_pure(k)
 
+    # ---- stateless Cells that can raise (directly, or through the stateless Cells they read) are evaluated where
+    # they are read, as functions, not every month: their checks then fire exactly where the model evaluates them
+    # (a check on data that holds only from some month on must not fire in months the model never evaluates)
+    raises_own = {k: any(isinstance(n, ast.Raise) for n in ast.walk(i.fdef)) for k, i in insts.items()}
+    raising = {}
+
+    def can_raise(k, seen=frozenset()):
+        if k in raising: return raising[k]
+        if k in seen: return False
+        r = raises_own[k] or any(can_raise(c, seen | {k}) for c in edges.get(k, ()) if pure.get(c))
+        raising[k] = r
+        return r
+    lazy = {k for k, i in insts.items() if i.kind == TIME and pure[k] and can_raise(k)}
+
     # ---- classify every reference. A read of a later month of a Cell that carries state is scheduled by DELAYING
     # the reader (retiming): each Cell of the month gets a delay d >= 0 and is computed, in the loop's iteration t0,
     # for its own month t0 - d; a read by X of Y at month t + o needs d(X) >= d(Y) + o (longest path; a cycle
@@ -157,9 +171,17 @@ def build(cfg, base_dir):
                 # standalone analysis of a keyed Cell: its references are classified at each call site
                 r.mode = "keyed-own"; continue
             off = offset_of(r.when, tp)
+            if off is not None and off[0] is None and off[1] is not None and \
+                    (callee.cell.name in lookback_bounds or callee.name in lookback_bounds):
+                # the analysis proves the latest month read; the configuration declares the earliest
+                bnd = lookback_bounds.get(callee.name, lookback_bounds.get(callee.cell.name))
+                off = (-bnd, off[1])
+                r.declared_bound = bnd
             r.offset = off
             bounded = off is not None and off[0] is not None and off[1] is not None
-            if bounded and (off[1] <= 0 or not pure[r.callee]):
+            if r.callee in lazy:
+                r.mode = "func"; func_needed.add(r.callee)
+            elif bounded and (off[1] <= 0 or not pure[r.callee]):
                 timed.append((k, r))
             elif pure[r.callee]:
                 r.mode = "func"; func_needed.add(r.callee)
@@ -253,6 +275,7 @@ def build(cfg, base_dir):
     S.horizon = (m.horizon_cell, ())
     S.same_month = same_month
     S.delay = delay
+    S.lazy = lazy
     S.delayed = delayed
     return S
 

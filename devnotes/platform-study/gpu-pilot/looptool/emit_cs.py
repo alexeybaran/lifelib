@@ -91,6 +91,9 @@ class DataInfo:
                 elif isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and \
                         isinstance(n.func.value, ast.Name) and n.func.value.id == "data":
                     self.kind.setdefault(n.func.attr, None)
+                elif isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == "data" \
+                        and n.attr in model.data:
+                    self.kind.setdefault(n.attr, None)
         for nm in sorted(self.kind):
             mm = meta[nm]
             if mm["kind"] == "scalar":
@@ -109,6 +112,20 @@ class DataInfo:
 
 
 class CsData(DataInfo):
+    def __init__(self, model, all_fdefs):
+        super().__init__(model, all_fdefs)
+        # tables read as data.NAME()[idx, ...]: one row per policy of the book (materialised by the Book)
+        self.ptables = set()
+        for fd in all_fdefs:
+            for n in ast.walk(fd):
+                if isinstance(n, ast.Subscript) and isinstance(n.slice, ast.Tuple) and n.slice.elts and \
+                        isinstance(n.slice.elts[0], ast.Name) and n.slice.elts[0].id == model.item_param:
+                    b = n.value
+                    nm = b.func.attr if isinstance(b, ast.Call) and isinstance(b.func, ast.Attribute) else \
+                        b.attr if isinstance(b, ast.Attribute) else None
+                    if nm:
+                        self.ptables.add(nm)
+
     def fields(self):
         """Book fields: (name, C# type, role, data name)."""
         out = []
@@ -148,6 +165,8 @@ class Trans:
             if nm == m.time_param and self.inst.kind == TIME: return "t", I
             if self.inst.kind == KEYED and nm in self.inst.cell.params:
                 return f"k_{nm}", self.inst.param_types[self.inst.cell.params.index(nm)] or I
+            if nm in getattr(self.inst, "generic", ()):
+                return f"a_{nm}", I
             if self.ctx == "rec" and nm in self.inst.cell.params:
                 return f"a_{nm}", I
             if nm == m.item_param: return self.nn, I
@@ -291,13 +310,21 @@ class Trans:
         tt = cast(tt, ttt, I)
         mode = g.node_mode(self.inst, n, ctx)
         if mode == "cur":
+            if g.chunk_of.get(callee.key, 0) != g.chunk_of.get(self.inst.key, 0):
+                return f"s.c_{callee.name}", ty                       # computed in an earlier part of the month
             return f"c_{callee.name}", ty
         if mode == "hist":
             d = g.S.hist_depth[key]
             M = ring_size(d) - 1
-            return f"s.h_{callee.name}[Py.Hist(t, {tt}, {d}, {M}, ref s.err)]", ty
+            sh = g.shift(self.inst, n, key)
+            lat = "t" if sh == 0 else f"t + {sh}"
+            return f"s.h_{callee.name}[Py.Hist({lat}, {tt}, {d}, {M}, ref s.err)]", ty
         if mode == "func":
-            return f"fn_{callee.name}(B, n, s, {tt})", ty
+            extra = "".join(f", {cast(c, t, I)}" for (c, t), p in zip(args[1:], callee.cell.params[1:])
+                            if p in callee.generic)
+            if key in g.S.lazy and not callee.generic and tt == "t":
+                return f"lz_{callee.name}(B, n, s, t)", ty          # this month's value, computed on first read
+            return f"fn_{callee.name}(B, n, s, {tt}{extra})", ty
         raise Unsupported(f"reference to {callee.name} in mode {mode}")
 
     # ------------------------------------------------------------------ statements
@@ -372,6 +399,7 @@ class Gen:
         self._node_modes()
         self._month_needed()
         self.ids = {}
+        self.chunk_of, self.exported = {}, set()
 
     def _node_modes(self):
         """Mode of each call node inside each instance body: direct references keep their own mode; nodes inside
@@ -408,6 +436,18 @@ class Gen:
                     need.add(r.callee); stack.append(r.callee)
         self.month_keys = [k for k in S.month_order if k in need]
 
+
+    def shift(self, inst, node, ykey):
+        """Months by which the latest computed month of Y is ahead of the reader's month: d(reader) - d(Y).
+        A keyed function shares one body among its call sites: every site must have the same shift."""
+        dl = self.S.delay
+        if inst.kind == TIME:
+            return dl.get(inst.key, 0) - dl.get(ykey, 0)
+        sh = {dl.get(k, 0) - dl.get(ykey, 0) for k, rs in self.S.refs.items() for r in rs
+              if r.node is node and self.S.insts[k].kind == TIME}
+        if len(sh) > 1:
+            raise Unsupported(f"keyed Cell {inst.name} is called from Cells of different delays")
+        return sh.pop() if sh else 0
 
     def cell_id(self, inst):
         return self.ids.setdefault(inst.name, len(self.ids) + 1)
@@ -454,9 +494,11 @@ class Gen:
             elif role == "policy":
                 L.append(f'{ind}        {nm} = d.Policy{f}("{dn}", rows);')
             elif role == "table":
-                L.append(f'{ind}        {nm} = d.Table{f}("{dn}", rows);')
+                pp = ", true" if dn in self.data.ptables else ""
+                L.append(f'{ind}        {nm} = d.Table{f}("{dn}", rows{pp});')
             else:
-                L.append(f'{ind}        {nm} = d.Dim("{dn}", {role[3:]}, rows);')
+                pp = ", true" if dn in self.data.ptables else ""
+                L.append(f'{ind}        {nm} = d.Dim("{dn}", {role[3:]}, rows{pp});')
         L += [ind + "    }", ind + "}"]
         return L
 
@@ -487,15 +529,29 @@ class Gen:
                 i = S.insts[k]
                 L.append(f"        public readonly {CT[i.type]}[] h_{i.name} = new {CT[i.type]}"
                          f"[{ring_size(S.hist_depth[k])}];   // look-back {S.hist_depth[k]}")
-        L += ["        public int err, err_cell;", "    }", ""]
-        fkeys = [k for k in S.month_order if k in S.func_needed]
+        for k in S.func_needed:
+            i = S.insts[k]
+            if k in S.lazy and not i.generic:
+                L.append(f"        public long lzt_{i.name} = -1; public {CT[i.type]} lzv_{i.name};   // month cache")
+        L += ["        public int err, err_cell;", "        public long L;   // the policy's horizon", "@EXPORTED@", "    }", ""]
+        fkeys = [k for k in S.month_order if k in S.func_needed] + \
+            [k for k in S.func_needed if k not in S.month_order]
         for k in fkeys:
             i = S.insts[k]
-            L.append(f"    // pure: {i.name} evaluated at any month t on demand")
-            L.append(f"    static {CT[i.type]} fn_{i.name}(Book B, long n, State s, long t)")
+            gp = "".join(f", long a_{p}" for p in i.generic)
+            L.append(f"    // pure: {i.name} evaluated at any month t on demand"
+                     + (f", for any {', '.join(i.generic)}" if i.generic else ""))
+            L.append(f"    static {CT[i.type]} fn_{i.name}(Book B, long n, State s, long t{gp})")
             L.append("    {")
             L += self.block_for(i, "func", "v", "        ")
             L += ["        return v;", "    }", ""]
+            if k in S.lazy and not i.generic:
+                L += [f"    // {i.name} of month t, computed on its first read in that month (it can raise: evaluated only",
+                      "    // where the model evaluates it)",
+                      "    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]",
+                      f"    static {CT[i.type]} lz_{i.name}(Book B, long n, State s, long t)", "    {",
+                      f"        if (s.lzt_{i.name} != t) {{ s.lzv_{i.name} = fn_{i.name}(B, n, s, t); s.lzt_{i.name} = t; }}",
+                      f"        return s.lzv_{i.name};", "    }", ""]
         for k in self._keyed_order():
             i = S.insts[k]
             ps = ", ".join(f"long k_{p}" for p in i.cell.params)
@@ -506,25 +562,76 @@ class Gen:
             L += ["        return v;", "    }", ""]
         L += ["    // ---- per-policy constants, in dependency order; returns the policy's horizon ----",
               "    static long PolInit(Book B, long n, State s)", "    {", "        const long t = 0;",
-              "        s.err = 0; s.err_cell = 0;"]
+              "        s.err = 0; s.err_cell = 0;"] + \
+            [f"        s.lzt_{S.insts[k].name} = -1;" for k in S.func_needed if k in S.lazy and not S.insts[k].generic]
         for k in S.const_order:
             i = S.insts[k]
             L += self.block_for(i, "init", f"s.k_{i.name}", "        ", declare=False)
         hz = S.insts[S.horizon]
         L += [f"        return s.err != 0 ? 0 : {cast('s.k_' + hz.name, hz.type, I)};", "    }", ""]
-        L += ["    // ---- one month: every Cell of the month assigned once, in dependency order ----",
-              "    static void Month(Book B, long n, State s, long t, double[] o)", "    {"]
-        for k in self.month_keys:
-            i = S.insts[k]
-            L += self.block_for(i, "month", f"c_{i.name}", "        ")
-            if k in S.hist_depth:
-                M = ring_size(S.hist_depth[k]) - 1
-                L.append(f"        s.h_{i.name}[t & {M}] = c_{i.name};")
+        dl = {k: S.delay.get(k, 0) for k in self.month_keys}
+        dmax = max(dl.values()) if dl else 0
+        # the month in parts of at most PART Cells, each its own method: one method with several hundred locals
+        # exceeds what the .NET JIT keeps in registers (it tracks 1,024 locals, its own temporaries included)
+        PART = int(self.m.cfg.get("month_part_cells", 100))
+        keys = list(self.month_keys)
+        nparts = max(1, -(-len(keys) // PART))
+        size = -(-len(keys) // nparts)
+        parts = [keys[i:i + size] for i in range(0, len(keys), size)]
+        self.chunk_of = {k: pi for pi, ks in enumerate(parts) for k in ks}
+        roots_at = {}
         for q, qn in enumerate(self.m.quantities):
-            i = S.insts[S.roots[qn]]
-            L.append(f"        o[{q}] = {cast('c_' + i.name, i.type, F)};   // {qn}")
-        L += ["    }", ""]
+            roots_at.setdefault(S.roots[qn], []).append(q)
+        self.exported = set()
+        if nparts > 1:
+            for k, rs in S.refs.items():
+                for r in rs:
+                    if r.mode == "cur" and k in self.chunk_of and r.callee in self.chunk_of and \
+                            self.chunk_of[k] != self.chunk_of[r.callee]:
+                        self.exported.add(r.callee)
+        tv = "t0" if dmax else "t"
+        L += ["    // ---- one " + ("iteration t0 of the month loop" if dmax else "month") + ": every Cell of the month "
+              "assigned once, in dependency order" + (f", in {nparts} parts" if nparts > 1 else "") + " ----"]
+        if dmax:
+            L += ["    // each Cell for its own month t = t0 - (its delay): a Cell that reads a later month of another is",
+                  "    // computed that many months behind it (delays: " +
+                  ", ".join(f"{S.insts[k].name} {d}" for k, d in dl.items() if d) + ")"]
+        if nparts > 1:
+            L += [f"    static void Month(Book B, long n, State s, long {tv}, double[] o)", "    {"]
+            L += [f"        Month{pi}(B, n, s, {tv}, o);" for pi in range(nparts)]
+            L += ["    }", ""]
+        for pi, ks in enumerate(parts):
+            self.cur_part = pi
+            nm = f"Month{pi}" if nparts > 1 else "Month"
+            L += [f"    static void {nm}(Book B, long n, State s, long {tv}, double[] o)", "    {"]
+            for k in ks:
+                i = S.insts[k]
+                tgt = f"c_{i.name}"
+                if not dmax:
+                    L += self.block_for(i, "month", tgt, "        ")
+                    if k in S.hist_depth:
+                        L.append(f"        s.h_{i.name}[t & {ring_size(S.hist_depth[k]) - 1}] = {tgt};")
+                else:
+                    tr = Trans(self, i, "month", tgt)
+                    L += self.formula_comment(i, "        ")
+                    L.append(f"        {CT[i.type]} {tgt} = {ZERO[i.type]};")
+                    L.append("        {")
+                    L.append(f"            long t = t0{f' - {dl[k]}' if dl[k] else ''};" +
+                             (f"   // delayed {dl[k]} months" if dl[k] else ""))
+                    L += ["            if (t >= 0 && t < s.L)", "            {"]
+                    L += tr.body(i.type, "                ")
+                    if k in S.hist_depth:
+                        L.append(f"                s.h_{i.name}[t & {ring_size(S.hist_depth[k]) - 1}] = {tgt};")
+                    L += ["            }", "        }"]
+                if k in self.exported:
+                    L.append(f"        s.c_{i.name} = {tgt};   // read by a later part")
+                for q in roots_at.get(k, []):
+                    L.append(f"        o[{q}] = {cast(tgt, i.type, F)};   // {self.m.quantities[q]}"
+                             + (f", month t0 - {dl[k]}" if dl[k] else ""))
+            L += ["    }", ""]
+        qd = [dl.get(S.roots[qn], 0) for qn in self.m.quantities]
         L += ["    /// The driver's interface (the same in both forms): one Worker per thread.",
+              f"    public static readonly int[] QDelay = {{ {', '.join(map(str, qd))} }};",
               "    public sealed class Worker", "    {",
               "        readonly Book B; readonly State s = new State(); readonly double[] o = new double[NQ];",
               "        public Worker(Book b, int T) { B = b; }",
@@ -536,15 +643,26 @@ class Gen:
               "            for (long n = n0; n < n1; ++n)", "            {",
               "                long L = PolInit(B, n, s);",
               "                if (L > T) { s.err |= Py.ERR_HORIZON; L = T; }",
+              "                s.L = L;" if dmax else None,
               "                long pp = (n - n0) * NQ * T;",
-              "                for (long t = 0; t < L; ++t)", "                {",
-              "                    Month(B, n, s, t, o);",
-              "                    for (int q = 0; q < NQ; ++q) totals[q * T + t] += o[q];",
-              "                    if (perpol != null) for (int q = 0; q < NQ; ++q) perpol[pp + q * T + t] = o[q];",
-              "                }",
+              f"                for (long t = 0; t < L{f' + {dmax}' if dmax else ''}; ++t)", "                {",
+              "                    Month(B, n, s, t, o);"]
+        if dmax == 0:
+            L += ["                    for (int q = 0; q < NQ; ++q) totals[q * T + t] += o[q];",
+                  "                    if (perpol != null) for (int q = 0; q < NQ; ++q) perpol[pp + q * T + t] = o[q];"]
+        else:
+            L += ["                    for (int q = 0; q < NQ; ++q)", "                    {",
+                  "                        long tq = t - QDelay[q];",
+                  "                        if (tq < 0 || tq >= L) continue;",
+                  "                        totals[q * T + tq] += o[q];",
+                  "                        if (perpol != null) perpol[pp + q * T + tq] = o[q];", "                    }"]
+        L += ["                }",
               "                if (s.err != 0) { errinfo[0]++; errinfo[1] |= s.err; if (errinfo[2] < 0) "
               "{ errinfo[2] = n; errinfo[3] = s.err_cell; } }",
               "            }", "        }", "    }", "}"]
+        exp = [f"        public {CT[S.insts[k].type]} c_{S.insts[k].name};   // read by a later part of the month"
+               for k in self.month_keys if k in self.exported]
+        L = [x for l in L for x in ((exp if l == "@EXPORTED@" else [l]) if l is not None else [])]
         return "\n".join(L) + "\n"
 
     def _keyed_order(self):
@@ -611,7 +729,7 @@ class Gen:
             nm = inst.cell.name
             if inst.kind == TIME and len(inst.cell.params) > 1:
                 cur = extra_n.get(nm, [0] * len(k[1]))
-                extra_n[nm] = [max(a, int(v) + 1) for a, v in zip(cur, k[1])]
+                extra_n[nm] = [a if not isinstance(v, int) else max(a, int(v) + 1) for a, v in zip(cur, k[1])]
         for nm, lims in m.cfg.get("extra_arg_ranges", {}).items():   # declared, where the calls are not constant
             extra_n[nm] = lims
         order = [nm for nm in m.order if (nm, ()) in gen]

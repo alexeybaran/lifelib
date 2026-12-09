@@ -109,7 +109,7 @@ def change_cycle(sp, bdir, odir):
     out = {"cell": ch["cell"], "before": ch["old"].strip(), "after": ch["new"].strip()}
     t0 = time.perf_counter()
     f = json.load(open(os.path.join(sp.input_dir, "formulas.json")))[sp.cfg["space"]]
-    adj = {"cells": dict((sp.adjustments or {}).get("cells", {}))}
+    adj = {"cells": dict((sp.adjustments or {}).get("cells", {})), "refs": dict((sp.adjustments or {}).get("refs", {}))}
     src = adj["cells"].get(ch["cell"], f[ch["cell"]])
     assert ch["old"] in src, f"{ch['cell']}: the text to change is not in the formula"
     adj["cells"][ch["cell"]] = src.replace(ch["old"], ch["new"])
@@ -270,6 +270,9 @@ def fmt_table(res):
             L.append(f"| {k} | " + (f"{'PASS' if sh['checker']['pass'] else 'FAIL'} {sh['bit_equal']:,} / {sh['values']:,}" if sh else "")
                      + f" | {'PASS' if x['timing']['checker']['pass'] else 'FAIL'} {x['timing']['bit_equal']:,} / "
                        f"{x['timing']['values']:,} (max abs diff {x['timing']['max_abs_diff']:.1e}) |")
+        if not r.get("benchmark"):
+            L.append("")
+            continue
         L += ["", "| timing book | form | threads | dynamic PGO | first run s | best s (samples x runs) | policies/s | "
               "ns / Cell value | loop speed-up | peak working set MB | bytes allocated per warm run |",
               "|---|---|---|---|---|---|---|---|---|---|---|"]
