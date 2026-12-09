@@ -14,3 +14,89 @@
 0 x4solve:p5@clarabel 531.18 ms
 0 x4solve:p5@highs 1463.94 ms
 0 x4solve:p6@scip 3087.13 ms
+0 x4solve:p6@highs 32485.16 ms
+1 x4build:p1 7.58 ms
+1 x4build:p2 10.85 ms
+1 x4build:p3 9.04 ms
+1 x4build:p4 5.25 ms
+1 x4build:p5 8.11 ms
+1 x4build:p6 7.17 ms
+1 x4build:p7 9.1 ms
+1 x4build:p5i 5.42 ms
+1 x4solve:p1@highs 26.68 ms
+1 x4solve:p2@highs 38.86 ms
+1 x4solve:p3@highs 24.74 ms
+1 x4solve:p4@highs 6.13 ms
+1 x4solve:p7@highs 212.14 ms
+1 x4solve:p5@clarabel 501.01 ms
+1 x4solve:p5@highs 1458.08 ms
+1 x4solve:p6@scip 3529.3 ms
+1 x4solve:p6@highs 32661.7 ms
+2 x4build:p1 7.37 ms
+2 x4build:p2 13.76 ms
+2 x4build:p3 6.71 ms
+2 x4build:p4 6.03 ms
+2 x4build:p5 9.46 ms
+2 x4build:p6 6.41 ms
+2 x4build:p7 11.03 ms
+2 x4build:p5i 5.51 ms
+2 x4solve:p1@highs 25.43 ms
+2 x4solve:p2@highs 39.04 ms
+2 x4solve:p3@highs 24.84 ms
+2 x4solve:p4@highs 6.04 ms
+2 x4solve:p7@highs 272.62 ms
+2 x4solve:p5@clarabel 476.9 ms
+2 x4solve:p5@highs 1558.9 ms
+2 x4solve:p6@scip 3061.71 ms
+2 x4solve:p6@highs 30959.94 ms
+3 x4build:p1 6.65 ms
+3 x4build:p2 10.25 ms
+3 x4build:p3 9.07 ms
+3 x4build:p4 5.51 ms
+3 x4build:p5 7.33 ms
+3 x4build:p6 7.16 ms
+3 x4build:p7 12.07 ms
+3 x4build:p5i 4.26 ms
+3 x4solve:p1@highs 17.92 ms
+3 x4solve:p2@highs 38.24 ms
+3 x4solve:p3@highs 25.21 ms
+3 x4solve:p4@highs 6.47 ms
+3 x4solve:p7@highs 244.62 ms
+3 x4solve:p5@clarabel 478.08 ms
+3 x4solve:p5@highs 1486.87 ms
+3 x4solve:p6@scip 3136.86 ms
+3 x4solve:p6@highs 30449.88 ms
+4 x4build:p1 6.68 ms
+4 x4build:p2 12.33 ms
+4 x4build:p3 6.31 ms
+4 x4build:p4 6.01 ms
+4 x4build:p5 10.44 ms
+4 x4build:p6 9.2 ms
+4 x4build:p7 7.95 ms
+4 x4build:p5i 4.43 ms
+4 x4solve:p1@highs 18.79 ms
+4 x4solve:p2@highs 65.15 ms
+4 x4solve:p3@highs 25.47 ms
+4 x4solve:p4@highs 6.01 ms
+4 x4solve:p7@highs 206.32 ms
+4 x4solve:p5@clarabel 669.08 ms
+4 x4solve:p5@highs 1525.25 ms
+4 x4solve:p6@scip 3015.68 ms
+4 x4solve:p6@highs 36623.3 ms
+x4build:p1                   min      6.65 ms  median      9.76 ms  spread of process minima 6.65-7.82  cpu 6.65
+x4build:p2                   min     10.25 ms  median     13.37 ms  spread of process minima 10.25-13.76  cpu 10.26
+x4build:p3                   min      6.31 ms  median      8.58 ms  spread of process minima 6.31-9.07  cpu 6.32
+x4build:p4                   min      5.25 ms  median      7.15 ms  spread of process minima 5.25-6.03  cpu 5.26
+x4build:p5                   min      7.33 ms  median     11.13 ms  spread of process minima 7.33-10.44  cpu 7.33
+x4build:p6                   min      6.41 ms  median     10.30 ms  spread of process minima 6.41-9.32  cpu 6.41
+x4build:p7                   min      7.95 ms  median     11.87 ms  spread of process minima 7.95-12.07  cpu 7.95
+x4build:p5i                  min      4.26 ms  median      6.88 ms  spread of process minima 4.26-5.51  cpu 4.26
+x4solve:p1@highs             min     17.92 ms  median     25.33 ms  spread of process minima 17.92-26.68  cpu 17.92
+x4solve:p2@highs             min     38.00 ms  median     40.29 ms  spread of process minima 38.00-65.15  cpu 37.77
+x4solve:p3@highs             min     24.74 ms  median     25.56 ms  spread of process minima 24.74-26.75  cpu 24.75
+x4solve:p4@highs             min      6.01 ms  median      6.30 ms  spread of process minima 6.01-9.34  cpu 6.00
+x4solve:p7@highs             min    203.78 ms  median    250.65 ms  spread of process minima 203.78-272.62  cpu 563.01
+x4solve:p5@clarabel          min    476.90 ms  median    607.27 ms  spread of process minima 476.90-669.08  cpu 476.09
+x4solve:p5@highs             min   1458.08 ms  median   1614.02 ms  spread of process minima 1458.08-1558.90  cpu 1420.56
+x4solve:p6@scip              min   3015.68 ms  median   3087.13 ms  spread of process minima 3015.68-3529.30  cpu 2988.91
+x4solve:p6@highs             min  30449.88 ms  median  32485.16 ms  spread of process minima 30449.88-36623.30  cpu 30201.66
