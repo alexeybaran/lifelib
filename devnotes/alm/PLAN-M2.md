@@ -34,6 +34,7 @@ cited here and not repeated). Evidence: `experiments/m2/` (`README.md`, `LEARNIN
       interfaces (Spaces, Cells, References, inheritance, ItemSpaces, read/write, export) and
       imported native modules where necessary. Builder functions and configuration layers are
       not the user interface.
+   h. Benchmarks are also run with smaller books, 100 instruments as the starting point.
 6. Process: the orchestrator plans, assigns, reviews, gives feedback; at most two workers at once
    (a reviewer counts as one), not waiting on each other; a structured record; one independent
    review at the final gate; token economy; nothing upstream, no pull requests.
@@ -61,6 +62,12 @@ opening), 49 decisions, one core. Policies and their fixed settings:
   beside it. The candidate set is not changed to meet a target.
 Statistic: worst of three paths, each the median of at least 5 processes run in turn under the
 measurement protocol of section 7; minimum and CPU time are reported too.
+
+Book sizes: every part of T-2 is also measured at 100 and 1,000 opening instruments (stratified
+samples of the W1 book), giving the fixed cost per run, per month and per decision and the
+marginal cost per instrument-month and per live cash flow. The T-2 figures below are for the
+5,000-instrument book; targets for the small books are set once the fixed costs are measured
+(`p1/f6`).
 
 - T-1 Results: bit-equal to Milestone I where instruments, trades and funding are the same;
   otherwise the accounting identities (cash, value, book value roll-forward) and a statement of
