@@ -1,0 +1,244 @@
+"""Turn the analysed references into a fixed schedule: per-policy constants, one month body in dependency order,
+the history each time Cell must keep, and the list of what could not be scheduled, with reasons."""
+import ast
+from .model import TIME, CONST, KEYED, Model, specialise, TypeInfer, terminates
+from .absint import Analyzer, offset_of
+
+
+class Schedule:
+    pass
+
+
+def _sccs(nodes, edges):
+    idx, low, st, on, out, c = {}, {}, [], set(), [], [0]
+
+    def strong(v):
+        idx[v] = low[v] = c[0]; c[0] += 1; st.append(v); on.add(v)
+        for w in edges.get(v, ()):
+            if w not in idx:
+                strong(w); low[v] = min(low[v], low[w])
+            elif w in on:
+                low[v] = min(low[v], idx[w])
+        if low[v] == idx[v]:
+            comp = []
+            while True:
+                w = st.pop(); on.discard(w); comp.append(w)
+                if w == v: break
+            out.append(comp)
+    import sys
+    sys.setrecursionlimit(max(10000, sys.getrecursionlimit()))
+    for v in nodes:
+        if v not in idx: strong(v)
+    return out
+
+
+def build(cfg, base_dir):
+    m = Model(cfg, base_dir)
+    problems = []
+    insts, roots = specialise(m, problems)
+    type_warnings = TypeInfer(m, insts).run()
+    an = Analyzer(m, insts)
+    tp = m.time_param
+    lookback_bounds = cfg.get("lookback_bounds", {})
+
+    refs = {k: an.analyse(inst) for k, inst in insts.items()}
+
+    # ---- purity: a Cell is "pure" when it cannot reach a cycle of references (it is then a plain function of
+    # its month and the policy's data, and can be evaluated at any month on demand)
+    edges = {k: {r.callee for r in rs} for k, rs in refs.items()}
+    comps = _sccs(list(insts), edges)
+    cyclic = set()
+    for comp in comps:
+        if len(comp) > 1 or comp[0] in edges.get(comp[0], ()):
+            cyclic.update(comp)
+    pure = {}
+
+    def is_pure(k, seen=()):
+        if k in pure: return pure[k]
+        if k in cyclic: pure[k] = False; return False
+        pure[k] = True
+        r = all(is_pure(c) for c in edges.get(k, ()))
+        pure[k] = r
+        return r
+    for k in insts: is_pure(k)
+
+    # ---- classify every reference
+    hist_depth = {}                  # time instance -> deepest look-back (months) read through history
+    same_month = {k: set() for k in insts}
+    func_needed = set()
+    for k, rs in refs.items():
+        inst = insts[k]
+        for r in rs:
+            callee = insts[r.callee]
+            if callee.kind == CONST:
+                r.mode = "const"; continue
+            if callee.kind != TIME:
+                continue
+            if inst.kind == CONST:
+                if pure[r.callee]:
+                    r.mode = "func"; func_needed.add(r.callee)
+                else:
+                    problems.append({"cell": inst.name, "what": f"constant Cell reads time Cell {callee.name}, "
+                                     "which carries state", "handled": "not schedulable"})
+                continue
+            if inst.kind == KEYED:
+                # standalone analysis of a keyed Cell: its references are classified at each call site
+                r.mode = "keyed-own"; continue
+            off = offset_of(r.when, tp)
+            r.offset = off
+            if off == (0, 0) and r.via is None:
+                r.mode = "cur"; same_month[k].add(r.callee)
+            elif off is not None and off[0] is not None and off[1] is not None and off[1] <= 0:
+                r.mode = "hist"
+                hist_depth[r.callee] = max(hist_depth.get(r.callee, 0), -off[0])
+                if off[1] == 0: same_month[k].add(r.callee)
+            elif pure[r.callee]:
+                r.mode = "func"; func_needed.add(r.callee)
+            elif callee.cell.name in lookback_bounds or callee.name in lookback_bounds:
+                d = lookback_bounds.get(callee.name, lookback_bounds.get(callee.cell.name))
+                r.mode = "hist"; r.declared_bound = d
+                hist_depth[r.callee] = max(hist_depth.get(r.callee, 0), d)
+                same_month[k].add(r.callee)
+            else:
+                why = ("reads a later month" if off is not None and off[1] is not None and off[1] > 0
+                       else "reads a month that is not t plus a bounded offset")
+                problems.append({"cell": inst.name, "what": f"{why} of {callee.name}, which carries state "
+                                 f"(month read: {r.when})", "handled": "not schedulable statically"})
+                r.mode = "unschedulable"
+
+    # pure functions needed transitively
+    stack = list(func_needed)
+    while stack:
+        k = stack.pop()
+        for r in refs[k]:
+            if insts[r.callee].kind == TIME and r.callee not in func_needed:
+                func_needed.add(r.callee); stack.append(r.callee)
+
+    # keyed Cells that read time Cells must run inside a month (they read history)
+    keyed_reads_time = {k for k, inst in insts.items() if inst.kind == KEYED and
+                        any(insts[r.callee].kind == TIME for r in refs[k])}
+
+    # ---- order: constants first (dependency order), then the month body
+    order_hint = {n: i for i, n in enumerate(m.order)}
+    const_keys = [k for k, i in insts.items() if i.kind == CONST]
+    time_keys = [k for k, i in insts.items() if i.kind == TIME]
+
+    def topo(keys, deps):
+        keys = sorted(keys, key=lambda k: (order_hint[insts[k].cell.name], insts[k].name))
+        done, out, visiting = set(), [], set()
+        cycles = []
+
+        def visit(k, path):
+            if k in done: return
+            if k in visiting:
+                cycles.append(path[path.index(k):] + [k]); return
+            visiting.add(k)
+            for d in sorted(deps.get(k, ()), key=lambda k: (order_hint[insts[k].cell.name], insts[k].name)):
+                if d in deps or d in keys:
+                    visit(d, path + [k])
+            visiting.discard(k); done.add(k); out.append(k)
+        for k in keys: visit(k, [])
+        return out, cycles
+
+    cdeps = {k: {r.callee for r in refs[k] if insts[r.callee].kind == CONST} for k in const_keys}
+    const_order, ccyc = topo(const_keys, cdeps)
+    month_order, mcyc = topo(time_keys, {k: same_month[k] for k in time_keys})
+    for cyc in ccyc + mcyc:
+        problems.append({"cell": insts[cyc[0]].name, "what": "cycle within one month: " +
+                         " -> ".join(insts[c].name for c in cyc), "handled": "not schedulable"})
+
+    S = Schedule()
+    S.model, S.insts, S.roots, S.refs = m, insts, roots, refs
+    S.pure, S.cyclic, S.hist_depth = pure, cyclic, hist_depth
+    S.const_order, S.month_order = const_order, month_order
+    S.func_needed = func_needed
+    S.keyed = [k for k, i in insts.items() if i.kind == KEYED]
+    S.keyed_reads_time = keyed_reads_time
+    S.problems = problems
+    S.type_warnings = type_warnings
+    S.horizon = (m.horizon_cell, ())
+    S.same_month = same_month
+    return S
+
+
+def ring_size(depth):
+    n = 1
+    while n < depth + 1: n *= 2
+    return n
+
+
+# ------------------------------------------------------------------------------------------- report
+def constructs(S):
+    """Per instance: which constructs its formula contains and how each was handled."""
+    m, insts = S.model, S.insts
+    rows = []
+    for k in S.const_order + S.month_order + S.keyed:
+        inst = insts[k]
+        c = inst.cell
+        feats = []
+        nif = sum(isinstance(n, (ast.If, ast.IfExp)) for n in ast.walk(inst.fdef))
+        if nif: feats.append(f"{nif} branch(es) -> C if/else or ?: inside the Cell's block (only the taken side runs)")
+        if any(isinstance(n, ast.Raise) for n in ast.walk(inst.fdef)):
+            feats.append("raise -> error flag for the policy (value 0), reported by the driver")
+        subs = sorted({n.value.func.attr for n in ast.walk(inst.fdef) if isinstance(n, ast.Subscript)
+                       and isinstance(n.value, ast.Call) and isinstance(n.value.func, ast.Attribute)})
+        if subs: feats.append("table lookup " + ", ".join(subs) + " -> bounds-checked array read")
+        if any(isinstance(n, ast.BinOp) and isinstance(n.op, ast.Pow) for n in ast.walk(inst.fdef)):
+            feats.append("** -> C pow")
+        for r in S.refs[k]:
+            ci = insts[r.callee]
+            if r.mode == "hist":
+                lag = f"t{r.offset[0]:+d}" if r.offset[0] == r.offset[1] else f"t+[{r.offset[0]},{r.offset[1]}]"
+                feats.append(f"reads {ci.name}({lag})" + (f" via {insts[r.via].name}" if r.via else "") +
+                             f" -> ring buffer of {ring_size(S.hist_depth[r.callee])}")
+            elif r.mode == "func":
+                feats.append(f"reads {ci.name} at a data-dependent month ({r.when}) -> {ci.name} is pure "
+                             "(no state), evaluated on demand as a function")
+        if inst.bind:
+            feats.append("specialised on " + ", ".join(f"{p}={v[1]}" for p, v in inst.bind.items()) +
+                         " (constant argument folded, dead branches removed)")
+        kind = {CONST: "constant per policy", TIME: "function of the month", KEYED: "keyed by " +
+                ", ".join(c.params)}[inst.kind]
+        if inst.kind == TIME and k in S.cyclic: kind += " (state chain)"
+        elif inst.kind == TIME and S.pure.get(k): kind += " (pure)"
+        rows.append({"instance": inst.name, "cell": c.name, "kind": kind, "type": inst.type,
+                     "history": ring_size(S.hist_depth[k]) if k in S.hist_depth else 0,
+                     "constructs": feats})
+    return rows
+
+
+def report_md(S):
+    m, insts = S.model, S.insts
+    L = []
+    L.append("# Schedule report (generated by looptool)\n")
+    L.append(f"Cells in formulas: {len(m.cells)}; instances after specialisation: {len(insts)} "
+             f"({len(S.const_order)} constant per policy, {len(S.month_order)} per month, {len(S.keyed)} keyed).\n")
+    L.append("## Problems (not schedulable / hand-written rules)\n")
+    L.append("None.\n" if not S.problems else "\n".join(f"- {p['cell']}: {p['what']} ({p['handled']})"
+                                                         for p in S.problems) + "\n")
+    if S.type_warnings:
+        L.append("## Type warnings\n")
+        for k, v in S.type_warnings.items(): L.append(f"- {k}: {'; '.join(v)}")
+        L.append("")
+    L.append("## Carried state (history kept between months)\n")
+    L.append("| time Cell | deepest look-back (months) | ring size | why |\n|---|---|---|---|")
+    for k in S.month_order:
+        if k in S.hist_depth:
+            readers = sorted({insts[c].name + (f" via {insts[r.via].name}" if r.via else "")
+                              for c, rs in S.refs.items() for r in rs if r.callee == k and r.mode == "hist"})
+            L.append(f"| {insts[k].name} | {S.hist_depth[k]} | {ring_size(S.hist_depth[k])} | read by "
+                     f"{', '.join(readers)} |")
+    L.append("\n## State chains (Cells on a cycle of references across months)\n")
+    L.append(", ".join(sorted(insts[k].name for k in S.cyclic)) + "\n")
+    L.append("## Evaluated on demand (pure Cells read at data-dependent months)\n")
+    L.append(", ".join(sorted(insts[k].name for k in S.func_needed)) + "\n")
+    L.append("## Order: constants per policy\n")
+    L.append(" -> ".join(insts[k].name for k in S.const_order) + "\n")
+    L.append("## Order: one month\n")
+    L.append(" -> ".join(insts[k].name for k in S.month_order) + "\n")
+    L.append("## Per instance\n")
+    L.append("| instance | kind | type | ring | constructs and handling |\n|---|---|---|---|---|")
+    for r in constructs(S):
+        L.append(f"| {r['instance']} | {r['kind']} | {r['type']} | {r['history'] or ''} | "
+                 f"{'<br>'.join(r['constructs'])} |")
+    return "\n".join(L) + "\n"
