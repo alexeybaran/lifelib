@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "/home/user/alm_build/m2-s1/devnotes/alm/experiments/m2/p1/s2/results/mistakes/n2_missing_input.py", line 17, in <module>
+    res = Run[0].result()
+  File "/home/user/modelx/modelx/core/cells.py", line 295, in __call__
+    return self._impl.get_value(args, kwargs)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/user/modelx/modelx/core/cells.py", line 998, in get_value
+    return self.system.executor.eval_node(node)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/user/modelx/modelx/core/execution/executor.py", line 76, in eval_node
+    value = self._start_exec(node)
+  File "/home/user/modelx/modelx/core/execution/executor.py", line 152, in _start_exec
+    raise err
+modelx.core.errors.FormulaError: Error raised during formula execution
+NameError: name 'liab_cf' is not defined
+
+Formula traceback:
+0: R1.Run[0].result(), line 2
+
+Formula source:
+def result():
+    ax.require(book=book, liab_cf=liab_cf)
+    return core.run(book, rates(), liab_cf, policies(), strategy, months)[0]
+

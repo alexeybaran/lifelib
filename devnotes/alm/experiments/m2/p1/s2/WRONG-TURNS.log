@@ -1,0 +1,9 @@
+Library author (me), N1 blocks: assumed a derived Space inherits its base's parameter formula
+  (path); it does not: D[2] on a derived Space without its own formula gave
+  "AttributeError: 'NoneType' object has no attribute 'signature'".  So the user's derived
+  Space must repeat formula=lambda path: None (one more concept and line in N1).
+Library author, N1 check of bases inside a Cell: _space.bases in a formula gives
+  "AttributeError: 'bases' not found" (a formula's _space is not the full interface), so a
+  base-collision check cannot be a Cell; it is a helper function called at assembly time.
+Library author, funding as Cells: dq(t) returning None again raised NoneReturnedError (found in
+  S1 already, repeated here); the Cell returns zeros instead.

@@ -1,0 +1,24 @@
+{
+ "n1_reversed_bases_identical": true,
+ "n1_library_blocks_check_bases": "no collision",
+ "n1_user_block_after_Outputs_detail_present": false,
+ "n1_user_block_check_bases_error": "C: names defined by more than one base (the first listed wins): {'outputs': ['Outputs', 'MyOutputs']}",
+ "n3_cells_policy_two_paths_identical_to_function": true,
+ "n3_cells_policy_state600_equals_result": true,
+ "n3_inspect_cells_need_net_s_85_path0": [
+  1.4141097682241934,
+  26956.25689275022,
+  5.2459426167752265e-05
+ ],
+ "n3_live_itemspaces_before_after_input_change": [
+  2,
+  0
+ ],
+ "n3_live_recomputed_after_input_change_correct": true,
+ "exported_set_ref_after_items": "no error",
+ "exported_after_ref_change_result_is_stale": true,
+ "exported_after_ref_change_max_abs_cash_diff_vs_correct": 296.07556740643736,
+ "exported_fresh_instance_correct": true,
+ "a2c_identical_cash_137_599": true,
+ "a2c_values_kept": 600
+}

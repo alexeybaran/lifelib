@@ -12,3 +12,4 @@ Plan: `../../PLAN-M2.md` (v7). Owner approved proceeding on 2026-12-08. Layout o
 | P1-C optimiser and solver: X16, X4, numerical solves | C (cloud session) | done, reviewed | `p1/x16`, `x04`, `x10`, `x12`; `m2opt/` |
 | P1b follow-ups F1 to F9 (kernel floor, native entry, trials, simple policy, paths, funding, decision-time work, path and load, kernel breakdown) | A3 | running; F1 to F4 done, not yet reviewed | worktree `/home/user/alm_build/m2-a3` |
 | P1c assembly styles and policies as functions against Cells, on stubs | S1 | done, reviewed | `p1/s1`; builders recommended |
+| P1c assembly with modelx's own interfaces (N1, N2, N3), on stubs | S1 | done, reviewed | `p1/s2`; template built from base Spaces recommended |

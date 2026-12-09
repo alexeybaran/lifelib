@@ -1,0 +1,38 @@
+===== n1
+>>> R1[0].result()["cash"][137]
+np.float64(423.7226798550473)
+>>> R1[0].result()["value_by"][137], R1[0].result()["labels"]["value_by"]
+(array([9384.69, 9743.02, 8856.55, 1135.31]), ['A', 'BBB', 'GOV', 'SWAP'])
+>>> R1[0].state(600).last_decision
+(576, array([233.5 , 227.28, 353.88, ...,   0.  ,   0.  ,   0.  ], shape=(50,)))
+>>> R1[0].month(85).cash, R1[0].month(85).floor
+(np.float64(279.13956884663395), 280.55367861485814)
+>>> R1[0].core.prorata_funding(R1[0].month(85))[:6]
+array([-0.  , -0.  , -0.  , -0.  , -0.  , -0.06])
+===== n2
+>>> Run[0].result()["cash"][137]
+np.float64(423.7226798550473)
+>>> Run[0].result()["value_by"][137], Run[0].result()["labels"]["value_by"]
+(array([9384.69, 9743.02, 8856.55, 1135.31]), ['A', 'BBB', 'GOV', 'SWAP'])
+>>> Run[0].state(600).last_decision
+(576, array([233.5 , 227.28, 353.88, ...,   0.  ,   0.  ,   0.  ], shape=(50,)))
+>>> Run[0].month(85).cash, Run[0].month(85).floor
+(np.float64(279.13956884663395), 280.55367861485814)
+>>> core.prorata_funding(Run[0].month(85))[:6]
+array([-0.  , -0.  , -0.  , -0.  , -0.  , -0.06])
+===== n3
+>>> m.Run[0].result()["cash"][137]
+np.float64(423.7226798550473)
+>>> m.Run[0].result()["value_by"][137], m.Run[0].result()["labels"]["value_by"]
+(array([9384.69, 9743.02, 8856.55, 1135.31]), ['A', 'BBB', 'GOV', 'SWAP'])
+>>> m.Run[0].state(600).last_decision
+(576, array([233.5 , 227.28, 353.88, ...,   0.  ,   0.  ,   0.  ], shape=(50,)))
+>>> m.Run[0].month(85).cash, m.Run[0].month(85).floor
+(np.float64(279.13956884663395), 280.55367861485814)
+>>> core.prorata_funding(m.Run[0].month(85))[:6]
+array([-0.  , -0.  , -0.  , -0.  , -0.  , -0.06])
+===== n3, funding as Cells (r1_f)
+>>> m.Run[0].need(85), m.Run[0].net(85), m.Run[0].s(85)
+(np.float64(1.4141097682241934), np.float64(26956.25689275022), np.float64(5.2459426167752265e-05))
+>>> m.Run[0].s.precedents(85)
+[R1.Run[0].net(t=85)=np.float64(26956.25689275022), R1.Run[0].need(t=85)=np.float64(1.4141097682241934)]

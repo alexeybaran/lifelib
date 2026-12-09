@@ -1,0 +1,75 @@
+{
+ "n1/wrong_column": {
+  "returncode": 1,
+  "lines": 23,
+  "message": "KeyError: \"instrument table has no column 'clss'; columns are ['cls', 'coupon', 'id', 'maturity', 'units']\"",
+  "formula_traceback": [
+   "0: R1.R1[0].result(), line 2"
+  ]
+ },
+ "n1/policy_shape": {
+  "returncode": 1,
+  "lines": 23,
+  "message": "stubcore.PolicyError: sweep_bad at month 1 returned shape (); expected (50,) (one unit change per instrument row)",
+  "formula_traceback": [
+   "0: R1.R1[0].result(), line 2"
+  ]
+ },
+ "n1/missing_input": {
+  "returncode": 1,
+  "lines": 25,
+  "message": "stubcore.InputError: required References not set: liab_file",
+  "formula_traceback": [
+   "0: R1.R1[0].result(), line 2",
+   "1: R1.R1[0].liab_cf(), line 2"
+  ]
+ },
+ "n2/wrong_column": {
+  "returncode": 1,
+  "lines": 24,
+  "message": "KeyError: \"instrument table has no column 'clss'; columns are ['cls', 'coupon', 'id', 'maturity', 'units']\"",
+  "formula_traceback": [
+   "0: R1.Run[0].result(), line 3"
+  ]
+ },
+ "n2/policy_shape": {
+  "returncode": 1,
+  "lines": 24,
+  "message": "stubcore.PolicyError: sweep_bad at month 1 returned shape (); expected (50,) (one unit change per instrument row)",
+  "formula_traceback": [
+   "0: R1.Run[0].result(), line 3"
+  ]
+ },
+ "n2/missing_input": {
+  "returncode": 1,
+  "lines": 24,
+  "message": "NameError: name 'liab_cf' is not defined",
+  "formula_traceback": [
+   "0: R1.Run[0].result(), line 2"
+  ]
+ },
+ "n3/wrong_column": {
+  "returncode": 1,
+  "lines": 24,
+  "message": "KeyError: \"instrument table has no column 'clss'; columns are ['cls', 'coupon', 'id', 'maturity', 'units']\"",
+  "formula_traceback": [
+   "0: R1.Run[0].result(), line 3"
+  ]
+ },
+ "n3/policy_shape": {
+  "returncode": 1,
+  "lines": 24,
+  "message": "stubcore.PolicyError: sweep_bad at month 1 returned shape (); expected (50,) (one unit change per instrument row)",
+  "formula_traceback": [
+   "0: R1.Run[0].result(), line 3"
+  ]
+ },
+ "n3/missing_input": {
+  "returncode": 1,
+  "lines": 24,
+  "message": "stubcore.InputError: required References not set: liab_cf",
+  "formula_traceback": [
+   "0: R1.Run[0].result(), line 2"
+  ]
+ }
+}
