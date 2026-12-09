@@ -103,10 +103,54 @@ From v9 section 0, quoted compactly:
    pull requests, no pushes from workers.
 
 Given after v9 (2026-12-09):
+- q. Real applications, not artificial savings: many valuations fast (SCR scenarios at one date, forward EBS, outer scenarios); best integrated end-to-end performance. See section 0a.
 - o. The stripped-down DV01 is also cut to shorten **build** time, not only run time (native
   analysis stage 0a).
 - p. "Make a detailed plan for the milestone ... The goal is still to have well informed
   architecture choices." This plan is therefore a plan for evidence, not for building the product.
+
+## 0a. Workloads that define performance (owner direction 5q, 2026-12-09; governs sections 4 to 6 where they differ)
+
+Owner: "Focus on real world applications rather than artificial saves. The goal is to run fast
+many valuations: SCR scenarios for one date, forward EBS projection (BEL and SCR scenarios at
+future dates), multiple outer loop scenarios. Libraries should be designed to deliver best
+integrated end-to-end performance."
+
+What this changes:
+- The unit of performance is no longer one run on one path. It is a **batch of valuations**, each
+  a projection (with its BEL solve where the framework asks for one), measured end to end:
+  wall time and peak memory for the whole batch on this machine, and valuations per second.
+- Savings that exist only because of this project's test set-up are not targets: reading
+  Milestone I capture files, the fresh-process figure of a single run, the "path given" Bermuda
+  figure. They are reported once and left.
+- Every architecture choice is judged by what it does to the batch: what is shared between
+  valuations (instrument data, cash-flow schedules, tables that do not depend on the scenario),
+  what must be recomputed per valuation (curves, values, state), marginal time and memory of one
+  more valuation in a process, and scaling over cores.
+
+| Workload | What it is (`ARCHITECTURE.md` use cases) | Batch | To define in W14 |
+|---|---|---|---|
+| WL-A SCR at one date | BEL at t0 under the base scenario and under each capital stress (UC4: scenario-based BEL by funding trials, then BSCR) | 1 + number of stresses valuations, each a BEL solve of several trials of a 600-month projection | The stress list actually needed; which stresses change the market only, the liabilities only, or both; what trials and stresses share |
+| WL-B Forward EBS | BEL and SCR at future dates inside an outer projection (UC5) | future dates × (1 + stresses) valuations, each starting from the outer state at that date | Start from an outer state at month v; horizon of each inner valuation; whether full nesting is affordable or a proxy is needed (C17 of Milestone I), from measured cost |
+| WL-C Outer scenarios | Many outer ALM projections (UC1), each possibly carrying WL-B | scenarios × (1 + WL-B) | Scenario input as arrays from a generator, not capture files; memory per scenario; threads against processes |
+
+Consequences for the packages:
+- **W14 (new, top priority after W0):** define the three workloads concretely on the base model
+  with the liability side, build the smallest honest version of each, and measure the batch end
+  to end with a breakdown by what is per batch, per scenario, per valuation and per trial. It
+  reports where the time and memory go and which architecture choices move them.
+- **W2** becomes the scaling half of the same question: path and scenario as items, sharing of
+  scenario-independent data across items, marginal cost of one more valuation, threads against
+  processes, free-threaded Python. Its "path load from capture" item is dropped.
+- **W5** (run-time table) is rebuilt around the three workloads; the single-run table by parts
+  is kept as the explanation of one valuation, not as the target.
+- **W3, W4, W7, W9** keep their content; each reports its effect on a batch (W9, liabilities
+  under a stress or reacting to assets, matters directly for WL-A).
+- **Row #2 and D3** ("clearly faster"): the comparison is restated on the batch. For a batch the
+  fixed costs are paid once and the run is paid per valuation, so the measured ratio on the run
+  (17.5x at 5,000, L53) is the relevant one unless W14 shows otherwise.
+- **D9** (what "Bermuda under 1 s" includes) is superseded: the figure that matters is BEL solves
+  per second in a batch.
 
 ## 1. What the milestone delivers
 
