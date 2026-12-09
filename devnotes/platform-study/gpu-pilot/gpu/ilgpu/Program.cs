@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
 using ILGPU;
+using ILGPU.Algorithms;
 using ILGPU.Runtime;
 using ILGPU.Runtime.CPU;
 using ILGPU.Runtime.Cuda;
@@ -22,6 +23,7 @@ static class Program
         string inputs = a["inputs"], bookKind = a.GetValueOrDefault("book", "timing"), devKind = a.GetValueOrDefault("device", "cuda");
         bool modular = a.GetValueOrDefault("modular", "0") == "1";
         int reps = int.Parse(a.GetValueOrDefault("reps", "3"));
+        if (a.ContainsKey("ptx")) return EmitPtx(a["ptx"], a.GetValueOrDefault("sm", "86"));
         var res = JsonDocument.Parse(File.ReadAllText(Path.Combine(inputs, "results.json"))).RootElement;
         int P = res.GetProperty("points").GetInt32(), T = res.GetProperty("T").GetInt32();
         long N = bookKind == "shipped" ? P : bookKind == "timing" ? res.GetProperty("timing_policies").GetInt64() : long.Parse(bookKind);
@@ -30,8 +32,8 @@ static class Program
         var sw = Stopwatch.StartNew();
         // cpu: ILGPU's CPU accelerator shaped like the GPU (warps of 32, 4 warps per group), to check the logic
         using var ctx = devKind == "cpu"
-            ? Context.Create(b => b.CPU(new CPUDevice(32, Kernels.WARPS, Math.Max(1, Environment.ProcessorCount))).Math(MathMode.Default))
-            : Context.Create(b => b.Cuda().Math(MathMode.Default).Optimize(OptimizationLevel.O2));
+            ? Context.Create(b => b.CPU(new CPUDevice(32, Kernels.WARPS, Math.Max(1, Environment.ProcessorCount))).Math(MathMode.Default).EnableAlgorithms())
+            : Context.Create(b => b.Cuda().Math(MathMode.Default).Optimize(OptimizationLevel.O2).EnableAlgorithms());
         Accelerator acc = devKind == "cpu" ? ctx.GetCPUDevice(0).CreateAccelerator(ctx)
                                            : ctx.GetCudaDevice(0).CreateAccelerator(ctx);
         o["device"] = acc.Name; o["accelerator_type"] = acc.AcceleratorType.ToString();
@@ -127,6 +129,32 @@ static class Program
         foreach (var b in bufs) b.Dispose();
         acc.Dispose();
         o["process_s"] = sw.Elapsed.TotalSeconds;
+        Console.WriteLine("RESULT: " + JsonSerializer.Serialize(o));
+        return 0;
+    }
+
+    // --ptx DIR: compile both kernels to PTX with ILGPU's CUDA back end, with no GPU and no CUDA driver needed;
+    // checks that ILGPU can translate the generated model (the GPU run then only assembles and loads the PTX).
+    static int EmitPtx(string dir, string sm)
+    {
+        Directory.CreateDirectory(dir);
+        var arch = (CudaArchitecture)typeof(CudaArchitecture).GetField("SM_" + sm)!.GetValue(null)!;
+        using var ctx = Context.Create(b => b.Math(MathMode.Default).Optimize(OptimizationLevel.O2).EnableAlgorithms());
+        using var be = new ILGPU.Backends.PTX.PTXBackend(ctx, arch, CudaInstructionSet.ISA_88, null!);
+        var o = new Dictionary<string, object> { ["model"] = GenG.Model,
+            ["precision"] = typeof(real) == typeof(double) ? "float64" : "float32", ["arch"] = "sm_" + sm };
+        foreach (var (name, explicitGroups) in new[] { ("MainKernel", true), ("ReduceKernel", false) })
+        {
+            var mi = typeof(Kernels).GetMethod(name)!;
+            var ep = explicitGroups ? ILGPU.Backends.EntryPoints.EntryPointDescription.FromExplicitlyGroupedKernel(mi)
+                                    : ILGPU.Backends.EntryPoints.EntryPointDescription.FromImplicitlyGroupedKernel(mi);
+            var sw = Stopwatch.StartNew();
+            var spec = KernelSpecialization.Empty;
+            var ck = (ILGPU.Backends.PTX.PTXCompiledKernel)be.Compile(ep, spec);
+            File.WriteAllText(Path.Combine(dir, name + ".ptx"), ck.PTXAssembly);
+            o[name + "_compile_s"] = sw.Elapsed.TotalSeconds;
+            o[name + "_ptx_lines"] = ck.PTXAssembly.Split('\n').Length;
+        }
         Console.WriteLine("RESULT: " + JsonSerializer.Serialize(o));
         return 0;
     }

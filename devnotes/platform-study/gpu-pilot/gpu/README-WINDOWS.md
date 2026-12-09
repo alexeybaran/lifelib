@@ -113,10 +113,25 @@ the shipped data row n mod P, and the per-policy data on the device is nil.
   kernels, copies back), the shim gave:
   - float64: every shipped value bit-equal for MYGA, ULSG and VA, and the timing-book totals within tolerance;
   - float32: largest relative differences of 1.4e-4 (MYGA), 4.0e-2 (ULSG) and 2.6e-2 (VA), over all values.
-- **Route b.** Every model and precision was built for ILGPU 1.5.3 and run on ILGPU's CPU accelerator, shaped like
-  the GPU (warps of 32, groups of 128). It was checked on the shipped book policy by policy, and on a 256-policy
-  book (two groups) as totals. Results are in `gpu\ilgpu_cpu_check.json`. ILGPU's CPU accelerator runs the .NET
-  code itself, so it checks the logic, **not** that ILGPU's GPU back end can compile it. That is first tested on
-  the laptop.
-- **Not checked.** Anything on a real GPU: CuPy's and ILGPU's device compilation and launch, speed, device memory,
-  the Windows watchdog, and the Windows set-up script itself.
+- **Route b, the logic.** Every model and precision was built for ILGPU 1.5.3 and run on ILGPU's CPU accelerator,
+  shaped like the GPU (warps of 32, groups of 128). It was checked on the shipped book policy by policy, and on a
+  256-policy book (two groups) as totals. Results are in `gpu\ilgpu_cpu_check.json`.
+- **Route b, the GPU translation.** ILGPU's CUDA back end was run directly, with no GPU or driver, by
+  `gpu\check_ilgpu_ptx.py` (results in `gpu\ilgpu_ptx_check.json`). It translated every model and precision to PTX
+  for sm_86, and NVIDIA's nvJitLink 13.5 (a pip wheel) assembled that PTX to sm_86 machine code. Two problems
+  surfaced and were fixed before the laptop run; as first written, route b would have failed on the GPU:
+  - `Math.Pow` has no GPU intrinsic in ILGPU. Route b now uses ILGPU.Algorithms 1.5.3, whose GPU Pow is a
+    software exp/log. Its C# implementation, run on the CPU against `Math.Pow`, gave relative errors of:
+    - 1.3–3.7e-15 for monthly rates and general arguments;
+    - up to 8.3e-13 for discount factors to the power of up to 800 months;
+    - up to 1.5e-5 in float32.
+  - `Math.FusedMultiplyAdd`, used by the exact `round(x, n)`, has no ILGPU GPU mapping without NVVM from the CUDA
+    Toolkit. It is now inline PTX (`mul.rn`, `fma.rn`), with Dekker's exact product on the CPU accelerator. That
+    product agreed with a true FMA on 1.5 million cases.
+
+  ILGPU writes ordinary multiplies and adds that the PTX assembler may fuse, so route b's float64 values can
+  differ from the CPU in the last bits. The check is to the model's tolerance.
+- **Not checked.** Anything on a real GPU:
+  - the launch of either route, the results on the device, speed and device memory;
+  - the Windows watchdog;
+  - the Windows set-up script itself.

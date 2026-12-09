@@ -14,7 +14,7 @@ or the machine beyond the CPU and GPU model, the driver and the versions.
 | Windows version | |
 | on mains / power plan or power mode | |
 | Python, CuPy, NVRTC wheel, cuda-bindings versions | |
-| .NET SDK version, ILGPU version | 10.0.405, 1.5.3 (unless changed) |
+| .NET SDK version, ILGPU and ILGPU.Algorithms versions | 10.0.405, 1.5.3 (unless changed) |
 | run command(s) | |
 | total run time | |
 | anything else running, thermal throttling noticed | |
@@ -98,8 +98,9 @@ Build cost per form. The runner records these under `builds` in results.json:
   months doubles) are copied back. Per-policy results are copied back only for the timing-book check of route a.
 - **Precision:**
   - float64 is the CPU code's arithmetic. Route a is compiled with FMA contraction off (`--fmad=false`). Route b
-    leaves that to ILGPU and the PTX assembler, so a few values may differ in the last bits. Both are checked to the
-    model's tolerance.
+    leaves that to ILGPU and the PTX assembler, so a few values may differ in the last bits. Its `Pow` is ILGPU.Algorithms'
+    software exp/log (measured relative error up to 8.3e-13 against `Math.Pow`), and the exact `round(x, n)` uses
+    inline PTX `fma.rn`. Both routes are checked to the model's tolerance.
   - float32 runs every floating value and constant in float, with integer month and index arithmetic unchanged.
   - The partials and the totals are accumulated in float64 in both cases.
 - **Book:** the per-policy data of the whole book is materialised on the device (row n = shipped policy n mod P),

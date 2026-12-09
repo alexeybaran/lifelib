@@ -1,6 +1,9 @@
 // Python semantics for the generated model code under ILGPU (hand-written once, model independent): the same
 // functions as dotnet/Runtime/Py.cs, for `real` = double or (REAL_FLOAT) float, with nothing a GPU cannot do
 // (no strings: round(x, n) by the exact-product method of gpu/runtime/py.cuh).
+// Pow: on the GPU, ILGPU.Algorithms supplies it (EnableAlgorithms in Program.cs); measured against Math.Pow on
+// rates, survival and discount factors: relative error 1.3e-15 to 8.3e-13 (float64).
+using ILGPU.Runtime.Cuda;
 namespace Pilot.Gpu;
 
 public static class Py
@@ -100,6 +103,23 @@ public static class Py
         err |= ERR_RAISE;
         if (cell == 0) cell = id;
     }
+    // p = x*P correctly rounded, and its exact error e = x*P - p. ILGPU writes plain mul/add, which the PTX assembler
+    // may fuse, and has no FMA without LibDevice (NVVM from the CUDA Toolkit), so on the GPU both are inline PTX
+    // (mul.rn, fma.rn). Elsewhere (ILGPU's CPU accelerator, where .NET does not fuse) Dekker's exact two-product,
+    // which keeps Math.FusedMultiplyAdd out of the kernel; it agreed with a true FMA on 1.5 million cases.
+    static double MulRn(double a, double b)
+    {
+        if (CudaAsm.IsSupported) { double r = 0; CudaAsm.Emit("mul.rn.f64 %0, %1, %2;", out r, a, b); return r; }
+        return a * b;
+    }
+    static double ProductError(double a, double b, double p)
+    {
+        if (CudaAsm.IsSupported) { double r = 0; CudaAsm.Emit("fma.rn.f64 %0, %1, %2, %3;", out r, a, b, -p); return r; }
+        const double S = 134217729.0;   // 2^27 + 1, Veltkamp split
+        double t = S * a, ah = t - (t - a), al = a - ah;
+        t = S * b; double bh = t - (t - b), bl = b - bh;
+        return ((ah * bh - p) + ah * bl + al * bh) + al * bl;
+    }
     public static real RoundN(real xr, long n, ref int err)
     {
         double x = xr;
@@ -107,8 +127,9 @@ public static class Py
         if (n < 0 || n > 22) { err |= ERR_ROUND; return xr; }
         double P = 1.0;
         for (long k = 0; k < n; ++k) P *= 10.0;
-        double p = x * P, e = Math.FusedMultiplyAdd(x, P, -p);
+        double p = MulRn(x, P);
         if (Math.Abs(p) >= 4503599627370496.0) { err |= ERR_ROUND; return xr; }
+        double e = ProductError(x, P, p);   // |x| < 2^52 here: no overflow in the split
         double f = Math.Floor(p), d = p - f, q;
         if (d > 0.5) q = f + 1.0;
         else if (d < 0.5) q = f;
