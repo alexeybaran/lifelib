@@ -18,8 +18,10 @@ Per platform and model, in this order:
   1. data-prep: `run.sh data-prep MODEL OUT` once (timed), from the model folder (--models-dir, default lifelib's
      own lifelib/libraries/uslib/products). Every later command of the model reads OUT (see ENV below).
   2. loop: loop-build per precision; loop-run per book on 1 and 8 workers (the shipped book on 1).
-  3. gpu-check-cpu per precision (what is checkable without a GPU).
+  3. gpu-check-cpu per precision (what is checkable without a GPU): with --cpu-only, or when --parts names it.
   4. gpu (skipped with --cpu-only): gpu-build per precision; gpu-run per book.
+  Precisions: f64 (the reference), f32, and mixed where the model's published double set is not empty (MYGA, ULSG):
+  where it is empty (VA, dv01_25bp) mixed is the f32 build and is not run twice.
   5. precision test: f32 and mixed against the platform's own f64 and against the reference interpreter's f64,
      per form (loop, gpu) and per book with references (shipped; dv01_25bp: shipped and twins1050).
 
@@ -247,6 +249,16 @@ def reference_outputs(model, books, out):
     return d
 
 
+def main_variant(s):
+    """The headline GPU variant (owner): mixed where the published double set is not empty, else f32."""
+    return "mixed" if s.get("precision", {}).get("double") else "f32"
+
+
+def model_precs(a, s):
+    """The precisions to run: mixed is skipped where the published set is empty, since it is then the f32 build."""
+    return [p for p in a.precs.split(",") if not (p == "mixed" and main_variant(s) == "f32")]
+
+
 def stage_books(a, nested):
     if nested:
         return ["shipped", "twins1050"] + ([str(a.dv01_n)] if a.stage == "full" else [])
@@ -282,6 +294,7 @@ def run_platform(spec, a, res_all):
         nested = "levels" in s
         refs = None if nested else Refs(s)
         books = stage_books(a, nested)
+        precs = model_precs(a, s)
         env = {"PILOT_REPS": str(a.reps), "PILOT_MODELS": a.models_dir, "PILOT_MODELS_DIR": a.models_dir,
                "PILOT_MODEL_DIR": os.path.join(a.models_dir, PRODUCTS[model]), "PILOT_JAX_TOOLKIT": shim}
         tmpb = os.path.join(out, "tmp", model)
@@ -295,7 +308,7 @@ def run_platform(spec, a, res_all):
             env.update({"PILOT_DATA": dd, "PILOT_INPUTS": dd, "PILOT_JAX_DATA": dd})
         # 2. loop
         if "loop" in a.parts:
-            for prec in a.precs.split(","):
+            for prec in precs:
                 _, r = do(["loop-build", model, prec], "build", env, {"model": model, "precision": prec})
                 res["builds"].append(r)
                 log(f"{name} {model} loop-build {prec}: {'ok' if r.get('ok') else 'ERROR ' + str(r.get('error'))[:300]}")
@@ -313,7 +326,7 @@ def run_platform(spec, a, res_all):
                         res["cases"].append(r)
                         log(f"{name} {model} loop {b} x{w} {prec}: " + _line(r))
         # 3. checks without a GPU; 4. gpu
-        for prec in a.precs.split(","):
+        for prec in precs:
             if "check-cpu" in a.parts:
                 _, r = do(["gpu-check-cpu", model, prec], "check-cpu", env, {"model": model, "precision": prec})
                 res["checks_cpu"].append(r)
@@ -349,7 +362,7 @@ def run_platform(spec, a, res_all):
                 for b in pbooks:
                     sub = b if nested else ""
                     own = os.path.join(tmpb, f"{part}-f64", sub)
-                    for prec in [p for p in a.precs.split(",") if p != "f64"]:
+                    for prec in [p for p in precs if p != "f64"]:
                         cand = os.path.join(tmpb, f"{part}-{prec}", sub)
                         if not os.path.isfile(os.path.join(cand, "liability_pv.bin") if nested else
                                               out_path(s, "shipped", cand)):
@@ -528,7 +541,7 @@ def summary(res_all, a):
     names = [n for n in res_all["platforms"] if not res_all["platforms"][n].get("skipped")]
     wmax = max(int(w) for w in a.workers.split(","))
     L = ["# Back ends: summary", "", f"Stage `{a.stage}`. Machine: {json.dumps(res_all.get('machine'))}", "",
-         "## Pass / fail per platform", "", dry_table(res_all),
+         "## Pass / fail per platform", "", dry_table(res_all), headline(res_all, names, wmax),
          f"## Times (seconds; loop on {wmax} workers; GPU kernel with its speed-up over the loop f64 / same precision)",
          "", "| model | book | " + " | ".join(names) + " |", "|---|---|" + "---|" * len(names)]
     models = list(dict.fromkeys(c["model"] for n in names for c in res_all["platforms"][n]["cases"]))
@@ -550,6 +563,39 @@ def summary(res_all, a):
                 row.append("; ".join(cell))
             L.append(f"| {m} | {b} | " + " | ".join(row) + " |")
     return "\n".join(L) + "\n"
+
+
+def headline(res_all, names, wmax):
+    """Per model, at the largest book run: the main variant (mixed for MYGA and ULSG, f32 where the published set is
+    empty) on the GPU and on the loop, with the GPU's speed-up over the loop in f64; f64 is the reference."""
+    L = ["## Headline: the main variant at the largest book", "",
+         f"Main variant: mixed where the model's published double set is not empty (MYGA, ULSG), else f32 (VA, "
+         f"dv01_25bp). Cell: GPU kernel s (speed-up over the {wmax}-worker loop in f64) / loop s in the main variant; "
+         f"precision test of the main variant against the platform's f64.", "",
+         "| model | book | variant | " + " | ".join(names) + " |", "|---|---|---|" + "---|" * len(names)]
+    models = list(dict.fromkeys(c["model"] for n in names for c in res_all["platforms"][n]["cases"]))
+    for m in models:
+        mv = main_variant(sched(m))
+        books = list(dict.fromkeys(c["book"] for n in names for c in res_all["platforms"][n]["cases"]
+                                   if c["model"] == m and c["book"] != "shipped"))
+        if not books:
+            continue
+        b = max(books, key=lambda x: book_n(sched(m), x))
+        row = []
+        for nm in names:
+            r = res_all["platforms"][nm]
+            C = r["cases"]
+            l64 = _find(C, model=m, book=b, part="loop", workers=wmax, precision="f64")
+            lm = _find(C, model=m, book=b, part="loop", workers=wmax, precision=mv)
+            g = _find(C, model=m, book=b, part="gpu", precision=mv)
+            pt = [p for p in r.get("precision", []) if p["model"] == m and p["precision"] == mv
+                  and p["against"] == "own f64"]
+            cell = (f"GPU {_t(g)} ({_sp(l64, g) or '-'}x)" if g else "GPU -") + f" / loop {_t(lm)}"
+            if pt:
+                cell += " / prec " + ("PASS" if all(p.get("pass") for p in pt) else "FAIL")
+            row.append(cell)
+        L.append(f"| {m} | {b} | {mv} | " + " | ".join(row) + " |")
+    return "\n".join(L) + "\n\n"
 
 
 # ----------------------------------------------------------------------------------------------- time budget
@@ -618,7 +664,7 @@ def main():
     ap.add_argument("--models", default="myga,ulsg,va,dv01_25bp", help="dv01 (1 bp) is optional")
     ap.add_argument("--workers", default="1,8", help="loop workers (the laptop has 8 physical cores)")
     ap.add_argument("--precs", default="f64,f32,mixed")
-    ap.add_argument("--parts", default="loop,check-cpu,gpu,precision")
+    ap.add_argument("--parts", default=None, help="default loop,gpu,precision; with --cpu-only loop,check-cpu,precision")
     ap.add_argument("--cpu-only", action="store_true", help="no gpu-build / gpu-run (the cloud dry run)")
     ap.add_argument("--dv01-n", type=int, default=35000, help="the larger dv01_25bp book of --stage full")
     ap.add_argument("--reps", type=int, default=None, help="timed runs (default: 1 quick, 3 full)")
@@ -636,6 +682,7 @@ def main():
         open(os.path.join(a.estimate, "estimate.md"), "w").write(estimate(a))
         return
     a.reps = a.reps or (1 if a.stage == "quick" else 3)
+    a.parts = a.parts or ("loop,check-cpu,precision" if a.cpu_only else "loop,gpu,precision")
     a.models_dir = os.path.abspath(a.models_dir)
     a.out = os.path.abspath(a.out)
     os.makedirs(a.out, exist_ok=True)

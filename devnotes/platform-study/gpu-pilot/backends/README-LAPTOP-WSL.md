@@ -61,9 +61,11 @@ $P backends/runner/run_platforms.py --stage full       # about FULL_MIN minutes:
 **What a stage runs.** Per platform and model (myga, ulsg, va, dv01_25bp), in order:
 1. `data-prep` once, timed. Every platform prepares its data natively from lifelib's own model folders
    (`lifelib/libraries/uslib/products`). DV01's `esg_P` and `shock_key_months` stay shipped files.
-2. `loop-build` and `loop-run` in f64, f32 and mixed. Books are run on 1 and on 8 workers; the shipped book is run
-   on 1 worker only.
-3. `gpu-check-cpu`, then `gpu-build` and `gpu-run`, per precision.
+2. `loop-build` and `loop-run` in f64 (the reference), f32 and mixed. Mixed runs only where the model's published
+   double set is not empty (MYGA, ULSG); for VA and dv01_25bp the set is empty, so mixed is the f32 build and is not
+   run twice. Books are run on 1 and on 8 workers; the shipped book is run on 1 worker only.
+3. `gpu-build` and `gpu-run`, per precision. (`gpu-check-cpu`, the checks without a GPU, ran in the cloud dry run;
+   add `--parts loop,gpu,check-cpu,precision` to repeat them.)
 4. The precision test: f32 and mixed against the platform's own f64 and against the reference interpreter's f64,
    for the loop and GPU forms. Single-level models are tested on the shipped book; dv01_25bp on shipped and
    twins1050.
@@ -100,7 +102,9 @@ Useful options:
 Plug in, use "Best performance", and leave the laptop alone during the run.
 
 **Results:**
-- `backends/results-laptop/summary.md`: pass/fail per platform, and the times with GPU speed-ups over the CPU loop;
+- `backends/results-laptop/summary.md`: pass/fail per platform; the headline, per model at the largest book: the
+  main variant (mixed for MYGA and ULSG, f32 for VA and dv01_25bp) on the GPU, with its speed-up over the 8-worker
+  loop in f64, and its precision test; then every time;
 - `backends/results-laptop/<platform>/results.md`, `results.json` and `journal.jsonl`;
 - `log.txt` (everything printed) and `setup.txt`.
 
