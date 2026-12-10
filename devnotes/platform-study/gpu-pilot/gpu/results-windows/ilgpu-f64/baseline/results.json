@@ -1,0 +1,221 @@
+{
+ "args": {
+  "models": "myga",
+  "sizes": "100000",
+  "precs": "double,float",
+  "routes": "cupy,ilgpu",
+  "reps": 3,
+  "out": "gpu\\results-windows\\ilgpu-f64\\baseline",
+  "build": "C:\\claude\\lifelib\\devnotes\\platform-study\\gpu-pilot\\gpu\\build-run",
+  "device_route": "cupy",
+  "ilgpu_device": "cuda",
+  "ilgpu_chunk": 65536,
+  "modular": false,
+  "cpu_threads": "",
+  "quick": false
+ },
+ "machine": {
+  "date_utc": "2026-12-10T01:03:32+00:00",
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.2",
+  "logical_cpus": 16,
+  "cpu_model": "AMD Ryzen 7 5800H with Radeon Graphics",
+  "nvidia_smi": "NVIDIA GeForce RTX 3070 Laptop GPU, 621.47, 8192 MiB, P8, [N/A], 2100 MHz, 7001 MHz",
+  "nvidia_smi_cuda": null,
+  "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+  "on_mains": true,
+  "physical_cores": 8,
+  "memory_gb": 31.855525970458984,
+  "numpy": "2.5.3",
+  "cupy": "14.2.0",
+  "cuda.bindings": "13.5.1"
+ },
+ "cases": [
+  {
+   "model": "myga",
+   "size": 100000,
+   "route": "gpu_a_cupy",
+   "precision": "float64",
+   "h2d_s": 0.012537100003100932,
+   "device_data_mb": 30.522499084472656,
+   "chunk": 43776,
+   "first_run_s": 0.4594180999993114,
+   "warm_runs_s": [
+    0.43296600000030594,
+    0.436133899998822,
+    0.4557395000010729
+   ],
+   "best_s": 0.43296600000030594,
+   "d2h_s": 0.00017149999985122122,
+   "launches": 3,
+   "max_launch_s": 0.19302559999778168,
+   "peak_device_alloc_mb": 51.24879455566406,
+   "device_used_mb": 66.0,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "compile_s": 1.714069699999527,
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 3109,
+    "pass": true,
+    "max_abs_diff": 0.00019073486328125,
+    "max_rel_diff": 7.451251640581175e-15,
+    "max_rel_diff_significant": 6.387733391124431e-15
+   },
+   "policies_per_s": 230965.0180382047
+  },
+  {
+   "model": "myga",
+   "size": 100000,
+   "route": "gpu_b_ilgpu",
+   "precision": "float64",
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "upload_s": 0.0631952,
+   "kernel_load_s": 3.8400131,
+   "first_run_s": 4.5086335,
+   "warm_runs_s": [
+    4.5595453,
+    4.5310992,
+    5.909945
+   ],
+   "best_s": 4.5310992,
+   "d2h_s": 0.0018053,
+   "chunk": 65536,
+   "device_bytes_allocated": 64508848,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "data_bytes": 32005160,
+   "h2d_s": 0.0631952,
+   "compile_s": 3.8400131,
+   "peak_device_alloc_mb": 61.52043151855469,
+   "policies_per_s": 22069.699996857275,
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2988,
+    "pass": true,
+    "max_abs_diff": 0.002002716064453125,
+    "max_rel_diff": 1.1741974357810901e-12,
+    "max_rel_diff_significant": 1.6769718582002066e-13
+   }
+  },
+  {
+   "model": "myga",
+   "size": 100000,
+   "route": "gpu_a_cupy",
+   "precision": "float32",
+   "h2d_s": 0.010802100001455983,
+   "device_data_mb": 23.65363311767578,
+   "chunk": 51328,
+   "first_run_s": 0.18484629999875324,
+   "warm_runs_s": [
+    0.08918019999691751,
+    0.08262979999926756,
+    0.07511009999871021
+   ],
+   "best_s": 0.07511009999871021,
+   "d2h_s": 0.00024339999799849465,
+   "launches": 2,
+   "max_launch_s": 0.03822349999973085,
+   "peak_device_alloc_mb": 47.94499206542969,
+   "device_used_mb": 30.0,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "compile_s": 1.521254899998894,
+   "check": {
+    "values": 7920,
+    "within_tolerance": 3172,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 480230.2071990967,
+    "max_rel_diff": 0.000139584860733647,
+    "max_rel_diff_significant": 2.4614306157636117e-05
+   },
+   "policies_per_s": 1331378.8691762786
+  },
+  {
+   "model": "myga",
+   "size": 100000,
+   "route": "gpu_b_ilgpu",
+   "precision": "float32",
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "upload_s": 0.0536958,
+   "kernel_load_s": 2.7352123,
+   "first_run_s": 0.1630315,
+   "warm_runs_s": [
+    0.1456839,
+    0.1257449,
+    0.126065
+   ],
+   "best_s": 0.1257449,
+   "d2h_s": 0.0020237,
+   "chunk": 65536,
+   "device_bytes_allocated": 57306320,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "data_bytes": 24802632,
+   "h2d_s": 0.0536958,
+   "compile_s": 2.7352123,
+   "peak_device_alloc_mb": 54.65156555175781,
+   "policies_per_s": 795260.8813558244,
+   "check": {
+    "values": 7920,
+    "within_tolerance": 3133,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 480230.2071990967,
+    "max_rel_diff": 0.000139584860733647,
+    "max_rel_diff_significant": 2.081972589647222e-05
+   }
+  }
+ ],
+ "gpu_device": {
+  "route": "cupy",
+  "cupy": "14.2.0",
+  "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+  "cc": "8.6",
+  "sms": 40,
+  "memory_mb": 8191.5,
+  "driver_cuda": 13050,
+  "nvrtc": [
+   13,
+   5
+  ]
+ },
+ "builds": {
+  "gpu_a/myga/double": {
+   "generate_s": 0.13230420000036247,
+   "nvrtc_compile_s": 1.714069699999527
+  },
+  "gpu_b/myga/double": {
+   "generate_s": 0.14249840000047698,
+   "build_s": 3.1948790999995254
+  },
+  "gpu_a/myga/float": {
+   "generate_s": 0.1355563999968581,
+   "nvrtc_compile_s": 1.521254899998894
+  },
+  "gpu_b/myga/float": {
+   "generate_s": 0.12700849999964703,
+   "build_s": 3.1196644000010565
+  }
+ },
+ "total_s": 40.401393899999675
+}

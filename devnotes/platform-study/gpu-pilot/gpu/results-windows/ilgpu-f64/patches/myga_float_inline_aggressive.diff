@@ -1,0 +1,20 @@
+--- a/Program.cs
++++ b/Program.cs
+@@ -33,7 +33,7 @@
+         // cpu: ILGPU's CPU accelerator shaped like the GPU (warps of 32, 4 warps per group), to check the logic
+         using var ctx = devKind == "cpu"
+             ? Context.Create(b => b.CPU(new CPUDevice(32, Kernels.WARPS, Math.Max(1, Environment.ProcessorCount))).Math(MathMode.Default).EnableAlgorithms())
+-            : Context.Create(b => b.Cuda().Math(MathMode.Default).Optimize(OptimizationLevel.O2).EnableAlgorithms());
++            : Context.Create(b => { var c = b.Cuda().Math(MathMode.Default).Optimize(OptimizationLevel.O2).Inlining(InliningMode.Aggressive).EnableAlgorithms(); });
+         Accelerator acc = devKind == "cpu" ? ctx.GetCPUDevice(0).CreateAccelerator(ctx)
+                                            : ctx.GetCudaDevice(0).CreateAccelerator(ctx);
+         o["device"] = acc.Name; o["accelerator_type"] = acc.AcceleratorType.ToString();
+@@ -139,7 +139,7 @@
+     {
+         Directory.CreateDirectory(dir);
+         var arch = (CudaArchitecture)typeof(CudaArchitecture).GetField("SM_" + sm)!.GetValue(null)!;
+-        using var ctx = Context.Create(b => b.Math(MathMode.Default).Optimize(OptimizationLevel.O2).EnableAlgorithms());
++        using var ctx = Context.Create(b => { var c = b.Math(MathMode.Default).Optimize(OptimizationLevel.O2).Inlining(InliningMode.Aggressive).EnableAlgorithms(); });
+         using var be = new ILGPU.Backends.PTX.PTXBackend(ctx, arch, CudaInstructionSet.ISA_88, null!);
+         var o = new Dictionary<string, object> { ["model"] = GenG.Model,
+             ["precision"] = typeof(real) == typeof(double) ? "float64" : "float32", ["arch"] = "sm_" + sm };

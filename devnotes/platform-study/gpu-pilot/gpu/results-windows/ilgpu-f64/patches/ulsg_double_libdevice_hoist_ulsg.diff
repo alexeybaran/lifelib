@@ -1,0 +1,39 @@
+--- a/Model.g.cs
++++ b/Model.g.cs
+@@ -132,6 +132,7 @@
+ 
+     public struct State
+     {
++        public real x_gmir_pow; public int x_gmir_ok; public real x_infl; public long x_infl_year; public int x_infl_ok;   // FIX (c)
+         public long k_point_id;
+         public long k_age_at_entry;
+         public real k_sum_assured;
+@@ -2027,7 +2028,7 @@
+         //     return (1 + inflation_rate) ** (t // 12)
+         real c_inflation_factor;
+         {
+-            c_inflation_factor = Py.Pow((real)(1.025), (real)(Py.FloorDivI(t, 12L, ref s.err)), ref s.err);
++            { long yr = Py.FloorDivI(t, 12L, ref s.err); if (s.x_infl_ok == 0 || s.x_infl_year != yr) { s.x_infl = Py.Pow((real)(1.025), (real)(yr), ref s.err); s.x_infl_year = yr; s.x_infl_ok = 1; } c_inflation_factor = s.x_infl; }   // FIX (c)
+         }
+         // def expenses(t):
+         //     if not is_active(t):
+--- a/Program.cs
++++ b/Program.cs
+@@ -33,7 +33,7 @@
+         // cpu: ILGPU's CPU accelerator shaped like the GPU (warps of 32, 4 warps per group), to check the logic
+         using var ctx = devKind == "cpu"
+             ? Context.Create(b => b.CPU(new CPUDevice(32, Kernels.WARPS, Math.Max(1, Environment.ProcessorCount))).Math(MathMode.Default).EnableAlgorithms())
+-            : Context.Create(b => b.Cuda().Math(MathMode.Default).Optimize(OptimizationLevel.O2).EnableAlgorithms());
++            : Context.Create(b => { var c = b.Cuda().Math(MathMode.Default).Optimize(OptimizationLevel.O2).EnableAlgorithms(); var nv = Environment.GetEnvironmentVariable("PILOT_NVVM"); if (!string.IsNullOrEmpty(nv)) c.LibDevice(nv, Environment.GetEnvironmentVariable("PILOT_LIBDEVICE")); });
+         Accelerator acc = devKind == "cpu" ? ctx.GetCPUDevice(0).CreateAccelerator(ctx)
+                                            : ctx.GetCudaDevice(0).CreateAccelerator(ctx);
+         o["device"] = acc.Name; o["accelerator_type"] = acc.AcceleratorType.ToString();
+@@ -139,7 +139,7 @@
+     {
+         Directory.CreateDirectory(dir);
+         var arch = (CudaArchitecture)typeof(CudaArchitecture).GetField("SM_" + sm)!.GetValue(null)!;
+-        using var ctx = Context.Create(b => b.Math(MathMode.Default).Optimize(OptimizationLevel.O2).EnableAlgorithms());
++        using var ctx = Context.Create(b => { var c = b.Math(MathMode.Default).Optimize(OptimizationLevel.O2).EnableAlgorithms(); var nv = Environment.GetEnvironmentVariable("PILOT_NVVM"); if (!string.IsNullOrEmpty(nv)) c.LibDevice(nv, Environment.GetEnvironmentVariable("PILOT_LIBDEVICE")); });
+         using var be = new ILGPU.Backends.PTX.PTXBackend(ctx, arch, CudaInstructionSet.ISA_88, null!);
+         var o = new Dictionary<string, object> { ["model"] = GenG.Model,
+             ["precision"] = typeof(real) == typeof(double) ? "float64" : "float32", ["arch"] = "sm_" + sm };
