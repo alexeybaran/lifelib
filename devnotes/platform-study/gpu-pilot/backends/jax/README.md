@@ -4,7 +4,7 @@ The JAX entry of the back-end pilot (`backends/BACKEND-TASK.md`). Results and di
 
 | file | what |
 |---|---|
-| `run.sh` | the common commands (`loop-build`, `loop-run`, `gpu-build`, `gpu-run`, `gpu-check-cpu`, `gpu-routes`) |
+| `run.sh` | the common commands (`loop-build`, `loop-run`, `gpu-build`, `gpu-run`, `gpu-check-cpu`, `gpu-routes`) and `data-prep MODEL OUT` |
 | `setup.sh` | installs pinned JAX into `.venv` (`PILOT_JAX_CUDA=auto|cuda13|cuda12|cpu`; auto picks cuda13 when `nvidia-smi` sees a GPU) |
 | `constraints.txt` | the pinned versions of every package `setup.sh` may install |
 | `gen.py` | generator: `schedule/<model>.json` → Python/JAX source, one function per body, per precision (`build/gen/`) |
