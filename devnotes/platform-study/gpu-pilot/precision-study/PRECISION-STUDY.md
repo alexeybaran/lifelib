@@ -243,7 +243,8 @@ this interpreter, not in the converter.
 
 ## Files
 
-Scripts: `xinterp.py` (the interpreter extensions), `runlib.py`, `transforms.py`, `experiments.py` (all groups), `part1_trace.py`,
+Scripts: `xinterp.py` (extends the copied `interp.py` and `precision.py`), `runlib.py`, `transforms.py`, `experiments.py` (all groups), `part1_trace.py`,
 `cs01_mechanism.py`, `ff_study.py`, `dv01_ops.py`, `show_*.py`. Raw outputs: `out/`, `logs/`. Changed formulas: `fragments/`
 (original and rewritten schedule bodies), `rewrites/` (every site). `exp_dv01_sites.json` (25 bp site scan) is partial: stopped,
-not needed.
+not needed. `work/<model>/<run>/check.json`: each run's four-test output (the binary results were deleted to save 470 MB;
+`experiments.py <group>` regenerates them).
