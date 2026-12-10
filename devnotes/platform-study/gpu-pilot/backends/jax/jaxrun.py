@@ -517,10 +517,10 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
         return prog, cs
 
     order = None
-    if SORT_BOOK and form == "loop" and not perpol and N > 1:
-        # layout (CPU loop form only): the book ordered by horizon (longest first), so that a chunk holds policies of
-        # similar horizon and its month loop stops early; totals are sums, so the order changes no value beyond
-        # float64 rounding. The GPU form keeps book order: its blocks of 128 consecutive policies are fixed (rule 3)
+    if SORT_BOOK and not perpol and N > 1:
+        # layout (both forms): the book ordered by horizon (longest first), so that a chunk holds policies of similar
+        # horizon; the CPU loop form's month loop then stops early. Summation order is free (owner, 66aa99f7): the
+        # totals are checked to tolerance. PILOT_JAX_SORT=0 keeps the book's own order
         Lrow = row_horizons(jax, M, inp)
         order = np.argsort(-Lrow[np.arange(N) % inp.P], kind="stable")
 

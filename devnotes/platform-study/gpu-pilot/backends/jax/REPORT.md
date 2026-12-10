@@ -636,7 +636,7 @@ compiler does it; no fast-math; no PGO; settings only. For JAX nothing had to ch
 | CPU workers | W XLA CPU devices (`--xla_force_host_platform_device_count=W`), one chunk each per launch via `shard_map` | JAX's way to run W independent workers in one process |
 | CPU threads | Eigen pool single-threaded (`--xla_cpu_multi_thread_eigen=false`); process confined to W logical CPUs on distinct physical cores | XLA otherwise sizes its pool to the machine; one thread per worker, no SMT sharing |
 | CPU chunk | 512 policies per device (DV01: 128), remainder padded to 128 (`PILOT_JAX_CPU_CHUNK`, `PILOT_JAX_DV01_CHUNK`) | independent of W; speed round: chosen by interleaved A/B on the timing books (was 4,096 and 512) |
-| book order (CPU loop form) | policies run in order of decreasing horizon (stable sort; outputs mapped back to book order; `PILOT_JAX_SORT=0` turns it off) | speed round: chunks of similar horizon, so the month loop below wastes few months; layout only, every policy's arithmetic unchanged; the policies' order of addition into the totals changes (float64, within tolerance, as with W > 1). The GPU form keeps book order, so its blocks of 128 consecutive policies stay as rule 3 says |
+| book order (both forms) | policies run in order of decreasing horizon (stable sort; outputs mapped back to book order; `PILOT_JAX_SORT=0` turns it off) | speed round: chunks of similar horizon, so the month loop below wastes few months; layout only, every policy's arithmetic unchanged; the policies' order of addition into the totals changes (float64, within tolerance, as with W > 1). GPU form too since the owner's correction (66aa99f7: summation order free); the laptop runs `PILOT_JAX_SORT=0` once as a labelled extra |
 | month loop (CPU loop form, totals) | runs each chunk to its own longest horizon (`fori_loop` to max L + DMAX, not to T + DMAX; `PILOT_JAX_DYN_MONTHS=0` restores the full scan) | speed round: the months past every policy's horizon were all masked; same values, same summation order |
 | GPU chunk | calibrated: first chunk 8,192 (DV01 1,024) timed, scaled to about 0.25 s per launch, multiple of 128, capped by device memory | BACKEND-TASK section 3 rule 6, R5 |
 | GPU memory | `XLA_PYTHON_CLIENT_PREALLOCATE=false` | so that `peak_device_mb` is the real use |
@@ -647,7 +647,8 @@ compiler does it; no fast-math; no PGO; settings only. For JAX nothing had to ch
 | PGO, tuning | none | not available in XLA's CPU JIT; no tuning search |
 
 For the owner's rule (contraction on, no fast-math, no PGO) nothing had to change. The speed round (next section)
-changed three rows: CPU chunk, book order and month loop, all in the CPU loop form only. The GPU form is as before.
+changed three rows: CPU chunk, book order and month loop. The book order applies to both forms (after the owner's
+correction that summation order is free); the chunk sizes and the month loop stop are CPU loop form only.
 
 ## Speed round (owner decision, PILOT-EVALUATION.md at e4f91ce6)
 
@@ -719,11 +720,17 @@ vectorised pow within last-bit accuracy would need a custom call. Not done.
 
 **GPU candidates not done** (no device here; only clear-benefit changes were allowed, and none of these is clear
 without a measurement):
-- the horizon sort for the GPU form: it would change which 128 policies share a block (rule 3 fixes blocks of
-  consecutive policies), so it needs the owner's consent first;
-- the month loop to each chunk's horizon on the GPU: a data-dependent trip count makes the month loop an XLA while
-  loop (possibly a device-to-host sync per month and no command buffer), so it could lose; to measure on the laptop
-  with `PILOT_JAX_DYN_MONTHS` extended to the GPU form;
+- (done after the owner's correction, 66aa99f7) the horizon sort for the GPU form: now on by default,
+  `PILOT_JAX_SORT=0` turns it off. Gate (GPU form on the CPU device): f64 checkers PASS on shipped and timing for
+  MYGA, ULSG and VA, f32 precision PASS for all three. **On its own it does not reduce the GPU form's work**: the
+  month loop is still the fixed-length scan, and branch-free lanes compute every month either way. It pays only
+  with the next item;
+- the month loop to each chunk's horizon on the GPU: **still a fixed-length scan.** A data-dependent trip count
+  makes the month loop an XLA while loop. I cannot show from the compiled program that this adds no
+  device-to-host sync of the loop predicate per month, so it stays a candidate. A sync-free alternative for the
+  laptop: the host knows each sorted chunk's longest horizon before the launch (`row_horizons`), so the scan length
+  can be static per chunk, with lengths rounded up to a few buckets (for example multiples of 60 months) and one
+  program compiled per bucket;
 - `promise_in_bounds` gathers on the GPU (fewer clamps; no gain on the CPU);
 - the GPU chunk calibration after the sort (smaller chunks of similar horizon), and DV01's first GPU chunk (1,024)
   against the CPU optimum of 128;
@@ -736,7 +743,7 @@ without a measurement):
   with smaller chunks). Any vectorised or SIMT platform that runs a chunk of policies in step to the chunk's longest
   horizon gains from it. Sort policy indices by −L (stable) once, outside the timer. Run chunks in that order.
   Map per-policy outputs and the first flagged policy back to book order. The totals are then added in another policy
-  order (float64, within tolerance). On the GPU this changes block membership, so it needs consent there. Scalar
+  order (float64, within tolerance; the owner made summation order free). Scalar
   per-policy loops (C/C++, Rust, .NET loop form) already stop at each policy's own L and gain nothing.
 - **Smaller chunks once the loop stops early** (kept; 512 for the three models, 128 for DV01). The best chunk size
   moves down when chunks end at their own horizon, so retune it after the sort.
