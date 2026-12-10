@@ -489,6 +489,25 @@ memory bandwidth was shared; the clean single-model sweeps above agree within th
 | VA | 8.46 | 5.23 | 6.21 | (= f32 build; noise) |
 | dv01_25bp | 17.63 | 13.64 | 15.94 | +17% (9 doubles) |
 
+## DV01 under the owner's final target (commit 45dcb40)
+
+Owner: "Only target 0.5% DV01 and CS01 precision at t=0, ignore KRDs." Scored: total DV01 and total CS01 at the
+first close (time 0), each the sum of that close's 12 key-rate values, within 0.5%; everything else is
+information. `dv01_25bp`'s published double set is now empty, so mixed is the same build as f32. f32 against our
+own f64, loop form, 1 worker, data from the data layer:
+
+| book | total DV01 at t0 (ratio to 0.5%) | total CS01 at t0 (ratio) | result |
+|---|---|---|---|
+| shipped | 4.17e-5 (0.008) | 6.81e-4 (0.136) | PASS |
+| twins1050 | 3.56e-5 (0.007) | 1.35e-4 (0.027) | PASS |
+
+Information lines (earlier limits), shipped / twins1050: liability_pv per policy 3.13e-5 / 3.13e-5; liability_pv
+book totals 2.61e-6 / 2.47e-5 (the twins book repeats 7 rows 150 times, so their same-signed errors add);
+key-rate dv01 against the close total 7.55e-5 / 9.20e-5; close totals, all closes 2.03e-4 / 3.21e-4; per-policy
+key-rate dv01 7.75e-2 / 1.36e-4; cs01 per close and key 1.26e-2 / 3.55e-2 (single cs01 key values are
+differences of large present values); total CS01 at the later closes 2.01e-3 / 1.86e-3. f64 passes its checker
+on both books. Times, twins1050, 1 worker: f64 18.7 s, f32 12.8 s (runs in parallel, one per core).
+
 ## Open points for the coordinator
 
 - **GPU performance is unknown until the laptop run.** Risks: the per-month command-buffer launch (a fixed cost
@@ -500,8 +519,9 @@ memory bandwidth was shared; the clean single-model sweeps above agree within th
   `PILOT_JAX_CUDA=cuda12 ./setup.sh` (CUDA 12.9 wheels, which a CUDA 13 driver runs). If neither loads, the JAX GPU
   form cannot run on that driver and only the CPU results stand.
 - **MYGA (ii) margin**: 9.43e-6 against 1e-5 in f32 on the CPU; the GPU's `powf` may move it either way.
-- **DV01 mixed:** the provisional 11-name set failed one value under the old per-value rule (above); the final
-  9-name set under the owner's key-rate rule passes on both books (worst ratio 0.32).
+- **DV01 precision:** under the owner's final target (total DV01 and CS01 at time 0 within 0.5%), all-single
+  passes on both books (worst ratio 0.136); the published set is empty, so mixed = f32. The earlier key-rate
+  results (provisional 11-name and 9-name sets) are kept above as the record.
 - **The data layer on the laptop** needs the toolkit repository (modelx-benchmark-toolkit, branch `pilot/base`)
   checked out beside `lifelib`, or `PILOT_JAX_TOOLKIT` set; otherwise runs fall back to the old folders and say
   so in `data_source`.

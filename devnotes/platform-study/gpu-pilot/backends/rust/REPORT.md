@@ -357,7 +357,33 @@ stage-1 precision section.
 - **Mixed costs on the CPU:** 1.14× f32 for MYGA, and 1.30× (1 worker) to 1.29× (4 workers) f32 for dv01_25bp, which
   is about f64's time.
 
-# Stage 2: DV01 (nested level)
+## DV01 precision, owner's final target (lifelib 45dcb40d)
+
+**The target.** Total DV01 and total CS01 at the first close (time 0), each the sum of that close's 12 key-rate
+values, within 0.5%. Everything else is information. `dv01_25bp` publishes `precision.double = []`, so mixed is the
+f32 build.
+
+**f32 against our f64** (`precision_check.py dv01_25bp`; the loop form and the GPU form run on the CPU agree):
+
+| book | total DV01 at time 0 | total CS01 at time 0 | result |
+|---|---|---|---|
+| shipped | 6.04e-5 (ratio **0.012**); GPU form 5.90e-5 (0.012) | 6.58e-4 (ratio **0.132**) | PASS |
+| twins1050 | 6.63e-5 (ratio **0.013**); GPU form 6.66e-5 (0.013) | 9.16e-5 (ratio **0.018**) | PASS |
+
+**Information lines** (f32; limits shown are the earlier ones):
+- liability_pv per policy: 3.25e-5 (ratio 3.2).
+- liability_pv book totals: 2.6e-6 (shipped) and 2.5e-5 (twins1050).
+- Per key and per policy, f32 is loose:
+  - per-policy key-rate dv01 up to 7.75e-2 (shipped; 1.45e-4 on twins1050);
+  - cs01 per close and key up to 3.5e-2 (twins1050);
+  - total CS01 over all closes 2.0e-3 (shipped) and 1.8e-3 (twins1050).
+- **Why the totals are tight while single keys are loose.** Each key's error is a share of the close total; summed
+  over 12 keys the errors largely cancel.
+- **Why (c) is large on shipped but small on twins1050.** twins1050 uses only the first 7 model points (n mod 7), so
+  the shipped policy that drives (c) is not in it.
+
+**Device order.** The device-order DV01/CS01 against the index-order outputs give 0.00 on both books in f32 (and
+≤ 1.7e-9 in f64).
 
 ## DV01 at 25 bp (`MODEL = dv01_25bp`, the scored DV01; lifelib 1773674e)
 

@@ -599,3 +599,25 @@ This back end gives 0.30, 0.35, 0.40, 0.32: the same margins within the `pow` an
 - **On the CPU:** f32 gains about 7–11% over f64 on 1 worker. Mixed costs about as much as f64, or a few
   percent more: the conversions cancel what single precision saves in a scalar loop.
 - **The GPU figures come from the laptop.**
+
+---
+
+# DV01 precision target changed (lifelib 45dcb40): totals at time 0 within 0.5%
+
+- **dv01_25bp:** `precision.double` is empty in both levels, so mixed = f32. Rebuilt; f64 and f32 checks and
+  `gpu-check-cpu` pass.
+- **Scored values, f32 against f64** (loop form and GPU form on the CPU give identical values):
+
+| book | total DV01 at time 0 | total CS01 at time 0 | result |
+|---|---|---|---|
+| shipped | 6.04e-5 (ratio 0.012) | 6.58e-4 (ratio 0.132) | PASS |
+| twins1050 | 6.63e-5 (ratio 0.013) | 9.16e-5 (ratio 0.018) | PASS |
+
+- The reference interpreter gave DV01 0.007 / 0.012 and CS01 0.137 / 0.024 (shipped / twins1050).
+- **Information lines** (earlier limits; `results/dv01_25bp_target/prec.txt`): liability_pv per policy 3.25×,
+  per-policy key-rate dv01 77.5× (shipped) / 0.15× (twins1050), cs01 per key 12.6× / 35.3×, total CS01 over all
+  closes 2.0× / 1.8×.
+  - The per-policy figure is large only on shipped, whose rows 7 to 13 (absent from twins1050, which repeats
+    rows 0 to 6) include small total DV01s.
+  - The per-key cs01 relative errors are large where single cs01 values are small.
+  - Neither looks like an error in this back end.
