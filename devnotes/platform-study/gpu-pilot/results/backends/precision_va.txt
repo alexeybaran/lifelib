@@ -1,0 +1,25 @@
+# precision test, va (backends/precision/precision_check.py, reference interpreter, double set from schedule/va.json: [])
+## f32 against f64
+(i) monthly totals, shipped book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001
+(i) monthly totals, timing book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 4.39e-06, at net_cf, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 4.39e-06, at net_cf, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 1.79e-05, at sa_pp_1 policy 5 month 167, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision va: PASS
+## mixed against f64
+(i) monthly totals, shipped book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001
+(i) monthly totals, timing book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 4.39e-06, at net_cf, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 4.39e-06, at net_cf, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 1.79e-05, at sa_pp_1 policy 5 month 167, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision va: PASS
+## f64 against f64
+(i) monthly totals, shipped book: PASS  worst rel 0.00e+00, at None, limit 0.001
+(i) monthly totals, timing book: PASS  worst rel 0.00e+00, at None, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 0.00e+00, at None, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 0.00e+00, at None, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 0.00e+00, at None, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision va: PASS

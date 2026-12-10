@@ -1,0 +1,21 @@
+{
+ "about": "Precision acceptance test (backends/precision/precision_check.py). Thresholds proposed by the coordinator to the owner; change them here only. A candidate (f32 or mixed) is compared with the float64 reference of the same back end.",
+ "monthly_totals": {"rel": 1e-3, "only_where_at_least_of_peak": 1e-3,
+   "what": "(i) book totals per quantity and month (shipped book: summed over its policies; timing book): relative difference at most `rel` on every month where the reference is at least `only_where_at_least_of_peak` of that quantity's largest absolute monthly total"},
+ "cashflow_sums": {"rel": 1e-5, "cancellation_floor": 1e-3,
+   "what": "(ii) each cash-flow quantity summed over the projection (both books): |sum - ref sum| at most `rel` times |ref sum|, or times the sum of |ref| when |ref sum| is below `cancellation_floor` of it (a net quantity that cancels)"},
+ "state_per_policy": {"of_policy_max_abs": 1e-3,
+   "what": "(iii) shipped book, per policy, every state quantity: |value - ref| at most `of_policy_max_abs` times that policy's largest absolute value of the quantity, at every month"},
+ "discrete": {"identical": true,
+   "what": "(iv) shipped book, per policy and month: every integer or boolean month cell (discrete_shipped.bin) and every discrete output quantity identical"},
+ "models": {
+  "myga": {"cashflow": ["premiums", "withdrawals", "claims_death", "claims_lapse", "claims_annuitization", "claims_maturity", "commissions", "expenses", "premium_taxes", "net_cf", "pols_lapse"],
+           "state": ["pols_if", "av_pp", "mgsv_pp", "mva_pp", "surr_value_pp"], "discrete": []},
+  "ulsg": {"cashflow": ["premiums", "claims_death", "claims_lapse", "claims_refund", "withdrawals", "expenses", "premium_taxes", "net_cf", "mth_deduction_forgone_pp"],
+           "state": ["pols_if", "av_pp", "sg_pp"], "discrete": ["status", "grace_mth", "is_guar_active"]},
+  "va": {"cashflow": ["pols_lapse", "premiums", "asset_charges", "fees_glwb", "fees_gmdb", "maint_fees", "withdrawals", "glwb_payments", "claims_death", "claims_lapse", "surr_benefit_pp", "expenses", "net_cf", "fund_expense_pp"],
+         "state": ["pols_if", "av_pp", "sa_pp_1", "gwb_pp", "gawa_pp", "db_pp"], "discrete": []}
+ },
+ "dv01": {"liability_pv_rel": 1e-5, "dv01_cs01_rel_of_book_total": 1e-3, "dv01_cs01_per_policy_of_pv_times_bp": 1e-3, "basis_point": 1e-4,
+   "what": "DV01 model (stage 2): liability_pv per policy and in total within `liability_pv_rel`; dv01 and cs01 per close and key within `dv01_cs01_rel_of_book_total` of the book total; per policy within `dv01_cs01_per_policy_of_pv_times_bp` times the policy's liability_pv times `basis_point` (the size of a one-basis-point sensitivity of a short liability; the coordinator's proposal)"}
+}

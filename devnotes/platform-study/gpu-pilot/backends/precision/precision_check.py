@@ -1,0 +1,123 @@
+"""Precision acceptance test: a candidate's outputs (f32 or mixed) against the float64 reference of the same back end.
+
+    python3 precision_check.py MODEL REF_DIR CAND_DIR [--thresholds FILE] [--json FILE]
+
+REF_DIR and CAND_DIR each hold, for the model (file names from backends/schedule/MODEL.json):
+  <check.shipped_out>    float64 [P][Q][T]  the shipped book, per policy
+  discrete_shipped.bin   int64   [P][K][T]  the shipped book's integer and boolean month cells (schedule order)
+  <check.timing_out>     float64 [Q][T]     the timing book's totals
+The four tests and their thresholds are in thresholds.json (beside this file). Prints one line per test and a final
+PASS / FAIL line; exit code 0 on PASS. --json writes the details.
+"""
+import argparse, json, os, sys
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def load(d, name, dtype, shape):
+    p = os.path.join(d, name)
+    if not os.path.isfile(p):
+        return None
+    a = np.fromfile(p, dtype=dtype)
+    return a.reshape(shape) if a.size == int(np.prod(shape)) else None
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("model"); ap.add_argument("ref"); ap.add_argument("cand")
+    ap.add_argument("--thresholds", default=os.path.join(HERE, "thresholds.json"))
+    ap.add_argument("--json", default=None)
+    ap.add_argument("--schedule", default=None)
+    a = ap.parse_args()
+    th = json.load(open(a.thresholds))
+    S = json.load(open(a.schedule or os.path.join(HERE, "..", "schedule", f"{a.model}.json")))
+    M = th["models"][a.model]
+    Q = [q["name"] for q in S["quantities"]]
+    qi = {q: i for i, q in enumerate(Q)}
+    P, T = S["inputs"]["points"], S["inputs"]["T"]
+    K = sum(1 for c in S["month"]["cells"] if c["type"] in ("i64", "bool"))
+    out = {"model": a.model, "tests": {}}
+    ok_all = True
+
+    def report(key, ok, detail):
+        nonlocal ok_all
+        ok_all &= bool(ok)
+        out["tests"][key] = {"pass": bool(ok), **detail}
+        print(f"{key}: {'PASS' if ok else 'FAIL'}  " + ", ".join(f"{k} {v}" for k, v in detail.items()))
+
+    sr = load(a.ref, S["check"]["shipped_out"], "<f8", (P, len(Q), T))
+    sc = load(a.cand, S["check"]["shipped_out"], "<f8", (P, len(Q), T))
+    tr = load(a.ref, S["check"]["timing_out"], "<f8", (len(Q), T))
+    tc = load(a.cand, S["check"]["timing_out"], "<f8", (len(Q), T))
+    dr = load(a.ref, "discrete_shipped.bin", "<i8", (P, K, T))
+    dc = load(a.cand, "discrete_shipped.bin", "<i8", (P, K, T))
+    books = []
+    if sr is not None and sc is not None: books.append(("shipped", sr.sum(axis=0), sc.sum(axis=0)))
+    if tr is not None and tc is not None: books.append(("timing", tr, tc))
+    for nm, x in (("shipped per-policy results", (sr, sc)), ("timing totals", (tr, tc)), ("discrete cells", (dr, dc))):
+        if x[0] is None or x[1] is None:
+            report(f"files: {nm}", False, {"missing in": "reference" if x[0] is None else "candidate"})
+
+    # (i) monthly totals
+    t = th["monthly_totals"]
+    for book, r, c in books:
+        worst, where = 0.0, None
+        for q in range(len(Q)):
+            if Q[q] in M["discrete"]: continue
+            peak = np.abs(r[q]).max()
+            sel = np.abs(r[q]) >= t["only_where_at_least_of_peak"] * peak
+            if peak == 0 or not sel.any(): continue
+            rel = np.abs(c[q][sel] - r[q][sel]) / np.abs(r[q][sel])
+            j = int(rel.argmax())
+            if rel[j] > worst: worst, where = float(rel[j]), f"{Q[q]} month {int(np.nonzero(sel)[0][j])}"
+        report(f"(i) monthly totals, {book} book", worst <= t["rel"], {"worst rel": f"{worst:.2e}", "at": where,
+                                                                        "limit": t["rel"]})
+    # (ii) cash-flow sums
+    t = th["cashflow_sums"]
+    for book, r, c in books:
+        worst, where = 0.0, None
+        for q in M["cashflow"]:
+            rs, cs, ra = r[qi[q]].sum(), c[qi[q]].sum(), np.abs(r[qi[q]]).sum()
+            if ra == 0: continue
+            scale = abs(rs) if abs(rs) >= t["cancellation_floor"] * ra else ra
+            rel = abs(cs - rs) / scale
+            if rel > worst: worst, where = float(rel), q
+        report(f"(ii) cash-flow sums, {book} book", worst <= t["rel"], {"worst rel": f"{worst:.2e}", "at": where,
+                                                                         "limit": t["rel"]})
+    # (iii) state per policy
+    t = th["state_per_policy"]
+    if sr is not None and sc is not None:
+        worst, where = 0.0, None
+        for q in M["state"]:
+            for p in range(P):
+                r, c = sr[p, qi[q]], sc[p, qi[q]]
+                m = np.abs(r).max()
+                if m == 0: continue
+                e = np.abs(c - r) / m
+                j = int(e.argmax())
+                if e[j] > worst: worst, where = float(e[j]), f"{q} policy {p} month {j}"
+        report("(iii) state per policy, shipped book", worst <= t["of_policy_max_abs"],
+               {"worst (of policy max)": f"{worst:.2e}", "at": where, "limit": t["of_policy_max_abs"]})
+    # (iv) discrete outcomes
+    if dr is not None and dc is not None and sr is not None and sc is not None:
+        names = [cc["name"] for cc in S["month"]["cells"] if cc["type"] in ("i64", "bool")]
+        bad = np.argwhere(dr != dc)
+        nq = sum(int((sr[:, qi[q]] != sc[:, qi[q]]).sum()) for q in M["discrete"])
+        first = None
+        if len(bad):
+            p, k, m = bad[0]
+            first = f"{names[k]} policy {p} month {m}: {dr[p, k, m]} vs {dc[p, k, m]}"
+        cells = sorted({names[k] for _, k, _ in bad})
+        report("(iv) discrete outcomes, shipped book", len(bad) == 0 and nq == 0,
+               {"differing cell values": int(len(bad)), "differing discrete quantities": nq, "cells": cells[:8],
+                "first": first})
+    out["pass"] = ok_all
+    print(f"precision {a.model}: {'PASS' if ok_all else 'FAIL'}")
+    if a.json:
+        json.dump(out, open(a.json, "w"), indent=1)
+    sys.exit(0 if ok_all else 1)
+
+
+if __name__ == "__main__":
+    main()
