@@ -168,22 +168,27 @@ def ix(i, s):
 
 
 # ---------------------------------------------------------------------------------------------- memory
+# Every gather offset is in range by construction: table offsets are sums of indices clamped by ix() times their
+# strides, ring slots are masked to the ring size. So the gathers may promise in-bounds indices to XLA (no clamp).
+GATHER_MODE = _os.environ.get("PILOT_JAX_GATHER_MODE", "clip")
+
+
 def gather(tab, off):
     """A shared table (flat, column-major) at offset off (scalar or [B])."""
-    return jnp.take(tab, off, mode="clip")
+    return jnp.take(tab, off, mode=GATHER_MODE)
 
 
 def gather_pp(tab, off):
     """A per-policy table [rest, B] at the rest offset off (scalar or [B])."""
     if jnp.ndim(off) == 0:
         return lax.dynamic_index_in_dim(tab, off, 0, keepdims=False)
-    return jnp.take_along_axis(tab, off[None, :], axis=0, mode="clip")[0]
+    return jnp.take_along_axis(tab, off[None, :], axis=0, mode=GATHER_MODE)[0]
 
 
 def ring_read(ring, slot):
     if jnp.ndim(slot) == 0:
         return lax.dynamic_index_in_dim(ring, slot, 0, keepdims=False)
-    return jnp.take_along_axis(ring, slot[None, :], axis=0, mode="clip")[0]
+    return jnp.take_along_axis(ring, slot[None, :], axis=0, mode=GATHER_MODE)[0]
 
 
 def ring_write(ring, slot, valid, v):
