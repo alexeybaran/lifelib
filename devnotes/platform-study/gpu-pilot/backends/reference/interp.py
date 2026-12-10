@@ -84,6 +84,29 @@ def round_n(x, n, st):
     return round(x, n)
 
 
+NATIVE = False      # --native-math: the platform-native functions a back end may use (BACKEND-SPEC section 6a)
+
+
+def round_n_native(x, n, st):
+    """Native rounding of the scaled value: round-half-even of x * 10^n in binary64, divided back. No exact decimal
+    emulation (the alternative BACKEND-SPEC section 6a allows)."""
+    if x != x or math.isinf(x) or n > 323: return x
+    if n < 0:
+        st.err |= ERR["ROUND"]; return x
+    p = 10.0 ** n
+    return float(round(x * p)) / p        # Python's round of a float to an integer: half to even
+
+
+def pow_native(iv, iw, st, f32=False):
+    """The C library's pow (powf in binary32) without CPython's special cases."""
+    if f32:
+        return np.power(np.float32(iv), np.float32(iw))
+    try:
+        return math.pow(iv, iw)
+    except (OverflowError, ValueError):
+        st.err |= ERR["POW"]; return 0.0
+
+
 def round_i(x, st):
     if x != x or math.isinf(x):
         st.err |= ERR["ROUND"]; return 0
@@ -304,8 +327,9 @@ class Interp:
         if op == "pow":
             if ty == "f64":
                 a, b = F("a"), F("b")
-                if P == 32: return lambda st, env: np.float32(py_pow(a(st, env), b(st, env), st, f32=True))
-                return lambda st, env: py_pow(a(st, env), b(st, env), st)
+                pw = pow_native if NATIVE else py_pow
+                if P == 32: return lambda st, env: np.float32(pw(a(st, env), b(st, env), st, f32=True))
+                return lambda st, env: pw(a(st, env), b(st, env), st)
             a, b = E(n["a"]), E(n["b"])
             return lambda st, env: ipow(a(st, env), b(st, env), st)
         if op == "neg":
@@ -357,7 +381,9 @@ class Interp:
             return lambda st, env: wrap(abs(x(st, env)))
         if op == "round_n":
             # computed in binary64 whatever the precision (as the GPU routes do), the result rounded to this node's
-            x, k = E(n["x"]), E(n["n"]); return lambda st, env: cv(round_n(float(x(st, env)), k(st, env), st))
+            x, k = E(n["x"]), E(n["n"])
+            rn = round_n_native if NATIVE else round_n
+            return lambda st, env: cv(rn(float(x(st, env)), k(st, env), st))
         if op == "round_i":
             x = E(n["x"]); return lambda st, env: round_i(float(x(st, env)), st)
         if op == "data_scalar":
@@ -527,7 +553,11 @@ def main():
     ap.add_argument("--inputs", default=None, help="the prepared inputs folder (default: the one the schedule names)")
     ap.add_argument("--prec", default="f64", choices=("f64", "f32", "mixed"))
     ap.add_argument("--double", default=None, help="mixed: comma-separated double set in place of the schedule's")
+    ap.add_argument("--native-math", action="store_true",
+                    help="native round (half-even of the scaled value) and libm pow, as a back end may use")
     a = ap.parse_args()
+    global NATIVE
+    NATIVE = a.native_math
     np.seterr(all="ignore")
     S = json.load(open(a.schedule))
     idir = a.inputs or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(a.schedule)), S["inputs"]["dir"]))

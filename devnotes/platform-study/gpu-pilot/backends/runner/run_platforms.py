@@ -137,6 +137,19 @@ def verify(s, refs, b, out, prec="f64"):
     return c
 
 
+def reference_outputs(model, out):
+    """The reference f64 outputs of a model (shipped results, discrete cells, timing totals), from the reference
+    interpreter: the second comparison of the precision test. Made once per model and run."""
+    d = os.path.join(out, "reference-f64", model)
+    s = sched(model)
+    if not os.path.isfile(os.path.join(d, s["check"]["timing_out"])):
+        for b in ("shipped", "timing"):
+            subprocess.run([sys.executable, os.path.join(BACK, "reference", "interp.py"),
+                            os.path.join(BACK, "schedule", f"{model}.json"), "--book", b, "--out", d],
+                           check=True, capture_output=True)
+    return d
+
+
 def run_platform(spec, a, ncpu, res_all):
     plat, _, route = spec.partition(":")
     name = spec.replace(":", "-")
@@ -195,20 +208,30 @@ def run_platform(spec, a, ncpu, res_all):
                     log(f"{name} {model} gpu {b} {prec}: " + (f"kernel {r['best_s']:.3f} s, check "
                         f"{'pass' if r['check'].get('pass') else 'max rel %.1e' % r['check'].get('max_rel_diff_significant', float('nan'))}"
                         if r.get("ok") else "ERROR " + str(r.get("error"))[:300]))
-        # the precision test: f32 and mixed against this platform's own f64, per form
+        # the precision test: f32 and mixed against this platform's own f64, and against the reference f64
+        refd = None
+        if not nested:
+            try:
+                refd = reference_outputs(model, a.out)
+            except Exception as e:
+                log(f"{name} {model}: reference outputs not made: {e}")
         for part in ("loop", "gpu"):
-            ref = os.path.join(tmpb, f"{part}-f64", "shipped" if nested else "")
+            own = os.path.join(tmpb, f"{part}-f64", "shipped" if nested else "")
             for prec in ("f32", "mixed"):
                 cand = os.path.join(tmpb, f"{part}-{prec}", "shipped" if nested else "")
-                if not (os.path.isdir(ref) and os.path.isdir(cand)):
+                if not os.path.isdir(cand):
                     continue
-                j = os.path.join(cand, "precision_check.json")
-                p = subprocess.run([sys.executable, os.path.join(BACK, "precision", "precision_check.py"), model, ref, cand,
-                                    "--json", j], capture_output=True, text=True)
-                pc = json.load(open(j)) if os.path.isfile(j) else {"pass": False, "error": p.stdout[-1000:] + p.stderr[-1000:]}
-                pc.update({"model": model, "part": part, "precision": prec, "text": p.stdout})
-                res.setdefault("precision", []).append(pc)
-                log(f"{name} {model} precision {part} {prec}: {'PASS' if pc.get('pass') else 'FAIL'}")
+                for against, ref in (("own f64", own), ("reference f64", refd)):
+                    if not ref or not os.path.isdir(ref):
+                        continue
+                    j = os.path.join(cand, f"precision_check_{against.split()[0]}.json")
+                    p = subprocess.run([sys.executable, os.path.join(BACK, "precision", "precision_check.py"), model,
+                                        ref, cand, "--json", j], capture_output=True, text=True)
+                    pc = json.load(open(j)) if os.path.isfile(j) else {"pass": False,
+                                                                        "error": p.stdout[-1000:] + p.stderr[-1000:]}
+                    pc.update({"model": model, "part": part, "precision": prec, "against": against, "text": p.stdout})
+                    res.setdefault("precision", []).append(pc)
+                    log(f"{name} {model} precision {part} {prec} vs {against}: {'PASS' if pc.get('pass') else 'FAIL'}")
     with open(os.path.join(out, "results.json"), "w") as f:
         json.dump(res, f, indent=1)
     with open(os.path.join(out, "results.md"), "w") as f:
@@ -274,14 +297,14 @@ def table(name, res, ncpu):
                          f"{_ok(ln or l1)} / {_ok(g)} |")
     if res.get("precision"):
         L += ["", "## Precision test (f32 and mixed against this platform's f64; backends/precision/precision_check.py)", "",
-              "| model | form | variant | (i) monthly totals | (ii) cash-flow sums | (iii) state per policy | (iv) discrete | result |",
-              "|---|---|---|---|---|---|---|---|"]
+              "| model | form | variant | against | (i) monthly totals | (ii) cash-flow sums | (iii) state per policy | (iv) discrete | result |",
+              "|---|---|---|---|---|---|---|---|---|"]
         for pc in res["precision"]:
             t = pc.get("tests", {})
             def w(prefix, key):
                 v = [x.get(key) for k, x in t.items() if k.startswith(prefix)]
                 return ", ".join(str(x) for x in v if x is not None)
-            L.append(f"| {pc['model'].upper()} | {pc['part']} | {pc['precision']} | {w('(i)', 'worst rel')} | "
+            L.append(f"| {pc['model'].upper()} | {pc['part']} | {pc['precision']} | {pc.get('against', 'own f64')} | {w('(i)', 'worst rel')} | "
                      f"{w('(ii)', 'worst rel')} | {w('(iii)', 'worst (of policy max)')} | "
                      f"{w('(iv)', 'differing cell values')} | {'PASS' if pc.get('pass') else 'FAIL'} |")
     errs = [c for c in C if not c.get("ok")] + [b for b in res["builds"] if not b.get("ok")]
@@ -321,7 +344,7 @@ def summary(res_all, ncpu):
                     if g is None: continue
                     if not g.get("ok"): cell.append(f"{prec} error"); continue
                     pt = next((pc for pc in r.get("precision", []) if pc["model"] == m and pc["part"] == "gpu"
-                               and pc["precision"] == prec), None)
+                               and pc["precision"] == prec and pc.get("against", "own f64") == "own f64"), None)
                     pr = "" if pt is None else (" ok" if pt.get("pass") else " prec FAIL")
                     cell.append(f"GPU {prec} {g['best_s']:.3f} ({_sp(l64, g)}x / {_sp(l32, g) or '-'}x){pr}")
                 row.append("; ".join(cell))

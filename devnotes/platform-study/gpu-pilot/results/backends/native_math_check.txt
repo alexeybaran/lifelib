@@ -1,0 +1,3 @@
+myga shipped book: round(x, n) evaluations 0, native differs 0 []; float pow evaluations 37233, libm without the special cases differs 0 []
+ulsg shipped book: round(x, n) evaluations 1566, native differs 0 []; float pow evaluations 18660, libm without the special cases differs 0 []
+va shipped book: round(x, n) evaluations 0, native differs 0 []; float pow evaluations 43179, libm without the special cases differs 0 []

@@ -33,16 +33,13 @@ The references are the pilot's measurements:
 3. **The retimed part (VA).** 30 cells run 10 or 11 months behind the month loop, with quantity delays. The loop
    runs L + 11 iterations, and each delayed cell has its own validity window. A back end that "simplifies" this
    breaks VA.
-4. **Exact `round(x, n)` (ULSG).** Python's correctly rounded decimal rounding, ties to even on the exact binary
-   value.
-   - CPU: decimal formatting (C#, Python), or the exact two-product method.
-   - GPU: the product's exact error, needing an FMA, or Dekker's split under **no** contraction.
-
-   Where the tool chain neither guarantees an FMA nor forbids contraction (XLA, Numba, ILGPU without inline PTX),
-   this is the exactness risk. ILGPU needed inline PTX `fma.rn` for it.
-5. **`pow`.** The f64 core is the platform's libm/libdevice `pow`, so the last bit may differ. ILGPU's GPU `pow`
-   (ILGPU.Algorithms) differed from `Math.Pow` by up to 8.3e-13 relative. float32 `pow` was the largest source of
-   float32 error.
+4. **`round(x, n)` (ULSG) and `pow`: native is allowed** (owner's rule; spec section 6a). Round-half-even of the
+   scaled binary64 value and the platform's `pow` are enough. The interpreter switched to them changes no value on
+   any book of the three models: 1,566 rounds and 99,072 pows, none differ. The exact versions are no longer
+   needed; the reference GPU routes keep them behind `PILOT_EXACT_ROUND=1` for comparison with the earlier laptop
+   run.
+5. **FMA contraction:** the platform's default is allowed; it is stated in the report. Fast-math and compiler
+   reordering of sums stay forbidden.
 6. **Python integer and float semantics.**
    - `//` and `%` floor toward −∞, with the sign of the divisor. C, Rust, CUDA and Julia's `rem` truncate (Julia:
      use `fld`/`mod`).

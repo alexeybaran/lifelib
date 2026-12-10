@@ -95,6 +95,19 @@ PILOT_DEV void Raise(int& err, int& cell, int id) {
 // Python round(x, n) without text: the exact value x * 10^n = p + e (e from fma, exact), rounded half to even,
 // then divided by 10^n, which IEEE division rounds correctly, as Python's strtod of the decimal does.
 // Exact for 0 <= n <= 22 (10^n exact) and |x * 10^n| < 2^52; outside that, a flag.
+// round(x, n). Default: native rounding of the scaled value, half to even (rint) on x * 10^n, divided back
+// (BACKEND-SPEC section 6a). -DPILOT_EXACT_ROUND: Python's exact decimal rounding (the product's error by FMA).
+#ifndef PILOT_EXACT_ROUND
+PILOT_DEV double RoundNd(double x, i64 n, int& err) {
+    if (x != x || x - x != 0.0) return x;
+    if (n < 0 || n > 22) { err |= ERR_ROUND; return x; }
+    double P = 1.0;
+    for (i64 k = 0; k < n; ++k) P *= 10.0;
+    double p = x * P;
+    if (fabs(p) >= 4503599627370496.0) return x;
+    return rint(p) / P;
+}
+#else
 PILOT_DEV double RoundNd(double x, i64 n, int& err) {
     if (x != x || x - x != 0.0) return x;
     if (n < 0 || n > 22) { err |= ERR_ROUND; return x; }
@@ -108,6 +121,7 @@ PILOT_DEV double RoundNd(double x, i64 n, int& err) {
     else q = e > 0.0 ? f + 1.0 : e < 0.0 ? f : (fmod(f, 2.0) != 0.0 ? f + 1.0 : f);
     return q / P;
 }
+#endif
 template <class T> PILOT_DEV T RoundN(T x, i64 n, int& err) { return (T)RoundNd((double)x, n, err); }
 template <class T> PILOT_DEV i64 RoundI(T x, int& err) {
     if (x != x || x - x != (T)0) { err |= ERR_ROUND; return 0; }
