@@ -684,7 +684,7 @@ CPU f32, 1 worker (same method, one interleaved round; VA twice):
 VA f32 is the exception. The month-loop stop does not help it (sorted, chunk 512: 5.99 s with it, 5.58 s with
 the full scan; one run each), and VA f32 is slower than VA f64 (about 6 s against 4 s). The f32 VA program spends
 its time elsewhere: each quantity's value is converted to float64 and added per policy every month (the CPU loop
-rule), and its compile takes 38 s against about 20 s in f64. Not investigated further within the budget.
+rule); its compile takes 38 s. Not investigated further within the budget.
 
 **Kept** (each pushed after the f64 shipped checkers and the f32 precision test on the shipped books passed):
 
