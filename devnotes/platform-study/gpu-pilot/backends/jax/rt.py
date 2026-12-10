@@ -134,12 +134,6 @@ def ipow(a, b):
 _P10 = np.array([10.0 ** k for k in range(0, 309)], dtype=np.float64)
 
 
-def log1p(x):
-    """ln(1 + x): x < -1 is an error (value 0), x = -1 gives -inf (SPEC section 6)."""
-    bad = x < -1
-    return where(bad, jnp.zeros((), jnp.result_type(x)), jnp.log1p(where(bad, jnp.zeros((), jnp.result_type(x)), x))), bad
-
-
 def round_n(x, n):
     """round(x, n) in binary64 with XLA's round-half-to-even of x * 10**n (the owner's rule: no exact decimal
     rounding emulation). NaN/inf and n > 323 give x; n < 0 is an error (value x)."""

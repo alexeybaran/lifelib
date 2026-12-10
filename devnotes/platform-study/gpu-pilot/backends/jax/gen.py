@@ -272,10 +272,8 @@ class Gen:
             return self.tmp(f"where({b} {o} {a}, {b}, {a})"), P
         if op == "expm1":                                 # cancellation-free exp(x) - 1 (SPEC 6, 6b)
             return self.tmp(f"jnp.expm1({F('x')})"), P
-        if op == "log1p":                                 # ln(1 + x); x < -1: POW, value 0; x = -1: -inf
-            r = self.tmp(f"log1p({F('x')})")
-            self.event(pc, f"{r}[1]", "POW")
-            return self.tmp(f"{r}[0]"), P
+        if op == "log1p":                                 # ln(1 + x), native: no flag on a domain error (SPEC 6)
+            return self.tmp(f"jnp.log1p({F('x')})"), P
         if op == "abs":
             x = F("x") if P else self.ex(n["x"], pc)[0]
             return self.tmp(f"jnp.abs({x})"), P
