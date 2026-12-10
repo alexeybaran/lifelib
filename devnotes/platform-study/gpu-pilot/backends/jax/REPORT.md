@@ -706,6 +706,7 @@ tolerance).
 | CPU chunk 1,024 | MYGA 1.33 vs 1.23 s, ULSG 1.15 vs 0.82 s against 512 (interleaved) |
 | DV01 chunk 256 | 16.40 s against 15.60 s at 128 |
 | gather index mode `promise_in_bounds` instead of `clip` (offsets are in range by construction: `ix()`-clamped indices, masked ring slots); bulletins 1 and 2 | MYGA 1.261 → 1.241 s (2%), ULSG 0.799 → 0.819 s (−2.5%), VA 3.545 → 3.510 s (1%), DV01 13.83 → 14.16 s (−2%): no gain; kept as the option `PILOT_JAX_GATHER_MODE`, default `clip` |
+| guard-free month step (bulletin 3, lead 1): for months DMAX ≤ t0 < min L of the chunk, every lane's every cell is in range (td = t0 − d ∈ [0, L) for all d ≤ DMAX), so the cells' `where(valid, v, 0)` and the masked ring write are dropped; the error-flag events keep their masks. Three `fori_loop`s per chunk (guarded, free, guarded) | MYGA 1.227 → 1.117 s (9%), ULSG 0.791 → 0.774 s (2%), VA 3.702 → 3.978 s (−7%); compile about 3 times longer (VA 62 s). Loses on VA: dropped. Kept as the option `PILOT_JAX_GUARD_FREE=1`, default off; timing checkers PASS with it |
 | month loop to the chunk's horizon **without** the sort (VA) | 7.23 s against 7.70 s; with chunk 1,024 5.93 s: most of the gain needs the sort |
 
 **Checked, nothing to change:** the host ISA is used (XLA targets the host CPU's features, AVX-512 here); the timed
@@ -740,6 +741,10 @@ without a measurement):
 - **Smaller chunks once the loop stops early** (kept; 512 for the three models, 128 for DV01). The best chunk size
   moves down when chunks end at their own horizon, so retune it after the sort.
 - **Gather index modes** gave nothing on XLA's CPU backend (the clamp is cheap next to the gather itself).
+- **Bulletin 3, checked:** totals-only timing runs (lead 2) are already the JAX path (per-policy outputs only for the
+  shipped book). The worker totals (lead 4) are one `[NT, Q]` float64 accumulator per device, written once per
+  month. Finer tasks at 4 workers (lead 3) come with the 512 (DV01 128) chunk. pow (leads 4, 5, 7) is the C
+  library's `pow`, called per element by XLA; it cannot be swapped without a custom call.
 
 ## Open points for the coordinator
 
