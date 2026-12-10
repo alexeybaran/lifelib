@@ -15,6 +15,10 @@ The driver (jaxrun.py) runs the constants, then lax.scan over the months, callin
 """
 import json, keyword, os, sys
 
+# PILOT_JAX_ROUND_F64=1: round_n / round_i in binary64 whatever the build (the spec's reference rule); default 0:
+# in the build's own precision (BACKEND-TASK, after the precision study, item 5b)
+ROUND_F64 = os.environ.get("PILOT_JAX_ROUND_F64", "0") == "1"
+
 FLAG = {"INDEX": 1, "DIV0": 2, "POW": 4, "RAISE": 8, "HIST": 16, "HORIZON": 32, "ROUND": 64}
 
 
@@ -266,20 +270,26 @@ class Gen:
             a, b = (F("a"), F("b")) if P else (self.ex(n["a"], pc)[0], self.ex(n["b"], pc)[0])
             o = ">" if op == "max" else "<"
             return self.tmp(f"where({b} {o} {a}, {b}, {a})"), P
-        if op in ("expm1", "log1p"):                      # cancellation-free forms (exp(x) - 1, log(1 + x))
-            x = F("x")
-            return self.tmp(f"jnp.{op}({x})"), P
+        if op == "expm1":                                 # cancellation-free exp(x) - 1 (SPEC 6, 6b)
+            return self.tmp(f"jnp.expm1({F('x')})"), P
+        if op == "log1p":                                 # ln(1 + x); x < -1: POW, value 0; x = -1: -inf
+            r = self.tmp(f"log1p({F('x')})")
+            self.event(pc, f"{r}[1]", "POW")
+            return self.tmp(f"{r}[0]"), P
         if op == "abs":
             x = F("x") if P else self.ex(n["x"], pc)[0]
             return self.tmp(f"jnp.abs({x})"), P
         if op == "round_n":
-            x = self.C(n["x"], 64, pc)
+            # in binary64 (the reference, ROUND_F64) or, by default, in the node's own precision (no float64 work
+            # in a float32 build)
+            rp = 64 if ROUND_F64 else P
+            x = self.C(n["x"], rp, pc)
             k, _ = self.ex(n["n"], pc)
             r = self.tmp(f"round_n({x}, {k})")
             self.event(pc, f"{r}[1]", "ROUND")
-            return self.conv(self.tmp(f"{r}[0]"), 64, P), P
+            return self.conv(self.tmp(f"{r}[0]"), rp, P), P
         if op == "round_i":
-            x = self.C(n["x"], 64, pc)
+            x = self.C(n["x"], 64 if ROUND_F64 else self.fp(n["x"]), pc)
             r = self.tmp(f"round_i({x})")
             self.event(pc, f"{r}[1]", "ROUND")
             return self.tmp(f"{r}[0]"), None

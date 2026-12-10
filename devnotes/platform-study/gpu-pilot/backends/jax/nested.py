@@ -10,8 +10,8 @@ One compiled launch per chunk of C policies:
    item has no month), and per month the base curve's net_cf summed over the chunk's policies (float64);
 3. the device-order sums of liability_pv per (close, curve) (reported, judged by the precision thresholds).
 On the host: the checked report, as the reference: base and per-curve sums of the per-policy liability_pv in policy
-index order (one accumulator), dv01 = base - sum, cs01 = base + sum_j cf[m][m+1+j] * mkt_price(m+1, k, m+j+2) in
-order, mkt_price being the generated keyed function of the level.
+index order (one accumulator), dv01 = base - sum, and cs01 by one route: sum_j cf[m][m+1+j] * (mkt_price(m+1, k,
+m+j+2) - mkt_price(m+1, base, m+j+2)) in order, in float64, mkt_price being the level's generated keyed function.
 """
 import os, sys, time
 import numpy as np
@@ -91,15 +91,19 @@ def make_nested(s, MT, ML, C, pol_keys):
                     X.R[name] = rt.ring_write(X.R[name], (t - T0) & (rs - 1), valid, v)
             X.flush()
             last = valid & (t == L - 1)
-            pv = jnp.where(last, X.CUR[PV].astype(rt.F64), pv)
-            cfb = jnp.sum(X.CUR[CF][:C].astype(rt.F64))                 # the base curve's lanes
+            if rt.F32_SUMS:                         # in the build's precision; float64 only per chunk
+                pv = jnp.where(last, X.CUR[PV].astype(pdt), pv)
+                cfb = rt.chunk_sum(X.CUR[CF][:C])
+            else:
+                pv = jnp.where(last, X.CUR[PV].astype(rt.F64), pv)
+                cfb = jnp.sum(X.CUR[CF][:C].astype(rt.F64))             # the base curve's lanes
             cf = lax.dynamic_update_index_in_dim(cf, cfb, t, 0)
             return (X.R, X.err, X.ecell, pv, cf)
 
         tmax = jnp.max(L)
-        carry = (R0, X.err, X.ecell, jnp.zeros((B,), rt.F64), jnp.zeros((T,), rt.F64))
+        carry = (R0, X.err, X.ecell, jnp.zeros((B,), pdt if rt.F32_SUMS else rt.F64), jnp.zeros((T,), rt.F64))
         R, err, ecell, pv, cf = lax.fori_loop(T0, jnp.maximum(tmax, T0), month, carry)
-        lpv = -pv                                  # -(pv_acc at the last month); -0.0 when the item has no month
+        lpv = -pv.astype(rt.F64)                                 # -(pv_acc at the last month); -0.0 when the item has no month
         return lpv, cf, err, ecell, tmax
 
     def chunk(Dt, Dl, n0, N):
@@ -238,12 +242,13 @@ def report(s, ML, X_price, acc, lpv):
         J = max(0, bpe - m - 1)
         for kk in range(1, nk):
             dv01[ci, kk - 1] = base - seq[ci, kk]
-            if J:
-                pr = X_price(m + 1, curves[kk], np.arange(m + 2, m + 2 + J, dtype=np.int64))
-                c = np.cumsum(cf[ci, m + 1:m + 1 + J] * pr)[-1]
+            if J:                                  # one route: sum of cf * (P_k - P_base), float64, in order
+                mats = np.arange(m + 2, m + 2 + J, dtype=np.int64)
+                dp = X_price(m + 1, curves[kk], mats) - X_price(m + 1, curves[0], mats)
+                c = np.cumsum(cf[ci, m + 1:m + 1 + J] * dp)[-1]
             else:
                 c = 0.0
-            cs01[ci, kk - 1] = base + c
+            cs01[ci, kk - 1] = c
     dev = np.asarray(acc["dev_sums"])
     dv01_dev = dev[:, :1] - dev[:, 1:]
     return dv01, cs01, dv01_dev, bpe
@@ -337,7 +342,7 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
     lpv.astype("<f8").tofile(os.path.join(out, "liability_pv.bin"))
     dv01.astype("<f8").tofile(os.path.join(out, "dv01.bin"))
     cs01.astype("<f8").tofile(os.path.join(out, "cs01.bin"))
-    np.asarray(dv01_dev).astype("<f8").tofile(os.path.join(out, "dv01_device_order.bin"))
+    np.asarray(dv01_dev).astype("<f8").tofile(os.path.join(out, "dv01_device.bin"))
     best = min(runs[1:])
     dev = jax.devices()[0]
     rel_dev = float(np.max(np.abs(dv01_dev - dv01) / np.maximum(np.abs(dv01).max(axis=1, keepdims=True), 1e-300)))
