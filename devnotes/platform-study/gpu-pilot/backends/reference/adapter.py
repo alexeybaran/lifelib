@@ -65,6 +65,12 @@ def only_f64(prec, what):
 def loop_build(model, prec="f64"):
     only_f64(prec, "C# loop form")
     from pilot import cs
+    if model == "dv01":                                  # the nested model: both levels and the DV01 driver
+        from pilot import dv01
+        d = os.path.join(BUILD, "cpu", "dv01", "loop")
+        g = dv01.generate("loop", d)
+        b = cs.build_form(d, clean=True)
+        return {"precision": prec, "generate_s": sum(g.values()), "build_s": b["build_s"], "toolchain": toolchain_dotnet()}
     cfg = os.path.join(ROOT, "models", model, "model_config.json")
     d = os.path.join(BUILD, "cpu", model)
     g = cs.generate(d, cfg)
@@ -76,6 +82,19 @@ def loop_build(model, prec="f64"):
 def loop_run(model, book, workers, prec, out):
     only_f64(prec, "C# loop form")
     from pilot import cs
+    if model == "dv01":
+        dll = os.path.join(BUILD, "cpu", "dv01", "loop", "bin", "Release", "net10.0", "DriverDV01.dll")
+        from pilot.dv01 import INPUTS
+        p = subprocess.run([cs.dotnet_exe(), dll, "--inputs", INPUTS, "--book", book, "--threads", str(workers),
+                            "--reps", str(REPS), "--out", out], capture_output=True, text=True, env=cs.env())
+        x = [json.loads(l[8:]) for l in p.stdout.splitlines() if l.startswith("RESULT: ")]
+        if not x:
+            raise RuntimeError((p.stdout + p.stderr)[-3000:])
+        x = x[0]
+        return {"book": book, "policies": x["policies"], "workers": int(workers), "precision": prec,
+                "warmup_s": x["first_run_s"], "runs_s": x["warm_runs_s"], "best_s": x["best_s"],
+                "policies_per_s": x["policies"] / x["best_s"], "errors": errs(x["errors"]), "out": out,
+                "toolchain": toolchain_dotnet()}
     s = sched(model)
     d = os.path.join(BUILD, "cpu", model, "loop")
     path = out_file(s, book, out)
@@ -99,6 +118,8 @@ def gpu_route():
 
 
 def gpu_build(model, prec):
+    if model == "dv01":
+        raise NotImplementedError("the reference has no GPU form of DV01 (the platforms' stage 2)")
     if prec == "mixed":
         raise NotImplementedError("the reference GPU routes have no mixed build (per-variable precision is the platforms' work)")
     if gpu_route() == "ilgpu":

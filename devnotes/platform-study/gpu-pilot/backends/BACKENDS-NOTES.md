@@ -64,7 +64,9 @@ The references are the pilot's measurements:
     almost nothing over f32 there. In GPU kernels the cost of a `d` operation on a consumer GPU (FP64 at 1/64 rate on
     the RTX 3070) matters only if it sits in the month loop. In ULSG one multiply per month does.
 11. **Nested levels (DV01, stage 2):** a second kernel per chunk, one thread per (item, policy) item-major, fed by the
-    policy kernel's captured imports, with Market tables read-only on the device (SPEC section 10).
+    policy kernel's captured imports. The Market functions are evaluated per call, reading the ESG table in device
+    memory (SPEC section 10). Single precision fails DV01's test badly (dv01 7.3e-2, cs01 3.1e-1 of the book total
+    in the interpreter's f32), so its mixed build is where the double set matters most.
 
 ## Per platform
 
@@ -135,6 +137,11 @@ The references are the pilot's measurements:
 - **The reference entries have no f32 or mixed loop form and no mixed GPU build**, and they do not write
   `discrete_shipped.bin`, so the precision test's (iv) shows them as missing. The reference interpreter covers all
   three variants and writes it.
-- **The DV01 schedule (stage 2) is not yet exported.** Section 10 of the spec fixes its format from the model's
-  structure: levels, imports, item references, results, report. The exporter for it is the next step, and details
-  may be added there; anything that changes the published format will be flagged.
+- **DV01 (stage 2) is published** (`schedule/dv01.json`; spec section 10 as exported). It differs from the first
+  description in two points:
+  - Market became keyed functions with explicit as_of and shock arguments, so it is not tabulated per book;
+  - item parameters and imports are input fields with roles `item_param` and `import`, read by the ordinary nodes,
+    so there are no new node kinds.
+
+  The month loop gained a `start` (rings and history checks relative to it). The reference entry runs DV01's C#
+  loop form; it has no GPU form of DV01.
