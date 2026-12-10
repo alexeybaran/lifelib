@@ -672,7 +672,19 @@ of b34b754; this VM's noise is about ±10–30% between runs):
 | VA (timing) | 6.958 s | 4.110 s | 41% | 1.754 s | 0.874 s | 50% |
 | DV01 (twins1050) | 15.92 s | 15.05 s (13.67 in the chunk A/B) | 5–14% | 5.467 s | 5.481 s | 0% |
 
-CPU f32, 1 worker (same method): measurement in progress.
+CPU f32, 1 worker (same method, one interleaved round; VA twice):
+
+| model | before | after | gain |
+|---|---|---|---|
+| MYGA | 1.874 s | 1.503 s | 20% |
+| ULSG | 1.396 s | 0.875 s | 37% |
+| VA | 6.248 / 6.576 s | 6.067 / 6.419 s | 2–3% |
+| DV01 | 12.352 s | 10.918 s | 12% |
+
+VA f32 is the exception. The month-loop stop does not help it (sorted, chunk 512: 5.99 s with it, 5.58 s with
+the full scan; one run each), and VA f32 is slower than VA f64 (about 6 s against 4 s). The f32 VA program spends
+its time elsewhere: each quantity's value is converted to float64 and added per policy every month (the CPU loop
+rule), and its compile takes 38 s against about 20 s in f64. Not investigated further within the budget.
 
 **Kept** (each pushed after the f64 shipped checkers and the f32 precision test on the shipped books passed):
 
