@@ -63,6 +63,32 @@ What the script does (details in its header). It is idempotent: a rerun skips wh
 
 A part whose set-up fails is reported, and the rest goes on.
 
+**No telemetry.** Nothing about the person or the machine goes to outside services. `setup_wsl.sh` and the runner
+set each tool chain's opt-out for everything they start (recorded in `environment.json`):
+- Mojo/MAX: `MODULAR_TELEMETRY_ENABLED=0` (named by the mojo binary itself) and `MODULAR_CRASH_REPORTING_ENABLED=0`
+  (its `crash_reporting.enabled` setting, by Modular's rule that a setting `a.b` is the variable `MODULAR_A_B`).
+  Checked in the cloud: without them a Mojo build and run contacted telemetry.modular.com (twice); with them, a
+  build and a run on every platform contacted no host outside the allowed list;
+- .NET: `DOTNET_CLI_TELEMETRY_OPTOUT=1`, `DOTNET_NOLOGO=1`;
+- pip: `PIP_DISABLE_PIP_VERSION_CHECK=1` (no self-update check).
+
+No switch exists for: Julia's Pkg (at set-up it sends its version, platform triplet, CI-variable flags and an
+interactive flag as request headers to the package server, pkg.julialang.org; not using the server would change the
+download route, an owner decision); pip and uv (their user agent, with OS and Python version, to PyPI with each
+download); NuGet (its user agent). cargo/rustup, JAX, Codon and gcc send no telemetry.
+
+**Hosts contacted, all by the set-up (package and tool-chain downloads only); the benchmark run itself contacts
+none:**
+- github.com and its download hosts: the lifelib and toolkit clones, the incumbent's modelx, modelx-cython and
+  lifelib clones, uv's Python build, Julia artifacts;
+- astral.sh (the uv installer, only if Python 3.13 is missing);
+- pypi.org, files.pythonhosted.org: numpy, Mojo/MAX, JAX, NVIDIA's NVRTC, nvJitLink and libdevice wheels, the
+  incumbent's packages;
+- static.rust-lang.org, index.crates.io, static.crates.io: rustup, Rust, the crates;
+- julialang-s3.julialang.org, pkg.julialang.org: Julia, its registry, packages and artifacts (CUDA.jl);
+- dot.net, builds.dotnet.microsoft.com, api.nuget.org: the .NET SDK, ILGPU;
+- the Ubuntu archive (apt).
+
 ## 3. Run
 
 ```bash

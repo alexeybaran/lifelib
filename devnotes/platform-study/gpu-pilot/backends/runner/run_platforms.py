@@ -1662,6 +1662,10 @@ def clean_start(a, P, specs):
     return removed
 
 
+# No usage telemetry from any tool chain (owner); set for every command the runner starts (see setup_wsl.sh).
+TELEMETRY_OPTOUTS = {"MODULAR_TELEMETRY_ENABLED": "0", "MODULAR_CRASH_REPORTING_ENABLED": "0",
+                     "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1", "PIP_DISABLE_PIP_VERSION_CHECK": "1"}
+
 REBUILD_SAMPLE = {("myga", "loop-build", "f64"), ("myga", "gpu-build", "f32")}   # the no-change rebuild (owner)
 
 
@@ -2205,6 +2209,7 @@ def main():
     if a.stage == "quick" and not a.cpu_only:
         ap.error("--stage quick is the cloud gate only: use it with --cpu-only (the laptop runs --stage full)")
     a.precs = a.precs.split(",")
+    os.environ.update(TELEMETRY_OPTOUTS)          # inherited by every back end, the kit and its commands
     a.models_dir, a.out = os.path.abspath(a.models_dir), os.path.abspath(a.out)
     a.kit, a.kit_out = os.path.abspath(a.kit), os.path.abspath(a.kit_out)
     rates = Rates(a.rates)
@@ -2226,7 +2231,13 @@ def main():
     LOG = open(os.path.join(a.out, "log.txt"), "a")
     mach = machine_record(a.out)
     json.dump(D.scrub_obj(mach), open(os.path.join(a.out, "machine.json"), "w"), indent=1)
-    json.dump(D.environment(a.out, BACK, a.rates), open(os.path.join(a.out, "environment.json"), "w"), indent=1)
+    env_rec = D.environment(a.out, BACK, a.rates)
+    env_rec["telemetry_opt_outs"] = TELEMETRY_OPTOUTS
+    env_rec["telemetry_notes"] = ("Mojo/MAX called telemetry.modular.com without its opt-outs (cloud check), not with "
+                                  "them. No telemetry switch exists for Julia's Pkg (it sends its version, platform, "
+                                  "CI flags and interactive flag as headers to the package server, at set-up only), "
+                                  "for pip or uv (their user agent to PyPI) or for cargo/rustup, JAX, Codon, gcc.")
+    json.dump(env_rec, open(os.path.join(a.out, "environment.json"), "w"), indent=1)
     json.dump(D.scrub_obj({"stage": a.stage, "cuts": cuts, "tasks": P}), open(
         os.path.join(a.out, f"plan-{a.stage}.json"), "w"), indent=1, default=str)
     log(f"stage {a.stage}; machine: {json.dumps(mach)}")

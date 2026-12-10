@@ -55,6 +55,13 @@ done
 [ "$PLATFORMS" = all ] && PLATFORMS="julia,rust,dotnet,codon,mojo,cpp,jax"
 [ "$RECURSIVE" = all ] && RECURSIVE="julia,rust,dotnet,codon,mojo,incumbent"
 SUDO=""; [ "$(id -u)" = 0 ] || SUDO=sudo
+# No usage telemetry from any tool chain (owner): the documented opt-outs, for the set-up and everything it starts.
+#   Mojo/MAX: MODULAR_TELEMETRY_ENABLED=0 (named by the mojo binary itself) and MODULAR_CRASH_REPORTING_ENABLED=0 (the
+#   crash_reporting.enabled key, by Modular's key-to-variable rule, as cache_dir <-> MODULAR_CACHE_DIR); without
+#   them a Mojo build or run contacts telemetry.modular.com (seen in the cloud), with them it does not.
+#   .NET: DOTNET_CLI_TELEMETRY_OPTOUT=1, DOTNET_NOLOGO=1. pip: PIP_DISABLE_PIP_VERSION_CHECK=1 (no self-update check).
+export MODULAR_TELEMETRY_ENABLED=0 MODULAR_CRASH_REPORTING_ENABLED=0 DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 \
+       PIP_DISABLE_PIP_VERSION_CHECK=1
 export PATH="$HOME/.local/bin:$PATH"
 log() { echo "$*" | tee -a "$LOG"; }
 run() { log "+ $*"; if [ "$DRY" = 0 ]; then "$@" 2>&1 | tee -a "$LOG"; return "${PIPESTATUS[0]}"; fi; }
