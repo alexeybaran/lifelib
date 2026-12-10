@@ -8,3 +8,6 @@ gpu/build/
 gpu/results-*/tmp/
 gpu/.venv/
 gpu/build-run/
+backends/reference/build/
+backends/results-*/*/tmp/
+backends/*/build/
