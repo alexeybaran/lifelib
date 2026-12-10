@@ -557,3 +557,11 @@ Each platform is measured at its optimal settings, not at a common strict settin
 - Algorithm changes are not settings: memoising of maths calls stays off by default on every platform and is run as a labelled extra for .NET.
 - Each back end lists its settings in its REPORT.md under "Settings used for the benchmark".
 - Reviews behind the alignment round: `gpu-pilot/backends/review/REVIEW-CPU-LOOP.md`, `REVIEW-GPU.md`.
+
+## Benchmark principle: fixed model, fastest execution (owner decision, 10 December 2026, later the same day)
+
+Fixed and identical on every platform: the model arithmetic (the schedule's operations as written, including the stable forms; no fast-math or reordering; the precision rules), the extent of caching (only what the schedule declares; no memoising, hoisting or de-duplication of maths calls added by a generator or run time), and the outputs (same quantities, same checks and precision tests, the specified GPU reduction order).
+
+Free, and to be made as fast as each platform allows: compiler settings, bounds checks, inlining, data layout, loop structure and vectorising across policies, threading and scheduling, GPU state layout and register use, the implementation of maths functions within the specified accuracy, profile-guided optimisation where it gains (not for the modelx incumbent, whose builds take too long). Back ends may be rebuilt for this.
+
+This supersedes the "settings only" limit of the section above. The memo options of .NET and JAX stay off by default and are run as labelled extras.
