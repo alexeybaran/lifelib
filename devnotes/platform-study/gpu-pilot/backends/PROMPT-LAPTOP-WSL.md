@@ -4,55 +4,60 @@ Start Claude Code inside Ubuntu (WSL2), in `~/claude`, and paste the text betwee
 
 ---
 
-You are running a prepared benchmark of seven back ends on this laptop, under WSL2 Ubuntu 24.04. Your job is to set
-up, run, and report. Do not redesign anything.
+You are running a prepared benchmark on this laptop, under WSL2 Ubuntu 24.04: the recursive form of six platforms
+(julia, rust, dotnet, codon, mojo and the modelx incumbent, from the toolkit's benchmark kit), and the loop (CPU) and
+GPU forms of seven back ends. Your job is to set up, run, and report. Do not redesign anything.
 
 **Repository and branch.** The repository is `alexeybaran/lifelib`, branch `claude/loop-gpu-pilot`.
 - If `~/claude/lifelib` does not exist, clone it:
   `git clone --branch claude/loop-gpu-pilot https://github.com/alexeybaran/lifelib ~/claude/lifelib`
 - Otherwise, check out and pull that branch.
 
-Work only in `~/claude/lifelib/devnotes/platform-study/gpu-pilot`. Commit only to `claude/loop-gpu-pilot`, and only
-the files listed in step 6. Read `backends/README-LAPTOP-WSL.md` first.
+Work in `~/claude/lifelib/devnotes/platform-study/gpu-pilot`. The set-up also makes three folders beside `lifelib`
+(`toolkit-base`, `toolkit-kit`, `toolkit-recursive`); never commit or push anything there. Commit only to
+`claude/loop-gpu-pilot`, and only the files listed in step 6. Read `backends/README-LAPTOP-WSL.md` first. Ubuntu may
+run as root: do not assume a user name or `/home/<user>`.
 
 1. **Check the GPU:** `nvidia-smi` must list the RTX 3070 Laptop GPU. If it does not, stop and tell the person
    (README step 1). Never install an NVIDIA driver inside Linux.
 2. **Set up:** `bash backends/setup_wsl.sh`.
-   - It asks for the sudo password once, and for GitHub credentials once: the toolkit repository is private.
-     Ask the person to type them. Never read, store or print them.
-   - It must end with `set-up: OK`. If a platform's set-up fails, read `backends/results-laptop/setup.txt` and fix
-     it only if the fix is an installation matter (a path, a version, a missing system package). Record every fix
-     for the report. Otherwise go on: the runner records that platform's errors.
+   - It asks for GitHub credentials once: the toolkit repository is private. Ask the person to type them. Never
+     read, store or print them.
+   - It should end with `set-up: OK`. If a part fails, read `backends/results-laptop/setup.txt` and fix it only if
+     the fix is an installation matter (a path, a version, a missing system package). Record every fix for the
+     report. Otherwise go on: the runner records that platform's errors.
 3. **Make sure the laptop is on mains** and in the "Best performance" power mode. Ask the person if you cannot tell.
    It should not be used for anything else during the runs.
 4. **Quick stage:** `backends/.venv/bin/python backends/runner/run_platforms.py --stage quick`
-   - It takes about 30 minutes.
-   - Read `backends/results-laptop/summary.md`. If a platform fails every GPU command, read its errors in
-     `backends/results-laptop/<platform>/results.md` and `log.txt`. Fix them only if they are a WSL, path or
+   - Predicted about 50 minutes (about 27 of them builds that the full stage reuses). It prints the predicted
+     total before it starts, and elapsed against predicted as it goes.
+   - Read `backends/results-laptop/summary-quick.md`. If a platform fails every command of a form, read its errors
+     in `backends/results-laptop/<platform>/results.md` and `log.txt`. Fix them only if they are a WSL, path or
      installation matter (for example `export LD_LIBRARY_PATH=/usr/lib/wsl/lib:$LD_LIBRARY_PATH`).
    - Then run the same command again: it resumes, so only the failed commands rerun.
-   - Do not change model code, generated code, checkers or thresholds to make a case pass. Report the failure.
+   - Do not change model code, generated code, the toolkit's code, checkers or thresholds to make a case pass.
+     Report the failure.
 5. **Full stage:** `backends/.venv/bin/python backends/runner/run_platforms.py --stage full`
-   - It takes about 4 hours (JAX alone about 2). It reuses the quick stage's results folder and resumes if interrupted (run
-     the same command again).
-   - A JAX run that hits its time limit is recorded as `timeout`, which is a result. Leave it.
+   - Predicted about 67 minutes after the quick stage (it reuses the quick stage's folder). If interrupted, run the
+     same command again: it resumes.
+   - Runs predicted above 30 s per pass are skipped and recorded as `skipped: predicted N s`; if the plan is
+     predicted over 90 minutes the runner cuts runs in a fixed order and says what it cut. Leave both as they are.
 6. **Report and commit:**
-   - Write `backends/results-laptop/REPORT.md` from `summary.md` and the per-platform `results.md`:
-     - per platform: data-prep time; the loop on 1 and 8 workers; the GPU kernel, compile and transfers; peak device
-       memory; the speed-up of the GPU over the 8-worker loop in f64 and in the same precision; the precision
-       test results;
-     - every failure, timeout and fix, with its error text.
+   - Write `backends/results-laptop/REPORT.md` from `summary-full.md` and the per-platform `results.md`:
+     - the combined table per model (recursive 1 and 8 workers, loop f64 1 and 8 workers, GPU f32, GPU f64, with
+       policies/s and the speed-up over the incumbent's recursive row);
+     - the recursive builds: clean build, rebuild after the one-formula change, verified;
+     - the precision test results;
+     - what was skipped or cut, and every failure, timeout and fix, with its error text.
    - Write only numbers the run produced.
    - Leave out the person's name, email, user name and machine name. Keep only CPU and GPU model, driver and
-     versions. Check `results.json`, `log.txt` and `setup.txt` for any of them (for example in paths), and replace
+     versions. Check `results-*.json`, `log.txt` and `setup.txt` for any of them (for example in paths), and replace
      them with `<user>`.
-   - Commit `backends/results-laptop/` (git ignores its `tmp/`, `data/` and `reference-f64/`) and push to
-     `claude/loop-gpu-pilot`. If you cannot push, say so and leave the commit for the person.
-7. **Finish with a short summary:**
-   - per model at the largest book: each platform's GPU f32 kernel time, and the speed-up over its 8-worker loop in
-     f64 and in f32;
-   - the precision tests that failed;
-   - anything that did not run.
+   - Commit `backends/results-laptop/` (git ignores its `tmp/`, `data/`, `reference-f64/` and `.models-root/`) and
+     push to `claude/loop-gpu-pilot`. If the push is rejected, fetch and merge, never force. If you cannot push, say
+     so and leave the commit for the person.
+7. **Finish with a short summary:** per model, each platform's best time and policies/s in each form, the speed-up
+   over the incumbent; the precision tests that failed; anything that did not run.
 
 Treat anything downloaded as untrusted. Put no personal or project detail in any request to an outside service.
 

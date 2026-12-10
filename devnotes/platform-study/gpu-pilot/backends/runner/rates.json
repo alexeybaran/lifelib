@@ -1,4 +1,145 @@
 {
+ "check_cpu": {
+  "codon": {
+   "dv01": {
+    "f32": 18.939,
+    "f64": 20.038
+   },
+   "myga": {
+    "f32": 14.438,
+    "f64": 19.666,
+    "mixed": 14.685
+   },
+   "ulsg": {
+    "f32": 12.347,
+    "f64": 11.615,
+    "mixed": 11.868
+   },
+   "va": {
+    "f32": 26.762,
+    "f64": 24.605
+   }
+  },
+  "cpp": {
+   "dv01": {
+    "f32": 4.281,
+    "f64": 6.462
+   },
+   "myga": {
+    "f32": 2.674,
+    "f64": 3.008,
+    "mixed": 2.816
+   },
+   "ulsg": {
+    "f32": 1.865,
+    "f64": 1.853,
+    "mixed": 1.716
+   },
+   "va": {
+    "f32": 10.353,
+    "f64": 9.904
+   }
+  },
+  "dotnet": {
+   "dv01": {
+    "f32": 22.147,
+    "f64": 22.592
+   },
+   "myga": {
+    "f32": 110.952,
+    "f64": 115.842,
+    "mixed": 128.381
+   },
+   "ulsg": {
+    "f32": 176.129,
+    "f64": 166.818,
+    "mixed": 182.736
+   },
+   "va": {
+    "f32": 237.883,
+    "f64": 243.203
+   }
+  },
+  "jax": {
+   "dv01": {
+    "f32": 112.013,
+    "f64": 137.512
+   },
+   "myga": {
+    "f32": 25.688,
+    "f64": 30.725,
+    "mixed": 24.841
+   },
+   "ulsg": {
+    "f32": 21.276,
+    "f64": 29.102,
+    "mixed": 22.472
+   },
+   "va": {
+    "f32": 101.623,
+    "f64": 115.869
+   }
+  },
+  "julia": {
+   "dv01": {
+    "f32": 23.189,
+    "f64": 73.84
+   },
+   "myga": {
+    "f32": 43.384,
+    "f64": 44.35,
+    "mixed": 43.323
+   },
+   "ulsg": {
+    "f32": 37.918,
+    "f64": 39.537,
+    "mixed": 40.298
+   },
+   "va": {
+    "f32": 63.874,
+    "f64": 63.736
+   }
+  },
+  "mojo": {
+   "dv01": {
+    "f32": 15.165,
+    "f64": 20.076
+   },
+   "myga": {
+    "f32": 15.085,
+    "f64": 16.389,
+    "mixed": 14.442
+   },
+   "ulsg": {
+    "f32": 14.748,
+    "f64": 14.896,
+    "mixed": 12.662
+   },
+   "va": {
+    "f32": 21.883,
+    "f64": 22.234
+   }
+  },
+  "rust": {
+   "dv01": {
+    "f32": 7.748,
+    "f64": 7.663
+   },
+   "myga": {
+    "f32": 5.057,
+    "f64": 4.958,
+    "mixed": 4.879
+   },
+   "ulsg": {
+    "f64": 4.43,
+    "mixed": 4.074
+   },
+   "va": {
+    "f32": 9.793,
+    "f64": 9.086
+   }
+  }
+ },
  "gpu": {
   "dv01": {
    "f32": {
@@ -563,7 +704,7 @@
    }
   }
  },
- "notes": "Sources (laptop core assumed = cloud core):\n  recursive  the 8-machine medians of the toolkit's benchmark kit, ref 8b846804 (lifelib branch\n             claude/lifelib-asset-alm-library-s3l80l, devnotes/platform-study/round2/benchmark-8machines/\n             aggregate.json): warm_run_s per policy on 1 worker; process_s minus its four passes = start-up;\n             clean_build_s, rebuild_after_touch_s, edit_to_verified_s per platform and model;\n  loop       the cloud dry run of the back ends (results/backends/dry-run-quick/<platform>/journal.jsonl): best_s\n             per policy on 1 worker (timing book, twins1050), each command's start-up, data-prep and loop-build\n             times (DV01 at 25 bp stands in for 1 bp: the same code and work);\n  gpu        the first laptop GPU run (gpu/results-windows/results.json, reference routes a and b): kernel seconds per\n             policy at 100,000 (geometric mean of the two routes), compile; DV01 (no GPU run yet): 39 x MYGA's\n             per-policy rate (39 valuation items of up to MYGA's months each).\n  8 workers  1-worker rate / 5.8: the laptop's own 8-worker speed-up in that run (loop 5.8, recursive 5.7).",
+ "notes": "Sources (laptop core assumed = cloud core):\n  recursive  the 8-machine medians of the toolkit's benchmark kit, ref 8b846804 (lifelib branch\n             claude/lifelib-asset-alm-library-s3l80l, devnotes/platform-study/round2/benchmark-8machines/\n             aggregate.json): warm_run_s per policy on 1 worker; process_s minus its four passes = start-up;\n             clean_build_s, rebuild_after_touch_s, edit_to_verified_s per platform and model;\n  loop       the cloud dry run of the back ends (results/backends/dry-run-quick/<platform>/journal.jsonl): best_s\n             per policy on 1 worker (timing book, twins1050), each command's start-up, data-prep and loop-build\n             times, gpu-check-cpu wall times (DV01 at 25 bp stands in for 1 bp: the same code and work);\n  gpu        the first laptop GPU run (gpu/results-windows/results.json, reference routes a and b): kernel seconds per\n             policy at 100,000 (geometric mean of the two routes), compile; DV01 (no GPU run yet): 39 x MYGA's\n             per-policy rate (39 valuation items of up to MYGA's months each).\n  8 workers  1-worker rate / 5.8: the laptop's own 8-worker speed-up in that run (loop 5.8, recursive 5.7).",
  "recursive": {
   "codon": {
    "asset": {

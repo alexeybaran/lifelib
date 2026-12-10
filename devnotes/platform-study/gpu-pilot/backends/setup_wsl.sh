@@ -1,43 +1,59 @@
 #!/usr/bin/env bash
-# Set-up of the back-end runs inside WSL2 Ubuntu 24.04 on the laptop (or any Ubuntu 24.04 with an NVIDIA GPU).
+# Set-up of the laptop benchmark inside WSL2 Ubuntu 24.04 (or any Ubuntu 24.04 with an NVIDIA GPU). Idempotent: a
+# rerun skips what is in place. User space, except apt packages (as root no sudo is used; otherwise sudo is asked once).
 #
-#   bash backends/setup_wsl.sh [--platforms all|none|julia,rust,...] [--toolkit DIR] [--dry-run]
+#   bash backends/setup_wsl.sh [--platforms all|none|julia,rust,...] [--recursive all|none|julia,...,incumbent]
+#                              [--no-apt] [--dry-run]
 #
 # Installs nothing NVIDIA into Linux: under WSL2 the Windows driver serves the GPU (libcuda in /usr/lib/wsl/lib).
-# No platform needs the CUDA Toolkit: NVRTC, nvJitLink, libdevice and ptxas come from NVIDIA's pip wheels inside each
-# platform's own folder. Steps:
-#   1. apt: build tools, git, curl, unzip, xz, Python 3 with venv and headers (sudo is asked for once);
+# Steps:
+#   1. apt: build tools, git, curl, unzip, xz, time, Python 3 with venv and headers;
 #   2. backends/.venv: numpy and psutil, for the runner, the checkers and the precision test;
-#   3. the toolkit repository (modelx-benchmark-toolkit, branch pilot/base, private: the owner's GitHub credentials),
-#      sparse, beside lifelib or at --toolkit DIR: Codon's tool chain comes from it (pilot-package/toolchains/codon);
-#   4. each platform's own backends/<platform>/setup.sh, in turn (all = julia rust dotnet codon mojo cpp jax; python,
-#      the Python-hosted extra, only when named). Known needs, all handled by those scripts:
+#   3. the toolkit repository (modelx-benchmark-toolkit, private: the owner's GitHub credentials), as sparse clones
+#      beside lifelib (in the folder that holds lifelib, whatever the home folder is):
+#        toolkit-base       branch pilot/base: Codon's tool chain (pilot-package/toolchains/codon), for the loop back end;
+#        toolkit-kit        branch pilot/benchmark: the benchmark kit (benchmark/kit);
+#        toolkit-recursive  the kit's run folder; src/ = the harmonised code at ref 8b846804 (eval/harmonised), sparse
+#                           (pilot, pilot-package, eval), plus the ULSG and VA inputs as the kit's own source phase
+#                           places them (from pilot/task-u-dotnet and pilot/task-v-dotnet);
+#   4. Python 3.13 for the incumbent's tool chain (its run.sh setup makes a venv with python3.13; Ubuntu 24.04 has
+#      3.12): if python3.13 is not on PATH, uv (user space, ~/.local/bin) installs it and links ~/.local/bin/python3.13;
+#   5. the recursive tool chains, as the kit does it: kit phases "machine setup" (`./run.sh setup` of each platform in
+#      toolkit-recursive/src/pilot/<platform>; all = julia rust dotnet codon mojo incumbent);
+#   6. each loop/GPU back end's own backends/<platform>/setup.sh, in turn (all = julia rust dotnet codon mojo cpp jax):
 #        julia   Julia 1.13.4 and CUDA.jl 6.6.0 with pinned CUDA 13.0 artifacts (user space);
 #        rust    rustup, Rust 1.97.0 and the pinned nightly-2026-11-20 with nvptx64 (user space);
 #        dotnet  .NET SDK 10.0.405, ILGPU 1.5.3, libnvvm and libdevice from NVIDIA's nvidia-nvvm wheel;
-#        codon   Codon 0.20.8 from the toolkit repository (step 3), NVRTC from NVIDIA's wheel;
+#        codon   Codon 0.20.8 from toolkit-base (step 3), NVRTC from NVIDIA's wheel;
 #        mojo    Mojo 1.2.0 and MAX 26.7.0 by pip into its own venv;
 #        cpp     g++ and OpenMP; NVRTC and nvJitLink libraries from NVIDIA's wheels;
 #        jax     jax[cuda13] 0.12.1 by pip (PILOT_JAX_CUDA=cuda12 if the driver refuses CUDA 13 wheels);
-#   5. checks: nvidia-smi, the driver's libcuda, each tool chain's version line.
-# Everything printed is also written to backends/results-laptop/setup.txt. A platform whose set-up fails is
-# reported and the rest goes on; the runner then records that platform's errors.
+#   7. checks: nvidia-smi, the driver's libcuda, numpy, the kit's steps.
+# Everything printed is also written to backends/results-laptop/setup.txt. A part that fails is reported and the rest
+# goes on; the runner then records that platform's errors.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../../../.." && pwd)"
+BESIDE="$(dirname "$REPO")"
 OUT="$HERE/results-laptop"; mkdir -p "$OUT"
 LOG="$OUT/setup.txt"; : > "$LOG"
-PLATFORMS="all"; DRY=0
-TOOLKIT="$(dirname "$REPO")/modelx-benchmark-toolkit"
+PLATFORMS="all"; RECURSIVE="all"; DRY=0; APT=1
+URL="https://github.com/alexeybaran/modelx-benchmark-toolkit.git"
+REF=8b8468042b7172aeb721f832ef6beef56ab814ac
+TOOLKIT="$BESIDE/toolkit-base"; KITREPO="$BESIDE/toolkit-kit"; KITOUT="$BESIDE/toolkit-recursive"
 while [ $# -gt 0 ]; do
   case "$1" in
     --platforms) PLATFORMS="$2"; shift 2;;
-    --toolkit) TOOLKIT="$2"; shift 2;;
+    --recursive) RECURSIVE="$2"; shift 2;;
+    --no-apt) APT=0; shift;;
     --dry-run) DRY=1; shift;;
     *) echo "unknown argument $1"; exit 2;;
   esac
 done
 [ "$PLATFORMS" = all ] && PLATFORMS="julia,rust,dotnet,codon,mojo,cpp,jax"
+[ "$RECURSIVE" = all ] && RECURSIVE="julia,rust,dotnet,codon,mojo,incumbent"
+SUDO=""; [ "$(id -u)" = 0 ] || SUDO=sudo
+export PATH="$HOME/.local/bin:$PATH"
 log() { echo "$*" | tee -a "$LOG"; }
 run() { log "+ $*"; if [ "$DRY" = 0 ]; then "$@" 2>&1 | tee -a "$LOG"; return "${PIPESTATUS[0]}"; fi; }
 fail=0; failed=""
@@ -49,10 +65,12 @@ grep -qi microsoft /proc/version && log "running under WSL: $(uname -r)" || log 
 ls /usr/lib/wsl/lib/libcuda.so.1 >/dev/null 2>&1 && log "driver libcuda: /usr/lib/wsl/lib/libcuda.so.1" \
   || log "libcuda.so.1 not in /usr/lib/wsl/lib (GPU commands will fail)"
 
-log "== apt packages"
-run sudo apt-get update -y
-run sudo apt-get install -y build-essential git curl unzip xz-utils ca-certificates gawk python3 python3-venv \
-    python3-dev pkg-config || fail=1
+if [ "$APT" = 1 ]; then
+  log "== apt packages"
+  run $SUDO apt-get update -y
+  run $SUDO apt-get install -y build-essential git curl unzip xz-utils ca-certificates gawk time python3 python3-venv \
+      python3-dev pkg-config util-linux || fail=1
+fi
 
 log "== Python venv backends/.venv (runner, checkers, precision test)"
 PY="$HERE/.venv/bin/python"
@@ -60,18 +78,65 @@ PY="$HERE/.venv/bin/python"
 run "$PY" -m pip install -q --upgrade pip
 run "$PY" -m pip install -q "numpy==2.5.3" "psutil" || fail=1
 
-log "== toolkit repository (Codon's tool chain): $TOOLKIT"
-if [[ ",$PLATFORMS," == *",codon,"* ]]; then
-  if [ ! -d "$TOOLKIT/pilot-package/toolchains/codon" ]; then
-    run git clone --depth 1 --branch pilot/base --filter=blob:none --sparse \
-        https://github.com/alexeybaran/modelx-benchmark-toolkit.git "$TOOLKIT" \
-      && run git -C "$TOOLKIT" sparse-checkout set pilot-package/toolchains/codon pilot-package/models \
-      || log "toolkit clone failed (needs the owner's GitHub credentials); codon's setup.sh will try its own clone"
+log "== toolkit: sparse clones beside lifelib ($BESIDE)"
+if [[ ",$PLATFORMS," == *",codon,"* ]] && [ ! -d "$TOOLKIT/pilot-package/toolchains/codon" ]; then
+  rm -rf "$TOOLKIT"
+  run git clone -q --depth 1 --branch pilot/base --filter=blob:none --sparse "$URL" "$TOOLKIT" \
+    && run git -C "$TOOLKIT" sparse-checkout set pilot-package/toolchains/codon pilot-package/models \
+    || { log "toolkit-base clone failed (needs the owner's GitHub credentials)"; fail=1; }
+fi
+[ -d "$TOOLKIT/pilot-package/toolchains/codon" ] && export CODON_TOOLCHAIN_DIR="$TOOLKIT/pilot-package/toolchains/codon"
+if [ "$RECURSIVE" != none ]; then
+  if [ ! -f "$KITREPO/benchmark/kit/run_all.sh" ]; then
+    rm -rf "$KITREPO"
+    run git clone -q --depth 1 --branch pilot/benchmark --filter=blob:none --sparse "$URL" "$KITREPO" \
+      && run git -C "$KITREPO" sparse-checkout set benchmark/kit \
+      || { log "toolkit-kit clone failed (needs the owner's GitHub credentials)"; fail=1; }
   fi
-  [ -d "$TOOLKIT/pilot-package/toolchains/codon" ] && export CODON_TOOLCHAIN_DIR="$TOOLKIT/pilot-package/toolchains/codon"
+  SRC="$KITOUT/src"
+  if [ "$(git -C "$SRC" rev-parse HEAD 2>/dev/null)" != "$REF" ] || [ ! -d "$SRC/pilot-package/va-inputs" ]; then
+    rm -rf "$SRC"; mkdir -p "$SRC"
+    run git -C "$SRC" init -q && run git -C "$SRC" remote add origin "$URL" \
+      && run git -C "$SRC" sparse-checkout set pilot pilot-package eval \
+      && run git -C "$SRC" fetch -q --depth 1 --filter=blob:none origin "$REF" \
+      && run git -C "$SRC" checkout -q FETCH_HEAD \
+      || { log "toolkit-recursive source at $REF failed"; fail=1; }
+    for pair in "task-u-dotnet unseen-inputs" "task-v-dotnet va-inputs"; do
+      set -- $pair
+      [ -d "$SRC/pilot-package/$2" ] && continue
+      run git -C "$SRC" fetch -q --depth 1 --filter=blob:none origin "pilot/$1" \
+        && { log "+ git archive FETCH_HEAD pilot-package/$2 | tar -x"; [ "$DRY" = 1 ] || \
+             git -C "$SRC" archive FETCH_HEAD "pilot-package/$2" | tar -x -C "$SRC"; } \
+        || { log "placing pilot-package/$2 failed"; fail=1; }
+    done
+  fi
+  [ "$DRY" = 1 ] || git -C "$SRC" rev-parse HEAD > "$KITOUT/ref_commit.txt" 2>/dev/null   # the kit's source phase resumes
+
+  if [[ ",$RECURSIVE," == *",incumbent,"* ]] && ! command -v python3.13 >/dev/null; then
+    log "== Python 3.13 for the incumbent (uv, user space)"
+    command -v uv >/dev/null || run sh -c "curl -LsSf https://astral.sh/uv/install.sh | sh" || fail=1
+    run uv python install 3.13 || fail=1
+    P313="$(uv python find 3.13 2>/dev/null)"
+    [ -n "$P313" ] && run mkdir -p "$HOME/.local/bin" && run ln -sf "$P313" "$HOME/.local/bin/python3.13"
+    command -v python3.13 >/dev/null && log "python3.13: $(python3.13 --version)" || { log "python3.13 missing"; fail=1; }
+  fi
+
+  log "== recursive tool chains: kit phases machine setup (${RECURSIVE//,/ })"
+  if [ -f "$KITREPO/benchmark/kit/run_all.sh" ]; then
+    t0=$(date +%s)
+    log "+ ONLY='${RECURSIVE//,/ }' PHASES='machine setup' bash $KITREPO/benchmark/kit/run_all.sh $REF $KITOUT"
+    if [ "$DRY" = 0 ]; then
+      ONLY="${RECURSIVE//,/ }" PHASES="machine setup" bash "$KITREPO/benchmark/kit/run_all.sh" "$REF" "$KITOUT" 2>&1 | tee -a "$LOG"
+    fi
+    for p in ${RECURSIVE//,/ }; do
+      if grep -qP "\t$p\tsetup_main\t0\t" "$KITOUT/steps.tsv" 2>/dev/null; then log "-- recursive $p: set up"
+      else log "-- recursive $p: setup FAILED (see $KITOUT/setup/$p)"; fail=1; failed="$failed recursive-$p"; fi
+    done
+    log "recursive set-up: $(( $(date +%s) - t0 )) s"
+  fi
 fi
 
-log "== platforms' own set-up"
+log "== loop and GPU back ends: their own set-up"
 for p in ${PLATFORMS//,/ }; do
   [ "$p" = none ] && break
   d="$HERE/$p"
@@ -90,6 +155,7 @@ log "== checks"
 run "$PY" -c "import numpy; print('numpy', numpy.__version__)"
 run git --version; run gcc --version
 log "== next"
-log "$PY backends/runner/run_platforms.py --stage quick     # then --stage full"
+log "$PY backends/runner/run_platforms.py --predict --stage full     # predicted minutes"
+log "$PY backends/runner/run_platforms.py --stage quick              # then --stage full"
 [ "$fail" = 0 ] && log "set-up: OK" || log "set-up: finished WITH PROBLEMS:$failed (see above)"
 exit "$fail"

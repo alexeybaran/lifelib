@@ -10,7 +10,7 @@ Sources (laptop core assumed = cloud core):
              clean_build_s, rebuild_after_touch_s, edit_to_verified_s per platform and model;
   loop       the cloud dry run of the back ends (results/backends/dry-run-quick/<platform>/journal.jsonl): best_s
              per policy on 1 worker (timing book, twins1050), each command's start-up, data-prep and loop-build
-             times (DV01 at 25 bp stands in for 1 bp: the same code and work);
+             times, gpu-check-cpu wall times (DV01 at 25 bp stands in for 1 bp: the same code and work);
   gpu        the first laptop GPU run (gpu/results-windows/results.json, reference routes a and b): kernel seconds per
              policy at 100,000 (geometric mean of the two routes), compile; DV01 (no GPU run yet): 39 x MYGA's
              per-policy rate (39 valuation items of up to MYGA's months each).
@@ -30,6 +30,7 @@ def main():
     dry = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "results", "backends", "dry-run-quick")
     win = sys.argv[3] if len(sys.argv) > 3 else os.path.join(ROOT, "gpu", "results-windows", "results.json")
     R = {"speedup8": SPEEDUP8, "recursive": {}, "recursive_build": {}, "loop": {}, "loop_build": {}, "gpu": {},
+         "check_cpu": {},
          "notes": __doc__.split("\n\n", 2)[2].strip()}
     # recursive
     runs = {}
@@ -68,6 +69,8 @@ def main():
             w = float(r.get("wall_s") or 0)
             if k[1] == "data-prep":
                 R["loop_build"].setdefault(p, {}).setdefault(m, {})["data_prep_s"] = round(w, 3)
+            elif k[1] == "gpu-check-cpu":
+                R.setdefault("check_cpu", {}).setdefault(p, {}).setdefault(m, {})[k[3]] = round(w, 3)
             elif k[1] == "loop-build":
                 R["loop_build"].setdefault(p, {}).setdefault(m, {})[f"loop_build_{k[3]}_s"] = round(w, 3)
             elif k[1] == "loop-run" and k[3] in ("timing", "twins1050") and int(k[4]) == 1:
