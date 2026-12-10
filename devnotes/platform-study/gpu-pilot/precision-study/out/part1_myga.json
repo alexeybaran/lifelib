@@ -1,0 +1,1386 @@
+{
+ "model": "myga",
+ "cells": {
+  "prem_to_av_pp": {
+   "total": {
+    "rel_median": 0.0,
+    "rel_p90": 0.0,
+    "rel_max": 0.0,
+    "of_policy_max": 0.0,
+    "rel_at_last_month_max": 0.0
+   },
+   "injected": {
+    "rel_median": 0.0,
+    "rel_p90": 0.0,
+    "rel_max": 0.0,
+    "of_policy_max": 0.0,
+    "rel_at_last_month_max": 0.0
+   },
+   "book_total_rel_max": 0.0
+  },
+  "wd_scheduled_pp": {
+   "total": {
+    "rel_median": 0.0,
+    "rel_p90": 0.0,
+    "rel_max": 0.0,
+    "of_policy_max": 0.0,
+    "rel_at_last_month_max": 0.0
+   },
+   "injected": {
+    "rel_median": 0.0,
+    "rel_p90": 0.0,
+    "rel_max": 0.0,
+    "of_policy_max": 0.0,
+    "rel_at_last_month_max": 0.0
+   },
+   "book_total_rel_max": 0.0
+  },
+  "wd_pp": {
+   "total": {
+    "rel_median": 0.0,
+    "rel_p90": 0.0,
+    "rel_max": 0.0,
+    "of_policy_max": 0.0,
+    "rel_at_last_month_max": 0.0
+   },
+   "injected": {
+    "rel_median": 0.0,
+    "rel_p90": 0.0,
+    "rel_max": 0.0,
+    "of_policy_max": 0.0,
+    "rel_at_last_month_max": 0.0
+   },
+   "book_total_rel_max": 0.0
+  },
+  "av_pp": {
+   "total": {
+    "rel_median": 5.870373766513753e-06,
+    "rel_p90": 1.1642856731026343e-05,
+    "rel_max": 1.4616145051321176e-05,
+    "of_policy_max": 1.4616145051321176e-05,
+    "rel_at_last_month_max": 1.4616145051321176e-05
+   },
+   "injected": {
+    "rel_median": 3.1379187729872716e-08,
+    "rel_p90": 7.137638023050681e-08,
+    "rel_max": 1.2926864520340279e-07,
+    "of_policy_max": 1.2171992453431812e-07,
+    "rel_at_last_month_max": 8.291091378123057e-08
+   },
+   "book_total_rel_max": 1.4492979365435727e-05
+  },
+  "av_pp_at_BEF_WD": {
+   "total": {
+    "rel_median": 5.847018169029591e-06,
+    "rel_p90": 1.1599458753384957e-05,
+    "rel_max": 1.459429230598668e-05,
+    "of_policy_max": 1.459429230598668e-05,
+    "rel_at_last_month_max": 1.459429230598668e-05
+   },
+   "injected": {
+    "rel_median": 2.0590433139927944e-08,
+    "rel_p90": 3.898252312520325e-08,
+    "rel_max": 5.863146657392153e-08,
+    "of_policy_max": 5.5096430327444876e-08,
+    "rel_at_last_month_max": 4.591459324487926e-08
+   },
+   "book_total_rel_max": 1.4448716805199565e-05
+  },
+  "av_pp_at_BEF_INV": {
+   "total": {
+    "rel_median": 5.847018169029591e-06,
+    "rel_p90": 1.1599458753384957e-05,
+    "rel_max": 1.459429230598668e-05,
+    "of_policy_max": 1.459429230598668e-05,
+    "rel_at_last_month_max": 1.459429230598668e-05
+   },
+   "injected": {
+    "rel_median": 2.0590433139927944e-08,
+    "rel_p90": 3.898252312520325e-08,
+    "rel_max": 5.863146657392153e-08,
+    "of_policy_max": 5.5096430327444876e-08,
+    "rel_at_last_month_max": 4.591459324487926e-08
+   },
+   "book_total_rel_max": 1.4448716805199565e-05
+  },
+  "inv_income_pp": {
+   "total": {
+    "rel_median": 1.375792262636712e-05,
+    "rel_p90": 1.9527794845318156e-05,
+    "rel_max": 2.2501287082147517e-05,
+    "of_policy_max": 2.2501287082147517e-05,
+    "rel_at_last_month_max": 2.2501287082147517e-05
+   },
+   "injected": {
+    "rel_median": 3.4034275322556007e-08,
+    "rel_p90": 7.74818984997645e-08,
+    "rel_max": 1.3124799915830155e-07,
+    "of_policy_max": 1.049776599217962e-07,
+    "rel_at_last_month_max": 4.7011143352631164e-08
+   },
+   "book_total_rel_max": 2.23708994663834e-05
+  },
+  "interest_credited_pp": {
+   "total": {
+    "rel_median": 1.0678381186323402e-05,
+    "rel_p90": 1.4858269918376406e-05,
+    "rel_max": 1.7388990016832617e-05,
+    "of_policy_max": 1.7388990016832617e-05,
+    "rel_at_last_month_max": 1.7388990016832617e-05
+   },
+   "injected": {
+    "rel_median": 2.53708361002373e-08,
+    "rel_p90": 5.963196924464343e-08,
+    "rel_max": 1.087626452499059e-07,
+    "of_policy_max": 7.56139742159044e-08,
+    "rel_at_last_month_max": 3.454585261197553e-08
+   },
+   "book_total_rel_max": 1.701382074244288e-05
+  },
+  "prem_accum_gmir_pp": {
+   "total": {
+    "rel_median": 1.0396650696164704e-05,
+    "rel_p90": 1.8549187303122754e-05,
+    "rel_max": 2.1488961906281645e-05,
+    "of_policy_max": 2.1243026899432822e-05,
+    "rel_at_last_month_max": 2.1488961906281645e-05
+   },
+   "injected": {
+    "rel_median": 4.5543921042726835e-08,
+    "rel_p90": 8.718551766028409e-08,
+    "rel_max": 1.356111438127536e-07,
+    "of_policy_max": 1.2824758074553223e-07,
+    "rel_at_last_month_max": 4.631562136148263e-08
+   },
+   "book_total_rel_max": 2.117230673038816e-05
+  },
+  "free_wd_avail": {
+   "total": {
+    "rel_median": 6.803673970384334e-06,
+    "rel_p90": 1.3121634095300988e-05,
+    "rel_max": 2.543505893877209e-05,
+    "of_policy_max": 2.543505893877209e-05,
+    "rel_at_last_month_max": 2.543505893877209e-05
+   },
+   "injected": {
+    "rel_median": 1.90542244733715e-08,
+    "rel_p90": 4.095381388639373e-08,
+    "rel_max": 5.7211605970506514e-08,
+    "of_policy_max": 5.020636810546519e-08,
+    "rel_at_last_month_max": 4.780691318091021e-08
+   },
+   "book_total_rel_max": 1.4123749336414747e-05
+  },
+  "wd_free_pp": {
+   "total": {
+    "rel_median": 0.0,
+    "rel_p90": 5.941703752106052e-06,
+    "rel_max": 8.488148217294358e-06,
+    "of_policy_max": 8.488148217294358e-06,
+    "rel_at_last_month_max": 8.488148217294358e-06
+   },
+   "injected": {
+    "rel_median": 0.0,
+    "rel_p90": 1.47071697372479e-08,
+    "rel_max": 2.1010242481782707e-08,
+    "of_policy_max": 2.1010242481782707e-08,
+    "rel_at_last_month_max": 2.1010242481782707e-08
+   },
+   "book_total_rel_max": 8.488148217294358e-06
+  },
+  "free_wd_remain": {
+   "total": {
+    "rel_median": 6.803673970384334e-06,
+    "rel_p90": 1.3121634095300988e-05,
+    "rel_max": 2.543505893877209e-05,
+    "of_policy_max": 2.543505893877209e-05,
+    "rel_at_last_month_max": 2.543505893877209e-05
+   },
+   "injected": {
+    "rel_median": 1.90542244733715e-08,
+    "rel_p90": 4.095381388639373e-08,
+    "rel_max": 5.7211605970506514e-08,
+    "of_policy_max": 5.020636810546519e-08,
+    "rel_at_last_month_max": 4.780691318091021e-08
+   },
+   "book_total_rel_max": 1.4123749336414747e-05
+  },
+  "wd_excess_pp": {
+   "total": {
+    "rel_median": 2.569905508483293e-06,
+    "rel_p90": 2.569905508483293e-06,
+    "rel_max": 2.569905508483293e-06,
+    "of_policy_max": 2.569905508483293e-06,
+    "rel_at_last_month_max": 2.569905508483293e-06
+   },
+   "injected": {
+    "rel_median": 2.544461664366351e-08,
+    "rel_p90": 2.544461664366351e-08,
+    "rel_max": 2.544461664366351e-08,
+    "of_policy_max": 2.544461664366351e-08,
+    "rel_at_last_month_max": 2.544461664366351e-08
+   },
+   "book_total_rel_max": 2.569905508483293e-06
+  },
+  "surr_excess_pp": {
+   "total": {
+    "rel_median": 5.8155075021142545e-06,
+    "rel_p90": 1.1608686334206964e-05,
+    "rel_max": 1.4547816088432281e-05,
+    "of_policy_max": 1.4547816088432281e-05,
+    "rel_at_last_month_max": 1.4547816088432281e-05
+   },
+   "injected": {
+    "rel_median": 2.4883859634145908e-08,
+    "rel_p90": 5.686406865299348e-08,
+    "rel_max": 1.0670816348497014e-07,
+    "of_policy_max": 8.72800013221904e-08,
+    "rel_at_last_month_max": 2.662139566360976e-08
+   },
+   "book_total_rel_max": 1.4547816088432281e-05
+  },
+  "surr_charge_age_cap": {
+   "total": {
+    "rel_median": 0.0,
+    "rel_p90": 2.2351741753764052e-08,
+    "rel_max": 2.2351741811588166e-08,
+    "of_policy_max": 8.940696724635266e-10,
+    "rel_at_last_month_max": 2.2351741811588166e-08
+   },
+   "injected": {
+    "rel_median": 0.0,
+    "rel_p90": 2.2351741753764052e-08,
+    "rel_max": 2.2351741811588166e-08,
+    "of_policy_max": 8.940696724635266e-10,
+    "rel_at_last_month_max": 2.2351741811588166e-08
+   },
+   "book_total_rel_max": 2.2351741948540016e-08
+  },
+  "surr_charge_rate": {
+   "total": {
+    "rel_median": 2.2351741811588166e-08,
+    "rel_p90": 2.2351741811588166e-08,
+    "rel_max": 3.973642988726785e-08,
+    "of_policy_max": 3.973642988726785e-08,
+    "rel_at_last_month_max": 2.2351741811588166e-08
+   },
+   "injected": {
+    "rel_median": 2.2351741811588166e-08,
+    "rel_p90": 2.2351741811588166e-08,
+    "rel_max": 3.973642988726785e-08,
+    "of_policy_max": 3.973642988726785e-08,
+    "rel_at_last_month_max": 2.2351741811588166e-08
+   },
+   "book_total_rel_max": 2.731879562074053e-08
+  },
+  "mva_term": {
+   "total": {
+    "rel_median": 2.5774981572502887e-08,
+    "rel_p90": 3.814697272730427e-08,
+    "rel_max": 5.019338516750562e-08,
+    "of_policy_max": 3.2885321316641614e-08,
+    "rel_at_last_month_max": 2.9802322443206464e-08
+   },
+   "injected": {
+    "rel_median": 2.5774981572502887e-08,
+    "rel_p90": 3.814697272730427e-08,
+    "rel_max": 5.019338516750562e-08,
+    "of_policy_max": 3.2885321316641614e-08,
+    "rel_at_last_month_max": 2.9802322443206464e-08
+   },
+   "book_total_rel_max": 4.4607347286919016e-08
+  },
+  "surr_charge_pp": {
+   "total": {
+    "rel_median": 5.271047373516737e-06,
+    "rel_p90": 1.104749581622368e-05,
+    "rel_max": 1.361556765649107e-05,
+    "of_policy_max": 1.1309285090188913e-05,
+    "rel_at_last_month_max": 1.361556765649107e-05
+   },
+   "injected": {
+    "rel_median": 2.7764032005672732e-08,
+    "rel_p90": 6.543808227383438e-08,
+    "rel_max": 1.1535192608481918e-07,
+    "of_policy_max": 1.1306875473027012e-07,
+    "rel_at_last_month_max": 5.5416923739641165e-08
+   },
+   "book_total_rel_max": 1.361556765649107e-05
+  },
+  "mva_pp": {
+   "total": {
+    "rel_median": 1.1855656553766114e-05,
+    "rel_p90": 2.411871070835515e-05,
+    "rel_max": 0.0001395848607335903,
+    "of_policy_max": 2.1642961294538932e-05,
+    "rel_at_last_month_max": 0.0001395848607335903
+   },
+   "injected": {
+    "rel_median": 3.075006919881514e-08,
+    "rel_p90": 7.298196751288262e-08,
+    "rel_max": 1.3443374918173301e-05,
+    "of_policy_max": 5.026657447483846e-07,
+    "rel_at_last_month_max": 9.197913209790917e-08
+   },
+   "book_total_rel_max": 0.0001395848607335903
+  },
+  "wd_charge_pp": {
+   "total": {
+    "rel_median": 2.5608181482314635e-06,
+    "rel_p90": 2.5608181482314635e-06,
+    "rel_max": 2.5608181482314635e-06,
+    "of_policy_max": 2.5608181482314635e-06,
+    "rel_at_last_month_max": 2.5608181482314635e-06
+   },
+   "injected": {
+    "rel_median": 6.179405803182758e-08,
+    "rel_p90": 6.179405803182758e-08,
+    "rel_max": 6.179405803182758e-08,
+    "of_policy_max": 6.179405803182758e-08,
+    "rel_at_last_month_max": 6.179405803182758e-08
+   },
+   "book_total_rel_max": 2.5608181482314635e-06
+  },
+  "wd_mva_pp": {
+   "total": {
+    "rel_median": 2.5608181482314635e-06,
+    "rel_p90": 2.5608181482314635e-06,
+    "rel_max": 2.5608181482314635e-06,
+    "of_policy_max": 2.5608181482314635e-06,
+    "rel_at_last_month_max": 2.5608181482314635e-06
+   },
+   "injected": {
+    "rel_median": 6.179405803182758e-08,
+    "rel_p90": 6.179405803182758e-08,
+    "rel_max": 6.179405803182758e-08,
+    "of_policy_max": 6.179405803182758e-08,
+    "rel_at_last_month_max": 6.179405803182758e-08
+   },
+   "book_total_rel_max": 2.5608181482314635e-06
+  },
+  "wd_payment_pp": {
+   "total": {
+    "rel_median": 0.0,
+    "rel_p90": 2.7327323792481577e-07,
+    "rel_max": 3.903903398925939e-07,
+    "of_policy_max": 3.903903398925939e-07,
+    "rel_at_last_month_max": 3.903903398925939e-07
+   },
+   "injected": {
+    "rel_median": 0.0,
+    "rel_p90": 3.308689364072024e-08,
+    "rel_max": 4.7266990915314615e-08,
+    "of_policy_max": 4.7266990915314615e-08,
+    "rel_at_last_month_max": 4.7266990915314615e-08
+   },
+   "book_total_rel_max": 3.903903398925939e-07
+  },
+  "surr_value_pp": {
+   "total": {
+    "rel_median": 5.859228448298246e-06,
+    "rel_p90": 1.1633425925208523e-05,
+    "rel_max": 1.4616145051321176e-05,
+    "of_policy_max": 1.4616145051321176e-05,
+    "rel_at_last_month_max": 1.4616145051321176e-05
+   },
+   "injected": {
+    "rel_median": 2.4667428021526432e-08,
+    "rel_p90": 5.825318122424571e-08,
+    "rel_max": 1.2019668019001562e-07,
+    "of_policy_max": 1.0662867359077127e-07,
+    "rel_at_last_month_max": 2.8444625443426768e-08
+   },
+   "book_total_rel_max": 1.4492979365435727e-05
+  },
+  "prem_to_mgsv_pp": {
+   "total": {
+    "rel_median": 0.0,
+    "rel_p90": 0.0,
+    "rel_max": 0.0,
+    "of_policy_max": 0.0,
+    "rel_at_last_month_max": 0.0
+   },
+   "injected": {
+    "rel_median": 0.0,
+    "rel_p90": 0.0,
+    "rel_max": 0.0,
+    "of_policy_max": 0.0,
+    "rel_at_last_month_max": 0.0
+   },
+   "book_total_rel_max": 0.0
+  },
+  "mgsv_wd_deduct_pp": {
+   "total": {
+    "rel_median": 0.0,
+    "rel_p90": 2.7327323792481577e-07,
+    "rel_max": 3.903903398925939e-07,
+    "of_policy_max": 3.903903398925939e-07,
+    "rel_at_last_month_max": 3.903903398925939e-07
+   },
+   "injected": {
+    "rel_median": 0.0,
+    "rel_p90": 3.308689364072024e-08,
+    "rel_max": 4.7266990915314615e-08,
+    "of_policy_max": 4.7266990915314615e-08,
+    "rel_at_last_month_max": 4.7266990915314615e-08
+   },
+   "book_total_rel_max": 3.903903398925939e-07
+  },
+  "mgsv_pp": {
+   "total": {
+    "rel_median": 9.884039753924684e-06,
+    "rel_p90": 1.7988116209191302e-05,
+    "rel_max": 2.120958926239367e-05,
+    "of_policy_max": 2.120958926239367e-05,
+    "rel_at_last_month_max": 2.120958926239367e-05
+   },
+   "injected": {
+    "rel_median": 4.448237046878477e-08,
+    "rel_p90": 8.963733018592662e-08,
+    "rel_max": 1.534139726290741e-07,
+    "of_policy_max": 1.4143468056997853e-07,
+    "rel_at_last_month_max": 1.043968013767703e-07
+   },
+   "book_total_rel_max": 2.081972589647955e-05
+  },
+  "surr_benefit_pp": {
+   "total": {
+    "rel_median": 5.859228448298246e-06,
+    "rel_p90": 1.1633425925208523e-05,
+    "rel_max": 1.4616145051321176e-05,
+    "of_policy_max": 1.4616145051321176e-05,
+    "rel_at_last_month_max": 1.4616145051321176e-05
+   },
+   "injected": {
+    "rel_median": 2.0246281410787476e-08,
+    "rel_p90": 3.981476841794291e-08,
+    "rel_max": 5.862202996469651e-08,
+    "of_policy_max": 5.489689210917528e-08,
+    "rel_at_last_month_max": 2.8444625443426768e-08
+   },
+   "book_total_rel_max": 1.4492979365435727e-05
+  },
+  "mort_rate": {
+   "total": {
+    "rel_median": 2.304539014848531e-08,
+    "rel_p90": 4.21469994408382e-08,
+    "rel_max": 5.378489660349513e-08,
+    "of_policy_max": 4.2873003846775185e-08,
+    "rel_at_last_month_max": 4.2873003846775185e-08
+   },
+   "injected": {
+    "rel_median": 2.304539014848531e-08,
+    "rel_p90": 4.21469994408382e-08,
+    "rel_max": 5.378489660349513e-08,
+    "of_policy_max": 4.2873003846775185e-08,
+    "rel_at_last_month_max": 4.2873003846775185e-08
+   },
+   "book_total_rel_max": 4.2873003846775185e-08
+  },
+  "mort_rate_mth": {
+   "total": {
+    "rel_median": 2.517207421067003e-06,
+    "rel_p90": 1.7349838325087422e-05,
+    "rel_max": 2.1940990015604662e-05,
+    "of_policy_max": 1.5021631522990178e-06,
+    "rel_at_last_month_max": 1.0628573367909463e-06
+   },
+   "injected": {
+    "rel_median": 2.517207421067003e-06,
+    "rel_p90": 1.7349838325087422e-05,
+    "rel_max": 2.1940990015604662e-05,
+    "of_policy_max": 1.5021631522990178e-06,
+    "rel_at_last_month_max": 1.0628573367909463e-06
+   },
+   "book_total_rel_max": 1.682200869236631e-05
+  },
+  "lapse_rate_base": {
+   "total": {
+    "rel_median": 2.2351741811588166e-08,
+    "rel_p90": 2.2351741811588166e-08,
+    "rel_max": 3.973642988726785e-08,
+    "of_policy_max": 2.2351741753764052e-08,
+    "rel_at_last_month_max": 2.2351741811588166e-08
+   },
+   "injected": {
+    "rel_median": 2.2351741811588166e-08,
+    "rel_p90": 2.2351741811588166e-08,
+    "rel_max": 3.973642988726785e-08,
+    "of_policy_max": 2.2351741753764052e-08,
+    "rel_at_last_month_max": 2.2351741811588166e-08
+   },
+   "book_total_rel_max": 2.2351741862609444e-08
+  },
+  "lapse_dyn_rate": {
+   "total": {
+    "rel_median": 2.7294166144433977e-07,
+    "rel_p90": 6.246762206422705e-07,
+    "rel_max": 9.569835075685138e-07,
+    "of_policy_max": 5.285184945089383e-07,
+    "rel_at_last_month_max": 2.944518860201662e-08
+   },
+   "injected": {
+    "rel_median": 1.9898390156155554e-07,
+    "rel_p90": 5.487271255446171e-07,
+    "rel_max": 1.1553543967079602e-06,
+    "of_policy_max": 5.506705801401253e-07,
+    "rel_at_last_month_max": 1.0699022610742454e-07
+   },
+   "book_total_rel_max": 9.569835075685138e-07
+  },
+  "mva_lapse_factor_at": {
+   "total": {
+    "rel_median": 1.7029898443813148e-08,
+    "rel_p90": 1.7029898443813148e-08,
+    "rel_max": 1.7029898443813148e-08,
+    "of_policy_max": 5.960464455334602e-09,
+    "rel_at_last_month_max": 0.0
+   },
+   "injected": {
+    "rel_median": 1.7029898443813148e-08,
+    "rel_p90": 1.7029898443813148e-08,
+    "rel_max": 1.7029898443813148e-08,
+    "of_policy_max": 5.960464455334602e-09,
+    "rel_at_last_month_max": 0.0
+   },
+   "book_total_rel_max": 1.7029898468213656e-08
+  },
+  "lapse_rate": {
+   "total": {
+    "rel_median": 5.960464483090178e-08,
+    "rel_p90": 5.960464483090178e-08,
+    "rel_max": 9.647922476035111e-08,
+    "of_policy_max": 5.960464473838319e-08,
+    "rel_at_last_month_max": 5.960464483090178e-08
+   },
+   "injected": {
+    "rel_median": 5.960464483090178e-08,
+    "rel_p90": 5.960464483090178e-08,
+    "rel_max": 9.647922476035111e-08,
+    "of_policy_max": 5.960464473838319e-08,
+    "rel_at_last_month_max": 5.960464483090178e-08
+   },
+   "book_total_rel_max": 6.244566850541043e-08
+  },
+  "lapse_rate_mth": {
+   "total": {
+    "rel_median": 1.1268930101663492e-05,
+    "rel_p90": 1.1268930101663492e-05,
+    "rel_max": 3.496679356595755e-05,
+    "of_policy_max": 2.2034371849803324e-06,
+    "rel_at_last_month_max": 1.1268930101663492e-05
+   },
+   "injected": {
+    "rel_median": 1.1268930101663492e-05,
+    "rel_p90": 1.1268930101663492e-05,
+    "rel_max": 3.496679356595755e-05,
+    "of_policy_max": 2.2034371849803324e-06,
+    "rel_at_last_month_max": 1.1268930101663492e-05
+   },
+   "book_total_rel_max": 1.2150894856542508e-05
+  },
+  "annuitization_rate": {
+   "total": {
+    "rel_median": 2.2351741811588166e-08,
+    "rel_p90": 2.2351741811588166e-08,
+    "rel_max": 2.2351741811588166e-08,
+    "of_policy_max": 2.2351741811588166e-08,
+    "rel_at_last_month_max": 2.2351741811588166e-08
+   },
+   "injected": {
+    "rel_median": 2.2351741811588166e-08,
+    "rel_p90": 2.2351741811588166e-08,
+    "rel_max": 2.2351741811588166e-08,
+    "of_policy_max": 2.2351741811588166e-08,
+    "rel_at_last_month_max": 2.2351741811588166e-08
+   },
+   "book_total_rel_max": 2.2351741885933456e-08
+  },
+  "pols_new_biz": {
+   "total": {
+    "rel_median": 0.0,
+    "rel_p90": 0.0,
+    "rel_max": 0.0,
+    "of_policy_max": 0.0,
+    "rel_at_last_month_max": 0.0
+   },
+   "injected": {
+    "rel_median": 0.0,
+    "rel_p90": 0.0,
+    "rel_max": 0.0,
+    "of_policy_max": 0.0,
+    "rel_at_last_month_max": 0.0
+   },
+   "book_total_rel_max": 0.0
+  },
+  "pols_if_at_BEF_NB": {
+   "total": {
+    "rel_median": 2.198607357983693e-07,
+    "rel_p90": 5.089842065008792e-07,
+    "rel_max": 1.1144390375108254e-06,
+    "of_policy_max": 3.435555855804349e-07,
+    "rel_at_last_month_max": 9.514412115824034e-07
+   },
+   "injected": {
+    "rel_median": 3.246581657512179e-08,
+    "rel_p90": 7.372299375894223e-08,
+    "rel_max": 1.502024092338775e-07,
+    "of_policy_max": 9.042324541552471e-08,
+    "rel_at_last_month_max": 7.950057266151651e-08
+   },
+   "book_total_rel_max": 7.365483450854097e-07
+  },
+  "pols_if_at_BEF_DECR": {
+   "total": {
+    "rel_median": 2.1958927497207625e-07,
+    "rel_p90": 5.089842065008792e-07,
+    "rel_max": 1.1144390375108254e-06,
+    "of_policy_max": 3.430380961511048e-07,
+    "rel_at_last_month_max": 9.514412115824034e-07
+   },
+   "injected": {
+    "rel_median": 1.9885974345581967e-08,
+    "rel_p90": 3.802870403663624e-08,
+    "rel_max": 5.69424142580073e-08,
+    "of_policy_max": 2.989910536420286e-08,
+    "rel_at_last_month_max": 2.989910536420286e-08
+   },
+   "book_total_rel_max": 7.365483450854097e-07
+  },
+  "pols_if": {
+   "total": {
+    "rel_median": 2.1958927497207625e-07,
+    "rel_p90": 5.089842065008792e-07,
+    "rel_max": 1.1144390375108254e-06,
+    "of_policy_max": 3.430380961511048e-07,
+    "rel_at_last_month_max": 9.514412115824034e-07
+   },
+   "injected": {
+    "rel_median": 1.9885974345581967e-08,
+    "rel_p90": 3.802870403663624e-08,
+    "rel_max": 5.69424142580073e-08,
+    "of_policy_max": 2.989910536420286e-08,
+    "rel_at_last_month_max": 2.989910536420286e-08
+   },
+   "book_total_rel_max": 7.365483450854097e-07
+  },
+  "pols_if_at_AFT_DECR": {
+   "total": {
+    "rel_median": 2.2010576456253903e-07,
+    "rel_p90": 5.089842065008792e-07,
+    "rel_max": 1.1144390375108254e-06,
+    "of_policy_max": 3.435555855804349e-07,
+    "rel_at_last_month_max": 8.959700311074961e-07
+   },
+   "injected": {
+    "rel_median": 3.246581657512179e-08,
+    "rel_p90": 7.372299375894223e-08,
+    "rel_max": 1.502024092338775e-07,
+    "of_policy_max": 9.042324541552471e-08,
+    "rel_at_last_month_max": 5.2918684500848905e-08
+   },
+   "book_total_rel_max": 7.365483450854097e-07
+  },
+  "pols_if_at_BEF_LAPSE": {
+   "total": {
+    "rel_median": 2.1522522393450044e-07,
+    "rel_p90": 5.083156233015625e-07,
+    "rel_max": 1.1330887665770606e-06,
+    "of_policy_max": 3.494746737200217e-07,
+    "rel_at_last_month_max": 9.023899319034758e-07
+   },
+   "injected": {
+    "rel_median": 2.3674963489462932e-08,
+    "rel_p90": 6.11874278790195e-08,
+    "rel_max": 1.2196224167158536e-07,
+    "of_policy_max": 6.272707271758536e-08,
+    "rel_at_last_month_max": 3.5680903875285314e-08
+   },
+   "book_total_rel_max": 7.28759892884976e-07
+  },
+  "pols_if_at_BEF_MORT": {
+   "total": {
+    "rel_median": 2.1958927497207625e-07,
+    "rel_p90": 5.089842065008792e-07,
+    "rel_max": 1.1144390375108254e-06,
+    "of_policy_max": 3.735823627115664e-07,
+    "rel_at_last_month_max": 9.514412115824034e-07
+   },
+   "injected": {
+    "rel_median": 2.0154627115760305e-08,
+    "rel_p90": 3.8105601596811976e-08,
+    "rel_max": 9.901759229495407e-08,
+    "of_policy_max": 4.638612438601086e-08,
+    "rel_at_last_month_max": 2.989910536420286e-08
+   },
+   "book_total_rel_max": 7.366127841439569e-07
+  },
+  "pols_annuitization": {
+   "total": {
+    "rel_median": 3.28671538595574e-07,
+    "rel_p90": 5.621076618098462e-07,
+    "rel_max": 7.346258607456505e-07,
+    "of_policy_max": 3.5315302014396157e-07,
+    "rel_at_last_month_max": 7.346258607456505e-07
+   },
+   "injected": {
+    "rel_median": 2.0711245415200375e-08,
+    "rel_p90": 8.173906832827169e-08,
+    "rel_max": 8.173906832827169e-08,
+    "of_policy_max": 8.173906832827169e-08,
+    "rel_at_last_month_max": 8.173906832827169e-08
+   },
+   "book_total_rel_max": 7.1341964370583e-07
+  },
+  "pols_death": {
+   "total": {
+    "rel_median": 3.5390829056727304e-06,
+    "rel_p90": 1.8525268685592008e-05,
+    "rel_max": 2.2549691557570406e-05,
+    "of_policy_max": 1.6873334233279107e-05,
+    "rel_at_last_month_max": 2.029140089840066e-06
+   },
+   "injected": {
+    "rel_median": 2.8045743416725605e-08,
+    "rel_p90": 6.868289620936864e-08,
+    "rel_max": 1.236915705631377e-07,
+    "of_policy_max": 8.293929794351945e-08,
+    "rel_at_last_month_max": 5.4475149052311995e-08
+   },
+   "book_total_rel_max": 1.8362030205356572e-05
+  },
+  "pols_lapse": {
+   "total": {
+    "rel_median": 1.0813763909795477e-05,
+    "rel_p90": 1.1365019856145122e-05,
+    "rel_max": 3.491272028034684e-05,
+    "of_policy_max": 2.215819716276036e-06,
+    "rel_at_last_month_max": 1.1583708823270293e-05
+   },
+   "injected": {
+    "rel_median": 3.5094282539524624e-08,
+    "rel_p90": 7.906738392922946e-08,
+    "rel_max": 1.4280926708321583e-07,
+    "of_policy_max": 1.0252548870930254e-07,
+    "rel_at_last_month_max": 2.532137296711266e-08
+   },
+   "book_total_rel_max": 1.2140710972740546e-05
+  },
+  "pols_maturity": {
+   "total": {
+    "rel_median": 8.959700311074961e-07,
+    "rel_p90": 8.959700311074961e-07,
+    "rel_max": 8.959700311074961e-07,
+    "of_policy_max": 8.959700311074961e-07,
+    "rel_at_last_month_max": 8.959700311074961e-07
+   },
+   "injected": {
+    "rel_median": 1.24654854826317e-08,
+    "rel_p90": 5.2918684500848905e-08,
+    "rel_max": 5.2918684500848905e-08,
+    "of_policy_max": 5.2918684500848905e-08,
+    "rel_at_last_month_max": 5.2918684500848905e-08
+   },
+   "book_total_rel_max": 1.7223409980649582e-07
+  },
+  "pols_decr_ANNUITIZATION": {
+   "total": {
+    "rel_median": 3.28671538595574e-07,
+    "rel_p90": 5.621076618098462e-07,
+    "rel_max": 7.346258607456505e-07,
+    "of_policy_max": 3.5315302014396157e-07,
+    "rel_at_last_month_max": 7.346258607456505e-07
+   },
+   "injected": {
+    "rel_median": 1.8605759342142585e-08,
+    "rel_p90": 2.0863583402689737e-08,
+    "rel_max": 3.281973932424889e-08,
+    "of_policy_max": 3.089565214946736e-08,
+    "rel_at_last_month_max": 4.335213510370207e-08
+   },
+   "book_total_rel_max": 7.1341964370583e-07
+  },
+  "pols_decr_DEATH": {
+   "total": {
+    "rel_median": 3.5390829056727304e-06,
+    "rel_p90": 1.8525268685592008e-05,
+    "rel_max": 2.2549691557570406e-05,
+    "of_policy_max": 1.6873334233279107e-05,
+    "rel_at_last_month_max": 2.029140089840066e-06
+   },
+   "injected": {
+    "rel_median": 1.9911019065429836e-08,
+    "rel_p90": 3.8226455769132495e-08,
+    "rel_max": 5.683040795517866e-08,
+    "of_policy_max": 4.274076508699802e-08,
+    "rel_at_last_month_max": 1.3542533808127226e-08
+   },
+   "book_total_rel_max": 1.8362030205356572e-05
+  },
+  "pols_decr_LAPSE": {
+   "total": {
+    "rel_median": 1.0813763909795477e-05,
+    "rel_p90": 1.1365019856145122e-05,
+    "rel_max": 3.491272028034684e-05,
+    "of_policy_max": 2.215819716276036e-06,
+    "rel_at_last_month_max": 1.1583708823270293e-05
+   },
+   "injected": {
+    "rel_median": 2.227521955775433e-08,
+    "rel_p90": 4.068108063917112e-08,
+    "rel_max": 5.7277874142331616e-08,
+    "of_policy_max": 3.267597037901268e-08,
+    "rel_at_last_month_max": 2.532137296711266e-08
+   },
+   "book_total_rel_max": 1.2140710972740546e-05
+  },
+  "pols_decr_MATURITY": {
+   "total": {
+    "rel_median": 8.959700311074961e-07,
+    "rel_p90": 8.959700311074961e-07,
+    "rel_max": 8.959700311074961e-07,
+    "of_policy_max": 8.959700311074961e-07,
+    "rel_at_last_month_max": 8.959700311074961e-07
+   },
+   "injected": {
+    "rel_median": 1.24654854826317e-08,
+    "rel_p90": 5.2918684500848905e-08,
+    "rel_max": 5.2918684500848905e-08,
+    "of_policy_max": 5.2918684500848905e-08,
+    "rel_at_last_month_max": 5.2918684500848905e-08
+   },
+   "book_total_rel_max": 1.7223409980649582e-07
+  },
+  "annuitization_pp": {
+   "total": {
+    "rel_median": 5.843114951595334e-06,
+    "rel_p90": 1.1612727327436415e-05,
+    "rel_max": 1.459429230598668e-05,
+    "of_policy_max": 1.459429230598668e-05,
+    "rel_at_last_month_max": 1.459429230598668e-05
+   },
+   "injected": {
+    "rel_median": 2.338627608181013e-08,
+    "rel_p90": 5.527992657130821e-08,
+    "rel_max": 1.0359568401960991e-07,
+    "of_policy_max": 6.292921874822095e-08,
+    "rel_at_last_month_max": 4.591459324487926e-08
+   },
+   "book_total_rel_max": 1.4448716805199565e-05
+  },
+  "claim_pp_ANNUITIZATION": {
+   "total": {
+    "rel_median": 5.843114951595334e-06,
+    "rel_p90": 1.1612727327436415e-05,
+    "rel_max": 1.459429230598668e-05,
+    "of_policy_max": 1.459429230598668e-05,
+    "rel_at_last_month_max": 1.459429230598668e-05
+   },
+   "injected": {
+    "rel_median": 1.9900500881892863e-08,
+    "rel_p90": 3.995320121772269e-08,
+    "rel_max": 5.805040832997888e-08,
+    "of_policy_max": 5.5096430327444876e-08,
+    "rel_at_last_month_max": 4.591459324487926e-08
+   },
+   "book_total_rel_max": 1.4448716805199565e-05
+  },
+  "claim_pp_DEATH": {
+   "total": {
+    "rel_median": 5.870373766513753e-06,
+    "rel_p90": 1.1642856731026343e-05,
+    "rel_max": 1.4616145051321176e-05,
+    "of_policy_max": 1.4616145051321176e-05,
+    "rel_at_last_month_max": 1.4616145051321176e-05
+   },
+   "injected": {
+    "rel_median": 2.0641008350990484e-08,
+    "rel_p90": 3.8959403447414494e-08,
+    "rel_max": 5.863146657392153e-08,
+    "of_policy_max": 5.489689210917528e-08,
+    "rel_at_last_month_max": 2.8444625443426768e-08
+   },
+   "book_total_rel_max": 1.4492979365435727e-05
+  },
+  "claim_pp_LAPSE": {
+   "total": {
+    "rel_median": 5.859228448298246e-06,
+    "rel_p90": 1.1633425925208523e-05,
+    "rel_max": 1.4616145051321176e-05,
+    "of_policy_max": 1.4616145051321176e-05,
+    "rel_at_last_month_max": 1.4616145051321176e-05
+   },
+   "injected": {
+    "rel_median": 2.0246281410787476e-08,
+    "rel_p90": 3.981476841794291e-08,
+    "rel_max": 5.862202996469651e-08,
+    "of_policy_max": 5.489689210917528e-08,
+    "rel_at_last_month_max": 2.8444625443426768e-08
+   },
+   "book_total_rel_max": 1.4492979365435727e-05
+  },
+  "claim_pp_MATURITY": {
+   "total": {
+    "rel_median": 5.870373766513753e-06,
+    "rel_p90": 1.1642856731026343e-05,
+    "rel_max": 1.4616145051321176e-05,
+    "of_policy_max": 1.4616145051321176e-05,
+    "rel_at_last_month_max": 1.4616145051321176e-05
+   },
+   "injected": {
+    "rel_median": 2.0641008350990484e-08,
+    "rel_p90": 3.8959403447414494e-08,
+    "rel_max": 5.863146657392153e-08,
+    "of_policy_max": 5.489689210917528e-08,
+    "rel_at_last_month_max": 2.8444625443426768e-08
+   },
+   "book_total_rel_max": 1.4492979365435727e-05
+  },
+  "premiums": {
+   "total": {
+    "rel_median": 0.0,
+    "rel_p90": 0.0,
+    "rel_max": 0.0,
+    "of_policy_max": 0.0,
+    "rel_at_last_month_max": 0.0
+   },
+   "injected": {
+    "rel_median": 0.0,
+    "rel_p90": 0.0,
+    "rel_max": 0.0,
+    "of_policy_max": 0.0,
+    "rel_at_last_month_max": 0.0
+   },
+   "book_total_rel_max": 0.0
+  },
+  "withdrawals": {
+   "total": {
+    "rel_median": 1.6805160860120332e-07,
+    "rel_p90": 4.819021994959298e-07,
+    "rel_max": 6.164095955936696e-07,
+    "of_policy_max": 6.164095955936696e-07,
+    "rel_at_last_month_max": 6.164095955936696e-07
+   },
+   "injected": {
+    "rel_median": 1.839618149906865e-08,
+    "rel_p90": 5.462408328957802e-08,
+    "rel_max": 7.015032691408203e-08,
+    "of_policy_max": 7.015032691408203e-08,
+    "rel_at_last_month_max": 7.015032691408203e-08
+   },
+   "book_total_rel_max": 6.164095955936696e-07
+  },
+  "claims_ANNUITIZATION": {
+   "total": {
+    "rel_median": 4.8828337338810705e-06,
+    "rel_p90": 9.858987520214259e-06,
+    "rel_max": 1.1428468770299943e-05,
+    "of_policy_max": 2.4386014582755676e-06,
+    "rel_at_last_month_max": 1.3535050740410212e-05
+   },
+   "injected": {
+    "rel_median": 3.5905773496559964e-08,
+    "rel_p90": 8.364392144063086e-08,
+    "rel_max": 9.133895469999365e-08,
+    "of_policy_max": 9.133895469999365e-08,
+    "rel_at_last_month_max": 8.954804712449382e-08
+   },
+   "book_total_rel_max": 6.233891971307194e-06
+  },
+  "claims_DEATH": {
+   "total": {
+    "rel_median": 9.872658485155495e-06,
+    "rel_p90": 1.7613195498185314e-05,
+    "rel_max": 2.5838198832215157e-05,
+    "of_policy_max": 1.7278611188795974e-05,
+    "rel_at_last_month_max": 1.668721715855481e-05
+   },
+   "injected": {
+    "rel_median": 3.024288002613401e-08,
+    "rel_p90": 7.105448598801821e-08,
+    "rel_max": 1.2778386264263617e-07,
+    "of_policy_max": 9.21442934741955e-08,
+    "rel_at_last_month_max": 4.594649658641682e-08
+   },
+   "book_total_rel_max": 2.1149362279765845e-05
+  },
+  "claims_LAPSE": {
+   "total": {
+    "rel_median": 7.145908958159214e-06,
+    "rel_p90": 1.0273465971958188e-05,
+    "rel_max": 3.491977762473855e-05,
+    "of_policy_max": 2.640489814291017e-06,
+    "rel_at_last_month_max": 1.0373446516268659e-05
+   },
+   "injected": {
+    "rel_median": 3.0193125393728014e-08,
+    "rel_p90": 7.40806996193194e-08,
+    "rel_max": 1.458618851978844e-07,
+    "of_policy_max": 5.7805759753696356e-08,
+    "rel_at_last_month_max": 4.192710336608037e-08
+   },
+   "book_total_rel_max": 1.1468492163965469e-05
+  },
+  "claims_MATURITY": {
+   "total": {
+    "rel_median": 1.3669144781463613e-05,
+    "rel_p90": 1.5399119081909592e-05,
+    "rel_max": 1.55541431789446e-05,
+    "of_policy_max": 1.55541431789446e-05,
+    "rel_at_last_month_max": 1.55541431789446e-05
+   },
+   "injected": {
+    "rel_median": 3.371552434262366e-08,
+    "rel_p90": 5.4408406672525595e-08,
+    "rel_max": 6.502820639467166e-08,
+    "of_policy_max": 6.502820639467166e-08,
+    "rel_at_last_month_max": 6.502820639467166e-08
+   },
+   "book_total_rel_max": 1.259709074744981e-05
+  },
+  "claims_ALL": {
+   "total": {
+    "rel_median": 5.311525813228415e-06,
+    "rel_p90": 1.150012033219995e-05,
+    "rel_max": 2.7068226167033834e-05,
+    "of_policy_max": 2.5930070989451813e-06,
+    "rel_at_last_month_max": 1.5559280129648053e-05
+   },
+   "injected": {
+    "rel_median": 2.3754959569567797e-08,
+    "rel_p90": 5.7701546163419605e-08,
+    "rel_max": 1.0677026105870124e-07,
+    "of_policy_max": 7.058025473419603e-08,
+    "rel_at_last_month_max": 2.990307006528897e-08
+   },
+   "book_total_rel_max": 1.2635467896377727e-05
+  },
+  "commissions": {
+   "total": {
+    "rel_median": 0.0,
+    "rel_p90": 0.0,
+    "rel_max": 0.0,
+    "of_policy_max": 0.0,
+    "rel_at_last_month_max": 0.0
+   },
+   "injected": {
+    "rel_median": 0.0,
+    "rel_p90": 0.0,
+    "rel_max": 0.0,
+    "of_policy_max": 0.0,
+    "rel_at_last_month_max": 0.0
+   },
+   "book_total_rel_max": 0.0
+  },
+  "inflation_factor": {
+   "total": {
+    "rel_median": 4.27766270873702e-07,
+    "rel_p90": 8.117122579389369e-07,
+    "rel_max": 9.830235010737098e-07,
+    "of_policy_max": 9.830235010737098e-07,
+    "rel_at_last_month_max": 9.830235010737098e-07
+   },
+   "injected": {
+    "rel_median": 4.27766270873702e-07,
+    "rel_p90": 8.117122579389369e-07,
+    "rel_max": 9.830235010737098e-07,
+    "of_policy_max": 9.830235010737098e-07,
+    "rel_at_last_month_max": 9.830235010737098e-07
+   },
+   "book_total_rel_max": 9.830235010737098e-07
+  },
+  "expenses": {
+   "total": {
+    "rel_median": 2.900863017657667e-07,
+    "rel_p90": 8.961807010237729e-07,
+    "rel_max": 1.7268710690331562e-06,
+    "of_policy_max": 3.837336368256088e-07,
+    "rel_at_last_month_max": 1.2970609242674421e-06
+   },
+   "injected": {
+    "rel_median": 4.3142811950319815e-08,
+    "rel_p90": 9.961641711692007e-08,
+    "rel_max": 1.7273342780517666e-07,
+    "of_policy_max": 1.6927825449257264e-07,
+    "rel_at_last_month_max": 9.9096768462385e-08
+   },
+   "book_total_rel_max": 1.4585554658954083e-06
+  },
+  "net_cf": {
+   "total": {
+    "rel_median": 5.011728673094062e-06,
+    "rel_p90": 1.0696737578904832e-05,
+    "rel_max": 2.6455012890621072e-05,
+    "of_policy_max": 1.3964121632789951e-06,
+    "rel_at_last_month_max": 1.552688701902554e-05
+   },
+   "injected": {
+    "rel_median": 2.3614621917570918e-08,
+    "rel_p90": 5.622164553666982e-08,
+    "rel_max": 1.065133387201136e-07,
+    "of_policy_max": 9.617142167299126e-08,
+    "rel_at_last_month_max": 5.982677896330917e-08
+   },
+   "book_total_rel_max": 9.650125251649399e-06
+  }
+ },
+ "functions": {
+  "credit_rate": {
+   "total": {
+    "rel_median": 1.7412592903134875e-08,
+    "rel_p90": 1.7412592903134875e-08,
+    "rel_max": 2.2351741753764052e-08,
+    "of_policy_max": 2.2351741753764052e-08,
+    "rel_at_last_month_max": 2.2351741753764052e-08
+   },
+   "injected": {
+    "rel_median": 1.7412592903134875e-08,
+    "rel_p90": 1.7412592903134875e-08,
+    "rel_max": 2.2351741753764052e-08,
+    "of_policy_max": 2.2351741753764052e-08,
+    "rel_at_last_month_max": 2.2351741753764052e-08
+   }
+  },
+  "credit_rate_mth": {
+   "total": {
+    "rel_median": 7.911841243294984e-06,
+    "rel_p90": 7.911841243294984e-06,
+    "rel_max": 7.911841243294984e-06,
+    "of_policy_max": 7.911841243294984e-06,
+    "rel_at_last_month_max": 7.911841243294984e-06
+   },
+   "injected": {
+    "rel_median": 7.911841243294984e-06,
+    "rel_p90": 7.911841243294984e-06,
+    "rel_max": 7.911841243294984e-06,
+    "of_policy_max": 7.911841243294984e-06,
+    "rel_at_last_month_max": 7.911841243294984e-06
+   }
+  },
+  "free_wd_base": {
+   "total": {
+    "rel_median": 5.6793155328499755e-06,
+    "rel_p90": 1.1154887931557349e-05,
+    "rel_max": 1.409400877247845e-05,
+    "of_policy_max": 1.409400877247845e-05,
+    "rel_at_last_month_max": 1.409400877247845e-05
+   },
+   "injected": {
+    "rel_median": 1.9900500881892863e-08,
+    "rel_p90": 4.152754938084978e-08,
+    "rel_max": 5.863146657392153e-08,
+    "of_policy_max": 5.64625422517626e-08,
+    "rel_at_last_month_max": 5.64625422517626e-08
+   }
+  },
+  "free_wd_allow": {
+   "total": {
+    "rel_median": 6.803673970384334e-06,
+    "rel_p90": 1.3121634095300988e-05,
+    "rel_max": 2.543505893877209e-05,
+    "of_policy_max": 2.543505893877209e-05,
+    "rel_at_last_month_max": 2.543505893877209e-05
+   },
+   "injected": {
+    "rel_median": 3.267096039415976e-08,
+    "rel_p90": 1.7494177197325025e-07,
+    "rel_max": 1.0752011336606606e-06,
+    "of_policy_max": 8.964664486176184e-07,
+    "rel_at_last_month_max": 7.641927001836049e-07
+   }
+  },
+  "surr_charge_age_cap_at": {
+   "total": {
+    "rel_median": 0.0,
+    "rel_p90": 2.2351741753764052e-08,
+    "rel_max": 2.2351741811588166e-08,
+    "of_policy_max": 8.940696724635266e-10,
+    "rel_at_last_month_max": 2.2351741811588166e-08
+   },
+   "injected": {
+    "rel_median": 0.0,
+    "rel_p90": 2.2351741753764052e-08,
+    "rel_max": 2.2351741811588166e-08,
+    "of_policy_max": 8.940696724635266e-10,
+    "rel_at_last_month_max": 2.2351741811588166e-08
+   }
+  },
+  "mva_term": {
+   "total": {
+    "rel_median": 2.5774981572502887e-08,
+    "rel_p90": 3.814697272730427e-08,
+    "rel_max": 5.019338516750562e-08,
+    "of_policy_max": 3.2885321316641614e-08,
+    "rel_at_last_month_max": 2.9802322443206464e-08
+   },
+   "injected": {
+    "rel_median": 2.5774981572502887e-08,
+    "rel_p90": 3.814697272730427e-08,
+    "rel_max": 5.019338516750562e-08,
+    "of_policy_max": 3.2885321316641614e-08,
+    "rel_at_last_month_max": 2.9802322443206464e-08
+   }
+  },
+  "mva_ref_yield_locked": {
+   "total": {
+    "rel_median": 1.4901161138336505e-08,
+    "rel_p90": 3.667978143440109e-08,
+    "rel_max": 3.667978143440109e-08,
+    "of_policy_max": 3.667978143440109e-08,
+    "rel_at_last_month_max": 3.667978143440109e-08
+   },
+   "injected": {
+    "rel_median": 1.4901161138336505e-08,
+    "rel_p90": 3.667978143440109e-08,
+    "rel_max": 3.667978143440109e-08,
+    "of_policy_max": 3.667978143440109e-08,
+    "rel_at_last_month_max": 3.667978143440109e-08
+   }
+  },
+  "scenario_rate_MVA_REF_YIELD": {
+   "total": {
+    "rel_median": 1.4901161138336505e-08,
+    "rel_p90": 3.667978143440109e-08,
+    "rel_max": 3.667978143440109e-08,
+    "of_policy_max": 3.667978143440109e-08,
+    "rel_at_last_month_max": 3.667978143440109e-08
+   },
+   "injected": {
+    "rel_median": 1.4901161138336505e-08,
+    "rel_p90": 3.667978143440109e-08,
+    "rel_max": 3.667978143440109e-08,
+    "of_policy_max": 3.667978143440109e-08,
+    "rel_at_last_month_max": 3.667978143440109e-08
+   }
+  },
+  "mva_ref_yield": {
+   "total": {
+    "rel_median": 1.4901161138336505e-08,
+    "rel_p90": 3.667978143440109e-08,
+    "rel_max": 3.667978143440109e-08,
+    "of_policy_max": 3.667978143440109e-08,
+    "rel_at_last_month_max": 3.667978143440109e-08
+   },
+   "injected": {
+    "rel_median": 1.4901161138336505e-08,
+    "rel_p90": 3.667978143440109e-08,
+    "rel_max": 3.667978143440109e-08,
+    "of_policy_max": 3.667978143440109e-08,
+    "rel_at_last_month_max": 3.667978143440109e-08
+   }
+  },
+  "mva_rate": {
+   "total": {
+    "rel_median": 7.5948313198971836e-06,
+    "rel_p90": 1.5646296851026527e-05,
+    "rel_max": 0.00012682942074686225,
+    "of_policy_max": 1.255271815137603e-05,
+    "rel_at_last_month_max": 0.00012682942074686225
+   },
+   "injected": {
+    "rel_median": 7.5948313198971836e-06,
+    "rel_p90": 1.5646296851026527e-05,
+    "rel_max": 0.00012682942074686225,
+    "of_policy_max": 1.255271815137603e-05,
+    "rel_at_last_month_max": 0.00012682942074686225
+   }
+  },
+  "mort_rate_at": {
+   "total": {
+    "rel_median": 2.304539014848531e-08,
+    "rel_p90": 4.21469994408382e-08,
+    "rel_max": 5.378489660349513e-08,
+    "of_policy_max": 4.2873003846775185e-08,
+    "rel_at_last_month_max": 4.2873003846775185e-08
+   },
+   "injected": {
+    "rel_median": 2.304539014848531e-08,
+    "rel_p90": 4.21469994408382e-08,
+    "rel_max": 5.378489660349513e-08,
+    "of_policy_max": 4.2873003846775185e-08,
+    "rel_at_last_month_max": 4.2873003846775185e-08
+   }
+  },
+  "scenario_rate_MARKET_RATE": {
+   "total": {
+    "rel_median": 1.7412592903134875e-08,
+    "rel_p90": 1.7412592903134875e-08,
+    "rel_max": 2.2351741753764052e-08,
+    "of_policy_max": 2.2351741753764052e-08,
+    "rel_at_last_month_max": 2.2351741753764052e-08
+   },
+   "injected": {
+    "rel_median": 1.7412592903134875e-08,
+    "rel_p90": 1.7412592903134875e-08,
+    "rel_max": 2.2351741753764052e-08,
+    "of_policy_max": 2.2351741753764052e-08,
+    "rel_at_last_month_max": 2.2351741753764052e-08
+   }
+  },
+  "market_rate": {
+   "total": {
+    "rel_median": 1.7412592903134875e-08,
+    "rel_p90": 1.7412592903134875e-08,
+    "rel_max": 2.2351741753764052e-08,
+    "of_policy_max": 2.2351741753764052e-08,
+    "rel_at_last_month_max": 2.2351741753764052e-08
+   },
+   "injected": {
+    "rel_median": 1.7412592903134875e-08,
+    "rel_p90": 1.7412592903134875e-08,
+    "rel_max": 2.2351741753764052e-08,
+    "of_policy_max": 2.2351741753764052e-08,
+    "rel_at_last_month_max": 2.2351741753764052e-08
+   }
+  },
+  "lapse_dyn_exponent": {
+   "total": {
+    "rel_median": 0.0,
+    "rel_p90": 0.0,
+    "rel_max": 0.0,
+    "of_policy_max": 0.0,
+    "rel_at_last_month_max": 0.0
+   },
+   "injected": {
+    "rel_median": 0.0,
+    "rel_p90": 0.0,
+    "rel_max": 0.0,
+    "of_policy_max": 0.0,
+    "rel_at_last_month_max": 0.0
+   }
+  },
+  "lapse_dyn_market": {
+   "total": {
+    "rel_median": 1.9932414995119542e-07,
+    "rel_p90": 1.9932414995119542e-07,
+    "rel_max": 1.9932414995119542e-07,
+    "of_policy_max": 1.9932414995119542e-07,
+    "rel_at_last_month_max": 1.9932414995119542e-07
+   },
+   "injected": {
+    "rel_median": 1.9932414995119542e-07,
+    "rel_p90": 1.9932414995119542e-07,
+    "rel_max": 1.9932414995119542e-07,
+    "of_policy_max": 1.9932414995119542e-07,
+    "rel_at_last_month_max": 1.9932414995119542e-07
+   }
+  },
+  "mva_duration_factor": {
+   "total": {
+    "rel_median": 2.6490953258178568e-08,
+    "rel_p90": 6.674436673155681e-08,
+    "rel_max": 1.1219697850522687e-07,
+    "of_policy_max": 6.2922841480195e-08,
+    "rel_at_last_month_max": 3.973642988726785e-08
+   },
+   "injected": {
+    "rel_median": 2.6490953258178568e-08,
+    "rel_p90": 6.626025028903332e-08,
+    "rel_max": 1.1219697850522687e-07,
+    "of_policy_max": 6.2922841480195e-08,
+    "rel_at_last_month_max": 3.973642988726785e-08
+   }
+  }
+ },
+ "seconds": 5.7
+}
