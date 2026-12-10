@@ -511,23 +511,26 @@ on both books. Times, twins1050, 1 worker: f64 18.7 s, f32 12.8 s (runs in paral
 ## After the precision study (commit 8bd26eb): stable forms, f64 and f32 only, scored DV01 at 1 bp
 
 What changed here:
-- **`expm1`, `log1p`** in the generator (`jnp.expm1`, `jnp.log1p` in the node's precision; `log1p` of x < −1 sets
-  POW and gives 0, x = −1 gives −inf). Measured on XLA's CPU, float32, 200,000 arguments in ±[1e-6, 0.1]: expm1 within
+- **`expm1`, `log1p`** in the generator (`jnp.expm1`, `jnp.log1p` in the node's precision; on a domain error or an
+  overflow the native result, and no flag, per spec a01b7a0). Measured on XLA's CPU, float32, 200,000 arguments in ±[1e-6, 0.1]: expm1 within
   0.53 ulp, log1p within 0.60 ulp (numpy's float32 expm1: 2.2 ulp). On the GPU, XLA calls CUDA's libdevice
   `__nv_expm1f`/`__nv_log1pf` (seen in a deviceless sm_86 compile), documented at 1 ulp; not measured.
 - **DV01 CS01 by one route**: cs01 = Σ_j cf · (P_k − P_base), the prices from the level's generated `mkt_price` in the
   build's precision, the difference and the sum in float64, in order. Scored DV01 is `dv01` (1 bp); `dv01_25bp` still
   runs. The device-order totals are written as `dv01_device.bin`.
 - **Variants f64 and f32**; all double sets are empty, so `mixed` runs the f32 build.
-- **5a: per-month sums in single precision** (`PILOT_JAX_F32_SUMS`, default 1; 0 restores the old way). **Before**:
+- **5a: per-month sums in single precision**, now the rule (spec a01b7a0, BACKEND-TASK section 3 rule 3). **The
+  group is the chunk** (the whole launch's policies, on the CPU and the GPU): one float32 sum per quantity and month
+  over the chunk (XLA's reduction tree), one conversion to float64 per chunk, quantity and month, and the chunk sums
+  accumulated in float64 in chunk order. `PILOT_JAX_F32_SUMS=0` keeps the old way for comparison only. **Before**:
   every month, every result quantity of every policy was converted to float64 (`astype(float64)` on the [Q, B]
   stack) and summed over the chunk in float64, so the f32 program did Q conversions and Q float64 additions per
   policy-month inside the month loop (DV01: also the PV capture and the base net_cf in float64). **Now**: each
   quantity is summed over the chunk in its own precision (JAX's reduction; integers exactly in int64), and only the
   chunk sum is converted to float64 and accumulated across chunks in float64; DV01's liability_pv is captured in the
   build's precision and converted once after the month loop.
-- **5b: `round_n` and `round_i` in the build's precision** (`PILOT_JAX_ROUND_F64=1` restores binary64; the
-  generated module's name records the switch).
+- **5b: `round_n` and `round_i` in the build's precision**, now the rule (spec 2a). `PILOT_JAX_ROUND_F64=1` keeps
+  binary64 for comparison only (the generated module's name records it).
 
 **Float64 vector operations per policy-month in the f32 month body** (counted in the traced program, operations
 whose result is a float64 array over the chunk's policies):
