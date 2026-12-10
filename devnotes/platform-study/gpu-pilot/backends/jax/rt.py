@@ -175,7 +175,7 @@ GATHER_MODE = _os.environ.get("PILOT_JAX_GATHER_MODE", "clip")
 
 def gather(tab, off):
     """A shared table (flat, column-major) at offset off (scalar or [B])."""
-    return jnp.take(tab, off, mode=GATHER_MODE)
+    return tab.at[off].get(mode=GATHER_MODE)
 
 
 def gather_pp(tab, off):
