@@ -266,6 +266,9 @@ class Gen:
             a, b = (F("a"), F("b")) if P else (self.ex(n["a"], pc)[0], self.ex(n["b"], pc)[0])
             o = ">" if op == "max" else "<"
             return self.tmp(f"where({b} {o} {a}, {b}, {a})"), P
+        if op in ("expm1", "log1p"):                      # cancellation-free forms (exp(x) - 1, log(1 + x))
+            x = F("x")
+            return self.tmp(f"jnp.{op}({x})"), P
         if op == "abs":
             x = F("x") if P else self.ex(n["x"], pc)[0]
             return self.tmp(f"jnp.abs({x})"), P
