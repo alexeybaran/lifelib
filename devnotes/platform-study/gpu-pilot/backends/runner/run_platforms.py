@@ -524,6 +524,8 @@ class Rates:
                 return 0.0
             ps = R["recursive"].get(p, {}).get("asset", {}).get("process_s", 1.0)
             return 3 * (ps + 25 * 0.08 + 1.0) + (20.0 if p == "cpp" else 0.0)
+        if k == "placement":
+            return 2 * self.command_s(dict(t, kind="loop-run"))
         if k == "extra":
             bld = lb.get(f"loop_build_{t['prec']}_s") or lb.get("loop_build_f64_s", 10.0)
             ps, _ = self.pass_s(t)
@@ -614,11 +616,9 @@ def plan_quick(a):
                                 form="gpu")
                 if "precision" in a.parts:
                     add(part="precision", kind="precision", model=m)
-        if plat in EXTRAS and "extras" in a.parts and "loop" in a.parts:
-            for m in [x for x in ("myga", "dv01") if x in models]:
-                s = sched(m)
-                b = "twins1050" if "levels" in s else "timing"
-                add(part="extra", kind="extra", model=m, form="loop", prec="f64", book=b, n=book_n(s, b), workers=1)
+        if "extras" in a.parts and "loop" in a.parts:
+            for x in extra_cells(plat, models, gpu=False):
+                add(part="extra", kind="extra", **x)
         P[spec] = T
     return P
 
@@ -705,16 +705,12 @@ def plan_full(a):
                             form="gpu")
                 if "precision" in a.parts:
                     add(3, part="precision", kind="precision", model=m)
-        if plat in EXTRAS and "extras" in a.parts:
-            for m in [x for x in ("myga", "dv01") if x in models]:
-                s = sched(m)
-                nested = "levels" in s
-                cells = [("loop", "f64", "twins1050" if nested else "timing", 1)]
-                if gpu:
-                    cells.append(("gpu", "f32", "twins1050" if nested else "100000", 1))
-                for form, prec, b, w in cells:
-                    add(3, part="extra", kind="extra", model=m, form=form, prec=prec, book=b, n=book_n(s, b),
-                        workers=w)
+        if "extras" in a.parts:
+            for x in extra_cells(plat, models, gpu=gpu):
+                add(3, part="extra", kind="extra", **x)
+        if plat in PLACEMENT_ALT and "loop" in a.parts and "myga" in models:
+            add(2, part="loop", kind="placement", model="myga", prec="f64", book="100000", n=100000, workers=8,
+                form="loop", ladder=list(JAX_LADDER) if plat == "jax" else None)
         P[spec] = T
     return P
 
@@ -1235,16 +1231,48 @@ class Runner:
             f"{sm.get('warm_runs')} warm runs, checks {sm.get('checks')}" + (f"; flags {sm['flags']}" if sm.get("flags")
                                                                               else ""))
 
+    # ------------------------------------------------------------------ worker placement
+    def placement(self, spec, t, res, do):
+        """MYGA 100,000 f64 on 8 workers with the back end's default placement and with the alternative (one worker
+        per physical core, or its opposite); the faster is used for this platform's 8- and 16-worker loop cells."""
+        a = self.a
+        plat = spec.split(":")[0]
+        name = spec.replace(":", "-")
+        c = self.context(spec)[1]
+        resolve_ladder(t, self.rates)
+        m, b, w = t["model"], t["book"], t["workers"]
+        env = self.env_of(spec, m)
+        if not self.stamp_ok(spec, "loop-build", m, "f64")[0]:
+            res["placement"] = {"status": D.nm("no valid MYGA f64 loop build")}
+            return
+        alt = PLACEMENT_ALT[plat]
+        lab = " ".join(f"{k}={v}" for k, v in alt.items())
+        out = {}
+        for which, e in (("default", {}), ("alternative", alt)):
+            o = os.path.join(a.out, name, "tmp", m, f"placement-{which}")
+            ps, _ = self.rates.pass_s(dict(t, part="loop", prec="f64"))
+            reps = 3 if (ps is None or ps < REPS3_S) else 1
+            _, r = do(["loop-run", m, b, w, "f64", o], "placement-run", dict(env, PILOT_REPS=str(reps), **e),
+                      {"part": "loop", "model": m, "book": b, "workers": w, "precision": "f64", "n": t["n"],
+                       "extra": f"placement {which}" + (f" ({lab})" if e else ""), "reps": reps}, t, pred=ps,
+                      tag=which)
+            out[which] = r.get("best_s") if r.get("ok") else None
+        d, x = out["default"], out["alternative"]
+        choice = "alternative" if (isinstance(x, (int, float)) and (d is None or x < d)) else "default"
+        c["placement_env"] = alt if choice == "alternative" else {}
+        res["placement"] = {"book": b, "workers": w, "default_s": d, "alternative_s": x, "alternative": lab,
+                            "chosen": choice, "chosen_env": c["placement_env"]}
+        log(f"{name} placement, MYGA {b} x{w} f64: default {fmt(d, '{:.4f}')} s, {lab} {fmt(x, '{:.4f}')} s; "
+            f"using the {choice} for the 8- and 16-worker loop cells")
+
     # ------------------------------------------------------------------ labelled extras
     def extra(self, spec, t, res, do):
         """A labelled extra (not in the main tables): build with the switch, run, then rebuild the default."""
         a = self.a
-        plat = spec.split(":")[0]
         m, form, prec, book, w = t["model"], t["form"], t["prec"], t["book"], t["workers"]
-        var, val = EXTRAS[plat]
-        lab = f"{var}={val}"
+        lab = " ".join(f"{k}={v}" for k, v in t["env"].items())
         env = self.env_of(spec, m)
-        envx = dict(env, **{var: val})
+        envx = dict(env, **t["env"])
         s = sched(m)
         nested = "levels" in s
         bk = "loop-build" if form == "loop" else "gpu-build"
@@ -1408,6 +1436,9 @@ class Runner:
             if k == "extra":
                 self.extra(spec, t, res, do)
                 continue
+            if k == "placement":
+                self.placement(spec, t, res, do)
+                continue
             # ------------------------------------------------ recursive
             if t["part"] == "recursive":
                 if kit_err:
@@ -1538,7 +1569,7 @@ class Runner:
                 _, r = do(["gpu-check-cpu", m, t["prec"]], "check-cpu", dict(env, PILOT_REPS="1"),
                           {"model": m, "precision": t["prec"]}, t, logname=f"gpu-check-cpu-{m}-{t['prec']}")
                 res["checks_cpu"].append(r)
-                bad = [c for c in (r.get("checks") or []) if c.get("ok") is False]
+                bad = [c for c in (r.get("checks") or []) if c.get("ok") is False and not D.bit_check(c)]
                 log(f"{name} {m} gpu-check-cpu {t['prec']}: " + ("ok" if r.get("ok") and not bad else
                     "NOT OK " + str(r.get("error") or [c.get("what") for c in bad])[:300]))
                 if nested and r.get("ok"):
@@ -1571,7 +1602,8 @@ class Runner:
                 reps = 3 if (ps is None or ps < REPS3_S) else 1
                 if ps is None:
                     reps = 1
-                k2, r = do(args, "run", dict(env, PILOT_REPS=str(reps)),
+                penv = c.get("placement_env", {}) if (form == "loop" and w >= 8) else {}
+                k2, r = do(args, "run", dict(env, PILOT_REPS=str(reps), **penv),
                            {"part": form, "model": m, "book": book, "workers": w, "precision": prec, "n": t["n"],
                             "predicted_pass_s": ps, "predicted_from": src, "reps": reps, "info": t.get("info")}, t,
                            pred=ps)
@@ -1608,7 +1640,30 @@ class Runner:
         return envs[m]
 
 
-EXTRAS = {"dotnet": ("PILOT_HOIST", "1"), "jax": ("PILOT_JAX_MEMO_ALL", "1")}
+# Labelled extras (not in the main tables): (platform, switch, cells (model, form, prec, book, workers)).
+MEMO_CELLS = [("myga", "loop", "f64", "timing", 1), ("dv01", "loop", "f64", "twins1050", 1),
+              ("myga", "gpu", "f32", "100000", 1), ("dv01", "gpu", "f32", "twins1050", 1)]
+EXTRAS = [("dotnet", {"PILOT_HOIST": "1"}, MEMO_CELLS), ("jax", {"PILOT_JAX_MEMO_ALL": "1"}, MEMO_CELLS),
+          ("rust", {"RB_GPU_MATHS": "libm"}, [c for c in MEMO_CELLS if c[1] == "gpu"])]
+# The GPU book's horizon order turned off (unsorted), per platform: the switches arrive with the final ids.
+GPU_ORDER_OFF = {}
+EXTRAS += [(p, env, [("myga", "gpu", "f32", "1000000", 1)]) for p, env in GPU_ORDER_OFF.items()]
+# Worker placement (one worker per physical core), the alternative to each back end's default, from its run.sh or
+# REPORT: Julia and Mojo pin by default (PILOT_PIN=0 turns it off), Codon does not (PILOT_BIND_CORES=1 turns it on),
+# JAX confines to W cores (PILOT_JAX_CPU_PIN=none removes it), C/C++: OMP_PLACES=cores, OMP_PROC_BIND=spread.
+PLACEMENT_ALT = {"julia": {"PILOT_PIN": "0"}, "mojo": {"PILOT_PIN": "0"}, "codon": {"PILOT_BIND_CORES": "1"},
+                 "cpp": {"OMP_PLACES": "cores", "OMP_PROC_BIND": "spread"}, "jax": {"PILOT_JAX_CPU_PIN": "none"}}
+
+
+def extra_cells(plat, models, gpu):
+    out = []
+    for p, env, cells in EXTRAS:
+        if p != plat:
+            continue
+        for m, form, prec, b, w in cells:
+            if m in models and (gpu or form == "loop"):
+                out.append(dict(model=m, form=form, prec=prec, book=b, n=book_n(sched(m), b), workers=w, env=env))
+    return out
 CLEAN_PATHS = {p: ["build"] for p in LOOP_PLATFORMS}     # each back end's build and cache outputs (JAX's XLA cache
 CLEAN_PATHS["dotnet"] += ["gen/Gen/bin", "gen/Gen/obj"]  # is under build/; Julia's depot holds registry packages
 CLEAN_PATHS["cpp"] += ["asset/asset_step"]               # only, no pilot code)
@@ -2063,6 +2118,25 @@ def extra_tables(results, drift):
                 L.append(f"| {k} | {x['when']} | {_v(b, '{:.4f}', 'failed')} | "
                          f"{f'{(b - f0) / f0 * 100:+.1f}%' if (f0 and isinstance(b, (int, float))) else '-'} |")
         L.append("")
+    PL = [(nm_, r["placement"]) for nm_, r in results.items() if r.get("placement")]
+    if PL:
+        L += ["## Worker placement (start of phase 2)", "",
+              "MYGA 100,000 f64 on 8 workers with the back end's default placement and with the alternative; the "
+              "faster is used for that platform's 8- and 16-worker loop cells. Task size: as the back end reports it "
+              "(no task-size switch was named, so none was tried). .NET and Rust have no placement switch.", "",
+              "| platform | default s | alternative | alternative s | used | task size reported |",
+              "|---|---|---|---|---|---|"]
+        for nm_, x in PL:
+            if "status" in x:
+                L.append(f"| {nm_} | {x['status']} | | | | |")
+                continue
+            c8 = next((c for c in results[nm_].get("cases", []) if c.get("model") == "myga" and c.get("workers") == 8
+                       and c.get("precision") == "f64" and c.get("part") == "loop" and c.get("ok")), {})
+            task = c8.get("task_policies", c8.get("task", c8.get("chunk")))
+            L.append(f"| {nm_} | {_v(x.get('default_s'), '{:.4f}', 'failed')} | {x.get('alternative')} | "
+                     f"{_v(x.get('alternative_s'), '{:.4f}', 'failed')} | {x.get('chosen')} | "
+                     f"{_v(task, '{}', 'not reported')} |")
+        L.append("")
     W = []
     for nm_, r in results.items():
         for m in dict.fromkeys(c.get("model") for c in r.get("cases", [])):
@@ -2131,7 +2205,8 @@ def pass_fail(results):
         cp = sum(1 for c in C if c.get("check", {}).get("pass") or c.get("check", {}).get("float32")
                  or c.get("check", {}).get("pass") is None)
         cc = r.get("checks_cpu", [])
-        ccok = sum(1 for c in cc if c.get("ok") and not any(x.get("ok") is False for x in (c.get("checks") or [])))
+        ccok = sum(1 for c in cc if c.get("ok") and not any(x.get("ok") is False and not D.bit_check(x)
+                                                            for x in (c.get("checks") or [])))
         rc = [c for c in r.get("recursive", []) if c.get("check")]
         pr = r.get("precision", [])
         errs = [c for c in r.get("cases", []) + r.get("builds", []) + r.get("recursive", []) if not c.get("ok")] + \
@@ -2283,7 +2358,7 @@ def main():
                 R.kit_builds([sp for sp in specs if any(t["kind"] == "kit-build" for t in P[sp])])
             calibrate(ph, f"phase {ph} start")
             for spec in specs:
-                T = [t for t in P[spec] if t["phase"] == ph]
+                T = sorted([t for t in P[spec] if t["phase"] == ph], key=lambda t: t["kind"] != "placement")
                 if not T:
                     continue
                 name = spec.replace(":", "-")

@@ -506,7 +506,13 @@ def agreement(out, platforms, models, sched, Refs):
 
 
 # ----------------------------------------------------------------------------------------------- DIAGNOSTICS.md
-def diagnostics_md(out, runs, drift, results, cloud_gate_dir=None):
+def bit_check(x):
+    """A back end's own sub-check that compares for bit-equality only: information, never a failure (owner)."""
+    t = f"{x.get('what', '')} {x.get('detail', '')}".lower()
+    return "bit-equal" in t or "bit-identical" in t or "bit equal" in t
+
+
+def diagnostics_md(out, runs, drift, results, cloud_gate_dir=None):   # cloud_gate_dir: no longer used
     A = []
 
     def add(kind, what, ev):
@@ -620,28 +626,23 @@ def diagnostics_md(out, runs, drift, results, cloud_gate_dir=None):
         if a and a.get("flags"):
             for f in a["flags"]:
                 add("asset", nm_, f)
-    # bit-identity lost against the cloud gate
-    if cloud_gate_dir and os.path.isdir(cloud_gate_dir):
-        for nm_, res in results.items():
-            j = os.path.join(cloud_gate_dir, nm_, "journal.jsonl")
-            if not os.path.isfile(j):
-                continue
-            cloud = {}
-            for ln in open(j):
-                try:
-                    r = json.loads(ln)
-                except ValueError:
-                    continue
-                c = r.get("check") or {}
-                if r.get("command") == "loop-run" and r.get("book") == "shipped" and c.get("values"):
-                    cloud[(r.get("model"), r.get("precision"))] = c.get("bit_equal") == c.get("values")
-            for c in res.get("cases", []):
-                ch = c.get("check") or {}
-                k = (c.get("model"), c.get("precision"))
-                if c.get("part") == "loop" and c.get("book") == "shipped" and cloud.get(k) and ch.get("values") \
-                        and ch.get("bit_equal") != ch.get("values"):
-                    add("not bit-identical where it was in the cloud", f"{nm_} loop {k[0]} shipped {k[1]}",
-                        f"{ch.get('bit_equal')}/{ch.get('values')} bit-equal (cloud: all)")
+    # outside tolerance (owner: summation order is free, correctness is by tolerance; bit-equality is information)
+    for r in runs:
+        ch = r.get("check") or {}
+        if r.get("status") == "ok" and ch.get("pass") is False and not ch.get("float32"):
+            add("outside tolerance", cell(r), "; ".join(map(str, ch.get("lines") or [])) [:300] or
+                f"largest relative difference {ch.get('max_rel_diff')}, absolute {ch.get('max_abs_diff')}")
+    for nm_, res in results.items():
+        for pc in res.get("precision", []):
+            if not pc.get("pass"):
+                bad = [t for t, v in (pc.get("tests") or {}).items() if isinstance(v, dict) and v.get("pass") is False]
+                add("outside tolerance", f"{nm_} precision test {pc['model']} {pc['part']} {pc['book']} "
+                    f"{pc['precision']} vs {pc['against']}", ", ".join(bad) or str(pc.get("error"))[:200])
+        for c in res.get("checks_cpu", []):
+            for x in c.get("checks") or []:
+                if x.get("ok") is False and not bit_check(x):
+                    add("outside tolerance", f"{nm_} gpu-check-cpu {c.get('model')} {c.get('precision')}",
+                        f"{x.get('what')}: {str(x.get('detail'))[:200]}")
     L = ["# Diagnostics", "", f"{len(A)} anomalies. Each with its evidence; the full records are in runs.jsonl "
          "(one per command), samples.csv (1 Hz) and drift.json.", ""]
     for kind in dict.fromkeys(k for k, _, _ in A):

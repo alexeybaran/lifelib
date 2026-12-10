@@ -150,8 +150,15 @@ One stage, `full`, in three phases. If it is interrupted, run the same command a
   and timed: one sample per platform and form (in the cloud test a rebuild took as long as the first build).
 - **16 workers**: loop f64 at 100,000 (DV01 twins1050), information only, so 8 workers can be read against the 16
   logical processors.
-- **Labelled extras** (not in the main tables): .NET `PILOT_HOIST=1` and JAX `PILOT_JAX_MEMO_ALL=1`, on MYGA and DV01,
-  loop f64 on 1 worker and GPU f32; built with the switch, run, then rebuilt without it.
+- **Labelled extras** (not in the main tables), each built with its switch, run, then rebuilt without it: .NET
+  `PILOT_HOIST=1` and JAX `PILOT_JAX_MEMO_ALL=1` on MYGA and DV01, loop f64 on 1 worker and GPU f32; Rust
+  `RB_GPU_MATHS=libm` on MYGA and DV01, GPU f32; and, per platform, MYGA 1,000,000 f32 on the GPU with the book's
+  horizon order turned off (the switches arrive with the final back ends).
+- **Worker placement**: at the start of phase 2, for each back end with a placement switch, MYGA 100,000 f64 on 8
+  workers runs with its default placement and with the alternative (Julia and Mojo `PILOT_PIN=0`, Codon
+  `PILOT_BIND_CORES=1`, C/C++ `OMP_PLACES=cores OMP_PROC_BIND=spread`, JAX `PILOT_JAX_CPU_PIN=none`); the faster is
+  used for its 8- and 16-worker loop cells, and both times and the choice are reported. .NET and Rust have none. A
+  task size is reported where the back end prints one; no task-size switch was named, so none is tried.
 - **Drift**: a fixed calibration command (cpp, MYGA, timing book, 1 worker, f64) at the start of phase 2, after each
   platform and at its end; in phase 3 its GPU twin (cpp, MYGA, 100,000, f32). A series moving more than 5% is
   flagged.
@@ -173,18 +180,18 @@ column); each precision test 3 s. The seeds predate the converter's stable forms
 
 | platform | 1 recursive builds (all at once)* | 1 data-prep, loop builds | 1 GPU builds* | 1 shipped checks (GPU*) | 2 CPU runs | 3 GPU runs*, precision | total |
 |---|---|---|---|---|---|---|---|
-| julia | 0.6 | 2.3 | 1.8 | 1.6 | 6.1 | 4.5 | 16.9 |
-| rust | 0.4 | 0.5 | 0.5 | 0.8 | 2.2 | 4.5 | 9.0 |
+| julia | 0.6 | 2.3 | 1.8 | 1.6 | 6.6 | 4.5 | 17.3 |
+| rust | 0.4 | 0.5 | 0.5 | 0.8 | 2.2 | 4.8 | 9.2 |
 | dotnet | 0.3 | 0.5 | 0.5 | 0.8 | 3.2 | 5.3 | 10.6 |
-| codon | 0.8 | 2.0 | 1.3 | 0.8 | 2.5 | 4.5 | 11.9 |
-| mojo | 0.7 | 1.8 | 1.7 | 0.8 | 4.1 | 4.5 | 13.7 |
-| cpp | n/a | 0.8 | 0.6 | 0.8 | 1.5 | 4.5 | 8.2 |
-| jax | n/a | 1.5 | 1.5 | 1.6 | 5.6 | 7.2 | 17.3 |
+| codon | 0.8 | 2.0 | 1.3 | 0.8 | 2.6 | 4.5 | 12.0 |
+| mojo | 0.7 | 1.8 | 1.7 | 0.8 | 4.2 | 4.5 | 13.8 |
+| cpp | n/a | 0.8 | 0.6 | 0.8 | 1.6 | 4.5 | 8.3 |
+| jax | n/a | 1.5 | 1.5 | 1.6 | 5.9 | 7.2 | 17.6 |
 | incumbent | 3.0 | n/a | n/a | 0.2 | 1.8 | n/a | 5.0 |
 | (calibration) | n/a | n/a | n/a | n/a | 0.7 | 1.3 | 2.0 |
-| **all** | **5.8** | **9.4** | **8.0** | **7.4** | **27.7** | **36.3** | **94.5** |
+| **all** | **5.8** | **9.4** | **8.0** | **7.4** | **28.9** | **36.5** | **95.9** |
 
-Predicted total 94.5 minutes. The increase over the 83 minutes before the diagnostics: the asset processes, the 16-worker cells, the labelled extras, the calibration commands and the sampled no-change rebuilds. Nothing is skipped by prediction and nothing is cut (the cut order applies above `--budget`, 120 minutes).
+Predicted total 95.9 minutes, before the unsorted-order GPU extras, whose switches arrive with the final back ends (about 2 more minutes). The increase over the 83 minutes before the diagnostics: the asset processes, the 16-worker cells, the placement trials, the labelled extras, the calibration commands and the sampled no-change rebuilds. Nothing is skipped by prediction and nothing is cut (the cut order applies above `--budget`, 120 minutes).
 
 **Budget rule.** Before it starts, the runner predicts what is left to run in the folder. If that is over
 `--budget` (120) minutes it cuts, in this order, until it fits: the f32 CPU runs; the 8-worker recursive DV01. It prints and records
@@ -215,8 +222,9 @@ All in `backends/results-laptop/` (home paths are written as `~`, the host name 
 - `DIAGNOSTICS.md`: every anomaly with its evidence: failed and skipped commands; passes spread over 10%;
   disturbed or throttled commands (CPU frequency or GPU clock more than 15% under the run's median); drift over 5%;
   precision ratios over 0.8; a platform more than 2x from the other platforms' median in a cell; start-up over 10 s;
-  8-worker speed-up under 4x; predictions off by more than 2x; loop outputs no longer bit-identical where they were
-  in the cloud gate; the asset flags;
+  8-worker speed-up under 4x; predictions off by more than 2x; anything outside tolerance (a checker, a recursive or
+  asset check, a precision test, a back end's own check); the asset flags. Bit-equality is information only, never
+  a pass or fail (owner: summation order is free, correctness is by tolerance);
 - `agreement.md`: outputs (a) against the reference, with the worst relative difference and where (quantity, month,
   policy), and bit-identity; (b) loop against GPU per platform; (c) platform against platform in f64; (d) recursive
   against loop on the shipped book where the files align; the asset step platform against platform. Device-order
