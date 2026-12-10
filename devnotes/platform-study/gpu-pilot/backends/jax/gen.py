@@ -120,6 +120,8 @@ class Gen:
         for l in fn["locals"]:
             self.ltype[l["name"]] = l["type"]
             self.emit(f"l_{l['name']} = {self.zero(l['type'], self.lfp)}")
+        self.lets, self.reads = {}, {}
+        self.count(fn["stmts"], self.lets, self.reads)
         self.ret_ty = fn["type"]
         self.emit(f"ret = {self.zero(fn['type'], self.bfp)}")
         self.stmts(fn["stmts"], None)
@@ -127,14 +129,41 @@ class Gen:
         self.ind = 0
         self.emit("")
 
+    @staticmethod
+    def count(L, lets, reads):
+        """Number of lets and of reads of each local in a statement list (recursively)."""
+        def walk(n):
+            if isinstance(n, dict):
+                if n.get("op") == "local":
+                    reads[n["name"]] = reads.get(n["name"], 0) + 1
+                if n.get("s") == "let":
+                    lets[n["name"]] = lets.get(n["name"], 0) + 1
+                for v in n.values():
+                    walk(v)
+            elif isinstance(n, list):
+                for v in n:
+                    walk(v)
+        walk(L)
+
+    def plain_let(self, L, i):
+        """A let that needs no merge with the local's earlier value: the local's only let, and every read of it
+        follows in the same statement list (so every read is on a path where the let ran)."""
+        nm = L[i]["name"]
+        if self.lets.get(nm, 0) != 1:
+            return False
+        after = {}
+        self.count(L[i + 1:], {}, after)
+        return after.get(nm, 0) == self.reads.get(nm, 0)
+
     def stmts(self, L, pc):
         """Emit a statement list under path mask pc (None = always). Returns True if every path terminates."""
-        for s in L:
+        for si, s in enumerate(L):
             k = s["s"]
             if k == "let":
                 x = self.C(s["x"], self.lfp, pc)
                 nm = f"l_{s['name']}"
-                self.emit(f"{nm} = {x}" if pc is None else f"{nm} = where({pc}, {x}, {nm})")
+                plain = pc is None or self.plain_let(L, si)
+                self.emit(f"{nm} = {x}" if plain else f"{nm} = where({pc}, {x}, {nm})")
             elif k == "set_param":
                 x, _ = self.ex(s["x"], pc)
                 nm = f"a_{s['name']}"

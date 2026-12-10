@@ -143,7 +143,7 @@ def make_chunk(M, B, perpol):
         tz = np.int64(0)
         for name, f in M.CONSTANTS:                       # per-policy constants, in order, at month 0
             v, ev = X.call(f, tz, ())
-            X.events(live, ev)
+            X.events(live, ev, "k")
             X.K[name] = v
         X.flush()
         hz = X.K[M.HORIZON[0]]
@@ -161,12 +161,12 @@ def make_chunk(M, B, perpol):
             X.R, X.err, X.ecell, X.CUR, X.memo = dict(R), err, ecell, {}, {}
             tdel = {}
             for name, d, f, rs, ty, dt in M.CELLS:
-                if d not in tdel:
-                    tdel[d] = t0 - d if d else t0
-                t = tdel[d]
-                valid = (t >= 0) & (t < L)
+                if d not in tdel:                         # month and validity, once per delay
+                    td = t0 - d if d else t0
+                    tdel[d] = (td, (td >= 0) & (td < L))
+                t, valid = tdel[d]
                 v, ev = X.call(f, t, ())
-                X.events(valid, ev)
+                X.events(valid, ev, d)
                 v = jnp.where(valid, v, jnp.zeros((), dt)).astype(dt)
                 X.CUR[name] = v
                 if rs:

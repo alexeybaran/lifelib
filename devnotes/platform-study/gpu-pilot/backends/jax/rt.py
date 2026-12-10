@@ -35,6 +35,26 @@ def land(a, b):
     return a & b
 
 
+def lor(a, b):
+    if a is None or b is None: return None          # None = unconditional
+    return a | b
+
+
+def group(evs):
+    """Events with the same flag bit (other than RAISE, whose cell id and order matter) merged into one: the OR
+    of their conditions. Fewer mask operations at every call site that applies them."""
+    out, acc, seen = [], {}, []
+    for c, b, k in evs:
+        if b == RAISE:
+            out.append((c, b, k))
+        elif b in acc:
+            acc[b] = lor(acc[b], c)
+        else:
+            acc[b] = c
+            seen.append(b)
+    return [(acc[b], b, 0) for b in seen] + out
+
+
 def under(pc, evs):
     """The events of a callee, seen from a call site whose path mask is pc."""
     if pc is None:
@@ -166,22 +186,32 @@ class Ctx:
         if hit is not None:
             return hit[0], hit[1]
         v, ev = fn(self, t, *args)
+        ev = group(ev)
         self.memo[key] = (v, ev, t, args)          # keeps t and args alive, so their ids stay unique
         return v, ev
 
-    def events(self, mask, evs):
-        """Apply a body's events under mask (a cell's validity, or the live policies for constants)."""
+    def events(self, mask, evs, group=None):
+        """Apply a body's events under mask (a cell's validity, or the live policies for constants). Events other
+        than RAISE are accumulated per (group, bit) and masked once per group at flush: cells of one delay share
+        their validity mask."""
         for c, bit, k in evs:
-            m = land(mask, c)
-            if m is None:
-                m = jnp.ones((self.B,), BOOL)
             if bit == RAISE:
+                m = land(mask, c)
+                if m is None:
+                    m = jnp.ones((self.B,), BOOL)
                 self.err = self.err | where(m, RAISE, 0)
                 self.ecell = where(m & (self.ecell == 0), k, self.ecell)
             else:
-                self.acc[bit] = m if bit not in self.acc else (self.acc[bit] | m)
+                key = (group, bit)
+                if key not in self.acc:
+                    self.acc[key] = [mask, c]
+                else:
+                    self.acc[key][1] = lor(self.acc[key][1], c)
 
     def flush(self):
-        for bit, m in sorted(self.acc.items()):
+        for (g, bit), (mask, c) in self.acc.items():
+            m = land(mask, c)
+            if m is None:
+                m = jnp.ones((self.B,), BOOL)
             self.err = self.err | where(m, bit, 0)
         self.acc = {}
