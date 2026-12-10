@@ -381,6 +381,11 @@ def generate(sched_path, prec, out_path, level=None):
     S = json.load(open(sched_path))
     if level is not None:
         S = S["levels"][level]["schedule"]
+    if prec == "mixed":
+        # the reference annotator sets every floating node's "p" from precision.double, as the interpreter does
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "reference"))
+        from precision import annotate
+        annotate(S, None)
     g = Gen(S, prec)
     src = g.module()
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
