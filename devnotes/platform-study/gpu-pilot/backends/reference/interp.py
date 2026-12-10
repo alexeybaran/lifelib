@@ -1,0 +1,420 @@
+"""Reference interpreter of a neutral schedule (backends/schedule/<model>.json), in plain Python.
+
+It reads only the schedule file and the prepared inputs folder it names (data.json, data/NAME.bin, results.json),
+and writes the same output files as every back end. It is the executable form of BACKEND-SPEC.md: where the spec
+and a back end disagree, this file decides. It is slow (seconds per policy); it is meant to be read.
+
+    python3 interp.py SCHEDULE.json --book shipped|timing|N [--out DIR] [--inputs DIR]
+
+  shipped : OUT/<check.shipped_out>  float64 [points, quantities, T] row-major, zero for t >= the policy's horizon
+  timing  : OUT/<check.timing_out>   float64 [quantities, T] row-major: the timing book's totals
+  N       : OUT/totals_N.bin         float64 [quantities, T]: totals of a book of N policies
+
+A book of N policies is policy n = shipped policy n mod P, n = 0..N-1. A policy's results depend only on its data
+row (the schedule never reads the policy index as a value), so each shipped policy is evaluated once and the book's
+totals are summed in policy index order, month by month: the same additions, in the same order, as evaluating
+every policy of the book in turn.
+
+Only the standard library and numpy (for reading and writing the binary files) are used.
+"""
+import argparse, json, math, os, sys, time
+
+import numpy as np
+
+ERR = {"INDEX": 1, "DIV0": 2, "POW": 4, "RAISE": 8, "HIST": 16, "HORIZON": 32, "ROUND": 64}
+I64_MIN, I64_MAX, I64_MOD = -2 ** 63, 2 ** 63 - 1, 2 ** 64
+
+
+def wrap(x):
+    """64-bit two's complement wrap-around (C#'s unchecked long, Rust's wrapping_*, Julia's Int64)."""
+    if I64_MIN <= x <= I64_MAX:
+        return x
+    return (x - I64_MIN) % I64_MOD + I64_MIN
+
+
+def f2i(x):
+    """float -> i64: truncation toward zero; NaN -> 0, out of range saturates (the .NET 9+ conversion)."""
+    if x != x: return 0
+    if x >= 9.223372036854775807e18: return I64_MAX
+    if x <= -9.223372036854775808e18: return I64_MIN
+    return int(x)
+
+
+# ----------------------------------------------------------------------------- the built-in functions (Py.cs)
+def py_pow(iv, iw, st):
+    """float ** float with CPython's float_pow special cases; the core is the C library's pow (math.pow)."""
+    if iw == 0.0: return 1.0
+    if iv != iv: return iv
+    if iw != iw: return 1.0 if iv == 1.0 else iw
+    if iv == 0.0 and iw < 0.0:
+        st.err |= ERR["POW"]; return 0.0
+    neg = False
+    if iv < 0.0:
+        if iw != math.floor(iw):
+            st.err |= ERR["POW"]; return 0.0
+        iv = -iv
+        neg = math.fmod(abs(iw), 2.0) == 1.0
+    if iv == 1.0: return -1.0 if neg else 1.0
+    try:
+        r = math.pow(iv, iw)
+    except OverflowError:
+        r = math.inf
+    return -r if neg else r
+
+
+def ipow(a, b, st):
+    if b < 0:
+        st.err |= ERR["POW"]; return 0
+    r = 1
+    while b > 0:
+        if b & 1: r = wrap(r * a)
+        a = wrap(a * a); b >>= 1
+    return r
+
+
+def round_n(x, n, st):
+    """Python's round(x, n): the exact binary value of x rounded to n decimals, ties to even."""
+    if x != x or math.isinf(x) or n > 323: return x
+    if n < 0:
+        st.err |= ERR["ROUND"]; return x
+    return round(x, n)
+
+
+def round_i(x, st):
+    if x != x or math.isinf(x):
+        st.err |= ERR["ROUND"]; return 0
+    return f2i(float(round(x)))          # nearest integer, ties to even
+
+
+def ix(i, n, st):
+    """A table index with Python's negative-index rule, checked."""
+    if i < 0: i += n
+    if i < 0 or i >= n:
+        st.err |= ERR["INDEX"]; return 0
+    return i
+
+
+class Raised(Exception):
+    pass
+
+
+# ----------------------------------------------------------------------------- the interpreter
+class Policy:
+    """The state of the policy being evaluated: its data row, constants, current-month values, rings, caches."""
+    __slots__ = ("row", "k", "cur", "ring", "lz", "err", "err_cell", "L")
+
+
+class Interp:
+    def __init__(self, sched, input_dir):
+        self.S = sched
+        self.dir = input_dir
+        meta = json.load(open(os.path.join(input_dir, "data.json")))
+        res = json.load(open(os.path.join(input_dir, "results.json")))
+        self.P, self.T = res["points"], res["T"]
+        assert self.P == sched["inputs"]["points"] and self.T == sched["inputs"]["T"]
+        self.Q = [q["name"] for q in sched["quantities"]]
+        self.fields = {f["name"]: f for f in sched["inputs"]["fields"]}
+        self.data = {}
+        for f in sched["inputs"]["fields"]:
+            if f["role"] == "scalar":
+                v = f["value"]
+                self.data[f["name"]] = float(v) if f["dtype"] == "f64" else int(v)
+            else:
+                m = meta[f["name"]]
+                a = np.fromfile(os.path.join(input_dir, "data", f["name"] + ".bin"),
+                                dtype="<f8" if m["dtype"] == "float64" else "<i8")
+                self.data[f["name"]] = [float(x) for x in a] if f["dtype"] == "f64" else [int(x) for x in a]
+        self.pure = {f["name"]: f for f in sched["pure_functions"]}
+        self.keyed = {f["name"]: f for f in sched["keyed_functions"]}
+        self.ring_of = {c["name"]: (c["ring_depth"], c["ring_size"]) for c in sched["month"]["cells"] if "ring_depth" in c}
+        # every body compiled once into Python closures
+        self.c_const = [(c["name"], self.body(c)) for c in sched["constants"]]
+        self.c_month = [(c["name"], c["delay"], self.body(c), self.ring_of.get(c["name"]), c["type"])
+                        for c in sched["month"]["cells"]]
+        self.c_pure = {nm: self.body(f) for nm, f in self.pure.items()}
+        self.c_keyed = {nm: self.body(f) for nm, f in self.keyed.items()}
+
+    # ---- statements -------------------------------------------------------------------------------------
+    def body(self, fn):
+        """A function (st, t, params) -> value for one body: locals start at zero, statements run in order, the
+        first return gives the value; raise sets the RAISE flag and gives zero of the body's type."""
+        zero = {"f64": 0.0, "i64": 0, "bool": False}
+        local0 = {l["name"]: zero[l["type"]] for l in fn["locals"]}
+        stmts = self.stmts(fn["stmts"])
+        z = zero[fn["type"]]
+
+        def run(st, t, params):
+            env = (dict(local0), dict(params), t)
+            try:
+                r = stmts(st, env)
+            except Raised:
+                return z
+            return z if r is None else r[0]
+        return run
+
+    def stmts(self, L):
+        fs = [self.stmt(s) for s in L]
+
+        def run(st, env):
+            for f in fs:
+                r = f(st, env)
+                if r is not None:
+                    return r
+            return None
+        return run
+
+    def stmt(self, s):
+        k = s["s"]
+        if k == "let":
+            x, nm = self.expr(s["x"]), s["name"]
+            def f(st, env): env[0][nm] = x(st, env)
+            return f
+        if k == "set_param":
+            x, nm = self.expr(s["x"]), s["name"]
+            def f(st, env): env[1][nm] = x(st, env)
+            return f
+        if k == "if":
+            c, a, b = self.expr(s["c"]), self.stmts(s["then"]), self.stmts(s["else"])
+            return lambda st, env: a(st, env) if c(st, env) else b(st, env)
+        if k == "return":
+            x = self.expr(s["x"])
+            return lambda st, env: (x(st, env),)          # a 1-tuple: even a falsy value ends the body
+        if k == "raise":
+            cid = s["cell_id"]
+            def f(st, env):
+                st.err |= ERR["RAISE"]
+                if st.err_cell == 0: st.err_cell = cid
+                raise Raised()
+            return f
+        raise ValueError(f"statement {k}")
+
+    # ---- expressions ------------------------------------------------------------------------------------
+    def expr(self, n):
+        op, ty = n["op"], n["type"]
+        E = self.expr
+        if op == "const":
+            v = n["value"]
+            if ty == "f64": v = float(v) if not isinstance(v, str) else {"nan": math.nan, "inf": math.inf, "-inf": -math.inf}[v]
+            return lambda st, env: v
+        if op == "local":
+            nm = n["name"]; return lambda st, env: env[0][nm]
+        if op == "param":
+            nm = n["name"]; return lambda st, env: env[1][nm]
+        if op == "month":
+            return lambda st, env: env[2]
+        if op == "cast":
+            x, frm = E(n["x"]), n["x"]["type"]
+            if ty == "f64": return lambda st, env: float(x(st, env))            # bool -> 0.0/1.0, i64 -> nearest
+            if ty == "i64":
+                if frm == "f64": return lambda st, env: f2i(x(st, env))
+                return lambda st, env: int(x(st, env))                          # bool -> 0/1
+            raise ValueError("cast to bool is written as ne")
+        if op in ("add", "sub", "mul"):
+            a, b = E(n["a"]), E(n["b"])
+            if ty == "f64":
+                if op == "add": return lambda st, env: a(st, env) + b(st, env)
+                if op == "sub": return lambda st, env: a(st, env) - b(st, env)
+                return lambda st, env: a(st, env) * b(st, env)
+            if op == "add": return lambda st, env: wrap(a(st, env) + b(st, env))
+            if op == "sub": return lambda st, env: wrap(a(st, env) - b(st, env))
+            return lambda st, env: wrap(a(st, env) * b(st, env))
+        if op == "div":
+            a, b = E(n["a"]), E(n["b"]); return lambda st, env: a(st, env) / b(st, env)
+        if op == "div_checked":
+            a, b = E(n["a"]), E(n["b"])
+            def f(st, env):
+                x, y = a(st, env), b(st, env)
+                if y == 0.0:
+                    st.err |= ERR["DIV0"]; return 0.0
+                return x / y
+            return f
+        if op in ("floordiv", "mod"):
+            a, b = E(n["a"]), E(n["b"])
+            fl = op == "floordiv"
+            zero = 0.0 if ty == "f64" else 0
+            def f(st, env):
+                x, y = a(st, env), b(st, env)
+                if y == 0:
+                    st.err |= ERR["DIV0"]; return zero
+                r = x // y if fl else x % y           # Python's own // and %: floor division, sign of the divisor
+                return wrap(r) if ty == "i64" else r
+            return f
+        if op == "pow":
+            a, b = E(n["a"]), E(n["b"])
+            if ty == "f64": return lambda st, env: py_pow(a(st, env), b(st, env), st)
+            return lambda st, env: ipow(a(st, env), b(st, env), st)
+        if op == "neg":
+            x = E(n["x"])
+            if ty == "f64": return lambda st, env: -x(st, env)
+            return lambda st, env: wrap(-x(st, env))
+        if op == "not":
+            x = E(n["x"]); return lambda st, env: not x(st, env)
+        if op == "and":
+            xs = [E(a) for a in n["args"]]
+            def f(st, env):
+                for x in xs:
+                    if not x(st, env): return False
+                return True
+            return f
+        if op == "or":
+            xs = [E(a) for a in n["args"]]
+            def f(st, env):
+                for x in xs:
+                    if x(st, env): return True
+                return False
+            return f
+        if op in ("eq", "ne", "lt", "le", "gt", "ge"):
+            a, b = E(n["a"]), E(n["b"])
+            return {"eq": lambda st, env: a(st, env) == b(st, env), "ne": lambda st, env: a(st, env) != b(st, env),
+                    "lt": lambda st, env: a(st, env) < b(st, env), "le": lambda st, env: a(st, env) <= b(st, env),
+                    "gt": lambda st, env: a(st, env) > b(st, env), "ge": lambda st, env: a(st, env) >= b(st, env)}[op]
+        if op == "select":
+            c, a, b = E(n["c"]), E(n["a"]), E(n["b"])
+            return lambda st, env: a(st, env) if c(st, env) else b(st, env)
+        if op == "max":
+            a, b = E(n["a"]), E(n["b"])
+            def f(st, env):
+                x, y = a(st, env), b(st, env)
+                return y if y > x else x
+            return f
+        if op == "min":
+            a, b = E(n["a"]), E(n["b"])
+            def f(st, env):
+                x, y = a(st, env), b(st, env)
+                return y if y < x else x
+            return f
+        if op == "abs":
+            x = E(n["x"])
+            if ty == "f64": return lambda st, env: math.fabs(x(st, env))
+            return lambda st, env: wrap(abs(x(st, env)))
+        if op == "round_n":
+            x, k = E(n["x"]), E(n["n"]); return lambda st, env: round_n(x(st, env), k(st, env), st)
+        if op == "round_i":
+            x = E(n["x"]); return lambda st, env: round_i(x(st, env), st)
+        if op == "data_scalar":
+            v = self.data[n["name"]]; return lambda st, env: v
+        if op == "data_policy":
+            a = self.data[n["name"]]; return lambda st, env: a[st.row]
+        if op == "data_table":
+            nm = n["name"]
+            a, shape, pp = self.data[nm], self.fields[nm]["shape"], n["per_policy"]
+            idx = [E(i) for i in n["idx"]]
+            dims = shape[1:] if pp else shape
+            def f(st, env):
+                off, stride = 0, 1
+                for d, i in enumerate(idx):
+                    off += stride * ix(i(st, env), dims[d], st)
+                    stride *= dims[d]
+                # column-major: a per-policy table's row is its first index, the policy's data row
+                return a[st.row + shape[0] * off] if pp else a[off]
+            return f
+        if op == "const_ref":
+            nm = n["name"]; return lambda st, env: st.k[nm]
+        if op == "cur":
+            nm = n["name"]; return lambda st, env: st.cur[nm]
+        if op == "hist":
+            nm, sh = n["name"], n["shift"]
+            D, size = self.ring_of[nm]
+            tt = E(n["t"])
+            def f(st, env):
+                lat = env[2] + sh                      # the latest month of nm computed so far
+                m = tt(st, env)
+                if m < 0 or m > lat or lat - m > D:
+                    st.err |= ERR["HIST"]; return st.ring[nm][0]
+                return st.ring[nm][m & (size - 1)]
+            return f
+        if op == "call_pure":
+            nm, cached = n["name"], n["cached"]
+            tt = E(n["t"])
+            args = [E(a) for a in n["args"]]
+            pnames = self.pure[nm]["params"][1:]
+            def f(st, env):
+                fn = self.c_pure[nm]
+                m = tt(st, env)
+                if cached:
+                    c = st.lz.get(nm)
+                    if c is not None and c[0] == m: return c[1]
+                v = fn(st, m, {p: a(st, env) for p, a in zip(pnames, args)})
+                if cached: st.lz[nm] = (m, v)
+                return v
+            return f
+        if op == "call_keyed":
+            nm = n["name"]
+            args = [E(a) for a in n["args"]]
+            pnames = self.keyed[nm]["params"]
+            def f(st, env):
+                return self.c_keyed[nm](st, env[2], {p: a(st, env) for p, a in zip(pnames, args)})
+            return f
+        raise ValueError(f"node {op}")
+
+    # ---- one policy ---------------------------------------------------------------------------------------
+    def policy(self, row):
+        """Results [Q][T] of the policy whose data row is `row`, and its error flags."""
+        S, T = self.S, self.T
+        st = Policy()
+        st.row, st.k, st.cur, st.lz, st.err, st.err_cell = row, {}, {}, {}, 0, 0
+        st.ring = {nm: [{"f64": 0.0, "i64": 0, "bool": False}[ty]] * size
+                   for (nm, _, _, rs, ty) in self.c_month if rs for size in [rs[1]]}
+        for nm, fn in self.c_const:                       # per-policy constants, in order, at month 0
+            st.k[nm] = fn(st, 0, {})
+        hz = st.k[S["horizon"]["constant"]]
+        L = 0 if st.err else (f2i(hz) if isinstance(hz, float) else int(hz))
+        if L > T:
+            st.err |= ERR["HORIZON"]; L = T
+        st.L = L
+        out = [[0.0] * T for _ in self.Q]
+        dmax = S["month"]["max_delay"]
+        zero = {"f64": 0.0, "i64": 0, "bool": False}
+        qcell = [(q["index"], q["cell"], q["delay"]) for q in S["quantities"]]
+        for t0 in range(L + dmax):
+            for nm, dl, fn, rs, ty in self.c_month:
+                t = t0 - dl
+                v = zero[ty]
+                if 0 <= t < L:
+                    v = fn(st, t, {})
+                    if rs: st.ring[nm][t & (rs[1] - 1)] = v
+                st.cur[nm] = v
+            for q, nm, dl in qcell:
+                tq = t0 - dl
+                if 0 <= tq < L:
+                    out[q][tq] = float(st.cur[nm])
+        return out, st.err, st.err_cell
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("schedule")
+    ap.add_argument("--book", default="shipped", help="shipped, timing or a number of policies")
+    ap.add_argument("--out", default=".")
+    ap.add_argument("--inputs", default=None, help="the prepared inputs folder (default: the one the schedule names)")
+    a = ap.parse_args()
+    S = json.load(open(a.schedule))
+    idir = a.inputs or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(a.schedule)), S["inputs"]["dir"]))
+    t0 = time.perf_counter()
+    it = Interp(S, idir)
+    P, T, NQ = it.P, it.T, len(it.Q)
+    res = np.zeros((P, NQ, T))
+    errs = []
+    for p in range(P):
+        r, e, ec = it.policy(p)
+        res[p] = np.array(r)
+        if e: errs.append({"policy": p, "flags": e, "cell_id": ec})
+    os.makedirs(a.out, exist_ok=True)
+    if a.book == "shipped":
+        path = os.path.join(a.out, S["check"]["shipped_out"])
+        res.astype("<f8").tofile(path)
+        N = P
+    else:
+        N = S["inputs"]["timing_policies"] if a.book == "timing" else int(a.book)
+        tot = np.zeros((NQ, T))
+        for n in range(N):                                # index order, as a back end sums its book
+            tot += res[n % P]
+        path = os.path.join(a.out, S["check"]["timing_out"] if a.book == "timing" else f"totals_{N}.bin")
+        tot.astype("<f8").tofile(path)
+    print(json.dumps({"schedule": os.path.basename(a.schedule), "book": a.book, "policies": N, "out": path,
+                      "policies_with_errors": len(errs), "first_error": errs[0] if errs else None,
+                      "seconds": round(time.perf_counter() - t0, 1)}))
+
+
+if __name__ == "__main__":
+    main()
