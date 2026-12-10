@@ -39,8 +39,15 @@ run as root: do not assume a user name or `/home/<user>`.
    - Do not change model code, generated code, the toolkit's code, checkers or thresholds to make a case pass.
      Report the failure.
 5. **Leave skips and cuts as they are.** Runs predicted above 30 s per pass are skipped and recorded as
-   `skipped: predicted N s`; if the plan is predicted over 90 minutes the runner cuts runs in a fixed order and says
-   what it cut. If the incumbent's build step fails with "incumbent PGO: FOUND", stop and report it.
+   `skipped: predicted N s`; if the plan is predicted over 120 minutes (`--budget`) the runner cuts runs in a fixed
+   order and says what it cut. If the incumbent's build step fails with "incumbent PGO: FOUND", stop and report it.
+   - Phase 1 starts by deleting every back end's build folders (a clean start, listed in `clean.json`); that is
+     intended. A run "refused" because its build stamp differs means a build changed under it: report it, do not
+     work around it.
+   - Correctness is by tolerance. Bit-equality is information only (summation order is free): never report a
+     difference in bit-equal counts as a failure.
+   - Do not change or remove the telemetry opt-outs the set-up and the runner set (`environment.json` lists them),
+     and do not add network access: the run itself contacts no outside host.
 6. **Report and commit:**
    - Write `backends/results-laptop/REPORT.md` from `summary-full.md` and the per-platform `results.md`:
      - the combined table per model (recursive 1 and 8 workers, loop f64 1 and 8 workers, loop f32 8 workers, GPU
