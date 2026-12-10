@@ -190,6 +190,8 @@ class JTrans:
             return acc, t
         if nm == "abs":
             c, t = num(*args[0]); return node("abs", t, x=c), t
+        if nm in ("expm1", "log1p"):                  # introduced by looptool/stable_forms.py
+            c, t = args[0]; return node(nm, F, x=cast(c, t, F)), F
         if nm == "round":
             c, t = args[0]
             if len(args) == 2:
@@ -351,6 +353,10 @@ class Exporter:
             i = S.insts[k]
             keyed.append({"name": i.name, "type": TY[i.type], "params": list(i.cell.params),
                           "formula": self.formula(i), **JTrans(self, i, "keyed").body(i.type)})
+        rewrites = []
+        for i in S.insts.values():
+            for r in getattr(i.fdef, "_rewrites", []):
+                rewrites.append({"cell": i.name, **r})
         hz = S.insts[S.horizon]
         quantities = [{"name": qn, "index": q, "cell": S.insts[S.roots[qn]].name, "delay": dl.get(S.roots[qn], 0)}
                       for q, qn in enumerate(m.quantities)]
@@ -368,6 +374,9 @@ class Exporter:
                                     "type": TY[S.insts[(g.start_cell, ())].type]}} if g.start_cell else {})},
             "pure_functions": pure,
             "keyed_functions": keyed,
+            "rewrites": {"stable_forms": bool(m.cfg.get("stable_forms", True)), "sites": rewrites,
+                         "what": "the converter's stable single-precision forms (looptool/stable_forms.py); the "
+                                 "model's formulas are unchanged; `formula` shows them as written"},
             "errors": {"flags": {"INDEX": 1, "DIV0": 2, "POW": 4, "RAISE": 8, "HIST": 16, "HORIZON": 32, "ROUND": 64},
                        "cell_ids": {nm: i for nm, i in sorted(self.ids.items(), key=lambda x: x[1])}},
             "counts": {"constants": len(consts), "month_cells": len(month), "pure_functions": len(pure),
@@ -376,10 +385,12 @@ class Exporter:
         }
 
 
-def export(cfg_path, input_dir_rel=None):
+def export(cfg_path, input_dir_rel=None, stable_forms=None):
     import os
     from .schedule import build
     cfg = json.load(open(cfg_path))
+    if stable_forms is not None:                 # the switch; otherwise model_config.json's, default on
+        cfg["stable_forms"] = bool(stable_forms)
     S = build(cfg, os.path.dirname(os.path.abspath(cfg_path)))
     if S.problems:
         raise RuntimeError("not schedulable: " + "; ".join(f"{p['cell']}: {p['what']}" for p in S.problems))

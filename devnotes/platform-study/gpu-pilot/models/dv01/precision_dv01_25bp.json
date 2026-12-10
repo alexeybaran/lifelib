@@ -1,18 +1,17 @@
 {
  "double": [],
- "score": 0.137,
- "margin_factor": 7.3,
+ "score": 0.015,
+ "margin_factor": 67,
  "score_by_test": {
   "total DV01 at time 0": {
-   "shipped": 0.007,
-   "twins1050": 0.012
+   "shipped": 0.014,
+   "twins1050": 0.015
   },
   "total CS01 at time 0": {
-   "shipped": 0.137,
-   "twins1050": 0.024
+   "shipped": 0.001,
+   "twins1050": 0.0
   }
  },
- "probe_low_accuracy_f32_pow": "all-single with float32 pow as exp(y*log(x)) in float32 (the XLA-style form): DV01 0.039 / 0.037, CS01 0.120 / 0.001 (shipped / twins1050)",
  "definition": "the owner's DV01 target (precision/thresholds.json, dv01): total DV01 and total CS01 at the first close (time 0), each the sum of that close's 12 key values, within 5e-3 relative; score = largest worst/limit over the two tests and both books (shipped, twins1050), against float64, reference interpreter; target <= 0.5 (a factor 2 of margin)",
- "evidence": "backends/PRECISION.md (DV01 at 25 bp); results/backends/precision_dv01_25bp.txt. All-single passes with a factor 7.3, so mixed equals f32. Authoritative for all platforms. Supersedes the 9-name set of the earlier key-rate rule (record: results/backends/precision_review_dv01_25bp_krd.md)."
+ "evidence": "backends/PRECISION.md; optional model; with the converter's stable forms and one-route CS01"
 }

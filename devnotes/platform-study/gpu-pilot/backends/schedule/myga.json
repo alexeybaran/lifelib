@@ -1644,21 +1644,21 @@
     {
      "s": "return",
      "x": {
-      "op": "sub",
+      "op": "expm1",
       "type": "f64",
-      "a": {
-       "op": "pow",
+      "x": {
+       "op": "mul",
        "type": "f64",
        "a": {
-        "op": "add",
+        "op": "const",
         "type": "f64",
-        "a": {
-         "op": "const",
-         "type": "f64",
-         "value": 1.0,
-         "p": "r"
-        },
-        "b": {
+        "value": 0.08333333333333333,
+        "p": "r"
+       },
+       "b": {
+        "op": "log1p",
+        "type": "f64",
+        "x": {
          "op": "const_ref",
          "type": "f64",
          "name": "mgsv_rate",
@@ -1666,18 +1666,6 @@
         },
         "p": "r"
        },
-       "b": {
-        "op": "const",
-        "type": "f64",
-        "value": 0.08333333333333333,
-        "p": "r"
-       },
-       "p": "r"
-      },
-      "b": {
-       "op": "const",
-       "type": "f64",
-       "value": 1.0,
        "p": "r"
       },
       "p": "r"
@@ -2510,7 +2498,7 @@
        {
         "s": "return",
         "x": {
-         "op": "mul",
+         "op": "add",
          "type": "f64",
          "a": {
           "op": "sub",
@@ -2541,13 +2529,35 @@
           "p": "r"
          },
          "b": {
-          "op": "add",
+          "op": "mul",
           "type": "f64",
           "a": {
-           "op": "const",
+           "op": "sub",
            "type": "f64",
-           "value": 1.0,
-           "p": "d"
+           "a": {
+            "op": "add",
+            "type": "f64",
+            "a": {
+             "op": "local",
+             "type": "f64",
+             "name": "opening",
+             "p": "r"
+            },
+            "b": {
+             "op": "cur",
+             "type": "f64",
+             "name": "prem_to_av_pp",
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "b": {
+            "op": "cur",
+            "type": "f64",
+            "name": "wd_pp",
+            "p": "r"
+           },
+           "p": "r"
           },
           "b": {
            "op": "call_pure",
@@ -2559,11 +2569,11 @@
            },
            "args": [],
            "cached": true,
-           "p": "d"
+           "p": "r"
           },
-          "p": "d"
+          "p": "r"
          },
-         "p": "d"
+         "p": "r"
         }
        }
       ]
@@ -2739,9 +2749,9 @@
         },
         "args": [],
         "cached": true,
-        "p": "d"
+        "p": "r"
        },
-       "p": "d"
+       "p": "r"
       }
      }
     ],
@@ -5170,7 +5180,7 @@
        {
         "s": "return",
         "x": {
-         "op": "mul",
+         "op": "add",
          "type": "f64",
          "a": {
           "op": "sub",
@@ -5212,12 +5222,45 @@
           "p": "r"
          },
          "b": {
-          "op": "add",
+          "op": "mul",
           "type": "f64",
           "a": {
-           "op": "const",
+           "op": "sub",
            "type": "f64",
-           "value": 1.0,
+           "a": {
+            "op": "sub",
+            "type": "f64",
+            "a": {
+             "op": "add",
+             "type": "f64",
+             "a": {
+              "op": "local",
+              "type": "f64",
+              "name": "opening",
+              "p": "r"
+             },
+             "b": {
+              "op": "cur",
+              "type": "f64",
+              "name": "prem_to_mgsv_pp",
+              "p": "r"
+             },
+             "p": "r"
+            },
+            "b": {
+             "op": "cur",
+             "type": "f64",
+             "name": "mgsv_wd_deduct_pp",
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "b": {
+            "op": "cur",
+            "type": "f64",
+            "name": "mgsv_charge_pp",
+            "p": "r"
+           },
            "p": "r"
           },
           "b": {
@@ -5358,38 +5401,36 @@
      {
       "s": "return",
       "x": {
-       "op": "sub",
+       "op": "neg",
        "type": "f64",
-       "a": {
-        "op": "const",
+       "x": {
+        "op": "expm1",
         "type": "f64",
-        "value": 1.0,
-        "p": "r"
-       },
-       "b": {
-        "op": "pow",
-        "type": "f64",
-        "a": {
-         "op": "sub",
+        "x": {
+         "op": "mul",
          "type": "f64",
          "a": {
           "op": "const",
           "type": "f64",
-          "value": 1.0,
+          "value": 0.08333333333333333,
           "p": "r"
          },
          "b": {
-          "op": "cur",
+          "op": "log1p",
           "type": "f64",
-          "name": "mort_rate",
+          "x": {
+           "op": "neg",
+           "type": "f64",
+           "x": {
+            "op": "cur",
+            "type": "f64",
+            "name": "mort_rate",
+            "p": "r"
+           },
+           "p": "r"
+          },
           "p": "r"
          },
-         "p": "r"
-        },
-        "b": {
-         "op": "const",
-         "type": "f64",
-         "value": 0.08333333333333333,
          "p": "r"
         },
         "p": "r"
@@ -6054,38 +6095,36 @@
      {
       "s": "return",
       "x": {
-       "op": "sub",
+       "op": "neg",
        "type": "f64",
-       "a": {
-        "op": "const",
+       "x": {
+        "op": "expm1",
         "type": "f64",
-        "value": 1.0,
-        "p": "r"
-       },
-       "b": {
-        "op": "pow",
-        "type": "f64",
-        "a": {
-         "op": "sub",
+        "x": {
+         "op": "mul",
          "type": "f64",
          "a": {
           "op": "const",
           "type": "f64",
-          "value": 1.0,
+          "value": 0.08333333333333333,
           "p": "r"
          },
          "b": {
-          "op": "cur",
+          "op": "log1p",
           "type": "f64",
-          "name": "lapse_rate",
+          "x": {
+           "op": "neg",
+           "type": "f64",
+           "x": {
+            "op": "cur",
+            "type": "f64",
+            "name": "lapse_rate",
+            "p": "r"
+           },
+           "p": "r"
+          },
           "p": "r"
          },
-         "p": "r"
-        },
-        "b": {
-         "op": "const",
-         "type": "f64",
-         "value": 0.08333333333333333,
          "p": "r"
         },
         "p": "r"
@@ -6241,13 +6280,13 @@
          {
           "s": "return",
           "x": {
-           "op": "mul",
+           "op": "sub",
            "type": "f64",
            "a": {
-            "op": "mul",
+            "op": "sub",
             "type": "f64",
             "a": {
-             "op": "mul",
+             "op": "sub",
              "type": "f64",
              "a": {
               "op": "add",
@@ -6295,12 +6334,51 @@
               "p": "r"
              },
              "b": {
-              "op": "sub",
+              "op": "mul",
               "type": "f64",
               "a": {
-               "op": "const",
+               "op": "add",
                "type": "f64",
-               "value": 1.0,
+               "a": {
+                "op": "hist",
+                "type": "f64",
+                "name": "pols_if_at_BEF_NB",
+                "t": {
+                 "op": "sub",
+                 "type": "i64",
+                 "a": {
+                  "op": "month",
+                  "type": "i64"
+                 },
+                 "b": {
+                  "op": "const",
+                  "type": "i64",
+                  "value": 1
+                 }
+                },
+                "shift": 0,
+                "p": "r"
+               },
+               "b": {
+                "op": "hist",
+                "type": "f64",
+                "name": "pols_new_biz",
+                "t": {
+                 "op": "sub",
+                 "type": "i64",
+                 "a": {
+                  "op": "month",
+                  "type": "i64"
+                 },
+                 "b": {
+                  "op": "const",
+                  "type": "i64",
+                  "value": 1
+                 }
+                },
+                "shift": 0,
+                "p": "r"
+               },
                "p": "r"
               },
               "b": {
@@ -6328,12 +6406,126 @@
              "p": "r"
             },
             "b": {
-             "op": "sub",
+             "op": "mul",
              "type": "f64",
              "a": {
-              "op": "const",
+              "op": "sub",
               "type": "f64",
-              "value": 1.0,
+              "a": {
+               "op": "add",
+               "type": "f64",
+               "a": {
+                "op": "hist",
+                "type": "f64",
+                "name": "pols_if_at_BEF_NB",
+                "t": {
+                 "op": "sub",
+                 "type": "i64",
+                 "a": {
+                  "op": "month",
+                  "type": "i64"
+                 },
+                 "b": {
+                  "op": "const",
+                  "type": "i64",
+                  "value": 1
+                 }
+                },
+                "shift": 0,
+                "p": "r"
+               },
+               "b": {
+                "op": "hist",
+                "type": "f64",
+                "name": "pols_new_biz",
+                "t": {
+                 "op": "sub",
+                 "type": "i64",
+                 "a": {
+                  "op": "month",
+                  "type": "i64"
+                 },
+                 "b": {
+                  "op": "const",
+                  "type": "i64",
+                  "value": 1
+                 }
+                },
+                "shift": 0,
+                "p": "r"
+               },
+               "p": "r"
+              },
+              "b": {
+               "op": "mul",
+               "type": "f64",
+               "a": {
+                "op": "add",
+                "type": "f64",
+                "a": {
+                 "op": "hist",
+                 "type": "f64",
+                 "name": "pols_if_at_BEF_NB",
+                 "t": {
+                  "op": "sub",
+                  "type": "i64",
+                  "a": {
+                   "op": "month",
+                   "type": "i64"
+                  },
+                  "b": {
+                   "op": "const",
+                   "type": "i64",
+                   "value": 1
+                  }
+                 },
+                 "shift": 0,
+                 "p": "r"
+                },
+                "b": {
+                 "op": "hist",
+                 "type": "f64",
+                 "name": "pols_new_biz",
+                 "t": {
+                  "op": "sub",
+                  "type": "i64",
+                  "a": {
+                   "op": "month",
+                   "type": "i64"
+                  },
+                  "b": {
+                   "op": "const",
+                   "type": "i64",
+                   "value": 1
+                  }
+                 },
+                 "shift": 0,
+                 "p": "r"
+                },
+                "p": "r"
+               },
+               "b": {
+                "op": "hist",
+                "type": "f64",
+                "name": "annuitization_rate",
+                "t": {
+                 "op": "sub",
+                 "type": "i64",
+                 "a": {
+                  "op": "month",
+                  "type": "i64"
+                 },
+                 "b": {
+                  "op": "const",
+                  "type": "i64",
+                  "value": 1
+                 }
+                },
+                "shift": 0,
+                "p": "r"
+               },
+               "p": "r"
+              },
               "p": "r"
              },
              "b": {
@@ -6361,12 +6553,276 @@
             "p": "r"
            },
            "b": {
-            "op": "sub",
+            "op": "mul",
             "type": "f64",
             "a": {
-             "op": "const",
+             "op": "sub",
              "type": "f64",
-             "value": 1.0,
+             "a": {
+              "op": "sub",
+              "type": "f64",
+              "a": {
+               "op": "add",
+               "type": "f64",
+               "a": {
+                "op": "hist",
+                "type": "f64",
+                "name": "pols_if_at_BEF_NB",
+                "t": {
+                 "op": "sub",
+                 "type": "i64",
+                 "a": {
+                  "op": "month",
+                  "type": "i64"
+                 },
+                 "b": {
+                  "op": "const",
+                  "type": "i64",
+                  "value": 1
+                 }
+                },
+                "shift": 0,
+                "p": "r"
+               },
+               "b": {
+                "op": "hist",
+                "type": "f64",
+                "name": "pols_new_biz",
+                "t": {
+                 "op": "sub",
+                 "type": "i64",
+                 "a": {
+                  "op": "month",
+                  "type": "i64"
+                 },
+                 "b": {
+                  "op": "const",
+                  "type": "i64",
+                  "value": 1
+                 }
+                },
+                "shift": 0,
+                "p": "r"
+               },
+               "p": "r"
+              },
+              "b": {
+               "op": "mul",
+               "type": "f64",
+               "a": {
+                "op": "add",
+                "type": "f64",
+                "a": {
+                 "op": "hist",
+                 "type": "f64",
+                 "name": "pols_if_at_BEF_NB",
+                 "t": {
+                  "op": "sub",
+                  "type": "i64",
+                  "a": {
+                   "op": "month",
+                   "type": "i64"
+                  },
+                  "b": {
+                   "op": "const",
+                   "type": "i64",
+                   "value": 1
+                  }
+                 },
+                 "shift": 0,
+                 "p": "r"
+                },
+                "b": {
+                 "op": "hist",
+                 "type": "f64",
+                 "name": "pols_new_biz",
+                 "t": {
+                  "op": "sub",
+                  "type": "i64",
+                  "a": {
+                   "op": "month",
+                   "type": "i64"
+                  },
+                  "b": {
+                   "op": "const",
+                   "type": "i64",
+                   "value": 1
+                  }
+                 },
+                 "shift": 0,
+                 "p": "r"
+                },
+                "p": "r"
+               },
+               "b": {
+                "op": "hist",
+                "type": "f64",
+                "name": "annuitization_rate",
+                "t": {
+                 "op": "sub",
+                 "type": "i64",
+                 "a": {
+                  "op": "month",
+                  "type": "i64"
+                 },
+                 "b": {
+                  "op": "const",
+                  "type": "i64",
+                  "value": 1
+                 }
+                },
+                "shift": 0,
+                "p": "r"
+               },
+               "p": "r"
+              },
+              "p": "r"
+             },
+             "b": {
+              "op": "mul",
+              "type": "f64",
+              "a": {
+               "op": "sub",
+               "type": "f64",
+               "a": {
+                "op": "add",
+                "type": "f64",
+                "a": {
+                 "op": "hist",
+                 "type": "f64",
+                 "name": "pols_if_at_BEF_NB",
+                 "t": {
+                  "op": "sub",
+                  "type": "i64",
+                  "a": {
+                   "op": "month",
+                   "type": "i64"
+                  },
+                  "b": {
+                   "op": "const",
+                   "type": "i64",
+                   "value": 1
+                  }
+                 },
+                 "shift": 0,
+                 "p": "r"
+                },
+                "b": {
+                 "op": "hist",
+                 "type": "f64",
+                 "name": "pols_new_biz",
+                 "t": {
+                  "op": "sub",
+                  "type": "i64",
+                  "a": {
+                   "op": "month",
+                   "type": "i64"
+                  },
+                  "b": {
+                   "op": "const",
+                   "type": "i64",
+                   "value": 1
+                  }
+                 },
+                 "shift": 0,
+                 "p": "r"
+                },
+                "p": "r"
+               },
+               "b": {
+                "op": "mul",
+                "type": "f64",
+                "a": {
+                 "op": "add",
+                 "type": "f64",
+                 "a": {
+                  "op": "hist",
+                  "type": "f64",
+                  "name": "pols_if_at_BEF_NB",
+                  "t": {
+                   "op": "sub",
+                   "type": "i64",
+                   "a": {
+                    "op": "month",
+                    "type": "i64"
+                   },
+                   "b": {
+                    "op": "const",
+                    "type": "i64",
+                    "value": 1
+                   }
+                  },
+                  "shift": 0,
+                  "p": "r"
+                 },
+                 "b": {
+                  "op": "hist",
+                  "type": "f64",
+                  "name": "pols_new_biz",
+                  "t": {
+                   "op": "sub",
+                   "type": "i64",
+                   "a": {
+                    "op": "month",
+                    "type": "i64"
+                   },
+                   "b": {
+                    "op": "const",
+                    "type": "i64",
+                    "value": 1
+                   }
+                  },
+                  "shift": 0,
+                  "p": "r"
+                 },
+                 "p": "r"
+                },
+                "b": {
+                 "op": "hist",
+                 "type": "f64",
+                 "name": "annuitization_rate",
+                 "t": {
+                  "op": "sub",
+                  "type": "i64",
+                  "a": {
+                   "op": "month",
+                   "type": "i64"
+                  },
+                  "b": {
+                   "op": "const",
+                   "type": "i64",
+                   "value": 1
+                  }
+                 },
+                 "shift": 0,
+                 "p": "r"
+                },
+                "p": "r"
+               },
+               "p": "r"
+              },
+              "b": {
+               "op": "hist",
+               "type": "f64",
+               "name": "mort_rate_mth",
+               "t": {
+                "op": "sub",
+                "type": "i64",
+                "a": {
+                 "op": "month",
+                 "type": "i64"
+                },
+                "b": {
+                 "op": "const",
+                 "type": "i64",
+                 "value": 1
+                }
+               },
+               "shift": 0,
+               "p": "r"
+              },
+              "p": "r"
+             },
              "p": "r"
             },
             "b": {
@@ -6499,7 +6955,7 @@
         "s": "let",
         "name": "pols",
         "x": {
-         "op": "mul",
+         "op": "sub",
          "type": "f64",
          "a": {
           "op": "local",
@@ -6508,12 +6964,12 @@
           "p": "r"
          },
          "b": {
-          "op": "sub",
+          "op": "mul",
           "type": "f64",
           "a": {
-           "op": "const",
+           "op": "local",
            "type": "f64",
-           "value": 1.0,
+           "name": "pols",
            "p": "r"
           },
           "b": {
@@ -6531,7 +6987,7 @@
         "s": "let",
         "name": "pols",
         "x": {
-         "op": "mul",
+         "op": "sub",
          "type": "f64",
          "a": {
           "op": "local",
@@ -6540,12 +6996,12 @@
           "p": "r"
          },
          "b": {
-          "op": "sub",
+          "op": "mul",
           "type": "f64",
           "a": {
-           "op": "const",
+           "op": "local",
            "type": "f64",
-           "value": 1.0,
+           "name": "pols",
            "p": "r"
           },
           "b": {
@@ -6562,7 +7018,7 @@
        {
         "s": "return",
         "x": {
-         "op": "mul",
+         "op": "sub",
          "type": "f64",
          "a": {
           "op": "local",
@@ -6571,12 +7027,12 @@
           "p": "r"
          },
          "b": {
-          "op": "sub",
+          "op": "mul",
           "type": "f64",
           "a": {
-           "op": "const",
+           "op": "local",
            "type": "f64",
-           "value": 1.0,
+           "name": "pols",
            "p": "r"
           },
           "b": {
@@ -6644,7 +7100,7 @@
         "s": "let",
         "name": "pols",
         "x": {
-         "op": "mul",
+         "op": "sub",
          "type": "f64",
          "a": {
           "op": "local",
@@ -6653,12 +7109,12 @@
           "p": "r"
          },
          "b": {
-          "op": "sub",
+          "op": "mul",
           "type": "f64",
           "a": {
-           "op": "const",
+           "op": "local",
            "type": "f64",
-           "value": 1.0,
+           "name": "pols",
            "p": "r"
           },
           "b": {
@@ -6676,7 +7132,7 @@
         "s": "let",
         "name": "pols",
         "x": {
-         "op": "mul",
+         "op": "sub",
          "type": "f64",
          "a": {
           "op": "local",
@@ -6685,12 +7141,12 @@
           "p": "r"
          },
          "b": {
-          "op": "sub",
+          "op": "mul",
           "type": "f64",
           "a": {
-           "op": "const",
+           "op": "local",
            "type": "f64",
-           "value": 1.0,
+           "name": "pols",
            "p": "r"
           },
           "b": {
@@ -6767,7 +7223,7 @@
         "s": "let",
         "name": "pols",
         "x": {
-         "op": "mul",
+         "op": "sub",
          "type": "f64",
          "a": {
           "op": "local",
@@ -6776,12 +7232,12 @@
           "p": "r"
          },
          "b": {
-          "op": "sub",
+          "op": "mul",
           "type": "f64",
           "a": {
-           "op": "const",
+           "op": "local",
            "type": "f64",
-           "value": 1.0,
+           "name": "pols",
            "p": "r"
           },
           "b": {
@@ -8842,7 +9298,7 @@
         "op": "const",
         "type": "f64",
         "value": 0.0,
-        "p": "d"
+        "p": "r"
        }
       }
      ],
@@ -8989,15 +9445,15 @@
              "op": "local",
              "type": "f64",
              "name": "floor_rate",
-             "p": "d"
+             "p": "r"
             },
             "b": {
              "op": "local",
              "type": "f64",
              "name": "renewal",
-             "p": "d"
+             "p": "r"
             },
-            "p": "d"
+            "p": "r"
            }
           }
          ]
@@ -9007,7 +9463,7 @@
      ]
     }
    ],
-   "p": "d"
+   "p": "r"
   },
   {
    "name": "credit_rate_mth",
@@ -9022,21 +9478,21 @@
     {
      "s": "return",
      "x": {
-      "op": "sub",
+      "op": "expm1",
       "type": "f64",
-      "a": {
-       "op": "pow",
+      "x": {
+       "op": "mul",
        "type": "f64",
        "a": {
-        "op": "add",
+        "op": "const",
         "type": "f64",
-        "a": {
-         "op": "const",
-         "type": "f64",
-         "value": 1.0,
-         "p": "d"
-        },
-        "b": {
+        "value": 0.08333333333333333,
+        "p": "r"
+       },
+       "b": {
+        "op": "log1p",
+        "type": "f64",
+        "x": {
          "op": "call_pure",
          "type": "f64",
          "name": "credit_rate",
@@ -9046,29 +9502,17 @@
          },
          "args": [],
          "cached": true,
-         "p": "d"
+         "p": "r"
         },
-        "p": "d"
+        "p": "r"
        },
-       "b": {
-        "op": "const",
-        "type": "f64",
-        "value": 0.08333333333333333,
-        "p": "d"
-       },
-       "p": "d"
+       "p": "r"
       },
-      "b": {
-       "op": "const",
-       "type": "f64",
-       "value": 1.0,
-       "p": "d"
-      },
-      "p": "d"
+      "p": "r"
      }
     }
    ],
-   "p": "d"
+   "p": "r"
   },
   {
    "name": "mva_term_years",
@@ -9733,13 +10177,13 @@
           },
           "args": [],
           "cached": true,
-          "p": "d"
+          "p": "r"
          },
          "b": {
           "op": "const",
           "type": "f64",
           "value": 0.06,
-          "p": "d"
+          "p": "r"
          }
         },
         "a": {
@@ -10237,7 +10681,7 @@
                 },
                 "args": [],
                 "cached": true,
-                "p": "d"
+                "p": "r"
                },
                "b": {
                 "op": "call_pure",
@@ -10251,7 +10695,7 @@
                 "cached": true,
                 "p": "r"
                },
-               "p": "d"
+               "p": "r"
               },
               "b": {
                "op": "call_pure",
@@ -10265,7 +10709,7 @@
                "cached": true,
                "p": "r"
               },
-              "p": "d"
+              "p": "r"
              }
             }
            ],
@@ -10439,7 +10883,7 @@
         },
         "args": [],
         "cached": true,
-        "p": "d"
+        "p": "r"
        }
       },
       {
@@ -11217,6 +11661,102 @@
    "p": "r"
   }
  ],
+ "rewrites": {
+  "stable_forms": true,
+  "sites": [
+   {
+    "cell": "av_pp",
+    "rewrite": "growth",
+    "original": "(opening + prem_to_av_pp(t) - wd_pp(t)) * (1.0 + credit_rate_mth(t))",
+    "emitted": "opening + prem_to_av_pp(t) - wd_pp(t) + (opening + prem_to_av_pp(t) - wd_pp(t)) * credit_rate_mth(t)"
+   },
+   {
+    "cell": "mgsv_pp",
+    "rewrite": "growth",
+    "original": "(opening + prem_to_mgsv_pp(t) - mgsv_wd_deduct_pp(t) - mgsv_charge_pp(t)) * (1.0 + mgsv_rate_mth())",
+    "emitted": "opening + prem_to_mgsv_pp(t) - mgsv_wd_deduct_pp(t) - mgsv_charge_pp(t) + (opening + prem_to_mgsv_pp(t) - mgsv_wd_deduct_pp(t) - mgsv_charge_pp(t)) * mgsv_rate_mth()"
+   },
+   {
+    "cell": "pols_if_at_BEF_LAPSE",
+    "rewrite": "survival",
+    "original": "pols * (1.0 - annuitization_rate(t))",
+    "emitted": "pols - pols * annuitization_rate(t)"
+   },
+   {
+    "cell": "pols_if_at_BEF_LAPSE",
+    "rewrite": "survival",
+    "original": "pols * (1.0 - mort_rate_mth(t))",
+    "emitted": "pols - pols * mort_rate_mth(t)"
+   },
+   {
+    "cell": "lapse_rate_mth",
+    "rewrite": "stable_decrement",
+    "original": "1.0 - (1.0 - lapse_rate(t)) ** 0.08333333333333333",
+    "emitted": "-expm1(0.08333333333333333 * log1p(-lapse_rate(t)))"
+   },
+   {
+    "cell": "mort_rate_mth",
+    "rewrite": "stable_decrement",
+    "original": "1.0 - (1.0 - mort_rate(t)) ** 0.08333333333333333",
+    "emitted": "-expm1(0.08333333333333333 * log1p(-mort_rate(t)))"
+   },
+   {
+    "cell": "pols_if_at_BEF_NB",
+    "rewrite": "survival",
+    "original": "(pols_if_at(t - 1, 0) + pols_new_biz(t - 1)) * (1.0 - annuitization_rate(t - 1))",
+    "emitted": "pols_if_at(t - 1, 0) + pols_new_biz(t - 1) - (pols_if_at(t - 1, 0) + pols_new_biz(t - 1)) * annuitization_rate(t - 1)"
+   },
+   {
+    "cell": "pols_if_at_BEF_NB",
+    "rewrite": "survival",
+    "original": "(pols_if_at(t - 1, 0) + pols_new_biz(t - 1)) * (1.0 - annuitization_rate(t - 1)) * (1.0 - mort_rate_mth(t - 1))",
+    "emitted": "pols_if_at(t - 1, 0) + pols_new_biz(t - 1) - (pols_if_at(t - 1, 0) + pols_new_biz(t - 1)) * annuitization_rate(t - 1) - (pols_if_at(t - 1, 0) + pols_new_biz(t - 1) - (pols_if_at(t - 1, 0) + pols_new_biz(t - 1)) * annuitization_rate(t - 1)) * mort_rate_mth(t - 1)"
+   },
+   {
+    "cell": "pols_if_at_BEF_NB",
+    "rewrite": "survival",
+    "original": "(pols_if_at(t - 1, 0) + pols_new_biz(t - 1)) * (1.0 - annuitization_rate(t - 1)) * (1.0 - mort_rate_mth(t - 1)) * (1.0 - lapse_rate_mth(t - 1))",
+    "emitted": "pols_if_at(t - 1, 0) + pols_new_biz(t - 1) - (pols_if_at(t - 1, 0) + pols_new_biz(t - 1)) * annuitization_rate(t - 1) - (pols_if_at(t - 1, 0) + pols_new_biz(t - 1) - (pols_if_at(t - 1, 0) + pols_new_biz(t - 1)) * annuitization_rate(t - 1)) * mort_rate_mth(t - 1) - (pols_if_at(t - 1, 0) + pols_new_biz(t - 1) - (pols_if_at(t - 1, 0) + pols_new_biz(t - 1)) * annuitization_rate(t - 1) - (pols_if_at(t - 1, 0) + pols_new_biz(t - 1) - (pols_if_at(t - 1, 0) + pols_new_biz(t - 1)) * annuitization_rate(t - 1)) * mort_rate_mth(t - 1)) * lapse_rate_mth(t - 1)"
+   },
+   {
+    "cell": "credit_rate_mth",
+    "rewrite": "stable_rate",
+    "original": "(1.0 + credit_rate(t)) ** 0.08333333333333333 - 1.0",
+    "emitted": "expm1(0.08333333333333333 * log1p(credit_rate(t)))"
+   },
+   {
+    "cell": "mgsv_rate_mth",
+    "rewrite": "stable_rate",
+    "original": "(1.0 + mgsv_rate()) ** 0.08333333333333333 - 1.0",
+    "emitted": "expm1(0.08333333333333333 * log1p(mgsv_rate()))"
+   },
+   {
+    "cell": "pols_if_at_AFT_DECR",
+    "rewrite": "survival",
+    "original": "pols * (1.0 - annuitization_rate(t))",
+    "emitted": "pols - pols * annuitization_rate(t)"
+   },
+   {
+    "cell": "pols_if_at_AFT_DECR",
+    "rewrite": "survival",
+    "original": "pols * (1.0 - mort_rate_mth(t))",
+    "emitted": "pols - pols * mort_rate_mth(t)"
+   },
+   {
+    "cell": "pols_if_at_AFT_DECR",
+    "rewrite": "survival",
+    "original": "pols * (1.0 - lapse_rate_mth(t))",
+    "emitted": "pols - pols * lapse_rate_mth(t)"
+   },
+   {
+    "cell": "pols_if_at_BEF_MORT",
+    "rewrite": "survival",
+    "original": "pols * (1.0 - annuitization_rate(t))",
+    "emitted": "pols - pols * annuitization_rate(t)"
+   }
+  ],
+  "what": "the converter's stable single-precision forms (looptool/stable_forms.py); the model's formulas are unchanged; `formula` shows them as written"
+ },
  "errors": {
   "flags": {
    "INDEX": 1,
@@ -11254,11 +11794,8 @@
   "timing_out": "myga_totals.bin"
  },
  "precision": {
-  "double": [
-   "credit_rate",
-   "credit_rate_mth"
-  ],
-  "evidence": "backends/PRECISION.md (MYGA): float32 passes but test (ii) has a factor 1.22 margin (claims_maturity 8.18e-6 against 1e-5; platforms measured 9.43e-6). The monthly crediting rate (1 + credit_rate) ** (1/12) - 1 loses digits by cancellation in float32 and compounds through the account value; with credit_rate and credit_rate_mth double, (ii) is 2.99e-6 (factor 3.3). Declaring the mortality rate double does not help (8.39e-6; with mort_rate too, 1.03e-5, fails). Cost: 11.2 double operations per policy-month (6.3% of floating operations). Authoritative for all platforms.",
+  "double": [],
+  "evidence": "backends/PRECISION.md; the converter's stable forms (looptool/stable_forms.py, REWRITES-myga.md) and all single: precision test of the f32 build against f64, both books, reference interpreter; score = largest worst/limit. The earlier sets (MYGA credit_rate, credit_rate_mth; ULSG sg_rate_mth) are no longer needed.",
   "builds": "f64: every floating value binary64; f32: every one binary32; mixed: binary32 except the double set; each floating node's mixed precision is its \"p\" (d or r)"
  }
 }

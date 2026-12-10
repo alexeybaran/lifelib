@@ -17,6 +17,8 @@ PILOT_DEV double Floor(double x) { return floor(x); }   PILOT_DEV float Floor(fl
 PILOT_DEV double Fmod(double a, double b) { return fmod(a, b); }   PILOT_DEV float Fmod(float a, float b) { return fmodf(a, b); }
 PILOT_DEV double Fabs(double x) { return fabs(x); }   PILOT_DEV float Fabs(float x) { return fabsf(x); }
 PILOT_DEV double Powc(double a, double b) { return pow(a, b); }   PILOT_DEV float Powc(float a, float b) { return powf(a, b); }
+PILOT_DEV double Expm1c(double x) { return expm1(x); }   PILOT_DEV float Expm1c(float x) { return expm1f(x); }
+PILOT_DEV double Log1pc(double x) { return log1p(x); }   PILOT_DEV float Log1pc(float x) { return log1pf(x); }
 PILOT_DEV double Copysign(double a, double b) { return copysign(a, b); }
 PILOT_DEV float Copysign(float a, float b) { return copysignf(a, b); }
 
@@ -66,6 +68,12 @@ template <class T> PILOT_DEV T Pow(T iv, T iw, int& err) {
     if (iv == (T)1) return neg ? (T)-1 : (T)1;
     T r = Powc(iv, iw);
     return neg ? -r : r;
+}
+// expm1 and log1p (the converter's stable forms): the native functions; log1p(x < -1): ERR_POW and 0
+template <class T> PILOT_DEV T Expm1(T x) { return Expm1c(x); }
+template <class T> PILOT_DEV T Log1p(T x, int& err) {
+    if (x < (T)-1) { err |= ERR_POW; return (T)0; }
+    return Log1pc(x);
 }
 PILOT_DEV i64 IPow(i64 a, i64 b, int& err) {
     if (b < 0) { err |= ERR_POW; return 0; }

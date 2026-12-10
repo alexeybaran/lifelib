@@ -377,6 +377,35 @@ class Interp:
                 x, y = a(st, env), b(st, env)
                 return y if y < x else x
             return f
+        if op in ("expm1", "log1p"):          # the converter's stable forms (BACKEND-SPEC section 3)
+            x = F("x")
+            if P == 32:
+                f32 = np.expm1 if op == "expm1" else np.log1p
+                if op == "expm1":
+                    return lambda st, env: np.float32(np.expm1(np.float32(x(st, env))))
+                def lg32(st, env):
+                    v = np.float32(x(st, env))
+                    if v < -1.0:
+                        st.err |= ERR["POW"]; return np.float32(0.0)
+                    if v == -1.0:
+                        return np.float32(-np.inf)
+                    return np.float32(np.log1p(v))
+                return lg32
+            if op == "expm1":
+                def em(st, env):
+                    try:
+                        return math.expm1(x(st, env))
+                    except OverflowError:
+                        return math.inf
+                return em
+            def lg(st, env):
+                v = x(st, env)
+                if v < -1.0:
+                    st.err |= ERR["POW"]; return 0.0
+                if v == -1.0:
+                    return -math.inf
+                return math.log1p(v)
+            return lg
         if op == "abs":
             x = F("x") if P else E(n["x"])
             if ty == "f64": return lambda st, env: cv(math.fabs(x(st, env)))
@@ -536,10 +565,12 @@ def run_dv01(S, idir, book, out, prec="f64", double=None, compute_only=(), ops_d
             s = 0.0
             for n in range(N): s += lp[n, ci, kk]
             dv01[ci, kk - 1] = base - s
-            c = 0.0
+            c = 0.0                                  # one route: sum of cf * (P_k - P_base), BACKEND-SPEC section 10
             for j in range(max(0, bpe - m - 1)):
-                c += cf[m + 1 + j] * float(price(st, 0, {"as_of": m + 1, "sh": curves[kk], "maturity_month": m + j + 2}))
-            cs01[ci, kk - 1] = base + c
+                pk = float(price(st, 0, {"as_of": m + 1, "sh": curves[kk], "maturity_month": m + j + 2}))
+                pb = float(price(st, 0, {"as_of": m + 1, "sh": -1, "maturity_month": m + j + 2}))
+                c += cf[m + 1 + j] * (pk - pb)
+            cs01[ci, kk - 1] = c
     os.makedirs(out, exist_ok=True)
     lp.astype("<f8").tofile(os.path.join(out, "liability_pv.bin"))
     dv01.astype("<f8").tofile(os.path.join(out, "dv01.bin"))
