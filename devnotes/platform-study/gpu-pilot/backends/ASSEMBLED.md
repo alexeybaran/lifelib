@@ -4,7 +4,7 @@
 |---|---|---|
 | julia | toolkit pilot/julia:pilot/julia/gpu-backend/julia | 5b4067a2 |
 | rust | toolkit pilot/rust:pilot/rust/gpu-backend/rust | 4701246e |
-| dotnet | toolkit pilot/dotnet:pilot/dotnet/gpu-backend/dotnet | 64ffb1ac |
+| dotnet | toolkit pilot/dotnet:pilot/dotnet/gpu-backend/dotnet | 2866f537 |
 | codon | toolkit pilot/codon:pilot/codon/gpu-backend/codon | 53fa9f39 |
 | mojo | toolkit pilot/mojo:pilot/mojo/gpu-backend/mojo | 8d727a5d |
 | cpp | toolkit pilot/incumbent:pilot/incumbent/gpu-backend/cpp | 26667415 |

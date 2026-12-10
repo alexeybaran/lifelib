@@ -64,121 +64,91 @@ A part whose set-up fails is reported, and the rest goes on.
 
 ```bash
 P=backends/.venv/bin/python
-$P backends/runner/run_platforms.py --predict --stage full    # predicted minutes; runs nothing
-$P backends/runner/run_platforms.py --stage quick
+$P backends/runner/run_platforms.py --predict          # predicted minutes; runs nothing
 $P backends/runner/run_platforms.py --stage full
 ```
 
-Run quick first: full reuses its builds and runs from the same folder (`backends/results-laptop`).
+One stage, `full`, in three phases. If it is interrupted, run the same command again: it resumes.
 
 ### What runs
 
-**Sizing.** No book is run blind. Before each timed command the runner predicts one pass from the per-policy rate of
-the same platform, model, form, precision and workers, measured in this run on the largest smaller book (CPU at
-least 1,000 policies, GPU at least 50,000), or else from the seed `backends/runner/rates.json`. A run whose pass is
-predicted above 30 s is **skipped** and recorded as `skipped: predicted N s`. `PILOT_REPS=3` where the predicted pass
-is under 3 s, else 1; the warm-up stays. The time limit per command (300 s, JAX the same) is only a safety net.
-
-| form | quick | full |
+| phase | what | form, books |
 |---|---|---|
-| recursive | shipped (check, 1 worker); the timing book on 8 workers; the asset step | shipped; the timing book on 1 and 8 workers; the asset step; rebuild after the kit's one-formula change |
-| loop f64 | shipped (1 worker); timing on 8 | shipped; timing on 1 and 8; 100,000 and 1,000,000 on 8 |
-| loop f32 | shipped (1 worker); timing on 8 | shipped; timing on 8 |
-| GPU f32, f64 | shipped; timing; 100,000 | shipped; timing; 100,000; 1,000,000 |
-| DV01 recursive | shipped; twins1050 on 8 | shipped; twins1050 on 1 and 8 |
-| DV01 loop f64 | shipped; twins1050 on 8 | shipped; twins1050 on 1 and 8; N_big on 8 |
-| DV01 loop f32 | shipped; twins1050 on 8 | shipped; twins1050 on 8 |
-| DV01 GPU f32, f64 | shipped; twins1050 | shipped; twins1050; N_big |
+| 1 | builds and shipped-book checks | the recursive builds of all six platforms **at once** (one kit process per platform: kit phases `setup build prep`; their wall time is information only); then per platform, **serially and timed**: data-prep, loop-build f64 and f32, gpu-build f64 and f32; the shipped book of the recursive form (1 worker, the kit's check), of the loop f64 (1 worker) and of the GPU f64 and f32. A failure shows within minutes; the rest goes on |
+| 2 | timed CPU runs, nothing else running | recursive: the kit's timing book (`timing11200`, `timing9000`, `timing6647`; DV01 `twins1050`) on 1 and 8 workers, the asset step (1 worker); loop f64: timing book on 1 worker, 100,000 on 8 (DV01: twins1050 on 1 and 8); loop f32: 100,000 on 8 (DV01: twins1050 on 8) |
+| 3 | GPU runs | f32 and f64 at 100,000 and 1,000,000; DV01: twins1050, then 35,000 (f32) and 10,500 (f64); the precision test of the GPU form |
 
-- The recursive timing books are the kit's: `timing11200` (MYGA), `timing9000` (ULSG), `timing6647` (VA),
-  `twins1050` (DV01). One round. Per platform and model: the kit's check, the clean build time (kit phases
-  `build prep`), first and warm pass, peak memory; in full also the rebuild after the one-formula change and its
-  verified run (kit phase `rebuild`). One worker is pinned to core 3, as the kit does; 8 workers are not pinned.
-  **Each recursive process runs one first pass and three warm passes**: that is fixed in the toolkit's code and
-  cannot be changed without back-end changes, so "three warm repetitions where a pass is under 3 s, else one"
-  applies to the loop and GPU forms only; for the recursive form the 30 s rule applies to one pass. Only each
-  platform's main entry is timed (not .NET's `extra-dynpgo-off`).
-- **N_big** is one DV01 book size for every platform, chosen when the first DV01 command is reached: the largest of
-  1,050, 5,250, 10,500 and 35,000 for which the slowest non-JAX loop f64 is predicted at most 30 s on 8 workers. It
-  is kept in `results-laptop/n_big.json`. From the seeds it is 35,000. JAX runs it only if its own prediction is
-  at most 30 s (from the seeds it is not: 92 s).
-- `gpu-check-cpu` (the GPU code run on the CPU) runs only with `--cpu-only`: on the laptop the GPU form is checked on
-  the GPU itself. `--parts recursive,loop,gpu,check-cpu,precision` adds it (one pass, `PILOT_REPS=1`).
-- The precision test: f32 against the platform's own f64 and against the reference interpreter's f64, loop and GPU
-  forms; single-level models on the shipped book and the timing book's totals, DV01 on shipped and twins1050. That
-  is why the f32 loop runs the timing book in quick too, and the GPU runs the timing book beside 100,000 and
-  1,000,000.
+- **Sizing.** Before each timed command the runner predicts one pass from the per-policy rate of the same platform,
+  model, form, precision and workers: measured in this run (CPU from books of at least 1,000 policies, GPU at least
+  50,000), else the seed `backends/runner/rates.json`. A run whose pass is predicted above 30 s is **skipped** and
+  recorded as `skipped: predicted N s`. Warm-up plus 3 timed passes where the predicted pass is under 3 s, else
+  warm-up plus 1 (`PILOT_REPS`). The time limit per command (300 s, JAX the same) is only a safety net.
+- **JAX on the CPU** steps its 8-worker cells down 100,000 -> 25,000 -> timing book until the predicted pass is under
+  3 s. From the seeds: myga f64 -> 25000; myga f32 -> 25000; ulsg f64 -> 25000; ulsg f32 -> 25000; va f64 -> timing; va f32 -> timing.
+- **Recursive form.** The kit's code takes named books only (`shipped`, the timing book, `twins1050`), so there is
+  no quarter book on 1 worker and no 210-policy DV01 subset; each recursive process runs **one first pass and three
+  warm passes**, which is fixed in the toolkit's code and cannot be changed without back-end changes. The reported
+  pass is the best warm pass. One worker is pinned to core 3, as the kit does; 8 workers are not pinned. Only each
+  platform's main entry is timed.
+- **No profile-guided optimisation in the incumbent's build** (owner): its build step is failed if a build log, its
+  build code or CFLAGS name `-fprofile-generate` or `-fprofile-use`, or if `.gcda` profiles or gcov-instrumented
+  modules exist; the result reads "incumbent PGO: none (verified …)". The incumbent's per-model build prints no
+  compile commands, so the check also reads the build code and the built modules. **.NET's recursive entry** is the
+  kit's main entry as benchmarked: `PILOT_VARIANT` default `tuned-pgo`, the JIT's dynamic PGO on, no build-time
+  PGO; the runner records it.
+- **Checks.** f64: each book's checker (shipped; timing and N-policy totals for single-level models; DV01 shipped and
+  twins1050). DV01 at 35,000 and 10,500 has no reference: "n/a". The device-order DV01 totals a GPU writes are judged
+  against the precision threshold. **Precision test** (GPU form): f32 against the platform's own f64 GPU outputs and
+  against the reference interpreter's f64; single-level models on the shipped book, DV01 on shipped and twins1050.
+- **Not on the laptop:** gpu-check-cpu, the recursive rebuild after the one-formula change, a separate quick stage,
+  dv01_25bp.
 
 ### Predicted minutes
 
-From `backends/runner/rates.json` (`$P backends/runner/run_platforms.py --predict --stage quick|full`). Seeds:
-recursive from the toolkit's 8-machine medians (8b846804); loop from the cloud dry run; GPU from the laptop's first GPU
-run of the reference routes. Laptop core taken as a cloud core; 8 workers as 1 / 5.8 (the laptop's own speed-up in
-its Windows run). **Assumed** where nothing was measured: `gpu-build` as long as `loop-build`; each `gpu-run`
-command 2 s plus the reference route's compile time plus its passes; each precision test 3 s. The seeds predate the
-converter's stable forms, which slowed some CPU loops (.NET 1.7 times on MYGA); measured rates replace them as the
-run goes.
+`$P backends/runner/run_platforms.py --predict`, from `backends/runner/rates.json`. Seeds: recursive from the
+toolkit's 8-machine medians (8b846804); loop from the cloud dry run; GPU from the laptop's first GPU run of the
+reference routes (no back end has run on a GPU yet). Laptop core taken as a cloud core; 8 workers as 1 / 5.8 (the
+laptop's own speed-up in its Windows run). Columns marked * are **assumptions**: the six recursive builds at once
+take max(longest, sum / 3); `gpu-build` as long as `loop-build`; each `gpu-run` 2 s plus the reference route's
+compile time plus its passes at the reference routes' rates (the same for every platform, hence the equal GPU
+column); each precision test 3 s. The seeds predate the converter's stable forms, which slowed some CPU loops (.NET
+1.7 times on MYGA); measured rates replace them as the run goes.
 
-**Quick:**
+| platform | 1 recursive builds (all at once)* | 1 data-prep, loop builds | 1 GPU builds* | 1 shipped checks (GPU*) | 2 CPU runs | 3 GPU runs*, precision | total |
+|---|---|---|---|---|---|---|---|
+| julia | 0.6 | 2.1 | 1.7 | 1.6 | 5.0 | 4.5 | 15.5 |
+| rust | 0.4 | 0.5 | 0.5 | 0.8 | 2.0 | 4.5 | 8.6 |
+| dotnet | 0.3 | 0.4 | 0.4 | 0.8 | 2.8 | 4.5 | 9.3 |
+| codon | 0.8 | 1.9 | 1.2 | 0.8 | 2.2 | 4.5 | 11.4 |
+| mojo | 0.7 | 1.6 | 1.6 | 0.8 | 3.8 | 4.5 | 13.0 |
+| cpp | n/a | 0.7 | 0.6 | 0.8 | 0.8 | 4.5 | 7.4 |
+| jax | n/a | 1.4 | 1.4 | 1.6 | 4.2 | 4.5 | 13.1 |
+| incumbent | 3.0 | n/a | n/a | 0.2 | 1.6 | n/a | 4.9 |
+| **all** | **5.8** | **8.6** | **7.3** | **7.4** | **22.5** | **31.5** | **83.2** |
 
-| platform | recursive | loop | gpu | precision | total |
-|---|---|---|---|---|---|
-| julia | 1.6 | 5.1 | 4.3 | 0.2 | 11.3 |
-| rust | 1.0 | 0.6 | 3.2 | 0.2 | 4.9 |
-| dotnet | 0.9 | 0.6 | 3.1 | 0.2 | 4.8 |
-| codon | 1.8 | 2.0 | 3.9 | 0.2 | 7.9 |
-| mojo | 2.0 | 1.7 | 4.3 | 0.2 | 8.1 |
-| cpp | n/a | 0.8 | 3.2 | 0.2 | 4.3 |
-| jax | n/a | 5.0 | 4.0 | 0.2 | 9.3 |
-| incumbent | 6.4 | n/a | n/a | n/a | 6.4 |
-| **all** | **13.6** | **15.9** | **26.0** | **1.4** | **57.0** |
+Predicted total 83 minutes, within the 90-minute target. Nothing is skipped by prediction.
 
-The quick stage is **over its 20-minute target**: about 27 of its 57 predicted minutes are one-off builds that the
-full stage then reuses (recursive clean builds 11.2, of which the incumbent 5.8; loop builds 7.3; GPU builds 7.3,
-assumed; data-prep 1.3). Its runs are predicted at about 30 minutes, 19 of them GPU commands whose start-up and
-compile time is assumed (2 s plus the reference route's compile time per command, 154 commands).
-
-**Full, after quick into the same folder** (what the second command runs):
-
-| platform | recursive | loop | gpu | precision | total |
-|---|---|---|---|---|---|
-| julia | 2.1 | 4.8 | 3.6 | 0.2 | 10.7 |
-| rust | 1.7 | 2.3 | 3.6 | 0.2 | 7.8 |
-| dotnet | 1.9 | 1.8 | 3.6 | 0.2 | 7.5 |
-| codon | 2.2 | 2.0 | 3.6 | 0.2 | 8.0 |
-| mojo | 4.0 | 2.3 | 3.6 | 0.2 | 10.1 |
-| cpp | n/a | 2.5 | 3.6 | 0.2 | 6.3 |
-| jax | n/a | 3.6 | 3.6 | 0.2 | 7.4 |
-| incumbent | 7.3 | n/a | n/a | n/a | 7.3 |
-| **all** | **19.2** | **19.3** | **25.3** | **1.4** | **65.2** |
-
-Skipped by prediction (pass above 30 s): .NET loop VA 1,000,000 (43 s); JAX loop 1,000,000 MYGA (39 s), ULSG
-(56 s), VA (237 s); JAX loop DV01 N_big (92 s). Nothing is cut: 65 minutes is within 90.
-
-**Full on a fresh folder** (without quick first) is predicted at 121 minutes; to fit 90 the runner cuts, in order,
-the 1,000,000 CPU books, the timed f32 CPU runs and the 8-worker recursive DV01, and is still predicted at 110
-minutes. Run quick first: quick then full is predicted at 57 + 65 = 122 minutes with nothing cut.
-
-**Budget rule.** Before starting, the runner predicts what is left to run in the folder. If the full stage is
-predicted over 90 minutes it cuts, in this order, until it fits: the 1,000,000 CPU books; the timed f32 CPU runs
-(which also removes the loop form's f32 precision test, since it reads their totals; the GPU form's stays); the
-8-worker recursive DV01. It prints and records
+**Budget rule.** Before it starts, the runner predicts what is left to run in the folder. If that is over 90
+minutes it cuts, in this order, until it fits: the f32 CPU runs; the 8-worker recursive DV01. It prints and records
 (`plan-full.json`) what it cut. `--no-cuts` runs everything. It prints the predicted total before it starts, and
-after each model and each platform the elapsed minutes against the predicted ones.
+after each platform and phase the elapsed minutes against the predicted ones.
 
 **Interruption and resume.** Every command's result is written as it finishes (`results-laptop/<platform>/
 journal.jsonl`, `recursive.jsonl`; the kit's own `toolkit-recursive/steps.tsv`). Run the same command again to
 resume: finished commands are skipped and failed ones retried. `--fresh` starts over.
 
-Plug in, use "Best performance", and leave the laptop alone during the run.
+Plug in, use "Best performance", and leave the laptop alone during the run (phase 2 above all).
 
 ### Results
 
-- `backends/results-laptop/summary-quick.md`, `summary-full.md`: the predicted table, pass/fail per platform, and
-  **one combined table per model**: recursive 1 and 8 workers, loop f64 1 and 8 workers, GPU f32, GPU f64, each
-  with seconds, policies and policies/s, with the incumbent's recursive row as the baseline and the speed-up over it
-  (same number of workers; GPU against 8); then the recursive builds (clean, rebuild after the one-formula change,
-  verified), the recursive runs (first and warm pass, peak memory, check) and what was skipped;
+- `backends/results-laptop/summary-full.md`: the predicted table, pass/fail per platform, and **one combined table
+  per model**: recursive 1 and 8 workers, loop f64 1 and 8 workers, loop f32 8 workers, GPU f32, GPU f64, each with
+  seconds, policies and policies/s, with the incumbent's recursive row as the baseline and the speed-up over it
+  (same number of workers; GPU against 8), and the GPU f32 speed-up over the loop f64 on 8 workers (per-policy
+  rates: the GPU at its largest book, the loop at 100,000, DV01 twins1050); then the GPU's fixed cost and
+  per-policy cost (a line through 100,000 and 1,000,000) with the implied time for 10,000 policies; profile
+  guidance of the recursive builds; the recursive builds (information); the recursive runs (first and warm pass,
+  peak memory, check); what was skipped;
 - `backends/results-laptop/<platform>/results.md`, `results.json`, journals;
 - `machine.json`: OS, kernel, CPU, memory, GPU, driver and CUDA version (no host name or user name); each tool
   chain's version is in its build results (`toolchain`);
@@ -203,7 +173,7 @@ beyond CPU, GPU, driver and versions.
 
 ## 5. What was checked before the laptop
 
-- The cloud quick gate (`--stage quick --cpu-only`, no GPU) on the assembled back ends: see
-  `results/backends/gate-quick-cpu/`.
+- The cloud gate (`--stage quick --cpu-only`, no GPU) on the assembled back ends, .NET included, and the recursive
+  wrapper: see `results/backends/gate-quick-cpu/`.
 - Not checkable in the cloud: WSL2 GPU passthrough, every `gpu-build` and `gpu-run` on a real GPU, the 8-worker
   times (the cloud machine has 4 cores), and the GPU predictions above.

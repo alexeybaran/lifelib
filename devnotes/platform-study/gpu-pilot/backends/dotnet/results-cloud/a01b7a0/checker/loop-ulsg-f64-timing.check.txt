@@ -1,0 +1,6 @@
+  pols_if: 757 of 757 within tolerance, 28 bit-equal, max abs difference 4.220e-10
+unseen_totals.bin: 11355 of 11355 within tolerance (abs 1e-6 + rel 1e-10); 6210 bit-equal; max abs difference 1.827e-03
+timing_unseen.json: missing (information)
+timing: PASS
+
+EXIT 0

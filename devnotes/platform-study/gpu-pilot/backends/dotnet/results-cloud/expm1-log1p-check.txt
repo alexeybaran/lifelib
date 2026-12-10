@@ -1,0 +1,22 @@
+expm1 / log1p (coordinator's heads-up, before the published spec): generator node kinds "expm1" and "log1p" (operand "x",
+the node's precision), R.Expm1 / R.Log1p in src/R.cs. Cloud checks:
+
+1. CPU (loop form, ILGPU's CPU accelerator, the software GPU route): the stable forms of Kahan / Goldberg on the
+   platform's exp and log (never exp(x) - 1). Against glibc's expm1 / log1p (f32: against the exact value rounded to
+   binary32), 200,011 arguments, |x| from 1e-30 to 30, both signs, plus 0, -0, 1e-300, -1+1e-12, +-700:
+     expm1 f64: 2.00 ulp worst    log1p f64: 2.00 ulp worst
+     expm1 f32: 2.29 ulp worst    log1p f32: 1.89 ulp worst
+2. GPU, route ilgpu-libdevice (built with LIBDEVICE): NVIDIA libdevice through ILGPU's LibDevice.Expm1 / Log1P,
+   selected by ILGPU.Runtime.Accelerator.CurrentType, which ILGPU folds when it compiles the kernel for CUDA (a
+   constant-true predicate; the stable fallback behind it is dead code that ptxas removes). On the CPU accelerator
+   the same source takes the stable forms: LibDevice's methods on the CPU are stubs that return 0, so they are never
+   called there.
+   Test schedule: MYGA with its 9 pow(a, b) rewritten as expm1(b * log1p(a - 1)) + 1 (test only; deleted after):
+     PTX f64: 15 __nv_expm1, 15 __nv_log1p calls; f32: __nv_expm1f, __nv_log1pf. ptxas (CUDA 13.5): f64 176
+     registers, 424 B stack, no spills; f32 134 registers, 280 B, no spills.
+     The CPU accelerator's kernels = CPU emulation, bit for bit (shipped results, discrete cells, 256-policy totals),
+     f64 and f32.
+     Loop f64 against MYGA's references: 110,880 of 110,880 within tolerance (max abs 5.8e-11; the rewrite is not
+     exact, so not bit-equal); f32 against its f64: 1.4e-4 relative (as with pow).
+3. GPU, route ilgpu-software: builds (stable forms on ILGPU.Algorithms' exp / log); PTX assembles: f64 208
+   registers, f32 130, no __nv_ references.

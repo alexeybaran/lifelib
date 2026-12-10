@@ -1,0 +1,12 @@
+== GPU (from the Windows driver)
+nvidia-smi not found: WSL GPU support is missing (README-LAPTOP-WSL.md step 1)
+not WSL: 6.18.44-fc-v1478
+libcuda.so.1 not in /usr/lib/wsl/lib (GPU commands will fail)
+== Python venv backends/.venv (runner, checkers, precision test)
++ /home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/.venv/bin/python -m pip install -q --upgrade pip
++ /home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/.venv/bin/python -m pip install -q numpy==2.5.3 psutil
+== toolkit: sparse clones beside lifelib (/home/user)
+== recursive tool chains: kit phases machine setup (julia dotnet codon mojo incumbent)
++ ONLY='julia dotnet codon mojo incumbent' PHASES='machine setup' bash /home/user/toolkit-kit/benchmark/kit/run_all.sh 8b8468042b7172aeb721f832ef6beef56ab814ac /home/user/toolkit-recursive
+2026-12-10T13:15:56Z machine: Intel(R) Xeon(R) Processor @ 2.30GHz 4 cpus 15.71 GB
+2026-12-10T13:15:59Z reference start: 0.448832 s

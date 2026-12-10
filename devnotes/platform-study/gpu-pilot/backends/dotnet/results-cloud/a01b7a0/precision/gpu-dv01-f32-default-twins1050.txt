@@ -1,0 +1,11 @@
+close -1 (time 0): total DV01 reference 50936.2643 candidate 50860.6934; total CS01 reference 60228.7019 candidate 60227.1183
+total DV01 at time 0 (relative): PASS  1.48e-03, limit 0.005 (ratio 0.297)
+total CS01 at time 0 (relative): PASS  2.63e-05, limit 0.005 (ratio 0.005)
+  info liability_pv per policy (relative): 9.84e-06 (earlier limit 1e-05, ratio 0.984)
+  info liability_pv book totals (relative): 6.76e-06 (earlier limit 1e-05, ratio 0.676)
+  info (a) key-rate dv01, error / |close total DV01|: 1.09e-03 (earlier limit 0.001, ratio 1.089)
+  info (b) close total DV01, all closes (relative): 3.41e-03 (earlier limit 0.001, ratio 3.408)
+  info (c) per policy key-rate dv01, error / its total DV01 (floored): 2.84e-03 (earlier limit 0.001, ratio 2.841)
+  info (d) cs01 per close and key (relative): 1.08e-03 (earlier limit 0.001, ratio 1.078)
+  info total CS01, all closes (relative): 3.92e-04 (earlier limit 0.001, ratio 0.392)
+precision dv01: PASS

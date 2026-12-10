@@ -1,8 +1,10 @@
 // The GPU form (BACKEND-TASK section 3), native .NET route: ILGPU kernels in C#, model independent. The generated
 // model (Model.g.cs, form gpu) is inlined into MainKernel by ILGPU. One thread per policy, the month loop inside;
-// blocks of 128 threads step through the months together; per month and quantity a float64 block sum (warp
-// shuffle-down tree 16,8,4,2,1, then the 4 warps in order) into partials[block][q][t]; ReduceKernel adds a chunk's
-// partials into totals in block order. Book materialised on the device (row n = shipped row n mod P).
+// blocks of 128 threads step through the months together; per month and quantity a block sum (warp shuffle-down
+// tree 16,8,4,2,1, then the 4 warps in order) into float64 partials[block][q][t]; ReduceKernel adds a chunk's
+// partials into totals in block order, in float64. The block sum is float64 in the f64 build; in the f32 build
+// (M.RED32, BACKEND-TASK 5a) the per-thread value, the tree and the warp-order adds are float32 and the block's sum
+// is widened to float64 once, by the thread that writes the partial (PILOT_RED64=1 at generation: float64). Book materialised on the device (row n = shipped row n mod P).
 // `gpu-run` runs on the CUDA device (PILOT_GPU_DEVICE=cpu: ILGPU's CPU accelerator); `gpu-check-cpu` runs the same
 // kernels on ILGPU's CPU accelerator (warp size 32, groups of 128) and translates them to PTX for sm_86.
 using System.Diagnostics;
@@ -23,9 +25,10 @@ public static class Kern
         int tid = Group.IdxX, lane = Warp.LaneIdx, warp = Warp.WarpIdx;
         int i = Grid.IdxX * BLOCK + tid;
         long n = n0 + i;
-        var sh = SharedMemory.Allocate1D<double>(M.NQ * WARPS);
+        var sh = SharedMemory.Allocate1D<double>(M.RED32 ? 1 : M.NQ * WARPS);
+        var shF = SharedMemory.Allocate1D<float>(M.RED32 ? M.NQ * WARPS : 1);
         var shL = SharedMemory.Allocate1D<long>(WARPS);
-        var o = LocalMemory.Allocate1D<double>(M.NQ);
+        var o = LocalMemory.Allocate1D<OT>(M.NQ);     // float32 in the f32 build (M.RED32), else float64
         State s = default;
         M.Alloc(ref s);
         long L = 0;
@@ -46,10 +49,20 @@ public static class Kern
             for (int q = 0; q < M.NQ; ++q)
             {
                 long tq = t0 - M.QDelay(q);
-                double v = (live && tq >= 0 && tq < L) ? o[q] : 0.0;
+                OT v = (live && tq >= 0 && tq < L) ? o[q] : (OT)0;
                 if (wd && i < count && tq >= 0 && tq < L) perpol[(n * M.NQ + q) * M.T + tq] = v;
-                for (int d = 16; d > 0; d >>= 1) v += Warp.ShuffleDown(v, d);
-                if (lane == 0) sh[q * WARPS + warp] = v;
+                if (M.RED32)
+                {
+                    float f = (float)v;     // OT is float32 here: no conversion
+                    for (int d = 16; d > 0; d >>= 1) f += Warp.ShuffleDown(f, d);
+                    if (lane == 0) shF[q * WARPS + warp] = f;
+                }
+                else
+                {
+                    double vd = v;
+                    for (int d = 16; d > 0; d >>= 1) vd += Warp.ShuffleDown(vd, d);
+                    if (lane == 0) sh[q * WARPS + warp] = vd;
+                }
             }
             Group.Barrier();
             for (int q = tid; q < M.NQ; q += BLOCK)
@@ -57,9 +70,18 @@ public static class Kern
                 long tq = t0 - M.QDelay(q);
                 if (tq >= 0 && tq < M.T)
                 {
-                    double acc = 0.0;
-                    for (int w = 0; w < WARPS; ++w) acc += sh[q * WARPS + w];
-                    partials[pbase + (long)q * M.T + tq] = acc;
+                    if (M.RED32)
+                    {
+                        float af = 0.0f;
+                        for (int w = 0; w < WARPS; ++w) af += shF[q * WARPS + w];
+                        partials[pbase + (long)q * M.T + tq] = af;
+                    }
+                    else
+                    {
+                        double acc = 0.0;
+                        for (int w = 0; w < WARPS; ++w) acc += sh[q * WARPS + w];
+                        partials[pbase + (long)q * M.T + tq] = acc;
+                    }
                 }
             }
             Group.Barrier();
@@ -287,9 +309,12 @@ public static class GpuMain
     {
         var checks = new List<Dictionary<string, object>>();
         o["checks"] = checks;
+        var ptxF64 = new Dictionary<string, object>();     // float64 instructions per kernel and function (PtxCount.cs)
         try
         {
             Directory.CreateDirectory(Path.Combine(outDir, "ptx"));
+            o["ptx_f64"] = ptxF64;
+            o["ptx_switches"] = new Dictionary<string, object> { ["reduction_f32"] = M.RED32, ["round_binary64"] = M.ROUND64 };
             using var ctx = MakeContext(false);
             using var be = MakePtxBackend(ctx, CudaArchitecture.SM_86, CudaInstructionSet.ISA_80);
 #if LEVELS
@@ -308,6 +333,7 @@ public static class GpuMain
                 var ck = (ILGPU.Backends.PTX.PTXCompiledKernel)be.Compile(ep, KernelSpecialization.Empty);
                 string p = Path.Combine(outDir, "ptx", name + ".ptx");
                 File.WriteAllText(p, ck.PTXAssembly);
+                ptxF64[name] = PtxCount.Analyse(ck.PTXAssembly);
                 checks.Add(new() { ["what"] = $"{name} translated to PTX for sm_86 by ILGPU, route {Route} (no GPU, no driver)", ["ok"] = true,
                     ["detail"] = $"{ck.PTXAssembly.Split('\n').Length} PTX lines in {sw.Elapsed.TotalSeconds:F2} s; " +
                                  $"{System.Text.RegularExpressions.Regex.Matches(ck.PTXAssembly, "__nv_pow").Count} __nv_pow references: {p}" });

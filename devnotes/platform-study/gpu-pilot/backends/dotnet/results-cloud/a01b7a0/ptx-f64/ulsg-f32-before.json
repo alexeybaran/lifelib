@@ -1,0 +1,81 @@
+{
+ "switches": {
+  "reduction_f32": false,
+  "round_binary64": true
+ },
+ "ptx_f64": {
+  "MainKernel": {
+   "__ilgpu__nv_logf": {
+    "instructions": 43,
+    "f64_arith": 0,
+    "f64_cvt": 0,
+    "f64_ld_st_mov": 0,
+    "f64_total": 0
+   },
+   "__ilgpu__nv_log1pf": {
+    "instructions": 49,
+    "f64_arith": 0,
+    "f64_cvt": 0,
+    "f64_ld_st_mov": 0,
+    "f64_total": 0
+   },
+   "__ilgpu__nv_expf": {
+    "instructions": 21,
+    "f64_arith": 0,
+    "f64_cvt": 0,
+    "f64_ld_st_mov": 0,
+    "f64_total": 0
+   },
+   "__ilgpu__nv_expm1f": {
+    "instructions": 43,
+    "f64_arith": 0,
+    "f64_cvt": 0,
+    "f64_ld_st_mov": 0,
+    "f64_total": 0
+   },
+   "__ilgpu__nv_powf": {
+    "instructions": 131,
+    "f64_arith": 0,
+    "f64_cvt": 0,
+    "f64_ld_st_mov": 0,
+    "f64_total": 0
+   },
+   "Kernel_MainKernel": {
+    "month_loops": 1,
+    "inside_month_loop": {
+     "instructions": 3077,
+     "f64_arith": 20,
+     "f64_cvt": 18,
+     "f64_ld_st_mov": 68,
+     "f64_total": 106
+    },
+    "outside_month_loop": {
+     "instructions": 584,
+     "f64_arith": 0,
+     "f64_cvt": 0,
+     "f64_ld_st_mov": 1,
+     "f64_total": 1
+    }
+   }
+  },
+  "ReduceKernel": {
+   "Kernel_ReduceKernel": {
+    "month_loops": 1,
+    "inside_month_loop": {
+     "instructions": 13,
+     "f64_arith": 1,
+     "f64_cvt": 0,
+     "f64_ld_st_mov": 2,
+     "f64_total": 3
+    },
+    "outside_month_loop": {
+     "instructions": 24,
+     "f64_arith": 1,
+     "f64_cvt": 0,
+     "f64_ld_st_mov": 3,
+     "f64_total": 4
+    }
+   }
+  }
+ }
+}

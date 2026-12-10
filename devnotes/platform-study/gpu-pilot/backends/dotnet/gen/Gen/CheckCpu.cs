@@ -81,6 +81,7 @@ public static class CheckCpu
         var o = new JsonObject { ["platform"] = "dotnet", ["command"] = "gpu-check-cpu", ["model"] = m, ["ok"] = all, ["precision_test"] = ptest,
             ["error"] = all ? null : "a check failed", ["precision"] = prec, ["route"] = acc["route"]?.GetValue<string>(), ["checks"] = checks.DeepClone(),
             ["note"] = "No GPU execution was done in the cloud", ["toolchain"] = acc["toolchain"]?.GetValue<string>() };
+        o["ptx_switches"] = acc["ptx_switches"]?.DeepClone(); o["ptx_f64"] = acc["ptx_f64"]?.DeepClone();     // PtxCount.cs
         Console.WriteLine(o.ToJsonString());
         return 0;
     }
@@ -168,6 +169,7 @@ public static class CheckCpu
             ["precision"] = prec, ["route"] = acc["route"]?.GetValue<string>(), ["checks"] = checks.DeepClone(),
             ["note"] = "No GPU execution was done in the cloud", ["toolchain"] = acc["toolchain"]?.GetValue<string>(),
         };
+        o["ptx_switches"] = acc["ptx_switches"]?.DeepClone(); o["ptx_f64"] = acc["ptx_f64"]?.DeepClone();     // PtxCount.cs
         Console.WriteLine(o.ToJsonString());
         return 0;
     }

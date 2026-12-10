@@ -125,7 +125,8 @@ public static class LevelsMain
     }
 
     // spec 10's report: base[m] and the shocked sums over policies in index order; dv01 = base - shocked;
-    // cs01 = base + sum over j of cf[m][m + 1 + j] * mkt_price(m + 1, k, m + j + 2)
+    // cs01 by one route (spec 10): sum over j of cf[m][j] * (mkt_price(m + 1, k, m + j + 2) - mkt_price(m + 1, base,
+    // m + j + 2)), each price in the build's precision, the difference and the sum in binary64
     public static void Report(Book B, long N, double[] lpv, double[] cf, long bpe, out double[] dv01, out double[] cs01)
     {
         int NKe = NK - 1;
@@ -143,8 +144,8 @@ public static class LevelsMain
                 dv01[ci * NKe + kk - 1] = bas - sm;
                 double c = 0.0;
                 for (long j = 0; j < Math.Max(0, bpe - m - 1); j++)
-                    c += cf[ci * V.T + m + 1 + j] * LV.Price(B, ref v, m + 1, LV.CURVES[kk], m + j + 2);
-                cs01[ci * NKe + kk - 1] = bas + c;
+                    c += cf[ci * V.T + m + 1 + j] * (LV.Price(B, ref v, m + 1, LV.CURVES[kk], m + j + 2) - LV.Price(B, ref v, m + 1, LV.CURVES[0], m + j + 2));
+                cs01[ci * NKe + kk - 1] = c;
             }
         }
     }

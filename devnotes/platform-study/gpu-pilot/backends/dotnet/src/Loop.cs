@@ -97,6 +97,7 @@ public static class LoopMain
                 (b, _, loc) =>
                 {
                     var (vals, o, ee, lanes) = loc;
+                    var lanesF = new float[32];
                     Array.Clear(vals);
                     var s = new State(); M.Alloc(ref s);
                     var dummy = new double[NQ * T];
@@ -120,6 +121,19 @@ public static class LoopMain
                         for (int t = 0; t < T; t++)
                         {
                             double acc = 0.0;
+                            if (M.RED32)
+                            {
+                                // the f32 build's block sum in float32 (Gpu.cs): float lanes, float warp-order adds
+                                float af = 0.0f;
+                                for (int w = 0; w < BL / 32; w++)
+                                {
+                                    for (int l = 0; l < 32; l++) lanesF[l] = (float)vals[((long)(w * 32 + l) * NQ + q) * T + t];
+                                    for (int d = 16; d > 0; d >>= 1) for (int l = 0; l < d; l++) lanesF[l] += lanesF[l + d];
+                                    af += lanesF[0];
+                                }
+                                acc = af;
+                            }
+                            else
                             for (int w = 0; w < BL / 32; w++)
                             {
                                 for (int l = 0; l < 32; l++) lanes[l] = vals[((long)(w * 32 + l) * NQ + q) * T + t];

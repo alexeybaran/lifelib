@@ -28,25 +28,24 @@ run as root: do not assume a user name or `/home/<user>`.
      report. Otherwise go on: the runner records that platform's errors.
 3. **Make sure the laptop is on mains** and in the "Best performance" power mode. Ask the person if you cannot tell.
    It should not be used for anything else during the runs.
-4. **Quick stage:** `backends/.venv/bin/python backends/runner/run_platforms.py --stage quick`
-   - Predicted about 57 minutes (about 27 of them builds that the full stage reuses). It prints the predicted
-     total before it starts, and elapsed against predicted as it goes.
-   - Read `backends/results-laptop/summary-quick.md`. If a platform fails every command of a form, read its errors
-     in `backends/results-laptop/<platform>/results.md` and `log.txt`. Fix them only if they are a WSL, path or
-     installation matter (for example `export LD_LIBRARY_PATH=/usr/lib/wsl/lib:$LD_LIBRARY_PATH`).
-   - Then run the same command again: it resumes, so only the failed commands rerun.
+4. **Predict, then run:** `backends/.venv/bin/python backends/runner/run_platforms.py --predict` prints the
+   predicted minutes (about 83). Then `backends/.venv/bin/python backends/runner/run_platforms.py --stage full`.
+   - One stage, in three phases: builds and shipped-book checks (minutes in, a failure shows); timed CPU runs; GPU
+     runs. It prints elapsed against predicted after each platform and phase.
+   - After phase 1, read `log.txt`. If a platform fails every command of a form, read its errors in
+     `backends/results-laptop/<platform>/results.md`. Fix them only if they are a WSL, path or installation matter
+     (for example `export LD_LIBRARY_PATH=/usr/lib/wsl/lib:$LD_LIBRARY_PATH`), then run the same command again: it
+     resumes, so only the failed commands rerun.
    - Do not change model code, generated code, the toolkit's code, checkers or thresholds to make a case pass.
      Report the failure.
-5. **Full stage:** `backends/.venv/bin/python backends/runner/run_platforms.py --stage full`
-   - Predicted about 65 minutes after the quick stage (it reuses the quick stage's folder). If interrupted, run the
-     same command again: it resumes.
-   - Runs predicted above 30 s per pass are skipped and recorded as `skipped: predicted N s`; if the plan is
-     predicted over 90 minutes the runner cuts runs in a fixed order and says what it cut. Leave both as they are.
+5. **Leave skips and cuts as they are.** Runs predicted above 30 s per pass are skipped and recorded as
+   `skipped: predicted N s`; if the plan is predicted over 90 minutes the runner cuts runs in a fixed order and says
+   what it cut. If the incumbent's build step fails with "incumbent PGO: FOUND", stop and report it.
 6. **Report and commit:**
    - Write `backends/results-laptop/REPORT.md` from `summary-full.md` and the per-platform `results.md`:
-     - the combined table per model (recursive 1 and 8 workers, loop f64 1 and 8 workers, GPU f32, GPU f64, with
-       policies/s and the speed-up over the incumbent's recursive row);
-     - the recursive builds: clean build, rebuild after the one-formula change, verified;
+     - the combined table per model (recursive 1 and 8 workers, loop f64 1 and 8 workers, loop f32 8 workers, GPU
+       f32, GPU f64, with policies/s and the speed-up over the incumbent's recursive row);
+     - the GPU's fixed cost and per-policy cost, and the incumbent PGO line;
      - the precision test results;
      - what was skipped or cut, and every failure, timeout and fix, with its error text.
    - Write only numbers the run produced.

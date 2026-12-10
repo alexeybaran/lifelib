@@ -29,7 +29,7 @@ public static class LKern
         long n = n0 + ii;
         State s = default;
         M.Alloc(ref s);
-        var o = LocalMemory.Allocate1D<double>(M.NQ);
+        var o = LocalMemory.Allocate1D<OT>(M.NQ);
         long L = M.Init(B, ref s, n);
         for (int c = 0; c < NCI; c++) caps[(long)ii * NCI + c] = 0.0;
         for (long t0 = 0; t0 < L + M.DMAX; t0++)
@@ -52,12 +52,13 @@ public static class LKern
         long n = n0 + p;
         bool live = p < count;
         var sh = SharedMemory.Allocate1D<double>(WARPS);
+        var shF = SharedMemory.Allocate1D<float>(WARPS);     // V.RED32: the f32 build's block sums (Gpu.cs)
         var shL = SharedMemory.Allocate1D<long>(WARPS);
-        var ov = LocalMemory.Allocate1D<double>(V.NQ);
+        var ov = LocalMemory.Allocate1D<OT>(V.NQ);     // float32 in the f32 build (V.RED32)
         VState v = default;
         V.Alloc(ref v);
         long L = 0, T0 = 0;
-        double pv = 0.0;
+        OT pv = (OT)0;
         if (live)
         {
             LV.SetItemAt(ref v, item);
@@ -77,21 +78,30 @@ public static class LKern
             // base item: the month loop in step across the block, net_cf reduced per month
             for (long t0 = LV.CloseAt(ci) + 1; t0 < Lmax + V.DMAX; ++t0)
             {
-                double c = 0.0;
+                OT c = (OT)0;
                 if (live && t0 >= T0 && t0 < L + V.DMAX)
                 {
                     V.Month(B, ref v, t0, ov, errinfo, 0, false);
                     if (t0 == L - 1) pv = ov[LV.Q_PV];
                     if (t0 < L) c = ov[LV.Q_CF];
                 }
-                for (int d = 16; d > 0; d >>= 1) c += Warp.ShuffleDown(c, d);
-                if (lane == 0) sh[warp] = c;
+                if (V.RED32)
+                {
+                    float f = (float)c;
+                    for (int d = 16; d > 0; d >>= 1) f += Warp.ShuffleDown(f, d);
+                    if (lane == 0) shF[warp] = f;
+                }
+                else
+                {
+                    double cd = c;
+                    for (int d = 16; d > 0; d >>= 1) cd += Warp.ShuffleDown(cd, d);
+                    if (lane == 0) sh[warp] = cd;
+                }
                 Group.Barrier();
                 if (tid == 0 && t0 >= 0 && t0 < V.T)
                 {
-                    double acc = 0.0;
-                    for (int w = 0; w < WARPS; ++w) acc += sh[w];
-                    cfPart[pbase + t0] = acc;
+                    if (V.RED32) { float af = 0.0f; for (int w = 0; w < WARPS; ++w) af += shF[w]; cfPart[pbase + t0] = af; }
+                    else { double acc = 0.0; for (int w = 0; w < WARPS; ++w) acc += sh[w]; cfPart[pbase + t0] = acc; }
                 }
                 Group.Barrier();
             }
@@ -106,11 +116,22 @@ public static class LKern
         }
         double lp = live ? -(L - 1 >= T0 ? pv : 0.0) : 0.0;
         if (live) lpv[(n * LV.NC + ci) * LV.NK + kk] = lp;
-        double y = lp;
-        for (int d = 16; d > 0; d >>= 1) y += Warp.ShuffleDown(y, d);
-        if (lane == 0) sh[warp] = y;
-        Group.Barrier();
-        if (tid == 0) { double acc = 0.0; for (int w = 0; w < WARPS; ++w) acc += sh[w]; lpvPart[Grid.IdxX] = acc; }
+        if (V.RED32)
+        {
+            float y = (float)lp;
+            for (int d = 16; d > 0; d >>= 1) y += Warp.ShuffleDown(y, d);
+            if (lane == 0) shF[warp] = y;
+            Group.Barrier();
+            if (tid == 0) { float af = 0.0f; for (int w = 0; w < WARPS; ++w) af += shF[w]; lpvPart[Grid.IdxX] = af; }
+        }
+        else
+        {
+            double y = lp;
+            for (int d = 16; d > 0; d >>= 1) y += Warp.ShuffleDown(y, d);
+            if (lane == 0) sh[warp] = y;
+            Group.Barrier();
+            if (tid == 0) { double acc = 0.0; for (int w = 0; w < WARPS; ++w) acc += sh[w]; lpvPart[Grid.IdxX] = acc; }
+        }
         if (live)
         {
             Atomic.Max(ref errinfo[3], L);
@@ -235,8 +256,8 @@ public static class LevelsGpu
                 dv01[ci * NKe + kk - 1] = bas - sm;
                 dvDev[ci * NKe + kk - 1] = lt[ci * NK] - lt[ci * NK + kk];
                 double c = 0.0;
-                for (long j = 0; j < Math.Max(0, bpe - m - 1); j++) c += cf[ci * VT + m + 1 + j] * pr[(ci * NK + kk) * VT + j];
-                cs01[ci * NKe + kk - 1] = bas + c;
+                for (long j = 0; j < Math.Max(0, bpe - m - 1); j++) c += cf[ci * VT + m + 1 + j] * (pr[(ci * NK + kk) * VT + j] - pr[(long)ci * NK * VT + j]);
+                cs01[ci * NKe + kk - 1] = c;     // one route (spec 10)
             }
         }
         Directory.CreateDirectory(outDir);

@@ -14,6 +14,7 @@ export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPE
 [ -d "$TC/nuget" ] && export NUGET_PACKAGES="$TC/nuget"
 GEN="$HERE/gen/Gen/bin/Release/net10.0/Gen.dll"
 ROUTE="${PILOT_GPU_ROUTE:-ilgpu-libdevice}"
+RS=""; [ "$ROUTE" = ilgpu-software ] && RS="-software"     # each GPU route is its own build (gpu-PREC[-software])
 cmd="${1:-}"; shift || true
 now() { date +%s.%N; }
 el() { awk -v a="$1" -v b="$2" 'BEGIN { printf "%.3f", b - a }'; }
@@ -25,7 +26,7 @@ NB="-c Release -nologo -v q -p:UseSharedCompilation=false -nodeReuse:false"
 
 gen_tool() {  # the generator, built once (sets GENB_S: its build time, 0 if already built)
   GENB_S=0
-  [ -f "$GEN" ] && return 0
+  if [ -f "$GEN" ] && [ -z "$(find "$HERE/gen/Gen" "$HERE/data" -name '*.cs' -newer "$GEN" 2>/dev/null)" ]; then return 0; fi
   local t0; t0=$(now)
   mkdir -p "$BUILD"
   dotnet build "$HERE/gen/Gen/Gen.csproj" $NB > "$BUILD/gen.log" 2>&1 \
@@ -33,8 +34,8 @@ gen_tool() {  # the generator, built once (sets GENB_S: its build time, 0 if alr
   GENB_S=$(el "$t0" "$(now)")
 }
 
-build() {  # build FORM MODEL PREC  -> sets GEN_S BUILD_S; project in $BUILD/MODEL/FORM-PREC
-  local form=$1 m=$2 p=$3 d="$BUILD/$2/$1-$3"
+build() {  # build FORM MODEL PREC  -> sets GEN_S BUILD_S; project in $BUILD/MODEL/FORM-PREC[-software]
+  local form=$1 m=$2 p=$3 d="$BUILD/$2/$1-$3"; [ "$form" = gpu ] && d="$d$RS"
   mkdir -p "$d"
   gen_tool || return 1
   local t0 t1 t2 main extra
@@ -43,15 +44,16 @@ build() {  # build FORM MODEL PREC  -> sets GEN_S BUILD_S; project in $BUILD/MOD
   t1=$(now)
   local lv=""; grep -q '"levels"' "$SCHED/$m.json" && lv="<Compile Include=\"$HERE/src/Levels$([ "$form" = gpu ] && echo Gpu).cs\" />"
   if [ "$form" = loop ]; then main=Backend.LoopMain; extra="<Compile Include=\"$HERE/src/Loop.cs\" />$lv"
-  else main=Backend.GpuMain; extra="<Compile Include=\"$HERE/src/Gpu.cs\" /><PackageReference Include=\"ILGPU\" Version=\"1.5.3\" /><PackageReference Include=\"ILGPU.Algorithms\" Version=\"1.5.3\" />"; fi
+  else main=Backend.GpuMain; extra="<Compile Include=\"$HERE/src/Gpu.cs\" /><Compile Include=\"$HERE/src/PtxCount.cs\" /><PackageReference Include=\"ILGPU\" Version=\"1.5.3\" /><PackageReference Include=\"ILGPU.Algorithms\" Version=\"1.5.3\" />"; fi
   [ -n "$lv" ] && [ "$form" = gpu ] && extra="$extra$lv"
   local defs=""; [ -n "$lv" ] && defs="LEVELS"
+  [ "$form" = gpu ] && [ -z "$RS" ] && defs="$defs;LIBDEVICE"
   sed -e "s|@SRC@|$HERE/src|g" -e "s|@MAIN@|$main|" -e "s|@EXTRA@|$extra|" -e "s|@DEFS@|$defs|" "$HERE/src/Backend.csproj.in" > "$d/Backend.csproj"
   (cd "$d" && dotnet build $NB > "$d/build.log" 2>&1) || { grep -E "error" "$d/build.log" | head -20 >&2; return 1; }
   dotnet build-server shutdown > /dev/null 2>&1 || true
   t2=$(now); GEN_S=$(el "$t0" "$t1"); BUILD_S=$(el "$t1" "$t2")
 }
-built() { [ -f "$BUILD/$2/$1-$3/bin/Release/net10.0/Backend.dll" ] && [ -f "$BUILD/$2/inputs_dir" ]; }
+built() { local s=""; [ "$1" = gpu ] && s="$RS"; [ -f "$BUILD/$2/$1-$3$s/bin/Release/net10.0/Backend.dll" ] && [ -f "$BUILD/$2/inputs_dir" ]; }
 # the inputs a run reads: the folder `./run.sh data-prep MODEL OUT` prepared natively, else the schedule's shipped one
 inputs() { if [ -f "$BUILD/$1/prepared_dir" ]; then cat "$BUILD/$1/prepared_dir"; else cat "$BUILD/$1/inputs_dir"; fi; }
 model_dir() {  # data-prep: the model folder (lifelib's uslib products, or PILOT_MODELS) and its recipe name
@@ -63,22 +65,26 @@ model_dir() {  # data-prep: the model folder (lifelib's uslib products, or PILOT
     *) return 1 ;;
   esac; }
 
+# the variants are f64 and f32 (BACKEND-TASK, after the precision study: every published double set is empty);
+# `mixed` runs the f32 build
+pv() { if [ "$1" = mixed ]; then echo f32; else echo "$1"; fi; }
+
 case "$cmd" in
   loop-build|gpu-build)
-    m="$1"; p="$2"; form=${cmd%-build}
+    m="$1"; p=$(pv "$2"); form=${cmd%-build}
     ef=$(mktemp); build "$form" "$m" "$p" 2> "$ef" > /dev/null || fail "$cmd" "$m" "build failed: $(cat "$ef")"; rm -f "$ef"
     route=""; [ "$form" = gpu ] && route=", \"route\": \"$ROUTE\""
-    printf '{"platform": "dotnet", "command": "%s", "model": "%s", "ok": true, "error": null, "precision": "%s"%s, "generate_s": %s, "build_s": %s, "generator_build_s": %s, "pow_memoised_sites": %s, "toolchain": "%s"}\n' \
-      "$cmd" "$m" "$p" "$route" "$GEN_S" "$BUILD_S" "$GENB_S" "$(grep -o "[0-9]* pow call sites" "$BUILD/$m/$form-$p/gen.log" | cut -d" " -f1)" "$(toolchain ", generator gen/Gen (C#), ILGPU 1.5.3 for the gpu form")"
+    printf '{"platform": "dotnet", "command": "%s", "model": "%s", "ok": true, "error": null, "precision": "%s"%s, "generate_s": %s, "build_s": %s, "generator_build_s": %s, "memoised_sites": %s, "toolchain": "%s"}\n' \
+      "$cmd" "$m" "$p" "$route" "$GEN_S" "$BUILD_S" "$GENB_S" "$(grep -o "[0-9]* call sites" "$BUILD/$m/$form-$p/gen.log" | cut -d" " -f1)" "$(toolchain ", generator gen/Gen (C#), ILGPU 1.5.3 for the gpu form")"
     ;;
   loop-run)
-    m="$1"; book="$2"; w="$3"; p="$4"; out="$5"; d="$BUILD/$m/loop-$p"
+    m="$1"; book="$2"; w="$3"; p=$(pv "$4"); out="$5"; d="$BUILD/$m/loop-$p"
     built loop "$m" "$p" || fail "$cmd" "$m" "not built: ./run.sh loop-build $m $p"
     mkdir -p "$out"
     dotnet "$d/bin/Release/net10.0/Backend.dll" "$(inputs "$m")" "$book" "$w" "$(cd "$out" && pwd)" "$m" || exit 1
     ;;
   gpu-check-cpu)
-    m="$1"; p="$2"; d="$BUILD/$m/gpu-$p"; l="$BUILD/$m/loop-$p"
+    m="$1"; p=$(pv "$2"); d="$BUILD/$m/gpu-$p$RS"; l="$BUILD/$m/loop-$p"
     out="$BUILD/$m/gpu-$p/check"; [ "$ROUTE" != ilgpu-libdevice ] && out="$out-$ROUTE"
     for f in gpu loop; do
       if ! built $f "$m" "$p"; then ef=$(mktemp); build $f "$m" "$p" 2> "$ef" > /dev/null || fail "$cmd" "$m" "build failed: $(cat "$ef")"; fi
@@ -94,7 +100,7 @@ case "$cmd" in
     dotnet "$GEN" check-cpu "$m" "$p" "$out" "$HERE" || fail "$cmd" "$m" "Gen check-cpu failed"
     ;;
   gpu-run)
-    m="$1"; book="$2"; p="$3"; out="$4"; d="$BUILD/$m/gpu-$p"
+    m="$1"; book="$2"; p=$(pv "$3"); out="$4"; d="$BUILD/$m/gpu-$p$RS"
     built gpu "$m" "$p" || fail "$cmd" "$m" "not built: ./run.sh gpu-build $m $p"
     mkdir -p "$out"
     PILOT_GPU_ROUTE=$ROUTE dotnet "$d/bin/Release/net10.0/Backend.dll" "$cmd" "$(inputs "$m")" "$book" "$(cd "$out" && pwd)" "$m" "$HERE" || exit 1
