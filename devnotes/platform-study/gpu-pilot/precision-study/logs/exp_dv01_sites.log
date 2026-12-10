@@ -14,3 +14,7 @@ dv01_sites_1bp/only32_mkt_shock_weight: score 2.86e-07 cs01-reformulated 2.86e-0
 dv01_sites_1bp/only32_mkt_esg: score 1.41e-06 cs01-reformulated 1.41e-06 (16.2 s)
 dv01_sites_1bp/only32_mort_rate_at: score 1.75e-08 cs01-reformulated 1.75e-08 (16.0 s)
 dv01_sites_1bp/only32_mkt_rate: score 0.0139 cs01-reformulated 0.0139 (17.4 s)
+dv01_sites_1bp/only32_surr_charge_age_cap_at: score 4.72e-10 cs01-reformulated 4.35e-10 (19.7 s)
+dv01_sites_1bp/only32_market_rate: score 1.99e-06 cs01-reformulated 1.99e-06 (19.9 s)
+dv01_sites_1bp/only32_credit_rate: score 9.13e-05 cs01-reformulated 9.13e-05 (20.1 s)
+dv01_sites_1bp/only32_credit_rate_mth: score 0.408 cs01-reformulated 0.408 (20.8 s)
