@@ -1,0 +1,43 @@
+{
+ "model": "ulsg",
+ "tests": {
+  "(i) monthly totals, shipped book": {
+   "pass": true,
+   "worst rel": "4.95e-04",
+   "at": "sg_pp month 588",
+   "limit": 0.001
+  },
+  "(i) monthly totals, timing book": {
+   "pass": true,
+   "worst rel": "4.95e-04",
+   "at": "sg_pp month 588",
+   "limit": 0.001
+  },
+  "(ii) cash-flow sums, shipped book": {
+   "pass": true,
+   "worst rel": "2.98e-06",
+   "at": "claims_lapse",
+   "limit": 1e-05
+  },
+  "(ii) cash-flow sums, timing book": {
+   "pass": true,
+   "worst rel": "2.98e-06",
+   "at": "claims_lapse",
+   "limit": 1e-05
+  },
+  "(iii) state per policy, shipped book": {
+   "pass": false,
+   "worst (of policy max)": "4.82e-03",
+   "at": "sg_pp policy 2 month 731",
+   "limit": 0.001
+  },
+  "(iv) discrete outcomes, shipped book": {
+   "pass": true,
+   "differing cell values": 0,
+   "differing discrete quantities": 0,
+   "cells": [],
+   "first": null
+  }
+ },
+ "pass": false
+}

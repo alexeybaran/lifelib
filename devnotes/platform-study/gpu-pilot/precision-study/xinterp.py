@@ -254,11 +254,13 @@ class XInterp(Interp):
                     t = s + y2
                     st.comp[acc] = (t - s) - y2
                     return t
-                t = s + y                               # Neumaier: c accumulates the lost parts, added on read
+                # Neumaier: running sum and lost parts kept apart; the value read is sum + lost parts
+                if (acc, "s") in st.comp: s = st.comp[(acc, "s")]
+                t = s + y
                 if abs(dval(s)) >= abs(dval(y)): c = c + ((s - t) + y)
                 else: c = c + ((y - t) + s)
-                st.comp[acc] = c
-                return t
+                st.comp[acc] = c; st.comp[(acc, "s")] = t
+                return t + c
             return self._cnt("add_comp" + str(P), f)
         if op == "comp_of":                             # the accumulator's compensation (Neumaier: add on read)
             acc = n["acc"]; z = cv(0.0)
