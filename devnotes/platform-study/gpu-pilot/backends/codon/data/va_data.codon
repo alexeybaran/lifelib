@@ -1,0 +1,198 @@
+# Task P2, per-model code for VA_US_SEC: the Data arrays the kept Projection Cells read, built
+# from the CSVs as VA_US_SEC/Data/__init__.py defines them (checks of the input files not kept).
+# usage: va_data MODEL_DIR OUT_DIR
+from csvlib import *
+import sys
+
+def step_rows(t: Table, gkey: str, order: list[str], tcol: str, vcol: str, last: int, fill: float, row0: float) -> Arr2:
+    # [len(order)+1, last+1]: per group, each level from its t to the next t of the group
+    out = Arr2(len(order) + 1, last + 1, fill)
+    for j in range(last + 1):
+        out.set(0, j, row0)
+    for s in range(len(order)):
+        g = t.where(gkey, order[s])
+        ts = g.i(tcol)
+        vs = g.f(vcol)
+        idx = sorted(list(range(len(ts))), key=lambda q: ts[q])
+        for jj in range(len(idx)):
+            start = ts[idx[jj]]
+            end = min(ts[idx[jj + 1]], last + 1) if jj + 1 < len(idx) else last + 1
+            if start <= last:
+                for m in range(max(start, 0), end):
+                    out.set(s + 1, m, vs[idx[jj]])
+    return out
+
+def build(md: str, out: str):
+    d = md + "/.."
+    refs = Refs(md + "/Data/__init__.py")
+    last = refs.i("read_last_mth")
+    width = refs.i("read_last_sub_id") + 1
+    last_age = refs.i("read_last_age")
+    o = Out(out)
+    o.si("read_last_mth", last, "attribute")
+    o.si("read_last_sub_id", width - 1, "attribute")
+    o.si("read_last_age", last_age, "attribute")
+    mp = read_csv(d + "/" + refs.s("model_point_file"))
+    npol = mp.n()
+    o.i1("point_id", mp.i("point_id"))
+    for c in ("age_at_entry", "bonus_end_init", "duration_mth", "wd_start_age"):
+        o.i1(c, mp.i(c))
+    for c in ("adj_pp_init", "bb_pp_init", "free_wd_used_cum_pp_ytd_init", "gawa_pct_init", "gawa_pp_init",
+              "gmdb_dfd_acc_pp_ytd_init", "gmdb_factor_acc_ytd_init", "gwb_pp_init", "np_pp_init", "phi_glwb_init",
+              "policy_count", "premium", "premium_tax_rate", "rb_pp_init", "rb_pp_prev_anniv_init", "rp_pp_init",
+              "stepup_base_pp_ytd_init", "sum_wd_pp_ytd_init", "wd_intensity"):
+        o.f1(c, mp.f(c))
+    o.i1("has_wd_init", true_flag(mp.s("has_wd_init")))
+    o.i1("wd_this_year_init", true_flag(mp.s("wd_this_year_init")))
+    for name, col, val in (("is_fee_reset_none", "fee_reset_rule", "none"), ("is_fee_reset_quinquennial", "fee_reset_rule", "quinquennial"),
+                           ("is_fee_reset_vix", "fee_reset_rule", "vix"), ("is_gmdb_basic", "gmdb_option", "basic"),
+                           ("is_gmdb_ratchet", "gmdb_option", "ratchet"), ("is_gmdb_rollup", "gmdb_option", "rollup"),
+                           ("is_rollup_cmt_linked", "rollup_rule", "cmt_linked"), ("is_rollup_fixed", "rollup_rule", "fixed"),
+                           ("is_stepup_annual", "glwb_stepup_basis", "annual_CV"),
+                           ("is_stepup_highest_quarterly", "glwb_stepup_basis", "highest_quarterly_CV")):
+        o.i1(name, eq_flag(mp.s(col), val))
+    sa = Arr2(npol, width, 0.0)
+    for i in range(npol):
+        sa.set(i, 0, NAN)
+    for k in range(1, width):
+        c = "sa_pp_init_" + str(k)
+        if c in mp.names:
+            v = mp.f(c)
+            for i in range(npol):
+                sa.set(i, k, 0.0 if math.isnan(v[i]) else v[i])
+    o.f2("sa_pp_init_array", sa)
+    # funds: sets numbered in file order (the model does not sort this index)
+    ft = read_csv(d + "/" + refs.s("fund_file"))
+    fo = appear_keys(ft.s("fund_set"))
+    o.i1("fund_set_number", number_by(mp.s("fund_set"), fo))
+    al = Arr2(len(fo) + 1, width, NAN)
+    fe = Arr2(len(fo) + 1, width, NAN)
+    fh = Arr2I(len(fo) + 1, width, 0)
+    ids = Arr2I(len(fo) + 1, width - 1, -1)
+    cnt = [0] * (len(fo) + 1)
+    sl = [0] * (len(fo) + 1)
+    fsets = ft.s("fund_set")
+    subs = ft.i("sub_id")
+    alloc = ft.f("alloc")
+    fexp = ft.f("fund_expense")
+    filled = [0] * (len(fo) + 1)
+    for q in range(ft.n()):
+        s = fo.index(fsets[q]) + 1
+        if 1 <= subs[q] < width:
+            al.set(s, subs[q], alloc[q])
+            fe.set(s, subs[q], fexp[q])
+            fh.set(s, subs[q], 1)
+        cnt[s] += 1
+        if subs[q] > sl[s]:
+            sl[s] = subs[q]
+        if 1 <= subs[q] <= width - 1:
+            ids.set(s, filled[s], subs[q])
+            filled[s] += 1
+    o.f2("alloc_array", al)
+    o.f2("fund_expense_array", fe)
+    o.i2("fund_held", fh)
+    o.i1("fund_sub_count", cnt)
+    o.i1("fund_sub_id_last", sl)
+    o.i2("fund_sub_ids", ids)
+    # rate scenarios (sorted), step-filled by valuation month
+    rs = read_csv(d + "/" + refs.s("rate_scenario_file"))
+    ro = sorted_keys(rs.s("scenario_id"))
+    o.i1("rate_scenario_number", number_by(mp.s("scenario_id"), ro))
+    o.f2("vix_sq_array", step_rows(rs, "scenario_id", ro, "t", "vix_sq", last, NAN, NAN))
+    o.f2("cmt10_array", step_rows(rs, "scenario_id", ro, "t", "cmt10", last, NAN, NAN))
+    rf = [last + 1] * (len(ro) + 1)
+    for s in range(len(ro)):
+        for tt in rs.where("scenario_id", ro[s]).i("t"):
+            if tt < rf[s + 1]:
+                rf[s + 1] = tt
+    o.i1("rate_first_mths", rf)
+    # return scenarios (sorted): [scenario, sub_id, month]
+    rt = read_csv(d + "/" + refs.s("return_scenario_file"))
+    eo = sorted_keys(rt.s("scenario_id"))
+    o.i1("return_scenario_number", number_by(mp.s("scenario_id"), eo))
+    ra = Arr3(len(eo) + 1, width, last + 1, NAN)
+    rfm = Arr2I(len(eo) + 1, width, last + 1)
+    for s in range(len(eo)):
+        g = rt.where("scenario_id", eo[s])
+        gsub = g.i("sub_id")
+        for sub in sorted_keys([str(x) for x in gsub]):
+            gs = g.where("sub_id", sub)
+            sb = int(sub)
+            ts = gs.i("t")
+            vs = gs.f("gross_return")
+            idx = sorted(list(range(len(ts))), key=lambda q: ts[q])
+            for jj in range(len(idx)):
+                start = ts[idx[jj]]
+                end = min(ts[idx[jj + 1]], last + 1) if jj + 1 < len(idx) else last + 1
+                if 1 <= sb < width and start <= last:
+                    for m in range(max(start, 0), end):
+                        ra.set(s + 1, sb, m, vs[idx[jj]])
+                if 1 <= sb < width and start < rfm.v[(s + 1) * width + sb]:
+                    rfm.set(s + 1, sb, start)
+    o.f3("return_array", ra)
+    o.i2("return_first_mths", rfm)
+    # transactions (sorted), by month, 0.0 without a row
+    tx = read_csv(d + "/" + refs.s("transaction_file"))
+    to = sorted_keys(tx.s("txn_id"))
+    o.i1("txn_number", number_by(mp.s("txn_id"), to))
+    tg = [tx.where("txn_id", k) for k in to]
+    o.f2("prem_amount_array", keyed_fill(tg, "t", "prem_amount", last + 1, 0.0, NAN))
+    o.f2("wd_amount_array", keyed_fill(tg, "t", "wd_amount", last + 1, 0.0, NAN))
+    # GAWA bands (sorted), step-filled by attained age, 0.0 before the first band
+    gw = read_csv(d + "/" + refs.s("gawa_pct_file"))
+    go = sorted_keys(gw.s("gawa_grid"))
+    o.i1("gawa_grid_number", number_by(mp.s("glwb_option"), go))
+    o.f2("gawa_pct_array", step_rows(gw, "gawa_grid", go, "age_from", "gawa_pct", last_age, 0.0, NAN))
+    o.i1("gawa_last_band", [0] + [colmax_i(gw.where("gawa_grid", k).i("age_from")) for k in go])
+    zero = [0] * npol
+    months = mp.i("duration_mth")
+    issued = mp.i("age_at_entry")
+    grids = mp.s("glwb_option")
+    for j in range(npol):
+        dm = months[j]
+        if dm <= 0:
+            continue
+        g = gw.where("gawa_grid", grids[j])
+        starts = g.i("age_from")
+        pcts = g.f("gawa_pct")
+        for a in range(issued[j], issued[j] + (dm - 1) // 12 + 1):
+            held = -1
+            hp = 0.0
+            for q in range(len(starts)):
+                b = starts[q]
+                if held < b <= a:
+                    held = b
+                    hp = pcts[q]
+            if held < 0 or hp == 0.0:
+                zero[j] = 1
+                break
+    o.i1("gawa_pct_zero_by_point", zero)
+    # CDSC (sorted): by completed years
+    cd = read_csv(d + "/" + refs.s("cdsc_file"))
+    co = sorted_keys(cd.s("cdsc_schedule"))
+    o.i1("cdsc_number", number_by(mp.s("cdsc_schedule"), co))
+    cg = [cd.where("cdsc_schedule", k) for k in co]
+    o.i1("cdsc_last_years", [0] + [max(0, colmax_i(g.i("completed_years"))) for g in cg])
+    o.f2("surr_charge_rate_array", keyed_fill(cg, "completed_years", "surr_charge_rate", last // 12 + 1, NAN, NAN))
+    # mortality (sorted by sex), ages from mort_age_base to read_last_age
+    mt = read_csv(d + "/" + refs.s("mort_table_file"))
+    mo = sorted_keys(mt.s("sex"))
+    ages = mt.i("age")
+    base = max(colmin_i(ages), 0)
+    o.si("mort_age_base", base)
+    o.si("mort_last_age", colmax_i(ages))
+    o.i1("mort_schedule", number_by(mp.s("sex"), mo))
+    o.i1("mort_age_firsts", [1] + [colmin_i(mt.where("sex", k).i("age")) for k in mo])
+    o.i1("mort_age_lasts", [0] + [colmax_i(mt.where("sex", k).i("age")) for k in mo])
+    ma = Arr2(len(mo) + 1, max(last_age - base + 1, 0), NAN)
+    for s in range(len(mo)):
+        g = mt.where("sex", mo[s])
+        ga = g.i("age")
+        gr = g.f("mort_rate")
+        for q in range(len(ga)):
+            if base <= ga[q] <= last_age:
+                ma.set(s + 1, ga[q] - base, gr[q])
+    o.f2("mort_table_array", ma)
+    o.close()
+
+build(sys.argv[1], sys.argv[2])

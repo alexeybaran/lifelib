@@ -1,0 +1,234 @@
+# Codon back end runtime (hand-written, model independent): Python semantics of the schedule's built-ins
+# (BACKEND-SPEC section 6), error flags (section 7), binary input. Generic over the floating type
+# (float = binary64, float32 = binary32); float32 floor/fmod go through binary64, which is exact.
+import math
+
+from C import fopen(cobj, cobj) -> cobj
+from C import fclose(cobj) -> i32
+from C import fread(cobj, int, int, cobj) -> int
+from C import fwrite(cobj, int, int, cobj) -> int
+from C import fseek(cobj, int, i32) -> i32
+from C import ftell(cobj) -> int
+from C import clock_gettime(i32, Ptr[int]) -> i32
+
+ERR_INDEX = 1
+ERR_DIV0 = 2
+ERR_POW = 4
+ERR_RAISE = 8
+ERR_HIST = 16
+ERR_HORIZON = 32
+ERR_ROUND = 64
+
+def now() -> float:
+    ts = Ptr[int](2)
+    clock_gettime(i32(1), ts)
+    return float(ts[0]) + float(ts[1]) * 1e-9
+
+def _size(path: str) -> int:
+    f = fopen(path.c_str(), "rb".c_str())
+    if not f:
+        raise IOError("cannot open " + path)
+    fseek(f, 0, i32(2))
+    n = ftell(f)
+    fclose(f)
+    return n
+
+def read_f64(path: str) -> list[float]:
+    n = _size(path) // 8
+    xs = [0.0] * n
+    f = fopen(path.c_str(), "rb".c_str())
+    fread(xs._ptr.as_byte(), 8, n, f)
+    fclose(f)
+    return xs
+
+def read_i64(path: str) -> list[int]:
+    n = _size(path) // 8
+    xs = [0] * n
+    f = fopen(path.c_str(), "rb".c_str())
+    fread(xs._ptr.as_byte(), 8, n, f)
+    fclose(f)
+    return xs
+
+def write_bytes(path: str, p: Ptr[byte], nbytes: int):
+    f = fopen(path.c_str(), "wb".c_str())
+    if not f:
+        raise IOError("cannot write " + path)
+    fwrite(p, 1, nbytes, f)
+    fclose(f)
+
+def to_float(xs: list[float]) -> Ptr[float]:
+    p = Ptr[float](len(xs) + 1)
+    for i in range(len(xs)):
+        p[i] = xs[i]
+    return p
+
+def to_float32(xs: list[float]) -> Ptr[float32]:
+    p = Ptr[float32](len(xs) + 1)
+    for i in range(len(xs)):
+        p[i] = float32(xs[i])          # rounded to binary32 once, on loading
+    return p
+
+def to_int(xs: list[int]) -> Ptr[int]:
+    p = Ptr[int](len(xs) + 1)
+    for i in range(len(xs)):
+        p[i] = xs[i]
+    return p
+
+def f2i(x: float) -> int:
+    if x != x:
+        return 0
+    if x >= 9.223372036854775807e18:
+        return 9223372036854775807
+    if x <= -9.223372036854775808e18:
+        return -9223372036854775807 - 1
+    return int(x)
+
+from C import floor(float) -> float as c_floor
+from C import fmod(float, float) -> float as c_fmod
+from C import floorf(float32) -> float32 as c_floorf
+from C import fmodf(float32, float32) -> float32 as c_fmodf
+
+def _floor(x):
+    # the C library's floor in the value's own precision (Codon's math.floor returns an int)
+    if isinstance(x, float32):
+        return c_floorf(x)
+    else:
+        return c_floor(x)
+
+def _fmod(a, b):
+    if isinstance(a, float32):
+        return c_fmodf(a, b)
+    else:
+        return c_fmod(a, b)
+
+def raise_(st, cid: int):
+    st.err |= ERR_RAISE
+    if st.err_cell == 0:
+        st.err_cell = cid
+
+def div_checked(st, a, b):
+    if b == type(b)(0.0):
+        st.err |= ERR_DIV0
+        return type(a)(0.0)
+    return a / b
+
+def floordiv_i(st, a: int, b: int) -> int:
+    if b == 0:
+        st.err |= ERR_DIV0
+        return 0
+    return a // b                       # Python floor division (Codon's default numerics)
+
+def mod_i(st, a: int, b: int) -> int:
+    if b == 0:
+        st.err |= ERR_DIV0
+        return 0
+    return a % b                        # sign of the divisor
+
+def mod_f(st, vx, wx):
+    T = type(vx)
+    if wx == T(0.0):
+        st.err |= ERR_DIV0
+        return T(0.0)
+    m = _fmod(vx, wx)
+    if m != T(0.0):
+        if (wx < T(0.0)) != (m < T(0.0)):
+            m = m + wx
+    else:
+        m = T(math.copysign(0.0, float(wx)))
+    return m
+
+def floordiv_f(st, vx, wx):
+    T = type(vx)
+    if wx == T(0.0):
+        st.err |= ERR_DIV0
+        return T(0.0)
+    m = _fmod(vx, wx)
+    div = (vx - m) / wx
+    if m != T(0.0):
+        if (wx < T(0.0)) != (m < T(0.0)):
+            m = m + wx
+            div = div - T(1.0)
+    fd = T(0.0)
+    if div != T(0.0):
+        fd = _floor(div)
+        if div - fd > T(0.5):
+            fd = fd + T(1.0)
+    else:
+        fd = T(math.copysign(0.0, float(vx / wx)))
+    return fd
+
+def pow_f(st, iv, iw):
+    # CPython float_pow's special cases, then the C library's pow (binary64) or powf (binary32)
+    T = type(iv)
+    neg = False
+    if iw == T(0.0):
+        return T(1.0)
+    if iv != iv:
+        return iv
+    if iw != iw:
+        return T(1.0) if iv == T(1.0) else iw
+    if iv == T(0.0) and iw < T(0.0):
+        st.err |= ERR_POW
+        return T(0.0)
+    if iv < T(0.0):
+        if iw != _floor(iw):
+            st.err |= ERR_POW
+            return T(0.0)
+        iv = -iv
+        neg = _fmod(abs(iw), T(2.0)) == T(1.0)
+    if iv == T(1.0):
+        return T(-1.0) if neg else T(1.0)
+    r = iv ** iw
+    return -r if neg else r
+
+def pow_i(st, a: int, b: int) -> int:
+    if b < 0:
+        st.err |= ERR_POW
+        return 0
+    r = 1
+    while b > 0:
+        if b & 1:
+            r = r * a
+        a = a * a
+        b >>= 1
+    return r
+
+def max_(a, b):
+    return b if b > a else a
+
+def min_(a, b):
+    return b if b < a else a
+
+def ix(st, i: int, n: int) -> int:
+    if i < 0:
+        i += n
+    if i < 0 or i >= n:
+        st.err |= ERR_INDEX
+        return 0
+    return i
+
+def hist(st, lat: int, m: int, D: int, M: int) -> int:
+    if m < 0 or m > lat or lat - m > D:
+        st.err |= ERR_HIST
+        return 0
+    return m & M
+
+def round_n(st, x: float, n: int) -> float:
+    # round(x, n) with the platform's own arithmetic (owner's rule: no exact decimal emulation, no FMA):
+    # x * 10^n rounded to the nearest integer, ties to even, divided by 10^n; binary64 whatever the build
+    if x != x or x - x != 0.0:
+        return x
+    if n < 0:
+        st.err |= ERR_ROUND
+        return x
+    if n > 22:
+        return x
+    P = 1.0
+    for k in range(n):
+        P *= 10.0
+    p = x * P
+    f = _floor(p)
+    d = p - f
+    if d > 0.5 or (d == 0.5 and _fmod(f, 2.0) != 0.0):
+        f += 1.0
+    return f / P

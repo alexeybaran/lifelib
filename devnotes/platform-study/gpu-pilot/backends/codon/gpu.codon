@@ -1,0 +1,413 @@
+# Codon back end, GPU host (hand-written, model independent). The model facts come from the generated module
+# (GENHOST: sizes, output names, the Book layout). Three modes:
+#   compile  SRC.cu OUTDIR NVRTC_LIB            NVRTC: PTX for compute_86 and CUBIN for sm_86 (--fmad=false),
+#                                                writes kernel.ptx, kernel.cubin, nvrtc_log.txt (ptxas -v)
+#   cpu      SHIM.so INPUTS BOOK OUT REPS        the same host code driving the CPU shim (no GPU)
+#   cuda     PTX INPUTS BOOK OUT REPS            the device, through the CUDA driver API (libcuda.so.1)
+# prints one JSON object (the run's figures) on stdout.
+from GENHOST import *
+from rt import *
+import sys
+
+from C import dlopen(cobj, i32) -> cobj
+from C import dlsym(cobj, cobj) -> cobj
+from C import dlerror() -> cobj
+from C import malloc(int) -> cobj
+from C import memcpy(cobj, cobj, int) -> cobj
+from C import memset(cobj, i32, int) -> cobj
+
+@llvm
+def iptr(a: int) -> Ptr[byte]:
+    %p = inttoptr i64 %a to ptr
+    ret ptr %p
+
+@llvm
+def pint(p: Ptr[byte]) -> int:
+    %a = ptrtoint ptr %p to i64
+    ret i64 %a
+
+def sym(h: cobj, name: str) -> cobj:
+    p = dlsym(h, name.c_str())
+    if not p:
+        raise ValueError("missing symbol " + name)
+    return p
+
+def cstr(p: cobj) -> str:
+    return str.from_ptr(Ptr[byte](p)) if p else ""
+
+# ------------------------------------------------------------------------------------------- NVRTC
+def nvrtc_compile(src_path: str, outdir: str, lib: str) -> str:
+    h = dlopen(lib.c_str(), i32(2))
+    if not h:
+        raise ValueError("cannot load " + lib + ": " + cstr(dlerror()))
+    create = Function[[Ptr[cobj], cobj, cobj, i32, Ptr[cobj], Ptr[cobj]], i32](sym(h, "nvrtcCreateProgram"))
+    compile_ = Function[[cobj, i32, Ptr[cobj]], i32](sym(h, "nvrtcCompileProgram"))
+    logsize = Function[[cobj, Ptr[int]], i32](sym(h, "nvrtcGetProgramLogSize"))
+    getlog = Function[[cobj, cobj], i32](sym(h, "nvrtcGetProgramLog"))
+    ptxsize = Function[[cobj, Ptr[int]], i32](sym(h, "nvrtcGetPTXSize"))
+    getptx = Function[[cobj, cobj], i32](sym(h, "nvrtcGetPTX"))
+    cubsize = Function[[cobj, Ptr[int]], i32](sym(h, "nvrtcGetCUBINSize"))
+    getcub = Function[[cobj, cobj], i32](sym(h, "nvrtcGetCUBIN"))
+    destroy = Function[[Ptr[cobj]], i32](sym(h, "nvrtcDestroyProgram"))
+    vers = Function[[Ptr[i32], Ptr[i32]], i32](sym(h, "nvrtcVersion"))
+    src = read_text(src_path)
+    report = ""
+    vm = Ptr[i32](1)
+    vn = Ptr[i32](1)
+    vers(vm, vn)
+    nv = str(int(vm[0])) + "." + str(int(vn[0]))
+    for target in ("compute_86", "sm_86"):
+        prog = Ptr[cobj](1)
+        r = create(prog, src.c_str(), "kernel.cu".c_str(), i32(0), Ptr[cobj](), Ptr[cobj]())
+        if int(r) != 0:
+            raise ValueError("nvrtcCreateProgram " + str(int(r)))
+        opts = ["--gpu-architecture=" + target, "--fmad=false", "-default-device", "--std=c++17"]
+        if target.startswith("sm_"):
+            opts.append("--ptxas-options=-v")
+        op = Ptr[cobj](len(opts))
+        for k in range(len(opts)):
+            op[k] = opts[k].c_str()
+        a = now()
+        rc = compile_(prog[0], i32(len(opts)), op)
+        dt = now() - a
+        ls = Ptr[int](1)
+        logsize(prog[0], ls)
+        lb = Ptr[byte](ls[0] + 1)
+        getlog(prog[0], lb.as_byte())
+        log = str(lb, max(0, ls[0] - 1))
+        write_text(outdir + "/nvrtc_log_" + target + ".txt", log)
+        if int(rc) != 0:
+            raise ValueError("NVRTC " + target + " failed (" + str(int(rc)) + "):\n" + log[:3000])
+        if target.startswith("compute"):
+            ps = Ptr[int](1)
+            ptxsize(prog[0], ps)
+            pb = Ptr[byte](ps[0])
+            getptx(prog[0], pb.as_byte())
+            write_bytes(outdir + "/kernel.ptx", pb, ps[0] - 1)
+            report += '"ptx_bytes": ' + str(ps[0]) + ', "ptx_compile_s": ' + str(dt) + ', '
+        else:
+            cs = Ptr[int](1)
+            cubsize(prog[0], cs)
+            cb = Ptr[byte](cs[0])
+            getcub(prog[0], cb.as_byte())
+            write_bytes(outdir + "/kernel.cubin", cb, cs[0])
+            report += '"cubin_bytes": ' + str(cs[0]) + ', "cubin_compile_s": ' + str(dt) + ', '
+        destroy(prog)
+    return '{"nvrtc": "' + nv + '", ' + report + '"options": "--fmad=false -default-device --std=c++17"}'
+
+def read_text(path: str) -> str:
+    n = 0
+    f = fopen(path.c_str(), "rb".c_str())
+    fseek(f, 0, i32(2))
+    n = ftell(f)
+    fseek(f, 0, i32(0))
+    b = Ptr[byte](n + 1)
+    fread(b.as_byte(), 1, n, f)
+    fclose(f)
+    b[n] = byte(0)
+    return str(b, n)
+
+def write_text(path: str, s: str):
+    write_bytes(path, Ptr[byte](s.c_str()), len(s))
+
+# ------------------------------------------------------------------------------------------- the book
+class Book:
+    # host buffers of the materialised book: one data row per policy (row n = shipped row n mod P)
+    bufs: list[Ptr[byte]]
+    sizes: list[int]
+    nbytes: int
+
+def materialise(inputs: str, N: int) -> Book:
+    return materialise_fields(inputs, N, P, FIELDS)
+
+def materialise_fields(inputs: str, N: int, rowmod: int, fields: list[tuple[str, str, int, str]]) -> Book:
+    # row n = shipped row n mod rowmod (P; 7 for DV01's twins1050)
+    bufs: list[Ptr[byte]] = []
+    sizes: list[int] = []
+    tot = 0
+    for f in fields:
+        name, dtype, fp, kind = f
+        path = inputs + "/data/" + name + ".bin"
+        if dtype == "f64":
+            v = read_f64(path)
+        else:
+            v = [float(0)] * 0
+        iv = read_i64(path) if dtype == "i64" else list[int]()
+        n = len(v) if dtype == "f64" else len(iv)
+        if kind == "table":
+            m = n
+            rowof = list(range(n))
+        else:
+            # per policy (1-D) or per-policy table [P, rest] column-major -> [N, rest]
+            rest = n // P
+            m = N * rest
+            rowof = [0] * m
+            for j in range(rest):
+                for k in range(N):
+                    rowof[k + N * j] = (k % rowmod) + P * j
+        if dtype == "i64":
+            b = Ptr[int](m + 1)
+            for k in range(m):
+                b[k] = iv[rowof[k]]
+            bufs.append(Ptr[byte](b.as_byte()))
+            sizes.append(m * 8)
+        elif fp == 64:
+            b = Ptr[float](m + 1)
+            for k in range(m):
+                b[k] = v[rowof[k]]
+            bufs.append(Ptr[byte](b.as_byte()))
+            sizes.append(m * 8)
+        else:
+            b = Ptr[float32](m + 1)
+            for k in range(m):
+                b[k] = float32(v[rowof[k]])     # rounded to binary32 once, on upload
+            bufs.append(Ptr[byte](b.as_byte()))
+            sizes.append(m * 4)
+        tot += sizes[-1]
+    return Book(bufs, sizes, tot)
+
+# ------------------------------------------------------------------------------------------- devices
+class Dev:
+    # one interface over the CUDA driver API (cuda) and the CPU shim (cpu): allocation, copies, the two kernels
+    kind: str
+    h: cobj
+    fk: cobj
+    fr: cobj
+    peak: int
+    cur: int
+    name: str
+
+def dev_open(kind: str, path: str) -> Dev:
+    if kind == "cpu":
+        h = dlopen(path.c_str(), i32(2))
+        if not h:
+            raise ValueError("cannot load shim " + path + ": " + cstr(dlerror()))
+        return Dev("cpu", h, sym(h, "shim_kernel"), sym(h, "shim_reduce"), 0, 0, "cpu-shim")
+    h = dlopen("libcuda.so.1".c_str(), i32(2))
+    if not h:
+        raise ValueError("cannot load libcuda.so.1 (no NVIDIA driver): " + cstr(dlerror()))
+    cuInit = Function[[u32], i32](sym(h, "cuInit"))
+    chk(cuInit(u32(0)), "cuInit")
+    dev = Ptr[i32](1)
+    chk(Function[[Ptr[i32], i32], i32](sym(h, "cuDeviceGet"))(dev, i32(0)), "cuDeviceGet")
+    nb = Ptr[byte](256)
+    Function[[cobj, i32, i32], i32](sym(h, "cuDeviceGetName"))(nb.as_byte(), i32(255), dev[0])
+    ctx = Ptr[cobj](1)
+    chk(Function[[Ptr[cobj], i32], i32](sym(h, "cuDevicePrimaryCtxRetain"))(ctx, dev[0]), "cuDevicePrimaryCtxRetain")
+    chk(Function[[cobj], i32](sym(h, "cuCtxSetCurrent"))(ctx[0]), "cuCtxSetCurrent")
+    return Dev("cuda", h, cobj(), cobj(), 0, 0, str.from_ptr(nb))
+
+def chk(r: i32, what: str):
+    if int(r) != 0:
+        raise ValueError(what + " failed with CUDA error " + str(int(r)))
+
+def dalloc(d: Dev, n: int) -> int:
+    d.cur += n
+    if d.cur > d.peak:
+        d.peak = d.cur
+    if d.kind == "cpu":
+        return pint(Ptr[byte](malloc(n + 8)))
+    out = Ptr[int](1)
+    chk(Function[[Ptr[int], int], i32](sym(d.h, "cuMemAlloc_v2"))(out, n), "cuMemAlloc")
+    return out[0]
+
+def dfree(d: Dev, a: int, n: int):
+    d.cur -= n
+    if d.kind == "cuda":
+        Function[[int], i32](sym(d.h, "cuMemFree_v2"))(a)
+
+def h2d(d: Dev, dst: int, src: Ptr[byte], n: int):
+    if d.kind == "cpu":
+        memcpy(iptr(dst).as_byte(), src.as_byte(), n)
+    else:
+        chk(Function[[int, cobj, int], i32](sym(d.h, "cuMemcpyHtoD_v2"))(dst, src.as_byte(), n), "cuMemcpyHtoD")
+
+def d2h(d: Dev, dst: Ptr[byte], src: int, n: int):
+    if d.kind == "cpu":
+        memcpy(dst.as_byte(), iptr(src).as_byte(), n)
+    else:
+        chk(Function[[cobj, int, int], i32](sym(d.h, "cuMemcpyDtoH_v2"))(dst.as_byte(), src, n), "cuMemcpyDtoH")
+
+def dzero(d: Dev, a: int, n: int):
+    if d.kind == "cpu":
+        memset(iptr(a).as_byte(), i32(0), n)
+    else:
+        chk(Function[[int, u8, int], i32](sym(d.h, "cuMemsetD8_v2"))(a, u8(0), n), "cuMemsetD8")
+
+def dsync(d: Dev):
+    if d.kind == "cuda":
+        chk(Function[[], i32](sym(d.h, "cuCtxSynchronize"))(), "cuCtxSynchronize")
+
+def load_module(d: Dev, ptx_path: str) -> float:
+    # the driver's JIT of the PTX for this device: compile_s (first-use cost)
+    if d.kind == "cpu":
+        return 0.0
+    src = read_text(ptx_path)
+    mod = Ptr[cobj](1)
+    a = now()
+    chk(Function[[Ptr[cobj], cobj], i32](sym(d.h, "cuModuleLoadData"))(mod, src.c_str()), "cuModuleLoadData")
+    fk = Ptr[cobj](1)
+    fr = Ptr[cobj](1)
+    chk(Function[[Ptr[cobj], cobj, cobj], i32](sym(d.h, "cuModuleGetFunction"))(fk, mod[0], "pilot_kernel".c_str()), "pilot_kernel")
+    chk(Function[[Ptr[cobj], cobj, cobj], i32](sym(d.h, "cuModuleGetFunction"))(fr, mod[0], "pilot_reduce".c_str()), "pilot_reduce")
+    d.fk = fk[0]
+    d.fr = fr[0]
+    return now() - a
+
+def launch_kernel(d: Dev, book: int, n0: int, count: int, partials: int, perpol: int, disc: int, errinfo: int):
+    if d.kind == "cpu":
+        f = Function[[cobj, int, i32, i32, cobj, cobj, cobj, cobj], i32](d.fk)
+        f(iptr(book).as_byte(), n0, i32(count), i32(T), iptr(partials).as_byte(),
+          iptr(perpol).as_byte(), iptr(disc).as_byte(), iptr(errinfo).as_byte())
+        return
+    vals = Ptr[int](8)
+    vals[0] = book
+    vals[1] = n0
+    i32s = Ptr[i32](2)
+    i32s[0] = i32(count)
+    i32s[1] = i32(T)
+    vals[2] = partials
+    vals[3] = perpol
+    vals[4] = disc
+    vals[5] = errinfo
+    args = Ptr[cobj](8)
+    args[0] = (vals + 0).as_byte()
+    args[1] = (vals + 1).as_byte()
+    args[2] = (i32s + 0).as_byte()
+    args[3] = (i32s + 1).as_byte()
+    args[4] = (vals + 2).as_byte()
+    args[5] = (vals + 3).as_byte()
+    args[6] = (vals + 4).as_byte()
+    args[7] = (vals + 5).as_byte()
+    nb = (count + 127) // 128
+    L = Function[[cobj, u32, u32, u32, u32, u32, u32, u32, cobj, Ptr[cobj], Ptr[cobj]], i32](sym(d.h, "cuLaunchKernel"))
+    chk(L(d.fk, u32(nb), u32(1), u32(1), u32(128), u32(1), u32(1), u32(0), cobj(), args, Ptr[cobj]()), "pilot_kernel launch")
+
+def launch_reduce(d: Dev, partials: int, nblocks: int, totals: int):
+    if d.kind == "cpu":
+        f = Function[[cobj, i32, i32, cobj], i32](d.fr)
+        f(iptr(partials).as_byte(), i32(nblocks), i32(T), iptr(totals).as_byte())
+        return
+    vals = Ptr[int](2)
+    vals[0] = partials
+    vals[1] = totals
+    i32s = Ptr[i32](2)
+    i32s[0] = i32(nblocks)
+    i32s[1] = i32(T)
+    args = Ptr[cobj](4)
+    args[0] = (vals + 0).as_byte()
+    args[1] = (i32s + 0).as_byte()
+    args[2] = (i32s + 1).as_byte()
+    args[3] = (vals + 1).as_byte()
+    g = (NQ * T + 255) // 256
+    L = Function[[cobj, u32, u32, u32, u32, u32, u32, u32, cobj, Ptr[cobj], Ptr[cobj]], i32](sym(d.h, "cuLaunchKernel"))
+    chk(L(d.fr, u32(g), u32(1), u32(1), u32(256), u32(1), u32(1), u32(0), cobj(), args, Ptr[cobj]()), "pilot_reduce launch")
+
+# ------------------------------------------------------------------------------------------- one book
+def run_book(d: Dev, dbook: int, N: int, C: int, partials: int, totals: int, perpol: int, disc: int, errinfo: int) -> int:
+    # every chunk: one main-kernel launch and one reduce launch; returns the number of launches
+    dzero(d, totals, NQ * T * 8)
+    e0 = Ptr[int](4)
+    e0[0] = 0
+    e0[1] = 0
+    e0[2] = 9223372036854775807
+    e0[3] = 0
+    h2d(d, errinfo, Ptr[byte](e0.as_byte()), 32)
+    n0 = 0
+    launches = 0
+    while n0 < N:
+        cnt = min(C, N - n0)
+        launch_kernel(d, dbook, n0, cnt, partials, perpol + (n0 * NQ * T * 8 if perpol else 0),
+                      disc + (n0 * NDISC * T * 8 if disc else 0), errinfo)
+        launch_reduce(d, partials, (cnt + 127) // 128, totals)
+        launches += 2
+        n0 += cnt
+    dsync(d)
+    return launches
+
+def main():
+    mode = sys.argv[1]
+    if mode == "compile":
+        print(nvrtc_compile(sys.argv[2], sys.argv[3], sys.argv[4]))
+        return
+    path, inputs, book, out = sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
+    reps = int(sys.argv[6])
+    shipped = book == "shipped"
+    N = P if shipped else (TIMING if book == "timing" else int(book))
+    d = dev_open(mode, path)
+    compile_s = load_module(d, path)
+    B = materialise(inputs, N)
+    # upload: the book's arrays, then the Book struct (rows, then one pointer per array, in FIELDS order)
+    a = now()
+    daddr: list[int] = []
+    for k in range(len(B.bufs)):
+        x = dalloc(d, B.sizes[k])
+        h2d(d, x, B.bufs[k], B.sizes[k])
+        daddr.append(x)
+    hb = Ptr[int](1 + len(daddr))
+    hb[0] = N
+    for k in range(len(daddr)):
+        hb[1 + k] = daddr[k]
+    dbook = dalloc(d, 8 * (1 + len(daddr)))
+    h2d(d, dbook, Ptr[byte](hb.as_byte()), 8 * (1 + len(daddr)))
+    dsync(d)
+    h2d_s = now() - a
+    # chunk: a first chunk of 8,192 timed, scaled to about 0.25 s per launch, clamped to [1,024, 262,144]
+    totals = dalloc(d, NQ * T * 8)
+    errinfo = dalloc(d, 32)
+    perpol = dalloc(d, N * NQ * T * 8) if shipped else 0
+    disc = dalloc(d, N * NDISC * T * 8 + 8) if shipped else 0
+    C = 262144
+    if not shipped and d.kind == "cuda":
+        c0 = min(8192, N)
+        p0 = dalloc(d, ((c0 + 127) // 128) * NQ * T * 8)
+        run_book(d, dbook, c0, c0, p0, totals, 0, 0, errinfo)     # first launch: one-time costs, not timed
+        a = now()
+        run_book(d, dbook, c0, c0, p0, totals, 0, 0, errinfo)
+        dt = now() - a
+        dfree(d, p0, ((c0 + 127) // 128) * NQ * T * 8)
+        C = int(float(c0) * 0.25 / dt) if dt > 0 else 262144
+    if d.kind == "cpu":
+        C = 8192
+    C = max(1024, min(262144, (C // 128) * 128))
+    C = min(C, ((N + 127) // 128) * 128)
+    partials = dalloc(d, ((C + 127) // 128) * NQ * T * 8)
+    a = now()
+    launches = run_book(d, dbook, N, C, partials, totals, perpol, disc, errinfo)
+    warm = now() - a
+    runs: list[float] = []
+    for k in range(reps):
+        a = now()
+        run_book(d, dbook, N, C, partials, totals, perpol, disc, errinfo)
+        runs.append(now() - a)
+    best = min(runs) if runs else warm
+    # copy back: totals (and per-policy results for the shipped book)
+    a = now()
+    tot = Ptr[float](NQ * T)
+    d2h(d, Ptr[byte](tot.as_byte()), totals, NQ * T * 8)
+    ei = Ptr[int](4)
+    d2h(d, Ptr[byte](ei.as_byte()), errinfo, 32)
+    if shipped:
+        res = Ptr[float](N * NQ * T)
+        d2h(d, Ptr[byte](res.as_byte()), perpol, N * NQ * T * 8)
+        dd = Ptr[int](N * NDISC * T + 1)
+        d2h(d, Ptr[byte](dd.as_byte()), disc, N * NDISC * T * 8)
+    d2h_s = now() - a
+    if shipped:
+        outp = out + "/" + SHIPPED_OUT
+        write_bytes(outp, Ptr[byte](res.as_byte()), N * NQ * T * 8)
+        write_bytes(out + "/discrete_shipped.bin", Ptr[byte](dd.as_byte()), N * NDISC * T * 8)
+    else:
+        outp = out + "/" + (TIMING_OUT if book == "timing" else "totals_" + str(N) + ".bin")
+        write_bytes(outp, Ptr[byte](tot.as_byte()), NQ * T * 8)
+    first = "null" if ei[0] == 0 else str(ei[2])
+    cell = "null" if ei[0] == 0 else str(ei[3])
+    print('{"device": "' + d.name + '", "policies": ' + str(N) + ', "compile_s": ' + str(compile_s)
+          + ', "h2d_s": ' + str(h2d_s) + ', "warmup_s": ' + str(warm) + ', "runs_s": [' + ", ".join(str(x) for x in runs)
+          + '], "best_s": ' + str(best) + ', "d2h_s": ' + str(d2h_s) + ', "peak_device_mb": ' + str(float(d.peak) / 1048576.0)
+          + ', "chunk": ' + str(C) + ', "launches": ' + str(launches) + ', "policies_per_s": '
+          + str(float(N) / best if best > 0 else 0.0) + ', "errors": {"policies": ' + str(ei[0]) + ', "flags": ' + str(ei[1])
+          + ', "first_policy": ' + first + ', "first_cell_id": ' + cell + '}, "out": "' + outp + '"}')
+
+if __name__ == "__main__":
+    main()

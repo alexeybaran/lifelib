@@ -1,0 +1,156 @@
+# pio: small native I/O helpers shared by every Codon program of the pilot.
+# Binary files are raw little-endian float64 / int64 without header.
+import json
+
+from C import fopen(cobj, cobj) -> cobj
+from C import fclose(cobj) -> i32
+from C import fread(cobj, int, int, cobj) -> int
+from C import fwrite(cobj, int, int, cobj) -> int
+from C import fseek(cobj, int, i32) -> i32
+from C import ftell(cobj) -> int
+from C import strtod(cobj, Ptr[cobj]) -> float
+
+def _open(path: str, mode: str) -> cobj:
+    f = fopen(path.c_str(), mode.c_str())
+    if not f:
+        raise IOError("cannot open " + path)
+    return f
+
+def file_size(path: str) -> int:
+    f = _open(path, "rb")
+    fseek(f, 0, i32(2))
+    n = ftell(f)
+    fclose(f)
+    return n
+
+def read_f64(path: str) -> list[float]:
+    n = file_size(path) // 8
+    xs = [0.0] * n
+    f = _open(path, "rb")
+    got = fread(xs._ptr.as_byte(), 8, n, f)
+    fclose(f)
+    if got != n:
+        raise IOError("short read " + path)
+    return xs
+
+def read_i64(path: str) -> list[int]:
+    n = file_size(path) // 8
+    xs = [0] * n
+    f = _open(path, "rb")
+    got = fread(xs._ptr.as_byte(), 8, n, f)
+    fclose(f)
+    if got != n:
+        raise IOError("short read " + path)
+    return xs
+
+def read_u8(path: str) -> list[int]:
+    n = file_size(path)
+    buf = Ptr[u8](n + 1)
+    f = _open(path, "rb")
+    got = fread(buf.as_byte(), 1, n, f)
+    fclose(f)
+    if got != n:
+        raise IOError("short read " + path)
+    return [int(buf[i]) for i in range(n)]
+
+def write_f64(path: str, xs: list[float]):
+    f = _open(path, "wb")
+    fwrite(xs._ptr.as_byte(), 8, len(xs), f)
+    fclose(f)
+
+def read_text(path: str) -> str:
+    # chunked fread: works for /proc files too (their size reads as 0)
+    f = _open(path, "rb")
+    cap = 1 << 16
+    buf = Ptr[byte](cap)
+    n = 0
+    while True:
+        got = fread((buf + n), 1, cap - n, f)
+        n += got
+        if n < cap:
+            break
+        nb = Ptr[byte](2 * cap)
+        for i in range(n):
+            nb[i] = buf[i]
+        buf = nb
+        cap = 2 * cap
+    fclose(f)
+    return str(buf, n)
+
+def write_text(path: str, s: str):
+    with open(path, "w") as f:
+        f.write(s)
+
+def load_json(path: str):
+    return json.loads(read_text(path))
+
+def fromhex(s: str) -> float:
+    # C strtod reads C99 hex floats, the format of Python's float.hex()
+    return strtod(s.c_str(), Ptr[cobj]())
+
+def frepr(x: float) -> str:
+    # shortest repr that round-trips (Codon's float formatting). Not C snprintf: a variadic
+    # C function declared through `from C import` does not receive float arguments reliably.
+    s = str(x)
+    if float(s) != x:
+        raise ValueError("float repr does not round-trip")
+    return s
+
+def fhex(x: float) -> str:
+    # Python float.hex() format for finite numbers
+    if x == 0.0:
+        return "-0x0.0p+0" if str(x).startswith("-") else "0x0.0p+0"
+    b = Ptr[int](Ptr[float](__ptr__(x)).as_byte())[0]
+    sign = "-" if b < 0 else ""
+    e = (b >> 52) & 0x7ff
+    m = b & 0xfffffffffffff
+    lead = 1
+    if e == 0:
+        lead = 0
+        e = -1022
+    else:
+        e = e - 1023
+    digs = "0123456789abcdef"
+    s = ""
+    for k in range(13):
+        s = s + digs[(m >> (48 - 4 * k)) & 0xf]
+    es = ("+" if e >= 0 else "-") + str(abs(e))
+    return sign + "0x" + str(lead) + "." + s + "p" + es
+
+def jnum(x) -> str:
+    # JSON number or null
+    if x is None:
+        return "null"
+    return frepr(float(x))
+
+from C import getrusage(i32, cobj) -> i32
+def peak_rss_mb() -> float:
+    # VmHWM from /proc/self/status
+    for line in read_text("/proc/self/status").split("\n"):
+        if line.startswith("VmHWM:"):
+            parts = line.split()
+            return float(int(parts[1])) / 1024.0
+    return -1.0
+
+def loadavg() -> float:
+    return float(read_text("/proc/loadavg").split()[0])
+
+def ncores() -> int:
+    n = 0
+    for line in read_text("/proc/cpuinfo").split("\n"):
+        if line.startswith("processor"):
+            n += 1
+    return n
+
+from C import clock_gettime(i32, Ptr[int]) -> i32
+def now() -> float:
+    # wall clock via an external C call, so the optimiser cannot merge or move two readings
+    ts = Ptr[int](2)
+    clock_gettime(i32(1), ts)   # CLOCK_MONOTONIC
+    return float(ts[0]) + float(ts[1]) * 1e-9
+
+def rss_now_mb() -> float:
+    for line in read_text("/proc/self/status").split("\n"):
+        if line.startswith("VmRSS:"):
+            return float(int(line.split()[1])) / 1024.0
+    return -1.0

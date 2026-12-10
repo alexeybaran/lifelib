@@ -1,0 +1,621 @@
+# cpp (the C/C++ candidate): back-end report
+
+Platform id `cpp`, folder `backends/cpp/`. It replaces the modelx incumbent as a candidate (owner's decision). The
+Python-hosted entry `backends/python/` stays as an extra entry: the same kernels under a Python host. It is not a
+candidate.
+
+Numbers marked "cloud" were measured on the agent's machine (4 cores, Intel Xeon 2.30 GHz, no GPU) by
+`cloud_runs.sh`; their JSON is in `results/cloud/`. The laptop numbers come from the runner.
+
+## Summary
+
+- **No GPU execution was done in the cloud.**
+- **No Python at run time.** Each model and precision builds one C++ program, `build/MODEL/PREC/bin/pilot`. It:
+  - reads the prepared inputs (`data.json`, `data/*.bin`) and the schedule-derived metadata compiled into it
+    (`meta.h`);
+  - runs the CPU loop form on OpenMP workers;
+  - runs the GPU form through NVIDIA's own C interfaces: NVRTC compiles the generated kernel, the CUDA driver API
+    loads it, uploads the book, launches the chunks and the reduction, and copies back;
+  - writes the same output files as before.
+
+  Python runs only at build time, as `gen.py` (schedule → `model.h`, `meta.h`), as on every platform. The pilot's
+  checkers and precision test are Python scripts of the pilot; `gpu-check-cpu` calls them as external tools.
+- Delivered for MYGA, ULSG and VA, each in `f64`, `f32` and `mixed`:
+  - **Loop form.** All f64 checks pass, shipped and timing books, 1 and 4 workers.
+  - **GPU form, checked without a GPU:**
+    - NVRTC → PTX (compute_86);
+    - nvJitLink → sm_86 cubin, with registers, stack and spills;
+    - the kernel's per-thread code run on the CPU in the GPU's block and reduction order (C++ shim). f64 passes
+      every checker; f32 and mixed are judged by the precision test.
+  - **Precision tests** (against this back end's own f64), loop and GPU form: all PASS except ULSG f32, which fails
+    (iii) at 4.82e-3, as `PRECISION.md` predicts. ULSG mixed passes.
+  - **Asset step** in direct style, C++ (`asset/`): checker PASS; warm run 0.041 s on 1 worker.
+- **The GPU route is native: `cuda-cpp-native`.** CUDA C++ is this platform's own language. The kernel is the
+  generated C/C++ bodies compiled as CUDA C++, and the host is C++ calling NVIDIA's C APIs (NVRTC, CUDA driver).
+  There is no foreign host language and no binding layer in between, as there was with CuPy for Python or with
+  ILGPU for .NET.
+- **Missing:** any run on a GPU (`gpu-run` is written and compiled, not executed; in the cloud it reports that
+  `libcuda.so.1` is absent).
+- **Stage 2 (DV01)** is done: see the section "Stage 2: DV01" at the end.
+
+## Tool chain
+
+| item | value |
+|---|---|
+| language and version | C++17 (`-std=gnu++17`), standard library only; the generated model code is in the common subset of C and C++ (plain functions, structs, arrays, one typedef per precision, no templates) |
+| CPU compiler and flags (FMA contraction, fast-math) | g++ 13.3.0 (Ubuntu 24.04): `-std=gnu++17 -O3 -march=native -fno-fast-math -fopenmp`. **FMA contraction at GCC's default**: `-ffp-contract=fast` in the GNU dialects, so with `-march=native` on an FMA machine, multiply–add pairs may be fused (BACKEND-SPEC 6a). No fast-math; GCC does not reassociate without it |
+| parallel mechanism for W workers | OpenMP threads: `#pragma omp for schedule(dynamic, 1)` over tasks (the shared counter); a task = `clamp(ceil(N/(8W)), 64, 4096)` consecutive policies; per-worker float64 totals added in worker order; W = 1 is a plain loop with no parallel machinery |
+| GPU route; library and version | `cuda-cpp-native`: NVRTC 13.0.88 (C API) compiles `kernel.cu` for the device's `sm_XX` to a cubin at run time; the CUDA driver API (`cuModuleLoadData`, `cuLaunchKernel`, `cuMemcpy*`) runs it. Both are loaded with `dlopen`, so the program has no link-time CUDA dependency |
+| GPU compiler and FMA setting | NVRTC 13.0.88: `--gpu-architecture=compute_86` (check) or `sm_<device>` (run), `-std=c++17`. **FMA contraction at NVRTC's default** (`--fmad=true`); no fast-math options (`--use_fast_math` not given). nvJitLink 13.0.88 assembles the sm_86 cubin for the check |
+| CUDA version needed; driver-only or Toolkit | driver supporting CUDA 13.0 or newer (WSL2: the Windows driver). No Toolkit: NVRTC and nvJitLink come from NVIDIA's wheels, used only as a download source by `setup.sh` (or from NVIDIA's WSL-Ubuntu repository, `cuda-nvrtc-13-0`) |
+| `pow` used (CPU, GPU) | CPU: glibc `pow`/`powf`; GPU: CUDA's `pow`/`powf`; behind `pyrt.h`'s error-flag checks (section 7 flags stay as written) |
+| `round` | native (BACKEND-SPEC 6a): `round(x, n)` = `nearbyint(x·10ⁿ)/10ⁿ` (half to even; n ≤ 22); `round(x)` = `nearbyint`. Integer `//` and `%` are Python's (floor) |
+| how the code is produced, and its size | `gen.py` (460 lines, Python standard library, build time) writes `model.h` (MYGA 1,967, ULSG 1,734, VA 4,339 lines) and `meta.h` per model and precision. Hand-written: the host 1,082 lines (`host/pilot.cpp` 491, `common.h` 258, `cudadyn.h` 226, `json.h` 107); the runtime 237 (`pyrt.h` 166 built-ins, `kernel_driver.cuh` 71 GPU driver); `run.sh` 60, `setup.sh` 65 |
+
+**Depends on, at build time:** g++ (13.3 used) with libgomp; python3 (standard library only) for `gen.py`.
+**At run time:** the host program; libstdc++, libgomp, libm, libc; for the GPU commands `libnvrtc.so.13` (with
+its builtins library) and `libcuda.so.1`; for `gpu-check-cpu`, also `libnvJitLink.so.13`, plus python3 with NumPy
+for the pilot's checkers (not part of the back end).
+
+**Build times per model (cloud):** generate 0.04–0.07 s; compile 3.9–4.1 s (MYGA, ULSG), 4.9–5.2 s (VA); link
+0.06–0.07 s. NVRTC to PTX: MYGA 1.2–1.4 s, ULSG 0.5 s, VA 6.1–6.4 s.
+
+## Correctness (cloud)
+
+### Loop form (cloud CPU, 4 cores; timing book; best of 3 after a warm-up)
+
+| model | precision | build s (generate + compile + link) | shipped check (1 worker) | timing check (4 workers) | 1 worker s | 4 workers s | policies/s (4) |
+|---|---|---|---|---|---|---|---|
+| myga | f64 | 0.05 + 4.1 + 0.07 | PASS, 110874/110880 bit-eq | PASS, 2965/7920 bit-eq | 0.755 | 0.203 | 55,109 |
+| myga | f32 | 0.05 + 4.1 + 0.06 | FAIL (f64 tolerance; see the precision tests), 54971/110880 bit-eq | FAIL (f64 tolerance; see the precision tests), 2952/7920 bit-eq | 0.544 | 0.143 | 78,271 |
+| myga | mixed | 0.05 + 3.9 + 0.06 | FAIL (f64 tolerance; see the precision tests), 54971/110880 bit-eq | FAIL (f64 tolerance; see the precision tests), 2952/7920 bit-eq | 0.531 | 0.143 | 78,446 |
+| ulsg | f64 | 0.05 + 3.9 + 0.06 | PASS, 100617/102195 bit-eq | PASS, 6222/11355 bit-eq | 0.489 | 0.128 | 70,356 |
+| ulsg | f32 | 0.04 + 4.0 + 0.06 | FAIL (f64 tolerance; see the precision tests), 81834/102195 bit-eq | FAIL (f64 tolerance; see the precision tests), 6184/11355 bit-eq | 0.391 | 0.105 | 86,055 |
+| ulsg | mixed | 0.04 + 3.9 + 0.07 | FAIL (f64 tolerance; see the precision tests), 81834/102195 bit-eq | FAIL (f64 tolerance; see the precision tests), 6184/11355 bit-eq | 0.425 | 0.108 | 83,386 |
+| va | f64 | 0.06 + 5.2 + 0.07 | PASS, 336758/338100 bit-eq | PASS, 3526/14700 bit-eq | 1.318 | 0.356 | 18,679 |
+| va | f32 | 0.07 + 5.2 + 0.07 | FAIL (f64 tolerance; see the precision tests), 225952/338100 bit-eq | FAIL (f64 tolerance; see the precision tests), 3385/14700 bit-eq | 1.276 | 0.336 | 19,761 |
+| va | mixed | 0.06 + 4.9 + 0.07 | FAIL (f64 tolerance; see the precision tests), 225952/338100 bit-eq | FAIL (f64 tolerance; see the precision tests), 3385/14700 bit-eq | 1.231 | 0.334 | 19,877 |
+
+### GPU form checked without a GPU (`gpu-check-cpu`)
+
+| model | precision | NVRTC -> PTX | sm_86 cubin: registers, stack, spills | shipped (CPU run, GPU order) | timing (CPU run, GPU order) | precision test |
+|---|---|---|---|---|---|---|
+| myga | f64 | ok (214 KB, 1.421 s) | 255 regs, 1528 B stack, 96 B spill | PASS 110880/110880 in tol, 110874 bit-eq; max rel 8.188e-17 | PASS 7920/7920 in tol, 2963 bit-eq; max rel 1.409e-13 | (reference) |
+| myga | f32 | ok (195 KB, 1.223 s) | 250 regs, 936 B stack, 0 B spill | 81095/110880 in tol, 54971 bit-eq; max rel 2.069e-05 | 3354/7920 in tol, 2952 bit-eq; max rel 1.795e-05 | precision myga: PASS |
+| myga | mixed | ok (195 KB, 1.170 s) | 250 regs, 936 B stack, 0 B spill | 81095/110880 in tol, 54971 bit-eq; max rel 2.069e-05 | 3354/7920 in tol, 2952 bit-eq; max rel 1.795e-05 | precision myga: PASS |
+| ulsg | f64 | ok (123 KB, 0.494 s) | 250 regs, 1824 B stack, 0 B spill | PASS 102195/102195 in tol, 100617 bit-eq; max rel 9.101e-15 | PASS 11355/11355 in tol, 6203 bit-eq; max rel 9.198e-14 | (reference) |
+| ulsg | f32 | ok (116 KB, 0.470 s) | 218 regs, 1056 B stack, 0 B spill | 85347/102195 in tol, 81834 bit-eq; max rel 4.222e-04 | 6448/11355 in tol, 6184 bit-eq; max rel 2.355e-04 | precision ulsg: FAIL |
+| ulsg | mixed | ok (116 KB, 0.473 s) | 218 regs, 1064 B stack, 0 B spill | 85347/102195 in tol, 81834 bit-eq; max rel 3.078e-05 | 6448/11355 in tol, 6184 bit-eq; max rel 2.522e-05 | precision ulsg: PASS |
+| va | f64 | ok (669 KB, 6.401 s) | 152 regs, 4888 B stack, 0 B spill | PASS 338100/338100 in tol, 336758 bit-eq; max rel 2.049e-16 | PASS 14700/14700 in tol, 3534 bit-eq; max rel 7.686e-14 | (reference) |
+| va | f32 | ok (649 KB, 6.280 s) | 144 regs, 2888 B stack, 0 B spill | 258236/338100 in tol, 225952 bit-eq; max rel 1.461e-04 | 4612/14700 in tol, 3385 bit-eq; max rel 1.689e-05 | precision va: PASS |
+| va | mixed | ok (649 KB, 6.514 s) | 144 regs, 2888 B stack, 0 B spill | 258236/338100 in tol, 225952 bit-eq; max rel 1.461e-04 | 4612/14700 in tol, 3385 bit-eq; max rel 1.689e-05 | precision va: PASS |
+
+### Precision tests (against this back end's own f64)
+
+| model | form | variant | (i) monthly totals | (ii) cash-flow sums | (iii) state per policy | (iv) discrete | result |
+|---|---|---|---|---|---|---|---|
+| myga | loop | f32 | PASS 1.40e-04 | PASS 9.43e-06 | PASS 2.14e-05 | PASS  | PASS |
+| myga | GPU (CPU run) | f32 | PASS 1.40e-04 | PASS 9.43e-06 | PASS 2.14e-05 | PASS  | PASS |
+| myga | loop | mixed | PASS 1.40e-04 | PASS 9.43e-06 | PASS 2.14e-05 | PASS  | PASS |
+| myga | GPU (CPU run) | mixed | PASS 1.40e-04 | PASS 9.43e-06 | PASS 2.14e-05 | PASS  | PASS |
+| ulsg | loop | f32 | PASS 4.94e-04 | PASS 3.50e-06 | FAIL 4.82e-03 | PASS  | FAIL |
+| ulsg | GPU (CPU run) | f32 | PASS 4.94e-04 | PASS 3.50e-06 | FAIL 4.82e-03 | PASS  | FAIL |
+| ulsg | loop | mixed | PASS 1.21e-04 | PASS 3.50e-06 | PASS 1.29e-04 | PASS  | PASS |
+| ulsg | GPU (CPU run) | mixed | PASS 1.21e-04 | PASS 3.50e-06 | PASS 1.29e-04 | PASS  | PASS |
+| va | loop | f32 | PASS 1.35e-04 | PASS 3.95e-06 | PASS 1.79e-05 | PASS  | PASS |
+| va | GPU (CPU run) | f32 | PASS 1.35e-04 | PASS 3.95e-06 | PASS 1.79e-05 | PASS  | PASS |
+| va | loop | mixed | PASS 1.35e-04 | PASS 3.95e-06 | PASS 1.79e-05 | PASS  | PASS |
+| va | GPU (CPU run) | mixed | PASS 1.35e-04 | PASS 3.95e-06 | PASS 1.79e-05 | PASS  | PASS |
+
+The f32 and mixed checker lines are information: the checker's float64 tolerance is not the binary32 test. MYGA and
+VA have empty double sets, so their mixed build equals f32.
+
+**Bit-equal counts are information** (spec 6a). With FMA contraction at GCC's default, a few f64 values move in the
+last bits: MYGA shipped 110,874 of 110,880 bit-equal, ULSG 100,617 of 102,195, VA 336,758 of 338,100, all within
+tolerance. The Python-hosted entry, compiled with `-ffp-contract=off`, is bit-equal on all three. **Against the
+reference interpreter (`PRECISION.md`):** ULSG f32 (iii) 4.82e-3 at the same place (`sg_pp`, policy 2, month 731);
+the runner repeats the tests against the reference f64.
+
+### Asset step (direct style, `asset/`)
+
+`asset/asset_step.cpp` (412 lines, C++17, standard library only) is a line-for-line port of the incumbent
+prototype's Cython. It reads `INPUTS/asset`, runs the five trial amounts and the 40-step bisection, and writes
+`asset_months.bin`, `asset_units.bin`, `asset_solve.json` and `timing_asset.json`. `asset/build.sh` builds, runs and
+checks it (`check_outputs.py asset`).
+
+| build | months | units | solve | warm run, 1 worker (cloud) |
+|---|---|---|---|---|
+| default flags (FMA contraction at GCC's default) | 102,000/102,000 in tolerance, 56,560 bit-equal | 1,125/1,125, 904 bit-equal | bit-equal | 0.041 s (first run 0.043 s; inputs 0.03 s) |
+| `PILOT_ASSET_CONTRACT=off` (`-ffp-contract=off`) | 102,000/102,000, all bit-equal | 1,125/1,125, all bit-equal | bit-equal | 0.042 s |
+
+## Verification without a GPU (`gpu-check-cpu`)
+
+- **Verified:** for each model and precision:
+  - NVRTC (called from the C++ program) compiles the generated kernel to PTX for compute_86;
+  - nvJitLink assembles it into an sm_86 cubin. Registers, stack and spills are in the table above. MYGA f64 spills
+    96 bytes at 255 registers; VA has the largest stack, 4,888 B per thread in f64.
+- **Verified:** the kernel's per-thread code (`PolInit`, `Month`, `Disc`, from the same `model.h`) on the CPU,
+  driven by the host's shim as `kernel_driver.cuh` drives it:
+  - blocks of 128 stepping through the months together;
+  - the warp tree 16, 8, 4, 2, 1, then the warps in order, into one float64 partial per block, quantity and month;
+  - the blocks added in block order.
+
+  f64 passes the shipped and timing checkers for all three models; f32 and mixed pass the precision tests as above.
+- **Not verified before the laptop:**
+  - `gpu-run` itself: NVRTC's compile for the device, `cuModuleLoadData`, uploads, chunked `cuLaunchKernel`, copies
+    back;
+  - the shuffles and barriers on the device;
+  - timings and `peak_device_mb`.
+
+  In the cloud, `gpu-run` returns `ok: false` with "cannot load libcuda.so.1"
+  (`results/cloud/gpu-run_myga_shipped_f32.json`).
+
+## Timings (cloud CPU only; the laptop table comes from the runner)
+
+The loop-form table above uses the timing book, best of 3 after a warm-up. A 100,000-policy MYGA book in f32 on 4
+workers takes 1.29 s (77,601 policies/s, cloud).
+
+The C++ host is 5–10% slower per worker than the Python-hosted entry on the same bodies (MYGA f64, 1 worker:
+0.745 s against 0.702 s, measured back to back; VA 1.265 s against 1.162 s). FMA contraction does not explain it:
+`-ffp-contract=off` gives 0.755 and 1.275 s. Nor does `-fno-strict-overflow` (one of CPython's extension flags):
+0.713 and 1.339 s. The remaining difference is the bodies compiled as C++ by g++ against C by gcc under CPython's
+flags; I did not investigate further.
+
+## Device memory per policy
+
+The kernel and the book layout are those of the Python-hosted entry:
+- book data, materialised per policy: MYGA 320 / 248 bytes (f64 / f32 build), ULSG 224 / 172, VA 432 / 316; shared
+  tables and scalars once;
+- partials per block of 128: Q·T·8 bytes, MYGA 63,360, ULSG 90,840, VA 117,600;
+- local memory per thread (the cubin's stack frame): MYGA 1,528 / 936 B, ULSG 1,824 / 1,056, VA 4,888 / 2,888
+  (f64 / f32).
+
+The chunk is chosen at run time, from a first chunk of 8,192, to about 0.25 s per launch (1,024 to 262,144 policies).
+
+## Differences from BACKEND-TASK.md and why
+
+- **One generated source** (`model.h`) serves the CPU loop (compiled as C++ into the host), the GPU kernel (CUDA C++,
+  `PILOT_GPU`) and the shim. Only `pyrt.h`'s macros differ.
+- **The CUDA libraries are loaded with `dlopen`**, not linked. The same program runs the CPU loop on a machine
+  without CUDA, and the GPU commands name the missing library. The prototypes are declared in `cudadyn.h`, so no
+  CUDA headers are needed at build time.
+- **The GPU run compiles for the device's own architecture** (`sm_XX`, a cubin), so the driver does no PTX JIT;
+  `compile_s` is NVRTC plus `cuModuleLoadData`.
+- **The checkers run as external tools** from `gpu-check-cpu` (`PILOT_PYTHON`, default `python3`).
+- **FMA contraction** is at each tool chain's default, as section 6a allows (stated above).
+
+## Open points for the coordinator
+
+- `gpu-run` has never executed. On the laptop it needs a driver for CUDA 13.0 or newer; under WSL2, `libcuda.so.1`
+  comes from the Windows driver. Run `./run.sh gpu-check-cpu MODEL f64` before f32 and mixed: it builds the f64
+  outputs that the precision test reads.
+- `setup.sh` takes NVRTC and nvJitLink 13.0.88 from NVIDIA's PyPI wheels, used only as a download source: fetched
+  with the Python standard library, sha256 checked, shared libraries unpacked into `.deps/lib`. It needs no pip.
+  The alternative from NVIDIA's WSL-Ubuntu CUDA repository is written in the script's header. Tested in the cloud,
+  apart from the apt step, since g++ was present.
+
+
+## Worker buffers and false sharing (coordinator's check)
+
+Each worker's buffers belong to that worker:
+- its float64 totals, and DV01's base cash flows;
+- its error record, and DV01's largest horizon.
+
+They sit in a `WorkerBuf` (`host/common.h`):
+- the struct is `alignas(64)` and padded to whole cache lines;
+- the totals are a separate `aligned_alloc(64)` block, padded to whole lines;
+- each worker allocates and zeroes its own buffer inside the parallel region, so the pages are first touched by the
+  thread that uses them;
+- the model's `State` and `v_State` (with their rings) are `alignas(64)` locals on the worker's own stack. They were
+  stack locals before too.
+
+Results are unchanged: checkers PASS, totals summed in worker order. Speed-up from 1 to 4 workers, f64, cloud
+(4 cores), best of 3 (`results/cloud/speedup/`):
+
+| model | book | 1 worker s | 4 workers s | speed-up | before (shared arrays) |
+|---|---|---|---|---|---|
+| MYGA | timing (11,200) | 0.679 | 0.175 | 3.89× | 0.755 / 0.203 = 3.72× |
+| ULSG | timing (9,000) | 0.450 | 0.110 | 4.11× | 0.489 / 0.128 = 3.82× |
+| VA | timing (6,647) | 1.160 | 0.283 | 4.10× | 1.318 / 0.356 = 3.70× |
+| DV01 | twins1050 | 3.496 | 0.899 | 3.89× | 3.55 / 0.90 = 3.94× |
+
+There was little false sharing to remove. The states were already on the workers' stacks, and the shared arrays were
+the totals (Q × T doubles per worker, sharing at most one line at each boundary) and the error records, which are
+written only on an error. The 1-worker times in this run are also lower than in the first cloud run (MYGA 0.679 s
+against 0.755). That puts the C++ host on par with the Python-hosted entry (0.702 s). The earlier 5–10% gap was
+within this machine's run-to-run spread.
+
+
+# Native data layer (task P2 for the C/C++ candidate)
+
+`./run.sh data-prep MODEL OUT` prepares a model's data in C++ from the stored model folder
+(`pilot-package/models/<product>/`, its CSVs; `PILOT_MODELS` points at `pilot-package/models`). It writes
+`OUT/data.json` and `OUT/data/NAME.bin`: every input field the schedule names, with the same names, types and
+shapes. `loop-run`, `gpu-run` and `gpu-check-cpu` read that folder (`PILOT_DATA`; by default
+`build/MODEL/data`, prepared on first use). The old prepared folders (`round2/*-inputs`) are now read only by the
+checkers, for the scripts and the reference outputs. No ESG scenario is generated. JSON and checker outputs are in
+`results/cloud/dataprep/`.
+
+## The way taken
+
+Option 2 of P2, a native data layer written by hand. There is a general library, plus a builder per model that
+follows that model's `Data/__init__.py` formula by formula. Nothing in it is Python: the layer is C++17 with the
+standard library and its own JSON reader, and it is built by `run.sh` with g++ (`build/dataprep/dataprep`, 9.8 s
+from scratch).
+
+| part | file | lines |
+|---|---|---|
+| general: CSV reader (RFC 4180 quoting, BOM), typed columns with pandas' number and truth reading, sorted group keys (pandas' groupby order, numeric or text), column-major arrays, step fill, the prepared-folder writer and a shipped-file copy | `data/table.h` | 264 |
+| general: command line, `compare NEW OLD` | `data/main.cpp` | 93 |
+| general: JSON reader (shared with the host) | `host/json.h` | 107 |
+| MYGA builder (56 fields) | `data/myga.cpp` | 170 |
+| ULSG builder (43 fields) | `data/ulsg.cpp` | 140 |
+| VA builder (70 fields) | `data/va.cpp` | 293 |
+| DV01: MYGA's layer through a field filter, plus 2 shipped files (27 fields) | `data/dv01.cpp` | 29 |
+
+**What the builders do by hand**, for every model:
+- the `Data` constructs: column reads with type, 0/1 decodes of text values, `bool()` and `str.lower() == 'true'`
+  flags;
+- joins by key (numbered from 1 in sorted key order, or in order of first appearance where `Data` does that: VA's
+  fund sets);
+- arrays indexed by age, year or month, padded with NaN or 0.0 as `Data` pads them;
+- step-filled scenario arrays; `fillna`; the derived extents and counts.
+
+Nothing is translated automatically.
+
+**Checks kept** from `Data`'s refusing checks:
+- a missing file or column;
+- a key or integer column that is not a whole number below 2^53, refused with the file, column and row.
+
+All other checks are not reproduced: ranges, repeats and gaps in keys, opening-state consistency, and joins to
+missing keys (a missing join gives number 0, as `Data`'s `.get(key, 0)` does).
+
+## Results (cloud)
+
+**Fields against the old prepared folders** (`dataprep compare`, every field, value by value, NaN pattern
+included):
+
+| model | fields | bit-equal | max difference |
+|---|---|---|---|
+| MYGA | 56 | 56 | 0 |
+| ULSG | 43 | 43 | 0 |
+| VA | 70 | 70 | 0 |
+| DV01 | 27 | 27 | 0 |
+
+No CSV number parsed differently (g++'s `strtod` against pandas).
+
+**Checkers on runs that read the new data** (f64; `results/cloud/dataprep/check_*.txt`):
+- MYGA, ULSG, VA: shipped (1 worker) PASS, timing on 1 worker PASS, timing on 4 workers PASS. The bit-equal counts
+  are those of the old data (MYGA shipped 110,874/110,880).
+- DV01: shipped and twins1050 on 1 and 4 workers PASS, liability_pv and dv01 bit-equal.
+- `gpu-check-cpu myga f64` on the new data: PASS.
+
+**Prepare time** (cloud; inside the program / whole process, mean of 5):
+
+| model | prepare | process |
+|---|---|---|
+| MYGA | 0.8 ms | 5.5 ms |
+| ULSG | 0.7 ms | 4.8 ms |
+| VA | 2.4 ms | 8.6 ms |
+| DV01 | 1.5–1.8 ms | 4.9 ms |
+
+Build of the data layer: 9.8 s, once for all models. Run times are unchanged, for example VA timing on 1 worker
+1.10 s.
+
+**No Python at prepare or run time**, shown with `env -i` and a PATH of
+`bash sh env g++ as ld date awk tr tail find mkdir cp grep cat rm dirname head ls` (`python3` and `python` not
+found). On it:
+- the data layer was built from scratch;
+- `data-prep va` and `data-prep dv01` ran;
+- `loop-run va timing 4` and `loop-run dv01 twins1050 4` ran and pass their checkers;
+- `gpu-run va` reached the CUDA driver load, absent in the cloud (`results/cloud/dataprep/nopython_*.txt`).
+
+`loop-build` still runs `gen.py` (Python at build time, which the coordinator's rule allows). The checkers are the
+evaluator's Python tools.
+
+**DV01: fields from the data layer and fields shipped.**
+- From MYGA's data layer, the same CSVs (25 fields, all equal to the shipped DV01 inputs):
+  - point fields: `age_at_entry`, `av_pp_init`, `credit_rate_init`, `declared_rate_initial`, `duration_mth`,
+    `gmir`, `guar_period`, `is_annual_redeclare`, `is_rollover`, `mort_schedule`, `point_id`, `policy_count`,
+    `premium`, `premium_tax_rate`, `wd_schedule_number`;
+  - tables: `mort_age_firsts`, `mort_age_lasts`, `mort_table_array`, `surr_charge_age_cap_array`,
+    `surr_charge_array`, `surr_charge_last_years`, `wd_amount_array`;
+  - scalars: `surr_charge_age_cap_first`, `surr_charge_age_cap_last`, `wd_last_mth`.
+- Shipped, copied as files from `round2/pilot-inputs/dv01`: `esg_P` (`esg_P.bin`, the ESG discount prices
+  [41, 601]) and `shock_key_months` (`data/shock_key_months.bin`).
+- Not data: `valuation_month` and `shock` (item parameters) and `imp_av_pp_open`, `imp_credit_rate_open`,
+  `imp_pols_if_open` (imports). The host program sets these per item; they are not in the Book.
+- The Python step `models/dv01/make_inputs.py` is no longer used by this back end.
+
+**Working time per model, in the order done.** These are approximate: the container restarted during the task and
+its clock reset.
+- MYGA with the general library: about 20 minutes. The library was most of it; the builder itself took about 8.
+- ULSG: about 8 minutes.
+- VA: about 12 minutes. It is the largest `Data`: unsorted fund-set numbering, three-key return scenarios and the
+  GAWA band search.
+- DV01: about 5 minutes.
+- Wiring into `run.sh` and the host, and the checks: about 10 minutes.
+
+# Stage 2: DV01 (nested level, BACKEND-SPEC 10)
+
+JSON in `results/cloud/dv01/` (`cloud_runs_dv01.sh`); the double-set search in `results/dv01/`.
+
+## Summary
+
+- **No GPU execution was done in the cloud.**
+- **Same commands**, with `MODEL` = `dv01` and `BOOK` = `shipped`, `twins1050` or N (policy n = shipped policy
+  n mod 14). The outputs are `liability_pv.bin`, `dv01.bin` and `cs01.bin`. The back end did not need a rewrite:
+  - `gen.py` emits both levels into one `model.h`: the policy level, and the valuation level prefixed `v_`. It
+    handles the loop start (`month.start`: ring slots and `hist` relative to it), item parameters and imports as
+    State fields set by a generated `v_SetItem`, and the import and result indices.
+  - `host/nested.h` (435 lines) adds the loop driver, the report, the GPU-order shim and the GPU host.
+  - `kernel_dv01.cuh` (138 lines) is the GPU driver of spec 10.
+- **f64 loop:** checker PASS on shipped and on twins1050 (1 and 4 workers). liability_pv (546 and 40,950 values)
+  and dv01 (36) are bit-equal; cs01 is within tolerance.
+- **f32 fails** DV01's precision test as the reference does. Shipped: liability_pv per policy 3.12e-5 (limit
+  1e-5), dv01 6.60e-2 and cs01 3.14e-1 of the book total (limit 1e-3), dv01 per policy 1.02e-1 (limit 1e-3).
+  twins1050: dv01 1.19e-1, cs01 8.76e-1.
+- **Mixed passes with a double set of 21 names.** Worst values: dv01 per policy 2.98e-4 (shipped), dv01 per close
+  1.70e-4 (twins1050), against 1e-3. The set and the reason for each member are below.
+- **GPU form**, the mapping of spec 10, checked without a GPU:
+  - a policy kernel, then an item kernel with one thread per (item, policy), item-major, then float64 block-partial
+    reductions;
+  - NVRTC and nvJitLink build it for all three precisions;
+  - the CPU run in GPU order passes the checker in f64. With CPU dv01, from the per-policy liability_pv in index
+    order, it passes on both books. With GPU dv01, from the device reductions, it passes on shipped and is 5.3e-8
+    relative on twins1050: outside the checker's 1e-9, far inside the precision test's 1e-3.
+- **Laptop book:** N = 32,000, from the cloud rate (below). Device memory is 499 bytes per policy with its 39 items.
+
+## Tool chain
+
+As stage 1. In addition:
+- `find_double_dv01.py`, a search tool using the Python standard library;
+- `dv01_double.txt`, the double set, which `run.sh` applies to `dv01 mixed` (`PILOT_DOUBLE` overrides it);
+- DV01's prepared inputs, made at build time by `models/dv01/make_inputs.py` when missing.
+
+## Correctness (cloud)
+
+| book | precision | liability_pv | dv01 | cs01 | checker |
+|---|---|---|---|---|---|
+| shipped, 1 worker | f64 | 546/546 bit-equal | 36/36 bit-equal | 36/36 in tolerance (3 bit-equal) | PASS |
+| twins1050, 1 worker | f64 | 40,950/40,950 bit-equal | 36/36 bit-equal | 36/36 in tolerance (max rel 5.5e-10) | PASS |
+| twins1050, 4 workers | f64 | 40,950/40,950 bit-equal | 36/36 bit-equal | 36/36 in tolerance (max rel 3.9e-9) | PASS |
+
+FMA contraction at GCC's default does not move a DV01 loop value: the f64 loop is bit-equal.
+
+**Precision test** (`precision_check.py dv01`, against this back end's f64):
+
+| variant | book | liability_pv per policy | liability_pv totals | dv01 per close/key | cs01 per close/key | dv01 per policy | result |
+|---|---|---|---|---|---|---|---|
+| f32 | shipped | FAIL 3.12e-5 | PASS 2.17e-6 | FAIL 6.60e-2 | FAIL 3.14e-1 | FAIL 1.02e-1 | FAIL |
+| f32 | twins1050 | FAIL 3.12e-5 | FAIL 2.34e-5 | FAIL 1.19e-1 | FAIL 8.76e-1 | FAIL 1.02e-1 | FAIL |
+| mixed | shipped | PASS 2.13e-7 | PASS 4.66e-8 | PASS 8.13e-5 | PASS 1.26e-6 | PASS 2.98e-4 | PASS |
+| mixed | twins1050 | PASS 2.13e-7 | PASS 1.69e-7 | PASS 1.70e-4 | PASS 4.73e-6 | PASS 1.16e-4 | PASS |
+
+The f32 values match `PRECISION.md`'s reference (3.10e-5, 7.33e-2, 3.05e-1, 1.03e-1). The GPU form run on the CPU
+gives the same verdicts (`gpu-check-cpu_dv01_*.json`).
+
+### The double set (mixed)
+
+`credit_rate, credit_rate_mth, av_pp, surr_value_pp, surr_benefit_pp, lapse_rate, lapse_rate_mth,
+pols_if_at_BEF_NB, pols_if_at_BEF_DECR, pols_if, pols_if_at_BEF_LAPSE, pols_lapse, pols_decr_LAPSE,
+claim_pp_LAPSE, withdrawals, claims_LAPSE, claims_ALL, net_cf, pv_acc, mkt_price, mkt_base_price`
+(21 of the valuation level's 78 floating names; the same names are double in the policy level where they occur).
+
+**How it was found** (`find_double_dv01.py`; every trial = build, shipped run, precision test):
+1. `find_double_set.py`'s method, every subset smallest first over the candidates of `PRECISION.md` and the ring
+   cells, finds nothing up to size 2 (37 subsets; the Python-hosted entry's
+   `results/dv01/double_search_size_le2.jsonl`). The best pair, `pv_acc` + `mkt_price`, brings cs01 to 4.3e-6 but
+   leaves dv01 at 8.0e-2.
+2. All 78 candidates double: passes (worst ratio 0.005 of a limit).
+3. Each candidate dropped alone from the full set, to find the necessary ones.
+4. The necessary ones alone failed (1.83 × a limit); greedy addition of the best candidate added `pols_if`.
+5. Elimination: each member dropped in turn, a drop kept if the set still passes.
+
+The result is **minimal**: dropping any one member fails, with the ratio to the limit shown below. It is not proven
+the smallest. Four of step 3's 78 trials failed to run because I edited `run.sh` while the search was running;
+step 5 dropped all four of those names.
+
+**Why each member is needed.** DV01 and CS01 are differences between a base item and a shocked item that agree to 4
+to 6 digits. Rounding in a quantity that does not depend on the shock is the same in both items and cancels. Rounding
+in a quantity that does depend on it does not cancel. So the members are the chain from the shocked curve to the
+present value:
+
+| member(s) | role | worst test ÷ limit without it |
+|---|---|---|
+| `pv_acc` | the present value, accumulated over up to 494 months | 328 |
+| `mkt_price`, `mkt_base_price` | discount factors. The shocked price is (base^(−12/tenor) + bump)^(−tenor/12): a 1 bp bump on an annual factor near 1.04 keeps only about 3 digits in binary32 | 44, 48 |
+| `credit_rate`, `credit_rate_mth` | the renewal credited rate follows the (shocked) market curve; it drives the account | 110, 110 |
+| `av_pp` | the account value, carried month to month (a ring) | 9.2 |
+| `lapse_rate`, `lapse_rate_mth` | dynamic lapse reacts to the shocked market rate; 1 − (1 − w)^(1/12) cancels in binary32 for small w | 5.7, 54 |
+| `pols_if_at_BEF_NB`, `pols_if_at_BEF_DECR`, `pols_if`, `pols_if_at_BEF_LAPSE`, `pols_lapse`, `pols_decr_LAPSE` | the in-force chain, carried (a ring) and decremented by the shock-dependent lapse | 61, 2.2, 1.8, 3.0, 2.1, 2.1 |
+| `surr_value_pp`, `surr_benefit_pp` | the surrender benefit, in the lapse haircut and the lapse claims | 1.9, 1.9 |
+| `claim_pp_LAPSE`, `claims_LAPSE`, `claims_ALL`, `withdrawals`, `net_cf` | the cash-flow lines that differ between the base and the shocked item | 1.9, 3.1, 3.3, 1.1, 5.3 |
+
+## Verification without a GPU (`gpu-check-cpu dv01 PREC`)
+
+- **NVRTC → PTX (compute_86) and nvJitLink → sm_86 cubin pass for f64, f32 and mixed:**
+
+  | kernel | f64 | f32 | mixed |
+  |---|---|---|---|
+  | `dv01_item` | 207 regs, 920 B stack | 114 regs, 584 B | 185 regs, 720 B |
+  | `dv01_policy` | 110 regs, 600 B | 80 regs, 416 B | 97 regs, 488 B |
+  | `dv01_reduce` | 37 regs | | |
+
+  No spills.
+- **The kernels' per-thread code on the CPU in GPU order** (`host/nested.h`, `dv_shim`):
+  - the policy kernel per policy;
+  - the item kernel per block of 128 (one item, 128 consecutive policies, item-major), stepping through the months
+    from the close's start month to the block's longest horizon;
+  - the base items' net_cf and every item's liability_pv through the warp tree and the warps in order;
+  - the blocks added in block order.
+
+  Results in f64:
+  - CPU dv01: checker PASS on shipped and twins1050 (liability_pv within 1.9e-15; contraction differs from the loop
+    build, so 13,500 of 40,950 are bit-equal);
+  - GPU dv01: PASS on shipped; on twins1050, 24 of 36 within the checker's 1e-9 (max 5.3e-8), precision test PASS
+    (5.3e-8 of a 1e-3 limit).
+
+  Mixed passes the precision test, f32 fails it, as in the loop.
+- **Not verified before the laptop:** `gpu-run` itself (three kernels per chunk through the driver API, copies),
+  and device timings.
+
+## Timings (cloud CPU, 4 cores; best of 3 after a warm-up; including the report)
+
+| book | workers | f64 s | f32 s | mixed s |
+|---|---|---|---|---|
+| shipped (14) | 1 | 0.042 | 0.027 | 0.049 |
+| twins1050 | 1 | 3.55 | 2.31 | 4.06 |
+| twins1050 | 4 | 0.90 | 0.57 | 1.03 |
+| N = 4,200 (n mod 14) | 4 | 3.32 (1,265 policies/s) | 2.20 | 3.71 |
+
+**What mixed costs against all-single on the CPU loop:**
+- **1.76× f32's time on 1 worker and 1.81× on 4** (twins1050);
+- also about 14% slower than f64, because 21 double names among 57 single ones means conversions at every
+  boundary.
+
+On the CPU, mixed buys nothing over f64. Its case is the GPU, where binary64 throughput is low on consumer parts.
+There, `dv01_item` in mixed needs 185 registers (f64 207, f32 114), which is not measured here.
+
+**Laptop book: N = 32,000** (policy n = shipped policy n mod 14).
+- **Sizing.** In the cloud, the N-book runs f64 at 1,265 policies/s on 4 workers, about 316 per core. On the
+  laptop's 8 workers, equal to 6 to 8 cloud cores, that is 1,900 to 2,530 policies/s, so 32,000 policies take
+  12.6 to 16.9 s.
+- If the laptop's cores are much faster than this 2.3 GHz Xeon's, take N = 15 s × the laptop's f64 rate on 8
+  workers (twins1050 runs about 8% slower per policy than the n mod 14 book).
+
+## Device memory per policy (with its 39 items)
+
+| item | bytes per policy |
+|---|---|
+| captured imports, `cap` (3 closes × 3 quantities, float64) | 72 |
+| `liability_pv` of the 39 items (float64), copied back | 312 |
+| block partials of liability_pv (39 per 128 policies) | 2.4 |
+| block partials of the base items' net_cf (3 × 600 per 128 policies) | 112.5 |
+| **total** | **499** |
+
+- The book is the 14 shipped rows of both levels, read as n mod 14, as the spec allows; per-policy data adds
+  nothing. A materialised book would add about 15 fields × 8 bytes per policy.
+- Local memory per thread (stack) is in the table above. It applies to resident threads, not to policies.
+- N = 32,000: about 16 MB in one chunk. The chunk size is `PILOT_DV01_CHUNK`, default 65,536 policies, so
+  65,536 × 39 = 2.6 million threads per item launch.
+
+## Differences from BACKEND-TASK.md and why
+
+- The GPU result's dv01 (from the device reductions) is written to `OUT/gpu_dv01/`. `OUT` itself holds the CPU dv01
+  (index order from the copied per-policy liability_pv), as spec 10 asks, so that it is bit-equal on the CPU.
+- cs01's j-sum is sequential (the spec's note allows it).
+- The double-set search is not exhaustive beyond size 2 (method above). A minimal set is reported, not a proven
+  minimum.
+
+## Open points for the coordinator
+
+- `gpu-run dv01` has never executed. Run `./run.sh gpu-check-cpu dv01 f64` before f32 and mixed (the precision
+  test's reference).
+- The double set is large because DV01's sensitivity runs through the whole shocked chain. A smaller set might
+  exist outside a greedy search. The ratios above show how far each member sits from its limit.
+
+# DV01 at 25 bp (`MODEL=dv01_25bp`, the scored DV01; lifelib 1773674)
+
+`schedule/dv01_25bp.json` differs from `dv01.json` only in the bump literal of `mkt_price`. The bump reaches the
+code through the schedule: `gen.py` writes `0.0025` into both levels' `mkt_price`, and nothing in the host or the
+kernels names a shock size. The data is DV01's: `data-prep dv01_25bp` gives the same 27 fields, bit-equal to the
+old folder. The checker is `reference/dv01_25bp_expected/check_outputs.py`, taken from the schedule's `check`
+block. JSON is in `results/cloud/dv01_25bp/`.
+
+**f64 loop** (cloud), all PASS:
+
+| book | workers | liability_pv | dv01 | cs01 | best s |
+|---|---|---|---|---|---|
+| shipped | 1 | 546/546 in tolerance (543 bit-equal) | 36/36 bit-equal | 36/36 (20 bit-equal) | 0.044 |
+| twins1050 | 1 | 40,950/40,950 (40,650 bit-equal) | 36/36 bit-equal | 36/36 (max rel 2.8e-12) | 3.64 |
+| twins1050 | 4 | 40,950/40,950 (40,650 bit-equal) | 36/36 bit-equal | 36/36 (max rel 1.4e-10) | 0.93 |
+
+The reference interpreter computes without FMA. GCC's default contraction moves 3 of 546 liability_pv values in the
+last bit (max rel 2.9e-16).
+
+**GPU form, f64, checked on the CPU:**
+- NVRTC → PTX and nvJitLink → sm_86 cubin pass, with the same kernels as at 1 bp (dv01_item 207 registers, 920 B
+  stack).
+- CPU run in GPU order, CPU dv01 (index order of the copied-back liability_pv): checker PASS on shipped and
+  twins1050.
+- GPU dv01 (device-order totals): checker PASS on both books too. At 25 bp the sensitivities are 25 times larger,
+  so the reduction order's effect, 1.7e-9 relative on twins1050, sits within the checker's absolute-plus-relative
+  tolerance. It also passes the precision test against the f64 index-order result (dv01 1.7e-9 of a 1e-3 limit).
+
+**Mixed and the precision test: held**, as the coordinator asked. The double set in 1773674 (11 names) and the
+thresholds are provisional. When the final commit comes, the mixed build will use the schedule's
+`precision.double` as published, with no override (`dv01_double.txt` applies only to the 1 bp `dv01` model), and
+each test will be reported with its margin.
+
+# Published double sets (lifelib b1cb970): precision tests and costs
+
+The sets are the schedules' `precision.double`, used as published, with nothing searched and no override:
+- MYGA: `credit_rate`, `credit_rate_mth`;
+- ULSG: `sg_rate_mth`;
+- VA: empty;
+- dv01_25bp, both levels: `mkt_price`, `mkt_base_price`, `pv_acc`, `credit_rate`, `credit_rate_mth`, `av_pp`,
+  `pols_if_at_BEF_NB`, `claim_pp_LAPSE`, `claims_LAPSE`.
+
+The earlier searched 1 bp set and its `run.sh` override are retired (`results/dv01/dv01_double_searched_1bp.txt`,
+history). All builds were regenerated from the b1cb970 schedules by `cloud_runs_precision.sh`, with the updated
+`precision_check.py` and `thresholds.json` (the owner's key-rate rule for DV01). JSON and text are in
+`results/cloud/precision/`.
+
+**Precision tests, loop form, against this back end's f64.** Each cell is the worst value, then its ratio to the
+limit.
+
+| model | variant | test (limit) | worst | ratio | result |
+|---|---|---|---|---|---|
+| MYGA | f32 | (i) monthly totals (1e-3) / (ii) cash-flow sums (1e-5) / (iii) state per policy (1e-3) / (iv) discrete | 1.40e-4 / 9.43e-6 / 2.14e-5 / 0 | 0.14 / **0.94** / 0.02 / – | PASS |
+| MYGA | mixed | same | 1.27e-4 / 3.02e-6 / 2.12e-5 / 0 | 0.13 / **0.30** / 0.02 / – | PASS |
+| ULSG | f32 | same | 4.94e-4 / 3.50e-6 / 4.82e-3 / 0 | 0.49 / 0.35 / **4.82** / – | FAIL (iii) |
+| ULSG | mixed | same | 1.21e-4 / 3.50e-6 / 1.29e-4 / 0 | 0.12 / **0.35** / 0.13 / – | PASS |
+| VA | f32 | same | 1.35e-4 / 3.95e-6 / 1.79e-5 / 0 | 0.14 / **0.40** / 0.02 / – | PASS |
+| VA | mixed (= f32, empty set) | same | 1.35e-4 / 3.95e-6 / 1.79e-5 / 0 | 0.14 / **0.40** / 0.02 / – | PASS |
+
+For MYGA, ULSG and VA, the tests (i) and (ii) are equal on the shipped and timing books.
+
+| dv01_25bp | book | liability_pv per policy (1e-5) | liability_pv totals (1e-5) | (a) key-rate / close total (1e-3) | (b) close total (1e-3) | (c) per policy (1e-3) | (d) cs01 (1e-3) | result |
+|---|---|---|---|---|---|---|---|---|
+| f32 | shipped | 3.25e-5 (**3.2**) | 2.62e-6 (0.26) | 7.77e-5 (0.08) | 2.07e-4 (0.21) | 7.75e-2 (**77.5**) | 1.26e-2 (**12.6**) | FAIL |
+| f32 | twins1050 | 3.25e-5 (**3.2**) | 2.48e-5 (**2.5**) | 9.48e-5 (0.09) | 3.41e-4 (0.34) | 1.45e-4 (0.15) | 3.53e-2 (**35.3**) | FAIL |
+| mixed | shipped | 1.07e-6 (0.11) | 5.97e-8 (0.01) | 4.55e-6 (0.005) | 9.16e-6 (0.009) | 3.18e-4 (**0.32**) | 1.38e-6 (0.001) | PASS |
+| mixed | twins1050 | 1.07e-6 (**0.11**) | 8.70e-7 (0.09) | 6.36e-6 (0.006) | 1.26e-5 (0.013) | 7.14e-6 (0.007) | 8.59e-6 (0.009) | PASS |
+
+Worst ratios in mixed, against the reference interpreter's: dv01_25bp 0.32 (reference 0.30), MYGA 0.30 (0.30),
+ULSG 0.35 (0.30), VA 0.40 in f32 (0.44). All published sets pass here. In f32:
+- ULSG fails (iii) at 4.82e-3 (`sg_pp`), as before;
+- dv01_25bp fails on liability_pv per policy, on (c) on shipped (77×), and on (d) cs01 on both books.
+
+**GPU form (the kernel code on the CPU in GPU order), same verdicts.** f32 and mixed are each tested against this
+back end's f64 run in GPU order:
+- MYGA f32 and mixed PASS;
+- ULSG f32 FAIL and mixed PASS;
+- VA f32 and mixed PASS;
+- dv01_25bp f32 FAIL and mixed PASS, on shipped and on twins1050.
+
+Registers and stack per thread, sm_86 cubin:
+
+| kernel | f64 | f32 | mixed |
+|---|---|---|---|
+| MYGA | 255 regs, 1,528 B | 250 regs, 936 B | 240 regs, 936 B |
+| ULSG | 250 regs, 1,824 B | 218 regs, 1,056 B | 218 regs, 1,064 B |
+| VA | 152 regs, 4,888 B | 144 regs, 2,888 B | = f32 |
+| dv01_25bp `dv01_item` | 207 regs, 920 B | 114 regs, 584 B | 184 regs, 656 B |
+| dv01_25bp `dv01_policy` | 110 regs, 600 B | 80 regs, 416 B | 97 regs, 464 B |
+
+**Loop times** (cloud, 4 cores, best of 3; timing book for MYGA, twins1050 for dv01_25bp):
+
+| model | workers | f64 | f32 | mixed | mixed ÷ f32 | mixed ÷ f64 |
+|---|---|---|---|---|---|---|
+| MYGA | 1 | 0.778 s | 0.542 s | 0.614 s | 1.13 | 0.79 |
+| MYGA | 4 | 0.197 s | 0.140 s | 0.157 s | 1.12 | 0.80 |
+| dv01_25bp | 1 | 3.859 s | 2.488 s | 3.617 s | 1.45 | 0.94 |
+| dv01_25bp | 4 | 0.946 s | 0.644 s | 0.903 s | 1.40 | 0.95 |
+
+With the published 9-name DV01 set, mixed is slightly faster than f64 on the CPU loop. The earlier searched
+21-name set made it 14% slower than f64.
+
+ULSG and VA times are in the same JSON folder (ULSG 4 workers f64/f32/mixed 0.132/0.112/0.108 s; VA
+0.334/0.333/0.326 s).

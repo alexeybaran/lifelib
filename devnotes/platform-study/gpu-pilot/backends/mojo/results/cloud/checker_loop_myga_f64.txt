@@ -1,0 +1,12 @@
+== loop f64 W=1 shipped
+myga_results.bin: 110880 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 110880 bit-equal; max abs difference 0.000e+00
+timing_myga.json: missing (information)
+shipped: PASS
+== loop f64 W=1 timing
+myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 7920 bit-equal; max abs difference 0.000e+00
+timing_myga.json: missing (information)
+timing: PASS
+== loop f64 W=4 timing
+myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2965 bit-equal; max abs difference 5.550e-04
+timing_myga.json: missing (information)
+timing: PASS

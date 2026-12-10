@@ -1,0 +1,114 @@
+# Codon back end, CPU loop form driver (hand-written, model independent): books, workers, timing, outputs.
+# usage: loop MODEL_INPUTS BOOK WORKERS OUT REPS        BOOK: shipped | timing | N
+# prints one JSON object (the run's figures) on stdout.
+from GENMOD import *
+import openmp as omp
+import sys
+
+def tasksize(N: int, W: int) -> int:
+    t = (N + 8 * W - 1) // (8 * W)
+    return max(64, min(4096, t))
+
+class Run:
+    tot: list[float]
+    res: list[float]
+    disc: list[int]
+    nerr: int
+    orf: int
+    first: int
+    cell: int
+
+def compute(N: int, W: int, shipped: bool, states: list[State]) -> Run:
+    QT = NQ * T
+    r = Run([0.0] * QT, list[float](), list[int](), 0, 0, -1, 0)
+    if shipped:
+        r.res = [0.0] * (N * QT)
+        r.disc = [0] * (N * NDISC * T + 1)
+        st = states[0]
+        rp = Ptr[float](r.res._ptr.as_byte())
+        dp = Ptr[int](r.disc._ptr.as_byte())
+        for n in range(N):
+            run_policy(st, n % P, rp + n * QT, dp + n * NDISC * T)
+            if st.err != 0:
+                r.nerr += 1
+                r.orf |= st.err
+                if r.first < 0:
+                    r.first = n
+                    r.cell = st.err_cell
+        return r
+    if W == 1:
+        st = states[0]
+        tp = Ptr[float](r.tot._ptr.as_byte())
+        for n in range(N):
+            run_policy(st, n % P, tp, Ptr[int]())
+            if st.err != 0:
+                r.nerr += 1
+                r.orf |= st.err
+                if r.first < 0:
+                    r.first = n
+                    r.cell = st.err_cell
+        return r
+    # W workers: tasks of consecutive policies from a shared counter (OpenMP dynamic schedule),
+    # one totals array per worker, worker totals added in worker order
+    wt = [[0.0] * QT for _ in range(W)]
+    we = [0] * (4 * W)
+    for w in range(W):
+        we[4 * w + 2] = -1
+    task = tasksize(N, W)
+    @par(num_threads=W, schedule='dynamic', chunk_size=task)
+    for n in range(N):
+        w = omp.get_thread_num()
+        st = states[w]
+        run_policy(st, n % P, Ptr[float](wt[w]._ptr.as_byte()), Ptr[int]())
+        if st.err != 0:
+            we[4 * w] += 1
+            we[4 * w + 1] |= st.err
+            if we[4 * w + 2] < 0 or n < we[4 * w + 2]:
+                we[4 * w + 2] = n
+                we[4 * w + 3] = st.err_cell
+    for w in range(W):
+        for k in range(QT):
+            r.tot[k] += wt[w][k]
+        r.nerr += we[4 * w]
+        r.orf |= we[4 * w + 1]
+        if we[4 * w + 2] >= 0 and (r.first < 0 or we[4 * w + 2] < r.first):
+            r.first = we[4 * w + 2]
+            r.cell = we[4 * w + 3]
+    return r
+
+def jf(x: float) -> str:
+    return str(x)
+
+def main():
+    inputs = sys.argv[1]
+    book = sys.argv[2]
+    W = int(sys.argv[3])
+    out = sys.argv[4]
+    reps = int(sys.argv[5])
+    load_data(inputs)
+    shipped = book == "shipped"
+    N = P if shipped else (TIMING if book == "timing" else int(book))
+    states = [State() for _ in range(W)]
+    a = now()
+    r = compute(N, W, shipped, states)
+    warm = now() - a
+    runs: list[float] = []
+    for k in range(reps):
+        a = now()
+        r2 = compute(N, W, shipped, states)
+        runs.append(now() - a)
+    best = min(runs) if runs else warm
+    if shipped:
+        path = out + "/" + SHIPPED_OUT
+        write_bytes(path, Ptr[byte](r.res._ptr.as_byte()), len(r.res) * 8)
+        write_bytes(out + "/discrete_shipped.bin", Ptr[byte](r.disc._ptr.as_byte()), P * NDISC * T * 8)
+    else:
+        path = out + "/" + (TIMING_OUT if book == "timing" else "totals_" + str(N) + ".bin")
+        write_bytes(path, Ptr[byte](r.tot._ptr.as_byte()), len(r.tot) * 8)
+    print('{"policies": ' + str(N) + ', "warmup_s": ' + jf(warm) + ', "runs_s": [' + ", ".join(jf(x) for x in runs)
+          + '], "best_s": ' + jf(best) + ', "policies_per_s": ' + jf(float(N) / best if best > 0 else 0.0)
+          + ', "errors": {"policies": ' + str(r.nerr) + ', "flags": ' + str(r.orf) + ', "first_policy": '
+          + (str(r.first) if r.first >= 0 else "null") + ', "first_cell_id": ' + (str(r.cell) if r.first >= 0 else "null")
+          + '}, "out": "' + path + '"}')
+
+main()

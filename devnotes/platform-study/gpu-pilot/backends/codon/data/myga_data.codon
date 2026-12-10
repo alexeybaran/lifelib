@@ -1,0 +1,83 @@
+# Task P2, per-model code for MYGA_US_SEC: the Data arrays the kept Projection Cells read, built
+# from the CSVs as MYGA_US_SEC/Data/__init__.py defines them (checks of the input files not kept).
+# usage: myga_data MODEL_DIR OUT_DIR      (MODEL_DIR/.. holds the CSVs; OUT_DIR/data_refs.json
+#        holds the Data References, written by the translator from the source)
+from csvlib import *
+import sys
+
+def build(md: str, out: str):
+    d = md + "/.."
+    refs = Refs(md + "/Data/__init__.py")     # the Data Space's References, read natively
+    read_last_mth = refs.i("read_last_mth")
+    o = Out(out)
+    mp = read_csv(d + "/" + refs.s("model_point_file"))
+    o.i1("point_id", mp.i("point_id"))
+    for c in ("age_at_entry", "duration_mth", "guar_period"):
+        o.i1(c, mp.i(c))
+    o.f1("policy_count", mp.f("policy_count"))
+    for c in ("premium", "declared_rate_initial", "gmir", "mgsv_rate", "mgsv_annual_charge", "free_wd_rate",
+              "mva_ref_yield_at_issue", "premium_tax_rate", "av_pp_init", "mgsv_pp_init",
+              "prem_accum_gmir_pp_init", "interest_credited_pp_init", "interest_credited_pp_prev_anniv_init",
+              "free_wd_allow_init", "free_wd_remain_init", "credit_rate_init", "mva_ref_yield_locked_init"):
+        o.f1(c, mp.f(c))
+    o.i1("free_wd_mva_exempt", bool_flag(mp.s("free_wd_mva_exempt")))
+    for name, col, val in (("is_annual_redeclare", "renewal_architecture", "annual_redeclare"),
+                           ("is_rollover", "renewal_architecture", "rollover"),
+                           ("is_cap_asym_sc_snfl", "mva_cap_rule", "asym_sc_snfl"),
+                           ("is_cap_gmir_floor", "mva_cap_rule", "gmir_floor"),
+                           ("is_cap_min_sc_interest", "mva_cap_rule", "min_sc_interest"),
+                           ("is_cap_none", "mva_cap_rule", "none"), ("is_cap_sym_sc", "mva_cap_rule", "sym_sc"),
+                           ("is_declared_differential", "mva_family", "declared_differential"),
+                           ("is_geometric", "mva_family", "geometric"),
+                           ("is_linear_duration", "mva_family", "linear_duration"),
+                           ("is_interest_only", "free_wd_rule", "interest_only"), ("is_pct_av", "free_wd_rule", "pct_av"),
+                           ("is_wd_gross", "mgsv_wd_convention", "gross"),
+                           ("is_wd_net_of_charges", "mgsv_wd_convention", "net_of_charges")):
+        o.i1(name, eq_flag(mp.s(col), val))
+    # rate scenarios: numbered by scenario_id, step-filled by valuation month
+    rs = read_csv(d + "/" + refs.s("rate_scenario_file"))
+    sg = group_rows(rs, "scenario_id")
+    o.i1("scenario_number", number_keys(mp.s("scenario_id"), rs.s("scenario_id")))
+    last = min(max(colmax_i(rs.i("t")), 0), read_last_mth)
+    o.si("scenario_last_mth", last)
+    o.i1("scenario_first_mths", [0] + [max(colmin_i(g.i("t")), 0) for g in sg])
+    o.f2("market_rate_array", step_fill(sg, "t", "market_rate", last))
+    o.f2("mva_ref_yield_array", step_fill(sg, "t", "mva_ref_yield", last))
+    # withdrawal programmes: numbered by wd_schedule_id, held by policy month (0.0 without a row)
+    wd = read_csv(d + "/" + refs.s("withdrawal_file"))
+    wg = group_rows(wd, "wd_schedule_id")
+    o.i1("wd_schedule_number", number_keys(mp.s("wd_schedule_id"), wd.s("wd_schedule_id")))
+    wlast = min(max(colmax_i(wd.i("t")), 0), read_last_mth)
+    o.si("wd_last_mth", wlast)
+    o.f2("wd_amount_array", keyed_fill(wg, "t", "wd_amount", wlast + 1, 0.0, NAN))
+    # mortality: numbered by sex, by attained age
+    mt = read_csv(d + "/" + refs.s("mort_table_file"))
+    mg = group_rows(mt, "sex")
+    o.i1("mort_schedule", number_keys(mp.s("sex"), mt.s("sex")))
+    o.i1("mort_age_firsts", [0] + [colmin_i(g.i("age")) for g in mg])
+    o.i1("mort_age_lasts", [0] + [colmax_i(g.i("age")) for g in mg])
+    o.f2("mort_table_array", keyed_fill(mg, "age", "mort_rate", colmax_i(mt.i("age")) + 1, NAN, NAN))
+    # surrender charges: schedules initial = 1, renewal = 2, by contract year
+    sc = read_csv(d + "/" + refs.s("surr_charge_file"))
+    parts = [sc.where("schedule", "initial"), sc.where("schedule", "renewal")]
+    ymax = max(colmax_i(parts[0].i("contract_year")), colmax_i(parts[1].i("contract_year")))
+    a = keyed_fill(parts, "contract_year", "surr_charge_rate", ymax + 1, NAN, NAN)
+    o.f2("surr_charge_array", a)
+    o.i1("surr_charge_last_years", [0, colmax_i(parts[0].i("contract_year")), colmax_i(parts[1].i("contract_year"))])
+    cap = read_csv(d + "/" + refs.s("surr_charge_age_cap_file"))
+    o.f1("surr_charge_age_cap_array", by_key(cap, "age", "surr_charge_cap", NAN))
+    o.si("surr_charge_age_cap_first", colmin_i(cap.i("age")))
+    o.si("surr_charge_age_cap_last", colmax_i(cap.i("age")))
+    mv = read_csv(d + "/" + refs.s("mva_factor_file"))
+    ys = mv.i("years_remaining")
+    lo = mv.f("factor_lo")
+    hi = mv.f("factor_hi")
+    fa = Arr2(colmax_i(ys) + 1, 2, NAN)
+    for q in range(len(ys)):
+        fa.set(ys[q], 0, lo[q])
+        fa.set(ys[q], 1, hi[q])
+    o.f2("mva_factor_array", fa)
+    o.si("mva_factor_last_year", colmax_i(ys))
+    o.close()
+
+build(sys.argv[1], sys.argv[2])

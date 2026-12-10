@@ -1,0 +1,5 @@
+liability_pv.bin: 26 of 546 within tolerance (abs 0 + rel 1e-12); 26 bit-equal; max abs difference 1.646e-02, max relative 2.133e-07: FAIL
+dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 7.527e-04, max relative 8.131e-05: FAIL
+cs01.bin: 1 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 2.769e-05, max relative 1.259e-06: FAIL
+timing_dv01.json: missing (information)
+shipped: FAIL

@@ -1,0 +1,6 @@
+liability_pv per policy (relative): PASS  worst 2.13e-07, limit 1e-05 
+liability_pv book totals (relative): PASS  worst 1.69e-07, limit 1e-05 
+dv01 per close and key (relative to the book total): PASS  worst 1.70e-04, limit 0.001 
+cs01 per close and key (relative to the book total): PASS  worst 4.73e-06, limit 0.001 
+dv01 per policy (of |liability_pv| x 1 bp): PASS  worst 1.16e-04, limit 0.001 
+precision dv01: PASS

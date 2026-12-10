@@ -1,0 +1,9 @@
+env -i PATH=<dir with bash, coreutils, grep, sed, awk and dotnet only> (no python3, no python):
+python3: not found
+python: not found
+./run.sh loop-build myga f32 ->  "ok": true "error": null "generate_s": 0.082 "generator_build_s": 0 
+./run.sh loop-run myga shipped 1 f32 NOPY/out ->  "ok":true "error":null 
+./run.sh loop-build dv01_25bp f64 ->  "ok": true "error": null "generate_s": 0.101 "generator_build_s": 0 
+./run.sh loop-run dv01_25bp shipped 1 f64 NOPY/outd ->  "ok":true "error":null 
+./run.sh gpu-build va mixed ->  "ok": true "error": null "generate_s": 0.107 "generator_build_s": 0 
+./run.sh loop-build ulsg f64 (generator built from nothing) ->  "ok": true "generate_s": 0.073 "build_s": 2.989 "generator_build_s": 2.529 

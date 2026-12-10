@@ -1,0 +1,1205 @@
+{
+ "model": "dv01",
+ "book": "shipped",
+ "tried": [
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.1473574409148644e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.671618580554886e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 7.766940018819273e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2489269687675146e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977467157296082,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 4.8452652618247645e-06,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 1.5900971458045567e-06,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.14196964660759365,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.32801029524646974,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.05391981409003561,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 1.161819972861237e-06,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 1.2188702952264372e-07,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.043969923215208706,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.001222030993525661,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.010442427305163225,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 8.4965756163984e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 7.85165100308391e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 0.0008552822612040483,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2503573823966546e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.004327431052218988,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": false,
+     "worst": 2.8173544231509006e-05,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 3.637652556211175e-06,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.07887827091438482,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 4.075486050531889e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.1098325067980719,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": false,
+     "worst": 2.8173544231509006e-05,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 3.6341275314066034e-06,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.08410559285110479,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 4.0754715211254554e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.1098325067980719,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.5155016026004646e-06,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 3.9513082922327245e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.004805214827148193,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.3132017844637951e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.009231727517040381,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.42530415642608e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.9536623211958975e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.001756347015510425,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2486455759224378e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.0019521855269781293,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.42530415642608e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.9536623211958975e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.001756347015510425,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2486455759224378e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.0019521855269781293,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 3.5716289810943166e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 3.9977342275819766e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 0.0006200520993954287,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.3785454596100152e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.005671722097062094,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 3.1694207454838e-06,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 3.0732975888725135e-07,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.014991305977448518,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 8.777365959967486e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.054367953735474386,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 4.9906964345929916e-06,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 5.820115017629777e-07,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.03570909477953795,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.0081952129958517e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.060491153084017577,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 3.021188198838035e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 5.2674511965821066e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 0.0008597580575678434,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.249372507438886e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.0019914247822559188,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.4983570559165453e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.7008370337462134e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 0.0001829873481117975,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2489269687675146e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.0015449257827736776,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 3.990325606221529e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 5.992060034350413e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 0.0008998323877479454,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.249501479159546e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.0030129029106729355,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.0298606202825932e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.792764774679259e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.0020602328908125157,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.248540053605534e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.0017813916307969353,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.0298606202825932e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.792764774679259e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.0020602328908125157,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.248540053605534e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.0017813916307969353,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.42530415642608e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.9536623211958975e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.001756347015510425,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2486455759224378e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.0019521855269781293,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.2172664295282435e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.720648952023399e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 0.00011626846589191068,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2489269687675146e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.0011176014434598669,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 4.811648309297257e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 5.696360341493177e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.0012460504587462427,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2463592590561892e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.00297144179341755,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "mkt_base_price"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 3.35324119354711e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 5.1106694364369795e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 0.0006099263099773493,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2473206846102014e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.0017978752614453912,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 7.550702812471808e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 7.285187837884727e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.047794222972454656,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2489269687675146e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.0054578267520199245,
+     "limit": 0.001
+    }
+   }
+  }
+ ],
+ "f32": {
+  "model": "dv01",
+  "tests": {
+   "liability_pv per policy (relative)": {
+    "pass": false,
+    "worst": 3.1191555188762686e-05,
+    "limit": 1e-05
+   },
+   "liability_pv book totals (relative)": {
+    "pass": true,
+    "worst": 2.171881674206475e-06,
+    "limit": 1e-05
+   },
+   "dv01 per close and key (relative to the book total)": {
+    "pass": false,
+    "worst": 0.06601116964438548,
+    "limit": 0.001
+   },
+   "cs01 per close and key (relative to the book total)": {
+    "pass": false,
+    "worst": 0.31437355606538947,
+    "limit": 0.001
+   },
+   "dv01 per policy (of |liability_pv| x 1 bp)": {
+    "pass": false,
+    "worst": 0.10159135228522033,
+    "limit": 0.001
+   }
+  },
+  "pass": false
+ },
+ "double": [
+  "pv_acc",
+  "mkt_price",
+  "net_cf",
+  "credit_rate",
+  "credit_rate_mth",
+  "av_pp",
+  "surr_value_pp",
+  "surr_benefit_pp",
+  "lapse_rate",
+  "lapse_rate_mth",
+  "pols_if_at_BEF_NB",
+  "pols_if_at_BEF_DECR",
+  "pols_if",
+  "pols_if_at_BEF_LAPSE",
+  "pols_lapse",
+  "pols_decr_LAPSE",
+  "claim_pp_LAPSE",
+  "withdrawals",
+  "claims_LAPSE",
+  "claims_ALL",
+  "mkt_base_price"
+ ]
+}

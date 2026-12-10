@@ -1,0 +1,758 @@
+{
+ "final": [
+  "av_pp",
+  "claim_pp_LAPSE",
+  "claims_ALL",
+  "claims_LAPSE",
+  "credit_rate",
+  "credit_rate_mth",
+  "lapse_rate",
+  "lapse_rate_mth",
+  "mkt_base_price",
+  "mkt_price",
+  "net_cf",
+  "pols_decr_LAPSE",
+  "pols_decr_MATURITY",
+  "pols_if_at_BEF_DECR",
+  "pols_if_at_BEF_LAPSE",
+  "pols_if_at_BEF_NB",
+  "pols_lapse",
+  "pv_acc",
+  "surr_benefit_pp",
+  "surr_value_pp",
+  "wd_payment_pp",
+  "withdrawals"
+ ],
+ "twins1050": {
+  "pass": true,
+  "worst": {
+   "liability_pv per policy": 2.19e-07,
+   "liability_pv book totals": 1.77e-07,
+   "dv01 per close and key": 0.000452374,
+   "cs01 per close and key": 4.707e-06,
+   "dv01 per policy": 0.000908656
+  }
+ },
+ "log": [
+  {
+   "try": "claim_pp_MATURITY",
+   "set_size": 61,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 1.47e-07,
+    "liability_pv book totals": 2.6e-08,
+    "dv01 per close and key": 3.8645e-05,
+    "cs01 per close and key": 2.15e-07,
+    "dv01 per policy": 1.4382e-05
+   }
+  },
+  {
+   "try": "claims_ALL",
+   "set_size": 60,
+   "pass": false,
+   "worst": {
+    "liability_pv per policy": 1.94e-07,
+    "liability_pv book totals": 2.5e-08,
+    "dv01 per close and key": 0.000530537,
+    "cs01 per close and key": 2.24e-07,
+    "dv01 per policy": 0.001487045
+   }
+  },
+  {
+   "try": "claims_ANNUITIZATION",
+   "set_size": 60,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 1.51e-07,
+    "liability_pv book totals": 2.6e-08,
+    "dv01 per close and key": 8.8508e-05,
+    "cs01 per close and key": 2.15e-07,
+    "dv01 per policy": 9.3526e-05
+   }
+  },
+  {
+   "try": "claims_DEATH",
+   "set_size": 59,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 1.51e-07,
+    "liability_pv book totals": 2.6e-08,
+    "dv01 per close and key": 8.7224e-05,
+    "cs01 per close and key": 2.15e-07,
+    "dv01 per policy": 8.475e-05
+   }
+  },
+  {
+   "try": "claims_LAPSE",
+   "set_size": 58,
+   "pass": false,
+   "worst": {
+    "liability_pv per policy": 4.45e-07,
+    "liability_pv book totals": 5.1e-08,
+    "dv01 per close and key": 0.000845171,
+    "cs01 per close and key": 2.13e-07,
+    "dv01 per policy": 0.004312038
+   }
+  },
+  {
+   "try": "claims_MATURITY",
+   "set_size": 58,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 1.51e-07,
+    "liability_pv book totals": 2.6e-08,
+    "dv01 per close and key": 8.4914e-05,
+    "cs01 per close and key": 2.15e-07,
+    "dv01 per policy": 0.000298364
+   }
+  },
+  {
+   "try": "commissions",
+   "set_size": 57,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 1.51e-07,
+    "liability_pv book totals": 2.6e-08,
+    "dv01 per close and key": 8.4914e-05,
+    "cs01 per close and key": 2.15e-07,
+    "dv01 per policy": 0.000298364
+   }
+  },
+  {
+   "try": "credit_rate",
+   "set_size": 56,
+   "pass": false,
+   "worst": {
+    "liability_pv per policy": 2.8137e-05,
+    "liability_pv book totals": 3.632e-06,
+    "dv01 per close and key": 0.078860013,
+    "cs01 per close and key": 4.128e-06,
+    "dv01 per policy": 0.109859688
+   }
+  },
+  {
+   "try": "credit_rate_mth",
+   "set_size": 56,
+   "pass": false,
+   "worst": {
+    "liability_pv per policy": 2.8137e-05,
+    "liability_pv book totals": 3.629e-06,
+    "dv01 per close and key": 0.084099459,
+    "cs01 per close and key": 4.128e-06,
+    "dv01 per policy": 0.109859688
+   }
+  },
+  {
+   "try": "expenses",
+   "set_size": 56,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 1.51e-07,
+    "liability_pv book totals": 2.6e-08,
+    "dv01 per close and key": 8.726e-05,
+    "cs01 per close and key": 2.15e-07,
+    "dv01 per policy": 0.000298364
+   }
+  },
+  {
+   "try": "inflation_factor",
+   "set_size": 55,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 1.48e-07,
+    "liability_pv book totals": 2.6e-08,
+    "dv01 per close and key": 8.7236e-05,
+    "cs01 per close and key": 2.16e-07,
+    "dv01 per policy": 0.000298364
+   }
+  },
+  {
+   "try": "lapse_dyn_exponent",
+   "set_size": 54,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 1.48e-07,
+    "liability_pv book totals": 2.6e-08,
+    "dv01 per close and key": 8.7236e-05,
+    "cs01 per close and key": 2.16e-07,
+    "dv01 per policy": 0.000298364
+   }
+  },
+  {
+   "try": "lapse_dyn_market",
+   "set_size": 53,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 1.48e-07,
+    "liability_pv book totals": 2.6e-08,
+    "dv01 per close and key": 8.7457e-05,
+    "cs01 per close and key": 2.16e-07,
+    "dv01 per policy": 0.000298371
+   }
+  },
+  {
+   "try": "lapse_dyn_rate",
+   "set_size": 52,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 1.48e-07,
+    "liability_pv book totals": 2.6e-08,
+    "dv01 per close and key": 8.7393e-05,
+    "cs01 per close and key": 2.16e-07,
+    "dv01 per policy": 0.000298371
+   }
+  },
+  {
+   "try": "lapse_rate",
+   "set_size": 51,
+   "pass": false,
+   "worst": {
+    "liability_pv per policy": 3.33e-07,
+    "liability_pv book totals": 3.4e-08,
+    "dv01 per close and key": 0.000633127,
+    "cs01 per close and key": 1.404e-06,
+    "dv01 per policy": 0.005735843
+   }
+  },
+  {
+   "try": "lapse_rate_base",
+   "set_size": 51,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 1.5e-07,
+    "liability_pv book totals": 2.6e-08,
+    "dv01 per close and key": 8.4305e-05,
+    "cs01 per close and key": 2.3e-07,
+    "dv01 per policy": 0.000297739
+   }
+  },
+  {
+   "try": "lapse_rate_mth",
+   "set_size": 50,
+   "pass": false,
+   "worst": {
+    "liability_pv per policy": 3.117e-06,
+    "liability_pv book totals": 3.12e-07,
+    "dv01 per close and key": 0.014842386,
+    "cs01 per close and key": 1.321e-06,
+    "dv01 per policy": 0.054432075
+   }
+  },
+  {
+   "try": "market_rate",
+   "set_size": 50,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 1.5e-07,
+    "liability_pv book totals": 2.6e-08,
+    "dv01 per close and key": 8.4305e-05,
+    "cs01 per close and key": 2.3e-07,
+    "dv01 per policy": 0.000297739
+   }
+  },
+  {
+   "try": "mkt_base_price",
+   "set_size": 49,
+   "pass": false,
+   "worst": {
+    "liability_pv per policy": 6.9e-07,
+    "liability_pv book totals": 6.8e-08,
+    "dv01 per close and key": 0.047528517,
+    "cs01 per close and key": 2.3e-07,
+    "dv01 per policy": 0.005436251
+   }
+  },
+  {
+   "try": "mkt_esg",
+   "set_size": 49,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 1.5e-07,
+    "liability_pv book totals": 2.6e-08,
+    "dv01 per close and key": 8.4305e-05,
+    "cs01 per close and key": 2.3e-07,
+    "dv01 per policy": 0.000297739
+   }
+  },
+  {
+   "try": "mkt_price",
+   "set_size": 48,
+   "pass": false,
+   "worst": {
+    "liability_pv per policy": 1.171e-06,
+    "liability_pv book totals": 1.17e-07,
+    "dv01 per close and key": 0.043791132,
+    "cs01 per close and key": 0.001222277,
+    "dv01 per policy": 0.010453306
+   }
+  },
+  {
+   "try": "mkt_rate",
+   "set_size": 48,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 1.53e-07,
+    "liability_pv book totals": 2.6e-08,
+    "dv01 per close and key": 8.3838e-05,
+    "cs01 per close and key": 2.3e-07,
+    "dv01 per policy": 0.000297739
+   }
+  },
+  {
+   "try": "mkt_shock_weight",
+   "set_size": 47,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 1.53e-07,
+    "liability_pv book totals": 2.6e-08,
+    "dv01 per close and key": 8.3813e-05,
+    "cs01 per close and key": 2.56e-07,
+    "dv01 per policy": 0.000297741
+   }
+  },
+  {
+   "try": "mort_rate",
+   "set_size": 46,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.19e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 5.437e-05,
+    "cs01 per close and key": 1.251e-06,
+    "dv01 per policy": 0.000297739
+   }
+  },
+  {
+   "try": "mort_rate_at",
+   "set_size": 45,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.19e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 5.437e-05,
+    "cs01 per close and key": 1.251e-06,
+    "dv01 per policy": 0.000297739
+   }
+  },
+  {
+   "try": "mort_rate_mth",
+   "set_size": 44,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.19e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 5.437e-05,
+    "cs01 per close and key": 1.251e-06,
+    "dv01 per policy": 0.000297739
+   }
+  },
+  {
+   "try": "net_cf",
+   "set_size": 43,
+   "pass": false,
+   "worst": {
+    "liability_pv per policy": 8.46e-07,
+    "liability_pv book totals": 7.9e-08,
+    "dv01 per close and key": 0.000988739,
+    "cs01 per close and key": 1.251e-06,
+    "dv01 per policy": 0.005017976
+   }
+  },
+  {
+   "try": "pols_annuitization",
+   "set_size": 43,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.19e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 6.5765e-05,
+    "cs01 per close and key": 1.251e-06,
+    "dv01 per policy": 0.000297739
+   }
+  },
+  {
+   "try": "pols_death",
+   "set_size": 42,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.14e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000102057,
+    "cs01 per close and key": 1.25e-06,
+    "dv01 per policy": 0.000297739
+   }
+  },
+  {
+   "try": "pols_decr_ANNUITIZATION",
+   "set_size": 41,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.14e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000102057,
+    "cs01 per close and key": 1.25e-06,
+    "dv01 per policy": 0.000297739
+   }
+  },
+  {
+   "try": "pols_decr_DEATH",
+   "set_size": 40,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.14e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000102057,
+    "cs01 per close and key": 1.25e-06,
+    "dv01 per policy": 0.000297739
+   }
+  },
+  {
+   "try": "pols_decr_LAPSE",
+   "set_size": 39,
+   "pass": false,
+   "worst": {
+    "liability_pv per policy": 1.97e-07,
+    "liability_pv book totals": 4.8e-08,
+    "dv01 per close and key": 0.002089011,
+    "cs01 per close and key": 1.25e-06,
+    "dv01 per policy": 0.001785131
+   }
+  },
+  {
+   "try": "pols_decr_MATURITY",
+   "set_size": 39,
+   "pass": false,
+   "worst": {
+    "liability_pv per policy": 2.14e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 6.574e-05,
+    "cs01 per close and key": 1.252e-06,
+    "dv01 per policy": 0.001712619
+   }
+  },
+  {
+   "try": "pols_if",
+   "set_size": 39,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.13e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000133236,
+    "cs01 per close and key": 1.25e-06,
+    "dv01 per policy": 0.000910156
+   }
+  },
+  {
+   "try": "pols_if_at_AFT_DECR",
+   "set_size": 38,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.13e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000132089,
+    "cs01 per close and key": 1.248e-06,
+    "dv01 per policy": 0.000910156
+   }
+  },
+  {
+   "try": "pols_if_at_BEF_DECR",
+   "set_size": 37,
+   "pass": false,
+   "worst": {
+    "liability_pv per policy": 2.96e-07,
+    "liability_pv book totals": 5.3e-08,
+    "dv01 per close and key": 0.000865222,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.001920586
+   }
+  },
+  {
+   "try": "pols_if_at_BEF_LAPSE",
+   "set_size": 37,
+   "pass": false,
+   "worst": {
+    "liability_pv per policy": 3.97e-07,
+    "liability_pv book totals": 6e-08,
+    "dv01 per close and key": 0.000933444,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.003183523
+   }
+  },
+  {
+   "try": "pols_if_at_BEF_MORT",
+   "set_size": 37,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.14e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000121642,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.000908224
+   }
+  },
+  {
+   "try": "pols_if_at_BEF_NB",
+   "set_size": 36,
+   "pass": false,
+   "worst": {
+    "liability_pv per policy": 3.692e-06,
+    "liability_pv book totals": 4.05e-07,
+    "dv01 per close and key": 0.013260614,
+    "cs01 per close and key": 1.33e-06,
+    "dv01 per policy": 0.036948577
+   }
+  },
+  {
+   "try": "pols_lapse",
+   "set_size": 36,
+   "pass": false,
+   "worst": {
+    "liability_pv per policy": 2.04e-07,
+    "liability_pv book totals": 4.8e-08,
+    "dv01 per close and key": 0.002129735,
+    "cs01 per close and key": 1.248e-06,
+    "dv01 per policy": 0.00268753
+   }
+  },
+  {
+   "try": "pols_maturity",
+   "set_size": 36,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.14e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000121642,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.000908224
+   }
+  },
+  {
+   "try": "pols_new_biz",
+   "set_size": 35,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.14e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000121642,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.000908224
+   }
+  },
+  {
+   "try": "prem_to_av_pp",
+   "set_size": 34,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.14e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000121642,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.000908224
+   }
+  },
+  {
+   "try": "premium_taxes",
+   "set_size": 33,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.14e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000121642,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.000908224
+   }
+  },
+  {
+   "try": "premiums",
+   "set_size": 32,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.14e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000121642,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.000908224
+   }
+  },
+  {
+   "try": "pv_acc",
+   "set_size": 31,
+   "pass": false,
+   "worst": {
+    "liability_pv per policy": 4.845e-06,
+    "liability_pv book totals": 1.596e-06,
+    "dv01 per close and key": 0.141969646,
+    "cs01 per close and key": 0.328003387,
+    "dv01 per policy": 0.053919814
+   }
+  },
+  {
+   "try": "renewal_quote",
+   "set_size": 31,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.14e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000121642,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.000908224
+   }
+  },
+  {
+   "try": "surr_benefit_pp",
+   "set_size": 30,
+   "pass": false,
+   "worst": {
+    "liability_pv per policy": 2.49e-07,
+    "liability_pv book totals": 4.9e-08,
+    "dv01 per close and key": 0.001775849,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.002339903
+   }
+  },
+  {
+   "try": "surr_charge_age_cap",
+   "set_size": 30,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.14e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000121642,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.000908224
+   }
+  },
+  {
+   "try": "surr_charge_age_cap_at",
+   "set_size": 29,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.14e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000121642,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.000908224
+   }
+  },
+  {
+   "try": "surr_charge_pp",
+   "set_size": 28,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.17e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000128063,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.000908224
+   }
+  },
+  {
+   "try": "surr_charge_rate",
+   "set_size": 27,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.17e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000128063,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.000908224
+   }
+  },
+  {
+   "try": "surr_excess_pp",
+   "set_size": 26,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.2e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000129645,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.000908657
+   }
+  },
+  {
+   "try": "surr_value_pp",
+   "set_size": 25,
+   "pass": false,
+   "worst": {
+    "liability_pv per policy": 2.48e-07,
+    "liability_pv book totals": 4.9e-08,
+    "dv01 per close and key": 0.001756441,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.002284169
+   }
+  },
+  {
+   "try": "wd_charge_pp",
+   "set_size": 25,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.19e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000129645,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.000908656
+   }
+  },
+  {
+   "try": "wd_excess_pp",
+   "set_size": 24,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.19e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000129645,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.000908656
+   }
+  },
+  {
+   "try": "wd_payment_pp",
+   "set_size": 23,
+   "pass": false,
+   "worst": {
+    "liability_pv per policy": 2.5e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000182987,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.001544926
+   }
+  },
+  {
+   "try": "wd_pp",
+   "set_size": 23,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.19e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000129645,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.000908656
+   }
+  },
+  {
+   "try": "wd_scheduled_pp",
+   "set_size": 22,
+   "pass": true,
+   "worst": {
+    "liability_pv per policy": 2.19e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000129645,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.000908656
+   }
+  },
+  {
+   "try": "withdrawals",
+   "set_size": 21,
+   "pass": false,
+   "worst": {
+    "liability_pv per policy": 2.5e-07,
+    "liability_pv book totals": 4.7e-08,
+    "dv01 per close and key": 0.000182987,
+    "cs01 per close and key": 1.249e-06,
+    "dv01 per policy": 0.001544926
+   }
+  }
+ ]
+}

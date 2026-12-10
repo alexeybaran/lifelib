@@ -1,0 +1,1 @@
+av_pp,claim_pp_LAPSE,claims_ALL,claims_LAPSE,credit_rate,credit_rate_mth,lapse_rate,lapse_rate_mth,pols_decr_LAPSE,pols_if,pols_if_at_BEF_DECR,pols_if_at_BEF_LAPSE,pols_if_at_BEF_NB,pols_lapse,surr_benefit_pp,surr_value_pp,withdrawals,pv_acc,mkt_price,mkt_base_price,net_cf # DV01 double set (21), tools/dv01_prune.py then a drop-one check; see REPORT.md, Stage 2

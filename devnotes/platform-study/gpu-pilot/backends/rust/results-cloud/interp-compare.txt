@@ -1,0 +1,14 @@
+f32/mixed shipped book, per policy: this back end against reference/interp.py --prec (same precision)
+max |diff| relative to the quantity's largest |value| over the book; share of values bit-equal
+myga  f32   loop (CPU, glibc powf)             worst 5.17e-06 (claims_death), bit-equal 84.0%
+myga  f32   GPU kernel run on CPU (libm powf)  worst 5.17e-06 (claims_death), bit-equal 83.9%
+myga  mixed loop (CPU, glibc powf)             worst 5.17e-06 (claims_death), bit-equal 84.0%
+myga  mixed GPU kernel run on CPU (libm powf)  worst 5.17e-06 (claims_death), bit-equal 83.9%
+ulsg  f32   loop (CPU, glibc powf)             worst 9.00e-06 (claims_death), bit-equal 90.5%
+ulsg  f32   GPU kernel run on CPU (libm powf)  worst 9.00e-06 (claims_death), bit-equal 90.4%
+ulsg  mixed loop (CPU, glibc powf)             worst 9.00e-06 (claims_death), bit-equal 90.5%
+ulsg  mixed GPU kernel run on CPU (libm powf)  worst 9.00e-06 (claims_death), bit-equal 90.4%
+va    f32   loop (CPU, glibc powf)             worst 1.33e-05 (claims_death), bit-equal 83.8%
+va    f32   GPU kernel run on CPU (libm powf)  worst 1.33e-05 (claims_death), bit-equal 83.7%
+va    mixed loop (CPU, glibc powf)             worst 1.33e-05 (claims_death), bit-equal 83.8%
+va    mixed GPU kernel run on CPU (libm powf)  worst 1.33e-05 (claims_death), bit-equal 83.7%

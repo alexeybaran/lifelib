@@ -1,0 +1,7 @@
+(i) monthly totals, shipped book: PASS  worst rel 4.94e-04, at sg_pp month 588, limit 0.001
+(i) monthly totals, timing book: PASS  worst rel 4.94e-04, at sg_pp month 588, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05
+(iii) state per policy, shipped book: FAIL  worst (of policy max) 4.82e-03, at sg_pp policy 2 month 731, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision ulsg: FAIL

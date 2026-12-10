@@ -1,0 +1,12 @@
+== loop f64 W=1 shipped
+va_results.bin: 338100 of 338100 within tolerance (abs 1e-6 + rel 1e-10); 338100 bit-equal; max abs difference 0.000e+00
+timing_va.json: missing (information)
+shipped: PASS
+== loop f64 W=1 timing
+va_totals.bin: 14700 of 14700 within tolerance (abs 1e-6 + rel 1e-10); 14700 bit-equal; max abs difference 0.000e+00
+timing_va.json: missing (information)
+timing: PASS
+== loop f64 W=4 timing
+va_totals.bin: 14700 of 14700 within tolerance (abs 1e-6 + rel 1e-10); 3532 bit-equal; max abs difference 6.747e-05
+timing_va.json: missing (information)
+timing: PASS

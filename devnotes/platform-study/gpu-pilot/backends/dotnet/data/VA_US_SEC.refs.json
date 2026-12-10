@@ -1,0 +1,17 @@
+{
+ "note": "the Data module literal References the recipe names with $ (file names, ints), copied from the model source",
+ "data_refs": {
+  "model_point_file": "model_point_table_sec.csv",
+  "mort_table_file": "mort_table.csv",
+  "fund_file": "fund_table.csv",
+  "return_scenario_file": "return_scenario_sec.csv",
+  "rate_scenario_file": "rate_scenario_sec.csv",
+  "gawa_pct_file": "gawa_pct_table.csv",
+  "cdsc_file": "cdsc_table.csv",
+  "transaction_file": "transaction_table.csv",
+  "future_horizon_mth": 120,
+  "read_last_mth": 1141,
+  "read_last_age": 120,
+  "read_last_sub_id": 9
+ }
+}

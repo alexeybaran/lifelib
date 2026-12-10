@@ -1,0 +1,181 @@
+# Built-ins of the neutral schedule (BACKEND-SPEC sections 6 and 7), written once for the CPU and the GPU:
+# no exceptions, no allocation, no dynamic dispatch, so the same methods compile for the host and inside a
+# CUDA.jl kernel. Floating maths is the platform's own (owner's rule 1): Julia's `^`, `round`, `floor`, `rem`
+# on the CPU; CUDA.jl's libdevice versions (__nv_pow, __nv_powf, __nv_rint, __nv_fmod, ...) on the GPU.
+module RT
+
+export Ctx, withtid, seterr!, raise!, f2i, pypow, ipow, fdiv_checked, ffloordiv, fmod_py, ifloordiv, imod_py,
+       pymax, pymin, round_n, round_i, ix, slot, ERR_INDEX, ERR_DIV0, ERR_POW, ERR_RAISE, ERR_HIST, ERR_HORIZON,
+       ERR_ROUND
+
+const ERR_INDEX = 1; const ERR_DIV0 = 2; const ERR_POW = 4; const ERR_RAISE = 8
+const ERR_HIST = 16; const ERR_HORIZON = 32; const ERR_ROUND = 64
+
+"""The per-thread context: the book's data (floats of the build's single precision `df`, doubles `dd`,
+integers `di`), the thread-strided scratch (rings, cached pure functions, error flags: `rf`, `rd`, `ri`),
+`nrows` (data rows: P on the CPU loop, N for a materialised book), `nthr` (scratch stride: threads of a chunk),
+`tid` (this thread's 1-based scratch column) and `row` (this policy's 1-based data row)."""
+struct Ctx{AF,AD,AI}
+    df::AF
+    dd::AD
+    di::AI
+    rf::AF
+    rd::AD
+    ri::AI
+    nrows::Int
+    nthr::Int
+    tid::Int
+    row::Int
+end
+@inline withtid(c::Ctx, tid, row) = Ctx(c.df, c.dd, c.di, c.rf, c.rd, c.ri, c.nrows, c.nthr, tid, row)
+
+"Index of 0-based scratch slot `s` of this thread."
+@inline slot(c::Ctx, s::Int) = s * c.nthr + c.tid
+
+# error flags live in integer scratch slots 0 (flags) and 1 (first raising cell id)
+@inline function seterr!(c::Ctx, f::Int)
+    @inbounds c.ri[slot(c, 0)] |= f
+    return nothing
+end
+@inline function raise!(c::Ctx, cell::Int)
+    @inbounds begin
+        c.ri[slot(c, 0)] |= ERR_RAISE
+        c.ri[slot(c, 1)] == 0 && (c.ri[slot(c, 1)] = cell)
+    end
+    return nothing
+end
+
+"f64 -> i64: truncation toward zero; NaN -> 0; out of range saturates."
+@inline function f2i(x::AbstractFloat)
+    x != x && return 0
+    x >= 9.223372036854775807e18 && return typemax(Int64)
+    x <= -9.223372036854775808e18 && return typemin(Int64)
+    return unsafe_trunc(Int64, x)
+end
+
+"Python's float ** float special cases (CPython float_pow), then the platform's own pow."
+@inline function pypow(c::Ctx, x::T, y::T) where {T<:AbstractFloat}
+    y == zero(T) && return one(T)
+    x != x && return x
+    y != y && return x == one(T) ? one(T) : y
+    if x == zero(T) && y < zero(T)
+        seterr!(c, ERR_POW); return zero(T)
+    end
+    neg = false
+    if x < zero(T)
+        if y != floor(y)
+            seterr!(c, ERR_POW); return zero(T)
+        end
+        x = -x
+        neg = rem(abs(y), T(2)) == one(T)
+    end
+    x == one(T) && return neg ? -one(T) : one(T)
+    r = x^y
+    return neg ? -r : r
+end
+
+"i64 ** i64: negative exponent -> POW flag and 0; else repeated squaring, wrapping."
+@inline function ipow(c::Ctx, a::Int64, b::Int64)
+    if b < 0
+        seterr!(c, ERR_POW); return 0
+    end
+    r = 1
+    while b > 0
+        (b & 1) == 1 && (r *= a)
+        a *= a; b >>= 1
+    end
+    return r
+end
+
+@inline function fdiv_checked(c::Ctx, a::T, b::T) where {T<:AbstractFloat}
+    if b == zero(T)
+        seterr!(c, ERR_DIV0); return zero(T)
+    end
+    return a / b
+end
+
+"Python's float // (CPython float_floor_div)."
+@inline function ffloordiv(c::Ctx, vx::T, wx::T) where {T<:AbstractFloat}
+    if wx == zero(T)
+        seterr!(c, ERR_DIV0); return zero(T)
+    end
+    m = rem(vx, wx)
+    d = (vx - m) / wx
+    if m != zero(T)
+        if (wx < zero(T)) != (m < zero(T))
+            d -= one(T)
+        end
+    end
+    if d != zero(T)
+        fd = floor(d)
+        d - fd > T(0.5) && (fd += one(T))
+        return fd
+    end
+    return copysign(zero(T), vx / wx)
+end
+
+"Python's float % (CPython float_rem): the sign of the divisor."
+@inline function fmod_py(c::Ctx, vx::T, wx::T) where {T<:AbstractFloat}
+    if wx == zero(T)
+        seterr!(c, ERR_DIV0); return zero(T)
+    end
+    m = rem(vx, wx)
+    if m != zero(T)
+        (wx < zero(T)) != (m < zero(T)) && (m += wx)
+    else
+        m = copysign(zero(T), wx)
+    end
+    return m
+end
+
+@inline function ifloordiv(c::Ctx, a::Int64, b::Int64)
+    if b == 0
+        seterr!(c, ERR_DIV0); return 0
+    end
+    q = a ÷ b                       # truncation, then toward -inf (Python //)
+    (q * b != a) && ((a < 0) != (b < 0)) && (q -= 1)
+    return q
+end
+@inline function imod_py(c::Ctx, a::Int64, b::Int64)
+    if b == 0
+        seterr!(c, ERR_DIV0); return 0
+    end
+    r = a % b                       # rem: sign of a; Python %: sign of b
+    (r != 0) && ((r < 0) != (b < 0)) && (r += b)
+    return r
+end
+
+"max/min of the schedule: the first argument unless the second is strictly greater (smaller)."
+@inline pymax(a, b) = ifelse(b > a, b, a)
+@inline pymin(a, b) = ifelse(b < a, b, a)
+
+"""round(x, n), native (owner's rule 1: no exact decimal emulation): x·10ⁿ rounded to nearest even, then
+divided by 10ⁿ, in binary64. NaN/±inf/n > 22: x (10ⁿ is exact up to n = 22); n < 0: ROUND flag, x."""
+@inline function round_n(c::Ctx, x::Float64, n::Int64)
+    (x != x || isinf(x) || n > 22) && return x
+    if n < 0
+        seterr!(c, ERR_ROUND); return x
+    end
+    p = 1.0
+    for _ in 1:n
+        p *= 10.0
+    end
+    return round(x * p) / p
+end
+@inline function round_i(c::Ctx, x::Float64)
+    if x != x || isinf(x)
+        seterr!(c, ERR_ROUND); return 0
+    end
+    return f2i(round(x))             # nearest, ties to even
+end
+
+"A table index with Python's negative-index rule, checked (0-based in, 0-based out)."
+@inline function ix(c::Ctx, i::Int64, n::Int)
+    i < 0 && (i += n)
+    if i < 0 || i >= n
+        seterr!(c, ERR_INDEX); return 0
+    end
+    return i
+end
+
+end

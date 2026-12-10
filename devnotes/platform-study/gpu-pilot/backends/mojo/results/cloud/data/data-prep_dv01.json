@@ -1,0 +1,1 @@
+{"platform": "mojo", "command": "data-prep", "model": "dv01", "ok": true, "error": null, "out": "/tmp/claude-0/s/529420036554/scratchpad/dp/dv01", "prepare_s": 0.071045, "fields": 27, "shipped_fields": ["esg_P", "shock_key_months"], "note": "native (Mojo) data layer from the product CSVs; no Python"}

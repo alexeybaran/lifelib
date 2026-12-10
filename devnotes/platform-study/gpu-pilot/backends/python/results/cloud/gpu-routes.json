@@ -1,0 +1,1 @@
+{"platform": "python", "command": "gpu-routes", "model": null, "ok": true, "error": null, "routes": [{"route": "cuda-cpp-hosted", "library": "CuPy 14.0.1 (RawModule) + NVRTC 13.0", "default": true}]}

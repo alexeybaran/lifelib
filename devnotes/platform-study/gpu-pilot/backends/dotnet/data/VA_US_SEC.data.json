@@ -1,0 +1,470 @@
+{
+ "point_id": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "point_id",
+  "dtype": "int64"
+ },
+ "age_at_entry": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "age_at_entry",
+  "dtype": "int64"
+ },
+ "duration_mth": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "duration_mth",
+  "dtype": "int64"
+ },
+ "wd_start_age": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "wd_start_age",
+  "dtype": "int64"
+ },
+ "bonus_end_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "bonus_end_init",
+  "dtype": "int64"
+ },
+ "policy_count": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "policy_count",
+  "dtype": "float64"
+ },
+ "premium": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "premium",
+  "dtype": "float64"
+ },
+ "premium_tax_rate": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "premium_tax_rate",
+  "dtype": "float64"
+ },
+ "wd_intensity": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "wd_intensity",
+  "dtype": "float64"
+ },
+ "gwb_pp_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "gwb_pp_init",
+  "dtype": "float64"
+ },
+ "gawa_pp_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "gawa_pp_init",
+  "dtype": "float64"
+ },
+ "gawa_pct_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "gawa_pct_init",
+  "dtype": "float64"
+ },
+ "bb_pp_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "bb_pp_init",
+  "dtype": "float64"
+ },
+ "rb_pp_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "rb_pp_init",
+  "dtype": "float64"
+ },
+ "np_pp_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "np_pp_init",
+  "dtype": "float64"
+ },
+ "rp_pp_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "rp_pp_init",
+  "dtype": "float64"
+ },
+ "adj_pp_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "adj_pp_init",
+  "dtype": "float64"
+ },
+ "sum_wd_pp_ytd_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "sum_wd_pp_ytd_init",
+  "dtype": "float64"
+ },
+ "free_wd_used_cum_pp_ytd_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "free_wd_used_cum_pp_ytd_init",
+  "dtype": "float64"
+ },
+ "gmdb_dfd_acc_pp_ytd_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "gmdb_dfd_acc_pp_ytd_init",
+  "dtype": "float64"
+ },
+ "gmdb_factor_acc_ytd_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "gmdb_factor_acc_ytd_init",
+  "dtype": "float64"
+ },
+ "rb_pp_prev_anniv_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "rb_pp_prev_anniv_init",
+  "dtype": "float64"
+ },
+ "stepup_base_pp_ytd_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "stepup_base_pp_ytd_init",
+  "dtype": "float64"
+ },
+ "phi_glwb_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "phi_glwb_init",
+  "dtype": "float64"
+ },
+ "has_wd_init": {
+  "op": "bool",
+  "file": "$model_point_file",
+  "column": "has_wd_init"
+ },
+ "wd_this_year_init": {
+  "op": "bool",
+  "file": "$model_point_file",
+  "column": "wd_this_year_init"
+ },
+ "is_stepup_annual": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "glwb_stepup_basis",
+  "equals": "annual_CV"
+ },
+ "is_stepup_highest_quarterly": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "glwb_stepup_basis",
+  "equals": "highest_quarterly_CV"
+ },
+ "is_gmdb_rollup": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "gmdb_option",
+  "equals": "rollup"
+ },
+ "is_gmdb_ratchet": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "gmdb_option",
+  "equals": "ratchet"
+ },
+ "is_gmdb_basic": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "gmdb_option",
+  "equals": "basic"
+ },
+ "is_fee_reset_none": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "fee_reset_rule",
+  "equals": "none"
+ },
+ "is_fee_reset_quinquennial": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "fee_reset_rule",
+  "equals": "quinquennial"
+ },
+ "is_fee_reset_vix": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "fee_reset_rule",
+  "equals": "vix"
+ },
+ "is_rollup_fixed": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "rollup_rule",
+  "equals": "fixed"
+ },
+ "is_rollup_cmt_linked": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "rollup_rule",
+  "equals": "cmt_linked"
+ },
+ "read_last_mth": {
+  "op": "ref",
+  "name": "read_last_mth"
+ },
+ "read_last_sub_id": {
+  "op": "ref",
+  "name": "read_last_sub_id"
+ },
+ "read_last_age": {
+  "op": "ref",
+  "name": "read_last_age"
+ },
+ "sa_pp_init_array": {
+  "op": "column_series",
+  "file": "$model_point_file",
+  "prefix": "sa_pp_init_",
+  "width": "width_sub"
+ },
+ "width_sub": {
+  "op": "ref_plus",
+  "name": "read_last_sub_id",
+  "add": 1
+ },
+ "fund_set_number": {
+  "op": "number",
+  "file": "$model_point_file",
+  "column": "fund_set",
+  "table": "$fund_file",
+  "key": "fund_set",
+  "order": "appearance"
+ },
+ "fund_sub_count": {
+  "op": "members",
+  "mode": "count",
+  "table": "$fund_file",
+  "key": "fund_set",
+  "member": "sub_id",
+  "order": "appearance"
+ },
+ "fund_sub_ids": {
+  "op": "members",
+  "mode": "ids",
+  "width": "$read_last_sub_id",
+  "table": "$fund_file",
+  "key": "fund_set",
+  "member": "sub_id",
+  "order": "appearance"
+ },
+ "fund_sub_id_last": {
+  "op": "members",
+  "mode": "last",
+  "table": "$fund_file",
+  "key": "fund_set",
+  "member": "sub_id",
+  "order": "appearance"
+ },
+ "fund_held": {
+  "op": "members",
+  "mode": "held",
+  "width": "width_sub",
+  "table": "$fund_file",
+  "key": "fund_set",
+  "member": "sub_id",
+  "order": "appearance"
+ },
+ "alloc_array": {
+  "op": "members",
+  "mode": "values",
+  "value": "alloc",
+  "width": "width_sub",
+  "table": "$fund_file",
+  "key": "fund_set",
+  "member": "sub_id",
+  "order": "appearance"
+ },
+ "fund_expense_array": {
+  "op": "members",
+  "mode": "values",
+  "value": "fund_expense",
+  "width": "width_sub",
+  "table": "$fund_file",
+  "key": "fund_set",
+  "member": "sub_id",
+  "order": "appearance"
+ },
+ "return_scenario_number": {
+  "op": "number",
+  "file": "$model_point_file",
+  "column": "scenario_id",
+  "table": "$return_scenario_file",
+  "key": "scenario_id"
+ },
+ "return_first_mths": {
+  "op": "group2_min",
+  "table": "$return_scenario_file",
+  "key": "scenario_id",
+  "sub": "sub_id",
+  "t": "t",
+  "width": "width_sub",
+  "init": "$read_last_mth",
+  "init_add": 1
+ },
+ "return_array": {
+  "op": "step_table3",
+  "table": "$return_scenario_file",
+  "key": "scenario_id",
+  "sub": "sub_id",
+  "t": "t",
+  "value": "gross_return",
+  "width": "width_sub",
+  "last": "$read_last_mth"
+ },
+ "rate_scenario_number": {
+  "op": "number",
+  "file": "$model_point_file",
+  "column": "scenario_id",
+  "table": "$rate_scenario_file",
+  "key": "scenario_id"
+ },
+ "rate_first_mths": {
+  "op": "group_min",
+  "table": "$rate_scenario_file",
+  "key": "scenario_id",
+  "column": "t",
+  "row0": "$read_last_mth",
+  "row0_add": 1
+ },
+ "vix_sq_array": {
+  "op": "step_table",
+  "table": "$rate_scenario_file",
+  "key": "scenario_id",
+  "t": "t",
+  "value": "vix_sq",
+  "last": "$read_last_mth"
+ },
+ "cmt10_array": {
+  "op": "step_table",
+  "table": "$rate_scenario_file",
+  "key": "scenario_id",
+  "t": "t",
+  "value": "cmt10",
+  "last": "$read_last_mth"
+ },
+ "gawa_grid_number": {
+  "op": "number",
+  "file": "$model_point_file",
+  "column": "glwb_option",
+  "table": "$gawa_pct_file",
+  "key": "gawa_grid"
+ },
+ "gawa_last_band": {
+  "op": "group_max",
+  "table": "$gawa_pct_file",
+  "key": "gawa_grid",
+  "column": "age_from"
+ },
+ "gawa_pct_array": {
+  "op": "step_table",
+  "table": "$gawa_pct_file",
+  "key": "gawa_grid",
+  "t": "age_from",
+  "value": "gawa_pct",
+  "last": "$read_last_age",
+  "fill": 0.0
+ },
+ "gawa_pct_zero_by_point": {
+  "op": "native",
+  "function": "va_gawa_pct_zero_by_point"
+ },
+ "cdsc_number": {
+  "op": "number",
+  "file": "$model_point_file",
+  "column": "cdsc_schedule",
+  "table": "$cdsc_file",
+  "key": "cdsc_schedule"
+ },
+ "cdsc_last_years": {
+  "op": "group_max",
+  "table": "$cdsc_file",
+  "key": "cdsc_schedule",
+  "column": "completed_years"
+ },
+ "surr_charge_rate_array": {
+  "op": "group_index_array",
+  "table": "$cdsc_file",
+  "key": "cdsc_schedule",
+  "index": "completed_years",
+  "value": "surr_charge_rate",
+  "max_index": "$read_last_mth",
+  "max_index_div": 12
+ },
+ "txn_number": {
+  "op": "number",
+  "file": "$model_point_file",
+  "column": "txn_id",
+  "table": "$transaction_file",
+  "key": "txn_id"
+ },
+ "prem_amount_array": {
+  "op": "sparse_table",
+  "table": "$transaction_file",
+  "key": "txn_id",
+  "t": "t",
+  "value": "prem_amount",
+  "last": "$read_last_mth"
+ },
+ "wd_amount_array": {
+  "op": "sparse_table",
+  "table": "$transaction_file",
+  "key": "txn_id",
+  "t": "t",
+  "value": "wd_amount",
+  "last": "$read_last_mth"
+ },
+ "mort_schedule": {
+  "op": "number",
+  "file": "$model_point_file",
+  "column": "sex",
+  "table": "$mort_table_file",
+  "key": "sex"
+ },
+ "mort_age_firsts": {
+  "op": "group_min",
+  "table": "$mort_table_file",
+  "key": "sex",
+  "column": "age",
+  "row0": 1
+ },
+ "mort_age_lasts": {
+  "op": "group_max",
+  "table": "$mort_table_file",
+  "key": "sex",
+  "column": "age"
+ },
+ "mort_age_base": {
+  "op": "scalar_min",
+  "table": "$mort_table_file",
+  "column": "age",
+  "clip_min": 0
+ },
+ "mort_last_age": {
+  "op": "scalar_max",
+  "table": "$mort_table_file",
+  "column": "age"
+ },
+ "mort_table_array": {
+  "op": "group_index_array",
+  "table": "$mort_table_file",
+  "key": "sex",
+  "index": "age",
+  "value": "mort_rate",
+  "min_index": "mort_age_base",
+  "max_index": "$read_last_age"
+ }
+}
