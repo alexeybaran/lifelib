@@ -40,7 +40,8 @@ def setup_jax(platform, workers=1):
         os.environ["JAX_PLATFORMS"] = "cpu"
         try:
             cpus = sorted(os.sched_getaffinity(0))
-            os.sched_setaffinity(0, cpus[:workers] if workers <= len(cpus) else cpus)
+            off = int(os.environ.get("PILOT_JAX_CPU_OFFSET", "0"))       # first core (parallel test runs)
+            os.sched_setaffinity(0, cpus[off:off + workers] if off + workers <= len(cpus) else cpus)
         except (AttributeError, OSError):
             pass
     else:
