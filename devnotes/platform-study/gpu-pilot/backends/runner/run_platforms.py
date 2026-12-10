@@ -316,6 +316,14 @@ def run_platform(spec, a, res_all):
                 log(f"{name} {model} loop-build {prec}: {'ok' if r.get('ok') else 'ERROR ' + str(r.get('error'))[:300]}")
                 if not r.get("ok"):
                     continue
+                if "PILOT_DATA" not in env:          # a platform whose data layer is built by loop-build (mojo)
+                    _, r = do(["data-prep", model, dd], "data-prep", env, {"model": model, "after": "loop-build"})
+                    res["data_prep"].append(r)
+                    log(f"{name} {model} data-prep after loop-build: " + (
+                        f"ok, {r.get('prepare_s') or r.get('wall_s', 0):.3f} s" if r.get("ok")
+                        else "ERROR " + str(r.get("error"))[:300]))
+                    if r.get("ok"):
+                        env.update({"PILOT_DATA": dd, "PILOT_JAX_DATA": dd})
                 for b in books:
                     for w in ([1] if b == "shipped" else workers):
                         o = os.path.join(tmpb, f"loop-{prec}", b) if nested else os.path.join(tmpb, f"loop-{prec}")
@@ -532,7 +540,10 @@ def dry_table(res_all):
               and c.get("book") in ("timing", "twins1050")]
         cc = r.get("checks_cpu", [])
         pr = r.get("precision", [])
-        L.append(f"| {nm} | {sum(1 for x in dp if x.get('ok'))}/{len(dp)} ok | "
+        dm = list(dict.fromkeys(x.get("model") for x in dp))
+        dpok = sum(1 for m in dm if any(x.get("ok") for x in dp if x.get("model") == m))
+        late = sorted({x.get("model") for x in dp if x.get("ok") and x.get("after")})
+        L.append(f"| {nm} | {dpok}/{len(dm)} ok{' (after loop-build)' if late else ''} | "
                  f"{sum(1 for c in lc if c.get('ok') and c.get('check', {}).get('pass'))}/{len(lc)} pass | "
                  f"{sum(1 for c in cc if c.get('ok') and not any(x.get('ok') is False for x in (c.get('checks') or [])))}/{len(cc)} ok | "
                  f"{_pp(pr, 'mixed')} | {_pp(pr, 'f32')} | {r.get('minutes', 0):.1f} |")
