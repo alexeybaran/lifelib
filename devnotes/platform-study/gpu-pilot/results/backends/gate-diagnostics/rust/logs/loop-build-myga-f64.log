@@ -1,0 +1,6 @@
+$ /home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/rust/run.sh loop-build myga f64
+--- stdout
+{"platform": "rust", "command": "loop-build", "model": "myga", "ok": true, "error": null, "precision": "f64", "generate_s": 0.037778275000164285, "build_s": 4.262018273000649, "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15"}
+
+--- stderr
+

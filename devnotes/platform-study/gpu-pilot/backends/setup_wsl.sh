@@ -13,7 +13,7 @@
 #      beside lifelib (in the folder that holds lifelib, whatever the home folder is):
 #        toolkit-base       branch pilot/base: Codon's tool chain (pilot-package/toolchains/codon), for the loop back end;
 #        toolkit-kit        branch pilot/benchmark: the benchmark kit (benchmark/kit);
-#        toolkit-recursive  the kit's run folder; src/ = the harmonised code at ref 8b846804 (eval/harmonised), sparse
+#        toolkit-recursive  the kit's run folder; src/ = the harmonised code at ref a2302972 (eval/harmonised), sparse
 #                           (pilot, pilot-package, eval), plus the ULSG and VA inputs as the kit's own source phase
 #                           places them (from pilot/task-u-dotnet and pilot/task-v-dotnet);
 #   4. the incumbent's three clones (modelx, modelx-cython, lifelib) placed at their pinned commits (its set-up fetches
@@ -41,7 +41,7 @@ OUT="$HERE/results-laptop"; mkdir -p "$OUT"
 LOG="$OUT/setup.txt"; : > "$LOG"
 PLATFORMS="all"; RECURSIVE="all"; DRY=0; APT=1
 URL="https://github.com/alexeybaran/modelx-benchmark-toolkit.git"
-REF=8b8468042b7172aeb721f832ef6beef56ab814ac
+REF=a23029726f887e76f0fd6e71725d46d9d4b830d4
 TOOLKIT="$BESIDE/toolkit-base"; KITREPO="$BESIDE/toolkit-kit"; KITOUT="$BESIDE/toolkit-recursive"
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -58,7 +58,7 @@ SUDO=""; [ "$(id -u)" = 0 ] || SUDO=sudo
 export PATH="$HOME/.local/bin:$PATH"
 log() { echo "$*" | tee -a "$LOG"; }
 run() { log "+ $*"; if [ "$DRY" = 0 ]; then "$@" 2>&1 | tee -a "$LOG"; return "${PIPESTATUS[0]}"; fi; }
-fail=0; failed=""
+fail=0; failed=""; LOOPT=""
 
 log "== GPU (from the Windows driver)"
 if [ -x /usr/lib/wsl/lib/nvidia-smi ]; then SMI=/usr/lib/wsl/lib/nvidia-smi; else SMI="$(command -v nvidia-smi || true)"; fi
@@ -168,13 +168,44 @@ for p in ${PLATFORMS//,/ }; do
   if [ -f "$d/setup.sh" ]; then
     log "-- $p: setup.sh"
     t0=$(date +%s)
-    if (cd "$d" && run bash ./setup.sh); then log "-- $p: ok ($(( $(date +%s) - t0 )) s)"
+    if (cd "$d" && run bash ./setup.sh); then log "-- $p: ok ($(( $(date +%s) - t0 )) s)"; LOOPT="$LOOPT $p:$(( $(date +%s) - t0 )):ok"
     else log "-- $p: setup.sh FAILED ($(( $(date +%s) - t0 )) s); the run goes on, that platform will report errors"
+         LOOPT="$LOOPT $p:$(( $(date +%s) - t0 )):failed"
          fail=1; failed="$failed $p"; fi
   else
     log "-- $p: no setup.sh"; fail=1; failed="$failed $p"
   fi
 done
+
+log "== setup.json: install time and disk space per tool chain"
+[ "$DRY" = 1 ] || python3 - "$OUT/setup.json" "$HERE" "$KITOUT" "$LOOPT" <<'PYEOF'
+import json, os, sys
+out, here, kitout, loopt = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+def du(p):
+    t = 0
+    for d, _, fs in os.walk(p):
+        for f in fs:
+            try: t += os.lstat(os.path.join(d, f)).st_size
+            except OSError: pass
+    return round(t / 2**20, 1)
+old = json.load(open(out)) if os.path.isfile(out) else {"parts": []}
+parts = {(x["part"], x["platform"]): x for x in old.get("parts", [])}
+for x in loopt.split():
+    p, sec, res = x.split(":")
+    parts[("loop/GPU back end", p)] = {"part": "loop/GPU back end", "platform": p, "wall_s": int(sec),
+                                       "disk_mb": du(os.path.join(here, p)), "result": res}
+st = os.path.join(kitout, "steps.tsv")
+if os.path.isfile(st):
+    for ln in open(st).read().splitlines()[1:]:
+        f = ln.split("\t")
+        if len(f) >= 5 and f[2] == "setup_main":
+            parts[("recursive (kit set-up)", f[1])] = {"part": "recursive (kit set-up)", "platform": f[1],
+                "wall_s": float(f[4]), "disk_mb": du(os.path.join(kitout, "src", "pilot", f[1])),
+                "result": "ok" if f[3] == "0" else "failed"}
+json.dump({"parts": list(parts.values()), "note": "disk: the platform's folder with its tool chain where it "
+           "installs it there; tool chains installed elsewhere (rustup and dotnet in the home folder, uv's Python) "
+           "are not counted"}, open(out, "w"), indent=1)
+PYEOF
 
 log "== checks"
 run "$PY" -c "import numpy; print('numpy', numpy.__version__)"

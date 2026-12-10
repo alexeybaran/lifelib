@@ -1,0 +1,94 @@
+{
+ "cpu cpp myga timing x1 f64": [
+  {
+   "when": "after cpp",
+   "time": "2026-12-10T15:07:00Z",
+   "ok": true,
+   "best_s": 0.590350304999447,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after dotnet",
+   "time": "2026-12-10T15:08:36Z",
+   "ok": true,
+   "best_s": 0.7293061580003268,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after incumbent",
+   "time": "2026-12-10T15:09:03Z",
+   "ok": true,
+   "best_s": 0.7630760550000559,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "phase 1 end",
+   "time": "2026-12-10T15:09:05Z",
+   "ok": true,
+   "best_s": 0.6116586600001028,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "phase 1 start",
+   "time": "2026-12-10T15:10:13Z",
+   "ok": true,
+   "best_s": 0.5921314080005686,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after rust",
+   "time": "2026-12-10T15:10:17Z",
+   "ok": true,
+   "best_s": 0.8175634660001379,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after cpp",
+   "time": "2026-12-10T15:10:21Z",
+   "ok": true,
+   "best_s": 0.7543713579998439,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after dotnet",
+   "time": "2026-12-10T15:10:24Z",
+   "ok": true,
+   "best_s": 0.5983317179998267,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after incumbent",
+   "time": "2026-12-10T15:10:27Z",
+   "ok": true,
+   "best_s": 0.6019810690013401,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "phase 1 end",
+   "time": "2026-12-10T15:10:31Z",
+   "ok": true,
+   "best_s": 0.8277980710008706,
+   "flags": [
+    "disturbed"
+   ]
+  }
+ ]
+}

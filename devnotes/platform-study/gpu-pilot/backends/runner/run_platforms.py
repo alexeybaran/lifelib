@@ -1,6 +1,6 @@
 """One runner for the laptop benchmark (WSL2 Ubuntu, or any Linux machine): every platform's loop and GPU back end
 (backends/<platform>/run.sh, the commands of BACKEND-TASK.md) and the recursive form of every platform that has one,
-the incumbent included (the toolkit's harmonised code at ref 8b846804, driven with the toolkit's benchmark kit).
+the incumbent included (the toolkit's harmonised code at ref a2302972, driven with the toolkit's benchmark kit).
 Every output is checked, the precision test is run, and one combined table per model is written.
 
     python3 backends/runner/run_platforms.py --stage full [--platforms julia,rust,...,incumbent]
@@ -20,11 +20,31 @@ The laptop runs one stage, `full`, in three phases (owner, 10 December); it reus
                   the toolkit's code, which takes named books only (no smaller book): not settable here.
        loop f64   timing book on 1 worker, 100,000 on 8 (DV01: twins1050 on 1 and 8);
        loop f32   100,000 on 8 (DV01: twins1050 on 8);
-       JAX        its 8-worker cells step down 100,000 -> 25,000 -> timing book until the predicted pass is under 3 s.
+       JAX        its 8-worker cells step down 100,000 -> 25,000 -> timing book until the predicted pass is under 3 s;
+       16 workers loop f64 at 100,000 (DV01 twins1050), information: 8 workers read against 16 logical CPUs;
+       asset      seven implementations (six through the kit's asset entry, cpp through backends/cpp/asset; JAX not
+                  implemented): 3 separate processes, each a first run and the entry's warm runs, 1 worker, not
+                  pinned; first (median of 3), warm minimum and median over every warm run, 10th-90th percentile,
+                  per-process medians; flagged if the process medians differ by more than 5% or a process drifts.
   3  GPU runs: f32 and f64 at 100,000 and 1,000,000 (DV01: twins1050, then 35,000 in f32 and 10,500 in f64); then
      the precision test of the GPU form: f32 against the platform's own f64 GPU outputs and the reference
      interpreter's f64 (single-level: shipped book; DV01: shipped and twins1050).
+  Labelled extras (end of phase 3, not in the main tables): .NET PILOT_HOIST=1 and JAX PILOT_JAX_MEMO_ALL=1 on MYGA
+  and DV01, loop f64 1 worker and GPU f32: built with the switch, run, rebuilt without it.
+  Every loop-build and gpu-build is run a second time at once, nothing changed ("rebuild, no change").
+  Drift: the calibration command (cpp, MYGA, timing book, 1 worker, f64) at the start of phase 2, after each
+  platform and at its end; in phase 3 its GPU twin (cpp, MYGA, 100,000, f32).
   Not on the laptop: gpu-check-cpu, the recursive rebuild after the one-formula change, dv01_25bp.
+
+Diagnostics (diagnostics.py): runs.jsonl, one record per command (also skipped and failed): what, how (command
+line, PILOT_* environment), start and end, exit code, the back end's JSON line, the last 40 lines of stderr, every
+timed pass, the warm-up, start-up (wall minus the passes), user and system CPU and peak resident memory of the
+process tree (wait4), the machine state over the command (samples.csv at 1 Hz: load, free memory, CPU frequency
+and temperature where exposed, GPU utilisation, memory, temperature, power, SM clock, throttle reasons from one
+`nvidia-smi -lms 1000`), flags (disturbed: 1-minute load above 1.0 before it, or another GPU process). Build logs
+in OUT/<platform>/logs. At the end: agreement.md (outputs against the reference, loop against GPU, platform
+against platform, recursive against loop, the asset step), DIAGNOSTICS.md (the anomalies with their evidence),
+environment.json, drift.json. Home paths become ~, the host name "laptop".
 
 Sizing. Every timed pass is predicted before it runs, from the per-policy rate of the same (platform, model, form,
 precision, workers): measured in this run (at least 1,000 policies; GPU at least 50,000), else the seed
@@ -34,8 +54,8 @@ laptop's first GPU run; laptop core = cloud core; 8 workers = 1 worker / 5.8). A
 the warm-up stays. Timeouts (--timeout, 300 s, JAX the same) are a safety net only.
 
 Budget. The predicted minutes per platform and phase are printed before the start, and elapsed against predicted
-after each platform and phase. If the plan is predicted over 90 minutes, runs are cut in this order until it fits
-(unless --no-cuts): the f32 CPU runs; the 8-worker recursive DV01. Written to OUT/plan-full.json.
+after each platform and phase. If the plan is predicted over --budget (120) minutes, runs are cut in this order until
+it fits (unless --no-cuts): the f32 CPU runs; the 8-worker recursive DV01. Written to OUT/plan-full.json.
 
 Recursive form. Needs the kit (toolkit branch pilot/benchmark, benchmark/kit) and its run folder (--kit-out) whose
 src/ holds the ref, as setup_wsl.sh prepares them (kit phases source, machine, setup). Timed cases use the kit's own
@@ -60,7 +80,7 @@ PILOT_MODELS_DIR, PILOT_MODEL_DIR, PILOT_JAX_TOOLKIT; after data-prep PILOT_DATA
 Machine record (OUT/machine.json): OS, kernel, CPU model and count, memory, GPU name, driver and CUDA version; each
 tool chain's version line is in its build results. No host name, user name or e-mail.
 """
-import argparse, datetime, glob, json, math, os, shutil, subprocess, sys, time
+import argparse, datetime, glob, json, math, os, shutil, statistics, subprocess, sys, threading, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BACK = os.path.dirname(HERE)
@@ -68,6 +88,7 @@ ROOT = os.path.dirname(BACK)
 REPO = os.path.normpath(os.path.join(ROOT, "..", "..", ".."))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "gpu")]
 import numpy as np                                     # noqa: E402
+import diagnostics as D                                # noqa: E402
 
 PRODUCTS = {"myga": "fixed_deferred_annuity/MYGA_US_SEC", "dv01": "fixed_deferred_annuity/MYGA_US_SEC",
             "dv01_25bp": "fixed_deferred_annuity/MYGA_US_SEC", "ulsg": "guaranteed_ul/ULSG_US_SEC",
@@ -226,36 +247,63 @@ class Journal:
         self.f.write(json.dumps(r) + "\n"); self.f.flush()
 
 
-def run_group(cmd, env, cwd, timeout):
-    """Run a command in its own process group; on timeout the whole group is killed (no orphan keeps running)."""
-    import signal
+def run_group(cmd, env, cwd, timeout, log_path=None):
+    """Run a command in its own process group; on timeout the whole group is killed (no orphan keeps running).
+    Returns a CompletedProcess with .rusage (user and system CPU seconds and peak resident memory of the process
+    tree, from wait4), .start/.end (UTC) and, if log_path is given, the full stdout and stderr written there."""
+    start = D.now_iso()
     try:
         pr = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env, cwd=cwd,
-                              start_new_session=True)
+                              start_new_session=True, errors="replace")
     except OSError as e:
-        return {"ok": False, "error": f"cannot run: {e}"}
+        return {"ok": False, "error": f"cannot run: {e}", "start": start, "end": D.now_iso()}
+    buf = {"out": [], "err": []}
+    ths = [threading.Thread(target=lambda k, f: buf[k].append(f.read()), args=(k, f), daemon=True)
+           for k, f in (("out", pr.stdout), ("err", pr.stderr))]
+    for th in ths:
+        th.start()
+    timer = threading.Timer(timeout, lambda: _killpg(pr.pid))
+    timer.start()
+    _, status, ru = os.wait4(pr.pid, 0)
+    timed_out = not timer.is_alive()
+    timer.cancel()
+    pr.returncode = os.waitstatus_to_exitcode(status)
+    for th in ths:
+        th.join(10)
+    out, err = "".join(buf["out"]), "".join(buf["err"])
+    if log_path:
+        os.makedirs(os.path.dirname(log_path), exist_ok=True)
+        with open(log_path, "w") as f:
+            f.write(D.scrub(f"$ {' '.join(map(str, cmd))}\n--- stdout\n{out}\n--- stderr\n{err}\n"))
+    rus = {"user_s": round(ru.ru_utime, 3), "sys_s": round(ru.ru_stime, 3), "peak_rss_mb": round(ru.ru_maxrss / 1024, 1),
+           "peak_rss_note": "largest resident set of any process of the tree (wait4)"}
+    if timed_out:
+        return {"ok": False, "timeout": True, "error": f"timeout after {timeout} s", "wall_s": float(timeout),
+                "start": start, "end": D.now_iso(), "rusage": rus, "stderr_tail40": "\n".join(err.splitlines()[-40:])}
+    cp = subprocess.CompletedProcess(cmd, pr.returncode, out, err)
+    cp.rusage, cp.start, cp.end = rus, start, D.now_iso()
+    return cp
+
+
+def _killpg(pid):
+    import signal
     try:
-        out, err = pr.communicate(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        try:
-            os.killpg(pr.pid, signal.SIGKILL)
-        except OSError:
-            pass
-        pr.communicate()
-        return {"ok": False, "timeout": True, "error": f"timeout after {timeout} s", "wall_s": float(timeout)}
-    return subprocess.CompletedProcess(cmd, pr.returncode, out, err)
+        os.killpg(pid, signal.SIGKILL)
+    except OSError:
+        pass
 
 
-def call(plat, route, args, timeout, env_extra):
+def call(plat, route, args, timeout, env_extra, log_path=None):
     """Run backends/<plat>/run.sh ARGS; the JSON object is the last stdout line that parses as JSON."""
     env = dict(os.environ)
     env.update(env_extra)
     if route:
         env["PILOT_GPU_ROUTE"] = route
     t0 = time.perf_counter()
-    p = run_group([os.path.join(BACK, plat, "run.sh")] + [str(x) for x in args], env, os.path.join(BACK, plat),
-                  timeout)
+    cmd = [os.path.join(BACK, plat, "run.sh")] + [str(x) for x in args]
+    p = run_group(cmd, env, os.path.join(BACK, plat), timeout, log_path)
     if isinstance(p, dict):
+        p["command_line"] = " ".join(cmd)
         return p
     r = None
     for ln in reversed(p.stdout.strip().splitlines()):
@@ -268,6 +316,8 @@ def call(plat, route, args, timeout, env_extra):
     if not isinstance(r, dict):
         r = {"ok": False, "error": f"no JSON line (exit {p.returncode}): {(p.stderr or p.stdout)[-2000:]}"}
     r["wall_s"] = time.perf_counter() - t0
+    r.update({"start": p.start, "end": p.end, "exit_code": p.returncode, "rusage": p.rusage,
+              "stderr_tail40": "\n".join(p.stderr.splitlines()[-40:]), "command_line": " ".join(cmd)})
     if p.returncode != 0 and r.get("ok"):
         r["ok"], r["error"] = False, f"exit code {p.returncode}"
     if not r.get("ok") and p.stderr:
@@ -397,7 +447,7 @@ def main_variant(s):
 LOOP_PLATFORMS = ("julia", "rust", "dotnet", "codon", "mojo", "cpp", "jax")
 REC_PLATFORMS = ("julia", "rust", "dotnet", "codon", "mojo", "incumbent")
 ALL_PLATFORMS = "julia,rust,dotnet,codon,mojo,cpp,jax,incumbent"
-KIT_REF = "8b8468042b7172aeb721f832ef6beef56ab814ac"
+KIT_REF = "a23029726f887e76f0fd6e71725d46d9d4b830d4"   # eval/harmonised with the 25-repeat asset drivers
 KIT_MODEL = {"myga": "myga", "ulsg": "unseen", "va": "va", "dv01": "dv01"}
 KIT_BOOK = {"myga": "timing11200", "ulsg": "timing9000", "va": "timing6647", "dv01": "twins1050"}
 KIT_BOOK_N = {"timing11200": 11200, "timing9000": 9000, "timing6647": 6647, "twins1050": 1050}
@@ -454,12 +504,22 @@ class Rates:
         lb = R["loop_build"].get(p, {}).get(m, {})
         if k == "data-prep":
             return lb.get("data_prep_s", 5.0)
-        if k in ("loop-build", "gpu-build"):           # gpu-build assumed as long as loop-build
-            return lb.get(f"loop_build_{t['prec']}_s") or lb.get("loop_build_f64_s", 10.0)
+        if k in ("loop-build", "gpu-build"):    # gpu-build assumed as long as loop-build; then the same build
+            #                                     once more, nothing changed (assumed as long, an upper bound)
+            return 2 * (lb.get(f"loop_build_{t['prec']}_s") or lb.get("loop_build_f64_s", 10.0))
         if k == "gpu-check-cpu":
             return R.get("check_cpu", {}).get(p, {}).get(m, {}).get(t["prec"], 30.0)
         if k == "precision":
             return 3.0
+        if k == "asset3":
+            if p == "jax":
+                return 0.0
+            ps = R["recursive"].get(p, {}).get("asset", {}).get("process_s", 1.0)
+            return 3 * (ps + 25 * 0.08 + 1.0) + (20.0 if p == "cpp" else 0.0)
+        if k == "extra":
+            bld = lb.get(f"loop_build_{t['prec']}_s") or lb.get("loop_build_f64_s", 10.0)
+            ps, _ = self.pass_s(t)
+            return 2 * bld + 2.0 + (ps or 1.0) * 4
         if k == "kit-build":
             b = R["recursive_build"].get(p, {})
             return sum(b.get(x, {}).get("clean_build_s", 60.0) + b.get(x, {}).get("prep_s", 0.0)
@@ -523,7 +583,8 @@ def plan_quick(a):
                     add(part="recursive", kind="rec-run", model=m, book="shipped", n=0, workers=1, form="recursive")
                     add(part="recursive", kind="rec-run", model=m, book=kb, n=KIT_BOOK_N[kb], workers=8,
                         form="recursive")
-            add(part="recursive", kind="asset", model="asset", workers=1)
+        if "asset" in a.parts and (plat in REC_PLATFORMS or plat in ("cpp", "jax")):
+            add(part="asset", kind="asset3", model="asset", workers=1, form="asset")
         if plat in LOOP_PLATFORMS and ({"loop", "gpu", "check-cpu"} & set(a.parts)):
             for m in models:
                 s = sched(m)
@@ -545,6 +606,11 @@ def plan_quick(a):
                                 form="gpu")
                 if "precision" in a.parts:
                     add(part="precision", kind="precision", model=m)
+        if plat in EXTRAS and "extras" in a.parts and "loop" in a.parts:
+            for m in [x for x in ("myga", "dv01") if x in models]:
+                s = sched(m)
+                b = "twins1050" if "levels" in s else "timing"
+                add(part="extra", kind="extra", model=m, form="loop", prec="f64", book=b, n=book_n(s, b), workers=1)
         P[spec] = T
     return P
 
@@ -602,7 +668,8 @@ def plan_full(a):
                     for w in (1, 8):
                         add(2, part="recursive", kind="rec-run", model=m, book=kb, n=KIT_BOOK_N[kb], workers=w,
                             form="recursive", cut="recdv01_8w" if (m == "dv01" and w == 8) else None)
-            add(2, part="recursive", kind="asset", model="asset", workers=1)
+        if "asset" in a.parts and (plat in REC_PLATFORMS or plat in ("cpp", "jax")):
+            add(2, part="asset", kind="asset3", model="asset", workers=1, form="asset")
         if loop and "loop" in a.parts:
             for m in models:
                 s = sched(m)
@@ -615,6 +682,9 @@ def plan_full(a):
                     lad = list(JAX_LADDER) if (plat == "jax" and b == "100000") else None
                     add(2, part="loop", kind="loop-run", model=m, book=b, n=book_n(s, b), workers=w, prec=prec,
                         form="loop", ladder=lad, cut="f32cpu" if prec == "f32" else None)
+                b = "twins1050" if nested else "100000"      # information: 8 workers read against 16 logical CPUs
+                add(2, part="loop", kind="loop-run", model=m, book=b, n=book_n(s, b), workers=16, prec="f64",
+                    form="loop", ladder=list(JAX_LADDER) if (plat == "jax" and b == "100000") else None, info="16w")
         if loop and gpu:
             for m in models:
                 s = sched(m)
@@ -627,6 +697,16 @@ def plan_full(a):
                             form="gpu")
                 if "precision" in a.parts:
                     add(3, part="precision", kind="precision", model=m)
+        if plat in EXTRAS and "extras" in a.parts:
+            for m in [x for x in ("myga", "dv01") if x in models]:
+                s = sched(m)
+                nested = "levels" in s
+                cells = [("loop", "f64", "twins1050" if nested else "timing", 1)]
+                if gpu:
+                    cells.append(("gpu", "f32", "twins1050" if nested else "100000", 1))
+                for form, prec, b, w in cells:
+                    add(3, part="extra", kind="extra", model=m, form=form, prec=prec, book=b, n=book_n(s, b),
+                        workers=w)
         P[spec] = T
     return P
 
@@ -742,7 +822,7 @@ def apply_cuts(P, a):
     if a.stage != "full" or a.no_cuts:
         return made
     for tag, what in CUTS:
-        if total_min(P, [c for c, _ in made]) <= BUDGET_MIN["full"]:
+        if total_min(P, [c for c, _ in made]) <= a.budget:
             break
         if any(t.get("cut") == tag and t["pred_s"] and not t.get("done") for T in P.values() for t in T):
             made.append((tag, what))
@@ -760,7 +840,8 @@ def predicted_columns(stage):
                                                                                          "gpu-run", "gpu-check-cpu")),
                 ("2 CPU runs", lambda t: t["phase"] == 2),
                 ("3 GPU runs*, precision", lambda t: t["phase"] == 3)]
-    return [(p, (lambda q: lambda t: t["part"] == q)(p)) for p in ("recursive", "loop", "gpu", "check-cpu", "precision")]
+    return [(p, (lambda q: lambda t: t["part"] == q)(p)) for p in ("recursive", "asset", "loop", "gpu", "check-cpu",
+                                                                  "precision", "extra", "calibration")]
 
 
 def predicted_table(P, stage, cuts=(), title=None):
@@ -790,7 +871,7 @@ def predicted_table(P, stage, cuts=(), title=None):
     if lad:
         txt += "\nJAX ladder (predicted): " + "; ".join(f"{t['model']} {t['prec']} -> {t['book']}" for t in lad) + "\n"
     if cuts:
-        txt += "\nCut to fit the 90-minute budget: " + "; ".join(w for _, w in cuts) + "\n"
+        txt += "\nCut to fit the budget: " + "; ".join(w for _, w in cuts) + "\n"
     return txt
 
 
@@ -921,22 +1002,26 @@ class Kit:
         for nm, key in (("clean", "clean_build_peak_mb"), ("incremental", "rebuild_peak_mb")):
             j = os.path.join(d, f"{nm}.measure.json")
             if os.path.isfile(j):
-                r[key] = json.load(open(j)).get("maxrss_largest_child_mb")
+                mj = json.load(open(j))
+                r[key] = mj.get("maxrss_largest_child_mb")
+                if nm == "clean" and mj.get("user_s") is not None:
+                    r["clean_build_user_s"], r["clean_build_sys_s"] = mj.get("user_s"), mj.get("sys_s")
         v = os.path.join(d, "verify_check.txt")
         if os.path.isfile(v):
             r["rebuild_verified"] = "check_rc=0" in open(v).read()
         return r
 
-    def run(self, plat, kmodel, book, w, d, timeout):
-        """One timed case as the kit's run_case does it; returns the kit's timing file, the check and peak memory."""
+    def run(self, plat, kmodel, book, w, d, timeout, pin=True, keep=None):
+        """One timed case as the kit's run_case does it (1 worker pinned to core 3 unless pin=False); returns the
+        kit's timing file, the check, CPU and memory of the process tree. keep: a folder to copy the outputs to."""
         shutil.rmtree(d, ignore_errors=True)
         os.makedirs(d)
         pd = os.path.join(self.src, "pilot", plat)
         inp = os.path.join(self.src, "pilot-package", KIT_INPUTS[kmodel])
         o = os.path.join(d, "out")
         args = f"{inp} {o}" if kmodel == "asset" else f"{inp} {o} {book} {w}"
-        pin = "taskset -c 3 " if (w == 1 and shutil.which("taskset")) else ""
-        cmd = f"{pin}./run.sh {kmodel} {args}"
+        pinned = pin and w == 1 and bool(shutil.which("taskset"))
+        cmd = f"{'taskset -c 3 ' if pinned else ''}./run.sh {kmodel} {args}"
         mj = os.path.join(d, "run.measure.json")
         t0 = time.perf_counter()
         p = run_group([sys.executable, os.path.join(self.kit, "lib", "measure.py"), "--interval", "0.02", "--json",
@@ -945,23 +1030,37 @@ class Kit:
         if isinstance(p, dict):
             return p
         rc = p.returncode
-        r = {"command": cmd.replace(self.src, "SRC"), "wall_s": time.perf_counter() - t0, "exit": rc}
+        r = {"command": cmd.replace(self.src, "SRC"), "wall_s": time.perf_counter() - t0, "exit": rc,
+             "exit_code": rc, "start": p.start, "end": p.end, "rusage": p.rusage, "pinned": pinned,
+             "placement": "core 3 (taskset), as the kit" if pinned else "left to the operating system"}
         if os.path.isfile(mj):
             m = json.load(open(mj))
             r["peak_rss_mb_measured"] = m.get("maxrss_largest_child_mb")
-            r["exit"] = m.get("returncode", rc)
+            r["exit"] = r["exit_code"] = m.get("returncode", rc)
+            r["rusage"] = dict(p.rusage, user_s=m.get("user_s", p.rusage["user_s"]),
+                               sys_s=m.get("sys_s", p.rusage["sys_s"]))
+        try:
+            r["stderr_tail40"] = "\n".join(open(os.path.join(d, "run.log"), errors="replace").read().splitlines()[-40:])
+        except OSError:
+            pass
         tj = sorted(glob.glob(os.path.join(o, "timing_*.json")))
         if tj:
             t = json.load(open(tj[0]))
+            r["timing_raw"] = t
             r.update({k: t.get(k) for k in ("load_inputs_s", "first_run_s", "warm_run_s", "process_s",
-                                            "peak_rss_mb", "variant", "workers_kind")})
+                                            "peak_rss_mb", "variant", "workers_kind", "warm_median_s", "warm_runs_s")})
         ck = subprocess.run(["bash", "-c", 'source "$1"; shift; check_run "$@"', "_",
                              os.path.join(self.kit, "lib", "platforms.sh"), kmodel, book if book else "-", o],
                             capture_output=True, text=True, env=dict(os.environ, SRC=self.src))
-        r["check"] = {"pass": ck.returncode == 0, "lines": (ck.stdout + ck.stderr).strip().splitlines()[-6:]}
+        r["check"] = {"pass": ck.returncode == 0, "lines": (ck.stdout + ck.stderr).strip().splitlines()[-8:]}
         r["ok"] = r["exit"] == 0
         if not r["ok"]:
             r["error"] = f"exit {r['exit']}: " + open(os.path.join(d, "run.log"), errors="replace").read()[-800:]
+        if keep:
+            os.makedirs(keep, exist_ok=True)
+            for f in glob.glob(os.path.join(o, "*")):
+                if os.path.isfile(f):
+                    shutil.copy(f, keep)
         for f in glob.glob(os.path.join(o, "*.bin")):
             os.remove(f)
         return r
@@ -969,11 +1068,174 @@ class Kit:
 
 # ----------------------------------------------------------------------------------------------- running
 class Runner:
-    def __init__(self, a, rates):
+    def __init__(self, a, rates, sampler=None):
         self.a, self.rates = a, rates
         self.kit = Kit(a)
         self.shim = toolkit_shim(a.out, a.models_dir)
         self.results, self.ctx = {}, {}
+        self.runlog = D.RunLog(a.out)
+        self.sampler = sampler
+        self.commits = assembled_commits()
+        self.commits.update({p: f"toolkit eval/harmonised {KIT_REF[:8]}" for p in ("incumbent",)})
+        self.drift_path = os.path.join(a.out, "drift.json")
+        self.drift = json.load(open(self.drift_path)) if os.path.isfile(self.drift_path) else {}
+
+    # ------------------------------------------------------------------ drift calibration
+    def calibrate(self, label, gpu=False):
+        """The fixed calibration command (cpp, MYGA): loop f64 timing book on 1 worker, or GPU f32 at 100,000."""
+        spec = "cpp"
+        out = os.path.join(self.a.out, "calibration")
+        env = self.env_of(spec, "myga")
+        args = (["gpu-run", "myga", "100000", "f32", os.path.join(out, "gpu")] if gpu else
+                ["loop-run", "myga", "timing", 1, "f64", os.path.join(out, "loop")])
+        t = {"part": "gpu" if gpu else "loop", "form": "gpu" if gpu else "loop", "model": "myga",
+             "book": args[2], "n": book_n(sched("myga"), args[2]), "workers": 1, "prec": args[-2], "kind": "calibration"}
+        pre = self.pre(t["part"])
+        r = call(spec, None, args, self.a.timeout, dict(env, PILOT_REPS="3"))
+        self.post(self.ctx_of(spec, t, kind="calibration", calibration=label), r, dict(env, PILOT_REPS="3"), pre)
+        key = "gpu cpp myga 100000 f32" if gpu else "cpu cpp myga timing x1 f64"
+        self.drift.setdefault(key, []).append({"when": label, "time": D.now_iso(), "ok": bool(r.get("ok")),
+                                               "best_s": r.get("best_s"), "flags": r.get("flags")})
+        json.dump(self.drift, open(self.drift_path, "w"), indent=1)
+        S = [x["best_s"] for x in self.drift[key] if isinstance(x.get("best_s"), (int, float))]
+        log(f"calibration {key} ({label}): " + (f"{r['best_s']:.4f} s" if r.get("ok") else "ERROR " +
+                                                str(r.get("error"))[:200]) +
+            (f"; series {min(S):.4f} to {max(S):.4f} s ({(max(S) - min(S)) / min(S) * 100:.1f}%)" if len(S) > 1 else ""))
+
+    # ------------------------------------------------------------------ asset step
+    def asset(self, spec, t, res):
+        """The asset step: 3 separate processes, each a first run and the entry's warm runs (25 at a2302972), 1
+        worker, placement left to the operating system. Six platforms through the kit, cpp through its asset_step."""
+        a = self.a
+        plat = spec.split(":")[0]
+        name = spec.replace(":", "-")
+        J = self.context(spec)[1]["JR"]
+        keep = os.path.join(a.out, name, "asset-out")
+        procs, build = [], None
+        inp = os.path.join(self.kit.src, "pilot-package", "inputs")
+        if plat in REC_PLATFORMS:
+            if self.kit.ready():
+                res["asset_summary"] = {"status": D.nm(self.kit.ready())}
+                return
+            for i in range(3):
+                key = json.dumps(["asset", i])
+                r = J.get(key)
+                if r is None:
+                    pre = self.pre("asset")
+                    r = self.kit.run(plat, "asset", None, 1, os.path.join(a.kit_out, "laptop", plat, f"asset_{i}"),
+                                     a.timeout, pin=False, keep=keep if i == 0 else None)
+                    r.update({"part": "asset", "model": "asset", "process": i})
+                    W = r.get("warm_runs_s") if isinstance(r.get("warm_runs_s"), list) else \
+                        ([r["warm_run_s"]] if r.get("warm_run_s") else [])
+                    r["runs_s"], r["warmup_s"], r["best_s"] = W, r.get("first_run_s"), r.get("warm_run_s")
+                    self.post(self.ctx_of(spec, t, form="asset", kind="run", process=i), r, {}, pre, None,
+                              r.get("command"))
+                    J.put(key, r)
+                procs.append(r)
+        elif plat == "cpp":
+            ad = os.path.join(BACK, "cpp", "asset")
+            if not os.path.isfile(os.path.join(ad, "build.sh")):
+                res["asset_summary"] = {"status": D.nm(f"no backends/cpp/asset in the assembled cpp "
+                                                       f"({self.commits.get('cpp')}); it arrives with the next assemble")}
+                return
+            inp = os.path.normpath(os.path.join(ROOT, "..", "round2", "pilot-inputs"))   # build.sh's default (its
+            #                                                                             checker is there)
+            key = json.dumps(["asset-build"])
+            build = J.get(key)
+            if build is None:
+                pre = self.pre("asset")
+                t0 = time.perf_counter()
+                lp = os.path.join(a.out, name, "logs", "asset-build.log")
+                p = run_group(["bash", os.path.join(ad, "build.sh"), inp, os.path.join(a.out, name, "asset-build-out")],
+                              None, ad, a.timeout, lp)
+                build = p if isinstance(p, dict) else {
+                    "ok": p.returncode == 0, "exit_code": p.returncode, "start": p.start, "end": p.end,
+                    "rusage": p.rusage, "stderr_tail40": "\n".join(p.stderr.splitlines()[-40:])}
+                build.update({"wall_s": time.perf_counter() - t0, "log": os.path.relpath(lp, a.out),
+                              "note": "build.sh compiles, runs once and checks: its wall time includes one run",
+                              "flags_used": next((ln.split("=", 1)[1].strip().strip('"') for ln in
+                                                  open(os.path.join(ad, "build.sh")) if ln.startswith("FLAGS=")), None)})
+                self.post(self.ctx_of(spec, t, form="asset", kind="build"), build, {}, pre)
+                J.put(key, build)
+            for i in range(3):
+                key = json.dumps(["asset", i])
+                r = J.get(key)
+                if r is None:
+                    o = os.path.join(a.out, name, "asset-run", str(i))
+                    shutil.rmtree(o, ignore_errors=True)
+                    os.makedirs(o)
+                    pre = self.pre("asset")
+                    t0 = time.perf_counter()
+                    p = run_group([os.path.join(ad, "asset_step"), inp, o], None, ad, a.timeout)
+                    r = p if isinstance(p, dict) else {"ok": p.returncode == 0, "exit_code": p.returncode,
+                                                       "start": p.start, "end": p.end, "rusage": p.rusage,
+                                                       "stderr_tail40": "\n".join(p.stderr.splitlines()[-40:])}
+                    r.update({"wall_s": time.perf_counter() - t0, "part": "asset", "model": "asset", "process": i,
+                              "placement": "left to the operating system", "pinned": False})
+                    tj = os.path.join(o, "timing_asset.json")
+                    if os.path.isfile(tj):
+                        tt = json.load(open(tj))
+                        r["timing_raw"] = tt
+                        r.update({k: tt.get(k) for k in ("load_inputs_s", "first_run_s", "warm_run_s", "process_s",
+                                                         "peak_rss_mb", "warm_median_s", "warm_runs_s")})
+                    ck = subprocess.run([sys.executable, os.path.join(inp, "check_outputs.py"), "asset", o, inp],
+                                        capture_output=True, text=True)
+                    r["check"] = {"pass": ck.returncode == 0, "lines": (ck.stdout + ck.stderr).strip().splitlines()[-8:]}
+                    W = r.get("warm_runs_s") if isinstance(r.get("warm_runs_s"), list) else \
+                        ([r["warm_run_s"]] if r.get("warm_run_s") else [])
+                    r["runs_s"], r["warmup_s"], r["best_s"] = W, r.get("first_run_s"), r.get("warm_run_s")
+                    if i == 0:
+                        os.makedirs(keep, exist_ok=True)
+                        for f in glob.glob(os.path.join(o, "*")):
+                            shutil.copy(f, keep)
+                    self.post(self.ctx_of(spec, t, form="asset", kind="run", process=i), r, {}, pre)
+                    J.put(key, r)
+                procs.append(r)
+        else:
+            res["asset_summary"] = {"status": "not implemented"}
+            return
+        res["asset"] = procs
+        res["asset_build"] = build
+        res["asset_summary"] = asset_summary(procs, build)
+        sm = res["asset_summary"]
+        log(f"{name} asset: first {fmt(sm.get('first_median_s'), '{:.4f}')} s, warm min "
+            f"{fmt(sm.get('warm_min_s'), '{:.4f}')} / median {fmt(sm.get('warm_median_s'), '{:.4f}')} s over "
+            f"{sm.get('warm_runs')} warm runs, checks {sm.get('checks')}" + (f"; flags {sm['flags']}" if sm.get("flags")
+                                                                              else ""))
+
+    # ------------------------------------------------------------------ labelled extras
+    def extra(self, spec, t, res, do):
+        """A labelled extra (not in the main tables): build with the switch, run, then rebuild the default."""
+        a = self.a
+        plat = spec.split(":")[0]
+        m, form, prec, book, w = t["model"], t["form"], t["prec"], t["book"], t["workers"]
+        var, val = EXTRAS[plat]
+        lab = f"{var}={val}"
+        env = self.env_of(spec, m)
+        envx = dict(env, **{var: val})
+        s = sched(m)
+        nested = "levels" in s
+        bk = "loop-build" if form == "loop" else "gpu-build"
+        _, rb = do([bk, m, prec], "extra-build", envx, {"model": m, "precision": prec, "extra": lab}, t,
+                   logname=f"extra-{bk}-{m}-{prec}", tag=lab)
+        if rb.get("ok"):
+            o = os.path.join(a.out, spec.replace(":", "-"), "tmp", m, f"extra-{form}-{prec}")
+            o = os.path.join(o, book) if nested else o
+            args = (["loop-run", m, book, w, prec, o] if form == "loop" else ["gpu-run", m, book, prec, o])
+            ps, _ = self.rates.pass_s(t)
+            reps = 3 if (ps is None or ps < REPS3_S) else 1
+            k2, r = do(args, "extra-run", dict(envx, PILOT_REPS=str(reps)),
+                       {"part": form, "model": m, "book": book, "workers": w, "precision": prec, "n": t["n"],
+                        "extra": lab, "reps": reps}, t, pred=ps, tag=lab)
+            if r.get("ok") and "check" not in r:
+                r["check"] = verify_dv01(s, book, o, prec) if nested else verify(s, refs_of(m), book, o, prec)
+            res.setdefault("extras", []).append(r)
+            log(f"{spec} extra {lab}: {m} {form} {book} x{w} {prec}: " + _line(r, gpu=form == "gpu"))
+        else:
+            res.setdefault("extras", []).append(dict(rb, model=m, part=form, book=book, workers=w, precision=prec,
+                                                     extra=lab))
+        do([bk, m, prec], "extra-restore", env, {"model": m, "precision": prec, "extra": "restore"}, t,
+           logname=f"extra-restore-{bk}-{m}-{prec}", tag=lab)
 
     def context(self, spec):
         """Per-platform state kept across the phases: results, journals, environments."""
@@ -1013,13 +1275,58 @@ class Runner:
                 log(f"{sp} recursive builds: {'ok' if rc == 0 else 'ERROR'} after {sec:.0f} s (concurrent)")
         log(f"recursive builds, all at once: {(time.perf_counter() - t0) / 60:.1f} min wall")
 
+    # ------------------------------------------------------------------ bookkeeping
+    def ctx_of(self, spec, t, **kw):
+        plat = spec.split(":")[0]
+        c = {"platform": plat, "route": spec.partition(":")[2] or None, "commit": self.commits.get(plat),
+             "form": t.get("form") or t.get("part"), "model": t.get("model"), "book": t.get("book"),
+             "policies": t.get("n"), "workers": t.get("workers"), "precision": t.get("prec"),
+             "phase": t.get("phase"), "kind": t.get("kind")}
+        c.update(kw)
+        return c
+
+    def pre(self, form):
+        """Machine state before a command: the 1-minute load, and other GPU processes before a GPU command."""
+        st = {"load1_before": D.load1(), "t0": time.time()}
+        if form == "gpu" and not self.a.cpu_only:
+            st["other_gpu_processes"] = D.other_gpu_processes()
+            st["gpu_mem_baseline_mb"] = self.sampler.baseline_gpu_mem() if self.sampler else None
+        return st
+
+    def post(self, ctx, r, env, pre, pred=None, cmd=None):
+        """Write the command's runs.jsonl record; derive GPU memory and power from the sampler where needed."""
+        sample = dict(self.sampler.summary(pre["t0"], time.time())) if self.sampler else \
+            {"note": D.nm("no sampler")}
+        sample["load1_before"] = pre.get("load1_before")
+        flags = []
+        if isinstance(pre.get("load1_before"), (int, float)) and pre["load1_before"] > 1.0:
+            flags.append("disturbed")
+        if pre.get("other_gpu_processes"):
+            flags.append("disturbed")
+            sample["other_gpu_processes"] = pre["other_gpu_processes"]
+        if ctx.get("form") == "gpu" and sample.get("gpu_mem_mb"):
+            base = pre.get("gpu_mem_baseline_mb")
+            if base is not None:
+                r["peak_gpu_mb_sampler"] = round(sample["gpu_mem_mb"]["max"] - base, 1)
+                r["peak_gpu_mb_sampler_note"] = "the sampler's maximum over the command minus the baseline before it"
+            if sample.get("gpu_power_w"):
+                r["gpu_power_mean_w"] = sample["gpu_power_w"]["mean"]
+        r["flags"] = sorted(set(flags))
+        r["machine"] = sample
+        self.runlog.write(D.run_record(ctx, r, cmd or r.get("command_line"), env, pred, r["flags"], sample))
+
+    def skipped(self, spec, t, res, why):
+        res["skipped"].append({"part": t.get("part"), "model": t.get("model"), "book": t.get("book"),
+                               "workers": t.get("workers"), "precision": t.get("prec"), "skipped": why})
+        self.runlog.write(dict(self.ctx_of(spec, t), status="skipped", skip_reason=why))
+
     def platform(self, spec, T):
         a = self.a
         plat, _, route = spec.partition(":")
         name = spec.replace(":", "-")
         out = os.path.join(a.out, name)
         res, c = self.context(spec)
-        J, JR, envs = c["J"], c["JR"], c["envs"]
+        J, JR = c["J"], c["JR"]
         part_t0, cur_part = time.perf_counter(), None
         t_plat = part_t0
 
@@ -1030,20 +1337,22 @@ class Runner:
                                                    "predicted": sum(t["pred_s"] for t in T if t["part"] == p) / 60})
             x["elapsed"] += (time.perf_counter() - part_t0) / 60
 
-        def env_of(m):
-            if m not in envs:
-                envs[m] = {"PILOT_MODELS": a.models_dir, "PILOT_MODELS_DIR": a.models_dir,
-                           "PILOT_MODEL_DIR": os.path.join(a.models_dir, PRODUCTS[m]), "PILOT_JAX_TOOLKIT": self.shim}
-            return envs[m]
-
-        def do(args, kind, env, extra, timeout=None):
-            key = json.dumps([kind] + [str(x) for x in args])
+        def do(args, kind, env, extra, t, timeout=None, pred=None, logname=None, tag=None):
+            key = json.dumps([kind] + [str(x) for x in args] + ([tag] if tag else []))
             r = J.get(key)
             if r is not None:
                 r = dict(r); r["resumed"] = True
                 return key, r
-            r = call(plat, route, args, timeout or a.timeout, env)
+            pre = self.pre(t.get("part"))
+            lp = os.path.join(out, "logs", logname + ".log") if logname else None
+            t_start = time.time()
+            r = call(plat, route, args, timeout or a.timeout, env, log_path=lp)
             r.update(extra)
+            if kind in ("build", "rebuild", "extra-build"):
+                r["artefacts"] = D.build_artefacts(os.path.join(BACK, plat), t_start)
+                r["log"] = os.path.relpath(lp, a.out) if lp else None
+            self.post(self.ctx_of(spec, t, kind=kind, extra=extra.get("extra")), r,
+                      dict(env, **({"PILOT_GPU_ROUTE": route} if route else {})), pre, pred)
             J.put(key, r)
             return key, r
 
@@ -1053,6 +1362,12 @@ class Runner:
                 part_done(cur_part)
                 cur_part, part_t0 = t["part"], time.perf_counter()
             m, k = t.get("model"), t["kind"]
+            if k == "asset3":
+                self.asset(spec, t, res)
+                continue
+            if k == "extra":
+                self.extra(spec, t, res, do)
+                continue
             # ------------------------------------------------ recursive
             if t["part"] == "recursive":
                 if kit_err:
@@ -1074,16 +1389,28 @@ class Runner:
                         if res["pgo"].get("fail"):
                             r = dict(r, ok=False, error=res["pgo"]["text"])
                             res["recursive_error"] = res["pgo"]["text"]
+                    new_builds = not any(x.get("clean_build_s") for x in res["recursive_builds"])
                     for mm in ("myga", "ulsg", "va"):
                         b = self.kit.builds(plat, mm)
-                        b.update({"model": mm})
+                        b.update({"model": mm, "concurrent": bool(r.get("concurrent"))})
                         res["recursive_builds"] = [x for x in res["recursive_builds"] if x["model"] != mm] + [b]
+                        if new_builds and not r.get("resumed"):
+                            self.runlog.write(dict(self.ctx_of(spec, t, form="recursive", model=mm,
+                                                               kind="recursive-build"), status="ok" if b.get(
+                                "clean_build_ok") else "failed", wall_s=b.get("clean_build_s"),
+                                peak_rss_mb=b.get("clean_build_peak_mb"), prep_s=b.get("prep_s"),
+                                user_s=b.get("clean_build_user_s"), sys_s=b.get("clean_build_sys_s"),
+                                note="built by the kit, all six platforms at once (wall time: information only)",
+                                log=f"kit: builds/{plat}/{KIT_MODEL[mm]}/clean.log"))
+                    kd = os.path.join(self.kit.out, "builds", plat)
+                    if os.path.isdir(kd):
+                        for f in glob.glob(os.path.join(kd, "*", "*.log")):
+                            dst = os.path.join(out, "logs", "kit", os.path.relpath(f, kd))
+                            os.makedirs(os.path.dirname(dst), exist_ok=True)
+                            open(dst, "w").write(D.scrub(open(f, errors="replace").read()))
                     log(f"{name} recursive {k} ({ph}): {'ok' if r.get('ok') else 'ERROR ' + str(r.get('error'))[-300:]}"
                         f", {r.get('wall_s', 0):.0f} s; " + "; ".join(
-                            f"{b['model']} clean {fmt(b.get('clean_build_s'), '{:.1f}')} s"
-                            + (f", rebuild {fmt(b.get('rebuild_after_touch_s'), '{:.1f}')} s"
-                               f" ({'verified' if b.get('rebuild_verified') else 'not verified'})"
-                               if 'rebuild_after_touch_s' in b else "") for b in res["recursive_builds"]))
+                            f"{b['model']} clean {fmt(b.get('clean_build_s'), '{:.1f}')} s" for b in res["recursive_builds"]))
                     continue
                 kmodel = "asset" if k == "asset" else KIT_MODEL[m]
                 book, w = t.get("book"), t.get("workers", 1)
@@ -1092,14 +1419,27 @@ class Runner:
                 if r is None:
                     ps, _ = self.rates.pass_s(t) if t.get("n") else (None, None)
                     if ps is not None and ps > SKIP_S:
-                        res["skipped"].append({**{x: t.get(x) for x in ("part", "model", "book", "workers")},
-                                               "skipped": f"predicted {ps:.0f} s"})
+                        self.skipped(spec, t, res, f"predicted {ps:.0f} s")
                         log(f"{name} recursive {m} {book} x{w}: skipped: predicted {ps:.0f} s")
                         continue
                     lab = f"{kmodel}" + (f"_{book}_{w}" if book else "")
-                    r = self.kit.run(plat, kmodel, book, w, os.path.join(a.kit_out, "laptop", plat, lab), a.timeout)
+                    pre = self.pre("recursive")
+                    keep = os.path.join(out, "recursive-out", m) if book == "shipped" else None
+                    r = self.kit.run(plat, kmodel, book, w, os.path.join(a.kit_out, "laptop", plat, lab), a.timeout,
+                                     keep=keep)
                     r.update({"part": "recursive", "model": m, "book": book, "workers": w, "n": t.get("n") or 0,
                               "predicted_pass_s": ps})
+                    W = r.get("warm_runs_s") if isinstance(r.get("warm_runs_s"), list) else \
+                        ([r["warm_run_s"]] if r.get("warm_run_s") else [])
+                    r["runs_s"], r["warmup_s"], r["best_s"] = W, r.get("first_run_s"), r.get("warm_run_s")
+                    if r.get("process_s") and r.get("first_run_s") and r.get("warm_run_s"):
+                        nw = len(W) if len(W) > 1 else 3
+                        r["startup_s"] = r["process_s"] - r["first_run_s"] - (sum(W) if len(W) > 1 else
+                                                                               3 * r["warm_run_s"])
+                        r["startup_note"] = ("process_s minus the first and every warm pass" if len(W) > 1 else
+                                             f"process_s minus the first pass and {nw} x the best warm pass "
+                                             "(the kit reports the best warm pass only)")
+                    self.post(self.ctx_of(spec, t, form="recursive", kind="run"), r, {}, pre, ps, r.get("command"))
                     JR.put(key, r)
                 else:
                     r = dict(r); r["resumed"] = True
@@ -1115,11 +1455,13 @@ class Runner:
             # ------------------------------------------------ loop, gpu, checks, precision
             s = sched(m)
             nested = "levels" in s
-            env = env_of(m)
+            env = self.env_of(spec, m)
             dd = os.path.join(out, "data", m)
             tmpb = os.path.join(out, "tmp", m)
             if k == "data-prep":
-                _, r = do(["data-prep", m, dd], "data-prep", env, {"model": m})
+                _, r = do(["data-prep", m, dd], "data-prep", env, {"model": m}, t, logname=f"data-prep-{m}")
+                if r.get("ok") and "output_mb" not in r:
+                    r["output_mb"] = D.du_mb(dd)
                 res["data_prep"].append(r)
                 log(f"{name} {m} data-prep: " + (f"ok, {r.get('prepare_s') or r.get('wall_s', 0):.3f} s" if r.get("ok")
                                                  else "ERROR " + str(r.get("error"))[:300]))
@@ -1127,12 +1469,22 @@ class Runner:
                     env.update({"PILOT_DATA": dd, "PILOT_JAX_DATA": dd})
                 continue
             if k in ("loop-build", "gpu-build"):
-                _, r = do([k, m, t["prec"]], "build", env, {"model": m, "precision": t["prec"]})
+                _, r = do([k, m, t["prec"]], "build", env, {"model": m, "precision": t["prec"]}, t,
+                          logname=f"{k}-{m}-{t['prec']}")
                 res["builds"].append(r)
                 t["_ok"] = bool(r.get("ok"))
                 log(f"{name} {m} {k} {t['prec']}: {'ok' if r.get('ok') else 'ERROR ' + str(r.get('error'))[:300]}")
+                if r.get("ok"):      # the same build once more, nothing changed: incremental-build behaviour
+                    _, r2 = do([k, m, t["prec"]], "rebuild", env, {"model": m, "precision": t["prec"],
+                                                                     "rebuild_no_change": True}, t,
+                               logname=f"{k}-{m}-{t['prec']}-again")
+                    r["rebuild_no_change_s"] = r2.get("wall_s") if r2.get("ok") else None
+                    res["rebuilds"] = res.get("rebuilds", []) + [r2]
                 if r.get("ok") and k == "loop-build" and "PILOT_DATA" not in env:   # data layer built by loop-build
-                    _, r = do(["data-prep", m, dd], "data-prep", env, {"model": m, "after": "loop-build"})
+                    _, r = do(["data-prep", m, dd], "data-prep", env, {"model": m, "after": "loop-build"}, t,
+                              logname=f"data-prep-{m}-after-build")
+                    if r.get("ok") and "output_mb" not in r:
+                        r["output_mb"] = D.du_mb(dd)
                     res["data_prep"].append(r)
                     log(f"{name} {m} data-prep after loop-build: " + ("ok" if r.get("ok") else
                                                                       "ERROR " + str(r.get("error"))[:300]))
@@ -1141,7 +1493,7 @@ class Runner:
                 continue
             if k == "gpu-check-cpu":
                 _, r = do(["gpu-check-cpu", m, t["prec"]], "check-cpu", dict(env, PILOT_REPS="1"),
-                          {"model": m, "precision": t["prec"]})
+                          {"model": m, "precision": t["prec"]}, t, logname=f"gpu-check-cpu-{m}-{t['prec']}")
                 res["checks_cpu"].append(r)
                 bad = [c for c in (r.get("checks") or []) if c.get("ok") is False]
                 log(f"{name} {m} gpu-check-cpu {t['prec']}: " + ("ok" if r.get("ok") and not bad else
@@ -1156,6 +1508,7 @@ class Runner:
                                x.get("precision") == t["prec"] and x.get("command", k.replace("run", "build")) ==
                                k.replace("run", "build"))
                 if not build_ok:
+                    self.skipped(spec, t, res, "its build failed")
                     continue
                 resolve_ladder(t, self.rates)            # JAX's 8-worker cells: with the rates measured so far
                 book, w, prec, form = t["book"], t["workers"], t["prec"], t["part"]
@@ -1164,8 +1517,7 @@ class Runner:
                 args = (["loop-run", m, book, w, prec, o] if k == "loop-run" else ["gpu-run", m, book, prec, o])
                 key = json.dumps(["run"] + [str(x) for x in args])
                 if J.get(key) is None and ps is not None and ps > SKIP_S:
-                    res["skipped"].append({"part": form, "model": m, "book": book, "workers": w, "precision": prec,
-                                           "skipped": f"predicted {ps:.0f} s"})
+                    self.skipped(spec, t, res, f"predicted {ps:.0f} s")
                     log(f"{name} {m} {form} {book} x{w} {prec}: skipped: predicted {ps:.0f} s ({src})")
                     continue
                 reps = 3 if (ps is None or ps < REPS3_S) else 1
@@ -1173,15 +1525,17 @@ class Runner:
                     reps = 1
                 k2, r = do(args, "run", dict(env, PILOT_REPS=str(reps)),
                            {"part": form, "model": m, "book": book, "workers": w, "precision": prec, "n": t["n"],
-                            "predicted_pass_s": ps, "predicted_from": src, "reps": reps})
+                            "predicted_pass_s": ps, "predicted_from": src, "reps": reps, "info": t.get("info")}, t,
+                           pred=ps)
                 if r.get("ok") and "check" not in r:
                     r["check"] = verify_dv01(s, book, o, prec) if nested else verify(s, refs_of(m), book, o, prec)
                     J.put(k2, r)
-                if r.get("ok"):
+                if r.get("ok") and not t.get("info"):
                     self.rates.measure(plat, m, form, prec, w, t["n"], r.get("best_s"))
                 res["cases"].append(r)
                 log(f"{name} {m} {form} {book} x{w} {prec}: " + _line(r, gpu=form == "gpu") +
-                    (f" [predicted {ps:.2f} s, {src}]" if ps is not None and not r.get("resumed") else ""))
+                    (f" [predicted {ps:.2f} s, {src}]" if ps is not None and not r.get("resumed") else "") +
+                    (f" flags {r.get('flags')}" if r.get("flags") else ""))
                 continue
             if k == "precision":
                 precision_tests(name, m, s, a, tmpb, res)
@@ -1191,8 +1545,89 @@ class Runner:
                     f"{sum(x['pred_s'] for x in T) / 60:.1f} for the platform")
         part_done(cur_part)
         with open(os.path.join(out, "results.json"), "w") as f:
-            json.dump(res, f, indent=1)
+            f.write(D.scrub(json.dumps(res, indent=1, default=str)))
         return res
+
+    def env_of(self, spec, m):
+        envs = self.context(spec)[1]["envs"]
+        if m not in envs:
+            a = self.a
+            envs[m] = {"PILOT_MODELS": a.models_dir, "PILOT_MODELS_DIR": a.models_dir,
+                       "PILOT_MODEL_DIR": os.path.join(a.models_dir, PRODUCTS[m]), "PILOT_JAX_TOOLKIT": self.shim}
+            dd = os.path.join(a.out, spec.replace(":", "-"), "data", m)
+            if os.path.isdir(dd) and os.listdir(dd):
+                envs[m].update({"PILOT_DATA": dd, "PILOT_JAX_DATA": dd})
+        return envs[m]
+
+
+EXTRAS = {"dotnet": ("PILOT_HOIST", "1"), "jax": ("PILOT_JAX_MEMO_ALL", "1")}
+
+
+def assembled_commits():
+    """platform -> commit, from backends/ASSEMBLED.md."""
+    c = {}
+    f = os.path.join(BACK, "ASSEMBLED.md")
+    if os.path.isfile(f):
+        for ln in open(f):
+            x = [y.strip() for y in ln.strip().strip("|").split("|")]
+            if len(x) == 3 and x[0] not in ("platform", "---"):
+                c[x[0]] = x[2]
+    return c
+
+
+def _pct(v, q):
+    v = sorted(v)
+    if not v:
+        return None
+    k = (len(v) - 1) * q
+    f = math.floor(k)
+    return v[f] + (v[min(f + 1, len(v) - 1)] - v[f]) * (k - f)
+
+
+def asset_summary(procs, build):
+    """First run (median of the processes), warm minimum and median over every warm run, 10th to 90th percentile,
+    per-process medians; flags: process medians more than 5% apart, warm times drifting within a process."""
+    ok = [p for p in procs if p.get("ok")]
+    firsts = [p["first_run_s"] for p in ok if isinstance(p.get("first_run_s"), (int, float))]
+    W = [list(p.get("runs_s") or []) for p in ok]
+    allw = [x for w in W for x in w if isinstance(x, (int, float))]
+    med = [statistics.median(w) for w in W if w]
+    flags = []
+    if len(med) >= 2 and (max(med) - min(med)) / min(med) > 0.05:
+        flags.append(f"process medians {', '.join(f'{x:.4f}' for x in med)} differ by more than 5%")
+    for i, w in enumerate(W):
+        if len(w) >= 10:
+            f5, l5 = statistics.mean(w[:5]), statistics.mean(w[-5:])
+            if abs(l5 - f5) / f5 > 0.05:
+                flags.append(f"process {i}: first five warm runs {f5:.4f} s against last five {l5:.4f} s")
+    if ok and all(len(w) <= 1 for w in W):
+        note = "the entry reports its best warm run only: minimum and median are over the processes' best runs"
+    else:
+        note = None
+    checks = []
+    for p in ok:
+        c = p.get("check") or {}
+        checks.append("pass" if c.get("pass") else "FAIL")
+    lines = (ok[0].get("check") or {}).get("lines", []) if ok else []
+    peak = [((p.get("rusage") or {}).get("peak_rss_mb") or p.get("peak_rss_mb")) for p in ok]
+    st = []
+    for p in ok:
+        w = p.get("runs_s") or []
+        if p.get("process_s") and p.get("first_run_s") and len(w) > 1:
+            st.append(p["process_s"] - p["first_run_s"] - sum(w))
+    return {"processes": len(procs), "ok": len(ok), "first_median_s": statistics.median(firsts) if firsts else None,
+            "warm_runs": len(allw), "warm_min_s": min(allw) if allw else None,
+            "warm_median_s": statistics.median(allw) if allw else None,
+            "warm_p10_s": _pct(allw, 0.1), "warm_p90_s": _pct(allw, 0.9), "process_medians_s": med,
+            "checks": "/".join(checks) or "-", "check_lines": lines, "flags": flags, "note": note,
+            "run_peak_rss_mb": max([x for x in peak if x] or [0]) or None,
+            "startup_s": statistics.median(st) if st else None,
+            "startup_note": None if st else "not measured: needs every warm run (the entry reports the best only)",
+            "build_s": (build or {}).get("wall_s"), "build_peak_rss_mb": ((build or {}).get("rusage") or {}).get(
+                "peak_rss_mb"), "build_note": (build or {}).get("note") or "built in the kit's set-up (not timed "
+                                                                            "separately)",
+            "flags_used": (build or {}).get("flags_used"),
+            "placement": "left to the operating system (not pinned)"}
 
 
 _REFS = {}
@@ -1259,7 +1694,7 @@ def combined(results, a, cuts):
          f"the loop's at 100,000 (DV01: twins1050), the largest CPU book. Checks: pass/FAIL of the checker (f64), the "
          f"largest relative difference (f32), or n/a (a book without a reference).", ""]
     if cuts:
-        L += ["Cut to fit the 90-minute budget: " + "; ".join(w for _, w in cuts) + ".", ""]
+        L += ["Cut to fit the budget: " + "; ".join(w for _, w in cuts) + ".", ""]
     names = list(results)
     inc = results.get("incumbent", {})
 
@@ -1362,6 +1797,217 @@ def combined(results, a, cuts):
     return "\n".join(L) + "\n"
 
 
+def _v(x, f="{:.3f}", why="not reported"):
+    if isinstance(x, bool):
+        return "yes" if x else "no"
+    if isinstance(x, (int, float)):
+        return f.format(x)
+    if isinstance(x, str) and x:
+        return x
+    return D.nm(why)
+
+
+def latest(runs, kinds):
+    """The last record of each command (a resumed or retried command keeps its newest record)."""
+    d = {}
+    for r in runs:
+        if r.get("kind") not in kinds:
+            continue
+        k = (r.get("platform"), r.get("kind"), r.get("form"), r.get("model"), r.get("book"), r.get("workers"),
+             r.get("precision"), r.get("extra"), r.get("process"), r.get("calibration"))
+        d[k] = r
+    return list(d.values())
+
+
+def runs_tables(runs):
+    """Every timed command with its metrics; builds; data preparation."""
+    R = [r for r in latest(runs, ("run",)) if r.get("form") != "asset"]
+    L = ["## Every timed command", "",
+         "best: the best timed pass; spread: (slowest - fastest) / fastest over the timed passes; start-up: wall minus "
+         "the warm-up (first) pass and every timed pass; CPU eff.: user CPU / wall / workers; peak RSS: the largest "
+         "resident set of any process of the tree (wait4; recursive: the kit's measure); GPU MB: the back end's "
+         "peak_device_mb, else the sampler's maximum minus the baseline (marked s); power: mean GPU power over the "
+         "command (sampler). Flags: disturbed (1-minute load above 1.0 before it, or another GPU process).", "",
+         "| platform | form | model | book | policies | workers | prec | status | best s | passes | spread | warm-up s "
+         "| start-up s | user s | sys s | CPU eff. | peak RSS MB | GPU MB | GPU W | transfer s | report s | chunk | "
+         "launches | predicted s | flags |", "|" + "---|" * 25]
+    for r in sorted(R, key=lambda r: (str(r.get("platform")), str(r.get("form")), str(r.get("model")),
+                                      r.get("policies") or 0, r.get("workers") or 0, str(r.get("precision")))):
+        raw = r.get("raw") or {}
+        P = [x for x in (r.get("passes_s") or []) if isinstance(x, (int, float)) and x > 0]
+        spread = f"{(max(P) - min(P)) / min(P) * 100:.1f}%" if len(P) >= 2 else D.nm("one pass")
+        gm = raw.get("peak_device_mb")
+        gms = raw.get("peak_gpu_mb_sampler")
+        gpu_mb = _v(gm, "{:.0f}") if gm is not None else (f"{gms:.0f} s" if isinstance(gms, (int, float)) else
+                                                          ("n/a" if r.get("form") != "gpu" else D.nm("no sampler")))
+        L.append("| " + " | ".join([
+            str(r.get("platform")), str(r.get("form")), str(r.get("model")), str(r.get("book")),
+            f"{r.get('policies') or ''}", str(r.get("workers") or ""), str(r.get("precision") or ""),
+            str(r.get("status")), _v(raw.get("best_s") or raw.get("warm_run_s"), "{:.4f}"), str(len(P)), spread,
+            _v(r.get("warmup_or_first_s"), "{:.3f}"), _v(r.get("startup_s"), "{:.2f}", "no passes"),
+            _v(r.get("user_s"), "{:.2f}"), _v(r.get("sys_s"), "{:.2f}"), _v(r.get("cpu_efficiency"), "{:.2f}"),
+            _v(r.get("peak_rss_mb"), "{:.0f}"), gpu_mb,
+            _v(raw.get("gpu_power_mean_w"), "{:.0f}", "no GPU power") if r.get("form") == "gpu" else "n/a",
+            _v(raw.get("transfer_s"), "{:.4f}") if r.get("form") == "gpu" else "n/a",
+            _v(raw.get("report_s"), "{:.4f}"), _v(raw.get("chunk"), "{}"), _v(raw.get("launches"), "{}"),
+            _v(r.get("predicted_pass_s"), "{:.3f}", "no prediction"), ",".join(r.get("flags") or []) or "-"]) + " |")
+    B = latest(runs, ("build", "rebuild", "recursive-build", "extra-build"))
+    L += ["", "## Builds", "",
+          "generate s and compile s as the back end reports them (generate_s, build_s); rebuild: the same build "
+          "command once more with nothing changed; generated source and artefacts: files under the back end's folder "
+          "written by the build (tool-chain folders not counted). Recursive builds ran all at once (information only).",
+          "", "| platform | kind | model | prec | status | wall s | generate s | compile s | rebuild, no change s | "
+          "peak RSS MB | CPU s | generated lines | artefacts MB | pgo | pgo train s | log |", "|" + "---|" * 16]
+    again = {(r.get("platform"), r.get("model"), r.get("precision"), (r.get("raw") or {}).get("command")):
+             r.get("wall_s") for r in B if r.get("kind") == "rebuild"}
+    for r in B:
+        if r.get("kind") == "rebuild":
+            continue
+        raw = r.get("raw") or {}
+        art = raw.get("artefacts") or {}
+        cpu = (r.get("user_s") or 0) + (r.get("sys_s") or 0) if r.get("user_s") is not None else None
+        L.append("| " + " | ".join([
+            str(r.get("platform")), str(raw.get("command") or r.get("kind")) + (f" ({r.get('extra')})" if
+                                                                                 r.get("extra") else ""),
+            str(r.get("model")), str(r.get("precision") or ""), str(r.get("status")), _v(r.get("wall_s"), "{:.2f}"),
+            _v(raw.get("generate_s"), "{:.2f}"), _v(raw.get("build_s"), "{:.2f}"),
+            _v(again.get((r.get("platform"), r.get("model"), r.get("precision"), raw.get("command"))), "{:.2f}",
+               "recursive builds are not repeated" if r.get("kind") == "recursive-build" else "not run"),
+            _v(r.get("peak_rss_mb"), "{:.0f}"), _v(cpu, "{:.1f}", "kit build: not measured"),
+            _v(art.get("generated_source_lines"), "{}", "recursive: not measured"),
+            _v(art.get("artefact_mb"), "{:.1f}", "recursive: not measured"), _v(raw.get("pgo"), "{}"),
+            _v(raw.get("pgo_train_s"), "{:.2f}"), str(r.get("log") or raw.get("log") or "-")]) + " |")
+    DP = latest(runs, ("data-prep",))
+    if DP:
+        L += ["", "## Data preparation", "", "| platform | model | status | wall s | prepare s | output MB | peak RSS MB |",
+              "|---|---|---|---|---|---|---|"]
+        for r in DP:
+            raw = r.get("raw") or {}
+            L.append(f"| {r.get('platform')} | {r.get('model')} | {r.get('status')} | {_v(r.get('wall_s'), '{:.2f}')} | "
+                     f"{_v(raw.get('prepare_s'), '{:.3f}')} | {_v(raw.get('output_mb'), '{:.1f}', 'not kept')} | "
+                     f"{_v(r.get('peak_rss_mb'), '{:.0f}')} |")
+    return "\n".join(L) + "\n"
+
+
+def asset_table(results):
+    L = ["## Asset step", "",
+         "1 worker, 3 separate processes per platform, each a first run and the entry's warm runs (25 at a2302972); "
+         "placement left to the operating system (not pinned). first: median over the processes; warm minimum, "
+         "median and 10th-90th percentile over every warm run; the processes' medians side by side. The asset step "
+         "has no loop-converted or GPU form (not applicable).", "",
+         "| platform | first s | warm min s | warm median s | p10-p90 s | process medians s | warm runs | checks | "
+         "check (first process) | run peak MB | start-up s | build s | build peak MB | flags used | loop / GPU form |"
+         " anomalies |", "|" + "---|" * 16]
+    for nm_, r in results.items():
+        a = r.get("asset_summary")
+        if not a:
+            continue
+        if "status" in a:
+            L.append(f"| {nm_} | {a['status']} |" + " |" * 14 + " not applicable | |")
+            continue
+        import re
+        cl = []
+        for x in a.get("check_lines", []):
+            mm = re.match(r"(\S+?)(?:\.bin)?: (\d+) of (\d+) within tolerance.*?; (\d+) bit-equal", x)
+            if mm:
+                cl.append(f"{mm.group(1)} {mm.group(2)}/{mm.group(3)} in tol., {mm.group(4)} bit-equal")
+            elif x.startswith("asset_solve"):
+                cl.append("solve " + ("bit-equal" if "bit-equal True" in x else x.split(":", 1)[-1].strip()[:60]))
+        lines = "; ".join(cl)
+        L.append("| " + " | ".join([
+            nm_, _v(a.get("first_median_s"), "{:.4f}"), _v(a.get("warm_min_s"), "{:.4f}"),
+            _v(a.get("warm_median_s"), "{:.4f}"),
+            f"{a['warm_p10_s']:.4f}-{a['warm_p90_s']:.4f}" if a.get("warm_p10_s") is not None else D.nm("no warm runs"),
+            ", ".join(f"{x:.4f}" for x in a.get("process_medians_s") or []) or "-", str(a.get("warm_runs")),
+            str(a.get("checks")), D.scrub(lines)[:300] or "-", _v(a.get("run_peak_rss_mb"), "{:.0f}"),
+            _v(a.get("startup_s"), "{:.3f}", (a.get("startup_note") or "").replace("not measured: ", "")),
+            _v(a.get("build_s"), "{:.1f}", a.get("build_note") or ""), _v(a.get("build_peak_rss_mb"), "{:.0f}",
+                                                                          "built in the kit's set-up"),
+            _v(a.get("flags_used"), "{}", "the kit's build"), "not applicable",
+            "; ".join(a.get("flags") or []) or (a.get("note") or "-")]) + " |")
+    return "\n".join(L) + "\n"
+
+
+def extra_tables(results, drift):
+    L = []
+    E = [(nm_, x) for nm_, r in results.items() for x in r.get("extras", [])]
+    if E:
+        L += ["## Labelled extras (not in the main tables)", "",
+              "The same cell with a back end's switch on, built with it and rebuilt without it afterwards.", "",
+              "| platform | switch | model | form | book | workers | prec | best s | policies/s | check |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
+        for nm_, x in E:
+            L.append(f"| {nm_} | {x.get('extra')} | {x.get('model')} | {x.get('part')} | {x.get('book')} | "
+                     f"{x.get('workers')} | {x.get('precision')} | {_t(x)} | "
+                     f"{_pps(x.get('n'), x.get('best_s')) if x.get('ok') else '-'} | {_ok(x)} |")
+        L.append("")
+    if drift:
+        L += ["## Drift (calibration commands)", "", "| calibration | when | best s | change against the first |",
+              "|---|---|---|---|"]
+        for k, S in drift.items():
+            f0 = next((x["best_s"] for x in S if isinstance(x.get("best_s"), (int, float))), None)
+            for x in S:
+                b = x.get("best_s")
+                L.append(f"| {k} | {x['when']} | {_v(b, '{:.4f}', 'failed')} | "
+                         f"{f'{(b - f0) / f0 * 100:+.1f}%' if (f0 and isinstance(b, (int, float))) else '-'} |")
+        L.append("")
+    W = []
+    for nm_, r in results.items():
+        for m in dict.fromkeys(c.get("model") for c in r.get("cases", [])):
+            C = [c for c in r.get("cases", []) if c.get("model") == m and c.get("part") == "loop" and
+                 c.get("precision") == "f64" and c.get("ok") and c.get("book") != "shipped"]
+            by = {}
+            for c in C:
+                by.setdefault(c.get("workers"), c)
+            if len(by) >= 2:
+                rate = {w: c["n"] / c["best_s"] for w, c in by.items() if c.get("best_s")}
+                W.append((nm_, m, rate, by))
+    if W:
+        L += ["## Workers: loop f64 per-policy rates on 1, 8 and 16 workers", "",
+              "Policies/s at the largest book each ran (1 worker: the timing book; 8 and 16: 100,000, DV01 "
+              "twins1050). 16 workers is information: the laptop has 8 cores and 16 logical processors.", "",
+              "| platform | model | 1 worker | 8 workers | 16 workers | 8 / 1 | 16 / 8 |", "|---|---|---|---|---|---|---|"]
+        for nm_, m, rate, by in W:
+            g = lambda w: f"{rate[w]:,.0f}" if w in rate else "-"
+            L.append(f"| {nm_} | {m} | {g(1)} | {g(8)} | {g(16)} | "
+                     f"{f'{rate[8] / rate[1]:.2f}x' if (1 in rate and 8 in rate) else '-'} | "
+                     f"{f'{rate[16] / rate[8]:.2f}x' if (8 in rate and 16 in rate) else '-'} |")
+        L.append("")
+    PR = [(nm_, pc) for nm_, r in results.items() for pc in r.get("precision", [])]
+    if PR:
+        L += ["## Precision tests, every test", "", "| platform | model | form | book | variant | against | test | value "
+              "| limit | ratio | result |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+        for nm_, pc in PR:
+            for t, v in (pc.get("tests") or {}).items():
+                if not isinstance(v, dict):
+                    continue
+                w = v.get("worst")
+                if w is None:
+                    w = next((v[k] for k in v if k.startswith("worst")), None)
+                lim = v.get("limit")
+                try:
+                    ratio = f"{float(w) / lim:.3f}" if lim else "-"
+                except (TypeError, ValueError):
+                    ratio = "-"
+                L.append(f"| {nm_} | {pc['model']} | {pc['part']} | {pc['book']} | {pc['precision']} | {pc['against']} "
+                         f"| {t} | {w if w is not None else '-'} | {lim if lim is not None else '-'} | {ratio} | "
+                         f"{'PASS' if v.get('pass') else 'FAIL'} |")
+        L.append("")
+    return "\n".join(L) + "\n"
+
+
+def setup_table(out):
+    f = os.path.join(out, "setup.json")
+    if not os.path.isfile(f):
+        return "## Set-up\n\n" + D.nm("no setup.json (setup_wsl.sh writes it)") + "\n"
+    S = json.load(open(f))
+    L = ["## Set-up (setup_wsl.sh)", "", "| part | platform | wall s | disk MB | result |", "|---|---|---|---|---|"]
+    for x in S.get("parts", []):
+        L.append(f"| {x.get('part')} | {x.get('platform')} | {_v(x.get('wall_s'), '{:.0f}')} | "
+                 f"{_v(x.get('disk_mb'), '{:.0f}')} | {x.get('result')} |")
+    return "\n".join(L) + "\n"
+
+
 def pass_fail(results):
     L = ["| platform | data-prep | loop/GPU checks pass | gpu-check-cpu ok | recursive checks pass | precision tests pass "
          "| errors |", "|---|---|---|---|---|---|---|"]
@@ -1435,7 +2081,9 @@ def main():
                                                   "recursive,loop,check-cpu,precision")
     ap.add_argument("--cpu-only", action="store_true", help="no gpu-build / gpu-run (the cloud gate)")
     ap.add_argument("--timeout", type=int, default=300, help="seconds per command (safety net; JAX the same)")
-    ap.add_argument("--no-cuts", action="store_true", help="run the full plan even if predicted over 90 min")
+    ap.add_argument("--no-cuts", action="store_true", help="run the full plan whatever its predicted length")
+    ap.add_argument("--budget", type=float, default=120.0,
+                    help="minutes; above it the cut order applies (f32 CPU runs, then the 8-worker recursive DV01)")
     ap.add_argument("--predict", action="store_true", help="print the predicted minutes and stop")
     ap.add_argument("--rates", default=os.path.join(HERE, "rates.json"))
     ap.add_argument("--models-dir", default=os.path.join(REPO, "lifelib", "libraries", "uslib", "products"))
@@ -1444,8 +2092,8 @@ def main():
     ap.add_argument("--out", default=os.path.join(BACK, "results-laptop"))
     ap.add_argument("--fresh", action="store_true", help="ignore the journals of an earlier run in --out")
     a = ap.parse_args()
-    a.parts = (a.parts or ("recursive,loop,check-cpu,precision" if a.cpu_only else
-                           "recursive,loop,gpu,precision")).split(",")
+    a.parts = (a.parts or ("recursive,loop,check-cpu,precision,asset,extras" if a.cpu_only else
+                           "recursive,loop,gpu,precision,asset,extras")).split(",")
     if a.stage == "quick" and not a.cpu_only:
         ap.error("--stage quick is the cloud gate only: use it with --cpu-only (the laptop runs --stage full)")
     a.precs = a.precs.split(",")
@@ -1455,6 +2103,9 @@ def main():
     if not a.fresh and os.path.isdir(a.out):
         load_measured(rates, a.out)
     P = concurrent_builds(predict_plan(plan(a, rates), rates))
+    cal = calibration_plan(a, P, rates)
+    if cal:
+        P["(calibration)"] = cal
     mark_done(P, a)
     cuts = apply_cuts(P, a)
     resumed = any(t.get("done") for T in P.values() for t in T)
@@ -1466,58 +2117,125 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     LOG = open(os.path.join(a.out, "log.txt"), "a")
     mach = machine_record(a.out)
-    json.dump(mach, open(os.path.join(a.out, "machine.json"), "w"), indent=1)
-    json.dump({"stage": a.stage, "cuts": cuts, "tasks": P}, open(
+    json.dump(D.scrub_obj(mach), open(os.path.join(a.out, "machine.json"), "w"), indent=1)
+    json.dump(D.environment(a.out, BACK, a.rates), open(os.path.join(a.out, "environment.json"), "w"), indent=1)
+    json.dump(D.scrub_obj({"stage": a.stage, "cuts": cuts, "tasks": P}), open(
         os.path.join(a.out, f"plan-{a.stage}.json"), "w"), indent=1, default=str)
     log(f"stage {a.stage}; machine: {json.dumps(mach)}")
     for ln in txt.splitlines():
         log(ln)
     if not os.path.isdir(a.models_dir):
         log(f"model folder not found: {a.models_dir} (data-prep will fail; set --models-dir)")
-    R = Runner(a, rates)
+    sampler = D.Sampler(a.out, gpu=not a.cpu_only)
+    R = Runner(a, rates, sampler)
     t_all = time.perf_counter()
     specs = []
     for spec in P:
         plat = spec.split(":")[0]
+        if spec.startswith("("):
+            continue
         if plat != "incumbent" and not os.path.isfile(os.path.join(BACK, plat, "run.sh")):
             log(f"{spec}: no backends/{plat}/run.sh: skipped")
         else:
             specs.append(spec)
-    for ph in sorted({t["phase"] for T in P.values() for t in T}):
-        tp = time.perf_counter()
-        pp = sum(t["pred_s"] for sp in specs for t in P[sp] if t["phase"] == ph and not t.get("done")) / 60
-        log(f"== phase {ph}: {PHASES[a.stage][ph]}; predicted {pp:.1f} min")
-        if ph == 1:
-            R.kit_builds([sp for sp in specs if any(t["kind"] == "kit-build" for t in P[sp])])
-        for spec in specs:
-            T = [t for t in P[spec] if t["phase"] == ph]
-            if not T:
-                continue
-            name = spec.replace(":", "-")
-            t0 = time.perf_counter()
+    cal_specs = {t["phase"]: t for t in cal}
+
+    def calibrate(ph, label):
+        t = cal_specs.get(ph)
+        if t and calibration_ready(a, t["gpu"]):
             try:
-                R.platform(spec, T)
+                R.calibrate(label, gpu=t["gpu"])
             except Exception as e:
-                import traceback
-                log(f"{spec}: runner error {type(e).__name__}: {e}\n{traceback.format_exc()[-1500:]}")
-                R.context(spec)[0]["runner_error"] = str(e)
-            el = (time.perf_counter() - t0) / 60
-            pr = sum(t["pred_s"] for t in T if not t.get("done")) / 60
-            R.results[name]["phase_minutes"][str(ph)] = {"elapsed": el, "predicted": pr}
-            log(f"{spec} phase {ph}: {el:.1f} min elapsed against {pr:.1f} predicted; run so far "
-                f"{(time.perf_counter() - t_all) / 60:.1f} min of {total_min(P):.1f} predicted")
-            open(os.path.join(a.out, name, "results.md"), "w").write(platform_md(spec, R.results[name]))
-        log(f"== phase {ph} done: {(time.perf_counter() - tp) / 60:.1f} min elapsed against {pp:.1f} predicted")
+                log(f"calibration {label}: runner error {e}")
+    try:
+        for ph in sorted({t["phase"] for sp in specs for t in P[sp]}):
+            tp = time.perf_counter()
+            pp = sum(t["pred_s"] for sp in specs + ["(calibration)"] for t in P.get(sp, [])
+                     if t["phase"] == ph and not t.get("done")) / 60
+            log(f"== phase {ph}: {PHASES[a.stage][ph]}; predicted {pp:.1f} min")
+            if ph == 1:
+                R.kit_builds([sp for sp in specs if any(t["kind"] == "kit-build" for t in P[sp])])
+            calibrate(ph, f"phase {ph} start")
+            for spec in specs:
+                T = [t for t in P[spec] if t["phase"] == ph]
+                if not T:
+                    continue
+                name = spec.replace(":", "-")
+                t0 = time.perf_counter()
+                try:
+                    R.platform(spec, T)
+                except Exception as e:
+                    import traceback
+                    log(f"{spec}: runner error {type(e).__name__}: {e}\n{traceback.format_exc()[-1500:]}")
+                    R.context(spec)[0]["runner_error"] = str(e)
+                el = (time.perf_counter() - t0) / 60
+                pr = sum(t["pred_s"] for t in T if not t.get("done")) / 60
+                R.results[name]["phase_minutes"][str(ph)] = {"elapsed": el, "predicted": pr}
+                log(f"{spec} phase {ph}: {el:.1f} min elapsed against {pr:.1f} predicted; run so far "
+                    f"{(time.perf_counter() - t_all) / 60:.1f} min of {total_min(P):.1f} predicted")
+                open(os.path.join(a.out, name, "results.md"), "w").write(D.scrub(platform_md(spec, R.results[name])))
+                calibrate(ph, f"after {spec}")
+            calibrate(ph, f"phase {ph} end")
+            log(f"== phase {ph} done: {(time.perf_counter() - tp) / 60:.1f} min elapsed against {pp:.1f} predicted")
+    finally:
+        sampler.close()
     res_all = {"stage": a.stage, "machine": mach, "cuts": cuts, "platforms": R.results,
                "minutes": (time.perf_counter() - t_all) / 60, "predicted_minutes": total_min(P)}
     with open(os.path.join(a.out, f"results-{a.stage}.json"), "w") as f:
-        json.dump(res_all, f, indent=1, default=str)
+        f.write(D.scrub(json.dumps(res_all, indent=1, default=str)))
+    runs = D.RunLog.read(a.out)
+    models = a.models.split(",")
+    try:
+        agr = D.agreement(a.out, list(R.results), models, sched, Refs)
+    except Exception as e:
+        agr = f"# Output agreement\n\nnot made: {type(e).__name__}: {e}\n"
+    open(os.path.join(a.out, "agreement.md"), "w").write(D.scrub(agr))
+    gate = os.path.join(ROOT, "results", "backends", "gate-quick-cpu")
+    open(os.path.join(a.out, "DIAGNOSTICS.md"), "w").write(D.diagnostics_md(a.out, runs, R.drift, R.results, gate))
     with open(os.path.join(a.out, f"summary-{a.stage}.md"), "w") as f:
-        f.write(f"# Laptop benchmark, stage {a.stage}\n\nMachine: {json.dumps(mach)}\n\n"
-                f"{res_all['minutes']:.1f} min elapsed against {res_all['predicted_minutes']:.1f} predicted.\n\n"
-                + txt + "\n## Pass / fail\n\n" + pass_fail(R.results) + "\n" +
-                combined(R.results, a, cuts).split("\n", 2)[2])
-    log(f"done in {res_all['minutes']:.1f} min: {a.out}/summary-{a.stage}.md")
+        f.write(D.scrub(
+            f"# Laptop benchmark, stage {a.stage}\n\nMachine: {json.dumps(mach)} (full record: environment.json)\n\n"
+            f"{res_all['minutes']:.1f} min elapsed against {res_all['predicted_minutes']:.1f} predicted. Anomalies: "
+            f"DIAGNOSTICS.md; output agreement: agreement.md; every command: runs.jsonl; machine state at 1 Hz: "
+            f"samples.csv.\n\n" + txt + "\n## Pass / fail\n\n" + pass_fail(R.results) + "\n" +
+            combined(R.results, a, cuts).split("\n", 2)[2] + "\n" + asset_table(R.results) + "\n" +
+            extra_tables(R.results, R.drift) + "\n" + runs_tables(runs) + "\n" + setup_table(a.out)))
+    log(f"done in {res_all['minutes']:.1f} min: {a.out}/summary-{a.stage}.md, DIAGNOSTICS.md, agreement.md")
+
+
+def calibration_plan(a, P, rates):
+    """The drift calibration commands (cpp, MYGA): CPU at the start of the timed CPU phase, after each platform and
+    at its end; GPU likewise in the GPU phase (the quick gate: its one phase)."""
+    if "cpp" not in [s.split(":")[0] for s in P] or not ({"loop", "gpu"} & set(a.parts)):
+        return []
+    n = len(P) + 2
+    T = []
+    if a.stage == "quick":
+        T.append({"spec": "(calibration)", "plat": "cpp", "phase": 1, "part": "calibration", "kind": "calibration",
+                  "gpu": False, "pred_s": n * 4.0, "model": "myga"})
+    else:
+        T.append({"spec": "(calibration)", "plat": "cpp", "phase": 2, "part": "calibration", "kind": "calibration",
+                  "gpu": False, "pred_s": n * 4.0, "model": "myga"})
+        if "gpu" in a.parts and not a.cpu_only:
+            T.append({"spec": "(calibration)", "plat": "cpp", "phase": 3, "part": "calibration",
+                      "kind": "calibration", "gpu": True, "pred_s": n * 8.0, "model": "myga"})
+    return T
+
+
+def calibration_ready(a, gpu):
+    """The calibration command needs cpp's MYGA build (loop f64, or GPU f32) from this run's folder."""
+    j = os.path.join(a.out, "cpp", "journal.jsonl")
+    want = json.dumps(["build", "gpu-build" if gpu else "loop-build", "myga", "f32" if gpu else "f64"])
+    if not os.path.isfile(j):
+        return False
+    for ln in open(j):
+        try:
+            r = json.loads(ln)
+        except ValueError:
+            continue
+        if r.get("_key") == want and r.get("ok"):
+            return True
+    return False
 
 
 if __name__ == "__main__":

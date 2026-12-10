@@ -1,0 +1,6 @@
+$ /home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/rust/run.sh data-prep dv01 /tmp/claude-0/s/828239865521/scratchpad/gate2/rust/data/dv01
+--- stdout
+{"platform": "rust", "command": "data-prep", "model": "dv01", "ok": true, "error": null, "out": "/tmp/claude-0/s/828239865521/scratchpad/gate2/rust/data/dv01", "model_dir": "/home/user/lifelib/lifelib/libraries/uslib/products/fixed_deferred_annuity/MYGA_US_SEC", "prepare_s": 0.0059, "log": "prep dv01: from the shipped DV01 inputs: shock_key_months, esg_P prep dv01: 56 values in 0.0024 s "}
+
+--- stderr
+

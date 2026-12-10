@@ -1,0 +1,6 @@
+$ /home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/rust/run.sh loop-build dv01 f64
+--- stdout
+{"platform": "rust", "command": "loop-build", "model": "dv01", "ok": true, "error": null, "precision": "f64", "generate_s": 0.028073077999579255, "build_s": 2.9146343410002373, "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15"}
+
+--- stderr
+

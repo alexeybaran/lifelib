@@ -3,7 +3,7 @@
 One run on **one Linux environment**: Ubuntu 24.04 under WSL2 on the Windows 11 laptop (8 cores, RTX 3070 Laptop
 GPU 8 GiB, 24 GB for WSL). It covers:
 - **the recursive form** of every platform that has one: julia, rust, dotnet, codon, mojo and the modelx incumbent
-  (the baseline). The code is the toolkit's harmonised code at ref 8b846804 (`eval/harmonised`), driven with the
+  (the baseline). The code is the toolkit's harmonised code at ref a2302972 (`eval/harmonised`), driven with the
   toolkit's own benchmark kit (branch `pilot/benchmark`, `benchmark/kit`), as it is. cpp and JAX have no recursive
   form: "not applicable";
 - **the loop form on the CPU** (f64 and f32) and **the GPU form** (f32 and f64) of julia, rust, dotnet, codon, mojo,
@@ -78,8 +78,8 @@ One stage, `full`, in three phases. If it is interrupted, run the same command a
 | phase | what | form, books |
 |---|---|---|
 | 1 | builds and shipped-book checks | the recursive builds of all six platforms **at once** (one kit process per platform: kit phases `setup build prep`; their wall time is information only); then per platform, **serially and timed**: data-prep, loop-build f64 and f32, gpu-build f64 and f32; the shipped book of the recursive form (1 worker, the kit's check), of the loop f64 (1 worker) and of the GPU f64 and f32. A failure shows within minutes; the rest goes on |
-| 2 | timed CPU runs, nothing else running | recursive: the kit's timing book (`timing11200`, `timing9000`, `timing6647`; DV01 `twins1050`) on 1 and 8 workers, the asset step (1 worker); loop f64: timing book on 1 worker, 100,000 on 8 (DV01: twins1050 on 1 and 8); loop f32: 100,000 on 8 (DV01: twins1050 on 8) |
-| 3 | GPU runs | f32 and f64 at 100,000 and 1,000,000; DV01: twins1050, then 35,000 (f32) and 10,500 (f64); the precision test of the GPU form |
+| 2 | timed CPU runs, nothing else running | recursive: the kit's timing book (`timing11200`, `timing9000`, `timing6647`; DV01 `twins1050`) on 1 and 8 workers; **the asset step** (seven implementations, 3 processes each); loop f64: timing book on 1 worker, 100,000 on 8 (DV01: twins1050 on 1 and 8); loop f32: 100,000 on 8 (DV01: twins1050 on 8); loop f64 on **16 workers** at 100,000 (DV01 twins1050), information; the drift calibration at the start, after each platform and at the end |
+| 3 | GPU runs | f32 and f64 at 100,000 and 1,000,000; DV01: twins1050, then 35,000 (f32) and 10,500 (f64); the precision test of the GPU form; the GPU drift calibration; then the **labelled extras** |
 
 - **Sizing.** Before each timed command the runner predicts one pass from the per-policy rate of the same platform,
   model, form, precision and workers: measured in this run (CPU from books of at least 1,000 policies, GPU at least
@@ -87,7 +87,7 @@ One stage, `full`, in three phases. If it is interrupted, run the same command a
   recorded as `skipped: predicted N s`. Warm-up plus 3 timed passes where the predicted pass is under 3 s, else
   warm-up plus 1 (`PILOT_REPS`). The time limit per command (300 s, JAX the same) is only a safety net.
 - **JAX on the CPU** steps its 8-worker cells down 100,000 -> 25,000 -> timing book until the predicted pass is under
-  3 s. From the seeds: myga f64 -> 25000; myga f32 -> 25000; ulsg f64 -> 25000; ulsg f32 -> 25000; va f64 -> timing; va f32 -> timing.
+  3 s. From the seeds: myga f64 -> 25000; myga f32 -> 25000; myga f64 -> 100000; ulsg f64 -> 25000; ulsg f32 -> 25000; ulsg f64 -> 100000; va f64 -> timing; va f32 -> timing; va f64 -> 25000 (the last of each model is the 16-worker cell).
 - **Recursive form.** The kit's code takes named books only (`shipped`, the timing book, `twins1050`), so there is
   no quarter book on 1 worker and no 210-policy DV01 subset; each recursive process runs **one first pass and three
   warm passes**, which is fixed in the toolkit's code and cannot be changed without back-end changes. The reported
@@ -103,6 +103,25 @@ One stage, `full`, in three phases. If it is interrupted, run the same command a
   twins1050). DV01 at 35,000 and 10,500 has no reference: "n/a". The device-order DV01 totals a GPU writes are judged
   against the precision threshold. **Precision test** (GPU form): f32 against the platform's own f64 GPU outputs and
   against the reference interpreter's f64; single-level models on the shipped book, DV01 on shipped and twins1050.
+- **Asset step**, its own part and table: julia, rust, dotnet, codon, mojo and the incumbent through the kit's
+  asset entry (ref a2302972: 25 warm repeats), cpp through `backends/cpp/asset` (its `build.sh`, whose flags are
+  recorded); JAX: not implemented. Three separate processes per platform, each a first run and the warm runs, 1
+  worker, **placement left to the operating system** (not pinned). Reported: first run (median of the 3), warm
+  minimum and median over all warm runs, 10th-90th percentile, the per-process medians, checker counts (months,
+  units, solve), build time and peak memory, run peak memory, start-up. Flagged if the process medians differ by
+  more than 5%, or if a process's first five warm runs differ from its last five by more than 5%. No loop or GPU form
+  ("not applicable").
+- **Rebuild, no change**: every loop-build and gpu-build is run a second time at once, nothing changed, and timed
+  (incremental-build behaviour).
+- **16 workers**: loop f64 at 100,000 (DV01 twins1050), information only, so 8 workers can be read against the 16
+  logical processors.
+- **Labelled extras** (not in the main tables): .NET `PILOT_HOIST=1` and JAX `PILOT_JAX_MEMO_ALL=1`, on MYGA and DV01,
+  loop f64 on 1 worker and GPU f32; built with the switch, run, then rebuilt without it.
+- **Drift**: a fixed calibration command (cpp, MYGA, timing book, 1 worker, f64) at the start of phase 2, after each
+  platform and at its end; in phase 3 its GPU twin (cpp, MYGA, 100,000, f32). A series moving more than 5% is
+  flagged.
+- **PGO**: the no-PGO assertion applies to the incumbent only; the C/C++ and Rust loop builds record `pgo` and
+  `pgo_train_s` as they report them.
 - **Not on the laptop:** gpu-check-cpu, the recursive rebuild after the one-formula change, a separate quick stage,
   dv01_25bp.
 
@@ -119,20 +138,21 @@ column); each precision test 3 s. The seeds predate the converter's stable forms
 
 | platform | 1 recursive builds (all at once)* | 1 data-prep, loop builds | 1 GPU builds* | 1 shipped checks (GPU*) | 2 CPU runs | 3 GPU runs*, precision | total |
 |---|---|---|---|---|---|---|---|
-| julia | 0.6 | 2.1 | 1.7 | 1.6 | 5.0 | 4.5 | 15.5 |
-| rust | 0.4 | 0.5 | 0.5 | 0.8 | 2.0 | 4.5 | 8.6 |
-| dotnet | 0.3 | 0.4 | 0.4 | 0.8 | 2.8 | 4.5 | 9.3 |
-| codon | 0.8 | 1.9 | 1.2 | 0.8 | 2.2 | 4.5 | 11.4 |
-| mojo | 0.7 | 1.6 | 1.6 | 0.8 | 3.8 | 4.5 | 13.0 |
-| cpp | n/a | 0.7 | 0.6 | 0.8 | 0.8 | 4.5 | 7.4 |
-| jax | n/a | 1.4 | 1.4 | 1.6 | 4.2 | 4.5 | 13.1 |
-| incumbent | 3.0 | n/a | n/a | 0.2 | 1.6 | n/a | 4.9 |
-| **all** | **5.8** | **8.6** | **7.3** | **7.4** | **22.5** | **31.5** | **83.2** |
+| julia | 0.6 | 3.8 | 3.4 | 1.6 | 6.1 | 4.5 | 19.9 |
+| rust | 0.4 | 1.0 | 1.0 | 0.8 | 2.2 | 4.5 | 9.9 |
+| dotnet | 0.3 | 0.9 | 0.9 | 0.8 | 3.2 | 5.3 | 11.3 |
+| codon | 0.8 | 3.1 | 2.4 | 0.8 | 2.5 | 4.5 | 14.1 |
+| mojo | 0.7 | 3.2 | 3.2 | 0.8 | 4.1 | 4.5 | 16.5 |
+| cpp | n/a | 1.3 | 1.1 | 0.8 | 1.5 | 4.5 | 9.2 |
+| jax | n/a | 2.8 | 2.7 | 1.6 | 5.6 | 7.2 | 19.9 |
+| incumbent | 3.0 | n/a | n/a | 0.2 | 1.8 | n/a | 5.0 |
+| (calibration) | n/a | n/a | n/a | n/a | 0.7 | 1.3 | 2.0 |
+| **all** | **5.8** | **15.9** | **14.6** | **7.4** | **27.7** | **36.3** | **107.8** |
 
-Predicted total 83 minutes, within the 90-minute target. Nothing is skipped by prediction.
+Predicted total 108 minutes. About 15 of them are the no-change rebuilds, assumed as long as the builds (in the cloud test, rust and cpp: 2.7 to 5.3 s against 3.0 to 5.1 s for the first build); the rest of the increase over the 83 minutes before the diagnostics are the asset processes, the 16-worker cells, the labelled extras and the calibration commands. Nothing is skipped by prediction and nothing is cut (the cut order applies above `--budget`, 120 minutes).
 
-**Budget rule.** Before it starts, the runner predicts what is left to run in the folder. If that is over 90
-minutes it cuts, in this order, until it fits: the f32 CPU runs; the 8-worker recursive DV01. It prints and records
+**Budget rule.** Before it starts, the runner predicts what is left to run in the folder. If that is over
+`--budget` (120) minutes it cuts, in this order, until it fits: the f32 CPU runs; the 8-worker recursive DV01. It prints and records
 (`plan-full.json`) what it cut. `--no-cuts` runs everything. It prints the predicted total before it starts, and
 after each platform and phase the elapsed minutes against the predicted ones.
 
@@ -144,22 +164,39 @@ Plug in, use "Best performance", and leave the laptop alone during the run (phas
 
 ### Results
 
-- `backends/results-laptop/summary-full.md`: the predicted table, pass/fail per platform, and **one combined table
-  per model**: recursive 1 and 8 workers, loop f64 1 and 8 workers, loop f32 8 workers, GPU f32, GPU f64, each with
-  seconds, policies and policies/s, with the incumbent's recursive row as the baseline and the speed-up over it
-  (same number of workers; GPU against 8), and the GPU f32 speed-up over the loop f64 on 8 workers (per-policy
-  rates: the GPU at its largest book, the loop at 100,000, DV01 twins1050); then the GPU's fixed cost and
-  per-policy cost (a line through 100,000 and 1,000,000) with the implied time for 10,000 policies; profile
-  guidance of the recursive builds; the recursive builds (information); the recursive runs (first and warm pass,
-  peak memory, check); what was skipped;
-- `backends/results-laptop/<platform>/results.md`, `results.json`, journals;
-- `machine.json`: OS, kernel, CPU, memory, GPU, driver and CUDA version (no host name or user name); each tool
-  chain's version is in its build results (`toolchain`);
-- `log.txt` (everything printed) and `setup.txt`.
+All in `backends/results-laptop/` (home paths are written as `~`, the host name as "laptop"):
+- `summary-full.md`: the predicted table; pass/fail per platform; **one combined table per model** (recursive 1 and
+  8 workers, loop f64 1 and 8 workers, loop f32 8 workers, GPU f32, GPU f64; seconds, policies, policies/s; the
+  incumbent's recursive row as the baseline with the speed-up over it; the GPU f32 speed-up over the loop f64 on 8
+  workers, per-policy rates at the largest CPU book); the GPU's fixed cost and per-policy cost (a line through
+  100,000 and 1,000,000) with the implied time for 10,000 policies; profile guidance of the recursive builds; the
+  **asset table**; the labelled extras; the drift series; loop rates on 1, 8 and 16 workers; **every precision
+  test** with its value, limit and ratio; **every timed command** (best pass, number of passes and their spread,
+  warm-up, start-up, user and system CPU, CPU efficiency, peak resident memory, peak GPU memory, mean GPU power,
+  transfer and report time, chunk and launches as the back end reports them, the prediction, flags); **every build**
+  (wall, code generation and compile time as reported, rebuild with no change, peak memory, CPU time, generated
+  source lines, artefact size, PGO, log); data preparation (time, output size); the set-up (install time and disk
+  per tool chain). A figure that cannot be measured reads "not measured: <reason>";
+- `DIAGNOSTICS.md`: every anomaly with its evidence: failed and skipped commands; passes spread over 10%;
+  disturbed or throttled commands (CPU frequency or GPU clock more than 15% under the run's median); drift over 5%;
+  precision ratios over 0.8; a platform more than 2x from the other platforms' median in a cell; start-up over 10 s;
+  8-worker speed-up under 4x; predictions off by more than 2x; loop outputs no longer bit-identical where they were
+  in the cloud gate; the asset flags;
+- `agreement.md`: outputs (a) against the reference, with the worst relative difference and where (quantity, month,
+  policy), and bit-identity; (b) loop against GPU per platform; (c) platform against platform in f64; (d) recursive
+  against loop on the shipped book where the files align; the asset step platform against platform. Device-order
+  against index-order DV01 totals are in the run records (`check.device_order`);
+- `runs.jsonl` (one record per command, also skipped and failed ones), `samples.csv` (the machine state at 1 Hz),
+  `drift.json`, `environment.json` (CPU, cores and logical processors, memory, `.wslconfig`, kernel, WSL and
+  Windows versions where reachable, GPU, driver, CUDA, ASSEMBLED.md, the rates file used), `machine.json`,
+  `setup.json`, `plan-full.json`, `log.txt`, `setup.txt`;
+- per platform `results-laptop/<platform>/`: `results.md`, `results.json`, journals, `logs/` (every build log, the
+  kit's build logs); the outputs are kept under `tmp/` (git-ignored) for later comparison.
+
+Power source and power mode are not readable inside WSL: the laptop session states them in its report.
 
 Commit `results-laptop/` (its `tmp/`, `data/`, `reference-f64/` and `.models-root/` are git-ignored). The kit's run
-folder `toolkit-recursive/` stays outside the repository. Write nothing that identifies the person or the machine
-beyond CPU, GPU, driver and versions.
+folder `toolkit-recursive/` stays outside the repository.
 
 ## 4. Likely problems
 

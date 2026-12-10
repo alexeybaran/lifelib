@@ -1,0 +1,6 @@
+$ /home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/cpp/run.sh data-prep dv01 /tmp/claude-0/s/828239865521/scratchpad/gate2/cpp/data/dv01
+--- stdout
+{"platform": "cpp", "command": "data-prep", "model": "dv01", "ok": true, "error": null, "fields": 27, "prepare_s": 0.001315, "out": "/tmp/claude-0/s/828239865521/scratchpad/gate2/cpp/data/dv01"}
+
+--- stderr
+

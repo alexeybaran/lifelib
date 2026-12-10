@@ -1,0 +1,11 @@
+$ bash /home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/cpp/asset/build.sh /home/user/lifelib/devnotes/platform-study/round2/pilot-inputs /tmp/claude-0/s/828239865521/scratchpad/gate2/cpp/asset-build-out
+--- stdout
+{"task": "asset", "answer_hex": "0x1.09a8bd5f80fa2p+19", "first_run_s": 0.0349143, "warm_run_s": 0.0334989, "load_inputs_s": 0.590531}
+asset_months.bin: 102000 of 102000 within tolerance (abs 1e-06 + rel 1e-10); 56598 bit-equal; max abs difference 2.154e-09, max relative 5.312e-11: PASS
+asset_units.bin: 1125 of 1125 within tolerance (abs 1e-06 + rel 1e-10); 904 bit-equal; max abs difference 2.583e-10, max relative 2.842e-14: PASS
+asset_solve.json: answer 544069.9179081807, reference 544069.9179081807, bit-equal True: PASS
+timing_asset.json: all fields present (information)
+asset: PASS
+
+--- stderr
+

@@ -1,0 +1,21 @@
+warning: function `per_policy` is never used
+  --> src/unseen.rs:59:8
+   |
+59 | pub fn per_policy<M: UModel, F>(d: &M::D, threads: usize, f: F) -> Vec<Vec<f64>>
+   |        ^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `run` is never used
+   --> src/unseen.rs:125:8
+    |
+125 | pub fn run<M: UModel, R>(task: &str, inp: &Path, out: &Path, book: &str, threads: usize, report: R)
+    |        ^^^
+
+warning: function `by_t` is never used
+   --> src/unseen.rs:157:8
+    |
+157 | pub fn by_t<M: UModel>(d: &M::D, threads: usize, space: &str, key: &(dyn Fn(usize) -> Vec<i64> + Sync), cell: &str, len_cell: &str)...
+    |        ^^^^
+
+{"model": "va", "touch_av_pp": false, "build_s": 20.111}

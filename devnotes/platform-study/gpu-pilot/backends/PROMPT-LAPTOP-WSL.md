@@ -29,7 +29,7 @@ run as root: do not assume a user name or `/home/<user>`.
 3. **Make sure the laptop is on mains** and in the "Best performance" power mode. Ask the person if you cannot tell.
    It should not be used for anything else during the runs.
 4. **Predict, then run:** `backends/.venv/bin/python backends/runner/run_platforms.py --predict` prints the
-   predicted minutes (about 83). Then `backends/.venv/bin/python backends/runner/run_platforms.py --stage full`.
+   predicted minutes (about 108). Then `backends/.venv/bin/python backends/runner/run_platforms.py --stage full`.
    - One stage, in three phases: builds and shipped-book checks (minutes in, a failure shows); timed CPU runs; GPU
      runs. It prints elapsed against predicted after each platform and phase.
    - After phase 1, read `log.txt`. If a platform fails every command of a form, read its errors in
@@ -46,12 +46,17 @@ run as root: do not assume a user name or `/home/<user>`.
      - the combined table per model (recursive 1 and 8 workers, loop f64 1 and 8 workers, loop f32 8 workers, GPU
        f32, GPU f64, with policies/s and the speed-up over the incumbent's recursive row);
      - the GPU's fixed cost and per-policy cost, and the incumbent PGO line;
+     - the asset table (first, warm minimum and median, per-process medians, checks);
+     - the anomalies of `DIAGNOSTICS.md`, each with its evidence, and the drift series;
+     - the power source and power mode during the run (not readable inside WSL: ask the person if you cannot
+       tell);
      - the precision test results;
      - what was skipped or cut, and every failure, timeout and fix, with its error text.
    - Write only numbers the run produced.
    - Leave out the person's name, email, user name and machine name. Keep only CPU and GPU model, driver and
-     versions. Check `results-*.json`, `log.txt` and `setup.txt` for any of them (for example in paths), and replace
-     them with `<user>`.
+     versions. The runner writes home paths as `~` and the host name as "laptop"; still check `results-*.json`,
+     `runs.jsonl`, `environment.json`, `log.txt` and `setup.txt` for any of them (for example in paths), and
+     replace them with `<user>`.
    - Commit `backends/results-laptop/` (git ignores its `tmp/`, `data/`, `reference-f64/` and `.models-root/`) and
      push to `claude/loop-gpu-pilot`. If the push is rejected, fetch and merge, never force. If you cannot push, say
      so and leave the commit for the person.

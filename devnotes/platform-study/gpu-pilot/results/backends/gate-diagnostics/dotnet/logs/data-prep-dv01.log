@@ -1,0 +1,6 @@
+$ /home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/dotnet/run.sh data-prep dv01 /tmp/claude-0/s/828239865521/scratchpad/gate2/dotnet/data/dv01
+--- stdout
+{"platform": "dotnet", "command": "data-prep", "model": "dv01", "ok": true, "error": null, "process_s": 0.106, "result": {"prepare_s":0.0375366,"model_dir":"/home/user/lifelib/lifelib/libraries/uslib/products/fixed_deferred_annuity/MYGA_US_SEC","out":"/tmp/claude-0/s/828239865521/scratchpad/gate2/dotnet/data/dv01","fields_from_data_layer":25,"fields_equal_to_shipped":25,"max_abs_difference":0,"fields_differing":[],"fields_kept_as_shipped_files":["esg_P","shock_key_months"]}}
+
+--- stderr
+

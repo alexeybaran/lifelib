@@ -1,0 +1,20 @@
+{
+ "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "cores": "4",
+ "logical_processors": 4,
+ "threads_per_core": "1",
+ "memory_gb": 15.7,
+ "kernel": "6.18.44-fc-v1478",
+ "os": "\"Ubuntu 24.04.5 LTS\"",
+ "wsl_version": "not measured: wsl.exe not reachable",
+ "windows_build": "not measured: cmd.exe not reachable",
+ "wslconfig": "not measured: .wslconfig not readable from inside WSL",
+ "power_source": "not measured: not exposed inside WSL: the laptop session states it",
+ "power_mode": "not measured: not exposed inside WSL: the laptop session states it",
+ "gpu": null,
+ "cuda_driver": null,
+ "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+ "python3": "Python 3.13.18",
+ "assembled": "# Assembled back ends\n\n| platform | source | commit |\n|---|---|---|\n| julia | toolkit pilot/julia:pilot/julia/gpu-backend/julia | 5b4067a2 |\n| rust | toolkit pilot/rust:pilot/rust/gpu-backend/rust | 4701246e |\n| dotnet | toolkit pilot/dotnet:pilot/dotnet/gpu-backend/dotnet | 2866f537 |\n| codon | toolkit pilot/codon:pilot/codon/gpu-backend/codon | 53fa9f39 |\n| mojo | toolkit pilot/mojo:pilot/mojo/gpu-backend/mojo | 8d727a5d |\n| cpp | toolkit pilot/incumbent:pilot/incumbent/gpu-backend/cpp | 26667415 |\n| python | toolkit pilot/incumbent:pilot/incumbent/gpu-backend/python | 26667415 |\n| jax | lifelib claude/gpu-backend-jax | 079e309 |\n",
+ "rates_file": "runner/rates.json"
+}
