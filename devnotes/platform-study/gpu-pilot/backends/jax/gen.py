@@ -117,11 +117,10 @@ class Gen:
         self.emit(f"# {fn['name']}: {fn['type']}" + (f", delay {fn['delay']}" if 'delay' in fn else ""))
         self.emit("EV = []")
         self.ltype = {}
+        self.env = {"a:" + p: f"a_{p}" for p in params}
         for l in fn["locals"]:
             self.ltype[l["name"]] = l["type"]
-            self.emit(f"l_{l['name']} = {self.zero(l['type'], self.lfp)}")
-        self.lets, self.reads = {}, {}
-        self.count(fn["stmts"], self.lets, self.reads)
+            self.env["l:" + l["name"]] = self.zero(l["type"], self.lfp)
         self.ret_ty = fn["type"]
         self.emit(f"ret = {self.zero(fn['type'], self.bfp)}")
         self.stmts(fn["stmts"], None)
@@ -129,57 +128,43 @@ class Gen:
         self.ind = 0
         self.emit("")
 
-    @staticmethod
-    def count(L, lets, reads):
-        """Number of lets and of reads of each local in a statement list (recursively)."""
-        def walk(n):
-            if isinstance(n, dict):
-                if n.get("op") == "local":
-                    reads[n["name"]] = reads.get(n["name"], 0) + 1
-                if n.get("s") == "let":
-                    lets[n["name"]] = lets.get(n["name"], 0) + 1
-                for v in n.values():
-                    walk(v)
-            elif isinstance(n, list):
-                for v in n:
-                    walk(v)
-        walk(L)
-
-    def plain_let(self, L, i):
-        """A let that needs no merge with the local's earlier value: the local's only let, and every read of it
-        follows in the same statement list (so every read is on a path where the let ran)."""
-        nm = L[i]["name"]
-        if self.lets.get(nm, 0) != 1:
-            return False
-        after = {}
-        self.count(L[i + 1:], {}, after)
-        return after.get(nm, 0) == self.reads.get(nm, 0)
-
     def stmts(self, L, pc):
-        """Emit a statement list under path mask pc (None = always). Returns True if every path terminates."""
+        """Emit a statement list under path mask pc (None = always). Returns True if every path terminates.
+
+        Locals and parameters are in SSA form: self.env maps each to the code of its current value on this path.
+        A let binds a fresh value; after an `if` whose branches both fall through, a local that differs between
+        them is merged with where(c, then, else). A branch that returns or raises does not flow on, so the code
+        after the `if` sees the other branch's values unmerged. The body's value is merged across returning paths
+        with where(path mask, value, ret)."""
         for si, s in enumerate(L):
             k = s["s"]
             if k == "let":
                 x = self.C(s["x"], self.lfp, pc)
-                nm = f"l_{s['name']}"
-                plain = pc is None or self.plain_let(L, si)
-                self.emit(f"{nm} = {x}" if plain else f"{nm} = where({pc}, {x}, {nm})")
+                self.env["l:" + s["name"]] = x
             elif k == "set_param":
                 x, _ = self.ex(s["x"], pc)
-                nm = f"a_{s['name']}"
-                self.emit(f"{nm} = {x}" if pc is None else f"{nm} = where({pc}, {x}, {nm})")
+                self.env["a:" + s["name"]] = x
             elif k == "if":
                 c, _ = self.ex(s["c"], pc)
                 pt = c if pc is None else self.tmp(f"{pc} & {c}")
                 pe = self.tmp(f"~{c}") if pc is None else self.tmp(f"{pc} & ~{c}")
+                env0 = dict(self.env)
                 tt = self.stmts(s["then"], pt)
+                envt = self.env
+                self.env = dict(env0)
                 te = self.stmts(s["else"], pe)
+                enve = self.env
                 if tt and te:
                     return True
                 if tt:
-                    pc = pe
+                    pc, self.env = pe, enve
                 elif te:
-                    pc = pt
+                    pc, self.env = pt, envt
+                else:
+                    self.env = {}
+                    for nm in env0:
+                        x, y = envt[nm], enve[nm]
+                        self.env[nm] = x if x == y else self.tmp(f"where({c}, {x}, {y})")
             elif k == "return":
                 x = self.C(s["x"], self.bfp, pc)
                 self.emit(f"ret = {x}" if pc is None else f"ret = where({pc}, {x}, ret)")
@@ -208,9 +193,9 @@ class Gen:
         if op == "const":
             return self.lit(ty, n["value"], P), P
         if op == "local":
-            return f"l_{n['name']}", P
+            return self.env["l:" + n["name"]], P
         if op == "param":
-            return f"a_{n['name']}", None
+            return self.env["a:" + n["name"]], None
         if op == "month":
             return "t", None
         if op == "cast":

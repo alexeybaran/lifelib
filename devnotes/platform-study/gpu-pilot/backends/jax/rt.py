@@ -176,7 +176,7 @@ class Ctx:
         self.D, self.B = D, B
         self.K, self.CUR, self.R = {}, {}, {}
         self.memo = {}
-        self.acc = {}
+        self.acc, self.raises, self.group, self.mask, self.anyev = {}, [], None, None, False
         self.err = jnp.zeros((B,), I64)
         self.ecell = jnp.zeros((B,), I64)
 
@@ -191,27 +191,43 @@ class Ctx:
         return v, ev
 
     def events(self, mask, evs, group=None):
-        """Apply a body's events under mask (a cell's validity, or the live policies for constants). Events other
-        than RAISE are accumulated per (group, bit) and masked once per group at flush: cells of one delay share
-        their validity mask."""
+        """Apply a body's events under mask (a cell's validity, or the live policies for constants), for cells
+        that share the mask (one delay group). Flag bits are accumulated per bit as the OR of the conditions and
+        masked once at flush. RAISE events are kept in order; at flush the first raising cell of the run of events
+        is chosen by a select chain, so err_cell stays the first raising cell in evaluation order."""
+        if self.acc and self.group != group:
+            self.flush()
+        self.group, self.mask = group, mask
         for c, bit, k in evs:
             if bit == RAISE:
-                m = land(mask, c)
-                if m is None:
-                    m = jnp.ones((self.B,), BOOL)
-                self.err = self.err | where(m, RAISE, 0)
-                self.ecell = where(m & (self.ecell == 0), k, self.ecell)
+                self.raises.append((c, k))
+                bit_key = RAISE
             else:
-                key = (group, bit)
-                if key not in self.acc:
-                    self.acc[key] = [mask, c]
-                else:
-                    self.acc[key][1] = lor(self.acc[key][1], c)
+                bit_key = bit
+            if bit_key not in self.acc:
+                self.acc[bit_key] = c
+            else:
+                self.acc[bit_key] = lor(self.acc[bit_key], c)
+            if c is None:
+                self.acc[bit_key] = None
+            self.anyev = True
 
     def flush(self):
-        for (g, bit), (mask, c) in self.acc.items():
+        if not getattr(self, "anyev", False):
+            self.acc, self.raises = {}, []
+            return
+        mask = self.mask
+        for bit, c in self.acc.items():
             m = land(mask, c)
             if m is None:
                 m = jnp.ones((self.B,), BOOL)
             self.err = self.err | where(m, bit, 0)
-        self.acc = {}
+        if self.raises:
+            v = jnp.zeros((), I64)
+            for c, k in reversed(self.raises):
+                v = np.int64(k) if c is None else where(c, np.int64(k), v)
+            m = self.ecell == 0
+            if mask is not None:
+                m = m & mask
+            self.ecell = where(m, v, self.ecell)
+        self.acc, self.raises, self.anyev = {}, [], False
