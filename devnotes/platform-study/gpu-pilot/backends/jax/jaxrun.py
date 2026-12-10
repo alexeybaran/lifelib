@@ -230,7 +230,11 @@ def make_chunk(M, B, perpol, form="loop"):
         X, L, live = prelude(D, n0, N)
         R0 = {c[0]: jnp.zeros((c[3], B), c[5]) for c in M.CELLS if c[3]}
 
-        def month(carry, t0):
+        def month(carry, t0, guarded=True):
+            # guarded=False: the month step without the range masks, used only for months in which every cell of
+            # every policy of the chunk is in range (DMAX <= t0 < min L: td = t0 - d is in [0, L) for every d <= DMAX
+            # and every lane, so each `valid` is all true and where(valid, v, 0) = v). The error-flag events keep
+            # their masks.
             R, err, ecell = carry
             X.R, X.err, X.ecell, X.CUR, X.memo = dict(R), err, ecell, {}, {}
             tdel = {}
@@ -241,10 +245,18 @@ def make_chunk(M, B, perpol, form="loop"):
                 t, valid = tdel[d]
                 v, ev = X.call(f, t, ())
                 X.events(valid, ev, d)
-                v = jnp.where(valid, v, jnp.zeros((), dt)).astype(dt)
-                X.CUR[name] = v
-                if rs:
-                    X.R[name] = rt.ring_write(X.R[name], t & (rs - 1), valid, v)
+                if guarded:
+                    v = jnp.where(valid, v, jnp.zeros((), dt)).astype(dt)
+                    X.CUR[name] = v
+                    if rs:
+                        X.R[name] = rt.ring_write(X.R[name], t & (rs - 1), valid, v)
+                else:
+                    v = jnp.asarray(v).astype(dt)
+                    v = jnp.broadcast_to(v, (B,))
+                    X.CUR[name] = v
+                    if rs:
+                        X.R[name] = lax.dynamic_update_index_in_dim(X.R[name], v.astype(X.R[name].dtype),
+                                                                    t & (rs - 1), 0)
             X.flush()
             # the loop form adds each policy's value in float64 (BACKEND-TASK section 2); the GPU form sums blocks of
             # 128 in the value's precision with one float64 conversion per block (section 3 rule 3)
@@ -265,12 +277,24 @@ def make_chunk(M, B, perpol, form="loop"):
         else:
             # the month loop stops at the chunk's longest horizon (+ DMAX): months past every policy's horizon are
             # all masked, so skipping them changes no value
-            def body(t0, carry):
-                R, err, ecell, acc = carry
-                (R, err, ecell), ys_ = month((R, err, ecell), t0)
-                return (R, err, ecell, lax.dynamic_update_index_in_dim(acc, ys_[0], t0, 0))
+            def mk(guarded):
+                def body(t0, carry):
+                    R, err, ecell, acc = carry
+                    (R, err, ecell), ys_ = month((R, err, ecell), t0, guarded)
+                    return (R, err, ecell, lax.dynamic_update_index_in_dim(acc, ys_[0], t0, 0))
+                return body
             acc0 = jnp.zeros((NT, len(M.QUANTITIES)), rt.F64)
-            R, err, ecell, sums = lax.fori_loop(np.int64(0), jnp.max(L) + DMAX, body, (R0, X.err, X.ecell, acc0))
+            end = jnp.max(L) + DMAX
+            c = (R0, X.err, X.ecell, acc0)
+            if GUARD_FREE:
+                a = jnp.minimum(np.int64(DMAX), end)
+                b = jnp.clip(jnp.min(L), a, end)              # [a, b): every cell of every lane in range
+                c = lax.fori_loop(np.int64(0), a, mk(True), c)
+                c = lax.fori_loop(a, b, mk(False), c)
+                c = lax.fori_loop(b, end, mk(True), c)
+            else:
+                c = lax.fori_loop(np.int64(0), end, mk(True), c)
+            R, err, ecell, sums = c
         tot = jnp.stack([sums[d:d + T, q] for q, (_, _, d) in enumerate(M.QUANTITIES)])   # [Q, T]
         flagged = (err != 0) & live
         nflag = jnp.sum(flagged.astype(rt.I64))
@@ -295,6 +319,7 @@ def make_chunk(M, B, perpol, form="loop"):
 # speed round switches (A/B); defaults are the kept choices
 DYN_MONTHS = os.environ.get("PILOT_JAX_DYN_MONTHS", "1") == "1"
 SORT_BOOK = os.environ.get("PILOT_JAX_SORT", "1") == "1"
+GUARD_FREE = os.environ.get("PILOT_JAX_GUARD_FREE", "0") == "1"
 
 
 def row_horizons(jax, M, inp):
