@@ -178,11 +178,13 @@ class Inputs:
             else:
                 self.shared[f["name"]] = a                       # flat, column-major
 
-    def book(self, N, Npad, rows_mod=None):
+    def book(self, N, Npad, rows_mod=None, order=None):
         """One data row per policy of the book (row n mod P, or n mod rows_mod), padded to Npad rows (padding rows
-        are not live)."""
+        are not live). `order` (a permutation of 0..N-1) lays the book out in another policy order."""
         import numpy as np
         rows = np.arange(Npad) % (rows_mod or self.P)
+        if order is not None:
+            rows = np.concatenate([rows[:N][order], rows[N:]])
         D = {k: v[rows] for k, v in self.policy.items()}
         D.update({k: v[:, rows] for k, v in self.pp.items()})
         return D
@@ -204,7 +206,8 @@ def make_chunk(M, B, perpol, form="loop"):
     cellpos = {c[0]: i for i, c in enumerate(M.CELLS)}
     disc = [c for c in M.CELLS if c[4] in ("i64", "bool")]
 
-    def chunk(D, n0, N):
+    def prelude(D, n0, N):
+        """The constants of the chunk's policies and their horizons L (0 for padding and flagged policies)."""
         X = rt.Ctx(D, B)
         live = (n0 + jnp.arange(B, dtype=rt.I64)) < N
         tz = np.int64(0)
@@ -221,6 +224,10 @@ def make_chunk(M, B, perpol, form="loop"):
         X.err = X.err | jnp.where(over & live, rt.HORIZON, 0)
         L = jnp.where(over, T, L)
         L = jnp.where(live, L, 0)
+        return X, L, live
+
+    def chunk(D, n0, N):
+        X, L, live = prelude(D, n0, N)
         R0 = {c[0]: jnp.zeros((c[3], B), c[5]) for c in M.CELLS if c[3]}
 
         def month(carry, t0):
@@ -250,8 +257,19 @@ def make_chunk(M, B, perpol, form="loop"):
                           else jnp.zeros((0, B), rt.I64))
             return (X.R, X.err, X.ecell), tuple(ys)
 
-        (R, err, ecell), ys = lax.scan(month, (R0, X.err, X.ecell), jnp.arange(NT, dtype=rt.I64))
-        tot = jnp.stack([ys[0][d:d + T, q] for q, (_, _, d) in enumerate(M.QUANTITIES)])   # [Q, T]
+        if perpol or not DYN_MONTHS:
+            (R, err, ecell), ys = lax.scan(month, (R0, X.err, X.ecell), jnp.arange(NT, dtype=rt.I64))
+            sums = ys[0]
+        else:
+            # the month loop stops at the chunk's longest horizon (+ DMAX): months past every policy's horizon are
+            # all masked, so skipping them changes no value
+            def body(t0, carry):
+                R, err, ecell, acc = carry
+                (R, err, ecell), ys_ = month((R, err, ecell), t0)
+                return (R, err, ecell, lax.dynamic_update_index_in_dim(acc, ys_[0], t0, 0))
+            acc0 = jnp.zeros((NT, len(M.QUANTITIES)), rt.F64)
+            R, err, ecell, sums = lax.fori_loop(np.int64(0), jnp.max(L) + DMAX, body, (R0, X.err, X.ecell, acc0))
+        tot = jnp.stack([sums[d:d + T, q] for q, (_, _, d) in enumerate(M.QUANTITIES)])   # [Q, T]
         flagged = (err != 0) & live
         nflag = jnp.sum(flagged.astype(rt.I64))
         orf = lax.reduce(jnp.where(flagged, err, 0), np.int64(0), lax.bitwise_or, (0,))
@@ -268,7 +286,26 @@ def make_chunk(M, B, perpol, form="loop"):
             else:
                 out["disc"] = jnp.zeros((B, 0, T), rt.I64)
         return out
+    chunk.prelude = prelude
     return chunk
+
+
+# speed round switches (A/B); defaults are the kept choices
+DYN_MONTHS = os.environ.get("PILOT_JAX_DYN_MONTHS", "1") == "1"
+SORT_BOOK = os.environ.get("PILOT_JAX_SORT", "1") == "1"
+
+
+def row_horizons(jax, M, inp):
+    """Each shipped data row's horizon L, from the constants (a small compiled pre-pass over the P rows). Used only to
+    order the book; outside the timed region."""
+    import numpy as np
+    P = inp.P
+    B = -(-P // 128) * 128
+    ch = make_chunk(M, B, False)
+    D = {k: jax.device_put(v) for k, v in inp.book(P, B).items()}
+    D.update({k: jax.device_put(v) for k, v in inp.shared.items()})
+    f = jax.jit(lambda D: ch.prelude(D, np.int64(0), np.int64(P))[1])
+    return np.asarray(f(D))[:P]
 
 
 def combine_stats(a, b):
@@ -452,9 +489,16 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
         cs = prog.compile(book_dev, shared, prog.zero_acc())
         return prog, cs
 
+    order = None
+    if SORT_BOOK and not perpol and N > 1:
+        # layout: the book ordered by horizon (longest first), so that a chunk holds policies of similar horizon and
+        # its month loop stops early; totals are sums, so the order changes no value beyond float64 rounding
+        Lrow = row_horizons(jax, M, inp)
+        order = np.argsort(-Lrow[np.arange(N) % inp.P], kind="stable")
+
     def upload(Nb, Np):
         t = time.perf_counter()
-        bk = {k: put(v) for k, v in inp.book(Nb, Np).items()}
+        bk = {k: put(v) for k, v in inp.book(Nb, Np, None, order if Nb == N else None).items()}
         jax.block_until_ready(bk)
         return bk, time.perf_counter() - t
 
@@ -491,9 +535,10 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
         progs[B0] = prog0
         del bk0
     else:
-        # CPU loop form: chunks of PILOT_JAX_CPU_CHUNK policies per device (default 4,096, a multiple of 128),
+        # CPU loop form: chunks of PILOT_JAX_CPU_CHUNK policies per device (default 512, a multiple of 128: measured
+        # best on this CPU, the working set stays in cache),
         # the same whatever the worker count
-        B = int(os.environ.get("PILOT_JAX_CPU_CHUNK", "4096")) // 128 * 128
+        B = int(os.environ.get("PILOT_JAX_CPU_CHUNK", "512")) // 128 * 128
     k, Br, Npad = chunk_plan(N, ndev, B)
     bk, h2d = upload(N, Npad)
     for size in ([B] if k else []) + ([Br] if Br else []):     # the chunk size and the one remainder size
@@ -512,7 +557,9 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
         cpu.append((c1.ru_utime + c1.ru_stime) - (c0.ru_utime + c0.ru_stime))
     t = time.perf_counter()
     tot = np.asarray(acc["tot"])
-    stats = np.asarray(acc["stats"])
+    stats = np.asarray(acc["stats"]).copy()
+    if order is not None and stats[2] >= 0:
+        stats[2] = order[stats[2]]                     # a flagged policy's index in the book's own order
     if perpol:
         pp = np.concatenate([np.asarray(o[0]) for o in outs])[:N]
         dd = np.concatenate([np.asarray(o[1]) for o in outs])[:N]
@@ -534,6 +581,7 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
          "transfer_s": d2h, "report_s": None,
          "chunk": C, "chunk_per_device": B, "remainder_chunk_per_device": Br or None, "launches": len(launches),
          "policies_computed": Npad, "programs_compiled": sorted(progs),
+         "book_sorted_by_horizon": order is not None, "month_loop_to_chunk_horizon": DYN_MONTHS and not perpol,
          "cpu_time_s_best_run": cpu[ibest], "threads_busy_best_run": cpu[ibest] / runs[ibest],
          "sums": "each policy's value added in float64 (loop form)" if form == "loop" else
                  "blocks of 128 in the value's precision, one float64 conversion per block (GPU form)", "device": f"{dev.platform}:{getattr(dev, 'device_kind', '')}",
