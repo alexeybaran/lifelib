@@ -69,12 +69,9 @@ template <class T> PILOT_DEV T Pow(T iv, T iw, int& err) {
     T r = Powc(iv, iw);
     return neg ? -r : r;
 }
-// expm1 and log1p (the converter's stable forms): the native functions; log1p(x < -1): ERR_POW and 0
+// expm1 and log1p (the converter's stable forms): the native functions, their results also on domain error
 template <class T> PILOT_DEV T Expm1(T x) { return Expm1c(x); }
-template <class T> PILOT_DEV T Log1p(T x, int& err) {
-    if (x < (T)-1) { err |= ERR_POW; return (T)0; }
-    return Log1pc(x);
-}
+template <class T> PILOT_DEV T Log1p(T x, int& err) { return Log1pc(x); }
 PILOT_DEV i64 IPow(i64 a, i64 b, int& err) {
     if (b < 0) { err |= ERR_POW; return 0; }
     i64 r = 1;
@@ -131,6 +128,16 @@ PILOT_DEV double RoundNd(double x, i64 n, int& err) {
 }
 #endif
 template <class T> PILOT_DEV T RoundN(T x, i64 n, int& err) { return (T)RoundNd((double)x, n, err); }
+#ifndef PILOT_EXACT_ROUND
+// the f32 build rounds in its own precision (BACKEND-SPEC section 2a): rint(x * 10^n) / 10^n in binary32
+PILOT_DEV float RoundN(float x, i64 n, int& err) {     // an overload: preferred to the template for float
+    if (x != x || x - x != 0.0f) return x;
+    if (n < 0 || n > 38) { err |= ERR_ROUND; return x; }
+    float P = 1.0f;
+    for (i64 k = 0; k < n; ++k) P *= 10.0f;
+    return rintf(x * P) / P;
+}
+#endif
 template <class T> PILOT_DEV i64 RoundI(T x, int& err) {
     if (x != x || x - x != (T)0) { err |= ERR_ROUND; return 0; }
     T f = Floor(x), d = x - f;

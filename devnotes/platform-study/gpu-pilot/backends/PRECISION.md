@@ -66,6 +66,31 @@ checker allows 1e-9. So the 1 bp schedule now points to a copy, `reference/dv01_
 allows 1e-7 relative for dv01 and cs01, against the same modelx references. Nothing else in it changed. Before the
 rewrites, every model's float64 was bit-equal to the references.
 
+**No float64 in the f32 month loop: reduction and rounding** (coordinator's float64 audit of an f32 kernel).
+- **(A) Reduction.** In the f32 build, the per-thread value, the warp shuffle tree and the four warp-order adds are
+  float32; each block's sum is converted to float64 once; partials and totals stay float64 (BACKEND-TASK section 3,
+  rule 3). The same holds for DV01's per-item liability_pv block sums and net_cf partials.
+- **(B) Rounding** in the build's own precision: in f32, `rint(x * 10^n) / 10^n` in binary32 (BACKEND-SPEC 2a).
+
+Measured with the reference interpreter in f32 (`--gpu-reduce` emulates (A) exactly: blocks of 128, tree offsets 16,
+8, 4, 2, 1, warps in order, float32; `--round-f64` restores the old rounding), against f64, both books:
+
+| model | before | (B) rounding in f32 | (A) f32 block reduction | (A) and (B) |
+|---|---|---|---|---|
+| MYGA | 0.127 | 0.127 | 0.127 ((ii) timing 9.43e-7 → 9.20e-7) | 0.127 |
+| ULSG | 0.129 | 0.129 (bit-identical, discrete cells too) | 0.129 ((i) timing 3.48e-5 → 3.59e-5, (ii) 1.29e-7 → 1.34e-7) | 0.129 |
+| VA | 0.291 | 0.291 | 0.291 (unchanged to 3 digits) | 0.291 |
+| DV01 1 bp | 0.368 | 0.368 | 0.368 (total CS01 shipped 2.83e-5 → 2.82e-5) | 0.368 |
+
+- **No discrete outcome changes; no test loses margin.** (A) moves the timing book's totals by at most 1.1e-5
+  relative (ULSG), 4.2e-6 (VA) and 1.2e-7 (MYGA) against index-order float64 sums of the same float32 values.
+- **DV01's device-order totals** with float32 block sums: total DV01 at time 0 differs from the index-order total by
+  5.8e-4 (shipped) and 5.4e-5 (twins1050), ratios 0.12 and 0.01 to the 5e-3 threshold. Against float64, the
+  device-order total is off by 1.1e-3 / 1.8e-3 (ratio 0.22 / 0.36), within the factor 2.
+- The reference GPU routes follow both rules (`gpu/runtime/kernel.cuh`, `gpu/ilgpu/Kernel.cs`, `py.cuh`, `PyG.cs`).
+  The CUDA kernel source run on the CPU in f32 against f64 gives the same test values (ULSG (iii) 1.29e-4, (i)
+  3.48e-5; MYGA (i) 1.27e-4, (ii) 9.08e-7).
+
 **Cost.** The rewrites replace `pow` by `expm1` and `log1p` (one of each per site), and `A * (1 + r)` by an add and a
 multiply. No double operations remain anywhere (the published sets cost 7.0 double operations per policy-month in
 MYGA, 46.7 per item-month in DV01 25 bp).
