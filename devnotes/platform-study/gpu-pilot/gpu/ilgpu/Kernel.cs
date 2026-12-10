@@ -17,7 +17,7 @@ public static class Kernels
         int tid = Group.IdxX, lane = Warp.LaneIdx, warp = Warp.WarpIdx;
         int i = Grid.IdxX * BLOCK + tid;
         long n = n0 + i, nd = P > 0 ? n % P : n;
-        var sh = SharedMemory.Allocate1D<double>(GenG.NQ * WARPS);
+        var sh = SharedMemory.Allocate1D<real>(GenG.NQ * WARPS);       // warp sums in the build's precision
         var shL = SharedMemory.Allocate1D<long>(WARPS);
         var o = LocalMemory.Allocate1D<real>(GenG.NQ);
         GenG.State s = default;
@@ -45,8 +45,8 @@ public static class Kernels
             for (int q = 0; q < GenG.NQ; ++q)
             {
                 long tq = t0 - GenG.QDelay(q);
-                double v = (live && tq >= 0 && tq < L) ? (double)o[q] : 0.0;
-                if (perpolOn != 0 && i < count && tq >= 0 && tq < L) perpol[((long)i * GenG.NQ + q) * T + tq] = v;
+                real v = (live && tq >= 0 && tq < L) ? o[q] : (real)0;
+                if (perpolOn != 0 && i < count && tq >= 0 && tq < L) perpol[((long)i * GenG.NQ + q) * T + tq] = (double)v;
                 for (int d = 16; d > 0; d >>= 1) v += Warp.ShuffleDown(v, d);
                 if (lane == 0) sh[q * WARPS + warp] = v;
             }
@@ -56,9 +56,9 @@ public static class Kernels
                 long tq = t0 - GenG.QDelay(tid);
                 if (tq >= 0 && tq < T)
                 {
-                    double acc = 0.0;
-                    for (int w = 0; w < WARPS; ++w) acc += sh[tid * WARPS + w];
-                    partials[pbase + (long)tid * T + tq] = acc;
+                    real acc = sh[tid * WARPS];
+                    for (int w = 1; w < WARPS; ++w) acc += sh[tid * WARPS + w];      // warp order, build precision
+                    partials[pbase + (long)tid * T + tq] = (double)acc;              // one conversion per block
                 }
             }
             Group.Barrier();

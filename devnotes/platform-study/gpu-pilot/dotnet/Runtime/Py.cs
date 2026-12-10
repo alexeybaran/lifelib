@@ -71,7 +71,7 @@ public static class Py
     }
     // expm1(x) = e^x - 1 and log1p(x) = ln(1 + x) (the converter's stable forms, BACKEND-SPEC section 3). .NET has
     // no accurate ones (double.ExpM1 is Exp(x) - 1), so: Kahan's expm1 and Goldberg's log1p, within a few units
-    // in the last place. log1p(x < -1): ERR_POW and 0 (as pow of a negative base would); log1p(-1) = -infinity.
+    // in the last place. Domain error and overflow: the native result (log1p(x < -1) = NaN, log1p(-1) = -infinity).
     public static double Expm1(double x)
     {
         double u = Math.Exp(x);
@@ -83,7 +83,7 @@ public static class Py
     }
     public static double Log1p(double x, ref int err)
     {
-        if (x < -1.0) { err |= ERR_POW; return 0.0; }
+        if (x < -1.0) return double.NaN;
         double u = 1.0 + x;
         if (u == 1.0) return x;
         if (double.IsInfinity(u)) return Math.Log(u);
