@@ -1,0 +1,143 @@
+{
+ "args": {
+  "models": "myga,ulsg,va",
+  "sizes": "1000000",
+  "precs": "double",
+  "routes": "cpu",
+  "reps": 3,
+  "cpu_threads": "8",
+  "out": "gpu\\results-windows\\cpu8-1m",
+  "build": "C:\\claude\\lifelib\\devnotes\\platform-study\\gpu-pilot\\gpu\\build-run",
+  "device_route": "cupy",
+  "ilgpu_device": "cuda",
+  "ilgpu_chunk": 65536,
+  "modular": false,
+  "quick": false
+ },
+ "machine": {
+  "date_utc": "2026-12-09T23:57:32+00:00",
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.2",
+  "logical_cpus": 16,
+  "cpu_model": "AMD Ryzen 7 5800H with Radeon Graphics",
+  "nvidia_smi": "NVIDIA GeForce RTX 3070 Laptop GPU, 621.47, 8192 MiB, P8, [N/A], 2100 MHz, 7001 MHz",
+  "nvidia_smi_cuda": null,
+  "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+  "on_mains": true,
+  "physical_cores": 8,
+  "memory_gb": 31.855525970458984,
+  "numpy": "2.5.3",
+  "cupy": "14.2.0",
+  "cuda.bindings": "13.5.1"
+ },
+ "cases": [
+  {
+   "model": "myga",
+   "size": 1000000,
+   "route": "cpu_loop",
+   "threads": 8,
+   "precision": "float64",
+   "best_s": 16.0026324,
+   "first_run_s": 14.9831042,
+   "load_s": 0.0928475,
+   "policies_per_s": 62489.71887900143,
+   "peak_host_mb": 345.60546875,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2954,
+    "pass": true,
+    "max_abs_diff": 0.56488037109375,
+    "max_rel_diff": 2.1245259302123826e-12,
+    "max_rel_diff_significant": 2.1245259302123826e-12
+   }
+  },
+  {
+   "model": "ulsg",
+   "size": 1000000,
+   "route": "cpu_loop",
+   "threads": 8,
+   "precision": "float64",
+   "best_s": 17.0033945,
+   "first_run_s": 14.9976662,
+   "load_s": 0.0631714,
+   "policies_per_s": 58811.78608189089,
+   "peak_host_mb": 255.09765625,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6186,
+    "pass": true,
+    "max_abs_diff": 2.376220703125,
+    "max_rel_diff": 1.6700082652470043e-12,
+    "max_rel_diff_significant": 1.6700082652470043e-12
+   }
+  },
+  {
+   "model": "va",
+   "size": 1000000,
+   "route": "cpu_loop",
+   "threads": 8,
+   "precision": "float64",
+   "best_s": 47.558389,
+   "first_run_s": 43.227854,
+   "load_s": 0.114638,
+   "policies_per_s": 21026.784570015607,
+   "peak_host_mb": 464.84375,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3391,
+    "pass": true,
+    "max_abs_diff": 0.14031982421875,
+    "max_rel_diff": 1.353298267827854e-12,
+    "max_rel_diff_significant": 1.353298267827854e-12
+   }
+  }
+ ],
+ "builds": {
+  "cpu/myga/loop": {
+   "generate_s": 0.09262939999825903,
+   "build_s": 3.069820400000026
+  },
+  "cpu/myga/recursive": {
+   "generate_s": 0.09262939999825903,
+   "build_s": 3.2400016999999934
+  },
+  "cpu/ulsg/loop": {
+   "generate_s": 0.7932260000015958,
+   "build_s": 3.2620586000011826
+  },
+  "cpu/ulsg/recursive": {
+   "generate_s": 0.7932260000015958,
+   "build_s": 3.2568293000003905
+  },
+  "cpu/va/loop": {
+   "generate_s": 3.1125388000000385,
+   "build_s": 3.261955300000409
+  },
+  "cpu/va/recursive": {
+   "generate_s": 3.1125388000000385,
+   "build_s": 3.363264400002663
+  }
+ },
+ "total_s": 344.8168005999978
+}

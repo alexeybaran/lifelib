@@ -1,0 +1,12 @@
+[19:55:38] {"date_utc": "2026-12-09T23:55:38+00:00", "os": "Windows-11-10.0.26300-SP0", "python": "3.12.2", "logical_cpus": 16, "cpu_model": "AMD Ryzen 7 5800H with Radeon Graphics", "nvidia_smi": "NVIDIA GeForce RTX 3070 Laptop GPU, 621.47, 8192 MiB, P8, [N/A], 2100 MHz, 7001 MHz", "nvidia_smi_cuda": null, "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)", "on_mains": true, "physical_cores": 8, "memory_gb": 31.855525970458984, "numpy": "2.5.3", "cupy": "14.2.0", "cuda.bindings": "13.5.1"}
+[19:55:39] route a device: {'route': 'cupy', 'cupy': '14.2.0', 'gpu': 'NVIDIA GeForce RTX 3070 Laptop GPU', 'cc': '8.6', 'sms': 40, 'memory_mb': 8191.5, 'driver_cuda': 13050, 'nvrtc': [13, 5]}
+[19:55:41] myga float: NVRTC compile 2.62 s
+[19:55:44] myga 1,000,000 route a float: kernel best 0.683 s (1,464,193 pol/s), h2d 0.054 s, d2h 0.0003 s, chunk 188544, device 326 MB, check not within tolerance (max rel 2.46e-05)
+[19:55:56] myga 1,000,000 route b float: kernel best 1.225 s (816,439 pol/s), kernel load 2.51 s, check not within tolerance (max rel 2.08e-05)
+[19:55:56] ulsg float: NVRTC compile 0.00 s
+[19:56:00] ulsg 1,000,000 route a float: kernel best 0.804 s (1,243,506 pol/s), h2d 0.033 s, d2h 0.0003 s, chunk 208000, device 305 MB, check not within tolerance (max rel 4.95e-04)
+[19:56:08] ulsg 1,000,000 route b float: kernel best 1.209 s (826,827 pol/s), kernel load 0.92 s, check not within tolerance (max rel 4.94e-04)
+[19:56:23] va float: NVRTC compile 11.00 s
+[19:56:38] va 1,000,000 route a float: kernel best 3.715 s (269,198 pol/s), h2d 0.201 s, d2h 0.0008 s, chunk 28416, device 327 MB, check not within tolerance (max rel 1.03e-04)
+[19:57:27] va 1,000,000 route b float: kernel best 6.640 s (150,602 pol/s), kernel load 13.82 s, check not within tolerance (max rel 1.03e-04)
+[19:57:27] done in 1.8 min: gpu\results-windows\float32-1m/results.json and results.md

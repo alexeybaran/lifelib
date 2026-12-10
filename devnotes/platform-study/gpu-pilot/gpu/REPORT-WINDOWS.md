@@ -192,6 +192,7 @@ every float64 case matched the expected totals within tolerance.
     0.669 s).
   - Route a's float64 throughput did not grow with the book (MYGA about 159,000 policies/s at both 11,200 and
     100,000 policies).
+  - Whether these differences are material: see the next section.
 - **Compile and transfer costs against kernel time:**
   - Host-to-device is at most 0.26 s, and device-to-host at most 0.004 s, in every case.
   - Compile is the largest fixed cost: NVRTC 1.1–2.6 s for MYGA and ULSG and 10–11 s for VA. The ILGPU kernel load
@@ -206,3 +207,62 @@ every float64 case matched the expected totals within tolerance.
   - On mains throughout. Clocks and temperatures were not monitored.
   - Two earlier attempts at the full run were stopped by request before they finished: one with the 1,000,000
     size, one with 16 CPU threads. Their partial output was discarded; only the runs listed above are reported.
+
+## Are the float32 differences material?
+
+The run's check gives one number per case: the largest relative difference over the totals, counting only values
+at least 1e-3 of the largest total in the book. To see where the differences come from, route a was rerun on the
+laptop GPU in both precisions:
+- per policy on each model's shipped book (14, 9 and 23 policies);
+- as totals of the timing book.
+
+The results were compared with the shipped float64 references, quantity by quantity and month by month. The
+scripts and their full output are in `gpu/results-windows/float32-analysis/`. They use the runner's own
+generation, compile and run code, and nothing was changed.
+
+**Totals (what a projection of the book reports).** These are small for every quantity:
+- Monthly cash-flow totals (premiums, claims, expenses, withdrawals, net cash flow): largest relative difference
+  on any month where the quantity is at least 1e-3 of its own peak:
+  - MYGA 2.1e-05 (claims_death);
+  - ULSG 1.0e-04 (claims_lapse);
+  - VA 1.3e-04 (withdrawals).
+- Net cash flow summed over the whole projection: 3.5e-06 (MYGA), 3.0e-07 (ULSG), 3.9e-06 (VA).
+- The largest per-quantity difference in the totals is ULSG's shadow account, `sg_pp`: 4.9e-04 in one month, and
+  1.4e-04 summed over the projection.
+
+**Per policy.** The large relative differences behind the 4.0e-2 (ULSG) and 2.6e-2 (VA) per-policy figures are
+small numbers near the end of a run-off, not large errors:
+- VA: every account value is within 1.4 currency units of float64, at most 1.4e-05 of the policy's largest
+  account value. The largest relative difference, 1.2e-02, is in the last month before an account is exhausted:
+  112.74 against 111.37. In every policy the account is exhausted in the same month in both precisions.
+- ULSG: the 1.2e-02 on `mth_deduction_forgone_pp` is the first month the account runs out: 71.44 against 70.60,
+  the same 0.8 difference in the remaining account value.
+- MYGA: every quantity is within 1.4e-04 of float64 per policy. The largest is the market value adjustment in
+  the months before maturity, where it runs down to zero.
+
+**Discrete outcomes did not change.**
+- ULSG's `status`, `grace_mth` and `is_guar_active` are identical to float64 for every policy and month.
+- In VA, the month each account is exhausted is identical in every policy.
+
+**The one place float32 comes close to mattering: the ULSG shadow account.**
+- `sg_pp` is the notional balance behind the no-lapse guarantee test (`is_guar_active`: shadow account less loan
+  greater than zero). It is never paid. Its float32 error compounds with the projection:
+  - In policy 2 it grows from 1 at month 120 to 114 at month 480 and 4,547 at month 731, against a balance of
+    943,259. That is 4.8e-03 of the balance, the largest scaled per-policy error in any model.
+  - 5.2% of ULSG's significant per-policy shadow-account values differ by more than 1e-3.
+- In this book the test never flips, and the shadow balance never changes sign under float32. The closest approach
+  is policies 1 and 8: a balance of −2,017.88 against a float32 error of 80.17, a margin of 25 times the error.
+- A flip would change whether a policy lapses, which moves its later cash flows completely. A real portfolio has
+  many more distinct policies than the 9 shipped points. Some of them will sit closer to zero, so flips cannot be
+  ruled out from this book.
+- The books at 100,000 and 1,000,000 policies repeat the same shipped policies, so they add no new cases to this
+  test.
+
+**Conclusion:**
+- For aggregate cash flows, float32's differences (at most about 1e-4 in a month, 4e-6 over the projection) are
+  well below what would normally be material.
+- For ULSG they are not safe to ignore. The shadow account's error grows to 0.5% over 60 years, and it decides a
+  discrete lapse outcome.
+- A float32 run of ULSG would need either the shadow account (and the account value it is tested beside) kept in
+  float64, or a check of how close each policy's test comes to zero.
+- This was not tried here. The generated code was not changed.

@@ -1,0 +1,41 @@
+ULSG: GPU float64 per-policy max |diff| sg_pp: 0.0
+  policy 0: months 0-431, scale 8,527,300, max err 65.70 at m431 (7.7e-06 of scale), min|SG| 1,365.21 at m80 (err there 0.564), min |SG|/err 2420.8 at m80 (SG -1,365.21, f32 -1,365.77), sign flips 0, is_guar_active equal True, status equal True
+     err every 120 m: ['0.00', '0.54', '3.73', '25.05', '0.00', '0.00', '0.00']  SG: ['126,722', '-173,482', '-1,545,409', '-4,970,229', '0', '0', '0']
+  policy 1: months 0-731, scale 5,909,607, max err 192.57 at m731 (3.3e-05 of scale), min|SG| 2,017.88 at m502 (err there 80.167), min |SG|/err 25.2 at m502 (SG -2,017.88, f32 -2,098.05), sign flips 0, is_guar_active equal True, status equal True
+     err every 120 m: ['0.00', '0.25', '1.38', '6.11', '47.76', '121.15', '187.90']  SG: ['9,587', '98,257', '198,994', '278,131', '154,549', '-1,467,781', '-5,380,854']
+  policy 2: months 0-731, scale 943,259, max err 4,546.57 at m731 (4.8e-03 of scale), min|SG| 140,593.48 at m0 (err there 0.003), min |SG|/err 207.5 at m731 (SG 943,258.63, f32 938,712.06), sign flips 0, is_guar_active equal True, status equal True
+     err every 120 m: ['0.00', '1.16', '4.26', '15.43', '114.12', '2531.59', '4328.42']  SG: ['140,593', '207,165', '285,067', '359,310', '417,429', '528,250', '898,351']
+  policy 3: months 0-731, scale 10,770,407, max err 83.46 at m731 (7.7e-06 of scale), min|SG| 654.11 at m233 (err there 0.329), min |SG|/err 1988.6 at m233 (SG 654.11, f32 653.79), sign flips 0, is_guar_active equal True, status equal True
+     err every 120 m: ['0.00', '0.09', '0.34', '0.07', '5.22', '25.62', '80.35']  SG: ['5,238', '31,899', '-3,411', '-297,157', '-1,344,206', '-4,144,385', '-10,008,850']
+  policy 4: months 0-350, scale 8,527,300, max err 68.70 at m350 (8.1e-06 of scale), min|SG| 5,551.43 at m0 (err there 0.000), min |SG|/err 124115.9 at m350 (SG -8,527,299.70, f32 -8,527,231.00), sign flips 0, is_guar_active equal True, status equal True
+     err every 120 m: ['0.00', '2.19', '15.80', '0.00', '0.00', '0.00', '0.00']  SG: ['-5,551', '-932,589', '-3,566,565', '0', '0', '0', '0']
+  policy 5: months 0-491, scale 5,909,607, max err 50.21 at m479 (8.5e-06 of scale), min|SG| 2,017.88 at m262 (err there 28.535), min |SG|/err 70.7 at m262 (SG -2,017.88, f32 -2,046.42), sign flips 0, is_guar_active equal True, status equal True
+     err every 120 m: ['0.00', '1.86', '16.96', '40.78', '49.90', '0.00', '0.00']  SG: ['198,994', '278,131', '154,549', '-1,467,781', '-5,380,854', '0', '0']
+  policy 6: months 0-426, scale 5,909,607, max err 26.48 at m330 (4.5e-06 of scale), min|SG| 2,017.88 at m197 (err there 17.714), min |SG|/err 113.9 at m197 (SG -2,017.88, f32 -2,035.60), sign flips 0, is_guar_active equal True, status equal True
+     err every 120 m: ['0.02', '3.33', '21.01', '24.74', '0.00', '0.00', '0.00']  SG: ['244,245', '272,087', '-500,711', '-3,229,993', '0', '0', '0']
+  policy 7: months 0-0, scale 943,259, max err 0.07 at m0 (7.0e-08 of scale), min|SG| 943,258.63 at m0 (err there 0.066), min |SG|/err 14367394.0 at m0 (SG 943,258.63, f32 943,258.56), sign flips 0, is_guar_active equal True, status equal True
+     err every 120 m: ['0.07', '0.00', '0.00', '0.00', '0.00', '0.00', '0.00']  SG: ['943,259', '0', '0', '0', '0', '0', '0']
+  policy 8: months 25-756, scale 5,909,607, max err 192.57 at m756 (3.3e-05 of scale), min|SG| 2,017.88 at m527 (err there 80.167), min |SG|/err 25.2 at m527 (SG -2,017.88, f32 -2,098.05), sign flips 0, is_guar_active equal True, status equal True
+     err every 120 m: ['0.00', '0.16', '1.05', '4.49', '28.18', '109.35', '171.77']  SG: ['0', '69,251', '169,263', '257,725', '228,212', '-983,713', '-4,322,598']
+VA av_pp:
+  policy 0: scale 112,500, max err 0.284 (2.5e-06 of scale), max rel 3.9e-05 at m227 (ref 7,353.61, f32 7,353.33), AV first reaches 0: ref m228 f32 m228
+  policy 1: scale 110,723, max err 0.310 (2.8e-06 of scale), max rel 4.2e-05 at m201 (ref 7,353.61, f32 7,353.30), AV first reaches 0: ref m202 f32 m202
+  policy 2: scale 99,274, max err 0.169 (1.7e-06 of scale), max rel 1.9e-04 at m133 (ref 809.08, f32 809.24), AV first reaches 0: ref m134 f32 m134
+  policy 3: scale 115,437, max err 0.283 (2.5e-06 of scale), max rel 6.1e-05 at m239 (ref 4,605.21, f32 4,604.93), AV first reaches 0: ref m240 f32 m240
+  policy 4: scale 112,519, max err 0.280 (2.5e-06 of scale), max rel 1.2e-03 at m250 (ref 238.67, f32 238.39), AV first reaches 0: ref m252 f32 m252
+  policy 5: scale 100,244, max err 1.381 (1.4e-05 of scale), max rel 1.2e-02 at m203 (ref 112.74, f32 111.37), AV first reaches 0: ref m204 f32 m204
+  policy 6: scale 120,597, max err 1.396 (1.2e-05 of scale), max rel 1.0e-04 at m719 (ref 13,613.17, f32 13,611.78), AV first reaches 0: ref m720 f32 m720
+  policy 7: scale 112,500, max err 0.769 (6.8e-06 of scale), max rel 7.0e-04 at m551 (ref 1,095.60, f32 1,094.83), AV first reaches 0: ref m554 f32 m554
+  policy 8: scale 121,794, max err 0.385 (3.2e-06 of scale), max rel 4.4e-05 at m263 (ref 8,774.22, f32 8,773.84), AV first reaches 0: ref m264 f32 m264
+  policy 9: scale 112,500, max err 0.290 (2.6e-06 of scale), max rel 3.9e-05 at m221 (ref 7,353.61, f32 7,353.32), AV first reaches 0: ref m222 f32 m222
+  policy 10: scale 99,295, max err 0.090 (9.1e-07 of scale), max rel 1.2e-05 at m107 (ref 7,353.61, f32 7,353.52), AV first reaches 0: ref m108 f32 m108
+  policy 11: scale 97,894, max err 0.063 (6.4e-07 of scale), max rel 8.5e-06 at m96 (ref 7,353.61, f32 7,353.55), AV first reaches 0: ref m97 f32 m97
+  policy 13: scale 115,437, max err 0.169 (1.5e-06 of scale), max rel 3.6e-05 at m179 (ref 4,605.21, f32 4,605.05), AV first reaches 0: ref m180 f32 m180
+  policy 14: scale 115,437, max err 0.178 (1.5e-06 of scale), max rel 3.9e-05 at m174 (ref 4,605.21, f32 4,605.04), AV first reaches 0: ref m175 f32 m175
+  policy 15: scale 111,121, max err 0.260 (2.3e-06 of scale), max rel 1.1e-03 at m210 (ref 238.67, f32 238.41), AV first reaches 0: ref m212 f32 m212
+  policy 16: scale 96,372, max err 0.970 (1.0e-05 of scale), max rel 8.6e-03 at m162 (ref 112.74, f32 111.78), AV first reaches 0: ref m163 f32 m163
+  policy 18: scale 13,613, max err 0.001 (3.8e-08 of scale), max rel 3.8e-08 at m0 (ref 13,613.17, f32 13,613.17), AV first reaches 0: ref m1 f32 m1
+  policy 19: scale 110,723, max err 0.291 (2.6e-06 of scale), max rel 4.0e-05 at m187 (ref 7,353.61, f32 7,353.32), AV first reaches 0: ref m188 f32 m188
+  policy 20: scale 113,028, max err 0.182 (1.6e-06 of scale), max rel 2.1e-05 at m138 (ref 8,774.22, f32 8,774.04), AV first reaches 0: ref m139 f32 m139
+  policy 21: scale 120,597, max err 1.093 (9.1e-06 of scale), max rel 8.0e-05 at m619 (ref 13,613.17, f32 13,612.08), AV first reaches 0: ref m620 f32 m620
+  policy 22: scale 112,500, max err 0.284 (2.5e-06 of scale), max rel 3.9e-05 at m242 (ref 7,353.61, f32 7,353.33), AV first reaches 0: ref m243 f32 m243
