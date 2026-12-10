@@ -1,0 +1,110 @@
+Converter's stable forms and one-route CS01: reference interpreter, f32 against f64 of the same schedule (precision_check.py), and f64 against the checkers. Every double set empty.
+
+== myga f32 vs f64 (shipped and timing books)
+(i) monthly totals, shipped book: PASS  worst rel 1.27e-04, at mva_pp month 478, limit 0.001
+(i) monthly totals, timing book: PASS  worst rel 1.27e-04, at mva_pp month 478, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 9.43e-07, at claims_maturity, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 9.43e-07, at claims_maturity, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 1.37e-05, at mva_pp policy 2 month 30, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision myga: PASS
+
+== ulsg f32 vs f64 (shipped and timing books)
+(i) monthly totals, shipped book: PASS  worst rel 3.48e-05, at net_cf month 265, limit 0.001
+(i) monthly totals, timing book: PASS  worst rel 3.48e-05, at net_cf month 265, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 1.29e-07, at premiums, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 1.29e-07, at premiums, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-04, at sg_pp policy 2 month 731, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision ulsg: PASS
+
+== va f32 vs f64 (shipped and timing books)
+(i) monthly totals, shipped book: PASS  worst rel 9.47e-05, at surr_benefit_pp month 719, limit 0.001
+(i) monthly totals, timing book: PASS  worst rel 9.47e-05, at surr_benefit_pp month 719, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 2.91e-06, at surr_benefit_pp, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 2.91e-06, at surr_benefit_pp, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-05, at sa_pp_1 policy 6 month 719, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision va: PASS
+
+== dv01 f32 vs f64, shipped
+close -1 (time 0): total DV01 reference 481.657985 candidate 480.844238; total CS01 reference 592.476189 candidate 592.492927
+total DV01 at time 0 (relative): PASS  1.69e-03, limit 0.005 (ratio 0.338)
+total CS01 at time 0 (relative): PASS  2.83e-05, limit 0.005 (ratio 0.006)
+  info liability_pv per policy (relative): 9.56e-06 (earlier limit 1e-05, ratio 0.956)
+  info liability_pv book totals (relative): 2.03e-06 (earlier limit 1e-05, ratio 0.203)
+  info (a) key-rate dv01, error / |close total DV01|: 9.93e-04 (earlier limit 0.001, ratio 0.993)
+  info (b) close total DV01, all closes (relative): 3.18e-03 (earlier limit 0.001, ratio 3.179)
+  info (c) per policy key-rate dv01, error / its total DV01 (floored): 1.15e+00 (earlier limit 0.001, ratio 1152.096)
+  info (d) cs01 per close and key (relative): 1.11e-03 (earlier limit 0.001, ratio 1.109)
+  info total CS01, all closes (relative): 3.05e-04 (earlier limit 0.001, ratio 0.305)
+precision dv01: PASS
+
+== dv01 f32 vs f64, twins1050
+close -1 (time 0): total DV01 reference 50936.2643 candidate 50842.4561; total CS01 reference 60228.7019 candidate 60225.8274
+total DV01 at time 0 (relative): PASS  1.84e-03, limit 0.005 (ratio 0.368)
+total CS01 at time 0 (relative): PASS  4.77e-05, limit 0.005 (ratio 0.010)
+  info liability_pv per policy (relative): 9.56e-06 (earlier limit 1e-05, ratio 0.956)
+  info liability_pv book totals (relative): 6.21e-06 (earlier limit 1e-05, ratio 0.621)
+  info (a) key-rate dv01, error / |close total DV01|: 1.09e-03 (earlier limit 0.001, ratio 1.089)
+  info (b) close total DV01, all closes (relative): 3.35e-03 (earlier limit 0.001, ratio 3.354)
+  info (c) per policy key-rate dv01, error / its total DV01 (floored): 2.84e-03 (earlier limit 0.001, ratio 2.841)
+  info (d) cs01 per close and key (relative): 1.09e-03 (earlier limit 0.001, ratio 1.095)
+  info total CS01, all closes (relative): 3.88e-04 (earlier limit 0.001, ratio 0.388)
+precision dv01: PASS
+
+== dv01_25bp f32 vs f64, shipped
+close -1 (time 0): total DV01 reference 11946.5924 candidate 11945.7351; total CS01 reference 14713.5163 candidate 14713.5763
+total DV01 at time 0 (relative): PASS  7.18e-05, limit 0.005 (ratio 0.014)
+total CS01 at time 0 (relative): PASS  4.08e-06, limit 0.005 (ratio 0.001)
+  info liability_pv per policy (relative): 1.09e-05 (earlier limit 1e-05, ratio 1.091)
+  info liability_pv book totals (relative): 2.01e-06 (earlier limit 1e-05, ratio 0.201)
+  info (a) key-rate dv01, error / |close total DV01|: 5.18e-05 (earlier limit 0.001, ratio 0.052)
+  info (b) close total DV01, all closes (relative): 2.09e-04 (earlier limit 0.001, ratio 0.209)
+  info (c) per policy key-rate dv01, error / its total DV01 (floored): 4.05e-02 (earlier limit 0.001, ratio 40.509)
+  info (d) cs01 per close and key (relative): 6.53e-05 (earlier limit 0.001, ratio 0.065)
+  info total CS01, all closes (relative): 1.48e-05 (earlier limit 0.001, ratio 0.015)
+precision dv01_25bp: PASS
+
+== dv01_25bp f32 vs f64, twins1050
+close -1 (time 0): total DV01 reference 1262839.98 candidate 1262747.17; total CS01 reference 1495592.81 candidate 1495594.98
+total DV01 at time 0 (relative): PASS  7.35e-05, limit 0.005 (ratio 0.015)
+total CS01 at time 0 (relative): PASS  1.45e-06, limit 0.005 (ratio 0.000)
+  info liability_pv per policy (relative): 1.09e-05 (earlier limit 1e-05, ratio 1.091)
+  info liability_pv book totals (relative): 6.95e-06 (earlier limit 1e-05, ratio 0.695)
+  info (a) key-rate dv01, error / |close total DV01|: 7.06e-05 (earlier limit 0.001, ratio 0.071)
+  info (b) close total DV01, all closes (relative): 2.57e-04 (earlier limit 0.001, ratio 0.257)
+  info (c) per policy key-rate dv01, error / its total DV01 (floored): 1.72e-04 (earlier limit 0.001, ratio 0.172)
+  info (d) cs01 per close and key (relative): 3.06e-05 (earlier limit 0.001, ratio 0.031)
+  info total CS01, all closes (relative): 1.84e-05 (earlier limit 0.001, ratio 0.018)
+precision dv01_25bp: PASS
+
+== float64 against the checkers
+myga shipped PASS max abs 2.35e-08, max rel 7.57e-14, bit-equal 55375 of 110880
+myga timing PASS max abs 8.24e-04, max rel 2.97e-13, bit-equal 3350 of 7920
+ulsg shipped PASS max abs 5.77e-10, max rel 9.19e-12, bit-equal 90570 of 102195
+ulsg timing PASS max abs 7.60e-06, max rel 1.46e-13, bit-equal 8259 of 11355
+va shipped PASS max abs 3.75e-08, max rel 3.18e-10, bit-equal 236288 of 338100
+va timing PASS max abs 2.49e-05, max rel 2.91e-10, bit-equal 4652 of 14700
+dv01 shipped PASS
+  liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 26 bit-equal; max abs difference 6.312e-10, max relative 6.826e-14: PASS
+  dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 6 bit-equal; max abs difference 1.048e-09, max relative 6.050e-10: PASS
+  cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 5.788e-10, max relative 7.662e-11: PASS
+  shipped: PASS
+dv01 twins1050 PASS
+  liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 5.930e-10, max relative 6.826e-14: PASS
+  dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 1 bit-equal; max abs difference 4.023e-06, max relative 2.773e-08: PASS
+  cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 1.855e-06, max relative 9.599e-09: PASS
+  twins1050: PASS
+dv01_25bp shipped PASS
+  liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 26 bit-equal; max abs difference 6.512e-10, max relative 7.062e-14: PASS
+  dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 5 bit-equal; max abs difference 1.164e-09, max relative 4.765e-11: PASS
+  cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.295e-09, max relative 8.551e-12: PASS
+  shipped: PASS
+dv01_25bp twins1050 PASS
+  liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 6.112e-10, max relative 6.659e-14: PASS
+  dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 1 bit-equal; max abs difference 2.131e-06, max relative 8.266e-10: PASS
+  cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 2.071e-06, max relative 4.173e-10: PASS
+  twins1050: PASS
+
+dv01 at 1 bp, twins1050, with the original checker (round2/pilot-inputs, dv01/cs01 rel 1e-9): FAIL; dv01 4.023e-06 abs (2.773e-08 rel), cs01 1.855e-06 abs (9.599e-09 rel). With the stable forms off and one-route CS01: liability_pv and dv01 bit-equal, cs01 the same 1.855e-06 (FAIL at 1e-9).
