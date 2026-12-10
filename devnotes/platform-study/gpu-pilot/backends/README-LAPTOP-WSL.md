@@ -1,94 +1,110 @@
 # Back-end runs on the laptop under WSL2
 
-Every platform's CPU loop and GPU route run in **one Linux environment**: Ubuntu 24.04 under WSL2 on the Windows
-11 laptop (RTX 3070 Laptop GPU, 8 GiB). One runner drives them all. Why Linux:
-- Codon and Mojo do not run on native Windows;
-- JAX has no GPU support on native Windows.
+Seven platforms run in **one Linux environment**: Ubuntu 24.04 under WSL2 on the Windows 11 laptop (RTX 3070 Laptop
+GPU, 8 GiB; 8 physical cores). The platforms are julia, rust, dotnet, codon, mojo, cpp and jax; `python`, the
+Python-hosted C kernels, is an optional extra. One runner drives them all, with the commands of BACKEND-TASK.md.
+Why Linux: Codon and Mojo do not run on native Windows, and JAX has no GPU support there.
 
-The pilot's own routes (C# loop, CUDA through CuPy, ILGPU) run as the `reference` entries. They give the comparison
-with the earlier native-Windows run.
-
-**Nothing here has run under WSL2 or on a GPU yet.** See the last section.
+**What has run before the laptop:** the CPU parts of `--stage quick`, in the cloud, for every platform (results in
+`results/backends/dry-run-quick/`): data-prep, the loop form, the checks without a GPU and the precision tests. No
+GPU command has run on a GPU. See the last section.
 
 ## 1. Enable WSL2 with GPU support (the owner, once)
 
-1. **NVIDIA driver on Windows:** keep the current Windows driver (621.47, CUDA 13.5 was used in the Windows run).
-   WSL2 GPU support comes from the Windows driver. **Install no NVIDIA driver inside Linux.**
-2. **PowerShell as administrator:**
-   ```powershell
-   wsl --install -d Ubuntu-24.04
-   ```
-   Reboot when asked. Ubuntu then opens and asks for a Linux user name and password.
-3. **PowerShell (normal):**
-   ```powershell
-   wsl --update
-   wsl --set-default-version 2
-   wsl -l -v          # Ubuntu-24.04 must show VERSION 2
-   ```
-4. **Optional, `C:\Users\<you>\.wslconfig`.** By default WSL2 gets half the RAM (16 GB here), which is enough.
-   For more:
+1. **NVIDIA driver on Windows:** keep the current Windows driver (a CUDA 13 driver, R580 or later). WSL2 GPU support
+   comes from it. **Install no NVIDIA driver inside Linux.**
+2. **PowerShell as administrator:** `wsl --install -d Ubuntu-24.04`. Reboot when asked; Ubuntu then asks for a
+   Linux user name and password.
+3. **PowerShell (normal):** `wsl --update`, then `wsl --set-default-version 2`, then `wsl -l -v`. Ubuntu-24.04 must
+   show VERSION 2.
+4. **`C:\Users\<you>\.wslconfig`.** All 8 cores and enough memory for the 1,000,000-policy books:
    ```ini
    [wsl2]
    memory=24GB
    processors=16
    ```
    Then run `wsl --shutdown` and reopen Ubuntu.
-5. **In Ubuntu:** `nvidia-smi` must list the RTX 3070 Laptop GPU. It is `/usr/lib/wsl/lib/nvidia-smi`, provided by
-   the Windows driver. If it fails, update the Windows driver and `wsl --update`, then `wsl --shutdown`.
+5. **In Ubuntu:** `nvidia-smi` must list the RTX 3070 Laptop GPU (it is `/usr/lib/wsl/lib/nvidia-smi`, from the
+   Windows driver). If it fails, update the Windows driver, then `wsl --update` and `wsl --shutdown`.
 
 ## 2. Set up (in Ubuntu)
 
-Work in the **Linux file system** (`~/…`), not under `/mnt/c`. Builds and file reads there are several times
-slower.
+Work in the **Linux file system** (`~/…`), not under `/mnt/c`: builds and file reads there are several times slower.
 
 ```bash
 mkdir -p ~/claude && cd ~/claude
 git clone --branch claude/loop-gpu-pilot https://github.com/alexeybaran/lifelib
 cd lifelib/devnotes/platform-study/gpu-pilot
-bash backends/setup_wsl.sh                    # add --cuda-toolkit if a platform's report says it needs nvcc
+bash backends/setup_wsl.sh
 ```
 
-What the script does:
-- installs the build tools, `backends/.venv` (CuPy for CUDA 13 with NVRTC wheels) and .NET 10 in `~/.dotnet`;
-- runs each platform's `backends/<platform>/setup.sh`;
-- runs a CuPy test kernel;
+What the script does (details in its header):
+- apt packages (it asks for the sudo password once);
+- `backends/.venv` with numpy, for the runner and the checkers;
+- a sparse clone of the toolkit repository (`modelx-benchmark-toolkit`, branch `pilot/base`) beside `lifelib`. It
+  is private, so git asks for the owner's GitHub credentials. Codon's tool chain comes from it;
+- each platform's `backends/<platform>/setup.sh`. Julia, Rust, .NET, Mojo and JAX download their tool chains;
+  .NET, Codon and cpp take NVIDIA's libdevice, NVRTC and nvJitLink from NVIDIA's wheels. **No CUDA Toolkit is
+  needed.**
 - writes `backends/results-laptop/setup.txt`.
 
-It asks for the sudo password once, for apt. A platform whose set-up fails is reported, and the rest goes on.
+A platform whose set-up fails is reported, and the rest goes on.
 
 ## 3. Run
 
 ```bash
-export PILOT_DOTNET=$HOME/.dotnet/dotnet DOTNET_CLI_TELEMETRY_OPTOUT=1
-backends/.venv/bin/python backends/runner/run_platforms.py --quick        # timing books only, 1 timed run
-backends/.venv/bin/python backends/runner/run_platforms.py --workers 1,8  # full: timing, 100,000, 1,000,000
+P=backends/.venv/bin/python
+$P backends/runner/run_platforms.py --stage quick      # about QUICK_MIN minutes: timing books and twins1050
+$P backends/runner/run_platforms.py --stage full       # about FULL_MIN minutes: 100,000, 1,000,000 and 35,000 too
 ```
 
+**What a stage runs.** Per platform and model (myga, ulsg, va, dv01_25bp), in order:
+1. `data-prep` once, timed. Every platform prepares its data natively from lifelib's own model folders
+   (`lifelib/libraries/uslib/products`). DV01's `esg_P` and `shock_key_months` stay shipped files.
+2. `loop-build` and `loop-run` in f64, f32 and mixed. Books are run on 1 and on 8 workers; the shipped book is run
+   on 1 worker only.
+3. `gpu-check-cpu`, then `gpu-build` and `gpu-run`, per precision.
+4. The precision test: f32 and mixed against the platform's own f64 and against the reference interpreter's f64,
+   for the loop and GPU forms. Single-level models are tested on the shipped book; dv01_25bp on shipped and
+   twins1050.
+
+| stage | MYGA, ULSG, VA books | dv01_25bp books | timed runs |
+|---|---|---|---|
+| quick | shipped, timing | shipped, twins1050 | 1 after a warm-up |
+| full | shipped, timing, 100,000, 1,000,000 | shipped, twins1050, 35,000 | 3 after a warm-up |
+
+The 35,000-policy DV01 book is sized so that the fastest CPU loop takes 10 to 20 s on 8 laptop threads. The fastest
+loop runs about 3.0 s per 1,050 policies on one cloud core. All platforms run the same N.
+
+**Interruption and resume.** Every command's result is written to `results-laptop/<platform>/journal.jsonl` as it
+finishes. Run the same command again to resume: finished commands are skipped and failed ones retried. `--fresh`
+starts over.
+
+**Time limits.** Each command has a limit, `--timeout` (default 1800 s). JAX's runs have `--timeout-jax` (default
+900 s), since its CPU loop is about 5 times slower. A run that reaches the limit is recorded as `timeout`, which is a
+result, and the run goes on.
+
+**The DV01 GPU check.** The checked dv01 is the index-order sum of the per-policy liability_pv values copied back;
+the checker judges it. The device-order totals, where a platform writes them (`dv01_device.bin`,
+`dv01_device_order.bin` or `dv01_gpu.bin`), are judged against the precision threshold: total DV01 at time 0
+within 5e-3.
+
 Useful options:
-- `--platforms julia,rust` runs some platforms only; `reference:cupy` and `reference:ilgpu` are the pilot's routes;
-- `--models myga`;
-- `--sizes timing,100000`;
-- `--precs f32,mixed` (default `f64,f32,mixed`; the precision test runs automatically for f32 and mixed against
-  the same platform's f64, so keep f64 in the list);
-- `--parts loop` or `--parts gpu`;
-- `--parts check-cpu` adds each platform's no-GPU checks;
-- `--reps 1`.
+- `--platforms rust,cpp` runs only those platforms; `python` adds the optional extra;
+- `--models myga`; `--models dv01` adds the optional 1 bp model;
+- `--precs f64,f32`;
+- `--cpu-only`;
+- `--parts loop,precision`;
+- `--workers 1,8`.
 
-`--workers 1,8` matches the Windows run, whose CPU baselines used 8 threads (8 physical cores). `all` means every
-logical CPU WSL sees.
+Plug in, use "Best performance", and leave the laptop alone during the run.
 
-The run's duration is unknown: it was not measured. Each command has a 1-hour time-out (`--timeout`). The Windows
-run of the reference alone took about 22 minutes for the timing and 100,000 books, with 1, 4 and 8 threads. Plug
-in, use "Best performance", and leave the laptop alone during the run.
+**Results:**
+- `backends/results-laptop/summary.md`: pass/fail per platform, and the times with GPU speed-ups over the CPU loop;
+- `backends/results-laptop/<platform>/results.md`, `results.json` and `journal.jsonl`;
+- `log.txt` (everything printed) and `setup.txt`.
 
-Results:
-- `backends/results-laptop/summary.md`: the headline table. GPU f32 and mixed against the all-core CPU loop in f64
-  and in f32, per platform, with each GPU variant's precision-test result;
-- `backends/results-laptop/<platform>/results.md` and `results.json`: per platform;
-- `log.txt`: everything printed;
-- `setup.txt`.
-
-Commit `results-laptop/` without its `*/tmp/` folders (git-ignored), and the set-up log. Write nothing that
+Commit `results-laptop/` (its `tmp/`, `data/` and `reference-f64/` folders are git-ignored). Write nothing that
 identifies the person or the machine beyond CPU, GPU, driver and versions.
 
 ## 4. Likely problems
@@ -96,23 +112,19 @@ identifies the person or the machine beyond CPU, GPU, driver and versions.
 | problem | fix |
 |---|---|
 | `nvidia-smi` not found or "no devices" in Ubuntu | Windows driver too old or WSL not updated: update the driver, then `wsl --update` and `wsl --shutdown`. Never install `nvidia-driver-*` in Ubuntu. |
-| CuPy: `cudaErrorInsufficientDriver` | The driver's CUDA must be ≥ the wheels' (13.5). Check `nvidia-smi` in Ubuntu shows CUDA 13.5. |
-| `libcuda.so` not found by a platform | `export LD_LIBRARY_PATH=/usr/lib/wsl/lib:$LD_LIBRARY_PATH` |
-| A platform needs nvcc / libdevice | `bash backends/setup_wsl.sh --cuda-toolkit --platforms none` (the toolkit from NVIDIA's WSL repository has no driver) |
-| Display freezes, `launch timed out` | The GPU also drives the display: the chunks target 0.25 s per launch. Rerun that platform with `--sizes timing` and report it. |
+| `libcuda.so` not found by a platform | `export LD_LIBRARY_PATH=/usr/lib/wsl/lib:$LD_LIBRARY_PATH` and rerun the same command (it resumes). |
+| The toolkit clone asks for credentials or fails | It is private: the owner signs in to GitHub (a token or `gh auth login`). Without it only Codon is missing. |
+| JAX: CUDA 13 wheels refused by the driver | `cd backends/jax && PILOT_JAX_CUDA=cuda12 ./setup.sh`, then rerun. |
+| Display freezes, or `launch timed out` | The GPU also drives the display. Rerun that platform with `--stage quick` and report it. |
 | Slow builds or file reads | The clone is under `/mnt/c`: clone again under `~`. |
 | Out of memory in WSL | Raise `memory=` in `.wslconfig` (step 1.4), then `wsl --shutdown`. |
-| A platform fails to build or run | The runner records the error text in its results and goes on. Report it; do not fix platform code on the laptop unless it is a path or version matter. |
+| A platform fails to build or run | The runner records the error text and goes on. Report it. Fix platform code on the laptop only if it is a path or version matter. |
 
 ## 5. What cannot be checked before the laptop run
 
-- **WSL2 GPU passthrough on this laptop:** `nvidia-smi` in Ubuntu, CuPy and the CUDA driver API under WSL.
-- **Every platform's GPU route on a real GPU:** compilation for sm_86 at run time, launch, results, speed, memory.
-  In the cloud each platform checks only what its `gpu-check-cpu` can: PTX or SPIR-V produced and assembled, and
-  the kernel source run on the CPU.
-- **Each platform's `setup.sh` on WSL2 Ubuntu 24.04** (written in the cloud, possibly on another distribution).
-- **Speed under WSL2 against native Windows** for the reference routes. The rerun answers it: compare with
-  `gpu/results-windows/`.
-- **The display watchdog under WSL2 with the new platforms' chunking.**
-- **`setup_wsl.sh` itself.** Only its syntax and a dry run were checked; its pip pins installed and ran in the
-  cloud and on the laptop's Windows run.
+- WSL2 GPU passthrough on this laptop: `nvidia-smi` and the CUDA driver API under WSL.
+- Every platform's `gpu-build` and `gpu-run` on a real GPU: compilation for sm_86, launch, results, speed, device
+  memory, the display watchdog.
+- The platforms' `setup.sh` on WSL2 Ubuntu 24.04. They ran in the cloud on Ubuntu 24.04 without a GPU; JAX then
+  installs its CPU wheels, not CUDA's.
+- The 8-worker loop times: the cloud machine has 4 cores.
