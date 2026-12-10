@@ -26,7 +26,7 @@ the files listed in step 6. Read `backends/README-LAPTOP-WSL.md` first.
 3. **Make sure the laptop is on mains** and in the "Best performance" power mode. Ask the person if you cannot tell.
    It should not be used for anything else during the runs.
 4. **Quick stage:** `backends/.venv/bin/python backends/runner/run_platforms.py --stage quick`
-   - It takes about 25 minutes.
+   - It takes about 30 minutes.
    - Read `backends/results-laptop/summary.md`. If a platform fails every GPU command, read its errors in
      `backends/results-laptop/<platform>/results.md` and `log.txt`. Fix them only if they are a WSL, path or
      installation matter (for example `export LD_LIBRARY_PATH=/usr/lib/wsl/lib:$LD_LIBRARY_PATH`).

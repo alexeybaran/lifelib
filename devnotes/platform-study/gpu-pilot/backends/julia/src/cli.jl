@@ -109,6 +109,15 @@ function nested_write(out, lp, dv01, cs01)
     return joinpath(out, "liability_pv.bin")
 end
 
+function nested_loop_build(m, prec)
+    GM, GV, MT, MV, L0, dT, dV, meta, gs, ls = nested_model(m, prec)
+    t = time_ns()
+    Base.invokelatest(Nested.run_book, MT, MV, L0, dT, dV, 1, 1, n -> n)   # JIT compile: one policy, its 39 items
+    bs = ls + (time_ns() - t) / 1e9
+    return Dict("precision" => prec, "generate_s" => gs, "build_s" => bs, "toolchain" => toolchain(),
+                "note" => "build_s = loading the generated source (policy and valuation levels) and the JIT compile of one policy with its 39 valuation items; Julia compiles again in each process (loop-run's warmup_s includes it)")
+end
+
 function nested_loop_run(m, book, workers, prec, out)
     W = parse(Int, workers)
     W == Threads.nthreads() || W == 1 || error("run.sh starts Julia with -t WORKERS; have $(Threads.nthreads())")
@@ -148,6 +157,7 @@ end
 
 # ---------------------------------------------------------------------------------------------------- loop
 function loop_build(m, prec)
+    is_nested(m) && return nested_loop_build(m, prec)
     GM, meta, gs, ls = model(m, prec)
     M = Base.invokelatest(Host.model_tuple, GM)
     df, dd, di = Host.layout_data(GM, data_dir(m, meta), GM.P)

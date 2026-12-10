@@ -621,3 +621,26 @@ This back end gives 0.30, 0.35, 0.40, 0.32: the same margins within the `pow` an
     rows 0 to 6) include small total DV01s.
   - The per-key cs01 relative errors are large where single cs01 values are small.
   - Neither looks like an error in this back end.
+
+---
+
+# Runner dry-run fix (05:22 UTC)
+
+- **Fixed:** `./run.sh loop-build dv01_25bp|dv01 f64|f32` failed ("internal: a nested model goes through
+  nested_model"). loop_build had no nested branch. It now generates and loads both levels and JIT-compiles one
+  policy with its 39 items (about 1.8 s).
+- **Added:** the device block-order DV01 and CS01 totals are written as files too, `dv01_device.bin` and
+  `cs01_device.bin`, in the same layout as `dv01.bin` and `cs01.bin`. Both `gpu-run` and `gpu-check-cpu` (its
+  CPU execution) write them. The checked `dv01.bin` remains the index-order sum of the copied-back per-policy
+  liability_pv.
+- **Runner** (`backends/runner/run_platforms.py --stage quick --cpu-only --platforms julia`, lifelib 50d5dc6,
+  cloud, system python3 with numpy 2.5.3): all pass. The output is in `results/runner_quick/`.
+
+| part | result |
+|---|---|
+| data-prep | 4/4 ok |
+| loop f64 (timing books, twins1050) | 4/4 pass |
+| gpu-check-cpu | 8/8 ok |
+| precision, mixed (main variant) | 4/4 pass |
+| precision, f32 | 6/6 pass |
+| total | 10.9 min |

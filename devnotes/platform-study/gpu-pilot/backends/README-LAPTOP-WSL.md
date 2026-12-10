@@ -7,9 +7,9 @@ Why Linux: Codon and Mojo do not run on native Windows, and JAX has no GPU suppo
 
 **What has run before the laptop:** the CPU parts of `--stage quick`, in the cloud, for every platform (results in
 `results/backends/dry-run-quick/`: data-prep, the loop form in f64, f32 and mixed on 1 and 4 workers, the checks
-without a GPU, and the precision tests). Everything passed, except that **Julia's `loop-build dv01_25bp` fails**
-("internal: a nested model goes through nested_model"; its other dv01 commands work). No GPU command has run on a
-GPU. See the last section.
+without a GPU, the precision tests, and the DV01 device-order totals of the kernels run on the CPU). Everything
+passed on every platform. The only failing test is the known one: ULSG's precision test in all single (f32),
+which is information; ULSG's scored variant is mixed. No GPU command has run on a GPU. See the last section.
 
 ## 1. Enable WSL2 with GPU support (the owner, once)
 
@@ -56,7 +56,7 @@ A platform whose set-up fails is reported, and the rest goes on.
 
 ```bash
 P=backends/.venv/bin/python
-$P backends/runner/run_platforms.py --stage quick      # about 25 minutes: timing books and twins1050
+$P backends/runner/run_platforms.py --stage quick      # about 30 minutes: timing books and twins1050
 $P backends/runner/run_platforms.py --stage full       # about 4 hours: 100,000, 1,000,000 and 35,000 too
 ```
 
@@ -65,7 +65,7 @@ $P backends/runner/run_platforms.py --stage full       # about 4 hours: 100,000,
    (`lifelib/libraries/uslib/products`). DV01's `esg_P` and `shock_key_months` stay shipped files.
 2. `loop-build` and `loop-run` in f64 (the reference), f32 and mixed. Mixed runs only where the model's published
    double set is not empty (MYGA, ULSG); for VA and dv01_25bp the set is empty, so mixed is the f32 build and is not
-   run twice. Books are run on 1 and on 8 workers; the shipped book is run on 1 worker only.
+   run twice. Workers per book are in the table below.
 3. `gpu-build` and `gpu-run`, per precision. (`gpu-check-cpu`, the checks without a GPU, ran in the cloud dry run;
    add `--parts loop,gpu,check-cpu,precision` to repeat them.)
 4. The precision test: f32 and mixed against the platform's own f64 and against the reference interpreter's f64,
@@ -87,10 +87,10 @@ times one; the GPU part assumed to take as long as the loop part):
 | cpp | 1.4 | 18.3 |
 | dotnet | 1.1 | 24.0 |
 | jax | 8.4 | 122.4 (its 1,000,000 books run into the 900 s cap) |
-| julia | 5.7 | 28.9 (dv01_25bp not included: its loop-build fails, see below) |
+| julia | 8.4 | 38.2 |
 | mojo | 3.3 | 19.3 |
 | rust | 1.1 | 16.8 |
-| **all** | **24** | **247** |
+| **all** | **27** | **257** |
 
 `--timeout-jax 300` shortens JAX's full stage to about an hour, at the cost of more of its runs ending as `timeout`.
 
@@ -108,7 +108,8 @@ result, and the run goes on.
 **The DV01 GPU check.** The checked dv01 is the index-order sum of the per-policy liability_pv values copied back;
 the checker judges it. The device-order totals, where a platform writes them (`dv01_device.bin`,
 `dv01_device_order.bin` or `dv01_gpu.bin`), are judged against the precision threshold: total DV01 at time 0
-within 5e-3.
+within 5e-3. In the cloud dry run the same files, from the kernels run on the CPU, agreed with index order within
+1.5e-12 on rust, mojo, julia and jax.
 
 Useful options:
 - `--platforms rust,cpp` runs only those platforms; `python` adds the optional extra;

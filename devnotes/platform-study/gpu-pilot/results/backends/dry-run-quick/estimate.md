@@ -6,7 +6,7 @@ Estimated laptop durations, from the journals in dry-quick2 (this machine). Meas
 | cpp | 1.4 | 18.3 |
 | dotnet | 1.1 | 24.0 |
 | jax | 8.4 | 122.4 |
-| julia | 5.7 | 28.9 |
+| julia | 8.4 | 38.2 |
 | mojo | 3.3 | 19.3 |
 | rust | 1.1 | 16.8 |
-| **all, one after another** | **24** | **247** |
+| **all, one after another** | **27** | **257** |

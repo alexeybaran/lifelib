@@ -429,55 +429,6 @@
    "ok": true,
    "error": null,
    "book": "timing",
-   "workers": 1,
-   "precision": "f64",
-   "inputs": "<dry-run>/codon/data/myga",
-   "toolchain": {
-    "codon": "0.20.8 (LLVM 20.1.7, X86 target only; relocatable build from the toolkit repository)",
-    "generator": "gen.codon (Codon-compiled)",
-    "nvrtc": "13.0.88 (nvidia-cuda-nvrtc wheel, unpacked by setup.sh)",
-    "flags": {
-     "codon": "build -release (LLVM default: no FP contraction, no fast-math)",
-     "nvrtc": "--gpu-architecture=compute_86 --fmad=false -default-device --std=c++17",
-     "gxx_shim": "-O2 -std=c++17 -ffp-contract=off -fno-fast-math"
-    },
-    "python": "none in generate, build or run; the evaluator checkers only in gpu-check-cpu"
-   },
-   "policies": 11200,
-   "warmup_s": 0.5835841589996562,
-   "runs_s": [
-    0.5782623510003759
-   ],
-   "best_s": 0.5782623510003759,
-   "policies_per_s": 19368.371433181404,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/codon/tmp/myga/loop-f64/myga_totals.bin",
-   "wall_s": 1.1971922780003297,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"myga\", \"timing\", \"1\", \"f64\", \"<dry-run>/codon/tmp/myga/loop-f64\"]",
-   "check": {
-    "values": 7920,
-    "within_tolerance": 7920,
-    "bit_equal": 7920,
-    "pass": true,
-    "max_abs_diff": 0.0,
-    "max_rel_diff": 0.0,
-    "max_rel_diff_significant": 0.0
-   },
-   "resumed": true
-  },
-  {
-   "platform": "codon",
-   "command": "loop-run",
-   "model": "myga",
-   "ok": true,
-   "error": null,
-   "book": "timing",
    "workers": 4,
    "precision": "f64",
    "inputs": "<dry-run>/codon/data/myga",
@@ -566,56 +517,6 @@
     "max_abs_diff": 7.953109158435836,
     "max_rel_diff": 0.0001395848607335903,
     "max_rel_diff_significant": 3.382344827427647e-05,
-    "float32": true
-   },
-   "resumed": true
-  },
-  {
-   "platform": "codon",
-   "command": "loop-run",
-   "model": "myga",
-   "ok": true,
-   "error": null,
-   "book": "timing",
-   "workers": 1,
-   "precision": "f32",
-   "inputs": "<dry-run>/codon/data/myga",
-   "toolchain": {
-    "codon": "0.20.8 (LLVM 20.1.7, X86 target only; relocatable build from the toolkit repository)",
-    "generator": "gen.codon (Codon-compiled)",
-    "nvrtc": "13.0.88 (nvidia-cuda-nvrtc wheel, unpacked by setup.sh)",
-    "flags": {
-     "codon": "build -release (LLVM default: no FP contraction, no fast-math)",
-     "nvrtc": "--gpu-architecture=compute_86 --fmad=false -default-device --std=c++17",
-     "gxx_shim": "-O2 -std=c++17 -ffp-contract=off -fno-fast-math"
-    },
-    "python": "none in generate, build or run; the evaluator checkers only in gpu-check-cpu"
-   },
-   "policies": 11200,
-   "warmup_s": 0.5404625369992573,
-   "runs_s": [
-    0.438230441000087
-   ],
-   "best_s": 0.438230441000087,
-   "policies_per_s": 25557.330007565077,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/codon/tmp/myga/loop-f32/myga_totals.bin",
-   "wall_s": 1.0080869200000961,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"myga\", \"timing\", \"1\", \"f32\", \"<dry-run>/codon/tmp/myga/loop-f32\"]",
-   "check": {
-    "values": 7920,
-    "within_tolerance": 3354,
-    "bit_equal": 2952,
-    "pass": false,
-    "max_abs_diff": 53785.28147792816,
-    "max_rel_diff": 0.00013958486073261232,
-    "max_rel_diff_significant": 2.4614306144548573e-05,
     "float32": true
    },
    "resumed": true
@@ -727,56 +628,6 @@
    "ok": true,
    "error": null,
    "book": "timing",
-   "workers": 1,
-   "precision": "mixed",
-   "inputs": "<dry-run>/codon/data/myga",
-   "toolchain": {
-    "codon": "0.20.8 (LLVM 20.1.7, X86 target only; relocatable build from the toolkit repository)",
-    "generator": "gen.codon (Codon-compiled)",
-    "nvrtc": "13.0.88 (nvidia-cuda-nvrtc wheel, unpacked by setup.sh)",
-    "flags": {
-     "codon": "build -release (LLVM default: no FP contraction, no fast-math)",
-     "nvrtc": "--gpu-architecture=compute_86 --fmad=false -default-device --std=c++17",
-     "gxx_shim": "-O2 -std=c++17 -ffp-contract=off -fno-fast-math"
-    },
-    "python": "none in generate, build or run; the evaluator checkers only in gpu-check-cpu"
-   },
-   "policies": 11200,
-   "warmup_s": 0.5613439299995662,
-   "runs_s": [
-    0.44589104899932863
-   ],
-   "best_s": 0.44589104899932863,
-   "policies_per_s": 25118.243627305612,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/codon/tmp/myga/loop-mixed/myga_totals.bin",
-   "wall_s": 1.038745064000068,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"myga\", \"timing\", \"1\", \"mixed\", \"<dry-run>/codon/tmp/myga/loop-mixed\"]",
-   "check": {
-    "values": 7920,
-    "within_tolerance": 3359,
-    "bit_equal": 2952,
-    "pass": false,
-    "max_abs_diff": 42526.964772224426,
-    "max_rel_diff": 0.00012727449137617543,
-    "max_rel_diff_significant": 2.0819725889056235e-05,
-    "float32": true
-   },
-   "resumed": true
-  },
-  {
-   "platform": "codon",
-   "command": "loop-run",
-   "model": "myga",
-   "ok": true,
-   "error": null,
-   "book": "timing",
    "workers": 4,
    "precision": "mixed",
    "inputs": "<dry-run>/codon/data/myga",
@@ -862,55 +713,6 @@
     "values": 102195,
     "within_tolerance": 102195,
     "bit_equal": 102195,
-    "pass": true,
-    "max_abs_diff": 0.0,
-    "max_rel_diff": 0.0,
-    "max_rel_diff_significant": 0.0
-   },
-   "resumed": true
-  },
-  {
-   "platform": "codon",
-   "command": "loop-run",
-   "model": "ulsg",
-   "ok": true,
-   "error": null,
-   "book": "timing",
-   "workers": 1,
-   "precision": "f64",
-   "inputs": "<dry-run>/codon/data/ulsg",
-   "toolchain": {
-    "codon": "0.20.8 (LLVM 20.1.7, X86 target only; relocatable build from the toolkit repository)",
-    "generator": "gen.codon (Codon-compiled)",
-    "nvrtc": "13.0.88 (nvidia-cuda-nvrtc wheel, unpacked by setup.sh)",
-    "flags": {
-     "codon": "build -release (LLVM default: no FP contraction, no fast-math)",
-     "nvrtc": "--gpu-architecture=compute_86 --fmad=false -default-device --std=c++17",
-     "gxx_shim": "-O2 -std=c++17 -ffp-contract=off -fno-fast-math"
-    },
-    "python": "none in generate, build or run; the evaluator checkers only in gpu-check-cpu"
-   },
-   "policies": 9000,
-   "warmup_s": 0.43026991700025974,
-   "runs_s": [
-    0.40234843800044473
-   ],
-   "best_s": 0.40234843800044473,
-   "policies_per_s": 22368.671405131816,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/codon/tmp/ulsg/loop-f64/unseen_totals.bin",
-   "wall_s": 0.8582724699999744,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"1\", \"f64\", \"<dry-run>/codon/tmp/ulsg/loop-f64\"]",
-   "check": {
-    "values": 11355,
-    "within_tolerance": 11355,
-    "bit_equal": 11355,
     "pass": true,
     "max_abs_diff": 0.0,
     "max_rel_diff": 0.0,
@@ -1024,56 +826,6 @@
    "ok": true,
    "error": null,
    "book": "timing",
-   "workers": 1,
-   "precision": "f32",
-   "inputs": "<dry-run>/codon/data/ulsg",
-   "toolchain": {
-    "codon": "0.20.8 (LLVM 20.1.7, X86 target only; relocatable build from the toolkit repository)",
-    "generator": "gen.codon (Codon-compiled)",
-    "nvrtc": "13.0.88 (nvidia-cuda-nvrtc wheel, unpacked by setup.sh)",
-    "flags": {
-     "codon": "build -release (LLVM default: no FP contraction, no fast-math)",
-     "nvrtc": "--gpu-architecture=compute_86 --fmad=false -default-device --std=c++17",
-     "gxx_shim": "-O2 -std=c++17 -ffp-contract=off -fno-fast-math"
-    },
-    "python": "none in generate, build or run; the evaluator checkers only in gpu-check-cpu"
-   },
-   "policies": 9000,
-   "warmup_s": 0.3068014709997442,
-   "runs_s": [
-    0.3107796940003027
-   ],
-   "best_s": 0.3107796940003027,
-   "policies_per_s": 28959.42101027757,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/codon/tmp/ulsg/loop-f32/unseen_totals.bin",
-   "wall_s": 0.6432227150007748,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"1\", \"f32\", \"<dry-run>/codon/tmp/ulsg/loop-f32\"]",
-   "check": {
-    "values": 11355,
-    "within_tolerance": 6448,
-    "bit_equal": 6184,
-    "pass": false,
-    "max_abs_diff": 4833424.2214279175,
-    "max_rel_diff": 0.005304866339020228,
-    "max_rel_diff_significant": 0.0004945743586325755,
-    "float32": true
-   },
-   "resumed": true
-  },
-  {
-   "platform": "codon",
-   "command": "loop-run",
-   "model": "ulsg",
-   "ok": true,
-   "error": null,
-   "book": "timing",
    "workers": 4,
    "precision": "f32",
    "inputs": "<dry-run>/codon/data/ulsg",
@@ -1174,56 +926,6 @@
    "ok": true,
    "error": null,
    "book": "timing",
-   "workers": 1,
-   "precision": "mixed",
-   "inputs": "<dry-run>/codon/data/ulsg",
-   "toolchain": {
-    "codon": "0.20.8 (LLVM 20.1.7, X86 target only; relocatable build from the toolkit repository)",
-    "generator": "gen.codon (Codon-compiled)",
-    "nvrtc": "13.0.88 (nvidia-cuda-nvrtc wheel, unpacked by setup.sh)",
-    "flags": {
-     "codon": "build -release (LLVM default: no FP contraction, no fast-math)",
-     "nvrtc": "--gpu-architecture=compute_86 --fmad=false -default-device --std=c++17",
-     "gxx_shim": "-O2 -std=c++17 -ffp-contract=off -fno-fast-math"
-    },
-    "python": "none in generate, build or run; the evaluator checkers only in gpu-check-cpu"
-   },
-   "policies": 9000,
-   "warmup_s": 0.33549649199994747,
-   "runs_s": [
-    0.3350206029999754
-   ],
-   "best_s": 0.3350206029999754,
-   "policies_per_s": 26864.0194645004,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/codon/tmp/ulsg/loop-mixed/unseen_totals.bin",
-   "wall_s": 0.6993025929996293,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"1\", \"mixed\", \"<dry-run>/codon/tmp/ulsg/loop-mixed\"]",
-   "check": {
-    "values": 11355,
-    "within_tolerance": 6448,
-    "bit_equal": 6184,
-    "pass": false,
-    "max_abs_diff": 109424.22142791748,
-    "max_rel_diff": 0.0006273644456103731,
-    "max_rel_diff_significant": 4.844850536024297e-05,
-    "float32": true
-   },
-   "resumed": true
-  },
-  {
-   "platform": "codon",
-   "command": "loop-run",
-   "model": "ulsg",
-   "ok": true,
-   "error": null,
-   "book": "timing",
    "workers": 4,
    "precision": "mixed",
    "inputs": "<dry-run>/codon/data/ulsg",
@@ -1309,55 +1011,6 @@
     "values": 338100,
     "within_tolerance": 338100,
     "bit_equal": 338100,
-    "pass": true,
-    "max_abs_diff": 0.0,
-    "max_rel_diff": 0.0,
-    "max_rel_diff_significant": 0.0
-   },
-   "resumed": true
-  },
-  {
-   "platform": "codon",
-   "command": "loop-run",
-   "model": "va",
-   "ok": true,
-   "error": null,
-   "book": "timing",
-   "workers": 1,
-   "precision": "f64",
-   "inputs": "<dry-run>/codon/data/va",
-   "toolchain": {
-    "codon": "0.20.8 (LLVM 20.1.7, X86 target only; relocatable build from the toolkit repository)",
-    "generator": "gen.codon (Codon-compiled)",
-    "nvrtc": "13.0.88 (nvidia-cuda-nvrtc wheel, unpacked by setup.sh)",
-    "flags": {
-     "codon": "build -release (LLVM default: no FP contraction, no fast-math)",
-     "nvrtc": "--gpu-architecture=compute_86 --fmad=false -default-device --std=c++17",
-     "gxx_shim": "-O2 -std=c++17 -ffp-contract=off -fno-fast-math"
-    },
-    "python": "none in generate, build or run; the evaluator checkers only in gpu-check-cpu"
-   },
-   "policies": 6647,
-   "warmup_s": 0.5324551190005877,
-   "runs_s": [
-    0.5351928790005331
-   ],
-   "best_s": 0.5351928790005331,
-   "policies_per_s": 12419.821452806324,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/codon/tmp/va/loop-f64/va_totals.bin",
-   "wall_s": 1.0969533340003181,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"1\", \"f64\", \"<dry-run>/codon/tmp/va/loop-f64\"]",
-   "check": {
-    "values": 14700,
-    "within_tolerance": 14700,
-    "bit_equal": 14700,
     "pass": true,
     "max_abs_diff": 0.0,
     "max_rel_diff": 0.0,
@@ -1471,56 +1124,6 @@
    "ok": true,
    "error": null,
    "book": "timing",
-   "workers": 1,
-   "precision": "f32",
-   "inputs": "<dry-run>/codon/data/va",
-   "toolchain": {
-    "codon": "0.20.8 (LLVM 20.1.7, X86 target only; relocatable build from the toolkit repository)",
-    "generator": "gen.codon (Codon-compiled)",
-    "nvrtc": "13.0.88 (nvidia-cuda-nvrtc wheel, unpacked by setup.sh)",
-    "flags": {
-     "codon": "build -release (LLVM default: no FP contraction, no fast-math)",
-     "nvrtc": "--gpu-architecture=compute_86 --fmad=false -default-device --std=c++17",
-     "gxx_shim": "-O2 -std=c++17 -ffp-contract=off -fno-fast-math"
-    },
-    "python": "none in generate, build or run; the evaluator checkers only in gpu-check-cpu"
-   },
-   "policies": 6647,
-   "warmup_s": 0.5291855069999656,
-   "runs_s": [
-    0.5913019049994546
-   ],
-   "best_s": 0.5913019049994546,
-   "policies_per_s": 11241.29644061629,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/codon/tmp/va/loop-f32/va_totals.bin",
-   "wall_s": 1.1510758309996163,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"1\", \"f32\", \"<dry-run>/codon/tmp/va/loop-f32\"]",
-   "check": {
-    "values": 14700,
-    "within_tolerance": 4612,
-    "bit_equal": 3385,
-    "pass": false,
-    "max_abs_diff": 1784.7123475074768,
-    "max_rel_diff": 0.023976517754236887,
-    "max_rel_diff_significant": 0.0001025493044363325,
-    "float32": true
-   },
-   "resumed": true
-  },
-  {
-   "platform": "codon",
-   "command": "loop-run",
-   "model": "va",
-   "ok": true,
-   "error": null,
-   "book": "timing",
    "workers": 4,
    "precision": "f32",
    "inputs": "<dry-run>/codon/data/va",
@@ -1611,57 +1214,6 @@
      "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
      "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
      "shipped: PASS"
-    ]
-   },
-   "resumed": true
-  },
-  {
-   "platform": "codon",
-   "command": "loop-run",
-   "model": "dv01_25bp",
-   "ok": true,
-   "error": null,
-   "book": "twins1050",
-   "workers": 1,
-   "precision": "f64",
-   "inputs": "<dry-run>/codon/data/dv01_25bp",
-   "toolchain": {
-    "codon": "0.20.8 (LLVM 20.1.7, X86 target only; relocatable build from the toolkit repository)",
-    "generator": "gen.codon (Codon-compiled)",
-    "nvrtc": "13.0.88 (nvidia-cuda-nvrtc wheel, unpacked by setup.sh)",
-    "flags": {
-     "codon": "build -release (LLVM default: no FP contraction, no fast-math)",
-     "nvrtc": "--gpu-architecture=compute_86 --fmad=false -default-device --std=c++17",
-     "gxx_shim": "-O2 -std=c++17 -ffp-contract=off -fno-fast-math"
-    },
-    "python": "none in generate, build or run; the evaluator checkers only in gpu-check-cpu"
-   },
-   "policies": 1050,
-   "items_per_policy": 39,
-   "book_projection_end": 480,
-   "warmup_s": 3.445333742999537,
-   "runs_s": [
-    3.0684279870001774
-   ],
-   "best_s": 3.0684279870001774,
-   "policies_per_s": 342.1947669779025,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/codon/tmp/dv01_25bp/loop-f64/twins1050",
-   "wall_s": 6.545984635999957,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"dv01_25bp\", \"twins1050\", \"1\", \"f64\", \"<dry-run>/codon/tmp/dv01_25bp/loop-f64/twins1050\"]",
-   "check": {
-    "pass": true,
-    "lines": [
-     "liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 40950 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
-     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
-     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
-     "twins1050: PASS"
     ]
    },
    "resumed": true
@@ -1767,59 +1319,6 @@
     ],
     "float32": true,
     "max_rel_diff_significant": 0.01264
-   },
-   "resumed": true
-  },
-  {
-   "platform": "codon",
-   "command": "loop-run",
-   "model": "dv01_25bp",
-   "ok": true,
-   "error": null,
-   "book": "twins1050",
-   "workers": 1,
-   "precision": "f32",
-   "inputs": "<dry-run>/codon/data/dv01_25bp",
-   "toolchain": {
-    "codon": "0.20.8 (LLVM 20.1.7, X86 target only; relocatable build from the toolkit repository)",
-    "generator": "gen.codon (Codon-compiled)",
-    "nvrtc": "13.0.88 (nvidia-cuda-nvrtc wheel, unpacked by setup.sh)",
-    "flags": {
-     "codon": "build -release (LLVM default: no FP contraction, no fast-math)",
-     "nvrtc": "--gpu-architecture=compute_86 --fmad=false -default-device --std=c++17",
-     "gxx_shim": "-O2 -std=c++17 -ffp-contract=off -fno-fast-math"
-    },
-    "python": "none in generate, build or run; the evaluator checkers only in gpu-check-cpu"
-   },
-   "policies": 1050,
-   "items_per_policy": 39,
-   "book_projection_end": 480,
-   "warmup_s": 2.3566249589994186,
-   "runs_s": [
-    2.342638252999677
-   ],
-   "best_s": 2.342638252999677,
-   "policies_per_s": 448.21260758271444,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/codon/tmp/dv01_25bp/loop-f32/twins1050",
-   "wall_s": 4.732555863000016,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"dv01_25bp\", \"twins1050\", \"1\", \"f32\", \"<dry-run>/codon/tmp/dv01_25bp/loop-f32/twins1050\"]",
-   "check": {
-    "pass": false,
-    "lines": [
-     "liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.719e-01, max relative 3.247e-05: FAIL",
-     "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 9.305e+01, max relative 3.048e-02: FAIL",
-     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.690e+02, max relative 3.525e-02: FAIL",
-     "twins1050: FAIL"
-    ],
-    "float32": true,
-    "max_rel_diff_significant": 0.03525
    },
    "resumed": true
   },
