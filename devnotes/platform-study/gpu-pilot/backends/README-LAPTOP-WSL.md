@@ -68,7 +68,8 @@ Useful options:
 - `--platforms julia,rust` runs some platforms only; `reference:cupy` and `reference:ilgpu` are the pilot's routes;
 - `--models myga`;
 - `--sizes timing,100000`;
-- `--precs f64`;
+- `--precs f32,mixed` (default `f64,f32,mixed`; the precision test runs automatically for f32 and mixed against
+  the same platform's f64, so keep f64 in the list);
 - `--parts loop` or `--parts gpu`;
 - `--parts check-cpu` adds each platform's no-GPU checks;
 - `--reps 1`.
@@ -81,7 +82,8 @@ run of the reference alone took about 22 minutes for the timing and 100,000 book
 in, use "Best performance", and leave the laptop alone during the run.
 
 Results:
-- `backends/results-laptop/summary.md`: the cross-platform table;
+- `backends/results-laptop/summary.md`: the headline table. GPU f32 and mixed against the all-core CPU loop in f64
+  and in f32, per platform, with each GPU variant's precision-test result;
 - `backends/results-laptop/<platform>/results.md` and `results.json`: per platform;
 - `log.txt`: everything printed;
 - `setup.txt`.

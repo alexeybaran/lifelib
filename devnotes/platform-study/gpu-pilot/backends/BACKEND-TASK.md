@@ -8,12 +8,22 @@ met on your platform, say so in your report and do the nearest thing; do not sil
 `rust`, `dotnet`, `codon`, `mojo`, `python`, `jax`. Change nothing outside it. Commit and push to the branch you are
 given. Push work in progress at least every 45 minutes.
 
-**Time allowance: 3 hours.** Priority order; stop at the time limit and report what is done:
-1. CPU loop form, MYGA, checked: shipped and timing book.
-2. GPU form, float64, MYGA, checked without a GPU (section 4).
-3. ULSG, then VA: loop and GPU float64.
-4. float32 GPU variants.
-5. The 100,000 and 1,000,000-policy books (the runner makes them; your code must only accept N).
+**Time allowance: 3 hours.** The owner's focus is **single precision**, with a few variables declared double where the
+precision test needs them (`backends/PRECISION.md`). Priority order; stop at the time limit and report what is
+done:
+1. CPU loop form, `f64`, MYGA, checked: shipped and timing book.
+2. GPU form, `f32`, MYGA, checked without a GPU (section 5), and its precision test.
+3. GPU form, `mixed` (MYGA's double set is empty, so it equals f32; ULSG's is `sg_rate_mth`).
+4. ULSG, then VA: loop f64, then GPU f32 and mixed, with precision tests.
+5. CPU loop form `f32` and `mixed`: what single precision gains on the CPU, through vector width.
+6. GPU form `f64`, last.
+7. The 100,000 and 1,000,000-policy books (the runner makes them; your code must only accept N).
+
+**Stage 2: the DV01 model.** Its schedule has nested item levels (BACKEND-SPEC section 10, format fixed now).
+It is published after MYGA, ULSG and VA. Write your back end so that the levels can be added without
+rewriting it. DV01 is stage 2 of every back end: the same commands and variants, the GPU mapping of SPEC section 10,
+and the precision test on its outputs (dv01, cs01, liability_pv); its double set is yours to find, with
+`precision/find_double_set.py`'s method.
 
 ## 1. What you are given (read these first)
 
@@ -56,8 +66,9 @@ the C# loop form (`reference/build/cpu/<model>/loop/Model.g.cs` after `./run.sh 
   - one worker = no parallel machinery at all.
 
   With W > 1 the order of the additions varies from run to run. The check is to tolerance.
-- **Floating point:** float64 with **no FMA contraction and no fast-math**; set your compiler's flags so, and name
-  them in the report.
+- **Floating point:** the three variants of BACKEND-SPEC section 2a (`f64`, `f32`, `mixed`). Use **no FMA contraction
+  and no fast-math**; set your compiler's flags so, and name them in the report. In `mixed`, follow each node's
+  `"p"`; never decide precisions yourself. Totals are float64 in every variant.
 - **Errors:** flags as in spec section 7. Report count, OR of flags, first policy, its cell id.
 
 ## 3. GPU form
@@ -91,8 +102,8 @@ routes (`gpu/runtime/kernel.cuh`):
    - choose C so that one launch takes **about 0.25 s**: time a first chunk of 8,192 and scale, clamped to
      [1,024, 262,144];
    - report C and the number of launches.
-7. **float64 and float32 variants** (`PREC` = `f64` / `f32`): float32 as spec section 2. Results enter the reduction
-   as float64.
+7. **Three variants**, `PREC` = `f64` / `f32` / `mixed`, as spec section 2a. Results enter the reduction as float64.
+   In `mixed`, the declared double variables (and their rings) are float64 in the thread's state.
 8. **FMA contraction off** where the tool chain allows it: CUDA `--fmad=false`; LLVM `contract` off; no fast-math.
    If the tool chain gives no control, say so and report the float64 bit-equal count on the shipped book.
 9. **Timing:**
@@ -140,13 +151,15 @@ routes (`gpu/runtime/kernel.cuh`):
 
 `backends/<platform>/run.sh` runs on Linux (the laptop runs everything under WSL2 Ubuntu). It prints **one JSON object
 on the last line of stdout**; everything else goes to stderr. `MODEL` is `myga|ulsg|va`. `BOOK` is
-`shipped|timing|<N>`. `PREC` is `f64|f32`. `OUT` is a folder; the output file names are spec section 8 (the
-schedule's `check` names, or `totals_N.bin`).
+`shipped|timing|<N>`. `PREC` is `f64|f32|mixed`. `OUT` is a folder; the output file names are spec section 8 (the
+schedule's `check` names, or `totals_N.bin`). **A shipped-book run (loop or GPU) also writes `discrete_shipped.bin`**
+(spec section 8), for the precision test. A variant your platform cannot build returns `ok: false` with the
+reason.
 
 | command | does | extra JSON keys |
 |---|---|---|
-| `./run.sh loop-build MODEL` | generate and build the CPU loop form | `generate_s`, `build_s`, `toolchain` |
-| `./run.sh loop-run MODEL BOOK WORKERS OUT` | run the book on WORKERS workers; write the output file | `book`, `policies`, `workers`, `warmup_s`, `runs_s` (list), `best_s`, `policies_per_s`, `errors`, `out`, `toolchain` |
+| `./run.sh loop-build MODEL PREC` | generate and build the CPU loop form | `precision`, `generate_s`, `build_s`, `toolchain` |
+| `./run.sh loop-run MODEL BOOK WORKERS PREC OUT` | run the book on WORKERS workers; write the output file(s) | `book`, `policies`, `workers`, `precision`, `warmup_s`, `runs_s` (list), `best_s`, `policies_per_s`, `errors`, `out`, `toolchain` |
 | `./run.sh gpu-build MODEL PREC` | generate and build the GPU form (what can be done before the device is touched) | `route`, `generate_s`, `build_s`, `toolchain` |
 | `./run.sh gpu-run MODEL BOOK PREC OUT` | compile or load, upload, run, copy back; write the output file | `route`, `book`, `policies`, `precision`, `device`, `compile_s`, `h2d_s`, `warmup_s`, `runs_s`, `best_s`, `d2h_s`, `peak_device_mb`, `chunk`, `launches`, `policies_per_s`, `errors`, `out`, `toolchain` |
 | `./run.sh gpu-check-cpu MODEL PREC` | everything verifiable **without a GPU** (section 5) | `precision`, `checks`: a list of `{"what", "ok" (true/false/null = not checked), "detail"}` |
@@ -174,6 +187,16 @@ schedule's `check` names, or `totals_N.bin`).
 `backends/.venv`. If your GPU route needs the CUDA Toolkit (nvcc, libdevice), say so: `setup_wsl.sh --cuda-toolkit`
 installs it from NVIDIA's WSL repository.
 
+**Precision test.** For each model, form and variant `f32` and `mixed`, compare against your own `f64` outputs:
+
+```
+python3 backends/precision/precision_check.py MODEL OUT_f64 OUT_f32
+```
+
+Each folder holds the shipped-book outputs (results and `discrete_shipped.bin`) and the timing-book totals. Report
+every test's worst value. A failure is a result, not an error: report it with the test's output. Do not change the
+double sets or the thresholds; if you think one is wrong, say why in the report.
+
 Run the existing checker yourself before you report:
 - `python3 <inputs>/<check.script> shipped OUT <inputs>`
 - `python3 <inputs>/<check.script> timing OUT <inputs>`
@@ -193,7 +216,10 @@ Cloud sessions have no GPU. Before you report, `gpu-check-cpu` must do whatever 
 
   Check the shipped book per policy against the references: float64 should be bit-equal or within tolerance;
   report float32's largest relative difference.
-- JAX: run the same program on the CPU backend, float64 and float32.
+- JAX: run the same program on the CPU backend, in all three variants.
+- **Precision:** run the precision test on the CPU execution's f32 and mixed outputs against its f64. Compare with
+  the reference interpreter's results in `PRECISION.md`: ULSG f32 fails test (iii) at 4.82e-3; everything else
+  passes. `reference/interp.py --prec f32|mixed` gives per-policy values to compare with.
 
 **Write plainly in your report: "No GPU execution was done in the cloud"**, and list what was and was not verified.
 

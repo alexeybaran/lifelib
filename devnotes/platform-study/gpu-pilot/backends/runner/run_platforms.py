@@ -3,7 +3,7 @@ backends/<platform>/run.sh with the common commands of BACKEND-TASK.md, checks e
 file and one table per platform plus a summary across platforms.
 
     python3 backends/runner/run_platforms.py [--platforms reference:cupy,reference:ilgpu,julia,rust,...]
-        [--models myga,ulsg,va] [--sizes timing,100000,1000000] [--workers 1,all] [--precs f64,f32]
+        [--models myga,ulsg,va] [--sizes timing,100000,1000000] [--workers 1,all] [--precs f64,f32,mixed]
         [--parts loop,gpu,check-cpu] [--reps 3] [--out backends/results-laptop] [--quick]
 
 A platform is a folder backends/<name>/ with an executable run.sh. "name:ROUTE" runs it with PILOT_GPU_ROUTE=ROUTE
@@ -115,7 +115,7 @@ def verify(s, refs, b, out, prec="f64"):
         return {"pass": False, "error": f"missing {os.path.basename(p)}"}
     a = np.fromfile(p, "<f8")
     c = check(a, refs.shipped if b == "shipped" else refs.totals(book_n(s, b)))
-    if prec == "f32":
+    if prec != "f64":
         c["float32"] = True               # reported as the largest relative difference, not as pass / fail
     return c
 
@@ -131,21 +131,25 @@ def run_platform(spec, a, ncpu, res_all):
     for model in a.models.split(","):
         s = sched(model)
         refs = Refs(s)
-        tmp = os.path.join(out, "tmp", model)
+        tmpb = os.path.join(out, "tmp", model)
         if "loop" in a.parts:
-            r = call(plat, route, ["loop-build", model], a.timeout); res["builds"].append(r)
-            log(f"{name} {model} loop-build: {'ok' if r.get('ok') else 'ERROR ' + str(r.get('error'))[:300]}")
-            if r.get("ok"):
+            for prec in a.precs.split(","):
+                tmp = os.path.join(tmpb, f"loop-{prec}")
+                r = call(plat, route, ["loop-build", model, prec], a.timeout); r.update({"model": model, "precision": prec})
+                res["builds"].append(r)
+                log(f"{name} {model} loop-build {prec}: {'ok' if r.get('ok') else 'ERROR ' + str(r.get('error'))[:300]}")
+                if not r.get("ok"):
+                    continue
                 for b in ["shipped"] + a.sizes.split(","):
                     for w in ([1] if b == "shipped" else workers):
-                        r = call(plat, route, ["loop-run", model, b, w, tmp], a.timeout)
-                        r.update({"part": "loop", "model": model, "book": b, "workers": w, "precision": "f64"})
+                        r = call(plat, route, ["loop-run", model, b, w, prec, tmp], a.timeout)
+                        r.update({"part": "loop", "model": model, "book": b, "workers": w, "precision": prec})
                         if r.get("ok"):
-                            r["check"] = verify(s, refs, b, tmp)
+                            r["check"] = verify(s, refs, b, tmp, prec)
                         res["cases"].append(r)
-                        log(f"{name} {model} loop {b} x{w}: " + (f"best {r['best_s']:.3f} s, check "
-                            f"{'pass' if r['check'].get('pass') else 'FAIL'}" if r.get("ok") else
-                            "ERROR " + str(r.get("error"))[:300]))
+                        log(f"{name} {model} loop {b} x{w} {prec}: " + (f"best {r['best_s']:.3f} s, check "
+                            f"{'pass' if r['check'].get('pass') else 'max rel %.1e' % r['check'].get('max_rel_diff_significant', float('nan'))}"
+                            if r.get("ok") else "ERROR " + str(r.get("error"))[:300]))
         if "gpu" in a.parts or "check-cpu" in a.parts:
             for prec in a.precs.split(","):
                 if "check-cpu" in a.parts:
@@ -154,10 +158,12 @@ def run_platform(spec, a, ncpu, res_all):
                     log(f"{name} {model} gpu-check-cpu {prec}: {'ok' if r.get('ok') else 'NOT OK ' + str(r.get('error') or r.get('checks'))[:300]}")
                 if "gpu" not in a.parts:
                     continue
-                r = call(plat, route, ["gpu-build", model, prec], a.timeout); res["builds"].append(r)
+                r = call(plat, route, ["gpu-build", model, prec], a.timeout); r.update({"model": model, "precision": prec})
+                res["builds"].append(r)
                 log(f"{name} {model} gpu-build {prec}: {'ok' if r.get('ok') else 'ERROR ' + str(r.get('error'))[:300]}")
                 if not r.get("ok"):
                     continue
+                tmp = os.path.join(tmpb, f"gpu-{prec}")
                 for b in ["shipped"] + a.sizes.split(","):
                     r = call(plat, route, ["gpu-run", model, b, prec, tmp], a.timeout)
                     r.update({"part": "gpu", "model": model, "book": b, "precision": prec})
@@ -167,6 +173,20 @@ def run_platform(spec, a, ncpu, res_all):
                     log(f"{name} {model} gpu {b} {prec}: " + (f"kernel {r['best_s']:.3f} s, check "
                         f"{'pass' if r['check'].get('pass') else 'max rel %.1e' % r['check'].get('max_rel_diff_significant', float('nan'))}"
                         if r.get("ok") else "ERROR " + str(r.get("error"))[:300]))
+        # the precision test: f32 and mixed against this platform's own f64, per form
+        for part in ("loop", "gpu"):
+            ref = os.path.join(tmpb, f"{part}-f64")
+            for prec in ("f32", "mixed"):
+                cand = os.path.join(tmpb, f"{part}-{prec}")
+                if not (os.path.isdir(ref) and os.path.isdir(cand)):
+                    continue
+                j = os.path.join(cand, "precision_check.json")
+                p = subprocess.run([sys.executable, os.path.join(BACK, "precision", "precision_check.py"), model, ref, cand,
+                                    "--json", j], capture_output=True, text=True)
+                pc = json.load(open(j)) if os.path.isfile(j) else {"pass": False, "error": p.stdout[-1000:] + p.stderr[-1000:]}
+                pc.update({"model": model, "part": part, "precision": prec, "text": p.stdout})
+                res.setdefault("precision", []).append(pc)
+                log(f"{name} {model} precision {part} {prec}: {'PASS' if pc.get('pass') else 'FAIL'}")
     with open(os.path.join(out, "results.json"), "w") as f:
         json.dump(res, f, indent=1)
     with open(os.path.join(out, "results.md"), "w") as f:
@@ -177,57 +197,70 @@ def fmt(x, f="{:.3f}"):
     return "" if x is None else f.format(x)
 
 
+def _find(C, **kw):
+    for c in C:
+        if all(c.get(k) == v for k, v in kw.items()):
+            return c
+    return None
+
+
+def _t(c):
+    if c is None: return ""
+    return "ERROR" if not c.get("ok") else fmt(c.get("best_s"))
+
+
+def _ok(c):
+    if c is None: return "-"
+    if not c.get("ok"): return "error"
+    ch = c.get("check", {})
+    if ch.get("float32"): return f"rel {ch.get('max_rel_diff_significant', float('nan')):.1e}"
+    return "pass" if ch.get("pass") else "FAIL"
+
+
+def _sp(ref, g):
+    return f"{ref['best_s'] / g['best_s']:.1f}" if (ref and g and ref.get("ok") and g.get("ok")) else ""
+
+
 def table(name, res, ncpu):
-    """The same table for every platform: per model, book and precision."""
+    """The same tables for every platform."""
     C = res["cases"]
-
-    def find(**kw):
-        for c in C:
-            if all(c.get(k) == v for k, v in kw.items()):
-                return c
-        return None
-
-    def t(c):
-        return None if c is None else ("ERROR" if not c.get("ok") else c.get("best_s"))
-
-    def ok(c):
-        if c is None: return "-"
-        if not c.get("ok"): return "error"
-        ch = c.get("check", {})
-        if ch.get("float32"): return f"max rel {ch.get('max_rel_diff_significant', float('nan')):.1e}"
-        return "pass" if ch.get("pass") else "FAIL"
     L = [f"# {name}", "",
          f"Times in seconds, best of the timed runs after a warm-up. Loop: the whole book on W workers. GPU: kernel time "
-         f"over every chunk, without transfers. Speed-up = loop on all {ncpu} workers / GPU kernel.", "",
-         "| model | policies | precision | loop 1 worker | loop all workers | GPU kernel | GPU policies/s | speed-up | "
+         f"over every chunk, without transfers. Speed-up = loop on all {ncpu} workers (f64, and in the row's own "
+         f"precision) / GPU kernel. Correctness: the checker's tolerance for f64; for f32 and mixed the largest relative "
+         f"difference from the reference (the precision test is the next table).", "",
+         "| model | policies | precision | loop 1 worker | loop all workers | GPU kernel | GPU policies/s | speed-up over loop f64 / same precision | "
          "compile | host-to-device | device-to-host | peak device MB | correctness loop / GPU |",
          "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
-    models = []
-    for c in C:
-        if c["model"] not in models: models.append(c["model"])
+    models = list(dict.fromkeys(c["model"] for c in C))
     for m in models:
-        books = []
-        for c in C:
-            if c["model"] == m and c["book"] not in books: books.append(c["book"])
-        for b in books:
-            for prec in ("f64", "f32"):
-                g = find(model=m, book=b, part="gpu", precision=prec)
-                l1 = find(model=m, book=b, part="loop", workers=1) if prec == "f64" else None
-                ln = find(model=m, book=b, part="loop", workers=ncpu) if prec == "f64" else None
+        for b in dict.fromkeys(c["book"] for c in C if c["model"] == m):
+            for prec in ("f64", "f32", "mixed"):
+                g = _find(C, model=m, book=b, part="gpu", precision=prec)
+                l1 = _find(C, model=m, book=b, part="loop", workers=1, precision=prec)
+                ln = _find(C, model=m, book=b, part="loop", workers=ncpu, precision=prec)
                 if g is None and l1 is None and ln is None:
                     continue
-                ref = find(model=m, book=b, part="loop", workers=ncpu)
-                sp = ""
-                if g and g.get("ok") and ref and ref.get("ok"):
-                    sp = f"{ref['best_s'] / g['best_s']:.1f}"
+                ref64 = _find(C, model=m, book=b, part="loop", workers=ncpu, precision="f64")
                 pol = (l1 or ln or g).get("policies")
-                L.append(f"| {m.upper()} | {pol if pol is not None else b} | {prec} | {fmt(t(l1)) if not isinstance(t(l1), str) else t(l1)} | "
-                         f"{fmt(t(ln)) if not isinstance(t(ln), str) else t(ln)} | {fmt(t(g)) if not isinstance(t(g), str) else t(g)} | "
-                         f"{fmt(g.get('policies_per_s'), '{:,.0f}') if g and g.get('ok') else ''} | {sp} | "
-                         f"{fmt(g.get('compile_s'), '{:.2f}') if g and g.get('ok') else ''} | "
-                         f"{fmt(g.get('h2d_s'), '{:.3f}') if g and g.get('ok') else ''} | "
-                         f"{fmt(g.get('d2h_s'), '{:.4f}') if g and g.get('ok') else ''} | "
-                         f"{fmt(g.get('peak_device_mb'), '{:.0f}') if g and g.get('ok') else ''} | {ok(ln or l1)} / {ok(g)} |")
+                ok = g and g.get("ok")
+                L.append(f"| {m.upper()} | {pol if pol is not None else b} | {prec} | {_t(l1)} | {_t(ln)} | {_t(g)} | "
+                         f"{fmt(g.get('policies_per_s'), '{:,.0f}') if ok else ''} | {_sp(ref64, g)} / {_sp(ln, g)} | "
+                         f"{fmt(g.get('compile_s'), '{:.2f}') if ok else ''} | {fmt(g.get('h2d_s'), '{:.3f}') if ok else ''} | "
+                         f"{fmt(g.get('d2h_s'), '{:.4f}') if ok else ''} | {fmt(g.get('peak_device_mb'), '{:.0f}') if ok else ''} | "
+                         f"{_ok(ln or l1)} / {_ok(g)} |")
+    if res.get("precision"):
+        L += ["", "## Precision test (f32 and mixed against this platform's f64; backends/precision/precision_check.py)", "",
+              "| model | form | variant | (i) monthly totals | (ii) cash-flow sums | (iii) state per policy | (iv) discrete | result |",
+              "|---|---|---|---|---|---|---|---|"]
+        for pc in res["precision"]:
+            t = pc.get("tests", {})
+            def w(prefix, key):
+                v = [x.get(key) for k, x in t.items() if k.startswith(prefix)]
+                return ", ".join(str(x) for x in v if x is not None)
+            L.append(f"| {pc['model'].upper()} | {pc['part']} | {pc['precision']} | {w('(i)', 'worst rel')} | "
+                     f"{w('(ii)', 'worst rel')} | {w('(iii)', 'worst (of policy max)')} | "
+                     f"{w('(iv)', 'differing cell values')} | {'PASS' if pc.get('pass') else 'FAIL'} |")
     errs = [c for c in C if not c.get("ok")] + [b for b in res["builds"] if not b.get("ok")]
     if errs:
         L += ["", "## Errors", ""] + [f"- {e.get('command', e.get('part'))} {e.get('model')} {e.get('book', '')} "
@@ -239,29 +272,35 @@ def table(name, res, ncpu):
 
 
 def summary(res_all, ncpu):
-    L = ["# Back ends: summary", "", "GPU kernel seconds (and speed-up over the same platform's loop on all workers) "
-         "at the largest book run, float64 / float32.", ""]
+    """The headline: GPU single and mixed precision against the all-core CPU loop in double and in single."""
     names = list(res_all["platforms"])
-    L += ["| model | book | " + " | ".join(names) + " |", "|---|---|" + "---|" * len(names)]
+    L = ["# Back ends: summary", "",
+         f"Per model, at the largest book run: GPU kernel seconds in f32 and mixed precision, and in brackets the speed-up "
+         f"over the same platform's CPU loop on all {ncpu} workers in f64 / in f32. Precision: the precision test's result "
+         f"for the GPU variant (precision_check.py).", "",
+         "| model | book | " + " | ".join(names) + " |", "|---|---|" + "---|" * len(names)]
     models = sorted({c["model"] for r in res_all["platforms"].values() for c in r["cases"]})
     for m in models:
         books = sorted({c["book"] for r in res_all["platforms"].values() for c in r["cases"] if c["model"] == m
-                        and c["book"] not in ("shipped",)}, key=lambda b: (b != "timing", int(b) if b.isdigit() else 0))
-        for b in books:
+                        and c["book"] != "shipped"}, key=lambda b: (b != "timing", int(b) if b.isdigit() else 0))
+        for b in books[-1:] + ([books[0]] if len(books) > 1 else []):
             row = []
             for nm in names:
-                C = res_all["platforms"][nm]["cases"]
+                r = res_all["platforms"][nm]
+                C = r["cases"]
+                l64 = _find(C, model=m, book=b, part="loop", workers=ncpu, precision="f64")
+                l32 = _find(C, model=m, book=b, part="loop", workers=ncpu, precision="f32")
                 cell = []
-                ref = next((c for c in C if c["model"] == m and c["book"] == b and c.get("part") == "loop"
-                            and c.get("workers") == ncpu and c.get("ok")), None)
-                if ref: cell.append(f"loop {ref['best_s']:.2f}")
-                for prec in ("f64", "f32"):
-                    g = next((c for c in C if c["model"] == m and c["book"] == b and c.get("part") == "gpu"
-                              and c.get("precision") == prec), None)
+                if l64 and l64.get("ok"): cell.append(f"loop f64 {l64['best_s']:.2f}")
+                if l32 and l32.get("ok"): cell.append(f"loop f32 {l32['best_s']:.2f}")
+                for prec in ("f32", "mixed", "f64"):
+                    g = _find(C, model=m, book=b, part="gpu", precision=prec)
                     if g is None: continue
                     if not g.get("ok"): cell.append(f"{prec} error"); continue
-                    sp = f" ({ref['best_s'] / g['best_s']:.1f}x)" if ref else ""
-                    cell.append(f"{prec} {g['best_s']:.3f}{sp}")
+                    pt = next((pc for pc in r.get("precision", []) if pc["model"] == m and pc["part"] == "gpu"
+                               and pc["precision"] == prec), None)
+                    pr = "" if pt is None else (" ok" if pt.get("pass") else " prec FAIL")
+                    cell.append(f"GPU {prec} {g['best_s']:.3f} ({_sp(l64, g)}x / {_sp(l32, g) or '-'}x){pr}")
                 row.append("; ".join(cell))
             L.append(f"| {m.upper()} | {b} | " + " | ".join(row) + " |")
     return "\n".join(L) + "\n"
@@ -274,7 +313,7 @@ def main():
     ap.add_argument("--models", default="myga,ulsg,va")
     ap.add_argument("--sizes", default="timing,100000,1000000")
     ap.add_argument("--workers", default="1,all", help="loop workers, e.g. 1,8 or 1,all")
-    ap.add_argument("--precs", default="f64,f32")
+    ap.add_argument("--precs", default="f64,f32,mixed")
     ap.add_argument("--parts", default="loop,gpu", help="loop, gpu, check-cpu")
     ap.add_argument("--reps", type=int, default=3)
     ap.add_argument("--timeout", type=int, default=3600, help="seconds per command")

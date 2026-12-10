@@ -32,9 +32,21 @@ Copy to `backends/<platform>/REPORT.md` and fill. Write only numbers you measure
 |---|---|---|
 | MYGA | loop shipped / timing | |
 | MYGA | GPU float64 checked without a GPU (what exactly ran) | |
-| MYGA | GPU float32: largest relative difference | |
+| MYGA | GPU f32 and mixed: largest relative difference | |
 | ULSG | … | |
 | VA | … | |
+
+## Precision test (`backends/precision/precision_check.py`, f32 and mixed against your own f64)
+
+| model | form | variant | (i) monthly totals | (ii) cash-flow sums | (iii) state per policy | (iv) discrete | result | reference interpreter's result (PRECISION.md) |
+|---|---|---|---|---|---|---|---|---|
+| MYGA | loop | f32 | | | | | | PASS |
+| MYGA | GPU (checked on CPU) | f32 | | | | | | PASS |
+| ULSG | GPU | f32 | | | | | | FAIL (iii) 4.82e-3 |
+| ULSG | GPU | mixed `{sg_rate_mth}` | | | | | | PASS |
+| … | | | | | | | | |
+
+Say where your result differs from the reference interpreter's, and why (pow, literal rounding, summation order).
 
 ## Verification without a GPU (`gpu-check-cpu`)
 
@@ -45,9 +57,11 @@ For each model and precision, give the `checks` list:
 
 ## Timings (cloud CPU only; the laptop table comes from the runner)
 
-| model | book | loop 1 worker s | loop W workers s (W = ?) | policies/s | build s |
-|---|---|---|---|---|---|
-| MYGA | timing | | | | |
+| model | book | precision | loop 1 worker s | loop W workers s (W = ?) | policies/s | build s |
+|---|---|---|---|---|---|---|
+| MYGA | timing | f64 | | | | |
+| MYGA | timing | f32 | | | | |
+| MYGA | timing | mixed | | | | |
 
 ## Device memory per policy
 

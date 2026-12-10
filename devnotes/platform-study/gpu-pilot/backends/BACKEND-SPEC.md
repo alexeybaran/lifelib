@@ -51,17 +51,54 @@ it), or index the shipped rows by `n mod P`. The results are the same.
 **Every implicit conversion is already written as a `cast` node.** The two operands of an arithmetic or comparison
 node always have the same type, and each node's `type` is its result type. A back end never infers a type.
 
-**float32 variant (GPU only).** Every `f64` value is computed and stored as binary32:
-- data, constants and literals: rounded to binary32 once (data on upload, literals at compile time);
-- locals, rings, constants of the policy and function results: binary32;
-- `i64` and `bool` are unchanged.
+The schedule's floating type `f64` means **the build's float**: binary64, binary32, or per node in a mixed build
+(section 2a).
 
-Built-ins in float32:
-- `pow` uses the platform's float32 pow (`powf`) after the same special cases;
-- `round_n` converts its argument to binary64, rounds as below, and converts the result back;
-- `floordiv` and `mod` on floats follow the same rules with float32 operations.
+## 2a. Precision builds: f64, f32, mixed
 
-Results leave the kernel as binary64 (`cast` of the float32 value). Partials and totals are always binary64.
+Every form (CPU loop and GPU) is built in three variants, selected by `PREC`:
+
+| PREC | floating values |
+|---|---|
+| `f64` | all binary64: the reference |
+| `f32` | all binary32 |
+| `mixed` | binary32, except the variables of `precision.double` and what is computed from them |
+
+`i64` and `bool` are unchanged in all three. **Partials and totals are always binary64.** Results enter the totals
+as binary64, converted from the cell's value.
+
+**`precision.double`** names the declared double variables:
+- constants, month cells (with their rings), pure and keyed functions (their results), and data fields;
+- a body's locals have their body's precision.
+
+The per-model sets and their evidence are in `backends/PRECISION.md`. The test every variant must pass is
+`backends/precision/precision_check.py`, with thresholds in `backends/precision/thresholds.json`.
+
+**In the mixed build**, each floating node carries its precision in `"p"`: `"d"` (binary64) or `"r"` (binary32). The
+exporter sets it (`backends/reference/precision.py`) by these rules, so a back end never decides:
+- **Variables:** a reference to a variable (`const_ref`, `cur`, `hist`, `call_pure`, `call_keyed`, `data_*`,
+  `local`) has its variable's precision.
+- **Operations:** an operation is `d` if any floating operand is `d`, else `r`. Its operands are converted to its
+  precision first; widening r to d is exact.
+- **Literals and integer conversions** (`const`, `cast` to floating) are flexible: they take the precision of the
+  operation they feed. A literal under a `d` operation is the exact binary64 value, not a widened binary32.
+- **Comparisons** compare in the wider of their operands' precisions.
+- **Assignments** (`return`, `let`) convert the value to the target's precision. A `d` value assigned to an `r`
+  variable is rounded **once**, there.
+- **Built-ins:** `round_n` and `round_i` compute in binary64 whatever the precision; the result is converted to the
+  node's precision.
+
+**In the f32 build** every floating node is binary32, and `p` is ignored:
+- data, literals and constants are rounded to binary32 once (data when loaded or uploaded, literals at compile
+  time);
+- `pow` is `powf` after the same special cases;
+- `floordiv` and `mod` follow the same rules in binary32.
+
+**In the f64 build** `p` is ignored, and everything is section 2.
+
+The reference interpreter implements all three: `interp.py --prec f64|f32|mixed`. Its f32 agrees with route a's
+float32 kernel source run on the CPU to within 7e-8 of each quantity's largest value; 84–91% of values are
+bit-equal (`PRECISION.md`).
 
 ## 3. Top-level structure of `schedule/<model>.json`
 
@@ -78,7 +115,9 @@ Results leave the kernel as binary64 (`cast` of the float32 value). Partials and
 | `pure_functions` | cells evaluated on demand at any month: `name`, `type`, `params` (`["t", ...]`), `month_cached`, `locals`, `stmts`, `formula` |
 | `keyed_functions` | cells evaluated at their call site with integer keys: `name`, `type`, `params`, `locals`, `stmts`, `formula` |
 | `errors` | `flags` (name to bit) and `cell_ids` (cell name to the id recorded by `raise`) |
+| `precision` | `double` (the declared double set), `evidence`, `builds`; every floating node carries `"p"` (section 2a) |
 | `counts` | sizes, for information |
+| `levels` | absent in MYGA, ULSG and VA. Nested item levels (section 10; DV01, stage 2) |
 
 `formula` is the cell's original Python text, after specialisation; it is for reading only.
 
@@ -198,6 +237,11 @@ No flag is set on the shipped or timing books of the three models.
 - **timing book**: `OUT/<check.timing_out>`, float64 `[Q][T]` row-major: for each (q, t), the sum over the book's
   policies.
 - **book of N policies**: `OUT/totals_N.bin`, the same layout.
+- **discrete cells of the shipped book**, for the precision test: `OUT/discrete_shipped.bin`, int64 `[P][K][T]`
+  row-major.
+  - K = the month cells of type `i64` or `bool`, in the schedule's order. A bool is written as 0 or 1.
+  - A cell's value is written for each month t < L where the cell was computed; elsewhere 0.
+  - Written with every shipped-book run, CPU or GPU.
 
 Check with `python3 <inputs>/<check.script> shipped|timing OUT <inputs>`. It requires every value within
 1e-6 + 1e-10·|reference|, and prints the bit-equal count.
@@ -233,3 +277,65 @@ one structure. Each node kind corresponds to one construct of `emit_cs.Trans`, a
 The C# emitter uses nothing that the file lacks, except presentation: comments, method names, and the split of a
 month into parts of at most 100 cells for the .NET JIT. The interpreter's bit-equal reproduction of all three models
 shows that the file carries every needed fact.
+
+## 10. Nested levels (DV01: stage 2; the format is fixed now)
+
+A model may have **item levels** below or beside the policy, each with its own monthly schedule. DV01 is the first
+such model. Its levels, from its formulas, are:
+- `Actual[idx, scen]`: the policy;
+- `Valuation[valuation_month, idx, scen, shock]`: for each close m (−1, 11, 23) and curve k (base, then 12 key-rate
+  shocks), a projection from month m + 1;
+- `Market[as_of_month, scen, shock]`: the discount curves, shared by every policy.
+
+A valuation reads only three values of its policy's projection, at month m + 1 (`av_pp_open`, `credit_rate_open`,
+`pols_if_open`). It reads its Market item through a cell that returns the item.
+
+**Format.** A schedule with levels has, besides the top level (the policy, sections 3 to 7), a `levels` list. Each
+level gives:
+
+| key | meaning |
+|---|---|
+| `name`, `params` | the level and its integer parameters (e.g. `valuation_month`, `shock`) |
+| `scope` | `book`: one item per parameter tuple, shared by every policy (Market); `policy`: items belonging to one policy (Valuation) |
+| `items` | the parameter tuples the book needs, in evaluation order |
+| `imports` | values taken from the parent once per item: `{"name", "type", "cell", "t"}`, the parent's cell at month t (an expression of the item's parameters), captured when the parent computes that month |
+| `constants`, `month`, `pure_functions`, `keyed_functions`, `horizon` | as for the policy, with two more node kinds: `import` (an imported value) and `item_ref` (a cell of another level's item, `{"level", "keys": [i64...], "name", "t"}`) |
+| `results` | the item's results passed up: `{"name", "cell", "kind": "constant" or "monthly"}` |
+| `report` | sums over the book of item results, in policy index order, and the report expressions built from them (for DV01: base PV, dv01, cs01) |
+
+**Evaluation (CPU loop form):**
+- **book-scope items** (Market): built **once per worker**, before its first policy, and read-only after. This
+  follows section 7a of the pilot brief: no sharing beyond what the model defines.
+- **For each policy:**
+  - run its constants and month loop;
+  - when month t is computed, capture the imports of every item whose import month is t;
+  - after the policy's month loop, run its policy-scope items in `items` order, each with its own constants and
+    month loop;
+  - add each item's results to the worker's report sums.
+
+**GPU mapping, prescribed for every platform: one GPU thread per (policy, valuation item).**
+1. **Book-scope items**, once per book: a small kernel, or the host, tabulates each Market item's cells over the
+   months read, into device memory (read-only).
+2. **Policy kernel:** one thread per policy, as for MYGA. It runs the policy's month loop and writes its captured
+   imports to device memory (3 values per close for DV01). It reduces the policy-level quantities as in
+   BACKEND-TASK.
+3. **Item kernel:** one thread per (item, policy), launched **item-major**: thread index = item × C + policy, for a
+   chunk of C policies, so that the 32 threads of a warp run the **same item** for 32 consecutive policies. Each
+   thread runs its item's constants and month loop from the captured imports. Its results are reduced per item
+   over the policies with the same block-partial scheme (blocks of 128, warp tree, warps in order, blocks in order,
+   float64).
+
+**Why this mapping, not one thread per policy running its items in sequence:**
+- **Parallelism.** The items carry almost all of the work (39 projections per policy against one). A thread per
+  item gives 39 times the threads; the timing book `twins1050` alone gives only 1,050 policy threads, far below
+  the 40 SMs' capacity.
+- **Uniform warps.** Item-major order puts one item, with one remaining length and one curve, in a warp, so control
+  flow and Market reads coincide across the warp.
+- **Small state.** The interface between the levels is only the captured imports, so a thread holds one item's
+  state, not a policy's 39 in turn. That means fewer registers and less local memory: the limiting factor already
+  for VA.
+- **Same order as the CPU.** The report sums stay in policy order per item, as on the CPU.
+
+DV01's precision test is on its outputs: `liability_pv`, `dv01` and `cs01`, per policy and in total, with
+thresholds in `precision/thresholds.json` (`dv01`). Its double set is found by the platform agents, not here.
+

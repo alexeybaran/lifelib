@@ -5,7 +5,8 @@
              through CuPy; PILOT_GPU_ROUTE=ilgpu: route b, ILGPU from looptool/emit_ilgpu.py.
              PILOT_DEVICE_ROUTE=sim runs route a's kernel source compiled as C++ on the CPU (no GPU; for testing).
 
-Commands and the JSON line they print: backends/BACKEND-TASK.md, section "Commands".
+Commands and the JSON line they print: backends/BACKEND-TASK.md, section 4.
+Variants: the C# loop is f64 only; the GPU routes are f64 and f32 (no mixed); none writes discrete_shipped.bin.
 """
 import json, os, subprocess, sys, time, traceback
 
@@ -56,16 +57,24 @@ def toolchain_dotnet():
 
 
 # ---------------------------------------------------------------------------------------------------------- CPU
-def loop_build(model):
+def only_f64(prec, what):
+    if prec != "f64":
+        raise NotImplementedError(f"the reference {what} is float64 only (f32/mixed are the platforms' work)")
+
+
+def loop_build(model, prec="f64"):
+    only_f64(prec, "C# loop form")
     from pilot import cs
     cfg = os.path.join(ROOT, "models", model, "model_config.json")
     d = os.path.join(BUILD, "cpu", model)
     g = cs.generate(d, cfg)
     b = cs.build_form(os.path.join(d, "loop"), clean=True)
-    return {"generate_s": g["schedule_s"] + g["emit_loop_s"], "build_s": b["build_s"], "toolchain": toolchain_dotnet()}
+    return {"precision": prec, "generate_s": g["schedule_s"] + g["emit_loop_s"], "build_s": b["build_s"],
+            "toolchain": toolchain_dotnet()}
 
 
-def loop_run(model, book, workers, out):
+def loop_run(model, book, workers, prec, out):
+    only_f64(prec, "C# loop form")
     from pilot import cs
     s = sched(model)
     d = os.path.join(BUILD, "cpu", model, "loop")
@@ -75,7 +84,7 @@ def loop_run(model, book, workers, out):
                reps=REPS, min_sample_s=0.0, **kw)
     N = book_n(s, book)
     runs = x.get("runs_s") or x.get("warm_runs_s") or [x["best_s"]]
-    return {"book": book, "policies": N, "workers": int(workers), "warmup_s": x.get("first_run_s"), "runs_s": runs,
+    return {"book": book, "policies": N, "workers": int(workers), "precision": prec, "warmup_s": x.get("first_run_s"), "runs_s": runs,
             "best_s": x["best_s"], "policies_per_s": N / x["best_s"], "errors": errs(x["errors"]), "out": path,
             "toolchain": toolchain_dotnet()}
 
@@ -90,6 +99,8 @@ def gpu_route():
 
 
 def gpu_build(model, prec):
+    if prec == "mixed":
+        raise NotImplementedError("the reference GPU routes have no mixed build (per-variable precision is the platforms' work)")
     if gpu_route() == "ilgpu":
         from gpu_build import generate_ilgpu
         from pilot import cs
@@ -105,6 +116,8 @@ def gpu_build(model, prec):
 
 
 def gpu_run(model, book, prec, out):
+    if prec == "mixed":
+        raise NotImplementedError("the reference GPU routes have no mixed build")
     s = sched(model)
     N = book_n(s, book)
     path = out_file(s, book, out)
@@ -196,8 +209,8 @@ def main():
     cmd, args = sys.argv[1], sys.argv[2:]
     base = {"platform": PLATFORM, "command": cmd, "model": args[0] if args else None}
     try:
-        if cmd == "loop-build": r = loop_build(args[0])
-        elif cmd == "loop-run": r = loop_run(*args[:4])
+        if cmd == "loop-build": r = loop_build(*args[:2])
+        elif cmd == "loop-run": r = loop_run(*args[:5])
         elif cmd == "gpu-build": r = gpu_build(*args[:2])
         elif cmd == "gpu-run": r = gpu_run(*args[:4])
         elif cmd == "gpu-check-cpu": r = gpu_check_cpu(*args[:2])

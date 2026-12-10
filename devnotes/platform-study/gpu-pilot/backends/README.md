@@ -10,4 +10,5 @@
 | `runner/run_platforms.py` | one runner for every platform: calls `run.sh`, checks every output, writes tables |
 | `setup_wsl.sh`, `README-LAPTOP-WSL.md` | the laptop run under WSL2 |
 | `REPORT-TEMPLATE.md` | each platform's report |
+| `PRECISION.md`, `precision/` | the f64 / f32 / mixed builds: the precision test (`precision_check.py`, `thresholds.json`), the double sets per model and how they were found (`find_double_set.py`), and a method note for model writers |
 | `BACKENDS-NOTES.md` | what will be hard per platform; what is not finished |

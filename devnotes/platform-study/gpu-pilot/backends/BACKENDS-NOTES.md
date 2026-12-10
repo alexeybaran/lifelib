@@ -59,6 +59,13 @@ The references are the pilot's measurements:
 9. **The GPU reduction order** (block partials in float64, warp tree, then warps in order, blocks in order) is
    prescribed so that GPU totals are comparable across platforms. Only JAX cannot impose it.
 
+10. **Mixed precision.** Each floating node carries its precision (`"p"`), so a back end only needs two float types,
+    and conversions where they meet. ULSG's double set is one per-policy constant (`sg_rate_mth`), so mixed costs
+    almost nothing over f32 there. In GPU kernels the cost of a `d` operation on a consumer GPU (FP64 at 1/64 rate on
+    the RTX 3070) matters only if it sits in the month loop. In ULSG one multiply per month does.
+11. **Nested levels (DV01, stage 2):** a second kernel per chunk, one thread per (item, policy) item-major, fed by the
+    policy kernel's captured imports, with Market tables read-only on the device (SPEC section 10).
+
 ## Per platform
 
 - **Julia.**
@@ -125,3 +132,9 @@ The references are the pilot's measurements:
   (`1,4,8`, or `all`), because the laptop's local change was not committed. It may differ from that change in
   details.
 - **The per-platform `setup.sh` files** are each agent's job; none exists yet.
+- **The reference entries have no f32 or mixed loop form and no mixed GPU build**, and they do not write
+  `discrete_shipped.bin`, so the precision test's (iv) shows them as missing. The reference interpreter covers all
+  three variants and writes it.
+- **The DV01 schedule (stage 2) is not yet exported.** Section 10 of the spec fixes its format from the model's
+  structure: levels, imports, item references, results, report. The exporter for it is the next step, and details
+  may be added there; anything that changes the published format will be flagged.
