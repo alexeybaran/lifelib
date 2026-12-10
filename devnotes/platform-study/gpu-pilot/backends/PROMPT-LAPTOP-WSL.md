@@ -29,7 +29,7 @@ run as root: do not assume a user name or `/home/<user>`.
 3. **Make sure the laptop is on mains** and in the "Best performance" power mode. Ask the person if you cannot tell.
    It should not be used for anything else during the runs.
 4. **Quick stage:** `backends/.venv/bin/python backends/runner/run_platforms.py --stage quick`
-   - Predicted about 50 minutes (about 27 of them builds that the full stage reuses). It prints the predicted
+   - Predicted about 57 minutes (about 27 of them builds that the full stage reuses). It prints the predicted
      total before it starts, and elapsed against predicted as it goes.
    - Read `backends/results-laptop/summary-quick.md`. If a platform fails every command of a form, read its errors
      in `backends/results-laptop/<platform>/results.md` and `log.txt`. Fix them only if they are a WSL, path or
@@ -38,7 +38,7 @@ run as root: do not assume a user name or `/home/<user>`.
    - Do not change model code, generated code, the toolkit's code, checkers or thresholds to make a case pass.
      Report the failure.
 5. **Full stage:** `backends/.venv/bin/python backends/runner/run_platforms.py --stage full`
-   - Predicted about 67 minutes after the quick stage (it reuses the quick stage's folder). If interrupted, run the
+   - Predicted about 65 minutes after the quick stage (it reuses the quick stage's folder). If interrupted, run the
      same command again: it resumes.
    - Runs predicted above 30 s per pass are skipped and recorded as `skipped: predicted N s`; if the plan is
      predicted over 90 minutes the runner cuts runs in a fixed order and says what it cut. Leave both as they are.

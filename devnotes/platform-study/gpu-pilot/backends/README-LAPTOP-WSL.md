@@ -123,41 +123,41 @@ run goes.
 
 | platform | recursive | loop | gpu | precision | total |
 |---|---|---|---|---|---|
-| julia | 1.6 | 4.3 | 3.7 | 0.2 | 9.8 |
-| rust | 1.0 | 0.6 | 2.5 | 0.2 | 4.2 |
-| dotnet | 0.9 | 0.6 | 2.4 | 0.2 | 4.1 |
-| codon | 1.8 | 1.9 | 3.2 | 0.2 | 7.1 |
-| mojo | 2.0 | 1.7 | 3.6 | 0.2 | 7.4 |
-| cpp | n/a | 0.8 | 2.6 | 0.2 | 3.5 |
-| jax | n/a | 4.0 | 3.4 | 0.2 | 7.6 |
+| julia | 1.6 | 5.1 | 4.3 | 0.2 | 11.3 |
+| rust | 1.0 | 0.6 | 3.2 | 0.2 | 4.9 |
+| dotnet | 0.9 | 0.6 | 3.1 | 0.2 | 4.8 |
+| codon | 1.8 | 2.0 | 3.9 | 0.2 | 7.9 |
+| mojo | 2.0 | 1.7 | 4.3 | 0.2 | 8.1 |
+| cpp | n/a | 0.8 | 3.2 | 0.2 | 4.3 |
+| jax | n/a | 5.0 | 4.0 | 0.2 | 9.3 |
 | incumbent | 6.4 | n/a | n/a | n/a | 6.4 |
-| **all** | **13.6** | **13.9** | **21.3** | **1.4** | **50.2** |
+| **all** | **13.6** | **15.9** | **26.0** | **1.4** | **57.0** |
 
-The quick stage is **over its 20-minute target**: about 27 of its 50 predicted minutes are one-off builds that the
+The quick stage is **over its 20-minute target**: about 27 of its 57 predicted minutes are one-off builds that the
 full stage then reuses (recursive clean builds 11.2, of which the incumbent 5.8; loop builds 7.3; GPU builds 7.3,
-assumed; data-prep 1.3). Its runs are predicted at about 23 minutes, 14 of them GPU commands whose start-up and
-compile time is assumed.
+assumed; data-prep 1.3). Its runs are predicted at about 30 minutes, 19 of them GPU commands whose start-up and
+compile time is assumed (2 s plus the reference route's compile time per command, 154 commands).
 
 **Full, after quick into the same folder** (what the second command runs):
 
 | platform | recursive | loop | gpu | precision | total |
 |---|---|---|---|---|---|
-| julia | 2.1 | 5.5 | 3.6 | 0.2 | 11.4 |
-| rust | 1.7 | 2.4 | 3.6 | 0.2 | 7.9 |
-| dotnet | 1.9 | 1.9 | 3.6 | 0.2 | 7.6 |
-| codon | 2.2 | 2.1 | 3.6 | 0.2 | 8.0 |
+| julia | 2.1 | 4.8 | 3.6 | 0.2 | 10.7 |
+| rust | 1.7 | 2.3 | 3.6 | 0.2 | 7.8 |
+| dotnet | 1.9 | 1.8 | 3.6 | 0.2 | 7.5 |
+| codon | 2.2 | 2.0 | 3.6 | 0.2 | 8.0 |
 | mojo | 4.0 | 2.3 | 3.6 | 0.2 | 10.1 |
 | cpp | n/a | 2.5 | 3.6 | 0.2 | 6.3 |
-| jax | n/a | 4.6 | 3.6 | 0.2 | 8.4 |
+| jax | n/a | 3.6 | 3.6 | 0.2 | 7.4 |
 | incumbent | 7.3 | n/a | n/a | n/a | 7.3 |
-| **all** | **19.2** | **21.3** | **25.3** | **1.4** | **67.2** |
+| **all** | **19.2** | **19.3** | **25.3** | **1.4** | **65.2** |
 
 Skipped by prediction (pass above 30 s): .NET loop VA 1,000,000 (43 s); JAX loop 1,000,000 MYGA (39 s), ULSG
-(56 s), VA (237 s); JAX loop DV01 N_big (92 s). Nothing is cut: 67 minutes is within 90.
+(56 s), VA (237 s); JAX loop DV01 N_big (92 s). Nothing is cut: 65 minutes is within 90.
 
-**Full on a fresh folder** (without quick first) is predicted at 116 minutes; to fit 90 the runner cuts, in order,
-the 1,000,000 CPU books, the timed f32 CPU runs and the 8-worker recursive DV01, and is still predicted at 106
-minutes. Run quick first.
+**Full on a fresh folder** (without quick first) is predicted at 121 minutes; to fit 90 the runner cuts, in order,
+the 1,000,000 CPU books, the timed f32 CPU runs and the 8-worker recursive DV01, and is still predicted at 110
+minutes. Run quick first: quick then full is predicted at 57 + 65 = 122 minutes with nothing cut.
 
 **Budget rule.** Before starting, the runner predicts what is left to run in the folder. If the full stage is
 predicted over 90 minutes it cuts, in this order, until it fits: the 1,000,000 CPU books; the timed f32 CPU runs

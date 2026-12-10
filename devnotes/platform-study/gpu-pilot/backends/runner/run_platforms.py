@@ -883,7 +883,7 @@ class Runner:
                 if r.get("ok") and r.get("warm_run_s") and r.get("n"):
                     self.rates.measure(plat, m, "recursive", "f64", w, r["n"], r["warm_run_s"])
                 res["recursive"].append(r)
-                log(f"{name} recursive {kmodel} {book or ''} x{w}: " + (
+                log(f"{name} recursive {kmodel}{' ' + book if book else ''} x{w}: " + (
                     f"first {fmt(r.get('first_run_s'))} s, warm {fmt(r.get('warm_run_s'))} s, peak "
                     f"{fmt(r.get('peak_rss_mb'), '{:.0f}')} MB, check {'pass' if r['check']['pass'] else 'FAIL'}"
                     if r.get("ok") else ("TIMEOUT" if r.get("timeout") else "ERROR " + str(r.get("error"))[-300:]))
