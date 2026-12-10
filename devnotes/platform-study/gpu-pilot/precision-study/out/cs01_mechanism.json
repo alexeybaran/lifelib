@@ -1,0 +1,64 @@
+{
+ "dv01": {
+  "runs": {
+   "f64": {
+    "loop_base": 573709.1352353999,
+    "report_base": 573709.1352353997,
+    "gross": 573709.1352353999,
+    "cs01_total": 592.4761893865652,
+    "dv01_total": 481.6579846336972
+   },
+   "f32": {
+    "loop_base": 573710.2305908203,
+    "report_base": 573711.0757659086,
+    "gross": 573710.2305908203,
+    "cs01_total": 582.3519257588778,
+    "dv01_total": 482.27734375
+   }
+  },
+  "book_pv_rel_err_f32": 1.9092521856462025e-06,
+  "loop_minus_report_base_f32_rel_to_pv": 1.4731769748098159e-06,
+  "loop_minus_report_base_f64_rel_to_pv": 4.05833948518767e-16,
+  "cs01_over_pv": 0.0010327117924372338,
+  "dv01_over_pv": 0.0008395508369168063,
+  "cs01_total_rel_err_f32": 0.017088051484684768,
+  "policies_gross_over_book_pv": 1.0
+ },
+ "dv01_25bp": {
+  "runs": {
+   "f64": {
+    "loop_base": 573709.1352353999,
+    "report_base": 573709.1352353997,
+    "gross": 573709.1352353999,
+    "cs01_total": 14713.516273604124,
+    "dv01_total": 11946.592378975824
+   },
+   "f32": {
+    "loop_base": 573710.2305908203,
+    "report_base": 573711.0757659086,
+    "gross": 573710.2305908203,
+    "cs01_total": 14703.461582157877,
+    "dv01_total": 11947.029663085938
+   }
+  },
+  "book_pv_rel_err_f32": 1.9092521856462025e-06,
+  "loop_minus_report_base_f32_rel_to_pv": 1.4731769748098159e-06,
+  "loop_minus_report_base_f64_rel_to_pv": 4.05833948518767e-16,
+  "cs01_over_pv": 0.025646299439814543,
+  "dv01_over_pv": 0.020823430629310077,
+  "cs01_total_rel_err_f32": 0.0006833642794336374,
+  "policies_gross_over_book_pv": 1.0
+ },
+ "cs01_1bp_decomposition": {
+  "total_cs01_f64": 592.4761893894756,
+  "all_f32": -0.017088051512305857,
+  "only_base_f32 (loop accumulator + cash flows of base)": 0.022185305131038557,
+  "only_cash_flows_f32": -0.03950614135743591,
+  "only_prices_f32": 0.00023278475142429755,
+  "base_and_cash_flows_f32 (prices f64)": -0.01732083622639724,
+  "report_base_consistent (sum cf*(Pk-Pb)), all f32": 3.0106548254416055e-05,
+  "base price f32 vs f64, rel max": 5.51487890909641e-08,
+  "shocked price f32 vs f64, rel max": 2.7228282912794555e-06,
+  "price difference Pk-Pb f32, rel err median": 0.00047509141740176286
+ }
+}

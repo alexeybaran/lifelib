@@ -1,0 +1,209 @@
+{
+ "body": "unit_growth_any",
+ "rewrites": [
+  {
+   "rewrite": "excess_growth",
+   "body": "unit_growth_any",
+   "original": "((1.0 + inv_return_mth_any(..)) * (1.0 - (fund_expense_rate(..) / 12.0)))",
+   "new": "((1.0 - (fund_expense_rate(..) / 12.0)) + ((1.0 - (fund_expense_rate(..) / 12.0)) * inv_return_mth_any(..)))"
+  }
+ ],
+ "formula_python": "def unit_growth(t, i):\n    return ((1.0 + inv_return_mth(t, i))\n            * (1.0 - fund_expense_rate(i) / 12.0)\n            * (1.0 - (asset_charge_me + asset_charge_admin) / 12.0))  # noqa: F821",
+ "original_stmts": [
+  {
+   "s": "return",
+   "x": {
+    "op": "mul",
+    "type": "f64",
+    "a": {
+     "op": "mul",
+     "type": "f64",
+     "a": {
+      "op": "add",
+      "type": "f64",
+      "a": {
+       "op": "const",
+       "type": "f64",
+       "value": 1.0,
+       "p": "r"
+      },
+      "b": {
+       "op": "call_pure",
+       "type": "f64",
+       "name": "inv_return_mth_any",
+       "t": {
+        "op": "month",
+        "type": "i64"
+       },
+       "args": [
+        {
+         "op": "param",
+         "type": "i64",
+         "name": "i"
+        }
+       ],
+       "cached": false,
+       "p": "r"
+      },
+      "p": "r"
+     },
+     "b": {
+      "op": "sub",
+      "type": "f64",
+      "a": {
+       "op": "const",
+       "type": "f64",
+       "value": 1.0,
+       "p": "r"
+      },
+      "b": {
+       "op": "div",
+       "type": "f64",
+       "a": {
+        "op": "call_keyed",
+        "type": "f64",
+        "name": "fund_expense_rate",
+        "args": [
+         {
+          "op": "param",
+          "type": "i64",
+          "name": "i"
+         }
+        ],
+        "p": "r"
+       },
+       "b": {
+        "op": "const",
+        "type": "f64",
+        "value": 12.0,
+        "p": "r"
+       },
+       "p": "r"
+      },
+      "p": "r"
+     },
+     "p": "r"
+    },
+    "b": {
+     "op": "const",
+     "type": "f64",
+     "value": 0.9989166666666667,
+     "p": "r"
+    },
+    "p": "r"
+   }
+  }
+ ],
+ "new_stmts": [
+  {
+   "s": "return",
+   "x": {
+    "op": "mul",
+    "type": "f64",
+    "a": {
+     "op": "add",
+     "type": "f64",
+     "a": {
+      "op": "sub",
+      "type": "f64",
+      "a": {
+       "op": "const",
+       "type": "f64",
+       "value": 1.0,
+       "p": "r"
+      },
+      "b": {
+       "op": "div",
+       "type": "f64",
+       "a": {
+        "op": "call_keyed",
+        "type": "f64",
+        "name": "fund_expense_rate",
+        "args": [
+         {
+          "op": "param",
+          "type": "i64",
+          "name": "i"
+         }
+        ],
+        "p": "r"
+       },
+       "b": {
+        "op": "const",
+        "type": "f64",
+        "value": 12.0,
+        "p": "r"
+       },
+       "p": "r"
+      },
+      "p": "r"
+     },
+     "b": {
+      "op": "mul",
+      "type": "f64",
+      "a": {
+       "op": "sub",
+       "type": "f64",
+       "a": {
+        "op": "const",
+        "type": "f64",
+        "value": 1.0,
+        "p": "r"
+       },
+       "b": {
+        "op": "div",
+        "type": "f64",
+        "a": {
+         "op": "call_keyed",
+         "type": "f64",
+         "name": "fund_expense_rate",
+         "args": [
+          {
+           "op": "param",
+           "type": "i64",
+           "name": "i"
+          }
+         ],
+         "p": "r"
+        },
+        "b": {
+         "op": "const",
+         "type": "f64",
+         "value": 12.0,
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "p": "r"
+      },
+      "b": {
+       "op": "call_pure",
+       "type": "f64",
+       "name": "inv_return_mth_any",
+       "t": {
+        "op": "month",
+        "type": "i64"
+       },
+       "args": [
+        {
+         "op": "param",
+         "type": "i64",
+         "name": "i"
+        }
+       ],
+       "cached": false,
+       "p": "r"
+      }
+     }
+    },
+    "b": {
+     "op": "const",
+     "type": "f64",
+     "value": 0.9989166666666667,
+     "p": "r"
+    },
+    "p": "r"
+   }
+  }
+ ]
+}

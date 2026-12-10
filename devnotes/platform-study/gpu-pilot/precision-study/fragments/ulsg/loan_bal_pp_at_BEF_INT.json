@@ -1,0 +1,230 @@
+{
+ "body": "loan_bal_pp_at_BEF_INT",
+ "rewrites": [
+  {
+   "rewrite": "excess_growth",
+   "body": "loan_bal_pp_at_BEF_INT",
+   "original": "(loan_bal_pp_at_BEF_INT[(t - 1)] * (1 + loan_rate_mth))",
+   "new": "(loan_bal_pp_at_BEF_INT[(t - 1)] + (loan_bal_pp_at_BEF_INT[(t - 1)] * loan_rate_mth))"
+  }
+ ],
+ "formula_python": "def loan_bal_pp_at(t, timing):\n    if timing == BEF_INT:\n        if not is_active(t):\n            return 0.0\n        if t == t_entry():\n            return loan_bal_init()\n        return loan_bal_pp_at(t - 1, BEF_INT) * (1 + loan_rate_mth())\n    else:\n        raise ValueError(\"invalid timing\")\n[specialised: timing = BEF_INT; constant tests folded]",
+ "original_stmts": [
+  {
+   "s": "if",
+   "c": {
+    "op": "not",
+    "type": "bool",
+    "x": {
+     "op": "cur",
+     "type": "bool",
+     "name": "is_active"
+    }
+   },
+   "then": [
+    {
+     "s": "return",
+     "x": {
+      "op": "const",
+      "type": "f64",
+      "value": 0.0,
+      "p": "r"
+     }
+    }
+   ],
+   "else": [
+    {
+     "s": "if",
+     "c": {
+      "op": "eq",
+      "type": "bool",
+      "a": {
+       "op": "month",
+       "type": "i64"
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "i64",
+       "name": "t_entry"
+      }
+     },
+     "then": [
+      {
+       "s": "return",
+       "x": {
+        "op": "const_ref",
+        "type": "f64",
+        "name": "loan_bal_init",
+        "p": "r"
+       }
+      }
+     ],
+     "else": [
+      {
+       "s": "return",
+       "x": {
+        "op": "mul",
+        "type": "f64",
+        "a": {
+         "op": "hist",
+         "type": "f64",
+         "name": "loan_bal_pp_at_BEF_INT",
+         "t": {
+          "op": "sub",
+          "type": "i64",
+          "a": {
+           "op": "month",
+           "type": "i64"
+          },
+          "b": {
+           "op": "const",
+           "type": "i64",
+           "value": 1
+          }
+         },
+         "shift": 0,
+         "p": "r"
+        },
+        "b": {
+         "op": "add",
+         "type": "f64",
+         "a": {
+          "op": "cast",
+          "type": "f64",
+          "x": {
+           "op": "const",
+           "type": "i64",
+           "value": 1
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "const_ref",
+          "type": "f64",
+          "name": "loan_rate_mth",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "new_stmts": [
+  {
+   "s": "if",
+   "c": {
+    "op": "not",
+    "type": "bool",
+    "x": {
+     "op": "cur",
+     "type": "bool",
+     "name": "is_active"
+    }
+   },
+   "then": [
+    {
+     "s": "return",
+     "x": {
+      "op": "const",
+      "type": "f64",
+      "value": 0.0,
+      "p": "r"
+     }
+    }
+   ],
+   "else": [
+    {
+     "s": "if",
+     "c": {
+      "op": "eq",
+      "type": "bool",
+      "a": {
+       "op": "month",
+       "type": "i64"
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "i64",
+       "name": "t_entry"
+      }
+     },
+     "then": [
+      {
+       "s": "return",
+       "x": {
+        "op": "const_ref",
+        "type": "f64",
+        "name": "loan_bal_init",
+        "p": "r"
+       }
+      }
+     ],
+     "else": [
+      {
+       "s": "return",
+       "x": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "hist",
+         "type": "f64",
+         "name": "loan_bal_pp_at_BEF_INT",
+         "t": {
+          "op": "sub",
+          "type": "i64",
+          "a": {
+           "op": "month",
+           "type": "i64"
+          },
+          "b": {
+           "op": "const",
+           "type": "i64",
+           "value": 1
+          }
+         },
+         "shift": 0,
+         "p": "r"
+        },
+        "b": {
+         "op": "mul",
+         "type": "f64",
+         "a": {
+          "op": "hist",
+          "type": "f64",
+          "name": "loan_bal_pp_at_BEF_INT",
+          "t": {
+           "op": "sub",
+           "type": "i64",
+           "a": {
+            "op": "month",
+            "type": "i64"
+           },
+           "b": {
+            "op": "const",
+            "type": "i64",
+            "value": 1
+           }
+          },
+          "shift": 0,
+          "p": "r"
+         },
+         "b": {
+          "op": "const_ref",
+          "type": "f64",
+          "name": "loan_rate_mth",
+          "p": "r"
+         }
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

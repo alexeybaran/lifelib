@@ -1,0 +1,92 @@
+{
+ "body": "lapse_rate_mth",
+ "rewrites": [
+  {
+   "rewrite": "stable_rates",
+   "body": "lapse_rate_mth",
+   "original": "(1.0 - ((1.0 - lapse_rate) ** 0.08333333333333333))",
+   "new": "neg(expm1((log1p(neg(lapse_rate)) * 0.08333333333333333)))"
+  }
+ ],
+ "formula_python": "def lapse_rate_mth(t):\n    return 1.0 - (1.0 - lapse_rate(t)) ** (1.0 / 12.0)",
+ "original_stmts": [
+  {
+   "s": "return",
+   "x": {
+    "op": "sub",
+    "type": "f64",
+    "a": {
+     "op": "const",
+     "type": "f64",
+     "value": 1.0,
+     "p": "r"
+    },
+    "b": {
+     "op": "pow",
+     "type": "f64",
+     "a": {
+      "op": "sub",
+      "type": "f64",
+      "a": {
+       "op": "const",
+       "type": "f64",
+       "value": 1.0,
+       "p": "r"
+      },
+      "b": {
+       "op": "cur",
+       "type": "f64",
+       "name": "lapse_rate",
+       "p": "r"
+      },
+      "p": "r"
+     },
+     "b": {
+      "op": "const",
+      "type": "f64",
+      "value": 0.08333333333333333,
+      "p": "r"
+     },
+     "p": "r"
+    },
+    "p": "r"
+   }
+  }
+ ],
+ "new_stmts": [
+  {
+   "s": "return",
+   "x": {
+    "op": "neg",
+    "type": "f64",
+    "x": {
+     "op": "expm1",
+     "type": "f64",
+     "x": {
+      "op": "mul",
+      "type": "f64",
+      "a": {
+       "op": "log1p",
+       "type": "f64",
+       "x": {
+        "op": "neg",
+        "type": "f64",
+        "x": {
+         "op": "cur",
+         "type": "f64",
+         "name": "lapse_rate",
+         "p": "r"
+        }
+       }
+      },
+      "b": {
+       "op": "const",
+       "type": "f64",
+       "value": 0.08333333333333333
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+{
+ "body": "inv_return_mth",
+ "rewrites": [
+  {
+   "rewrite": "stable_rates",
+   "body": "inv_return_mth",
+   "original": "(((1 + crediting_rate_ann) ** 0.08333333333333333) - 1)",
+   "new": "expm1((log1p(crediting_rate_ann) * 0.08333333333333333))"
+  }
+ ],
+ "formula_python": "def inv_return_mth(t):\n    return max((1 + crediting_rate_ann(t)) ** (1 / 12) - 1, guar_rate_mth())",
+ "original_stmts": [
+  {
+   "s": "return",
+   "x": {
+    "op": "max",
+    "type": "f64",
+    "a": {
+     "op": "sub",
+     "type": "f64",
+     "a": {
+      "op": "pow",
+      "type": "f64",
+      "a": {
+       "op": "add",
+       "type": "f64",
+       "a": {
+        "op": "cast",
+        "type": "f64",
+        "x": {
+         "op": "const",
+         "type": "i64",
+         "value": 1
+        },
+        "p": "r"
+       },
+       "b": {
+        "op": "cur",
+        "type": "f64",
+        "name": "crediting_rate_ann",
+        "p": "r"
+       },
+       "p": "r"
+      },
+      "b": {
+       "op": "const",
+       "type": "f64",
+       "value": 0.08333333333333333,
+       "p": "r"
+      },
+      "p": "r"
+     },
+     "b": {
+      "op": "cast",
+      "type": "f64",
+      "x": {
+       "op": "const",
+       "type": "i64",
+       "value": 1
+      },
+      "p": "r"
+     },
+     "p": "r"
+    },
+    "b": {
+     "op": "const_ref",
+     "type": "f64",
+     "name": "guar_rate_mth",
+     "p": "r"
+    },
+    "p": "r"
+   }
+  }
+ ],
+ "new_stmts": [
+  {
+   "s": "return",
+   "x": {
+    "op": "max",
+    "type": "f64",
+    "a": {
+     "op": "expm1",
+     "type": "f64",
+     "x": {
+      "op": "mul",
+      "type": "f64",
+      "a": {
+       "op": "log1p",
+       "type": "f64",
+       "x": {
+        "op": "cur",
+        "type": "f64",
+        "name": "crediting_rate_ann",
+        "p": "r"
+       }
+      },
+      "b": {
+       "op": "const",
+       "type": "f64",
+       "value": 0.08333333333333333
+      }
+     }
+    },
+    "b": {
+     "op": "const_ref",
+     "type": "f64",
+     "name": "guar_rate_mth",
+     "p": "r"
+    },
+    "p": "r"
+   }
+  }
+ ]
+}

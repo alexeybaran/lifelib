@@ -1,0 +1,90 @@
+{
+ "body": "credit_rate_mth",
+ "rewrites": [
+  {
+   "rewrite": "stable_rates",
+   "body": "credit_rate_mth",
+   "original": "(((1.0 + credit_rate) ** 0.08333333333333333) - 1.0)",
+   "new": "expm1((log1p(credit_rate) * 0.08333333333333333))"
+  },
+  {
+   "rewrite": "stable_rates",
+   "body": "credit_rate_mth",
+   "original": "(((1.0 + credit_rate) ** 0.08333333333333333) - 1.0)",
+   "new": "expm1((log1p(credit_rate) * 0.08333333333333333))"
+  }
+ ],
+ "formula_python": "def credit_rate_mth(t):\n    return (1.0 + credit_rate(t)) ** (1.0 / 12.0) - 1.0",
+ "original_stmts": [
+  {
+   "s": "return",
+   "x": {
+    "op": "sub",
+    "type": "f64",
+    "a": {
+     "op": "pow",
+     "type": "f64",
+     "a": {
+      "op": "add",
+      "type": "f64",
+      "a": {
+       "op": "const",
+       "type": "f64",
+       "value": 1.0,
+       "p": "r"
+      },
+      "b": {
+       "op": "cur",
+       "type": "f64",
+       "name": "credit_rate",
+       "p": "r"
+      },
+      "p": "r"
+     },
+     "b": {
+      "op": "const",
+      "type": "f64",
+      "value": 0.08333333333333333,
+      "p": "r"
+     },
+     "p": "r"
+    },
+    "b": {
+     "op": "const",
+     "type": "f64",
+     "value": 1.0,
+     "p": "r"
+    },
+    "p": "r"
+   }
+  }
+ ],
+ "new_stmts": [
+  {
+   "s": "return",
+   "x": {
+    "op": "expm1",
+    "type": "f64",
+    "x": {
+     "op": "mul",
+     "type": "f64",
+     "a": {
+      "op": "log1p",
+      "type": "f64",
+      "x": {
+       "op": "cur",
+       "type": "f64",
+       "name": "credit_rate",
+       "p": "r"
+      }
+     },
+     "b": {
+      "op": "const",
+      "type": "f64",
+      "value": 0.08333333333333333
+     }
+    }
+   }
+  }
+ ]
+}

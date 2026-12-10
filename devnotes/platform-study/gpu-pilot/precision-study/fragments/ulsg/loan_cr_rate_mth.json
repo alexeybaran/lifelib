@@ -1,0 +1,59 @@
+{
+ "body": "loan_cr_rate_mth",
+ "rewrites": [
+  {
+   "rewrite": "stable_rates",
+   "body": "loan_cr_rate_mth",
+   "original": "((1.03 ** 0.08333333333333333) - 1)",
+   "new": "0.002466269772303602"
+  }
+ ],
+ "formula_python": "def loan_cr_rate_mth():\n    return (1 + loan_cr_rate_ann) ** (1 / 12) - 1                    # noqa: F821",
+ "original_stmts": [
+  {
+   "s": "return",
+   "x": {
+    "op": "sub",
+    "type": "f64",
+    "a": {
+     "op": "pow",
+     "type": "f64",
+     "a": {
+      "op": "const",
+      "type": "f64",
+      "value": 1.03,
+      "p": "r"
+     },
+     "b": {
+      "op": "const",
+      "type": "f64",
+      "value": 0.08333333333333333,
+      "p": "r"
+     },
+     "p": "r"
+    },
+    "b": {
+     "op": "cast",
+     "type": "f64",
+     "x": {
+      "op": "const",
+      "type": "i64",
+      "value": 1
+     },
+     "p": "r"
+    },
+    "p": "r"
+   }
+  }
+ ],
+ "new_stmts": [
+  {
+   "s": "return",
+   "x": {
+    "op": "const",
+    "type": "f64",
+    "value": 0.002466269772303602
+   }
+  }
+ ]
+}

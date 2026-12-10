@@ -1,0 +1,678 @@
+{
+ "body": "rb_pp",
+ "rewrites": [
+  {
+   "rewrite": "excess_growth",
+   "body": "rb_pp",
+   "original": "(r * (1.0 + rollup_rate))",
+   "new": "(r + (r * rollup_rate))"
+  }
+ ],
+ "formula_python": "def rb_pp(t):\n    if not is_active(t):\n        return 0.0\n    prev = rb_pp(t - 1) if t > t_entry() else rb_pp_init()\n    if depleted_open(t):\n        return prev\n    r = rb_pp_at(t, BEF_ANNIV)\n    if not is_anniv(t):\n        return r\n    if is_gmdb_rollup():\n        r = max(0.0, (r - gmdb_dfd_acc_pp(t)) * gmdb_factor_acc(t))\n        if age_at_anniv(t) <= gmdb_growth_cutoff_age:                # noqa: F821\n            r = r * (1.0 + rollup_rate(t))\n    elif is_gmdb_ratchet():\n        if age_at_anniv(t) <= gmdb_growth_cutoff_age:                # noqa: F821\n            r = max(r, av_pp(t))\n    elif is_gmdb_basic():\n        pass\n    else:\n        raise ValueError(\"invalid gmdb_option\")\n    return r",
+ "original_stmts": [
+  {
+   "s": "if",
+   "c": {
+    "op": "not",
+    "type": "bool",
+    "x": {
+     "op": "cur",
+     "type": "bool",
+     "name": "is_active"
+    }
+   },
+   "then": [
+    {
+     "s": "return",
+     "x": {
+      "op": "const",
+      "type": "f64",
+      "value": 0.0,
+      "p": "r"
+     }
+    }
+   ],
+   "else": [
+    {
+     "s": "let",
+     "name": "prev",
+     "x": {
+      "op": "select",
+      "type": "f64",
+      "c": {
+       "op": "gt",
+       "type": "bool",
+       "a": {
+        "op": "month",
+        "type": "i64"
+       },
+       "b": {
+        "op": "const_ref",
+        "type": "i64",
+        "name": "t_entry"
+       }
+      },
+      "a": {
+       "op": "hist",
+       "type": "f64",
+       "name": "rb_pp",
+       "t": {
+        "op": "sub",
+        "type": "i64",
+        "a": {
+         "op": "month",
+         "type": "i64"
+        },
+        "b": {
+         "op": "const",
+         "type": "i64",
+         "value": 1
+        }
+       },
+       "shift": 0,
+       "p": "r"
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "f64",
+       "name": "rb_pp_init",
+       "p": "r"
+      },
+      "p": "r"
+     }
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "cur",
+      "type": "bool",
+      "name": "depleted_open"
+     },
+     "then": [
+      {
+       "s": "return",
+       "x": {
+        "op": "local",
+        "type": "f64",
+        "name": "prev",
+        "p": "r"
+       }
+      }
+     ],
+     "else": [
+      {
+       "s": "let",
+       "name": "r",
+       "x": {
+        "op": "cur",
+        "type": "f64",
+        "name": "rb_pp_at_BEF_ANNIV",
+        "p": "r"
+       }
+      },
+      {
+       "s": "if",
+       "c": {
+        "op": "not",
+        "type": "bool",
+        "x": {
+         "op": "cur",
+         "type": "bool",
+         "name": "is_anniv"
+        }
+       },
+       "then": [
+        {
+         "s": "return",
+         "x": {
+          "op": "local",
+          "type": "f64",
+          "name": "r",
+          "p": "r"
+         }
+        }
+       ],
+       "else": [
+        {
+         "s": "if",
+         "c": {
+          "op": "const_ref",
+          "type": "bool",
+          "name": "is_gmdb_rollup"
+         },
+         "then": [
+          {
+           "s": "let",
+           "name": "r",
+           "x": {
+            "op": "max",
+            "type": "f64",
+            "a": {
+             "op": "const",
+             "type": "f64",
+             "value": 0.0,
+             "p": "r"
+            },
+            "b": {
+             "op": "mul",
+             "type": "f64",
+             "a": {
+              "op": "sub",
+              "type": "f64",
+              "a": {
+               "op": "local",
+               "type": "f64",
+               "name": "r",
+               "p": "r"
+              },
+              "b": {
+               "op": "cur",
+               "type": "f64",
+               "name": "gmdb_dfd_acc_pp",
+               "p": "r"
+              },
+              "p": "r"
+             },
+             "b": {
+              "op": "cur",
+              "type": "f64",
+              "name": "gmdb_factor_acc",
+              "p": "r"
+             },
+             "p": "r"
+            },
+            "p": "r"
+           }
+          },
+          {
+           "s": "if",
+           "c": {
+            "op": "le",
+            "type": "bool",
+            "a": {
+             "op": "cur",
+             "type": "i64",
+             "name": "age_at_anniv"
+            },
+            "b": {
+             "op": "const",
+             "type": "i64",
+             "value": 80
+            }
+           },
+           "then": [
+            {
+             "s": "let",
+             "name": "r",
+             "x": {
+              "op": "mul",
+              "type": "f64",
+              "a": {
+               "op": "local",
+               "type": "f64",
+               "name": "r",
+               "p": "r"
+              },
+              "b": {
+               "op": "add",
+               "type": "f64",
+               "a": {
+                "op": "const",
+                "type": "f64",
+                "value": 1.0,
+                "p": "r"
+               },
+               "b": {
+                "op": "cur",
+                "type": "f64",
+                "name": "rollup_rate",
+                "p": "r"
+               },
+               "p": "r"
+              },
+              "p": "r"
+             }
+            }
+           ],
+           "else": []
+          },
+          {
+           "s": "return",
+           "x": {
+            "op": "local",
+            "type": "f64",
+            "name": "r",
+            "p": "r"
+           }
+          }
+         ],
+         "else": [
+          {
+           "s": "if",
+           "c": {
+            "op": "const_ref",
+            "type": "bool",
+            "name": "is_gmdb_ratchet"
+           },
+           "then": [
+            {
+             "s": "if",
+             "c": {
+              "op": "le",
+              "type": "bool",
+              "a": {
+               "op": "cur",
+               "type": "i64",
+               "name": "age_at_anniv"
+              },
+              "b": {
+               "op": "const",
+               "type": "i64",
+               "value": 80
+              }
+             },
+             "then": [
+              {
+               "s": "let",
+               "name": "r",
+               "x": {
+                "op": "max",
+                "type": "f64",
+                "a": {
+                 "op": "local",
+                 "type": "f64",
+                 "name": "r",
+                 "p": "r"
+                },
+                "b": {
+                 "op": "cur",
+                 "type": "f64",
+                 "name": "av_pp",
+                 "p": "r"
+                },
+                "p": "r"
+               }
+              }
+             ],
+             "else": []
+            },
+            {
+             "s": "return",
+             "x": {
+              "op": "local",
+              "type": "f64",
+              "name": "r",
+              "p": "r"
+             }
+            }
+           ],
+           "else": [
+            {
+             "s": "if",
+             "c": {
+              "op": "const_ref",
+              "type": "bool",
+              "name": "is_gmdb_basic"
+             },
+             "then": [
+              {
+               "s": "return",
+               "x": {
+                "op": "local",
+                "type": "f64",
+                "name": "r",
+                "p": "r"
+               }
+              }
+             ],
+             "else": [
+              {
+               "s": "raise",
+               "cell_id": 5
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "new_stmts": [
+  {
+   "s": "if",
+   "c": {
+    "op": "not",
+    "type": "bool",
+    "x": {
+     "op": "cur",
+     "type": "bool",
+     "name": "is_active"
+    }
+   },
+   "then": [
+    {
+     "s": "return",
+     "x": {
+      "op": "const",
+      "type": "f64",
+      "value": 0.0,
+      "p": "r"
+     }
+    }
+   ],
+   "else": [
+    {
+     "s": "let",
+     "name": "prev",
+     "x": {
+      "op": "select",
+      "type": "f64",
+      "c": {
+       "op": "gt",
+       "type": "bool",
+       "a": {
+        "op": "month",
+        "type": "i64"
+       },
+       "b": {
+        "op": "const_ref",
+        "type": "i64",
+        "name": "t_entry"
+       }
+      },
+      "a": {
+       "op": "hist",
+       "type": "f64",
+       "name": "rb_pp",
+       "t": {
+        "op": "sub",
+        "type": "i64",
+        "a": {
+         "op": "month",
+         "type": "i64"
+        },
+        "b": {
+         "op": "const",
+         "type": "i64",
+         "value": 1
+        }
+       },
+       "shift": 0,
+       "p": "r"
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "f64",
+       "name": "rb_pp_init",
+       "p": "r"
+      },
+      "p": "r"
+     }
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "cur",
+      "type": "bool",
+      "name": "depleted_open"
+     },
+     "then": [
+      {
+       "s": "return",
+       "x": {
+        "op": "local",
+        "type": "f64",
+        "name": "prev",
+        "p": "r"
+       }
+      }
+     ],
+     "else": [
+      {
+       "s": "let",
+       "name": "r",
+       "x": {
+        "op": "cur",
+        "type": "f64",
+        "name": "rb_pp_at_BEF_ANNIV",
+        "p": "r"
+       }
+      },
+      {
+       "s": "if",
+       "c": {
+        "op": "not",
+        "type": "bool",
+        "x": {
+         "op": "cur",
+         "type": "bool",
+         "name": "is_anniv"
+        }
+       },
+       "then": [
+        {
+         "s": "return",
+         "x": {
+          "op": "local",
+          "type": "f64",
+          "name": "r",
+          "p": "r"
+         }
+        }
+       ],
+       "else": [
+        {
+         "s": "if",
+         "c": {
+          "op": "const_ref",
+          "type": "bool",
+          "name": "is_gmdb_rollup"
+         },
+         "then": [
+          {
+           "s": "let",
+           "name": "r",
+           "x": {
+            "op": "max",
+            "type": "f64",
+            "a": {
+             "op": "const",
+             "type": "f64",
+             "value": 0.0,
+             "p": "r"
+            },
+            "b": {
+             "op": "mul",
+             "type": "f64",
+             "a": {
+              "op": "sub",
+              "type": "f64",
+              "a": {
+               "op": "local",
+               "type": "f64",
+               "name": "r",
+               "p": "r"
+              },
+              "b": {
+               "op": "cur",
+               "type": "f64",
+               "name": "gmdb_dfd_acc_pp",
+               "p": "r"
+              },
+              "p": "r"
+             },
+             "b": {
+              "op": "cur",
+              "type": "f64",
+              "name": "gmdb_factor_acc",
+              "p": "r"
+             },
+             "p": "r"
+            },
+            "p": "r"
+           }
+          },
+          {
+           "s": "if",
+           "c": {
+            "op": "le",
+            "type": "bool",
+            "a": {
+             "op": "cur",
+             "type": "i64",
+             "name": "age_at_anniv"
+            },
+            "b": {
+             "op": "const",
+             "type": "i64",
+             "value": 80
+            }
+           },
+           "then": [
+            {
+             "s": "let",
+             "name": "r",
+             "x": {
+              "op": "add",
+              "type": "f64",
+              "a": {
+               "op": "local",
+               "type": "f64",
+               "name": "r",
+               "p": "r"
+              },
+              "b": {
+               "op": "mul",
+               "type": "f64",
+               "a": {
+                "op": "local",
+                "type": "f64",
+                "name": "r",
+                "p": "r"
+               },
+               "b": {
+                "op": "cur",
+                "type": "f64",
+                "name": "rollup_rate",
+                "p": "r"
+               }
+              }
+             }
+            }
+           ],
+           "else": []
+          },
+          {
+           "s": "return",
+           "x": {
+            "op": "local",
+            "type": "f64",
+            "name": "r",
+            "p": "r"
+           }
+          }
+         ],
+         "else": [
+          {
+           "s": "if",
+           "c": {
+            "op": "const_ref",
+            "type": "bool",
+            "name": "is_gmdb_ratchet"
+           },
+           "then": [
+            {
+             "s": "if",
+             "c": {
+              "op": "le",
+              "type": "bool",
+              "a": {
+               "op": "cur",
+               "type": "i64",
+               "name": "age_at_anniv"
+              },
+              "b": {
+               "op": "const",
+               "type": "i64",
+               "value": 80
+              }
+             },
+             "then": [
+              {
+               "s": "let",
+               "name": "r",
+               "x": {
+                "op": "max",
+                "type": "f64",
+                "a": {
+                 "op": "local",
+                 "type": "f64",
+                 "name": "r",
+                 "p": "r"
+                },
+                "b": {
+                 "op": "cur",
+                 "type": "f64",
+                 "name": "av_pp",
+                 "p": "r"
+                },
+                "p": "r"
+               }
+              }
+             ],
+             "else": []
+            },
+            {
+             "s": "return",
+             "x": {
+              "op": "local",
+              "type": "f64",
+              "name": "r",
+              "p": "r"
+             }
+            }
+           ],
+           "else": [
+            {
+             "s": "if",
+             "c": {
+              "op": "const_ref",
+              "type": "bool",
+              "name": "is_gmdb_basic"
+             },
+             "then": [
+              {
+               "s": "return",
+               "x": {
+                "op": "local",
+                "type": "f64",
+                "name": "r",
+                "p": "r"
+               }
+              }
+             ],
+             "else": [
+              {
+               "s": "raise",
+               "cell_id": 5
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

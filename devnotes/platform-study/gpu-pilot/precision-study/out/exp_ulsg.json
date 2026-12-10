@@ -1,0 +1,543 @@
+{
+ "f32": {
+  "name": "f32",
+  "model": "ulsg",
+  "transforms": {},
+  "mode": {
+   "prec": "f32"
+  },
+  "score": 4.819999999999999,
+  "binding": "(iii) state per policy, shipped book",
+  "tests": {
+   "(i) monthly totals, shipped book": {
+    "worst": 0.000495,
+    "limit": 0.001,
+    "score": 0.495,
+    "pass": true,
+    "at": "sg_pp month 588"
+   },
+   "(i) monthly totals, timing book": {
+    "worst": 0.000495,
+    "limit": 0.001,
+    "score": 0.495,
+    "pass": true,
+    "at": "sg_pp month 588"
+   },
+   "(ii) cash-flow sums, shipped book": {
+    "worst": 2.98e-06,
+    "limit": 1e-05,
+    "score": 0.298,
+    "pass": true,
+    "at": "claims_lapse"
+   },
+   "(ii) cash-flow sums, timing book": {
+    "worst": 2.98e-06,
+    "limit": 1e-05,
+    "score": 0.298,
+    "pass": true,
+    "at": "claims_lapse"
+   },
+   "(iii) state per policy, shipped book": {
+    "worst": 0.00482,
+    "limit": 0.001,
+    "score": 4.819999999999999,
+    "pass": false,
+    "at": "sg_pp policy 2 month 731"
+   },
+   "(iv) discrete outcomes, shipped book": {
+    "worst": 0.0,
+    "limit": 1.0,
+    "score": 0.0,
+    "pass": true,
+    "at": null
+   }
+  },
+  "seconds": 0.9,
+  "ops_per_policy_month": {
+   "abs32": 4.174613402061856,
+   "add32": 28.647336769759452,
+   "cast32": 25.862972508591064,
+   "div32": 6.1492697594501715,
+   "div_checked32": 3.0642182130584192,
+   "max32": 15.971219931271477,
+   "min32": 4.989261168384879,
+   "mul32": 42.52126288659794,
+   "pow32": 4.007731958762887,
+   "round_n32": 0.33634020618556704,
+   "select32": 11.817654639175258,
+   "sub32": 44.50451030927835
+  },
+  "group": "ulsg"
+ },
+ "f64x": {
+  "name": "f64x",
+  "model": "ulsg",
+  "transforms": {},
+  "mode": {
+   "prec": "f64"
+  },
+  "score": 0.0,
+  "binding": "(i) monthly totals, shipped book",
+  "tests": {
+   "(i) monthly totals, shipped book": {
+    "worst": 0.0,
+    "limit": 0.001,
+    "score": 0.0,
+    "pass": true,
+    "at": null
+   },
+   "(i) monthly totals, timing book": {
+    "worst": 0.0,
+    "limit": 0.001,
+    "score": 0.0,
+    "pass": true,
+    "at": null
+   },
+   "(ii) cash-flow sums, shipped book": {
+    "worst": 0.0,
+    "limit": 1e-05,
+    "score": 0.0,
+    "pass": true,
+    "at": null
+   },
+   "(ii) cash-flow sums, timing book": {
+    "worst": 0.0,
+    "limit": 1e-05,
+    "score": 0.0,
+    "pass": true,
+    "at": null
+   },
+   "(iii) state per policy, shipped book": {
+    "worst": 0.0,
+    "limit": 0.001,
+    "score": 0.0,
+    "pass": true,
+    "at": null
+   },
+   "(iv) discrete outcomes, shipped book": {
+    "worst": 0.0,
+    "limit": 1.0,
+    "score": 0.0,
+    "pass": true,
+    "at": null
+   }
+  },
+  "seconds": 0.7,
+  "ops_per_policy_month": {
+   "abs64": 4.176975945017182,
+   "add64": 28.649699312714777,
+   "cast64": 25.862972508591064,
+   "div64": 6.1492697594501715,
+   "div_checked64": 3.0642182130584192,
+   "max64": 15.971219931271477,
+   "min64": 4.989261168384879,
+   "mul64": 42.52126288659794,
+   "pow64": 4.007731958762887,
+   "round_n64": 0.33634020618556704,
+   "select64": 11.817654639175258,
+   "sub64": 44.50451030927835
+  },
+  "group": "ulsg"
+ },
+ "f64_stable_rates": {
+  "name": "f64_stable_rates",
+  "model": "ulsg",
+  "transforms": {
+   "stable_rates": 7
+  },
+  "mode": {
+   "prec": "f64"
+  },
+  "score": 2.47e-09,
+  "binding": "(ii) cash-flow sums, shipped book",
+  "tests": {
+   "(i) monthly totals, shipped book": {
+    "worst": 1.55e-13,
+    "limit": 0.001,
+    "score": 1.5499999999999998e-10,
+    "pass": true,
+    "at": "sg_pp month 587"
+   },
+   "(i) monthly totals, timing book": {
+    "worst": 2e-13,
+    "limit": 0.001,
+    "score": 2e-10,
+    "pass": true,
+    "at": "sg_pp month 601"
+   },
+   "(ii) cash-flow sums, shipped book": {
+    "worst": 2.47e-14,
+    "limit": 1e-05,
+    "score": 2.47e-09,
+    "pass": true,
+    "at": "claims_lapse"
+   },
+   "(ii) cash-flow sums, timing book": {
+    "worst": 2.32e-14,
+    "limit": 1e-05,
+    "score": 2.32e-09,
+    "pass": true,
+    "at": "claims_lapse"
+   },
+   "(iii) state per policy, shipped book": {
+    "worst": 1.52e-12,
+    "limit": 0.001,
+    "score": 1.52e-09,
+    "pass": true,
+    "at": "sg_pp policy 2 month 731"
+   },
+   "(iv) discrete outcomes, shipped book": {
+    "worst": 0.0,
+    "limit": 1.0,
+    "score": 0.0,
+    "pass": true,
+    "at": null
+   }
+  },
+  "seconds": 0.8,
+  "group": "ulsg"
+ },
+ "mixed_published": {
+  "name": "mixed_published",
+  "model": "ulsg",
+  "transforms": {},
+  "mode": {
+   "prec": "mixed"
+  },
+  "score": 0.298,
+  "binding": "(ii) cash-flow sums, shipped book",
+  "tests": {
+   "(i) monthly totals, shipped book": {
+    "worst": 0.000121,
+    "limit": 0.001,
+    "score": 0.121,
+    "pass": true,
+    "at": "av_pp month 268"
+   },
+   "(i) monthly totals, timing book": {
+    "worst": 0.000121,
+    "limit": 0.001,
+    "score": 0.121,
+    "pass": true,
+    "at": "av_pp month 268"
+   },
+   "(ii) cash-flow sums, shipped book": {
+    "worst": 2.98e-06,
+    "limit": 1e-05,
+    "score": 0.298,
+    "pass": true,
+    "at": "claims_lapse"
+   },
+   "(ii) cash-flow sums, timing book": {
+    "worst": 2.98e-06,
+    "limit": 1e-05,
+    "score": 0.298,
+    "pass": true,
+    "at": "claims_lapse"
+   },
+   "(iii) state per policy, shipped book": {
+    "worst": 0.000129,
+    "limit": 0.001,
+    "score": 0.12899999999999998,
+    "pass": true,
+    "at": "sg_pp policy 2 month 731"
+   },
+   "(iv) discrete outcomes, shipped book": {
+    "worst": 0.0,
+    "limit": 1.0,
+    "score": 0.0,
+    "pass": true,
+    "at": null
+   }
+  },
+  "seconds": 0.8,
+  "ops_per_policy_month": {
+   "abs32": 4.174613402061856,
+   "add32": 27.65270618556701,
+   "add64": 0.9946305841924399,
+   "cast32": 25.859106529209622,
+   "cast64": 0.003865979381443299,
+   "div32": 6.1492697594501715,
+   "div_checked32": 3.0642182130584192,
+   "max32": 15.971219931271477,
+   "min32": 4.989261168384879,
+   "mul32": 40.52856529209622,
+   "mul64": 1.9926975945017182,
+   "pow32": 4.005798969072165,
+   "pow64": 0.0019329896907216496,
+   "round_n32": 0.33634020618556704,
+   "select32": 11.817654639175258,
+   "sub32": 44.50257731958763,
+   "sub64": 0.0019329896907216496
+  },
+  "group": "ulsg"
+ },
+ "f32_stable_rates": {
+  "name": "f32_stable_rates",
+  "model": "ulsg",
+  "transforms": {
+   "stable_rates": 7
+  },
+  "mode": {
+   "prec": "f32"
+  },
+  "score": 0.12899999999999998,
+  "binding": "(iii) state per policy, shipped book",
+  "tests": {
+   "(i) monthly totals, shipped book": {
+    "worst": 4.96e-05,
+    "limit": 0.001,
+    "score": 0.0496,
+    "pass": true,
+    "at": "net_cf month 265"
+   },
+   "(i) monthly totals, timing book": {
+    "worst": 4.96e-05,
+    "limit": 0.001,
+    "score": 0.0496,
+    "pass": true,
+    "at": "net_cf month 265"
+   },
+   "(ii) cash-flow sums, shipped book": {
+    "worst": 1.63e-07,
+    "limit": 1e-05,
+    "score": 0.0163,
+    "pass": true,
+    "at": "premiums"
+   },
+   "(ii) cash-flow sums, timing book": {
+    "worst": 1.63e-07,
+    "limit": 1e-05,
+    "score": 0.0163,
+    "pass": true,
+    "at": "premiums"
+   },
+   "(iii) state per policy, shipped book": {
+    "worst": 0.000129,
+    "limit": 0.001,
+    "score": 0.12899999999999998,
+    "pass": true,
+    "at": "sg_pp policy 2 month 731"
+   },
+   "(iv) discrete outcomes, shipped book": {
+    "worst": 0.0,
+    "limit": 1.0,
+    "score": 0.0,
+    "pass": true,
+    "at": null
+   }
+  },
+  "seconds": 0.8,
+  "ops_per_policy_month": {
+   "abs32": 4.176546391752577,
+   "add32": 27.64926975945017,
+   "cast32": 19.855240549828178,
+   "div32": 6.1492697594501715,
+   "div_checked32": 3.0642182130584192,
+   "expm132": 3.0,
+   "log1p32": 3.0,
+   "max32": 15.971219931271477,
+   "min32": 4.989261168384879,
+   "mul32": 45.52126288659794,
+   "neg32": 4.0,
+   "pow32": 1.0,
+   "round_n32": 0.33634020618556704,
+   "select32": 11.817654639175258,
+   "sub32": 39.49677835051546
+  },
+  "group": "ulsg"
+ },
+ "f32_excess_growth": {
+  "name": "f32_excess_growth",
+  "model": "ulsg",
+  "transforms": {
+   "excess_growth": 7
+  },
+  "mode": {
+   "prec": "f32"
+  },
+  "score": 4.819999999999999,
+  "binding": "(iii) state per policy, shipped book",
+  "tests": {
+   "(i) monthly totals, shipped book": {
+    "worst": 0.000495,
+    "limit": 0.001,
+    "score": 0.495,
+    "pass": true,
+    "at": "sg_pp month 588"
+   },
+   "(i) monthly totals, timing book": {
+    "worst": 0.000495,
+    "limit": 0.001,
+    "score": 0.495,
+    "pass": true,
+    "at": "sg_pp month 588"
+   },
+   "(ii) cash-flow sums, shipped book": {
+    "worst": 2.98e-06,
+    "limit": 1e-05,
+    "score": 0.298,
+    "pass": true,
+    "at": "claims_lapse"
+   },
+   "(ii) cash-flow sums, timing book": {
+    "worst": 2.98e-06,
+    "limit": 1e-05,
+    "score": 0.298,
+    "pass": true,
+    "at": "claims_lapse"
+   },
+   "(iii) state per policy, shipped book": {
+    "worst": 0.00482,
+    "limit": 0.001,
+    "score": 4.819999999999999,
+    "pass": false,
+    "at": "sg_pp policy 2 month 731"
+   },
+   "(iv) discrete outcomes, shipped book": {
+    "worst": 0.0,
+    "limit": 1.0,
+    "score": 0.0,
+    "pass": true,
+    "at": null
+   }
+  },
+  "seconds": 0.9,
+  "group": "ulsg"
+ },
+ "f64_stable_rates+excess_growth": {
+  "name": "f64_stable_rates+excess_growth",
+  "model": "ulsg",
+  "transforms": {
+   "stable_rates": 7,
+   "excess_growth": 7
+  },
+  "mode": {
+   "prec": "f64"
+  },
+  "score": 2.4799999999999997e-09,
+  "binding": "(ii) cash-flow sums, shipped book",
+  "tests": {
+   "(i) monthly totals, shipped book": {
+    "worst": 1.55e-13,
+    "limit": 0.001,
+    "score": 1.5499999999999998e-10,
+    "pass": true,
+    "at": "sg_pp month 587"
+   },
+   "(i) monthly totals, timing book": {
+    "worst": 2e-13,
+    "limit": 0.001,
+    "score": 2e-10,
+    "pass": true,
+    "at": "sg_pp month 601"
+   },
+   "(ii) cash-flow sums, shipped book": {
+    "worst": 2.48e-14,
+    "limit": 1e-05,
+    "score": 2.4799999999999997e-09,
+    "pass": true,
+    "at": "claims_lapse"
+   },
+   "(ii) cash-flow sums, timing book": {
+    "worst": 2.32e-14,
+    "limit": 1e-05,
+    "score": 2.32e-09,
+    "pass": true,
+    "at": "claims_lapse"
+   },
+   "(iii) state per policy, shipped book": {
+    "worst": 1.52e-12,
+    "limit": 0.001,
+    "score": 1.52e-09,
+    "pass": true,
+    "at": "sg_pp policy 2 month 731"
+   },
+   "(iv) discrete outcomes, shipped book": {
+    "worst": 0.0,
+    "limit": 1.0,
+    "score": 0.0,
+    "pass": true,
+    "at": null
+   }
+  },
+  "seconds": 0.8,
+  "group": "ulsg"
+ },
+ "f32_stable_rates+excess_growth": {
+  "name": "f32_stable_rates+excess_growth",
+  "model": "ulsg",
+  "transforms": {
+   "stable_rates": 7,
+   "excess_growth": 7
+  },
+  "mode": {
+   "prec": "f32"
+  },
+  "score": 0.12899999999999998,
+  "binding": "(iii) state per policy, shipped book",
+  "tests": {
+   "(i) monthly totals, shipped book": {
+    "worst": 3.48e-05,
+    "limit": 0.001,
+    "score": 0.0348,
+    "pass": true,
+    "at": "net_cf month 265"
+   },
+   "(i) monthly totals, timing book": {
+    "worst": 3.48e-05,
+    "limit": 0.001,
+    "score": 0.0348,
+    "pass": true,
+    "at": "net_cf month 265"
+   },
+   "(ii) cash-flow sums, shipped book": {
+    "worst": 1.29e-07,
+    "limit": 1e-05,
+    "score": 0.0129,
+    "pass": true,
+    "at": "premiums"
+   },
+   "(ii) cash-flow sums, timing book": {
+    "worst": 1.29e-07,
+    "limit": 1e-05,
+    "score": 0.0129,
+    "pass": true,
+    "at": "premiums"
+   },
+   "(iii) state per policy, shipped book": {
+    "worst": 0.000129,
+    "limit": 0.001,
+    "score": 0.12899999999999998,
+    "pass": true,
+    "at": "sg_pp policy 2 month 731"
+   },
+   "(iv) discrete outcomes, shipped book": {
+    "worst": 0.0,
+    "limit": 1.0,
+    "score": 0.0,
+    "pass": true,
+    "at": null
+   }
+  },
+  "seconds": 0.8,
+  "ops_per_policy_month": {
+   "abs32": 4.177835051546392,
+   "add32": 27.650558419243985,
+   "cast32": 13.466280068728523,
+   "div32": 6.1492697594501715,
+   "div_checked32": 3.0642182130584192,
+   "expm132": 3.0,
+   "log1p32": 3.0,
+   "max32": 15.971219931271477,
+   "min32": 4.989261168384879,
+   "mul32": 46.51589347079038,
+   "neg32": 4.0,
+   "pow32": 1.0,
+   "round_n32": 0.33634020618556704,
+   "select32": 11.817654639175258,
+   "sub32": 40.491408934707906
+  },
+  "group": "ulsg"
+ }
+}

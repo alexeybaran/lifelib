@@ -1,0 +1,80 @@
+{
+ "body": "prem_to_av_pp",
+ "rewrites": [
+  {
+   "rewrite": "excess_growth",
+   "body": "prem_to_av_pp",
+   "original": "(premium_pp * (1 - load_prem_rate))",
+   "new": "(premium_pp - (premium_pp * load_prem_rate))"
+  }
+ ],
+ "formula_python": "def prem_to_av_pp(t):\n    return premium_pp(t) * (1 - load_prem_rate())",
+ "original_stmts": [
+  {
+   "s": "return",
+   "x": {
+    "op": "mul",
+    "type": "f64",
+    "a": {
+     "op": "cur",
+     "type": "f64",
+     "name": "premium_pp",
+     "p": "r"
+    },
+    "b": {
+     "op": "sub",
+     "type": "f64",
+     "a": {
+      "op": "cast",
+      "type": "f64",
+      "x": {
+       "op": "const",
+       "type": "i64",
+       "value": 1
+      },
+      "p": "r"
+     },
+     "b": {
+      "op": "const_ref",
+      "type": "f64",
+      "name": "load_prem_rate",
+      "p": "r"
+     },
+     "p": "r"
+    },
+    "p": "r"
+   }
+  }
+ ],
+ "new_stmts": [
+  {
+   "s": "return",
+   "x": {
+    "op": "sub",
+    "type": "f64",
+    "a": {
+     "op": "cur",
+     "type": "f64",
+     "name": "premium_pp",
+     "p": "r"
+    },
+    "b": {
+     "op": "mul",
+     "type": "f64",
+     "a": {
+      "op": "cur",
+      "type": "f64",
+      "name": "premium_pp",
+      "p": "r"
+     },
+     "b": {
+      "op": "const_ref",
+      "type": "f64",
+      "name": "load_prem_rate",
+      "p": "r"
+     }
+    }
+   }
+  }
+ ]
+}

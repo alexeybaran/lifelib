@@ -1,0 +1,2732 @@
+{
+ "body": "asset_charge_pp",
+ "rewrites": [
+  {
+   "rewrite": "excess_growth",
+   "body": "asset_charge_pp",
+   "original": "(sa_pos_at_0_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+   "new": "(sa_pos_at_0_BEF_INV + (sa_pos_at_0_BEF_INV * inv_return_mth_any(..)))"
+  },
+  {
+   "rewrite": "excess_growth",
+   "body": "asset_charge_pp",
+   "original": "(sa_pos_at_1_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+   "new": "(sa_pos_at_1_BEF_INV + (sa_pos_at_1_BEF_INV * inv_return_mth_any(..)))"
+  },
+  {
+   "rewrite": "excess_growth",
+   "body": "asset_charge_pp",
+   "original": "(sa_pos_at_2_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+   "new": "(sa_pos_at_2_BEF_INV + (sa_pos_at_2_BEF_INV * inv_return_mth_any(..)))"
+  },
+  {
+   "rewrite": "excess_growth",
+   "body": "asset_charge_pp",
+   "original": "(sa_pos_at_3_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+   "new": "(sa_pos_at_3_BEF_INV + (sa_pos_at_3_BEF_INV * inv_return_mth_any(..)))"
+  },
+  {
+   "rewrite": "excess_growth",
+   "body": "asset_charge_pp",
+   "original": "(sa_pos_at_4_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+   "new": "(sa_pos_at_4_BEF_INV + (sa_pos_at_4_BEF_INV * inv_return_mth_any(..)))"
+  },
+  {
+   "rewrite": "excess_growth",
+   "body": "asset_charge_pp",
+   "original": "(sa_pos_at_5_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+   "new": "(sa_pos_at_5_BEF_INV + (sa_pos_at_5_BEF_INV * inv_return_mth_any(..)))"
+  },
+  {
+   "rewrite": "excess_growth",
+   "body": "asset_charge_pp",
+   "original": "(sa_pos_at_6_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+   "new": "(sa_pos_at_6_BEF_INV + (sa_pos_at_6_BEF_INV * inv_return_mth_any(..)))"
+  },
+  {
+   "rewrite": "excess_growth",
+   "body": "asset_charge_pp",
+   "original": "(sa_pos_at_7_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+   "new": "(sa_pos_at_7_BEF_INV + (sa_pos_at_7_BEF_INV * inv_return_mth_any(..)))"
+  },
+  {
+   "rewrite": "excess_growth",
+   "body": "asset_charge_pp",
+   "original": "(sa_pos_at_8_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+   "new": "(sa_pos_at_8_BEF_INV + (sa_pos_at_8_BEF_INV * inv_return_mth_any(..)))"
+  }
+ ],
+ "formula_python": "def asset_charge_pp(t):\n    if not is_active(t) or depleted_open(t):\n        return 0.0\n    rate = (asset_charge_me + asset_charge_admin) / 12.0             # noqa: F821\n    total = 0.0\n    for j in range(subaccount_positions):\n        if j < subaccount_count():\n            i = subaccount_id(j)\n            total = total + (sa_pos_at(t, j, BEF_INV) * (1.0 + inv_return_mth(t, i))\n                             * (1.0 - fund_expense_rate(i) / 12.0) * rate)\n    return total",
+ "original_stmts": [
+  {
+   "s": "if",
+   "c": {
+    "op": "or",
+    "type": "bool",
+    "args": [
+     {
+      "op": "not",
+      "type": "bool",
+      "x": {
+       "op": "cur",
+       "type": "bool",
+       "name": "is_active"
+      }
+     },
+     {
+      "op": "cur",
+      "type": "bool",
+      "name": "depleted_open"
+     }
+    ]
+   },
+   "then": [
+    {
+     "s": "return",
+     "x": {
+      "op": "const",
+      "type": "f64",
+      "value": 0.0,
+      "p": "r"
+     }
+    }
+   ],
+   "else": [
+    {
+     "s": "let",
+     "name": "rate",
+     "x": {
+      "op": "const",
+      "type": "f64",
+      "value": 0.0010833333333333335,
+      "p": "r"
+     }
+    },
+    {
+     "s": "let",
+     "name": "total",
+     "x": {
+      "op": "const",
+      "type": "f64",
+      "value": 0.0,
+      "p": "r"
+     }
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "lt",
+      "type": "bool",
+      "a": {
+       "op": "const",
+       "type": "i64",
+       "value": 0
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "i64",
+       "name": "subaccount_count"
+      }
+     },
+     "then": [
+      {
+       "s": "let",
+       "name": "i",
+       "x": {
+        "op": "call_keyed",
+        "type": "i64",
+        "name": "subaccount_id",
+        "args": [
+         {
+          "op": "const",
+          "type": "i64",
+          "value": 0
+         }
+        ]
+       }
+      },
+      {
+       "s": "let",
+       "name": "total",
+       "x": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "total",
+         "p": "r"
+        },
+        "b": {
+         "op": "mul",
+         "type": "f64",
+         "a": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "mul",
+           "type": "f64",
+           "a": {
+            "op": "cur",
+            "type": "f64",
+            "name": "sa_pos_at_0_BEF_INV",
+            "p": "r"
+           },
+           "b": {
+            "op": "add",
+            "type": "f64",
+            "a": {
+             "op": "const",
+             "type": "f64",
+             "value": 1.0,
+             "p": "r"
+            },
+            "b": {
+             "op": "call_pure",
+             "type": "f64",
+             "name": "inv_return_mth_any",
+             "t": {
+              "op": "month",
+              "type": "i64"
+             },
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "cached": false,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "b": {
+           "op": "sub",
+           "type": "f64",
+           "a": {
+            "op": "const",
+            "type": "f64",
+            "value": 1.0,
+            "p": "r"
+           },
+           "b": {
+            "op": "div",
+            "type": "f64",
+            "a": {
+             "op": "call_keyed",
+             "type": "f64",
+             "name": "fund_expense_rate",
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "p": "r"
+            },
+            "b": {
+             "op": "const",
+             "type": "f64",
+             "value": 12.0,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "local",
+          "type": "f64",
+          "name": "rate",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "lt",
+      "type": "bool",
+      "a": {
+       "op": "const",
+       "type": "i64",
+       "value": 1
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "i64",
+       "name": "subaccount_count"
+      }
+     },
+     "then": [
+      {
+       "s": "let",
+       "name": "i",
+       "x": {
+        "op": "call_keyed",
+        "type": "i64",
+        "name": "subaccount_id",
+        "args": [
+         {
+          "op": "const",
+          "type": "i64",
+          "value": 1
+         }
+        ]
+       }
+      },
+      {
+       "s": "let",
+       "name": "total",
+       "x": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "total",
+         "p": "r"
+        },
+        "b": {
+         "op": "mul",
+         "type": "f64",
+         "a": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "mul",
+           "type": "f64",
+           "a": {
+            "op": "cur",
+            "type": "f64",
+            "name": "sa_pos_at_1_BEF_INV",
+            "p": "r"
+           },
+           "b": {
+            "op": "add",
+            "type": "f64",
+            "a": {
+             "op": "const",
+             "type": "f64",
+             "value": 1.0,
+             "p": "r"
+            },
+            "b": {
+             "op": "call_pure",
+             "type": "f64",
+             "name": "inv_return_mth_any",
+             "t": {
+              "op": "month",
+              "type": "i64"
+             },
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "cached": false,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "b": {
+           "op": "sub",
+           "type": "f64",
+           "a": {
+            "op": "const",
+            "type": "f64",
+            "value": 1.0,
+            "p": "r"
+           },
+           "b": {
+            "op": "div",
+            "type": "f64",
+            "a": {
+             "op": "call_keyed",
+             "type": "f64",
+             "name": "fund_expense_rate",
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "p": "r"
+            },
+            "b": {
+             "op": "const",
+             "type": "f64",
+             "value": 12.0,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "local",
+          "type": "f64",
+          "name": "rate",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "lt",
+      "type": "bool",
+      "a": {
+       "op": "const",
+       "type": "i64",
+       "value": 2
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "i64",
+       "name": "subaccount_count"
+      }
+     },
+     "then": [
+      {
+       "s": "let",
+       "name": "i",
+       "x": {
+        "op": "call_keyed",
+        "type": "i64",
+        "name": "subaccount_id",
+        "args": [
+         {
+          "op": "const",
+          "type": "i64",
+          "value": 2
+         }
+        ]
+       }
+      },
+      {
+       "s": "let",
+       "name": "total",
+       "x": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "total",
+         "p": "r"
+        },
+        "b": {
+         "op": "mul",
+         "type": "f64",
+         "a": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "mul",
+           "type": "f64",
+           "a": {
+            "op": "cur",
+            "type": "f64",
+            "name": "sa_pos_at_2_BEF_INV",
+            "p": "r"
+           },
+           "b": {
+            "op": "add",
+            "type": "f64",
+            "a": {
+             "op": "const",
+             "type": "f64",
+             "value": 1.0,
+             "p": "r"
+            },
+            "b": {
+             "op": "call_pure",
+             "type": "f64",
+             "name": "inv_return_mth_any",
+             "t": {
+              "op": "month",
+              "type": "i64"
+             },
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "cached": false,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "b": {
+           "op": "sub",
+           "type": "f64",
+           "a": {
+            "op": "const",
+            "type": "f64",
+            "value": 1.0,
+            "p": "r"
+           },
+           "b": {
+            "op": "div",
+            "type": "f64",
+            "a": {
+             "op": "call_keyed",
+             "type": "f64",
+             "name": "fund_expense_rate",
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "p": "r"
+            },
+            "b": {
+             "op": "const",
+             "type": "f64",
+             "value": 12.0,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "local",
+          "type": "f64",
+          "name": "rate",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "lt",
+      "type": "bool",
+      "a": {
+       "op": "const",
+       "type": "i64",
+       "value": 3
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "i64",
+       "name": "subaccount_count"
+      }
+     },
+     "then": [
+      {
+       "s": "let",
+       "name": "i",
+       "x": {
+        "op": "call_keyed",
+        "type": "i64",
+        "name": "subaccount_id",
+        "args": [
+         {
+          "op": "const",
+          "type": "i64",
+          "value": 3
+         }
+        ]
+       }
+      },
+      {
+       "s": "let",
+       "name": "total",
+       "x": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "total",
+         "p": "r"
+        },
+        "b": {
+         "op": "mul",
+         "type": "f64",
+         "a": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "mul",
+           "type": "f64",
+           "a": {
+            "op": "cur",
+            "type": "f64",
+            "name": "sa_pos_at_3_BEF_INV",
+            "p": "r"
+           },
+           "b": {
+            "op": "add",
+            "type": "f64",
+            "a": {
+             "op": "const",
+             "type": "f64",
+             "value": 1.0,
+             "p": "r"
+            },
+            "b": {
+             "op": "call_pure",
+             "type": "f64",
+             "name": "inv_return_mth_any",
+             "t": {
+              "op": "month",
+              "type": "i64"
+             },
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "cached": false,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "b": {
+           "op": "sub",
+           "type": "f64",
+           "a": {
+            "op": "const",
+            "type": "f64",
+            "value": 1.0,
+            "p": "r"
+           },
+           "b": {
+            "op": "div",
+            "type": "f64",
+            "a": {
+             "op": "call_keyed",
+             "type": "f64",
+             "name": "fund_expense_rate",
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "p": "r"
+            },
+            "b": {
+             "op": "const",
+             "type": "f64",
+             "value": 12.0,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "local",
+          "type": "f64",
+          "name": "rate",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "lt",
+      "type": "bool",
+      "a": {
+       "op": "const",
+       "type": "i64",
+       "value": 4
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "i64",
+       "name": "subaccount_count"
+      }
+     },
+     "then": [
+      {
+       "s": "let",
+       "name": "i",
+       "x": {
+        "op": "call_keyed",
+        "type": "i64",
+        "name": "subaccount_id",
+        "args": [
+         {
+          "op": "const",
+          "type": "i64",
+          "value": 4
+         }
+        ]
+       }
+      },
+      {
+       "s": "let",
+       "name": "total",
+       "x": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "total",
+         "p": "r"
+        },
+        "b": {
+         "op": "mul",
+         "type": "f64",
+         "a": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "mul",
+           "type": "f64",
+           "a": {
+            "op": "cur",
+            "type": "f64",
+            "name": "sa_pos_at_4_BEF_INV",
+            "p": "r"
+           },
+           "b": {
+            "op": "add",
+            "type": "f64",
+            "a": {
+             "op": "const",
+             "type": "f64",
+             "value": 1.0,
+             "p": "r"
+            },
+            "b": {
+             "op": "call_pure",
+             "type": "f64",
+             "name": "inv_return_mth_any",
+             "t": {
+              "op": "month",
+              "type": "i64"
+             },
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "cached": false,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "b": {
+           "op": "sub",
+           "type": "f64",
+           "a": {
+            "op": "const",
+            "type": "f64",
+            "value": 1.0,
+            "p": "r"
+           },
+           "b": {
+            "op": "div",
+            "type": "f64",
+            "a": {
+             "op": "call_keyed",
+             "type": "f64",
+             "name": "fund_expense_rate",
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "p": "r"
+            },
+            "b": {
+             "op": "const",
+             "type": "f64",
+             "value": 12.0,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "local",
+          "type": "f64",
+          "name": "rate",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "lt",
+      "type": "bool",
+      "a": {
+       "op": "const",
+       "type": "i64",
+       "value": 5
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "i64",
+       "name": "subaccount_count"
+      }
+     },
+     "then": [
+      {
+       "s": "let",
+       "name": "i",
+       "x": {
+        "op": "call_keyed",
+        "type": "i64",
+        "name": "subaccount_id",
+        "args": [
+         {
+          "op": "const",
+          "type": "i64",
+          "value": 5
+         }
+        ]
+       }
+      },
+      {
+       "s": "let",
+       "name": "total",
+       "x": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "total",
+         "p": "r"
+        },
+        "b": {
+         "op": "mul",
+         "type": "f64",
+         "a": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "mul",
+           "type": "f64",
+           "a": {
+            "op": "cur",
+            "type": "f64",
+            "name": "sa_pos_at_5_BEF_INV",
+            "p": "r"
+           },
+           "b": {
+            "op": "add",
+            "type": "f64",
+            "a": {
+             "op": "const",
+             "type": "f64",
+             "value": 1.0,
+             "p": "r"
+            },
+            "b": {
+             "op": "call_pure",
+             "type": "f64",
+             "name": "inv_return_mth_any",
+             "t": {
+              "op": "month",
+              "type": "i64"
+             },
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "cached": false,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "b": {
+           "op": "sub",
+           "type": "f64",
+           "a": {
+            "op": "const",
+            "type": "f64",
+            "value": 1.0,
+            "p": "r"
+           },
+           "b": {
+            "op": "div",
+            "type": "f64",
+            "a": {
+             "op": "call_keyed",
+             "type": "f64",
+             "name": "fund_expense_rate",
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "p": "r"
+            },
+            "b": {
+             "op": "const",
+             "type": "f64",
+             "value": 12.0,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "local",
+          "type": "f64",
+          "name": "rate",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "lt",
+      "type": "bool",
+      "a": {
+       "op": "const",
+       "type": "i64",
+       "value": 6
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "i64",
+       "name": "subaccount_count"
+      }
+     },
+     "then": [
+      {
+       "s": "let",
+       "name": "i",
+       "x": {
+        "op": "call_keyed",
+        "type": "i64",
+        "name": "subaccount_id",
+        "args": [
+         {
+          "op": "const",
+          "type": "i64",
+          "value": 6
+         }
+        ]
+       }
+      },
+      {
+       "s": "let",
+       "name": "total",
+       "x": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "total",
+         "p": "r"
+        },
+        "b": {
+         "op": "mul",
+         "type": "f64",
+         "a": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "mul",
+           "type": "f64",
+           "a": {
+            "op": "cur",
+            "type": "f64",
+            "name": "sa_pos_at_6_BEF_INV",
+            "p": "r"
+           },
+           "b": {
+            "op": "add",
+            "type": "f64",
+            "a": {
+             "op": "const",
+             "type": "f64",
+             "value": 1.0,
+             "p": "r"
+            },
+            "b": {
+             "op": "call_pure",
+             "type": "f64",
+             "name": "inv_return_mth_any",
+             "t": {
+              "op": "month",
+              "type": "i64"
+             },
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "cached": false,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "b": {
+           "op": "sub",
+           "type": "f64",
+           "a": {
+            "op": "const",
+            "type": "f64",
+            "value": 1.0,
+            "p": "r"
+           },
+           "b": {
+            "op": "div",
+            "type": "f64",
+            "a": {
+             "op": "call_keyed",
+             "type": "f64",
+             "name": "fund_expense_rate",
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "p": "r"
+            },
+            "b": {
+             "op": "const",
+             "type": "f64",
+             "value": 12.0,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "local",
+          "type": "f64",
+          "name": "rate",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "lt",
+      "type": "bool",
+      "a": {
+       "op": "const",
+       "type": "i64",
+       "value": 7
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "i64",
+       "name": "subaccount_count"
+      }
+     },
+     "then": [
+      {
+       "s": "let",
+       "name": "i",
+       "x": {
+        "op": "call_keyed",
+        "type": "i64",
+        "name": "subaccount_id",
+        "args": [
+         {
+          "op": "const",
+          "type": "i64",
+          "value": 7
+         }
+        ]
+       }
+      },
+      {
+       "s": "let",
+       "name": "total",
+       "x": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "total",
+         "p": "r"
+        },
+        "b": {
+         "op": "mul",
+         "type": "f64",
+         "a": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "mul",
+           "type": "f64",
+           "a": {
+            "op": "cur",
+            "type": "f64",
+            "name": "sa_pos_at_7_BEF_INV",
+            "p": "r"
+           },
+           "b": {
+            "op": "add",
+            "type": "f64",
+            "a": {
+             "op": "const",
+             "type": "f64",
+             "value": 1.0,
+             "p": "r"
+            },
+            "b": {
+             "op": "call_pure",
+             "type": "f64",
+             "name": "inv_return_mth_any",
+             "t": {
+              "op": "month",
+              "type": "i64"
+             },
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "cached": false,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "b": {
+           "op": "sub",
+           "type": "f64",
+           "a": {
+            "op": "const",
+            "type": "f64",
+            "value": 1.0,
+            "p": "r"
+           },
+           "b": {
+            "op": "div",
+            "type": "f64",
+            "a": {
+             "op": "call_keyed",
+             "type": "f64",
+             "name": "fund_expense_rate",
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "p": "r"
+            },
+            "b": {
+             "op": "const",
+             "type": "f64",
+             "value": 12.0,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "local",
+          "type": "f64",
+          "name": "rate",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "lt",
+      "type": "bool",
+      "a": {
+       "op": "const",
+       "type": "i64",
+       "value": 8
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "i64",
+       "name": "subaccount_count"
+      }
+     },
+     "then": [
+      {
+       "s": "let",
+       "name": "i",
+       "x": {
+        "op": "call_keyed",
+        "type": "i64",
+        "name": "subaccount_id",
+        "args": [
+         {
+          "op": "const",
+          "type": "i64",
+          "value": 8
+         }
+        ]
+       }
+      },
+      {
+       "s": "let",
+       "name": "total",
+       "x": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "total",
+         "p": "r"
+        },
+        "b": {
+         "op": "mul",
+         "type": "f64",
+         "a": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "mul",
+           "type": "f64",
+           "a": {
+            "op": "cur",
+            "type": "f64",
+            "name": "sa_pos_at_8_BEF_INV",
+            "p": "r"
+           },
+           "b": {
+            "op": "add",
+            "type": "f64",
+            "a": {
+             "op": "const",
+             "type": "f64",
+             "value": 1.0,
+             "p": "r"
+            },
+            "b": {
+             "op": "call_pure",
+             "type": "f64",
+             "name": "inv_return_mth_any",
+             "t": {
+              "op": "month",
+              "type": "i64"
+             },
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "cached": false,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "b": {
+           "op": "sub",
+           "type": "f64",
+           "a": {
+            "op": "const",
+            "type": "f64",
+            "value": 1.0,
+            "p": "r"
+           },
+           "b": {
+            "op": "div",
+            "type": "f64",
+            "a": {
+             "op": "call_keyed",
+             "type": "f64",
+             "name": "fund_expense_rate",
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "p": "r"
+            },
+            "b": {
+             "op": "const",
+             "type": "f64",
+             "value": 12.0,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "local",
+          "type": "f64",
+          "name": "rate",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "s": "return",
+     "x": {
+      "op": "local",
+      "type": "f64",
+      "name": "total",
+      "p": "r"
+     }
+    }
+   ]
+  }
+ ],
+ "new_stmts": [
+  {
+   "s": "if",
+   "c": {
+    "op": "or",
+    "type": "bool",
+    "args": [
+     {
+      "op": "not",
+      "type": "bool",
+      "x": {
+       "op": "cur",
+       "type": "bool",
+       "name": "is_active"
+      }
+     },
+     {
+      "op": "cur",
+      "type": "bool",
+      "name": "depleted_open"
+     }
+    ]
+   },
+   "then": [
+    {
+     "s": "return",
+     "x": {
+      "op": "const",
+      "type": "f64",
+      "value": 0.0,
+      "p": "r"
+     }
+    }
+   ],
+   "else": [
+    {
+     "s": "let",
+     "name": "rate",
+     "x": {
+      "op": "const",
+      "type": "f64",
+      "value": 0.0010833333333333335,
+      "p": "r"
+     }
+    },
+    {
+     "s": "let",
+     "name": "total",
+     "x": {
+      "op": "const",
+      "type": "f64",
+      "value": 0.0,
+      "p": "r"
+     }
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "lt",
+      "type": "bool",
+      "a": {
+       "op": "const",
+       "type": "i64",
+       "value": 0
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "i64",
+       "name": "subaccount_count"
+      }
+     },
+     "then": [
+      {
+       "s": "let",
+       "name": "i",
+       "x": {
+        "op": "call_keyed",
+        "type": "i64",
+        "name": "subaccount_id",
+        "args": [
+         {
+          "op": "const",
+          "type": "i64",
+          "value": 0
+         }
+        ]
+       }
+      },
+      {
+       "s": "let",
+       "name": "total",
+       "x": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "total",
+         "p": "r"
+        },
+        "b": {
+         "op": "mul",
+         "type": "f64",
+         "a": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "add",
+           "type": "f64",
+           "a": {
+            "op": "cur",
+            "type": "f64",
+            "name": "sa_pos_at_0_BEF_INV",
+            "p": "r"
+           },
+           "b": {
+            "op": "mul",
+            "type": "f64",
+            "a": {
+             "op": "cur",
+             "type": "f64",
+             "name": "sa_pos_at_0_BEF_INV",
+             "p": "r"
+            },
+            "b": {
+             "op": "call_pure",
+             "type": "f64",
+             "name": "inv_return_mth_any",
+             "t": {
+              "op": "month",
+              "type": "i64"
+             },
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "cached": false,
+             "p": "r"
+            }
+           }
+          },
+          "b": {
+           "op": "sub",
+           "type": "f64",
+           "a": {
+            "op": "const",
+            "type": "f64",
+            "value": 1.0,
+            "p": "r"
+           },
+           "b": {
+            "op": "div",
+            "type": "f64",
+            "a": {
+             "op": "call_keyed",
+             "type": "f64",
+             "name": "fund_expense_rate",
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "p": "r"
+            },
+            "b": {
+             "op": "const",
+             "type": "f64",
+             "value": 12.0,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "local",
+          "type": "f64",
+          "name": "rate",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "lt",
+      "type": "bool",
+      "a": {
+       "op": "const",
+       "type": "i64",
+       "value": 1
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "i64",
+       "name": "subaccount_count"
+      }
+     },
+     "then": [
+      {
+       "s": "let",
+       "name": "i",
+       "x": {
+        "op": "call_keyed",
+        "type": "i64",
+        "name": "subaccount_id",
+        "args": [
+         {
+          "op": "const",
+          "type": "i64",
+          "value": 1
+         }
+        ]
+       }
+      },
+      {
+       "s": "let",
+       "name": "total",
+       "x": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "total",
+         "p": "r"
+        },
+        "b": {
+         "op": "mul",
+         "type": "f64",
+         "a": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "add",
+           "type": "f64",
+           "a": {
+            "op": "cur",
+            "type": "f64",
+            "name": "sa_pos_at_1_BEF_INV",
+            "p": "r"
+           },
+           "b": {
+            "op": "mul",
+            "type": "f64",
+            "a": {
+             "op": "cur",
+             "type": "f64",
+             "name": "sa_pos_at_1_BEF_INV",
+             "p": "r"
+            },
+            "b": {
+             "op": "call_pure",
+             "type": "f64",
+             "name": "inv_return_mth_any",
+             "t": {
+              "op": "month",
+              "type": "i64"
+             },
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "cached": false,
+             "p": "r"
+            }
+           }
+          },
+          "b": {
+           "op": "sub",
+           "type": "f64",
+           "a": {
+            "op": "const",
+            "type": "f64",
+            "value": 1.0,
+            "p": "r"
+           },
+           "b": {
+            "op": "div",
+            "type": "f64",
+            "a": {
+             "op": "call_keyed",
+             "type": "f64",
+             "name": "fund_expense_rate",
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "p": "r"
+            },
+            "b": {
+             "op": "const",
+             "type": "f64",
+             "value": 12.0,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "local",
+          "type": "f64",
+          "name": "rate",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "lt",
+      "type": "bool",
+      "a": {
+       "op": "const",
+       "type": "i64",
+       "value": 2
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "i64",
+       "name": "subaccount_count"
+      }
+     },
+     "then": [
+      {
+       "s": "let",
+       "name": "i",
+       "x": {
+        "op": "call_keyed",
+        "type": "i64",
+        "name": "subaccount_id",
+        "args": [
+         {
+          "op": "const",
+          "type": "i64",
+          "value": 2
+         }
+        ]
+       }
+      },
+      {
+       "s": "let",
+       "name": "total",
+       "x": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "total",
+         "p": "r"
+        },
+        "b": {
+         "op": "mul",
+         "type": "f64",
+         "a": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "add",
+           "type": "f64",
+           "a": {
+            "op": "cur",
+            "type": "f64",
+            "name": "sa_pos_at_2_BEF_INV",
+            "p": "r"
+           },
+           "b": {
+            "op": "mul",
+            "type": "f64",
+            "a": {
+             "op": "cur",
+             "type": "f64",
+             "name": "sa_pos_at_2_BEF_INV",
+             "p": "r"
+            },
+            "b": {
+             "op": "call_pure",
+             "type": "f64",
+             "name": "inv_return_mth_any",
+             "t": {
+              "op": "month",
+              "type": "i64"
+             },
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "cached": false,
+             "p": "r"
+            }
+           }
+          },
+          "b": {
+           "op": "sub",
+           "type": "f64",
+           "a": {
+            "op": "const",
+            "type": "f64",
+            "value": 1.0,
+            "p": "r"
+           },
+           "b": {
+            "op": "div",
+            "type": "f64",
+            "a": {
+             "op": "call_keyed",
+             "type": "f64",
+             "name": "fund_expense_rate",
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "p": "r"
+            },
+            "b": {
+             "op": "const",
+             "type": "f64",
+             "value": 12.0,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "local",
+          "type": "f64",
+          "name": "rate",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "lt",
+      "type": "bool",
+      "a": {
+       "op": "const",
+       "type": "i64",
+       "value": 3
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "i64",
+       "name": "subaccount_count"
+      }
+     },
+     "then": [
+      {
+       "s": "let",
+       "name": "i",
+       "x": {
+        "op": "call_keyed",
+        "type": "i64",
+        "name": "subaccount_id",
+        "args": [
+         {
+          "op": "const",
+          "type": "i64",
+          "value": 3
+         }
+        ]
+       }
+      },
+      {
+       "s": "let",
+       "name": "total",
+       "x": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "total",
+         "p": "r"
+        },
+        "b": {
+         "op": "mul",
+         "type": "f64",
+         "a": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "add",
+           "type": "f64",
+           "a": {
+            "op": "cur",
+            "type": "f64",
+            "name": "sa_pos_at_3_BEF_INV",
+            "p": "r"
+           },
+           "b": {
+            "op": "mul",
+            "type": "f64",
+            "a": {
+             "op": "cur",
+             "type": "f64",
+             "name": "sa_pos_at_3_BEF_INV",
+             "p": "r"
+            },
+            "b": {
+             "op": "call_pure",
+             "type": "f64",
+             "name": "inv_return_mth_any",
+             "t": {
+              "op": "month",
+              "type": "i64"
+             },
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "cached": false,
+             "p": "r"
+            }
+           }
+          },
+          "b": {
+           "op": "sub",
+           "type": "f64",
+           "a": {
+            "op": "const",
+            "type": "f64",
+            "value": 1.0,
+            "p": "r"
+           },
+           "b": {
+            "op": "div",
+            "type": "f64",
+            "a": {
+             "op": "call_keyed",
+             "type": "f64",
+             "name": "fund_expense_rate",
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "p": "r"
+            },
+            "b": {
+             "op": "const",
+             "type": "f64",
+             "value": 12.0,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "local",
+          "type": "f64",
+          "name": "rate",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "lt",
+      "type": "bool",
+      "a": {
+       "op": "const",
+       "type": "i64",
+       "value": 4
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "i64",
+       "name": "subaccount_count"
+      }
+     },
+     "then": [
+      {
+       "s": "let",
+       "name": "i",
+       "x": {
+        "op": "call_keyed",
+        "type": "i64",
+        "name": "subaccount_id",
+        "args": [
+         {
+          "op": "const",
+          "type": "i64",
+          "value": 4
+         }
+        ]
+       }
+      },
+      {
+       "s": "let",
+       "name": "total",
+       "x": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "total",
+         "p": "r"
+        },
+        "b": {
+         "op": "mul",
+         "type": "f64",
+         "a": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "add",
+           "type": "f64",
+           "a": {
+            "op": "cur",
+            "type": "f64",
+            "name": "sa_pos_at_4_BEF_INV",
+            "p": "r"
+           },
+           "b": {
+            "op": "mul",
+            "type": "f64",
+            "a": {
+             "op": "cur",
+             "type": "f64",
+             "name": "sa_pos_at_4_BEF_INV",
+             "p": "r"
+            },
+            "b": {
+             "op": "call_pure",
+             "type": "f64",
+             "name": "inv_return_mth_any",
+             "t": {
+              "op": "month",
+              "type": "i64"
+             },
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "cached": false,
+             "p": "r"
+            }
+           }
+          },
+          "b": {
+           "op": "sub",
+           "type": "f64",
+           "a": {
+            "op": "const",
+            "type": "f64",
+            "value": 1.0,
+            "p": "r"
+           },
+           "b": {
+            "op": "div",
+            "type": "f64",
+            "a": {
+             "op": "call_keyed",
+             "type": "f64",
+             "name": "fund_expense_rate",
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "p": "r"
+            },
+            "b": {
+             "op": "const",
+             "type": "f64",
+             "value": 12.0,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "local",
+          "type": "f64",
+          "name": "rate",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "lt",
+      "type": "bool",
+      "a": {
+       "op": "const",
+       "type": "i64",
+       "value": 5
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "i64",
+       "name": "subaccount_count"
+      }
+     },
+     "then": [
+      {
+       "s": "let",
+       "name": "i",
+       "x": {
+        "op": "call_keyed",
+        "type": "i64",
+        "name": "subaccount_id",
+        "args": [
+         {
+          "op": "const",
+          "type": "i64",
+          "value": 5
+         }
+        ]
+       }
+      },
+      {
+       "s": "let",
+       "name": "total",
+       "x": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "total",
+         "p": "r"
+        },
+        "b": {
+         "op": "mul",
+         "type": "f64",
+         "a": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "add",
+           "type": "f64",
+           "a": {
+            "op": "cur",
+            "type": "f64",
+            "name": "sa_pos_at_5_BEF_INV",
+            "p": "r"
+           },
+           "b": {
+            "op": "mul",
+            "type": "f64",
+            "a": {
+             "op": "cur",
+             "type": "f64",
+             "name": "sa_pos_at_5_BEF_INV",
+             "p": "r"
+            },
+            "b": {
+             "op": "call_pure",
+             "type": "f64",
+             "name": "inv_return_mth_any",
+             "t": {
+              "op": "month",
+              "type": "i64"
+             },
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "cached": false,
+             "p": "r"
+            }
+           }
+          },
+          "b": {
+           "op": "sub",
+           "type": "f64",
+           "a": {
+            "op": "const",
+            "type": "f64",
+            "value": 1.0,
+            "p": "r"
+           },
+           "b": {
+            "op": "div",
+            "type": "f64",
+            "a": {
+             "op": "call_keyed",
+             "type": "f64",
+             "name": "fund_expense_rate",
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "p": "r"
+            },
+            "b": {
+             "op": "const",
+             "type": "f64",
+             "value": 12.0,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "local",
+          "type": "f64",
+          "name": "rate",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "lt",
+      "type": "bool",
+      "a": {
+       "op": "const",
+       "type": "i64",
+       "value": 6
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "i64",
+       "name": "subaccount_count"
+      }
+     },
+     "then": [
+      {
+       "s": "let",
+       "name": "i",
+       "x": {
+        "op": "call_keyed",
+        "type": "i64",
+        "name": "subaccount_id",
+        "args": [
+         {
+          "op": "const",
+          "type": "i64",
+          "value": 6
+         }
+        ]
+       }
+      },
+      {
+       "s": "let",
+       "name": "total",
+       "x": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "total",
+         "p": "r"
+        },
+        "b": {
+         "op": "mul",
+         "type": "f64",
+         "a": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "add",
+           "type": "f64",
+           "a": {
+            "op": "cur",
+            "type": "f64",
+            "name": "sa_pos_at_6_BEF_INV",
+            "p": "r"
+           },
+           "b": {
+            "op": "mul",
+            "type": "f64",
+            "a": {
+             "op": "cur",
+             "type": "f64",
+             "name": "sa_pos_at_6_BEF_INV",
+             "p": "r"
+            },
+            "b": {
+             "op": "call_pure",
+             "type": "f64",
+             "name": "inv_return_mth_any",
+             "t": {
+              "op": "month",
+              "type": "i64"
+             },
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "cached": false,
+             "p": "r"
+            }
+           }
+          },
+          "b": {
+           "op": "sub",
+           "type": "f64",
+           "a": {
+            "op": "const",
+            "type": "f64",
+            "value": 1.0,
+            "p": "r"
+           },
+           "b": {
+            "op": "div",
+            "type": "f64",
+            "a": {
+             "op": "call_keyed",
+             "type": "f64",
+             "name": "fund_expense_rate",
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "p": "r"
+            },
+            "b": {
+             "op": "const",
+             "type": "f64",
+             "value": 12.0,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "local",
+          "type": "f64",
+          "name": "rate",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "lt",
+      "type": "bool",
+      "a": {
+       "op": "const",
+       "type": "i64",
+       "value": 7
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "i64",
+       "name": "subaccount_count"
+      }
+     },
+     "then": [
+      {
+       "s": "let",
+       "name": "i",
+       "x": {
+        "op": "call_keyed",
+        "type": "i64",
+        "name": "subaccount_id",
+        "args": [
+         {
+          "op": "const",
+          "type": "i64",
+          "value": 7
+         }
+        ]
+       }
+      },
+      {
+       "s": "let",
+       "name": "total",
+       "x": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "total",
+         "p": "r"
+        },
+        "b": {
+         "op": "mul",
+         "type": "f64",
+         "a": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "add",
+           "type": "f64",
+           "a": {
+            "op": "cur",
+            "type": "f64",
+            "name": "sa_pos_at_7_BEF_INV",
+            "p": "r"
+           },
+           "b": {
+            "op": "mul",
+            "type": "f64",
+            "a": {
+             "op": "cur",
+             "type": "f64",
+             "name": "sa_pos_at_7_BEF_INV",
+             "p": "r"
+            },
+            "b": {
+             "op": "call_pure",
+             "type": "f64",
+             "name": "inv_return_mth_any",
+             "t": {
+              "op": "month",
+              "type": "i64"
+             },
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "cached": false,
+             "p": "r"
+            }
+           }
+          },
+          "b": {
+           "op": "sub",
+           "type": "f64",
+           "a": {
+            "op": "const",
+            "type": "f64",
+            "value": 1.0,
+            "p": "r"
+           },
+           "b": {
+            "op": "div",
+            "type": "f64",
+            "a": {
+             "op": "call_keyed",
+             "type": "f64",
+             "name": "fund_expense_rate",
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "p": "r"
+            },
+            "b": {
+             "op": "const",
+             "type": "f64",
+             "value": 12.0,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "local",
+          "type": "f64",
+          "name": "rate",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "lt",
+      "type": "bool",
+      "a": {
+       "op": "const",
+       "type": "i64",
+       "value": 8
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "i64",
+       "name": "subaccount_count"
+      }
+     },
+     "then": [
+      {
+       "s": "let",
+       "name": "i",
+       "x": {
+        "op": "call_keyed",
+        "type": "i64",
+        "name": "subaccount_id",
+        "args": [
+         {
+          "op": "const",
+          "type": "i64",
+          "value": 8
+         }
+        ]
+       }
+      },
+      {
+       "s": "let",
+       "name": "total",
+       "x": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "total",
+         "p": "r"
+        },
+        "b": {
+         "op": "mul",
+         "type": "f64",
+         "a": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "add",
+           "type": "f64",
+           "a": {
+            "op": "cur",
+            "type": "f64",
+            "name": "sa_pos_at_8_BEF_INV",
+            "p": "r"
+           },
+           "b": {
+            "op": "mul",
+            "type": "f64",
+            "a": {
+             "op": "cur",
+             "type": "f64",
+             "name": "sa_pos_at_8_BEF_INV",
+             "p": "r"
+            },
+            "b": {
+             "op": "call_pure",
+             "type": "f64",
+             "name": "inv_return_mth_any",
+             "t": {
+              "op": "month",
+              "type": "i64"
+             },
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "cached": false,
+             "p": "r"
+            }
+           }
+          },
+          "b": {
+           "op": "sub",
+           "type": "f64",
+           "a": {
+            "op": "const",
+            "type": "f64",
+            "value": 1.0,
+            "p": "r"
+           },
+           "b": {
+            "op": "div",
+            "type": "f64",
+            "a": {
+             "op": "call_keyed",
+             "type": "f64",
+             "name": "fund_expense_rate",
+             "args": [
+              {
+               "op": "local",
+               "type": "i64",
+               "name": "i"
+              }
+             ],
+             "p": "r"
+            },
+            "b": {
+             "op": "const",
+             "type": "f64",
+             "value": 12.0,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "local",
+          "type": "f64",
+          "name": "rate",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      }
+     ],
+     "else": []
+    },
+    {
+     "s": "return",
+     "x": {
+      "op": "local",
+      "type": "f64",
+      "name": "total",
+      "p": "r"
+     }
+    }
+   ]
+  }
+ ]
+}

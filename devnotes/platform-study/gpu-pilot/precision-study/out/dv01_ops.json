@@ -1,0 +1,73 @@
+{
+ "bump_13_items_f32": {
+  "value_ops_per_projection_month": 1562.4009566221343,
+  "transcendental_per_projection_month": 93.48490846115784,
+  "tangent_elem_ops_per_projection_month": 0.0,
+  "by_kind_per_projection_month": {
+   "add32": 161.994,
+   "cast32": 165.638,
+   "div32": 6.217,
+   "div_checked32": 126.154,
+   "max32": 108.327,
+   "min32": 23.969,
+   "mul32": 425.005,
+   "pow32": 93.485,
+   "select32": 64.936,
+   "sub32": 386.676
+  }
+ },
+ "bump_13_items_f32_stable": {
+  "value_ops_per_projection_month": 1859.272802243114,
+  "transcendental_per_projection_month": 138.70212765957447,
+  "tangent_elem_ops_per_projection_month": 0.0,
+  "by_kind_per_projection_month": {
+   "add32": 233.31,
+   "add_comp32": 13.0,
+   "cast32": 165.638,
+   "div32": 6.217,
+   "div_checked32": 126.154,
+   "exp32": 6.217,
+   "expm132": 39.0,
+   "log1p32": 45.217,
+   "max32": 108.327,
+   "min32": 23.969,
+   "mul32": 534.408,
+   "neg32": 58.217,
+   "pow32": 48.268,
+   "select32": 64.936,
+   "sub32": 386.395
+  }
+ },
+ "one_item_f32": {
+  "value_ops_per_projection_month": 97.59557974600033,
+  "transcendental_per_projection_month": 6.223981527296718,
+  "tangent_elem_ops_per_projection_month": 0.0,
+  "by_kind_per_projection_month": {
+   "add32": 11.983,
+   "cast32": 2.891,
+   "div_checked32": 4.779,
+   "max32": 3.886,
+   "min32": 1.844,
+   "mul32": 31.265,
+   "pow32": 6.224,
+   "select32": 4.995,
+   "sub32": 29.729
+  }
+ },
+ "tangent_f32": {
+  "value_ops_per_projection_month": 97.59557974600033,
+  "transcendental_per_projection_month": 6.223981527296718,
+  "tangent_elem_ops_per_projection_month": 832.3424047501237,
+  "by_kind_per_projection_month": {
+   "add32": 11.983,
+   "cast32": 2.891,
+   "div_checked32": 4.779,
+   "max32": 3.886,
+   "min32": 1.844,
+   "mul32": 31.265,
+   "pow32": 6.224,
+   "select32": 4.995,
+   "sub32": 29.729
+  }
+ }
+}

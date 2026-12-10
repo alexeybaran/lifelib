@@ -5,7 +5,7 @@ Single-level models: f64 reference and candidate on both books (shipped, timing)
 DV01: f64 bump-and-revalue reference and candidate, both books (shipped, twins1050), close -1 (the scored close),
 the owner's new target (total DV01 and total CS01 at the first close, each within 0.5%).
 """
-import json, os, sys, time, traceback
+import json, os, pickle, sys, time, traceback
 from multiprocessing import Pool
 import numpy as np
 
@@ -71,8 +71,15 @@ def dv01_job(spec):
         S0, _ = R.load_schedule(spec["model"])
         out = {"name": spec["name"], "model": spec["model"], "transforms": counts, "books": {}}
         for book in spec.get("books", ("shipped", "twins1050")):
-            ref = R.run_dv01(S0, idir, {"prec": "f64"}, book=book, closes=[-1], shock_bp=spec.get("ref_shock_bp",
-                                                                                             spec.get("shock_bp")))
+            rsb = spec.get("ref_shock_bp", spec.get("shock_bp"))
+            cache = os.path.join(WORK, "dv01ref", f"{spec['model']}_{book}_{rsb}.pkl")
+            if os.path.isfile(cache):
+                ref = pickle.load(open(cache, "rb"))
+            else:
+                ref = R.run_dv01(S0, idir, {"prec": "f64"}, book=book, closes=[-1], shock_bp=rsb)
+                ref.pop("items", None)
+                os.makedirs(os.path.dirname(cache), exist_ok=True)
+                pickle.dump(ref, open(cache + ".tmp%d" % os.getpid(), "wb")); os.replace(cache + ".tmp%d" % os.getpid(), cache)
             cand = R.run_dv01(S, idir, spec["mode"], book=book, closes=[-1], shock_bp=spec.get("shock_bp"))
             if spec["mode"].get("tangent"):
                 h = spec.get("h") or S0.get("variant", {}).get("shock_bp", 1e-4)
@@ -94,7 +101,9 @@ def dv01_job(spec):
 
 
 def job(spec):
-    return dv01_job(spec) if spec["model"].startswith("dv01") else single_job(spec)
+    r = dv01_job(spec) if spec["model"].startswith("dv01") else single_job(spec)
+    r["group"] = spec["group"]
+    return r
 
 
 def bodies_f(S):
@@ -165,6 +174,33 @@ def groups():
                                  "tangent": True}, "ref_shock_bp": bp * 1e-4, "h": bp * 1e-4})
         G["shock_sweep"].append({"name": f"tangentf32_vs_bump{bp}", "model": "dv01", "mode": {"prec": "f32",
                                  "tangent": True}, "ref_shock_bp": bp * 1e-4, "h": bp * 1e-4})
+    # method 7: market functions (shared by all policies) tabulated in float64 and read as float32: every body
+    # single except the market's (body-level precision)
+    G["tabulate"] = []
+    for dm in ("dv01", "dv01_25bp"):
+        S, _ = R.load_schedule(dm)
+        mk = {"mkt_price", "mkt_rate", "mkt_base_price", "mkt_esg", "mkt_shock_weight", "mkt_affected", "renewal_quote",
+              "market_rate"}
+        allb = set(bodies_f(S["levels"][0]["schedule"])) | set(bodies_f(S))
+        G["tabulate"].append({"name": f"{dm}_market_tabulated", "model": dm, "mode": {"single": allb - mk}})
+        G["tabulate"].append({"name": f"{dm}_market_tabulated+kahan", "model": dm, "mode": {"single": allb - mk},
+                              "transforms": ["kahan_pv"]})
+    # smallest changes, and each rewrite site alone
+    G["min"] = [
+        {"name": "myga_cr_mth+av_growth", "model": "myga", "mode": {"prec": "f32"},
+         "transforms": ["stable_rates@credit_rate_mth", "excess_growth@av_pp"], "count": True},
+        {"name": "myga_av_growth", "model": "myga", "mode": {"prec": "f32"}, "transforms": ["excess_growth@av_pp"]},
+        {"name": "myga_cr_mth", "model": "myga", "mode": {"prec": "f32"}, "transforms": ["stable_rates@credit_rate_mth"]},
+        {"name": "ulsg_sg_rate_fold", "model": "ulsg", "mode": {"prec": "f32"}, "transforms": ["stable_rates@sg_rate_mth"],
+         "count": True},
+        {"name": "f64_myga_cr_mth+av_growth", "model": "myga", "mode": {"prec": "f64"},
+         "transforms": ["stable_rates@credit_rate_mth", "excess_growth@av_pp"]},
+    ]
+    for m in ("va", "myga"):
+        rw = json.load(open(os.path.join(HERE, "rewrites", f"{m}_rewrites.json")))
+        for b in sorted({r["body"] for r in rw if r["rewrite"] == "excess_growth"}):
+            G["min"].append({"name": f"{m}_growth@{b}", "model": m, "mode": {"prec": "f32"},
+                             "transforms": [f"excess_growth@{b}"]})
     return G
 
 
@@ -179,7 +215,7 @@ if __name__ == "__main__":
     t0 = time.time()
     with Pool(4) as pool:
         for r in pool.imap_unordered(job, specs):
-            g = [s["group"] for s in specs if s["name"] == r["name"]][0]
+            g = r["group"]
             path = os.path.join(OUT, f"exp_{g}.json")
             allr = json.load(open(path)) if os.path.isfile(path) else {}
             allr[r["name"]] = r

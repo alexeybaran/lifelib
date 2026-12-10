@@ -1,0 +1,170 @@
+[
+ {
+  "rewrite": "stable_rates",
+  "body": "mort_rate_mth",
+  "original": "(1.0 - ((1.0 - mort_rate) ** 0.08333333333333333))",
+  "new": "neg(expm1((log1p(neg(mort_rate)) * 0.08333333333333333)))"
+ },
+ {
+  "rewrite": "stable_rates",
+  "body": "lapse_rate_mth",
+  "original": "(1.0 - ((1.0 - lapse_rate) ** 0.08333333333333333))",
+  "new": "neg(expm1((log1p(neg(lapse_rate)) * 0.08333333333333333)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "unit_growth_any",
+  "original": "((1.0 + inv_return_mth_any(..)) * (1.0 - (fund_expense_rate(..) / 12.0)))",
+  "new": "((1.0 - (fund_expense_rate(..) / 12.0)) + ((1.0 - (fund_expense_rate(..) / 12.0)) * inv_return_mth_any(..)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "prem_to_av_pp",
+  "original": "(premium_pp * (1.0 - premium_tax_rate))",
+  "new": "(premium_pp - (premium_pp * premium_tax_rate))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "fund_expense_pp",
+  "original": "(sa_pos_at_0_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+  "new": "(sa_pos_at_0_BEF_INV + (sa_pos_at_0_BEF_INV * inv_return_mth_any(..)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "fund_expense_pp",
+  "original": "(sa_pos_at_1_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+  "new": "(sa_pos_at_1_BEF_INV + (sa_pos_at_1_BEF_INV * inv_return_mth_any(..)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "fund_expense_pp",
+  "original": "(sa_pos_at_2_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+  "new": "(sa_pos_at_2_BEF_INV + (sa_pos_at_2_BEF_INV * inv_return_mth_any(..)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "fund_expense_pp",
+  "original": "(sa_pos_at_3_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+  "new": "(sa_pos_at_3_BEF_INV + (sa_pos_at_3_BEF_INV * inv_return_mth_any(..)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "fund_expense_pp",
+  "original": "(sa_pos_at_4_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+  "new": "(sa_pos_at_4_BEF_INV + (sa_pos_at_4_BEF_INV * inv_return_mth_any(..)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "fund_expense_pp",
+  "original": "(sa_pos_at_5_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+  "new": "(sa_pos_at_5_BEF_INV + (sa_pos_at_5_BEF_INV * inv_return_mth_any(..)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "fund_expense_pp",
+  "original": "(sa_pos_at_6_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+  "new": "(sa_pos_at_6_BEF_INV + (sa_pos_at_6_BEF_INV * inv_return_mth_any(..)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "fund_expense_pp",
+  "original": "(sa_pos_at_7_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+  "new": "(sa_pos_at_7_BEF_INV + (sa_pos_at_7_BEF_INV * inv_return_mth_any(..)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "fund_expense_pp",
+  "original": "(sa_pos_at_8_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+  "new": "(sa_pos_at_8_BEF_INV + (sa_pos_at_8_BEF_INV * inv_return_mth_any(..)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "asset_charge_pp",
+  "original": "(sa_pos_at_0_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+  "new": "(sa_pos_at_0_BEF_INV + (sa_pos_at_0_BEF_INV * inv_return_mth_any(..)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "asset_charge_pp",
+  "original": "(sa_pos_at_1_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+  "new": "(sa_pos_at_1_BEF_INV + (sa_pos_at_1_BEF_INV * inv_return_mth_any(..)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "asset_charge_pp",
+  "original": "(sa_pos_at_2_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+  "new": "(sa_pos_at_2_BEF_INV + (sa_pos_at_2_BEF_INV * inv_return_mth_any(..)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "asset_charge_pp",
+  "original": "(sa_pos_at_3_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+  "new": "(sa_pos_at_3_BEF_INV + (sa_pos_at_3_BEF_INV * inv_return_mth_any(..)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "asset_charge_pp",
+  "original": "(sa_pos_at_4_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+  "new": "(sa_pos_at_4_BEF_INV + (sa_pos_at_4_BEF_INV * inv_return_mth_any(..)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "asset_charge_pp",
+  "original": "(sa_pos_at_5_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+  "new": "(sa_pos_at_5_BEF_INV + (sa_pos_at_5_BEF_INV * inv_return_mth_any(..)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "asset_charge_pp",
+  "original": "(sa_pos_at_6_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+  "new": "(sa_pos_at_6_BEF_INV + (sa_pos_at_6_BEF_INV * inv_return_mth_any(..)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "asset_charge_pp",
+  "original": "(sa_pos_at_7_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+  "new": "(sa_pos_at_7_BEF_INV + (sa_pos_at_7_BEF_INV * inv_return_mth_any(..)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "asset_charge_pp",
+  "original": "(sa_pos_at_8_BEF_INV * (1.0 + inv_return_mth_any(..)))",
+  "new": "(sa_pos_at_8_BEF_INV + (sa_pos_at_8_BEF_INV * inv_return_mth_any(..)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "rb_pp",
+  "original": "(r * (1.0 + rollup_rate))",
+  "new": "(r + (r * rollup_rate))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "pols_if_at_BEF_NB",
+  "original": "((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) * (1.0 - mort_rate_mth[(t - 1)]))",
+  "new": "((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) - ((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) * mort_rate_mth[(t - 1)]))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "pols_if_at_BEF_NB",
+  "original": "(((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) - ((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) * mort_rate_mth[(t - 1)])) * (1.0 - lapse_rate_mth))",
+  "new": "(((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) - ((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) * mort_rate_mth[(t - 1)])) - (((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) - ((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) * mort_rate_mth[(t - 1)])) * lapse_rate_mth))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "pols_if_at_AFT_DECR",
+  "original": "(pols_if_at_BEF_DECR[t] * (1.0 - mort_rate_mth[t]))",
+  "new": "(pols_if_at_BEF_DECR[t] - (pols_if_at_BEF_DECR[t] * mort_rate_mth[t]))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "pols_if_at_AFT_DECR",
+  "original": "(pols * (1.0 - lapse_rate_mth))",
+  "new": "(pols - (pols * lapse_rate_mth))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "pols_if_at_BEF_LAPSE",
+  "original": "(pols_if_at_BEF_DECR * (1.0 - mort_rate_mth[t]))",
+  "new": "(pols_if_at_BEF_DECR - (pols_if_at_BEF_DECR * mort_rate_mth[t]))"
+ }
+]

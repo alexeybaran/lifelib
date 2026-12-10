@@ -241,7 +241,7 @@ class XInterp(Interp):
             f32 = {"expm1": np.expm1, "log1p": np.log1p, "exp": np.exp, "log": np.log}[op]
             dfn = {"expm1": lambda v, fx: fx + 1.0, "log1p": lambda v, fx: 1.0 / (1.0 + v),
                    "exp": lambda v, fx: fx, "log": lambda v, fx: 1.0 / v}[op]
-            g = (lambda v: f32(np.float32(v))) if P == 32 else (lambda v: fn(float(v)))
+            g = (lambda v: f32(np.float32(v))) if P == 32 else (lambda v: float(f32(float(v))))   # numpy: log1p(-1) = -inf
             return self._cnt(op + str(P), lambda st, env: d_unary(g, dfn, x(st, env), cv))
         if op == "add_comp":                            # compensated add into accumulator `acc`
             a, b, acc, kind = self.C(n["a"], P), self.C(n["b"], P), n["acc"], n.get("kind", "kahan")
@@ -275,7 +275,11 @@ class XInterp(Interp):
                 if xd is None and yd is None: return v
                 d = None
                 if xd is not None:
-                    d = (cv(yv) * v / cv(xv)) * xd; TCOUNT["elem_ops"] += len(xd)
+                    if xv == 0:                         # y * x ** (y - 1) at x = 0: 0 for y > 1, 1 for y = 1
+                        coef = cv(1.0) if yv == 1 else cv(0.0)
+                    else:
+                        coef = cv(yv) * v / cv(xv)
+                    d = coef * xd; TCOUNT["elem_ops"] += len(xd)
                 if yd is not None:
                     dd = (v * cv(math.log(float(xv)))) * yd; TCOUNT["elem_ops"] += len(yd)
                     d = dd if d is None else d + dd
@@ -347,7 +351,6 @@ class XInterp(Interp):
     def tangent_market(self, n, cv):
         nm = n["name"]
         args = [self.expr(a) for a in n["args"]]
-        base_f = self.c_keyed["mkt_base_price"]
         km = [int(x) for x in self.data["shock_key_months"]]
         K = len(km)
 
@@ -370,7 +373,7 @@ class XInterp(Interp):
             if nm == "mkt_affected":
                 return av[2] > av[0]
             as_of, _, mat = av
-            base = cv(base_f(st, env[2], {"as_of": as_of, "maturity_month": mat}))
+            base = cv(self.c_keyed["mkt_base_price"](st, env[2], {"as_of": as_of, "maturity_month": mat}))
             tenor = mat - as_of
             if tenor == 0: return base
             w = W.get(tenor)

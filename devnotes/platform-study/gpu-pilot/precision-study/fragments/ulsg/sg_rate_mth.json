@@ -1,0 +1,59 @@
+{
+ "body": "sg_rate_mth",
+ "rewrites": [
+  {
+   "rewrite": "stable_rates",
+   "body": "sg_rate_mth",
+   "original": "((1.055 ** 0.08333333333333333) - 1)",
+   "new": "0.004471698917043007"
+  }
+ ],
+ "formula_python": "def sg_rate_mth():\n    return (1 + sg_rate_ann) ** (1 / 12) - 1                         # noqa: F821",
+ "original_stmts": [
+  {
+   "s": "return",
+   "x": {
+    "op": "sub",
+    "type": "f64",
+    "a": {
+     "op": "pow",
+     "type": "f64",
+     "a": {
+      "op": "const",
+      "type": "f64",
+      "value": 1.055,
+      "p": "d"
+     },
+     "b": {
+      "op": "const",
+      "type": "f64",
+      "value": 0.08333333333333333,
+      "p": "d"
+     },
+     "p": "d"
+    },
+    "b": {
+     "op": "cast",
+     "type": "f64",
+     "x": {
+      "op": "const",
+      "type": "i64",
+      "value": 1
+     },
+     "p": "d"
+    },
+    "p": "d"
+   }
+  }
+ ],
+ "new_stmts": [
+  {
+   "s": "return",
+   "x": {
+    "op": "const",
+    "type": "f64",
+    "value": 0.004471698917043007
+   }
+  }
+ ]
+}

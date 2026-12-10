@@ -1,0 +1,12 @@
+== myga f64_stable_rates+excess_growth
+myga_results.bin: 110880 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 55375 bit-equal; max abs difference 2.352e-08
+timing_myga.json: missing (information)
+shipped: PASS
+== ulsg f64_stable_rates+excess_growth
+unseen_results.bin: 102195 of 102195 within tolerance (abs 1e-6 + rel 1e-10); 86197 bit-equal; max abs difference 1.437e-06
+timing_unseen.json: missing (information)
+shipped: PASS
+== va f64_stable_rates+excess_growth
+va_results.bin: 338100 of 338100 within tolerance (abs 1e-6 + rel 1e-10); 236322 bit-equal; max abs difference 3.754e-08
+timing_va.json: missing (information)
+shipped: PASS

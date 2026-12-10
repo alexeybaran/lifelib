@@ -1,0 +1,92 @@
+[
+ {
+  "rewrite": "stable_rates",
+  "body": "mgsv_rate_mth",
+  "original": "(((1.0 + mgsv_rate) ** 0.08333333333333333) - 1.0)",
+  "new": "expm1((log1p(mgsv_rate) * 0.08333333333333333))"
+ },
+ {
+  "rewrite": "stable_rates",
+  "body": "credit_rate_mth",
+  "original": "(((1.0 + credit_rate(..)) ** 0.08333333333333333) - 1.0)",
+  "new": "expm1((log1p(credit_rate(..)) * 0.08333333333333333))"
+ },
+ {
+  "rewrite": "stable_rates",
+  "body": "mort_rate_mth",
+  "original": "(1.0 - ((1.0 - mort_rate) ** 0.08333333333333333))",
+  "new": "neg(expm1((log1p(neg(mort_rate)) * 0.08333333333333333)))"
+ },
+ {
+  "rewrite": "stable_rates",
+  "body": "lapse_rate_mth",
+  "original": "(1.0 - ((1.0 - lapse_rate) ** 0.08333333333333333))",
+  "new": "neg(expm1((log1p(neg(lapse_rate)) * 0.08333333333333333)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "av_pp",
+  "original": "(((opening + prem_to_av_pp) - wd_pp) * (1.0 + credit_rate_mth(..)))",
+  "new": "(((opening + prem_to_av_pp) - wd_pp) + (((opening + prem_to_av_pp) - wd_pp) * credit_rate_mth(..)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "mgsv_pp",
+  "original": "((((opening + prem_to_mgsv_pp) - mgsv_wd_deduct_pp) - mgsv_charge_pp) * (1.0 + mgsv_rate_mth))",
+  "new": "((((opening + prem_to_mgsv_pp) - mgsv_wd_deduct_pp) - mgsv_charge_pp) + ((((opening + prem_to_mgsv_pp) - mgsv_wd_deduct_pp) - mgsv_charge_pp) * mgsv_rate_mth))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "pols_if_at_BEF_NB",
+  "original": "((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) * (1.0 - annuitization_rate[(t - 1)]))",
+  "new": "((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) - ((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) * annuitization_rate[(t - 1)]))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "pols_if_at_BEF_NB",
+  "original": "(((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) - ((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) * annuitization_rate[(t - 1)])) * (1.0 - mort_rate_mth[(t - 1)]))",
+  "new": "(((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) - ((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) * annuitization_rate[(t - 1)])) - (((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) - ((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) * annuitization_rate[(t - 1)])) * mort_rate_mth[(t - 1)]))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "pols_if_at_BEF_NB",
+  "original": "((((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) - ((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) * annuitization_rate[(t - 1)])) - (((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) - ((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) * annuitization_rate[(t - 1)])) * mort_rate_mth[(t - 1)])) * (1.0 - lapse_rate_mth[(t - 1)]))",
+  "new": "((((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) - ((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) * annuitization_rate[(t - 1)])) - (((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) - ((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) * annuitization_rate[(t - 1)])) * mort_rate_mth[(t - 1)])) - ((((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) - ((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) * annuitization_rate[(t - 1)])) - (((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) - ((pols_if_at_BEF_NB[(t - 1)] + pols_new_biz[(t - 1)]) * annuitization_rate[(t - 1)])) * mort_rate_mth[(t - 1)])) * lapse_rate_mth[(t - 1)]))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "pols_if_at_AFT_DECR",
+  "original": "(pols * (1.0 - annuitization_rate))",
+  "new": "(pols - (pols * annuitization_rate))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "pols_if_at_AFT_DECR",
+  "original": "(pols * (1.0 - mort_rate_mth))",
+  "new": "(pols - (pols * mort_rate_mth))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "pols_if_at_AFT_DECR",
+  "original": "(pols * (1.0 - lapse_rate_mth))",
+  "new": "(pols - (pols * lapse_rate_mth))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "pols_if_at_BEF_LAPSE",
+  "original": "(pols * (1.0 - annuitization_rate))",
+  "new": "(pols - (pols * annuitization_rate))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "pols_if_at_BEF_LAPSE",
+  "original": "(pols * (1.0 - mort_rate_mth))",
+  "new": "(pols - (pols * mort_rate_mth))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "pols_if_at_BEF_MORT",
+  "original": "(pols * (1.0 - annuitization_rate))",
+  "new": "(pols - (pols * annuitization_rate))"
+ }
+]

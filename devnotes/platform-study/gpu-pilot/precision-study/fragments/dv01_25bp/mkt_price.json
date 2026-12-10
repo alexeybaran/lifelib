@@ -1,0 +1,511 @@
+{
+ "body": "mkt_price",
+ "rewrites": [
+  {
+   "rewrite": "stable_price",
+   "body": "mkt_price",
+   "original": "(base ** (-12/tenor) + bump) ** (-tenor/12)",
+   "new": "base * exp(-(tenor/12) * log1p(bump * base ** (12/tenor)))"
+  },
+  {
+   "rewrite": "stable_price",
+   "body": "mkt_price",
+   "original": "(base ** (-12/tenor) + bump) ** (-tenor/12)",
+   "new": "base * exp(-(tenor/12) * log1p(bump * base ** (12/tenor)))"
+  }
+ ],
+ "formula_python": "def mkt_price(as_of, sh, maturity_month):\n    base = mkt_base_price(as_of, maturity_month)\n    tenor = maturity_month - as_of\n    if tenor == 0 or sh == -1:\n        return base\n    bump = shock_bp * mkt_shock_weight(sh, tenor)\n    if bump == 0.0:\n        return base\n    annual_factor = base ** (-12.0 / tenor)\n    return (annual_factor + bump) ** (-tenor / 12.0)",
+ "original_stmts": [
+  {
+   "s": "let",
+   "name": "base",
+   "x": {
+    "op": "call_keyed",
+    "type": "f64",
+    "name": "mkt_base_price",
+    "args": [
+     {
+      "op": "param",
+      "type": "i64",
+      "name": "as_of"
+     },
+     {
+      "op": "param",
+      "type": "i64",
+      "name": "maturity_month"
+     }
+    ],
+    "p": "r"
+   }
+  },
+  {
+   "s": "let",
+   "name": "tenor",
+   "x": {
+    "op": "sub",
+    "type": "i64",
+    "a": {
+     "op": "param",
+     "type": "i64",
+     "name": "maturity_month"
+    },
+    "b": {
+     "op": "param",
+     "type": "i64",
+     "name": "as_of"
+    }
+   }
+  },
+  {
+   "s": "if",
+   "c": {
+    "op": "or",
+    "type": "bool",
+    "args": [
+     {
+      "op": "eq",
+      "type": "bool",
+      "a": {
+       "op": "local",
+       "type": "i64",
+       "name": "tenor"
+      },
+      "b": {
+       "op": "const",
+       "type": "i64",
+       "value": 0
+      }
+     },
+     {
+      "op": "eq",
+      "type": "bool",
+      "a": {
+       "op": "param",
+       "type": "i64",
+       "name": "sh"
+      },
+      "b": {
+       "op": "const",
+       "type": "i64",
+       "value": -1
+      }
+     }
+    ]
+   },
+   "then": [
+    {
+     "s": "return",
+     "x": {
+      "op": "local",
+      "type": "f64",
+      "name": "base",
+      "p": "r"
+     }
+    }
+   ],
+   "else": [
+    {
+     "s": "let",
+     "name": "bump",
+     "x": {
+      "op": "mul",
+      "type": "f64",
+      "a": {
+       "op": "const",
+       "type": "f64",
+       "value": 0.0025,
+       "p": "r"
+      },
+      "b": {
+       "op": "call_keyed",
+       "type": "f64",
+       "name": "mkt_shock_weight",
+       "args": [
+        {
+         "op": "param",
+         "type": "i64",
+         "name": "sh"
+        },
+        {
+         "op": "local",
+         "type": "i64",
+         "name": "tenor"
+        }
+       ],
+       "p": "r"
+      },
+      "p": "r"
+     }
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "eq",
+      "type": "bool",
+      "a": {
+       "op": "local",
+       "type": "f64",
+       "name": "bump",
+       "p": "r"
+      },
+      "b": {
+       "op": "const",
+       "type": "f64",
+       "value": 0.0,
+       "p": "r"
+      }
+     },
+     "then": [
+      {
+       "s": "return",
+       "x": {
+        "op": "local",
+        "type": "f64",
+        "name": "base",
+        "p": "r"
+       }
+      }
+     ],
+     "else": [
+      {
+       "s": "let",
+       "name": "annual_factor",
+       "x": {
+        "op": "pow",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "base",
+         "p": "r"
+        },
+        "b": {
+         "op": "div_checked",
+         "type": "f64",
+         "a": {
+          "op": "const",
+          "type": "f64",
+          "value": -12.0,
+          "p": "r"
+         },
+         "b": {
+          "op": "cast",
+          "type": "f64",
+          "x": {
+           "op": "local",
+           "type": "i64",
+           "name": "tenor"
+          },
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      },
+      {
+       "s": "return",
+       "x": {
+        "op": "pow",
+        "type": "f64",
+        "a": {
+         "op": "add",
+         "type": "f64",
+         "a": {
+          "op": "local",
+          "type": "f64",
+          "name": "annual_factor",
+          "p": "r"
+         },
+         "b": {
+          "op": "local",
+          "type": "f64",
+          "name": "bump",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "b": {
+         "op": "div",
+         "type": "f64",
+         "a": {
+          "op": "cast",
+          "type": "f64",
+          "x": {
+           "op": "neg",
+           "type": "i64",
+           "x": {
+            "op": "local",
+            "type": "i64",
+            "name": "tenor"
+           }
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "const",
+          "type": "f64",
+          "value": 12.0,
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "new_stmts": [
+  {
+   "s": "let",
+   "name": "base",
+   "x": {
+    "op": "call_keyed",
+    "type": "f64",
+    "name": "mkt_base_price",
+    "args": [
+     {
+      "op": "param",
+      "type": "i64",
+      "name": "as_of"
+     },
+     {
+      "op": "param",
+      "type": "i64",
+      "name": "maturity_month"
+     }
+    ],
+    "p": "r"
+   }
+  },
+  {
+   "s": "let",
+   "name": "tenor",
+   "x": {
+    "op": "sub",
+    "type": "i64",
+    "a": {
+     "op": "param",
+     "type": "i64",
+     "name": "maturity_month"
+    },
+    "b": {
+     "op": "param",
+     "type": "i64",
+     "name": "as_of"
+    }
+   }
+  },
+  {
+   "s": "if",
+   "c": {
+    "op": "or",
+    "type": "bool",
+    "args": [
+     {
+      "op": "eq",
+      "type": "bool",
+      "a": {
+       "op": "local",
+       "type": "i64",
+       "name": "tenor"
+      },
+      "b": {
+       "op": "const",
+       "type": "i64",
+       "value": 0
+      }
+     },
+     {
+      "op": "eq",
+      "type": "bool",
+      "a": {
+       "op": "param",
+       "type": "i64",
+       "name": "sh"
+      },
+      "b": {
+       "op": "const",
+       "type": "i64",
+       "value": -1
+      }
+     }
+    ]
+   },
+   "then": [
+    {
+     "s": "return",
+     "x": {
+      "op": "local",
+      "type": "f64",
+      "name": "base",
+      "p": "r"
+     }
+    }
+   ],
+   "else": [
+    {
+     "s": "let",
+     "name": "bump",
+     "x": {
+      "op": "mul",
+      "type": "f64",
+      "a": {
+       "op": "const",
+       "type": "f64",
+       "value": 0.0025,
+       "p": "r"
+      },
+      "b": {
+       "op": "call_keyed",
+       "type": "f64",
+       "name": "mkt_shock_weight",
+       "args": [
+        {
+         "op": "param",
+         "type": "i64",
+         "name": "sh"
+        },
+        {
+         "op": "local",
+         "type": "i64",
+         "name": "tenor"
+        }
+       ],
+       "p": "r"
+      },
+      "p": "r"
+     }
+    },
+    {
+     "s": "if",
+     "c": {
+      "op": "eq",
+      "type": "bool",
+      "a": {
+       "op": "local",
+       "type": "f64",
+       "name": "bump",
+       "p": "r"
+      },
+      "b": {
+       "op": "const",
+       "type": "f64",
+       "value": 0.0,
+       "p": "r"
+      }
+     },
+     "then": [
+      {
+       "s": "return",
+       "x": {
+        "op": "local",
+        "type": "f64",
+        "name": "base",
+        "p": "r"
+       }
+      }
+     ],
+     "else": [
+      {
+       "s": "let",
+       "name": "annual_factor",
+       "x": {
+        "op": "pow",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "base"
+        },
+        "b": {
+         "op": "div_checked",
+         "type": "f64",
+         "a": {
+          "op": "const",
+          "type": "f64",
+          "value": 12.0
+         },
+         "b": {
+          "op": "cast",
+          "type": "f64",
+          "x": {
+           "op": "local",
+           "type": "i64",
+           "name": "tenor"
+          },
+          "p": "r"
+         }
+        }
+       }
+      },
+      {
+       "s": "return",
+       "x": {
+        "op": "mul",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "base"
+        },
+        "b": {
+         "op": "exp",
+         "type": "f64",
+         "x": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "neg",
+           "type": "f64",
+           "x": {
+            "op": "div",
+            "type": "f64",
+            "a": {
+             "op": "cast",
+             "type": "f64",
+             "x": {
+              "op": "local",
+              "type": "i64",
+              "name": "tenor"
+             }
+            },
+            "b": {
+             "op": "const",
+             "type": "f64",
+             "value": 12.0
+            }
+           }
+          },
+          "b": {
+           "op": "log1p",
+           "type": "f64",
+           "x": {
+            "op": "mul",
+            "type": "f64",
+            "a": {
+             "op": "local",
+             "type": "f64",
+             "name": "bump",
+             "p": "r"
+            },
+            "b": {
+             "op": "local",
+             "type": "f64",
+             "name": "annual_factor"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

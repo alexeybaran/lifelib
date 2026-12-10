@@ -1,0 +1,300 @@
+{
+ "body": "av_pp",
+ "rewrites": [
+  {
+   "rewrite": "excess_growth",
+   "body": "av_pp",
+   "original": "(((opening + prem_to_av_pp) - wd_pp) * (1.0 + credit_rate_mth(..)))",
+   "new": "(((opening + prem_to_av_pp) - wd_pp) + (((opening + prem_to_av_pp) - wd_pp) * credit_rate_mth(..)))"
+  }
+ ],
+ "formula_python": "def av_pp(t):\n    if not is_active(t):\n        return 0.0\n    opening = av_pp(t - 1) if t > t_entry() else av_pp_init()\n    return (opening + prem_to_av_pp(t) - wd_pp(t)) * (1.0 + credit_rate_mth(t))",
+ "original_stmts": [
+  {
+   "s": "if",
+   "c": {
+    "op": "not",
+    "type": "bool",
+    "x": {
+     "op": "cur",
+     "type": "bool",
+     "name": "is_active"
+    }
+   },
+   "then": [
+    {
+     "s": "return",
+     "x": {
+      "op": "const",
+      "type": "f64",
+      "value": 0.0,
+      "p": "r"
+     }
+    }
+   ],
+   "else": [
+    {
+     "s": "let",
+     "name": "opening",
+     "x": {
+      "op": "select",
+      "type": "f64",
+      "c": {
+       "op": "gt",
+       "type": "bool",
+       "a": {
+        "op": "month",
+        "type": "i64"
+       },
+       "b": {
+        "op": "const_ref",
+        "type": "i64",
+        "name": "t_entry"
+       }
+      },
+      "a": {
+       "op": "hist",
+       "type": "f64",
+       "name": "av_pp",
+       "t": {
+        "op": "sub",
+        "type": "i64",
+        "a": {
+         "op": "month",
+         "type": "i64"
+        },
+        "b": {
+         "op": "const",
+         "type": "i64",
+         "value": 1
+        }
+       },
+       "shift": 0,
+       "p": "r"
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "f64",
+       "name": "av_pp_init",
+       "p": "r"
+      },
+      "p": "r"
+     }
+    },
+    {
+     "s": "return",
+     "x": {
+      "op": "mul",
+      "type": "f64",
+      "a": {
+       "op": "sub",
+       "type": "f64",
+       "a": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "opening",
+         "p": "r"
+        },
+        "b": {
+         "op": "cur",
+         "type": "f64",
+         "name": "prem_to_av_pp",
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "b": {
+        "op": "cur",
+        "type": "f64",
+        "name": "wd_pp",
+        "p": "r"
+       },
+       "p": "r"
+      },
+      "b": {
+       "op": "add",
+       "type": "f64",
+       "a": {
+        "op": "const",
+        "type": "f64",
+        "value": 1.0,
+        "p": "d"
+       },
+       "b": {
+        "op": "call_pure",
+        "type": "f64",
+        "name": "credit_rate_mth",
+        "t": {
+         "op": "month",
+         "type": "i64"
+        },
+        "args": [],
+        "cached": true,
+        "p": "d"
+       },
+       "p": "d"
+      },
+      "p": "d"
+     }
+    }
+   ]
+  }
+ ],
+ "new_stmts": [
+  {
+   "s": "if",
+   "c": {
+    "op": "not",
+    "type": "bool",
+    "x": {
+     "op": "cur",
+     "type": "bool",
+     "name": "is_active"
+    }
+   },
+   "then": [
+    {
+     "s": "return",
+     "x": {
+      "op": "const",
+      "type": "f64",
+      "value": 0.0,
+      "p": "r"
+     }
+    }
+   ],
+   "else": [
+    {
+     "s": "let",
+     "name": "opening",
+     "x": {
+      "op": "select",
+      "type": "f64",
+      "c": {
+       "op": "gt",
+       "type": "bool",
+       "a": {
+        "op": "month",
+        "type": "i64"
+       },
+       "b": {
+        "op": "const_ref",
+        "type": "i64",
+        "name": "t_entry"
+       }
+      },
+      "a": {
+       "op": "hist",
+       "type": "f64",
+       "name": "av_pp",
+       "t": {
+        "op": "sub",
+        "type": "i64",
+        "a": {
+         "op": "month",
+         "type": "i64"
+        },
+        "b": {
+         "op": "const",
+         "type": "i64",
+         "value": 1
+        }
+       },
+       "shift": 0,
+       "p": "r"
+      },
+      "b": {
+       "op": "const_ref",
+       "type": "f64",
+       "name": "av_pp_init",
+       "p": "r"
+      },
+      "p": "r"
+     }
+    },
+    {
+     "s": "return",
+     "x": {
+      "op": "add",
+      "type": "f64",
+      "a": {
+       "op": "sub",
+       "type": "f64",
+       "a": {
+        "op": "add",
+        "type": "f64",
+        "a": {
+         "op": "local",
+         "type": "f64",
+         "name": "opening",
+         "p": "r"
+        },
+        "b": {
+         "op": "cur",
+         "type": "f64",
+         "name": "prem_to_av_pp",
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "b": {
+        "op": "cur",
+        "type": "f64",
+        "name": "wd_pp",
+        "p": "r"
+       },
+       "p": "r"
+      },
+      "b": {
+       "op": "mul",
+       "type": "f64",
+       "a": {
+        "op": "sub",
+        "type": "f64",
+        "a": {
+         "op": "add",
+         "type": "f64",
+         "a": {
+          "op": "local",
+          "type": "f64",
+          "name": "opening",
+          "p": "r"
+         },
+         "b": {
+          "op": "cur",
+          "type": "f64",
+          "name": "prem_to_av_pp",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "b": {
+         "op": "cur",
+         "type": "f64",
+         "name": "wd_pp",
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "b": {
+        "op": "call_pure",
+        "type": "f64",
+        "name": "credit_rate_mth",
+        "t": {
+         "op": "month",
+         "type": "i64"
+        },
+        "args": [],
+        "cached": true,
+        "p": "d"
+       }
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

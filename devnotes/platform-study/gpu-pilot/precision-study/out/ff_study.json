@@ -1,0 +1,64 @@
+{
+ "flops_per_op": {
+  "two_sum": 6,
+  "fast_two_sum": 3,
+  "two_prod_fma": 2,
+  "ff_add": 20,
+  "ff_mul": 9,
+  "ff_mul_f": 6,
+  "kahan_add": 4,
+  "neumaier_add": 7
+ },
+ "accuracy": {
+  "ff_add_rel_max": 5.91751819941756e-15,
+  "ff_mul_rel_max": 1.0022408102620384e-14,
+  "in_units_u2": [
+   1.6656332973659407,
+   2.8210570872697627
+  ],
+  "bits_add": 47.2639291853131,
+  "bits_mul": 46.50376413922091
+ },
+ "account_value_495_months": {
+  "f32 as written": 2.4510240978185598e-05,
+  "f32 stable rate, av*(1+r)": 2.4510240978185598e-05,
+  "f32 stable rate, av + av*r": 2.3258477017256753e-07,
+  "float-float av, ff rate": 9.974074823842826e-15,
+  "rel error of the monthly rate: as written, stable": [
+   2.076788719632157e-05,
+   9.297501403871398e-08
+  ]
+ },
+ "account_value_731_months_5pct": {
+  "f32 as written": 2.9680767607241083e-05,
+  "f32 stable rate, av*(1+r)": 2.9680767607241083e-05,
+  "f32 stable rate, av + av*r": 1.2072834589023343e-07,
+  "float-float av, ff rate": 1.8027237297651222e-14,
+  "rel error of the monthly rate: as written, stable": [
+   8.778923714192473e-06,
+   7.256878462082188e-08
+  ]
+ },
+ "sums": {
+  "liability-like": {
+   "rel_to_sum_abs_terms_max": {
+    "sequential": 7.371050619694205e-07,
+    "kahan": 1.502950496634577e-08,
+    "neumaier": 1.345930725899863e-08,
+    "pairwise": 1.5505661255400987e-07,
+    "float-float": 0.0
+   },
+   "sum_over_sum_abs": 0.3750362360731727
+  },
+  "net cash flow, cancelling": {
+   "rel_to_sum_abs_terms_max": {
+    "sequential": 1.1212211006806114e-06,
+    "kahan": 2.7753343028668552e-08,
+    "neumaier": 2.4862996316756598e-08,
+    "pairwise": 1.3415352130465415e-07,
+    "float-float": 1.6781792170215457e-15
+   },
+   "sum_over_sum_abs": 0.5919413490617226
+  }
+ }
+}

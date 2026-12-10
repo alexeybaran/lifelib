@@ -1,0 +1,454 @@
+{
+ "body": "mort_improve_factor",
+ "rewrites": [
+  {
+   "rewrite": "excess_growth",
+   "body": "mort_improve_factor",
+   "original": "(mort_improve_factor[(t - 12)] * (1 - mort_improve_rate[(t - 12)]))",
+   "new": "(mort_improve_factor[(t - 12)] - (mort_improve_factor[(t - 12)] * mort_improve_rate[(t - 12)]))"
+  }
+ ],
+ "formula_python": "def mort_improve_factor(t):\n    k = t // 12\n    if k <= 0:\n        return 1.0\n    if k > mort_improve_max_years + 1:                               # noqa: F821\n        return mort_improve_factor(t - 12)        # the capped factor, carried a year at a time\n    if k == mort_improve_max_years + 1:                              # noqa: F821\n        return mort_improve_factor(t - 12 - t % 12)   # month 12 * mort_improve_max_years\n    return mort_improve_factor(t - 12) * (1 - mort_improve_rate(t - 12))",
+ "original_stmts": [
+  {
+   "s": "let",
+   "name": "k",
+   "x": {
+    "op": "floordiv",
+    "type": "i64",
+    "a": {
+     "op": "month",
+     "type": "i64"
+    },
+    "b": {
+     "op": "const",
+     "type": "i64",
+     "value": 12
+    }
+   }
+  },
+  {
+   "s": "if",
+   "c": {
+    "op": "le",
+    "type": "bool",
+    "a": {
+     "op": "local",
+     "type": "i64",
+     "name": "k"
+    },
+    "b": {
+     "op": "const",
+     "type": "i64",
+     "value": 0
+    }
+   },
+   "then": [
+    {
+     "s": "return",
+     "x": {
+      "op": "const",
+      "type": "f64",
+      "value": 1.0,
+      "p": "r"
+     }
+    }
+   ],
+   "else": [
+    {
+     "s": "if",
+     "c": {
+      "op": "gt",
+      "type": "bool",
+      "a": {
+       "op": "local",
+       "type": "i64",
+       "name": "k"
+      },
+      "b": {
+       "op": "const",
+       "type": "i64",
+       "value": 21
+      }
+     },
+     "then": [
+      {
+       "s": "return",
+       "x": {
+        "op": "hist",
+        "type": "f64",
+        "name": "mort_improve_factor",
+        "t": {
+         "op": "sub",
+         "type": "i64",
+         "a": {
+          "op": "month",
+          "type": "i64"
+         },
+         "b": {
+          "op": "const",
+          "type": "i64",
+          "value": 12
+         }
+        },
+        "shift": 0,
+        "p": "r"
+       }
+      }
+     ],
+     "else": [
+      {
+       "s": "if",
+       "c": {
+        "op": "eq",
+        "type": "bool",
+        "a": {
+         "op": "local",
+         "type": "i64",
+         "name": "k"
+        },
+        "b": {
+         "op": "const",
+         "type": "i64",
+         "value": 21
+        }
+       },
+       "then": [
+        {
+         "s": "return",
+         "x": {
+          "op": "hist",
+          "type": "f64",
+          "name": "mort_improve_factor",
+          "t": {
+           "op": "sub",
+           "type": "i64",
+           "a": {
+            "op": "sub",
+            "type": "i64",
+            "a": {
+             "op": "month",
+             "type": "i64"
+            },
+            "b": {
+             "op": "const",
+             "type": "i64",
+             "value": 12
+            }
+           },
+           "b": {
+            "op": "mod",
+            "type": "i64",
+            "a": {
+             "op": "month",
+             "type": "i64"
+            },
+            "b": {
+             "op": "const",
+             "type": "i64",
+             "value": 12
+            }
+           }
+          },
+          "shift": 0,
+          "p": "r"
+         }
+        }
+       ],
+       "else": [
+        {
+         "s": "return",
+         "x": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "hist",
+           "type": "f64",
+           "name": "mort_improve_factor",
+           "t": {
+            "op": "sub",
+            "type": "i64",
+            "a": {
+             "op": "month",
+             "type": "i64"
+            },
+            "b": {
+             "op": "const",
+             "type": "i64",
+             "value": 12
+            }
+           },
+           "shift": 0,
+           "p": "r"
+          },
+          "b": {
+           "op": "sub",
+           "type": "f64",
+           "a": {
+            "op": "cast",
+            "type": "f64",
+            "x": {
+             "op": "const",
+             "type": "i64",
+             "value": 1
+            },
+            "p": "r"
+           },
+           "b": {
+            "op": "hist",
+            "type": "f64",
+            "name": "mort_improve_rate",
+            "t": {
+             "op": "sub",
+             "type": "i64",
+             "a": {
+              "op": "month",
+              "type": "i64"
+             },
+             "b": {
+              "op": "const",
+              "type": "i64",
+              "value": 12
+             }
+            },
+            "shift": 0,
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "new_stmts": [
+  {
+   "s": "let",
+   "name": "k",
+   "x": {
+    "op": "floordiv",
+    "type": "i64",
+    "a": {
+     "op": "month",
+     "type": "i64"
+    },
+    "b": {
+     "op": "const",
+     "type": "i64",
+     "value": 12
+    }
+   }
+  },
+  {
+   "s": "if",
+   "c": {
+    "op": "le",
+    "type": "bool",
+    "a": {
+     "op": "local",
+     "type": "i64",
+     "name": "k"
+    },
+    "b": {
+     "op": "const",
+     "type": "i64",
+     "value": 0
+    }
+   },
+   "then": [
+    {
+     "s": "return",
+     "x": {
+      "op": "const",
+      "type": "f64",
+      "value": 1.0,
+      "p": "r"
+     }
+    }
+   ],
+   "else": [
+    {
+     "s": "if",
+     "c": {
+      "op": "gt",
+      "type": "bool",
+      "a": {
+       "op": "local",
+       "type": "i64",
+       "name": "k"
+      },
+      "b": {
+       "op": "const",
+       "type": "i64",
+       "value": 21
+      }
+     },
+     "then": [
+      {
+       "s": "return",
+       "x": {
+        "op": "hist",
+        "type": "f64",
+        "name": "mort_improve_factor",
+        "t": {
+         "op": "sub",
+         "type": "i64",
+         "a": {
+          "op": "month",
+          "type": "i64"
+         },
+         "b": {
+          "op": "const",
+          "type": "i64",
+          "value": 12
+         }
+        },
+        "shift": 0,
+        "p": "r"
+       }
+      }
+     ],
+     "else": [
+      {
+       "s": "if",
+       "c": {
+        "op": "eq",
+        "type": "bool",
+        "a": {
+         "op": "local",
+         "type": "i64",
+         "name": "k"
+        },
+        "b": {
+         "op": "const",
+         "type": "i64",
+         "value": 21
+        }
+       },
+       "then": [
+        {
+         "s": "return",
+         "x": {
+          "op": "hist",
+          "type": "f64",
+          "name": "mort_improve_factor",
+          "t": {
+           "op": "sub",
+           "type": "i64",
+           "a": {
+            "op": "sub",
+            "type": "i64",
+            "a": {
+             "op": "month",
+             "type": "i64"
+            },
+            "b": {
+             "op": "const",
+             "type": "i64",
+             "value": 12
+            }
+           },
+           "b": {
+            "op": "mod",
+            "type": "i64",
+            "a": {
+             "op": "month",
+             "type": "i64"
+            },
+            "b": {
+             "op": "const",
+             "type": "i64",
+             "value": 12
+            }
+           }
+          },
+          "shift": 0,
+          "p": "r"
+         }
+        }
+       ],
+       "else": [
+        {
+         "s": "return",
+         "x": {
+          "op": "sub",
+          "type": "f64",
+          "a": {
+           "op": "hist",
+           "type": "f64",
+           "name": "mort_improve_factor",
+           "t": {
+            "op": "sub",
+            "type": "i64",
+            "a": {
+             "op": "month",
+             "type": "i64"
+            },
+            "b": {
+             "op": "const",
+             "type": "i64",
+             "value": 12
+            }
+           },
+           "shift": 0,
+           "p": "r"
+          },
+          "b": {
+           "op": "mul",
+           "type": "f64",
+           "a": {
+            "op": "hist",
+            "type": "f64",
+            "name": "mort_improve_factor",
+            "t": {
+             "op": "sub",
+             "type": "i64",
+             "a": {
+              "op": "month",
+              "type": "i64"
+             },
+             "b": {
+              "op": "const",
+              "type": "i64",
+              "value": 12
+             }
+            },
+            "shift": 0,
+            "p": "r"
+           },
+           "b": {
+            "op": "hist",
+            "type": "f64",
+            "name": "mort_improve_rate",
+            "t": {
+             "op": "sub",
+             "type": "i64",
+             "a": {
+              "op": "month",
+              "type": "i64"
+             },
+             "b": {
+              "op": "const",
+              "type": "i64",
+              "value": 12
+             }
+            },
+            "shift": 0,
+            "p": "r"
+           }
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+[
+ {
+  "rewrite": "stable_rates",
+  "body": "guar_rate_mth",
+  "original": "((1.02 ** 0.08333333333333333) - 1)",
+  "new": "0.001651581301920176"
+ },
+ {
+  "rewrite": "stable_rates",
+  "body": "sg_rate_mth",
+  "original": "((1.055 ** 0.08333333333333333) - 1)",
+  "new": "0.004471698917043007"
+ },
+ {
+  "rewrite": "stable_rates",
+  "body": "loan_rate_mth",
+  "original": "((1.05 ** 0.08333333333333333) - 1)",
+  "new": "0.004074123783648305"
+ },
+ {
+  "rewrite": "stable_rates",
+  "body": "loan_cr_rate_mth",
+  "original": "((1.03 ** 0.08333333333333333) - 1)",
+  "new": "0.002466269772303602"
+ },
+ {
+  "rewrite": "stable_rates",
+  "body": "inv_return_mth",
+  "original": "(((1 + crediting_rate_ann) ** 0.08333333333333333) - 1)",
+  "new": "expm1((log1p(crediting_rate_ann) * 0.08333333333333333))"
+ },
+ {
+  "rewrite": "stable_rates",
+  "body": "mort_rate_mth",
+  "original": "(1 - ((1 - mort_rate) ** 0.08333333333333333))",
+  "new": "neg(expm1((log1p(neg(mort_rate)) * 0.08333333333333333)))"
+ },
+ {
+  "rewrite": "stable_rates",
+  "body": "lapse_rate_mth",
+  "original": "(1 - ((1 - lapse_rate) ** 0.08333333333333333))",
+  "new": "neg(expm1((log1p(neg(lapse_rate)) * 0.08333333333333333)))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "prem_to_av_pp",
+  "original": "(premium_pp * (1 - load_prem_rate))",
+  "new": "(premium_pp - (premium_pp * load_prem_rate))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "loan_bal_pp_at_BEF_INT",
+  "original": "(loan_bal_pp_at_BEF_INT[(t - 1)] * (1 + loan_rate_mth))",
+  "new": "(loan_bal_pp_at_BEF_INT[(t - 1)] + (loan_bal_pp_at_BEF_INT[(t - 1)] * loan_rate_mth))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "loan_bal_pp",
+  "original": "(loan_bal_pp_at_BEF_INT * (1 + loan_rate_mth))",
+  "new": "(loan_bal_pp_at_BEF_INT + (loan_bal_pp_at_BEF_INT * loan_rate_mth))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "mort_improve_factor",
+  "original": "(mort_improve_factor[(t - 12)] * (1 - mort_improve_rate[(t - 12)]))",
+  "new": "(mort_improve_factor[(t - 12)] - (mort_improve_factor[(t - 12)] * mort_improve_rate[(t - 12)]))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "pols_lapse",
+  "original": "(pols_if * (1 - mort_rate_mth))",
+  "new": "(pols_if - (pols_if * mort_rate_mth))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "pols_rop",
+  "original": "(pols_if * (1 - mort_rate_mth))",
+  "new": "(pols_if - (pols_if * mort_rate_mth))"
+ },
+ {
+  "rewrite": "excess_growth",
+  "body": "pols_rop",
+  "original": "((pols_if - (pols_if * mort_rate_mth)) * (1 - lapse_rate_mth))",
+  "new": "((pols_if - (pols_if * mort_rate_mth)) - ((pols_if - (pols_if * mort_rate_mth)) * lapse_rate_mth))"
+ }
+]

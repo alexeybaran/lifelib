@@ -1,0 +1,224 @@
+{
+ "body": "pols_rop",
+ "rewrites": [
+  {
+   "rewrite": "excess_growth",
+   "body": "pols_rop",
+   "original": "(pols_if * (1 - mort_rate_mth))",
+   "new": "(pols_if - (pols_if * mort_rate_mth))"
+  },
+  {
+   "rewrite": "excess_growth",
+   "body": "pols_rop",
+   "original": "((pols_if - (pols_if * mort_rate_mth)) * (1 - lapse_rate_mth))",
+   "new": "((pols_if - (pols_if * mort_rate_mth)) - ((pols_if - (pols_if * mort_rate_mth)) * lapse_rate_mth))"
+  }
+ ],
+ "formula_python": "def pols_rop(t):\n    if not is_active(t):\n        return 0.0\n    return (pols_if(t) * (1 - mort_rate_mth(t))\n            * (1 - lapse_rate_mth(t)) * rop_rate(t))",
+ "original_stmts": [
+  {
+   "s": "if",
+   "c": {
+    "op": "not",
+    "type": "bool",
+    "x": {
+     "op": "cur",
+     "type": "bool",
+     "name": "is_active"
+    }
+   },
+   "then": [
+    {
+     "s": "return",
+     "x": {
+      "op": "const",
+      "type": "f64",
+      "value": 0.0,
+      "p": "r"
+     }
+    }
+   ],
+   "else": [
+    {
+     "s": "return",
+     "x": {
+      "op": "mul",
+      "type": "f64",
+      "a": {
+       "op": "mul",
+       "type": "f64",
+       "a": {
+        "op": "mul",
+        "type": "f64",
+        "a": {
+         "op": "cur",
+         "type": "f64",
+         "name": "pols_if",
+         "p": "r"
+        },
+        "b": {
+         "op": "sub",
+         "type": "f64",
+         "a": {
+          "op": "cast",
+          "type": "f64",
+          "x": {
+           "op": "const",
+           "type": "i64",
+           "value": 1
+          },
+          "p": "r"
+         },
+         "b": {
+          "op": "cur",
+          "type": "f64",
+          "name": "mort_rate_mth",
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "b": {
+        "op": "sub",
+        "type": "f64",
+        "a": {
+         "op": "cast",
+         "type": "f64",
+         "x": {
+          "op": "const",
+          "type": "i64",
+          "value": 1
+         },
+         "p": "r"
+        },
+        "b": {
+         "op": "cur",
+         "type": "f64",
+         "name": "lapse_rate_mth",
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "p": "r"
+      },
+      "b": {
+       "op": "cur",
+       "type": "f64",
+       "name": "rop_rate",
+       "p": "r"
+      },
+      "p": "r"
+     }
+    }
+   ]
+  }
+ ],
+ "new_stmts": [
+  {
+   "s": "if",
+   "c": {
+    "op": "not",
+    "type": "bool",
+    "x": {
+     "op": "cur",
+     "type": "bool",
+     "name": "is_active"
+    }
+   },
+   "then": [
+    {
+     "s": "return",
+     "x": {
+      "op": "const",
+      "type": "f64",
+      "value": 0.0,
+      "p": "r"
+     }
+    }
+   ],
+   "else": [
+    {
+     "s": "return",
+     "x": {
+      "op": "mul",
+      "type": "f64",
+      "a": {
+       "op": "sub",
+       "type": "f64",
+       "a": {
+        "op": "sub",
+        "type": "f64",
+        "a": {
+         "op": "cur",
+         "type": "f64",
+         "name": "pols_if",
+         "p": "r"
+        },
+        "b": {
+         "op": "mul",
+         "type": "f64",
+         "a": {
+          "op": "cur",
+          "type": "f64",
+          "name": "pols_if",
+          "p": "r"
+         },
+         "b": {
+          "op": "cur",
+          "type": "f64",
+          "name": "mort_rate_mth",
+          "p": "r"
+         }
+        }
+       },
+       "b": {
+        "op": "mul",
+        "type": "f64",
+        "a": {
+         "op": "sub",
+         "type": "f64",
+         "a": {
+          "op": "cur",
+          "type": "f64",
+          "name": "pols_if",
+          "p": "r"
+         },
+         "b": {
+          "op": "mul",
+          "type": "f64",
+          "a": {
+           "op": "cur",
+           "type": "f64",
+           "name": "pols_if",
+           "p": "r"
+          },
+          "b": {
+           "op": "cur",
+           "type": "f64",
+           "name": "mort_rate_mth",
+           "p": "r"
+          }
+         }
+        },
+        "b": {
+         "op": "cur",
+         "type": "f64",
+         "name": "lapse_rate_mth",
+         "p": "r"
+        }
+       }
+      },
+      "b": {
+       "op": "cur",
+       "type": "f64",
+       "name": "rop_rate",
+       "p": "r"
+      },
+      "p": "r"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "body": "loan_bal_pp",
+ "rewrites": [
+  {
+   "rewrite": "excess_growth",
+   "body": "loan_bal_pp",
+   "original": "(loan_bal_pp_at_BEF_INT * (1 + loan_rate_mth))",
+   "new": "(loan_bal_pp_at_BEF_INT + (loan_bal_pp_at_BEF_INT * loan_rate_mth))"
+  }
+ ],
+ "formula_python": "def loan_bal_pp(t):\n    return loan_bal_pp_at(t, BEF_INT) * (1 + loan_rate_mth())",
+ "original_stmts": [
+  {
+   "s": "return",
+   "x": {
+    "op": "mul",
+    "type": "f64",
+    "a": {
+     "op": "cur",
+     "type": "f64",
+     "name": "loan_bal_pp_at_BEF_INT",
+     "p": "r"
+    },
+    "b": {
+     "op": "add",
+     "type": "f64",
+     "a": {
+      "op": "cast",
+      "type": "f64",
+      "x": {
+       "op": "const",
+       "type": "i64",
+       "value": 1
+      },
+      "p": "r"
+     },
+     "b": {
+      "op": "const_ref",
+      "type": "f64",
+      "name": "loan_rate_mth",
+      "p": "r"
+     },
+     "p": "r"
+    },
+    "p": "r"
+   }
+  }
+ ],
+ "new_stmts": [
+  {
+   "s": "return",
+   "x": {
+    "op": "add",
+    "type": "f64",
+    "a": {
+     "op": "cur",
+     "type": "f64",
+     "name": "loan_bal_pp_at_BEF_INT",
+     "p": "r"
+    },
+    "b": {
+     "op": "mul",
+     "type": "f64",
+     "a": {
+      "op": "cur",
+      "type": "f64",
+      "name": "loan_bal_pp_at_BEF_INT",
+      "p": "r"
+     },
+     "b": {
+      "op": "const_ref",
+      "type": "f64",
+      "name": "loan_rate_mth",
+      "p": "r"
+     }
+    }
+   }
+  }
+ ]
+}

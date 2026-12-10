@@ -88,7 +88,7 @@ def rewrite_tree(S, fn, tag, only=None):
     return count
 
 
-def stable_rates(S, fold_literals=True):
+def stable_rates(S, fold_literals=True, only=None):
     def fn(n):
         # (1 + x) ** c - 1
         if n["op"] == "sub" and is_one(n["b"]) and n["a"]["op"] == "pow" and is_const(n["a"]["b"]):
@@ -107,7 +107,7 @@ def stable_rates(S, fold_literals=True):
                 q = base["b"]
                 return un("neg", un("expm1", bi("mul", un("log1p", un("neg", q)), C(c["value"]))))
         return None
-    return rewrite_tree(S, fn, "stable_rates")
+    return rewrite_tree(S, fn, "stable_rates", only)
 
 
 def excess_growth(S, only=None):
@@ -194,9 +194,15 @@ REGISTRY = {
 
 
 def apply(S, names):
+    """names: registry keys; "stable_rates@a,b" / "excess_growth@a,b" restrict a pattern rewrite to bodies a, b."""
     S = copy.deepcopy(S)
     counts = {}
     for nm in names:
-        counts[nm] = REGISTRY[nm](S)
+        if "@" in nm:
+            k, bl = nm.split("@"); only = set(bl.split(","))
+            counts[nm] = {"stable_rates": lambda S: stable_rates(S, only=only),
+                          "excess_growth": lambda S: excess_growth(S, only=only)}[k](S)
+        else:
+            counts[nm] = REGISTRY[nm](S)
     S.setdefault("study", {})["transforms"] = counts
     return S, counts
