@@ -125,7 +125,7 @@ class Sampler:
         self.rows, self.gpu_line, self.stop = [], None, threading.Event()
         new = not os.path.isfile(os.path.join(out, "samples.csv"))
         self.f = open(os.path.join(out, "samples.csv"), "a", newline="")
-        self.w = csv.writer(self.f)
+        self.w = csv.writer(self.f, lineterminator="\n")
         if new:
             self.w.writerow(self.F)
         self.smi = None

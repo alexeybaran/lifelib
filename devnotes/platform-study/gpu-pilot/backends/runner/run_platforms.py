@@ -1756,15 +1756,21 @@ def combined(results, a, cuts):
                 if len(xs) >= 2 and xs[-1]["n"] > xs[0]["n"]:
                     slope = (xs[-1]["best_s"] - xs[0]["best_s"]) / (xs[-1]["n"] - xs[0]["n"])
                     fixed = xs[0]["best_s"] - slope * xs[0]["n"]
-                    fits.append((nm, m, prec, xs[0]["n"], xs[-1]["n"], fixed, slope, fixed + slope * 10000))
+                    mem = [c.get("peak_device_mb", c.get("peak_gpu_mb_sampler")) for c in (xs[0], xs[-1])]
+                    mpp = ((mem[1] - mem[0]) / (xs[-1]["n"] - xs[0]["n"]) * 1000
+                           if all(isinstance(x, (int, float)) for x in mem) else None)
+                    fits.append((nm, m, prec, xs[0]["n"], xs[-1]["n"], fixed, slope, fixed + slope * 10000, mpp))
     if fits:
         L += ["## GPU: fixed cost and per-policy cost", "",
               "A line through the kernel times at the two largest-apart books: time = fixed + slope x policies.", "",
+              "Device memory per 1,000 policies is derived the same way from the two books' peak device memory "
+              "(the back end's peak_device_mb, else the sampler's).", "",
               "| platform | model | precision | books | fixed s | slope s per policy | policies/s (slope) | "
-              "implied s for 10,000 |", "|---|---|---|---|---|---|---|---|"]
-        for nm, m, prec, n0, n1, fixed, slope, t10 in fits:
+              "implied s for 10,000 | device MB per 1,000 policies (derived) |", "|---|---|---|---|---|---|---|---|---|"]
+        for nm, m, prec, n0, n1, fixed, slope, t10, mpp in fits:
             L.append(f"| {nm} | {m} | {prec} | {n0:,} and {n1:,} | {fixed:.4f} | {slope:.3e} | "
-                     f"{(1 / slope if slope > 0 else float('nan')):,.0f} | {t10:.4f} |")
+                     f"{(1 / slope if slope > 0 else float('nan')):,.0f} | {t10:.4f} | "
+                     f"{_v(mpp, '{:.3f}', 'no device memory figure')} |")
         L.append("")
     pg = [(nm, r["pgo"]["text"]) for nm, r in results.items() if r.get("pgo")]
     if pg:

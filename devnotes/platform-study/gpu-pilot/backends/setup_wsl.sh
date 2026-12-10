@@ -98,6 +98,8 @@ if [ "$RECURSIVE" != none ]; then
   SRC="$KITOUT/src"
   if [ "$(git -C "$SRC" rev-parse HEAD 2>/dev/null)" != "$REF" ] || [ ! -d "$SRC/pilot-package/va-inputs" ]; then
     rm -rf "$SRC"; mkdir -p "$SRC"
+    # a new source: the kit's record of finished steps (set-ups, builds) no longer holds; set it aside
+    [ -f "$KITOUT/steps.tsv" ] && mv "$KITOUT/steps.tsv" "$KITOUT/steps.tsv.$(date +%s).old"
     run git -C "$SRC" init -q && run git -C "$SRC" remote add origin "$URL" \
       && run git -C "$SRC" sparse-checkout set pilot pilot-package eval \
       && run git -C "$SRC" fetch -q --depth 1 --filter=blob:none origin "$REF" \
