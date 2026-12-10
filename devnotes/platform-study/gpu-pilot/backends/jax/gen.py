@@ -21,8 +21,8 @@ FLAG = {"INDEX": 1, "DIV0": 2, "POW": 4, "RAISE": 8, "HIST": 16, "HORIZON": 32, 
 class Gen:
     def __init__(self, S, prec):
         assert prec in ("f64", "f32", "mixed")
-        if S.get("levels"):
-            raise NotImplementedError("nested levels (stage 2) are not generated yet")
+        # a schedule with levels: this Gen writes its top level; each level's schedule gets its own Gen (gen_levels)
+        self.start = (S["month"].get("start") or {}).get("constant")
         self.S, self.prec = S, prec
         self.double = set(S.get("precision", {}).get("double", []))
         self.out = []
@@ -282,6 +282,8 @@ class Gen:
             return self.tmp(f"{r}[0]"), None
         if op == "data_scalar":
             f = self.fields[n["name"]]
+            if f["role"] == "item_param":                  # a level's item parameter: set per item by the driver
+                return f"X.D['{n['name']}']", self.var_fp(n["name"], f["dtype"])
             return self.lit(f["dtype"], f["value"], self.var_fp(n["name"], f["dtype"])), \
                 self.var_fp(n["name"], f["dtype"])
         if op == "data_policy":
@@ -313,6 +315,9 @@ class Gen:
             D, size = self.ring[nm]
             m, _ = self.ex(n["t"], pc)
             lat = "t" if sh == 0 else self.tmp(f"t + {self.lit('i64', sh)}")
+            if self.start:                                 # months counted from the loop start (SPEC section 10)
+                m = self.tmp(f"{m} - X.T0")
+                lat = self.tmp(f"{lat} - X.T0")
             bad = self.tmp(f"({m} < 0) | ({m} > {lat}) | ({lat} - {m} > {D})")
             self.event(pc, bad, "HIST")
             slot = self.tmp(f"where({bad}, 0, {m} & {size - 1})")
@@ -364,13 +369,18 @@ class Gen:
         tables.append(f"FIELD_DTYPES = {dt!r}")
         tables.append(f"HORIZON = ({S['horizon']['constant']!r}, {S['horizon']['type']!r})")
         tables.append(f"DMAX = {S['month']['max_delay']}")
+        tables.append(f"START = {self.start!r}")
+        tables.append(f"KEYED = {{{', '.join(repr(f['name']) + ': K_' + f['name'] for f in S['keyed_functions'])}}}")
         tables.append(f"T = {S['inputs']['T']}")
         tables.append(f"QUANTITIES = {[(q['name'], q['cell'], q['delay']) for q in S['quantities']]!r}")
         return "\n".join(hdr + [""] + body + tables) + "\n"
 
 
-def generate(sched_path, prec, out_path):
+def generate(sched_path, prec, out_path, level=None):
+    """Write the module of the schedule's top level, or of its level number `level` (a nested schedule)."""
     S = json.load(open(sched_path))
+    if level is not None:
+        S = S["levels"][level]["schedule"]
     g = Gen(S, prec)
     src = g.module()
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)

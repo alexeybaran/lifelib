@@ -83,18 +83,20 @@ def out_file(s, book, out):
     return os.path.join(out, f"totals_{int(book)}.bin")
 
 
-def generated(model, prec):
-    """Generate (if needed) and import the model module for this precision. Returns (module, generate_s)."""
+def generated(model, prec, level=None):
+    """Generate (if needed) and import the model module for this precision (of the top level, or of level number
+    `level` of a nested schedule). Returns (module, generate_s, path)."""
     sys.path.insert(0, HERE)
     import gen
     s = sched(model)
-    path = os.path.join(BUILD, "gen", f"{model}_{prec}.py")
+    suffix = "" if level is None else f"_L{level}"
+    path = os.path.join(BUILD, "gen", f"{model}_{prec}{suffix}.py")
     t = time.perf_counter()
     if not os.path.isfile(path) or os.path.getmtime(path) < max(os.path.getmtime(s["_path"]),
                                                                os.path.getmtime(gen.__file__)):
-        gen.generate(s["_path"], prec, path)
+        gen.generate(s["_path"], prec, path, level)
     gs = time.perf_counter() - t
-    spec = importlib.util.spec_from_file_location(f"gen_{model}_{prec}", path)
+    spec = importlib.util.spec_from_file_location(f"gen_{model}_{prec}{suffix}", path)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m, gs, path
@@ -109,7 +111,7 @@ class Inputs:
         self.P, self.T = s["inputs"]["points"], s["inputs"]["T"]
         self.policy, self.pp, self.shared = {}, {}, {}
         for f in s["inputs"]["fields"]:
-            if f["role"] == "scalar":
+            if f["role"] in ("scalar", "item_param", "import"):   # item parameters and imports: set per item
                 continue
             raw = np.fromfile(os.path.join(d, "data", f["name"] + ".bin"), "<f8" if f["dtype"] == "f64" else "<i8")
             dt = {"i64": np.int64, "f64": np.float64, "f32": np.float32}[M.FIELD_DTYPES[f["name"]]]
@@ -121,10 +123,11 @@ class Inputs:
             else:
                 self.shared[f["name"]] = a                       # flat, column-major
 
-    def book(self, N, Npad):
-        """One data row per policy of the book (row n mod P), padded to Npad rows (padding: row 0, not live)."""
+    def book(self, N, Npad, rows_mod=None):
+        """One data row per policy of the book (row n mod P, or n mod rows_mod), padded to Npad rows (padding rows
+        are not live)."""
         import numpy as np
-        rows = np.arange(Npad) % self.P
+        rows = np.arange(Npad) % (rows_mod or self.P)
         D = {k: v[rows] for k, v in self.policy.items()}
         D.update({k: v[:, rows] for k, v in self.pp.items()})
         return D
@@ -326,6 +329,9 @@ def toolchain(jax):
 # ------------------------------------------------------------------------------------------------ one book run
 def run_book(model, book, prec, out, platform, workers, chunk_policy):
     """Shared by loop-run, gpu-run and gpu-check-cpu."""
+    if "levels" in sched(model):                    # a nested schedule (DV01): nested.py
+        import nested
+        return nested.run_book(model, book, prec, out, platform, workers, chunk_policy)
     jax = setup_jax(platform, workers)
     import numpy as np
     import jax.numpy as jnp
