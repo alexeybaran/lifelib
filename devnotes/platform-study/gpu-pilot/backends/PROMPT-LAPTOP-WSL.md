@@ -12,6 +12,9 @@ GPU forms of seven back ends. Your job is to set up, run, and report. Do not red
 - If `~/claude/lifelib` does not exist, clone it:
   `git clone --branch claude/loop-gpu-pilot https://github.com/alexeybaran/lifelib ~/claude/lifelib`
 - Otherwise, check out and pull that branch.
+- The gated code is commit 52211287 (the cloud gate of the final back ends passed on it). `git log --oneline` must
+  show it; later commits on the branch may only add documentation or results. If anything else changed, stop and
+  tell the person.
 
 Work in `~/claude/lifelib/devnotes/platform-study/gpu-pilot`. The set-up also makes three folders beside `lifelib`
 (`toolkit-base`, `toolkit-kit`, `toolkit-recursive`); never commit or push anything there. Commit only to
