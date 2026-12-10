@@ -1,0 +1,365 @@
+# Diagnostics
+
+340 anomalies. Each with its evidence; the full records are in runs.jsonl (one per command), samples.csv (1 Hz) and drift.json.
+
+## start-up > 10 s
+
+- julia recursive myga shipped x1 : 12.7 s (wall 12.7 s)
+- codon recursive dv01 twins1050 x8 : 14.2 s (wall 18.1 s)
+- jax loop va shipped x1 f64: 32.8 s (wall 33.3 s)
+- jax loop va timing x8 f64: 26.1 s (wall 29.1 s)
+- jax loop va shipped x1 f32: 39.1 s (wall 39.8 s)
+- jax loop va timing x8 f32: 35.3 s (wall 39.0 s)
+- jax loop dv01 shipped x1 f64: 17.3 s (wall 22.8 s)
+- jax loop dv01 twins1050 x8 f64: 12.9 s (wall 31.6 s)
+- jax loop dv01 shipped x1 f32: 15.0 s (wall 19.4 s)
+- jax loop dv01 twins1050 x8 f32: 12.5 s (wall 26.4 s)
+
+## disturbed
+
+- julia recursive ulsg shipped x1 : 1-minute load before it 1.07
+- julia recursive ulsg timing9000 x8 : 1-minute load before it 1.07
+- julia recursive va shipped x1 : 1-minute load before it 1.62
+- julia recursive va timing6647 x8 : 1-minute load before it 1.62
+- julia recursive dv01 shipped x1 : 1-minute load before it 1.97
+- julia recursive dv01 twins1050 x8 : 1-minute load before it 1.97
+- julia asset asset x1 : 1-minute load before it 3.16
+- julia asset asset x1 : 1-minute load before it 3.16
+- julia asset asset x1 : 1-minute load before it 2.99
+- julia loop myga shipped x1 f64: 1-minute load before it 2.31
+- julia loop myga timing x8 f64: 1-minute load before it 2.11
+- julia loop myga shipped x1 f32: 1-minute load before it 1.79
+- julia loop myga timing x8 f32: 1-minute load before it 1.67
+- julia loop ulsg shipped x1 f64: 1-minute load before it 1.09
+- julia loop ulsg timing x8 f64: 1-minute load before it 1.08
+- julia loop ulsg shipped x1 f32: 1-minute load before it 1.06
+- julia loop ulsg timing x8 f32: 1-minute load before it 1.06
+- julia loop va shipped x1 f64: 1-minute load before it 1.02
+- julia loop va timing x8 f64: 1-minute load before it 1.01
+- julia loop va shipped x1 f32: 1-minute load before it 1.04
+- julia loop va timing x8 f32: 1-minute load before it 1.02
+- julia loop dv01 shipped x1 f64: 1-minute load before it 1.21
+- julia loop dv01 twins1050 x8 f64: 1-minute load before it 1.18
+- julia loop dv01 shipped x1 f32: 1-minute load before it 1.56
+- julia loop dv01 twins1050 x8 f32: 1-minute load before it 1.52
+- rust recursive myga shipped x1 : 1-minute load before it 1.1
+- rust recursive myga timing11200 x8 : 1-minute load before it 1.1
+- rust recursive ulsg shipped x1 : 1-minute load before it 1.66
+- rust recursive ulsg timing9000 x8 : 1-minute load before it 1.66
+- rust recursive va shipped x1 : 1-minute load before it 2.08
+- rust recursive va timing6647 x8 : 1-minute load before it 2.08
+- rust recursive dv01 shipped x1 : 1-minute load before it 2.08
+- rust recursive dv01 twins1050 x8 : 1-minute load before it 2.08
+- rust asset asset x1 : 1-minute load before it 2.91
+- rust asset asset x1 : 1-minute load before it 2.91
+- rust asset asset x1 : 1-minute load before it 2.76
+- rust loop myga shipped x1 f64: 1-minute load before it 2.34
+- rust loop myga timing x8 f64: 1-minute load before it 2.34
+- rust loop myga shipped x1 f32: 1-minute load before it 2.23
+- rust loop myga timing x8 f32: 1-minute load before it 2.23
+- rust loop ulsg shipped x1 f64: 1-minute load before it 1.91
+- rust loop ulsg timing x8 f64: 1-minute load before it 1.91
+- rust loop ulsg shipped x1 f32: 1-minute load before it 1.77
+- rust loop ulsg timing x8 f32: 1-minute load before it 1.77
+- rust loop va shipped x1 f64: 1-minute load before it 1.36
+- rust loop va timing x8 f64: 1-minute load before it 1.36
+- rust loop va shipped x1 f32: 1-minute load before it 1.53
+- rust loop va timing x8 f32: 1-minute load before it 1.53
+- rust loop dv01 shipped x1 f64: 1-minute load before it 1.13
+- rust loop dv01 twins1050 x8 f64: 1-minute load before it 1.13
+- rust loop dv01 shipped x1 f32: 1-minute load before it 1.1
+- rust loop dv01 twins1050 x8 f32: 1-minute load before it 1.1
+- dotnet recursive myga shipped x1 : 1-minute load before it 1.24
+- dotnet recursive myga timing11200 x8 : 1-minute load before it 1.24
+- dotnet recursive ulsg shipped x1 : 1-minute load before it 1.78
+- dotnet recursive ulsg timing9000 x8 : 1-minute load before it 1.78
+- dotnet recursive va shipped x1 : 1-minute load before it 2.36
+- dotnet recursive va timing6647 x8 : 1-minute load before it 2.25
+- dotnet recursive dv01 shipped x1 : 1-minute load before it 2.71
+- dotnet recursive dv01 twins1050 x8 : 1-minute load before it 2.57
+- dotnet asset asset x1 : 1-minute load before it 3.78
+- dotnet asset asset x1 : 1-minute load before it 3.78
+- dotnet asset asset x1 : 1-minute load before it 3.55
+- dotnet loop myga shipped x1 f64: 1-minute load before it 3.16
+- dotnet loop myga timing x8 f64: 1-minute load before it 3.16
+- dotnet loop myga shipped x1 f32: 1-minute load before it 2.99
+- dotnet loop myga timing x8 f32: 1-minute load before it 2.99
+- dotnet loop ulsg shipped x1 f64: 1-minute load before it 153.42
+- dotnet loop ulsg timing x8 f64: 1-minute load before it 153.42
+- dotnet loop ulsg shipped x1 f32: 1-minute load before it 141.21
+- dotnet loop ulsg timing x8 f32: 1-minute load before it 141.21
+- dotnet loop va shipped x1 f64: 1-minute load before it 135.85
+- dotnet loop va timing x8 f64: 1-minute load before it 135.85
+- dotnet loop va shipped x1 f32: 1-minute load before it 125.05
+- dotnet loop va timing x8 f32: 1-minute load before it 125.05
+- dotnet loop dv01 shipped x1 f64: 1-minute load before it 139.46
+- dotnet loop dv01 twins1050 x8 f64: 1-minute load before it 139.46
+- dotnet loop dv01 shipped x1 f32: 1-minute load before it 128.93
+- dotnet loop dv01 twins1050 x8 f32: 1-minute load before it 128.93
+- codon recursive myga shipped x1 : 1-minute load before it 95.71
+- codon recursive myga timing11200 x8 : 1-minute load before it 95.71
+- codon recursive ulsg shipped x1 : 1-minute load before it 81.81
+- codon recursive ulsg timing9000 x8 : 1-minute load before it 81.81
+- codon recursive va shipped x1 : 1-minute load before it 75.34
+- codon recursive va timing6647 x8 : 1-minute load before it 75.34
+- codon recursive dv01 shipped x1 : 1-minute load before it 59.35
+- codon recursive dv01 twins1050 x8 : 1-minute load before it 59.35
+- codon asset asset x1 : 1-minute load before it 43.22
+- codon asset asset x1 : 1-minute load before it 43.22
+- codon asset asset x1 : 1-minute load before it 43.22
+- codon loop myga shipped x1 f64: 1-minute load before it 17.86
+- codon loop myga timing x8 f64: 1-minute load before it 17.86
+- codon loop myga shipped x1 f32: 1-minute load before it 14.39
+- codon loop myga timing x8 f32: 1-minute load before it 14.39
+- codon loop ulsg shipped x1 f64: 1-minute load before it 5.66
+- codon loop ulsg timing x8 f64: 1-minute load before it 5.66
+- codon loop ulsg shipped x1 f32: 1-minute load before it 4.94
+- codon loop ulsg timing x8 f32: 1-minute load before it 4.94
+- codon loop va shipped x1 f64: 1-minute load before it 2.56
+- codon loop va timing x8 f64: 1-minute load before it 2.56
+- codon loop va shipped x1 f32: 1-minute load before it 2.21
+- codon loop va timing x8 f32: 1-minute load before it 2.21
+- codon loop dv01 shipped x1 f64: 1-minute load before it 1.36
+- codon loop dv01 twins1050 x8 f64: 1-minute load before it 1.36
+- codon loop dv01 shipped x1 f32: 1-minute load before it 1.64
+- codon loop dv01 twins1050 x8 f32: 1-minute load before it 1.64
+- mojo recursive myga shipped x1 : 1-minute load before it 1.36
+- mojo recursive myga timing11200 x8 : 1-minute load before it 1.36
+- mojo recursive ulsg shipped x1 : 1-minute load before it 1.65
+- mojo recursive ulsg timing9000 x8 : 1-minute load before it 1.65
+- mojo recursive va shipped x1 : 1-minute load before it 1.6
+- mojo recursive va timing6647 x8 : 1-minute load before it 1.55
+- mojo recursive dv01 shipped x1 : 1-minute load before it 1.91
+- mojo recursive dv01 twins1050 x8 : 1-minute load before it 1.91
+- mojo asset asset x1 : 1-minute load before it 3.57
+- mojo asset asset x1 : 1-minute load before it 3.57
+- mojo asset asset x1 : 1-minute load before it 3.57
+- mojo loop myga shipped x1 f64: 1-minute load before it 2.76
+- mojo loop myga timing x8 f64: 1-minute load before it 2.76
+- mojo loop myga shipped x1 f32: 1-minute load before it 2.73
+- mojo loop myga timing x8 f32: 1-minute load before it 2.73
+- mojo loop ulsg shipped x1 f64: 1-minute load before it 2.16
+- mojo loop ulsg timing x8 f64: 1-minute load before it 2.16
+- mojo loop ulsg shipped x1 f32: 1-minute load before it 2.43
+- mojo loop ulsg timing x8 f32: 1-minute load before it 2.43
+- mojo loop va shipped x1 f64: 1-minute load before it 1.68
+- mojo loop va timing x8 f64: 1-minute load before it 1.68
+- mojo loop va shipped x1 f32: 1-minute load before it 1.63
+- mojo loop va timing x8 f32: 1-minute load before it 1.63
+- mojo loop dv01 shipped x1 f64: 1-minute load before it 1.64
+- mojo loop dv01 twins1050 x8 f64: 1-minute load before it 1.64
+- mojo loop dv01 shipped x1 f32: 1-minute load before it 1.84
+- mojo loop dv01 twins1050 x8 f32: 1-minute load before it 1.84
+- cpp asset asset x1 : 1-minute load before it 1.87
+- cpp asset asset x1 : 1-minute load before it 1.8
+- cpp asset asset x1 : 1-minute load before it 1.8
+- cpp loop myga shipped x1 f64: 1-minute load before it 1.57
+- cpp loop myga timing x8 f64: 1-minute load before it 1.57
+- cpp loop myga shipped x1 f32: 1-minute load before it 1.61
+- cpp loop myga timing x8 f32: 1-minute load before it 1.61
+- cpp loop ulsg shipped x1 f64: 1-minute load before it 1.59
+- cpp loop ulsg timing x8 f64: 1-minute load before it 1.59
+- cpp loop ulsg shipped x1 f32: 1-minute load before it 1.59
+- cpp loop ulsg timing x8 f32: 1-minute load before it 1.59
+- cpp loop va shipped x1 f64: 1-minute load before it 1.58
+- cpp loop va timing x8 f64: 1-minute load before it 1.58
+- cpp loop va shipped x1 f32: 1-minute load before it 1.61
+- cpp loop va timing x8 f32: 1-minute load before it 1.61
+- cpp loop dv01 shipped x1 f64: 1-minute load before it 1.48
+- cpp loop dv01 twins1050 x8 f64: 1-minute load before it 1.48
+- cpp loop dv01 shipped x1 f32: 1-minute load before it 1.71
+- cpp loop dv01 twins1050 x8 f32: 1-minute load before it 1.71
+- cpp loop myga timing x1 f64: 1-minute load before it 1.89
+- jax loop myga shipped x1 f64: 1-minute load before it 1.69
+- jax loop myga timing x8 f64: 1-minute load before it 1.72
+- jax loop myga shipped x1 f32: 1-minute load before it 1.56
+- jax loop myga timing x8 f32: 1-minute load before it 1.51
+- jax loop ulsg shipped x1 f64: 1-minute load before it 1.31
+- jax loop ulsg timing x8 f64: 1-minute load before it 1.29
+- jax loop ulsg shipped x1 f32: 1-minute load before it 1.17
+- jax loop ulsg timing x8 f32: 1-minute load before it 1.16
+- jax loop va shipped x1 f64: 1-minute load before it 1.2
+- jax loop va timing x8 f64: 1-minute load before it 1.12
+- jax loop va shipped x1 f32: 1-minute load before it 1.13
+- jax loop va timing x8 f32: 1-minute load before it 1.07
+- jax loop dv01 shipped x1 f64: 1-minute load before it 1.08
+- jax loop dv01 twins1050 x8 f64: 1-minute load before it 1.05
+- jax loop dv01 shipped x1 f32: 1-minute load before it 2.68
+- jax loop dv01 twins1050 x8 f32: 1-minute load before it 2.2
+- cpp loop myga timing x1 f64: 1-minute load before it 1.12
+- incumbent recursive myga shipped x1 : 1-minute load before it 1.1
+- incumbent recursive myga timing11200 x8 : 1-minute load before it 1.1
+- incumbent recursive ulsg shipped x1 : 1-minute load before it 1.65
+- incumbent recursive ulsg timing9000 x8 : 1-minute load before it 1.65
+- incumbent recursive va shipped x1 : 1-minute load before it 2.0
+- incumbent recursive va timing6647 x8 : 1-minute load before it 2.0
+- incumbent recursive dv01 shipped x1 : 1-minute load before it 2.48
+- incumbent recursive dv01 twins1050 x8 : 1-minute load before it 2.36
+- incumbent asset asset x1 : 1-minute load before it 2.89
+- incumbent asset asset x1 : 1-minute load before it 2.89
+- incumbent asset asset x1 : 1-minute load before it 2.74
+- cpp loop myga timing x1 f64: 1-minute load before it 2.74
+- cpp loop myga timing x1 f64: 1-minute load before it 2.74
+
+## pass spread > 10%
+
+- julia asset asset x1 : passes 0.0345, 0.0656, 0.0331, 0.0326, 0.0329, 0.0348, 0.0534, 0.0327, 0.0328, 0.0328, 0.0583, 0.0306, 0.0299, 0.0304, 0.0304, 0.0301, 0.0326, 0.0351, 0.0306, 0.0304, 0.0301, 0.0330, 0.0344, 0.0334, 0.0334
+- julia asset asset x1 : passes 0.0426, 0.0678, 0.0340, 0.0403, 0.0421, 0.0408, 0.0636, 0.0414, 0.0495, 0.0497, 0.0723, 0.0334, 0.0344, 0.0332, 0.0304, 0.0299, 0.0300, 0.0353, 0.0297, 0.0308, 0.0299, 0.0303, 0.0302, 0.0301, 0.0300
+- julia asset asset x1 : passes 0.0338, 0.0678, 0.0335, 0.0348, 0.0335, 0.0346, 0.0551, 0.0340, 0.0337, 0.0345, 0.0562, 0.0332, 0.0342, 0.0342, 0.0335, 0.0335, 0.0349, 0.0339, 0.0334, 0.0343, 0.0337, 0.0340, 0.0341, 0.0340, 0.0395
+- julia loop myga shipped x1 f64: passes 0.0010, 0.0010, 0.0013
+- julia loop ulsg shipped x1 f64: passes 0.0008, 0.0010, 0.0012
+- julia loop ulsg shipped x1 f32: passes 0.0013, 0.0019, 0.0012
+- julia loop va shipped x1 f64: passes 0.0070, 0.0074, 0.0067
+- julia loop va shipped x1 f32: passes 0.0036, 0.0050, 0.0038
+- julia loop dv01 twins1050 x8 f32: passes 0.6618, 0.7349, 0.8730
+- rust asset asset x1 : passes 0.0407, 0.0391, 0.0395, 0.0455, 0.0402, 0.0468, 0.0395, 0.0394, 0.0395, 0.0397, 0.0394, 0.0394, 0.0395, 0.0396, 0.0397, 0.0394, 0.0400, 0.0396, 0.0394, 0.0396, 0.0398, 0.0397, 0.0398, 0.0396, 0.0398
+- rust asset asset x1 : passes 0.0398, 0.0393, 0.0393, 0.0409, 0.0407, 0.0401, 0.0404, 0.0403, 0.0397, 0.0396, 0.0401, 0.0396, 0.0396, 0.0402, 0.0402, 0.0411, 0.0399, 0.0396, 0.0436, 0.0396, 0.0398, 0.0408, 0.0399, 0.0398, 0.0367
+- rust asset asset x1 : passes 0.0406, 0.0395, 0.0404, 0.0395, 0.0403, 0.0408, 0.0402, 0.0397, 0.0394, 0.0396, 0.0397, 0.0417, 0.0408, 0.0405, 0.0417, 0.0396, 0.0401, 0.0395, 0.0396, 0.0394, 0.0395, 0.0394, 0.0393, 0.0397, 0.0457
+- rust loop myga shipped x1 f64: passes 0.0010, 0.0007, 0.0007
+- rust loop myga shipped x1 f32: passes 0.0010, 0.0010, 0.0009
+- rust loop ulsg shipped x1 f64: passes 0.0007, 0.0006, 0.0004
+- rust loop ulsg shipped x1 f32: passes 0.0009, 0.0010, 0.0007
+- rust loop va shipped x1 f64: passes 0.0071, 0.0069, 0.0053
+- rust loop va timing x8 f64: passes 0.2027, 0.1836, 0.2050
+- rust loop va shipped x1 f32: passes 0.0042, 0.0032, 0.0032
+- dotnet asset asset x1 : passes 0.0820, 0.0865, 0.0826, 0.0658, 0.0977, 0.0901, 0.0938, 0.0718, 0.0683, 0.0744, 0.0698, 0.0658, 0.0608, 0.0824, 0.0583, 0.0537, 0.0684, 0.0906, 0.0904, 0.0906, 0.0914, 0.0901, 0.0898, 0.0900, 0.0902
+- dotnet asset asset x1 : passes 0.0565, 0.0560, 0.0558, 0.0555, 0.0570, 0.0559, 0.0588, 0.0566, 0.0567, 0.0627, 0.0579, 0.0551, 0.0557, 0.0587, 0.0877, 0.0885, 0.0900, 0.0883, 0.0883, 0.0883, 0.0616, 0.0530, 0.0555, 0.0576, 0.0557
+- dotnet asset asset x1 : passes 0.0558, 0.0578, 0.0557, 0.0569, 0.0548, 0.0528, 0.0522, 0.0532, 0.0543, 0.0646, 0.0594, 0.0634, 0.0591, 0.0574, 0.1024, 0.0882, 0.0954, 0.0933, 0.0932, 0.0930, 0.0932, 0.0929, 0.0894, 0.0812, 0.0915
+- dotnet loop ulsg timing x8 f32: passes 0.1638, 0.1691, 0.1893
+- dotnet loop va timing x8 f64: passes 0.3859, 0.3451, 0.4154
+- dotnet loop dv01 shipped x1 f64: passes 0.1438, 0.0590, 0.0585
+- dotnet loop dv01 twins1050 x8 f32: passes 1.1298, 1.0385, 0.9695
+- codon asset asset x1 : passes 0.0539, 0.0616, 0.0521, 0.0606, 0.0520, 0.0537, 0.0502, 0.0649, 0.0623, 0.0658, 0.0626, 0.0669, 0.0565, 0.0680, 0.0704, 0.0717, 0.0688, 0.0564, 0.0445, 0.0445, 0.0448, 0.0447, 0.0450, 0.0448, 0.0447
+- codon asset asset x1 : passes 0.0668, 0.0724, 0.0639, 0.0757, 0.0588, 0.0728, 0.0631, 0.0676, 0.0646, 0.0576, 0.0473, 0.0735, 0.0640, 0.0768, 0.0771, 0.0774, 0.0771, 0.0771, 0.0771, 0.0769, 0.0737, 0.0721, 0.0730, 0.0774, 0.0771
+- codon loop myga shipped x1 f64: passes 0.0015, 0.0010, 0.0010
+- codon loop myga timing x8 f64: passes 0.1626, 0.1477, 0.1496
+- codon loop myga shipped x1 f32: passes 0.0026, 0.0018, 0.0018
+- codon loop ulsg shipped x1 f64: passes 0.0020, 0.0017, 0.0009
+- codon loop ulsg shipped x1 f32: passes 0.0016, 0.0010, 0.0009
+- codon loop ulsg timing x8 f32: passes 0.1426, 0.1509, 0.1640
+- codon loop va shipped x1 f64: passes 0.0056, 0.0037, 0.0032
+- codon loop va shipped x1 f32: passes 0.0050, 0.0030, 0.0028
+- mojo asset asset x1 : passes 0.0493, 0.0499, 0.0481, 0.0464, 0.0359, 0.0355, 0.0358, 0.0356, 0.0360, 0.0357, 0.0358, 0.0462, 0.0518, 0.0497, 0.0486, 0.0486, 0.0484, 0.0490, 0.0485, 0.0486, 0.0456, 0.0354, 0.0356, 0.0363, 0.0357
+- mojo asset asset x1 : passes 0.0334, 0.0333, 0.0339, 0.0333, 0.0336, 0.0333, 0.0336, 0.0338, 0.0340, 0.0344, 0.0340, 0.0338, 0.0339, 0.0337, 0.0401, 0.0383, 0.0378, 0.0392, 0.0412, 0.0398, 0.0420, 0.0370, 0.0369, 0.0383, 0.0371
+- mojo loop myga shipped x1 f64: passes 0.0017, 0.0015, 0.0016
+- mojo loop myga shipped x1 f32: passes 0.0016, 0.0013, 0.0016
+- mojo loop ulsg shipped x1 f64: passes 0.0005, 0.0005, 0.0004
+- mojo loop ulsg timing x8 f64: passes 0.1269, 0.1359, 0.1664
+- mojo loop ulsg shipped x1 f32: passes 0.0005, 0.0005, 0.0004
+- mojo loop va shipped x1 f64: passes 0.0038, 0.0026, 0.0031
+- mojo loop va timing x8 f64: passes 0.2360, 0.2078, 0.2381
+- mojo loop va shipped x1 f32: passes 0.0029, 0.0025, 0.0038
+- mojo loop va timing x8 f32: passes 0.2008, 0.1768, 0.1725
+- mojo loop dv01 shipped x1 f32: passes 0.0547, 0.0592, 0.0397
+- mojo loop dv01 twins1050 x8 f32: passes 0.8201, 0.7743, 0.7324
+- cpp asset asset x1 : passes 0.0336, 0.0335, 0.0333, 0.0332, 0.0335, 0.0333, 0.0336, 0.0342, 0.0334, 0.0346, 0.0355, 0.0335, 0.0337, 0.0347, 0.0345, 0.0363, 0.0338, 0.0334, 0.0336, 0.0340, 0.0337, 0.0343, 0.0381, 0.0334, 0.0334
+- cpp asset asset x1 : passes 0.0346, 0.0398, 0.0376, 0.0361, 0.0352, 0.0357, 0.0344, 0.0366, 0.0384, 0.0343, 0.0348, 0.0356, 0.0358, 0.0362, 0.0359, 0.0361, 0.0395, 0.0352, 0.0384, 0.0392, 0.0446, 0.0413, 0.0393, 0.0404, 0.0382
+- cpp asset asset x1 : passes 0.0355, 0.0356, 0.0380, 0.0391, 0.0383, 0.0379, 0.0375, 0.0373, 0.0344, 0.0344, 0.0342, 0.0342, 0.0345, 0.0342, 0.0343, 0.0345, 0.0351, 0.0339, 0.0349, 0.0335, 0.0336, 0.0337, 0.0336, 0.0337, 0.0336
+- cpp loop ulsg shipped x1 f64: passes 0.0007, 0.0004, 0.0004
+- cpp loop ulsg shipped x1 f32: passes 0.0004, 0.0004, 0.0004
+- cpp loop va timing x8 f32: passes 0.1388, 0.1262, 0.1215
+- cpp loop dv01 twins1050 x8 f64: passes 0.7163, 0.7904, 0.9206
+- jax loop myga shipped x1 f64: passes 0.0365, 0.0275, 0.0273
+- jax loop myga shipped x1 f32: passes 0.0438, 0.0338, 0.0345
+- jax loop ulsg shipped x1 f32: passes 0.0603, 0.0500, 0.0679
+- jax loop ulsg timing x8 f32: passes 0.2576, 0.2653, 0.2858
+- jax loop va shipped x1 f64: passes 0.1165, 0.1229, 0.1357
+- incumbent asset asset x1 : passes 0.0310, 0.0325, 0.0346, 0.0346, 0.0346, 0.0352, 0.0348, 0.0347, 0.0357, 0.0340, 0.0337, 0.0340, 0.0343, 0.0342, 0.0344, 0.0348, 0.0342, 0.0343, 0.0343, 0.0433, 0.0349, 0.0344, 0.0339, 0.0348, 0.0345
+- incumbent asset asset x1 : passes 0.0346, 0.0346, 0.0344, 0.0352, 0.0369, 0.0360, 0.0338, 0.0362, 0.0347, 0.0334, 0.0333, 0.0452, 0.0339, 0.0336, 0.0336, 0.0332, 0.0335, 0.0333, 0.0334, 0.0335, 0.0336, 0.0332, 0.0334, 0.0332, 0.0335
+- incumbent asset asset x1 : passes 0.0351, 0.0377, 0.0346, 0.0345, 0.0345, 0.0339, 0.0342, 0.0339, 0.0347, 0.0340, 0.0343, 0.0352, 0.0341, 0.0340, 0.0332, 0.0332, 0.0348, 0.0329, 0.0332, 0.0334, 0.0331, 0.0335, 0.0372, 0.0500, 0.0430
+
+## prediction off > 2x
+
+- julia loop va shipped x1 f64: predicted 0.003 s, measured 0.007 s
+- rust loop ulsg shipped x1 f32: predicted 0.000 s, measured 0.001 s
+- dotnet recursive dv01 twins1050 x8 : predicted 1.686 s, measured 3.474 s
+- dotnet loop myga shipped x1 f64: predicted 0.001 s, measured 0.005 s
+- dotnet loop myga timing x8 f64: predicted 0.101 s, measured 0.210 s
+- dotnet loop myga shipped x1 f32: predicted 0.001 s, measured 0.005 s
+- dotnet loop myga timing x8 f32: predicted 0.093 s, measured 0.217 s
+- dotnet loop ulsg shipped x1 f64: predicted 0.001 s, measured 0.006 s
+- dotnet loop ulsg timing x8 f64: predicted 0.088 s, measured 0.185 s
+- dotnet loop ulsg shipped x1 f32: predicted 0.000 s, measured 0.003 s
+- dotnet loop va shipped x1 f64: predicted 0.006 s, measured 0.027 s
+- dotnet loop va shipped x1 f32: predicted 0.006 s, measured 0.025 s
+- dotnet loop dv01 twins1050 x8 f64: predicted 0.466 s, measured 0.987 s
+- dotnet loop dv01 shipped x1 f32: predicted 0.029 s, measured 0.089 s
+- dotnet loop dv01 twins1050 x8 f32: predicted 0.371 s, measured 0.970 s
+- codon loop myga shipped x1 f32: predicted 0.001 s, measured 0.002 s
+- codon loop myga timing x8 f32: predicted 0.076 s, measured 0.197 s
+- codon loop ulsg shipped x1 f64: predicted 0.000 s, measured 0.001 s
+- codon loop ulsg timing x8 f64: predicted 0.069 s, measured 0.151 s
+- codon loop ulsg shipped x1 f32: predicted 0.000 s, measured 0.001 s
+- codon loop ulsg timing x8 f32: predicted 0.054 s, measured 0.143 s
+- mojo loop myga shipped x1 f32: predicted 0.001 s, measured 0.001 s
+- mojo loop myga timing x8 f32: predicted 0.084 s, measured 0.231 s
+- cpp loop dv01 twins1050 x8 f32: predicted 0.329 s, measured 0.757 s
+- jax loop myga shipped x1 f64: predicted 0.003 s, measured 0.027 s
+- jax loop myga shipped x1 f32: predicted 0.003 s, measured 0.034 s
+- jax loop ulsg shipped x1 f64: predicted 0.003 s, measured 0.047 s
+- jax loop ulsg timing x8 f64: predicted 0.502 s, measured 0.227 s
+- jax loop ulsg shipped x1 f32: predicted 0.002 s, measured 0.050 s
+- jax loop va shipped x1 f64: predicted 0.032 s, measured 0.116 s
+- jax loop va timing x8 f64: predicted 1.574 s, measured 0.722 s
+- jax loop va shipped x1 f32: predicted 0.021 s, measured 0.150 s
+- jax loop dv01 shipped x1 f64: predicted 0.215 s, measured 1.329 s
+- jax loop dv01 shipped x1 f32: predicted 0.176 s, measured 1.081 s
+
+## drift > 5%
+
+- calibration cpu cpp myga timing x1 f64: after cpp: 0.4452, after jax: 0.4473, after incumbent: 0.4444, phase 1 end: 0.5870
+
+## > 2x from the other platforms' median
+
+- mojo recursive ulsg timing9000 8 None: 2.078e-04 s/policy against 8.673e-05
+- rust recursive dv01 twins1050 8 None: 1.520e-03 s/policy against 3.046e-03
+- mojo recursive dv01 twins1050 8 None: 4.206e-03 s/policy against 1.758e-03
+- incumbent recursive dv01 twins1050 8 None: 1.339e-03 s/policy against 3.046e-03
+- dotnet loop myga shipped 1 f64: 3.258e-04 s/policy against 7.065e-05
+- jax loop myga shipped 1 f64: 1.948e-03 s/policy against 7.065e-05
+- dotnet loop myga shipped 1 f32: 3.523e-04 s/policy against 8.309e-05
+- cpp loop myga shipped 1 f32: 5.392e-05 s/policy against 1.123e-04
+- jax loop myga shipped 1 f32: 2.412e-03 s/policy against 8.309e-05
+- dotnet loop ulsg shipped 1 f64: 6.423e-04 s/policy against 6.660e-05
+- mojo loop ulsg shipped 1 f64: 4.677e-05 s/policy against 9.381e-05
+- cpp loop ulsg shipped 1 f64: 3.895e-05 s/policy against 9.381e-05
+- jax loop ulsg shipped 1 f64: 5.248e-03 s/policy against 6.660e-05
+- dotnet loop ulsg shipped 1 f32: 3.375e-04 s/policy against 8.906e-05
+- mojo loop ulsg shipped 1 f32: 4.933e-05 s/policy against 1.155e-04
+- cpp loop ulsg shipped 1 f32: 4.146e-05 s/policy against 1.155e-04
+- jax loop ulsg shipped 1 f32: 5.558e-03 s/policy against 8.906e-05
+- jax loop ulsg timing 8 f32: 2.862e-05 s/policy against 1.260e-05
+- dotnet loop va shipped 1 f64: 1.178e-03 s/policy against 1.847e-04
+- mojo loop va shipped 1 f64: 1.143e-04 s/policy against 2.617e-04
+- cpp loop va shipped 1 f64: 9.377e-05 s/policy against 2.617e-04
+- jax loop va shipped 1 f64: 5.063e-03 s/policy against 1.847e-04
+- jax loop va timing 8 f64: 1.086e-04 s/policy against 2.716e-05
+- dotnet loop va shipped 1 f32: 1.081e-03 s/policy against 1.291e-04
+- jax loop va shipped 1 f32: 6.519e-03 s/policy against 1.291e-04
+- jax loop va timing 8 f32: 1.350e-04 s/policy against 2.510e-05
+- jax loop dv01 shipped 1 f64: 9.493e-02 s/policy against 2.559e-03
+- jax loop dv01 twins1050 8 f64: 4.446e-03 s/policy against 7.415e-04
+- dotnet loop dv01 shipped 1 f32: 6.344e-03 s/policy against 2.803e-03
+- jax loop dv01 shipped 1 f32: 7.722e-02 s/policy against 2.803e-03
+- jax loop dv01 twins1050 8 f32: 3.267e-03 s/policy against 7.153e-04
+
+## asset
+
+- julia: process 0: first five warm runs 0.0397 s against last five 0.0329 s
+- julia: process 1: first five warm runs 0.0454 s against last five 0.0301 s
+- julia: process 2: first five warm runs 0.0407 s against last five 0.0351 s
+- dotnet: process medians 0.0826, 0.0570, 0.0634 differ by more than 5%
+- dotnet: process 0: first five warm runs 0.0829 s against last five 0.0903 s
+- dotnet: process 2: first five warm runs 0.0562 s against last five 0.0896 s
+- codon: process medians 0.0564, 0.0730, 0.0446 differ by more than 5%
+- codon: process 0: first five warm runs 0.0560 s against last five 0.0448 s
+- codon: process 1: first five warm runs 0.0675 s against last five 0.0747 s
+- mojo: process medians 0.0335, 0.0462, 0.0340 differ by more than 5%
+- mojo: process 1: first five warm runs 0.0459 s against last five 0.0377 s
+- mojo: process 2: first five warm runs 0.0335 s against last five 0.0383 s
+- incumbent: process 1: first five warm runs 0.0352 s against last five 0.0334 s
+- incumbent: process 2: first five warm runs 0.0353 s against last five 0.0394 s
+- cpp: process medians 0.0336, 0.0362, 0.0344 differ by more than 5%
+- cpp: process 1: first five warm runs 0.0367 s against last five 0.0407 s
+- cpp: process 2: first five warm runs 0.0373 s against last five 0.0336 s
+

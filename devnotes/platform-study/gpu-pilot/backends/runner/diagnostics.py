@@ -524,7 +524,7 @@ def diagnostics_md(out, runs, drift, results, cloud_gate_dir=None):   # cloud_ga
     last = {}
     for r in runs:                       # a command retried on resume keeps its latest record only
         k = (r.get("platform"), r.get("kind"), r.get("form"), r.get("model"), r.get("book"), r.get("workers"),
-             r.get("precision"), r.get("extra"), r.get("process"),
+             None if r.get("kind") == "data-prep" else r.get("precision"), r.get("extra"), r.get("process"),
              r.get("calibration") and (r.get("calibration"), r.get("start")))
         last[k] = r
     runs = list(last.values())

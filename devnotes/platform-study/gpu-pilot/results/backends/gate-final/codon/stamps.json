@@ -1,0 +1,42 @@
+{
+ "loop-build myga f64": {
+  "schedule_sha256": "33583d3505b0f9e6",
+  "commit": "a0571511",
+  "time": "2026-12-10T17:46:10Z"
+ },
+ "loop-build myga f32": {
+  "schedule_sha256": "33583d3505b0f9e6",
+  "commit": "a0571511",
+  "time": "2026-12-10T17:46:30Z"
+ },
+ "loop-build ulsg f64": {
+  "schedule_sha256": "2f37724977822af1",
+  "commit": "a0571511",
+  "time": "2026-12-10T17:47:37Z"
+ },
+ "loop-build ulsg f32": {
+  "schedule_sha256": "2f37724977822af1",
+  "commit": "a0571511",
+  "time": "2026-12-10T17:47:46Z"
+ },
+ "loop-build va f64": {
+  "schedule_sha256": "79f56dc27f78ddae",
+  "commit": "a0571511",
+  "time": "2026-12-10T17:48:47Z"
+ },
+ "loop-build va f32": {
+  "schedule_sha256": "79f56dc27f78ddae",
+  "commit": "a0571511",
+  "time": "2026-12-10T17:49:01Z"
+ },
+ "loop-build dv01 f64": {
+  "schedule_sha256": "4f26d9bc162b637e",
+  "commit": "a0571511",
+  "time": "2026-12-10T17:50:31Z"
+ },
+ "loop-build dv01 f32": {
+  "schedule_sha256": "4f26d9bc162b637e",
+  "commit": "a0571511",
+  "time": "2026-12-10T17:50:54Z"
+ }
+}

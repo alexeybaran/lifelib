@@ -1,0 +1,40 @@
+{
+ "cpu cpp myga timing x1 f64": [
+  {
+   "when": "after cpp",
+   "time": "2026-12-10T17:59:29Z",
+   "ok": true,
+   "best_s": 0.4451831979999952,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after jax",
+   "time": "2026-12-10T18:16:29Z",
+   "ok": true,
+   "best_s": 0.44733272200028296,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after incumbent",
+   "time": "2026-12-10T18:17:08Z",
+   "ok": true,
+   "best_s": 0.4444231959996614,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "phase 1 end",
+   "time": "2026-12-10T18:17:11Z",
+   "ok": true,
+   "best_s": 0.5869873290002943,
+   "flags": [
+    "disturbed"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "cores": "4",
+ "logical_processors": 4,
+ "threads_per_core": "1",
+ "memory_gb": 15.7,
+ "kernel": "6.18.44-fc-v1478",
+ "os": "\"Ubuntu 24.04.5 LTS\"",
+ "wsl_version": "not measured: wsl.exe not reachable",
+ "windows_build": "not measured: cmd.exe not reachable",
+ "wslconfig": "not measured: .wslconfig not readable from inside WSL",
+ "power_source": "not measured: not exposed inside WSL: the laptop session states it",
+ "power_mode": "not measured: not exposed inside WSL: the laptop session states it",
+ "gpu": null,
+ "cuda_driver": null,
+ "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+ "python3": "Python 3.13.18",
+ "assembled": "# Assembled back ends\n\n| platform | source | commit |\n|---|---|---|\n| julia | toolkit pilot/julia:pilot/julia/gpu-backend/julia | 6c7a67c2 |\n| rust | toolkit pilot/rust:pilot/rust/gpu-backend/rust | 59e08ce6 |\n| dotnet | toolkit pilot/dotnet:pilot/dotnet/gpu-backend/dotnet | eb7fc26d |\n| codon | toolkit pilot/codon:pilot/codon/gpu-backend/codon | a0571511 |\n| mojo | toolkit pilot/mojo:pilot/mojo/gpu-backend/mojo | 6f81a68f |\n| cpp | toolkit pilot/incumbent:pilot/incumbent/gpu-backend/cpp | 9f78315a |\n| python | toolkit pilot/incumbent:pilot/incumbent/gpu-backend/python | 9f78315a |\n| jax | lifelib claude/gpu-backend-jax | c53abca |\n",
+ "rates_file": "runner/rates.json",
+ "telemetry_opt_outs": {
+  "MODULAR_TELEMETRY_ENABLED": "0",
+  "MODULAR_CRASH_REPORTING_ENABLED": "0",
+  "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+  "DOTNET_NOLOGO": "1",
+  "PIP_DISABLE_PIP_VERSION_CHECK": "1"
+ },
+ "telemetry_notes": "Mojo/MAX called telemetry.modular.com without its opt-outs (cloud check), not with them. No telemetry switch exists for Julia's Pkg (it sends its version, platform, CI flags and interactive flag as headers to the package server, at set-up only), for pip or uv (their user agent to PyPI) or for cargo/rustup, JAX, Codon, gcc."
+}
