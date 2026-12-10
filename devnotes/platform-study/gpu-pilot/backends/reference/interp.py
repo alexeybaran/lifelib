@@ -132,13 +132,13 @@ class Policy:
 
 
 class Interp:
-    def __init__(self, sched, input_dir, prec="f64", double=None):
+    def __init__(self, sched, input_dir, prec="f64", double=None, compute_only=(), ops_double=()):
         """prec: f64 (every float is binary64), f32 (every float is binary32) or mixed (binary32 except the
         schedule's precision.double, or `double` if given). BACKEND-SPEC section 2a."""
         from precision import annotate
         self.prec = prec
-        if prec == "mixed" or double is not None:
-            annotate(sched, double)
+        if prec == "mixed" or double is not None or compute_only or ops_double:
+            annotate(sched, double, compute_only, ops_double)
         self.S = sched
         self.dir = input_dir
         meta = json.load(open(os.path.join(input_dir, "data.json")))
@@ -227,6 +227,8 @@ class Interp:
             except Raised:
                 return z
             return z if r is None else r[0]
+        if fn.get("store") == "r" and self.prec == "mixed" and fn["type"] == "f64":
+            return lambda st, t, params: np.float32(run(st, t, params))   # computed in double, stored in single
         return run
 
     def stmts(self, L):
@@ -486,11 +488,12 @@ class Interp:
         return out, st.err, st.err_cell
 
 
-def run_dv01(S, idir, book, out, prec="f64", double=None):
+def run_dv01(S, idir, book, out, prec="f64", double=None, compute_only=(), ops_double=()):
     """A schedule with a nested level (BACKEND-SPEC section 10; DV01): per policy, the policy level's months, then
     each valuation item from its imports; the report's sums over the book in policy index order."""
     lv = S["levels"][0]
-    top, V = Interp(S, idir, prec, double), Interp(lv["schedule"], idir, prec, double)
+    top = Interp(S, idir, prec, double, compute_only, ops_double)
+    V = Interp(lv["schedule"], idir, prec, double, compute_only, ops_double)
     P = S["inputs"]["points"]
     N = P if book == "shipped" else 1050 if book == "twins1050" else int(book)
     row = (lambda n: n % 7) if book == "twins1050" else (lambda n: n % P)
@@ -553,6 +556,10 @@ def main():
     ap.add_argument("--inputs", default=None, help="the prepared inputs folder (default: the one the schedule names)")
     ap.add_argument("--prec", default="f64", choices=("f64", "f32", "mixed"))
     ap.add_argument("--double", default=None, help="mixed: comma-separated double set in place of the schedule's")
+    ap.add_argument("--compute-only", default=None,
+                    help="analysis only: bodies whose operations are all double, result stored in single (bounds a "
+                         "numerically stable single-precision form)")
+    ap.add_argument("--ops-double", default=None, help="analysis only: bodies whose operations are all double")
     ap.add_argument("--native-math", action="store_true",
                     help="native round (half-even of the scaled value) and libm pow, as a back end may use")
     a = ap.parse_args()
@@ -564,7 +571,8 @@ def main():
     t0 = time.perf_counter()
     dbl = None if a.double is None else [x for x in a.double.split(",") if x]
     if "levels" in S:                                      # a nested model (DV01): its report
-        r = run_dv01(S, idir, a.book, a.out, a.prec, dbl)
+        lst = lambda v: [x for x in (v or "").split(",") if x]
+        r = run_dv01(S, idir, a.book, a.out, a.prec, dbl, lst(a.compute_only), lst(a.ops_double))
         print(json.dumps({"schedule": os.path.basename(a.schedule), "book": a.book, "precision": a.prec, **r,
                           "seconds": round(time.perf_counter() - t0, 1)}))
         return
