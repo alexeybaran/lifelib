@@ -519,3 +519,16 @@ How each criterion is read on that basis (weights unchanged, total 135, rescaled
 
 Nested DV01 is scored again: it was set aside only because the incumbent had days of tuning on it, and the
 incumbent is no longer a candidate. The coordinator's reading above is open to the owner's correction.
+
+**Source of the models and where Python is allowed (owner, 2026-12-10).** The owner chose to stay with the
+pilot's assumption ("Stay with option A"): the recursive Python formulas, as in lifelib, remain the single
+source of every model; platform code is generated from them and never maintained by hand; authoring models
+natively in a platform's language is not a criterion and is not tested. Consequences, as ruled the same day:
+- "It is fine to have Python generator of expressions": the shared converter (formulas to neutral schedule)
+  and each platform's generator (schedule to platform code) may be Python, run at build time whenever a
+  formula changes.
+- No Python at run time on any compiled candidate: the CPU loop run and the GPU run execute only the
+  platform's own binaries. JAX is the exception by nature. The checkers and the precision test are the
+  evaluator's Python tools, outside the candidates.
+- Python on the machine where models are built is therefore a common requirement of all candidates and does
+  not distinguish them.
