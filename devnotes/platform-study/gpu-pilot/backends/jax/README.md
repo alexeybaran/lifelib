@@ -24,7 +24,7 @@ Environment variables (besides the common `PILOT_REPS`, `PILOT_BUILD_DIR`):
 - `PILOT_JAX_AOT_PYTHON` (a Python with `jax[cuda13]` for the sm_86 check of `gpu-check-cpu`);
 - `PILOT_JAX_DEVICE_BYTES` (device memory assumed by the chunk cap when the device does not report it);
 - `PILOT_JAX_DATA` (the prepared data folder; default `build/data/<model>`, prepared on first use; `old` = the old folders); `PILOT_JAX_TOOLKIT` (the toolkit checkout);
-- `PILOT_JAX_DV01_CHUNK` (DV01 CPU chunk per worker, default 512);
+- `PILOT_JAX_DV01_CHUNK` (DV01 CPU chunk per worker, default 128);
 - `PILOT_JAX_NOFLAGS=1` (measurement only: drops the error flags; never for results).
 
 Example, without a GPU:

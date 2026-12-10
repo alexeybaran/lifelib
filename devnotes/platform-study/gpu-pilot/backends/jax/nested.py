@@ -329,8 +329,8 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
         C = min(C, cmem, -(-N // 128) * 128)
         progs[C0] = p0
     else:
-        # CPU loop form: PILOT_JAX_DV01_CHUNK policies per device (default 512, a multiple of 128), whatever W
-        C = int(os.environ.get("PILOT_JAX_DV01_CHUNK", "512")) // 128 * 128
+        # CPU loop form: PILOT_JAX_DV01_CHUNK policies per device (default 128, a multiple of 128), whatever W
+        C = int(os.environ.get("PILOT_JAX_DV01_CHUNK", "128")) // 128 * 128
     k, Cr, Npad = jaxrun.chunk_plan(N, ndev, C)
     bt, bl, h2d = upload(N, Npad)
     for size in ([C] if k else []) + ([Cr] if Cr else []):     # the chunk size and the one remainder size

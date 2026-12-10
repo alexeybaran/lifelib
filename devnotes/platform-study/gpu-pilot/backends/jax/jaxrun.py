@@ -609,7 +609,7 @@ def cmd_loop_build(model, prec):
     s = sched(model)
     if "levels" in s:
         import nested
-        return nested.build(model, prec, int(os.environ.get("PILOT_JAX_DV01_CHUNK", "512")))
+        return nested.build(model, prec, int(os.environ.get("PILOT_JAX_DV01_CHUNK", "128")))
     M, gs, path = generated(model, prec)
     inp = Inputs(s, M)
     B = int(os.environ.get("PILOT_JAX_CPU_CHUNK", "4096"))
