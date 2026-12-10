@@ -26,14 +26,14 @@ the files listed in step 6. Read `backends/README-LAPTOP-WSL.md` first.
 3. **Make sure the laptop is on mains** and in the "Best performance" power mode. Ask the person if you cannot tell.
    It should not be used for anything else during the runs.
 4. **Quick stage:** `backends/.venv/bin/python backends/runner/run_platforms.py --stage quick`
-   - It takes about QUICK_MIN minutes.
+   - It takes about 25 minutes.
    - Read `backends/results-laptop/summary.md`. If a platform fails every GPU command, read its errors in
      `backends/results-laptop/<platform>/results.md` and `log.txt`. Fix them only if they are a WSL, path or
      installation matter (for example `export LD_LIBRARY_PATH=/usr/lib/wsl/lib:$LD_LIBRARY_PATH`).
    - Then run the same command again: it resumes, so only the failed commands rerun.
    - Do not change model code, generated code, checkers or thresholds to make a case pass. Report the failure.
 5. **Full stage:** `backends/.venv/bin/python backends/runner/run_platforms.py --stage full`
-   - It takes about FULL_MIN minutes. It reuses the quick stage's results folder and resumes if interrupted (run
+   - It takes about 4 hours (JAX alone about 2). It reuses the quick stage's results folder and resumes if interrupted (run
      the same command again).
    - A JAX run that hits its time limit is recorded as `timeout`, which is a result. Leave it.
 6. **Report and commit:**

@@ -8,11 +8,13 @@ test, and writes one results file and one table per platform plus a summary acro
     python3 backends/runner/run_platforms.py --estimate RESULTS_DIR [--laptop-core 1.0] [--eff8 6.5]
 
 Stages:
-  quick  books: shipped and timing (MYGA, ULSG, VA); shipped and twins1050 (dv01_25bp). One timed run after the
-         warm-up (PILOT_REPS=1). Every platform, every part.
+  quick  books: shipped and timing (MYGA, ULSG, VA); shipped and twins1050 (dv01_25bp). f64 and the main variant
+         (mixed for MYGA and ULSG, f32 for VA and dv01_25bp). The shipped book on 1 worker, the others on the most
+         workers (8). One timed run after the warm-up (PILOT_REPS=1).
   full   books: shipped, timing, 100000, 1000000; dv01_25bp shipped, twins1050 and --dv01-n (default 35,000: the
          fastest loop, about 3.0 s per 1,050 policies on one cloud core, takes 10 to 20 s on 8 laptop threads).
-         Three timed runs (PILOT_REPS=3).
+         f64, f32 and mixed. 1 worker on the timing book and twins1050 (the per-core rate), 8 workers on every
+         book. Three timed runs (PILOT_REPS=3).
 
 Per platform and model, in this order:
   1. data-prep: `run.sh data-prep MODEL OUT` once (timed), from the model folder (--models-dir, default lifelib's
@@ -256,8 +258,22 @@ def main_variant(s):
 
 
 def model_precs(a, s):
-    """The precisions to run: mixed is skipped where the published set is empty, since it is then the f32 build."""
-    return [p for p in a.precs.split(",") if not (p == "mixed" and main_variant(s) == "f32")]
+    """The precisions to run: mixed is skipped where the published set is empty, since it is then the f32 build.
+    The quick stage runs f64 and the main variant only (unless --precs is given)."""
+    precs = a.precs.split(",") if a.precs else (["f64", main_variant(s)] if a.stage == "quick" else
+                                                 ["f64", "f32", "mixed"])
+    return [p for p in precs if not (p == "mixed" and main_variant(s) == "f32")]
+
+
+def book_workers(a, b):
+    """Workers per book: the shipped book on 1; quick: the others on the most workers only; full: 1 worker on the
+    timing book and twins1050 (the per-core rate) and the most workers on every book."""
+    ws = sorted({int(w) for w in a.workers.split(",")})
+    if b == "shipped":
+        return [ws[0]]
+    if a.stage == "quick" or b not in ("timing", "twins1050"):
+        return [ws[-1]]
+    return ws
 
 
 def stage_books(a, nested):
@@ -325,7 +341,7 @@ def run_platform(spec, a, res_all):
                     if r.get("ok"):
                         env.update({"PILOT_DATA": dd, "PILOT_JAX_DATA": dd})
                 for b in books:
-                    for w in ([1] if b == "shipped" else workers):
+                    for w in book_workers(a, b):
                         o = os.path.join(tmpb, f"loop-{prec}", b) if nested else os.path.join(tmpb, f"loop-{prec}")
                         k, r = do(["loop-run", model, b, w, prec, o], "run", env,
                                   {"part": "loop", "model": model, "book": b, "workers": w, "precision": prec},
@@ -613,58 +629,76 @@ def headline(res_all, names, wmax):
 
 # ----------------------------------------------------------------------------------------------- time budget
 def estimate(a):
-    """The laptop's duration of --stage quick and --stage full (CPU parts), from a run's journals (any machine):
-    every non-run command as measured; loop runs scaled from the timing book / twins1050 by policies, to 1 or 8
-    workers (--eff8) and by --laptop-core; one warm-up plus 1 (quick) or 3 (full) timed runs; JAX capped."""
+    """The laptop's duration of --stage quick and --stage full, from a run's journals (any machine). Measured: data-prep
+    and loop-build as they took (one build per precision run); loop runs scaled by policies from the timing book /
+    twins1050, to 1 or 8 workers (--eff8) and by --laptop-core, one warm-up plus 1 (quick) or 3 (full) timed runs;
+    JAX capped. Assumed for the GPU part, which cannot run here: gpu-build as long as loop-build, gpu-run as long as
+    the 8-worker loop run of the same case (kernels are faster; compile and transfers are not)."""
     rows, tq, tf = [], 0.0, 0.0
     for nm in sorted(os.listdir(a.estimate)):
         j = os.path.join(a.estimate, nm, "journal.jsonl")
         if not os.path.isfile(j):
             continue
-        q = f = 0.0
         jax = nm.startswith("jax")
         cap = a.timeout_jax if jax else a.timeout
+        build, prep, rate, fixed, shipped = {}, {}, {}, {}, {}
         for ln in open(j):
             if not ln.strip():
                 continue
             r = json.loads(ln)
             k = json.loads(r["_key"])
-            kind, cmd = k[0], k[1]
             w = float(r.get("wall_s") or 0.0)
-            if kind != "run":
-                q += w; f += w                        # data-prep, builds, checks without a GPU: as measured
-                continue
-            if cmd != "loop-run" or not r.get("ok"):
-                continue
-            model, book, workers = k[2], k[3], int(k[4])
+            if k[1] == "data-prep" and r.get("ok"):
+                prep[k[2]] = w
+            elif k[1] == "loop-build" and r.get("ok"):
+                build[(k[2], k[3])] = w
+            elif k[1] == "loop-run" and r.get("ok"):
+                model, book, workers, prec = k[2], k[3], int(k[4]), k[5]
+                s = sched(model)
+                if book == "shipped":
+                    shipped[(model, prec)] = w; continue
+                if book not in ("timing", "twins1050"):
+                    continue
+                best = float(r.get("best_s") or 0.0)
+                nruns = len(r.get("runs_s") or [best]) + 1
+                if workers == 1:                      # the per-core rate and the per-command start-up
+                    rate[(model, prec)] = best / book_n(s, book)
+                    fixed[(model, prec)] = max(0.0, w - nruns * best)
+        q = f = 0.0
+        for model in dict.fromkeys(m for m, _ in rate):
             s = sched(model)
             nested = "levels" in s
-            if book == "shipped":
-                q += w; f += w; continue
-            if book not in ("timing", "twins1050"):
-                continue
-            best = float(r.get("best_s") or 0.0)
-            nruns = len(r.get("runs_s") or [best]) + 1
-            fixed = max(0.0, w - nruns * best)        # start-up outside the timed runs (compile, load)
-            core = best * (workers if workers == 1 else a.eff_here) / book_n(s, book)   # 1-core seconds/policy
-            fb = ["twins1050", str(a.dv01_n)] if nested else ["timing", "100000", "1000000"]
-            qb = ["twins1050"] if nested else ["timing"]
-            tw_eff = 1.0 if workers == 1 else a.eff8
-            for tbooks, runs, which in ((qb, 2, "q"), (fb, 4, "f")):
-                for tb in tbooks:
-                    t = min(core * book_n(s, tb) / tw_eff / a.laptop_core * runs + fixed, cap)
-                    if which == "q": q += t
-                    else: f += t
+            mv = main_variant(s)
+            q += prep.get(model, 0.0); f += prep.get(model, 0.0)
+            for stage in ("quick", "full"):
+                precs = ["f64", mv] if stage == "quick" else ["f64", "f32"] + (["mixed"] if mv == "mixed" else [])
+                runs = 2 if stage == "quick" else 4
+                books = (["twins1050"] if nested else ["timing"]) if stage == "quick" else \
+                    (["twins1050", str(a.dv01_n)] if nested else ["timing", "100000", "1000000"])
+                t = 0.0
+                for prec in precs:
+                    if (model, prec) not in rate:
+                        continue
+                    t += 2 * build.get((model, prec), 0.0) + shipped.get((model, prec), 0.0)   # loop + gpu build
+                    for b in books:
+                        ws = [8] if stage == "quick" or b not in ("timing", "twins1050") else [1, 8]
+                        for wk in ws:
+                            one = rate[(model, prec)] * book_n(s, b) / (1.0 if wk == 1 else a.eff8) / a.laptop_core
+                            c = min(one * runs + fixed[(model, prec)], cap)
+                            t += c * (2 if wk == 8 else 1)            # the 8-worker run stands in for the GPU run too
+                if stage == "quick": q += t
+                else: f += t
         rows.append((nm, q, f)); tq += q; tf += f
     L = ["| platform | quick (min) | full (min) |", "|---|---|---|"] + \
         [f"| {nm} | {q / 60:.1f} | {f / 60:.1f} |" for nm, q, f in rows] + \
         [f"| **all, one after another** | **{tq / 60:.0f}** | **{tf / 60:.0f}** |"]
-    txt = (f"Estimated laptop durations of the CPU parts (data-prep, builds, loop runs, checks without a GPU), from the "
-           f"journals in {a.estimate}. Loop runs are scaled by policies from the timing book and twins1050; this "
-           f"machine's multi-worker runs are taken at a speed-up of {a.eff_here:.1f} over one worker, the laptop's 8 "
-           f"workers at {a.eff8:.1f}; laptop core speed {a.laptop_core:.2f} x this machine's; one warm-up plus 1 "
-           f"(quick) or 3 (full) timed runs; JAX capped at {a.timeout_jax} s per run, others at {a.timeout} s. "
-           f"The GPU parts are not included.\n\n" + "\n".join(L) + "\n")
+    txt = (f"Estimated laptop durations, from the journals in {os.path.basename(os.path.normpath(a.estimate))} "
+           f"(this machine). Measured here: data-prep, loop-build, and the per-core loop rate on the timing book and "
+           f"twins1050 (1 worker), with each command's start-up. Scaled: by policies to each book, 8 workers at a "
+           f"speed-up of {a.eff8:.1f} over 1, laptop core speed {a.laptop_core:.2f} x this machine's, one warm-up plus "
+           f"1 (quick) or 3 (full) timed runs, JAX capped at {a.timeout_jax} s per command. Assumed (no GPU here): "
+           f"gpu-build as long as loop-build, gpu-run as long as the 8-worker loop run of the same case.\n\n"
+           + "\n".join(L) + "\n")
     print(txt)
     return txt
 
@@ -676,7 +710,7 @@ def main():
     ap.add_argument("--platforms", default=PLATFORMS, help=f"default {PLATFORMS}; python is an optional extra")
     ap.add_argument("--models", default="myga,ulsg,va,dv01_25bp", help="dv01 (1 bp) is optional")
     ap.add_argument("--workers", default="1,8", help="loop workers (the laptop has 8 physical cores)")
-    ap.add_argument("--precs", default="f64,f32,mixed")
+    ap.add_argument("--precs", default=None, help="default: quick f64 and the main variant; full f64,f32,mixed")
     ap.add_argument("--parts", default=None, help="default loop,gpu,precision; with --cpu-only loop,check-cpu,precision")
     ap.add_argument("--cpu-only", action="store_true", help="no gpu-build / gpu-run (the cloud dry run)")
     ap.add_argument("--dv01-n", type=int, default=35000, help="the larger dv01_25bp book of --stage full")
@@ -689,7 +723,6 @@ def main():
     ap.add_argument("--estimate", default=None, help="print the laptop time budget from a results folder and stop")
     ap.add_argument("--laptop-core", type=float, default=1.0, help="estimate: laptop core speed / this machine's")
     ap.add_argument("--eff8", type=float, default=6.5, help="estimate: the laptop's 8 workers' speed-up over 1")
-    ap.add_argument("--eff-here", type=float, default=3.5, help="estimate: this machine's multi-worker speed-up")
     a = ap.parse_args()
     if a.estimate:
         open(os.path.join(a.estimate, "estimate.md"), "w").write(estimate(a))

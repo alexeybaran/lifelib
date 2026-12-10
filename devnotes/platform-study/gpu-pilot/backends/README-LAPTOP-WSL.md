@@ -6,8 +6,10 @@ Python-hosted C kernels, is an optional extra. One runner drives them all, with 
 Why Linux: Codon and Mojo do not run on native Windows, and JAX has no GPU support there.
 
 **What has run before the laptop:** the CPU parts of `--stage quick`, in the cloud, for every platform (results in
-`results/backends/dry-run-quick/`): data-prep, the loop form, the checks without a GPU and the precision tests. No
-GPU command has run on a GPU. See the last section.
+`results/backends/dry-run-quick/`: data-prep, the loop form in f64, f32 and mixed on 1 and 4 workers, the checks
+without a GPU, and the precision tests). Everything passed, except that **Julia's `loop-build dv01_25bp` fails**
+("internal: a nested model goes through nested_model"; its other dv01 commands work). No GPU command has run on a
+GPU. See the last section.
 
 ## 1. Enable WSL2 with GPU support (the owner, once)
 
@@ -54,8 +56,8 @@ A platform whose set-up fails is reported, and the rest goes on.
 
 ```bash
 P=backends/.venv/bin/python
-$P backends/runner/run_platforms.py --stage quick      # about QUICK_MIN minutes: timing books and twins1050
-$P backends/runner/run_platforms.py --stage full       # about FULL_MIN minutes: 100,000, 1,000,000 and 35,000 too
+$P backends/runner/run_platforms.py --stage quick      # about 25 minutes: timing books and twins1050
+$P backends/runner/run_platforms.py --stage full       # about 4 hours: 100,000, 1,000,000 and 35,000 too
 ```
 
 **What a stage runs.** Per platform and model (myga, ulsg, va, dv01_25bp), in order:
@@ -70,10 +72,27 @@ $P backends/runner/run_platforms.py --stage full       # about FULL_MIN minutes:
    for the loop and GPU forms. Single-level models are tested on the shipped book; dv01_25bp on shipped and
    twins1050.
 
-| stage | MYGA, ULSG, VA books | dv01_25bp books | timed runs |
-|---|---|---|---|
-| quick | shipped, timing | shipped, twins1050 | 1 after a warm-up |
-| full | shipped, timing, 100,000, 1,000,000 | shipped, twins1050, 35,000 | 3 after a warm-up |
+| stage | MYGA, ULSG, VA books | dv01_25bp books | precisions | workers | timed runs |
+|---|---|---|---|---|---|
+| quick | shipped, timing | shipped, twins1050 | f64 and the main variant | shipped 1; others 8 | 1 after a warm-up |
+| full | shipped, timing, 100,000, 1,000,000 | shipped, twins1050, 35,000 | f64, f32, mixed (MYGA, ULSG) | shipped 1; timing and twins1050 1 and 8; others 8 | 3 after a warm-up |
+
+The main variant is mixed for MYGA and ULSG and f32 for VA and dv01_25bp. **Estimated durations** (from the cloud
+dry run, `results/backends/dry-run-quick/estimate.md`; laptop core assumed as fast as a cloud core, 8 workers 6.5
+times one; the GPU part assumed to take as long as the loop part):
+
+| platform | quick (min) | full (min) |
+|---|---|---|
+| codon | 3.2 | 17.6 |
+| cpp | 1.4 | 18.3 |
+| dotnet | 1.1 | 24.0 |
+| jax | 8.4 | 122.4 (its 1,000,000 books run into the 900 s cap) |
+| julia | 5.7 | 28.9 (dv01_25bp not included: its loop-build fails, see below) |
+| mojo | 3.3 | 19.3 |
+| rust | 1.1 | 16.8 |
+| **all** | **24** | **247** |
+
+`--timeout-jax 300` shortens JAX's full stage to about an hour, at the cost of more of its runs ending as `timeout`.
 
 The 35,000-policy DV01 book is sized so that the fastest CPU loop takes 10 to 20 s on 8 laptop threads. The fastest
 loop runs about 3.0 s per 1,050 policies on one cloud core. All platforms run the same N.
