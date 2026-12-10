@@ -1,0 +1,60 @@
+{
+ "julia": [
+  {
+   "path": "backends/julia/build",
+   "mb": 23.1
+  }
+ ],
+ "rust": [
+  {
+   "path": "backends/rust/build",
+   "mb": 105.4
+  }
+ ],
+ "dotnet": [
+  {
+   "path": "backends/dotnet/build",
+   "mb": 15.7
+  },
+  {
+   "path": "backends/dotnet/gen/Gen/bin",
+   "mb": 0.2
+  },
+  {
+   "path": "backends/dotnet/gen/Gen/obj",
+   "mb": 0.3
+  }
+ ],
+ "codon": [
+  {
+   "path": "backends/codon/build",
+   "mb": 79.8
+  }
+ ],
+ "mojo": [
+  {
+   "path": "backends/mojo/build",
+   "mb": 44.3
+  }
+ ],
+ "cpp": [
+  {
+   "path": "backends/cpp/build",
+   "mb": 35.3
+  },
+  {
+   "path": "backends/cpp/asset/asset_step",
+   "mb": 0.09
+  }
+ ],
+ "jax": [
+  {
+   "path": "backends/jax/build",
+   "mb": 24.1
+  },
+  {
+   "path": "backends/jax/__pycache__",
+   "mb": 0.2
+  }
+ ]
+}
