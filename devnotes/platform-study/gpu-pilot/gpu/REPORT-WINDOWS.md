@@ -266,3 +266,72 @@ small numbers near the end of a run-off, not large errors:
 - A float32 run of ULSG would need either the shadow account (and the account value it is tested beside) kept in
   float64, or a check of how close each policy's test comes to zero.
 - This was not tried here. The generated code was not changed.
+
+## Why the GPU speed-ups differ between models at 1,000,000 policies
+
+Route a's float32 speed-ups at 1,000,000 policies are 23.4× (MYGA), 21.1× (ULSG) and 12.8× (VA). Three checks
+were run on the laptop after the benchmark, with the runner's own code and nothing changed:
+- the kernels' register and local-memory use, from CuPy;
+- throughput against chunk size (policies per launch);
+- a rerun of route a for MYGA and VA at 100,000 policies, with `nvidia-smi` logging clocks every 0.5 s.
+
+The scripts and output are in `gpu/results-windows/float32-analysis/`: `chunk_sweep.*`, and `recheck-100k/`.
+
+**Cost per policy-month (float32, 1,000,000 policies, route a)**
+
+| | MYGA | ULSG | VA |
+|---|---|---|---|
+| projection months | 495 | 757 | 735 |
+| CPU loop 8 threads, million policy-months/s | 30.9 | 44.5 | 15.5 |
+| GPU route a, million policy-months/s | 725 | 941 | 198 |
+| registers per thread | 128 | 128 | 64 |
+| local memory per thread | 528 B | 616 B | 2,192 B |
+| blocks of 128 per SM; policies in one full wave (40 SMs) | 4; 20,480 | 4; 20,480 | 8; 40,960 |
+
+- **VA is relatively heavier on the GPU.** Per policy-month, VA costs 2.9 times ULSG on the CPU but 4.8 times on
+  the GPU, which accounts for most of its lower speed-up.
+  - Its per-thread state in local memory is 3.5–4 times that of the other models: about 90 MB at full occupancy,
+    far beyond the 4 MB L2 cache.
+  - It also reads 2 MB of tables, against 5 kB for MYGA and ULSG.
+  - Its kernel code is 3–7 times larger (route b cubin: 446 kB, against 61 kB for ULSG and 163 kB for MYGA).
+
+  These are likely causes; they were not profiled.
+
+**Throughput against chunk size (float32, 1,000,000 policies, route a, policies/s)**
+
+| chunk (blocks of 128) | MYGA | ULSG | VA |
+|---|---|---|---|
+| 2,560 (20) | 389,973 | 408,643 | 77,934 |
+| 5,120 (40) | 778,893 | 813,771 | 104,410 |
+| 10,240 (80) | 1,192,372 | 1,047,571 | 152,484 |
+| 20,480 (160) | 1,440,959 | 1,223,716 | 217,920 |
+| 40,960 (320) | 1,438,189 | 1,229,911 | 292,376 |
+| 81,920 (640) | 1,444,652 | 1,241,523 | 286,496 |
+| 131,072 (1,024) | – | – | 262,393 |
+| 163,840 (1,280) | 1,495,491 | 1,255,105 | – |
+| 262,144 (2,048) | 1,516,048 | 1,266,968 | – |
+
+- **MYGA and ULSG** reach full speed from 20,480 policies per launch, one full wave at 4 blocks per SM. The
+  benchmark's chunks (188,544 and 208,000) were already at full speed.
+- **VA** peaks at 40,960, one full wave at its 8 blocks per SM.
+  - At 1,000,000 policies the benchmark's chunk was 28,416 (269,198 policies/s), 8% below the peak. At the best
+    chunk the speed-up would be 13.9× rather than 12.8×.
+  - At 100,000 policies the chunk was 10,240 (151,518 policies/s), about half the peak. That, not the larger
+    book, is the main reason VA's speed-up rose from 6.9× at 100,000 policies to 12.8× at 1,000,000.
+- **Route b** uses a fixed chunk of 65,536, already past a full wave for every model. Its VA kernel is simply
+  slower: 6.640 s, against route a's 3.715 s.
+
+**Run-to-run variation.** Route a picks its chunk from one trial launch of 8,192 policies, without warming the
+kernel up first, aiming for 0.25 s per launch. The actual launches took at most 0.17 s, and the chosen chunk varies
+between runs:
+- VA float32: 6,272 to 34,944 across the runs here.
+- The rerun at 100,000 policies gave:
+  - VA float32 0.997 s (chunk 6,272), against 0.660 s in the benchmark;
+  - VA float64 1.323 s (chunk 16,512), against 0.914 s (chunk 8,704);
+  - MYGA float64 0.436 s (chunk 37,248), against 0.631 s (chunk 11,136). This would raise MYGA's float64
+    speed-up at 100,000 policies from 2.5× to about 3.6×.
+- During the rerun the GPU was at 76–85 °C and ran at up to 1,935 of 2,100 MHz under load, with the software power
+  cap reported in some samples. Clocks were not logged during the benchmark itself.
+
+Single-run timings in this report are therefore uncertain by up to about 50%, most of all for VA and for float64.
+The MYGA and ULSG float32 results at 1,000,000 policies were reproduced within a few per cent.
