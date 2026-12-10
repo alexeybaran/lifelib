@@ -29,7 +29,7 @@ run as root: do not assume a user name or `/home/<user>`.
 3. **Make sure the laptop is on mains** and in the "Best performance" power mode. Ask the person if you cannot tell.
    It should not be used for anything else during the runs.
 4. **Predict, then run:** `backends/.venv/bin/python backends/runner/run_platforms.py --predict` prints the
-   predicted minutes (about 108). Then `backends/.venv/bin/python backends/runner/run_platforms.py --stage full`.
+   predicted minutes (about 95). Then `backends/.venv/bin/python backends/runner/run_platforms.py --stage full`.
    - One stage, in three phases: builds and shipped-book checks (minutes in, a failure shows); timed CPU runs; GPU
      runs. It prints elapsed against predicted after each platform and phase.
    - After phase 1, read `log.txt`. If a platform fails every command of a form, read its errors in

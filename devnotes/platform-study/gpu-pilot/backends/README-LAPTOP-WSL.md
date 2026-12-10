@@ -111,8 +111,8 @@ One stage, `full`, in three phases. If it is interrupted, run the same command a
   units, solve), build time and peak memory, run peak memory, start-up. Flagged if the process medians differ by
   more than 5%, or if a process's first five warm runs differ from its last five by more than 5%. No loop or GPU form
   ("not applicable").
-- **Rebuild, no change**: every loop-build and gpu-build is run a second time at once, nothing changed, and timed
-  (incremental-build behaviour).
+- **Rebuild, no change**: MYGA's loop-build f64 and gpu-build f32 are run a second time at once, nothing changed,
+  and timed: one sample per platform and form (in the cloud test a rebuild took as long as the first build).
 - **16 workers**: loop f64 at 100,000 (DV01 twins1050), information only, so 8 workers can be read against the 16
   logical processors.
 - **Labelled extras** (not in the main tables): .NET `PILOT_HOIST=1` and JAX `PILOT_JAX_MEMO_ALL=1`, on MYGA and DV01,
@@ -138,18 +138,18 @@ column); each precision test 3 s. The seeds predate the converter's stable forms
 
 | platform | 1 recursive builds (all at once)* | 1 data-prep, loop builds | 1 GPU builds* | 1 shipped checks (GPU*) | 2 CPU runs | 3 GPU runs*, precision | total |
 |---|---|---|---|---|---|---|---|
-| julia | 0.6 | 3.8 | 3.4 | 1.6 | 6.1 | 4.5 | 19.9 |
-| rust | 0.4 | 1.0 | 1.0 | 0.8 | 2.2 | 4.5 | 9.9 |
-| dotnet | 0.3 | 0.9 | 0.9 | 0.8 | 3.2 | 5.3 | 11.3 |
-| codon | 0.8 | 3.1 | 2.4 | 0.8 | 2.5 | 4.5 | 14.1 |
-| mojo | 0.7 | 3.2 | 3.2 | 0.8 | 4.1 | 4.5 | 16.5 |
-| cpp | n/a | 1.3 | 1.1 | 0.8 | 1.5 | 4.5 | 9.2 |
-| jax | n/a | 2.8 | 2.7 | 1.6 | 5.6 | 7.2 | 19.9 |
+| julia | 0.6 | 2.3 | 1.8 | 1.6 | 6.1 | 4.5 | 16.9 |
+| rust | 0.4 | 0.5 | 0.5 | 0.8 | 2.2 | 4.5 | 9.0 |
+| dotnet | 0.3 | 0.5 | 0.5 | 0.8 | 3.2 | 5.3 | 10.6 |
+| codon | 0.8 | 2.0 | 1.3 | 0.8 | 2.5 | 4.5 | 11.9 |
+| mojo | 0.7 | 1.8 | 1.7 | 0.8 | 4.1 | 4.5 | 13.7 |
+| cpp | n/a | 0.8 | 0.6 | 0.8 | 1.5 | 4.5 | 8.2 |
+| jax | n/a | 1.5 | 1.5 | 1.6 | 5.6 | 7.2 | 17.3 |
 | incumbent | 3.0 | n/a | n/a | 0.2 | 1.8 | n/a | 5.0 |
 | (calibration) | n/a | n/a | n/a | n/a | 0.7 | 1.3 | 2.0 |
-| **all** | **5.8** | **15.9** | **14.6** | **7.4** | **27.7** | **36.3** | **107.8** |
+| **all** | **5.8** | **9.4** | **8.0** | **7.4** | **27.7** | **36.3** | **94.5** |
 
-Predicted total 108 minutes. About 15 of them are the no-change rebuilds, assumed as long as the builds (in the cloud test, rust and cpp: 2.7 to 5.3 s against 3.0 to 5.1 s for the first build); the rest of the increase over the 83 minutes before the diagnostics are the asset processes, the 16-worker cells, the labelled extras and the calibration commands. Nothing is skipped by prediction and nothing is cut (the cut order applies above `--budget`, 120 minutes).
+Predicted total 94.5 minutes. The increase over the 83 minutes before the diagnostics: the asset processes, the 16-worker cells, the labelled extras, the calibration commands and the sampled no-change rebuilds. Nothing is skipped by prediction and nothing is cut (the cut order applies above `--budget`, 120 minutes).
 
 **Budget rule.** Before it starts, the runner predicts what is left to run in the folder. If that is over
 `--budget` (120) minutes it cuts, in this order, until it fits: the f32 CPU runs; the 8-worker recursive DV01. It prints and records

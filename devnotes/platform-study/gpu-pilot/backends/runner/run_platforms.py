@@ -31,7 +31,8 @@ The laptop runs one stage, `full`, in three phases (owner, 10 December); it reus
      interpreter's f64 (single-level: shipped book; DV01: shipped and twins1050).
   Labelled extras (end of phase 3, not in the main tables): .NET PILOT_HOIST=1 and JAX PILOT_JAX_MEMO_ALL=1 on MYGA
   and DV01, loop f64 1 worker and GPU f32: built with the switch, run, rebuilt without it.
-  Every loop-build and gpu-build is run a second time at once, nothing changed ("rebuild, no change").
+  MYGA's loop-build f64 and gpu-build f32 are run a second time at once, nothing changed ("rebuild, no change":
+  one sample per platform and form).
   Drift: the calibration command (cpp, MYGA, timing book, 1 worker, f64) at the start of phase 2, after each
   platform and at its end; in phase 3 its GPU twin (cpp, MYGA, 100,000, f32).
   Not on the laptop: gpu-check-cpu, the recursive rebuild after the one-formula change, dv01_25bp.
@@ -504,9 +505,10 @@ class Rates:
         lb = R["loop_build"].get(p, {}).get(m, {})
         if k == "data-prep":
             return lb.get("data_prep_s", 5.0)
-        if k in ("loop-build", "gpu-build"):    # gpu-build assumed as long as loop-build; then the same build
-            #                                     once more, nothing changed (assumed as long, an upper bound)
-            return 2 * (lb.get(f"loop_build_{t['prec']}_s") or lb.get("loop_build_f64_s", 10.0))
+        if k in ("loop-build", "gpu-build"):    # gpu-build assumed as long as loop-build; the sampled no-change
+            #                                     rebuild as long again (it was, in the cloud test)
+            b = lb.get(f"loop_build_{t['prec']}_s") or lb.get("loop_build_f64_s", 10.0)
+            return b * (2 if (m, k, t["prec"]) in REBUILD_SAMPLE else 1)
         if k == "gpu-check-cpu":
             return R.get("check_cpu", {}).get(p, {}).get(m, {}).get(t["prec"], 30.0)
         if k == "precision":
@@ -1474,7 +1476,8 @@ class Runner:
                 res["builds"].append(r)
                 t["_ok"] = bool(r.get("ok"))
                 log(f"{name} {m} {k} {t['prec']}: {'ok' if r.get('ok') else 'ERROR ' + str(r.get('error'))[:300]}")
-                if r.get("ok"):      # the same build once more, nothing changed: incremental-build behaviour
+                if r.get("ok") and (m, k, t["prec"]) in REBUILD_SAMPLE:   # once more, nothing changed (one
+                    #                                                          sample per platform and form)
                     _, r2 = do([k, m, t["prec"]], "rebuild", env, {"model": m, "precision": t["prec"],
                                                                      "rebuild_no_change": True}, t,
                                logname=f"{k}-{m}-{t['prec']}-again")
@@ -1561,6 +1564,7 @@ class Runner:
 
 
 EXTRAS = {"dotnet": ("PILOT_HOIST", "1"), "jax": ("PILOT_JAX_MEMO_ALL", "1")}
+REBUILD_SAMPLE = {("myga", "loop-build", "f64"), ("myga", "gpu-build", "f32")}   # the no-change rebuild (owner)
 
 
 def assembled_commits():
