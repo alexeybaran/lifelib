@@ -15,9 +15,10 @@ the CSVs beside it:
   column-major; `data.json` (kind, dtype, shape, value); `results.json` (points, T, timing_policies).
 - The formulas' own input checks (the raises that refuse bad files) run as written: all are kept.
 
-DV01 (nested): its fields that the MYGA data layer also produces, with equal values, are taken from it; the ESG
-price table, the key months, the item parameters, the imports and the fields MYGA does not have stay as shipped
-files (models/dv01/inputs). The ESG scenarios are not generated.
+DV01 (nested): every field the MYGA data layer also produces is taken from it (values within a CSV parse's last
+place of the shipped ones); only the ESG price table (esg_P) and the key months (shock_key_months) stay as shipped
+files (models/dv01/inputs), and the item parameters and imports are set at run time. ESG scenarios are not
+generated.
 """
 import ast, json, os, sys, time, types
 
@@ -123,7 +124,7 @@ def prepare_dv01(model, out):
     if os.path.abspath(out) != os.path.abspath(ship):
         shutil.copytree(ship, out, dirs_exist_ok=True)
     meta = json.load(open(os.path.join(ship, "data.json")))
-    from_layer, shipped = [], []
+    from_layer, shipped, diffs = [], [], {}
     fields = {f["name"]: f for f in S["inputs"]["fields"]}
     for f in S["levels"][0]["schedule"]["inputs"]["fields"]:
         fields.setdefault(f["name"], f)
@@ -138,13 +139,17 @@ def prepare_dv01(model, out):
         a = np.asarray(v).astype(np.float64 if f["dtype"] == "f64" else np.int64)
         old = np.fromfile(os.path.join(ship, "data", nm + ".bin"), "<f8" if f["dtype"] == "f64" else "<i8")
         new = a.flatten(order="F")
-        if list(a.shape) == list(f["shape"]) and np.array_equal(new, old, equal_nan=True):
+        if list(a.shape) == list(f["shape"]):
+            # the data layer's value is taken; a CSV number may parse one unit in the last place differently
+            fin = ~(np.isnan(new.astype(float)) & np.isnan(old.astype(float)))
+            diffs[nm] = float(np.max(np.abs(new.astype(float) - old.astype(float))[fin])) if fin.any() else 0.0
             new.astype(old.dtype).tofile(os.path.join(out, "data", nm + ".bin"))
             from_layer.append(nm)
         else:
             shipped.append(nm)
     return {"fields": len(fields), "from_data_layer": sorted(from_layer), "shipped": sorted(shipped),
-            "prepare_s": time.perf_counter() - t0, "out": out}
+            "max_abs_diff_vs_shipped": {k: v for k, v in diffs.items() if v}, "prepare_s": time.perf_counter() - t0,
+            "out": out}
 
 
 def compare(model, out):

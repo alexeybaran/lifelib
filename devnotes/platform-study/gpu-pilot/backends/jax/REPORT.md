@@ -444,17 +444,16 @@ says so. With the prepared data, all checkers pass again (f64, 1 worker):
 - VA shipped 338,100 / 333,622 bit-equal, timing 3,481;
 - dv01_25bp shipped PASS (as on the old data).
 
-**DV01:** 24 fields come from the MYGA data layer (identical values): age_at_entry, credit_rate_init,
+**DV01:** 25 fields come from the MYGA data layer: age_at_entry, av_pp_init, credit_rate_init,
 declared_rate_initial, duration_mth, gmir, guar_period, is_annual_redeclare, is_rollover, mort_age_firsts,
 mort_age_lasts, mort_schedule, mort_table_array, point_id, policy_count, premium, premium_tax_rate,
 surr_charge_age_cap_array, surr_charge_age_cap_first, surr_charge_age_cap_last, surr_charge_array,
-surr_charge_last_years, wd_amount_array, wd_last_mth, wd_schedule_number. These stay as shipped files:
-- `esg_P` (the ESG price table; ESG scenarios are not generated);
-- `shock_key_months`;
-- the item parameters `valuation_month` and `shock`;
-- the imports `imp_av_pp_open`, `imp_credit_rate_open`, `imp_pols_if_open`;
-- `av_pp_init`, whose MYGA value differs from DV01's shipped file in the last bit (1.5e-11), so the exact-equality
-  rule keeps the shipped one.
+surr_charge_last_years, wd_amount_array, wd_last_mth, wd_schedule_number. Only `av_pp_init` differs from the
+shipped file (1.5e-11, the last bit of a CSV parse). Shipped files remain only for `esg_P` (the ESG price table;
+ESG scenarios are not generated) and `shock_key_months`; the item parameters (`valuation_month`, `shock`) and the
+imports are set at run time. On that data, dv01_25bp f64 passes its checker on both books (shipped: liability_pv
+216 of 546 bit-equal, was 258; dv01 max rel 3.0e-12; cs01 3.3e-14; twins1050: liability_pv max rel 2.5e-15, dv01
+4.1e-11, cs01 1.4e-10), and mixed's precision test is unchanged (worst ratio 0.32 shipped, 0.11 twins1050).
 
 ## Final published double sets (commit b1cb970): precision test, all models, both books
 
