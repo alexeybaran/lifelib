@@ -203,8 +203,8 @@ Check with `python3 <inputs>/<check.script> shipped|timing OUT <inputs>`. It req
 1e-6 + 1e-10·|reference|, and prints the bit-equal count.
 
 **Order of the additions.**
-- The CPU loop form sums the totals in policy order per worker. Workers own contiguous ranges of policies, and
-  their partial totals are added in worker order.
+- The CPU loop form sums the totals in policy order within each task. Workers take tasks of consecutive policies
+  from a shared counter, and their partial totals are added in worker order (BACKEND-TASK section 2).
 - The GPU form uses the block-partial order of `BACKEND-TASK.md`.
 
 Both are within tolerance of the reference sums; neither is required to be bit-equal on the timing book.
