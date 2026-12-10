@@ -1,1 +1,7 @@
-{"double": [], "evidence": "backends/PRECISION.md: float32 passes the precision test"}
+{
+ "double": [],
+ "score": 0.291,
+ "margin_factor": 3.4,
+ "worst_test": "(ii) cash-flow sums, surr_benefit_pp: 2.91e-6 of 1e-5",
+ "evidence": "backends/PRECISION.md; the converter's stable forms (looptool/stable_forms.py, REWRITES-va.md) and all single: precision test of the f32 build against f64, both books, reference interpreter; score = largest worst/limit. The earlier sets (MYGA credit_rate, credit_rate_mth; ULSG sg_rate_mth) are no longer needed."
+}

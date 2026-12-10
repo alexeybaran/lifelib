@@ -69,6 +69,26 @@ public static class Py
         double r = Math.Pow(iv, iw);
         return neg ? -r : r;
     }
+    // expm1(x) = e^x - 1 and log1p(x) = ln(1 + x) (the converter's stable forms, BACKEND-SPEC section 3). .NET has
+    // no accurate ones (double.ExpM1 is Exp(x) - 1), so: Kahan's expm1 and Goldberg's log1p, within a few units
+    // in the last place. log1p(x < -1): ERR_POW and 0 (as pow of a negative base would); log1p(-1) = -infinity.
+    public static double Expm1(double x)
+    {
+        double u = Math.Exp(x);
+        if (u == 1.0) return x;
+        double um1 = u - 1.0;
+        if (um1 == -1.0) return -1.0;
+        if (double.IsInfinity(u)) return u;
+        return um1 * x / Math.Log(u);
+    }
+    public static double Log1p(double x, ref int err)
+    {
+        if (x < -1.0) { err |= ERR_POW; return 0.0; }
+        double u = 1.0 + x;
+        if (u == 1.0) return x;
+        if (double.IsInfinity(u)) return Math.Log(u);
+        return Math.Log(u) * x / (u - 1.0);
+    }
     public static long IPow(long a, long b, ref int err)
     {
         if (b < 0) { err |= ERR_POW; return 0; }

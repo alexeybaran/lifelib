@@ -49,8 +49,8 @@ the files listed in step 6. Read `backends/README-LAPTOP-WSL.md` first.
    - Commit `backends/results-laptop/` (git ignores its `tmp/`, `data/` and `reference-f64/`) and push to
      `claude/loop-gpu-pilot`. If you cannot push, say so and leave the commit for the person.
 7. **Finish with a short summary:**
-   - per model at the largest book: each platform's GPU f32 and mixed kernel time, and the speed-up over its 8-worker
-     loop in f64;
+   - per model at the largest book: each platform's GPU f32 kernel time, and the speed-up over its 8-worker loop in
+     f64 and in f32;
    - the precision tests that failed;
    - anything that did not run.
 

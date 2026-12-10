@@ -8,8 +8,11 @@ Why Linux: Codon and Mojo do not run on native Windows, and JAX has no GPU suppo
 **What has run before the laptop:** the CPU parts of `--stage quick`, in the cloud, for every platform (results in
 `results/backends/dry-run-quick/`: data-prep, the loop form in f64, f32 and mixed on 1 and 4 workers, the checks
 without a GPU, the precision tests, and the DV01 device-order totals of the kernels run on the CPU). Everything
-passed on every platform. The only failing test is the known one: ULSG's precision test in all single (f32),
-which is information; ULSG's scored variant is mixed. No GPU command has run on a GPU. See the last section.
+passed on every platform. The only failing test was the known one: ULSG's precision test in all single (f32), which
+the converter's stable forms now fix. **That dry run predates the stable forms, one-route CS01 and the 1 bp DV01;**
+the back ends are being regenerated, and the dry run will be repeated before the full laptop run (the quick stage
+on the earlier commit remains useful to shake out WSL and GPU launch problems). No GPU command has run on a GPU.
+See the last section.
 
 ## 1. Enable WSL2 with GPU support (the owner, once)
 
@@ -60,37 +63,36 @@ $P backends/runner/run_platforms.py --stage quick      # about 30 minutes: timin
 $P backends/runner/run_platforms.py --stage full       # about 4 hours: 100,000, 1,000,000 and 35,000 too
 ```
 
-**What a stage runs.** Per platform and model (myga, ulsg, va, dv01_25bp), in order:
+**What a stage runs.** Per platform and model (myga, ulsg, va, dv01; dv01 is DV01 at 1 bp, scored; dv01_25bp is
+optional), in order:
 1. `data-prep` once, timed. Every platform prepares its data natively from lifelib's own model folders
    (`lifelib/libraries/uslib/products`). DV01's `esg_P` and `shock_key_months` stay shipped files.
-2. `loop-build` and `loop-run` in f64 (the reference), f32 and mixed. Mixed runs only where the model's published
-   double set is not empty (MYGA, ULSG); for VA and dv01_25bp the set is empty, so mixed is the f32 build and is not
-   run twice. Workers per book are in the table below.
+2. `loop-build` and `loop-run` in f64 (the reference) and f32. Every published double set is empty (the converter's
+   stable forms, `PRECISION.md`), so there is no mixed variant. Workers per book are in the table below.
 3. `gpu-build` and `gpu-run`, per precision. (`gpu-check-cpu`, the checks without a GPU, ran in the cloud dry run;
    add `--parts loop,gpu,check-cpu,precision` to repeat them.)
-4. The precision test: f32 and mixed against the platform's own f64 and against the reference interpreter's f64,
-   for the loop and GPU forms. Single-level models are tested on the shipped book; dv01_25bp on shipped and
-   twins1050.
+4. The precision test: f32 against the platform's own f64 and against the reference interpreter's f64, for the
+   loop and GPU forms. Single-level models are tested on the shipped book; dv01 on shipped and twins1050.
 
-| stage | MYGA, ULSG, VA books | dv01_25bp books | precisions | workers | timed runs |
+| stage | MYGA, ULSG, VA books | dv01 books | precisions | workers | timed runs |
 |---|---|---|---|---|---|
-| quick | shipped, timing | shipped, twins1050 | f64 and the main variant | shipped 1; others 8 | 1 after a warm-up |
-| full | shipped, timing, 100,000, 1,000,000 | shipped, twins1050, 35,000 | f64, f32, mixed (MYGA, ULSG) | shipped 1; timing and twins1050 1 and 8; others 8 | 3 after a warm-up |
+| quick | shipped, timing | shipped, twins1050 | f64, f32 | shipped 1; others 8 | 1 after a warm-up |
+| full | shipped, timing, 100,000, 1,000,000 | shipped, twins1050, 35,000 | f64, f32 | shipped 1; timing and twins1050 1 and 8; others 8 | 3 after a warm-up |
 
-The main variant is mixed for MYGA and ULSG and f32 for VA and dv01_25bp. **Estimated durations** (from the cloud
-dry run, `results/backends/dry-run-quick/estimate.md`; laptop core assumed as fast as a cloud core, 8 workers 6.5
+**Estimated durations** (from the cloud dry run, `results/backends/dry-run-quick/estimate.md`, f64 and f32; dv01 at
+1 bp costs the same as the 25 bp variant measured there; laptop core assumed as fast as a cloud core, 8 workers 6.5
 times one; the GPU part assumed to take as long as the loop part):
 
 | platform | quick (min) | full (min) |
 |---|---|---|
-| codon | 3.2 | 17.6 |
-| cpp | 1.4 | 18.3 |
-| dotnet | 1.1 | 24.0 |
-| jax | 8.4 | 122.4 (its 1,000,000 books run into the 900 s cap) |
-| julia | 8.4 | 38.2 |
-| mojo | 3.3 | 19.3 |
-| rust | 1.1 | 16.8 |
-| **all** | **27** | **257** |
+| codon | 3.2 | 15.2 |
+| cpp | 1.4 | 15.8 |
+| dotnet | 1.1 | 21.3 |
+| jax | 8.3 | 111.9 (its 1,000,000 books run into the 900 s cap) |
+| julia | 8.2 | 32.2 |
+| mojo | 3.3 | 16.8 |
+| rust | 1.1 | 14.6 |
+| **all** | **27** | **228** |
 
 `--timeout-jax 300` shortens JAX's full stage to about an hour, at the cost of more of its runs ending as `timeout`.
 
@@ -113,7 +115,7 @@ within 5e-3. In the cloud dry run the same files, from the kernels run on the CP
 
 Useful options:
 - `--platforms rust,cpp` runs only those platforms; `python` adds the optional extra;
-- `--models myga`; `--models dv01` adds the optional 1 bp model;
+- `--models myga`; `--models myga,ulsg,va,dv01,dv01_25bp` adds the optional 25 bp model;
 - `--precs f64,f32`;
 - `--cpu-only`;
 - `--parts loop,precision`;
@@ -122,9 +124,8 @@ Useful options:
 Plug in, use "Best performance", and leave the laptop alone during the run.
 
 **Results:**
-- `backends/results-laptop/summary.md`: pass/fail per platform; the headline, per model at the largest book: the
-  main variant (mixed for MYGA and ULSG, f32 for VA and dv01_25bp) on the GPU, with its speed-up over the 8-worker
-  loop in f64, and its precision test; then every time;
+- `backends/results-laptop/summary.md`: pass/fail per platform; the headline, per model at the largest book: f32
+  on the GPU, with its speed-up over the 8-worker loop in f64, and its precision test; then every time;
 - `backends/results-laptop/<platform>/results.md`, `results.json` and `journal.jsonl`;
 - `log.txt` (everything printed) and `setup.txt`.
 

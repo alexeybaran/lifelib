@@ -6,7 +6,7 @@
 // Report (dv01_sec report.py / outer.py, as the pilot inputs' README states it), per close m:
 //   base = sum over policies, in index order, of liability_pv(m, i, base);  liability_pv = -pv = -pv_acc(last month)
 //   dv01[m][k] = base - sum over i of liability_pv(m, i, k)
-//   cf[j] = sum over i of the base item's net_cf(m + 1 + j);  cs01[m][k] = base + sum over j of cf[j] * price(m+1, k, m+j+2)
+//   cf[j] = sum over i of the base item's net_cf(m + 1 + j);  cs01[m][k] = sum over j of cf[j] * (price(m+1, k, m+j+2) - price(m+1, -1, m+j+2))
 //
 //   dotnet DriverDV01.dll --inputs DIR --book shipped|twins1050|N [--threads K] [--reps 3] [--out DIR]
 using System.Diagnostics;
@@ -133,8 +133,10 @@ static class Program
                     for (long n = 0; n < N; n++) s += lpv[(n * NM + ci) * NK + kk];
                     dv01[ci * (NK - 1) + kk - 1] = bse - s;
                     double c = 0.0;
-                    for (long j = 0; j < Math.Max(0, bpe - m - 1); j++) c += cf[m + 1 + j] * V.Fn_mkt_price(bookV, m + 1, keys[kk - 1], m + j + 2);
-                    cs01[ci * (NK - 1) + kk - 1] = bse + c;
+                    for (long j = 0; j < Math.Max(0, bpe - m - 1); j++)     // one route: cf * (P_k - P_base)
+                        c += cf[m + 1 + j] * (V.Fn_mkt_price(bookV, m + 1, keys[kk - 1], m + j + 2)
+                                              - V.Fn_mkt_price(bookV, m + 1, -1, m + j + 2));
+                    cs01[ci * (NK - 1) + kk - 1] = c;
                 }
             }
         }

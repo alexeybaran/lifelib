@@ -20,6 +20,7 @@ MD = os.path.join(ROOT, "models", "dv01")
 import argparse, tempfile                               # noqa: E402
 _ap = argparse.ArgumentParser()
 _ap.add_argument("--shock-bp", type=float, default=None)
+_ap.add_argument("--no-stable-forms", action="store_true", help="the converter's stable forms off (looptool/stable_forms.py)")
 ARGS = _ap.parse_args()
 if not os.path.isfile(os.path.join(MD, "inputs", "results.json")):
     subprocess.run([sys.executable, os.path.join(MD, "make_inputs.py")], check=True)
@@ -39,8 +40,9 @@ def cfg_path(level):
     json.dump(c, open(q, "w"), indent=1)
     return q
 rel = os.path.relpath(os.path.join(MD, "inputs"), os.path.dirname(OUT)).replace(os.sep, "/")
-top = export(cfg_path("actual"), rel)
-val = export(cfg_path("valuation"), rel)
+SF = False if ARGS.no_stable_forms else None
+top = export(cfg_path("actual"), rel, SF)
+val = export(cfg_path("valuation"), rel, SF)
 rep = json.load(open(os.path.join(MD, "inputs", "report.json")))
 months, keys = rep["months"], rep["keys"]
 curves = [-1] + keys
@@ -60,7 +62,10 @@ if BP is not None:
                       "reference": "backends/reference/dv01_25bp_expected/ (the reference interpreter in float64; "
                                    "not from modelx)"}
 top["inputs"]["timing_policies"] = 1050
-top["check"] = {"script": "../../../round2/pilot-inputs/check_outputs.py", "inputs_dir": "../../../round2/pilot-inputs",
+top["check"] = {"script": "../reference/dv01_expected/check_outputs.py", "inputs_dir": "../../../round2/pilot-inputs",
+                "tolerance_note": "the original references (round2/pilot-inputs); the checker is a copy with dv01 and cs01 "
+                                  "within 1e-6 + 1e-7 relative instead of 1e-9 (the converter's stable forms and one-route "
+                                  "CS01 move float64 dv01 by up to 2.8e-8 and cs01 by up to 9.6e-9 relative on twins1050)",
                 "books": {"shipped": "policy n = shipped policy n (14)", "twins1050": "1,050 policies, policy n = shipped policy n mod 7"},
                 "outputs": ["liability_pv.bin", "dv01.bin", "cs01.bin"]}
 if BP is not None:                                      # its own references: the interpreter's, with a copy of the checker
@@ -86,8 +91,11 @@ top["report"] = {
     "base": "base[m] = sum over policies i in index order of liability_pv(i, m, -1), one accumulator from 0.0",
     "dv01": "dv01[m][k] = base[m] - (sum over i in index order of liability_pv(i, m, k), one accumulator from 0.0)",
     "cf": "cf[m][j] = sum over i of the base item (m, -1)'s net_cf at month m + 1 + j (0 past the item's months)",
-    "cs01": "cs01[m][k] = base[m] + sum over j = 0 .. book_projection_end - m - 2, in order, of cf[m][j] * "
-            "mkt_price(m + 1, k, m + j + 2), mkt_price being the valuation level's keyed function",
+    "cs01": "one route: cs01[m][k] = sum over j = 0 .. book_projection_end - m - 2, in order, of cf[m][j] * "
+            "(mkt_price(m + 1, k, m + j + 2) - mkt_price(m + 1, -1, m + j + 2)), mkt_price being the valuation level's "
+            "keyed function, each price in the build's precision, the difference and the sum in binary64. Equal in "
+            "exact arithmetic to the model's base[m] + sum cf * mkt_price(k) (owner's decision after the precision "
+            "study: no subtraction of present values from two routes)",
     "outputs": {"liability_pv.bin": "float64 [policies][closes][curves] row-major",
                 "dv01.bin": "float64 [closes][keys] row-major", "cs01.bin": "float64 [closes][keys] row-major"},
     "note": "the model sums cs01's j terms with NumPy's dot (BLAS); a sequential sum is within the checker's tolerance",
