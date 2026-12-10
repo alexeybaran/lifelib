@@ -8,13 +8,13 @@ test, and writes one results file and one table per platform plus a summary acro
     python3 backends/runner/run_platforms.py --estimate RESULTS_DIR [--laptop-core 1.0] [--eff8 6.5]
 
 Stages:
-  quick  books: shipped and timing (MYGA, ULSG, VA); shipped and twins1050 (dv01_25bp). f64 and the main variant
-         (mixed for MYGA and ULSG, f32 for VA and dv01_25bp). The shipped book on 1 worker, the others on the most
-         workers (8). One timed run after the warm-up (PILOT_REPS=1).
-  full   books: shipped, timing, 100000, 1000000; dv01_25bp shipped, twins1050 and --dv01-n (default 35,000: the
+  quick  books: shipped and timing (MYGA, ULSG, VA); shipped and twins1050 (dv01). f64 and the main variant (f32
+         everywhere: every published double set is empty; mixed only where one is not). The shipped book on 1
+         worker, the others on the most workers (8). One timed run after the warm-up (PILOT_REPS=1).
+  full   books: shipped, timing, 100000, 1000000; dv01 shipped, twins1050 and --dv01-n (default 35,000: the
          fastest loop, about 3.0 s per 1,050 policies on one cloud core, takes 10 to 20 s on 8 laptop threads).
-         f64, f32 and mixed. 1 worker on the timing book and twins1050 (the per-core rate), 8 workers on every
-         book. Three timed runs (PILOT_REPS=3).
+         f64 and f32. 1 worker on the timing book and twins1050 (the per-core rate), 8 workers on every book. Three
+         timed runs (PILOT_REPS=3). dv01_25bp (optional) with --models ...,dv01_25bp.
 
 Per platform and model, in this order:
   1. data-prep: `run.sh data-prep MODEL OUT` once (timed), from the model folder (--models-dir, default lifelib's
@@ -25,7 +25,7 @@ Per platform and model, in this order:
   Precisions: f64 (the reference), f32, and mixed where the model's published double set is not empty (MYGA, ULSG):
   where it is empty (VA, dv01_25bp) mixed is the f32 build and is not run twice.
   5. precision test: f32 and mixed against the platform's own f64 and against the reference interpreter's f64,
-     per form (loop, gpu) and per book with references (shipped; dv01_25bp: shipped and twins1050).
+     per form (loop, gpu) and per book with references (shipped; dv01, dv01_25bp: shipped and twins1050).
 
 Resume: every command's result is kept in OUT/<platform>/journal.jsonl. A rerun with the same OUT skips commands
 already done (successful, or stopped by the timeout: a timeout is a result) and retries the ones that failed.
@@ -279,8 +279,7 @@ def main_variant(s):
 def model_precs(a, s):
     """The precisions to run: mixed is skipped where the published set is empty, since it is then the f32 build.
     The quick stage runs f64 and the main variant only (unless --precs is given)."""
-    precs = a.precs.split(",") if a.precs else (["f64", main_variant(s)] if a.stage == "quick" else
-                                                 ["f64", "f32", "mixed"])
+    precs = a.precs.split(",") if a.precs else ["f64", main_variant(s)]     # every set is empty now: f64, f32
     return [p for p in precs if not (p == "mixed" and main_variant(s) == "f32")]
 
 
@@ -740,12 +739,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--stage", choices=("quick", "full"), default="quick")
     ap.add_argument("--platforms", default=PLATFORMS, help=f"default {PLATFORMS}; python is an optional extra")
-    ap.add_argument("--models", default="myga,ulsg,va,dv01_25bp", help="dv01 (1 bp) is optional")
+    ap.add_argument("--models", default="myga,ulsg,va,dv01", help="dv01 (1 bp) is scored; dv01_25bp is optional")
     ap.add_argument("--workers", default="1,8", help="loop workers (the laptop has 8 physical cores)")
-    ap.add_argument("--precs", default=None, help="default: quick f64 and the main variant; full f64,f32,mixed")
+    ap.add_argument("--precs", default=None, help="default: f64 and the main variant (f32 for every model now)")
     ap.add_argument("--parts", default=None, help="default loop,gpu,precision; with --cpu-only loop,check-cpu,precision")
     ap.add_argument("--cpu-only", action="store_true", help="no gpu-build / gpu-run (the cloud dry run)")
-    ap.add_argument("--dv01-n", type=int, default=35000, help="the larger dv01_25bp book of --stage full")
+    ap.add_argument("--dv01-n", type=int, default=35000, help="the larger DV01 book of --stage full")
     ap.add_argument("--reps", type=int, default=None, help="timed runs (default: 1 quick, 3 full)")
     ap.add_argument("--timeout", type=int, default=1800, help="seconds per command")
     ap.add_argument("--timeout-jax", type=int, default=900, help="seconds per JAX run command (recorded as timeout)")

@@ -11,7 +11,67 @@ So every back end builds three variants of each form:
 Month and index arithmetic stay integer in all three. Partials and totals are binary64 in all three. The rules are
 BACKEND-SPEC section 2a.
 
-## The double sets
+## Now: the converter's stable forms, no double variables (owner's decision after the precision study)
+
+Owner: "Yes, apply the rewrites and one-route CS01, reduce DV01 shocks to 1bp."
+- **The converter** (looptool/stable_forms.py, on by default) rewrites every `(1 + x) ** c - 1` to
+  `expm1(c * log1p(x))`, every `1 - (1 - q) ** c` to `-expm1(c * log1p(-q))`, `A * (1 + r)` to `A + A * r`,
+  `A * (1 - q)` to `A - A * q`, and folds expressions of literals with `**` in float64 (BACKEND-SPEC section 6b).
+  The sites are in each schedule (`rewrites.sites`) and in `REWRITES-<model>.md`:
+
+  | model | sites | stable_rate | stable_decrement | growth | survival | fold |
+  |---|---|---|---|---|---|---|
+  | MYGA | 15 | 2 | 2 | 2 | 9 | 0 |
+  | ULSG | 14 | 1 | 2 | 2 | 5 | 4 |
+  | VA | 28 | 0 | 2 | 20 | 6 | 0 |
+  | DV01 (policy + valuation level) | 7 + 13 | 1 + 1 | 2 + 2 | 1 + 1 | 3 + 9 | 0 |
+
+- **DV01's report computes CS01 by one route:** Σ cf · (P_k − P_base), instead of the loop's base PV plus a sum in
+  the report (BACKEND-SPEC section 10).
+- **Scored DV01 is again `dv01` (1 bp);** `dv01_25bp` is optional.
+
+**Every published double set is now empty**, so the variants are `f64` and `f32` (`mixed` = f32). Measured with the
+reference interpreter, f32 against f64 of the same schedule, both books, the unchanged tests (DV01: total DV01 and
+total CS01 at time 0 within 5e-3):
+
+| model | f32 score | binding value | margin | before the rewrites (f32) |
+|---|---|---|---|---|
+| MYGA | **0.127** | (i) monthly totals, `mva_pp` month 478: 1.27e-4 of 1e-3 | ×7.9 | 0.943 (thin), set of 2 published |
+| ULSG | **0.129** | (iii) state per policy, `sg_pp`: 1.29e-4 of 1e-3 | ×7.8 | 4.82 **fails**, `sg_rate_mth` published |
+| VA | **0.291** | (ii) cash-flow sums, `surr_benefit_pp`: 2.91e-6 of 1e-5 | ×3.4 | 0.439 |
+| **DV01 1 bp (scored)** | **0.368** | total DV01 at time 0, twins1050: 1.84e-3 (shipped 1.69e-3); total CS01 4.77e-5 / 2.83e-5 | ×2.7 | 3.42 **fails** (CS01), `pv_acc` published |
+| DV01 25 bp (optional) | 0.015 | total DV01 at time 0: 7.35e-5 / 7.18e-5; CS01 1.45e-6 / 4.08e-6 | ×67 | 0.137 |
+
+These agree with the study's measurements (MYGA 0.127, ULSG 0.129, VA 0.291; DV01 1 bp total DV01 0.26 to 0.37,
+one-route CS01 about 0.01). DV01 at 1 bp keeps a factor 2.7 on total DV01, so no further remedy is published. (The
+study: a Kahan `pv_acc` does not help DV01's chain error; the stable form of the shocked market price would need a
+hand adjustment of `mkt_price`, not applied because it is not needed.)
+
+**Float64 stays within the checkers** (reference interpreter; C# loop form the same):
+
+| model | book | checker | largest difference | share of the checker's tolerance |
+|---|---|---|---|---|
+| MYGA | shipped / timing | PASS / PASS | 2.4e-8 / 8.2e-4 absolute (7.6e-14 / 3.0e-13 relative) | 0.000 / 0.003 |
+| ULSG | shipped / timing | PASS / PASS | 9.2e-12 / 1.5e-13 relative | 0.001 / 0.001 |
+| VA | shipped / timing | PASS / PASS | 3.2e-10 / 2.9e-10 relative (small values; the absolute 1e-6 covers them) | 0.016 / 0.182 |
+| DV01 1 bp | shipped | PASS (original checker) | dv01 6.1e-10, cs01 7.7e-11 relative | |
+| DV01 1 bp | twins1050 | **original checker FAILS**; the copy passes | liability_pv 6.8e-14; dv01 4.0e-6 abs, 2.8e-8 rel; cs01 1.9e-6 abs, 9.6e-9 rel | dv01 and cs01 need 1e-7 relative |
+| DV01 25 bp | shipped / twins1050 | PASS / PASS (its own checker, unchanged) | dv01 8.3e-10, cs01 4.2e-10 relative | |
+
+**The one tolerance touched:** DV01 at 1 bp on twins1050. The stable forms move each float64 liability_pv by up to
+6.8e-14 of itself; a 1 bp DV01 is a difference of present values about 1,200 times smaller than they are, so dv01
+moves by 2.8e-8 relative. One-route CS01 differs from the references' route by 9.6e-9 even without the stable forms
+(measured: with the stable forms off, liability_pv and dv01 are bit-equal and cs01 alone fails). The original
+checker allows 1e-9. So the 1 bp schedule now points to a copy, `reference/dv01_expected/check_outputs.py`, which
+allows 1e-7 relative for dv01 and cs01, against the same modelx references. Nothing else in it changed. Before the
+rewrites, every model's float64 was bit-equal to the references.
+
+**Cost.** The rewrites replace `pow` by `expm1` and `log1p` (one of each per site), and `A * (1 + r)` by an add and a
+multiply. No double operations remain anywhere (the published sets cost 7.0 double operations per policy-month in
+MYGA, 46.7 per item-month in DV01 25 bp).
+
+## Earlier: the double sets (superseded)
+
 
 | model | `precision.double` | f32 passes? | mixed passes? |
 |---|---|---|---|

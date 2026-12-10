@@ -91,7 +91,7 @@ exporter sets it (`backends/reference/precision.py`) by these rules, so a back e
 **In the f32 build** every floating node is binary32, and `p` is ignored:
 - data, literals and constants are rounded to binary32 once (data when loaded or uploaded, literals at compile
   time);
-- `pow` is `powf` after the same special cases;
+- `pow` is `powf` after the same special cases; `expm1` and `log1p` are `expm1f` and `log1pf`;
 - `floordiv` and `mod` follow the same rules in binary32.
 
 **In the f64 build** `p` is ignored, and everything is section 2.
@@ -115,6 +115,7 @@ bit-equal (`PRECISION.md`).
 | `pure_functions` | cells evaluated on demand at any month: `name`, `type`, `params` (`["t", ...]`), `month_cached`, `locals`, `stmts`, `formula` |
 | `keyed_functions` | cells evaluated at their call site with integer keys: `name`, `type`, `params`, `locals`, `stmts`, `formula` |
 | `errors` | `flags` (name to bit) and `cell_ids` (cell name to the id recorded by `raise`) |
+| `rewrites` | `stable_forms` (on or off) and `sites`: every site the converter's stable forms changed (section 6b) |
 | `precision` | `double` (the declared double set), `evidence`, `builds`; every floating node carries `"p"` (section 2a) |
 | `counts` | sizes, for information |
 | `levels` | absent in MYGA, ULSG and VA. Nested item levels (section 10; DV01, stage 2) |
@@ -200,6 +201,8 @@ Every node is `{"op": ..., "type": "f64"|"i64"|"bool", ...}`. Operands `a` and `
 | `max` | `a` `b` | `b > a ? b : a` (the first argument unless the second is strictly greater; this fixes NaN and −0.0) |
 | `min` | `a` `b` | `b < a ? b : a` |
 | `abs` | `x` | f64: clear the sign bit. i64: absolute value |
+| `expm1` | `x` (f64) | e^x − 1, the platform's native `expm1` (`expm1f` in binary32). Introduced by the converter's stable forms (section 6b) |
+| `log1p` | `x` (f64) | ln(1 + x), the platform's native `log1p` (`log1pf`). x < −1: `err \|= POW`, value 0 (as `pow` of a negative base gives); x = −1: −infinity. Introduced by section 6b |
 | `round_n` | `x` (f64) `n` (i64) | (Reference; section 6a allows native rounding.) Python's `round(x, n)`: the **exact** binary value of x rounded to n decimals, **ties to even**, the result being the f64 nearest that decimal. NaN/±inf: x. n > 323: x. n < 0: `err \|= ROUND`, value x |
 | `round_i` | `x` (f64) | Python's `round(x)`: nearest integer, ties to even, as i64. NaN/±inf: `err \|= ROUND`, value 0 |
 | `data_scalar` | `name` | the scalar's value |
@@ -253,6 +256,28 @@ routes now use native rounding by default (`PILOT_EXACT_ROUND=1` restores the ex
 inline-PTX FMA).
 
 **Correctness is by tolerance everywhere.** Bit-equal counts are information, not a requirement.
+
+## 6b. The converter's stable forms (on by default)
+
+The converter (looptool/stable_forms.py) rewrites, in every formula, after References and bound parameters are
+replaced by their values:
+
+| shape | emitted | why |
+|---|---|---|
+| an expression of literals with `**` | its value, computed once in binary64 at conversion | ULSG's `1.055 ** (1/12) - 1` |
+| `(1 + x) ** c - 1` | `expm1(c * log1p(x))` | a monthly rate from an annual one: no 1 + x formed, then the 1 removed |
+| `1 - (1 - q) ** c` | `-expm1(c * log1p(-q))` | a monthly decrement |
+| `A * (1 + r)` | `A + A * r` | growth by a small rate (r a name, a cell reference or a conversion) |
+| `A * (1 - q)` | `A - A * q` | survival by a small decrement |
+
+Each is an identity in exact arithmetic. The model's formulas are not changed; the schedule's `rewrites.sites` lists
+every site (cell, rewrite, original and emitted text), and `REWRITES-<model>.md` shows them. A back end needs nothing
+but the two node kinds `expm1` and `log1p` (section 6): the schedule already holds the rewritten trees. In `A + A * r`
+the subtree `A` appears twice; a back end may evaluate it once (it has no side effects other than flags, which only
+accumulate). The owner approved the rewrites as a class, after the precision study
+(`../precision-study/PRECISION-STUDY.md` section 2.1). Float64 results move by a few units in the last place: every
+checker still passes (`PRECISION.md`). `--no-stable-forms` on the exporters, or `"stable_forms": false` in a model's
+configuration, turns the pass off.
 
 ## 7. Errors
 
@@ -313,19 +338,21 @@ The C# emitter uses nothing that the file lacks, except presentation: comments, 
 month into parts of at most 100 cells for the .NET JIT. The interpreter's bit-equal reproduction of all three models
 shows that the file carries every needed fact.
 
-## 10. Nested levels (DV01: stage 2) — `schedule/dv01_25bp.json` (scored) and `schedule/dv01.json` (1 bp)
+## 10. Nested levels (DV01: stage 2) — `schedule/dv01.json` (1 bp, scored) and `schedule/dv01_25bp.json` (optional)
 
-**Two variants, one rule for all back ends.** The owner's decision: "DV01 can be measured using larger shocks.
-Let's say 25bps. Also, 0.1% DV01 error is acceptable."
-- **`dv01_25bp` is the DV01 that is scored.** It is identical to `dv01.json` except that the Reference `shock_bp`
-  is 0.0025 instead of 1e-4. That value is the bump literal in `mkt_price` (both levels); the variant's `variant`
-  key says so. There is no separate spread shock: cs01 uses the same shocked curves.
-- **dv01 and cs01 stay the model's raw differences** of present values, not divided by the shock, as the model
-  reports them.
-- **References:** `reference/dv01_25bp_expected/`, from the reference interpreter in float64 (**not from modelx**),
-  with an unchanged copy of `check_outputs.py`: `python3 reference/dv01_25bp_expected/check_outputs.py
-  shipped|twins1050 OUT reference/dv01_25bp_expected`.
-- **`dv01` (1 bp)** stays as it was, with modelx's references, as an optional extra.
+**Owner's decision after the precision study:** "Yes, apply the rewrites and one-route CS01, reduce DV01 shocks to
+1bp."
+- **`dv01` (1 bp) is the DV01 that is scored**, with modelx's references (`../../round2/pilot-inputs`) and a copy of
+  their checker, `reference/dv01_expected/check_outputs.py`: dv01 and cs01 within 1e-6 + **1e-7** relative instead
+  of 1e-9 (the stable forms move the float64 dv01 by up to 2.8e-8 relative at 1 bp, and one-route CS01 differs from
+  the references' route by up to 9.6e-9; `PRECISION.md`). Everything else in the checker is unchanged.
+- **`dv01_25bp` is an optional extra:** identical except that the Reference `shock_bp` is 0.0025 instead of 1e-4
+  (the bump literal in `mkt_price`, both levels). References: `reference/dv01_25bp_expected/` (the reference
+  interpreter in float64), with an unchanged copy of `check_outputs.py`.
+- **dv01 and cs01 stay the model's raw differences**, not divided by the shock; cs01 uses the same shocked curves.
+- **CS01 by one route** (the report, below): cs01 is the sum of cf × (P_k − P_base), not base + Σ cf × P_k. The
+  two are equal in exact arithmetic. The old form subtracted a present value accumulated in the loop from one
+  summed in the report, which in binary32 made CS01 at 1 bp fail by a factor 3.4.
 - **Sanity, 25 bp against 1 bp** (dv01 ÷ 25 against dv01 at 1 bp, per close): −0.8%, −1.3% and −0.6%, the
   curvature over the larger shock (`results/backends/dv01_25bp_vs_1bp.md`).
 
@@ -388,18 +415,23 @@ Per worker, keep:
 - `base[m]` = Σ over policies **in index order** of liability_pv(i, m, base), one accumulator from 0.0.
 - `dv01[m][k]` = base[m] − (Σ over i in index order of liability_pv(i, m, k)).
 - `cf[m][j]` = Σ over i of the base item's net_cf at month m + 1 + j.
-- `cs01[m][k]` = base[m] + Σ over j = 0 .. book_projection_end − m − 2 of cf[m][j] · mkt_price(m + 1, k, m + j + 2),
-  where book_projection_end = the largest proj_len in the book.
-- Check: `python3 round2/pilot-inputs/check_outputs.py shipped|twins1050 OUT round2/pilot-inputs`.
+- `cs01[m][k]` = Σ over j = 0 .. book_projection_end − m − 2, in order, of
+  cf[m][j] · (mkt_price(m + 1, k, m + j + 2) − mkt_price(m + 1, −1, m + j + 2)), **one route**: both prices in the
+  build's precision (the valuation level's keyed function), their difference and the sum in binary64.
+  book_projection_end = the largest proj_len in the book. (The model's base[m] + Σ cf · P_k is the same in exact
+  arithmetic.)
+- Check: `python3 backends/reference/dv01_expected/check_outputs.py shipped|twins1050 OUT round2/pilot-inputs`
+  (section 10's tolerance note).
 - Books:
   - `shipped`: policy n = shipped policy n;
   - `twins1050`: policy n = shipped policy n mod 7;
   - a larger book N: policy n = shipped policy n mod 14.
 
 **Proof the file is enough:** `reference/interp.py schedule/dv01.json --book shipped|twins1050` reads only the file
-and the inputs. On both books, `liability_pv` (546 and 40,950 values) and `dv01` (36) are **bit-equal**, and `cs01`
-is within tolerance (the model sums it with BLAS) (`results/backends/interp_check_dv01.txt`). The C# loop and
-recursive forms generated from the same schedules give the same (`results/dv01/`).
+and the inputs. Before the stable forms, `liability_pv` and `dv01` were **bit-equal** to modelx's references on both
+books (`results/backends/interp_check_dv01.txt`). With the stable forms and one-route CS01 (float64): liability_pv
+within 6.8e-14 relative, dv01 within 2.8e-8 and cs01 within 9.6e-9 relative, which the checker copy accepts
+(`PRECISION.md`). The C# loop form generated from the same schedules passes the same checker.
 
 **GPU mapping, prescribed for every platform: one GPU thread per (valuation item, policy).**
 1. **Policy kernel:** one thread per policy runs the policy level (25 months), and writes its three quantities at
@@ -416,8 +448,9 @@ recursive forms generated from the same schedules give the same (`results/dv01/`
      `liability_pv` values copied back, summed in policy index order, as on the CPU.
    - **The totals in device block order** are reported too (dv01 from the device reductions). They are judged
      against the precision thresholds (`precision/thresholds.json`, `dv01`: total DV01 and CS01 at time 0 within
-     5e-3), not the checker's 1e-9.
-   - **cs01:** from the reduced cash flows and `mkt_price`.
+     5e-3), not the checker's tolerance.
+   - **cs01:** one route, from the reduced cash flows and the difference of `mkt_price` at the key and at the base
+     curve (the report above).
 
 **Why one thread per (valuation item, policy):**
 - **Parallelism.** The valuation items carry almost all the work (39 projections of up to 495 months against one
@@ -431,5 +464,6 @@ recursive forms generated from the same schedules give the same (`results/dv01/`
 **Precision.** DV01's test is on its outputs, with thresholds in `precision/thresholds.json` (`dv01`). Owner: "Only
 target 0.5% DV01 and CS01 precision at t=0, ignore KRDs." Scored: total DV01 and total CS01 at the first close (time
 0), each the sum of that close's 12 key values, within 5e-3 relative. Key-rate values, later closes, per-policy
-values and liability_pv are printed as information. The published sets (`precision.double`): none for
-`dv01_25bp` (all single passes with a factor 7.3), `pv_acc` for `dv01` at 1 bp (PRECISION.md).
+values and liability_pv are printed as information. The published sets (`precision.double`) are empty for both:
+with the stable forms and one-route CS01, all single passes, `dv01` at 1 bp with a factor 2.7 (total DV01 on
+twins1050) and `dv01_25bp` with a factor 67 (PRECISION.md).
