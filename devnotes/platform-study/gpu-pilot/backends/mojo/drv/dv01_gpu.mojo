@@ -1,0 +1,510 @@
+# GPU form of a model with one nested level (BACKEND-SPEC section 10; DV01), the prescribed mapping:
+#   1. policy kernel: one thread per policy runs the policy level (its months) and writes its captured imports
+#      (the policy quantities at each close's import month) to device memory;
+#   2. item kernel: one thread per (item, policy), item-major (thread = item x C + policy, C a multiple of 128, so a
+#      block holds one item for 128 consecutive policies). A block steps through the item's months together; for a
+#      base item it reduces net_cf per month (warp tree 16..1, the 4 warps in order) into partials[block][month];
+#      at the end it reduces liability_pv the same way into a per-block partial. Each thread writes its policy's
+#      liability_pv (and the item's horizon) for the report's index-order sums;
+#   3. reduce kernel: per item, liability_pv over the blocks in order; per close, the base item's net_cf per month
+#      over the blocks in order (float64), added into the totals.
+# The report on the host: dv01 from the per-policy liability_pv in index order (as the CPU loop: bit-equal), and the
+# GPU's own dv01 from the device sums (dv01_gpu.bin); cs01 from the reduced cash flows and mkt_price.
+#
+#   dv01_gpu ptx FILE
+#   dv01_gpu run|emu PACK_DIR N ROWS REPS OUT_DIR
+from std.sys import argv
+from std.memory import stack_allocation, AddressSpace
+from max.gpu import thread_idx, block_idx, block_dim, barrier, lane_id
+from max.gpu.primitives.warp import shuffle_down
+from max.gpu.host import DeviceContext, get_gpu_target
+from max.gpu.host.compile import _compile_code
+from rt import *
+from model import *
+import vmodel as V
+from io import *
+
+comptime BLOCK = 128
+comptime WARPS = 4
+comptime PF64 = UnsafePointer[Float64, MutUntrackedOrigin]
+comptime PF32 = UnsafePointer[Float32, MutUntrackedOrigin]
+comptime PI64 = UnsafePointer[Int64, MutUntrackedOrigin]
+comptime NIMP = V.NCL * V.TOPNQ
+
+
+# ------------------------------------------------------------------------------------------------ per-thread code
+@always_inline
+def policy_thread(mut st: St, dat: Dat, n: Int, imp: PF64, dummy: PI64) -> Int64:
+    """The policy level of policy n; its quantities at each close's import month into imp[n][close][q]."""
+    var res = Array[Float64, NQ](fill=0.0)
+    var L = init_policy(st, dat, n)
+    var o = imp + n * NIMP
+    for k in range(NIMP):
+        o[k] = 0.0
+    for t0 in range(Int(L) + DMAX):
+        month_step(st, dat, Int64(t0), res, dummy, False)
+        for ci in range(V.NCL):
+            if Int64(t0) == V.close_m(ci) + 1:
+                for q in range(NQ):
+                    o[ci * V.TOPNQ + q] = res[q]
+    return L
+
+
+@always_inline
+def warp_tree(v0: Float64) -> Float64:
+    var v = v0
+    v += shuffle_down(v, 16)
+    v += shuffle_down(v, 8)
+    v += shuffle_down(v, 4)
+    v += shuffle_down(v, 2)
+    v += shuffle_down(v, 1)
+    return v
+
+
+def policy_kernel(dd: PF64, ds: PF32, di: PI64, R: Int64, n0: Int64, count: Int64, imp: PF64, errs: PI64):
+    var i = Int(block_idx.x) * BLOCK + Int(thread_idx.x)
+    if Int64(i) >= count:
+        return
+    var n = Int(n0) + i
+    var dat = Dat(dd, ds, di, Int(R))
+    var st = St()
+    _ = policy_thread(st, dat, n, imp, errs)
+    errs[2 * n] = st.err
+    errs[2 * n + 1] = st.err_cell
+
+
+def item_kernel(dd: PF64, ds: PF32, di: PI64, R: Int64, n0: Int64, count: Int64, C: Int64, imp: PF64,
+                lp: PF64, proj: PI64, plp: PF64, pcf: PF64, ierr: PI64):
+    """Thread = item x C + i, policy n = n0 + i. plp[item][block of the item]; pcf[close][block][month]."""
+    var tid = Int(thread_idx.x)
+    var lane = tid & 31
+    var warp = tid >> 5
+    var g = Int(block_idx.x) * BLOCK + tid
+    var it = g // Int(C)
+    var i = g - it * Int(C)
+    var bi = i // BLOCK                              # the block's index within its item
+    var nbi = Int(C) // BLOCK
+    var n = Int(n0) + i
+    var inb = Int64(i) < count
+    var dat = Dat(dd, ds, di, Int(R))
+    var vst = V.St()
+    var vres = Array[Float64, V.NQ](fill=0.0)
+    var L: Int64 = 0
+    if inb:
+        V.set_item(vst, it, imp + n * NIMP)
+        L = V.init_policy(vst, dat, n)
+    var shL = stack_allocation[WARPS, Int64, address_space=AddressSpace.SHARED]()
+    var sh = stack_allocation[WARPS, Float64, address_space=AddressSpace.SHARED]()
+    var Lw = L
+    var x = shuffle_down(Lw, 16)
+    Lw = x if x > Lw else Lw
+    x = shuffle_down(Lw, 8)
+    Lw = x if x > Lw else Lw
+    x = shuffle_down(Lw, 4)
+    Lw = x if x > Lw else Lw
+    x = shuffle_down(Lw, 2)
+    Lw = x if x > Lw else Lw
+    x = shuffle_down(Lw, 1)
+    Lw = x if x > Lw else Lw
+    if lane == 0:
+        shL[warp] = Lw
+    var base = V.item_kk(it) == 0
+    var ci = V.item_ci(it)
+    var cfb = pcf + (ci * nbi + bi) * V.T
+    if base:
+        for k in range(tid, V.T, BLOCK):
+            cfb[k] = 0.0
+    barrier()
+    var Lmax: Int64 = 0
+    for w in range(WARPS):
+        Lmax = shL[w] if shL[w] > Lmax else Lmax
+    var T0 = Int(V.close_m(ci)) + 1                  # the item's start month (the same for the whole block)
+    var pv = 0.0
+    for t0 in range(T0, Int(Lmax) + V.DMAX):
+        var live = inb and Int64(t0) < L + V.DMAX
+        if live:
+            V.month_step(vst, dat, Int64(t0), vres, ierr, False)
+            if Int64(t0) == L - 1:
+                pv = vres[V.Q_PV]
+        if base:                                     # uniform across the block
+            var v = vres[V.Q_NETCF] if (live and Int64(t0) >= vst.T0 and Int64(t0) < L) else 0.0
+            v = warp_tree(v)
+            if lane == 0:
+                sh[warp] = v
+            barrier()
+            if tid == 0:
+                var acc = 0.0
+                for w in range(WARPS):
+                    acc += sh[w]
+                cfb[t0] = acc
+            barrier()
+    var lv = -pv if inb else 0.0
+    if inb:
+        lp[(n * V.NCL + ci) * V.NCV + V.item_kk(it)] = lv
+        proj[n * V.NITEMS + it] = L
+        if vst.err != 0:
+            ierr[2 * (n * V.NITEMS + it)] = vst.err
+            ierr[2 * (n * V.NITEMS + it) + 1] = vst.err_cell
+    var v = warp_tree(lv)
+    barrier()
+    if lane == 0:
+        sh[warp] = v
+    barrier()
+    if tid == 0:
+        var acc = 0.0
+        for w in range(WARPS):
+            acc += sh[w]
+        plp[it * nbi + bi] = acc
+
+
+def reduce_kernel(plp: PF64, pcf: PF64, nb: Int64, nbi: Int64, tlp: PF64, tcf: PF64):
+    """k < NITEMS: liability_pv of item k over its blocks; else (close, month): the base net_cf over the blocks."""
+    var k = Int(block_idx.x) * Int(block_dim.x) + Int(thread_idx.x)
+    if k < V.NITEMS:
+        var acc = 0.0
+        for b in range(Int(nb)):
+            acc += plp[k * Int(nbi) + b]
+        tlp[k] += acc
+        return
+    var j = k - V.NITEMS
+    if j >= V.NCL * V.T:
+        return
+    var c = j // V.T
+    var t = j - c * V.T
+    var acc = 0.0
+    for b in range(Int(nb)):
+        acc += pcf[(c * Int(nbi) + b) * V.T + t]
+    tcf[j] += acc
+
+
+# ------------------------------------------------------------------------------------------------ CPU execution
+def emu_chunk(dat: Dat, n0: Int, count: Int, C: Int, imp: PF64, lp: PF64, proj: PI64, plp: PF64, pcf: PF64,
+              errs: PI64, ierr: PI64, mut st: St, mut vsts: List[V.St]):
+    """policy_kernel and item_kernel for a chunk, on the CPU: the same per-thread code, the same reductions."""
+    for i in range(count):
+        _ = policy_thread(st, dat, n0 + i, imp, errs)
+        errs[2 * (n0 + i)] = st.err
+        errs[2 * (n0 + i) + 1] = st.err_cell
+    var nbi = C // BLOCK
+    var Ls = List[Int64](length=BLOCK, fill=0)
+    var pvs = List[Float64](length=BLOCK, fill=0.0)
+    var vals = List[Float64](length=BLOCK, fill=0.0)
+    var vres = Array[Float64, V.NQ](fill=0.0)
+    for it in range(V.NITEMS):
+        var ci = V.item_ci(it)
+        var base = V.item_kk(it) == 0
+        var T0 = Int(V.close_m(ci)) + 1
+        for bi in range(nbi):
+            var Lmax: Int64 = 0
+            for tid in range(BLOCK):
+                var i = bi * BLOCK + tid
+                Ls[tid] = 0
+                pvs[tid] = 0.0
+                if i < count:
+                    V.set_item(vsts[tid], it, imp + (n0 + i) * NIMP)
+                    Ls[tid] = V.init_policy(vsts[tid], dat, n0 + i)
+                Lmax = Ls[tid] if Ls[tid] > Lmax else Lmax
+            var cfb = pcf + (ci * nbi + bi) * V.T
+            if base:
+                for k in range(V.T):
+                    cfb[k] = 0.0
+            for t0 in range(T0, Int(Lmax) + V.DMAX):
+                for tid in range(BLOCK):
+                    var i = bi * BLOCK + tid
+                    var live = i < count and Int64(t0) < Ls[tid] + V.DMAX
+                    vals[tid] = 0.0
+                    if live:
+                        V.month_step(vsts[tid], dat, Int64(t0), vres, ierr, False)
+                        if Int64(t0) == Ls[tid] - 1:
+                            pvs[tid] = vres[V.Q_PV]
+                        if Int64(t0) >= vsts[tid].T0 and Int64(t0) < Ls[tid]:
+                            vals[tid] = vres[V.Q_NETCF]
+                if base:
+                    cfb[t0] = block_sum(vals)
+            for tid in range(BLOCK):
+                var i = bi * BLOCK + tid
+                vals[tid] = 0.0
+                if i < count:
+                    var n = n0 + i
+                    vals[tid] = -pvs[tid]
+                    lp[(n * V.NCL + ci) * V.NCV + V.item_kk(it)] = -pvs[tid]
+                    proj[n * V.NITEMS + it] = Ls[tid]
+                    if vsts[tid].err != 0:
+                        ierr[2 * (n * V.NITEMS + it)] = vsts[tid].err
+                        ierr[2 * (n * V.NITEMS + it) + 1] = vsts[tid].err_cell
+            plp[it * nbi + bi] = block_sum(vals)
+
+
+def block_sum(vals: List[Float64]) -> Float64:
+    """The kernel's reduction of 128 values: per warp the shuffle tree (a lane past 31 reads its own value), then the
+    4 warp sums in warp order from 0.0."""
+    var lanes = List[Float64](length=32, fill=0.0)
+    var nxt = List[Float64](length=32, fill=0.0)
+    var acc = 0.0
+    for w in range(WARPS):
+        for l in range(32):
+            lanes[l] = vals[w * 32 + l]
+        var off = 16
+        while off > 0:
+            for l in range(32):
+                nxt[l] = lanes[l] + (lanes[l + off] if l + off < 32 else lanes[l])
+            for l in range(32):
+                lanes[l] = nxt[l]
+            off //= 2
+        acc += lanes[0]
+    return acc
+
+
+def emu_reduce(plp: PF64, pcf: PF64, nb: Int, nbi: Int, tlp: PF64, tcf: PF64):
+    for k in range(V.NITEMS):
+        var acc = 0.0
+        for b in range(nb):
+            acc += plp[k * nbi + b]
+        tlp[k] += acc
+    for j in range(V.NCL * V.T):
+        var c = j // V.T
+        var t = j - c * V.T
+        var acc = 0.0
+        for b in range(nb):
+            acc += pcf[(c * nbi + b) * V.T + t]
+        tcf[j] += acc
+
+
+# ------------------------------------------------------------------------------------------------ host
+def load_book(dir: String, N: Int, rows: Int) raises -> Dat:
+    var src = load_fields(dir)
+    var sd = src.d
+    var ss = src.s
+    var si = src.i
+    var d = shared_f64(size_d(N) + 1)
+    var s = shared_f32(size_s(N) + 1)
+    var i = shared_i64(size_i(N) + 1)
+    materialise_d(sd, d, N, rows)
+    materialise_s(ss, s, N, rows)
+    materialise_i(si, i, N, rows)
+    return Dat(d, s, i, N)
+
+
+def report(dat: Dat, N: Int, lp: PF64, proj: PI64, tlp: PF64, tcf: PF64, outd: String) raises:
+    """dv01 from the per-policy liability_pv in index order (dv01.bin, as the CPU loop) and from the device sums
+    (dv01_gpu.bin); cs01 from the reduced base cash flows and mkt_price (cs01.bin)."""
+    var vst = V.St()
+    var bpe: Int64 = 0
+    for n in range(N):
+        var L = proj[n * V.NITEMS + V.NITEMS - 1]
+        bpe = L if L > bpe else bpe
+    var NK = V.NCV - 1
+    var dv = List[Float64](length=V.NCL * NK, fill=0.0)
+    var dg = List[Float64](length=V.NCL * NK, fill=0.0)
+    var cs = List[Float64](length=V.NCL * NK, fill=0.0)
+    for ci in range(V.NCL):
+        var m = V.close_m(ci)
+        var base = 0.0
+        for n in range(N):
+            base += lp[(n * V.NCL + ci) * V.NCV]
+        var gbase = 0.0
+        var gshock = List[Float64](length=V.NCV, fill=0.0)
+        for it in range(V.NITEMS):
+            if V.item_ci(it) == ci:
+                gshock[V.item_kk(it)] = tlp[it]
+        gbase = gshock[0]
+        for kk in range(1, V.NCV):
+            var s = 0.0
+            for n in range(N):
+                s += lp[(n * V.NCL + ci) * V.NCV + kk]
+            dv[ci * NK + kk - 1] = base - s
+            dg[ci * NK + kk - 1] = gbase - gshock[kk]
+            var c = 0.0
+            var nj = Int(bpe - m - 1)
+            for j in range(nj if nj > 0 else 0):
+                c += tcf[ci * V.T + Int(m) + 1 + j] * V.mkt_price(vst, dat, m + 1, V.curve_k(kk), m + Int64(j) + 2)
+            cs[ci * NK + kk - 1] = base + c
+    write_file(outd + "/liability_pv.bin", lp.bitcast[UInt8](), N * V.NCL * V.NCV * 8)
+    write_file(outd + "/dv01.bin", dv.unsafe_ptr().bitcast[UInt8](), V.NCL * NK * 8)
+    write_file(outd + "/dv01_gpu.bin", dg.unsafe_ptr().bitcast[UInt8](), V.NCL * NK * 8)
+    write_file(outd + "/cs01.bin", cs.unsafe_ptr().bitcast[UInt8](), V.NCL * NK * 8)
+
+
+def err_fields(errs: PI64, ierr: PI64, N: Int) -> List[Int64]:
+    var cnt: Int64 = 0
+    var fl: Int64 = 0
+    var first: Int64 = -1
+    var cell: Int64 = 0
+    for n in range(N):
+        var e = errs[2 * n]
+        var c = errs[2 * n + 1]
+        for it in range(V.NITEMS):
+            e |= ierr[2 * (n * V.NITEMS + it)]
+            if c == 0:
+                c = ierr[2 * (n * V.NITEMS + it) + 1]
+        if e != 0:
+            cnt += 1
+            fl |= e
+            if first < 0:
+                first = Int64(n)
+                cell = c
+    return [cnt, fl, first, cell]
+
+
+def ptx(path: String) raises:
+    var f = open(path, "w")
+    f.write(String(_compile_code[policy_kernel, target=get_gpu_target["sm_86"]()]().asm))
+    f.write("\n")
+    f.write(String(_compile_code[item_kernel, target=get_gpu_target["sm_86"]()]().asm))
+    f.write("\n")
+    f.write(String(_compile_code[reduce_kernel, target=get_gpu_target["sm_86"]()]().asm))
+    f.close()
+
+
+def emu(dir: String, N: Int, rows: Int, reps: Int, outd: String) raises:
+    var dat = load_book(dir, N, rows)
+    var C = ((N + BLOCK - 1) // BLOCK) * BLOCK
+    C = C if C < 8192 else 8192
+    var nbi = C // BLOCK
+    var imp = shared_f64(N * NIMP)
+    var lp = shared_f64(N * V.NCL * V.NCV)
+    var proj = shared_i64(N * V.NITEMS)
+    var errs = shared_i64(2 * N)
+    var ierr = shared_i64(2 * N * V.NITEMS)
+    var plp = shared_f64(V.NITEMS * nbi)
+    var pcf = shared_f64(V.NCL * nbi * V.T)
+    var tlp = shared_f64(V.NITEMS)
+    var tcf = shared_f64(V.NCL * V.T)
+    var st = St()
+    var vsts = List[V.St]()
+    for _ in range(BLOCK):
+        vsts.append(V.St())
+    var runs = List[Float64]()
+    var launches = 0
+    for r in range(reps + 1):
+        var t0 = now_s()
+        for k in range(V.NITEMS):
+            tlp[k] = 0.0
+        for k in range(V.NCL * V.T):
+            tcf[k] = 0.0
+        for k in range(2 * N * V.NITEMS):
+            ierr[k] = 0
+        launches = 0
+        var n0 = 0
+        while n0 < N:
+            var cnt = C if n0 + C <= N else N - n0
+            emu_chunk(dat, n0, cnt, C, imp, lp, proj, plp, pcf, errs, ierr, st, vsts)
+            emu_reduce(plp, pcf, (cnt + BLOCK - 1) // BLOCK, nbi, tlp, tcf)
+            launches += 3
+            n0 += cnt
+        report(dat, N, lp, proj, tlp, tcf, outd)
+        runs.append(now_s() - t0)
+    var e = err_fields(errs, ierr, N)
+    print("RESULT {" + result_fields(runs, N, e[0], e[1], e[2], e[3]) + ", \"chunk\": " + String(C) +
+          ", \"launches\": " + String(launches) + "}")
+
+
+def gpu(dir: String, N: Int, rows: Int, reps: Int, outd: String) raises:
+    var dat = load_book(dir, N, rows)
+    var ctx = DeviceContext()
+    var dev = ctx.name()
+    var th = now_s()
+    var bd = ctx.enqueue_create_buffer[DType.float64](size_d(N) + 1)
+    var bs = ctx.enqueue_create_buffer[DType.float32](size_s(N) + 1)
+    var bi = ctx.enqueue_create_buffer[DType.int64](size_i(N) + 1)
+    ctx.enqueue_copy(bd, dat.d)
+    ctx.enqueue_copy(bs, dat.s)
+    ctx.enqueue_copy(bi, dat.i)
+    ctx.synchronize()
+    var h2d = now_s() - th
+    var peak = (size_d(N) + 1) * 8 + (size_s(N) + 1) * 4 + (size_i(N) + 1) * 8
+    # a chunk of C policies = C x NITEMS item threads; C a multiple of 128, at most 65,536 (2.6 M item threads)
+    var CMAX = 65536
+    var Cfull = ((N + BLOCK - 1) // BLOCK) * BLOCK
+    var nbimax = (CMAX if Cfull > CMAX else Cfull) // BLOCK
+    var imp = ctx.enqueue_create_buffer[DType.float64](N * NIMP)
+    var lp = ctx.enqueue_create_buffer[DType.float64](N * V.NCL * V.NCV)
+    var proj = ctx.enqueue_create_buffer[DType.int64](N * V.NITEMS)
+    var errs = ctx.enqueue_create_buffer[DType.int64](2 * N)
+    var ierr = ctx.enqueue_create_buffer[DType.int64](2 * N * V.NITEMS)
+    var plp = ctx.enqueue_create_buffer[DType.float64](V.NITEMS * nbimax)
+    var pcf = ctx.enqueue_create_buffer[DType.float64](V.NCL * nbimax * V.T)
+    var tlp = ctx.enqueue_create_buffer[DType.float64](V.NITEMS)
+    var tcf = ctx.enqueue_create_buffer[DType.float64](V.NCL * V.T)
+    peak += N * NIMP * 8 + N * V.NCL * V.NCV * 8 + N * V.NITEMS * 8 + 2 * N * 8 + 2 * N * V.NITEMS * 8
+    peak += V.NITEMS * nbimax * 8 + V.NCL * nbimax * V.T * 8 + V.NITEMS * 8 + V.NCL * V.T * 8
+    var z1 = List[Float64](length=V.NITEMS, fill=0.0)
+    var z2 = List[Float64](length=V.NCL * V.T, fill=0.0)
+    var z3 = List[Int64](length=2 * N * V.NITEMS, fill=0)
+    var nred = V.NITEMS + V.NCL * V.T
+    # first launch (module load, PTX JIT): measured apart
+    var tc = now_s()
+    ctx.enqueue_function[policy_kernel](bd, bs, bi, Int64(N), Int64(0), Int64(0), imp, errs, grid_dim=1, block_dim=BLOCK)
+    ctx.enqueue_function[item_kernel](bd, bs, bi, Int64(N), Int64(0), Int64(0), Int64(BLOCK), imp, lp, proj, plp, pcf,
+                                      ierr, grid_dim=V.NITEMS, block_dim=BLOCK)
+    ctx.enqueue_function[reduce_kernel](plp, pcf, Int64(0), Int64(1), tlp, tcf, grid_dim=(nred + 127) // 128,
+                                        block_dim=128)
+    ctx.synchronize()
+    var compile_s = now_s() - tc
+    var C = Cfull if Cfull < CMAX else CMAX
+    var runs = List[Float64]()
+    var launches = 0
+    for r in range(reps + 1):
+        ctx.enqueue_copy(tlp, z1.unsafe_ptr())
+        ctx.enqueue_copy(tcf, z2.unsafe_ptr())
+        ctx.enqueue_copy(ierr, z3.unsafe_ptr())
+        ctx.synchronize()
+        var t0 = now_s()
+        launches = 0
+        var n0 = 0
+        while n0 < N:
+            var cnt = C if n0 + C <= N else N - n0
+            var nb = (cnt + BLOCK - 1) // BLOCK
+            ctx.enqueue_function[policy_kernel](bd, bs, bi, Int64(N), Int64(n0), Int64(cnt), imp, errs, grid_dim=nb,
+                                                block_dim=BLOCK)
+            ctx.enqueue_function[item_kernel](bd, bs, bi, Int64(N), Int64(n0), Int64(cnt), Int64(nb * BLOCK), imp, lp,
+                                              proj, plp, pcf, ierr, grid_dim=V.NITEMS * nb, block_dim=BLOCK)
+            ctx.enqueue_function[reduce_kernel](plp, pcf, Int64(nb), Int64(nb), tlp, tcf,
+                                                grid_dim=(nred + 127) // 128, block_dim=128)
+            launches += 3
+            n0 += cnt
+        ctx.synchronize()
+        runs.append(now_s() - t0)
+    var hlp = List[Float64](length=N * V.NCL * V.NCV, fill=0.0)
+    var hproj = List[Int64](length=N * V.NITEMS, fill=0)
+    var htlp = List[Float64](length=V.NITEMS, fill=0.0)
+    var htcf = List[Float64](length=V.NCL * V.T, fill=0.0)
+    var td = now_s()
+    ctx.enqueue_copy(hlp.unsafe_ptr(), lp)
+    ctx.enqueue_copy(hproj.unsafe_ptr(), proj)
+    ctx.enqueue_copy(htlp.unsafe_ptr(), tlp)
+    ctx.enqueue_copy(htcf.unsafe_ptr(), tcf)
+    ctx.synchronize()
+    var d2h = now_s() - td
+    var herr = List[Int64](length=2 * N, fill=0)
+    var hierr = List[Int64](length=2 * N * V.NITEMS, fill=0)
+    ctx.enqueue_copy(herr.unsafe_ptr(), errs)
+    ctx.enqueue_copy(hierr.unsafe_ptr(), ierr)
+    ctx.synchronize()
+    var P1 = hlp.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin]()
+    var P2 = hproj.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin]()
+    var P3 = htlp.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin]()
+    var P4 = htcf.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin]()
+    report(dat, N, P1, P2, P3, P4, outd)
+    var e = err_fields(herr.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin](),
+                       hierr.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin](), N)
+    print("RESULT {" + result_fields(runs, N, e[0], e[1], e[2], e[3]) + ", \"device\": \"" + dev +
+          "\", \"compile_s\": " + fstr(compile_s) + ", \"h2d_s\": " + fstr(h2d) + ", \"d2h_s\": " + fstr(d2h) +
+          ", \"peak_device_mb\": " + fstr(Float64(peak) / 1048576.0) + ", \"chunk\": " + String(C) +
+          ", \"launches\": " + String(launches) + "}")
+
+
+def main() raises:
+    var a = argv()
+    var mode = String(a[1])
+    if mode == "ptx":
+        ptx(String(a[2]))
+        return
+    var dir = String(a[2])
+    var N = Int(String(a[3]))
+    var rows = Int(String(a[4]))
+    var reps = Int(String(a[5]))
+    if mode == "emu":
+        emu(dir, N, rows, reps, String(a[6]))
+    else:
+        gpu(dir, N, rows, reps, String(a[6]))

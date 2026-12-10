@@ -1,0 +1,336 @@
+# csvlib: native data preparation for task P2 (general part, no per-model code).
+# Reads the model's CSV files and writes the neutral files the engine reads:
+#   OUT/data.json and OUT/data/NAME.bin (int64 or float64, column-major).
+# Group keys are numbered from 1 in sorted key order (numeric order when every key is an int, as
+# pandas' groupby sorts them), row 0 being an unused filler, as the model's Data Space does.
+from pio import *
+import math
+
+NAN = math.nan
+
+def _split_csv_line(line: str) -> list[str]:
+    out: list[str] = []
+    cur = ""
+    q = False
+    i = 0
+    n = len(line)
+    while i < n:
+        c = line[i]
+        if q:
+            if c == '"':
+                if i + 1 < n and line[i + 1] == '"':
+                    cur += '"'
+                    i += 1
+                else:
+                    q = False
+            else:
+                cur += c
+        elif c == '"':
+            q = True
+        elif c == ',':
+            out.append(cur)
+            cur = ""
+        else:
+            cur += c
+        i += 1
+    out.append(cur)
+    return out
+
+class Table:
+    names: list[str]
+    rows: list[list[str]]
+
+    def __init__(self, names: list[str], rows: list[list[str]]):
+        self.names = names
+        self.rows = rows
+
+    def n(self) -> int:
+        return len(self.rows)
+
+    def ci(self, col: str) -> int:
+        if col not in self.names:
+            raise ValueError("no column " + col)
+        return self.names.index(col)
+
+    def s(self, col: str) -> list[str]:
+        k = self.ci(col)
+        return [r[k] for r in self.rows]
+
+    def f(self, col: str) -> list[float]:
+        # correctly rounded decimal -> double (C strtod)
+        return [pfloat(x) for x in self.s(col)]
+
+    def i(self, col: str) -> list[int]:
+        return [pint(x) for x in self.s(col)]
+
+    def where(self, col: str, v: str) -> Table:
+        k = self.ci(col)
+        return Table(self.names, [r for r in self.rows if r[k] == v])
+
+def pfloat(x: str) -> float:
+    t = x.strip()
+    if t == "" or t.lower() == "nan":
+        return NAN
+    return fromhex(t)        # strtod reads decimal as well as hex, correctly rounded
+
+def pint(x: str) -> int:
+    t = x.strip()
+    if "." in t or "e" in t or "E" in t:
+        v = pfloat(t)
+        if v != math.floor(v):
+            raise ValueError("not a whole number: " + x)
+        return int(v)
+    return int(t)
+
+def read_csv(path: str) -> Table:
+    text = read_text(path)
+    lines = [l[:-1] if l.endswith("\r") else l for l in text.split("\n")]
+    lines = [l for l in lines if l != ""]
+    names = _split_csv_line(lines[0])
+    rows = [_split_csv_line(l) for l in lines[1:]]
+    for r in rows:
+        while len(r) < len(names):
+            r.append("")
+    return Table(names, rows)
+
+def _all_int(keys: list[str]) -> bool:
+    for k in keys:
+        t = k.strip()
+        if t.startswith("-"):
+            t = t[1:]
+        if t == "" or not t.isdigit():
+            return False
+    return True
+
+def sorted_keys(keys: list[str]) -> list[str]:
+    # unique keys in the order pandas' groupby gives (numeric if all ints, else lexicographic)
+    u: list[str] = []
+    for k in keys:
+        if k not in u:
+            u.append(k)
+    if _all_int(u):
+        return sorted(u, key=lambda k: int(k))
+    return sorted(u)
+
+def number_keys(point_keys: list[str], group_keys: list[str]) -> list[int]:
+    # each point's 1-based group number (0 when its key is not a group)
+    g = sorted_keys(group_keys)
+    return [(g.index(k) + 1 if k in g else 0) for k in point_keys]
+
+def eq_flag(col: list[str], v: str) -> list[int]:
+    return [1 if x == v else 0 for x in col]
+
+def bool_flag(col: list[str]) -> list[int]:
+    return [1 if x.strip() in ("True", "true", "TRUE", "1", "1.0") else 0 for x in col]
+
+class Arr2:
+    # row-major build buffer [n0, n1], written column-major
+    n0: int
+    n1: int
+    v: list[float]
+    def __init__(self, n0: int, n1: int, fill: float):
+        self.n0 = n0
+        self.n1 = n1
+        self.v = [fill] * (n0 * n1)
+    def set(self, i: int, j: int, x: float):
+        self.v[i * self.n1 + j] = x
+    def get(self, i: int, j: int) -> float:
+        return self.v[i * self.n1 + j]
+    def colmajor(self) -> list[float]:
+        out = [0.0] * (self.n0 * self.n1)
+        for i in range(self.n0):
+            for j in range(self.n1):
+                out[i + self.n0 * j] = self.v[i * self.n1 + j]
+        return out
+
+class Arr2I:
+    n0: int
+    n1: int
+    v: list[int]
+    def __init__(self, n0: int, n1: int, fill: int):
+        self.n0 = n0
+        self.n1 = n1
+        self.v = [fill] * (n0 * n1)
+    def set(self, i: int, j: int, x: int):
+        self.v[i * self.n1 + j] = x
+    def colmajor(self) -> list[int]:
+        out = [0] * (self.n0 * self.n1)
+        for i in range(self.n0):
+            for j in range(self.n1):
+                out[i + self.n0 * j] = self.v[i * self.n1 + j]
+        return out
+
+class Arr3:
+    # row-major build buffer [n0, n1, n2], written column-major
+    n0: int
+    n1: int
+    n2: int
+    v: list[float]
+    def __init__(self, n0: int, n1: int, n2: int, fill: float):
+        self.n0 = n0
+        self.n1 = n1
+        self.n2 = n2
+        self.v = [fill] * (n0 * n1 * n2)
+    def set(self, i: int, j: int, k: int, x: float):
+        self.v[(i * self.n1 + j) * self.n2 + k] = x
+    def colmajor(self) -> list[float]:
+        out = [0.0] * (self.n0 * self.n1 * self.n2)
+        for i in range(self.n0):
+            for j in range(self.n1):
+                for k in range(self.n2):
+                    out[i + self.n0 * (j + self.n1 * k)] = self.v[(i * self.n1 + j) * self.n2 + k]
+        return out
+
+def group_rows(t: Table, key: str) -> list[Table]:
+    # the table's rows split by `key`, groups in sorted key order
+    ks = sorted_keys(t.s(key))
+    return [t.where(key, k) for k in ks]
+
+def step_fill(groups: list[Table], tcol: str, vcol: str, last: int) -> Arr2:
+    # [groups + 1, last + 1]: each group's level from each step's t until the next step's (NaN row 0)
+    out = Arr2(len(groups) + 1, last + 1, NAN)
+    for s in range(len(groups)):
+        ts = groups[s].i(tcol)
+        vs = groups[s].f(vcol)
+        idx = sorted(list(range(len(ts))), key=lambda q: ts[q])
+        for jj in range(len(idx)):
+            start = ts[idx[jj]]
+            end = ts[idx[jj + 1]] if jj + 1 < len(idx) else last + 1
+            for m in range(max(start, 0), min(max(end, 0), last + 1)):
+                out.set(s + 1, m, vs[idx[jj]])
+    return out
+
+def keyed_fill(groups: list[Table], kcol: str, vcol: str, width: int, fill: float, row0: float) -> Arr2:
+    # [groups + 1, width]: out[s, key] = value; other cells `fill`; row 0 `row0`
+    out = Arr2(len(groups) + 1, width, fill)
+    for j in range(width):
+        out.set(0, j, row0)
+    for s in range(len(groups)):
+        ks = groups[s].i(kcol)
+        vs = groups[s].f(vcol)
+        for q in range(len(ks)):
+            if 0 <= ks[q] < width:
+                out.set(s + 1, ks[q], vs[q])
+    return out
+
+def by_key(t: Table, kcol: str, vcol: str, fill: float) -> list[float]:
+    # [max key + 1]: out[key] = value, others `fill`
+    ks = t.i(kcol)
+    vs = t.f(vcol)
+    out = [fill] * (max(ks) + 1)
+    for q in range(len(ks)):
+        out[ks[q]] = vs[q]
+    return out
+
+class Out:
+    dir: str
+    entries: list[str]
+    def __init__(self, d: str):
+        self.dir = d
+        self.entries = []
+        mkdirs(d + "/data")
+    def _entry(self, name: str, dtype: str, shape: list[int], access: str):
+        self.entries.append('"' + name + '": {"kind": "array", "dtype": "' + dtype + '", "shape": ['
+                            + ", ".join(str(x) for x in shape) + '], "access": "' + access + '"}')
+    def f1(self, name: str, v: list[float], access: str = "call"):
+        write_f64(self.dir + "/data/" + name + ".bin", v)
+        self._entry(name, "float64", [len(v)], access)
+    def i1(self, name: str, v: list[int], access: str = "call"):
+        write_i64(self.dir + "/data/" + name + ".bin", v)
+        self._entry(name, "int64", [len(v)], access)
+    def f2(self, name: str, a: Arr2, access: str = "call"):
+        write_f64(self.dir + "/data/" + name + ".bin", a.colmajor())
+        self._entry(name, "float64", [a.n0, a.n1], access)
+    def i2(self, name: str, a: Arr2I, access: str = "call"):
+        write_i64(self.dir + "/data/" + name + ".bin", a.colmajor())
+        self._entry(name, "int64", [a.n0, a.n1], access)
+    def f3(self, name: str, a: Arr3, access: str = "call"):
+        write_f64(self.dir + "/data/" + name + ".bin", a.colmajor())
+        self._entry(name, "float64", [a.n0, a.n1, a.n2], access)
+    def si(self, name: str, v: int, access: str = "call"):
+        self.entries.append('"' + name + '": {"kind": "scalar", "value": ' + str(v) + ', "access": "' + access + '"}')
+    def sf(self, name: str, v: float, access: str = "call"):
+        self.entries.append('"' + name + '": {"kind": "scalar", "value": ' + frepr(v) + ', "access": "' + access + '"}')
+    def close(self):
+        write_text(self.dir + "/data.json", "{\n " + ",\n ".join(self.entries) + "\n}\n")
+
+from C import mkdir(cobj, int) -> i32
+def mkdirs(d: str):
+    p = ""
+    for part in d.split("/"):
+        p = p + part + "/"
+        if part != "":
+            mkdir(p.c_str(), 0o755)
+
+from C import fopen(cobj, cobj) -> cobj
+from C import fwrite(cobj, int, int, cobj) -> int
+from C import fclose(cobj) -> i32
+def write_i64(path: str, xs: list[int]):
+    g = fopen(path.c_str(), "wb".c_str())
+    fwrite(xs._ptr.as_byte(), 8, len(xs), g)
+    fclose(g)
+
+def colmax_i(xs: list[int]) -> int:
+    m = xs[0]
+    for x in xs:
+        if x > m:
+            m = x
+    return m
+
+def colmin_i(xs: list[int]) -> int:
+    m = xs[0]
+    for x in xs:
+        if x < m:
+            m = x
+    return m
+
+class Refs:
+    # module-level `name = literal` References of a stored Space file (int, float, quoted string)
+    raw: dict[str, str]
+    def __init__(self, path: str):
+        self.raw = {}
+        for line in read_text(path).split("\n"):
+            if line == "" or line[0] == " " or line[0] == "#" or " = " not in line:
+                continue
+            k = line[:line.index(" = ")]
+            if not k.replace("_", "a").isalnum():
+                continue
+            self.raw[k] = line[line.index(" = ") + 3:].strip()
+    def s(self, k: str) -> str:
+        v = self.raw[k]
+        return v[1:-1] if len(v) >= 2 and v[0] in "'\"" else v
+    def i(self, k: str) -> int:
+        return int(self.raw[k])
+    def f(self, k: str) -> float:
+        return pfloat(self.raw[k])
+    def has(self, k: str) -> bool:
+        return k in self.raw
+
+def key2(a: list[str], b: list[str]) -> list[str]:
+    # a composite group key (pandas groupby on two columns sorts the tuples; \x01 keeps that order)
+    return [a[q] + "\x01" + b[q] for q in range(len(a))]
+
+def lookup_f(ids: list[str], t: Table, kcol: str, vcol: str, missing: float) -> list[float]:
+    ks = t.s(kcol)
+    vs = t.f(vcol)
+    return [(vs[ks.index(x)] if x in ks else missing) for x in ids]
+
+def int_fill(col: list[str], missing: int) -> list[int]:
+    return [(missing if x.strip() == "" else pint(x)) for x in col]
+
+def notna(col: list[str]) -> list[int]:
+    return [0 if x.strip() == "" or x.strip().lower() == "nan" else 1 for x in col]
+
+def appear_keys(keys: list[str]) -> list[str]:
+    # unique keys in order of first appearance (an index the model does not sort)
+    u: list[str] = []
+    for k in keys:
+        if k not in u:
+            u.append(k)
+    return u
+
+def number_by(point_keys: list[str], order: list[str]) -> list[int]:
+    return [(order.index(k) + 1 if k in order else 0) for k in point_keys]
+
+def true_flag(col: list[str]) -> list[int]:
+    return [1 if x.strip() in ("True", "true", "1", "1.0") else 0 for x in col]

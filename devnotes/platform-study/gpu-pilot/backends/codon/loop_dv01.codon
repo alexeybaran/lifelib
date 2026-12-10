@@ -1,0 +1,198 @@
+# Codon back end, CPU loop form driver for a model with a nested item level (BACKEND-SPEC section 10; DV01)
+# (hand-written, model independent within section 10): per policy, the policy level's months, then each valuation
+# item from the captured imports; the report (base, dv01, cs01) from the per-policy liability_pv in policy index
+# order and the base items' cash flows.
+# usage: loop_dv01 MODEL_INPUTS BOOK WORKERS OUT REPS        BOOK: shipped | twins1050 | N
+# prints one JSON object (the run's figures) on stdout.
+import gentop as A
+import genval as V
+from rt import now, write_bytes
+import openmp as omp
+import sys
+
+def tasksize(N: int, W: int) -> int:
+    t = (N + 8 * W - 1) // (8 * W)
+    return max(64, min(4096, t))
+
+class Worker:
+    sa: A.State
+    sv: V.State
+    acc_a: Ptr[float]
+    acc_v: Ptr[float]
+    imp: Ptr[float]
+    cf: Ptr[float]          # base items' net_cf per close and month [closes][V.T]
+    lastL: Ptr[int]         # per policy row: L of its last item (the book projection end, as the reference)
+    nerr: int
+    orf: int
+    first: int
+    cell: int
+
+    def __init__(self):
+        self.sa = A.State()
+        self.sv = V.State()
+        self.acc_a = Ptr[float](A.NQ * A.T + 32)
+        self.acc_v = Ptr[float](V.NQ * V.T + 32)
+        self.imp = Ptr[float](V.NIMP + 32)
+        NC = len(V.CLOSES)
+        self.cf = Ptr[float](NC * V.T + 32)
+        self.lastL = Ptr[int](A.P + 32)
+        self.reset()
+
+    def reset(self):
+        for k in range(A.NQ * A.T):
+            self.acc_a[k] = 0.0
+        for k in range(V.NQ * V.T):
+            self.acc_v[k] = 0.0
+        for k in range(len(V.CLOSES) * V.T):
+            self.cf[k] = 0.0
+        for k in range(A.P):
+            self.lastL[k] = -1
+        self.nerr = 0
+        self.orf = 0
+        self.first = -1
+        self.cell = 0
+
+    def note(self, n: int, err: int, cell: int):
+        if err != 0:
+            self.nerr += 1
+            self.orf |= err
+            if self.first < 0 or n < self.first:
+                self.first = n
+                self.cell = cell
+
+def policy(w: Worker, n: int, row: int, lp: Ptr[float]):
+    NC = len(V.CLOSES)
+    NK = len(V.CURVES)
+    TA = A.T
+    TV = V.T
+    sa = w.sa
+    sv = w.sv
+    LA = A.run_policy(sa, row, w.acc_a, Ptr[int]())
+    err = sa.err
+    cell = sa.err_cell
+    for ci in range(NC):
+        m = V.CLOSES[ci]
+        for j in range(V.NIMP):                  # captured at month m + 1 (zero past the policy's months)
+            w.imp[j] = w.acc_a[V.IMP_FROM[j] * TA + m + 1]
+        for kk in range(NK):
+            k = V.CURVES[kk]
+            V.set_item(sv, w.imp, m, k)
+            L = V.run_policy(sv, row, w.acc_v, Ptr[int]())
+            T0 = sv.T0
+            if sv.err != 0 and err == 0:
+                err = sv.err
+                cell = sv.err_cell
+            elif sv.err != 0:
+                err |= sv.err
+            pv = w.acc_v[V.Q_PV * TV + L - 1] if L - 1 >= T0 else 0.0
+            lp[(n * NC + ci) * NK + kk] = -pv
+            if kk == 0:
+                for t in range(T0, L):
+                    w.cf[ci * TV + t] += w.acc_v[V.Q_CF * TV + t]
+            for q in range(V.NQ):                # clear what the item wrote
+                for t in range(max(T0, 0), L):
+                    w.acc_v[q * TV + t] = 0.0
+            w.lastL[row] = L
+    for k in range(A.NQ * TA):
+        w.acc_a[k] = 0.0
+    w.note(n, err, cell)
+
+class Report:
+    lp: list[float]
+    dv01: list[float]
+    cs01: list[float]
+    nerr: int
+    orf: int
+    first: int
+    cell: int
+    bpe: int
+
+def compute(N: int, W: int, rowmod: int, workers: list[Worker], price_st: V.State) -> Report:
+    NC = len(V.CLOSES)
+    NK = len(V.CURVES)
+    TV = V.T
+    lp = [0.0] * (N * NC * NK)
+    lpp = Ptr[float](lp._ptr.as_byte())
+    for w in workers:
+        w.reset()
+    if W == 1:
+        w0 = workers[0]
+        for n in range(N):
+            policy(w0, n, n % rowmod, lpp)
+    else:
+        task = tasksize(N, W)
+        @par(num_threads=W, schedule='dynamic', chunk_size=task)
+        for n in range(N):
+            policy(workers[omp.get_thread_num()], n, n % rowmod, lpp)
+    # the report (spec section 10): sums over the policies in index order; cash flows in worker order
+    r = Report(lp, [0.0] * (NC * (NK - 1)), [0.0] * (NC * (NK - 1)), 0, 0, -1, 0, 0)
+    bpe = 0
+    for w in workers:
+        for k in range(A.P):
+            if w.lastL[k] > bpe:
+                bpe = w.lastL[k]
+        r.nerr += w.nerr
+        r.orf |= w.orf
+        if w.first >= 0 and (r.first < 0 or w.first < r.first):
+            r.first = w.first
+            r.cell = w.cell
+    r.bpe = bpe
+    cf = [0.0] * (NC * TV)
+    for w in workers:
+        for k in range(NC * TV):
+            cf[k] += w.cf[k]
+    for ci in range(NC):
+        m = V.CLOSES[ci]
+        base = 0.0
+        for n in range(N):
+            base += lpp[(n * NC + ci) * NK]
+        for kk in range(1, NK):
+            s = 0.0
+            for n in range(N):
+                s += lpp[(n * NC + ci) * NK + kk]
+            r.dv01[ci * (NK - 1) + kk - 1] = base - s
+            c = 0.0
+            for j in range(max(0, bpe - m - 1)):
+                c += cf[ci * TV + m + 1 + j] * V.report_price(price_st, m + 1, V.CURVES[kk], m + j + 2)
+            r.cs01[ci * (NK - 1) + kk - 1] = base + c
+    return r
+
+def jf(x: float) -> str:
+    return str(x)
+
+def main():
+    inputs = sys.argv[1]
+    book = sys.argv[2]
+    W = int(sys.argv[3])
+    out = sys.argv[4]
+    reps = int(sys.argv[5])
+    A.load_data(inputs)
+    V.load_data(inputs)
+    if book == "shipped":
+        N, rowmod = A.P, A.P
+    elif book == "twins1050":
+        N, rowmod = 1050, 7
+    else:
+        N, rowmod = int(book), A.P
+    workers = [Worker() for _ in range(W)]
+    price_st = V.State()
+    a = now()
+    r = compute(N, W, rowmod, workers, price_st)
+    warm = now() - a
+    runs: list[float] = []
+    for k in range(reps):
+        a = now()
+        r2 = compute(N, W, rowmod, workers, price_st)
+        runs.append(now() - a)
+    best = min(runs) if runs else warm
+    write_bytes(out + "/liability_pv.bin", Ptr[byte](r.lp._ptr.as_byte()), len(r.lp) * 8)
+    write_bytes(out + "/dv01.bin", Ptr[byte](r.dv01._ptr.as_byte()), len(r.dv01) * 8)
+    write_bytes(out + "/cs01.bin", Ptr[byte](r.cs01._ptr.as_byte()), len(r.cs01) * 8)
+    print('{"policies": ' + str(N) + ', "items_per_policy": ' + str(len(V.CLOSES) * len(V.CURVES))
+          + ', "book_projection_end": ' + str(r.bpe) + ', "warmup_s": ' + jf(warm) + ', "runs_s": ['
+          + ", ".join(jf(x) for x in runs) + '], "best_s": ' + jf(best) + ', "policies_per_s": '
+          + jf(float(N) / best if best > 0 else 0.0) + ', "errors": {"policies": ' + str(r.nerr) + ', "flags": '
+          + str(r.orf) + ', "first_policy": ' + (str(r.first) if r.first >= 0 else "null") + ', "first_cell_id": '
+          + (str(r.cell) if r.first >= 0 else "null") + '}, "out": "' + out + '"}')
+
+main()

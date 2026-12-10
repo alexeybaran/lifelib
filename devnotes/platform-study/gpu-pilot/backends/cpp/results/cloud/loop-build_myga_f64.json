@@ -1,0 +1,1 @@
+{"platform": "cpp", "command": "loop-build", "model": "myga", "ok": true, "error": null, "precision": "f64", "generate_s": 0.048, "compile_s": 4.065, "link_s": 0.069, "build_s": 4.134, "toolchain": {"cxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0", "cxxflags": "-std=gnu++17 -O3 -march=native -fno-fast-math -fopenmp"}}

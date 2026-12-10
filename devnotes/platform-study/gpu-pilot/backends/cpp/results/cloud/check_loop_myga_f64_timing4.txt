@@ -1,0 +1,4 @@
+  pols_if: 495 of 495 within tolerance, 1 bit-equal, max abs difference 1.409e-09
+myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2965 bit-equal; max abs difference 5.550e-04
+timing_myga.json: missing (information)
+timing: PASS

@@ -1,0 +1,13 @@
+  pols_if: 6785 of 6813 within tolerance, 4295 bit-equal, max abs difference 1.045e-06
+  premiums: 6668 of 6813 within tolerance, 6668 bit-equal, max abs difference 1.087e-02
+  claims_death: 4385 of 6813 within tolerance, 4290 bit-equal, max abs difference 1.371e-02
+  claims_lapse: 5973 of 6813 within tolerance, 5955 bit-equal, max abs difference 3.144e-03
+  claims_refund: 6804 of 6813 within tolerance, 6804 bit-equal, max abs difference 1.998e-02
+  expenses: 5094 of 6813 within tolerance, 4290 bit-equal, max abs difference 4.486e-03
+  net_cf: 4384 of 6813 within tolerance, 4290 bit-equal, max abs difference 1.481e-02
+  av_pp: 5797 of 6813 within tolerance, 5796 bit-equal, max abs difference 8.329e-01
+  sg_pp: 2182 of 6813 within tolerance, 2182 bit-equal, max abs difference 4.547e+03
+  mth_deduction_forgone_pp: 3199 of 6813 within tolerance, 3199 bit-equal, max abs difference 8.356e-01
+unseen_results.bin: 85336 of 102195 within tolerance (abs 1e-6 + rel 1e-10); 81834 bit-equal; max abs difference 4.547e+03
+timing_unseen.json: missing (information)
+shipped: FAIL

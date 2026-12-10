@@ -1,0 +1,31 @@
+{
+ "model": "dv01",
+ "tests": {
+  "liability_pv per policy (relative)": {
+   "pass": true,
+   "worst": 2.1473574431928038e-07,
+   "limit": 1e-05
+  },
+  "liability_pv book totals (relative)": {
+   "pass": true,
+   "worst": 4.671618580554886e-08,
+   "limit": 1e-05
+  },
+  "dv01 per close and key (relative to the book total)": {
+   "pass": true,
+   "worst": 7.766940018819273e-05,
+   "limit": 0.001
+  },
+  "cs01 per close and key (relative to the book total)": {
+   "pass": true,
+   "worst": 1.2489152440509931e-06,
+   "limit": 0.001
+  },
+  "dv01 per policy (of |liability_pv| x 1 bp)": {
+   "pass": true,
+   "worst": 0.0002977467157296082,
+   "limit": 0.001
+  }
+ },
+ "pass": true
+}

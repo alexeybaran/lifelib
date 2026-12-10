@@ -1,0 +1,6 @@
+== gpu (CPU execution) myga f32: (ii) cash-flow sums, timing book: PASS  worst rel 9.43e-06 precision myga: PASS 
+== gpu (CPU execution) myga mixed: (ii) cash-flow sums, timing book: PASS  worst rel 9.43e-06 precision myga: PASS 
+== gpu (CPU execution) ulsg f32: (ii) cash-flow sums, timing book: PASS  worst rel 3.50e-06 precision ulsg: FAIL 
+== gpu (CPU execution) ulsg mixed: (ii) cash-flow sums, timing book: PASS  worst rel 3.50e-06 precision ulsg: PASS 
+== gpu (CPU execution) va f32: (ii) cash-flow sums, timing book: PASS  worst rel 3.95e-06 precision va: PASS 
+== gpu (CPU execution) va mixed: (ii) cash-flow sums, timing book: PASS  worst rel 3.95e-06 precision va: PASS 

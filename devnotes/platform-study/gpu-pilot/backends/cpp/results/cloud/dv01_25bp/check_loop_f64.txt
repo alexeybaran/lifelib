@@ -1,0 +1,15 @@
+liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 543 bit-equal; max abs difference 2.910e-11, max relative 2.920e-16: PASS
+dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS
+cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 20 bit-equal; max abs difference 2.328e-10, max relative 1.680e-12: PASS
+timing_dv01.json: missing (information)
+shipped: PASS
+liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 40650 bit-equal; max abs difference 1.455e-11, max relative 2.920e-16: PASS
+dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS
+cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 14 bit-equal; max abs difference 2.980e-08, max relative 2.779e-12: PASS
+timing_dv01.json: missing (information)
+twins1050: PASS
+liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 40650 bit-equal; max abs difference 1.455e-11, max relative 2.920e-16: PASS
+dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS
+cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 8.419e-07, max relative 1.443e-10: PASS
+timing_dv01.json: missing (information)
+twins1050: PASS

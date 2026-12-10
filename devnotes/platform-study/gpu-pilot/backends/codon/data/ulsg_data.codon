@@ -1,0 +1,66 @@
+# Task P2, per-model code for ULSG_US_SEC: the Data arrays the kept Projection Cells read, built
+# from the CSVs as ULSG_US_SEC/Data/__init__.py defines them (checks of the input files not kept).
+# usage: ulsg_data MODEL_DIR OUT_DIR
+from csvlib import *
+import sys
+
+def build(md: str, out: str):
+    d = md + "/.."
+    refs = Refs(md + "/Data/__init__.py")
+    o = Out(out)
+    mp = read_csv(d + "/" + refs.s("model_point_file"))
+    o.i1("point_id", mp.i("point_id"))
+    for c in ("age_at_entry", "duration_mth", "grace_mth_init", "guarantee_age"):
+        o.i1(c, mp.i(c))
+    for c in ("av_pp_init", "cum_prem_init", "load_prem_rate", "loan_bal_init", "policy_count",
+              "prem_persistency_override", "premium_pp_ann", "sg_pp_init", "sum_assured", "wd_pp"):
+        o.f1(c, mp.f(c))
+    o.i1("coi_rate_dp", int_fill(mp.s("coi_rate_dp"), -1))
+    o.i1("has_prem_persistency_override", notna(mp.s("prem_persistency_override")))
+    o.i1("has_surr_charge", [1 if x.strip().lower() == "true" else 0 for x in mp.s("has_surr_charge")])
+    o.i1("rop_elected", [1 if x.strip().lower() == "true" else 0 for x in mp.s("rop_elected")])
+    o.i1("is_level_premium", eq_flag(mp.s("premium_type"), "LEVEL"))
+    o.i1("is_single_premium", eq_flag(mp.s("premium_type"), "SINGLE"))
+    o.i1("is_ten_pay_premium", eq_flag(mp.s("premium_type"), "TEN_PAY"))
+    freq = {"A": 1, "S": 2, "Q": 4, "M": 12}
+    o.i1("premium_freq", [freq.get(m, 0) for m in mp.s("premium_mode")])
+    cf = read_csv(d + "/" + refs.s("class_factor_file"))
+    o.f1("class_factor", lookup_f(mp.s("rate_class"), cf, "rate_class", "factor", NAN))
+    # COI rates: schedules numbered by (sex, rate_class), by attained age
+    coi = read_csv(d + "/" + refs.s("coi_rates_file"))
+    ck = key2(coi.s("sex"), coi.s("rate_class"))
+    coi2 = Table(coi.names + ["_key"], [coi.rows[q] + [ck[q]] for q in range(coi.n())])
+    cg = group_rows(coi2, "_key")
+    o.i1("coi_schedule", number_keys(key2(mp.s("sex"), mp.s("rate_class")), ck))
+    o.i1("coi_rate_first_ages", [0] + [colmin_i(g.i("age")) for g in cg])
+    o.i1("coi_rate_last_ages", [0] + [colmax_i(g.i("age")) for g in cg])
+    o.f2("coi_rate_array", keyed_fill(cg, "age", "coi_rate_guar_ann", colmax_i(coi.i("age")) + 1, NAN, NAN))
+    # tables by age or year
+    cor = read_csv(d + "/" + refs.s("corridor_file"))
+    o.si("corridor_age_last", colmax_i(cor.i("age")))
+    o.si("corridor_age_first", colmax_i(cor.i("age")) - cor.n() + 1)
+    o.f1("corridor_factor_array", by_key(cor, "age", "corridor_factor", NAN))
+    mt = read_csv(d + "/" + refs.s("mort_table_file"))
+    o.si("mort_age_last", colmax_i(mt.i("age")))
+    o.si("mort_age_first", colmax_i(mt.i("age")) - mt.n() + 1)
+    o.f1("mort_table_array", by_key(mt, "age", "mort_rate", NAN))
+    lp = read_csv(d + "/" + refs.s("lapse_table_file"))
+    o.si("lapse_last_year", colmax_i(lp.i("policy_year")))
+    o.f1("lapse_rate_array", by_key(lp, "policy_year", "lapse_rate_ann", NAN))
+    rop = read_csv(d + "/" + refs.s("rop_file"))
+    rl = colmax_i(rop.i("anniversary")) if rop.n() > 0 else 0
+    o.si("rop_last_anniv", rl)
+    flags = [0] * (rl + 1)
+    for k in rop.i("anniversary"):
+        flags[k] = 1
+    o.i1("rop_anniv_flags", flags)
+    o.f1("rop_rate_array", by_key(rop, "anniversary", "exercise_rate", NAN))
+    o.f1("rop_ratio_array", by_key(rop, "anniversary", "refund_ratio", NAN))
+    sc = read_csv(d + "/" + refs.s("surr_charge_file"))
+    known = sc.s("surr_charge_id")
+    o.i1("has_surr_charge_schedule", [1 if x in known else 0 for x in mp.s("surr_charge_id")])
+    o.f1("surr_charge_rate_max", lookup_f(mp.s("surr_charge_id"), sc, "surr_charge_id", "sc_per_1000_init", NAN))
+    o.f1("surr_charge_runoff_years", lookup_f(mp.s("surr_charge_id"), sc, "surr_charge_id", "runoff_years", NAN))
+    o.close()
+
+build(sys.argv[1], sys.argv[2])

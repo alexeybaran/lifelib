@@ -1,0 +1,84 @@
+== loop myga f32
+(i) monthly totals, timing book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 2.14e-05, at mva_pp policy 10 month 361, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision myga: PASS
+== gpu (CPU execution) myga f32
+(i) monthly totals, timing book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 2.14e-05, at mva_pp policy 10 month 361, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision myga: PASS
+== loop myga mixed
+(i) monthly totals, timing book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 2.14e-05, at mva_pp policy 10 month 361, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision myga: PASS
+== gpu (CPU execution) myga mixed
+(i) monthly totals, timing book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 2.14e-05, at mva_pp policy 10 month 361, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision myga: PASS
+== loop ulsg f32
+(i) monthly totals, timing book: PASS  worst rel 4.95e-04, at sg_pp month 588, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05
+(iii) state per policy, shipped book: FAIL  worst (of policy max) 4.82e-03, at sg_pp policy 2 month 731, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision ulsg: FAIL
+== gpu (CPU execution) ulsg f32
+(i) monthly totals, timing book: PASS  worst rel 4.95e-04, at sg_pp month 588, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05
+(iii) state per policy, shipped book: FAIL  worst (of policy max) 4.82e-03, at sg_pp policy 2 month 731, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision ulsg: FAIL
+== loop ulsg mixed
+(i) monthly totals, timing book: PASS  worst rel 1.21e-04, at av_pp month 268, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-04, at sg_pp policy 2 month 731, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision ulsg: PASS
+== gpu (CPU execution) ulsg mixed
+(i) monthly totals, timing book: PASS  worst rel 1.21e-04, at av_pp month 268, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-04, at sg_pp policy 2 month 731, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision ulsg: PASS
+== loop va f32
+(i) monthly totals, timing book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 1.79e-05, at sa_pp_1 policy 5 month 167, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision va: PASS
+== gpu (CPU execution) va f32
+(i) monthly totals, timing book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 1.79e-05, at sa_pp_1 policy 5 month 167, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision va: PASS
+== loop va mixed
+(i) monthly totals, timing book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 1.79e-05, at sa_pp_1 policy 5 month 167, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision va: PASS
+== gpu (CPU execution) va mixed
+(i) monthly totals, timing book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 1.79e-05, at sa_pp_1 policy 5 month 167, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision va: PASS

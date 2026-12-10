@@ -1,0 +1,140 @@
+## myga loop f32 [both] -> precision myga: PASS  (worst ratio 0.94)
+   (i) monthly totals, shipped book: PASS 1.40e-04 ratio 0.14 mva_pp month 478
+   (i) monthly totals, timing book: PASS 1.40e-04 ratio 0.14 mva_pp month 478
+   (ii) cash-flow sums, shipped book: PASS 9.43e-06 ratio 0.94 claims_maturity
+   (ii) cash-flow sums, timing book: PASS 9.43e-06 ratio 0.94 claims_maturity
+   (iii) state per policy, shipped book: PASS 2.14e-05 ratio 0.02 mva_pp policy 10 month 361
+   (iv) discrete outcomes, shipped book: PASS 0 differ ratio - 
+## myga GPU-on-CPU f32 [both] -> precision myga: PASS  (worst ratio 0.94)
+   (i) monthly totals, shipped book: PASS 1.40e-04 ratio 0.14 mva_pp month 478
+   (i) monthly totals, timing book: PASS 1.40e-04 ratio 0.14 mva_pp month 478
+   (ii) cash-flow sums, shipped book: PASS 9.43e-06 ratio 0.94 claims_maturity
+   (ii) cash-flow sums, timing book: PASS 9.43e-06 ratio 0.94 claims_maturity
+   (iii) state per policy, shipped book: PASS 2.14e-05 ratio 0.02 mva_pp policy 10 month 361
+   (iv) discrete outcomes, shipped book: PASS 0 differ ratio - 
+## myga loop mixed [both] -> precision myga: PASS  (worst ratio 0.30)
+   (i) monthly totals, shipped book: PASS 1.27e-04 ratio 0.13 mva_pp month 238
+   (i) monthly totals, timing book: PASS 1.27e-04 ratio 0.13 mva_pp month 238
+   (ii) cash-flow sums, shipped book: PASS 3.02e-06 ratio 0.30 claims_death
+   (ii) cash-flow sums, timing book: PASS 3.02e-06 ratio 0.30 claims_death
+   (iii) state per policy, shipped book: PASS 2.12e-05 ratio 0.02 mgsv_pp policy 4 month 479
+   (iv) discrete outcomes, shipped book: PASS 0 differ ratio - 
+## myga GPU-on-CPU mixed [both] -> precision myga: PASS  (worst ratio 0.30)
+   (i) monthly totals, shipped book: PASS 1.27e-04 ratio 0.13 mva_pp month 238
+   (i) monthly totals, timing book: PASS 1.27e-04 ratio 0.13 mva_pp month 238
+   (ii) cash-flow sums, shipped book: PASS 3.02e-06 ratio 0.30 claims_death
+   (ii) cash-flow sums, timing book: PASS 3.02e-06 ratio 0.30 claims_death
+   (iii) state per policy, shipped book: PASS 2.12e-05 ratio 0.02 mgsv_pp policy 4 month 479
+   (iv) discrete outcomes, shipped book: PASS 0 differ ratio - 
+## ulsg loop f32 [both] -> precision ulsg: FAIL  (worst ratio 4.82)
+   (i) monthly totals, shipped book: PASS 4.95e-04 ratio 0.49 sg_pp month 588
+   (i) monthly totals, timing book: PASS 4.95e-04 ratio 0.49 sg_pp month 588
+   (ii) cash-flow sums, shipped book: PASS 3.50e-06 ratio 0.35 claims_lapse
+   (ii) cash-flow sums, timing book: PASS 3.50e-06 ratio 0.35 claims_lapse
+   (iii) state per policy, shipped book: FAIL 4.82e-03 ratio 4.82 sg_pp policy 2 month 731
+   (iv) discrete outcomes, shipped book: PASS 0 differ ratio - 
+## ulsg GPU-on-CPU f32 [both] -> precision ulsg: FAIL  (worst ratio 4.82)
+   (i) monthly totals, shipped book: PASS 4.95e-04 ratio 0.49 sg_pp month 588
+   (i) monthly totals, timing book: PASS 4.95e-04 ratio 0.49 sg_pp month 588
+   (ii) cash-flow sums, shipped book: PASS 3.50e-06 ratio 0.35 claims_lapse
+   (ii) cash-flow sums, timing book: PASS 3.50e-06 ratio 0.35 claims_lapse
+   (iii) state per policy, shipped book: FAIL 4.82e-03 ratio 4.82 sg_pp policy 2 month 731
+   (iv) discrete outcomes, shipped book: PASS 0 differ ratio - 
+## ulsg loop mixed [both] -> precision ulsg: PASS  (worst ratio 0.35)
+   (i) monthly totals, shipped book: PASS 1.21e-04 ratio 0.12 av_pp month 268
+   (i) monthly totals, timing book: PASS 1.21e-04 ratio 0.12 av_pp month 268
+   (ii) cash-flow sums, shipped book: PASS 3.50e-06 ratio 0.35 claims_lapse
+   (ii) cash-flow sums, timing book: PASS 3.50e-06 ratio 0.35 claims_lapse
+   (iii) state per policy, shipped book: PASS 1.29e-04 ratio 0.13 sg_pp policy 2 month 731
+   (iv) discrete outcomes, shipped book: PASS 0 differ ratio - 
+## ulsg GPU-on-CPU mixed [both] -> precision ulsg: PASS  (worst ratio 0.35)
+   (i) monthly totals, shipped book: PASS 1.21e-04 ratio 0.12 av_pp month 268
+   (i) monthly totals, timing book: PASS 1.21e-04 ratio 0.12 av_pp month 268
+   (ii) cash-flow sums, shipped book: PASS 3.50e-06 ratio 0.35 claims_lapse
+   (ii) cash-flow sums, timing book: PASS 3.50e-06 ratio 0.35 claims_lapse
+   (iii) state per policy, shipped book: PASS 1.29e-04 ratio 0.13 sg_pp policy 2 month 731
+   (iv) discrete outcomes, shipped book: PASS 0 differ ratio - 
+## va loop f32 [both] -> precision va: PASS  (worst ratio 0.40)
+   (i) monthly totals, shipped book: PASS 1.35e-04 ratio 0.14 withdrawals month 163
+   (i) monthly totals, timing book: PASS 1.35e-04 ratio 0.14 withdrawals month 163
+   (ii) cash-flow sums, shipped book: PASS 3.95e-06 ratio 0.40 net_cf
+   (ii) cash-flow sums, timing book: PASS 3.95e-06 ratio 0.40 net_cf
+   (iii) state per policy, shipped book: PASS 1.79e-05 ratio 0.02 sa_pp_1 policy 5 month 167
+   (iv) discrete outcomes, shipped book: PASS 0 differ ratio - 
+## va GPU-on-CPU f32 [both] -> precision va: PASS  (worst ratio 0.40)
+   (i) monthly totals, shipped book: PASS 1.35e-04 ratio 0.14 withdrawals month 163
+   (i) monthly totals, timing book: PASS 1.35e-04 ratio 0.14 withdrawals month 163
+   (ii) cash-flow sums, shipped book: PASS 3.95e-06 ratio 0.40 net_cf
+   (ii) cash-flow sums, timing book: PASS 3.95e-06 ratio 0.40 net_cf
+   (iii) state per policy, shipped book: PASS 1.79e-05 ratio 0.02 sa_pp_1 policy 5 month 167
+   (iv) discrete outcomes, shipped book: PASS 0 differ ratio - 
+## va loop mixed [both] -> precision va: PASS  (worst ratio 0.40)
+   (i) monthly totals, shipped book: PASS 1.35e-04 ratio 0.14 withdrawals month 163
+   (i) monthly totals, timing book: PASS 1.35e-04 ratio 0.14 withdrawals month 163
+   (ii) cash-flow sums, shipped book: PASS 3.95e-06 ratio 0.40 net_cf
+   (ii) cash-flow sums, timing book: PASS 3.95e-06 ratio 0.40 net_cf
+   (iii) state per policy, shipped book: PASS 1.79e-05 ratio 0.02 sa_pp_1 policy 5 month 167
+   (iv) discrete outcomes, shipped book: PASS 0 differ ratio - 
+## va GPU-on-CPU mixed [both] -> precision va: PASS  (worst ratio 0.40)
+   (i) monthly totals, shipped book: PASS 1.35e-04 ratio 0.14 withdrawals month 163
+   (i) monthly totals, timing book: PASS 1.35e-04 ratio 0.14 withdrawals month 163
+   (ii) cash-flow sums, shipped book: PASS 3.95e-06 ratio 0.40 net_cf
+   (ii) cash-flow sums, timing book: PASS 3.95e-06 ratio 0.40 net_cf
+   (iii) state per policy, shipped book: PASS 1.79e-05 ratio 0.02 sa_pp_1 policy 5 month 167
+   (iv) discrete outcomes, shipped book: PASS 0 differ ratio - 
+## dv01_25bp loop f32 [shipped] -> precision dv01_25bp: FAIL  (worst ratio 77.50)
+   liability_pv per policy (relative): FAIL 3.25e-05 ratio 3.25 
+   liability_pv book totals (relative): PASS 2.62e-06 ratio 0.26 
+   (a) key-rate dv01, error / |close total DV01|: PASS 7.77e-05 ratio 0.08 
+   (b) close total DV01 (relative): PASS 2.07e-04 ratio 0.21 
+   (c) per policy key-rate dv01, error / its total DV01 (floored): FAIL 7.75e-02 ratio 77.50 
+   (d) cs01 per close and key (relative): FAIL 1.26e-02 ratio 12.60 
+## dv01_25bp loop f32 [twins1050] -> precision dv01_25bp: FAIL  (worst ratio 35.30)
+   liability_pv per policy (relative): FAIL 3.25e-05 ratio 3.25 
+   liability_pv book totals (relative): FAIL 2.48e-05 ratio 2.48 
+   (a) key-rate dv01, error / |close total DV01|: PASS 9.48e-05 ratio 0.09 
+   (b) close total DV01 (relative): PASS 3.41e-04 ratio 0.34 
+   (c) per policy key-rate dv01, error / its total DV01 (floored): PASS 1.45e-04 ratio 0.14 
+   (d) cs01 per close and key (relative): FAIL 3.53e-02 ratio 35.30 
+## dv01_25bp GPU-on-CPU f32 [shipped] -> precision dv01_25bp: FAIL  (worst ratio 77.50)
+   liability_pv per policy (relative): FAIL 3.25e-05 ratio 3.25 
+   liability_pv book totals (relative): PASS 2.62e-06 ratio 0.26 
+   (a) key-rate dv01, error / |close total DV01|: PASS 7.77e-05 ratio 0.08 
+   (b) close total DV01 (relative): PASS 2.07e-04 ratio 0.21 
+   (c) per policy key-rate dv01, error / its total DV01 (floored): FAIL 7.75e-02 ratio 77.50 
+   (d) cs01 per close and key (relative): FAIL 1.26e-02 ratio 12.60 
+## dv01_25bp GPU-on-CPU f32 [twins1050] -> precision dv01_25bp: FAIL  (worst ratio 35.30)
+   liability_pv per policy (relative): FAIL 3.25e-05 ratio 3.25 
+   liability_pv book totals (relative): FAIL 2.48e-05 ratio 2.48 
+   (a) key-rate dv01, error / |close total DV01|: PASS 9.48e-05 ratio 0.09 
+   (b) close total DV01 (relative): PASS 3.41e-04 ratio 0.34 
+   (c) per policy key-rate dv01, error / its total DV01 (floored): PASS 1.45e-04 ratio 0.14 
+   (d) cs01 per close and key (relative): FAIL 3.53e-02 ratio 35.30 
+## dv01_25bp loop mixed [shipped] -> precision dv01_25bp: PASS  (worst ratio 0.32)
+   liability_pv per policy (relative): PASS 1.07e-06 ratio 0.11 
+   liability_pv book totals (relative): PASS 5.97e-08 ratio 0.01 
+   (a) key-rate dv01, error / |close total DV01|: PASS 4.55e-06 ratio 0.00 
+   (b) close total DV01 (relative): PASS 9.15e-06 ratio 0.01 
+   (c) per policy key-rate dv01, error / its total DV01 (floored): PASS 3.18e-04 ratio 0.32 
+   (d) cs01 per close and key (relative): PASS 1.38e-06 ratio 0.00 
+## dv01_25bp loop mixed [twins1050] -> precision dv01_25bp: PASS  (worst ratio 0.11)
+   liability_pv per policy (relative): PASS 1.07e-06 ratio 0.11 
+   liability_pv book totals (relative): PASS 8.70e-07 ratio 0.09 
+   (a) key-rate dv01, error / |close total DV01|: PASS 6.36e-06 ratio 0.01 
+   (b) close total DV01 (relative): PASS 1.26e-05 ratio 0.01 
+   (c) per policy key-rate dv01, error / its total DV01 (floored): PASS 7.14e-06 ratio 0.01 
+   (d) cs01 per close and key (relative): PASS 8.59e-06 ratio 0.01 
+## dv01_25bp GPU-on-CPU mixed [shipped] -> precision dv01_25bp: PASS  (worst ratio 0.32)
+   liability_pv per policy (relative): PASS 1.07e-06 ratio 0.11 
+   liability_pv book totals (relative): PASS 5.97e-08 ratio 0.01 
+   (a) key-rate dv01, error / |close total DV01|: PASS 4.55e-06 ratio 0.00 
+   (b) close total DV01 (relative): PASS 9.15e-06 ratio 0.01 
+   (c) per policy key-rate dv01, error / its total DV01 (floored): PASS 3.18e-04 ratio 0.32 
+   (d) cs01 per close and key (relative): PASS 1.38e-06 ratio 0.00 
+## dv01_25bp GPU-on-CPU mixed [twins1050] -> precision dv01_25bp: PASS  (worst ratio 0.11)
+   liability_pv per policy (relative): PASS 1.07e-06 ratio 0.11 
+   liability_pv book totals (relative): PASS 8.70e-07 ratio 0.09 
+   (a) key-rate dv01, error / |close total DV01|: PASS 6.36e-06 ratio 0.01 
+   (b) close total DV01 (relative): PASS 1.26e-05 ratio 0.01 
+   (c) per policy key-rate dv01, error / its total DV01 (floored): PASS 7.14e-06 ratio 0.01 
+   (d) cs01 per close and key (relative): PASS 8.59e-06 ratio 0.01 

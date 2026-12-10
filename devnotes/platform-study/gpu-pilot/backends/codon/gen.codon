@@ -1,0 +1,896 @@
+# Codon back end: generate code from a neutral schedule (backends/schedule/<model>.json) only. A Codon program,
+# built by setup.sh / loop-build / gpu-build before use (no CPython).
+#
+#     gen SCHEDULE.json PREC LANG OUT        PREC: f64|f32|mixed   LANG: codon|cuda|gpuhost
+#
+# codon:   the CPU loop form, Codon source (a module the hand-written driver loop.codon imports): State class
+#          (constants, current month cells, rings, caches, error flags), one function per constant, month cell,
+#          pure and keyed function, run_policy(), load_data().
+# cuda:    the GPU form's model text (model.cuh) for the hand-written CUDA driver kernel.cuh / CPU shim shim.cpp:
+#          struct State, struct Book, PolInit(), Month().
+# gpuhost: the GPU host's model facts (Codon): sizes, output names, the Book layout.
+# A schedule with item levels (BACKEND-SPEC section 10; DV01): OUT is a folder; codon -> gentop.codon and
+# genval.codon; cuda -> model.cuh (namespaces top and val); gpuhost -> gen_host.codon.
+# Every node follows BACKEND-SPEC sections 2a, 4 to 8 and 10 and reference/interp.py; no Python formula is read
+# (only each node's op/type/p); no model knowledge. Mixed precision follows each floating node's "p" as published
+# in the schedule (and the schedule's precision.double for data fields). This generator runs at build time only.
+import json
+import math
+import sys
+import os
+
+ERR_HORIZON = 32
+J = json.JSON
+
+def sv(n: J, k: str) -> str:
+    return n[k].as_str()
+
+def iv(n: J, k: str) -> int:
+    x = n[k]
+    if x.is_number() and x.kind == "float":
+        return int(x.as_float())
+    return x.as_int()
+
+def has(n: J, k: str) -> bool:
+    return n.is_object() and k in n
+
+def truthy(n: J, k: str) -> bool:
+    if not has(n, k):
+        return False
+    x = n[k]
+    if x.is_null():
+        return False
+    if x.is_bool():
+        return x.as_bool()
+    if x.is_number():
+        return x.as_float() != 0.0
+    if x.is_str():
+        return len(x.as_str()) > 0
+    return len(x) > 0
+
+def items(n: J) -> list[J]:
+    return [x for x in n.values()]
+
+def prepr(s: str) -> str:
+    # Python's repr of a plain string (no quotes or backslashes in the schedules' names)
+    return "'" + s + "'"
+
+def plist_int(n: J) -> str:
+    return "[" + ", ".join(str(iv_x(x)) for x in n.values()) + "]"
+
+def iv_x(x: J) -> int:
+    if x.is_number() and x.kind == "float":
+        return int(x.as_float())
+    return x.as_int()
+
+class Gen:
+    S: J
+    prec: str
+    lang: str
+    double: set[str]
+    fields: dict[str, J]
+    keyed: dict[str, J]
+    ring: dict[str, tuple[int, int]]
+    cells: dict[str, J]
+    P: int
+    T: int
+    start: str
+    imports: list[J]
+    params: list[J]
+    ns: str
+    level: J
+    parent: J
+    nested: bool
+    lfp: dict[str, int]
+
+    def __init__(self, S: J, prec: str, lang: str, double: set[str]):
+        self.S = S
+        self.prec = prec
+        self.lang = lang
+        self.double = double
+        self.fields = {sv(f, "name"): f for f in S["inputs"]["fields"].values()}
+        self.keyed = {sv(f, "name"): f for f in S["keyed_functions"].values()}
+        self.ring = {sv(c, "name"): (iv(c, "ring_depth"), iv(c, "ring_size"))
+                     for c in S["month"]["cells"].values() if has(c, "ring_depth")}
+        self.cells = {sv(c, "name"): c for c in S["month"]["cells"].values()}
+        self.P = iv(S["inputs"], "points")
+        self.T = iv(S["inputs"], "T")
+        self.start = ""
+        m = S["month"]
+        if has(m, "start") and not m["start"].is_null() and has(m["start"], "constant"):
+            self.start = sv(m["start"], "constant")
+        self.imports = [f for f in S["inputs"]["fields"].values() if sv(f, "role") == "import"]
+        self.params = [f for f in S["inputs"]["fields"].values() if sv(f, "role") == "item_param"]
+        self.ns = ""
+        self.level = J()
+        self.parent = J()
+        self.nested = False
+        self.lfp = dict[str, int]()
+
+    # ---------------------------------------------------------------- precision (as interp.py)
+    def fp(self, n: J) -> int:            # 0 = not floating
+        if sv(n, "type") != "f64":
+            return 0
+        if self.prec == "f64":
+            return 64
+        if self.prec == "f32":
+            return 32
+        return 64 if (has(n, "p") and sv(n, "p") == "d") else 32
+
+    def vfp(self, name: str) -> int:
+        if self.prec == "f64" or (self.prec == "mixed" and name in self.double):
+            return 64
+        return 32
+
+    def tname(self, ty: str, fp: int) -> str:
+        if self.lang == "codon":
+            if ty == "i64":
+                return "int"
+            if ty == "bool":
+                return "bool"
+            return "float" if fp == 64 else "float32"
+        if ty == "i64":
+            return "i64"
+        if ty == "bool":
+            return "bool"
+        return "double" if fp == 64 else "float"
+
+    def ftype(self, fp: int) -> str:
+        return self.tname("f64", fp)
+
+    def conv(self, s: str, fp: int) -> str:
+        return f"{self.ftype(fp)}({s})" if self.lang == "codon" else f"(({self.ftype(fp)})({s}))"
+
+    def zero(self, ty: str, fp: int) -> str:
+        if ty == "i64":
+            return "0"
+        if ty == "bool":
+            return "False" if self.lang == "codon" else "false"
+        return self.flit_f(0.0, fp)
+
+    def flit(self, v: J, fp: int) -> str:
+        if v.is_str():
+            t = v.as_str()
+            x = math.nan if t == "nan" else (math.inf if t == "inf" else -math.inf)
+            return self.flit_f(x, fp)
+        return self.flit_f(v.as_float(), fp)
+
+    def flit_f(self, v: float, fp: int) -> str:
+        s = ""
+        if self.lang == "codon":
+            if v != v:
+                s = "float('nan')"
+            elif math.isinf(v):
+                s = "float('inf')" if v > 0 else "(-float('inf'))"
+            else:
+                s = repr(v)
+            return s if fp == 64 else f"float32({s})"
+        if v != v:
+            s = "__longlong_as_double(0x7ff8000000000000LL)"
+        elif math.isinf(v):
+            s = ("__longlong_as_double(0x7ff0000000000000LL)" if v > 0
+                 else "__longlong_as_double((long long)0xfff0000000000000ULL)")
+        else:
+            s = repr(v)
+            if "e" not in s and "." not in s and "n" not in s:
+                s += ".0"
+        return s if fp == 64 else f"((float)({s}))"
+
+    def C(self, n: J, want: int) -> str:
+        s = self.E(n)
+        have = self.fp(n)
+        if have == 0 or want == 0 or have == want:
+            return s
+        return self.conv(s, want)
+
+    # ---------------------------------------------------------------- expressions
+    def E(self, n: J) -> str:
+        op = sv(n, "op")
+        ty = sv(n, "type")
+        P = self.fp(n)
+        cg = self.lang == "codon"
+        st = "st" if cg else "s"
+        if op == "const":
+            if ty == "f64":
+                return self.flit(n["value"], P)
+            if ty == "bool":
+                b = n["value"].as_bool() if n["value"].is_bool() else n["value"].as_float() != 0.0
+                return ("True" if b else "False") if cg else ("true" if b else "false")
+            return str(iv(n, "value")) if cg else f"((i64){iv(n, 'value')}LL)"
+        if op == "local":
+            return "l_" + sv(n, "name")
+        if op == "param":
+            return "a_" + sv(n, "name")
+        if op == "month":
+            return "_t"
+        if op == "cast":
+            x = n["x"]
+            frm = sv(x, "type")
+            xs = self.E(x)
+            if ty == "f64":
+                if frm == "bool":
+                    xs = f"int({xs})" if cg else f"((i64)({xs}))"
+                return self.conv(xs, P)
+            if ty == "i64":
+                return f"int({xs})" if cg else f"((i64)({xs}))"
+            raise ValueError("cast to bool")
+        if op in ("add", "sub", "mul", "div"):
+            sym = {"add": "+", "sub": "-", "mul": "*", "div": "/"}[op]
+            a = self.C(n["a"], P) if P else self.E(n["a"])
+            b = self.C(n["b"], P) if P else self.E(n["b"])
+            return f"({a} {sym} {b})"
+        if op == "div_checked":
+            a, b = self.C(n["a"], P), self.C(n["b"], P)
+            return f"div_checked({st}, {a}, {b})" if cg else f"Py::DivF({a}, {b}, {st}->err)"
+        if op in ("floordiv", "mod"):
+            if P:
+                a, b = self.C(n["a"], P), self.C(n["b"], P)
+                if cg:
+                    return f"{'floordiv_f' if op == 'floordiv' else 'mod_f'}({st}, {a}, {b})"
+                return f"Py::{'FloorDivF' if op == 'floordiv' else 'ModF'}({a}, {b}, {st}->err)"
+            a, b = self.E(n["a"]), self.E(n["b"])
+            if cg:
+                return f"{'floordiv_i' if op == 'floordiv' else 'mod_i'}({st}, {a}, {b})"
+            return f"Py::{'FloorDivI' if op == 'floordiv' else 'ModI'}({a}, {b}, {st}->err)"
+        if op == "pow":
+            if P:
+                a, b = self.C(n["a"], P), self.C(n["b"], P)
+                return f"pow_f({st}, {a}, {b})" if cg else f"Py::Pow({a}, {b}, {st}->err)"
+            a, b = self.E(n["a"]), self.E(n["b"])
+            return f"pow_i({st}, {a}, {b})" if cg else f"Py::IPow({a}, {b}, {st}->err)"
+        if op == "neg":
+            x = self.C(n["x"], P) if P else self.E(n["x"])
+            return f"(-{x})"
+        if op == "not":
+            return f"(not {self.E(n['x'])})" if cg else f"(!{self.E(n['x'])})"
+        if op in ("and", "or"):
+            sep = f" {op} " if cg else (" && " if op == "and" else " || ")
+            return "(" + sep.join(self.E(a) for a in n["args"].values()) + ")"
+        if op in ("eq", "ne", "lt", "le", "gt", "ge"):
+            fa, fb = self.fp(n["a"]), self.fp(n["b"])
+            w = max(fa, fb) if (fa and fb) else 0
+            sym = {"eq": "==", "ne": "!=", "lt": "<", "le": "<=", "gt": ">", "ge": ">="}[op]
+            return f"({self.C(n['a'], w)} {sym} {self.C(n['b'], w)})"
+        if op == "select":
+            a = self.C(n["a"], P) if P else self.E(n["a"])
+            b = self.C(n["b"], P) if P else self.E(n["b"])
+            c = self.E(n["c"])
+            return f"({a} if {c} else {b})" if cg else f"({c} ? {a} : {b})"
+        if op in ("max", "min"):
+            a = self.C(n["a"], P) if P else self.E(n["a"])
+            b = self.C(n["b"], P) if P else self.E(n["b"])
+            if cg:
+                return f"{op}_({a}, {b})"
+            return f"Py::{'Max' if op == 'max' else 'Min'}{'F' if P else 'I'}({a}, {b})"
+        if op == "abs":
+            x = self.C(n["x"], P) if P else self.E(n["x"])
+            return f"abs({x})" if cg else f"Py::Abs({x})"
+        if op == "round_n":
+            # computed in binary64 whatever the precision (spec 2a), result to this node's precision
+            x = self.E(n["x"])
+            xd = x if self.fp(n["x"]) == 64 else self.conv(x, 64)
+            r = f"round_n({st}, {xd}, {self.E(n['n'])})" if cg else f"RoundNdc({xd}, {self.E(n['n'])}, {st}->err)"
+            return r if P == 64 else self.conv(r, P)
+        if op == "data_scalar":
+            f = self.fields[sv(n, "name")]
+            if sv(f, "role") == "item_param":
+                return f"st.p_{sv(n, 'name')}" if cg else f"s->p_{sv(n, 'name')}"
+            if sv(f, "dtype") == "f64":
+                return self.flit(f["value"], self.vfp(sv(n, "name")))
+            return str(iv(f, "value")) if cg else f"((i64){iv(f, 'value')}LL)"
+        if op == "data_policy":
+            nm = sv(n, "name")
+            if sv(self.fields[nm], "role") == "import":
+                return f"st.i_{nm}" if cg else f"s->i_{nm}"
+            return f"D_{nm}[st.row]" if cg else f"B->{nm}[s->row]"
+        if op == "data_table":
+            nm = sv(n, "name")
+            f = self.fields[nm]
+            shape = [iv_x(x) for x in f["shape"].values()]
+            pp = truthy(n, "per_policy")
+            dims = shape[1:] if pp else shape
+            parts: list[str] = []
+            stride = 1
+            d = 0
+            for ie in n["idx"].values():
+                ixs = f"ix({st}, {self.E(ie)}, {dims[d]})" if cg else f"Py::Ix({self.E(ie)}, {dims[d]}, {st}->err)"
+                parts.append(ixs if stride == 1 else f"{stride} * {ixs}")
+                stride *= dims[d]
+                d += 1
+            off = " + ".join(parts) if parts else "0"
+            if cg:
+                return f"D_{nm}[st.row + NROWS * ({off})]" if pp else f"D_{nm}[{off}]"
+            return f"B->{nm}[s->row + B->rows * ({off})]" if pp else f"B->{nm}[{off}]"
+        if op == "const_ref":
+            return f"st.k_{sv(n, 'name')}" if cg else f"s->k_{sv(n, 'name')}"
+        if op == "cur":
+            return f"st.c_{sv(n, 'name')}" if cg else f"s->c_{sv(n, 'name')}"
+        if op == "hist":
+            nm = sv(n, "name")
+            sh = iv(n, "shift")
+            D, size = self.ring[nm]
+            tt = self.E(n["t"])
+            if self.start:          # history counted from the loop start (spec section 10)
+                if cg:
+                    return f"st.r_{nm}[hist(st, _t + {sh} - st.T0, ({tt}) - st.T0, {D}, {size - 1})]"
+                return f"s->r_{nm}[Py::Hist(_t + {sh} - s->T0, ({tt}) - s->T0, {D}, {size - 1}, s->err)]"
+            if cg:
+                return f"st.r_{nm}[hist(st, _t + {sh}, {tt}, {D}, {size - 1})]"
+            return f"s->r_{nm}[Py::Hist(_t + {sh}, {tt}, {D}, {size - 1}, s->err)]"
+        if op == "call_pure":
+            nm = sv(n, "name")
+            args = [self.E(a) for a in n["args"].values()]
+            tt = self.E(n["t"])
+            fn = f"p_{nm}_c" if truthy(n, "cached") else f"p_{nm}"
+            if cg:
+                return f"{fn}(st, {', '.join([tt] + args)})"
+            return f"{fn}(B, s, {', '.join([tt] + args)})"
+        if op == "call_keyed":
+            nm = sv(n, "name")
+            args = [self.E(a) for a in n["args"].values()]
+            if cg:
+                return f"k_{nm}(st, {', '.join(['_t'] + args)})"
+            return f"k_{nm}(B, s, {', '.join(['_t'] + args)})"
+        raise ValueError(f"node {op}")
+
+    # ---------------------------------------------------------------- bodies
+    def walk_locals(self, x: J, res: dict[str, int]):
+        if x.is_object():
+            if has(x, "op") and sv(x, "op") == "local" and sv(x, "type") == "f64":
+                nm = sv(x, "name")
+                if nm not in res:
+                    res[nm] = self.fp(x)
+            for v in x.values():
+                self.walk_locals(v, res)
+        elif x.is_array():
+            for v in x.values():
+                self.walk_locals(v, res)
+
+    def local_fps(self, fn: J) -> dict[str, int]:
+        """a floating local's precision: the body's; in a non-floating body, that of the local nodes reading it"""
+        bfp = self.fp(fn)
+        res = dict[str, int]()
+        self.walk_locals(fn["stmts"], res)
+        dflt = 64 if self.prec == "f64" else 32
+        out = dict[str, int]()
+        for l in fn["locals"].values():
+            if sv(l, "type") == "f64":
+                nm = sv(l, "name")
+                v = bfp
+                if not v:
+                    v = res.get(nm, 0)
+                if not v:
+                    v = dflt
+                out[nm] = v
+        return out
+
+    def body(self, fn: J, name: str, params: list[str], out: list[str], ind: str):
+        """one function: locals zeroed, statements in order; raise sets the flag and returns zero"""
+        bfp = self.fp(fn)
+        self.lfp = self.local_fps(fn)
+        rt = self.tname(sv(fn, "type"), bfp)
+        z = self.zero(sv(fn, "type"), bfp)
+        cg = self.lang == "codon"
+        I = ind
+        if cg:
+            ps = ", ".join(["st: State", "_t: int"] + [f"a_{p}: int" for p in params])
+            out.append(f"{I}def {name}({ps}) -> {rt}:")
+            for l in fn["locals"].values():
+                lf = self.lfp.get(sv(l, "name"), 0)
+                out.append(f"{I}    l_{sv(l, 'name')}: {self.tname(sv(l, 'type'), lf)} = {self.zero(sv(l, 'type'), lf)}")
+        else:
+            ps = ", ".join(["const Book* __restrict__ B", "State* __restrict__ s", "i64 _t"] + [f"i64 a_{p}" for p in params])
+            out.append(f"{I}PILOT_DEV {rt} {name}({ps}) {{")
+            for l in fn["locals"].values():
+                lf = self.lfp.get(sv(l, "name"), 0)
+                out.append(f"{I}    {self.tname(sv(l, 'type'), lf)} l_{sv(l, 'name')} = {self.zero(sv(l, 'type'), lf)};")
+            out.append(f"{I}    (void)_t;")
+        self.stmts(fn["stmts"], out, I + "    ", bfp, z)
+        if cg:
+            out.append(f"{I}    return {z}")
+        else:
+            out.append(f"{I}    return {z};")
+            out.append(f"{I}}}")
+        out.append("")
+
+    def stmts(self, L: J, out: list[str], I: str, bfp: int, z: str):
+        cg = self.lang == "codon"
+        n0 = len(out)
+        semi = "" if cg else ";"
+        for s in L.values():
+            k = sv(s, "s")
+            if k == "let":
+                x = self.C(s["x"], self.lfp.get(sv(s, "name"), 0))
+                out.append(f"{I}l_{sv(s, 'name')} = {x}" + semi)
+            elif k == "set_param":
+                out.append(f"{I}a_{sv(s, 'name')} = {self.E(s['x'])}" + semi)
+            elif k == "return":
+                out.append(f"{I}return {self.C(s['x'], bfp)}" + semi)
+            elif k == "raise":
+                cid = iv(s, "cell_id")
+                if cg:
+                    out.append(f"{I}raise_(st, {cid})")
+                    out.append(f"{I}return {z}")
+                else:
+                    out.append(f"{I}Py::Raise(s->err, s->err_cell, {cid});")
+                    out.append(f"{I}return {z};")
+            elif k == "if":
+                c = self.E(s["c"])
+                if cg:
+                    out.append(f"{I}if {c}:")
+                    self.stmts(s["then"], out, I + "    ", bfp, z)
+                    if len(s["else"]) > 0:
+                        out.append(f"{I}else:")
+                        self.stmts(s["else"], out, I + "    ", bfp, z)
+                else:
+                    out.append(f"{I}if ({c}) {{")
+                    self.stmts(s["then"], out, I + "    ", bfp, z)
+                    out.append(f"{I}}} else {{")
+                    self.stmts(s["else"], out, I + "    ", bfp, z)
+                    out.append(f"{I}}}")
+            else:
+                raise ValueError(f"statement {k}")
+        if cg and len(out) == n0:
+            out.append(f"{I}pass")
+
+    # ---------------------------------------------------------------- whole model
+    def generate(self) -> str:
+        if self.lang == "gpuhost":
+            return self.gen_gpuhost("")
+        return self.gen_codon() if self.lang == "codon" else self.gen_cuda()
+
+    def check_name(self, k: str) -> str:
+        S = self.S
+        if has(S, "check") and has(S["check"], k):
+            return sv(S["check"], k)
+        return ""
+
+    def gen_gpuhost(self, x: str) -> str:
+        """the GPU host's model facts (Codon): sizes, output names and the Book layout, in struct order"""
+        S = self.S
+        ndisc = len([c for c in S["month"]["cells"].values() if sv(c, "type") in ("i64", "bool")])
+        o = ["# GENERATED by backends/codon/gen.codon: the Book layout and sizes for gpu.codon; do not edit.",
+             f"NQ{x} = {len(S['quantities'])}", f"T{x} = {self.T}", f"P{x} = {self.P}",
+             f"TIMING{x} = {iv(S['inputs'], 'timing_policies')}",
+             f"NDISC{x} = {ndisc}",
+             f"SHIPPED_OUT{x} = {prepr(self.check_name('shipped_out'))}",
+             f"TIMING_OUT{x} = {prepr(self.check_name('timing_out'))}",
+             f"MODEL{x} = {prepr(sv(S, 'model'))}", f"PREC{x} = {prepr(self.prec)}",
+             "# (name, dtype f64|i64, precision 64|32, kind policy|ptable|table)",
+             f"FIELDS{x} = ["]
+        for f in self.arrays():
+            kind = "policy" if sv(f, "role") == "policy" else ("ptable" if truthy(f, "per_policy") else "table")
+            o.append(f"    ({prepr(sv(f, 'name'))}, {prepr(sv(f, 'dtype'))}, {self.vfp(sv(f, 'name'))}, {prepr(kind)}),")
+        o.append("]")
+        return "\n".join(o) + "\n"
+
+    def arrays(self) -> list[J]:
+        return [f for f in self.S["inputs"]["fields"].values()
+                if sv(f, "role") not in ("scalar", "import", "item_param")]
+
+    def state_fields(self) -> list[tuple[str, str, str, int]]:
+        """(field name, type, kind, ring size or 0)"""
+        f: list[tuple[str, str, str, int]] = []
+        it = "int" if self.lang == "codon" else "i64"
+        for x in self.imports:
+            f.append(("i_" + sv(x, "name"), self.ftype(self.vfp(sv(x, "name"))), "import", 0))
+        for x in self.params:
+            f.append(("p_" + sv(x, "name"), it, "param", 0))
+        f.append(("T0", it, "start", 0))
+        for c in self.S["constants"].values():
+            f.append(("k_" + sv(c, "name"), self.tname(sv(c, "type"), self.fp(c)), "const", 0))
+        for c in self.S["month"]["cells"].values():
+            ty = self.tname(sv(c, "type"), self.fp(c))
+            f.append(("c_" + sv(c, "name"), ty, "cur", 0))
+            if sv(c, "name") in self.ring:
+                f.append(("r_" + sv(c, "name"), ty, "ring", self.ring[sv(c, "name")][1]))
+        for p in self.S["pure_functions"].values():
+            if truthy(p, "month_cached"):
+                f.append(("cm_" + sv(p, "name"), it, "cache_m", 0))
+                f.append(("cv_" + sv(p, "name"), self.tname(sv(p, "type"), self.fp(p)), "cache_v", 0))
+        return f
+
+    def pnames(self, p: J, skip: int) -> list[str]:
+        r = [x.as_str() for x in p["params"].values()]
+        return r[skip:]
+
+    def gen_codon(self) -> str:
+        S = self.S
+        o = ["# GENERATED by backends/codon/gen.codon from schedule " + sv(S, "model") + f", precision {self.prec}; do not edit.",
+             "from rt import *", "",
+             f"NQ = {len(S['quantities'])}", f"T = {self.T}", f"P = {self.P}",
+             f"TIMING = {iv(S['inputs'], 'timing_policies')}", f"DMAX = {iv(S['month'], 'max_delay')}",
+             f"SHIPPED_OUT = {prepr(self.check_name('shipped_out'))}",
+             f"TIMING_OUT = {prepr(self.check_name('timing_out'))}",
+             f"MODEL = {prepr(sv(S, 'model'))}", f"PREC = {prepr(self.prec)}",
+             "NROWS = P      # per-policy tables: data row stride (the shipped rows, policy n -> row n mod P)", ""]
+        disc = [c for c in S["month"]["cells"].values() if sv(c, "type") in ("i64", "bool")]
+        o.append(f"NDISC = {len(disc)}")
+        o.append("")
+        o.append("# ---- data (read once; floating data rounded to its precision once, on loading)")
+        arrays = self.arrays()
+        for f in arrays:
+            el = self.ftype(self.vfp(sv(f, "name"))) if sv(f, "dtype") == "f64" else "int"
+            o.append(f"D_{sv(f, 'name')} = Ptr[{el}]()")
+        o.append("")
+        o.append("def load_data(d: str):")
+        if arrays:
+            o.append("    global " + ", ".join("D_" + sv(f, "name") for f in arrays))
+        for f in arrays:
+            nm = sv(f, "name")
+            if sv(f, "dtype") == "f64":
+                el = self.ftype(self.vfp(nm))
+                o.append(f"    D_{nm} = to_{el}(read_f64(d + '/data/{nm}.bin'))")
+            else:
+                o.append(f"    D_{nm} = to_int(read_i64(d + '/data/{nm}.bin'))")
+        o.append("    pass")
+        o.append("")
+        o.append("class State:")
+        o.append("    row: int")
+        o.append("    err: int")
+        o.append("    err_cell: int")
+        o.append("    L: int")
+        for nm, ty, kind, rs in self.state_fields():
+            o.append(f"    {nm}: {'Ptr[' + ty + ']' if kind == 'ring' else ty}")
+        o.append("")
+        o.append("    def __init__(self):")
+        o.append("        self.row = 0")
+        o.append("        self.err = 0")
+        o.append("        self.err_cell = 0")
+        o.append("        self.L = 0")
+        for nm, ty, kind, rs in self.state_fields():
+            if kind == "ring":
+                # padded to 256 bytes or more: the rings of different workers' states never share a cache line
+                o.append(f"        self.{nm} = Ptr[{ty}]({rs} + 32)")
+                o.append(f"        for _i in range({rs}):")
+                o.append(f"            self.{nm}[_i] = {ty}()")
+            elif kind == "cache_m":
+                o.append(f"        self.{nm} = -1")
+            else:
+                o.append(f"        self.{nm} = {ty}()")
+        o.append("")
+        for c in S["constants"].values():
+            self.body(c, "f_" + sv(c, "name"), list[str](), o, "")
+        for c in S["month"]["cells"].values():
+            self.body(c, "m_" + sv(c, "name"), list[str](), o, "")
+        for p in S["pure_functions"].values():
+            pn = sv(p, "name")
+            self.body(p, "p_" + pn, self.pnames(p, 1), o, "")
+            if truthy(p, "month_cached"):
+                ps = ", ".join([f"a_{x}: int" for x in self.pnames(p, 1)])
+                rt = self.tname(sv(p, "type"), self.fp(p))
+                o.append(f"def p_{pn}_c(st: State, _t: int{', ' + ps if ps else ''}) -> {rt}:")
+                o.append(f"    if st.cm_{pn} == _t:")
+                o.append(f"        return st.cv_{pn}")
+                args = ", ".join(["st", "_t"] + [f"a_{x}" for x in self.pnames(p, 1)])
+                o.append(f"    v = p_{pn}({args})")
+                o.append(f"    st.cm_{pn} = _t")
+                o.append(f"    st.cv_{pn} = v")
+                o.append(f"    return v")
+                o.append("")
+        for k in S["keyed_functions"].values():
+            self.body(k, "k_" + sv(k, "name"), self.pnames(k, 0), o, "")
+        o.append("def run_policy(st: State, row: int, acc: Ptr[float], disc: Ptr[int]) -> int:")
+        o.append("    # BACKEND-SPEC section 4: acc[q * T + t] += result (zeroed by the caller for per-policy results);")
+        o.append("    # disc (if not null): the discrete month cells [K][T]")
+        o.append("    st.row = row")
+        o.append("    st.err = 0")
+        o.append("    st.err_cell = 0")
+        for p in S["pure_functions"].values():
+            if truthy(p, "month_cached"):
+                o.append(f"    st.cm_{sv(p, 'name')} = -1")
+        for c in S["constants"].values():
+            o.append(f"    st.k_{sv(c, 'name')} = f_{sv(c, 'name')}(st, 0)")
+        hz = S["horizon"]
+        if sv(hz, "type") == "f64":
+            o.append(f"    L = 0 if st.err != 0 else f2i(float(st.k_{sv(hz, 'constant')}))")
+        else:
+            o.append(f"    L = 0 if st.err != 0 else int(st.k_{sv(hz, 'constant')})")
+        o.append(f"    if L > {self.T}:")
+        o.append(f"        st.err |= {ERR_HORIZON}")
+        o.append(f"        L = {self.T}")
+        o.append("    st.L = L")
+        T0 = "T0" if self.start else "0"
+        if self.start:
+            o.append(f"    T0 = int(st.k_{self.start})")
+        else:
+            o.append("    T0 = 0")
+        o.append("    st.T0 = T0")
+        o.append("    hd = bool(disc)")
+        dmax = iv(S["month"], "max_delay")
+        dpos = {sv(c, "name"): j for j, c in enumerate(disc)}
+        o.append(f"    for t0 in range({T0}, L + {dmax}):")
+        for c in S["month"]["cells"].values():
+            nm = sv(c, "name")
+            dl = iv(c, "delay")
+            fpc = self.fp(c)
+            z = self.zero(sv(c, "type"), fpc)
+            I = "        "
+            if dl == 0 and dmax == 0:
+                o.append(f"{I}st.c_{nm} = m_{nm}(st, t0)")
+                if nm in self.ring:
+                    o.append(f"{I}st.r_{nm}[(t0 - T0) & {self.ring[nm][1] - 1}] = st.c_{nm}")
+                if nm in dpos:
+                    o.append(f"{I}if hd:")
+                    o.append(f"{I}    disc[{dpos[nm]} * {self.T} + t0] = int(st.c_{nm})")
+            else:
+                o.append(f"{I}_tc = t0 - {dl}")
+                o.append(f"{I}if T0 <= _tc < L:")
+                o.append(f"{I}    st.c_{nm} = m_{nm}(st, _tc)")
+                if nm in self.ring:
+                    o.append(f"{I}    st.r_{nm}[(_tc - T0) & {self.ring[nm][1] - 1}] = st.c_{nm}")
+                if nm in dpos:
+                    o.append(f"{I}    if hd:")
+                    o.append(f"{I}        disc[{dpos[nm]} * {self.T} + _tc] = int(st.c_{nm})")
+                o.append(f"{I}else:")
+                o.append(f"{I}    st.c_{nm} = {z}")
+        for q in S["quantities"].values():
+            c = self.cells[sv(q, "cell")]
+            v = f"st.c_{sv(q, 'cell')}"
+            if sv(c, "type") == "bool":
+                v = f"float(int({v}))"
+            else:
+                v = f"float({v})"
+            if iv(q, "delay") == 0 and dmax == 0:
+                o.append(f"        acc[{iv(q, 'index')} * {self.T} + t0] += {v}")
+            else:
+                o.append(f"        _tq = t0 - {iv(q, 'delay')}")
+                o.append(f"        if T0 <= _tq < L:")
+                o.append(f"            acc[{iv(q, 'index')} * {self.T} + _tq] += {v}")
+        o.append("    return L")
+        o.append("")
+        if self.nested:
+            o += self.codon_level_glue()
+        return "\n".join(o) + "\n"
+
+    def qindex(self, S: J) -> dict[str, int]:
+        return {sv(q, "name"): iv(q, "index") for q in S["quantities"].values()}
+
+    def price_args(self) -> str:
+        k = self.keyed["mkt_price"]
+        names = {"as_of": "as_of", "sh": "sh", "maturity_month": "mat"}
+        return ", ".join(names[x.as_str()] for x in k["params"].values())
+
+    def codon_level_glue(self) -> list[str]:
+        """a nested level's item interface for the driver (spec section 10): set_item() copies the item's imports
+        (float64, from the parent's quantities) and parameters into the state; report_price() is the level's keyed
+        mkt_price for the report's cs01; the report's facts."""
+        lv, top = self.level, self.parent
+        tq = self.qindex(top)
+        vq = self.qindex(self.S)
+        rep = top["report"]
+        o = ["# ---- nested level interface (BACKEND-SPEC section 10)",
+             f"NIMP = {len(lv['imports'])}",
+             "IMP_FROM = [" + ", ".join(str(tq[sv(i, 'from_quantity')]) for i in lv["imports"].values()) + "]   # parent quantity index",
+             "ITEMS = [" + ", ".join(f"({iv_x(it[0])}, {iv_x(it[1])})" for it in lv["items"].values()) + "]",
+             "CLOSES = " + plist_int(rep["closes"]), "CURVES = " + plist_int(rep["curves"]),
+             f"Q_PV = {vq['pv_acc']}", f"Q_CF = {vq['net_cf']}", "",
+             "def set_item(st: State, imp: Ptr[float], p0: int, p1: int):"]
+        j = 0
+        for i in lv["imports"].values():
+            ty = self.ftype(self.vfp(sv(i, "field")))
+            o.append(f"    st.i_{sv(i, 'field')} = {ty}(imp[{j}])")
+            j += 1
+        pn = [x.as_str() for x in lv["params"].values()]
+        if len(pn) != 2:
+            raise ValueError("a nested level with other than two parameters")
+        o.append(f"    st.p_{pn[0]} = p0")
+        o.append(f"    st.p_{pn[1]} = p1")
+        o.append("")
+        o.append("def report_price(st: State, as_of: int, sh: int, mat: int) -> float:")
+        o.append(f"    return float(k_mkt_price(st, 0, {self.price_args()}))")
+        o.append("")
+        return o
+
+    def gen_cuda(self) -> str:
+        S = self.S
+        M = self.ns.upper() if self.ns else "PILOT"       # macro prefix (one per level of a nested model)
+        o = [f"// GENERATED by backends/codon/gen.codon from schedule {sv(S, 'model')}, precision {self.prec}; do not edit.",
+             f"#define {M}_NQ {len(S['quantities'])}", f"#define {M}_DMAX {iv(S['month'], 'max_delay')}",
+             f"#define {M}_T {self.T}"]
+        if self.ns:
+            o.append(f"namespace {self.ns} {{")
+        o.append(f"__device__ __constant__ const i64 QDELAY[{M}_NQ] = {{" + ", ".join(str(iv(q, 'delay')) for q in S['quantities'].values()) + "};")
+        o.append("")
+        arrays = self.arrays()
+        o.append("struct Book {")
+        o.append("    i64 rows;   // data rows of per-policy arrays and tables (one per policy of the materialised book)")
+        for f in arrays:
+            el = self.ftype(self.vfp(sv(f, "name"))) if sv(f, "dtype") == "f64" else "i64"
+            o.append(f"    const {el}* {sv(f, 'name')};")
+        o.append("};")
+        o.append("")
+        o.append("struct State {")
+        o.append("    i64 row; int err; int err_cell; i64 L;")
+        for nm, ty, kind, rs in self.state_fields():
+            if kind == "ring":
+                o.append(f"    {ty} {nm}[{rs}];")
+            else:
+                o.append(f"    {ty} {nm};")
+        o.append("};")
+        o.append("")
+        for p in S["pure_functions"].values():
+            ps = ", ".join(["const Book* __restrict__ B", "State* __restrict__ s", "i64 _t"] + [f"i64 a_{x}" for x in self.pnames(p, 1)])
+            o.append(f"PILOT_DEV {self.tname(sv(p, 'type'), self.fp(p))} p_{sv(p, 'name')}({ps});")
+            if truthy(p, "month_cached"):
+                o.append(f"PILOT_DEV {self.tname(sv(p, 'type'), self.fp(p))} p_{sv(p, 'name')}_c({ps});")
+        for k in S["keyed_functions"].values():
+            ps = ", ".join(["const Book* __restrict__ B", "State* __restrict__ s", "i64 _t"] + [f"i64 a_{x}" for x in self.pnames(k, 0)])
+            o.append(f"PILOT_DEV {self.tname(sv(k, 'type'), self.fp(k))} k_{sv(k, 'name')}({ps});")
+        o.append("")
+        for c in S["constants"].values():
+            self.body(c, "f_" + sv(c, "name"), list[str](), o, "")
+        for c in S["month"]["cells"].values():
+            self.body(c, "m_" + sv(c, "name"), list[str](), o, "")
+        for p in S["pure_functions"].values():
+            pn = sv(p, "name")
+            self.body(p, "p_" + pn, self.pnames(p, 1), o, "")
+            if truthy(p, "month_cached"):
+                rt = self.tname(sv(p, "type"), self.fp(p))
+                ps = ", ".join(["const Book* __restrict__ B", "State* __restrict__ s", "i64 _t"] + [f"i64 a_{x}" for x in self.pnames(p, 1)])
+                args = ", ".join(["B", "s", "_t"] + [f"a_{x}" for x in self.pnames(p, 1)])
+                o.append(f"PILOT_DEV {rt} p_{pn}_c({ps}) {{")
+                o.append(f"    if (s->cm_{pn} == _t) return s->cv_{pn};")
+                o.append(f"    {rt} v = p_{pn}({args});")
+                o.append(f"    s->cm_{pn} = _t; s->cv_{pn} = v; return v;")
+                o.append("}")
+                o.append("")
+        for k in S["keyed_functions"].values():
+            self.body(k, "k_" + sv(k, "name"), self.pnames(k, 0), o, "")
+        o.append("PILOT_DEV i64 PolInit(const Book* __restrict__ B, i64 nd, State* __restrict__ s) {")
+        o.append("    s->row = nd; s->err = 0; s->err_cell = 0;")
+        for p in S["pure_functions"].values():
+            if truthy(p, "month_cached"):
+                o.append(f"    s->cm_{sv(p, 'name')} = -1;")
+        for c in S["constants"].values():
+            o.append(f"    s->k_{sv(c, 'name')} = f_{sv(c, 'name')}(B, s, 0);")
+        hz = S["horizon"]
+        o.append(f"    s->T0 = {'(i64)(s->k_' + self.start + ')' if self.start else '0'};")
+        o.append(f"    if (s->err != 0) return 0;")
+        o.append(f"    return (i64)(s->k_{sv(hz, 'constant')});")
+        o.append("}")
+        o.append("")
+        disc = [c for c in S["month"]["cells"].values() if sv(c, "type") in ("i64", "bool")]
+        o.append(f"#define {M}_NDISC {len(disc)}")
+        o.append("PILOT_DEV void Month(const Book* __restrict__ B, i64 nd, State* __restrict__ s, i64 t0, double* o, i64* dsc) {")
+        o.append("    (void)nd; const i64 L = s->L; const i64 T0 = s->T0; (void)T0;")
+        dpos = {sv(c, "name"): j for j, c in enumerate(disc)}
+        for c in S["month"]["cells"].values():
+            nm, dl = sv(c, "name"), iv(c, "delay")
+            z = self.zero(sv(c, "type"), self.fp(c))
+            o.append(f"    {{ i64 _tc = t0 - {dl};")
+            o.append(f"      if (_tc >= T0 && _tc < L) {{ s->c_{nm} = m_{nm}(B, s, _tc);"
+                     + (f" s->r_{nm}[(_tc - T0) & {self.ring[nm][1] - 1}] = s->c_{nm};" if nm in self.ring else "")
+                     + (f" if (dsc) dsc[{dpos[nm]} * {M}_T + _tc] = (i64)s->c_{nm};" if nm in dpos else "")
+                     + f" }} else s->c_{nm} = {z}; }}")
+        for q in S["quantities"].values():
+            o.append(f"    o[{iv(q, 'index')}] = (double)(s->c_{sv(q, 'cell')});")
+        o.append("}")
+        if self.nested:
+            o += self.cuda_level_glue(M)
+        if self.ns:
+            o.append(f"}}  // namespace {self.ns}")
+        return "\n".join(o) + "\n"
+
+    def cuda_level_glue(self, M: str) -> list[str]:
+        """a nested level's item interface for the DV01 kernels (spec section 10)"""
+        lv, top = self.level, self.parent
+        tq = self.qindex(top)
+        vq = self.qindex(self.S)
+        rep = top["report"]
+        its = items(lv["items"])
+        o = ["", "// ---- nested level interface (BACKEND-SPEC section 10)",
+             f"#define {M}_NIMP {len(lv['imports'])}", f"#define {M}_NITEMS {len(lv['items'])}",
+             f"#define {M}_NC {len(rep['closes'])}", f"#define {M}_NK {len(rep['curves'])}",
+             f"#define {M}_Q_PV {vq['pv_acc']}", f"#define {M}_Q_CF {vq['net_cf']}",
+             "__device__ __constant__ const int IMP_FROM[" + f"{M}_NIMP] = {{" + ", ".join(str(tq[sv(i, 'from_quantity')]) for i in lv["imports"].values()) + "};",
+             f"__device__ __constant__ const i64 ITEM_P0[{M}_NITEMS] = {{" + ", ".join(str(iv_x(it[0])) for it in its) + "};",
+             f"__device__ __constant__ const i64 ITEM_P1[{M}_NITEMS] = {{" + ", ".join(str(iv_x(it[1])) for it in its) + "};",
+             f"__device__ __constant__ const i64 CLOSES[{M}_NC] = {{" + ", ".join(str(iv_x(x)) for x in rep["closes"].values()) + "};",
+             f"__device__ __constant__ const i64 CURVES[{M}_NK] = {{" + ", ".join(str(iv_x(x)) for x in rep["curves"].values()) + "};",
+             "PILOT_DEV void SetItem(State* __restrict__ s, const double* imp, i64 p0, i64 p1) {"]
+        j = 0
+        for i in lv["imports"].values():
+            o.append(f"    s->i_{sv(i, 'field')} = ({self.ftype(self.vfp(sv(i, 'field')))})imp[{j}];")
+            j += 1
+        pn = [x.as_str() for x in lv["params"].values()]
+        o.append(f"    s->p_{pn[0]} = p0; s->p_{pn[1]} = p1;")
+        o.append("}")
+        o.append("PILOT_DEV double ReportPrice(const Book* __restrict__ B, State* __restrict__ s, i64 as_of, i64 sh, i64 mat) {")
+        o.append(f"    return (double)k_mkt_price(B, s, 0, {self.price_args()});")
+        o.append("}")
+        return o
+
+
+def write_text(path: str, text: str):
+    with open(path, "w") as f:
+        f.write(text)
+
+def double_set(S: J) -> set[str]:
+    r = set[str]()
+    if has(S, "precision") and has(S["precision"], "double"):
+        for x in S["precision"]["double"].values():
+            r.add(x.as_str())
+    return r
+
+def nested(S: J, prec: str, lang: str, outdir: str):
+    """a model with item levels (DV01): one generator per level; OUT is a folder"""
+    os.makedirs(outdir, exist_ok=True)
+    lv = S["levels"][0]
+    LS = lv["schedule"]
+    dbl = double_set(S)                               # one double set for the whole model
+    gt, gv = Gen(S, prec, lang, dbl), Gen(LS, prec, lang, dbl)
+    gv.level, gv.parent, gv.nested = lv, S, True
+    lines = 0
+    if lang == "codon":
+        for g, name in ((gt, "gentop.codon"), (gv, "genval.codon")):
+            text = g.generate()
+            write_text(os.path.join(outdir, name), text)
+            lines += text.count("\n")
+    elif lang == "cuda":
+        gt.ns, gv.ns = "top", "val"
+        text = gt.generate() + "\n" + gv.generate()
+        write_text(os.path.join(outdir, "model.cuh"), text)
+        lines = text.count("\n")
+    elif lang == "gpuhost":
+        rep = S["report"]
+        text = (gt.gen_gpuhost("") + gv.gen_gpuhost("_V") + f"CLOSES = {plist_int(rep['closes'])}\n"
+                + f"CURVES = {plist_int(rep['curves'])}\n" + f"NIMP = {len(lv['imports'])}\n"
+                + f"NITEMS = {len(lv['items'])}\n")
+        write_text(os.path.join(outdir, "gen_host.codon"), text)
+        lines = text.count("\n")
+    else:
+        raise ValueError(f"nested model: lang {lang}")
+    print('{"lines": ' + str(lines) + ', "out": "' + outdir + '"}')
+
+def shq(s: str) -> str:
+    return "'" + s.replace("'", "'\\''") + "'"
+
+def info(sched: str):
+    """the facts run.sh needs, as shell assignments (paths relative to the schedule made absolute)"""
+    with open(sched) as f:
+        S = json.load(f)
+    sd = os.path.dirname(os.path.abspath(sched))
+    o = [f"S_INPUTS={shq(os.path.normpath(os.path.join(sd, sv(S['inputs'], 'dir'))))}",
+         f"S_NESTED={1 if 'levels' in S else 0}",
+         f"S_P={iv(S['inputs'], 'points')}", f"S_T={iv(S['inputs'], 'T')}", f"S_NQ={len(S['quantities'])}",
+         f"S_TIMING={iv(S['inputs'], 'timing_policies')}",
+         "S_QNAMES=" + shq(",".join(sv(q, "name") for q in S["quantities"].values())),
+         "S_DOUBLE=" + shq(",".join(x.as_str() for x in S["precision"]["double"].values()) if has(S, "precision") and has(S["precision"], "double") else "")]
+    c = S["check"]
+    if has(c, "inputs_dir"):         # the pilot's checker and inputs named relative to the schedule (DV01)
+        o.append(f"S_CHECK={shq(os.path.normpath(os.path.join(sd, sv(c, 'script'))))}")
+        o.append(f"S_CHECK_INPUTS={shq(os.path.normpath(os.path.join(sd, sv(c, 'inputs_dir'))))}")
+    else:
+        inp = os.path.normpath(os.path.join(sd, sv(S['inputs'], 'dir')))
+        o.append(f"S_CHECK={shq(os.path.join(inp, sv(c, 'script')))}")
+        o.append(f"S_CHECK_INPUTS={shq(inp)}")
+    o.append(f"S_SHIPPED_OUT={shq(sv(c, 'shipped_out') if has(c, 'shipped_out') else 'liability_pv.bin')}")
+    o.append(f"S_TIMING_OUT={shq(sv(c, 'timing_out') if has(c, 'timing_out') else 'liability_pv.bin')}")
+    print("\n".join(o))
+
+def main():
+    if len(sys.argv) == 3 and sys.argv[2] == "info":
+        info(sys.argv[1])
+        return
+    if len(sys.argv) != 5:
+        print("usage: gen SCHEDULE.json f64|f32|mixed codon|cuda|gpuhost OUT", file=sys.stderr)
+        sys.exit(2)
+    sched, prec, lang, outp = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+    if prec not in ("f64", "f32", "mixed") or lang not in ("codon", "cuda", "gpuhost"):
+        print("gen: PREC must be f64|f32|mixed and LANG codon|cuda|gpuhost", file=sys.stderr)
+        sys.exit(2)
+    with open(sched) as f:
+        S = json.load(f)
+    if "levels" in S:
+        nested(S, prec, lang, outp)
+        return
+    g = Gen(S, prec, lang, double_set(S))
+    text = g.generate()
+    d = os.path.dirname(outp)
+    if d:
+        os.makedirs(d, exist_ok=True)
+    write_text(outp, text)
+    print('{"lines": ' + str(text.count("\n")) + ', "out": "' + outp + '"}')
+
+main()

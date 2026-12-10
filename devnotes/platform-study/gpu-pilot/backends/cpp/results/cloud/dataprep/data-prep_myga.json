@@ -1,0 +1,1 @@
+{"platform": "cpp", "command": "data-prep", "model": "myga", "ok": true, "error": null, "fields": 56, "prepare_s": 0.000839, "out": "build/myga/data"}

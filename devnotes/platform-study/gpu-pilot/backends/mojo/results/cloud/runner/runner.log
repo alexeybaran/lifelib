@@ -1,0 +1,78 @@
+[02:39:52] machine: {"date_utc": "2026-12-10T02:39:52+00:00", "os": "Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39", "python": "3.13.18", "logical_cpus": 4, "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz", "nvidia_smi": "not available (FileNotFoundError)", "nvidia_smi_cuda": null, "numpy": "2.5.5", "cupy": "not available (ModuleNotFoundError)", "cuda.bindings": "not available (ModuleNotFoundError)"}
+[02:39:56] mojo myga loop-build f64: ok
+[02:39:56] mojo myga loop shipped x1 f64: best 0.001 s, check pass
+[02:39:58] mojo myga loop timing x1 f64: best 0.591 s, check pass
+[02:39:59] mojo myga loop timing x4 f64: best 0.156 s, check pass
+[02:40:07] mojo myga loop-build f32: ok
+[02:40:07] mojo myga loop shipped x1 f32: best 0.001 s, check max rel 3.4e-05
+[02:40:09] mojo myga loop timing x1 f32: best 0.451 s, check max rel 2.5e-05
+[02:40:09] mojo myga loop timing x4 f32: best 0.117 s, check max rel 2.5e-05
+[02:40:16] mojo myga loop-build mixed: ok
+[02:40:16] mojo myga loop shipped x1 mixed: best 0.001 s, check max rel 3.4e-05
+[02:40:18] mojo myga loop timing x1 mixed: best 0.452 s, check max rel 2.5e-05
+[02:40:19] mojo myga loop timing x4 mixed: best 0.115 s, check max rel 2.5e-05
+[02:40:28] mojo myga gpu-check-cpu f64: ok
+[02:40:36] mojo myga gpu-check-cpu f32: ok
+[02:40:44] mojo myga gpu-check-cpu mixed: ok
+[02:40:46] mojo myga precision loop f32 vs own f64: PASS
+[02:40:46] mojo myga precision loop f32 vs reference f64: PASS
+[02:40:46] mojo myga precision loop mixed vs own f64: PASS
+[02:40:46] mojo myga precision loop mixed vs reference f64: PASS
+[02:40:50] mojo ulsg loop-build f64: ok
+[02:40:50] mojo ulsg loop shipped x1 f64: best 0.000 s, check pass
+[02:40:52] mojo ulsg loop timing x1 f64: best 0.405 s, check pass
+[02:40:52] mojo ulsg loop timing x4 f64: best 0.101 s, check pass
+[02:41:00] mojo ulsg loop-build f32: ok
+[02:41:00] mojo ulsg loop shipped x1 f32: best 0.000 s, check max rel 6.7e-03
+[02:41:01] mojo ulsg loop timing x1 f32: best 0.341 s, check max rel 4.9e-04
+[02:41:01] mojo ulsg loop timing x4 f32: best 0.086 s, check max rel 4.9e-04
+[02:41:09] mojo ulsg loop-build mixed: ok
+[02:41:09] mojo ulsg loop shipped x1 mixed: best 0.000 s, check max rel 1.3e-04
+[02:41:10] mojo ulsg loop timing x1 mixed: best 0.345 s, check max rel 4.8e-05
+[02:41:11] mojo ulsg loop timing x4 mixed: best 0.087 s, check max rel 4.8e-05
+[02:41:19] mojo ulsg gpu-check-cpu f64: ok
+[02:41:24] mojo ulsg gpu-check-cpu f32: ok
+[02:41:29] mojo ulsg gpu-check-cpu mixed: ok
+[02:41:30] mojo ulsg precision loop f32 vs own f64: FAIL
+[02:41:30] mojo ulsg precision loop f32 vs reference f64: FAIL
+[02:41:30] mojo ulsg precision loop mixed vs own f64: PASS
+[02:41:31] mojo ulsg precision loop mixed vs reference f64: PASS
+[02:41:36] mojo va loop-build f64: ok
+[02:41:36] mojo va loop shipped x1 f64: best 0.003 s, check pass
+[02:41:39] mojo va loop timing x1 f64: best 0.683 s, check pass
+[02:41:39] mojo va loop timing x4 f64: best 0.178 s, check pass
+[02:41:54] mojo va loop-build f32: ok
+[02:41:54] mojo va loop shipped x1 f32: best 0.002 s, check max rel 1.9e-03
+[02:41:56] mojo va loop timing x1 f32: best 0.673 s, check max rel 1.0e-04
+[02:41:57] mojo va loop timing x4 f32: best 0.177 s, check max rel 1.0e-04
+[02:42:12] mojo va loop-build mixed: ok
+[02:42:12] mojo va loop shipped x1 mixed: best 0.002 s, check max rel 1.9e-03
+[02:42:15] mojo va loop timing x1 mixed: best 0.655 s, check max rel 1.0e-04
+[02:42:16] mojo va loop timing x4 mixed: best 0.171 s, check max rel 1.0e-04
+[02:42:27] mojo va gpu-check-cpu f64: ok
+[02:42:38] mojo va gpu-check-cpu f32: ok
+[02:42:47] mojo va gpu-check-cpu mixed: ok
+[02:42:56] mojo va precision loop f32 vs own f64: PASS
+[02:42:56] mojo va precision loop f32 vs reference f64: PASS
+[02:42:56] mojo va precision loop mixed vs own f64: PASS
+[02:42:56] mojo va precision loop mixed vs reference f64: PASS
+[02:43:00] mojo dv01 loop-build f64: ok
+[02:43:01] mojo dv01 loop shipped x1 f64: best 0.041 s, check pass
+[02:43:14] mojo dv01 loop twins1050 x1 f64: best 3.343 s, check pass
+[02:43:18] mojo dv01 loop twins1050 x4 f64: best 0.900 s, check pass
+[02:43:25] mojo dv01 loop-build f32: ok
+[02:43:26] mojo dv01 loop shipped x1 f32: best 0.029 s, check max rel 3.1e-01
+[02:43:36] mojo dv01 loop twins1050 x1 f32: best 2.390 s, check max rel 8.8e-01
+[02:43:38] mojo dv01 loop twins1050 x4 f32: best 0.633 s, check max rel 8.8e-01
+[02:43:46] mojo dv01 loop-build mixed: ok
+[02:43:46] mojo dv01 loop shipped x1 mixed: best 0.029 s, check max rel 3.1e-01
+[02:43:56] mojo dv01 loop twins1050 x1 mixed: best 2.423 s, check max rel 8.8e-01
+[02:43:59] mojo dv01 loop twins1050 x4 mixed: best 0.635 s, check max rel 8.8e-01
+[02:44:08] mojo dv01 gpu-check-cpu f64: ok
+[02:44:15] mojo dv01 gpu-check-cpu f32: ok
+[02:44:22] mojo dv01 gpu-check-cpu mixed: ok
+[02:44:22] mojo dv01 precision loop f32 vs own f64: FAIL
+[02:44:22] mojo dv01 precision loop mixed vs own f64: FAIL
+[02:44:22] mojo: done in 4.5 min
+[02:44:22] done: /home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/summary.md, and per platform /home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/<platform>/results.md
+done

@@ -1,0 +1,33 @@
+{"candidates": 78}
+{"step": "all-double", "size": 78, "pass": true, "ratio": 0.005308218235551002}
+{"step": "f32", "size": 0, "pass": false, "ratio": 314.37355609403477}
+{"necessary": ["credit_rate", "credit_rate_mth", "av_pp", "av_pp_at_BEF_INV", "wd_excess_pp", "surr_excess_pp", "surr_charge_age_cap", "surr_value_pp", "surr_benefit_pp", "lapse_rate", "lapse_rate_mth", "pols_if_at_BEF_NB", "pols_if_at_BEF_DECR", "pols_if_at_BEF_LAPSE", "pols_lapse", "pols_decr_LAPSE", "claim_pp_LAPSE", "withdrawals", "claims_LAPSE", "claims_ALL", "net_cf", "pv_acc", "mkt_price", "mkt_base_price"]}
+{"step": "necessary only", "size": 24, "pass": false, "ratio": 1.8304933836348436}
+{"added": "pols_if", "pass": true, "ratio": 0.29774668944520205}
+{"step": "eliminate credit_rate", "size": 24, "pass": false, "ratio": 109.88726818380358}
+{"step": "eliminate credit_rate_mth", "size": 24, "pass": false, "ratio": 109.88726818380358}
+{"step": "eliminate av_pp", "size": 24, "pass": false, "ratio": 9.231677520840348}
+{"step": "eliminate av_pp_at_BEF_INV", "size": 24, "pass": true, "ratio": 0.29774668944520205}
+{"step": "eliminate wd_excess_pp", "size": 23, "pass": true, "ratio": 0.29774668944520205}
+{"step": "eliminate surr_excess_pp", "size": 22, "pass": true, "ratio": 0.29774668944520205}
+{"step": "eliminate surr_charge_age_cap", "size": 21, "pass": true, "ratio": 0.29774668944520205}
+{"step": "eliminate surr_value_pp", "size": 20, "pass": false, "ratio": 1.9459338655106835}
+{"step": "eliminate surr_benefit_pp", "size": 20, "pass": false, "ratio": 1.9459338655106835}
+{"step": "eliminate lapse_rate", "size": 20, "pass": false, "ratio": 5.671722097062094}
+{"step": "eliminate lapse_rate_mth", "size": 20, "pass": false, "ratio": 54.36812968050383}
+{"step": "eliminate pols_if_at_BEF_NB", "size": 20, "pass": false, "ratio": 60.518335559638906}
+{"step": "eliminate pols_if_at_BEF_DECR", "size": 20, "pass": false, "ratio": 2.2384088845842}
+{"step": "eliminate pols_if", "size": 20, "pass": false, "ratio": 1.8309251200352537}
+{"step": "eliminate pols_if_at_BEF_LAPSE", "size": 20, "pass": false, "ratio": 3.029061321941162}
+{"step": "eliminate pols_lapse", "size": 20, "pass": false, "ratio": 2.1149405816671685}
+{"step": "eliminate pols_decr_LAPSE", "size": 20, "pass": false, "ratio": 2.1149405816671685}
+{"step": "eliminate claim_pp_LAPSE", "size": 20, "pass": false, "ratio": 1.9459338655106835}
+{"step": "eliminate withdrawals", "size": 20, "pass": false, "ratio": 1.1137357818800122}
+{"step": "eliminate claims_LAPSE", "size": 20, "pass": false, "ratio": 3.061221988948972}
+{"step": "eliminate claims_ALL", "size": 20, "pass": false, "ratio": 3.2572260662686268}
+{"step": "eliminate net_cf", "size": 20, "pass": false, "ratio": 5.2642461815980015}
+{"step": "eliminate pv_acc", "size": 20, "pass": false, "ratio": 327.9868424371354}
+{"step": "eliminate mkt_price", "size": 20, "pass": false, "ratio": 43.94720791992449}
+{"step": "eliminate mkt_base_price", "size": 20, "pass": false, "ratio": 47.77004154000943}
+{"step": "final", "size": 21, "pass": true, "ratio": 0.29774668944520205}
+{"result": ["credit_rate", "credit_rate_mth", "av_pp", "surr_value_pp", "surr_benefit_pp", "lapse_rate", "lapse_rate_mth", "pols_if_at_BEF_NB", "pols_if_at_BEF_DECR", "pols_if", "pols_if_at_BEF_LAPSE", "pols_lapse", "pols_decr_LAPSE", "claim_pp_LAPSE", "withdrawals", "claims_LAPSE", "claims_ALL", "net_cf", "pv_acc", "mkt_price", "mkt_base_price"], "size": 21, "worst": {"liability_pv per policy": 2.133359181460976e-07, "liability_pv book totals": 4.660781543500317e-08, "dv01 per close and key": 8.130845209177178e-05, "cs01 per close and key": 1.2588929653492225e-06, "dv01 per policy": 0.00029774668944520204}, "ratio": 0.29774668944520205}

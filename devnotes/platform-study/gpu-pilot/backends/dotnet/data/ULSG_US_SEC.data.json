@@ -1,0 +1,291 @@
+{
+ "point_id": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "point_id",
+  "dtype": "int64"
+ },
+ "age_at_entry": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "age_at_entry",
+  "dtype": "int64"
+ },
+ "duration_mth": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "duration_mth",
+  "dtype": "int64"
+ },
+ "guarantee_age": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "guarantee_age",
+  "dtype": "int64"
+ },
+ "grace_mth_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "grace_mth_init",
+  "dtype": "int64"
+ },
+ "coi_rate_dp": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "coi_rate_dp",
+  "dtype": "int64",
+  "fill": -1
+ },
+ "policy_count": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "policy_count",
+  "dtype": "float64"
+ },
+ "av_pp_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "av_pp_init",
+  "dtype": "float64"
+ },
+ "sum_assured": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "sum_assured",
+  "dtype": "float64"
+ },
+ "premium_pp_ann": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "premium_pp_ann",
+  "dtype": "float64"
+ },
+ "wd_pp": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "wd_pp",
+  "dtype": "float64"
+ },
+ "load_prem_rate": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "load_prem_rate",
+  "dtype": "float64"
+ },
+ "sg_pp_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "sg_pp_init",
+  "dtype": "float64"
+ },
+ "loan_bal_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "loan_bal_init",
+  "dtype": "float64"
+ },
+ "cum_prem_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "cum_prem_init",
+  "dtype": "float64"
+ },
+ "prem_persistency_override": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "prem_persistency_override",
+  "dtype": "float64"
+ },
+ "has_prem_persistency_override": {
+  "op": "notna",
+  "file": "$model_point_file",
+  "column": "prem_persistency_override"
+ },
+ "has_surr_charge": {
+  "op": "bool",
+  "file": "$model_point_file",
+  "column": "has_surr_charge"
+ },
+ "rop_elected": {
+  "op": "bool",
+  "file": "$model_point_file",
+  "column": "rop_elected"
+ },
+ "is_level_premium": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "premium_type",
+  "equals": "LEVEL"
+ },
+ "is_single_premium": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "premium_type",
+  "equals": "SINGLE"
+ },
+ "is_ten_pay_premium": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "premium_type",
+  "equals": "TEN_PAY"
+ },
+ "premium_freq": {
+  "op": "map",
+  "file": "$model_point_file",
+  "column": "premium_mode",
+  "map": {
+   "A": 1,
+   "S": 2,
+   "Q": 4,
+   "M": 12
+  },
+  "default": 0
+ },
+ "class_factor": {
+  "op": "lookup",
+  "file": "$model_point_file",
+  "column": "rate_class",
+  "table": "$class_factor_file",
+  "key": "rate_class",
+  "value": "factor"
+ },
+ "surr_charge_rate_max": {
+  "op": "lookup",
+  "file": "$model_point_file",
+  "column": "surr_charge_id",
+  "table": "$surr_charge_file",
+  "key": "surr_charge_id",
+  "value": "sc_per_1000_init"
+ },
+ "surr_charge_runoff_years": {
+  "op": "lookup",
+  "file": "$model_point_file",
+  "column": "surr_charge_id",
+  "table": "$surr_charge_file",
+  "key": "surr_charge_id",
+  "value": "runoff_years"
+ },
+ "has_surr_charge_schedule": {
+  "op": "in_table",
+  "file": "$model_point_file",
+  "column": "surr_charge_id",
+  "table": "$surr_charge_file",
+  "key": "surr_charge_id"
+ },
+ "coi_schedule": {
+  "op": "number",
+  "file": "$model_point_file",
+  "column": [
+   "sex",
+   "rate_class"
+  ],
+  "table": "$coi_rates_file",
+  "key": [
+   "sex",
+   "rate_class"
+  ]
+ },
+ "coi_rate_first_ages": {
+  "op": "group_min",
+  "table": "$coi_rates_file",
+  "key": [
+   "sex",
+   "rate_class"
+  ],
+  "column": "age"
+ },
+ "coi_rate_last_ages": {
+  "op": "group_max",
+  "table": "$coi_rates_file",
+  "key": [
+   "sex",
+   "rate_class"
+  ],
+  "column": "age"
+ },
+ "coi_rate_array": {
+  "op": "group_index_array",
+  "table": "$coi_rates_file",
+  "key": [
+   "sex",
+   "rate_class"
+  ],
+  "index": "age",
+  "value": "coi_rate_guar_ann"
+ },
+ "corridor_age_first": {
+  "op": "scalar_min",
+  "table": "$corridor_file",
+  "column": "age"
+ },
+ "corridor_age_last": {
+  "op": "scalar_max",
+  "table": "$corridor_file",
+  "column": "age"
+ },
+ "corridor_factor_array": {
+  "op": "index_array",
+  "table": "$corridor_file",
+  "index": "age",
+  "values": [
+   "corridor_factor"
+  ]
+ },
+ "mort_age_first": {
+  "op": "scalar_min",
+  "table": "$mort_table_file",
+  "column": "age"
+ },
+ "mort_age_last": {
+  "op": "scalar_max",
+  "table": "$mort_table_file",
+  "column": "age"
+ },
+ "mort_table_array": {
+  "op": "index_array",
+  "table": "$mort_table_file",
+  "index": "age",
+  "values": [
+   "mort_rate"
+  ]
+ },
+ "lapse_last_year": {
+  "op": "scalar_max",
+  "table": "$lapse_table_file",
+  "column": "policy_year"
+ },
+ "lapse_rate_array": {
+  "op": "index_array",
+  "table": "$lapse_table_file",
+  "index": "policy_year",
+  "values": [
+   "lapse_rate_ann"
+  ]
+ },
+ "rop_last_anniv": {
+  "op": "scalar_max",
+  "table": "$rop_file",
+  "column": "anniversary"
+ },
+ "rop_anniv_flags": {
+  "op": "index_flags",
+  "table": "$rop_file",
+  "index": "anniversary"
+ },
+ "rop_ratio_array": {
+  "op": "index_array",
+  "table": "$rop_file",
+  "index": "anniversary",
+  "values": [
+   "refund_ratio"
+  ]
+ },
+ "rop_rate_array": {
+  "op": "index_array",
+  "table": "$rop_file",
+  "index": "anniversary",
+  "values": [
+   "exercise_rate"
+  ]
+ }
+}

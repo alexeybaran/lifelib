@@ -1,0 +1,9 @@
+myga f64 shipped 1w: ok best_s 0.001302542 warm 1.512781989 errors {'first_cell_id': None, 'first_policy': None, 'flags': 0, 'policies': 0} | check: shipped: PASS
+myga f64 timing 1w: ok best_s 0.679322691 warm 2.237310315 errors {'first_cell_id': None, 'first_policy': None, 'flags': 0, 'policies': 0} | check: timing: PASS
+myga f64 timing 4w: ok best_s 0.226605496 warm 1.703954632 errors {'first_cell_id': None, 'first_policy': None, 'flags': 0, 'policies': 0} | check: timing: PASS
+ulsg f64 shipped 1w: ok best_s 0.001281307 warm 0.78739717 errors {'first_cell_id': None, 'first_policy': None, 'flags': 0, 'policies': 0} | check: shipped: PASS
+ulsg f64 timing 1w: ok best_s 0.556573673 warm 1.325647202 errors {'first_cell_id': None, 'first_policy': None, 'flags': 0, 'policies': 0} | check: timing: PASS
+ulsg f64 timing 4w: ok best_s 0.169718159 warm 0.942072157 errors {'first_cell_id': None, 'first_policy': None, 'flags': 0, 'policies': 0} | check: timing: PASS
+va f64 shipped 1w: ok best_s 0.0038918 warm 5.774410422 errors {'first_cell_id': None, 'first_policy': None, 'flags': 0, 'policies': 0} | check: shipped: PASS
+va f64 timing 1w: ok best_s 0.695032274 warm 6.343144308 errors {'first_cell_id': None, 'first_policy': None, 'flags': 0, 'policies': 0} | check: timing: PASS
+va f64 timing 4w: ok best_s 0.213072192 warm 5.820026618 errors {'first_cell_id': None, 'first_policy': None, 'flags': 0, 'policies': 0} | check: timing: PASS

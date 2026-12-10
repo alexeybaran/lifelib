@@ -1,0 +1,1 @@
+{"platform": "cpp", "command": "gpu-routes", "ok": true, "error": null, "routes": [{"route": "cuda-cpp-native", "library": "NVRTC C API + CUDA driver API, from C++ (loaded with dlopen)", "default": true, "native": true}]}
