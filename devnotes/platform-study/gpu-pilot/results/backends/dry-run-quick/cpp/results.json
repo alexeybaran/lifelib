@@ -303,53 +303,6 @@
    "error": null,
    "book": "timing",
    "policies": 11200,
-   "workers": 1,
-   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
-   "task_policies": 1400,
-   "precision": "f64",
-   "data": "<dry-run>/cpp/data/myga",
-   "warmup_s": 0.5578704059998927,
-   "runs_s": [
-    0.5559926569994786
-   ],
-   "best_s": 0.5559926569994786,
-   "policies_per_s": 20144.150932573382,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/cpp/tmp/myga/loop-f64",
-   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
-   "toolchain": {
-    "cxx": "g++ 13.3.0",
-    "cflags": "-std=gnu++17 -O3 -march=native -fno-fast-math -fopenmp",
-    "cplusplus": 201703,
-    "openmp": 201511
-   },
-   "wall_s": 1.121880462000263,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"myga\", \"timing\", \"1\", \"f64\", \"<dry-run>/cpp/tmp/myga/loop-f64\"]",
-   "check": {
-    "values": 7920,
-    "within_tolerance": 7920,
-    "bit_equal": 7920,
-    "pass": true,
-    "max_abs_diff": 0.0,
-    "max_rel_diff": 0.0,
-    "max_rel_diff_significant": 0.0
-   },
-   "resumed": true
-  },
-  {
-   "platform": "cpp",
-   "command": "loop-run",
-   "model": "myga",
-   "ok": true,
-   "error": null,
-   "book": "timing",
-   "policies": 11200,
    "workers": 4,
    "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
    "task_policies": 350,
@@ -433,54 +386,6 @@
     "max_abs_diff": 7.953109158435836,
     "max_rel_diff": 0.0001395848607335903,
     "max_rel_diff_significant": 3.382344827427647e-05,
-    "float32": true
-   },
-   "resumed": true
-  },
-  {
-   "platform": "cpp",
-   "command": "loop-run",
-   "model": "myga",
-   "ok": true,
-   "error": null,
-   "book": "timing",
-   "policies": 11200,
-   "workers": 1,
-   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
-   "task_policies": 1400,
-   "precision": "f32",
-   "data": "<dry-run>/cpp/data/myga",
-   "warmup_s": 0.5237756950000403,
-   "runs_s": [
-    0.4270543800002997
-   ],
-   "best_s": 0.4270543800002997,
-   "policies_per_s": 26226.168198982385,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/cpp/tmp/myga/loop-f32",
-   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
-   "toolchain": {
-    "cxx": "g++ 13.3.0",
-    "cflags": "-std=gnu++17 -O3 -march=native -fno-fast-math -fopenmp",
-    "cplusplus": 201703,
-    "openmp": 201511
-   },
-   "wall_s": 0.9579501990001518,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"myga\", \"timing\", \"1\", \"f32\", \"<dry-run>/cpp/tmp/myga/loop-f32\"]",
-   "check": {
-    "values": 7920,
-    "within_tolerance": 3354,
-    "bit_equal": 2952,
-    "pass": false,
-    "max_abs_diff": 53785.28147792816,
-    "max_rel_diff": 0.00013958486073261232,
-    "max_rel_diff_significant": 2.4614306144548573e-05,
     "float32": true
    },
    "resumed": true
@@ -589,54 +494,6 @@
    "error": null,
    "book": "timing",
    "policies": 11200,
-   "workers": 1,
-   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
-   "task_policies": 1400,
-   "precision": "mixed",
-   "data": "<dry-run>/cpp/data/myga",
-   "warmup_s": 0.6412337199999456,
-   "runs_s": [
-    0.6253113190005024
-   ],
-   "best_s": 0.6253113190005024,
-   "policies_per_s": 17911.078305606366,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/cpp/tmp/myga/loop-mixed",
-   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
-   "toolchain": {
-    "cxx": "g++ 13.3.0",
-    "cflags": "-std=gnu++17 -O3 -march=native -fno-fast-math -fopenmp",
-    "cplusplus": 201703,
-    "openmp": 201511
-   },
-   "wall_s": 1.2768050889999358,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"myga\", \"timing\", \"1\", \"mixed\", \"<dry-run>/cpp/tmp/myga/loop-mixed\"]",
-   "check": {
-    "values": 7920,
-    "within_tolerance": 3359,
-    "bit_equal": 2952,
-    "pass": false,
-    "max_abs_diff": 42526.964772224426,
-    "max_rel_diff": 0.00012727449137617543,
-    "max_rel_diff_significant": 2.0819725889056235e-05,
-    "float32": true
-   },
-   "resumed": true
-  },
-  {
-   "platform": "cpp",
-   "command": "loop-run",
-   "model": "myga",
-   "ok": true,
-   "error": null,
-   "book": "timing",
-   "policies": 11200,
    "workers": 4,
    "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
    "task_policies": 350,
@@ -732,53 +589,6 @@
    "error": null,
    "book": "timing",
    "policies": 9000,
-   "workers": 1,
-   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
-   "task_policies": 1125,
-   "precision": "f64",
-   "data": "<dry-run>/cpp/data/ulsg",
-   "warmup_s": 0.6087251909993938,
-   "runs_s": [
-    0.48930603099961445
-   ],
-   "best_s": 0.48930603099961445,
-   "policies_per_s": 18393.39683104599,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/cpp/tmp/ulsg/loop-f64",
-   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
-   "toolchain": {
-    "cxx": "g++ 13.3.0",
-    "cflags": "-std=gnu++17 -O3 -march=native -fno-fast-math -fopenmp",
-    "cplusplus": 201703,
-    "openmp": 201511
-   },
-   "wall_s": 1.1081476829995154,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"1\", \"f64\", \"<dry-run>/cpp/tmp/ulsg/loop-f64\"]",
-   "check": {
-    "values": 11355,
-    "within_tolerance": 11355,
-    "bit_equal": 11083,
-    "pass": true,
-    "max_abs_diff": 0.00093841552734375,
-    "max_rel_diff": 5.5705879680522466e-14,
-    "max_rel_diff_significant": 5.5705879680522466e-14
-   },
-   "resumed": true
-  },
-  {
-   "platform": "cpp",
-   "command": "loop-run",
-   "model": "ulsg",
-   "ok": true,
-   "error": null,
-   "book": "timing",
-   "policies": 9000,
    "workers": 4,
    "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
    "task_policies": 282,
@@ -862,54 +672,6 @@
     "max_abs_diff": 4547.190652729245,
     "max_rel_diff": 0.03947625102446573,
     "max_rel_diff_significant": 0.006670876346506156,
-    "float32": true
-   },
-   "resumed": true
-  },
-  {
-   "platform": "cpp",
-   "command": "loop-run",
-   "model": "ulsg",
-   "ok": true,
-   "error": null,
-   "book": "timing",
-   "policies": 9000,
-   "workers": 1,
-   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
-   "task_policies": 1125,
-   "precision": "f32",
-   "data": "<dry-run>/cpp/data/ulsg",
-   "warmup_s": 0.29951879199961695,
-   "runs_s": [
-    0.30004424399976415
-   ],
-   "best_s": 0.30004424399976415,
-   "policies_per_s": 29995.576252437873,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/cpp/tmp/ulsg/loop-f32",
-   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
-   "toolchain": {
-    "cxx": "g++ 13.3.0",
-    "cflags": "-std=gnu++17 -O3 -march=native -fno-fast-math -fopenmp",
-    "cplusplus": 201703,
-    "openmp": 201511
-   },
-   "wall_s": 0.6068891759996404,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"1\", \"f32\", \"<dry-run>/cpp/tmp/ulsg/loop-f32\"]",
-   "check": {
-    "values": 11355,
-    "within_tolerance": 6448,
-    "bit_equal": 6184,
-    "pass": false,
-    "max_abs_diff": 4830049.2214279175,
-    "max_rel_diff": 0.005267216322140383,
-    "max_rel_diff_significant": 0.0004943124596007874,
     "float32": true
    },
    "resumed": true
@@ -1018,54 +780,6 @@
    "error": null,
    "book": "timing",
    "policies": 9000,
-   "workers": 1,
-   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
-   "task_policies": 1125,
-   "precision": "mixed",
-   "data": "<dry-run>/cpp/data/ulsg",
-   "warmup_s": 0.3458169440000347,
-   "runs_s": [
-    0.3610350409999228
-   ],
-   "best_s": 0.3610350409999228,
-   "policies_per_s": 24928.328217320948,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/cpp/tmp/ulsg/loop-mixed",
-   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
-   "toolchain": {
-    "cxx": "g++ 13.3.0",
-    "cflags": "-std=gnu++17 -O3 -march=native -fno-fast-math -fopenmp",
-    "cplusplus": 201703,
-    "openmp": 201511
-   },
-   "wall_s": 0.7149326360004125,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"1\", \"mixed\", \"<dry-run>/cpp/tmp/ulsg/loop-mixed\"]",
-   "check": {
-    "values": 11355,
-    "within_tolerance": 6448,
-    "bit_equal": 6184,
-    "pass": false,
-    "max_abs_diff": 109424.22142791748,
-    "max_rel_diff": 0.0006273644456103731,
-    "max_rel_diff_significant": 4.844850536024297e-05,
-    "float32": true
-   },
-   "resumed": true
-  },
-  {
-   "platform": "cpp",
-   "command": "loop-run",
-   "model": "ulsg",
-   "ok": true,
-   "error": null,
-   "book": "timing",
-   "policies": 9000,
    "workers": 4,
    "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
    "task_policies": 282,
@@ -1161,53 +875,6 @@
    "error": null,
    "book": "timing",
    "policies": 6647,
-   "workers": 1,
-   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
-   "task_policies": 831,
-   "precision": "f64",
-   "data": "<dry-run>/cpp/data/va",
-   "warmup_s": 0.9306427779993101,
-   "runs_s": [
-    0.9176693660001547
-   ],
-   "best_s": 0.9176693660001547,
-   "policies_per_s": 7243.349561697017,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/cpp/tmp/va/loop-f64",
-   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
-   "toolchain": {
-    "cxx": "g++ 13.3.0",
-    "cflags": "-std=gnu++17 -O3 -march=native -fno-fast-math -fopenmp",
-    "cplusplus": 201703,
-    "openmp": 201511
-   },
-   "wall_s": 1.8630230949993347,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"1\", \"f64\", \"<dry-run>/cpp/tmp/va/loop-f64\"]",
-   "check": {
-    "values": 14700,
-    "within_tolerance": 14700,
-    "bit_equal": 14680,
-    "pass": true,
-    "max_abs_diff": 2.8812792152166367e-09,
-    "max_rel_diff": 4.0340705554960095e-14,
-    "max_rel_diff_significant": 2.2974220346086646e-16
-   },
-   "resumed": true
-  },
-  {
-   "platform": "cpp",
-   "command": "loop-run",
-   "model": "va",
-   "ok": true,
-   "error": null,
-   "book": "timing",
-   "policies": 6647,
    "workers": 4,
    "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
    "task_policies": 208,
@@ -1291,54 +958,6 @@
     "max_abs_diff": 1.6737460820149863,
     "max_rel_diff": 0.02584014270459101,
     "max_rel_diff_significant": 0.0019322468707976936,
-    "float32": true
-   },
-   "resumed": true
-  },
-  {
-   "platform": "cpp",
-   "command": "loop-run",
-   "model": "va",
-   "ok": true,
-   "error": null,
-   "book": "timing",
-   "policies": 6647,
-   "workers": 1,
-   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
-   "task_policies": 831,
-   "precision": "f32",
-   "data": "<dry-run>/cpp/data/va",
-   "warmup_s": 0.9639621030000853,
-   "runs_s": [
-    0.9710366330000397
-   ],
-   "best_s": 0.9710366330000397,
-   "policies_per_s": 6845.261830610801,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/cpp/tmp/va/loop-f32",
-   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
-   "toolchain": {
-    "cxx": "g++ 13.3.0",
-    "cflags": "-std=gnu++17 -O3 -march=native -fno-fast-math -fopenmp",
-    "cplusplus": 201703,
-    "openmp": 201511
-   },
-   "wall_s": 1.9488888859996223,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"1\", \"f32\", \"<dry-run>/cpp/tmp/va/loop-f32\"]",
-   "check": {
-    "values": 14700,
-    "within_tolerance": 4612,
-    "bit_equal": 3385,
-    "pass": false,
-    "max_abs_diff": 1784.7123475074768,
-    "max_rel_diff": 0.023976517754236887,
-    "max_rel_diff_significant": 0.0001025493044363325,
     "float32": true
    },
    "resumed": true
@@ -1453,59 +1072,6 @@
    "book": "twins1050",
    "policies": 1050,
    "items": 40950,
-   "workers": 1,
-   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
-   "task_policies": 132,
-   "precision": "f64",
-   "double_set": "",
-   "data": "<dry-run>/cpp/data/dv01_25bp",
-   "warmup_s": 2.986811583999952,
-   "runs_s": [
-    3.02697146599985
-   ],
-   "loop_s": [
-    3.0266605380002147
-   ],
-   "best_s": 3.02697146599985,
-   "policies_per_s": 346.8813670013142,
-   "book_projection_end": 480,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
-   "out": "<dry-run>/cpp/tmp/dv01_25bp/loop-f64/twins1050",
-   "toolchain": {
-    "cxx": "g++ 13.3.0",
-    "cflags": "-std=gnu++17 -O3 -march=native -fno-fast-math -fopenmp",
-    "cplusplus": 201703,
-    "openmp": 201511
-   },
-   "wall_s": 6.022680584999762,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"dv01_25bp\", \"twins1050\", \"1\", \"f64\", \"<dry-run>/cpp/tmp/dv01_25bp/loop-f64/twins1050\"]",
-   "check": {
-    "pass": true,
-    "lines": [
-     "liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 40650 bit-equal; max abs difference 1.455e-11, max relative 2.920e-16: PASS",
-     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
-     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 14 bit-equal; max abs difference 2.980e-08, max relative 2.779e-12: PASS",
-     "twins1050: PASS"
-    ]
-   },
-   "resumed": true
-  },
-  {
-   "platform": "cpp",
-   "command": "loop-run",
-   "model": "dv01_25bp",
-   "ok": true,
-   "error": null,
-   "book": "twins1050",
-   "policies": 1050,
-   "items": 40950,
    "workers": 4,
    "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
    "task_policies": 33,
@@ -1602,61 +1168,6 @@
     ],
     "float32": true,
     "max_rel_diff_significant": 0.01264
-   },
-   "resumed": true
-  },
-  {
-   "platform": "cpp",
-   "command": "loop-run",
-   "model": "dv01_25bp",
-   "ok": true,
-   "error": null,
-   "book": "twins1050",
-   "policies": 1050,
-   "items": 40950,
-   "workers": 1,
-   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
-   "task_policies": 132,
-   "precision": "f32",
-   "double_set": "",
-   "data": "<dry-run>/cpp/data/dv01_25bp",
-   "warmup_s": 2.011263981999946,
-   "runs_s": [
-    1.9059482680004294
-   ],
-   "loop_s": [
-    1.9057258319999164
-   ],
-   "best_s": 1.9059482680004294,
-   "policies_per_s": 550.9068727776003,
-   "book_projection_end": 480,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
-   "out": "<dry-run>/cpp/tmp/dv01_25bp/loop-f32/twins1050",
-   "toolchain": {
-    "cxx": "g++ 13.3.0",
-    "cflags": "-std=gnu++17 -O3 -march=native -fno-fast-math -fopenmp",
-    "cplusplus": 201703,
-    "openmp": 201511
-   },
-   "wall_s": 3.9261546500001714,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"dv01_25bp\", \"twins1050\", \"1\", \"f32\", \"<dry-run>/cpp/tmp/dv01_25bp/loop-f32/twins1050\"]",
-   "check": {
-    "pass": false,
-    "lines": [
-     "liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.719e-01, max relative 3.247e-05: FAIL",
-     "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 9.305e+01, max relative 3.048e-02: FAIL",
-     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.690e+02, max relative 3.525e-02: FAIL",
-     "twins1050: FAIL"
-    ],
-    "float32": true,
-    "max_rel_diff_significant": 0.03525
    },
    "resumed": true
   },

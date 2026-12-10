@@ -18,23 +18,23 @@ Times in seconds, best of the timed runs after a warm-up. Loop: the whole book o
 | myga | shipped | 14 | f64 | 0.003 |  |  |  |  /  |  |  |  |  | pass / - |
 | myga | shipped | 14 | f32 | 0.001 |  |  |  |  /  |  |  |  |  | rel 3.4e-05 / - |
 | myga | shipped | 14 | mixed | 0.001 |  |  |  |  /  |  |  |  |  | rel 2.2e-05 / - |
-| myga | timing | 11200 | f64 | 0.578 | 0.152 |  |  |  /  |  |  |  |  | pass / - |
-| myga | timing | 11200 | f32 | 0.438 | 0.115 |  |  |  /  |  |  |  |  | rel 2.5e-05 / - |
-| myga | timing | 11200 | mixed | 0.446 | 0.132 |  |  |  /  |  |  |  |  | rel 2.1e-05 / - |
+| myga | timing | 11200 | f64 |  | 0.152 |  |  |  /  |  |  |  |  | pass / - |
+| myga | timing | 11200 | f32 |  | 0.115 |  |  |  /  |  |  |  |  | rel 2.5e-05 / - |
+| myga | timing | 11200 | mixed |  | 0.132 |  |  |  /  |  |  |  |  | rel 2.1e-05 / - |
 | ulsg | shipped | 9 | f64 | 0.001 |  |  |  |  /  |  |  |  |  | pass / - |
 | ulsg | shipped | 9 | f32 | 0.001 |  |  |  |  /  |  |  |  |  | rel 6.7e-03 / - |
 | ulsg | shipped | 9 | mixed | 0.001 |  |  |  |  /  |  |  |  |  | rel 1.3e-04 / - |
-| ulsg | timing | 9000 | f64 | 0.402 | 0.128 |  |  |  /  |  |  |  |  | pass / - |
-| ulsg | timing | 9000 | f32 | 0.311 | 0.081 |  |  |  /  |  |  |  |  | rel 4.9e-04 / - |
-| ulsg | timing | 9000 | mixed | 0.335 | 0.087 |  |  |  /  |  |  |  |  | rel 4.8e-05 / - |
+| ulsg | timing | 9000 | f64 |  | 0.128 |  |  |  /  |  |  |  |  | pass / - |
+| ulsg | timing | 9000 | f32 |  | 0.081 |  |  |  /  |  |  |  |  | rel 4.9e-04 / - |
+| ulsg | timing | 9000 | mixed |  | 0.087 |  |  |  /  |  |  |  |  | rel 4.8e-05 / - |
 | va | shipped | 23 | f64 | 0.006 |  |  |  |  /  |  |  |  |  | pass / - |
 | va | shipped | 23 | f32 | 0.005 |  |  |  |  /  |  |  |  |  | rel 1.9e-03 / - |
-| va | timing | 6647 | f64 | 0.535 | 0.164 |  |  |  /  |  |  |  |  | pass / - |
-| va | timing | 6647 | f32 | 0.591 | 0.149 |  |  |  /  |  |  |  |  | rel 1.0e-04 / - |
+| va | timing | 6647 | f64 |  | 0.164 |  |  |  /  |  |  |  |  | pass / - |
+| va | timing | 6647 | f32 |  | 0.149 |  |  |  /  |  |  |  |  | rel 1.0e-04 / - |
 | dv01_25bp | shipped | 14 | f64 | 0.037 |  |  |  |  /  |  |  |  |  | pass / - |
 | dv01_25bp | shipped | 14 | f32 | 0.026 |  |  |  |  /  |  |  |  |  | rel 1.3e-02 / - |
-| dv01_25bp | twins1050 | 1050 | f64 | 3.068 | 0.880 |  |  |  /  |  |  |  |  | pass / - |
-| dv01_25bp | twins1050 | 1050 | f32 | 2.343 | 0.665 |  |  |  /  |  |  |  |  | rel 3.5e-02 / - |
+| dv01_25bp | twins1050 | 1050 | f64 |  | 0.880 |  |  |  /  |  |  |  |  | pass / - |
+| dv01_25bp | twins1050 | 1050 | f32 |  | 0.665 |  |  |  /  |  |  |  |  | rel 3.5e-02 / - |
 
 ## Precision test (f32 and mixed; backends/precision/precision_check.py)
 

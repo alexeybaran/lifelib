@@ -18,19 +18,23 @@ Times in seconds, best of the timed runs after a warm-up. Loop: the whole book o
 | myga | shipped | 14 | f64 | 0.001 |  |  |  |  /  |  |  |  |  | pass / - |
 | myga | shipped | 14 | f32 | 0.001 |  |  |  |  /  |  |  |  |  | rel 3.4e-05 / - |
 | myga | shipped | 14 | mixed | 0.001 |  |  |  |  /  |  |  |  |  | rel 2.2e-05 / - |
-| myga | timing | 11200 | f64 | 0.740 | 0.200 |  |  |  /  |  |  |  |  | pass / - |
-| myga | timing | 11200 | f32 | 0.653 | 0.192 |  |  |  /  |  |  |  |  | rel 2.5e-05 / - |
-| myga | timing | 11200 | mixed | 0.745 | 0.214 |  |  |  /  |  |  |  |  | rel 2.1e-05 / - |
+| myga | timing | 11200 | f64 |  | 0.200 |  |  |  /  |  |  |  |  | pass / - |
+| myga | timing | 11200 | f32 |  | 0.192 |  |  |  /  |  |  |  |  | rel 2.5e-05 / - |
+| myga | timing | 11200 | mixed |  | 0.214 |  |  |  /  |  |  |  |  | rel 2.1e-05 / - |
 | ulsg | shipped | 9 | f64 | 0.001 |  |  |  |  /  |  |  |  |  | pass / - |
 | ulsg | shipped | 9 | f32 | 0.001 |  |  |  |  /  |  |  |  |  | rel 6.7e-03 / - |
 | ulsg | shipped | 9 | mixed | 0.001 |  |  |  |  /  |  |  |  |  | rel 1.3e-04 / - |
-| ulsg | timing | 9000 | f64 | 0.644 | 0.164 |  |  |  /  |  |  |  |  | pass / - |
-| ulsg | timing | 9000 | f32 | 0.769 | 0.140 |  |  |  /  |  |  |  |  | rel 4.9e-04 / - |
-| ulsg | timing | 9000 | mixed | 0.531 | 0.153 |  |  |  /  |  |  |  |  | rel 4.8e-05 / - |
+| ulsg | timing | 9000 | f64 |  | 0.164 |  |  |  /  |  |  |  |  | pass / - |
+| ulsg | timing | 9000 | f32 |  | 0.140 |  |  |  /  |  |  |  |  | rel 4.9e-04 / - |
+| ulsg | timing | 9000 | mixed |  | 0.153 |  |  |  /  |  |  |  |  | rel 4.8e-05 / - |
 | va | shipped | 23 | f64 | 0.004 |  |  |  |  /  |  |  |  |  | pass / - |
 | va | shipped | 23 | f32 | 0.004 |  |  |  |  /  |  |  |  |  | rel 1.9e-03 / - |
-| va | timing | 6647 | f64 | 0.805 | 0.234 |  |  |  /  |  |  |  |  | pass / - |
-| va | timing | 6647 | f32 | 0.746 | 0.266 |  |  |  /  |  |  |  |  | rel 1.0e-04 / - |
+| va | timing | 6647 | f64 |  | 0.234 |  |  |  /  |  |  |  |  | pass / - |
+| va | timing | 6647 | f32 |  | 0.266 |  |  |  /  |  |  |  |  | rel 1.0e-04 / - |
+| dv01_25bp | shipped | 14 | f64 | 0.044 |  |  |  |  /  |  |  |  |  | pass / - |
+| dv01_25bp | shipped | 14 | f32 | 0.039 |  |  |  |  /  |  |  |  |  | rel 1.3e-02 / - |
+| dv01_25bp | twins1050 | 1050 | f64 |  | 0.958 |  |  |  /  |  |  |  |  | pass / - |
+| dv01_25bp | twins1050 | 1050 | f32 |  | 0.987 |  |  |  /  |  |  |  |  | rel 3.5e-02 / - |
 
 ## Precision test (f32 and mixed; backends/precision/precision_check.py)
 
@@ -46,11 +50,19 @@ Times in seconds, best of the timed runs after a warm-up. Loop: the whole book o
 | ulsg | loop | shipped | mixed | reference f64 | 0.350 | PASS |
 | va | loop | shipped | f32 | own f64 | 0.395 | PASS |
 | va | loop | shipped | f32 | reference f64 | 0.395 | PASS |
+| dv01_25bp | loop | shipped | f32 | own f64 | 0.132 | PASS |
+| dv01_25bp | loop | shipped | f32 | reference f64 | 0.132 | PASS |
+| dv01_25bp | loop | twins1050 | f32 | own f64 | 0.018 | PASS |
+| dv01_25bp | loop | twins1050 | f32 | reference f64 | 0.018 | PASS |
 
-## Errors and timeouts
+## DV01 device-order totals from the checks without a GPU
 
-- loop-build dv01_25bp  f64: internal: a nested model goes through nested_model
-- loop-build dv01_25bp  f32: internal: a nested model goes through nested_model
+| model | precision | book | total DV01 at time 0, relative to index order | limit | result |
+|---|---|---|---|---|---|
+| dv01_25bp | f64 | shipped | 1.9e-14 | 0.005 | PASS |
+| dv01_25bp | f64 | twins1050 | 1.5e-12 | 0.005 | PASS |
+| dv01_25bp | f32 | shipped | 0.0e+00 | 0.005 | PASS |
+| dv01_25bp | f32 | twins1050 | 0.0e+00 | 0.005 | PASS |
 
 ## Checks without a GPU
 

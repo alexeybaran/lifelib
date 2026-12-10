@@ -227,26 +227,34 @@
    "resumed": true
   },
   {
+   "build_s": 2.739338662,
    "command": "loop-build",
-   "error": "internal: a nested model goes through nested_model",
+   "error": null,
+   "generate_s": 5.5486121,
    "model": "dv01_25bp",
-   "ok": false,
+   "note": "build_s = loading the generated source (policy and valuation levels) and the JIT compile of one policy with its 39 valuation items; Julia compiles again in each process (loop-run's warmup_s includes it)",
+   "ok": true,
    "platform": "julia",
-   "traceback": "\nStacktrace:\n [1] error(s::String)\n   @ Base ./error.jl:44\n [2] model\n   @ <gpu-pilot>/backends/julia/src/cli.jl:40 [inlined]\n [3] loop_build(m::String, prec::String)\n   @ Main <gpu-pilot>/backends/julia/src/cli.jl:151\n [4] main(args::Vector{String})\n   @ Main <gpu-pilot>/backends/julia/src/cli.jl:304\n [5] top-level scope\n   @ <gpu-pilot>/backends/julia/src/cli.jl:323\n [6] include(mod::Module, _path::String)\n   @ Base ./Base.jl:309\n [7] exec_options(opts::Base.JLOptions)\n   @ Base ./client.jl:344\n [8] _start()\n   @ Base ./client.jl:577",
-   "wall_s": 2.0786299440005678,
    "precision": "f64",
-   "_key": "[\"build\", \"loop-build\", \"dv01_25bp\", \"f64\"]"
+   "toolchain": "Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math",
+   "wall_s": 32.162288467999986,
+   "_key": "[\"build\", \"loop-build\", \"dv01_25bp\", \"f64\"]",
+   "resumed": true
   },
   {
+   "build_s": 2.3699903869999996,
    "command": "loop-build",
-   "error": "internal: a nested model goes through nested_model",
+   "error": null,
+   "generate_s": 5.085377462,
    "model": "dv01_25bp",
-   "ok": false,
+   "note": "build_s = loading the generated source (policy and valuation levels) and the JIT compile of one policy with its 39 valuation items; Julia compiles again in each process (loop-run's warmup_s includes it)",
+   "ok": true,
    "platform": "julia",
-   "traceback": "\nStacktrace:\n [1] error(s::String)\n   @ Base ./error.jl:44\n [2] model\n   @ <gpu-pilot>/backends/julia/src/cli.jl:40 [inlined]\n [3] loop_build(m::String, prec::String)\n   @ Main <gpu-pilot>/backends/julia/src/cli.jl:151\n [4] main(args::Vector{String})\n   @ Main <gpu-pilot>/backends/julia/src/cli.jl:304\n [5] top-level scope\n   @ <gpu-pilot>/backends/julia/src/cli.jl:323\n [6] include(mod::Module, _path::String)\n   @ Base ./Base.jl:309\n [7] exec_options(opts::Base.JLOptions)\n   @ Base ./client.jl:344\n [8] _start()\n   @ Base ./client.jl:577",
-   "wall_s": 1.822395945999233,
    "precision": "f32",
-   "_key": "[\"build\", \"loop-build\", \"dv01_25bp\", \"f32\"]"
+   "toolchain": "Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math",
+   "wall_s": 9.937152131000005,
+   "_key": "[\"build\", \"loop-build\", \"dv01_25bp\", \"f32\"]",
+   "resumed": true
   }
  ],
  "cases": [
@@ -285,44 +293,6 @@
     "max_abs_diff": 2.9103830456733704e-11,
     "max_rel_diff": 9.779947940073934e-14,
     "max_rel_diff_significant": 2.09899860055189e-15
-   },
-   "resumed": true
-  },
-  {
-   "best_s": 0.740149123,
-   "book": "timing",
-   "command": "loop-run",
-   "error": null,
-   "errors": {
-    "first_cell_id": null,
-    "first_policy": null,
-    "flags": 0,
-    "policies": 0
-   },
-   "model": "myga",
-   "ok": true,
-   "out": "<dry-run>/julia/tmp/myga/loop-f64/myga_totals.bin",
-   "platform": "julia",
-   "policies": 11200,
-   "policies_per_s": 15132.08575402176,
-   "precision": "f64",
-   "runs_s": [
-    0.740149123
-   ],
-   "toolchain": "Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math; workers = Julia threads (-t W), tasks from an atomic counter",
-   "warmup_s": 2.629962627,
-   "workers": 1,
-   "wall_s": 11.200219940000352,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"myga\", \"timing\", \"1\", \"f64\", \"<dry-run>/julia/tmp/myga/loop-f64\"]",
-   "check": {
-    "values": 7920,
-    "within_tolerance": 7920,
-    "bit_equal": 6206,
-    "pass": true,
-    "max_abs_diff": 8.195638656616211e-08,
-    "max_rel_diff": 1.7329045396212058e-13,
-    "max_rel_diff_significant": 1.8058013281571634e-15
    },
    "resumed": true
   },
@@ -399,45 +369,6 @@
     "max_abs_diff": 7.953109158435836,
     "max_rel_diff": 0.0001395848607335903,
     "max_rel_diff_significant": 3.382344827427647e-05,
-    "float32": true
-   },
-   "resumed": true
-  },
-  {
-   "best_s": 0.653076659,
-   "book": "timing",
-   "command": "loop-run",
-   "error": null,
-   "errors": {
-    "first_cell_id": null,
-    "first_policy": null,
-    "flags": 0,
-    "policies": 0
-   },
-   "model": "myga",
-   "ok": true,
-   "out": "<dry-run>/julia/tmp/myga/loop-f32/myga_totals.bin",
-   "platform": "julia",
-   "policies": 11200,
-   "policies_per_s": 17149.594684871445,
-   "precision": "f32",
-   "runs_s": [
-    0.653076659
-   ],
-   "toolchain": "Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math; workers = Julia threads (-t W), tasks from an atomic counter",
-   "warmup_s": 2.253716887,
-   "workers": 1,
-   "wall_s": 10.062368323000555,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"myga\", \"timing\", \"1\", \"f32\", \"<dry-run>/julia/tmp/myga/loop-f32\"]",
-   "check": {
-    "values": 7920,
-    "within_tolerance": 3354,
-    "bit_equal": 2952,
-    "pass": false,
-    "max_abs_diff": 53785.28147792816,
-    "max_rel_diff": 0.00013958486073261232,
-    "max_rel_diff_significant": 2.4614306144548573e-05,
     "float32": true
    },
    "resumed": true
@@ -521,45 +452,6 @@
    "resumed": true
   },
   {
-   "best_s": 0.745234815,
-   "book": "timing",
-   "command": "loop-run",
-   "error": null,
-   "errors": {
-    "first_cell_id": null,
-    "first_policy": null,
-    "flags": 0,
-    "policies": 0
-   },
-   "model": "myga",
-   "ok": true,
-   "out": "<dry-run>/julia/tmp/myga/loop-mixed/myga_totals.bin",
-   "platform": "julia",
-   "policies": 11200,
-   "policies_per_s": 15028.82014442656,
-   "precision": "mixed",
-   "runs_s": [
-    0.745234815
-   ],
-   "toolchain": "Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math; workers = Julia threads (-t W), tasks from an atomic counter",
-   "warmup_s": 2.469595818,
-   "workers": 1,
-   "wall_s": 12.108110373000272,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"myga\", \"timing\", \"1\", \"mixed\", \"<dry-run>/julia/tmp/myga/loop-mixed\"]",
-   "check": {
-    "values": 7920,
-    "within_tolerance": 3359,
-    "bit_equal": 2952,
-    "pass": false,
-    "max_abs_diff": 42526.964772224426,
-    "max_rel_diff": 0.00012727449137617543,
-    "max_rel_diff_significant": 2.0819725889056235e-05,
-    "float32": true
-   },
-   "resumed": true
-  },
-  {
    "best_s": 0.213642355,
    "book": "timing",
    "command": "loop-run",
@@ -637,44 +529,6 @@
    "resumed": true
   },
   {
-   "best_s": 0.644302406,
-   "book": "timing",
-   "command": "loop-run",
-   "error": null,
-   "errors": {
-    "first_cell_id": null,
-    "first_policy": null,
-    "flags": 0,
-    "policies": 0
-   },
-   "model": "ulsg",
-   "ok": true,
-   "out": "<dry-run>/julia/tmp/ulsg/loop-f64/unseen_totals.bin",
-   "platform": "julia",
-   "policies": 9000,
-   "policies_per_s": 13968.59598255171,
-   "precision": "f64",
-   "runs_s": [
-    0.644302406
-   ],
-   "toolchain": "Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math; workers = Julia threads (-t W), tasks from an atomic counter",
-   "warmup_s": 1.621692822,
-   "workers": 1,
-   "wall_s": 10.27061127899924,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"1\", \"f64\", \"<dry-run>/julia/tmp/ulsg/loop-f64\"]",
-   "check": {
-    "values": 11355,
-    "within_tolerance": 11355,
-    "bit_equal": 10136,
-    "pass": true,
-    "max_abs_diff": 4.5122578740119934e-07,
-    "max_rel_diff": 1.1860945794844825e-13,
-    "max_rel_diff_significant": 0.0
-   },
-   "resumed": true
-  },
-  {
    "best_s": 0.163971797,
    "book": "timing",
    "command": "loop-run",
@@ -747,45 +601,6 @@
     "max_abs_diff": 4546.565652729245,
     "max_rel_diff": 0.0397281489749983,
     "max_rel_diff_significant": 0.006713456865286885,
-    "float32": true
-   },
-   "resumed": true
-  },
-  {
-   "best_s": 0.768619257,
-   "book": "timing",
-   "command": "loop-run",
-   "error": null,
-   "errors": {
-    "first_cell_id": null,
-    "first_policy": null,
-    "flags": 0,
-    "policies": 0
-   },
-   "model": "ulsg",
-   "ok": true,
-   "out": "<dry-run>/julia/tmp/ulsg/loop-f32/unseen_totals.bin",
-   "platform": "julia",
-   "policies": 9000,
-   "policies_per_s": 11709.308500970852,
-   "precision": "f32",
-   "runs_s": [
-    0.768619257
-   ],
-   "toolchain": "Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math; workers = Julia threads (-t W), tasks from an atomic counter",
-   "warmup_s": 1.509274544,
-   "workers": 1,
-   "wall_s": 10.831700558999728,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"1\", \"f32\", \"<dry-run>/julia/tmp/ulsg/loop-f32\"]",
-   "check": {
-    "values": 11355,
-    "within_tolerance": 6448,
-    "bit_equal": 6184,
-    "pass": false,
-    "max_abs_diff": 4833424.2214279175,
-    "max_rel_diff": 0.005304866339020228,
-    "max_rel_diff_significant": 0.0004945743586325755,
     "float32": true
    },
    "resumed": true
@@ -869,45 +684,6 @@
    "resumed": true
   },
   {
-   "best_s": 0.530891467,
-   "book": "timing",
-   "command": "loop-run",
-   "error": null,
-   "errors": {
-    "first_cell_id": null,
-    "first_policy": null,
-    "flags": 0,
-    "policies": 0
-   },
-   "model": "ulsg",
-   "ok": true,
-   "out": "<dry-run>/julia/tmp/ulsg/loop-mixed/unseen_totals.bin",
-   "platform": "julia",
-   "policies": 9000,
-   "policies_per_s": 16952.61754885203,
-   "precision": "mixed",
-   "runs_s": [
-    0.530891467
-   ],
-   "toolchain": "Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math; workers = Julia threads (-t W), tasks from an atomic counter",
-   "warmup_s": 1.338319424,
-   "workers": 1,
-   "wall_s": 9.016115814999466,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"1\", \"mixed\", \"<dry-run>/julia/tmp/ulsg/loop-mixed\"]",
-   "check": {
-    "values": 11355,
-    "within_tolerance": 6448,
-    "bit_equal": 6184,
-    "pass": false,
-    "max_abs_diff": 109424.22142791748,
-    "max_rel_diff": 0.0006273644456103731,
-    "max_rel_diff_significant": 4.844850536024297e-05,
-    "float32": true
-   },
-   "resumed": true
-  },
-  {
    "best_s": 0.152615371,
    "book": "timing",
    "command": "loop-run",
@@ -981,44 +757,6 @@
     "max_abs_diff": 1.1823431123048067e-11,
     "max_rel_diff": 1.1490772604019574e-12,
     "max_rel_diff_significant": 2.5742757807954316e-14
-   },
-   "resumed": true
-  },
-  {
-   "best_s": 0.804749427,
-   "book": "timing",
-   "command": "loop-run",
-   "error": null,
-   "errors": {
-    "first_cell_id": null,
-    "first_policy": null,
-    "flags": 0,
-    "policies": 0
-   },
-   "model": "va",
-   "ok": true,
-   "out": "<dry-run>/julia/tmp/va/loop-f64/va_totals.bin",
-   "platform": "julia",
-   "policies": 6647,
-   "policies_per_s": 8259.713864946934,
-   "precision": "f64",
-   "runs_s": [
-    0.804749427
-   ],
-   "toolchain": "Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math; workers = Julia threads (-t W), tasks from an atomic counter",
-   "warmup_s": 6.921940237,
-   "workers": 1,
-   "wall_s": 16.130880371000785,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"1\", \"f64\", \"<dry-run>/julia/tmp/va/loop-f64\"]",
-   "check": {
-    "values": 14700,
-    "within_tolerance": 14700,
-    "bit_equal": 10544,
-    "pass": true,
-    "max_abs_diff": 1.30385160446167e-07,
-    "max_rel_diff": 2.1314602282492644e-13,
-    "max_rel_diff_significant": 3.1066759862492914e-14
    },
    "resumed": true
   },
@@ -1100,45 +838,6 @@
    "resumed": true
   },
   {
-   "best_s": 0.74630036,
-   "book": "timing",
-   "command": "loop-run",
-   "error": null,
-   "errors": {
-    "first_cell_id": null,
-    "first_policy": null,
-    "flags": 0,
-    "policies": 0
-   },
-   "model": "va",
-   "ok": true,
-   "out": "<dry-run>/julia/tmp/va/loop-f32/va_totals.bin",
-   "platform": "julia",
-   "policies": 6647,
-   "policies_per_s": 8906.601626187075,
-   "precision": "f32",
-   "runs_s": [
-    0.74630036
-   ],
-   "toolchain": "Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math; workers = Julia threads (-t W), tasks from an atomic counter",
-   "warmup_s": 6.432685109,
-   "workers": 1,
-   "wall_s": 14.550392111999827,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"1\", \"f32\", \"<dry-run>/julia/tmp/va/loop-f32\"]",
-   "check": {
-    "values": 14700,
-    "within_tolerance": 4612,
-    "bit_equal": 3385,
-    "pass": false,
-    "max_abs_diff": 1784.7123475074768,
-    "max_rel_diff": 0.023976517754236887,
-    "max_rel_diff_significant": 0.0001025493044363325,
-    "float32": true
-   },
-   "resumed": true
-  },
-  {
    "best_s": 0.266300514,
    "book": "timing",
    "command": "loop-run",
@@ -1174,6 +873,170 @@
     "max_rel_diff": 0.023976517754236887,
     "max_rel_diff_significant": 0.0001025493044363325,
     "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "best_s": 0.043551796,
+   "book": "shipped",
+   "command": "loop-run",
+   "double": [],
+   "error": null,
+   "errors": {
+    "first_cell_id": null,
+    "first_policy": null,
+    "flags": 0,
+    "policies": 0
+   },
+   "model": "dv01_25bp",
+   "ok": true,
+   "out": "<dry-run>/julia/tmp/dv01_25bp/loop-f64/shipped/liability_pv.bin",
+   "platform": "julia",
+   "policies": 14,
+   "policies_per_s": 321.4563183571121,
+   "precision": "f64",
+   "runs_s": [
+    0.043551796
+   ],
+   "toolchain": "Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math; workers = Julia threads (-t W), tasks from an atomic counter",
+   "valuation_items_per_s": 12536.796415927372,
+   "warmup_s": 2.154811102,
+   "workers": 1,
+   "wall_s": 11.286729133999984,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"dv01_25bp\", \"shipped\", \"1\", \"f64\", \"<dry-run>/julia/tmp/dv01_25bp/loop-f64/shipped\"]",
+   "check": {
+    "pass": true,
+    "lines": [
+     "liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 157 bit-equal; max abs difference 8.731e-11, max relative 5.880e-15: PASS",
+     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 12 bit-equal; max abs difference 6.985e-10, max relative 2.410e-11: PASS",
+     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 10 bit-equal; max abs difference 4.657e-10, max relative 2.706e-12: PASS",
+     "shipped: PASS"
+    ]
+   },
+   "resumed": true
+  },
+  {
+   "best_s": 0.958406766,
+   "book": "twins1050",
+   "command": "loop-run",
+   "double": [],
+   "error": null,
+   "errors": {
+    "first_cell_id": null,
+    "first_policy": null,
+    "flags": 0,
+    "policies": 0
+   },
+   "model": "dv01_25bp",
+   "ok": true,
+   "out": "<dry-run>/julia/tmp/dv01_25bp/loop-f64/twins1050/liability_pv.bin",
+   "platform": "julia",
+   "policies": 1050,
+   "policies_per_s": 1095.5682255690588,
+   "precision": "f64",
+   "runs_s": [
+    0.958406766
+   ],
+   "toolchain": "Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math; workers = Julia threads (-t W), tasks from an atomic counter",
+   "valuation_items_per_s": 42727.16079719329,
+   "warmup_s": 3.055080675,
+   "workers": 4,
+   "wall_s": 11.789774324999996,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"dv01_25bp\", \"twins1050\", \"4\", \"f64\", \"<dry-run>/julia/tmp/dv01_25bp/loop-f64/twins1050\"]",
+   "check": {
+    "pass": true,
+    "lines": [
+     "liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 10050 bit-equal; max abs difference 7.276e-11, max relative 5.880e-15: PASS",
+     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 7 bit-equal; max abs difference 2.459e-07, max relative 1.687e-10: PASS",
+     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 8.475e-07, max relative 1.430e-10: PASS",
+     "twins1050: PASS"
+    ]
+   },
+   "resumed": true
+  },
+  {
+   "best_s": 0.039322418,
+   "book": "shipped",
+   "command": "loop-run",
+   "double": [],
+   "error": null,
+   "errors": {
+    "first_cell_id": null,
+    "first_policy": null,
+    "flags": 0,
+    "policies": 0
+   },
+   "model": "dv01_25bp",
+   "ok": true,
+   "out": "<dry-run>/julia/tmp/dv01_25bp/loop-f32/shipped/liability_pv.bin",
+   "platform": "julia",
+   "policies": 14,
+   "policies_per_s": 356.031005010933,
+   "precision": "f32",
+   "runs_s": [
+    0.039322418
+   ],
+   "toolchain": "Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math; workers = Julia threads (-t W), tasks from an atomic counter",
+   "valuation_items_per_s": 13885.209195426385,
+   "warmup_s": 2.292702226,
+   "workers": 1,
+   "wall_s": 11.13820942000001,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"dv01_25bp\", \"shipped\", \"1\", \"f32\", \"<dry-run>/julia/tmp/dv01_25bp/loop-f32/shipped\"]",
+   "check": {
+    "pass": false,
+    "lines": [
+     "liability_pv.bin: 26 of 546 within tolerance (abs 0 + rel 1e-12); 26 bit-equal; max abs difference 2.915e-01, max relative 3.247e-05: FAIL",
+     "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 7.850e-01, max relative 7.692e-03: FAIL",
+     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.754e+00, max relative 1.264e-02: FAIL",
+     "shipped: FAIL"
+    ],
+    "float32": true,
+    "max_rel_diff_significant": 0.01264
+   },
+   "resumed": true
+  },
+  {
+   "best_s": 0.987056245,
+   "book": "twins1050",
+   "command": "loop-run",
+   "double": [],
+   "error": null,
+   "errors": {
+    "first_cell_id": null,
+    "first_policy": null,
+    "flags": 0,
+    "policies": 0
+   },
+   "model": "dv01_25bp",
+   "ok": true,
+   "out": "<dry-run>/julia/tmp/dv01_25bp/loop-f32/twins1050/liability_pv.bin",
+   "platform": "julia",
+   "policies": 1050,
+   "policies_per_s": 1063.7691674804205,
+   "precision": "f32",
+   "runs_s": [
+    0.987056245
+   ],
+   "toolchain": "Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math; workers = Julia threads (-t W), tasks from an atomic counter",
+   "valuation_items_per_s": 41486.9975317364,
+   "warmup_s": 2.737700272,
+   "workers": 4,
+   "wall_s": 11.157175232000014,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"dv01_25bp\", \"twins1050\", \"4\", \"f32\", \"<dry-run>/julia/tmp/dv01_25bp/loop-f32/twins1050\"]",
+   "check": {
+    "pass": false,
+    "lines": [
+     "liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.719e-01, max relative 3.247e-05: FAIL",
+     "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 9.305e+01, max relative 3.048e-02: FAIL",
+     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.690e+02, max relative 3.525e-02: FAIL",
+     "twins1050: FAIL"
+    ],
+    "float32": true,
+    "max_rel_diff_significant": 0.03525
    },
    "resumed": true
   }
@@ -1488,13 +1351,13 @@
      "what": "fma-contraction"
     },
     {
-     "detail": "policy and item kernels' per-thread code on the CPU (item-major blocks of 128, warp tree, warps and blocks in order), 14 policies \u00d7 39 items, 1.7 s; checker: shipped: PASS; dv01 from the device reduction vs the host's index-order sums: max |diff| 4.656612873077393e-10 (cs01 2.3283064365386963e-10); errors 0",
+     "detail": "policy and item kernels' per-thread code on the CPU (item-major blocks of 128, warp tree, warps and blocks in order), 14 policies \u00d7 39 items, 1.9 s; checker: shipped: PASS; dv01 from the device reduction vs the host's index-order sums: max |diff| 4.656612873077393e-10 (cs01 2.3283064365386963e-10); errors 0",
      "ok": true,
      "out": "<gpu-pilot>/backends/julia/build/check/dv01_25bp/f64/shipped",
      "what": "cpu-execution-shipped"
     },
     {
-     "detail": "policy and item kernels' per-thread code on the CPU (item-major blocks of 128, warp tree, warps and blocks in order), 1050 policies \u00d7 39 items, 3.6 s; checker: twins1050: PASS; dv01 from the device reduction vs the host's index-order sums: max |diff| 3.1739473342895508e-6 (cs01 1.4603137969970703e-6); errors 0",
+     "detail": "policy and item kernels' per-thread code on the CPU (item-major blocks of 128, warp tree, warps and blocks in order), 1050 policies \u00d7 39 items, 3.7 s; checker: twins1050: PASS; dv01 from the device reduction vs the host's index-order sums: max |diff| 3.1739473342895508e-6 (cs01 1.4603137969970703e-6); errors 0",
      "ok": true,
      "out": "<gpu-pilot>/backends/julia/build/check/dv01_25bp/f64/twins1050",
      "what": "cpu-execution-twins1050"
@@ -1508,7 +1371,7 @@
    "out": "<gpu-pilot>/backends/julia/build/check/dv01_25bp/f64",
    "platform": "julia",
    "precision": "f64",
-   "wall_s": 25.87353135000012,
+   "wall_s": 73.83964209700002,
    "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"dv01_25bp\", \"f64\"]",
    "resumed": true
   },
@@ -1525,13 +1388,13 @@
      "what": "fma-contraction"
     },
     {
-     "detail": "policy and item kernels' per-thread code on the CPU (item-major blocks of 128, warp tree, warps and blocks in order), 14 policies \u00d7 39 items, 1.7 s; checker: shipped: FAIL; dv01 from the device reduction vs the host's index-order sums: max |diff| 0.0 (cs01 0.0); errors 0",
+     "detail": "policy and item kernels' per-thread code on the CPU (item-major blocks of 128, warp tree, warps and blocks in order), 14 policies \u00d7 39 items, 1.8 s; checker: shipped: FAIL; dv01 from the device reduction vs the host's index-order sums: max |diff| 0.0 (cs01 0.0); errors 0",
      "ok": null,
      "out": "<gpu-pilot>/backends/julia/build/check/dv01_25bp/f32/shipped",
      "what": "cpu-execution-shipped"
     },
     {
-     "detail": "policy and item kernels' per-thread code on the CPU (item-major blocks of 128, warp tree, warps and blocks in order), 1050 policies \u00d7 39 items, 3.3 s; checker: twins1050: FAIL; dv01 from the device reduction vs the host's index-order sums: max |diff| 0.0 (cs01 0.0); errors 0",
+     "detail": "policy and item kernels' per-thread code on the CPU (item-major blocks of 128, warp tree, warps and blocks in order), 1050 policies \u00d7 39 items, 3.5 s; checker: twins1050: FAIL; dv01 from the device reduction vs the host's index-order sums: max |diff| 0.0 (cs01 0.0); errors 0",
      "ok": null,
      "out": "<gpu-pilot>/backends/julia/build/check/dv01_25bp/f32/twins1050",
      "what": "cpu-execution-twins1050"
@@ -1545,7 +1408,7 @@
    "out": "<gpu-pilot>/backends/julia/build/check/dv01_25bp/f32",
    "platform": "julia",
    "precision": "f32",
-   "wall_s": 21.81431024899939,
+   "wall_s": 23.188758808000046,
    "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"dv01_25bp\", \"f32\"]",
    "resumed": true
   }
@@ -2030,6 +1893,256 @@
    "precision": "f32",
    "against": "reference f64",
    "text": "(i) monthly totals, shipped book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.79e-05, at sa_pp_1 policy 5 month 167, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision va: PASS\n"
+  },
+  {
+   "model": "dv01_25bp",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 6.03907601862787e-05,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 0.0006583784869626088,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 3.247265461820323e-05,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 2.6248589866187933e-06,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 7.669304468973158e-05,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.00020615407072265365,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 0.07753739769441578,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.012643494366507208,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.002007372697061542,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "close -1 (time 0): total DV01 reference 11946.5924 candidate 11947.3138; total CS01 reference 14713.5163 candidate 14703.8292\ntotal DV01 at time 0 (relative): PASS  6.04e-05, limit 0.005 (ratio 0.012)\ntotal CS01 at time 0 (relative): PASS  6.58e-04, limit 0.005 (ratio 0.132)\n  info liability_pv per policy (relative): 3.25e-05 (earlier limit 1e-05, ratio 3.247)\n  info liability_pv book totals (relative): 2.62e-06 (earlier limit 1e-05, ratio 0.262)\n  info (a) key-rate dv01, error / |close total DV01|: 7.67e-05 (earlier limit 0.001, ratio 0.077)\n  info (b) close total DV01, all closes (relative): 2.06e-04 (earlier limit 0.001, ratio 0.206)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 7.75e-02 (earlier limit 0.001, ratio 77.537)\n  info (d) cs01 per close and key (relative): 1.26e-02 (earlier limit 0.001, ratio 12.643)\n  info total CS01, all closes (relative): 2.01e-03 (earlier limit 0.001, ratio 2.007)\nprecision dv01_25bp: PASS\n"
+  },
+  {
+   "model": "dv01_25bp",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 6.0390760371438166e-05,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 0.0006583784867254011,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 3.2472654619914946e-05,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 2.6248589870245344e-06,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 7.669304465927632e-05,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.0002061540702966498,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 0.0775373976714473,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.01264349436816636,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.0020073726973059793,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "close -1 (time 0): total DV01 reference 11946.5924 candidate 11947.3138; total CS01 reference 14713.5163 candidate 14703.8292\ntotal DV01 at time 0 (relative): PASS  6.04e-05, limit 0.005 (ratio 0.012)\ntotal CS01 at time 0 (relative): PASS  6.58e-04, limit 0.005 (ratio 0.132)\n  info liability_pv per policy (relative): 3.25e-05 (earlier limit 1e-05, ratio 3.247)\n  info liability_pv book totals (relative): 2.62e-06 (earlier limit 1e-05, ratio 0.262)\n  info (a) key-rate dv01, error / |close total DV01|: 7.67e-05 (earlier limit 0.001, ratio 0.077)\n  info (b) close total DV01, all closes (relative): 2.06e-04 (earlier limit 0.001, ratio 0.206)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 7.75e-02 (earlier limit 0.001, ratio 77.537)\n  info (d) cs01 per close and key (relative): 1.26e-02 (earlier limit 0.001, ratio 12.643)\n  info total CS01, all closes (relative): 2.01e-03 (earlier limit 0.001, ratio 2.007)\nprecision dv01_25bp: PASS\n"
+  },
+  {
+   "model": "dv01_25bp",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 6.628106180558655e-05,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 9.159999304353641e-05,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 3.247265461820323e-05,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 2.476246019223659e-05,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 9.481443167640203e-05,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.0003409340273320581,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 0.00014530738889844642,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.03525240714582516,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.0018448351046498395,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "twins1050",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "close -1 (time 0): total DV01 reference 1262839.98 candidate 1262923.68; total CS01 reference 1495592.81 candidate 1495455.82\ntotal DV01 at time 0 (relative): PASS  6.63e-05, limit 0.005 (ratio 0.013)\ntotal CS01 at time 0 (relative): PASS  9.16e-05, limit 0.005 (ratio 0.018)\n  info liability_pv per policy (relative): 3.25e-05 (earlier limit 1e-05, ratio 3.247)\n  info liability_pv book totals (relative): 2.48e-05 (earlier limit 1e-05, ratio 2.476)\n  info (a) key-rate dv01, error / |close total DV01|: 9.48e-05 (earlier limit 0.001, ratio 0.095)\n  info (b) close total DV01, all closes (relative): 3.41e-04 (earlier limit 0.001, ratio 0.341)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 1.45e-04 (earlier limit 0.001, ratio 0.145)\n  info (d) cs01 per close and key (relative): 3.53e-02 (earlier limit 0.001, ratio 35.252)\n  info total CS01, all closes (relative): 1.84e-03 (earlier limit 0.001, ratio 1.845)\nprecision dv01_25bp: PASS\n"
+  },
+  {
+   "model": "dv01_25bp",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 6.628106158137697e-05,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 9.15999922129156e-05,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 3.2472654619914946e-05,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 2.476246019243862e-05,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 9.481443165864796e-05,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.0003409340273320581,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 0.0001453073888642118,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.03525240715183014,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.001844835104907766,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "twins1050",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "close -1 (time 0): total DV01 reference 1262839.98 candidate 1262923.68; total CS01 reference 1495592.81 candidate 1495455.82\ntotal DV01 at time 0 (relative): PASS  6.63e-05, limit 0.005 (ratio 0.013)\ntotal CS01 at time 0 (relative): PASS  9.16e-05, limit 0.005 (ratio 0.018)\n  info liability_pv per policy (relative): 3.25e-05 (earlier limit 1e-05, ratio 3.247)\n  info liability_pv book totals (relative): 2.48e-05 (earlier limit 1e-05, ratio 2.476)\n  info (a) key-rate dv01, error / |close total DV01|: 9.48e-05 (earlier limit 0.001, ratio 0.095)\n  info (b) close total DV01, all closes (relative): 3.41e-04 (earlier limit 0.001, ratio 0.341)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 1.45e-04 (earlier limit 0.001, ratio 0.145)\n  info (d) cs01 per close and key (relative): 3.53e-02 (earlier limit 0.001, ratio 35.252)\n  info total CS01, all closes (relative): 1.84e-03 (earlier limit 0.001, ratio 1.845)\nprecision dv01_25bp: PASS\n"
+  }
+ ],
+ "device_order_cpu": [
+  {
+   "book": "shipped",
+   "folder": "julia/build/check/dv01_25bp/f64/shipped",
+   "file": "dv01_device.bin",
+   "total_dv01_t0_rel": 1.948929337068308e-14,
+   "limit": 0.005,
+   "pass": true,
+   "max_rel_per_value": 2.3825156879647973e-11,
+   "model": "dv01_25bp",
+   "precision": "f64"
+  },
+  {
+   "book": "twins1050",
+   "folder": "julia/build/check/dv01_25bp/f64/twins1050",
+   "file": "dv01_device.bin",
+   "total_dv01_t0_rel": 1.5096269848425995e-12,
+   "limit": 0.005,
+   "pass": true,
+   "max_rel_per_value": 1.8048783504085068e-09,
+   "model": "dv01_25bp",
+   "precision": "f64"
+  },
+  {
+   "book": "shipped",
+   "folder": "julia/build/check/dv01_25bp/f32/shipped",
+   "file": "dv01_device.bin",
+   "total_dv01_t0_rel": 0.0,
+   "limit": 0.005,
+   "pass": true,
+   "max_rel_per_value": 0.0,
+   "model": "dv01_25bp",
+   "precision": "f32"
+  },
+  {
+   "book": "twins1050",
+   "folder": "julia/build/check/dv01_25bp/f32/twins1050",
+   "file": "dv01_device.bin",
+   "total_dv01_t0_rel": 0.0,
+   "limit": 0.005,
+   "pass": true,
+   "max_rel_per_value": 0.0,
+   "model": "dv01_25bp",
+   "precision": "f32"
   }
  ]
 }

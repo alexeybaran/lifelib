@@ -443,64 +443,6 @@
    "policies": 11200,
    "precision": "f64",
    "data_source": "data layer (data_layer.py): <dry-run>/jax/data/myga",
-   "warmup_s": 2.517440538000301,
-   "runs_s": [
-    2.5606905260010535
-   ],
-   "best_s": 2.5606905260010535,
-   "policies_per_s": 4373.820220083632,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/jax/tmp/myga/loop-f64/myga_totals.bin",
-   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
-   "compile_s": 5.003821670999969,
-   "trace_s": 0.26125892699928954,
-   "xla_compile_s": 4.742562744000679,
-   "h2d_s": 0.00473142200098664,
-   "d2h_s": 5.020800017518923e-05,
-   "chunk": 3840,
-   "launches": 3,
-   "device": "cpu:cpu",
-   "generate_s": 1.5211000572890043e-05,
-   "peak_host_mb": 485.45703125,
-   "xla_memory": {
-    "temp_bytes": 6086352,
-    "argument_bytes": 3662808,
-    "output_bytes": 63408
-   },
-   "book_bytes_per_policy": 320,
-   "peak_device_mb": 9.357994079589844,
-   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
-   "workers": 1,
-   "thread_control": "1 XLA CPU device(s) (--xla_force_host_platform_device_count=1), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 1 core(s) with sched_setaffinity",
-   "wall_s": 11.115735966001012,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"myga\", \"timing\", \"1\", \"f64\", \"<dry-run>/jax/tmp/myga/loop-f64\"]",
-   "check": {
-    "values": 7920,
-    "within_tolerance": 7920,
-    "bit_equal": 2958,
-    "pass": true,
-    "max_abs_diff": 0.0005741119384765625,
-    "max_rel_diff": 1.7170393630579075e-13,
-    "max_rel_diff_significant": 1.5365328724594878e-13
-   },
-   "resumed": true
-  },
-  {
-   "platform": "jax",
-   "command": "loop-run",
-   "model": "myga",
-   "ok": true,
-   "error": null,
-   "book": "timing",
-   "policies": 11200,
-   "precision": "f64",
-   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/myga",
    "warmup_s": 0.663696900001014,
    "runs_s": [
     0.6313168880005833
@@ -604,65 +546,6 @@
     "max_abs_diff": 7.953109158435836,
     "max_rel_diff": 0.0001395848607335903,
     "max_rel_diff_significant": 3.382344827427647e-05,
-    "float32": true
-   },
-   "resumed": true
-  },
-  {
-   "platform": "jax",
-   "command": "loop-run",
-   "model": "myga",
-   "ok": true,
-   "error": null,
-   "book": "timing",
-   "policies": 11200,
-   "precision": "f32",
-   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/myga",
-   "warmup_s": 2.1181845989995054,
-   "runs_s": [
-    2.0829219820006983
-   ],
-   "best_s": 2.0829219820006983,
-   "policies_per_s": 5377.061693516778,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/jax/tmp/myga/loop-f32/myga_totals.bin",
-   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
-   "compile_s": 4.484340689999954,
-   "trace_s": 0.253796479999437,
-   "xla_compile_s": 4.230544210000517,
-   "h2d_s": 0.0039719500000501284,
-   "d2h_s": 5.392200000642333e-05,
-   "chunk": 3840,
-   "launches": 3,
-   "device": "cpu:cpu",
-   "generate_s": 1.4292998457676731e-05,
-   "peak_host_mb": 487.89453125,
-   "xla_memory": {
-    "temp_bytes": 3951312,
-    "argument_bytes": 2830840,
-    "output_bytes": 63408
-   },
-   "book_bytes_per_policy": 248,
-   "peak_device_mb": 6.528434753417969,
-   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
-   "workers": 1,
-   "thread_control": "1 XLA CPU device(s) (--xla_force_host_platform_device_count=1), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 1 core(s) with sched_setaffinity",
-   "wall_s": 9.71048816899929,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"myga\", \"timing\", \"1\", \"f32\", \"<dry-run>/jax/tmp/myga/loop-f32\"]",
-   "check": {
-    "values": 7920,
-    "within_tolerance": 3354,
-    "bit_equal": 2952,
-    "pass": false,
-    "max_abs_diff": 53785.28147792816,
-    "max_rel_diff": 0.00013958486073261232,
-    "max_rel_diff_significant": 2.4614306144548573e-05,
     "float32": true
    },
    "resumed": true
@@ -795,65 +678,6 @@
    "policies": 11200,
    "precision": "mixed",
    "data_source": "data layer (data_layer.py): <dry-run>/jax/data/myga",
-   "warmup_s": 1.7835327719985798,
-   "runs_s": [
-    1.9848070489988459
-   ],
-   "best_s": 1.9848070489988459,
-   "policies_per_s": 5642.86589250546,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/jax/tmp/myga/loop-mixed/myga_totals.bin",
-   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
-   "compile_s": 5.099850917000367,
-   "trace_s": 0.2699125090002781,
-   "xla_compile_s": 4.829938408000089,
-   "h2d_s": 0.003910780998921837,
-   "d2h_s": 5.1900000471505336e-05,
-   "chunk": 3840,
-   "launches": 3,
-   "device": "cpu:cpu",
-   "generate_s": 1.7899999875226058e-05,
-   "peak_host_mb": 480.8203125,
-   "xla_memory": {
-    "temp_bytes": 4089552,
-    "argument_bytes": 2830840,
-    "output_bytes": 63408
-   },
-   "book_bytes_per_policy": 248,
-   "peak_device_mb": 6.660270690917969,
-   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
-   "workers": 1,
-   "thread_control": "1 XLA CPU device(s) (--xla_force_host_platform_device_count=1), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 1 core(s) with sched_setaffinity",
-   "wall_s": 10.071530342998813,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"myga\", \"timing\", \"1\", \"mixed\", \"<dry-run>/jax/tmp/myga/loop-mixed\"]",
-   "check": {
-    "values": 7920,
-    "within_tolerance": 3359,
-    "bit_equal": 2952,
-    "pass": false,
-    "max_abs_diff": 42526.964772224426,
-    "max_rel_diff": 0.00012727449137617543,
-    "max_rel_diff_significant": 2.0819725889056235e-05,
-    "float32": true
-   },
-   "resumed": true
-  },
-  {
-   "platform": "jax",
-   "command": "loop-run",
-   "model": "myga",
-   "ok": true,
-   "error": null,
-   "book": "timing",
-   "policies": 11200,
-   "precision": "mixed",
-   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/myga",
    "warmup_s": 0.5224714209998638,
    "runs_s": [
     0.5104548760009493
@@ -971,64 +795,6 @@
    "policies": 9000,
    "precision": "f64",
    "data_source": "data layer (data_layer.py): <dry-run>/jax/data/ulsg",
-   "warmup_s": 2.424316141001327,
-   "runs_s": [
-    2.913786610000898
-   ],
-   "best_s": 2.913786610000898,
-   "policies_per_s": 3088.7642798239185,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/jax/tmp/ulsg/loop-f64/unseen_totals.bin",
-   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
-   "compile_s": 3.9071301149997453,
-   "trace_s": 0.2481819259992335,
-   "xla_compile_s": 3.6589481890005118,
-   "h2d_s": 0.0037566359987977194,
-   "d2h_s": 3.433699930610601e-05,
-   "chunk": 3072,
-   "launches": 3,
-   "device": "cpu:cpu",
-   "generate_s": 1.919799979077652e-05,
-   "peak_host_mb": 433.65625,
-   "xla_memory": {
-    "temp_bytes": 5600200,
-    "argument_bytes": 2088744,
-    "output_bytes": 90888
-   },
-   "book_bytes_per_policy": 224,
-   "peak_device_mb": 7.419425964355469,
-   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
-   "workers": 1,
-   "thread_control": "1 XLA CPU device(s) (--xla_force_host_platform_device_count=1), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 1 core(s) with sched_setaffinity",
-   "wall_s": 10.213635192998481,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"1\", \"f64\", \"<dry-run>/jax/tmp/ulsg/loop-f64\"]",
-   "check": {
-    "values": 11355,
-    "within_tolerance": 11355,
-    "bit_equal": 6200,
-    "pass": true,
-    "max_abs_diff": 0.0018825531005859375,
-    "max_rel_diff": 2.1683769708961472e-13,
-    "max_rel_diff_significant": 1.1970157702407182e-13
-   },
-   "resumed": true
-  },
-  {
-   "platform": "jax",
-   "command": "loop-run",
-   "model": "ulsg",
-   "ok": true,
-   "error": null,
-   "book": "timing",
-   "policies": 9000,
-   "precision": "f64",
-   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/ulsg",
    "warmup_s": 0.6869305349991919,
    "runs_s": [
     0.6249998589992174
@@ -1132,65 +898,6 @@
     "max_abs_diff": 4548.253152729245,
     "max_rel_diff": 0.04122429213363699,
     "max_rel_diff_significant": 0.006966253253076872,
-    "float32": true
-   },
-   "resumed": true
-  },
-  {
-   "platform": "jax",
-   "command": "loop-run",
-   "model": "ulsg",
-   "ok": true,
-   "error": null,
-   "book": "timing",
-   "policies": 9000,
-   "precision": "f32",
-   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/ulsg",
-   "warmup_s": 1.6867607579988544,
-   "runs_s": [
-    1.7371570899995277
-   ],
-   "best_s": 1.7371570899995277,
-   "policies_per_s": 5180.878604365278,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/jax/tmp/ulsg/loop-f32/unseen_totals.bin",
-   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
-   "compile_s": 3.53973565600063,
-   "trace_s": 0.23430096400079492,
-   "xla_compile_s": 3.305434691999835,
-   "h2d_s": 0.0024021070003072964,
-   "d2h_s": 3.424200076551642e-05,
-   "chunk": 3072,
-   "launches": 3,
-   "device": "cpu:cpu",
-   "generate_s": 1.3956998373032548e-05,
-   "peak_host_mb": 432.7109375,
-   "xla_memory": {
-    "temp_bytes": 3333064,
-    "argument_bytes": 1607268,
-    "output_bytes": 90888
-   },
-   "book_bytes_per_policy": 172,
-   "peak_device_mb": 4.798145294189453,
-   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
-   "workers": 1,
-   "thread_control": "1 XLA CPU device(s) (--xla_force_host_platform_device_count=1), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 1 core(s) with sched_setaffinity",
-   "wall_s": 7.834212968000429,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"1\", \"f32\", \"<dry-run>/jax/tmp/ulsg/loop-f32\"]",
-   "check": {
-    "values": 11355,
-    "within_tolerance": 6448,
-    "bit_equal": 6184,
-    "pass": false,
-    "max_abs_diff": 4854111.7214279175,
-    "max_rel_diff": 0.005351928860120034,
-    "max_rel_diff_significant": 0.0004964076518550916,
     "float32": true
    },
    "resumed": true
@@ -1323,65 +1030,6 @@
    "policies": 9000,
    "precision": "mixed",
    "data_source": "data layer (data_layer.py): <dry-run>/jax/data/ulsg",
-   "warmup_s": 1.7313143010014755,
-   "runs_s": [
-    1.7184138169996004
-   ],
-   "best_s": 1.7184138169996004,
-   "policies_per_s": 5237.388055756126,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/jax/tmp/ulsg/loop-mixed/unseen_totals.bin",
-   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
-   "compile_s": 3.6156295860000682,
-   "trace_s": 0.25300723100008327,
-   "xla_compile_s": 3.362622354999985,
-   "h2d_s": 0.0023828580015106127,
-   "d2h_s": 3.137800013064407e-05,
-   "chunk": 3072,
-   "launches": 3,
-   "device": "cpu:cpu",
-   "generate_s": 1.3128999853506684e-05,
-   "peak_host_mb": 431.328125,
-   "xla_memory": {
-    "temp_bytes": 3333064,
-    "argument_bytes": 1607268,
-    "output_bytes": 90888
-   },
-   "book_bytes_per_policy": 172,
-   "peak_device_mb": 4.798145294189453,
-   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
-   "workers": 1,
-   "thread_control": "1 XLA CPU device(s) (--xla_force_host_platform_device_count=1), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 1 core(s) with sched_setaffinity",
-   "wall_s": 8.02000396800031,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"1\", \"mixed\", \"<dry-run>/jax/tmp/ulsg/loop-mixed\"]",
-   "check": {
-    "values": 11355,
-    "within_tolerance": 6448,
-    "bit_equal": 6184,
-    "pass": false,
-    "max_abs_diff": 116924.22142791748,
-    "max_rel_diff": 0.0006250113195553828,
-    "max_rel_diff_significant": 4.789015426228004e-05,
-    "float32": true
-   },
-   "resumed": true
-  },
-  {
-   "platform": "jax",
-   "command": "loop-run",
-   "model": "ulsg",
-   "ok": true,
-   "error": null,
-   "book": "timing",
-   "policies": 9000,
-   "precision": "mixed",
-   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/ulsg",
    "warmup_s": 0.5009670870003902,
    "runs_s": [
     0.47997879099966667
@@ -1499,64 +1147,6 @@
    "policies": 6647,
    "precision": "f64",
    "data_source": "data layer (data_layer.py): <dry-run>/jax/data/va",
-   "warmup_s": 8.315168078999704,
-   "runs_s": [
-    9.131806760999098
-   ],
-   "best_s": 9.131806760999098,
-   "policies_per_s": 727.8953852143014,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/jax/tmp/va/loop-f64/va_totals.bin",
-   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
-   "compile_s": 18.702200240999446,
-   "trace_s": 0.9941508219999378,
-   "xla_compile_s": 17.708049418999508,
-   "h2d_s": 0.00511382700096874,
-   "d2h_s": 5.198599865252618e-05,
-   "chunk": 3328,
-   "launches": 2,
-   "device": "cpu:cpu",
-   "generate_s": 2.105300154653378e-05,
-   "peak_host_mb": 926.3984375,
-   "xla_memory": {
-    "temp_bytes": 20598264,
-    "argument_bytes": 4976496,
-    "output_bytes": 117648
-   },
-   "book_bytes_per_policy": 432,
-   "peak_device_mb": 24.50218963623047,
-   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
-   "workers": 1,
-   "thread_control": "1 XLA CPU device(s) (--xla_force_host_platform_device_count=1), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 1 core(s) with sched_setaffinity",
-   "wall_s": 37.580303672999435,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"1\", \"f64\", \"<dry-run>/jax/tmp/va/loop-f64\"]",
-   "check": {
-    "values": 14700,
-    "within_tolerance": 14700,
-    "bit_equal": 3481,
-    "pass": true,
-    "max_abs_diff": 6.520748138427734e-05,
-    "max_rel_diff": 7.993389623028225e-14,
-    "max_rel_diff_significant": 7.993389623028225e-14
-   },
-   "resumed": true
-  },
-  {
-   "platform": "jax",
-   "command": "loop-run",
-   "model": "va",
-   "ok": true,
-   "error": null,
-   "book": "timing",
-   "policies": 6647,
-   "precision": "f64",
-   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/va",
    "warmup_s": 2.0358596480000415,
    "runs_s": [
     1.680226741000297
@@ -1660,65 +1250,6 @@
     "max_abs_diff": 1.6737460820149863,
     "max_rel_diff": 0.02584014270459101,
     "max_rel_diff_significant": 0.0019322468707976936,
-    "float32": true
-   },
-   "resumed": true
-  },
-  {
-   "platform": "jax",
-   "command": "loop-run",
-   "model": "va",
-   "ok": true,
-   "error": null,
-   "book": "timing",
-   "policies": 6647,
-   "precision": "f32",
-   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/va",
-   "warmup_s": 5.3314299559988285,
-   "runs_s": [
-    6.198426621000181
-   ],
-   "best_s": 6.198426621000181,
-   "policies_per_s": 1072.368910116651,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/jax/tmp/va/loop-f32/va_totals.bin",
-   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
-   "compile_s": 16.353784736000307,
-   "trace_s": 1.0629446500006452,
-   "xla_compile_s": 15.290840085999662,
-   "h2d_s": 0.004042955999466358,
-   "d2h_s": 5.174999932933133e-05,
-   "chunk": 3328,
-   "launches": 2,
-   "device": "cpu:cpu",
-   "generate_s": 1.566299943078775e-05,
-   "peak_host_mb": 922.95703125,
-   "xla_memory": {
-    "temp_bytes": 12278264,
-    "argument_bytes": 3187052,
-    "output_bytes": 117648
-   },
-   "book_bytes_per_policy": 316,
-   "peak_device_mb": 14.861072540283203,
-   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
-   "workers": 1,
-   "thread_control": "1 XLA CPU device(s) (--xla_force_host_platform_device_count=1), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 1 core(s) with sched_setaffinity",
-   "wall_s": 29.24045225699956,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"1\", \"f32\", \"<dry-run>/jax/tmp/va/loop-f32\"]",
-   "check": {
-    "values": 14700,
-    "within_tolerance": 4612,
-    "bit_equal": 3385,
-    "pass": false,
-    "max_abs_diff": 1784.7123475074768,
-    "max_rel_diff": 0.023976517754236887,
-    "max_rel_diff_significant": 0.0001025493044363325,
     "float32": true
    },
    "resumed": true
@@ -1861,74 +1392,6 @@
    "valuation_items": 40950,
    "precision": "f64",
    "data_source": "data layer (data_layer.py): <dry-run>/jax/data/dv01_25bp",
-   "warmup_s": 19.70566349799992,
-   "runs_s": [
-    16.08917358100007
-   ],
-   "best_s": 16.08917358100007,
-   "policies_per_s": 65.26127614409977,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/jax/tmp/dv01_25bp/loop-f64/twins1050/dv01.bin",
-   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
-   "compile_s": 11.028573211999174,
-   "trace_s": 0.7006078319991502,
-   "xla_compile_s": 10.327965380000023,
-   "h2d_s": 0.001314408000325784,
-   "d2h_s": null,
-   "chunk": 352,
-   "launches": 3,
-   "device": "cpu:cpu",
-   "generate_s": 2.5086001187446527e-05,
-   "peak_host_mb": 832.12890625,
-   "xla_memory": {
-    "temp_bytes": 9373904,
-    "argument_bytes": 2735152,
-    "output_bytes": 124616
-   },
-   "book_projection_end": 480,
-   "book_bytes_per_policy": 216,
-   "dv01_device_order_vs_index_order_rel": 4.619633278080119e-12,
-   "timing_note": "best_s covers the device launches over the book and the host report (index-order sums, cs01)",
-   "peak_device_mb": 11.666938781738281,
-   "workers": 1,
-   "thread_control": "1 XLA CPU device(s) (--xla_force_host_platform_device_count=1), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 1 core(s) with sched_setaffinity",
-   "wall_s": 47.87453532700056,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"dv01_25bp\", \"twins1050\", \"1\", \"f64\", \"<dry-run>/jax/tmp/dv01_25bp/loop-f64/twins1050\"]",
-   "check": {
-    "pass": true,
-    "lines": [
-     "liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 12000 bit-equal; max abs difference 2.910e-11, max relative 2.529e-15: PASS",
-     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 21 bit-equal; max abs difference 1.863e-07, max relative 4.120e-11: PASS",
-     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 8.140e-07, max relative 1.394e-10: PASS",
-     "twins1050: PASS"
-    ],
-    "device_order": {
-     "file": "dv01_device_order.bin",
-     "total_dv01_t0_rel": 1.2367584042896e-12,
-     "limit": 0.005,
-     "pass": true,
-     "max_rel_per_value": 1.7076925929602727e-09
-    }
-   },
-   "resumed": true
-  },
-  {
-   "platform": "jax",
-   "command": "loop-run",
-   "model": "dv01_25bp",
-   "ok": true,
-   "error": null,
-   "book": "twins1050",
-   "policies": 1050,
-   "valuation_items": 40950,
-   "precision": "f64",
-   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/dv01_25bp",
    "warmup_s": 7.134248555999875,
    "runs_s": [
     4.590808441000263
@@ -2046,76 +1509,6 @@
     ],
     "float32": true,
     "max_rel_diff_significant": 0.01264,
-    "device_order": {
-     "file": "dv01_device_order.bin",
-     "total_dv01_t0_rel": 0.0,
-     "limit": 0.005,
-     "pass": true,
-     "max_rel_per_value": 0.0
-    }
-   },
-   "resumed": true
-  },
-  {
-   "platform": "jax",
-   "command": "loop-run",
-   "model": "dv01_25bp",
-   "ok": true,
-   "error": null,
-   "book": "twins1050",
-   "policies": 1050,
-   "valuation_items": 40950,
-   "precision": "f32",
-   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/dv01_25bp",
-   "warmup_s": 15.905667491999338,
-   "runs_s": [
-    13.17158944699986
-   ],
-   "best_s": 13.17158944699986,
-   "policies_per_s": 79.71703067613926,
-   "errors": {
-    "policies": 0,
-    "flags": 0,
-    "first_policy": null,
-    "first_cell_id": null
-   },
-   "out": "<dry-run>/jax/tmp/dv01_25bp/loop-f32/twins1050/dv01.bin",
-   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
-   "compile_s": 12.987257026999941,
-   "trace_s": 0.8737070890001633,
-   "xla_compile_s": 12.113549937999778,
-   "h2d_s": 0.0012846030003856868,
-   "d2h_s": null,
-   "chunk": 352,
-   "launches": 3,
-   "device": "cpu:cpu",
-   "generate_s": 3.3240999982808717e-05,
-   "peak_host_mb": 825.93359375,
-   "xla_memory": {
-    "temp_bytes": 6573392,
-    "argument_bytes": 2486744,
-    "output_bytes": 124616
-   },
-   "book_projection_end": 480,
-   "book_bytes_per_policy": 172,
-   "dv01_device_order_vs_index_order_rel": 0.0,
-   "timing_note": "best_s covers the device launches over the book and the host report (index-order sums, cs01)",
-   "peak_device_mb": 8.759262084960938,
-   "workers": 1,
-   "thread_control": "1 XLA CPU device(s) (--xla_force_host_platform_device_count=1), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 1 core(s) with sched_setaffinity",
-   "wall_s": 43.32099289500002,
-   "part": "loop",
-   "_key": "[\"run\", \"loop-run\", \"dv01_25bp\", \"twins1050\", \"1\", \"f32\", \"<dry-run>/jax/tmp/dv01_25bp/loop-f32/twins1050\"]",
-   "check": {
-    "pass": false,
-    "lines": [
-     "liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.719e-01, max relative 3.134e-05: FAIL",
-     "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 8.958e+01, max relative 3.048e-02: FAIL",
-     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.701e+02, max relative 3.549e-02: FAIL",
-     "twins1050: FAIL"
-    ],
-    "float32": true,
-    "max_rel_diff_significant": 0.03549,
     "device_order": {
      "file": "dv01_device_order.bin",
      "total_dv01_t0_rel": 0.0,
@@ -3715,6 +3108,52 @@
    "precision": "f32",
    "against": "reference f64",
    "text": "close -1 (time 0): total DV01 reference 1262839.98 candidate 1262884.94; total CS01 reference 1495592.81 candidate 1495391.46\ntotal DV01 at time 0 (relative): PASS  3.56e-05, limit 0.005 (ratio 0.007)\ntotal CS01 at time 0 (relative): PASS  1.35e-04, limit 0.005 (ratio 0.027)\n  info liability_pv per policy (relative): 3.13e-05 (earlier limit 1e-05, ratio 3.134)\n  info liability_pv book totals (relative): 2.47e-05 (earlier limit 1e-05, ratio 2.473)\n  info (a) key-rate dv01, error / |close total DV01|: 9.20e-05 (earlier limit 0.001, ratio 0.092)\n  info (b) close total DV01, all closes (relative): 3.21e-04 (earlier limit 0.001, ratio 0.321)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 1.36e-04 (earlier limit 0.001, ratio 0.136)\n  info (d) cs01 per close and key (relative): 3.55e-02 (earlier limit 0.001, ratio 35.487)\n  info total CS01, all closes (relative): 1.86e-03 (earlier limit 0.001, ratio 1.857)\nprecision dv01_25bp: PASS\n"
+  }
+ ],
+ "device_order_cpu": [
+  {
+   "book": "shipped",
+   "folder": "jax/build/check/dv01_25bp/f64/shipped",
+   "file": "dv01_device_order.bin",
+   "total_dv01_t0_rel": 2.923394005602946e-14,
+   "limit": 0.005,
+   "pass": true,
+   "max_rel_per_value": 1.8627579641943075e-11,
+   "model": "dv01_25bp",
+   "precision": "f64"
+  },
+  {
+   "book": "twins1050",
+   "folder": "jax/build/check/dv01_25bp/f64/twins1050",
+   "file": "dv01_device_order.bin",
+   "total_dv01_t0_rel": 1.2360209216394573e-12,
+   "limit": 0.005,
+   "pass": true,
+   "max_rel_per_value": 1.7215762725778359e-09,
+   "model": "dv01_25bp",
+   "precision": "f64"
+  },
+  {
+   "book": "shipped",
+   "folder": "jax/build/check/dv01_25bp/f32/shipped",
+   "file": "dv01_device_order.bin",
+   "total_dv01_t0_rel": 0.0,
+   "limit": 0.005,
+   "pass": true,
+   "max_rel_per_value": 0.0,
+   "model": "dv01_25bp",
+   "precision": "f32"
+  },
+  {
+   "book": "twins1050",
+   "folder": "jax/build/check/dv01_25bp/f32/twins1050",
+   "file": "dv01_device_order.bin",
+   "total_dv01_t0_rel": 0.0,
+   "limit": 0.005,
+   "pass": true,
+   "max_rel_per_value": 0.0,
+   "model": "dv01_25bp",
+   "precision": "f32"
   }
  ]
 }

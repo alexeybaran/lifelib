@@ -48,8 +48,9 @@ function nested_check_cpu(m, prec)
         dv01, cs01 = Base.invokelatest(Nested.report, MVg, L0, lp, cf, bpe, N, cv)
         o = joinpath(out, book)
         nested_write(o, lp, dv01, cs01)
-        # the device-reduced report, for comparison (the GPU result)
+        # the device-reduced report, for comparison (the GPU result), also as files for the runner
         gdv, gcs = Base.invokelatest(Main.GPUNested.report_totals, MVg, L0, lptot, cf, bpe, cv)
+        write(joinpath(o, "dv01_device.bin"), gdv); write(joinpath(o, "cs01_device.bin"), gcs)
         line = try
             last(split(strip(read(pipeline(ignorestatus(`python3 $chk $book $o $chkin`); stderr = devnull), String)), '\n'))
         catch
@@ -99,6 +100,7 @@ function nested_gpu_run(m, book, prec, out)
     dv01, cs01 = Base.invokelatest(Nested.report, MVg, L0, lp, cf, e[4], N, cv)      # written (index order)
     gdv, gcs = Base.invokelatest(Main.GPUNested.report_totals, MVg, L0, lptot, cf, e[4], cv)   # device reduction
     path = nested_write(out, lp, dv01, cs01)
+    write(joinpath(out, "dv01_device.bin"), gdv); write(joinpath(out, "cs01_device.bin"), gcs)   # device block order
     best = minimum(runs)
     return Dict("route" => "native", "book" => book, "policies" => N, "precision" => prec, "device" => dev,
                 "compile_s" => tc, "h2d_s" => th, "warmup_s" => warm, "runs_s" => runs, "best_s" => best,

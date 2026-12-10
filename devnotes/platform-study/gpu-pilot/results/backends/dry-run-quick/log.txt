@@ -1051,3 +1051,936 @@
 [05:17:13] jax dv01_25bp precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.027)
 [05:17:13] jax: done in 0.0 min
 [05:17:13] done in 0.3 min: <dry-run>/summary.md, and per platform <dry-run>/<platform>/results.md
+[05:37:33] stage quick; machine: {"date_utc": "2026-12-10T05:37:33+00:00", "os": "Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39", "python": "3.13.18", "logical_cpus": 4, "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz", "nvidia_smi": "not available (FileNotFoundError)", "nvidia_smi_cuda": null, "numpy": "2.5.3", "cupy": "not available (ModuleNotFoundError)", "cuda.bindings": "not available (ModuleNotFoundError)"}
+[05:37:33] julia myga data-prep: ok, 3.177 s
+[05:37:33] julia myga loop-build f64: ok
+[05:37:33] julia myga loop shipped x1 f64: best 0.001 s, check pass (resumed)
+[05:37:33] julia myga loop timing x4 f64: best 0.200 s, check pass (resumed)
+[05:37:33] julia myga loop-build f32: ok
+[05:37:33] julia myga loop shipped x1 f32: best 0.001 s, check rel 3.4e-05 (resumed)
+[05:37:33] julia myga loop timing x4 f32: best 0.192 s, check rel 2.5e-05 (resumed)
+[05:37:33] julia myga loop-build mixed: ok
+[05:37:33] julia myga loop shipped x1 mixed: best 0.001 s, check rel 2.2e-05 (resumed)
+[05:37:33] julia myga loop timing x4 mixed: best 0.214 s, check rel 2.1e-05 (resumed)
+[05:37:33] julia myga gpu-check-cpu f64: ok
+[05:37:33] julia myga gpu-check-cpu f32: ok
+[05:37:33] julia myga gpu-check-cpu mixed: ok
+[05:37:34] julia myga precision loop shipped f32 vs own f64: PASS (worst ratio 0.943)
+[05:37:34] julia myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.943)
+[05:37:35] julia myga precision loop shipped mixed vs own f64: PASS (worst ratio 0.302)
+[05:37:35] julia myga precision loop shipped mixed vs reference f64: PASS (worst ratio 0.302)
+[05:37:35] julia ulsg data-prep: ok, 2.440 s
+[05:37:35] julia ulsg loop-build f64: ok
+[05:37:35] julia ulsg loop shipped x1 f64: best 0.001 s, check pass (resumed)
+[05:37:35] julia ulsg loop timing x4 f64: best 0.164 s, check pass (resumed)
+[05:37:35] julia ulsg loop-build f32: ok
+[05:37:35] julia ulsg loop shipped x1 f32: best 0.001 s, check rel 6.7e-03 (resumed)
+[05:37:35] julia ulsg loop timing x4 f32: best 0.140 s, check rel 4.9e-04 (resumed)
+[05:37:35] julia ulsg loop-build mixed: ok
+[05:37:35] julia ulsg loop shipped x1 mixed: best 0.001 s, check rel 1.3e-04 (resumed)
+[05:37:35] julia ulsg loop timing x4 mixed: best 0.153 s, check rel 4.8e-05 (resumed)
+[05:37:35] julia ulsg gpu-check-cpu f64: ok
+[05:37:35] julia ulsg gpu-check-cpu f32: ok
+[05:37:35] julia ulsg gpu-check-cpu mixed: ok
+[05:37:35] julia ulsg precision loop shipped f32 vs own f64: FAIL (worst ratio 4.820)
+[05:37:36] julia ulsg precision loop shipped f32 vs reference f64: FAIL (worst ratio 4.820)
+[05:37:36] julia ulsg precision loop shipped mixed vs own f64: PASS (worst ratio 0.350)
+[05:37:36] julia ulsg precision loop shipped mixed vs reference f64: PASS (worst ratio 0.350)
+[05:37:36] julia va data-prep: ok, 4.063 s
+[05:37:36] julia va loop-build f64: ok
+[05:37:36] julia va loop shipped x1 f64: best 0.004 s, check pass (resumed)
+[05:37:36] julia va loop timing x4 f64: best 0.234 s, check pass (resumed)
+[05:37:36] julia va loop-build f32: ok
+[05:37:36] julia va loop shipped x1 f32: best 0.004 s, check rel 1.9e-03 (resumed)
+[05:37:36] julia va loop timing x4 f32: best 0.266 s, check rel 1.0e-04 (resumed)
+[05:37:36] julia va gpu-check-cpu f64: ok
+[05:37:36] julia va gpu-check-cpu f32: ok
+[05:37:37] julia va precision loop shipped f32 vs own f64: PASS (worst ratio 0.395)
+[05:37:37] julia va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.395)
+[05:37:37] julia dv01_25bp data-prep: ok, 2.995 s
+[05:38:10] julia dv01_25bp loop-build f64: ok
+[05:38:21] julia dv01_25bp loop shipped x1 f64: best 0.044 s, check pass
+[05:38:33] julia dv01_25bp loop twins1050 x4 f64: best 0.958 s, check pass
+[05:38:43] julia dv01_25bp loop-build f32: ok
+[05:38:54] julia dv01_25bp loop shipped x1 f32: best 0.039 s, check rel 1.3e-02
+[05:39:05] julia dv01_25bp loop twins1050 x4 f32: best 0.987 s, check rel 3.5e-02
+[05:40:19] julia dv01_25bp gpu-check-cpu f64: ok
+[05:40:42] julia dv01_25bp gpu-check-cpu f32: ok
+[05:40:42] julia dv01_25bp precision loop shipped f32 vs own f64: PASS (worst ratio 0.132)
+[05:40:42] julia dv01_25bp precision loop shipped f32 vs reference f64: PASS (worst ratio 0.132)
+[05:40:43] julia dv01_25bp precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.018)
+[05:40:43] julia dv01_25bp precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.018)
+[05:40:43] julia: done in 3.2 min
+[05:40:43] done in 3.2 min: <dry-run>/summary.md, and per platform <dry-run>/<platform>/results.md
+[05:41:17] stage quick; machine: {"date_utc": "2026-12-10T05:41:17+00:00", "os": "Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39", "python": "3.13.18", "logical_cpus": 4, "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz", "nvidia_smi": "not available (FileNotFoundError)", "nvidia_smi_cuda": null, "numpy": "2.5.3", "cupy": "not available (ModuleNotFoundError)", "cuda.bindings": "not available (ModuleNotFoundError)"}
+[05:41:17] rust myga data-prep: ok, 0.004 s
+[05:41:17] rust myga loop-build f64: ok
+[05:41:17] rust myga loop shipped x1 f64: best 0.001 s, check pass (resumed)
+[05:41:17] rust myga loop timing x4 f64: best 0.153 s, check pass (resumed)
+[05:41:17] rust myga loop-build f32: ok
+[05:41:17] rust myga loop shipped x1 f32: best 0.002 s, check rel 3.4e-05 (resumed)
+[05:41:17] rust myga loop timing x4 f32: best 0.119 s, check rel 2.5e-05 (resumed)
+[05:41:17] rust myga loop-build mixed: ok
+[05:41:17] rust myga loop shipped x1 mixed: best 0.001 s, check rel 2.2e-05 (resumed)
+[05:41:17] rust myga loop timing x4 mixed: best 0.125 s, check rel 2.1e-05 (resumed)
+[05:41:17] rust myga gpu-check-cpu f64: ok
+[05:41:17] rust myga gpu-check-cpu f32: ok
+[05:41:17] rust myga gpu-check-cpu mixed: ok
+[05:41:17] rust myga precision loop shipped f32 vs own f64: PASS (worst ratio 0.943)
+[05:41:17] rust myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.943)
+[05:41:17] rust myga precision loop shipped mixed vs own f64: PASS (worst ratio 0.302)
+[05:41:17] rust myga precision loop shipped mixed vs reference f64: PASS (worst ratio 0.302)
+[05:41:17] rust ulsg data-prep: ok, 0.004 s
+[05:41:17] rust ulsg loop-build f64: ok
+[05:41:17] rust ulsg loop shipped x1 f64: best 0.001 s, check pass (resumed)
+[05:41:17] rust ulsg loop timing x4 f64: best 0.118 s, check pass (resumed)
+[05:41:17] rust ulsg loop-build f32: ok
+[05:41:17] rust ulsg loop shipped x1 f32: best 0.001 s, check rel 6.7e-03 (resumed)
+[05:41:17] rust ulsg loop timing x4 f32: best 0.112 s, check rel 4.9e-04 (resumed)
+[05:41:17] rust ulsg loop-build mixed: ok
+[05:41:17] rust ulsg loop shipped x1 mixed: best 0.001 s, check rel 1.3e-04 (resumed)
+[05:41:17] rust ulsg loop timing x4 mixed: best 0.110 s, check rel 4.8e-05 (resumed)
+[05:41:17] rust ulsg gpu-check-cpu f64: ok
+[05:41:57] rust ulsg gpu-check-cpu f32: NOT OK ['precision-test']
+[05:41:57] rust ulsg gpu-check-cpu mixed: ok
+[05:41:58] rust ulsg precision loop shipped f32 vs own f64: FAIL (worst ratio 4.820)
+[05:41:58] rust ulsg precision loop shipped f32 vs reference f64: FAIL (worst ratio 4.820)
+[05:41:58] rust ulsg precision loop shipped mixed vs own f64: PASS (worst ratio 0.350)
+[05:41:58] rust ulsg precision loop shipped mixed vs reference f64: PASS (worst ratio 0.350)
+[05:41:58] rust va data-prep: ok, 0.008 s
+[05:41:58] rust va loop-build f64: ok
+[05:41:58] rust va loop shipped x1 f64: best 0.007 s, check pass (resumed)
+[05:41:58] rust va loop timing x4 f64: best 0.272 s, check pass (resumed)
+[05:41:58] rust va loop-build f32: ok
+[05:41:58] rust va loop shipped x1 f32: best 0.004 s, check rel 1.9e-03 (resumed)
+[05:41:58] rust va loop timing x4 f32: best 0.211 s, check rel 1.0e-04 (resumed)
+[05:41:58] rust va gpu-check-cpu f64: ok
+[05:41:58] rust va gpu-check-cpu f32: ok
+[05:41:58] rust va precision loop shipped f32 vs own f64: PASS (worst ratio 0.395)
+[05:41:59] rust va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.395)
+[05:41:59] rust dv01_25bp data-prep: ok, 0.004 s
+[05:41:59] rust dv01_25bp loop-build f64: ok
+[05:41:59] rust dv01_25bp loop shipped x1 f64: best 0.039 s, check pass (resumed)
+[05:41:59] rust dv01_25bp loop twins1050 x4 f64: best 0.816 s, check pass (resumed)
+[05:41:59] rust dv01_25bp loop-build f32: ok
+[05:41:59] rust dv01_25bp loop shipped x1 f32: best 0.027 s, check rel 1.3e-02 (resumed)
+[05:41:59] rust dv01_25bp loop twins1050 x4 f32: best 0.594 s, check rel 3.5e-02 (resumed)
+[05:41:59] rust dv01_25bp gpu-check-cpu f64: ok
+[05:41:59] rust dv01_25bp f64 device-order totals (gpu-check-cpu, shipped): 8.8e-14 (ok)
+[05:41:59] rust dv01_25bp f64 device-order totals (gpu-check-cpu, twins1050): 1.1e-12 (ok)
+[05:41:59] rust dv01_25bp gpu-check-cpu f32: ok
+[05:41:59] rust dv01_25bp f32 device-order totals (gpu-check-cpu, shipped): 0.0e+00 (ok)
+[05:41:59] rust dv01_25bp f32 device-order totals (gpu-check-cpu, twins1050): 0.0e+00 (ok)
+[05:41:59] rust dv01_25bp precision loop shipped f32 vs own f64: PASS (worst ratio 0.132)
+[05:41:59] rust dv01_25bp precision loop shipped f32 vs reference f64: PASS (worst ratio 0.132)
+[05:41:59] rust dv01_25bp precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.018)
+[05:41:59] rust dv01_25bp precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.018)
+[05:41:59] rust: done in 0.7 min
+[05:41:59] cpp myga data-prep: ok, 0.001 s
+[05:41:59] cpp myga loop-build f64: ok
+[05:41:59] cpp myga loop shipped x1 f64: best 0.001 s, check pass (resumed)
+[05:41:59] cpp myga loop timing x4 f64: best 0.141 s, check pass (resumed)
+[05:41:59] cpp myga loop-build f32: ok
+[05:41:59] cpp myga loop shipped x1 f32: best 0.001 s, check rel 3.4e-05 (resumed)
+[05:41:59] cpp myga loop timing x4 f32: best 0.116 s, check rel 2.5e-05 (resumed)
+[05:41:59] cpp myga loop-build mixed: ok
+[05:41:59] cpp myga loop shipped x1 mixed: best 0.002 s, check rel 2.2e-05 (resumed)
+[05:41:59] cpp myga loop timing x4 mixed: best 0.146 s, check rel 2.1e-05 (resumed)
+[05:41:59] cpp myga gpu-check-cpu f64: ok
+[05:41:59] cpp myga gpu-check-cpu f32: ok
+[05:41:59] cpp myga gpu-check-cpu mixed: ok
+[05:41:59] cpp myga precision loop shipped f32 vs own f64: PASS (worst ratio 0.943)
+[05:41:59] cpp myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.943)
+[05:42:00] cpp myga precision loop shipped mixed vs own f64: PASS (worst ratio 0.302)
+[05:42:00] cpp myga precision loop shipped mixed vs reference f64: PASS (worst ratio 0.302)
+[05:42:00] cpp ulsg data-prep: ok, 0.001 s
+[05:42:00] cpp ulsg loop-build f64: ok
+[05:42:00] cpp ulsg loop shipped x1 f64: best 0.001 s, check pass (resumed)
+[05:42:00] cpp ulsg loop timing x4 f64: best 0.127 s, check pass (resumed)
+[05:42:00] cpp ulsg loop-build f32: ok
+[05:42:00] cpp ulsg loop shipped x1 f32: best 0.000 s, check rel 6.7e-03 (resumed)
+[05:42:00] cpp ulsg loop timing x4 f32: best 0.093 s, check rel 4.9e-04 (resumed)
+[05:42:00] cpp ulsg loop-build mixed: ok
+[05:42:00] cpp ulsg loop shipped x1 mixed: best 0.000 s, check rel 1.3e-04 (resumed)
+[05:42:00] cpp ulsg loop timing x4 mixed: best 0.091 s, check rel 4.8e-05 (resumed)
+[05:42:00] cpp ulsg gpu-check-cpu f64: ok
+[05:42:00] cpp ulsg gpu-check-cpu f32: NOT OK ["precision test f32 vs this back end's f64 (GPU order, CPU run)"]
+[05:42:00] cpp ulsg gpu-check-cpu mixed: ok
+[05:42:00] cpp ulsg precision loop shipped f32 vs own f64: FAIL (worst ratio 4.820)
+[05:42:00] cpp ulsg precision loop shipped f32 vs reference f64: FAIL (worst ratio 4.820)
+[05:42:00] cpp ulsg precision loop shipped mixed vs own f64: PASS (worst ratio 0.350)
+[05:42:00] cpp ulsg precision loop shipped mixed vs reference f64: PASS (worst ratio 0.350)
+[05:42:00] cpp va data-prep: ok, 0.003 s
+[05:42:00] cpp va loop-build f64: ok
+[05:42:00] cpp va loop shipped x1 f64: best 0.004 s, check pass (resumed)
+[05:42:00] cpp va loop timing x4 f64: best 0.235 s, check pass (resumed)
+[05:42:00] cpp va loop-build f32: ok
+[05:42:00] cpp va loop shipped x1 f32: best 0.004 s, check rel 1.9e-03 (resumed)
+[05:42:00] cpp va loop timing x4 f32: best 0.250 s, check rel 1.0e-04 (resumed)
+[05:42:00] cpp va gpu-check-cpu f64: ok
+[05:42:00] cpp va gpu-check-cpu f32: ok
+[05:42:01] cpp va precision loop shipped f32 vs own f64: PASS (worst ratio 0.395)
+[05:42:01] cpp va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.395)
+[05:42:01] cpp dv01_25bp data-prep: ok, 0.002 s
+[05:42:01] cpp dv01_25bp loop-build f64: ok
+[05:42:01] cpp dv01_25bp loop shipped x1 f64: best 0.035 s, check pass (resumed)
+[05:42:01] cpp dv01_25bp loop twins1050 x4 f64: best 0.906 s, check pass (resumed)
+[05:42:01] cpp dv01_25bp loop-build f32: ok
+[05:42:01] cpp dv01_25bp loop shipped x1 f32: best 0.023 s, check rel 1.3e-02 (resumed)
+[05:42:01] cpp dv01_25bp loop twins1050 x4 f32: best 0.519 s, check rel 3.5e-02 (resumed)
+[05:42:01] cpp dv01_25bp gpu-check-cpu f64: ok
+[05:42:01] cpp dv01_25bp gpu-check-cpu f32: ok
+[05:42:01] cpp dv01_25bp precision loop shipped f32 vs own f64: PASS (worst ratio 0.132)
+[05:42:01] cpp dv01_25bp precision loop shipped f32 vs reference f64: PASS (worst ratio 0.132)
+[05:42:02] cpp dv01_25bp precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.018)
+[05:42:02] cpp dv01_25bp precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.018)
+[05:42:02] cpp: done in 0.0 min
+[05:42:02] codon myga data-prep: ok, 0.016 s
+[05:42:02] codon myga loop-build f64: ok
+[05:42:02] codon myga loop shipped x1 f64: best 0.003 s, check pass (resumed)
+[05:42:02] codon myga loop timing x4 f64: best 0.152 s, check pass (resumed)
+[05:42:02] codon myga loop-build f32: ok
+[05:42:02] codon myga loop shipped x1 f32: best 0.001 s, check rel 3.4e-05 (resumed)
+[05:42:02] codon myga loop timing x4 f32: best 0.115 s, check rel 2.5e-05 (resumed)
+[05:42:02] codon myga loop-build mixed: ok
+[05:42:02] codon myga loop shipped x1 mixed: best 0.001 s, check rel 2.2e-05 (resumed)
+[05:42:02] codon myga loop timing x4 mixed: best 0.132 s, check rel 2.1e-05 (resumed)
+[05:42:02] codon myga gpu-check-cpu f64: ok
+[05:42:02] codon myga gpu-check-cpu f32: ok
+[05:42:02] codon myga gpu-check-cpu mixed: ok
+[05:42:02] codon myga precision loop shipped f32 vs own f64: PASS (worst ratio 0.943)
+[05:42:02] codon myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.943)
+[05:42:02] codon myga precision loop shipped mixed vs own f64: PASS (worst ratio 0.302)
+[05:42:02] codon myga precision loop shipped mixed vs reference f64: PASS (worst ratio 0.302)
+[05:42:02] codon ulsg data-prep: ok, 0.009 s
+[05:42:02] codon ulsg loop-build f64: ok
+[05:42:02] codon ulsg loop shipped x1 f64: best 0.001 s, check pass (resumed)
+[05:42:02] codon ulsg loop timing x4 f64: best 0.128 s, check pass (resumed)
+[05:42:02] codon ulsg loop-build f32: ok
+[05:42:02] codon ulsg loop shipped x1 f32: best 0.001 s, check rel 6.7e-03 (resumed)
+[05:42:02] codon ulsg loop timing x4 f32: best 0.081 s, check rel 4.9e-04 (resumed)
+[05:42:02] codon ulsg loop-build mixed: ok
+[05:42:02] codon ulsg loop shipped x1 mixed: best 0.001 s, check rel 1.3e-04 (resumed)
+[05:42:02] codon ulsg loop timing x4 mixed: best 0.087 s, check rel 4.8e-05 (resumed)
+[05:42:02] codon ulsg gpu-check-cpu f64: ok
+[05:42:02] codon ulsg gpu-check-cpu f32: NOT OK ['precision test: CPU-run kernel f32 against CPU-run kernel f64']
+[05:42:02] codon ulsg gpu-check-cpu mixed: ok
+[05:42:03] codon ulsg precision loop shipped f32 vs own f64: FAIL (worst ratio 4.820)
+[05:42:03] codon ulsg precision loop shipped f32 vs reference f64: FAIL (worst ratio 4.820)
+[05:42:03] codon ulsg precision loop shipped mixed vs own f64: PASS (worst ratio 0.350)
+[05:42:03] codon ulsg precision loop shipped mixed vs reference f64: PASS (worst ratio 0.350)
+[05:42:03] codon va data-prep: ok, 0.015 s
+[05:42:03] codon va loop-build f64: ok
+[05:42:03] codon va loop shipped x1 f64: best 0.006 s, check pass (resumed)
+[05:42:03] codon va loop timing x4 f64: best 0.164 s, check pass (resumed)
+[05:42:03] codon va loop-build f32: ok
+[05:42:03] codon va loop shipped x1 f32: best 0.005 s, check rel 1.9e-03 (resumed)
+[05:42:03] codon va loop timing x4 f32: best 0.149 s, check rel 1.0e-04 (resumed)
+[05:42:03] codon va gpu-check-cpu f64: ok
+[05:42:03] codon va gpu-check-cpu f32: ok
+[05:42:03] codon va precision loop shipped f32 vs own f64: PASS (worst ratio 0.395)
+[05:42:03] codon va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.395)
+[05:42:03] codon dv01_25bp data-prep: ok, 0.010 s
+[05:42:03] codon dv01_25bp loop-build f64: ok
+[05:42:03] codon dv01_25bp loop shipped x1 f64: best 0.037 s, check pass (resumed)
+[05:42:03] codon dv01_25bp loop twins1050 x4 f64: best 0.880 s, check pass (resumed)
+[05:42:03] codon dv01_25bp loop-build f32: ok
+[05:42:03] codon dv01_25bp loop shipped x1 f32: best 0.026 s, check rel 1.3e-02 (resumed)
+[05:42:03] codon dv01_25bp loop twins1050 x4 f32: best 0.665 s, check rel 3.5e-02 (resumed)
+[05:42:03] codon dv01_25bp gpu-check-cpu f64: ok
+[05:42:04] codon dv01_25bp gpu-check-cpu f32: ok
+[05:42:04] codon dv01_25bp precision loop shipped f32 vs own f64: PASS (worst ratio 0.132)
+[05:42:04] codon dv01_25bp precision loop shipped f32 vs reference f64: PASS (worst ratio 0.132)
+[05:42:04] codon dv01_25bp precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.018)
+[05:42:04] codon dv01_25bp precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.018)
+[05:42:04] codon: done in 0.0 min
+[05:42:04] mojo myga data-prep: ok, 0.011 s
+[05:42:04] mojo myga loop-build f64: ok
+[05:42:04] mojo myga loop shipped x1 f64: best 0.001 s, check pass (resumed)
+[05:42:04] mojo myga loop timing x4 f64: best 0.169 s, check pass (resumed)
+[05:42:04] mojo myga loop-build f32: ok
+[05:42:04] mojo myga loop shipped x1 f32: best 0.001 s, check rel 3.4e-05 (resumed)
+[05:42:04] mojo myga loop timing x4 f32: best 0.133 s, check rel 2.5e-05 (resumed)
+[05:42:04] mojo myga loop-build mixed: ok
+[05:42:04] mojo myga loop shipped x1 mixed: best 0.001 s, check rel 2.2e-05 (resumed)
+[05:42:04] mojo myga loop timing x4 mixed: best 0.140 s, check rel 2.1e-05 (resumed)
+[05:42:04] mojo myga gpu-check-cpu f64: ok
+[05:42:04] mojo myga gpu-check-cpu f32: ok
+[05:42:04] mojo myga gpu-check-cpu mixed: ok
+[05:42:05] mojo myga precision loop shipped f32 vs own f64: PASS (worst ratio 0.943)
+[05:42:05] mojo myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.943)
+[05:42:05] mojo myga precision loop shipped mixed vs own f64: PASS (worst ratio 0.302)
+[05:42:06] mojo myga precision loop shipped mixed vs reference f64: PASS (worst ratio 0.302)
+[05:42:06] mojo ulsg data-prep: ok, 0.010 s
+[05:42:06] mojo ulsg loop-build f64: ok
+[05:42:06] mojo ulsg loop shipped x1 f64: best 0.001 s, check pass (resumed)
+[05:42:06] mojo ulsg loop timing x4 f64: best 0.138 s, check pass (resumed)
+[05:42:06] mojo ulsg loop-build f32: ok
+[05:42:06] mojo ulsg loop shipped x1 f32: best 0.000 s, check rel 6.7e-03 (resumed)
+[05:42:06] mojo ulsg loop timing x4 f32: best 0.088 s, check rel 4.9e-04 (resumed)
+[05:42:06] mojo ulsg loop-build mixed: ok
+[05:42:06] mojo ulsg loop shipped x1 mixed: best 0.000 s, check rel 1.3e-04 (resumed)
+[05:42:06] mojo ulsg loop timing x4 mixed: best 0.089 s, check rel 4.8e-05 (resumed)
+[05:42:06] mojo ulsg gpu-check-cpu f64: ok
+[05:42:06] mojo ulsg gpu-check-cpu f32: ok
+[05:42:06] mojo ulsg gpu-check-cpu mixed: ok
+[05:42:06] mojo ulsg precision loop shipped f32 vs own f64: FAIL (worst ratio 4.820)
+[05:42:06] mojo ulsg precision loop shipped f32 vs reference f64: FAIL (worst ratio 4.820)
+[05:42:06] mojo ulsg precision loop shipped mixed vs own f64: PASS (worst ratio 0.350)
+[05:42:06] mojo ulsg precision loop shipped mixed vs reference f64: PASS (worst ratio 0.350)
+[05:42:06] mojo va data-prep: ok, 0.017 s
+[05:42:06] mojo va loop-build f64: ok
+[05:42:06] mojo va loop shipped x1 f64: best 0.003 s, check pass (resumed)
+[05:42:06] mojo va loop timing x4 f64: best 0.191 s, check pass (resumed)
+[05:42:06] mojo va loop-build f32: ok
+[05:42:06] mojo va loop shipped x1 f32: best 0.003 s, check rel 1.9e-03 (resumed)
+[05:42:06] mojo va loop timing x4 f32: best 0.164 s, check rel 1.0e-04 (resumed)
+[05:42:06] mojo va gpu-check-cpu f64: ok
+[05:42:06] mojo va gpu-check-cpu f32: ok
+[05:42:06] mojo va precision loop shipped f32 vs own f64: PASS (worst ratio 0.395)
+[05:42:07] mojo va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.395)
+[05:42:07] mojo dv01_25bp data-prep: ok, 0.054 s
+[05:42:07] mojo dv01_25bp loop-build f64: ok
+[05:42:07] mojo dv01_25bp loop shipped x1 f64: best 0.041 s, check pass (resumed)
+[05:42:07] mojo dv01_25bp loop twins1050 x4 f64: best 0.954 s, check pass (resumed)
+[05:42:07] mojo dv01_25bp loop-build f32: ok
+[05:42:07] mojo dv01_25bp loop shipped x1 f32: best 0.039 s, check rel 1.3e-02 (resumed)
+[05:42:07] mojo dv01_25bp loop twins1050 x4 f32: best 0.625 s, check rel 3.5e-02 (resumed)
+[05:42:07] mojo dv01_25bp gpu-check-cpu f64: ok
+[05:42:07] mojo dv01_25bp f64 device-order totals (gpu-check-cpu, shipped): 8.8e-14 (ok)
+[05:42:07] mojo dv01_25bp f64 device-order totals (gpu-check-cpu, twins1050): 1.1e-12 (ok)
+[05:42:07] mojo dv01_25bp gpu-check-cpu f32: ok
+[05:42:07] mojo dv01_25bp f32 device-order totals (gpu-check-cpu, shipped): 0.0e+00 (ok)
+[05:42:07] mojo dv01_25bp f32 device-order totals (gpu-check-cpu, twins1050): 0.0e+00 (ok)
+[05:42:07] mojo dv01_25bp precision loop shipped f32 vs own f64: PASS (worst ratio 0.132)
+[05:42:07] mojo dv01_25bp precision loop shipped f32 vs reference f64: PASS (worst ratio 0.132)
+[05:42:07] mojo dv01_25bp precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.018)
+[05:42:07] mojo dv01_25bp precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.018)
+[05:42:07] mojo: done in 0.1 min
+[05:42:07] julia myga data-prep: ok, 3.177 s
+[05:42:07] julia myga loop-build f64: ok
+[05:42:07] julia myga loop shipped x1 f64: best 0.001 s, check pass (resumed)
+[05:42:07] julia myga loop timing x4 f64: best 0.200 s, check pass (resumed)
+[05:42:07] julia myga loop-build f32: ok
+[05:42:07] julia myga loop shipped x1 f32: best 0.001 s, check rel 3.4e-05 (resumed)
+[05:42:07] julia myga loop timing x4 f32: best 0.192 s, check rel 2.5e-05 (resumed)
+[05:42:07] julia myga loop-build mixed: ok
+[05:42:07] julia myga loop shipped x1 mixed: best 0.001 s, check rel 2.2e-05 (resumed)
+[05:42:07] julia myga loop timing x4 mixed: best 0.214 s, check rel 2.1e-05 (resumed)
+[05:42:07] julia myga gpu-check-cpu f64: ok
+[05:42:07] julia myga gpu-check-cpu f32: ok
+[05:42:07] julia myga gpu-check-cpu mixed: ok
+[05:42:07] julia myga precision loop shipped f32 vs own f64: PASS (worst ratio 0.943)
+[05:42:07] julia myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.943)
+[05:42:07] julia myga precision loop shipped mixed vs own f64: PASS (worst ratio 0.302)
+[05:42:07] julia myga precision loop shipped mixed vs reference f64: PASS (worst ratio 0.302)
+[05:42:07] julia ulsg data-prep: ok, 2.440 s
+[05:42:07] julia ulsg loop-build f64: ok
+[05:42:07] julia ulsg loop shipped x1 f64: best 0.001 s, check pass (resumed)
+[05:42:07] julia ulsg loop timing x4 f64: best 0.164 s, check pass (resumed)
+[05:42:07] julia ulsg loop-build f32: ok
+[05:42:07] julia ulsg loop shipped x1 f32: best 0.001 s, check rel 6.7e-03 (resumed)
+[05:42:07] julia ulsg loop timing x4 f32: best 0.140 s, check rel 4.9e-04 (resumed)
+[05:42:07] julia ulsg loop-build mixed: ok
+[05:42:07] julia ulsg loop shipped x1 mixed: best 0.001 s, check rel 1.3e-04 (resumed)
+[05:42:07] julia ulsg loop timing x4 mixed: best 0.153 s, check rel 4.8e-05 (resumed)
+[05:42:07] julia ulsg gpu-check-cpu f64: ok
+[05:42:07] julia ulsg gpu-check-cpu f32: ok
+[05:42:07] julia ulsg gpu-check-cpu mixed: ok
+[05:42:08] julia ulsg precision loop shipped f32 vs own f64: FAIL (worst ratio 4.820)
+[05:42:08] julia ulsg precision loop shipped f32 vs reference f64: FAIL (worst ratio 4.820)
+[05:42:08] julia ulsg precision loop shipped mixed vs own f64: PASS (worst ratio 0.350)
+[05:42:08] julia ulsg precision loop shipped mixed vs reference f64: PASS (worst ratio 0.350)
+[05:42:08] julia va data-prep: ok, 4.063 s
+[05:42:08] julia va loop-build f64: ok
+[05:42:08] julia va loop shipped x1 f64: best 0.004 s, check pass (resumed)
+[05:42:08] julia va loop timing x4 f64: best 0.234 s, check pass (resumed)
+[05:42:08] julia va loop-build f32: ok
+[05:42:08] julia va loop shipped x1 f32: best 0.004 s, check rel 1.9e-03 (resumed)
+[05:42:08] julia va loop timing x4 f32: best 0.266 s, check rel 1.0e-04 (resumed)
+[05:42:08] julia va gpu-check-cpu f64: ok
+[05:42:08] julia va gpu-check-cpu f32: ok
+[05:42:08] julia va precision loop shipped f32 vs own f64: PASS (worst ratio 0.395)
+[05:42:08] julia va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.395)
+[05:42:08] julia dv01_25bp data-prep: ok, 2.995 s
+[05:42:08] julia dv01_25bp loop-build f64: ok
+[05:42:08] julia dv01_25bp loop shipped x1 f64: best 0.044 s, check pass (resumed)
+[05:42:08] julia dv01_25bp loop twins1050 x4 f64: best 0.958 s, check pass (resumed)
+[05:42:08] julia dv01_25bp loop-build f32: ok
+[05:42:08] julia dv01_25bp loop shipped x1 f32: best 0.039 s, check rel 1.3e-02 (resumed)
+[05:42:08] julia dv01_25bp loop twins1050 x4 f32: best 0.987 s, check rel 3.5e-02 (resumed)
+[05:42:08] julia dv01_25bp gpu-check-cpu f64: ok
+[05:42:08] julia dv01_25bp f64 device-order totals (gpu-check-cpu, shipped): 1.9e-14 (ok)
+[05:42:08] julia dv01_25bp f64 device-order totals (gpu-check-cpu, twins1050): 1.5e-12 (ok)
+[05:42:08] julia dv01_25bp gpu-check-cpu f32: ok
+[05:42:08] julia dv01_25bp f32 device-order totals (gpu-check-cpu, shipped): 0.0e+00 (ok)
+[05:42:08] julia dv01_25bp f32 device-order totals (gpu-check-cpu, twins1050): 0.0e+00 (ok)
+[05:42:08] julia dv01_25bp precision loop shipped f32 vs own f64: PASS (worst ratio 0.132)
+[05:42:08] julia dv01_25bp precision loop shipped f32 vs reference f64: PASS (worst ratio 0.132)
+[05:42:08] julia dv01_25bp precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.018)
+[05:42:09] julia dv01_25bp precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.018)
+[05:42:09] julia: done in 0.0 min
+[05:42:09] dotnet myga data-prep: ok, 0.109 s
+[05:42:09] dotnet myga loop-build f64: ok
+[05:42:09] dotnet myga loop shipped x1 f64: best 0.004 s, check pass (resumed)
+[05:42:09] dotnet myga loop timing x4 f64: best 0.159 s, check pass (resumed)
+[05:42:09] dotnet myga loop-build f32: ok
+[05:42:09] dotnet myga loop shipped x1 f32: best 0.004 s, check rel 3.4e-05 (resumed)
+[05:42:09] dotnet myga loop timing x4 f32: best 0.143 s, check rel 2.5e-05 (resumed)
+[05:42:09] dotnet myga loop-build mixed: ok
+[05:42:09] dotnet myga loop shipped x1 mixed: best 0.004 s, check rel 2.2e-05 (resumed)
+[05:42:09] dotnet myga loop timing x4 mixed: best 0.143 s, check rel 2.1e-05 (resumed)
+[05:42:09] dotnet myga gpu-check-cpu f64: ok
+[05:42:09] dotnet myga gpu-check-cpu f32: ok
+[05:42:09] dotnet myga gpu-check-cpu mixed: ok
+[05:42:09] dotnet myga precision loop shipped f32 vs own f64: PASS (worst ratio 0.943)
+[05:42:09] dotnet myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.943)
+[05:42:09] dotnet myga precision loop shipped mixed vs own f64: PASS (worst ratio 0.302)
+[05:42:09] dotnet myga precision loop shipped mixed vs reference f64: PASS (worst ratio 0.302)
+[05:42:09] dotnet ulsg data-prep: ok, 0.109 s
+[05:42:09] dotnet ulsg loop-build f64: ok
+[05:42:09] dotnet ulsg loop shipped x1 f64: best 0.003 s, check pass (resumed)
+[05:42:09] dotnet ulsg loop timing x4 f64: best 0.159 s, check pass (resumed)
+[05:42:09] dotnet ulsg loop-build f32: ok
+[05:42:09] dotnet ulsg loop shipped x1 f32: best 0.005 s, check rel 6.7e-03 (resumed)
+[05:42:09] dotnet ulsg loop timing x4 f32: best 0.172 s, check rel 4.9e-04 (resumed)
+[05:42:09] dotnet ulsg loop-build mixed: ok
+[05:42:09] dotnet ulsg loop shipped x1 mixed: best 0.005 s, check rel 1.3e-04 (resumed)
+[05:42:09] dotnet ulsg loop timing x4 mixed: best 0.165 s, check rel 4.8e-05 (resumed)
+[05:42:09] dotnet ulsg gpu-check-cpu f64: ok
+[05:42:09] dotnet ulsg gpu-check-cpu f32: NOT OK ['precision test precision_check.py ulsg f64 f32 (GPU-order outputs on the CPU)']
+[05:42:09] dotnet ulsg gpu-check-cpu mixed: ok
+[05:42:09] dotnet ulsg precision loop shipped f32 vs own f64: FAIL (worst ratio 4.820)
+[05:42:09] dotnet ulsg precision loop shipped f32 vs reference f64: FAIL (worst ratio 4.820)
+[05:42:10] dotnet ulsg precision loop shipped mixed vs own f64: PASS (worst ratio 0.350)
+[05:42:10] dotnet ulsg precision loop shipped mixed vs reference f64: PASS (worst ratio 0.350)
+[05:42:10] dotnet va data-prep: ok, 0.288 s
+[05:42:10] dotnet va loop-build f64: ok
+[05:42:10] dotnet va loop shipped x1 f64: best 0.036 s, check pass (resumed)
+[05:42:10] dotnet va loop timing x4 f64: best 0.472 s, check pass (resumed)
+[05:42:10] dotnet va loop-build f32: ok
+[05:42:10] dotnet va loop shipped x1 f32: best 0.024 s, check rel 1.9e-03 (resumed)
+[05:42:10] dotnet va loop timing x4 f32: best 0.662 s, check rel 1.0e-04 (resumed)
+[05:42:10] dotnet va gpu-check-cpu f64: ok
+[05:42:10] dotnet va gpu-check-cpu f32: ok
+[05:42:10] dotnet va precision loop shipped f32 vs own f64: PASS (worst ratio 0.395)
+[05:42:10] dotnet va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.395)
+[05:42:10] dotnet dv01_25bp data-prep: ok, 0.104 s
+[05:42:10] dotnet dv01_25bp loop-build f64: ok
+[05:42:10] dotnet dv01_25bp loop shipped x1 f64: best 0.111 s, check pass (resumed)
+[05:42:10] dotnet dv01_25bp loop twins1050 x4 f64: best 0.712 s, check pass (resumed)
+[05:42:10] dotnet dv01_25bp loop-build f32: ok
+[05:42:10] dotnet dv01_25bp loop shipped x1 f32: best 0.130 s, check rel 1.3e-02 (resumed)
+[05:42:10] dotnet dv01_25bp loop twins1050 x4 f32: best 0.583 s, check rel 3.5e-02 (resumed)
+[05:42:10] dotnet dv01_25bp gpu-check-cpu f64: ok
+[05:42:10] dotnet dv01_25bp gpu-check-cpu f32: ok
+[05:42:10] dotnet dv01_25bp precision loop shipped f32 vs own f64: PASS (worst ratio 0.132)
+[05:42:10] dotnet dv01_25bp precision loop shipped f32 vs reference f64: PASS (worst ratio 0.132)
+[05:42:11] dotnet dv01_25bp precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.018)
+[05:42:11] dotnet dv01_25bp precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.018)
+[05:42:11] dotnet: done in 0.0 min
+[05:42:11] jax myga data-prep: ok, 0.959 s
+[05:42:11] jax myga loop-build f64: ok
+[05:42:11] jax myga loop shipped x1 f64: best 0.038 s, check pass (resumed)
+[05:42:11] jax myga loop timing x4 f64: best 0.631 s, check pass (resumed)
+[05:42:11] jax myga loop-build f32: ok
+[05:42:11] jax myga loop shipped x1 f32: best 0.031 s, check rel 3.4e-05 (resumed)
+[05:42:11] jax myga loop timing x4 f32: best 0.550 s, check rel 2.5e-05 (resumed)
+[05:42:11] jax myga loop-build mixed: ok
+[05:42:11] jax myga loop shipped x1 mixed: best 0.039 s, check rel 2.2e-05 (resumed)
+[05:42:11] jax myga loop timing x4 mixed: best 0.510 s, check rel 2.1e-05 (resumed)
+[05:42:11] jax myga gpu-check-cpu f64: ok
+[05:42:11] jax myga gpu-check-cpu f32: ok
+[05:42:11] jax myga gpu-check-cpu mixed: ok
+[05:42:11] jax myga precision loop shipped f32 vs own f64: PASS (worst ratio 0.943)
+[05:42:11] jax myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.943)
+[05:42:11] jax myga precision loop shipped mixed vs own f64: PASS (worst ratio 0.302)
+[05:42:11] jax myga precision loop shipped mixed vs reference f64: PASS (worst ratio 0.302)
+[05:42:11] jax ulsg data-prep: ok, 0.181 s
+[05:42:11] jax ulsg loop-build f64: ok
+[05:42:11] jax ulsg loop shipped x1 f64: best 0.059 s, check pass (resumed)
+[05:42:11] jax ulsg loop timing x4 f64: best 0.625 s, check pass (resumed)
+[05:42:11] jax ulsg loop-build f32: ok
+[05:42:11] jax ulsg loop shipped x1 f32: best 0.044 s, check rel 7.0e-03 (resumed)
+[05:42:11] jax ulsg loop timing x4 f32: best 0.523 s, check rel 5.0e-04 (resumed)
+[05:42:11] jax ulsg loop-build mixed: ok
+[05:42:11] jax ulsg loop shipped x1 mixed: best 0.047 s, check rel 1.3e-04 (resumed)
+[05:42:11] jax ulsg loop timing x4 mixed: best 0.480 s, check rel 4.8e-05 (resumed)
+[05:42:11] jax ulsg gpu-check-cpu f64: ok
+[05:42:11] jax ulsg gpu-check-cpu f32: ok
+[05:42:11] jax ulsg gpu-check-cpu mixed: ok
+[05:42:12] jax ulsg precision loop shipped f32 vs own f64: FAIL (worst ratio 4.820)
+[05:42:12] jax ulsg precision loop shipped f32 vs reference f64: FAIL (worst ratio 4.820)
+[05:42:12] jax ulsg precision loop shipped mixed vs own f64: PASS (worst ratio 0.348)
+[05:42:12] jax ulsg precision loop shipped mixed vs reference f64: PASS (worst ratio 0.348)
+[05:42:12] jax va data-prep: ok, 0.272 s
+[05:42:12] jax va loop-build f64: ok
+[05:42:12] jax va loop shipped x1 f64: best 0.173 s, check pass (resumed)
+[05:42:12] jax va loop timing x4 f64: best 1.680 s, check pass (resumed)
+[05:42:12] jax va loop-build f32: ok
+[05:42:12] jax va loop shipped x1 f32: best 0.156 s, check rel 1.9e-03 (resumed)
+[05:42:12] jax va loop timing x4 f32: best 1.520 s, check rel 1.0e-04 (resumed)
+[05:42:12] jax va gpu-check-cpu f64: ok
+[05:42:12] jax va gpu-check-cpu f32: ok
+[05:42:12] jax va precision loop shipped f32 vs own f64: PASS (worst ratio 0.395)
+[05:42:12] jax va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.395)
+[05:42:12] jax dv01_25bp data-prep: ok, 0.237 s
+[05:42:12] jax dv01_25bp loop-build f64: ok
+[05:42:12] jax dv01_25bp loop shipped x1 f64: best 1.737 s, check pass; device-order total 2.9e-14 (ok) (resumed)
+[05:42:12] jax dv01_25bp loop twins1050 x4 f64: best 4.591 s, check pass; device-order total 1.2e-12 (ok) (resumed)
+[05:42:12] jax dv01_25bp loop-build f32: ok
+[05:42:12] jax dv01_25bp loop shipped x1 f32: best 1.566 s, check rel 1.3e-02; device-order total 0.0e+00 (ok) (resumed)
+[05:42:12] jax dv01_25bp loop twins1050 x4 f32: best 3.436 s, check rel 3.5e-02; device-order total 0.0e+00 (ok) (resumed)
+[05:42:12] jax dv01_25bp gpu-check-cpu f64: ok
+[05:42:12] jax dv01_25bp f64 device-order totals (gpu-check-cpu, shipped): 2.9e-14 (ok)
+[05:42:12] jax dv01_25bp f64 device-order totals (gpu-check-cpu, twins1050): 1.2e-12 (ok)
+[05:42:12] jax dv01_25bp gpu-check-cpu f32: ok
+[05:42:12] jax dv01_25bp f32 device-order totals (gpu-check-cpu, shipped): 0.0e+00 (ok)
+[05:42:12] jax dv01_25bp f32 device-order totals (gpu-check-cpu, twins1050): 0.0e+00 (ok)
+[05:42:12] jax dv01_25bp precision loop shipped f32 vs own f64: PASS (worst ratio 0.136)
+[05:42:13] jax dv01_25bp precision loop shipped f32 vs reference f64: PASS (worst ratio 0.136)
+[05:42:13] jax dv01_25bp precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.027)
+[05:42:13] jax dv01_25bp precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.027)
+[05:42:13] jax: done in 0.0 min
+[05:42:13] done in 0.9 min: <dry-run>/summary.md, and per platform <dry-run>/<platform>/results.md
+[05:42:39] stage quick; machine: {"date_utc": "2026-12-10T05:42:39+00:00", "os": "Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39", "python": "3.13.18", "logical_cpus": 4, "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz", "nvidia_smi": "not available (FileNotFoundError)", "nvidia_smi_cuda": null, "numpy": "2.5.3", "cupy": "not available (ModuleNotFoundError)", "cuda.bindings": "not available (ModuleNotFoundError)"}
+[05:42:39] julia dv01_25bp data-prep: ok, 2.995 s
+[05:42:39] julia dv01_25bp loop-build f64: ok
+[05:42:39] julia dv01_25bp loop shipped x1 f64: best 0.044 s, check pass (resumed)
+[05:42:57] julia dv01_25bp loop twins1050 x1 f64: best 3.638 s, check pass
+[05:42:57] julia dv01_25bp loop-build f32: ok
+[05:42:57] julia dv01_25bp loop shipped x1 f32: best 0.039 s, check rel 1.3e-02 (resumed)
+[05:43:15] julia dv01_25bp loop twins1050 x1 f32: best 3.703 s, check rel 3.5e-02
+[05:43:15] julia: done in 0.6 min
+[05:43:15] done in 0.6 min: <dry-run>/summary.md, and per platform <dry-run>/<platform>/results.md
+[05:43:23] stage quick; machine: {"date_utc": "2026-12-10T05:43:22+00:00", "os": "Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39", "python": "3.13.18", "logical_cpus": 4, "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz", "nvidia_smi": "not available (FileNotFoundError)", "nvidia_smi_cuda": null, "numpy": "2.5.3", "cupy": "not available (ModuleNotFoundError)", "cuda.bindings": "not available (ModuleNotFoundError)"}
+[05:43:23] rust myga data-prep: ok, 0.004 s
+[05:43:23] rust myga loop-build f64: ok
+[05:43:23] rust myga loop shipped x1 f64: best 0.001 s, check pass (resumed)
+[05:43:23] rust myga loop timing x4 f64: best 0.153 s, check pass (resumed)
+[05:43:23] rust myga loop-build f32: ok
+[05:43:23] rust myga loop shipped x1 f32: best 0.002 s, check rel 3.4e-05 (resumed)
+[05:43:23] rust myga loop timing x4 f32: best 0.119 s, check rel 2.5e-05 (resumed)
+[05:43:23] rust myga loop-build mixed: ok
+[05:43:23] rust myga loop shipped x1 mixed: best 0.001 s, check rel 2.2e-05 (resumed)
+[05:43:23] rust myga loop timing x4 mixed: best 0.125 s, check rel 2.1e-05 (resumed)
+[05:43:23] rust myga gpu-check-cpu f64: ok
+[05:43:23] rust myga gpu-check-cpu f32: ok
+[05:43:23] rust myga gpu-check-cpu mixed: ok
+[05:43:23] rust myga precision loop shipped f32 vs own f64: PASS (worst ratio 0.943)
+[05:43:23] rust myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.943)
+[05:43:23] rust myga precision loop shipped mixed vs own f64: PASS (worst ratio 0.302)
+[05:43:23] rust myga precision loop shipped mixed vs reference f64: PASS (worst ratio 0.302)
+[05:43:23] rust ulsg data-prep: ok, 0.004 s
+[05:43:23] rust ulsg loop-build f64: ok
+[05:43:23] rust ulsg loop shipped x1 f64: best 0.001 s, check pass (resumed)
+[05:43:23] rust ulsg loop timing x4 f64: best 0.118 s, check pass (resumed)
+[05:43:23] rust ulsg loop-build f32: ok
+[05:43:23] rust ulsg loop shipped x1 f32: best 0.001 s, check rel 6.7e-03 (resumed)
+[05:43:23] rust ulsg loop timing x4 f32: best 0.112 s, check rel 4.9e-04 (resumed)
+[05:43:23] rust ulsg loop-build mixed: ok
+[05:43:23] rust ulsg loop shipped x1 mixed: best 0.001 s, check rel 1.3e-04 (resumed)
+[05:43:23] rust ulsg loop timing x4 mixed: best 0.110 s, check rel 4.8e-05 (resumed)
+[05:43:23] rust ulsg gpu-check-cpu f64: ok
+[05:43:28] rust ulsg gpu-check-cpu f32: NOT OK ['precision-test']
+[05:43:28] rust ulsg gpu-check-cpu mixed: ok
+[05:43:28] rust ulsg precision loop shipped f32 vs own f64: FAIL (worst ratio 4.820)
+[05:43:28] rust ulsg precision loop shipped f32 vs reference f64: FAIL (worst ratio 4.820)
+[05:43:28] rust ulsg precision loop shipped mixed vs own f64: PASS (worst ratio 0.350)
+[05:43:28] rust ulsg precision loop shipped mixed vs reference f64: PASS (worst ratio 0.350)
+[05:43:28] rust va data-prep: ok, 0.008 s
+[05:43:28] rust va loop-build f64: ok
+[05:43:28] rust va loop shipped x1 f64: best 0.007 s, check pass (resumed)
+[05:43:28] rust va loop timing x4 f64: best 0.272 s, check pass (resumed)
+[05:43:28] rust va loop-build f32: ok
+[05:43:28] rust va loop shipped x1 f32: best 0.004 s, check rel 1.9e-03 (resumed)
+[05:43:28] rust va loop timing x4 f32: best 0.211 s, check rel 1.0e-04 (resumed)
+[05:43:28] rust va gpu-check-cpu f64: ok
+[05:43:28] rust va gpu-check-cpu f32: ok
+[05:43:28] rust va precision loop shipped f32 vs own f64: PASS (worst ratio 0.395)
+[05:43:29] rust va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.395)
+[05:43:29] rust dv01_25bp data-prep: ok, 0.004 s
+[05:43:29] rust dv01_25bp loop-build f64: ok
+[05:43:29] rust dv01_25bp loop shipped x1 f64: best 0.039 s, check pass (resumed)
+[05:43:29] rust dv01_25bp loop twins1050 x4 f64: best 0.816 s, check pass (resumed)
+[05:43:29] rust dv01_25bp loop-build f32: ok
+[05:43:29] rust dv01_25bp loop shipped x1 f32: best 0.027 s, check rel 1.3e-02 (resumed)
+[05:43:29] rust dv01_25bp loop twins1050 x4 f32: best 0.594 s, check rel 3.5e-02 (resumed)
+[05:43:29] rust dv01_25bp gpu-check-cpu f64: ok
+[05:43:29] rust dv01_25bp f64 device-order totals (gpu-check-cpu, shipped): 8.8e-14 (ok)
+[05:43:29] rust dv01_25bp f64 device-order totals (gpu-check-cpu, twins1050): 1.1e-12 (ok)
+[05:43:29] rust dv01_25bp gpu-check-cpu f32: ok
+[05:43:29] rust dv01_25bp f32 device-order totals (gpu-check-cpu, shipped): 0.0e+00 (ok)
+[05:43:29] rust dv01_25bp f32 device-order totals (gpu-check-cpu, twins1050): 0.0e+00 (ok)
+[05:43:29] rust dv01_25bp precision loop shipped f32 vs own f64: PASS (worst ratio 0.132)
+[05:43:29] rust dv01_25bp precision loop shipped f32 vs reference f64: PASS (worst ratio 0.132)
+[05:43:29] rust dv01_25bp precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.018)
+[05:43:29] rust dv01_25bp precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.018)
+[05:43:29] rust: done in 0.1 min
+[05:43:29] cpp myga data-prep: ok, 0.001 s
+[05:43:29] cpp myga loop-build f64: ok
+[05:43:29] cpp myga loop shipped x1 f64: best 0.001 s, check pass (resumed)
+[05:43:29] cpp myga loop timing x4 f64: best 0.141 s, check pass (resumed)
+[05:43:29] cpp myga loop-build f32: ok
+[05:43:29] cpp myga loop shipped x1 f32: best 0.001 s, check rel 3.4e-05 (resumed)
+[05:43:29] cpp myga loop timing x4 f32: best 0.116 s, check rel 2.5e-05 (resumed)
+[05:43:29] cpp myga loop-build mixed: ok
+[05:43:29] cpp myga loop shipped x1 mixed: best 0.002 s, check rel 2.2e-05 (resumed)
+[05:43:29] cpp myga loop timing x4 mixed: best 0.146 s, check rel 2.1e-05 (resumed)
+[05:43:29] cpp myga gpu-check-cpu f64: ok
+[05:43:29] cpp myga gpu-check-cpu f32: ok
+[05:43:29] cpp myga gpu-check-cpu mixed: ok
+[05:43:29] cpp myga precision loop shipped f32 vs own f64: PASS (worst ratio 0.943)
+[05:43:29] cpp myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.943)
+[05:43:29] cpp myga precision loop shipped mixed vs own f64: PASS (worst ratio 0.302)
+[05:43:29] cpp myga precision loop shipped mixed vs reference f64: PASS (worst ratio 0.302)
+[05:43:29] cpp ulsg data-prep: ok, 0.001 s
+[05:43:29] cpp ulsg loop-build f64: ok
+[05:43:29] cpp ulsg loop shipped x1 f64: best 0.001 s, check pass (resumed)
+[05:43:29] cpp ulsg loop timing x4 f64: best 0.127 s, check pass (resumed)
+[05:43:29] cpp ulsg loop-build f32: ok
+[05:43:29] cpp ulsg loop shipped x1 f32: best 0.000 s, check rel 6.7e-03 (resumed)
+[05:43:29] cpp ulsg loop timing x4 f32: best 0.093 s, check rel 4.9e-04 (resumed)
+[05:43:29] cpp ulsg loop-build mixed: ok
+[05:43:29] cpp ulsg loop shipped x1 mixed: best 0.000 s, check rel 1.3e-04 (resumed)
+[05:43:29] cpp ulsg loop timing x4 mixed: best 0.091 s, check rel 4.8e-05 (resumed)
+[05:43:29] cpp ulsg gpu-check-cpu f64: ok
+[05:43:29] cpp ulsg gpu-check-cpu f32: NOT OK ["precision test f32 vs this back end's f64 (GPU order, CPU run)"]
+[05:43:29] cpp ulsg gpu-check-cpu mixed: ok
+[05:43:30] cpp ulsg precision loop shipped f32 vs own f64: FAIL (worst ratio 4.820)
+[05:43:30] cpp ulsg precision loop shipped f32 vs reference f64: FAIL (worst ratio 4.820)
+[05:43:30] cpp ulsg precision loop shipped mixed vs own f64: PASS (worst ratio 0.350)
+[05:43:30] cpp ulsg precision loop shipped mixed vs reference f64: PASS (worst ratio 0.350)
+[05:43:30] cpp va data-prep: ok, 0.003 s
+[05:43:30] cpp va loop-build f64: ok
+[05:43:30] cpp va loop shipped x1 f64: best 0.004 s, check pass (resumed)
+[05:43:30] cpp va loop timing x4 f64: best 0.235 s, check pass (resumed)
+[05:43:30] cpp va loop-build f32: ok
+[05:43:30] cpp va loop shipped x1 f32: best 0.004 s, check rel 1.9e-03 (resumed)
+[05:43:30] cpp va loop timing x4 f32: best 0.250 s, check rel 1.0e-04 (resumed)
+[05:43:30] cpp va gpu-check-cpu f64: ok
+[05:43:30] cpp va gpu-check-cpu f32: ok
+[05:43:30] cpp va precision loop shipped f32 vs own f64: PASS (worst ratio 0.395)
+[05:43:30] cpp va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.395)
+[05:43:30] cpp dv01_25bp data-prep: ok, 0.002 s
+[05:43:30] cpp dv01_25bp loop-build f64: ok
+[05:43:30] cpp dv01_25bp loop shipped x1 f64: best 0.035 s, check pass (resumed)
+[05:43:30] cpp dv01_25bp loop twins1050 x4 f64: best 0.906 s, check pass (resumed)
+[05:43:30] cpp dv01_25bp loop-build f32: ok
+[05:43:30] cpp dv01_25bp loop shipped x1 f32: best 0.023 s, check rel 1.3e-02 (resumed)
+[05:43:30] cpp dv01_25bp loop twins1050 x4 f32: best 0.519 s, check rel 3.5e-02 (resumed)
+[05:43:30] cpp dv01_25bp gpu-check-cpu f64: ok
+[05:43:30] cpp dv01_25bp gpu-check-cpu f32: ok
+[05:43:30] cpp dv01_25bp precision loop shipped f32 vs own f64: PASS (worst ratio 0.132)
+[05:43:30] cpp dv01_25bp precision loop shipped f32 vs reference f64: PASS (worst ratio 0.132)
+[05:43:30] cpp dv01_25bp precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.018)
+[05:43:30] cpp dv01_25bp precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.018)
+[05:43:30] cpp: done in 0.0 min
+[05:43:30] codon myga data-prep: ok, 0.016 s
+[05:43:30] codon myga loop-build f64: ok
+[05:43:30] codon myga loop shipped x1 f64: best 0.003 s, check pass (resumed)
+[05:43:30] codon myga loop timing x4 f64: best 0.152 s, check pass (resumed)
+[05:43:30] codon myga loop-build f32: ok
+[05:43:30] codon myga loop shipped x1 f32: best 0.001 s, check rel 3.4e-05 (resumed)
+[05:43:30] codon myga loop timing x4 f32: best 0.115 s, check rel 2.5e-05 (resumed)
+[05:43:30] codon myga loop-build mixed: ok
+[05:43:30] codon myga loop shipped x1 mixed: best 0.001 s, check rel 2.2e-05 (resumed)
+[05:43:30] codon myga loop timing x4 mixed: best 0.132 s, check rel 2.1e-05 (resumed)
+[05:43:30] codon myga gpu-check-cpu f64: ok
+[05:43:30] codon myga gpu-check-cpu f32: ok
+[05:43:30] codon myga gpu-check-cpu mixed: ok
+[05:43:31] codon myga precision loop shipped f32 vs own f64: PASS (worst ratio 0.943)
+[05:43:31] codon myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.943)
+[05:43:31] codon myga precision loop shipped mixed vs own f64: PASS (worst ratio 0.302)
+[05:43:31] codon myga precision loop shipped mixed vs reference f64: PASS (worst ratio 0.302)
+[05:43:31] codon ulsg data-prep: ok, 0.009 s
+[05:43:31] codon ulsg loop-build f64: ok
+[05:43:31] codon ulsg loop shipped x1 f64: best 0.001 s, check pass (resumed)
+[05:43:31] codon ulsg loop timing x4 f64: best 0.128 s, check pass (resumed)
+[05:43:31] codon ulsg loop-build f32: ok
+[05:43:31] codon ulsg loop shipped x1 f32: best 0.001 s, check rel 6.7e-03 (resumed)
+[05:43:31] codon ulsg loop timing x4 f32: best 0.081 s, check rel 4.9e-04 (resumed)
+[05:43:31] codon ulsg loop-build mixed: ok
+[05:43:31] codon ulsg loop shipped x1 mixed: best 0.001 s, check rel 1.3e-04 (resumed)
+[05:43:31] codon ulsg loop timing x4 mixed: best 0.087 s, check rel 4.8e-05 (resumed)
+[05:43:31] codon ulsg gpu-check-cpu f64: ok
+[05:43:31] codon ulsg gpu-check-cpu f32: NOT OK ['precision test: CPU-run kernel f32 against CPU-run kernel f64']
+[05:43:31] codon ulsg gpu-check-cpu mixed: ok
+[05:43:31] codon ulsg precision loop shipped f32 vs own f64: FAIL (worst ratio 4.820)
+[05:43:31] codon ulsg precision loop shipped f32 vs reference f64: FAIL (worst ratio 4.820)
+[05:43:31] codon ulsg precision loop shipped mixed vs own f64: PASS (worst ratio 0.350)
+[05:43:31] codon ulsg precision loop shipped mixed vs reference f64: PASS (worst ratio 0.350)
+[05:43:31] codon va data-prep: ok, 0.015 s
+[05:43:31] codon va loop-build f64: ok
+[05:43:31] codon va loop shipped x1 f64: best 0.006 s, check pass (resumed)
+[05:43:31] codon va loop timing x4 f64: best 0.164 s, check pass (resumed)
+[05:43:31] codon va loop-build f32: ok
+[05:43:31] codon va loop shipped x1 f32: best 0.005 s, check rel 1.9e-03 (resumed)
+[05:43:31] codon va loop timing x4 f32: best 0.149 s, check rel 1.0e-04 (resumed)
+[05:43:31] codon va gpu-check-cpu f64: ok
+[05:43:31] codon va gpu-check-cpu f32: ok
+[05:43:31] codon va precision loop shipped f32 vs own f64: PASS (worst ratio 0.395)
+[05:43:31] codon va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.395)
+[05:43:31] codon dv01_25bp data-prep: ok, 0.010 s
+[05:43:31] codon dv01_25bp loop-build f64: ok
+[05:43:31] codon dv01_25bp loop shipped x1 f64: best 0.037 s, check pass (resumed)
+[05:43:31] codon dv01_25bp loop twins1050 x4 f64: best 0.880 s, check pass (resumed)
+[05:43:31] codon dv01_25bp loop-build f32: ok
+[05:43:31] codon dv01_25bp loop shipped x1 f32: best 0.026 s, check rel 1.3e-02 (resumed)
+[05:43:31] codon dv01_25bp loop twins1050 x4 f32: best 0.665 s, check rel 3.5e-02 (resumed)
+[05:43:31] codon dv01_25bp gpu-check-cpu f64: ok
+[05:43:31] codon dv01_25bp gpu-check-cpu f32: ok
+[05:43:32] codon dv01_25bp precision loop shipped f32 vs own f64: PASS (worst ratio 0.132)
+[05:43:32] codon dv01_25bp precision loop shipped f32 vs reference f64: PASS (worst ratio 0.132)
+[05:43:32] codon dv01_25bp precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.018)
+[05:43:32] codon dv01_25bp precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.018)
+[05:43:32] codon: done in 0.0 min
+[05:43:32] mojo myga data-prep: ok, 0.011 s
+[05:43:32] mojo myga loop-build f64: ok
+[05:43:32] mojo myga loop shipped x1 f64: best 0.001 s, check pass (resumed)
+[05:43:32] mojo myga loop timing x4 f64: best 0.169 s, check pass (resumed)
+[05:43:32] mojo myga loop-build f32: ok
+[05:43:32] mojo myga loop shipped x1 f32: best 0.001 s, check rel 3.4e-05 (resumed)
+[05:43:32] mojo myga loop timing x4 f32: best 0.133 s, check rel 2.5e-05 (resumed)
+[05:43:32] mojo myga loop-build mixed: ok
+[05:43:32] mojo myga loop shipped x1 mixed: best 0.001 s, check rel 2.2e-05 (resumed)
+[05:43:32] mojo myga loop timing x4 mixed: best 0.140 s, check rel 2.1e-05 (resumed)
+[05:43:32] mojo myga gpu-check-cpu f64: ok
+[05:43:32] mojo myga gpu-check-cpu f32: ok
+[05:43:32] mojo myga gpu-check-cpu mixed: ok
+[05:43:32] mojo myga precision loop shipped f32 vs own f64: PASS (worst ratio 0.943)
+[05:43:32] mojo myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.943)
+[05:43:32] mojo myga precision loop shipped mixed vs own f64: PASS (worst ratio 0.302)
+[05:43:32] mojo myga precision loop shipped mixed vs reference f64: PASS (worst ratio 0.302)
+[05:43:32] mojo ulsg data-prep: ok, 0.010 s
+[05:43:32] mojo ulsg loop-build f64: ok
+[05:43:32] mojo ulsg loop shipped x1 f64: best 0.001 s, check pass (resumed)
+[05:43:32] mojo ulsg loop timing x4 f64: best 0.138 s, check pass (resumed)
+[05:43:32] mojo ulsg loop-build f32: ok
+[05:43:32] mojo ulsg loop shipped x1 f32: best 0.000 s, check rel 6.7e-03 (resumed)
+[05:43:32] mojo ulsg loop timing x4 f32: best 0.088 s, check rel 4.9e-04 (resumed)
+[05:43:32] mojo ulsg loop-build mixed: ok
+[05:43:32] mojo ulsg loop shipped x1 mixed: best 0.000 s, check rel 1.3e-04 (resumed)
+[05:43:32] mojo ulsg loop timing x4 mixed: best 0.089 s, check rel 4.8e-05 (resumed)
+[05:43:32] mojo ulsg gpu-check-cpu f64: ok
+[05:43:32] mojo ulsg gpu-check-cpu f32: ok
+[05:43:32] mojo ulsg gpu-check-cpu mixed: ok
+[05:43:32] mojo ulsg precision loop shipped f32 vs own f64: FAIL (worst ratio 4.820)
+[05:43:32] mojo ulsg precision loop shipped f32 vs reference f64: FAIL (worst ratio 4.820)
+[05:43:33] mojo ulsg precision loop shipped mixed vs own f64: PASS (worst ratio 0.350)
+[05:43:33] mojo ulsg precision loop shipped mixed vs reference f64: PASS (worst ratio 0.350)
+[05:43:33] mojo va data-prep: ok, 0.017 s
+[05:43:33] mojo va loop-build f64: ok
+[05:43:33] mojo va loop shipped x1 f64: best 0.003 s, check pass (resumed)
+[05:43:33] mojo va loop timing x4 f64: best 0.191 s, check pass (resumed)
+[05:43:33] mojo va loop-build f32: ok
+[05:43:33] mojo va loop shipped x1 f32: best 0.003 s, check rel 1.9e-03 (resumed)
+[05:43:33] mojo va loop timing x4 f32: best 0.164 s, check rel 1.0e-04 (resumed)
+[05:43:33] mojo va gpu-check-cpu f64: ok
+[05:43:33] mojo va gpu-check-cpu f32: ok
+[05:43:33] mojo va precision loop shipped f32 vs own f64: PASS (worst ratio 0.395)
+[05:43:33] mojo va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.395)
+[05:43:33] mojo dv01_25bp data-prep: ok, 0.054 s
+[05:43:33] mojo dv01_25bp loop-build f64: ok
+[05:43:33] mojo dv01_25bp loop shipped x1 f64: best 0.041 s, check pass (resumed)
+[05:43:33] mojo dv01_25bp loop twins1050 x4 f64: best 0.954 s, check pass (resumed)
+[05:43:33] mojo dv01_25bp loop-build f32: ok
+[05:43:33] mojo dv01_25bp loop shipped x1 f32: best 0.039 s, check rel 1.3e-02 (resumed)
+[05:43:33] mojo dv01_25bp loop twins1050 x4 f32: best 0.625 s, check rel 3.5e-02 (resumed)
+[05:43:33] mojo dv01_25bp gpu-check-cpu f64: ok
+[05:43:33] mojo dv01_25bp f64 device-order totals (gpu-check-cpu, shipped): 8.8e-14 (ok)
+[05:43:33] mojo dv01_25bp f64 device-order totals (gpu-check-cpu, twins1050): 1.1e-12 (ok)
+[05:43:33] mojo dv01_25bp gpu-check-cpu f32: ok
+[05:43:33] mojo dv01_25bp f32 device-order totals (gpu-check-cpu, shipped): 0.0e+00 (ok)
+[05:43:33] mojo dv01_25bp f32 device-order totals (gpu-check-cpu, twins1050): 0.0e+00 (ok)
+[05:43:33] mojo dv01_25bp precision loop shipped f32 vs own f64: PASS (worst ratio 0.132)
+[05:43:33] mojo dv01_25bp precision loop shipped f32 vs reference f64: PASS (worst ratio 0.132)
+[05:43:33] mojo dv01_25bp precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.018)
+[05:43:33] mojo dv01_25bp precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.018)
+[05:43:33] mojo: done in 0.0 min
+[05:43:33] julia myga data-prep: ok, 3.177 s
+[05:43:33] julia myga loop-build f64: ok
+[05:43:33] julia myga loop shipped x1 f64: best 0.001 s, check pass (resumed)
+[05:43:33] julia myga loop timing x4 f64: best 0.200 s, check pass (resumed)
+[05:43:33] julia myga loop-build f32: ok
+[05:43:33] julia myga loop shipped x1 f32: best 0.001 s, check rel 3.4e-05 (resumed)
+[05:43:33] julia myga loop timing x4 f32: best 0.192 s, check rel 2.5e-05 (resumed)
+[05:43:33] julia myga loop-build mixed: ok
+[05:43:33] julia myga loop shipped x1 mixed: best 0.001 s, check rel 2.2e-05 (resumed)
+[05:43:33] julia myga loop timing x4 mixed: best 0.214 s, check rel 2.1e-05 (resumed)
+[05:43:33] julia myga gpu-check-cpu f64: ok
+[05:43:33] julia myga gpu-check-cpu f32: ok
+[05:43:33] julia myga gpu-check-cpu mixed: ok
+[05:43:33] julia myga precision loop shipped f32 vs own f64: PASS (worst ratio 0.943)
+[05:43:34] julia myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.943)
+[05:43:34] julia myga precision loop shipped mixed vs own f64: PASS (worst ratio 0.302)
+[05:43:34] julia myga precision loop shipped mixed vs reference f64: PASS (worst ratio 0.302)
+[05:43:34] julia ulsg data-prep: ok, 2.440 s
+[05:43:34] julia ulsg loop-build f64: ok
+[05:43:34] julia ulsg loop shipped x1 f64: best 0.001 s, check pass (resumed)
+[05:43:34] julia ulsg loop timing x4 f64: best 0.164 s, check pass (resumed)
+[05:43:34] julia ulsg loop-build f32: ok
+[05:43:34] julia ulsg loop shipped x1 f32: best 0.001 s, check rel 6.7e-03 (resumed)
+[05:43:34] julia ulsg loop timing x4 f32: best 0.140 s, check rel 4.9e-04 (resumed)
+[05:43:34] julia ulsg loop-build mixed: ok
+[05:43:34] julia ulsg loop shipped x1 mixed: best 0.001 s, check rel 1.3e-04 (resumed)
+[05:43:34] julia ulsg loop timing x4 mixed: best 0.153 s, check rel 4.8e-05 (resumed)
+[05:43:34] julia ulsg gpu-check-cpu f64: ok
+[05:43:34] julia ulsg gpu-check-cpu f32: ok
+[05:43:34] julia ulsg gpu-check-cpu mixed: ok
+[05:43:34] julia ulsg precision loop shipped f32 vs own f64: FAIL (worst ratio 4.820)
+[05:43:34] julia ulsg precision loop shipped f32 vs reference f64: FAIL (worst ratio 4.820)
+[05:43:34] julia ulsg precision loop shipped mixed vs own f64: PASS (worst ratio 0.350)
+[05:43:34] julia ulsg precision loop shipped mixed vs reference f64: PASS (worst ratio 0.350)
+[05:43:34] julia va data-prep: ok, 4.063 s
+[05:43:34] julia va loop-build f64: ok
+[05:43:34] julia va loop shipped x1 f64: best 0.004 s, check pass (resumed)
+[05:43:34] julia va loop timing x4 f64: best 0.234 s, check pass (resumed)
+[05:43:34] julia va loop-build f32: ok
+[05:43:34] julia va loop shipped x1 f32: best 0.004 s, check rel 1.9e-03 (resumed)
+[05:43:34] julia va loop timing x4 f32: best 0.266 s, check rel 1.0e-04 (resumed)
+[05:43:34] julia va gpu-check-cpu f64: ok
+[05:43:34] julia va gpu-check-cpu f32: ok
+[05:43:34] julia va precision loop shipped f32 vs own f64: PASS (worst ratio 0.395)
+[05:43:34] julia va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.395)
+[05:43:34] julia dv01_25bp data-prep: ok, 2.995 s
+[05:43:34] julia dv01_25bp loop-build f64: ok
+[05:43:34] julia dv01_25bp loop shipped x1 f64: best 0.044 s, check pass (resumed)
+[05:43:34] julia dv01_25bp loop twins1050 x4 f64: best 0.958 s, check pass (resumed)
+[05:43:34] julia dv01_25bp loop-build f32: ok
+[05:43:34] julia dv01_25bp loop shipped x1 f32: best 0.039 s, check rel 1.3e-02 (resumed)
+[05:43:34] julia dv01_25bp loop twins1050 x4 f32: best 0.987 s, check rel 3.5e-02 (resumed)
+[05:43:34] julia dv01_25bp gpu-check-cpu f64: ok
+[05:43:34] julia dv01_25bp f64 device-order totals (gpu-check-cpu, shipped): 1.9e-14 (ok)
+[05:43:34] julia dv01_25bp f64 device-order totals (gpu-check-cpu, twins1050): 1.5e-12 (ok)
+[05:43:34] julia dv01_25bp gpu-check-cpu f32: ok
+[05:43:34] julia dv01_25bp f32 device-order totals (gpu-check-cpu, shipped): 0.0e+00 (ok)
+[05:43:34] julia dv01_25bp f32 device-order totals (gpu-check-cpu, twins1050): 0.0e+00 (ok)
+[05:43:35] julia dv01_25bp precision loop shipped f32 vs own f64: PASS (worst ratio 0.132)
+[05:43:35] julia dv01_25bp precision loop shipped f32 vs reference f64: PASS (worst ratio 0.132)
+[05:43:35] julia dv01_25bp precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.018)
+[05:43:35] julia dv01_25bp precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.018)
+[05:43:35] julia: done in 0.0 min
+[05:43:35] dotnet myga data-prep: ok, 0.109 s
+[05:43:35] dotnet myga loop-build f64: ok
+[05:43:35] dotnet myga loop shipped x1 f64: best 0.004 s, check pass (resumed)
+[05:43:35] dotnet myga loop timing x4 f64: best 0.159 s, check pass (resumed)
+[05:43:35] dotnet myga loop-build f32: ok
+[05:43:35] dotnet myga loop shipped x1 f32: best 0.004 s, check rel 3.4e-05 (resumed)
+[05:43:35] dotnet myga loop timing x4 f32: best 0.143 s, check rel 2.5e-05 (resumed)
+[05:43:35] dotnet myga loop-build mixed: ok
+[05:43:35] dotnet myga loop shipped x1 mixed: best 0.004 s, check rel 2.2e-05 (resumed)
+[05:43:35] dotnet myga loop timing x4 mixed: best 0.143 s, check rel 2.1e-05 (resumed)
+[05:43:35] dotnet myga gpu-check-cpu f64: ok
+[05:43:35] dotnet myga gpu-check-cpu f32: ok
+[05:43:35] dotnet myga gpu-check-cpu mixed: ok
+[05:43:35] dotnet myga precision loop shipped f32 vs own f64: PASS (worst ratio 0.943)
+[05:43:35] dotnet myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.943)
+[05:43:35] dotnet myga precision loop shipped mixed vs own f64: PASS (worst ratio 0.302)
+[05:43:35] dotnet myga precision loop shipped mixed vs reference f64: PASS (worst ratio 0.302)
+[05:43:35] dotnet ulsg data-prep: ok, 0.109 s
+[05:43:35] dotnet ulsg loop-build f64: ok
+[05:43:35] dotnet ulsg loop shipped x1 f64: best 0.003 s, check pass (resumed)
+[05:43:35] dotnet ulsg loop timing x4 f64: best 0.159 s, check pass (resumed)
+[05:43:35] dotnet ulsg loop-build f32: ok
+[05:43:35] dotnet ulsg loop shipped x1 f32: best 0.005 s, check rel 6.7e-03 (resumed)
+[05:43:35] dotnet ulsg loop timing x4 f32: best 0.172 s, check rel 4.9e-04 (resumed)
+[05:43:35] dotnet ulsg loop-build mixed: ok
+[05:43:35] dotnet ulsg loop shipped x1 mixed: best 0.005 s, check rel 1.3e-04 (resumed)
+[05:43:35] dotnet ulsg loop timing x4 mixed: best 0.165 s, check rel 4.8e-05 (resumed)
+[05:43:35] dotnet ulsg gpu-check-cpu f64: ok
+[05:43:35] dotnet ulsg gpu-check-cpu f32: NOT OK ['precision test precision_check.py ulsg f64 f32 (GPU-order outputs on the CPU)']
+[05:43:35] dotnet ulsg gpu-check-cpu mixed: ok
+[05:43:35] dotnet ulsg precision loop shipped f32 vs own f64: FAIL (worst ratio 4.820)
+[05:43:36] dotnet ulsg precision loop shipped f32 vs reference f64: FAIL (worst ratio 4.820)
+[05:43:36] dotnet ulsg precision loop shipped mixed vs own f64: PASS (worst ratio 0.350)
+[05:43:36] dotnet ulsg precision loop shipped mixed vs reference f64: PASS (worst ratio 0.350)
+[05:43:36] dotnet va data-prep: ok, 0.288 s
+[05:43:36] dotnet va loop-build f64: ok
+[05:43:36] dotnet va loop shipped x1 f64: best 0.036 s, check pass (resumed)
+[05:43:36] dotnet va loop timing x4 f64: best 0.472 s, check pass (resumed)
+[05:43:36] dotnet va loop-build f32: ok
+[05:43:36] dotnet va loop shipped x1 f32: best 0.024 s, check rel 1.9e-03 (resumed)
+[05:43:36] dotnet va loop timing x4 f32: best 0.662 s, check rel 1.0e-04 (resumed)
+[05:43:36] dotnet va gpu-check-cpu f64: ok
+[05:43:36] dotnet va gpu-check-cpu f32: ok
+[05:43:36] dotnet va precision loop shipped f32 vs own f64: PASS (worst ratio 0.395)
+[05:43:36] dotnet va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.395)
+[05:43:36] dotnet dv01_25bp data-prep: ok, 0.104 s
+[05:43:36] dotnet dv01_25bp loop-build f64: ok
+[05:43:36] dotnet dv01_25bp loop shipped x1 f64: best 0.111 s, check pass (resumed)
+[05:43:36] dotnet dv01_25bp loop twins1050 x4 f64: best 0.712 s, check pass (resumed)
+[05:43:36] dotnet dv01_25bp loop-build f32: ok
+[05:43:36] dotnet dv01_25bp loop shipped x1 f32: best 0.130 s, check rel 1.3e-02 (resumed)
+[05:43:36] dotnet dv01_25bp loop twins1050 x4 f32: best 0.583 s, check rel 3.5e-02 (resumed)
+[05:43:36] dotnet dv01_25bp gpu-check-cpu f64: ok
+[05:43:36] dotnet dv01_25bp gpu-check-cpu f32: ok
+[05:43:36] dotnet dv01_25bp precision loop shipped f32 vs own f64: PASS (worst ratio 0.132)
+[05:43:36] dotnet dv01_25bp precision loop shipped f32 vs reference f64: PASS (worst ratio 0.132)
+[05:43:36] dotnet dv01_25bp precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.018)
+[05:43:36] dotnet dv01_25bp precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.018)
+[05:43:36] dotnet: done in 0.0 min
+[05:43:36] jax myga data-prep: ok, 0.959 s
+[05:43:36] jax myga loop-build f64: ok
+[05:43:36] jax myga loop shipped x1 f64: best 0.038 s, check pass (resumed)
+[05:43:36] jax myga loop timing x4 f64: best 0.631 s, check pass (resumed)
+[05:43:36] jax myga loop-build f32: ok
+[05:43:36] jax myga loop shipped x1 f32: best 0.031 s, check rel 3.4e-05 (resumed)
+[05:43:36] jax myga loop timing x4 f32: best 0.550 s, check rel 2.5e-05 (resumed)
+[05:43:36] jax myga loop-build mixed: ok
+[05:43:36] jax myga loop shipped x1 mixed: best 0.039 s, check rel 2.2e-05 (resumed)
+[05:43:36] jax myga loop timing x4 mixed: best 0.510 s, check rel 2.1e-05 (resumed)
+[05:43:36] jax myga gpu-check-cpu f64: ok
+[05:43:36] jax myga gpu-check-cpu f32: ok
+[05:43:36] jax myga gpu-check-cpu mixed: ok
+[05:43:37] jax myga precision loop shipped f32 vs own f64: PASS (worst ratio 0.943)
+[05:43:37] jax myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.943)
+[05:43:37] jax myga precision loop shipped mixed vs own f64: PASS (worst ratio 0.302)
+[05:43:37] jax myga precision loop shipped mixed vs reference f64: PASS (worst ratio 0.302)
+[05:43:37] jax ulsg data-prep: ok, 0.181 s
+[05:43:37] jax ulsg loop-build f64: ok
+[05:43:37] jax ulsg loop shipped x1 f64: best 0.059 s, check pass (resumed)
+[05:43:37] jax ulsg loop timing x4 f64: best 0.625 s, check pass (resumed)
+[05:43:37] jax ulsg loop-build f32: ok
+[05:43:37] jax ulsg loop shipped x1 f32: best 0.044 s, check rel 7.0e-03 (resumed)
+[05:43:37] jax ulsg loop timing x4 f32: best 0.523 s, check rel 5.0e-04 (resumed)
+[05:43:37] jax ulsg loop-build mixed: ok
+[05:43:37] jax ulsg loop shipped x1 mixed: best 0.047 s, check rel 1.3e-04 (resumed)
+[05:43:37] jax ulsg loop timing x4 mixed: best 0.480 s, check rel 4.8e-05 (resumed)
+[05:43:37] jax ulsg gpu-check-cpu f64: ok
+[05:43:37] jax ulsg gpu-check-cpu f32: ok
+[05:43:37] jax ulsg gpu-check-cpu mixed: ok
+[05:43:37] jax ulsg precision loop shipped f32 vs own f64: FAIL (worst ratio 4.820)
+[05:43:37] jax ulsg precision loop shipped f32 vs reference f64: FAIL (worst ratio 4.820)
+[05:43:37] jax ulsg precision loop shipped mixed vs own f64: PASS (worst ratio 0.348)
+[05:43:37] jax ulsg precision loop shipped mixed vs reference f64: PASS (worst ratio 0.348)
+[05:43:37] jax va data-prep: ok, 0.272 s
+[05:43:37] jax va loop-build f64: ok
+[05:43:37] jax va loop shipped x1 f64: best 0.173 s, check pass (resumed)
+[05:43:37] jax va loop timing x4 f64: best 1.680 s, check pass (resumed)
+[05:43:37] jax va loop-build f32: ok
+[05:43:37] jax va loop shipped x1 f32: best 0.156 s, check rel 1.9e-03 (resumed)
+[05:43:37] jax va loop timing x4 f32: best 1.520 s, check rel 1.0e-04 (resumed)
+[05:43:37] jax va gpu-check-cpu f64: ok
+[05:43:37] jax va gpu-check-cpu f32: ok
+[05:43:37] jax va precision loop shipped f32 vs own f64: PASS (worst ratio 0.395)
+[05:43:38] jax va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.395)
+[05:43:38] jax dv01_25bp data-prep: ok, 0.237 s
+[05:43:38] jax dv01_25bp loop-build f64: ok
+[05:43:38] jax dv01_25bp loop shipped x1 f64: best 1.737 s, check pass; device-order total 2.9e-14 (ok) (resumed)
+[05:43:38] jax dv01_25bp loop twins1050 x4 f64: best 4.591 s, check pass; device-order total 1.2e-12 (ok) (resumed)
+[05:43:38] jax dv01_25bp loop-build f32: ok
+[05:43:38] jax dv01_25bp loop shipped x1 f32: best 1.566 s, check rel 1.3e-02; device-order total 0.0e+00 (ok) (resumed)
+[05:43:38] jax dv01_25bp loop twins1050 x4 f32: best 3.436 s, check rel 3.5e-02; device-order total 0.0e+00 (ok) (resumed)
+[05:43:38] jax dv01_25bp gpu-check-cpu f64: ok
+[05:43:38] jax dv01_25bp f64 device-order totals (gpu-check-cpu, shipped): 2.9e-14 (ok)
+[05:43:38] jax dv01_25bp f64 device-order totals (gpu-check-cpu, twins1050): 1.2e-12 (ok)
+[05:43:38] jax dv01_25bp gpu-check-cpu f32: ok
+[05:43:38] jax dv01_25bp f32 device-order totals (gpu-check-cpu, shipped): 0.0e+00 (ok)
+[05:43:38] jax dv01_25bp f32 device-order totals (gpu-check-cpu, twins1050): 0.0e+00 (ok)
+[05:43:38] jax dv01_25bp precision loop shipped f32 vs own f64: PASS (worst ratio 0.136)
+[05:43:38] jax dv01_25bp precision loop shipped f32 vs reference f64: PASS (worst ratio 0.136)
+[05:43:38] jax dv01_25bp precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.027)
+[05:43:38] jax dv01_25bp precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.027)
+[05:43:38] jax: done in 0.0 min
+[05:43:38] done in 0.3 min: <dry-run>/summary.md, and per platform <dry-run>/<platform>/results.md

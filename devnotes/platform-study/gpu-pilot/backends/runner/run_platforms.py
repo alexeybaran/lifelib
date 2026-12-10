@@ -165,6 +165,25 @@ def verify_dv01(s, b, out, prec):
     return c
 
 
+def device_order_cpu(plat, model, prec, s):
+    """DV01 device-order totals that a platform's gpu-check-cpu wrote (the kernel code run on the CPU in GPU order):
+    any folder under backends/<plat>/build whose path names the model and the precision and that holds dv01.bin beside
+    a device-order file. Judged like a GPU run's (total DV01 at time 0 within 5e-3 of the index-order one)."""
+    out = []
+    root = os.path.join(BACK, plat, "build")
+    for d, _, files in os.walk(root):
+        parts = os.path.relpath(d, root).split(os.sep)
+        if model not in parts or prec not in parts or "dv01.bin" not in files:
+            continue
+        if not any(f in files for f in DEVICE_ORDER_FILES):
+            continue
+        c = verify_dv01(s, "none", d, prec).get("device_order")
+        if c:
+            book = next((b for b in ("shipped", "twins1050") if b in parts), parts[-1])
+            out.append({"book": book, "folder": os.path.relpath(d, BACK), **c})
+    return out
+
+
 # ----------------------------------------------------------------------------------------------- calling run.sh
 class Journal:
     """The results of the commands of one platform, kept on disk so that an interrupted run can resume."""
@@ -359,6 +378,12 @@ def run_platform(spec, a, res_all):
                 bad = [c for c in (r.get("checks") or []) if c.get("ok") is False]
                 log(f"{name} {model} gpu-check-cpu {prec}: " + ("ok" if r.get("ok") and not bad else
                     "NOT OK " + str(r.get("error") or [c.get("what") for c in bad])[:300]))
+                if nested and r.get("ok"):
+                    for dv in device_order_cpu(plat, model, prec, s):
+                        dv.update({"model": model, "precision": prec})
+                        res.setdefault("device_order_cpu", []).append(dv)
+                        log(f"{name} {model} {prec} device-order totals (gpu-check-cpu, {dv['book']}): "
+                            f"{dv['total_dv01_t0_rel']:.1e} ({'ok' if dv['pass'] else 'FAIL'})")
             if "gpu" not in a.parts or a.cpu_only:
                 continue
             _, r = do(["gpu-build", model, prec], "build", env, {"model": model, "precision": prec})
@@ -530,6 +555,13 @@ def table(name, res, a):
         L += ["", "## Errors and timeouts", ""] + [f"- {e.get('command', e.get('part'))} {e.get('model')} "
                                                    f"{e.get('book', '')} {e.get('precision', '')}: "
                                                    f"{str(e.get('error'))[:500]}" for e in errs]
+    if res.get("device_order_cpu"):
+        L += ["", "## DV01 device-order totals from the checks without a GPU", "",
+              "| model | precision | book | total DV01 at time 0, relative to index order | limit | result |",
+              "|---|---|---|---|---|---|"]
+        for d in res["device_order_cpu"]:
+            L.append(f"| {d.get('model', '')} | {d.get('precision', '')} | {d['book']} | {d['total_dv01_t0_rel']:.1e} | "
+                     f"{d['limit']:g} | {'PASS' if d['pass'] else 'FAIL'} |")
     if res["checks_cpu"]:
         L += ["", "## Checks without a GPU", ""] + [f"- {c.get('model')} {c.get('precision')}: "
                                                      f"{'ok' if c.get('ok') else 'NOT OK'} "
