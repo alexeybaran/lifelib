@@ -1,0 +1,52 @@
+--- a/PyG.cs
++++ b/PyG.cs
+@@ -12,12 +12,12 @@
+                      ERR_ROUND = 64;
+ #if REAL_FLOAT
+     static real Floor(real x) => MathF.Floor(x);
+-    static real Powc(real a, real b) => MathF.Pow(a, b);
++    static real Powc(real a, real b) => a * b;
+     static real Fabs(real x) => MathF.Abs(x);
+     static real Copysign(real a, real b) => MathF.CopySign(a, b);
+ #else
+     static real Floor(real x) => Math.Floor(x);
+-    static real Powc(real a, real b) => Math.Pow(a, b);
++    static real Powc(real a, real b) => a * b;
+     static real Fabs(real x) => Math.Abs(x);
+     static real Copysign(real a, real b) => Math.CopySign(a, b);
+ #endif
+--- a/Kernel.cs
++++ b/Kernel.cs
+@@ -38,6 +38,7 @@
+         Group.Barrier();
+         long Lmax = 0;
+         for (int w = 0; w < WARPS; ++w) Lmax = shL[w] > Lmax ? shL[w] : Lmax;
++        double sink = 0.0;   // ABLATION: no on-device reduction
+         for (long t0 = 0; t0 < Lmax + GenG.DMAX; ++t0)
+         {
+             bool live = i < count && t0 < L + GenG.DMAX;
+@@ -47,22 +48,10 @@
+                 long tq = t0 - GenG.QDelay(q);
+                 double v = (live && tq >= 0 && tq < L) ? (double)o[q] : 0.0;
+                 if (perpolOn != 0 && i < count && tq >= 0 && tq < L) perpol[((long)i * GenG.NQ + q) * T + tq] = v;
+-                for (int d = 16; d > 0; d >>= 1) v += Warp.ShuffleDown(v, d);
+-                if (lane == 0) sh[q * WARPS + warp] = v;
++                sink += v;
+             }
+-            Group.Barrier();
+-            if (tid < GenG.NQ)
+-            {
+-                long tq = t0 - GenG.QDelay(tid);
+-                if (tq >= 0 && tq < T)
+-                {
+-                    double acc = 0.0;
+-                    for (int w = 0; w < WARPS; ++w) acc += sh[tid * WARPS + w];
+-                    partials[pbase + (long)tid * T + tq] = acc;
+-                }
+-            }
+-            Group.Barrier();
+         }
++        if (sink == -1.2345e300) partials[0] = sink;   // keeps the month's results live
+         if (i < count && s.err != 0)
+         {
+             Atomic.Add(ref errinfo[0], 1L);

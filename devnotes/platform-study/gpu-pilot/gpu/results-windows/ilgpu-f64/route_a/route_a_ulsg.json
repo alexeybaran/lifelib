@@ -1,0 +1,78 @@
+[
+ {
+  "model": "ulsg",
+  "precision": "double",
+  "variant": "as_run",
+  "N": 100000,
+  "chunk": 65536,
+  "best_s": 0.44029930000033346,
+  "launches": 2,
+  "regs": 168,
+  "local_bytes": 1048,
+  "check_pass": true,
+  "max_rel": 7.616939993604522e-15,
+  "errors": [
+   0,
+   0,
+   -1,
+   0
+  ]
+ },
+ {
+  "model": "ulsg",
+  "precision": "double",
+  "variant": "nopow",
+  "N": 100000,
+  "chunk": 65536,
+  "best_s": 0.22321069999816245,
+  "launches": 2,
+  "regs": 167,
+  "local_bytes": 1048,
+  "check_pass": false,
+  "max_rel": 17.959138195768553,
+  "errors": [
+   0,
+   0,
+   -1,
+   0
+  ]
+ },
+ {
+  "model": "ulsg",
+  "precision": "float",
+  "variant": "as_run",
+  "N": 100000,
+  "chunk": 65536,
+  "best_s": 0.08884070000203792,
+  "launches": 2,
+  "regs": 128,
+  "local_bytes": 616,
+  "check_pass": false,
+  "max_rel": 0.0004945743586346602,
+  "errors": [
+   0,
+   0,
+   -1,
+   0
+  ]
+ },
+ {
+  "model": "ulsg",
+  "precision": "float",
+  "variant": "nopow",
+  "N": 100000,
+  "chunk": 65536,
+  "best_s": 0.08438910000040778,
+  "launches": 2,
+  "regs": 128,
+  "local_bytes": 616,
+  "check_pass": false,
+  "max_rel": 17.959142726078458,
+  "errors": [
+   0,
+   0,
+   -1,
+   0
+  ]
+ }
+]

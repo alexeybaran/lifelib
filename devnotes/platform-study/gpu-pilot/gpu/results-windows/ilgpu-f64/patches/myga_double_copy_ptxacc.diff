@@ -1,0 +1,18 @@
+--- a/Program.cs
++++ b/Program.cs
+@@ -38,6 +38,15 @@
+                                            : ctx.GetCudaDevice(0).CreateAccelerator(ctx);
+         o["device"] = acc.Name; o["accelerator_type"] = acc.AcceleratorType.ToString();
+         o["device_memory_mb"] = acc.MemorySize / 1048576.0;
++        if (a.TryGetValue("ptxacc", out var pdir))
++        {
++            Directory.CreateDirectory(pdir);
++            var be = (ILGPU.Backends.Backend)typeof(Accelerator).GetProperty("Backend", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).GetValue(acc);
++            var mi = typeof(Kernels).GetMethod("MainKernel");
++            var ck = (ILGPU.Backends.PTX.PTXCompiledKernel)be.Compile(
++                ILGPU.Backends.EntryPoints.EntryPointDescription.FromExplicitlyGroupedKernel(mi), KernelSpecialization.Empty);
++            File.WriteAllText(Path.Combine(pdir, "MainKernel.ptx"), ck.PTXAssembly);
++        }
+         // the Book: data arrays on the device, the struct's fields set by name
+         var data = new Data(inputs);
+         long rowsN = modular ? P : N;

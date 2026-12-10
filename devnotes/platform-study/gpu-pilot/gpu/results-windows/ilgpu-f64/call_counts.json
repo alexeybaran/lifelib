@@ -1,0 +1,59 @@
+{
+ "myga": {
+  "policies": 11200,
+  "policy_months": 4850400,
+  "counts": {
+   "month": 4850400,
+   "Pow": 29786400,
+   "Powc": 29624800,
+   "RoundNd": 0,
+   "DivF": 5535200,
+   "FloorDivF": 0
+  },
+  "per_policy_month": {
+   "Pow": 6.141019297377536,
+   "Powc": 6.1077024575292755,
+   "RoundNd": 0.0,
+   "DivF": 1.14118423222827,
+   "FloorDivF": 0.0
+  }
+ },
+ "ulsg": {
+  "policies": 9000,
+  "policy_months": 4656000,
+  "counts": {
+   "month": 4656000,
+   "Pow": 18660000,
+   "Powc": 18513000,
+   "RoundNd": 1566000,
+   "DivF": 14267000,
+   "FloorDivF": 0
+  },
+  "per_policy_month": {
+   "Pow": 4.007731958762887,
+   "Powc": 3.976159793814433,
+   "RoundNd": 0.33634020618556704,
+   "DivF": 3.0642182130584192,
+   "FloorDivF": 0.0
+  }
+ },
+ "va": {
+  "policies": 6647,
+  "policy_months": 4234139,
+  "counts": {
+   "month": 4234139,
+   "Pow": 12478731,
+   "Powc": 9796233,
+   "RoundNd": 0,
+   "DivF": 17263415,
+   "FloorDivF": 404311
+  },
+  "per_policy_month": {
+   "Pow": 2.9471708415807796,
+   "Powc": 2.313630468909972,
+   "RoundNd": 0.0,
+   "DivF": 4.0771960958296365,
+   "FloorDivF": 0.0954883625691079
+  }
+ }
+}

@@ -1,0 +1,17 @@
+--- a/PyG.cs
++++ b/PyG.cs
+@@ -12,12 +12,12 @@
+                      ERR_ROUND = 64;
+ #if REAL_FLOAT
+     static real Floor(real x) => MathF.Floor(x);
+-    static real Powc(real a, real b) => MathF.Pow(a, b);
++    static real Powc(real a, real b) => a * b;
+     static real Fabs(real x) => MathF.Abs(x);
+     static real Copysign(real a, real b) => MathF.CopySign(a, b);
+ #else
+     static real Floor(real x) => Math.Floor(x);
+-    static real Powc(real a, real b) => Math.Pow(a, b);
++    static real Powc(real a, real b) => a * b;
+     static real Fabs(real x) => Math.Abs(x);
+     static real Copysign(real a, real b) => Math.CopySign(a, b);
+ #endif
