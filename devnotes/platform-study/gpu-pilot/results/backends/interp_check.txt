@@ -1,0 +1,25 @@
+# backends/reference/interp.py on the three schedules, checked with the existing checkers
+## myga shipped
+{"schedule": "myga.json", "book": "shipped", "policies": 14, "out": "OUT/myga/myga_results.bin", "policies_with_errors": 0, "first_error": null, "seconds": 0.9}
+myga_results.bin: 110880 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 110880 bit-equal; max abs difference 0.000e+00
+shipped: PASS
+## myga timing
+{"schedule": "myga.json", "book": "timing", "policies": 11200, "out": "OUT/myga/myga_totals.bin", "policies_with_errors": 0, "first_error": null, "seconds": 0.8}
+myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 7920 bit-equal; max abs difference 0.000e+00
+timing: PASS
+## ulsg shipped
+{"schedule": "ulsg.json", "book": "shipped", "policies": 9, "out": "OUT/ulsg/unseen_results.bin", "policies_with_errors": 0, "first_error": null, "seconds": 0.4}
+unseen_results.bin: 102195 of 102195 within tolerance (abs 1e-6 + rel 1e-10); 102195 bit-equal; max abs difference 0.000e+00
+shipped: PASS
+## ulsg timing
+{"schedule": "ulsg.json", "book": "timing", "policies": 9000, "out": "OUT/ulsg/unseen_totals.bin", "policies_with_errors": 0, "first_error": null, "seconds": 0.4}
+unseen_totals.bin: 11355 of 11355 within tolerance (abs 1e-6 + rel 1e-10); 11355 bit-equal; max abs difference 0.000e+00
+timing: PASS
+## va shipped
+{"schedule": "va.json", "book": "shipped", "policies": 23, "out": "OUT/va/va_results.bin", "policies_with_errors": 0, "first_error": null, "seconds": 3.5}
+va_results.bin: 338100 of 338100 within tolerance (abs 1e-6 + rel 1e-10); 338100 bit-equal; max abs difference 0.000e+00
+shipped: PASS
+## va timing
+{"schedule": "va.json", "book": "timing", "policies": 6647, "out": "OUT/va/va_totals.bin", "policies_with_errors": 0, "first_error": null, "seconds": 4.3}
+va_totals.bin: 14700 of 14700 within tolerance (abs 1e-6 + rel 1e-10); 14700 bit-equal; max abs difference 0.000e+00
+timing: PASS

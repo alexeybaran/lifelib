@@ -2,7 +2,7 @@
 
 It reads only the schedule file and the prepared inputs folder it names (data.json, data/NAME.bin, results.json),
 and writes the same output files as every back end. It is the executable form of BACKEND-SPEC.md: where the spec
-and a back end disagree, this file decides. It is slow (seconds per policy); it is meant to be read.
+and a back end disagree, this file decides. It is meant to be read; it is fast enough for the shipped books (about 0.1 s per policy).
 
     python3 interp.py SCHEDULE.json --book shipped|timing|N [--out DIR] [--inputs DIR]
 

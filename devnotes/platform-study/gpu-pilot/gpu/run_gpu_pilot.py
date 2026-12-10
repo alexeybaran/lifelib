@@ -91,6 +91,13 @@ def book_size(spec_, s):
 
 
 # ------------------------------------------------------------------------------------------------ CPU baselines
+def cpu_threads(a, ncpu):
+    """--cpu-threads 1,4,8 (or "all" for every logical CPU); default: 1 and all."""
+    if not a.cpu_threads:
+        return sorted({1, ncpu})
+    return sorted({ncpu if x.strip() == "all" else int(x) for x in a.cpu_threads.split(",") if x.strip()})
+
+
 def cpu_cases(sp, N, a, res, built):
     from pilot import cs
     ncpu = os.cpu_count() or 1
@@ -107,7 +114,7 @@ def cpu_cases(sp, N, a, res, built):
     out = []
     forms = ["loop"] + (["recursive"] if N <= 100000 else [])
     for form in forms:
-        for th in sorted({1, ncpu}):
+        for th in cpu_threads(a, ncpu):
             key = {"model": sp.name, "size": N, "route": f"cpu_{form}", "threads": th, "precision": "float64"}
             try:
                 tf = os.path.join(a.out, "tmp", f"cpu_{sp.name}_{form}_{N}_{th}.bin")
@@ -300,7 +307,8 @@ def main():
     ap.add_argument("--device-route", default="cupy", help="route a's device: cupy, driver (cuda-bindings) or sim")
     ap.add_argument("--ilgpu-device", default="cuda", help="cuda, or cpu (ILGPU's CPU accelerator: very slow)")
     ap.add_argument("--ilgpu-chunk", type=int, default=65536)
-    ap.add_argument("--modular", action="store_true", help="data rows n % P on the device instead of one per policy")
+    ap.add_argument("--modular", action="store_true", help="data rows n %% P on the device instead of one per policy")
+    ap.add_argument("--cpu-threads", default="", help="CPU thread counts, e.g. 1,4,8 or 1,all (default: 1 and all)")
     ap.add_argument("--quick", action="store_true", help="the timing book only, 1 timed run")
     a = ap.parse_args()
     if a.quick:
