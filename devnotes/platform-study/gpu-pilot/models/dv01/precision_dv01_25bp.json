@@ -1,0 +1,16 @@
+{
+ "double": [
+  "mkt_price",
+  "mkt_base_price",
+  "credit_rate",
+  "credit_rate_mth",
+  "av_pp",
+  "pols_if_at_BEF_NB",
+  "pols_if_at_BEF_LAPSE",
+  "claims_LAPSE",
+  "claims_ALL",
+  "net_cf",
+  "pv_acc"
+ ],
+ "evidence": "backends/PRECISION.md (DV01 at 25 bp): a first answer from the reference interpreter, found by group pruning from all 83 floating variables of both levels on the shipped book (73 trials), confirmed on twins1050; for the platform agents to confirm on their own builds"
+}
