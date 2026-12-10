@@ -328,7 +328,15 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
     ndev = workers if platform == "cpu" else 1
     if platform == "cpu" and len(jax.devices()) < ndev:
         raise RuntimeError(f"{len(jax.devices())} CPU devices for {ndev} workers")
-    shared = {k: jax.device_put(v) for k, v in inp.shared.items()}
+    if ndev > 1:
+        # W CPU devices: the book and the tables replicated once on every device (host memory, W copies), so that
+        # a launch reads its slice in place instead of copying the whole book to the devices at every launch
+        from jax.sharding import Mesh, NamedSharding, PartitionSpec
+        rep = NamedSharding(Mesh(jax.devices()[:ndev], ("w",)), PartitionSpec())
+        put = lambda v: jax.device_put(v, rep)
+    else:
+        put = jax.device_put
+    shared = {k: put(v) for k, v in inp.shared.items()}
     info = {"generate_s": gen_s}
     keys = list(inp.policy) + list(inp.pp)
 
@@ -339,7 +347,7 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
 
     def upload(Nb, Np):
         t = time.perf_counter()
-        bk = {k: jax.device_put(v) for k, v in inp.book(Nb, Np).items()}
+        bk = {k: put(v) for k, v in inp.book(Nb, Np).items()}
         jax.block_until_ready(bk)
         return bk, time.perf_counter() - t
 
