@@ -1,97 +1,95 @@
 #!/usr/bin/env bash
-# Set-up of the back-end runs inside WSL2 Ubuntu on the laptop (or any Ubuntu 22.04/24.04 with an NVIDIA GPU).
+# Set-up of the back-end runs inside WSL2 Ubuntu 24.04 on the laptop (or any Ubuntu 24.04 with an NVIDIA GPU).
 #
-#   bash backends/setup_wsl.sh [--platforms all|none|julia,rust,...] [--cuda-toolkit] [--dry-run]
+#   bash backends/setup_wsl.sh [--platforms all|none|julia,rust,...] [--toolkit DIR] [--dry-run]
 #
-# Installs, without touching the GPU driver (under WSL2 the Windows NVIDIA driver serves the GPU; never install a
-# Linux NVIDIA driver inside WSL):
-#   - apt: build tools, git, Python 3 with venv and headers, curl, unzip (sudo is asked for once);
-#   - backends/.venv: numpy, psutil, CuPy for CUDA 13 with NVIDIA's NVRTC/runtime/crt wheels, cuda-bindings and
-#     nvidia-nvjitlink (the reference entry's route a and the checks without a GPU);
-#   - the .NET 10 SDK in ~/.dotnet (the reference entry's C# loop and ILGPU route; the .NET platform);
-#   - --cuda-toolkit: the CUDA Toolkit from NVIDIA's WSL-Ubuntu repository (no driver in it), for platforms whose
-#     GPU route needs nvcc or libdevice;
-#   - each platform's own backends/<platform>/setup.sh (written by that platform's agent), when it exists.
-# Everything printed is also written to backends/results-laptop/setup.txt.
+# Installs nothing NVIDIA into Linux: under WSL2 the Windows driver serves the GPU (libcuda in /usr/lib/wsl/lib).
+# No platform needs the CUDA Toolkit: NVRTC, nvJitLink, libdevice and ptxas come from NVIDIA's pip wheels inside each
+# platform's own folder. Steps:
+#   1. apt: build tools, git, curl, unzip, xz, Python 3 with venv and headers (sudo is asked for once);
+#   2. backends/.venv: numpy and psutil, for the runner, the checkers and the precision test;
+#   3. the toolkit repository (modelx-benchmark-toolkit, branch pilot/base, private: the owner's GitHub credentials),
+#      sparse, beside lifelib or at --toolkit DIR: Codon's tool chain comes from it (pilot-package/toolchains/codon);
+#   4. each platform's own backends/<platform>/setup.sh, in turn (all = julia rust dotnet codon mojo cpp jax; python,
+#      the Python-hosted extra, only when named). Known needs, all handled by those scripts:
+#        julia   Julia 1.13.4 and CUDA.jl 6.6.0 with pinned CUDA 13.0 artifacts (user space);
+#        rust    rustup, Rust 1.97.0 and the pinned nightly-2026-11-20 with nvptx64 (user space);
+#        dotnet  .NET SDK 10.0.405, ILGPU 1.5.3, libnvvm and libdevice from NVIDIA's nvidia-nvvm wheel;
+#        codon   Codon 0.20.8 from the toolkit repository (step 3), NVRTC from NVIDIA's wheel;
+#        mojo    Mojo 1.2.0 and MAX 26.7.0 by pip into its own venv;
+#        cpp     g++ and OpenMP; NVRTC and nvJitLink libraries from NVIDIA's wheels;
+#        jax     jax[cuda13] 0.12.1 by pip (PILOT_JAX_CUDA=cuda12 if the driver refuses CUDA 13 wheels);
+#   5. checks: nvidia-smi, the driver's libcuda, each tool chain's version line.
+# Everything printed is also written to backends/results-laptop/setup.txt. A platform whose set-up fails is
+# reported and the rest goes on; the runner then records that platform's errors.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(cd "$HERE/../../../.." && pwd)"
 OUT="$HERE/results-laptop"; mkdir -p "$OUT"
 LOG="$OUT/setup.txt"; : > "$LOG"
-PLATFORMS="all"; TOOLKIT=0; DRY=0
+PLATFORMS="all"; DRY=0
+TOOLKIT="$(dirname "$REPO")/modelx-benchmark-toolkit"
 while [ $# -gt 0 ]; do
   case "$1" in
     --platforms) PLATFORMS="$2"; shift 2;;
-    --cuda-toolkit) TOOLKIT=1; shift;;
+    --toolkit) TOOLKIT="$2"; shift 2;;
     --dry-run) DRY=1; shift;;
     *) echo "unknown argument $1"; exit 2;;
   esac
 done
+[ "$PLATFORMS" = all ] && PLATFORMS="julia,rust,dotnet,codon,mojo,cpp,jax"
 log() { echo "$*" | tee -a "$LOG"; }
 run() { log "+ $*"; if [ "$DRY" = 0 ]; then "$@" 2>&1 | tee -a "$LOG"; return "${PIPESTATUS[0]}"; fi; }
-fail=0
+fail=0; failed=""
 
 log "== GPU (from the Windows driver)"
 if [ -x /usr/lib/wsl/lib/nvidia-smi ]; then SMI=/usr/lib/wsl/lib/nvidia-smi; else SMI="$(command -v nvidia-smi || true)"; fi
-if [ -n "$SMI" ]; then run "$SMI" || fail=1; else log "nvidia-smi not found: WSL GPU support is missing (see README-LAPTOP-WSL.md step 1)"; fail=1; fi
+if [ -n "$SMI" ]; then run "$SMI" || fail=1; else log "nvidia-smi not found: WSL GPU support is missing (README-LAPTOP-WSL.md step 1)"; fail=1; fi
 grep -qi microsoft /proc/version && log "running under WSL: $(uname -r)" || log "not WSL: $(uname -r)"
+ls /usr/lib/wsl/lib/libcuda.so.1 >/dev/null 2>&1 && log "driver libcuda: /usr/lib/wsl/lib/libcuda.so.1" \
+  || log "libcuda.so.1 not in /usr/lib/wsl/lib (GPU commands will fail)"
 
 log "== apt packages"
 run sudo apt-get update -y
-run sudo apt-get install -y build-essential git curl unzip ca-certificates python3 python3-venv python3-dev pkg-config || fail=1
+run sudo apt-get install -y build-essential git curl unzip xz-utils ca-certificates gawk python3 python3-venv \
+    python3-dev pkg-config || fail=1
 
-log "== Python venv backends/.venv"
+log "== Python venv backends/.venv (runner, checkers, precision test)"
 PY="$HERE/.venv/bin/python"
 [ -x "$PY" ] || run python3 -m venv "$HERE/.venv" || fail=1
-run "$PY" -m pip install --upgrade pip
-run "$PY" -m pip install "numpy==2.5.3" "psutil" "cupy-cuda13x==14.2.0" "nvidia-cuda-nvrtc==13.5.*" \
-    "nvidia-cuda-runtime==13.5.*" "nvidia-cuda-crt==13.5.*" "cuda-bindings==13.5.1" "nvidia-nvjitlink==13.5.*" || fail=1
+run "$PY" -m pip install -q --upgrade pip
+run "$PY" -m pip install -q "numpy==2.5.3" "psutil" || fail=1
 
-log "== .NET 10 SDK in ~/.dotnet"
-if [ ! -x "$HOME/.dotnet/dotnet" ]; then
-  run curl -sSL -o /tmp/dotnet-install.sh https://dot.net/v1/dotnet-install.sh || fail=1
-  run bash /tmp/dotnet-install.sh --version 10.0.405 --install-dir "$HOME/.dotnet" || fail=1
-fi
-export PILOT_DOTNET="$HOME/.dotnet/dotnet" DOTNET_CLI_TELEMETRY_OPTOUT=1
-
-if [ "$TOOLKIT" = 1 ]; then
-  log "== CUDA Toolkit (NVIDIA WSL-Ubuntu repository: toolkit only, no driver)"
-  run curl -sSL -o /tmp/cuda-keyring.deb https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64/cuda-keyring_1.1-1_all.deb || fail=1
-  run sudo dpkg -i /tmp/cuda-keyring.deb && run sudo apt-get update -y
-  run sudo apt-get install -y cuda-toolkit-13-5 || run sudo apt-get install -y cuda-toolkit-13-0 || fail=1
-  log "add to ~/.bashrc: export PATH=/usr/local/cuda/bin:\$PATH"
+log "== toolkit repository (Codon's tool chain): $TOOLKIT"
+if [[ ",$PLATFORMS," == *",codon,"* ]]; then
+  if [ ! -d "$TOOLKIT/pilot-package/toolchains/codon" ]; then
+    run git clone --depth 1 --branch pilot/base --filter=blob:none --sparse \
+        https://github.com/alexeybaran/modelx-benchmark-toolkit.git "$TOOLKIT" \
+      && run git -C "$TOOLKIT" sparse-checkout set pilot-package/toolchains/codon pilot-package/models \
+      || log "toolkit clone failed (needs the owner's GitHub credentials); codon's setup.sh will try its own clone"
+  fi
+  [ -d "$TOOLKIT/pilot-package/toolchains/codon" ] && export CODON_TOOLCHAIN_DIR="$TOOLKIT/pilot-package/toolchains/codon"
 fi
 
 log "== platforms' own set-up"
-if [ "$PLATFORMS" != "none" ]; then
-  for d in "$HERE"/*/; do
-    p="$(basename "$d")"
-    case "$p" in schedule|runner|reference|results-*|.venv) continue;; esac
-    if [ "$PLATFORMS" != "all" ] && [[ ",$PLATFORMS," != *",$p,"* ]]; then continue; fi
-    if [ -f "$d/setup.sh" ]; then
-      log "-- $p: setup.sh"
-      run bash "$d/setup.sh" || { log "-- $p: setup.sh FAILED (the run goes on; that platform will report errors)"; fail=1; }
-    else
-      log "-- $p: no setup.sh yet"
-    fi
-  done
-fi
+for p in ${PLATFORMS//,/ }; do
+  [ "$p" = none ] && break
+  d="$HERE/$p"
+  if [ -f "$d/setup.sh" ]; then
+    log "-- $p: setup.sh"
+    t0=$(date +%s)
+    if (cd "$d" && run bash ./setup.sh); then log "-- $p: ok ($(( $(date +%s) - t0 )) s)"
+    else log "-- $p: setup.sh FAILED ($(( $(date +%s) - t0 )) s); the run goes on, that platform will report errors"
+         fail=1; failed="$failed $p"; fi
+  else
+    log "-- $p: no setup.sh"; fail=1; failed="$failed $p"
+  fi
+done
 
 log "== checks"
-run "$PY" - <<'EOF' || fail=1
-try:
-    import cupy
-    p = cupy.cuda.runtime.getDeviceProperties(0)
-    k = cupy.RawKernel(r'extern "C" __global__ void f(double* y){ int i = threadIdx.x; y[i] = pow(1.0 + i, 1.0 / 12.0); }', "f")
-    y = cupy.zeros(32); k((1,), (32,), (y,))
-    print("CuPy", cupy.__version__, "GPU", p["name"], "NVRTC", cupy.cuda.nvrtc.getVersion(),
-          "double-precision kernel ran:", float(y[5]))
-except Exception as e:
-    print("CuPy check FAILED:", type(e).__name__, e)
-EOF
-[ -x "$PILOT_DOTNET" ] && run "$PILOT_DOTNET" --version
-run "$PY" --version; run git --version; run gcc --version
+run "$PY" -c "import numpy; print('numpy', numpy.__version__)"
+run git --version; run gcc --version
 log "== next"
-log "export PILOT_DOTNET=$HOME/.dotnet/dotnet DOTNET_CLI_TELEMETRY_OPTOUT=1"
-log "$PY backends/runner/run_platforms.py --quick      # then without --quick"
-[ "$fail" = 0 ] && log "set-up: OK" || log "set-up: finished WITH PROBLEMS (see above)"
+log "$PY backends/runner/run_platforms.py --stage quick     # then --stage full"
+[ "$fail" = 0 ] && log "set-up: OK" || log "set-up: finished WITH PROBLEMS:$failed (see above)"
 exit "$fail"

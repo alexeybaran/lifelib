@@ -186,6 +186,7 @@ reason.
 | `./run.sh gpu-run MODEL BOOK PREC OUT` | compile or load, upload, run, copy back; write the output file | `route`, `book`, `policies`, `precision`, `device`, `compile_s`, `h2d_s`, `warmup_s`, `runs_s`, `best_s`, `d2h_s`, `peak_device_mb`, `chunk`, `launches`, `policies_per_s`, `errors`, `out`, `toolchain` |
 | `./run.sh gpu-check-cpu MODEL PREC` | everything verifiable **without a GPU** (section 5) | `precision`, `checks`: a list of `{"what", "ok" (true/false/null = not checked), "detail"}` |
 | `./run.sh gpu-routes` | list your GPU routes | `routes` |
+| `./run.sh data-prep MODEL OUT` | the native data layer: every input field the schedule names, from the stored model folder (DV01's `esg_P` and `shock_key_months` stay shipped files); the runner calls it once per model before the loop and GPU commands, and the run commands then read OUT | `out`, `prepare_s` |
 
 **Every object has:**
 - `platform`, `command`, `model`, `ok` (bool) and `error` (null or text);
