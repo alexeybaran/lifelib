@@ -81,8 +81,10 @@ The references are the pilot's measurements:
   - CPU: `wrapping_*`, explicit floor division, our own `min`/`max`. LLVM does not contract by default.
 - **.NET.**
   - ILGPU 1.5.3 is proven here: it needs ILGPU.Algorithms for `pow`, and inline PTX for the exact round.
-  - On the laptop, ILGPU float64 was slower than the CPU on MYGA and ULSG (`gpu/REPORT-WINDOWS.md`). The agent
-    should investigate rather than re-derive. The register cap and local-memory rings are the likely causes.
+  - On the laptop, ILGPU float64 was slower than the CPU on MYGA and ULSG (`gpu/REPORT-WINDOWS.md`). The cause is
+    found (`gpu/ILGPU-F64-INVESTIGATION.md`): ILGPU.Algorithms' software float64 `pow`/`exp`/`log`, about 90% of
+    MYGA's kernel time. Linking ILGPU to libdevice from NVIDIA's `nvidia-nvvm` pip wheel (no CUDA Toolkit), plus
+    hoisting pow, brings route b to route a's time: MYGA +3%, ULSG −19%, VA +18% (cause not found). Start from that.
   - The CPU loop exists; the agent must generate it from the JSON, not reuse `emit_cs.py`.
 - **Codon.**
   - Python semantics for `//`, `%`, `round` and wrapping i64 help.
