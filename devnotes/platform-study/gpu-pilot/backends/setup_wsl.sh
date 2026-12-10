@@ -17,9 +17,10 @@
 #                           (pilot, pilot-package, eval), plus the ULSG and VA inputs as the kit's own source phase
 #                           places them (from pilot/task-u-dotnet and pilot/task-v-dotnet);
 #   4. the incumbent's three clones (modelx, modelx-cython, lifelib) placed at their pinned commits (its set-up fetches
-#      50 commits of a branch that has since moved past lifelib's pin); Python 3.13 for its tool chain (its run.sh
-#      setup makes a venv with python3.13; Ubuntu 24.04 has 3.12): if python3.13 is not on PATH, uv (user space,
-#      ~/.local/bin) installs it and links ~/.local/bin/python3.13;
+#      50 commits of a branch that has since moved past lifelib's pin); Python 3.13 (uv, user space, if missing) and
+#      toolkit-python beside lifelib (3.13 with numpy 2.5.3 and pandas 3.0.5, as the cloud's python3), first on PATH
+#      for the recursive set-ups: Mojo's hash-pinned locks are the cp313 wheels, and the kit's tools import numpy;
+#   Git asks for the private repository's credentials once (an in-memory credential cache for this script).
 #   5. the recursive tool chains, as the kit does it: kit phases "machine setup" (`./run.sh setup` of each platform in
 #      toolkit-recursive/src/pilot/<platform>; all = julia rust dotnet codon mojo incumbent);
 #   6. each loop/GPU back end's own backends/<platform>/setup.sh, in turn (all = julia rust dotnet codon mojo cpp jax):
@@ -87,12 +88,18 @@ PY="$HERE/.venv/bin/python"
 run "$PY" -m pip install -q --upgrade pip
 run "$PY" -m pip install -q "numpy==2.5.3" "psutil" || fail=1
 
-log "== toolkit: sparse clones beside lifelib ($BESIDE)"
+log "== toolkit: everything from the private repository, at the start ($BESIDE)"
+# git asks for the owner's credentials once: an in-memory credential cache (git's own `cache` helper, 2 hours) for this
+# script and everything it starts, set through the environment only (the global git configuration is not touched).
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0="cache --timeout=7200"
+# toolkit-base: Codon's tool chain (pilot-package/toolchains/codon) and model folders; backends/codon/setup.sh uses it
+# through CODON_TOOLCHAIN_DIR (without it, Codon's set-up clones the private repository again, a second prompt).
 if [[ ",$PLATFORMS," == *",codon,"* ]] && [ ! -d "$TOOLKIT/pilot-package/toolchains/codon" ]; then
   rm -rf "$TOOLKIT"
   run git clone -q --depth 1 --branch pilot/base --filter=blob:none --sparse "$URL" "$TOOLKIT" \
     && run git -C "$TOOLKIT" sparse-checkout set pilot-package/toolchains/codon pilot-package/models \
-    || { log "toolkit-base clone failed (needs the owner's GitHub credentials)"; fail=1; }
+    || { log "ERROR: toolkit-base clone failed (the owner's GitHub credentials); Codon's set-up needs it"; fail=1
+         failed="$failed toolkit-base"; }
 fi
 [ -d "$TOOLKIT/pilot-package/toolchains/codon" ] && export CODON_TOOLCHAIN_DIR="$TOOLKIT/pilot-package/toolchains/codon"
 if [ "$RECURSIVE" != none ]; then
@@ -100,10 +107,10 @@ if [ "$RECURSIVE" != none ]; then
     rm -rf "$KITREPO"
     run git clone -q --depth 1 --branch pilot/benchmark --filter=blob:none --sparse "$URL" "$KITREPO" \
       && run git -C "$KITREPO" sparse-checkout set benchmark/kit \
-      || { log "toolkit-kit clone failed (needs the owner's GitHub credentials)"; fail=1; }
+      || { log "ERROR: toolkit-kit clone failed (the owner's GitHub credentials)"; fail=1; failed="$failed toolkit-kit"; }
   fi
   SRC="$KITOUT/src"
-  if [ "$(git -C "$SRC" rev-parse HEAD 2>/dev/null)" != "$REF" ] || [ ! -d "$SRC/pilot-package/va-inputs" ]; then
+  if [ "$(git -C "$SRC" rev-parse HEAD 2>/dev/null)" != "$REF" ]; then
     rm -rf "$SRC"; mkdir -p "$SRC"
     # a new source: the kit's record of finished steps (set-ups, builds) no longer holds; set it aside
     [ -f "$KITOUT/steps.tsv" ] && mv "$KITOUT/steps.tsv" "$KITOUT/steps.tsv.$(date +%s).old"
@@ -111,26 +118,47 @@ if [ "$RECURSIVE" != none ]; then
       && run git -C "$SRC" sparse-checkout set pilot pilot-package eval \
       && run git -C "$SRC" fetch -q --depth 1 --filter=blob:none origin "$REF" \
       && run git -C "$SRC" checkout -q FETCH_HEAD \
-      || { log "toolkit-recursive source at $REF failed"; fail=1; }
-    for pair in "task-u-dotnet unseen-inputs" "task-v-dotnet va-inputs"; do
-      set -- $pair
-      [ -d "$SRC/pilot-package/$2" ] && continue
-      run git -C "$SRC" fetch -q --depth 1 --filter=blob:none origin "pilot/$1" \
-        && { log "+ git archive FETCH_HEAD pilot-package/$2 | tar -x"; [ "$DRY" = 1 ] || \
-             git -C "$SRC" archive FETCH_HEAD "pilot-package/$2" | tar -x -C "$SRC"; } \
-        || { log "placing pilot-package/$2 failed"; fail=1; }
-    done
+      || { log "ERROR: toolkit-recursive source at $REF failed"; fail=1; failed="$failed toolkit-src"; }
   fi
+  # the ULSG and VA inputs, as the kit's source phase places them; each folder checked on its own, so a rerun
+  # repairs a missing or empty one, and a fetch that brings nothing fails loudly
+  for pair in "task-u-dotnet unseen-inputs" "task-v-dotnet va-inputs"; do
+    set -- $pair
+    d="$SRC/pilot-package/$2"
+    [ -n "$(ls -A "$d" 2>/dev/null)" ] && { log "-- pilot-package/$2 in place"; continue; }
+    rm -rf "$d"
+    run git -C "$SRC" fetch -q --depth 1 --filter=blob:none origin "pilot/$1" \
+      && { log "+ git archive FETCH_HEAD pilot-package/$2 | tar -x"; [ "$DRY" = 1 ] || \
+           git -C "$SRC" archive FETCH_HEAD "pilot-package/$2" | tar -x -C "$SRC"; }
+    if [ "$DRY" = 0 ] && [ -z "$(ls -A "$d" 2>/dev/null)" ]; then
+      log "ERROR: pilot-package/$2 is missing or empty after fetching pilot/$1 (credentials?): rerun this script"
+      fail=1; failed="$failed $2"
+    fi
+  done
   [ "$DRY" = 1 ] || git -C "$SRC" rev-parse HEAD > "$KITOUT/ref_commit.txt" 2>/dev/null   # the kit's source phase resumes
 
-  if [[ ",$RECURSIVE," == *",incumbent,"* ]] && ! command -v python3.13 >/dev/null; then
-    log "== Python 3.13 for the incumbent (uv, user space)"
+  # Python 3.13 for the recursive set-ups and tools. The cloud machine where they were proven has Python 3.13.18 as
+  # python3, with numpy 2.5.3 and pandas 3.0.5: Mojo's set-up makes its venv with `python3 -m venv` and installs
+  # hash-pinned locks whose wheels are the cp313 ones (pandas 3.0.5 sha256 4b11c36e...), so on Ubuntu 24.04's 3.12 pip
+  # refuses them; Rust's tools/prep.py, Julia's and .NET's prep and the kit's checkers import numpy (and pandas) from
+  # python3. So: Python 3.13 (uv, user space, if missing), an environment toolkit-python beside lifelib with those
+  # two packages, first on PATH for the kit's set-up here, and for the benchmark run (README section 3). The
+  # toolkit's locks and hash checks are not changed.
+  if ! command -v python3.13 >/dev/null; then
+    log "== Python 3.13 (uv, user space)"
     command -v uv >/dev/null || run sh -c "curl -LsSf https://astral.sh/uv/install.sh | sh" || fail=1
     run uv python install 3.13 || fail=1
     P313="$(uv python find 3.13 2>/dev/null)"
     [ -n "$P313" ] && run mkdir -p "$HOME/.local/bin" && run ln -sf "$P313" "$HOME/.local/bin/python3.13"
-    command -v python3.13 >/dev/null && log "python3.13: $(python3.13 --version)" || { log "python3.13 missing"; fail=1; }
   fi
+  command -v python3.13 >/dev/null && log "python3.13: $(python3.13 --version)" || { log "ERROR: python3.13 missing"; fail=1; }
+  KITPY="$BESIDE/toolkit-python"
+  if [ ! -x "$KITPY/bin/python3" ]; then
+    run python3.13 -m venv "$KITPY" || { log "ERROR: toolkit-python venv failed"; fail=1; }
+  fi
+  run "$KITPY/bin/python3" -m pip install -q "numpy==2.5.3" "pandas==3.0.5" || fail=1
+  export PATH="$KITPY/bin:$PATH"
+  log "python3 for the recursive set-ups: $(command -v python3) ($(python3 --version 2>&1))"
 
   if [[ ",$RECURSIVE," == *",incumbent,"* ]] && [ -f "$SRC/pilot/incumbent/run.sh" ]; then
     # The incumbent's set-up clones modelx, modelx-cython and lifelib at pinned commits from one branch, fetching 50
