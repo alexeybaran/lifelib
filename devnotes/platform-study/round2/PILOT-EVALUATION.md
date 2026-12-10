@@ -532,3 +532,17 @@ natively in a platform's language is not a criterion and is not tested. Conseque
   evaluator's Python tools, outside the candidates.
 - Python on the machine where models are built is therefore a common requirement of all candidates and does
   not distinguish them.
+
+**Single precision without double variables (owner, 2026-12-10).** After the precision study
+(`gpu-pilot/precision-study/PRECISION-STUDY.md`) the owner decided: "Yes, apply the rewrites and one-route
+CS01, reduce DV01 shocks to 1bp."
+
+- The DV01 precision target, set earlier the same day: only total DV01 and total CS01 at time 0, each within
+  0.5%; key rates, later closes, per-policy values and liability_pv at 1e-5 are information only.
+- The converter rewrites cancellation-prone formula shapes into numerically stable forms automatically
+  (monthly rates through expm1 and log1p; growth as A + A*r; constant expressions folded once in double
+  precision). Model formulas stay as written; the rewritten sites are listed per model.
+- CS01 is computed by one route in the report (cash flows times the difference of prices).
+- The scored DV01 is the 1 bp model again; the 25 bp variant is an optional extra.
+- Aim: no double-precision variable in any model's month loop, so the precision variants are double (reference)
+  and single; the mixed variant is dropped where the published sets are empty.
