@@ -77,6 +77,8 @@ class Model:
             self.refs[k] = {"int": int, "bool": bool, "float": float.fromhex, "inttuple": tuple}[kind](val)
         for k, v in getattr(self, "added_refs", {}).items():           # References added by the adjustments
             self.refs[k] = {"int": int, "bool": bool, "float": float.fromhex, "inttuple": tuple}[v["kind"]](v["value"])
+        for k, v in cfg.get("refs_override", {}).items():                 # a model variant (DV01 at 25 bp)
+            self.refs[k] = {"int": int, "bool": bool, "float": float.fromhex, "inttuple": tuple}[v["kind"]](v["value"])
         self.data = J("data.json")
         res = J(cfg.get("results", "results.json"))
         self.quantities = res["quantities"]

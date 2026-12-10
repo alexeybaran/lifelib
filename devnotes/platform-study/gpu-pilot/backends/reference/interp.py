@@ -486,11 +486,11 @@ class Interp:
         return out, st.err, st.err_cell
 
 
-def run_dv01(S, idir, book, out, prec="f64"):
+def run_dv01(S, idir, book, out, prec="f64", double=None):
     """A schedule with a nested level (BACKEND-SPEC section 10; DV01): per policy, the policy level's months, then
     each valuation item from its imports; the report's sums over the book in policy index order."""
     lv = S["levels"][0]
-    top, V = Interp(S, idir, prec), Interp(lv["schedule"], idir, prec)
+    top, V = Interp(S, idir, prec, double), Interp(lv["schedule"], idir, prec, double)
     P = S["inputs"]["points"]
     N = P if book == "shipped" else 1050 if book == "twins1050" else int(book)
     row = (lambda n: n % 7) if book == "twins1050" else (lambda n: n % P)
@@ -562,12 +562,12 @@ def main():
     S = json.load(open(a.schedule))
     idir = a.inputs or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(a.schedule)), S["inputs"]["dir"]))
     t0 = time.perf_counter()
+    dbl = None if a.double is None else [x for x in a.double.split(",") if x]
     if "levels" in S:                                      # a nested model (DV01): its report
-        r = run_dv01(S, idir, a.book, a.out, a.prec)
+        r = run_dv01(S, idir, a.book, a.out, a.prec, dbl)
         print(json.dumps({"schedule": os.path.basename(a.schedule), "book": a.book, "precision": a.prec, **r,
                           "seconds": round(time.perf_counter() - t0, 1)}))
         return
-    dbl = None if a.double is None else [x for x in a.double.split(",") if x]
     it = Interp(S, idir, a.prec, dbl)
     P, T, NQ = it.P, it.T, len(it.Q)
     res = np.zeros((P, NQ, T))

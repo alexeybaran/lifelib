@@ -112,11 +112,16 @@ def out_path(s, b, out):
 CHECK_DV01 = os.path.normpath(os.path.join(ROOT, "..", "round2", "pilot-inputs", "check_outputs.py"))
 
 
-def verify_dv01(b, out, prec):
-    """DV01: the pilot's check_outputs.py on the shipped and twins1050 books (no reference for other sizes)."""
+def verify_dv01(b, out, prec, s=None):
+    """DV01: check_outputs.py on the shipped and twins1050 books (no reference for other sizes); the 25 bp variant
+    has its own expected folder (the schedule's check.inputs_dir)."""
     if b not in ("shipped", "twins1050"):
         return {"pass": None, "note": "no reference for this book"}
-    p = subprocess.run([sys.executable, CHECK_DV01, b, out, os.path.dirname(CHECK_DV01)], capture_output=True, text=True)
+    script, ind = CHECK_DV01, os.path.dirname(CHECK_DV01)
+    if s and s.get("check", {}).get("inputs_dir"):
+        script = os.path.normpath(os.path.join(BACK, "schedule", s["check"]["script"]))
+        ind = os.path.normpath(os.path.join(BACK, "schedule", s["check"]["inputs_dir"]))
+    p = subprocess.run([sys.executable, script, b, out, ind], capture_output=True, text=True)
     lines = [l for l in p.stdout.splitlines() if "timing" not in l]
     c = {"pass": p.returncode == 0, "lines": lines}
     if prec != "f64":
@@ -179,7 +184,7 @@ def run_platform(spec, a, ncpu, res_all):
                         r = call(plat, route, ["loop-run", model, b, w, prec, o], a.timeout)
                         r.update({"part": "loop", "model": model, "book": b, "workers": w, "precision": prec})
                         if r.get("ok"):
-                            r["check"] = verify_dv01(b, o, prec) if nested else verify(s, refs, b, tmp, prec)
+                            r["check"] = verify_dv01(b, o, prec, s) if nested else verify(s, refs, b, tmp, prec)
                         res["cases"].append(r)
                         log(f"{name} {model} loop {b} x{w} {prec}: " + (f"best {r['best_s']:.3f} s, check "
                             f"{'pass' if r['check'].get('pass') else 'max rel %.1e' % r['check'].get('max_rel_diff_significant', float('nan'))}"
@@ -203,7 +208,7 @@ def run_platform(spec, a, ncpu, res_all):
                     r = call(plat, route, ["gpu-run", model, b, prec, o], a.timeout)
                     r.update({"part": "gpu", "model": model, "book": b, "precision": prec})
                     if r.get("ok"):
-                        r["check"] = verify_dv01(b, o, prec) if nested else verify(s, refs, b, tmp, prec)
+                        r["check"] = verify_dv01(b, o, prec, s) if nested else verify(s, refs, b, tmp, prec)
                     res["cases"].append(r)
                     log(f"{name} {model} gpu {b} {prec}: " + (f"kernel {r['best_s']:.3f} s, check "
                         f"{'pass' if r['check'].get('pass') else 'max rel %.1e' % r['check'].get('max_rel_diff_significant', float('nan'))}"
