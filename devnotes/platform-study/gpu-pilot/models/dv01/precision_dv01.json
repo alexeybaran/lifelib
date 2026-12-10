@@ -1,0 +1,20 @@
+{
+ "double": [
+  "pv_acc"
+ ],
+ "score": 0.336,
+ "margin_factor": 2.98,
+ "score_by_test": {
+  "total DV01 at time 0": {
+   "shipped": 0.275,
+   "twins1050": 0.336
+  },
+  "total CS01 at time 0": {
+   "shipped": 0.083,
+   "twins1050": 0.112
+  }
+ },
+ "all_single": "fails: total CS01 at time 0 on the shipped book 1.71e-2 (ratio 3.42); total DV01 0.257 / 0.365, CS01 twins1050 0.631",
+ "definition": "the owner's DV01 target (precision/thresholds.json, dv01): total DV01 and total CS01 at the first close (time 0), each the sum of that close's 12 key values, within 5e-3 relative; score = largest worst/limit over the two tests and both books (shipped, twins1050), against float64, reference interpreter; target <= 0.5 (a factor 2 of margin)",
+ "evidence": "backends/PRECISION.md (DV01 at 1 bp, optional model); results/backends/precision_dv01_1bp.txt. pv_acc alone, the first set tried, passes with a factor 3.0. With mkt_price too: DV01 0.295 / 0.387, CS01 0.000 / 0.000 (no gain on the binding DV01)."
+}

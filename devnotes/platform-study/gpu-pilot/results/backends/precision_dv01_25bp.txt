@@ -1,33 +1,53 @@
-# precision test, dv01_25bp, mixed with the published double set (schedule/dv01_25bp.json), against float64; and f32
-## pub shipped
-liability_pv per policy (relative): PASS  worst 9.41e-07, limit 1e-05 
-liability_pv book totals (relative): PASS  worst 1.35e-07, limit 1e-05 
-(a) key-rate dv01, error / |close total DV01|: PASS  worst 3.00e-06, limit 0.001 
-(b) close total DV01 (relative): PASS  worst 7.09e-06, limit 0.001 
-(c) per policy key-rate dv01, error / its total DV01 (floored): PASS  worst 2.98e-04, limit 0.001 
-(d) cs01 per close and key (relative): PASS  worst 1.55e-06, limit 0.001 
+dv01_25bp, owner's target (total DV01 and CS01 at time 0, 5e-3). Reference interpreter, float32 (all single; mixed with the published empty set is the same build) against float64.
+
+== f32, book shipped
+close -1 (time 0): total DV01 reference 11946.5924 candidate 11947.0297; total CS01 reference 14713.5163 candidate 14703.4616
+total DV01 at time 0 (relative): PASS  3.66e-05, limit 0.005 (ratio 0.007)
+total CS01 at time 0 (relative): PASS  6.83e-04, limit 0.005 (ratio 0.137)
+  info liability_pv per policy (relative): 3.16e-05 (earlier limit 1e-05, ratio 3.155)
+  info liability_pv book totals (relative): 2.58e-06 (earlier limit 1e-05, ratio 0.258)
+  info (a) key-rate dv01, error / |close total DV01|: 7.00e-05 (earlier limit 0.001, ratio 0.070)
+  info (b) close total DV01, all closes (relative): 2.23e-04 (earlier limit 0.001, ratio 0.223)
+  info (c) per policy key-rate dv01, error / its total DV01 (floored): 7.75e-02 (earlier limit 0.001, ratio 77.537)
+  info (d) cs01 per close and key (relative): 1.23e-02 (earlier limit 0.001, ratio 12.284)
+  info total CS01, all closes (relative): 1.95e-03 (earlier limit 0.001, ratio 1.949)
 precision dv01_25bp: PASS
-## pub twins1050
-liability_pv per policy (relative): PASS  worst 9.41e-07, limit 1e-05 
-liability_pv book totals (relative): PASS  worst 7.64e-07, limit 1e-05 
-(a) key-rate dv01, error / |close total DV01|: PASS  worst 3.97e-06, limit 0.001 
-(b) close total DV01 (relative): PASS  worst 1.02e-05, limit 0.001 
-(c) per policy key-rate dv01, error / its total DV01 (floored): PASS  worst 6.65e-06, limit 0.001 
-(d) cs01 per close and key (relative): PASS  worst 8.19e-06, limit 0.001 
+
+== f32, book twins1050
+close -1 (time 0): total DV01 reference 1262839.98 candidate 1262915.55; total CS01 reference 1495592.81 candidate 1495410.82
+total DV01 at time 0 (relative): PASS  5.98e-05, limit 0.005 (ratio 0.012)
+total CS01 at time 0 (relative): PASS  1.22e-04, limit 0.005 (ratio 0.024)
+  info liability_pv per policy (relative): 3.16e-05 (earlier limit 1e-05, ratio 3.155)
+  info liability_pv book totals (relative): 2.45e-05 (earlier limit 1e-05, ratio 2.445)
+  info (a) key-rate dv01, error / |close total DV01|: 9.14e-05 (earlier limit 0.001, ratio 0.091)
+  info (b) close total DV01, all closes (relative): 3.44e-04 (earlier limit 0.001, ratio 0.344)
+  info (c) per policy key-rate dv01, error / its total DV01 (floored): 1.43e-04 (earlier limit 0.001, ratio 0.143)
+  info (d) cs01 per close and key (relative): 3.47e-02 (earlier limit 0.001, ratio 34.668)
+  info total CS01, all closes (relative): 1.81e-03 (earlier limit 0.001, ratio 1.813)
 precision dv01_25bp: PASS
-## f32 shipped
-liability_pv per policy (relative): FAIL  worst 3.16e-05, limit 1e-05 
-liability_pv book totals (relative): PASS  worst 2.58e-06, limit 1e-05 
-(a) key-rate dv01, error / |close total DV01|: PASS  worst 7.00e-05, limit 0.001 
-(b) close total DV01 (relative): PASS  worst 2.23e-04, limit 0.001 
-(c) per policy key-rate dv01, error / its total DV01 (floored): FAIL  worst 7.75e-02, limit 0.001 
-(d) cs01 per close and key (relative): FAIL  worst 1.23e-02, limit 0.001 
-precision dv01_25bp: FAIL
-## f32 twins1050
-liability_pv per policy (relative): FAIL  worst 3.16e-05, limit 1e-05 
-liability_pv book totals (relative): FAIL  worst 2.45e-05, limit 1e-05 
-(a) key-rate dv01, error / |close total DV01|: PASS  worst 9.14e-05, limit 0.001 
-(b) close total DV01 (relative): PASS  worst 3.44e-04, limit 0.001 
-(c) per policy key-rate dv01, error / its total DV01 (floored): PASS  worst 1.43e-04, limit 0.001 
-(d) cs01 per close and key (relative): FAIL  worst 3.47e-02, limit 0.001 
-precision dv01_25bp: FAIL
+
+== probe: f32 with float32 pow as exp(y*log(x)) in float32 (XLA-style), book shipped
+close -1 (time 0): total DV01 reference 11946.5924 candidate 11944.2431; total CS01 reference 14713.5163 candidate 14704.6869
+total DV01 at time 0 (relative): PASS  1.97e-04, limit 0.005 (ratio 0.039)
+total CS01 at time 0 (relative): PASS  6.00e-04, limit 0.005 (ratio 0.120)
+  info liability_pv per policy (relative): 8.42e-05 (earlier limit 1e-05, ratio 8.418)
+  info liability_pv book totals (relative): 1.22e-05 (earlier limit 1e-05, ratio 1.222)
+  info (a) key-rate dv01, error / |close total DV01|: 5.67e-05 (earlier limit 0.001, ratio 0.057)
+  info (b) close total DV01, all closes (relative): 1.97e-04 (earlier limit 0.001, ratio 0.197)
+  info (c) per policy key-rate dv01, error / its total DV01 (floored): 3.78e-02 (earlier limit 0.001, ratio 37.787)
+  info (d) cs01 per close and key (relative): 1.32e-02 (earlier limit 0.001, ratio 13.180)
+  info total CS01, all closes (relative): 2.10e-03 (earlier limit 0.001, ratio 2.098)
+precision dv01_25bp: PASS
+
+== probe: f32 with float32 pow as exp(y*log(x)) in float32 (XLA-style), book twins1050
+close -1 (time 0): total DV01 reference 1262839.98 candidate 1262607.06; total CS01 reference 1495592.81 candidate 1495601.94
+total DV01 at time 0 (relative): PASS  1.84e-04, limit 0.005 (ratio 0.037)
+total CS01 at time 0 (relative): PASS  6.10e-06, limit 0.005 (ratio 0.001)
+  info liability_pv per policy (relative): 8.42e-05 (earlier limit 1e-05, ratio 8.418)
+  info liability_pv book totals (relative): 7.19e-05 (earlier limit 1e-05, ratio 7.193)
+  info (a) key-rate dv01, error / |close total DV01|: 7.42e-05 (earlier limit 0.001, ratio 0.074)
+  info (b) close total DV01, all closes (relative): 1.84e-04 (earlier limit 0.001, ratio 0.184)
+  info (c) per policy key-rate dv01, error / its total DV01 (floored): 1.64e-04 (earlier limit 0.001, ratio 0.164)
+  info (d) cs01 per close and key (relative): 3.91e-02 (earlier limit 0.001, ratio 39.054)
+  info total CS01, all closes (relative): 2.06e-03 (earlier limit 0.001, ratio 2.056)
+precision dv01_25bp: PASS
