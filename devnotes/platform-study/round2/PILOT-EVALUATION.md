@@ -497,3 +497,25 @@ support GPU execution and replace it with 'C/C++' candidate."
   owner: performance, build time and complexity are scored on the configuration that would be adopted (loop
   form on CPU plus GPU), which all seven have; the recursive-form results of the five that have them are
   reported beside it.
+
+**Basis of scoring (owner, 2026-12-10): "Score on loop form plus GPU, recursive as reference."** This
+governs over every earlier section. The seven candidates (Julia, Rust, .NET, Codon, Mojo, C/C++, JAX) are
+scored on their loop form on CPU and their GPU form, built from the shared neutral schedule. Recursive-form
+results, including the multi-machine benchmark, are reported as reference and not scored.
+
+How each criterion is read on that basis (weights unchanged, total 135, rescaled to 100):
+
+| Criterion | Points | Evidence on the loop and GPU basis |
+|---|---|---|
+| C1 correctness | 15 | checkers passed by the CPU loop and, on the laptop, by the GPU forms, for MYGA, ULSG, VA and nested DV01 |
+| C2 changing the model | 6 | the coordinator's unannounced formula change taken through convert, build, CPU loop, GPU and precision test |
+| C3 modelling form | 10 | formulas and writing rules are shared by all candidates, so this differs only where a back end cannot express part of the schedule without change to the model |
+| C4 performance | 18 | CPU loop, double precision, one worker and all cores, same machine for all seven: MYGA, ULSG, VA, nested DV01, and the asset step |
+| C5 edit, build, run | 18 | generate and build times of the loop form, clean and after a one-formula change; GPU kernel compile time |
+| C7 dashboard integration | 10 | as assessed outside the pilot |
+| C8 unseen models | 11 | nested DV01 as stage 2: time taken and generator changes needed to take a new kind of model from its schedule |
+| C9 complexity | 22 | sizes of the loop and GPU back ends, per-model code, operational dependencies; the shared converter counted once |
+| C10 GPU | 25 | 12 single or mixed precision speed, 5 precision shown sufficient, 5 native route and maturity, 3 double precision speed |
+
+Nested DV01 is scored again: it was set aside only because the incumbent had days of tuning on it, and the
+incumbent is no longer a candidate. The coordinator's reading above is open to the owner's correction.
