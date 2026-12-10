@@ -526,13 +526,18 @@ def diagnostics_md(out, runs, drift, results, cloud_gate_dir=None):
             add("failed", cell(r) + f" ({r.get('kind')})", f"exit {r.get('exit_code')}; " +
                 str((r.get("raw") or {}).get("error"))[:200])
         if r.get("status") == "skipped":
-            add("skipped", cell(r), r.get("skip_reason"))
+            add("refused (build stamp)" if str(r.get("skip_reason", "")).startswith("refused") else "skipped",
+                cell(r), r.get("skip_reason"))
     for r in timed:
         P = [x for x in (r.get("passes_s") or []) if isinstance(x, (int, float)) and x > 0]
         if len(P) >= 2 and (max(P) - min(P)) / min(P) > 0.10:
             add("pass spread > 10%", cell(r), f"passes {', '.join(f'{x:.4f}' for x in P)}")
         for f in r.get("flags") or []:
             mc = r.get("machine") or {}
+            if f == "implicit build":
+                add(f, cell(r), "the run reports building: " + "; ".join(map(str, (r.get("raw") or {}).get(
+                    "implicit_build_evidence") or []))[:300])
+                continue
             add(f, cell(r), f"1-minute load before it {mc.get('load1_before')}" +
                 (f"; other GPU processes: {mc.get('other_gpu_processes')}" if mc.get("other_gpu_processes") else ""))
         if isinstance(r.get("startup_s"), (int, float)) and r["startup_s"] > 10:

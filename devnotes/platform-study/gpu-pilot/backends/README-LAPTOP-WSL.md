@@ -81,6 +81,15 @@ One stage, `full`, in three phases. If it is interrupted, run the same command a
 | 2 | timed CPU runs, nothing else running | recursive: the kit's timing book (`timing11200`, `timing9000`, `timing6647`; DV01 `twins1050`) on 1 and 8 workers; **the asset step** (seven implementations, 3 processes each); loop f64: timing book on 1 worker, 100,000 on 8 (DV01: twins1050 on 1 and 8); loop f32: 100,000 on 8 (DV01: twins1050 on 8); loop f64 on **16 workers** at 100,000 (DV01 twins1050), information; the drift calibration at the start, after each platform and at the end |
 | 3 | GPU runs | f32 and f64 at 100,000 and 1,000,000; DV01: twins1050, then 35,000 (f32) and 10,500 (f64); the precision test of the GPU form; the GPU drift calibration; then the **labelled extras** |
 
+- **Clean start.** Phase 1 begins by removing every loop/GPU back end's build and cache outputs (`<platform>/build`,
+  which holds JAX's XLA cache; .NET's generator `gen/Gen/bin` and `obj`; cpp's `asset/asset_step`; JAX's
+  `__pycache__`), and this folder's journal, data and outputs of that platform, so nothing is reused from set-up
+  attempts or an earlier pull. What was removed is printed and written to `clean.json` and `runs.jsonl`. A
+  platform whose builds all finished in this folder (a resumed run) is kept. Every build is stamped with the hash of
+  the schedule file and the back-end commit (`<platform>/stamps.json`); a run whose build's stamp differs from the
+  current pair, or has none, is **refused** and listed in DIAGNOSTICS.md. A run that reports building something
+  (a build field in its JSON line, or "Compiling"/"Building" in its stderr) is flagged "implicit build". The
+  recursive builds are the kit's, at the pinned ref (a ref change sets the kit's step record aside).
 - **Sizing.** Before each timed command the runner predicts one pass from the per-policy rate of the same platform,
   model, form, precision and workers: measured in this run (CPU from books of at least 1,000 policies, GPU at least
   50,000), else the seed `backends/runner/rates.json`. A run whose pass is predicted above 30 s is **skipped** and

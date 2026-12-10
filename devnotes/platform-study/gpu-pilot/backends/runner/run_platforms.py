@@ -9,6 +9,12 @@ Every output is checked, the precision test is run, and one combined table per m
     python3 backends/runner/run_platforms.py --predict --stage full          (predicted minutes, then stop)
     python3 backends/runner/run_platforms.py --stage quick --cpu-only        (the cloud gate only)
 
+Clean start (coordinator): phase 1 first removes each loop/GPU back end's build and cache outputs (CLEAN_PATHS) and
+that platform's journal, data and outputs in OUT, unless all its builds finished in OUT already (a resumed run);
+clean.json records what was removed. Every build is stamped with the schedule file's hash and the back-end commit
+(OUT/<platform>/stamps.json); a run is refused if its build's stamp differs or is missing. A run that reports
+building something is flagged "implicit build".
+
 The laptop runs one stage, `full`, in three phases (owner, 10 December); it reuses everything already done in OUT:
   1  builds and shipped-book checks. The recursive builds of all six platforms at once (kit phases setup, build,
      prep, one kit process per platform; wall time only as information), then per platform, serially and timed:
@@ -1082,6 +1088,30 @@ class Runner:
         self.drift_path = os.path.join(a.out, "drift.json")
         self.drift = json.load(open(self.drift_path)) if os.path.isfile(self.drift_path) else {}
 
+    # ------------------------------------------------------------------ build stamps
+    def _stamps(self, spec):
+        f = os.path.join(self.a.out, spec.replace(":", "-"), "stamps.json")
+        return f, (json.load(open(f)) if os.path.isfile(f) else {})
+
+    def stamp_now(self, spec, m):
+        return {"schedule_sha256": sha_file(os.path.join(BACK, "schedule", f"{m}.json")),
+                "commit": self.commits.get(spec.split(":")[0])}
+
+    def stamp_put(self, spec, k, m, prec):
+        f, S = self._stamps(spec)
+        S[f"{k} {m} {prec}"] = dict(self.stamp_now(spec, m), time=D.now_iso())
+        json.dump(S, open(f, "w"), indent=1)
+
+    def stamp_ok(self, spec, k, m, prec):
+        """A run uses a build only if the build was made here from the same schedule file and back-end commit."""
+        _, S = self._stamps(spec)
+        st = S.get(f"{k} {m} {prec}")
+        if st is None:
+            return False, f"no stamp for {k} {m} {prec} in this folder (built elsewhere or not at all)"
+        now = self.stamp_now(spec, m)
+        diff = [f"{x} {st.get(x)} -> {now[x]}" for x in now if st.get(x) != now[x]]
+        return (not diff), ("build stamp differs: " + "; ".join(diff)) if diff else ""
+
     # ------------------------------------------------------------------ drift calibration
     def calibrate(self, label, gpu=False):
         """The fixed calibration command (cpp, MYGA): loop f64 timing book on 1 worker, or GPU f32 at 100,000."""
@@ -1313,6 +1343,14 @@ class Runner:
                 r["peak_gpu_mb_sampler_note"] = "the sampler's maximum over the command minus the baseline before it"
             if sample.get("gpu_power_w"):
                 r["gpu_power_mean_w"] = sample["gpu_power_w"]["mean"]
+        if ctx.get("kind") in ("run", "extra-run") and ctx.get("form") in ("loop", "gpu"):
+            import re as _re
+            keys = [k for k in r if _re.search(r"(^|_)(built|rebuilt|build_s|rebuild)", k)]
+            lines = [ln for ln in (r.get("stderr_tail40") or "").splitlines()
+                     if _re.search(r"\b(Compiling|Building|Built target|rebuilding|Rebuilding)\b", ln)]
+            if keys or lines:
+                flags.append("implicit build")
+                r["implicit_build_evidence"] = (keys + lines)[:5]
         r["flags"] = sorted(set(flags))
         r["machine"] = sample
         self.runlog.write(D.run_record(ctx, r, cmd or r.get("command_line"), env, pred, r["flags"], sample))
@@ -1475,6 +1513,8 @@ class Runner:
                           logname=f"{k}-{m}-{t['prec']}")
                 res["builds"].append(r)
                 t["_ok"] = bool(r.get("ok"))
+                if r.get("ok") and not r.get("resumed"):
+                    self.stamp_put(spec, k, m, t["prec"])
                 log(f"{name} {m} {k} {t['prec']}: {'ok' if r.get('ok') else 'ERROR ' + str(r.get('error'))[:300]}")
                 if r.get("ok") and (m, k, t["prec"]) in REBUILD_SAMPLE:   # once more, nothing changed (one
                     #                                                          sample per platform and form)
@@ -1515,6 +1555,11 @@ class Runner:
                     continue
                 resolve_ladder(t, self.rates)            # JAX's 8-worker cells: with the rates measured so far
                 book, w, prec, form = t["book"], t["workers"], t["prec"], t["part"]
+                okst, why = self.stamp_ok(spec, k.replace("run", "build"), m, prec)
+                if not okst:
+                    self.skipped(spec, t, res, f"refused: {why}")
+                    log(f"{name} {m} {form} {book} x{w} {prec}: refused: {why}")
+                    continue
                 ps, src = self.rates.pass_s(dict(t, n=t["n"]))
                 o = os.path.join(tmpb, f"{form}-{prec}", book) if nested else os.path.join(tmpb, f"{form}-{prec}")
                 args = (["loop-run", m, book, w, prec, o] if k == "loop-run" else ["gpu-run", m, book, prec, o])
@@ -1564,6 +1609,59 @@ class Runner:
 
 
 EXTRAS = {"dotnet": ("PILOT_HOIST", "1"), "jax": ("PILOT_JAX_MEMO_ALL", "1")}
+CLEAN_PATHS = {p: ["build"] for p in LOOP_PLATFORMS}     # each back end's build and cache outputs (JAX's XLA cache
+CLEAN_PATHS["dotnet"] += ["gen/Gen/bin", "gen/Gen/obj"]  # is under build/; Julia's depot holds registry packages
+CLEAN_PATHS["cpp"] += ["asset/asset_step"]               # only, no pilot code)
+CLEAN_PATHS["jax"] += ["__pycache__"]
+
+
+def sha_file(p):
+    import hashlib
+    try:
+        return hashlib.sha256(open(p, "rb").read()).hexdigest()[:16]
+    except OSError:
+        return None
+
+
+def clean_start(a, P, specs):
+    """Phase 1 starts from clean build folders (coordinator): for each loop/GPU platform whose builds are not all
+    done in this folder, remove its build and cache outputs and this folder's journal, data and outputs of it, and
+    record what was removed. A platform whose builds all finished here (a resumed run) is kept as it is: its
+    builds' stamps are checked before every run instead."""
+    removed = {}
+    for spec in specs:
+        plat = spec.split(":")[0]
+        if plat not in LOOP_PLATFORMS:
+            continue
+        builds = [t for t in P[spec] if t["kind"] in ("loop-build", "gpu-build")]
+        if builds and all(t.get("done") for t in builds):
+            continue
+        name = spec.replace(":", "-")
+        L = []
+        for rel in CLEAN_PATHS.get(plat, []):
+            pth = os.path.join(BACK, plat, rel)
+            if os.path.lexists(pth):
+                L.append({"path": f"backends/{plat}/{rel}", "mb": D.du_mb(pth) if os.path.isdir(pth) else
+                          round(os.path.getsize(pth) / 2**20, 2)})
+                shutil.rmtree(pth, ignore_errors=True) if os.path.isdir(pth) else os.remove(pth)
+        od = os.path.join(a.out, name)
+        for rel in ("journal.jsonl", "stamps.json"):
+            f = os.path.join(od, rel)
+            if os.path.isfile(f):
+                os.replace(f, f + f".{int(time.time())}.cleaned")
+                L.append({"path": f"{name}/{rel} (set aside)"})
+        for rel in ("data", "tmp"):
+            f = os.path.join(od, rel)
+            if os.path.isdir(f):
+                shutil.rmtree(f, ignore_errors=True)
+                L.append({"path": f"{name}/{rel}"})
+        removed[spec] = L
+        for t in P[spec]:
+            if t["part"] != "recursive":
+                t["done"] = False
+    return removed
+
+
 REBUILD_SAMPLE = {("myga", "loop-build", "f64"), ("myga", "gpu-build", "f32")}   # the no-change rebuild (owner)
 
 
@@ -2148,6 +2246,13 @@ def main():
             log(f"{spec}: no backends/{plat}/run.sh: skipped")
         else:
             specs.append(spec)
+    cleaned = clean_start(a, P, specs)
+    for spec, L in cleaned.items():
+        log(f"{spec}: clean start: removed " + (", ".join(f"{x['path']}" + (f" ({x['mb']} MB)" if x.get("mb") else "")
+                                                       for x in L) or "nothing (no build outputs)"))
+        R.runlog.write({"platform": spec.split(":")[0], "kind": "clean", "status": "ok", "removed": L,
+                        "start": D.now_iso()})
+    json.dump(D.scrub_obj(cleaned), open(os.path.join(a.out, "clean.json"), "w"), indent=1)
     cal_specs = {t["phase"]: t for t in cal}
 
     def calibrate(ph, label):
