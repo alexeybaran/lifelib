@@ -481,3 +481,19 @@ of few double precision variables."
   summed over the projection within 1e-5; per policy, each state variable within 1e-3 of that policy's
   largest value of it; discrete outcomes identical for every policy and month.
 - GPU runs on the owner's laptop under WSL2, all platforms in one Linux environment.
+
+**Incumbent dropped; C/C++ candidate added (owner, 2026-12-10).** "I want to drop incumbent as it doesn't
+support GPU execution and replace it with 'C/C++' candidate."
+
+- modelx with the modelx compiler is no longer a candidate. Its recursive-form results (including those of the
+  multi-machine benchmark already running) are kept as the baseline of the current stack, reported and not
+  scored.
+- The C/C++ candidate: model bodies generated from the neutral schedule in the common subset of C and C++
+  behind a plain C interface; a C++ host for the CPU loop and for the GPU (NVRTC and the CUDA driver API); no
+  Python at run time; Python only as the build-time generator, as on every platform. It grows out of the
+  loop and GPU back end first delivered as "Python + C"; the Python-hosted version stays as an extra entry.
+- Candidates are now: Julia, Rust, .NET, Codon, Mojo, C/C++, JAX.
+- C/C++ and JAX have no recursive form. Consequence for scoring, proposed by the coordinator and open to the
+  owner: performance, build time and complexity are scored on the configuration that would be adopted (loop
+  form on CPU plus GPU), which all seven have; the recursive-form results of the five that have them are
+  reported beside it.
