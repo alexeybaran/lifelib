@@ -3,7 +3,7 @@
 One run on **one Linux environment**: Ubuntu 24.04 under WSL2 on the Windows 11 laptop (8 cores, RTX 3070 Laptop
 GPU 8 GiB, 24 GB for WSL). It covers:
 - **the recursive form** of every platform that has one: julia, rust, dotnet, codon, mojo and the modelx incumbent
-  (the baseline). The code is the toolkit's harmonised code at ref a2302972 (`eval/harmonised`), driven with the
+  (the baseline). The code is the toolkit's harmonised code at ref cac62ffa (`eval/harmonised`), driven with the
   toolkit's own benchmark kit (branch `pilot/benchmark`, `benchmark/kit`), as it is. cpp and JAX have no recursive
   form: "not applicable";
 - **the loop form on the CPU** (f64 and f32) and **the GPU form** (f32 and f64) of julia, rust, dotnet, codon, mojo,
@@ -104,7 +104,7 @@ One stage, `full`, in three phases. If it is interrupted, run the same command a
   against the precision threshold. **Precision test** (GPU form): f32 against the platform's own f64 GPU outputs and
   against the reference interpreter's f64; single-level models on the shipped book, DV01 on shipped and twins1050.
 - **Asset step**, its own part and table: julia, rust, dotnet, codon, mojo and the incumbent through the kit's
-  asset entry (ref a2302972: 25 warm repeats), cpp through `backends/cpp/asset` (its `build.sh`, whose flags are
+  asset entry (ref cac62ffa: 25 warm repeats), cpp through `backends/cpp/asset` (its `build.sh`, whose flags are
   recorded); JAX: not implemented. Three separate processes per platform, each a first run and the warm runs, 1
   worker, **placement left to the operating system** (not pinned). Reported: first run (median of the 3), warm
   minimum and median over all warm runs, 10th-90th percentile, the per-process medians, checker counts (months,

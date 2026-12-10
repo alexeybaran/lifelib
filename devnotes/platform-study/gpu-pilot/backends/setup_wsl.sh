@@ -13,7 +13,7 @@
 #      beside lifelib (in the folder that holds lifelib, whatever the home folder is):
 #        toolkit-base       branch pilot/base: Codon's tool chain (pilot-package/toolchains/codon), for the loop back end;
 #        toolkit-kit        branch pilot/benchmark: the benchmark kit (benchmark/kit);
-#        toolkit-recursive  the kit's run folder; src/ = the harmonised code at ref a2302972 (eval/harmonised), sparse
+#        toolkit-recursive  the kit's run folder; src/ = the harmonised code at ref cac62ffa (eval/harmonised), sparse
 #                           (pilot, pilot-package, eval), plus the ULSG and VA inputs as the kit's own source phase
 #                           places them (from pilot/task-u-dotnet and pilot/task-v-dotnet);
 #   4. the incumbent's three clones (modelx, modelx-cython, lifelib) placed at their pinned commits (its set-up fetches
@@ -41,7 +41,7 @@ OUT="$HERE/results-laptop"; mkdir -p "$OUT"
 LOG="$OUT/setup.txt"; : > "$LOG"
 PLATFORMS="all"; RECURSIVE="all"; DRY=0; APT=1
 URL="https://github.com/alexeybaran/modelx-benchmark-toolkit.git"
-REF=a23029726f887e76f0fd6e71725d46d9d4b830d4
+REF=cac62ffaca21f09b3815764fb4bd4c7c3d3231f7
 TOOLKIT="$BESIDE/toolkit-base"; KITREPO="$BESIDE/toolkit-kit"; KITOUT="$BESIDE/toolkit-recursive"
 while [ $# -gt 0 ]; do
   case "$1" in

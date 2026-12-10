@@ -1,6 +1,6 @@
 """One runner for the laptop benchmark (WSL2 Ubuntu, or any Linux machine): every platform's loop and GPU back end
 (backends/<platform>/run.sh, the commands of BACKEND-TASK.md) and the recursive form of every platform that has one,
-the incumbent included (the toolkit's harmonised code at ref a2302972, driven with the toolkit's benchmark kit).
+the incumbent included (the toolkit's harmonised code at ref cac62ffa, driven with the toolkit's benchmark kit).
 Every output is checked, the precision test is run, and one combined table per model is written.
 
     python3 backends/runner/run_platforms.py --stage full [--platforms julia,rust,...,incumbent]
@@ -447,7 +447,7 @@ def main_variant(s):
 LOOP_PLATFORMS = ("julia", "rust", "dotnet", "codon", "mojo", "cpp", "jax")
 REC_PLATFORMS = ("julia", "rust", "dotnet", "codon", "mojo", "incumbent")
 ALL_PLATFORMS = "julia,rust,dotnet,codon,mojo,cpp,jax,incumbent"
-KIT_REF = "a23029726f887e76f0fd6e71725d46d9d4b830d4"   # eval/harmonised with the 25-repeat asset drivers
+KIT_REF = "cac62ffaca21f09b3815764fb4bd4c7c3d3231f7"   # eval/harmonised with the 25-repeat asset drivers
 KIT_MODEL = {"myga": "myga", "ulsg": "unseen", "va": "va", "dv01": "dv01"}
 KIT_BOOK = {"myga": "timing11200", "ulsg": "timing9000", "va": "timing6647", "dv01": "twins1050"}
 KIT_BOOK_N = {"timing11200": 11200, "timing9000": 9000, "timing6647": 6647, "twins1050": 1050}
@@ -1104,7 +1104,7 @@ class Runner:
 
     # ------------------------------------------------------------------ asset step
     def asset(self, spec, t, res):
-        """The asset step: 3 separate processes, each a first run and the entry's warm runs (25 at a2302972), 1
+        """The asset step: 3 separate processes, each a first run and the entry's warm runs (25 at cac62ffa), 1
         worker, placement left to the operating system. Six platforms through the kit, cpp through its asset_step."""
         a = self.a
         plat = spec.split(":")[0]
@@ -1897,7 +1897,7 @@ def runs_tables(runs):
 
 def asset_table(results):
     L = ["## Asset step", "",
-         "1 worker, 3 separate processes per platform, each a first run and the entry's warm runs (25 at a2302972); "
+         "1 worker, 3 separate processes per platform, each a first run and the entry's warm runs (25 at cac62ffa); "
          "placement left to the operating system (not pinned). first: median over the processes; warm minimum, "
          "median and 10th-90th percentile over every warm run; the processes' medians side by side. The asset step "
          "has no loop-converted or GPU form (not applicable).", "",
