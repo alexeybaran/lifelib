@@ -105,6 +105,8 @@ class Gen:
         self.ntmp = 0
         self.kind = kind
         self.bfp = self.fp(fn)
+        # a body's floating locals have the body's precision, also in a body of type i64 or bool
+        self.lfp = 64 if self.prec == "f64" else 32 if self.prec == "f32" else (64 if fn.get("p") == "d" else 32)
         params = fn.get("params", [])
         if kind == "pure":
             params = params[1:]
@@ -117,7 +119,7 @@ class Gen:
         self.ltype = {}
         for l in fn["locals"]:
             self.ltype[l["name"]] = l["type"]
-            self.emit(f"l_{l['name']} = {self.zero(l['type'], self.bfp)}")
+            self.emit(f"l_{l['name']} = {self.zero(l['type'], self.lfp)}")
         self.ret_ty = fn["type"]
         self.emit(f"ret = {self.zero(fn['type'], self.bfp)}")
         self.stmts(fn["stmts"], None)
@@ -130,7 +132,7 @@ class Gen:
         for s in L:
             k = s["s"]
             if k == "let":
-                x = self.C(s["x"], self.bfp, pc)
+                x = self.C(s["x"], self.lfp, pc)
                 nm = f"l_{s['name']}"
                 self.emit(f"{nm} = {x}" if pc is None else f"{nm} = where({pc}, {x}, {nm})")
             elif k == "set_param":
