@@ -392,8 +392,10 @@ def generate(sched_path, prec, out_path, level=None, scalars=None):
             f["value"] = scalars[f["name"]]
     src = g.module()
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
-    with open(out_path, "w") as f:
+    tmp = f"{out_path}.{os.getpid()}.tmp"            # atomic: a concurrent run never imports a half-written file
+    with open(tmp, "w") as f:
         f.write(src)
+    os.replace(tmp, out_path)
     return src.count("\n")
 
 

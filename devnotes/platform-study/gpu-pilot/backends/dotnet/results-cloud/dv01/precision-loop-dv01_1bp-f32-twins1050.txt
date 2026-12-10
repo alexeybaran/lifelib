@@ -1,6 +1,0 @@
-liability_pv per policy (relative): FAIL  worst 3.12e-05, limit 1e-05 
-liability_pv book totals (relative): FAIL  worst 2.34e-05, limit 1e-05 
-dv01 per close and key (relative to the book total): FAIL  worst 1.19e-01, limit 0.001 
-cs01 per close and key (relative to the book total): FAIL  worst 8.76e-01, limit 0.001 
-dv01 per policy (relative, floored): FAIL  worst 7.67e+00, limit 0.001 
-precision dv01: FAIL

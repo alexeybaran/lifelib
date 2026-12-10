@@ -56,30 +56,58 @@ runner.
 | dv01_25bp | loop f64 shipped / twins1050 | shipped: liability_pv, dv01, cs01 **bit-equal**; twins1050: liability_pv and dv01 **bit-equal**, cs01 within tolerance (8.4e-7 abs; the workers' cash-flow sums) |
 | dv01 (1 bp) | loop f64 | shipped and twins1050 PASS against modelx's references (liability_pv and dv01 bit-equal) |
 | MYGA, ULSG, VA | GPU kernels on ILGPU's CPU accelerator (shipped book and a 256-policy book), libdevice route | per-policy results, discrete cells and 256-policy totals **bit-identical** to the CPU emulation of the kernels' order. The emulation passes the checkers (f64 shipped bit-equal; timing PASS) |
-| dv01_25bp | GPU kernels on the CPU accelerator, shipped book | liability_pv and dv01 **bit-identical** to the loop form; cs01 within 4.7e-10 (cash flows summed in block order); checker PASS. Device-order dv01 against the checked one: 1.2e-11 relative |
+| dv01_25bp | GPU kernels on the CPU accelerator, shipped and twins1050 books | liability_pv and dv01 **bit-identical** to the loop form on both books; cs01 within 4.7e-10 (shipped) and 8.8e-7 (twins1050) of the loop (cash flows summed in block order); checker PASS on both. Device-order dv01 against the checked one: 1.2e-11 (shipped), 1.7e-9 (twins1050) relative |
 | all | with the inputs from `data-prep` instead of the old folders | the same checker results (MYGA, ULSG, VA shipped bit-equal, timing PASS; DV01 shipped and twins1050 PASS) |
 
 On the CPU accelerator the kernels run .NET's `Math.Pow`. On the GPU libdevice runs (or `XMath` on the software route), so the last bits will differ there.
 
-## Precision test (f32 and mixed against own f64)
+## Precision test (published double sets, lifelib `b1cb970`; updated `precision_check.py`)
 
-The GPU rows are the GPU order computed on the CPU, and give the same worst values as the loop. Worst value over both books:
+The schedules are regenerated from `b1cb970`, with these published sets:
+- MYGA `{credit_rate, credit_rate_mth}`;
+- ULSG `{sg_rate_mth}`;
+- VA none;
+- dv01_25bp 9 names in both levels.
 
-| model | variant | (i) monthly totals | (ii) cash-flow sums | (iii) state per policy | (iv) discrete | result | reference interpreter |
-|---|---|---|---|---|---|---|---|
-| MYGA | f32 = mixed | 1.40e-4 | 9.43e-6 | 2.14e-5 | 0 | PASS | PASS (ii 8.18e-6) |
-| ULSG | f32 | 4.95e-4 | 3.50e-6 | **4.82e-3** (`sg_pp`) | 0 | **FAIL** | FAIL (iii) 4.82e-3 |
-| ULSG | mixed `{sg_rate_mth}` | 1.21e-4 | 3.50e-6 | 1.29e-4 | 0 | PASS | PASS 1.29e-4 |
-| VA | f32 = mixed | 1.35e-4 | 3.95e-6 | 1.79e-5 | 0 | PASS | PASS |
+Each row gives the worst value over both books and, in brackets, its ratio to the limit; ratios above 1 fail. Only the
+loop rows (W = 4) have a separate GPU line. Their GPU-form equivalents were run as follows:
+- **MYGA, ULSG, VA:** `gpu-check-cpu` (GPU order on the CPU) gives identical test lines.
+- **dv01_25bp:** the kernels were run on ILGPU's CPU accelerator for both books. In mixed they give the same lines as the loop on the shipped book; the twins1050 GPU line is the table's last row.
 
-**DV01, all single** (`precision.double` is still empty in the published schedules, so mixed = f32). It fails, as expected; per the coordinator, no double set was searched. Loop, twins1050 book:
+| model | variant | (i) monthly totals (1e-3) | (ii) cash-flow sums (1e-5) | (iii) state per policy (1e-3) | (iv) discrete | result |
+|---|---|---|---|---|---|---|
+| MYGA | f32 | 1.40e-4 (0.14) | 9.43e-6 (**0.94**) | 2.14e-5 (0.02) | 0 | PASS |
+| MYGA | mixed `{credit_rate, credit_rate_mth}` | 1.27e-4 (0.13) | 3.02e-6 (0.30) | 2.12e-5 (0.02) | 0 | PASS |
+| ULSG | f32 | 4.95e-4 (0.50) | 3.50e-6 (0.35) | **4.82e-3 (4.82)**, `sg_pp` policy 2 month 731 | 0 | **FAIL** (expected) |
+| ULSG | mixed `{sg_rate_mth}` | 1.21e-4 (0.12) | 3.50e-6 (0.35) | 1.29e-4 (0.13) | 0 | PASS |
+| VA | f32 = mixed | 1.35e-4 (0.14) | 3.95e-6 (0.40) | 1.79e-5 (0.02) | 0 | PASS |
 
-| model | liability_pv per policy (limit 1e-5) | liability_pv totals | dv01 / book total (limit 1e-3) | cs01 / book total | dv01 per policy |
-|---|---|---|---|---|---|
-| dv01_25bp | 3.25e-5 | 2.48e-5 | 3.05e-2 | 3.53e-2 | 1.20 |
-| dv01 (1 bp) | 3.12e-5 | 2.34e-5 | 1.19e-1 | 8.76e-1 | 7.67 |
+**dv01_25bp, owner's target of lifelib `45dcb40`:** total DV01 and total CS01 at the first close (time 0), each
+within 0.5%. Everything else is information. The published set is now empty, so mixed is the f32 build. All single
+passes on both books; files in `results-cloud/precision-45dcb40/`:
 
-Mixed's cost against all-single on the CPU loop cannot be measured until a set is published.
+| book | total DV01 at time 0 (limit 0.005) | total CS01 at time 0 (limit 0.005) | result |
+|---|---|---|---|
+| shipped | 6.04e-5 (0.012) | 6.58e-4 (**0.132**) | PASS |
+| twins1050 | 6.63e-5 (0.013) | 9.16e-5 (0.018) | PASS |
+
+Information only, at the earlier limits (worst ratio over both books):
+- liability_pv per policy: 3.2;
+- (c) per-policy key rate: 78;
+- (d) cs01 per key: 35;
+- total CS01 over all closes: 2.0.
+
+The GPU form in f32 (kernels on ILGPU's CPU accelerator, shipped book) passes as well.
+
+Under the earlier key-rate rule (`b1cb970`), with its 9-name set, mixed passed on both books with a worst ratio of
+0.32. That run's files are in `results-cloud/precision/`.
+
+Every published set passes on this platform (`b1cb970` and `45dcb40`). The only failure is ULSG f32's expected one.
+
+DV01 at 1 bp (`dv01`, an optional extra, no published set), all single, twins1050:
+- liability_pv per policy 3.12e-5, totals 2.34e-5;
+- dv01 1.19e-1 and cs01 8.76e-1 of the book total (the earlier key-rate rule);
+- dv01 per policy 7.67.
 
 ## Verification without a GPU (`gpu-check-cpu`)
 
@@ -95,26 +123,31 @@ All pass (ULSG f32's precision FAIL is the expected result). Registers, stack an
 
 | model | f64 | f32 | mixed |
 |---|---|---|---|
-| MYGA | 238 regs, 424 B, no spill | 172, 280 B, none | 172, 280 B, none |
+| MYGA | 238 regs, 424 B, no spill | 172, 280 B, none | 177, 280 B, none (`b1cb970`: 2 doubles) |
 | ULSG | 210, 840 B, none | 150, 496 B, none | 151, 496 B, none |
 | VA | 236, 3,168 B, none | 211, 1,880 B, none | 211, 1,880 B, none |
-| dv01_25bp (f64) | PolicyKernel 135, 136 B; ItemKernel 208, 112 B; ReduceKernel 22; PriceKernel 37; no spills | | |
+| dv01_25bp | ItemKernel 208, 112 B; PolicyKernel 135, 136 B; ReduceKernel 22; PriceKernel 37; no spills | ItemKernel 138, 56 B | ItemKernel 176, 80 B |
 
 **Not verified before the laptop:**
 - running on a CUDA device;
 - GPU timings and chunk sizes;
 - f64 bit-equality on the GPU;
-- DV01's twins1050 book on the CPU accelerator (too slow there; its loop form passes);
 - whether the memo's extra registers (MYGA f64: 238 against 178) cost more on the GPU than the `pow`s they save. `PILOT_HOIST=0` gives the comparison.
 
-## Timings (cloud CPU, 4 cores, best of 3 after a warm-up)
+## Timings (cloud CPU, 4 cores, best of 3 after a warm-up; schedules of `b1cb970`)
 
 | model | book | precision | loop 1 worker s | loop 4 workers s | policies/s (4 workers) |
 |---|---|---|---|---|---|
-| MYGA | timing (11,200) | f64 / f32 / mixed | 0.675 / 0.564 / 0.547 | 0.199 / 0.138 / 0.139 | 56,317 / 80,883 / 80,837 |
-| ULSG | timing (9,000) | f64 / f32 / mixed | 0.483 / 0.473 / 0.476 | 0.133 / 0.134 / 0.148 | 67,585 / 67,027 / 60,876 |
-| VA | timing (6,647) | f64 / f32 / mixed | 1.518 / 1.458 / 1.436 | 0.416 / 0.384 / 0.383 | 15,967 / 17,323 / 17,355 |
-| dv01_25bp | twins1050 | f64 | 2.596 | 0.698 | 1,504 (×39 valuation items) |
+| MYGA | timing (11,200) | f64 / f32 / mixed | 0.582 / 0.545 / 0.553 | 0.151 / 0.136 / 0.145 | 74,279 / 82,079 / 77,349 |
+| dv01_25bp | twins1050 | f64 / f32 (`45dcb40`: mixed = f32) | 2.633 / 2.084 | 0.702 / 0.579 | 1,496 / 1,815 (×39 valuation items) |
+| ULSG | timing (9,000), earlier run | f64 / f32 / mixed | 0.483 / 0.473 / 0.476 | 0.133 / 0.134 / 0.148 | 67,585 / 67,027 / 60,876 |
+| VA | timing (6,647), earlier run | f64 / f32 / mixed | 1.518 / 1.458 / 1.436 | 0.416 / 0.384 / 0.383 | 15,967 / 17,323 / 17,355 |
+
+**Mixed against all-single on the CPU loop:**
+- **MYGA:** mixed is within noise of f32 (0.145 against 0.136 s on 4 workers).
+- **DV01:** with `b1cb970`'s 9 doubles, mixed cost as much as f64 (2.72 against 2.65 s on 1 worker), against 2.08 s for f32. Since `45dcb40` the set is empty, so DV01 runs all single.
+
+On the CPU the single-precision gain is small: the month body is scalar code, not vectorised.
 
 **Data preparation** (`data-prep`, the C# data layer): 0.043 s (MYGA), 0.036 s (ULSG), 0.095 s (VA), 0.041 s (DV01's 25 fields).
 
@@ -143,5 +176,4 @@ All pass (ULSG f32's precision FAIL is the expected result). Registers, stack an
 ## Open points for the coordinator
 
 - **Laptop runs:** the libdevice route against `ilgpu-software`, and the `pow` memo against `PILOT_HOIST=0`. The memo adds registers on the GPU, so measure it there.
-- **DV01 mixed:** waiting for the published double set (25 bp schedule).
 - **VA f64 at 236 registers:** if it is slow, splitting the month body is the candidate (not done).

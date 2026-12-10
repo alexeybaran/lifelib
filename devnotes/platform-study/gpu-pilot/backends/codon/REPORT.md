@@ -619,3 +619,28 @@ Every test of every published set passes on this platform, with a margin of at l
 - **MYGA:** mixed (2 doubles) costs 7% over f32 and keeps 20% of the gain over f64.
 - **DV01 25 bp:** mixed (9 doubles) costs 34% over f32 and gains 5% over f64 on the CPU. The GPU trade-off is a
   laptop measurement.
+
+# DV01 precision target changed (lifelib 45dcb40)
+
+**The owner's new target:** total DV01 and total CS01 at the first close (time 0), each the sum of that close's 12
+key-rate values, within 0.5%. Everything else is printed as information.
+
+**Build.** `dv01_25bp` now has `precision.double = []` in both levels, so mixed is the same build as f32. It was
+rebuilt in f64 and f32, loop and GPU forms, with no Python on PATH. The f64 checks all pass again.
+
+**Scored values, f32 against our own f64** (loop and GPU on the CPU identical; the device-order totals give the same):
+
+| book | total DV01 at time 0 | total CS01 at time 0 | result | interpreter |
+|---|---|---|---|---|
+| shipped | 6.04e-5 (ratio 0.012) | 6.58e-4 (ratio 0.132) | PASS | 0.007 / 0.137 |
+| twins1050 | 6.63e-5 (ratio 0.013) | 9.16e-5 (ratio 0.018) | PASS | 0.012 / 0.024 |
+
+Values (shipped): total DV01 11946.5924 against 11947.3138; total CS01 14713.5163 against 14703.8291.
+
+**Information lines worth a note:**
+- **(c) per-policy key-rate dv01, shipped book: ratio 77.5.** This comes from policy 10 at close -1, whose 12 key
+  rates nearly cancel: total DV01 −0.76 against a liability of 1.08e5. Its f32 key-rate error, 0.098, is 9e-7 of the
+  liability. The ratio reflects the normalisation by a near-zero total, not a fault of the build; the floor
+  (`policy_floor_of_book_max` 1e-3) does not catch it. twins1050 (rows 0 to 6) does not contain that policy: 0.145.
+- **Total CS01 over all closes:** 2.0e-3 (shipped) and 1.8e-3 (twins1050), above the earlier 1e-3, while time 0
+  is 6.6e-4 and 9.2e-5. The later closes lose more in f32. Information only under the new target.

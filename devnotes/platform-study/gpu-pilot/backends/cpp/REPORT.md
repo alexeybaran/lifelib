@@ -619,3 +619,31 @@ With the published 9-name DV01 set, mixed is slightly faster than f64 on the CPU
 
 ULSG and VA times are in the same JSON folder (ULSG 4 workers f64/f32/mixed 0.132/0.112/0.108 s; VA
 0.334/0.333/0.326 s).
+
+# DV01 precision target: totals at time 0 (lifelib 45dcb40)
+
+The owner's target is total DV01 and total CS01 at the first close (time 0), each within 0.5%. Each total is the
+sum of that close's 12 key-rate values. Everything else is information only.
+
+`dv01_25bp` has `precision.double = []` at both levels, so mixed is the f32 build (its `dv01.bin` is identical).
+`dv01_25bp` was rebuilt from 45dcb40 and the new `precision_check.py` was run against this back end's f64; the f64
+outputs pass the 25 bp checker on both books. Files are in `results/cloud/precision_total/`.
+
+| book | total DV01 at t0 (limit 5e-3) | ratio | total CS01 at t0 (limit 5e-3) | ratio | result |
+|---|---|---|---|---|---|
+| shipped | 6.01e-5 (11,947.3099 vs 11,946.5924) | 0.012 | 6.58e-4 (14,703.8291 vs 14,713.5163) | **0.132** | PASS |
+| twins1050 | 6.67e-5 | 0.013 | 9.16e-5 | 0.018 | PASS |
+
+The worst scored ratio is 0.132, a margin factor of 7.6. The reference interpreter gives 0.137.
+
+Information lines, with ratios to the earlier limits:
+- liability_pv per policy: 3.2 on both books.
+- liability_pv book totals: 0.26 on shipped, 2.5 on twins1050.
+- (a) 0.08 and 0.10; (b) 0.21 and 0.34.
+- (c) per policy: 77.5 on shipped, 0.15 on twins1050.
+- (d) cs01 per key: 12.6 and 35.3.
+- total CS01 over all closes: 2.0 and 1.8.
+
+These follow from the books:
+- twins1050 repeats shipped rows 0–6 150 times, so their f32 errors add up instead of averaging with rows 7–13.
+- Test (c)'s floor is relative to the book's largest policy.

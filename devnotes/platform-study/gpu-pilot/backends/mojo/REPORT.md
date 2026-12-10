@@ -539,6 +539,22 @@ from `dv01` to any nested model was in paths only. Checker: `reference/dv01_25bp
 
 The mixed build and the precision test use the published set (b1cb970): see "Published double sets" above.
 
+### DV01 at 25 bp, the owner's new precision target (lifelib 45dcb40)
+
+Scored: total DV01 and total CS01 at the first close (time 0), each the sum of that close's 12 key-rate values,
+within 0.5%. Everything else is information. The published set is now empty, so mixed is the same build as f32.
+f64 still passes the checker on both books. Files are in `results/cloud/published45/`. The loop and GPU forms (on
+the CPU) give identical figures.
+
+| book | total DV01 at time 0 | total CS01 at time 0 | result | interpreter (coordinator) |
+|---|---|---|---|---|
+| shipped | 6.04e-5 (ratio **0.012**) | 6.58e-4 (ratio **0.132**) | PASS | 0.007 / 0.137 |
+| twins1050 | 6.63e-5 (ratio **0.013**) | 9.16e-5 (ratio **0.018**) | PASS | 0.012 / 0.024 |
+
+Information lines, unchanged from the f32 figures above: liability_pv per policy 3.25e-5; key-rate dv01 per close
+≤ 9.5e-5 of the close total; per-policy key rates 7.75e-2 (shipped); cs01 per key 1.26e-2 / 3.53e-2; total CS01 over
+all closes 2.0e-3 / 1.8e-3.
+
 ### Open points for the coordinator
 
 1. **The GPU's own dv01 cannot meet the checker's 1e-9.** dv01 is a difference of sums whose order differs

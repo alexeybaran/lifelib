@@ -1,0 +1,5 @@
+tabulate/dv01_market_tabulated: score 3.44 cs01-reformulated 0.485 (46.3 s)
+tabulate/dv01_market_tabulated+kahan: score 0.424 cs01-reformulated 0.424 (46.5 s)
+tabulate/dv01_25bp_market_tabulated: score 0.138 cs01-reformulated 0.0116 (56.3 s)
+tabulate/dv01_25bp_market_tabulated+kahan: score 0.0135 cs01-reformulated 0.0135 (56.4 s)
+all 56.5
