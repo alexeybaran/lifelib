@@ -471,7 +471,7 @@ precision with verification that it gives sufficient precision of results, poten
 of few double precision variables."
 
 - C10 GPU: 25 points, beside the existing 110 (total 135, rescaled to 100 for reporting).
-- Split (coordinator's proposal within the owner's 25): single or mixed precision speed against the same
+- Split (accepted by the owner on 2026-12-10): single or mixed precision speed against the same
   machine's all-core CPU loop 12; precision shown sufficient, with declared double variables supported 5; GPU
   code in the platform's own language and maturity of the route 5; double precision speed 3.
 - Precision is per variable. Three variants on every platform: f64 (reference), f32, and mixed (single with a
