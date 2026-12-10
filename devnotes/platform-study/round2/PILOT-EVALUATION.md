@@ -465,3 +465,19 @@ Consequences:
   generated CUDA hosted from it, kernel compile time, and maturity of the route. Weight proposed to the owner,
   not yet set.
 - The CPU benchmark of the recursive forms on harmonised code continues unchanged.
+
+**Owner's decisions on the GPU criterion (2026-12-10).** "WSL2 is fine, GPU weight 25 points, focus on single
+precision with verification that it gives sufficient precision of results, potentially selective declaration
+of few double precision variables."
+
+- C10 GPU: 25 points, beside the existing 110 (total 135, rescaled to 100 for reporting).
+- Split (coordinator's proposal within the owner's 25): single or mixed precision speed against the same
+  machine's all-core CPU loop 12; precision shown sufficient, with declared double variables supported 5; GPU
+  code in the platform's own language and maturity of the route 5; double precision speed 3.
+- Precision is per variable. Three variants on every platform: f64 (reference), f32, and mixed (single with a
+  short list of variables declared double in the schedule).
+- Sufficient precision, proposed thresholds against the double-precision reference (the owner may change
+  them): monthly totals within 1e-3 where the quantity is at least 1e-3 of its peak; each cash-flow quantity
+  summed over the projection within 1e-5; per policy, each state variable within 1e-3 of that policy's
+  largest value of it; discrete outcomes identical for every policy and month.
+- GPU runs on the owner's laptop under WSL2, all platforms in one Linux environment.
