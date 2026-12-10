@@ -257,7 +257,9 @@ def make_chunk(M, B, perpol, form="loop"):
                           else jnp.zeros((0, B), rt.I64))
             return (X.R, X.err, X.ecell), tuple(ys)
 
-        if perpol or not DYN_MONTHS:
+        if perpol or not DYN_MONTHS or form != "loop":
+            # GPU form: a fixed-length scan, as before (a data-dependent trip count would make the month loop an XLA
+            # while loop on the device; not measured on a GPU, so not changed there)
             (R, err, ecell), ys = lax.scan(month, (R0, X.err, X.ecell), jnp.arange(NT, dtype=rt.I64))
             sums = ys[0]
         else:
@@ -582,7 +584,7 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
          "transfer_s": d2h, "report_s": None,
          "chunk": C, "chunk_per_device": B, "remainder_chunk_per_device": Br or None, "launches": len(launches),
          "policies_computed": Npad, "programs_compiled": sorted(progs),
-         "book_sorted_by_horizon": order is not None, "month_loop_to_chunk_horizon": DYN_MONTHS and not perpol,
+         "book_sorted_by_horizon": order is not None, "month_loop_to_chunk_horizon": DYN_MONTHS and not perpol and form == "loop",
          "cpu_time_s_best_run": cpu[ibest], "threads_busy_best_run": cpu[ibest] / runs[ibest],
          "sums": "each policy's value added in float64 (loop form)" if form == "loop" else
                  "blocks of 128 in the value's precision, one float64 conversion per block (GPU form)", "device": f"{dev.platform}:{getattr(dev, 'device_kind', '')}",
