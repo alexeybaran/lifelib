@@ -105,7 +105,7 @@ class Raised(Exception):
 # ----------------------------------------------------------------------------- the interpreter
 class Policy:
     """The state of the policy being evaluated: its data row, constants, current-month values, rings, caches."""
-    __slots__ = ("row", "k", "cur", "ring", "lz", "err", "err_cell", "L")
+    __slots__ = ("row", "k", "cur", "ring", "lz", "err", "err_cell", "L", "T0")
 
 
 class Interp:
@@ -119,9 +119,7 @@ class Interp:
         self.S = sched
         self.dir = input_dir
         meta = json.load(open(os.path.join(input_dir, "data.json")))
-        res = json.load(open(os.path.join(input_dir, "results.json")))
-        self.P, self.T = res["points"], res["T"]
-        assert self.P == sched["inputs"]["points"] and self.T == sched["inputs"]["T"]
+        self.P, self.T = sched["inputs"]["points"], sched["inputs"]["T"]
         self.Q = [q["name"] for q in sched["quantities"]]
         self.fields = {f["name"]: f for f in sched["inputs"]["fields"]}
         self.data = {}
@@ -129,6 +127,10 @@ class Interp:
             if f["role"] == "scalar":
                 v = f["value"]
                 self.data[f["name"]] = float(v) if f["dtype"] == "f64" else int(v)
+            elif f["role"] == "item_param":                  # a nested level's item parameter: set per item
+                self.data[f["name"]] = 0
+            elif f["role"] == "import":                      # a nested level's import: set per policy and item
+                self.data[f["name"]] = [0.0] * self.P
             else:
                 m = meta[f["name"]]
                 a = np.fromfile(os.path.join(input_dir, "data", f["name"] + ".bin"),
@@ -359,7 +361,10 @@ class Interp:
         if op == "round_i":
             x = E(n["x"]); return lambda st, env: round_i(float(x(st, env)), st)
         if op == "data_scalar":
-            v = self.data[n["name"]]; return lambda st, env: v
+            nm = n["name"]
+            if self.fields[nm]["role"] == "item_param":      # read when evaluated: it changes per item
+                return lambda st, env: self.data[nm]
+            v = self.data[nm]; return lambda st, env: v
         if op == "data_policy":
             a = self.data[n["name"]]; return lambda st, env: a[st.row]
         if op == "data_table":
@@ -384,8 +389,8 @@ class Interp:
             D, size = self.ring_of[nm]
             tt = E(n["t"])
             def f(st, env):
-                lat = env[2] + sh                      # the latest month of nm computed so far
-                m = tt(st, env)
+                lat = env[2] + sh - st.T0              # the latest month of nm computed so far, from the start
+                m = tt(st, env) - st.T0
                 if m < 0 or m > lat or lat - m > D:
                     st.err |= ERR["HIST"]; return st.ring[nm][0]
                 return st.ring[nm][m & (size - 1)]
@@ -419,7 +424,7 @@ class Interp:
         """Results [Q][T] of the policy whose data row is `row`, and its error flags."""
         S, T = self.S, self.T
         st = Policy()
-        st.row, st.k, st.cur, st.lz, st.err, st.err_cell = row, {}, {}, {}, 0, 0
+        st.row, st.k, st.cur, st.lz, st.err, st.err_cell, st.T0 = row, {}, {}, {}, 0, 0, 0
         st.ring = {nm: [z] * rs[1] for (nm, _, _, rs, ty, z) in self.c_month if rs}
         for nm, fn in self.c_const:                       # per-policy constants, in order, at month 0
             st.k[nm] = fn(st, 0, {})
@@ -428,28 +433,90 @@ class Interp:
         if L > T:
             st.err |= ERR["HORIZON"]; L = T
         st.L = L
+        if "start" in S["month"]:                          # the month loop's first month (a constant)
+            st.T0 = int(st.k[S["month"]["start"]["constant"]])
+        self.last_L, self.last_T0 = L, st.T0
         out = [[0.0] * T for _ in self.Q]
         dpos = self.discrete_pos
         disc = [[0] * T for _ in dpos]
         dmax = S["month"]["max_delay"]
         zero = {"f64": 0.0, "i64": 0, "bool": False}
         qcell = [(q["index"], q["cell"], q["delay"]) for q in S["quantities"]]
-        for t0 in range(L + dmax):
+        for t0 in range(st.T0, L + dmax):
             for nm, dl, fn, rs, ty, z in self.c_month:
                 t = t0 - dl
                 v = z
-                if 0 <= t < L:
+                if st.T0 <= t < L:
                     v = fn(st, t, {})
-                    if rs: st.ring[nm][t & (rs[1] - 1)] = v
+                    if rs: st.ring[nm][(t - st.T0) & (rs[1] - 1)] = v
                     j = dpos.get(nm)
                     if j is not None: disc[j][t] = int(v)
                 st.cur[nm] = v
             for q, nm, dl in qcell:
                 tq = t0 - dl
-                if 0 <= tq < L:
+                if st.T0 <= tq < L:
                     out[q][tq] = float(st.cur[nm])
         self.last_discrete = disc
         return out, st.err, st.err_cell
+
+
+def run_dv01(S, idir, book, out, prec="f64"):
+    """A schedule with a nested level (BACKEND-SPEC section 10; DV01): per policy, the policy level's months, then
+    each valuation item from its imports; the report's sums over the book in policy index order."""
+    lv = S["levels"][0]
+    top, V = Interp(S, idir, prec), Interp(lv["schedule"], idir, prec)
+    P = S["inputs"]["points"]
+    N = P if book == "shipped" else 1050 if book == "twins1050" else int(book)
+    row = (lambda n: n % 7) if book == "twins1050" else (lambda n: n % P)
+    rep = S["report"]
+    closes, curves = rep["closes"], rep["curves"]
+    qi_top = {q: i for i, q in enumerate(top.Q)}
+    qv = {q: i for i, q in enumerate(V.Q)}
+    lpv, cfs, proj, errs = {}, {}, {}, []
+    for r in sorted({row(n) for n in range(N)}):
+        outA, e, ec = top.policy(r)
+        if e: errs.append({"row": r, "level": "policy", "flags": e, "cell_id": ec})
+        for ci, m in enumerate(closes):
+            for imp in lv["imports"]:                          # captured at month m + 1
+                V.data[imp["field"]][r] = outA[qi_top[imp["from_quantity"]]][m + 1]
+            V.data["valuation_month"] = m
+            for kk, k in enumerate(curves):
+                V.data["shock"] = k
+                outV, e, ec = V.policy(r)
+                if e: errs.append({"row": r, "level": "valuation", "item": [m, k], "flags": e, "cell_id": ec})
+                L, T0 = V.last_L, V.last_T0
+                pv = outV[qv["pv_acc"]][L - 1] if L - 1 >= T0 else 0.0
+                lpv[(r, ci, kk)] = -pv
+                if k == -1:
+                    cfs[(r, ci)] = outV[qv["net_cf"]]
+                proj[r] = L
+    nk = len(curves)
+    lp = np.array([[[lpv[(row(n), ci, kk)] for kk in range(nk)] for ci in range(len(closes))] for n in range(N)])
+    bpe = max(proj[row(n)] for n in range(N))
+    price = V.c_keyed["mkt_price"]
+    st = Policy(); st.row, st.k, st.cur, st.lz, st.err, st.err_cell, st.T0 = 0, {}, {}, {}, 0, 0, 0
+    dv01 = np.zeros((len(closes), nk - 1)); cs01 = np.zeros((len(closes), nk - 1))
+    for ci, m in enumerate(closes):
+        base = 0.0
+        for n in range(N): base += lp[n, ci, 0]
+        cf = [0.0] * V.T
+        for n in range(N):
+            c = cfs[(row(n), ci)]
+            for t in range(V.T): cf[t] += c[t]
+        for kk in range(1, nk):
+            s = 0.0
+            for n in range(N): s += lp[n, ci, kk]
+            dv01[ci, kk - 1] = base - s
+            c = 0.0
+            for j in range(max(0, bpe - m - 1)):
+                c += cf[m + 1 + j] * float(price(st, 0, {"as_of": m + 1, "sh": curves[kk], "maturity_month": m + j + 2}))
+            cs01[ci, kk - 1] = base + c
+    os.makedirs(out, exist_ok=True)
+    lp.astype("<f8").tofile(os.path.join(out, "liability_pv.bin"))
+    dv01.astype("<f8").tofile(os.path.join(out, "dv01.bin"))
+    cs01.astype("<f8").tofile(os.path.join(out, "cs01.bin"))
+    return {"policies": N, "distinct_rows": len(proj), "book_projection_end": bpe, "errors": errs[:3],
+            "policies_with_errors": len(errs)}
 
 
 def main():
@@ -465,6 +532,11 @@ def main():
     S = json.load(open(a.schedule))
     idir = a.inputs or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(a.schedule)), S["inputs"]["dir"]))
     t0 = time.perf_counter()
+    if "levels" in S:                                      # a nested model (DV01): its report
+        r = run_dv01(S, idir, a.book, a.out, a.prec)
+        print(json.dumps({"schedule": os.path.basename(a.schedule), "book": a.book, "precision": a.prec, **r,
+                          "seconds": round(time.perf_counter() - t0, 1)}))
+        return
     dbl = None if a.double is None else [x for x in a.double.split(",") if x]
     it = Interp(S, idir, a.prec, dbl)
     P, T, NQ = it.P, it.T, len(it.Q)

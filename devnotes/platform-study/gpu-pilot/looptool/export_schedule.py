@@ -363,7 +363,9 @@ class Exporter:
             "quantities": quantities,
             "constants": consts,
             "horizon": {"constant": hz.name, "type": TY[hz.type]},
-            "month": {"max_delay": dmax, "cells": month},
+            "month": {"max_delay": dmax, "cells": month,
+                      **({"start": {"constant": S.insts[(g.start_cell, ())].name,
+                                    "type": TY[S.insts[(g.start_cell, ())].type]}} if g.start_cell else {})},
             "pure_functions": pure,
             "keyed_functions": keyed,
             "errors": {"flags": {"INDEX": 1, "DIV0": 2, "POW": 4, "RAISE": 8, "HIST": 16, "HORIZON": 32, "ROUND": 64},
@@ -382,8 +384,9 @@ def export(cfg_path, input_dir_rel=None):
     if S.problems:
         raise RuntimeError("not schedulable: " + "; ".join(f"{p['cell']}: {p['what']}" for p in S.problems))
     in_dir = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(cfg_path)), cfg["model_dir"]))
-    results = json.load(open(os.path.join(in_dir, "results.json")))
+    results = json.load(open(os.path.join(in_dir, cfg.get("results", "results.json"))))
     d = Exporter(S).export(results)
     d["inputs"]["dir"] = input_dir_rel
-    d["check"] = dict(cfg["checker"])          # the existing checker in the inputs folder, and its file names
+    if cfg.get("checker"):
+        d["check"] = dict(cfg["checker"])      # the existing checker in the inputs folder, and its file names
     return d

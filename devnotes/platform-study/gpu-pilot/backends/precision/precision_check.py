@@ -23,6 +23,42 @@ def load(d, name, dtype, shape):
     return a.reshape(shape) if a.size == int(np.prod(shape)) else None
 
 
+def dv01(a, t, S):
+    """DV01 (stage 2): the test is on the report's outputs (liability_pv.bin [policies][closes][curves], dv01.bin,
+    cs01.bin [closes][keys]) of one book, candidate against the float64 reference."""
+    nc, nk = len(S["report"]["closes"]), len(S["report"]["curves"])
+    ld = lambda d, f: np.fromfile(os.path.join(d, f), "<f8")
+    out, ok_all = {"model": a.model, "tests": {}}, True
+    try:
+        lr, lc = ld(a.ref, "liability_pv.bin").reshape(-1, nc, nk), ld(a.cand, "liability_pv.bin").reshape(-1, nc, nk)
+        dr, dc = ld(a.ref, "dv01.bin"), ld(a.cand, "dv01.bin")
+        cr, cc = ld(a.ref, "cs01.bin"), ld(a.cand, "cs01.bin")
+    except (OSError, ValueError) as e:
+        print(f"files: FAIL {e}"); sys.exit(1)
+
+    def rep(key, worst, limit, extra=""):
+        nonlocal ok_all
+        ok = worst <= limit
+        ok_all &= ok
+        out["tests"][key] = {"pass": bool(ok), "worst": worst, "limit": limit}
+        print(f"{key}: {'PASS' if ok else 'FAIL'}  worst {worst:.2e}, limit {limit:g} {extra}")
+    rel = lambda x, y: np.abs(x - y) / np.maximum(np.abs(y), 1e-300)
+    rep("liability_pv per policy (relative)", float(rel(lc, lr).max()), t["liability_pv_rel"])
+    rep("liability_pv book totals (relative)", float(rel(lc.sum(axis=0), lr.sum(axis=0)).max()), t["liability_pv_rel"])
+    for nm, c, r in (("dv01", dc, dr), ("cs01", cc, cr)):
+        rep(f"{nm} per close and key (relative to the book total)", float(rel(c, r).max()), t["dv01_cs01_rel_of_book_total"])
+    # per policy: dv01_i = liability_pv(base) - liability_pv(key), within the share of the policy's pv times 1 bp
+    di_r, di_c = lr[:, :, :1] - lr[:, :, 1:], lc[:, :, :1] - lc[:, :, 1:]
+    scale = np.maximum(np.abs(lr[:, :, :1]) * t["basis_point"], 1e-300)
+    rep("dv01 per policy (of |liability_pv| x 1 bp)", float((np.abs(di_c - di_r) / scale).max()),
+        t["dv01_cs01_per_policy_of_pv_times_bp"])
+    out["pass"] = ok_all
+    print(f"precision {a.model}: {'PASS' if ok_all else 'FAIL'}")
+    if a.json:
+        json.dump(out, open(a.json, "w"), indent=1)
+    sys.exit(0 if ok_all else 1)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("model"); ap.add_argument("ref"); ap.add_argument("cand")
@@ -32,6 +68,8 @@ def main():
     a = ap.parse_args()
     th = json.load(open(a.thresholds))
     S = json.load(open(a.schedule or os.path.join(HERE, "..", "schedule", f"{a.model}.json")))
+    if "levels" in S:
+        return dv01(a, th["dv01"], S)
     M = th["models"][a.model]
     Q = [q["name"] for q in S["quantities"]]
     qi = {q: i for i, q in enumerate(Q)}

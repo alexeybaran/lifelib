@@ -109,6 +109,23 @@ def out_path(s, b, out):
     return os.path.join(out, f"totals_{int(b)}.bin")
 
 
+CHECK_DV01 = os.path.normpath(os.path.join(ROOT, "..", "round2", "pilot-inputs", "check_outputs.py"))
+
+
+def verify_dv01(b, out, prec):
+    """DV01: the pilot's check_outputs.py on the shipped and twins1050 books (no reference for other sizes)."""
+    if b not in ("shipped", "twins1050"):
+        return {"pass": None, "note": "no reference for this book"}
+    p = subprocess.run([sys.executable, CHECK_DV01, b, out, os.path.dirname(CHECK_DV01)], capture_output=True, text=True)
+    lines = [l for l in p.stdout.splitlines() if "timing" not in l]
+    c = {"pass": p.returncode == 0, "lines": lines}
+    if prec != "f64":
+        c["float32"] = True
+        c["max_rel_diff_significant"] = max([float(l.split("max relative ")[1].split(":")[0]) for l in lines
+                                             if "max relative " in l] or [float("nan")])
+    return c
+
+
 def verify(s, refs, b, out, prec="f64"):
     p = out_path(s, b, out)
     if not os.path.isfile(p):
@@ -130,7 +147,10 @@ def run_platform(spec, a, ncpu, res_all):
     workers = sorted({ncpu if w == "all" else int(w) for w in a.workers.split(",")})
     for model in a.models.split(","):
         s = sched(model)
-        refs = Refs(s)
+        nested = "levels" in s                                   # DV01: its own books, checker and outputs
+        refs = None if nested else Refs(s)
+        books = (["shipped", "twins1050"] + [x for x in a.sizes.split(",") if x.isdigit()]) if nested else \
+            ["shipped"] + a.sizes.split(",")
         tmpb = os.path.join(out, "tmp", model)
         if "loop" in a.parts:
             for prec in a.precs.split(","):
@@ -140,12 +160,13 @@ def run_platform(spec, a, ncpu, res_all):
                 log(f"{name} {model} loop-build {prec}: {'ok' if r.get('ok') else 'ERROR ' + str(r.get('error'))[:300]}")
                 if not r.get("ok"):
                     continue
-                for b in ["shipped"] + a.sizes.split(","):
+                for b in books:
                     for w in ([1] if b == "shipped" else workers):
-                        r = call(plat, route, ["loop-run", model, b, w, prec, tmp], a.timeout)
+                        o = os.path.join(tmp, b) if nested else tmp
+                        r = call(plat, route, ["loop-run", model, b, w, prec, o], a.timeout)
                         r.update({"part": "loop", "model": model, "book": b, "workers": w, "precision": prec})
                         if r.get("ok"):
-                            r["check"] = verify(s, refs, b, tmp, prec)
+                            r["check"] = verify_dv01(b, o, prec) if nested else verify(s, refs, b, tmp, prec)
                         res["cases"].append(r)
                         log(f"{name} {model} loop {b} x{w} {prec}: " + (f"best {r['best_s']:.3f} s, check "
                             f"{'pass' if r['check'].get('pass') else 'max rel %.1e' % r['check'].get('max_rel_diff_significant', float('nan'))}"
@@ -164,20 +185,21 @@ def run_platform(spec, a, ncpu, res_all):
                 if not r.get("ok"):
                     continue
                 tmp = os.path.join(tmpb, f"gpu-{prec}")
-                for b in ["shipped"] + a.sizes.split(","):
-                    r = call(plat, route, ["gpu-run", model, b, prec, tmp], a.timeout)
+                for b in books:
+                    o = os.path.join(tmp, b) if nested else tmp
+                    r = call(plat, route, ["gpu-run", model, b, prec, o], a.timeout)
                     r.update({"part": "gpu", "model": model, "book": b, "precision": prec})
                     if r.get("ok"):
-                        r["check"] = verify(s, refs, b, tmp, prec)
+                        r["check"] = verify_dv01(b, o, prec) if nested else verify(s, refs, b, tmp, prec)
                     res["cases"].append(r)
                     log(f"{name} {model} gpu {b} {prec}: " + (f"kernel {r['best_s']:.3f} s, check "
                         f"{'pass' if r['check'].get('pass') else 'max rel %.1e' % r['check'].get('max_rel_diff_significant', float('nan'))}"
                         if r.get("ok") else "ERROR " + str(r.get("error"))[:300]))
         # the precision test: f32 and mixed against this platform's own f64, per form
         for part in ("loop", "gpu"):
-            ref = os.path.join(tmpb, f"{part}-f64")
+            ref = os.path.join(tmpb, f"{part}-f64", "shipped" if nested else "")
             for prec in ("f32", "mixed"):
-                cand = os.path.join(tmpb, f"{part}-{prec}")
+                cand = os.path.join(tmpb, f"{part}-{prec}", "shipped" if nested else "")
                 if not (os.path.isdir(ref) and os.path.isdir(cand)):
                     continue
                 j = os.path.join(cand, "precision_check.json")
@@ -213,6 +235,7 @@ def _ok(c):
     if c is None: return "-"
     if not c.get("ok"): return "error"
     ch = c.get("check", {})
+    if "pass" in ch and ch["pass"] is None: return "n/a"
     if ch.get("float32"): return f"rel {ch.get('max_rel_diff_significant', float('nan')):.1e}"
     return "pass" if ch.get("pass") else "FAIL"
 

@@ -19,11 +19,20 @@ done:
 6. GPU form `f64`, last.
 7. The 100,000 and 1,000,000-policy books (the runner makes them; your code must only accept N).
 
-**Stage 2: the DV01 model.** Its schedule has nested item levels (BACKEND-SPEC section 10, format fixed now).
-It is published after MYGA, ULSG and VA. Write your back end so that the levels can be added without
-rewriting it. DV01 is stage 2 of every back end: the same commands and variants, the GPU mapping of SPEC section 10,
-and the precision test on its outputs (dv01, cs01, liability_pv); its double set is yours to find, with
-`precision/find_double_set.py`'s method.
+**Stage 2: the DV01 model, `schedule/dv01.json` (published).** It has one nested item level: 39 valuation items per
+policy, BACKEND-SPEC section 10. DV01 is stage 2 of every back end, after MYGA, ULSG and VA:
+- **Same commands and variants,** with `MODEL` = `dv01` and `BOOK` = `shipped`, `twins1050` or N (policy n = shipped
+  policy n mod 14). The outputs are the report's `liability_pv.bin`, `dv01.bin` and `cs01.bin` in OUT (spec section
+  10).
+- **Checker:** `python3 round2/pilot-inputs/check_outputs.py shipped|twins1050 OUT round2/pilot-inputs`.
+- **GPU:** the mapping of spec section 10 (one thread per valuation item and policy, item-major).
+- **Precision:** the test runs on its outputs (`precision_check.py dv01 REF CAND`, thresholds in
+  `precision/thresholds.json`). The reference interpreter's f32 fails it badly: dv01 up to 7.3e-2 and cs01 up to
+  3.1e-1 of the book total, against 1e-3 (`PRECISION.md`). Find the smallest double set with
+  `precision/find_double_set.py`'s method, and report how f32 alone fails, by how much, and what mixed costs in
+  speed.
+- **Laptop books:** twins1050 and a larger book of your choice, sized so that your f64 loop on 8 workers takes 10
+  to 20 seconds. State device memory per policy, with its 39 items.
 
 ## 1. What you are given (read these first)
 
