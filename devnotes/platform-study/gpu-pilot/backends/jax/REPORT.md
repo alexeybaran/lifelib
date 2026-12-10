@@ -635,7 +635,9 @@ compiler does it; no fast-math; no PGO; settings only. For JAX nothing had to ch
 | float64 / int64 | `jax_enable_x64` on; the f32 build's floating types written explicitly | int64 months and indices, float64 totals |
 | CPU workers | W XLA CPU devices (`--xla_force_host_platform_device_count=W`), one chunk each per launch via `shard_map` | JAX's way to run W independent workers in one process |
 | CPU threads | Eigen pool single-threaded (`--xla_cpu_multi_thread_eigen=false`); process confined to W logical CPUs on distinct physical cores | XLA otherwise sizes its pool to the machine; one thread per worker, no SMT sharing |
-| CPU chunk | 4,096 policies per device (DV01: 512), remainder padded to 128 | independent of W; large enough to amortise per-launch overhead |
+| CPU chunk | 512 policies per device (DV01: 128), remainder padded to 128 (`PILOT_JAX_CPU_CHUNK`, `PILOT_JAX_DV01_CHUNK`) | independent of W; speed round: chosen by interleaved A/B on the timing books (was 4,096 and 512) |
+| book order (CPU loop form) | policies run in order of decreasing horizon (stable sort; outputs mapped back to book order; `PILOT_JAX_SORT=0` turns it off) | speed round: chunks of similar horizon, so the month loop below wastes few months; layout only, every policy's arithmetic unchanged; the policies' order of addition into the totals changes (float64, within tolerance, as with W > 1). The GPU form keeps book order, so its blocks of 128 consecutive policies stay as rule 3 says |
+| month loop (CPU loop form, totals) | runs each chunk to its own longest horizon (`fori_loop` to max L + DMAX, not to T + DMAX; `PILOT_JAX_DYN_MONTHS=0` restores the full scan) | speed round: the months past every policy's horizon were all masked; same values, same summation order |
 | GPU chunk | calibrated: first chunk 8,192 (DV01 1,024) timed, scaled to about 0.25 s per launch, multiple of 128, capped by device memory | BACKEND-TASK section 3 rule 6, R5 |
 | GPU memory | `XLA_PYTHON_CLIENT_PREALLOCATE=false` | so that `peak_device_mb` is the real use |
 | GPU kernels | XLA's defaults (command buffers / CUDA graphs for the month body, libdevice maths, contraction on) | R2 |
