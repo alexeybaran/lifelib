@@ -47,11 +47,12 @@ def dv01(a, t, S):
     rep("liability_pv book totals (relative)", float(rel(lc.sum(axis=0), lr.sum(axis=0)).max()), t["liability_pv_rel"])
     for nm, c, r in (("dv01", dc, dr), ("cs01", cc, cr)):
         rep(f"{nm} per close and key (relative to the book total)", float(rel(c, r).max()), t["dv01_cs01_rel_of_book_total"])
-    # per policy: dv01_i = liability_pv(base) - liability_pv(key), within the share of the policy's pv times 1 bp
+    # per policy: dv01_i = liability_pv(base) - liability_pv(key), relative to its own value, floored at a share of
+    # the book's largest |dv01_i| for that close and key
     di_r, di_c = lr[:, :, :1] - lr[:, :, 1:], lc[:, :, :1] - lc[:, :, 1:]
-    scale = np.maximum(np.abs(lr[:, :, :1]) * t["basis_point"], 1e-300)
-    rep("dv01 per policy (of |liability_pv| x 1 bp)", float((np.abs(di_c - di_r) / scale).max()),
-        t["dv01_cs01_per_policy_of_pv_times_bp"])
+    floor = t["dv01_per_policy_floor_of_book_max"] * np.abs(di_r).max(axis=0, keepdims=True)
+    scale = np.maximum(np.maximum(np.abs(di_r), floor), 1e-300)
+    rep("dv01 per policy (relative, floored)", float((np.abs(di_c - di_r) / scale).max()), t["dv01_per_policy_rel"])
     out["pass"] = ok_all
     print(f"precision {a.model}: {'PASS' if ok_all else 'FAIL'}")
     if a.json:

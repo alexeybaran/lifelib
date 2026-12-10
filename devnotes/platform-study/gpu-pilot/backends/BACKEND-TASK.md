@@ -19,12 +19,18 @@ done:
 6. GPU form `f64`, last.
 7. The 100,000 and 1,000,000-policy books (the runner makes them; your code must only accept N).
 
-**Stage 2: the DV01 model, `schedule/dv01.json` (published).** It has one nested item level: 39 valuation items per
-policy, BACKEND-SPEC section 10. DV01 is stage 2 of every back end, after MYGA, ULSG and VA:
-- **Same commands and variants,** with `MODEL` = `dv01` and `BOOK` = `shipped`, `twins1050` or N (policy n = shipped
-  policy n mod 14). The outputs are the report's `liability_pv.bin`, `dv01.bin` and `cs01.bin` in OUT (spec section
+**Stage 2: the DV01 model. Scored: `MODEL=dv01_25bp` (`schedule/dv01_25bp.json`)**, the owner's 25 bp variant. The
+1 bp model (`MODEL=dv01`) is an optional extra. It has one nested item level: 39 valuation items per policy,
+BACKEND-SPEC section 10. DV01 is stage 2 of every back end, after MYGA, ULSG and VA:
+- **Same commands and variants,** with `MODEL` = `dv01_25bp` (or `dv01`) and `BOOK` = `shipped`, `twins1050` or N
+  (policy n = shipped policy n mod 14). The outputs are the report's `liability_pv.bin`, `dv01.bin` and `cs01.bin` in OUT (spec section
   10).
-- **Checker:** `python3 round2/pilot-inputs/check_outputs.py shipped|twins1050 OUT round2/pilot-inputs`.
+- **Checker:**
+  - 25 bp: `python3 backends/reference/dv01_25bp_expected/check_outputs.py shipped|twins1050 OUT
+    backends/reference/dv01_25bp_expected` (the interpreter's float64 references);
+  - 1 bp: `python3 round2/pilot-inputs/check_outputs.py ... round2/pilot-inputs`.
+- **GPU check:** the checked dv01 is computed from the per-policy liability_pv copied back, summed in index order.
+  The device-order totals are reported too, and judged by the precision thresholds (spec section 10).
 - **GPU:** the mapping of spec section 10 (one thread per valuation item and policy, item-major).
 - **Precision:** the test runs on its outputs (`precision_check.py dv01 REF CAND`, thresholds in
   `precision/thresholds.json`). The reference interpreter's f32 fails it badly: dv01 up to 7.3e-2 and cs01 up to

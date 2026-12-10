@@ -137,3 +137,64 @@ significant digits, which is all binary32 holds (method note, rule 3). Candidate
 measured): the present-value accumulator (`pv_acc`), the discounting (`mkt_price`, `mkt_rate`), then the account and
 in-force chains that feed the cash flows.
 
+
+## DV01 at 25 bp (`dv01_25bp`, scored): a first answer for the agents
+
+Owner: "DV01 can be measured using larger shocks. Let's say 25bps. Also, 0.1% DV01 error is acceptable."
+Thresholds (`precision/thresholds.json`, `dv01`):
+- liability_pv per policy and book total: 1e-5;
+- dv01 and cs01 per close and key (book totals): 1e-3 relative;
+- dv01 per policy: 1e-3 of its own value, floored at 1e-3 of the book's largest |dv01_i| for that close and key.
+
+cs01 per policy is not among the outputs.
+
+All the results below are from the reference interpreter against its own float64 at 25 bp.
+
+| variant | book | liability_pv per policy | liability_pv total | dv01 per close/key | cs01 per close/key | dv01 per policy | result |
+|---|---|---|---|---|---|---|---|
+| f32 | shipped | 3.16e-5 | 2.58e-6 | 8.35e-3 | 1.23e-2 | 6.52e-1 | FAIL |
+| f32 | twins1050 | 3.16e-5 | 2.45e-5 | 3.05e-2 | 3.47e-2 | 1.20 | FAIL |
+| mixed, 11 doubles (below) | shipped | 8.54e-7 | 1.42e-7 | 9.00e-5 | 1.52e-6 | 9.22e-4 | PASS |
+| mixed, 11 doubles | twins1050 | 8.54e-7 | 6.44e-7 | 5.11e-4 | 8.19e-6 | 9.22e-4 | PASS |
+
+**All-single fails at 25 bp too,** but 10 to 30 times less badly than at 1 bp: dv01 per key 8.4e-3 to 3.1e-2,
+against 7.3e-2 at 1 bp.
+
+**The coordinator's candidates first** (shipped book):
+
+| double set | result |
+|---|---|
+| {pv_acc} | cs01 2.2e-4 (passes), dv01 1.9e-3 (fails) |
+| {pv_acc, mkt_price} | cs01 3.7e-6; dv01 still 2.0e-3; liability_pv per policy 3.4e-5 |
+| {pv_acc, mkt_price, mkt_base_price} | the same |
+| {… + mkt_rate, mkt_esg} | the same |
+
+So the discounting fixes cs01, but dv01 needs the **cash flows** in double.
+
+**Proposed double set** (`schedule/dv01_25bp.json` `precision.double`, both levels; `models/dv01/precision_dv01_25bp.json`):
+
+`mkt_price, mkt_base_price, credit_rate, credit_rate_mth, av_pp, pols_if_at_BEF_NB, pols_if_at_BEF_LAPSE, claims_LAPSE, claims_ALL, net_cf, pv_acc`
+
+Why these, by rules 2 to 4 of the method note:
+- **Discounting:** the curve prices (rule 3) and the PV accumulator (rule 4).
+- **Compounding balances and the decrement chain:** the account value and its crediting rate, and in-force before
+  and after lapse (rule 2). The dynamic lapse responds to the shocked market rate through them.
+- **Lapse and total claims, and the net cash flow:** differences of large numbers between the base and the shocked
+  curves (rule 3).
+
+In the valuation level, 98 of the 410 floating nodes (24%) are double.
+
+**How it was found:**
+- group pruning from all 83 floating variables of both levels (73 trials, shipped book), confirmed on twins1050;
+- log in `results/backends/precision_search_dv01_25bp.json`.
+
+The set is **locally minimal**: dropping any one member fails. It is not proven to be the smallest. The tightest
+test is dv01 per policy, at 9.2e-4 against 1e-3. This is a first answer: each agent confirms it on its own build,
+since its rounding, libm and summation order differ.
+
+The 21-name set the platforms found at 1 bp was not available to me. The search started from all variables
+instead.
+
+**25 bp against 1 bp** (`results/backends/dv01_25bp_vs_1bp.md`). dv01 ÷ 25 at 25 bp is 0.6% to 1.3% below dv01
+at 1 bp per close (sum over keys), and cs01 0.6% to 0.7% below. That is the curvature over the larger shock. Per
+key, the largest difference (33%) is on a small value: close 11, key 6, 1.53 at 1 bp against 1.03 per bp at 25 bp.

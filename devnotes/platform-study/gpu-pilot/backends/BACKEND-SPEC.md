@@ -313,7 +313,22 @@ The C# emitter uses nothing that the file lacks, except presentation: comments, 
 month into parts of at most 100 cells for the .NET JIT. The interpreter's bit-equal reproduction of all three models
 shows that the file carries every needed fact.
 
-## 10. Nested levels (DV01: stage 2) — `schedule/dv01.json`
+## 10. Nested levels (DV01: stage 2) — `schedule/dv01_25bp.json` (scored) and `schedule/dv01.json` (1 bp)
+
+**Two variants, one rule for all back ends.** The owner's decision: "DV01 can be measured using larger shocks.
+Let's say 25bps. Also, 0.1% DV01 error is acceptable."
+- **`dv01_25bp` is the DV01 that is scored.** It is identical to `dv01.json` except that the Reference `shock_bp`
+  is 0.0025 instead of 1e-4. That value is the bump literal in `mkt_price` (both levels); the variant's `variant`
+  key says so. There is no separate spread shock: cs01 uses the same shocked curves.
+- **dv01 and cs01 stay the model's raw differences** of present values, not divided by the shock, as the model
+  reports them.
+- **References:** `reference/dv01_25bp_expected/`, from the reference interpreter in float64 (**not from modelx**),
+  with an unchanged copy of `check_outputs.py`: `python3 reference/dv01_25bp_expected/check_outputs.py
+  shipped|twins1050 OUT reference/dv01_25bp_expected`.
+- **`dv01` (1 bp)** stays as it was, with modelx's references, as an optional extra.
+- **Sanity, 25 bp against 1 bp** (dv01 ÷ 25 against dv01 at 1 bp, per close): −0.8%, −1.3% and −0.6%, the
+  curvature over the larger shock (`results/backends/dv01_25bp_vs_1bp.md`).
+
 
 DV01 is the first model with item levels. Its Spaces are:
 - `Actual[idx, scen]`: the policy;
@@ -396,10 +411,11 @@ recursive forms generated from the same schedules give the same (`results/dv01/`
    - per (close, curve): liability_pv over the policies;
    - per (close, month): net_cf of the base items;
    - both with the block-partial scheme of BACKEND-TASK (blocks of 128, warp tree, warps in order, blocks in order).
-4. **The report on the host:**
-   - **CPU dv01:** from the per-policy liability_pv copied back, summed in index order, so that dv01 is bit-equal
-     as on the CPU.
-   - **GPU dv01:** from the device reductions (reported as the GPU result).
+4. **The report on the host. Decision:**
+   - **The checked dv01** (the one `check_outputs.py` judges) is computed on the host from the per-policy
+     `liability_pv` values copied back, summed in policy index order, as on the CPU.
+   - **The totals in device block order** are reported too (dv01 from the device reductions). They are judged
+     against the precision thresholds (`precision/thresholds.json`, `dv01`: 1e-3), not the checker's 1e-9.
    - **cs01:** from the reduced cash flows and `mkt_price`.
 
 **Why one thread per (valuation item, policy):**
