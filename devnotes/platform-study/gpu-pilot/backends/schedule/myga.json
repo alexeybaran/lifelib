@@ -2547,7 +2547,7 @@
            "op": "const",
            "type": "f64",
            "value": 1.0,
-           "p": "r"
+           "p": "d"
           },
           "b": {
            "op": "call_pure",
@@ -2559,11 +2559,11 @@
            },
            "args": [],
            "cached": true,
-           "p": "r"
+           "p": "d"
           },
-          "p": "r"
+          "p": "d"
          },
-         "p": "r"
+         "p": "d"
         }
        }
       ]
@@ -2739,9 +2739,9 @@
         },
         "args": [],
         "cached": true,
-        "p": "r"
+        "p": "d"
        },
-       "p": "r"
+       "p": "d"
       }
      }
     ],
@@ -8842,7 +8842,7 @@
         "op": "const",
         "type": "f64",
         "value": 0.0,
-        "p": "r"
+        "p": "d"
        }
       }
      ],
@@ -8989,15 +8989,15 @@
              "op": "local",
              "type": "f64",
              "name": "floor_rate",
-             "p": "r"
+             "p": "d"
             },
             "b": {
              "op": "local",
              "type": "f64",
              "name": "renewal",
-             "p": "r"
+             "p": "d"
             },
-            "p": "r"
+            "p": "d"
            }
           }
          ]
@@ -9007,7 +9007,7 @@
      ]
     }
    ],
-   "p": "r"
+   "p": "d"
   },
   {
    "name": "credit_rate_mth",
@@ -9034,7 +9034,7 @@
          "op": "const",
          "type": "f64",
          "value": 1.0,
-         "p": "r"
+         "p": "d"
         },
         "b": {
          "op": "call_pure",
@@ -9046,29 +9046,29 @@
          },
          "args": [],
          "cached": true,
-         "p": "r"
+         "p": "d"
         },
-        "p": "r"
+        "p": "d"
        },
        "b": {
         "op": "const",
         "type": "f64",
         "value": 0.08333333333333333,
-        "p": "r"
+        "p": "d"
        },
-       "p": "r"
+       "p": "d"
       },
       "b": {
        "op": "const",
        "type": "f64",
        "value": 1.0,
-       "p": "r"
+       "p": "d"
       },
-      "p": "r"
+      "p": "d"
      }
     }
    ],
-   "p": "r"
+   "p": "d"
   },
   {
    "name": "mva_term_years",
@@ -9733,13 +9733,13 @@
           },
           "args": [],
           "cached": true,
-          "p": "r"
+          "p": "d"
          },
          "b": {
           "op": "const",
           "type": "f64",
           "value": 0.06,
-          "p": "r"
+          "p": "d"
          }
         },
         "a": {
@@ -10237,7 +10237,7 @@
                 },
                 "args": [],
                 "cached": true,
-                "p": "r"
+                "p": "d"
                },
                "b": {
                 "op": "call_pure",
@@ -10251,7 +10251,7 @@
                 "cached": true,
                 "p": "r"
                },
-               "p": "r"
+               "p": "d"
               },
               "b": {
                "op": "call_pure",
@@ -10265,7 +10265,7 @@
                "cached": true,
                "p": "r"
               },
-              "p": "r"
+              "p": "d"
              }
             }
            ],
@@ -10439,7 +10439,7 @@
         },
         "args": [],
         "cached": true,
-        "p": "r"
+        "p": "d"
        }
       },
       {
@@ -11254,8 +11254,11 @@
   "timing_out": "myga_totals.bin"
  },
  "precision": {
-  "double": [],
-  "evidence": "backends/PRECISION.md: float32 passes the precision test",
+  "double": [
+   "credit_rate",
+   "credit_rate_mth"
+  ],
+  "evidence": "backends/PRECISION.md (MYGA): float32 passes but test (ii) has a factor 1.22 margin (claims_maturity 8.18e-6 against 1e-5; platforms measured 9.43e-6). The monthly crediting rate (1 + credit_rate) ** (1/12) - 1 loses digits by cancellation in float32 and compounds through the account value; with credit_rate and credit_rate_mth double, (ii) is 2.99e-6 (factor 3.3). Declaring the mortality rate double does not help (8.39e-6; with mort_rate too, 1.03e-5, fails). Cost: 11.2 double operations per policy-month (6.3% of floating operations). Authoritative for all platforms.",
   "builds": "f64: every floating value binary64; f32: every one binary32; mixed: binary32 except the double set; each floating node's mixed precision is its \"p\" (d or r)"
  }
 }

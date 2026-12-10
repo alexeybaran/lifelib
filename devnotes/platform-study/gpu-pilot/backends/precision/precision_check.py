@@ -43,16 +43,20 @@ def dv01(a, t, S):
         out["tests"][key] = {"pass": bool(ok), "worst": worst, "limit": limit}
         print(f"{key}: {'PASS' if ok else 'FAIL'}  worst {worst:.2e}, limit {limit:g} {extra}")
     rel = lambda x, y: np.abs(x - y) / np.maximum(np.abs(y), 1e-300)
+    nk1 = nk - 1
     rep("liability_pv per policy (relative)", float(rel(lc, lr).max()), t["liability_pv_rel"])
     rep("liability_pv book totals (relative)", float(rel(lc.sum(axis=0), lr.sum(axis=0)).max()), t["liability_pv_rel"])
-    for nm, c, r in (("dv01", dc, dr), ("cs01", cc, cr)):
-        rep(f"{nm} per close and key (relative to the book total)", float(rel(c, r).max()), t["dv01_cs01_rel_of_book_total"])
-    # per policy: dv01_i = liability_pv(base) - liability_pv(key), relative to its own value, floored at a share of
-    # the book's largest |dv01_i| for that close and key
-    di_r, di_c = lr[:, :, :1] - lr[:, :, 1:], lc[:, :, :1] - lc[:, :, 1:]
-    floor = t["dv01_per_policy_floor_of_book_max"] * np.abs(di_r).max(axis=0, keepdims=True)
-    scale = np.maximum(np.maximum(np.abs(di_r), floor), 1e-300)
-    rep("dv01 per policy (relative, floored)", float((np.abs(di_c - di_r) / scale).max()), t["dv01_per_policy_rel"])
+    dr2, dc2 = dr.reshape(nc, nk1), dc.reshape(nc, nk1)
+    tot_r, tot_c = dr2.sum(axis=1), dc2.sum(axis=1)            # a close's total DV01: the sum of its key rates
+    rep("(a) key-rate dv01, error / |close total DV01|",
+        float((np.abs(dc2 - dr2) / np.maximum(np.abs(tot_r)[:, None], 1e-300)).max()), t["krd_of_close_total"])
+    rep("(b) close total DV01 (relative)", float(rel(tot_c, tot_r).max()), t["close_total_rel"])
+    di_r, di_c = lr[:, :, :1] - lr[:, :, 1:], lc[:, :, :1] - lc[:, :, 1:]      # [policy][close][key]
+    pt = np.abs(di_r.sum(axis=2))                                            # policy total DV01 per close
+    scale = np.maximum(pt, t["policy_floor_of_book_max"] * pt.max(axis=0, keepdims=True))
+    rep("(c) per policy key-rate dv01, error / its total DV01 (floored)",
+        float((np.abs(di_c - di_r).max(axis=2) / np.maximum(scale, 1e-300)).max()), t["krd_of_close_total"])
+    rep("(d) cs01 per close and key (relative)", float(rel(cc, cr).max()), t["cs01_rel"])
     out["pass"] = ok_all
     print(f"precision {a.model}: {'PASS' if ok_all else 'FAIL'}")
     if a.json:

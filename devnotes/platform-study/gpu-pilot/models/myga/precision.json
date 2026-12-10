@@ -1,1 +1,7 @@
-{"double": [], "evidence": "backends/PRECISION.md: float32 passes the precision test"}
+{
+ "double": [
+  "credit_rate",
+  "credit_rate_mth"
+ ],
+ "evidence": "backends/PRECISION.md (MYGA): float32 passes but test (ii) has a factor 1.22 margin (claims_maturity 8.18e-6 against 1e-5; platforms measured 9.43e-6). The monthly crediting rate (1 + credit_rate) ** (1/12) - 1 loses digits by cancellation in float32 and compounds through the account value; with credit_rate and credit_rate_mth double, (ii) is 2.99e-6 (factor 3.3). Declaring the mortality rate double does not help (8.39e-6; with mort_rate too, 1.03e-5, fails). Cost: 11.2 double operations per policy-month (6.3% of floating operations). Authoritative for all platforms."
+}

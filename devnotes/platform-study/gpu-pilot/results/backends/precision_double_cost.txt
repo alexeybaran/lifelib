@@ -1,0 +1,3 @@
+myga double ['credit_rate', 'credit_rate_mth']: 11.2 double operations per policy-month (67830 of 1082147 floating operations, 6.27%)
+ulsg double ['sg_rate_mth']: 3.0 double operations per policy-month (13945 of 1022145 floating operations, 1.36%)
+dv01_25bp double ['mkt_price', 'mkt_base_price', 'pv_acc', 'credit_rate', 'credit_rate_mth', 'av_pp', 'pols_if_at_BEF_NB', 'claim_pp_LAPSE', 'claims_LAPSE']: 46.7 double operations per item-month (10775466 of 36272028 floating operations, 29.7%), over 230697 policy and item months

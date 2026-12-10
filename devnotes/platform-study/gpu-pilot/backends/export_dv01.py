@@ -99,7 +99,8 @@ from precision import annotate                          # noqa: E402
 pf = os.path.join(MD, f"precision_{NAME}.json")         # the variant's proposed double set, if one is recorded
 pj = json.load(open(pf)) if os.path.isfile(pf) else {"double": [], "evidence": "to be found by the platform agents"}
 for S in (top, val):
-    S["precision"] = {"double": pj["double"], "evidence": pj.get("evidence"), "builds": "as section 2a"}
+    S["precision"] = {"double": pj["double"], "evidence": pj.get("evidence"), "builds": "as section 2a",
+                      **{k: pj[k] for k in ("score", "margin_factor", "score_by_test", "margins", "definition") if k in pj}}
     annotate(S)
 json.dump(top, open(OUT, "w", newline="\n"), indent=1)
 print(f"{OUT}: policy level {top['counts']}; valuation level {val['counts']}, {len(top['levels'][0]['items'])} items per policy")

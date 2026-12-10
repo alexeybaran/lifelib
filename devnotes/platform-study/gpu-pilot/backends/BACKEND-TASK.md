@@ -32,11 +32,12 @@ BACKEND-SPEC section 10. DV01 is stage 2 of every back end, after MYGA, ULSG and
 - **GPU check:** the checked dv01 is computed from the per-policy liability_pv copied back, summed in index order.
   The device-order totals are reported too, and judged by the precision thresholds (spec section 10).
 - **GPU:** the mapping of spec section 10 (one thread per valuation item and policy, item-major).
-- **Precision:** the test runs on its outputs (`precision_check.py dv01 REF CAND`, thresholds in
-  `precision/thresholds.json`). The reference interpreter's f32 fails it badly: dv01 up to 7.3e-2 and cs01 up to
-  3.1e-1 of the book total, against 1e-3 (`PRECISION.md`). Find the smallest double set with
-  `precision/find_double_set.py`'s method, and report how f32 alone fails, by how much, and what mixed costs in
-  speed.
+- **Precision:**
+  - The test runs on its outputs (`precision_check.py dv01_25bp REF CAND`, thresholds in
+    `precision/thresholds.json`, `dv01`: key-rate values within 0.1% of the close's total DV01, and the rest).
+  - **The double set is published, not searched:** `schedule/dv01_25bp.json`'s `precision.double`, 9 names, margin
+    factor 3.4 in the reference interpreter.
+  - Run f32 and mixed with it, and report the test, how f32 alone fails, and what mixed costs in speed.
 - **Laptop books:** twins1050 and a larger book of your choice, sized so that your f64 loop on 8 workers takes 10
   to 20 seconds. State device memory per policy, with its 39 items.
 
@@ -212,7 +213,9 @@ python3 backends/precision/precision_check.py MODEL OUT_f64 OUT_f32
 ```
 
 Each folder holds the shipped-book outputs (results and `discrete_shipped.bin`) and the timing-book totals. Report
-every test's worst value. The runner runs the test twice:
+every test's worst value. **The double sets in the schedules are authoritative**: use them as published, do not
+search your own. If your build fails with a published set, report it, with the test output. The runner runs the
+test twice:
 - against your own f64, so that a native-rounding or libm difference is not counted as a single-precision error;
 - against the reference f64 (the reference interpreter's outputs, equal to the shipped references). A failure is a result, not an error: report it with the test's output. Do not change the
 double sets or the thresholds; if you think one is wrong, say why in the report.
