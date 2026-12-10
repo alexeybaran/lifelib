@@ -546,3 +546,14 @@ CS01, reduce DV01 shocks to 1bp."
 - The scored DV01 is the 1 bp model again; the 25 bp variant is an optional extra.
 - Aim: no double-precision variable in any model's month loop, so the precision variants are double (reference)
   and single; the mixed variant is dropped where the published sets are empty.
+
+## Benchmark settings: optimal per platform (owner decision, 10 December 2026)
+
+Each platform is measured at its optimal settings, not at a common strict setting.
+
+- CPU loop form and asset step: host instruction set, highest standard optimisation level, fused multiply-add on where the compiler does it, link-time optimisation where it is a normal option.
+- Limits: settings only (no source or generator changes); no fast-math or other option that lets the compiler reorder floating-point expressions; no profile-guided optimisation that needs a training run; every checker and precision test must still pass; no tuning search.
+- GPU kernels: fusion on, no fast-math (unchanged).
+- Algorithm changes are not settings: memoising of maths calls stays off by default on every platform and is run as a labelled extra for .NET.
+- Each back end lists its settings in its REPORT.md under "Settings used for the benchmark".
+- Reviews behind the alignment round: `gpu-pilot/backends/review/REVIEW-CPU-LOOP.md`, `REVIEW-GPU.md`.
