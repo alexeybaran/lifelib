@@ -65,9 +65,21 @@ def setup_jax(platform, workers=1):
 
 # ------------------------------------------------------------------------------------------------ inputs
 def sched(model):
+    """The schedule, with `_inputs` = the data the run reads (this back end's data layer, data_layer.py: the folder
+    PILOT_JAX_DATA, default build/data/<model>, prepared on first use; PILOT_JAX_DATA=old reads the old prepared
+    folder) and `_refs` = the old folder, which holds the references the checks compare with."""
     p = os.path.join(BACK, "schedule", f"{model}.json")
     s = json.load(open(p))
-    s["_inputs"] = os.path.normpath(os.path.join(BACK, "schedule", s["inputs"]["dir"]))
+    s["_refs"] = os.path.normpath(os.path.join(BACK, "schedule", s["inputs"]["dir"]))
+    d = os.environ.get("PILOT_JAX_DATA") or os.path.join(BUILD, "data", model)
+    if d == "old":
+        d = s["_refs"]
+    elif not os.path.isfile(os.path.join(d, "data.json")):
+        import data_layer
+        t = time.perf_counter()
+        r = data_layer.prepare(model, d)
+        log(f"data-prep {model}: {r.get('fields')} fields in {time.perf_counter() - t:.2f} s -> {d}")
+    s["_inputs"] = d
     s["_path"] = p
     return s
 
@@ -92,9 +104,13 @@ def generated(model, prec, level=None):
     suffix = "" if level is None else f"_L{level}"
     path = os.path.join(BUILD, "gen", f"{model}_{prec}{suffix}.py")
     t = time.perf_counter()
+    dj = os.path.join(s["_inputs"], "data.json")
     if not os.path.isfile(path) or os.path.getmtime(path) < max(os.path.getmtime(s["_path"]),
-                                                               os.path.getmtime(gen.__file__)):
-        gen.generate(s["_path"], prec, path, level)
+                                                               os.path.getmtime(gen.__file__),
+                                                               os.path.getmtime(dj)):
+        meta = json.load(open(dj))                     # scalars from the data the run reads (embedded as literals)
+        scal = {k: v["value"] for k, v in meta.items() if v.get("kind") == "scalar" and "value" in v}
+        gen.generate(s["_path"], prec, path, level, scal)
     gs = time.perf_counter() - t
     spec = importlib.util.spec_from_file_location(f"gen_{model}_{prec}{suffix}", path)
     m = importlib.util.module_from_spec(spec)
@@ -569,7 +585,7 @@ def cmd_gpu_check_cpu(model, prec):
     tmp = os.path.join(BUILD, "check", model, prec)
     os.environ.setdefault("PILOT_REPS", "1")
     r = run_book(model, "shipped", prec, tmp, "cpu", 1, "gpu")
-    ref = np.fromfile(os.path.join(s["_inputs"], "results_shipped.bin"), "<f8")
+    ref = np.fromfile(os.path.join(s["_refs"], "results_shipped.bin"), "<f8")
     a = np.fromfile(r["out"], "<f8")
     err = np.abs(a - ref)
     ok = (err <= 1e-6 + 1e-10 * np.abs(ref)) | (a == ref)
@@ -578,7 +594,7 @@ def cmd_gpu_check_cpu(model, prec):
                    "detail": f"the GPU program on the CPU device, shipped book: {int(ok.sum())}/{a.size} within "
                              f"tolerance, {int((a == ref).sum())} bit-equal, max rel diff {float(rel.max()):.2e}"})
     r2 = run_book(model, "timing", prec, tmp, "cpu", 1, "gpu")
-    ref2 = np.fromfile(os.path.join(s["_inputs"], "expected_timing.bin"), "<f8")
+    ref2 = np.fromfile(os.path.join(s["_refs"], "expected_timing.bin"), "<f8")
     a2 = np.fromfile(r2["out"], "<f8")
     e2 = np.abs(a2 - ref2)
     ok2 = (e2 <= 1e-6 + 1e-10 * np.abs(ref2)) | (a2 == ref2)
@@ -647,6 +663,12 @@ def main():
         elif cmd == "gpu-run": r = cmd_gpu_run(*args[:4])
         elif cmd == "gpu-check-cpu": r = cmd_gpu_check_cpu(*args[:2])
         elif cmd == "gpu-routes": r = {"routes": ["native"]}
+        elif cmd == "data-prep":
+            sys.path.insert(0, HERE)
+            import data_layer
+            r = data_layer.prepare(args[0], args[1])
+            if not args[0].startswith("dv01"):
+                r["compare_with_old"] = data_layer.compare(args[0], args[1])
         else:
             raise SystemExit(f"unknown command {cmd}")
         base.update({"ok": True, "error": None}); base.update(r)

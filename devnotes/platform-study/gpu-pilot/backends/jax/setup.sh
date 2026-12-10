@@ -5,6 +5,9 @@
 # cuda13: jax[cuda13]==0.12.1, CUDA 13 user-space libraries from pip wheels (CUDA 13.5 runtime, cuDNN 9.29, ptxas
 #   13.5): needs an NVIDIA driver that supports CUDA 13 (R580 or later), no CUDA Toolkit. cuda12: jax[cuda12]==0.12.1
 #   (CUDA 12.9 wheels), which a CUDA 13 driver also runs; use it if cuda13 fails on the laptop's driver.
+# pandas: the data layer (data_layer.py) runs the stored models' Data formulas; modelx is not installed.
+# The data layer reads the toolkit repository (modelx-benchmark-toolkit, branch pilot/base) checked out beside this
+# repository, or at PILOT_JAX_TOOLKIT.
 # Installs no NVIDIA driver and no CUDA Toolkit. Uses sudo apt-get only if python3-venv is missing.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -21,9 +24,9 @@ if [ "$MODE" = auto ]; then
   if [ -n "$SMI" ] && "$SMI" -L >/dev/null 2>&1; then MODE=cuda13; else MODE=cpu; fi
 fi
 case "$MODE" in
-  cpu)    "${PIP[@]}" "jax==0.12.1" "jaxlib==0.12.1" "numpy==2.3.5" ;;
-  cuda13) "${PIP[@]}" "jax[cuda13]==0.12.1" "numpy==2.3.5" ;;
-  cuda12) "${PIP[@]}" "jax[cuda12]==0.12.1" "numpy==2.3.5" ;;
+  cpu)    "${PIP[@]}" "jax==0.12.1" "jaxlib==0.12.1" "numpy==2.3.5" "pandas==2.3.3" ;;
+  cuda13) "${PIP[@]}" "jax[cuda13]==0.12.1" "numpy==2.3.5" "pandas==2.3.3" ;;
+  cuda12) "${PIP[@]}" "jax[cuda12]==0.12.1" "numpy==2.3.5" "pandas==2.3.3" ;;
   *) echo "PILOT_JAX_CUDA must be auto, cuda13, cuda12 or cpu" >&2; exit 2 ;;
 esac
 "$HERE/.venv/bin/python" - <<'PYEOF'

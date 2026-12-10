@@ -376,7 +376,7 @@ class Gen:
         return "\n".join(hdr + [""] + body + tables) + "\n"
 
 
-def generate(sched_path, prec, out_path, level=None):
+def generate(sched_path, prec, out_path, level=None, scalars=None):
     """Write the module of the schedule's top level, or of its level number `level` (a nested schedule)."""
     S = json.load(open(sched_path))
     if level is not None:
@@ -387,6 +387,9 @@ def generate(sched_path, prec, out_path, level=None):
         from precision import annotate
         annotate(S, None)
     g = Gen(S, prec)
+    for f in S["inputs"]["fields"]:                   # scalar values from the prepared data, when given
+        if f["role"] == "scalar" and scalars and f["name"] in scalars:
+            f["value"] = scalars[f["name"]]
     src = g.module()
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     with open(out_path, "w") as f:

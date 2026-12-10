@@ -37,3 +37,7 @@ nvidia-nvshmem-cu13==3.9.1
 nvidia-nvvm==13.5.79
 opt_einsum==3.4.0
 scipy==1.18.1
+pandas==2.3.3
+python-dateutil==4.0.0
+pytz==2026.6
+tzdata==2026.6
