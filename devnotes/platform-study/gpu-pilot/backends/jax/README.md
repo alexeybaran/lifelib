@@ -10,8 +10,12 @@ The JAX entry of the back-end pilot (`backends/BACKEND-TASK.md`). Results and di
 | `gen.py` | generator: `schedule/<model>.json` → Python/JAX source, one function per body, per precision (`build/gen/`) |
 | `rt.py` | run-time helpers of the generated code: built-ins, checked indices, rings, flag events |
 | `jaxrun.py` | the driver: book materialisation, the chunk program (constants, `lax.scan` over the months, float64 totals), CPU workers, GPU chunk calibration, the commands |
+| `nested.py` | schedules with item levels (DV01): the policy level, then the valuation level over 13 curves × C policies per close; the host report |
+| `data_layer.py` | `data-prep`: the stored models' `Data` formulas under a memoising evaluator (no modelx); writes every schedule field |
 | `aot_sm86.py` | compiles the GPU program for an RTX 3070 Laptop GPU (sm_86) without a GPU and reports PTX registers and spills (needs `jax[cuda13]`, no driver) |
 | `rtx3070_laptop.txtpb` | the device description used by `aot_sm86.py` |
+
+Models: `myga`, `ulsg`, `va`, `dv01_25bp` (scored DV01), `dv01` (1 bp). Books: `shipped`, `timing` (`twins1050` for DV01), N.
 
 Environment variables (besides the common `PILOT_REPS`, `PILOT_BUILD_DIR`):
 - `PILOT_JAX_PLATFORM` (`cuda` by default for `gpu-run`; `cpu` runs the GPU program on the CPU device);
@@ -19,6 +23,8 @@ Environment variables (besides the common `PILOT_REPS`, `PILOT_BUILD_DIR`):
 - `PILOT_JAX_CACHE=1` (XLA persistent compilation cache in `build/xla-cache`; off by default);
 - `PILOT_JAX_AOT_PYTHON` (a Python with `jax[cuda13]` for the sm_86 check of `gpu-check-cpu`);
 - `PILOT_JAX_DEVICE_BYTES` (device memory assumed by the chunk cap when the device does not report it);
+- `PILOT_JAX_DATA` (the prepared data folder; default `build/data/<model>`, prepared on first use; `old` = the old folders); `PILOT_JAX_TOOLKIT` (the toolkit checkout);
+- `PILOT_JAX_DV01_CHUNK` (DV01 CPU chunk per worker, default 512);
 - `PILOT_JAX_NOFLAGS=1` (measurement only: drops the error flags; never for results).
 
 Example, without a GPU:
