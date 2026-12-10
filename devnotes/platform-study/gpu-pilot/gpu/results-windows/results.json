@@ -1,0 +1,2073 @@
+{
+ "args": {
+  "models": "myga,ulsg,va",
+  "sizes": "timing,100000",
+  "precs": "double,float",
+  "routes": "cpu,cupy,ilgpu",
+  "reps": 3,
+  "cpu_threads": "1,4,8",
+  "out": "C:\\claude\\lifelib\\devnotes\\platform-study\\gpu-pilot\\gpu\\results-windows",
+  "build": "C:\\claude\\lifelib\\devnotes\\platform-study\\gpu-pilot\\gpu\\build-run",
+  "device_route": "cupy",
+  "ilgpu_device": "cuda",
+  "ilgpu_chunk": 65536,
+  "modular": false,
+  "quick": false
+ },
+ "machine": {
+  "date_utc": "2026-12-09T23:33:46+00:00",
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.2",
+  "logical_cpus": 16,
+  "cpu_model": "AMD Ryzen 7 5800H with Radeon Graphics",
+  "nvidia_smi": "NVIDIA GeForce RTX 3070 Laptop GPU, 621.47, 8192 MiB, P8, [N/A], 2100 MHz, 7001 MHz",
+  "nvidia_smi_cuda": null,
+  "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+  "on_mains": true,
+  "physical_cores": 8,
+  "memory_gb": 31.855525970458984,
+  "numpy": "2.5.3",
+  "cupy": "14.2.0",
+  "cuda.bindings": "13.5.1"
+ },
+ "cases": [
+  {
+   "model": "myga",
+   "size": 11200,
+   "route": "cpu_loop",
+   "threads": 1,
+   "precision": "float64",
+   "best_s": 0.9908951,
+   "first_run_s": 1.1162597,
+   "load_s": 0.0181351,
+   "policies_per_s": 11302.911882398046,
+   "peak_host_mb": 34.69921875,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 7920,
+    "pass": true,
+    "max_abs_diff": 0.0,
+    "max_rel_diff": 0.0,
+    "max_rel_diff_significant": 0.0
+   }
+  },
+  {
+   "model": "myga",
+   "size": 11200,
+   "route": "cpu_loop",
+   "threads": 4,
+   "precision": "float64",
+   "best_s": 0.29008845,
+   "first_run_s": 0.4160139,
+   "load_s": 0.0170648,
+   "policies_per_s": 38608.913936421806,
+   "peak_host_mb": 35.41015625,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2965,
+    "pass": true,
+    "max_abs_diff": 0.0005550384521484375,
+    "max_rel_diff": 2.0437509080405e-13,
+    "max_rel_diff_significant": 1.7496269029976985e-13
+   }
+  },
+  {
+   "model": "myga",
+   "size": 11200,
+   "route": "cpu_loop",
+   "threads": 8,
+   "precision": "float64",
+   "best_s": 0.17077585,
+   "first_run_s": 0.31437,
+   "load_s": 0.0188759,
+   "policies_per_s": 65583.04350410201,
+   "peak_host_mb": 36.05078125,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2969,
+    "pass": true,
+    "max_abs_diff": 0.0005550384521484375,
+    "max_rel_diff": 1.8357525053935745e-13,
+    "max_rel_diff_significant": 1.5825045219330599e-13
+   }
+  },
+  {
+   "model": "myga",
+   "size": 11200,
+   "route": "cpu_recursive",
+   "threads": 1,
+   "precision": "float64",
+   "best_s": 3.1294901,
+   "first_run_s": 3.391202,
+   "load_s": 0.017957,
+   "policies_per_s": 3578.8577826144906,
+   "peak_host_mb": 36.16015625,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 7920,
+    "pass": true,
+    "max_abs_diff": 0.0,
+    "max_rel_diff": 0.0,
+    "max_rel_diff_significant": 0.0
+   }
+  },
+  {
+   "model": "myga",
+   "size": 11200,
+   "route": "cpu_recursive",
+   "threads": 4,
+   "precision": "float64",
+   "best_s": 0.8473602,
+   "first_run_s": 1.0343996,
+   "load_s": 0.0179302,
+   "policies_per_s": 13217.519538916273,
+   "peak_host_mb": 39.21484375,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2965,
+    "pass": true,
+    "max_abs_diff": 0.0005550384521484375,
+    "max_rel_diff": 2.0437509080405e-13,
+    "max_rel_diff_significant": 1.7496269029976985e-13
+   }
+  },
+  {
+   "model": "myga",
+   "size": 11200,
+   "route": "cpu_recursive",
+   "threads": 8,
+   "precision": "float64",
+   "best_s": 0.5466762,
+   "first_run_s": 0.6817801,
+   "load_s": 0.0170137,
+   "policies_per_s": 20487.447596950446,
+   "peak_host_mb": 43.20703125,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2972,
+    "pass": true,
+    "max_abs_diff": 0.0005555152893066406,
+    "max_rel_diff": 1.8357525053935745e-13,
+    "max_rel_diff_significant": 1.5845677612054626e-13
+   }
+  },
+  {
+   "model": "myga",
+   "size": 11200,
+   "route": "gpu_a_cupy",
+   "precision": "float64",
+   "check_shipped_per_policy": {
+    "values": 110880,
+    "within_tolerance": 110880,
+    "bit_equal": 110044,
+    "pass": true,
+    "max_abs_diff": 1.4551915228366852e-11,
+    "max_rel_diff": 1.5492452477724354e-15,
+    "max_rel_diff_significant": 1.5492452477724354e-15
+   },
+   "h2d_s": 0.002487899997504428,
+   "device_data_mb": 3.4228897094726562,
+   "chunk": 44672,
+   "first_run_s": 0.08580090000032214,
+   "warm_runs_s": [
+    0.08499579999988782,
+    0.07939160000023548,
+    0.07020749999719555
+   ],
+   "best_s": 0.07020749999719555,
+   "d2h_s": 0.00014899999951012433,
+   "launches": 1,
+   "max_launch_s": 0.07020329999795649,
+   "peak_device_alloc_mb": 8.801284790039062,
+   "device_used_mb": 14.0,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "compile_s": 2.196789500001614,
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2962,
+    "pass": true,
+    "max_abs_diff": 0.0005736351013183594,
+    "max_rel_diff": 1.7153188827342022e-13,
+    "max_rel_diff_significant": 1.5502152666933214e-13
+   },
+   "policies_per_s": 159527.1160552275
+  },
+  {
+   "model": "myga",
+   "size": 11200,
+   "route": "gpu_b_ilgpu",
+   "precision": "float64",
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "upload_s": 0.0357091,
+   "kernel_load_s": 3.0378395,
+   "first_run_s": 1.0285656,
+   "warm_runs_s": [
+    0.9765677,
+    0.9768257,
+    0.9763535
+   ],
+   "best_s": 0.9763535,
+   "d2h_s": 0.0016605,
+   "chunk": 11136,
+   "device_bytes_allocated": 9164848,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "data_bytes": 3589160,
+   "h2d_s": 0.0357091,
+   "compile_s": 3.0378395,
+   "peak_device_alloc_mb": 8.740280151367188,
+   "policies_per_s": 11471.255032116953,
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2957,
+    "pass": true,
+    "max_abs_diff": 0.0005736351013183594,
+    "max_rel_diff": 1.183105293393874e-12,
+    "max_rel_diff_significant": 2.390702612067856e-13
+   }
+  },
+  {
+   "model": "myga",
+   "size": 11200,
+   "route": "gpu_a_cupy",
+   "precision": "float32",
+   "check_shipped_per_policy": {
+    "values": 110880,
+    "within_tolerance": 81095,
+    "bit_equal": 54971,
+    "pass": false,
+    "max_abs_diff": 7.953109158435836,
+    "max_rel_diff": 0.0001395848607335903,
+    "max_rel_diff_significant": 3.382344827427647e-05
+   },
+   "h2d_s": 0.0016620999995211605,
+   "device_data_mb": 2.6514358520507812,
+   "chunk": 237952,
+   "first_run_s": 0.010738400000263937,
+   "warm_runs_s": [
+    0.010716900000261376,
+    0.010751199999504024,
+    0.010724600000685314
+   ],
+   "best_s": 0.010716900000261376,
+   "d2h_s": 9.11999995878432e-05,
+   "launches": 1,
+   "max_launch_s": 0.010722600000008242,
+   "peak_device_alloc_mb": 8.029830932617188,
+   "device_used_mb": 0.0,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "compile_s": 1.431636699999217,
+   "check": {
+    "values": 7920,
+    "within_tolerance": 3354,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 53785.28147792816,
+    "max_rel_diff": 0.00013958486073261232,
+    "max_rel_diff_significant": 2.4614306144548573e-05
+   },
+   "policies_per_s": 1045078.3341942952
+  },
+  {
+   "model": "myga",
+   "size": 11200,
+   "route": "gpu_b_ilgpu",
+   "precision": "float32",
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "upload_s": 0.0396856,
+   "kernel_load_s": 2.7750271,
+   "first_run_s": 0.0472482,
+   "warm_runs_s": [
+    0.0358182,
+    0.0357772,
+    0.0357508
+   ],
+   "best_s": 0.0357508,
+   "d2h_s": 0.0022062,
+   "chunk": 11136,
+   "device_bytes_allocated": 8355920,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "data_bytes": 2780232,
+   "h2d_s": 0.0396856,
+   "compile_s": 2.7750271,
+   "peak_device_alloc_mb": 7.9688262939453125,
+   "policies_per_s": 313279.7028318248,
+   "check": {
+    "values": 7920,
+    "within_tolerance": 3376,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 53785.28147792816,
+    "max_rel_diff": 0.00013958486073261232,
+    "max_rel_diff_significant": 2.0819725889056235e-05
+   }
+  },
+  {
+   "model": "myga",
+   "size": 100000,
+   "route": "cpu_loop",
+   "threads": 1,
+   "precision": "float64",
+   "best_s": 8.8914195,
+   "first_run_s": 9.0541273,
+   "load_s": 0.0261486,
+   "policies_per_s": 11246.798106871462,
+   "peak_host_mb": 62.65234375,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2953,
+    "pass": true,
+    "max_abs_diff": 0.04613494873046875,
+    "max_rel_diff": 1.6080964124470022e-12,
+    "max_rel_diff_significant": 1.4343690266899598e-12
+   }
+  },
+  {
+   "model": "myga",
+   "size": 100000,
+   "route": "cpu_loop",
+   "threads": 4,
+   "precision": "float64",
+   "best_s": 2.4411527,
+   "first_run_s": 2.5262122,
+   "load_s": 0.0246869,
+   "policies_per_s": 40964.25430494373,
+   "peak_host_mb": 63.33984375,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2958,
+    "pass": true,
+    "max_abs_diff": 0.0122528076171875,
+    "max_rel_diff": 4.2285034957787693e-13,
+    "max_rel_diff_significant": 3.974062244475443e-13
+   }
+  },
+  {
+   "model": "myga",
+   "size": 100000,
+   "route": "cpu_loop",
+   "threads": 8,
+   "precision": "float64",
+   "best_s": 1.5679127,
+   "first_run_s": 1.4823227,
+   "load_s": 0.0243799,
+   "policies_per_s": 63779.06116839286,
+   "peak_host_mb": 63.9609375,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2963,
+    "pass": true,
+    "max_abs_diff": 0.005035400390625,
+    "max_rel_diff": 1.9453976964906898e-13,
+    "max_rel_diff_significant": 1.8048451726839905e-13
+   }
+  },
+  {
+   "model": "myga",
+   "size": 100000,
+   "route": "cpu_recursive",
+   "threads": 1,
+   "precision": "float64",
+   "best_s": 27.5414609,
+   "first_run_s": 28.0137612,
+   "load_s": 0.0248913,
+   "policies_per_s": 3630.889456557477,
+   "peak_host_mb": 64.109375,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2953,
+    "pass": true,
+    "max_abs_diff": 0.04613494873046875,
+    "max_rel_diff": 1.6080964124470022e-12,
+    "max_rel_diff_significant": 1.4343690266899598e-12
+   }
+  },
+  {
+   "model": "myga",
+   "size": 100000,
+   "route": "cpu_recursive",
+   "threads": 4,
+   "precision": "float64",
+   "best_s": 7.7054754,
+   "first_run_s": 7.750081,
+   "load_s": 0.0241164,
+   "policies_per_s": 12977.784602362108,
+   "peak_host_mb": 67.12109375,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2954,
+    "pass": true,
+    "max_abs_diff": 0.01099395751953125,
+    "max_rel_diff": 4.2285034957787693e-13,
+    "max_rel_diff_significant": 3.914674016662609e-13
+   }
+  },
+  {
+   "model": "myga",
+   "size": 100000,
+   "route": "cpu_recursive",
+   "threads": 8,
+   "precision": "float64",
+   "best_s": 4.9970515,
+   "first_run_s": 4.4805529,
+   "load_s": 0.024806,
+   "policies_per_s": 20011.800959025535,
+   "peak_host_mb": 69.24609375,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2960,
+    "pass": true,
+    "max_abs_diff": 0.00504302978515625,
+    "max_rel_diff": 1.944260961824777e-13,
+    "max_rel_diff_significant": 1.8048451726839905e-13
+   }
+  },
+  {
+   "model": "myga",
+   "size": 100000,
+   "route": "gpu_a_cupy",
+   "precision": "float64",
+   "h2d_s": 0.030723899999429705,
+   "device_data_mb": 30.522499084472656,
+   "chunk": 11136,
+   "first_run_s": 0.666734100002941,
+   "warm_runs_s": [
+    0.6308076999994228,
+    0.6307226999997511,
+    0.6310617000017373
+   ],
+   "best_s": 0.6307226999997511,
+   "d2h_s": 0.0005025000027671922,
+   "launches": 9,
+   "max_launch_s": 0.0702199000006658,
+   "peak_device_alloc_mb": 35.84046936035156,
+   "device_used_mb": 42.0,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "compile_s": 2.196789500001614,
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 3557,
+    "pass": true,
+    "max_abs_diff": 4.57763671875e-05,
+    "max_rel_diff": 2.0689281934204443e-15,
+    "max_rel_diff_significant": 1.8993061541895338e-15
+   },
+   "policies_per_s": 158548.2812019283
+  },
+  {
+   "model": "myga",
+   "size": 100000,
+   "route": "gpu_b_ilgpu",
+   "precision": "float64",
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "upload_s": 0.0556796,
+   "kernel_load_s": 1.7793194,
+   "first_run_s": 4.3607551,
+   "warm_runs_s": [
+    4.3249873,
+    4.3360148,
+    4.3380474
+   ],
+   "best_s": 4.3249873,
+   "d2h_s": 0.0018873,
+   "chunk": 65536,
+   "device_bytes_allocated": 64508848,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "data_bytes": 32005160,
+   "h2d_s": 0.0556796,
+   "compile_s": 1.7793194,
+   "peak_device_alloc_mb": 61.52043151855469,
+   "policies_per_s": 23121.455177452197,
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2988,
+    "pass": true,
+    "max_abs_diff": 0.002002716064453125,
+    "max_rel_diff": 1.1741974357810901e-12,
+    "max_rel_diff_significant": 1.6769718582002066e-13
+   }
+  },
+  {
+   "model": "myga",
+   "size": 100000,
+   "route": "gpu_a_cupy",
+   "precision": "float32",
+   "h2d_s": 0.00937290000001667,
+   "device_data_mb": 23.65363311767578,
+   "chunk": 234496,
+   "first_run_s": 0.06514500000048429,
+   "warm_runs_s": [
+    0.06758849999823724,
+    0.06830360000094515,
+    0.06861519999802113
+   ],
+   "best_s": 0.06758849999823724,
+   "d2h_s": 0.00024289999782922678,
+   "launches": 1,
+   "max_launch_s": 0.06860840000081225,
+   "peak_device_alloc_mb": 70.96684265136719,
+   "device_used_mb": 64.0,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "compile_s": 1.431636699999217,
+   "check": {
+    "values": 7920,
+    "within_tolerance": 3172,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 480230.2071990967,
+    "max_rel_diff": 0.000139584860733647,
+    "max_rel_diff_significant": 2.4614306157636117e-05
+   },
+   "policies_per_s": 1479541.6380391351
+  },
+  {
+   "model": "myga",
+   "size": 100000,
+   "route": "gpu_b_ilgpu",
+   "precision": "float32",
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "upload_s": 0.053736,
+   "kernel_load_s": 1.7799943,
+   "first_run_s": 0.1613918,
+   "warm_runs_s": [
+    0.1392568,
+    0.125194,
+    0.1248229
+   ],
+   "best_s": 0.1248229,
+   "d2h_s": 0.0019995,
+   "chunk": 65536,
+   "device_bytes_allocated": 57306320,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "data_bytes": 24802632,
+   "h2d_s": 0.053736,
+   "compile_s": 1.7799943,
+   "peak_device_alloc_mb": 54.65156555175781,
+   "policies_per_s": 801135.0481361994,
+   "check": {
+    "values": 7920,
+    "within_tolerance": 3133,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 480230.2071990967,
+    "max_rel_diff": 0.000139584860733647,
+    "max_rel_diff_significant": 2.081972589647222e-05
+   }
+  },
+  {
+   "model": "ulsg",
+   "size": 9000,
+   "route": "cpu_loop",
+   "threads": 1,
+   "precision": "float64",
+   "best_s": 0.8306528,
+   "first_run_s": 1.002611,
+   "load_s": 0.013301,
+   "policies_per_s": 10834.85181775105,
+   "peak_host_mb": 32.17578125,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 11355,
+    "pass": true,
+    "max_abs_diff": 0.0,
+    "max_rel_diff": 0.0,
+    "max_rel_diff_significant": 0.0
+   }
+  },
+  {
+   "model": "ulsg",
+   "size": 9000,
+   "route": "cpu_loop",
+   "threads": 4,
+   "precision": "float64",
+   "best_s": 0.2477457,
+   "first_run_s": 0.4148918,
+   "load_s": 0.0131581,
+   "policies_per_s": 36327.57299117603,
+   "peak_host_mb": 33.03125,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6224,
+    "pass": true,
+    "max_abs_diff": 0.001827239990234375,
+    "max_rel_diff": 1.2472683396478443e-13,
+    "max_rel_diff_significant": 1.2468837428784095e-13
+   }
+  },
+  {
+   "model": "ulsg",
+   "size": 9000,
+   "route": "cpu_loop",
+   "threads": 8,
+   "precision": "float64",
+   "best_s": 0.13431745,
+   "first_run_s": 0.3132553,
+   "load_s": 0.0131602,
+   "policies_per_s": 67005.44121407904,
+   "peak_host_mb": 33.9453125,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6213,
+    "pass": true,
+    "max_abs_diff": 0.0019283294677734375,
+    "max_rel_diff": 1.2261225366903403e-13,
+    "max_rel_diff_significant": 1.2261225366903403e-13
+   }
+  },
+  {
+   "model": "ulsg",
+   "size": 9000,
+   "route": "cpu_recursive",
+   "threads": 1,
+   "precision": "float64",
+   "best_s": 3.5941582,
+   "first_run_s": 3.7421576,
+   "load_s": 0.0137831,
+   "policies_per_s": 2504.063399323936,
+   "peak_host_mb": 33.18359375,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 11355,
+    "pass": true,
+    "max_abs_diff": 0.0,
+    "max_rel_diff": 0.0,
+    "max_rel_diff_significant": 0.0
+   }
+  },
+  {
+   "model": "ulsg",
+   "size": 9000,
+   "route": "cpu_recursive",
+   "threads": 4,
+   "precision": "float64",
+   "best_s": 0.9735312,
+   "first_run_s": 1.1799199,
+   "load_s": 0.0135851,
+   "policies_per_s": 9244.696009742676,
+   "peak_host_mb": 37.45703125,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6216,
+    "pass": true,
+    "max_abs_diff": 0.001827239990234375,
+    "max_rel_diff": 1.2468837428784095e-13,
+    "max_rel_diff_significant": 1.2468837428784095e-13
+   }
+  },
+  {
+   "model": "ulsg",
+   "size": 9000,
+   "route": "cpu_recursive",
+   "threads": 8,
+   "precision": "float64",
+   "best_s": 0.5884853,
+   "first_run_s": 0.8044038,
+   "load_s": 0.0136749,
+   "policies_per_s": 15293.500109518454,
+   "peak_host_mb": 44.46875,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6218,
+    "pass": true,
+    "max_abs_diff": 0.001922607421875,
+    "max_rel_diff": 1.2224841908841376e-13,
+    "max_rel_diff_significant": 1.2224841908841376e-13
+   }
+  },
+  {
+   "model": "ulsg",
+   "size": 9000,
+   "route": "gpu_a_cupy",
+   "precision": "float64",
+   "check_shipped_per_policy": {
+    "values": 102195,
+    "within_tolerance": 102195,
+    "bit_equal": 101962,
+    "pass": true,
+    "max_abs_diff": 2.2737367544323206e-13,
+    "max_rel_diff": 3.6142380515038955e-16,
+    "max_rel_diff_significant": 0.0
+   },
+   "h2d_s": 0.002178099999582628,
+   "device_data_mb": 1.9271163940429688,
+   "chunk": 29952,
+   "first_run_s": 0.050628500001039356,
+   "warm_runs_s": [
+    0.05062259999976959,
+    0.050161999999545515,
+    0.040334099998290185
+   ],
+   "best_s": 0.040334099998290185,
+   "d2h_s": 9.649999992689118e-05,
+   "launches": 1,
+   "max_launch_s": 0.040331899999728194,
+   "peak_device_alloc_mb": 8.1650390625,
+   "device_used_mb": 2.0,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "compile_s": 1.1043884000027901,
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6203,
+    "pass": true,
+    "max_abs_diff": 0.0018863677978515625,
+    "max_rel_diff": 1.19944133411152e-13,
+    "max_rel_diff_significant": 1.19944133411152e-13
+   },
+   "policies_per_s": 223136.2544442921
+  },
+  {
+   "model": "ulsg",
+   "size": 9000,
+   "route": "gpu_b_ilgpu",
+   "precision": "float64",
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "upload_s": 0.0297882,
+   "kernel_load_s": 0.9438306,
+   "first_run_s": 0.4988435,
+   "warm_runs_s": [
+    0.4547522,
+    0.4550737,
+    0.4551881
+   ],
+   "best_s": 0.4547522,
+   "d2h_s": 0.0031915,
+   "chunk": 8960,
+   "device_bytes_allocated": 8470376,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "data_bytes": 2020728,
+   "h2d_s": 0.0297882,
+   "compile_s": 0.9438306,
+   "peak_device_alloc_mb": 8.077980041503906,
+   "policies_per_s": 19790.998262350353,
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6193,
+    "pass": true,
+    "max_abs_diff": 0.0018863677978515625,
+    "max_rel_diff": 2.9850719866172148e-12,
+    "max_rel_diff_significant": 1.19944133411152e-13
+   }
+  },
+  {
+   "model": "ulsg",
+   "size": 9000,
+   "route": "gpu_a_cupy",
+   "precision": "float32",
+   "check_shipped_per_policy": {
+    "values": 102195,
+    "within_tolerance": 85314,
+    "bit_equal": 81834,
+    "pass": false,
+    "max_abs_diff": 4546.565652729245,
+    "max_rel_diff": 0.0397281489749983,
+    "max_rel_diff_significant": 0.006713456865286885
+   },
+   "h2d_s": 0.0011549000009836163,
+   "device_data_mb": 1.4786567687988281,
+   "chunk": 210176,
+   "first_run_s": 0.009753799997270107,
+   "warm_runs_s": [
+    0.009737699998368043,
+    0.00974069999938365,
+    0.00974560000031488
+   ],
+   "best_s": 0.009737699998368043,
+   "d2h_s": 9.719999798107892e-05,
+   "launches": 1,
+   "max_launch_s": 0.009743599999637809,
+   "peak_device_alloc_mb": 7.716579437255859,
+   "device_used_mb": 0.0,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "compile_s": 0.0011002999999618623,
+   "check": {
+    "values": 11355,
+    "within_tolerance": 6457,
+    "bit_equal": 6184,
+    "pass": false,
+    "max_abs_diff": 4833424.2214279175,
+    "max_rel_diff": 0.005304866339020228,
+    "max_rel_diff_significant": 0.0004945743586325755
+   },
+   "policies_per_s": 924242.8911866585
+  },
+  {
+   "model": "ulsg",
+   "size": 9000,
+   "route": "gpu_b_ilgpu",
+   "precision": "float32",
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "upload_s": 0.0296253,
+   "kernel_load_s": 0.9088647,
+   "first_run_s": 0.0338598,
+   "warm_runs_s": [
+    0.0246613,
+    0.0246791,
+    0.0246537
+   ],
+   "best_s": 0.0246537,
+   "d2h_s": 0.0036231,
+   "chunk": 8960,
+   "device_bytes_allocated": 8000132,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "data_bytes": 1550484,
+   "h2d_s": 0.0296253,
+   "compile_s": 0.9088647,
+   "peak_device_alloc_mb": 7.629520416259766,
+   "policies_per_s": 365056.76632716384,
+   "check": {
+    "values": 11355,
+    "within_tolerance": 6347,
+    "bit_equal": 6184,
+    "pass": false,
+    "max_abs_diff": 4830049.2214279175,
+    "max_rel_diff": 0.005267216322140383,
+    "max_rel_diff_significant": 0.0004943124596007874
+   }
+  },
+  {
+   "model": "ulsg",
+   "size": 100000,
+   "route": "cpu_loop",
+   "threads": 1,
+   "precision": "float64",
+   "best_s": 9.2112384,
+   "first_run_s": 9.3561895,
+   "load_s": 0.0200489,
+   "policies_per_s": 10856.30353460399,
+   "peak_host_mb": 54.25390625,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6187,
+    "pass": true,
+    "max_abs_diff": 0.193572998046875,
+    "max_rel_diff": 1.3263351830296193e-12,
+    "max_rel_diff_significant": 1.3263351830296193e-12
+   }
+  },
+  {
+   "model": "ulsg",
+   "size": 100000,
+   "route": "cpu_loop",
+   "threads": 4,
+   "precision": "float64",
+   "best_s": 2.6950111,
+   "first_run_s": 2.6714744,
+   "load_s": 0.021807,
+   "policies_per_s": 37105.59856321185,
+   "peak_host_mb": 55.12890625,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6188,
+    "pass": true,
+    "max_abs_diff": 0.039459228515625,
+    "max_rel_diff": 3.1060052936713226e-13,
+    "max_rel_diff_significant": 3.1060052936713226e-13
+   }
+  },
+  {
+   "model": "ulsg",
+   "size": 100000,
+   "route": "cpu_loop",
+   "threads": 8,
+   "precision": "float64",
+   "best_s": 1.6934689,
+   "first_run_s": 1.8186477,
+   "load_s": 0.0193873,
+   "policies_per_s": 59050.39059176109,
+   "peak_host_mb": 55.30859375,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6193,
+    "pass": true,
+    "max_abs_diff": 0.0250244140625,
+    "max_rel_diff": 1.6207323526067374e-13,
+    "max_rel_diff_significant": 1.6207323526067374e-13
+   }
+  },
+  {
+   "model": "ulsg",
+   "size": 100000,
+   "route": "cpu_recursive",
+   "threads": 1,
+   "precision": "float64",
+   "best_s": 40.2478359,
+   "first_run_s": 42.4230912,
+   "load_s": 0.0207989,
+   "policies_per_s": 2484.605638138174,
+   "peak_host_mb": 56.6015625,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6187,
+    "pass": true,
+    "max_abs_diff": 0.193572998046875,
+    "max_rel_diff": 1.3263351830296193e-12,
+    "max_rel_diff_significant": 1.3263351830296193e-12
+   }
+  },
+  {
+   "model": "ulsg",
+   "size": 100000,
+   "route": "cpu_recursive",
+   "threads": 4,
+   "precision": "float64",
+   "best_s": 11.1951126,
+   "first_run_s": 10.6996651,
+   "load_s": 0.0199773,
+   "policies_per_s": 8932.469334877436,
+   "peak_host_mb": 59.97265625,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6191,
+    "pass": true,
+    "max_abs_diff": 0.03948974609375,
+    "max_rel_diff": 3.107274605193052e-13,
+    "max_rel_diff_significant": 3.107274605193052e-13
+   }
+  },
+  {
+   "model": "ulsg",
+   "size": 100000,
+   "route": "cpu_recursive",
+   "threads": 8,
+   "precision": "float64",
+   "best_s": 7.3675825,
+   "first_run_s": 7.1609753,
+   "load_s": 0.0196164,
+   "policies_per_s": 13572.973224256395,
+   "peak_host_mb": 68.55078125,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6195,
+    "pass": true,
+    "max_abs_diff": 0.0250244140625,
+    "max_rel_diff": 1.6207323526067374e-13,
+    "max_rel_diff_significant": 1.6207323526067374e-13
+   }
+  },
+  {
+   "model": "ulsg",
+   "size": 100000,
+   "route": "gpu_a_cupy",
+   "precision": "float64",
+   "h2d_s": 0.017840199998317985,
+   "device_data_mb": 21.36681365966797,
+   "chunk": 10368,
+   "first_run_s": 0.6077985999982047,
+   "warm_runs_s": [
+    0.5736595000016678,
+    0.5737527999990562,
+    0.5758010000026843
+   ],
+   "best_s": 0.5736595000016678,
+   "d2h_s": 0.00023050000163493678,
+   "launches": 10,
+   "max_launch_s": 0.05969550000008894,
+   "peak_device_alloc_mb": 28.471054077148438,
+   "device_used_mb": 0.0,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "compile_s": 1.1043884000027901,
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6773,
+    "pass": true,
+    "max_abs_diff": 0.000244140625,
+    "max_rel_diff": 1.0179310778085566e-13,
+    "max_rel_diff_significant": 2.328597068708218e-15
+   },
+   "policies_per_s": 174319.4351347956
+  },
+  {
+   "model": "ulsg",
+   "size": 100000,
+   "route": "gpu_b_ilgpu",
+   "precision": "float64",
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "upload_s": 0.0494359,
+   "kernel_load_s": 1.0069472,
+   "first_run_s": 3.4056596,
+   "warm_runs_s": [
+    3.3628143,
+    3.3724689,
+    3.3744688
+   ],
+   "best_s": 3.3628143,
+   "d2h_s": 0.0018552,
+   "chunk": 65536,
+   "device_bytes_allocated": 69005656,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "data_bytes": 22404728,
+   "h2d_s": 0.0494359,
+   "compile_s": 1.0069472,
+   "peak_device_alloc_mb": 65.80892181396484,
+   "policies_per_s": 29736.997371517064,
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6229,
+    "pass": true,
+    "max_abs_diff": 0.002105712890625,
+    "max_rel_diff": 2.992077898828262e-12,
+    "max_rel_diff_significant": 4.7892873341428055e-14
+   }
+  },
+  {
+   "model": "ulsg",
+   "size": 100000,
+   "route": "gpu_a_cupy",
+   "precision": "float32",
+   "h2d_s": 0.004975099996954668,
+   "device_data_mb": 16.405567169189453,
+   "chunk": 208640,
+   "first_run_s": 0.07959809999738354,
+   "warm_runs_s": [
+    0.08067260000098031,
+    0.08148230000006151,
+    0.08084779999990133
+   ],
+   "best_s": 0.08067260000098031,
+   "d2h_s": 0.0003386999997019302,
+   "launches": 1,
+   "max_launch_s": 0.08083800000167685,
+   "peak_device_alloc_mb": 84.23868179321289,
+   "device_used_mb": 68.0,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "compile_s": 0.0011002999999618623,
+   "check": {
+    "values": 11355,
+    "within_tolerance": 6358,
+    "bit_equal": 6184,
+    "pass": false,
+    "max_abs_diff": 53704176.528533936,
+    "max_rel_diff": 0.005232204055317528,
+    "max_rel_diff_significant": 0.0004945743586346602
+   },
+   "policies_per_s": 1239578.2458825528
+  },
+  {
+   "model": "ulsg",
+   "size": 100000,
+   "route": "gpu_b_ilgpu",
+   "precision": "float32",
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "upload_s": 0.0419455,
+   "kernel_load_s": 0.9282607,
+   "first_run_s": 0.155121,
+   "warm_runs_s": [
+    0.1420872,
+    0.1241335,
+    0.1227103
+   ],
+   "best_s": 0.1227103,
+   "d2h_s": 0.0023758,
+   "chunk": 65536,
+   "device_bytes_allocated": 63803412,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "data_bytes": 17202484,
+   "h2d_s": 0.0419455,
+   "compile_s": 0.9282607,
+   "peak_device_alloc_mb": 60.84767532348633,
+   "policies_per_s": 814927.5162720652,
+   "check": {
+    "values": 11355,
+    "within_tolerance": 6294,
+    "bit_equal": 6184,
+    "pass": false,
+    "max_abs_diff": 53666676.903533936,
+    "max_rel_diff": 0.005195070159285758,
+    "max_rel_diff_significant": 0.0004943124596028722
+   }
+  },
+  {
+   "model": "va",
+   "size": 6647,
+   "route": "cpu_loop",
+   "threads": 1,
+   "precision": "float64",
+   "best_s": 1.7774075,
+   "first_run_s": 1.9610506,
+   "load_s": 0.0236273,
+   "policies_per_s": 3739.7164128091053,
+   "peak_host_mb": 45.88671875,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 14651,
+    "pass": true,
+    "max_abs_diff": 1.862645149230957e-09,
+    "max_rel_diff": 5.111565654492476e-14,
+    "max_rel_diff_significant": 8.2812273729094e-16
+   }
+  },
+  {
+   "model": "va",
+   "size": 6647,
+   "route": "cpu_loop",
+   "threads": 4,
+   "precision": "float64",
+   "best_s": 0.4689756,
+   "first_run_s": 0.6377525,
+   "load_s": 0.0225718,
+   "policies_per_s": 14173.445270926675,
+   "peak_host_mb": 46.20703125,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3535,
+    "pass": true,
+    "max_abs_diff": 6.747245788574219e-05,
+    "max_rel_diff": 8.271039353992642e-14,
+    "max_rel_diff_significant": 8.271039353992642e-14
+   }
+  },
+  {
+   "model": "va",
+   "size": 6647,
+   "route": "cpu_loop",
+   "threads": 8,
+   "precision": "float64",
+   "best_s": 0.3045286,
+   "first_run_s": 0.4755385,
+   "load_s": 0.0228336,
+   "policies_per_s": 21827.178136963164,
+   "peak_host_mb": 47.8359375,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3510,
+    "pass": true,
+    "max_abs_diff": 6.854534149169922e-05,
+    "max_rel_diff": 8.402557647607367e-14,
+    "max_rel_diff_significant": 8.402557647607367e-14
+   }
+  },
+  {
+   "model": "va",
+   "size": 6647,
+   "route": "cpu_recursive",
+   "threads": 1,
+   "precision": "float64",
+   "best_s": 3.3740127,
+   "first_run_s": 3.6663262,
+   "load_s": 0.0245902,
+   "policies_per_s": 1970.0577890533725,
+   "peak_host_mb": 37.6171875,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 14651,
+    "pass": true,
+    "max_abs_diff": 1.862645149230957e-09,
+    "max_rel_diff": 5.111565654492476e-14,
+    "max_rel_diff_significant": 8.2812273729094e-16
+   }
+  },
+  {
+   "model": "va",
+   "size": 6647,
+   "route": "cpu_recursive",
+   "threads": 4,
+   "precision": "float64",
+   "best_s": 0.9744556,
+   "first_run_s": 1.2252385,
+   "load_s": 0.0220397,
+   "policies_per_s": 6821.244600574926,
+   "peak_host_mb": 46.83203125,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3527,
+    "pass": true,
+    "max_abs_diff": 6.747245788574219e-05,
+    "max_rel_diff": 8.271039353992642e-14,
+    "max_rel_diff_significant": 8.271039353992642e-14
+   }
+  },
+  {
+   "model": "va",
+   "size": 6647,
+   "route": "cpu_recursive",
+   "threads": 8,
+   "precision": "float64",
+   "best_s": 0.625854,
+   "first_run_s": 0.8370432,
+   "load_s": 0.0234657,
+   "policies_per_s": 10620.687892064283,
+   "peak_host_mb": 59.8359375,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3511,
+    "pass": true,
+    "max_abs_diff": 6.866455078125e-05,
+    "max_rel_diff": 8.417170791342335e-14,
+    "max_rel_diff_significant": 8.417170791342335e-14
+   }
+  },
+  {
+   "model": "va",
+   "size": 6647,
+   "route": "gpu_a_cupy",
+   "precision": "float64",
+   "check_shipped_per_policy": {
+    "values": 338100,
+    "within_tolerance": 338100,
+    "bit_equal": 331610,
+    "pass": true,
+    "max_abs_diff": 9.094947017729282e-12,
+    "max_rel_diff": 9.671731103692349e-14,
+    "max_rel_diff_significant": 7.194904818696659e-15
+   },
+   "h2d_s": 0.0025184999976772815,
+   "device_data_mb": 4.6808319091796875,
+   "chunk": 16640,
+   "first_run_s": 0.0788299999985611,
+   "warm_runs_s": [
+    0.07918270000300254,
+    0.07532139999966603,
+    0.07535899999857065
+   ],
+   "best_s": 0.07532139999966603,
+   "d2h_s": 0.00015490000077988952,
+   "launches": 1,
+   "max_launch_s": 0.07534859999941546,
+   "peak_device_alloc_mb": 10.625732421875,
+   "device_used_mb": 148.0,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "compile_s": 10.698339200000191,
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3535,
+    "pass": true,
+    "max_abs_diff": 6.532669067382812e-05,
+    "max_rel_diff": 8.008002766763194e-14,
+    "max_rel_diff_significant": 8.008002766763194e-14
+   },
+   "policies_per_s": 88248.49246070138
+  },
+  {
+   "model": "va",
+   "size": 6647,
+   "route": "gpu_b_ilgpu",
+   "precision": "float64",
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "upload_s": 0.0437198,
+   "kernel_load_s": 15.7091927,
+   "first_run_s": 0.7459955,
+   "warm_runs_s": [
+    0.5493784,
+    0.5500115,
+    0.5511774
+   ],
+   "best_s": 0.5493784,
+   "d2h_s": 0.0031815,
+   "chunk": 6528,
+   "device_bytes_allocated": 11023416,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "data_bytes": 4908208,
+   "h2d_s": 0.0437198,
+   "compile_s": 15.7091927,
+   "peak_device_alloc_mb": 10.512748718261719,
+   "policies_per_s": 12099.128760795837,
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3475,
+    "pass": true,
+    "max_abs_diff": 6.532669067382812e-05,
+    "max_rel_diff": 7.309034928747038e-11,
+    "max_rel_diff_significant": 8.008002766763194e-14
+   }
+  },
+  {
+   "model": "va",
+   "size": 6647,
+   "route": "gpu_a_cupy",
+   "precision": "float32",
+   "check_shipped_per_policy": {
+    "values": 338100,
+    "within_tolerance": 258227,
+    "bit_equal": 225952,
+    "pass": false,
+    "max_abs_diff": 1.6737460820149863,
+    "max_rel_diff": 0.02584014270459101,
+    "max_rel_diff_significant": 0.0019322468707976936
+   },
+   "h2d_s": 0.00213870000152383,
+   "device_data_mb": 2.97528076171875,
+   "chunk": 25984,
+   "first_run_s": 0.06400289999874076,
+   "warm_runs_s": [
+    0.05682669999805512,
+    0.05643190000046161,
+    0.05650410000089323
+   ],
+   "best_s": 0.05643190000046161,
+   "d2h_s": 0.0005970999991404824,
+   "launches": 1,
+   "max_launch_s": 0.05649239999911515,
+   "peak_device_alloc_mb": 8.920181274414062,
+   "device_used_mb": 0.0,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "compile_s": 10.06990190000215,
+   "check": {
+    "values": 14700,
+    "within_tolerance": 4612,
+    "bit_equal": 3385,
+    "pass": false,
+    "max_abs_diff": 1784.7123475074768,
+    "max_rel_diff": 0.023976517754236887,
+    "max_rel_diff_significant": 0.0001025493044363325
+   },
+   "policies_per_s": 117787.98870755066
+  },
+  {
+   "model": "va",
+   "size": 6647,
+   "route": "gpu_b_ilgpu",
+   "precision": "float32",
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "upload_s": 0.0434443,
+   "kernel_load_s": 12.9254613,
+   "first_run_s": 0.4099846,
+   "warm_runs_s": [
+    0.1019345,
+    0.0902211,
+    0.0845767
+   ],
+   "best_s": 0.0845767,
+   "d2h_s": 0.0032081,
+   "chunk": 6528,
+   "device_bytes_allocated": 9235016,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "data_bytes": 3119808,
+   "h2d_s": 0.0434443,
+   "compile_s": 12.9254613,
+   "peak_device_alloc_mb": 8.807197570800781,
+   "policies_per_s": 78591.38509778697,
+   "check": {
+    "values": 14700,
+    "within_tolerance": 4524,
+    "bit_equal": 3385,
+    "pass": false,
+    "max_abs_diff": 1784.7123475074768,
+    "max_rel_diff": 0.02398457689634076,
+    "max_rel_diff_significant": 0.0001025493044363325
+   }
+  },
+  {
+   "model": "va",
+   "size": 100000,
+   "route": "cpu_loop",
+   "threads": 1,
+   "precision": "float64",
+   "best_s": 26.2735141,
+   "first_run_s": 26.6674066,
+   "load_s": 0.0325111,
+   "policies_per_s": 3806.114386503022,
+   "peak_host_mb": 84.72265625,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3388,
+    "pass": true,
+    "max_abs_diff": 0.008943557739257812,
+    "max_rel_diff": 9.425030326492778e-13,
+    "max_rel_diff_significant": 9.425030326492778e-13
+   }
+  },
+  {
+   "model": "va",
+   "size": 100000,
+   "route": "cpu_loop",
+   "threads": 4,
+   "precision": "float64",
+   "best_s": 7.5281407,
+   "first_run_s": 7.0498916,
+   "load_s": 0.0345659,
+   "policies_per_s": 13283.492429943559,
+   "peak_host_mb": 86.03125,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3411,
+    "pass": true,
+    "max_abs_diff": 0.0031719207763671875,
+    "max_rel_diff": 2.786889357568496e-13,
+    "max_rel_diff_significant": 2.613472632778826e-13
+   }
+  },
+  {
+   "model": "va",
+   "size": 100000,
+   "route": "cpu_loop",
+   "threads": 8,
+   "precision": "float64",
+   "best_s": 4.5748773,
+   "first_run_s": 4.4261008,
+   "load_s": 0.0365482,
+   "policies_per_s": 21858.509735332136,
+   "peak_host_mb": 87.1015625,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3442,
+    "pass": true,
+    "max_abs_diff": 0.0009403228759765625,
+    "max_rel_diff": 1.335472265093752e-13,
+    "max_rel_diff_significant": 1.2771029582798492e-13
+   }
+  },
+  {
+   "model": "va",
+   "size": 100000,
+   "route": "cpu_recursive",
+   "threads": 1,
+   "precision": "float64",
+   "best_s": 50.3311505,
+   "first_run_s": 51.4562582,
+   "load_s": 0.0351087,
+   "policies_per_s": 1986.841131318864,
+   "peak_host_mb": 79.8828125,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3388,
+    "pass": true,
+    "max_abs_diff": 0.008943557739257812,
+    "max_rel_diff": 9.425030326492778e-13,
+    "max_rel_diff_significant": 9.425030326492778e-13
+   }
+  },
+  {
+   "model": "va",
+   "size": 100000,
+   "route": "cpu_recursive",
+   "threads": 4,
+   "precision": "float64",
+   "best_s": 14.2846099,
+   "first_run_s": 13.5933756,
+   "load_s": 0.0330207,
+   "policies_per_s": 7000.54119083784,
+   "peak_host_mb": 92.86328125,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3407,
+    "pass": true,
+    "max_abs_diff": 0.0031719207763671875,
+    "max_rel_diff": 2.812556650320679e-13,
+    "max_rel_diff_significant": 2.611899199526099e-13
+   }
+  },
+  {
+   "model": "va",
+   "size": 100000,
+   "route": "cpu_recursive",
+   "threads": 8,
+   "precision": "float64",
+   "best_s": 9.0296254,
+   "first_run_s": 8.7675507,
+   "load_s": 0.0339055,
+   "policies_per_s": 11074.656541122957,
+   "peak_host_mb": 99.9453125,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3440,
+    "pass": true,
+    "max_abs_diff": 0.000942230224609375,
+    "max_rel_diff": 1.4041387278974752e-13,
+    "max_rel_diff_significant": 1.4041387278974752e-13
+   }
+  },
+  {
+   "model": "va",
+   "size": 100000,
+   "route": "gpu_a_cupy",
+   "precision": "float64",
+   "h2d_s": 0.03190869999889401,
+   "device_data_mb": 43.141082763671875,
+   "chunk": 8704,
+   "first_run_s": 0.93945999999778,
+   "warm_runs_s": [
+    0.914187900001707,
+    0.9149586999992607,
+    0.9157821000007971
+   ],
+   "best_s": 0.914187900001707,
+   "d2h_s": 0.00019460000112303533,
+   "launches": 12,
+   "max_launch_s": 0.07755870000255527,
+   "peak_device_alloc_mb": 50.88041687011719,
+   "device_used_mb": 0.0,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "compile_s": 10.698339200000191,
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 5497,
+    "pass": true,
+    "max_abs_diff": 7.62939453125e-06,
+    "max_rel_diff": 2.9719381700357316e-14,
+    "max_rel_diff_significant": 4.0963145323256295e-15
+   },
+   "policies_per_s": 109386.702667814
+  },
+  {
+   "model": "va",
+   "size": 100000,
+   "route": "gpu_b_ilgpu",
+   "precision": "float64",
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "upload_s": 0.0748195,
+   "kernel_load_s": 7.1667137,
+   "first_run_s": 4.2940055,
+   "warm_runs_s": [
+    3.9585905,
+    3.9753623,
+    3.9738152
+   ],
+   "best_s": 3.9585905,
+   "d2h_s": 0.0021752,
+   "chunk": 65536,
+   "device_bytes_allocated": 105565512,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "data_bytes": 45236704,
+   "h2d_s": 0.0748195,
+   "compile_s": 7.1667137,
+   "peak_device_alloc_mb": 100.67511749267578,
+   "policies_per_s": 25261.516693883845,
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3573,
+    "pass": true,
+    "max_abs_diff": 5.53131103515625e-05,
+    "max_rel_diff": 7.121497513782317e-11,
+    "max_rel_diff_significant": 6.734992859329685e-14
+   }
+  },
+  {
+   "model": "va",
+   "size": 100000,
+   "route": "gpu_a_cupy",
+   "precision": "float32",
+   "h2d_s": 0.029105800000252202,
+   "device_data_mb": 31.10824203491211,
+   "chunk": 10240,
+   "first_run_s": 0.6765899999991234,
+   "warm_runs_s": [
+    0.6601468000008026,
+    0.6603078000007372,
+    0.6599889999997686
+   ],
+   "best_s": 0.6599889999997686,
+   "d2h_s": 0.00021299999934853986,
+   "launches": 10,
+   "max_launch_s": 0.06687479999891366,
+   "peak_device_alloc_mb": 40.19340133666992,
+   "device_used_mb": 18.0,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "compile_s": 10.06990190000215,
+   "check": {
+    "values": 14700,
+    "within_tolerance": 4381,
+    "bit_equal": 3385,
+    "pass": false,
+    "max_abs_diff": 26850.145669937134,
+    "max_rel_diff": 0.023976517754237765,
+    "max_rel_diff_significant": 0.00010254930443929299
+   },
+   "policies_per_s": 151517.67680981813
+  },
+  {
+   "model": "va",
+   "size": 100000,
+   "route": "gpu_b_ilgpu",
+   "precision": "float32",
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "upload_s": 0.071549,
+   "kernel_load_s": 6.886308,
+   "first_run_s": 0.9500061,
+   "warm_runs_s": [
+    0.6697945,
+    0.6696716,
+    0.6687465
+   ],
+   "best_s": 0.6687465,
+   "d2h_s": 0.0022621,
+   "chunk": 65536,
+   "device_bytes_allocated": 92948164,
+   "errors": [
+    0,
+    0,
+    -1,
+    0
+   ],
+   "data_bytes": 32619356,
+   "h2d_s": 0.071549,
+   "compile_s": 6.886308,
+   "peak_device_alloc_mb": 88.64227676391602,
+   "policies_per_s": 149533.49288557025,
+   "check": {
+    "values": 14700,
+    "within_tolerance": 4143,
+    "bit_equal": 3385,
+    "pass": false,
+    "max_abs_diff": 26850.145669937134,
+    "max_rel_diff": 0.023984576896341637,
+    "max_rel_diff_significant": 0.00010254930443929299
+   }
+  }
+ ],
+ "builds": {
+  "cpu/myga/loop": {
+   "generate_s": 0.09611089999816613,
+   "build_s": 3.0646446000027936
+  },
+  "cpu/myga/recursive": {
+   "generate_s": 0.09611089999816613,
+   "build_s": 3.150677199999336
+  },
+  "gpu_a/myga/double": {
+   "generate_s": 0.12691669999912847,
+   "nvrtc_compile_s": 2.196789500001614
+  },
+  "gpu_b/myga/double": {
+   "generate_s": 0.12255639999784762,
+   "build_s": 2.9596282000020437
+  },
+  "gpu_a/myga/float": {
+   "generate_s": 0.12712480000118376,
+   "nvrtc_compile_s": 1.431636699999217
+  },
+  "gpu_b/myga/float": {
+   "generate_s": 0.11904730000242125,
+   "build_s": 3.1201067000001785
+  },
+  "cpu/ulsg/loop": {
+   "generate_s": 0.7833114999993995,
+   "build_s": 3.071195999997144
+  },
+  "cpu/ulsg/recursive": {
+   "generate_s": 0.7833114999993995,
+   "build_s": 3.1797011000016937
+  },
+  "gpu_a/ulsg/double": {
+   "generate_s": 0.8161097000011068,
+   "nvrtc_compile_s": 1.1043884000027901
+  },
+  "gpu_b/ulsg/double": {
+   "generate_s": 0.799358399999619,
+   "build_s": 1.2878829000001133
+  },
+  "gpu_a/ulsg/float": {
+   "generate_s": 0.8054219000005105,
+   "nvrtc_compile_s": 0.0011002999999618623
+  },
+  "gpu_b/ulsg/float": {
+   "generate_s": 0.8228411000018241,
+   "build_s": 1.2813270999977249
+  },
+  "cpu/va/loop": {
+   "generate_s": 3.06771800000206,
+   "build_s": 3.2496036999982607
+  },
+  "cpu/va/recursive": {
+   "generate_s": 3.06771800000206,
+   "build_s": 3.499806499999977
+  },
+  "gpu_a/va/double": {
+   "generate_s": 3.306869599997299,
+   "nvrtc_compile_s": 10.698339200000191
+  },
+  "gpu_b/va/double": {
+   "generate_s": 3.134877399999823,
+   "build_s": 3.130970800000796
+  },
+  "gpu_a/va/float": {
+   "generate_s": 3.230686999999307,
+   "nvrtc_compile_s": 10.06990190000215
+  },
+  "gpu_b/va/float": {
+   "generate_s": 3.2831776999992144,
+   "build_s": 3.338039400001435
+  }
+ },
+ "gpu_device": {
+  "route": "cupy",
+  "cupy": "14.2.0",
+  "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+  "cc": "8.6",
+  "sms": 40,
+  "memory_mb": 8191.5,
+  "driver_cuda": 13050,
+  "nvrtc": [
+   13,
+   5
+  ]
+ },
+ "total_s": 1301.8412998999993
+}

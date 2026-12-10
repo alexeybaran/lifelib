@@ -1,0 +1,85 @@
+﻿
+GPU pilot set-up, 2026-12-09T19:20:16
+Windows: Microsoft Windows NT 10.0.26300.0
+Wed Dec  9 19:20:18 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 621.47                 KMD Version: 621.47        CUDA UMD Version: 13.5     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 3070 ...  WDDM  |   00000000:01:00.0 Off |                  N/A |
+| N/A   46C    P8             17W /  115W |    1459MiB /   8192MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  [20 desktop processes (type C+G, display only) listed here by nvidia-smi; names removed for privacy]          |
++-----------------------------------------------------------------------------------------+
+driver CUDA major version: 13
+Git: git version 2.56.1.windows.1
+Python: C:\Users\<user>\AppData\Local\Programs\Python\Python312\python.exe (Python 3.12.2)
+> C:\Users\<user>\AppData\Local\Programs\Python\Python312\python.exe -m venv C:\claude\lifelib\devnotes\platform-study\gpu-pilot\gpu\.venv
+> C:\claude\lifelib\devnotes\platform-study\gpu-pilot\gpu\.venv\Scripts\python.exe -m pip install --only-binary=:all: numpy==2.5.3 psutil==7.2.2
+Collecting numpy==2.5.3
+  Using cached numpy-2.5.3-cp312-cp312-win_amd64.whl.metadata (6.6 kB)
+Collecting psutil==7.2.2
+  Using cached psutil-7.2.2-cp37-abi3-win_amd64.whl.metadata (22 kB)
+Using cached numpy-2.5.3-cp312-cp312-win_amd64.whl (12.6 MB)
+Using cached psutil-7.2.2-cp37-abi3-win_amd64.whl (137 kB)
+Installing collected packages: psutil, numpy
+Successfully installed numpy-2.5.3 psutil-7.2.2
+> C:\claude\lifelib\devnotes\platform-study\gpu-pilot\gpu\.venv\Scripts\python.exe -m pip install --only-binary=:all: cupy-cuda13x==14.2.0 cuda-pathfinder==1.9.1 nvidia-cuda-nvrtc==13.5.79 nvidia-cuda-runtime==13.5.76 nvidia-cuda-crt==13.5.79
+Collecting cupy-cuda13x==14.2.0
+  Downloading cupy_cuda13x-14.2.0-cp312-cp312-win_amd64.whl.metadata (2.8 kB)
+Collecting cuda-pathfinder==1.9.1
+  Downloading cuda_pathfinder-1.9.1-py3-none-any.whl.metadata (1.9 kB)
+Collecting nvidia-cuda-nvrtc==13.5.79
+  Downloading nvidia_cuda_nvrtc-13.5.79-py3-none-win_amd64.whl.metadata (582 bytes)
+Collecting nvidia-cuda-runtime==13.5.76
+  Downloading nvidia_cuda_runtime-13.5.76-py3-none-win_amd64.whl.metadata (533 bytes)
+Collecting nvidia-cuda-crt==13.5.79
+  Downloading nvidia_cuda_crt-13.5.79-py3-none-win_amd64.whl.metadata (734 bytes)
+Requirement already satisfied: numpy<2.6,>=2.0 in c:\claude\lifelib\devnotes\platform-study\gpu-pilot\gpu\.venv\lib\site-packages (from cupy-cuda13x==14.2.0) (2.5.3)
+Downloading cupy_cuda13x-14.2.0-cp312-cp312-win_amd64.whl (36.0 MB)
+   ---------------------------------------- 36.0/36.0 MB 50.4 MB/s eta 0:00:00
+Downloading cuda_pathfinder-1.9.1-py3-none-any.whl (63 kB)
+   ---------------------------------------- 63.5/63.5 kB 3.3 MB/s eta 0:00:00
+Downloading nvidia_cuda_nvrtc-13.5.79-py3-none-win_amd64.whl (50.2 MB)
+   ---------------------------------------- 50.2/50.2 MB 36.4 MB/s eta 0:00:00
+Downloading nvidia_cuda_runtime-13.5.76-py3-none-win_amd64.whl (2.8 MB)
+   ---------------------------------------- 2.8/2.8 MB 45.0 MB/s eta 0:00:00
+Downloading nvidia_cuda_crt-13.5.79-py3-none-win_amd64.whl (173 kB)
+   ---------------------------------------- 173.9/173.9 kB ? eta 0:00:00
+Installing collected packages: nvidia-cuda-runtime, nvidia-cuda-nvrtc, nvidia-cuda-crt, cuda-pathfinder, cupy-cuda13x
+Successfully installed cuda-pathfinder-1.9.1 cupy-cuda13x-14.2.0 nvidia-cuda-crt-13.5.79 nvidia-cuda-nvrtc-13.5.79 nvidia-cuda-runtime-13.5.76
+> C:\claude\lifelib\devnotes\platform-study\gpu-pilot\gpu\.venv\Scripts\python.exe -m pip install --only-binary=:all: cuda-bindings==13.5.1
+Collecting cuda-bindings==13.5.1
+  Downloading cuda_bindings-13.5.1-cp312-cp312-win_amd64.whl.metadata (2.5 kB)
+Requirement already satisfied: cuda-pathfinder>=1.4.2 in c:\claude\lifelib\devnotes\platform-study\gpu-pilot\gpu\.venv\lib\site-packages (from cuda-bindings==13.5.1) (1.9.1)
+Downloading cuda_bindings-13.5.1-cp312-cp312-win_amd64.whl (8.5 MB)
+   ---------------------------------------- 8.5/8.5 MB 22.6 MB/s eta 0:00:00
+Installing collected packages: cuda-bindings
+Successfully installed cuda-bindings-13.5.1
+dotnet-install: Remote file https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-win-x64.zip size is 303609984 bytes.
+dotnet-install: Downloaded file https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-win-x64.zip size is 303609984 bytes.
+dotnet-install: The remote and local file sizes are equal.
+dotnet-install: Extracting the archive.
+dotnet-install: Binaries of dotnet can be found in C:\claude\dotnet\
+dotnet-install: Note that the script does not ensure your Windows version is supported during the installation.
+dotnet-install: To check the list of supported versions, go to https://learn.microsoft.com/dotnet/core/install/windows#supported-versions
+dotnet-install: Installed version is 10.0.405
+dotnet-install: Installation finished
+.NET SDK: 10.0.405
+> C:\claude\lifelib\devnotes\platform-study\gpu-pilot\gpu\.venv\Scripts\python.exe C:\claude\lifelib\devnotes\platform-study\gpu-pilot\gpu\results-windows\check_gpu.py
+CuPy 14.2.0 GPU NVIDIA GeForce RTX 3070 Laptop GPU cc 8 6 memory MB 8191 NVRTC (13, 5)
+double-precision kernel ran: 1.1610366723739942
+
+Set-up done. Next:
+  $env:PILOT_DOTNET = 'C:\claude\dotnet\dotnet.exe'
+  C:\claude\lifelib\devnotes\platform-study\gpu-pilot\gpu\.venv\Scripts\python.exe gpu\run_gpu_pilot.py

@@ -1,0 +1,11 @@
+[20:32:36] {"date_utc": "2026-12-10T00:32:35+00:00", "os": "Windows-11-10.0.26300-SP0", "python": "3.12.2", "logical_cpus": 16, "cpu_model": "AMD Ryzen 7 5800H with Radeon Graphics", "nvidia_smi": "NVIDIA GeForce RTX 3070 Laptop GPU, 621.47, 8192 MiB, P0, [N/A], 2100 MHz, 7001 MHz", "nvidia_smi_cuda": null, "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)", "on_mains": true, "physical_cores": 8, "memory_gb": 31.855525970458984, "numpy": "2.5.3", "cupy": "14.2.0", "cuda.bindings": "13.5.1"}
+[20:32:36] route a device: {'route': 'cupy', 'cupy': '14.2.0', 'gpu': 'NVIDIA GeForce RTX 3070 Laptop GPU', 'cc': '8.6', 'sms': 40, 'memory_mb': 8191.5, 'driver_cuda': 13050, 'nvrtc': [13, 5]}
+[20:32:39] myga double: NVRTC compile 2.80 s
+[20:32:41] myga 100,000 route a double: kernel best 0.436 s (229,246 pol/s), h2d 0.013 s, d2h 0.0002 s, chunk 37248, device 48 MB, check pass (max rel 6.14e-15)
+[20:32:43] myga float: NVRTC compile 2.10 s
+[20:32:44] myga 100,000 route a float: kernel best 0.079 s (1,273,635 pol/s), h2d 0.009 s, d2h 0.0003 s, chunk 52992, device 49 MB, check not within tolerance (max rel 2.46e-05)
+[20:33:01] va double: NVRTC compile 12.54 s
+[20:33:07] va 100,000 route a double: kernel best 1.323 s (75,595 pol/s), h2d 0.013 s, d2h 0.0001 s, chunk 16512, device 58 MB, check pass (max rel 4.29e-15)
+[20:33:24] va float: NVRTC compile 13.51 s
+[20:33:28] va 100,000 route a float: kernel best 0.997 s (100,288 pol/s), h2d 0.023 s, d2h 0.0002 s, chunk 6272, device 37 MB, check not within tolerance (max rel 1.03e-04)
+[20:33:28] done in 0.9 min: C:\Users\<user>\AppData\Local\Temp\<scratch>\recheck/results.json and results.md

@@ -439,3 +439,29 @@ existing pilot scope and drive platform selection." Rule 2 above and its correct
 task E, no fifth measured case, and nothing about EBS was sent to a platform agent. The pilot scope is the
 existing one: asset step, MYGA, ULSG and VA scored (nested DV01 reported, not scored), the change and
 explain tasks, and data preparation in the platform's own language (task P2), which stands.
+
+## GPU becomes a selection criterion; pilot extended (owner, 2026-12-10)
+
+Owner, after the laptop run (`gpu-pilot/gpu/REPORT-WINDOWS.md`, branch `claude/loop-gpu-pilot` fc9fdf33): "GPU
+results are game changer. Running on GPUs become critical part of the platform selection. We should extend
+pilot for all platforms to include GPU implementation. Also worth including JAX." This replaces the earlier
+"GPU potential, low weight, parked".
+
+Measured on the owner's laptop (RTX 3070 Laptop GPU, 8 GiB; Ryzen 7 5800H, 8 cores), loop form, against the
+C# loop on 8 CPU threads: generated CUDA through CuPy, double precision, 2.5x (MYGA), 3.0x (ULSG), 5.0x (VA)
+at 100,000 policies; single precision 23x, 21x, 13x at 1,000,000 policies with totals within 1e-4 to 5e-4 of
+double precision. ILGPU from C# in double precision was slower than the CPU on MYGA and ULSG (0.36x, 0.50x)
+and 1.2x on VA; in single precision 13x, 14x, 7x.
+
+Consequences:
+- A GPU implementation of the loop form is required of every candidate: Julia, Rust, .NET, Codon, Mojo, the
+  incumbent, and JAX, which joins as a seventh candidate (CPU and GPU).
+- Because a GPU needs the loop form, every candidate also gets a CPU loop form from the same schedule. The
+  loop tool's schedule becomes a neutral description that each platform's back end reads.
+- GPU runs happen only on the owner's laptop; the cloud has no GPU. Everything is prepared and checked on CPU
+  in the cloud first.
+- New criterion C10, GPU: speed in double and in single precision against the same machine's all-core CPU
+  loop, accuracy of single precision, whether the GPU code is written in the platform's own language or is
+  generated CUDA hosted from it, kernel compile time, and maturity of the route. Weight proposed to the owner,
+  not yet set.
+- The CPU benchmark of the recursive forms on harmonised code continues unchanged.

@@ -1,0 +1,48 @@
+{'route': 'cupy', 'cupy': '14.2.0', 'gpu': 'NVIDIA GeForce RTX 3070 Laptop GPU', 'cc': '8.6', 'sms': 40, 'memory_mb': 8191.5, 'driver_cuda': 13050, 'nvrtc': [13, 5]}
+myga float N=1,000,000 chunk    2560 (   20 blocks): 2.564 s,     389,973 pol/s, max launch 0.007 s
+myga float N=1,000,000 chunk    5120 (   40 blocks): 1.284 s,     778,893 pol/s, max launch 0.007 s
+myga float N=1,000,000 chunk   10240 (   80 blocks): 0.839 s,   1,192,372 pol/s, max launch 0.009 s
+myga float N=1,000,000 chunk   20480 (  160 blocks): 0.694 s,   1,440,959 pol/s, max launch 0.014 s
+myga float N=1,000,000 chunk   40960 (  320 blocks): 0.695 s,   1,438,189 pol/s, max launch 0.029 s
+myga float N=1,000,000 chunk   81920 (  640 blocks): 0.692 s,   1,444,652 pol/s, max launch 0.057 s
+myga float N=1,000,000 chunk  163840 ( 1280 blocks): 0.669 s,   1,495,491 pol/s, max launch 0.110 s
+myga float N=1,000,000 chunk  262144 ( 2048 blocks): 0.660 s,   1,516,048 pol/s, max launch 0.173 s
+   attrs {'num_regs': 128, 'local_size_bytes': 528, 'shared_size_bytes': 544, 'max_threads_per_block': 128, 'binary_version': 86}; runner's calibration (chunk, trial s) x3: [[239360, 0.008554000000003725], [240128, 0.008525199998985045], [239616, 0.008542600000509992]]
+ulsg float N=1,000,000 chunk    2560 (   20 blocks): 2.447 s,     408,643 pol/s, max launch 0.006 s
+ulsg float N=1,000,000 chunk    5120 (   40 blocks): 1.229 s,     813,771 pol/s, max launch 0.006 s
+ulsg float N=1,000,000 chunk   10240 (   80 blocks): 0.955 s,   1,047,571 pol/s, max launch 0.010 s
+ulsg float N=1,000,000 chunk   20480 (  160 blocks): 0.817 s,   1,223,716 pol/s, max launch 0.017 s
+ulsg float N=1,000,000 chunk   40960 (  320 blocks): 0.813 s,   1,229,911 pol/s, max launch 0.034 s
+ulsg float N=1,000,000 chunk   81920 (  640 blocks): 0.805 s,   1,241,523 pol/s, max launch 0.066 s
+ulsg float N=1,000,000 chunk  163840 ( 1280 blocks): 0.797 s,   1,255,105 pol/s, max launch 0.131 s
+ulsg float N=1,000,000 chunk  262144 ( 2048 blocks): 0.789 s,   1,266,968 pol/s, max launch 0.208 s
+   attrs {'num_regs': 128, 'local_size_bytes': 616, 'shared_size_bytes': 512, 'max_threads_per_block': 128, 'binary_version': 86}; runner's calibration (chunk, trial s) x3: [[209280, 0.009782100001757499], [210048, 0.009744399998453446], [210048, 0.009749100001499755]]
+va float N=1,000,000 chunk    2560 (   20 blocks): 12.831 s,      77,934 pol/s, max launch 0.035 s
+va float N=1,000,000 chunk    5120 (   40 blocks): 9.578 s,     104,410 pol/s, max launch 0.049 s
+va float N=1,000,000 chunk   10240 (   80 blocks): 6.558 s,     152,484 pol/s, max launch 0.067 s
+va float N=1,000,000 chunk   20480 (  160 blocks): 4.589 s,     217,920 pol/s, max launch 0.102 s
+va float N=1,000,000 chunk   40960 (  320 blocks): 3.420 s,     292,376 pol/s, max launch 0.141 s
+va float N=1,000,000 chunk   81920 (  640 blocks): 3.490 s,     286,496 pol/s, max launch 0.294 s
+va float N=1,000,000 chunk  131072 ( 1024 blocks): 3.811 s,     262,393 pol/s, max launch 0.507 s
+   attrs {'num_regs': 64, 'local_size_bytes': 2192, 'shared_size_bytes': 672, 'max_threads_per_block': 128, 'binary_version': 86}; runner's calibration (chunk, trial s) x3: [[34944, 0.0585559999999532], [34944, 0.05855370000062976], [34944, 0.0585666000006313]]
+myga double N=100,000 chunk    2560 (   20 blocks): 0.901 s,     110,935 pol/s, max launch 0.024 s
+myga double N=100,000 chunk    5120 (   40 blocks): 0.491 s,     203,704 pol/s, max launch 0.027 s
+myga double N=100,000 chunk   10240 (   80 blocks): 0.436 s,     229,556 pol/s, max launch 0.045 s
+myga double N=100,000 chunk   20480 (  160 blocks): 0.431 s,     232,122 pol/s, max launch 0.088 s
+myga double N=100,000 chunk   40960 (  320 blocks): 0.431 s,     232,065 pol/s, max launch 0.173 s
+myga double N=100,000 chunk  100096 (  782 blocks): 0.428 s,     233,541 pol/s, max launch 0.428 s
+   attrs {'num_regs': 220, 'local_size_bytes': 752, 'shared_size_bytes': 544, 'max_threads_per_block': 128, 'binary_version': 86}; runner's calibration (chunk, trial s) x3: [[51584, 0.039642299998376984], [52992, 0.03861930000130087], [52480, 0.03899940000337665]]
+ulsg double N=100,000 chunk    2560 (   20 blocks): 0.945 s,     105,851 pol/s, max launch 0.025 s
+ulsg double N=100,000 chunk    5120 (   40 blocks): 0.495 s,     201,819 pol/s, max launch 0.025 s
+ulsg double N=100,000 chunk   10240 (   80 blocks): 0.471 s,     212,335 pol/s, max launch 0.048 s
+ulsg double N=100,000 chunk   20480 (  160 blocks): 0.576 s,     173,567 pol/s, max launch 0.116 s
+ulsg double N=100,000 chunk   40960 (  320 blocks): 0.531 s,     188,267 pol/s, max launch 0.210 s
+ulsg double N=100,000 chunk  100096 (  782 blocks): 0.474 s,     210,826 pol/s, max launch 0.474 s
+   attrs {'num_regs': 168, 'local_size_bytes': 1048, 'shared_size_bytes': 512, 'max_threads_per_block': 128, 'binary_version': 86}; runner's calibration (chunk, trial s) x3: [[44160, 0.046273500000097556], [43648, 0.046863899999152636], [44288, 0.04620729999805917]]
+va double N=100,000 chunk    2560 (   20 blocks): 2.795 s,      35,778 pol/s, max launch 0.072 s
+va double N=100,000 chunk    5120 (   40 blocks): 1.824 s,      54,835 pol/s, max launch 0.093 s
+va double N=100,000 chunk   10240 (   80 blocks): 1.292 s,      77,414 pol/s, max launch 0.134 s
+va double N=100,000 chunk   20480 (  160 blocks): 1.409 s,      70,985 pol/s, max launch 0.297 s
+va double N=100,000 chunk   40960 (  320 blocks): 1.228 s,      81,440 pol/s, max launch 0.482 s
+va double N=100,000 chunk  100096 (  782 blocks): 1.154 s,      86,677 pol/s, max launch 1.154 s
+   attrs {'num_regs': 168, 'local_size_bytes': 3592, 'shared_size_bytes': 672, 'max_threads_per_block': 128, 'binary_version': 86}; runner's calibration (chunk, trial s) x3: [[20096, 0.10156269999788492], [19456, 0.10468720000062604], [19968, 0.10199330000250484]]

@@ -1,0 +1,5 @@
+[19:57:33] {"date_utc": "2026-12-09T23:57:32+00:00", "os": "Windows-11-10.0.26300-SP0", "python": "3.12.2", "logical_cpus": 16, "cpu_model": "AMD Ryzen 7 5800H with Radeon Graphics", "nvidia_smi": "NVIDIA GeForce RTX 3070 Laptop GPU, 621.47, 8192 MiB, P8, [N/A], 2100 MHz, 7001 MHz", "nvidia_smi_cuda": null, "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)", "on_mains": true, "physical_cores": 8, "memory_gb": 31.855525970458984, "numpy": "2.5.3", "cupy": "14.2.0", "cuda.bindings": "13.5.1"}
+[19:58:43] myga 1,000,000 cpu loop x8: best 16.003 s, 62,490 pol/s, check pass
+[19:59:58] ulsg 1,000,000 cpu loop x8: best 17.003 s, 58,812 pol/s, check pass
+[20:03:18] va 1,000,000 cpu loop x8: best 47.558 s, 21,027 pol/s, check pass
+[20:03:18] done in 5.7 min: gpu\results-windows\cpu8-1m/results.json and results.md

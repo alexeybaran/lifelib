@@ -1,0 +1,771 @@
+{
+ "device": {
+  "route": "cupy",
+  "cupy": "14.2.0",
+  "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+  "cc": "8.6",
+  "sms": 40,
+  "memory_mb": 8191.5,
+  "driver_cuda": 13050,
+  "nvrtc": [
+   13,
+   5
+  ]
+ },
+ "cases": [
+  {
+   "model": "myga",
+   "precision": "float",
+   "N": 1000000,
+   "T": 495,
+   "P": 14,
+   "kernel_attrs": {
+    "num_regs": 128,
+    "local_size_bytes": 528,
+    "shared_size_bytes": 544,
+    "max_threads_per_block": 128,
+    "binary_version": 86
+   },
+   "calibrate_chunk_3x": [
+    [
+     239360,
+     0.008554000000003725
+    ],
+    [
+     240128,
+     0.008525199998985045
+    ],
+    [
+     239616,
+     0.008542600000509992
+    ]
+   ],
+   "rows": [
+    {
+     "chunk": 2560,
+     "blocks_per_launch": 20,
+     "launches": 391,
+     "kernel_s": 2.564283100000466,
+     "max_launch_s": 0.006615300000703428,
+     "policies_per_s": 389972.5424231896,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 5120,
+     "blocks_per_launch": 40,
+     "launches": 196,
+     "kernel_s": 1.2838735999976052,
+     "max_launch_s": 0.0066079999996873084,
+     "policies_per_s": 778892.8754371655,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 10240,
+     "blocks_per_launch": 80,
+     "launches": 98,
+     "kernel_s": 0.838664199996856,
+     "max_launch_s": 0.008710899997822708,
+     "policies_per_s": 1192372.3464096223,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 20480,
+     "blocks_per_launch": 160,
+     "launches": 49,
+     "kernel_s": 0.6939821999985725,
+     "max_launch_s": 0.0144127000021399,
+     "policies_per_s": 1440959.1485229116,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 40960,
+     "blocks_per_launch": 320,
+     "launches": 25,
+     "kernel_s": 0.6953186999999161,
+     "max_launch_s": 0.02904839999973774,
+     "policies_per_s": 1438189.4230661718,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 81920,
+     "blocks_per_launch": 640,
+     "launches": 13,
+     "kernel_s": 0.6922080999975151,
+     "max_launch_s": 0.05747390000033192,
+     "policies_per_s": 1444652.2657038972,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 163840,
+     "blocks_per_launch": 1280,
+     "launches": 7,
+     "kernel_s": 0.6686765000013111,
+     "max_launch_s": 0.11044300000139629,
+     "policies_per_s": 1495491.4670966293,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 262144,
+     "blocks_per_launch": 2048,
+     "launches": 4,
+     "kernel_s": 0.659609599999385,
+     "max_launch_s": 0.17304199999853154,
+     "policies_per_s": 1516048.2806813794,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "model": "ulsg",
+   "precision": "float",
+   "N": 1000000,
+   "T": 757,
+   "P": 9,
+   "kernel_attrs": {
+    "num_regs": 128,
+    "local_size_bytes": 616,
+    "shared_size_bytes": 512,
+    "max_threads_per_block": 128,
+    "binary_version": 86
+   },
+   "calibrate_chunk_3x": [
+    [
+     209280,
+     0.009782100001757499
+    ],
+    [
+     210048,
+     0.009744399998453446
+    ],
+    [
+     210048,
+     0.009749100001499755
+    ]
+   ],
+   "rows": [
+    {
+     "chunk": 2560,
+     "blocks_per_launch": 20,
+     "launches": 391,
+     "kernel_s": 2.4471244999986084,
+     "max_launch_s": 0.006482000000687549,
+     "policies_per_s": 408642.87861143507,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 5120,
+     "blocks_per_launch": 40,
+     "launches": 196,
+     "kernel_s": 1.2288475999994262,
+     "max_launch_s": 0.006306399998720735,
+     "policies_per_s": 813770.5603204718,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 10240,
+     "blocks_per_launch": 80,
+     "launches": 98,
+     "kernel_s": 0.9545892999994976,
+     "max_launch_s": 0.009812600001168903,
+     "policies_per_s": 1047570.929194918,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 20480,
+     "blocks_per_launch": 160,
+     "launches": 49,
+     "kernel_s": 0.8171828999984427,
+     "max_launch_s": 0.017048599998815916,
+     "policies_per_s": 1223716.257403215,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 40960,
+     "blocks_per_launch": 320,
+     "launches": 25,
+     "kernel_s": 0.8130670999998983,
+     "max_launch_s": 0.03357269999833079,
+     "policies_per_s": 1229910.7908807588,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 81920,
+     "blocks_per_launch": 640,
+     "launches": 13,
+     "kernel_s": 0.8054623999996693,
+     "max_launch_s": 0.06599720000303932,
+     "policies_per_s": 1241522.8817638298,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 163840,
+     "blocks_per_launch": 1280,
+     "launches": 7,
+     "kernel_s": 0.7967463999993925,
+     "max_launch_s": 0.1305365999978676,
+     "policies_per_s": 1255104.5100432993,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 262144,
+     "blocks_per_launch": 2048,
+     "launches": 4,
+     "kernel_s": 0.7892858999985037,
+     "max_launch_s": 0.20761019999918062,
+     "policies_per_s": 1266968.0276841328,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "model": "va",
+   "precision": "float",
+   "N": 1000000,
+   "T": 735,
+   "P": 23,
+   "kernel_attrs": {
+    "num_regs": 64,
+    "local_size_bytes": 2192,
+    "shared_size_bytes": 672,
+    "max_threads_per_block": 128,
+    "binary_version": 86
+   },
+   "calibrate_chunk_3x": [
+    [
+     34944,
+     0.0585559999999532
+    ],
+    [
+     34944,
+     0.05855370000062976
+    ],
+    [
+     34944,
+     0.0585666000006313
+    ]
+   ],
+   "rows": [
+    {
+     "chunk": 2560,
+     "blocks_per_launch": 20,
+     "launches": 391,
+     "kernel_s": 12.831446200001665,
+     "max_launch_s": 0.03464979999989737,
+     "policies_per_s": 77933.53799822426,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 5120,
+     "blocks_per_launch": 40,
+     "launches": 196,
+     "kernel_s": 9.577669900001638,
+     "max_launch_s": 0.04912200000035227,
+     "policies_per_s": 104409.52866832766,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 10240,
+     "blocks_per_launch": 80,
+     "launches": 98,
+     "kernel_s": 6.558049300001585,
+     "max_launch_s": 0.06713070000114385,
+     "policies_per_s": 152484.36756944758,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 20480,
+     "blocks_per_launch": 160,
+     "launches": 49,
+     "kernel_s": 4.588833000001614,
+     "max_launch_s": 0.10245009999925969,
+     "policies_per_s": 217920.32963493076,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 40960,
+     "blocks_per_launch": 320,
+     "launches": 25,
+     "kernel_s": 3.420252399999299,
+     "max_launch_s": 0.14132950000202982,
+     "policies_per_s": 292376.0831218786,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 81920,
+     "blocks_per_launch": 640,
+     "launches": 13,
+     "kernel_s": 3.4904462000013154,
+     "max_launch_s": 0.294300800000201,
+     "policies_per_s": 286496.3224471482,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 131072,
+     "blocks_per_launch": 1024,
+     "launches": 8,
+     "kernel_s": 3.8110742999997456,
+     "max_launch_s": 0.5070957999996608,
+     "policies_per_s": 262393.2049816155,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "model": "myga",
+   "precision": "double",
+   "N": 100000,
+   "T": 495,
+   "P": 14,
+   "kernel_attrs": {
+    "num_regs": 220,
+    "local_size_bytes": 752,
+    "shared_size_bytes": 544,
+    "max_threads_per_block": 128,
+    "binary_version": 86
+   },
+   "calibrate_chunk_3x": [
+    [
+     51584,
+     0.039642299998376984
+    ],
+    [
+     52992,
+     0.03861930000130087
+    ],
+    [
+     52480,
+     0.03899940000337665
+    ]
+   ],
+   "rows": [
+    {
+     "chunk": 2560,
+     "blocks_per_launch": 20,
+     "launches": 40,
+     "kernel_s": 0.9014285999983258,
+     "max_launch_s": 0.02350989999831654,
+     "policies_per_s": 110935.02025583139,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 5120,
+     "blocks_per_launch": 40,
+     "launches": 20,
+     "kernel_s": 0.4909088000022166,
+     "max_launch_s": 0.026705300002504373,
+     "policies_per_s": 203703.82441616134,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 10240,
+     "blocks_per_launch": 80,
+     "launches": 10,
+     "kernel_s": 0.4356234000006225,
+     "max_launch_s": 0.0445067000000563,
+     "policies_per_s": 229556.07986131392,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 20480,
+     "blocks_per_launch": 160,
+     "launches": 5,
+     "kernel_s": 0.43080770000233315,
+     "max_launch_s": 0.08754599999883794,
+     "policies_per_s": 232122.1278065792,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 40960,
+     "blocks_per_launch": 320,
+     "launches": 3,
+     "kernel_s": 0.4309133999995538,
+     "max_launch_s": 0.17266740000195568,
+     "policies_per_s": 232065.18989686453,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 100096,
+     "blocks_per_launch": 782,
+     "launches": 1,
+     "kernel_s": 0.42818999999872176,
+     "max_launch_s": 0.42817659999855096,
+     "policies_per_s": 233541.1849886698,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "model": "ulsg",
+   "precision": "double",
+   "N": 100000,
+   "T": 757,
+   "P": 9,
+   "kernel_attrs": {
+    "num_regs": 168,
+    "local_size_bytes": 1048,
+    "shared_size_bytes": 512,
+    "max_threads_per_block": 128,
+    "binary_version": 86
+   },
+   "calibrate_chunk_3x": [
+    [
+     44160,
+     0.046273500000097556
+    ],
+    [
+     43648,
+     0.046863899999152636
+    ],
+    [
+     44288,
+     0.04620729999805917
+    ]
+   ],
+   "rows": [
+    {
+     "chunk": 2560,
+     "blocks_per_launch": 20,
+     "launches": 40,
+     "kernel_s": 0.9447252999998454,
+     "max_launch_s": 0.02467600000090897,
+     "policies_per_s": 105850.87538146418,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 5120,
+     "blocks_per_launch": 40,
+     "launches": 20,
+     "kernel_s": 0.4954925000020012,
+     "max_launch_s": 0.02521809999961988,
+     "policies_per_s": 201819.40190738734,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 10240,
+     "blocks_per_launch": 80,
+     "launches": 10,
+     "kernel_s": 0.47095420000187005,
+     "max_launch_s": 0.04817860000184737,
+     "policies_per_s": 212334.8724772025,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 20480,
+     "blocks_per_launch": 160,
+     "launches": 5,
+     "kernel_s": 0.5761471000005258,
+     "max_launch_s": 0.11616510000021663,
+     "policies_per_s": 173566.78528783488,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 40960,
+     "blocks_per_launch": 320,
+     "launches": 3,
+     "kernel_s": 0.53115919999982,
+     "max_launch_s": 0.20967580000069574,
+     "policies_per_s": 188267.47235110283,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 100096,
+     "blocks_per_launch": 782,
+     "launches": 1,
+     "kernel_s": 0.4743241999967722,
+     "max_launch_s": 0.47431939999660244,
+     "policies_per_s": 210826.2660869517,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "model": "va",
+   "precision": "double",
+   "N": 100000,
+   "T": 735,
+   "P": 23,
+   "kernel_attrs": {
+    "num_regs": 168,
+    "local_size_bytes": 3592,
+    "shared_size_bytes": 672,
+    "max_threads_per_block": 128,
+    "binary_version": 86
+   },
+   "calibrate_chunk_3x": [
+    [
+     20096,
+     0.10156269999788492
+    ],
+    [
+     19456,
+     0.10468720000062604
+    ],
+    [
+     19968,
+     0.10199330000250484
+    ]
+   ],
+   "rows": [
+    {
+     "chunk": 2560,
+     "blocks_per_launch": 20,
+     "launches": 40,
+     "kernel_s": 2.7950323000004573,
+     "max_launch_s": 0.07198150000112946,
+     "policies_per_s": 35777.761852692594,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 5120,
+     "blocks_per_launch": 40,
+     "launches": 20,
+     "kernel_s": 1.823664399998961,
+     "max_launch_s": 0.09309399999983725,
+     "policies_per_s": 54834.65049822597,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 10240,
+     "blocks_per_launch": 80,
+     "launches": 10,
+     "kernel_s": 1.2917496999980358,
+     "max_launch_s": 0.13405090000014752,
+     "policies_per_s": 77414.37834291895,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 20480,
+     "blocks_per_launch": 160,
+     "launches": 5,
+     "kernel_s": 1.4087564000001294,
+     "max_launch_s": 0.29700810000213096,
+     "policies_per_s": 70984.59321994265,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 40960,
+     "blocks_per_launch": 320,
+     "launches": 3,
+     "kernel_s": 1.2278996000022744,
+     "max_launch_s": 0.4816860999999335,
+     "policies_per_s": 81439.88319551108,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "chunk": 100096,
+     "blocks_per_launch": 782,
+     "launches": 1,
+     "kernel_s": 1.1537110999997822,
+     "max_launch_s": 1.153705800003081,
+     "policies_per_s": 86676.81189859305,
+     "errors": [
+      0,
+      0,
+      -1,
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}
