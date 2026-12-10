@@ -15,9 +15,25 @@ BACKEND-SPEC section 2a.
 
 | model | `precision.double` | f32 passes? | mixed passes? |
 |---|---|---|---|
-| MYGA | none | yes | yes (same as f32) |
-| ULSG | `sg_rate_mth` | **no**: shadow account `sg_pp` 4.82e-3 of the policy's largest value (limit 1e-3) | yes: 1.29e-4 |
-| VA | none | yes | yes (same as f32) |
+| MYGA | `credit_rate`, `credit_rate_mth` | yes, but with a thin margin on (ii): 8.18e-6 against 1e-5 (factor 1.22; platforms measured 9.43e-6) | yes: (ii) 2.99e-6, factor 3.3 |
+| ULSG | `sg_rate_mth` | **no**: shadow account `sg_pp` 4.82e-3 of the policy's largest value (limit 1e-3) | yes: 1.29e-4 (factor 7.8; worst margin over all tests: (ii) 2.98e-6, factor 3.4) |
+| VA | none | yes: worst margin (ii) 4.39e-6, factor 2.3 | yes (same as f32) |
+| DV01 at 25 bp (scored) | 9 names, below | **no** | yes: factor 3.4 |
+
+**The published sets are authoritative for all platforms** (owner and coordinator): a set is a property of the model.
+It is found once, here, with a margin of at least a factor 2 on every test and both books, because platforms'
+maths libraries differ in the last bits. MYGA's (ii) moved from 8.18e-6 here to 9.43e-6 on four platforms. The
+platforms run the precision test with the published set and report it; they do not search.
+
+**Why MYGA now has a set.** Its f32 passes, but test (ii) (`claims_maturity` summed) has only a factor 1.22 of
+margin. The monthly crediting rate `credit_rate_mth = (1 + credit_rate) ** (1/12) - 1` is ULSG's cancellation
+again (rule 1 of the method note), compounding through the account value to maturity.
+- **The fix:** with `credit_rate` and `credit_rate_mth` double, (ii) is 2.99e-6 (factor 3.3). Neither alone helps
+  (8.18e-6), and adding `av_pp` changes nothing (2.90e-6).
+- **The monthly mortality rate double does not help:** 8.39e-6. With `mort_rate` too it fails, at 1.03e-5. The in-force
+  chain and the maturity chain change nothing either (8.18e-6 and 8.16e-6).
+- **Cost:** 11.2 double operations per policy-month, 6.3% of floating operations, including one double `pow` a
+  month. ULSG's `sg_rate_mth`: 3.0 per policy-month (1.4%). (`results/backends/precision_myga.txt`.)
 
 The sets are in `models/<model>/precision.json`, and from there in `schedule/<model>.json` (`precision.double`).
 Each floating node of the schedule carries its precision in the mixed build (`"p": "d"` or `"r"`).
@@ -138,63 +154,72 @@ measured): the present-value accumulator (`pv_acc`), the discounting (`mkt_price
 in-force chains that feed the cash flows.
 
 
-## DV01 at 25 bp (`dv01_25bp`, scored): a first answer for the agents
+## DV01 at 25 bp (`dv01_25bp`, scored): the published set
 
-Owner: "DV01 can be measured using larger shocks. Let's say 25bps. Also, 0.1% DV01 error is acceptable."
-Thresholds (`precision/thresholds.json`, `dv01`):
-- liability_pv per policy and book total: 1e-5;
-- dv01 and cs01 per close and key (book totals): 1e-3 relative;
-- dv01 per policy: 1e-3 of its own value, floored at 1e-3 of the book's largest |dv01_i| for that close and key.
+Owner:
+> "DV01 can be measured using larger shocks. Let's say 25bps. Also, 0.1% DV01 error is acceptable."
+> "KRDs tolerance should be 0.1% of total DV01."
 
-cs01 per policy is not among the outputs.
+The thresholds (`precision/thresholds.json`, `dv01`) are below. The model outputs only key-rate DV01s (3 closes ×
+12 keys), so a close's total DV01 is the sum of its 12 key-rate values.
 
-All the results below are from the reference interpreter against its own float64 at 25 bp.
+| test | rule | f32 shipped | f32 twins1050 | mixed shipped | mixed twins1050 |
+|---|---|---|---|---|---|
+| liability_pv per policy | rel ≤ 1e-5 | 3.16e-05 FAIL | 3.16e-05 FAIL | 9.41e-07 | 9.41e-07 |
+| liability_pv book totals | rel ≤ 1e-5 | 2.58e-06 | 2.45e-05 FAIL | 1.35e-07 | 7.64e-07 |
+| (a) key-rate dv01 | \|error\| ≤ 1e-3 × \|close total DV01\| | 7.00e-05 | 9.14e-05 | 3.00e-06 | 3.97e-06 |
+| (b) close total DV01 | rel ≤ 1e-3 | 2.23e-04 | 3.44e-04 | 7.09e-06 | 1.02e-05 |
+| (c) per policy, as (a) with the policy's total (floored at 1e-3 of the book's largest) | ≤ 1e-3 | 7.75e-02 FAIL | 1.43e-04 | 2.98e-04 | 6.65e-06 |
+| (d) cs01 per close and key | rel ≤ 1e-3 | 1.23e-02 FAIL | 3.47e-02 FAIL | 1.55e-06 | 8.19e-06 |
 
-| variant | book | liability_pv per policy | liability_pv total | dv01 per close/key | cs01 per close/key | dv01 per policy | result |
-|---|---|---|---|---|---|---|---|
-| f32 | shipped | 3.16e-5 | 2.58e-6 | 8.35e-3 | 1.23e-2 | 6.52e-1 | FAIL |
-| f32 | twins1050 | 3.16e-5 | 2.45e-5 | 3.05e-2 | 3.47e-2 | 1.20 | FAIL |
-| mixed, 11 doubles (below) | shipped | 8.54e-7 | 1.42e-7 | 9.00e-5 | 1.52e-6 | 9.22e-4 | PASS |
-| mixed, 11 doubles | twins1050 | 8.54e-7 | 6.44e-7 | 5.11e-4 | 8.19e-6 | 9.22e-4 | PASS |
+Full output: `results/backends/precision_dv01_25bp.txt`.
 
-**All-single fails at 25 bp too,** but 10 to 30 times less badly than at 1 bp: dv01 per key 8.4e-3 to 3.1e-2,
-against 7.3e-2 at 1 bp.
+**All-single fails:** per-policy key rates (shipped book), cs01 and liability_pv. The book-level key-rate rules
+(a) and (b) pass with margin.
 
-**The coordinator's candidates first** (shipped book):
+**Published set** (`schedule/dv01_25bp.json` `precision.double`, both levels; `models/dv01/precision_dv01_25bp.json`):
 
-| double set | result |
-|---|---|
-| {pv_acc} | cs01 2.2e-4 (passes), dv01 1.9e-3 (fails) |
-| {pv_acc, mkt_price} | cs01 3.7e-6; dv01 still 2.0e-3; liability_pv per policy 3.4e-5 |
-| {pv_acc, mkt_price, mkt_base_price} | the same |
-| {… + mkt_rate, mkt_esg} | the same |
+`mkt_price, mkt_base_price, pv_acc, credit_rate, credit_rate_mth, av_pp, pols_if_at_BEF_NB, claim_pp_LAPSE, claims_LAPSE`
 
-So the discounting fixes cs01, but dv01 needs the **cash flows** in double.
+- **Score** (the largest worst/limit over all tests and both books): **0.298**, a margin factor of **3.4**. The
+  binding test is (c), per policy, on the shipped book.
+- **Margin note per member** (the score with that member single; above 1 fails):
 
-**Proposed double set** (`schedule/dv01_25bp.json` `precision.double`, both levels; `models/dv01/precision_dv01_25bp.json`):
+| member | score without it | what it is |
+|---|---|---|
+| credit_rate | 38.5 | crediting rate, from the shocked market rate (rule 1 with credit_rate_mth) |
+| credit_rate_mth | 38.5 | (1 + credit_rate) ** (1/12) − 1: cancellation (rule 1) |
+| pv_acc | 37.8 | the present-value accumulator (rule 4) |
+| mkt_price | 3.04 | shocked curve prices (rule 3) |
+| av_pp | 3.02 | account value, compounding (rule 2) |
+| mkt_base_price | 2.95 | base curve prices (rule 3) |
+| claims_LAPSE | 2.22 | lapse claims: base minus shocked differ by little (rule 3) |
+| pols_if_at_BEF_NB | 1.63 | in-force carried between months (rule 2) |
+| claim_pp_LAPSE | 0.68 | lapse benefit per policy (rule 3; fails the margin target, not the test) |
 
-`mkt_price, mkt_base_price, credit_rate, credit_rate_mth, av_pp, pols_if_at_BEF_NB, pols_if_at_BEF_LAPSE, claims_LAPSE, claims_ALL, net_cf, pv_acc`
+**How it was found** (reference interpreter, both books per trial, four trials in parallel; log in
+`results/backends/precision_search_dv01_25bp.json`):
+1. Starting points:
 
-Why these, by rules 2 to 4 of the method note:
-- **Discounting:** the curve prices (rule 3) and the PV accumulator (rule 4).
-- **Compounding balances and the decrement chain:** the account value and its crediting rate, and in-force before
-  and after lapse (rule 2). The dynamic lapse responds to the shocked market rate through them.
-- **Lapse and total claims, and the net cash flow:** differences of large numbers between the base and the shocked
-  curves (rule 3).
+   | set | score |
+   |---|---|
+   | empty (f32) | 77.5 |
+   | {pv_acc, mkt_price, mkt_base_price} | 45.6 |
+   | the 11 of the first answer | 1.45 (fails (c)) |
+   | the platforms' 21 names at 1 bp | 0.060 |
 
-In the valuation level, 98 of the 410 floating nodes (24%) are double.
+2. Drop-one from the 21 (21 trials). Then members were removed greedily in order of least effect while the score
+   stayed ≤ 0.5. That gave 12 names at 0.457.
+3. A second drop-one round showed the score is **not monotone**: dropping `claims_ALL` *lowered* it to 0.298. Then
+   `lapse_rate_mth` and `net_cf` could go too, at 0.298.
+4. Drop-one of the 9 confirms every member is needed for the margin target (all above 0.5).
 
-**How it was found:**
-- group pruning from all 83 floating variables of both levels (73 trials, shipped book), confirmed on twins1050;
-- log in `results/backends/precision_search_dv01_25bp.json`.
+The set is locally minimal for a factor-2 margin. It is not proven to be the smallest.
 
-The set is **locally minimal**: dropping any one member fails. It is not proven to be the smallest. The tightest
-test is dv01 per policy, at 9.2e-4 against 1e-3. This is a first answer: each agent confirms it on its own build,
-since its rounding, libm and summation order differ.
+**Cost:** mixed with this set runs 46.7 double operations per policy- or item-month, **29.7% of all floating
+operations** (shipped book). On a GPU whose double rate is 1/64 of single (the RTX 3070), that may leave little of
+single precision's speed. The platforms' timings will show it.
 
-The 21-name set the platforms found at 1 bp was not available to me. The search started from all variables
-instead.
-
-**25 bp against 1 bp** (`results/backends/dv01_25bp_vs_1bp.md`). dv01 ÷ 25 at 25 bp is 0.6% to 1.3% below dv01
-at 1 bp per close (sum over keys), and cs01 0.6% to 0.7% below. That is the curvature over the larger shock. Per
-key, the largest difference (33%) is on a small value: close 11, key 6, 1.53 at 1 bp against 1.03 per bp at 25 bp.
+**25 bp against 1 bp** (`results/backends/dv01_25bp_vs_1bp.md`): dv01 ÷ 25 at 25 bp is 0.6% to 1.3% below dv01 at
+1 bp per close (sum over keys), and cs01 0.6% to 0.7% below. That is the curvature over the larger shock. Per key,
+the largest difference (33%) is on a small value: close 11, key 6, 1.53 at 1 bp against 1.03 per bp at 25 bp.

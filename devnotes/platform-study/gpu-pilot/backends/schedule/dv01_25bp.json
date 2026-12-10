@@ -10221,7 +10221,7 @@
             "op": "const",
             "type": "f64",
             "value": 0.0,
-            "p": "d"
+            "p": "r"
            }
           }
          ],
@@ -10246,7 +10246,7 @@
              "op": "local",
              "type": "f64",
              "name": "pols",
-             "p": "d"
+             "p": "r"
             },
             "b": {
              "op": "sub",
@@ -10265,7 +10265,7 @@
              },
              "p": "r"
             },
-            "p": "d"
+            "p": "r"
            }
           },
           {
@@ -10278,7 +10278,7 @@
              "op": "local",
              "type": "f64",
              "name": "pols",
-             "p": "d"
+             "p": "r"
             },
             "b": {
              "op": "sub",
@@ -10297,7 +10297,7 @@
              },
              "p": "r"
             },
-            "p": "d"
+            "p": "r"
            }
           },
           {
@@ -10306,13 +10306,13 @@
             "op": "local",
             "type": "f64",
             "name": "pols",
-            "p": "d"
+            "p": "r"
            }
           }
          ]
         }
        ],
-       "p": "d"
+       "p": "r"
       },
       {
        "name": "pols_if_at_BEF_MORT",
@@ -10554,7 +10554,7 @@
              "op": "cur",
              "type": "f64",
              "name": "pols_if_at_BEF_LAPSE",
-             "p": "d"
+             "p": "r"
             },
             "b": {
              "op": "cur",
@@ -10562,7 +10562,7 @@
              "name": "lapse_rate_mth",
              "p": "r"
             },
-            "p": "d"
+            "p": "r"
            }
           }
          ]
@@ -10876,7 +10876,7 @@
          }
         }
        ],
-       "p": "r"
+       "p": "d"
       },
       {
        "name": "claim_pp_MATURITY",
@@ -11058,7 +11058,7 @@
            "op": "cur",
            "type": "f64",
            "name": "claim_pp_LAPSE",
-           "p": "r"
+           "p": "d"
           },
           "b": {
            "op": "cur",
@@ -11066,7 +11066,7 @@
            "name": "pols_decr_LAPSE",
            "p": "r"
           },
-          "p": "r"
+          "p": "d"
          }
         }
        ],
@@ -11152,7 +11152,7 @@
          }
         }
        ],
-       "p": "d"
+       "p": "r"
       },
       {
        "name": "commissions",
@@ -11415,9 +11415,9 @@
               "op": "cur",
               "type": "f64",
               "name": "claims_ALL",
-              "p": "d"
+              "p": "r"
              },
-             "p": "d"
+             "p": "r"
             },
             "b": {
              "op": "cur",
@@ -11425,7 +11425,7 @@
              "name": "commissions",
              "p": "r"
             },
-            "p": "d"
+            "p": "r"
            },
            "b": {
             "op": "cur",
@@ -11433,7 +11433,7 @@
             "name": "expenses",
             "p": "r"
            },
-           "p": "d"
+           "p": "r"
           },
           "b": {
            "op": "cur",
@@ -11441,11 +11441,11 @@
            "name": "premium_taxes",
            "p": "r"
           },
-          "p": "d"
+          "p": "r"
          }
         }
        ],
-       "p": "d"
+       "p": "r"
       },
       {
        "name": "pv_acc",
@@ -11536,7 +11536,7 @@
             "op": "cur",
             "type": "f64",
             "name": "net_cf",
-            "p": "d"
+            "p": "r"
            },
            "b": {
             "op": "call_keyed",
@@ -13200,19 +13200,66 @@
     "precision": {
      "double": [
       "av_pp",
-      "claims_ALL",
+      "claim_pp_LAPSE",
       "claims_LAPSE",
       "credit_rate",
       "credit_rate_mth",
       "mkt_base_price",
       "mkt_price",
-      "net_cf",
-      "pols_if_at_BEF_LAPSE",
       "pols_if_at_BEF_NB",
       "pv_acc"
      ],
-     "evidence": "backends/PRECISION.md (DV01 at 25 bp): a first answer from the reference interpreter, found by group pruning from all 83 floating variables of both levels on the shipped book (73 trials), confirmed on twins1050; for the platform agents to confirm on their own builds",
-     "builds": "as section 2a"
+     "evidence": "backends/PRECISION.md (DV01 at 25 bp); search log results/backends/precision_search_dv01_25bp.json. Authoritative for all platforms.",
+     "builds": "as section 2a",
+     "score": 0.2979,
+     "margin_factor": 3.36,
+     "score_by_test": {
+      "liability_pv per policy": 0.0941,
+      "liability_pv book totals": 0.0764,
+      "(a) key-rate dv01, error / |close total DV01|": 0.004,
+      "(b) close total DV01": 0.0102,
+      "(c) per policy key-rate dv01, error / its total DV01": 0.2979,
+      "(d) cs01 per close and key": 0.0082
+     },
+     "margins": {
+      "mkt_price": {
+       "score_without_it": 3.0421,
+       "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+      },
+      "mkt_base_price": {
+       "score_without_it": 2.9532,
+       "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+      },
+      "pv_acc": {
+       "score_without_it": 37.7871,
+       "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+      },
+      "credit_rate": {
+       "score_without_it": 38.5154,
+       "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+      },
+      "credit_rate_mth": {
+       "score_without_it": 38.5154,
+       "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+      },
+      "av_pp": {
+       "score_without_it": 3.0171,
+       "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+      },
+      "pols_if_at_BEF_NB": {
+       "score_without_it": 1.629,
+       "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+      },
+      "claim_pp_LAPSE": {
+       "score_without_it": 0.6776,
+       "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+      },
+      "claims_LAPSE": {
+       "score_without_it": 2.2174,
+       "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+      }
+     },
+     "definition": "score = largest (worst test value / its limit) over the precision tests (precision/thresholds.json, dv01) and both books (shipped, twins1050), mixed against float64, reference interpreter; a passing set has score <= 1, the target is <= 0.5 (a factor 2 of margin)"
     }
    }
   }
@@ -13268,18 +13315,65 @@
  "precision": {
   "double": [
    "av_pp",
-   "claims_ALL",
+   "claim_pp_LAPSE",
    "claims_LAPSE",
    "credit_rate",
    "credit_rate_mth",
    "mkt_base_price",
    "mkt_price",
-   "net_cf",
-   "pols_if_at_BEF_LAPSE",
    "pols_if_at_BEF_NB",
    "pv_acc"
   ],
-  "evidence": "backends/PRECISION.md (DV01 at 25 bp): a first answer from the reference interpreter, found by group pruning from all 83 floating variables of both levels on the shipped book (73 trials), confirmed on twins1050; for the platform agents to confirm on their own builds",
-  "builds": "as section 2a"
+  "evidence": "backends/PRECISION.md (DV01 at 25 bp); search log results/backends/precision_search_dv01_25bp.json. Authoritative for all platforms.",
+  "builds": "as section 2a",
+  "score": 0.2979,
+  "margin_factor": 3.36,
+  "score_by_test": {
+   "liability_pv per policy": 0.0941,
+   "liability_pv book totals": 0.0764,
+   "(a) key-rate dv01, error / |close total DV01|": 0.004,
+   "(b) close total DV01": 0.0102,
+   "(c) per policy key-rate dv01, error / its total DV01": 0.2979,
+   "(d) cs01 per close and key": 0.0082
+  },
+  "margins": {
+   "mkt_price": {
+    "score_without_it": 3.0421,
+    "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+   },
+   "mkt_base_price": {
+    "score_without_it": 2.9532,
+    "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+   },
+   "pv_acc": {
+    "score_without_it": 37.7871,
+    "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+   },
+   "credit_rate": {
+    "score_without_it": 38.5154,
+    "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+   },
+   "credit_rate_mth": {
+    "score_without_it": 38.5154,
+    "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+   },
+   "av_pp": {
+    "score_without_it": 3.0171,
+    "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+   },
+   "pols_if_at_BEF_NB": {
+    "score_without_it": 1.629,
+    "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+   },
+   "claim_pp_LAPSE": {
+    "score_without_it": 0.6776,
+    "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+   },
+   "claims_LAPSE": {
+    "score_without_it": 2.2174,
+    "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+   }
+  },
+  "definition": "score = largest (worst test value / its limit) over the precision tests (precision/thresholds.json, dv01) and both books (shipped, twins1050), mixed against float64, reference interpreter; a passing set has score <= 1, the target is <= 0.5 (a factor 2 of margin)"
  }
 }
