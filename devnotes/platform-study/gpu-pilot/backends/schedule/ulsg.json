@@ -460,7 +460,8 @@
       "name": "point_id"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "age_at_entry",
@@ -476,7 +477,8 @@
       "name": "age_at_entry"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "sum_assured",
@@ -489,10 +491,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "sum_assured"
+      "name": "sum_assured",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "guarantee_age",
@@ -508,7 +512,8 @@
       "name": "guarantee_age"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "is_level_premium",
@@ -533,7 +538,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "is_single_premium",
@@ -558,7 +564,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "is_ten_pay_premium",
@@ -583,7 +590,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "premium_pp_ann",
@@ -596,10 +604,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "premium_pp_ann"
+      "name": "premium_pp_ann",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "load_prem_rate",
@@ -612,10 +622,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "load_prem_rate"
+      "name": "load_prem_rate",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "av_pp_init",
@@ -628,10 +640,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "av_pp_init"
+      "name": "av_pp_init",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "sg_pp_init",
@@ -644,10 +658,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "sg_pp_init"
+      "name": "sg_pp_init",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "loan_bal_init",
@@ -660,10 +676,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "loan_bal_init"
+      "name": "loan_bal_init",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "cum_prem_init",
@@ -676,10 +694,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "cum_prem_init"
+      "name": "cum_prem_init",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "grace_mth_init",
@@ -695,7 +715,8 @@
       "name": "grace_mth_init"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "policy_count",
@@ -708,10 +729,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "policy_count"
+      "name": "policy_count",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "duration_mth_init",
@@ -727,7 +750,8 @@
       "name": "duration_mth"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "pols_if_init",
@@ -757,16 +781,20 @@
       "a": {
        "op": "const_ref",
        "type": "f64",
-       "name": "policy_count"
+       "name": "policy_count",
+       "p": "r"
       },
       "b": {
        "op": "const",
        "type": "f64",
-       "value": 0.0
-      }
+       "value": 0.0,
+       "p": "r"
+      },
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "has_surr_charge",
@@ -791,7 +819,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "surr_charge_rate_max",
@@ -810,7 +839,8 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "surr_charge_rate_max"
+      "name": "surr_charge_rate_max",
+      "p": "r"
      }
     },
     {
@@ -845,12 +875,14 @@
        "x": {
         "op": "local",
         "type": "f64",
-        "name": "rate"
+        "name": "rate",
+        "p": "r"
        }
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "surr_charge_runoff_years",
@@ -869,7 +901,8 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "surr_charge_runoff_years"
+      "name": "surr_charge_runoff_years",
+      "p": "r"
      }
     },
     {
@@ -904,12 +937,14 @@
        "x": {
         "op": "local",
         "type": "f64",
-        "name": "years"
+        "name": "years",
+        "p": "r"
        }
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "rop_elected",
@@ -934,7 +969,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "prem_persistency_override",
@@ -947,10 +983,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "prem_persistency_override"
+      "name": "prem_persistency_override",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "has_prem_persistency_override",
@@ -975,7 +1013,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "coi_rate_dp",
@@ -991,7 +1030,8 @@
       "name": "coi_rate_dp"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "charges_cease_mth",
@@ -1025,7 +1065,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "proj_len",
@@ -1164,7 +1205,8 @@
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "t_entry",
@@ -1193,7 +1235,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "guar_rate_mth",
@@ -1212,13 +1255,16 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 1.02
+        "value": 1.02,
+        "p": "r"
        },
        "b": {
         "op": "const",
         "type": "f64",
-        "value": 0.08333333333333333
-       }
+        "value": 0.08333333333333333,
+        "p": "r"
+       },
+       "p": "r"
       },
       "b": {
        "op": "cast",
@@ -1227,11 +1273,14 @@
         "op": "const",
         "type": "i64",
         "value": 1
-       }
-      }
+       },
+       "p": "r"
+      },
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "sg_rate_mth",
@@ -1250,13 +1299,16 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 1.055
+        "value": 1.055,
+        "p": "d"
        },
        "b": {
         "op": "const",
         "type": "f64",
-        "value": 0.08333333333333333
-       }
+        "value": 0.08333333333333333,
+        "p": "d"
+       },
+       "p": "d"
       },
       "b": {
        "op": "cast",
@@ -1265,11 +1317,14 @@
         "op": "const",
         "type": "i64",
         "value": 1
-       }
-      }
+       },
+       "p": "d"
+      },
+      "p": "d"
      }
     }
-   ]
+   ],
+   "p": "d"
   },
   {
    "name": "naar_factor",
@@ -1289,16 +1344,20 @@
         "op": "const",
         "type": "i64",
         "value": 1
-       }
+       },
+       "p": "r"
       },
       "b": {
        "op": "const_ref",
        "type": "f64",
-       "name": "guar_rate_mth"
-      }
+       "name": "guar_rate_mth",
+       "p": "r"
+      },
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "sg_naar_factor",
@@ -1318,16 +1377,20 @@
         "op": "const",
         "type": "i64",
         "value": 1
-       }
+       },
+       "p": "d"
       },
       "b": {
        "op": "const_ref",
        "type": "f64",
-       "name": "sg_rate_mth"
-      }
+       "name": "sg_rate_mth",
+       "p": "d"
+      },
+      "p": "d"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "loan_rate_mth",
@@ -1346,13 +1409,16 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 1.05
+        "value": 1.05,
+        "p": "r"
        },
        "b": {
         "op": "const",
         "type": "f64",
-        "value": 0.08333333333333333
-       }
+        "value": 0.08333333333333333,
+        "p": "r"
+       },
+       "p": "r"
       },
       "b": {
        "op": "cast",
@@ -1361,11 +1427,14 @@
         "op": "const",
         "type": "i64",
         "value": 1
-       }
-      }
+       },
+       "p": "r"
+      },
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "loan_cr_rate_mth",
@@ -1384,13 +1453,16 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 1.03
+        "value": 1.03,
+        "p": "r"
        },
        "b": {
         "op": "const",
         "type": "f64",
-        "value": 0.08333333333333333
-       }
+        "value": 0.08333333333333333,
+        "p": "r"
+       },
+       "p": "r"
       },
       "b": {
        "op": "cast",
@@ -1399,11 +1471,14 @@
         "op": "const",
         "type": "i64",
         "value": 1
-       }
-      }
+       },
+       "p": "r"
+      },
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "premium_freq",
@@ -1444,7 +1519,8 @@
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "wd_pp_mth",
@@ -1457,10 +1533,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "wd_pp"
+      "name": "wd_pp",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "coi_schedule",
@@ -1476,7 +1554,8 @@
       "name": "coi_schedule"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "coi_rate_last_age",
@@ -1500,7 +1579,8 @@
       ]
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "coi_rate_first_age",
@@ -1524,7 +1604,8 @@
       ]
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "class_factor",
@@ -1537,10 +1618,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "class_factor"
+      "name": "class_factor",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "lapse_rate_guar_mult",
@@ -1570,7 +1653,8 @@
        "x": {
         "op": "const",
         "type": "f64",
-        "value": 0.55
+        "value": 0.55,
+        "p": "r"
        }
       }
      ],
@@ -1580,12 +1664,14 @@
        "x": {
         "op": "const",
         "type": "f64",
-        "value": 1.0
+        "value": 1.0,
+        "p": "r"
        }
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "lapse_rate_pattern_mult",
@@ -1606,7 +1692,8 @@
        "x": {
         "op": "const",
         "type": "f64",
-        "value": 0.6
+        "value": 0.6,
+        "p": "r"
        }
       }
      ],
@@ -1624,7 +1711,8 @@
          "x": {
           "op": "const",
           "type": "f64",
-          "value": 0.8
+          "value": 0.8,
+          "p": "r"
          }
         }
        ],
@@ -1642,7 +1730,8 @@
            "x": {
             "op": "const",
             "type": "f64",
-            "value": 1.0
+            "value": 1.0,
+            "p": "r"
            }
           }
          ],
@@ -1657,7 +1746,8 @@
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   }
  ],
  "horizon": {
@@ -1690,7 +1780,8 @@
        }
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "duration",
@@ -1716,7 +1807,8 @@
        }
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "policy_year",
@@ -1742,7 +1834,8 @@
        }
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "age",
@@ -1768,7 +1861,8 @@
        }
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "is_active",
@@ -1814,7 +1908,8 @@
        ]
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "sum_assured_at",
@@ -1836,16 +1931,20 @@
        "a": {
         "op": "const_ref",
         "type": "f64",
-        "name": "sum_assured"
+        "name": "sum_assured",
+        "p": "r"
        },
        "b": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
-       }
+        "value": 0.0,
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "units",
@@ -1862,7 +1961,8 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "sum_assured_at"
+        "name": "sum_assured_at",
+        "p": "r"
        },
        "b": {
         "op": "cast",
@@ -1871,11 +1971,14 @@
          "op": "const",
          "type": "i64",
          "value": 1000
-        }
-       }
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "crediting_rate_ann",
@@ -1889,10 +1992,12 @@
       "x": {
        "op": "const",
        "type": "f64",
-       "value": 0.035
+       "value": 0.035,
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "inv_return_mth",
@@ -1924,19 +2029,24 @@
             "op": "const",
             "type": "i64",
             "value": 1
-           }
+           },
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "crediting_rate_ann"
-          }
+           "name": "crediting_rate_ann",
+           "p": "r"
+          },
+          "p": "r"
          },
          "b": {
           "op": "const",
           "type": "f64",
-          "value": 0.08333333333333333
-         }
+          "value": 0.08333333333333333,
+          "p": "r"
+         },
+         "p": "r"
         },
         "b": {
          "op": "cast",
@@ -1945,17 +2055,22 @@
           "op": "const",
           "type": "i64",
           "value": 1
-         }
-        }
+         },
+         "p": "r"
+        },
+        "p": "r"
        },
        "b": {
         "op": "const_ref",
         "type": "f64",
-        "name": "guar_rate_mth"
-       }
+        "name": "guar_rate_mth",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "is_premium_mth",
@@ -2148,7 +2263,8 @@
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "prem_persistency",
@@ -2174,7 +2290,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -2192,7 +2309,8 @@
           "x": {
            "op": "const_ref",
            "type": "f64",
-           "name": "prem_persistency_override"
+           "name": "prem_persistency_override",
+           "p": "r"
           }
          }
         ],
@@ -2210,20 +2328,24 @@
            "a": {
             "op": "const",
             "type": "f64",
-            "value": 0.98
+            "value": 0.98,
+            "p": "r"
            },
            "b": {
             "op": "const",
             "type": "f64",
-            "value": 1.0
-           }
+            "value": 1.0,
+            "p": "r"
+           },
+           "p": "r"
           }
          }
         ]
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "premium_pp",
@@ -2269,7 +2391,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -2291,7 +2414,8 @@
           "x": {
            "op": "const",
            "type": "f64",
-           "value": 0.0
+           "value": 0.0,
+           "p": "r"
           }
          }
         ],
@@ -2312,13 +2436,16 @@
              "a": {
               "op": "const_ref",
               "type": "f64",
-              "name": "premium_pp_ann"
+              "name": "premium_pp_ann",
+              "p": "r"
              },
              "b": {
               "op": "cur",
               "type": "f64",
-              "name": "prem_persistency"
-             }
+              "name": "prem_persistency",
+              "p": "r"
+             },
+             "p": "r"
             }
            }
           ],
@@ -2334,7 +2461,8 @@
               "a": {
                "op": "const_ref",
                "type": "f64",
-               "name": "premium_pp_ann"
+               "name": "premium_pp_ann",
+               "p": "r"
               },
               "b": {
                "op": "cast",
@@ -2343,14 +2471,18 @@
                 "op": "const_ref",
                 "type": "i64",
                 "name": "premium_freq"
-               }
-              }
+               },
+               "p": "r"
+              },
+              "p": "r"
              },
              "b": {
               "op": "cur",
               "type": "f64",
-              "name": "prem_persistency"
-             }
+              "name": "prem_persistency",
+              "p": "r"
+             },
+             "p": "r"
             }
            }
           ]
@@ -2359,7 +2491,8 @@
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "prem_to_av_pp",
@@ -2378,7 +2511,8 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "premium_pp"
+        "name": "premium_pp",
+        "p": "r"
        },
        "b": {
         "op": "sub",
@@ -2390,17 +2524,22 @@
           "op": "const",
           "type": "i64",
           "value": 1
-         }
+         },
+         "p": "r"
         },
         "b": {
          "op": "const_ref",
          "type": "f64",
-         "name": "load_prem_rate"
-        }
-       }
+         "name": "load_prem_rate",
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "prem_to_sg_pp",
@@ -2419,16 +2558,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "premium_pp"
+        "name": "premium_pp",
+        "p": "r"
        },
        "b": {
         "op": "const",
         "type": "f64",
-        "value": 0.92
-       }
+        "value": 0.92,
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "is_lapsed",
@@ -2567,7 +2710,8 @@
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_if_at_BEF_NB",
@@ -2629,7 +2773,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -2655,7 +2800,8 @@
           "x": {
            "op": "const_ref",
            "type": "f64",
-           "name": "pols_if_init"
+           "name": "pols_if_init",
+           "p": "r"
           }
          }
         ],
@@ -2673,7 +2819,8 @@
             "x": {
              "op": "const",
              "type": "f64",
-             "value": 0.0
+             "value": 0.0,
+             "p": "r"
             }
            }
           ],
@@ -2701,7 +2848,8 @@
                 "value": 1
                }
               },
-              "shift": 0
+              "shift": 0,
+              "p": "r"
              },
              "b": {
               "op": "hist",
@@ -2720,8 +2868,10 @@
                 "value": 1
                }
               },
-              "shift": 0
-             }
+              "shift": 0,
+              "p": "r"
+             },
+             "p": "r"
             }
            },
            {
@@ -2741,7 +2891,8 @@
                 "a": {
                  "op": "local",
                  "type": "f64",
-                 "name": "prev"
+                 "name": "prev",
+                 "p": "r"
                 },
                 "b": {
                  "op": "hist",
@@ -2760,8 +2911,10 @@
                    "value": 1
                   }
                  },
-                 "shift": 0
-                }
+                 "shift": 0,
+                 "p": "r"
+                },
+                "p": "r"
                },
                "b": {
                 "op": "hist",
@@ -2780,8 +2933,10 @@
                   "value": 1
                  }
                 },
-                "shift": 0
-               }
+                "shift": 0,
+                "p": "r"
+               },
+               "p": "r"
               },
               "b": {
                "op": "hist",
@@ -2800,8 +2955,10 @@
                  "value": 1
                 }
                },
-               "shift": 0
-              }
+               "shift": 0,
+               "p": "r"
+              },
+              "p": "r"
              },
              "b": {
               "op": "hist",
@@ -2820,8 +2977,10 @@
                 "value": 1
                }
               },
-              "shift": 0
-             }
+              "shift": 0,
+              "p": "r"
+             },
+             "p": "r"
             }
            }
           ]
@@ -2830,7 +2989,8 @@
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_new_biz",
@@ -2863,16 +3023,20 @@
        "a": {
         "op": "const_ref",
         "type": "f64",
-        "name": "policy_count"
+        "name": "policy_count",
+        "p": "r"
        },
        "b": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
-       }
+        "value": 0.0,
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_if_at_BEF_DECR",
@@ -2889,16 +3053,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "pols_if_at_BEF_NB"
+        "name": "pols_if_at_BEF_NB",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "pols_new_biz"
-       }
+        "name": "pols_new_biz",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_if",
@@ -2912,10 +3080,12 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "pols_if_at_BEF_DECR"
+       "name": "pols_if_at_BEF_DECR",
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "premiums",
@@ -2932,16 +3102,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "premium_pp"
+        "name": "premium_pp",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "pols_if"
-       }
+        "name": "pols_if",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "cum_prem_pp",
@@ -2974,7 +3148,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -3015,13 +3190,16 @@
             "value": 1
            }
           },
-          "shift": 0
+          "shift": 0,
+          "p": "r"
          },
          "b": {
           "op": "const_ref",
           "type": "f64",
-          "name": "cum_prem_init"
-         }
+          "name": "cum_prem_init",
+          "p": "r"
+         },
+         "p": "r"
         }
        },
        {
@@ -3032,18 +3210,22 @@
          "a": {
           "op": "local",
           "type": "f64",
-          "name": "prev"
+          "name": "prev",
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "premium_pp"
-         }
+          "name": "premium_pp",
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "wd_pp",
@@ -3071,7 +3253,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -3098,7 +3281,8 @@
           "x": {
            "op": "const",
            "type": "f64",
-           "value": 0.0
+           "value": 0.0,
+           "p": "r"
           }
          }
         ],
@@ -3125,7 +3309,8 @@
             "x": {
              "op": "const",
              "type": "f64",
-             "value": 0.0
+             "value": 0.0,
+             "p": "r"
             }
            }
           ],
@@ -3135,7 +3320,8 @@
             "x": {
              "op": "const_ref",
              "type": "f64",
-             "name": "wd_pp_mth"
+             "name": "wd_pp_mth",
+             "p": "r"
             }
            }
           ]
@@ -3144,7 +3330,8 @@
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "wd_fee_pp",
@@ -3166,7 +3353,8 @@
         "a": {
          "op": "cur",
          "type": "f64",
-         "name": "wd_pp"
+         "name": "wd_pp",
+         "p": "r"
         },
         "b": {
          "op": "cast",
@@ -3175,22 +3363,27 @@
           "op": "const",
           "type": "i64",
           "value": 0
-         }
+         },
+         "p": "r"
         }
        },
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 25.0
+        "value": 25.0,
+        "p": "r"
        },
        "b": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
-       }
+        "value": 0.0,
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "corridor_factor",
@@ -3219,16 +3412,20 @@
           "type": "i64",
           "name": "age"
          }
-        ]
+        ],
+        "p": "r"
        },
        "b": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
-       }
+        "value": 0.0,
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "rider_charge_pp",
@@ -3242,10 +3439,12 @@
       "x": {
        "op": "const",
        "type": "f64",
-       "value": 0.0
+       "value": 0.0,
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "maint_fee_pp",
@@ -3293,7 +3492,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -3309,7 +3509,8 @@
           "a": {
            "op": "const",
            "type": "f64",
-           "value": 5.5
+           "value": 5.5,
+           "p": "r"
           },
           "b": {
            "op": "mul",
@@ -3317,25 +3518,32 @@
            "a": {
             "op": "const",
             "type": "f64",
-            "value": 0.2
+            "value": 0.2,
+            "p": "r"
            },
            "b": {
             "op": "cur",
             "type": "f64",
-            "name": "units"
-           }
-          }
+            "name": "units",
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "rider_charge_pp"
-         }
+          "name": "rider_charge_pp",
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "av_pp_at_BEF_PREM",
@@ -3401,7 +3609,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -3427,7 +3636,8 @@
           "x": {
            "op": "const_ref",
            "type": "f64",
-           "name": "av_pp_init"
+           "name": "av_pp_init",
+           "p": "r"
           }
          }
         ],
@@ -3455,7 +3665,8 @@
               "value": 1
              }
             },
-            "shift": 0
+            "shift": 0,
+            "p": "r"
            },
            "b": {
             "op": "hist",
@@ -3474,8 +3685,10 @@
               "value": 1
              }
             },
-            "shift": 0
-           }
+            "shift": 0,
+            "p": "r"
+           },
+           "p": "r"
           }
          },
          {
@@ -3490,7 +3703,8 @@
             "a": {
              "op": "local",
              "type": "f64",
-             "name": "av"
+             "name": "av",
+             "p": "r"
             },
             "b": {
              "op": "hist",
@@ -3509,8 +3723,10 @@
                "value": 1
               }
              },
-             "shift": 0
-            }
+             "shift": 0,
+             "p": "r"
+            },
+            "p": "r"
            },
            "b": {
             "op": "hist",
@@ -3529,8 +3745,10 @@
               "value": 1
              }
             },
-            "shift": 0
-           }
+            "shift": 0,
+            "p": "r"
+           },
+           "p": "r"
           }
          },
          {
@@ -3542,7 +3760,8 @@
            "a": {
             "op": "local",
             "type": "f64",
-            "name": "av"
+            "name": "av",
+            "p": "r"
            },
            "b": {
             "op": "hist",
@@ -3561,8 +3780,10 @@
               "value": 1
              }
             },
-            "shift": 0
-           }
+            "shift": 0,
+            "p": "r"
+           },
+           "p": "r"
           }
          },
          {
@@ -3574,7 +3795,8 @@
            "a": {
             "op": "const",
             "type": "f64",
-            "value": 0.0
+            "value": 0.0,
+            "p": "r"
            },
            "b": {
             "op": "sub",
@@ -3582,7 +3804,8 @@
             "a": {
              "op": "local",
              "type": "f64",
-             "name": "av"
+             "name": "av",
+             "p": "r"
             },
             "b": {
              "op": "hist",
@@ -3601,9 +3824,12 @@
                "value": 1
               }
              },
-             "shift": 0
-            }
-           }
+             "shift": 0,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
           }
          },
          {
@@ -3626,7 +3852,8 @@
              "value": 1
             }
            },
-           "shift": 0
+           "shift": 0,
+           "p": "r"
           }
          },
          {
@@ -3637,7 +3864,8 @@
            "a": {
             "op": "local",
             "type": "f64",
-            "name": "av"
+            "name": "av",
+            "p": "r"
            },
            "b": {
             "op": "add",
@@ -3651,13 +3879,16 @@
               "a": {
                "op": "local",
                "type": "f64",
-               "name": "av"
+               "name": "av",
+               "p": "r"
               },
               "b": {
                "op": "local",
                "type": "f64",
-               "name": "loaned"
-              }
+               "name": "loaned",
+               "p": "r"
+              },
+              "p": "r"
              },
              "b": {
               "op": "hist",
@@ -3676,8 +3907,10 @@
                 "value": 1
                }
               },
-              "shift": 0
-             }
+              "shift": 0,
+              "p": "r"
+             },
+             "p": "r"
             },
             "b": {
              "op": "mul",
@@ -3685,22 +3918,28 @@
              "a": {
               "op": "local",
               "type": "f64",
-              "name": "loaned"
+              "name": "loaned",
+              "p": "r"
              },
              "b": {
               "op": "const_ref",
               "type": "f64",
-              "name": "loan_cr_rate_mth"
-             }
-            }
-           }
+              "name": "loan_cr_rate_mth",
+              "p": "r"
+             },
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
           }
          }
         ]
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "av_pp_at_BEF_WD",
@@ -3726,7 +3965,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -3739,18 +3979,22 @@
          "a": {
           "op": "cur",
           "type": "f64",
-          "name": "av_pp_at_BEF_PREM"
+          "name": "av_pp_at_BEF_PREM",
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "prem_to_av_pp"
-         }
+          "name": "prem_to_av_pp",
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "av_pp_at_BEF_FEE",
@@ -3770,22 +4014,28 @@
         "a": {
          "op": "cur",
          "type": "f64",
-         "name": "av_pp_at_BEF_WD"
+         "name": "av_pp_at_BEF_WD",
+         "p": "r"
         },
         "b": {
          "op": "cur",
          "type": "f64",
-         "name": "wd_pp"
-        }
+         "name": "wd_pp",
+         "p": "r"
+        },
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "wd_fee_pp"
-       }
+        "name": "wd_fee_pp",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "av_pp_at_BEF_COI",
@@ -3802,16 +4052,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "av_pp_at_BEF_FEE"
+        "name": "av_pp_at_BEF_FEE",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "maint_fee_pp"
-       }
+        "name": "maint_fee_pp",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "db_pp",
@@ -3837,7 +4091,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -3850,7 +4105,8 @@
          "a": {
           "op": "cur",
           "type": "f64",
-          "name": "sum_assured_at"
+          "name": "sum_assured_at",
+          "p": "r"
          },
          "b": {
           "op": "mul",
@@ -3858,7 +4114,8 @@
           "a": {
            "op": "cur",
            "type": "f64",
-           "name": "corridor_factor"
+           "name": "corridor_factor",
+           "p": "r"
           },
           "b": {
            "op": "max",
@@ -3866,20 +4123,26 @@
            "a": {
             "op": "cur",
             "type": "f64",
-            "name": "av_pp_at_BEF_COI"
+            "name": "av_pp_at_BEF_COI",
+            "p": "r"
            },
            "b": {
             "op": "const",
             "type": "f64",
-            "value": 0.0
-           }
-          }
-         }
+            "value": 0.0,
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "net_amt_at_risk",
@@ -3896,7 +4159,8 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
+        "value": 0.0,
+        "p": "r"
        },
        "b": {
         "op": "sub",
@@ -3907,13 +4171,16 @@
          "a": {
           "op": "cur",
           "type": "f64",
-          "name": "db_pp"
+          "name": "db_pp",
+          "p": "r"
          },
          "b": {
           "op": "const_ref",
           "type": "f64",
-          "name": "naar_factor"
-         }
+          "name": "naar_factor",
+          "p": "r"
+         },
+         "p": "r"
         },
         "b": {
          "op": "max",
@@ -3921,18 +4188,24 @@
          "a": {
           "op": "cur",
           "type": "f64",
-          "name": "av_pp_at_BEF_COI"
+          "name": "av_pp_at_BEF_COI",
+          "p": "r"
          },
          "b": {
           "op": "const",
           "type": "f64",
-          "value": 0.0
-         }
-        }
-       }
+          "value": 0.0,
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "sg_maint_fee_pp",
@@ -3980,7 +4253,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -3993,18 +4267,22 @@
          "a": {
           "op": "const",
           "type": "f64",
-          "value": 0.05
+          "value": 0.05,
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "units"
-         }
+          "name": "units",
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "sg_pp_at_BEF_PREM",
@@ -4037,7 +4315,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -4063,7 +4342,8 @@
           "x": {
            "op": "const_ref",
            "type": "f64",
-           "name": "sg_pp_init"
+           "name": "sg_pp_init",
+           "p": "r"
           }
          }
         ],
@@ -4091,7 +4371,8 @@
               "value": 1
              }
             },
-            "shift": 0
+            "shift": 0,
+            "p": "r"
            },
            "b": {
             "op": "hist",
@@ -4110,8 +4391,10 @@
               "value": 1
              }
             },
-            "shift": 0
-           }
+            "shift": 0,
+            "p": "r"
+           },
+           "p": "r"
           }
          },
          {
@@ -4123,7 +4406,8 @@
            "a": {
             "op": "local",
             "type": "f64",
-            "name": "sg"
+            "name": "sg",
+            "p": "r"
            },
            "b": {
             "op": "hist",
@@ -4142,8 +4426,10 @@
               "value": 1
              }
             },
-            "shift": 0
-           }
+            "shift": 0,
+            "p": "r"
+           },
+           "p": "r"
           }
          },
          {
@@ -4155,7 +4441,8 @@
            "a": {
             "op": "local",
             "type": "f64",
-            "name": "sg"
+            "name": "sg",
+            "p": "r"
            },
            "b": {
             "op": "hist",
@@ -4174,8 +4461,10 @@
               "value": 1
              }
             },
-            "shift": 0
-           }
+            "shift": 0,
+            "p": "r"
+           },
+           "p": "r"
           }
          },
          {
@@ -4187,7 +4476,8 @@
            "a": {
             "op": "local",
             "type": "f64",
-            "name": "sg"
+            "name": "sg",
+            "p": "r"
            },
            "b": {
             "op": "hist",
@@ -4206,8 +4496,10 @@
               "value": 1
              }
             },
-            "shift": 0
-           }
+            "shift": 0,
+            "p": "r"
+           },
+           "p": "r"
           }
          },
          {
@@ -4218,7 +4510,8 @@
            "a": {
             "op": "local",
             "type": "f64",
-            "name": "sg"
+            "name": "sg",
+            "p": "r"
            },
            "b": {
             "op": "mul",
@@ -4226,21 +4519,26 @@
             "a": {
              "op": "local",
              "type": "f64",
-             "name": "sg"
+             "name": "sg",
+             "p": "r"
             },
             "b": {
              "op": "const_ref",
              "type": "f64",
-             "name": "sg_rate_mth"
-            }
-           }
+             "name": "sg_rate_mth",
+             "p": "d"
+            },
+            "p": "d"
+           },
+           "p": "d"
           }
          }
         ]
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "sg_pp_at_BEF_WD",
@@ -4266,7 +4564,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -4279,18 +4578,22 @@
          "a": {
           "op": "cur",
           "type": "f64",
-          "name": "sg_pp_at_BEF_PREM"
+          "name": "sg_pp_at_BEF_PREM",
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "prem_to_sg_pp"
-         }
+          "name": "prem_to_sg_pp",
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "sg_pp_at_BEF_FEE",
@@ -4307,16 +4610,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "sg_pp_at_BEF_WD"
+        "name": "sg_pp_at_BEF_WD",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "wd_pp"
-       }
+        "name": "wd_pp",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "sg_pp_at_BEF_COI",
@@ -4333,16 +4640,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "sg_pp_at_BEF_FEE"
+        "name": "sg_pp_at_BEF_FEE",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "sg_maint_fee_pp"
-       }
+        "name": "sg_maint_fee_pp",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "sg_net_amt_at_risk",
@@ -4359,7 +4670,8 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
+        "value": 0.0,
+        "p": "r"
        },
        "b": {
         "op": "sub",
@@ -4370,13 +4682,16 @@
          "a": {
           "op": "cur",
           "type": "f64",
-          "name": "db_pp"
+          "name": "db_pp",
+          "p": "r"
          },
          "b": {
           "op": "const_ref",
           "type": "f64",
-          "name": "sg_naar_factor"
-         }
+          "name": "sg_naar_factor",
+          "p": "r"
+         },
+         "p": "r"
         },
         "b": {
          "op": "max",
@@ -4384,18 +4699,24 @@
          "a": {
           "op": "cur",
           "type": "f64",
-          "name": "sg_pp_at_BEF_COI"
+          "name": "sg_pp_at_BEF_COI",
+          "p": "r"
          },
          "b": {
           "op": "const",
           "type": "f64",
-          "value": 0.0
-         }
-        }
-       }
+          "value": 0.0,
+          "p": "r"
+         },
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "coi_rate_guar",
@@ -4427,7 +4748,8 @@
            "type": "i64",
            "name": "age"
           }
-         ]
+         ],
+         "p": "r"
         },
         "b": {
          "op": "cast",
@@ -4436,17 +4758,22 @@
           "op": "const",
           "type": "i64",
           "value": 12
-         }
-        }
+         },
+         "p": "r"
+        },
+        "p": "r"
        },
        "b": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
-       }
+        "value": 0.0,
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "coi_rate",
@@ -4473,13 +4800,16 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 0.65
+        "value": 0.65,
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "coi_rate_guar"
-       }
+        "name": "coi_rate_guar",
+        "p": "r"
+       },
+       "p": "r"
       }
      },
      {
@@ -4513,7 +4843,8 @@
        "a": {
         "op": "local",
         "type": "f64",
-        "name": "r"
+        "name": "r",
+        "p": "r"
        },
        "b": {
         "op": "round_n",
@@ -4521,17 +4852,21 @@
         "x": {
          "op": "local",
          "type": "f64",
-         "name": "r"
+         "name": "r",
+         "p": "r"
         },
         "n": {
          "op": "local",
          "type": "i64",
          "name": "dp"
-        }
-       }
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "sg_coi_rate",
@@ -4558,13 +4893,16 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 0.55
+        "value": 0.55,
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "coi_rate_guar"
-       }
+        "name": "coi_rate_guar",
+        "p": "r"
+       },
+       "p": "r"
       }
      },
      {
@@ -4598,7 +4936,8 @@
        "a": {
         "op": "local",
         "type": "f64",
-        "name": "r"
+        "name": "r",
+        "p": "r"
        },
        "b": {
         "op": "round_n",
@@ -4606,17 +4945,21 @@
         "x": {
          "op": "local",
          "type": "f64",
-         "name": "r"
+         "name": "r",
+         "p": "r"
         },
         "n": {
          "op": "local",
          "type": "i64",
          "name": "dp"
-        }
-       }
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "coi_pp",
@@ -4664,7 +5007,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -4680,7 +5024,8 @@
           "a": {
            "op": "cur",
            "type": "f64",
-           "name": "coi_rate"
+           "name": "coi_rate",
+           "p": "r"
           },
           "b": {
            "op": "cast",
@@ -4689,19 +5034,24 @@
             "op": "const",
             "type": "i64",
             "value": 1000
-           }
-          }
+           },
+           "p": "r"
+          },
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "net_amt_at_risk"
-         }
+          "name": "net_amt_at_risk",
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "sg_coi_pp",
@@ -4749,7 +5099,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -4765,7 +5116,8 @@
           "a": {
            "op": "cur",
            "type": "f64",
-           "name": "sg_coi_rate"
+           "name": "sg_coi_rate",
+           "p": "r"
           },
           "b": {
            "op": "cast",
@@ -4774,19 +5126,24 @@
             "op": "const",
             "type": "i64",
             "value": 1000
-           }
-          }
+           },
+           "p": "r"
+          },
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "sg_net_amt_at_risk"
-         }
+          "name": "sg_net_amt_at_risk",
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "mth_deduction_pp",
@@ -4803,16 +5160,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "maint_fee_pp"
+        "name": "maint_fee_pp",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "coi_pp"
-       }
+        "name": "coi_pp",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "maint_fee_taken_pp",
@@ -4829,7 +5190,8 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "maint_fee_pp"
+        "name": "maint_fee_pp",
+        "p": "r"
        },
        "b": {
         "op": "max",
@@ -4837,17 +5199,22 @@
         "a": {
          "op": "cur",
          "type": "f64",
-         "name": "av_pp_at_BEF_FEE"
+         "name": "av_pp_at_BEF_FEE",
+         "p": "r"
         },
         "b": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
-        }
-       }
+         "value": 0.0,
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "coi_taken_pp",
@@ -4864,7 +5231,8 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "coi_pp"
+        "name": "coi_pp",
+        "p": "r"
        },
        "b": {
         "op": "max",
@@ -4872,17 +5240,22 @@
         "a": {
          "op": "cur",
          "type": "f64",
-         "name": "av_pp_at_BEF_COI"
+         "name": "av_pp_at_BEF_COI",
+         "p": "r"
         },
         "b": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
-        }
-       }
+         "value": 0.0,
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "mth_deduction_taken_pp",
@@ -4899,16 +5272,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "maint_fee_taken_pp"
+        "name": "maint_fee_taken_pp",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "coi_taken_pp"
-       }
+        "name": "coi_taken_pp",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "mth_deduction_forgone_pp",
@@ -4925,16 +5302,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "mth_deduction_pp"
+        "name": "mth_deduction_pp",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "mth_deduction_taken_pp"
-       }
+        "name": "mth_deduction_taken_pp",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "av_pp_at_BEF_INV",
@@ -4951,7 +5332,8 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
+        "value": 0.0,
+        "p": "r"
        },
        "b": {
         "op": "sub",
@@ -4959,17 +5341,22 @@
         "a": {
          "op": "cur",
          "type": "f64",
-         "name": "av_pp_at_BEF_COI"
+         "name": "av_pp_at_BEF_COI",
+         "p": "r"
         },
         "b": {
          "op": "cur",
          "type": "f64",
-         "name": "coi_pp"
-        }
-       }
+         "name": "coi_pp",
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "loan_bal_pp_at_BEF_INT",
@@ -4997,7 +5384,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -5023,7 +5411,8 @@
           "x": {
            "op": "const_ref",
            "type": "f64",
-           "name": "loan_bal_init"
+           "name": "loan_bal_init",
+           "p": "r"
           }
          }
         ],
@@ -5050,7 +5439,8 @@
               "value": 1
              }
             },
-            "shift": 0
+            "shift": 0,
+            "p": "r"
            },
            "b": {
             "op": "add",
@@ -5062,21 +5452,26 @@
               "op": "const",
               "type": "i64",
               "value": 1
-             }
+             },
+             "p": "r"
             },
             "b": {
              "op": "const_ref",
              "type": "f64",
-             "name": "loan_rate_mth"
-            }
-           }
+             "name": "loan_rate_mth",
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
           }
          }
         ]
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "inv_income_pp",
@@ -5100,7 +5495,8 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "loan_bal_pp_at_BEF_INT"
+       "name": "loan_bal_pp_at_BEF_INT",
+       "p": "r"
       }
      },
      {
@@ -5112,13 +5508,16 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "av_pp_at_BEF_INV"
+        "name": "av_pp_at_BEF_INV",
+        "p": "r"
        },
        "b": {
         "op": "local",
         "type": "f64",
-        "name": "loaned"
-       }
+        "name": "loaned",
+        "p": "r"
+       },
+       "p": "r"
       }
      },
      {
@@ -5132,13 +5531,16 @@
         "a": {
          "op": "local",
          "type": "f64",
-         "name": "unloaned"
+         "name": "unloaned",
+         "p": "r"
         },
         "b": {
          "op": "cur",
          "type": "f64",
-         "name": "inv_return_mth"
-        }
+         "name": "inv_return_mth",
+         "p": "r"
+        },
+        "p": "r"
        },
        "b": {
         "op": "mul",
@@ -5146,17 +5548,22 @@
         "a": {
          "op": "local",
          "type": "f64",
-         "name": "loaned"
+         "name": "loaned",
+         "p": "r"
         },
         "b": {
          "op": "const_ref",
          "type": "f64",
-         "name": "loan_cr_rate_mth"
-        }
-       }
+         "name": "loan_cr_rate_mth",
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "av_pp",
@@ -5173,16 +5580,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "av_pp_at_BEF_INV"
+        "name": "av_pp_at_BEF_INV",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "inv_income_pp"
-       }
+        "name": "inv_income_pp",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "loan_bal_pp",
@@ -5199,7 +5610,8 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "loan_bal_pp_at_BEF_INT"
+        "name": "loan_bal_pp_at_BEF_INT",
+        "p": "r"
        },
        "b": {
         "op": "add",
@@ -5211,17 +5623,22 @@
           "op": "const",
           "type": "i64",
           "value": 1
-         }
+         },
+         "p": "r"
         },
         "b": {
          "op": "const_ref",
          "type": "f64",
-         "name": "loan_rate_mth"
-        }
-       }
+         "name": "loan_rate_mth",
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "sg_pp_at_BEF_INV",
@@ -5238,16 +5655,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "sg_pp_at_BEF_COI"
+        "name": "sg_pp_at_BEF_COI",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "sg_coi_pp"
-       }
+        "name": "sg_coi_pp",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "sg_inv_income_pp",
@@ -5264,16 +5685,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "sg_pp_at_BEF_INV"
+        "name": "sg_pp_at_BEF_INV",
+        "p": "r"
        },
        "b": {
         "op": "const_ref",
         "type": "f64",
-        "name": "sg_rate_mth"
-       }
+        "name": "sg_rate_mth",
+        "p": "d"
+       },
+       "p": "d"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "sg_pp",
@@ -5290,16 +5715,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "sg_pp_at_BEF_INV"
+        "name": "sg_pp_at_BEF_INV",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "sg_inv_income_pp"
-       }
+        "name": "sg_inv_income_pp",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "sg_net_pp",
@@ -5316,16 +5745,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "sg_pp"
+        "name": "sg_pp",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "loan_bal_pp"
-       }
+        "name": "loan_bal_pp",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "is_guar_active",
@@ -5342,7 +5775,8 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "sg_net_pp"
+        "name": "sg_net_pp",
+        "p": "r"
        },
        "b": {
         "op": "cast",
@@ -5351,11 +5785,13 @@
          "op": "const",
          "type": "i64",
          "value": 0
-        }
+        },
+        "p": "r"
        }
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "is_guar_supported",
@@ -5375,13 +5811,16 @@
         "a": {
          "op": "cur",
          "type": "f64",
-         "name": "sg_pp_at_BEF_INV"
+         "name": "sg_pp_at_BEF_INV",
+         "p": "r"
         },
         "b": {
          "op": "cur",
          "type": "f64",
-         "name": "loan_bal_pp_at_BEF_INT"
-        }
+         "name": "loan_bal_pp_at_BEF_INT",
+         "p": "r"
+        },
+        "p": "r"
        },
        "b": {
         "op": "cast",
@@ -5390,11 +5829,13 @@
          "op": "const",
          "type": "i64",
          "value": 0
-        }
+        },
+        "p": "r"
        }
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "surr_charge_rate",
@@ -5448,7 +5889,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -5459,7 +5901,8 @@
         "x": {
          "op": "const_ref",
          "type": "f64",
-         "name": "surr_charge_rate_max"
+         "name": "surr_charge_rate_max",
+         "p": "r"
         }
        },
        {
@@ -5468,7 +5911,8 @@
         "x": {
          "op": "const_ref",
          "type": "f64",
-         "name": "surr_charge_runoff_years"
+         "name": "surr_charge_runoff_years",
+         "p": "r"
         }
        },
        {
@@ -5497,7 +5941,8 @@
          "a": {
           "op": "const",
           "type": "f64",
-          "value": 0.0
+          "value": 0.0,
+          "p": "r"
          },
          "b": {
           "op": "sub",
@@ -5505,7 +5950,8 @@
           "a": {
            "op": "local",
            "type": "f64",
-           "name": "init"
+           "name": "init",
+           "p": "r"
           },
           "b": {
            "op": "mul",
@@ -5516,13 +5962,16 @@
             "a": {
              "op": "local",
              "type": "f64",
-             "name": "init"
+             "name": "init",
+             "p": "r"
             },
             "b": {
              "op": "local",
              "type": "f64",
-             "name": "yrs"
-            }
+             "name": "yrs",
+             "p": "r"
+            },
+            "p": "r"
            },
            "b": {
             "op": "div",
@@ -5534,7 +5983,8 @@
               "op": "local",
               "type": "i64",
               "name": "m"
-             }
+             },
+             "p": "r"
             },
             "b": {
              "op": "cast",
@@ -5543,16 +5993,22 @@
               "op": "const",
               "type": "i64",
               "value": 12
-             }
-            }
-           }
-          }
-         }
+             },
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "surr_charge_pp",
@@ -5572,13 +6028,16 @@
         "a": {
          "op": "cur",
          "type": "f64",
-         "name": "surr_charge_rate"
+         "name": "surr_charge_rate",
+         "p": "r"
         },
         "b": {
          "op": "const_ref",
          "type": "f64",
-         "name": "sum_assured"
-        }
+         "name": "sum_assured",
+         "p": "r"
+        },
+        "p": "r"
        },
        "b": {
         "op": "cast",
@@ -5587,11 +6046,14 @@
          "op": "const",
          "type": "i64",
          "value": 1000
-        }
-       }
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "csv_pp",
@@ -5608,7 +6070,8 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
+        "value": 0.0,
+        "p": "r"
        },
        "b": {
         "op": "sub",
@@ -5616,17 +6079,22 @@
         "a": {
          "op": "cur",
          "type": "f64",
-         "name": "av_pp"
+         "name": "av_pp",
+         "p": "r"
         },
         "b": {
          "op": "cur",
          "type": "f64",
-         "name": "surr_charge_pp"
-        }
-       }
+         "name": "surr_charge_pp",
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "ncsv_pp",
@@ -5643,7 +6111,8 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
+        "value": 0.0,
+        "p": "r"
        },
        "b": {
         "op": "sub",
@@ -5651,17 +6120,22 @@
         "a": {
          "op": "cur",
          "type": "f64",
-         "name": "csv_pp"
+         "name": "csv_pp",
+         "p": "r"
         },
         "b": {
          "op": "cur",
          "type": "f64",
-         "name": "loan_bal_pp"
-        }
-       }
+         "name": "loan_bal_pp",
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "is_shortfall",
@@ -5681,13 +6155,16 @@
         "a": {
          "op": "cur",
          "type": "f64",
-         "name": "av_pp_at_BEF_COI"
+         "name": "av_pp_at_BEF_COI",
+         "p": "r"
         },
         "b": {
          "op": "cur",
          "type": "f64",
-         "name": "coi_pp"
-        }
+         "name": "coi_pp",
+         "p": "r"
+        },
+        "p": "r"
        },
        "b": {
         "op": "cast",
@@ -5696,11 +6173,13 @@
          "op": "const",
          "type": "i64",
          "value": 0
-        }
+        },
+        "p": "r"
        }
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "grace_mth",
@@ -5843,7 +6322,8 @@
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "status",
@@ -5959,7 +6439,8 @@
                "a": {
                 "op": "cur",
                 "type": "f64",
-                "name": "av_pp"
+                "name": "av_pp",
+                "p": "r"
                },
                "b": {
                 "op": "cast",
@@ -5968,7 +6449,8 @@
                  "op": "const",
                  "type": "i64",
                  "value": 0
-                }
+                },
+                "p": "r"
                }
               },
               "then": [
@@ -6000,7 +6482,8 @@
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "rop_anniversary",
@@ -6129,7 +6612,8 @@
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "rop_ratio",
@@ -6174,7 +6658,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -6191,12 +6676,14 @@
            "type": "i64",
            "name": "a"
           }
-         ]
+         ],
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "rop_rate",
@@ -6241,7 +6728,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -6258,12 +6746,14 @@
            "type": "i64",
            "name": "a"
           }
-         ]
+         ],
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "mort_improve_rate",
@@ -6310,7 +6800,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.01
+         "value": 0.01,
+         "p": "r"
         }
        }
       ],
@@ -6337,7 +6828,8 @@
           "x": {
            "op": "const",
            "type": "f64",
-           "value": 0.0
+           "value": 0.0,
+           "p": "r"
           }
          }
         ],
@@ -6350,7 +6842,8 @@
            "a": {
             "op": "const",
             "type": "f64",
-            "value": 0.01
+            "value": 0.01,
+            "p": "r"
            },
            "b": {
             "op": "div",
@@ -6371,7 +6864,8 @@
                "type": "i64",
                "name": "a"
               }
-             }
+             },
+             "p": "r"
             },
             "b": {
              "op": "cast",
@@ -6380,16 +6874,20 @@
               "op": "const",
               "type": "i64",
               "value": 10
-             }
-            }
-           }
+             },
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
           }
          }
         ]
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "mort_improve_factor",
@@ -6444,7 +6942,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 1.0
+         "value": 1.0,
+         "p": "r"
         }
        }
       ],
@@ -6485,7 +6984,8 @@
              "value": 12
             }
            },
-           "shift": 0
+           "shift": 0,
+           "p": "r"
           }
          }
         ],
@@ -6543,7 +7043,8 @@
                }
               }
              },
-             "shift": 0
+             "shift": 0,
+             "p": "r"
             }
            }
           ],
@@ -6570,7 +7071,8 @@
                 "value": 12
                }
               },
-              "shift": 0
+              "shift": 0,
+              "p": "r"
              },
              "b": {
               "op": "sub",
@@ -6582,7 +7084,8 @@
                 "op": "const",
                 "type": "i64",
                 "value": 1
-               }
+               },
+               "p": "r"
               },
               "b": {
                "op": "hist",
@@ -6601,9 +7104,12 @@
                  "value": 12
                 }
                },
-               "shift": 0
-              }
-             }
+               "shift": 0,
+               "p": "r"
+              },
+              "p": "r"
+             },
+             "p": "r"
             }
            }
           ]
@@ -6612,7 +7118,8 @@
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "mort_rate",
@@ -6638,7 +7145,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -6667,36 +7175,46 @@
                "type": "i64",
                "name": "age"
               }
-             ]
+             ],
+             "p": "r"
             },
             "b": {
              "op": "const_ref",
              "type": "f64",
-             "name": "class_factor"
-            }
+             "name": "class_factor",
+             "p": "r"
+            },
+            "p": "r"
            },
            "b": {
             "op": "const",
             "type": "f64",
-            "value": 1.0
-           }
+            "value": 1.0,
+            "p": "r"
+           },
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "mort_improve_factor"
-          }
+           "name": "mort_improve_factor",
+           "p": "r"
+          },
+          "p": "r"
          },
          "b": {
           "op": "const",
           "type": "f64",
-          "value": 1.0
-         }
+          "value": 1.0,
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "mort_rate_mth",
@@ -6717,7 +7235,8 @@
          "op": "const",
          "type": "i64",
          "value": 1
-        }
+        },
+        "p": "r"
        },
        "b": {
         "op": "pow",
@@ -6732,23 +7251,30 @@
            "op": "const",
            "type": "i64",
            "value": 1
-          }
+          },
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "mort_rate"
-         }
+          "name": "mort_rate",
+          "p": "r"
+         },
+         "p": "r"
         },
         "b": {
          "op": "const",
          "type": "f64",
-         "value": 0.08333333333333333
-        }
-       }
+         "value": 0.08333333333333333,
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "lapse_rate_base",
@@ -6777,16 +7303,20 @@
           "type": "i64",
           "name": "policy_year"
          }
-        ]
+        ],
+        "p": "r"
        },
        "b": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
-       }
+        "value": 0.0,
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "lapse_rate_dyn_mult",
@@ -6812,7 +7342,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 1.0
+         "value": 1.0,
+         "p": "r"
         }
        }
       ],
@@ -6834,7 +7365,8 @@
           "x": {
            "op": "const",
            "type": "f64",
-           "value": 2.0
+           "value": 2.0,
+           "p": "r"
           }
          }
         ],
@@ -6847,7 +7379,8 @@
            "a": {
             "op": "cur",
             "type": "f64",
-            "name": "av_pp"
+            "name": "av_pp",
+            "p": "r"
            },
            "b": {
             "op": "cast",
@@ -6856,7 +7389,8 @@
              "op": "const",
              "type": "i64",
              "value": 0
-            }
+            },
+            "p": "r"
            }
           },
           "then": [
@@ -6865,7 +7399,8 @@
             "x": {
              "op": "const",
              "type": "f64",
-             "value": 1.0
+             "value": 1.0,
+             "p": "r"
             }
            }
           ],
@@ -6875,7 +7410,8 @@
             "x": {
              "op": "const",
              "type": "f64",
-             "value": 0.6
+             "value": 0.6,
+             "p": "r"
             }
            }
           ]
@@ -6884,7 +7420,8 @@
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "lapse_rate",
@@ -6915,7 +7452,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -6935,25 +7473,32 @@
            "a": {
             "op": "cur",
             "type": "f64",
-            "name": "lapse_rate_base"
+            "name": "lapse_rate_base",
+            "p": "r"
            },
            "b": {
             "op": "const_ref",
             "type": "f64",
-            "name": "lapse_rate_guar_mult"
-           }
+            "name": "lapse_rate_guar_mult",
+            "p": "r"
+           },
+           "p": "r"
           },
           "b": {
            "op": "const_ref",
            "type": "f64",
-           "name": "lapse_rate_pattern_mult"
-          }
+           "name": "lapse_rate_pattern_mult",
+           "p": "r"
+          },
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "lapse_rate_dyn_mult"
-         }
+          "name": "lapse_rate_dyn_mult",
+          "p": "r"
+         },
+         "p": "r"
         }
        },
        {
@@ -6964,7 +7509,8 @@
          "a": {
           "op": "const",
           "type": "f64",
-          "value": 0.5
+          "value": 0.5,
+          "p": "r"
          },
          "b": {
           "op": "max",
@@ -6972,19 +7518,24 @@
           "a": {
            "op": "const",
            "type": "f64",
-           "value": 0.003
+           "value": 0.003,
+           "p": "r"
           },
           "b": {
            "op": "local",
            "type": "f64",
-           "name": "rate"
-          }
-         }
+           "name": "rate",
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "lapse_rate_mth",
@@ -7005,7 +7556,8 @@
          "op": "const",
          "type": "i64",
          "value": 1
-        }
+        },
+        "p": "r"
        },
        "b": {
         "op": "pow",
@@ -7020,23 +7572,30 @@
            "op": "const",
            "type": "i64",
            "value": 1
-          }
+          },
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "lapse_rate"
-         }
+          "name": "lapse_rate",
+          "p": "r"
+         },
+         "p": "r"
         },
         "b": {
          "op": "const",
          "type": "f64",
-         "value": 0.08333333333333333
-        }
-       }
+         "value": 0.08333333333333333,
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_death",
@@ -7063,22 +7622,28 @@
         "a": {
          "op": "cur",
          "type": "f64",
-         "name": "pols_if"
+         "name": "pols_if",
+         "p": "r"
         },
         "b": {
          "op": "cur",
          "type": "f64",
-         "name": "mort_rate_mth"
-        }
+         "name": "mort_rate_mth",
+         "p": "r"
+        },
+        "p": "r"
        },
        "b": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
-       }
+        "value": 0.0,
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_lapse",
@@ -7106,7 +7671,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -7122,7 +7688,8 @@
           "a": {
            "op": "cur",
            "type": "f64",
-           "name": "pols_if"
+           "name": "pols_if",
+           "p": "r"
           },
           "b": {
            "op": "sub",
@@ -7134,25 +7701,32 @@
              "op": "const",
              "type": "i64",
              "value": 1
-            }
+            },
+            "p": "r"
            },
            "b": {
             "op": "cur",
             "type": "f64",
-            "name": "mort_rate_mth"
-           }
-          }
+            "name": "mort_rate_mth",
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "lapse_rate_mth"
-         }
+          "name": "lapse_rate_mth",
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_rop",
@@ -7180,7 +7754,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -7199,7 +7774,8 @@
            "a": {
             "op": "cur",
             "type": "f64",
-            "name": "pols_if"
+            "name": "pols_if",
+            "p": "r"
            },
            "b": {
             "op": "sub",
@@ -7211,14 +7787,18 @@
               "op": "const",
               "type": "i64",
               "value": 1
-             }
+             },
+             "p": "r"
             },
             "b": {
              "op": "cur",
              "type": "f64",
-             "name": "mort_rate_mth"
-            }
-           }
+             "name": "mort_rate_mth",
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
           },
           "b": {
            "op": "sub",
@@ -7230,25 +7810,32 @@
              "op": "const",
              "type": "i64",
              "value": 1
-            }
+            },
+            "p": "r"
            },
            "b": {
             "op": "cur",
             "type": "f64",
-            "name": "lapse_rate_mth"
-           }
-          }
+            "name": "lapse_rate_mth",
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "rop_rate"
-         }
+          "name": "rop_rate",
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "grace_expired",
@@ -7276,7 +7863,8 @@
        }
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_lapse_grace",
@@ -7304,7 +7892,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -7337,7 +7926,8 @@
           "x": {
            "op": "const",
            "type": "f64",
-           "value": 0.0
+           "value": 0.0,
+           "p": "r"
           }
          }
         ],
@@ -7356,32 +7946,40 @@
              "a": {
               "op": "cur",
               "type": "f64",
-              "name": "pols_if"
+              "name": "pols_if",
+              "p": "r"
              },
              "b": {
               "op": "cur",
               "type": "f64",
-              "name": "pols_death"
-             }
+              "name": "pols_death",
+              "p": "r"
+             },
+             "p": "r"
             },
             "b": {
              "op": "cur",
              "type": "f64",
-             "name": "pols_lapse"
-            }
+             "name": "pols_lapse",
+             "p": "r"
+            },
+            "p": "r"
            },
            "b": {
             "op": "cur",
             "type": "f64",
-            "name": "pols_rop"
-           }
+            "name": "pols_rop",
+            "p": "r"
+           },
+           "p": "r"
           }
          }
         ]
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "claim_pp_DEATH",
@@ -7398,16 +7996,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "db_pp"
+        "name": "db_pp",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "loan_bal_pp"
-       }
+        "name": "loan_bal_pp",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "claim_pp_LAPSE",
@@ -7421,10 +8023,12 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "ncsv_pp"
+       "name": "ncsv_pp",
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "claim_pp_REFUND",
@@ -7441,7 +8045,8 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
+        "value": 0.0,
+        "p": "r"
        },
        "b": {
         "op": "sub",
@@ -7455,13 +8060,16 @@
           "a": {
            "op": "cur",
            "type": "f64",
-           "name": "rop_ratio"
+           "name": "rop_ratio",
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "cum_prem_pp"
-          }
+           "name": "cum_prem_pp",
+           "p": "r"
+          },
+          "p": "r"
          },
          "b": {
           "op": "mul",
@@ -7469,24 +8077,32 @@
           "a": {
            "op": "const",
            "type": "f64",
-           "value": 0.4
+           "value": 0.4,
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "sum_assured_at"
-          }
-         }
+           "name": "sum_assured_at",
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         },
         "b": {
          "op": "cur",
          "type": "f64",
-         "name": "loan_bal_pp"
-        }
-       }
+         "name": "loan_bal_pp",
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "claim_pp_WITHDRAWAL",
@@ -7500,10 +8116,12 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "wd_pp"
+       "name": "wd_pp",
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "claims_death",
@@ -7520,16 +8138,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "claim_pp_DEATH"
+        "name": "claim_pp_DEATH",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "pols_death"
-       }
+        "name": "pols_death",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "claims_lapse",
@@ -7546,16 +8168,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "claim_pp_LAPSE"
+        "name": "claim_pp_LAPSE",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "pols_lapse"
-       }
+        "name": "pols_lapse",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "claims_refund",
@@ -7572,16 +8198,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "claim_pp_REFUND"
+        "name": "claim_pp_REFUND",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "pols_rop"
-       }
+        "name": "pols_rop",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "claims",
@@ -7616,13 +8246,16 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
+        "value": 0.0,
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "claims_death"
-       }
+        "name": "claims_death",
+        "p": "r"
+       },
+       "p": "r"
       }
      },
      {
@@ -7631,7 +8264,8 @@
       "x": {
        "op": "const",
        "type": "f64",
-       "value": 0.0
+       "value": 0.0,
+       "p": "r"
       }
      },
      {
@@ -7640,7 +8274,8 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "claims_lapse"
+       "name": "claims_lapse",
+       "p": "r"
       }
      },
      {
@@ -7652,13 +8287,16 @@
        "a": {
         "op": "local",
         "type": "f64",
-        "name": "f"
+        "name": "f",
+        "p": "r"
        },
        "b": {
         "op": "local",
         "type": "f64",
-        "name": "x"
-       }
+        "name": "x",
+        "p": "r"
+       },
+       "p": "r"
       }
      },
      {
@@ -7672,8 +8310,10 @@
         "x": {
          "op": "local",
          "type": "f64",
-         "name": "f"
-        }
+         "name": "f",
+         "p": "r"
+        },
+        "p": "r"
        },
        "b": {
         "op": "abs",
@@ -7681,8 +8321,10 @@
         "x": {
          "op": "local",
          "type": "f64",
-         "name": "x"
-        }
+         "name": "x",
+         "p": "r"
+        },
+        "p": "r"
        }
       },
       "then": [
@@ -7695,7 +8337,8 @@
          "a": {
           "op": "local",
           "type": "f64",
-          "name": "c"
+          "name": "c",
+          "p": "r"
          },
          "b": {
           "op": "add",
@@ -7706,20 +8349,26 @@
            "a": {
             "op": "local",
             "type": "f64",
-            "name": "f"
+            "name": "f",
+            "p": "r"
            },
            "b": {
             "op": "local",
             "type": "f64",
-            "name": "s"
-           }
+            "name": "s",
+            "p": "r"
+           },
+           "p": "r"
           },
           "b": {
            "op": "local",
            "type": "f64",
-           "name": "x"
-          }
-         }
+           "name": "x",
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ],
@@ -7733,7 +8382,8 @@
          "a": {
           "op": "local",
           "type": "f64",
-          "name": "c"
+          "name": "c",
+          "p": "r"
          },
          "b": {
           "op": "add",
@@ -7744,20 +8394,26 @@
            "a": {
             "op": "local",
             "type": "f64",
-            "name": "x"
+            "name": "x",
+            "p": "r"
            },
            "b": {
             "op": "local",
             "type": "f64",
-            "name": "s"
-           }
+            "name": "s",
+            "p": "r"
+           },
+           "p": "r"
           },
           "b": {
            "op": "local",
            "type": "f64",
-           "name": "f"
-          }
-         }
+           "name": "f",
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
@@ -7768,7 +8424,8 @@
       "x": {
        "op": "local",
        "type": "f64",
-       "name": "s"
+       "name": "s",
+       "p": "r"
       }
      },
      {
@@ -7777,7 +8434,8 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "claims_refund"
+       "name": "claims_refund",
+       "p": "r"
       }
      },
      {
@@ -7789,13 +8447,16 @@
        "a": {
         "op": "local",
         "type": "f64",
-        "name": "f"
+        "name": "f",
+        "p": "r"
        },
        "b": {
         "op": "local",
         "type": "f64",
-        "name": "x"
-       }
+        "name": "x",
+        "p": "r"
+       },
+       "p": "r"
       }
      },
      {
@@ -7809,8 +8470,10 @@
         "x": {
          "op": "local",
          "type": "f64",
-         "name": "f"
-        }
+         "name": "f",
+         "p": "r"
+        },
+        "p": "r"
        },
        "b": {
         "op": "abs",
@@ -7818,8 +8481,10 @@
         "x": {
          "op": "local",
          "type": "f64",
-         "name": "x"
-        }
+         "name": "x",
+         "p": "r"
+        },
+        "p": "r"
        }
       },
       "then": [
@@ -7832,7 +8497,8 @@
          "a": {
           "op": "local",
           "type": "f64",
-          "name": "c"
+          "name": "c",
+          "p": "r"
          },
          "b": {
           "op": "add",
@@ -7843,20 +8509,26 @@
            "a": {
             "op": "local",
             "type": "f64",
-            "name": "f"
+            "name": "f",
+            "p": "r"
            },
            "b": {
             "op": "local",
             "type": "f64",
-            "name": "s"
-           }
+            "name": "s",
+            "p": "r"
+           },
+           "p": "r"
           },
           "b": {
            "op": "local",
            "type": "f64",
-           "name": "x"
-          }
-         }
+           "name": "x",
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ],
@@ -7870,7 +8542,8 @@
          "a": {
           "op": "local",
           "type": "f64",
-          "name": "c"
+          "name": "c",
+          "p": "r"
          },
          "b": {
           "op": "add",
@@ -7881,20 +8554,26 @@
            "a": {
             "op": "local",
             "type": "f64",
-            "name": "x"
+            "name": "x",
+            "p": "r"
            },
            "b": {
             "op": "local",
             "type": "f64",
-            "name": "s"
-           }
+            "name": "s",
+            "p": "r"
+           },
+           "p": "r"
           },
           "b": {
            "op": "local",
            "type": "f64",
-           "name": "f"
-          }
-         }
+           "name": "f",
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
@@ -7905,7 +8584,8 @@
       "x": {
        "op": "local",
        "type": "f64",
-       "name": "s"
+       "name": "s",
+       "p": "r"
       }
      },
      {
@@ -7920,12 +8600,14 @@
          "a": {
           "op": "local",
           "type": "f64",
-          "name": "c"
+          "name": "c",
+          "p": "r"
          },
          "b": {
           "op": "const",
           "type": "f64",
-          "value": 0.0
+          "value": 0.0,
+          "p": "r"
          }
         },
         {
@@ -7937,13 +8619,16 @@
           "x": {
            "op": "local",
            "type": "f64",
-           "name": "c"
-          }
+           "name": "c",
+           "p": "r"
+          },
+          "p": "r"
          },
          "b": {
           "op": "const",
           "type": "f64",
-          "value": 1.7976931348623157e+308
+          "value": 1.7976931348623157e+308,
+          "p": "r"
          }
         }
        ]
@@ -7958,13 +8643,16 @@
          "a": {
           "op": "local",
           "type": "f64",
-          "name": "f"
+          "name": "f",
+          "p": "r"
          },
          "b": {
           "op": "local",
           "type": "f64",
-          "name": "c"
-         }
+          "name": "c",
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ],
@@ -7975,10 +8663,12 @@
       "x": {
        "op": "local",
        "type": "f64",
-       "name": "f"
+       "name": "f",
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "withdrawals",
@@ -7995,16 +8685,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "claim_pp_WITHDRAWAL"
+        "name": "claim_pp_WITHDRAWAL",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "pols_if"
-       }
+        "name": "pols_if",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "inflation_factor",
@@ -8021,7 +8715,8 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 1.025
+        "value": 1.025,
+        "p": "r"
        },
        "b": {
         "op": "cast",
@@ -8038,11 +8733,14 @@
           "type": "i64",
           "value": 12
          }
-        }
-       }
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "expenses",
@@ -8073,7 +8771,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -8101,13 +8800,16 @@
          "a": {
           "op": "const",
           "type": "f64",
-          "value": 300.0
+          "value": 300.0,
+          "p": "r"
          },
          "b": {
           "op": "const",
           "type": "f64",
-          "value": 0.0
-         }
+          "value": 0.0,
+          "p": "r"
+         },
+         "p": "r"
         }
        },
        {
@@ -8136,7 +8838,8 @@
            "a": {
             "op": "local",
             "type": "f64",
-            "name": "acq"
+            "name": "acq",
+            "p": "r"
            },
            "b": {
             "op": "mul",
@@ -8144,14 +8847,18 @@
             "a": {
              "op": "const",
              "type": "f64",
-             "value": 0.9
+             "value": 0.9,
+             "p": "r"
             },
             "b": {
              "op": "cur",
              "type": "f64",
-             "name": "premium_pp"
-            }
-           }
+             "name": "premium_pp",
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
           }
          }
         ],
@@ -8171,7 +8878,8 @@
            "a": {
             "op": "local",
             "type": "f64",
-            "name": "acq"
+            "name": "acq",
+            "p": "r"
            },
            "b": {
             "op": "mul",
@@ -8179,20 +8887,26 @@
             "a": {
              "op": "const",
              "type": "f64",
-             "value": 6.25
+             "value": 6.25,
+             "p": "r"
             },
             "b": {
              "op": "cur",
              "type": "f64",
-             "name": "inflation_factor"
-            }
-           }
+             "name": "inflation_factor",
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "pols_if"
-          }
+           "name": "pols_if",
+           "p": "r"
+          },
+          "p": "r"
          },
          "b": {
           "op": "mul",
@@ -8200,19 +8914,24 @@
           "a": {
            "op": "const",
            "type": "f64",
-           "value": 300.0
+           "value": 300.0,
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "pols_death"
-          }
-         }
+           "name": "pols_death",
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "premium_taxes",
@@ -8229,16 +8948,20 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
+        "value": 0.0,
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "premiums"
-       }
+        "name": "premiums",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "net_cf",
@@ -8264,34 +8987,44 @@
           "a": {
            "op": "cur",
            "type": "f64",
-           "name": "premiums"
+           "name": "premiums",
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "claims"
-          }
+           "name": "claims",
+           "p": "r"
+          },
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "withdrawals"
-         }
+          "name": "withdrawals",
+          "p": "r"
+         },
+         "p": "r"
         },
         "b": {
          "op": "cur",
          "type": "f64",
-         "name": "expenses"
-        }
+         "name": "expenses",
+         "p": "r"
+        },
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "premium_taxes"
-       }
+        "name": "premium_taxes",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    }
   ]
  },
@@ -8370,12 +9103,14 @@
            "name": "last"
           }
          }
-        ]
+        ],
+        "p": "r"
        }
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "corridor_factor_at",
@@ -8440,10 +9175,12 @@
         "type": "i64",
         "name": "a"
        }
-      ]
+      ],
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "mort_rate_base_at",
@@ -8508,10 +9245,12 @@
         "type": "i64",
         "name": "a"
        }
-      ]
+      ],
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "lapse_rate_base_py",
@@ -8581,12 +9320,14 @@
            "name": "last"
           }
          }
-        ]
+        ],
+        "p": "r"
        }
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "rop_rate_anniv",
@@ -8635,12 +9376,14 @@
           "type": "i64",
           "name": "y"
          }
-        ]
+        ],
+        "p": "r"
        }
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "is_rop_anniv",
@@ -8739,7 +9482,8 @@
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "rop_ratio_anniv",
@@ -8788,12 +9532,14 @@
           "type": "i64",
           "name": "y"
          }
-        ]
+        ],
+        "p": "r"
        }
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   }
  ],
  "errors": {
@@ -8831,5 +9577,12 @@
   "script": "check_unseen.py",
   "shipped_out": "unseen_results.bin",
   "timing_out": "unseen_totals.bin"
+ },
+ "precision": {
+  "double": [
+   "sg_rate_mth"
+  ],
+  "evidence": "backends/PRECISION.md: the monthly shadow-account rate (1 + i) ** (1/12) - 1 loses about 4 significant digits in float32 by cancellation and its error compounds through the shadow account",
+  "builds": "f64: every floating value binary64; f32: every one binary32; mixed: binary32 except the double set; each floating node's mixed precision is its \"p\" (d or r)"
  }
 }

@@ -579,7 +579,8 @@
       "name": "point_id"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "age_at_entry",
@@ -595,7 +596,8 @@
       "name": "age_at_entry"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "premium_pp",
@@ -608,10 +610,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "premium"
+      "name": "premium",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "policy_count",
@@ -624,10 +628,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "policy_count"
+      "name": "policy_count",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "duration_mth_init",
@@ -643,7 +649,8 @@
       "name": "duration_mth"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "pols_if_init",
@@ -673,16 +680,20 @@
       "a": {
        "op": "const_ref",
        "type": "f64",
-       "name": "policy_count"
+       "name": "policy_count",
+       "p": "r"
       },
       "b": {
        "op": "const",
        "type": "f64",
-       "value": 0.0
-      }
+       "value": 0.0,
+       "p": "r"
+      },
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "guar_period",
@@ -698,7 +709,8 @@
       "name": "guar_period"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "declared_rate_initial",
@@ -711,10 +723,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "declared_rate_initial"
+      "name": "declared_rate_initial",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "gmir",
@@ -727,10 +741,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "gmir"
+      "name": "gmir",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "mgsv_rate",
@@ -743,10 +759,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "mgsv_rate"
+      "name": "mgsv_rate",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "mgsv_annual_charge",
@@ -759,10 +777,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "mgsv_annual_charge"
+      "name": "mgsv_annual_charge",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "is_wd_gross",
@@ -787,7 +807,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "is_wd_net_of_charges",
@@ -812,7 +833,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "is_rollover",
@@ -837,7 +859,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "is_annual_redeclare",
@@ -862,7 +885,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "is_pct_av",
@@ -887,7 +911,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "is_interest_only",
@@ -912,7 +937,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "free_wd_rate",
@@ -925,10 +951,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "free_wd_rate"
+      "name": "free_wd_rate",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "free_wd_mva_exempt",
@@ -953,7 +981,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "is_linear_duration",
@@ -978,7 +1007,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "is_geometric",
@@ -1003,7 +1033,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "is_declared_differential",
@@ -1028,7 +1059,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "is_cap_none",
@@ -1053,7 +1085,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "is_cap_sym_sc",
@@ -1078,7 +1111,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "is_cap_min_sc_interest",
@@ -1103,7 +1137,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "is_cap_asym_sc_snfl",
@@ -1128,7 +1163,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "is_cap_gmir_floor",
@@ -1153,7 +1189,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "mva_ref_yield_at_issue",
@@ -1166,10 +1203,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "mva_ref_yield_at_issue"
+      "name": "mva_ref_yield_at_issue",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "premium_tax_rate",
@@ -1182,10 +1221,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "premium_tax_rate"
+      "name": "premium_tax_rate",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "prem_accum_gmir_pp_init",
@@ -1198,10 +1239,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "prem_accum_gmir_pp_init"
+      "name": "prem_accum_gmir_pp_init",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "interest_credited_pp_init",
@@ -1214,10 +1257,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "interest_credited_pp_init"
+      "name": "interest_credited_pp_init",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "interest_credited_pp_prev_anniv_init",
@@ -1230,10 +1275,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "interest_credited_pp_prev_anniv_init"
+      "name": "interest_credited_pp_prev_anniv_init",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "free_wd_allow_init",
@@ -1246,10 +1293,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "free_wd_allow_init"
+      "name": "free_wd_allow_init",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "free_wd_remain_init",
@@ -1262,10 +1311,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "free_wd_remain_init"
+      "name": "free_wd_remain_init",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "credit_rate_init",
@@ -1278,10 +1329,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "credit_rate_init"
+      "name": "credit_rate_init",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "mva_ref_yield_locked_init",
@@ -1294,10 +1347,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "mva_ref_yield_locked_init"
+      "name": "mva_ref_yield_locked_init",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "scenario_number",
@@ -1313,7 +1368,8 @@
       "name": "scenario_number"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "wd_schedule_number",
@@ -1329,7 +1385,8 @@
       "name": "wd_schedule_number"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "mort_schedule",
@@ -1345,7 +1402,8 @@
       "name": "mort_schedule"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "policy_term",
@@ -1370,7 +1428,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "maturity_mth",
@@ -1395,7 +1454,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "proj_len",
@@ -1542,7 +1602,8 @@
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "t_entry",
@@ -1571,7 +1632,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "mgsv_rate_mth",
@@ -1593,28 +1655,36 @@
         "a": {
          "op": "const",
          "type": "f64",
-         "value": 1.0
+         "value": 1.0,
+         "p": "r"
         },
         "b": {
          "op": "const_ref",
          "type": "f64",
-         "name": "mgsv_rate"
-        }
+         "name": "mgsv_rate",
+         "p": "r"
+        },
+        "p": "r"
        },
        "b": {
         "op": "const",
         "type": "f64",
-        "value": 0.08333333333333333
-       }
+        "value": 0.08333333333333333,
+        "p": "r"
+       },
+       "p": "r"
       },
       "b": {
        "op": "const",
        "type": "f64",
-       "value": 1.0
-      }
+       "value": 1.0,
+       "p": "r"
+      },
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "av_pp_init",
@@ -1627,10 +1697,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "av_pp_init"
+      "name": "av_pp_init",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "mgsv_pp_init",
@@ -1643,10 +1715,12 @@
      "x": {
       "op": "data_policy",
       "type": "f64",
-      "name": "mgsv_pp_init"
+      "name": "mgsv_pp_init",
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "gmir_factor",
@@ -1665,7 +1739,8 @@
      "x": {
       "op": "const_ref",
       "type": "f64",
-      "name": "gmir"
+      "name": "gmir",
+      "p": "r"
      }
     },
     {
@@ -1676,12 +1751,14 @@
       "a": {
        "op": "local",
        "type": "f64",
-       "name": "rate"
+       "name": "rate",
+       "p": "r"
       },
       "b": {
        "op": "const",
        "type": "f64",
-       "value": 0.01
+       "value": 0.01,
+       "p": "r"
       }
      },
      "then": [
@@ -1690,7 +1767,8 @@
        "x": {
         "op": "const",
         "type": "f64",
-        "value": 1.25
+        "value": 1.25,
+        "p": "r"
        }
       }
      ],
@@ -1703,12 +1781,14 @@
         "a": {
          "op": "local",
          "type": "f64",
-         "name": "rate"
+         "name": "rate",
+         "p": "r"
         },
         "b": {
          "op": "const",
          "type": "f64",
-         "value": 0.025
+         "value": 0.025,
+         "p": "r"
         }
        },
        "then": [
@@ -1717,7 +1797,8 @@
          "x": {
           "op": "const",
           "type": "f64",
-          "value": 1.0
+          "value": 1.0,
+          "p": "r"
          }
         }
        ],
@@ -1727,14 +1808,16 @@
          "x": {
           "op": "const",
           "type": "f64",
-          "value": 0.7
+          "value": 0.7,
+          "p": "r"
          }
         }
        ]
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   }
  ],
  "horizon": {
@@ -1767,7 +1850,8 @@
        }
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "is_active",
@@ -1813,7 +1897,8 @@
        ]
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "duration",
@@ -1839,7 +1924,8 @@
        }
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "policy_year",
@@ -1865,7 +1951,8 @@
        }
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "age",
@@ -1891,7 +1978,8 @@
        }
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "gp_index",
@@ -1935,7 +2023,8 @@
        }
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "in_gp_window",
@@ -2099,7 +2188,8 @@
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "prem_to_av_pp",
@@ -2133,13 +2223,16 @@
          "a": {
           "op": "const_ref",
           "type": "f64",
-          "name": "premium_pp"
+          "name": "premium_pp",
+          "p": "r"
          },
          "b": {
           "op": "const",
           "type": "f64",
-          "value": 1.0
-         }
+          "value": 1.0,
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ],
@@ -2149,12 +2242,14 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "wd_scheduled_pp",
@@ -2185,7 +2280,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -2221,7 +2317,8 @@
           "x": {
            "op": "const",
            "type": "f64",
-           "value": 0.0
+           "value": 0.0,
+           "p": "r"
           }
          }
         ],
@@ -2244,14 +2341,16 @@
              "type": "i64",
              "name": "m"
             }
-           ]
+           ],
+           "p": "r"
           }
          }
         ]
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "wd_pp",
@@ -2282,7 +2381,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -2293,7 +2393,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        },
        {
@@ -2304,18 +2405,22 @@
          "a": {
           "op": "cur",
           "type": "f64",
-          "name": "wd_scheduled_pp"
+          "name": "wd_scheduled_pp",
+          "p": "r"
          },
          "b": {
           "op": "local",
           "type": "f64",
-          "name": "util"
-         }
+          "name": "util",
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "av_pp",
@@ -2348,7 +2453,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -2389,13 +2495,16 @@
             "value": 1
            }
           },
-          "shift": 0
+          "shift": 0,
+          "p": "r"
          },
          "b": {
           "op": "const_ref",
           "type": "f64",
-          "name": "av_pp_init"
-         }
+          "name": "av_pp_init",
+          "p": "r"
+         },
+         "p": "r"
         }
        },
        {
@@ -2412,19 +2521,24 @@
            "a": {
             "op": "local",
             "type": "f64",
-            "name": "opening"
+            "name": "opening",
+            "p": "r"
            },
            "b": {
             "op": "cur",
             "type": "f64",
-            "name": "prem_to_av_pp"
-           }
+            "name": "prem_to_av_pp",
+            "p": "r"
+           },
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "wd_pp"
-          }
+           "name": "wd_pp",
+           "p": "r"
+          },
+          "p": "r"
          },
          "b": {
           "op": "add",
@@ -2432,7 +2546,8 @@
           "a": {
            "op": "const",
            "type": "f64",
-           "value": 1.0
+           "value": 1.0,
+           "p": "r"
           },
           "b": {
            "op": "call_pure",
@@ -2443,14 +2558,18 @@
             "type": "i64"
            },
            "args": [],
-           "cached": true
-          }
-         }
+           "cached": true,
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "av_pp_at_BEF_WD",
@@ -2483,7 +2602,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -2524,13 +2644,16 @@
             "value": 1
            }
           },
-          "shift": 0
+          "shift": 0,
+          "p": "r"
          },
          "b": {
           "op": "const_ref",
           "type": "f64",
-          "name": "av_pp_init"
-         }
+          "name": "av_pp_init",
+          "p": "r"
+         },
+         "p": "r"
         }
        },
        {
@@ -2541,18 +2664,22 @@
          "a": {
           "op": "local",
           "type": "f64",
-          "name": "opening"
+          "name": "opening",
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "prem_to_av_pp"
-         }
+          "name": "prem_to_av_pp",
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "av_pp_at_BEF_INV",
@@ -2569,16 +2696,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "av_pp_at_BEF_WD"
+        "name": "av_pp_at_BEF_WD",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "wd_pp"
-       }
+        "name": "wd_pp",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "inv_income_pp",
@@ -2595,7 +2726,8 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "av_pp_at_BEF_INV"
+        "name": "av_pp_at_BEF_INV",
+        "p": "r"
        },
        "b": {
         "op": "call_pure",
@@ -2606,11 +2738,14 @@
          "type": "i64"
         },
         "args": [],
-        "cached": true
-       }
+        "cached": true,
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "interest_credited_pp",
@@ -2643,7 +2778,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -2684,13 +2820,16 @@
             "value": 1
            }
           },
-          "shift": 0
+          "shift": 0,
+          "p": "r"
          },
          "b": {
           "op": "const_ref",
           "type": "f64",
-          "name": "interest_credited_pp_init"
-         }
+          "name": "interest_credited_pp_init",
+          "p": "r"
+         },
+         "p": "r"
         }
        },
        {
@@ -2701,18 +2840,22 @@
          "a": {
           "op": "local",
           "type": "f64",
-          "name": "prior"
+          "name": "prior",
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "inv_income_pp"
-         }
+          "name": "inv_income_pp",
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "prem_accum_gmir_pp",
@@ -2749,7 +2892,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -2790,13 +2934,16 @@
             "value": 1
            }
           },
-          "shift": 0
+          "shift": 0,
+          "p": "r"
          },
          "b": {
           "op": "const_ref",
           "type": "f64",
-          "name": "prem_accum_gmir_pp_init"
-         }
+          "name": "prem_accum_gmir_pp_init",
+          "p": "r"
+         },
+         "p": "r"
         }
        },
        {
@@ -2822,13 +2969,16 @@
          "a": {
           "op": "const_ref",
           "type": "f64",
-          "name": "premium_pp"
+          "name": "premium_pp",
+          "p": "r"
          },
          "b": {
           "op": "const",
           "type": "f64",
-          "value": 0.0
-         }
+          "value": 0.0,
+          "p": "r"
+         },
+         "p": "r"
         }
        },
        {
@@ -2845,19 +2995,24 @@
            "a": {
             "op": "local",
             "type": "f64",
-            "name": "opening"
+            "name": "opening",
+            "p": "r"
            },
            "b": {
             "op": "local",
             "type": "f64",
-            "name": "premium"
-           }
+            "name": "premium",
+            "p": "r"
+           },
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "wd_pp"
-          }
+           "name": "wd_pp",
+           "p": "r"
+          },
+          "p": "r"
          },
          "b": {
           "op": "pow",
@@ -2868,25 +3023,32 @@
            "a": {
             "op": "const",
             "type": "f64",
-            "value": 1.0
+            "value": 1.0,
+            "p": "r"
            },
            "b": {
             "op": "const_ref",
             "type": "f64",
-            "name": "gmir"
-           }
+            "name": "gmir",
+            "p": "r"
+           },
+           "p": "r"
           },
           "b": {
            "op": "const",
            "type": "f64",
-           "value": 0.08333333333333333
-          }
-         }
+           "value": 0.08333333333333333,
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "free_wd_avail",
@@ -2914,7 +3076,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -2957,7 +3120,8 @@
              "type": "i64",
              "name": "policy_year"
             }
-           ]
+           ],
+           "p": "r"
           }
          }
         ],
@@ -3000,7 +3164,8 @@
                 "value": 1
                }
               },
-              "shift": 0
+              "shift": 0,
+              "p": "r"
              },
              "b": {
               "op": "hist",
@@ -3019,8 +3184,10 @@
                 "value": 1
                }
               },
-              "shift": 0
-             }
+              "shift": 0,
+              "p": "r"
+             },
+             "p": "r"
             }
            }
           ],
@@ -3030,7 +3197,8 @@
             "x": {
              "op": "const_ref",
              "type": "f64",
-             "name": "free_wd_remain_init"
+             "name": "free_wd_remain_init",
+             "p": "r"
             }
            }
           ]
@@ -3039,7 +3207,8 @@
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "wd_free_pp",
@@ -3065,7 +3234,8 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "wd_pp"
+       "name": "wd_pp",
+       "p": "r"
       }
      },
      {
@@ -3074,7 +3244,8 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "free_wd_avail"
+       "name": "free_wd_avail",
+       "p": "r"
       }
      },
      {
@@ -3085,16 +3256,20 @@
        "a": {
         "op": "local",
         "type": "f64",
-        "name": "withdrawal"
+        "name": "withdrawal",
+        "p": "r"
        },
        "b": {
         "op": "local",
         "type": "f64",
-        "name": "allowance"
-       }
+        "name": "allowance",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "free_wd_remain",
@@ -3111,16 +3286,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "free_wd_avail"
+        "name": "free_wd_avail",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "wd_free_pp"
-       }
+        "name": "wd_free_pp",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "wd_excess_pp",
@@ -3145,7 +3324,8 @@
          "a": {
           "op": "const",
           "type": "f64",
-          "value": 0.0
+          "value": 0.0,
+          "p": "r"
          },
          "b": {
           "op": "sub",
@@ -3153,14 +3333,18 @@
           "a": {
            "op": "cur",
            "type": "f64",
-           "name": "wd_pp"
+           "name": "wd_pp",
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "free_wd_avail"
-          }
-         }
+           "name": "free_wd_avail",
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ],
@@ -3170,12 +3354,14 @@
         "x": {
          "op": "cur",
          "type": "f64",
-         "name": "wd_pp"
+         "name": "wd_pp",
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "surr_excess_pp",
@@ -3200,7 +3386,8 @@
          "a": {
           "op": "const",
           "type": "f64",
-          "value": 0.0
+          "value": 0.0,
+          "p": "r"
          },
          "b": {
           "op": "sub",
@@ -3208,14 +3395,18 @@
           "a": {
            "op": "cur",
            "type": "f64",
-           "name": "av_pp"
+           "name": "av_pp",
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "free_wd_remain"
-          }
-         }
+           "name": "free_wd_remain",
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ],
@@ -3225,12 +3416,14 @@
         "x": {
          "op": "cur",
          "type": "f64",
-         "name": "av_pp"
+         "name": "av_pp",
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "surr_charge_id",
@@ -3296,7 +3489,8 @@
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "surr_charge_year",
@@ -3340,7 +3534,8 @@
        }
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "surr_charge_age_cap",
@@ -3366,7 +3561,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -3383,12 +3579,14 @@
            "type": "i64",
            "name": "age"
           }
-         ]
+         ],
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "surr_charge_rate",
@@ -3431,7 +3629,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -3478,7 +3677,8 @@
           "x": {
            "op": "const",
            "type": "f64",
-           "value": 0.0
+           "value": 0.0,
+           "p": "r"
           }
          }
         ],
@@ -3542,7 +3742,8 @@
             "x": {
              "op": "const",
              "type": "f64",
-             "value": 0.0
+             "value": 0.0,
+             "p": "r"
             }
            }
           ],
@@ -3566,7 +3767,8 @@
                "type": "i64",
                "name": "y"
               }
-             ]
+             ],
+             "p": "r"
             }
            },
            {
@@ -3575,7 +3777,8 @@
             "x": {
              "op": "cur",
              "type": "f64",
-             "name": "surr_charge_age_cap"
+             "name": "surr_charge_age_cap",
+             "p": "r"
             }
            },
            {
@@ -3586,13 +3789,16 @@
              "a": {
               "op": "local",
               "type": "f64",
-              "name": "rate"
+              "name": "rate",
+              "p": "r"
              },
              "b": {
               "op": "local",
               "type": "f64",
-              "name": "cap"
-             }
+              "name": "cap",
+              "p": "r"
+             },
+             "p": "r"
             }
            }
           ]
@@ -3601,7 +3807,8 @@
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "mva_term_years",
@@ -3709,7 +3916,8 @@
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "mva_term",
@@ -3744,7 +3952,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -3800,7 +4009,8 @@
           "x": {
            "op": "const",
            "type": "f64",
-           "value": 0.0
+           "value": 0.0,
+           "p": "r"
           }
          }
         ],
@@ -3856,13 +4066,16 @@
               "op": "local",
               "type": "i64",
               "name": "months_to_year_end"
-             }
+             },
+             "p": "r"
             },
             "b": {
              "op": "const",
              "type": "f64",
-             "value": 12.0
-            }
+             "value": 12.0,
+             "p": "r"
+            },
+            "p": "r"
            },
            "b": {
             "op": "cast",
@@ -3871,15 +4084,18 @@
              "op": "cur",
              "type": "i64",
              "name": "mva_term_years"
-            }
-           }
+            },
+            "p": "r"
+           },
+           "p": "r"
           }
          }
         ]
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "mva_in_force",
@@ -3922,12 +4138,14 @@
            "a": {
             "op": "cur",
             "type": "f64",
-            "name": "mva_term"
+            "name": "mva_term",
+            "p": "r"
            },
            "b": {
             "op": "const",
             "type": "f64",
-            "value": 0.0
+            "value": 0.0,
+            "p": "r"
            }
           },
           {
@@ -3944,7 +4162,8 @@
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "surr_charge_pp",
@@ -3961,16 +4180,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "surr_charge_rate"
+        "name": "surr_charge_rate",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "surr_excess_pp"
-       }
+        "name": "surr_excess_pp",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "mva_pp",
@@ -4002,7 +4225,8 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "surr_excess_pp"
+       "name": "surr_excess_pp",
+       "p": "r"
       }
      },
      {
@@ -4020,13 +4244,16 @@
          "type": "i64"
         },
         "args": [],
-        "cached": true
+        "cached": true,
+        "p": "r"
        },
        "b": {
         "op": "local",
         "type": "f64",
-        "name": "base"
-       }
+        "name": "base",
+        "p": "r"
+       },
+       "p": "r"
       }
      },
      {
@@ -4042,7 +4269,8 @@
         "x": {
          "op": "local",
          "type": "f64",
-         "name": "raw"
+         "name": "raw",
+         "p": "r"
         }
        }
       ],
@@ -4056,13 +4284,16 @@
          "a": {
           "op": "cur",
           "type": "f64",
-          "name": "surr_charge_rate"
+          "name": "surr_charge_rate",
+          "p": "r"
          },
          "b": {
           "op": "local",
           "type": "f64",
-          "name": "base"
-         }
+          "name": "base",
+          "p": "r"
+         },
+         "p": "r"
         }
        },
        {
@@ -4084,8 +4315,10 @@
             "x": {
              "op": "local",
              "type": "f64",
-             "name": "charge"
-            }
+             "name": "charge",
+             "p": "r"
+            },
+            "p": "r"
            },
            "b": {
             "op": "min",
@@ -4093,14 +4326,18 @@
             "a": {
              "op": "local",
              "type": "f64",
-             "name": "charge"
+             "name": "charge",
+             "p": "r"
             },
             "b": {
              "op": "local",
              "type": "f64",
-             "name": "raw"
-            }
-           }
+             "name": "raw",
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
           }
          }
         ],
@@ -4122,13 +4359,16 @@
              "a": {
               "op": "local",
               "type": "f64",
-              "name": "charge"
+              "name": "charge",
+              "p": "r"
              },
              "b": {
               "op": "cur",
               "type": "f64",
-              "name": "interest_credited_pp"
-             }
+              "name": "interest_credited_pp",
+              "p": "r"
+             },
+             "p": "r"
             }
            },
            {
@@ -4142,8 +4382,10 @@
               "x": {
                "op": "local",
                "type": "f64",
-               "name": "limit"
-              }
+               "name": "limit",
+               "p": "r"
+              },
+              "p": "r"
              },
              "b": {
               "op": "min",
@@ -4151,14 +4393,18 @@
               "a": {
                "op": "local",
                "type": "f64",
-               "name": "limit"
+               "name": "limit",
+               "p": "r"
               },
               "b": {
                "op": "local",
                "type": "f64",
-               "name": "raw"
-              }
-             }
+               "name": "raw",
+               "p": "r"
+              },
+              "p": "r"
+             },
+             "p": "r"
             }
            }
           ],
@@ -4179,13 +4425,16 @@
                "a": {
                 "op": "local",
                 "type": "f64",
-                "name": "charge"
+                "name": "charge",
+                "p": "r"
                },
                "b": {
                 "op": "local",
                 "type": "f64",
-                "name": "raw"
-               }
+                "name": "raw",
+                "p": "r"
+               },
+               "p": "r"
               }
              }
             ],
@@ -4206,7 +4455,8 @@
                  "a": {
                   "op": "local",
                   "type": "f64",
-                  "name": "raw"
+                  "name": "raw",
+                  "p": "r"
                  },
                  "b": {
                   "op": "sub",
@@ -4214,14 +4464,18 @@
                   "a": {
                    "op": "cur",
                    "type": "f64",
-                   "name": "prem_accum_gmir_pp"
+                   "name": "prem_accum_gmir_pp",
+                   "p": "r"
                   },
                   "b": {
                    "op": "cur",
                    "type": "f64",
-                   "name": "av_pp"
-                  }
-                 }
+                   "name": "av_pp",
+                   "p": "r"
+                  },
+                  "p": "r"
+                 },
+                 "p": "r"
                 }
                }
               ],
@@ -4240,7 +4494,8 @@
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "wd_charge_pp",
@@ -4257,16 +4512,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "surr_charge_rate"
+        "name": "surr_charge_rate",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "wd_excess_pp"
-       }
+        "name": "wd_excess_pp",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "wd_mva_pp",
@@ -4298,7 +4557,8 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "wd_excess_pp"
+       "name": "wd_excess_pp",
+       "p": "r"
       }
      },
      {
@@ -4316,13 +4576,16 @@
          "type": "i64"
         },
         "args": [],
-        "cached": true
+        "cached": true,
+        "p": "r"
        },
        "b": {
         "op": "local",
         "type": "f64",
-        "name": "base"
-       }
+        "name": "base",
+        "p": "r"
+       },
+       "p": "r"
       }
      },
      {
@@ -4338,7 +4601,8 @@
         "x": {
          "op": "local",
          "type": "f64",
-         "name": "raw"
+         "name": "raw",
+         "p": "r"
         }
        }
       ],
@@ -4352,13 +4616,16 @@
          "a": {
           "op": "cur",
           "type": "f64",
-          "name": "surr_charge_rate"
+          "name": "surr_charge_rate",
+          "p": "r"
          },
          "b": {
           "op": "local",
           "type": "f64",
-          "name": "base"
-         }
+          "name": "base",
+          "p": "r"
+         },
+         "p": "r"
         }
        },
        {
@@ -4380,8 +4647,10 @@
             "x": {
              "op": "local",
              "type": "f64",
-             "name": "charge"
-            }
+             "name": "charge",
+             "p": "r"
+            },
+            "p": "r"
            },
            "b": {
             "op": "min",
@@ -4389,14 +4658,18 @@
             "a": {
              "op": "local",
              "type": "f64",
-             "name": "charge"
+             "name": "charge",
+             "p": "r"
             },
             "b": {
              "op": "local",
              "type": "f64",
-             "name": "raw"
-            }
-           }
+             "name": "raw",
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
           }
          }
         ],
@@ -4418,13 +4691,16 @@
              "a": {
               "op": "local",
               "type": "f64",
-              "name": "charge"
+              "name": "charge",
+              "p": "r"
              },
              "b": {
               "op": "cur",
               "type": "f64",
-              "name": "interest_credited_pp"
-             }
+              "name": "interest_credited_pp",
+              "p": "r"
+             },
+             "p": "r"
             }
            },
            {
@@ -4438,8 +4714,10 @@
               "x": {
                "op": "local",
                "type": "f64",
-               "name": "limit"
-              }
+               "name": "limit",
+               "p": "r"
+              },
+              "p": "r"
              },
              "b": {
               "op": "min",
@@ -4447,14 +4725,18 @@
               "a": {
                "op": "local",
                "type": "f64",
-               "name": "limit"
+               "name": "limit",
+               "p": "r"
               },
               "b": {
                "op": "local",
                "type": "f64",
-               "name": "raw"
-              }
-             }
+               "name": "raw",
+               "p": "r"
+              },
+              "p": "r"
+             },
+             "p": "r"
             }
            }
           ],
@@ -4475,13 +4757,16 @@
                "a": {
                 "op": "local",
                 "type": "f64",
-                "name": "charge"
+                "name": "charge",
+                "p": "r"
                },
                "b": {
                 "op": "local",
                 "type": "f64",
-                "name": "raw"
-               }
+                "name": "raw",
+                "p": "r"
+               },
+               "p": "r"
               }
              }
             ],
@@ -4502,7 +4787,8 @@
                  "a": {
                   "op": "local",
                   "type": "f64",
-                  "name": "raw"
+                  "name": "raw",
+                  "p": "r"
                  },
                  "b": {
                   "op": "sub",
@@ -4510,14 +4796,18 @@
                   "a": {
                    "op": "cur",
                    "type": "f64",
-                   "name": "prem_accum_gmir_pp"
+                   "name": "prem_accum_gmir_pp",
+                   "p": "r"
                   },
                   "b": {
                    "op": "cur",
                    "type": "f64",
-                   "name": "av_pp"
-                  }
-                 }
+                   "name": "av_pp",
+                   "p": "r"
+                  },
+                  "p": "r"
+                 },
+                 "p": "r"
                 }
                }
               ],
@@ -4536,7 +4826,8 @@
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "wd_payment_pp",
@@ -4556,22 +4847,28 @@
         "a": {
          "op": "cur",
          "type": "f64",
-         "name": "wd_pp"
+         "name": "wd_pp",
+         "p": "r"
         },
         "b": {
          "op": "cur",
          "type": "f64",
-         "name": "wd_mva_pp"
-        }
+         "name": "wd_mva_pp",
+         "p": "r"
+        },
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "wd_charge_pp"
-       }
+        "name": "wd_charge_pp",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "surr_value_pp",
@@ -4591,22 +4888,28 @@
         "a": {
          "op": "cur",
          "type": "f64",
-         "name": "av_pp"
+         "name": "av_pp",
+         "p": "r"
         },
         "b": {
          "op": "cur",
          "type": "f64",
-         "name": "mva_pp"
-        }
+         "name": "mva_pp",
+         "p": "r"
+        },
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "surr_charge_pp"
-       }
+        "name": "surr_charge_pp",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "prem_to_mgsv_pp",
@@ -4640,13 +4943,16 @@
          "a": {
           "op": "const",
           "type": "f64",
-          "value": 0.875
+          "value": 0.875,
+          "p": "r"
          },
          "b": {
           "op": "const_ref",
           "type": "f64",
-          "name": "premium_pp"
-         }
+          "name": "premium_pp",
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ],
@@ -4656,12 +4962,14 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "mgsv_charge_pp",
@@ -4687,7 +4995,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -4700,18 +5009,22 @@
          "a": {
           "op": "const_ref",
           "type": "f64",
-          "name": "mgsv_annual_charge"
+          "name": "mgsv_annual_charge",
+          "p": "r"
          },
          "b": {
           "op": "const",
           "type": "f64",
-          "value": 12.0
-         }
+          "value": 12.0,
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "mgsv_wd_deduct_pp",
@@ -4733,7 +5046,8 @@
         "x": {
          "op": "cur",
          "type": "f64",
-         "name": "wd_pp"
+         "name": "wd_pp",
+         "p": "r"
         }
        }
       ],
@@ -4751,7 +5065,8 @@
           "x": {
            "op": "cur",
            "type": "f64",
-           "name": "wd_payment_pp"
+           "name": "wd_payment_pp",
+           "p": "r"
           }
          }
         ],
@@ -4764,7 +5079,8 @@
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "mgsv_pp",
@@ -4797,7 +5113,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -4838,13 +5155,16 @@
             "value": 1
            }
           },
-          "shift": 0
+          "shift": 0,
+          "p": "r"
          },
          "b": {
           "op": "const_ref",
           "type": "f64",
-          "name": "mgsv_pp_init"
-         }
+          "name": "mgsv_pp_init",
+          "p": "r"
+         },
+         "p": "r"
         }
        },
        {
@@ -4864,25 +5184,32 @@
             "a": {
              "op": "local",
              "type": "f64",
-             "name": "opening"
+             "name": "opening",
+             "p": "r"
             },
             "b": {
              "op": "cur",
              "type": "f64",
-             "name": "prem_to_mgsv_pp"
-            }
+             "name": "prem_to_mgsv_pp",
+             "p": "r"
+            },
+            "p": "r"
            },
            "b": {
             "op": "cur",
             "type": "f64",
-            "name": "mgsv_wd_deduct_pp"
-           }
+            "name": "mgsv_wd_deduct_pp",
+            "p": "r"
+           },
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "mgsv_charge_pp"
-          }
+           "name": "mgsv_charge_pp",
+           "p": "r"
+          },
+          "p": "r"
          },
          "b": {
           "op": "add",
@@ -4890,19 +5217,24 @@
           "a": {
            "op": "const",
            "type": "f64",
-           "value": 1.0
+           "value": 1.0,
+           "p": "r"
           },
           "b": {
            "op": "const_ref",
            "type": "f64",
-           "name": "mgsv_rate_mth"
-          }
-         }
+           "name": "mgsv_rate_mth",
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "surr_benefit_pp",
@@ -4926,7 +5258,8 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "surr_value_pp"
+       "name": "surr_value_pp",
+       "p": "r"
       }
      },
      {
@@ -4935,7 +5268,8 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "mgsv_pp"
+       "name": "mgsv_pp",
+       "p": "r"
       }
      },
      {
@@ -4946,16 +5280,20 @@
        "a": {
         "op": "local",
         "type": "f64",
-        "name": "cash"
+        "name": "cash",
+        "p": "r"
        },
        "b": {
         "op": "local",
         "type": "f64",
-        "name": "guaranteed"
-       }
+        "name": "guaranteed",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "mort_rate",
@@ -4981,7 +5319,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -4998,12 +5337,14 @@
            "type": "i64",
            "name": "age"
           }
-         ]
+         ],
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "mort_rate_mth",
@@ -5022,7 +5363,8 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 1.0
+        "value": 1.0,
+        "p": "r"
        },
        "b": {
         "op": "pow",
@@ -5033,23 +5375,30 @@
          "a": {
           "op": "const",
           "type": "f64",
-          "value": 1.0
+          "value": 1.0,
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "mort_rate"
-         }
+          "name": "mort_rate",
+          "p": "r"
+         },
+         "p": "r"
         },
         "b": {
          "op": "const",
          "type": "f64",
-         "value": 0.08333333333333333
-        }
-       }
+         "value": 0.08333333333333333,
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "lapse_rate_base",
@@ -5084,7 +5433,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -5175,7 +5525,8 @@
             "x": {
              "op": "const",
              "type": "f64",
-             "value": 0.75
+             "value": 0.75,
+             "p": "r"
             }
            }
           ],
@@ -5185,7 +5536,8 @@
             "x": {
              "op": "const",
              "type": "f64",
-             "value": 0.01
+             "value": 0.01,
+             "p": "r"
             }
            }
           ]
@@ -5214,7 +5566,8 @@
             "x": {
              "op": "const",
              "type": "f64",
-             "value": 0.01
+             "value": 0.01,
+             "p": "r"
             }
            }
           ],
@@ -5250,7 +5603,8 @@
               "x": {
                "op": "const",
                "type": "f64",
-               "value": 0.75
+               "value": 0.75,
+               "p": "r"
               }
              }
             ],
@@ -5286,7 +5640,8 @@
                 "x": {
                  "op": "const",
                  "type": "f64",
-                 "value": 0.1
+                 "value": 0.1,
+                 "p": "r"
                 }
                }
               ],
@@ -5322,7 +5677,8 @@
                   "x": {
                    "op": "const",
                    "type": "f64",
-                   "value": 0.075
+                   "value": 0.075,
+                   "p": "r"
                   }
                  }
                 ],
@@ -5332,7 +5688,8 @@
                   "x": {
                    "op": "const",
                    "type": "f64",
-                   "value": 0.03
+                   "value": 0.03,
+                   "p": "r"
                   }
                  }
                 ]
@@ -5347,7 +5704,8 @@
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "lapse_dyn_rate",
@@ -5386,7 +5744,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -5397,7 +5756,8 @@
         "x": {
          "op": "cur",
          "type": "f64",
-         "name": "surr_benefit_pp"
+         "name": "surr_benefit_pp",
+         "p": "r"
         }
        },
        {
@@ -5406,7 +5766,8 @@
         "x": {
          "op": "cur",
          "type": "f64",
-         "name": "av_pp"
+         "name": "av_pp",
+         "p": "r"
         }
        },
        {
@@ -5417,12 +5778,14 @@
          "a": {
           "op": "local",
           "type": "f64",
-          "name": "account"
+          "name": "account",
+          "p": "r"
          },
          "b": {
           "op": "const",
           "type": "f64",
-          "value": 0.0
+          "value": 0.0,
+          "p": "r"
          }
         },
         "then": [
@@ -5441,7 +5804,8 @@
            "a": {
             "op": "const",
             "type": "f64",
-            "value": 1.0
+            "value": 1.0,
+            "p": "r"
            },
            "b": {
             "op": "div_checked",
@@ -5449,14 +5813,18 @@
             "a": {
              "op": "local",
              "type": "f64",
-             "name": "benefit"
+             "name": "benefit",
+             "p": "r"
             },
             "b": {
              "op": "local",
              "type": "f64",
-             "name": "account"
-            }
-           }
+             "name": "account",
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
           }
          },
          {
@@ -5473,7 +5841,8 @@
              "type": "i64"
             },
             "args": [],
-            "cached": true
+            "cached": true,
+            "p": "r"
            },
            "b": {
             "op": "max",
@@ -5481,7 +5850,8 @@
             "a": {
              "op": "const",
              "type": "f64",
-             "value": 0.0
+             "value": 0.0,
+             "p": "r"
             },
             "b": {
              "op": "sub",
@@ -5489,7 +5859,8 @@
              "a": {
               "op": "const",
               "type": "f64",
-              "value": 1.0
+              "value": 1.0,
+              "p": "r"
              },
              "b": {
               "op": "mul",
@@ -5497,23 +5868,30 @@
               "a": {
                "op": "const",
                "type": "f64",
-               "value": 5.0
+               "value": 5.0,
+               "p": "r"
               },
               "b": {
                "op": "local",
                "type": "f64",
-               "name": "haircut"
-              }
-             }
-            }
-           }
+               "name": "haircut",
+               "p": "r"
+              },
+              "p": "r"
+             },
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
           }
          }
         ]
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "mva_lapse_factor_at",
@@ -5535,16 +5913,20 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 0.35
+        "value": 0.35,
+        "p": "r"
        },
        "b": {
         "op": "const",
         "type": "f64",
-        "value": 1.0
-       }
+        "value": 1.0,
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "lapse_rate",
@@ -5575,7 +5957,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -5592,13 +5975,16 @@
           "a": {
            "op": "cur",
            "type": "f64",
-           "name": "lapse_rate_base"
+           "name": "lapse_rate_base",
+           "p": "r"
           },
           "b": {
            "op": "const_ref",
            "type": "f64",
-           "name": "gmir_factor"
-          }
+           "name": "gmir_factor",
+           "p": "r"
+          },
+          "p": "r"
          },
          "b": {
           "op": "mul",
@@ -5606,14 +5992,18 @@
           "a": {
            "op": "cur",
            "type": "f64",
-           "name": "lapse_dyn_rate"
+           "name": "lapse_dyn_rate",
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "mva_lapse_factor_at"
-          }
-         }
+           "name": "mva_lapse_factor_at",
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        },
        {
@@ -5624,7 +6014,8 @@
          "a": {
           "op": "const",
           "type": "f64",
-          "value": 0.9
+          "value": 0.9,
+          "p": "r"
          },
          "b": {
           "op": "max",
@@ -5632,19 +6023,24 @@
           "a": {
            "op": "const",
            "type": "f64",
-           "value": 0.005
+           "value": 0.005,
+           "p": "r"
           },
           "b": {
            "op": "local",
            "type": "f64",
-           "name": "rate"
-          }
-         }
+           "name": "rate",
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "lapse_rate_mth",
@@ -5663,7 +6059,8 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 1.0
+        "value": 1.0,
+        "p": "r"
        },
        "b": {
         "op": "pow",
@@ -5674,23 +6071,30 @@
          "a": {
           "op": "const",
           "type": "f64",
-          "value": 1.0
+          "value": 1.0,
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "lapse_rate"
-         }
+          "name": "lapse_rate",
+          "p": "r"
+         },
+         "p": "r"
         },
         "b": {
          "op": "const",
          "type": "f64",
-         "value": 0.08333333333333333
-        }
-       }
+         "value": 0.08333333333333333,
+         "p": "r"
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "annuitization_rate",
@@ -5714,16 +6118,20 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 0.01
+        "value": 0.01,
+        "p": "r"
        },
        "b": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
-       }
+        "value": 0.0,
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_new_biz",
@@ -5756,16 +6164,20 @@
        "a": {
         "op": "const_ref",
         "type": "f64",
-        "name": "policy_count"
+        "name": "policy_count",
+        "p": "r"
        },
        "b": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
-       }
+        "value": 0.0,
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_if_at_BEF_NB",
@@ -5793,7 +6205,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -5819,7 +6232,8 @@
           "x": {
            "op": "const_ref",
            "type": "f64",
-           "name": "pols_if_init"
+           "name": "pols_if_init",
+           "p": "r"
           }
          }
         ],
@@ -5855,7 +6269,8 @@
                  "value": 1
                 }
                },
-               "shift": 0
+               "shift": 0,
+               "p": "r"
               },
               "b": {
                "op": "hist",
@@ -5874,8 +6289,10 @@
                  "value": 1
                 }
                },
-               "shift": 0
-              }
+               "shift": 0,
+               "p": "r"
+              },
+              "p": "r"
              },
              "b": {
               "op": "sub",
@@ -5883,7 +6300,8 @@
               "a": {
                "op": "const",
                "type": "f64",
-               "value": 1.0
+               "value": 1.0,
+               "p": "r"
               },
               "b": {
                "op": "hist",
@@ -5902,9 +6320,12 @@
                  "value": 1
                 }
                },
-               "shift": 0
-              }
-             }
+               "shift": 0,
+               "p": "r"
+              },
+              "p": "r"
+             },
+             "p": "r"
             },
             "b": {
              "op": "sub",
@@ -5912,7 +6333,8 @@
              "a": {
               "op": "const",
               "type": "f64",
-              "value": 1.0
+              "value": 1.0,
+              "p": "r"
              },
              "b": {
               "op": "hist",
@@ -5931,9 +6353,12 @@
                 "value": 1
                }
               },
-              "shift": 0
-             }
-            }
+              "shift": 0,
+              "p": "r"
+             },
+             "p": "r"
+            },
+            "p": "r"
            },
            "b": {
             "op": "sub",
@@ -5941,7 +6366,8 @@
             "a": {
              "op": "const",
              "type": "f64",
-             "value": 1.0
+             "value": 1.0,
+             "p": "r"
             },
             "b": {
              "op": "hist",
@@ -5960,16 +6386,20 @@
                "value": 1
               }
              },
-             "shift": 0
-            }
-           }
+             "shift": 0,
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
           }
          }
         ]
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_if_at_BEF_DECR",
@@ -5986,16 +6416,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "pols_if_at_BEF_NB"
+        "name": "pols_if_at_BEF_NB",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "pols_new_biz"
-       }
+        "name": "pols_new_biz",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_if",
@@ -6009,10 +6443,12 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "pols_if_at_BEF_DECR"
+       "name": "pols_if_at_BEF_DECR",
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_if_at_AFT_DECR",
@@ -6043,7 +6479,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -6054,7 +6491,8 @@
         "x": {
          "op": "cur",
          "type": "f64",
-         "name": "pols_if_at_BEF_DECR"
+         "name": "pols_if_at_BEF_DECR",
+         "p": "r"
         }
        },
        {
@@ -6066,7 +6504,8 @@
          "a": {
           "op": "local",
           "type": "f64",
-          "name": "pols"
+          "name": "pols",
+          "p": "r"
          },
          "b": {
           "op": "sub",
@@ -6074,14 +6513,18 @@
           "a": {
            "op": "const",
            "type": "f64",
-           "value": 1.0
+           "value": 1.0,
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "annuitization_rate"
-          }
-         }
+           "name": "annuitization_rate",
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        },
        {
@@ -6093,7 +6536,8 @@
          "a": {
           "op": "local",
           "type": "f64",
-          "name": "pols"
+          "name": "pols",
+          "p": "r"
          },
          "b": {
           "op": "sub",
@@ -6101,14 +6545,18 @@
           "a": {
            "op": "const",
            "type": "f64",
-           "value": 1.0
+           "value": 1.0,
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "mort_rate_mth"
-          }
-         }
+           "name": "mort_rate_mth",
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        },
        {
@@ -6119,7 +6567,8 @@
          "a": {
           "op": "local",
           "type": "f64",
-          "name": "pols"
+          "name": "pols",
+          "p": "r"
          },
          "b": {
           "op": "sub",
@@ -6127,19 +6576,24 @@
           "a": {
            "op": "const",
            "type": "f64",
-           "value": 1.0
+           "value": 1.0,
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "lapse_rate_mth"
-          }
-         }
+           "name": "lapse_rate_mth",
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_if_at_BEF_LAPSE",
@@ -6170,7 +6624,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -6181,7 +6636,8 @@
         "x": {
          "op": "cur",
          "type": "f64",
-         "name": "pols_if_at_BEF_DECR"
+         "name": "pols_if_at_BEF_DECR",
+         "p": "r"
         }
        },
        {
@@ -6193,7 +6649,8 @@
          "a": {
           "op": "local",
           "type": "f64",
-          "name": "pols"
+          "name": "pols",
+          "p": "r"
          },
          "b": {
           "op": "sub",
@@ -6201,14 +6658,18 @@
           "a": {
            "op": "const",
            "type": "f64",
-           "value": 1.0
+           "value": 1.0,
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "annuitization_rate"
-          }
-         }
+           "name": "annuitization_rate",
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        },
        {
@@ -6220,7 +6681,8 @@
          "a": {
           "op": "local",
           "type": "f64",
-          "name": "pols"
+          "name": "pols",
+          "p": "r"
          },
          "b": {
           "op": "sub",
@@ -6228,14 +6690,18 @@
           "a": {
            "op": "const",
            "type": "f64",
-           "value": 1.0
+           "value": 1.0,
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "mort_rate_mth"
-          }
-         }
+           "name": "mort_rate_mth",
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        },
        {
@@ -6243,12 +6709,14 @@
         "x": {
          "op": "local",
          "type": "f64",
-         "name": "pols"
+         "name": "pols",
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_if_at_BEF_MORT",
@@ -6279,7 +6747,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -6290,7 +6759,8 @@
         "x": {
          "op": "cur",
          "type": "f64",
-         "name": "pols_if_at_BEF_DECR"
+         "name": "pols_if_at_BEF_DECR",
+         "p": "r"
         }
        },
        {
@@ -6302,7 +6772,8 @@
          "a": {
           "op": "local",
           "type": "f64",
-          "name": "pols"
+          "name": "pols",
+          "p": "r"
          },
          "b": {
           "op": "sub",
@@ -6310,14 +6781,18 @@
           "a": {
            "op": "const",
            "type": "f64",
-           "value": 1.0
+           "value": 1.0,
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "annuitization_rate"
-          }
-         }
+           "name": "annuitization_rate",
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        },
        {
@@ -6325,12 +6800,14 @@
         "x": {
          "op": "local",
          "type": "f64",
-         "name": "pols"
+         "name": "pols",
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_annuitization",
@@ -6356,7 +6833,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -6369,18 +6847,22 @@
          "a": {
           "op": "cur",
           "type": "f64",
-          "name": "pols_if_at_BEF_DECR"
+          "name": "pols_if_at_BEF_DECR",
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "annuitization_rate"
-         }
+          "name": "annuitization_rate",
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_death",
@@ -6406,7 +6888,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -6419,18 +6902,22 @@
          "a": {
           "op": "cur",
           "type": "f64",
-          "name": "pols_if_at_BEF_MORT"
+          "name": "pols_if_at_BEF_MORT",
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "mort_rate_mth"
-         }
+          "name": "mort_rate_mth",
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_lapse",
@@ -6456,7 +6943,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -6469,18 +6957,22 @@
          "a": {
           "op": "cur",
           "type": "f64",
-          "name": "pols_if_at_BEF_LAPSE"
+          "name": "pols_if_at_BEF_LAPSE",
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "lapse_rate_mth"
-         }
+          "name": "lapse_rate_mth",
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_maturity",
@@ -6520,7 +7012,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -6530,12 +7023,14 @@
         "x": {
          "op": "cur",
          "type": "f64",
-         "name": "pols_if_at_AFT_DECR"
+         "name": "pols_if_at_AFT_DECR",
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_decr_ANNUITIZATION",
@@ -6549,10 +7044,12 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "pols_annuitization"
+       "name": "pols_annuitization",
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_decr_DEATH",
@@ -6566,10 +7063,12 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "pols_death"
+       "name": "pols_death",
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_decr_LAPSE",
@@ -6583,10 +7082,12 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "pols_lapse"
+       "name": "pols_lapse",
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "pols_decr_MATURITY",
@@ -6600,10 +7101,12 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "pols_maturity"
+       "name": "pols_maturity",
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "annuitization_pp",
@@ -6627,7 +7130,8 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "av_pp_at_BEF_INV"
+       "name": "av_pp_at_BEF_INV",
+       "p": "r"
       }
      },
      {
@@ -6643,7 +7147,8 @@
         "x": {
          "op": "local",
          "type": "f64",
-         "name": "account"
+         "name": "account",
+         "p": "r"
         }
        }
       ],
@@ -6665,7 +7170,8 @@
           "a": {
            "op": "const",
            "type": "f64",
-           "value": 0.0
+           "value": 0.0,
+           "p": "r"
           },
           "b": {
            "op": "sub",
@@ -6673,20 +7179,26 @@
            "a": {
             "op": "local",
             "type": "f64",
-            "name": "account"
+            "name": "account",
+            "p": "r"
            },
            "b": {
             "op": "cur",
             "type": "f64",
-            "name": "free_wd_remain"
-           }
-          }
+            "name": "free_wd_remain",
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
          },
          "b": {
           "op": "local",
           "type": "f64",
-          "name": "account"
-         }
+          "name": "account",
+          "p": "r"
+         },
+         "p": "r"
         }
        },
        {
@@ -6697,7 +7209,8 @@
          "a": {
           "op": "local",
           "type": "f64",
-          "name": "account"
+          "name": "account",
+          "p": "r"
          },
          "b": {
           "op": "mul",
@@ -6705,19 +7218,24 @@
           "a": {
            "op": "cur",
            "type": "f64",
-           "name": "surr_charge_rate"
+           "name": "surr_charge_rate",
+           "p": "r"
           },
           "b": {
            "op": "local",
            "type": "f64",
-           "name": "excess"
-          }
-         }
+           "name": "excess",
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "claim_pp_ANNUITIZATION",
@@ -6731,10 +7249,12 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "annuitization_pp"
+       "name": "annuitization_pp",
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "claim_pp_DEATH",
@@ -6758,7 +7278,8 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "av_pp"
+       "name": "av_pp",
+       "p": "r"
       }
      },
      {
@@ -6767,7 +7288,8 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "surr_benefit_pp"
+       "name": "surr_benefit_pp",
+       "p": "r"
       }
      },
      {
@@ -6778,16 +7300,20 @@
        "a": {
         "op": "local",
         "type": "f64",
-        "name": "account"
+        "name": "account",
+        "p": "r"
        },
        "b": {
         "op": "local",
         "type": "f64",
-        "name": "benefit"
-       }
+        "name": "benefit",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "claim_pp_LAPSE",
@@ -6801,10 +7327,12 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "surr_benefit_pp"
+       "name": "surr_benefit_pp",
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "claim_pp_MATURITY",
@@ -6828,7 +7356,8 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "av_pp"
+       "name": "av_pp",
+       "p": "r"
       }
      },
      {
@@ -6837,7 +7366,8 @@
       "x": {
        "op": "cur",
        "type": "f64",
-       "name": "mgsv_pp"
+       "name": "mgsv_pp",
+       "p": "r"
       }
      },
      {
@@ -6848,16 +7378,20 @@
        "a": {
         "op": "local",
         "type": "f64",
-        "name": "account"
+        "name": "account",
+        "p": "r"
        },
        "b": {
         "op": "local",
         "type": "f64",
-        "name": "guaranteed"
-       }
+        "name": "guaranteed",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "premiums",
@@ -6874,16 +7408,20 @@
        "a": {
         "op": "const_ref",
         "type": "f64",
-        "name": "premium_pp"
+        "name": "premium_pp",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "pols_new_biz"
-       }
+        "name": "pols_new_biz",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "withdrawals",
@@ -6909,7 +7447,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -6922,18 +7461,22 @@
          "a": {
           "op": "cur",
           "type": "f64",
-          "name": "wd_payment_pp"
+          "name": "wd_payment_pp",
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "pols_if"
-         }
+          "name": "pols_if",
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "claims_ANNUITIZATION",
@@ -6950,16 +7493,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "claim_pp_ANNUITIZATION"
+        "name": "claim_pp_ANNUITIZATION",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "pols_decr_ANNUITIZATION"
-       }
+        "name": "pols_decr_ANNUITIZATION",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "claims_DEATH",
@@ -6976,16 +7523,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "claim_pp_DEATH"
+        "name": "claim_pp_DEATH",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "pols_decr_DEATH"
-       }
+        "name": "pols_decr_DEATH",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "claims_LAPSE",
@@ -7002,16 +7553,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "claim_pp_LAPSE"
+        "name": "claim_pp_LAPSE",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "pols_decr_LAPSE"
-       }
+        "name": "pols_decr_LAPSE",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "claims_MATURITY",
@@ -7028,16 +7583,20 @@
        "a": {
         "op": "cur",
         "type": "f64",
-        "name": "claim_pp_MATURITY"
+        "name": "claim_pp_MATURITY",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "pols_decr_MATURITY"
-       }
+        "name": "pols_decr_MATURITY",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "claims_ALL",
@@ -7060,28 +7619,36 @@
          "a": {
           "op": "cur",
           "type": "f64",
-          "name": "claims_DEATH"
+          "name": "claims_DEATH",
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "claims_LAPSE"
-         }
+          "name": "claims_LAPSE",
+          "p": "r"
+         },
+         "p": "r"
         },
         "b": {
          "op": "cur",
          "type": "f64",
-         "name": "claims_ANNUITIZATION"
-        }
+         "name": "claims_ANNUITIZATION",
+         "p": "r"
+        },
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "claims_MATURITY"
-       }
+        "name": "claims_MATURITY",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "commissions",
@@ -7098,16 +7665,20 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 0.02
+        "value": 0.02,
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "premiums"
-       }
+        "name": "premiums",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "premium_taxes",
@@ -7124,16 +7695,20 @@
        "a": {
         "op": "const_ref",
         "type": "f64",
-        "name": "premium_tax_rate"
+        "name": "premium_tax_rate",
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "premiums"
-       }
+        "name": "premiums",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "inflation_factor",
@@ -7150,7 +7725,8 @@
        "a": {
         "op": "const",
         "type": "f64",
-        "value": 1.025
+        "value": 1.025,
+        "p": "r"
        },
        "b": {
         "op": "cast",
@@ -7167,11 +7743,14 @@
           "type": "i64",
           "value": 12
          }
-        }
-       }
+        },
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "expenses",
@@ -7206,7 +7785,8 @@
         "x": {
          "op": "const",
          "type": "f64",
-         "value": 0.0
+         "value": 0.0,
+         "p": "r"
         }
        }
       ],
@@ -7220,13 +7800,16 @@
          "a": {
           "op": "const",
           "type": "f64",
-          "value": 0.0
+          "value": 0.0,
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "pols_new_biz"
-         }
+          "name": "pols_new_biz",
+          "p": "r"
+         },
+         "p": "r"
         }
        },
        {
@@ -7238,13 +7821,16 @@
          "a": {
           "op": "const",
           "type": "f64",
-          "value": 4.166666666666667
+          "value": 4.166666666666667,
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "inflation_factor"
-         }
+          "name": "inflation_factor",
+          "p": "r"
+         },
+         "p": "r"
         }
        },
        {
@@ -7255,7 +7841,8 @@
          "a": {
           "op": "local",
           "type": "f64",
-          "name": "acquisition"
+          "name": "acquisition",
+          "p": "r"
          },
          "b": {
           "op": "mul",
@@ -7263,19 +7850,24 @@
           "a": {
            "op": "local",
            "type": "f64",
-           "name": "maintenance"
+           "name": "maintenance",
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "pols_if"
-          }
-         }
+           "name": "pols_if",
+           "p": "r"
+          },
+          "p": "r"
+         },
+         "p": "r"
         }
        }
       ]
      }
-    ]
+    ],
+    "p": "r"
    },
    {
     "name": "net_cf",
@@ -7304,40 +7896,52 @@
            "a": {
             "op": "cur",
             "type": "f64",
-            "name": "premiums"
+            "name": "premiums",
+            "p": "r"
            },
            "b": {
             "op": "cur",
             "type": "f64",
-            "name": "withdrawals"
-           }
+            "name": "withdrawals",
+            "p": "r"
+           },
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
-           "name": "claims_ALL"
-          }
+           "name": "claims_ALL",
+           "p": "r"
+          },
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
-          "name": "commissions"
-         }
+          "name": "commissions",
+          "p": "r"
+         },
+         "p": "r"
         },
         "b": {
          "op": "cur",
          "type": "f64",
-         "name": "expenses"
-        }
+         "name": "expenses",
+         "p": "r"
+        },
+        "p": "r"
        },
        "b": {
         "op": "cur",
         "type": "f64",
-        "name": "premium_taxes"
-       }
+        "name": "premium_taxes",
+        "p": "r"
+       },
+       "p": "r"
       }
      }
-    ]
+    ],
+    "p": "r"
    }
   ]
  },
@@ -7368,7 +7972,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "is_active",
@@ -7429,7 +8034,8 @@
       ]
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "duration",
@@ -7464,7 +8070,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "policy_year",
@@ -7499,7 +8106,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "gp_index",
@@ -7552,7 +8160,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "gp_start_month",
@@ -7605,7 +8214,8 @@
       }
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "in_gp_window",
@@ -7784,7 +8394,8 @@
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "redeclare_month",
@@ -7921,7 +8532,8 @@
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "scenario_rate_MARKET_RATE",
@@ -8016,12 +8628,14 @@
           "type": "i64",
           "name": "m"
          }
-        ]
+        ],
+        "p": "r"
        }
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "scenario_rate_MVA_REF_YIELD",
@@ -8116,12 +8730,14 @@
           "type": "i64",
           "name": "m"
          }
-        ]
+        ],
+        "p": "r"
        }
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "market_rate",
@@ -8144,10 +8760,12 @@
        "type": "i64"
       },
       "args": [],
-      "cached": true
+      "cached": true,
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "mva_ref_yield",
@@ -8170,10 +8788,12 @@
        "type": "i64"
       },
       "args": [],
-      "cached": true
+      "cached": true,
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "credit_rate",
@@ -8221,7 +8841,8 @@
        "x": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
+        "value": 0.0,
+        "p": "r"
        }
       }
      ],
@@ -8263,7 +8884,8 @@
          "x": {
           "op": "const_ref",
           "type": "f64",
-          "name": "declared_rate_initial"
+          "name": "declared_rate_initial",
+          "p": "r"
          }
         }
        ],
@@ -8314,7 +8936,8 @@
            "x": {
             "op": "const_ref",
             "type": "f64",
-            "name": "credit_rate_init"
+            "name": "credit_rate_init",
+            "p": "r"
            }
           }
          ],
@@ -8325,7 +8948,8 @@
            "x": {
             "op": "const_ref",
             "type": "f64",
-            "name": "gmir"
+            "name": "gmir",
+            "p": "r"
            }
           },
           {
@@ -8344,13 +8968,16 @@
               "name": "m"
              },
              "args": [],
-             "cached": false
+             "cached": false,
+             "p": "r"
             },
             "b": {
              "op": "const",
              "type": "f64",
-             "value": 0.0
-            }
+             "value": 0.0,
+             "p": "r"
+            },
+            "p": "r"
            }
           },
           {
@@ -8361,13 +8988,16 @@
             "a": {
              "op": "local",
              "type": "f64",
-             "name": "floor_rate"
+             "name": "floor_rate",
+             "p": "r"
             },
             "b": {
              "op": "local",
              "type": "f64",
-             "name": "renewal"
-            }
+             "name": "renewal",
+             "p": "r"
+            },
+            "p": "r"
            }
           }
          ]
@@ -8376,7 +9006,8 @@
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "credit_rate_mth",
@@ -8402,7 +9033,8 @@
         "a": {
          "op": "const",
          "type": "f64",
-         "value": 1.0
+         "value": 1.0,
+         "p": "r"
         },
         "b": {
          "op": "call_pure",
@@ -8413,23 +9045,30 @@
           "type": "i64"
          },
          "args": [],
-         "cached": true
-        }
+         "cached": true,
+         "p": "r"
+        },
+        "p": "r"
        },
        "b": {
         "op": "const",
         "type": "f64",
-        "value": 0.08333333333333333
-       }
+        "value": 0.08333333333333333,
+        "p": "r"
+       },
+       "p": "r"
       },
       "b": {
        "op": "const",
        "type": "f64",
-       "value": 1.0
-      }
+       "value": 1.0,
+       "p": "r"
+      },
+      "p": "r"
      }
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "mva_term_years",
@@ -8564,7 +9203,8 @@
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "mva_term",
@@ -8608,7 +9248,8 @@
        "x": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
+        "value": 0.0,
+        "p": "r"
        }
       }
      ],
@@ -8670,7 +9311,8 @@
          "x": {
           "op": "const",
           "type": "f64",
-          "value": 0.0
+          "value": 0.0,
+          "p": "r"
          }
         }
        ],
@@ -8732,13 +9374,16 @@
              "op": "local",
              "type": "i64",
              "name": "months_to_year_end"
-            }
+            },
+            "p": "r"
            },
            "b": {
             "op": "const",
             "type": "f64",
-            "value": 12.0
-           }
+            "value": 12.0,
+            "p": "r"
+           },
+           "p": "r"
           },
           "b": {
            "op": "cast",
@@ -8753,15 +9398,18 @@
             },
             "args": [],
             "cached": false
-           }
-          }
+           },
+           "p": "r"
+          },
+          "p": "r"
          }
         }
        ]
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "mva_in_force",
@@ -8819,12 +9467,14 @@
             "type": "i64"
            },
            "args": [],
-           "cached": false
+           "cached": false,
+           "p": "r"
           },
           "b": {
            "op": "const",
            "type": "f64",
-           "value": 0.0
+           "value": 0.0,
+           "p": "r"
           }
          },
          {
@@ -8847,7 +9497,8 @@
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "mva_ref_yield_locked",
@@ -8887,7 +9538,8 @@
        "x": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
+        "value": 0.0,
+        "p": "r"
        }
       }
      ],
@@ -8920,7 +9572,8 @@
          "x": {
           "op": "const_ref",
           "type": "f64",
-          "name": "mva_ref_yield_at_issue"
+          "name": "mva_ref_yield_at_issue",
+          "p": "r"
          }
         }
        ],
@@ -8978,20 +9631,24 @@
             "name": "m"
            },
            "args": [],
-           "cached": false
+           "cached": false,
+           "p": "r"
           },
           "b": {
            "op": "const_ref",
            "type": "f64",
-           "name": "mva_ref_yield_locked_init"
-          }
+           "name": "mva_ref_yield_locked_init",
+           "p": "r"
+          },
+          "p": "r"
          }
         }
        ]
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "mva_duration_factor",
@@ -9051,7 +9708,8 @@
        "x": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
+        "value": 0.0,
+        "p": "r"
        }
       }
      ],
@@ -9074,12 +9732,14 @@
            "type": "i64"
           },
           "args": [],
-          "cached": true
+          "cached": true,
+          "p": "r"
          },
          "b": {
           "op": "const",
           "type": "f64",
-          "value": 0.06
+          "value": 0.06,
+          "p": "r"
          }
         },
         "a": {
@@ -9106,7 +9766,8 @@
          "type": "i64"
         },
         "args": [],
-        "cached": false
+        "cached": false,
+        "p": "r"
        }
       },
       {
@@ -9168,7 +9829,8 @@
             "type": "i64",
             "name": "column"
            }
-          ]
+          ],
+          "p": "r"
          }
         }
        ],
@@ -9192,7 +9854,8 @@
             "type": "i64",
             "name": "column"
            }
-          ]
+          ],
+          "p": "r"
          }
         },
         {
@@ -9223,7 +9886,8 @@
             "type": "i64",
             "name": "column"
            }
-          ]
+          ],
+          "p": "r"
          }
         },
         {
@@ -9234,7 +9898,8 @@
           "a": {
            "op": "local",
            "type": "f64",
-           "name": "f0"
+           "name": "f0",
+           "p": "r"
           },
           "b": {
            "op": "mul",
@@ -9245,13 +9910,16 @@
             "a": {
              "op": "local",
              "type": "f64",
-             "name": "f1"
+             "name": "f1",
+             "p": "r"
             },
             "b": {
              "op": "local",
              "type": "f64",
-             "name": "f0"
-            }
+             "name": "f0",
+             "p": "r"
+            },
+            "p": "r"
            },
            "b": {
             "op": "sub",
@@ -9259,7 +9927,8 @@
             "a": {
              "op": "local",
              "type": "f64",
-             "name": "years"
+             "name": "years",
+             "p": "r"
             },
             "b": {
              "op": "cast",
@@ -9268,17 +9937,22 @@
               "op": "local",
               "type": "i64",
               "name": "lower"
-             }
-            }
-           }
-          }
+             },
+             "p": "r"
+            },
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
          }
         }
        ]
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "mva_rate",
@@ -9322,7 +9996,8 @@
        "x": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
+        "value": 0.0,
+        "p": "r"
        }
       }
      ],
@@ -9352,7 +10027,8 @@
              "type": "i64"
             },
             "args": [],
-            "cached": true
+            "cached": true,
+            "p": "r"
            },
            "b": {
             "op": "call_pure",
@@ -9363,8 +10039,10 @@
              "type": "i64"
             },
             "args": [],
-            "cached": true
-           }
+            "cached": true,
+            "p": "r"
+           },
+           "p": "r"
           },
           "b": {
            "op": "call_pure",
@@ -9375,8 +10053,10 @@
             "type": "i64"
            },
            "args": [],
-           "cached": false
-          }
+           "cached": false,
+           "p": "r"
+          },
+          "p": "r"
          }
         }
        ],
@@ -9398,7 +10078,8 @@
             "a": {
              "op": "const",
              "type": "f64",
-             "value": 1.0
+             "value": 1.0,
+             "p": "r"
             },
             "b": {
              "op": "call_pure",
@@ -9409,8 +10090,10 @@
               "type": "i64"
              },
              "args": [],
-             "cached": true
-            }
+             "cached": true,
+             "p": "r"
+            },
+            "p": "r"
            }
           },
           {
@@ -9425,7 +10108,8 @@
              "a": {
               "op": "const",
               "type": "f64",
-              "value": 1.0
+              "value": 1.0,
+              "p": "r"
              },
              "b": {
               "op": "call_pure",
@@ -9436,14 +10120,18 @@
                "type": "i64"
               },
               "args": [],
-              "cached": true
-             }
+              "cached": true,
+              "p": "r"
+             },
+             "p": "r"
             },
             "b": {
              "op": "const",
              "type": "f64",
-             "value": 0.0025
-            }
+             "value": 0.0025,
+             "p": "r"
+            },
+            "p": "r"
            }
           },
           {
@@ -9454,12 +10142,14 @@
             "a": {
              "op": "local",
              "type": "f64",
-             "name": "current"
+             "name": "current",
+             "p": "r"
             },
             "b": {
              "op": "const",
              "type": "f64",
-             "value": 0.0
+             "value": 0.0,
+             "p": "r"
             }
            },
            "then": [
@@ -9483,13 +10173,16 @@
                 "a": {
                  "op": "local",
                  "type": "f64",
-                 "name": "locked"
+                 "name": "locked",
+                 "p": "r"
                 },
                 "b": {
                  "op": "local",
                  "type": "f64",
-                 "name": "current"
-                }
+                 "name": "current",
+                 "p": "r"
+                },
+                "p": "r"
                },
                "b": {
                 "op": "call_pure",
@@ -9500,14 +10193,18 @@
                  "type": "i64"
                 },
                 "args": [],
-                "cached": false
-               }
+                "cached": false,
+                "p": "r"
+               },
+               "p": "r"
               },
               "b": {
                "op": "const",
                "type": "f64",
-               "value": 1.0
-              }
+               "value": 1.0,
+               "p": "r"
+              },
+              "p": "r"
              }
             }
            ]
@@ -9539,7 +10236,8 @@
                  "type": "i64"
                 },
                 "args": [],
-                "cached": true
+                "cached": true,
+                "p": "r"
                },
                "b": {
                 "op": "call_pure",
@@ -9550,8 +10248,10 @@
                  "type": "i64"
                 },
                 "args": [],
-                "cached": true
-               }
+                "cached": true,
+                "p": "r"
+               },
+               "p": "r"
               },
               "b": {
                "op": "call_pure",
@@ -9562,8 +10262,10 @@
                 "type": "i64"
                },
                "args": [],
-               "cached": true
-              }
+               "cached": true,
+               "p": "r"
+              },
+              "p": "r"
              }
             }
            ],
@@ -9580,7 +10282,8 @@
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "lapse_dyn_exponent",
@@ -9615,7 +10318,8 @@
        "x": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
+        "value": 0.0,
+        "p": "r"
        }
       }
      ],
@@ -9648,7 +10352,8 @@
          "x": {
           "op": "const",
           "type": "f64",
-          "value": 2.0
+          "value": 2.0,
+          "p": "r"
          }
         }
        ],
@@ -9658,14 +10363,16 @@
          "x": {
           "op": "const",
           "type": "f64",
-          "value": 2.5
+          "value": 2.5,
+          "p": "r"
          }
         }
        ]
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "lapse_dyn_market",
@@ -9713,7 +10420,8 @@
        "x": {
         "op": "const",
         "type": "f64",
-        "value": 0.0
+        "value": 0.0,
+        "p": "r"
        }
       }
      ],
@@ -9730,7 +10438,8 @@
          "type": "i64"
         },
         "args": [],
-        "cached": true
+        "cached": true,
+        "p": "r"
        }
       },
       {
@@ -9745,7 +10454,8 @@
          "type": "i64"
         },
         "args": [],
-        "cached": true
+        "cached": true,
+        "p": "r"
        }
       },
       {
@@ -9760,7 +10470,8 @@
          "type": "i64"
         },
         "args": [],
-        "cached": false
+        "cached": false,
+        "p": "r"
        }
       },
       {
@@ -9771,12 +10482,14 @@
         "a": {
          "op": "local",
          "type": "f64",
-         "name": "cr"
+         "name": "cr",
+         "p": "r"
         },
         "b": {
          "op": "local",
          "type": "f64",
-         "name": "mr"
+         "name": "mr",
+         "p": "r"
         }
        },
        "then": [
@@ -9788,7 +10501,8 @@
           "a": {
            "op": "const",
            "type": "f64",
-           "value": -1.25
+           "value": -1.25,
+           "p": "r"
           },
           "b": {
            "op": "pow",
@@ -9799,20 +10513,26 @@
             "a": {
              "op": "local",
              "type": "f64",
-             "name": "cr"
+             "name": "cr",
+             "p": "r"
             },
             "b": {
              "op": "local",
              "type": "f64",
-             "name": "mr"
-            }
+             "name": "mr",
+             "p": "r"
+            },
+            "p": "r"
            },
            "b": {
             "op": "local",
             "type": "f64",
-            "name": "power"
-           }
-          }
+            "name": "power",
+            "p": "r"
+           },
+           "p": "r"
+          },
+          "p": "r"
          }
         }
        ],
@@ -9825,7 +10545,8 @@
           "a": {
            "op": "local",
            "type": "f64",
-           "name": "cr"
+           "name": "cr",
+           "p": "r"
           },
           "b": {
            "op": "sub",
@@ -9833,13 +10554,16 @@
            "a": {
             "op": "local",
             "type": "f64",
-            "name": "mr"
+            "name": "mr",
+            "p": "r"
            },
            "b": {
             "op": "const",
             "type": "f64",
-            "value": 0.005
-           }
+            "value": 0.005,
+            "p": "r"
+           },
+           "p": "r"
           }
          },
          "then": [
@@ -9848,7 +10572,8 @@
            "x": {
             "op": "const",
             "type": "f64",
-            "value": 0.0
+            "value": 0.0,
+            "p": "r"
            }
           }
          ],
@@ -9861,7 +10586,8 @@
             "a": {
              "op": "const",
              "type": "f64",
-             "value": 1.25
+             "value": 1.25,
+             "p": "r"
             },
             "b": {
              "op": "pow",
@@ -9875,26 +10601,34 @@
                "a": {
                 "op": "local",
                 "type": "f64",
-                "name": "mr"
+                "name": "mr",
+                "p": "r"
                },
                "b": {
                 "op": "const",
                 "type": "f64",
-                "value": 0.005
-               }
+                "value": 0.005,
+                "p": "r"
+               },
+               "p": "r"
               },
               "b": {
                "op": "local",
                "type": "f64",
-               "name": "cr"
-              }
+               "name": "cr",
+               "p": "r"
+              },
+              "p": "r"
              },
              "b": {
               "op": "local",
               "type": "f64",
-              "name": "power"
-             }
-            }
+              "name": "power",
+              "p": "r"
+             },
+             "p": "r"
+            },
+            "p": "r"
            }
           }
          ]
@@ -9903,7 +10637,8 @@
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   }
  ],
  "keyed_functions": [
@@ -10007,12 +10742,14 @@
           "type": "i64",
           "name": "a"
          }
-        ]
+        ],
+        "p": "r"
        }
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "free_wd_allow",
@@ -10110,7 +10847,8 @@
        "x": {
         "op": "const_ref",
         "type": "f64",
-        "name": "free_wd_allow_init"
+        "name": "free_wd_allow_init",
+        "p": "r"
        }
       }
      ],
@@ -10131,7 +10869,8 @@
           "a": {
            "op": "const_ref",
            "type": "f64",
-           "name": "free_wd_rate"
+           "name": "free_wd_rate",
+           "p": "r"
           },
           "b": {
            "op": "call_keyed",
@@ -10143,8 +10882,10 @@
              "type": "i64",
              "name": "y"
             }
-           ]
-          }
+           ],
+           "p": "r"
+          },
+          "p": "r"
          }
         }
        ],
@@ -10179,7 +10920,8 @@
              "x": {
               "op": "const",
               "type": "f64",
-              "value": 0.0
+              "value": 0.0,
+              "p": "r"
              }
             }
            ],
@@ -10231,13 +10973,16 @@
                  "value": 13
                 }
                },
-               "shift": 0
+               "shift": 0,
+               "p": "r"
               },
               "b": {
                "op": "const_ref",
                "type": "f64",
-               "name": "interest_credited_pp_prev_anniv_init"
-              }
+               "name": "interest_credited_pp_prev_anniv_init",
+               "p": "r"
+              },
+              "p": "r"
              }
             },
             {
@@ -10263,13 +11008,16 @@
                  "value": 1
                 }
                },
-               "shift": 0
+               "shift": 0,
+               "p": "r"
               },
               "b": {
                "op": "local",
                "type": "f64",
-               "name": "prior"
-              }
+               "name": "prior",
+               "p": "r"
+              },
+              "p": "r"
              }
             }
            ]
@@ -10286,7 +11034,8 @@
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "free_wd_base",
@@ -10319,7 +11068,8 @@
        "x": {
         "op": "const_ref",
         "type": "f64",
-        "name": "premium_pp"
+        "name": "premium_pp",
+        "p": "r"
        }
       }
      ],
@@ -10362,12 +11112,14 @@
           "name": "duration_mth_init"
          }
         },
-        "shift": 0
+        "shift": 0,
+        "p": "r"
        }
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   },
   {
    "name": "surr_charge_age_cap_at",
@@ -10427,7 +11179,8 @@
        "x": {
         "op": "const",
         "type": "f64",
-        "value": 1.0
+        "value": 1.0,
+        "p": "r"
        }
       }
      ],
@@ -10454,12 +11207,14 @@
            "name": "hi"
           }
          }
-        ]
+        ],
+        "p": "r"
        }
       }
      ]
     }
-   ]
+   ],
+   "p": "r"
   }
  ],
  "errors": {
@@ -10497,5 +11252,10 @@
   "script": "check_myga.py",
   "shipped_out": "myga_results.bin",
   "timing_out": "myga_totals.bin"
+ },
+ "precision": {
+  "double": [],
+  "evidence": "backends/PRECISION.md: float32 passes the precision test",
+  "builds": "f64: every floating value binary64; f32: every one binary32; mixed: binary32 except the double set; each floating node's mixed precision is its \"p\" (d or r)"
  }
 }

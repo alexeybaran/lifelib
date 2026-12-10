@@ -1,0 +1,25 @@
+# precision test, myga (backends/precision/precision_check.py, reference interpreter, double set from schedule/myga.json: [])
+## f32 against f64
+(i) monthly totals, shipped book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001
+(i) monthly totals, timing book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 8.18e-06, at claims_maturity, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 8.18e-06, at claims_maturity, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 2.16e-05, at mva_pp policy 10 month 369, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision myga: PASS
+## mixed against f64
+(i) monthly totals, shipped book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001
+(i) monthly totals, timing book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 8.18e-06, at claims_maturity, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 8.18e-06, at claims_maturity, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 2.16e-05, at mva_pp policy 10 month 369, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision myga: PASS
+## f64 against f64
+(i) monthly totals, shipped book: PASS  worst rel 0.00e+00, at None, limit 0.001
+(i) monthly totals, timing book: PASS  worst rel 0.00e+00, at None, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 0.00e+00, at None, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 0.00e+00, at None, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 0.00e+00, at None, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision myga: PASS

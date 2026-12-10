@@ -11,3 +11,4 @@ gpu/build-run/
 backends/reference/build/
 backends/results-*/*/tmp/
 backends/*/build/
+backends/precision/work/

@@ -41,8 +41,9 @@ def f2i(x):
 
 
 # ----------------------------------------------------------------------------- the built-in functions (Py.cs)
-def py_pow(iv, iw, st):
-    """float ** float with CPython's float_pow special cases; the core is the C library's pow (math.pow)."""
+def py_pow(iv, iw, st, f32=False):
+    """float ** float with CPython's float_pow special cases; the core is the C library's pow (math.pow), or in
+    binary32 the C library's powf (NumPy's float32 power)."""
     if iw == 0.0: return 1.0
     if iv != iv: return iv
     if iw != iw: return 1.0 if iv == 1.0 else iw
@@ -55,6 +56,9 @@ def py_pow(iv, iw, st):
         iv = -iv
         neg = math.fmod(abs(iw), 2.0) == 1.0
     if iv == 1.0: return -1.0 if neg else 1.0
+    if f32:
+        r = np.power(np.float32(iv), np.float32(iw))
+        return -r if neg else r
     try:
         r = math.pow(iv, iw)
     except OverflowError:
@@ -105,7 +109,13 @@ class Policy:
 
 
 class Interp:
-    def __init__(self, sched, input_dir):
+    def __init__(self, sched, input_dir, prec="f64", double=None):
+        """prec: f64 (every float is binary64), f32 (every float is binary32) or mixed (binary32 except the
+        schedule's precision.double, or `double` if given). BACKEND-SPEC section 2a."""
+        from precision import annotate
+        self.prec = prec
+        if prec == "mixed" or double is not None:
+            annotate(sched, double)
         self.S = sched
         self.dir = input_dir
         meta = json.load(open(os.path.join(input_dir, "data.json")))
@@ -124,21 +134,63 @@ class Interp:
                 a = np.fromfile(os.path.join(input_dir, "data", f["name"] + ".bin"),
                                 dtype="<f8" if m["dtype"] == "float64" else "<i8")
                 self.data[f["name"]] = [float(x) for x in a] if f["dtype"] == "f64" else [int(x) for x in a]
+        self.dfp = {f["name"]: self.var_fp(f["name"], f["name"] in set(sched.get("precision", {}).get("double", [])))
+                    for f in sched["inputs"]["fields"]}
+        for nm, fp in self.dfp.items():                      # data rounded to its precision once, on loading
+            if fp == 32 and self.fields[nm]["dtype"] == "f64":
+                v = self.data[nm]
+                self.data[nm] = [np.float32(x) for x in v] if isinstance(v, list) else np.float32(v)
         self.pure = {f["name"]: f for f in sched["pure_functions"]}
         self.keyed = {f["name"]: f for f in sched["keyed_functions"]}
         self.ring_of = {c["name"]: (c["ring_depth"], c["ring_size"]) for c in sched["month"]["cells"] if "ring_depth" in c}
         # every body compiled once into Python closures
         self.c_const = [(c["name"], self.body(c)) for c in sched["constants"]]
-        self.c_month = [(c["name"], c["delay"], self.body(c), self.ring_of.get(c["name"]), c["type"])
+        self.c_month = [(c["name"], c["delay"], self.body(c), self.ring_of.get(c["name"]), c["type"],
+                         self.to(self.bfp(c))(0.0) if c["type"] == "f64" else {"i64": 0, "bool": False}[c["type"]])
                         for c in sched["month"]["cells"]]
         self.c_pure = {nm: self.body(f) for nm, f in self.pure.items()}
+        # the discrete month cells (i64, bool): written per policy and month for the precision check
+        self.discrete = [c["name"] for c in sched["month"]["cells"] if c["type"] in ("i64", "bool")]
+        self.discrete_pos = {nm: j for j, nm in enumerate(self.discrete)}
         self.c_keyed = {nm: self.body(f) for nm, f in self.keyed.items()}
+
+    # ---- precision ----------------------------------------------------------------------------------------
+    def var_fp(self, name, declared_double):
+        return 64 if self.prec == "f64" or (self.prec == "mixed" and declared_double) else 32
+
+    def fp(self, n):
+        """64 or 32 for a floating node (None otherwise): its precision in this build."""
+        if n["type"] != "f64": return None
+        if self.prec == "f64": return 64
+        if self.prec == "f32": return 32
+        return 64 if n.get("p") == "d" else 32
+
+    def bfp(self, b):
+        if b["type"] != "f64": return None
+        if self.prec == "f64": return 64
+        if self.prec == "f32": return 32
+        return 64 if b.get("p") == "d" else 32
+
+    @staticmethod
+    def to(fp):
+        return float if fp == 64 else np.float32
+
+    def C(self, n, want):
+        """The closure of child n, converted to precision `want` if it is floating and differs."""
+        f = self.expr(n)
+        have = self.fp(n)
+        if have is None or want is None or have == want:
+            return f
+        cv = self.to(want)
+        return lambda st, env: cv(f(st, env))
 
     # ---- statements -------------------------------------------------------------------------------------
     def body(self, fn):
         """A function (st, t, params) -> value for one body: locals start at zero, statements run in order, the
         first return gives the value; raise sets the RAISE flag and gives zero of the body's type."""
-        zero = {"f64": 0.0, "i64": 0, "bool": False}
+        bfp = self.bfp(fn)
+        self._bfp = bfp
+        zero = {"f64": self.to(bfp or 64)(0.0), "i64": 0, "bool": False}
         local0 = {l["name"]: zero[l["type"]] for l in fn["locals"]}
         stmts = self.stmts(fn["stmts"])
         z = zero[fn["type"]]
@@ -165,8 +217,8 @@ class Interp:
 
     def stmt(self, s):
         k = s["s"]
-        if k == "let":
-            x, nm = self.expr(s["x"]), s["name"]
+        if k == "let":                                   # assignment: rounded once to the body's precision
+            x, nm = self.C(s["x"], self._bfp), s["name"]
             def f(st, env): env[0][nm] = x(st, env)
             return f
         if k == "set_param":
@@ -177,7 +229,7 @@ class Interp:
             c, a, b = self.expr(s["c"]), self.stmts(s["then"]), self.stmts(s["else"])
             return lambda st, env: a(st, env) if c(st, env) else b(st, env)
         if k == "return":
-            x = self.expr(s["x"])
+            x = self.C(s["x"], self._bfp)
             return lambda st, env: (x(st, env),)          # a 1-tuple: even a falsy value ends the body
         if k == "raise":
             cid = s["cell_id"]
@@ -192,9 +244,16 @@ class Interp:
     def expr(self, n):
         op, ty = n["op"], n["type"]
         E = self.expr
+        P = self.fp(n)                                   # this node's precision (None if not floating)
+        cv = self.to(P) if P else None
+
+        def F(k):                                        # a floating operand, converted to this node's precision
+            return self.C(n[k], P)
         if op == "const":
             v = n["value"]
-            if ty == "f64": v = float(v) if not isinstance(v, str) else {"nan": math.nan, "inf": math.inf, "-inf": -math.inf}[v]
+            if ty == "f64":
+                v = float(v) if not isinstance(v, str) else {"nan": math.nan, "inf": math.inf, "-inf": -math.inf}[v]
+                v = cv(v)                                # a literal is rounded to its operation's precision
             return lambda st, env: v
         if op == "local":
             nm = n["name"]; return lambda st, env: env[0][nm]
@@ -204,13 +263,13 @@ class Interp:
             return lambda st, env: env[2]
         if op == "cast":
             x, frm = E(n["x"]), n["x"]["type"]
-            if ty == "f64": return lambda st, env: float(x(st, env))            # bool -> 0.0/1.0, i64 -> nearest
+            if ty == "f64": return lambda st, env: cv(int(x(st, env)))          # bool -> 0/1, i64 -> nearest
             if ty == "i64":
-                if frm == "f64": return lambda st, env: f2i(x(st, env))
+                if frm == "f64": return lambda st, env: f2i(float(x(st, env)))
                 return lambda st, env: int(x(st, env))                          # bool -> 0/1
             raise ValueError("cast to bool is written as ne")
         if op in ("add", "sub", "mul"):
-            a, b = E(n["a"]), E(n["b"])
+            a, b = (F("a"), F("b")) if P else (E(n["a"]), E(n["b"]))
             if ty == "f64":
                 if op == "add": return lambda st, env: a(st, env) + b(st, env)
                 if op == "sub": return lambda st, env: a(st, env) - b(st, env)
@@ -219,19 +278,20 @@ class Interp:
             if op == "sub": return lambda st, env: wrap(a(st, env) - b(st, env))
             return lambda st, env: wrap(a(st, env) * b(st, env))
         if op == "div":
-            a, b = E(n["a"]), E(n["b"]); return lambda st, env: a(st, env) / b(st, env)
+            a, b = F("a"), F("b"); return lambda st, env: a(st, env) / b(st, env)
         if op == "div_checked":
-            a, b = E(n["a"]), E(n["b"])
+            a, b = F("a"), F("b")
+            z0 = cv(0.0)
             def f(st, env):
                 x, y = a(st, env), b(st, env)
                 if y == 0.0:
-                    st.err |= ERR["DIV0"]; return 0.0
+                    st.err |= ERR["DIV0"]; return z0
                 return x / y
             return f
         if op in ("floordiv", "mod"):
-            a, b = E(n["a"]), E(n["b"])
+            a, b = (F("a"), F("b")) if P else (E(n["a"]), E(n["b"]))
             fl = op == "floordiv"
-            zero = 0.0 if ty == "f64" else 0
+            zero = cv(0.0) if P else 0
             def f(st, env):
                 x, y = a(st, env), b(st, env)
                 if y == 0:
@@ -240,11 +300,14 @@ class Interp:
                 return wrap(r) if ty == "i64" else r
             return f
         if op == "pow":
+            if ty == "f64":
+                a, b = F("a"), F("b")
+                if P == 32: return lambda st, env: np.float32(py_pow(a(st, env), b(st, env), st, f32=True))
+                return lambda st, env: py_pow(a(st, env), b(st, env), st)
             a, b = E(n["a"]), E(n["b"])
-            if ty == "f64": return lambda st, env: py_pow(a(st, env), b(st, env), st)
             return lambda st, env: ipow(a(st, env), b(st, env), st)
         if op == "neg":
-            x = E(n["x"])
+            x = F("x") if P else E(n["x"])
             if ty == "f64": return lambda st, env: -x(st, env)
             return lambda st, env: wrap(-x(st, env))
         if op == "not":
@@ -264,33 +327,37 @@ class Interp:
                 return False
             return f
         if op in ("eq", "ne", "lt", "le", "gt", "ge"):
-            a, b = E(n["a"]), E(n["b"])
+            fa, fb = self.fp(n["a"]), self.fp(n["b"])
+            w = max(fa, fb) if fa and fb else None        # compared in the wider of the two precisions
+            a, b = self.C(n["a"], w), self.C(n["b"], w)
             return {"eq": lambda st, env: a(st, env) == b(st, env), "ne": lambda st, env: a(st, env) != b(st, env),
                     "lt": lambda st, env: a(st, env) < b(st, env), "le": lambda st, env: a(st, env) <= b(st, env),
                     "gt": lambda st, env: a(st, env) > b(st, env), "ge": lambda st, env: a(st, env) >= b(st, env)}[op]
         if op == "select":
-            c, a, b = E(n["c"]), E(n["a"]), E(n["b"])
+            c = E(n["c"])
+            a, b = (F("a"), F("b")) if P else (E(n["a"]), E(n["b"]))
             return lambda st, env: a(st, env) if c(st, env) else b(st, env)
         if op == "max":
-            a, b = E(n["a"]), E(n["b"])
+            a, b = (F("a"), F("b")) if P else (E(n["a"]), E(n["b"]))
             def f(st, env):
                 x, y = a(st, env), b(st, env)
                 return y if y > x else x
             return f
         if op == "min":
-            a, b = E(n["a"]), E(n["b"])
+            a, b = (F("a"), F("b")) if P else (E(n["a"]), E(n["b"]))
             def f(st, env):
                 x, y = a(st, env), b(st, env)
                 return y if y < x else x
             return f
         if op == "abs":
-            x = E(n["x"])
-            if ty == "f64": return lambda st, env: math.fabs(x(st, env))
+            x = F("x") if P else E(n["x"])
+            if ty == "f64": return lambda st, env: cv(math.fabs(x(st, env)))
             return lambda st, env: wrap(abs(x(st, env)))
         if op == "round_n":
-            x, k = E(n["x"]), E(n["n"]); return lambda st, env: round_n(x(st, env), k(st, env), st)
+            # computed in binary64 whatever the precision (as the GPU routes do), the result rounded to this node's
+            x, k = E(n["x"]), E(n["n"]); return lambda st, env: cv(round_n(float(x(st, env)), k(st, env), st))
         if op == "round_i":
-            x = E(n["x"]); return lambda st, env: round_i(x(st, env), st)
+            x = E(n["x"]); return lambda st, env: round_i(float(x(st, env)), st)
         if op == "data_scalar":
             v = self.data[n["name"]]; return lambda st, env: v
         if op == "data_policy":
@@ -353,31 +420,35 @@ class Interp:
         S, T = self.S, self.T
         st = Policy()
         st.row, st.k, st.cur, st.lz, st.err, st.err_cell = row, {}, {}, {}, 0, 0
-        st.ring = {nm: [{"f64": 0.0, "i64": 0, "bool": False}[ty]] * size
-                   for (nm, _, _, rs, ty) in self.c_month if rs for size in [rs[1]]}
+        st.ring = {nm: [z] * rs[1] for (nm, _, _, rs, ty, z) in self.c_month if rs}
         for nm, fn in self.c_const:                       # per-policy constants, in order, at month 0
             st.k[nm] = fn(st, 0, {})
         hz = st.k[S["horizon"]["constant"]]
-        L = 0 if st.err else (f2i(hz) if isinstance(hz, float) else int(hz))
+        L = 0 if st.err else (f2i(float(hz)) if S["horizon"]["type"] == "f64" else int(hz))
         if L > T:
             st.err |= ERR["HORIZON"]; L = T
         st.L = L
         out = [[0.0] * T for _ in self.Q]
+        dpos = self.discrete_pos
+        disc = [[0] * T for _ in dpos]
         dmax = S["month"]["max_delay"]
         zero = {"f64": 0.0, "i64": 0, "bool": False}
         qcell = [(q["index"], q["cell"], q["delay"]) for q in S["quantities"]]
         for t0 in range(L + dmax):
-            for nm, dl, fn, rs, ty in self.c_month:
+            for nm, dl, fn, rs, ty, z in self.c_month:
                 t = t0 - dl
-                v = zero[ty]
+                v = z
                 if 0 <= t < L:
                     v = fn(st, t, {})
                     if rs: st.ring[nm][t & (rs[1] - 1)] = v
+                    j = dpos.get(nm)
+                    if j is not None: disc[j][t] = int(v)
                 st.cur[nm] = v
             for q, nm, dl in qcell:
                 tq = t0 - dl
                 if 0 <= tq < L:
                     out[q][tq] = float(st.cur[nm])
+        self.last_discrete = disc
         return out, st.err, st.err_cell
 
 
@@ -387,22 +458,29 @@ def main():
     ap.add_argument("--book", default="shipped", help="shipped, timing or a number of policies")
     ap.add_argument("--out", default=".")
     ap.add_argument("--inputs", default=None, help="the prepared inputs folder (default: the one the schedule names)")
+    ap.add_argument("--prec", default="f64", choices=("f64", "f32", "mixed"))
+    ap.add_argument("--double", default=None, help="mixed: comma-separated double set in place of the schedule's")
     a = ap.parse_args()
+    np.seterr(all="ignore")
     S = json.load(open(a.schedule))
     idir = a.inputs or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(a.schedule)), S["inputs"]["dir"]))
     t0 = time.perf_counter()
-    it = Interp(S, idir)
+    dbl = None if a.double is None else [x for x in a.double.split(",") if x]
+    it = Interp(S, idir, a.prec, dbl)
     P, T, NQ = it.P, it.T, len(it.Q)
     res = np.zeros((P, NQ, T))
     errs = []
+    disc = np.zeros((P, len(it.discrete), T), dtype="<i8")
     for p in range(P):
         r, e, ec = it.policy(p)
-        res[p] = np.array(r)
+        res[p] = np.array(r, dtype=np.float64)
+        disc[p] = np.array(it.last_discrete, dtype=np.int64).reshape(len(it.discrete), T)
         if e: errs.append({"policy": p, "flags": e, "cell_id": ec})
     os.makedirs(a.out, exist_ok=True)
     if a.book == "shipped":
         path = os.path.join(a.out, S["check"]["shipped_out"])
         res.astype("<f8").tofile(path)
+        disc.tofile(os.path.join(a.out, "discrete_shipped.bin"))   # [P][K][T] int64, K = schedule's discrete cells
         N = P
     else:
         N = S["inputs"]["timing_policies"] if a.book == "timing" else int(a.book)
@@ -411,7 +489,9 @@ def main():
             tot += res[n % P]
         path = os.path.join(a.out, S["check"]["timing_out"] if a.book == "timing" else f"totals_{N}.bin")
         tot.astype("<f8").tofile(path)
-    print(json.dumps({"schedule": os.path.basename(a.schedule), "book": a.book, "policies": N, "out": path,
+    print(json.dumps({"schedule": os.path.basename(a.schedule), "book": a.book, "precision": a.prec,
+                      "double": sorted(S.get("precision", {}).get("double", [])) if a.prec == "mixed" else None,
+                      "policies": N, "out": path,
                       "policies_with_errors": len(errs), "first_error": errs[0] if errs else None,
                       "seconds": round(time.perf_counter() - t0, 1)}))
 

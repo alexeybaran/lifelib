@@ -1,0 +1,1301 @@
+{
+ "model": "ulsg",
+ "f32": {
+  "model": "ulsg",
+  "tests": {
+   "(i) monthly totals, shipped book": {
+    "pass": true,
+    "worst rel": "4.95e-04",
+    "at": "sg_pp month 588",
+    "limit": 0.001
+   },
+   "(i) monthly totals, timing book": {
+    "pass": true,
+    "worst rel": "4.95e-04",
+    "at": "sg_pp month 588",
+    "limit": 0.001
+   },
+   "(ii) cash-flow sums, shipped book": {
+    "pass": true,
+    "worst rel": "2.98e-06",
+    "at": "claims_lapse",
+    "limit": 1e-05
+   },
+   "(ii) cash-flow sums, timing book": {
+    "pass": true,
+    "worst rel": "2.98e-06",
+    "at": "claims_lapse",
+    "limit": 1e-05
+   },
+   "(iii) state per policy, shipped book": {
+    "pass": false,
+    "worst (of policy max)": "4.82e-03",
+    "at": "sg_pp policy 2 month 731",
+    "limit": 0.001
+   },
+   "(iv) discrete outcomes, shipped book": {
+    "pass": true,
+    "differing cell values": 0,
+    "differing discrete quantities": 0,
+    "cells": [],
+    "first": null
+   }
+  },
+  "pass": false
+ },
+ "tried": [
+  {
+   "double": [
+    "sg_net_pp",
+    "sg_pp",
+    "sg_inv_income_pp",
+    "units",
+    "premium_pp",
+    "coi_rate_guar",
+    "sg_coi_rate",
+    "wd_pp",
+    "db_pp",
+    "sg_maint_fee_pp",
+    "prem_to_sg_pp",
+    "sg_naar_factor",
+    "sg_rate_mth",
+    "sg_pp_init",
+    "sg_coi_pp",
+    "sg_net_amt_at_risk",
+    "sg_pp_at_BEF_INV",
+    "sg_pp_at_BEF_COI",
+    "sg_pp_at_BEF_FEE",
+    "sg_pp_at_BEF_WD",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.15e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.15e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.90e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.90e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "7.09e-06",
+     "at": "av_pp policy 2 month 249",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "sg_pp",
+    "sg_inv_income_pp",
+    "units",
+    "premium_pp",
+    "coi_rate_guar",
+    "sg_coi_rate",
+    "wd_pp",
+    "db_pp",
+    "sg_maint_fee_pp",
+    "prem_to_sg_pp",
+    "sg_naar_factor",
+    "sg_rate_mth",
+    "sg_pp_init",
+    "sg_coi_pp",
+    "sg_net_amt_at_risk",
+    "sg_pp_at_BEF_INV",
+    "sg_pp_at_BEF_COI",
+    "sg_pp_at_BEF_FEE",
+    "sg_pp_at_BEF_WD",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.15e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.15e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.90e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.90e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "7.09e-06",
+     "at": "av_pp policy 2 month 249",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "sg_inv_income_pp",
+    "units",
+    "premium_pp",
+    "coi_rate_guar",
+    "sg_coi_rate",
+    "wd_pp",
+    "db_pp",
+    "sg_maint_fee_pp",
+    "prem_to_sg_pp",
+    "sg_naar_factor",
+    "sg_rate_mth",
+    "sg_pp_init",
+    "sg_coi_pp",
+    "sg_net_amt_at_risk",
+    "sg_pp_at_BEF_INV",
+    "sg_pp_at_BEF_COI",
+    "sg_pp_at_BEF_FEE",
+    "sg_pp_at_BEF_WD",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.15e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.15e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.90e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.90e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "7.09e-06",
+     "at": "av_pp policy 2 month 249",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "units",
+    "premium_pp",
+    "coi_rate_guar",
+    "sg_coi_rate",
+    "wd_pp",
+    "db_pp",
+    "sg_maint_fee_pp",
+    "prem_to_sg_pp",
+    "sg_naar_factor",
+    "sg_rate_mth",
+    "sg_pp_init",
+    "sg_coi_pp",
+    "sg_net_amt_at_risk",
+    "sg_pp_at_BEF_INV",
+    "sg_pp_at_BEF_COI",
+    "sg_pp_at_BEF_FEE",
+    "sg_pp_at_BEF_WD",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.15e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.15e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.90e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.90e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "7.09e-06",
+     "at": "av_pp policy 2 month 249",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "premium_pp",
+    "coi_rate_guar",
+    "sg_coi_rate",
+    "wd_pp",
+    "db_pp",
+    "sg_maint_fee_pp",
+    "prem_to_sg_pp",
+    "sg_naar_factor",
+    "sg_rate_mth",
+    "sg_pp_init",
+    "sg_coi_pp",
+    "sg_net_amt_at_risk",
+    "sg_pp_at_BEF_INV",
+    "sg_pp_at_BEF_COI",
+    "sg_pp_at_BEF_FEE",
+    "sg_pp_at_BEF_WD",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.15e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.15e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.90e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.90e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "7.09e-06",
+     "at": "av_pp policy 2 month 249",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "coi_rate_guar",
+    "sg_coi_rate",
+    "wd_pp",
+    "db_pp",
+    "sg_maint_fee_pp",
+    "prem_to_sg_pp",
+    "sg_naar_factor",
+    "sg_rate_mth",
+    "sg_pp_init",
+    "sg_coi_pp",
+    "sg_net_amt_at_risk",
+    "sg_pp_at_BEF_INV",
+    "sg_pp_at_BEF_COI",
+    "sg_pp_at_BEF_FEE",
+    "sg_pp_at_BEF_WD",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.15e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.15e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.90e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.90e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "7.09e-06",
+     "at": "av_pp policy 2 month 249",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "sg_coi_rate",
+    "wd_pp",
+    "db_pp",
+    "sg_maint_fee_pp",
+    "prem_to_sg_pp",
+    "sg_naar_factor",
+    "sg_rate_mth",
+    "sg_pp_init",
+    "sg_coi_pp",
+    "sg_net_amt_at_risk",
+    "sg_pp_at_BEF_INV",
+    "sg_pp_at_BEF_COI",
+    "sg_pp_at_BEF_FEE",
+    "sg_pp_at_BEF_WD",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "7.17e-06",
+     "at": "av_pp policy 2 month 249",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "wd_pp",
+    "db_pp",
+    "sg_maint_fee_pp",
+    "prem_to_sg_pp",
+    "sg_naar_factor",
+    "sg_rate_mth",
+    "sg_pp_init",
+    "sg_coi_pp",
+    "sg_net_amt_at_risk",
+    "sg_pp_at_BEF_INV",
+    "sg_pp_at_BEF_COI",
+    "sg_pp_at_BEF_FEE",
+    "sg_pp_at_BEF_WD",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "7.17e-06",
+     "at": "av_pp policy 2 month 249",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "db_pp",
+    "sg_maint_fee_pp",
+    "prem_to_sg_pp",
+    "sg_naar_factor",
+    "sg_rate_mth",
+    "sg_pp_init",
+    "sg_coi_pp",
+    "sg_net_amt_at_risk",
+    "sg_pp_at_BEF_INV",
+    "sg_pp_at_BEF_COI",
+    "sg_pp_at_BEF_FEE",
+    "sg_pp_at_BEF_WD",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "7.17e-06",
+     "at": "av_pp policy 2 month 249",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "sg_maint_fee_pp",
+    "prem_to_sg_pp",
+    "sg_naar_factor",
+    "sg_rate_mth",
+    "sg_pp_init",
+    "sg_coi_pp",
+    "sg_net_amt_at_risk",
+    "sg_pp_at_BEF_INV",
+    "sg_pp_at_BEF_COI",
+    "sg_pp_at_BEF_FEE",
+    "sg_pp_at_BEF_WD",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "7.17e-06",
+     "at": "av_pp policy 2 month 249",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "prem_to_sg_pp",
+    "sg_naar_factor",
+    "sg_rate_mth",
+    "sg_pp_init",
+    "sg_coi_pp",
+    "sg_net_amt_at_risk",
+    "sg_pp_at_BEF_INV",
+    "sg_pp_at_BEF_COI",
+    "sg_pp_at_BEF_FEE",
+    "sg_pp_at_BEF_WD",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "7.17e-06",
+     "at": "av_pp policy 2 month 249",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "sg_naar_factor",
+    "sg_rate_mth",
+    "sg_pp_init",
+    "sg_coi_pp",
+    "sg_net_amt_at_risk",
+    "sg_pp_at_BEF_INV",
+    "sg_pp_at_BEF_COI",
+    "sg_pp_at_BEF_FEE",
+    "sg_pp_at_BEF_WD",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "7.17e-06",
+     "at": "av_pp policy 2 month 249",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "sg_rate_mth",
+    "sg_pp_init",
+    "sg_coi_pp",
+    "sg_net_amt_at_risk",
+    "sg_pp_at_BEF_INV",
+    "sg_pp_at_BEF_COI",
+    "sg_pp_at_BEF_FEE",
+    "sg_pp_at_BEF_WD",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "2.64e-05",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "sg_pp_init",
+    "sg_coi_pp",
+    "sg_net_amt_at_risk",
+    "sg_pp_at_BEF_INV",
+    "sg_pp_at_BEF_COI",
+    "sg_pp_at_BEF_FEE",
+    "sg_pp_at_BEF_WD",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": false,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "4.88e-04",
+     "at": "sg_pp month 588",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "4.88e-04",
+     "at": "sg_pp month 588",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": false,
+     "worst (of policy max)": "4.70e-03",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "sg_rate_mth",
+    "sg_coi_pp",
+    "sg_net_amt_at_risk",
+    "sg_pp_at_BEF_INV",
+    "sg_pp_at_BEF_COI",
+    "sg_pp_at_BEF_FEE",
+    "sg_pp_at_BEF_WD",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "2.64e-05",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "sg_rate_mth",
+    "sg_net_amt_at_risk",
+    "sg_pp_at_BEF_INV",
+    "sg_pp_at_BEF_COI",
+    "sg_pp_at_BEF_FEE",
+    "sg_pp_at_BEF_WD",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "2.65e-05",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "sg_rate_mth",
+    "sg_pp_at_BEF_INV",
+    "sg_pp_at_BEF_COI",
+    "sg_pp_at_BEF_FEE",
+    "sg_pp_at_BEF_WD",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "2.60e-05",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "sg_rate_mth",
+    "sg_pp_at_BEF_COI",
+    "sg_pp_at_BEF_FEE",
+    "sg_pp_at_BEF_WD",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "2.60e-05",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "sg_rate_mth",
+    "sg_pp_at_BEF_FEE",
+    "sg_pp_at_BEF_WD",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "2.65e-05",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "sg_rate_mth",
+    "sg_pp_at_BEF_WD",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "2.65e-05",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "sg_rate_mth",
+    "sg_pp_at_BEF_PREM"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "2.65e-05",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  },
+  {
+   "double": [
+    "sg_rate_mth"
+   ],
+   "pass": true,
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.98e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.29e-04",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   }
+  }
+ ],
+ "final": {
+  "model": "ulsg",
+  "tests": {
+   "(i) monthly totals, shipped book": {
+    "pass": true,
+    "worst rel": "1.21e-04",
+    "at": "av_pp month 268",
+    "limit": 0.001
+   },
+   "(i) monthly totals, timing book": {
+    "pass": true,
+    "worst rel": "1.21e-04",
+    "at": "av_pp month 268",
+    "limit": 0.001
+   },
+   "(ii) cash-flow sums, shipped book": {
+    "pass": true,
+    "worst rel": "2.98e-06",
+    "at": "claims_lapse",
+    "limit": 1e-05
+   },
+   "(ii) cash-flow sums, timing book": {
+    "pass": true,
+    "worst rel": "2.98e-06",
+    "at": "claims_lapse",
+    "limit": 1e-05
+   },
+   "(iii) state per policy, shipped book": {
+    "pass": true,
+    "worst (of policy max)": "1.29e-04",
+    "at": "sg_pp policy 2 month 731",
+    "limit": 0.001
+   },
+   "(iv) discrete outcomes, shipped book": {
+    "pass": true,
+    "differing cell values": 0,
+    "differing discrete quantities": 0,
+    "cells": [],
+    "first": null
+   }
+  },
+  "pass": true
+ },
+ "double": [
+  "sg_rate_mth"
+ ]
+}
