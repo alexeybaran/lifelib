@@ -456,6 +456,40 @@ surr_charge_last_years, wd_amount_array, wd_last_mth, wd_schedule_number. These 
 - `av_pp_init`, whose MYGA value differs from DV01's shipped file in the last bit (1.5e-11), so the exact-equality
   rule keeps the shipped one.
 
+## Final published double sets (commit b1cb970): precision test, all models, both books
+
+The sets are published, not searched: MYGA `{credit_rate, credit_rate_mth}`, ULSG `{sg_rate_mth}`, VA none,
+dv01_25bp 9 names in both levels (mkt_price, mkt_base_price, pv_acc, credit_rate, credit_rate_mth, av_pp,
+pols_if_at_BEF_NB, claim_pp_LAPSE, claims_LAPSE). DV01 uses the owner's key-rate rule (thresholds.json `dv01`).
+Loop form, 1 worker, data from this back end's data layer; candidate against our own f64. Worst value (ratio to
+the limit):
+
+| model | variant | result | worst ratio | tests |
+|---|---|---|---|---|
+| MYGA | f32 | PASS | 0.94 | (i) 1.40e-4 (0.14); (ii) 9.43e-6 (0.94); (iii) 2.14e-5 (0.02); (iv) 0 differ |
+| MYGA | mixed | PASS | 0.30 | (i) 1.27e-4 (0.13); (ii) 3.02e-6 (0.30); (iii) 2.12e-5 (0.02); (iv) 0 differ |
+| ULSG | f32 | FAIL | 4.82 | (i) 4.96e-4 (0.50); (ii) 3.48e-6 (0.35); **(iii) 4.82e-3 (4.82), sg_pp policy 2 month 731**; (iv) 0 |
+| ULSG | mixed | PASS | 0.35 | (i) 1.15e-4 (0.12); (ii) 3.48e-6 (0.35); (iii) 1.29e-4 (0.13); (iv) 0 |
+| VA | f32 | PASS | 0.40 | (i) 1.35e-4 (0.14); (ii) 3.95e-6 (0.40); (iii) 1.79e-5 (0.02); (iv) 0 |
+| VA | mixed (= f32) | PASS | 0.40 | as f32 |
+| dv01_25bp | f32, shipped | FAIL | 77.5 | liability_pv per policy 3.13e-5 (3.13) FAIL; totals 2.61e-6 (0.26); (a) 7.55e-5 (0.08); (b) 2.03e-4 (0.20); **(c) 7.75e-2 (77.5) FAIL**; **(d) cs01 1.26e-2 (12.6) FAIL** |
+| dv01_25bp | f32, twins1050 | FAIL | 35.5 | liability_pv per policy 3.13e-5 (3.13) FAIL; totals 2.47e-5 (2.47) FAIL; (a) 9.20e-5 (0.09); (b) 3.21e-4 (0.32); (c) 1.36e-4 (0.14); **(d) cs01 3.55e-2 (35.5) FAIL** |
+| dv01_25bp | mixed, shipped | PASS | 0.32 | liability_pv 1.07e-6 (0.11); totals 5.97e-8 (0.01); (a) 4.55e-6 (0.00); (b) 9.16e-6 (0.01); (c) 3.18e-4 (0.32); (d) 1.38e-6 (0.00) |
+| dv01_25bp | mixed, twins1050 | PASS | 0.11 | liability_pv 1.07e-6 (0.11); totals 8.70e-7 (0.09); (a) 6.36e-6 (0.01); (b) 1.26e-5 (0.01); (c) 7.14e-6 (0.01); (d) 8.59e-6 (0.01) |
+
+MYGA, ULSG and VA tests run on both books together (shipped and timing); DV01's on each book. The f64 runs pass
+every checker (MYGA, ULSG, VA shipped and timing; dv01_25bp shipped and twins1050).
+
+Times, timing books (twins1050 for DV01), 1 worker, best of 3 (the four models ran at once, one per core, so
+memory bandwidth was shared; the clean single-model sweeps above agree within the noise):
+
+| model | f64 s | f32 s | mixed s | mixed over f32 |
+|---|---|---|---|---|
+| MYGA | 2.63 | 1.74 | 1.97 | +13% (now 2 doubles) |
+| ULSG | 2.67 | 1.69 | 1.81 | +7% |
+| VA | 8.46 | 5.23 | 6.21 | (= f32 build; noise) |
+| dv01_25bp | 17.63 | 13.64 | 15.94 | +17% (9 doubles) |
+
 ## Open points for the coordinator
 
 - **GPU performance is unknown until the laptop run.** Risks: the per-month command-buffer launch (a fixed cost
@@ -467,8 +501,8 @@ surr_charge_last_years, wd_amount_array, wd_last_mth, wd_schedule_number. These 
   `PILOT_JAX_CUDA=cuda12 ./setup.sh` (CUDA 12.9 wheels, which a CUDA 13 driver runs). If neither loads, the JAX GPU
   form cannot run on that driver and only the CPU results stand.
 - **MYGA (ii) margin**: 9.43e-6 against 1e-5 in f32 on the CPU; the GPU's `powf` may move it either way.
-- **DV01 mixed, published set:** fails dv01 per policy on the shipped book at 1.22e-3 (one value of 504; policy 7,
-  close 11, key 0); passes on twins1050 at 9.16e-4. Not searched for a fix, per the rule.
+- **DV01 mixed:** the provisional 11-name set failed one value under the old per-value rule (above); the final
+  9-name set under the owner's key-rate rule passes on both books (worst ratio 0.32).
 - **The data layer on the laptop** needs the toolkit repository (modelx-benchmark-toolkit, branch `pilot/base`)
   checked out beside `lifelib`, or `PILOT_JAX_TOOLKIT` set; otherwise runs fall back to the old folders and say
   so in `data_source`.
