@@ -562,7 +562,8 @@ class Gen:
             i = S.insts[k]
             ps = ", ".join(f"long k_{p}" for p in i.cell.params)
             L.append(f"    // keyed by {', '.join(i.cell.params)}: evaluated at its call site in month t")
-            L.append(f"    internal static {CT[i.type]} kf_{i.name}(Book B, long n, State s, long t, {ps})")
+            vis = "internal static" if self.m.cfg.get("export_functions") else "static"   # a driver calls some (DV01)
+            L.append(f"    {vis} {CT[i.type]} kf_{i.name}(Book B, long n, State s, long t, {ps})")
             L.append("    {")
             L += self.block_for(i, "keyed", "v", "        ")
             L += ["        return v;", "    }", ""]

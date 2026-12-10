@@ -1,0 +1,49 @@
+--- a/Model.g.cs
++++ b/Model.g.cs
+@@ -172,6 +172,7 @@
+ 
+     public struct State
+     {
++        public real x_gmir_pow; public int x_gmir_ok; public real x_infl; public long x_infl_year; public int x_infl_ok;   // FIX (c)
+         public long k_point_id;
+         public long k_age_at_entry;
+         public real k_premium_pp;
+@@ -1477,7 +1478,8 @@
+             } else {
+                 l_opening = ((t > s.k_t_entry) ? s.h_prem_accum_gmir_pp[Py.Hist(t, (t - 1L), 1, 1, ref s.err)] : s.k_prem_accum_gmir_pp_init);
+                 l_premium = ((c_duration_mth == 0L) ? s.k_premium_pp : (real)(0.0));
+-                c_prem_accum_gmir_pp = (((l_opening + l_premium) - c_wd_pp) * Py.Pow(((real)(1.0) + s.k_gmir), (real)(0.08333333333333333), ref s.err));
++                if (s.x_gmir_ok == 0) { s.x_gmir_pow = Py.Pow(((real)(1.0) + s.k_gmir), (real)(0.08333333333333333), ref s.err); s.x_gmir_ok = 1; }   // FIX (c)
++                c_prem_accum_gmir_pp = (((l_opening + l_premium) - c_wd_pp) * s.x_gmir_pow);
+             }
+         }
+         s.h_prem_accum_gmir_pp[t & 1] = c_prem_accum_gmir_pp;
+@@ -2485,7 +2487,7 @@
+         //     return (1.0 + inflation_rate) ** (t // 12)                       # noqa: F821
+         real c_inflation_factor;
+         {
+-            c_inflation_factor = Py.Pow((real)(1.025), (real)(Py.FloorDivI(t, 12L, ref s.err)), ref s.err);
++            { long yr = Py.FloorDivI(t, 12L, ref s.err); if (s.x_infl_ok == 0 || s.x_infl_year != yr) { s.x_infl = Py.Pow((real)(1.025), (real)(yr), ref s.err); s.x_infl_year = yr; s.x_infl_ok = 1; } c_inflation_factor = s.x_infl; }   // FIX (c)
+         }
+         // def expenses(t):
+         //     if not is_active(t):
+--- a/Program.cs
++++ b/Program.cs
+@@ -33,7 +33,7 @@
+         // cpu: ILGPU's CPU accelerator shaped like the GPU (warps of 32, 4 warps per group), to check the logic
+         using var ctx = devKind == "cpu"
+             ? Context.Create(b => b.CPU(new CPUDevice(32, Kernels.WARPS, Math.Max(1, Environment.ProcessorCount))).Math(MathMode.Default).EnableAlgorithms())
+-            : Context.Create(b => b.Cuda().Math(MathMode.Default).Optimize(OptimizationLevel.O2).EnableAlgorithms());
++            : Context.Create(b => { var c = b.Cuda().Math(MathMode.Default).Optimize(OptimizationLevel.O2).EnableAlgorithms(); var nv = Environment.GetEnvironmentVariable("PILOT_NVVM"); if (!string.IsNullOrEmpty(nv)) c.LibDevice(nv, Environment.GetEnvironmentVariable("PILOT_LIBDEVICE")); });
+         Accelerator acc = devKind == "cpu" ? ctx.GetCPUDevice(0).CreateAccelerator(ctx)
+                                            : ctx.GetCudaDevice(0).CreateAccelerator(ctx);
+         o["device"] = acc.Name; o["accelerator_type"] = acc.AcceleratorType.ToString();
+@@ -139,7 +139,7 @@
+     {
+         Directory.CreateDirectory(dir);
+         var arch = (CudaArchitecture)typeof(CudaArchitecture).GetField("SM_" + sm)!.GetValue(null)!;
+-        using var ctx = Context.Create(b => b.Math(MathMode.Default).Optimize(OptimizationLevel.O2).EnableAlgorithms());
++        using var ctx = Context.Create(b => { var c = b.Math(MathMode.Default).Optimize(OptimizationLevel.O2).EnableAlgorithms(); var nv = Environment.GetEnvironmentVariable("PILOT_NVVM"); if (!string.IsNullOrEmpty(nv)) c.LibDevice(nv, Environment.GetEnvironmentVariable("PILOT_LIBDEVICE")); });
+         using var be = new ILGPU.Backends.PTX.PTXBackend(ctx, arch, CudaInstructionSet.ISA_88, null!);
+         var o = new Dictionary<string, object> { ["model"] = GenG.Model,
+             ["precision"] = typeof(real) == typeof(double) ? "float64" : "float32", ["arch"] = "sm_" + sm };

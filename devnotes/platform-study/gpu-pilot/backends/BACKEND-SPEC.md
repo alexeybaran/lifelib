@@ -44,7 +44,7 @@ it), or index the shipped rows by `n mod P`. The results are the same.
 
 | type | meaning |
 |---|---|
-| `f64` | IEEE-754 binary64. Round to nearest even. **No contraction of a multiply and an add into an FMA**, no reassociation, no fast-math. |
+| `f64` | IEEE-754 binary64. Round to nearest even. Contraction of a multiply and an add into an FMA: the platform's default is allowed; state it (section 6a). **No fast-math, and no reassociation or reordering of floating-point sums** by the compiler. |
 | `i64` | 64-bit two's-complement integer. `add`, `sub`, `mul`, `neg` and `abs` wrap on overflow (none occurs in the three models). |
 | `bool` | true/false. Converted to a number only by an explicit `cast` (true = 1, false = 0). |
 
@@ -200,7 +200,7 @@ Every node is `{"op": ..., "type": "f64"|"i64"|"bool", ...}`. Operands `a` and `
 | `max` | `a` `b` | `b > a ? b : a` (the first argument unless the second is strictly greater; this fixes NaN and −0.0) |
 | `min` | `a` `b` | `b < a ? b : a` |
 | `abs` | `x` | f64: clear the sign bit. i64: absolute value |
-| `round_n` | `x` (f64) `n` (i64) | Python's `round(x, n)`: the **exact** binary value of x rounded to n decimals, **ties to even**, the result being the f64 nearest that decimal. NaN/±inf: x. n > 323: x. n < 0: `err \|= ROUND`, value x |
+| `round_n` | `x` (f64) `n` (i64) | (Reference; section 6a allows native rounding.) Python's `round(x, n)`: the **exact** binary value of x rounded to n decimals, **ties to even**, the result being the f64 nearest that decimal. NaN/±inf: x. n > 323: x. n < 0: `err \|= ROUND`, value x |
 | `round_i` | `x` (f64) | Python's `round(x)`: nearest integer, ties to even, as i64. NaN/±inf: `err \|= ROUND`, value 0 |
 | `data_scalar` | `name` | the scalar's value |
 | `data_policy` | `name` | the array's element at the policy's data row |
@@ -218,6 +218,41 @@ before its callers.
 **The C library's `pow`.** The f64 core is `pow(x, y)` of the platform's maths library. The reference uses CPython's
 `math.pow`, which calls the C library's `pow` (glibc on Linux). A platform with a different `pow` may differ in the
 last bit; the tolerance check covers that. Report which `pow` was used.
+
+## 6a. What a back end may do natively (the owner's rule)
+
+> "There is no need to fully reproduce Python functions like rounding." (pilot brief section 7c, now for the loop
+> and GPU forms too)
+
+The semantics in section 6 stay the reference, and `interp.py` keeps them. A back end **may** use its platform's
+native functions instead, with results judged by the checkers' **tolerances**:
+- **`round_n`, `round_i`:** the platform's native rounding of the scaled value is allowed. For example,
+  round-half-even (or round-half-away) of x · 10ⁿ in binary64, divided by 10ⁿ. No exact decimal emulation, no FMA
+  product error, no Dekker split.
+- **`pow` (and any exp, log, floor):** the platform's maths library (libm, libdevice, its own), with last-bit
+  differences accepted. CPython's special cases (section 6) never arise on the three models' books (below).
+- **`min`, `max`:** native min/max are allowed (they differ only for NaN and −0.0).
+- **FMA contraction:** the platform's default, on CPU and GPU; state it in the report. **Forbidden:** fast-math,
+  and reassociation or reordering of floating-point sums by the compiler.
+- **Not relaxed:**
+  - integer `floordiv` and `mod` must give Python's results (floor toward −∞, sign of the divisor): they are index
+    arithmetic;
+  - float `floordiv` and `mod` follow Python (one use, in VA);
+  - error flags, the history checks and every other rule stay as written.
+
+**Checked on the three models, with the reference interpreter switched to native maths** (`interp.py
+--native-math`: round-half-even of the scaled binary64 value; `math.pow` without CPython's special cases;
+`results/backends/native_math_check.txt`):
+- every checker still passes, **bit-equal**, on the shipped and timing books of MYGA, ULSG and VA;
+- no discrete outcome changes;
+- ULSG's shipped book evaluates `round(x, n)` 1,566 times, and native rounding differs in none;
+- the three models evaluate float `pow` 99,072 times, and the plain libm call differs in none.
+
+So native maths moves no result by more than tolerance; there is no model matter for the owner. The reference GPU
+routes now use native rounding by default (`PILOT_EXACT_ROUND=1` restores the exact version and, in ILGPU, its
+inline-PTX FMA).
+
+**Correctness is by tolerance everywhere.** Bit-equal counts are information, not a requirement.
 
 ## 7. Errors
 
@@ -244,7 +279,7 @@ No flag is set on the shipped or timing books of the three models.
   - Written with every shipped-book run, CPU or GPU.
 
 Check with `python3 <inputs>/<check.script> shipped|timing OUT <inputs>`. It requires every value within
-1e-6 + 1e-10·|reference|, and prints the bit-equal count.
+1e-6 + 1e-10·|reference|, and prints the bit-equal count as information.
 
 **Order of the additions.**
 - The CPU loop form sums the totals in policy order within each task. Workers take tasks of consecutive policies
