@@ -6,7 +6,14 @@ libcuda.so.1 not in /usr/lib/wsl/lib (GPU commands will fail)
 + /home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/.venv/bin/python -m pip install -q --upgrade pip
 + /home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/.venv/bin/python -m pip install -q numpy==2.5.3 psutil
 == toolkit: sparse clones beside lifelib (/home/user)
-== recursive tool chains: kit phases machine setup (julia dotnet codon mojo incumbent)
-+ ONLY='julia dotnet codon mojo incumbent' PHASES='machine setup' bash /home/user/toolkit-kit/benchmark/kit/run_all.sh 8b8468042b7172aeb721f832ef6beef56ab814ac /home/user/toolkit-recursive
-2026-12-10T13:15:56Z machine: Intel(R) Xeon(R) Processor @ 2.30GHz 4 cpus 15.71 GB
-2026-12-10T13:15:59Z reference start: 0.448832 s
+== incumbent: its three clones at their pins
+-- modelx at 1b82902
+-- modelx-cython at 3d1d955
++ git -C /home/user/toolkit-recursive/src/pilot/incumbent/_work/src/lifelib fetch -q --depth 50 origin claude/lifelib-asset-alm-library-s3l80l
++ git -C /home/user/toolkit-recursive/src/pilot/incumbent/_work/src/lifelib fetch -q --depth 200 origin claude/lifelib-asset-alm-library-s3l80l
++ env GIT_LFS_SKIP_SMUDGE=1 git -C /home/user/toolkit-recursive/src/pilot/incumbent/_work/src/lifelib checkout -q e31f07f
+-- lifelib at e31f07f
+== recursive tool chains: kit phases machine setup (incumbent)
++ ONLY='incumbent' PHASES='machine setup' bash /home/user/toolkit-kit/benchmark/kit/run_all.sh 8b8468042b7172aeb721f832ef6beef56ab814ac /home/user/toolkit-recursive
+2026-12-10T13:39:44Z machine: Intel(R) Xeon(R) Processor @ 2.30GHz 4 cpus 15.71 GB
+2026-12-10T13:39:46Z reference start: 0.427956 s

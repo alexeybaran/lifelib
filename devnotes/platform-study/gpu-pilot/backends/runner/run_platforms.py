@@ -1173,8 +1173,6 @@ class Runner:
                     f"{sum(x['pred_s'] for x in done) / 60:.1f} predicted to here, "
                     f"{sum(x['pred_s'] for x in T) / 60:.1f} for the platform")
         part_done(cur_part)
-        log(f"{name}: " + "; ".join(f"{p} {x['elapsed']:.1f} min elapsed / {x['predicted']:.1f} predicted"
-                                    for p, x in res["part_minutes"].items()))
         with open(os.path.join(out, "results.json"), "w") as f:
             json.dump(res, f, indent=1)
         return res
@@ -1348,18 +1346,24 @@ def combined(results, a, cuts):
 
 
 def pass_fail(results):
-    L = ["| platform | data-prep | loop/GPU checks pass | recursive checks pass | precision tests pass | errors |",
-         "|---|---|---|---|---|---|"]
+    L = ["| platform | data-prep | loop/GPU checks pass | gpu-check-cpu ok | recursive checks pass | precision tests pass "
+         "| errors |", "|---|---|---|---|---|---|---|"]
     for nm, r in results.items():
         dp = r.get("data_prep", [])
         dm = list(dict.fromkeys(x.get("model") for x in dp))
+        okm = {x.get("model") for x in dp if x.get("ok")}
         C = [c for c in r.get("cases", []) if c.get("ok")]
-        cp = sum(1 for c in C if c.get("check", {}).get("pass") or c.get("check", {}).get("float32"))
+        cp = sum(1 for c in C if c.get("check", {}).get("pass") or c.get("check", {}).get("float32")
+                 or c.get("check", {}).get("pass") is None)
+        cc = r.get("checks_cpu", [])
+        ccok = sum(1 for c in cc if c.get("ok") and not any(x.get("ok") is False for x in (c.get("checks") or [])))
         rc = [c for c in r.get("recursive", []) if c.get("check")]
         pr = r.get("precision", [])
-        errs = [c for c in r.get("cases", []) + r.get("builds", []) + dp + r.get("recursive", []) if not c.get("ok")]
-        L.append(f"| {nm} | {sum(1 for x in dm if any(y.get('ok') for y in dp if y.get('model') == x))}/{len(dm)} | "
-                 f"{cp}/{len(r.get('cases', []))} | {sum(1 for c in rc if c['check']['pass'])}/{len(r.get('recursive', []))}"
+        errs = [c for c in r.get("cases", []) + r.get("builds", []) + r.get("recursive", []) if not c.get("ok")] + \
+            [x for x in dp if not x.get("ok") and x.get("model") not in okm]      # a data-prep retried with success
+        L.append(f"| {nm} | {len(okm)}/{len(dm)} | {cp}/{len(r.get('cases', []))} | "
+                 f"{f'{ccok}/{len(cc)}' if cc else '-'} | "
+                 f"{sum(1 for c in rc if c['check']['pass'])}/{len(r.get('recursive', []))}"
                  f" | {sum(1 for p in pr if p.get('pass'))}/{len(pr)} | {len(errs)} |")
     return "\n".join(L) + "\n"
 

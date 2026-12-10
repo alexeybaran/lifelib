@@ -16,8 +16,10 @@
 #        toolkit-recursive  the kit's run folder; src/ = the harmonised code at ref 8b846804 (eval/harmonised), sparse
 #                           (pilot, pilot-package, eval), plus the ULSG and VA inputs as the kit's own source phase
 #                           places them (from pilot/task-u-dotnet and pilot/task-v-dotnet);
-#   4. Python 3.13 for the incumbent's tool chain (its run.sh setup makes a venv with python3.13; Ubuntu 24.04 has
-#      3.12): if python3.13 is not on PATH, uv (user space, ~/.local/bin) installs it and links ~/.local/bin/python3.13;
+#   4. the incumbent's three clones (modelx, modelx-cython, lifelib) placed at their pinned commits (its set-up fetches
+#      50 commits of a branch that has since moved past lifelib's pin); Python 3.13 for its tool chain (its run.sh
+#      setup makes a venv with python3.13; Ubuntu 24.04 has 3.12): if python3.13 is not on PATH, uv (user space,
+#      ~/.local/bin) installs it and links ~/.local/bin/python3.13;
 #   5. the recursive tool chains, as the kit does it: kit phases "machine setup" (`./run.sh setup` of each platform in
 #      toolkit-recursive/src/pilot/<platform>; all = julia rust dotnet codon mojo incumbent);
 #   6. each loop/GPU back end's own backends/<platform>/setup.sh, in turn (all = julia rust dotnet codon mojo cpp jax):
@@ -119,6 +121,29 @@ if [ "$RECURSIVE" != none ]; then
     P313="$(uv python find 3.13 2>/dev/null)"
     [ -n "$P313" ] && run mkdir -p "$HOME/.local/bin" && run ln -sf "$P313" "$HOME/.local/bin/python3.13"
     command -v python3.13 >/dev/null && log "python3.13: $(python3.13 --version)" || { log "python3.13 missing"; fail=1; }
+  fi
+
+  if [[ ",$RECURSIVE," == *",incumbent,"* ]] && [ -f "$SRC/pilot/incumbent/run.sh" ]; then
+    # The incumbent's set-up clones modelx, modelx-cython and lifelib at pinned commits from one branch, fetching 50
+    # commits; lifelib's pin is now further back than that on the moving branch, so its checkout fails. Wrapped
+    # here (no change to the toolkit's code): each clone is placed at its pin beforehand, fetching deeper until the
+    # pin is found; the kit's clone step then finds it in place and skips.
+    log "== incumbent: its three clones at their pins"
+    IRS="$SRC/pilot/incumbent/run.sh"
+    BR="$(sed -n 's/^BRANCH=//p' "$IRS" | head -1)"; WK="$SRC/pilot/incumbent/_work/src"
+    for nm in modelx modelx-cython lifelib; do
+      pin="$(sed -n "s/^PIN_${nm//-/_}=//p" "$IRS" | head -1)"; d="$WK/$nm"
+      [ -n "$pin" ] || continue
+      [ "$(git -C "$d" rev-parse --short=7 HEAD 2>/dev/null)" = "$pin" ] && { log "-- $nm at $pin"; continue; }
+      [ -d "$d/.git" ] || run env GIT_LFS_SKIP_SMUDGE=1 git clone -q --depth 1 --single-branch -b "$BR" \
+          "https://github.com/alexeybaran/$nm" "$d"
+      for depth in 50 200 1000 5000; do
+        git -C "$d" cat-file -e "$pin^{commit}" 2>/dev/null && break
+        run git -C "$d" fetch -q --depth "$depth" origin "$BR"
+      done
+      run env GIT_LFS_SKIP_SMUDGE=1 git -C "$d" checkout -q "$pin" && log "-- $nm at $pin" \
+        || { log "-- $nm: pin $pin not found"; fail=1; }
+    done
   fi
 
   log "== recursive tool chains: kit phases machine setup (${RECURSIVE//,/ })"
