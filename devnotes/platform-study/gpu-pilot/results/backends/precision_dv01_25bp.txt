@@ -1,0 +1,33 @@
+# precision test, dv01_25bp, mixed with the published double set (schedule/dv01_25bp.json), against float64; and f32
+## pub shipped
+liability_pv per policy (relative): PASS  worst 9.41e-07, limit 1e-05 
+liability_pv book totals (relative): PASS  worst 1.35e-07, limit 1e-05 
+(a) key-rate dv01, error / |close total DV01|: PASS  worst 3.00e-06, limit 0.001 
+(b) close total DV01 (relative): PASS  worst 7.09e-06, limit 0.001 
+(c) per policy key-rate dv01, error / its total DV01 (floored): PASS  worst 2.98e-04, limit 0.001 
+(d) cs01 per close and key (relative): PASS  worst 1.55e-06, limit 0.001 
+precision dv01_25bp: PASS
+## pub twins1050
+liability_pv per policy (relative): PASS  worst 9.41e-07, limit 1e-05 
+liability_pv book totals (relative): PASS  worst 7.64e-07, limit 1e-05 
+(a) key-rate dv01, error / |close total DV01|: PASS  worst 3.97e-06, limit 0.001 
+(b) close total DV01 (relative): PASS  worst 1.02e-05, limit 0.001 
+(c) per policy key-rate dv01, error / its total DV01 (floored): PASS  worst 6.65e-06, limit 0.001 
+(d) cs01 per close and key (relative): PASS  worst 8.19e-06, limit 0.001 
+precision dv01_25bp: PASS
+## f32 shipped
+liability_pv per policy (relative): FAIL  worst 3.16e-05, limit 1e-05 
+liability_pv book totals (relative): PASS  worst 2.58e-06, limit 1e-05 
+(a) key-rate dv01, error / |close total DV01|: PASS  worst 7.00e-05, limit 0.001 
+(b) close total DV01 (relative): PASS  worst 2.23e-04, limit 0.001 
+(c) per policy key-rate dv01, error / its total DV01 (floored): FAIL  worst 7.75e-02, limit 0.001 
+(d) cs01 per close and key (relative): FAIL  worst 1.23e-02, limit 0.001 
+precision dv01_25bp: FAIL
+## f32 twins1050
+liability_pv per policy (relative): FAIL  worst 3.16e-05, limit 1e-05 
+liability_pv book totals (relative): FAIL  worst 2.45e-05, limit 1e-05 
+(a) key-rate dv01, error / |close total DV01|: PASS  worst 9.14e-05, limit 0.001 
+(b) close total DV01 (relative): PASS  worst 3.44e-04, limit 0.001 
+(c) per policy key-rate dv01, error / its total DV01 (floored): PASS  worst 1.43e-04, limit 0.001 
+(d) cs01 per close and key (relative): FAIL  worst 3.47e-02, limit 0.001 
+precision dv01_25bp: FAIL
