@@ -181,8 +181,16 @@ The cloud gate (`--stage quick --cpu-only`, 4 cores, no GPU), on the assembled b
 - **recursive, all six platforms** through the kit: set-up (`setup_wsl.sh`), the concurrent builds, the shipped
   checks, the timing book on 8 workers, DV01 twins1050 on 8, the asset step: every check passes; incumbent PGO none;
 - **loop, seven back ends**: data-prep, loop-build f64 and f32, shipped and timing books, gpu-check-cpu (the GPU
-  kernels run on the CPU), the f32 precision test of the loop form; see `summary-quick.md` there for the one
-  gpu-check-cpu finding (Codon's ULSG f32 kernel);
+  kernels run on the CPU), the f32 precision test of the loop form. Every checker and every precision test passes
+  (16 of 16 and 10 of 10 per back end). gpu-check-cpu, the back ends' own checks of their GPU code on the CPU, has
+  two findings for the back ends' owners (the runner only reports them):
+  - **.NET** (2866f537): 6 of 8 not OK (MYGA, ULSG, VA in f64 and f32; DV01 ok). In each, the back end's own
+    comparison "CPU accelerator (the ILGPU kernels) = CPU emulation of the kernels" is not bit-equal, for example
+    MYGA f64 shipped book 55,293 of 110,880 values bit-equal, largest absolute difference 2.4e-8; f32 up to 8.25
+    (shipped) and 1.2e3 (256-policy totals). Its other checks pass. Repeated twice with the same result. Each of
+    these commands takes 160 to 290 s here; under load the first attempt hit the 300 s limit;
+  - **Codon** (53fa9f39): ULSG f32 kernel on the CPU fails the precision test's (iii), 4.8e-3 against the 1e-3
+    limit (sg_pp, policy 2, month 731); Codon's loop f32 passes the same test (ratio 0.129);
 - the three-phase full stage's logic on one platform and two models (rust; MYGA and DV01; loop part only), as a code
   check, not a benchmark.
 

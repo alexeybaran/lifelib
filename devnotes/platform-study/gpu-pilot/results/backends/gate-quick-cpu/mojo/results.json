@@ -1,0 +1,2241 @@
+{
+ "platform": "mojo",
+ "route": null,
+ "data_prep": [
+  {
+   "platform": "mojo",
+   "command": "data-prep",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "out": "/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/data/myga",
+   "prepare_s": 0.360382,
+   "fields": 56,
+   "shipped_fields": [],
+   "note": "native (Mojo) data layer from the product CSVs; no Python",
+   "wall_s": 0.3989911559997381,
+   "_key": "[\"data-prep\", \"data-prep\", \"myga\", \"/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/data/myga\"]",
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "data-prep",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "out": "/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/data/ulsg",
+   "prepare_s": 0.219056,
+   "fields": 43,
+   "shipped_fields": [],
+   "note": "native (Mojo) data layer from the product CSVs; no Python",
+   "wall_s": 0.2436957119998624,
+   "_key": "[\"data-prep\", \"data-prep\", \"ulsg\", \"/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/data/ulsg\"]",
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "data-prep",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "out": "/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/data/va",
+   "prepare_s": 0.17159,
+   "fields": 70,
+   "shipped_fields": [],
+   "note": "native (Mojo) data layer from the product CSVs; no Python",
+   "wall_s": 0.25837649799996143,
+   "_key": "[\"data-prep\", \"data-prep\", \"va\", \"/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/data/va\"]",
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "data-prep",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "out": "/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/data/dv01",
+   "prepare_s": 0.061485,
+   "fields": 27,
+   "shipped_fields": [
+    "esg_P",
+    "shock_key_months"
+   ],
+   "note": "native (Mojo) data layer from the product CSVs; no Python",
+   "wall_s": 0.10060192199989615,
+   "after": "loop-build",
+   "_key": "[\"data-prep\", \"data-prep\", \"dv01\", \"/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/data/dv01\"]",
+   "resumed": true
+  }
+ ],
+ "builds": [
+  {
+   "platform": "mojo",
+   "command": "loop-build",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "generate_s": 0.048855356000331085,
+   "build_s": 9.319593088999682,
+   "data_prep_build_s": 6.348908275999747,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "wall_s": 17.72021077599993,
+   "_key": "[\"build\", \"loop-build\", \"myga\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-build",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "generate_s": 0.03671728199969948,
+   "build_s": 9.627534195999942,
+   "data_prep_build_s": 1.663716432000001,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "wall_s": 11.606398059000185,
+   "_key": "[\"build\", \"loop-build\", \"myga\", \"f32\"]",
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-build",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "generate_s": 0.047684284999832016,
+   "build_s": 6.739909200000056,
+   "data_prep_build_s": 1.6060885840001902,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "wall_s": 8.610743057000036,
+   "_key": "[\"build\", \"loop-build\", \"ulsg\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-build",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "generate_s": 0.04783742900008292,
+   "build_s": 7.9890088290003405,
+   "data_prep_build_s": 1.5473494379998556,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "wall_s": 9.824143081999864,
+   "_key": "[\"build\", \"loop-build\", \"ulsg\", \"f32\"]",
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-build",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "generate_s": 0.05168042000013884,
+   "build_s": 19.225310188000094,
+   "data_prep_build_s": 2.306547352999587,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "wall_s": 21.846104566999657,
+   "_key": "[\"build\", \"loop-build\", \"va\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-build",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "generate_s": 0.05718101799993747,
+   "build_s": 18.67222671799982,
+   "data_prep_build_s": 1.8069492230001742,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "wall_s": 20.7895519220001,
+   "_key": "[\"build\", \"loop-build\", \"va\", \"f32\"]",
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-build",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "generate_s": 0.033877113000016834,
+   "build_s": 8.686956657000337,
+   "data_prep_build_s": 1.6910646569999699,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "wall_s": 10.625798235000275,
+   "_key": "[\"build\", \"loop-build\", \"dv01\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-build",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "generate_s": 0.05803079199995409,
+   "build_s": 8.581527717999961,
+   "data_prep_build_s": 1.5870168249998642,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "wall_s": 10.451817639999717,
+   "_key": "[\"build\", \"loop-build\", \"dv01\", \"f32\"]",
+   "resumed": true
+  }
+ ],
+ "cases": [
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 14,
+   "workers": 1,
+   "precision": "f64",
+   "out": "/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/myga/loop-f64/myga_results.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.0014010949998919386,
+   "runs_s": [
+    0.0007921790002001217,
+    0.000730826000108209,
+    0.0010291080002389208
+   ],
+   "best_s": 0.000730826000108209,
+   "policies_per_s": 19156.406583683536,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "wall_s": 0.08610539199980849,
+   "part": "loop",
+   "n": 14,
+   "predicted_pass_s": 0.0007514752412510007,
+   "predicted_from": "seed",
+   "reps": 3,
+   "_key": "[\"run\", \"loop-run\", \"myga\", \"shipped\", \"1\", \"f64\", \"/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/myga/loop-f64\"]",
+   "check": {
+    "values": 110880,
+    "within_tolerance": 110880,
+    "bit_equal": 55375,
+    "pass": true,
+    "max_abs_diff": 2.3515895009040833e-08,
+    "max_rel_diff": 7.573753926042633e-14,
+    "max_rel_diff_significant": 4.971355176624131e-14
+   },
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 11200,
+   "workers": 8,
+   "precision": "f64",
+   "out": "/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/myga/loop-f64/myga_totals.bin",
+   "worker_kind": "forked processes",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.316626074999931,
+   "runs_s": [
+    0.26591854099979173,
+    0.2664687859996775,
+    0.3194471030001296
+   ],
+   "best_s": 0.26591854099979173,
+   "policies_per_s": 42118.161290636635,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 175,
+   "wall_s": 1.2320492700000614,
+   "part": "loop",
+   "n": 11200,
+   "predicted_pass_s": 0.10365175741393112,
+   "predicted_from": "seed",
+   "reps": 3,
+   "_key": "[\"run\", \"loop-run\", \"myga\", \"timing\", \"8\", \"f64\", \"/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/myga/loop-f64\"]",
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2962,
+    "pass": true,
+    "max_abs_diff": 0.0007576942443847656,
+    "max_rel_diff": 1.978552372261116e-13,
+    "max_rel_diff_significant": 1.9450174085267447e-13
+   },
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 14,
+   "workers": 1,
+   "precision": "f32",
+   "out": "/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/myga/loop-f32/myga_results.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.0013732550000895571,
+   "runs_s": [
+    0.0008023549999052193,
+    0.0007745640000393905,
+    0.0007512180000048829
+   ],
+   "best_s": 0.0007512180000048829,
+   "policies_per_s": 18636.401151075985,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "wall_s": 0.032872569000119256,
+   "part": "loop",
+   "n": 14,
+   "predicted_pass_s": 0.0006097193375001098,
+   "predicted_from": "seed",
+   "reps": 3,
+   "_key": "[\"run\", \"loop-run\", \"myga\", \"shipped\", \"1\", \"f32\", \"/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/myga/loop-f32\"]",
+   "check": {
+    "values": 110880,
+    "within_tolerance": 83518,
+    "bit_equal": 54971,
+    "pass": false,
+    "max_abs_diff": 0.49483437766321003,
+    "max_rel_diff": 0.00012735264441647215,
+    "max_rel_diff_significant": 2.1945378539308464e-05,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 11200,
+   "workers": 8,
+   "precision": "f32",
+   "out": "/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/myga/loop-f32/myga_totals.bin",
+   "worker_kind": "forked processes",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.2761920010002541,
+   "runs_s": [
+    0.31077598999991096,
+    0.3107353650002551,
+    0.3217120799999975
+   ],
+   "best_s": 0.3107353650002551,
+   "policies_per_s": 36043.53176855426,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 175,
+   "wall_s": 1.252603186000215,
+   "part": "loop",
+   "n": 11200,
+   "predicted_pass_s": 0.08409921896553238,
+   "predicted_from": "seed",
+   "reps": 3,
+   "_key": "[\"run\", \"loop-run\", \"myga\", \"timing\", \"8\", \"f32\", \"/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/myga/loop-f32\"]",
+   "check": {
+    "values": 7920,
+    "within_tolerance": 3447,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 772.3879461288452,
+    "max_rel_diff": 0.00012727449137617543,
+    "max_rel_diff_significant": 1.4967047053792926e-05,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 9,
+   "workers": 1,
+   "precision": "f64",
+   "out": "/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/ulsg/loop-f64/unseen_results.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.001320648999808327,
+   "runs_s": [
+    0.0005094729999655101,
+    0.0004269180003575457,
+    0.0004532380003183789
+   ],
+   "best_s": 0.0004269180003575457,
+   "policies_per_s": 21081.331760343815,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "wall_s": 0.032877680999717995,
+   "part": "loop",
+   "n": 9,
+   "predicted_pass_s": 0.0004065758500000811,
+   "predicted_from": "seed",
+   "reps": 3,
+   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"shipped\", \"1\", \"f64\", \"/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/ulsg/loop-f64\"]",
+   "check": {
+    "values": 102195,
+    "within_tolerance": 102195,
+    "bit_equal": 90570,
+    "pass": true,
+    "max_abs_diff": 5.77074388274923e-10,
+    "max_rel_diff": 9.192935921333613e-12,
+    "max_rel_diff_significant": 4.5082031973482184e-14
+   },
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 9000,
+   "workers": 8,
+   "precision": "f64",
+   "out": "/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/ulsg/loop-f64/unseen_totals.bin",
+   "worker_kind": "forked processes",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.16546664999987115,
+   "runs_s": [
+    0.15021925900009592,
+    0.1459648670002025,
+    0.14993381700014652
+   ],
+   "best_s": 0.1459648670002025,
+   "policies_per_s": 61658.67297359654,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 141,
+   "wall_s": 0.6418797520000226,
+   "part": "loop",
+   "n": 9000,
+   "predicted_pass_s": 0.07009928448277261,
+   "predicted_from": "seed",
+   "reps": 3,
+   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"8\", \"f64\", \"/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/ulsg/loop-f64\"]",
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6199,
+    "pass": true,
+    "max_abs_diff": 0.001842498779296875,
+    "max_rel_diff": 1.4659608812131189e-13,
+    "max_rel_diff_significant": 1.1715473495972985e-13
+   },
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 9,
+   "workers": 1,
+   "precision": "f32",
+   "out": "/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/ulsg/loop-f32/unseen_results.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.001995024999814632,
+   "runs_s": [
+    0.0019919589999517484,
+    0.001138416999765468,
+    0.0013300189998517453
+   ],
+   "best_s": 0.001138416999765468,
+   "policies_per_s": 7905.71469141285,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "wall_s": 0.04442471699985617,
+   "part": "loop",
+   "n": 9,
+   "predicted_pass_s": 0.0003338943329999893,
+   "predicted_from": "seed",
+   "reps": 3,
+   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"shipped\", \"1\", \"f32\", \"/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/ulsg/loop-f32\"]",
+   "check": {
+    "values": 102195,
+    "within_tolerance": 86169,
+    "bit_equal": 81834,
+    "pass": false,
+    "max_abs_diff": 122.0656527292449,
+    "max_rel_diff": 0.0006916115268967612,
+    "max_rel_diff_significant": 0.00012940846665595562,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 9000,
+   "workers": 8,
+   "precision": "f32",
+   "out": "/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/ulsg/loop-f32/unseen_totals.bin",
+   "worker_kind": "forked processes",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.15312838799991368,
+   "runs_s": [
+    0.14245914799994353,
+    0.14275123300012638,
+    0.1409857829999055
+   ],
+   "best_s": 0.1409857829999055,
+   "policies_per_s": 63836.22382695164,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 141,
+   "wall_s": 0.6297499389997938,
+   "part": "loop",
+   "n": 9000,
+   "predicted_pass_s": 0.057567988448274016,
+   "predicted_from": "seed",
+   "reps": 3,
+   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"8\", \"f32\", \"/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/ulsg/loop-f32\"]",
+   "check": {
+    "values": 11355,
+    "within_tolerance": 6569,
+    "bit_equal": 6184,
+    "pass": false,
+    "max_abs_diff": 109424.22142791748,
+    "max_rel_diff": 0.0006273644456103731,
+    "max_rel_diff_significant": 2.307611721511492e-05,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 23,
+   "workers": 1,
+   "precision": "f64",
+   "out": "/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/va/loop-f64/va_results.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.011131374999877153,
+   "runs_s": [
+    0.014849865000087448,
+    0.008595074999902863,
+    0.011641531999885046
+   ],
+   "best_s": 0.008595074999902863,
+   "policies_per_s": 2675.951053395105,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "wall_s": 0.12726377399985722,
+   "part": "loop",
+   "n": 23,
+   "predicted_pass_s": 0.0023801369273355687,
+   "predicted_from": "seed",
+   "reps": 3,
+   "_key": "[\"run\", \"loop-run\", \"va\", \"shipped\", \"1\", \"f64\", \"/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/va/loop-f64\"]",
+   "check": {
+    "values": 338100,
+    "within_tolerance": 338100,
+    "bit_equal": 236288,
+    "pass": true,
+    "max_abs_diff": 3.754394128918648e-08,
+    "max_rel_diff": 3.1834881940596956e-10,
+    "max_rel_diff_significant": 1.4743378549769898e-11
+   },
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 6647,
+   "workers": 8,
+   "precision": "f64",
+   "out": "/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/va/loop-f64/va_totals.bin",
+   "worker_kind": "forked processes",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.4005468649997965,
+   "runs_s": [
+    0.4122807459998512,
+    0.40871421300016664,
+    0.4206352220003282
+   ],
+   "best_s": 0.40871421300016664,
+   "policies_per_s": 16263.197580548269,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 104,
+   "wall_s": 1.7184364929998992,
+   "part": "loop",
+   "n": 6647,
+   "predicted_pass_s": 0.11859647793103092,
+   "predicted_from": "seed",
+   "reps": 3,
+   "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"8\", \"f64\", \"/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/va/loop-f64\"]",
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3435,
+    "pass": true,
+    "max_abs_diff": 6.949901580810547e-05,
+    "max_rel_diff": 2.9120482489989897e-10,
+    "max_rel_diff_significant": 2.770276792646393e-12
+   },
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 23,
+   "workers": 1,
+   "precision": "f32",
+   "out": "/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/va/loop-f32/va_results.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.004858873999637581,
+   "runs_s": [
+    0.0032585330000074464,
+    0.0031041039997035114,
+    0.0034107729998140712
+   ],
+   "best_s": 0.0031041039997035114,
+   "policies_per_s": 7409.545557171037,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "wall_s": 0.10636897500035047,
+   "part": "loop",
+   "n": 23,
+   "predicted_pass_s": 0.0024049270207617854,
+   "predicted_from": "seed",
+   "reps": 3,
+   "_key": "[\"run\", \"loop-run\", \"va\", \"shipped\", \"1\", \"f32\", \"/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/va/loop-f32\"]",
+   "check": {
+    "values": 338100,
+    "within_tolerance": 264584,
+    "bit_equal": 226058,
+    "pass": false,
+    "max_abs_diff": 1.2895762474690855,
+    "max_rel_diff": 0.023974140559737053,
+    "max_rel_diff_significant": 0.0007611834001234778,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 6647,
+   "workers": 8,
+   "precision": "f32",
+   "out": "/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/va/loop-f32/va_totals.bin",
+   "worker_kind": "forked processes",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.40865884599998026,
+   "runs_s": [
+    0.3951181069996892,
+    0.4120613949999097,
+    0.4315652149998641
+   ],
+   "best_s": 0.3951181069996892,
+   "policies_per_s": 16822.817993520173,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 104,
+   "wall_s": 1.7299652090000563,
+   "part": "loop",
+   "n": 6647,
+   "predicted_pass_s": 0.11983170844830275,
+   "predicted_from": "seed",
+   "reps": 3,
+   "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"8\", \"f32\", \"/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/va/loop-f32\"]",
+   "check": {
+    "values": 14700,
+    "within_tolerance": 4732,
+    "bit_equal": 3385,
+    "pass": false,
+    "max_abs_diff": 1132.2045350074768,
+    "max_rel_diff": 0.023973418084196937,
+    "max_rel_diff_significant": 9.473001777865799e-05,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 14,
+   "workers": 1,
+   "precision": "f64",
+   "out": "/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/dv01/loop-f64/shipped",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.04978801299967017,
+   "runs_s": [
+    0.04690774099981354,
+    0.042394038999646,
+    0.04209472699994876
+   ],
+   "best_s": 0.04209472699994876,
+   "policies_per_s": 332.58322354762015,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "book_projection_end": 495,
+   "wall_s": 0.21361087400009637,
+   "part": "loop",
+   "n": 14,
+   "predicted_pass_s": 0.0462881601866684,
+   "predicted_from": "seed",
+   "reps": 3,
+   "_key": "[\"run\", \"loop-run\", \"dv01\", \"shipped\", \"1\", \"f64\", \"/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/dv01/loop-f64/shipped\"]",
+   "check": {
+    "pass": true,
+    "lines": [
+     "liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 26 bit-equal; max abs difference 6.312e-10, max relative 6.826e-14: PASS",
+     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 6 bit-equal; max abs difference 1.048e-09, max relative 6.050e-10: PASS",
+     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 5.788e-10, max relative 7.662e-11: PASS",
+     "shipped: PASS"
+    ]
+   },
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "book": "twins1050",
+   "policies": 1050,
+   "workers": 8,
+   "precision": "f64",
+   "out": "/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/dv01/loop-f64/twins1050",
+   "worker_kind": "forked processes",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 1.4376515539997854,
+   "runs_s": [
+    1.1943138940000608,
+    1.4488489969999137,
+    1.2502666240002327
+   ],
+   "best_s": 1.1943138940000608,
+   "policies_per_s": 879.1658585527152,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "book_projection_end": 480,
+   "wall_s": 5.362509192999823,
+   "part": "loop",
+   "n": 1050,
+   "predicted_pass_s": 0.5985537955172637,
+   "predicted_from": "seed",
+   "reps": 3,
+   "_key": "[\"run\", \"loop-run\", \"dv01\", \"twins1050\", \"8\", \"f64\", \"/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/dv01/loop-f64/twins1050\"]",
+   "check": {
+    "pass": true,
+    "lines": [
+     "liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 5.930e-10, max relative 6.826e-14: PASS",
+     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 1 bit-equal; max abs difference 4.023e-06, max relative 2.773e-08: PASS",
+     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 1.855e-06, max relative 9.599e-09: PASS",
+     "twins1050: PASS"
+    ]
+   },
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 14,
+   "workers": 1,
+   "precision": "f32",
+   "out": "/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/dv01/loop-f32/shipped",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.0426448650000566,
+   "runs_s": [
+    0.040180555999995704,
+    0.03851266999981817,
+    0.03645038400009071
+   ],
+   "best_s": 0.03645038400009071,
+   "policies_per_s": 384.08374517989057,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "book_projection_end": 495,
+   "wall_s": 0.21302893199981554,
+   "part": "loop",
+   "n": 14,
+   "predicted_pass_s": 0.032239339626661,
+   "predicted_from": "seed",
+   "reps": 3,
+   "_key": "[\"run\", \"loop-run\", \"dv01\", \"shipped\", \"1\", \"f32\", \"/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/dv01/loop-f32/shipped\"]",
+   "check": {
+    "pass": false,
+    "lines": [
+     "liability_pv.bin: 26 of 546 within tolerance (abs 0 + rel 1e-12); 26 bit-equal; max abs difference 3.073e-01, max relative 9.557e-06: FAIL",
+     "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 3.825e-01, max relative 1.604e-01: FAIL",
+     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 7.426e-02, max relative 1.222e-03: FAIL",
+     "shipped: FAIL"
+    ],
+    "float32": true,
+    "max_rel_diff_significant": 0.1604
+   },
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "book": "twins1050",
+   "policies": 1050,
+   "workers": 8,
+   "precision": "f32",
+   "out": "/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/dv01/loop-f32/twins1050",
+   "worker_kind": "forked processes",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 1.1903164799996375,
+   "runs_s": [
+    1.1645445230001314,
+    1.4503045410001505,
+    1.1512939260001076
+   ],
+   "best_s": 1.1512939260001076,
+   "policies_per_s": 912.0173191983832,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "book_projection_end": 480,
+   "wall_s": 4.9888989690002745,
+   "part": "loop",
+   "n": 1050,
+   "predicted_pass_s": 0.4168880124137198,
+   "predicted_from": "seed",
+   "reps": 3,
+   "_key": "[\"run\", \"loop-run\", \"dv01\", \"twins1050\", \"8\", \"f32\", \"/tmp/claude-0/s/828239865521/scratchpad/gate/loop/mojo/tmp/dv01/loop-f32/twins1050\"]",
+   "check": {
+    "pass": false,
+    "lines": [
+     "liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.627e-01, max relative 9.557e-06: FAIL",
+     "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 4.736e+01, max relative 1.791e-01: FAIL",
+     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 1.155e+01, max relative 1.078e-03: FAIL",
+     "twins1050: FAIL"
+    ],
+    "float32": true,
+    "max_rel_diff_significant": 0.1791
+   },
+   "resumed": true
+  }
+ ],
+ "checks_cpu": [
+  {
+   "platform": "mojo",
+   "command": "gpu-check-cpu",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "checks": [
+    {
+     "what": "build for nvidia:sm_86",
+     "ok": true,
+     "detail": "mojo build --target-accelerator nvidia:sm_86 (kernel compiled into the binary)"
+    },
+    {
+     "what": "PTX for sm_86 (no device)",
+     "ok": true,
+     "detail": "7360 PTX lines, .target sm_86, entries 2, unresolved externs none, fma.rn instructions 0 (contraction off)"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) main kernel",
+     "ok": null,
+     "detail": "ptxas not available"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) reduce kernel",
+     "ok": null,
+     "detail": "ptxas not available"
+    },
+    {
+     "what": "cpu-execution shipped",
+     "ok": true,
+     "detail": "kernel code on the CPU, shipped book: 110880/110880 within tolerance, 110878 bit-equal, max diff relative to the policy's largest value 6.80e-16; errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}"
+    },
+    {
+     "what": "cpu-execution timing",
+     "ok": true,
+     "detail": "kernel code on the CPU, timing book (11200 policies, chunk 8192, 4 launches): max rel diff 1.72e-13; 2961/7920 bit-equal"
+    },
+    {
+     "what": "checker check_myga.py shipped (CPU execution)",
+     "ok": true,
+     "detail": "pols_if: 6930 of 6930 within tolerance, 6930 bit-equal, max abs difference 0.000e+00\nmyga_results.bin: 110880 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 110878 bit-equal; max abs difference 2.910e-11\ntiming_myga.json: missing (information)\nshipped: PASS"
+    },
+    {
+     "what": "checker check_myga.py timing (CPU execution)",
+     "ok": true,
+     "detail": "pols_if: 495 of 495 within tolerance, 0 bit-equal, max abs difference 1.152e-09\nmyga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2961 bit-equal; max abs difference 5.736e-04\ntiming_myga.json: missing (information)\ntiming: PASS"
+    }
+   ],
+   "out": "/home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/check/myga/f64",
+   "wall_s": 5.158413633000237,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"myga\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-check-cpu",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "checks": [
+    {
+     "what": "build for nvidia:sm_86",
+     "ok": true,
+     "detail": "mojo build --target-accelerator nvidia:sm_86 (kernel compiled into the binary)"
+    },
+    {
+     "what": "PTX for sm_86 (no device)",
+     "ok": true,
+     "detail": "8247 PTX lines, .target sm_86, entries 2, unresolved externs none, fma.rn instructions 0 (contraction off)"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) main kernel",
+     "ok": null,
+     "detail": "ptxas not available"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) reduce kernel",
+     "ok": null,
+     "detail": "ptxas not available"
+    },
+    {
+     "what": "cpu-execution shipped",
+     "ok": true,
+     "detail": "kernel code on the CPU, shipped book: 81095/110880 within tolerance, 54971 bit-equal, max diff relative to the policy's largest value 2.14e-05; errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}"
+    },
+    {
+     "what": "cpu-execution timing",
+     "ok": true,
+     "detail": "kernel code on the CPU, timing book (11200 policies, chunk 8192, 4 launches): max rel diff 1.40e-04; 2952/7920 bit-equal"
+    },
+    {
+     "what": "checker check_myga.py shipped (CPU execution)",
+     "ok": null,
+     "detail": "t_cf: 3459 of 6930 within tolerance, 882 bit-equal, max abs difference 4.958e-02\n  av_pp: 882 of 6930 within tolerance, 882 bit-equal, max abs difference 7.953e+00\n  mgsv_pp: 882 of 6930 within tolerance, 882 bit-equal, max abs difference 5.465e+00\n  mva_pp: 5541 of 6930 within tolerance, 5541 bit-equal, max abs difference 1.170e-01\n  surr_value_pp: 883 of 6930 within tolerance, 882 bit-equal, max abs difference 7.953e+00\nmyga_results.bin: 81095 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 54971 bit-equal; max abs difference 7.953e+00\ntiming_myga.json: missing (information)\nshipped: FAIL"
+    },
+    {
+     "what": "checker check_myga.py timing (CPU execution)",
+     "ok": null,
+     "detail": " difference 2.689e+02\n  av_pp: 0 of 495 within tolerance, 0 bit-equal, max abs difference 5.379e+04\n  mgsv_pp: 0 of 495 within tolerance, 0 bit-equal, max abs difference 4.253e+04\n  mva_pp: 28 of 495 within tolerance, 28 bit-equal, max abs difference 1.563e+02\n  surr_value_pp: 0 of 495 within tolerance, 0 bit-equal, max abs difference 5.334e+04\n  pols_lapse: 324 of 495 within tolerance, 0 bit-equal, max abs difference 4.030e-04\nmyga_totals.bin: 3354 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2952 bit-equal; max abs difference 5.379e+04\ntiming_myga.json: missing (information)\ntiming: FAIL"
+    }
+   ],
+   "out": "/home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/check/myga/f32",
+   "wall_s": 4.0833219109999845,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"myga\", \"f32\"]",
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-check-cpu",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "checks": [
+    {
+     "what": "build for nvidia:sm_86",
+     "ok": true,
+     "detail": "mojo build --target-accelerator nvidia:sm_86 (kernel compiled into the binary)"
+    },
+    {
+     "what": "PTX for sm_86 (no device)",
+     "ok": true,
+     "detail": "3554 PTX lines, .target sm_86, entries 2, unresolved externs none, fma.rn instructions 0 (contraction off)"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) main kernel",
+     "ok": null,
+     "detail": "ptxas not available"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) reduce kernel",
+     "ok": null,
+     "detail": "ptxas not available"
+    },
+    {
+     "what": "cpu-execution shipped",
+     "ok": true,
+     "detail": "kernel code on the CPU, shipped book: 102195/102195 within tolerance, 102195 bit-equal, max diff relative to the policy's largest value 0.00e+00; errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}"
+    },
+    {
+     "what": "cpu-execution timing",
+     "ok": true,
+     "detail": "kernel code on the CPU, timing book (9000 policies, chunk 8192, 4 launches): max rel diff 1.20e-13; 6200/11355 bit-equal"
+    },
+    {
+     "what": "checker check_unseen.py shipped (CPU execution)",
+     "ok": true,
+     "detail": "pols_if: 6813 of 6813 within tolerance, 6813 bit-equal, max abs difference 0.000e+00\nunseen_results.bin: 102195 of 102195 within tolerance (abs 1e-6 + rel 1e-10); 102195 bit-equal; max abs difference 0.000e+00\ntiming_unseen.json: missing (information)\nshipped: PASS"
+    },
+    {
+     "what": "checker check_unseen.py timing (CPU execution)",
+     "ok": true,
+     "detail": "pols_if: 757 of 757 within tolerance, 27 bit-equal, max abs difference 4.275e-10\nunseen_totals.bin: 11355 of 11355 within tolerance (abs 1e-6 + rel 1e-10); 6200 bit-equal; max abs difference 1.886e-03\ntiming_unseen.json: missing (information)\ntiming: PASS"
+    }
+   ],
+   "out": "/home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/check/ulsg/f64",
+   "wall_s": 4.431167005000134,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"ulsg\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-check-cpu",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "checks": [
+    {
+     "what": "build for nvidia:sm_86",
+     "ok": true,
+     "detail": "mojo build --target-accelerator nvidia:sm_86 (kernel compiled into the binary)"
+    },
+    {
+     "what": "PTX for sm_86 (no device)",
+     "ok": true,
+     "detail": "3717 PTX lines, .target sm_86, entries 2, unresolved externs none, fma.rn instructions 0 (contraction off)"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) main kernel",
+     "ok": null,
+     "detail": "ptxas not available"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) reduce kernel",
+     "ok": null,
+     "detail": "ptxas not available"
+    },
+    {
+     "what": "cpu-execution shipped",
+     "ok": true,
+     "detail": "kernel code on the CPU, shipped book: 85336/102195 within tolerance, 81834 bit-equal, max diff relative to the policy's largest value 4.82e-03; errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}"
+    },
+    {
+     "what": "cpu-execution timing",
+     "ok": true,
+     "detail": "kernel code on the CPU, timing book (9000 policies, chunk 8192, 4 launches): max rel diff 5.30e-03; 6184/11355 bit-equal"
+    },
+    {
+     "what": "checker check_unseen.py shipped (CPU execution)",
+     "ok": null,
+     "detail": "ithin tolerance, 4290 bit-equal, max abs difference 4.486e-03\n  net_cf: 4384 of 6813 within tolerance, 4290 bit-equal, max abs difference 1.481e-02\n  av_pp: 5797 of 6813 within tolerance, 5796 bit-equal, max abs difference 8.329e-01\n  sg_pp: 2182 of 6813 within tolerance, 2182 bit-equal, max abs difference 4.547e+03\n  mth_deduction_forgone_pp: 3199 of 6813 within tolerance, 3199 bit-equal, max abs difference 8.356e-01\nunseen_results.bin: 85336 of 102195 within tolerance (abs 1e-6 + rel 1e-10); 81834 bit-equal; max abs difference 4.547e+03\ntiming_unseen.json: missing (information)\nshipped: FAIL"
+    },
+    {
+     "what": "checker check_unseen.py timing (CPU execution)",
+     "ok": null,
+     "detail": "e+01\n  expenses: 111 of 757 within tolerance, 25 bit-equal, max abs difference 3.799e+00\n  net_cf: 41 of 757 within tolerance, 25 bit-equal, max abs difference 3.911e+01\n  av_pp: 446 of 757 within tolerance, 445 bit-equal, max abs difference 1.194e+03\n  sg_pp: 0 of 757 within tolerance, 0 bit-equal, max abs difference 4.833e+06\n  mth_deduction_forgone_pp: 0 of 757 within tolerance, 0 bit-equal, max abs difference 8.348e+02\nunseen_totals.bin: 6448 of 11355 within tolerance (abs 1e-6 + rel 1e-10); 6184 bit-equal; max abs difference 4.833e+06\ntiming_unseen.json: missing (information)\ntiming: FAIL"
+    }
+   ],
+   "out": "/home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/check/ulsg/f32",
+   "wall_s": 3.0145248660001016,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"ulsg\", \"f32\"]",
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-check-cpu",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "checks": [
+    {
+     "what": "build for nvidia:sm_86",
+     "ok": true,
+     "detail": "mojo build --target-accelerator nvidia:sm_86 (kernel compiled into the binary)"
+    },
+    {
+     "what": "PTX for sm_86 (no device)",
+     "ok": true,
+     "detail": "18432 PTX lines, .target sm_86, entries 2, unresolved externs none, fma.rn instructions 0 (contraction off)"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) main kernel",
+     "ok": null,
+     "detail": "ptxas not available"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) reduce kernel",
+     "ok": null,
+     "detail": "ptxas not available"
+    },
+    {
+     "what": "cpu-execution shipped",
+     "ok": true,
+     "detail": "kernel code on the CPU, shipped book: 338100/338100 within tolerance, 333834 bit-equal, max diff relative to the policy's largest value 2.16e-14; errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}"
+    },
+    {
+     "what": "cpu-execution timing",
+     "ok": true,
+     "detail": "kernel code on the CPU, timing book (6647 policies, chunk 8192, 2 launches): max rel diff 8.01e-14; 3537/14700 bit-equal"
+    },
+    {
+     "what": "checker check_va.py shipped (CPU execution)",
+     "ok": true,
+     "detail": "pols_if: 16905 of 16905 within tolerance, 16251 bit-equal, max abs difference 1.110e-16\nva_results.bin: 338100 of 338100 within tolerance (abs 1e-6 + rel 1e-10); 333834 bit-equal; max abs difference 9.862e-12\ntiming_va.json: missing (information)\nshipped: PASS"
+    },
+    {
+     "what": "checker check_va.py timing (CPU execution)",
+     "ok": true,
+     "detail": "pols_if: 735 of 735 within tolerance, 1 bit-equal, max abs difference 3.083e-10\nva_totals.bin: 14700 of 14700 within tolerance (abs 1e-6 + rel 1e-10); 3537 bit-equal; max abs difference 6.533e-05\ntiming_va.json: missing (information)\ntiming: PASS"
+    }
+   ],
+   "out": "/home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/check/va/f64",
+   "wall_s": 5.241008772999976,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"va\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-check-cpu",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "checks": [
+    {
+     "what": "build for nvidia:sm_86",
+     "ok": true,
+     "detail": "mojo build --target-accelerator nvidia:sm_86 (kernel compiled into the binary)"
+    },
+    {
+     "what": "PTX for sm_86 (no device)",
+     "ok": true,
+     "detail": "18715 PTX lines, .target sm_86, entries 2, unresolved externs none, fma.rn instructions 0 (contraction off)"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) main kernel",
+     "ok": null,
+     "detail": "ptxas not available"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) reduce kernel",
+     "ok": null,
+     "detail": "ptxas not available"
+    },
+    {
+     "what": "cpu-execution shipped",
+     "ok": true,
+     "detail": "kernel code on the CPU, shipped book: 258230/338100 within tolerance, 225952 bit-equal, max diff relative to the policy's largest value 1.47e-04; errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}"
+    },
+    {
+     "what": "cpu-execution timing",
+     "ok": true,
+     "detail": "kernel code on the CPU, timing book (6647 policies, chunk 8192, 2 launches): max rel diff 2.40e-02; 3385/14700 bit-equal"
+    },
+    {
+     "what": "checker check_va.py shipped (CPU execution)",
+     "ok": null,
+     "detail": "5 within tolerance, 11774 bit-equal, max abs difference 1.232e+00\n  fund_expense_pp: 11814 of 16905 within tolerance, 11772 bit-equal, max abs difference 1.065e-03\n  gwb_pp: 5130 of 16905 within tolerance, 4753 bit-equal, max abs difference 1.375e+00\n  gawa_pp: 10569 of 16905 within tolerance, 9220 bit-equal, max abs difference 7.781e-03\n  db_pp: 12667 of 16905 within tolerance, 12667 bit-equal, max abs difference 1.674e+00\nva_results.bin: 258230 of 338100 within tolerance (abs 1e-6 + rel 1e-10); 225952 bit-equal; max abs difference 1.674e+00\ntiming_va.json: missing (information)\nshipped: FAIL"
+    },
+    {
+     "what": "checker check_va.py timing (CPU execution)",
+     "ok": null,
+     "detail": " difference 1.501e+03\n  sa_pp_1: 15 of 735 within tolerance, 15 bit-equal, max abs difference 7.092e+02\n  fund_expense_pp: 15 of 735 within tolerance, 15 bit-equal, max abs difference 9.941e-01\n  gwb_pp: 0 of 735 within tolerance, 0 bit-equal, max abs difference 1.785e+03\n  gawa_pp: 0 of 735 within tolerance, 0 bit-equal, max abs difference 1.272e+01\n  db_pp: 181 of 735 within tolerance, 181 bit-equal, max abs difference 1.169e+03\nva_totals.bin: 4612 of 14700 within tolerance (abs 1e-6 + rel 1e-10); 3385 bit-equal; max abs difference 1.785e+03\ntiming_va.json: missing (information)\ntiming: FAIL"
+    }
+   ],
+   "out": "/home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/check/va/f32",
+   "wall_s": 4.29491912200001,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"va\", \"f32\"]",
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-check-cpu",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "checks": [
+    {
+     "what": "build for nvidia:sm_86",
+     "ok": true,
+     "detail": "mojo build --target-accelerator nvidia:sm_86 (kernel compiled into the binary)"
+    },
+    {
+     "what": "PTX for sm_86 (no device)",
+     "ok": true,
+     "detail": "11286 PTX lines, entries 3, unresolved externs none, fma.rn instructions 0"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) policy kernel",
+     "ok": null,
+     "detail": "ptxas not available"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) item kernel",
+     "ok": null,
+     "detail": "ptxas not available"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) reduce kernel",
+     "ok": null,
+     "detail": "ptxas not available"
+    },
+    {
+     "what": "cpu-execution shipped",
+     "ok": true,
+     "detail": "policy, item (item-major) and reduce kernels' code on the CPU, chunk 128, errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}; device-order dv01 against index-order dv01: max rel 4.68e-10; checker: liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 26 bit-equal; max abs difference 6.312e-10, max relative 6.826e-14: PASS\ndv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 6 bit-equal; max abs difference 1.048e-09, max relative 6.050e-10: PASS\ncs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 5.788e-10, max relative 7.662e-11: PASS\ntiming_dv01.json: missing (information)\nshipped: PASS"
+    },
+    {
+     "what": "cpu-execution twins1050",
+     "ok": true,
+     "detail": "policy, item (item-major) and reduce kernels' code on the CPU, chunk 1152, errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}; device-order dv01 against index-order dv01: max rel 5.39e-08; checker: liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 5.930e-10, max relative 6.826e-14: PASS\ndv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 1 bit-equal; max abs difference 4.023e-06, max relative 2.773e-08: PASS\ncs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 1.855e-06, max relative 9.599e-09: PASS\ntiming_dv01.json: missing (information)\ntwins1050: PASS"
+    }
+   ],
+   "out": "/home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/check/dv01/f64",
+   "wall_s": 22.526688572999774,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"dv01\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-check-cpu",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "checks": [
+    {
+     "what": "build for nvidia:sm_86",
+     "ok": true,
+     "detail": "mojo build --target-accelerator nvidia:sm_86 (kernel compiled into the binary)"
+    },
+    {
+     "what": "PTX for sm_86 (no device)",
+     "ok": true,
+     "detail": "11530 PTX lines, entries 3, unresolved externs none, fma.rn instructions 0"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) policy kernel",
+     "ok": null,
+     "detail": "ptxas not available"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) item kernel",
+     "ok": null,
+     "detail": "ptxas not available"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) reduce kernel",
+     "ok": null,
+     "detail": "ptxas not available"
+    },
+    {
+     "what": "cpu-execution shipped",
+     "ok": null,
+     "detail": "policy, item (item-major) and reduce kernels' code on the CPU, chunk 128, errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}; device-order dv01 against index-order dv01: max rel 1.30e-01; checker: liability_pv.bin: 26 of 546 within tolerance (abs 0 + rel 1e-12); 26 bit-equal; max abs difference 3.073e-01, max relative 9.557e-06: FAIL\ndv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 3.825e-01, max relative 1.604e-01: FAIL\ncs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 7.426e-02, max relative 1.222e-03: FAIL\ntiming_dv01.json: missing (information)\nshipped: FAIL"
+    },
+    {
+     "what": "cpu-execution twins1050",
+     "ok": null,
+     "detail": "policy, item (item-major) and reduce kernels' code on the CPU, chunk 1152, errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}; device-order dv01 against index-order dv01: max rel 1.52e-01; checker: liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.627e-01, max relative 9.557e-06: FAIL\ndv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 4.736e+01, max relative 1.791e-01: FAIL\ncs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 1.155e+01, max relative 1.078e-03: FAIL\ntiming_dv01.json: missing (information)\ntwins1050: FAIL"
+    }
+   ],
+   "out": "/home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/check/dv01/f32",
+   "wall_s": 20.513883367999824,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"dv01\", \"f32\"]",
+   "resumed": true
+  }
+ ],
+ "precision": [
+  {
+   "model": "myga",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.27e-04",
+     "at": "mva_pp month 238",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.27e-04",
+     "at": "mva_pp month 238",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "9.08e-07",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "9.08e-07",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.37e-05",
+     "at": "mva_pp policy 2 month 30",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.27e-04, at mva_pp month 238, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.27e-04, at mva_pp month 238, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 9.08e-07, at claims_maturity, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 9.08e-07, at claims_maturity, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.37e-05, at mva_pp policy 2 month 30, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  },
+  {
+   "model": "myga",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.27e-04",
+     "at": "mva_pp month 238",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.27e-04",
+     "at": "mva_pp month 238",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "9.08e-07",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "9.08e-07",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.37e-05",
+     "at": "mva_pp policy 2 month 30",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.27e-04, at mva_pp month 238, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.27e-04, at mva_pp month 238, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 9.08e-07, at claims_maturity, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 9.08e-07, at claims_maturity, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.37e-05, at mva_pp policy 2 month 30, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  },
+  {
+   "model": "ulsg",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "3.48e-05",
+     "at": "net_cf month 265",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "3.48e-05",
+     "at": "net_cf month 265",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "1.36e-07",
+     "at": "premiums",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "1.36e-07",
+     "at": "premiums",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.29e-04",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 3.48e-05, at net_cf month 265, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 3.48e-05, at net_cf month 265, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 1.36e-07, at premiums, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 1.36e-07, at premiums, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-04, at sg_pp policy 2 month 731, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision ulsg: PASS\n"
+  },
+  {
+   "model": "ulsg",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "3.48e-05",
+     "at": "net_cf month 265",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "3.48e-05",
+     "at": "net_cf month 265",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "1.36e-07",
+     "at": "premiums",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "1.36e-07",
+     "at": "premiums",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.29e-04",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 3.48e-05, at net_cf month 265, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 3.48e-05, at net_cf month 265, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 1.36e-07, at premiums, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 1.36e-07, at premiums, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-04, at sg_pp policy 2 month 731, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision ulsg: PASS\n"
+  },
+  {
+   "model": "va",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "9.47e-05",
+     "at": "surr_benefit_pp month 719",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "9.47e-05",
+     "at": "surr_benefit_pp month 719",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.91e-06",
+     "at": "surr_benefit_pp",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.91e-06",
+     "at": "surr_benefit_pp",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.29e-05",
+     "at": "sa_pp_1 policy 6 month 719",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 9.47e-05, at surr_benefit_pp month 719, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 9.47e-05, at surr_benefit_pp month 719, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 2.91e-06, at surr_benefit_pp, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 2.91e-06, at surr_benefit_pp, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-05, at sa_pp_1 policy 6 month 719, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision va: PASS\n"
+  },
+  {
+   "model": "va",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "9.47e-05",
+     "at": "surr_benefit_pp month 719",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "9.47e-05",
+     "at": "surr_benefit_pp month 719",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.91e-06",
+     "at": "surr_benefit_pp",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "2.91e-06",
+     "at": "surr_benefit_pp",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.29e-05",
+     "at": "sa_pp_1 policy 6 month 719",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 9.47e-05, at surr_benefit_pp month 719, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 9.47e-05, at surr_benefit_pp month 719, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 2.91e-06, at surr_benefit_pp, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 2.91e-06, at surr_benefit_pp, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-05, at sa_pp_1 policy 6 month 719, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision va: PASS\n"
+  },
+  {
+   "model": "dv01",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 0.0018678894201108048,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 5.349397164483375e-05,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 9.556533132808128e-06,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 2.042941779040411e-06,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 0.0009354402123160761,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.002959134366469283,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 1.152096320303222,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.0012219557702084257,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.0003110366731201199,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "close -1 (time 0): total DV01 reference 481.657985 candidate 480.758301; total CS01 reference 592.476189 candidate 592.507883\ntotal DV01 at time 0 (relative): PASS  1.87e-03, limit 0.005 (ratio 0.374)\ntotal CS01 at time 0 (relative): PASS  5.35e-05, limit 0.005 (ratio 0.011)\n  info liability_pv per policy (relative): 9.56e-06 (earlier limit 1e-05, ratio 0.956)\n  info liability_pv book totals (relative): 2.04e-06 (earlier limit 1e-05, ratio 0.204)\n  info (a) key-rate dv01, error / |close total DV01|: 9.35e-04 (earlier limit 0.001, ratio 0.935)\n  info (b) close total DV01, all closes (relative): 2.96e-03 (earlier limit 0.001, ratio 2.959)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 1.15e+00 (earlier limit 0.001, ratio 1152.096)\n  info (d) cs01 per close and key (relative): 1.22e-03 (earlier limit 0.001, ratio 1.222)\n  info total CS01, all closes (relative): 3.11e-04 (earlier limit 0.001, ratio 0.311)\nprecision dv01: PASS\n"
+  },
+  {
+   "model": "dv01",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 0.0018678894201108048,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 5.349397164483375e-05,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 9.556533132808128e-06,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 2.042941779040411e-06,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 0.0009354402123160761,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.002959134366469283,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 1.152096320303222,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.0012219557702084257,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.0003110366731201199,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "close -1 (time 0): total DV01 reference 481.657985 candidate 480.758301; total CS01 reference 592.476189 candidate 592.507883\ntotal DV01 at time 0 (relative): PASS  1.87e-03, limit 0.005 (ratio 0.374)\ntotal CS01 at time 0 (relative): PASS  5.35e-05, limit 0.005 (ratio 0.011)\n  info liability_pv per policy (relative): 9.56e-06 (earlier limit 1e-05, ratio 0.956)\n  info liability_pv book totals (relative): 2.04e-06 (earlier limit 1e-05, ratio 0.204)\n  info (a) key-rate dv01, error / |close total DV01|: 9.35e-04 (earlier limit 0.001, ratio 0.935)\n  info (b) close total DV01, all closes (relative): 2.96e-03 (earlier limit 0.001, ratio 2.959)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 1.15e+00 (earlier limit 0.001, ratio 1152.096)\n  info (d) cs01 per close and key (relative): 1.22e-03 (earlier limit 0.001, ratio 1.222)\n  info total CS01, all closes (relative): 3.11e-04 (earlier limit 0.001, ratio 0.311)\nprecision dv01: PASS\n"
+  },
+  {
+   "model": "dv01",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 0.0020286085871952866,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 2.6306849059439888e-05,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 9.556533132808128e-06,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 6.304190476433039e-06,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 0.0010887829434071735,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.0034352009164694136,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 0.002840537811444749,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.0010778445774369911,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.00039173997737820956,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "twins1050",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "close -1 (time 0): total DV01 reference 50936.2643 candidate 50832.9346; total CS01 reference 60228.7019 candidate 60227.1174\ntotal DV01 at time 0 (relative): PASS  2.03e-03, limit 0.005 (ratio 0.406)\ntotal CS01 at time 0 (relative): PASS  2.63e-05, limit 0.005 (ratio 0.005)\n  info liability_pv per policy (relative): 9.56e-06 (earlier limit 1e-05, ratio 0.956)\n  info liability_pv book totals (relative): 6.30e-06 (earlier limit 1e-05, ratio 0.630)\n  info (a) key-rate dv01, error / |close total DV01|: 1.09e-03 (earlier limit 0.001, ratio 1.089)\n  info (b) close total DV01, all closes (relative): 3.44e-03 (earlier limit 0.001, ratio 3.435)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 2.84e-03 (earlier limit 0.001, ratio 2.841)\n  info (d) cs01 per close and key (relative): 1.08e-03 (earlier limit 0.001, ratio 1.078)\n  info total CS01, all closes (relative): 3.92e-04 (earlier limit 0.001, ratio 0.392)\nprecision dv01: PASS\n"
+  },
+  {
+   "model": "dv01",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 0.0020286085871952866,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 2.6306849062943155e-05,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 9.556533132808128e-06,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 6.304190476433039e-06,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 0.0010887829434071735,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.0034352009164694136,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 0.002840537811444749,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.0010778445774377878,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.0003917399773801192,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "twins1050",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "close -1 (time 0): total DV01 reference 50936.2643 candidate 50832.9346; total CS01 reference 60228.7019 candidate 60227.1174\ntotal DV01 at time 0 (relative): PASS  2.03e-03, limit 0.005 (ratio 0.406)\ntotal CS01 at time 0 (relative): PASS  2.63e-05, limit 0.005 (ratio 0.005)\n  info liability_pv per policy (relative): 9.56e-06 (earlier limit 1e-05, ratio 0.956)\n  info liability_pv book totals (relative): 6.30e-06 (earlier limit 1e-05, ratio 0.630)\n  info (a) key-rate dv01, error / |close total DV01|: 1.09e-03 (earlier limit 0.001, ratio 1.089)\n  info (b) close total DV01, all closes (relative): 3.44e-03 (earlier limit 0.001, ratio 3.435)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 2.84e-03 (earlier limit 0.001, ratio 2.841)\n  info (d) cs01 per close and key (relative): 1.08e-03 (earlier limit 0.001, ratio 1.078)\n  info total CS01, all closes (relative): 3.92e-04 (earlier limit 0.001, ratio 0.392)\nprecision dv01: PASS\n"
+  }
+ ],
+ "recursive": [
+  {
+   "command": "taskset -c 3 ./run.sh myga SRC/pilot-package/myga-inputs /home/user/toolkit-recursive/laptop/mojo/myga_shipped_1/out shipped 1",
+   "wall_s": 0.13936173699948995,
+   "exit": 0,
+   "peak_rss_mb_measured": 14.14453125,
+   "load_inputs_s": 0.0003668370000013965,
+   "first_run_s": 0.012394325999594002,
+   "warm_run_s": 0.006794904999878781,
+   "process_s": 0.05189,
+   "peak_rss_mb": 13.70703125,
+   "variant": "release",
+   "workers_kind": "processes",
+   "check": {
+    "pass": true,
+    "lines": [
+     "pols_if: 6930 of 6930 within tolerance, 6930 bit-equal, max abs difference 0.000e+00",
+     "myga_results.bin: 110880 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 110880 bit-equal; max abs difference 0.000e+00",
+     "timing_myga.json: all fields present (information)",
+     "shipped: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "myga",
+   "book": "shipped",
+   "workers": 1,
+   "n": 0,
+   "predicted_pass_s": null,
+   "_key": "[\"rec\", \"myga\", \"shipped\", 1]",
+   "resumed": true
+  },
+  {
+   "command": "./run.sh myga SRC/pilot-package/myga-inputs /home/user/toolkit-recursive/laptop/mojo/myga_timing11200_8/out timing11200 8",
+   "wall_s": 6.7900847829996565,
+   "exit": 0,
+   "peak_rss_mb_measured": 137.859375,
+   "load_inputs_s": 0.003383504000339599,
+   "first_run_s": 1.7525718750002852,
+   "warm_run_s": 1.5065623139998934,
+   "process_s": 6.692878,
+   "peak_rss_mb": 352.515625,
+   "variant": "release",
+   "workers_kind": "processes",
+   "check": {
+    "pass": true,
+    "lines": [
+     "pols_if: 495 of 495 within tolerance, 3 bit-equal, max abs difference 1.073e-09",
+     "myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2971 bit-equal; max abs difference 5.560e-04",
+     "timing_myga.json: all fields present (information)",
+     "timing: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "myga",
+   "book": "timing11200",
+   "workers": 8,
+   "n": 11200,
+   "predicted_pass_s": 0.9392586243103747,
+   "_key": "[\"rec\", \"myga\", \"timing11200\", 8]",
+   "resumed": true
+  },
+  {
+   "command": "taskset -c 3 ./run.sh unseen SRC/pilot-package/unseen-inputs /home/user/toolkit-recursive/laptop/mojo/unseen_shipped_1/out shipped 1",
+   "wall_s": 0.1279997240008015,
+   "exit": 0,
+   "peak_rss_mb_measured": 14.6171875,
+   "load_inputs_s": 0.00023474399949918734,
+   "first_run_s": 0.007645038000191562,
+   "warm_run_s": 0.0051910359998146305,
+   "process_s": 0.03774,
+   "peak_rss_mb": 14.33984375,
+   "variant": "release",
+   "workers_kind": "processes",
+   "check": {
+    "pass": true,
+    "lines": [
+     "pols_if: 6813 of 6813 within tolerance, 6813 bit-equal, max abs difference 0.000e+00",
+     "unseen_results.bin: 102195 of 102195 within tolerance (abs 1e-6 + rel 1e-10); 102195 bit-equal; max abs difference 0.000e+00",
+     "timing_unseen.json: all fields present (information)",
+     "shipped: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "ulsg",
+   "book": "shipped",
+   "workers": 1,
+   "n": 0,
+   "predicted_pass_s": null,
+   "_key": "[\"rec\", \"unseen\", \"shipped\", 1]",
+   "resumed": true
+  },
+  {
+   "command": "./run.sh unseen SRC/pilot-package/unseen-inputs /home/user/toolkit-recursive/laptop/mojo/unseen_timing9000_8/out timing9000 8",
+   "wall_s": 8.25309569000001,
+   "exit": 0,
+   "peak_rss_mb_measured": 190.3125,
+   "load_inputs_s": 0.0023598950001542107,
+   "first_run_s": 1.8996817470006135,
+   "warm_run_s": 1.9619892279997657,
+   "process_s": 8.161463,
+   "peak_rss_mb": 453.203125,
+   "variant": "release",
+   "workers_kind": "processes",
+   "check": {
+    "pass": true,
+    "lines": [
+     "pols_if: 757 of 757 within tolerance, 32 bit-equal, max abs difference 4.284e-10",
+     "unseen_totals.bin: 11355 of 11355 within tolerance (abs 1e-6 + rel 1e-10); 6214 bit-equal; max abs difference 1.930e-03",
+     "timing_unseen.json: all fields present (information)",
+     "timing: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "ulsg",
+   "book": "timing9000",
+   "workers": 8,
+   "n": 9000,
+   "predicted_pass_s": 1.0381681388792945,
+   "_key": "[\"rec\", \"unseen\", \"timing9000\", 8]",
+   "resumed": true
+  },
+  {
+   "command": "taskset -c 3 ./run.sh va SRC/pilot-package/va-inputs /home/user/toolkit-recursive/laptop/mojo/va_shipped_1/out shipped 1",
+   "wall_s": 0.23903243099994143,
+   "exit": 0,
+   "peak_rss_mb_measured": 29.48828125,
+   "load_inputs_s": 0.005180380999263434,
+   "first_run_s": 0.028171461000056297,
+   "warm_run_s": 0.026267019999977492,
+   "process_s": 0.147475,
+   "peak_rss_mb": 29.16796875,
+   "variant": "release",
+   "workers_kind": "processes",
+   "check": {
+    "pass": true,
+    "lines": [
+     "pols_if: 16905 of 16905 within tolerance, 16905 bit-equal, max abs difference 0.000e+00",
+     "va_results.bin: 338100 of 338100 within tolerance (abs 1e-6 + rel 1e-10); 338100 bit-equal; max abs difference 0.000e+00",
+     "timing_va.json: all fields present (information)",
+     "shipped: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "va",
+   "book": "shipped",
+   "workers": 1,
+   "n": 0,
+   "predicted_pass_s": null,
+   "_key": "[\"rec\", \"va\", \"shipped\", 1]",
+   "resumed": true
+  },
+  {
+   "command": "./run.sh va SRC/pilot-package/va-inputs /home/user/toolkit-recursive/laptop/mojo/va_timing6647_8/out timing6647 8",
+   "wall_s": 10.350759158000074,
+   "exit": 0,
+   "peak_rss_mb_measured": 248.68359375,
+   "load_inputs_s": 0.007052540999211487,
+   "first_run_s": 2.765873188999649,
+   "warm_run_s": 2.0718754709996574,
+   "process_s": 10.251712,
+   "peak_rss_mb": 648.609375,
+   "variant": "release",
+   "workers_kind": "processes",
+   "check": {
+    "pass": true,
+    "lines": [
+     "pols_if: 735 of 735 within tolerance, 1 bit-equal, max abs difference 3.047e-10",
+     "va_totals.bin: 14700 of 14700 within tolerance (abs 1e-6 + rel 1e-10); 3520 bit-equal; max abs difference 6.866e-05",
+     "timing_va.json: all fields present (information)",
+     "timing: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "va",
+   "book": "timing6647",
+   "workers": 8,
+   "n": 6647,
+   "predicted_pass_s": 1.172513917499953,
+   "_key": "[\"rec\", \"va\", \"timing6647\", 8]",
+   "resumed": true
+  },
+  {
+   "command": "taskset -c 3 ./run.sh dv01 SRC/pilot-package/inputs /home/user/toolkit-recursive/laptop/mojo/dv01_shipped_1/out shipped 1",
+   "wall_s": 2.251335519999884,
+   "exit": 0,
+   "peak_rss_mb_measured": 73.14453125,
+   "load_inputs_s": 0.0007886299999881885,
+   "first_run_s": 0.434020798000347,
+   "warm_run_s": 0.30853435499921034,
+   "process_s": 1.5770211219787598,
+   "peak_rss_mb": 72.8828125,
+   "variant": "tuned",
+   "workers_kind": "processes",
+   "check": {
+    "pass": true,
+    "lines": [
+     "liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 546 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 4 bit-equal; max abs difference 1.863e-09, max relative 3.342e-10: PASS",
+     "timing_dv01.json: all fields present (information)",
+     "shipped: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "dv01",
+   "book": "shipped",
+   "workers": 1,
+   "n": 0,
+   "predicted_pass_s": null,
+   "_key": "[\"rec\", \"dv01\", \"shipped\", 1]",
+   "resumed": true
+  },
+  {
+   "command": "./run.sh dv01 SRC/pilot-package/inputs /home/user/toolkit-recursive/laptop/mojo/dv01_twins1050_8/out twins1050 8",
+   "wall_s": 27.14337050499944,
+   "exit": 0,
+   "peak_rss_mb_measured": 72.7578125,
+   "load_inputs_s": 0.0009052730001712916,
+   "first_run_s": 6.2379947670006,
+   "warm_run_s": 6.581608562999463,
+   "process_s": 27.010603427886963,
+   "peak_rss_mb": 624.1484375,
+   "variant": "tuned",
+   "workers_kind": "processes",
+   "check": {
+    "pass": true,
+    "lines": [
+     "liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 40950 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.788e-07, max relative 6.213e-10: PASS",
+     "timing_dv01.json: all fields present (information)",
+     "twins1050: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "dv01",
+   "book": "twins1050",
+   "workers": 8,
+   "n": 1050,
+   "predicted_pass_s": 3.2918983156033894,
+   "_key": "[\"rec\", \"dv01\", \"twins1050\", 8]",
+   "resumed": true
+  },
+  {
+   "command": "taskset -c 3 ./run.sh asset SRC/pilot-package/inputs /home/user/toolkit-recursive/laptop/mojo/asset/out",
+   "wall_s": 0.6357566549995681,
+   "exit": 0,
+   "peak_rss_mb_measured": 27.66796875,
+   "load_inputs_s": 0.017142475999207818,
+   "first_run_s": 0.11855070300043735,
+   "warm_run_s": 0.1005410710004071,
+   "process_s": 0.5192031860351562,
+   "peak_rss_mb": 27.484375,
+   "variant": "tuned",
+   "workers_kind": "processes",
+   "check": {
+    "pass": true,
+    "lines": [
+     "asset_months.bin: 102000 of 102000 within tolerance (abs 1e-06 + rel 1e-10); 102000 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "asset_units.bin: 1125 of 1125 within tolerance (abs 1e-06 + rel 1e-10); 1125 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "asset_solve.json: answer 544069.9179081807, reference 544069.9179081807, bit-equal True: PASS",
+     "timing_asset.json: all fields present (information)",
+     "asset: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "asset",
+   "book": null,
+   "workers": 1,
+   "n": 0,
+   "predicted_pass_s": null,
+   "_key": "[\"rec\", \"asset\", \"-\", 1]",
+   "resumed": true
+  }
+ ],
+ "recursive_builds": [
+  {
+   "clean_build_s": 46.312,
+   "clean_build_ok": true,
+   "prep_s": 0.081,
+   "prep_ok": true,
+   "clean_build_peak_mb": 497.85546875,
+   "model": "myga"
+  },
+  {
+   "clean_build_s": 45.592,
+   "clean_build_ok": true,
+   "prep_s": 0.083,
+   "prep_ok": true,
+   "clean_build_peak_mb": 469.859375,
+   "model": "ulsg"
+  },
+  {
+   "clean_build_s": 45.91,
+   "clean_build_ok": true,
+   "prep_s": 0.08,
+   "prep_ok": true,
+   "clean_build_peak_mb": 749.96875,
+   "model": "va"
+  }
+ ],
+ "skipped": [],
+ "part_minutes": {
+  "recursive": {
+   "elapsed": 1.7688466656788174e-05,
+   "predicted": 1.6479196368856595
+  },
+  "loop": {
+   "elapsed": 0.0012549337500028439,
+   "predicted": 1.8833110464624185
+  },
+  "check-cpu": {
+   "elapsed": 0.0005841917333327728,
+   "predicted": 2.341266666666667
+  },
+  "precision": {
+   "elapsed": 0.020196957716674055,
+   "predicted": 0.2
+  }
+ },
+ "phase_minutes": {},
+ "pgo": {
+  "text": "recursive: the kit's main entry"
+ },
+ "device_order_cpu": [
+  {
+   "book": "shipped",
+   "folder": "mojo/build/check/dv01/f64/shipped",
+   "file": "dv01_device.bin",
+   "total_dv01_t0_rel": 4.833941325199363e-13,
+   "limit": 0.005,
+   "pass": true,
+   "max_rel_per_value": 4.681244340545288e-10,
+   "model": "dv01",
+   "precision": "f64"
+  },
+  {
+   "book": "twins1050",
+   "folder": "mojo/build/check/dv01/f64/twins1050",
+   "file": "dv01_device.bin",
+   "total_dv01_t0_rel": 1.5504897226329037e-11,
+   "limit": 0.005,
+   "pass": true,
+   "max_rel_per_value": 5.391567860774228e-08,
+   "model": "dv01",
+   "precision": "f64"
+  },
+  {
+   "book": "shipped",
+   "folder": "mojo/build/check/dv01/f32/shipped",
+   "file": "dv01_device.bin",
+   "total_dv01_t0_rel": 0.00027727192860400185,
+   "limit": 0.005,
+   "pass": true,
+   "max_rel_per_value": 0.13024282560706402,
+   "model": "dv01",
+   "precision": "f32"
+  },
+  {
+   "book": "twins1050",
+   "folder": "mojo/build/check/dv01/f32/twins1050",
+   "file": "dv01_device.bin",
+   "total_dv01_t0_rel": 2.576224102680109e-05,
+   "limit": 0.005,
+   "pass": true,
+   "max_rel_per_value": 0.152,
+   "model": "dv01",
+   "precision": "f32"
+  }
+ ]
+}

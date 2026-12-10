@@ -1,0 +1,43 @@
+== GPU (from the Windows driver)
+nvidia-smi not found: WSL GPU support is missing (README-LAPTOP-WSL.md step 1)
+not WSL: 6.18.44-fc-v1478
+libcuda.so.1 not in /usr/lib/wsl/lib (GPU commands will fail)
+== Python venv backends/.venv (runner, checkers, precision test)
++ python3 -m venv /home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/.venv
++ /home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/.venv/bin/python -m pip install -q --upgrade pip
++ /home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/.venv/bin/python -m pip install -q numpy==2.5.3 psutil
+== toolkit: sparse clones beside lifelib (/home/user)
++ git clone -q --depth 1 --branch pilot/benchmark --filter=blob:none --sparse https://github.com/alexeybaran/modelx-benchmark-toolkit.git /home/user/toolkit-kit
++ git -C /home/user/toolkit-kit sparse-checkout set benchmark/kit
++ git -C /home/user/toolkit-recursive/src init -q
++ git -C /home/user/toolkit-recursive/src remote add origin https://github.com/alexeybaran/modelx-benchmark-toolkit.git
++ git -C /home/user/toolkit-recursive/src sparse-checkout set pilot pilot-package eval
++ git -C /home/user/toolkit-recursive/src fetch -q --depth 1 --filter=blob:none origin 8b8468042b7172aeb721f832ef6beef56ab814ac
++ git -C /home/user/toolkit-recursive/src checkout -q FETCH_HEAD
++ git -C /home/user/toolkit-recursive/src fetch -q --depth 1 --filter=blob:none origin pilot/task-u-dotnet
++ git archive FETCH_HEAD pilot-package/unseen-inputs | tar -x
++ git -C /home/user/toolkit-recursive/src fetch -q --depth 1 --filter=blob:none origin pilot/task-v-dotnet
++ git archive FETCH_HEAD pilot-package/va-inputs | tar -x
+== recursive tool chains: kit phases machine setup (rust)
++ ONLY='rust' PHASES='machine setup' bash /home/user/toolkit-kit/benchmark/kit/run_all.sh 8b8468042b7172aeb721f832ef6beef56ab814ac /home/user/toolkit-recursive
+2026-12-10T13:04:09Z machine: Intel(R) Xeon(R) Processor @ 2.30GHz 4 cpus 15.71 GB
+2026-12-10T13:04:12Z reference start: 0.582228 s
+2026-12-10T13:05:59Z setup rust done
+-- recursive rust: set up
+recursive set-up: 110 s
+== loop and GPU back ends: their own set-up
+== checks
++ /home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/.venv/bin/python -c import numpy; print('numpy', numpy.__version__)
+numpy 2.5.3
++ git --version
+git version 2.43.0
++ gcc --version
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+== next
+/home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/.venv/bin/python backends/runner/run_platforms.py --predict --stage full     # predicted minutes
+/home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/.venv/bin/python backends/runner/run_platforms.py --stage quick              # then --stage full
+set-up: finished WITH PROBLEMS: (see above)

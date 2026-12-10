@@ -1,0 +1,40 @@
+== GPU (from the Windows driver)
+nvidia-smi not found: WSL GPU support is missing (README-LAPTOP-WSL.md step 1)
+not WSL: 6.18.44-fc-v1478
+libcuda.so.1 not in /usr/lib/wsl/lib (GPU commands will fail)
+== Python venv backends/.venv (runner, checkers, precision test)
++ /home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/.venv/bin/python -m pip install -q --upgrade pip
++ /home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/.venv/bin/python -m pip install -q numpy==2.5.3 psutil
+== toolkit: sparse clones beside lifelib (/home/user)
+== recursive tool chains: kit phases machine setup (julia dotnet codon mojo incumbent)
++ ONLY='julia dotnet codon mojo incumbent' PHASES='machine setup' bash /home/user/toolkit-kit/benchmark/kit/run_all.sh 8b8468042b7172aeb721f832ef6beef56ab814ac /home/user/toolkit-recursive
+2026-12-10T13:15:56Z machine: Intel(R) Xeon(R) Processor @ 2.30GHz 4 cpus 15.71 GB
+2026-12-10T13:15:59Z reference start: 0.448832 s
+2026-12-10T13:21:24Z setup julia done
+2026-12-10T13:23:14Z setup dotnet done
+2026-12-10T13:25:59Z setup codon done
+2026-12-10T13:29:38Z setup mojo done
+2026-12-10T13:29:52Z step setup_main (incumbent) exit 1: see setup/incumbent/setup_main.log
+2026-12-10T13:29:52Z setup incumbent done
+-- recursive julia: set up
+-- recursive dotnet: set up
+-- recursive codon: set up
+-- recursive mojo: set up
+-- recursive incumbent: setup FAILED (see /home/user/toolkit-recursive/setup/incumbent)
+recursive set-up: 836 s
+== loop and GPU back ends: their own set-up
+== checks
++ /home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/.venv/bin/python -c import numpy; print('numpy', numpy.__version__)
+numpy 2.5.3
++ git --version
+git version 2.43.0
++ gcc --version
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+== next
+/home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/.venv/bin/python backends/runner/run_platforms.py --predict --stage full     # predicted minutes
+/home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/.venv/bin/python backends/runner/run_platforms.py --stage quick              # then --stage full
+set-up: finished WITH PROBLEMS: recursive-incumbent (see above)

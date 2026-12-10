@@ -1,0 +1,22 @@
+{
+ "ref": "8b8468042b7172aeb721f832ef6beef56ab814ac",
+ "ref_commit": "8b8468042b7172aeb721f832ef6beef56ab814ac",
+ "kit_commit": "1b46621fb3bb3f086406ff9e0db140346fd4735a",
+ "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "logical_cpus": 4,
+ "threads_per_core": "1",
+ "simd": "fma sse4_1 sse4_2 avx avx2 avx512f avx512dq avx512ifma avx512cd avx512bw avx512vl avx_vnni avx512_bf16 avx512vbmi avx512_vbmi2 avx512_vnni avx512_bitalg avx512_vpopcntdq amx_bf16 avx512_fp16 amx_tile amx_int8",
+ "memory_gb": 15.71,
+ "os": "Ubuntu 24.04.5 LTS",
+ "kernel": "6.18.44-fc-v1478",
+ "glibc": "2.39",
+ "python3": "3.13.18",
+ "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+ "numpy": "2.5.3",
+ "loadavg_start": [
+  "2.11",
+  "2.18",
+  "2.67"
+ ],
+ "disk_free_gb": "41G"
+}
