@@ -85,6 +85,28 @@ def round_n(x, n, st):
 
 
 NATIVE = False      # --native-math: the platform-native functions a back end may use (BACKEND-SPEC section 6a)
+ROUND64 = False     # --round-f64: round_n in binary64 also in the f32 build (the rule before BACKEND-SPEC 2a changed)
+GPU_REDUCE = False  # --gpu-reduce: book totals as the f32 GPU kernel forms them (BACKEND-TASK section 3)
+
+
+def block_sum32(V):
+    """The f32 build's device reduction of V [N, ...] (float32 values, policy index order): blocks of 128 threads;
+    in each block a shuffle tree per warp of 32 (offsets 16, 8, 4, 2, 1), then the 4 warp sums added in warp order,
+    all in float32; each block's sum converted to float64 once; the block partials added in block order in float64."""
+    N = V.shape[0]
+    tot = np.zeros(V.shape[1:], dtype=np.float64)
+    for b0 in range(0, N, 128):
+        blk = np.zeros((128,) + V.shape[1:], dtype=np.float32)
+        blk[:min(128, N - b0)] = V[b0:b0 + 128]
+        w = blk.reshape((4, 32) + V.shape[1:])
+        for off in (16, 8, 4, 2, 1):
+            w = w[:, :off] + w[:, off:2 * off]                 # lane i += lane i + off (float32)
+        ws = w[:, 0]
+        acc = ws[0]
+        for k in (1, 2, 3):
+            acc = acc + ws[k]                                  # warp order, float32
+        tot += acc.astype(np.float64)
+    return tot
 
 
 def round_n_native(x, n, st):
@@ -377,20 +399,11 @@ class Interp:
                 x, y = a(st, env), b(st, env)
                 return y if y < x else x
             return f
-        if op in ("expm1", "log1p"):          # the converter's stable forms (BACKEND-SPEC section 3)
-            x = F("x")
+        if op in ("expm1", "log1p"):          # the converter's stable forms (BACKEND-SPEC sections 6 and 6b): the
+            x = F("x")                         # native functions; domain error and overflow give the native result
             if P == 32:
-                f32 = np.expm1 if op == "expm1" else np.log1p
-                if op == "expm1":
-                    return lambda st, env: np.float32(np.expm1(np.float32(x(st, env))))
-                def lg32(st, env):
-                    v = np.float32(x(st, env))
-                    if v < -1.0:
-                        st.err |= ERR["POW"]; return np.float32(0.0)
-                    if v == -1.0:
-                        return np.float32(-np.inf)
-                    return np.float32(np.log1p(v))
-                return lg32
+                f = np.expm1 if op == "expm1" else np.log1p
+                return lambda st, env: np.float32(f(np.float32(x(st, env))))
             if op == "expm1":
                 def em(st, env):
                     try:
@@ -400,10 +413,8 @@ class Interp:
                 return em
             def lg(st, env):
                 v = x(st, env)
-                if v < -1.0:
-                    st.err |= ERR["POW"]; return 0.0
-                if v == -1.0:
-                    return -math.inf
+                if v <= -1.0:
+                    return -math.inf if v == -1.0 else math.nan
                 return math.log1p(v)
             return lg
         if op == "abs":
@@ -411,9 +422,19 @@ class Interp:
             if ty == "f64": return lambda st, env: cv(math.fabs(x(st, env)))
             return lambda st, env: wrap(abs(x(st, env)))
         if op == "round_n":
-            # computed in binary64 whatever the precision (as the GPU routes do), the result rounded to this node's
+            # f64 build: binary64 (exact decimal rounding, or native with --native-math). f32 build: in the build's own
+            # precision, rint(x * 10^n) / 10^n in binary32 (BACKEND-SPEC 2a); --round-f64 keeps binary64 for comparison
             x, k = E(n["x"]), E(n["n"])
             rn = round_n_native if NATIVE else round_n
+            if P == 32 and not ROUND64:
+                def r32(st, env):
+                    v, nn = np.float32(x(st, env)), k(st, env)
+                    if v != v or np.isinf(v) or nn > 38: return v
+                    if nn < 0:
+                        st.err |= ERR["ROUND"]; return v
+                    p10 = np.float32(10.0 ** nn)
+                    return np.float32(np.rint(v * p10) / p10)
+                return r32
             return lambda st, env: cv(rn(float(x(st, env)), k(st, env), st))
         if op == "round_i":
             x = E(n["x"]); return lambda st, env: round_i(float(x(st, env)), st)
@@ -557,10 +578,13 @@ def run_dv01(S, idir, book, out, prec="f64", double=None, compute_only=(), ops_d
     for ci, m in enumerate(closes):
         base = 0.0
         for n in range(N): base += lp[n, ci, 0]
-        cf = [0.0] * V.T
-        for n in range(N):
-            c = cfs[(row(n), ci)]
-            for t in range(V.T): cf[t] += c[t]
+        if GPU_REDUCE and prec == "f32":                 # the f32 GPU kernel's net_cf partials (BACKEND-TASK section 3)
+            cf = list(block_sum32(np.array([cfs[(row(n), ci)] for n in range(N)], dtype=np.float32)))
+        else:
+            cf = [0.0] * V.T
+            for n in range(N):
+                c = cfs[(row(n), ci)]
+                for t in range(V.T): cf[t] += c[t]
         for kk in range(1, nk):
             s = 0.0
             for n in range(N): s += lp[n, ci, kk]
@@ -572,6 +596,12 @@ def run_dv01(S, idir, book, out, prec="f64", double=None, compute_only=(), ops_d
                 c += cf[m + 1 + j] * (pk - pb)
             cs01[ci, kk - 1] = c
     os.makedirs(out, exist_ok=True)
+    if GPU_REDUCE and prec == "f32":                     # device-order dv01: liability_pv block sums per (close, curve)
+        dd = np.zeros_like(dv01)
+        for ci in range(len(closes)):
+            sums = block_sum32(lp[:, ci, :].astype(np.float32))
+            dd[ci] = sums[0] - sums[1:]
+        dd.astype("<f8").tofile(os.path.join(out, "dv01_device.bin"))
     lp.astype("<f8").tofile(os.path.join(out, "liability_pv.bin"))
     dv01.astype("<f8").tofile(os.path.join(out, "dv01.bin"))
     cs01.astype("<f8").tofile(os.path.join(out, "cs01.bin"))
@@ -591,11 +621,15 @@ def main():
                     help="analysis only: bodies whose operations are all double, result stored in single (bounds a "
                          "numerically stable single-precision form)")
     ap.add_argument("--ops-double", default=None, help="analysis only: bodies whose operations are all double")
+    ap.add_argument("--round-f64", action="store_true", help="f32 build: round_n in binary64 (the earlier rule)")
+    ap.add_argument("--gpu-reduce", action="store_true",
+                    help="f32 build: book totals (and DV01's cash-flow totals) as the GPU kernel reduces them: float32 "
+                         "within blocks of 128, float64 across blocks")
     ap.add_argument("--native-math", action="store_true",
                     help="native round (half-even of the scaled value) and libm pow, as a back end may use")
     a = ap.parse_args()
-    global NATIVE
-    NATIVE = a.native_math
+    global NATIVE, ROUND64, GPU_REDUCE
+    NATIVE, ROUND64, GPU_REDUCE = a.native_math, a.round_f64, a.gpu_reduce
     np.seterr(all="ignore")
     S = json.load(open(a.schedule))
     idir = a.inputs or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(a.schedule)), S["inputs"]["dir"]))
@@ -625,9 +659,12 @@ def main():
         N = P
     else:
         N = S["inputs"]["timing_policies"] if a.book == "timing" else int(a.book)
-        tot = np.zeros((NQ, T))
-        for n in range(N):                                # index order, as a back end sums its book
-            tot += res[n % P]
+        if GPU_REDUCE and a.prec == "f32":
+            tot = block_sum32(res[np.arange(N) % P].astype(np.float32))
+        else:
+            tot = np.zeros((NQ, T))
+            for n in range(N):                            # index order, as a back end sums its book
+                tot += res[n % P]
         path = os.path.join(a.out, S["check"]["timing_out"] if a.book == "timing" else f"totals_{N}.bin")
         tot.astype("<f8").tofile(path)
     print(json.dumps({"schedule": os.path.basename(a.schedule), "book": a.book, "precision": a.prec,

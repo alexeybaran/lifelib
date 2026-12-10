@@ -16,7 +16,7 @@ extern "C" __global__ void __launch_bounds__(PILOT_BLOCK)
 pilot_kernel(const Book* __restrict__ B, i64 n0, int count, int P, int T, double* __restrict__ partials,
              double* __restrict__ perpol, i64* __restrict__ errinfo)
 {
-    __shared__ double sh[PILOT_NQ][PILOT_WARPS];
+    __shared__ real sh[PILOT_NQ][PILOT_WARPS];      // warp sums in the build's precision (BACKEND-TASK 3, rule 3)
     __shared__ i64 shL[PILOT_WARPS];
     const int tid = threadIdx.x, lane = tid & 31, warp = tid >> 5;
     const int i = blockIdx.x * PILOT_BLOCK + tid;
@@ -43,8 +43,8 @@ pilot_kernel(const Book* __restrict__ B, i64 n0, int count, int P, int T, double
         if (live) Month(B, nd, &s, t0, o);
         for (int q = 0; q < PILOT_NQ; ++q) {
             i64 tq = t0 - QDELAY[q];
-            double v = (live && tq >= 0 && tq < L) ? (double)o[q] : 0.0;
-            if (perpol != 0 && i < count && tq >= 0 && tq < L) perpol[((size_t)i * PILOT_NQ + q) * T + tq] = v;
+            real v = (live && tq >= 0 && tq < L) ? o[q] : (real)0;
+            if (perpol != 0 && i < count && tq >= 0 && tq < L) perpol[((size_t)i * PILOT_NQ + q) * T + tq] = (double)v;
             for (int w = 16; w > 0; w >>= 1) v += __shfl_down_sync(0xffffffffu, v, w);
             if (lane == 0) sh[q][warp] = v;
         }
@@ -52,9 +52,9 @@ pilot_kernel(const Book* __restrict__ B, i64 n0, int count, int P, int T, double
         if (tid < PILOT_NQ) {
             i64 tq = t0 - QDELAY[tid];
             if (tq >= 0 && tq < T) {
-                double acc = 0.0;
-                for (int w = 0; w < PILOT_WARPS; ++w) acc += sh[tid][w];
-                part[(size_t)tid * T + tq] = acc;
+                real acc = sh[tid][0];
+                for (int w = 1; w < PILOT_WARPS; ++w) acc += sh[tid][w];     // warp order, build precision
+                part[(size_t)tid * T + tq] = (double)acc;                    // one conversion per block
             }
         }
         __syncthreads();

@@ -85,13 +85,16 @@ exporter sets it (`backends/reference/precision.py`) by these rules, so a back e
 - **Comparisons** compare in the wider of their operands' precisions.
 - **Assignments** (`return`, `let`) convert the value to the target's precision. A `d` value assigned to an `r`
   variable is rounded **once**, there.
-- **Built-ins:** `round_n` and `round_i` compute in binary64 whatever the precision; the result is converted to the
-  node's precision.
+- **Built-ins:** `round_n` and `round_i` compute in the build's own precision (the owner's native-maths rule,
+  section 6a): in f32, `rint(x * 10^n) / 10^n` in binary32 (10^n formed in binary32), and `round_i` as `rint` of the
+  binary32 value. Measured with the reference interpreter: ULSG (the one model that rounds; 2 sites) gives
+  bit-identical results, discrete cells included, either way; no test ratio changes.
 
 **In the f32 build** every floating node is binary32, and `p` is ignored:
 - data, literals and constants are rounded to binary32 once (data when loaded or uploaded, literals at compile
   time);
-- `pow` is `powf` after the same special cases; `expm1` and `log1p` are `expm1f` and `log1pf`;
+- `pow` is `powf` after the same special cases; `expm1` and `log1p` are `expm1f` and `log1pf`; all three use
+  binary32 arithmetic only (no binary64 inside the call);
 - `floordiv` and `mod` follow the same rules in binary32.
 
 **In the f64 build** `p` is ignored, and everything is section 2.
@@ -201,8 +204,8 @@ Every node is `{"op": ..., "type": "f64"|"i64"|"bool", ...}`. Operands `a` and `
 | `max` | `a` `b` | `b > a ? b : a` (the first argument unless the second is strictly greater; this fixes NaN and −0.0) |
 | `min` | `a` `b` | `b < a ? b : a` |
 | `abs` | `x` | f64: clear the sign bit. i64: absolute value |
-| `expm1` | `x` (f64) | e^x − 1, the platform's native `expm1` (`expm1f` in binary32). Introduced by the converter's stable forms (section 6b) |
-| `log1p` | `x` (f64) | ln(1 + x), the platform's native `log1p` (`log1pf`). x < −1: `err \|= POW`, value 0 (as `pow` of a negative base gives); x = −1: −infinity. Introduced by section 6b |
+| `expm1` | `x` (f64) | e^x − 1, the platform's native `expm1` (`expm1f` in binary32). Overflow: the native result (+infinity). Introduced by the converter's stable forms (section 6b) |
+| `log1p` | `x` (f64) | ln(1 + x), the platform's native `log1p` (`log1pf`). Domain error: the native result (x = −1: −infinity; x < −1: NaN); no flag. The models' formulas never reach these on the books (the arguments are rates and decrements in [0, 1)). Introduced by section 6b |
 | `round_n` | `x` (f64) `n` (i64) | (Reference; section 6a allows native rounding.) Python's `round(x, n)`: the **exact** binary value of x rounded to n decimals, **ties to even**, the result being the f64 nearest that decimal. NaN/±inf: x. n > 323: x. n < 0: `err \|= ROUND`, value x |
 | `round_i` | `x` (f64) | Python's `round(x)`: nearest integer, ties to even, as i64. NaN/±inf: `err \|= ROUND`, value 0 |
 | `data_scalar` | `name` | the scalar's value |
@@ -442,7 +445,8 @@ within 6.8e-14 relative, dv01 within 2.8e-8 and cs01 within 9.6e-9 relative, whi
 3. **Reductions on the device, in float64:**
    - per (close, curve): liability_pv over the policies;
    - per (close, month): net_cf of the base items;
-   - both with the block-partial scheme of BACKEND-TASK (blocks of 128, warp tree, warps in order, blocks in order).
+   - both with the block-partial scheme of BACKEND-TASK (blocks of 128, warp tree, warps in order, blocks in order;
+     in the f32 build float32 within a block, the block's sum converted to float64 once).
 4. **The report on the host. Decision:**
    - **The checked dv01** (the one `check_outputs.py` judges) is computed on the host from the per-policy
      `liability_pv` values copied back, summed in policy index order, as on the CPU.

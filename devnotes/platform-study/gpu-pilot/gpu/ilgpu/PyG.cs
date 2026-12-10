@@ -79,7 +79,7 @@ public static class Py
         return neg ? -r : r;
     }
     // expm1 and log1p (the converter's stable forms): Kahan's expm1 and Goldberg's log1p on exp and log, as in
-    // dotnet/Runtime/Py.cs; log1p(x < -1): ERR_POW and 0
+    // dotnet/Runtime/Py.cs; domain error and overflow give the native result (log1p(x < -1) = NaN)
     public static real Expm1(real x)
     {
         real u = Expc(x);
@@ -91,7 +91,7 @@ public static class Py
     }
     public static real Log1p(real x, ref int err)
     {
-        if (x < -1) { err |= ERR_POW; return 0; }
+        if (x < -1) return real.NaN;
         real u = 1 + x;
         if (u == 1) return x;
         if (real.IsInfinity(u)) return Logc(u);
@@ -165,6 +165,16 @@ public static class Py
     // (BACKEND-SPEC section 6a): no FMA and no inline PTX. PILOT_EXACT_ROUND: Python's exact rounding, below.
     public static real RoundN(real xr, long n, ref int err)
     {
+#if REAL_FLOAT
+        // the f32 build rounds in its own precision (BACKEND-SPEC section 2a): half to even on x * 10^n in binary32
+        if (real.IsNaN(xr) || real.IsInfinity(xr)) return xr;
+        if (n < 0 || n > 38) { err |= ERR_ROUND; return xr; }
+        real Pf = 1;
+        for (long k = 0; k < n; ++k) Pf *= 10;
+        real pf = xr * Pf, ff = Floor(pf), df = pf - ff;
+        if (df > (real)0.5 || (df == (real)0.5 && ff % 2 != 0)) ff += 1;
+        return ff / Pf;
+#else
         double x = xr;
         if (double.IsNaN(x) || double.IsInfinity(x)) return xr;
         if (n < 0 || n > 22) { err |= ERR_ROUND; return xr; }
@@ -177,6 +187,7 @@ public static class Py
         else if (d < 0.5) q = f;
         else q = f % 2.0 != 0.0 ? f + 1.0 : f;
         return (real)(q / P);
+#endif
     }
 #endif
     public static long RoundI(real x, ref int err)

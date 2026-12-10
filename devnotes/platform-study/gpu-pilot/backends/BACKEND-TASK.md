@@ -47,7 +47,11 @@ What every back end changes:
    and binary32 (`expm1f`, `log1pf`); `log1p` of x < −1 sets `POW` and gives 0. The converter now writes them, and
    the growth and survival forms `A + A*r`, `A - A*q`, into the schedules (`rewrites.sites`; REWRITES-<model>.md).
    Nothing else in the schedules' node set changes; regenerate your code from the new schedules.
-2. **DV01's report: one-route CS01** (above).
+2. **DV01's report: one-route CS01** (above). On the GPU, DV01's per-item liability_pv block sums and net_cf
+   partials follow rule 3 of section 3 (float32 within the block in the f32 build).
+2a. **The f32 build's reduction is float32 within a block** (section 3, rule 3), and **rounding is in the build's
+   own precision** (spec section 2a): no float64 work in the f32 month loop. Report each f32 kernel's float64
+   instruction count, inside and outside the month loop (section 3, rule 7).
 3. **Scored DV01 = `dv01` (1 bp);** `dv01_25bp` is optional.
 4. **Variants: `f64` and `f32` only.** Every published double set is empty (`PRECISION.md`), so `mixed` is the f32
    build: a `mixed` command may run the f32 build or return `ok: false`; the runner no longer calls it.
@@ -111,15 +115,19 @@ routes (`gpu/runtime/kernel.cuh`):
 2. **Block = 128 threads (4 warps of 32).** The threads of a block step through the months together:
    - for t0 = 0 .. (the block's largest L) + DMAX − 1;
    - a thread past its own L + DMAX contributes zeros.
-3. **Reduction on the device, in float64, in this order.** For each month t0 and quantity q, with
-   tq = t0 − quantity delay:
-   - each thread's value is v = f64(result) if 0 ≤ tq < L, else 0;
+3. **Reduction on the device, in this order.** For each month t0 and quantity q, with tq = t0 − quantity delay:
+   - each thread's value is v = result if 0 ≤ tq < L, else 0;
    - within a warp: `v += shuffle_down(v, 16)`, then 8, 4, 2, 1, so that lane 0 holds the warp's sum;
    - then thread q adds the 4 warp sums in warp order, `((w0 + w1) + w2) + w3`, and writes
      `partials[block][q][tq]` (if 0 ≤ tq < T).
+   - **Precision of these steps:** in the **f64** build all of them are float64. In the **f32** build the
+     per-thread value, the shuffle tree and the four warp-order adds are **float32**; the block's sum is converted
+     to float64 **once**, by the thread that writes the partial. So the f32 kernel's month loop has no float64
+     work. Measured with the reference interpreter (`--gpu-reduce`), every precision test keeps its ratio
+     (PRECISION.md).
 4. **Second kernel:** for each (q, t), `totals[q][t] += Σ over blocks b = 0, 1, …` of `partials[b][q][t]`, added in
    block order, in float64.
-   - Partials and totals are float64 in **both** precisions.
+   - Partials, the block-order reduce kernel and the totals are float64 in **both** precisions.
    - Only the totals, Q·T doubles, are copied back.
    - For the **shipped** book, the per-policy results `[n][q][t]` are also written on the device and copied back,
      for the per-policy check.
@@ -131,8 +139,12 @@ routes (`gpu/runtime/kernel.cuh`):
    - choose C so that one launch takes **about 0.25 s**: time a first chunk of 8,192 and scale, clamped to
      [1,024, 262,144];
    - report C and the number of launches.
-7. **Three variants**, `PREC` = `f64` / `f32` / `mixed`, as spec section 2a. Results enter the reduction as float64.
-   In `mixed`, the declared double variables (and their rings) are float64 in the thread's state.
+7. **Variants**, `PREC` = `f64` / `f32` (spec section 2a; `mixed` is no longer needed). Results enter the
+   reduction in the build's precision (rule 3).
+   - **The f32 build does no float64 work in the month loop:** its maths functions (`powf`, `expm1f`, `log1pf`,
+     rounding) use float32 arithmetic only, with no float64 inside a library call.
+   - **Report the float64 instruction count of each f32 kernel, per model, inside and outside the month loop**
+     (from the PTX, SASS or LLVM IR), so that hidden float64 work is visible on every platform.
 8. **FMA contraction:** the tool chain's default is allowed; state it (e.g. CUDA `--fmad=true` is NVCC/NVRTC's
    default). No fast-math. Native rounding and maths functions are allowed (spec section 6a). Correctness is by the
    checker's tolerance; the bit-equal count is information.
