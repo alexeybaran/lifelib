@@ -21,16 +21,20 @@ from the runner.
     them too; the precision test (f32, mixed against our own f64) gives the reference interpreter's verdicts on
     every model: MYGA and VA pass in f32 and mixed; ULSG f32 fails (iii) at 4.82e-3 exactly as the interpreter
     does, and ULSG mixed `{sg_rate_mth}` passes at 1.29e-4.
-  - **Not done:** any GPU execution; a PTX/cubin for sm_86 (see "Verification without a GPU"); the exact decimal
+  - **Compiled for the GPU without a GPU:** every model and precision compiles for sm_86 (an RTX 3070 Laptop
+    GPU described to XLA's CUDA plugin, no driver); `ptxas` assembles every kernel; at most 186 registers, no spills
+    except 4 bytes in VA's f32 build.
+  - **Not done:** any GPU execution; the exact decimal
     `round(x, n)` (by the owner's rule 1, XLA's round of x·10ⁿ is used); the block-partial reduction order (JAX's
     own sum, as the task allows for JAX); stage 2 (DV01) not started, as instructed.
 - The three things a reader should know about JAX here:
   1. **Branch-free evaluation is the cost.** Every `if`, `select`, `and`/`or` computes both sides over all
      policies of the chunk and merges with `where`; flags are carried as masked events. That makes the month
-     body of VA about 7,700 vector operations per month. On one CPU core JAX is MEASURE_RATIO slower than the
-     generated C# loop.
+     body of VA about 7,700 vector operations per month. On one CPU core JAX is 2.2–3.6 times slower than the
+     pilot's generated C# loop on MYGA and ULSG, and 4.2–7.4 times on VA (same machine type).
   2. **Compile time is moderate, not prohibitive**, because the month body is compiled once inside `lax.scan`:
-     MYGA and ULSG 4–9 s, VA 24–85 s of XLA CPU compilation, depending on the chunk size.
+     MYGA and ULSG 4–9 s of XLA CPU compilation, VA 17–85 s (it depends on the chunk size: 17–24 s at 3,328–4,096
+     policies, 31–81 s at 128). For the GPU (sm_86, compiled without a device) MYGA and ULSG take 6–9 s, VA 21–23 s.
   3. **On the GPU each month is a sequence of XLA kernels** (one per fusion of the month body) inside a device
      while loop, not one kernel per policy with the month loop inside. No single kernel comes near the display
      watchdog; the per-launch overheads per month are the GPU risk, so chunks must be large (up to 262,144
@@ -42,12 +46,12 @@ from the runner.
 |---|---|
 | language and version | Python 3.13 (cloud) / the laptop's Python 3.12, JAX 0.12.1, jaxlib 0.12.1, numpy 2.3.5 |
 | CPU compiler / JIT and flags | XLA CPU backend (LLVM), JIT at first call, measured apart (`compile_s`). No fast-math flag is set; XLA's defaults are used (XLA CPU does not enable fast-math by default since 2022, and `xla_cpu_enable_fast_math` is false). **FMA contraction: XLA's default**, which may fuse a multiply and an add on CPU and GPU; no flag is set to forbid it (owner's rule 1) |
-| parallel mechanism for W workers | W XLA CPU devices (`--xla_force_host_platform_device_count=W`), each running the same chunk program on its slice of the chunk through `jax.shard_map`; Eigen pool single-threaded (`--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1`); the process pinned to W cores with `sched_setaffinity`. Worker totals are added in worker order. There is no shared task counter: chunks are split statically between the devices |
+| parallel mechanism for W workers | W XLA CPU devices (`--xla_force_host_platform_device_count=W`), each running the same chunk program on its slice of the chunk through `jax.shard_map`; Eigen pool single-threaded (`--xla_cpu_multi_thread_eigen=false`); the process pinned to W cores with `sched_setaffinity`. Worker totals are added in worker order. There is no shared task counter: chunks are split statically between the devices |
 | GPU route | **native**: the same JAX program compiled by XLA for the CUDA device. One source for CPU and GPU is JAX's point; there is no other JAX GPU route |
 | GPU compiler and FMA setting | XLA GPU (LLVM NVPTX → PTX → ptxas from the `nvidia-cuda-nvcc` wheel), XLA's default FMA behaviour (not forbidden) |
 | CUDA version needed | `jax[cuda13]==0.12.1`: CUDA 13.5 user-space libraries from pip wheels (cuDNN 9.29, cuBLAS 13.11, ptxas 13.5). Driver only, no CUDA Toolkit. A CUDA 13 driver (R580 or later) is needed; minor-version compatibility lets 13.5 wheels run on a 13.0 driver. If that fails on the laptop's driver, `PILOT_JAX_CUDA=cuda12 ./setup.sh` installs `jax[cuda12]==0.12.1` (CUDA 12.9 wheels), which a CUDA 13 driver also runs |
 | `pow` used | XLA's `pow` (CPU: LLVM's expansion; GPU: libdevice), after CPython's `float_pow` special cases written out with `where`; float32 `pow` in the f32 build |
-| how the code is produced | generator writing Python source (one function per body, SSA temporaries), then traced by JAX and compiled by XLA. Generated lines: MYGA 2,403, ULSG ~2,200, VA ~6,900 per precision |
+| how the code is produced | generator writing Python source (one function per body, SSA temporaries), then traced by JAX and compiled by XLA. Generated lines per precision: MYGA 2,403, ULSG 2,146–2,158, VA 6,612; the generator, run-time helpers and driver are 1,240 lines |
 
 ## How the schedule maps to JAX
 
@@ -82,4 +86,237 @@ from the runner.
   order, not the block-partial order of BACKEND-TASK rule 3, which JAX cannot impose); chunk totals added in chunk
   order on the device.
 
-MEASURED_SECTIONS
+## Correctness (cloud, CPU device)
+
+The model's checker (`python3 <inputs>/<check.script> shipped|timing OUT <inputs>`), f64:
+
+| model | form | shipped book: within tolerance / bit-equal | timing book: within tolerance / bit-equal (max abs diff) |
+|---|---|---|---|
+| MYGA | loop, 1 worker | PASS 110,880 / 109,624 of 110,880 | PASS 7,920 / 2,958 (5.7e-4) |
+| MYGA | loop, 4 workers | | PASS 7,920 / 2,960 (5.7e-4) |
+| MYGA | GPU program on the CPU device | PASS 110,880 / 109,624 | PASS 7,920 / 2,960 (5.7e-4) |
+| ULSG | loop, 1 worker | PASS 102,195 / 96,586 of 102,195 (max abs 5.3e-8) | PASS 11,355 / 6,200 (1.9e-3) |
+| ULSG | loop, 4 workers | | PASS 11,355 / 6,199 (1.9e-3) |
+| ULSG | GPU program on the CPU device | PASS 102,195 / 96,586 | PASS 11,355 / 6,198 (1.9e-3) |
+| VA | loop, 1 worker | PASS 338,100 / 334,924 of 338,100 (max abs 1.5e-11) | PASS 14,700 / 3,480 (6.5e-5) |
+| VA | loop, 4 workers | | PASS 14,700 / 3,478 (6.5e-5) |
+| VA | GPU program on the CPU device | PASS 338,100 / 334,924 | PASS 14,700 / 3,509 (6.5e-5) |
+
+- The timing-book differences are summation order (JAX's reduction tree over a chunk, chunks in order); the
+  reference adds policy by policy. The shipped-book values that are not bit-equal come from XLA's `pow`, `exp`/`log`
+  expansions and possible FMA contraction (XLA default). ULSG's 5.3e-8 is its two `round(x, n)` of rates: XLA's
+  round of x·10ⁿ instead of Python's exact decimal rounding (owner's rule 1); it stays within the checker's
+  tolerance.
+- **Larger books:** 1,000,000-policy MYGA f64 (loop, 2 workers): totals checked against the runner's scaled
+  references (`run_platforms.Refs.totals`), PASS, max relative difference 6.0e-15, 3,236 of 7,920 bit-equal; 178 s,
+  peak host memory 1.06 GB. 100,000-policy MYGA f32 through the GPU path (chunk calibration, 98 launches of 1,024):
+  max relative difference to the f64 references 1.4e-4, as on the timing book.
+- f32 and mixed: largest relative difference to the f64 references on the shipped book, from `gpu-check-cpu`:
+  MYGA 1.4e-4 (f32 and mixed); ULSG 4.1e-2 (f32) and 1.2e-2 (mixed); VA 2.6e-2 (f32 and mixed). These are per
+  value, relative to that value, so they are largest where a value is close to zero; the precision test below,
+  which measures against each quantity's scale, is the acceptance criterion.
+- **No error flag** is set on any book (`errors.policies` = 0 everywhere), as the spec says for these models.
+
+## Precision test (`backends/precision/precision_check.py`, f32 and mixed against our own f64)
+
+Both forms are the same program, so the loop form (1 worker) and the GPU program on the CPU device give the same
+values; both were tested. Worst value of each test over both books:
+
+| model | form | variant | (i) monthly totals | (ii) cash-flow sums | (iii) state per policy | (iv) discrete | result | reference interpreter (PRECISION.md) |
+|---|---|---|---|---|---|---|---|---|
+| MYGA | loop (1 worker) | f32 | 1.40e-04 (mva_pp) | 9.43e-06 (claims_maturity) | 2.14e-05 (mva_pp) | 0 differ | PASS | PASS |
+| MYGA | loop (1 worker) | mixed | 1.40e-04 (mva_pp) | 9.43e-06 (claims_maturity) | 2.14e-05 (mva_pp) | 0 differ | PASS | PASS |
+| MYGA | GPU program on CPU | f32 | 1.40e-04 (mva_pp) | 9.43e-06 (claims_maturity) | 2.14e-05 (mva_pp) | 0 differ | PASS | PASS |
+| MYGA | GPU program on CPU | mixed | 1.40e-04 (mva_pp) | 9.43e-06 (claims_maturity) | 2.14e-05 (mva_pp) | 0 differ | PASS | PASS |
+| ULSG | loop (1 worker) | f32 | 4.96e-04 (sg_pp) | 3.48e-06 (claims_lapse) | 4.82e-03 (sg_pp) **FAIL** | 0 differ | **FAIL** | FAIL (iii) 4.82e-3 |
+| ULSG | loop (1 worker) | mixed | 1.15e-04 (av_pp) | 3.48e-06 (claims_lapse) | 1.29e-04 (sg_pp) | 0 differ | PASS | PASS (iii) 1.29e-4 |
+| ULSG | GPU program on CPU | f32 | 4.96e-04 (sg_pp) | 3.48e-06 (claims_lapse) | 4.82e-03 (sg_pp) **FAIL** | 0 differ | **FAIL** | FAIL (iii) 4.82e-3 |
+| ULSG | GPU program on CPU | mixed | 1.15e-04 (av_pp) | 3.48e-06 (claims_lapse) | 1.29e-04 (sg_pp) | 0 differ | PASS | PASS (iii) 1.29e-4 |
+| VA | loop (1 worker) | f32 | 1.35e-04 (withdrawals) | 3.95e-06 (net_cf) | 1.79e-05 (sa_pp_1) | 0 differ | PASS | PASS |
+| VA | loop (1 worker) | mixed | 1.35e-04 (withdrawals) | 3.95e-06 (net_cf) | 1.79e-05 (sa_pp_1) | 0 differ | PASS | PASS |
+| VA | GPU program on CPU | f32 | 1.35e-04 (withdrawals) | 3.95e-06 (net_cf) | 1.79e-05 (sa_pp_1) | 0 differ | PASS | PASS |
+| VA | GPU program on CPU | mixed | 1.35e-04 (withdrawals) | 3.95e-06 (net_cf) | 1.79e-05 (sa_pp_1) | 0 differ | PASS | PASS |
+
+**Where we differ from the reference interpreter:** every verdict is the interpreter's, including ULSG f32's
+failure of (iii) at 4.82e-3 (`sg_pp`, policy 2, month 731) and its pass in mixed at 1.29e-4. Worst values differ
+slightly: MYGA (ii) `claims_maturity` 9.43e-6 against the interpreter's 8.18e-6 (limit 1e-5: PRECISION.md warned
+that this margin is small; it still passes), (iii) 2.14e-5 against 2.16e-5; ULSG f32 (ii) 3.48e-6 against 2.98e-6,
+ULSG mixed (i) 1.15e-4 against 1.21e-4; VA's are equal to three digits. The causes are XLA's float32 `pow`, `exp` and
+`log` (not the C library's `powf`), possibly FMA contraction (XLA default), and XLA's summation order of the
+per-month totals.
+
+## Verification without a GPU (`gpu-check-cpu`)
+
+For each model and precision, `gpu-check-cpu` runs:
+1. **the GPU program on the CPU device**: the same `Program` with the GPU chunk calibration (a first chunk of
+   8,192, scaled to 0.25 s per launch, a power of two in [1,024, 262,144], capped by device memory), on the shipped
+   book (per policy against `results_shipped.bin`) and on the timing book;
+2. **the error flags** of both books;
+3. **the float64 operations left in the month body** (from the traced program): in f32 only the conversions of
+   the quantities to float64 for the totals; in mixed also the declared double set and `round_n`;
+4. **the XLA GPU compilation for sm_86 without a device** (`aot_sm86.py`): JAX's CUDA plugin creates a compile-only
+   device from a target description of the RTX 3070 Laptop GPU (`rtx3070_laptop.txtpb`: compute capability 8.6,
+   40 SMs, 8 GiB), XLA compiles the launch exactly as `gpu-run` would, dumps the PTX, and the wheel's `ptxas`
+   (13.5) assembles it for sm_86 and reports registers, stack and spills. This needs the CUDA plugin installed
+   (`PILOT_JAX_AOT_PYTHON` may point to a Python that has it); it needs no driver;
+5. "no GPU execution was done in the cloud".
+
+| model | precision | GPU program on CPU, shipped book (within f64 tolerance / bit-equal / max rel diff) | float64 vector ops in the month body (of all, counted inside `where` calls too) | sm_86 compile without a device: XLA s | kernel launches per month (command buffers) | PTX kernels: max registers, stack, spill stores | temporaries per policy (chunk 8,192) |
+|---|---|---|---|---|---|---|---|
+| MYGA | f64 | 110,880 / 109,624 of 110,880 / 3.30e-16 | 1171 of 2,734 (f64 build) | 8.2 | 27 (3) | 27: 164, 0 B, 0 B | 604 B |
+| MYGA | f32 | 81,099 / 54,971 of 110,880 / 1.40e-04 | 18 of 2,750 (totals only) | 8.2 | 27 (3) | 28: 186, 0 B, 0 B | 365 B |
+| MYGA | mixed | 81,099 / 54,971 of 110,880 / 1.40e-04 | 18 of 2,750 (totals only) | 9.0 | 27 (3) | 28: 186, 0 B, 0 B | 365 B |
+| ULSG | f64 | 102,195 / 96,586 of 102,195 / 1.16e-12 | 1091 of 2,044 (f64 build) | 6.5 | 45 (5) | 44: 139, 0 B, 0 B | 1134 B |
+| ULSG | f32 | 85,348 / 81,834 of 102,195 / 4.12e-02 | 33 of 2,060 (totals, coi_rate, sg_coi_rate) | 6.4 | 35 (4) | 41: 90, 0 B, 0 B | 621 B |
+| ULSG | mixed | 85,348 / 81,834 of 102,195 / 1.24e-02 | 39 of 2,065 (totals, sg_pp_at_BEF_PREM, coi_rate, sg_coi_rate, sg_inv_income_pp) | 6.3 | 35 (4) | 40: 91, 0 B, 0 B | 624 B |
+| VA | f64 | 338,100 / 334,924 of 338,100 / 7.22e-14 | 3934 of 11,696 (f64 build) | 22.9 | 113 (3) | 76: 130, 0 B, 0 B | 3788 B |
+| VA | f32 | 258,238 / 225,952 of 338,100 / 2.58e-02 | 22 of 11,716 (totals only) | 23.3 | 121 (3) | 82: 96, 8 B, 4 B | 2304 B |
+| VA | mixed | 258,238 / 225,952 of 338,100 / 2.58e-02 | 22 of 11,716 (totals only) | 20.9 | 121 (3) | 82: 96, 8 B, 4 B | 2304 B |
+
+**Not verified before the laptop:** anything that needs the device: run times, the chunk the calibration picks, the
+real device memory peak, whether the CUDA 13.5 wheels load on the laptop's CUDA 13 driver under WSL2, cuDNN/cuBLAS
+initialisation, and the float64 bit-equal count on the GPU (the GPU's `pow`/`exp`/`log` come from libdevice, and XLA
+may contract FMAs there).
+
+## Timings (cloud CPU only, timing books; the laptop table comes from the runner)
+
+Loop form = the JAX program on the CPU device. Best of 3 runs after one warm-up (`PILOT_REPS=3`), run one after the
+other on an otherwise idle machine. "JAX / C#" divides by the pilot's C# loop timings on the same machine type
+(`results/pilot_table.md`, PGO on: MYGA 0.775 / 0.221 s, ULSG 0.671 / 0.191 s, VA 1.292 / 0.422 s for 1 / 4
+threads); the C# was not re-run in this session (.NET is not installed here).
+
+| model | precision | policies | 1 worker best s | pol/s | 4 workers best s | pol/s | speed-up | JAX / C# loop, 1 thread | JAX / C# loop, 4 threads | compile s (1 w / 4 w) | trace s | peak host MB (1 w) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| MYGA | f64 | 11,200 | 2.596 | 4,314 | 0.742 | 15,095 | 3.50 | 3.4 | 3.4 | 4.9 / 2.3 | 0.28 | 451 |
+| MYGA | f32 | 11,200 | 1.960 | 5,715 | 0.499 | 22,461 | 3.93 | 2.5 | 2.3 | 5.2 / 2.2 | 0.29 | 447 |
+| MYGA | mixed | 11,200 | 1.730 | 6,474 | 0.566 | 19,776 | 3.05 | 2.2 | 2.6 | 5.4 / 2.3 | 0.29 | 446 |
+| ULSG | f64 | 9,000 | 2.382 | 3,778 | 0.671 | 13,414 | 3.55 | 3.6 | 3.5 | 4.7 / 2.3 | 0.29 | 393 |
+| ULSG | f32 | 9,000 | 1.941 | 4,636 | 0.589 | 15,274 | 3.29 | 2.9 | 3.1 | 3.8 / 2.0 | 0.24 | 389 |
+| ULSG | mixed | 9,000 | 1.737 | 5,182 | 0.640 | 14,073 | 2.72 | 2.6 | 3.3 | 4.7 / 1.8 | 0.37 | 390 |
+| VA | f64 | 6,647 | 9.522 | 698 | 2.105 | 3,158 | 4.52 | 7.4 | 5.0 | 16.8 / 7.0 | 1.01 | 901 |
+| VA | f32 | 6,647 | 5.387 | 1,234 | 1.505 | 4,417 | 3.58 | 4.2 | 3.6 | 24.2 / 7.4 | 1.47 | 884 |
+| VA | mixed | 6,647 | 5.589 | 1,189 | 1.289 | 5,158 | 4.34 | 4.3 | 3.1 | 18.7 / 7.3 | 0.84 | 875 |
+
+Build (`loop-build`: generate, trace, XLA CPU compile for a chunk of 4,096):
+
+| model | precision | loop-build s (generate + trace + XLA CPU compile, chunk) | trace s | XLA compile s | peak host MB | XLA temp bytes per policy |
+|---|---|---|---|---|---|---|
+| MYGA | f64 | 7.6 (4096) | 0.51 | 7.1 | 432 | 1432 |
+| MYGA | f32 | 4.2 (4096) | 0.25 | 4.0 | 431 | 940 |
+| MYGA | mixed | 5.0 (4096) | 0.26 | 4.8 | 432 | 940 |
+| ULSG | f64 | 4.1 (4096) | 0.24 | 3.8 | 373 | 1711 |
+| ULSG | f32 | 5.7 (4096) | 0.25 | 5.4 | 371 | 1013 |
+| ULSG | mixed | 4.2 (4096) | 0.28 | 3.9 | 372 | 1013 |
+| VA | f64 | 18.3 (4096) | 0.89 | 17.4 | 873 | 6006 |
+| VA | f32 | 20.1 (4096) | 0.98 | 19.2 | 881 | 3582 |
+| VA | mixed | 20.5 (4096) | 1.04 | 19.4 | 886 | 3582 |
+
+What the numbers say:
+- **Single precision on the CPU** gains 1.2–1.5× on MYGA and ULSG and 1.7× on VA at one worker (vector width: XLA
+  vectorises the elementwise loops over the policies, 8 floats or 4 doubles per AVX2 register). Mixed costs nothing
+  measurable against f32 (ULSG's double set is one constant; MYGA's and VA's are empty).
+- **Workers:** 2.7–4.5× on 4 workers (4 logical CPUs).
+- **Error flags** (measured by dropping them, `PILOT_JAX_NOFLAGS=1`, never used for results): MYGA f32 1.960 →
+  1.889 s (4%), VA f32 5.387 → 4.255 s (21%).
+- **Compile time** is paid per process (each `run.sh` call compiles again; `PILOT_JAX_CACHE=1` enables XLA's
+  persistent compilation cache, off by default so that `compile_s` is honest).
+
+## What branch-free evaluation costs, against the generated loop code
+
+JAX has no per-policy control flow: an `if` in a cell is evaluated on both sides for every policy of the chunk and
+merged with `where`; untaken branches still cost their arithmetic, gathers and flag bookkeeping. The size of that
+cost is measured two ways:
+
+| model | expression nodes evaluated per policy-month by the reference interpreter (taken branches only, leaves included) | vector operations per month in the JAX month body (all branches, masks, flags; after trace-time memoisation) | ratio | JAX / C# loop time, 1 thread (f64 / f32) |
+|---|---|---|---|---|
+| MYGA | 1,108 | 1,857 | 1.7 | 3.4 / 2.5 |
+| ULSG | 815 | 2,065 | 2.5 | 3.6 / 2.9 |
+| VA | 1,838 | 7,749 | 4.2 | 7.4 / 4.2 |
+
+- The interpreter count is from a scratch subclass of `reference/interp.py` counting expression evaluations in the
+  month loop of the shipped book; it is an indication, not an exact operation count (it includes leaves; JAX's
+  includes masks).
+- VA is the expensive case because of its loops over the nine subaccount positions: a policy with two funds runs two
+  positions in C#, all nine in JAX, each with its keyed-function calls (allocation, fund expense, returns) and their
+  index checks.
+- What was done to keep the month body small, measured on VA's body (vector operations per month): first version
+  16,779; flags merged per bit before masking 15,406; merged per delay group, one `where` per single-assignment
+  local 11,748; `raise` by a select chain 9,962; SSA locals with merges only at joins 7,749. VA's timing book went
+  from 24.1 s to 9.5 s (f64, one worker) through these changes.
+- The C# loop timings are from the pilot on the same machine type, not re-run here; the reference interpreter is not
+  a fair speed comparison (it is a tree-walking Python interpreter) and is used only for the operation counts above.
+
+## Device memory per policy and chunking
+
+| model | book data, bytes per policy (f64 build; f32 build less) | XLA temporaries per policy, CPU compile at 4,096 (f64 / f32) | XLA temporaries per policy, sm_86 compile at 8,192 (f64 / f32 / mixed) |
+|---|---|---|---|
+| MYGA | 320 | 1,432 / 940 | 604 / 365 / 365 |
+| ULSG | 224 | 1,711 / 1,013 | 1134 / 621 / 624 |
+| VA | 432 (+ 2.2 MB shared tables) | 6,006 / 3,582 | 3788 / 2304 / 2304 |
+
+- The rings and the state are part of the temporaries (they are the scan carry, `[ring_size, B]` per ring); there
+  are no per-block partials: the reduction is XLA's.
+- **1,000,000 policies on 8 GiB:** the whole book stays on the device (VA: 432 MB in f64, less in f32); a chunk of
+  262,144 policies needs about 0.6 GB (f32) or 1.0 GB (f64) of temporaries for VA by the sm_86 compile's memory analysis, so the largest chunk fits. The calibration caps the chunk
+  at half of the memory left after the book, from the per-policy temporaries of XLA's memory analysis of the
+  8,192-policy compile; `XLA_PYTHON_CLIENT_PREALLOCATE=false` so that the allocator's peak is the real use, reported
+  as `peak_device_mb`.
+- **Launch length:** a launch is one call of the compiled chunk program (constants, then the device while loop over
+  the months, then the reduction). Its length is set by the calibration to about 0.25 s. The individual kernels are
+  one month's fusions (27–45 kernel launches per month for MYGA and ULSG, 113–121 for VA, from the sm_86 compile), each far shorter than the display
+  watchdog; XLA records the month body as a command buffer (a CUDA graph), launched once per month. The per-month
+  graph launch is the GPU's fixed cost, so large chunks are better; the calibration's 0.25 s target gives the chunk.
+- **Host memory:** the book is materialised on the host (one row per policy) before upload; peak host memory is
+  0.4–0.9 GB for the timing books (most of it JAX and the XLA compiler), 1.06 GB for 1,000,000 MYGA policies on 2
+  CPU devices, and up to 1.5 GB while XLA compiles VA at a chunk of 128.
+
+## CPU thread control
+
+- 1 worker: one XLA CPU device, Eigen's intra-op pool single-threaded (`--xla_cpu_multi_thread_eigen=false`), the process pinned to one core (`sched_setaffinity`).
+- W workers: W XLA CPU devices (`--xla_force_host_platform_device_count=W`), the chunk split between them by
+  `jax.shard_map`, the book replicated once on the devices, the worker totals added in worker order; the process
+  pinned to W cores. (A first version left the book on device 0; XLA then copied the whole book to the devices at
+  every launch, and with asynchronous dispatch a 1,000,000-policy run reached 14 GB and was killed. Fixed.)
+
+## Differences from BACKEND-TASK.md and why
+
+- **One program, not a CPU loop form plus a GPU kernel.** As the task's JAX section asks: the loop form is the JAX
+  program on the CPU device. There is no per-policy state record and no per-policy loop; state is an array over the
+  chunk's policies (struct of arrays), allocated by XLA once per launch.
+- **Workers:** static split of each chunk between W CPU devices instead of a shared task counter (JAX has no
+  dynamic work distribution inside a compiled program).
+- **Reduction order:** JAX's own sum over the policy axis per month (float64), chunk totals added in chunk order.
+  The block-partial order of BACKEND-TASK section 3 rule 3 cannot be imposed.
+- **Chunk sizes are powers of two** (and the calibration recompiles once for the chosen chunk), because XLA
+  compiles for a static shape; the first compile (8,192) and the second are both in `compile_s`.
+- **FMA:** XLA's default (owner's rule 1); not forbidden. No fast-math.
+- **`round(x, n)`:** XLA's round-half-even of x·10ⁿ (n from a table of exact powers of ten), not the exact decimal
+  rounding (owner's rule 1). ULSG's shipped book stays within tolerance (max abs 5.3e-8).
+- **`gpu-build`** generates, traces and lowers to StableHLO (written to `build/hlo/`); XLA compiles for the device in
+  `gpu-run` (`compile_s`). The deviceless sm_86 compile is in `gpu-check-cpu`.
+- **`peak_device_mb` on the CPU** is XLA's memory analysis of the launch (arguments including the whole book,
+  temporaries, outputs); on the GPU it is the allocator's `peak_bytes_in_use`.
+- Extra JSON keys: `trace_s`, `xla_compile_s`, `peak_host_mb`, `xla_memory`, `book_bytes_per_policy`,
+  `calibration`, `thread_control`.
+
+## Stage 2 (nested levels)
+
+Not started, as instructed. `gen.py` refuses a schedule with `levels`. Nothing here prevents them: a level's
+bodies are generated by the same `Gen.body`, `import` and `item_ref` become two more node kinds reading captured
+arrays, and the item kernel of SPEC section 10 maps to a second chunk program vmapped (or batched) over
+(item, policy) pairs item-major, with the imports captured by the policy program's scan as extra scan outputs.
+
+## Open points for the coordinator
+
+- **GPU performance is unknown until the laptop run.** Risks: the per-month command-buffer launch (a fixed cost
+  per month per chunk), float64 work in the f32 build limited to the totals (each quantity's value converted and
+  summed in float64 every month, at 1/64 rate on the RTX 3070), and int64 month and index arithmetic (emulated on
+  the GPU).
+- **CUDA 13 wheels on the laptop's driver:** `jax[cuda13]==0.12.1` brings CUDA 13.5 user-space libraries. If the
+  WSL2 driver reports CUDA 13.0, minor-version compatibility should apply; if the plugin refuses, run
+  `PILOT_JAX_CUDA=cuda12 ./setup.sh` (CUDA 12.9 wheels, which a CUDA 13 driver runs). If neither loads, the JAX GPU
+  form cannot run on that driver and only the CPU results stand.
+- **MYGA (ii) margin**: 9.43e-6 against 1e-5 in f32 on the CPU; the GPU's `powf` may move it either way.
+- **Compile time per call:** the runner calls `run.sh` once per book, so XLA compiles VA again for every book and
+  precision (17–85 s on the CPU). `PILOT_JAX_CACHE=1` would remove most of it after the first call.
+

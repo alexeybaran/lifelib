@@ -35,7 +35,7 @@ def setup_jax(platform, workers=1):
     if platform == "cpu":
         flags = os.environ.get("XLA_FLAGS", "")
         flags += f" --xla_force_host_platform_device_count={workers}"
-        flags += " --xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1"
+        flags += " --xla_cpu_multi_thread_eigen=false"
         os.environ["XLA_FLAGS"] = flags.strip()
         os.environ["JAX_PLATFORMS"] = "cpu"
         try:
@@ -462,7 +462,7 @@ def cmd_loop_run(model, book, workers, prec, out):
     r = run_book(model, book, prec, out, "cpu", w, "cpu")
     r["workers"] = w
     r["thread_control"] = (f"{w} XLA CPU device(s) (--xla_force_host_platform_device_count={w}), Eigen pool "
-                           f"single-threaded (--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1), "
+                           f"single-threaded (--xla_cpu_multi_thread_eigen=false), "
                            f"process pinned to {w} core(s) with sched_setaffinity")
     return r
 
@@ -541,6 +541,9 @@ def cmd_gpu_check_cpu(model, prec):
         jp = jax.make_jaxpr(lambda D: ch(D, np.int64(0), np.int64(B)))(D)
         body = [e for e in jp.jaxpr.eqns if e.primitive.name == "scan"][0].params["jaxpr"].jaxpr
         cnt, where_ = collections.Counter(), collections.Counter()
+        round_cells = {c["name"] for grp in ("constants", "pure_functions", "keyed_functions") for c in s[grp]
+                       if '"round_' in json.dumps(c["stmts"])} | \
+            {c["name"] for c in s["month"]["cells"] if '"round_' in json.dumps(c["stmts"])}
         nvec = 0
 
         def walk(jx):
@@ -559,7 +562,8 @@ def cmd_gpu_check_cpu(model, prec):
                     where_[g[0][2:] if g else "totals"] += 1
         walk(body)
         model_f64 = {k: v for k, v in where_.items() if k != "totals"}
-        okp = True if prec == "f64" else (not model_f64 if prec == "f32" else None)
+        # f32: float64 only for the totals and inside cells that use round_n / round_i (binary64 by the spec)
+        okp = True if prec == "f64" else (all(k in round_cells for k in model_f64) if prec == "f32" else None)
         checks.append({"what": "float64-ops-in-month-body", "ok": okp,
                        "detail": f"{sum(cnt.values())} of {nvec} vector operations of the month body are float64: "
                                  f"{dict(cnt)}; by origin {dict(where_)}"})
@@ -572,8 +576,9 @@ def cmd_gpu_check_cpu(model, prec):
         subprocess.run([aot_py, "-c", "import jax_plugins.xla_cuda12"], capture_output=True).returncode == 0
     if has:
         try:
+            env = {k: v for k, v in os.environ.items() if k not in ("XLA_FLAGS", "JAX_PLATFORMS")}
             p = subprocess.run([aot_py, os.path.join(HERE, "aot_sm86.py"), model, prec], capture_output=True,
-                               text=True, timeout=3600)
+                               text=True, timeout=3600, env=env)
             a = json.loads(p.stdout.strip().splitlines()[-1])
             pt = a.get("ptxas") if isinstance(a.get("ptxas"), dict) else {}
             checks.append({"what": "xla-gpu-compile-sm_86", "ok": bool(a.get("ok")),
