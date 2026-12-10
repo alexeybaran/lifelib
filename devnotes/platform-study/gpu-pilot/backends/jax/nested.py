@@ -341,7 +341,8 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
     best = min(runs[1:])
     dev = jax.devices()[0]
     rel_dev = float(np.max(np.abs(dv01_dev - dv01) / np.maximum(np.abs(dv01).max(axis=1, keepdims=True), 1e-300)))
-    r = {"book": book, "policies": N, "valuation_items": N * 39, "precision": prec, "warmup_s": runs[0],
+    r = {"book": book, "policies": N, "valuation_items": N * 39, "precision": prec,
+         "data_source": s.get("_data_source"), "warmup_s": runs[0],
          "runs_s": runs[1:], "best_s": best, "policies_per_s": N / best,
          "errors": errs_json(np.asarray(acc["stats"])), "out": os.path.join(out, "dv01.bin"),
          "toolchain": toolchain(jax), "compile_s": compile_s, "trace_s": prog.trace_s, "xla_compile_s": prog.xla_s,

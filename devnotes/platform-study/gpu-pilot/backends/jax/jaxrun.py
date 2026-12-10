@@ -72,14 +72,20 @@ def sched(model):
     s = json.load(open(p))
     s["_refs"] = os.path.normpath(os.path.join(BACK, "schedule", s["inputs"]["dir"]))
     d = os.environ.get("PILOT_JAX_DATA") or os.path.join(BUILD, "data", model)
+    src = "data layer (data_layer.py): " + d
     if d == "old":
-        d = s["_refs"]
+        d, src = s["_refs"], "old prepared folder (PILOT_JAX_DATA=old)"
     elif not os.path.isfile(os.path.join(d, "data.json")):
         import data_layer
         t = time.perf_counter()
-        r = data_layer.prepare(model, d)
-        log(f"data-prep {model}: {r.get('fields')} fields in {time.perf_counter() - t:.2f} s -> {d}")
+        try:
+            r = data_layer.prepare(model, d)
+            log(f"data-prep {model}: {r.get('fields')} fields in {time.perf_counter() - t:.2f} s -> {d}")
+        except Exception as e:                       # no toolkit checkout: say so, and read the old folder
+            log(f"data-prep {model} failed ({type(e).__name__}: {e}); reading the old prepared folder")
+            d, src = s["_refs"], f"old prepared folder (data-prep failed: {type(e).__name__}: {e})"
     s["_inputs"] = d
+    s["_data_source"] = src
     s["_path"] = p
     return s
 
@@ -448,7 +454,8 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
         tot.astype("<f8").tofile(path)
     best = min(runs[1:])
     dev = jax.devices()[0]
-    r = {"book": book, "policies": N, "precision": prec, "warmup_s": runs[0], "runs_s": runs[1:], "best_s": best,
+    r = {"book": book, "policies": N, "precision": prec, "data_source": s.get("_data_source"),
+         "warmup_s": runs[0], "runs_s": runs[1:], "best_s": best,
          "policies_per_s": N / best, "errors": errs_json(stats), "out": path, "toolchain": toolchain(jax),
          "compile_s": compile_s, "trace_s": prog.trace_s, "xla_compile_s": prog.xla_s, "h2d_s": h2d, "d2h_s": d2h,
          "chunk": C, "launches": Npad // C, "device": f"{dev.platform}:{getattr(dev, 'device_kind', '')}",
