@@ -507,22 +507,42 @@ def cmd_gpu_check_cpu(model, prec):
                              f"compile {r2['compile_s']:.1f} s"})
     checks.append({"what": "flags", "ok": r2["errors"]["policies"] == 0 and r["errors"]["policies"] == 0,
                    "detail": json.dumps(r2["errors"])})
-    # f64 operations in the single-precision program: only conversions for the totals (and round_n) are expected
+    # float64 operations in the month body: in f32 only the conversions for the float64 totals are expected; in
+    # mixed also the declared double set and round_n (computed in binary64 by the spec)
     try:
-        import jax
+        import jax, collections
         M, _g, _p = generated(model, prec)
         inp = Inputs(s, M)
-        prog = Program(jax, M, 128, 1, False, None, None)
-        shared = {k: jax.device_put(v) for k, v in inp.shared.items()}
-        bk = {k: jax.device_put(v) for k, v in inp.book(128, 128).items()}
-        txt = prog.launch.lower(bk, shared, prog.zero_acc(), np.int64(0), np.int64(1)).as_text()
-        import re
-        n64 = len(re.findall(r"tensor<[0-9x]*f64>", txt))
-        n32 = len(re.findall(r"tensor<[0-9x]*f32>", txt))
-        checks.append({"what": "stablehlo-types", "ok": True,
-                       "detail": f"f64 tensor mentions {n64}, f32 tensor mentions {n32} in the lowered launch"})
+        B = 256
+        ch = make_chunk(M, B, False)
+        D = dict(inp.book(B, B)); D.update(inp.shared)
+        jp = jax.make_jaxpr(lambda D: ch(D, np.int64(0), np.int64(B)))(D)
+        body = [e for e in jp.jaxpr.eqns if e.primitive.name == "scan"][0].params["jaxpr"].jaxpr
+        cnt, where_ = collections.Counter(), collections.Counter()
+        nvec = 0
+
+        def walk(jx):
+            nonlocal nvec
+            for e in jx.eqns:
+                for sub in e.params.values():
+                    if hasattr(sub, "jaxpr"):
+                        walk(sub.jaxpr if hasattr(sub.jaxpr, "eqns") else sub)
+                if any(getattr(v.aval, "shape", ()) for v in e.outvars):
+                    nvec += 1
+                if any(getattr(v.aval, "dtype", None) == np.float64 and v.aval.shape for v in e.outvars):
+                    cnt[e.primitive.name] += 1
+                    tb = e.source_info.traceback
+                    names = [f.function_name for f in tb.frames] if tb else []
+                    g = [n for n in names if n[:2] in ("C_", "K_", "P_")]
+                    where_[g[0][2:] if g else "totals"] += 1
+        walk(body)
+        model_f64 = {k: v for k, v in where_.items() if k != "totals"}
+        okp = True if prec == "f64" else (not model_f64 if prec == "f32" else None)
+        checks.append({"what": "float64-ops-in-month-body", "ok": okp,
+                       "detail": f"{sum(cnt.values())} of {nvec} vector operations of the month body are float64: "
+                                 f"{dict(cnt)}; by origin {dict(where_)}"})
     except Exception as e:
-        checks.append({"what": "stablehlo-types", "ok": None, "detail": f"{type(e).__name__}: {e}"})
+        checks.append({"what": "float64-ops-in-month-body", "ok": None, "detail": f"{type(e).__name__}: {e}"})
     checks.append({"what": "ptx-sm_86", "ok": None,
                    "detail": "not checked: XLA compiles for CUDA only with the CUDA plugin and a device; "
                              "no GPU execution was done in the cloud"})
