@@ -226,6 +226,26 @@ class Journal:
         self.f.write(json.dumps(r) + "\n"); self.f.flush()
 
 
+def run_group(cmd, env, cwd, timeout):
+    """Run a command in its own process group; on timeout the whole group is killed (no orphan keeps running)."""
+    import signal
+    try:
+        pr = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env, cwd=cwd,
+                              start_new_session=True)
+    except OSError as e:
+        return {"ok": False, "error": f"cannot run: {e}"}
+    try:
+        out, err = pr.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(pr.pid, signal.SIGKILL)
+        except OSError:
+            pass
+        pr.communicate()
+        return {"ok": False, "timeout": True, "error": f"timeout after {timeout} s", "wall_s": float(timeout)}
+    return subprocess.CompletedProcess(cmd, pr.returncode, out, err)
+
+
 def call(plat, route, args, timeout, env_extra):
     """Run backends/<plat>/run.sh ARGS; the JSON object is the last stdout line that parses as JSON."""
     env = dict(os.environ)
@@ -233,13 +253,10 @@ def call(plat, route, args, timeout, env_extra):
     if route:
         env["PILOT_GPU_ROUTE"] = route
     t0 = time.perf_counter()
-    try:
-        p = subprocess.run([os.path.join(BACK, plat, "run.sh")] + [str(x) for x in args], capture_output=True,
-                           text=True, env=env, timeout=timeout, cwd=os.path.join(BACK, plat))
-    except subprocess.TimeoutExpired:
-        return {"ok": False, "timeout": True, "error": f"timeout after {timeout} s", "wall_s": float(timeout)}
-    except OSError as e:
-        return {"ok": False, "error": f"cannot run: {e}"}
+    p = run_group([os.path.join(BACK, plat, "run.sh")] + [str(x) for x in args], env, os.path.join(BACK, plat),
+                  timeout)
+    if isinstance(p, dict):
+        return p
     r = None
     for ln in reversed(p.stdout.strip().splitlines()):
         try:
@@ -921,13 +938,12 @@ class Kit:
         cmd = f"{pin}./run.sh {kmodel} {args}"
         mj = os.path.join(d, "run.measure.json")
         t0 = time.perf_counter()
-        try:
-            p = subprocess.run([sys.executable, os.path.join(self.kit, "lib", "measure.py"), "--interval", "0.02",
-                                "--json", mj, "--log", os.path.join(d, "run.log"), "--cwd", pd, "--", "bash", "-c",
-                                cmd], capture_output=True, text=True, timeout=timeout)
-            rc = p.returncode
-        except subprocess.TimeoutExpired:
-            return {"ok": False, "timeout": True, "error": f"timeout after {timeout} s", "wall_s": float(timeout)}
+        p = run_group([sys.executable, os.path.join(self.kit, "lib", "measure.py"), "--interval", "0.02", "--json",
+                       mj, "--log", os.path.join(d, "run.log"), "--cwd", pd, "--", "bash", "-c", cmd], None, None,
+                      timeout)
+        if isinstance(p, dict):
+            return p
+        rc = p.returncode
         r = {"command": cmd.replace(self.src, "SRC"), "wall_s": time.perf_counter() - t0, "exit": rc}
         if os.path.isfile(mj):
             m = json.load(open(mj))
