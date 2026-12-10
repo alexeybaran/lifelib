@@ -34,10 +34,13 @@ BACKEND-SPEC section 10. DV01 is stage 2 of every back end, after MYGA, ULSG and
 - **GPU:** the mapping of spec section 10 (one thread per valuation item and policy, item-major).
 - **Precision:**
   - The test runs on its outputs (`precision_check.py dv01_25bp REF CAND`, thresholds in
-    `precision/thresholds.json`, `dv01`: key-rate values within 0.1% of the close's total DV01, and the rest).
-  - **The double set is published, not searched:** `schedule/dv01_25bp.json`'s `precision.double`, 9 names, margin
-    factor 3.4 in the reference interpreter.
-  - Run f32 and mixed with it, and report the test, how f32 alone fails, and what mixed costs in speed.
+    `precision/thresholds.json`, `dv01`). Owner: "Only target 0.5% DV01 and CS01 precision at t=0, ignore KRDs."
+    Scored: total DV01 and total CS01 at the first close (time 0), each the sum of its 12 key values, within 5e-3
+    relative. The key-rate values, later closes, per-policy values and liability_pv are printed as information.
+  - **The double set is published, not searched:** `schedule/dv01_25bp.json`'s `precision.double` is empty (all
+    single passes with a factor 7.3 in the reference interpreter), so mixed is the f32 build. The 1 bp model's set
+    is `pv_acc` (all single fails total CS01 there).
+  - Run f32 (and mixed, which equals it at 25 bp) and report the two scored values and their ratios to the limit.
 - **Laptop books:** twins1050 and a larger book of your choice, sized so that your f64 loop on 8 workers takes 10
   to 20 seconds. State device memory per policy, with its 39 items.
 

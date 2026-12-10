@@ -27,11 +27,25 @@ def join(a, b):
     return a if order[a] >= order[b] else b
 
 
-def annotate(S, double=None):
+def annotate(S, double=None, compute_only=(), ops_double=()):
     """Write "p" on every floating node of schedule S (in place) for the double set `double` (default: the
-    schedule's precision.double). Returns the set used."""
+    schedule's precision.double). Returns the set used.
+    Analysis only (never in a published schedule): every operation in the bodies named in `compute_only` or
+    `ops_double` is evaluated in double from its (single or double) inputs; a `compute_only` body's result is then
+    stored and read in single. This bounds what a numerically stable single-precision form of that formula can
+    achieve (exact evaluation, one rounding), without writing the stable form."""
     dbl = set(S.get("precision", {}).get("double", []) if double is None else double)
+    conly, opsd = set(compute_only), set(ops_double)          # analysis only (see above)
     var = {}
+
+    def all_ops_double(x):
+        if isinstance(x, list):
+            for y in x: all_ops_double(y)
+        elif isinstance(x, dict):
+            if x.get("type") == FLOAT and x.get("op") in ARITH + ("const", "cast", "select", "local"):
+                x["p"] = "d"
+            for v in x.values():
+                if isinstance(v, (dict, list)): all_ops_double(v)
     for sec in ("constants", "pure_functions", "keyed_functions"):
         for b in S[sec]:
             var[b["name"]] = "d" if b["name"] in dbl else "r"
@@ -100,14 +114,14 @@ def annotate(S, double=None):
                 resolve(s["c"], "r", bp)
                 stmts(s["then"], bp); stmts(s["else"], bp)
 
-    for sec in ("constants", "pure_functions", "keyed_functions"):
-        for b in S[sec]:
-            bp = var[b["name"]]
-            b["p"] = bp
-            stmts(b["stmts"], bp)
-    for b in S["month"]["cells"]:
-        bp = var[b["name"]]
+    for b in S["constants"] + S["pure_functions"] + S["keyed_functions"] + S["month"]["cells"]:
+        bp = "d" if b["name"] in conly else var[b["name"]]
         b["p"] = bp
+        b.pop("store", None)
+        if b["name"] in conly:
+            b["store"] = "r"
         stmts(b["stmts"], bp)
+        if b["name"] in conly or b["name"] in opsd:
+            all_ops_double(b["stmts"])
     S.setdefault("precision", {})["double"] = sorted(dbl)
     return dbl
