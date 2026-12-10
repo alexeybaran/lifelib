@@ -35,17 +35,26 @@ try:
     out["device"] = str(dev)
     sh = jax.sharding.SingleDeviceSharding(dev)   # noqa (deprecated name, still works in 0.12.1)
     s = jaxrun.sched(model)
-    M, _g, _p = jaxrun.generated(model, prec)
-    inp = jaxrun.Inputs(s, M)
-    prog = jaxrun.Program(jax, M, B, 1, False, None, None)
-    S = lambda a: jax.ShapeDtypeStruct(np.shape(a), np.asarray(a).dtype, sharding=sh)
-    book = {k: S(v) for k, v in inp.book(B, B).items()}
-    shared = {k: S(v) for k, v in inp.shared.items()}
-    acc = {"tot": jax.ShapeDtypeStruct((len(M.QUANTITIES), M.T), np.float64, sharding=sh),
-           "stats": jax.ShapeDtypeStruct((4,), np.int64, sharding=sh)}
-    i64 = jax.ShapeDtypeStruct((), np.int64, sharding=sh)
-    t = time.perf_counter()
-    lo = prog.launch.lower(book, shared, acc, i64, i64)
+    if "levels" in s:                               # nested (DV01): chunk of policies, 39 valuation items each
+        import nested
+        if len(sys.argv) <= 3:
+            B = 1024
+        out["chunk"] = B
+        launch, args = nested.aot_program(jax, model, prec, B, sh)
+        t = time.perf_counter()
+        lo = launch.lower(*args)
+    else:
+        M, _g, _p = jaxrun.generated(model, prec)
+        inp = jaxrun.Inputs(s, M)
+        prog = jaxrun.Program(jax, M, B, 1, False, None, None)
+        S = lambda a: jax.ShapeDtypeStruct(np.shape(a), np.asarray(a).dtype, sharding=sh)
+        book = {k: S(v) for k, v in inp.book(B, B).items()}
+        shared = {k: S(v) for k, v in inp.shared.items()}
+        acc = {"tot": jax.ShapeDtypeStruct((len(M.QUANTITIES), M.T), np.float64, sharding=sh),
+               "stats": jax.ShapeDtypeStruct((4,), np.int64, sharding=sh)}
+        i64 = jax.ShapeDtypeStruct((), np.int64, sharding=sh)
+        t = time.perf_counter()
+        lo = prog.launch.lower(book, shared, acc, i64, i64)
     t1 = time.perf_counter()
     exe = lo.compile()
     t2 = time.perf_counter()

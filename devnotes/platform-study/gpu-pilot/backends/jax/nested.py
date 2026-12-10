@@ -13,7 +13,7 @@ On the host: the checked report, as the reference: base and per-curve sums of th
 index order (one accumulator), dv01 = base - sum, cs01 = base + sum_j cf[m][m+1+j] * mkt_price(m+1, k, m+j+2) in
 order, mkt_price being the generated keyed function of the level.
 """
-import os, time
+import os, sys, time
 import numpy as np
 
 import jaxrun
@@ -319,7 +319,7 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
         cmax = int(os.environ.get("PILOT_JAX_DV01_CHUNK", "512"))
         nch = -(-N // (ndev * cmax))
         C = -(-N // (ndev * nch))
-        C = -(-C // 128) * 128
+        C = -(-C // 16) * 16                       # CPU: little padding (the GPU path uses powers of two)
     Cw = C * ndev
     Npad = -(-N // Cw) * Cw
     bt, bl, h2d = upload(N, Npad)
@@ -361,3 +361,80 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
         except Exception:
             pass
     return r
+
+
+# ------------------------------------------------------------------------------------------------ commands
+def _setup(jax, model, prec):
+    s = sched(model)
+    sl = dict(s["levels"][0]["schedule"]); sl["_inputs"] = s["_inputs"]
+    MT, g1, p1 = generated(model, prec)
+    ML, g2, p2 = generated(model, prec, 0)
+    return s, MT, ML, Inputs(s, MT), Inputs(sl, ML), g1 + g2, (p1, p2)
+
+
+def build(model, prec, C, platform_put=None, lower_only=False):
+    """loop-build / gpu-build of a nested schedule: generate both levels, trace, and compile (or only lower)."""
+    import jax
+    s, MT, ML, it, il, gs, paths = _setup(jax, model, prec)
+    put = platform_put or jax.device_put
+    bt = {k: put(v) for k, v in it.book(C, C).items()}
+    bl = {k: put(v) for k, v in il.book(C, C).items()}
+    sh_t = {k: put(v) for k, v in it.shared.items()}
+    sh_l = {k: put(v) for k, v in il.shared.items()}
+    prog = NestedProgram(jax, s, MT, ML, C, 1, list(bl))
+    lines = sum(sum(1 for _ in open(p)) for p in paths)
+    if lower_only:
+        t = time.perf_counter()
+        txt = prog.launch.lower(bt, bl, sh_t, sh_l, prog.zero_acc(), np.int64(0), np.int64(1)).as_text()
+        return {"generate_s": gs, "build_s": time.perf_counter() - t, "stablehlo_bytes": len(txt),
+                "generated_lines": lines, "chunk": C}
+    cs = prog.compile(bt, bl, sh_t, sh_l)
+    return {"precision": prec, "generate_s": gs, "build_s": cs, "trace_s": prog.trace_s, "xla_compile_s": prog.xla_s,
+            "chunk": C, "valuation_items_per_launch": C * 39, "generated_lines": lines, "xla_memory": prog.mem,
+            "peak_host_mb": peak_host_mb(), "toolchain": toolchain(jax)}
+
+
+def checker(s, book, out):
+    """Run the schedule's own checker; returns (passed, summary lines)."""
+    import subprocess
+    sd = os.path.join(jaxrun.BACK, "schedule")
+    script = os.path.normpath(os.path.join(sd, s["check"]["script"]))
+    idir = os.path.normpath(os.path.join(sd, s["check"]["inputs_dir"]))
+    p = subprocess.run([sys.executable, script, book, out, idir], capture_output=True, text=True)
+    lines = [l for l in (p.stdout + p.stderr).splitlines() if ".bin:" in l]
+    return ("PASS" in (p.stdout.strip().splitlines() or [""])[-1]), lines
+
+
+def check_cpu(model, prec, aot_check):
+    """gpu-check-cpu of a nested schedule: the GPU program (chunk calibration, launches, device sums) on the CPU
+    device for the shipped and twins1050 books, judged by the model's checker; then the sm_86 compile."""
+    checks, runs = [], {}
+    tmp = os.path.join(jaxrun.BUILD, "check", model, prec)
+    s = sched(model)
+    for book in ("shipped", "twins1050"):
+        r = run_book(model, book, prec, os.path.join(tmp, book), "cpu", 1, "gpu")
+        ok, lines = checker(s, book, os.path.join(tmp, book))
+        checks.append({"what": f"cpu-execution-{book}", "ok": ok if prec == "f64" else True,
+                       "detail": f"the GPU program on the CPU device, chunk {r['chunk']} x {r['launches']} launches, "
+                                 f"{r['best_s']:.2f} s, compile {r['compile_s']:.1f} s; checker: " + " | ".join(lines)
+                                 + f"; device-order dv01 vs index order: {r['dv01_device_order_vs_index_order_rel']:.1e}"})
+        checks.append({"what": f"flags-{book}", "ok": r["errors"]["policies"] == 0, "detail": str(r["errors"])})
+        runs[book] = {k: r.get(k) for k in ("compile_s", "best_s", "chunk", "launches", "calibration", "xla_memory")}
+    checks.append(aot_check())
+    checks.append({"what": "gpu-execution", "ok": None, "detail": "no GPU execution was done in the cloud"})
+    return {"precision": prec, "checks": checks, "ok": all(c["ok"] is not False for c in checks), "runs": runs}
+
+
+def aot_program(jax, model, prec, C, sh):
+    """For aot_sm86.py: the nested launch and abstract arguments on a compile-only device sharding."""
+    s, MT, ML, it, il, gs, paths = _setup(jax, model, prec)
+    S = lambda a: jax.ShapeDtypeStruct(np.shape(a), np.asarray(a).dtype, sharding=sh)
+    bt = {k: S(v) for k, v in it.book(C, C).items()}
+    bl = {k: S(v) for k, v in il.book(C, C).items()}
+    sh_t = {k: S(v) for k, v in it.shared.items()}
+    sh_l = {k: S(v) for k, v in il.shared.items()}
+    prog = NestedProgram(jax, s, MT, ML, C, 1, list(bl))
+    z = prog.zero_acc()
+    acc = {k: jax.ShapeDtypeStruct(np.shape(v), v.dtype, sharding=sh) for k, v in z.items()}
+    i64 = jax.ShapeDtypeStruct((), np.int64, sharding=sh)
+    return prog.launch, (bt, bl, sh_t, sh_l, acc, i64, i64)

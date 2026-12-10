@@ -458,6 +458,9 @@ def cmd_loop_build(model, prec):
     jax = setup_jax("cpu", 1)
     import numpy as np
     s = sched(model)
+    if "levels" in s:
+        import nested
+        return nested.build(model, prec, int(os.environ.get("PILOT_JAX_DV01_CHUNK", "512")))
     M, gs, path = generated(model, prec)
     inp = Inputs(s, M)
     B = int(os.environ.get("PILOT_JAX_CPU_CHUNK", "4096"))
@@ -490,6 +493,11 @@ def cmd_gpu_build(model, prec):
     """Generate, trace and lower to StableHLO (device independent). XLA compilation needs the device: gpu-run."""
     jax = setup_jax("cpu", 1)
     s = sched(model)
+    if "levels" in s:
+        import nested
+        r = nested.build(model, prec, 1024, lower_only=True)
+        r.update({"route": "native", "toolchain": toolchain(jax) + " (lowering only; XLA compiles at gpu-run)"})
+        return r
     M, gs, path = generated(model, prec)
     inp = Inputs(s, M)
     B = 8192
@@ -515,12 +523,49 @@ def cmd_gpu_run(model, book, prec, out):
     return r
 
 
+def aot_check(model, prec):
+    """The sm_86 compile without a device (aot_sm86.py), as one check."""
+    checks = []
+    # compile for sm_86 without a device (XLA deviceless compilation through the CUDA plugin), when installed
+    import subprocess
+    aot_py = os.environ.get("PILOT_JAX_AOT_PYTHON", sys.executable)
+    has = subprocess.run([aot_py, "-c", "import jax_plugins.xla_cuda13"], capture_output=True).returncode == 0 or \
+        subprocess.run([aot_py, "-c", "import jax_plugins.xla_cuda12"], capture_output=True).returncode == 0
+    if has:
+        try:
+            env = {k: v for k, v in os.environ.items() if k not in ("XLA_FLAGS", "JAX_PLATFORMS")}
+            p = subprocess.run([aot_py, os.path.join(HERE, "aot_sm86.py"), model, prec], capture_output=True,
+                               text=True, timeout=3600, env=env)
+            a = json.loads(p.stdout.strip().splitlines()[-1])
+            pt = a.get("ptxas") if isinstance(a.get("ptxas"), dict) else {}
+            checks.append({"what": "xla-gpu-compile-sm_86", "ok": bool(a.get("ok")),
+                           "detail": (f"compiled without a device for {a.get('device')}, chunk {a.get('chunk')}: "
+                                      f"XLA GPU compile {a.get('xla_gpu_compile_s', 0):.1f} s, "
+                                      f"{a.get('kernel_launches_per_month')} kernel launches per month in "
+                                      f"{a.get('command_buffers')} command buffers, {pt.get('kernels')} PTX kernels "
+                                      f"assembled by ptxas for sm_86: max {pt.get('max_registers')} registers, max stack "
+                                      f"{pt.get('max_stack_bytes')} B, spill stores {pt.get('spill_store_bytes_total')} B; "
+                                      f"temporaries {a.get('memory', {}).get('temp_bytes_per_policy', 0):.0f} B/policy")
+                                     if a.get("ok") else a.get("error")})
+        except Exception as e:
+            checks.append({"what": "xla-gpu-compile-sm_86", "ok": False, "detail": f"{type(e).__name__}: {e}"})
+    else:
+        checks.append({"what": "xla-gpu-compile-sm_86", "ok": None,
+                       "detail": "not checked: the CUDA plugin (jax[cuda13]) is not installed in this Python; "
+                                 "set PILOT_JAX_AOT_PYTHON to a Python that has it"})
+    return checks[0]
+
+
 def cmd_gpu_check_cpu(model, prec):
     """No GPU: the GPU program (chunk calibration, launches, device reduction) on the CPU device, all three books
     that fit; the shipped book compared per policy with the references; f32 ops counted in the lowered program."""
     import numpy as np
     checks = []
     s = sched(model)
+    if "levels" in s:
+        setup_jax("cpu", 1)
+        import nested
+        return nested.check_cpu(model, prec, lambda: aot_check(model, prec))
     tmp = os.path.join(BUILD, "check", model, prec)
     os.environ.setdefault("PILOT_REPS", "1")
     r = run_book(model, "shipped", prec, tmp, "cpu", 1, "gpu")
@@ -584,33 +629,7 @@ def cmd_gpu_check_cpu(model, prec):
                                  f"{dict(cnt)}; by origin {dict(where_)}"})
     except Exception as e:
         checks.append({"what": "float64-ops-in-month-body", "ok": None, "detail": f"{type(e).__name__}: {e}"})
-    # compile for sm_86 without a device (XLA deviceless compilation through the CUDA plugin), when installed
-    import subprocess
-    aot_py = os.environ.get("PILOT_JAX_AOT_PYTHON", sys.executable)
-    has = subprocess.run([aot_py, "-c", "import jax_plugins.xla_cuda13"], capture_output=True).returncode == 0 or \
-        subprocess.run([aot_py, "-c", "import jax_plugins.xla_cuda12"], capture_output=True).returncode == 0
-    if has:
-        try:
-            env = {k: v for k, v in os.environ.items() if k not in ("XLA_FLAGS", "JAX_PLATFORMS")}
-            p = subprocess.run([aot_py, os.path.join(HERE, "aot_sm86.py"), model, prec], capture_output=True,
-                               text=True, timeout=3600, env=env)
-            a = json.loads(p.stdout.strip().splitlines()[-1])
-            pt = a.get("ptxas") if isinstance(a.get("ptxas"), dict) else {}
-            checks.append({"what": "xla-gpu-compile-sm_86", "ok": bool(a.get("ok")),
-                           "detail": (f"compiled without a device for {a.get('device')}, chunk {a.get('chunk')}: "
-                                      f"XLA GPU compile {a.get('xla_gpu_compile_s', 0):.1f} s, "
-                                      f"{a.get('kernel_launches_per_month')} kernel launches per month in "
-                                      f"{a.get('command_buffers')} command buffers, {pt.get('kernels')} PTX kernels "
-                                      f"assembled by ptxas for sm_86: max {pt.get('max_registers')} registers, max stack "
-                                      f"{pt.get('max_stack_bytes')} B, spill stores {pt.get('spill_store_bytes_total')} B; "
-                                      f"temporaries {a.get('memory', {}).get('temp_bytes_per_policy', 0):.0f} B/policy")
-                                     if a.get("ok") else a.get("error")})
-        except Exception as e:
-            checks.append({"what": "xla-gpu-compile-sm_86", "ok": False, "detail": f"{type(e).__name__}: {e}"})
-    else:
-        checks.append({"what": "xla-gpu-compile-sm_86", "ok": None,
-                       "detail": "not checked: the CUDA plugin (jax[cuda13]) is not installed in this Python; "
-                                 "set PILOT_JAX_AOT_PYTHON to a Python that has it"})
+    checks.append(aot_check(model, prec))
     checks.append({"what": "gpu-execution", "ok": None, "detail": "no GPU execution was done in the cloud"})
     return {"precision": prec, "checks": checks, "ok": all(c["ok"] is not False for c in checks),
             "runs": {"shipped": {k: r[k] for k in ("compile_s", "best_s", "chunk", "launches", "errors")},
