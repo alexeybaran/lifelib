@@ -837,13 +837,14 @@ class Kit:
                 glob.glob(os.path.join(self.out, "setup", plat, "*.log")) + \
                 glob.glob(os.path.join(pd, "_work", "build", "*.out")) + \
                 glob.glob(os.path.join(pd, "_work", "build", "*.log"))
-            hits, compiles = [], 0
+            hits, compiles, cfiles = [], 0, []
             for f in logs:
                 for ln in open(f, errors="replace"):
                     if "-fprofile-generate" in ln or "-fprofile-use" in ln:
                         hits.append(os.path.basename(f) + ": " + ln.strip()[:200])
                     if (" -c " in ln or "gcc " in ln) and ("-O" in ln or "-march" in ln):
                         compiles += 1
+                        cfiles.append(os.path.basename(f))
             code = [f for f in glob.glob(os.path.join(pd, "src", "*.py")) + [os.path.join(pd, "run.sh")]
                     if os.path.basename(f) != "pgo.py" and any("-fprofile" in ln and not ln.lstrip().startswith("#")
                                                                for ln in open(f, errors="replace"))]
@@ -860,10 +861,10 @@ class Kit:
                             pass
             bad = hits or code or envf or gcda or gcov
             txt = ("incumbent PGO: none (verified from compile log: " + (
-                f"{compiles} compile command lines in the build logs, none with -fprofile-generate or -fprofile-use"
-                if compiles else "the per-model build logs print no compile commands; none has -fprofile-generate or "
-                "-fprofile-use") + f"; no -fprofile in the build code (src/pgo.py not run) or in CFLAGS; {gcda} .gcda "
-                f"profile files; {gcov} built modules with gcov instrumentation)")
+                f"{compiles} compile command lines ({', '.join(sorted(set(cfiles)))}), none with -fprofile-generate "
+                f"or -fprofile-use" if compiles else "no compile command line has -fprofile-generate or -fprofile-use")
+                + "; the model builds print no compile commands, so also: no -fprofile in the build code (src/pgo.py "
+                f"not run) or in CFLAGS, {gcda} .gcda profile files, {gcov} built modules with gcov instrumentation)")
             if bad:
                 txt = (f"incumbent PGO: FOUND ({(hits or code or envf or [''])[0]}; {gcda} .gcda files, {gcov} "
                        f"instrumented modules): the incumbent's build step is failed")
@@ -877,7 +878,7 @@ class Kit:
             return {"text": f".NET recursive: the kit's main entry, PILOT_VARIANT={v} (run.sh default): "
                             f"{'the JIT dynamic PGO on' if v == 'tuned-pgo' else 'the JIT dynamic PGO off'}; "
                             f"no build-time PGO"}
-        return {"text": f"{plat} recursive: the kit's main entry"}
+        return {"text": "recursive: the kit's main entry"}
 
     def phases(self, plat, phases, timeout, concurrent=False):
         env = dict(os.environ, ONLY=plat, PHASES=phases, ROUNDS="1")
@@ -1332,7 +1333,7 @@ def combined(results, a, cuts):
         L.append("")
     pg = [(nm, r["pgo"]["text"]) for nm, r in results.items() if r.get("pgo")]
     if pg:
-        L += ["## Profile guidance of the recursive builds", ""] + [f"- {t}" for _, t in pg] + [""]
+        L += ["## Profile guidance of the recursive builds", ""] + [f"- {nm}: {t}" for nm, t in pg] + [""]
     # recursive builds
     rb = [(nm, b) for nm, r in results.items() for b in r.get("recursive_builds", [])]
     if rb:

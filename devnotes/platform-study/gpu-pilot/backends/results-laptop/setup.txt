@@ -17,3 +17,22 @@ libcuda.so.1 not in /usr/lib/wsl/lib (GPU commands will fail)
 + ONLY='incumbent' PHASES='machine setup' bash /home/user/toolkit-kit/benchmark/kit/run_all.sh 8b8468042b7172aeb721f832ef6beef56ab814ac /home/user/toolkit-recursive
 2026-12-10T13:39:44Z machine: Intel(R) Xeon(R) Processor @ 2.30GHz 4 cpus 15.71 GB
 2026-12-10T13:39:46Z reference start: 0.427956 s
+2026-12-10T13:58:39Z setup incumbent done
+-- recursive incumbent: set up
+recursive set-up: 1135 s
+== loop and GPU back ends: their own set-up
+== checks
++ /home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/.venv/bin/python -c import numpy; print('numpy', numpy.__version__)
+numpy 2.5.3
++ git --version
+git version 2.43.0
++ gcc --version
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+== next
+/home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/.venv/bin/python backends/runner/run_platforms.py --predict --stage full     # predicted minutes
+/home/user/lifelib/devnotes/platform-study/gpu-pilot/backends/.venv/bin/python backends/runner/run_platforms.py --stage quick              # then --stage full
+set-up: finished WITH PROBLEMS: (see above)

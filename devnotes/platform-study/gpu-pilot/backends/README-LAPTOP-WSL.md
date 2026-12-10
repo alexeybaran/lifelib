@@ -51,6 +51,9 @@ What the script does (details in its header). It is idempotent: a rerun skips wh
   - `toolkit-kit`: branch `pilot/benchmark`, the benchmark kit;
   - `toolkit-recursive`: the kit's run folder. Its `src/` is the harmonised code at ref 8b846804 (sparse: `pilot`,
     `pilot-package`, `eval`), with the ULSG and VA inputs placed as the kit's own source phase places them;
+- the incumbent's three clones (modelx, modelx-cython, lifelib) placed at their pinned commits: its own set-up
+  fetches only 50 commits of a lifelib branch that has since moved 59 commits past the pin, so it fails without
+  this (found in the cloud gate; the toolkit's code is not changed);
 - Python 3.13 for the incumbent's tool chain, if missing (Ubuntu 24.04 has 3.12): `uv`, in user space, installs it;
 - the recursive tool chains as the kit does it: kit phases `machine setup` (`./run.sh setup` of each platform in
   `toolkit-recursive/src/pilot/<platform>`). In the kit's cloud proving run the six took about 26 minutes, the
@@ -173,7 +176,15 @@ beyond CPU, GPU, driver and versions.
 
 ## 5. What was checked before the laptop
 
-- The cloud gate (`--stage quick --cpu-only`, no GPU) on the assembled back ends, .NET included, and the recursive
-  wrapper: see `results/backends/gate-quick-cpu/`.
-- Not checkable in the cloud: WSL2 GPU passthrough, every `gpu-build` and `gpu-run` on a real GPU, the 8-worker
-  times (the cloud machine has 4 cores), and the GPU predictions above.
+The cloud gate (`--stage quick --cpu-only`, 4 cores, no GPU), on the assembled back ends (`ASSEMBLED.md`: .NET at
+2866f537), results in `results/backends/gate-quick-cpu/`:
+- **recursive, all six platforms** through the kit: set-up (`setup_wsl.sh`), the concurrent builds, the shipped
+  checks, the timing book on 8 workers, DV01 twins1050 on 8, the asset step: every check passes; incumbent PGO none;
+- **loop, seven back ends**: data-prep, loop-build f64 and f32, shipped and timing books, gpu-check-cpu (the GPU
+  kernels run on the CPU), the f32 precision test of the loop form; see `summary-quick.md` there for the one
+  gpu-check-cpu finding (Codon's ULSG f32 kernel);
+- the three-phase full stage's logic on one platform and two models (rust; MYGA and DV01; loop part only), as a code
+  check, not a benchmark.
+
+Not checkable in the cloud: WSL2 GPU passthrough, every `gpu-build` and `gpu-run` on a real GPU, the 8-worker times
+(the cloud machine has 4 cores), and the GPU predictions above.
