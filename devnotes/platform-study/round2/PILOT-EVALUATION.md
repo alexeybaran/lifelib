@@ -552,7 +552,7 @@ CS01, reduce DV01 shocks to 1bp."
 Each platform is measured at its optimal settings, not at a common strict setting.
 
 - CPU loop form and asset step: host instruction set, highest standard optimisation level, fused multiply-add on where the compiler does it, link-time optimisation where it is a normal option.
-- Limits: settings only (no source or generator changes); no fast-math or other option that lets the compiler reorder floating-point expressions; no profile-guided optimisation that needs a training run; every checker and precision test must still pass; no tuning search.
+- Limits: settings only (no source or generator changes); no fast-math or other option that lets the compiler reorder floating-point expressions; profile-guided optimisation with a training run is excluded for the modelx incumbent only (its builds take too long; owner correction the same day) and allowed for the candidates where it is a normal tool-chain feature, trained on the shipped book, kept only if it gains at least 5%, with the training time counted in the build time; every checker and precision test must still pass; no tuning search.
 - GPU kernels: fusion on, no fast-math (unchanged).
 - Algorithm changes are not settings: memoising of maths calls stays off by default on every platform and is run as a labelled extra for .NET.
 - Each back end lists its settings in its REPORT.md under "Settings used for the benchmark".
